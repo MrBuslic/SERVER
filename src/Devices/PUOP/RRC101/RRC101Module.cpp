@@ -1,3 +1,4 @@
+#define __WIN32__
 #include "RRC101Module.h"
 #include "Settings.h"
 #include "serial_port/sport.h"

@@ -1,6 +1,7 @@
 #include "hwmodule.h"
 
 #include "OMNIBUSModule.h"
+#include "table.h"
 
 #pragma warning (push, 1) 
 #include <QApplication>
@@ -89,4 +90,62 @@ void protocol_listener::receive_message(OMNIBUS_INTERFACE* itface, int chan, int
 	for (int i=0;i<word_count;i++)
 		tmp_str+= QString(" 0x%1").arg(words[i], 0, 16);
 	emit toProtocol(tmp_str);
+}
+void OMNIBUSModule::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi)
+{
+	/*SDN_ZNACHENIEN_ - <СДi, ЗНАЧ>*/
+	KPI_COMMANDS::const_iterator cmd = kpi_commands.find(IMYA.toStdString());
+	if(cmd == kpi_commands.end())
+		throw std::exception("Вызов неизвестной команды");
+
+	QMap<int, QString> tmp_map;
+	QVector<QVariant> vec = SDN_ZNACHENIEN_.toVector();
+
+	//Получаем map со славами переданными пользователем
+	for(int i = 0; i < vec.size(); ++i)
+		tmp_map[vec[i].toList().at(0).toInt()] = QString("%1").arg(vec[i].toList().at(1).toInt(), 4, 16, QChar('0'));
+
+	//Пройти по всем эталонам и проверить заданные константы и заполнение Хов
+	const DATA_WORDS& words = cmd->second.get<4>();
+	QString err_msg = "";
+	for(DATA_WORDS::size_type i = 0; i < words.size(); ++i)
+	{
+		bool contains = tmp_map.contains(i);
+		if((words.at(i).find_first_of('X') != std::string::npos) && !contains)//Если в строке есть Х, а пользователь слово не предоставил
+		{
+			err_msg += QString("Слово данных %1 не задано. Требуется слово вида %2\n").arg(i + 1).arg(words.at(i).c_str());
+			continue;
+		}
+
+		if(!contains)//Если пользователь не заменил слово, берем из таблицы
+			tmp_map[i] = QString(words.at(i).c_str());
+		else//Иначе проверяем, что он нам понаписал
+		{
+			for(DATA_WORDS::value_type::size_type j = 0; j < words.at(i).size(); ++j)
+			{
+				if(words.at(i).at(j) != 'X' && tmp_map[i].at(j) != words.at(i).at(j))
+					err_msg += QString("Нарушен шаблон ввода 0x%1 в %2 слове в %3 символе\n").arg(words.at(i).c_str()).arg(i).arg(j);
+			}
+		}
+	}
+
+	if(err_msg != "")
+		throw std::exception(err_msg.toAscii());
+
+	QString command_name = QString(cmd->second.get<0>().c_str());
+
+	CHANNELS dest_chan;
+	if (kpi)//Выдать через ТПО
+	{
+		command_name.insert(0,"АБ");
+		dest_chan = (**this)->getSourceChannel();
+	}
+	else
+		dest_chan = (**this)->getSelectedChannel();
+
+	QVariantList data;
+	for(int i = 0; i < tmp_map.size(); ++i)
+		data.append(tmp_map[i].toInt(NULL, 16));
+
+	Apply_command(command_name, dest_chan, cmd->second.get<2>(), cmd->second.get<3>(), data);
 }

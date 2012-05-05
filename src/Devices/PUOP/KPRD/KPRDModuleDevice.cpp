@@ -1,7 +1,7 @@
 #include "KPRDModuleDevice.h"
 extern "C"
 {
-#include "kpi/mkpa.h"
+#include "mkpa.h"
 }
 
 KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(), 

@@ -498,7 +498,7 @@ bool BTPOModuleDevice::selfTest(QString& err_msg)
 	{
 		OMNIBUSModule& omnibus = SOMNIBUSModule::Instance();
 
-		if(!(*omnibus)->waitSPO(omnibus.def_channel))
+		if(!(*omnibus)->waitSPO())
 			throw CBK_Err("СПО ЦБК не запущено", 1);
 
 		for (int i=0; i<NTEST; i++)

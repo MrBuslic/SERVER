@@ -3,7 +3,7 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
-#include "omnibus/omnibus.h"
+#include "omnibus.h"
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 class Mko_Monitor : public QThread
 {

@@ -1,5 +1,8 @@
 #pragma once
 
+#undef UNICODE
+#undef _UNICODE
+
 #include <windows.h>
 #include <stdio.h>
 #include <conio.h>

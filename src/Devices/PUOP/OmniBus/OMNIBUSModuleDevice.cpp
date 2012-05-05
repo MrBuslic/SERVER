@@ -1,6 +1,7 @@
 #include <QString>
 #include "OMNIBUSModuleDevice.h"
-#include "application.h"
+#include <qapplication.h>
+#include "OmnibusKPI.h"
 
 OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
 {
@@ -17,7 +18,7 @@ bool OMNIBUSModuleDevice::self_test()
 	bool res = OMNIBUS_INTERFACE::self_test();
 	clear_objects();
 	clear_default_listeners();
-	addDefaultAbonent(OMNIBUSModule::def_channel);
+	addDefaultAbonent();
 
 	return res;
 }
@@ -445,7 +446,7 @@ void OMNIBUSModuleDevice::setDeviationC(bool _dev)
 
 bool OMNIBUSModuleDevice::waitIRQ(int n, int timeout)
 {
-	OMNI_Abonent* abonent = getDefaultAbonent(OMNIBUSModule::def_channel);
+	OMNI_Abonent* abonent = getDefaultAbonent(def_channel);
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 

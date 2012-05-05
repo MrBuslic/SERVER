@@ -32,7 +32,7 @@ public:
 			for(; sadrs != (*adrs).constEnd(); ++sadrs)
 			{
 				//Сформировать команду для чтения заданного ОК
-				if(mapp->CHTENIE_AB(adrs.key(), sadrs.key(), sadrs.value().first, dev_mko.hasTPOConnected(OMNIBUSModule::def_channel)) > 0)
+				if(mapp->CHTENIE_AB(adrs.key(), sadrs.key(), sadrs.value().first, dev_mko.hasTPOConnected()) > 0)
 					throw std::exception("Ошибка чтения ОК");
 
 				//Дождаться прихода ответа
@@ -345,7 +345,7 @@ int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA)
 
 		USTANOVIT_OBMEN_MKO(1);
 
-		tpo_flag = (*tmp_handler)->hasTPOConnected(OMNIBUSModule::def_channel);
+		tpo_flag = (*tmp_handler)->hasTPOConnected();
 		
 		//int znach = LIN == "основная" ? 0x504D : 0x504E; //запуск АЦП??
 		//QVariantList sdn;
@@ -398,7 +398,7 @@ int MApplication::CHTENIE_OKA_MBK07() {return LOGIC_ERROR;}
 int MApplication::KONTROL_OKA_MBK07(QString PAR) {return LOGIC_ERROR;}
 int MApplication::KONTROL_OKA_BECH_E()
 {
-	bool tpo_flag = (*getModuleReference<OMNIBUSModule>())->hasTPOConnected(OMNIBUSModule::def_channel);
+	bool tpo_flag = (*getModuleReference<OMNIBUSModule>())->hasTPOConnected();
 	if (SUCCESS != VYDAT_SP("ОКБЭЧ-05", QVariantList(), tpo_flag))
 		return LogAndReturn("Ошибка выдачи ОКБЭЧ-05", LOGIC_ERROR);
 
@@ -467,7 +467,7 @@ bool MApplication::check_kiak_words(int nom, int mask)
 	try
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*tmp_handler)->hasTPOConnected(OMNIBUSModule::def_channel);
+		bool tpo_flag = (*tmp_handler)->hasTPOConnected();
 		KIAK_COMMANDS::iterator itr = kiak_commands.find(nom);
 		if (itr == kiak_commands.end())
 		{
@@ -521,7 +521,7 @@ int MApplication::KONTROL_KIAK(QString IMYA)
 	try
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*tmp_handler)->hasTPOConnected(OMNIBUSModule::def_channel);
+		bool tpo_flag = (*tmp_handler)->hasTPOConnected();
 		if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
 		{
 			toProtocol(tr("Выполнение невозможно. МКПА - КШ"));
@@ -559,7 +559,7 @@ int MApplication::KONTROL_KIAK_NEP(QString IMYA)
 	try
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*tmp_handler)->hasTPOConnected(OMNIBUSModule::def_channel);
+		bool tpo_flag = (*tmp_handler)->hasTPOConnected();
 		if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
 		{
 			toProtocol(tr("Выполнение невозможно. МКПА - КШ"));

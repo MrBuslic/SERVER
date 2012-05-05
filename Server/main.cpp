@@ -68,8 +68,7 @@ int main(int argc, char **argv)
 		//todo обработка ошибок
 		MApplication appobject;
 
-		QAxFactory::registerActiveObject(&appobject);
-		return 0;
+		return QAxFactory::registerActiveObject(&appobject);
 	}
 	//system("ResMan.exe -o");
 	ComService service(argc, argv);

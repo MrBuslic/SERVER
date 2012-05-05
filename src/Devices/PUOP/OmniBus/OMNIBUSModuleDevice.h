@@ -5,7 +5,7 @@
 
 #include "CRC/CrcUnit.h"
 
-#include "omnibus\omnibus.h"
+#include "omnibus_lib\omnibus.h"
 #include "foimodule.h"
 
 #pragma warning (push, 1)
@@ -232,6 +232,8 @@ public:
 		READ_OK	  = 0x30
 
 	};
+	static const CHANNELS def_channel = CHANNEL_2;
+
 public:
 
 	OMNIBUSModuleDevice(char* _corenum);
@@ -264,10 +266,10 @@ public:
 	///Анализ на признак Ф4
 	bool f4_flag(const QString& cmd, F4_COMMAND& f4_code);
 	///Ожидане запуска СПО ЦБК
-	bool waitSPO(CHANNELS chan);
+	bool waitSPO(CHANNELS chan = def_channel);
 	bool waitIRQ(int n, int timeout = 3000);
 	bool get_exchange_flag();
-	bool hasTPOConnected(CHANNELS chan) const;
+	bool hasTPOConnected(CHANNELS chan = def_channel) const;
 	
 	const QVariantList& Data_Received() const;
 	///Установка целевого канала
@@ -292,7 +294,7 @@ public:
 	int get_cwd();
 
 	OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
-	OMNI_Abonent* addDefaultAbonent(CHANNELS chan);
+	OMNI_Abonent* addDefaultAbonent(CHANNELS chan = def_channel);
 
 	template <class T>
 	boost::shared_ptr<T> getDefaultListener(int sub_adr) const

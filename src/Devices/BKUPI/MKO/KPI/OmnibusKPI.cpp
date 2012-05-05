@@ -2,7 +2,7 @@
 
 extern "C"
 {
-#include "kpi/mkpa.h"
+#include "mkpa.h"
 }
 
 OmnibusKPI::OmnibusKPI()

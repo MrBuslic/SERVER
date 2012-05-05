@@ -93,7 +93,7 @@ bool OMNIBUSModuleDevice::waitSPO(CHANNELS chan)
 }
 bool OMNIBUSModuleDevice::hasTPOConnected(CHANNELS chan) const
 {
-	return hasTPOConnected_res;
+	return false;
 }
 bool OMNIBUSModuleDevice::waitIRQ(int n, int timeout)
 {
@@ -105,7 +105,7 @@ int OMNIBUSModuleDevice::FormCommand(unsigned char cmd, unsigned short adr, unsi
 }
 int OMNIBUSModuleDevice::get_os()
 {
-	return test_exchange_os;
+	return exchange_OS;
 }
 bool OMNIBUSModuleDevice::get_exchange_flag()
 {
@@ -141,11 +141,8 @@ void OMNIBUSModuleDevice::ForceAbonent(CHANNELS chan)
 }
 void OMNIBUSModuleDevice::setDeviationC(bool _dev)
 {
-}
+};
 OMNI_Abonent* OMNIBUSModuleDevice::getDefaultAbonent(CHANNELS chan) const
 {
 	return getAbonent(chan, MKPA_ADDRESS);
-}
-void OMNIBUSModuleDevice::setVoltage(int voltage)
-{
 }

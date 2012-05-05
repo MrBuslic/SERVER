@@ -1,0 +1,59 @@
+project(ServerSide)
+cmake_minimum_required(VERSION 2.8)
+
+enable_language(CXX)
+add_definitions(-DUNICODE -D_UNICODE -DWIN32)
+
+SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin) 
+SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
+SET (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
+
+SET (GLOBAL_INCLUDE ${PROJECT_SOURCE_DIR}/src)
+
+set (Boost_USE_STATIC_LIBS ON)
+set (Boost_USE_MULTITHREADED ON)
+find_package (Boost 1.47.0 REQUIRED)
+
+include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBKTPO-VK/CBKFlash)
+
+find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
+include (${QT_USE_FILE})
+
+include ("recurse_source_find.txt")
+build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
+
+add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
+
+ADD_KPA_COMPONENTS(Interfaces MKO OKs kpi_lib)
+
+file(TO_NATIVE_PATH "${MKO_Component_include}" MKO_DIR)
+file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
+file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
+file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
+
+set_source_files_properties(${MKO_DIR}\\table.cpp ${MKO_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
+														PROPERTIES GENERATED TRUE) 
+
+add_custom_target(	generated_files
+										COMMAND build.bat release
+										COMMAND copy ${SRC}\\Generator\\result\\cpp\\tables.cpp ${MKO_DIR}\\table.cpp /Y
+										COMMAND copy ${SRC}\\Generator\\result\\cpp\\kiak_table.cpp ${MKO_DIR}\\kiak_table.cpp /Y
+
+										COMMAND copy ${SRC}\\Generator\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp /Y
+										COMMAND xcopy ${SRC}\\Generator\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces /I /E /C /F /H /R /K /X /Y
+										WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}\\Generator
+										COMMENT "TZ Parsing")
+
+link_directories(${PROJECT_BINARY_DIR}/lib ${OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc)
+
+
+add_subdirectory(src/qtservice)
+add_subdirectory(COMMonitor)
+add_subdirectory(Stubs)
+add_subdirectory(Server)
+add_subdirectory(CBKTPO-VK)
+
+add_dependencies(COMMon qtservice)
+add_dependencies(comapp1 COMMon)
+add_dependencies(comapp1 CBKTPO-VK)
+add_dependencies(comapp2 comapp1)

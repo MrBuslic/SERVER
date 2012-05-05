@@ -1,10 +1,10 @@
 #include <windows.h>
 
-#include "application.h"
+#include "mon_application.h"
 
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
-#include "QtService/qtservice.h"
+#include <QtService/qtservice.h>
 #define QAXSERVICE \
 	}\
 	bool isService() const\
@@ -51,7 +51,7 @@ int main(int argc, char **argv)
 	{
 		MonAppl appobject;
 
-		QAxFactory::registerActiveObject(&appobject);
+		return QAxFactory::registerActiveObject(&appobject);
 	}
 
 	ComService service(argc, argv);

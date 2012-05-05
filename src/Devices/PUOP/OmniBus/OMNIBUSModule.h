@@ -91,7 +91,7 @@ private:
 		directives["MKO_VED_0"]	 = DIRECTIVE_PAIR(MKO_VED_0, 3);
 		directives["MKO_VED_1"]	 = DIRECTIVE_PAIR(MKO_VED_1, 3);
 
-		QSettings timeout_settings(QApplication::applicationDirPath()+QString("/command_timeouts.ini"), QSettings::IniFormat, NULL);
+		QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);
 		QStringList keys = timeout_settings.allKeys();
 		for (int i=0; i<keys.count(); i++)
 			if (directives.find(keys.at(i))!=directives.end())
@@ -104,8 +104,6 @@ private:
 	CBK_DIRECTIVE directives;
 	CHANNELS outChannel;
 public:
-	static CHANNELS const def_channel = CHANNEL_2;
-public:
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{
@@ -114,6 +112,7 @@ public:
 	bool send_directive(const QString& IMYA, int konf);
 	bool send_ks_sd_tpo(int KS, QVariantList& SD);
 	bool Apply_command(const QString& IMYA, CHANNELS chan, int A, int P_A, const QList<QVariant>& SDN_);
+	void VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi);
 
 #ifdef TEST_ENV
 	static bool selfTest_res;

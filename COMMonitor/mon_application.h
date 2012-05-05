@@ -3,12 +3,12 @@
 
 #include <QApplication>
 
-#include <QAxFactory>
+#include <ActiveQT/QAxFactory>
 #include <QTimer>
 #include <QMap>
 #include <QTime>
 
-#include "OMNIBUSModule.h"
+#include "MKO_Monitor.h"
 
 /**
  *	\brief Основной объект монитора, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой OmniBusBox
