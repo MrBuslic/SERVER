@@ -1,0 +1,68 @@
+#ifndef OKREADER_H
+#define OKREADER_H
+
+#include <QVariantList>
+
+#include <string>
+#include <map>
+#include <vector>
+
+#include <boost/tuple/tuple.hpp>
+#include <boost/format.hpp>
+
+struct OK_CONSTANT
+{
+	OK_CONSTANT(unsigned int constant, const std::string& const_name)
+	{
+		m_const = constant;
+		name = const_name;
+	}
+	unsigned int m_const;//Константа для сверки
+	std::string name;//Соответствующее свойство
+};
+struct OKDATA
+{
+	OKDATA(unsigned short low_bit, unsigned short hi_bit, const std::string& comment, const std::vector<OK_CONSTANT>& data)
+	{
+		bits.first = low_bit;
+		bits.second = hi_bit;
+		full_comment = comment;
+		conts = data;
+	}
+	std::pair<unsigned short, unsigned short> bits;//левая и правая граница разрядов
+	std::string full_comment;//Общий комментарий на группу разрядов
+	std::vector<OK_CONSTANT> conts;//Возможные значения группы разрядов
+};
+typedef boost::tuple<int/*адрес*/, int/*подадрес*/, int/*слова данных*/, OKDATA > OKDesc;
+typedef std::map<int/*номер*/, OKDesc> OKS;
+
+class OKController
+{
+public:
+	const OKDesc const* getDescByNom(int num) const
+	{
+		OKS::const_iterator itr = oks.find(num);
+		if(itr == oks.end())
+			throw std::exception(QString("Обращение к несуществующему ОК %1").arg(num).toLocal8Bit());
+
+		return &itr->second;
+	}
+	static void checkOKNumsValid(const QVariantList& OKS)
+	{
+		QString msg = "";
+		QVariantList::const_iterator nums_itr = OKS.constBegin();
+		for(; nums_itr != OKS.constEnd(); ++nums_itr)
+		{
+			OKS::const_iterator itr = oks.find(nums_itr->toInt() & 0xFBFF/*Для очистки 10го бита ОКК*/);
+			if(itr == oks.end())
+				msg += QString("Недействительный номер ОК %1\r\n").arg(nums_itr->toInt());
+		}
+		if(msg != "")
+			throw std::exception(msg.toLocal8Bit());
+	}
+
+private:
+	static OKS oks;
+};
+
+#endif

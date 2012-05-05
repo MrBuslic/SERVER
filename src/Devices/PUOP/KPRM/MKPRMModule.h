@@ -1,0 +1,143 @@
+#pragma once
+#include "hwmodule.h"
+#include <tuple>
+#include <qvector.h>
+class MKPRM_Err : public std::exception
+{
+public:
+
+	MKPRM_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	int code;
+};
+
+class MKPRMModuleDevice : public HWDevice
+{
+
+public:
+	MKPRMModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	{
+		init();
+		createParamTable();
+	}
+	~MKPRMModuleDevice()
+	{
+		deinit();
+	}
+	typedef std::tuple<int, int, int, int, int> KPRM_PARAMS;
+	typedef std::map<QString, KPRM_PARAMS> MAP_KPRM_PARAMS;
+	void init();
+
+	void deinit();
+	void set_host(ViSession handle, QString _base_name);
+	void set_slot(int _slot)
+	{
+		slot = _slot;
+	}
+	ViSession get_base_handler() const
+	{
+		return base_handle;
+	}
+	QString get_base_name() const
+	{
+		return base_name;
+	}
+	ViRsrc get_rsrc_addr() const
+	{
+		return addr;
+	}
+	void set_mode(QString _mode);
+	QString get_mode()
+	{
+		return mode;
+	}
+	QList<int> get_mode_params()
+	{
+		return mode_params;
+	}
+	KPRM_PARAMS getKPRMParams(QString _mode)
+	{
+		return params[mode];
+	}
+	int getReceiveFrameCount()
+	{
+		return receive_frame_count;
+	}
+	QVector<QVector<ViInt8> > getReceiveFrames()
+	{
+		return receive_frames;
+	}
+		void inputeType(int type);
+	/**
+	 *  \brief Конфигурация ПСП
+	 *  
+	 *  Данная функция указывает длину и начальное состояние регистра маски, 
+	 *	а также обратную связь для формирования маски.
+	 *	\param mask_len - длина регистра маски
+	 *	\param feedback - отводы обратной связи. В данном параметре передается 16-разрядное слово, 
+	 *	в котором наличие единицы в каком либо из разрядов указывает на то, что соответствующий разряд 
+	 *	регистра маски участвует в обратной связи.
+	 *	\param inv_state - маска инверсии. В данном параметре передается 16-разрядное слово, которое 
+	 *	определяет момент инверсии бита маски.
+	 *	\param sync_state - маска синхронизации. В данном параметре передается 16-разрядное слово, которое 
+	 *	определяет момент синхронизации (начало собственно информации).
+	 *	\return длина строки.
+	 */
+	int configPSP(int mask_len, int feedback, int inv_state, int sync_state);
+	void start();
+	void stop();
+	enum modes {BLOCK = 0, CYCLE};
+	/*
+	*	size - размер блока(для блочного / пакета (для непрерывного) режима) в байтах
+	*/
+	void setWorkMode(int mode, int size);
+	void reset();
+	//
+	bool readyData(int need_data, ViInt32& str_count);
+	void readStrBlock(int start_str, int str_count, ViPInt8 data, ViPInt8 mask);
+private:
+	/**
+	 *  \brief Выдача сообщения об ошибке
+	 *  
+	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	 * к исходному сообщению msg
+	 *  
+	 *  \param msg - исходное сообщение
+	 *  \param err_code - код ошибки
+	 */
+	void format_message(const char* msg, int err_code);
+	void createParamTable();
+private:
+	MAP_KPRM_PARAMS params;
+	ViSession handler;
+	ViSession base_handle;
+	ViRsrc addr;
+	int slot;
+	QString base_name; 
+	static const int max_buf_size = 256;
+	friend class MKPRMModule;
+	QString mode;
+	QMap<QString, QList<int> > params_mode_map;
+	QList<int> mode_params;
+	int receive_frame_count;
+	QVector<QVector<ViInt8> > receive_frames;
+};
+
+
+class MKPRMModule : public Dereferencer<MKPRMModuleDevice>
+{
+private:
+	MKPRMModule();
+
+	friend struct Loki::CreateUsingNew<MKPRMModule>;
+public:
+	static QString getNamePrefix()
+	{
+		return QString("МКПРМ");
+	}
+	bool selfTest(const QString& device);
+	static int getModelCode();
+private:
+	friend class MBASEModule;
+};
+
+SINGLETON_DEF(MKPRMModule);

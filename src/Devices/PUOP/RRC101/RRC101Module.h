@@ -1,0 +1,56 @@
+#pragma once
+
+#include "hwmodule.h"
+#include "RRC001.h"
+
+class CSerialPort;
+typedef boost::shared_ptr<CSerialPort> CSerialPortPtr;
+
+class RRC101_Err : public std::exception
+{
+public:
+	RRC101_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	int code;
+};
+
+class RRC101ModuleDevice : public HWDevice
+{
+public:
+	enum RRC101AccumMode
+	{
+		RRC101_AccumOn  = 'M',
+		RRC101_AccumOff = 'm',
+		RRC101_GetAccum = 'D'
+	};
+	typedef unsigned char AccumMode_t;
+
+	RRC101ModuleDevice(char* addr); //const QString& addr
+
+	bool SelfTest(QString& err_msg);
+	bool Initialize();
+	bool Deinitialize();
+	RRC001Result GetMeasure();
+
+protected:
+	bool _ReadFromPort();
+	void SetAccumMode(AccumMode_t mode);
+	void SetFreqMode(RRC001_Freq mode);
+
+	CSerialPortPtr m_pPort;
+	char           m_RxBuf[255];
+};
+
+class RRC101Module : public Dereferencer<RRC101ModuleDevice>
+{
+private:
+	RRC101Module();
+	friend struct Loki::CreateUsingNew<RRC101Module>;
+public:
+	bool selfTest(const QString& device);
+	static QString getNamePrefix()
+	{
+		return "Ч7-1014";
+	}
+};
+
+SINGLETON_DEF(RRC101Module);

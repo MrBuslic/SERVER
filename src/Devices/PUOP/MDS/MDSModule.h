@@ -1,0 +1,95 @@
+#pragma once
+#include "hwmodule.h"
+
+class MDS_Err : public std::exception
+{
+public:
+
+	MDS_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	int code;
+};
+
+class MDSModuleDevice : public HWDevice
+{
+public:
+	MDSModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	{
+		init();
+	}
+	~MDSModuleDevice()
+	{
+		deinit();
+	}
+	void init();
+	void deinit();
+	void set_host(ViSession handle, QString _base_name);
+	void set_slot(int _slot)
+	{
+		slot = _slot;
+	}
+	int get_slot()
+	{
+		return slot;
+	}
+
+	ViSession get_base_handler() const
+	{
+		return base_handle;
+	}
+	QString get_base_name() const
+	{
+		return base_name;
+	}
+	ViRsrc get_rsrc_addr() const
+	{
+		return addr;
+	}
+private:
+	/**
+	 *  \brief Выдача сообщения об ошибке
+	 *  
+	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	 * к исходному сообщению msg
+	 *  
+	 *  \param msg - исходное сообщение
+	 *  \param err_code - код ошибки
+	 */
+	void format_message(const char* msg, int err_code);
+
+private:
+	ViSession handler;
+	ViSession base_handle;
+	ViRsrc addr;
+	int slot;
+	QString base_name;
+	static const int max_buf_size = 256;
+
+	friend class MDSModule;
+};
+
+
+class MDSModule : public Dereferencer<MDSModuleDevice>
+{
+private:
+	MDSModule();
+
+	void format_message(const char* msg, int err_code);
+	friend struct Loki::CreateUsingNew<MDSModule>;
+public:
+	bool selfTest(const QString& device);
+	unsigned int GetTelemetry(const unsigned int mask = 0xFFFFFFFF);
+	bool checkCBKtelemetry();
+	static int getModelCode();
+	static QString getNamePrefix() {return "МДС32";}
+
+private:
+	friend class MBASEModule;
+#ifdef TEST_ENV
+public:
+	static int telemetry_test;
+#endif
+};
+
+SINGLETON_DEF(MDSModule);
+
+

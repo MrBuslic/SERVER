@@ -1,0 +1,178 @@
+extern "C"
+{
+	#include <unads128.h>
+}
+
+#include "ADSModule.h"
+#include <QTextCodec>
+#include <bitset>
+#include <QTimer>
+
+ADSModuleDevice::~ADSModuleDevice()
+{
+	unads128_close(handler);
+}
+
+void ADSModuleDevice::get_data()
+{
+	QTimer AI_timeout;
+	connect(&AI_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+	AI_timeout.start(1000);
+	ads_vect.clear();
+	while(1)
+	{
+		QApplication::processEvents();
+		if(time_ended)
+			break;
+		ADS_FRAME tmp_data(new WORD[16]);
+		int err = unads128_input(handler, tmp_data.get());
+		if(err)
+			throw ADS_Err("модуль АДС-128: Ошибка чтения зарегистрированных данных", err);
+		ads_vect << tmp_data;
+	}
+	AI_timeout.stop();
+}
+
+bool ADSModuleDevice::check_vect_imm(INT_VECT chans)
+{
+	ads_vect.clear();
+	ADS_FRAME tmp_data(new WORD[16]);
+	int err = unads128_input(handler, tmp_data.get());
+	if(err)
+		throw ADS_Err("модуль АДС-128: Ошибка чтения зарегистрированных данных", err);
+	ads_vect << tmp_data;
+	return check_data(chans);
+}
+bool ADSModuleDevice::equal(BYTE chan, int j)
+{
+	return ( (chan & 2*j) << (2*j) == (chan & (2*j+1) ) << (2*j+1) );
+}
+bool ADSModuleDevice::equal(BYTE chan1, BYTE chan2, int j)
+{
+	return ( (chan1 & 2*j) << (2*j) == (chan2 & (2*j) ) << (2*j) );
+}
+bool ADSModuleDevice::get_data_changed()
+{
+	std::fill(ads_data.get(), ads_data.get()+word_count, 0);
+	if (ads_vect.isEmpty())
+		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
+	ADS_FRAME init_frame = ads_vect[0];
+	bool data_changed = false;
+	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
+		for (int i=0; i<word_count; i++)
+			for (int j=0; j<8; j++)//размер DWORD / 2
+				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
+				{
+					data_changed = true;
+					ads_data[i] += (1 << j);
+				}
+
+	return data_changed;
+}
+bool ADSModuleDevice::check_data(INT_VECT chans)
+{
+	// TODO: comment
+	bool compare_flag = true;
+	for (int i=0; i<word_count; i++)
+	{
+		for (int j=0; j<8; j++)//размер DWORD / 2
+		{
+			INT_VECT::iterator itr = std::find(chans.begin(), chans.end(), word_count*i+j-1);//поиск текущего канала среди заданных
+			compare_flag &=  ( ((ads_data[i] & j) == 0) == (itr == chans.end()) );//проверка наличия
+		}
+	}
+	return compare_flag;
+}
+
+ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+{
+	int err = unads128_init(_addr, 1, 1, &handler);
+	if(err)
+		throw ADS_Err("модуль АДС-128: Ошибка инициализации", err);
+	ads_data = ADS_SHORT_FRAME(new BYTE[word_count]);
+}
+
+
+bool ADSModuleDevice::selfTest(QString& err_msg)
+{
+	char tmp_str[max_buf_size];
+
+	ViInt16 test_res;
+
+	if(unads128_self_test(handler, &test_res, tmp_str))
+	{
+
+		QTextCodec* codec = QTextCodec::codecForName("CP1251");
+		err_msg += codec->toUnicode(tmp_str);
+		return false;
+	}
+
+	err_msg += "протестирован успешно";
+
+	return true;
+}
+
+void ADSModuleDevice::conf_analog(int group, double u_0, double u_1)
+{
+	stat = unads128_conf_analog(handler, group, u_0, u_1);
+	if (stat)
+		throw ADS_Err("АДС-128: ошибка при установке логических уровней", stat);
+}
+
+void ADSModuleDevice::conf_analog_mask(unsigned int mask, double u_0, double u_1)
+{
+	std::bitset<8> tmp_set ((int)mask);
+	for (int i=0; i<8; i++)
+		if (tmp_set.test(i))
+			conf_analog(i+1, u_0, u_1);
+}
+
+bool ADSModule::selfTest(const QString& device)
+{
+	if(!switchDevice(device))
+		return false;
+	err_msg = device + ": ";
+	return (**this)->selfTest(err_msg);
+}
+
+void ADSModule::set_dev_num(int i, QString dev_name)
+{
+	dev_map[i] = dev_name;
+	switchDevice(dev_name);
+	handler_map[i] = (**this)->get_handler();
+}
+
+void ADSModule::switch_to_device(int num)
+{
+	QMap<int,QString>::iterator itr = dev_map.find(num);
+	if (itr ==dev_map.end())
+		throw ADS_Err(QString("Устройство %1 не назначено").arg(num).toStdString().c_str(), 1);
+	switchDevice(itr.value());
+}
+
+void ADSModule::switch_to_device_handler(ViSession hndl)
+{
+	QMap<int,ViSession>::iterator itr = handler_map.find(hndl);
+	if (itr ==handler_map.end())
+		throw ADS_Err("Устройство с таким handler-ом не найдено", 1);
+	switchDevice(dev_map[itr.key()]);
+}
+
+bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus)
+{
+	switch_to_device(1);
+	(**this)->conf_analog_mask(ads1_plus_mask, u0_plus, u1_plus);
+	(**this)->conf_analog_mask(ads1_minus_mask, -u0_minus, -u1_minus);
+
+	switch_to_device(2);
+	(**this)->conf_analog_mask(ads2_plus_mask, u0_plus, u1_plus);
+	(**this)->conf_analog_mask(ads2_minus_mask, -u0_minus, -u1_minus);
+	return true;
+}
+
+ADSModule::ADSModule()
+{
+	SearchDevices<ADSModuleDevice>("АДС128", UNADS128_MODEL_CODE);
+	add_dep("АДС128 №1");
+	add_dep("АДС128 №2");
+}

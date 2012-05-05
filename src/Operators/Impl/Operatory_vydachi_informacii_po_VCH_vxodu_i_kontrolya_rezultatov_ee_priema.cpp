@@ -1,0 +1,463 @@
+#include "application.h"
+
+
+/**
+ * \brief Оператор установки скорости передачи КПИ по ВЧ
+
+ *
+\param СК - устанавливаемая скорость передачи КПИ 
+
+ */
+int MApplication::USTANOVIT_SKOROST_KPI(QString SK)
+{
+	try
+	{
+		SKPRDModule::Instance().set_kpi_freq(SK);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор установки длины посылки КПИ
+
+ *
+\param Д - устанавливаемая скорость 
+
+ */
+int MApplication::USTANOVIT_DLINA_KPI(QString D)
+{
+	try
+	{
+		SKPRDModule::Instance().set_kpi_length(D);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор установки искажений КПИ
+
+* 
+\param НР - номер искажаемого разряда( 0 хFF -  отсутствие искажений) 
+
+ */
+int MApplication::USTANOVIT_ISKAZHENIE_KPI(int NR)
+{
+	try
+	{
+		SKPRDModule::Instance().set_nr(static_cast<unsigned char>(NR));
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}
+/**
+ * \brief Оператор установки нормальных параметров передачи КПИ
+
+ *
+
+ */
+int MApplication::USTANOVIT_NORMA_KPI()
+{
+	return USTANOVIT_SKOROST_KPI("Н")||USTANOVIT_DLINA_KPI("Н")||USTANOVIT_ISKAZHENIE_KPI(0xFF); // FIXME - проверить итоговое значение 
+}
+/**
+ * \brief Оператор установки НКЛ синхропосылки КПИ
+
+ *
+\param НКЛ - значение поля 4 синхропосылки 
+
+ */
+int MApplication::USTANOVIT_NKL_SINXR(int NKL)
+{
+	try
+	{
+		SKPRDModule::Instance().set_nkl(static_cast<unsigned char>(NKL));
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}
+/**
+ * \brief Оператор установки НКП синхропосылки КПИ
+
+ *
+\param НКП - значение поля 3 синхропосылки 
+
+ */
+int MApplication::USTANOVIT_NKP_SINXR(int NKP)
+{
+	try
+	{
+		SKPRDModule::Instance().set_nkp(static_cast<unsigned char>(NKP));
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}
+/**
+ * \brief Оператор установки НВС синхропосылки КПИ
+
+ *
+\param НВС - тридцатидвухразрядное слово( используется 22 разряда),  значение поля 4 синхропосылки.  
+
+ */
+int MApplication::USTANOVIT_NVS_SINXR(int NVS)
+{
+	try
+	{
+		SKPRDModule::Instance().set_nvs(static_cast<unsigned char>(NVS));
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}
+/**
+ * \brief Оператор установки СЧЗК для синхропосылок
+
+ *
+\param С1 - шестнадцатиразрядное слово 
+\param С2 - шестнадцатиразрядное слово 
+\param С3 - шестнадцатиразрядное слово 
+\param С4 - шестнадцатиразрядное слово 
+\param С5 - шестнадцатиразрядное слово 
+
+ */
+int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)
+{
+	try
+	{
+		SKPRDModule::Instance().set_schzk(S1,S2,S3,S4,S5);
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}
+/**
+ * \brief Оператор установки НК для КПИ
+
+ *
+\param НК - тридцатидвухразрядное слово( используется 28 разрядов),  значение поля 4 в сформированной КПИ128 
+
+ */
+int MApplication::USTANOVIT_NK_KPI(int NK)
+{
+	try
+	{
+		SKPRDModule::Instance().set_nk(NK);
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}
+/**
+ * \brief Оператор установки режима ПК -  1
+
+ *
+
+ */
+int MApplication::PEREDAT_PK1()
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_sync("ПК1");
+		res = (SKPRDModule::Instance().getPUPS() == 1);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Оператор установки режима ПК -  2
+
+ *
+
+ */
+int MApplication::PEREDAT_PK2()
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_sync("ПК2");
+		res = (SKPRDModule::Instance().getPUPS() == 2);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Оператор контроля КПИ1
+
+ *
+\param СИ - признак специального искажения 
+
+ */
+int MApplication::KONTROL_KPI1(int SI)
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_kpi1(0x12344321, SI == 1);
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+ 		int pups_code = (1-SI)*3+SI;///////формула указана в прил 1, причем последнее SI на что-то умножается
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		res = (SKPRDModule::Instance().getPUPS() == pups_code);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Контроль КПИ2
+
+ *
+\param ВС - признак слова КПИ 
+\param СЛОВО - тридцатидвухразрядное слово КПИ 
+
+ */
+int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_kpi2(SLOVO, (VS=="КС")?1:0);
+		int pups_code = (VS=="КС")?4:0xF;
+		res = (SKPRDModule::Instance().getPUPS() == pups_code);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+
+/**
+ * \brief Оператор контроля квитанции НЕТ СЧЗК
+
+ *
+\param СОБ - имя события,  вызвавшего отрицательную квитанцию 
+
+ */
+int MApplication::KONTROL_NET_SCHZK(QString SOB)
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_sync("ПК1");
+		res = (SKPRDModule::Instance().getPUPS() == SKPRDModule::Instance().getKPI_SYNC_code(SOB));
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Оператор контроля квитанции НЕТ КПИ
+
+ *
+\param КПИ - вид контролируемой КПИ 
+\param СОБ - имя события,  вызвавшего отрицательную квитанцию 
+
+ */
+int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_kpi1(0x12344321, KPI != "КПИ1");
+		res = (SKPRDModule::Instance().getPUPS() == SKPRDModule::Instance().getKPI_kpi_code(SOB));
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Оператор контроль КПИ2 при динамическом изменении выходной мощности
+
+ *
+\param НАПР - направление изменения мощности 
+\param ВС - признак слова КПИ 
+\param СЛОВО - тридцатидвухразрядное слово КПИ 
+
+ */
+int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
+{
+	bool res = false;
+	try
+	{
+		SKPRDModule::Instance().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
+		int pups_code = (VS=="КС")?4:0xF;
+		res = (SKPRDModule::Instance().getPUPS() == pups_code);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Оператор контроля разовых команд непосредственного исполнения
+
+ *
+\param ИМЯ - выражение со значением строка( имя команды) или со значением целое число( условный номер команды) 
+\param ПР - признак возможности выдачи в виде РКН внутренних команд БКУПИ 
+
+ */
+int MApplication::KONTROL_RKN(QString IMYA, QString PR)
+{
+	try
+	{
+		KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+		if (itr == kiak_commands.end())
+		{
+			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+			return ARGUMENT_ERROR;
+		}
+	
+		if (!(itr->second.get<8>()	& 1/*РКН*/))
+		{
+			toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
+			return ARGUMENT_ERROR;
+		}
+
+		if (PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
+		{
+			toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
+			return ARGUMENT_ERROR;
+		}
+
+		KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
+		if (kpi_itr == kpi_commands.end())
+		{
+			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+			return ARGUMENT_ERROR;
+		}
+
+		int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
+			
+		RAZRESHIT_PRERYV(QVariantList() << 2);
+
+		int flag;
+		emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+
+		SKPRDModule::Instance().vch_rkn(_word);
+
+		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+
+		if(!KONTROL_KIAK(QString::number(itr->first)))
+			return OTHER_ERROR;
+
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор выдачи РКН по входу 1
+
+ *
+\param ИМЯ - имя или выражение с целочисленным значением,  допускающее модификацию из информационного обеспечения( внутренний номер РКН);  
+\param НК - тридцатидвухразрядное слово значение поля 4( используется 28 разрядов),  по умолчанию –  при загрузке СПО –  1,  при последующей выдаче НК= НК 1( учесть отслеживание оператором ВЫДАТЬ_ВХ1_КПИ) 
+\param ПР_ВНУТР - признак,  указывающий на возможность выдачи внутренней команды БКУПИ 
+
+ */
+int MApplication::VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR)
+{
+	try
+	{
+		KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+		if (itr == kiak_commands.end())
+		{
+			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+			return ARGUMENT_ERROR;
+		}
+	
+		if (!(itr->second.get<8>()	& 1/*РКН*/))
+		{
+			toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
+			return ARGUMENT_ERROR;
+		}
+
+		if (PR_VNUTR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
+		{
+			toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
+			return ARGUMENT_ERROR;
+		}
+
+		KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
+		if (kpi_itr == kpi_commands.end())
+		{
+			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+			return ARGUMENT_ERROR;
+		}
+
+		int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
+		
+
+		RAZRESHIT_PRERYV(QVariantList() << 2);
+
+		if(NK)//есть внутренний счетчик нк, но можно задать значение принудительно
+			USTANOVIT_NK_KPI(NK);
+
+		if (SKPRDModule::Instance().vch_rkn(_word))
+			return SUCCESS;
+		else
+			return DRIVER_ERROR;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+}

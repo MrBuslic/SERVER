@@ -1,0 +1,132 @@
+#pragma once
+#include "hwmodule.h"
+
+typedef unsigned long long VERY_LONG;
+
+struct form_sost
+{
+	ViUInt32 data[2];
+	ViUInt32 mask[2];
+};
+
+enum OLS_PARTS
+{
+	REGISTER  = 1,
+	GENERATOR = 2
+};
+
+class OLS_Err : public std::exception
+{
+public:
+
+	OLS_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	int code;
+};
+
+class Chan_group : boost::noncopyable
+{
+public:
+	Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, стриая при этом содержимое
+	*
+	*
+	*/
+	void set_channels(const QList<int>& chan_list, int n = 0);
+	/*!
+	*	\brief Устанавливает значения заданной группы каналов для заданного такта, не затрагивая остальные
+	*
+	*
+	*/
+	void add_channels(const QList<int>& chan_list, int start_chan, int end_chan, int n = 0);
+	void add_channels(VERY_LONG chans, int n = 0);
+	void clear_channels()
+	{
+		std::fill(chan_data.get(), chan_data.get()+max_periods, pos?0:mask);
+	}
+
+	int get_periods() const
+	{
+		return cur_periods;
+	}
+	void set_periods(int _periods)
+	{
+		cur_periods = _periods;
+	}
+	VERY_LONG* get_data() const
+	{
+		return chan_data.get();
+	}
+	VERY_LONG* get_mask() const
+	{
+		return chan_mask.get();
+	}
+
+	void set_mask(VERY_LONG mask);
+	static VERY_LONG form_mask(int start_chan, int end_chan);
+
+private:
+	boost::shared_array<VERY_LONG> chan_mask;
+	boost::shared_array<VERY_LONG> chan_data;
+	int start_chan;
+	int end_chan;
+
+	bool pos;
+
+	VERY_LONG mask;
+
+	int max_periods;
+	int cur_periods;
+};
+
+
+class OLSModuleDevice : public HWDevice
+{
+public:
+	OLSModuleDevice(ViRsrc _addr);
+	~OLSModuleDevice();
+
+	BYTE* read_channels(int count);
+	void set_channels(const Chan_group& chan_group);
+	void set_channel(int _chan, int _value);
+	void kprd_init(float _freq);
+	void kprm_init(float _freq);
+	void gsch_init();
+	float set_ols_freq(float _freq);
+	float get_ols_freq();
+	void set_sended()
+	{
+		sended = true;
+	}
+private:
+	void wait_ready();
+	void wait_sended();
+	bool sended;
+	ViSession handler;
+	void format_message(const char* msg, int err_code) const;
+	void throw_error(int stat);
+	friend class OLSModule;
+	static const int max_buf_size = 256;
+#ifdef TEST_ENV
+public:
+	static ViReal64 pulse_period;
+	static bool gen_normal_vals;
+#endif
+
+};
+
+class OLSModule : public Dereferencer<OLSModuleDevice>
+{
+private:
+	OLSModule();
+	friend struct Loki::CreateUsingNew<OLSModule>;
+	OLSModuleDevice* cur_ols_device;
+public:
+	bool selfTest(const QString& device);
+	static QString getNamePrefix()
+	{
+		return "ОЛС";
+	}
+
+};
+SINGLETON_DEF(OLSModule);

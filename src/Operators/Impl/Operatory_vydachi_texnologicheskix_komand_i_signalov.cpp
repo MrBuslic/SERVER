@@ -1,0 +1,470 @@
+#include "Application.h"
+
+#include <tuple>
+/**
+ * \brief Оператор подачи питания 27 В от наземного источника питания на устройства БКУПИ
+
+ *
+\param УСТР - индекс устройства на которое подается питание НИ 
+
+ */
+int MApplication::PODKLYUCHIT_NI(QString USTR)
+{
+	try
+	{
+		LKAModule& lka_handler = getModuleReference<LKAModule>();
+		PSModule& ps_handler = getModuleReference<PSModule>();
+		ps_handler.switchDevice("ИП Agilent N6700");
+		if (!ps_handler.PS_IS_ON())
+		{
+			lka_handler.switchDevice("ЛКА 14Р732");
+			(*lka_handler)->power_off();
+			lka_handler.switchDevice("ЛКА 14Р733");
+			(*lka_handler)->power_off();
+			SSTUFFModule::Instance().rbsh_off();
+			if (!ask_user("НИ выключен. Проводить включение?"))
+				return LOGIC_ERROR;
+			ps_handler.PS_ON();
+		}
+		lka_handler.switchDevice("ЛКА 14Р73" + USTR.right(1));
+		(*lka_handler)->power_on();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор отключения питания 27 В наземного источника питания от устройств БКУПИ
+
+ *
+
+ */
+int MApplication::OTKLYUCHIT_NI()
+{
+	try
+	{
+		LKAModule& lka_handler = getModuleReference<LKAModule>();
+		lka_handler.switchDevice("ЛКА 14Р732");
+		(*lka_handler)->power_off();
+		lka_handler.switchDevice("ЛКА 14Р733");
+		(*lka_handler)->power_off();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор сервисного включения 14 Р732
+
+ *
+\param К - включаемый МУ устройства 
+
+ */
+int MApplication::VKLYUCHIT_S_14R732(QString K)
+{
+	try
+	{
+		SLKAModule::Instance().switchDevice("ЛКА 14Р732");
+		(*SLKAModule::Instance())->switch_on(K);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор сервисного включения ЛКА устройства 14 Р733
+
+ *
+\param К - включаемый МУ устройства.  
+
+ */
+int MApplication::VKLYUCHIT_S_LKA_14R733(QString K)
+{
+	try
+	{
+		SLKAModule::Instance().switchDevice("ЛКА 14Р733");
+		(*SLKAModule::Instance())->switch_on(K);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор сервисного выключения 14 Р732
+
+ *
+
+ */
+int MApplication::OTKLYUCHIT_S_14R732()
+{
+	try
+	{
+		SLKAModule::Instance().switchDevice("ЛКА 14Р732");
+		(*SLKAModule::Instance())->switch_off();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор сервисного выключения ЛКА устройства 14 Р733
+
+ *
+
+ */
+int MApplication::OTKLYUCHIT_S_LKA_14R733()
+{
+	try
+	{
+		SLKAModule::Instance().switchDevice("ЛКА 14Р733");
+		(*SLKAModule::Instance())->switch_off();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор включения режима РБШ устройства 14 Р733
+
+ *
+
+ */
+int MApplication::VKLYUCHIT_RBSH_14R733()
+{
+	try
+	{
+		SSTUFFModule::Instance().rbsh_on();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор отключения режима РБШ устройства 14 Р733
+
+ *
+
+ */
+int MApplication::OTKLYUCHIT_RBSH_14R733()
+{
+	try
+	{
+		SSTUFFModule::Instance().rbsh_off();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+/**
+ * \brief Оператор сервисного включения вычислительных модулей ЦБК
+
+ *
+\param ВМ1 - имя включаемого ВМ ЦБК 
+
+ */
+int MApplication::VKLYUCHIT_S_CBK(QVariantList VM1)
+{
+	bool res = true;
+	try
+	{
+		
+		tele_bitset tele_before_list = form_list_for_tele();
+		tele_bitset expected_tele_list = tele_before_list;
+		tele_bitset on_mask = 0;
+		for (int i=0; i<VM1.count(); i++)
+		{
+			int vm_num = VM1.at(i).toString().right(1).toInt();
+			if ( !tele_before_list[vm_num] )
+				toProtocol(QString("ВМ%1 уже включен").arg(vm_num));
+			else
+			{
+				expected_tele_list[vm_num] = false;
+				on_mask[vm_num-1] = true;
+			}
+		}
+
+		(*SCBKModule::Instance())->VMMaskOn(on_mask.to_ulong());
+		tele_bitset tele_after_list = form_list_for_tele();
+		
+		res = (expected_tele_list == tele_after_list);
+		if (!res)
+		{
+			toProtocol(QString("Ожидаемая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(expected_tele_list[1]).arg(expected_tele_list[2]).arg(expected_tele_list[3]).arg(expected_tele_list[4]));
+			toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
+		}
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+
+	return !res;
+}
+/**
+ * \brief Оператор сервисного выключения вычислительных модулей ЦБК
+
+ *
+\param ВМ1 - имя включаемого ВМ ЦБК 
+
+ */
+int MApplication::OTKLYUCHIT_S_CBK(QVariantList VM1)
+{
+	bool res = true;
+	try
+	{
+		
+		tele_bitset tele_before_list = form_list_for_tele();
+		tele_bitset expected_tele_list = tele_before_list;
+		tele_bitset off_mask = 0;
+		for (int i=0; i<VM1.count(); i++)
+		{
+			int vm_num = VM1.at(i).toString().right(1).toInt();
+			if ( tele_before_list[vm_num] )
+				toProtocol(QString("ВМ%1 уже выключен").arg(vm_num));
+			else
+			{
+				expected_tele_list[vm_num] = true;
+				off_mask[vm_num-1] = true;
+			}
+		}
+		(*SCBKModule::Instance())->VMMaskOff(off_mask.to_ulong());
+
+		tele_bitset tele_after_list = form_list_for_tele();
+
+		res = (expected_tele_list == tele_after_list);
+
+		if (!res)
+		{
+			toProtocol(QString("Ожидаемая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(expected_tele_list[1]).arg(expected_tele_list[2]).arg(expected_tele_list[3]).arg(expected_tele_list[4]));
+			toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
+		}
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+
+	return !res;
+}
+/**
+ * \brief Оператор выдачи КУ и МКУ средствами МКПА( сервисные команды)
+
+ *
+\param ИМЯ - имя выдаваемой команды 
+\param ВЫХ - мнемоника выхода 
+
+ */
+int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
+{
+	struct cmdData
+	{
+		int m_iMFSKDev;
+		int m_iMFSK_ch1_O, m_iMFSK_ch2_O;
+		int m_iMFSK_ch1_P, m_iMFSK_ch2_P;
+		int m_iPoll_KS;
+		QVariantList m_vPollData_1, m_vPollData_2; 
+
+		int m_iReply_KS;
+		QVariantList m_vReply_OutO, m_vReply_OutP, m_vReply_OutOP;
+		cmdData(int MFSKDev, int MFSK_ch1_O, int MFSK_ch2_O, 
+			int MFSK_ch1_P, int MFSK_ch2_P, int Poll_KS, 
+			const QVector<int>& PollData_1, const QVector<int>& PollData_2, 
+			int Reply_KS, 
+			const QVector<int>& Reply_OutO, const QVector<int>& Reply_OutP)
+
+			: m_iMFSKDev(MFSKDev), m_iMFSK_ch1_O(MFSK_ch1_O), m_iMFSK_ch2_O(MFSK_ch2_O), 
+			m_iMFSK_ch1_P(MFSK_ch1_P), m_iMFSK_ch2_P(MFSK_ch2_P), 
+			m_iPoll_KS(Poll_KS), m_iReply_KS(Reply_KS)
+		{
+			assert(PollData_1.size() == 3);
+			assert(PollData_2.size() == 3);
+			assert(Reply_OutO.size() == 6);
+			assert(Reply_OutP.size() == 6);
+
+			std::copy(PollData_1.begin(), PollData_1.end(), std::back_inserter(m_vPollData_1));
+			std::copy(PollData_2.begin(), PollData_2.end(), std::back_inserter(m_vPollData_2));
+			std::copy(Reply_OutO.begin(), Reply_OutO.end(), std::back_inserter(m_vReply_OutO));
+			std::copy(Reply_OutP.begin(), Reply_OutP.end(), std::back_inserter(m_vReply_OutP));
+			for (int i=0; i<6; ++i)
+				m_vReply_OutOP.push_back(Reply_OutO[i] | Reply_OutP[i]);
+		};
+	};
+
+	static const std::map<QString, cmdData> cmdModes = boost::assign::map_list_of\
+		("В1Л-03", cmdData(1,  10, 13,  18, 21,  0x2223,\
+			QVector<int>() << 0x300E << 0x310E << 0x320E,\
+			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			0x2786,\
+			QVector<int>() << 0x0021 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0021 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
+		))
+		("В2Л-03", cmdData(1,  10, 14,  18, 22,  0x2223,\
+			QVector<int>() << 0x300E << 0x310E << 0x320E,\
+			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			0x2786,\
+			QVector<int>() << 0x0022 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0022 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
+		))
+		("X-03", cmdData(1,  10, 15,  18, 23,  0x2223,\
+			QVector<int>() << 0x300E << 0x310E << 0x320E,\
+			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			0x2786,\
+			QVector<int>() << 0x0024 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0024 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
+		))
+		("ВЗАЩ-03", cmdData(1,  9, 13,  17, 21,  0x2223,\
+			QVector<int>() << 0x300E << 0x310E << 0x320E,\
+			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			0x2786,\
+			QVector<int>() << 0x0011 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0011 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
+		))
+		("ХЗАЩ-03", cmdData(1,  9, 16,  17, 24,  0x2223,\
+			QVector<int>() << 0x300E << 0x310E << 0x320E,\
+			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			0x2786,\
+			QVector<int>() << 0x0010 << 0x0000 << 0x0108 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0010 << 0x0100 << 0x0108 << 0x0200 << 0x0200\
+		))
+
+		("ВЦБК-00", cmdData(2,  21, 0,  23, 0,  0x1223,\
+			QVector<int>() << 0x200E << 0x210E << 0x220E,\
+			QVector<int>() << 0x200D << 0x210D << 0x220D,\
+			0x17A6,\
+			QVector<int>() << 0x0020 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0020 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
+		))
+		("ХЦБК00", cmdData(2,  22, 0,  24, 0,  0x1223,\
+			QVector<int>() << 0x200E << 0x210E << 0x220E,\
+			QVector<int>() << 0x200D << 0x210D << 0x220D,\
+			0x17A6,\
+			QVector<int>() << 0x0040 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
+			QVector<int>() << 0x0000 << 0x0040 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
+		));
+
+	enum chanMode 
+	{
+		chanInvalid = 0,
+		chanO = 1,
+		chanP,
+		chanOP = chanO | chanP
+	};
+
+	int chan = chanInvalid;
+	if (!VYX.compare("О"))
+		chan = chanO;
+	else if (!VYX.compare("Р"))
+		chan = chanP;
+	else if (!VYX.compare("ОР"))
+		chan = chanOP;
+
+	if (chan == chanInvalid)
+		return LogAndReturn("Неверный режим канала", ARGUMENT_ERROR);
+	
+	auto cmd = cmdModes.find(IMYA);
+	if (cmd == cmdModes.end())
+		return LogAndReturn("Неверная команда", ARGUMENT_ERROR);
+
+	cmdData data = cmd->second;
+	auto& stuffMod = SSTUFFModule::Instance();
+	switch(data.m_iMFSKDev)
+	{
+	case 1:
+		stuffMod.switchDevice("РБШ");
+		break;
+	case 2:
+		stuffMod.switchDevice("АИ"); // TODO: validate
+		break;
+	default:
+		return LogAndReturn("Внутренняя ошибка", LOGIC_ERROR);
+	}
+
+	(*stuffMod)->switch_devices();
+	auto& MFSKdev = SMFSKModule::Instance();
+	
+	int chanMask = 0;
+	if (chan & chanO)
+	{
+		chanMask |= 1 << data.m_iMFSK_ch1_O;
+		if (data.m_iMFSK_ch2_O)
+			chanMask |= 1 << data.m_iMFSK_ch2_O;
+	};
+	if (chan & chanP)
+	{
+		chanMask |= 1 << data.m_iMFSK_ch1_P;
+		if (data.m_iMFSK_ch2_P)
+			chanMask |= 1 << data.m_iMFSK_ch2_P;
+	};
+	
+	chanMask <<= 1;
+		
+	if (!(*MFSKdev)->PulseChannels(1<<0, 200))
+		return LogAndReturn("Ошибки выдачи команды опроса состояний МВКУ/МВМК", DRIVER_ERROR);
+
+	Sleep(200);
+	if (SUCCESS != VYDAT_NEP_KOM(data.m_iPoll_KS, data.m_vPollData_1))
+		return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+
+	Sleep(10);
+	if (SUCCESS != VYDAT_NEP_KOM(data.m_iPoll_KS, data.m_vPollData_2))
+		return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+
+	Sleep(50); // TODO: уточнить, необходимо ли это
+	if (SUCCESS != VYDAT_NEP_KOM(data.m_iReply_KS, QVariantList()))
+		return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+
+	QVariantList reply = QueryMKOBuf();
+	bool compareRes = false;
+	auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
+	switch(chan)
+	{
+	case chanO:
+		compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutO.begin(), cmpFunc); 
+		break;
+	case chanP:
+		compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutP.begin(), cmpFunc);
+		break;
+	case chanOP:
+		compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutOP.begin(), cmpFunc);
+		break;
+	default:
+		throw std::exception("Unexpected switch case");
+	};
+	
+	if (!compareRes)
+	{
+		QString replyData = "Ошибки выдачи директивы ТПО ЦБК. Данные: ";
+		for (int i=0; i<replyData.size(); ++i)
+			replyData += QString(" 0x%X").arg(reply[i].toInt());
+
+		return LogAndReturn(replyData, LOGIC_ERROR);
+	}
+
+	return SUCCESS;
+}

@@ -1,0 +1,209 @@
+#include <QTextCodec>
+#include "MN8Module.h"
+#include <boost/format.hpp>
+
+#pragma warning (push, 1) 
+#include "MBASEModule.h"
+
+#include <unmn8i.h>
+#if defined(__cplusplus) || defined(__cplusplus__)  //информтест
+}													//не закрыл
+#endif												//extern С
+#pragma warning (pop)
+
+
+MN8Module::MN8Module()
+{
+	SMBASEModule::Instance().SearchMezonines<MN8Module, MN8ModuleDevice>(*this);
+	add_dep("АИ");
+}
+
+
+int MN8Module::getModelCode()
+{
+	return UNMN8I_MODEL_CODE;
+}
+
+
+void MN8ModuleDevice::init()
+{
+	int stat = unmn8i_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	if(stat)
+		format_message("Ошибка инициализации МН8И 0x%X (%s)", stat);
+}
+
+void MN8ModuleDevice::deinit()
+{
+	unmn8i_close(handler);
+}
+
+bool MN8Module::selfTest(const QString& device)
+{
+	bool res = false;
+
+	if(!switchDevice(device))
+		return res;
+
+	try
+	{
+		char tmp_str[MN8ModuleDevice::max_buf_size];
+		ViInt16 test_res;
+		ViStatus self_status = unmn8i_self_test((**this)->handler, &test_res, tmp_str);
+		if(self_status)
+			(**this)->format_message("Ошибка тестирования МН8И %1 (%s)", self_status);
+		
+		err_msg = device+": протестирован успешно";
+
+		res = true;
+	}
+	catch(std::exception& err)
+	{
+		err_msg = err.what();
+		res = false;
+	}
+	return res;
+}
+
+ViStatus _VI_FUNCH MyHandler(ViSession mvi,
+       ViInt32 reason, ViPBoolean levelUp,
+       ViPBoolean levelDown,ViAddr userdata)
+{
+	if (reason == UNMN8I_IRQ_PACKET_READY)
+	{
+		(*SMN8Module::Instance())->set_received_flag(true);
+		//(*SMN8Module::Instance())->stop_measuring();
+	}
+	return 1;
+}
+
+void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
+{
+	base_handle = handle;
+	base_name = _base_name;
+
+	int stat = unmn8i_connect(handler, base_handle, slot, VI_TRUE, VI_TRUE);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка соединения с носителем 0x%X (%s)", stat);
+
+	stat = unmn8i_sample_period(handler, 1.0/sample_count);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка задания периода  0x%X (%s)", stat);
+
+	stat = unmn8i_mode_cycle(handler, sample_count);//дискретизация - 1мс,  а нам нужна 1секунда
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
+
+	stat = unmn8i_installHandler(handler, &MyHandler, NULL);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка установки обработчика прерываний 0x%X (%s)", stat);
+
+	stat = unmn8i_mask_interrupt(handler, true, true, true, true);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка установки маски прерываний 0x%X (%s)", stat);
+
+	stat = unmn8i_sample_width_q(handler, &frame_width, NULL);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка получения размера кадра 0x%X (%s)", stat);
+
+	received_data = boost::shared_array<ViReal64>(new ViReal64[sample_count*frame_width]);
+}
+void MN8ModuleDevice::start_measuring()
+{
+	received_flag = false;
+	time_ended = false;
+	int stat = unmn8i_input_trigger(handler, true);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка подключения входных реле 0x%X (%s)", stat);
+	stat = unmn8i_start(handler);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
+	timeout_timer.start(1000);
+}
+void MN8ModuleDevice::stop_measuring()
+{
+	timeout_timer.stop();
+	int stat = unmn8i_input_trigger(handler, false);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка отключения входных реле 0x%X (%s)", stat);
+
+	stat = unmn8i_stop(handler);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка остановки измерений 0x%X (%s)", stat);
+}
+
+bool MN8ModuleDevice::check_data(int plus_chan, int minus_chan)
+{
+	ViUInt32 frames_read;
+	int stat = unmn8i_read_packet(handler, 1, sample_count, received_data.get(), &frames_read);
+	if (frames_read < sample_count)
+		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
+	int plus_begin = -1;
+	int plus_end = -1;
+	int minus_begin = -1;
+	int minus_end = -1;
+
+	for (int i=0; i< sample_count; i++)
+	{
+		for (int j = 0; j<frame_width; j++)
+		{
+			if (received_data[i*frame_width+j] > voltage_level)
+			{
+				if ((j != plus_chan)&&(j != minus_chan))
+					throw AI_Err("Неожидаемая информация МН8И.",2);
+
+				if ( j == plus_chan )
+					if (plus_end != -1)
+						throw AI_Err("Повторный импульс на плюсовом канале.",3);
+					if (plus_begin == -1)//фиксация начала импульса
+						plus_begin = i;
+				
+				if ( j == minus_chan )
+					if (minus_end != -1)
+						throw AI_Err("Повторный импульс на минусовом канале.",3);
+					if (minus_begin == -1)//фиксация начала импульса
+						minus_begin = i;
+			}
+			else
+			{
+				if ((j == plus_chan)&&(plus_begin != -1))//канал совпал и начало импульса зафиксировано
+					plus_end = i;
+
+				if ((j == minus_chan)&&(minus_begin != -1))//канал совпал и начало импульса зафиксировано
+					minus_end = i;
+			}
+		}
+	}	
+
+	if ((plus_chan != -1)&&((plus_begin == -1) || (plus_end == -1)))
+		throw AI_Err("Импульс на плюсовом канале не зафиксирован.",4);
+
+	if ((minus_chan != -1)&&((minus_begin == -1) || (minus_end == -1)))
+		throw AI_Err("Импульс на минусовом канале не зафиксирован.",4);
+
+	if (((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max))
+		throw AI_Err("Длительность АИ на плюсовой шине не соответствует норме.",5);
+
+	if (minus_chan != -1)
+	{
+		if (((minus_end - minus_begin) < interval_min)||((minus_end - minus_begin) > interval_max))
+			throw AI_Err("Длительность АИ на минусовой шине не соответствует норме.",5);
+
+		if (( abs(plus_begin - minus_begin) > chan_interval ) || ( abs(plus_end - minus_end) > chan_interval ))
+			throw AI_Err("Несовпадение выдачи по плюсовым и минусовым шинам превышает 10 мс.",6);
+	}
+
+	return true;
+}
+
+void MN8ModuleDevice::format_message(const char* msg, int err_code)
+{
+	char tmp[max_buf_size];
+	unmn8i_error_message (handler, err_code, tmp);
+	throw MN8_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+}
+
+void MN8ModuleDevice::timer_timeout()
+{
+	if (!received_flag)
+		time_ended = true;
+}

@@ -1,0 +1,99 @@
+#pragma once
+
+#include "MFSKModule.h"
+#include "MDSModule.h"
+
+
+class STUFF_Err : public std::exception
+{
+public:
+	STUFF_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	int code;
+};
+
+enum stuffChannels
+{
+	RBSH_CHAN = 1
+};
+
+enum NagrChannels
+{
+	U_MSHMO =1,
+	R_MSHMO =2,
+	U_MSHMR =3,
+	R_MSHMR =4,
+
+	U_PSHMO =5,
+	R_PSHMO =6,
+	U_PSHMR =7,
+	R_PSHMR =8,
+
+	U_KUO =9,
+	R_KUO =10,
+	U_KUR =11,
+	R_KUR =12
+
+};
+
+class STUFFModuleDevice : public HWDevice
+{
+public:
+	STUFFModuleDevice(char* addr)
+	{
+		wanted_list << "МФСК24";
+	}
+	QMap<QString, QString> addr_map;
+	virtual void switch_devices();
+	static const int MVKU_Group = (1<<17) | (1<<18) | (1<<19) | (1<<20);
+	static const int work_mask    = 0xAAA;
+	static const int control_mask = 0x555;
+};
+
+class ADSSTUFFModuleDevice : public STUFFModuleDevice
+{
+public:
+	ADSSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
+	{
+		wanted_list.clear();
+		wanted_list << "АДС128";
+	}
+};
+
+class GSCHSTUFFModuleDevice : public STUFFModuleDevice
+{
+public:
+	GSCHSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
+	{
+		wanted_list.clear();
+		wanted_list << "ОЛС";
+	}
+	void switch_devices();
+};
+
+class LKASTUFFModuleDevice : public STUFFModuleDevice
+{
+public:
+	LKASTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr) {}
+};
+
+class STUFFModule : public Dereferencer<STUFFModuleDevice>
+{
+private:
+	STUFFModule();
+	friend struct Loki::CreateUsingNew<STUFFModule>;
+public:
+	HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc); 
+	bool selfTest(const QString& device);
+	static QString getNamePrefix()
+	{
+		return "прочее";
+	}
+	bool rbsh_on();
+	bool rbsh_off();
+
+	bool MVKU_UKP_On(int mask);
+	bool MVKU_UKP_Off();
+	bool MVKU_Poll();
+};
+
+SINGLETON_DEF(STUFFModule);

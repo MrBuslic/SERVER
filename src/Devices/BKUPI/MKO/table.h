@@ -1,0 +1,14 @@
+#pragma warning (push, 1)
+#include <string>
+#include <vector>
+#include <map>
+#include <boost/tuple/tuple.hpp>
+#include <boost/assign/list_of.hpp>
+#pragma warning (pop)
+
+typedef std::vector<std::string> DATA_WORDS;
+
+typedef boost::tuple<std::string, bool/*РКН*/, int/*АДР*/, int/*ПАДР*/, DATA_WORDS > TABLE_COMMAND_PARAMS;
+typedef std::map<std::string,  TABLE_COMMAND_PARAMS> KPI_COMMANDS;
+
+extern KPI_COMMANDS kpi_commands;
