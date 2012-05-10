@@ -127,6 +127,13 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group)
 	ViUInt32 cycles_form[1]={1};
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, 0xFFFFFFFFFFFFFFFF);
+	SErrorLog::Instance().writeln("=============================================================");
+	SErrorLog::Instance().writeln("ols output");
+	
+	for (int i =0 ; i< tmp_periods; i++)
+		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16));
+
+	SErrorLog::Instance().writeln("=============================================================");
 	int stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
 	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(tmp_mask.get()));//формирование tmp_periods периодов без смещения

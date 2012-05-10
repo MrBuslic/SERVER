@@ -44,7 +44,7 @@ add_custom_target(	generated_files
 										WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}\\Generator
 										COMMENT "TZ Parsing")
 
-link_directories(${PROJECT_BINARY_DIR}/lib ${OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc)
+link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc)
 
 
 add_subdirectory(src/qtservice)
