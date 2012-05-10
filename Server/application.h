@@ -637,7 +637,7 @@ public slots:
 	int VKLYUCHIT_VM_CBK(QString IMYA) override;
 	int VYKLYUCHIT_VM_CBK(QString IMYA) override;
 	int ZAMENA_VM_MKO(QString IMYA) override;
-
+	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO);
 
 //////////////операторы счета времени/////////////////////////
 

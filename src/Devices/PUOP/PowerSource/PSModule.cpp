@@ -6,7 +6,7 @@ static SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
 const QString ps_addr = config.GetString("ps_addr", "192.168.0.205");
 const int ps_port = config.GetInt("ps_port", 10001);
 const QString ag_addr = config.GetString("ag_addr", "192.168.0.105");
-const int ag_port = config.GetInt("ag_port", 5024);
+const int ag_port = config.GetInt("ag_port", 5025);
 
 PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDevice(), addr(_addr), port(_port)
 {
@@ -93,6 +93,7 @@ bool PSModule::selfTest(const QString& device)
 {
 	try
 	{
+		switchDevice(device);
 		bool res = (**this)->selfTest();
 		err_msg = QString("%1 протестирован успешно").arg(device);
 		return true;

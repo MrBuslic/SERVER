@@ -24,7 +24,7 @@ void KPRDModuleDevice::set_channels(const Chan_group& chan_group)
 void KPRDModuleDevice::init()
 {
 	switch_devices();
-	(*SOLSModule::Instance())->kprd_init(FAST*1e-6);
+	(*SOLSModule::Instance())->kprd_init(MID*1e-6);
 }
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {

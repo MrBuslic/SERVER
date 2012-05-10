@@ -123,3 +123,8 @@ int MApplication::ZAMENA_VM_MKO(QString IMYA)
 
 	return SUCCESS;
 }
+
+int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO)
+{
+	return NOT_IMPLEMENTED;
+}
