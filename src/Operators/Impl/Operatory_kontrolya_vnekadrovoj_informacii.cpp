@@ -1586,7 +1586,7 @@ int MApplication::KONTROL_BS_RX120()
 
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
 	ads_handler.switch_to_device(1);
-	if (!(*ads_handler)->check_vect_imm(boost::assign::list_of(97)(98)(113)))
+	if (!(*ads_handler)->check_vect_imm(boost::assign::list_of(97)(98)(113))) //3)	Проконтролировать состояние входов 97, 98, 113 инструмента АДС128
 	{
 		toProtocol("Контроль БС на РХ120 НЕ НОРМА");
 		return LOGIC_ERROR;
@@ -1624,8 +1624,8 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 
 	try
 	{
+#pragma region RBStdTest
 		auto& rbstd = SRBStdModule::Instance();
-		// Проверка реального состояния железа
 		if (!(*rbstd)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
 		{
 			toProtocol("Стандарт частоты не включен. Выполнение невозможно");
@@ -1640,10 +1640,61 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 				return DRIVER_ERROR;
 			}
 		};
+#pragma endregion
 
+#pragma region comparatorTest
 		auto& rrc = SRRC101Module::Instance();
-		// Контроль наличия обменов вынесен в селф-тест модуля компаратора, здесь не выполняется.
+		RRC001Result value;
+		try
+		{
+			value = (*rrc)->GetMeasure();
+		}
+		catch (const RRC101_Err& err)
+		{
+			(*rrc)->SetAccumMode(RRC101ModuleDevice::RRC101_AccumOff);
+			Sleep(1000);
 
+			try
+			{
+				value = (*rrc)->GetMeasure();
+			}
+			catch (const RRC101_Err& err)
+			{
+				return LogAndReturn("Компаратор Ч7-1014 неисправен, отсутствуют обмены", DRIVER_ERROR);
+			}
+		};
+
+		std::vector<DWORD> timestamps;
+		/* Параметры проверки */
+		static const int NUM_CHECKS = 10;
+		static const int REF_MSEC = 1000;
+		static const float MAX_VARIANCE = 0.1;
+
+		for (int i=0; i<NUM_CHECKS; ++i)
+		{
+			value = (*rrc)->GetMeasure();
+			timestamps.push_back(timeGetTime());
+		}
+
+		for (int i=0; i<NUM_CHECKS-1; ++i)
+		{
+			DWORD delta = (timestamps[i+1] - timestamps[i]);
+			if ((delta > REF_MSEC * (1 + MAX_VARIANCE) ) || (delta < REF_MSEC * (1 - MAX_VARIANCE)))
+				return LogAndReturn("Неисправность Ч7-1014. Нарушение периода выдачи информации (Устройства не прогреты?)", DRIVER_ERROR);
+		}
+
+		if (value.m_iFreqMode != Freq_5MHz)
+		{
+			toLog("Неверный код частоты с Ч7-1014. Установка кода частоты");
+			(*rrc)->SetFreqMode(Freq_5MHz);
+			Sleep(1500);
+			value = (*rrc)->GetMeasure();
+			if (value.m_iFreqMode != Freq_5MHz)
+				return LogAndReturn("Код частоты в Ч7-1014 не устанавливается", DRIVER_ERROR);
+		};
+#pragma endregion
+
+#pragma region measurement
 		std::vector<double> measurements;
 		measurements.reserve(N*T);
 
@@ -1673,6 +1724,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 		double quadMean = sqrt( std::accumulate(avgBuckets.begin(), avgBuckets.end(), 0.0f) / double((N-1) * 2) );
 		// TODO: Если задано ИМЯ2, то запомнить СОЧ в переменной или элементе массива ИМЯ2
 		IMYA2 = quadMean;
+#pragma endregion
 
 		toProtocol(QString().sprintf("Относительное среднеквадратическое двухвыборочное отклонение частоты = %E", quadMean));
 		

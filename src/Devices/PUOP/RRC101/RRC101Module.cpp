@@ -44,11 +44,11 @@ RRC001Result RRC101ModuleDevice::GetMeasure()
 	
 	m_pPort->ClearInputBuffer();
 	int failcount = 0;
-	for (; !_ReadFromPort() && (failcount < 15); ++failcount)
-		Sleep(100);
-	if (failcount == 15)
+	for (; !_ReadFromPort() && (failcount < 30); ++failcount)
+		Sleep(50);
+	if (failcount == 30)
 		//return false; //
-		throw RRC101_Err("Ошибка снятия измерения", 0);
+		throw RRC101_Err("Ошибка снятия измерения - нет данных", 0);
 
 	return RRC001Result(m_RxBuf);
 };
@@ -79,36 +79,12 @@ void RRC101ModuleDevice::SetAccumMode(AccumMode_t mode)
 
 bool RRC101ModuleDevice::SelfTest(QString& err_msg)
 {
-	RRC001Result value;
 	try
 	{
-		Initialize();
-		try
-		{
-			value = GetMeasure();
-		}
-		catch (const RRC101_Err& err)
-		{
-			SetAccumMode(RRC101_AccumOff);
-			Sleep(1000);
-
-			value = GetMeasure();
-		};
-
-		//timeGetTime()
-		// TODO: -	проверить интервал между пакетами информации ?
-
-		if (value.m_iFreqMode != Freq_5MHz)
-		{
-			// TODO: вывести "Неверный код частоты с Ч7-1014. Установка кода частоты"
-			SetFreqMode(Freq_5MHz);
-			Sleep(1500);
-			value = GetMeasure();
-			if (value.m_iFreqMode != Freq_5MHz)
-				throw RRC101_Err("Код частоты в Ч7-1014 не устанавливается", 0);
-		};
-
-		return true;
+		if (m_pPort->IsOpen())
+			return true;
+		
+		return Initialize();
 	}
 	catch(const std::exception& e)
 	{

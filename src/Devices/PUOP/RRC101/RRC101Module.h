@@ -31,10 +31,11 @@ public:
 	bool Deinitialize();
 	RRC001Result GetMeasure();
 
-protected:
-	bool _ReadFromPort();
 	void SetAccumMode(AccumMode_t mode);
 	void SetFreqMode(RRC001_Freq mode);
+
+protected:
+	bool _ReadFromPort();
 
 	CSerialPortPtr m_pPort;
 	char           m_RxBuf[255];
