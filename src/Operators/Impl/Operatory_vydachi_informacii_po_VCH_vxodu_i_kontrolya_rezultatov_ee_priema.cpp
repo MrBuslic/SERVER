@@ -386,6 +386,10 @@ int MApplication::KONTROL_RKN(QString IMYA, QString PR)
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;
 
+		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+
 		SKPRDModule::Instance().vch_rkn(_word);
 
 		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);

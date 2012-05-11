@@ -584,6 +584,26 @@ int MApplication::KONTROL_KIAK_NEP(QString IMYA)
 	return 0;
 }
 
+
+int MApplication::NACHAT_KONTROL_AI()
+{
+	try
+	{
+		ADSModule& tmp_ads = getModuleReference<ADSModule>();
+		MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
+		(*tmp_mn8)->start_measuring();
+		tmp_ads.switch_to_device(1);
+		(*tmp_ads)->start_measuring();
+		tmp_ads.switch_to_device(2);
+		(*tmp_ads)->start_measuring();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
 int MApplication::KONTROL_AI(QVariantList NOMER1) 
 {
 	try
@@ -604,6 +624,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				return LOGIC_ERROR;
 			}
 			ads_vect.insert(ads_vect.begin(), itr->second.get<4>().begin(), itr->second.get<4>().end());
+			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
 		bool await_flag = !(itr->first<401 || itr->first>416)/*если не КУУКП*/||SSTUFFModule::Instance().MVKU_Poll();
@@ -611,21 +632,23 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
 		MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
-		tmp_ads.switch_to_device(ads_num);
-		(*tmp_mn8)->start_measuring();
-		(*tmp_ads)->get_data();
 		while(!(*tmp_mn8)->get_received_flag()&&!(*tmp_mn8)->get_time_ended())
 		{
 			Sleep(100);
 			QApplication::processEvents();
 		}
 		(*tmp_mn8)->stop_measuring();
+		tmp_ads.switch_to_device(1);
+		(*tmp_ads)->get_data();
+		tmp_ads.switch_to_device(2);
+		(*tmp_ads)->get_data();
+		tmp_ads.switch_to_device(ads_num);
 		bool ai_flag = (*tmp_ads)->get_data_changed();
 		if (!await_flag)
 			if(!ai_flag)
 			{
 				toProtocol("Отсутствие АИ при отсутствии БС от УКП");
-				return 0;
+				return SUCCESS;
 			}
 			else
 			{
@@ -641,14 +664,28 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			else
 			{	
 				INT_VECT& tmp_vect = itr->second.get<5>();
-				int tmp_plus_chan = -1;
-				int tmp_minus_chan = -1;
+				INT_VECT& tmp_vect2 = itr->second.get<7>();
+				QList<int> tmp_plus_chan;
+				QList<int> tmp_minus_chan;
 				if (tmp_vect.size() > 0)
-					tmp_plus_chan = tmp_vect[0];
+					tmp_plus_chan << tmp_vect[0];
 				if (tmp_vect.size() > 1)
-					tmp_minus_chan = tmp_vect[1];
+					tmp_minus_chan << tmp_vect[1];
 
-				return ((*tmp_ads)->check_data(ads_vect))&&((*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan))?SUCCESS:LOGIC_ERROR;
+				if (tmp_vect2.size() > 0)
+					tmp_plus_chan << tmp_vect2[0];
+				if (tmp_vect2.size() > 1)
+					tmp_minus_chan << tmp_vect2[1];
+
+				bool success_flag = true;
+				tmp_ads.switch_to_device(ads_num);
+				success_flag &= (*tmp_ads)->check_data(ads_vect);
+				int tmp_empty_ads = (ads_num==1)?2:1;
+				tmp_ads.switch_to_device(tmp_empty_ads);
+				success_flag &= !(*tmp_ads)->check_data(INT_VECT());
+				success_flag &= (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
+
+				return success_flag?SUCCESS:LOGIC_ERROR;
 				///проверка через мн8и
 			}
 
@@ -1549,7 +1586,7 @@ int MApplication::KONTROL_BS_RX120()
 
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
 	ads_handler.switch_to_device(1);
-	if (!(*ads_handler)->check_data(boost::assign::list_of(97)(98)(113)))
+	if (!(*ads_handler)->check_vect_imm(boost::assign::list_of(97)(98)(113)))
 	{
 		toProtocol("Контроль БС на РХ120 НЕ НОРМА");
 		return LOGIC_ERROR;

@@ -1,7 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include <QApplication>
-
+#include <QThread>
 #include "kiak_table.h"
 
 ///Класс описывающий ошибки АДС-128
@@ -11,6 +11,33 @@ public:
 
 	ADS_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	int code;
+};
+
+typedef boost::shared_array<WORD> ADS_FRAME;
+typedef boost::shared_array<BYTE> ADS_SHORT_FRAME;
+typedef QList<ADS_FRAME> ADS_VECT;
+
+class ADSReader : public QThread
+{
+	Q_OBJECT
+public:
+	ADSReader(ADS_VECT* _vect, ViSession handler) : ads_vect(_vect), user_halted(false), error_flag(false) {}
+	void run();
+	void stop();
+	bool get_err_flag()
+	{
+		return error_flag;
+	}
+	QString get_err_msg()
+	{
+		return err_msg;
+	}
+private:
+	bool user_halted;
+	bool error_flag;
+	QString err_msg;
+	ViSession handler;
+	ADS_VECT* ads_vect;
 };
 
 ///Класс устройств АДС-128
@@ -41,6 +68,7 @@ public:
 	void conf_analog_mask(unsigned int mask, double u_0, double u_1);
 	///получение признака изменения (получения) информации
 	bool get_data_changed();
+	void start_measuring();
 	///чтение данных в течение 1с
 	void get_data();
 	///прверка соответствия измененных каналов эталону
@@ -69,11 +97,9 @@ private:
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 	static const int word_count = 16;
-	typedef boost::shared_array<WORD> ADS_FRAME;
-	typedef boost::shared_array<BYTE> ADS_SHORT_FRAME;
-	typedef QList<ADS_FRAME> ADS_VECT;
 	ADS_SHORT_FRAME ads_data;
 	ADS_VECT ads_vect;
+	ADSReader* ads_reader;
 };
 
 class ADSModule : public Dereferencer<ADSModuleDevice>

@@ -95,10 +95,14 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 				chan_list.push_back(KPI_0);
 
 			kpi_group.set_channels(chan_list, n);
-			add_channels(kpi_group, n);
+			kpi_group.add_channels(power_group.get_data()[0]&power_group.get_mask()[0], n);
+			kpi_group.add_channels(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
+//			add_channels(kpi_group, n);
 			n++;
 			kpi_group.set_channels(CHAN_LIST() << KPI_P, n);
-			add_channels(kpi_group, n);
+			kpi_group.add_channels(power_group.get_data()[0]&power_group.get_mask()[0], n);
+			kpi_group.add_channels(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
+//			add_channels(kpi_group, n);
 			n++;
 		}
 	}
@@ -194,6 +198,7 @@ void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 	kpi.nvs++;
 	form_kpi_channels(kpi.sync);
 	set_channels(kpi_group);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 {
@@ -204,6 +209,7 @@ void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 	kpi.nk++;
 	form_kpi_channels(kpi.sync);
 	set_channels(kpi_group);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2)
 {
@@ -211,6 +217,7 @@ void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2)
 	kpi.nk++;
 	form_kpi_channels(kpi.sync);
 	set_channels(kpi_group);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 
 void KPRDModuleDevice::vch_rkn(unsigned int _word)
@@ -219,6 +226,7 @@ void KPRDModuleDevice::vch_rkn(unsigned int _word)
 	kpi.nk++;
 	form_kpi_channels(kpi.sync);
 	set_channels(kpi_group);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 
 void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
@@ -227,6 +235,7 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	kpi.nk++;
 	form_kpi_din_channels(kpi.sync, cur_kprd_power, _incr);
 	set_channels(kpi_din_group);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 
 void KPRDModuleDevice::add_channels(Chan_group& _group, int n)

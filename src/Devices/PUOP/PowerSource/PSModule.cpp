@@ -84,8 +84,22 @@ double PSModuleDevice::PS_GET_CURR()
 PSModule::PSModule()
 {
 #ifdef SECOND_SERVER
-	AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
-	AddDevice<AgilentDevice>("ИП Agilent N6700", ", (@2)");
+	try
+	{
+		AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
+	}
+	catch(std::exception& err)
+	{
+		SErrorLog::Instance().writeln(err.what());
+	}
+	try
+	{
+		AddDevice<AgilentDevice>("ИП Agilent N6700", ", (@2)");
+	}
+	catch(std::exception& err)
+	{
+		SErrorLog::Instance().writeln(err.what());
+	}
 #endif
 }
 

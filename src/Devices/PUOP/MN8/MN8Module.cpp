@@ -131,7 +131,7 @@ void MN8ModuleDevice::stop_measuring()
 		format_message("Мезонин МН8И: Ошибка остановки измерений 0x%X (%s)", stat);
 }
 
-bool MN8ModuleDevice::check_data(int plus_chan, int minus_chan)
+bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 {
 	ViUInt32 frames_read;
 	int stat = unmn8i_read_packet(handler, 1, sample_count, received_data.get(), &frames_read);
@@ -148,16 +148,16 @@ bool MN8ModuleDevice::check_data(int plus_chan, int minus_chan)
 		{
 			if (received_data[i*frame_width+j] > voltage_level)
 			{
-				if ((j != plus_chan)&&(j != minus_chan))
+				if ((!plus_chan.contains(j))&&(!minus_chan.contains(j)))
 					throw AI_Err("Неожидаемая информация МН8И.",2);
 
-				if ( j == plus_chan )
+				if ( plus_chan.contains(j) )
 					if (plus_end != -1)
 						throw AI_Err("Повторный импульс на плюсовом канале.",3);
 					if (plus_begin == -1)//фиксация начала импульса
 						plus_begin = i;
 				
-				if ( j == minus_chan )
+				if ( minus_chan.contains(j) )
 					if (minus_end != -1)
 						throw AI_Err("Повторный импульс на минусовом канале.",3);
 					if (minus_begin == -1)//фиксация начала импульса
@@ -165,25 +165,25 @@ bool MN8ModuleDevice::check_data(int plus_chan, int minus_chan)
 			}
 			else
 			{
-				if ((j == plus_chan)&&(plus_begin != -1))//канал совпал и начало импульса зафиксировано
+				if ((plus_chan.contains(j))&&(plus_begin != -1))//канал совпал и начало импульса зафиксировано
 					plus_end = i;
 
-				if ((j == minus_chan)&&(minus_begin != -1))//канал совпал и начало импульса зафиксировано
+				if ((minus_chan.contains(j))&&(minus_begin != -1))//канал совпал и начало импульса зафиксировано
 					minus_end = i;
 			}
 		}
 	}	
 
-	if ((plus_chan != -1)&&((plus_begin == -1) || (plus_end == -1)))
+	if ((!plus_chan.isEmpty())&&((plus_begin == -1) || (plus_end == -1)))
 		throw AI_Err("Импульс на плюсовом канале не зафиксирован.",4);
 
-	if ((minus_chan != -1)&&((minus_begin == -1) || (minus_end == -1)))
+	if ((!minus_chan.isEmpty())&&((minus_begin == -1) || (minus_end == -1)))
 		throw AI_Err("Импульс на минусовом канале не зафиксирован.",4);
 
 	if (((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max))
 		throw AI_Err("Длительность АИ на плюсовой шине не соответствует норме.",5);
 
-	if (minus_chan != -1)
+	if (!minus_chan.isEmpty())
 	{
 		if (((minus_end - minus_begin) < interval_min)||((minus_end - minus_begin) > interval_max))
 			throw AI_Err("Длительность АИ на минусовой шине не соответствует норме.",5);

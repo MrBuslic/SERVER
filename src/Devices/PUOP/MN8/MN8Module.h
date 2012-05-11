@@ -63,7 +63,7 @@ public:
 	{
 		return time_ended;
 	}
-	bool check_data(int plus_chan, int minus_chan);
+	bool check_data(QList<int>& plus_chan, QList<int>& minus_chan);
 public slots:
 	void timer_timeout();
 private:

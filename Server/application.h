@@ -637,7 +637,7 @@ public slots:
 	int VKLYUCHIT_VM_CBK(QString IMYA) override;
 	int VYKLYUCHIT_VM_CBK(QString IMYA) override;
 	int ZAMENA_VM_MKO(QString IMYA) override;
-	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO);
+	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO) override;
 
 //////////////операторы счета времени/////////////////////////
 
@@ -700,7 +700,7 @@ public slots:
 #else
 	private:
 #endif //SECOND_SERVER
-
+	int NACHAT_KONTROL_AI() override;
 	int KONTROL_AI(QVariantList NOMER1) override;
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2) override;
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2) override;

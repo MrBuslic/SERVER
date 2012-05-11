@@ -15,22 +15,18 @@ ADSModuleDevice::~ADSModuleDevice()
 
 void ADSModuleDevice::get_data()
 {
-	QTimer AI_timeout;
-	connect(&AI_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-	AI_timeout.start(1000);
-	ads_vect.clear();
-	while(1)
-	{
-		QApplication::processEvents();
-		if(time_ended)
-			break;
-		ADS_FRAME tmp_data(new WORD[16]);
-		int err = unads128_input(handler, tmp_data.get());
-		if(err)
-			throw ADS_Err("модуль АДС-128: Ошибка чтения зарегистрированных данных", err);
-		ads_vect << tmp_data;
-	}
-	AI_timeout.stop();
+	ads_reader->stop();
+	ads_reader->wait();
+	if (ads_reader->get_err_flag())
+		throw ADS_Err(ads_reader->get_err_msg().toLocal8Bit(), 1);
+}
+
+void ADSModuleDevice::start_measuring()
+{
+	if (ads_reader)
+		delete ads_reader;
+	ads_reader = new ADSReader(&ads_vect, handler);
+	ads_reader->start();
 }
 
 bool ADSModuleDevice::check_vect_imm(INT_VECT chans)
@@ -84,7 +80,7 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 	return compare_flag;
 }
 
-ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr), ads_reader(NULL)
 {
 	int err = unads128_init(_addr, 1, 1, &handler);
 	if(err)
@@ -175,4 +171,33 @@ ADSModule::ADSModule()
 	SearchDevices<ADSModuleDevice>("АДС128", UNADS128_MODEL_CODE);
 	add_dep("АДС128 №1");
 	add_dep("АДС128 №2");
+}
+
+
+void ADSReader::run()
+{
+	try
+	{
+		while(1)
+		{
+			QApplication::processEvents();
+			if(user_halted)
+				break;
+			ADS_FRAME tmp_data(new WORD[16]);
+			int err = unads128_input(handler, tmp_data.get());
+			if(err)
+				throw ADS_Err("модуль АДС-128: Ошибка чтения зарегистрированных данных", err);
+			ads_vect->push_back(tmp_data);
+			msleep(20);
+		}
+	}
+	catch(std::exception& err)
+	{
+		error_flag = true;
+		err_msg = err.what();
+	}
+}
+void ADSReader::stop()
+{
+	user_halted = true;
 }
