@@ -49,6 +49,7 @@ enum OLS2_CHANNELS
 	KPI_P           = 24,
 	KPI_0           = 25,
 	KPI_1           = 26,
+	KPI_R           = 27,
 
 	ATTEN_1_1       = 32,
 	ATTEN_1_2       = 33,

@@ -8,11 +8,11 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										ant_group	 (MNA1_MINUS_U,	    MNA2_PLUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
 										freq_group	 (FREQ_P_CLOCK,	    FREQ_1_ENABLE,	54,   true),
-										kpi_group	 (KPI_P,			KPI_1,			256,  false),
+										kpi_group	 (KPI_P,			KPI_R,			256,  false),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		5000, true)
 {
-	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_1) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
-	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
+	
 	wanted_list << "ОЛС";
 
 }
@@ -25,6 +25,10 @@ void KPRDModuleDevice::init()
 {
 	switch_devices();
 	(*SOLSModule::Instance())->kprd_init(MID*1e-6);
+	(*SOLSModule::Instance())->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	//add_channels(ant_group);
+	//(*SOLSModule::Instance())->set_channels(ant_group);
 }
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {

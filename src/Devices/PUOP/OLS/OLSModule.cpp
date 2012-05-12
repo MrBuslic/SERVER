@@ -126,7 +126,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group)
 	periods_form[0] = tmp_periods;
 	ViUInt32 cycles_form[1]={1};
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
-	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, 0xFFFFFFFFFFFFFFFF);
+	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
 	SErrorLog::Instance().writeln("=============================================================");
 	SErrorLog::Instance().writeln("ols output");
 	

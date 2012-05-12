@@ -98,9 +98,14 @@ public:
 	{
 		sended = true;
 	}
+	void set_mask(VERY_LONG _mask)
+	{
+		mask = _mask;
+	}
 private:
 	void wait_ready();
 	void wait_sended();
+	VERY_LONG mask;
 	bool sended;
 	ViSession handler;
 	void format_message(const char* msg, int err_code) const;
