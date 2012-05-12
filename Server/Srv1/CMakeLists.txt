@@ -1,0 +1,25 @@
+project(Server1)
+cmake_minimum_required(VERSION 2.8)
+
+enable_language(CXX)
+
+qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
+
+add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
+target_link_libraries (comapp1 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib 
+											 unkp50_32.lib unmosc5_32.lib unfoi_32.lib unvvk4.lib unis4.lib 
+											 unols_32.lib unmbase_32.lib unmds32_32.lib unmn8i_32.lib unmn3i_32.lib 
+											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unads128_32.lib unms_32.lib 
+											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib
+											 cbk_pkodll.lib CBKFlash.lib unrbstd_32.lib)
+
+ADD_CUSTOM_COMMAND(TARGET comapp1
+									 POST_BUILD
+									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp1.exe /idl ${COMMON_BIN_DIR}\\comapp1.idl
+									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp1.idl /tlb ${COMMON_BIN_DIR}\\comapp1.tlb)
+
+set_source_files_properties(../common.h ../common.cpp PROPERTIES GENERATED TRUE)
+
+add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h)
