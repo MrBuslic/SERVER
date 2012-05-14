@@ -1,6 +1,6 @@
-#include "../MBASEModule.h"
+#include "MBASEModule.h"
 #include <QTextCodec>
-#include "../MDSModule.h"
+#include "MDSModule.h"
 #include <boost/format.hpp>
 #include  <unmds32.h>
 int MDSModule::telemetry_test = 0;

@@ -1,6 +1,6 @@
-#include "../hwmodule.h"
+#include "hwmodule.h"
 
-#include "../OMNIBUSModule.h"
+#include "OMNIBUSModule.h"
 
 #pragma warning (push, 1) 
 #include <QApplication>

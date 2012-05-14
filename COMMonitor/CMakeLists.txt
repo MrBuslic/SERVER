@@ -13,7 +13,7 @@ set(HEADERS mon_application.h
 find_package (Qt4 COMPONENTS QAxServer REQUIRED)
 include (${QT_USE_FILE})
 
-ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC KPI)
+ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC KPI kpi_lib)
 
 qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
@@ -24,8 +24,8 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${HEADERS} 
 			  ${MOC_SOURCES} 
 			  ${QT_SERVICE_CPP}
-				${KPA_COMPONENTS_SOURCES}
-				icon.rc)
+			  ${KPA_COMPONENTS_SOURCES}
+			  icon.rc)
 target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB Visa32.lib unfoi_32.lib)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)

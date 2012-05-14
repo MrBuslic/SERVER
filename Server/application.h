@@ -583,6 +583,7 @@ public slots:
 	int KONTROL_OKA_BECH_E() override;
 	int KONTROL_KIAK(QString IMYA) override;
 	int KONTROL_KIAK_NEP(QString IMYA) override;
+	int NACHAT_KONTROL_AI() override;
 	int KONTROL_ZAPROS(int N) override;
 	int KONTROL_ZAPROS0(int T) override;
 	int KONTROL_ZAPROS5(int T) override;

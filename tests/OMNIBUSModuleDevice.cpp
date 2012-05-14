@@ -1,6 +1,6 @@
 #include <QString>
-#include "../OMNIBUSModuleDevice.h"
-#include "../application.h"
+#include "OMNIBUSModuleDevice.h"
+#include "application.h"
 
 QList<class QVariant> OMNIBUSModuleDevice::test_val = QList<class QVariant>();
 int OMNIBUSModuleDevice::last_cwd_res = 0;
@@ -8,6 +8,11 @@ bool OMNIBUSModuleDevice::hasTPOConnected_res = false;
 int OMNIBUSModuleDevice::test_exchange_os = 0;
 
 OMNIBUSModuleDevice::error* OMNIBUSModuleDevice::err = new OMNIBUSModuleDevice::noError();
+
+void OMNIBUSModuleDevice::setVoltage(int)
+{
+
+}
 OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
 {
 	selected_chan = CHANNEL_1;

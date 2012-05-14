@@ -1,8 +1,8 @@
-#include "../GSCHModule.h"
+#include "GSCHModule.h"
 
 extern "C"
 {
-#include "../kpi/mkpa.h"
+	#include "mkpa.h"
 }
 #include <QMessageBox>
 GSCHModule::GSCHModule()

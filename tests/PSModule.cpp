@@ -1,4 +1,4 @@
-#include "../PSModule.h"
+#include "PSModule.h"
 
 const QString ps_addr = "192.168.0.205";
 const int ps_port = 10001;

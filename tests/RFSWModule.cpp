@@ -1,5 +1,5 @@
 #include <QApplication>
-#include "../RFSWModule.h"
+#include "RFSWModule.h"
 #include <QTextCodec>
 #include <unrfsw.h>
 

@@ -24,7 +24,7 @@ build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
 
 add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 
-ADD_KPA_COMPONENTS(Interfaces MKO OKs kpi_lib)
+#ADD_KPA_COMPONENTS(Interfaces MKO OKs kpi_lib)
 
 file(TO_NATIVE_PATH "${MKO_Component_include}" MKO_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
@@ -44,15 +44,18 @@ add_custom_target(	generated_files
 										WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}\\Generator
 										COMMENT "TZ Parsing")
 
-link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc)
+link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
 
 add_subdirectory(src/qtservice)
 add_subdirectory(COMMonitor)
+add_subdirectory(ASN_Server)
 add_subdirectory(Stubs)
 add_subdirectory(Server)
 add_subdirectory(CBKTPO-VK)
+add_subdirectory(tests)
 
+add_dependencies(ASN_Server qtservice)
 add_dependencies(COMMon qtservice)
 add_dependencies(comapp1 COMMon)
 add_dependencies(comapp1 CBKTPO-VK)

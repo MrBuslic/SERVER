@@ -1,4 +1,4 @@
-#include "../OLSModule.h"
+#include "OLSModule.h"
 #include <QTextCodec>
 
 #pragma warning (push, 1)
@@ -54,12 +54,12 @@ void OLSModuleDevice::set_channel(int _chan, int _value)
 
 }
 
-void OLSModuleDevice::kprm_init(int _freq)
+void OLSModuleDevice::kprm_init(float _freq)
 {
 
 }
 
-void OLSModuleDevice::kprd_init(int _freq)
+void OLSModuleDevice::kprd_init(float _freq)
 {
 	
 
@@ -68,13 +68,16 @@ void OLSModuleDevice::gsch_init()
 {
 	
 }
-int OLSModuleDevice::set_ols_freq(float _freq)
+float OLSModuleDevice::set_ols_freq(float _freq)
 {
 	return pulse_period;
 }
 float OLSModuleDevice::get_ols_freq()
 {
 	return pulse_period/1e-6;
+}
+void Chan_group::add_channels(VERY_LONG chans, int n)
+{
 }
 
 BYTE* OLSModuleDevice::read_channels(int count)

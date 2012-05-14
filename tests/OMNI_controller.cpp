@@ -1,5 +1,5 @@
-#include "../omnibus/OMNI_controller.h"
-#include "../omnibus/omnibus.h"
+#include "OMNI_controller.h"
+#include "omnibus.h"
 
 #include <boost/format.hpp>
 #include <stdexcept> 

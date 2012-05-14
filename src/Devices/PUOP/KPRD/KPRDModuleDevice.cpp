@@ -38,10 +38,11 @@ void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 }
 bool KPRDModuleDevice::set_ols_freq(float _freq)
 {
+	const double min_razr = 1e-6;
 	switch_devices();
 	float freq = (*SOLSModule::Instance())->set_ols_freq(_freq);
 	cur_ols_freq = freq;
-	return (((_freq*1e-6) - 1e-6) <= freq) && ((_freq*1e-6) + 1e-6) >= freq;
+	return (((_freq*min_razr) - min_razr) <= freq) && ((_freq*min_razr) + min_razr) >= freq;
 }
 
 void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int start_power, bool incr)

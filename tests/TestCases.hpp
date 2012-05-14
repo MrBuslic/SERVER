@@ -1,5 +1,5 @@
 #include <QtTest/QtTest>
-#include "../application.h"
+#include "application.h"
 
 bool checkVariants(const QVariant& v1, const QVariant& v2);
 

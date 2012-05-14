@@ -1,4 +1,4 @@
-#include "../OSC5Module.h"
+#include "OSC5Module.h"
 #include <QSettings>
 #include <unmosc5.h>
 
