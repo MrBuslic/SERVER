@@ -315,7 +315,7 @@ int MApplication::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_,
 
 		tmp_handler.Apply_command(command_name, dest_chan, cmd->second.get<2>(), cmd->second.get<3>(), data);
 
-		if (IMYA.startsWith("АБ"))
+		if (command_name.startsWith("АБ"))
 		{
 			write_OS( monitor->retrieve_awaited() );
 		}
@@ -325,7 +325,7 @@ int MApplication::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_,
 			write_OS( monitor->retrieve(cwd) );
 			if (cwd != (*tmp_handler)->get_cwd() )
 			{
-				toProtocol("Командное слово не совпадает с ожидаемым");
+				toProtocol(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg((*tmp_handler)->get_cwd(), 4, 16, QChar('0')));
 				return 1;
 			}
 		}

@@ -1,10 +1,13 @@
 #include "KPRDModule.h"
-
+#include "general.h"
 bool KPRDModule::selfTest(const QString& device)
 {
 	return true;
 }
-
+extern "C"
+{
+	#include "mkpa.h";
+}
 #include <QMessageBox>
 
 HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, QString rsrc)
@@ -12,9 +15,9 @@ HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, QString rsrc
 
 	try
 	{
-	switchDevice(dep_name);
-	(**this)->addr_map[dev_name] = rsrc;
-	(**this)->init();
+		switchDevice(dep_name);
+		(**this)->addr_map[dev_name] = rsrc;
+		(**this)->init();
 	}
 	catch (std::exception& err)
 	{
@@ -62,7 +65,7 @@ bool KPRDModule::set_kpi_length(QString _length)
 }
 bool KPRDModule::set_kpi_freq(QString _freq)
 {
-	return (**this)->set_ols_freq(kpi_freq[_freq]*(1e-6));
+	return (**this)->set_input_freq(kpi_freq[_freq]*(1e-6));
 }
 bool KPRDModule::vch_sync(QString com_chan_mnem)
 {
@@ -119,4 +122,48 @@ int KPRDModule::getPUPS()
 QVariantList KPRDModule::getKPI()
 {
 	return omnibusKPI.getKPI();
+}
+
+int KPRDModule::getSCHBK()
+{
+	return omnibusKPI.getSCHBK();
+}
+void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE *SCHBK)
+{
+	omnibusKPI.clearMsgsKpi();
+
+	(**this)->vch_message(MESSAGE);
+
+	omnibusKPI.waitKPI();
+
+	*Kvit = 0;
+	if (omnibusKPI.getPUPSReceived())
+		*Kvit = omnibusKPI.getPUPS();
+
+	if (omnibusKPI.getSCHBKReceived())
+	{
+		int tmp = omnibusKPI.getSCHBK();
+		SCHBK = (BYTE*)(&tmp);
+	}
+}
+WORD SendMessageKPI
+//
+// Передача сообщения на борт и прием с борта квитанции,
+// а в режиме ПК1 еще и СЧБК
+//
+// ВОЗВРАТ: ERROR - ошибка
+//          OK    - успех
+(
+ BYTE *MESSAGE, // ВХОД: выдаваемое на борт сообщение
+ BYTE *Kvit,    // ВЫХОД: принимаемая с борта квитанция
+ BYTE *SCHBK    // ВЫХОД: принимаемое с борта только в режиме ПК1 СЧБИ
+)
+{
+ // Надо наполнить содержанием
+ // 1. Выдать на борт сообщение
+ // 2. Принять с борта квитанцию
+ // 3. В режиме ПК1 принять с борта СЧБИ
+ // 4. Установить код возврата
+	SKPRDModule::Instance().send_message(MESSAGE, Kvit, SCHBK);
+ return OK;
 }

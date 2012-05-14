@@ -25,10 +25,12 @@ enum KPI_KPI_CODE
 
 enum OLS2_SPEED
 {
-	LOW  = 714,
-	MID  = 500,
-	FAST = 167,
-	LIT  = 50
+	VERY_LOW  = 1500,
+	LOW       = 1290,
+	MID       = 1000,
+	FAST      = 690,
+	VERY_FAST = 500,
+	LIT       = 50
 };
 
 enum OLS2_CHANNELS
@@ -105,8 +107,8 @@ public:
 	void set_channels(const Chan_group& chan_group);
 	void init();
 	
-	bool set_ols_freq(float _freq);
-	float get_ols_freq();
+	bool set_input_freq(float _freq);
+	float get_input_freq();
 
 	void form_kpi_channels(unsigned char kpi_arr[16]);
 	void form_kpi_din_channels(unsigned char kpi_arr[16], int start_power, bool incr);
@@ -127,11 +129,14 @@ public:
 	void set_kprd_freq(int code_0, int code_1, int code_p);
 	void set_kprd_power(int _power);
 	void vch_sync(QString com_chan_mnem);
+	void vch_message(unsigned char* msg);
 	void vch_kpi1(unsigned int _word, bool _si);
 	void vch_kpi2(unsigned int _word, int mkpi2);
 	void vch_rkn(unsigned int _word);
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	void add_channels(Chan_group& _group, int n = 0);
+	void vydat_kprd(OLS2_CHANNELS chan);
+	void vydat_kpi(VERY_LONG _p14);
 private:
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);

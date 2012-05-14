@@ -353,13 +353,16 @@ int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA)
 		//VYDAT_SP("ВМПВН-02", sdn, tpo_flag);
 
 		if (LIN == "основная")
-			VYDAT_SP("ВМПВНО-02", QVariantList(), tpo_flag);
+			if (!VYDAT_SP("ВМПВНО-02", QVariantList(), tpo_flag))
+				return LOGIC_ERROR;
 		else
-			VYDAT_SP("ВМПВНР-02", QVariantList(), tpo_flag);
+			if (!VYDAT_SP("ВМПВНР-02", QVariantList(), tpo_flag))
+				return LOGIC_ERROR;
 
 		Sleep(10);//так и написано в прил. 1
 
-		VYDAT_SP("ОКЛКА6-02", QVariantList(), tpo_flag);
+		if (!VYDAT_SP("ОКЛКА6-02", QVariantList(), tpo_flag))
+			return LOGIC_ERROR;
 
 		if (!KONTROL_OS(1000))
 			return LOGIC_ERROR;
@@ -371,7 +374,11 @@ int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA)
 
 		if (!KONTROL_OS(1000))
 			return LOGIC_ERROR;
-
+		if (QueryMKOBuf().count() < NOM)
+		{
+			toProtocol("Прочитано недостаточно данных");
+			return LOGIC_ERROR;
+		}
 		unsigned int wd = QueryMKOBuf().at(NOM-1).toUInt();
 
 		if (wd & 0x7800) //12-15 разряд
@@ -642,6 +649,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 		(*tmp_ads)->get_data();
 		tmp_ads.switch_to_device(2);
 		(*tmp_ads)->get_data();
+		(*tmp_ads)->get_data_changed();
 		tmp_ads.switch_to_device(ads_num);
 		bool ai_flag = (*tmp_ads)->get_data_changed();
 		if (!await_flag)

@@ -1,5 +1,4 @@
 #pragma once
-
 #include "KPRDModuleDevice.h"
 
 #include "OmnibusKPI.h"
@@ -16,9 +15,11 @@ private:
 		mbk2_ant["МНА2_минус_У"] = MNA2_MINUS_U;
 		mbk2_ant["МНА2_плюс_У"] = MNA2_PLUS_U;
 		
+		kpi_freq["ОМ"] = VERY_LOW;
 		kpi_freq["М"] = LOW;
 		kpi_freq["Н"] = MID;
 		kpi_freq["Б"] = FAST;
+		kpi_freq["ОБ"] = VERY_FAST;
 
 		kpi_length["Н"] = 256;
 		kpi_length["У"] = 192;
@@ -109,12 +110,14 @@ public:
 		(**this)->kpi.nk = _nk;
 	}
 	bool vch_sync(QString com_chan_mnem);
+	void send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE *SCHBK);
 	bool vch_kpi1(unsigned int _word, bool _si);
 	bool vch_kpi2(unsigned int _word, int mkpi2);
 	bool vch_rkn(unsigned int _word);
 	bool vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	int getPUPS();
 	QVariantList getKPI();
+	int getSCHBK();
 };
 
 SINGLETON_DEF(KPRDModule);

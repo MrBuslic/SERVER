@@ -12,7 +12,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		5000, true)
 {
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
-	
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	wanted_list << "ОЛС";
 
 }
@@ -36,7 +36,7 @@ void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 //	unols_error_message (handler, err_code, tmp);
 	throw KPRD_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
-bool KPRDModuleDevice::set_ols_freq(float _freq)
+bool KPRDModuleDevice::set_input_freq(float _freq)
 {
 	const double min_razr = 1e-6;
 	switch_devices();
@@ -45,6 +45,13 @@ bool KPRDModuleDevice::set_ols_freq(float _freq)
 	return (((_freq*min_razr) - min_razr) <= freq) && ((_freq*min_razr) + min_razr) >= freq;
 }
 
+void KPRDModuleDevice::vydat_kprd(OLS2_CHANNELS chan)
+{
+	switch_devices();
+	kpi_group.set_channels(CHAN_LIST() << chan, 0);
+	add_channels(ant_group);
+	set_channels(ant_group);
+}
 void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int start_power, bool incr)
 {
 	int power_step = incr?1:-1;
@@ -156,7 +163,7 @@ void KPRDModuleDevice::throw_error(int stat)
 		format_message("Ошибка ОЛС КПРД 0x%X (%s)", stat);
 }
 
-float KPRDModuleDevice::get_ols_freq()
+float KPRDModuleDevice::get_input_freq()
 {
 	switch_devices();
 	return (*SOLSModule::Instance())->get_ols_freq();
@@ -172,10 +179,10 @@ void KPRDModuleDevice::switch_devices()
 
 void KPRDModuleDevice::set_kprd_freq(int code_0, int code_1, int code_p)
 {
-	float _freq = get_ols_freq();
-	set_ols_freq(LIT*1e-6);
+	float _freq = get_input_freq();
+	set_input_freq(LIT*1e-6);
 	form_freq_chan_groups(code_0, code_1, code_p);
-	set_ols_freq(_freq);
+	set_input_freq(_freq);
 }
 void KPRDModuleDevice::set_kprd_power(int _power)
 {
@@ -199,9 +206,12 @@ void KPRDModuleDevice::set_kprd_power(int _power)
 void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 {
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:1;
-	CreateSync(kpi.schzk, kpi.pr, kpi.nkp, kpi.nkl, kpi.nvs, kpi.sync);
+	AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, 1/*проверка квитанций*/);
 	kpi.nvs++;
-	form_kpi_channels(kpi.sync);
+}
+void KPRDModuleDevice::vch_message(unsigned char* msg)
+{
+	form_kpi_channels(msg);
 	set_channels(kpi_group);
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
@@ -243,8 +253,15 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 
+void KPRDModuleDevice::vydat_kpi(VERY_LONG _p14)
+{
+	form_kpi_channels((BYTE*)&_p14);
+	set_channels(kpi_group);
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+}
 void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 {
+	_group.set_channels(_group.get_data()[n]&_group.get_mask()[n], n);
 	_group.add_channels(power_group.get_data()[0]&power_group.get_mask()[0], n);
 	_group.add_channels(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
 	_group.add_channels(kpi_group.get_data()[0]&kpi_group.get_mask()[0], n);

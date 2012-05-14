@@ -10,7 +10,7 @@ RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice()
 	int stat = unrbstd_init(_addr, 1, 1, &handler);
 	if(stat)
 	{
-		throw std::exception("модуль Рубидиевый стандарт: Ошибка инициализации");
+		throw std::exception("РјРѕРґСѓР»СЊ Р СѓР±РёРґРёРµРІС‹Р№ СЃС‚Р°РЅРґР°СЂС‚: РћС€РёР±РєР° РёРЅРёС†РёР°Р»РёР·Р°С†РёРё");
 	}
 }
 
@@ -21,9 +21,9 @@ RBStdModuleDevice::~RBStdModuleDevice()
 
 RBStdModule::RBStdModule()
 {
-	SearchDevices<RBStdModuleDevice>("Рубидиевиый стандарт", UNRBSTD_MODEL_CODE);
+	SearchDevices<RBStdModuleDevice>("Р СѓР±РёРґРёРµРІРёС‹Р№ СЃС‚Р°РЅРґР°СЂС‚", UNRBSTD_MODEL_CODE);
 
-	//add_dep("БЭЧ");
+	//add_dep("Р‘Р­Р§");
 }
 
 bool RBStdModule::selfTest(const QString& device)
@@ -42,7 +42,7 @@ bool RBStdModule::selfTest(const QString& device)
 		return false;
 	}
 
-	err_msg += ": протестирован успешно";
+	err_msg += ": РїСЂРѕС‚РµСЃС‚РёСЂРѕРІР°РЅ СѓСЃРїРµС€РЅРѕ";
 
 	int stat = unrbstd_reset((**this)->handler);
 	if (stat)
@@ -65,7 +65,7 @@ void RBStdModuleDevice::format_message(const char* msg, int err_code) const
 void RBStdModuleDevice::throw_error(int stat)
 {
 	if (stat < 0)
-		format_message("Ошибка рубидиевого стандарта 0x%X (%s)", stat);
+		format_message("РћС€РёР±РєР° СЂСѓР±РёРґРёРµРІРѕРіРѕ СЃС‚Р°РЅРґР°СЂС‚Р° 0x%X (%s)", stat);
 }
 
 void RBStdModuleDevice::SetPowerState(ChPowerMode mode, ChPowerOp op)

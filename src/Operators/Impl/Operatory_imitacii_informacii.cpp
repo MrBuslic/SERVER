@@ -19,8 +19,8 @@ int MApplication::PODAT_BS_UKP_LKA05(int KOD)
 { 
 	try
 	{
-		// 1)	Проверить состояние подачи питания на БКУПИ. TODO
-		if ((*SKP50Module::Instance())->check_allchan_state(true) != 3/*число каналов*/)
+		// 1)	РџСЂРѕРІРµСЂРёС‚СЊ СЃРѕСЃС‚РѕСЏРЅРёРµ РїРѕРґР°С‡Рё РїРёС‚Р°РЅРёСЏ РЅР° Р‘РљРЈРџР. TODO
+		if ((*SKP50Module::Instance())->check_allchan_state(true) != 3/*С‡РёСЃР»Рѕ РєР°РЅР°Р»РѕРІ*/)
 		{
 			SNYAT_BS_UKP_LKA05();
 			return NOT_IMPLEMENTED;
@@ -40,7 +40,7 @@ int MApplication::SNYAT_BS_UKP_LKA05()
 	try
 	{
 		SSTUFFModule::Instance().MVKU_UKP_Off();
-		toProtocol("БС от УКП с ЛКА05 снято");
+		toProtocol("Р‘РЎ РѕС‚ РЈРљРџ СЃ Р›РљРђ05 СЃРЅСЏС‚Рѕ");
 	}
 	catch(std::exception& err)
 	{

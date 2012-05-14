@@ -583,7 +583,6 @@ public slots:
 	int KONTROL_OKA_BECH_E() override;
 	int KONTROL_KIAK(QString IMYA) override;
 	int KONTROL_KIAK_NEP(QString IMYA) override;
-	//int NACHAT_KONTROL_AI() override;
 	int KONTROL_ZAPROS(int N) override;
 	int KONTROL_ZAPROS0(int T) override;
 	int KONTROL_ZAPROS5(int T) override;
@@ -630,7 +629,8 @@ public slots:
 	int KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO) override;
 	int KONTROL_RKN(QString IMYA, QString PR) override;
 	int VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR) override;
-
+	int VYDAT_KPRD(QString ZNACH) override;
+	int VYDAT_KPI(int p1, int p2, int p3, int p4) override;
 
 	int KONTROL_CBK() override;
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1) override;
@@ -639,6 +639,8 @@ public slots:
 	int VYKLYUCHIT_VM_CBK(QString IMYA) override;
 	int ZAMENA_VM_MKO(QString IMYA) override;
 	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO) override;
+	int POLUCHIT_KONFIG_CBK() override;
+	int REKONFIG_CBK() override;
 
 //////////////операторы счета времени/////////////////////////
 

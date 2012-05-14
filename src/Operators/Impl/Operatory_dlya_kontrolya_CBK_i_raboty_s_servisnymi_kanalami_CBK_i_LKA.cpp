@@ -128,3 +128,13 @@ int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKO
 {
 	return NOT_IMPLEMENTED;
 }
+
+int MApplication::POLUCHIT_KONFIG_CBK()
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::REKONFIG_CBK()
+{
+	return NOT_IMPLEMENTED;
+}

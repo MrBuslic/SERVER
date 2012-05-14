@@ -39,6 +39,7 @@ public:
 	*
 	*/
 	void add_channels(const QList<int>& chan_list, int start_chan, int end_chan, int n = 0);
+	void set_channels(VERY_LONG chans, int n = 0);
 	void add_channels(VERY_LONG chans, int n = 0);
 	void clear_channels()
 	{

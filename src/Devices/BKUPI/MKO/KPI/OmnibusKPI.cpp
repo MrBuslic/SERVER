@@ -1,10 +1,5 @@
 #include "OmnibusKPI.h"
 
-extern "C"
-{
-#include "mkpa.h"
-}
-
 OmnibusKPI::OmnibusKPI()
 {
 	omnibus_handler = (*SOMNIBUSModule::Instance());
@@ -47,8 +42,8 @@ bool OmnibusKPI::waitKPI(int timeout)
 	QTimer KPI_timeout;
 	connect(&KPI_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
 	KPI_timeout.start(timeout);
-
-	while(!kpi_mon->getSCHBK())
+	
+	while(1)
 	{
 		if (abonent->read_data(OMNIBUSModuleDevice::R732_RESP))
 		{	
@@ -60,13 +55,15 @@ bool OmnibusKPI::waitKPI(int timeout)
 			{
 				pups = readSubaddrKPI(OMNIBUSModuleDevice::R732_RESP_DATA)[0].toInt();
 			}
-			if(kpi_mon->getSCHBK()&&kpi_mon->data_expected())
+			if(kpi_mon->getSCHBKReceived()&&kpi_mon->data_expected())
 			{
-				QVariantList tmp = readSubaddrKPI(OMNIBUSModuleDevice::SCHBK);
+				schbk = readSubaddrKPI(OMNIBUSModuleDevice::SCHBK)[0].toInt();
+				/*
 				boost::scoped_array<BYTE> tmp_arr(new BYTE[tmp.count()]);
 				for (int i = 0; i< tmp.count(); i++)
 					tmp_arr[i] = tmp.at(i).toInt();
-				PrepareSCHBK(tmp_arr.get());
+				*/
+				///PrepareSCHBK(tmp_arr.get());
 			}
 		}
 		QApplication::processEvents();
@@ -74,21 +71,23 @@ bool OmnibusKPI::waitKPI(int timeout)
 		if(time_ended)
 		{
 			KPI_timeout.stop();
-			throw std::exception("Ответ от ЦБК не получен");
+			break;
 		}
 	}
-	KPI_timeout.stop();
-	return kpi_mon->getSCHBK();
+	bool success_flag = (kpi_mon->getPUPSReceived())|(kpi_mon->getKPIReceived())|(kpi_mon->getSCHBKReceived());
+	if (!success_flag)
+		throw std::exception("Нет сообщений от ЦБК");
+	return success_flag;
 
 }
 
 bool OmnibusKPI::getKPIReceived()
 {
-	return kpi_received;
+	return omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->getKPIReceived();
 }
 void OmnibusKPI::clearKPIReceived()
 {
-	kpi_received = false;
+	omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->clearKPIReceived();
 }
 int OmnibusKPI::getPUPS()
 {
@@ -97,6 +96,14 @@ int OmnibusKPI::getPUPS()
 void OmnibusKPI::setPUPS(int _pups)
 {	
 	pups = _pups;
+}
+void OmnibusKPI::setSCHBK(int _schbk)
+{	
+	schbk = _schbk;
+}
+int OmnibusKPI::getSCHBK()
+{
+	return schbk;
 }
 QVariantList OmnibusKPI::getKPI()
 {
@@ -108,11 +115,16 @@ void OmnibusKPI::setKPI(QVariantList _kpi)
 }
 bool OmnibusKPI::getPUPSReceived()
 {
-	return pups_flag;
+	return omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->getPUPSReceived();
+}
+
+bool OmnibusKPI::getSCHBKReceived()
+{
+	return omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->getSCHBKReceived();
 }
 void OmnibusKPI::clearPUPSReceived()
 {
-	pups_flag = false;
+	omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->clearPUPSReceived();
 }
 void OmnibusKPI::reset_kpi()
 {	

@@ -1,7 +1,12 @@
 #pragma once
 
 #include "OMNIBUSModule.h"
-
+enum KPI_MSGS
+{
+	PUPS = 0x0011,
+	SCHBK = 0x0012,
+	KPI = 0x0013
+};
 
 class KPIMonitor : public Listener
 {
@@ -28,6 +33,12 @@ public:
 		VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
 		if(itr == msgs.end())
 			throw std::exception((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
+		if (words[0] == PUPS)
+			pups_flag = true;
+		if (words[0] == KPI)
+			kpi_flag = true;
+		if (words[0] == SCHBK)
+			schbk_flag = true;
 
 		error = (itr->first & 0x8000) != 0;
 		m = itr->second;
@@ -40,19 +51,19 @@ public:
 	}
 	bool getKPIReceived()
 	{
-		return kpi_received;
+		return kpi_flag;
 	}
 	void clearKPIReceived()
 	{
-		kpi_received = false;
+		kpi_flag = false;
 	}
 	bool getPUPSReceived()
 	{
 		return pups_flag;
 	}
-	bool getSCHBK()
+	bool getSCHBKReceived()
 	{
-		return schbk;
+		return schbk_flag;
 	}	
 	void clearPUPSReceived()
 	{
@@ -61,8 +72,8 @@ public:
 	void reset_kpi()
 	{	
 		pups_flag = false;
-		kpi_received = false;
-		schbk = false;
+		kpi_flag = false;
+		schbk_flag = false;
 	}
 	bool data_expected()
 	{
@@ -93,9 +104,9 @@ private:
 	typedef std::map<unsigned short, QString > VERDATA;
 	VERDATA msgs;
 	QString m;
-	bool kpi_received;
+	bool kpi_flag;
 	bool pups_flag;
-	bool schbk;
+	bool schbk_flag;
 	bool has_data;
 	bool error;
 	unsigned short crc;
@@ -114,12 +125,15 @@ public:
 	void clearKPIReceived();
 	void setPUPS(int _pups);
 	void setKPI(QVariantList _kpi);
+	void setSCHBK(int _schbk);
 	void clearPUPSReceived();
 	void reset_kpi();
 	void clearMsgsKpi();
 	bool getKPIReceived();
 	bool getPUPSReceived();
+	bool getSCHBKReceived();
 	int getPUPS();
+	int getSCHBK();
 	QVariantList getKPI();
 	QVariantList readSubaddrKPI(int subaddr);
 private:
@@ -129,6 +143,7 @@ private:
 	bool pups_flag;
 	int pups;
 	QVariantList kpi;
+	int schbk;
 	bool time_ended;
 public slots:
 	void timer_timeout()

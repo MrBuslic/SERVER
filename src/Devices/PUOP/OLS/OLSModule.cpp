@@ -264,9 +264,10 @@ void OLSModuleDevice::gsch_init()
 float OLSModuleDevice::set_ols_freq(float _freq)
 {
 	int stat;
+	if ((_freq > (50*1e-6 - 1e-7))&&( _freq < (50*1e-6 + 1e-7)))
+		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
 	if ((_freq) < UNOLS_T2_MIN)
 	{
-		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
 		SSignalClass::Instance().toProtocol("не должно быть такого");
 	}
 	else
@@ -337,6 +338,10 @@ void Chan_group::add_channels(const QList<int>& chan_list, int start_chan, int e
 void Chan_group::add_channels(VERY_LONG chans, int n)
 {
 	chan_data[n] |= chans;
+}
+void Chan_group::set_channels(VERY_LONG chans, int n)
+{
+	chan_data[n] = chans;
 }
 OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice()
 {

@@ -1,5 +1,42 @@
 #include "application.h"
 
+int MApplication::VYDAT_KPRD(QString znach)
+{
+	try
+	{
+		if (znach == "0")
+			(*SKPRDModule::Instance())->vydat_kprd(KPI_0);
+		if (znach == "1")
+			(*SKPRDModule::Instance())->vydat_kprd(KPI_1);
+		if (znach == "П")
+			(*SKPRDModule::Instance())->vydat_kprd(KPI_P);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
+{
+	try
+	{
+		VERY_LONG tmp;
+		tmp |= p1 << 96;
+		tmp |= p2 << 64;
+		tmp |= p3 << 32;
+		tmp |= p4;
+		(*SKPRDModule::Instance())->vydat_kpi(tmp);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
 
 /**
  * \brief Оператор установки скорости передачи КПИ по ВЧ
@@ -186,8 +223,7 @@ int MApplication::PEREDAT_PK1()
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_sync("ПК1");
-		res = (SKPRDModule::Instance().getPUPS() == 1);
+		res = SKPRDModule::Instance().vch_sync("ПК1");
 	}
 	catch(std::exception& err)
 	{
@@ -207,8 +243,7 @@ int MApplication::PEREDAT_PK2()
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_sync("ПК2");
-		res = (SKPRDModule::Instance().getPUPS() == 2);
+		res = SKPRDModule::Instance().vch_sync("ПК2");
 	}
 	catch(std::exception& err)
 	{

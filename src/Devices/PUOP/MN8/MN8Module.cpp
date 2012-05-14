@@ -114,6 +114,10 @@ void MN8ModuleDevice::start_measuring()
 	int stat = unmn8i_input_trigger(handler, true);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка подключения входных реле 0x%X (%s)", stat);
+	Sleep(100);
+	stat = unmn8i_stop(handler);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка остановки измерений перед запуском 0x%X (%s)", stat);
 	stat = unmn8i_start(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
