@@ -110,7 +110,7 @@ int OMNIBUSModuleDevice::FormCommand(unsigned char cmd, unsigned short adr, unsi
 }
 int OMNIBUSModuleDevice::get_os()
 {
-	return exchange_OS;
+	return test_exchange_os;
 }
 bool OMNIBUSModuleDevice::get_exchange_flag()
 {
