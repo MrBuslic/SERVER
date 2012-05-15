@@ -186,7 +186,11 @@ void ADSReader::run()
 			ADS_FRAME tmp_data(new WORD[16]);
 			int err = unads128_input(handler, tmp_data.get());
 			if(err)
-				throw ADS_Err("модуль АДС-128: Ошибка чтения зарегистрированных данных", err);
+			{
+				char tmp[256];
+				unads128_error_message (handler, err, tmp);
+				throw ADS_Err((boost::format("модуль АДС-128: Ошибка чтения зарегистрированных данных (контроль АИ) ") % err % tmp).str().c_str(), err);
+			}
 			ads_vect->push_back(tmp_data);
 			msleep(20);
 		}

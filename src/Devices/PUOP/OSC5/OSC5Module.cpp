@@ -68,7 +68,8 @@ lvl - порог запуска в вольтах задается в случа
 */
 void OSC5Module::setConfigTrigger(bool master, sources source,events ev,ViReal64 lvl)
 {
-	int stat = unmosc5_ConfigTrigger((**this)->handler,master,source,ev,&lvl,0);
+	ViReal64 tmp =0.0;
+	int stat = unmosc5_ConfigTrigger((**this)->handler,master,source,ev,&lvl,&tmp);
 	if(stat)
 		(**this)->format_message("Мезонин ОСЦ5: Ошибка при установке параметров синхронизации запуска измерения мезонина %i (%s)", stat);
 }
@@ -295,7 +296,8 @@ QString OSC5Module::calcDelayRT(ViInt32 size, int n_rt_1, int n_rt_2, double lvl
 
 double OSC5Module::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
 {
-	return std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind);
+	return (en_ind >= bg_ind) ? std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind)
+							  : std::accumulate(buff + en_ind, buff + bg_ind, 0.0)/(bg_ind - en_ind);
 }
 
 int OSC5Module::getModelCode()

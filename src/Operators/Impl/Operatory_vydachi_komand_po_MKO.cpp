@@ -280,8 +280,9 @@ int MApplication::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_,
 			{
 				for(DATA_WORDS::value_type::size_type j = 0; j < words.at(i).size(); ++j)
 				{
-					if(words.at(i).at(j) != 'X' && tmp_map[i].at(j) != words.at(i).at(j))
-						err_msg += QString("Нарушен шаблон ввода 0x%1 в %2 слове в %3 символе\n").arg(words.at(i).c_str()).arg(i).arg(j);
+					if(words.at(i).find_first_of('X') != std::string::npos)
+						if(words.at(i).at(j) != 'X' && tmp_map[i].at(j) != words.at(i).at(j))
+							err_msg += QString("Нарушен шаблон ввода 0x%1 в %2 слове в %3 символе\n").arg(words.at(i).c_str()).arg(i).arg(j);
 				}
 			}
 		}

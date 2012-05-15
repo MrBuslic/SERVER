@@ -23,10 +23,10 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 {
 	try
 	{
-		VERY_LONG tmp;
-		tmp |= p1 << 96;
-		tmp |= p2 << 64;
-		tmp |= p3 << 32;
+		VERY_LONG tmp = 0;
+		tmp |= (p1 << 96);
+		tmp |= (p2 << 64);
+		tmp |= (p3 << 32);
 		tmp |= p4;
 		(*SKPRDModule::Instance())->vydat_kpi(tmp);
 	}

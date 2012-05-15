@@ -299,7 +299,10 @@ BYTE* OLSModuleDevice::read_channels(int count)
 {
 	BYTE* tmp_arr = new BYTE[count*4];
 
-	int stat = unols_trigger_imm(handler, REGISTER); //запуск
+	int stat = unols_trigger(handler, REGISTER); //подготовка
+	throw_error(stat);
+		
+	stat = unols_trigger_imm(handler, REGISTER); //запуск
 	throw_error(stat);
 
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);

@@ -130,9 +130,9 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA)
 	int STEP_LIT = 0x27100;   ///////
 	/////////////////////////////////
 	int code_p = ZERO_LIT + (NOMER_LITERY-1) * STEP_LIT;
-	if (RASSTROJKA == "+")
+	if (RASSTROJKA == "больше")
 		code_p += 6;
-	if (RASSTROJKA == "-")
+	if (RASSTROJKA == "меньше")
 		code_p -= 6;
 
 	int code_0 = code_p + 0xBB8;

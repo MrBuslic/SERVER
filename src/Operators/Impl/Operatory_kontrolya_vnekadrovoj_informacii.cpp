@@ -1144,14 +1144,16 @@ int MApplication::PODKLYUCHIT_VYX_BRTK(int VYX)
 	}
 	return res;
 }
-int MApplication::KONTROL_VYX_BRTK() 
+int MApplication::KONTROL_VYX_BRTK()
 {
 	int res = SUCCESS;
 	try
 	{
 		QVariantList ok_values;
 		CHTENIE_OK(ok_values, QVariantList() << 225 << 226 << 228);
-		if( ((ok_values[0].toInt() + ok_values[1].toInt()) != 1) || (ok_values[2] != 1))
+		if ((ok_values[0].toInt() + ok_values[1].toInt()) != 1)
+			throw QString("Контроль отменен, МБК04 выключен. НЕ НОРМА");
+		if (ok_values[2] != 1)
 			throw QString("Контроль отменен, несоответствие режима МБК04. НЕ НОРМА");
 
 		//-------------------------------------------------------> Контроль ОК
