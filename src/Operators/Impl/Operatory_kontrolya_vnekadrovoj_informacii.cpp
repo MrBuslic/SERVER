@@ -353,26 +353,27 @@ int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA)
 		//VYDAT_SP("ВМПВН-02", sdn, tpo_flag);
 
 		if (LIN == "основная")
-			if (!VYDAT_SP("ВМПВНО-02", QVariantList(), tpo_flag))
+			if (VYDAT_SP("ВМПВНО-02", QVariantList(), tpo_flag) != SUCCESS)
 				return LOGIC_ERROR;
 		else
-			if (!VYDAT_SP("ВМПВНР-02", QVariantList(), tpo_flag))
+			if (VYDAT_SP("ВМПВНР-02", QVariantList(), tpo_flag) != SUCCESS)
 				return LOGIC_ERROR;
 
 		Sleep(10);//так и написано в прил. 1
 
-		if (!VYDAT_SP("ОКЛКА6-02", QVariantList(), tpo_flag))
+		if (VYDAT_SP("ОКЛКА6-02", QVariantList(), tpo_flag) != SUCCESS)
 			return LOGIC_ERROR;
 
-		if (!KONTROL_OS(1000))
+		if (KONTROL_OS(1000) != SUCCESS)
 			return LOGIC_ERROR;
 
-		if(!KONTROL_SD(5, 5061+(LIN != "основная")))
+		if(KONTROL_SD(5, 5061+(LIN != "основная")) != SUCCESS)
 			return LOGIC_ERROR;
 		
-		VYDAT_SP("ОК3Р732-02", QVariantList(), tpo_flag);
+		if(VYDAT_SP("ОК3Р732-02", QVariantList(), tpo_flag)!= SUCCESS)
+			return LOGIC_ERROR;
 
-		if (!KONTROL_OS(1000))
+		if (KONTROL_OS(1000) != SUCCESS)
 			return LOGIC_ERROR;
 		if (QueryMKOBuf().count() < NOM)
 		{
