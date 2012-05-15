@@ -38,6 +38,8 @@ protected:
 	bool _ReadFromPort();
 
 	CSerialPortPtr m_pPort;
+
+	int            m_iLastPartialRead;
 	char           m_RxBuf[255];
 };
 

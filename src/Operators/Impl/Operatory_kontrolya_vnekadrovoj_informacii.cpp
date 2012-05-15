@@ -1660,6 +1660,8 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 		catch (const RRC101_Err& err)
 		{
 			(*rrc)->SetAccumMode(RRC101ModuleDevice::RRC101_AccumOff);
+			Sleep(500);
+			(*rrc)->SetFreqMode(Freq_5MHz);
 			Sleep(1000);
 
 			try
@@ -1675,13 +1677,15 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 		std::vector<DWORD> timestamps;
 		/* Параметры проверки */
 		static const int NUM_CHECKS = 10;
-		static const int REF_MSEC = 1000;
+		static const float REF_MSEC = 1000;
 		static const float MAX_VARIANCE = 0.1;
 
 		for (int i=0; i<NUM_CHECKS; ++i)
 		{
 			value = (*rrc)->GetMeasure();
-			timestamps.push_back(timeGetTime());
+			DWORD timestamp = timeGetTime();
+			OutputDebugString((boost::wformat(L"Read: %E @ %i\n") % value.m_Freq % timestamp).str().c_str());
+			timestamps.push_back(timestamp);
 		}
 
 		for (int i=0; i<NUM_CHECKS-1; ++i)

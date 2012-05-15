@@ -25,15 +25,61 @@ bool RRC101ModuleDevice::Deinitialize()
 	return true;
 };
 
-RRC101ModuleDevice::RRC101ModuleDevice(char* addr) : m_pPort(CSerialPortPtr(new CSerialPort())), HWDevice()
+RRC101ModuleDevice::RRC101ModuleDevice(char* addr) : m_pPort(CSerialPortPtr(new CSerialPort())), HWDevice(), m_iLastPartialRead(0)
 {
 	//m_pPort->SetPortName(const_cast<char*>(addr.toStdString().c_str()));
+	memset(m_RxBuf, 0, 255);
 	m_pPort->SetPortName(addr);
+};
+
+void DbgLog(const wchar_t* fmt, ...)
+{
+		va_list pArg;
+		static const int FMT_SZ = 255;
+		wchar_t fmtbuffer[FMT_SZ];
+		memset(fmtbuffer, 0, sizeof(wchar_t)*FMT_SZ);
+
+		va_start(pArg, fmt);
+		swprintf_s(fmtbuffer, FMT_SZ, fmt, pArg);
+		va_end(pArg);
+
+		OutputDebugString(fmtbuffer);
 };
 
 bool RRC101ModuleDevice::_ReadFromPort()
 {
-	return (m_pPort->SyncReadFromPort((u_int8_t*)m_RxBuf, RRC001Result::RAWSTRING_LENGTH) == RRC001Result::RAWSTRING_LENGTH);
+	int rxSz = m_pPort->SyncReadFromPort((u_int8_t*)(m_RxBuf) + m_iLastPartialRead, RRC001Result::RAWSTRING_LENGTH);
+	//OutputDebugString((boost::wformat(L"Got %x bytes\n") % rxSz).str().c_str());
+	if (rxSz == 0) 
+		return false;
+
+	if (rxSz < RRC001Result::RAWSTRING_LENGTH)
+	{
+		if (m_iLastPartialRead == 0)
+		{
+			m_iLastPartialRead = rxSz;
+			//OutputDebugString(L"Concatting buffer...\n");
+			return false;
+		}
+		else if ((m_iLastPartialRead + rxSz) == RRC001Result::RAWSTRING_LENGTH)
+		{
+			m_iLastPartialRead = 0;
+			//OutputDebugString(L"Buffer reconstructed!\n");
+			return true;
+		}
+		else if ((m_iLastPartialRead + rxSz) < RRC001Result::RAWSTRING_LENGTH)
+		{
+			//OutputDebugString(L"!!! Re-concatting buffer...\n");
+			m_iLastPartialRead += rxSz;
+			return false;
+		}
+		else // if ((m_iLastPartialRead + rxSz) > RRC001Result::RAWSTRING_LENGTH)
+		{
+			throw RRC101_Err("Ошибка снятия измерения - неверный размер данных при чтении", 0);
+		}
+	}
+	else if (rxSz == RRC001Result::RAWSTRING_LENGTH)
+		return true;
 };
 
 RRC001Result RRC101ModuleDevice::GetMeasure()
@@ -43,10 +89,18 @@ RRC001Result RRC101ModuleDevice::GetMeasure()
 		throw RRC101_Err("Не установлена связь с компаратором", 0);
 	
 	m_pPort->ClearInputBuffer();
+
+	static const int READ_MAXWAIT = 2000;
+	static const int READ_TIMESTEP = 50;
+	static const int _READ_ATTEMPTS = READ_MAXWAIT / READ_TIMESTEP;
+
 	int failcount = 0;
-	for (; !_ReadFromPort() && (failcount < 30); ++failcount)
-		Sleep(50);
-	if (failcount == 30)
+	for (; !_ReadFromPort() && (failcount < _READ_ATTEMPTS); ++failcount)
+		Sleep(READ_TIMESTEP);
+	//DbgLog(L"Read: %x fails\n", failcount);
+	//OutputDebugString((boost::wformat(L"Read: %x fails\n") % failcount).str().c_str());
+
+	if (failcount == _READ_ATTEMPTS)
 		//return false; //
 		throw RRC101_Err("Ошибка снятия измерения - нет данных", 0);
 
@@ -88,7 +142,7 @@ bool RRC101ModuleDevice::SelfTest(QString& err_msg)
 	}
 	catch(const std::exception& e)
 	{
-		err_msg = QString("Тестирование частотного компаратора: %s").arg(e.what());
+		err_msg = QString("Тестирование частотного компаратора: %1").arg(e.what());
 		return false;
 	};
 };
