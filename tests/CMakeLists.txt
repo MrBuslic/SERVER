@@ -18,6 +18,7 @@ include(ComponentModify.txt)
 
 remove_impl(Server main.cpp)
 remove_impl(MDS MDSModule.cpp)
+remove_impl(KPI OmnibusKPI.cpp)
 remove_impl(omnibus_lib OMNI_controller.cpp)
 remove_impl(OmniBus OMNIBUSModule.cpp OMNIBUSModuleDevice.cpp)
 remove_impl(PowerSource PSModule.cpp)

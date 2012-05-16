@@ -23,12 +23,17 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 {
 	try
 	{
-		VERY_LONG tmp = 0;
-		tmp |= (p1 << 96);
-		tmp |= (p2 << 64);
-		tmp |= (p3 << 32);
-		tmp |= p4;
-		(*SKPRDModule::Instance())->vydat_kpi(tmp);
+		BYTE* tmp = new BYTE[16];
+		BYTE* tmp_p1 = (BYTE*)&p1;
+		BYTE* tmp_p2 = (BYTE*)&p2;
+		BYTE* tmp_p3 = (BYTE*)&p3;
+		BYTE* tmp_p4 = (BYTE*)&p4;
+		std::copy(tmp_p1, tmp_p1+4, tmp);
+		std::copy(tmp_p2, tmp_p2+4, tmp+4);
+		std::copy(tmp_p3, tmp_p3+4, tmp+8);
+		std::copy(tmp_p4, tmp_p4+4, tmp+12);
+		(*SKPRDModule::Instance())->vch_message(tmp);
+		delete tmp;
 	}
 	catch(std::exception& err)
 	{

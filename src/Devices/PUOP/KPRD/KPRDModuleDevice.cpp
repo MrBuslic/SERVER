@@ -253,12 +253,6 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 }
 
-void KPRDModuleDevice::vydat_kpi(VERY_LONG _p14)
-{
-	form_kpi_channels((BYTE*)&_p14);
-	set_channels(kpi_group);
-	kpi_group.set_channels(CHAN_LIST() << KPI_P);
-}
 void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 {
 	_group.set_channels(_group.get_data()[n]&_group.get_mask()[n], n);

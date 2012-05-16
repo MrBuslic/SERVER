@@ -114,6 +114,12 @@ void Chan_group::set_channels(const QList<int>& chan_list, int n)
 	
 }
 
+
+void Chan_group::set_channels(VERY_LONG chans, int n)
+{
+	
+}
+
 void Chan_group::add_channels(const QList<int>& chan_list, int start_chan, int end_chan, int n)
 {
 	

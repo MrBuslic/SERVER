@@ -136,7 +136,6 @@ public:
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	void add_channels(Chan_group& _group, int n = 0);
 	void vydat_kprd(OLS2_CHANNELS chan);
-	void vydat_kpi(VERY_LONG _p14);
 private:
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);

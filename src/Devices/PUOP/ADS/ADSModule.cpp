@@ -192,7 +192,6 @@ void ADSReader::run()
 				throw ADS_Err((boost::format("модуль АДС-128: Ошибка чтения зарегистрированных данных (контроль АИ) ") % err % tmp).str().c_str(), err);
 			}
 			ads_vect->push_back(tmp_data);
-			msleep(20);
 		}
 	}
 	catch(std::exception& err)
