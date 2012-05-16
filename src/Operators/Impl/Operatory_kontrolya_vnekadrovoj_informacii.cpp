@@ -637,7 +637,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
 		bool await_flag = !(itr->first<401 || itr->first>416)/*если не КУУКП*/||SSTUFFModule::Instance().MVKU_Poll();
 		int ads_num = (itr->first<1000)?2:1; // <1000 - релейные комманды, остальные - матричные
-
+		int tmp_empty_ads = (ads_num==1)?2:1;
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
 		MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
 		while(!(*tmp_mn8)->get_received_flag()&&!(*tmp_mn8)->get_time_ended())
@@ -646,12 +646,11 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			QApplication::processEvents();
 		}
 		(*tmp_mn8)->stop_measuring();
-		tmp_ads.switch_to_device(1);
-		(*tmp_ads)->get_data();
-		tmp_ads.switch_to_device(2);
+		tmp_ads.switch_to_device(tmp_empty_ads);
 		(*tmp_ads)->get_data();
 		(*tmp_ads)->get_data_changed();
 		tmp_ads.switch_to_device(ads_num);
+		(*tmp_ads)->get_data();
 		bool ai_flag = (*tmp_ads)->get_data_changed();
 		if (!await_flag)
 			if(!ai_flag)
@@ -685,11 +684,10 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 					tmp_plus_chan << tmp_vect2[0];
 				if (tmp_vect2.size() > 1)
 					tmp_minus_chan << tmp_vect2[1];
-
+				toProtocol("Дошли до проверок");
 				bool success_flag = true;
 				tmp_ads.switch_to_device(ads_num);
 				success_flag &= (*tmp_ads)->check_data(ads_vect);
-				int tmp_empty_ads = (ads_num==1)?2:1;
 				tmp_ads.switch_to_device(tmp_empty_ads);
 				success_flag &= !(*tmp_ads)->check_data(INT_VECT());
 				success_flag &= (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);

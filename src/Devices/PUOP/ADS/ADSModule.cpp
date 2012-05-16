@@ -60,7 +60,7 @@ bool ADSModuleDevice::get_data_changed()
 				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
 				{
 					data_changed = true;
-					ads_data[i] += (1 << j);
+					ads_data[i] |= (1 << j);
 				}
 
 	return data_changed;

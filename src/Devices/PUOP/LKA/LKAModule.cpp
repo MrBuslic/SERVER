@@ -84,13 +84,13 @@ bool LKAModuleDevice::switch_on(QString chan)
 {
 	switch_devices();	
 	int mask = (chan == "О")?chan1:chan2;
-	(*SMFSKModule::Instance())->PulseChannels(mask, PULSE_DELAY);
+	(*SMFSKModule::Instance())->PulseChannels((1<<mask), PULSE_DELAY);
 	return true;
 }
 bool LKAModuleDevice::switch_off()
 {
 	switch_devices();	
-	(*SMFSKModule::Instance())->PulseChannels(offchan, PULSE_DELAY);
+	(*SMFSKModule::Instance())->PulseChannels((1<<offchan), PULSE_DELAY);
 	return true;
 }
 bool LKAModuleDevice::power_on()

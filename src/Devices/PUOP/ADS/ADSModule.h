@@ -21,7 +21,7 @@ class ADSReader : public QThread
 {
 	Q_OBJECT
 public:
-	ADSReader(ADS_VECT* _vect, ViSession handler) : ads_vect(_vect), user_halted(false), error_flag(false) {}
+	ADSReader(ADS_VECT* _vect, ViSession _handler) : ads_vect(_vect), user_halted(false), error_flag(false), handler(_handler) {}
 	void run();
 	void stop();
 	bool get_err_flag()
