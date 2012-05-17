@@ -145,7 +145,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	int plus_end = -1;
 	int minus_begin = -1;
 	int minus_end = -1;
-
+	bool success_flag = true;
 	for (int i=0; i< sample_count; i++)
 	{
 		for (int j = 0; j<frame_width; j++)
@@ -153,17 +153,26 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 			if (received_data[i*frame_width+j] > voltage_level)
 			{
 				if ((!plus_chan.contains(j))&&(!minus_chan.contains(j)))
-					throw AI_Err("Неожидаемая информация МН8И.",2);
+				{
+					err_list << QString("Неожидаемая информация МН8И на канале %1").arg(j);
+					success_flag = false;
+				}
 
 				if ( plus_chan.contains(j) )
 					if (plus_end != -1)
-						throw AI_Err("Повторный импульс на плюсовом канале.",3);
+					{
+						err_list << QString("Повторный импульс на плюсовом канале %1.").arg(j);
+						success_flag = false;
+					}
 					if (plus_begin == -1)//фиксация начала импульса
 						plus_begin = i;
 				
 				if ( minus_chan.contains(j) )
 					if (minus_end != -1)
-						throw AI_Err("Повторный импульс на минусовом канале.",3);
+					{
+						err_list << QString("Повторный импульс на минусовом канале %1.").arg(j);
+						success_flag = false;
+					}
 					if (minus_begin == -1)//фиксация начала импульса
 						minus_begin = i;
 			}
@@ -179,24 +188,39 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	}	
 
 	if ((!plus_chan.isEmpty())&&((plus_begin == -1) || (plus_end == -1)))
-		throw AI_Err("Импульс на плюсовом канале не зафиксирован.",4);
+	{
+		err_list << ("Импульс на плюсовом канале не зафиксирован.");
+		success_flag = false;
+	}
 
 	if ((!minus_chan.isEmpty())&&((minus_begin == -1) || (minus_end == -1)))
-		throw AI_Err("Импульс на минусовом канале не зафиксирован.",4);
+	{
+		err_list << ("Импульс на минусовом канале не зафиксирован.");
+		success_flag = false;
+	}
 
 	if (((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max))
-		throw AI_Err("Длительность АИ на плюсовой шине не соответствует норме.",5);
+	{
+		err_list << ("Длительность АИ на плюсовой шине не соответствует норме.");
+		success_flag = false;
+	}
 
 	if (!minus_chan.isEmpty())
 	{
 		if (((minus_end - minus_begin) < interval_min)||((minus_end - minus_begin) > interval_max))
-			throw AI_Err("Длительность АИ на минусовой шине не соответствует норме.",5);
+		{
+			err_list << QString("Длительность АИ на минусовой шине не соответствует норме.");
+			success_flag = false;
+		}
 
 		if (( abs(plus_begin - minus_begin) > chan_interval ) || ( abs(plus_end - minus_end) > chan_interval ))
-			throw AI_Err("Несовпадение выдачи по плюсовым и минусовым шинам превышает 10 мс.",6);
+		{
+			err_list << QString("Несовпадение выдачи по плюсовым и минусовым шинам превышает 10 мс.");
+			success_flag = false;
+		}
 	}
 
-	return true;
+	return success_flag;
 }
 
 void MN8ModuleDevice::format_message(const char* msg, int err_code)

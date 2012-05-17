@@ -64,6 +64,10 @@ public:
 		return time_ended;
 	}
 	bool check_data(QList<int>& plus_chan, QList<int>& minus_chan);
+	QStringList get_err_list()
+	{
+		return err_list;
+	}
 public slots:
 	void timer_timeout();
 private:
@@ -96,6 +100,7 @@ private:
 	bool time_ended;
 	friend class MN8Module;
 	QTimer timeout_timer;
+	QStringList err_list;
 };
 
 

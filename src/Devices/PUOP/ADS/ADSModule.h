@@ -79,6 +79,10 @@ public:
 	{
 		return handler;
 	}
+	QStringList get_err_list()
+	{
+		return err_list;
+	}
 public slots:
 	void timer_timeout()
 	{
@@ -100,6 +104,7 @@ private:
 	ADS_SHORT_FRAME ads_data;
 	ADS_VECT ads_vect;
 	ADSReader* ads_reader;
+	QStringList err_list;
 };
 
 class ADSModule : public Dereferencer<ADSModuleDevice>

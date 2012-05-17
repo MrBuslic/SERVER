@@ -648,7 +648,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 		(*tmp_mn8)->stop_measuring();
 		tmp_ads.switch_to_device(tmp_empty_ads);
 		(*tmp_ads)->get_data();
-		(*tmp_ads)->get_data_changed();
+		bool empty_ads_flag = (*tmp_ads)->get_data_changed();
 		tmp_ads.switch_to_device(ads_num);
 		(*tmp_ads)->get_data();
 		bool ai_flag = (*tmp_ads)->get_data_changed();
@@ -687,10 +687,29 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				toProtocol("Дошли до проверок");
 				bool success_flag = true;
 				tmp_ads.switch_to_device(ads_num);
-				success_flag &= (*tmp_ads)->check_data(ads_vect);
-				tmp_ads.switch_to_device(tmp_empty_ads);
-				success_flag &= !(*tmp_ads)->check_data(INT_VECT());
-				success_flag &= (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
+				bool ads_flag = (*tmp_ads)->check_data(ads_vect);
+				success_flag &= ads_flag;
+				if (!ads_flag)
+				{
+					QStringList tmp_list = (*tmp_ads)->get_err_list();
+					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+						toProtocol(*itr);
+
+					toProtocol("Неверная информация на целевом АДС");
+				}
+				if(empty_ads_flag)
+					toProtocol("Наличие информации на пустом АДС");
+				success_flag &= !empty_ads_flag;
+				bool mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
+				if(!mn8_flag)
+				{
+					QStringList tmp_list = (*tmp_mn8)->get_err_list();
+					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+						toProtocol(*itr);
+
+					toProtocol("Неверная информация на МН8И");
+				}
+				success_flag &= mn8_flag;
 
 				return success_flag?SUCCESS:LOGIC_ERROR;
 				///проверка через мн8и
