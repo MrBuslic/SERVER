@@ -23,6 +23,7 @@ void ADSModuleDevice::get_data()
 
 void ADSModuleDevice::start_measuring()
 {
+	ads_vect.clear();
 	if (ads_reader)
 		delete ads_reader;
 	ads_reader = new ADSReader(&ads_vect, handler);
@@ -41,11 +42,12 @@ bool ADSModuleDevice::check_vect_imm(INT_VECT chans)
 }
 bool ADSModuleDevice::equal(BYTE chan, int j)
 {
-	return ( (chan & 2*j) << (2*j) == (chan & (2*j+1) ) << (2*j+1) );
+	bool flag = ((chan & (1 << (2*j))) == 0);
+	return ( ((chan & (1 << (2*j+1))) == 0) == flag);
 }
 bool ADSModuleDevice::equal(BYTE chan1, BYTE chan2, int j)
 {
-	return ( (chan1 & 2*j) << (2*j) == (chan2 & (2*j) ) << (2*j) );
+	return ( (chan1 & (1 << (2*j)) ) == (chan2 & (1 << (2*j)) ) );
 }
 bool ADSModuleDevice::get_data_changed()
 {
@@ -53,15 +55,26 @@ bool ADSModuleDevice::get_data_changed()
 	if (ads_vect.isEmpty())
 		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
 	ADS_FRAME init_frame = ads_vect[0];
+	
+	SErrorLog::Instance().writeln("////////////////////////////////////");
 	bool data_changed = false;
+	int mm = 0;
 	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
+	{
+		++mm;
+		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
 		for (int i=0; i<word_count; i++)
+		{
+			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
 			for (int j=0; j<8; j++)//размер DWORD / 2
 				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
 				{
 					data_changed = true;
 					ads_data[i] |= (1 << j);
 				}
+		}
+	}
+	SErrorLog::Instance().writeln("////////////////////////////////////");
 
 	return data_changed;
 }
@@ -71,13 +84,14 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 	err_list.clear();
 	for (int i=0; i<word_count; i++)
 	{
+		SErrorLog::Instance().writeln(QString::number(ads_data[i]));
 		for (int j=0; j<8; j++)//размер DWORD / 2
 		{
 			bool need_flag;
 			bool found_flag;
-			if (found_flag = ((ads_data[i] & j) != 0))
+			if (found_flag = ((ads_data[i] & (1<<j) ) != 0))
 				SErrorLog::Instance().writeln(QString("Есть сигнал в i=%1 j=%2.").arg(i).arg(j));
-			if (need_flag = (std::find(chans.begin(), chans.end(), word_count*i+j-1)!= chans.end()))
+			if (need_flag = (std::find(chans.begin(), chans.end(), word_count*i+j+1)!= chans.end()))
 				SErrorLog::Instance().writeln(QString("Хотим сигнал в i=%1 j=%2.").arg(i).arg(j));
 
 			if (found_flag && (!need_flag))

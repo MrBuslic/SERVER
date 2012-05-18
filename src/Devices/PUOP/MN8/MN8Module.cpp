@@ -154,14 +154,14 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 			{
 				if ((!plus_chan.contains(j))&&(!minus_chan.contains(j)))
 				{
-					err_list << QString("Неожидаемая информация МН8И на канале %1").arg(j);
+					err_list << QString("Неожидаемая информация МН8И на канале %1 кадр %2").arg(j).arg(i);
 					success_flag = false;
 				}
 
 				if ( plus_chan.contains(j) )
 					if (plus_end != -1)
 					{
-						err_list << QString("Повторный импульс на плюсовом канале %1.").arg(j);
+						err_list << QString("Повторный импульс на плюсовом канале %1 кадр %2.").arg(j).arg(i);
 						success_flag = false;
 					}
 					if (plus_begin == -1)//фиксация начала импульса
@@ -170,7 +170,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 				if ( minus_chan.contains(j) )
 					if (minus_end != -1)
 					{
-						err_list << QString("Повторный импульс на минусовом канале %1.").arg(j);
+						err_list << QString("Повторный импульс на минусовом канале %1 кадр %2.").arg(j);
 						success_flag = false;
 					}
 					if (minus_begin == -1)//фиксация начала импульса
