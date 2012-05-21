@@ -624,7 +624,7 @@ public slots:
 	int PEREDAT_PK2() override;
 	int KONTROL_KPI1(int SI) override;
 	int KONTROL_KPI2(QString VS, int SLOVO) override;
-	int KONTROL_NET_SCHZK(QString SOB) override;
+	int KONTROL_NET_SCHZK(QString PR, QString SOB) override;
 	int KONTROL_NET_KPI(QString KPI, QString SOB) override;
 	int KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO) override;
 	int KONTROL_RKN(QString IMYA, QString PR) override;

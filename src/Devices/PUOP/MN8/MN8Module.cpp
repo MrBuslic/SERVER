@@ -71,7 +71,7 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 	if (reason == UNMN8I_IRQ_PACKET_READY)
 	{
 		(*SMN8Module::Instance())->set_received_flag(true);
-		//(*SMN8Module::Instance())->stop_measuring();
+		(*SMN8Module::Instance())->stop_measuring();
 	}
 	return 1;
 }
@@ -126,13 +126,14 @@ void MN8ModuleDevice::start_measuring()
 void MN8ModuleDevice::stop_measuring()
 {
 	timeout_timer.stop();
-	int stat = unmn8i_input_trigger(handler, false);
-	if(stat)
-		format_message("Мезонин МН8И: Ошибка отключения входных реле 0x%X (%s)", stat);
+	int stat;
 
 	stat = unmn8i_stop(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка остановки измерений 0x%X (%s)", stat);
+	stat = unmn8i_input_trigger(handler, false);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка отключения входных реле 0x%X (%s)", stat);
 }
 
 bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
@@ -148,29 +149,31 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	bool success_flag = true;
 	for (int i=0; i< sample_count; i++)
 	{
+		SErrorLog::Instance().write("\n");
 		for (int j = 0; j<frame_width; j++)
 		{
+			SErrorLog::Instance().write(QString::number(received_data[i*frame_width+j])+" ");
 			if (received_data[i*frame_width+j] > voltage_level)
 			{
-				if ((!plus_chan.contains(j))&&(!minus_chan.contains(j)))
+				if ((!plus_chan.contains(j+1))&&(!minus_chan.contains(j+1)))
 				{
-					err_list << QString("Неожидаемая информация МН8И на канале %1 кадр %2").arg(j).arg(i);
+					err_list << QString("Неожидаемая информация МН8И на канале %1 кадр %2").arg(j+1).arg(i);
 					success_flag = false;
 				}
 
-				if ( plus_chan.contains(j) )
+				if ( plus_chan.contains(j+1) )
 					if (plus_end != -1)
 					{
-						err_list << QString("Повторный импульс на плюсовом канале %1 кадр %2.").arg(j).arg(i);
+						err_list << QString("Повторный импульс на плюсовом канале %1 кадр %2.").arg(j+1).arg(i);
 						success_flag = false;
 					}
 					if (plus_begin == -1)//фиксация начала импульса
 						plus_begin = i;
 				
-				if ( minus_chan.contains(j) )
+				if ( minus_chan.contains(j+1) )
 					if (minus_end != -1)
 					{
-						err_list << QString("Повторный импульс на минусовом канале %1 кадр %2.").arg(j);
+						err_list << QString("Повторный импульс на минусовом канале %1 кадр %2.").arg(j+1).arg(i);
 						success_flag = false;
 					}
 					if (minus_begin == -1)//фиксация начала импульса
@@ -178,10 +181,10 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 			}
 			else
 			{
-				if ((plus_chan.contains(j))&&(plus_begin != -1))//канал совпал и начало импульса зафиксировано
+				if ((plus_chan.contains(j+1))&&(plus_begin != -1)&&(plus_end == -1))//канал совпал и начало импульса зафиксировано
 					plus_end = i;
 
-				if ((minus_chan.contains(j))&&(minus_begin != -1))//канал совпал и начало импульса зафиксировано
+				if ((minus_chan.contains(j+1))&&(minus_begin != -1)&&(minus_end == -1))//канал совпал и начало импульса зафиксировано
 					minus_end = i;
 			}
 		}
@@ -201,7 +204,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 
 	if (((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max))
 	{
-		err_list << ("Длительность АИ на плюсовой шине не соответствует норме.");
+		err_list << QString("Длительность АИ на плюсовой шине не соответствует норме. (c %1 кадра по %2)").arg(plus_begin).arg(plus_end);
 		success_flag = false;
 	}
 
@@ -209,7 +212,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	{
 		if (((minus_end - minus_begin) < interval_min)||((minus_end - minus_begin) > interval_max))
 		{
-			err_list << QString("Длительность АИ на минусовой шине не соответствует норме.");
+			err_list << QString("Длительность АИ на минусовой шине не соответствует норме. (c %1 кадра по %2)").arg(minus_begin).arg(minus_end);
 			success_flag = false;
 		}
 

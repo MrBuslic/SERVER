@@ -316,12 +316,12 @@ int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
 \param СОБ - имя события,  вызвавшего отрицательную квитанцию 
 
  */
-int MApplication::KONTROL_NET_SCHZK(QString SOB)
+int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 {
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_sync("ПК1");
+		SKPRDModule::Instance().vch_sync(PR);
 		res = (SKPRDModule::Instance().getPUPS() == SKPRDModule::Instance().getKPI_SYNC_code(SOB));
 	}
 	catch(std::exception& err)

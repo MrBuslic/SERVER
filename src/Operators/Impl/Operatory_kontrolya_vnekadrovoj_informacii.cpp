@@ -485,7 +485,10 @@ bool MApplication::check_kiak_words(int nom, int mask)
 	
 		INT_VECT tmp_vect = itr->second.get<3>();
 		if(CHTENIE_AB(itr->second.get<1>(), itr->second.get<2>(), tmp_vect.size()*2, tpo_flag))
+		{
+			toProtocol(tr("Выполнение невозможно. Ошибка чтения данных по МКО."));
 			return false;
+		}
 
 		QVariantList sd = (*tmp_handler)->Data_Received();
 		for (int i =0; i<tmp_vect.size(); i++)
@@ -692,6 +695,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				if (!ads_flag)
 				{
 					QStringList tmp_list = (*tmp_ads)->get_err_list();
+					toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
 					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 						toProtocol(*itr);
 
@@ -704,6 +708,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				if(!mn8_flag)
 				{
 					QStringList tmp_list = (*tmp_mn8)->get_err_list();
+					toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
 					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 						toProtocol(*itr);
 

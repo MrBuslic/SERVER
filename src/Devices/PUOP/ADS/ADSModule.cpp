@@ -91,24 +91,21 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 			bool found_flag;
 			if (found_flag = ((ads_data[i] & (1<<j) ) != 0))
 				SErrorLog::Instance().writeln(QString("Есть сигнал в i=%1 j=%2.").arg(i).arg(j));
-			if (need_flag = (std::find(chans.begin(), chans.end(), word_count*i+j+1)!= chans.end()))
+			if (need_flag = (std::find(chans.begin(), chans.end(), 8*i+j+1)!= chans.end()))
 				SErrorLog::Instance().writeln(QString("Хотим сигнал в i=%1 j=%2.").arg(i).arg(j));
 
 			if (found_flag && (!need_flag))
 			{
-				err_list << QString("Есть лишний сигнал i=% j=%").arg(i).arg(j);
+				err_list << QString("Есть лишний сигнал i=%1 j=%2").arg(i).arg(j);
 				compare_flag = false;
 			}
 
 			if (need_flag && (!found_flag))
 			{
-				err_list << QString("Отсутствует сигнал i=% j=%").arg(i).arg(j);
+				err_list << QString("Отсутствует сигнал i=%1 j=%2").arg(i).arg(j);
 				compare_flag = false;
 			}
 
-			//работает, но молча (хотя фиг знает: молчит же)
-			//INT_VECT::iterator itr = std::find(chans.begin(), chans.end(), word_count*i+j-1);//поиск текущего канала среди заданных
-			//compare_flag &=  ( ((ads_data[i] & j) == 0) == (itr == chans.end()) );//проверка наличия
 		}
 	}
 	return compare_flag;
