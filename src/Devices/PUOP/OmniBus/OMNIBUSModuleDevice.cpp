@@ -58,6 +58,8 @@ OMNI_Abonent* OMNIBUSModuleDevice::addDefaultAbonent(CHANNELS chan)
 		default_listeners[RESPONSE_DATA] = boost::shared_ptr<Listener>(new Reciever);
 	if(default_listeners.find(DYN_STOP) == default_listeners.end())
 		default_listeners[DYN_STOP] = boost::shared_ptr<Listener>(new CBKMonitor);
+	if(default_listeners.find(DYN_DATA) == default_listeners.end())
+		default_listeners[DYN_DATA] = boost::shared_ptr<Listener>(new Reciever);
 	if(default_listeners.find(R732_RESP) == default_listeners.end())
 		default_listeners[R732_RESP] = boost::shared_ptr<Listener>(new KPIMonitor);
 	if(default_listeners.find(R732_RESP_DATA) == default_listeners.end())
@@ -69,6 +71,7 @@ OMNI_Abonent* OMNIBUSModuleDevice::addDefaultAbonent(CHANNELS chan)
 	abonent->add_listener(RESPONSE, default_listeners[RESPONSE]);
 	abonent->add_listener(RESPONSE_DATA, default_listeners[RESPONSE_DATA]);
 	abonent->add_listener(DYN_STOP, default_listeners[DYN_STOP]);
+	abonent->add_listener(DYN_DATA, default_listeners[DYN_DATA]);
 	abonent->add_listener(R732_RESP, default_listeners[R732_RESP]);
 	abonent->add_listener(R732_RESP_DATA, default_listeners[R732_RESP_DATA]);
 	abonent->add_listener(SCHBK, default_listeners[SCHBK]);
@@ -167,19 +170,33 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 
 	abonent->clear_msg_list(RESPONSE);
 	abonent->clear_msg_list(RESPONSE_DATA);
+	abonent->clear_msg_list(DYN_STOP);
+	abonent->clear_msg_list(DYN_DATA);
 
-	boost::shared_ptr<Verifyer> ver = getDefaultListener<Verifyer>(RESPONSE);
-
-
+	
 	SFOIModule::Instance().CBK_interupt();
 	time_ended = false;
 
 	QTimer resp_timeout;
 	connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 	resp_timeout.start(wait_time);
-
-	while(abonent->read_data(RESPONSE) == false)
+	PORTS verifyer_port;
+	PORTS receiver_port;
+	while (1)
 	{
+		if (abonent->read_data(RESPONSE) != false)
+		{
+			verifyer_port = RESPONSE;
+			receiver_port = RESPONSE_DATA;
+			break;
+		}
+		if (abonent->read_data(DYN_STOP) != false)
+		{
+			verifyer_port = DYN_STOP;
+			receiver_port = DYN_DATA;
+			break;
+		}
+
 		QApplication::processEvents();
 
 		if(time_ended)
@@ -189,8 +206,8 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 		}
 	}
 	resp_timeout.stop();
-
-	boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(RESPONSE_DATA);
+	boost::shared_ptr<Verifyer> ver = getDefaultListener<Verifyer>(verifyer_port);
+	boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(receiver_port);
 	rec->clear_counter();
 	if(ver->data_expected())
 	{
@@ -201,7 +218,7 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 			connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
 			data_timeout.start(2000);
 
-			while(abonent->read_data(RESPONSE_DATA) == false)
+			while(abonent->read_data(receiver_port) == false)
 			{
 				QApplication::processEvents();
 

@@ -205,12 +205,17 @@ void KPRDModuleDevice::set_kprd_power(int _power)
 }
 void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 {
-	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:1;
+	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
 	AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, 1/*проверка квитанций*/);
 	kpi.nvs++;
 }
 void KPRDModuleDevice::vch_message(unsigned char* msg)
 {
+	unsigned int* msg_int = (unsigned int*)msg;
+	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
+	for (int i = 0; i< 4; i++)
+		tmp_str += QString("%1").arg(msg_int[i],8,16,QChar('0'));
+	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
 	set_channels(kpi_group);
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
