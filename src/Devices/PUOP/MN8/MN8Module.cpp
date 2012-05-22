@@ -162,6 +162,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 				}
 
 				if ( plus_chan.contains(j+1) )
+				{
 					if (plus_end != -1)
 					{
 						err_list << QString("Повторный импульс на плюсовом канале %1 кадр %2.").arg(j+1).arg(i);
@@ -169,8 +170,9 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 					}
 					if (plus_begin == -1)//фиксация начала импульса
 						plus_begin = i;
-				
+				}
 				if ( minus_chan.contains(j+1) )
+				{
 					if (minus_end != -1)
 					{
 						err_list << QString("Повторный импульс на минусовом канале %1 кадр %2.").arg(j+1).arg(i);
@@ -178,6 +180,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 					}
 					if (minus_begin == -1)//фиксация начала импульса
 						minus_begin = i;
+				}
 			}
 			else
 			{
@@ -202,21 +205,22 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 		success_flag = false;
 	}
 
-	if (((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max))
+	if  ((minus_begin!=-1) && ( ( (minus_end - minus_begin) < interval_min )||((minus_end - minus_begin) > interval_max)))
 	{
-		err_list << QString("Длительность АИ на плюсовой шине не соответствует норме. (c %1 кадра по %2)").arg(plus_begin).arg(plus_end);
+		err_list << QString("Длительность АИ на минусовой шине не соответствует норме. (c %1 кадра по %2)").arg(minus_begin).arg(minus_end);
 		success_flag = false;
 	}
 
-	if (!minus_chan.isEmpty())
+	if (!plus_chan.isEmpty())
 	{
-		if (((minus_end - minus_begin) < interval_min)||((minus_end - minus_begin) > interval_max))
+
+		if ((plus_begin!=-1)&&(((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max)))
 		{
-			err_list << QString("Длительность АИ на минусовой шине не соответствует норме. (c %1 кадра по %2)").arg(minus_begin).arg(minus_end);
+			err_list << QString("Длительность АИ на плюсовой шине не соответствует норме. (c %1 кадра по %2)").arg(plus_begin).arg(plus_end);
 			success_flag = false;
 		}
 
-		if (( abs(plus_begin - minus_begin) > chan_interval ) || ( abs(plus_end - minus_end) > chan_interval ))
+		if ((plus_begin!=-1)&&(( abs(plus_begin - minus_begin) > chan_interval ) || ( abs(plus_end - minus_end) > chan_interval )))
 		{
 			err_list << QString("Несовпадение выдачи по плюсовым и минусовым шинам превышает 10 мс.");
 			success_flag = false;

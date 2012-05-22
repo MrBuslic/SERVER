@@ -325,21 +325,7 @@ private:
 	}
 
 	//функция для контроля стыковки бкупи
-	int check_arr(QList<int> arr)
-	{
-		int slovo=0;
-		VVKModule& vvk_handler = getModuleReference<VVKModule>();
-		IS4Module& is4_handler = getModuleReference<IS4Module>();
-		int tmp_size = arr.count();
-		for (int i = 0; i< tmp_size; i++)
-		{
-			(*vvk_handler)->switch_chan_on(EI, arr.at(i));
-			if ((*is4_handler)->get_value() <= 500)
-				slovo += 1 << (tmp_size - 1 - i);
-			(*vvk_handler)->switch_chan_off(arr.at(i));
-		}
-		return slovo;
-	}
+	int check_arr(QList<int> arr);
 
 	//Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.33) KONTR_SINXR_BKOI
 	/*OSC5Module::par_map readOSC5Vals(OSC5Module& tmp_handler, int channel, double delay, float measure_delay, ViInt32 size, QString name, double lvl)

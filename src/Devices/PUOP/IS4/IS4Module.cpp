@@ -57,6 +57,13 @@ void IS4ModuleDevice::prepare_for_r()
 	err = unis4_RangeMeas(handler, 3/*1кОм*/);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
+	err = unis4_Aper(handler, 3/*200 мс*/);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
+	err = unis4_CurrT_FCurrDC(handler, 1, 0.01);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
+
 }
 
 double IS4ModuleDevice::get_value()
@@ -64,7 +71,7 @@ double IS4ModuleDevice::get_value()
 	int err = unis4_StartACP(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка однократного измерения 0x%X (%s)", err);
-	Sleep(1000);
+	Sleep(500);
 	ViReal64 tmp_double;
 	ViInt32 meas_num;
 	err = unis4_ResultMeas(handler, &tmp_double, &meas_num);

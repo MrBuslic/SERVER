@@ -10,11 +10,11 @@ public:
 	int code;
 };
 
-class MKPRMModuleDevice : public HWDevice
+class MKPRMModuleDevice : public HWMezonine
 {
 
 public:
-	MKPRMModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	MKPRMModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
 		createParamTable();

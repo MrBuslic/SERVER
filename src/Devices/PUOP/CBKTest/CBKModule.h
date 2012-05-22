@@ -78,6 +78,7 @@ public:
 	unsigned int pko_addr;
 	unsigned int foi_addr;
 	unsigned int mfsk_addr;
+	unsigned int mfsk_z_addr;
 	unsigned int mds_addr;
 
 protected:
@@ -184,7 +185,7 @@ public:
 		if(itr == tele_chan_map.constEnd())
 			throw std::exception(QString("Обращение к неизвестному индексу %1 в массиве tele_chan_map").arg(chan).toLocal8Bit());
 		
-		return *itr;
+		return *itr - 1;
 	}
 	void set_Adr(const QString& dev_name, const QString& val)
 	{
@@ -219,6 +220,8 @@ protected:
 
 protected:	
 	void switch_devices();
+	void switch_to_power_mfsk();
+	void switch_to_hold_mfsk();
 	std::string addr, rompath;
 
 	static CPko* pkoIf;

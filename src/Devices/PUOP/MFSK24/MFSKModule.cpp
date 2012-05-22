@@ -26,6 +26,7 @@ MFSKModule::MFSKModule()
 	add_dep("РБШ");
 	add_dep("АИ,МВКУ,КУ и МКУ");
 	add_dep("ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ");
+	add_dep("Z сигнал");
 }
 
 int MFSKModule::getModelCode()

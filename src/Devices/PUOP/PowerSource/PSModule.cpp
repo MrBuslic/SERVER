@@ -28,7 +28,7 @@ void PSModuleDevice::PS_OFF()
 	ps_socket.write(QString("OUTP OFF%1\r\n").arg(add_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
-	Sleep(100);
+	Sleep(500);
 }
 void PSModuleDevice::PS_SET_VOLT(double _volt)
 {

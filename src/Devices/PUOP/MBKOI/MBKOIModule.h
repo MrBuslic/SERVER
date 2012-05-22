@@ -10,11 +10,11 @@ public:
 };
 
 
-class MBKOIModuleDevice : public HWDevice
+class MBKOIModuleDevice : public HWMezonine
 {
 
 public:
-	MBKOIModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	MBKOIModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
 	}

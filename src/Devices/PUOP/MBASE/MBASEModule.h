@@ -41,18 +41,30 @@ public:
 	}
 	void deinit()
 	{
+		for (int i =0; i<mez_pointers.count(); i++)
+			mez_pointers.at(i)->deinit();
 		unmbase_close(handler);
 	}	
 	ViSession get_handle() const
 	{
 		return handler;
 	}
-	QMap<int, QList<int> > mezonines;
 	ViRsrc get_rsrc_addr()
 	{
 		return addr;
 	}
 	ViRsrc addr;
+	void init_mez()
+	{
+		init();
+		for (int i =0; i<mez_pointers.count(); i++)
+		{
+			mez_pointers.at(i)->init();
+			mez_pointers.at(i)->set_host(handler, addr);
+		}
+	}
+	QMap<int, QList<int> > mezonines;
+	QList<boost::shared_ptr<HWMezonine> > mez_pointers;
 private:
 	friend class MBASEModule;
 	static const ViInt16 MAX_MEZONINS = 8;
@@ -89,7 +101,7 @@ public:
 			for (QList<int>::Iterator itr = (**this)->mezonines[module.getModelCode()].begin(); itr!= (**this)->mezonines[module.getModelCode()].end(); itr++)
 			{
 				n_dev++;
-				module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->addr);
+				(**this)->mez_pointers.push_back(boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->addr)));
 				(*module)->set_slot(*itr);
 				(*module)->set_host((**this)->get_handle(), names_list[i]);
 			}

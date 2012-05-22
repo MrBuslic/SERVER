@@ -679,15 +679,15 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				QList<int> tmp_plus_chan;
 				QList<int> tmp_minus_chan;
 				if (tmp_vect.size() > 0)
-					tmp_plus_chan << tmp_vect[0];
+					tmp_minus_chan << tmp_vect[0];
 				if (tmp_vect.size() > 1)
-					tmp_minus_chan << tmp_vect[1];
+					tmp_plus_chan << tmp_vect[1];
 
 				if (tmp_vect2.size() > 0)
-					tmp_plus_chan << tmp_vect2[0];
+					tmp_minus_chan << tmp_vect2[0];
 				if (tmp_vect2.size() > 1)
-					tmp_minus_chan << tmp_vect2[1];
-				toProtocol("Дошли до проверок");
+					tmp_plus_chan << tmp_vect2[1];
+				//toProtocol("Дошли до проверок");
 				bool success_flag = true;
 				tmp_ads.switch_to_device(ads_num);
 				bool ads_flag = (*tmp_ads)->check_data(ads_vect);
@@ -695,7 +695,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				if (!ads_flag)
 				{
 					QStringList tmp_list = (*tmp_ads)->get_err_list();
-					toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
+					//toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
 					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 						toProtocol(*itr);
 
@@ -708,7 +708,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				if(!mn8_flag)
 				{
 					QStringList tmp_list = (*tmp_mn8)->get_err_list();
-					toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
+					//toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
 					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 						toProtocol(*itr);
 
@@ -749,6 +749,27 @@ int MApplication::KONTROL_ZAPROS(int N)
 };
 
 int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T) {return LOGIC_ERROR;}
+
+int MApplication::check_arr(QList<int> arr)
+{
+	int slovo=0;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	int tmp_size = arr.count();
+	SErrorLog::Instance().writeln("///////Стыковка////////");
+	for (int i = 0; i< tmp_size; i++)
+	{
+		(*vvk_handler)->switch_chan_on(EI, arr.at(i));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		if (tmp <= 500)
+			slovo += 1 << (tmp_size - 1 - i);
+		(*vvk_handler)->switch_chan_off(arr.at(i));
+	}
+	SErrorLog::Instance().writeln("///////////////////////");
+	return slovo;
+}
+
 
 int MApplication::KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2)
 {
@@ -1402,6 +1423,7 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 
 int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)	
 {
+	int res = SUCCESS;
 	try
 	{
 		std::bitset<32> tele = (int)(*SCBKModule::Instance())->getTele();
@@ -1417,7 +1439,7 @@ int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)
 			if (tele.test(chan) != chanState)
 			{
 				toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
-				return LOGIC_ERROR;
+				res =  LOGIC_ERROR;
 			};
 		}
 	}
@@ -1427,7 +1449,7 @@ int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)
 		return DRIVER_ERROR;
 	}
 
-	return SUCCESS;
+	return res;
 }
 
 int MApplication::KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1)

@@ -16,11 +16,11 @@ public:
 	int code;
 };
 
-class MN3ModuleDevice : public QObject, public HWDevice
+class MN3ModuleDevice : public QObject, public HWMezonine
 {
 	Q_OBJECT
 public:
-	MN3ModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	MN3ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
 	}

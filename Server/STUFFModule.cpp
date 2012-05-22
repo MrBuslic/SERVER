@@ -6,6 +6,7 @@ STUFFModule::STUFFModule()
 {
 	AddDevice<STUFFModuleDevice>("РБШ", "1");
 	AddDevice<STUFFModuleDevice>("КУ и МКУ", "1");
+	AddDevice<STUFFModuleDevice>("Z сигнал", "1");
 	AddDevice<LKASTUFFModuleDevice>("АИ", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №1", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №2", "1");

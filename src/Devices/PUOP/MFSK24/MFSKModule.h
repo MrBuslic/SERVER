@@ -10,10 +10,10 @@ public:
 	int code;
 };
 
-class MFSKModuleDevice : public HWDevice
+class MFSKModuleDevice : public HWMezonine
 {
 public:
-	MFSKModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	MFSKModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
 	}

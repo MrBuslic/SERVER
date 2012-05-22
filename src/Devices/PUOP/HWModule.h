@@ -23,15 +23,25 @@
 ///Общий класс для устройств
 class HWDevice : public boost::noncopyable
 {
-	public:
-		HWDevice(){}
-		virtual ~HWDevice(){};
+public:
+	HWDevice(){}
+	virtual ~HWDevice(){};
 		
-		virtual void set_host(ViSession handle, int slot){};
+	virtual void set_host(ViSession handle, int slot){};
 	///Указатель на сеанс устройства
 	ViSession handler;
 	///Список требуемых устройств
 	QStringList wanted_list;
+};
+
+class HWMezonine : public HWDevice
+{
+public:
+	HWMezonine() : HWDevice() {}
+	virtual ~HWMezonine(){}
+	virtual void init() = 0;
+	virtual void deinit() = 0;
+	virtual void set_host(ViSession handle, QString _base_name) = 0;
 };
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;

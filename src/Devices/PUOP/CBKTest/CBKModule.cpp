@@ -1,5 +1,5 @@
 #include "CBKModule.h"
-
+#include "STUFFModule.h"
 #include <QDir>
 #include <QFileInfo>
 #include "Settings.h"
@@ -37,7 +37,8 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 		memcpy(server->TxMsg()->data, &pko_addr, 4);
 		memcpy(server->TxMsg()->data+4, &foi_addr, 4);
 		memcpy(server->TxMsg()->data+8, &mfsk_addr, 4);
-		memcpy(server->TxMsg()->data+0xc, &mds_addr, 4);
+		memcpy(server->TxMsg()->data+0xc, &mfsk_z_addr, 4);
+		memcpy(server->TxMsg()->data+0xf, &mds_addr, 4);
 		server->PostData();
 		return eHandshake;
 	}
@@ -168,6 +169,17 @@ void CBKModuleDevice::switch_devices()
 	SMDSModule::Instance().switchDevice(addr_map["МДС32"]);
 }
 
+void CBKModuleDevice::switch_to_power_mfsk()
+{
+	if (addr_map.find("МФСК24") == addr_map.end())
+		throw CBK_Err("МФСК24 не назначен", 1);
+}
+
+void CBKModuleDevice::switch_to_hold_mfsk()
+{
+	SSTUFFModule::Instance().switchDevice("Z сигнал");
+	(*SSTUFFModule::Instance())->switch_devices();
+}
 void CBKModuleDevice::newLog(LPCSTR logStr)
 {
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
@@ -409,7 +421,7 @@ bool CBKModuleDevice::CBKOff()
 
 bool CBKModuleDevice::SetHold(UINT mask)
 {
-	switch_devices();
+	switch_to_hold_mfsk();
 	for (int i=0; i<CBK_VM_COUNT; i++)
 	{
 		if (mask & VMs[i])
@@ -422,14 +434,14 @@ bool CBKModuleDevice::SetHold(UINT mask)
 
 bool CBKModuleDevice::HoldOn(eCBK_VM vm)
 {
-	switch_devices();
+	switch_to_hold_mfsk();
 	return ((*SMFSKModule::Instance())->SetChannel(ChannelResolver::ControlHoldChan(vm)));
 
 };
 
 bool CBKModuleDevice::HoldOff(eCBK_VM vm)
 {
-	switch_devices();
+	switch_to_hold_mfsk();
 	return ((*SMFSKModule::Instance())->UnsetChannel(ChannelResolver::ControlHoldChan(vm)));
 
 };
@@ -530,18 +542,25 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	try
 	{
 		SMDSModule::Instance().switchDevice(addr_map["МДС32"]);
-		(*SMDSModule::Instance())->deinit();
 		SMFSKModule::Instance().switchDevice(addr_map["МФСК24"]);
-		(*SMFSKModule::Instance())->deinit();
-
+		
 		QString mds_base_name = (*SMDSModule::Instance())->get_base_name();
 		SMBASEModule::Instance().switchDevice(mds_base_name);
 		(*SMBASEModule::Instance())->deinit();
 
-		QString mfsk_base_name = (*SMFSKModule::Instance())->get_base_name();
-		SMBASEModule::Instance().switchDevice(mfsk_base_name);
-		if (mds_base_name != mfsk_base_name)
+		QString power_mfsk_base_name = (*SMFSKModule::Instance())->get_base_name();
+		SMBASEModule::Instance().switchDevice(power_mfsk_base_name);
+		if (mds_base_name != power_mfsk_base_name)
 			(*SMBASEModule::Instance())->deinit();
+
+		switch_to_hold_mfsk();
+
+
+		QString hold_mfsk_base_name = (*SMFSKModule::Instance())->get_base_name();
+		SMBASEModule::Instance().switchDevice(hold_mfsk_base_name);
+		if ((mds_base_name != hold_mfsk_base_name)&& (power_mfsk_base_name != hold_mfsk_base_name))
+			(*SMBASEModule::Instance())->deinit();
+
 
 		SRS422Module::Instance().switchDevice(addr_map["RS-422"]);
 		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(addr_map["RS-422"]));
@@ -554,9 +573,11 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		mem_server.foi_addr  = QString((*SFOIModule::Instance())	 ->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
 		mem_server.pko_addr  = QString((*SRS422Module::Instance())->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
 		mem_server.mfsk_addr = (QString((*SMFSKModule::Instance())->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+		switch_to_hold_mfsk();
+		mem_server.mfsk_z_addr = (QString((*SMFSKModule::Instance())->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
 		mem_server.mds_addr  = (QString((*SMDSModule::Instance()) ->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMDSModule::Instance())->get_slot()<<16);
 
-		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МДС: 0x%4").arg(mem_server.foi_addr, 0, 16).arg(mem_server.pko_addr, 0, 16).arg(mem_server.mfsk_addr, 0, 16).arg(mem_server.mds_addr, 0, 16));
+		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5").arg(mem_server.foi_addr, 0, 16).arg(mem_server.pko_addr, 0, 16).arg(mem_server.mfsk_addr, 0, 16).arg(mem_server.mfsk_z_addr, 0, 16).arg(mem_server.mds_addr, 0, 16));
 
 		if (!mem_server.RunTests(SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("cbk_test", "S:\\SC\\TPOVK\\CBK\\_testDbg.bat")))
 		{
@@ -571,15 +592,13 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 
 		SMBASEModule::Instance().switchDevice(mds_base_name);
 		(*SMBASEModule::Instance())->init();
-		ViSession mds_base_handler = (*SMBASEModule::Instance())->get_handle();
-		SMBASEModule::Instance().switchDevice(mfsk_base_name);
-		if (mds_base_name != mfsk_base_name)
+		SMBASEModule::Instance().switchDevice(power_mfsk_base_name);
+		if (mds_base_name != power_mfsk_base_name)
 			(*SMBASEModule::Instance())->init();
-		ViSession mfsk_base_handler = (*SMBASEModule::Instance())->get_handle();
-		(*SMDSModule::Instance())->init();
-		(*SMFSKModule::Instance())->init();
-		(*SMDSModule::Instance())->set_host(mds_base_handler, mds_base_name);
-		(*SMFSKModule::Instance())->set_host(mfsk_base_handler, mfsk_base_name);
+
+		SMBASEModule::Instance().switchDevice(hold_mfsk_base_name);
+		if ((mds_base_name != hold_mfsk_base_name) && (power_mfsk_base_name != hold_mfsk_base_name))
+			(*SMBASEModule::Instance())->init();
 	}
 	catch (std::exception& err)
 	{

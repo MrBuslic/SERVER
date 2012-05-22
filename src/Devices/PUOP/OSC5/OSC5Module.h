@@ -12,10 +12,10 @@ public:
 	int code;
 };
 
-class OSC5ModuleDevice : public HWDevice
+class OSC5ModuleDevice : public HWMezonine
 {
 public:
-	OSC5ModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
 	}

@@ -9,10 +9,10 @@ public:
 	int code;
 };
 
-class MDSModuleDevice : public HWDevice
+class MDSModuleDevice : public HWMezonine
 {
 public:
-	MDSModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	MDSModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
 	}

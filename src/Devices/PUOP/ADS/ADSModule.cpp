@@ -96,13 +96,13 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 
 			if (found_flag && (!need_flag))
 			{
-				err_list << QString("Есть лишний сигнал i=%1 j=%2").arg(i).arg(j);
+				err_list << QString("Есть лишний сигнал %1").arg(8*i+j+1);
 				compare_flag = false;
 			}
 
 			if (need_flag && (!found_flag))
 			{
-				err_list << QString("Отсутствует сигнал i=%1 j=%2").arg(i).arg(j);
+				err_list << QString("Отсутствует сигнал %1").arg(8*i+j+1);
 				compare_flag = false;
 			}
 
