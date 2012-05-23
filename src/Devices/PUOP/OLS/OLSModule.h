@@ -117,6 +117,8 @@ private:
 public:
 	static ViReal64 pulse_period;
 	static bool gen_normal_vals;
+	static const int normal_vals_count = 4096;
+	static BYTE normal_vals[normal_vals_count];
 #endif
 
 };

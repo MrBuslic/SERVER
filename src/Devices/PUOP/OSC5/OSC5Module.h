@@ -4,7 +4,9 @@
 #include <QVariantMap>
 #include "etalons_reader.h"
 #include <numeric>
-
+#ifdef TEST_ENV
+#include <bitset>
+#endif
 class OSC5_Err : public std::exception
 {
 public:
@@ -94,7 +96,7 @@ public:
 	 * 2 - PULSE_WIDTH - Длительность импульса
 	 * 3 - PULSE_RT - Длительность фронта (RT - RISE TIME)
 	 * 4 - PULSE_FT - Длительность среза (FT - FALL TIME)
-	 * 5 - N_RT - дискрет начала фронта (поидее) :)
+	 * 5 - N_RT - дискрет начала фронта
 	 * 6 - N_FT - дискрет начала среза
 	 */
 	enum par_name{ZERO_LEVEL,HIGH_LEVEL,N_RT,N_FT,PULSE_WIDTH,PULSE_RT,PULSE_FT};
@@ -109,9 +111,10 @@ public:
 	//Алгоритм расчета параметров импульсов 
 	par_map calculateValues(ViPReal64 buff, double dt, double wait_time , int count,  double lvl, double min_time = 1e-6);
 	static int getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater = true);
-	OSC5Module::par_map readOSC5Vals(int channel, double delay, float measure_delay, ViInt32 size, QString name, double lvl);
-	QString compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_lvl = true);
-	QString calcDelayRT(ViInt32 size, int n_rt_1, int n_rt_2, double lvl,QString table_name);
+	OSC5Module::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name, double lvl);
+	QString compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width = true, double dt = 0.0, bool need_clock_time = false);
+	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise=true);
+	const QString path_to_etalons;
 private:
 	double meanValue(int bg_ind, int en_ind, ViPReal64 buff);
 	friend class MBASEModule;
@@ -120,11 +123,13 @@ public:
 	static QVariantList test_val;
 	static QList<QList<double> >test_buffers;
 	static int cur_buffer;
+	static int cur_data_ready;
+	static std::bitset<10> data_ready;
 	static QList<double> makeImp(int begin, int err, int len, double lvl)
 	{
 		QList<double> ret_list;
 		for(int i = 0; i < begin-err; ++i)
-		   ret_list << 0;
+		   ret_list << lvl * i/(begin * 100) ;
 		int n = begin+err;
 		for(int i = begin-err; i < n; ++i)
 		   ret_list << ret_list[i-1] + lvl/(double)(1.3*err);

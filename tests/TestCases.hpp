@@ -19,42 +19,364 @@ public:
 		OMNIBUSModuleDevice::err = &omnibus_no_error;
 	}
 private slots:
+	void KONTR_SINXR_BKOI_test()
+	{
+		int res = 0;
+		qDebug("KONTR_SINXR_BKOI #1 testing");//Проверка на правильности обработки результата оператора чтения ОКов
+		OMNIBUSModuleDevice::test_val.clear();
+
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTR_SINXR_BKOI #2 testing");//Проверка на неправильно включенный МБК-04
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x1003;
+
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTR_SINXR_BKOI #3 testing");//Проверка на неправильный режим (режим ВТФ)
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x001E;
+
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTR_SINXR_BKOI #4 testing");//Проверка на неправильный режим (включены оба режима ПИ8 и ПИ15)
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000E;
+
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на неготовность данных ТИ, СИ, КИ и СР (зависимости на ТИ не проходят)
+		/*qDebug("KONTR_SINXR_BKOI #5 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0x0;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);*/
+
+		/*Проверка 
+		готовность ТИ 
+		отрицательный результат сравнения ТИ 
+		не готовность на СИ, КИ и СР 
+		(зависимости на ТИ не проходят)*/
+		/*qDebug("KONTR_SINXR_BKOI #6 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0x1;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);*/
+
+		/*Проверка 
+		норма ТИ
+		не готовность СИ, КИ и СР 
+		(зависимости на ТИ не проходят)*/
+	/*	qDebug("KONTR_SINXR_BKOI #7 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(120, 43, 578, 2.4));//ТИ
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0x1;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);*/
+
+		/*Проверка 
+		норма ТИ
+		готовность СИ 
+		отрицательный результат сравнения СИ и СИ + ТИ(задержка фронта) 
+		не готовность КИ и СР 
+		(зависимости на ТИ проходят)*/
+		qDebug("KONTR_SINXR_BKOI #8 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(160, 43, 578, 2.4));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(160, 43, 578, 2.4));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(160, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0x3;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+
+		/*Проверка:
+		норма: ТИ и СИ 
+		отрицательный результат сравнения СИ + ТИ(задержка фронта) 
+		не готовность КИ и СР */
+		qDebug("KONTR_SINXR_BKOI #9 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ,СИ, СИ + ТИ(задержка фронта) 
+		не готовность КИ и СР */
+		qDebug("KONTR_SINXR_BKOI #10 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ,СИ, СИ + ТИ(задержка фронта) 
+		готовность КИ
+		отрицательный результат сравнения КИ и КИ + ТИ(задержка фронта), КИ + СИ
+		не готовность СР */
+		qDebug("KONTR_SINXR_BKOI #11 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ
+		отрицательный результат сравнения КИ + ТИ(задержка фронта), КИ + СИ
+		не готовность СР*/
+		qDebug("KONTR_SINXR_BKOI #12 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта)
+		отрицательный результат сравнения КИ + СИ
+		не готовность СР */
+		qDebug("KONTR_SINXR_BKOI #13 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ, СИ, СИ + ТИ(задержка фронта), КИ, КИ + СИ
+		отрицательный результат сравнения КИ + ТИ(задержка фронта)
+		не готовность СР */
+
+		qDebug("KONTR_SINXR_BKOI #14 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта), КИ + СИ
+		не готовность СР */
+
+		qDebug("KONTR_SINXR_BKOI #15 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта), КИ + СИ
+		готовность СР 
+		отрицательный результат сравнения СР, СР + ТИ(задержка фронта)*/
+
+		qDebug("KONTR_SINXR_BKOI #16 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		/*Проверка:
+		норма: ТИ, СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта), КИ + СИ, CР 
+		отрицательный результат сравнения СР + ТИ(задержка фронта)*/
+
+		qDebug("KONTR_SINXR_BKOI #17 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(180, 40, 498, 3.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;//маска
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на норму
+		qDebug("KONTR_SINXR_BKOI #18 testing");
+		OSC5Module::test_buffers.clear();
+		OSC5Module::cur_buffer = 0;
+	
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 40, 598, 2.2));//ТИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 44, 588, 2.7));//СИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(190, 42, 578, 2.3));//СИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(196, 37, 548, 2.6));//КИ
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(184, 45, 603, 2.1));//КИ + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(195, 41, 598, 2.2));//СР
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(179, 47, 608, 2.4));//СР + ТИ(задержка фронта)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(200, 43, 587, 2.5));//СР + ТИ(задержка среза)
+		//Для КИ и СИ (nki && nsi)
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(189, 45, 608, 2.4));//КИ и СИ канал 1(КИ) 
+		OSC5Module::test_buffers.push_back(OSC5Module::makeImp(193, 39, 587, 2.5));//КИ и СИ канал 1(СИ)
+
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x000A;
+		
+		OSC5Module::cur_data_ready = -1;
+		OSC5Module::data_ready = 0xFF;
+		res = appobject.KONTR_SINXR_BKOI(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+	}
 	void KONTROL_GSCH_14R733_test()
 	{
 		int res = 0;
-		qDebug("KONTROL_GSCH_14R733 #1 testing");
+		qDebug("KONTROL_GSCH_14R733 #1 testing");//Проверка на неправильные ОКи
 		OLSModuleDevice::gen_normal_vals = true;
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x0021 << 0x0020 << 0x0021 << 0x0020;
 		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
 		QVERIFY(res == LOGIC_ERROR);
 		
-		qDebug("KONTROL_GSCH_14R733 #2 testing");
+		qDebug("KONTROL_GSCH_14R733 #2 testing");//Проверка на неправильные ОКи
 		OLSModuleDevice::gen_normal_vals = true;
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x0410 << 0x0090 << 0x00e0 << 0x00f0;
 		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
 		QVERIFY(res == LOGIC_ERROR);
 
-		qDebug("KONTROL_GSCH_14R733 #3 testing");
+		qDebug("KONTROL_GSCH_14R733 #3 testing");//Проверка на статистический контроль не норма
 		OLSModuleDevice::gen_normal_vals = false;
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
 		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
 		QVERIFY(res == LOGIC_ERROR);
 
-		qDebug("KONTROL_GSCH_14R733 #4 testing");
+		qDebug("KONTROL_GSCH_14R733 #4 testing"); //Проверка на статистический контроль норма
 		OLSModuleDevice::gen_normal_vals = true;
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
 		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
 		QVERIFY(res == SUCCESS);
-
 	}
 	void KONTROL_VYX_BRTK_test()
 	{
 		int res = 0;
-		qDebug("KONTROL_VYX_BRTK #1 testing");//Проверка ОКов
+		qDebug("KONTROL_VYX_BRTK #1 testing");//Проверка на неправильно включенный МБК-04
 		OSC5Module::test_buffers.clear();
 
 		OMNIBUSModuleDevice::test_val.clear();
@@ -63,8 +385,18 @@ private slots:
 		res = appobject.KONTROL_VYX_BRTK();
 		QVERIFY(res == LOGIC_ERROR);
 		////////////////////////////////////////////////////////////////////////
+		
+		qDebug("KONTROL_VYX_BRTK #2 testing");//Проверка на неправильно выставленный режим
+		OSC5Module::test_buffers.clear();
 
-		qDebug("KONTROL_VYX_BRTK #2 testing");//Проверка на отрицательный результат сравнения
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0002;
+
+		res = appobject.KONTROL_VYX_BRTK();
+		QVERIFY(res == LOGIC_ERROR);
+		////////////////////////////////////////////////////////////////////////
+
+		qDebug("KONTROL_VYX_BRTK #3 testing");//Проверка на отрицательный результат сравнения
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -80,7 +412,7 @@ private slots:
 		QVERIFY(res == LOGIC_ERROR);
 		////////////////////////////////////////////////////////////////////////
 
-		qDebug("KONTROL_VYX_BRTK #3 testing");//Проверка на положительный результат сравнения
+		qDebug("KONTROL_VYX_BRTK #4 testing");//Проверка на положительный результат сравнения
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 

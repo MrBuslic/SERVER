@@ -26,6 +26,7 @@ remove_impl(OLS OLSModule.cpp)
 remove_impl(GSCH GSCHModule.cpp)
 remove_impl(OSC5 OSC5Module.cpp)
 remove_impl(RFSW RFSWModule.cpp) 
+remove_impl(MBKOI MBKOIModule.cpp) 
 
 
 add_executable(test_app ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES})

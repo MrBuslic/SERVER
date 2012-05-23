@@ -23,6 +23,7 @@ public:
 	{
 		deinit();
 	}
+	typedef QList< QList< QList <ViInt8> > > vectx3;
 	typedef std::tuple<int, int, int, int, int> KPRM_PARAMS;
 	typedef std::map<QString, KPRM_PARAMS> MAP_KPRM_PARAMS;
 	void init();
@@ -52,21 +53,13 @@ public:
 	}
 	QList<int> get_mode_params()
 	{
-		return mode_params;
+		return params_mode_map[mode];
 	}
 	KPRM_PARAMS getKPRMParams(QString _mode)
 	{
 		return params[mode];
 	}
-	int getReceiveFrameCount()
-	{
-		return receive_frame_count;
-	}
-	QVector<QVector<ViInt8> > getReceiveFrames()
-	{
-		return receive_frames;
-	}
-		void inputeType(int type);
+	void inputeType(int type);
 	/**
 	 *  \brief Конфигурация ПСП
 	 *  
@@ -92,8 +85,22 @@ public:
 	void setWorkMode(int mode, int size);
 	void reset();
 	//
-	bool readyData(int need_data, ViInt32& str_count);
+	bool readyData(int need_data/*, ViInt32& str_count*/);
 	void readStrBlock(int start_str, int str_count, ViPInt8 data, ViPInt8 mask);
+	void readPacket(ViInt32 size, ViPInt8 data, ViPInt8 mask/*, ViPInt32 data_read, ViPInt32 str_count*/);
+	void readStrPacket(ViInt32 count, ViPInt8 data, ViPInt8 mask, ViPInt32 str_read);
+	void allocMemory(long bytes);
+	void convertDataToFrames(const int& size, const int& N, const ViPInt8 data, QStringList& msg);
+	int getReceiveFramesCount()
+	{
+		return receive_frames_count;
+	}
+	vectx3 getReceiveFrames()
+	{
+		return receive_frames;
+	}
+	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
+
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -105,8 +112,10 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
+	void readFrames(const int& size, const int& N, int& frame_start, const ViPInt8 data, QStringList& msg);
 	void createParamTable();
-private:
+	vectx3 receive_frames;
+	int receive_frames_count;
 	MAP_KPRM_PARAMS params;
 	ViSession handler;
 	ViSession base_handle;
@@ -117,9 +126,6 @@ private:
 	friend class MKPRMModule;
 	QString mode;
 	QMap<QString, QList<int> > params_mode_map;
-	QList<int> mode_params;
-	int receive_frame_count;
-	QVector<QVector<ViInt8> > receive_frames;
 };
 
 

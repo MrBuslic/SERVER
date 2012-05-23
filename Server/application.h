@@ -673,11 +673,11 @@ public slots:
 	///////////////////// Операторы контроля кадровой информации
 	int REZHIM_KONTR_KADRA(QString REZHIM) override;
 	int PRINYAT_VCH(int N) override;
-	int KONTROL_SP(int N, int CHBN, QString ETALON) override;
-	int KONTROL_SCHBI(int N, QString ETALON) override;
-	int CHTENIE_SCHBI(QString IMYA, int N) override;
+	int KONTROL_SP(int N, int CHBN, QVariantList ETALON1) override;
+	int KONTROL_SCHBI(int N, QVariantList ETALON1) override;
+	int CHTENIE_SCHBI(QVariantList& SCHBI, int N) override;
 	int KONTROL_SCHBK(int N) override;
-	int CHT_SCHBK(QString IMYA, int N) override;
+	int CHT_SCHBK(QVariantList& SCHBK, int N) override;
 	int KONTROL_KADR_KVIT(int N) override;
 	int KONTROL_INF_CBK(int M, int CHBN) override;
 	int KONTROL_DTK(int N) override;

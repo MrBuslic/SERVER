@@ -3,6 +3,7 @@
 #include "OKReader.h"
 #include <boost/assign/list_of.hpp>
 #include <numeric>
+#include "unmbkoi.h"
 
 class OKFormer
 {
@@ -1193,7 +1194,8 @@ int MApplication::KONTROL_VYX_BRTK()
 	try
 	{
 		QVariantList ok_values;
-		CHTENIE_OK(ok_values, QVariantList() << 225 << 226 << 228);
+		if(SUCCESS != CHTENIE_OK(ok_values, QVariantList() << 225 << 226 << 228))
+			throw QString("Контроль отменен, ошибка чтения ОКов");
 		if ((ok_values[0].toInt() + ok_values[1].toInt()) != 1)
 			throw QString("Контроль отменен, МБК04 выключен. НЕ НОРМА");
 		if (ok_values[2] != 1)
@@ -1205,9 +1207,9 @@ int MApplication::KONTROL_VYX_BRTK()
 		ViReal64 dt		= 200e-9; //Период дискретизации
 		ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
 		ViReal64 ev_lvl	= 1.0; //Уровень запускающего события
+		ViReal64 lvl	= 0.5; //Уровень для расчета
 		const ViInt32 pulse	= 1024; //Количество регистрируемых отсчетов
 		ViReal64 time   = dt*1024; //Время измерения
-		const double lvl = 0.5; //Уровень тактовых импульсов
 		const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
 		//////////////////////////////////////////////////////////////////////////////////////////////
 		const QString table_name = "table0";//имя таблицы с эталонами
@@ -1215,10 +1217,10 @@ int MApplication::KONTROL_VYX_BRTK()
 		osc_module.setConfig(OSC5Module::CH_BOTH,OSC5Module::ON,input_range,dt,time,delay);//Настройки
 		
 		//////////////////////////////////////////////////////////ИЗМЕРЕНИЯ ДЛЯ ФРОНТА//////////////////////////////////////////////////////////
-		osc_module.setConfigTrigger(false,OSC5Module::CHAN_2,OSC5Module::PULSE_FRONT,ev_lvl);
+		osc_module.setConfigTrigger(false,OSC5Module::CHAN_2, OSC5Module::PULSE_FRONT, ev_lvl);
 		osc_module.startMeasure();
 		
-		Sleep(time);
+		Sleep(1000 * time);
 
 		ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
 		ViReal64 buff[pulse];//Массив результатов измерений
@@ -1226,7 +1228,6 @@ int MApplication::KONTROL_VYX_BRTK()
 		OSC5Module::par_map calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl);		//Расчет ТИ
 		double rt_val = calc_values.value(OSC5Module::N_RT).toInt() * dt; //Середина фронта ТИ в мкс
 		
-		//pulse = 1024;
 		osc_module.readWaveform(OSC5Module::CH_1, &t0, &dt, pulse, buff);//Чтение данных по первому канала (импульсов информации)
 		OSC5Module::par_map ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl); 
 		double ev_rt_val = ev_calc_values.value(OSC5Module::N_RT).toInt() * dt; //Середина фронта информации в мкс
@@ -1236,21 +1237,19 @@ int MApplication::KONTROL_VYX_BRTK()
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		//////////////////////////////////////////////////////////ИЗМЕРЕНИЯ ДЛЯ СРЕЗА//////////////////////////////////////////////////////////
 
-		osc_module.setConfigTrigger(false,OSC5Module::CHAN_2,OSC5Module::PULSE_TAIL,ev_lvl);
+		osc_module.setConfigTrigger(false,OSC5Module::CHAN_2, OSC5Module::PULSE_TAIL, ev_lvl);
 		osc_module.startMeasure();
 		
-		Sleep(time);
+		Sleep(1000 * time);
 
-		//pulse = 1024;
-		osc_module.readWaveform(OSC5Module::CH_2,&t0,&dt,pulse,buff);
-		calc_values = osc_module.calculateValues(buff,dt,delay,pulse,lvl);		//Расчет ТИ
+		osc_module.readWaveform(OSC5Module::CH_2, &t0, &dt, pulse, buff);
+		calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl);		//Расчет ТИ
 		double rt_val2 = calc_values.value(OSC5Module::N_FT).toInt() * dt; //Середина среза ТИ в мкс
 		
 		std::fill(buff, buff + pulse, 0);
 
-		//pulse = 1024;
-		osc_module.readWaveform(OSC5Module::CH_1,&t0,&dt,pulse, buff);//Чтение данных по первому канала (импульсов информации)
-		ev_calc_values = osc_module.calculateValues(buff,dt,delay,pulse,lvl);
+		osc_module.readWaveform(OSC5Module::CH_1, &t0, &dt, pulse, buff);//Чтение данных по первому канала (импульсов информации)
+		ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl);
 		double ev_ft_val = ev_calc_values.value(OSC5Module::N_FT).toInt() * dt;//Середина среза информации в мкс
 	
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1268,7 +1267,7 @@ int MApplication::KONTROL_VYX_BRTK()
 		values.insert(EtalonsReader::FT_CLOCK_DEL, (abs(ev_ft_val - rt_val2))); //Задержка среза относительно фронта ТИ
 		values.insert(EtalonsReader::PULSE_WIDTH,  ev_calc_values.value(OSC5Module::PULSE_WIDTH)); //Длительность импульса данных
 
-		QString compare_res = EtalonsReader().compareValuesList(table_name,values);
+		QString compare_res = EtalonsReader(osc_module.path_to_etalons).compareValuesList(table_name, values);
 		if(!compare_res.isEmpty())
 			throw QString(compare_res.toUtf8());
 	}
@@ -1287,136 +1286,209 @@ int MApplication::KONTROL_VYX_BRTK()
 int MApplication::KONTR_SINXR_BKOI(int VX) 
 {
 	int res = SUCCESS;
-	/*try
+	try
 	{
 		OSC5Module& osc_module = getModuleReference<OSC5Module>();
 		MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
-		ViReal64 dt		= 200e-9;
-		ViReal64 delay	= 1e-6;
-		ViReal64 lvl	= 1.5;
-		ViReal64 ev_lvl	= 1.0; //Уровень запускающего события
-		ViReal64 time	= 2e-3;
-		ViInt32 size	= time/dt;
-		
-		ViPReal64 buff;
-		ViReal64 t0 = 0;
-		
+		/////////////////////////////////Начальные параметры//////////////////////////////////////////
+		ViReal64 dt		= 5e-9; //Период дискретизации
+		ViReal64 delay	= 1e-6; //Время измерения, предшествующее приходу синхрособытия
+		ViReal64 ev_lvl	= 1.5; //Уровень запускающего события
+		ViReal64 time	= 2e-3; //Время измерения
+		ViInt32 size	= time/dt;//Количество регистрируемых отсчетов
+		const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих канала
+		//////////////////////////////////////////////////////////////////////////////////////////////
+
 		const QString table_name = "table1";
 		QString regime;
 
 		QVariantList ok_list;
-		CHTENIE_OK(ok_list, QVariantList()<<227<<228<<229);		//Пока хз как этот оператор работает
+		if(SUCCESS != CHTENIE_OK(ok_list, QVariantList() << 225 << 226 << 227 << 228 << 229))
+			throw QString("Контроль отменен, ошибка чтения ОКов.");
 
-		if(!(ok_list[0].toInt()+ok_list[1].toInt()+ok_list[2].toInt()))
-			throw std::exception("МБК04 выключен или его режим не ПИ15 и не ПИ8");
+		if((ok_list[0].toInt() + ok_list[1].toInt()) != 1)
+			throw QString("Контроль отменен, МБК04 выключен. НЕ НОРМА");
 
-		int int_reg = (ok_list[0].toBool()) ? 15 : 8;
+		if(((ok_list[2].toInt() + ok_list[3].toInt()) != 1) || (ok_list[4].toInt() != 0))
+			throw QString("Режим МБК04 не ПИ15 и не ПИ8.");
+
+		int int_reg = (ok_list[2].toInt() == 1) ? 15 : 8;
 		regime = QString("PI%1").arg(int_reg);
 		toProtocol(QString("Контроль импульсов на БКОИ в режиме ПИ%1").arg(int_reg));
 
+		
 		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SS + VX);//Подключение ТИ заданного входа импульсов синхронизации к входу первого канала ОСЦ5, СИ - к входу второго канала.
 
-		osc_module.setConfig(OSC5Module::CH_BOTH,OSC5Module::ON, 10.0, dt, time, delay);
+		osc_module.setConfig(OSC5Module::CH_BOTH, OSC5Module::ON, input_range, dt, time, delay);
+		osc_module.setConfigTrigger(false, OSC5Module::CHAN_1, OSC5Module::PULSE_FRONT, ev_lvl);
+		
 		////////////////////////////////////////////////НТИ////////////////////////////////////////////////
-		osc_module.setConfigTrigger(false, OSC5Module::CHAN_1, OSC5Module::PULSE_FRONT,ev_lvl);
+		OSC5Module::par_map nti_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, dt, 0.1, size, "ТИ", ev_lvl);
 		
-		bool nti = false;
-		OSC5Module::par_map nti_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, 0.1, size, "ТИ",lvl);
-		
-		if(!nti_calc_values.isEmpty())
-			nti = osc_module.compareGeneralEtalons(nti_calc_values, table_name, regime+"/TI", VX).isEmpty();
-		int ti_n_rt = (nti) ? nti_calc_values.value(OSC5Module::N_RT).toInt() : 0;
+		bool nti = !nti_calc_values.isEmpty();
+
+		int ti_n_rt = 0, ti_n_ft = 0;
+		if(nti)
+		{	
+			QString compare_res = osc_module.compareGeneralEtalons(nti_calc_values, table_name, regime+"/ТИ", VX, true, dt, true);
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
+			ti_n_rt = nti_calc_values.value(OSC5Module::N_RT).toInt();
+			ti_n_ft = nti_calc_values.value(OSC5Module::N_FT).toInt();
+		}
+		else
+		{
+			res = LOGIC_ERROR;
+			toProtocol("Отсутствие ТИ");
+		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////
+
 		////////////////////////////////////////////////НСИ////////////////////////////////////////////////
 		osc_module.setConfigTrigger(false, OSC5Module::CHAN_2, OSC5Module::PULSE_FRONT, ev_lvl);
 		
-		bool nsi = false;
-
-		OSC5Module::par_map nsi_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, 1, size, "СИ",lvl);
+		OSC5Module::par_map nsi_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 1, size, "СИ", ev_lvl);
 		
-		if(!nsi_calc_values.isEmpty())
-			nsi = osc_module.compareGeneralEtalons(nsi_calc_values, table_name, regime+"/SI", VX).isEmpty();
+		bool nsi = !nsi_calc_values.isEmpty();
+		if(nsi)
+		{
+			 QString compare_res = osc_module.compareGeneralEtalons(nsi_calc_values, table_name, regime+"/СИ", VX);
+			 if(!compare_res.isEmpty())
+			 {
+				 toProtocol(compare_res);
+				 res = LOGIC_ERROR;
+			 }
+		}
+		else
+		{
+			res = LOGIC_ERROR;
+			toProtocol("Отсутствие СИ");
+		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////////////////////НТИ + НСИ////////////////////////////////////////////////
+
 		if(nti && nsi)
 		{
-			int si_n_rt = nsi_calc_values.value(OSC5Module::N_RT).toInt();
-			QString tmp_res = osc_module.calcDelayRT(size, ti_n_rt, si_n_rt,lvl, table_name);
-			if(!tmp_res.isEmpty())
-				toProtocol(tmp_res);
+			QString compare_res = osc_module.calcDelay(nsi_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime+"/СИ");
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
+		}
+		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
+
+		////////////////////////////////////////////////НКИ////////////////////////////////////////////////
+		OSC5Module::par_map nki_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "КИ", ev_lvl);
+		
+		bool nki = !nki_calc_values.isEmpty();
+		if(nki)
+		{
+			QString compare_res = osc_module.compareGeneralEtalons(nki_calc_values, table_name, regime+"/КИ",VX);
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
+		}
+		else
+		{
+			res = LOGIC_ERROR;
+			toProtocol("Отсутствие КИ");
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////////////////////НКИ////////////////////////////////////////////////
 		
-		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
-		bool nki = false;
-
-		OSC5Module::par_map nki_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, 5, size, "КИ",lvl);
-		
-		if(!nki_calc_values.isEmpty())
-			nki = osc_module.compareGeneralEtalons(nki_calc_values, table_name, regime+"/KI",VX).isEmpty();
-		///////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////////////////////НТИ + НКИ////////////////////////////////////////////////
 		if(nti && nki)
 		{
-			int ki_n_rt = nki_calc_values.value(OSC5Module::N_RT).toInt();
-			QString tmp_res = osc_module.calcDelayRT(size, ti_n_rt, ki_n_rt, lvl, table_name);
-			if(!tmp_res.isEmpty())
-				toProtocol(tmp_res);
+			QString compare_res = osc_module.calcDelay(nki_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime+"/КИ");
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
 		}
-		///////////////////////////////////////////////////////////////////////////////////////////////////
+		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
+	
 		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
 
 		////////////////////////////////////////////////НСР////////////////////////////////////////////////
-		bool nsr = false;
-
-		OSC5Module::par_map nsr_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, 5, size, "КИ",lvl);
+		OSC5Module::par_map nsr_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "СР", ev_lvl);
 		
-		if(!nsr_calc_values.isEmpty())
-			nsr = osc_module.compareGeneralEtalons(nsr_calc_values, table_name, regime+"/KI", VX, false).isEmpty();
-		
+		bool nsr = !nsr_calc_values.isEmpty();
+		if(nsr)
+		{
+			QString compare_res = osc_module.compareGeneralEtalons(nsr_calc_values, table_name, regime+"/СР", VX, false);
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
+		}
+		else
+		{
+			res = LOGIC_ERROR;
+			toProtocol("Отсутствие СР");
+		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////////////////////НТИ + НСР////////////////////////////////////////////////
+		
 		if(nti && nsr)
 		{	
-			int sr_n_rt = nsr_calc_values.value(OSC5Module::N_FT).toInt();
-			QString tmp_res = osc_module.calcDelayRT(size, ti_n_rt, sr_n_rt, lvl, table_name);
-			if(!tmp_res.isEmpty())
-				toProtocol(tmp_res);
+			QString compare_res = osc_module.calcDelay(nsr_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime+"/СР");
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
 			//Запускающим событием выставляется срез импульса (остальные настройки сохраняются)
 			osc_module.setConfigTrigger(false,OSC5Module::CHAN_2, OSC5Module::PULSE_TAIL, ev_lvl);
 			osc_module.startMeasure();
 
-			tmp_res = osc_module.calcDelayRT(size, ti_n_rt, sr_n_rt, lvl, table_name);
-			if(!tmp_res.isEmpty())
-				toProtocol(tmp_res);
+			compare_res = osc_module.calcDelay(nsr_calc_values, ti_n_ft, dt, size, ev_lvl, VX, table_name, regime+"/СР", false);
+			if(!compare_res.isEmpty())
+			{
+				toProtocol(compare_res);
+				res = LOGIC_ERROR;
+			}
 		}
-		///////////////////////////////////////////////////////////////////////////////////////////////////
-		bool nki_nsi = false;
-		if(nki&&nsi)
+		
+		if(nki && nsi)
 		{
 			// 20)подключить КИ к входу 1-го канала ОСЦ5, СИ - второго канала;
 			osc_module.setConfigTrigger(false, OSC5Module::CHAN_1, OSC5Module::PULSE_FRONT, ev_lvl);
-			nki_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, 5, size, "ОСЦ5",lvl);
+
+			OSC5Module::par_map ch1_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, dt, 5, size, "ОСЦ5", ev_lvl);
+
 			if(!nki_calc_values.isEmpty())
 			{
-				nsi_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, 0, size, "ОСЦ5",lvl);
-				int rt_shift = abs(nsi_calc_values.value(OSC5Module::N_RT).toInt() - nki_calc_values.value(OSC5Module::N_RT).toInt());
-				int ft_shift = abs(nsi_calc_values.value(OSC5Module::N_FT).toInt() - nki_calc_values.value(OSC5Module::N_FT).toInt());
+				OSC5Module::par_map ch2_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 0, size, "ОСЦ5", ev_lvl);
+
+				int rt_shift = abs(ch2_calc_values.value(OSC5Module::N_RT).toInt() - ch1_calc_values.value(OSC5Module::N_RT).toInt());
+				int ft_shift = abs(ch2_calc_values.value(OSC5Module::N_FT).toInt() - ch1_calc_values.value(OSC5Module::N_FT).toInt());
 					
-				nki_nsi  = ((rt_shift > 12) || (ft_shift > 12));
-				if(!nki_nsi)
+				if(!((rt_shift > 12) || (ft_shift > 12)))
+				{
+					res = LOGIC_ERROR;
 					toProtocol(QString("Несовпадение КИ %1 с первым СИ %1").arg(VX));
+				}
+			}
+			else
+			{
+				res = LOGIC_ERROR;
+				toProtocol("Нет информации с ОСЦ5");
 			}
 		}
-		if(!(nki_nsi && nti && nsi && nki && nsr))	//Если где-то произошла ошибка то выдать не норма
-			res = LOGIC_ERROR;
+	}
+	catch(QString err)
+	{
+		toProtocol(err);
+		res = LOGIC_ERROR;
 	}
 	catch(std::exception& err)
 	{
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		res = DRIVER_ERROR;
-	}*/
+	}
 	//Если где-то произошла ошибка то выдать не норма
 	return res;
 }

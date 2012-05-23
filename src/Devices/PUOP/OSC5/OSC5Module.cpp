@@ -2,7 +2,7 @@
 #include <QSettings>
 #include <unmosc5.h>
 
-OSC5Module::OSC5Module()
+OSC5Module::OSC5Module() : path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini")
 {
 	SMBASEModule::Instance().SearchMezonines<OSC5Module, OSC5ModuleDevice>(*this);
 	
@@ -234,64 +234,62 @@ int OSC5Module::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buf
 }
 
 	//Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.33) KONTR_SINXR_BKOI
-OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, float measure_delay, ViInt32 size, QString name, double lvl)
+OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name, double lvl)
 {
 	OSC5Module::par_map calc_values;
 
 	startMeasure();
 	Sleep(measure_delay*1000);
-		
-
-	if(!statusReady(channel))
-		(**this)->format_message(QString("Отсутствие %1").arg(name).toStdString().c_str(), 0);
-	else
+	if(statusReady(channel))
 	{
-		ViReal64 dt = 0;
 		ViReal64 t0 = 0;
-		ViPReal64 buff;
-		readWaveform(channel,&t0,&dt,size,buff);
-		calc_values = calculateValues(buff,dt,delay,size,lvl);	
-		delete buff;
+		ViPReal64 buff = new ViReal64[pulse];
+		readWaveform(channel, &t0, &dt, pulse, buff);
+		calc_values = calculateValues(buff, dt, delay, pulse, lvl);	
+		delete[] buff;
 	}
 	return calc_values;
 }
 
 
-QString OSC5Module::compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_lvl)
+QString OSC5Module::compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width, double dt, bool need_clock_time)
 {
 
 	EtalonsReader::etalon_map values;
-	if(need_lvl)
-		values.insert(EtalonsReader::PULSE_WIDTH,calc_values.value(OSC5Module::PULSE_WIDTH));//длительность на уровне
-
+	if(need_pulse_width)
+		values.insert(EtalonsReader::PULSE_WIDTH, calc_values.value(OSC5Module::PULSE_WIDTH));//длительность на уровне
+	if(need_clock_time)
+	{
+		double clock_time = (calc_values.value(OSC5Module::N_FT).toInt() - calc_values.value(OSC5Module::N_RT).toInt())*dt;
+		values.insert(EtalonsReader::CLOCK_WIDTH,clock_time); //Период повторения
+	}
 	values.insert(EtalonsReader::ZERO_LEVEL,calc_values.value(OSC5Module::ZERO_LEVEL)); //Уровень лог. "0"
 	values.insert(EtalonsReader::HIGH_LEVEL,calc_values.value(OSC5Module::HIGH_LEVEL)); //Уровень лог. "1"
 	values.insert(EtalonsReader::PULSE_RT,calc_values.value(OSC5Module::PULSE_RT)); //Длительность фронта
 	values.insert(EtalonsReader::PULSE_FT,calc_values.value(OSC5Module::PULSE_FT)); //Длительность среза
-	//values.insert(EtalonsReader::PULSE_TIME,??); //Период повторения
-	return EtalonsReader().compareValuesList(table_name, values, sub_name, vx);
+	
+	return EtalonsReader(path_to_etalons).compareValuesList(table_name, values, sub_name, vx);
 }
 
 
-QString OSC5Module::calcDelayRT(ViInt32 size, int n_rt_1, int n_rt_2, double lvl, QString table_name)
+QString OSC5Module::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise)
 {
-	ViReal64 dt = 0;
-	ViReal64 t0 = 0;
-	ViPReal64 buff;
+	int pulse_n = pulse_values.value(rise ? OSC5Module::N_RT : OSC5Module::N_FT).toInt();
 
-	readWaveform(OSC5Module::CH_1, &t0, &dt, size, buff);
+	ViReal64 t0 = 0;
+	boost::shared_array<ViReal64> buff(new ViReal64[size]);
+
+	readWaveform(OSC5Module::CH_1, &t0, &dt, size, buff.get());
 
 	/*определить задержку переднего фронта СИ (момент синхронизации) относительно фронта ТИ
 	(ближайший предшествующий отсчет канала 1 с уровнем 1,5 В)*/
-	//От дискрета начала фронта ТИ  двигаемся влево пока не встретим 1.5 (моё предположение что так)
-	int tmp_n = getIndexForLvl(n_rt_1 , 0, lvl, buff, false)+1;
 
-	double delay = (n_rt_2 - tmp_n) * dt / 1e-6;
+	double delay = (pulse_n - getIndexForLvl(ti_n , 0, lvl, buff.get(), false)) * dt;
 
 	EtalonsReader::etalon_map tmp_values;
-	tmp_values.insert(EtalonsReader::RT_CLOCK_DEL ,delay);
+	tmp_values.insert(rise ? EtalonsReader::RT_CLOCK_DEL : EtalonsReader::FT_CLOCK_DEL, delay);
 
-	return EtalonsReader().compareValuesList(table_name,tmp_values);
+	return EtalonsReader(path_to_etalons).compareValuesList(table_name, tmp_values, sub_name, vx);
 }
 
 double OSC5Module::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
