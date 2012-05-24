@@ -126,6 +126,3 @@ private:
 	std::vector<float> uImpulse;
 	std::vector<float> tImpulse;
 };
-
-SINGLETON_DEF(FOIModule);
-

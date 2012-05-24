@@ -126,14 +126,20 @@ public:
 	
 	QMap<QString, QString> addr_map;
 	void switch_devices();
+	
+	bool toggle_ant(const CHAN_LIST& channels);
+
 	void set_kprd_freq(int code_0, int code_1, int code_p);
 	void set_kprd_power(int _power);
+	
 	void vch_sync(QString com_chan_mnem);
+	void vch_autosync(QString com_chan_mnem);
 	void vch_message(unsigned char* msg);
 	void vch_kpi1(unsigned int _word, bool _si);
 	void vch_kpi2(unsigned int _word, int mkpi2);
 	void vch_rkn(unsigned int _word);
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
+	
 	void add_channels(Chan_group& _group, int n = 0);
 	void vydat_kprd(OLS2_CHANNELS chan);
 private:

@@ -1,6 +1,5 @@
 #pragma once
 #include "hwmodule.h"
-//#include <unrfsw.h>
 
 ///Класс описывающий ошибки коммутатора RF SWITCH
 class KPRM_Err : public std::exception
@@ -9,6 +8,32 @@ public:
 
 	KPRM_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	int code;
+};
+
+enum OLS3_SPEED
+{
+	LIT_FREQ      = 50
+};
+
+enum OLS3_CHANNELS
+{
+	FREQ_CLOCK    = 0,
+	FREQ_DATA     = 1,
+	FREQ_ENABLE   = 2,
+
+	MNA_MINUS_U   = 16,
+	MNA_PLUS_U    = 17,
+	ONA           = 18,
+	RES_ANT       = 19,
+
+	PI15     = 20,
+	VTF      = 21,
+	FM1      = 22,
+	FM2      = 23,
+	PSP1     = 24,
+	PSP2     = 25,
+	IM       = 26,
+	RES_REZH = 27,
 };
 
 ///Класс устройств ФОИ
@@ -38,6 +63,7 @@ public:
 		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
 		throw KPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
+
 private:
 	///Указатель на сеанс устройства
 	ViSession handler;
@@ -74,6 +100,8 @@ public:
 	{
 		return "КПРМ";
 	}
+	//bool toggle_ant(QString ANT);
+	//bool set_kprm_freq(int code);
 };
 SINGLETON_DEF(KPRMModule);
 

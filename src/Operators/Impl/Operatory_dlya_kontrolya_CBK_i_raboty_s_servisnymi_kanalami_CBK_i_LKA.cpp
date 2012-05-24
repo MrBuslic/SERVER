@@ -4,9 +4,9 @@ int MApplication::KONTROL_CBK()
 {
 	try
 	{
-		SCBKModule::Instance().switchDevice("ТПО ВК");
+		getModuleReference<CBKModule>().switchDevice("ТПО ВК");
 		QString err_msg;
-		if (!(*SCBKModule::Instance())->selfTest(err_msg)) //FIXME: impl int to bool
+		if (!(*getModuleReference<CBKModule>())->selfTest(err_msg)) //FIXME: impl int to bool
 			return OTHER_ERROR;
 	}
 	catch(std::exception& err)
@@ -22,8 +22,8 @@ int MApplication::VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1)
 {
 	try
 	{
-		SCBKModule::Instance().switchDevice("ТПО ВК");
-		int imgtype = (*SCBKModule::Instance())->CheckImageType(GetAbsPath(IMYA));
+		getModuleReference<CBKModule>().switchDevice("ТПО ВК");
+		int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
 		if (imgtype & romInvalid)
 		{
 			toProtocol("Неверный образ ROM");
@@ -38,7 +38,7 @@ int MApplication::VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1)
 		for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
 		{
 			int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4]
-			(*SCBKModule::Instance())->WriteTPP(vmnumber-1, IMYA);
+			(*getModuleReference<CBKModule>())->WriteTPP(vmnumber-1, IMYA);
 		}
 	}
 	catch(std::exception& err)
@@ -53,11 +53,11 @@ int MApplication::STERET_CBK(QString VM, int NOMER)
 {
 	try
 	{
-		SCBKModule::Instance().switchDevice("ТПО ВК");
+		getModuleReference<CBKModule>().switchDevice("ТПО ВК");
 		if (!VM.startsWith("ВМ"))
 			throw std::exception("Неверное имя ВМ");
 		int vmnumber = VM.right(1).toInt(); // should be in range [1..4]
-		if ((*SCBKModule::Instance())->EraseSector(vmnumber-1, NOMER) != 0)
+		if ((*getModuleReference<CBKModule>())->EraseSector(vmnumber-1, NOMER) != 0)
 			return OTHER_ERROR;
 
 	}

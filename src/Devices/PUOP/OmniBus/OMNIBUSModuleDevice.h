@@ -46,6 +46,8 @@ public:
 		}
 		if (words[0] == interrupt_code)
 			interrupt_received = true;
+		if (words[0] == cbk_config_code)
+			cbk_config = true;
 	}
 	bool getSpoStarted()
 	{
@@ -63,12 +65,22 @@ public:
 	{
 		interrupt_received = false;
 	}
+	bool getCBKConfig()
+	{
+		return cbk_config;
+	}
+	void clearCBKConfig()
+	{
+		cbk_config = false;
+	}
 private:
 	typedef std::map<unsigned short, QString > VERDATA;
 	VERDATA msgs;
 	bool spo_started;
 	bool interrupt_received;
+	bool cbk_config;
 	static const int interrupt_code = 0x10A;
+	static const int cbk_config_code = 0x0005;
 	QList<unsigned short> expected_vals;
 
 };

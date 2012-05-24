@@ -20,12 +20,12 @@ int MApplication::PODAT_BS_UKP_LKA05(int KOD)
 	try
 	{
 		// 1)	Проверить состояние подачи питания на БКУПИ. TODO
-		if ((*SKP50Module::Instance())->check_allchan_state(true) != 3/*число каналов*/)
+		if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
 		{
 			SNYAT_BS_UKP_LKA05();
 			return NOT_IMPLEMENTED;
 		}
-		SSTUFFModule::Instance().MVKU_UKP_On(KOD);
+		getModuleReference<STUFFModule>().MVKU_UKP_On(KOD);
 	}
 	catch(std::exception& err)
 	{
@@ -39,7 +39,7 @@ int MApplication::SNYAT_BS_UKP_LKA05()
 { 
 	try
 	{
-		SSTUFFModule::Instance().MVKU_UKP_Off();
+		getModuleReference<STUFFModule>().MVKU_UKP_Off();
 		toProtocol("БС от УКП с ЛКА05 снято");
 	}
 	catch(std::exception& err)

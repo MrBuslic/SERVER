@@ -21,7 +21,7 @@ int MApplication::PODKLYUCHIT_NI(QString USTR)
 			(*lka_handler)->power_off();
 			lka_handler.switchDevice("ЛКА 14Р733");
 			(*lka_handler)->power_off();
-			SSTUFFModule::Instance().rbsh_off();
+			getModuleReference<STUFFModule>().rbsh_off();
 			if (!ask_user("НИ выключен. Проводить включение?"))
 				return LOGIC_ERROR;
 			ps_handler.PS_ON();
@@ -70,8 +70,9 @@ int MApplication::VKLYUCHIT_S_14R732(QString K)
 {
 	try
 	{
-		SLKAModule::Instance().switchDevice("ЛКА 14Р732");
-		(*SLKAModule::Instance())->switch_on(K);
+		LKAModule& lka = getModuleReference<LKAModule>();
+		lka.switchDevice("ЛКА 14Р732");
+		(*lka)->switch_on(K);
 	}
 	catch(std::exception& err)
 	{
@@ -91,8 +92,9 @@ int MApplication::VKLYUCHIT_S_LKA_14R733(QString K)
 {
 	try
 	{
-		SLKAModule::Instance().switchDevice("ЛКА 14Р733");
-		(*SLKAModule::Instance())->switch_on(K);
+		LKAModule& lka = getModuleReference<LKAModule>();
+		lka.switchDevice("ЛКА 14Р733");
+		(*lka)->switch_on(K);
 	}
 	catch(std::exception& err)
 	{
@@ -111,8 +113,9 @@ int MApplication::OTKLYUCHIT_S_14R732()
 {
 	try
 	{
-		SLKAModule::Instance().switchDevice("ЛКА 14Р732");
-		(*SLKAModule::Instance())->switch_off();
+		LKAModule& lka = getModuleReference<LKAModule>();
+		lka.switchDevice("ЛКА 14Р732");
+		(*lka)->switch_off();
 	}
 	catch(std::exception& err)
 	{
@@ -131,8 +134,9 @@ int MApplication::OTKLYUCHIT_S_LKA_14R733()
 {
 	try
 	{
-		SLKAModule::Instance().switchDevice("ЛКА 14Р733");
-		(*SLKAModule::Instance())->switch_off();
+		LKAModule& lka = getModuleReference<LKAModule>();
+		lka.switchDevice("ЛКА 14Р733");
+		(*lka)->switch_off();
 	}
 	catch(std::exception& err)
 	{
@@ -161,14 +165,14 @@ int MApplication::VKLYUCHIT_RBSH_14R733()
 			(*lka_handler)->power_off();
 			lka_handler.switchDevice("ЛКА 14Р733");
 			(*lka_handler)->power_off();
-			SSTUFFModule::Instance().rbsh_off();
+			getModuleReference<STUFFModule>().rbsh_off();
 
 			if (ps_handler.PS_GET_VOLT() > 25.5)
 				if (!ask_user("Напряжение на НИ не соответствует норме. Проводить включение РБШ?"))
 					return LOGIC_ERROR;
 
 		}
-		SSTUFFModule::Instance().rbsh_on();
+		getModuleReference<STUFFModule>().rbsh_on();
 	}
 	catch(std::exception& err)
 	{
@@ -187,7 +191,7 @@ int MApplication::OTKLYUCHIT_RBSH_14R733()
 {
 	try
 	{
-		SSTUFFModule::Instance().rbsh_off();
+		getModuleReference<STUFFModule>().rbsh_off();
 	}
 	catch(std::exception& err)
 	{
@@ -224,7 +228,7 @@ int MApplication::VKLYUCHIT_S_CBK(QVariantList VM1)
 			}
 		}
 
-		(*SCBKModule::Instance())->VMMaskOn(on_mask.to_ulong());
+		(*getModuleReference<CBKModule>())->VMMaskOn(on_mask.to_ulong());
 		tele_bitset tele_after_list = form_list_for_tele();
 		
 		res = (expected_tele_list == tele_after_list);
@@ -269,7 +273,7 @@ int MApplication::OTKLYUCHIT_S_CBK(QVariantList VM1)
 				off_mask[vm_num-1] = true;
 			}
 		}
-		(*SCBKModule::Instance())->VMMaskOff(off_mask.to_ulong());
+		(*getModuleReference<CBKModule>())->VMMaskOff(off_mask.to_ulong());
 
 		tele_bitset tele_after_list = form_list_for_tele();
 
@@ -409,7 +413,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 		return LogAndReturn("Неверная команда", ARGUMENT_ERROR);
 
 	cmdData data = cmd->second;
-	auto& stuffMod = SSTUFFModule::Instance();
+	auto& stuffMod = getModuleReference<STUFFModule>();
 	switch(data.m_iMFSKDev)
 	{
 	case 1:
@@ -423,7 +427,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 	}
 
 	(*stuffMod)->switch_devices();
-	auto& MFSKdev = SMFSKModule::Instance();
+	auto& MFSKdev = getModuleReference<MFSKModule>();
 	
 	int chanMask = 0;
 	if (chan & chanO)

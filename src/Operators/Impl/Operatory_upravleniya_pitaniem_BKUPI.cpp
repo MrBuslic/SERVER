@@ -11,11 +11,12 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
 {
 	try
 	{
-		SPSModule::Instance().switchDevice("ИП Sorensen XTR 40-21");
+		PSModule& ps = getModuleReference<PSModule>();
+		ps.switchDevice("ИП Sorensen XTR 40-21");
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
-		SPSModule::Instance().PS_SET_VOLT(NAPRYAZHENIE);
-		SPSModule::Instance().PS_ON();
-		double tmp_u = SPSModule::Instance().PS_GET_VOLT();
+		ps.PS_SET_VOLT(NAPRYAZHENIE);
+		ps.PS_ON();
+		double tmp_u = ps.PS_GET_VOLT();
 		if ((tmp_u<NAPRYAZHENIE-0.2)||(tmp_u>NAPRYAZHENIE+0.2))
 			throw std::exception("Напряжение на выходе ИБП не соответствует требованиям");
 	}
@@ -36,9 +37,11 @@ int MApplication::OTKL_IBP()
 	try
 	{
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
-		SPSModule::Instance().switchDevice("ИП Sorensen XTR 40-21");
-		SPSModule::Instance().PS_OFF();
-		if (SPSModule::Instance().PS_IS_ON())
+		PSModule& ps = getModuleReference<PSModule>();
+
+		ps.switchDevice("ИП Sorensen XTR 40-21");
+		ps.PS_OFF();
+		if (ps.PS_IS_ON())
 		{
 			toProtocol("ИБП не выключился");
 			return LOGIC_ERROR;
@@ -94,7 +97,8 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 				}
 				else
 				{
-					toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
+					if (tmp_sh1_ready.count() != 0)
+						toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
 					tmp_sh1 << "ВСЕ";
 				}
 			}
@@ -163,12 +167,12 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 
 			SErrorLog::Instance().writeln(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(currents.at(0).toDouble()*100).arg(currents.at(1).toDouble()*100).arg(currents.at(2).toDouble()*100));
 
-			changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
-			kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
-			changeStatusFunc("БКУПИ/U К1", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2)));
-			kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
-			changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
-			kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
+			//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
+			//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
+			//changeStatusFunc("БКУПИ/U К1", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2)));
+			//kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
+			//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
+			//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
 
 		}
 	}
@@ -194,6 +198,17 @@ int MApplication::SNYAT_BS_BKUPI(QVariantList SH1)
 	else
 		for (int i = 0; i< SH1.count(); i++)
 			res |= OTKL_BKUPI(SH1.at(i).toString());
+
+	bool flag = false;
+	KP50Module& kp50_handler = getModuleReference<KP50Module>();
+	for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
+		if ((*kp50_handler)->get_chan_state(chan_i))
+			flag = true;
+	if (!flag)
+	{
+		changeStatusFunc("БКУПИ", "ВЫКЛЮЧЕНО");
+		kp50_handler.status["БКУПИ"] = "ВЫКЛЮЧЕНО";
+	}
 	return res;
 }
 /**

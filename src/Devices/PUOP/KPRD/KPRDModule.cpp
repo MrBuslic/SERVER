@@ -1,5 +1,8 @@
 #include "KPRDModule.h"
 #include "general.h"
+
+SINGLETON_DEF(KPRDModule);
+
 bool KPRDModule::selfTest(const QString& device)
 {
 	return true;
@@ -45,12 +48,7 @@ bool KPRDModule::set_kprd_power(int _power)
 bool KPRDModule::toggle_ant(QString ANT)
 {
 	switchDevice("КПРД");
-	CHAN_LIST chan_list;
-	chan_list << mbk2_ant[ANT];
-	(**this)->ant_group.set_channels(chan_list);
-	(**this)->add_channels((**this)->ant_group);
-	(**this)->set_channels((**this)->ant_group);
-	return true;
+	return (**this)->toggle_ant(CHAN_LIST() << mbk2_ant[ANT]);
 }
 
 bool KPRDModule::set_kprd_freq(int code_0, int code_1, int code_p)
@@ -76,6 +74,17 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 	omnibusKPI.waitKPI();
 	return true;
 }
+
+bool KPRDModule::vch_autosync(QString com_chan_mnem)
+{
+	omnibusKPI.clearMsgsKpi();
+
+	(**this)->vch_autosync(com_chan_mnem);
+
+	omnibusKPI.waitKPI();
+	return true;
+}
+
 bool KPRDModule::vch_kpi1(unsigned int _word, bool _si)
 {
 	omnibusKPI.clearMsgsKpi();

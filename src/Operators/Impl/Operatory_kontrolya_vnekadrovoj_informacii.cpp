@@ -264,7 +264,7 @@ int MApplication::CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
 	int res = 0;
 	try
 	{
-		OMNIBUSModule& omnibus_handler = SOMNIBUSModule::Instance();
+		OMNIBUSModule& omnibus_handler = getModuleReference<OMNIBUSModule>();
 		OKFormer frm;
 		//Проверка на допустимость номеров ОК
 		OKController::checkOKNumsValid(NOMER1);
@@ -305,7 +305,7 @@ int MApplication::CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1
 		for(int i = 0; i < NOMER1.size(); ++i)
 			NOMER1[i] = NOMER1[i].toInt() | 0x400;
 
-		OMNIBUSModule& omnibus_handler = SOMNIBUSModule::Instance();
+		OMNIBUSModule& omnibus_handler = getModuleReference<OMNIBUSModule>();
 		OKFormer frm;
 		//Проверка на допустимость номеров ОК
 		OKController::checkOKNumsValid(NOMER1);
@@ -639,7 +639,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
-		bool await_flag = !(itr->first<401 || itr->first>416)/*если не КУУКП*/||SSTUFFModule::Instance().MVKU_Poll();
+		bool await_flag = !(itr->first<401 || itr->first>416)/*если не КУУКП*/||getModuleReference<STUFFModule>().MVKU_Poll();
 		int ads_num = (itr->first<1000)?2:1; // <1000 - релейные комманды, остальные - матричные
 		int tmp_empty_ads = (ads_num==1)?2:1;
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
@@ -739,7 +739,7 @@ int MApplication::KONTROL_ZAPROS(int N)
 	int res = SUCCESS;
 	try
 	{
-		res = SFOIModule::Instance().kont_zapros(N);
+		res = getModuleReference<FOIModule>().kont_zapros(N);
 	}
 	catch(std::exception& err)
 	{
@@ -842,7 +842,7 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 		return LOGIC_ERROR;			
 	};
 
-	(*SOMNIBUSModule::Instance())->waitIRQ(0, (T+1) * 1000);;
+	(*getModuleReference<OMNIBUSModule>())->waitIRQ(0, (T+1) * 1000);;
 
 	if (SUCCESS != RAZRESHIT_PRERYV(intSet2))
 	{
@@ -874,13 +874,13 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
 		return LogAndReturn("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
 
-	std::bitset<32> tele = (int)(*SCBKModule::Instance())->getTele();
+	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
 	QList<QString> chans;
 	chans << "ВП1" << "ВП2" << "ВП3" << "ВП4";
 	bool cbkAtLeastOneVMOn = false;
 	for (auto it = chans.begin(); it!= chans.end(); ++it)
-		cbkAtLeastOneVMOn |= tele.test((*SCBKModule::Instance())->get_Chan(*it));
+		cbkAtLeastOneVMOn |= tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
 
 	if (!cbkAtLeastOneVMOn)
 		return LogAndReturn("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
@@ -969,13 +969,13 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
 		return LogAndReturn("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
 
-	std::bitset<32> tele = (int)(*SCBKModule::Instance())->getTele();
+	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
 	QList<QString> chans;
 	chans << "ВП1" << "ВП2" << "ВП3" << "ВП4";
 	bool cbkAtLeastOneVMOn = false;
 	for (auto it = chans.begin(); it!= chans.end(); ++it)
-		cbkAtLeastOneVMOn |= tele.test((*SCBKModule::Instance())->get_Chan(*it));
+		cbkAtLeastOneVMOn |= tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
 
 	if (!cbkAtLeastOneVMOn)
 		return LogAndReturn("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
@@ -1498,14 +1498,14 @@ int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)
 	int res = SUCCESS;
 	try
 	{
-		std::bitset<32> tele = (int)(*SCBKModule::Instance())->getTele();
+		std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 		for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
 		{
 			QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
 			QString chanName = item.at(0).toString();
 			bool chanState = item.at(1).toBool();
 
-			int chan = (*SCBKModule::Instance())->get_Chan(chanName);
+			int chan = (*getModuleReference<CBKModule>())->get_Chan(chanName);
 
 			//res |= (tele.test(chan) != item.at(1).toBool());
 			if (tele.test(chan) != chanState)
@@ -1529,12 +1529,13 @@ int MApplication::KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1)
 	int res = 0;
 	try
 	{
-		SLKAModule::Instance().switchDevice("ЛКА 14Р732");
-		std::bitset<32> tele = (int)(*SLKAModule::Instance())->getTele();
+		LKAModule& lka = getModuleReference<LKAModule>();
+		lka.switchDevice("ЛКА 14Р732");
+		std::bitset<32> tele = (int)(*lka)->getTele();
 		for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
 		{
 			QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
-			int chan = (*SLKAModule::Instance())->get_Chan(item.at(0).toString());
+			int chan = (*lka)->get_Chan(item.at(0).toString());
 
 			res |= tele.test(chan) != item.at(1).toBool();
 		}
@@ -1553,12 +1554,13 @@ int MApplication::KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1)
 	int res = 0;
 	try
 	{
-		SLKAModule::Instance().switchDevice("ЛКА 14Р733");
-		std::bitset<32> tele = (int)(*SLKAModule::Instance())->getTele();
+		LKAModule& lka = getModuleReference<LKAModule>();
+		lka.switchDevice("ЛКА 14Р733");
+		std::bitset<32> tele = (int)(*lka)->getTele();
 		for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
 		{
 			QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
-			int chan = (*SLKAModule::Instance())->get_Chan(item.at(0).toString());
+			int chan = (*lka)->get_Chan(item.at(0).toString());
 
 			res |= tele.test(chan) != item.at(1).toBool();
 		}
@@ -1585,11 +1587,11 @@ int MApplication::KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1)
 		QMap<QString, int> argmap;
 		QVariantListToQMapStringToInt(IMYA1_ZNACHENIE1, &argmap);
 		
-		auto& lka = SLKAModule::Instance();
+		auto& lka = getModuleReference<LKAModule>();
 		lka.switchDevice("ЛКА 14Р732");  // этот ЛКА находится на том же МДС, что и ОНА
 		(*lka)->switch_devices();
 
-		auto& mez = SMDSModule::Instance();
+		auto& mez = getModuleReference<MDSModule>();
 		std::bitset<32> tele = (int)mez.GetTelemetry();
 
 		bool teleOK = true;
@@ -1659,7 +1661,7 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 			throw QString("Ошибка выдачи команды СПО УПИ. НЕ НОРМА");
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП приняти информации и контроль принятой информации//
-		GSCHModule& gsch_module = SGSCHModule::Instance();
+		GSCHModule& gsch_module = getModuleReference<GSCHModule>();
 		bool gsch_res = (*gsch_module)->check_gsch(NK);
 		toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 		if(!gsch_res)
@@ -1752,7 +1754,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 	try
 	{
 #pragma region RBStdTest
-		auto& rbstd = SRBStdModule::Instance();
+		auto& rbstd = getModuleReference<RBStdModule>();
 		if (!(*rbstd)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
 		{
 			toProtocol("Стандарт частоты не включен. Выполнение невозможно");
@@ -1770,7 +1772,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 #pragma endregion
 
 #pragma region comparatorTest
-		auto& rrc = SRRC101Module::Instance();
+		auto& rrc = getModuleReference<RRC101Module>();
 		RRC001Result value;
 		try
 		{

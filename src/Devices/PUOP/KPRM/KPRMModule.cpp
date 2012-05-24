@@ -1,13 +1,6 @@
 #include "KPRMModule.h"
 #include "OLSModule.h"
 
-enum OLS2_SPEED
-{
-	LOW  = 714,
-	MID  = 500,
-	FAST = 167,
-	LIT  = 5
-};
 
 KPRMModule::KPRMModule()
 {
@@ -16,36 +9,6 @@ KPRMModule::KPRMModule()
 
 bool KPRMModule::selfTest(const QString& device)
 {
-	/*bool res = false;
-
-	if(!switchDevice(device))
-		return false;
-	try
-	{
-		char tmp_str[KPRMModuleDevice::max_buf_size];
-
-		ViInt16 test_res;
-
-		err_msg = device;
-		if(unkprm_self_test((**this)->handler, &test_res, tmp_str))
-		{
-			QTextCodec* codec = QTextCodec::codecForName("CP1251");
-			err_msg += codec->toUnicode(tmp_str);
-			return false;
-		}
-
-		unkprm_reset((**this)->handler);
-
-		err_msg += ": протестирован успешно";
-
-		return true;
-	}
-	catch(std::exception& err)
-	{
-		err_msg = err.what();
-		res = false;
-	}
-	return res;*/
 	return true;
 }
 HWModule& KPRMModule::CreateDep(QString dep_name, QString dev_name, QString rsrc)
@@ -74,5 +37,5 @@ void KPRMModuleDevice::switch_devices()
 void KPRMModuleDevice::init()
 {
 	switch_devices();
-	(*SOLSModule::Instance())->kprm_init(FAST);
+	(*SOLSModule::Instance())->kprm_init(LIT_FREQ);
 }

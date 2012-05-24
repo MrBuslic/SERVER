@@ -5,11 +5,11 @@ int MApplication::VYDAT_KPRD(QString znach)
 	try
 	{
 		if (znach == "0")
-			(*SKPRDModule::Instance())->vydat_kprd(KPI_0);
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
 		if (znach == "1")
-			(*SKPRDModule::Instance())->vydat_kprd(KPI_1);
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
 		if (znach == "П")
-			(*SKPRDModule::Instance())->vydat_kprd(KPI_P);
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
 	}
 	catch(std::exception& err)
 	{
@@ -32,7 +32,7 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 		std::copy(tmp_p2, tmp_p2+4, tmp+4);
 		std::copy(tmp_p3, tmp_p3+4, tmp+8);
 		std::copy(tmp_p4, tmp_p4+4, tmp+12);
-		(*SKPRDModule::Instance())->vch_message(tmp);
+		(*getModuleReference<KPRDModule>())->vch_message(tmp);
 		delete tmp;
 	}
 	catch(std::exception& err)
@@ -54,7 +54,7 @@ int MApplication::USTANOVIT_SKOROST_KPI(QString SK)
 {
 	try
 	{
-		SKPRDModule::Instance().set_kpi_freq(SK);
+		getModuleReference<KPRDModule>().set_kpi_freq(SK);
 	}
 	catch(std::exception& err)
 	{
@@ -74,7 +74,7 @@ int MApplication::USTANOVIT_DLINA_KPI(QString D)
 {
 	try
 	{
-		SKPRDModule::Instance().set_kpi_length(D);
+		getModuleReference<KPRDModule>().set_kpi_length(D);
 	}
 	catch(std::exception& err)
 	{
@@ -94,7 +94,7 @@ int MApplication::USTANOVIT_ISKAZHENIE_KPI(int NR)
 {
 	try
 	{
-		SKPRDModule::Instance().set_nr(static_cast<unsigned char>(NR));
+		getModuleReference<KPRDModule>().set_nr(static_cast<unsigned char>(NR));
 		return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -124,7 +124,7 @@ int MApplication::USTANOVIT_NKL_SINXR(int NKL)
 {
 	try
 	{
-		SKPRDModule::Instance().set_nkl(static_cast<unsigned char>(NKL));
+		getModuleReference<KPRDModule>().set_nkl(static_cast<unsigned char>(NKL));
 		return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -144,7 +144,7 @@ int MApplication::USTANOVIT_NKP_SINXR(int NKP)
 {
 	try
 	{
-		SKPRDModule::Instance().set_nkp(static_cast<unsigned char>(NKP));
+		getModuleReference<KPRDModule>().set_nkp(static_cast<unsigned char>(NKP));
 		return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -164,7 +164,7 @@ int MApplication::USTANOVIT_NVS_SINXR(int NVS)
 {
 	try
 	{
-		SKPRDModule::Instance().set_nvs(static_cast<unsigned char>(NVS));
+		getModuleReference<KPRDModule>().set_nvs(static_cast<unsigned char>(NVS));
 		return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -188,7 +188,7 @@ int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)
 {
 	try
 	{
-		SKPRDModule::Instance().set_schzk(S1,S2,S3,S4,S5);
+		getModuleReference<KPRDModule>().set_schzk(S1,S2,S3,S4,S5);
 		return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -208,7 +208,7 @@ int MApplication::USTANOVIT_NK_KPI(int NK)
 {
 	try
 	{
-		SKPRDModule::Instance().set_nk(NK);
+		getModuleReference<KPRDModule>().set_nk(NK);
 		return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -217,6 +217,22 @@ int MApplication::USTANOVIT_NK_KPI(int NK)
 		return DRIVER_ERROR;
 	}
 }
+
+int MApplication::AVTO_SINXR(QString PK)
+{
+	bool res = false;
+	try
+	{
+		res = getModuleReference<KPRDModule>().vch_autosync(PK);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return res?SUCCESS:LOGIC_ERROR;
+}
+
 /**
  * \brief Оператор установки режима ПК -  1
 
@@ -228,7 +244,7 @@ int MApplication::PEREDAT_PK1()
 	bool res = false;
 	try
 	{
-		res = SKPRDModule::Instance().vch_sync("ПК1");
+		res = getModuleReference<KPRDModule>().vch_sync("ПК1");
 	}
 	catch(std::exception& err)
 	{
@@ -248,7 +264,7 @@ int MApplication::PEREDAT_PK2()
 	bool res = false;
 	try
 	{
-		res = SKPRDModule::Instance().vch_sync("ПК2");
+		res = getModuleReference<KPRDModule>().vch_sync("ПК2");
 	}
 	catch(std::exception& err)
 	{
@@ -269,13 +285,13 @@ int MApplication::KONTROL_KPI1(int SI)
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_kpi1(0x12344321, SI == 1);
+		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, SI == 1);
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
  		int pups_code = (1-SI)*3+SI;///////формула указана в прил 1, причем последнее SI на что-то умножается
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		res = (SKPRDModule::Instance().getPUPS() == pups_code);
+		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
 	}
 	catch(std::exception& err)
 	{
@@ -297,9 +313,9 @@ int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_kpi2(SLOVO, (VS=="КС")?1:0);
+		getModuleReference<KPRDModule>().vch_kpi2(SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
-		res = (SKPRDModule::Instance().getPUPS() == pups_code);
+		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
 	}
 	catch(std::exception& err)
 	{
@@ -321,8 +337,8 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_sync(PR);
-		res = (SKPRDModule::Instance().getPUPS() == SKPRDModule::Instance().getKPI_SYNC_code(SOB));
+		getModuleReference<KPRDModule>().vch_sync(PR);
+		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_SYNC_code(SOB));
 	}
 	catch(std::exception& err)
 	{
@@ -344,8 +360,8 @@ int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_kpi1(0x12344321, KPI != "КПИ1");
-		res = (SKPRDModule::Instance().getPUPS() == SKPRDModule::Instance().getKPI_kpi_code(SOB));
+		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, KPI != "КПИ1");
+		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_kpi_code(SOB));
 	}
 	catch(std::exception& err)
 	{
@@ -368,9 +384,9 @@ int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
 	bool res = false;
 	try
 	{
-		SKPRDModule::Instance().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
+		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
-		res = (SKPRDModule::Instance().getPUPS() == pups_code);
+		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
 	}
 	catch(std::exception& err)
 	{
@@ -430,7 +446,7 @@ int MApplication::KONTROL_RKN(QString IMYA, QString PR)
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;
 
-		SKPRDModule::Instance().vch_rkn(_word);
+		getModuleReference<KPRDModule>().vch_rkn(_word);
 
 		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
 		if (flag != SUCCESS)
@@ -494,7 +510,7 @@ int MApplication::VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR)
 		if(NK)//есть внутренний счетчик нк, но можно задать значение принудительно
 			USTANOVIT_NK_KPI(NK);
 
-		if (SKPRDModule::Instance().vch_rkn(_word))
+		if (getModuleReference<KPRDModule>().vch_rkn(_word))
 			return SUCCESS;
 		else
 			return DRIVER_ERROR;

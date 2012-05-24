@@ -4,7 +4,7 @@ int MApplication::VKLYUCHIT_STANDART()
 {
 	try
 	{
-		auto& dev = SRBStdModule::Instance();
+		auto& dev = getModuleReference<RBStdModule>();
 
 		(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_On);
 		for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
@@ -32,7 +32,7 @@ int MApplication::VYKLYUCHIT_STANDART()
 {
 	try
 	{
-		auto& dev = SRBStdModule::Instance();
+		auto& dev = getModuleReference<RBStdModule>();
 
 		(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_Off);
 		if ((*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
@@ -85,7 +85,7 @@ int MApplication::USTANOVIT_MOSHHNOST_KPRD(int MOSHH)
 	bool res = false;
 	try
 	{
-		res = SKPRDModule::Instance().set_kprd_power(MOSHH);
+		res = getModuleReference<KPRDModule>().set_kprd_power(MOSHH);
 	}
 	catch(std::exception& err)
 	{
@@ -106,7 +106,7 @@ int MApplication::PODKLYUCHIT_KPRD_VXOD(QString ANT)
 	bool res = false;
 	try
 	{
-		res = SKPRDModule::Instance().toggle_ant(ANT);
+		res = getModuleReference<KPRDModule>().toggle_ant(ANT);
 	}
 	catch(std::exception& err)
 	{
@@ -141,7 +141,7 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA)
 
 	try
 	{
-		if (SKPRDModule::Instance().set_kprd_freq(code_0, code_1, code_p))
+		if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p))
 			return SUCCESS;
 	}
 	catch(std::exception& err)
@@ -273,8 +273,8 @@ int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
 	try
 	{
 		MFSKModule& mfsk_handler = getModuleReference<MFSKModule>();
-		SSTUFFModule::Instance().switchDevice("КУ и МКУ");
-		STUFFModuleDevice* stuff_device = (*SSTUFFModule::Instance());
+		getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
+		STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
 		stuff_device->switch_devices();
 		bool work_flag = TIP == "Р";
 		if ((*mfsk_handler)->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask))
@@ -301,8 +301,8 @@ int MApplication::OTKLYUCHIT_NAG_KU()
 	try
 	{
 		MFSKModule& mfsk_handler = getModuleReference<MFSKModule>();
-		SSTUFFModule::Instance().switchDevice("КУ и МКУ");
-		STUFFModuleDevice* stuff_device = (*SSTUFFModule::Instance());
+		getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
+		STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
 		stuff_device->switch_devices();
 		(*mfsk_handler)->UnsetChannels(stuff_device->control_mask|stuff_device->work_mask);
 		if (!(*mfsk_handler)->PollChannels2(stuff_device->work_mask))
@@ -321,7 +321,7 @@ int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double 
 	bool res = true;
 	try
 	{
-		res = SADSModule::Instance().set_levels(L0P, L1P, L0M, L1M);
+		res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
 	}
 	catch(std::exception& err)
 	{

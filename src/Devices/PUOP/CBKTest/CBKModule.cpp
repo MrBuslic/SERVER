@@ -4,6 +4,9 @@
 #include <QFileInfo>
 #include "Settings.h"
 
+SINGLETON_DEF(FOIModule);
+
+
 MemShareClass::MemShareClass()
 {
 	InitStates();

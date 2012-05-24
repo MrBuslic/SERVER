@@ -3,6 +3,8 @@
 #include <qapplication.h>
 #include "OmnibusKPI.h"
 
+SINGLETON_DEF(FOIModule);
+
 OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
 {
 	f4_commands["ИСХ"]		= REINIT;

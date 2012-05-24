@@ -91,7 +91,7 @@ void protocol_listener::receive_message(OMNIBUS_INTERFACE* itface, int chan, int
 		tmp_str+= QString(" 0x%1").arg(words[i], 0, 16);
 	emit toProtocol(tmp_str);
 }
-void OMNIBUSModule::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi)
+void OMNIBUSModule::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool tpo)
 {
 	/*SDN_ZNACHENIEN_ - <СДi, ЗНАЧ>*/
 	KPI_COMMANDS::const_iterator cmd = kpi_commands.find(IMYA.toStdString());
@@ -135,7 +135,7 @@ void OMNIBUSModule::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN
 	QString command_name = QString(cmd->second.get<0>().c_str());
 
 	CHANNELS dest_chan;
-	if (kpi)//Выдать через ТПО
+	if (tpo)//Выдать через ТПО
 	{
 		command_name.insert(0,"АБ");
 		dest_chan = (**this)->getSourceChannel();
