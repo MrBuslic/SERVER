@@ -253,6 +253,7 @@ public:
 	static const CHANNELS def_channel = CHANNEL_2;
 
 public:
+	static const int MKPA_ADDRESS = 1;
 
 	OMNIBUSModuleDevice(char* _corenum);
 
@@ -368,7 +369,6 @@ private:
 	CHANNELS selected_chan;
 
 	typedef std::map<QString, F4_COMMAND> FCOMMNADS;
-	static const int MKPA_ADDRESS = 1;
 	FCOMMNADS f4_commands;
 
 	typedef std::map<int, boost::shared_ptr<Listener> > DLIST;

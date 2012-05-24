@@ -26,8 +26,7 @@ int MApplication::get_num_by_name(QString com_name)
 		if (itr == kiak_commands.end())
 			return 0;
 		return itr->first;
-}
-
+	}
 }
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)

@@ -558,7 +558,7 @@ int MApplication::KONTROL_KIAK(QString IMYA)
 }
 int MApplication::KONTROL_KIAK_NEP(QString IMYA)
 {
-	MDSModule* mds_handler;
+	MDSModule* mds_handler = nullptr;
 	try
 	{
 		mds_handler = &getModuleReference<MDSModule>();
@@ -616,6 +616,7 @@ int MApplication::NACHAT_KONTROL_AI()
 	}
 	return SUCCESS;
 }
+
 int MApplication::KONTROL_AI(QVariantList NOMER1) 
 {
 	try
@@ -734,6 +735,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 	}
 	return 0;
 }
+
 int MApplication::KONTROL_ZAPROS(int N) 
 {
 	int res = SUCCESS;
@@ -744,7 +746,7 @@ int MApplication::KONTROL_ZAPROS(int N)
 			toProtocol("Не удалось установить разрешение прерывания");
 			return LOGIC_ERROR;
 		}
-		res = SFOIModule::Instance().kont_zapros(N);
+        getModuleReference<FOIModule>().kont_zapros(N);
 		if (RAZRESHIT_PRERYV(QVariantList()) != SUCCESS)
 		{
 			toProtocol("Не удалось снять разрешение прерывания");
@@ -959,7 +961,7 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 	double deltaToCompare = (*minmax.second - *minmax.first) / 2;
 	assert(deltaToCompare > 0);
 	if (deltaToCompare > (DOP * 1E-6)) 
-		return LogAndReturn(QString("Расхождение шкал: доп=%i, полуразность=%f").arg(DOP).arg(deltaToCompare), LOGIC_ERROR);
+		return LogAndReturn(QString("Расхождение шкал: доп=%1, полуразность=%2").arg(DOP).arg(deltaToCompare), LOGIC_ERROR);
 
 	return SUCCESS;
 }

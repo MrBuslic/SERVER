@@ -42,6 +42,8 @@ public:
 	{
 		return addr;
 	}
+    void SetInfoOutput(bool ch1, bool ch2, bool ch3); // false == inverse output
+    void LoadData(const QVariantList& data, int dataOffset);
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке

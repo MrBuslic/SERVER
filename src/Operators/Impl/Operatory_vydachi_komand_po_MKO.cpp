@@ -16,6 +16,7 @@ int MApplication::USTANOVIT_OBMEN_MKO(int NOMER)
 
 	return SUCCESS;
 }
+
 int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
 {
 	try
@@ -32,6 +33,7 @@ int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
 
 	return SUCCESS;
 }
+
 int MApplication::USTANOVIT_ISKAZHENIYA_MKO()
 {
 	try
@@ -48,6 +50,7 @@ int MApplication::USTANOVIT_ISKAZHENIYA_MKO()
 
 	return SUCCESS;	
 }
+
 int MApplication::SNYAT_ISKAZHENIYA_MKO()
 {
 	try
@@ -69,6 +72,7 @@ int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 {
 	return VYDAT_NEP("ЗАПАБ", A, P_A, SD1);
 }
+
 int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 {
 	QVariantList tmp_lst;
@@ -77,14 +81,17 @@ int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 	emit dataReady();
 	return res;
 }
+
 int MApplication::VYDAT_OU_NEP(QString IMYA, int A)
 {
 	return VYDAT_NEP(IMYA, A, 31, QVariantList());
 }
+
 int MApplication::VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
 	return VYDAT_SP(IMYA, SD1_ZNACHENIE1, false);
 }
+
 int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
 {
 	try
@@ -101,10 +108,12 @@ int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
 
 	return SUCCESS;
 }
+
 int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 {
 	return VYDAT_NEP("АБЗАПАБ", A, P_A, SD1);
 }
+
 int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 {
 	QVariantList tmp_lst;
@@ -113,14 +122,17 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	emit dataReady();
 	return res;
 }
+
 int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 {
 	return VYDAT_NEP(IMYA.insert(0, "АБ"), A, 31, QVariantList());
 }
+
 int MApplication::VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
 	return VYDAT_SP(IMYA, SD1_ZNACHENIE1, true);
 }
+
 int MApplication::VYDAT_TPO_KOM(int KS, QVariantList SD1)
 {
 	try
@@ -244,6 +256,7 @@ int MApplication::VYDAT_NEP(QString IMYA, int A, int P_A, const QList<QVariant>&
 
 	return SUCCESS;
 }
+
 int MApplication::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi)
 {
 	try
@@ -348,7 +361,6 @@ int MApplication::VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_,
 	return SUCCESS;
 
 }
-
 
 int MApplication::NOMER_KU(QVariantList IMYA, QVariantList& NOMER){return NOT_IMPLEMENTED;}
 int MApplication::IMYA_KU(QVariantList NOMER, QVariantList& IMYA){return NOT_IMPLEMENTED;}

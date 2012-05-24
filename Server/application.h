@@ -656,7 +656,7 @@ public slots:
 
 	/////////////////операторы имитации информации/////////////////
 
-	int VKLYUCHIT_IMIT_SP(QString ETALON, int VX, QVariantList VYX1) override; 
+	int VKLYUCHIT_IMIT_SP(QVariantList ETALON, int VX, QVariantList VYX1) override; 
 	int OTKLYUCHIT_IMIT_SP() override; 
 	int USTANOVIT_SCHBK(int SCHBK) override; 
 	int VKLYUCHIT_IMIT_SCHBK() override; 
@@ -664,7 +664,7 @@ public slots:
 	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1) override; 
 	int VKLYUCHIT_IMIT_KVIT() override; 
 	int OTKLYUCHIT_IMIT_KVIT() override; 
-	int USTANOVIT_IMIT_INF_CBK(QString IMYA) override; 
+	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA) override; 
 	int VKLYUCHIT_IMIT_INF_CBK() override; 
 	int OTKLYUCHIT_IMIT_INF_CBK() override; 
 	int VKLYUCHIT_IMIT_ZAMYK(QString SH, QString PR) override; 
@@ -823,6 +823,8 @@ private:
 	int OTKL_BKUPI(QString SHINA);
 	int VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi);
 	int VYDAT_NEP(QString IMYA, int A, int P_A, const QList<QVariant>& SDN_);
+
+    int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
 
 	QTimer keepAliveTimer;
 	///Список модулей

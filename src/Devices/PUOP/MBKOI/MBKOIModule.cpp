@@ -27,6 +27,20 @@ void MBKOIModuleDevice::deinit()
 	unmbkoi_close(handler);
 }
 
+void MBKOIModuleDevice::LoadData(const QVariantList& data, int dataOffset)
+{
+    int dataSz = data.length();
+    boost::shared_array<ViInt8> dataBuf = boost::shared_array<ViInt8>(new ViInt8[dataSz]);
+    std::transform(data.begin(), data.end(), dataBuf.get(), [](QVariant val){return char(val.toInt());});
+    if (int stat = unmbkoi_load_data(handler, dataOffset, dataSz, dataBuf.get()))
+        format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::SetInfoOutput(bool ch1, bool ch2, bool ch3)
+{
+    if (int stat = unmbkoi_invers(handler, ch1, ch2, ch3))
+        format_message("Ошибка установки инверсиии на мезонине БКОИ %i (%s)", stat);
+};
 
 bool MBKOIModule::selfTest(const QString& device)
 {
