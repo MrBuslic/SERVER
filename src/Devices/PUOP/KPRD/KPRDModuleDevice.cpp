@@ -12,7 +12,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		5000, true)
 {
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
-	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_group.set_channels(KPI_P);
 	wanted_list << "ОЛС";
 
 }
@@ -26,7 +26,7 @@ void KPRDModuleDevice::init()
 	switch_devices();
 	(*SOLSModule::Instance())->kprd_init(MID*1e-6);
 	(*SOLSModule::Instance())->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
-	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_group.set_channels(KPI_P);
 	//add_channels(ant_group);
 	//(*SOLSModule::Instance())->set_channels(ant_group);
 }
@@ -48,7 +48,7 @@ bool KPRDModuleDevice::set_input_freq(float _freq)
 void KPRDModuleDevice::vydat_kprd(OLS2_CHANNELS chan)
 {
 	switch_devices();
-	kpi_group.set_channels(CHAN_LIST() << chan, 0);
+	kpi_group.set_channels(chan);
 	add_channels(ant_group);
 	set_channels(ant_group);
 }
@@ -101,17 +101,14 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 		std::bitset<8> val = (kpi_arr[i]);
 		for (int j=0; j<8; j++)
 		{
-			CHAN_LIST chan_list;
-			chan_list.push_back( val[j] ^ (i*j == kpi.nr) ? KPI_1 : KPI_0);
-
-			kpi_group.set_channels(chan_list, n);
-			kpi_group.add_channels(power_group.get_data()[0]&power_group.get_mask()[0], n);
-			kpi_group.add_channels(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
+			kpi_group.set_channels(( val[j] ^ (i*j == kpi.nr) ? KPI_1 : KPI_0), n);
+			kpi_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
+			kpi_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
 //			add_channels(kpi_group, n);
 			n++;
-			kpi_group.set_channels(CHAN_LIST() << KPI_P, n);
-			kpi_group.add_channels(power_group.get_data()[0]&power_group.get_mask()[0], n);
-			kpi_group.add_channels(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
+			kpi_group.set_channels(KPI_P, n);
+			kpi_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
+			kpi_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
 //			add_channels(kpi_group, n);
 			n++;
 		}
@@ -221,12 +218,12 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 	unsigned int* msg_int = (unsigned int*)msg;
 	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
 	for (int i = 3; i>= 0; --i)
-		tmp_str += QString("%1").arg(msg_int[i],8,16,QChar('0'));
+		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
 	set_channels(kpi_group);
-	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_group.set_channels(KPI_P);
 }
 void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 {
@@ -257,15 +254,15 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	kpi.nk++;
 	form_kpi_din_channels(kpi.sync, cur_kprd_power, _incr);
 	set_channels(kpi_din_group);
-	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_group.set_channels(KPI_P);
 }
 
 void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 {
-	_group.set_channels(_group.get_data()[n]&_group.get_mask()[n], n);
-	_group.add_channels(power_group.get_data()[0]&power_group.get_mask()[0], n);
-	_group.add_channels(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
-	_group.add_channels(kpi_group.get_data()[0]&kpi_group.get_mask()[0], n);
+	_group.set_channels_mask(_group.get_data()[n]&_group.get_mask()[n], n);
+	_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
+	_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
+	_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], n);
 }
 
 bool KPRDModuleDevice::toggle_ant(const CHAN_LIST& channels)

@@ -131,10 +131,32 @@ int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKO
 
 int MApplication::POLUCHIT_KONFIG_CBK()
 {
-	return NOT_IMPLEMENTED;
+	try
+	{
+		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+		(*tmp_handler)->SendDir((*tmp_handler)->getSourceChannel(), QVariantList() << 0x0018, QVariantList(), 2000);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+
+	return SUCCESS;
 }
 
 int MApplication::REKONFIG_CBK()
 {
-	return NOT_IMPLEMENTED;
+	try
+	{
+		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+		(*tmp_handler)->SendDir((*tmp_handler)->getSourceChannel(), QVariantList() << 0x00FE, QVariantList(), 5000);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+
+	return SUCCESS;
 }

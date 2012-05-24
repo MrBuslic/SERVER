@@ -21,7 +21,11 @@ FOIModuleDevice::~FOIModuleDevice()
 
 int FOIModuleDevice::run_interrupt(short n, short line, double u, double t)
 {
-	int err = unfoi_chan_setup(handler, n, line, u, t); //N канала, основа+резерв, V, dt
+	int err = unfoi_off(handler);
+		if(err)
+			throw VISA_Err("Ошибка сброса состояния ФОИ 0x%X", err);
+
+	err = unfoi_chan_setup(handler, n, line, u, t); //N канала, основа+резерв, V, dt
 	if(err)
 		format_message("Ошибка формирования прерывания ФОИ 0x%X (%s)", err);
 

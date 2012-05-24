@@ -59,7 +59,7 @@ OMNI_Abonent* OMNIBUSModuleDevice::addDefaultAbonent(CHANNELS chan)
 	if(default_listeners.find(RESPONSE_DATA) == default_listeners.end())
 		default_listeners[RESPONSE_DATA] = boost::shared_ptr<Listener>(new Reciever);
 	if(default_listeners.find(DYN_STOP) == default_listeners.end())
-		default_listeners[DYN_STOP] = boost::shared_ptr<Listener>(new CBKMonitor);
+		default_listeners[DYN_STOP] = boost::shared_ptr<Listener>(new Verifyer);
 	if(default_listeners.find(DYN_DATA) == default_listeners.end())
 		default_listeners[DYN_DATA] = boost::shared_ptr<Listener>(new Reciever);
 	if(default_listeners.find(R732_RESP) == default_listeners.end())
@@ -174,7 +174,8 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 	abonent->clear_msg_list(RESPONSE_DATA);
 	abonent->clear_msg_list(DYN_STOP);
 	abonent->clear_msg_list(DYN_DATA);
-
+	getDefaultListener<Verifyer>(RESPONSE)->clearAll();
+	getDefaultListener<Verifyer>(DYN_STOP)->clearAll();
 	
 	SFOIModule::Instance().CBK_interupt();
 	time_ended = false;
@@ -184,21 +185,12 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 	resp_timeout.start(wait_time);
 	PORTS verifyer_port;
 	PORTS receiver_port;
-	while (1)
+	std::vector<int> tmp_ports;
+	tmp_ports.push_back(RESPONSE);
+	tmp_ports.push_back(DYN_STOP);
+	//while ( (abonent->read_data(DYN_STOP) == false) && (abonent->read_data(RESPONSE) == false) )
+	while( abonent->read_data(tmp_ports) ==false )
 	{
-		if (abonent->read_data(RESPONSE) != false)
-		{
-			verifyer_port = RESPONSE;
-			receiver_port = RESPONSE_DATA;
-			break;
-		}
-		if (abonent->read_data(DYN_STOP) != false)
-		{
-			verifyer_port = DYN_STOP;
-			receiver_port = DYN_DATA;
-			break;
-		}
-
 		QApplication::processEvents();
 
 		if(time_ended)
@@ -208,6 +200,18 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 		}
 	}
 	resp_timeout.stop();
+
+	if (getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng())
+	{
+		verifyer_port = RESPONSE;
+		receiver_port = RESPONSE_DATA;
+	}
+	if (getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
+	{
+		verifyer_port = DYN_STOP;
+		receiver_port = DYN_DATA;
+	}
+
 	boost::shared_ptr<Verifyer> ver = getDefaultListener<Verifyer>(verifyer_port);
 	boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(receiver_port);
 	rec->clear_counter();
@@ -238,7 +242,7 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 	return true;
 }
 
-bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_)
+bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
 {
 
 	OMNI_Abonent* abonent = getDefaultAbonent(chan);
@@ -257,19 +261,7 @@ bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, co
 	std::fill(words_k, words_k+8,0);
 	for (int i = 0; i < cnt_k; i++)
 		words_k[i] = SKN_[i].toInt();
-	boost::scoped_array<unsigned short> words_d(new unsigned short[cnt_d]);
-	for (int i = 0; i < cnt_d; i++)
-		words_d[i] = SDN_[i].toInt();
-
-	words_k[6] = CalcCrc16(words_k, 6*sizeof(words_k[0]));
-	if (cnt_d)
-		words_k[7] = CalcCrc16(words_d.get(), 2*cnt_d);
-
-	abonent->send_data_async(COMMAND_OUT, 8, words_k);
-	abonent->send_data_async(COMMAND_PARAMS, cnt_d, words_d.get());
-	SFOIModule::Instance().CBK_interupt();
-
-	return true;
+	return TransferCommand(chan, &SDN_, words_k, _timeout);
 }
 bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_)
 {
@@ -357,13 +349,18 @@ bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)
 	return res;
 }
 
+bool wait_for_messages(CHANNELS chan, int sub_adr, int timeout, bool only_errors)
+{
+	return false;
+}
+
 bool OMNIBUSModuleDevice::waitSPO(CHANNELS chan)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent(chan);
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	boost::shared_ptr<CBKMonitor> cbk_mon = getDefaultListener<CBKMonitor>(DYN_STOP);
+	boost::shared_ptr<Verifyer> cbk_mon = getDefaultListener<Verifyer>(DYN_STOP);
 	cbk_mon->clearSpoStarted();
 	time_ended = false;
 
@@ -469,7 +466,7 @@ bool OMNIBUSModuleDevice::waitIRQ(int n, int timeout)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	boost::shared_ptr<CBKMonitor> cbk_mon = getDefaultListener<CBKMonitor>(DYN_STOP);
+	boost::shared_ptr<Verifyer> cbk_mon = getDefaultListener<Verifyer>(DYN_STOP);
 	cbk_mon->clearInterrupt();
 	time_ended = false;
 
@@ -532,17 +529,23 @@ void OMNIBUSModuleDevice::setVoltage(int voltage)
 Verifyer::Verifyer() : has_data(false), error(false), crc(0), msg_count(0), command_flag(false)
 {
 	msgs = boost::assign::map_list_of
-		(0x0001, "Передано управление ТПП")
-		(0x0002, "Передача результатов выполнения тестов БТПО")
-		(0x0003, "Выполняется программа динамического останова")
+		(SPO_START, "Передано управление ТПП")
+		(CBK_POST, "Передача результатов выполнения тестов БТПО")
+		(CBK_PDO, "Выполняется программа динамического останова")
+		(CBK_CONFIG, "Конфигурация ЦБК")
+		(SCHBK_ERR, "Ошибка записи СЧБК")
 		(CMD_UNDEFINED, "Несуществующая директива")
 		(CMD_DONE_ERROR, "Ошибки ОПО при запуске теста")
 		(CMD_PARAM_ERROR, "Ошибка в параметрах директивы")
 		(CMD_CRC_ERROR, "Ошибка контрольной суммы команды")
 		(DATA_CRC_ERROR, "Ошибка контрольной суммы данных")
 		(MKO_INT_ERROR, "Ошибка при связи по МКО, внутренние ошибки ОПО")
+		(MKO_NO_OS_ERROR, "Ошибка при связи по МКО, нет ответного слова")
 		(MKO_LINK_ERROR, "Ошибка при связи по МКО, нет связи с устройством")
 		(MKO_DATA_ERROR, "Ошибка при связи по МКО, нет слов данных")
+		(MKO_DEVICE_BUSY, "Ошибка при связи по МКО, устройство занято")
+		(INTERNAL_ERROR, "Ошибка во внутренних данных (таблицы, ets)")
+		(MISS_OK_NUMBER, "Данный номер ОК не найден в таблицах СПО")
 		(CMD_DONE, "Команда выполнена успешно")
 		(OU_WR_ERR, "Ошибка записи в абонент")
 		(OU_RD_ERR, "Ошибка чтения абонента")
@@ -575,13 +578,23 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	if(word_count < 1)
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 
-
 	int tmp = command_flag ? 1 : 0;
 	if(word_count > (1+tmp))
 	{
 		crc = words[1+tmp];
+		has_crc = true;
 	}
 
+	if (words[0] != CBK_PDO)
+		got_smthng = true;
+
+	if (words[0] == CBK_POST)
+		spo_started = true;
+
+	if (words[0] == INTERRUPT_SUC)
+		interrupt_received = true;
+	if (words[0] == CBK_CONFIG)
+		cbk_config = true;
 	if(word_count > (2+tmp))
 		msg_count = (int)(words[2]/64+0.5f);
 	else
@@ -590,7 +603,7 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
 	if(itr == msgs.end())
 		throw std::exception((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
-	has_data = ((words[0]==CMD_DONE)&&(word_count > (1+tmp)));
+	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(word_count > (1+tmp))));
 	error = (itr->first & 0x8000) != 0;
 	m = itr->second;
 	command_flag = false;

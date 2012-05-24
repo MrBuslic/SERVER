@@ -223,7 +223,7 @@ int MApplication::AVTO_SINXR(QString PK)
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRDModule>().vch_autosync(PK);
+		res = SKPRDModule::Instance().vch_autosync(PK);
 	}
 	catch(std::exception& err)
 	{

@@ -739,14 +739,25 @@ int MApplication::KONTROL_ZAPROS(int N)
 	int res = SUCCESS;
 	try
 	{
-		res = getModuleReference<FOIModule>().kont_zapros(N);
+		if (RAZRESHIT_PRERYV(QVariantList() << 8) != SUCCESS)
+		{
+			toProtocol("Не удалось установить разрешение прерывания");
+			return LOGIC_ERROR;
+		}
+		res = SFOIModule::Instance().kont_zapros(N);
+		if (RAZRESHIT_PRERYV(QVariantList()) != SUCCESS)
+		{
+			toProtocol("Не удалось снять разрешение прерывания");
+			return LOGIC_ERROR;
+		}
+
 	}
 	catch(std::exception& err)
 	{
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
-	return res;
+	return res ? SUCCESS : LOGIC_ERROR;
 };
 
 int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T) {return LOGIC_ERROR;}

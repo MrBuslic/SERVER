@@ -33,14 +33,15 @@ public:
 	*
 	*/
 	void set_channels(const QList<int>& chan_list, int n = 0);
+	void set_channels(int _chan, int n =0);
 	/*!
 	*	\brief Устанавливает значения заданной группы каналов для заданного такта, не затрагивая остальные
 	*
 	*
 	*/
 	void add_channels(const QList<int>& chan_list, int start_chan, int end_chan, int n = 0);
-	void set_channels(VERY_LONG chans, int n = 0);
-	void add_channels(VERY_LONG chans, int n = 0);
+	void set_channels_mask(VERY_LONG chans, int n = 0);
+	void add_channels_mask(VERY_LONG chans, int n = 0);
 	void clear_channels()
 	{
 		std::fill(chan_data.get(), chan_data.get()+max_periods, pos?0:mask);
