@@ -148,12 +148,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 #endif
-		addDepModule<CBKModule>();
-		addDepModule<KPRDModule>();
-		addDepModule<KPRMModule>();
-		addDepModule<GSCHModule>();
-		addDepModule<LKAModule>();
-		addDepModule<STUFFModule>();
+		addModule<KPRDModule>(false);
+		addModule<KPRMModule>(false);
+		addModule<GSCHModule>(false);
+		addModule<STUFFModule>(false);
 	}
 	catch (std::exception& err)
 	{
@@ -242,8 +240,9 @@ void MApplication::SetDepModules(QVariantList modules)
 	/*
 	 * modules: список модулей
 	 * формат:  
-	 *
-	 *
+	 * 
+	 * [имя модуля с несколькими устройствами][[имя устройства, привязка]]
+	 например: [RS422][[VXI::8::INSTR , ЦБК] [VXI::9::INSTR , ЛКА 14Р732] [VXI::10::INSTR , ЛКА 14Р733]]
 	 */
 	for (QVariantList::iterator mod_itr = modules.begin(); mod_itr != modules.end(); ++mod_itr)
 	{	
@@ -254,12 +253,16 @@ void MApplication::SetDepModules(QVariantList modules)
 		QVariantList mod_dep_list = mod_itr->toList().at(1).toList();//получаем список выбранных зависимостей
 		if (mod_dep_list.isEmpty())
 			continue;
+
 		for(QVariantList::iterator dep_itr = mod_dep_list.begin(); dep_itr != mod_dep_list.end(); ++dep_itr)
 		{
 			if (!itr->second->queryModules().contains(dep_itr->toStringList().at(0)))
 				continue;
+
 			QStringList option_items = dep_itr->toStringList().at(1).split(",", QString::SkipEmptyParts);//Список в строке, т.к. одно устройство крейта может быть присоединено к нескольким устройствам БКУПИ
-			for (MODULE_LIST::iterator opt_dep_itr = dep_list.begin(); opt_dep_itr != dep_list.end(); ++opt_dep_itr)//Ищем в модулях проставленную зависимость
+			
+			
+			for (MODULE_LIST::iterator opt_dep_itr = lst_modules.begin(); opt_dep_itr != lst_modules.end(); ++opt_dep_itr)//Ищем в модулях проставленную зависимость
 			{
 				std::string mod_name = opt_dep_itr->first;
 				if (option_items.contains(opt_dep_itr->first.c_str()))//если зависимость идет на весь модуль, то сразу передаем ее
@@ -318,13 +321,14 @@ QVariantList MApplication::QueryTestList()
 
 	for(; itr != lst_modules.end(); itr++)
 	{
+		if (!itr->second->getTestShow())
+			continue;
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		//if(itr->second->queryFullList().isEmpty())
 		//	continue;
 		tmp_lst.push_back(QVariant(itr->second->queryFullList()));
 		tmp_lst.push_back(QVariant(itr->second->dep_list));
-
 		v_list.push_back(tmp_lst);
 	}
 

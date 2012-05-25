@@ -49,6 +49,7 @@ private:
 	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
 
 	OmnibusKPI omnibusKPI;
+	unsigned int schbk;
 public:
 	KPI_SYNC_CODE getKPI_SYNC_code(const QString& SOM) const
 	{
@@ -78,7 +79,6 @@ public:
 	bool set_kprd_freq(int code_0, int code_1, int code_p);
 	bool set_kpi_freq(QString _freq);
 	bool set_kpi_length(QString _length);
-
 	void set_nr(unsigned char _nr)
 	{
 		(**this)->kpi.nr = _nr;
@@ -118,5 +118,7 @@ public:
 	bool vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	int getPUPS();
 	QVariantList getKPI();
-	int getSCHBK();
+	unsigned int getSCHBK();
+	void setSCHBK(unsigned int _schbk);
 };
+SINGLETON_DEF(KPRDModule);

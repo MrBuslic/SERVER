@@ -4,7 +4,7 @@
 enum KPI_MSGS
 {
 	PUPS = 0x0011,
-	SCHBK = 0x0012,
+	SCHBK = 0x0007,
 	KPI = 0x0013
 };
 
@@ -14,6 +14,7 @@ public:
 	KPIMonitor()
 	{
 		msgs = boost::assign::map_list_of	
+			(0x0007, "СЧБК выдано")
 			(0x800B, "Ошибка записи 14Р732")
 			(0x800C, "Ошибка записи квитанций")
 			(0x000D, "Ошибка состояния ВЧМ 14Р732")
@@ -34,7 +35,12 @@ public:
 		if(itr == msgs.end())
 			throw std::exception((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
 		if (words[0] == PUPS)
+		{
 			pups_flag = true;
+			if (word_count < 2)
+				throw std::exception("Не передан ПУПС");
+			pups = words[1];
+		}
 		if (words[0] == KPI)
 			kpi_flag = true;
 		if (words[0] == SCHBK)
@@ -42,6 +48,8 @@ public:
 
 		error = (itr->first & 0x8000) != 0;
 		m = itr->second;
+		if (error)
+			err_list << m;
 		if(word_count > 1)
 		{
 			crc = words[1];
@@ -74,6 +82,8 @@ public:
 		pups_flag = false;
 		kpi_flag = false;
 		schbk_flag = false;
+		pups = -1;
+		err_list.clear();
 	}
 	bool data_expected()
 	{
@@ -82,6 +92,10 @@ public:
 	bool has_error()
 	{
 		return error;
+	}
+	int get_pups()
+	{
+		return pups;
 	}
 	QString form_error(const QVariantList& data, unsigned short data_crc)
 	{
@@ -100,6 +114,7 @@ public:
 
 		return msg;
 	}
+	QStringList err_list;
 private:
 	typedef std::map<unsigned short, QString > VERDATA;
 	VERDATA msgs;
@@ -109,6 +124,7 @@ private:
 	bool schbk_flag;
 	bool has_data;
 	bool error;
+	int pups;
 	unsigned short crc;
 
 	QList<unsigned short> expected_vals;

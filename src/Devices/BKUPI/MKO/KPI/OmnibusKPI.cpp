@@ -51,19 +51,9 @@ bool OmnibusKPI::waitKPI(int timeout)
 			{
 				kpi = readSubaddrKPI(OMNIBUSModuleDevice::R732_RESP_DATA);
 			}
-			if(kpi_mon->getPUPSReceived()&&kpi_mon->data_expected())
+			if(kpi_mon->getPUPSReceived())
 			{
-				pups = readSubaddrKPI(OMNIBUSModuleDevice::R732_RESP_DATA)[0].toInt();
-			}
-			if(kpi_mon->getSCHBKReceived()&&kpi_mon->data_expected())
-			{
-				schbk = readSubaddrKPI(OMNIBUSModuleDevice::SCHBK)[0].toInt();
-				/*
-				boost::scoped_array<BYTE> tmp_arr(new BYTE[tmp.count()]);
-				for (int i = 0; i< tmp.count(); i++)
-					tmp_arr[i] = tmp.at(i).toInt();
-				*/
-				///PrepareSCHBK(tmp_arr.get());
+				pups = kpi_mon->get_pups();
 			}
 		}
 		QApplication::processEvents();
@@ -74,9 +64,11 @@ bool OmnibusKPI::waitKPI(int timeout)
 			break;
 		}
 	}
-	bool success_flag = (kpi_mon->getPUPSReceived())|(kpi_mon->getKPIReceived())|(kpi_mon->getSCHBKReceived());
-	if (!success_flag)
-		throw std::exception("Нет сообщений от ЦБК");
+	bool success_flag = kpi_mon->getPUPSReceived()|kpi_mon->getKPIReceived()|kpi_mon->err_list.isEmpty();
+	for (int i = 0; i<kpi_mon->err_list.count(); i++)
+		SSignalClass::Instance().toProtocol(kpi_mon->err_list.at(i));
+	if (!kpi_mon->getPUPSReceived())
+		throw std::exception("ПУПС не получен");
 	return success_flag;
 
 }

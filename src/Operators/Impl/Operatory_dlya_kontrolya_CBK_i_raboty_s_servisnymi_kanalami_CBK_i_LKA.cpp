@@ -126,7 +126,19 @@ int MApplication::ZAMENA_VM_MKO(QString IMYA)
 
 int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO)
 {
-	return NOT_IMPLEMENTED;
+	bool res;
+	try
+	{
+		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+		res = (*tmp_handler)->wait_for_messages(PADR, SKOLKO, false, KOD);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+
+	return res?SUCCESS:LOGIC_ERROR;
 }
 
 int MApplication::POLUCHIT_KONFIG_CBK()

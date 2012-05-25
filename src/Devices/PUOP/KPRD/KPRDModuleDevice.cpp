@@ -227,7 +227,7 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 }
 void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 {
-	CreateZKPI((BYTE*)&_word, 2, 0, 0, kpi.nk, kpi.sync);
+	CreateZKPI((BYTE*)&_word, 1, 0, 0, kpi.nk, kpi.sync);
 	if(_si)
 		FirstZKPI(kpi.sync);
 

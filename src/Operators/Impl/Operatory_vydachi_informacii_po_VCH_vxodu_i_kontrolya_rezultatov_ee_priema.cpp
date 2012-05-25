@@ -244,7 +244,8 @@ int MApplication::PEREDAT_PK1()
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRDModule>().vch_sync("ПК1");
+		getModuleReference<KPRDModule>().vch_sync("ПК1");
+		res = (SKPRDModule::Instance().getPUPS() == 1);
 	}
 	catch(std::exception& err)
 	{
@@ -264,7 +265,8 @@ int MApplication::PEREDAT_PK2()
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRDModule>().vch_sync("ПК2");
+		getModuleReference<KPRDModule>().vch_sync("ПК2");
+		res = (SKPRDModule::Instance().getPUPS() == 2);
 	}
 	catch(std::exception& err)
 	{

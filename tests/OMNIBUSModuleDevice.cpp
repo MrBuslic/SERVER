@@ -92,6 +92,11 @@ bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)
 	return true;
 }
 
+bool OMNIBUSModuleDevice::wait_for_messages(int sub_adr, int wait_time, bool only_errors, int _code)
+{
+	return true;
+}
+
 bool OMNIBUSModuleDevice::waitSPO(CHANNELS chan)
 {
 	return true;

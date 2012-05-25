@@ -2,16 +2,9 @@
 
 OmnibusKPI::OmnibusKPI()
 {
-	omnibus_handler = (*SOMNIBUSModule::Instance());
 }
 void OmnibusKPI::clearMsgsKpi()
 {
-	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent(omnibus_handler->getSourceChannel());
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-	abonent->clear_msg_list(OMNIBUSModuleDevice::R732_RESP);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::R732_RESP_DATA);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::SCHBK);
 }
 QVariantList OmnibusKPI::readSubaddrKPI(int subaddr)
 {

@@ -72,6 +72,10 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 	(**this)->vch_sync(com_chan_mnem);
 
 	omnibusKPI.waitKPI();
+	if ((com_chan_mnem == "ПК2") && (omnibusKPI.getSCHBKReceived()))
+	{
+		PrepareSCHBK((BYTE*)(&schbk));
+	}
 	return true;
 }
 
@@ -133,9 +137,14 @@ QVariantList KPRDModule::getKPI()
 	return omnibusKPI.getKPI();
 }
 
-int KPRDModule::getSCHBK()
+unsigned int KPRDModule::getSCHBK()
 {
-	return omnibusKPI.getSCHBK();
+	return schbk;
+}
+
+void KPRDModule::setSCHBK(unsigned int _schbk)
+{
+	schbk = _schbk;
 }
 void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE *SCHBK)
 {
@@ -151,8 +160,7 @@ void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE *SCHBK)
 
 	if (omnibusKPI.getSCHBKReceived())
 	{
-		int tmp = omnibusKPI.getSCHBK();
-		SCHBK = (BYTE*)(&tmp);
+		SCHBK = (BYTE*)(&schbk);
 	}
 }
 WORD SendMessageKPI

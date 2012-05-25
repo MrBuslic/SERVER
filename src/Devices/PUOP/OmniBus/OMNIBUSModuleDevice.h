@@ -28,7 +28,33 @@ class MApplication;
 
 class Waiter : public Listener
 {
-
+public:
+	Waiter(){}
+	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words);
+	bool getGotSmthng()
+	{
+		return got_smthng;
+	}
+	void clearGotSmthng()
+	{
+		got_smthng = false;
+	}
+	bool getHasError()
+	{
+		return has_error;
+	}
+	void clearHasError()
+	{
+		has_error = false;
+	}
+	void setCode(int _code)
+	{
+		code = _code;
+	}
+private:
+	bool got_smthng;
+	bool has_error;
+	int code;
 };
 
 //Verifyer должен знать <код ответа, "Сообщение о приеме", "количество СД, которые надо прочитать из 5па"
@@ -283,7 +309,7 @@ public:
 	bool SendKsSdTPO(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
 
 
-	bool wait_for_messages(CHANNELS chan, int sub_adr, int timeout = 3000, bool only_errors = false);
+	bool wait_for_messages(int sub_adr, int wait_time = 3000, bool only_errors = false, int _code = -1);
 
 	///Анализ на признак Ф4
 	bool f4_flag(const QString& cmd, F4_COMMAND& f4_code);
@@ -377,6 +403,8 @@ private:
 	QVariantList val;
 
 	QMutex time_mutex;
+
+	boost::shared_ptr<Waiter> waiter;
 public slots:
 	void timer_timeout()
 	{

@@ -746,7 +746,7 @@ int MApplication::KONTROL_ZAPROS(int N)
 			toProtocol("Не удалось установить разрешение прерывания");
 			return LOGIC_ERROR;
 		}
-        getModuleReference<FOIModule>().kont_zapros(N);
+		res = getModuleReference<FOIModule>().kont_zapros(N);
 		if (RAZRESHIT_PRERYV(QVariantList()) != SUCCESS)
 		{
 			toProtocol("Не удалось снять разрешение прерывания");
@@ -1168,11 +1168,11 @@ int MApplication::RAZRESHIT_PRERYV(QVariantList N1)
 	bool res = false;
 	try
 	{
-		int mask = 1;//первое прерывание всегда нужно
+		std::bitset<8> mask = 2;//первое прерывание всегда нужно
 		for (int i = 0; i<N1.count(); i++)
-			mask |= 1 << (N1.at(i).toInt()-1);
+			mask.set(N1.at(i).toInt());
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		res = tmp_handler.send_directive("PRERYV", mask);
+		res = tmp_handler.send_directive("PRERYV", mask.to_ullong());
 	}
 	catch(std::exception& err)
 	{

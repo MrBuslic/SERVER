@@ -316,12 +316,21 @@ public:
 	DEVICE_LIST lst_device;
 	///Список зависимых устройств
 	QStringList dep_list;
-
+	bool getTestShow()
+	{
+		return test_show;
+	}
+	void setTestShow(bool _flag)
+	{
+		test_show = _flag;
+	}
 protected:
 	///Текущие настройки модуля
 	boost::shared_ptr<HWDevice> cur_device;
 	///Текущее сообщение об ошибке
 	QString err_msg;
+	///Вывод в список устройств для тестирования
+	bool test_show;
 };
 
 template <class T>

@@ -141,9 +141,9 @@ class MApplication : public QObject, public Operatory_upravleniya_sredstvami_MKP
 	///Свойство MKO_buf содержит текущий буфер МКО
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
-	Q_PROPERTY(int OS READ get_OS WRITE write_OS)
+	Q_PROPERTY(int prop_OS READ get_OS WRITE write_OS)
 	///Свойство EXCHANGE_FLAG содержит признак достоверности последнего обмена по МКО
-	Q_PROPERTY(bool EXCHANGE_FLAG READ get_exchange_flag WRITE set_exchange_flag)
+	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag WRITE set_exchange_flag)
 	///Свойство Receive_mod содержит имя текущего режима приема МКПА
 	Q_PROPERTY(QString ReceiveMode READ QueryReceiveMode)
 #endif //SECOND_SERVER
@@ -180,14 +180,14 @@ public:
 	 *	\param str - Описатель модуля
 	 */
 	template <class T>
-	T* addModule()
+	T* addModule(bool _show = true)
 	{
 		try
 		{
 			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
 			T* ptr = &Obj::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
-
+			ptr->setTestShow(_show);
 			return ptr;
 		}
 		catch(std::exception&)
@@ -197,32 +197,6 @@ public:
 
 		return NULL;
 	}
-
-	/**
-	 *	\brief Добавление модуля к списку зависимых модулей
-	 *
-	 *	Каждый подлючаемый модуль является синглтоном, поэтому в списке модулей хранится укзатель но глобальный объект
-	 *	\param str - Описатель модуля
-	 */
-	template <class T>
-	T* addDepModule()
-	{
-		try
-		{
-			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
-			T* ptr = &Obj::Instance();
-			dep_list[T::getNamePrefix().toStdString()] = ptr;
-
-			return ptr;
-		}
-		catch(std::exception&)
-		{
-			//todo Куда-нибудь скинуть информацию о провалившемся устройстве
-		}
-
-		return NULL;
-	}
-
 	/**
 	 *	\brief Запрос подтверждения у клиента
 	 *
@@ -829,8 +803,6 @@ private:
 	QTimer keepAliveTimer;
 	///Список модулей
 	MODULE_LIST lst_modules;
-	///Список модулей
-	MODULE_LIST dep_list;
 	//Command_Table command_table;
 	QVariantList data_from_abonent;
 	///Адрес МКПА на шине МКО по умолчанию

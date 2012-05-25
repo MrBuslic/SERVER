@@ -31,36 +31,18 @@ int MApplication::OTKLYUCHIT_IMIT_SP()
 int MApplication::USTANOVIT_SCHBK(int SCHBK) // +
 { 
 	QVariantList dts = QVariantList() << ((SCHBK & 0xFFFF0000) >> 16) << (SCHBK & 0xFFFF);
+	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, dts);
 }; 
 
-int MApplication::SET_DIRECTIVE(int code, QVariantList data, int timeout)
-{
-	try 
-	{
-		auto omnibus_handler = (*SOMNIBUSModule::Instance());
-		OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent(omnibus_handler->getSourceChannel());
-		if(!abonent)
-			throw std::exception("Не настроен режим ОУ МКПА");
-
-		if (!omnibus_handler->sendTPODirective(omnibus_handler->getSelectedChannel(), code, timeout, data))
-			return DRIVER_ERROR;
-	}
-	catch (const std::exception& err)
-	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	};
-	return SUCCESS; 
-};
-
 int MApplication::VKLYUCHIT_IMIT_SCHBK() // +
 { 
-	return SET_DIRECTIVE(0x0013); 
+	return VYDAT_DIR(QVariantList() << 0x0013, QVariantList()); 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_SCHBK() 
 {
-	return SET_DIRECTIVE(0x0016); 
+	return VYDAT_DIR(QVariantList() << 0x0016, QVariantList()); 
 }; 
  
 int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1) 
@@ -94,7 +76,7 @@ int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1)
 			dataWord = dataWord << 2;
 		};
 		
-    	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, QVariantList() << dataWord);
+    	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, QVariantList() << dataWord);
 	}
 	catch(const std::exception& err)
 	{
@@ -105,12 +87,12 @@ int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1)
 
 int MApplication::VKLYUCHIT_IMIT_KVIT() 
 { 
-	return SET_DIRECTIVE(0x0014); 
+	return VYDAT_DIR(QVariantList() << 0x0014, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_KVIT() 
+int MApplication::OTKLYUCHIT_IMIT_KVIT()
 { 
-   	return SET_DIRECTIVE(0x0015); 
+   	return VYDAT_DIR(QVariantList() << 0x0015, QVariantList()); 
 }; 
 
 // TODO: fix in TZ
@@ -118,12 +100,12 @@ int MApplication::USTANOVIT_IMIT_INF_CBK(QVariantList IMYA) { return NOT_IMPLEME
 
 int MApplication::VKLYUCHIT_IMIT_INF_CBK()
 { 
-   	return SET_DIRECTIVE(0x000E); 
+   	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_INF_CBK()
 { 
-   	return SET_DIRECTIVE(0x0011); 
+   	return VYDAT_DIR(QVariantList() << 0x0011, QVariantList()); 
 }; 
 
 /// TEST-1003

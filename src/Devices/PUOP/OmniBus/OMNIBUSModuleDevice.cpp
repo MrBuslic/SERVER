@@ -5,7 +5,7 @@
 
 SINGLETON_DEF(FOIModule);
 
-OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
+OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false), waiter(new Waiter)
 {
 	f4_commands["ИСХ"]		= REINIT;
 	f4_commands["БЛКПРД"]	= BLOCK_TRANSMITTER;
@@ -189,8 +189,9 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 	tmp_ports.push_back(RESPONSE);
 	tmp_ports.push_back(DYN_STOP);
 	//while ( (abonent->read_data(DYN_STOP) == false) && (abonent->read_data(RESPONSE) == false) )
-	while( abonent->read_data(tmp_ports) ==false )
+	while( !getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng() && !getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
 	{
+		abonent->read_data(tmp_ports);
 		QApplication::processEvents();
 
 		if(time_ended)
@@ -349,9 +350,36 @@ bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)
 	return res;
 }
 
-bool wait_for_messages(CHANNELS chan, int sub_adr, int timeout, bool only_errors)
+bool OMNIBUSModuleDevice::wait_for_messages(int sub_adr, int wait_time, bool only_errors, int _code)
 {
-	return false;
+	OMNI_Abonent* abonent = getDefaultAbonent(source_chan);
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	abonent->add_listener(sub_adr, boost::shared_dynamic_cast<Listener, Waiter>(waiter));
+	waiter->clearGotSmthng();
+	waiter->clearHasError();
+	waiter->setCode(_code);
+	abonent->clear_msg_list(sub_adr);
+	time_ended = false;
+	QTimer resp_timeout;
+	connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+	resp_timeout.start(wait_time);
+	while( (only_errors || !waiter->getGotSmthng()) && !waiter->getHasError() )
+	{
+		abonent->read_data(sub_adr);
+		QApplication::processEvents();
+		if(time_ended)
+		{
+			break;
+		}
+	}
+	resp_timeout.stop();
+	bool was_data = waiter->getGotSmthng();
+	if (!only_errors)
+		return was_data;
+	else 
+		return !waiter->getHasError();
 }
 
 bool OMNIBUSModuleDevice::waitSPO(CHANNELS chan)
@@ -607,4 +635,15 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	error = (itr->first & 0x8000) != 0;
 	m = itr->second;
 	command_flag = false;
+}
+
+void Waiter::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
+{
+	if(word_count < 1)
+		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
+	
+	if ((code == -1) || (code))
+		got_smthng = true;
+	has_error = (words[0] & 0x8000) != 0;
+
 }
