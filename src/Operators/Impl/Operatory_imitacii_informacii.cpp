@@ -30,7 +30,7 @@ int MApplication::OTKLYUCHIT_IMIT_SP()
 
 int MApplication::USTANOVIT_SCHBK(int SCHBK) // +
 { 
-	QVariantList dts = QVariantList() << (SCHBK & 0xFFFF0000) << (SCHBK & 0xFFFF);
+	QVariantList dts = QVariantList() << ((SCHBK & 0xFFFF0000) >> 16) << (SCHBK & 0xFFFF);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, dts);
 }; 
 
