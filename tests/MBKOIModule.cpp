@@ -44,3 +44,28 @@ void MBKOIModuleDevice::format_message(const char* msg, int err_code)
 {
 
 }
+
+void MBKOIModuleDevice::setDataLength(int length)
+{
+   
+};
+
+void MBKOIModuleDevice::loadData(const QVariantList& data, int dataOffset)
+{
+   
+};
+
+void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
+{
+    
+};
+
+void MBKOIModuleDevice::setTransChannel(CHANNEL_TRANS_MODE mode)
+{
+    
+};
+
+void MBKOIModuleDevice::configSync(CHANNEL_TRANS_MODE ch1mode, CHANNEL_TRANS_MODE ch2mode, CHANNEL_TRANS_MODE ch3mode)
+{
+    
+};

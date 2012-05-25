@@ -43,7 +43,7 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 	return true;
 }
 
-bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_)
+bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
 {
 	return true;
 }

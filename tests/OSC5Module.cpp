@@ -6,7 +6,7 @@ QList<class QVariant> OSC5Module::test_val = QList<class QVariant>();
 QList<QList<double> > OSC5Module::test_buffers = QList<QList<double> >();
 int OSC5Module::cur_buffer = 0;
 std::bitset<10> OSC5Module::data_ready = 1;
-int OSC5Module::cur_data_ready = -1;
+int OSC5Module::cur_data_ready = 0;
 
 OSC5Module::OSC5Module() : path_to_etalons("../test_etalon_tables.ini")
 {
@@ -50,9 +50,8 @@ buff - Буфер измеренных значений в вольта;
 */
 void OSC5Module::readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff)
 {
-	QList<double> test_buff = test_buffers[cur_buffer];
+	QList<double> test_buff = test_buffers[cur_buffer++];
 	std::copy(test_buff.begin(), test_buff.end(), buff);
-	++cur_buffer;
 }
 
 void OSC5Module::startMeasure()
@@ -67,7 +66,7 @@ void OSC5Module::stopMeasure()
 
 bool OSC5Module::statusReady(int chs)
 {
-	return data_ready[++cur_data_ready];
+	return data_ready[cur_data_ready++];
 }
 
 void OSC5ModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -90,7 +89,7 @@ void OSC5ModuleDevice::deinit()
 
 }
 
-OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, double delay , int count,  double lvl, double min_time)
+OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, double delay , int count,  bool fix_lvls, double min_time)
 {
 	par_map values;
 	/*QFile file("test_big_array.txt");
@@ -125,13 +124,10 @@ OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, doubl
 		values.insert(HIGH_LEVEL, u1);
 
 		double amp = u1 - u0;
-
-		double koef_left = -0.4;//для уровня 0.1
-		double koef_right = 0.4;//для уровня 0.9
 		//6)	Уточнение длительности, определение фронта и среза
-		double middle_lvl = amp/2 + u0; //Уровень_0,5
-		double low_lvl = middle_lvl + koef_left * amp;//Уровень_0,1
-		double high_lvl = middle_lvl + koef_right * amp;//Уровень_0,9
+		double middle_lvl = (fix_lvls) ? amp/2 + u0 : 1.5; //Уровень_0,5
+		double low_lvl = (fix_lvls) ? middle_lvl - 0.4 * amp : 0.7;//Уровень_0,1
+		double high_lvl = (fix_lvls) ? middle_lvl + 0.4 * amp : 2.2;//Уровень_0,9
 
 		int middle_lvl_front = getIndexForLvl((n0 - proc_dr), (n0 + proc_dr), middle_lvl, buff, false);
 		int middle_lvl_tail = getIndexForLvl((middle_lvl_front + proc_dr), (middle_lvl_front + max_dr), middle_lvl, buff);
@@ -195,10 +191,10 @@ int OSC5Module::getModelCode()
 }
 
 //Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.35) KONTR_SINXR_BKOI
-OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name, double lvl)
+OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name)
 {
 	startMeasure();
-	Sleep(measure_delay*1000);
+	Sleep(measure_delay * 1000);
 
 	OSC5Module::par_map calc_values;
 	if(statusReady(channel))
@@ -206,7 +202,7 @@ OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double d
 		ViReal64 t0 = 0;
 		boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
 		readWaveform(channel, &t0, &dt, pulse, buff.get());
-		calc_values = calculateValues(buff.get(), dt, delay, pulse, lvl);	
+		calc_values = calculateValues(buff.get(), dt, delay, pulse, true);	
 	}
 	return calc_values;
 }

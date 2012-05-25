@@ -19,9 +19,155 @@ public:
 		OMNIBUSModuleDevice::err = &omnibus_no_error;
 	}
 private slots:
+	void KONTROL_SP_test()
+	{
+		int res = SUCCESS;
+	/*	qDebug("POKAZAT_KADR #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "ВТФ";
+		res = appobject.KONTROL_SP(0, 0, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #2 testing");//Проверка на превышение допустимого числа кадров(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_SP(10000, 0, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #3 testing");//Проверка на неправильное количество данных эталонов
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_SP(17, 0, QVariantList() << 0xAD << 0xDF);
+		QVERIFY(res == LOGIC_ERROR);*/
+
+		qDebug("POKAZAT_KADR #4 testing");//Проверка на неправильное количество данных эталонов
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SPEC_INF;
+		QVariantList etalons;
+		for(int i = 0; i < 32; ++i)
+			etalons.push_back(i % 6);
+		res = appobject.KONTROL_SP(17, 0, etalons);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #5 testing");//Проверка на правильность данных
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SPEC_INF;
+		etalons.clear();
+		for(int i = 0; i < 32; ++i)
+			etalons.push_back(i);
+		res = appobject.KONTROL_SP(17, 0, etalons);
+		QVERIFY(res == SUCCESS);
+	}
+	void POKAZAT_KADR_test()
+	{
+		int res = SUCCESS;
+		qDebug("POKAZAT_KADR #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "TEST";
+		res = appobject.POKAZAT_KADR(0, 0, 0);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #2 testing");//Проверка на превышение допустимого числа кадров(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		res = appobject.POKAZAT_KADR(10000, 0, 0);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #3 testing");//Проверка на недопустимые номер строки(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		res = appobject.POKAZAT_KADR(10, 0, 1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #4 testing");//Проверка на недопустимые номер байта(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		res = appobject.POKAZAT_KADR(10, 5, 9999);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #5 testing");//Проверка на недопустимые номер байта(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SHOW_KADR;
+		res = appobject.POKAZAT_KADR(10, 5, 2);
+		QVERIFY(res == SUCCESS);
+
+	}
+	void PRINYAT_VCH_test()
+	{
+		int res = SUCCESS;
+		qDebug("REZHIM_KONTR_KADRA #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "TEST";
+		res = appobject.PRINYAT_VCH(0);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		qDebug("REZHIM_KONTR_KADRA #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ8";
+		res = appobject.PRINYAT_VCH(100000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("REZHIM_KONTR_KADRA #3 testing");//Проверка на отсутствие информации в режиме ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 0;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("REZHIM_KONTR_KADRA #4 testing");//Проверка на отсутствие информации в режимах отличных от ПИ8
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 0;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на отсутствие начала одного из кадров в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #5 testing");
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 8;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_START_FRAME;
+		res = appobject.PRINYAT_VCH(5);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		//Проверка на неожиданное начало кадра в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #6 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::UNXPECTED_FRAME_START;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на потерю начала следующего кадра в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #7 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_NEXT_FRAME;
+		res = appobject.PRINYAT_VCH(5);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на неожиданный конец массива данных в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #8 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::UNXPECTED_ARRAY_END;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		//Проверка на правильную работу
+		qDebug("REZHIM_KONTR_KADRA #9 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_FRAME_ERROR;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == SUCCESS);
+	}
 	void KONTR_SINXR_BKOI_test()
 	{
-		int res = 0;
+		/*int res = 0;
 		qDebug("KONTR_SINXR_BKOI #1 testing");//Проверка на правильности обработки результата оператора чтения ОКов
 		OMNIBUSModuleDevice::test_val.clear();
 
@@ -57,7 +203,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0x0;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);*/
@@ -76,7 +222,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0x1;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);*/
@@ -94,7 +240,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0x1;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);*/
@@ -105,7 +251,7 @@ private slots:
 		отрицательный результат сравнения СИ и СИ + ТИ(задержка фронта) 
 		не готовность КИ и СР 
 		(зависимости на ТИ проходят)*/
-		qDebug("KONTR_SINXR_BKOI #8 testing");
+		/*qDebug("KONTR_SINXR_BKOI #8 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -116,7 +262,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0x3;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -126,7 +272,7 @@ private slots:
 		норма: ТИ и СИ 
 		отрицательный результат сравнения СИ + ТИ(задержка фронта) 
 		не готовность КИ и СР */
-		qDebug("KONTR_SINXR_BKOI #9 testing");
+		/*qDebug("KONTR_SINXR_BKOI #9 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -137,7 +283,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -145,7 +291,7 @@ private slots:
 		/*Проверка:
 		норма: ТИ,СИ, СИ + ТИ(задержка фронта) 
 		не готовность КИ и СР */
-		qDebug("KONTR_SINXR_BKOI #10 testing");
+		/*qDebug("KONTR_SINXR_BKOI #10 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -165,7 +311,7 @@ private slots:
 		готовность КИ
 		отрицательный результат сравнения КИ и КИ + ТИ(задержка фронта), КИ + СИ
 		не готовность СР */
-		qDebug("KONTR_SINXR_BKOI #11 testing");
+		/*qDebug("KONTR_SINXR_BKOI #11 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -178,7 +324,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -187,7 +333,7 @@ private slots:
 		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ
 		отрицательный результат сравнения КИ + ТИ(задержка фронта), КИ + СИ
 		не готовность СР*/
-		qDebug("KONTR_SINXR_BKOI #12 testing");
+		/*qDebug("KONTR_SINXR_BKOI #12 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -200,7 +346,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -209,7 +355,7 @@ private slots:
 		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта)
 		отрицательный результат сравнения КИ + СИ
 		не готовность СР */
-		qDebug("KONTR_SINXR_BKOI #13 testing");
+		/*qDebug("KONTR_SINXR_BKOI #13 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -231,7 +377,7 @@ private slots:
 		отрицательный результат сравнения КИ + ТИ(задержка фронта)
 		не готовность СР */
 
-		qDebug("KONTR_SINXR_BKOI #14 testing");
+		/*qDebug("KONTR_SINXR_BKOI #14 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -244,7 +390,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -253,7 +399,7 @@ private slots:
 		норма: ТИ,СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта), КИ + СИ
 		не готовность СР */
 
-		qDebug("KONTR_SINXR_BKOI #15 testing");
+		/*qDebug("KONTR_SINXR_BKOI #15 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -266,7 +412,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -276,7 +422,7 @@ private slots:
 		готовность СР 
 		отрицательный результат сравнения СР, СР + ТИ(задержка фронта)*/
 
-		qDebug("KONTR_SINXR_BKOI #16 testing");
+		/*qDebug("KONTR_SINXR_BKOI #16 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -289,7 +435,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -298,7 +444,7 @@ private slots:
 		норма: ТИ, СИ, СИ + ТИ(задержка фронта), КИ, КИ + ТИ(задержка фронта), КИ + СИ, CР 
 		отрицательный результат сравнения СР + ТИ(задержка фронта)*/
 
-		qDebug("KONTR_SINXR_BKOI #17 testing");
+		/*qDebug("KONTR_SINXR_BKOI #17 testing");
 		OSC5Module::test_buffers.clear();
 		OSC5Module::cur_buffer = 0;
 
@@ -311,7 +457,7 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
@@ -336,10 +482,10 @@ private slots:
 		OMNIBUSModuleDevice::test_val.clear();
 		OMNIBUSModuleDevice::test_val << 0x000A;
 		
-		OSC5Module::cur_data_ready = -1;
+		OSC5Module::cur_data_ready = 0;
 		OSC5Module::data_ready = 0xFF;
 		res = appobject.KONTR_SINXR_BKOI(1);
-		QVERIFY(res == LOGIC_ERROR);
+		QVERIFY(res == LOGIC_ERROR);*/
 
 	}
 	void KONTROL_GSCH_14R733_test()
