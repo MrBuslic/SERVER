@@ -109,9 +109,9 @@ public:
 	void readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff);
 	bool statusReady(int chs);
 	//Алгоритм расчета параметров импульсов 
-	par_map calculateValues(ViPReal64 buff, double dt, double wait_time , int count,  double lvl, double min_time = 1e-6);
+	par_map calculateValues(ViPReal64 buff, double dt, double wait_time , int count,  bool fix_lvls = false, double min_time = 1e-6);
 	static int getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater = true);
-	OSC5Module::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name, double lvl);
+	OSC5Module::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name);
 	QString compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width = true, double dt = 0.0, bool need_clock_time = false);
 	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise=true);
 	const QString path_to_etalons;

@@ -32,10 +32,10 @@ void MKPRMModuleDevice::createParamTable()
 	params_mode_map.insert("ПИ8_БРТК", pi8_list);
 
 	//Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов////////////////////////////////////////////////
-	params.insert(params.begin(), MAP_KPRM_PARAMS::value_type("ПИ15",     KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8)));
-	params.insert(params.begin(), MAP_KPRM_PARAMS::value_type("ПИ8",      KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e)));
-	params.insert(params.begin(), MAP_KPRM_PARAMS::value_type("ПИ8_БРТК", KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e)));
-	params.insert(params.begin(), MAP_KPRM_PARAMS::value_type("ВТФ",      KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd)));
+	params["ПИ15"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
+	params["ПИ8"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
+	params["ПИ8_БРТК"] = KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
+	params["ВТФ"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 
@@ -73,6 +73,16 @@ bool MKPRMModule::selfTest(const QString& device)
 		res = false;
 	}
 	return res;
+}
+
+MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
+{
+	return receive_frames;
+}
+
+MKPRMModuleDevice::KPRM_PARAMS MKPRMModuleDevice::getKPRMParams(QString _mode)
+{
+	return params[mode];
 }
 
 void MKPRMModuleDevice::inputeType(int type)
@@ -121,32 +131,37 @@ void MKPRMModuleDevice::reset()
 bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)
 {
 	ViInt32 ready_data_count = 0;
-	ViInt32 str_count =0;
+	ViInt32 str_count = 0;
 	int stat = unmkprm_num_ready_data (this->handler, &ready_data_count, &str_count);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка остановки запущенного процесса приема %i (%s)", stat);
 	return (need_data == ready_data_count);
 }
-void MKPRMModuleDevice::readStrBlock(int start_str, int str_count, ViPInt8 data, ViPInt8 mask)
+void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_count, unsigned char* data, unsigned char* mask)
 {
-	int stat = unmkprm_read_str_block(this->handler, start_str, str_count, data,mask, VI_NULL);
+	boost::shared_array<ViInt8> tmp_data(new ViInt8(size));
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8(size));
+
+	int stat = unmkprm_read_str_block(this->handler, start_str, str_count, tmp_data.get(), tmp_mask.get(), VI_NULL);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка чтения блока строк %i (%s)", stat);
+	
+	std::copy(tmp_data.get(), tmp_data.get() + size, data);
+	std::copy(tmp_mask.get(), tmp_mask.get() + size, data);
 }
-void MKPRMModuleDevice::readPacket(ViInt32 size, ViPInt8 data, ViPInt8 mask/*, ViPInt32 data_read, ViPInt32 str_count*/)
+void MKPRMModuleDevice::readPacket(ViInt32 size, unsigned char* data, unsigned char* mask/*, ViPInt32 data_read, ViPInt32 str_count*/)
 {
 	ViInt32 data_read = 0;
 	ViInt32 str_count = 0;
-	int stat = unmkprm_read_packet(this->handler, size, data, mask, &data_read, &str_count);
+	boost::shared_array<ViInt8> tmp_data(new ViInt8(size));
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8(size));
+
+	int stat = unmkprm_read_packet(this->handler, size, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
-}
 
-void MKPRMModuleDevice::readStrPacket(ViInt32 count, ViPInt8 data, ViPInt8 mask, ViPInt32 str_read)
-{
-	int stat = unmkprm_read_str_packet(this->handler, count, data, mask, str_read);
-	if(stat)
-		format_message("Мезонин КПРМ: Ошибка чтения пакета строк %i (%s)", stat);
+	std::copy(tmp_data.get(), tmp_data.get() + size, data);
+	std::copy(tmp_mask.get(), tmp_mask.get() + size, data);
 }
 
 void MKPRMModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -173,22 +188,26 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 		format_message("Мезонин КПРМ: Ошибка выделения памяти носителю %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const ViPInt8 data, QStringList& msg)
+void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const BYTE* data, QStringList& msg)
 {
 	receive_frames_count = 0;
 	receive_frames.clear();
-	int frame_start = 0;
-	readFrames(size, N, frame_start, data, msg);
+	readFrames(size, N, 0, data, msg);
 }
 
-void MKPRMModuleDevice::readFrames(const int& size, const int& N, int& frame_start, const ViPInt8 data, QStringList& msg)
+void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg)
 {
 	QList<int> par_rez = get_mode_params();
 	
-	int st_vals[] = {0xFF, 0xFF};
-	frame_start = std::search(data + frame_start, data + size, st_vals, st_vals + 2) - data;
+	for(frame_start; frame_start < size - 1; ++frame_start)
+	{
+		if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
+			break;
+	}
+	if((frame_start +  par_rez[0] * (par_rez[1] + 3)) > size)
+		return msg.push_back(QString("Неожиданный конец массива. Принято %1 достоверных кадров из N%2").arg(receive_frames_count).arg(N));
 
-	if(frame_start == size)
+	if(frame_start >= (size - 1))
 		return msg.push_back(QString("Не удалось найти начало кадра. %1")
 			.arg(receive_frames_count ? QString("Принято %1 кадров из %2").arg(receive_frames_count).arg(N) : ""));
 
@@ -215,13 +234,19 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int& frame_sta
 			if((data[str_start + par_rez[1] + 2] == 0xFF) && (data[str_start + par_rez[1] + 3] == 0xFF))
 			{
 				++receive_frames_count;
+
 				/////////Добавление_в_массив3//////
-				for(int j = 1; j <= par_rez[0]; ++j)
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
 				{
-					for(int k = 1; k <= par_rez[1]; ++k)
-						receive_frames[receive_frames_count][j][k] = data[++frame_start];
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+						n_str.push_back(data[frame_start++]);
+
 					frame_start += 2;
+					n_frame.push_back(n_str);
 				}
+				receive_frames.push_back(n_frame);
 				////////////////////////////////////
 				frame_start = str_start + par_rez[1] + 2;
 			}
@@ -229,6 +254,7 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int& frame_sta
 			{
 				msg.push_back("Не найден импульс начала нового кадра!");
 				frame_start = str_start + par_rez[1] + 2;
+			
 				need_recurse = true;
 				break;
 			}
@@ -238,7 +264,6 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int& frame_sta
 		readFrames(size, N, frame_start, data, msg);
 }
 
-
 void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
 {
 	if((par_rez_num != 12) || (par_rez_num != 13))
@@ -246,12 +271,12 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 
 	unsigned short tmp_val = (par_rez_num == 12) ? 2 : 0;
 	
-	ViInt8 val = receive_frames[frame][str][params_mode_map[mode][par_rez_num]];
+	BYTE val = receive_frames[frame][str][params_mode_map[mode][par_rez_num]];
 
 	if((val == 0x0F) || (val == 0xF0))
 	{
 		local_array.insert(words, (local_array[words] << 2) + (val == 0x0F) ? tmp_val : tmp_val + 1);
-		cur_fill_bits  +=2;
+		cur_fill_bits += 2;
 
 		if(cur_fill_bits == 16)
 		{

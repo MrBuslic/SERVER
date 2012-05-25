@@ -143,46 +143,45 @@ void OSC5ModuleDevice::deinit()
 	unmosc5_close(handler);
 }
 
-OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, double delay , int count,  double lvl, double min_time)
+OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, double delay , int count,  bool fix_lvls, double min_time)
 {
 	par_map values;
-
+	/*QFile file("test_big_array.txt");
+    file.open(QIODevice::Text | QIODevice::WriteOnly);
+    QTextStream out(&file);
+	for(int i = 100 ; i < 2000; ++i)
+	{
+		out << QString("\n %1: %2").arg(i).arg(buff[i]);
+	}
+	file.close();*/
 	try
 	{
 		int wait_pulse = (int)(delay/dt);//количество дискретов предшествующее синхрособытию
 		int min_dr = (int)(min_time/dt); //Минимальная длительность импульса выбрано для удобства
 		int proc_dr = (int)(5e-7/dt); //считается, что при уходе на 0,5 мкс от точки синхронизации или \
 										от вычисленной точки середины спада все переходные процессы закончились. \
-										До уточнения берем удвоенную!
+										До уточнения берем удвоенную (Не берем))!
 		int max_dr = (int)((6e-6)/dt); //для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
 
-		double u0 = meanValue(0, (wait_pulse - 2*proc_dr), buff);//1)	Определение уровня логического нуля
+		double u0 = meanValue(0, (wait_pulse - /*2**/proc_dr), buff);//1)	Определение уровня логического нуля
 		values.insert(ZERO_LEVEL, u0);
 
-		double u1_vln = meanValue((wait_pulse + 2*proc_dr),(wait_pulse + 2*proc_dr + min_dr), buff);//2)Оценка уровня логической единицы
+		double u1_vln = meanValue((wait_pulse + /*2**/proc_dr),(wait_pulse + /*2**/proc_dr + min_dr), buff);//2)Оценка уровня логической единицы
 		//double amp_vln = u1_vln - u0; //3)	Оценка амплитуды
 		double first_lvl_vln = u1_vln/2 + u0/2;	//4)	Начальная оценка длительности
 
-		int n0 = getIndexForLvl((wait_pulse - 2*proc_dr),(wait_pulse + 2*proc_dr), first_lvl_vln, buff, false);
-		int n1 = getIndexForLvl((n0 + 2*proc_dr),(n0 + max_dr), first_lvl_vln, buff);//беру с запасом
+		int n0 = getIndexForLvl((wait_pulse - /*2**/proc_dr),(wait_pulse + /*2**/proc_dr), first_lvl_vln, buff, false);
+		int n1 = getIndexForLvl((n0 + /*2**/proc_dr),(n0 + max_dr), first_lvl_vln, buff);//беру с запасом
 		//int duration = n1 - n0; //оценка длительности в дискретах по уровню
 
 		double u1 = meanValue((n0 + proc_dr),(n1 - proc_dr),buff);//5) Уточнение уровня логической единицы и уточнение амплитуды
 		values.insert(HIGH_LEVEL, u1);
 
 		double amp = u1 - u0;
-
-		double koef_left = -0.4;//для уровня 0.1
-		double koef_right = 0.4;//для уровня 0.9
-		if(lvl == 1.5)
-		{
-			koef_left = -0.8; //для уровня 0.7
-			koef_right = 0.7; //для уровня 2.2
-		}
 		//6)	Уточнение длительности, определение фронта и среза
-		double middle_lvl = amp/2 + u0; //Уровень_0,5
-		double low_lvl = middle_lvl + koef_left * amp;//Уровень_0,1
-		double high_lvl = middle_lvl + koef_right * amp;//Уровень_0,9
+		double middle_lvl = (fix_lvls) ? amp/2 + u0 : 1.5; //Уровень_0,5
+		double low_lvl = (fix_lvls) ? middle_lvl - 0.4 * amp : 0.7;//Уровень_0,1
+		double high_lvl = (fix_lvls) ? middle_lvl + 0.4 * amp : 2.2;//Уровень_0,9
 
 		int middle_lvl_front = getIndexForLvl((n0 - proc_dr), (n0 + proc_dr), middle_lvl, buff, false);
 		int middle_lvl_tail = getIndexForLvl((middle_lvl_front + proc_dr), (middle_lvl_front + max_dr), middle_lvl, buff);
@@ -216,6 +215,7 @@ OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, doubl
 	}
 	return values;
 }	
+
 int OSC5Module::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater)
 {
 	int i = bg_ind;
@@ -233,20 +233,30 @@ int OSC5Module::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buf
 
 }
 
-	//Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.33) KONTR_SINXR_BKOI
-OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name, double lvl)
+double OSC5Module::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
 {
-	OSC5Module::par_map calc_values;
+	return (en_ind >= bg_ind) ? std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind)
+							  : std::accumulate(buff + en_ind, buff + bg_ind, 0.0)/(bg_ind - en_ind);
+}
 
+int OSC5Module::getModelCode()
+{
+	return UNMOSC5_MODEL_CODE;
+}
+
+//Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.35) KONTR_SINXR_BKOI
+OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name)
+{
 	startMeasure();
-	Sleep(measure_delay*1000);
+	Sleep(measure_delay * 1000);
+
+	OSC5Module::par_map calc_values;
 	if(statusReady(channel))
 	{
 		ViReal64 t0 = 0;
-		ViPReal64 buff = new ViReal64[pulse];
-		readWaveform(channel, &t0, &dt, pulse, buff);
-		calc_values = calculateValues(buff, dt, delay, pulse, lvl);	
-		delete[] buff;
+		boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
+		readWaveform(channel, &t0, &dt, pulse, buff.get());
+		calc_values = calculateValues(buff.get(), dt, delay, pulse, true);	
 	}
 	return calc_values;
 }
@@ -283,7 +293,7 @@ QString OSC5Module::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32
 
 	/*определить задержку переднего фронта СИ (момент синхронизации) относительно фронта ТИ
 	(ближайший предшествующий отсчет канала 1 с уровнем 1,5 В)*/
-
+	int h = getIndexForLvl(ti_n , 0, lvl, buff.get(), false);
 	double delay = (pulse_n - getIndexForLvl(ti_n , 0, lvl, buff.get(), false)) * dt;
 
 	EtalonsReader::etalon_map tmp_values;
@@ -292,13 +302,5 @@ QString OSC5Module::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32
 	return EtalonsReader(path_to_etalons).compareValuesList(table_name, tmp_values, sub_name, vx);
 }
 
-double OSC5Module::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
-{
-	return (en_ind >= bg_ind) ? std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind)
-							  : std::accumulate(buff + en_ind, buff + bg_ind, 0.0)/(bg_ind - en_ind);
-}
 
-int OSC5Module::getModelCode()
-{
-	return UNMOSC5_MODEL_CODE;
-}
+

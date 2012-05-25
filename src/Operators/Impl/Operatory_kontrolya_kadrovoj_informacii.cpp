@@ -9,20 +9,22 @@ int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
 
-		if((cur_mode != "ПИ8") || (cur_mode != "ПИ15"))
-			throw std::exception("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+			throw QString("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
 		int frame_count = mkprm_dev->getReceiveFramesCount();
 		if(frame_count < N)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(frame_count);
 		
 		QList<int> par_rez = mkprm_dev->get_mode_params();
-		if(B>(par_rez[1] - 15) || (ST > par_rez[0] -4))
-			throw QString("Заданы для обработки недопустимый номера строки и байта");
+		if((ST < 1) || (ST > par_rez[0] - 4))
+			throw QString("Заданы для обработки недопустимый номер строки");
+		if((B < 1) || (B > par_rez[1] - 15))
+			throw QString("Заданы для обработки недопустимый номер байта");
 
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		QString ret_str = QString("Кадр %1 строка %2 байт %3").arg(N).arg(ST).arg(B);
-		QList<QList<ViInt8> > frame_strs = receive_frames[N-1];
+		QList<QList<BYTE> > frame_strs = receive_frames[N-1];
 		for(int i = -1; i < 3; ++i)
 		{
 			ret_str +="\n";
@@ -61,13 +63,13 @@ int MApplication::REZHIM_KONTR_KADRA(QString REZHIM)
 	try
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		mkprm_dev->set_mode(REZHIM);
 		mkprm_dev->stop();
 
 		MKPRMModuleDevice::KPRM_PARAMS cur_vals = mkprm_dev->getKPRMParams(REZHIM);
 
 		mkprm_dev->inputeType(std::get<0>(cur_vals));
 		mkprm_dev->configPSP(std::get<1>(cur_vals), std::get<2>(cur_vals), std::get<3>(cur_vals), std::get<4>(cur_vals));
-		mkprm_dev->set_mode(REZHIM);
 	}
 	catch(std::exception& err)
 	{
@@ -90,15 +92,15 @@ int MApplication::PRINYAT_VCH(int N)
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		const int kadr_size = 32; //длина кадра мезонина – 32 байта
-		typedef std::vector<std::vector<std::vector<ViInt8> > > vextx3;
-		QString cur_mode = mkprm_dev ->get_mode();
+		typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
+		QString cur_mode = mkprm_dev->get_mode();
 		
 		if(REZHIM_KONTR_KADRA(cur_mode) != SUCCESS)
 			throw QString("Параметры КПРМ не заданы.");
 		
-		QList<int> par_rez = mkprm_dev ->get_mode_params();
-		long size = par_rez[0] * (par_rez[1] + 2);
-		long full_size = size * (N + 1);
+		QList<int> par_rez = mkprm_dev->get_mode_params();
+		int size = par_rez[0] * (par_rez[1] + 2);
+		int full_size = size * (N + 1);
 		if(full_size > 32 * 1024 * 1024)
 			throw QString("Превышено допустимое число кадров.");
 
@@ -108,11 +110,12 @@ int MApplication::PRINYAT_VCH(int N)
 			mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
 		else
 			mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
+
 		int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
 		mkprm_dev->start();
-		boost::shared_array<ViInt8> arr1(new ViInt8[full_size]);
+		boost::shared_array<BYTE> arr1(new BYTE[full_size]);
 		vextx3 arr3;
-		//boost::shared_array<ViInt8> mask(new ViInt8[full_size]);//если маска не требуется можно 0
+		//boost::shared_array<BYTE> mask(new BYTE[full_size]);//если маска не требуется можно 0
 		if(cur_mode == "ПИ8")
 		{
 			Sleep(wait_time);
@@ -122,22 +125,23 @@ int MApplication::PRINYAT_VCH(int N)
 				mkprm_dev->stop();
 				throw QString("Нет приема информации контроллером КПРМ");
 			}
-			mkprm_dev->readStrBlock(0, N + 1, arr1.get(), 0/*mask.get()*/);
+			mkprm_dev->readStrBlock(full_size, 0, (N + 1) * par_rez[0], arr1.get(), 0/*mask.get()*/);
 			mkprm_dev->stop();
 		}
 		else
 		{
 			int frame_count = 0;
-			while(frame_count != N + 1)
+			const int interval = 100;
+			while(frame_count < N + 1)
 			{	
-				//ViInt32 str_count=0;
 				int tmp_wait_time = wait_time;
-				while(!mkprm_dev->readyData(size/*, str_count*/) || (tmp_wait_time > 0))
+				//ViInt32 str_count=0;
+				while(!mkprm_dev->readyData(size/*, str_count*/) && (tmp_wait_time > 0))
 				{
-					Sleep(10);//Каждые 10 микросекунд опрашиваю
-					tmp_wait_time = 10;
+					Sleep(interval);//Каждые interval милисекунд опрашиваю
+					tmp_wait_time -= interval;
 				}
-				if(!tmp_wait_time)
+				if(tmp_wait_time <= 0)
 				{				
 					mkprm_dev->stop();
 					throw QString("Нет приема информации контроллером КПРМ %1").arg((frame_count > 0) 
@@ -146,15 +150,16 @@ int MApplication::PRINYAT_VCH(int N)
 				}
 				++frame_count;
 				mkprm_dev->readPacket(size, arr1.get(), 0/*mask.get()*/);
-				mkprm_dev->stop();
 			}
+			mkprm_dev->stop();
 		}
 
 		QStringList msg;
 		mkprm_dev->convertDataToFrames(full_size, N, arr1.get(), msg);
-
-		foreach(QString str, msg)
-			toProtocol(str);
+		
+		if(!msg.isEmpty())
+			foreach(QString str, msg)
+				toProtocol(str);
 
 		(mkprm_dev->getReceiveFramesCount() < N) ? res = LOGIC_ERROR : toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
 
@@ -188,69 +193,41 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
 
-		if((cur_mode != "ПИ8") || (cur_mode != "ПИ15"))
-			throw std::exception("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+		if((cur_mode != "ПИ8") && (cur_mode != "ПИ15"))
+			throw QString("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
 		int frame_count = mkprm_dev->getReceiveFramesCount();
 		if(frame_count < N)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(frame_count);
-	
+		
+		int et_count = ETALON1.count();
+		if(et_count != 32)
+			throw QString("Задано неверное количество элементов массива эталонов %1 вместо 32.").arg(et_count);
+
 		int cur_CHBN = 0;
 		int five_errors_byte = 0;
+		
 		QList<int> par_rez = mkprm_dev->get_mode_params();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		for(int i = 1; i <= receive_frames.count(); ++i)
 			for(int j = par_rez[2]; j < par_rez[2]+ par_rez[3]; ++j)
 				for(int k = par_rez[3]; j < par_rez[3] + par_rez[4]; ++k)
 				{
-					/*unsigned short tmp = 1;
-					unsigned short et = ETALON1[(k - 1) % 31].toUInt();
-					unsigned short val = receive_frames[i - 1][j - 1][k - 1];
-					for(int i = 0; i < 16; ++i)
-					{
-						if((val & tmp) == (tmp & et))
-							++cur_CHBN;
-						tmp <<= 1;
-					}*/
 					std::bitset<16> et = ETALON1[(k - 1) % 31].toInt();
+					int f = receive_frames.count();
+					int s = receive_frames[0].count();
+					int b = receive_frames[0][0].count();
 					std::bitset<16> val = receive_frames[i - 1][j - 1][k - 1];
-					for(int i = 0; i < 16; ++i)
-						if(et[i] == val[j])
-							++cur_CHBN;
-					++five_errors_byte;
-
-					if(five_errors_byte < 6)
-						toProtocol(QString("В кадре %1 в строке %2 в байте %3 несовпадение бит данных 0x%4, 0x%5")
-							.arg(i).arg(j).arg(k).arg(val.to_ulong() , 0, 16).arg(et.to_ulong(), 0, 16)
-						);
-				}
-		/*for(auto itr1 = receive_frames.begin(); itr1 != receive_frames.end(); ++itr1)
-		{
-			auto st_str = itr1->begin() + par_rez[2] - 1;
-			for(auto itr2 = st_str; itr2 != st_str + par_rez[3]; ++itr2)
-			{
-				auto st_byte = itr2->begin() + par_rez[3] -1;
-				for(auto itr3 = st_byte; itr3 != st_byte + par_rez[4]; ++itr3)
-				{
-					unsigned short tmp = 1;
-					int num = itr3 - st_byte;
-					unsigned short et = ETALON1[num % 31].toUInt();
-					for(int i = 0; i < 16; ++i)
+					int tmp = (et ^= val).count();
+					if(!tmp)
 					{
-			
-						if((*itr3 & tmp) == (tmp & et))
-							++cur_CHBN;
-						tmp <<= 1;
-					}
-					++five_errors_byte;
-
-					if(five_errors_byte < 6)
-						toProtocol(QString("В кадре %1 в строке %2 в байте %3 несовпадение бит данных 0x%4, 0x%5")
-									.arg(itr1 - receive_frames.begin() + 1).arg(itr2 - st_str + 2).arg(++num).arg(*itr3 , 0, 16).arg(et, 0, 16)
+						cur_CHBN += tmp;
+						if(five_errors_byte++ < 5)
+							toProtocol(QString("В кадре %1 в строке %2 в байте %3 несовпадение бит данных 0x%4, 0x%5")
+								.arg(i).arg(j).arg(k).arg(val.to_ulong() , 0, 16).arg(et.to_ulong(), 0, 16)
 						);
+					}
 				}
-			}
-		}*/
 		if(cur_CHBN > CHBN)
 			throw QString("Превышено допустимое ЧБН.");
 	}
@@ -281,7 +258,7 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") || (cur_mode != "ПИ8") || (cur_mode != "ВТФ"))
+		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
 			throw QString("Режим приема МКПА не установлен. Контроль невозможен");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -295,7 +272,7 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 
 			int counter = 0, j = 0;
-			QList<ViInt8> vals = receive_frames[frame_n - 1][par_rez[17] - 1];
+			QList<BYTE> vals = receive_frames[frame_n - 1][par_rez[17] - 1];
 			for(int k = par_rez[18] - 1; k < par_rez[18] + par_rez[19]; ++k)
 			{
 				if((vals[k] != 0x0F) || (vals[k] != 0xF0))
@@ -347,7 +324,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") || (cur_mode != "ПИ8") || (cur_mode != "ВТФ"))
+		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
 			throw QString("Режим приема МКПА не установлен.");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -359,7 +336,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 
 		int j = 0;
 		int counter = 0;
-		QList<ViInt8> vals = receive_frames[N - 1][par_rez[17] - 1];
+		QList<BYTE> vals = receive_frames[N - 1][par_rez[17] - 1];
 		for(int k = par_rez[18] - 1; k < par_rez[18] + par_rez[19]; ++k)
 		{
 			if((vals[k] != 0x0F) || (vals[k] != 0xF0))
@@ -376,6 +353,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 		QString ret_str = "Чтение СЧБИ: ";
 		foreach(QVariant val, SCHBI)
 			ret_str += QString("0x%1, ").arg(val.toUInt(), 0, 16);
+
 		toProtocol(ret_str);
 	}
 	catch(QString& err)
@@ -421,7 +399,7 @@ int MApplication::KONTROL_KADR_KVIT(int N)
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") || (cur_mode != "ПИ8") || (cur_mode != "ВТФ"))
+		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
 			throw QString("Режим приема МКПА не установлен. Контроль невозможен");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -495,7 +473,7 @@ int MApplication::KONTROL_DTK(int N)
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") || (cur_mode != "ПИ8") || (cur_mode != "ВТФ"))
+		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
 			throw QString("Режим приема МКПА не установлен. Контроль невозможен");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -507,8 +485,7 @@ int MApplication::KONTROL_DTK(int N)
 		
 		for(int frame_n = 1; frame_n < N; ++frame_n)
 		{
-			
-			QList<ViInt8> vals = receive_frames[frame_n - 1][par_rez[0] - 1];
+			QList<BYTE> vals = receive_frames[frame_n - 1][par_rez[0] - 1];
 			if(!((vals[0] == 0xF0) &&  (vals[1] == 0x0F)))
 				throw QString("Контроль ДТК: номер кадра %1, первый байт %2 второй байт %3").arg(frame_n).arg(vals[0]).arg(vals[1]);
 		}
@@ -540,7 +517,7 @@ int MApplication::KONTROL_KFK(int N, int M)
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") || (cur_mode != "ПИ8") || (cur_mode != "ВТФ"))
+		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
 			throw QString("Режим приема МКПА не установлен. Контроль невозможен");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -555,38 +532,15 @@ int MApplication::KONTROL_KFK(int N, int M)
 		for(int i = 1; i  < N; ++i)
 			for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
 			{
-				foreach(ViInt8 val, receive_frames[i-1][j-1])
-				{
-					std::bitset<8> bit_vals = val;
-					for(int i = 0; i < 8; ++i)
-						if(!bit_vals[i])
-							++cur_CHBN;
-				}
+				foreach(BYTE val, receive_frames[i-1][j-1])
+					cur_CHBN += 8 - std::bitset<8>(val).count();
+
 				if(first_msg && (cur_CHBN > M))
 				{
 					first_msg = false;
 					toProtocol(QString("Превышено допустимое число бит несравнения в кадре %1, строке %2").arg(i).arg(j));
 				}
 			}
-		/*for(auto itr1 = receive_frames.begin(); itr1 != receive_frames.end(); ++itr1)
-		{
-			auto tmp = itr1->begin() + par_rez[14] - 1;
-			for(auto itr2 = tmp; itr2 != tmp + par_rez[15]; ++itr2)
-			{
-				foreach(ViInt8 val, *itr2)
-				{
-					std::bitset<8> bit_vals = val;
-					for(int i = 0; i < 8; ++i)
-						if(!bit_vals[i])
-							++cur_CHBN;
-				}
-				if(first_msg && (cur_CHBN > M))
-				{
-					first_msg = false;
-					toProtocol(QString("Превышено допустимое число бит несравнения в кадре %1, строке %2").arg(itr1 - receive_frames.begin() +1).arg(itr2 - tmp + 2));
-				}
-			}
-		}*/
 	}
 	catch(QString& err) 
 	{

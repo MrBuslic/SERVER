@@ -1220,7 +1220,6 @@ int MApplication::KONTROL_VYX_BRTK()
 		ViReal64 dt		= 200e-9; //Период дискретизации
 		ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
 		ViReal64 ev_lvl	= 1.0; //Уровень запускающего события
-		ViReal64 lvl	= 0.5; //Уровень для расчета
 		const ViInt32 pulse	= 1024; //Количество регистрируемых отсчетов
 		ViReal64 time   = dt*1024; //Время измерения
 		const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
@@ -1238,11 +1237,11 @@ int MApplication::KONTROL_VYX_BRTK()
 		ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
 		ViReal64 buff[pulse];//Массив результатов измерений
 		osc_module.readWaveform(OSC5Module::CH_2, &t0, &dt, pulse, buff);//Чтение данных по второму канала (тактовых импульсов)
-		OSC5Module::par_map calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl);		//Расчет ТИ
+		OSC5Module::par_map calc_values = osc_module.calculateValues(buff, dt, delay, pulse);		//Расчет ТИ
 		double rt_val = calc_values.value(OSC5Module::N_RT).toInt() * dt; //Середина фронта ТИ в мкс
 		
 		osc_module.readWaveform(OSC5Module::CH_1, &t0, &dt, pulse, buff);//Чтение данных по первому канала (импульсов информации)
-		OSC5Module::par_map ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl); 
+		OSC5Module::par_map ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse); 
 		double ev_rt_val = ev_calc_values.value(OSC5Module::N_RT).toInt() * dt; //Середина фронта информации в мкс
 		
 		std::fill(buff, buff + pulse, 0);
@@ -1256,13 +1255,13 @@ int MApplication::KONTROL_VYX_BRTK()
 		Sleep(1000 * time);
 
 		osc_module.readWaveform(OSC5Module::CH_2, &t0, &dt, pulse, buff);
-		calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl);		//Расчет ТИ
+		calc_values = osc_module.calculateValues(buff, dt, delay, pulse);		//Расчет ТИ
 		double rt_val2 = calc_values.value(OSC5Module::N_FT).toInt() * dt; //Середина среза ТИ в мкс
 		
 		std::fill(buff, buff + pulse, 0);
 
 		osc_module.readWaveform(OSC5Module::CH_1, &t0, &dt, pulse, buff);//Чтение данных по первому канала (импульсов информации)
-		ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse, lvl);
+		ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse);
 		double ev_ft_val = ev_calc_values.value(OSC5Module::N_FT).toInt() * dt;//Середина среза информации в мкс
 	
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1336,7 +1335,7 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 		osc_module.setConfigTrigger(false, OSC5Module::CHAN_1, OSC5Module::PULSE_FRONT, ev_lvl);
 		
 		////////////////////////////////////////////////НТИ////////////////////////////////////////////////
-		OSC5Module::par_map nti_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, dt, 0.1, size, "ТИ", ev_lvl);
+		OSC5Module::par_map nti_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, dt, 0.1, size, "ТИ");
 		
 		bool nti = !nti_calc_values.isEmpty();
 
@@ -1362,7 +1361,7 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 		////////////////////////////////////////////////НСИ////////////////////////////////////////////////
 		osc_module.setConfigTrigger(false, OSC5Module::CHAN_2, OSC5Module::PULSE_FRONT, ev_lvl);
 		
-		OSC5Module::par_map nsi_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 1, size, "СИ", ev_lvl);
+		OSC5Module::par_map nsi_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 1, size, "СИ");
 		
 		bool nsi = !nsi_calc_values.isEmpty();
 		if(nsi)
@@ -1393,7 +1392,7 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
 
 		////////////////////////////////////////////////НКИ////////////////////////////////////////////////
-		OSC5Module::par_map nki_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "КИ", ev_lvl);
+		OSC5Module::par_map nki_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "КИ");
 		
 		bool nki = !nki_calc_values.isEmpty();
 		if(nki)
@@ -1426,7 +1425,7 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
 
 		////////////////////////////////////////////////НСР////////////////////////////////////////////////
-		OSC5Module::par_map nsr_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "СР", ev_lvl);
+		OSC5Module::par_map nsr_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "СР");
 		
 		bool nsr = !nsr_calc_values.isEmpty();
 		if(nsr)
@@ -1465,16 +1464,16 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 			}
 		}
 		
-		if(nki && nsi)
+		/*if(nki && nsi)
 		{
 			// 20)подключить КИ к входу 1-го канала ОСЦ5, СИ - второго канала;
 			osc_module.setConfigTrigger(false, OSC5Module::CHAN_1, OSC5Module::PULSE_FRONT, ev_lvl);
 
-			OSC5Module::par_map ch1_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, dt, 5, size, "ОСЦ5", ev_lvl);
+			OSC5Module::par_map ch1_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_1, delay, dt, 5, size, "ОСЦ5");
 
 			if(!nki_calc_values.isEmpty())
 			{
-				OSC5Module::par_map ch2_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 0, size, "ОСЦ5", ev_lvl);
+				OSC5Module::par_map ch2_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 0, size, "ОСЦ5");
 
 				int rt_shift = abs(ch2_calc_values.value(OSC5Module::N_RT).toInt() - ch1_calc_values.value(OSC5Module::N_RT).toInt());
 				int ft_shift = abs(ch2_calc_values.value(OSC5Module::N_FT).toInt() - ch1_calc_values.value(OSC5Module::N_FT).toInt());
@@ -1490,7 +1489,7 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 				res = LOGIC_ERROR;
 				toProtocol("Нет информации с ОСЦ5");
 			}
-		}
+		}*/
 	}
 	catch(QString err)
 	{

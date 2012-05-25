@@ -2,6 +2,9 @@
 #include "hwmodule.h"
 #include <tuple>
 #include <qvector.h>
+#ifdef TEST_ENV
+#include <bitset>
+#endif
 class MKPRM_Err : public std::exception
 {
 public:
@@ -23,9 +26,9 @@ public:
 	{
 		deinit();
 	}
-	typedef QList< QList< QList <ViInt8> > > vectx3;
+	typedef QList< QList< QList <BYTE> > > vectx3;
 	typedef std::tuple<int, int, int, int, int> KPRM_PARAMS;
-	typedef std::map<QString, KPRM_PARAMS> MAP_KPRM_PARAMS;
+	typedef QMap<QString, KPRM_PARAMS> MAP_KPRM_PARAMS;
 	void init();
 
 	void deinit();
@@ -55,10 +58,7 @@ public:
 	{
 		return params_mode_map[mode];
 	}
-	KPRM_PARAMS getKPRMParams(QString _mode)
-	{
-		return params[mode];
-	}
+	KPRM_PARAMS getKPRMParams(QString _mode);
 	void inputeType(int type);
 	/**
 	 *  \brief Конфигурация ПСП
@@ -86,19 +86,15 @@ public:
 	void reset();
 	//
 	bool readyData(int need_data/*, ViInt32& str_count*/);
-	void readStrBlock(int start_str, int str_count, ViPInt8 data, ViPInt8 mask);
-	void readPacket(ViInt32 size, ViPInt8 data, ViPInt8 mask/*, ViPInt32 data_read, ViPInt32 str_count*/);
-	void readStrPacket(ViInt32 count, ViPInt8 data, ViPInt8 mask, ViPInt32 str_read);
+	void readStrBlock(const int& size, int start_str, int str_count, BYTE* data, BYTE* mask);
+	void readPacket(ViInt32 size, BYTE* data, BYTE* mask/*, ViPInt32 data_read, ViPInt32 str_count*/);
 	void allocMemory(long bytes);
-	void convertDataToFrames(const int& size, const int& N, const ViPInt8 data, QStringList& msg);
+	void convertDataToFrames(const int& size, const int& N, const BYTE* data, QStringList& msg);
 	int getReceiveFramesCount()
 	{
 		return receive_frames_count;
 	}
-	vectx3 getReceiveFrames()
-	{
-		return receive_frames;
-	}
+	vectx3 getReceiveFrames();
 	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
 
 private:
@@ -112,10 +108,10 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	void readFrames(const int& size, const int& N, int& frame_start, const ViPInt8 data, QStringList& msg);
+	void readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg);
 	void createParamTable();
 	vectx3 receive_frames;
-	int receive_frames_count;
+
 	MAP_KPRM_PARAMS params;
 	ViSession handler;
 	ViSession base_handle;
@@ -124,8 +120,22 @@ private:
 	QString base_name; 
 	static const int max_buf_size = 256;
 	friend class MKPRMModule;
+#ifndef TEST_ENV
 	QString mode;
+	int receive_frames_count;
+#endif
 	QMap<QString, QList<int> > params_mode_map;
+#ifdef TEST_ENV
+public:
+	enum read_err {NO_FRAME_ERROR = 100, NO_START_FRAME, NO_NEXT_FRAME, UNXPECTED_FRAME_START, UNXPECTED_ARRAY_END};
+	enum control_name {NO_FRAMES = 0, SHOW_KADR, KFK, DTK, SPEC_INF, READ_SCHBI, SCHBI, SCHZK};
+	static int cur_ready_state;
+	static std::bitset<4> data_ready_bs; 
+	static QString mode;
+	static int receive_frames_count;
+	static control_name receive_frames_test;
+	static read_err need_read_err;
+#endif
 };
 
 
