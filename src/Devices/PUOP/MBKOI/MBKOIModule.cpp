@@ -24,10 +24,40 @@ void MBKOIModuleDevice::init()
 
 void MBKOIModuleDevice::deinit()
 {
-	unmbkoi_close(handler);
+    unmbkoi_close(handler);
 }
 
-void MBKOIModuleDevice::LoadData(const QVariantList& data, int dataOffset)
+void MBKOIModuleDevice::start(bool cycle)
+{
+    if (int stat = unmbkoi_start(handler, cycle))
+        format_message("Ошибка запуска выдачи на мезонине БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::stop()
+{
+    if (int stat = unmbkoi_stop(handler))
+        format_message("Ошибка остановки выдачи на мезонине БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::reset()
+{
+    if (int stat = unmbkoi_reset(handler))
+        format_message("Ошибка сброса мезонина БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
+{
+    if (int stat = unmbkoi_chan_select(handler, ch1, ch2, ch3))
+        format_message("Ошибка установки режима каналов на мезонине БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::setDataLength(int length)
+{
+    if (int stat = unmbkoi_data_len(handler, length))
+        format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::loadData(const QVariantList& data, int dataOffset)
 {
     int dataSz = data.length();
     boost::shared_array<ViInt8> dataBuf = boost::shared_array<ViInt8>(new ViInt8[dataSz]);
@@ -36,10 +66,22 @@ void MBKOIModuleDevice::LoadData(const QVariantList& data, int dataOffset)
         format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
 };
 
-void MBKOIModuleDevice::SetInfoOutput(bool ch1, bool ch2, bool ch3)
+void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
 {
     if (int stat = unmbkoi_invers(handler, ch1, ch2, ch3))
         format_message("Ошибка установки инверсиии на мезонине БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::setTransChannel(CHANNEL_TRANS_MODE mode)
+{
+    if (int stat = unmbkoi_config_trans_ctrl(handler, mode))
+        format_message("Ошибка установки канала управления передачей на мезонине БКОИ %i (%s)", stat);
+};
+
+void MBKOIModuleDevice::configSync(CHANNEL_TRANS_MODE ch1mode, CHANNEL_TRANS_MODE ch2mode, CHANNEL_TRANS_MODE ch3mode)
+{
+    if (int stat = unmbkoi_config_sync(handler, ch1mode, ch2mode, ch3mode))
+        format_message("Ошибка конфигурирования импульсов прерываний на мезонине БКОИ %i (%s)", stat);
 };
 
 bool MBKOIModule::selfTest(const QString& device)

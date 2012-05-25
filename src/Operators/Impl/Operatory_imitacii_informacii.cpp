@@ -11,7 +11,8 @@ int MApplication::VKLYUCHIT_IMIT_SP(QVariantList ETALON, int VX, QVariantList VY
 
 		MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
         
-        (*mbkoi_module)->SetInfoOutput(IsSet(1), IsSet(2), IsSet(3));
+        (*mbkoi_module)->setInfoOutputMode(IsSet(1), IsSet(2), IsSet(3));
+        (*mbkoi_module)->loadData(ETALON, 0);
 
 
     }

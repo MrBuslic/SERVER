@@ -176,6 +176,7 @@ void CBKModuleDevice::switch_to_power_mfsk()
 {
 	if (addr_map.find("МФСК24") == addr_map.end())
 		throw CBK_Err("МФСК24 не назначен", 1);
+	SMFSKModule::Instance().switchDevice(addr_map["МФСК24"]);
 }
 
 void CBKModuleDevice::switch_to_hold_mfsk()
@@ -183,11 +184,13 @@ void CBKModuleDevice::switch_to_hold_mfsk()
 	SSTUFFModule::Instance().switchDevice("Z сигнал");
 	(*SSTUFFModule::Instance())->switch_devices();
 }
+
 void CBKModuleDevice::newLog(LPCSTR logStr)
 {
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	SCBKModule::Instance().testEmit(codec->toUnicode(logStr));
 }
+
 void CBKModule::testEmit(const QString& msg)
 {
 	SCBKSignalClass::Instance().emit_signal(msg);
@@ -236,7 +239,10 @@ int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int
 		vmStart = 0; 
 		vmEnd = RS422::s_iMaxVMs;
 	}
-	for (int i=vmStart; i<vmEnd; i++)
+
+    SetHold(0xF); // торможение машин
+
+    for (int i=vmStart; i<vmEnd; i++)
 	{
 		pkoIf->SwitchVM(VMs[i]); //vmnumber
 		try
@@ -278,6 +284,9 @@ int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int
 			throw CBK_Err("Ошибка при работе интерфейса ПКО", i);
 		}
 	}
+
+    SetHold(0); // отпускаем машины
+
 	return retval;
 }
 
