@@ -258,9 +258,9 @@ int MApplication::USTANOVIT_MBK04_VTF()
 	return SUCCESS;
 }
 
-//int MApplication::USTANOVIT_14R733_PI15(){return NOT_IMPLEMENTED;}
-//int MApplication::USTANOVIT_14R733_PI8(){return NOT_IMPLEMENTED;}
-//int MApplication::USTANOVIT_14R733_VTF(){return NOT_IMPLEMENTED;}
+int MApplication::USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI){return NOT_IMPLEMENTED;}
+int MApplication::USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) {return NOT_IMPLEMENTED;}
+int MApplication::USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) {return NOT_IMPLEMENTED;}
 
 int MApplication::USTANOVIT_MBK07_LIT(int NOMER)
 {

@@ -518,9 +518,9 @@ public slots:
 	int USTANOVIT_MBK04_PI15() override;
 	int USTANOVIT_MBK04_PI8() override;
 	int USTANOVIT_MBK04_VTF() override;
-	//int USTANOVIT_14R733_PI15() override;
-	//int USTANOVIT_14R733_PI8() override;
-	//int USTANOVIT_14R733_VTF() override;
+	int USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) override;
+	int USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) override;
+	int USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) override;
 	int USTANOVIT_MBK07_PI15() override;
 	int USTANOVIT_MBK07_PI8(int FM, int PSP) override;
 	int USTANOVIT_MBK07_VTF() override;
@@ -583,7 +583,7 @@ public slots:
 	int AVTO_SINXR(QString PK) override;
 	int PEREDAT_PK1() override;
 	int PEREDAT_PK2() override;
-	int KONTROL_KPI1(int SI) override;
+	int KONTROL_KPI1(int KPI, int SI) override;
 	int KONTROL_KPI2(QString VS, int SLOVO) override;
 	int KONTROL_NET_SCHZK(QString PR, QString SOB) override;
 	int KONTROL_NET_KPI(QString KPI, QString SOB) override;
