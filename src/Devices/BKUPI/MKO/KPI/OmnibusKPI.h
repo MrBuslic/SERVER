@@ -50,9 +50,10 @@ public:
 		m = itr->second;
 		if (error)
 			err_list << m;
-		if(word_count > 1)
+		if(word_count > 2)
 		{
-			crc = words[1];
+			msg_count = words[1];
+			crc = words[2];
 		}
 		has_data = (word_count > 1);
 
@@ -125,6 +126,7 @@ private:
 	bool has_data;
 	bool error;
 	int pups;
+	int msg_count;
 	unsigned short crc;
 
 	QList<unsigned short> expected_vals;

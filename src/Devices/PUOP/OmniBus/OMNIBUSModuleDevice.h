@@ -332,6 +332,14 @@ public:
 	void ForceController(CHANNELS chan);
 	void ForceAbonent(CHANNELS chan);
 
+	void set_waiting_messages(bool _flag)
+	{
+		waiting_messages = _flag;
+	}
+	bool get_waiting_messages()
+	{
+		return waiting_messages;
+	}
 	void setVoltage(int voltage);
 
 	CHANNELS getSourceChannel();
@@ -389,6 +397,7 @@ private:
 	int exchange_OS;
 	int last_cwd;
 
+	bool waiting_messages;
 
 	CHANNELS target_chan;
 	CHANNELS source_chan;

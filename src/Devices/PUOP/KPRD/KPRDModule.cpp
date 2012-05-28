@@ -72,7 +72,7 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 	(**this)->vch_sync(com_chan_mnem);
 
 	omnibusKPI.waitKPI();
-	if ((com_chan_mnem == "ПК2") && (omnibusKPI.getSCHBKReceived()))
+	if ((com_chan_mnem == "ПК1") && (omnibusKPI.getSCHBKReceived()))
 	{
 		PrepareSCHBK((BYTE*)(&schbk));
 	}

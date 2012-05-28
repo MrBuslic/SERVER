@@ -317,7 +317,7 @@ int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
 	{
 		getModuleReference<KPRDModule>().vch_kpi2(SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
-		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
+		res = ((getModuleReference<KPRDModule>().getPUPS() == pups_code)&&((getModuleReference<KPRDModule>().getKPI()[0].toInt() + (getModuleReference<KPRDModule>().getKPI()[1].toInt() << 16)) == SLOVO));
 	}
 	catch(std::exception& err)
 	{

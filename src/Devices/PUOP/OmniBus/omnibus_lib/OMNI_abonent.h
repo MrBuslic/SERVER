@@ -51,7 +51,7 @@ public:
 	bool read_data();
 
 	void add_listener(int sub_addr, boost::shared_ptr<Listener>);
-
+	void clear_listeners(int sub_addr);
 	CHANNELS get_channel() const
 	{
 		return cur_channel;

@@ -139,12 +139,22 @@ void OMNI_Abonent::add_listener(int sub_addr, boost::shared_ptr<Listener> listen
 	{
 		LISTADDR tmp_addr = BTI1553_RTCreateList(LISTCRT1553_FIFO, LIST_SIZE, MSGCRT1553_DEFAULT, SUBADDRESS, address, RCV, sub_addr, cur_channel, cur_core);
 		listeners[sub_addr] = std::make_pair(LISTENERS_LIST(), tmp_addr);
-		listeners[sub_addr].first.push_back(listener);
 	}
+	listeners[sub_addr].first.push_back(listener);
+
 	//LISTENERS_LIST::iterator itr2 = std::find(listeners[sub_addr].first.begin(), listeners[sub_addr].first.end(), boost::shared_ptr<Listener>(listener));
 	//if(itr2 == listeners[sub_addr].first.end())
 	//	listeners[sub_addr].first.push_back(boost::shared_ptr<Listener>(listener));
 
+}
+
+void OMNI_Abonent::clear_listeners(int sub_addr)
+{
+	LISTENERS_BIND::iterator itr = listeners.find(sub_addr);
+	if(itr != listeners.end())
+	{
+		listeners[sub_addr].first.clear();
+	}
 }
 
 unsigned short OMNI_Abonent::getAmplitude()

@@ -38,7 +38,8 @@ enum DIRECTIVE_CODES
 	VYKL_VM3 = 0x29,
 	VYKL_VM4 = 0x2A,
 	MKO_VED_0 = 0x2B,
-	MKO_VED_1 = 0x2C
+	MKO_VED_1 = 0x2C,
+	CBK_RECONFIG = 0xFE
 };
 
 class OMNIBUSModule : public Dereferencer<OMNIBUSModuleDevice>
@@ -90,6 +91,7 @@ private:
 		directives["VYKL_ВМ4"]	 = DIRECTIVE_PAIR(VYKL_VM4, 3);
 		directives["MKO_VED_0"]	 = DIRECTIVE_PAIR(MKO_VED_0, 3);
 		directives["MKO_VED_1"]	 = DIRECTIVE_PAIR(MKO_VED_1, 3);
+		directives["CBK_RECONFIG"]	 = DIRECTIVE_PAIR(CBK_RECONFIG, 5);
 
 		QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);
 		QStringList keys = timeout_settings.allKeys();

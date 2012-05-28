@@ -145,8 +145,7 @@ int MApplication::POLUCHIT_KONFIG_CBK()
 {
 	try
 	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		(*tmp_handler)->SendDir((*tmp_handler)->getSourceChannel(), QVariantList() << 0x0018, QVariantList(), 2000);
+		VYDAT_DIR(QVariantList() << 0x0018, QVariantList());
 	}
 	catch(std::exception& err)
 	{
@@ -161,8 +160,21 @@ int MApplication::REKONFIG_CBK()
 {
 	try
 	{
+	try
+	{
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+		bool tmp_flag = (*tmp_handler)->get_waiting_messages();
+		(*tmp_handler)->set_waiting_messages(false);
 		(*tmp_handler)->SendDir((*tmp_handler)->getSourceChannel(), QVariantList() << 0x00FE, QVariantList(), 5000);
+		(*tmp_handler)->set_waiting_messages(tmp_flag);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+
+	return SUCCESS;	
 	}
 	catch(std::exception& err)
 	{

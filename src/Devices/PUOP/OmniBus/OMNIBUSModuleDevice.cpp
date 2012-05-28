@@ -178,68 +178,76 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 	getDefaultListener<Verifyer>(DYN_STOP)->clearAll();
 	
 	SFOIModule::Instance().CBK_interupt();
-	time_ended = false;
 
-	QTimer resp_timeout;
-	connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-	resp_timeout.start(wait_time);
-	PORTS verifyer_port;
-	PORTS receiver_port;
-	std::vector<int> tmp_ports;
-	tmp_ports.push_back(RESPONSE);
-	tmp_ports.push_back(DYN_STOP);
-	//while ( (abonent->read_data(DYN_STOP) == false) && (abonent->read_data(RESPONSE) == false) )
-	while( !getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng() && !getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
+	if (waiting_messages)
 	{
-		abonent->read_data(tmp_ports);
-		QApplication::processEvents();
+		time_ended = false;
 
-		if(time_ended)
+		QTimer resp_timeout;
+		connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+		resp_timeout.start(wait_time);
+		PORTS verifyer_port;
+		PORTS receiver_port;
+		std::vector<int> tmp_ports;
+		tmp_ports.push_back(RESPONSE);
+		tmp_ports.push_back(DYN_STOP);
+		//while ( (abonent->read_data(DYN_STOP) == false) && (abonent->read_data(RESPONSE) == false) )
+		while( !getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng() && !getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
 		{
-			resp_timeout.stop();
-			throw std::exception(QString("Ответ не получен за заданный промежуток времени: %1").arg(wait_time).toStdString().c_str());
-		}
-	}
-	resp_timeout.stop();
+			abonent->read_data(tmp_ports);
+			QApplication::processEvents();
 
-	if (getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng())
-	{
-		verifyer_port = RESPONSE;
-		receiver_port = RESPONSE_DATA;
-	}
-	if (getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
-	{
-		verifyer_port = DYN_STOP;
-		receiver_port = DYN_DATA;
-	}
-
-	boost::shared_ptr<Verifyer> ver = getDefaultListener<Verifyer>(verifyer_port);
-	boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(receiver_port);
-	rec->clear_counter();
-	if(ver->data_expected())
-	{
-		while (rec->get_msgs_received() < ver->msgs_expected())
-		{
-			time_ended = false;
-			QTimer data_timeout;
-			connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-			data_timeout.start(2000);
-
-			while(abonent->read_data(receiver_port) == false)
+			if(time_ended)
 			{
-				QApplication::processEvents();
-
-				if(time_ended)
-					break;
+				resp_timeout.stop();
+				throw std::exception(QString("Ответ не получен за заданный промежуток времени: %1").arg(wait_time).toStdString().c_str());
 			}
-			data_timeout.stop();
 		}
+		resp_timeout.stop();
+
+		if (getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng())
+		{
+			verifyer_port = RESPONSE;
+			receiver_port = RESPONSE_DATA;
+		}
+		if (getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
+		{
+			verifyer_port = DYN_STOP;
+			receiver_port = DYN_DATA;
+		}
+
+		boost::shared_ptr<Verifyer> ver = getDefaultListener<Verifyer>(verifyer_port);
+		boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(receiver_port);
+		rec->clear_counter();
+		if(ver->data_expected())
+		{
+			while (rec->get_msgs_received() < ver->msgs_expected())
+			{
+				time_ended = false;
+				QTimer data_timeout;
+				connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
+				data_timeout.start(2000);
+
+				while(abonent->read_data(receiver_port) == false)
+				{
+					QApplication::processEvents();
+
+					if(time_ended)
+						break;
+				}
+				data_timeout.stop();
+			}
+		}
+
+		op_result = ver->form_error(rec->get_data(), rec->data_crc());
+
+		val = rec->get_data();
 	}
-
-	op_result = ver->form_error(rec->get_data(), rec->data_crc());
-
-	val = rec->get_data();
-
+	else
+		if (!wait_for_messages(RESPONSE, wait_time, true))
+		{
+			throw std::exception("Были ошибки");
+		}
 	return true;
 }
 
@@ -350,24 +358,24 @@ bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)
 	return res;
 }
 
-bool OMNIBUSModuleDevice::wait_for_messages(int sub_adr, int wait_time, bool only_errors, int _code)
+bool OMNIBUSModuleDevice::wait_for_messages(int sub_addr, int wait_time, bool only_errors, int _code)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent(source_chan);
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	abonent->add_listener(sub_adr, boost::shared_dynamic_cast<Listener, Waiter>(waiter));
+	abonent->add_listener(sub_addr, boost::shared_dynamic_cast<Listener, Waiter>(waiter));
 	waiter->clearGotSmthng();
 	waiter->clearHasError();
 	waiter->setCode(_code);
-	abonent->clear_msg_list(sub_adr);
+	abonent->clear_msg_list(sub_addr);
 	time_ended = false;
 	QTimer resp_timeout;
 	connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 	resp_timeout.start(wait_time);
 	while( (only_errors || !waiter->getGotSmthng()) && !waiter->getHasError() )
 	{
-		abonent->read_data(sub_adr);
+		abonent->read_data(sub_addr);
 		QApplication::processEvents();
 		if(time_ended)
 		{
@@ -375,6 +383,9 @@ bool OMNIBUSModuleDevice::wait_for_messages(int sub_adr, int wait_time, bool onl
 		}
 	}
 	resp_timeout.stop();
+	abonent->clear_listeners(sub_addr);
+	if(default_listeners.find(sub_addr) != default_listeners.end())
+		abonent->add_listener(sub_addr, default_listeners[sub_addr]);
 	bool was_data = waiter->getGotSmthng();
 	if (!only_errors)
 		return was_data;
@@ -642,7 +653,7 @@ void Waiter::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int 
 	if(word_count < 1)
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 	
-	if ((code == -1) || (code))
+	if ((code == -1) || (words[0] == code))
 		got_smthng = true;
 	has_error = (words[0] & 0x8000) != 0;
 
