@@ -20,6 +20,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp2
 									 POST_BUILD
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp2.exe /idl ${COMMON_BIN_DIR}\\comapp2.idl
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp2.idl /tlb ${COMMON_BIN_DIR}\\comapp2.tlb
+									 COMMAND  dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.tlb /Y)
 
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
