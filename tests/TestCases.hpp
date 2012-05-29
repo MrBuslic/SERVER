@@ -702,7 +702,7 @@ private slots:
 	void KONTROL_KIAK_NEP_test()
 	{
 		QString imya = "РЕЗМК2";
-		MDSModule::telemetry_test = 3;
+		MDSModuleDevice::telemetry_test = 3;
 		OMNIBUSModule::Apply_command_res	= true;
 		OMNIBUSModuleDevice::test_val = QList<class QVariant>();
 		OMNIBUSModuleDevice::test_val << 0x010 << 0x010 << 0x0108 << 0x0108 << 0x0200 << 0x0200;

@@ -5,7 +5,9 @@ enum KPI_MSGS
 {
 	PUPS = 0x0011,
 	SCHBK = 0x0007,
-	KPI = 0x0013
+	KPI = 0x0013,
+	END_CODE = 0x0802,
+	END_ERR_CODE = 0x8802
 };
 
 class KPIMonitor : public Listener
@@ -15,6 +17,7 @@ public:
 	{
 		msgs = boost::assign::map_list_of	
 			(0x0007, "СЧБК выдано")
+			(0x0008, "Ошибка записи СЧБК")
 			(0x800B, "Ошибка записи 14Р732")
 			(0x800C, "Ошибка записи квитанций")
 			(0x000D, "Ошибка состояния ВЧМ 14Р732")
@@ -24,7 +27,10 @@ public:
 			(0x0011, "Достоверный ПУПС")
 			(0x0012, "СЧБК записано")
 			(0x0013, "Достоверная КПИ2")
-			(0x8014, "Ошибка мажорирования КПИ2");
+			(0x8014, "Ошибка мажорирования КПИ2")
+			(0x803B, "Ошибка считывания конфигурации 14Р732")
+			(0x8802, "Ошибка при обработке прерывания")
+			(0x0802, "Закончена обработка");
 	}
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
 	{
@@ -45,7 +51,10 @@ public:
 			kpi_flag = true;
 		if (words[0] == SCHBK)
 			schbk_flag = true;
-
+		if (words[0] == END_CODE)
+			end_flag = true;
+		if (words[0] == END_ERR_CODE)
+			end_flag = true;
 		error = (itr->first & 0x8000) != 0;
 		m = itr->second;
 		if (error)
@@ -83,6 +92,7 @@ public:
 		pups_flag = false;
 		kpi_flag = false;
 		schbk_flag = false;
+		end_flag = false;
 		pups = -1;
 		err_list.clear();
 	}
@@ -97,6 +107,10 @@ public:
 	int get_pups()
 	{
 		return pups;
+	}
+	bool get_ended()
+	{
+		return end_flag;
 	}
 	QString form_error(const QVariantList& data, unsigned short data_crc)
 	{
@@ -124,6 +138,7 @@ private:
 	bool pups_flag;
 	bool schbk_flag;
 	bool has_data;
+	bool end_flag;
 	bool error;
 	int pups;
 	int msg_count;

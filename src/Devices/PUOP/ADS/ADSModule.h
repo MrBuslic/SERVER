@@ -122,8 +122,7 @@ private:
 	 */
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<ADSModule>;
-	QMap<int,QString> dev_map;
-	QMap<int,ViSession> handler_map;
+	QMap<int,boost::shared_ptr<ADSModuleDevice> > dev_map;
 	static const unsigned int ads1_plus_mask = 0x13;//1,2,5 каналы
 	static const unsigned int ads1_minus_mask = 0x2C;//3,4,6 каналы
 	static const unsigned int ads2_plus_mask = 0x00;
@@ -136,11 +135,9 @@ public:
 	 */
 	bool selfTest(const QString& device);
 	///Установка связи между именем устройства и его номером
-	void set_dev_num(int i, QString dev_name);
+	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
 	///Переключение на устройство с соответствующим номером
-	void switch_to_device(int num);
-	///Переключение на устройство с соответствующим handler-ом
-	void switch_to_device_handler(ViSession hndl);
+	boost::shared_ptr<ADSModuleDevice> switch_to_device(int num);
 	///Установка логических уровней
 	bool set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus);
 	static QString getNamePrefix()

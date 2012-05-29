@@ -43,7 +43,7 @@ bool OmnibusKPI::waitKPI(int timeout)
 	connect(&KPI_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
 	KPI_timeout.start(timeout);
 	
-	while(1)
+	while(!kpi_mon->get_ended())
 	{
 		if (abonent->read_data(OMNIBUSModuleDevice::R732_RESP))
 		{	
@@ -60,11 +60,11 @@ bool OmnibusKPI::waitKPI(int timeout)
 
 		if(time_ended)
 		{
-			KPI_timeout.stop();
 			break;
 		}
 	}
-	bool success_flag = kpi_mon->getPUPSReceived()|kpi_mon->getKPIReceived()|kpi_mon->err_list.isEmpty();
+	KPI_timeout.stop();
+	bool success_flag = kpi_mon->getPUPSReceived()||kpi_mon->getKPIReceived()||kpi_mon->err_list.isEmpty();
 	for (int i = 0; i<kpi_mon->err_list.count(); i++)
 		SSignalClass::Instance().toProtocol(kpi_mon->err_list.at(i));
 	if (!kpi_mon->getPUPSReceived())

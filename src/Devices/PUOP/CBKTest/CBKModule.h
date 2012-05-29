@@ -155,7 +155,6 @@ class CBKModuleDevice : public HWDevice
 	};
 protected:
 	MemShareClass mem_server;
-	QMap<QString, QString> addr_map;
 	QMap<QString, eTelemetryChan> tele_chan_map;
 
 private:
@@ -187,11 +186,7 @@ public:
 		
 		return *itr - 1;
 	}
-	void set_Adr(const QString& dev_name, const QString& val)
-	{
-		addr_map[dev_name] = val;
-	}
-	
+
 	virtual ~CBKModuleDevice();
 	void initPKO(const QString& _addr);
 
@@ -219,9 +214,9 @@ protected:
 	void OpenRom(const QString& romname);
 
 protected:	
-	void switch_devices();
-	void switch_to_power_mfsk();
-	void switch_to_hold_mfsk();
+	boost::shared_ptr<MFSKModuleDevice> power_mfsk();
+	boost::shared_ptr<MFSKModuleDevice> hold_mfsk();
+	boost::shared_ptr<MDSModuleDevice> mds();
 	std::string addr, rompath;
 
 	static CPko* pkoIf;
@@ -274,7 +269,7 @@ private:
 	friend struct Loki::CreateUsingNew<CBKModule>;
 public:
 
-	HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc); 
+	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev); 
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

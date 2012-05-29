@@ -44,6 +44,7 @@ public:
 	{
 		return addr;
 	}
+	unsigned int GetTelemetry(const unsigned int mask = 0xFFFFFFFF);
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -65,6 +66,10 @@ private:
 	static const int max_buf_size = 256;
 
 	friend class MDSModule;
+#ifdef TEST_ENV
+public:
+	static int telemetry_test;
+#endif
 };
 
 
@@ -77,17 +82,13 @@ private:
 	friend struct Loki::CreateUsingNew<MDSModule>;
 public:
 	bool selfTest(const QString& device);
-	unsigned int GetTelemetry(const unsigned int mask = 0xFFFFFFFF);
 	bool checkCBKtelemetry();
 	static int getModelCode();
 	static QString getNamePrefix() {return "МДС32";}
 
 private:
 	friend class MBASEModule;
-#ifdef TEST_ENV
-public:
-	static int telemetry_test;
-#endif
+
 };
 
 SINGLETON_DEF(MDSModule);

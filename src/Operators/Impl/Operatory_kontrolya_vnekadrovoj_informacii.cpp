@@ -604,10 +604,8 @@ int MApplication::NACHAT_KONTROL_AI()
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
 		MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
 		(*tmp_mn8)->start_measuring();
-		tmp_ads.switch_to_device(1);
-		(*tmp_ads)->start_measuring();
-		tmp_ads.switch_to_device(2);
-		(*tmp_ads)->start_measuring();
+		tmp_ads.switch_to_device(1)->start_measuring();
+		tmp_ads.switch_to_device(2)->start_measuring();
 	}
 	catch(std::exception& err)
 	{
@@ -651,12 +649,12 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			QApplication::processEvents();
 		}
 		(*tmp_mn8)->stop_measuring();
-		tmp_ads.switch_to_device(tmp_empty_ads);
-		(*tmp_ads)->get_data();
-		bool empty_ads_flag = (*tmp_ads)->get_data_changed();
-		tmp_ads.switch_to_device(ads_num);
-		(*tmp_ads)->get_data();
-		bool ai_flag = (*tmp_ads)->get_data_changed();
+		boost::shared_ptr<ADSModuleDevice> empty_ads_dev = tmp_ads.switch_to_device(tmp_empty_ads);
+		boost::shared_ptr<ADSModuleDevice> ads_dev = tmp_ads.switch_to_device(ads_num);
+		empty_ads_dev->get_data();
+		bool empty_ads_flag = empty_ads_dev->get_data_changed();
+		ads_dev->get_data();
+		bool ai_flag = ads_dev->get_data_changed();
 		if (!await_flag)
 			if(!ai_flag)
 			{
@@ -691,12 +689,11 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 					tmp_plus_chan << tmp_vect2[1];
 				//toProtocol("Дошли до проверок");
 				bool success_flag = true;
-				tmp_ads.switch_to_device(ads_num);
-				bool ads_flag = (*tmp_ads)->check_data(ads_vect);
+				bool ads_flag = ads_dev->check_data(ads_vect);
 				success_flag &= ads_flag;
 				if (!ads_flag)
 				{
-					QStringList tmp_list = (*tmp_ads)->get_err_list();
+					QStringList tmp_list = ads_dev->get_err_list();
 					//toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
 					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 						toProtocol(*itr);
@@ -1601,10 +1598,7 @@ int MApplication::KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1)
 		
 		auto& lka = getModuleReference<LKAModule>();
 		lka.switchDevice("ЛКА 14Р732");  // этот ЛКА находится на том же МДС, что и ОНА
-		(*lka)->switch_devices();
-
-		auto& mez = getModuleReference<MDSModule>();
-		std::bitset<32> tele = (int)mez.GetTelemetry();
+		std::bitset<32> tele = (int)(*lka)->getTele();
 
 		bool teleOK = true;
 		for (auto it = argmap.begin(); it != argmap.end(); ++it)

@@ -13,22 +13,20 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 {
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
-	wanted_list << "ОЛС";
+	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 
 }
 void KPRDModuleDevice::set_channels(const Chan_group& chan_group)
 {
-	switch_devices();
-	(*SOLSModule::Instance())->set_channels(chan_group);
+	ols()->set_channels(chan_group);
 }
 void KPRDModuleDevice::init()
 {
-	switch_devices();
-	(*SOLSModule::Instance())->kprd_init(MID*1e-6);
-	(*SOLSModule::Instance())->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
+	ols()->kprd_init(MID*1e-6);
+	ols()->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
 	kpi_group.set_channels(KPI_P);
 	//add_channels(ant_group);
-	//(*SOLSModule::Instance())->set_channels(ant_group);
+	//ols()->set_channels(ant_group);
 }
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {
@@ -39,15 +37,13 @@ void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 bool KPRDModuleDevice::set_input_freq(float _freq)
 {
 	const double min_razr = 1e-6;
-	switch_devices();
-	float freq = (*SOLSModule::Instance())->set_ols_freq(_freq);
+	float freq = ols()->set_ols_freq(_freq);
 	cur_ols_freq = freq;
 	return (((_freq*min_razr) - min_razr) <= freq) && ((_freq*min_razr) + min_razr) >= freq;
 }
 
 void KPRDModuleDevice::vydat_kprd(OLS2_CHANNELS chan)
 {
-	switch_devices();
 	kpi_group.set_channels(chan);
 	add_channels(ant_group);
 	set_channels(ant_group);
@@ -160,15 +156,7 @@ void KPRDModuleDevice::throw_error(int stat)
 
 float KPRDModuleDevice::get_input_freq()
 {
-	switch_devices();
-	return (*SOLSModule::Instance())->get_ols_freq();
-}
-
-void KPRDModuleDevice::switch_devices()
-{
-	if (addr_map.find("ОЛС") == addr_map.end())
-		KPRD_Err("ОЛС не назначен", 1);
-	SOLSModule::Instance().switchDevice(addr_map["ОЛС"]);
+	return ols()->get_ols_freq();
 }
 
 

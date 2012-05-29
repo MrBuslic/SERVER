@@ -158,31 +158,25 @@ bool MemShareClass::RunTests(const QString& testName)
 
 TPOVKModuleDevice::TPOVKModuleDevice(const QString& _addr)
 {
-	wanted_list << "МДС32" << "МФСК24" << "RS-422";
+	wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
+	wanted_list.insert("МДС32", boost::shared_ptr<HWDevice>());
+	wanted_list.insert("RS-422", boost::shared_ptr<HWDevice>());
 }
 
-
-void CBKModuleDevice::switch_devices()
+boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::power_mfsk()
 {
-	if (addr_map.find("МФСК24") == addr_map.end())
-		throw CBK_Err("МФСК24 не назначен", 1);
-	SMFSKModule::Instance().switchDevice(addr_map["МФСК24"]);
-	if (addr_map.find("МДС32") == addr_map.end())
-		throw CBK_Err("МДС32 не назначен", 1);
-	SMDSModule::Instance().switchDevice(addr_map["МДС32"]);
+	return wanted_device<MFSKModuleDevice>("МФСК24");
 }
 
-void CBKModuleDevice::switch_to_power_mfsk()
-{
-	if (addr_map.find("МФСК24") == addr_map.end())
-		throw CBK_Err("МФСК24 не назначен", 1);
-	SMFSKModule::Instance().switchDevice(addr_map["МФСК24"]);
-}
-
-void CBKModuleDevice::switch_to_hold_mfsk()
+boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::hold_mfsk()
 {
 	SSTUFFModule::Instance().switchDevice("Z сигнал");
-	(*SSTUFFModule::Instance())->switch_devices();
+	return (*SSTUFFModule::Instance())->wanted_device<MFSKModuleDevice>("МФСК24");
+}
+
+boost::shared_ptr<MDSModuleDevice> CBKModuleDevice::mds()
+{
+	return wanted_device<MDSModuleDevice>("МДС32");
 }
 
 void CBKModuleDevice::newLog(LPCSTR logStr)
@@ -385,14 +379,12 @@ int CBKModuleDevice::EraseSector(unsigned int vmId, unsigned int sector) // vmId
 
 unsigned int CBKModuleDevice::getTele()
 {
-	switch_devices();
-	return SMDSModule::Instance().GetTelemetry(tele_mask);
+	return wanted_device<MDSModuleDevice>("МДС32")->GetTelemetry(tele_mask);
 }
 
 bool CBKModuleDevice::VMState(eCBK_VM vm)
 {
-	switch_devices();
-	return ((SMDSModule::Instance().GetTelemetry() & (1 << ChannelResolver::TelemetryChan(vm))) != 0);
+	return ((wanted_device<MDSModuleDevice>("МДС32")->GetTelemetry() & (1 << ChannelResolver::TelemetryChan(vm))) != 0);
 };
 
 bool CBKModuleDevice::VMMaskOn(UINT mask)
@@ -408,7 +400,6 @@ bool CBKModuleDevice::VMMaskOff(UINT mask)
 
 bool CBKModuleDevice::VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM))
 {
-	switch_devices();
 	int controlMask = 0;
 	for (int i=0; i<CBK_VM_COUNT; i++)
 	{
@@ -416,46 +407,39 @@ bool CBKModuleDevice::VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM))
 			controlMask |= (1 << (*func)(VMs[i]));
 	}
 
-	return (*SMFSKModule::Instance())->PulseChannels(controlMask, ControlDelay);
+	return power_mfsk()->PulseChannels(controlMask, ControlDelay);
 }
 
 bool CBKModuleDevice::CBKOn()
 {
-	switch_devices();
 	return VMMaskOn(VM_ALL);
 };
 
 bool CBKModuleDevice::CBKOff()
 {
-	switch_devices();
 	return VMMaskOff(VM_ALL);
 };
 
 bool CBKModuleDevice::SetHold(UINT mask)
 {
-	switch_to_hold_mfsk();
 	for (int i=0; i<CBK_VM_COUNT; i++)
 	{
 		if (mask & VMs[i])
-			(*SMFSKModule::Instance())->SetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
+			hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
 		else
-			(*SMFSKModule::Instance())->UnsetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
+			hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
 	}
 	return true;
 };
 
 bool CBKModuleDevice::HoldOn(eCBK_VM vm)
 {
-	switch_to_hold_mfsk();
-	return ((*SMFSKModule::Instance())->SetChannel(ChannelResolver::ControlHoldChan(vm)));
-
+	return (hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(vm)));
 };
 
 bool CBKModuleDevice::HoldOff(eCBK_VM vm)
 {
-	switch_to_hold_mfsk();
-	return ((*SMFSKModule::Instance())->UnsetChannel(ChannelResolver::ControlHoldChan(vm)));
-
+	return (hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(vm)));
 };
 
 CBKModule::CBKModule()
@@ -464,12 +448,12 @@ CBKModule::CBKModule()
 	AddDevice<TPOVKModuleDevice>("ТПО ВК", "1");
 }
 
-HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, QString rsrc)
+HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
 	switchDevice("ТПО ВК");
-	(**this)->set_Adr(dev_name, rsrc);
+	(**this)->set_Adr(dev_name, _dev);
 	if(!dev_name.compare("RS-422"))
-		(**this)->initPKO(rsrc);
+		(**this)->initPKO(boost::shared_dynamic_cast<RS422ModuleDevice>(_dev)->addr);
 	return *this;
 }
 
@@ -553,41 +537,34 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	bool res = false;
 	try
 	{
-		SMDSModule::Instance().switchDevice(addr_map["МДС32"]);
-		SMFSKModule::Instance().switchDevice(addr_map["МФСК24"]);
-		
-		QString mds_base_name = (*SMDSModule::Instance())->get_base_name();
+		boost::shared_ptr<RS422ModuleDevice> rs422 = wanted_device<RS422ModuleDevice>("RS-422");
+		QString mds_base_name = mds()->get_base_name();
 		SMBASEModule::Instance().switchDevice(mds_base_name);
 		(*SMBASEModule::Instance())->deinit();
 
-		QString power_mfsk_base_name = (*SMFSKModule::Instance())->get_base_name();
+		QString power_mfsk_base_name = power_mfsk()->get_base_name();
 		SMBASEModule::Instance().switchDevice(power_mfsk_base_name);
 		if (mds_base_name != power_mfsk_base_name)
 			(*SMBASEModule::Instance())->deinit();
 
-		switch_to_hold_mfsk();
-
-
-		QString hold_mfsk_base_name = (*SMFSKModule::Instance())->get_base_name();
+		QString hold_mfsk_base_name = hold_mfsk()->get_base_name();
 		SMBASEModule::Instance().switchDevice(hold_mfsk_base_name);
 		if ((mds_base_name != hold_mfsk_base_name)&& (power_mfsk_base_name != hold_mfsk_base_name))
 			(*SMBASEModule::Instance())->deinit();
 
 
-		SRS422Module::Instance().switchDevice(addr_map["RS-422"]);
-		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(addr_map["RS-422"]));
-		//  VXI(master)::(id)::INSTR; slot ===> 	0x00(slot)(id)(master)
-		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МДС: %4").arg((*SFOIModule::Instance())->get_rsrc_addr())\
-			.arg((*SRS422Module::Instance())->get_rsrc_addr())\
-			.arg((*SMFSKModule::Instance())->get_rsrc_addr())\
-			.arg((*SMDSModule::Instance())->get_rsrc_addr()));
+		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->addr));
+		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5").arg((*SFOIModule::Instance())->get_rsrc_addr())\
+			.arg(rs422->get_rsrc_addr())\
+			.arg(power_mfsk()->get_rsrc_addr())\
+			.arg(hold_mfsk()->get_rsrc_addr())\
+			.arg(mds()->get_rsrc_addr()));
 
 		mem_server.foi_addr  = QString((*SFOIModule::Instance())	 ->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
-		mem_server.pko_addr  = QString((*SRS422Module::Instance())->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
-		mem_server.mfsk_addr = (QString((*SMFSKModule::Instance())->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
-		switch_to_hold_mfsk();
-		mem_server.mfsk_z_addr = (QString((*SMFSKModule::Instance())->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
-		mem_server.mds_addr  = (QString((*SMDSModule::Instance()) ->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMDSModule::Instance())->get_slot()<<16);
+		mem_server.pko_addr  = QString(rs422->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
+		mem_server.mfsk_addr = (QString(power_mfsk()->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+		mem_server.mfsk_z_addr = (QString(hold_mfsk()->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+		mem_server.mds_addr  = (QString(mds()->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMDSModule::Instance())->get_slot()<<16);
 
 		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5").arg(mem_server.foi_addr, 0, 16).arg(mem_server.pko_addr, 0, 16).arg(mem_server.mfsk_addr, 0, 16).arg(mem_server.mfsk_z_addr, 0, 16).arg(mem_server.mds_addr, 0, 16));
 

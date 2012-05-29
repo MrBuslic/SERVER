@@ -75,11 +75,11 @@ enum OLS2_CHANNELS
 
 struct KPI
 {
-	///номер искажаемого разряда
+	///РЅРѕРјРµСЂ РёСЃРєР°Р¶Р°РµРјРѕРіРѕ СЂР°Р·СЂСЏРґР°
 	unsigned char nr;
-	///значение поля 4 синхропосылки для пк1 пк2
+	///Р·РЅР°С‡РµРЅРёРµ РїРѕР»СЏ 4 СЃРёРЅС…СЂРѕРїРѕСЃС‹Р»РєРё РґР»СЏ РїРє1 РїРє2
 	unsigned char nkl;
-	///значение поля 3 синхропосылки
+	///Р·РЅР°С‡РµРЅРёРµ РїРѕР»СЏ 3 СЃРёРЅС…СЂРѕРїРѕСЃС‹Р»РєРё
 	unsigned char nkp;
 	unsigned char nvs;
 	unsigned char schzk[10];
@@ -116,7 +116,7 @@ public:
 	void form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list)
 	{
 		int st_chan = start_chan; 
-		for (int i = 0; i < stop_chan - st_chan; i++)
+		for (int i = 0; i <= stop_chan - st_chan; i++)
 		{
 			if(num & (1 << i))
 				chan_list.push_back(OLS2_CHANNELS(i+st_chan));
@@ -125,7 +125,6 @@ public:
 
 	
 	QMap<QString, QString> addr_map;
-	void switch_devices();
 	
 	bool toggle_ant(const CHAN_LIST& channels);
 
@@ -145,6 +144,10 @@ public:
 private:
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);
+	boost::shared_ptr<OLSModuleDevice> ols()
+	{
+		return wanted_device<OLSModuleDevice>("РћР›РЎ");
+	}
 
 private:
 	KPI kpi;

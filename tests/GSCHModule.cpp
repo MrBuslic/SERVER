@@ -14,7 +14,7 @@ bool GSCHModule::selfTest(const QString& device)
 {
 	return true;
 }
-HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, QString rsrc)
+HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<class HWDevice> _dev)
 {
 	return *this;
 }
@@ -25,10 +25,6 @@ GSCHModuleDevice::GSCHModuleDevice(ViRsrc _addr): HWDevice(),
 	
 }
 
-void GSCHModuleDevice::switch_devices()
-{
-
-}
 void GSCHModuleDevice::init()
 {
 
@@ -41,8 +37,7 @@ void GSCHModuleDevice::format_message(const char* msg, int err_code)
 bool GSCHModuleDevice::check_gsch(int chan)
 {
 	bool res = true;
-	switch_devices();
-	OLSModuleDevice*  ols_handler = *SOLSModule::Instance();
+	boost::shared_ptr<OLSModuleDevice>  ols_handler = wanted_device<OLSModuleDevice>("ОЛС");
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
 	ols_handler->set_channels(upi_group);
 	BYTE* arr = new BYTE[TICK_COUNT * 4 * 4];

@@ -47,35 +47,35 @@ bool MDSModule::selfTest(const QString& device)
 	return res;
 }
 
-unsigned int MDSModule::GetTelemetry(const unsigned int mask)
+unsigned int MDSModuleDevice::GetTelemetry(const unsigned int mask)
 {
-	int err = unmds32_input_trigger((**this)->handler, true);
+	int err = unmds32_input_trigger(handler, true);
 	if(err)
-		(**this)->format_message("Ошибка переключения входных реле МДС32 0x%X (%s)", err);
+		format_message("Ошибка переключения входных реле МДС32 0x%X (%s)", err);
 
 	ViUInt32 buff;
 	ViUInt32 begin_time;
 	ViUInt32 duration;
-	err = unmds32_start((**this)->handler);
+	err = unmds32_start(handler);
 	if(err)
-		(**this)->format_message("Ошибка чтения каналов МДС32 0x%X (%s)", err);
+		format_message("Ошибка чтения каналов МДС32 0x%X (%s)", err);
 
 	Sleep(100);//задержка для получения данных
 
-	err = unmds32_read_sample ((**this)->handler, &buff, &begin_time, &duration);
+	err = unmds32_read_sample (handler, &buff, &begin_time, &duration);
 	if(err)
-		(**this)->format_message("Ошибка чтения кадра МДС32 0x%X (%s)", err);
+		format_message("Ошибка чтения кадра МДС32 0x%X (%s)", err);
 
-	err = unmds32_input_trigger((**this)->handler, false);
+	err = unmds32_input_trigger(handler, false);
 	if(err)
-		(**this)->format_message("Ошибка переключения входных реле МДС32 0x%X (%s)", err);
+		format_message("Ошибка переключения входных реле МДС32 0x%X (%s)", err);
 
 	return (buff & mask);
 }
 
 bool MDSModule::checkCBKtelemetry()
 {
-	return (GetTelemetry(0xFE) != 0xFE);
+	return ((**this)->GetTelemetry(0xFE) != 0xFE);
 }
 
 void MDSModuleDevice::set_host(ViSession handle, QString _base_name)

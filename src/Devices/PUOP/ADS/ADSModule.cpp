@@ -162,38 +162,27 @@ bool ADSModule::selfTest(const QString& device)
 	return (**this)->selfTest(err_msg);
 }
 
-void ADSModule::set_dev_num(int i, QString dev_name)
+void ADSModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
-	dev_map[i] = dev_name;
-	switchDevice(dev_name);
-	handler_map[i] = (**this)->get_handler();
+	dev_map[i] = boost::shared_dynamic_cast<ADSModuleDevice, HWDevice>(_dev);
 }
 
-void ADSModule::switch_to_device(int num)
+boost::shared_ptr<ADSModuleDevice> ADSModule::switch_to_device(int num)
 {
-	QMap<int,QString>::iterator itr = dev_map.find(num);
-	if (itr ==dev_map.end())
+	QMap<int,boost::shared_ptr<ADSModuleDevice> >::iterator itr = dev_map.find(num);
+	if (itr == dev_map.end())
 		throw ADS_Err(QString("Устройство %1 не назначено").arg(num).toStdString().c_str(), 1);
-	switchDevice(itr.value());
+	return itr.value();
 }
 
-void ADSModule::switch_to_device_handler(ViSession hndl)
-{
-	QMap<int,ViSession>::iterator itr = handler_map.find(hndl);
-	if (itr ==handler_map.end())
-		throw ADS_Err("Устройство с таким handler-ом не найдено", 1);
-	switchDevice(dev_map[itr.key()]);
-}
 
 bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus)
 {
-	switch_to_device(1);
-	(**this)->conf_analog_mask(ads1_plus_mask, u0_plus, u1_plus);
-	(**this)->conf_analog_mask(ads1_minus_mask, -u0_minus, -u1_minus);
+	switch_to_device(1)->conf_analog_mask(ads1_plus_mask, u0_plus, u1_plus);
+	switch_to_device(1)->conf_analog_mask(ads1_minus_mask, -u0_minus, -u1_minus);
 
-	switch_to_device(2);
-	(**this)->conf_analog_mask(ads2_plus_mask, u0_plus, u1_plus);
-	(**this)->conf_analog_mask(ads2_minus_mask, -u0_minus, -u1_minus);
+	switch_to_device(2)->conf_analog_mask(ads2_plus_mask, u0_plus, u1_plus);
+	switch_to_device(2)->conf_analog_mask(ads2_minus_mask, -u0_minus, -u1_minus);
 	return true;
 }
 

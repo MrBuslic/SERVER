@@ -46,8 +46,6 @@ public:
 		//unkprm_close(handler); В каркасе нечего выключать
 	}
 	void init();
-	QMap<QString, QString> addr_map;
-	void switch_devices();
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
@@ -95,7 +93,7 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
-	HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc);
+	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	static QString getNamePrefix()
 	{
 		return "КПРМ";

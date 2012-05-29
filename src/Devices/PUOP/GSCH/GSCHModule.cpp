@@ -14,10 +14,10 @@ bool GSCHModule::selfTest(const QString& device)
 {
 	return true;
 }
-HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, QString rsrc)
+HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
 	switchDevice(dep_name);
-	(**this)->addr_map[dev_name] = rsrc;
+	(**this)->set_Adr(dev_name, _dev);
 	if(!dev_name.compare("ГСЧ"))
 		(**this)->init();
 	return *this;
@@ -26,20 +26,12 @@ HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, QString rsrc
 GSCHModuleDevice::GSCHModuleDevice(ViRsrc _addr): HWDevice(), 
 							upi_group (UPI_CHAN_1, UPI_CHAN_4, 1, false/*активный уровень 0*/)
 {
-	wanted_list << "ОЛС";
-}
-
-void GSCHModuleDevice::switch_devices()
-{
-	if (addr_map.find("ОЛС") == addr_map.end())
-		GSCH_Err("ОЛС не назначен", 1);
-	SOLSModule::Instance().switchDevice(addr_map["ОЛС"]);
+	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 }
 
 void GSCHModuleDevice::init()
 {
-	switch_devices();
-	(*SOLSModule::Instance())->gsch_init();
+	wanted_device<OLSModuleDevice>("ОЛС")->gsch_init();
 }
 
 void GSCHModuleDevice::format_message(const char* msg, int err_code)
@@ -52,8 +44,7 @@ void GSCHModuleDevice::format_message(const char* msg, int err_code)
 bool GSCHModuleDevice::check_gsch(int chan)
 {
 	bool res = true;
-	switch_devices();
-	OLSModuleDevice*  ols_handler = *SOLSModule::Instance();
+	boost::shared_ptr<OLSModuleDevice>  ols_handler = wanted_device<OLSModuleDevice>("ОЛС");
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
 	ols_handler->set_channels(upi_group);
 	BYTE* arr = new BYTE[TICK_COUNT*4*4];

@@ -3,7 +3,7 @@
 #include "MDSModule.h"
 #include <boost/format.hpp>
 #include  <unmds32.h>
-int MDSModule::telemetry_test = 0;
+int MDSModuleDevice::telemetry_test = 0;
 
 MDSModule::MDSModule()
 {
@@ -33,14 +33,14 @@ bool MDSModule::selfTest(const QString& device)
 	return res;
 }
 
-unsigned int MDSModule::GetTelemetry(const unsigned int mask)
+unsigned int MDSModuleDevice::GetTelemetry(const unsigned int mask)
 {
 	return telemetry_test;
 }
 
 bool MDSModule::checkCBKtelemetry()
 {
-	return (GetTelemetry(0xFF) != 0xFF);
+	return ((**this)->GetTelemetry(0xFF) != 0xFF);
 }
 
 void MDSModuleDevice::set_host(ViSession handle, QString _base_name)

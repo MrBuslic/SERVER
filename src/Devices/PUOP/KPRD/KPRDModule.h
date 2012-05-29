@@ -66,7 +66,7 @@ public:
 		return *itr;
 	}
 
-	HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc);
+	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

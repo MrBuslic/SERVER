@@ -30,8 +30,23 @@ public:
 	virtual void set_host(ViSession handle, int slot){};
 	///Указатель на сеанс устройства
 	ViSession handler;
+	typedef QMap<QString, boost::shared_ptr<HWDevice> > WANTED_LIST;
 	///Список требуемых устройств
-	QStringList wanted_list;
+	WANTED_LIST wanted_list;
+	void set_Adr(const QString& dev_name, boost::shared_ptr<HWDevice> val)
+	{
+		wanted_list[dev_name] = val;
+	}
+	template <class T>
+	boost::shared_ptr<T> wanted_device(QString _name)
+	{
+		WANTED_LIST::iterator itr;
+		if ((itr = wanted_list.find(_name)) == wanted_list.end())
+			throw std::exception("Указанное устройство не ожидается");
+		if (itr.value() == NULL)
+			throw std::exception("Зависимость не указана");
+		return boost::shared_dynamic_cast<T, HWDevice>(itr.value());
+	}
 };
 
 class HWMezonine : public HWDevice
@@ -186,8 +201,10 @@ public:
 	virtual bool selfTest(const QString& device) = 0;
 
 	///добавление зависимости на устройство
-	virtual HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc)
+	virtual HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 	{
+		switchDevice(dep_name);
+		cur_device->set_Adr(dev_name, _dev);
 		return *this;
 	}
 
@@ -286,7 +303,7 @@ public:
 		{
 			QVariantList tmp_list2;
 			tmp_list2.push_back(itr.key());
-			tmp_list2.push_back(QVariant(itr.value()->wanted_list));
+			tmp_list2.push_back(QVariant(itr.value()->wanted_list.keys()));
 			tmp_list.push_back(QVariant(tmp_list2));
 		}
 		return tmp_list;

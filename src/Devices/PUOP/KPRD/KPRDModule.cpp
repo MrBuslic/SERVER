@@ -13,13 +13,13 @@ extern "C"
 }
 #include <QMessageBox>
 
-HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, QString rsrc)
+HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
 
 	try
 	{
 		switchDevice(dep_name);
-		(**this)->addr_map[dev_name] = rsrc;
+		(**this)->set_Adr(dev_name, _dev);
 		(**this)->init();
 	}
 	catch (std::exception& err)

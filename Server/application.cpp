@@ -258,7 +258,7 @@ void MApplication::SetDepModules(QVariantList modules)
 		{
 			if (!itr->second->queryModules().contains(dep_itr->toStringList().at(0)))
 				continue;
-
+			boost::shared_ptr<HWDevice> tmp_dev = itr->second->lst_device[dep_itr->toStringList().at(0)];
 			QStringList option_items = dep_itr->toStringList().at(1).split(",", QString::SkipEmptyParts);//Список в строке, т.к. одно устройство крейта может быть присоединено к нескольким устройствам БКУПИ
 			
 			
@@ -267,13 +267,13 @@ void MApplication::SetDepModules(QVariantList modules)
 				std::string mod_name = opt_dep_itr->first;
 				if (option_items.contains(opt_dep_itr->first.c_str()))//если зависимость идет на весь модуль, то сразу передаем ее
 				{
-					opt_dep_itr->second->CreateDep(QString(), itr->first.c_str(), dep_itr->toStringList().at(0));
+					opt_dep_itr->second->CreateDep(QString(), itr->first.c_str(), tmp_dev);
 					continue;
 				}
 				QStringList tmp_list = opt_dep_itr->second->queryModules();
 				for (QStringList::iterator opt_dev_itr = tmp_list.begin(); opt_dev_itr!=tmp_list.end(); ++opt_dev_itr)
 					if (option_items.contains(*opt_dev_itr))//если зависимость на конкретный девайс, то при создании зависимости передаем имя этого девайса
-						opt_dep_itr->second->CreateDep(*opt_dev_itr, itr->first.c_str(), dep_itr->toStringList().at(0));
+						opt_dep_itr->second->CreateDep(*opt_dev_itr, itr->first.c_str(), tmp_dev);
 			}
 		}
 	}

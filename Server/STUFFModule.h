@@ -40,13 +40,15 @@ class STUFFModuleDevice : public HWDevice
 public:
 	STUFFModuleDevice(char* addr)
 	{
-		wanted_list << "МФСК24";
+		wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
 	}
-	QMap<QString, QString> addr_map;
-	virtual void switch_devices();
 	static const int MVKU_Group = (1<<17) | (1<<18) | (1<<19) | (1<<20);
 	static const int work_mask    = 0xAAA;
 	static const int control_mask = 0x555;
+	boost::shared_ptr<MFSKModuleDevice> mfsk()
+	{
+		return wanted_device<MFSKModuleDevice>("МФСК24");
+	}
 };
 
 class ADSSTUFFModuleDevice : public STUFFModuleDevice
@@ -55,7 +57,7 @@ public:
 	ADSSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
-		wanted_list << "АДС128";
+		wanted_list.insert("АДС128", boost::shared_ptr<HWDevice>());
 	}
 };
 
@@ -65,9 +67,8 @@ public:
 	GSCHSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
-		wanted_list << "ОЛС";
+		wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 	}
-	void switch_devices();
 };
 
 class LKASTUFFModuleDevice : public STUFFModuleDevice
@@ -82,7 +83,7 @@ private:
 	STUFFModule();
 	friend struct Loki::CreateUsingNew<STUFFModule>;
 public:
-	HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc); 
+	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev); 
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

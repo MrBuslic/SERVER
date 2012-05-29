@@ -272,20 +272,18 @@ int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
 	bool res = true;
 	try
 	{
-		MFSKModule& mfsk_handler = getModuleReference<MFSKModule>();
 		getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
 		STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
-		stuff_device->switch_devices();
 		bool work_flag = TIP == "Р";
-		if ((*mfsk_handler)->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask))
+		if (stuff_device->mfsk()->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask))
 		{
 			toProtocol("Нагрузки включены ранее");
 			return SUCCESS;
 		}
-		(*mfsk_handler)->SetChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
+		stuff_device->mfsk()->SetChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
 
-		res = (*mfsk_handler)->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
-		if ((*mfsk_handler)->PollChannels(stuff_device->work_mask))
+		res = stuff_device->mfsk()->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
+		if (stuff_device->mfsk()->PollChannels(stuff_device->work_mask))
 			changeStatusFunc("Нагрузки 38 Ом", "ПОДКЛЮЧЕНЫ");
 	}
 	catch(std::exception& err)
@@ -300,12 +298,10 @@ int MApplication::OTKLYUCHIT_NAG_KU()
 	bool res = true;
 	try
 	{
-		MFSKModule& mfsk_handler = getModuleReference<MFSKModule>();
 		getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
 		STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
-		stuff_device->switch_devices();
-		(*mfsk_handler)->UnsetChannels(stuff_device->control_mask|stuff_device->work_mask);
-		if (!(*mfsk_handler)->PollChannels2(stuff_device->work_mask))
+		stuff_device->mfsk()->UnsetChannels(stuff_device->control_mask|stuff_device->work_mask);
+		if (!stuff_device->mfsk()->PollChannels2(stuff_device->work_mask))
 			changeStatusFunc("Нагрузки 38 Ом", "ОТКЛЮЧЕНЫ");
 		res = true;
 	}

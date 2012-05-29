@@ -63,12 +63,14 @@ protected:
 	static const int s_iLKA6NumModules = 6 + 3; // стр. 30 ч.2 РЭ ЛКА-6
 	static const int s_iLKA5NumModules = 6; // TODO: check
 	static const int tele_mask = 0x1F0000;
+	boost::shared_ptr<MFSKModuleDevice> mfsk();
+	boost::shared_ptr<MDSModuleDevice> mds();
 public:
-	QMap<QString, QString> addr_map;
 	QMap<QString, e732TelemetryChan> tele_chan_map;
 	LKAModuleDevice(char* mko_addr) : m_iAddr (mko_addr[0]) 
 	{
-		wanted_list << "МДС32" << "МФСК24";
+		wanted_list.insert("МДС32", boost::shared_ptr<HWDevice>());
+		wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
 
 		tele_chan_map["ПП"] = telePP;
 		tele_chan_map["Г_О"] = teleGO;
@@ -76,7 +78,6 @@ public:
 		tele_chan_map["ВП_Р"] = teleVPR;
 		tele_chan_map["Г_Р"] = teleGR;
 	}
-	void switch_devices();
 	bool switch_on(QString chan);
 	bool switch_off();
 	bool power_on();
@@ -106,7 +107,6 @@ private:
 	LKAModule();
 	friend struct Loki::CreateUsingNew<LKAModule>;
 public:
-	HWModule& CreateDep(QString dep_name, QString dev_name, QString rsrc); 
 	bool selfTest(const QString& device);
 	static	QString getNamePrefix()
 	{

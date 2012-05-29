@@ -12,7 +12,7 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 	f4_commands["РБЛКПРД"]	= DEBLOCK_TRANSMITTER;
 	f4_commands["ПОС"]		= TRANSMIT_BW;
 
-	selected_chan = CHANNEL_1;
+	selected_chan = CHANNEL_2;
 }
 
 bool OMNIBUSModuleDevice::self_test()
@@ -221,13 +221,12 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 		rec->clear_counter();
 		if(ver->data_expected())
 		{
+			time_ended = false;
+			QTimer data_timeout;
+			connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
+			data_timeout.start(4000);
 			while (rec->get_msgs_received() < ver->msgs_expected())
 			{
-				time_ended = false;
-				QTimer data_timeout;
-				connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-				data_timeout.start(2000);
-
 				while(abonent->read_data(receiver_port) == false)
 				{
 					QApplication::processEvents();
@@ -235,8 +234,8 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 					if(time_ended)
 						break;
 				}
-				data_timeout.stop();
 			}
+			data_timeout.stop();
 		}
 
 		op_result = ver->form_error(rec->get_data(), rec->data_crc());

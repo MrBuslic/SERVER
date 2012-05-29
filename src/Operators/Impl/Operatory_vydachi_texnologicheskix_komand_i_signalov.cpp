@@ -426,8 +426,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 		return LogAndReturn("Внутренняя ошибка", LOGIC_ERROR);
 	}
 
-	(*stuffMod)->switch_devices();
-	auto& MFSKdev = getModuleReference<MFSKModule>();
+	auto MFSKdev = (*stuffMod)->mfsk();
 	
 	int chanMask = 0;
 	if (chan & chanO)
@@ -445,7 +444,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 	
 	chanMask <<= 1;
 		
-	if (!(*MFSKdev)->PulseChannels(1<<0, 200))
+	if (!MFSKdev->PulseChannels(1<<0, 200))
 		return LogAndReturn("Ошибки выдачи команды опроса состояний МВКУ/МВМК", DRIVER_ERROR);
 
 	Sleep(200);

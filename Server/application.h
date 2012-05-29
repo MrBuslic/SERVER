@@ -146,10 +146,15 @@ class MApplication : public QObject, public Operatory_upravleniya_sredstvami_MKP
 	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag WRITE set_exchange_flag)
 	///Свойство Receive_mod содержит имя текущего режима приема МКПА
 	Q_PROPERTY(QString ReceiveMode READ QueryReceiveMode)
+	Q_PROPERTY(QVariantList IMIT_INF_CBK READ get_imit_inf_cbk)
 #endif //SECOND_SERVER
 #endif //TEST_ENV
 public:
 	MApplication(QObject *parent = 0);
+	QVariantList get_imit_inf_cbk()
+	{
+		return imit_inf_cbk;
+	}
 	boost::shared_ptr<commonLib::MonAppl> monitor;
 	/**
 	 *	\brief Получение списка подключенных модулей
@@ -824,6 +829,7 @@ private:
 	};
 
 	SettingsManager m_config;
+	QVariantList imit_inf_cbk;
 	//QSettings m_config;
 };
 #endif
