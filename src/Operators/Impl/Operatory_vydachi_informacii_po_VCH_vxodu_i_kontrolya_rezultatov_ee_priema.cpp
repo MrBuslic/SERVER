@@ -246,6 +246,7 @@ int MApplication::PEREDAT_PK1()
 	{
 		getModuleReference<KPRDModule>().vch_sync("ПК1");
 		res = (SKPRDModule::Instance().getPUPS() == 1);
+		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
 	}
 	catch(std::exception& err)
 	{
@@ -267,6 +268,7 @@ int MApplication::PEREDAT_PK2()
 	{
 		getModuleReference<KPRDModule>().vch_sync("ПК2");
 		res = (SKPRDModule::Instance().getPUPS() == 2);
+		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
 	}
 	catch(std::exception& err)
 	{
@@ -287,9 +289,11 @@ int MApplication::KONTROL_KPI1(int KPI, int SI)
 	bool res = false;
 	try
 	{
-		getModuleReference<KPRDModule>().vch_kpi1(KPI, SI == 1);
+		auto& kprd_handler=getModuleReference<KPRDModule>();
+		kprd_handler.vch_kpi1(KPI, SI == 1);
  		int pups_code = (1-SI)*3+SI*0xB;///////формула указана в прил 1
-		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
+		res = (kprd_handler.getPUPS() == pups_code);
+		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
 	}
 	catch(std::exception& err)
 	{
@@ -311,9 +315,13 @@ int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
 	bool res = false;
 	try
 	{
-		getModuleReference<KPRDModule>().vch_kpi2(SLOVO, (VS=="КС")?1:0);
+		auto& kprd_handler=getModuleReference<KPRDModule>();
+		kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
-		res = ((getModuleReference<KPRDModule>().getPUPS() == pups_code)&&((getModuleReference<KPRDModule>().getKPI()[0].toInt() + (getModuleReference<KPRDModule>().getKPI()[1].toInt() << 16)) == SLOVO));
+		res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
+		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
+		if (!kprd_handler.getKPI().isEmpty())
+			toProtocols(QString("Получено КПИ %1").arg(kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)));
 	}
 	catch(std::exception& err)
 	{
