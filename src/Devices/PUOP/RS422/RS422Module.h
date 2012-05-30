@@ -6,7 +6,6 @@ class RS422ModuleDevice : public HWDevice
 public:
 	RS422ModuleDevice(ViRsrc _addr);
 	~RS422ModuleDevice();
-	ViSession handler;
 	ViRsrc get_rsrc_addr()
 	{
 		return addr;

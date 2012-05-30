@@ -43,8 +43,6 @@ public:
 	void format_message(const char* msg, int err_code);
 	bool check_gsch(int chan);
 private:
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class GSCHModule;
 

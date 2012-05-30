@@ -48,7 +48,6 @@ private:
 
 	friend class RBStdModule;
 
-	ViSession handler;
 	static const int max_buf_size = 256;
 };
 

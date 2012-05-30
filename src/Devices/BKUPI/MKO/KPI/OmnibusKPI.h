@@ -46,13 +46,17 @@ public:
 			if (word_count < 2)
 				throw std::exception("Не передан ПУПС");
 			pups = words[1];
+			SSignalClass::Instance().toLog(QString("Получен ПУПС %1").arg(pups));
 		}
 		if (words[0] == KPI)
 			kpi_flag = true;
 		if (words[0] == SCHBK)
 			schbk_flag = true;
 		if (words[0] == END_CODE)
+		{
 			end_flag = true;
+			SSignalClass::Instance().toLog(QString("Получен признак конца"));
+		}
 		if (words[0] == END_ERR_CODE)
 			end_flag = true;
 		error = (itr->first & 0x8000) != 0;

@@ -140,7 +140,6 @@ protected:
 
 private:
 	typedef std::list<std::string> STRLIST;
-	ViSession handler;
 
 	bool throw_exceptions;
 

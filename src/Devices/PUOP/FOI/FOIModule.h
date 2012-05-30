@@ -76,8 +76,6 @@ public slots:
 private:
 	ViRsrc addr;
 	bool time_ended;
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class FOIModule;
 	///Размер строки для самотестирования

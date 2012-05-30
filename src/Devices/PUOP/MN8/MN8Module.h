@@ -83,7 +83,6 @@ private:
 	void format_message(const char* msg, int err_code);
 
 private:
-	ViSession handler;
 	ViSession base_handle;
 	ViRsrc addr;
 	int slot;

@@ -96,20 +96,15 @@ public:
 	void gsch_init();
 	float set_ols_freq(float _freq);
 	float get_ols_freq();
-	void set_sended()
-	{
-		sended = true;
-	}
 	void set_mask(VERY_LONG _mask)
 	{
 		mask = _mask;
 	}
+	static bool sended;
 private:
 	void wait_ready();
 	void wait_sended();
 	VERY_LONG mask;
-	bool sended;
-	ViSession handler;
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);
 	friend class OLSModule;

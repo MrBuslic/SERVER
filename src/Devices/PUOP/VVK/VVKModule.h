@@ -66,8 +66,6 @@ public:
 	void switch_all_chan_off();
 private:
 	ViRsrc addr;
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class VVKModule;
 	///Размер строки для самотестирования

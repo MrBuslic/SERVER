@@ -258,7 +258,11 @@ void MApplication::SetDepModules(QVariantList modules)
 		{
 			if (!itr->second->queryModules().contains(dep_itr->toStringList().at(0)))
 				continue;
-			boost::shared_ptr<HWDevice> tmp_dev = itr->second->lst_device[dep_itr->toStringList().at(0)];
+			HWModule::DEVICE_LIST::iterator dev_itr = itr->second->lst_device.find(dep_itr->toStringList().at(0));
+			if (dev_itr == itr->second->lst_device.end())
+				continue;
+			boost::shared_ptr<HWDevice> tmp_dev = dev_itr.value(); 
+
 			QStringList option_items = dep_itr->toStringList().at(1).split(",", QString::SkipEmptyParts);//Список в строке, т.к. одно устройство крейта может быть присоединено к нескольким устройствам БКУПИ
 			
 			

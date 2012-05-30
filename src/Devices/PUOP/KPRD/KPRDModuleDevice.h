@@ -158,7 +158,6 @@ private:
 	Chan_group kpi_group;
 	Chan_group kpi_din_group;
 
-	ViSession handler;
 	friend class KPRDModule;
 	static const int max_buf_size = 256;
 	int cur_ols_freq;

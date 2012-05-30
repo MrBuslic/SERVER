@@ -68,7 +68,7 @@ bool OmnibusKPI::waitKPI(int timeout)
 	for (int i = 0; i<kpi_mon->err_list.count(); i++)
 		SSignalClass::Instance().toProtocol(kpi_mon->err_list.at(i));
 	if (!kpi_mon->getPUPSReceived())
-		throw std::exception("ПУПС не получен");
+		throw std::exception(QString("ПУПС не получен (%1)").arg(kpi_mon->get_pups()).toLocal8Bit());
 	return success_flag;
 
 }

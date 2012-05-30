@@ -94,8 +94,6 @@ private:
 	ViRsrc addr;
 	bool time_ended;
 	ViStatus stat;
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class ADSModule;
 	///Размер строки для самотестирования

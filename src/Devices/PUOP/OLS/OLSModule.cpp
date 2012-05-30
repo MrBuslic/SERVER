@@ -1,7 +1,7 @@
 #include "OLSModule.h"
 #include <QTextCodec>
 #include <QApplication>
-
+bool OLSModuleDevice::sended = false;
 #pragma warning (push, 1)
 #include <unols.h>
 #pragma warning (pop)
@@ -20,7 +20,7 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 {
 
 	if (stateKF & 0xF)
-		(*SOLSModule::Instance())->set_sended();
+		OLSModuleDevice::sended = true;
 }
 
 
@@ -129,7 +129,8 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group)
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
 	SErrorLog::Instance().writeln("=============================================================");
 	SErrorLog::Instance().writeln("ols output");
-	
+	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
+	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
 	for (int i =0 ; i< tmp_periods; i++)
 		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16));
 

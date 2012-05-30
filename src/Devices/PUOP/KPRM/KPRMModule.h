@@ -63,8 +63,6 @@ public:
 	}
 
 private:
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class KPRMModule;
 	///Размер строки для самотестирования

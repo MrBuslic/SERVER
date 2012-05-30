@@ -38,7 +38,6 @@ public:
 	}
 	int queryTime();
 private:
-	ViSession handler;
 	ViSession base_handle;
 	int slot;
 	ViRsrc addr;

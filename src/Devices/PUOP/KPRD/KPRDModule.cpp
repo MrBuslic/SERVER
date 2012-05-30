@@ -18,7 +18,6 @@ HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::share
 
 	try
 	{
-		switchDevice(dep_name);
 		(**this)->set_Adr(dev_name, _dev);
 		(**this)->init();
 	}

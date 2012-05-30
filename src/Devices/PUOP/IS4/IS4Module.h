@@ -35,8 +35,6 @@ public:
 	double get_value();
 private:
 	ViRsrc addr;
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class IS4Module;
 	///Размер строки для самотестирования

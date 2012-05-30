@@ -188,7 +188,7 @@ public:
 	}
 
 	virtual ~CBKModuleDevice();
-	void initPKO(const QString& _addr);
+	void initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422);
 
 	/*Процедура прошивки ТППО*/
 	int WriteTPP(int vmnumber, QString romname);

@@ -56,7 +56,6 @@ public:
 		return addr;
 	}
 private:
-	ViSession handler;
 	ViSession base_handle;
 	ViRsrc addr;
 	int slot;

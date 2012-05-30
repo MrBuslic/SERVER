@@ -300,7 +300,7 @@ private:
 	///Формирование битсета для телеметрии ЦБК
 	tele_bitset form_list_for_tele()
 	{
-		return tele_bitset((int)(*SCBKModule::Instance())->getTele());
+		return tele_bitset((int)(*getModuleReference<CBKModule>())->getTele());
 	}
 
 	//функция для контроля стыковки бкупи

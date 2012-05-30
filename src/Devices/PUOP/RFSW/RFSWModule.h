@@ -33,8 +33,6 @@ public:
 
 private:
 	ViRsrc addr;
-	///Указатель на сеанс устройства
-	ViSession handler;
 	///Связь с модулем
 	friend class RFSWModule;
 	///Размер строки для самотестирования

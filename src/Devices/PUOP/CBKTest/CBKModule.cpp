@@ -290,7 +290,6 @@ int CBKModuleDevice::CompareTPP(int vmnumber)
 	QString fname = app_dir + defaultRomName;
 	if (!(QFileInfo(fname).exists()))
 		return -1;
-	QStringList names_list = SRS422Module::Instance().queryModules();
 	
 	return usePKO(runCompare, rfCheckFast, vmnumber, fname);
 }
@@ -301,7 +300,6 @@ int CBKModuleDevice::CompareTPP()
 	QString fname = app_dir + defaultRomName;
 	if (!(QFileInfo(fname).exists()))
 		return -1;
-	QStringList names_list = SRS422Module::Instance().queryModules();
 	
 	return usePKO(runCompare, rfCheckFast|rfAllVMs, 0, fname);
 }
@@ -312,14 +310,11 @@ int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
 	if (!IsFilePresent(fullname))
 		throw CBK_Err("Не найден указанный ROM-файл", 1);
 
-	QStringList names_list = SRS422Module::Instance().queryModules();
-	
 	return usePKO(runWrite, rfEraseBusy, vmnumber, fullname);
 }
 
-void CBKModuleDevice::initPKO(const QString& _addr)
+void CBKModuleDevice::initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422)
 {
-	SRS422Module::Instance().switchDevice(_addr);
 	if(!pkoIf)
 		pkoIf = GetPkoInstance((LogProc)newLog, true);
 	if(!rom)
@@ -333,7 +328,7 @@ void CBKModuleDevice::initPKO(const QString& _addr)
 		pkoIf = GetPkoInstance((LogProc)newLog);
 	}
 		
-	pkoIf->InitPko((*SRS422Module::Instance())->get_rsrc_addr());
+	pkoIf->InitPko(_rs422->get_rsrc_addr());
 }
 
 CBKModuleDevice::~CBKModuleDevice() 
@@ -453,7 +448,7 @@ HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 	switchDevice("ТПО ВК");
 	(**this)->set_Adr(dev_name, _dev);
 	if(!dev_name.compare("RS-422"))
-		(**this)->initPKO(boost::shared_dynamic_cast<RS422ModuleDevice>(_dev)->addr);
+		(**this)->initPKO(boost::shared_dynamic_cast<RS422ModuleDevice>(_dev));
 	return *this;
 }
 

@@ -238,6 +238,8 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 					break;
 			}
 			data_timeout.stop();
+			if (!rec->get_msgs_received())
+				throw std::exception("Данные не получены");
 		}
 
 		op_result = ver->form_error(rec->get_data(), rec->data_crc());
@@ -619,18 +621,17 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 
 	int tmp = command_flag ? 1 : 0;
+	msg_count = 1;
 	if(word_count == 3)
 	{
 		crc = words[2];
-		msg_count = (int)(words[1]/64+0.5f);
+		msg_count = (int)(words[1]/64+1.0f);
 		has_crc = true;
 	}else if(word_count == 2)
 	{
 		crc = words[1];
-		msg_count = 1;
 		has_crc = true;
 	}
-
 	if (words[0] != CBK_PDO)
 		got_smthng = true;
 
@@ -645,7 +646,7 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
 	if(itr == msgs.end())
 		throw std::exception((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
-	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(word_count > 1)));
+	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(!command_flag)&&(word_count > 1)));
 	error = (itr->first & 0x8000) != 0;
 	m = itr->second;
 	command_flag = false;

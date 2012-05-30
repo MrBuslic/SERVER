@@ -113,7 +113,6 @@ private:
 	vectx3 receive_frames;
 
 	MAP_KPRM_PARAMS params;
-	ViSession handler;
 	ViSession base_handle;
 	ViRsrc addr;
 	int slot;
