@@ -20,7 +20,7 @@ class MN8ModuleDevice : public QObject, public HWMezonine
 {
 	Q_OBJECT
 public:
-	MN8ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MN8ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), voltage_level(22)
 	{
 		init();
 	}
@@ -68,6 +68,10 @@ public:
 	{
 		return err_list;
 	}
+	void set_voltage_level(int _level)
+	{
+		voltage_level = _level;
+	}
 public slots:
 	void timer_timeout();
 private:
@@ -91,7 +95,7 @@ private:
 	boost::shared_array<ViReal64> received_data;
 	static const int max_buf_size = 256;
 	static const int sample_count = 1000;
-	static const int voltage_level = 24;
+	int voltage_level;
 	static const int interval_min = 150;
 	static const int interval_max = 250;
 	static const int chan_interval = 10;

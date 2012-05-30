@@ -147,6 +147,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	int minus_begin = -1;
 	int minus_end = -1;
 	bool success_flag = true;
+	err_list.clear();
 	for (int i=0; i< sample_count; i++)
 	{
 		SErrorLog::Instance().write("\n");

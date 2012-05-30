@@ -121,10 +121,10 @@ private:
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<ADSModule>;
 	QMap<int,boost::shared_ptr<ADSModuleDevice> > dev_map;
-	static const unsigned int ads1_plus_mask = 0x13;//1,2,5 каналы
+	static const unsigned int ads1_plus_mask = 0xD3;//1,2,5(7,8) каналы
 	static const unsigned int ads1_minus_mask = 0x2C;//3,4,6 каналы
 	static const unsigned int ads2_plus_mask = 0x00;
-	static const unsigned int ads2_minus_mask = 0x3D;//1,3,4,5,6 каналы
+	static const unsigned int ads2_minus_mask = 0xFF;//1,3,4,5,6(2,7,8) каналы
 public:
 	/**
 	 *  \brief Самотестирование

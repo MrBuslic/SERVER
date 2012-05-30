@@ -317,6 +317,7 @@ int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double 
 	bool res = true;
 	try
 	{
+		(*getModuleReference<MN8Module>())->set_voltage_level(L1P);
 		res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
 	}
 	catch(std::exception& err)

@@ -25,14 +25,14 @@ HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 bool STUFFModule::rbsh_on()
 {
 	switchDevice("РБШ");	
-	(**this)->wanted_device<MFSKModuleDevice>("МФСК")->SetChannel(RBSH_CHAN);
+	(**this)->wanted_device<MFSKModuleDevice>("МФСК24")->SetChannel(RBSH_CHAN);
 	return true;
 }
 
 bool STUFFModule::rbsh_off()
 {
 	switchDevice("РБШ");	
-	(**this)->wanted_device<MFSKModuleDevice>("МФСК")->UnsetChannel(RBSH_CHAN);
+	(**this)->wanted_device<MFSKModuleDevice>("МФСК24")->UnsetChannel(RBSH_CHAN);
 	return true;
 }
 
@@ -50,7 +50,7 @@ bool STUFFModule::MVKU_UKP_On(int mask)
 	switchDevice("АИ");
 	mask &= 0x0F;  // фильтрация только младших битов
 	mask = mask << (17+1); // отображение на 17 канал + сдвиг - номера каналов в битовой маске МФСК начинаются с 1
-	(**this)->wanted_device<MFSKModuleDevice>("МФСК")->SetChannels(mask);
+	(**this)->wanted_device<MFSKModuleDevice>("МФСК24")->SetChannels(mask);
 
 	return true;
 };
@@ -58,13 +58,13 @@ bool STUFFModule::MVKU_UKP_On(int mask)
 bool STUFFModule::MVKU_UKP_Off()
 {
 	switchDevice("АИ");
-	(**this)->wanted_device<MFSKModuleDevice>("МФСК")->UnsetChannels((**this)->MVKU_Group);
+	(**this)->wanted_device<MFSKModuleDevice>("МФСК24")->UnsetChannels((**this)->MVKU_Group);
 	return true;
 };
 
 bool STUFFModule::MVKU_Poll()
 {
 	switchDevice("АИ");
-	return (**this)->wanted_device<MFSKModuleDevice>("МФСК")->PollChannels2((**this)->MVKU_Group);
+	return (**this)->wanted_device<MFSKModuleDevice>("МФСК24")->PollChannels2((**this)->MVKU_Group);
 }
 

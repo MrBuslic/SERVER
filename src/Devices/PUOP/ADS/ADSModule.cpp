@@ -198,18 +198,52 @@ void ADSReader::run()
 {
 	try
 	{
+		int err;
+		ViReal64 u0[8];
+		ViReal64 u1[8];
+		for (int i =0; i<8;i++)
+		{
+			err = unads128_analog_q (handler, i+1, u0+i, u1+i);
+			if(err)
+			{
+				char tmp[256];
+				unads128_error_message (handler, err, tmp);
+				throw ADS_Err((boost::format("модуль АДС-128: Ошибка чтения уровней (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
+			}
+		}
+		err = unads128_reset(handler);
+		if(err)
+		{
+			char tmp[256];
+			unads128_error_message (handler, err, tmp);
+			throw ADS_Err((boost::format("модуль АДС-128: Ошибка сброса (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
+		}
+		for (int i =0; i<8;i++)
+		{
+			if ( ( (u0[i] < (0 - 1e-9)) || (u0[i] > (0 + 1e-9)))&&( (u1[i] < (0 - 1e-9)) || (u1[i] > (0 + 1e-9))) )
+			{
+				err = unads128_conf_analog(handler, i+1, u0[i], u1[i]);
+				if(err)
+				{
+					char tmp[256];
+					unads128_error_message (handler, err, tmp);
+					throw ADS_Err((boost::format("модуль АДС-128: Ошибка установки уровней (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
+				}
+			}
+		}
+
 		while(1)
 		{
 			QApplication::processEvents();
 			if(user_halted)
 				break;
 			ADS_FRAME tmp_data(new WORD[16]);
-			int err = unads128_input(handler, tmp_data.get());
+			err = unads128_input(handler, tmp_data.get());
 			if(err)
 			{
 				char tmp[256];
 				unads128_error_message (handler, err, tmp);
-				throw ADS_Err((boost::format("модуль АДС-128: Ошибка чтения зарегистрированных данных (контроль АИ) ") % err % tmp).str().c_str(), err);
+				throw ADS_Err((boost::format("модуль АДС-128: Ошибка чтения зарегистрированных данных (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
 			}
 			ads_vect->push_back(tmp_data);
 		}
