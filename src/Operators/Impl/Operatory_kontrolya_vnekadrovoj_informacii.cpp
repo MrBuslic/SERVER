@@ -546,8 +546,7 @@ int MApplication::KONTROL_KIAK(QString IMYA)
 			return LOGIC_ERROR;
 		}
 
-		if(!check_kiak(IMYA, tpo_flag))
-			return LOGIC_ERROR;
+		return check_kiak(IMYA, tpo_flag);
 	}
 	catch(std::exception& err)
 	{
@@ -584,9 +583,7 @@ int MApplication::KONTROL_KIAK_NEP(QString IMYA)
 			return LOGIC_ERROR;
 		}
 
-		if(!check_kiak(IMYA, tpo_flag))
-			return LOGIC_ERROR;
-
+		return check_kiak(IMYA, tpo_flag);
 	}
 	catch(std::exception& err)
 	{
@@ -896,8 +893,8 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 		return LogAndReturn("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
 
 	std::vector<double> deltaList;
-
-	for (int currTime = timestamp(); currTime < timestamp() + T; currTime = timestamp())
+	int tmp = timestamp();
+	for (int currTime = tmp; currTime < tmp + T; currTime = timestamp())
 	{
 		static const int internalLoopTime = 12;
 		int intLoopStart = currTime;

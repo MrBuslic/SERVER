@@ -89,8 +89,8 @@ public slots:
 		time_ended = true;
 	}
 private:
-	bool equal(BYTE chan, int i);
-	bool equal(BYTE chan1, BYTE chan2, int i);
+	bool equal(WORD chan, int i);
+	bool equal(WORD chan1, WORD chan2, int i);
 	ViRsrc addr;
 	bool time_ended;
 	ViStatus stat;

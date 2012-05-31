@@ -40,12 +40,12 @@ bool ADSModuleDevice::check_vect_imm(INT_VECT chans)
 	ads_vect << tmp_data;
 	return check_data(chans);
 }
-bool ADSModuleDevice::equal(BYTE chan, int j)
+bool ADSModuleDevice::equal(WORD chan, int j)
 {
 	bool flag = ((chan & (1 << (2*j))) == 0);
 	return ( ((chan & (1 << (2*j+1))) == 0) == flag);
 }
-bool ADSModuleDevice::equal(BYTE chan1, BYTE chan2, int j)
+bool ADSModuleDevice::equal(WORD chan1, WORD chan2, int j)
 {
 	return ( (chan1 & (1 << (2*j)) ) == (chan2 & (1 << (2*j)) ) );
 }
