@@ -76,6 +76,8 @@ int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1)
 			dataWord = dataWord << 2;
 		};
 		
+		imit_kvit_word = dataWord;
+
     	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, QVariantList() << dataWord);
 	}
 	catch(const std::exception& err)

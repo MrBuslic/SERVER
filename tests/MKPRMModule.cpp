@@ -172,10 +172,27 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 
 MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 {
+	receive_frames.clear();
 	QList<int> par_rez = get_mode_params();
 	switch (receive_frames_test)
 	{
-		case SHOW_KADR :
+		case EMPTY :
+		{
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+						n_str.push_back(0x00);
+
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		case SHOW :
 		{
 			for(int i = 0; i < receive_frames_count; ++i)
 			{
@@ -206,10 +223,92 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 					QList<BYTE> n_str;
 					for(int k = 0; k < par_rez[1]; ++k)
 					{
-						if((j > par_rez[2]) && (j < par_rez[2] + par_rez[3] -1) 
-						&& (k > par_rez[3]) && (k < par_rez[3] + par_rez[4] -1)
-						  )
-							etalons[(k-1) % 32];
+						if((j >= par_rez[2] - 1) && (j < par_rez[2] + par_rez[3] - 1) 
+							&& (k >= par_rez[4] - 1) && (k < par_rez[4] + par_rez[5] - 1))
+							n_str.push_back(etalons[k % 32]);
+						else
+							n_str.push_back(0x00);
+					}
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case SCHBI :
+		{
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+					{
+						if((j == par_rez[17] -1) && (k >= par_rez[18] - 1) 
+							&& (k < par_rez[18]+ par_rez[19]-1))
+							n_str.push_back((k % 5)? 0xF0 : 0x0F);
+						else
+							n_str.push_back(0x00);
+					}
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case SCHZK:
+		{
+			int tmp_val = 0, tmp_val2 = 0;
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+					{
+						if((j >= par_rez[10] - 1) && (j < par_rez[10] + par_rez[11] - 1) && ((k == par_rez[12] -1) || (k == par_rez[13] -1)) && (tmp_val++ %3))
+							n_str.push_back((tmp_val2++ % 4) ? 0xF0 : 0x0F);
+						else
+							n_str.push_back(0x00);
+					}
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case DTK:
+		{
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+						n_str.push_back((k == 0) ? 0xF0 : ((k == 1) ? 0x0F : 0x00));
+
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case KFK:
+		{
+			int tmp_val = 0;
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+					{
+						if((j >= par_rez[14] - 1) && (j < par_rez[14] + par_rez[15] - 1) && (k == par_rez[16] -1))
+							n_str.push_back((tmp_val++ % 3) ? 0xFF : 0xAD);
 						else
 							n_str.push_back(0x00);
 					}
@@ -221,7 +320,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 		break;
 		case NO_FRAMES :
 		default :
-			receive_frames.clear();
+			throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров. \nКадры отсутствуют или произошел сбой при их чтении. \nВыполните оператор ПРИНЯТЬ_ВЧ.", 0);
 	}
 	return receive_frames;
 }
@@ -304,22 +403,26 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_star
 
 void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
 {
-	if((par_rez_num != 12) || (par_rez_num != 13))
+	if((par_rez_num != 12) && (par_rez_num != 13))
 		return;
 
-	unsigned short tmp_val = (par_rez_num == 12) ? 2 : 0;
+	unsigned short basic_val = (par_rez_num == 12) ? 2 : 0;
 	
-	BYTE val = receive_frames[frame][str][params_mode_map[mode][par_rez_num]];
+	int k = params_mode_map[mode][par_rez_num];
+	BYTE val = receive_frames[frame][str][k - 1];
+
+	if(local_array.count() <= words)
+		local_array.push_back(0);
 
 	if((val == 0x0F) || (val == 0xF0))
 	{
-		local_array.insert(words, (local_array[words] << 2) + (val == 0x0F) ? tmp_val : tmp_val + 1);
+		unsigned short tmp_val = local_array[words];
+		local_array[words] = (tmp_val << 2) + ((val == 0x0F) ? basic_val : ++basic_val);
 		cur_fill_bits += 2;
 
 		if(cur_fill_bits == 16)
 		{
 			cur_fill_bits  = 0;
-			local_array.push_back(0);
 			++words;
 		}
 	}

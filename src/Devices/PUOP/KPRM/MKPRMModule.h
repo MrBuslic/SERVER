@@ -17,7 +17,7 @@ class MKPRMModuleDevice : public HWMezonine
 {
 
 public:
-	MKPRMModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MKPRMModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), success_read(false)
 	{
 		init();
 		createParamTable();
@@ -96,7 +96,10 @@ public:
 	}
 	vectx3 getReceiveFrames();
 	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
-
+	void read_is_successful()
+	{
+		success_read = true;
+	}
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -111,7 +114,7 @@ private:
 	void readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg);
 	void createParamTable();
 	vectx3 receive_frames;
-
+	bool success_read;
 	MAP_KPRM_PARAMS params;
 	ViSession base_handle;
 	ViRsrc addr;
@@ -127,7 +130,7 @@ private:
 #ifdef TEST_ENV
 public:
 	enum read_err {NO_FRAME_ERROR = 100, NO_START_FRAME, NO_NEXT_FRAME, UNXPECTED_FRAME_START, UNXPECTED_ARRAY_END};
-	enum control_name {NO_FRAMES = 0, SHOW_KADR, KFK, DTK, SPEC_INF, READ_SCHBI, SCHBI, SCHZK};
+	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY};
 	static int cur_ready_state;
 	static std::bitset<4> data_ready_bs; 
 	static QString mode;

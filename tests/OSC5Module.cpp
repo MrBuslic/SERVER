@@ -5,7 +5,7 @@
 QList<class QVariant> OSC5Module::test_val = QList<class QVariant>();
 QList<QList<double> > OSC5Module::test_buffers = QList<QList<double> >();
 int OSC5Module::cur_buffer = 0;
-std::bitset<10> OSC5Module::data_ready = 1;
+std::bitset<4> OSC5Module::data_ready = 1;
 int OSC5Module::cur_data_ready = 0;
 
 OSC5Module::OSC5Module() : path_to_etalons("../test_etalon_tables.ini")
@@ -92,14 +92,6 @@ void OSC5ModuleDevice::deinit()
 OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, double delay , int count,  bool fix_lvls, double min_time)
 {
 	par_map values;
-	/*QFile file("test_big_array.txt");
-    file.open(QIODevice::Text | QIODevice::WriteOnly);
-    QTextStream out(&file);
-	for(int i = 100 ; i < 2000; ++i)
-	{
-		out << QString("\n %1: %2").arg(i).arg(buff[i]);
-	}
-	file.close();*/
 	try
 	{
 		int wait_pulse = (int)(delay/dt);//количество дискретов предшествующее синхрособытию
@@ -125,9 +117,9 @@ OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, doubl
 
 		double amp = u1 - u0;
 		//6)	Уточнение длительности, определение фронта и среза
-		double middle_lvl = (fix_lvls) ? amp/2 + u0 : 1.5; //Уровень_0,5
-		double low_lvl = (fix_lvls) ? middle_lvl - 0.4 * amp : 0.7;//Уровень_0,1
-		double high_lvl = (fix_lvls) ? middle_lvl + 0.4 * amp : 2.2;//Уровень_0,9
+		double middle_lvl = (fix_lvls) ? 1.5 : amp/2 + u0; //Уровень_0,5
+		double low_lvl = (fix_lvls) ? 0.7 : middle_lvl - 0.4 * amp;//Уровень_0,1
+		double high_lvl = (fix_lvls) ? 2.2 : middle_lvl + 0.4 * amp;//Уровень_0,9
 
 		int middle_lvl_front = getIndexForLvl((n0 - proc_dr), (n0 + proc_dr), middle_lvl, buff, false);
 		int middle_lvl_tail = getIndexForLvl((middle_lvl_front + proc_dr), (middle_lvl_front + max_dr), middle_lvl, buff);
@@ -175,6 +167,7 @@ int OSC5Module::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buf
 		while( (buff[i] < lvl) && ((bg_ind < en_ind) ? i < en_ind : i > en_ind))
 			(bg_ind < en_ind) ?	++i : --i;
 	}
+	
 	return --i;
 
 }
@@ -239,8 +232,8 @@ QString OSC5Module::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32
 
 	/*определить задержку переднего фронта СИ (момент синхронизации) относительно фронта ТИ
 	(ближайший предшествующий отсчет канала 1 с уровнем 1,5 В)*/
-	int h = getIndexForLvl(ti_n , 0, lvl, buff.get(), false);
-	double delay = (pulse_n - getIndexForLvl(ti_n , 0, lvl, buff.get(), false)) * dt;
+
+	double delay = abs(pulse_n - getIndexForLvl(ti_n , 0, lvl, buff.get(), rise)) * dt;
 
 	EtalonsReader::etalon_map tmp_values;
 	tmp_values.insert(rise ? EtalonsReader::RT_CLOCK_DEL : EtalonsReader::FT_CLOCK_DEL, delay);

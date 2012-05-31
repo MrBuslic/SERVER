@@ -10,7 +10,9 @@ include (${QT_USE_FILE})
 ADD_KPA_COMPONENTS(Server PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS KPI OmniBus omnibus_lib MKO MFSK24 MBASE MDS MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI 
 									 RFSW OKs LKA kpi_lib CRC RRC101 RBStd serial_port)
 
-qt4_wrap_cpp (MOC_SOURCES ${KPA_COMPONENTS_SOURCES} TestCases.hpp)
+SET(SOURCES TestCases.hpp tests_mkprm.hpp tests_power.hpp tests_vnekadr_inf.hpp)
+
+qt4_wrap_cpp (MOC_SOURCES ${KPA_COMPONENTS_SOURCES} ${SOURCES})
 
 include_directories(${KPA_COMPONENTS_INCLUDE})
 
@@ -30,7 +32,7 @@ remove_impl(MBKOI MBKOIModule.cpp)
 remove_impl(KPRM MKPRMModule.cpp) 
 
 
-add_executable(test_app ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES})
+add_executable(test_app ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SOURCES})
 target_link_libraries(test_app ${QT_LIBRARIES} ${QT_QTTEST_LIBRARY} ${Boost_LIBRARIES} qtservice.lib 
 											 					unkp50_32.lib unmosc5_32.lib unfoi_32.lib unvvk4.lib unis4.lib 
 											 					unols_32.lib unmbase_32.lib unmds32_32.lib unmn8i_32.lib unmn3i_32.lib 

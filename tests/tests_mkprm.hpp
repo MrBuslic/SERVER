@@ -1,0 +1,481 @@
+#include <QtTest/QtTest>
+#include "application.h"
+
+class MKPRMTester : public QObject
+{
+	Q_OBJECT
+public:
+	MKPRMTester()
+	{
+		std::locale::global(std::locale(""));
+
+		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+		appobject.connect_to_monitor();
+		OMNIBUSModuleDevice::err = &omnibus_no_error;
+	}
+private slots:
+	void KONTROL_KADR_KVIT_test()
+	{
+		int res = SUCCESS;
+		qDebug("KONTROL_KADR_KVIT #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "test";
+		res = appobject.KONTROL_KADR_KVIT(4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_KADR_KVIT #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_KADR_KVIT(100000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_KADR_KVIT #3 testing");//Проверка на недостаточное количество принятых квитанций использую режим ПИ8 для простоты подыгрыша
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 5;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHZK;
+		res = appobject.KONTROL_KADR_KVIT(1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_KADR_KVIT #4 testing");//Проверка на не равенство
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 5;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHZK;
+		appobject.set_test_imit_kvit_word(0xAD3D);
+		res = appobject.KONTROL_KADR_KVIT(4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_KADR_KVIT #5 testing");//Проверка на равенство режим ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 6;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHZK;
+		appobject.set_test_imit_kvit_word(0x3D3D);
+		res = appobject.KONTROL_KADR_KVIT(6);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_KADR_KVIT #6 testing");//Проверка на равенство режим ПИ8(c заходом на смещение эталона)
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 6;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHZK;
+		appobject.set_test_imit_kvit_word(0x4F4F);
+		res = appobject.KONTROL_KADR_KVIT(6);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_KADR_KVIT #7 testing");//Проверка на равенство режим ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 6;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHZK;
+		appobject.set_test_imit_kvit_word(0x3D3D);
+		res = appobject.KONTROL_KADR_KVIT(6);
+		QVERIFY(res == SUCCESS);
+		
+		qDebug("KONTROL_KADR_KVIT #8 testing");//Проверка на равенство режим ВТФ
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_count = 6;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHZK;
+		appobject.set_test_imit_kvit_word(0x3D3D);
+		res = appobject.KONTROL_KADR_KVIT(6);
+		QVERIFY(res == SUCCESS);
+	}
+	void KONTROL_KFK_test()
+	{
+		int res = SUCCESS;
+		qDebug("CHTENIE_SCHBI #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "test";
+		res = appobject.KONTROL_KFK(4, 0);
+		QVERIFY(res = LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		res = appobject.KONTROL_KFK(100000, 0);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #3 testing");//Проверка на провал контроля
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::KFK;
+		res = appobject.KONTROL_KFK(3, 10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #4 testing");//Проверка на прохождение контроля режим ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::KFK;
+		res = appobject.KONTROL_KFK(3, 15);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("CHTENIE_SCHBI #5 testing");//Проверка на прохождение контроля режим ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::KFK;
+		res = appobject.KONTROL_KFK(3, 7000);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("CHTENIE_SCHBI #6 testing");//Проверка на прохождение контроля режим ВТФ
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::KFK;
+		res = appobject.KONTROL_KFK(3, 30);
+		QVERIFY(res == SUCCESS);
+	}
+	void KONTROL_DTK_test()
+	{
+		int res = SUCCESS;
+		qDebug("CHTENIE_SCHBI #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "test";
+		res = appobject.KONTROL_DTK(4);
+		QVERIFY(res = LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		res = appobject.KONTROL_DTK(100000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #3 testing");//Проверка на провал контроля
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::EMPTY;
+		res = appobject.KONTROL_DTK(3);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #4 testing");//Проверка на прохождение контроля режим ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::DTK;
+		res = appobject.KONTROL_DTK(3);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("CHTENIE_SCHBI #5 testing");//Проверка на прохождение контроля режим ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::DTK;
+		res = appobject.KONTROL_DTK(3);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("CHTENIE_SCHBI #6 testing");//Проверка на прохождение контроля режим ВТФ
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::DTK;
+		res = appobject.KONTROL_DTK(3);
+		QVERIFY(res == SUCCESS);
+	}
+	void KONTROL_SCHBI_test()
+	{
+		bool test_res = true;
+		QVariantList etalons = QVariantList() 
+					<< 0x7bde << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0xef7b 
+					<< 0x7bde << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0xef7b 
+					<< 0x7bde << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0xef7b 
+					<< 0x7bde << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0xef7b; 
+
+		QVariantList error_etalons = QVariantList() 
+					<< 0x7bde << 0xf7b3 << 0xdfFA << 0xd5f7 << 0xbdef << 0x7bde << 0xf7bd << 0xe443
+					<< 0x3223 << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0x15 
+					<< 0x5663 << 0xf7bd << 0xBBAC << 0x1325 << 0xbdef << 0x7bde << 0xf7bd << 0x32
+					<< 0x6443 << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0xe433; 
+
+		int res = SUCCESS;
+
+		qDebug("CHTENIE_SCHBI #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "test";
+		res = appobject.KONTROL_SCHBI(4, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_SCHBI(100000, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #3 testing");//Проверка на отсутствие данных
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::NO_FRAMES;
+		res = appobject.KONTROL_SCHBI(4, QVariantList());
+		QVERIFY(res == DRIVER_ERROR);
+
+		qDebug("CHTENIE_SCHBI #4 testing");//Проверка на неправильные формат данных
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::EMPTY;
+		res = appobject.KONTROL_SCHBI(4, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #5 testing");//Проверка на неправильные формат эталонов
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 8;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.KONTROL_SCHBI(5, QVariantList() << 0xdd << 0xff);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #6 testing");//Проверка на неравенство
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 8;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.KONTROL_SCHBI(5, error_etalons);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #7 testing");//Проверка на равенство
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 8;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.KONTROL_SCHBI(7, etalons);
+		QVERIFY(res == SUCCESS);
+		
+		qDebug("CHTENIE_SCHBI #8 testing");//Проверка на равенство
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 8;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.KONTROL_SCHBI(2, etalons);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("CHTENIE_SCHBI #9 testing");//Проверка на равенство
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_count = 8;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.KONTROL_SCHBI(4, etalons);
+		QVERIFY(res == SUCCESS);
+
+	}
+	void CHTENIE_SCHBI_test()
+	{
+		bool test_res = true;
+		QVariantList vals;
+		QVariantList test_vals = QVariantList() << 0x7bde << 0xf7bd << 0xef7b << 0xdef7 << 0xbdef << 0x7bde << 0xf7bd << 0xef7b;
+		int res = SUCCESS;
+
+		qDebug("CHTENIE_SCHBI #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "test";
+		res = appobject.CHTENIE_SCHBI(QVariantList(), 0);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.CHTENIE_SCHBI(QVariantList(), 10000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #3 testing");//Проверка на отсутствие данных
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		vals.clear();
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::NO_FRAMES;
+		res = appobject.CHTENIE_SCHBI(vals, 4);
+		QVERIFY(res == DRIVER_ERROR);
+
+		qDebug("CHTENIE_SCHBI #4 testing");//Проверка на неправильные формат данных
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		vals.clear();
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::EMPTY;
+		res = appobject.CHTENIE_SCHBI(vals, 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("CHTENIE_SCHBI #5 testing");//Проверка на успешность
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		vals.clear();
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.CHTENIE_SCHBI(vals, 4);
+		test_res = true;
+		for(int i = 0; i < 8; ++i)
+			test_res = (test_vals[i] == vals[i]);
+		QVERIFY((res == SUCCESS) && test_res);
+
+		qDebug("CHTENIE_SCHBI #6 testing");//Проверка на успешность
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		vals.clear();
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.CHTENIE_SCHBI(vals, 4);
+		test_res = true;
+		for(int i = 0; i < 8; ++i)
+			test_res = (test_vals[i] == vals[i]);
+		QVERIFY((res == SUCCESS) && test_res);
+
+		qDebug("CHTENIE_SCHBI #7 testing");//Проверка на успешность
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_count = 4;
+		vals.clear();
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SCHBI;
+		res = appobject.CHTENIE_SCHBI(vals, 4);
+		test_res = true;
+		for(int i = 0; i < 8; ++i)
+			test_res = (test_vals[i] == vals[i]);
+		QVERIFY((res == SUCCESS) && test_res);
+	}
+	void KONTROL_SP_test()
+	{
+		QVariantList etalons;
+		int res = SUCCESS;
+		qDebug("KONTROL_SP #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "ВТФ";
+		res = appobject.KONTROL_SP(0, 0, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SP #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_SP(10000, 0, QVariantList());
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SP #3 testing");//Проверка на неправильное количество данных эталонов
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_SP(17, 0, QVariantList() << 0xAD << 0xDF);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SP #4 testing");//Проверка на неравенство
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SPEC_INF;
+		etalons.clear();
+		for(int i = 0; i < 32; ++i)
+			etalons.push_back(i % 6);
+		res = appobject.KONTROL_SP(3, 0, etalons);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SP #5 testing");//Проверка на равенство
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SPEC_INF;
+		etalons.clear();
+		for(int i = 0; i < 32; ++i)
+			etalons.push_back(i);
+		res = appobject.KONTROL_SP(3, 0, etalons);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_SP #6 testing");//Проверка на неравенство
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SPEC_INF;
+		etalons.clear();
+		for(int i = 0; i < 32; ++i)
+			etalons.push_back(i % 6);
+		res = appobject.KONTROL_SP(3, 0, etalons);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SP #7 testing");//Проверка на равенство
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 3;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SPEC_INF;
+		etalons.clear();
+		for(int i = 0; i < 32; ++i)
+			etalons.push_back(i);
+		res = appobject.KONTROL_SP(3, 0, etalons);
+		QVERIFY(res == SUCCESS);
+	}
+	void POKAZAT_KADR_test()
+	{
+		int res = SUCCESS;
+		qDebug("POKAZAT_KADR #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "TEST";
+		res = appobject.POKAZAT_KADR(0, 0, 0);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #2 testing");//Проверка на превышение допустимого числа кадров(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		res = appobject.POKAZAT_KADR(10000, 0, 0);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #3 testing");//Проверка на недопустимые номер строки(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		res = appobject.POKAZAT_KADR(10, 0, 1);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #4 testing");//Проверка на недопустимые номер байта(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		res = appobject.POKAZAT_KADR(10, 5, 9999);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("POKAZAT_KADR #5 testing");//Проверка на недопустимые номер байта(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_count = 15;
+		MKPRMModuleDevice::receive_frames_test  = MKPRMModuleDevice::SHOW;
+		res = appobject.POKAZAT_KADR(10, 5, 2);
+		QVERIFY(res == SUCCESS);
+
+	}
+	void PRINYAT_VCH_test()
+	{
+		int res = SUCCESS;
+		qDebug("REZHIM_KONTR_KADRA #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "TEST";
+		res = appobject.PRINYAT_VCH(0);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		qDebug("REZHIM_KONTR_KADRA #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ8";
+		res = appobject.PRINYAT_VCH(100000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("REZHIM_KONTR_KADRA #3 testing");//Проверка на отсутствие информации в режиме ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 0;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("REZHIM_KONTR_KADRA #4 testing");//Проверка на отсутствие информации в режимах отличных от ПИ8
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 0;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на отсутствие начала одного из кадров в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #5 testing");
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 8;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_START_FRAME;
+		res = appobject.PRINYAT_VCH(5);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		//Проверка на неожиданное начало кадра в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #6 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::UNXPECTED_FRAME_START;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на потерю начала следующего кадра в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #7 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_NEXT_FRAME;
+		res = appobject.PRINYAT_VCH(5);
+		QVERIFY(res == LOGIC_ERROR);
+
+		//Проверка на неожиданный конец массива данных в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
+		qDebug("REZHIM_KONTR_KADRA #8 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::UNXPECTED_ARRAY_END;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		//Проверка на правильную работу
+		qDebug("REZHIM_KONTR_KADRA #9 testing");
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::cur_ready_state = 0;
+		MKPRMModuleDevice::data_ready_bs = 1;
+		MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_FRAME_ERROR;
+		res = appobject.PRINYAT_VCH(10);
+		QVERIFY(res == SUCCESS);
+	}
+private:
+	MApplication appobject;
+	OMNIBUSModuleDevice::noError omnibus_no_error;
+	OMNIBUSModuleDevice::throwError omnibus_throw_error;
+};

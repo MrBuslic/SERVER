@@ -123,10 +123,12 @@ public:
 	static QList<QList<double> >test_buffers;
 	static int cur_buffer;
 	static int cur_data_ready;
-	static std::bitset<10> data_ready;
+	static std::bitset<4> data_ready;
 	static QList<double> makeImp(int begin, int err, int len, double lvl)
 	{
 		QList<double> ret_list;
+		if(begin < err)
+			begin = err;
 		for(int i = 0; i < begin-err; ++i)
 		   ret_list << lvl * i/(begin * 100) ;
 		int n = begin+err;

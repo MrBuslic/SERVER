@@ -147,13 +147,27 @@ class MApplication : public QObject, public Operatory_upravleniya_sredstvami_MKP
 	///Свойство Receive_mod содержит имя текущего режима приема МКПА
 	Q_PROPERTY(QString ReceiveMode READ QueryReceiveMode)
 	Q_PROPERTY(QVariantList IMIT_INF_CBK READ get_imit_inf_cbk)
+	Q_PROPERTY(unsigned int IMIT_KVIT READ get_imit_kvit_word)
+
 #endif //SECOND_SERVER
+
 #endif //TEST_ENV
+#ifdef TEST_ENV
+public:
+	void set_test_imit_kvit_word(unsigned short word)
+	{
+		imit_kvit_word = word;
+	}
+#endif
 public:
 	MApplication(QObject *parent = 0);
 	QVariantList get_imit_inf_cbk()
 	{
 		return imit_inf_cbk;
+	}
+	unsigned int get_imit_kvit_word()
+	{
+		return imit_kvit_word;
 	}
 	boost::shared_ptr<commonLib::MonAppl> monitor;
 	/**
@@ -305,79 +319,6 @@ private:
 
 	//функция для контроля стыковки бкупи
 	int check_arr(QList<int> arr);
-
-	//Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.33) KONTR_SINXR_BKOI
-	/*OSC5Module::par_map readOSC5Vals(OSC5Module& tmp_handler, int channel, double delay, float measure_delay, ViInt32 size, QString name, double lvl)
-	{
-		OSC5Module::par_map calc_values;
-		try
-		{
-			tmp_handler.startMeasure();
-			Sleep(measure_delay*1000);
-		
-
-			if(!tmp_handler.statusReady(channel))
-				toProtocol(QString("Отсутствие %1").arg(name));
-			else
-			{
-				ViReal64 dt = 0;
-				ViReal64 t0 = 0;
-				ViPReal64 buff;
-				tmp_handler.readWaveform(channel,&t0,&dt,&size,buff);
-				calc_values = tmp_handler.calculateValues(buff,dt,delay,size,lvl);	
-				delete buff;
-			}
-		}
-		catch(std::exception & err)
-		{
-			toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		}
-		return calc_values;
-	}*/
-	/*bool compareGeneralEtalons(OSC5Module::par_map calc_values, QString table_name, QString sub_name, int vx, bool need_lvl = true)
-	{
-		bool ret_val = false;
-		try
-		{
-			EtalonsReader::etalon_map values;
-			if(need_lvl)
-				values.insert(EtalonsReader::PULSE_WIDTH,calc_values.value(OSC5Module::PULSE_WIDTH));//длительность на уровне
-
-			values.insert(EtalonsReader::ZERO_LEVEL,calc_values.value(OSC5Module::ZERO_LEVEL)); //Уровень лог. "0"
-			values.insert(EtalonsReader::HIGH_LEVEL,calc_values.value(OSC5Module::HIGH_LEVEL)); //Уровень лог. "1"
-			values.insert(EtalonsReader::PULSE_RT,calc_values.value(OSC5Module::PULSE_RT)); //Длительность фронта
-			values.insert(EtalonsReader::PULSE_FT,calc_values.value(OSC5Module::PULSE_FT)); //Длительность среза
-			//values.insert(EtalonsReader::PULSE_TIME,??); //Период повторения
-			QString comp_res = EtalonsReader().compareValuesList(table_name, values, sub_name, vx);
-			comp_res.isEmpty() ? ret_val = true : toProtocol(comp_res);
-		}
-		catch (std::exception& err)
-		{
-			toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		}
-		return ret_val;
-	}*/
-	/*void calcDelayRT(OSC5Module& tmp_handler, ViInt32 size, int n_rt_1, int n_rt_2, double lvl,QString table_name)
-	{
-		ViReal64 dt = 0;
-		ViReal64 t0 = 0;
-		ViPReal64 buff;
-
-		tmp_handler.readWaveform(OSC5Module::CH_1, &t0, &dt, &size, buff);
-
-		//определить задержку переднего фронта СИ (момент синхронизации) относительно фронта ТИ
-		//(ближайший предшествующий отсчет канала 1 с уровнем 1,5 В)
-		//От дискрета начала фронта ТИ  двигаемся влево пока не встретим 1.5 (моё предположение что так)
-		int tmp_n = OSC5Module::getIndexForLvl(n_rt_1 , 0, lvl, buff, false)+1;
-
-		double delay = (n_rt_2 - tmp_n) * dt / 1e-6;
-
-		EtalonsReader::etalon_map tmp_values;
-		tmp_values.insert(EtalonsReader::RT_CLOCK_DEL ,delay);
-
-		EtalonsReader().compareValuesList(table_name,tmp_values);
-	}*/
-	///////////////////////////////////////////////////////////////////////////////////////////////////
 public slots:
 
 	///Соединение с монитором
@@ -804,7 +745,6 @@ private:
 	int VYDAT_NEP(QString IMYA, int A, int P_A, const QList<QVariant>& SDN_);
 
     int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
-
 	QTimer keepAliveTimer;
 	///Список модулей
 	MODULE_LIST lst_modules;
@@ -830,6 +770,7 @@ private:
 
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;
+	unsigned int imit_kvit_word;
 	//QSettings m_config;
 };
 #endif

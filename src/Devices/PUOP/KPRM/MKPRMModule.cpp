@@ -77,6 +77,9 @@ bool MKPRMModule::selfTest(const QString& device)
 
 MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 {
+	if(!success_read)
+		throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров. \nКадры отсутствуют или произошел сбой при их чтении. \nВыполните оператор ПРИНЯТЬ_ВЧ.", 0);
+
 	return receive_frames;
 }
 
@@ -266,22 +269,26 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_star
 
 void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
 {
-	if((par_rez_num != 12) || (par_rez_num != 13))
+	if((par_rez_num != 12) && (par_rez_num != 13))
 		return;
 
-	unsigned short tmp_val = (par_rez_num == 12) ? 2 : 0;
+	unsigned short basic_val = (par_rez_num == 12) ? 2 : 0;
 	
-	BYTE val = receive_frames[frame][str][params_mode_map[mode][par_rez_num]];
+	int k = params_mode_map[mode][par_rez_num];
+	BYTE val = receive_frames[frame][str][k - 1];
+
+	if(local_array.count() <= words)
+		local_array.push_back(0);
 
 	if((val == 0x0F) || (val == 0xF0))
 	{
-		local_array.insert(words, (local_array[words] << 2) + (val == 0x0F) ? tmp_val : tmp_val + 1);
+		unsigned short tmp_val = local_array[words];
+		local_array[words] = (tmp_val << 2) + ((val == 0x0F) ? basic_val : ++basic_val);
 		cur_fill_bits += 2;
 
 		if(cur_fill_bits == 16)
 		{
 			cur_fill_bits  = 0;
-			local_array.push_back(0);
 			++words;
 		}
 	}

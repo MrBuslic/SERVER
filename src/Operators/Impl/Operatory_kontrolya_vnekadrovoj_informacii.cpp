@@ -1419,8 +1419,6 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 		}
 		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
 	
-		mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
-
 		////////////////////////////////////////////////НСР////////////////////////////////////////////////
 		OSC5Module::par_map nsr_calc_values = osc_module.readOSC5Vals(OSC5Module::CH_2, delay, dt, 5, size, "СР");
 		

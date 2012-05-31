@@ -161,8 +161,13 @@ int MApplication::PRINYAT_VCH(int N)
 			foreach(QString str, msg)
 				toProtocol(str);
 
-		(mkprm_dev->getReceiveFramesCount() < N) ? res = LOGIC_ERROR : toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
-
+		if(mkprm_dev->getReceiveFramesCount() < N)
+			res = LOGIC_ERROR;
+		else
+		{
+			toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
+			mkprm_dev->read_is_successful();
+		}
 	}
 	catch(QString& err)
 	{
@@ -209,21 +214,18 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 		
 		QList<int> par_rez = mkprm_dev->get_mode_params();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-		for(int i = 1; i <= receive_frames.count(); ++i)
-			for(int j = par_rez[2]; j < par_rez[2]+ par_rez[3]; ++j)
-				for(int k = par_rez[3]; j < par_rez[3] + par_rez[4]; ++k)
+		for(int i = 0; i < receive_frames.count(); ++i)
+			for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
+				for(int k = par_rez[4]; k < par_rez[4] + par_rez[5]; ++k)
 				{
-					std::bitset<16> et = ETALON1[(k - 1) % 31].toInt();
-					int f = receive_frames.count();
-					int s = receive_frames[0].count();
-					int b = receive_frames[0][0].count();
-					std::bitset<16> val = receive_frames[i - 1][j - 1][k - 1];
+					std::bitset<16> et = ETALON1[(k - 1) % 32].toInt();
+					std::bitset<16> val = receive_frames[i][j - 1][k - 1];
 					int tmp = (et ^= val).count();
-					if(!tmp)
+					if(tmp)
 					{
 						cur_CHBN += tmp;
 						if(five_errors_byte++ < 5)
-							toProtocol(QString("В кадре %1 в строке %2 в байте %3 несовпадение бит данных 0x%4, 0x%5")
+							toProtocol(QString("В кадре %1 в строке %2 в байте %3 несовпадение бит данных 0x%4, 0x%5(эталон)")
 								.arg(i).arg(j).arg(k).arg(val.to_ulong() , 0, 16).arg(et.to_ulong(), 0, 16)
 						);
 					}
@@ -238,6 +240,7 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 	}
 	catch(std::exception& err)
 	{
+		QString hh = QString(typeid(err).name()) + ". " + err.what();
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		res = DRIVER_ERROR;
 	}
@@ -266,30 +269,42 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
 		
 		QList<unsigned short> local_array;
-		for(int frame_n = 1; frame_n < N; ++frame_n)
+		for(int frame_n = 1; frame_n <= N; ++frame_n)
 		{
 			QList<int> par_rez = mkprm_dev->get_mode_params();
 			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 
 			int counter = 0, j = 0;
-			QList<BYTE> vals = receive_frames[frame_n - 1][par_rez[17] - 1];
-			for(int k = par_rez[18] - 1; k < par_rez[18] + par_rez[19]; ++k)
+			QList<BYTE> vals = receive_frames[N - 1][par_rez[17] - 1];
+			unsigned short tmp_val = 0;
+			for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 			{
-				if((vals[k] != 0x0F) || (vals[k] != 0xF0))
-					throw QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3").arg(frame_n).arg(par_rez[17]).arg(++k);
+				if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
+					throw QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4").arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16);
 
-				local_array.insert(j, (local_array[j] << 1) + (vals[k] != 0x0F));
-				if(!(++counter%16))
+				tmp_val = (tmp_val << 1) + (vals[k - 1] != 0x0F);
+				if(!(++counter % 16))
+				{
 					++j;
+					local_array.push_back(tmp_val);
+					tmp_val = 0;
+				}
 			}	
+			if(tmp_val) //на всяк случай
+				local_array.push_back(tmp_val);	
 
+			
+			int et_count = ETALON1.count();
+			if(et_count != 32)
+				throw QString("Задано неверное количество элементов массива эталонов %1 вместо 32.").arg(et_count);
+			
 			QString err;
 			for(auto itr = local_array.begin(); itr != local_array.end(); ++itr)
 			{
 				int num = itr - local_array.begin();
-				unsigned short et = ETALON1[num % 31].toUInt();
+				unsigned short et = ETALON1[num % 32].toUInt();
 				if(et != *itr)
-					err += QString("\nслово №%1 - %2 с эталоном - %3").arg(num).arg(*itr, 0, 16).arg(et, 0, 16);
+					err += QString("\nслово №%1 - 0x%2 с эталоном - 0x%3").arg(num).arg(*itr, 0, 16).arg(et, 0, 16);
 			
 			}
 			if(!err.isEmpty())
@@ -334,26 +349,29 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 		QList<int> par_rez = mkprm_dev->get_mode_params();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 
-		int j = 0;
-		int counter = 0;
+		int counter = 0, j = 0;
 		QList<BYTE> vals = receive_frames[N - 1][par_rez[17] - 1];
-		for(int k = par_rez[18] - 1; k < par_rez[18] + par_rez[19]; ++k)
+		unsigned short tmp_val = 0;
+		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 		{
-			if((vals[k] != 0x0F) || (vals[k] != 0xF0))
-				throw QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3").arg(N).arg(par_rez[17]).arg(++k);
+			if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
+				throw QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4").arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16);
 
-			if(SCHBI.count() <= j)
-				SCHBI.push_back(0);
-
-			SCHBI.insert(j, (unsigned short(SCHBI[j].toUInt()) << 1) + (vals[k] != 0x0F));
-			if(!(++counter%16))
+			tmp_val = (tmp_val << 1) + (vals[k - 1] != 0x0F);
+			if(!(++counter % 16))
+			{
 				++j;
+				SCHBI.push_back(tmp_val);
+				tmp_val = 0;
+			}
 		}	
+		if(tmp_val) //на всяк случай
+			SCHBI.push_back(tmp_val);
 
 		QString ret_str = "Чтение СЧБИ: ";
 		foreach(QVariant val, SCHBI)
 			ret_str += QString("0x%1, ").arg(val.toUInt(), 0, 16);
-
+		ret_str.chop(1);
 		toProtocol(ret_str);
 	}
 	catch(QString& err)
@@ -411,30 +429,31 @@ int MApplication::KONTROL_KADR_KVIT(int N)
 		QList<unsigned short> local_array;
 		int words = 0;
 		int cur_fill_bits = 0;
-		for(int i = 0; i < receive_frames.count(); ++i)
+		for(int i = 0; i < N; ++i)
 			for(int j = par_rez[10] ; j < par_rez[10] + par_rez[11]; ++j)
 			{	
-				mkprm_dev->checkForZeroBits(i, j, 12, cur_fill_bits, words, local_array);
-				mkprm_dev->checkForZeroBits(i, j, 13, cur_fill_bits, words, local_array);
+				mkprm_dev->checkForZeroBits(i, j - 1, 12, cur_fill_bits, words, local_array);
+				mkprm_dev->checkForZeroBits(i, j - 1, 13, cur_fill_bits, words, local_array);
 			}
 		if(cur_fill_bits)
 		{
-			local_array.last() = local_array.last() << 16 - cur_fill_bits;
-			if(!words)
-				throw QString("Число принятых квитанций недостаточно для идентификации.");
+			unsigned short tmp_val = local_array.last();
+			local_array.last() = tmp_val << (16 - cur_fill_bits);
 		}
-		//6)	Прочитать одно слово (16-разрядное) из п/а 10 МКПА (ЭТАЛОН). По словам Олега еще не реализуемо
-		unsigned short etalon = 0;
-		for(int i = 0; i <= words; ++i)
+		if(!words)
+			throw QString("Число принятых квитанций недостаточно для идентификации.");
+		
+		unsigned short etalon = imit_kvit_word;
+		for(auto itr = local_array.begin(); itr != local_array.end(); ++itr)
 		{
 			unsigned short tmp = etalon;
-			int fill_bits = 16;
-			while(local_array[0] != tmp)
+			int fill_bits = 8;
+			while(*itr != tmp)
 			{
-				tmp >>= 2;
-				fill_bits -= 2;
+				tmp = (tmp >> 2) | (tmp << 14);
+				--fill_bits;
 				if(!fill_bits)
-					throw QString("%1: значение %2 эталон %3").arg((i == 0) ? "Нет захвата эталона квитанций" : "Контроль не пройден").arg(local_array[0]).arg(etalon);
+					throw QString("%1: значение %2 эталон %3").arg((itr == local_array.begin()) ? "Нет захвата эталона квитанций" : "Контроль не пройден").arg(*itr).arg(etalon);
 			}
 		}
 	}
@@ -529,16 +548,15 @@ int MApplication::KONTROL_KFK(int N, int M)
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		bool first_msg = true;
 
-		for(int i = 1; i  < N; ++i)
+		for(int i = 1; i < N; ++i)
 			for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
 			{
-				foreach(BYTE val, receive_frames[i-1][j-1])
-					cur_CHBN += 8 - std::bitset<8>(val).count();
+				cur_CHBN += 8 - std::bitset<8>(receive_frames[i - 1][j - 1][par_rez[16] - 1]).count();
 
 				if(first_msg && (cur_CHBN > M))
 				{
 					first_msg = false;
-					toProtocol(QString("Превышено допустимое число бит несравнения в кадре %1, строке %2").arg(i).arg(j));
+					throw QString("Превышено допустимое число бит несравнения в кадре %1, строке %2").arg(i).arg(j);
 				}
 			}
 	}
