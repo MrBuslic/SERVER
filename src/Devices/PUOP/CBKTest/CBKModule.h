@@ -40,10 +40,10 @@ enum eControlChan	// каналы МФСК для подачи управляю�
 	controlOffVM2 = 23,
 	controlOffVM3 = 24,
 
-	controlHoldVM0 = 1,
-	controlHoldVM1 = 2,
-	controlHoldVM2 = 3,
-	controlHoldVM3 = 4,
+	controlHoldVM0 = 21,
+	controlHoldVM1 = 22,
+	controlHoldVM2 = 23,
+	controlHoldVM3 = 24,
 };
 
 static eTelemetryChan TelemetryChans[] = {teleVM0, teleVM1, teleVM2, teleVM3};
@@ -139,19 +139,20 @@ class CBKModuleDevice : public HWDevice
 
 	enum eraseFlags
 	{
-		//rfEraseNone	  = 0x0000,
-		rfEraseBusy   = 0x0001,
-		rfEraseAll    = 0x0002,
-		rfCheckFast   = 0x0004,
-		rfAllVMs      = 0x0008
+		rfEraseBusy   = (1<<1),
+		rfEraseAll    = (1<<2),
+		rfCheckFast   = (1<<3),
+		rfAllVMs      = (1<<4),
+
+        rfNoHold      = (1<<5)
 	};
 
 	enum runType
 	{
 		runHelp		= 0,
-		runErase	= 0x0001,
-		runWrite	= 0x0002,
-		runCompare	= 0x0004
+		runErase	= (1<<1),
+		runWrite	= (1<<2),
+		runCompare	= (1<<3)
 	};
 protected:
 	MemShareClass mem_server;
@@ -192,9 +193,8 @@ public:
 
 	/*Процедура прошивки ТППО*/
 	int WriteTPP(int vmnumber, QString romname);
-	int CompareTPP();
-	int CompareTPP(int vmnumber);
-	ULONG  CheckErrstate();
+	int CompareTPP(int vmnumber, QString romname);
+	ULONG  CheckErrstate(); 
 	int EraseSector(unsigned int vmId, unsigned int sector); // vmId in [0,3]
 	int CheckImageType(QString romname);
 

@@ -234,7 +234,8 @@ int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int
 		vmEnd = RS422::s_iMaxVMs;
 	}
 
-    SetHold(0xF); // торможение машин
+    if (!(runFlags & rfNoHold))
+        SetHold(0xF); // торможение машин
 
     for (int i=vmStart; i<vmEnd; i++)
 	{
@@ -279,29 +280,18 @@ int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int
 		}
 	}
 
-    SetHold(0); // отпускаем машины
+    if (!(runFlags & rfNoHold))
+        SetHold(0); // отпускаем машины
 
 	return retval;
 }
 
-int CBKModuleDevice::CompareTPP(int vmnumber)
+int CBKModuleDevice::CompareTPP(int vmnumber, QString romname)
 {
-	QString app_dir = QCoreApplication::applicationDirPath();
-	QString fname = app_dir + defaultRomName;
-	if (!(QFileInfo(fname).exists()))
-		return -1;
-	
-	return usePKO(runCompare, rfCheckFast, vmnumber, fname);
-}
-
-int CBKModuleDevice::CompareTPP()
-{
-	QString app_dir = QCoreApplication::applicationDirPath();
-	QString fname = app_dir + defaultRomName;
-	if (!(QFileInfo(fname).exists()))
-		return -1;
-	
-	return usePKO(runCompare, rfCheckFast|rfAllVMs, 0, fname);
+	QString fullname = GetAbsPath(romname);
+	if (!IsFilePresent(fullname))
+		throw CBK_Err("Не найден указанный ROM-файл", 1);
+    return usePKO(runCompare, rfCheckFast | rfNoHold, vmnumber, fullname);
 }
 
 int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
