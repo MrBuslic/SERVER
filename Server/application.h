@@ -541,6 +541,7 @@ public slots:
 
 	int KONTROL_CBK() override;
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1) override;
+	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); // override;
 	int STERET_CBK(QString VM, int NOMER) override;
 	int VKLYUCHIT_VM_CBK(QString IMYA) override;
 	int VYKLYUCHIT_VM_CBK(QString IMYA) override;
@@ -745,9 +746,13 @@ private:
 	int VYDAT_NEP(QString IMYA, int A, int P_A, const QList<QVariant>& SDN_);
 
     int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
-	QTimer keepAliveTimer;
-	///Список модулей
-	MODULE_LIST lst_modules;
+    typedef int (CBKModuleDevice::*tpMethod)(int vmnumber, QString romname);
+
+    int OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1);
+
+    QTimer keepAliveTimer;
+    ///Список модулей
+    MODULE_LIST lst_modules;
 	//Command_Table command_table;
 	QVariantList data_from_abonent;
 	///Адрес МКПА на шине МКО по умолчанию
