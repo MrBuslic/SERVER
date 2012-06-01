@@ -43,16 +43,10 @@ bool LKAModuleDevice::selfTest(QString msg)
 	// TODO: implement
 
 	// П. Е4. Прочитать по п\а МУ вектора состояний модулей блока
-	DTS.clear(); DTR.clear();
-	omnibus_handler.Apply_command("АБЧТАБ", (*omnibus_handler)->getSourceChannel(), m_iAddr, LKA_MU, QVariantList() << s_iLKA6NumModules);
+	omnibus_handler.Apply_command("АБЧТАБ", m_iAddr, LKA_MU, QVariantList() << s_iLKA6NumModules);
 	DTR = (*omnibus_handler)->Data_Received();
 	if (DTR.length() != s_iLKA6NumModules)
 		return false;
-
-	// проверка ОС
-	int resp_OS = (*omnibus_handler)->get_os();
-	if (resp_OS & 0x04)	 // неисправность абонента, стр. 31 ч.2 РЭ ЛКА-6
-		return false; 
 
 	if (!ValidateLKAResponce(DTR))
 		return false;
@@ -61,23 +55,16 @@ bool LKAModuleDevice::selfTest(QString msg)
 	DTS.clear(); DTR.clear();
 	for (int i=0; i<32; ++i)
 		DTS << i;
-	omnibus_handler.Apply_command("АБЗАПАБ", (*omnibus_handler)->getSourceChannel(), m_iAddr, LKA_LOOP, DTS);
+	omnibus_handler.Apply_command("АБЗАПАБ", m_iAddr, LKA_LOOP, DTS);
 
 	Sleep(100);
-	omnibus_handler.Apply_command("АБЧТАБ", (*omnibus_handler)->getSourceChannel(), m_iAddr, LKA_LOOP, QVariantList() << 32);
+	omnibus_handler.Apply_command("АБЧТАБ", m_iAddr, LKA_LOOP, QVariantList() << 32);
 	DTR = (*omnibus_handler)->Data_Received();
+
 	if (DTR.length() != 32)
 		return false;
 
-	// проверка ОС
-	if (resp_OS & 0x04)	 // неисправность абонента, стр. 31 ч.2 РЭ ЛКА-6
-		return false; 
-
-	for (int i=0; i<32; ++i)
-		if (DTS.at(i) != DTR.at(i))
-			return false;
-
-	return true;
+	return DTS == DTR;
 };
 
 

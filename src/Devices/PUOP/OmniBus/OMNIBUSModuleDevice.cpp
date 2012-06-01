@@ -149,20 +149,22 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 
 bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
 {
+	//todo Разобрать этот трэш и угар
 	val.clear();
 
 	OMNI_Abonent* abonent = getDefaultAbonent(chan);
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-
 	if(SDN)
 	{
 		boost::scoped_array<unsigned short> words_to_sendb(new unsigned short[SDN->size()]);
 		for (int i=0; i < SDN->size();i++)
 			words_to_sendb[i] = (*SDN)[i].toInt();
+
 		if (!SDN->isEmpty())
 			command[7] = CalcCrc16(words_to_sendb.get(), 2*SDN->size());
+
 		abonent->send_data_async(COMMAND_PARAMS, SDN->size(), words_to_sendb.get()); //подготовка
 	}
 
@@ -188,10 +190,11 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 		resp_timeout.start(wait_time);
 		PORTS verifyer_port;
 		PORTS receiver_port;
+		
 		std::vector<int> tmp_ports;
 		tmp_ports.push_back(RESPONSE);
 		tmp_ports.push_back(DYN_STOP);
-		//while ( (abonent->read_data(DYN_STOP) == false) && (abonent->read_data(RESPONSE) == false) )
+		
 		while( !getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng() && !getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
 		{
 			abonent->read_data(tmp_ports);
@@ -254,27 +257,6 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 	return true;
 }
 
-bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
-{
-
-	OMNI_Abonent* abonent = getDefaultAbonent(chan);
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-
-	int cnt_k = SKN_.count();
-	if(cnt_k > 32)
-		throw std::exception("Превышение числа СД для первого подадреса");
-
-	int cnt_d= SDN_.count();
-	if(cnt_d > 32)
-		throw std::exception("Превышение числа СД для второго подадреса");
-
-	unsigned short words_k[8];
-	std::fill(words_k, words_k+8,0);
-	for (int i = 0; i < cnt_k; i++)
-		words_k[i] = SKN_[i].toInt();
-	return TransferCommand(chan, &SDN_, words_k, _timeout);
-}
 bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_)
 {
 	OMNI_Controller* controller = getController(chan);
@@ -287,16 +269,6 @@ bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>&
 	for (int i = 0; i < cnt_d; i++)
 		words_d[i] = SDN_[i].toInt();
 	return controller->send_nep(KS, cnt_d, words_d.get());
-}
-bool OMNIBUSModuleDevice::SendKsSdTPO(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
-{
-	unsigned short res[8];
-	std::fill(res, res+8,0);
-	res[0] = SEND_CMD;
-	res[1] = cmd;
-	res[2] = target_chan | (reserve_chan << 1);
-	getDefaultListener<Verifyer>(RESPONSE)->set_command_flag(true);
-	return TransferCommand(chan, &SDN, res);
 }
 bool OMNIBUSModuleDevice::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN)
 {
@@ -320,34 +292,6 @@ bool OMNIBUSModuleDevice::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, co
 	res[2] = target_chan | (reserve_chan << 1);
 	getDefaultListener<Verifyer>(RESPONSE)->set_command_flag(true);
 	return TransferCommand(chan, &SDN, res);
-}
-
-bool OMNIBUSModuleDevice::sendTPODirective(CHANNELS chan, int code, int timeout, const QList<QVariant>& SDN_)
-{
-	unsigned short res[8];
-	std::fill(res, res+8,0);
-	res[0] = code;
-	res[1] = SDN_.at(0).toInt();
-	return TransferCommand(chan, NULL, res, timeout*1000);
-}
-
-bool OMNIBUSModuleDevice::readOK(CHANNELS chan, int code, int timeout, const QList<QVariant>& SDN_)
-{
-	unsigned short res[8];
-	std::fill(res, res+8,0);
-	res[0] = code;
-
-	return TransferCommand(chan, &SDN_, res, timeout);
-}
-
-bool OMNIBUSModuleDevice::BTPOTest(CHANNELS chan, int type, int n_test, const QList<QVariant>& SDN)
-{
-	unsigned short res[8];
-	std::fill(res, res+8,0);
-	res[0] = BTPO_TEST;
-	res[1] = type;
-	res[2] = n_test;
-	return TransferCommand(chan, NULL, res, 300000);
 }
 
 bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)

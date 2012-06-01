@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include "OMNIBUSModuleDevice.h"
+#include "common.h"
 
 class HWModule;
 class MApplication;
@@ -45,6 +46,8 @@ enum DIRECTIVE_CODES
 class OMNIBUSModule : public Dereferencer<OMNIBUSModuleDevice>
 {
 	typedef bool (OMNIBUSModuleDevice::*CMD_EXECUTOR)(CHANNELS, int, int, const QList<QVariant>&);
+	typedef bool (OMNIBUSModule::*SELF_EXECUTOR)(CHANNELS, int, int, const QList<QVariant>&);
+
 	typedef QMap<QString, CMD_EXECUTOR> OMNI_COMMAND;
 	///код директивы - время ожидания
 	typedef std::pair<DIRECTIVE_CODES, int> DIRECTIVE_PAIR;
@@ -63,12 +66,6 @@ private:
 		commands["АБЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonentAsAbonent;
 		commands["АБЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonentAsAbonent;
 		commands["АБФ4"]		  = &OMNIBUSModuleDevice::F4CommandAsAbonent;
-
-		commands["БТПО"]		  = &OMNIBUSModuleDevice::BTPOTest;
-		commands["ВКЛ_УСТРОЙСТВ"] = &OMNIBUSModuleDevice::sendTPODirective;
-		commands["ДИРЕКТИВА_ТПО_С_ПАРАМЕТРОМ"] = &OMNIBUSModuleDevice::readOK;
-
-		commands["ВЫДАТЬ_КМД"]	  = &OMNIBUSModuleDevice::SendKsSdTPO;
 
 		directives["PRERYV"]	 = DIRECTIVE_PAIR(PRERYV, 3);
 		directives["VKL_MBK02"]  = DIRECTIVE_PAIR(VKL_MBK02, 3);
@@ -100,21 +97,77 @@ private:
 				directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
 	}
 
+	template<typename F>
+	void ExecuteCmd(F func, int A, bool tpo);
+	void Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_);
+	void SendDirImpl(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout);
+	
 	friend struct Loki::CreateUsingNew<OMNIBUSModule>;
 
+private:
 	OMNI_COMMAND commands;
 	CBK_DIRECTIVE directives;
 	CHANNELS outChannel;
+	commonLib::MonAppl monitor;
 public:
-	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{
 		return "OmniBusBox";
 	}
-	bool send_directive(const QString& IMYA, int konf);
-	bool send_ks_sd_tpo(int KS, QVariantList& SD);
-	bool Apply_command(const QString& IMYA, CHANNELS chan, int A, int P_A, const QList<QVariant>& SDN_);
-	void VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi);
+
+	const commonLib::MonAppl* get_Monitor() const
+	{
+		return &monitor;
+	}
+
+	bool selfTest(const QString& device);
+	/*!
+	 * \brief Подключение к монитору шины
+	 * \param param - Строка подключения к монитору шины
+	 * \return TRUE - если подключение успешно
+	 */
+	bool Init(const QString& param);
+	/*!
+	 * \brief Выполнение команды из списка команд (см. Прил 4)
+	 * \param IMYA - имя команды
+	 * \param SDN_ZNACHENIEN_ - параметры команды
+	 * \param tpo - флаг, true значение которого определяет способ выполнения команды через ТТПО
+	 */
+	void ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool tpo);
+	/*!
+	 * \brief Выполнение одной из базовых команд протокола МКО (ЗАПАБ, ЧТАБ, команды режима Ф4)
+	 * \param IMYA - имя команды
+	 * \param A - адрес целевого абонента
+	 * \param P_A - подадрес целевого абонента
+	 * \param SDN_ - слова данных для передачи абоненту
+	 * \Функция кидает исключения в случае ошибок
+	 */
+	void Apply_command(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_);
+	/*!
+	 * \brief Выдача директив ТТПО
+	 * \param SKN_ - командные слова данных
+	 * \param SDN_ - данные директивы
+	 * \param _timeout - время ожидания ответа
+	 */
+	void SendDir(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout);
+	/*!
+	 * \brief Выдача коротких директив ТТПО по управлению включением/выключением/конфигурацией устройств БКУПИ
+	 * \param IMYA - имя директивы
+	 * \param konf - параметр директивы
+	 */
+	void send_directive(const QString& IMYA, int konf);
+	/*!
+	 * \brief Выдача запроса на начало или получение данных теста БТПО ЦБК
+	 * \param type - 0 - требование запуска теста
+	 * \param n_test - 1 - номер теста БТПО
+	 */
+	void BTPOTest(int type, int n_test);//todo Переделать параметр type в enum
+	/*!
+	 * \brief Выдача сформированной команды в формате протокола МКО через взаимодействие с ТТПО
+	 * \param cmd - сформированное командное слово
+	 * \param SDN - слова данных
+	 */
+	void SendKsSdTPO(int cmd, const QList<QVariant>& SDN);
 
 #ifdef TEST_ENV
 	static bool selfTest_res;

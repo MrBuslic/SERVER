@@ -184,6 +184,19 @@ int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantL
 	return 0;
 }
 
+QVariantList MApplication::getOKKData(const QVariantList& NOMER1)
+{
+	OMNIBUSModule& omnibus_handler = getModuleReference<OMNIBUSModule>();
+
+	OKFormer frm;
+	//Проверка на допустимость номеров ОК
+	OKController::checkOKNumsValid(NOMER1);
+	//Передача ТПО номеров ОК
+	omnibus_handler.SendDir(QList<QVariant>() << OMNIBUSModuleDevice::READ_OK, NOMER1, 2000);
+			
+	return (*omnibus_handler)->Data_Received();
+}
+
 int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
 														   int  (MApplication::*Executer)(QVariantList&, QVariantList),
 														   int (*Comp)(const QVariantList&, const QVariantList&))
@@ -274,14 +287,7 @@ int MApplication::CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
 	int res = 0;
 	try
 	{
-		OMNIBUSModule& omnibus_handler = getModuleReference<OMNIBUSModule>();
-		OKFormer frm;
-		//Проверка на допустимость номеров ОК
-		OKController::checkOKNumsValid(NOMER1);
-		//Передача ТПО номеров ОК
-		omnibus_handler.Apply_command("ДИРЕКТИВА_ТПО_С_ПАРАМЕТРОМ", (*omnibus_handler)->getSourceChannel(), OMNIBUSModuleDevice::READ_OK, 2000, NOMER1);
-		
-		IMYA_MASSIVA = (*omnibus_handler)->Data_Received();
+		IMYA_MASSIVA = getOKKData(NOMER1);
 		//В первых десяти битах - номер ОК
 		for(int i = 0; i < IMYA_MASSIVA.size(); ++i)
 			IMYA_MASSIVA[i] = IMYA_MASSIVA[i].toInt() >> 10;
@@ -315,14 +321,8 @@ int MApplication::CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1
 		for(int i = 0; i < NOMER1.size(); ++i)
 			NOMER1[i] = NOMER1[i].toInt() | 0x400;
 
-		OMNIBUSModule& omnibus_handler = getModuleReference<OMNIBUSModule>();
-		OKFormer frm;
-		//Проверка на допустимость номеров ОК
-		OKController::checkOKNumsValid(NOMER1);
-		//Передача ТПО номеров ОК
-		omnibus_handler.Apply_command("ДИРЕКТИВА_ТПО_С_ПАРАМЕТРОМ", (*omnibus_handler)->getSourceChannel(), OMNIBUSModuleDevice::READ_OK, 2000, NOMER1);
-		
-		IMYA_MASSIVA = (*omnibus_handler)->Data_Received();
+		IMYA_MASSIVA = getOKKData(NOMER1);
+
 	}
 	catch(std::exception& err)
 	{
@@ -361,19 +361,13 @@ int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA)
 		//int znach = LIN == "основная" ? 0x504D : 0x504E; //запуск АЦП??
 		//QVariantList sdn;
 		//sdn << QVariant(QVariantList() << 1 << znach);
-		//VYDAT_SP("ВМПВН-02", sdn, tpo_flag);
+		//ExecuteFromList("ВМПВН-02", sdn, tpo_flag);
 
-		if (LIN == "основная")
-			if (VYDAT_SP("ВМПВНО-02", QVariantList(), tpo_flag) != SUCCESS)
-				return LOGIC_ERROR;
-		else
-			if (VYDAT_SP("ВМПВНР-02", QVariantList(), tpo_flag) != SUCCESS)
-				return LOGIC_ERROR;
+		tmp_handler.ExecuteFromList((LIN == "основная" ? "ВМПВНО-02" : "ВМПВНР-02"), QVariantList(), tpo_flag);
 
 		Sleep(10);//так и написано в прил. 1
 
-		if (VYDAT_SP("ОКЛКА6-02", QVariantList(), tpo_flag) != SUCCESS)
-			return LOGIC_ERROR;
+		tmp_handler.ExecuteFromList("ОКЛКА6-02", QVariantList(), tpo_flag);
 
 		if (KONTROL_OS(1000) != SUCCESS)
 			return LOGIC_ERROR;
@@ -381,11 +375,11 @@ int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA)
 		if(KONTROL_SD(5, 5061+(LIN != "основная")) != SUCCESS)
 			return LOGIC_ERROR;
 		
-		if(VYDAT_SP("ОК3Р732-02", QVariantList(), tpo_flag)!= SUCCESS)
-			return LOGIC_ERROR;
+		tmp_handler.ExecuteFromList("ОК3Р732-02", QVariantList(), tpo_flag);
 
 		if (KONTROL_OS(1000) != SUCCESS)
 			return LOGIC_ERROR;
+
 		if (QueryMKOBuf().count() < NOM)
 		{
 			toProtocol("Прочитано недостаточно данных");
@@ -417,17 +411,36 @@ int MApplication::CHTENIE_OKA_MBK07() {return LOGIC_ERROR;}
 int MApplication::KONTROL_OKA_MBK07(QString PAR) {return LOGIC_ERROR;}
 int MApplication::KONTROL_OKA_BECH_E()
 {
-	bool tpo_flag = (*getModuleReference<OMNIBUSModule>())->hasTPOConnected();
-	if (SUCCESS != VYDAT_SP("ОКБЭЧ-05", QVariantList(), tpo_flag))
-		return LogAndReturn("Ошибка выдачи ОКБЭЧ-05", LOGIC_ERROR);
+	try
+	{
+		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+		bool tpo_flag = (*omni)->hasTPOConnected();
+		omni.ExecuteFromList("ОКБЭЧ-05", QVariantList(), tpo_flag);
 
-	Sleep(100); // FIXME
-	QVariantList reply = QueryMKOBuf();
-	if (reply.length() < 8)
-		return LogAndReturn("Неожиданная длина ответной посылки", LOGIC_ERROR);
+		Sleep(100); //todo FIXME
+		QVariantList reply = QueryMKOBuf();
+		if (reply.length() < 8)
+			return LogAndReturn("Неожиданная длина ответной посылки", LOGIC_ERROR);
 
-	bool okFlag = true;
-	for (int i=4; i<8; i++)
+		bool okFlag = true;
+		for (int i=4; i<8; i++)
+		{
+			short replyWord = static_cast<short>(reply[i].toInt());
+			if (replyWord & 0x8000)
+			{
+				toLog(QString("Неисправность АЦП №%i").arg(i-4));
+				okFlag = false;
+			}
+			if (replyWord & 0x3800)
+			{
+				toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%i").arg(i));
+				okFlag = false;
+			}
+		};
+		if (!okFlag)
+			return LogAndReturn(QString("СД 4-7: 0x%X, 0x%X, 0x%X, 0x%X").arg(reply[4].toInt()).arg(reply[5].toInt()).arg(reply[6].toInt()).arg(reply[7].toInt()), LOGIC_ERROR);
+	}
+	catch(std::exception& err)
 	{
 		short replyWord = static_cast<short>(reply[i].toInt());
 		if (replyWord & 0x8000)
@@ -1169,14 +1182,14 @@ int MApplication::KONTROL_NET_OS()
 }
 int MApplication::RAZRESHIT_PRERYV(QVariantList N1) 
 {
-	bool res = false;
+	bool res = SUCCESS;
 	try
 	{
 		std::bitset<8> mask = 2;//первое прерывание всегда нужно
 		for (int i = 0; i<N1.count(); i++)
 			mask.set(N1.at(i).toInt());
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		res = tmp_handler.send_directive("PRERYV", mask.to_ullong());
+		tmp_handler.send_directive("PRERYV", mask.to_ullong());
 	}
 	catch(std::exception& err)
 	{
@@ -1184,7 +1197,7 @@ int MApplication::RAZRESHIT_PRERYV(QVariantList N1)
 		return DRIVER_ERROR;
 	}
 
-	return !res;
+	return res;
 
 }
 int MApplication::PODKLYUCHIT_VYX_BRTK(int VYX) 

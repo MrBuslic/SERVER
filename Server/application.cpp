@@ -110,11 +110,13 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 {
 	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
 	signalObj = &SSignalClass::Instance();
+	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
+	
 	try
 	{
 		SRMinit::Instance();
@@ -143,8 +145,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 #ifndef SECOND_SERVER
 		addModule<CBKModule>();
 		addModule<LKAModule>();
-		addModule<OMNIBUSModule>();
-
+		connect_to_monitor(addModule<OMNIBUSModule>());
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 #endif
@@ -161,44 +162,26 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 }
 
-bool MApplication::connect_to_monitor()
+void MApplication::connect_to_monitor(OMNIBUSModule* omni)
 {
-	OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-	monitor = boost::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
-
 	QString con_str;
 	QString param_str;
-	//QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
-	//QString tmp_str_rus = mon_set_rus.value("IP_mon").toString();
-	//QSettings connection_settings(QApplication::applicationDirPath() + QString("/connection.ini"), QSettings::IniFormat, NULL);
-	//param_str = connection_settings.value("connection").toString();
-	param_str = m_config.GetString("IP_mon"); //m_config.value("IP_mon").toString();
+	param_str = m_config.GetString("IP_mon");
 	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-
 	
-#ifdef FAST_CONNECT_MONITOR
-	monitor->setControl(con_str);
-#else
-	if ((param_str != QString())&& monitor->isNull())
-		monitor->setControl(con_str);
-#endif
-
-	while(monitor->isNull())
+	while(!omni->Init(con_str))
 	{
 		int ask_code = 2;
 		emit emitAskReconnect("монитор", ask_code);
+		
 		if(ask_code == QDialog::Rejected)//кнопка "отмена"
-			return false;
+			return;
+
 		if(ask_code == 2)//кнопка "продолжить"
-			break;
-
-		monitor->setControl(con_str);
-	}
-
-	if(monitor->isNull())
-	{
-		toLog("Ошибка при соединении с монитором МКО");
-		return true;
+		{
+			toLog("Ошибка при соединении с монитором МКО");
+			return;
+		}
 	}
 
 	changeStatusFunc("МКО/МКО-0","МОН");
@@ -207,9 +190,9 @@ bool MApplication::connect_to_monitor()
 	toLog("Соединение с монитором МКО успешно установленно");
 	
 	signalObj = &SSignalClass::Instance();
-	QObject::connect(monitor.get(),SIGNAL(toLog(QString)),signalObj,SIGNAL(toLogs(QString)));
-	QObject::connect(monitor.get(),SIGNAL(toLogList(QVariantList)),signalObj,SIGNAL(toLogsList(QVariantList)));
-	return true;
+	
+	QObject::connect(omni->get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
+	QObject::connect(omni->get_Monitor(), SIGNAL(toLogList(QVariantList)), signalObj, SIGNAL(toLogsList(QVariantList)));
 }
 void MApplication::TestModules(QVariantList modules)
 {

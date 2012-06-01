@@ -88,7 +88,6 @@ enum ERROR_CODES
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 
-#include "common.h"
 #include "Settings.h"
 
 #include "table.h"
@@ -237,6 +236,7 @@ public:
 		return tpo_flag ? CHTENIE_AB_TPO(A, P_A, CHSD) : CHTENIE_AB_NEP(A, P_A, CHSD);
 	}
 private:
+	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
 	int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
 														   int  (MApplication::*Executer)(QVariantList&, QVariantList),
 														   int (*Comp)(const QVariantList&, const QVariantList&));
@@ -320,9 +320,6 @@ private:
 	//функция для контроля стыковки бкупи
 	int check_arr(QList<int> arr);
 public slots:
-
-	///Соединение с монитором
-	bool connect_to_monitor();
 	/**
 	 *	\brief Получение временной метки
 	 *
@@ -740,10 +737,11 @@ signals:
 	void keepAlive();
 
 private:
+	///Соединение с монитором
+	void connect_to_monitor(OMNIBUSModule* omni);
+
 	// Оператороподобные методы
 	int OTKL_BKUPI(QString SHINA);
-	int VYDAT_SP(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool kpi);
-	int VYDAT_NEP(QString IMYA, int A, int P_A, const QList<QVariant>& SDN_);
 
     int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
     typedef int (CBKModuleDevice::*tpMethod)(int vmnumber, QString romname);

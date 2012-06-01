@@ -43,17 +43,7 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 	return true;
 }
 
-bool OMNIBUSModuleDevice::SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
-{
-	return true;
-}
-
 bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_)
-{
-	return true;
-}
-
-bool OMNIBUSModuleDevice::SendKsSdTPO(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
 {
 	return true;
 }
@@ -68,21 +58,6 @@ bool OMNIBUSModuleDevice::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int s
 	return true;
 }
 bool OMNIBUSModuleDevice::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
-{
-	return true;
-}
-
-bool OMNIBUSModuleDevice::sendTPODirective(CHANNELS chan, int code, int timeout, const QList<QVariant>& SDN_)
-{
-	return true;
-}
-
-bool OMNIBUSModuleDevice::readOK(CHANNELS chan, int code, int timeout, const QList<QVariant>& SDN_)
-{
-	return true;
-}
-
-bool OMNIBUSModuleDevice::BTPOTest(CHANNELS chan, int type, int n_test, const QList<QVariant>& SDN)
 {
 	return true;
 }

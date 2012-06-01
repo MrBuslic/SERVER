@@ -242,6 +242,7 @@ private:
 class OMNIBUSModuleDevice : public QObject, public HWDevice, public OMNIBUS_INTERFACE
 {
 	Q_OBJECT
+		friend class OMNIBUSModule;
 public:
 	enum PORTS
 	{
@@ -296,18 +297,9 @@ public:
 	bool ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN_);
 	///Выдача команды Ф4 через ТПО
 	bool F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
-	///Тестирование ЦБК с помощью БТПО
-	bool BTPOTest(CHANNELS chan, int type, int n_test, const QList<QVariant>& SDN_);
-	///Выдача директивы для ЦБК
-	bool sendTPODirective(CHANNELS chan, int code, int timeout, const QList<QVariant>& SDN_);
-	bool readOK(CHANNELS chan, int code, int timeout, const QList<QVariant>& SDN_);
-	///Выдача директивы с указанием готовых слов для 1-го и 2-го подадресов МКПА
-	bool SendDir(CHANNELS chan, const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout = 3000);
+	
 	///Непосредственная выдача команды KS с данными SDN_
 	bool SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_);
-	///Выдача команды с указанием КС и СД
-	bool SendKsSdTPO(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
-
 
 	bool wait_for_messages(int sub_adr, int wait_time = 3000, bool only_errors = false, int _code = -1);
 
@@ -339,6 +331,11 @@ public:
 	bool get_waiting_messages()
 	{
 		return waiting_messages;
+	}
+
+	bool isOnReserveLine() const
+	{
+		return reserve_chan;
 	}
 	void setVoltage(int voltage);
 

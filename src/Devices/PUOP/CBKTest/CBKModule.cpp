@@ -506,7 +506,7 @@ bool BTPOModuleDevice::selfTest(QString& err_msg)
 
 		for (int i=0; i<NTEST; i++)
 		{
-			omnibus.Apply_command("БТПО", (*omnibus)->getSourceChannel(), /*запуск теста*/0, /*номер теста*/i+1, QList<QVariant>());
+			omnibus.BTPOTest(/*запуск теста*/0, /*номер теста*/i+1);
 			QVariantList mko_buf = (*omnibus)->Data_Received();
 
 			if(mko_buf.count()<24)

@@ -88,8 +88,7 @@ int MApplication::VKLYUCHIT_VM_CBK(QString IMYA)
 		if (!IMYA.startsWith("ВМ"))
 			throw std::exception("Неверное имя ВМ");
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		if(!tmp_handler.send_directive(QString("VKL_") + IMYA, 0))
-			return OTHER_ERROR;
+		tmp_handler.send_directive(QString("VKL_") + IMYA, 0);
 	}
 	catch(std::exception& err)
 	{
@@ -107,8 +106,7 @@ int MApplication::VYKLYUCHIT_VM_CBK(QString IMYA)
 		if (!IMYA.startsWith("ВМ"))
 			throw std::exception("Неверное имя ВМ");
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		if(!tmp_handler.send_directive(QString("VYKL_") + IMYA, 0))
-			return OTHER_ERROR;
+		tmp_handler.send_directive(QString("VYKL_") + IMYA, 0);
 	}
 	catch(std::exception& err)
 	{
@@ -124,8 +122,7 @@ int MApplication::ZAMENA_VM_MKO(QString IMYA)
 		if (!IMYA.startsWith("МКО"))
 			throw std::exception("Неверное имя ВМ");
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		if(! tmp_handler.send_directive(QString("MKO_VED_") + IMYA.right(1), 0))
-			return OTHER_ERROR;
+		tmp_handler.send_directive(QString("MKO_VED_") + IMYA.right(1), 0);
 	}
 	catch(std::exception& err)
 	{
@@ -177,7 +174,7 @@ int MApplication::REKONFIG_CBK()
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 		bool tmp_flag = (*tmp_handler)->get_waiting_messages();
 		(*tmp_handler)->set_waiting_messages(false);
-		(*tmp_handler)->SendDir((*tmp_handler)->getSourceChannel(), QVariantList() << 0x00FE, QVariantList(), 5000);
+		tmp_handler.SendDir(QVariantList() << 0x00FE, QVariantList(), 5000);
 		(*tmp_handler)->set_waiting_messages(tmp_flag);
 	}
 	catch(std::exception& err)
