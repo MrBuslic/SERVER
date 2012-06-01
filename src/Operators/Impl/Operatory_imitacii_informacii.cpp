@@ -1,5 +1,6 @@
 #include "application.h"
 
+// Широков: эти 2 оператора не трогать до уточнения ///////////////////////////////////////////////
 int MApplication::VKLYUCHIT_IMIT_SP(QVariantList ETALON, int VX, QVariantList VYX1) 
 { 
     try
@@ -27,6 +28,8 @@ int MApplication::OTKLYUCHIT_IMIT_SP()
 { 
     return NOT_IMPLEMENTED; 
 }; 
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
 
 int MApplication::USTANOVIT_SCHBK(int SCHBK) // +
 { 

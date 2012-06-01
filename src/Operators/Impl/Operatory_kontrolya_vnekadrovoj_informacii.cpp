@@ -126,12 +126,22 @@ bool checkVariants(const QVariant& v1, const QVariant& v2)
 {
 	return v1.toInt() < v2.toInt();
 }
+
 bool checkVariantsInts(const QVariant& v1, const int& v2)
 {
 	return v1.toInt() < v2;
 }
-int MApplication::NOMER_OK(QVariantList IMYA, QVariantList& NOMER){return NOT_IMPLEMENTED;}
-int MApplication::IMYA_OK(QVariantList NOMER, QVariantList& IMYA){return NOT_IMPLEMENTED;}
+
+int MApplication::NOMER_OK(QVariantList IMYA, QVariantList& NOMER)
+{
+    return NOT_IMPLEMENTED;
+}
+
+int MApplication::IMYA_OK(QVariantList NOMER, QVariantList& IMYA)
+{
+    return NOT_IMPLEMENTED;
+}
+
 int MApplication::CHTENIE_OK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+
 {
 	/* IMYA_MASSIVA - имя массива для записи значений ОК
@@ -422,17 +432,17 @@ int MApplication::KONTROL_OKA_BECH_E()
 		short replyWord = static_cast<short>(reply[i].toInt());
 		if (replyWord & 0x8000)
 		{
-			toLog(QString("Неисправность АЦП №%i").arg(i-4));
+			toLog(QString("Неисправность АЦП №%1").arg(i-4));
 			okFlag = false;
 		}
 		if (replyWord & 0x3800)
 		{
-			toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%i").arg(i));
+			toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%1").arg(i));
 			okFlag = false;
 		}
 	};
 	if (!okFlag)
-		return LogAndReturn(QString("СД 4-7: 0x%X, 0x%X, 0x%X, 0x%X").arg(reply[4].toInt()).arg(reply[5].toInt()).arg(reply[6].toInt()).arg(reply[7].toInt()), LOGIC_ERROR);
+		return LogAndReturn(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
 
 	return SUCCESS;
 }
@@ -839,14 +849,14 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
  	if ((T<=10) || (T>36000))
 	{
 		toProtocol("Неверный диапазон Т");
-		return ARGUMENT_ERROR;			
+		return ARGUMENT_ERROR;
 	};
 
 	ZADAT_DANNYE(1, 11, QVariantList() << T);
 	if (SUCCESS != RAZRESHIT_PRERYV(intSet1))
 	{
 		toProtocol("Ошибка установки маски (1)");
-		return LOGIC_ERROR;			
+		return LOGIC_ERROR;
 	};
 
 	(*getModuleReference<OMNIBUSModule>())->waitIRQ(0, (T+1) * 1000);;
@@ -854,7 +864,7 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 	if (SUCCESS != RAZRESHIT_PRERYV(intSet2))
 	{
 		toProtocol("Ошибка установки маски (2)");
-		return LOGIC_ERROR;			
+		return LOGIC_ERROR;
 	};
 
 	return SUCCESS;
@@ -901,7 +911,7 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 		while (timestamp() < intLoopStart + internalLoopTime)
 		{
 			if (int res = CHTENIE_AB_TPO(5, 1, 10))
-				return res;
+				return LogAndReturn("Ошибка чтения данных", res);
 
 			if ((get_OS() & SWD1553_SRQ) == 0)
 			{
@@ -1512,7 +1522,7 @@ int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)
 			int chan = (*getModuleReference<CBKModule>())->get_Chan(chanName);
 
 			//res |= (tele.test(chan) != item.at(1).toBool());
-			if (tele.test(chan) != chanState)
+			if (tele.test(chan) == chanState)
 			{
 				toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
 				res =  LOGIC_ERROR;
@@ -1784,7 +1794,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 			(*rrc)->SetAccumMode(RRC101ModuleDevice::RRC101_AccumOff);
 			Sleep(500);
 			(*rrc)->SetFreqMode(Freq_5MHz);
-			Sleep(1000);
+			Sleep(2000);
 
 			try
 			{
@@ -1806,7 +1816,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 		{
 			value = (*rrc)->GetMeasure();
 			DWORD timestamp = timeGetTime();
-			OutputDebugString((boost::wformat(L"Read: %E @ %i\n") % value.m_Freq % timestamp).str().c_str());
+			//OutputDebugString((boost::wformat(L"Read: %E @ %i\n") % value.m_Freq % timestamp).str().c_str());
 			timestamps.push_back(timestamp);
 		}
 
@@ -1863,13 +1873,13 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 		toProtocol(QString().sprintf("Относительное среднеквадратическое двухвыборочное отклонение частоты = %E", quadMean));
 		
 		QString msg = "Среднее относительное отклонение частоты "; 
-		if (fabs(freqMean) >= double(DOP1 * 1E-10 * 1000))
+		if (fabs(freqMean) >= double(DOP1 * 1E-10)) //  * 1000
 			return LogAndReturn(msg + "НЕ НОРМА", LOGIC_ERROR);
 		else
 			toProtocol(msg + "НОРМА");
 
 		msg = "Относительное среднеквадратическое двухвыборочное отклонение частоты ";
-		if (fabs(quadMean) >= double(DOP2 * 1E-11 * 100))
+		if (fabs(quadMean) >= double(DOP2 * 1E-11)) // * 100
 			return LogAndReturn(msg + "НЕ НОРМА", LOGIC_ERROR);
 		else
 			toProtocol(msg + "НОРМА");

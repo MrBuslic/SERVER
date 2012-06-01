@@ -104,6 +104,7 @@ int MApplication::VKLYUCHIT_LKA05(int KONF)
 
 	return SUCCESS;
 }
+
 int MApplication::VYKLYUCHIT_FM_LKA05()
 {
 	int res = 0;
@@ -116,6 +117,7 @@ int MApplication::VYKLYUCHIT_FM_LKA05()
 	res |= VYDAT_TPO_SP("ХМВМК2-04", QVariantList());
 	return res;
 }
+
 int MApplication::VKLYUCHIT_14R733(int KONF1, int KONF2)
 {
 	try
@@ -268,7 +270,7 @@ int MApplication::USTANOVIT_MBK07_LIT(int NOMER)
 		return LogAndReturn("Неверный номер литеры", ARGUMENT_ERROR);
 
 	USTANOVIT_OBMEN_MKO(1);
-	if (SUCCESS != VYDAT_TPO_SP(QString("ВЛт%i-07").arg(NOMER), QVariantList()))
+	if (SUCCESS != VYDAT_TPO_SP(QString("ВЛт%1-07").arg(NOMER), QVariantList()))
 		return LogAndReturn("Ошибка выдачи команды на установку ПИ15 в МБК07", LOGIC_ERROR);
 
 	QVariantList ok_list;
@@ -328,7 +330,7 @@ int MApplication::USTANOVIT_MBK07_PI8(int FM, int PSP)
 	if (SUCCESS != KONTROL_OK(ok_list))
 		return LogAndReturn("Установка ФМ в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
-	dirName = QString("ВПИ8ФМ%i-07").arg(PSP);
+	dirName = QString("ВПИ8ФМ%1-07").arg(PSP);
 	if (SUCCESS != VYDAT_TPO_SP(dirName, QVariantList()))
 		return LogAndReturn("Ошибка выдачи команды на установку ПСП в МБК07", LOGIC_ERROR);
 
@@ -338,7 +340,7 @@ int MApplication::USTANOVIT_MBK07_PI8(int FM, int PSP)
 	if (SUCCESS != KONTROL_OK(ok_list))
 		return LogAndReturn("Установка ПСП в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
-	toProtocol(QString("Установлен в МБК07 режим ПИ8 с ФМ %i и ПСП %i.").arg(FM).arg(PSP));
+	toProtocol(QString("Установлен в МБК07 режим ПИ8 с ФМ %1 и ПСП %2.").arg(FM).arg(PSP));
 	return SUCCESS;
 }
 
@@ -404,7 +406,9 @@ int MApplication::USTANOVIT_MBK07_VYXOD(QString ANTENNA)
 	else
 		return LogAndReturn("Неверное название антенны", ARGUMENT_ERROR);
 
-	USTANOVIT_OBMEN_MKO(1);
+	if (int ret = USTANOVIT_OBMEN_MKO(1))
+        return LogAndReturn("Ошибка переключения режима МКО", LOGIC_ERROR);
+
 	if (SUCCESS != VYDAT_TPO_SP(dirName, QVariantList()))
 		return LogAndReturn("Ошибка выдачи команды на установку выхода в МБК07", LOGIC_ERROR);
 

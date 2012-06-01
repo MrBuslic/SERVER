@@ -18,35 +18,47 @@ int MApplication::KONTROL_CBK()
 	return SUCCESS;
 }
 
+int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
+{
+    try
+    {
+        getModuleReference<CBKModule>().switchDevice("ТПО ВК");
+        int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
+        if (imgtype & romInvalid)
+        {
+            toProtocol("Неверный образ ROM");
+            return ARGUMENT_ERROR;					 
+        }
+
+        if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
+            (!TIP.compare("СПО") && !(imgtype & romSPO)))
+        {
+            toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
+            return ARGUMENT_ERROR;					 
+        }
+
+        for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
+        {
+            int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
+            ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
+        }
+    }
+    catch(std::exception& err)
+    {
+        toProtocol(QString(typeid(err).name()) + ". " + err.what());
+        return DRIVER_ERROR;
+    }
+    return SUCCESS;
+};
+
+int MApplication::SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1)
+{
+    return OPERATE_SPO_CBK(&CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
+};
+
 int MApplication::VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1)
 {
-	try
-	{
-		getModuleReference<CBKModule>().switchDevice("ТПО ВК");
-		int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
-		if (imgtype & romInvalid)
-		{
-			toProtocol("Неверный образ ROM");
-			return ARGUMENT_ERROR;					 
-		}
-		if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
-			(!TIP.compare("СПО") && !(imgtype & romSPO)))
-		{
-			toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
-			return ARGUMENT_ERROR;					 
-		}
-		for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
-		{
-			int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4]
-			(*getModuleReference<CBKModule>())->WriteTPP(vmnumber-1, IMYA);
-		}
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-	return SUCCESS;
+    return OPERATE_SPO_CBK(&CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
 }
 
 int MApplication::STERET_CBK(QString VM, int NOMER)
