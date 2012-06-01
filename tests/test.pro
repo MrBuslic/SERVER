@@ -17,7 +17,8 @@ TESTING = main.cpp  \
 			OLSModule.cpp \
 			GSCHModule.cpp
  			
-HEADERS += tests/TestCases.hpp
+HEADERS += tests/TestCases.hpp \
+	   tests/mkprm_tests.hpp
 ################################################################################
 ########## Ниже ничего менять не надо.
 
