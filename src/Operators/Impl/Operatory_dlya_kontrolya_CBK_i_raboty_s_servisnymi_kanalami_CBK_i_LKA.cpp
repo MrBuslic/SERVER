@@ -18,6 +18,7 @@ int MApplication::KONTROL_CBK()
 	return SUCCESS;
 }
 
+
 int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
 {
     try

@@ -411,6 +411,7 @@ int MApplication::CHTENIE_OKA_MBK07() {return LOGIC_ERROR;}
 int MApplication::KONTROL_OKA_MBK07(QString PAR) {return LOGIC_ERROR;}
 int MApplication::KONTROL_OKA_BECH_E()
 {
+	bool okFlag = true;
 	try
 	{
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
@@ -422,7 +423,6 @@ int MApplication::KONTROL_OKA_BECH_E()
 		if (reply.length() < 8)
 			return LogAndReturn("Неожиданная длина ответной посылки", LOGIC_ERROR);
 
-		bool okFlag = true;
 		for (int i=4; i<8; i++)
 		{
 			short replyWord = static_cast<short>(reply[i].toInt());
@@ -438,24 +438,14 @@ int MApplication::KONTROL_OKA_BECH_E()
 			}
 		};
 		if (!okFlag)
-			return LogAndReturn(QString("СД 4-7: 0x%X, 0x%X, 0x%X, 0x%X").arg(reply[4].toInt()).arg(reply[5].toInt()).arg(reply[6].toInt()).arg(reply[7].toInt()), LOGIC_ERROR);
+			return LogAndReturn(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
 	}
 	catch(std::exception& err)
 	{
-		short replyWord = static_cast<short>(reply[i].toInt());
-		if (replyWord & 0x8000)
-		{
-			toLog(QString("Неисправность АЦП №%1").arg(i-4));
-			okFlag = false;
-		}
-		if (replyWord & 0x3800)
-		{
-			toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%1").arg(i));
-			okFlag = false;
-		}
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return LOGIC_ERROR;
 	};
-	if (!okFlag)
-		return LogAndReturn(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
+
 
 	return SUCCESS;
 }

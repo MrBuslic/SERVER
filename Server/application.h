@@ -746,6 +746,7 @@ private:
     int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
     typedef int (CBKModuleDevice::*tpMethod)(int vmnumber, QString romname);
 
+
     int OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1);
 
     QTimer keepAliveTimer;
