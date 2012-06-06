@@ -38,11 +38,14 @@ int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA,
             return ARGUMENT_ERROR;					 
         }
 
+        int ret = 0;
         for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
         {
             int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
-            ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
+            ret |= ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
         }
+        if (ret)
+            return LOGIC_ERROR;
     }
     catch(std::exception& err)
     {
