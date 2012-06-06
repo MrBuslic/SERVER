@@ -9,18 +9,18 @@ int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
 
-		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+		if(cur_mode.isEmpty())
 			throw QString("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
 		int frame_count = mkprm_dev->getReceiveFramesCount();
 		if(frame_count < N)
-			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(frame_count);
+			throw QString("Задано для отображения недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(frame_count);
 		
 		QList<int> par_rez = mkprm_dev->get_mode_params();
 		if((ST < 1) || (ST > par_rez[0] - 4))
-			throw QString("Заданы для обработки недопустимый номер строки");
+			throw QString("Задан для отображения недопустимый номер строки");
 		if((B < 1) || (B > par_rez[1] - 15))
-			throw QString("Заданы для обработки недопустимый номер байта");
+			throw QString("Задан для отображения недопустимый номер байта");
 
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		QString ret_str = QString("Кадр %1 строка %2 байт %3").arg(N).arg(ST).arg(B);
@@ -198,7 +198,7 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
 
-		if((cur_mode != "ПИ8") && (cur_mode != "ПИ15"))
+		if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
 			throw QString("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
 		int frame_count = mkprm_dev->getReceiveFramesCount();
@@ -225,8 +225,8 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 					{
 						cur_CHBN += tmp;
 						if(five_errors_byte++ < 5)
-							toProtocol(QString("В кадре %1 в строке %2 в байте %3 несовпадение бит данных 0x%4, 0x%5(эталон)")
-								.arg(i).arg(j).arg(k).arg(val.to_ulong() , 0, 16).arg(et.to_ulong(), 0, 16)
+							toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято %4 эталон 0x%5 несовпадение бит данных 0x%5 ")
+								.arg(i).arg(j).arg(k).arg(val.to_ulong() , 0, 16) .arg((k % 2 ? et.to_ulong() ^ 0xF0 :et.to_ulong() ^ 0x0F), 0, 16)
 						);
 					}
 				}
@@ -261,7 +261,7 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+		if(cur_mode.isEmpty())
 			throw QString("Режим приема МКПА не установлен. Контроль невозможен");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -298,17 +298,13 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 			if(et_count != 32)
 				throw QString("Задано неверное количество элементов массива эталонов %1 вместо 32.").arg(et_count);
 			
-			QString err;
 			for(auto itr = local_array.begin(); itr != local_array.end(); ++itr)
 			{
 				int num = itr - local_array.begin();
 				unsigned short et = ETALON1[num % 32].toUInt();
 				if(et != *itr)
-					err += QString("\nслово №%1 - 0x%2 с эталоном - 0x%3").arg(num).arg(*itr, 0, 16).arg(et, 0, 16);
-			
+					throw QString("Несравнение СЧБИ с эталоном в кадре %1 \nв слове %2 - 0x%3 с эталоном - 0x%4").arg(frame_n ).arg(num).arg(*itr, 0, 16).arg(et, 0, 16);
 			}
-			if(!err.isEmpty())
-				throw QString("Несравнение СЧБИ с эталоном" + err);
 		}
 	}
 	catch(QString& err)
@@ -339,7 +335,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 
 		QString cur_mode = mkprm_dev->get_mode();
-		if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+		if(cur_mode.isEmpty())
 			throw QString("Режим приема МКПА не установлен.");
 
 		int receive = mkprm_dev->getReceiveFramesCount();
@@ -352,6 +348,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 		int counter = 0, j = 0;
 		QList<BYTE> vals = receive_frames[N - 1][par_rez[17] - 1];
 		unsigned short tmp_val = 0;
+		SCHBI.clear();
 		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 		{
 			if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
@@ -393,7 +390,39 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 \param N - число кадров контроля 
 
  */
-int MApplication::KONTROL_SCHBK(int N){return NOT_IMPLEMENTED;}
+int MApplication::KONTROL_SCHBK(int N)
+{
+	int res = SUCCESS;
+	try
+	{
+		QVariantList local_array;
+		if(SUCCESS != CHT_SCHBK(local_array, N))
+			return LOGIC_ERROR;
+
+		if(imit_inf_schbk.count() != 2)
+			throw QString("Ошибка недостаточно данных для сравнения. Сымитированные данные по эталонам отсутствуют");
+		
+		unsigned short val1 = local_array.first().toUInt(), val2 = local_array.last().toUInt(), \
+					   et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
+
+		if((val1 != et1) || (val2 != et2))
+			throw QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4").arg(QString::number(val1, 16).toUpper())
+															   .arg(QString::number(val2, 16).toUpper())
+															   .arg(QString::number(et1, 16).toUpper())
+															   .arg(QString::number(et2, 16).toUpper());
+	}
+	catch(QString& err) 
+	{
+		toProtocol(err);
+		res = LOGIC_ERROR;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+	return res;
+}
 /**
  * \brief Оператор чтения СЧБК
 
@@ -402,7 +431,119 @@ int MApplication::KONTROL_SCHBK(int N){return NOT_IMPLEMENTED;}
 \param N - номер принятого кадра 
 
  */
-int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N){return NOT_IMPLEMENTED;}
+int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N)
+{
+	int res = SUCCESS;
+	try
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+
+		QString cur_mode = mkprm_dev->get_mode();
+		if(cur_mode.isEmpty())
+			throw QString("Режим приема МКПА не установлен.");
+
+		int receive = mkprm_dev->getReceiveFramesCount();
+		if(receive < N)
+			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
+
+		QList<int> par_rez = mkprm_dev->get_mode_params();
+		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+		QList<BYTE> vals = receive_frames[N - 1][par_rez[20] - 1];
+		SCHBK.clear();
+		if(cur_mode != "ПИ15")
+		{
+			int len = 0;
+
+			for(int i(par_rez[22] - 1), end(par_rez[22] + par_rez[23] - 1); i < end; ++i)
+			{
+				unsigned short val = vals[i];
+
+				if((len == 16) || !len)
+					SCHBK.push_back(0);
+
+				if(!val)
+					throw QString("Отсутствие символа %1").arg(++i);
+
+				if((val != 0x0F) && (val != 0xF0))
+					throw QString("Ошибка символа %1 СЧБК %2").arg(++i).arg(val);
+
+				unsigned short tmp_val = SCHBK.last().toUInt();
+				SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
+
+				++len;
+			}
+		}
+		else
+		{
+			int ind_i = -1, ind_j = - 1;
+			for(int i = N-1; i < receive; ++i)
+				for(int j = par_rez[20] - 1, end = par_rez[21]; j < end; ++j)
+				{
+					if(!receive_frames[i][j][par_rez[22] - 1])
+					{
+						ind_i = i;
+						ind_j = j;
+						break;
+					}
+				}
+			if((ind_i == -1) || (ind_j == -1))
+				throw QString("Не найдены строки без информации СЧБК.");
+
+			int k = -1, l = - 1;
+			for(int i = ind_i; i < receive; ++i)
+				for(int j = (i == ind_i) ? ind_j : par_rez[20] - 1, end = par_rez[21]; j < end; ++j)
+				{
+					if(receive_frames[i][j][par_rez[22] - 1])
+					{
+						k = i;
+						l = j;
+						break;
+					}
+				}
+
+			if((k == -1) || (l == -1))
+				throw QString("Не найдено начало СЧБК.");
+
+			int len = 0;
+			for(int i = k; i < receive; ++i)
+			{	
+				for(int j = (k == i) ? l : par_rez[20] - 1, end = par_rez[21]; j < end; ++j)
+				{
+					BYTE val = receive_frames[i][j][par_rez[22] - 1];
+					if(!val || (len > 32))
+						break;
+					else
+					{
+						if((val != 0x0F) && (val != 0xF0))
+							throw QString("Ошибка символа СЧБК.");
+
+						if((len == 16) || !len)
+							SCHBK.push_back(0);
+						
+						unsigned short tmp_val = SCHBK.last().toUInt();
+						SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
+							
+						++len;
+					}
+				}
+				if(len != 32)
+					throw QString("Неправильная длина СЧБК.");
+			}
+		}
+		toProtocol(QString("СЧБК = 0x%1 0x%2").arg(SCHBK.first().toUInt()).arg(SCHBK.last().toUInt()));
+	}
+	catch(QString& err) 
+	{
+		toProtocol(err);
+		res = LOGIC_ERROR;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+	return res;
+}
 /**
  * \brief Оператор контроля кадровых квитанций КПИ и СЧЗК
 

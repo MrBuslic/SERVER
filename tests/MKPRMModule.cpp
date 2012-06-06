@@ -10,6 +10,7 @@ int MKPRMModuleDevice::cur_ready_state = 0;
 MKPRMModuleDevice::read_err MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_FRAME_ERROR;
 int MKPRMModuleDevice::receive_frames_count = 0;
 MKPRMModuleDevice::control_name MKPRMModuleDevice::receive_frames_test = NO_FRAMES;
+MKPRMModuleDevice::schbk_err MKPRMModuleDevice::need_schbk_err = NO_SCHBK_ERROR;
 
 MKPRMModule::MKPRMModule()
 {
@@ -169,7 +170,6 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 {
 
 }
-
 MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 {
 	receive_frames.clear();
@@ -192,6 +192,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 				receive_frames.push_back(n_frame);
 			}
 		}
+		break;
 		case SHOW :
 		{
 			for(int i = 0; i < receive_frames_count; ++i)
@@ -309,6 +310,90 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 					{
 						if((j >= par_rez[14] - 1) && (j < par_rez[14] + par_rez[15] - 1) && (k == par_rez[16] -1))
 							n_str.push_back((tmp_val++ % 3) ? 0xFF : 0xAD);
+						else
+							n_str.push_back(0x00);
+					}
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case SCHBK_NO_PI15 :
+		{
+			bool flag = false;
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+					{
+						if((j == par_rez[20] - 1) && (k >= par_rez[22]-1) && (k < par_rez[22] + par_rez[23] - 1))
+						{
+							switch(need_schbk_err)
+							{
+							case LOST_SYMBOL :
+								n_str.push_back((flag) ? 0 : 0xF0);
+							break;
+							case SYMBOL_ERR:
+								n_str.push_back((flag) ? 0xAA : 0xF0);
+							break;
+							case NO_SCHBK_ERROR:
+							default:
+								n_str.push_back((flag) ? 0x0F : 0xF0);
+							}
+						}
+						else
+							n_str.push_back(0x00);
+						flag = !flag;
+					}
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case SCHBK_PI15 :
+		{
+			bool flag = false;
+			int inc = 0;
+			int ind_i = 0, ind_j = 0;
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+					{
+						if((j >= par_rez[20] - 1) && (j < par_rez[21]) && (k == par_rez[22] - 1))
+						{
+							switch(need_schbk_err)
+							{
+							case NO_STR_WITH_SCHBK:
+								n_str.push_back(0xF0);
+							break;
+							case SYMBOL_ERR:
+								n_str.push_back((inc % 33) ? 0xBA : 0);
+							break;
+							case NO_START_SYMBOL:
+								n_str.push_back(0);
+							break;
+							case SHORT_LENGTH:
+								n_str.push_back((inc % 16) ? 0x0F : 0 );
+							break;
+							case OVERLENGTH:
+								n_str.push_back((inc % 100) ? 0x0F : 0 );
+							break;
+							case NO_SCHBK_ERROR:
+							default:
+								n_str.push_back((inc % 33) ? ((flag) ? 0xF0 : 0x0F) : 0);
+							}
+							++inc;
+							flag = !flag;
+						}
 						else
 							n_str.push_back(0x00);
 					}

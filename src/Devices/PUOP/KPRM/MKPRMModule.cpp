@@ -4,6 +4,9 @@
 #include <unmkprm.h>
 #include <boost/format.hpp>
 
+int MKPRMModuleDevice::receive_frames_count = 0;
+QString MKPRMModuleDevice::mode = "";
+
 MKPRMModule::MKPRMModule()
 {
 	SMBASEModule::Instance().SearchMezonines<MKPRMModule, MKPRMModuleDevice>(*this);
@@ -45,7 +48,8 @@ void MKPRMModuleDevice::deinit()
 }
 void MKPRMModuleDevice::set_mode(QString _mode)
 {
-	mode = mode;
+	if(params.contains(_mode))
+		mode = mode;
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -294,5 +298,5 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 	}
 	else
 		if(val != 0)
-			throw QString("Неидентифицируемый код в поле квитанций СЧЗК");
+			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1 в кадре %2 в строке %3").arg(val).arg(frame).arg(str);
 }

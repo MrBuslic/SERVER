@@ -147,7 +147,7 @@ class MApplication : public QObject, public Operatory_upravleniya_sredstvami_MKP
 	Q_PROPERTY(QString ReceiveMode READ QueryReceiveMode)
 	Q_PROPERTY(QVariantList IMIT_INF_CBK READ get_imit_inf_cbk)
 	Q_PROPERTY(unsigned int IMIT_KVIT READ get_imit_kvit_word)
-
+	Q_PROPERTY(QVariantList IMIT_INF_SCHBK READ get_imit_inf_schbk)
 #endif //SECOND_SERVER
 
 #endif //TEST_ENV
@@ -157,9 +157,17 @@ public:
 	{
 		imit_kvit_word = word;
 	}
+	void set_test_imit_inf_scbk(QVariantList inf)
+	{
+		imit_inf_schbk  = inf;
+	}
 #endif
 public:
 	MApplication(QObject *parent = 0);
+	QVariantList get_imit_inf_schbk()
+	{
+		return imit_inf_schbk;
+	}
 	QVariantList get_imit_inf_cbk()
 	{
 		return imit_inf_cbk;
@@ -774,6 +782,7 @@ private:
 
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;
+	QVariantList imit_inf_schbk;
 	unsigned int imit_kvit_word;
 	//QSettings m_config;
 };
