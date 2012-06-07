@@ -927,7 +927,7 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 				}
 			};
 
-			auto data = QueryMKOBuf();
+			QVariantList data = QueryMKOBuf();
 			if (data.length() < 4)
 				return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
@@ -952,7 +952,7 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 			break; // все проверки прошли - выполняем обработку дальше
 		};
 
-		auto data = QueryMKOBuf();
+		QVariantList data = QueryMKOBuf();
 		if (data.length() < 5)
 			return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
@@ -1026,7 +1026,7 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 				}
 			};
 
-			auto data = QueryMKOBuf();
+			QVariantList data = QueryMKOBuf();
 			if (data.length() < 2)
 				return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
@@ -1044,7 +1044,7 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 			break; // все проверки прошли - выполняем обработку дальше
 		};
 
-		auto data = QueryMKOBuf();
+		QVariantList data = QueryMKOBuf();
 		if (data.length() < 10)
 			return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 

@@ -745,6 +745,9 @@ signals:
 	void keepAlive();
 
 private:
+    template<int modeCode>
+    int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
+
 	///Соединение с монитором
 	void connect_to_monitor(OMNIBUSModule* omni);
 

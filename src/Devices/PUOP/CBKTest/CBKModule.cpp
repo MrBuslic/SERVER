@@ -539,19 +539,30 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 
 
 		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->addr));
-		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5").arg((*SFOIModule::Instance())->get_rsrc_addr())\
+		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5")\
+            .arg((*SFOIModule::Instance())->get_rsrc_addr())\
 			.arg(rs422->get_rsrc_addr())\
 			.arg(power_mfsk()->get_rsrc_addr())\
 			.arg(hold_mfsk()->get_rsrc_addr())\
 			.arg(mds()->get_rsrc_addr()));
 
-		mem_server.foi_addr  = QString((*SFOIModule::Instance())	 ->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
-		mem_server.pko_addr  = QString(rs422->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
-		mem_server.mfsk_addr = (QString(power_mfsk()->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
-		mem_server.mfsk_z_addr = (QString(hold_mfsk()->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
-		mem_server.mds_addr  = (QString(mds()->get_rsrc_addr()).split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMDSModule::Instance())->get_slot()<<16);
+		mem_server.foi_addr  = QString((*SFOIModule::Instance())->get_rsrc_addr())\
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
+		mem_server.pko_addr  = QString(rs422->get_rsrc_addr())\
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
+		mem_server.mfsk_addr = (QString(power_mfsk()->get_rsrc_addr())\
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+		mem_server.mfsk_z_addr = (QString(hold_mfsk()->get_rsrc_addr())\
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+		mem_server.mds_addr  = (QString(mds()->get_rsrc_addr())\
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMDSModule::Instance())->get_slot()<<16);
 
-		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5").arg(mem_server.foi_addr, 0, 16).arg(mem_server.pko_addr, 0, 16).arg(mem_server.mfsk_addr, 0, 16).arg(mem_server.mfsk_z_addr, 0, 16).arg(mem_server.mds_addr, 0, 16));
+		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5")\
+            .arg(mem_server.foi_addr, 0, 16)\
+            .arg(mem_server.pko_addr, 0, 16)\
+            .arg(mem_server.mfsk_addr, 0, 16)\
+            .arg(mem_server.mfsk_z_addr, 0, 16)\
+            .arg(mem_server.mds_addr, 0, 16));
 
 		if (!mem_server.RunTests(SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("cbk_test", "S:\\SC\\TPOVK\\CBK\\_testDbg.bat")))
 		{

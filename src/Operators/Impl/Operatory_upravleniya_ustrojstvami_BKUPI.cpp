@@ -260,9 +260,97 @@ int MApplication::USTANOVIT_MBK04_VTF()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI){return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) {return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) {return NOT_IMPLEMENTED;}
+template<int modeCode>
+int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+{
+    if (SUCCESS != VYDAT_TPO_SP("СБР733-06", QVariantList()))
+        return LogAndReturn("Ошибка ВЫДАТЬ_ТПО_СП(\"СБР733-06\")", LOGIC_ERROR);
+
+    if (SUCCESS != VYDAT_TPO_SP("ОК2Р733-06", QVariantList()))
+        return LogAndReturn("Ошибка ВЫДАТЬ_ТПО_СП(\"ОК2Р733-06\")", LOGIC_ERROR);
+
+    QVariantList data = QueryMKOBuf();
+    if (data.length() < 4)
+        return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+
+    if ((std::find_if(data.begin(), data.end(), 
+               [](const QVariant& var) -> bool {return ((var.toInt() & 0xFF00) != 0);}))
+            != data.end())
+    {
+        return LogAndReturn(QString("Ошибка сброса режима 14Р733 ( 0x%1 0x%2 0x%3 0x%4) ")\
+            .arg(data[0].toInt(), 0, 16)\
+            .arg(data[1].toInt(), 0, 16)\
+            .arg(data[2].toInt(), 0, 16)\
+            .arg(data[3].toInt(), 0, 16), LOGIC_ERROR);
+    };
+
+    int SD1 = modeCode + (NK << 4) + (NSCHBI << 8) + (PKV << 12);
+    int SD2 = (V1 << 8) + V2;
+    int SD3 = (V3 << 8) + V4;
+
+    QVariantList dts;
+    dts << QVariant(QVariantList() << 1 << SD1);
+    dts << QVariant(QVariantList() << 2 << SD2);
+    dts << QVariant(QVariantList() << 3 << SD3);
+    dts << QVariant(QVariantList() << 4 << SD1);
+    dts << QVariant(QVariantList() << 5 << SD2);
+    dts << QVariant(QVariantList() << 6 << (SD3 + PI));
+
+    if (SUCCESS != VYDAT_TPO_SP("ВКлN-06", dts))
+        return LogAndReturn(" Ошибка выдачи сообщения в ВЧМ 14Р733", LOGIC_ERROR);
+
+    // TODO: 6 - 10
+    //OmnibusKPI kpiListener;
+    //kpiListener.clearKPIReceived();
+    //kpiListener.waitKPI(3000);
+
+    Sleep(500);
+
+    if (SUCCESS != VYDAT_TPO_SP("ПИ15-06", QVariantList()))
+        return LogAndReturn("Ошибка выдачи команды на установку ПИ15 в УПИ 14Р733", LOGIC_ERROR);
+    Sleep(5000);
+
+    if (SUCCESS != VYDAT_TPO_SP("ОК2Р733-06", QVariantList()))
+        return LogAndReturn("Ошибка чтения ОК2 14Р733", LOGIC_ERROR);
+
+    data = QueryMKOBuf();
+    if (data.length() < 4)
+        return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+
+    bool allEquial = true;
+    std::for_each(data.begin(), data.end(), 
+        [&allEquial](const QVariant& val)
+        {
+            allEquial &= ((val.toInt() & 0x0007) == modeCode);
+        }
+        );
+
+    if (!allEquial)
+    {
+        return LogAndReturn(QString("Ошибка установки режима ПИ15 в УПИ 14Р733 ( 0x%1 0x%2 0x%3 0x%4) ")\
+            .arg(data[0].toInt(), 0, 16)\
+            .arg(data[1].toInt(), 0, 16)\
+            .arg(data[2].toInt(), 0, 16)\
+            .arg(data[3].toInt(), 0, 16), LOGIC_ERROR);
+    };
+    return NOT_IMPLEMENTED;
+}
+
+int MApplication::USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+{
+    return USTANOVIT_14R733_MODE<1>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
+};
+
+int MApplication::USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+{
+    return USTANOVIT_14R733_MODE<2>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
+};
+
+int MApplication::USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+{
+    return USTANOVIT_14R733_MODE<4>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
+};
+
 
 int MApplication::USTANOVIT_MBK07_LIT(int NOMER)
 {
@@ -406,7 +494,7 @@ int MApplication::USTANOVIT_MBK07_VYXOD(QString ANTENNA)
 	else
 		return LogAndReturn("Неверное название антенны", ARGUMENT_ERROR);
 
-	if (int ret = USTANOVIT_OBMEN_MKO(1))
+	if (SUCCESS != USTANOVIT_OBMEN_MKO(1))
         return LogAndReturn("Ошибка переключения режима МКО", LOGIC_ERROR);
 
 	if (SUCCESS != VYDAT_TPO_SP(dirName, QVariantList()))
@@ -420,6 +508,6 @@ int MApplication::USTANOVIT_MBK07_VYXOD(QString ANTENNA)
 	if (SUCCESS != KONTROL_OK(ok_list))
 		return LogAndReturn("ОК литеры в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
-	toProtocol(QString("Установлен выход %s в МБК07").arg(ANTENNA));
+	toProtocol(QString("Установлен выход %1 в МБК07").arg(ANTENNA));
 	return SUCCESS;
 }
