@@ -22,7 +22,7 @@ OMNI_Controller::OMNI_Controller(OMNIBUS_INTERFACE* omni_interface, CHANNELS cha
 	int errval = BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
 
 	if (errval < 0)
-		throw OMNI_CTRL_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме контроллера (код ошибки 0x%X)") % cur_channel % cur_core % errval).str().c_str(),errval);
+		throw OMNI_CTRL_Error((boost::format("Ошибка конфигурирования канала %i в режиме контроллера (код ошибки 0x%X)") % cur_channel % errval).str().c_str(),errval);
 
 	BTI1553_BCSchedFrame(FRAME_WIDTH_MKSEC, cur_channel, cur_core);
 
@@ -50,7 +50,7 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
 
 	if (Msg->errflags & (MSGERR1553_NORESP) )
-		return Msg->errflags;
+		throw Msg->errflags;
 
 	if (Msg->errflags & (MSGERR1553_ANYERR) )
 		throw Msg->errflags;
@@ -72,8 +72,8 @@ bool OMNI_Controller::send_data(int address, int subaddress, int word_count, uns
 	}
 	catch(USHORT err)
 	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера. Адрес %i подадрес %i канал %i ядро %i. Ошибка передачи %i слов данных")%
-																							address % subaddress % cur_channel % cur_core % word_count).str().c_str(), err);
+		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера. Адрес %i подадрес %i канал %i. Ошибка передачи %i слов данных")%
+																							address % subaddress % cur_channel % word_count).str().c_str(), err);
 	}
 
 	return res;
@@ -102,9 +102,9 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 	}
 	catch(USHORT err)
 	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка %s данных в режиме контроллера. Адрес %i подадрес %i канал %i ядро %i. слов данных %i")%
+		throw OMNI_CTRL_Error((boost::format("Ошибка %s данных в режиме контроллера. Адрес %i подадрес %i канал %i. слов данных %i")%
 																							(rt ? "приема" : "передачи")%
-																							address % subaddress % cur_channel % cur_core % word_count).str().c_str(), err);
+																							address % subaddress % cur_channel % word_count).str().c_str(), err);
 	}
 
 	return res;
@@ -128,8 +128,8 @@ bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 	}
 	catch(USHORT err)
 	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера, формат Ф4. Адрес %i канал %i ядро %i. Ошибка передачи команды 0x%X")%
-																							address % cur_channel % cur_core % code).str().c_str(), err);
+		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера, формат Ф4. Адрес %i канал %i. Ошибка передачи команды 0x%X")%
+																							address % cur_channel % code).str().c_str(), err);
 	}
 	if((itr->second.first == true) &&  (itr->second.second == true)/*Есть прием данных*/)
 		*data = Msg.data[0];
@@ -149,8 +149,8 @@ bool OMNI_Controller::query_data(int address, int subaddress, int word_count, un
 	}
 	catch(USHORT err)
 	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка чтения данных в режиме контроллера. Адрес %i подадрес %i канал %i ядро %i. Ошибка приема %i слов данных")%
-																							address % subaddress % cur_channel % cur_core % word_count).str().c_str(), err);
+		throw OMNI_CTRL_Error((boost::format("Ошибка чтения данных в режиме контроллера. Адрес %i подадрес %i канал %i. Ошибка приема %i слов данных")%
+																							address % subaddress % cur_channel % word_count).str().c_str(), err);
 	}
 
 	std::copy(Msg.data, Msg.data + word_count, words);

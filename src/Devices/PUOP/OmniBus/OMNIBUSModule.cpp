@@ -13,8 +13,19 @@
 
 bool OMNIBUSModule::Init(const QString& param)
 {
+	SErrorLog::Instance().writeln(param);
 	monitor.setControl(param);
-
+	if (monitor.isNull())
+	{
+		SErrorLog::Instance().writeln("no connect");
+	}
+	else
+	{
+		SErrorLog::Instance().writeln("yes connect");
+		int tmp;
+		monitor.retrieve(tmp);
+		SErrorLog::Instance().writeln(QString("num %1").arg(tmp));
+	}
 	return !monitor.isNull();
 }
 

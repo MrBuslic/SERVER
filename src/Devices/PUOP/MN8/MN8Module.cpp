@@ -76,16 +76,9 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 	return 1;
 }
 
-void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
+void MN8ModuleDevice::reset()
 {
-	base_handle = handle;
-	base_name = _base_name;
-
-	int stat = unmn8i_connect(handler, base_handle, slot, VI_TRUE, VI_TRUE);
-	if(stat)
-		format_message("Мезонин МН8И: Ошибка соединения с носителем 0x%X (%s)", stat);
-
-	stat = unmn8i_sample_period(handler, 1.0/sample_count);
+	int stat = unmn8i_sample_period(handler, 1.0/sample_count);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка задания периода  0x%X (%s)", stat);
 
@@ -105,6 +98,18 @@ void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка получения размера кадра 0x%X (%s)", stat);
 
+}
+
+void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
+{
+	base_handle = handle;
+	base_name = _base_name;
+
+	int stat = unmn8i_connect(handler, base_handle, slot, VI_TRUE, VI_TRUE);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка соединения с носителем 0x%X (%s)", stat);
+
+	reset();
 	received_data = boost::shared_array<ViReal64>(new ViReal64[sample_count*frame_width]);
 }
 void MN8ModuleDevice::start_measuring()

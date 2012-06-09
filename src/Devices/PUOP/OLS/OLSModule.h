@@ -94,6 +94,7 @@ public:
 	void kprd_init(float _freq);
 	void kprm_init(float _freq);
 	void gsch_init();
+	void mbk02_init(float _freq);
 	float set_ols_freq(float _freq);
 	float get_ols_freq();
 	void set_mask(VERY_LONG _mask)

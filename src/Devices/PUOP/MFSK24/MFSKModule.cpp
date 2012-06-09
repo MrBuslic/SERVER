@@ -140,7 +140,7 @@ bool MFSKModuleDevice::PollChannels2(int channelMask) //каналы нумер�
 	stat = unmfsk24_state(handler, states);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка опроса канала", stat);
-	bool flag = true;
+	bool flag = false;
 	for (int i=0; i<24; i++)
 	{
 		if (channelMask & (1<<i))

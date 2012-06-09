@@ -1,12 +1,6 @@
 #include "PSModule.h"
 #include "Settings.h"
-
-static SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
-
-const QString ps_addr = config.GetString("ps_addr", "192.168.0.205");
-const int ps_port = config.GetInt("ps_port", 10001);
-const QString ag_addr = config.GetString("ag_addr", "192.168.0.105");
-const int ag_port = config.GetInt("ag_port", 5025);
+#include <QTextCodec>
 
 PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDevice(), addr(_addr), port(_port)
 {
@@ -58,7 +52,7 @@ double PSModuleDevice::PS_GET_VOLT()
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
-	ps_socket.write(QString("MEAS:SCAL:VOLT?%1\r\n").arg(add_str).toLatin1());
+	ps_socket.write(QString("MEAS:VOLT?%1\r\n").arg(add_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
@@ -83,24 +77,27 @@ double PSModuleDevice::PS_GET_CURR()
 
 PSModule::PSModule()
 {
+	try
+	{
+
+
+	SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
+
+	const QString ps_addr = config.GetString("ps_addr", "192.168.0.205");
+	const int ps_port = config.GetInt("ps_port", 10001);
+	const QString ag_addr = config.GetString("ag_addr", "192.168.0.105");
+	const int ag_port = config.GetInt("ag_port", 5025);
+
 #ifdef SECOND_SERVER
-	try
-	{
 		AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
-	}
-	catch(std::exception& err)
-	{
-		SErrorLog::Instance().writeln(err.what());
-	}
-	try
-	{
+#else
 		AddDevice<AgilentDevice>("ИП Agilent N6700", ", (@2)");
+#endif
 	}
 	catch(std::exception& err)
 	{
 		SErrorLog::Instance().writeln(err.what());
 	}
-#endif
 }
 
 bool PSModule::selfTest(const QString& device)

@@ -110,7 +110,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 {
 	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
 	signalObj = &SSignalClass::Instance();
-	
+	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
@@ -166,7 +166,7 @@ void MApplication::connect_to_monitor(OMNIBUSModule* omni)
 {
 	QString con_str;
 	QString param_str;
-	param_str = m_config.GetString("IP_mon");
+	param_str = m_config.GetString("IP_mon", "192.168.0.11");
 	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 	
 	while(!omni->Init(con_str))

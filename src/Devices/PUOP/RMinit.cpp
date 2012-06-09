@@ -1,6 +1,5 @@
-#include "RMInit.h"
+#include "HWModule.h"
 #include <unmbase.h>
-
 void RMinit::fill_map()
 {
 	dev_map.clear();
@@ -32,12 +31,14 @@ void RMinit::fill_map()
 		int intf_type;
 		int device_slot;
 		int device_model;
-
+		SErrorLog::Instance().writeln(QString("%1").arg(dev_name));
 		ViSession dev_handler;
 		stat = viOpen(man_handler, dev_name, 0, 0, &dev_handler);
 		if(stat)
-			throw VISA_Err("Ошибка VISA: ошибка при установлении соединения с устройством", stat);
-			
+		{
+			SErrorLog::Instance().writeln(QString("Ошибка VISA: ошибка при установлении соединения с устройством %1").arg(dev_name));
+			continue;
+		}	
 		stat = viGetAttribute (dev_handler, VI_ATTR_INTF_TYPE, &intf_type);
 		if(stat)
 			throw VISA_Err("Ошибка VISA: ошибка при получении типа интерфейса", stat);

@@ -29,7 +29,7 @@ public:
 		deinit();
 	}
 	void init();
-
+	void reset();
 	void deinit();
 	void set_host(ViSession handle, QString _base_name);
 	void start_measuring();

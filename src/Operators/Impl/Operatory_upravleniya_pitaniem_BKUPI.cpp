@@ -16,6 +16,7 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 		ps.PS_SET_VOLT(NAPRYAZHENIE);
 		ps.PS_ON();
+		Sleep(1000);
 		double tmp_u = ps.PS_GET_VOLT();
 		if ((tmp_u<NAPRYAZHENIE-0.2)||(tmp_u>NAPRYAZHENIE+0.2))
 			throw std::exception("Напряжение на выходе ИБП не соответствует требованиям");
@@ -41,6 +42,7 @@ int MApplication::OTKL_IBP()
 
 		ps.switchDevice("ИП Sorensen XTR 40-21");
 		ps.PS_OFF();
+		Sleep(1000);
 		if (ps.PS_IS_ON())
 		{
 			toProtocol("ИБП не выключился");

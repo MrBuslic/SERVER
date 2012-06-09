@@ -648,7 +648,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
-		bool await_flag = !(itr->first<401 || itr->first>416)/*если не КУУКП*/||getModuleReference<STUFFModule>().MVKU_Poll();
+		bool await_flag = (itr->first<401 || itr->first>416)/*если не КУУКП*/||getModuleReference<STUFFModule>().MVKU_Poll();
 		int ads_num = (itr->first<1000)?2:1; // <1000 - релейные комманды, остальные - матричные
 		int tmp_empty_ads = (ads_num==1)?2:1;
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
@@ -1110,7 +1110,7 @@ int MApplication::KONTROL_OS(int ZNACHENIE)
 		}
 		if (get_OS() != ZNACHENIE)
 		{
-			toProtocol(QString("Несравнение ответного слова: ожидалось %1, пришло %2").arg(ZNACHENIE).arg(get_OS()));
+			toProtocol(QString("Несравнение ответного слова: ожидалось 0x%1, пришло 0x%2").arg(ZNACHENIE, 4, 16, QChar('0')).arg(get_OS(), 4, 16, QChar('0')));
 			return LOGIC_ERROR;
 		}
 	}

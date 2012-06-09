@@ -156,23 +156,11 @@ int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKO
 
 int MApplication::POLUCHIT_KONFIG_CBK()
 {
-	try
-	{
-		VYDAT_DIR(QVariantList() << 0x0018, QVariantList());
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
-	return SUCCESS;
+	return VYDAT_DIR(QVariantList() << 0x0018, QVariantList());
 }
 
 int MApplication::REKONFIG_CBK()
 {
-	try
-	{
 	try
 	{
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
@@ -188,12 +176,4 @@ int MApplication::REKONFIG_CBK()
 	}
 
 	return SUCCESS;	
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
-	return SUCCESS;
 }
