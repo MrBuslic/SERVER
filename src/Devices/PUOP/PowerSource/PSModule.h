@@ -86,6 +86,10 @@ public:
 	{
 		return "ИП";
 	}
+	static QString ps_addr;
+	static int ps_port;
+	static QString ag_addr;
+	static int ag_port;
 };
 
 SINGLETON_DEF(PSModule);
