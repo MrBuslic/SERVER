@@ -88,7 +88,7 @@ int MApplication::REZHIM_KONTR_KADRA(QString REZHIM)
 int MApplication::PRINYAT_VCH(int N)
 {
 	int res = SUCCESS;
-	try
+	try 
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 		const int kadr_size = 32; //длина кадра мезонина – 32 байта
