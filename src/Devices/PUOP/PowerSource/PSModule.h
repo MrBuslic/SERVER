@@ -18,6 +18,7 @@ public:
 	virtual void PS_ON();
 	virtual void PS_OFF();
 	virtual void PS_SET_VOLT(double _volt);
+	virtual void PS_SET_CURR(double _curr);
 	virtual double PS_GET_VOLT();
 	virtual double PS_GET_CURR();
 	virtual bool PS_IS_ON();
@@ -68,6 +69,10 @@ public:
 	void PS_SET_VOLT(double _volt)
 	{
 		return (**this)->PS_SET_VOLT(_volt);
+	}
+	void PS_SET_CURR(double _curr)
+	{
+		return (**this)->PS_SET_CURR(_curr);
 	}
 	double PS_GET_VOLT()
 	{

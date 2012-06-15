@@ -37,10 +37,9 @@ bool RS422Module::selfTest(const QString& device)
 
 	ViInt16 test_res;
 
-	ViPString tmp_s = new ViChar[256];
-	if(vtvm6068_self_test((**this)->handler, &test_res, tmp_s))
+	if(vtvm6068_self_test((**this)->handler, &test_res, tmp_str))
 	{
-		err_msg = tmp_s;
+		err_msg = tmp_str;
 		return false;
 	}
 

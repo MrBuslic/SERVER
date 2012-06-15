@@ -64,7 +64,7 @@ public:
 		return chan_mask.get();
 	}
 
-	void set_mask(VERY_LONG mask);
+	void set_mask(VERY_LONG mask, int n=-1);
 	static VERY_LONG form_mask(int start_chan, int end_chan);
 
 private:
@@ -89,7 +89,8 @@ public:
 	~OLSModuleDevice();
 
 	BYTE* read_channels(int count);
-	void set_channels(const Chan_group& chan_group);
+	DWORD* read_data(int count);
+	void set_channels(const Chan_group& chan_group, bool mask=false);
 	void set_channel(int _chan, int _value);
 	void kprd_init(float _freq);
 	void kprm_init(float _freq);

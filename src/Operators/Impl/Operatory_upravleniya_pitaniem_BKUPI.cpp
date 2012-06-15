@@ -18,8 +18,8 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
 		ps.PS_ON();
 		Sleep(1000);
 		double tmp_u = ps.PS_GET_VOLT();
-		if ((tmp_u<NAPRYAZHENIE-0.2)||(tmp_u>NAPRYAZHENIE+0.2))
-			throw std::exception("Напряжение на выходе ИБП не соответствует требованиям");
+		if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
+			throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
 	}
 	catch(std::exception& err)
 	{

@@ -16,6 +16,14 @@ public:
 	int code;
 };
 
+class OMNI_OS_Error : public std::exception
+{
+public:
+	OMNI_OS_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+public:
+	int code;
+};
+
 class OMNIBUS_INTERFACE;
 
 class OMNI_Controller : public boost::noncopyable

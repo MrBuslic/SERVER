@@ -1,26 +1,34 @@
 #include "application.h"
 
 // Широков: эти 2 оператора не трогать до уточнения ///////////////////////////////////////////////
-int MApplication::VKLYUCHIT_IMIT_SP(QVariantList ETALON, int VX, QVariantList VYX1) 
+int MApplication::USTANOVIT_IMIT_SP(QVariantList ETALON1)
 { 
-    try
-    {
-        auto IsSet = [&VYX1](int input)
-        {
-            return (std::find(VYX1.begin(), VYX1.end(), QVariant(input)) != VYX1.end());
-        };
+    return NOT_IMPLEMENTED; 
+}; 
+int MApplication::PARAMETRY_IMIT_SP(int VX, QVariantList VYX1)
+{ 
+    return NOT_IMPLEMENTED; 
+}; 
+int MApplication::VKLYUCHIT_IMIT_SP() 
+{ 
+ //   try
+ //   {
+ //       auto IsSet = [&VYX1](int input)
+ //       {
+ //           return (std::find(VYX1.begin(), VYX1.end(), QVariant(input)) != VYX1.end());
+ //       };
 
-		MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
-        
-        (*mbkoi_module)->setInfoOutputMode(IsSet(1), IsSet(2), IsSet(3));
-        (*mbkoi_module)->loadData(ETALON, 0);
+	//	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+ //       
+ //       (*mbkoi_module)->setInfoOutputMode(IsSet(1), IsSet(2), IsSet(3));
+ //       (*mbkoi_module)->loadData(ETALON, 0);
 
 
-    }
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
+ //   }
+	//catch(std::exception& err)
+	//{
+	//	toProtocol(QString(typeid(err).name()) + ". " + err.what());
+	//}
     return NOT_IMPLEMENTED; 
 }; 
 

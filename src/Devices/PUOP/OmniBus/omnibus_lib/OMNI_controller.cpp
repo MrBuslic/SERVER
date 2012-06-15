@@ -47,13 +47,16 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	Msg->cwd1      = BTI1553_ValPackCWD(address, with_answer, subaddress, word_count);//term t/r subadr word_count
 	last_cwd = Msg->cwd1;
 
-	BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
+	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
+	if (errval < 0)
+		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X)") % errval).str().c_str(),errval);
+
 
 	if (Msg->errflags & (MSGERR1553_NORESP) )
-		throw Msg->errflags;
+		throw OMNI_OS_Error("Нет ответа", 0);
 
 	if (Msg->errflags & (MSGERR1553_ANYERR) )
-		throw Msg->errflags;
+		throw OMNI_OS_Error((boost::format("Ошибка на линии 0x%X") % Msg->errflags).str().c_str(), 1);
 
 	return true;
 }
@@ -64,17 +67,9 @@ bool OMNI_Controller::send_data(int address, int subaddress, int word_count, uns
 		throw std::invalid_argument("Не указан буфер для приема/передачи данных");
 
 	bool res = false;
-	try
-	{
-		XMITFIELDS1553 Msg;
-		std::copy(words, words + word_count, Msg.data);
-		res = send(address, subaddress, word_count, false, &Msg);
-	}
-	catch(USHORT err)
-	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера. Адрес %i подадрес %i канал %i. Ошибка передачи %i слов данных")%
-																							address % subaddress % cur_channel % word_count).str().c_str(), err);
-	}
+	XMITFIELDS1553 Msg;
+	std::copy(words, words + word_count, Msg.data);
+	res = send(address, subaddress, word_count, false, &Msg);
 
 	return res;
 }
@@ -93,19 +88,11 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 		throw std::invalid_argument("Число слов данных в командном слове не совпадает с размером буфера для приема/передачи");
 
 	bool res = false;
-	try
-	{
-		XMITFIELDS1553 Msg;
-		if(!rt)
-			std::copy(words, words + word_count, Msg.data);
-		res = send(address, subaddress, wcval, rt==1, &Msg);
-	}
-	catch(USHORT err)
-	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка %s данных в режиме контроллера. Адрес %i подадрес %i канал %i. слов данных %i")%
-																							(rt ? "приема" : "передачи")%
-																							address % subaddress % cur_channel % word_count).str().c_str(), err);
-	}
+
+	XMITFIELDS1553 Msg;
+	if(!rt)
+		std::copy(words, words + word_count, Msg.data);
+	res = send(address, subaddress, wcval, rt==1, &Msg);
 
 	return res;
 
@@ -143,16 +130,7 @@ bool OMNI_Controller::query_data(int address, int subaddress, int word_count, un
 
 	bool res = false;
 	XMITFIELDS1553 Msg;
-	try
-	{
-		res = send(address, subaddress, word_count, true, &Msg);
-	}
-	catch(USHORT err)
-	{
-		throw OMNI_CTRL_Error((boost::format("Ошибка чтения данных в режиме контроллера. Адрес %i подадрес %i канал %i. Ошибка приема %i слов данных")%
-																							address % subaddress % cur_channel % word_count).str().c_str(), err);
-	}
-
+	res = send(address, subaddress, word_count, true, &Msg);
 	std::copy(Msg.data, Msg.data + word_count, words);
 
 	return res;//false если NORESP

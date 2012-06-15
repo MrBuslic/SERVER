@@ -16,7 +16,8 @@ enum OLS1_SPEED
 
 enum OLS1_CHANNELS
 {
-	STUB = 0
+	MBK_START_CHAN = 0,
+	MBK_END_CHAN = 128
 };
 
 class MBK02_Err : public std::exception
@@ -27,7 +28,12 @@ public:
 	int code;
 };
 
-
+struct Detect
+{
+	Detect() : High(false), Low(false){}
+	bool High;
+	bool Low;
+};
 
 class MBK02ModuleDevice : public HWDevice
 {
@@ -37,7 +43,11 @@ public:
 
 	void set_channels(const Chan_group& chan_group);
 	void init();
-	
+	void set_length(int _len)
+	{
+		len = _len;
+	}
+	void process_file(QString _file_name);
 	bool set_input_freq(float _freq);
 	float get_input_freq();
 	QMap<QString, QString> addr_map;
@@ -51,10 +61,13 @@ private:
 	}
 
 private:
-
+	int len;
+	Chan_group mbk_group;
 	friend class MBK02Module;
 	static const int max_buf_size = 256;
 	int cur_ols_freq;
+	typedef QList<Detect> AWAITED_FRAME;
+	QList<AWAITED_FRAME> awaited;
 };
 
 #endif

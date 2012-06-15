@@ -36,6 +36,13 @@ void PSModuleDevice::PS_SET_VOLT(double _volt)
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(100);
 }
+void PSModuleDevice::PS_SET_CURR(double _curr)
+{
+	ps_socket.write(QString(":CURR %1%2\r\n").arg(_curr).arg(add_str).toLatin1());
+	if (!ps_socket.waitForBytesWritten(3000))
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+	Sleep(100);
+}
 bool PSModuleDevice::selfTest()
 {
 	ps_socket.write("*TST?\r\n");
@@ -57,7 +64,7 @@ double PSModuleDevice::PS_GET_VOLT()
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
-	ps_socket.write(QString("MEAS:VOLT?%1\r\n").arg(add_str).toLatin1());
+	ps_socket.write(QString("MEAS:VOLT?%1\r\n").arg(tmp_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
@@ -71,7 +78,7 @@ double PSModuleDevice::PS_GET_CURR()
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
-	ps_socket.write(QString("MEAS:CURR?%1\r\n").arg(add_str).toLatin1());
+	ps_socket.write(QString("MEAS:CURR?%1\r\n").arg(tmp_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);

@@ -24,9 +24,15 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 }
 
 
-void Chan_group::set_mask(VERY_LONG _mask)
+void Chan_group::set_mask(VERY_LONG _mask, int n)
 {
-	std::fill(chan_mask.get(), chan_mask.get()+max_periods, _mask);
+	if (n == -1)
+		std::fill(chan_mask.get(), chan_mask.get()+max_periods, _mask);
+	else
+	{
+		assert(n < max_periods);
+		chan_mask[n] = _mask;
+	}
 }
 VERY_LONG Chan_group::form_mask(int _start_chan, int _end_chan)
 {
@@ -119,7 +125,7 @@ void OLSModuleDevice::wait_sended()
 	}
 }
 
-void OLSModuleDevice::set_channels(const Chan_group& chan_group)
+void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask)
 {
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
@@ -132,12 +138,12 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group)
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
 	for (int i =0 ; i< tmp_periods; i++)
-		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16));
+		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
 	SErrorLog::Instance().writeln("=============================================================");
 	int stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
-	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(tmp_mask.get()));//формирование tmp_periods периодов без смещения
+	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
 	throw_error(stat);
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный НЕбесконечный
 	throw_error(stat);
@@ -149,6 +155,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group)
 	throw_error(stat);
 	wait_sended();
 }
+
 void OLSModuleDevice::set_channel(int _chan, int _value)
 {
 	Chan_group chan_group(_chan, _chan, 1, true);
@@ -271,6 +278,9 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 	set_ols_freq(_freq);
 
+	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
+	throw_error(stat);
+
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
 	throw_error(stat);
 
@@ -281,36 +291,17 @@ void OLSModuleDevice::mbk02_init(float _freq)
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
 	throw_error(stat);
 
-	ViUInt32 reg_mask[2] = {0x00000001,0x00000000};
-	ViUInt32 form_mask[2] = {0xFFFFFFFE,0xFFFFFFFF};
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, both_mask, both_mask,0);//регистрация ... после форм-я - тек сост
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,0);//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,0);//формирование ... после форм-я - тек сост
 	throw_error(stat);
 
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
 	stat = unols_config_Uout(handler,u);
 	throw_error(stat);
 
-	ViUInt32 periods_form[1]={1};
-	ViUInt32 cycles_form[1]={1};
-	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
-	throw_error(stat);
-
-	form_sost tmp_sost;
-	tmp_sost.data[0] = 0x00000000;
-	tmp_sost.data[1] = 0x00000000;
-
-	tmp_sost.mask[0] = 0xFFFFFFFE;
-	tmp_sost.mask[1] = 0xFFFFFFFF;
-	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения
-	throw_error(stat);
-
-
-	stat = unols_trigger_imm(handler, GENERATOR); //запуск
-	throw_error(stat);
 }
 
 float OLSModuleDevice::set_ols_freq(float _freq)
@@ -358,6 +349,16 @@ BYTE* OLSModuleDevice::read_channels(int count)
 	throw_error(stat);
 
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
+	throw_error(stat);
+
+	return tmp_arr;
+}
+
+DWORD* OLSModuleDevice::read_data(int count)
+{
+	DWORD* tmp_arr = new DWORD[count*4];
+
+	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);
 
 	return tmp_arr;

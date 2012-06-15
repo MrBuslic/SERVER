@@ -1,6 +1,70 @@
 #include "Application.h"
 
 #include <tuple>
+
+int MApplication::VKLYUCHIT_NI()
+{
+	try
+	{
+		LKAModule& lka_handler = getModuleReference<LKAModule>();
+		PSModule& ps_handler = getModuleReference<PSModule>();
+		ps_handler.switchDevice("ИП Agilent N6700");
+		if (ps_handler.PS_IS_ON())
+		{
+			toProtocol("НИ включен ранее");
+		}
+		else
+		{
+			ps_handler.PS_SET_VOLT(27.0);
+			ps_handler.PS_SET_CURR(1.2);
+			ps_handler.PS_ON();
+			Sleep(1000);
+		}
+		double tmp_u = ps_handler.PS_GET_VOLT();
+		if ((tmp_u<(27-0.2))||(tmp_u>(27+0.2)))
+		{
+			lka_handler.switchDevice("ЛКА 14Р732");
+			(*lka_handler)->power_off();
+			lka_handler.switchDevice("ЛКА 14Р733");
+			(*lka_handler)->power_off();
+			getModuleReference<STUFFModule>().rbsh_off();
+			throw std::exception(QString("Напряжение на выходе НИ не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
+
+		}
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+int MApplication::VYKLYUCHIT_NI()
+{
+	try
+	{
+		LKAModule& lka_handler = getModuleReference<LKAModule>();
+		PSModule& ps_handler = getModuleReference<PSModule>();
+		ps_handler.switchDevice("ИП Agilent N6700");
+		if (!ps_handler.PS_IS_ON())
+		{
+			toProtocol("НИ выключен ранее");
+			return SUCCESS;
+		}
+		lka_handler.switchDevice("ЛКА 14Р732");
+		(*lka_handler)->power_off();
+		lka_handler.switchDevice("ЛКА 14Р733");
+		(*lka_handler)->power_off();
+		getModuleReference<STUFFModule>().rbsh_off();
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return SUCCESS;
+}
+
 /**
  * \brief Оператор подачи питания 27 В от наземного источника питания на устройства БКУПИ
 
