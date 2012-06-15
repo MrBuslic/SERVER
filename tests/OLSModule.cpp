@@ -105,7 +105,7 @@ Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : 
 	std::fill(chan_data.get(), chan_data.get()+max_periods, pos ? 0 : mask);
 }
 
-void Chan_group::set_mask(VERY_LONG _mask)
+void Chan_group::set_mask(VERY_LONG _mask, int n)
 {
 	std::fill(chan_mask.get(), chan_mask.get()+max_periods, _mask);
 }
@@ -133,7 +133,7 @@ void OLSModuleDevice::throw_error(int stat)
 {
 
 }
-void OLSModuleDevice::set_channels(const Chan_group& chan_group)
+void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
 {
 	
 }

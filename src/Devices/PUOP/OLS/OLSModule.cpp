@@ -125,7 +125,7 @@ void OLSModuleDevice::wait_sended()
 	}
 }
 
-void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask)
+void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
 {
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
@@ -138,12 +138,12 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask)
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
 	for (int i =0 ; i< tmp_periods; i++)
-		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
+		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
 	SErrorLog::Instance().writeln("=============================================================");
 	int stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
-	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
+	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
 	throw_error(stat);
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный НЕбесконечный
 	throw_error(stat);
@@ -356,7 +356,7 @@ BYTE* OLSModuleDevice::read_channels(int count)
 
 DWORD* OLSModuleDevice::read_data(int count)
 {
-	DWORD* tmp_arr = new DWORD[count*4];
+	DWORD* tmp_arr = new DWORD[count];
 
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);

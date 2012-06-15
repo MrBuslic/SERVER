@@ -41,7 +41,7 @@ int MApplication::OTKLYUCHIT_IMIT_SP()
 
 int MApplication::USTANOVIT_SCHBK(int SCHBK) // +
 { 
-	imit_inf_schbk = QVariantList() << ((SCHBK & 0xFFFF0000) >> 16) << (SCHBK & 0xFFFF);
+	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 

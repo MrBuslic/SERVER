@@ -90,7 +90,7 @@ public:
 
 	BYTE* read_channels(int count);
 	DWORD* read_data(int count);
-	void set_channels(const Chan_group& chan_group, bool mask=false);
+	void set_channels(const Chan_group& chan_group, bool mask_flag=false);
 	void set_channel(int _chan, int _value);
 	void kprd_init(float _freq);
 	void kprm_init(float _freq);

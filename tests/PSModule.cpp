@@ -24,6 +24,9 @@ void PSModuleDevice::PS_OFF()
 void PSModuleDevice::PS_SET_VOLT(double _volt)
 {
 }
+void PSModuleDevice::PS_SET_CURR(double _curr)
+{
+}
 bool PSModuleDevice::selfTest()
 {
 	return selftest_res;
