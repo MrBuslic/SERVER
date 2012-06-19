@@ -71,6 +71,7 @@ int MApplication::USTANOVIT_KPRM_LIT(int NOMER)
 {
  return NOT_IMPLEMENTED;
 }
+
 /**
 
 /*
@@ -94,6 +95,7 @@ int MApplication::USTANOVIT_MOSHHNOST_KPRD(int MOSHH)
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
+
 /**
  * \brief Оператор подключения КПРД к антенне МБК02
 
@@ -115,6 +117,7 @@ int MApplication::PODKLYUCHIT_KPRD_VXOD(QString ANT)
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
+
 /**
  * \brief Установить литеру и расстройку КПРД
 
@@ -203,6 +206,7 @@ int MApplication::MKPA_KSH(int NOM)//+
 	}
 	return SUCCESS;
 }
+
 int MApplication::MKPA_OU(int NOM)//+
 {
 
@@ -250,6 +254,7 @@ int MApplication::MKPA_OU(int NOM)//+
 
 	return SUCCESS;
 }
+
 int MApplication::MKPA_AB(int ADR, int NOM)//+
 {
 	try
@@ -267,6 +272,7 @@ int MApplication::MKPA_AB(int ADR, int NOM)//+
 	}
 	return SUCCESS;
 }
+
 int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
 {
 	bool res = true;
@@ -293,6 +299,7 @@ int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
+
 int MApplication::OTKLYUCHIT_NAG_KU()
 {
 	bool res = true;
@@ -312,6 +319,7 @@ int MApplication::OTKLYUCHIT_NAG_KU()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);	   // TODO: check
 }
+
 int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double L1M)
 {
 	bool res = true;

@@ -653,7 +653,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 		int tmp_empty_ads = (ads_num==1)?2:1;
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
 		MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
-		while(!(*tmp_mn8)->get_received_flag()&&!(*tmp_mn8)->get_time_ended())
+		while( !(*tmp_mn8)->get_received_flag() && !(*tmp_mn8)->get_time_ended() )
 		{
 			Sleep(100);
 			QApplication::processEvents();
@@ -725,7 +725,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 				}
 				success_flag &= mn8_flag;
 
-				return success_flag?SUCCESS:LOGIC_ERROR;
+				return success_flag ? SUCCESS: LOGIC_ERROR;
 				///проверка через мн8и
 			}
 
@@ -1783,8 +1783,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 				return DRIVER_ERROR;
 			}
 		};
-#pragma endregion
-
+#pragma endregion 
 #pragma region comparatorTest
 		auto& rrc = getModuleReference<RRC101Module>();
 		RRC001Result value;

@@ -1,39 +1,162 @@
 #include "application.h"
 
-// Широков: эти 2 оператора не трогать до уточнения ///////////////////////////////////////////////
+class DataGenerator
+{
+public:
+    DataGenerator(const QVariantList& data) : srcData(data), cycle(0) 
+    {
+        assert(data.size() == BLOCK_SIZE_WORDS);
+    };
+
+    unsigned char operator()()
+    {
+        size_t arrayidx = cycle % BLOCK_SIZE_WORDS;
+        unsigned short dataWord = static_cast<unsigned short>(srcData[arrayidx].toUInt());
+        if (cycle % 2 == 0) // high part of the word
+            dataWord >>= 2;
+        cycle++;
+        return (dataWord & 0xFF);
+    };
+
+    static const int    BLOCK_SIZE_WORDS = 32;
+
+protected:
+    const QVariantList& srcData;
+    int                 cycle;
+};
+
 int MApplication::USTANOVIT_IMIT_SP(QVariantList ETALON1)
-{ 
-    return NOT_IMPLEMENTED; 
-}; 
+{
+    try
+    {
+        if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
+            return LogAndReturn("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
+                            ARGUMENT_ERROR);
+        MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
+
+        pMBKOI->stop();
+        pMBKOI->reset();
+
+        QVariantList ok_list;
+        ok_list << QVariant(QVariantList() << 227 << 1);
+        ok_list << QVariant(QVariantList() << 228 << 0);
+        ok_list << QVariant(QVariantList() << 229 << 0);
+        bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
+
+        ok_list.clear();
+        ok_list << QVariant(QVariantList() << 227 << 0);
+        ok_list << QVariant(QVariantList() << 228 << 1);
+        ok_list << QVariant(QVariantList() << 229 << 0);
+        bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
+
+        if (!PI8 && !PI15)
+            return LogAndReturn("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
+                LOGIC_ERROR);
+        toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
+
+        auto modeData = MKPRMModuleDevice::Get_PAR_REZH();
+
+        size_t lineSize = modeData[5];
+        std::vector<ViInt8> data(lineSize);
+        DataGenerator gen(ETALON1);
+        std::generate(data.begin(), data.end(), gen);
+
+        size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
+
+        std::vector<ViInt8> DTS(A * lineSize);
+        for (auto it = DTS.begin(); it != DTS.end(); it += A)
+            std::copy(data.begin(), data.end(), it);
+
+        pMBKOI->setDataLength(DTS.size());
+        pMBKOI->loadData(DTS);
+
+        // 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
+        if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
+              (!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
+              (!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
+             )
+            )
+            toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
+
+        toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
+    }
+	catch(std::exception& err)
+	{
+		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+	};
+	return SUCCESS; 
+};
+
 int MApplication::PARAMETRY_IMIT_SP(int VX, QVariantList VYX1)
+{
+    if ((VX > 3) || (VX < 0))
+        // доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
+        return LogAndReturn("Неверные входные параметры", ARGUMENT_ERROR); 
+
+    try
+    {
+        auto pBKOI = (*getModuleReference<MBKOIModule>());
+        bool failed = false;
+        if (failed = pBKOI->IsInTransmitCycle())
+            toProtocol("Для установки параметров имитация СП должна быть отключена");
+        if (failed |= !pBKOI->ImSP_Set())
+            toProtocol("Эталон имитируемой СП в контроллер БКОИ не введён");
+        if (failed)
+            return LOGIC_ERROR;
+        pBKOI->StoreConfiguration(
+            static_cast<MBKOIModuleDevice::CHANNEL_TRANS_MODE>(VX),
+            VYX1.contains(QVariant(1)),
+            VYX1.contains(QVariant(2)),
+            VYX1.contains(QVariant(3))
+            );
+    }
+	catch(std::exception& err)
+	{
+		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+	};
+    return SUCCESS; 
+};
+
+int MApplication::VKLYUCHIT_IMIT_SP()
 { 
-    return NOT_IMPLEMENTED; 
-}; 
-int MApplication::VKLYUCHIT_IMIT_SP() 
-{ 
- //   try
- //   {
- //       auto IsSet = [&VYX1](int input)
- //       {
- //           return (std::find(VYX1.begin(), VYX1.end(), QVariant(input)) != VYX1.end());
- //       };
+    try
+    {
+        MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 
-	//	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
- //       
- //       (*mbkoi_module)->setInfoOutputMode(IsSet(1), IsSet(2), IsSet(3));
- //       (*mbkoi_module)->loadData(ETALON, 0);
+        if (!(*mbkoi_module)->ImSP_Set())
+            return LogAndReturn("Имитируемая информация не введена в контроллер БКОИ", 
+                LOGIC_ERROR);
 
+        if (!(*mbkoi_module)->ParSP_Set())
+            return LogAndReturn("Параметры имитации не установлены в контроллере БКОИ", 
+                LOGIC_ERROR);
 
- //   }
-	//catch(std::exception& err)
-	//{
-	//	toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	//}
+        if ((*mbkoi_module)->IsInTransmitCycle())
+            return LogAndReturn("Имитация СП включена ранее", 
+                LOGIC_ERROR);
+
+        (*mbkoi_module)->StartTransmitCycle();
+    }
+	catch(std::exception& err)
+	{
+		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+	};
     return NOT_IMPLEMENTED; 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_SP() 
 { 
+    try
+    {
+        MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+        if (!(*mbkoi_module)->StopTransmitCycle())
+            return LogAndReturn("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
+
+    }
+	catch(std::exception& err)
+	{
+		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+	};
     return NOT_IMPLEMENTED; 
 }; 
 

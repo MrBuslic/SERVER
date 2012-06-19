@@ -37,10 +37,14 @@ void MBKOIModuleDevice::stop()
 {
     if (int stat = unmbkoi_stop(handler))
         format_message("Ошибка остановки выдачи на мезонине БКОИ %i (%s)", stat);
+    if (IsBusy())
+        throw MBKOI_Err("Мезонин БКОИ занят после останова", -1);
 };
 
 void MBKOIModuleDevice::reset()
 {
+    imSP = false;
+    parSP = false;
     if (int stat = unmbkoi_reset(handler))
         format_message("Ошибка сброса мезонина БКОИ %i (%s)", stat);
 };
@@ -57,13 +61,13 @@ void MBKOIModuleDevice::setDataLength(int length)
         format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
 
-void MBKOIModuleDevice::loadData(const QVariantList& data, int dataOffset)
+void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset)
 {
-    int dataSz = data.length();
-    boost::shared_array<ViInt8> dataBuf = boost::shared_array<ViInt8>(new ViInt8[dataSz]);
-    std::transform(data.begin(), data.end(), dataBuf.get(), [](QVariant val){return char(val.toInt());});
-    if (int stat = unmbkoi_load_data(handler, dataOffset, dataSz, dataBuf.get()))
+    if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
         format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
+
+    latestData.assign(data.begin(), data.end());
+    imSP = true;
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -114,7 +118,7 @@ bool MBKOIModule::selfTest(const QString& device)
 void MBKOIModule::connectExits(int out1, int out2)
 {
 	int stat = unmbkoi_ext_connect((**this)->handler, out1, out2);
-	if(stat)
+	if (stat)
 		(**this)->format_message("Мезонин БКОИ: Ошибка подключения выходов БКОИ %1 (%s)", stat); 
 }
 
@@ -124,7 +128,7 @@ void MBKOIModuleDevice::set_host(ViSession handle, QString _base_name)
 	base_name = _base_name;
 
 	int stat = unmbkoi_connect(handler, base_handle, slot, VI_TRUE, VI_TRUE);
-	if(stat)
+	if (stat)
 		format_message("Мезонин БКОИ: Ошибка соединения с носителем %i (%s)", stat);
 }
 
@@ -134,3 +138,78 @@ void MBKOIModuleDevice::format_message(const char* msg, int err_code)
 	unmbkoi_error_message (handler, err_code, tmp);
 	throw MBKOI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
+
+void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1mode, bool ch2mode, bool ch3mode)
+{
+    syncSource = syncSrc;
+    outputModes[0] = ch1mode;
+    outputModes[1] = ch2mode;
+    outputModes[2] = ch3mode;
+};
+
+bool  MBKOIModuleDevice::IsBusy()
+{
+    ViInt32 state, ch1stat, ch2stat, ch3stat;
+    if (int stat = unmbkoi_state_q(handler, &state, &ch1stat, &ch2stat, &ch3stat))
+        format_message("Ошибка запроса состояния мезонина БКОИ %i (%s)", stat);
+    return (state == VI_TRUE);
+}
+
+static VOID WINAPI TimerCallback(PVOID pModuleDev, BOOLEAN timerFlag)
+{
+    if (pModuleDev == nullptr)
+        return;
+
+    MBKOIModuleDevice* dev = static_cast<MBKOIModuleDevice*>(pModuleDev);
+    try
+    {
+        if (dev->IsBusy())
+        {
+            Sleep(400); // ...
+            if (dev->IsBusy())
+                toProtocol("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. \
+Контроллер БКОИ не освобождается за ожидаемое время");
+        }
+        dev->reset();
+        dev->TransmitCycle();
+    }
+    catch(const std::exception& e)
+    {
+        dev->StopTransmitCycle();
+        //..
+    };
+};
+
+void MBKOIModuleDevice::TransmitCycle()
+{
+    setTransChannel(MAJOR_2_3); // 4)
+    configSync(syncSource, syncSource, syncSource);  // 5)
+    setInfoOutputMode(false, true, true); //6)
+    //setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
+    start(); // 7)
+};
+
+bool MBKOIModuleDevice::StartTransmitCycle()
+{
+    if (timer_handle != NULL)
+        return false;
+
+    if (!imSP || !parSP)
+        return false;
+
+    CreateTimerQueueTimer(&timer_handle, NULL, &TimerCallback, 
+        (PVOID)this, 0, 3500, WT_EXECUTEDEFAULT);
+    return true;
+};
+
+bool MBKOIModuleDevice::StopTransmitCycle()
+{
+    if (timer_handle == NULL)
+        return false;
+
+    DeleteTimerQueueTimer(NULL, timer_handle, NULL); // TODO: check last argument
+    Sleep(5000);
+    stop();
+    reset();
+    return true;
+};

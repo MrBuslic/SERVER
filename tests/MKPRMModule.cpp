@@ -43,10 +43,10 @@ void MKPRMModuleDevice::createParamTable()
 	params_mode_map["ПИ8_БРТК"] = pi8_list;
 
 	//Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов////////////////////////////////////////////////
-	params["ПИ15"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
-	params["ПИ8"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
-	params["ПИ8_БРТК"] = KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
-	params["ВТФ"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
+	register_data["ПИ15"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
+	register_data["ПИ8"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
+	register_data["ПИ8_БРТК"] = KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
+	register_data["ВТФ"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 
@@ -67,10 +67,10 @@ bool MKPRMModule::selfTest(const QString& device)
 
 MKPRMModuleDevice::KPRM_PARAMS MKPRMModuleDevice::getKPRMParams(QString _mode)
 {
-	if(!params.contains(_mode))
+	if(!register_data.contains(_mode))
 		throw std::exception();
 
-	return params[_mode];
+	return register_data[_mode];
 }
 
 void MKPRMModuleDevice::inputeType(int type)

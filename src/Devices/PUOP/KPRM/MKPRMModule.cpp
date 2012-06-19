@@ -3,9 +3,49 @@
 #include "MKPRMModule.h"
 #include <unmkprm.h>
 #include <boost/format.hpp>
+#include <boost/assign.hpp>
 
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
+
+QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
+{
+    QMap<QString, QList<int> > ret;
+    ret.insert("ПИ15", QList<int>() \
+        << 3136 << 2396 << 2    << 3134 << 68   << 2324 << 2    << 3134 << 4  << 64   
+        << 1    << 3135 << 3    << 2393 << 1    << 3135 << 2394 << 1 << 561   << 128 
+        << 1    << 3135 << 9    << 1    << 0x40 << 0x10);
+    ret.insert("ВТФ", QList<int>() \
+        << 16   << 592  << 2    << 4    << 67   << 565  << 2    << 14   << 4  << 584 
+        << 1    << 15   << 3    << 588  << 1    << 15   << 590  << 1    << 71 << 128 
+        << 1    << 1    << 263  << 32   << 0x97 << 0xEA);
+    ret.insert("ПИ8", QList<int>() \
+        << 6    << 636  << 2    << 4    << 67   << 565  << 2    << 4    << 3  << 64 
+        << 1    << 5    << 3    << 633  << 1    << 5    << 634  << 1    << 71 << 128 
+        << 1    << 1    << 263  << 32   << 0x1A << 0xAD);
+    ret.insert("ПИ8_БРТК", ret["ПИ8"]);
+    return ret;
+})();
+
+
+MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> MKPRMModuleDevice::MAP_KPRM_PARAMS
+{
+    MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
+    //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
+    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
+    ret["ПИ8"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
+    ret["ПИ8_БРТК"] = MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
+    ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
+    return ret;
+})();
+
+const QList<int>& MKPRMModuleDevice::Get_PAR_REZH()
+{
+	if(params_mode_map.contains(mode))
+		return params_mode_map[mode];
+    else
+        throw MKPRM_Err("Неверный режим", 0);
+};
 
 MKPRMModule::MKPRMModule()
 {
@@ -23,33 +63,19 @@ void MKPRMModuleDevice::init()
 	if(stat)
 		format_message("Ошибка инициализации мезонина КПРМ %i (%s)", stat);
 }
-void MKPRMModuleDevice::createParamTable()
-{
-	params_mode_map.insert("ПИ15", QList<int>()	<< 3136 << 2396 << 2 << 3134 << 68 << 2324 << 2 << 3134 << 4 << 64 << 1 << 3135 << 3 << 2393 << 1 
-												<< 3135 << 2394 << 1 << 561 << 128 << 1 << 3135 << 9 << 1 << 0x40 << 0x10);
-	params_mode_map.insert("ВТФ", QList<int>()	<< 16 << 592 << 2 << 4 << 67 << 565 << 2 << 14 << 4 << 584 << 1 << 15 << 3 << 588 << 1 << 15 << 590 
-												<< 1 << 71 << 128 << 1 << 1 << 263 << 32 << 0x97 << 0xEA);
-	QList<int> pi8_list;
-	pi8_list << 6 << 636 << 2 << 4 << 67 << 565 << 2 << 4 << 3 << 64 << 1 << 5 << 3 << 633 << 1 << 5 << 634 << 1 << 71 << 128 << 1 << 1 << 263 << 32 << 0x1A << 0xAD;
-	params_mode_map.insert("ПИ8", pi8_list);
-	params_mode_map.insert("ПИ8_БРТК", pi8_list);
-
-	//Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов////////////////////////////////////////////////
-	params["ПИ15"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
-	params["ПИ8"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
-	params["ПИ8_БРТК"] = KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
-	params["ВТФ"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
-	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-}
 
 void MKPRMModuleDevice::deinit()
 {
-	unmkprm_close(handler);
+	if(int stat = unmkprm_close(handler))
+		format_message("Ошибка деинициализации мезонина КПРМ %i (%s)", stat);
 }
+
 void MKPRMModuleDevice::set_mode(QString _mode)
 {
-	if(params.contains(_mode))
-		mode = mode;
+	if(register_data.contains(_mode))
+		mode = _mode;
+    else
+        throw MKPRM_Err("Неверный режим", 0);
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -89,7 +115,10 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 
 MKPRMModuleDevice::KPRM_PARAMS MKPRMModuleDevice::getKPRMParams(QString _mode)
 {
-	return params[mode];
+	if(register_data.contains(mode))
+		return register_data[mode];
+    else
+        throw MKPRM_Err("Неверный режим", 0);
 }
 
 void MKPRMModuleDevice::inputeType(int type)
@@ -129,12 +158,14 @@ void MKPRMModuleDevice::setWorkMode(int mode, int size)
 	if(stat)
 		format_message(QString("Мезонин КПРМ: Ошибка установки %1 режима %i (%s)").arg(mode ? "непрерывного" : "блочного").toStdString().c_str(), stat);
 }
+
 void MKPRMModuleDevice::reset()
 {
 	int stat = unmkprm_reset(this->handler);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка установки сброса в состояние по умолчанию  %1 (%s)", stat);
 }
+
 bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)
 {
 	ViInt32 ready_data_count = 0;
@@ -144,6 +175,7 @@ bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)
 		format_message("Мезонин КПРМ: Ошибка остановки запущенного процесса приема %i (%s)", stat);
 	return (need_data == ready_data_count);
 }
+
 void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_count, unsigned char* data, unsigned char* mask)
 {
 	boost::shared_array<ViInt8> tmp_data(new ViInt8(size));
@@ -188,6 +220,7 @@ void MKPRMModuleDevice::format_message(const char* msg, int err_code)
 	unmkprm_error_message (handler, err_code, tmp);
 	throw MKPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
+
 void MKPRMModuleDevice::allocMemory(long bytes)
 {
 	int stat = unmkprm_alloc(handler, bytes);

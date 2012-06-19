@@ -12,7 +12,7 @@ int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
 		if(cur_mode.isEmpty())
 			throw QString("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
-		int frame_count = mkprm_dev->getReceiveFramesCount();
+		unsigned int frame_count = mkprm_dev->getReceiveFramesCount();
 		if(frame_count < N)
 			throw QString("Задано для отображения недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(frame_count);
 		

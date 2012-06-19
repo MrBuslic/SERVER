@@ -157,6 +157,10 @@ public:
 	{
 		imit_kvit_word = word;
 	}
+	bool check_test_imit_kvit_word(unsigned short test)
+	{
+		return (imit_kvit_word == test);
+	}
 	void set_test_imit_inf_scbk(QVariantList inf)
 	{
 		imit_inf_schbk  = inf;
@@ -570,7 +574,7 @@ public slots:
 
 	int VKLYUCHIT_NI() override;
 	int VYKLYUCHIT_NI() override;
-	int PODKLYUCHIT_NI(QString USTR) override;
+    int PODKLYUCHIT_NI(QString USTR) override;
 	int OTKLYUCHIT_NI() override;
 	int VKLYUCHIT_S_14R732(QString K) override;
 	int VKLYUCHIT_S_LKA_14R733(QString K) override;
@@ -583,10 +587,12 @@ public slots:
 	int VYDAT_KU_S(QString IMYA, QString VYX) override;
 
 	/////////////////операторы имитации информации/////////////////
-	int USTANOVIT_IMIT_SP(QVariantList ETALON1) override;
-	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1) override;
-	int VKLYUCHIT_IMIT_SP() override; 
+
+    int USTANOVIT_IMIT_SP(QVariantList ETALON1) override; 
+    int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1) override; 
 	int OTKLYUCHIT_IMIT_SP() override; 
+    int VKLYUCHIT_IMIT_SP() override; 
+
 	int USTANOVIT_SCHBK(int SCHBK) override; 
 	int VKLYUCHIT_IMIT_SCHBK() override; 
 	int OTKLYUCHIT_IMIT_SCHBK() override; 

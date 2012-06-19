@@ -1,5 +1,6 @@
 #pragma once
 #include "hwmodule.h"
+#include <bitset>
 
 class MBKOI_Err : public std::exception
 {
@@ -8,7 +9,6 @@ public:
 	MBKOI_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	int code;
 };
-
 
 class MBKOIModuleDevice : public HWMezonine
 {
@@ -29,7 +29,8 @@ public:
         CHAN_3
     };
 
-	MBKOIModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MBKOIModuleDevice(ViRsrc _addr) 
+        : HWMezonine(), addr(_addr), imSP(false), parSP(false), timer_handle(NULL)
 	{
 		init();
 	}
@@ -85,7 +86,7 @@ public:
 	 *  \param data - массив данных на передачу
 	 *  \param length - смещение указанного массива данных относительно начала блока данных на передачу
 	 */
-    void loadData(const QVariantList& data, int dataOffset = 0);
+    void loadData(const std::vector<ViInt8>& data, int dataOffset = 0);
 
 	/**
 	 *  \brief Запуск передачи 
@@ -137,6 +138,20 @@ public:
      *  (строчных, тактовых, кадровых, стробов разрешения).
 	 */
     void configSync(CHANNEL_TRANS_MODE ch1mode, CHANNEL_TRANS_MODE ch2mode, CHANNEL_TRANS_MODE ch3mode);
+    bool IsBusy(); // true - свободен, false - занят
+
+
+    // true - прямая информация, false - инверсная
+    void StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1mode, bool ch2mode, bool ch3mode);
+    bool ImSP_Set()  const { return imSP; };
+    bool ParSP_Set() const { return parSP; };
+
+    bool IsInTransmitCycle() const { return timer_handle != NULL ; };
+
+    bool StartTransmitCycle();
+    void TransmitCycle();
+    bool StopTransmitCycle();
+
 private:
 
     /**
@@ -151,12 +166,23 @@ private:
 	void format_message(const char* msg, int err_code);
 
 private:
-	ViSession base_handle;
-	ViRsrc addr;
-	int slot;
-	QString base_name; 
-	static const int max_buf_size = 256;
 	friend class MBKOIModule;
+	static const int max_buf_size = 256;
+
+    ViSession          base_handle;
+	ViRsrc             addr;
+	int                slot;
+	QString            base_name; 
+    HANDLE             timer_handle;
+
+    bool               imSP, parSP; // признаки ИМ_СП и ПАР_СП
+
+    // Сохранённая конфигурация передачи
+    CHANNEL_TRANS_MODE syncSource;
+    std::bitset<3>     outputModes; 
+    std::vector<ViInt8> latestData;
+    
+    // Копия последнего загруженного блока данных
 };
 
 

@@ -20,7 +20,6 @@ public:
 	MKPRMModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), success_read(false)
 	{	
 		init();
-		createParamTable();
 	}
 	~MKPRMModuleDevice()
 	{
@@ -49,16 +48,6 @@ public:
 	{
 		return addr;
 	}
-	void set_mode(QString _mode);
-	QString get_mode()
-	{
-		return mode;
-	}
-	QList<int> get_mode_params()
-	{
-		return params_mode_map[mode];
-	}
-	KPRM_PARAMS getKPRMParams(QString _mode);
 	void inputeType(int type);
 	/**
 	 *  \brief Конфигурация ПСП
@@ -100,6 +89,7 @@ public:
 	{
 		success_read = true;
 	}
+
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -112,16 +102,13 @@ private:
 	 */
 	void format_message(const char* msg, int err_code);
 	void readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg);
-	void createParamTable();
 	vectx3 receive_frames;
 	bool success_read;
-	MAP_KPRM_PARAMS params;
 	ViSession base_handle;
 	ViRsrc addr;
 	int slot;
 	QString base_name; 
 	static const int max_buf_size = 256;
-	QMap<QString, QList<int> > params_mode_map;
 	friend class MKPRMModule;
 #ifdef TEST_ENV
 public:
@@ -135,8 +122,23 @@ public:
 	static schbk_err need_schbk_err;
 	static int schbk_len;
 #endif
-	static QString mode;
+
+    static QString mode;
+    static MAP_KPRM_PARAMS register_data;
+	static QMap<QString, QList<int> > params_mode_map;
 	static int receive_frames_count;
+public:
+    static const QList<int>& Get_PAR_REZH();
+    static void set_mode(QString _mode);
+    static QString get_mode()
+    {
+        return mode;
+    }
+    static QList<int> get_mode_params()
+    {
+        return params_mode_map[mode];
+    }
+    static KPRM_PARAMS getKPRMParams(QString _mode);
 };
 
 
