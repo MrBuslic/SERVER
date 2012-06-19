@@ -3,6 +3,7 @@
 #include "MBKOIModule.h"
 #include <unmbkoi.h>
 
+#include <qt/qapplication.h>
 #include <boost/format.hpp>
 
 MBKOIModule::MBKOIModule()
@@ -155,30 +156,55 @@ bool  MBKOIModuleDevice::IsBusy()
     return (state == VI_TRUE);
 }
 
-static VOID WINAPI TimerCallback(PVOID pModuleDev, BOOLEAN timerFlag)
+void BKOI_Sender::run()
 {
-    if (pModuleDev == nullptr)
-        return;
-
-    MBKOIModuleDevice* dev = static_cast<MBKOIModuleDevice*>(pModuleDev);
-    try
+    while(true)
     {
-        if (dev->IsBusy())
+        QApplication::processEvents();
+        try
         {
-            Sleep(400); // ...
-            if (dev->IsBusy())
-                toProtocol("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. \
-Контроллер БКОИ не освобождается за ожидаемое время");
+            if (stopRequest)
+                break;
+            resetAndPostData();
+            Sleep(3500);
         }
-        dev->reset();
-        dev->TransmitCycle();
-    }
-    catch(const std::exception& e)
-    {
-        dev->StopTransmitCycle();
-        //..
+        catch(const std::exception& e)
+        {
+            parent->StopTransmitCycle();
+            toLog(e.what());
+        };
     };
+}
+
+void BKOI_Sender::resetAndPostData()
+{
+    if (parent->IsBusy())
+    {
+        Sleep(400);
+        if (parent->IsBusy())
+            toLog("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. Контроллер БКОИ не освобождается за ожидаемое время");
+    }
+    parent->reset();
+    parent->TransmitCycle();
+}
+
+void BKOI_Sender::stop()
+{
+    BKOI_Sender::stopRequest = true;
 };
+
+void BKOI_Sender::toLog(const QString& str)
+{
+    SSignalClass::Instance().toLog(str);
+}
+
+
+MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
+    : HWMezonine(), addr(_addr), imSP(false), parSP(false)
+{
+    init();
+    dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));
+}
 
 void MBKOIModuleDevice::TransmitCycle()
 {
@@ -189,25 +215,31 @@ void MBKOIModuleDevice::TransmitCycle()
     start(); // 7)
 };
 
+bool MBKOIModuleDevice::IsInTransmitCycle()
+{ 
+    return dataSender->isRunning(); 
+};
+
 bool MBKOIModuleDevice::StartTransmitCycle()
 {
-    if (timer_handle != NULL)
-        return false;
-
     if (!imSP || !parSP)
         return false;
 
-    CreateTimerQueueTimer(&timer_handle, NULL, &TimerCallback, 
-        (PVOID)this, 0, 3500, WT_EXECUTEDEFAULT);
+    if (dataSender->isRunning())
+        return false;
+
+    dataSender->run();
     return true;
 };
 
 bool MBKOIModuleDevice::StopTransmitCycle()
 {
-    if (timer_handle == NULL)
+
+    if (!dataSender->isRunning())
         return false;
 
-    DeleteTimerQueueTimer(NULL, timer_handle, NULL); // TODO: check last argument
+    dataSender->stop();
+
     Sleep(5000);
     stop();
     reset();

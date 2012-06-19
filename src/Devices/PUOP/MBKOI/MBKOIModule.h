@@ -1,6 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include <bitset>
+#include <qt/qthread.h>
 
 class MBKOI_Err : public std::exception
 {
@@ -9,6 +10,8 @@ public:
 	MBKOI_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	int code;
 };
+
+class BKOI_Sender;
 
 class MBKOIModuleDevice : public HWMezonine
 {
@@ -29,15 +32,12 @@ public:
         CHAN_3
     };
 
-	MBKOIModuleDevice(ViRsrc _addr) 
-        : HWMezonine(), addr(_addr), imSP(false), parSP(false), timer_handle(NULL)
-	{
-		init();
-	}
-	~MBKOIModuleDevice()
+    MBKOIModuleDevice(ViRsrc _addr);
+    ~MBKOIModuleDevice()
 	{
 		deinit();
 	}
+
 	void init();
 
 	void deinit();
@@ -146,7 +146,7 @@ public:
     bool ImSP_Set()  const { return imSP; };
     bool ParSP_Set() const { return parSP; };
 
-    bool IsInTransmitCycle() const { return timer_handle != NULL ; };
+    bool IsInTransmitCycle();
 
     bool StartTransmitCycle();
     void TransmitCycle();
@@ -173,16 +173,18 @@ private:
 	ViRsrc             addr;
 	int                slot;
 	QString            base_name; 
-    HANDLE             timer_handle;
 
     bool               imSP, parSP; // признаки ИМ_СП и ПАР_СП
 
     // Сохранённая конфигурация передачи
     CHANNEL_TRANS_MODE syncSource;
     std::bitset<3>     outputModes; 
-    std::vector<ViInt8> latestData;
-    
+
     // Копия последнего загруженного блока данных
+    std::vector<ViInt8> latestData;
+
+    friend class BKOI_Sender;
+    boost::shared_ptr<BKOI_Sender> dataSender;
 };
 
 
@@ -200,6 +202,23 @@ public:
 	static QString getNamePrefix() {return QString("МБКОИ");}
 private:
 	friend class MBASEModule;
+};
+
+class BKOI_Sender : public QThread
+{
+    Q_OBJECT
+public:
+    BKOI_Sender(MBKOIModuleDevice* pParent)
+        : stopRequest(false), parent(pParent) {};
+
+    void run();
+    void resetAndPostData();
+    void stop();
+
+    void toLog(const QString& str);
+private:
+    MBKOIModuleDevice* parent;
+    bool stopRequest;
 };
 
 SINGLETON_DEF(MBKOIModule);
