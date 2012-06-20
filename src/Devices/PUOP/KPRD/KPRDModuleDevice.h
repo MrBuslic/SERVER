@@ -144,6 +144,10 @@ public:
 private:
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);
+	OLS2_CHANNELS make_isk(bool val, int byte_num, int bit_num) const
+	{
+		return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
+	}
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");

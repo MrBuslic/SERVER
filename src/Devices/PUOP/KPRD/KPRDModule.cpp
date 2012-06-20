@@ -73,6 +73,7 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 	omnibusKPI.waitKPI();
 	if ((com_chan_mnem == "ПК1") && (omnibusKPI.getSCHBKReceived()))
 	{
+		BYTE* tmp_arr = (BYTE*)(&schbk);
 		PrepareSCHBK((BYTE*)(&schbk));
 	}
 	return true;
@@ -84,7 +85,7 @@ bool KPRDModule::vch_autosync(QString com_chan_mnem)
 
 	(**this)->vch_autosync(com_chan_mnem);
 
-	omnibusKPI.waitKPI();
+	//omnibusKPI.waitKPI();
 	return true;
 }
 
@@ -145,7 +146,7 @@ void KPRDModule::setSCHBK(unsigned int _schbk)
 {
 	schbk = _schbk;
 }
-void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE *SCHBK)
+void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK)
 {
 	omnibusKPI.clearMsgsKpi();
 
@@ -159,7 +160,7 @@ void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE *SCHBK)
 
 	if (omnibusKPI.getSCHBKReceived())
 	{
-		SCHBK = (BYTE*)(&schbk);
+		*SCHBK = (BYTE*)(&schbk);
 	}
 }
 WORD SendMessageKPI
@@ -172,7 +173,7 @@ WORD SendMessageKPI
 (
  BYTE *MESSAGE, // ВХОД: выдаваемое на борт сообщение
  BYTE *Kvit,    // ВЫХОД: принимаемая с борта квитанция
- BYTE *SCHBK    // ВЫХОД: принимаемое с борта только в режиме ПК1 СЧБИ
+ BYTE **SCHBK    // ВЫХОД: принимаемое с борта только в режиме ПК1 СЧБИ
 )
 {
  // Надо наполнить содержанием

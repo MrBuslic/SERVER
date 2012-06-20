@@ -1,8 +1,11 @@
+#include <Windows.h>
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
 #include "general.h"
 #include "mkpa.h"
+
 void MakeSK(void);
 void USTUP_cmd(void);
 void USTUP_inf(void);
@@ -245,7 +248,7 @@ WORD AutoSync
  WORD ExitCode;
  BYTE Kvit;
  BYTE SCHZK[10];
- BYTE SCHBK[4];
+ BYTE* SCHBK;
  BYTE SYNC[16];
  BYTE OKPI1[4]={0x27,0xAF,0xF9,0x0D};
  BYTE OKPI2[4]={0x11,0xDB,0x92,0x34};
@@ -259,7 +262,7 @@ WORD AutoSync
  CreateSync(SCHZK,PR,NKP,NKL,NSYNC,SYNC);
 
  // И передается по каналу связи в ЛКА
- ExitCode=SendMessageKPI(SYNC,&Kvit,SCHBK);
+ ExitCode=SendMessageKPI(SYNC,&Kvit,&SCHBK);
 
  // Если контролируются квитанции
  if (CHECK)
@@ -276,9 +279,9 @@ WORD AutoSync
  // Формируется первая проверочная КПИ 1 (искаженная)
  CreateZKPI(OKPI1,1,0,0,1,ZKPI);
  FirstZKPI(ZKPI);
-
+ Sleep(300);
  // И передается по каналу связи в ЛКА
- ExitCode=SendMessageKPI(ZKPI,&Kvit,SCHBK);
+ ExitCode=SendMessageKPI(ZKPI,&Kvit, &SCHBK);
 
  // Если контролируются квитанции
  if (CHECK)
@@ -290,8 +293,9 @@ WORD AutoSync
  // Формируется вторая проверочная КПИ1 (не искаженная)
  CreateZKPI(OKPI2,1,0,0,2,ZKPI);
 
+ Sleep(200);
  // И передается по каналу связи в ЛКА
- ExitCode=SendMessageKPI(ZKPI,&Kvit,SCHBK);
+ ExitCode=SendMessageKPI(ZKPI,&Kvit, &SCHBK);
 
  // Если контролируются квитанции
  if (CHECK)
@@ -353,7 +357,7 @@ void PrepareSCHBK
 // Вызывается только в режиме ПК1 после формирования СЧБК.
 //
 (
- BYTE SCHBK[] // ВХОД: СЧЗК - 4 байта типа unsigned char
+ BYTE* SCHBK // ВХОД: СЧЗК - 4 байта типа unsigned char
 )
 {
  WORD I;

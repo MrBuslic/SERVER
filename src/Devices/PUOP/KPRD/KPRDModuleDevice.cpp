@@ -1,4 +1,5 @@
 #include "KPRDModuleDevice.h"
+
 extern "C"
 {
 #include "mkpa.h"
@@ -78,10 +79,8 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 		for (int j=0; j<8; j++)
 		{
 			CHAN_LIST chan_list;
-			if ((kpi_arr[i] & (1 << j))/**/^((i*j == kpi.nr)*(1 << j)))	//второй кусок для ввода искажения
-				chan_list.push_back(KPI_1);
-			else
-				chan_list.push_back(KPI_0);
+			std::bitset<8> val = (kpi_arr[i]);
+			chan_list.push_back(make_isk(val[j], i, j));
 
 			kpi_din_group.add_channels(chan_list, KPI_P, KPI_1, n++);
 			kpi_din_group.add_channels(CHAN_LIST() << KPI_P, KPI_P, KPI_1, n++);
@@ -97,7 +96,7 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 		std::bitset<8> val = (kpi_arr[i]);
 		for (int j=0; j<8; j++)
 		{
-			kpi_group.set_channels(( val[j] ^ (i*j == kpi.nr) ? KPI_1 : KPI_0), n);
+			kpi_group.set_channels(make_isk(val[j], i, j), n);
 			kpi_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
 			kpi_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
 //			add_channels(kpi_group, n);
@@ -190,15 +189,17 @@ void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 {
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
 	CreateSync(kpi.schzk, kpi.pr, kpi.nkp, kpi.nkl, kpi.nvs, kpi.sync);
-	kpi.nvs++;
 	vch_message(kpi.sync);
 }
 
 void KPRDModuleDevice::vch_autosync(QString com_chan_mnem)
 {
+	int res = 0;
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
-	AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, 1/*проверка квитанций*/);
-	kpi.nvs++;
+	if((res = AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, 1/*проверка квитанций*/)) != 5)
+		throw std::exception(QString("Ошибка автосинхронизации %1").arg(res).toLocal8Bit());
+
+	kpi.nk = 3;
 }
 
 void KPRDModuleDevice::vch_message(unsigned char* msg)
@@ -207,6 +208,8 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
 	for (int i = 3; i>= 0; --i)
 		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
+
+	kpi.nvs++;
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);

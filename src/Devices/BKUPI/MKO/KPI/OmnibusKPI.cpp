@@ -38,8 +38,8 @@ bool OmnibusKPI::waitKPI(int timeout)
 	boost::shared_ptr<KPIMonitor> kpi_mon = omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP);
 	kpi_mon->clearKPIReceived();
 	time_ended = false;
-	kpi_mon->reset_kpi();
 	reset_kpi();
+	kpi_mon->reset_kpi();
 	QTimer KPI_timeout;
 	connect(&KPI_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
 	KPI_timeout.start(timeout);
