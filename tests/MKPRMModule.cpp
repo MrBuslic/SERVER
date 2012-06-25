@@ -12,6 +12,47 @@ int MKPRMModuleDevice::receive_frames_count = 0;
 MKPRMModuleDevice::control_name MKPRMModuleDevice::receive_frames_test = NO_FRAMES;
 MKPRMModuleDevice::schbk_err MKPRMModuleDevice::need_schbk_err = NO_SCHBK_ERROR;
 
+void setCodecs()
+{
+	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+	QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+}
+
+QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
+{
+	setCodecs();
+    
+	QMap<QString, QList<int> > ret;
+    ret.insert("ПИ15", QList<int>() \
+        << 3136 << 2396 << 2    << 3134 << 68   << 2324 << 2    << 3134 << 4  << 64   
+        << 1    << 3135 << 3    << 2393 << 1    << 3135 << 2394 << 1 << 561   << 128 
+        << 1    << 3135 << 9    << 1    << 0x40 << 0x10);
+    ret.insert("ВТФ", QList<int>() \
+        << 16   << 592  << 2    << 4    << 67   << 565  << 2    << 14   << 4  << 584 
+        << 1    << 15   << 3    << 588  << 1    << 15   << 590  << 1    << 71 << 128 
+        << 1    << 1    << 263  << 32   << 0x97 << 0xEA);
+    ret.insert("ПИ8", QList<int>() \
+        << 6    << 636  << 2    << 4    << 67   << 565  << 2    << 4    << 3  << 64 
+        << 1    << 5    << 3    << 633  << 1    << 5    << 634  << 1    << 71 << 128 
+        << 1    << 1    << 263  << 32   << 0x1A << 0xAD);
+    ret.insert("ПИ8_БРТК", ret["ПИ8"]);
+    return ret;
+})();
+
+MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> MKPRMModuleDevice::MAP_KPRM_PARAMS
+{
+	setCodecs();
+
+    MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
+    //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
+    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
+    ret["ПИ8"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
+    ret["ПИ8_БРТК"] = MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
+    ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
+    return ret;
+})();
+
 MKPRMModule::MKPRMModule()
 {
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
@@ -31,25 +72,6 @@ void MKPRMModuleDevice::init()
 
 }
 
-void MKPRMModuleDevice::createParamTable()
-{
-	params_mode_map["ПИ15"]  = QList<int>()	<< 3136 << 2396 << 2 << 3134 << 68 << 2324 << 2 << 3134 << 4 << 64 << 1 << 3135 << 3 << 2393 << 1 
-												<< 3135 << 2394 << 1 << 561 << 128 << 1 << 3135 << 9 << 1 << 0x40 << 0x10;
-	params_mode_map["ВТФ"] = QList<int>()	<< 16 << 592 << 2 << 4 << 67 << 565 << 2 << 14 << 4 << 584 << 1 << 15 << 3 << 588 << 1 << 15 << 590 
-												<< 1 << 71 << 128 << 1 << 1 << 263 << 32 << 0x97 << 0xEA;
-	QList<int> pi8_list;
-	pi8_list << 6 << 636 << 2 << 4 << 67 << 565 << 2 << 4 << 3 << 64 << 1 << 5 << 3 << 633 << 1 << 5 << 634 << 1 << 71 << 128 << 1 << 1 << 263 << 32 << 0x1A << 0xAD;
-	params_mode_map["ПИ8"] = pi8_list;
-	params_mode_map["ПИ8_БРТК"] = pi8_list;
-
-	//Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов////////////////////////////////////////////////
-	register_data["ПИ15"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
-	register_data["ПИ8"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
-	register_data["ПИ8_БРТК"] = KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
-	register_data["ВТФ"] = KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
-	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-}
-
 void MKPRMModuleDevice::deinit()
 {
 	
@@ -57,7 +79,10 @@ void MKPRMModuleDevice::deinit()
 
 void MKPRMModuleDevice::set_mode(QString _mode)
 {
-	mode = mode;
+	if(register_data.contains(_mode))
+		mode = _mode;
+    else
+        throw MKPRM_Err("Неверный режим", 0);
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -111,7 +136,7 @@ bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)
 
 void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_count, BYTE* data, BYTE* mask)
 {
-	QList<int> par_rez = get_mode_params();
+	QList<int> par_rez = Get_PAR_REZH();
 	std::fill(data, data + size, 0);
 	switch(need_read_err)
 	{
@@ -173,7 +198,7 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 {
 	receive_frames.clear();
-	QList<int> par_rez = get_mode_params();
+	QList<int> par_rez = Get_PAR_REZH();
 	switch (receive_frames_test)
 	{
 		case EMPTY :
@@ -419,7 +444,7 @@ void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const
 
 void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg)
 {
-	QList<int> par_rez = get_mode_params();
+	QList<int> par_rez = Get_PAR_REZH();
 	
 	for(frame_start; frame_start < size - 1; ++frame_start)
 	{
@@ -515,3 +540,11 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 		if(val != 0)
 			throw QString("Неидентифицируемый код в поле квитанций СЧЗК");
 }
+
+const QList<int>& MKPRMModuleDevice::Get_PAR_REZH()
+{
+	if(params_mode_map.contains(mode))
+		return params_mode_map[mode];
+    else
+        throw MKPRM_Err("Неверный режим", 0);
+};

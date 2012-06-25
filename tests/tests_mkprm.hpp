@@ -16,6 +16,17 @@ public:
 		OMNIBUSModuleDevice::err = &omnibus_no_error;
 	}
 private slots:
+	void REZHIM_KONTR_KADRA_test()
+	{
+		int res = SUCCESS;
+		qDebug("REZHIM_KONTR_KADRA #1 testing");//Проверка на ошибку задания не существующего режима
+		res = appobject.REZHIM_KONTR_KADRA("undef");
+		QVERIFY(res == DRIVER_ERROR);
+
+		qDebug("REZHIM_KONTR_KADRA #1 testing");//Проверка на ошибку задания не существующего режима
+		res = appobject.REZHIM_KONTR_KADRA("ПИ8");
+		QVERIFY(res == SUCCESS);
+	}
 	void KONTROL_SCHBK_test()
 	{
 		int res = SUCCESS;
@@ -547,24 +558,24 @@ private slots:
 	void PRINYAT_VCH_test()
 	{
 		int res = SUCCESS;
-		qDebug("REZHIM_KONTR_KADRA #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		qDebug("PRINYAT_VCH #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
 		MKPRMModuleDevice::mode = "";
 		res = appobject.PRINYAT_VCH(0);
 		QVERIFY(res == LOGIC_ERROR);
 		
-		qDebug("REZHIM_KONTR_KADRA #2 testing");//Проверка на превышение допустимого числа кадров
+		qDebug("PRINYAT_VCH #2 testing");//Проверка на превышение допустимого числа кадров
 		MKPRMModuleDevice::mode = "ПИ8";
 		res = appobject.PRINYAT_VCH(100000);
 		QVERIFY(res == LOGIC_ERROR);
 
-		qDebug("REZHIM_KONTR_KADRA #3 testing");//Проверка на отсутствие информации в режиме ПИ8
+		qDebug("PRINYAT_VCH #3 testing");//Проверка на отсутствие информации в режиме ПИ8
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 0;
 		res = appobject.PRINYAT_VCH(10);
 		QVERIFY(res == LOGIC_ERROR);
 
-		qDebug("REZHIM_KONTR_KADRA #4 testing");//Проверка на отсутствие информации в режимах отличных от ПИ8
+		qDebug("PRINYAT_VCH #4 testing");//Проверка на отсутствие информации в режимах отличных от ПИ8
 		MKPRMModuleDevice::mode = "ВТФ";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 0;
@@ -572,7 +583,7 @@ private slots:
 		QVERIFY(res == LOGIC_ERROR);
 
 		//Проверка на отсутствие начала одного из кадров в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
-		qDebug("REZHIM_KONTR_KADRA #5 testing");
+		qDebug("PRINYAT_VCH #5 testing");
 		MKPRMModuleDevice::mode = "ВТФ";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 8;
@@ -581,7 +592,7 @@ private slots:
 		QVERIFY(res == LOGIC_ERROR);
 		
 		//Проверка на неожиданное начало кадра в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
-		qDebug("REZHIM_KONTR_KADRA #6 testing");
+		qDebug("PRINYAT_VCH #6 testing");
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 1;
@@ -590,7 +601,7 @@ private slots:
 		QVERIFY(res == LOGIC_ERROR);
 
 		//Проверка на потерю начала следующего кадра в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
-		qDebug("REZHIM_KONTR_KADRA #7 testing");
+		qDebug("PRINYAT_VCH #7 testing");
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 1;
@@ -599,7 +610,7 @@ private slots:
 		QVERIFY(res == LOGIC_ERROR);
 
 		//Проверка на неожиданный конец массива данных в режиме ПИ8(другие режимы отличаются лишь подыгранными кадрами и значенями константных параметров)
-		qDebug("REZHIM_KONTR_KADRA #8 testing");
+		qDebug("PRINYAT_VCH #8 testing");
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 1;
@@ -608,7 +619,7 @@ private slots:
 		QVERIFY(res == LOGIC_ERROR);
 		
 		//Проверка на правильную работу
-		qDebug("REZHIM_KONTR_KADRA #9 testing");
+		qDebug("PRINYAT_VCH #9 testing");
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::cur_ready_state = 0;
 		MKPRMModuleDevice::data_ready_bs = 1;

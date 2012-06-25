@@ -50,7 +50,7 @@ void MBKOIModuleDevice::setDataLength(int length)
    
 };
 
-void MBKOIModuleDevice::loadData(const QVariantList& data, int dataOffset)
+void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset)
 {
    
 };
@@ -69,3 +69,63 @@ void MBKOIModuleDevice::configSync(CHANNEL_TRANS_MODE ch1mode, CHANNEL_TRANS_MOD
 {
     
 };
+
+void MBKOIModuleDevice::stop()
+{
+
+};
+
+void MBKOIModuleDevice::reset()
+{
+
+};
+
+void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1mode, bool ch2mode, bool ch3mode)
+{
+
+};
+
+bool MBKOIModuleDevice::IsInTransmitCycle()
+{ 
+    return false; 
+};
+
+bool MBKOIModuleDevice::StartTransmitCycle()
+{
+   
+    return true;
+};
+
+bool MBKOIModuleDevice::StopTransmitCycle()
+{
+
+    return true;
+};
+
+void BKOI_Sender::run()
+{
+
+}
+
+void BKOI_Sender::resetAndPostData()
+{
+
+}
+
+void BKOI_Sender::stop()
+{
+    
+};
+
+void BKOI_Sender::toLog(const QString& str)
+{
+    
+}
+
+
+MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
+    : HWMezonine(), addr(_addr), imSP(false), parSP(false)
+{
+    init();
+    dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));
+}
