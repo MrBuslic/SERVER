@@ -7,6 +7,7 @@ int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
 	try
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+
 		QString cur_mode = mkprm_dev->get_mode();
 
 		if(cur_mode.isEmpty())
@@ -16,7 +17,7 @@ int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
 		if(frame_count < N)
 			throw QString("Задано для отображения недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(frame_count);
 		
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		if((ST < 1) || (ST > par_rez[0] - 4))
 			throw QString("Задан для отображения недопустимый номер строки");
 		if((B < 1) || (B > par_rez[1] - 15))
@@ -98,7 +99,7 @@ int MApplication::PRINYAT_VCH(int N)
 		if(REZHIM_KONTR_KADRA(cur_mode) != SUCCESS)
 			throw QString("Параметры КПРМ не заданы.");
 		
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		int size = par_rez[0] * (par_rez[1] + 2);
 		int full_size = size * (N + 1);
 		if(full_size > 32 * 1024 * 1024)
@@ -212,7 +213,7 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 		int cur_CHBN = 0;
 		int five_errors_byte = 0;
 		
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		for(int i = 0; i < receive_frames.count(); ++i)
 			for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
@@ -271,7 +272,7 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 		QList<unsigned short> local_array;
 		for(int frame_n = 1; frame_n <= N; ++frame_n)
 		{
-			QList<int> par_rez = mkprm_dev->get_mode_params();
+			QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 
 			int counter = 0, j = 0;
@@ -342,7 +343,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 		if(receive < N)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
 		
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 
 		int counter = 0, j = 0;
@@ -446,7 +447,7 @@ int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N)
 		if(receive < N)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
 
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		QList<BYTE> vals = receive_frames[N - 1][par_rez[20] - 1];
 		SCHBK.clear();
@@ -565,7 +566,7 @@ int MApplication::KONTROL_KADR_KVIT(int N)
 		if(receive < N)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
 
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		QList<unsigned short> local_array;
 		int words = 0;
@@ -640,7 +641,7 @@ int MApplication::KONTROL_DTK(int N)
 		if(receive < N)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
 		
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		
 		for(int frame_n = 1; frame_n < N; ++frame_n)
@@ -685,7 +686,7 @@ int MApplication::KONTROL_KFK(int N, int M)
 			throw QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2").arg(N).arg(receive);
 
 		int cur_CHBN = 0;
-		QList<int> par_rez = mkprm_dev->get_mode_params();
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		bool first_msg = true;
 

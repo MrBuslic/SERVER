@@ -134,10 +134,6 @@ public:
     {
         return mode;
     }
-    static QList<int> get_mode_params()
-    {
-        return params_mode_map[mode];
-    }
     static KPRM_PARAMS getKPRMParams(QString _mode);
 };
 

@@ -237,7 +237,7 @@ void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const
 
 void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg)
 {
-	QList<int> par_rez = get_mode_params();
+	QList<int> par_rez = Get_PAR_REZH();
 	
 	for(frame_start; frame_start < size - 1; ++frame_start)
 	{
