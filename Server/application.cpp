@@ -108,7 +108,7 @@ void QVariantListToQVariantMap(const QVariantList& m_list, Container* m_map)
 
 MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ")
 {
-	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
+ 	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);

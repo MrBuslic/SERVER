@@ -8,8 +8,16 @@
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
 
+static void SetCodecs()
+{
+    QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+    QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+}
+
 QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
 {
+    SetCodecs();
     QMap<QString, QList<int> > ret;
     ret.insert("ПИ15", QList<int>() \
         << 3136 << 2396 << 2    << 3134 << 68   << 2324 << 2    << 3134 << 4  << 64   
@@ -30,6 +38,7 @@ QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QS
 
 MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> MKPRMModuleDevice::MAP_KPRM_PARAMS
 {
+    SetCodecs();
     MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
     //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
     ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
@@ -237,7 +246,7 @@ void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const
 
 void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg)
 {
-	QList<int> par_rez = Get_PAR_REZH();
+	const QList<int> par_rez = Get_PAR_REZH();
 	
 	for(frame_start; frame_start < size - 1; ++frame_start)
 	{

@@ -210,8 +210,8 @@ void MBKOIModuleDevice::TransmitCycle()
 {
     setTransChannel(MAJOR_2_3); // 4)
     configSync(syncSource, syncSource, syncSource);  // 5)
-    setInfoOutputMode(false, true, true); //6)
-    //setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
+    //setInfoOutputMode(false, true, true); //6)
+    setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
     start(); // 7)
 };
 

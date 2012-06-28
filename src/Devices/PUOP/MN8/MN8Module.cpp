@@ -78,7 +78,7 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 
 void MN8ModuleDevice::reset()
 {
-	int stat = unmn8i_sample_period(handler, 1.0/sample_count);
+	int stat = unmn8i_sample_period(handler, 0.001);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка задания периода  0x%X (%s)", stat);
 

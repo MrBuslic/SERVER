@@ -411,6 +411,7 @@ int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
  */
 int MApplication::KONTROL_RKN(QString IMYA, QString PR)
 {
+	int flag = SUCCESS;
 	try
 	{
 		KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
@@ -438,36 +439,41 @@ int MApplication::KONTROL_RKN(QString IMYA, QString PR)
 			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
 			return ARGUMENT_ERROR;
 		}
-
+		/*
 		int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
-			
+		*/
+		int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
+											   itr->second.get<2>(), 
+											   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
+
 		RAZRESHIT_PRERYV(QVariantList() << 2);
 
-		int flag;
 		emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;
-
-		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
-		if (flag != SUCCESS)
-			return LOGIC_ERROR;
+		
+		bool needs_ai_control = (itr->second.get<8>() & 2);
+		if(needs_ai_control)
+		{
+			emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
+			if (flag != SUCCESS)
+				return LOGIC_ERROR;
+		}
 
 		getModuleReference<KPRDModule>().vch_rkn(_word);
 
-		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
-		if (flag != SUCCESS)
-			return LOGIC_ERROR;
+		if(needs_ai_control)
+			emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
 
-		if(!KONTROL_KIAK(QString::number(itr->first)))
-			return OTHER_ERROR;
-
+		Sleep(500);
+		flag |= KONTROL_KIAK(QString::number(itr->first));
 	}
 	catch(std::exception& err)
 	{
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
-	return SUCCESS;
+	return flag;
 }
 /**
  * \brief Оператор выдачи РКН по входу 1
@@ -507,9 +513,16 @@ int MApplication::VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR)
 			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
 			return ARGUMENT_ERROR;
 		}
-
-		int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
 		
+		//int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16) << 3)
+		//			  + (itr->second.get<2>()/*ПОДАДР*/ << 19) 
+		//			  + (itr->second.get<1>()/*АДР*/    << 24) 
+		//			  + (7 << 29);
+
+		int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
+											   itr->second.get<2>(), 
+											   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
+
 
 		RAZRESHIT_PRERYV(QVariantList() << 2);
 

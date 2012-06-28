@@ -94,7 +94,7 @@ private:
 	QString base_name;
 	boost::shared_array<ViReal64> received_data;
 	static const int max_buf_size = 256;
-	static const int sample_count = 1000;
+	static const int sample_count = 2000;
 	int voltage_level;
 	static const int interval_min = 150;
 	static const int interval_max = 250;

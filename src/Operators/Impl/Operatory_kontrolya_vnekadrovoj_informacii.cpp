@@ -658,7 +658,7 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			Sleep(100);
 			QApplication::processEvents();
 		}
-		(*tmp_mn8)->stop_measuring();
+		//(*tmp_mn8)->stop_measuring();
 		boost::shared_ptr<ADSModuleDevice> empty_ads_dev = tmp_ads.switch_to_device(tmp_empty_ads);
 		boost::shared_ptr<ADSModuleDevice> ads_dev = tmp_ads.switch_to_device(ads_num);
 		empty_ads_dev->get_data();
@@ -1525,11 +1525,17 @@ int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)
 			int chan = (*getModuleReference<CBKModule>())->get_Chan(chanName);
 
 			//res |= (tele.test(chan) != item.at(1).toBool());
-			if (tele.test(chan) == chanState)
+			if (tele.test(chan) != chanState)
 			{
 				toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
 				res =  LOGIC_ERROR;
 			};
+			/*
+			if (tele.test(chan) == chanState)
+			{
+				toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(!tele.test(chan)).arg(chanState));
+				res =  LOGIC_ERROR;
+			};*/
 		}
 	}
 	catch(std::exception& err)

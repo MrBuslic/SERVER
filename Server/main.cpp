@@ -56,21 +56,32 @@ QAXFACTORY_END()
 
 int main(int argc, char **argv)
 {
-	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-
-	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-
-	const char* arg = "-i";
-	if(argc > 1 && !strcmp(argv[1], arg))
+	try
 	{
-		//todo обработка ошибок
-		MApplication appobject;
+		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 
-		return QAxFactory::registerActiveObject(&appobject);
+		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+		const char* arg = "-i";
+		if(argc > 1 && !strcmp(argv[1], arg))
+		{
+			//todo обработка ошибок
+			MApplication appobject;
+
+			return QAxFactory::registerActiveObject(&appobject);
+		}
+		//system("ResMan.exe -o");
+		ComService service(argc, argv);
+		return service.exec();
 	}
-	//system("ResMan.exe -o");
-	ComService service(argc, argv);
-	return service.exec();
+	catch(const std::exception& err)
+	{
+		SErrorLog::Instance().writeln(QString(err.what()));
+	}
+	catch(...)
+	{
+		SErrorLog::Instance().writeln("Критическая ошибка");
+	}
 }

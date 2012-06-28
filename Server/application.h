@@ -180,7 +180,6 @@ public:
 	{
 		return imit_kvit_word;
 	}
-	boost::shared_ptr<commonLib::MonAppl> monitor;
 	/**
 	 *	\brief Получение списка подключенных модулей
 	 *
@@ -444,7 +443,7 @@ public slots:
 	int IMYA_KU(QVariantList NOMER, QVariantList& IMYA) override;
 	int ZADAT_NAPRYAZHENIE(int voltage) override;
 
-	int PODKL_KPA_ASN() override;
+	int PODKL_KPA_ASN(QString) override;
 	int OTKLYUCHIT_KPA_ASN(QString TEKST) override;
 
 	//int KONT_CBK() override;
@@ -574,7 +573,7 @@ public slots:
 
 	int VKLYUCHIT_NI() override;
 	int VYKLYUCHIT_NI() override;
-    int PODKLYUCHIT_NI(QString USTR) override;
+	int PODKLYUCHIT_NI(QString USTR) override;
 	int OTKLYUCHIT_NI() override;
 	int VKLYUCHIT_S_14R732(QString K) override;
 	int VKLYUCHIT_S_LKA_14R733(QString K) override;
@@ -587,12 +586,10 @@ public slots:
 	int VYDAT_KU_S(QString IMYA, QString VYX) override;
 
 	/////////////////операторы имитации информации/////////////////
-
-    int USTANOVIT_IMIT_SP(QVariantList ETALON1) override; 
-    int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1) override; 
+	int USTANOVIT_IMIT_SP(QVariantList ETALON1) override;
+	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1) override;
+	int VKLYUCHIT_IMIT_SP() override; 
 	int OTKLYUCHIT_IMIT_SP() override; 
-    int VKLYUCHIT_IMIT_SP() override; 
-
 	int USTANOVIT_SCHBK(int SCHBK) override; 
 	int VKLYUCHIT_IMIT_SCHBK() override; 
 	int OTKLYUCHIT_IMIT_SCHBK() override; 
@@ -657,6 +654,11 @@ public slots:
 	int VKLYUCHIT_KPRD_KPRM() override;
 	int VYKLYUCHIT_KPRD_KPRM() override;
 /////////////////////////////////////////////////////////
+private slots:
+	void ExecuteASNCmd(int cmd, QString str)
+	{
+		int hhh = 0;
+	};
 public slots:
 	void getStatus();	
 
@@ -754,6 +756,10 @@ signals:
 	void keepAlive();
 
 private:
+	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word)
+	{
+		return 0xC4E8007F|(data_word << 7);
+	}
     template<int modeCode>
     int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
 
