@@ -141,7 +141,7 @@ int MApplication::VKLYUCHIT_IMIT_SP()
 	{
 		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
-    return NOT_IMPLEMENTED; 
+    return SUCCESS; 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_SP() 
@@ -151,13 +151,12 @@ int MApplication::OTKLYUCHIT_IMIT_SP()
         MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
         if (!(*mbkoi_module)->StopTransmitCycle())
             return LogAndReturn("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
-
     }
 	catch(std::exception& err)
 	{
 		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
-    return NOT_IMPLEMENTED; 
+    return SUCCESS; 
 }; 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -169,6 +169,12 @@ void MApplication::connect_to_monitor(OMNIBUSModule* omni)
 	param_str = m_config.GetString("IP_mon", "192.168.0.11");
 	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 	
+    if (!omni)
+    {
+        toLog("OmniBus не обнаружен");
+        return;
+    };
+
 	while(!omni->Init(con_str))
 	{
 		int ask_code = 2;
