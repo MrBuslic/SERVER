@@ -55,11 +55,78 @@ int MApplication::VYKLYUCHIT_STANDART()
 
 int MApplication::VKLYUCHIT_KPRD_KPRM(){return NOT_IMPLEMENTED;}
 int MApplication::VYKLYUCHIT_KPRD_KPRM(){return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_KPRM_PI8(int FM, int PSP){return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_KPRM_VXOD(QString ANTENNA){return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_KPRM_PI15(){return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_KPRM_VTF(){return NOT_IMPLEMENTED;}
-int MApplication::USTANOVIT_KPRM_IM(){return NOT_IMPLEMENTED;}
+
+int MApplication::USTANOVIT_KPRM_VXOD(QString ANTENNA)
+{
+	bool res = false;
+	try
+	{
+		res = getModuleReference<KPRMModule>().toggle_ant(ANTENNA);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return ((res) ? SUCCESS : OTHER_ERROR);
+}
+
+int MApplication::USTANOVIT_KPRM_PI15()
+{
+	bool res = false;
+	try
+	{
+		res = getModuleReference<KPRMModule>().toggle_ant("ПИ15");
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return ((res) ? SUCCESS : OTHER_ERROR);
+}
+int MApplication::USTANOVIT_KPRM_VTF()
+{
+	bool res = false;
+	try
+	{
+		res = getModuleReference<KPRMModule>().toggle_ant("ВТФ");
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return ((res) ? SUCCESS : OTHER_ERROR);
+}
+int MApplication::USTANOVIT_KPRM_PI8(int FM, int PSP)
+{
+	bool res = false;
+	try
+	{
+		res = getModuleReference<KPRMModule>().toggle_ant(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return ((res) ? SUCCESS : OTHER_ERROR);
+}
+int MApplication::USTANOVIT_KPRM_IM()
+{
+	bool res = false;
+	try
+	{
+		res = getModuleReference<KPRMModule>().toggle_ant("ИМ");
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return ((res) ? SUCCESS : OTHER_ERROR);
+}
 /*
  * \brief Оператор установки литеры КПРМ
 
@@ -69,7 +136,25 @@ int MApplication::USTANOVIT_KPRM_IM(){return NOT_IMPLEMENTED;}
  */
 int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
 {
- return NOT_IMPLEMENTED;
+	/////////////////////////////////
+	int ZERO_LIT = 0x4319DE;  ///////
+	int STEP_LIT = 0x28;      ///////
+	int REZH_DEV = 0x307;     ///////
+	/////////////////////////////////
+	int code_0 = ZERO_LIT - (NOMER-1) * STEP_LIT - REZHIM*REZH_DEV;
+	if ((NOMER == 1) || (NOMER == 8))
+		code_0 -= 0x014;
+	try
+	{
+		if (getModuleReference<KPRMModule>().set_kprm_freq(code_0))
+			return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		return DRIVER_ERROR;
+	}
+	return OTHER_ERROR;
 }
 
 /**

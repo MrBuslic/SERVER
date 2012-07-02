@@ -1,6 +1,7 @@
 #pragma once
 #include "hwmodule.h"
-
+#include "OLSModule.h"
+typedef QList<int> CHAN_LIST;
 ///Класс описывающий ошибки коммутатора RF SWITCH
 class KPRM_Err : public std::exception
 {
@@ -61,8 +62,21 @@ public:
 		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
 		throw KPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
+	void set_channels(const Chan_group& chan_group);
+	void add_channels(Chan_group& _group, int n = 0);
+	bool toggle_ant(const CHAN_LIST& channels);
+	bool toggle_rezh(const CHAN_LIST& channels);
+	void set_kprm_freq(int code_0);
 
+	boost::shared_ptr<OLSModuleDevice> ols()
+	{
+		return wanted_device<OLSModuleDevice>("ОЛС");
+	}
 private:
+	Chan_group ant_group;
+	Chan_group freq_group;
+	Chan_group rezh_group;
+
 	///Связь с модулем
 	friend class KPRMModule;
 	///Размер строки для самотестирования
@@ -84,6 +98,8 @@ private:
 	 */
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<KPRMModule>;
+	QMap<QString, OLS3_CHANNELS> vhod_ant;
+	QMap<QString, OLS3_CHANNELS> rezh_arr;
 public:
 	/**
 	 *  \brief Самотестирование
@@ -96,8 +112,9 @@ public:
 	{
 		return "КПРМ";
 	}
-	//bool toggle_ant(QString ANT);
-	//bool set_kprm_freq(int code);
+	bool toggle_ant(QString ANT);
+	bool toggle_rezh(QString REZH);
+	bool set_kprm_freq(int code);
 };
 SINGLETON_DEF(KPRMModule);
 

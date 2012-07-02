@@ -612,7 +612,7 @@ public slots:
 	int KONTROL_SCHBK(int N) override;
 	int CHT_SCHBK(QVariantList& SCHBK, int N) override;
 	int KONTROL_KADR_KVIT(int N) override;
-	int KONTROL_INF_CBK(int M, int CHBN) override;
+	int KONTROL_INF_CBK(int N, int M, int CHBN) override;
 	int KONTROL_DTK(int N) override;
 	int KONTROL_KFK(int N, int M) override;
 	int POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B) override;

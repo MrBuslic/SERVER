@@ -643,7 +643,7 @@ int MApplication::KONTROL_KADR_KVIT(int N)
 \param ЧБН - допустимое число бит несравнения 
 
  */
-int MApplication::KONTROL_INF_CBK(int M, int CHBN)
+int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
 {
 	int res = SUCCESS;
 	try
