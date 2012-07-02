@@ -257,7 +257,7 @@ int MApplication::KONTROL_IZOLYACII_BKUPI(int MNK, int MK1, int MK2){return NOT_
  *
 
  */
-//int MApplication::KONTROL_ZAMYKANIYA_BS(){return NOT_IMPLEMENTED;}
+int MApplication::KONTROL_ZAMYKANIYA_BS(){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор чтения состояния устройств и узлов подачи бортового питания
 

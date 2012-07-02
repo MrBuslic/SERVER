@@ -408,7 +408,7 @@ public slots:
 	int USTANOVIT_KPRM_VTF() override;
 	int USTANOVIT_KPRM_IM() override;
 	int USTANOVIT_KPRM_VXOD(QString ANTENNA) override;
-	int USTANOVIT_KPRM_LIT(int NOMER) override;
+	int USTANOVIT_KPRM_LIT(int NOMER, int REZHIM) override;
 	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH) override;
 	int PODKLYUCHIT_KPRD_VXOD(QString ANT) override;
 	int USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA) override;
@@ -634,7 +634,7 @@ public slots:
 	int SNYAT_BS_BKUPI(QVariantList SH1) override;
 	int KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2) override;
 	int KONTROL_IZOLYACII_BKUPI(int MNK, int MK1, int MK2) override;
-	//int KONTROL_ZAMYKANIYA_BS() override;
+	int KONTROL_ZAMYKANIYA_BS() override;
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QString IMYA) override;
 	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2) override; //FIXME
 

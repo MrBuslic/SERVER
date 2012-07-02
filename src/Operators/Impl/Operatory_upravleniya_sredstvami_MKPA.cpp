@@ -67,7 +67,7 @@ int MApplication::USTANOVIT_KPRM_IM(){return NOT_IMPLEMENTED;}
 \param НОМЕР - номер литеры КПРМ 
 
  */
-int MApplication::USTANOVIT_KPRM_LIT(int NOMER)
+int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
 {
  return NOT_IMPLEMENTED;
 }

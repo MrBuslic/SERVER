@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::PODKL_KPA_ASN()
+int MApplication::PODKL_KPA_ASN(QString file)
 {
 	bool res = false;
 

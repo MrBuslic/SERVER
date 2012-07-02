@@ -1215,11 +1215,11 @@ int MApplication::KONTROL_VYX_BRTK()
 	{
 		QVariantList ok_values;
 		if(SUCCESS != CHTENIE_OK(ok_values, QVariantList() << 225 << 226 << 228))
-			throw QString("Контроль отменен, ошибка чтения ОКов");
+			throw std::logic_error("Контроль отменен, ошибка чтения ОКов");
 		if ((ok_values[0].toInt() + ok_values[1].toInt()) != 1)
-			throw QString("Контроль отменен, МБК04 выключен. НЕ НОРМА");
+			throw std::logic_error("Контроль отменен, МБК04 выключен. НЕ НОРМА");
 		if (ok_values[2] != 1)
-			throw QString("Контроль отменен, несоответствие режима МБК04. НЕ НОРМА");
+			throw std::logic_error("Контроль отменен, несоответствие режима МБК04. НЕ НОРМА");
 
 		//-------------------------------------------------------> Контроль ОК
 		OSC5Module& osc_module = getModuleReference<OSC5Module>();
@@ -1288,12 +1288,12 @@ int MApplication::KONTROL_VYX_BRTK()
 
 		QString compare_res = EtalonsReader(osc_module.path_to_etalons).compareValuesList(table_name, values);
 		if(!compare_res.isEmpty())
-			throw QString(compare_res.toUtf8());
+			throw std::logic_error(compare_res.toUtf8());
 	}
-	catch(QString err)
+	catch(std::logic_error err)
 	{
 		res = LOGIC_ERROR;
-		toProtocol(err);
+		toProtocol(err.what());
 	}
 	catch(std::exception& err)
 	{
@@ -1323,13 +1323,13 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 
 		QVariantList ok_list;
 		if(SUCCESS != CHTENIE_OK(ok_list, QVariantList() << 225 << 226 << 227 << 228 << 229))
-			throw QString("Контроль отменен, ошибка чтения ОКов.");
+			throw std::logic_error("Контроль отменен, ошибка чтения ОКов.");
 
 		if((ok_list[0].toInt() + ok_list[1].toInt()) != 1)
-			throw QString("Контроль отменен, МБК04 выключен. НЕ НОРМА");
+			throw std::logic_error("Контроль отменен, МБК04 выключен. НЕ НОРМА");
 
 		if(((ok_list[2].toInt() + ok_list[3].toInt()) != 1) || (ok_list[4].toInt() != 0))
-			throw QString("Режим МБК04 не ПИ15 и не ПИ8.");
+			throw std::logic_error("Режим МБК04 не ПИ15 и не ПИ8.");
 
 		int int_reg = (ok_list[2].toInt() == 1) ? 15 : 8;
 		regime = QString("PI%1").arg(int_reg);
@@ -1496,9 +1496,9 @@ int MApplication::KONTR_SINXR_BKOI(int VX)
 			}
 		}*/
 	}
-	catch(QString err)
+	catch(std::logic_error& err)
 	{
-		toProtocol(err);
+		toProtocol(err.what());
 		res = LOGIC_ERROR;
 	}
 	catch(std::exception& err)
@@ -1648,7 +1648,7 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 				<< QVariant(QVariantList() << 537 << 0);
 
 		if(KONTROL_OK(ok_list) != SUCCESS)
-			throw QString("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
+			throw std::logic_error("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
 
 		ok_list.clear();
 
@@ -1658,7 +1658,7 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 				<< QVariant(QVariantList() << 630 << 1);
 		
 		if(KONTROL_OK(ok_list) != SUCCESS)
-			throw QString("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
+			throw std::logic_error("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		//////////////////////////////////Блокировка заданных каналов ГСЧ/////////////////////////////////
 		int _word = 0; //слово данных СДблкгсч
@@ -1672,29 +1672,29 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 		_word = _word << 4;
 
 		if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 1 << (_word + (_word << 8) ) ) ) != SUCCESS)
-			throw QString("Ошибка выдачи команды блокировки ГСЧ. НЕ НОРМА");
+			throw std::logic_error("Ошибка выдачи команды блокировки ГСЧ. НЕ НОРМА");
 
 		toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
 		if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
-			throw QString("Ошибка выдачи команды СПО УПИ. НЕ НОРМА");
+			throw std::logic_error("Ошибка выдачи команды СПО УПИ. НЕ НОРМА");
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП приняти информации и контроль принятой информации//
 		GSCHModule& gsch_module = getModuleReference<GSCHModule>();
 		bool gsch_res = (*gsch_module)->check_gsch(NK);
 		toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 		if(!gsch_res)
-			throw QString("Статистический контроль ГСЧ НЕ НОРМА");
+			throw std::logic_error("Статистический контроль ГСЧ НЕ НОРМА");
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
 		if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 1 << 0 ) ) != SUCCESS)
-			throw QString("Ошибка отмены блокировки");
+			throw std::logic_error("Ошибка отмены блокировки");
 		toProtocol("Разблокировка каналов ГСЧ НОРМА");
 	}
-	catch(QString err)
+	catch(std::logic_error& err)
 	{
-		toProtocol(err);
+		toProtocol(err.what());
 		res = LOGIC_ERROR;
 	}
 	catch(std::exception &err)
