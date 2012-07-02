@@ -21,6 +21,9 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 
 	if (stateKF & 0xF)
 		OLSModuleDevice::sended = true;
+
+	if (stateKF & 0xF)
+		OLSModuleDevice::received = true;
 }
 
 
@@ -121,6 +124,21 @@ void OLSModuleDevice::wait_sended()
 		n++;
 		if (n>50)
 			throw std::exception("Данные не были отправлены");
+		Sleep(20);
+	}
+}
+
+void OLSModuleDevice::wait_received()
+{
+	int n =0;
+	while (1)
+	{
+		QApplication::processEvents();
+		if (received)
+			return;
+		n++;
+		if (n>50)
+			throw std::exception("Данные не были получены");
 		Sleep(20);
 	}
 }
@@ -347,10 +365,10 @@ BYTE* OLSModuleDevice::read_channels(int count)
 		
 	stat = unols_trigger_imm(handler, REGISTER); //запуск
 	throw_error(stat);
-
+	received = false;
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);
-
+	wait_received();
 	return tmp_arr;
 }
 

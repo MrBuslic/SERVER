@@ -103,9 +103,11 @@ public:
 		mask = _mask;
 	}
 	static bool sended;
+	static bool received;
 private:
 	void wait_ready();
 	void wait_sended();
+	void wait_received();
 	VERY_LONG mask;
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);
