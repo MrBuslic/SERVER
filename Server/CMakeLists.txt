@@ -16,8 +16,8 @@ SET(SERV_HEADERS ../application.h ../STUFFModule.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
 
-SET(SOURCES ../common.cpp)
-SET(HEADERS ../common.h)
+SET(SOURCES ../common.cpp ../asn_server.cpp)
+SET(HEADERS ../common.h ../asn_server.h)
 
 ADD_KPA_COMPONENTS(PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS KPI OmniBus omnibus_lib MKO MFSK24 MBASE MDS MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI 
 									 RFSW OKs LKA kpi_lib CRC RRC101 RBStd serial_port)

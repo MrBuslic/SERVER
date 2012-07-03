@@ -180,13 +180,13 @@ int MApplication::OTKLYUCHIT_IMIT_SCHBK()
  
 int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1) 
 { 
-	auto ResolveCommand = [](const char* name) -> char
+	auto ResolveCommand = [](QString name) -> char
 	{
-		static const std::map<const char*, int> nameMap = boost::assign::map_list_of\
-			("ДА СЧЗК",  0x3)
-			("НЕТ СЧЗК", 0x2)
-			("ДА КПИ",   0x1)
-			("НЕТ КПИ",  0x0);
+		static const std::map<QString, int> nameMap = boost::assign::map_list_of\
+			("ДА_СЧЗК",  0x3)
+			("НЕТ_СЧЗК", 0x2)
+			("ДА_КПИ",   0x1)
+			("НЕТ_КПИ",  0x0);
 
 		auto res = nameMap.find(name);
 		if (res == nameMap.end())
@@ -206,7 +206,8 @@ int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1)
 		for (int i=0; i<LIST_SZ; ++i)
 		{
 			dataWord |= ResolveCommand(IMYA1.at(i).toString().toLocal8Bit());
-			dataWord = dataWord << 2;
+			if (i != (LIST_SZ - 1))
+				dataWord = dataWord << 2;
 		};
 		
 		imit_kvit_word = dataWord;

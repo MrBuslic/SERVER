@@ -143,8 +143,14 @@ public:
 
     // true - прямая информация, false - инверсная
     void StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1mode, bool ch2mode, bool ch3mode);
-    bool ImSP_Set()  const { return imSP; };
-    bool ParSP_Set() const { return parSP; };
+    bool ImSP_Set()  const 
+	{ 
+		return imSP; 
+	};
+    bool ParSP_Set() const 
+	{ 
+		return parSP; 
+	};
 
     bool IsInTransmitCycle();
 

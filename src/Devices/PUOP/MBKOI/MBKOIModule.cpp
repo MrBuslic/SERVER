@@ -146,6 +146,7 @@ void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1m
     outputModes[0] = ch1mode;
     outputModes[1] = ch2mode;
     outputModes[2] = ch3mode;
+	parSP = true;
 };
 
 bool  MBKOIModuleDevice::IsBusy()
@@ -158,13 +159,11 @@ bool  MBKOIModuleDevice::IsBusy()
 
 void BKOI_Sender::run()
 {
-    while(true)
+    while(!stopRequest)
     {
         QApplication::processEvents();
         try
         {
-            if (stopRequest)
-                break;
             resetAndPostData();
             Sleep(3500);
         }
@@ -174,6 +173,7 @@ void BKOI_Sender::run()
             toLog(e.what());
         };
     };
+	stopRequest = false;
 }
 
 void BKOI_Sender::resetAndPostData()
@@ -235,8 +235,8 @@ bool MBKOIModuleDevice::StartTransmitCycle()
 bool MBKOIModuleDevice::StopTransmitCycle()
 {
 
-    if (!dataSender->isRunning())
-        return false;
+    //if (!dataSender->isRunning())
+    //    return false;
 
     dataSender->stop();
 

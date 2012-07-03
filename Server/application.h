@@ -653,12 +653,86 @@ public slots:
 
 	int VKLYUCHIT_KPRD_KPRM() override;
 	int VYKLYUCHIT_KPRD_KPRM() override;
+
 /////////////////////////////////////////////////////////
 private slots:
 	void ExecuteASNCmd(int cmd, QString str)
 	{
-		int hhh = 0;
+		switch(cmd)
+		{
+			case 100://начать контроль АСН
+			case 102://подключить КПА
+			case 103://контроль СМ
+				break;
+			case 101://подать питание
+			{
+				VKLYUCHIT_IBP(27.0);
+				PODAT_BS_BKUPI(QVariantList() << "ВСЕ");
+				break;
+			}
+			case 104://включение полукомплекта 1 основная шина
+			{
+				VYDAT_KU_S("В1Л-03", "О");
+				break;
+			}
+			case 105://включение полукомплекта 2 основная шина
+			{
+				VYDAT_KU_S("В2Л-03", "О");
+				break;
+			}
+			case 106://включение полукомплекта 1 резервная шина
+			{
+				VYDAT_KU_S("В1Л-03", "Р");
+				break;
+			}
+			case 107://включение полукомплекта 2 резервная шина
+			{
+				VYDAT_KU_S("В2Л-03", "Р");
+				break;
+			}
+			case 108://выключение обоих полукомплектов по основной шине
+			{
+				VYDAT_KU_S("Х-03", "О");
+				break;
+			}
+			case 109:
+			{
+				VYDAT_KU_S("Х-03", "Р");
+				break;
+			}
+			case 110://включить имитатор
+			{
+				//Выдать сигнал клиенту
+				break;
+			}
+			case 111://выключить имитатор
+			{
+				//Выдать сигнал клиенту
+				break;
+			}
+			case 112://включить защиту по основной шине
+			{
+				VYDAT_KU_S("ВЗАЩ-03", "Р");
+				break;
+			}
+			case 113://выключить защиту по основной шине
+			{
+				VYDAT_KU_S("ХЗАЩ-03", "Р");
+				break;
+			}
+			case 116:
+			{
+				//Выдать сигнал клиенту
+				break;
+			}
+			default:
+				toProtocol("Принята неизвестная команда");
+		};
 	};
+	void Interupt()
+	{
+		SFOIModule::Instance().CBK_interupt();
+	}
 public slots:
 	void getStatus();	
 

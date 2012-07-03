@@ -47,14 +47,14 @@ link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME
 
 add_subdirectory(src/qtservice)
 add_subdirectory(COMMonitor)
-#add_subdirectory(ASN_Server)
+add_subdirectory(ASN_Server)
 add_subdirectory(Stubs)
 add_subdirectory(Server)
 add_subdirectory(mbk02)
 add_subdirectory(CBKTPO-VK)
 add_subdirectory(tests)
 
-#add_dependencies(ASN_Server qtservice)
+add_dependencies(ASN_Server qtservice)
 add_dependencies(COMMon qtservice)
 add_dependencies(comapp1 COMMon)
 add_dependencies(comapp1 CBKTPO-VK)

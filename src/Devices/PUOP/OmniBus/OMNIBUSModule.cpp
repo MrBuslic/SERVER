@@ -14,6 +14,7 @@
 bool OMNIBUSModule::Init(const QString& param)
 {
 	SErrorLog::Instance().writeln(param);
+	monitor.clear();
 	monitor.setControl(param);
 	if (monitor.isNull())
 	{

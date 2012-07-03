@@ -71,7 +71,8 @@ int MApplication::REZHIM_KONTR_KADRA(QString REZHIM)
 		MKPRMModuleDevice::KPRM_PARAMS cur_vals = mkprm_dev->getKPRMParams(REZHIM);
 
 		mkprm_dev->inputeType(std::get<0>(cur_vals));
-		mkprm_dev->configPSP(std::get<1>(cur_vals), std::get<2>(cur_vals), std::get<3>(cur_vals), std::get<4>(cur_vals));
+		// TODO: Artem
+		mkprm_dev->configPSP(std::get<1>(cur_vals), std::get<2>(cur_vals), std::get<3>(cur_vals), std::get<4>(cur_vals)); 
 	}
 	catch(std::exception& err)
 	{
