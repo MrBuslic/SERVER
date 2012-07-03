@@ -33,7 +33,7 @@ ViBoolean _VI_FUNCH MyHandlerMN3(ViSession mvi,
 	if (reason == UNMN3I_EVENT_PACKET_READY)
 	{
 		(*SMN3Module::Instance())->set_received_flag(true);
-		(*SMN3Module::Instance())->stop_measuring();
+		//(*SMN3Module::Instance())->stop_measuring();
 	}
 	else
 		SErrorLog::Instance().writeln("wrong reason");

@@ -24,7 +24,7 @@
 class HWDevice : public boost::noncopyable
 {
 public:
-	HWDevice(){}
+	HWDevice() : tested(false) {}
 	virtual ~HWDevice(){};
 		
 	virtual void set_host(ViSession handle, int slot){};
@@ -47,6 +47,7 @@ public:
 			throw std::exception("Зависимость не указана");
 		return boost::shared_dynamic_cast<T, HWDevice>(itr.value());
 	}
+	bool tested;
 };
 
 class HWMezonine : public HWDevice
@@ -304,11 +305,18 @@ public:
 			QVariantList tmp_list2;
 			tmp_list2.push_back(itr.key());
 			tmp_list2.push_back(QVariant(itr.value()->wanted_list.keys()));
+			tmp_list2.push_back(QVariant(itr.value()->tested));
 			tmp_list.push_back(QVariant(tmp_list2));
 		}
 		return tmp_list;
 	}
 	
+	void switch_tested(const QString& dev)
+	{
+		switchDevice(dev);
+		cur_device->tested = true;
+	}
+
 	/**
 	 *	\brief Переключение режима функционирования на соответствующие настройкам #dev
 	 *	\param dev - идетификатор устройства, настройки которого должны стать основными (#cur_device) для модуля

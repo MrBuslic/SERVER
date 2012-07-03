@@ -2,6 +2,7 @@
 #include <QTextCodec>
 #include <QApplication>
 bool OLSModuleDevice::sended = false;
+bool OLSModuleDevice::received = false;
 #pragma warning (push, 1)
 #include <unols.h>
 #pragma warning (pop)

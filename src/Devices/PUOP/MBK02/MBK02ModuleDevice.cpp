@@ -16,7 +16,7 @@ void MBK02ModuleDevice::init()
 }
 void MBK02ModuleDevice::format_message(const char* msg, int err_code) const
 {
-	char tmp[max_buf_size];
+//	char tmp[max_buf_size];
 //	unols_error_message (handler, err_code, tmp);
 	throw MBK02_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
@@ -90,4 +90,16 @@ void MBK02ModuleDevice::process_file(QString _file_name)
 	}
 	mbk_group.set_periods(tmp_size);
 	set_channels(mbk_group);
+	DWORD* tmp_data = ols()->read_data(tmp_size);
+	for (int i = 0; i< tmp_size; i++)
+	{
+		std::bitset<32> tmp_bitset((unsigned long long)tmp_data[i]);
+		for (int j = 0; j< len; j++)
+		{
+			if ( awaited[i][j].High && !tmp_bitset.test(j) )
+				throw MBK02_Err(QString("Неверный считанный разряд \"1\" кадр %1 бит %2").arg(i).arg(j).toLocal8Bit(), 2);
+			if ( awaited[i][j].Low && tmp_bitset.test(j) )
+				throw MBK02_Err(QString("Неверный считанный разряд \"0\" кадр %1 бит %2").arg(i).arg(j).toLocal8Bit(), 2);
+		}
+	}
 }

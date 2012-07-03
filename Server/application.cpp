@@ -159,7 +159,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		SErrorLog::Instance().writeln(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
-
+	keepAliveTimer.setInterval(1000);
+	connect(&keepAliveTimer, SIGNAL(timeout()), this, SLOT(keepAliveTimerSlot()));
+	keepAliveTimer.start();
 }
 
 void MApplication::connect_to_monitor(OMNIBUSModule* omni)
@@ -295,7 +297,10 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 		if(module->lst_device.find(device)!=module->lst_device.end())
 		{
 		if(module->selfTest(device))
+		{
 			TestResult = &MApplication::SelfTestPassed;
+			module->switch_tested(device);
+		}
 		else
 			TestResult = &MApplication::SelfTestFailed;
 

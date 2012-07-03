@@ -16,8 +16,14 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 		ps.PS_SET_VOLT(NAPRYAZHENIE);
 		ps.PS_ON();
-		Sleep(1000);
-		double tmp_u = ps.PS_GET_VOLT();
+		double tmp_u;
+		for (int i = 0; i< 10; i++)
+		{
+			Sleep(500);
+			tmp_u = ps.PS_GET_VOLT();
+			if (tmp_u > 1.0)
+				break;
+		}
 		if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
 			throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
 	}
