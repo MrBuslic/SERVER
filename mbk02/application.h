@@ -48,10 +48,8 @@ enum ERROR_CODES
 #include "Operatory_upravleniya_sredstvami_MKPA.hpp"
 #include "Operatory_upravleniya_pitaniem_BKUPI.hpp"
 #include "Operatory_upravleniya_ustrojstvami_BKUPI.hpp"
-#include "Operatory_vydachi_texnologicheskix_komand_i_signalov.hpp"
 #include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema.hpp"
 #include "Operatory_vydachi_komand_po_MKO.hpp"
-#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA.hpp"
 
 #include "PSModule.h"
 #include "KP50Module.h"

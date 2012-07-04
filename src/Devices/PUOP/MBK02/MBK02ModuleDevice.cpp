@@ -16,7 +16,7 @@ void MBK02ModuleDevice::init()
 }
 void MBK02ModuleDevice::format_message(const char* msg, int err_code) const
 {
-//	char tmp[max_buf_size];
+	char tmp[max_buf_size];
 //	unols_error_message (handler, err_code, tmp);
 	throw MBK02_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
