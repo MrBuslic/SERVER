@@ -113,13 +113,13 @@ private:
 #ifdef TEST_ENV
 public:
 	enum read_err {NO_FRAME_ERROR = 100, NO_START_FRAME, NO_NEXT_FRAME, UNXPECTED_FRAME_START, UNXPECTED_ARRAY_END};
-	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY, SCHBK_NO_PI15, SCHBK_PI15};
-	enum schbk_err {NO_SCHBK_ERROR = 200, LOST_SYMBOL, SYMBOL_ERR, SHORT_LENGTH, OVERLENGTH, NO_STR_WITH_SCHBK,NO_START_SYMBOL};
+	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY, SCHBK_NO_PI15, SCHBK_PI15, CBK, FULL, CBK_VTF};
+	enum special_err {NO_SPECIAL_ERROR = 200, LOST_SYMBOL, SYMBOL_ERR, SHORT_LENGTH, OVERLENGTH, NO_STR_WITH_SCHBK,NO_START_SYMBOL};
 	static int cur_ready_state;
 	static std::bitset<4> data_ready_bs; 
 	static control_name receive_frames_test;
 	static read_err need_read_err;
-	static schbk_err need_schbk_err;
+	static special_err need_special_err;
 	static int schbk_len;
 #endif
 

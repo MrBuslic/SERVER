@@ -16,6 +16,145 @@ public:
 		OMNIBUSModuleDevice::err = &omnibus_no_error;
 	}
 private slots:
+	void KONTROL_INF_CBK_test()
+	{
+
+		
+		QVariantList norm_etalons = QVariantList() << 0x0F0F << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA \
+												   << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA \
+												   << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA \
+												   << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA << 0xAAAA;
+
+		QVariantList vtf_etalons = QVariantList()  << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC \
+												   << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC \
+												   << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC \
+												   << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC << 0xBCBC;
+
+		QVariantList fail_etalons = QVariantList() << 0x0FDD << 0x5555 << 0x5555 << 0x00AA << 0x5555 << 0x5555 << 0x5555 << 0x5555 \
+												   << 0x5555 << 0x00AA << 0x5555 << 0xA00A << 0xA5FF << 0x5555 << 0x5555 << 0x5555 \
+												   << 0x5555 << 0x5555 << 0xA00A << 0xA00A << 0xA5BA << 0x5555 << 0x5555 << 0x5555 \
+												   << 0xFFFF << 0xFFFF << 0xFFFF << 0xFFFF << 0xFFFF << 0xFFFF << 0xFFFF << 0xFFFF;
+
+		int res = SUCCESS;
+		qDebug("KONTROL_INF_CBK #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "";
+		res = appobject.KONTROL_INF_CBK(4,64,10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 17;
+		res = appobject.KONTROL_INF_CBK(100000, 64, 10);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #3 testing");//Проверка на отсутствие строк без информации ЦБК ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::need_special_err == MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::FULL;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 35, 1000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #4 testing");//Проверка на отсутствие очередной строки с информацией ЦБК ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::EMPTY;
+		MKPRMModuleDevice::need_special_err == MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 35, 1000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #5 testing");//Проверка на неправильное число строк с информацией ЦБК ПИ15 
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::OVERLENGTH;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(1, 35, 1000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #6 testing");//Проверка на недопустимое число сообщений анализируемой информации(менее заданного) ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 10000, 1000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #7 testing");//Проверка на недопустимое число сообщений в принятой информации(менее заданного) ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 10000, 2000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_INF_CBK #8 testing");//Проверка на недопустимое число сообщений в принятой информации(менее заданного) ВТФ
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK_VTF;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(vtf_etalons);
+		res = appobject.KONTROL_INF_CBK(4, 10000, 3000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SCHBK #9 testing");//Проверка на неравенство режим ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(fail_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 350, 1000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SCHBK #10 testing");//Проверка на неравенство режим ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(fail_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 35, 1000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SCHBK #11 testing");//Проверка на неравенство режим ВТФ
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(fail_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 1000, 3000);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SCHBK #12 testing");//Проверка на равенство режим ПИ8
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 40;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 35, 400);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_SCHBK #13 testing");//Проверка на равенство режим ПИ15
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(norm_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 35, 0);
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_SCHBK #14 testing");//Проверка на равенство режим ВТФ
+		MKPRMModuleDevice::mode = "ВТФ";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::CBK_VTF;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::receive_frames_count = 4;
+		appobject.set_test_imit_inf_cbk(vtf_etalons);
+		res = appobject.KONTROL_INF_CBK(2, 35, 0);
+		QVERIFY(res == SUCCESS);
+	}
 	void REZHIM_KONTR_KADRA_test()
 	{
 		int res = SUCCESS;
@@ -23,7 +162,7 @@ private slots:
 		res = appobject.REZHIM_KONTR_KADRA("undef");
 		QVERIFY(res == DRIVER_ERROR);
 
-		qDebug("REZHIM_KONTR_KADRA #1 testing");//Проверка на ошибку задания не существующего режима
+		qDebug("REZHIM_KONTR_KADRA #2 testing");//Проверка на привильность задания режима
 		res = appobject.REZHIM_KONTR_KADRA("ПИ8");
 		QVERIFY(res == SUCCESS);
 	}
@@ -92,7 +231,7 @@ private slots:
 		qDebug("CHT_SCHBK #3 testing");//Проверка на отсутствие символа режим ПИ8(или ВТФ)
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::receive_frames_count = 10;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::LOST_SYMBOL;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::LOST_SYMBOL;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_NO_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 10);
 		QVERIFY(res == LOGIC_ERROR);
@@ -100,7 +239,7 @@ private slots:
 		qDebug("CHT_SCHBK #4 testing");//Проверка на ошибку символа режим ПИ8(или ВТФ)
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::receive_frames_count = 10;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::SYMBOL_ERR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::SYMBOL_ERR;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_NO_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 10);
 		QVERIFY(res == LOGIC_ERROR);
@@ -108,7 +247,7 @@ private slots:
 		qDebug("CHT_SCHBK #5 testing");//Проверка на отсутствие строк без информации СЧБК режим ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_count = 4;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::NO_STR_WITH_SCHBK;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_STR_WITH_SCHBK;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 4);
 		QVERIFY(res == LOGIC_ERROR);
@@ -116,7 +255,7 @@ private slots:
 		qDebug("CHT_SCHBK #6 testing");//Проверка на отсутствие строки начала СЧБК режим ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_count = 4;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::NO_START_SYMBOL;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_START_SYMBOL;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 4);
 		QVERIFY(res == LOGIC_ERROR);
@@ -124,7 +263,7 @@ private slots:
 		qDebug("CHT_SCHBK #7 testing");//Проверка на ошибку символа режим ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_count = 4;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::SYMBOL_ERR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::SYMBOL_ERR;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 4);
 		QVERIFY(res == LOGIC_ERROR);
@@ -132,7 +271,7 @@ private slots:
 		qDebug("CHT_SCHBK #8 testing");//Проверка на неполную длинну СЧБК режим ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_count = 4;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::SHORT_LENGTH;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::SHORT_LENGTH;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 4);
 		QVERIFY(res == LOGIC_ERROR);
@@ -140,7 +279,7 @@ private slots:
 		qDebug("CHT_SCHBK #9 testing");//Проверка на превышение длинны СЧБК режим ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_count = 4;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::OVERLENGTH;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::OVERLENGTH;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 4);
 		QVERIFY(res == LOGIC_ERROR);
@@ -148,7 +287,7 @@ private slots:
 		qDebug("CHT_SCHBK #10 testing");//Проверка на успешность режим ПИ8
 		MKPRMModuleDevice::mode = "ПИ8";
 		MKPRMModuleDevice::receive_frames_count = 10;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::NO_SCHBK_ERROR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_NO_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 10);
 		QVERIFY(res == SUCCESS);
@@ -156,7 +295,7 @@ private slots:
 		qDebug("CHT_SCHBK #11 testing");//Проверка на успешность режим ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_count = 4;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::NO_SCHBK_ERROR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 4);
 		QVERIFY(res == SUCCESS);
@@ -164,7 +303,7 @@ private slots:
 		qDebug("CHT_SCHBK #12 testing");//Проверка на успешность режим ПИ8
 		MKPRMModuleDevice::mode = "ВТФ";
 		MKPRMModuleDevice::receive_frames_count = 10;
-		MKPRMModuleDevice::need_schbk_err = MKPRMModuleDevice::NO_SCHBK_ERROR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SCHBK_NO_PI15;
 		res = appobject.CHT_SCHBK(QVariantList(), 10);
 		QVERIFY(res == SUCCESS);

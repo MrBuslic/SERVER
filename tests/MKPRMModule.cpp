@@ -10,7 +10,7 @@ int MKPRMModuleDevice::cur_ready_state = 0;
 MKPRMModuleDevice::read_err MKPRMModuleDevice::need_read_err = MKPRMModuleDevice::NO_FRAME_ERROR;
 int MKPRMModuleDevice::receive_frames_count = 0;
 MKPRMModuleDevice::control_name MKPRMModuleDevice::receive_frames_test = NO_FRAMES;
-MKPRMModuleDevice::schbk_err MKPRMModuleDevice::need_schbk_err = NO_SCHBK_ERROR;
+MKPRMModuleDevice::special_err MKPRMModuleDevice::need_special_err = NO_SPECIAL_ERROR;
 
 void setCodecs()
 {
@@ -21,21 +21,21 @@ void setCodecs()
 
 QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
 {
-	setCodecs();
-    
-	QMap<QString, QList<int> > ret;
+    setCodecs();
+
+    QMap<QString, QList<int> > ret;
     ret.insert("ПИ15", QList<int>() \
-        << 3136 << 2396 << 2    << 3134 << 68   << 2324 << 2    << 3134 << 4  << 64   
-        << 1    << 3135 << 3    << 2393 << 1    << 3135 << 2394 << 1 << 561   << 128 
-        << 1    << 3135 << 9    << 1    << 0x40 << 0x10);
+		<< 3136 << 2396 << 2	<< 3134 << 69	<< 2324	<< 2	<< 3135	<< 5  << 64
+		<< 1	<< 3135	<< 3	<< 2393	<< 1	<< 3135	<< 2394	<< 1	<< 71 << 128
+		<< 1	<< 3135	<< 4	<< 1	<< 0x40	<< 0x10);
     ret.insert("ВТФ", QList<int>() \
-        << 16   << 592  << 2    << 4    << 67   << 565  << 2    << 14   << 4  << 584 
-        << 1    << 15   << 3    << 588  << 1    << 15   << 590  << 1    << 71 << 128 
-        << 1    << 1    << 263  << 32   << 0x97 << 0xEA);
+		<< 16	<< 592	<< 2	<< 4	<< 68	<< 565	<< 2	<< 14	<< 4  << 584 
+		<< 1	<< 15	<< 3	<< 589  << 1	<< 15	<< 590	<< 1	<< 71 << 128
+		<< 1	<< 1	<< 263	<< 32	<< 0x97 << 0xEA);
     ret.insert("ПИ8", QList<int>() \
-        << 6    << 636  << 2    << 4    << 67   << 565  << 2    << 4    << 3  << 64 
-        << 1    << 5    << 3    << 633  << 1    << 5    << 634  << 1    << 71 << 128 
-        << 1    << 1    << 263  << 32   << 0x1A << 0xAD);
+		<< 6	<< 636  << 2	<< 4	<< 68	<< 565  << 2	<< 4	<< 4  << 64 
+		<< 1	<< 5	<< 3	<< 633	<< 1	<< 5	<< 634	<< 1	<< 71 << 128 
+		<< 1	<< 1	<< 263	<< 32	<< 0x1A << 0xAD);
     ret.insert("ПИ8_БРТК", ret["ПИ8"]);
     return ret;
 })();
@@ -218,6 +218,23 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 			}
 		}
 		break;
+		case FULL :
+		{
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+						n_str.push_back(0xFF);
+
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
 		case SHOW :
 		{
 			for(int i = 0; i < receive_frames_count; ++i)
@@ -305,6 +322,83 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 			}
 		}
 		break;
+		case CBK_VTF:
+		{
+			for(int i = 0; i < receive_frames_count; ++i)
+				{
+					QList<QList<BYTE> > n_frame;
+					for(int j = 0; j < par_rez[0]; ++j)
+					{
+						QList<BYTE> n_str;
+						for(int k = 0; k < par_rez[1]; ++k)
+						{
+							if((j >= par_rez[6] - 1) && (j < par_rez[6] + par_rez[7] - 1))
+							{
+								if((k >= (par_rez[8] + 2)) && (k < (par_rez[8] + 2) + 74*7 + 63))
+									n_str.push_back(0xBC);
+								else
+									n_str.push_back(0x00);
+							}	
+							else
+								n_str.push_back(0x00);
+						}
+						n_frame.push_back(n_str);
+					}
+					receive_frames.push_back(n_frame);
+				}
+		}
+		case CBK:
+			{
+				int tmp_val = 0, tmp_val2 = 2, tmp_val3 = 1;
+				int length = (need_special_err == OVERLENGTH) ? 33 : 32;
+				bool flag = true;
+				for(int i = 0; i < receive_frames_count; ++i)
+				{
+					QList<QList<BYTE> > n_frame;
+					for(int j = 0; j < par_rez[0]; ++j)
+					{
+						QList<BYTE> n_str;
+						for(int k = 0; k < par_rez[1]; ++k)
+						{
+							if((j >= par_rez[6] - 1) && (j < par_rez[6] + par_rez[7] - 1))
+							{
+								
+								if(k == par_rez[8] - 1)
+								{
+									if(tmp_val == length)
+									{
+										flag = true;
+										++tmp_val2;
+										tmp_val = 0;
+										tmp_val3 = 1;
+										if(tmp_val2 > 30)
+											tmp_val2 = 2;
+									}
+
+									if(!(tmp_val3 % tmp_val2))
+										flag = false;
+							
+									(!flag) ? ++tmp_val : ++tmp_val3;
+								}
+
+								if((k == par_rez[8]) || (k == par_rez[8] -1))
+									n_str.push_back((flag) ? 0x00 : 0x0f);
+								else
+								{
+									if((k > par_rez[8]) && (k < par_rez[8] + 63))
+										n_str.push_back((!flag) ? 0xAA : 0x0B);
+									else
+										n_str.push_back(0x44);
+								}
+							}
+							else
+								n_str.push_back(0x00);
+						}
+						n_frame.push_back(n_str);
+					}
+					receive_frames.push_back(n_frame);
+				}
+			}
 		case DTK:
 		{
 			for(int i = 0; i < receive_frames_count; ++i)
@@ -357,7 +451,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 					{
 						if((j == par_rez[20] - 1) && (k >= par_rez[22]-1) && (k < par_rez[22] + par_rez[23] - 1))
 						{
-							switch(need_schbk_err)
+							switch(need_special_err)
 							{
 							case LOST_SYMBOL :
 								n_str.push_back((flag) ? 0 : 0xF0);
@@ -365,7 +459,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 							case SYMBOL_ERR:
 								n_str.push_back((flag) ? 0xAA : 0xF0);
 							break;
-							case NO_SCHBK_ERROR:
+							case NO_SPECIAL_ERROR:
 							default:
 								n_str.push_back((flag) ? 0x0F : 0xF0);
 							}
@@ -395,7 +489,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 					{
 						if((j >= par_rez[20] - 1) && (j < par_rez[21]) && (k == par_rez[22] - 1))
 						{
-							switch(need_schbk_err)
+							switch(need_special_err)
 							{
 							case NO_STR_WITH_SCHBK:
 								n_str.push_back(0xF0);
@@ -412,7 +506,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 							case OVERLENGTH:
 								n_str.push_back((inc % 100) ? 0x0F : 0 );
 							break;
-							case NO_SCHBK_ERROR:
+							case NO_SPECIAL_ERROR:
 							default:
 								n_str.push_back((inc % 33) ? ((flag) ? 0xF0 : 0x0F) : 0);
 							}

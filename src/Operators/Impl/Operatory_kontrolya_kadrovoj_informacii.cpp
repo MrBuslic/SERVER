@@ -222,7 +222,7 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 		
 		const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
 		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-		for(int i = 0; i < receive_frames.count(); ++i)
+		for(int i = 0, end = receive_frames.count(); i < end; ++i)
 			for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
 				for(int k = par_rez[4]; k < par_rez[4] + par_rez[5]; ++k)
 				{
@@ -248,7 +248,6 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 	}
 	catch(std::exception& err)
 	{
-		QString hh = QString(typeid(err).name()) + ". " + err.what();
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		res = DRIVER_ERROR;
 	}
@@ -498,28 +497,30 @@ int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N)
 		else
 		{
 			int ind_i = -1, ind_j = - 1;
-			for(int i = N-1; i < receive; ++i)
-				for(int j = par_rez[20] - 1, end = par_rez[21]; j < end; ++j)
+			bool stop_cycles = false;
+			for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+				for(int j = par_rez[20] - 1, end = par_rez[21]; (j < end) && !stop_cycles; ++j)
 				{
 					if(!receive_frames[i][j][par_rez[22] - 1])
 					{
 						ind_i = i;
 						ind_j = j;
-						break;
+						stop_cycles = true;
 					}
 				}
 			if((ind_i == -1) || (ind_j == -1))
 				throw std::logic_error("Не найдены строки без информации СЧБК.");
 
 			int k = -1, l = - 1;
-			for(int i = ind_i; i < receive; ++i)
-				for(int j = (i == ind_i) ? ind_j : par_rez[20] - 1, end = par_rez[21]; j < end; ++j)
+			stop_cycles = false;
+			for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
+				for(int j = (i == ind_i) ? ind_j : par_rez[20] - 1, end = par_rez[21]; (j < end) && !stop_cycles; ++j)
 				{
 					if(receive_frames[i][j][par_rez[22] - 1])
 					{
 						k = i;
 						l = j;
-						break;
+						stop_cycles = true;
 					}
 				}
 
@@ -649,7 +650,162 @@ int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
 	int res = SUCCESS;
 	try
 	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		QString cur_mode = mkprm_dev->get_mode();
+		if(cur_mode.isEmpty())
+			throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
+		int receive = mkprm_dev->getReceiveFramesCount();
+		if(receive < N)
+			throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
+									.arg(N).arg(receive).toStdString().c_str()
+								  );
+		
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
+		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+		QList<unsigned short> etalons;
+		if(imit_inf_cbk.count() != 32)
+			throw std::logic_error("Неверное количество слов данных в подадресе 10 МКПА");
+
+		for(int i = 0; i < 32; ++i)
+		{
+			etalons.push_back((imit_inf_cbk[i].toUInt() & 0xff00) >> 8);
+			etalons.push_back(imit_inf_cbk[i].toUInt() & 0x00ff);
+		}
+
+		if((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
+		{
+			unsigned int CHCT = 0, CHBNT = 0;
+			bool stop_cycles = false;
+			for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
+				for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j) && !stop_cycles; ++j)
+				{
+					int m = 0;
+					for(int k = par_rez[8] - 1, end_k = par_rez[8] + 63; (k < end_k) && !stop_cycles; ++k)
+					{
+						std::bitset<8> et = etalons[m++];
+						std::bitset<8> val = receive_frames[i][j][k];
+						CHBNT += (et ^= val).count();
+					}
+					++CHCT;
+					if(CHCT == M)
+						stop_cycles = true;
+				}
+			(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");
+			if(CHCT < M)
+				throw std::logic_error("Число сообщений в принятой информации менее заданного");
+			
+		}
+		if(cur_mode == "ВТФ")
+		{
+			unsigned int CHST = 0, CHBNT = 0, CHPST = 0;
+			bool stop_cycles = false;
+			for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
+				for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
+					for(int k = 0; (k < 8) && !stop_cycles; ++k)
+						for(int m = 0; (m < 64) && !stop_cycles; ++m)
+						{
+							BYTE tmp_val = receive_frames[i][j][((par_rez[8] + 2) + 74*k + m)];
+							if(!tmp_val)
+								++CHPST;
+							else
+							{
+								unsigned short et = etalons[m];
+								CHBNT += std::bitset<8>(tmp_val ^= et).count();
+								++CHST;
+								CHPST = 0;
+							}
+							if(CHPST > 3)
+								throw std::logic_error("Превышено допустимое число нулевых байт подряд");
+
+							if(CHST == M)
+								stop_cycles = true;
+						}
+		
+			(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");
+			if(CHST < M)
+				throw std::logic_error("Число сообщений в принятой информации менее заданного");
+		}
+		if(cur_mode == "ПИ15")
+		{
+			int cur_frame = -1, cur_str = -1;
+			bool zero_is_find = false, read_inf = false, first_inf_bit_find = false, first_zero_find = false;
+			int SCHPI = 0, CHST = 0, CHBNS = 0;
+			bool stop_cycles = false;
+			for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
+			{
+				for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
+				{	
+					BYTE first = receive_frames[i][j][par_rez[8] - 1];
+					BYTE second = receive_frames[i][j][par_rez[8]];
+
+					if(!first && !second)
+					{
+						(read_inf) ? throw std::logic_error("Найдена строка без информации в информации ЦБК.")
+								   : zero_is_find = true;
+						
+						first_zero_find = true;
+					}
+					else 
+					{
+						if(zero_is_find)
+						{
+							read_inf = true;
+							zero_is_find = false;
+							first_inf_bit_find = true;
+						}
+						if(read_inf)
+						{
+							QList<BYTE> tmp_list = receive_frames[i][j];
+							for(int m = 0; m < 64; ++m)
+							{
+								std::bitset<8> val = tmp_list[par_rez[8] -1 + m];
+								std::bitset<8> et = etalons[m];
+								CHBNS += std::bitset<8>(val ^= et).count();
+							}
+							++SCHPI;
+							++CHST;
+					
+							if(SCHPI == 31)
+							{
+								read_inf = false;
+								++i;
+								++j;
+								BYTE tmp_first = receive_frames[i][j][par_rez[8]];
+								BYTE tmp_second = receive_frames[i][j][par_rez[8] - 1];
+								if(tmp_first || tmp_second)
+									throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 0 в кадре %1 в строке %2 получено 0x%3 %4")
+															.arg(i).arg(j).arg(tmp_first, 0, 16).arg(tmp_second, 0, 16).toStdString().c_str()
+														  );
+								else
+									zero_is_find = true;
+
+								SCHPI = 0;
+							}
+							if(CHST == M)
+								stop_cycles = true;
+						}
+					}
+
+				}
+
+				if(!first_zero_find)
+					throw std::logic_error("Не найдено строк без информации ЦБК.");
+		
+				if(!first_inf_bit_find)
+					throw std::logic_error("Не найдены очередные строки с информацией ЦБК");
+				
+				first_inf_bit_find = false;
+			}
+
+			if(CHST < M)
+				throw std::logic_error(QString("Недопустимое число сообщений анализируемой информации требуется %1 при числе принятых %2.")
+									   .arg(M).arg(CHST).toStdString().c_str()
+									  );
+
+			if(CHBNS > CHBN)
+				throw  std::logic_error("Превышено допустимое число бит несравнения.");
+		}
 	}
 	catch(std::logic_error& err) 
 	{

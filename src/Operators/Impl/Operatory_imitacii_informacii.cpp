@@ -234,7 +234,8 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT()
 // TODO: fix in TZ
 int MApplication::USTANOVIT_IMIT_INF_CBK(QVariantList IMYA) 
 {
-	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, IMYA);
+	imit_inf_cbk = IMYA;
+	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_INF_CBK()

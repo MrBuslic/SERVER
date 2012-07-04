@@ -165,6 +165,10 @@ public:
 	{
 		imit_inf_schbk  = inf;
 	}
+	void set_test_imit_inf_cbk(QVariantList inf)
+	{
+		imit_inf_cbk = inf;
+	}
 #endif
 public:
 	MApplication(QObject *parent = 0);

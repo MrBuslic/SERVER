@@ -18,19 +18,20 @@ static void SetCodecs()
 QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
 {
     SetCodecs();
+
     QMap<QString, QList<int> > ret;
     ret.insert("ПИ15", QList<int>() \
-        << 3136 << 2396 << 2    << 3134 << 68   << 2324 << 2    << 3134 << 4  << 64   
-        << 1    << 3135 << 3    << 2393 << 1    << 3135 << 2394 << 1 << 561   << 128 
-        << 1    << 3135 << 9    << 1    << 0x40 << 0x10);
+		<< 3136 << 2396 << 2	<< 3134 << 69	<< 2324	<< 2	<< 3135	<< 5  << 64
+		<< 1	<< 3135	<< 3	<< 2393	<< 1	<< 3135	<< 2394	<< 1	<< 71 << 128
+		<< 1	<< 3135	<< 4	<< 1	<< 0x40	<< 0x10);
     ret.insert("ВТФ", QList<int>() \
-        << 16   << 592  << 2    << 4    << 67   << 565  << 2    << 14   << 4  << 584 
-        << 1    << 15   << 3    << 588  << 1    << 15   << 590  << 1    << 71 << 128 
-        << 1    << 1    << 263  << 32   << 0x97 << 0xEA);
+		<< 16	<< 592	<< 2	<< 4	<< 68	<< 565	<< 2	<< 14	<< 4  << 584 
+		<< 1	<< 15	<< 3	<< 589  << 1	<< 15	<< 590	<< 1	<< 71 << 128
+		<< 1	<< 1	<< 263	<< 32	<< 0x97 << 0xEA);
     ret.insert("ПИ8", QList<int>() \
-        << 6    << 636  << 2    << 4    << 67   << 565  << 2    << 4    << 3  << 64 
-        << 1    << 5    << 3    << 633  << 1    << 5    << 634  << 1    << 71 << 128 
-        << 1    << 1    << 263  << 32   << 0x1A << 0xAD);
+		<< 6	<< 636  << 2	<< 4	<< 68	<< 565  << 2	<< 4	<< 4  << 64 
+		<< 1	<< 5	<< 3	<< 633	<< 1	<< 5	<< 634	<< 1	<< 71 << 128 
+		<< 1	<< 1	<< 263	<< 32	<< 0x1A << 0xAD);
     ret.insert("ПИ8_БРТК", ret["ПИ8"]);
     return ret;
 })();
@@ -41,10 +42,10 @@ MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> M
     SetCodecs();
     MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
     //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
-    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x40, 0x6000, 0x34d3, 0x01f8);
-    ret["ПИ8"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x050b, 0x196e);
-    ret["ПИ8_БРТК"] = MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_50, 0x70, 0x1b00, 0x050b, 0x196e);
-    ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x70, 0x1b00, 0x0021, 0x10dd);
+    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0F, 0x6000, 0x34d3, 0x01f8);
+    ret["ПИ8"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x050b, 0x196e);
+    ret["ПИ8_БРТК"] = MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x050b, 0x196e);
+    ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x0021, 0x10dd);
     return ret;
 })();
 
