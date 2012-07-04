@@ -12,6 +12,9 @@ ADD_KPA_COMPONENTS(Server PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD
 
 SET(SOURCES TestCases.hpp tests_mkprm.hpp tests_power.hpp tests_vnekadr_inf.hpp)
 
+SET(GEN_SOURCES common.cpp asn_server.cpp)
+SET(GEN_HEADERS common.h asn_server.h)
+
 qt4_wrap_cpp (MOC_SOURCES ${KPA_COMPONENTS_SOURCES} ${SOURCES})
 
 include_directories(${KPA_COMPONENTS_INCLUDE})
@@ -39,3 +42,15 @@ target_link_libraries(test_app ${QT_LIBRARIES} ${QT_QTTEST_LIBRARY} ${Boost_LIBR
 											 					unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unads128_32.lib unms_32.lib 
 											 					BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib
 											 					cbk_pkodll.lib CBKFlash.lib unrbstd_32.lib)
+											 					
+set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
+
+add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h)
+
+set_source_files_properties(asn_server.h asn_server.cpp PROPERTIES GENERATED TRUE)
+
+add_custom_command(OUTPUT ${COMMON_PR_DIR}\\asn_server.cpp ${COMMON_PR_DIR}\\asn_server.h
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.cpp 		${COMMON_PR_DIR}\\asn_server.cpp
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h)											 					
