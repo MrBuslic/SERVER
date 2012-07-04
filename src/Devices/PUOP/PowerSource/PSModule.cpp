@@ -13,6 +13,7 @@ PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDe
 	ps_socket.connectToHost(addr,port);
 	if (!ps_socket.waitForConnected(5000))
 		throw PS_Err(QString("источник питания: ошибка соединения %1").arg(ps_socket.error()).toUtf8(), ps_socket.error());
+	ps_socket.readAll();
 }
 
 void PSModuleDevice::PS_ON()

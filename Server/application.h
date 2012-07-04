@@ -92,6 +92,7 @@ enum ERROR_CODES
 
 #include "table.h"
 #include "kiak_table.h"
+#include <qaxbindable>
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -104,7 +105,7 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public Operatory_upravleniya_sredstvami_MKPA, public Operatory_upravleniya_ustrojstvami_BKUPI, public Operatory_kontrolya_kadrovoj_informacii,
+class MApplication : public QObject, public QAxBindable, public Operatory_upravleniya_sredstvami_MKPA, public Operatory_upravleniya_ustrojstvami_BKUPI, public Operatory_kontrolya_kadrovoj_informacii,
 	 public Operatory_kontrolya_vnekadrovoj_informacii, public Operatory_upravleniya_pitaniem_BKUPI, public Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E, 
 	 public Operatory_vydachi_komand_po_MKO, public Operatory_vydachi_texnologicheskix_komand_i_signalov, public Operatory_imitacii_informacii, 
 	 public Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema, public Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA,

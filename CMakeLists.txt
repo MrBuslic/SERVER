@@ -16,7 +16,7 @@ find_package (Boost 1.47.0 REQUIRED)
 
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBKTPO-VK/CBKFlash)
 
-find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
+find_package (Qt4 COMPONENTS QtCore QtGui QAxServer qttest REQUIRED)
 include (${QT_USE_FILE})
 
 include ("recurse_source_find.txt")

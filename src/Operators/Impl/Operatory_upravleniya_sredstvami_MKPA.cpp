@@ -294,49 +294,55 @@ int MApplication::MKPA_KSH(int NOM)//+
 
 int MApplication::MKPA_OU(int NOM)//+
 {
-
-	MDSModule* mds_handler;
 	try
 	{
-		mds_handler = &getModuleReference<MDSModule>();
-	}
-	catch(std::exception& err)
-	{
-		if (!ask_user("ЦБК включен?"))
-			return LOGIC_ERROR;
-	}
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	
-		if((*tmp_handler)->hasTPOConnected(CHANNELS(NOM)))
+		MDSModule* mds_handler;
+		try
 		{
-			toProtocol(tr("Перевод не требуется"));
-			return SUCCESS;
+			mds_handler = &getModuleReference<MDSModule>();
 		}
-
-		CBKModule& cbk_handler = getModuleReference<CBKModule>();
-		if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) == 0xFE) )
+		catch(std::exception& err)
 		{
-			//toProtocol(QString("%1 %2").arg(mds_handler->GetTelemetry(0xFF)).arg(mds_handler->GetTelemetry(0xFE)));
-			if (!ask_user("ЦБК выключен. Продолжить переключение режима?"))
+			if (!ask_user("ЦБК включен?"))
 				return LOGIC_ERROR;
 		}
+		try
+		{
+			OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	
+			if((*tmp_handler)->hasTPOConnected(CHANNELS(NOM)))
+			{
+				toProtocol(tr("Перевод не требуется"));
+				return SUCCESS;
+			}
 
-		(*tmp_handler)->ForceAbonent(CHANNELS(NOM));
+			CBKModule& cbk_handler = getModuleReference<CBKModule>();
+			if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) == 0xFE) )
+			{
+				//toProtocol(QString("%1 %2").arg(mds_handler->GetTelemetry(0xFF)).arg(mds_handler->GetTelemetry(0xFE)));
+				if (!ask_user("ЦБК выключен. Продолжить переключение режима?"))
+					return LOGIC_ERROR;
+			}
 
-		QString stat = QString("МКО/МКО-%1").arg(NOM);
-		toProtocol(stat + " ОУ");
-		changeStatusFunc(stat, "ОУ");
-		tmp_handler.status[stat] = "ОУ";
+			(*tmp_handler)->ForceAbonent(CHANNELS(NOM));
+
+			QString stat = QString("МКО/МКО-%1").arg(NOM);
+			toProtocol(stat + " ОУ");
+			changeStatusFunc(stat, "ОУ");
+			tmp_handler.status[stat] = "ОУ";
+		}
+		catch(std::exception& err)
+		{
+			toProtocol(QString("Ошибка установки режима ОУ %1").arg(err.what()).toLocal8Bit());
+			changeStatusFunc("МКО-"+QString::number(NOM), "ОШИБКА");
+			return DRIVER_ERROR;
+		}
 	}
-	catch(std::exception& err)
+	catch(...)
 	{
-		toProtocol(QString("Ошибка установки режима ОУ %1").arg(err.what()).toLocal8Bit());
-		changeStatusFunc("МКО-"+QString::number(NOM), "ОШИБКА");
-		return DRIVER_ERROR;
+		this->reportError(2, "сервер1", "МКО_ОУ", "ошибка");
 	}
-
 	return SUCCESS;
 }
 

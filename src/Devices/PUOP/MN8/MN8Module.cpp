@@ -126,7 +126,7 @@ void MN8ModuleDevice::start_measuring()
 	stat = unmn8i_start(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
-	timeout_timer.start(1000);
+	timeout_timer.start(2000);
 }
 void MN8ModuleDevice::stop_measuring()
 {

@@ -161,7 +161,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	SErrorLog::Instance().flush();
 	keepAliveTimer.setInterval(1000);
 	connect(&keepAliveTimer, SIGNAL(timeout()), this, SLOT(keepAliveTimerSlot()));
-	keepAliveTimer.start();
+	//keepAliveTimer.start();
 }
 
 void MApplication::connect_to_monitor(OMNIBUSModule* omni)

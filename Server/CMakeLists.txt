@@ -8,7 +8,7 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-find_package (Qt4 COMPONENTS QtNetwork QAxContainer QAxServer REQUIRED)
+find_package (Qt4 COMPONENTS QtNetwork QAxContainer QAxServer qttest REQUIRED)
 include (${QT_USE_FILE})
 
 SET(SERV_SOURCES ../main.cpp ../application.cpp ../STUFFModule.cpp)
