@@ -336,6 +336,10 @@ private:
 	//функция для контроля стыковки бкупи
 	int check_arr(QList<int> arr);
 public slots:
+	bool is_alive()
+	{
+		return true;
+	}
 	/**
 	 *	\brief Получение временной метки
 	 *
