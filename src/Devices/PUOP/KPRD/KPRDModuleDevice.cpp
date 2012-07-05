@@ -53,9 +53,9 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 {
 	int power_step = incr?1:-1;
 	cur_kprd_power = start_power;
-	for (int k = 0; k < 5000; k++)//циклограмма мощности
+	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
-		if (!(k%200))//на каждом 200-м такте
+		if (!(k%100))//на каждом 200-м такте
 		{
 			cur_kprd_power += power_step;
 			CHAN_LIST chan_list;
@@ -73,7 +73,8 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			kpi_din_group.set_channels(chan_list);
 		}
 	}
-	int n=2245;//начало кпи последовательности
+	const int kpi_n = 2245;//начало кпи последовательности
+	int n=kpi_n;
 	for (int i=0; i<16; i++)
 	{
 		for (int j=0; j<8; j++)
@@ -82,8 +83,12 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			std::bitset<8> val = (kpi_arr[i]);
 			chan_list.push_back(make_isk(val[j], i, j));
 
-			kpi_din_group.add_channels(chan_list, KPI_P, KPI_1, n++);
-			kpi_din_group.add_channels(CHAN_LIST() << KPI_P, KPI_P, KPI_1, n++);
+			kpi_group.set_channels(chan_list, n);
+			kpi_din_group.add_channels_mask(kpi_group.get_data()[n-kpi_n]&kpi_group.get_mask()[0], n);//слепляем мощность и кпи
+			n++;
+			kpi_group.set_channels(CHAN_LIST() << KPI_P, n);
+			kpi_din_group.add_channels_mask(kpi_group.get_data()[n-kpi_n]&kpi_group.get_mask()[0], n);
+			n++;
 		}
 	}
 }

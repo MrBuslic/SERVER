@@ -17,17 +17,26 @@ typedef boost::shared_array<WORD> ADS_FRAME;
 typedef boost::shared_array<BYTE> ADS_SHORT_FRAME;
 typedef QList<ADS_FRAME> ADS_VECT;
 
+/*!
+* /class ADSReader
+* /brief Чтение АДС-128
+* Класс для чтения информации с АДС-128 в отдельном потоке
+*/
 class ADSReader : public QThread
 {
 	Q_OBJECT
 public:
 	ADSReader(ADS_VECT* _vect, ViSession _handler) : ads_vect(_vect), user_halted(false), error_flag(false), handler(_handler) {}
+	///Запуск чтения
 	void run();
+	///Останов
 	void stop();
+	///Получение признака ошибки во время чтения
 	bool get_err_flag()
 	{
 		return error_flag;
 	}
+	///Получение текста ошибки
 	QString get_err_msg()
 	{
 		return err_msg;
@@ -79,6 +88,7 @@ public:
 	{
 		return handler;
 	}
+	///Получение списка ошибок, возникших при анализе сигналов АДС
 	QStringList get_err_list()
 	{
 		return err_list;
@@ -89,7 +99,9 @@ public slots:
 		time_ended = true;
 	}
 private:
+	///проверка на установившийся сигнал (при этом оба бита имеют одинаковое значение)
 	bool equal(WORD chan, int i);
+	///проверка на изменение значения, по сравнению с 0-м кадром
 	bool equal(WORD chan1, WORD chan2, int i);
 	ViRsrc addr;
 	bool time_ended;
