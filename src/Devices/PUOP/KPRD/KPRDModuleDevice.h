@@ -132,7 +132,7 @@ public:
 	void set_kprd_power(int _power);
 	
 	void vch_sync(QString com_chan_mnem);
-	void vch_autosync(QString com_chan_mnem);
+	void vch_autosync(QString com_chan_mnem, int k);
 	void vch_message(unsigned char* msg);
 	void vch_kpi1(unsigned int _word, bool _si);
 	void vch_kpi2(unsigned int _word, int mkpi2);

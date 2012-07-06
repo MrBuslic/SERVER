@@ -110,7 +110,7 @@ public:
 		(**this)->kpi.nk = _nk;
 	}
 	bool vch_sync(QString com_chan_mnem);
-	bool vch_autosync(QString com_chan_mnem);
+	bool vch_autosync(QString com_chan_mnem, int k);
 	void send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK);
 	bool vch_kpi1(unsigned int _word, bool _si);
 	bool vch_kpi2(unsigned int _word, int mkpi2);

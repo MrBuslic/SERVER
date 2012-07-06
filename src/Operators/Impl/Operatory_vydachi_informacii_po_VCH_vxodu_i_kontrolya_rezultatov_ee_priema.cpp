@@ -218,12 +218,12 @@ int MApplication::USTANOVIT_NK_KPI(int NK)
 	}
 }
 
-int MApplication::AVTO_SINXR(QString PK)
+int MApplication::AVTO_SINXR(QString PK, int K)
 {
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRDModule>().vch_autosync(PK);
+		res = getModuleReference<KPRDModule>().vch_autosync(PK, K);
 	}
 	catch(std::exception& err)
 	{
@@ -231,6 +231,27 @@ int MApplication::AVTO_SINXR(QString PK)
 		return DRIVER_ERROR;
 	}
 	return res?SUCCESS:LOGIC_ERROR;
+}
+/**
+ * \brief Оператор установки режима командного канала ПК1
+
+ *
+
+ */
+int MApplication::USTANOVIT_PK1()
+{
+	return AVTO_SINXR("ПК1",1);
+}
+/**
+ * \brief Оператор установки режима командного канала ПК2
+
+ *
+\param К - признак использования информации с 14 Р732 
+
+ */
+int MApplication::USTANOVIT_PK2(int K)
+{
+	return AVTO_SINXR("ПК2",K);
 }
 
 /**

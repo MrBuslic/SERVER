@@ -922,3 +922,7 @@ int MApplication::KONTROL_KFK(int N, int M)
 	return res;
 }
 
+int MApplication::KONTROL_SHI(int N, QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}

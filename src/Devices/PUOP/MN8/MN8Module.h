@@ -23,6 +23,7 @@ public:
 	MN8ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), voltage_level(22)
 	{
 		init();
+		connect(&timeout_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 	}
 	~MN8ModuleDevice()
 	{

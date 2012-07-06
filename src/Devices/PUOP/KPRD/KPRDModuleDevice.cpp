@@ -197,11 +197,11 @@ void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 	vch_message(kpi.sync);
 }
 
-void KPRDModuleDevice::vch_autosync(QString com_chan_mnem)
+void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
 {
 	int res = 0;
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
-	if((res = AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, 1/*проверка квитанций*/)) != 5)
+	if((res = AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, k)) != 5)
 		throw std::exception(QString("Ошибка автосинхронизации %1").arg(res).toLocal8Bit());
 
 	kpi.nk = 3;
