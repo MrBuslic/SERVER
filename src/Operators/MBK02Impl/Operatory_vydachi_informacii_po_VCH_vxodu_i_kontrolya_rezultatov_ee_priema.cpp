@@ -348,6 +348,8 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 	}
 	catch(std::exception& err)
 	{
+		if ((SOB == "ОТС") && ( !strcmp(err.what(), "ПУПС не получен")))
+			return SUCCESS;
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
@@ -366,7 +368,10 @@ int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 	bool res = false;
 	try
 	{
-		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, KPI != "КПИ1");
+		if (KPI == "КПИ1")
+			getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0/*без искажений*/);
+		else
+			getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1/*КС*/);
 		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_kpi_code(SOB));
 	}
 	catch(std::exception& err)
@@ -392,7 +397,9 @@ int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
 	{
 		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
-		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
+		int res_pups = getModuleReference<KPRDModule>().getPUPS();
+		toProtocol(QString("Получен ПУПС: ").arg(res_pups));
+		res = (res_pups == pups_code);
 	}
 	catch(std::exception& err)
 	{

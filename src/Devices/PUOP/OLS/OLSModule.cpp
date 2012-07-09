@@ -156,8 +156,8 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
 	SErrorLog::Instance().writeln("ols output");
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
-	for (int i =0 ; i< tmp_periods; i++)
-		SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
+	//for (int i =0 ; i< tmp_periods; i++)
+	//	SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
 	SErrorLog::Instance().writeln("=============================================================");
 	int stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
@@ -274,7 +274,8 @@ void OLSModuleDevice::gsch_init()
 	ViUInt32 cycles_form[1]={1};
 	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
-
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
 	form_sost tmp_sost;
 	tmp_sost.data[0] = 0x00000000;
 	tmp_sost.data[1] = 0x00000000;

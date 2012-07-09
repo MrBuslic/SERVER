@@ -10,7 +10,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
 										freq_group	 (FREQ_P_CLOCK,	    FREQ_1_ENABLE,	54,   true),
 										kpi_group	 (KPI_P,			KPI_R,			256,  false),
-										kpi_din_group(KPI_P,			ATTEN_2_32,		5000, true)
+										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true)
 {
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
