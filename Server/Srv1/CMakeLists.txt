@@ -19,6 +19,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp1.idl /tlb ${COMMON_BIN_DIR}\\comapp1.tlb
 									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp1.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.tlb /Y)
+set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/EHa" )
 
 set_source_files_properties(../common.h ../common.cpp PROPERTIES GENERATED TRUE)
 
