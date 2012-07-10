@@ -42,7 +42,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 		}
 		//toLog(QString(i->msg.c_str()));
 		QVariantList tmp_list;
-		tmp_list << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words);
+		tmp_list << i->receive << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words);
 		timer_msg_list.push_back(tmp_list);
 		//timer_msg_list.push_back("MEssage!");
 	}
