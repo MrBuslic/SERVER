@@ -15,7 +15,7 @@ class OMNIBUS_INTERFACE;
 
 struct OMNI_msg
 {
-	OMNI_msg(): chan(0), cwd(0), swd(0xFF) {}
+	OMNI_msg(): chan(0), receive(false), cwd(0), swd(0xFF) {}
 
 	int get_addr()
 	{
@@ -33,6 +33,7 @@ struct OMNI_msg
 	}
 
 	int chan;
+	bool receive;
 	unsigned short cwd;
 	int swd;
 	std::string msg;

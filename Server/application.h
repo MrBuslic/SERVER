@@ -527,6 +527,7 @@ public slots:
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1) override;
 	int KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1) override;
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1) override;
+	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1) override;
 	int KONTROL_BS_RX120() override;
 	int KONTROL_PIROPATRONOV(int SPP, int SIZ) override;
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY) override;

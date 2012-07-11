@@ -389,7 +389,9 @@ public slots:
 	int USTANOVIT_NVS_SINXR(int NVS) override;
 	int USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5) override;
 	int USTANOVIT_NK_KPI(int NK) override;
-	int AVTO_SINXR(QString PK) override;
+	int AVTO_SINXR(QString PK, int K) override;
+	int USTANOVIT_PK1() override;
+	int USTANOVIT_PK2(int K) override;
 	int PEREDAT_PK1() override;
 	int PEREDAT_PK2() override;
 	int KONTROL_KPI1(int KPI, int SI) override;

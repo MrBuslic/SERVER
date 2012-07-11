@@ -30,8 +30,7 @@ HWModule& KPRMModule::CreateDep(QString dep_name, QString dev_name, boost::share
 {
 	switchDevice(dep_name);
 	(**this)->set_Adr(dev_name, _dev);
-	if(!dev_name.compare("КПРМ"))
-		(**this)->init();
+	(**this)->init();
 	return *this;
 }
 
@@ -48,7 +47,8 @@ KPRMModuleDevice::KPRMModuleDevice(ViRsrc _addr): HWDevice(),
 
 void KPRMModuleDevice::init()
 {
-	wanted_device<OLSModuleDevice>("ОЛС")->kprm_init(LIT_FREQ);
+	ols()->kprm_init(LIT_FREQ*1e-6);
+	ols()->set_mask(ant_group.get_mask()[0] | rezh_group.get_mask()[0] | freq_group.get_mask()[0]);
 }
 
 

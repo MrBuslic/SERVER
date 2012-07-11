@@ -107,7 +107,7 @@ public:
 private:
 	void wait_ready();
 	void wait_sended();
-	void wait_received();
+	void wait_received(int count);
 	VERY_LONG mask;
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);

@@ -18,8 +18,7 @@ HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::share
 {
 	switchDevice(dep_name);
 	(**this)->set_Adr(dev_name, _dev);
-	if(!dev_name.compare("ГСЧ"))
-		(**this)->init();
+	(**this)->init();
 	return *this;
 }
 
@@ -31,7 +30,8 @@ GSCHModuleDevice::GSCHModuleDevice(ViRsrc _addr): HWDevice(),
 
 void GSCHModuleDevice::init()
 {
-	wanted_device<OLSModuleDevice>("ОЛС")->gsch_init();
+	ols()->gsch_init();
+	ols()->set_mask(upi_group.get_mask()[0]);
 }
 
 void GSCHModuleDevice::format_message(const char* msg, int err_code)
@@ -47,11 +47,12 @@ bool GSCHModuleDevice::check_gsch(int chan)
 	boost::shared_ptr<OLSModuleDevice>  ols_handler = wanted_device<OLSModuleDevice>("ОЛС");
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
 	ols_handler->set_channels(upi_group);
-	BYTE* arr = new BYTE[TICK_COUNT*4*4];
+	int tick_count = 10;
+	BYTE* arr = new BYTE[tick_count*4*4];
 	for (int i=0; i<4; i++)
 	{
-		BYTE* tmp_arr = ols_handler->read_channels(TICK_COUNT);
-		std::copy(tmp_arr, tmp_arr+TICK_COUNT, arr+i*TICK_COUNT*4);
+		BYTE* tmp_arr = ols_handler->read_channels(tick_count);
+		std::copy(tmp_arr, tmp_arr+tick_count, arr+i*tick_count*4);
 		delete[] tmp_arr;
 	}
 

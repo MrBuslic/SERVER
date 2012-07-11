@@ -42,6 +42,10 @@ public:
 	 */
 	void format_message(const char* msg, int err_code);
 	bool check_gsch(int chan);
+	boost::shared_ptr<OLSModuleDevice> ols()
+	{
+		return wanted_device<OLSModuleDevice>("ОЛС");
+	}
 private:
 	///Связь с модулем
 	friend class GSCHModule;
