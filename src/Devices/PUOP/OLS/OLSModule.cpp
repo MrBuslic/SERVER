@@ -157,7 +157,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
 	if (tmp_periods ==1)
-		SSignalClass::Instance().toLog(QString("данные %1 маска %2").arg(chan_group.get_data()[0], 32, QChar('0')).arg(mask_flag?(chan_group.get_mask()[0]):(tmp_mask.get()[0]), 32, QChar('0')));
+		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2").arg(chan_group.get_data()[0], 32, 16, QChar('0')).arg(mask_flag?(chan_group.get_mask()[0]):(tmp_mask.get()[0]), 32, 16, QChar('0')));
 	//for (int i =0 ; i< tmp_periods; i++)
 	//	SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
@@ -244,10 +244,8 @@ void OLSModuleDevice::kprd_init(float _freq)
 void OLSModuleDevice::gsch_init()
 {
 
-	int stat = unols_synhro_gener(handler, REGISTER|GENERATOR, 0, 1, 0, 30e-3); //регистрация внешний фронт авто ...
+	int stat = unols_synhro_gener(handler, REGISTER|GENERATOR, 1, 1, 0, 0); //регистрация внешний фронт авто ...
 	throw_error(stat);
-
-	set_ols_freq(500*1e-6);
 
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
 	throw_error(stat);
@@ -362,10 +360,8 @@ float OLSModuleDevice::get_ols_freq()
 	throw_error(stat);
 	return T;
 }
-BYTE* OLSModuleDevice::read_channels(int count)
+void OLSModuleDevice::read_channels(int count, BYTE* tmp_arr)
 {
-	BYTE* tmp_arr = new BYTE[count*4];
-
 	ViUInt32 periods_form[1];
 	periods_form[0] = count;
 	ViUInt32 cycles_form[1]={1};
@@ -382,7 +378,6 @@ BYTE* OLSModuleDevice::read_channels(int count)
 	wait_received(count);
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);
-	return tmp_arr;
 }
 
 DWORD* OLSModuleDevice::read_data(int count)

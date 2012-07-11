@@ -1680,11 +1680,9 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 		if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
 			throw std::logic_error("Ошибка выдачи команды СПО УПИ. НЕ НОРМА");
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		
 		//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП приняти информации и контроль принятой информации//
 		GSCHModule& gsch_module = getModuleReference<GSCHModule>();
 		bool gsch_res = (*gsch_module)->check_gsch(NK);
-		
 		toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 		if(!gsch_res)
 			throw std::logic_error("Статистический контроль ГСЧ НЕ НОРМА");
@@ -1693,7 +1691,6 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 		if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 1 << 0 ) ) != SUCCESS)
 			throw std::logic_error("Ошибка отмены блокировки");
 		toProtocol("Разблокировка каналов ГСЧ НОРМА");
-
 		
 	}
 	catch(std::logic_error& err)
