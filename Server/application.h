@@ -668,7 +668,7 @@ public slots:
 	int VYKLYUCHIT_KPRD_KPRM() override;
 
 /////////////////////////////////////////////////////////
-private slots:
+public slots:
 	void ExecuteASNCmd(int cmd, QString str)
 	{
 		switch(cmd)
@@ -716,11 +716,13 @@ private slots:
 			case 110://включить имитатор
 			{
 				//Выдать сигнал клиенту
+				this->ask_user("Включите имитатор");
 				break;
 			}
 			case 111://выключить имитатор
 			{
 				//Выдать сигнал клиенту
+				this->ask_user("Выключите имитатор");
 				break;
 			}
 			case 112://включить защиту по основной шине
@@ -733,9 +735,10 @@ private slots:
 				VYDAT_KU_S("ХЗАЩ-03", "Р");
 				break;
 			}
-			case 116:
+			case 116://изменить уровень
 			{
 				//Выдать сигнал клиенту
+				this->ask_user("Измените уровень");
 				break;
 			}
 			default:

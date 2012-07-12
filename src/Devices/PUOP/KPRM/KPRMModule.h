@@ -99,7 +99,7 @@ private:
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<KPRMModule>;
 	QMap<QString, OLS3_CHANNELS> vhod_ant;
-	QMap<QString, OLS3_CHANNELS> rezh_arr;
+	QMap<QString, CHAN_LIST> rezh_arr;
 public:
 	/**
 	 *  \brief Самотестирование

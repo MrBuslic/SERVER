@@ -76,7 +76,7 @@ int MApplication::USTANOVIT_KPRM_PI15()
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRMModule>().toggle_ant("ПИ15");
+		res = getModuleReference<KPRMModule>().toggle_rezh("ПИ15");
 	}
 	catch(std::exception& err)
 	{
@@ -90,7 +90,7 @@ int MApplication::USTANOVIT_KPRM_VTF()
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRMModule>().toggle_ant("ВТФ");
+		res = getModuleReference<KPRMModule>().toggle_rezh("ВТФ");
 	}
 	catch(std::exception& err)
 	{
@@ -104,7 +104,7 @@ int MApplication::USTANOVIT_KPRM_PI8(int FM, int PSP)
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRMModule>().toggle_ant(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
+		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
 	}
 	catch(std::exception& err)
 	{
@@ -118,7 +118,7 @@ int MApplication::USTANOVIT_KPRM_IM()
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRMModule>().toggle_ant("ИМ");
+		res = getModuleReference<KPRMModule>().toggle_rezh("ИМ");
 	}
 	catch(std::exception& err)
 	{
@@ -137,11 +137,11 @@ int MApplication::USTANOVIT_KPRM_IM()
 int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
 {
 	/////////////////////////////////
-	int ZERO_LIT = 0x4319DE;  ///////
-	int STEP_LIT = 0x28;      ///////
-	int REZH_DEV = 0x307;     ///////
+	const int ZERO_LIT = 0x4319DE;  ///////
+	const int STEP_LIT = 0x28;      ///////
+	const int REZH_DEV = 0x6EE;     ///////
 	/////////////////////////////////
-	int code_0 = ZERO_LIT - (NOMER-1) * STEP_LIT - REZHIM*REZH_DEV;
+	int code_0 = ZERO_LIT - NOMER * STEP_LIT - REZHIM*REZH_DEV;
 	if ((NOMER == 1) || (NOMER == 8))
 		code_0 -= 0x014;
 	try

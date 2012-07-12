@@ -200,7 +200,11 @@ void OMNIBUSModule::ExecuteCmd(F func, int A, bool tpo)//+
 void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_)
 {
 	OMNI_COMMAND::const_iterator cmd = commands.find(IMYA);
-	CHANNELS chan = (**this)->getSelectedChannel();
+	CHANNELS chan;
+	if (IMYA.startsWith("АБ"))
+		chan = (**this)->getSourceChannel();
+	else
+		chan = (**this)->getSelectedChannel();
 	if(cmd == commands.end())//если команда не найдена, то это скорее всего Ф4
 	{
 		QString tmp(IMYA);

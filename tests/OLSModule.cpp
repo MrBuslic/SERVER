@@ -166,16 +166,13 @@ float OLSModuleDevice::get_ols_freq()
 	return pulse_period/1e-6;
 }
 
-BYTE* OLSModuleDevice::read_channels(int count)
+void OLSModuleDevice::read_channels(int count, BYTE* arr)
 {
-	BYTE* arr = new BYTE[count * 4];
-
 	if(gen_normal_vals)
 		for(int i = 0; i < (count * 4 / normal_vals_count); ++i)
 			std::copy(normal_vals, normal_vals + normal_vals_count, arr + i * normal_vals_count);
 	else
 		std::fill(arr, arr + count * 4, 0);
-	return arr;
 }
 
 void Chan_group::set_channels(const QList<int>& chan_list, int n)

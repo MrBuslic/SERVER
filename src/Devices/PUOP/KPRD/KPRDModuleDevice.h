@@ -28,7 +28,7 @@ enum OLS2_SPEED
 	VERY_LOW  = 1500,
 	LOW       = 1290,
 	MID       = 1000,
-	FAST      = 690,
+	FAST      = 710,
 	VERY_FAST = 500,
 	LIT       = 50
 };

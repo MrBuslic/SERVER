@@ -56,6 +56,7 @@ int MApplication::VYKLYUCHIT_NI()
 		lka_handler.switchDevice("ЛКА 14Р733");
 		(*lka_handler)->power_off();
 		getModuleReference<STUFFModule>().rbsh_off();
+		ps_handler.PS_OFF();
 	}
 	catch(std::exception& err)
 	{

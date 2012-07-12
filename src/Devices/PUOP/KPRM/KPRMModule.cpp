@@ -9,17 +9,17 @@ KPRMModule::KPRMModule()
 	vhod_ant["МНА_плюс_У"] = MNA_PLUS_U;
 	vhod_ant["ОНА"] = ONA;
 	
-	rezh_arr["ПИ15"] =  (OLS3_CHANNELS)(PI15 | PSP1 | PSP2);
-	rezh_arr["ВТФ"] = (OLS3_CHANNELS)(VTF | PSP1 | PSP2);
-	rezh_arr["ПИ8_1_1"] = (OLS3_CHANNELS)(FM1 | PSP1 | PSP2);
-	rezh_arr["ПИ8_1_2"] = (OLS3_CHANNELS)(FM1 | PSP2);
-	rezh_arr["ПИ8_1_3"] = (OLS3_CHANNELS)(FM1 | PSP1);
-	rezh_arr["ПИ8_1_4"] = (OLS3_CHANNELS)(FM1);
-	rezh_arr["ПИ8_2_1"] = (OLS3_CHANNELS)(FM2 | PSP1 | PSP2);
-	rezh_arr["ПИ8_2_2"] = (OLS3_CHANNELS)(FM2 | PSP2);
-	rezh_arr["ПИ8_2_3"] = (OLS3_CHANNELS)(FM2 | PSP1);
-	rezh_arr["ПИ8_2_4"] = (OLS3_CHANNELS)(FM2);
-	rezh_arr["ИМ"] = (OLS3_CHANNELS)(IM | PSP1 | PSP2);
+	rezh_arr["ПИ15"] =  CHAN_LIST() << PI15 << PSP1 << PSP2;
+	rezh_arr["ВТФ"] = CHAN_LIST() << VTF << PSP1 << PSP2;
+	rezh_arr["ПИ8_1_1"] = CHAN_LIST() << FM1 << PSP1 << PSP2;
+	rezh_arr["ПИ8_1_2"] = CHAN_LIST() << FM1 << PSP2;
+	rezh_arr["ПИ8_1_3"] = CHAN_LIST() << FM1 << PSP1;
+	rezh_arr["ПИ8_1_4"] = CHAN_LIST() << FM1;
+	rezh_arr["ПИ8_2_1"] = CHAN_LIST() << FM2 << PSP1 << PSP2;
+	rezh_arr["ПИ8_2_2"] = CHAN_LIST() << FM2 << PSP2;
+	rezh_arr["ПИ8_2_3"] = CHAN_LIST() << FM2 << PSP1;
+	rezh_arr["ПИ8_2_4"] = CHAN_LIST() << FM2;
+	rezh_arr["ИМ"] = CHAN_LIST() << IM << PSP1 << PSP2;
 }
 
 bool KPRMModule::selfTest(const QString& device)
@@ -36,7 +36,7 @@ HWModule& KPRMModule::CreateDep(QString dep_name, QString dev_name, boost::share
 
 KPRMModuleDevice::KPRMModuleDevice(ViRsrc _addr): HWDevice(),
 										ant_group	 (MNA_MINUS_U,	    RES_ANT,		1,		false),
-										freq_group	 (FREQ_CLOCK,	    FREQ_ENABLE,	54,		true),
+										freq_group	 (FREQ_CLOCK,	    FREQ_ENABLE,	50,		true),
 										rezh_group	 (PI15,				RES_REZH,		1,		false)
 {
 	int err = 0;//В каркасе ошибок нету unkprm_init(_addr, 1, 1, &handler);
@@ -61,7 +61,7 @@ bool KPRMModule::toggle_ant(QString ANT)
 bool KPRMModule::toggle_rezh(QString REZH)
 {
 	switchDevice("КПРМ");
-	return (**this)->toggle_rezh(CHAN_LIST() << vhod_ant[REZH]);
+	return (**this)->toggle_rezh(CHAN_LIST() << rezh_arr[REZH]);
 }
 
 bool KPRMModule::set_kprm_freq(int code_0)
@@ -71,39 +71,41 @@ bool KPRMModule::set_kprm_freq(int code_0)
 	return true;
 }
 
+#include <bitset>
 void KPRMModuleDevice::set_kprm_freq(int code_0)
 {
 	int n = 0;
-	for (int i=0; i<26; i++)
+	std::bitset<24> bit_code(code_0);
+	const int max_i = 23;
+	for (int i=0; i<=max_i; i++)
 	{
 		CHAN_LIST chan_list;
 		//коды частот передаются вместе. здесь сборка пакета
-		if(code_0 & (1 << (25-i)))
+		//if(code_0 & (1 << (23-i)))
+		if(bit_code[max_i - i])
 			chan_list.push_back(FREQ_DATA);
 		freq_group.set_channels(chan_list, n);
-		add_channels(freq_group, n);
-		n++;
+		add_channels(freq_group, n++);
 
 		chan_list.push_back(FREQ_CLOCK);
 		freq_group.set_channels(chan_list, n);
-		add_channels(freq_group, n);
-		n++;
+		add_channels(freq_group, n++);
 	}
 
 	CHAN_LIST chan_list;
 	freq_group.set_channels(chan_list, n);
-	add_channels(freq_group, n);
-	n++;
+	add_channels(freq_group, n++);
+
 	chan_list.push_back(FREQ_ENABLE);
 	freq_group.set_channels(chan_list, n);
-	add_channels(freq_group, n);
-	n++;
+	add_channels(freq_group, n++);
+	
 	set_channels(freq_group);
 }
 bool KPRMModuleDevice::toggle_ant(const CHAN_LIST& channels)
 {
 	ant_group.set_channels(channels);
-	add_channels(ant_group);
+	ant_group.add_channels_mask(rezh_group.get_data()[0]&rezh_group.get_mask()[0]);
 	set_channels(ant_group);
 
 	return true;
@@ -111,7 +113,7 @@ bool KPRMModuleDevice::toggle_ant(const CHAN_LIST& channels)
 bool KPRMModuleDevice::toggle_rezh(const CHAN_LIST& channels)
 {
 	rezh_group.set_channels(channels);
-	add_channels(rezh_group);
+	rezh_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0]);
 	set_channels(rezh_group);
 
 	return true;
@@ -120,6 +122,7 @@ void KPRMModuleDevice::add_channels(Chan_group& _group, int n)
 {
 	_group.set_channels_mask(_group.get_data()[n]&_group.get_mask()[n], n);
 	_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
+	_group.add_channels_mask(rezh_group.get_data()[0]&rezh_group.get_mask()[0], n);
 }
 void KPRMModuleDevice::set_channels(const Chan_group& chan_group)
 {

@@ -13,6 +13,11 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
 	{
 		PSModule& ps = getModuleReference<PSModule>();
 		ps.switchDevice("ИП Sorensen XTR 40-21");
+		if (ps.PS_IS_ON())
+		{
+			toProtocol("ИБП уже включен");
+			return SUCCESS;
+		}
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 		ps.PS_SET_VOLT(NAPRYAZHENIE);
 		ps.PS_ON();

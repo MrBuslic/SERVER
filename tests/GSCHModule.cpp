@@ -37,23 +37,22 @@ void GSCHModuleDevice::format_message(const char* msg, int err_code)
 bool GSCHModuleDevice::check_gsch(int chan)
 {
 	bool res = true;
-	boost::shared_ptr<OLSModuleDevice>  ols_handler = wanted_device<OLSModuleDevice>("ОЛС");
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
-	ols_handler->set_channels(upi_group);
-	BYTE* arr = new BYTE[TICK_COUNT * 4 * 4];
-
-	for (int i = 0; i < 4; ++i)
+	ols()->set_channels(upi_group);
+	int tick_count = TICK_COUNT;
+	boost::shared_array<BYTE> arr(new BYTE[tick_count*4*4]);
+	for (int i=0; i<4; i++)
 	{
-		BYTE* tmp_arr = ols_handler->read_channels(TICK_COUNT);
-		std::copy(tmp_arr, tmp_arr + TICK_COUNT, arr + i * TICK_COUNT * 4);
-		delete[] tmp_arr;
+		boost::shared_array<BYTE> tmp_arr(new BYTE[tick_count*4*2]);
+		ols()->read_channels(tick_count, tmp_arr.get());
+		std::copy(tmp_arr.get(), tmp_arr.get()+tick_count*4, arr.get()+i*tick_count*4);
 	}
 
-	res  = (StatCtrl(arr) == 5);
+	res  = (StatCtrl(arr.get()) == 5);
 
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
-	ols_handler->set_channels(upi_group);
-	delete[] arr;
+	ols()->set_channels(upi_group);
+
 	return res;
 }
 
