@@ -1,11 +1,13 @@
 #include "OLSModule.h"
 #include <QTextCodec>
 #include <QDir>
+#include <QApplication>
 #pragma warning (push, 1)
 #include <unols.h>
 #pragma warning (pop)
 ViReal64 OLSModuleDevice::pulse_period = 0.0;
 bool OLSModuleDevice::gen_normal_vals = false;
+bool OLSModuleDevice::received = false;
 BYTE OLSModuleDevice::normal_vals[OLSModuleDevice::normal_vals_count] = {128, 75, 38, 236, 111, 47, 53, 30, 111, 30, 151, 171, 30, 185, 137, 30, 188, 134, 129, 125, 127, 61, 192, 30, 151, 130, 89, 157, 186, 
 	219, 69, 210, 237, 173, 30, 102, 174, 180, 139, 170, 125, 31, 30, 55, 42, 211, 126, 221, 51, 130, 120, 90, 141, 37, 147, 167, 137, 30, 66, 111, 107, 112, 183, 131, 93, 97, 150, 182, 52, 135, 239, 86, 71, 
 	177, 62, 60, 115, 30, 179, 148, 124, 161, 185, 94, 56, 146, 117, 30, 182, 130, 54, 173, 31, 228, 112, 86, 81, 235, 177, 175, 60, 154, 30, 37, 101, 47, 163, 187, 62, 158, 30, 65, 30, 117, 140, 143, 30, 228, 
@@ -166,13 +168,15 @@ float OLSModuleDevice::get_ols_freq()
 	return pulse_period/1e-6;
 }
 
-void OLSModuleDevice::read_channels(int count, BYTE* arr)
+void OLSModuleDevice::read_channels(int count, BYTE* tmp_arr)
 {
+	tmp_arr = new BYTE[count * 4];
+
 	if(gen_normal_vals)
-		for(int i = 0; i < (count * 4 / normal_vals_count); ++i)
-			std::copy(normal_vals, normal_vals + normal_vals_count, arr + i * normal_vals_count);
+		for(int i = 0, end = (count * 4 / normal_vals_count); i < end; ++i)
+			std::copy(normal_vals, normal_vals + normal_vals_count, tmp_arr + i * normal_vals_count);
 	else
-		std::fill(arr, arr + count * 4, 0);
+		std::fill(tmp_arr, tmp_arr + count * 4, 0xFF);
 }
 
 void Chan_group::set_channels(const QList<int>& chan_list, int n)
@@ -199,6 +203,21 @@ void Chan_group::set_channels_mask(VERY_LONG chans, int n)
 
 }
 
+void OLSModuleDevice::wait_received(int count)
+{
+	int n =0;
+	while (1)
+	{
+		QApplication::processEvents();
+		if (received)
+			return;
+		n++;
+		if (n>(count*1.1))
+			throw std::exception("Данные не были получены");
+		Sleep(30);
+	}
+}
+
 OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice()
 {
 	
@@ -219,3 +238,4 @@ OLSModule::OLSModule()
 	add_dep("КПРМ");
 	add_dep("ГСЧ");
 }
+

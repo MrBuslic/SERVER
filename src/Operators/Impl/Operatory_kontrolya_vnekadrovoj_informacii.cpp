@@ -745,7 +745,6 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 
 int MApplication::KONTROL_ZAPROS(int N) 
 {
-	int res = SUCCESS;
 	try
 	{
 		if (RAZRESHIT_PRERYV(QVariantList() << 8) != SUCCESS)
@@ -753,7 +752,7 @@ int MApplication::KONTROL_ZAPROS(int N)
 			toProtocol("Не удалось установить разрешение прерывания");
 			return LOGIC_ERROR;
 		}
-		res = getModuleReference<FOIModule>().kont_zapros(N);
+		getModuleReference<FOIModule>().kont_zapros(N);
 		if (RAZRESHIT_PRERYV(QVariantList()) != SUCCESS)
 		{
 			toProtocol("Не удалось снять разрешение прерывания");
@@ -766,11 +765,123 @@ int MApplication::KONTROL_ZAPROS(int N)
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
-	return res ? SUCCESS : LOGIC_ERROR;
+	return SUCCESS;
 };
+///В РАЗРАБОТКЕ
+int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T)
+{
+	/*int res = SUCCESS;
+	try
+	{
+		RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
+		if(IMYA_SM == "СМ3")
+			tmp_handler.switchPort(1,4);
+		else
+		{
+			if(IMYA_SM == "СМ4")
+				tmp_handler.switchPort(1,4);
 
-int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T) {return LOGIC_ERROR;}
+			else if(IMYA_SM == "СМ5")
+				tmp_handler.switchPort(1,4);
+		}
+		QString first_line = "основной", second_line = "резервной";
+		OSC5Module::channels cur_chan = OSC5Module::CH_2;
+		if(L == "Р")
+		{
+			first_line = "резервной";
+			second_line = "основной";
+			cur_chan = OSC5Module::CH_1;
+		}
+		///Настройка ОСЦ5
+		OSC5Module& osc_module = getModuleReference<OSC5Module>();
+		/////////////////////////////////Начальные параметры//////////////////////////////////////////
+		ViReal64 dt		= 5e-9; //Период дискретизации
+		ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
+		ViReal64 ev_lvl	= 2.0; //Уровень запускающего события
+		ViReal64 time   = 20e-6; //Время измерения
+		const ViInt32 pulse	= 20e-6 / 5e-9; //Количество регистрируемых отсчетов
+		const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
+		//////////////////////////////////////////////////////////////////////////////////////////////
+		osc_module.setConfig(OSC5Module::CH_BOTH,OSC5Module::ON,input_range,dt,time,delay);
+		osc_module.setConfigTrigger(false, ((L == "Р") ? OSC5Module::CHAN_1 : OSC5Module::CHAN_2), OSC5Module::PULSE_FRONT, ev_lvl);
+		
+		///////////////////////////////////4) Установить инструмент МС/////////////////////////////////
 
+		///////////////////////////////////////////////////////////////////////////////////////////////
+		///////////////////////////////////5)Запустить ОСЦ5////////////////////////////////////////////
+		osc_module.startMeasure();
+		Sleep(5000);
+		if(osc_module.statusReady(cur_chan))
+		{
+			res = LOGIC_ERROR;
+			ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
+			ViReal64 buff[pulse];//Массив результатов измерений
+			osc_module.readWaveform(cur_chan, &t0, &dt, pulse, buff);
+			OSC5Module::par_map ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse); 
+			double pulse_width = ev_calc_values.value(OSC5Module::PULSE_WIDTH).toDouble();
+			double high_lvl = ev_calc_values.value(OSC5Module::HIGH_LEVEL).toDouble();
+			toProtocol(QString("Неожидаемый сигнал на %1 линии %2").arg(second_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
+		}
+		else
+			toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %1").arg(second_line).arg(IMYA_SM));
+		///////////////////////////////////////////////////////////////////////////////////////////////
+		osc_module.stopMeasure();	//6
+		////////////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
+		osc_module.setConfigTrigger(false, ((L == "Р") ? OSC5Module::CHAN_2 : OSC5Module::CHAN_1), OSC5Module::PULSE_FRONT, ev_lvl);
+		///////////////////////////////////////////////////////////////////////////////////////////////
+		unsigned int wait_time = T * 1000;
+		bool osc_ready = false;
+		cur_chan = (L == "Р") ? OSC5Module::CH_2 : OSC5Module::CH_1;
+
+		osc_module.startMeasure(); //9
+
+		while(wait_time > 0)//10
+		{
+			if(osc_ready = osc_module.statusReady(cur_chan))	//11)
+				break;
+			wait_time -= 10;
+		}
+	
+		OSC5Module::par_map ev_calc_values;
+		if(osc_ready)
+		{
+			ViReal64 buff[pulse];
+			ViReal64 t0 = 0; 
+			osc_module.readWaveform(cur_chan, &t0, &dt, pulse, buff);
+			ev_calc_values = osc_module.calculateValues(buff, dt, delay, pulse);
+		}
+		//15)
+		double high_lvl = ev_calc_values.value(OSC5Module::HIGH_LEVEL).toDouble();
+		if((high_lvl  < MIN) && (high_lvl > 5))
+		{
+			toProtocol(QString("Амплитуда %1 НЕ НОРМА").arg(IMYA_SM));
+			res = LOGIC_ERROR;
+		}
+		double front_width = ev_calc_values.value(OSC5Module::PULSE_RT).toDouble();
+		if(front_width > 150e-9)
+		{
+			toProtocol(QString("Фронт %1 НЕ НОРМА").arg(IMYA_SM));
+			res = LOGIC_ERROR;
+		}
+		double tail_width = ev_calc_values.value(OSC5Module::PULSE_FT).toDouble();
+		if(tail_width > 150e-9)
+		{
+			toProtocol(QString("Срез %1 НЕ НОРМА").arg(IMYA_SM));
+			res = LOGIC_ERROR;
+		}
+	
+		if(res == SUCCESS)
+			toProtocol(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM));
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+
+	return res;*/
+	return NOT_IMPLEMENTED;
+}
 int MApplication::check_arr(QList<int> arr)
 {
 	int slovo=0;
@@ -1672,26 +1783,40 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 		_word = _word << 4;
 
 		if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 1 << (_word + (_word << 8) ) ) ) != SUCCESS)
-			throw std::logic_error("Ошибка выдачи команды блокировки ГСЧ. НЕ НОРМА");
-
-		toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
-		//////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
-		if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
-			throw std::logic_error("Ошибка выдачи команды СПО УПИ. НЕ НОРМА");
-		//////////////////////////////////////////////////////////////////////////////////////////////////
-		//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП приняти информации и контроль принятой информации//
-		GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-		bool gsch_res = (*gsch_module)->check_gsch(NK);
-		toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
-		if(!gsch_res)
-			throw std::logic_error("Статистический контроль ГСЧ НЕ НОРМА");
+		{
+			res = LOGIC_ERROR; 
+			toProtocol("Ошибка выдачи команды блокировки ГСЧ.");
+		}
+		if(res == SUCCESS)
+		{
+			toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
+			//////////////////////////////////////////////////////////////////////////////////////////////////
+			////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
+			if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
+			{
+				res = LOGIC_ERROR; 
+				toProtocol("Ошибка выдачи команды СПО УПИ.");
+			}
+			//////////////////////////////////////////////////////////////////////////////////////////////////
+			if(res == SUCCESS)
+			{
+				//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
+				GSCHModule& gsch_module = getModuleReference<GSCHModule>();
+				bool gsch_res = (*gsch_module)->check_gsch(NK);
+				toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
+				if(!gsch_res)
+				{
+					res = LOGIC_ERROR; 
+					toProtocol("Статистический контроль ГСЧ НЕ НОРМА");
+				}
+			}
+		}
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
 		if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 1 << 0 ) ) != SUCCESS)
 			throw std::logic_error("Ошибка отмены блокировки");
+
 		toProtocol("Разблокировка каналов ГСЧ НОРМА");
-		
 	}
 	catch(std::logic_error& err)
 	{
@@ -1707,7 +1832,86 @@ int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 }
 int MApplication::KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1)
 {
-	return NOT_IMPLEMENTED;
+	int res = SUCCESS;
+	try
+	{
+	//////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
+		QVariantList ok_list;
+
+		ok_list << QVariant(QVariantList() << 513 << 0)
+				<< QVariant(QVariantList() << 521 << 0)
+				<< QVariant(QVariantList() << 529 << 0)
+				<< QVariant(QVariantList() << 537 << 0);
+
+		if(KONTROL_OK(ok_list) != SUCCESS)
+			throw std::logic_error("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
+
+		ok_list.clear();
+
+		ok_list << QVariant(QVariantList() << 582 << 1) 
+				<< QVariant(QVariantList() << 598 << 1)
+				<< QVariant(QVariantList() << 614 << 1)
+				<< QVariant(QVariantList() << 630 << 1);
+		
+		if(KONTROL_OK(ok_list) != SUCCESS)
+			throw std::logic_error("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
+		//////////////////////////////////////////////////////////////////////////////////////////////////
+		//////////////////////////////////Блокировка заданных каналов ГСЧ/////////////////////////////////
+		int _word = 0; //слово данных СДблкгсч
+		QString channels_str = "";//Список блокируемых каналов
+		foreach(QVariant val, K1)
+		{
+			_word += 1 << val.toInt();
+			channels_str += val.toString() + ",";
+		}
+		channels_str.chop(1);
+		_word = _word << 4;
+
+		if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 1 << (_word + (_word << 8) ) ) ) != SUCCESS)
+		{
+			res = LOGIC_ERROR; 
+			toProtocol("Ошибка выдачи команды блокировки ГСЧ.");
+		}
+		if(res == SUCCESS)
+		{
+			toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
+			//////////////////////////////////////////////////////////////////////////////////////////////////
+			////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
+			if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
+			{
+				res = LOGIC_ERROR; 
+				toProtocol("Ошибка выдачи команды СПО УПИ.");
+			}
+			//////////////////////////////////////////////////////////////////////////////////////////////////
+			if(res == SUCCESS)
+			{
+				//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
+				GSCHModule& gsch_module = getModuleReference<GSCHModule>();
+				bool high_lvl = (*gsch_module)->check_gsch(NK, 256, false);
+				toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
+				if((high_lvl && NALICHIE) || (!high_lvl && !NALICHIE))
+				{
+					res = LOGIC_ERROR; 
+					QString tmp_str = "";
+					foreach(QVariant tmp_val, K1)
+						tmp_str += tmp_val.toString() + ",";
+					tmp_str.chop(1);
+					toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
+				}
+			}
+		}
+	}
+	catch(std::logic_error& err)
+	{
+		toProtocol(err.what());
+		res = LOGIC_ERROR;
+	}
+	catch(std::exception &err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+	return res;
 }
 int MApplication::KONTROL_BS_RX120() 
 {

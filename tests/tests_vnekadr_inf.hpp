@@ -16,6 +16,82 @@ public:
 		OMNIBUSModuleDevice::err = &omnibus_no_error;
 	}
 private slots:
+	void KONTROL_NALICHIYA_GSCH_test()
+	{
+		int res = 0;
+		qDebug("KONTROL_NALICHIYA_GSCH #1 testing");//Проверка на неправильные ОКи(УПИ 14Р733 выключено или неисправно)
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0021 << 0x0020 << 0x0021 << 0x0020;
+		res = appobject.KONTROL_NALICHIYA_GSCH(0, 1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		qDebug("KONTROL_NALICHIYA_GSCH #2 testing");//Проверка на неправильные ОКи(Не установлен режим РБК)
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0410 << 0x0090 << 0x00e0 << 0x00f0;
+		res = appobject.KONTROL_NALICHIYA_GSCH(0, 1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_NALICHIYA_GSCH #3 testing");//Проверка на ошибку(не все биты равны 1 и не наличие )
+		OLSModuleDevice::gen_normal_vals = false;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
+		res = appobject.KONTROL_NALICHIYA_GSCH(0, 1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_NALICHIYA_GSCH #4 testing"); //Проверка на ошибку(все биты равны 1 и наличие)
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
+		res = appobject.KONTROL_NALICHIYA_GSCH(1, 1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_NALICHIYA_GSCH #5 testing");//Проверка на норму(не все биты равны 1 и наличие )
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
+		res = appobject.KONTROL_NALICHIYA_GSCH(1, 1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_NALICHIYA_GSCH #6 testing"); //Проверка на норму(все биты равны 1 и не наличие)
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
+		res = appobject.KONTROL_NALICHIYA_GSCH(0, 1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+	}
+	void KONTROL_GSCH_14R733_test()
+	{
+		int res = 0;
+		qDebug("KONTROL_GSCH_14R733 #1 testing");//Проверка на неправильные ОКи(УПИ 14Р733 выключено или неисправно)
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0021 << 0x0020 << 0x0021 << 0x0020;
+		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+		
+		qDebug("KONTROL_GSCH_14R733 #2 testing");//Проверка на неправильные ОКи(Не установлен режим РБК)
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0410 << 0x0090 << 0x00e0 << 0x00f0;
+		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_GSCH_14R733 #3 testing");//Проверка на статистический контроль не норма
+		OLSModuleDevice::gen_normal_vals = false;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
+		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_GSCH_14R733 #4 testing"); //Проверка на статистический контроль норма
+		OLSModuleDevice::gen_normal_vals = true;
+		OMNIBUSModuleDevice::test_val.clear();
+		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
+		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
+		QVERIFY(res == SUCCESS);
+	}
 	void KONTR_SINXR_BKOI_test()
 	{
 		int res = 0;
@@ -349,37 +425,6 @@ private slots:
 		OSC5Module::data_ready = 0xF;//маска
 		res = appobject.KONTR_SINXR_BKOI(1);
 		QVERIFY(res == LOGIC_ERROR);
-	}
-	void KONTROL_GSCH_14R733_test()
-	{
-		int res = 0;
-		qDebug("KONTROL_GSCH_14R733 #1 testing");//Проверка на неправильные ОКи
-		OLSModuleDevice::gen_normal_vals = true;
-		OMNIBUSModuleDevice::test_val.clear();
-		OMNIBUSModuleDevice::test_val << 0x0021 << 0x0020 << 0x0021 << 0x0020;
-		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
-		QVERIFY(res == LOGIC_ERROR);
-		
-		qDebug("KONTROL_GSCH_14R733 #2 testing");//Проверка на неправильные ОКи
-		OLSModuleDevice::gen_normal_vals = true;
-		OMNIBUSModuleDevice::test_val.clear();
-		OMNIBUSModuleDevice::test_val << 0x0410 << 0x0090 << 0x00e0 << 0x00f0;
-		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
-		QVERIFY(res == LOGIC_ERROR);
-
-		qDebug("KONTROL_GSCH_14R733 #3 testing");//Проверка на статистический контроль не норма
-		OLSModuleDevice::gen_normal_vals = false;
-		OMNIBUSModuleDevice::test_val.clear();
-		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
-		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
-		QVERIFY(res == LOGIC_ERROR);
-
-		qDebug("KONTROL_GSCH_14R733 #4 testing"); //Проверка на статистический контроль норма
-		OLSModuleDevice::gen_normal_vals = true;
-		OMNIBUSModuleDevice::test_val.clear();
-		OMNIBUSModuleDevice::test_val << 0x0020 << 0x0020 << 0x0020 << 0x0020;
-		res = appobject.KONTROL_GSCH_14R733(1, QVariantList() << 2 << 3 << 4);
-		QVERIFY(res == SUCCESS);
 	}
 	void KONTROL_VYX_BRTK_test()
 	{

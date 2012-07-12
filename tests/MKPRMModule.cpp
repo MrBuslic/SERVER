@@ -3,6 +3,7 @@
 #include "MKPRMModule.h"
 #include <unmkprm.h>
 #include <boost/format.hpp>
+#include <qcoreapplication.h>
 
 QString MKPRMModuleDevice::mode = "ПИ8";
 std::bitset<4> MKPRMModuleDevice::data_ready_bs = 1;
@@ -11,6 +12,7 @@ MKPRMModuleDevice::read_err MKPRMModuleDevice::need_read_err = MKPRMModuleDevice
 int MKPRMModuleDevice::receive_frames_count = 0;
 MKPRMModuleDevice::control_name MKPRMModuleDevice::receive_frames_test = NO_FRAMES;
 MKPRMModuleDevice::special_err MKPRMModuleDevice::need_special_err = NO_SPECIAL_ERROR;
+QString MKPRMModuleDevice::test_shi_name = "01C1";
 
 void setCodecs()
 {
@@ -53,6 +55,7 @@ MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> M
     return ret;
 })();
 
+
 MKPRMModule::MKPRMModule()
 {
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
@@ -65,6 +68,26 @@ MKPRMModule::MKPRMModule()
 int MKPRMModule::getModelCode()
 {
 	return UNMKPRM_MODEL_CODE;
+}
+
+QList<BYTE> MKPRMModuleDevice::readShiEtalons(QString name)
+{
+	QString fileName = QString("%1/shi_etalons/%2.HEX").arg(QCoreApplication::applicationDirPath()).arg(name);
+	QFile file(fileName);
+	QList<BYTE> ret_list;
+	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+	{
+		QTextStream in(&file);
+		QStringList et_list = in.readAll().split(" ");
+		bool ok = false;
+		foreach(QString val, et_list)
+		{
+			BYTE tmp_val = val.toUInt(&ok, 16);
+			if(ok)
+				ret_list.push_back(tmp_val);
+		}
+	}
+	return ret_list;
 }
 
 void MKPRMModuleDevice::init()
@@ -515,6 +538,28 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 						}
 						else
 							n_str.push_back(0x00);
+					}
+					n_frame.push_back(n_str);
+				}
+				receive_frames.push_back(n_frame);
+			}
+		}
+		break;
+		case SHI :
+		{
+			QList<BYTE> etalons = readShiEtalons(test_shi_name);
+			for(int i = 0; i < receive_frames_count; ++i)
+			{
+				QList<QList<BYTE> > n_frame;
+				for(int j = 0; j < par_rez[0]; ++j)
+				{
+					QList<BYTE> n_str;
+					for(int k = 0; k < par_rez[1]; ++k)
+					{
+						if((j == 1) && (k >= par_rez[8]-1) && (k < par_rez[13] - 1))
+							n_str.push_back(etalons[k - par_rez[8] + 1]);
+						else
+							n_str.push_back(0xFF);
 					}
 					n_frame.push_back(n_str);
 				}

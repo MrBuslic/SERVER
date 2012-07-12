@@ -16,6 +16,74 @@ public:
 		OMNIBUSModuleDevice::err = &omnibus_no_error;
 	}
 private slots:
+	void KONTROL_SHI_test()
+	{
+		int res = SUCCESS;
+		qDebug("KONTROL_SHI #1 testing");//Проверка на неправильный режим работы приемного тракта МКПА
+		MKPRMModuleDevice::mode = "";
+		res = appobject.KONTROL_SHI(4,"ВТФ");
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SHI #2 testing");//Проверка на превышение допустимого числа кадров
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 10;
+		res = appobject.KONTROL_SHI(40, "test");
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SHI #3 testing");//Проверка на несоответствие эталона установленному режиму 
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_count = 10;
+		res = appobject.KONTROL_SHI(4, "08F1");
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SHI #4 testing");//Проверка на неравенство ПИ8 подыгрываются 08F2 вместо 01С2
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SHI;
+		MKPRMModuleDevice::test_shi_name = "08F2";
+		MKPRMModuleDevice::receive_frames_count = 10;
+		res = appobject.KONTROL_SHI(4, "01C2");
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SHI #5 testing");//Проверка на неравенство ПИ15 подыгрываются 01С1 вместо 08F1
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SHI;
+		MKPRMModuleDevice::test_shi_name = "01C1";
+		MKPRMModuleDevice::receive_frames_count = 5;
+		res = appobject.KONTROL_SHI(4, "08F1");
+		QVERIFY(res == LOGIC_ERROR);
+
+		qDebug("KONTROL_SHI #6 testing");//Проверка на равенство ПИ8 01С2
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SHI;
+		MKPRMModuleDevice::test_shi_name = "01C2";
+		MKPRMModuleDevice::receive_frames_count = 10;
+		res = appobject.KONTROL_SHI(4, "01C2");
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_SHI #7 testing");//Проверка на равенство ПИ8 08F2
+		MKPRMModuleDevice::mode = "ПИ8";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SHI;
+		MKPRMModuleDevice::test_shi_name = "08F2";
+		MKPRMModuleDevice::receive_frames_count = 10;
+		res = appobject.KONTROL_SHI(4, "08F2");
+		QVERIFY(res == SUCCESS);
+		
+		qDebug("KONTROL_SHI #8 testing");//Проверка на равенство ПИ15 01С1
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SHI;
+		MKPRMModuleDevice::test_shi_name = "01C1";
+		MKPRMModuleDevice::receive_frames_count = 5;
+		res = appobject.KONTROL_SHI(4, "01C1");
+		QVERIFY(res == SUCCESS);
+
+		qDebug("KONTROL_SHI #9 testing");//Проверка на равенство ПИ15 08F1
+		MKPRMModuleDevice::mode = "ПИ15";
+		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::SHI;
+		MKPRMModuleDevice::test_shi_name = "08F1";
+		MKPRMModuleDevice::receive_frames_count = 5;
+		res = appobject.KONTROL_SHI(4, "08F1");
+		QVERIFY(res == SUCCESS);
+	}
 	void KONTROL_INF_CBK_test()
 	{
 
@@ -49,7 +117,7 @@ private slots:
 
 		qDebug("KONTROL_INF_CBK #3 testing");//Проверка на отсутствие строк без информации ЦБК ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
-		MKPRMModuleDevice::need_special_err == MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::FULL;
 		MKPRMModuleDevice::receive_frames_count = 4;
 		appobject.set_test_imit_inf_cbk(norm_etalons);
@@ -59,7 +127,7 @@ private slots:
 		qDebug("KONTROL_INF_CBK #4 testing");//Проверка на отсутствие очередной строки с информацией ЦБК ПИ15
 		MKPRMModuleDevice::mode = "ПИ15";
 		MKPRMModuleDevice::receive_frames_test = MKPRMModuleDevice::EMPTY;
-		MKPRMModuleDevice::need_special_err == MKPRMModuleDevice::NO_SPECIAL_ERROR;
+		MKPRMModuleDevice::need_special_err = MKPRMModuleDevice::NO_SPECIAL_ERROR;
 		MKPRMModuleDevice::receive_frames_count = 4;
 		appobject.set_test_imit_inf_cbk(norm_etalons);
 		res = appobject.KONTROL_INF_CBK(2, 35, 1000);

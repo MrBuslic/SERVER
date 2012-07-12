@@ -4,6 +4,8 @@
 #include <unmkprm.h>
 #include <boost/format.hpp>
 #include <boost/assign.hpp>
+#include <qcoreapplication.h>
+#include <qiodevice.h>
 
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
@@ -48,6 +50,26 @@ MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> M
     ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x0021, 0x10dd);
     return ret;
 })();
+
+QList<BYTE> MKPRMModuleDevice::readShiEtalons(QString name)
+{
+	QString fileName = QString("%1/shi_etalons/%2.HEX").arg(QCoreApplication::applicationDirPath()).arg(name);
+	QFile file(fileName);
+	QList<BYTE> ret_list;
+	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+	{
+		QTextStream in(&file);
+		QStringList et_list = in.readAll().split(" ");
+		bool ok = false;
+		foreach(QString val, et_list)
+		{
+			BYTE tmp_val = val.toUInt(&ok, 16);
+			if(ok)
+				ret_list.push_back(tmp_val);
+		}
+	}
+	return ret_list;
+}
 
 const QList<int>& MKPRMModuleDevice::Get_PAR_REZH()
 {
@@ -94,7 +116,6 @@ bool MKPRMModule::selfTest(const QString& device)
 
 	if(!switchDevice(device))
 		return res;
-
 	try
 	{
 		char tmp_str[MKPRMModuleDevice::max_buf_size];

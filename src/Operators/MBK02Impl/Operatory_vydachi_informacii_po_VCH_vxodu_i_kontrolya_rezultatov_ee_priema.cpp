@@ -1,5 +1,20 @@
 #include "application.h"
 
+int MApplication::CHTENIE_PARAMETROV_SINXR(QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::CHTENIE_NK(QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::CHTENIE_PARAMETROV_KPI(QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}
+
 int MApplication::VYDAT_KPRD(QString znach)
 {
 	try
@@ -223,7 +238,7 @@ int MApplication::AVTO_SINXR(QString PK, int K)
 	bool res = false;
 	try
 	{
-		res = getModuleReference<KPRDModule>().vch_autosync(PK, K);
+		res = getModuleReference<KPRDModule>().vch_autosync(PK,K);
 	}
 	catch(std::exception& err)
 	{

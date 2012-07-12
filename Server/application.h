@@ -558,6 +558,9 @@ public slots:
 	int VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR) override;
 	int VYDAT_KPRD(QString ZNACH) override;
 	int VYDAT_KPI(int p1, int p2, int p3, int p4) override;
+	int CHTENIE_PARAMETROV_KPI(QString IMYA) override;
+	int CHTENIE_PARAMETROV_SINXR(QString IMYA);
+	int CHTENIE_NK(QString IMYA);
 
 	int KONTROL_CBK() override;
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1) override;
@@ -663,9 +666,9 @@ public slots:
 	
 	int VKLYUCHIT_STANDART() override;
 	int VYKLYUCHIT_STANDART() override;
-
-	int VKLYUCHIT_KPRD_KPRM() override;
-	int VYKLYUCHIT_KPRD_KPRM() override;
+	
+	int KONTROL_Rvx_KPRM() override;
+	int KONTROL_Rvyx_KPRM() override;
 
 /////////////////////////////////////////////////////////
 public slots:

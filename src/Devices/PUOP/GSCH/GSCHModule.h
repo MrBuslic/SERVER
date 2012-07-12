@@ -41,7 +41,7 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	bool check_gsch(int chan);
+	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT, bool full_ctrl = true);
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");

@@ -1,5 +1,20 @@
 #include "application.h"
 
+int MApplication::CHTENIE_PARAMETROV_SINXR(QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::CHTENIE_NK(QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::CHTENIE_PARAMETROV_KPI(QString IMYA)
+{
+	return NOT_IMPLEMENTED;
+}
+
 int MApplication::VYDAT_KPRD(QString znach)
 {
 	try
@@ -177,11 +192,11 @@ int MApplication::USTANOVIT_NVS_SINXR(int NVS)
  * \brief Оператор установки СЧЗК для синхропосылок
 
  *
-\param С1 - шестнадцатиразрядное слово 
-\param С2 - шестнадцатиразрядное слово 
-\param С3 - шестнадцатиразрядное слово 
-\param С4 - шестнадцатиразрядное слово 
-\param С5 - шестнадцатиразрядное слово 
+\param S1 - шестнадцатиразрядное слово 
+\param S2 - шестнадцатиразрядное слово 
+\param S3 - шестнадцатиразрядное слово 
+\param S4 - шестнадцатиразрядное слово 
+\param S5 - шестнадцатиразрядное слово 
 
  */
 int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)

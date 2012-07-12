@@ -332,6 +332,10 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		res = DRIVER_ERROR;
 	}
+	catch(...)
+	{
+		this->reportError(0,"сервер 1","");
+	}
 	return res;
 }
 /**
@@ -924,5 +928,58 @@ int MApplication::KONTROL_KFK(int N, int M)
 
 int MApplication::KONTROL_SHI(int N, QString IMYA)
 {
-	return NOT_IMPLEMENTED;
+	int res = SUCCESS;
+	try
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		QString cur_mode = mkprm_dev->get_mode();
+		if((cur_mode.isEmpty()) || (cur_mode == "ВТФ"))
+			throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+
+		int receive = mkprm_dev->getReceiveFramesCount();
+		if(receive < N)
+			throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
+									.arg(N).arg(receive).toStdString().c_str());
+
+		if(((IMYA == "01C1" || IMYA == "08F1") && (cur_mode != "ПИ15")) || ((IMYA == "01C2" || IMYA == "08F2") && (cur_mode == "ПИ15")))
+			throw std::logic_error("Несоответствие эталона установленному режиму приема.");
+
+		//QString fileName = QString("%1/shi_etalons/%2.HEX").arg(QCoreApplication::applicationDirPath()).arg(IMYA);
+		QList<BYTE> etalons = mkprm_dev->readShiEtalons(IMYA);
+
+		int need_et_count = (cur_mode == "ПИ15") ? 2388 : 629;
+		if(etalons.count() != need_et_count)
+			throw std::logic_error(QString("Неверное количество эталонов(байт) %1 вместо %2.").arg(etalons.count()).arg(need_et_count).toStdString().c_str());
+
+		const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
+		MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+
+		QList<BYTE> vals = receive_frames[N-1][1];
+		int CHBN = 0;
+		for(int i = par_rez[8] -1, end = par_rez[13] - 1; i < end; ++i)
+		{
+			int cur_byte = i - par_rez[8] + 1;
+			BYTE vv = vals[i];
+			BYTE ee = etalons[cur_byte];
+			if(vals[i] != etalons[cur_byte])
+			{
+				res = LOGIC_ERROR;
+				if(++CHBN < 6)
+					toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte).arg(vals[i], 0, 16).arg(etalons[cur_byte], 0, 16));
+			}
+		}
+		if(res != SUCCESS)
+			toProtocol(QString::number(CHBN));
+	}
+	catch(std::logic_error& err) 
+	{
+		toProtocol(err.what());
+		res = LOGIC_ERROR;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+	return res;
 }

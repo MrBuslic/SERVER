@@ -89,7 +89,7 @@ public:
 	{
 		success_read = true;
 	}
-
+	QList<BYTE> readShiEtalons(QString name);
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -113,7 +113,7 @@ private:
 #ifdef TEST_ENV
 public:
 	enum read_err {NO_FRAME_ERROR = 100, NO_START_FRAME, NO_NEXT_FRAME, UNXPECTED_FRAME_START, UNXPECTED_ARRAY_END};
-	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY, SCHBK_NO_PI15, SCHBK_PI15, CBK, FULL, CBK_VTF};
+	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY, SCHBK_NO_PI15, SCHBK_PI15, CBK, FULL, CBK_VTF, SHI};
 	enum special_err {NO_SPECIAL_ERROR = 200, LOST_SYMBOL, SYMBOL_ERR, SHORT_LENGTH, OVERLENGTH, NO_STR_WITH_SCHBK,NO_START_SYMBOL};
 	static int cur_ready_state;
 	static std::bitset<4> data_ready_bs; 
@@ -121,6 +121,7 @@ public:
 	static read_err need_read_err;
 	static special_err need_special_err;
 	static int schbk_len;
+	static QString test_shi_name;
 #endif
 
     static QString mode;

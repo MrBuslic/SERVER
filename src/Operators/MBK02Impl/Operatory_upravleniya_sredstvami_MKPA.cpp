@@ -1,5 +1,13 @@
 #include "application.h"
 
+int MApplication::KONTROL_Rvx_KPRM()
+{
+	return NOT_IMPLEMENTED;
+}
+int MApplication::KONTROL_Rvyx_KPRM()
+{
+	return NOT_IMPLEMENTED;
+}
 int MApplication::VKLYUCHIT_STANDART()
 {
 	return NOT_IMPLEMENTED;
@@ -9,9 +17,6 @@ int MApplication::VYKLYUCHIT_STANDART()
 {
 	return NOT_IMPLEMENTED;
 }
-
-int MApplication::VKLYUCHIT_KPRD_KPRM(){return NOT_IMPLEMENTED;}
-int MApplication::VYKLYUCHIT_KPRD_KPRM(){return NOT_IMPLEMENTED;}
 
 int MApplication::USTANOVIT_KPRM_VXOD(QString ANTENNA)
 {
