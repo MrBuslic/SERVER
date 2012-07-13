@@ -362,7 +362,7 @@ float OLSModuleDevice::get_ols_freq()
 	throw_error(stat);
 	return T;
 }
-void OLSModuleDevice::read_channels(int count, BYTE* tmp_arr)
+void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 {
 	ViUInt32 periods_form[1];
 	periods_form[0] = count;
