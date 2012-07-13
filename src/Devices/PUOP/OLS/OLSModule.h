@@ -88,7 +88,7 @@ public:
 	OLSModuleDevice(ViRsrc _addr);
 	~OLSModuleDevice();
 
-	void read_channels(int count, BYTE* tmp_arr);
+	void read_channels(int count, VERY_LONG* tmp_arr);
 	DWORD* read_data(int count);
 	void set_channels(const Chan_group& chan_group, bool mask_flag=false);
 	void set_channel(int _chan, int _value);
