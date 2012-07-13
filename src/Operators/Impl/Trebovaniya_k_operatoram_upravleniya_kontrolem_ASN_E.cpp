@@ -6,12 +6,12 @@ int MApplication::PODKL_KPA_ASN(QString file)
 	int res = SUCCESS;
 	try
 	{
-		asn_serverLib::ASNAppl asn;
-		asn.setControl("mkpa:mkpa@192.168.1.11/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
+		asn_servLib::ASNAppl asn;
+		asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
 		connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
 		connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
 		connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toLog(QString)), Qt::DirectConnection);
-		asn.Run(file);
+		asn.Run_(file);
 	}
 	catch(std::exception& err)
 	{

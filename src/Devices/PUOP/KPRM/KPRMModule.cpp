@@ -76,6 +76,7 @@ void KPRMModuleDevice::set_kprm_freq(int code_0)
 {
 	int n = 0;
 	std::bitset<24> bit_code(code_0);
+	unsigned int test_code = bit_code.to_ulong();
 	const int max_i = 23;
 	for (int i=0; i<=max_i; i++)
 	{

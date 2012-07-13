@@ -203,7 +203,18 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 			if(time_ended)
 			{
 				resp_timeout.stop();
-				throw std::exception(QString("Ответ не получен за заданный промежуток времени: %1").arg(wait_time).toStdString().c_str());
+				QString cmd_words = "";
+				QString data_words = "";
+				for(int i = 0; i < 8; ++i)
+					cmd_words += QString("%1, ").arg(command[i]);
+				cmd_words.chop(1);
+
+				for (int i=0; i < SDN->size();i++)
+					data_words += QString("%1, ").arg((*SDN)[i].toInt());
+				data_words.chop(1);
+
+
+				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words).arg(data_words).arg(wait_time).toStdString().c_str());
 			}
 		}
 		resp_timeout.stop();

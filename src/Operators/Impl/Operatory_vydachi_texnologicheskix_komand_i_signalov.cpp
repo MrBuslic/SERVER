@@ -417,7 +417,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 			QVector<int>() << 0x0022 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0022 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
-		("X-03", cmdData(1,  10, 15,  18, 23,  0x2223,\
+		("Х-03", cmdData(1,  10, 15,  18, 23,  0x2223,\
 			QVector<int>() << 0x300E << 0x310E << 0x320E,\
 			QVector<int>() << 0x300D << 0x310D << 0x320D,\
 			0x2786,\
@@ -515,15 +515,15 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
             return LogAndReturn("Ошибки выдачи команды опроса состояний МВКУ/МВМК", DRIVER_ERROR);
 
         Sleep(200);
-        if (SUCCESS != VYDAT_NEP_KOM(data.m_iPoll_KS, data.m_vPollData_1))
+        if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData_1))
             return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
         Sleep(10);
-        if (SUCCESS != VYDAT_NEP_KOM(data.m_iPoll_KS, data.m_vPollData_2))
+        if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData_2))
             return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
         Sleep(50); // TODO: уточнить, необходимо ли это
-        if (SUCCESS != VYDAT_NEP_KOM(data.m_iReply_KS, QVariantList()))
+        if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
             return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
         QVariantList reply = QueryMKOBuf();
