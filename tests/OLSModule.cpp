@@ -168,10 +168,8 @@ float OLSModuleDevice::get_ols_freq()
 	return pulse_period/1e-6;
 }
 
-void OLSModuleDevice::read_channels(int count, BYTE* tmp_arr)
+void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 {
-	tmp_arr = new BYTE[count * 4];
-
 	if(gen_normal_vals)
 		for(int i = 0, end = (count * 4 / normal_vals_count); i < end; ++i)
 			std::copy(normal_vals, normal_vals + normal_vals_count, tmp_arr + i * normal_vals_count);

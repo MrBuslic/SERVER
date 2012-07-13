@@ -39,18 +39,25 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	bool res = true;
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
 	ols()->set_channels(upi_group);
-
-	boost::shared_array<BYTE> arr(new BYTE[tick_count*4*4]);
+	boost::shared_array<BYTE> arr(new BYTE[tick_count/2]);
 	for (int i = 0; i < 4; ++i)
 	{
-		boost::shared_array<BYTE> tmp_arr(new BYTE[tick_count*4*2]);
+		boost::shared_array<VERY_LONG> tmp_arr(new VERY_LONG[tick_count]);
 		ols()->read_channels(tick_count, tmp_arr.get());
-		std::copy(tmp_arr.get(), tmp_arr.get()+tick_count*4, arr.get()+i*tick_count*4);
+		for (int j = 0; j < tick_count/8; j++)
+		{
+			BYTE tmp = 0;
+			for (int k=0; k < 8; k++)
+				tmp+= ((tmp_arr[j*8+k] & 1) << k);
+			if (j < 20)
+				SSignalClass::Instance().toLog(QString("%1 число 0x%2").arg(j).arg(tmp, 2, 16, QChar('0')));
+			arr[i*tick_count/8+j] = tmp;
+		}
 	}
 	if(full_ctrl)
 		res  = (StatCtrl(arr.get()) == 5);
 	else
-		res = !std::find_if(arr.get(), arr.get() + (tick_count * 4 * 4), [](BYTE val){return (val != 0xFF);});
+		res = !std::find_if(arr.get(), arr.get() + (tick_count * 4 * 4), [](BYTE val){return (val != 0x1);});
 
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
 	ols()->set_channels(upi_group);
