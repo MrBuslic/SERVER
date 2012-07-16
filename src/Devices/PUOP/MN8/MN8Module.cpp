@@ -76,13 +76,16 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 	return 1;
 }
 
-void MN8ModuleDevice::reset()
+void MN8ModuleDevice::reset(bool one_period)
 {
-	int stat = unmn8i_sample_period(handler, 0.001);
+	int stat = unmn8i_reset(handler);
 	if(stat)
-		format_message("Мезонин МН8И: Ошибка задания периода  0x%X (%s)", stat);
+		format_message("Мезонин МН8И: Ошибка сброса 0x%X (%s)", stat);
+	stat = unmn8i_sample_period(handler, 0.001);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка задания периода 0x%X (%s)", stat);
 
-	stat = unmn8i_mode_cycle(handler, sample_count);//дискретизация - 1мс,  а нам нужна 1секунда
+	stat = unmn8i_mode_cycle(handler, one_period ? 1 : sample_count);//дискретизация - 1мс,  а нам нужна 1секунда
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
 
@@ -112,8 +115,9 @@ void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
 	reset();
 	received_data = boost::shared_array<ViReal64>(new ViReal64[sample_count*frame_width]);
 }
-void MN8ModuleDevice::start_measuring()
+void MN8ModuleDevice::start_measuring(bool one_peroid)
 {
+	reset(one_peroid);
 	received_flag = false;
 	time_ended = false;
 	int stat = unmn8i_input_trigger(handler, true);
@@ -139,6 +143,15 @@ void MN8ModuleDevice::stop_measuring()
 	stat = unmn8i_input_trigger(handler, false);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка отключения входных реле 0x%X (%s)", stat);
+}
+
+double MN8ModuleDevice::get_chan_val(int ch_num)
+{
+	ViUInt32 frames_read;
+	int stat = unmn8i_read_packet(handler, 1, 1, received_data.get(), &frames_read);
+	if (frames_read != 1)
+		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
+	return received_data[ch_num];
 }
 
 bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)

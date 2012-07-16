@@ -2,11 +2,27 @@
 
 int MApplication::KONTROL_Rvx_KPRM()
 {
-	return NOT_IMPLEMENTED;
+	try
+	{
+		auto& dev = getModuleReference<MN8Module>();
+		(*dev)->start_measuring(true);
+		while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
+		{
+			Sleep(100);
+			QApplication::processEvents();
+		}
+		toProtocol(QString::number((*dev)->get_chan_val(7)));
+		// 8 <=-2
+	}
+	catch(std::exception& err)
+	{
+		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+	}
 }
 
-int MApplication::KONTROL_Rvyx_KPRM()
+int MApplication::KONTROL_Rvyx_KPRD()
 {
+	// 7 >=1.5
 	return NOT_IMPLEMENTED;
 }
 

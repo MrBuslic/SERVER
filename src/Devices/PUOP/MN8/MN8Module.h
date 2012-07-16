@@ -30,10 +30,10 @@ public:
 		deinit();
 	}
 	void init();
-	void reset();
+	void reset(bool one_peroid = false);
 	void deinit();
 	void set_host(ViSession handle, QString _base_name);
-	void start_measuring();
+	void start_measuring(bool one_peroid = false);
 	void stop_measuring();
 	void set_slot(int _slot)
 	{
@@ -65,6 +65,7 @@ public:
 		return time_ended;
 	}
 	bool check_data(QList<int>& plus_chan, QList<int>& minus_chan);
+	double get_chan_val(int ch_num);
 	QStringList get_err_list()
 	{
 		return err_list;
