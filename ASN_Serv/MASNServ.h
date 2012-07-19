@@ -7,13 +7,15 @@
 #include <loki/Singleton.h>
 #include <QApplication>
 
+#include <vector>
+
 class LibFree
 {
 public:
 	explicit LibFree(HMODULE hLib) : hRes(hLib)
 	{
 		if(hLib == NULL)
-			throw std::exception("Ошибка загрузки библиотеки asnlib.dll");
+			throw std::exception("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё Р±РёР±Р»РёРѕС‚РµРєРё asnlib.dll");
 	}
 	~LibFree()
 	{
@@ -41,8 +43,13 @@ private:
 	~MASNServ();
 public:
 	int Run(const char* scenario);
-	void Ivoke(char* str, int cmd);
+	void Invoke(char* str, int cmd);
 	void Stop();
+	void AddCommand(char* str, int cmd)
+	{
+		CMD tmp = {cmd, str};
+		cmds.push_back(tmp);
+	}
 	int interupt()
 	{
 		emit cbk_interupt();
@@ -51,12 +58,17 @@ public:
 signals:
 	void MKPAction(int cmd, QString msg);
 	void cbk_interupt();
-	void asn_error(QString);
 private:
 	int Parse(const unsigned short* words);
 	void writeToMKO(const unsigned short* words);
 	void GetMKO();
 private:
+	struct CMD
+	{
+		int id;
+		std::string msg;
+	};
+	std::vector<CMD> cmds;
 	const LibFree hLib;
 	
 	ASN_Init asn_init;
@@ -65,5 +77,6 @@ private:
 	ASNPutToDLLMKO asn_PutToDLLMKO;
 
 	bool isWorking;
+	bool isOn;
 };
 

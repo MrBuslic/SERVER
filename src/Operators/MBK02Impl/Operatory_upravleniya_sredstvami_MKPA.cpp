@@ -4,7 +4,7 @@ int MApplication::KONTROL_Rvx_KPRM()
 {
 	return NOT_IMPLEMENTED;
 }
-int MApplication::KONTROL_Rvyx_KPRM()
+int MApplication::KONTROL_Rvyx_KPRD()
 {
 	return NOT_IMPLEMENTED;
 }

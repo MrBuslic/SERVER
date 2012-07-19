@@ -1,4 +1,4 @@
-#include <winsock2.h>
+п»ї#include <winsock2.h>
 #include <windows.h>
 
 #include "application.h"
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
 		const char* arg = "-i";
 		if(argc > 1 && !strcmp(argv[1], arg))
 		{
-			//todo обработка ошибок
+			//todo РѕР±СЂР°Р±РѕС‚РєР° РѕС€РёР±РѕРє
 			MApplication appobject;
 
 			return QAxFactory::registerActiveObject(&appobject);
@@ -81,6 +81,6 @@ int main(int argc, char **argv)
 	}
 	catch(...)
 	{
-		SErrorLog::Instance().writeln("Критическая ошибка");
+		SErrorLog::Instance().writeln("РљСЂРёС‚РёС‡РµСЃРєР°СЏ РѕС€РёР±РєР°");
 	}
 }

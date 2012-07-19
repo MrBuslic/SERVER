@@ -99,11 +99,11 @@ bool KPRDModule::vch_kpi1(unsigned int _word, bool _si)
 
 	return true;
 }
-bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2)
+bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
 {
 	omnibusKPI.clearMsgsKpi();
 
-	(**this)->vch_kpi2(_word, mkpi2);
+	(**this)->vch_kpi2(_word, mkpi2, _si);
 
 	omnibusKPI.waitKPI();
 

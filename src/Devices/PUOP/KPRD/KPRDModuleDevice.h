@@ -11,7 +11,8 @@ enum KPI_SYNC_CODE
 	NKP = 7,
 	NKL = 8,
 	NVS = 9,
-	OTS = 0
+	OTS = 0,
+	KS_KL = 17
 };
 enum KPI_KPI_CODE
 {
@@ -135,7 +136,7 @@ public:
 	void vch_autosync(QString com_chan_mnem, int k);
 	void vch_message(unsigned char* msg);
 	void vch_kpi1(unsigned int _word, bool _si);
-	void vch_kpi2(unsigned int _word, int mkpi2);
+	void vch_kpi2(unsigned int _word, int mkpi2, bool _si = false);
 	void vch_rkn(unsigned int _word);
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	

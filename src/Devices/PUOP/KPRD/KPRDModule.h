@@ -31,6 +31,7 @@ private:
 		kpi_sync_code["НКЛ"] = NKL;
 		kpi_sync_code["НВС"] = NVS;
 		kpi_sync_code["ОТС"] = OTS;
+		kpi_sync_code["ОШ_КС_КЛ"] = KS_KL;
 
 		kpi_kpi_code["НИС"] = NIS_K;
 		kpi_kpi_code["НК"] = NK_K;
@@ -113,7 +114,7 @@ public:
 	bool vch_autosync(QString com_chan_mnem, int k);
 	void send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK);
 	bool vch_kpi1(unsigned int _word, bool _si);
-	bool vch_kpi2(unsigned int _word, int mkpi2);
+	bool vch_kpi2(unsigned int _word, int mkpi2, bool _si = false);
 	bool vch_rkn(unsigned int _word);
 	bool vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	int getPUPS();

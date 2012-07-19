@@ -140,10 +140,6 @@ public:
 
 		return msg;
 	}
-	void set_command_flag(bool _flag)
-	{
-		command_flag = _flag;
-	}
 	bool getSpoStarted()
 	{
 		return spo_started;
@@ -194,7 +190,6 @@ private:
 	int msg_count;
 	unsigned short crc;
 	bool has_crc;
-	bool command_flag;
 	bool spo_started;
 	bool interrupt_received;
 	bool cbk_config;

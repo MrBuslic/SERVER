@@ -658,7 +658,6 @@ int MApplication::KONTROL_AI(QVariantList NOMER1)
 			Sleep(100);
 			QApplication::processEvents();
 		}
-		//(*tmp_mn8)->stop_measuring();
 		boost::shared_ptr<ADSModuleDevice> empty_ads_dev = tmp_ads.switch_to_device(tmp_empty_ads);
 		boost::shared_ptr<ADSModuleDevice> ads_dev = tmp_ads.switch_to_device(ads_num);
 		empty_ads_dev->get_data();

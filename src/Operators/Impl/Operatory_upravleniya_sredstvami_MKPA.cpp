@@ -12,7 +12,9 @@ int MApplication::KONTROL_Rvx_KPRM()
 			QApplication::processEvents();
 		}
 		toProtocol(QString::number((*dev)->get_chan_val(7)));
+		toProtocol(QString::number((*dev)->get_chan_val(8)));
 		// 8 <=-2
+		return SUCCESS;
 	}
 	catch(std::exception& err)
 	{
@@ -22,8 +24,24 @@ int MApplication::KONTROL_Rvx_KPRM()
 
 int MApplication::KONTROL_Rvyx_KPRD()
 {
-	// 7 >=1.5
-	return NOT_IMPLEMENTED;
+	try
+	{
+		auto& dev = getModuleReference<MN8Module>();
+		(*dev)->start_measuring(true);
+		while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
+		{
+			Sleep(100);
+			QApplication::processEvents();
+		}
+		toProtocol(QString::number((*dev)->get_chan_val(7)));
+		toProtocol(QString::number((*dev)->get_chan_val(8)));
+		// 7 >=1.5
+		return SUCCESS;
+	}
+	catch(std::exception& err)
+	{
+		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+	}
 }
 
 int MApplication::VKLYUCHIT_STANDART()
@@ -169,8 +187,13 @@ int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
 		code_0 -= 0x014;
 	try
 	{
-		if (getModuleReference<KPRMModule>().set_kprm_freq(code_0))
-			return SUCCESS;
+		if (REZHIM)
+		{
+			if (!getModuleReference<KPRMModule>().set_kprm_freq(0x4300FF))
+				return LOGIC_ERROR;
+			Sleep(2000);
+		}
+		return getModuleReference<KPRMModule>().set_kprm_freq(code_0);
 	}
 	catch(std::exception& err)
 	{

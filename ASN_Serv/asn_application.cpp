@@ -18,8 +18,14 @@ int ASNAppl::Run_(QString script)
 	catch(std::exception& err)
 	{
 		res = 3;
-		serv.Stop();
+		emit asn_error(err.what());
 	}
+	catch(...)
+	{
+		res = 3;
+		emit asn_error("Неизвестная ошибка КПА АСН");
+	}
+	serv.Stop();
 
 	return res;
 };

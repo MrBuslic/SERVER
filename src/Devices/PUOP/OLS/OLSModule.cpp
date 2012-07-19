@@ -244,7 +244,14 @@ void OLSModuleDevice::kprd_init(float _freq)
 void OLSModuleDevice::gsch_init()
 {
 
-	int stat = unols_synhro_gener(handler, REGISTER, 1, 1, 0, 0); //регистрация внешний фронт авто ...
+	int stat = unols_synhro_gener(handler, REGISTER, 1, UNOLS_SREZ, 0, 0); //регистрация внешний фронт авто ...
+	throw_error(stat);
+
+	ViInt16 tmp_stat;
+	stat = unols_config_inpExt_Q(handler, &tmp_stat);
+	throw_error(stat);
+
+	stat = unols_config_inpExt(handler, 2, 0);
 	throw_error(stat);
 
 	set_ols_freq(50*1e-6);
@@ -259,7 +266,7 @@ void OLSModuleDevice::gsch_init()
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
 	throw_error(stat);
 
-	ViUInt32 reg_mask[2] = {0x00000001,0x00000000};
+	ViUInt32 reg_mask[2] = {0x000000FF,0x00000000};
 	ViUInt32 form_mask[2] = {0xFFFFFFFE,0xFFFFFFFF};
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
 	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост

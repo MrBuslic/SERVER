@@ -259,5 +259,8 @@ void MN8ModuleDevice::format_message(const char* msg, int err_code)
 void MN8ModuleDevice::timer_timeout()
 {
 	if (!received_flag)
+	{
 		time_ended = true;
+		stop_measuring();
+	}
 }

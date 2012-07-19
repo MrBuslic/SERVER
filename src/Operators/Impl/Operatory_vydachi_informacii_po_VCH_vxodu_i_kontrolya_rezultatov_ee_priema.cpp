@@ -384,6 +384,8 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 	}
 	catch(std::exception& err)
 	{
+		if ((SOB == "ОТС") && (!strcmp(err.what(), "ПУПС не получен")))
+			return LogAndReturn("ПУПС не получен", SUCCESS);
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
@@ -402,7 +404,10 @@ int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 	bool res = false;
 	try
 	{
-		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, KPI != "КПИ1");
+		if (KPI == "КПИ1")
+			getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0);
+		else
+			getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1, SOB == "НПР");
 		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_kpi_code(SOB));
 	}
 	catch(std::exception& err)

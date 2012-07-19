@@ -424,7 +424,7 @@ public slots:
 	int VYKLYUCHIT_STANDART() override;
 
 	int KONTROL_Rvx_KPRM() override;
-	int KONTROL_Rvyx_KPRM() override;
+	int KONTROL_Rvyx_KPRD() override;
 /////////////////////////////////////////////////////////
 public slots:
 	void getStatus();	

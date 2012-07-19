@@ -26,7 +26,6 @@ public:
 	{
 		connect(&serv, SIGNAL(MKPAction(int, QString)), this, SIGNAL(SRVExecute(int, QString)));
 		connect(&serv, SIGNAL(cbk_interupt()), this, SIGNAL(cbk_interupt()));
-		connect(&serv, SIGNAL(asn_error(QString)), this, SIGNAL(asn_error(QString)));
 	}
 
 signals:

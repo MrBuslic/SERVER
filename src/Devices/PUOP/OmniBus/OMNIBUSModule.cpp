@@ -156,8 +156,6 @@ void OMNIBUSModule::BTPOTest(int type, int n_test)
 void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 {
 	const int DEF_TIMEOUT = 3000;
-	(**this)->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->set_command_flag(true);
-
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 QVariantList() << OMNIBUSModuleDevice::SEND_CMD << cmd << ((**this)->getTargetChannel() | ((**this)->isOnReserveLine() << 1)), 
 								 SDN, DEF_TIMEOUT), 

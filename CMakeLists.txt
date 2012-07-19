@@ -55,6 +55,7 @@ add_subdirectory(CBKTPO-VK)
 add_subdirectory(tests)
 
 add_dependencies(ASN_Serv qtservice)
+add_dependencies(ASN_Serv COMMon)
 add_dependencies(COMMon qtservice)
 add_dependencies(comapp1 COMMon)
 add_dependencies(comapp1 ASN_Serv)

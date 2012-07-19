@@ -7,13 +7,17 @@
 #include "OMNIBUSModule.h"
 #include <qvariant.h>
 
+#include <boost/lambda/bind.hpp>
+#include <boost/lambda/lambda.hpp>
+
+namespace bl = boost::lambda;
 
 void test(char* str, int res)
 {
-	Loki::SingletonHolder<MASNServ>::Instance().Ivoke(str, res);
+	Loki::SingletonHolder<MASNServ>::Instance().AddCommand(str, res);
 }
 
-MASNServ::MASNServ()  : hLib(LibFree(::LoadLibrary(L"asnlibDLL.dll"))), isWorking(true)
+MASNServ::MASNServ()  : hLib(LibFree(::LoadLibrary(L"asnlibDLL.dll"))), isWorking(true), isOn(true)
 {
 	asn_init		 = (ASN_Init)		 GetProcAddress(hLib, "asn_Init");
 	asnGetFromDLLMKO = (ASNGetFromDLLMKO)GetProcAddress(hLib, "asn_GetFromDLLMKO");
@@ -36,46 +40,51 @@ int MASNServ::Run(const char* scenario)
 {
 	int res = 0;
 	unsigned short word[1024];
-	try
-	{
-		if(asn_init("C:/Program Files/Cometa/—œŒ Ã œ¿ ‰Îˇ ¡ ”œ»/ASN", const_cast<char*>(scenario), &test))
-			throw std::exception("Œ¯Ë·Í‡ ËÌËˆË‡ÎËÁ‡ˆËË ·Ë·ÎËÓÚÂÍË asnlibDLL");
+	asn_PutToDLLInfo(0);
+
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+
+	if(asn_init(codec->fromUnicode("C:/Program Files/Cometa/–°–ü–û –ú–ö–ü–ê –¥–ª—è –ë–ö–£–ü–ò/ASN").data(), const_cast<char*>(scenario), &test))
+		throw std::exception("–û—à–∏–±–∫–∞ –∏–Ω–∏—Ü–∏–∞–ª–∏–∑–∞—Ü–∏–∏ –±–∏–±–ª–∏–æ—Ç–µ–∫–∏ asnlibDLL");
 		
-		while(isWorking)
-		{
-			while(asnGetFromDLLMKO(word))
-			{
-				if(Parse(word))
-					writeToMKO(word);
-			}
-			//◊ÚÂÌËÂ ‚ÒÂı ÔÓ‰‡‰‡ÂÒÓ‚ ¿—Õ-≈
+	while(isWorking)
+	{
+		//–ß—Ç–µ–Ω–∏–µ –≤—Å–µ—Ö –ø–æ–¥–∞–¥–∞—Ä–µ—Å–æ–≤ –ê–°–ù-–ï
+		if(isOn)
 			GetMKO();
+
+		while(asnGetFromDLLMKO(word))
+		{
+			if(Parse(word))
+				writeToMKO(word);
 		}
-	}
-	catch(std::exception& err)
-	{
-		res = 3;
-		emit asn_error(err.what());
-	}
-	catch(...)
-	{
-		res = 3;
-		emit asn_error("ÕÂËÁ‚ÂÒÚÌ‡ˇ Ó¯Ë·Í‡  œ¿ ¿—Õ");
+
+		QApplication::processEvents();
+			
+		if(cmds.size() > 0)
+			std::for_each(cmds.begin(), cmds.end(), [this](const CMD& cmd){this->Invoke(const_cast<char*>(cmd.msg.c_str()), cmd.id);});
+		cmds.clear();
 	}
 	asn_PutToDLLInfo(1);
 }
 
-void MASNServ::Ivoke(char* str, int cmd)
+void MASNServ::Invoke(char* str, int cmd)
 {
 	if(cmd == 117)
 	{
 		asn_PutToDLLInfo(1);
 		return;
 	}
-	if(cmd < 200)//≈ÒÎË ÍÓÏ‡Ì‰˚ ‚˚ÔÓÎÌˇ˛ÚÒˇ ‚ comapp
+	if(cmd < 200)//–ï—Å–ª–∏ –∫–æ–º–∞–Ω–¥—ã –≤—ã–ø–æ–ª–Ω—è—é—Ç—Å—è –≤ comapp
 	{
+		if(cmd == 108 || cmd == 109)
+			isOn = false;
+		else if(cmd >= 104 && cmd <= 107)
+			isOn = true;
+
 		asn_PutToDLLInfo(1);
-		emit MKPAction(cmd, QString(str));
+		QTextCodec* codec = QTextCodec::codecForName("CP1251");
+		emit MKPAction(cmd, codec->toUnicode(str).toLocal8Bit());
 	}
 
 	asn_PutToDLLInfo(0);
@@ -89,9 +98,11 @@ int MASNServ::Parse(const unsigned short* words)
 		return state;
 
 	if( ((state)&(1<<31)) != 0 )
-		throw std::exception("“ÂÒÚ ÔÓ¯ÂÎ ÛÒÔÂ¯ÌÓ!");
+		isWorking = false;
 	else
-		throw std::exception("Error DLL: ", state);
+		throw std::exception(QString("Error DLL: %1").arg(state, 0, 16).toStdString().c_str(), state);
+
+	return 0;
 }
 
 void MASNServ::writeToMKO(const unsigned short* words)

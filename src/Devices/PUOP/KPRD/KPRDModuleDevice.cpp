@@ -53,10 +53,13 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 {
 	int power_step = incr?1:-1;
 	cur_kprd_power = start_power;
+	CHAN_LIST chan_list;
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
 		if (!(k%100))//на каждом 200-м такте
 		{
+			chan_list.clear();
 			cur_kprd_power += power_step;
 			CHAN_LIST chan_list;
 			int first_atten = 60;
@@ -70,10 +73,13 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			}
 			form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
 			form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
-			kpi_din_group.set_channels(chan_list);
 		}
+		kpi_din_group.set_channels(chan_list, k);
+		kpi_din_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], k);
+		if (k < 2244)
+			kpi_din_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], k);
 	}
-	const int kpi_n = 2245;//начало кпи последовательности
+	const int kpi_n = 2244;//начало кпи последовательности
 	int n=kpi_n;
 	for (int i=0; i<16; i++)
 	{
@@ -83,10 +89,10 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			std::bitset<8> val = (kpi_arr[i]);
 			chan_list.push_back(make_isk(val[j], i, j));
 
-			kpi_group.set_channels(chan_list, n);
+			kpi_group.set_channels(chan_list, n-kpi_n);
 			kpi_din_group.add_channels_mask(kpi_group.get_data()[n-kpi_n]&kpi_group.get_mask()[0], n);//слепляем мощность и кпи
 			n++;
-			kpi_group.set_channels(CHAN_LIST() << KPI_P, n);
+			kpi_group.set_channels(CHAN_LIST() << KPI_P, n-kpi_n);
 			kpi_din_group.add_channels_mask(kpi_group.get_data()[n-kpi_n]&kpi_group.get_mask()[0], n);
 			n++;
 		}
@@ -230,9 +236,11 @@ void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 	kpi.nk++;
 	vch_message(kpi.sync);
 }
-void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2)
+void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
 {
 	CreateZKPI((BYTE*)&_word, 3, 0, mkpi2, kpi.nk, kpi.sync);
+	if(_si)
+		FirstZKPI(kpi.sync);
 	kpi.nk++;
 	vch_message(kpi.sync);
 }

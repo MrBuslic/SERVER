@@ -50,7 +50,8 @@ public:
 	// маска машин в виде битов, соответствующих парам контактов - до 24
 	bool PulseChannels(int channelMask, int time=500);		
 	bool SetChannel(int channel);
-	bool SetChannels(int channelMask);
+	bool SetChannels(int channelMask, bool on = true);
+	bool PulseChannelsAsync(int channelMask, int time=500);
 	bool UnsetChannel(int channel);
 	bool UnsetChannels(int channelMask);
 	QString get_base_name() const

@@ -206,15 +206,17 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 				QString cmd_words = "";
 				QString data_words = "";
 				for(int i = 0; i < 8; ++i)
-					cmd_words += QString("%1, ").arg(command[i]);
+					cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
 				cmd_words.chop(1);
 
 				for (int i=0; i < SDN->size();i++)
-					data_words += QString("%1, ").arg((*SDN)[i].toInt());
+					data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
 				data_words.chop(1);
 
 
-				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words).arg(data_words).arg(wait_time).toStdString().c_str());
+				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
+																																  .arg(data_words)
+																																  .arg(wait_time).toStdString().c_str());
 			}
 		}
 		resp_timeout.stop();
@@ -301,7 +303,6 @@ bool OMNIBUSModuleDevice::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, co
 	res[0] = SEND_CMD;
 	res[1] = tmp_cwd;
 	res[2] = target_chan | (reserve_chan << 1);
-	getDefaultListener<Verifyer>(RESPONSE)->set_command_flag(true);
 	return TransferCommand(chan, &SDN, res);
 }
 
@@ -523,7 +524,7 @@ void OMNIBUSModuleDevice::setVoltage(int voltage)
 	int b = 0;
 }
 
-Verifyer::Verifyer() : has_data(false), error(false), crc(0), msg_count(0), command_flag(false)
+Verifyer::Verifyer() : has_data(false), error(false), crc(0), msg_count(0)
 {
 	msgs = boost::assign::map_list_of
 		(SPO_START, "Передано управление ТПП")
@@ -575,7 +576,6 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	if(word_count < 1)
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 
-	int tmp = command_flag ? 1 : 0;
 	msg_count = 1;
 	if(word_count == 3)
 	{
@@ -601,10 +601,9 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
 	if(itr == msgs.end())
 		throw std::exception((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
-	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(!command_flag)&&(word_count > 1)));
+	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(word_count > 1)));
 	error = (itr->first & 0x8000) != 0;
 	m = itr->second;
-	command_flag = false;
 }
 
 void Waiter::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)

@@ -5,12 +5,12 @@
 typedef QList<int> CHAN_LIST;
 enum OLS1_CHANNELS
 {
-	INF        = 1,
+	INF        = 0,
 
-	UPI_CHAN_1 = 3,
-	UPI_CHAN_2 = 4,
-	UPI_CHAN_3 = 5,
-	UPI_CHAN_4 = 6
+	UPI_CHAN_1 = 2,
+	UPI_CHAN_2 = 3,
+	UPI_CHAN_3 = 4,
+	UPI_CHAN_4 = 5
 };
 #define TICK_COUNT 2500608
 ///Класс описывающий ошибки ГСЧ

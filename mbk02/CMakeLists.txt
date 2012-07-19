@@ -38,7 +38,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
 									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
                    COMMAND copy ${COMMON_BIN_DIR}\\mbk02.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\mbk02.tlb /Y)
 
-set_source_files_properties(../common.h ../common.cpp PROPERTIES GENERATED TRUE)
+set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp
