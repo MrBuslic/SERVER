@@ -47,6 +47,10 @@ signals:
 private:
 	bool time_ended;
 public slots:
+	void timeStamp(QString& tim_str)
+	{
+		tim_str = SMko_Monitor::Instance().timeStamp();
+	}
 	void set_awaited_msg_cwd(int chan, int cwd)
 	{
 		OMNI_msg& tmp_msg = SMko_Monitor::Instance().awaited_msg;

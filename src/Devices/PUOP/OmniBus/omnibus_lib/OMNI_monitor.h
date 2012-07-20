@@ -71,6 +71,7 @@ public:
 	{
 		msgs_in_row = _msgs;
 	}
+	std::string timeStamp();
 private:
 	MSGMAP               msg_map;
 	OMNIBUS_INTERFACE  *card_interface;
@@ -92,7 +93,7 @@ public:
 	{
 		seq_handler->set_msgs_in_row(_msgs);
 	}
-
+	std::string timeStamp();
 private:
 	OMNIBUS_INTERFACE  *card_interface;
 	CHANNELS			cur_channel;

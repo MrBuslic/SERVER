@@ -56,14 +56,14 @@ public:
 	{
 		QMap<QString, KPI_SYNC_CODE>::const_iterator itr = kpi_sync_code.constFind(SOM);
 		if(itr == kpi_sync_code.constEnd())
-			throw std::exception(QString("Обращение к неизвестному индексу %1 в файле %2 строка %3").arg(SOM).arg(__FILE__).arg(__LINE__).toLocal8Bit());
+			throw std::exception("Неверное наименование режима");
 		return *itr;
 	}
 	KPI_KPI_CODE getKPI_kpi_code(const QString& SOM) const
 	{
 		QMap<QString, KPI_KPI_CODE>::const_iterator itr = kpi_kpi_code.constFind(SOM);
 		if(itr == kpi_kpi_code.constEnd())
-			throw std::exception(QString("Обращение к неизвестному индексу %1 в файле %2 строка %3").arg(SOM).arg(__FILE__).arg(__LINE__).toLocal8Bit());
+			throw std::exception("Неверное наименование режима");
 		return *itr;
 	}
 

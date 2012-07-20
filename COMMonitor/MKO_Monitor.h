@@ -40,6 +40,8 @@ public:
 		omnibus->removeMonitor(CHANNEL_2);
 	}
 
+	QString timeStamp();
+
 	OMNI_msg getGetMsg()
 	{
 		return get_msg;

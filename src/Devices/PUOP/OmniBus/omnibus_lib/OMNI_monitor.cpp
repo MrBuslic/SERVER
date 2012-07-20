@@ -212,3 +212,20 @@ void SEQ_Handler::read_list(CHANNELS chan, std::list<OMNI_msg>& msg_list)
 	std::copy(msg_map[chan].begin(), msg_map[chan].end(), std::back_inserter(msg_list));
 	msg_map[chan].clear();
 }
+
+std::string OMNI_Monitor::timeStamp()
+{
+	return seq_handler->timeStamp();
+}
+
+
+std::string SEQ_Handler::timeStamp()
+{
+	BTIIRIGTIME tmp_time;
+	BTICard_IRIGRd(&tmp_time, cur_core);
+	return (boost::format("%02i:%02i:%02i.%03i.%03i ")	%  tmp_time.hours
+														%  tmp_time.min
+														%  tmp_time.sec
+														%  tmp_time.msec
+														%  tmp_time.usec).str();
+}

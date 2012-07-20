@@ -16,7 +16,12 @@ void Mko_Monitor::run()
 	}
 
 }
-
+QString Mko_Monitor::timeStamp()
+{
+	OMNI_Monitor* tmp_mon;
+	tmp_mon = omnibus->getMonitor(CHANNEL_1);
+	return QString(tmp_mon->timeStamp().c_str());
+}
 void Mko_Monitor::read_chan(CHANNELS chan)
 {
 	msg_list tmp_list;

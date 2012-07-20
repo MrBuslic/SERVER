@@ -11,10 +11,10 @@ int MApplication::KONTROL_Rvx_KPRM()
 			Sleep(100);
 			QApplication::processEvents();
 		}
-		toProtocol(QString::number((*dev)->get_chan_val(7)));
-		toProtocol(QString::number((*dev)->get_chan_val(8)));
+		double tmp_p = (*dev)->get_chan_val(7);
+		toProtocol(QString("Pвх КПРМ %1").arg(tmp_p));
 		// 8 <=-2
-		return SUCCESS;
+		return (tmp_p <= -2)?SUCCESS:LOGIC_ERROR;
 	}
 	catch(std::exception& err)
 	{
@@ -33,10 +33,10 @@ int MApplication::KONTROL_Rvyx_KPRD()
 			Sleep(100);
 			QApplication::processEvents();
 		}
-		toProtocol(QString::number((*dev)->get_chan_val(7)));
-		toProtocol(QString::number((*dev)->get_chan_val(8)));
+		double tmp_p = (*dev)->get_chan_val(6);
+		toProtocol(QString("Pвых КПРД %1").arg(tmp_p));
 		// 7 >=1.5
-		return SUCCESS;
+		return (tmp_p >= 1.5)?SUCCESS:LOGIC_ERROR;
 	}
 	catch(std::exception& err)
 	{

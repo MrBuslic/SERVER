@@ -347,7 +347,13 @@ public slots:
 	 */
 	QString time_stamp()
 	{
-		return QTime::currentTime().toString("hh:mm:ss.zzz ");
+		QString tmp;
+		emit timeStamp(tmp);
+		return tmp;
+	}
+	void time_stamp_for_2(QString& tim_str)
+	{
+		emit timeStamp(tim_str);
 	}
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
@@ -715,6 +721,10 @@ public slots:
 		emit keepAlive();
 	}
 signals:
+	/**
+	 *	\brief Cигнал, запрашивающий метку времени
+	 */
+	void timeStamp(QString& tim_str);
 	/**
 	 *	\brief Асинхронный сигнал, информирующий клиента об окончании обмена по МКО
 	 */

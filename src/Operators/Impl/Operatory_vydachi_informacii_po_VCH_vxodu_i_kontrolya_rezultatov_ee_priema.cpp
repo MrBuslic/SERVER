@@ -379,8 +379,11 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 	bool res = false;
 	try
 	{
+		int test_pups = getModuleReference<KPRDModule>().getKPI_SYNC_code(SOB);
 		getModuleReference<KPRDModule>().vch_sync(PR);
-		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_SYNC_code(SOB));
+		int res_pups = getModuleReference<KPRDModule>().getPUPS();
+		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
+		res = (res_pups == test_pups);
 	}
 	catch(std::exception& err)
 	{
@@ -404,11 +407,14 @@ int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 	bool res = false;
 	try
 	{
+		int test_pups = getModuleReference<KPRDModule>().getKPI_kpi_code(SOB);
 		if (KPI == "КПИ1")
 			getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0);
 		else
 			getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1, SOB == "НПР");
-		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_kpi_code(SOB));
+		int res_pups = getModuleReference<KPRDModule>().getPUPS();
+		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
+		res = (res_pups == test_pups);
 	}
 	catch(std::exception& err)
 	{
