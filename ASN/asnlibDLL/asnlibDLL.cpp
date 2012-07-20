@@ -1,3 +1,6 @@
+#ifdef UNICODE
+#undef UNICODE
+#endif
 #include <Windows.h>
 #include "asnlibDLL.h"
 #include "estk.h"

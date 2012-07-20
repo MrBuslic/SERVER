@@ -1,3 +1,7 @@
+#ifdef UNICODE
+#undef UNICODE
+#endif
+
 #include <windows.h>
 #include "estk.h"
 
