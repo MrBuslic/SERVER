@@ -769,45 +769,47 @@ int MApplication::KONTROL_ZAPROS(int N)
 ///В РАЗРАБОТКЕ
 int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T)
 {
-	/*int res = SUCCESS;
+	int res = SUCCESS;
 	try
 	{
 		RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
-		if(IMYA_SM == "СМ3")
+		if (!IMYA_SM.compare("СМ3"))
 			tmp_handler.switchPort(1,4);
-		else
-		{
-			if(IMYA_SM == "СМ4")
-				tmp_handler.switchPort(1,4);
+		else if (!IMYA_SM.compare("СМ4"))
+			tmp_handler.switchPort(2,5);
+	  else if (!IMYA_SM.compare("СМ5"))
+			tmp_handler.switchPort(3,6);
+    else
+      return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
 
-			else if(IMYA_SM == "СМ5")
-				tmp_handler.switchPort(1,4);
-		}
 		QString first_line = "основной", second_line = "резервной";
 		OSC5Module::channels cur_chan = OSC5Module::CH_2;
-		if(L == "Р")
+		if (!L.compare("Р"))
 		{
-			first_line = "резервной";
-			second_line = "основной";
+      first_line.swap(second_line);
 			cur_chan = OSC5Module::CH_1;
 		}
-		///Настройка ОСЦ5
+		
+    //Настройка ОСЦ5
 		OSC5Module& osc_module = getModuleReference<OSC5Module>();
-		/////////////////////////////////Начальные параметры//////////////////////////////////////////
+		///////////////////////////Начальные параметры//////////////////////////////////////////
 		ViReal64 dt		= 5e-9; //Период дискретизации
 		ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
 		ViReal64 ev_lvl	= 2.0; //Уровень запускающего события
 		ViReal64 time   = 20e-6; //Время измерения
 		const ViInt32 pulse	= 20e-6 / 5e-9; //Количество регистрируемых отсчетов
 		const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		////////////////////////////////////////////////////////////////////////////////////////
 		osc_module.setConfig(OSC5Module::CH_BOTH,OSC5Module::ON,input_range,dt,time,delay);
 		osc_module.setConfigTrigger(false, ((L == "Р") ? OSC5Module::CHAN_1 : OSC5Module::CHAN_2), OSC5Module::PULSE_FRONT, ev_lvl);
 		
-		///////////////////////////////////4) Установить инструмент МС/////////////////////////////////
+		/////////////////////////////4) Установить инструмент МС/////////////////////////////////
+    MSModule& ms_module = getModuleReference<MSModule>();
+    (*ms_module)->set_input(MSModuleDevice::CH_1, MSModuleDevice::SLOPE_DOWN,
+      false, true);
 
-		///////////////////////////////////////////////////////////////////////////////////////////////
-		///////////////////////////////////5)Запустить ОСЦ5////////////////////////////////////////////
+		/////////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////5)Запустить ОСЦ5////////////////////////////////////////////
 		osc_module.startMeasure();
 		Sleep(5000);
 		if(osc_module.statusReady(cur_chan))
@@ -823,11 +825,11 @@ int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T)
 		}
 		else
 			toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %1").arg(second_line).arg(IMYA_SM));
-		///////////////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////////////////////////////////////////////////
 		osc_module.stopMeasure();	//6
-		////////////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
+		//////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
 		osc_module.setConfigTrigger(false, ((L == "Р") ? OSC5Module::CHAN_2 : OSC5Module::CHAN_1), OSC5Module::PULSE_FRONT, ev_lvl);
-		///////////////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////////////////////////////////////////////////
 		unsigned int wait_time = T * 1000;
 		bool osc_ready = false;
 		cur_chan = (L == "Р") ? OSC5Module::CH_2 : OSC5Module::CH_1;
@@ -878,7 +880,7 @@ int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T)
 		res = DRIVER_ERROR;
 	}
 
-	return res;*/
+	return res;
 	return NOT_IMPLEMENTED;
 }
 int MApplication::check_arr(QList<int> arr)

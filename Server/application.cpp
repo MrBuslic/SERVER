@@ -428,3 +428,8 @@ int MApplication::LogAndReturn(const QString& msg, int code)
 	toProtocol(msg);
 	return code;
 };
+
+int MApplication::FormRKNKPI32( int adr, int sub_adr, unsigned short data_word )
+{
+  return 0xC4E8007F|(data_word << 7);
+}

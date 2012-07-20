@@ -456,35 +456,29 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 			QVector<int>() << 0x0000 << 0x0040 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		));
 
-	/*0_o*/
+	/*O_0*/
 	enum chanMode 
 	{
 		chanInvalid = 0,
 		chanO       = 1 << 0,
 		chanP       = 1 << 1,
-		chanOP = chanO | chanP
-	};
+		chanOP      = chanO | chanP
+	};              
+
 	static const std::map<QString, chanMode> map_chans = boost::assign::map_list_of("О", chanO)("Р", chanP)("ОР", chanOP);
     try
     {
         int chan = chanInvalid;
-        if (!VYX.compare("О"))
-            chan = chanO;
-        else if (!VYX.compare("Р"))
-            chan = chanP;
-        else if (!VYX.compare("ОР"))
-            chan = chanOP;
-		
-		auto chan_itr = map_chans.find(VYX);
 
+        auto chan_itr = map_chans.find(VYX);
         if (chan_itr == map_chans.end())
-            return LogAndReturn("Неверный режим канала", ARGUMENT_ERROR);
+          return LogAndReturn("Выдать_КУ_С: Неверный режим канала", ARGUMENT_ERROR);
 
-		chan = chan_itr->second;
+        chan = chan_itr->second;
 
         auto cmd = cmdModes.find(IMYA);
         if (cmd == cmdModes.end())
-            return LogAndReturn("Неверная команда", ARGUMENT_ERROR);
+            return LogAndReturn("Выдать_КУ_С: Неверная команда", ARGUMENT_ERROR);
 
         cmdData data = cmd->second;
         auto& stuffMod = getModuleReference<STUFFModule>();
@@ -497,7 +491,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
             stuffMod.switchDevice("АИ"); // TODO: validate
             break;
         default:
-            return LogAndReturn("Внутренняя ошибка", LOGIC_ERROR);
+          return LogAndReturn("Выдать_КУ_С: Внутренняя ошибка", LOGIC_ERROR);
         }
 
         auto MFSKdev = (*stuffMod)->mfsk();
@@ -505,39 +499,39 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
         int chanMask = 0;
         if (chan & chanO)
         {
-            chanMask |= 1 << data.m_iMFSK_ch1_O;
-            if (data.m_iMFSK_ch2_O)
-                chanMask |= 1 << data.m_iMFSK_ch2_O;
+          chanMask |= 1 << data.m_iMFSK_ch1_O;
+          if (data.m_iMFSK_ch2_O)
+            chanMask |= 1 << data.m_iMFSK_ch2_O;
         };
         if (chan & chanP)
         {
-            chanMask |= 1 << data.m_iMFSK_ch1_P;
-            if (data.m_iMFSK_ch2_P)
-                chanMask |= 1 << data.m_iMFSK_ch2_P;
+          chanMask |= 1 << data.m_iMFSK_ch1_P;
+          if (data.m_iMFSK_ch2_P)
+            chanMask |= 1 << data.m_iMFSK_ch2_P;
         };
 
         //chanMask <<= 1; // в маске для МФСК последний бит должен быть нулевым - каналы сдвинуты на 1
 
-		int bbbb = 50;
 
         if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData_1))
-            return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
         Sleep(10);
         if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData_2))
-            return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
-        if (!MFSKdev->PulseChannels(chanMask,200))
-            return LogAndReturn("Ошибки выдачи команды", DRIVER_ERROR);
+        if (!MFSKdev->PulseChannels(chanMask, 200))
+          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
 
-		Sleep(bbbb); // TODO: уточнить, необходимо ли это
+        int sleepDelay = 50;
+        Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
         if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
-            return LogAndReturn("Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
         QVariantList reply = QueryMKOBuf();
 
 		
-		bool compareRes = false;
+		    bool compareRes = false;
         auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
         switch(chan)
         {
@@ -551,13 +545,13 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
             compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutOP.begin(), cmpFunc);
             break;
         default:
-            LogAndReturn("Unexpected switch case", LOGIC_ERROR);
+            LogAndReturn("Выдать_КУ_С: Unexpected switch case", LOGIC_ERROR);
         };
 
         if (!compareRes)
         {
             QString replyData = "Ошибки выдачи директивы ТПО ЦБК. Данные: ";
-            for (int i=0; i<reply.size(); ++i)
+            for (int i = 0; i < reply.size(); ++i)
                 replyData += QString(" 0x%1").arg(reply[i].toInt(), 0, 16);
 
             return LogAndReturn(replyData, LOGIC_ERROR);

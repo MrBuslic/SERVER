@@ -290,15 +290,15 @@ int CBKModuleDevice::CompareTPP(int vmnumber, QString romname)
 {
 	QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
-		throw CBK_Err("Не найден указанный ROM-файл", 1);
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
     return usePKO(runCompare, rfCheckFast | rfNoHold, vmnumber, fullname);
 }
 
 int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
 {
-	QString fullname = GetAbsPath(romname);
+  QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
-		throw CBK_Err("Не найден указанный ROM-файл", 1);
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
 
 	return usePKO(runWrite, rfEraseBusy, vmnumber, fullname);
 }

@@ -785,10 +785,7 @@ signals:
 	void keepAlive();
 
 private:
-	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word)
-	{
-		return 0xC4E8007F|(data_word << 7);
-	}
+	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
     template<int modeCode>
     int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
 

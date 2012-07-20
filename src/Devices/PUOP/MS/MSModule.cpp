@@ -61,13 +61,18 @@ void MSModuleDevice::format_message(const char* msg, int err_code)
 
 void MSModuleDevice::init()
 {
-	int stat = unms_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
-	if(stat)
+  hWaitSignal = NULL;
+	if(int stat = unms_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
 		format_message("Ошибка инициализации МС %i (%s)", stat);
+
+  // unnamed non-signaled manual trigger event
+  hWaitSignal = CreateEvent(NULL, TRUE, FALSE, NULL); 
 }
 
 void MSModuleDevice::deinit()
 {
+  if (hWaitSignal)
+    CloseHandle(hWaitSignal);
 	unms_close(handler);
 }
 
@@ -76,6 +81,41 @@ void MSModuleDevice::set_slot(int _slot)
 	slot = _slot;
 }
 
+void MSModuleDevice::set_input(channel chan, syncSlope slope, 
+  bool startTimer, bool translateOut)
+{
+  if (int stat = unms_chan_cfg(handler, chan, slope, startTimer, translateOut))
+    format_message("Ошибка конфигурации МС %i (%s)", stat);
+}
+
+static ViBoolean _VI_FUNCH EventHandler(ViSession mvi, ViBoolean* irq, void* pUserData)
+{
+  MSModuleDevice* pMSDev = reinterpret_cast<MSModuleDevice*>(pUserData);
+  pMSDev->resetWaitingState();
+
+  return VI_FALSE; // запрет дальнейших прерываний 
+}
+
+void MSModuleDevice::waitForMeasurement()
+{
+  SetEvent(hWaitSignal);
+  if (int stat = unms_installHandler(handler, &EventHandler, this))
+    format_message("Ошибка конфигурации обработчика прерывания МС %i (%s)", stat);
+
+  WaitForSingleObject(hWaitSignal, INFINITE);
+}
+
+void MSModuleDevice::resetWaitingState()
+{ 
+  ResetEvent(hWaitSignal);
+  if (int stat = unms_installHandler(handler, nullptr, nullptr))
+    format_message("Ошибка сброса обработчика прерывания МС %i (%s)", stat);
+};
+
+void MSModuleDevice::start(bool autoReset)
+{
+  if (int stat = unms_start(handler, autoReset))
+    format_message("Ошибка запуска измерений МС %i (%s)", stat);}
 
 int MSModuleDevice::queryTime()
 {

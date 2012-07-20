@@ -2,6 +2,7 @@
 #define MSDEVICE_H
 
 #include "hwmodule.h"
+#include <QObject>
 
 
 class MS_Err : public std::exception
@@ -11,9 +12,25 @@ public:
 	int code;
 };
 
-class MSModuleDevice : public HWMezonine
+class MSModuleDevice : /*public QObject, */public HWMezonine
 {
+//  Q_OBJECT
 public:
+  enum channel
+  {
+    CH_ALL = 0,
+    CH_1,
+    CH_2,
+    CH_3,
+    CH_4
+ };
+
+  enum syncSlope
+  {
+    SLOPE_UP = 0,  // TODO: confirm
+    SLOPE_DOWN = 1 // TODO: confirm
+  };
+
 	MSModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
 		init();
@@ -37,12 +54,26 @@ public:
 		return addr;
 	}
 	int queryTime();
+
+  void set_input(channel chan, syncSlope slope, bool startTimer, bool translateOut);
+
+  void start(bool autoReset);
+
+  void waitForMeasurement();
+  void resetWaitingState();
+
+//signals:
+//  // Сигнал о готовности результатов измерений
+//  void OnMeasurementComplete();
+
 private:
 	ViSession base_handle;
 	int slot;
 	ViRsrc addr;
 	QString base_name;
 	ViStatus stat;
+
+  HANDLE hWaitSignal;
 
 	//static consts go here
 	static const int max_buf_size = 255;
