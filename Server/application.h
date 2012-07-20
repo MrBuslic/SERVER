@@ -45,6 +45,8 @@ enum ERROR_CODES
 };
 
 #include "HWModule.h"
+
+/*
 #include "Operatory_upravleniya_sredstvami_MKPA.hpp"
 #include "Operatory_upravleniya_pitaniem_BKUPI.hpp"
 #include "Operatory_upravleniya_ustrojstvami_BKUPI.hpp"
@@ -57,6 +59,7 @@ enum ERROR_CODES
 #include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema.hpp"
 #include "Operatory_vydachi_komand_po_MKO.hpp"
 #include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA.hpp"
+*/
 
 #include "RRC101Module.h"
 #include "RbStdModule.h"
@@ -105,11 +108,7 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable, public Operatory_upravleniya_sredstvami_MKPA, public Operatory_upravleniya_ustrojstvami_BKUPI, public Operatory_kontrolya_kadrovoj_informacii,
-	 public Operatory_kontrolya_vnekadrovoj_informacii, public Operatory_upravleniya_pitaniem_BKUPI, public Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E, 
-	 public Operatory_vydachi_komand_po_MKO, public Operatory_vydachi_texnologicheskix_komand_i_signalov, public Operatory_imitacii_informacii, 
-	 public Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema, public Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA,
-	 public Operatory_scheta_vremeni
+class MApplication : public QObject, public QAxBindable
 {
     Q_OBJECT
 
@@ -417,264 +416,278 @@ public slots:
 	public slots:
 #endif //SECOND_SERVER
 
-	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2) override; // FIXME - 2nd server
+	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server
 
-	int USTANOVIT_KPRM_PI8(int FM, int PSP) override;
-	int USTANOVIT_KPRM_VTF() override;
-	int USTANOVIT_KPRM_IM() override;
-	int USTANOVIT_KPRM_VXOD(QString ANTENNA) override;
-	int USTANOVIT_KPRM_LIT(int NOMER, int REZHIM) override;
-	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH) override;
-	int PODKLYUCHIT_KPRD_VXOD(QString ANT) override;
-	int USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA) override;
-	int USTANOVIT_KPRM_PI15() override;
-	int MKPA_KSH(int NOM) override;
-	int MKPA_OU(int NOM) override;
-	int MKPA_AB(int ADR, int NOM) override;
+	int USTANOVIT_KPRM_PI8(int FM, int PSP);
+	int USTANOVIT_KPRM_VTF();
+	int USTANOVIT_KPRM_IM();
+	int USTANOVIT_KPRM_VXOD(QString ANTENNA);
+	int USTANOVIT_KPRM_LIT(int NOMER, int REZHIM);
+	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH);
+	int PODKLYUCHIT_KPRD_VXOD(QString ANT);
+	int USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA);
+	int USTANOVIT_KPRM_PI15();
+	int MKPA_KSH(int NOM);
+	int MKPA_OU(int NOM);
+	int MKPA_AB(int ADR, int NOM);
 
-	//int VKL_BKUPI(QString SHINA, double MIN, double MAKS) override;
-	//int KONT_MOSHH(const QList<QVariant>& SHINN_ZNACHN_DN_) override;
+	//int VKL_BKUPI(QString SHINA, double MIN, double MAKS);
+	//int KONT_MOSHH(const QList<QVariant>& SHINN_ZNACHN_DN_);
 
-	int VKLYUCHIT_BECH(int KONF) override;
+	int VKLYUCHIT_BECH(int KONF);
 
-	int VYDAT_DIR(QVariantList SK1, QVariantList SD1) override;
-	int ZADAT_DANNYE(int A, int P_A, QVariantList SDN_) override;
+	int VYDAT_DIR(QVariantList SK1, QVariantList SD1);
+	int ZADAT_DANNYE(int A, int P_A, QVariantList SDN_);
 	///////////////
-	int USTANOVIT_OBMEN_MKO(int NOMER) override;
-	int USTANOVIT_LINIYA_MKO(QString LINIYA) override;
-	int USTANOVIT_ISKAZHENIYA_MKO() override;
-	int SNYAT_ISKAZHENIYA_MKO() override;
-	int ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1) override;
-	int CHTENIE_AB_NEP(int A, int P_A, int CHSD) override;
-	int VYDAT_OU_NEP(QString IMYA, int A) override;
-	int VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1) override;
-	int VYDAT_NEP_KOM(int KS, QVariantList SD1) override;
-	int ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1) override;
-	int CHTENIE_AB_TPO(int A, int P_A, int CHSD) override;
-	int VYDAT_OU_TPO(QString IMYA, int A) override;
-	int VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1) override;
-	int VYDAT_TPO_KOM(int KS, QVariantList SD1) override;
-	int NOMER_KU(QVariantList IMYA, QVariantList& NOMER) override;
-	int IMYA_KU(QVariantList NOMER, QVariantList& IMYA) override;
-	int ZADAT_NAPRYAZHENIE(int voltage) override;
+	int USTANOVIT_OBMEN_MKO(int NOMER);
+	int USTANOVIT_LINIYA_MKO(QString LINIYA);
+	int USTANOVIT_ISKAZHENIYA_MKO();
+	int SNYAT_ISKAZHENIYA_MKO();
+	int ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1);
+	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);
+	int VYDAT_OU_NEP(QString IMYA, int A);
+	int VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1);
+	int VYDAT_NEP_KOM(int KS, QVariantList SD1);
+	int ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1);
+	int CHTENIE_AB_TPO(int A, int P_A, int CHSD);
+	int VYDAT_OU_TPO(QString IMYA, int A);
+	int VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1);
+	int VYDAT_TPO_KOM(int KS, QVariantList SD1);
+	int NOMER_KU(QVariantList IMYA, QVariantList& NOMER);
+	int IMYA_KU(QVariantList NOMER, QVariantList& IMYA);
+	int ZADAT_NAPRYAZHENIE(int voltage);
 
-	int PODKL_KPA_ASN(QString) override;
-	int OTKLYUCHIT_KPA_ASN(QString TEKST) override;
+	int PODKL_KPA_ASN(QString);
+	int OTKLYUCHIT_KPA_ASN(QString TEKST);
 
-	//int KONT_CBK() override;
-	//int VVOD_CBK(QString TIP, QString IMYA, const QList<QVariant>& VMI_) override;
+	//int KONT_CBK();
+	//int VVOD_CBK(QString TIP, QString IMYA, const QList<QVariant>& VMI_);
 
-	//int REZHIM_KONTR_KADRA(QString REZHIM) override;
+	//int REZHIM_KONTR_KADRA(QString REZHIM);
 
-	int VKLYUCHIT_MBK02(int KONF) override;//+
-	int VYKLYUCHIT_MBK02() override;//+
-	int VKLYUCHIT_14R732(int KONF) override;//+
-	int VYKLYUCHIT_FM_14R732() override;
-	int USTANOVIT_MBK02_LITERA(int NOMER_LITERY) override;//+
-	int VKLYUCHIT_ASN(int KONF) override;
-	int VYKLYUCHIT_ASN() override;
-	int VKLYUCHIT_MBK04(int KONF) override;
-	int VYKLYUCHIT_MBK04() override;
-	int VKLYUCHIT_LKA05(int KONF) override;
-	int VYKLYUCHIT_FM_LKA05() override;
-	int VKLYUCHIT_14R733(int KONF1, int KONF2) override;
-	int VYKLYUCHIT_14R733() override;
-	int VKLYUCHIT_MBK07(int KONF) override;
-	int VYKLYUCHIT_MBK07() override;
-	int VKLYUCHIT_BUP_AFS(int KONF) override;
-	int VYKLYUCHIT_BUP_AFS() override;
-	int USTANOVIT_MBK07_LIT(int NOMER) override;
-	int USTANOVIT_MBK04_PI15() override;
-	int USTANOVIT_MBK04_PI8() override;
-	int USTANOVIT_MBK04_VTF() override;
-	int USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) override;
-	int USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) override;
-	int USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI) override;
-	int USTANOVIT_MBK07_PI15() override;
-	int USTANOVIT_MBK07_PI8(int FM, int PSP) override;
-	int USTANOVIT_MBK07_VTF() override;
-	int USTANOVIT_MBK07_IM() override;
-	int USTANOVIT_MBK07_VYXOD(QString ANTENNA) override;
+	int VKLYUCHIT_MBK02(int KONF);//+
+	int VYKLYUCHIT_MBK02();//+
+	int VKLYUCHIT_14R732(int KONF);//+
+	int VYKLYUCHIT_FM_14R732();
+	int USTANOVIT_MBK02_LITERA(int NOMER_LITERY);//+
+	int VKLYUCHIT_ASN(int KONF);
+	int VYKLYUCHIT_ASN();
+	int VKLYUCHIT_MBK04(int KONF);
+	int VYKLYUCHIT_MBK04();
+	int VKLYUCHIT_LKA05(int KONF);
+	int VYKLYUCHIT_FM_LKA05();
+	int VKLYUCHIT_14R733(int KONF1, int KONF2);
+	int VYKLYUCHIT_14R733();
+	int VKLYUCHIT_MBK07(int KONF);
+	int VYKLYUCHIT_MBK07();
+	int VKLYUCHIT_BUP_AFS(int KONF);
+	int VYKLYUCHIT_BUP_AFS();
+	int USTANOVIT_MBK07_LIT(int NOMER);
+	int USTANOVIT_MBK04_PI15();
+	int USTANOVIT_MBK04_PI8();
+	int USTANOVIT_MBK04_VTF();
+	int USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
+	int USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
+	int USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
+	int USTANOVIT_MBK07_PI15();
+	int USTANOVIT_MBK07_PI8(int FM, int PSP);
+	int USTANOVIT_MBK07_VTF();
+	int USTANOVIT_MBK07_IM();
+	int USTANOVIT_MBK07_VYXOD(QString ANTENNA);
 
-	int NOMER_OK(QVariantList IMYA, QVariantList& NOMER) override;
-	int IMYA_OK(QVariantList NOMER, QVariantList& IMYA) override;
-	int KONTROL_OK(QVariantList NOM1_ZNACH1) override;
-	int KONTROL_OKK(QVariantList NOM1_ZNACH1) override;
-	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1) override;
-	int CHTENIE_OK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1) override;
-	int KONTROL_OKK_CO(QVariantList NOM1_ZNACH1) override;
-	int CHTENIE_OKK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1) override;
-	int CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1) override;
-	int CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1) override;
-	int CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA) override;
-	int CHTENIE_OKA_MBK07() override;
-	int KONTROL_OKA_MBK07(QString PAR) override;
-	int KONTROL_OKA_BECH_E() override;
-	int KONTROL_KIAK(QString IMYA) override;
-	int KONTROL_KIAK_NEP(QString IMYA) override;
-	int KONTROL_ZAPROS(int N) override;
-	int KONTROL_ZAPROS0(int T) override;
-	int KONTROL_ZAPROS5(int T) override;
-	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T) override;
-	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA) override;
-	//int KONTROL_SOCH(int N, int T, int DOP, QString IMYA) override;
-	//int KONTROL_DZCH(int N, int T, int DOP, QString IMYA) override;
-	int KONTROL_FSHV(int T, int DOP) override;
-	int KONTROL_FINIK(int T, QString SM, int DOP) override;
-	int KONTROL_OS(int ZNACHENIE) override;
-	int KONTROL_SD(int NOMER, int ZNACHENIE) override;
-	int KONTROL_NET_OS() override;
-	int RAZRESHIT_PRERYV(QVariantList N1) override;
-	int PODKLYUCHIT_VYX_BRTK(int VYX) override;
-	int KONTROL_VYX_BRTK() override;
-	int KONTR_SINXR_BKOI(int VX) override;
-	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1) override;
-	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1) override;
-	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1) override;
-	int KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1) override;
-	int KONTROL_GSCH_14R733(int NK, QVariantList K1) override;
-	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1) override;
-	int KONTROL_BS_RX120() override;
-	int KONTROL_PIROPATRONOV(int SPP, int SIZ) override;
-	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY) override;
-	int REZHIM_ZAPROS6(int N) override;
+	int NOMER_OK(QVariantList IMYA, QVariantList& NOMER);
+	int IMYA_OK(QVariantList NOMER, QVariantList& IMYA);
+	int KONTROL_OK(QVariantList NOM1_ZNACH1);
+	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
+	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
+	int CHTENIE_OK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
+	int KONTROL_OKK_CO(QVariantList NOM1_ZNACH1);
+	int CHTENIE_OKK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
+	int CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
+	int CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
+	int CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA);
+	int CHTENIE_OKA_MBK07();
+	int KONTROL_OKA_MBK07(QString PAR);
+	int KONTROL_OKA_BECH_E();
+	int KONTROL_KIAK(QString IMYA);
+	int KONTROL_KIAK_NEP(QString IMYA);
+	int KONTROL_ZAPROS(int N);
+	int KONTROL_ZAPROS0(int T);
+	int KONTROL_ZAPROS5(int T);
+	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T);
+	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA);
+	//int KONTROL_SOCH(int N, int T, int DOP, QString IMYA);
+	//int KONTROL_DZCH(int N, int T, int DOP, QString IMYA);
+	int KONTROL_FSHV(int T, int DOP);
+	int KONTROL_FINIK(int T, QString SM, int DOP);
+	int KONTROL_OS(int ZNACHENIE);
+	int KONTROL_SD(int NOMER, int ZNACHENIE);
+	int KONTROL_NET_OS();
+	int RAZRESHIT_PRERYV(QVariantList N1);
+	int PODKLYUCHIT_VYX_BRTK(int VYX);
+	int KONTROL_VYX_BRTK();
+	int KONTR_SINXR_BKOI(int VX);
+	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
+	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
+	int KONTROL_BS_RX120();
+	int KONTROL_PIROPATRONOV(int SPP, int SIZ);
+	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
+	int REZHIM_ZAPROS6(int N);
 
 	
 
-	int USTANOVIT_SKOROST_KPI(QString SK) override;
-	int USTANOVIT_DLINA_KPI(QString D) override;
-	int USTANOVIT_ISKAZHENIE_KPI(int NR) override;
- 	int USTANOVIT_NORMA_KPI() override;
-	int USTANOVIT_NKL_SINXR(int NKL) override;
-	int USTANOVIT_NKP_SINXR(int NKP) override;
-	int USTANOVIT_NVS_SINXR(int NVS) override;
-	int USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5) override;
-	int USTANOVIT_NK_KPI(int NK) override;
-	int AVTO_SINXR(QString PK, int K) override;
-	int USTANOVIT_PK1() override;
-	int USTANOVIT_PK2(int K) override;
-	int PEREDAT_PK1() override;
-	int PEREDAT_PK2() override;
-	int KONTROL_KPI1(int KPI, int SI) override;
-	int KONTROL_KPI2(QString VS, int SLOVO) override;
-	int KONTROL_NET_SCHZK(QString PR, QString SOB) override;
-	int KONTROL_NET_KPI(QString KPI, QString SOB) override;
-	int KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO) override;
-	int KONTROL_RKN(QString IMYA, QString PR) override;
-	int VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR) override;
-	int VYDAT_KPRD(QString ZNACH) override;
-	int VYDAT_KPI(int p1, int p2, int p3, int p4) override;
-	int CHTENIE_PARAMETROV_KPI(QString IMYA) override;
+	int USTANOVIT_SKOROST_KPI(QString SK);
+	int USTANOVIT_DLINA_KPI(QString D);
+	int USTANOVIT_ISKAZHENIE_KPI(int NR);
+ 	int USTANOVIT_NORMA_KPI();
+	int USTANOVIT_NKL_SINXR(int NKL);
+	int USTANOVIT_NKP_SINXR(int NKP);
+	int USTANOVIT_NVS_SINXR(int NVS);
+	int USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5);
+	int USTANOVIT_NK_KPI(int NK);
+	int AVTO_SINXR(QString PK, int K);
+	int USTANOVIT_PK1();
+	int USTANOVIT_PK2(int K);
+	int PEREDAT_PK1();
+	int PEREDAT_PK2();
+	int KONTROL_KPI1(int KPI, int SI);
+	int KONTROL_KPI2(QString VS, int SLOVO);
+	int KONTROL_NET_SCHZK(QString PR, QString SOB);
+	int KONTROL_NET_KPI(QString KPI, QString SOB);
+	int KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO);
+	int KONTROL_RKN(QString IMYA, QString PR);
+	int VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR);
+	int VYDAT_KPRD(QString ZNACH);
+	int VYDAT_KPI(int p1, int p2, int p3, int p4);
+	int CHTENIE_PARAMETROV_KPI(QString IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QString IMYA);
 	int CHTENIE_NK(QString IMYA);
 
-	int KONTROL_CBK() override;
-	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1) override;
-	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); // override;
-	int STERET_CBK(QString VM, int NOMER) override;
-	int VKLYUCHIT_VM_CBK(QString IMYA) override;
-	int VYKLYUCHIT_VM_CBK(QString IMYA) override;
-	int ZAMENA_VM_MKO(QString IMYA) override;
-	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO) override;
-	int POLUCHIT_KONFIG_CBK() override;
-	int REKONFIG_CBK() override;
+	int KONTROL_CBK();
+	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
+	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
+	int STERET_CBK(QString VM, int NOMER);
+	int VKLYUCHIT_VM_CBK(QString IMYA);
+	int VYKLYUCHIT_VM_CBK(QString IMYA);
+	int ZAMENA_VM_MKO(QString IMYA);
+	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO);
+	int POLUCHIT_KONFIG_CBK();
+	int REKONFIG_CBK();
 
 //////////////операторы счета времени/////////////////////////
 
-	int PUSK_NARABOTKI(QVariantList IMYA1) override;
-	int PUSK(QString IMYA, QString EI) override;
-	int PUSK_TAJMER(QString IMYA, int T, QString EI) override;
-	int OSTANOV(QVariantList IMYA1) override;
-	int OSTANOV_NARABOTKI(QVariantList IMYA1) override;
-	int OZHIDANIE(double T, QString ED) override;
-	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1) override;
-	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, QString IMYA_PER) override;
+	int PUSK_NARABOTKI(QVariantList IMYA1);
+	int PUSK(QString IMYA, QString EI);
+	int PUSK_TAJMER(QString IMYA, int T, QString EI);
+	int OSTANOV(QVariantList IMYA1);
+	int OSTANOV_NARABOTKI(QVariantList IMYA1);
+	int OZHIDANIE(double T, QString ED);
+	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1);
+	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, QString IMYA_PER);
 
 /////////////////сервисные и технологические команды/////////////////
 
-	int VKLYUCHIT_NI() override;
-	int VYKLYUCHIT_NI() override;
-	int PODKLYUCHIT_NI(QString USTR) override;
-	int OTKLYUCHIT_NI() override;
-	int VKLYUCHIT_S_14R732(QString K) override;
-	int VKLYUCHIT_S_LKA_14R733(QString K) override;
-	int OTKLYUCHIT_S_14R732() override;
-	int OTKLYUCHIT_S_LKA_14R733() override;
-	int VKLYUCHIT_RBSH_14R733() override;
-	int OTKLYUCHIT_RBSH_14R733() override;
-	int VKLYUCHIT_S_CBK(QVariantList VM1) override;
-	int OTKLYUCHIT_S_CBK(QVariantList VM1) override;
-	int VYDAT_KU_S(QString IMYA, QString VYX) override;
+	int VKLYUCHIT_NI();
+	int VYKLYUCHIT_NI();
+	int PODKLYUCHIT_NI(QString USTR);
+	int OTKLYUCHIT_NI();
+	int VKLYUCHIT_S_14R732(QString K);
+	int VKLYUCHIT_S_LKA_14R733(QString K);
+	int OTKLYUCHIT_S_14R732();
+	int OTKLYUCHIT_S_LKA_14R733();
+	int VKLYUCHIT_RBSH_14R733();
+	int OTKLYUCHIT_RBSH_14R733();
+	int VKLYUCHIT_S_CBK(QVariantList VM1);
+	int OTKLYUCHIT_S_CBK(QVariantList VM1);
+	int VYDAT_KU_S(QString IMYA, QString VYX);
 
 	/////////////////операторы имитации информации/////////////////
-	int USTANOVIT_IMIT_SP(QVariantList ETALON1) override;
-	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1) override;
-	int VKLYUCHIT_IMIT_SP() override; 
-	int OTKLYUCHIT_IMIT_SP() override; 
-	int USTANOVIT_SCHBK(int SCHBK) override; 
-	int VKLYUCHIT_IMIT_SCHBK() override; 
-	int OTKLYUCHIT_IMIT_SCHBK() override; 
-	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1) override; 
-	int VKLYUCHIT_IMIT_KVIT() override; 
-	int OTKLYUCHIT_IMIT_KVIT() override; 
-	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA) override; 
-	int VKLYUCHIT_IMIT_INF_CBK() override; 
-	int OTKLYUCHIT_IMIT_INF_CBK() override; 
-	int VKLYUCHIT_IMIT_ZAMYK(QString SH, QString PR) override; 
-	int OTKLYUCHIT_IMIT_ZAMYK() override; 
+	int USTANOVIT_IMIT_SP(QVariantList ETALON1);
+	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1);
+	int VKLYUCHIT_IMIT_SP(); 
+	int OTKLYUCHIT_IMIT_SP(); 
+	int USTANOVIT_SCHBK(int SCHBK); 
+	int VKLYUCHIT_IMIT_SCHBK(); 
+	int OTKLYUCHIT_IMIT_SCHBK(); 
+	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1); 
+	int VKLYUCHIT_IMIT_KVIT(); 
+	int OTKLYUCHIT_IMIT_KVIT(); 
+	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
+	int VKLYUCHIT_IMIT_INF_CBK(); 
+	int OTKLYUCHIT_IMIT_INF_CBK(); 
+	int VKLYUCHIT_IMIT_ZAMYK(QString SH, QString PR); 
+	int OTKLYUCHIT_IMIT_ZAMYK(); 
 
 
 	///////////////////// Операторы контроля кадровой информации
-	int REZHIM_KONTR_KADRA(QString REZHIM) override;
-	int PRINYAT_VCH(int N) override;
-	int KONTROL_SP(int N, int CHBN, QVariantList ETALON1) override;
-	int KONTROL_SCHBI(int N, QVariantList ETALON1) override;
-	int CHTENIE_SCHBI(QVariantList& SCHBI, int N) override;
-	int KONTROL_SCHBK(int N) override;
-	int CHT_SCHBK(QVariantList& SCHBK, int N) override;
-	int KONTROL_KADR_KVIT(int N) override;
-	int KONTROL_INF_CBK(int N, int M, int CHBN) override;
-	int KONTROL_DTK(int N) override;
-	int KONTROL_KFK(int N, int M) override;
-	int KONTROL_SHI(int N, QString IMYA) override;
-	int POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B) override;
+	int REZHIM_KONTR_KADRA(QString REZHIM);
+	int PRINYAT_VCH(int N);
+	int KONTROL_SP(int N, int CHBN, QVariantList ETALON1);
+	int KONTROL_SCHBI(int N, QVariantList ETALON1);
+	int CHTENIE_SCHBI(QVariantList& SCHBI, int N);
+	int KONTROL_SCHBK(int N);
+	int CHT_SCHBK(QVariantList& SCHBK, int N);
+	int KONTROL_KADR_KVIT(int N);
+	int KONTROL_INF_CBK(int N, int M, int CHBN);
+	int KONTROL_DTK(int N);
+	int KONTROL_KFK(int N, int M);
+	int KONTROL_SHI(int N, QString IMYA);
+	int POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B);
 
 #ifdef SECOND_SERVER
 	public slots:
 #else
 	private:
 #endif //SECOND_SERVER
-	int NACHAT_KONTROL_AI() override;
-	int KONTROL_AI(QVariantList NOMER1) override;
-	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2) override;
-	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2) override;
+	int NACHAT_KONTROL_AI();
+	int KONTROL_AI(QVariantList NOMER1);
+	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
+	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
 	/////////////////операторы управления питанием бкупи//////////////////
 
-	int VKLYUCHIT_IBP(double NAPRYAZHENIE) override;
-	int OTKL_IBP() override;
-	int PODAT_BS_BKUPI(QVariantList SH1) override;
-	int SNYAT_BS_BKUPI(QVariantList SH1) override;
-	int KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2) override;
-	int KONTROL_IZOLYACII_BKUPI(int MNK, int MK1, int MK2) override;
-	int KONTROL_ZAMYKANIYA_BS() override;
-	int CHTENIE_SOSTOYANIYA_PITANIYA(QString IMYA) override;
-	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2) override; //FIXME
+	int VKLYUCHIT_IBP(double NAPRYAZHENIE);
+	int OTKL_IBP();
+	int PODAT_BS_BKUPI(QVariantList SH1);
+	int SNYAT_BS_BKUPI(QVariantList SH1);
+	int KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2);
+	int KONTROL_IZOLYACII_BKUPI(int MNK, int MK1, int MK2);
+	int KONTROL_ZAMYKANIYA_BS();
+	int CHTENIE_SOSTOYANIYA_PITANIYA(QString IMYA);
+	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
 
-	int PODKLYUCHIT_NAGRUZKI_KU(QString TIP) override;
-	int OTKLYUCHIT_NAG_KU() override;
-	int USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double L1M) override;
+	int PODKLYUCHIT_NAGRUZKI_KU(QString TIP);
+	int OTKLYUCHIT_NAG_KU();
+	int USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double L1M);
 	/////////////////операторы имитации информации/////////////////
-	int VKLYUCHIT_IMIT_POMEX(int CHAST, double AMP, QString FORMA) override; 
-	int OTKLYUCHIT_IMIT_POMEX() override; 
-	int PODAT_BS_UKP_LKA05(int KOD) override; 
-	int SNYAT_BS_UKP_LKA05() override;						  
+	int VKLYUCHIT_IMIT_POMEX(int CHAST, double AMP, QString FORMA); 
+	int OTKLYUCHIT_IMIT_POMEX(); 
+	int PODAT_BS_UKP_LKA05(int KOD); 
+	int SNYAT_BS_UKP_LKA05();						  
 
 	
-	int VKLYUCHIT_STANDART() override;
-	int VYKLYUCHIT_STANDART() override;
+	int VKLYUCHIT_STANDART();
+	int VYKLYUCHIT_STANDART();
 	
-	int KONTROL_Rvx_KPRM() override;
-	int KONTROL_Rvyx_KPRD() override;
+	int KONTROL_Rvx_KPRM();
+	int KONTROL_Rvyx_KPRD();
+private:
+	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
+	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"
+	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
+	#include "Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.hpp"
+	#include "Operatory_imitacii_informacii_impl.hpp"
+	#include "Operatory_scheta_vremeni_impl.hpp"
+	#include "Operatory_kontrolya_vnekadrovoj_informacii_impl.hpp"
+	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
+	#include "Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.hpp"
+	#include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema_impl.hpp"
+	#include "Operatory_vydachi_komand_po_MKO_impl.hpp"
+	#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp"
+	#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:

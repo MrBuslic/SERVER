@@ -238,6 +238,7 @@ void MApplication::SetDepModules(QVariantList modules)
 	 */
 	for (QVariantList::iterator mod_itr = modules.begin(); mod_itr != modules.end(); ++mod_itr)
 	{	
+		QString test_str = mod_itr->toList().at(0).toString();
 		MODULE_LIST::const_iterator itr = lst_modules.find(mod_itr->toList().at(0).toString().toStdString());//ищем модуль, в котором много одинаковых устройств
 		if (itr == lst_modules.end())
 			continue;

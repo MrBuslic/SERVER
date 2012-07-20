@@ -25,7 +25,7 @@ protected:
     int                 cycle;
 };
 
-int MApplication::USTANOVIT_IMIT_SP(QVariantList ETALON1)
+int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 {
     try
     {
@@ -87,7 +87,7 @@ int MApplication::USTANOVIT_IMIT_SP(QVariantList ETALON1)
 	return SUCCESS; 
 };
 
-int MApplication::PARAMETRY_IMIT_SP(int VX, QVariantList VYX1)
+int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
 {
     if ((VX > 3) || (VX < 0))
         // доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
@@ -117,7 +117,7 @@ int MApplication::PARAMETRY_IMIT_SP(int VX, QVariantList VYX1)
     return SUCCESS; 
 };
 
-int MApplication::VKLYUCHIT_IMIT_SP()
+int MApplication::VKLYUCHIT_IMIT_SP_impl()
 { 
     try
     {
@@ -144,7 +144,7 @@ int MApplication::VKLYUCHIT_IMIT_SP()
     return SUCCESS; 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_SP() 
+int MApplication::OTKLYUCHIT_IMIT_SP_impl() 
 { 
     try
     {
@@ -161,24 +161,24 @@ int MApplication::OTKLYUCHIT_IMIT_SP()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-int MApplication::USTANOVIT_SCHBK(int SCHBK) // +
+int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_SCHBK() // +
+int MApplication::VKLYUCHIT_IMIT_SCHBK_impl() // +
 { 
 	return VYDAT_DIR(QVariantList() << 0x0013, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_SCHBK() 
+int MApplication::OTKLYUCHIT_IMIT_SCHBK_impl() 
 {
 	return VYDAT_DIR(QVariantList() << 0x0016, QVariantList()); 
 }; 
  
-int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1) 
+int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1) 
 { 
 	auto ResolveCommand = [](QString name) -> char
 	{
@@ -221,42 +221,42 @@ int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1)
 	return SUCCESS; 
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_KVIT() 
+int MApplication::VKLYUCHIT_IMIT_KVIT_impl() 
 { 
 	return VYDAT_DIR(QVariantList() << 0x0014, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_KVIT()
+int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 { 
    	return VYDAT_DIR(QVariantList() << 0x0015, QVariantList()); 
 }; 
 
 // TODO: fix in TZ
-int MApplication::USTANOVIT_IMIT_INF_CBK(QVariantList IMYA) 
+int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_INF_CBK()
+int MApplication::VKLYUCHIT_IMIT_INF_CBK_impl()
 { 
    	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_INF_CBK()
+int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 { 
    	return VYDAT_DIR(QVariantList() << 0x0011, QVariantList()); 
 }; 
 
 /// TEST-1003
-int MApplication::VKLYUCHIT_IMIT_ZAMYK(QString SH, QString PR) { return NOT_IMPLEMENTED; }; 
-int MApplication::OTKLYUCHIT_IMIT_ZAMYK() { return NOT_IMPLEMENTED; }; 
-int MApplication::VKLYUCHIT_IMIT_POMEX(int CHAST, double AMP, QString FORMA) { return NOT_IMPLEMENTED; }; 
-int MApplication::OTKLYUCHIT_IMIT_POMEX() { return NOT_IMPLEMENTED; }; 
+int MApplication::VKLYUCHIT_IMIT_ZAMYK_impl(QString SH, QString PR) { return NOT_IMPLEMENTED; }; 
+int MApplication::OTKLYUCHIT_IMIT_ZAMYK_impl() { return NOT_IMPLEMENTED; }; 
+int MApplication::VKLYUCHIT_IMIT_POMEX_impl(int CHAST, double AMP, QString FORMA) { return NOT_IMPLEMENTED; }; 
+int MApplication::OTKLYUCHIT_IMIT_POMEX_impl() { return NOT_IMPLEMENTED; }; 
 /// END Test-1003
 
 
-int MApplication::PODAT_BS_UKP_LKA05(int KOD) 
+int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 
 { 
 	try
 	{
@@ -276,7 +276,7 @@ int MApplication::PODAT_BS_UKP_LKA05(int KOD)
 	return SUCCESS;
 }; 
 
-int MApplication::SNYAT_BS_UKP_LKA05()
+int MApplication::SNYAT_BS_UKP_LKA05_impl()
 { 
 	try
 	{

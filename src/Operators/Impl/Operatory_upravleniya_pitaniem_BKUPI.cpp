@@ -7,7 +7,7 @@
 \param НАПРЯЖЕНИЕ - напряжение на источнике по включению в вольтах;  
 
  */
-int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
+int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE)
 {
 	try
 	{
@@ -44,7 +44,7 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE)
  *
 
  */
-int MApplication::OTKL_IBP()
+int MApplication::OTKL_IBP_impl()
 {
 	try
 	{
@@ -74,7 +74,7 @@ int MApplication::OTKL_IBP()
 \param Ш1 - мнемоническое обозначение подключаемых шин 
 
  */
-int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
+int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 {
 	try
 	{
@@ -203,7 +203,7 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 \param Ш1 - мнемоническое обозначение отключаемых шин 
 
  */
-int MApplication::SNYAT_BS_BKUPI(QVariantList SH1)
+int MApplication::SNYAT_BS_BKUPI_impl(QVariantList SH1)
 {
 	int res = 0;
 	if (SH1.count() == 3)
@@ -232,7 +232,7 @@ int MApplication::SNYAT_BS_BKUPI(QVariantList SH1)
 \param МОЩ2 - значение мощности в ваттах 
 
  */
-int MApplication::KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2)
+int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 {
 	try
 	{
@@ -262,13 +262,13 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI(int MNK, int MK1, int MK2){return NOT_IMPLEMENTED;}/**
+int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MNK, int MK1, int MK2){return NOT_IMPLEMENTED;}/**
  * \brief Оператор контроля замыкания шин питания БКУПИ на корпус БКУПИ
 
  *
 
  */
-int MApplication::KONTROL_ZAMYKANIYA_BS(){return NOT_IMPLEMENTED;}
+int MApplication::KONTROL_ZAMYKANIYA_BS_impl(){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор чтения состояния устройств и узлов подачи бортового питания
 
@@ -276,4 +276,4 @@ int MApplication::KONTROL_ZAMYKANIYA_BS(){return NOT_IMPLEMENTED;}
 \param ИМЯ - имя массива для записи параметров 
 
  */
-int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA(QString IMYA){return NOT_IMPLEMENTED;}
+int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QString IMYA){return NOT_IMPLEMENTED;}

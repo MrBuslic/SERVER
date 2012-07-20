@@ -7,7 +7,7 @@
 \param ИМЯ1 - имя счетчика 
 
  */
-int MApplication::PUSK_NARABOTKI(QVariantList IMYA1){return false;}
+int MApplication::PUSK_NARABOTKI_impl(QVariantList IMYA1){return false;}
 /**
  * \brief Оператор пуска счетчика
 
@@ -16,7 +16,7 @@ int MApplication::PUSK_NARABOTKI(QVariantList IMYA1){return false;}
 \param ЕИ - наименовании единицы счета времени 
 
  */
-int MApplication::PUSK(QString IMYA, QString EI){return NOT_IMPLEMENTED;}
+int MApplication::PUSK_impl(QString IMYA, QString EI){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор пуска таймера
 
@@ -26,7 +26,7 @@ int MApplication::PUSK(QString IMYA, QString EI){return NOT_IMPLEMENTED;}
 \param ЕИ - наименовании единицы счета времени 
 
  */
-int MApplication::PUSK_TAJMER(QString IMYA, int T, QString EI){return NOT_IMPLEMENTED;}
+int MApplication::PUSK_TAJMER_impl(QString IMYA, int T, QString EI){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор остановки счетчика таймера
 
@@ -34,7 +34,7 @@ int MApplication::PUSK_TAJMER(QString IMYA, int T, QString EI){return NOT_IMPLEM
 \param ИМЯ1 - имя счетчика( таймера),  по умолчанию –  все глобально определенные счетчики,  имя которых начинается на СЧ_ 
 
  */
-int MApplication::OSTANOV(QVariantList IMYA1){return NOT_IMPLEMENTED;}
+int MApplication::OSTANOV_impl(QVariantList IMYA1){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор остановки счетчика наработки
 
@@ -42,7 +42,7 @@ int MApplication::OSTANOV(QVariantList IMYA1){return NOT_IMPLEMENTED;}
 \param ИМЯ1 - имя счетчика( таймера),  по умолчанию –  все глобально определенные счетчики,  имя которых начинается на СЧ_ 
 
  */
-int MApplication::OSTANOV_NARABOTKI(QVariantList IMYA1){return NOT_IMPLEMENTED;}
+int MApplication::OSTANOV_NARABOTKI_impl(QVariantList IMYA1){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор ожидания заданного времени
 
@@ -51,7 +51,7 @@ int MApplication::OSTANOV_NARABOTKI(QVariantList IMYA1){return NOT_IMPLEMENTED;}
 \param ЕД - единица измерения Т 
 
  */
-int MApplication::OZHIDANIE(double T, QString ED){return NOT_IMPLEMENTED;}
+int MApplication::OZHIDANIE_impl(double T, QString ED){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор обнуления счетчиков
 
@@ -59,7 +59,7 @@ int MApplication::OZHIDANIE(double T, QString ED){return NOT_IMPLEMENTED;}
 \param ИМЯ1 - имя счетчика,  по -  умолчанию -  всех счетчиков,  имя которых начинается на СЧ_ 
 
  */
-int MApplication::OBNULENIE_SCHETCHIKA(QVariantList IMYA1){return NOT_IMPLEMENTED;}
+int MApplication::OBNULENIE_SCHETCHIKA_impl(QVariantList IMYA1){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор чтения содержимого счетчика таймера
 
@@ -68,4 +68,4 @@ int MApplication::OBNULENIE_SCHETCHIKA(QVariantList IMYA1){return NOT_IMPLEMENTE
 \param ИМЯ_ПЕР - имя переменной для записи содержимого счетчиков 
 
  */
-int MApplication::CHTENIE_SCHETCHIKA(QString IMYA_SCH, QString IMYA_PER){return NOT_IMPLEMENTED;}
+int MApplication::CHTENIE_SCHETCHIKA_impl(QString IMYA_SCH, QString IMYA_PER){return NOT_IMPLEMENTED;}

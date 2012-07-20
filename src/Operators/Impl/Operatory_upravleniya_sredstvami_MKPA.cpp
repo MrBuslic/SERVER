@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::KONTROL_Rvx_KPRM()
+int MApplication::KONTROL_Rvx_KPRM_impl()
 {
 	try
 	{
@@ -22,7 +22,7 @@ int MApplication::KONTROL_Rvx_KPRM()
 	}
 }
 
-int MApplication::KONTROL_Rvyx_KPRD()
+int MApplication::KONTROL_Rvyx_KPRD_impl()
 {
 	try
 	{
@@ -44,7 +44,7 @@ int MApplication::KONTROL_Rvyx_KPRD()
 	}
 }
 
-int MApplication::VKLYUCHIT_STANDART()
+int MApplication::VKLYUCHIT_STANDART_impl()
 {
 	try
 	{
@@ -72,7 +72,7 @@ int MApplication::VKLYUCHIT_STANDART()
 	}
 }
 
-int MApplication::VYKLYUCHIT_STANDART()
+int MApplication::VYKLYUCHIT_STANDART_impl()
 {
 	try
 	{
@@ -97,7 +97,7 @@ int MApplication::VYKLYUCHIT_STANDART()
 	}
 }
 
-int MApplication::USTANOVIT_KPRM_VXOD(QString ANTENNA)
+int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
 {
 	bool res = false;
 	try
@@ -112,7 +112,7 @@ int MApplication::USTANOVIT_KPRM_VXOD(QString ANTENNA)
 	return ((res) ? SUCCESS : OTHER_ERROR);
 }
 
-int MApplication::USTANOVIT_KPRM_PI15()
+int MApplication::USTANOVIT_KPRM_PI15_impl()
 {
 	bool res = false;
 	try
@@ -126,7 +126,7 @@ int MApplication::USTANOVIT_KPRM_PI15()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 }
-int MApplication::USTANOVIT_KPRM_VTF()
+int MApplication::USTANOVIT_KPRM_VTF_impl()
 {
 	bool res = false;
 	try
@@ -140,7 +140,7 @@ int MApplication::USTANOVIT_KPRM_VTF()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 }
-int MApplication::USTANOVIT_KPRM_PI8(int FM, int PSP)
+int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 {
 	bool res = false;
 	try
@@ -154,7 +154,7 @@ int MApplication::USTANOVIT_KPRM_PI8(int FM, int PSP)
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 }
-int MApplication::USTANOVIT_KPRM_IM()
+int MApplication::USTANOVIT_KPRM_IM_impl()
 {
 	bool res = false;
 	try
@@ -175,7 +175,7 @@ int MApplication::USTANOVIT_KPRM_IM()
 \param НОМЕР - номер литеры КПРМ 
 
  */
-int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
+int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 {
 	/////////////////////////////////
 	const int ZERO_LIT = 0x4319DE;  ///////
@@ -212,7 +212,7 @@ int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
 \param МОЩ - устанавливаемая мощность в дБВт.  
 
  */
-int MApplication::USTANOVIT_MOSHHNOST_KPRD(int MOSHH)
+int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
 {
 	bool res = false;
 	try
@@ -234,7 +234,7 @@ int MApplication::USTANOVIT_MOSHHNOST_KPRD(int MOSHH)
 \param АНТ - мнемоника подключаемой антенны 
 
  */
-int MApplication::PODKLYUCHIT_KPRD_VXOD(QString ANT)
+int MApplication::PODKLYUCHIT_KPRD_VXOD_impl(QString ANT)
 {
 	bool res = false;
 	try
@@ -257,7 +257,7 @@ int MApplication::PODKLYUCHIT_KPRD_VXOD(QString ANT)
 \param РАССТРОЙКА - расстройка кпрд 
 
  */
-int MApplication::USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA)
+int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTROJKA)
 {
 	/////////////////////////////////
 	int ZERO_LIT = 0x138CE20; ///////
@@ -286,7 +286,7 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA)
 	return OTHER_ERROR;
 }
 
-int MApplication::MKPA_KSH(int NOM)//+
+int MApplication::MKPA_KSH_impl(int NOM)//+
 {
 	MDSModule* mds_handler = NULL;
 	try
@@ -338,7 +338,7 @@ int MApplication::MKPA_KSH(int NOM)//+
 	return SUCCESS;
 }
 
-int MApplication::MKPA_OU(int NOM)//+
+int MApplication::MKPA_OU_impl(int NOM)//+
 {
 	try
 	{
@@ -392,7 +392,7 @@ int MApplication::MKPA_OU(int NOM)//+
 	return SUCCESS;
 }
 
-int MApplication::MKPA_AB(int ADR, int NOM)//+
+int MApplication::MKPA_AB_impl(int ADR, int NOM)//+
 {
 	try
 	{
@@ -410,7 +410,7 @@ int MApplication::MKPA_AB(int ADR, int NOM)//+
 	return SUCCESS;
 }
 
-int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
+int MApplication::PODKLYUCHIT_NAGRUZKI_KU_impl(QString TIP)
 {
 	bool res = true;
 	try
@@ -437,7 +437,7 @@ int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
-int MApplication::OTKLYUCHIT_NAG_KU()
+int MApplication::OTKLYUCHIT_NAG_KU_impl()
 {
 	bool res = true;
 	try
@@ -457,7 +457,7 @@ int MApplication::OTKLYUCHIT_NAG_KU()
 	return ((res) ? SUCCESS : OTHER_ERROR);	   // TODO: check
 }
 
-int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double L1M)
+int MApplication::USTANOVIT_POROG_AI_impl(double L0P, double L1P, double L0M, double L1M)
 {
 	bool res = true;
 	try

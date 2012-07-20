@@ -12,7 +12,7 @@ MKPRMModuleDevice::read_err MKPRMModuleDevice::need_read_err = MKPRMModuleDevice
 int MKPRMModuleDevice::receive_frames_count = 0;
 MKPRMModuleDevice::control_name MKPRMModuleDevice::receive_frames_test = NO_FRAMES;
 MKPRMModuleDevice::special_err MKPRMModuleDevice::need_special_err = NO_SPECIAL_ERROR;
-QString MKPRMModuleDevice::test_shi_name = "01C1";
+//QString MKPRMModuleDevice::test_shi_name = "01C1";
 
 void setCodecs()
 {

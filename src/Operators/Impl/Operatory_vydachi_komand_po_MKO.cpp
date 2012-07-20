@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::USTANOVIT_OBMEN_MKO(int NOMER)
+int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 {
 	try
 	{
@@ -17,7 +17,7 @@ int MApplication::USTANOVIT_OBMEN_MKO(int NOMER)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
+int MApplication::USTANOVIT_LINIYA_MKO_impl(QString LINIYA)
 {
 	try
 	{
@@ -34,7 +34,7 @@ int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_ISKAZHENIYA_MKO()
+int MApplication::USTANOVIT_ISKAZHENIYA_MKO_impl()
 {
 	try
 	{
@@ -51,7 +51,7 @@ int MApplication::USTANOVIT_ISKAZHENIYA_MKO()
 	return SUCCESS;	
 }
 
-int MApplication::SNYAT_ISKAZHENIYA_MKO()
+int MApplication::SNYAT_ISKAZHENIYA_MKO_impl()
 {
 	try
 	{
@@ -68,7 +68,7 @@ int MApplication::SNYAT_ISKAZHENIYA_MKO()
 	return SUCCESS;
 }
 
-int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
+int MApplication::ZAPIS_AB_NEP_impl(int A, int P_A, QVariantList SD1)
 {
 	try
 	{
@@ -85,7 +85,7 @@ int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
+int MApplication::CHTENIE_AB_NEP_impl(int A, int P_A, int CHSD)
 {
 	try
 	{
@@ -103,7 +103,7 @@ int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_OU_NEP(QString IMYA, int A)
+int MApplication::VYDAT_OU_NEP_impl(QString IMYA, int A)
 {
 	try
 	{
@@ -120,7 +120,7 @@ int MApplication::VYDAT_OU_NEP(QString IMYA, int A)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
+int MApplication::VYDAT_NEP_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
 	try
 	{
@@ -137,7 +137,7 @@ int MApplication::VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
+int MApplication::VYDAT_NEP_KOM_impl(int KS, QVariantList SD1)
 {
 	try
 	{
@@ -154,7 +154,7 @@ int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
+int MApplication::ZAPIS_AB_TPO_impl(int A, int P_A, QVariantList SD1)
 {
 	try
 	{
@@ -171,7 +171,7 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
+int MApplication::CHTENIE_AB_TPO_impl(int A, int P_A, int CHSD)
 {
 	try
 	{
@@ -189,7 +189,7 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
+int MApplication::VYDAT_OU_TPO_impl(QString IMYA, int A)
 {
 	try
 	{
@@ -206,7 +206,7 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
+int MApplication::VYDAT_TPO_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
 	try
 	{
@@ -223,7 +223,7 @@ int MApplication::VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_TPO_KOM(int KS, QVariantList SD1)
+int MApplication::VYDAT_TPO_KOM_impl(int KS, QVariantList SD1)
 {
 	try
 	{
@@ -240,7 +240,7 @@ int MApplication::VYDAT_TPO_KOM(int KS, QVariantList SD1)
 }
 
 
-int MApplication::ZADAT_DANNYE(int A, int P_A, QVariantList SDN_)
+int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
 {
 	try
 	{
@@ -274,7 +274,7 @@ int MApplication::ZADAT_DANNYE(int A, int P_A, QVariantList SDN_)
 }
 
 
-int MApplication::VYDAT_DIR(QVariantList SK1, QVariantList SD1)
+int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1)
 {
 	try
 	{
@@ -291,10 +291,10 @@ int MApplication::VYDAT_DIR(QVariantList SK1, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::NOMER_KU(QVariantList IMYA, QVariantList& NOMER){return NOT_IMPLEMENTED;}
-int MApplication::IMYA_KU(QVariantList NOMER, QVariantList& IMYA){return NOT_IMPLEMENTED;}
+int MApplication::NOMER_KU_impl(QVariantList IMYA, QVariantList& NOMER){return NOT_IMPLEMENTED;}
+int MApplication::IMYA_KU_impl(QVariantList NOMER, QVariantList& IMYA){return NOT_IMPLEMENTED;}
 
-int MApplication::ZADAT_NAPRYAZHENIE(int NAPR)
+int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR)
 {
 	try
 	{

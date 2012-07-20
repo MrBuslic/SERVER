@@ -1,7 +1,7 @@
 #include "application.h"
 #include <tuple>
 
-int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
+int MApplication::POKAZAT_KADR_impl(unsigned int N, unsigned int ST, unsigned int B)
 {
 	int res = SUCCESS;
 	try
@@ -58,7 +58,7 @@ int MApplication::POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B)
 \param РЕЖИМ - режим работы приемного тракта МКПА 
 
  */
-int MApplication::REZHIM_KONTR_KADRA(QString REZHIM)
+int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 {
 	int res = SUCCESS;
 	
@@ -88,7 +88,7 @@ int MApplication::REZHIM_KONTR_KADRA(QString REZHIM)
 \param N - число кадров для приема информации 
 
  */
-int MApplication::PRINYAT_VCH(int N)
+int MApplication::PRINYAT_VCH_impl(int N)
 {
 	int res = SUCCESS;
 	try 
@@ -194,7 +194,7 @@ int MApplication::PRINYAT_VCH(int N)
 \param ЭТАЛОН - имя массива из 32 16 -  разрядных слов 
 
  */
-int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
+int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 	try
@@ -261,7 +261,7 @@ int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 \param ЭТАЛОН - имя массива с эталоном СЧБИ,  содержащего 8 16 -  разрядных слов.  
 
  */
-int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
+int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 	try
@@ -346,7 +346,7 @@ int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 \param N - номер принятого кадра 
 
  */
-int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
+int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 {
 	int res = SUCCESS;
 	try
@@ -413,7 +413,7 @@ int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 \param N - число кадров контроля 
 
  */
-int MApplication::KONTROL_SCHBK(int N)
+int MApplication::KONTROL_SCHBK_impl(int N)
 {
 	int res = SUCCESS;
 	try
@@ -454,7 +454,7 @@ int MApplication::KONTROL_SCHBK(int N)
 \param N - номер принятого кадра 
 
  */
-int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N)
+int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 {
 	int res = SUCCESS;
 	try
@@ -578,7 +578,7 @@ int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N)
 \param N - число кадров контроля 
 
  */
-int MApplication::KONTROL_KADR_KVIT(int N)
+int MApplication::KONTROL_KADR_KVIT_impl(int N)
 {
 	int res = SUCCESS;
 	try
@@ -649,7 +649,7 @@ int MApplication::KONTROL_KADR_KVIT(int N)
 \param ЧБН - допустимое число бит несравнения 
 
  */
-int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
+int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 {
 	int res = SUCCESS;
 	try
@@ -830,7 +830,7 @@ int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
 \param N - число анализируемых кадров информации  
 
  */
-int MApplication::KONTROL_DTK(int N)
+int MApplication::KONTROL_DTK_impl(int N)
 {
 	int res = SUCCESS;
 	try
@@ -878,7 +878,7 @@ int MApplication::KONTROL_DTK(int N)
 \param М - допустимое число сбоев 
 
  */
-int MApplication::KONTROL_KFK(int N, int M)
+int MApplication::KONTROL_KFK_impl(int N, int M)
 {
 	int res = SUCCESS;
 	try
@@ -926,7 +926,7 @@ int MApplication::KONTROL_KFK(int N, int M)
 	return res;
 }
 
-int MApplication::KONTROL_SHI(int N, QString IMYA)
+int MApplication::KONTROL_SHI_impl(int N, QString IMYA)
 {
 	int res = SUCCESS;
 	try

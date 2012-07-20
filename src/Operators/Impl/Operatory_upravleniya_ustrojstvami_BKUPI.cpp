@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::VKLYUCHIT_MBK02(int KONF)
+int MApplication::VKLYUCHIT_MBK02_impl(int KONF)
 {
 	try
 	{
@@ -16,13 +16,13 @@ int MApplication::VKLYUCHIT_MBK02(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_MBK02()
+int MApplication::VYKLYUCHIT_MBK02_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP("Х-02", QVariantList());
 }
 
-int MApplication::VKLYUCHIT_14R732(int KONF)
+int MApplication::VKLYUCHIT_14R732_impl(int KONF)
 {
 	try
 	{
@@ -38,13 +38,13 @@ int MApplication::VKLYUCHIT_14R732(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_FM_14R732()
+int MApplication::VYKLYUCHIT_FM_14R732_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP("ХВЧМ-02", QVariantList()<< (QVariantList()<< 0 << 0x800F));
 }
 
-int MApplication::VKLYUCHIT_ASN(int KONF)
+int MApplication::VKLYUCHIT_ASN_impl(int KONF)
 {
 	try
 	{
@@ -60,14 +60,14 @@ int MApplication::VKLYUCHIT_ASN(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_ASN()
+int MApplication::VYKLYUCHIT_ASN_impl()
 {
 	int res = 0;
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP("Х-03", QVariantList());
 }
 
-int MApplication::VKLYUCHIT_MBK04(int KONF)
+int MApplication::VKLYUCHIT_MBK04_impl(int KONF)
 {
 	try
 	{
@@ -83,13 +83,13 @@ int MApplication::VKLYUCHIT_MBK04(int KONF)
 	return SUCCESS;
 };
 
-int MApplication::VYKLYUCHIT_MBK04()
+int MApplication::VYKLYUCHIT_MBK04_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP("Х-04", QVariantList());	
 }
 
-int MApplication::VKLYUCHIT_LKA05(int KONF)
+int MApplication::VKLYUCHIT_LKA05_impl(int KONF)
 {
 	try
 	{
@@ -105,7 +105,7 @@ int MApplication::VKLYUCHIT_LKA05(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_FM_LKA05()
+int MApplication::VYKLYUCHIT_FM_LKA05_impl()
 {
 	int res = 0;
 	USTANOVIT_OBMEN_MKO(1);
@@ -118,7 +118,7 @@ int MApplication::VYKLYUCHIT_FM_LKA05()
 	return res;
 }
 
-int MApplication::VKLYUCHIT_14R733(int KONF1, int KONF2)
+int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2)
 {
 	try
 	{
@@ -134,13 +134,13 @@ int MApplication::VKLYUCHIT_14R733(int KONF1, int KONF2)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_14R733()
+int MApplication::VYKLYUCHIT_14R733_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP("Х-06", QVariantList());	
 }
 
-int MApplication::VKLYUCHIT_MBK07(int KONF)
+int MApplication::VKLYUCHIT_MBK07_impl(int KONF)
 {
 	try
 	{
@@ -156,7 +156,7 @@ int MApplication::VKLYUCHIT_MBK07(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_MBK07()
+int MApplication::VYKLYUCHIT_MBK07_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	int res;
@@ -165,7 +165,7 @@ int MApplication::VYKLYUCHIT_MBK07()
 	return res;
 }
 
-int MApplication::VKLYUCHIT_BECH(int KONF)
+int MApplication::VKLYUCHIT_BECH_impl(int KONF)
 {
 	try
 	{
@@ -181,7 +181,7 @@ int MApplication::VKLYUCHIT_BECH(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_BUP_AFS(int KONF)
+int MApplication::VKLYUCHIT_BUP_AFS_impl(int KONF)
 {
 	try
 	{
@@ -197,19 +197,19 @@ int MApplication::VKLYUCHIT_BUP_AFS(int KONF)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_BUP_AFS()
+int MApplication::VYKLYUCHIT_BUP_AFS_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP("Х-09", QVariantList());
 };
 
-int MApplication::USTANOVIT_MBK02_LITERA(int NOMER_LITERY)
+int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)
 {
 	USTANOVIT_OBMEN_MKO(1);
 	return VYDAT_TPO_SP(QString("ВЛт")+QString::number(NOMER_LITERY)+QString("-02"), QVariantList());
 }
 
-int MApplication::USTANOVIT_MBK04_PI15()
+int MApplication::USTANOVIT_MBK04_PI15_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ИК15-04", QVariantList()))
@@ -226,7 +226,7 @@ int MApplication::USTANOVIT_MBK04_PI15()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK04_PI8()
+int MApplication::USTANOVIT_MBK04_PI8_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ИК8-04", QVariantList()))
@@ -243,7 +243,7 @@ int MApplication::USTANOVIT_MBK04_PI8()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK04_VTF()
+int MApplication::USTANOVIT_MBK04_VTF_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВТФ-04", QVariantList()))
@@ -336,23 +336,23 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
     return NOT_IMPLEMENTED;
 }
 
-int MApplication::USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_PI15_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<1>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
-int MApplication::USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_PI8_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<2>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
-int MApplication::USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_VTF_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<4>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
 
-int MApplication::USTANOVIT_MBK07_LIT(int NOMER)
+int MApplication::USTANOVIT_MBK07_LIT_impl(int NOMER)
 {
 	if ((NOMER < 1) || (NOMER > 8))
 		return LogAndReturn("Неверный номер литеры", ARGUMENT_ERROR);
@@ -371,7 +371,7 @@ int MApplication::USTANOVIT_MBK07_LIT(int NOMER)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_PI15()
+int MApplication::USTANOVIT_MBK07_PI15_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВПИ15-07", QVariantList()))
@@ -391,7 +391,7 @@ int MApplication::USTANOVIT_MBK07_PI15()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_PI8(int FM, int PSP)
+int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
 {
 	if ((FM < 1) || (FM > 2) ||
 		(PSP < 0) || (PSP > 4))
@@ -432,7 +432,7 @@ int MApplication::USTANOVIT_MBK07_PI8(int FM, int PSP)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_VTF()
+int MApplication::USTANOVIT_MBK07_VTF_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВВТФ8-07", QVariantList()))
@@ -452,7 +452,7 @@ int MApplication::USTANOVIT_MBK07_VTF()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_IM()
+int MApplication::USTANOVIT_MBK07_IM_impl()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВПИ15ИМ-07", QVariantList()))
@@ -472,7 +472,7 @@ int MApplication::USTANOVIT_MBK07_IM()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_VYXOD(QString ANTENNA)
+int MApplication::USTANOVIT_MBK07_VYXOD_impl(QString ANTENNA)
 {
 	int C1 = 0, C2 = 0, C3 = 0;
 	QString dirName;

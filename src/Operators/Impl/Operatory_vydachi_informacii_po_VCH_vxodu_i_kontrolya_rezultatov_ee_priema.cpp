@@ -1,21 +1,21 @@
 #include "application.h"
 
-int MApplication::CHTENIE_PARAMETROV_SINXR(QString IMYA)
+int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QString IMYA)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::CHTENIE_NK(QString IMYA)
+int MApplication::CHTENIE_NK_impl(QString IMYA)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::CHTENIE_PARAMETROV_KPI(QString IMYA)
+int MApplication::CHTENIE_PARAMETROV_KPI_impl(QString IMYA)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::VYDAT_KPRD(QString znach)
+int MApplication::VYDAT_KPRD_impl(QString znach)
 {
 	try
 	{
@@ -34,7 +34,7 @@ int MApplication::VYDAT_KPRD(QString znach)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
+int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 {
 	try
 	{
@@ -65,7 +65,7 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 \param СК - устанавливаемая скорость передачи КПИ 
 
  */
-int MApplication::USTANOVIT_SKOROST_KPI(QString SK)
+int MApplication::USTANOVIT_SKOROST_KPI_impl(QString SK)
 {
 	try
 	{
@@ -85,7 +85,7 @@ int MApplication::USTANOVIT_SKOROST_KPI(QString SK)
 \param Д - устанавливаемая скорость 
 
  */
-int MApplication::USTANOVIT_DLINA_KPI(QString D)
+int MApplication::USTANOVIT_DLINA_KPI_impl(QString D)
 {
 	try
 	{
@@ -105,7 +105,7 @@ int MApplication::USTANOVIT_DLINA_KPI(QString D)
 \param НР - номер искажаемого разряда( 0 хFF -  отсутствие искажений) 
 
  */
-int MApplication::USTANOVIT_ISKAZHENIE_KPI(int NR)
+int MApplication::USTANOVIT_ISKAZHENIE_KPI_impl(int NR)
 {
 	try
 	{
@@ -124,7 +124,7 @@ int MApplication::USTANOVIT_ISKAZHENIE_KPI(int NR)
  *
 
  */
-int MApplication::USTANOVIT_NORMA_KPI()
+int MApplication::USTANOVIT_NORMA_KPI_impl()
 {
 	return USTANOVIT_SKOROST_KPI("Н")||USTANOVIT_DLINA_KPI("Н")||USTANOVIT_ISKAZHENIE_KPI(0xFF); // FIXME - проверить итоговое значение 
 }
@@ -135,7 +135,7 @@ int MApplication::USTANOVIT_NORMA_KPI()
 \param НКЛ - значение поля 4 синхропосылки 
 
  */
-int MApplication::USTANOVIT_NKL_SINXR(int NKL)
+int MApplication::USTANOVIT_NKL_SINXR_impl(int NKL)
 {
 	try
 	{
@@ -155,7 +155,7 @@ int MApplication::USTANOVIT_NKL_SINXR(int NKL)
 \param НКП - значение поля 3 синхропосылки 
 
  */
-int MApplication::USTANOVIT_NKP_SINXR(int NKP)
+int MApplication::USTANOVIT_NKP_SINXR_impl(int NKP)
 {
 	try
 	{
@@ -175,7 +175,7 @@ int MApplication::USTANOVIT_NKP_SINXR(int NKP)
 \param НВС - тридцатидвухразрядное слово( используется 22 разряда),  значение поля 4 синхропосылки.  
 
  */
-int MApplication::USTANOVIT_NVS_SINXR(int NVS)
+int MApplication::USTANOVIT_NVS_SINXR_impl(int NVS)
 {
 	try
 	{
@@ -199,7 +199,7 @@ int MApplication::USTANOVIT_NVS_SINXR(int NVS)
 \param S5 - шестнадцатиразрядное слово 
 
  */
-int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)
+int MApplication::USTANOVIT_SCHZK_SINXR_impl(int S1, int S2, int S3, int S4, int S5)
 {
 	try
 	{
@@ -219,7 +219,7 @@ int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)
 \param НК - тридцатидвухразрядное слово( используется 28 разрядов),  значение поля 4 в сформированной КПИ128 
 
  */
-int MApplication::USTANOVIT_NK_KPI(int NK)
+int MApplication::USTANOVIT_NK_KPI_impl(int NK)
 {
 	try
 	{
@@ -233,7 +233,7 @@ int MApplication::USTANOVIT_NK_KPI(int NK)
 	}
 }
 
-int MApplication::AVTO_SINXR(QString PK, int K)
+int MApplication::AVTO_SINXR_impl(QString PK, int K)
 {
 	bool res = false;
 	try
@@ -253,7 +253,7 @@ int MApplication::AVTO_SINXR(QString PK, int K)
  *
 
  */
-int MApplication::USTANOVIT_PK1()
+int MApplication::USTANOVIT_PK1_impl()
 {
 	return AVTO_SINXR("ПК1",1);
 }
@@ -264,7 +264,7 @@ int MApplication::USTANOVIT_PK1()
 \param К - признак использования информации с 14 Р732 
 
  */
-int MApplication::USTANOVIT_PK2(int K)
+int MApplication::USTANOVIT_PK2_impl(int K)
 {
 	return AVTO_SINXR("ПК2",K);
 }
@@ -275,7 +275,7 @@ int MApplication::USTANOVIT_PK2(int K)
  *
 
  */
-int MApplication::PEREDAT_PK1()
+int MApplication::PEREDAT_PK1_impl()
 {
 	bool res = false;
 	try
@@ -297,7 +297,7 @@ int MApplication::PEREDAT_PK1()
  *
 
  */
-int MApplication::PEREDAT_PK2()
+int MApplication::PEREDAT_PK2_impl()
 {
 	bool res = false;
 	try
@@ -320,7 +320,7 @@ int MApplication::PEREDAT_PK2()
 \param СИ - признак специального искажения 
 
  */
-int MApplication::KONTROL_KPI1(int KPI, int SI)
+int MApplication::KONTROL_KPI1_impl(int KPI, int SI)
 {
 	bool res = false;
 	try
@@ -346,7 +346,7 @@ int MApplication::KONTROL_KPI1(int KPI, int SI)
 \param СЛОВО - тридцатидвухразрядное слово КПИ 
 
  */
-int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
+int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 {
 	bool res = false;
 	try
@@ -374,7 +374,7 @@ int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
 \param СОБ - имя события,  вызвавшего отрицательную квитанцию 
 
  */
-int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
+int MApplication::KONTROL_NET_SCHZK_impl(QString PR, QString SOB)
 {
 	bool res = false;
 	try
@@ -402,7 +402,7 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 \param СОБ - имя события,  вызвавшего отрицательную квитанцию 
 
  */
-int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
+int MApplication::KONTROL_NET_KPI_impl(QString KPI, QString SOB)
 {
 	bool res = false;
 	try
@@ -432,7 +432,7 @@ int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 \param СЛОВО - тридцатидвухразрядное слово КПИ 
 
  */
-int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
+int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO)
 {
 	bool res = false;
 	try
@@ -456,7 +456,7 @@ int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
 \param ПР - признак возможности выдачи в виде РКН внутренних команд БКУПИ 
 
  */
-int MApplication::KONTROL_RKN(QString IMYA, QString PR)
+int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 {
 	int flag = SUCCESS;
 	try
@@ -531,7 +531,7 @@ int MApplication::KONTROL_RKN(QString IMYA, QString PR)
 \param ПР_ВНУТР - признак,  указывающий на возможность выдачи внутренней команды БКУПИ 
 
  */
-int MApplication::VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR)
+int MApplication::VYDAT_VX1_RKN_impl(QString IMYA, int NK, QString PR_VNUTR)
 {
 	try
 	{

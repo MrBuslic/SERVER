@@ -2,7 +2,7 @@
 
 #include <tuple>
 
-int MApplication::VKLYUCHIT_NI()
+int MApplication::VKLYUCHIT_NI_impl()
 {
 	try
 	{
@@ -39,7 +39,7 @@ int MApplication::VKLYUCHIT_NI()
 	}
 	return SUCCESS;
 }
-int MApplication::VYKLYUCHIT_NI()
+int MApplication::VYKLYUCHIT_NI_impl()
 {
 	try
 	{
@@ -73,7 +73,7 @@ int MApplication::VYKLYUCHIT_NI()
 \param УСТР - индекс устройства на которое подается питание НИ 
 
  */
-int MApplication::PODKLYUCHIT_NI(QString USTR)
+int MApplication::PODKLYUCHIT_NI_impl(QString USTR)
 {
 	try
 	{
@@ -107,7 +107,7 @@ int MApplication::PODKLYUCHIT_NI(QString USTR)
  *
 
  */
-int MApplication::OTKLYUCHIT_NI()
+int MApplication::OTKLYUCHIT_NI_impl()
 {
 	try
 	{
@@ -131,7 +131,7 @@ int MApplication::OTKLYUCHIT_NI()
 \param К - включаемый МУ устройства 
 
  */
-int MApplication::VKLYUCHIT_S_14R732(QString K)
+int MApplication::VKLYUCHIT_S_14R732_impl(QString K)
 {
 	try
 	{
@@ -153,7 +153,7 @@ int MApplication::VKLYUCHIT_S_14R732(QString K)
 \param К - включаемый МУ устройства.  
 
  */
-int MApplication::VKLYUCHIT_S_LKA_14R733(QString K)
+int MApplication::VKLYUCHIT_S_LKA_14R733_impl(QString K)
 {
 	try
 	{
@@ -174,7 +174,7 @@ int MApplication::VKLYUCHIT_S_LKA_14R733(QString K)
  *
 
  */
-int MApplication::OTKLYUCHIT_S_14R732()
+int MApplication::OTKLYUCHIT_S_14R732_impl()
 {
 	try
 	{
@@ -195,7 +195,7 @@ int MApplication::OTKLYUCHIT_S_14R732()
  *
 
  */
-int MApplication::OTKLYUCHIT_S_LKA_14R733()
+int MApplication::OTKLYUCHIT_S_LKA_14R733_impl()
 {
 	try
 	{
@@ -216,7 +216,7 @@ int MApplication::OTKLYUCHIT_S_LKA_14R733()
  *
 
  */
-int MApplication::VKLYUCHIT_RBSH_14R733()
+int MApplication::VKLYUCHIT_RBSH_14R733_impl()
 {
 	try
 	{
@@ -252,7 +252,7 @@ int MApplication::VKLYUCHIT_RBSH_14R733()
  *
 
  */
-int MApplication::OTKLYUCHIT_RBSH_14R733()
+int MApplication::OTKLYUCHIT_RBSH_14R733_impl()
 {
 	try
 	{
@@ -272,7 +272,7 @@ int MApplication::OTKLYUCHIT_RBSH_14R733()
 \param ВМ1 - имя включаемого ВМ ЦБК 
 
  */
-int MApplication::VKLYUCHIT_S_CBK(QVariantList VM1)
+int MApplication::VKLYUCHIT_S_CBK_impl(QVariantList VM1)
 {
 	bool res = true;
 	try
@@ -318,7 +318,7 @@ int MApplication::VKLYUCHIT_S_CBK(QVariantList VM1)
 \param ВМ1 - имя включаемого ВМ ЦБК 
 
  */
-int MApplication::OTKLYUCHIT_S_CBK(QVariantList VM1)
+int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 {
 	bool res = true;
 	try
@@ -366,7 +366,7 @@ int MApplication::OTKLYUCHIT_S_CBK(QVariantList VM1)
 \param ВЫХ - мнемоника выхода 
 
  */
-int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
+int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 {
 	struct cmdData
 	{

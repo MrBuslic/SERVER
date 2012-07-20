@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::KONTROL_CBK()
+int MApplication::KONTROL_CBK_impl()
 {
 	try
 	{
@@ -55,17 +55,17 @@ int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA,
     return SUCCESS;
 };
 
-int MApplication::SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1)
+int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
     return OPERATE_SPO_CBK(&CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
 };
 
-int MApplication::VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1)
+int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
     return OPERATE_SPO_CBK(&CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
 }
 
-int MApplication::STERET_CBK(QString VM, int NOMER)
+int MApplication::STERET_CBK_impl(QString VM, int NOMER)
 {
 	try
 	{
@@ -85,7 +85,7 @@ int MApplication::STERET_CBK(QString VM, int NOMER)
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_VM_CBK(QString IMYA)
+int MApplication::VKLYUCHIT_VM_CBK_impl(QString IMYA)
 {
 	try
 	{
@@ -103,7 +103,7 @@ int MApplication::VKLYUCHIT_VM_CBK(QString IMYA)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_VM_CBK(QString IMYA)
+int MApplication::VYKLYUCHIT_VM_CBK_impl(QString IMYA)
 {
 	try
 	{
@@ -119,7 +119,7 @@ int MApplication::VYKLYUCHIT_VM_CBK(QString IMYA)
 	}
 	return SUCCESS;
 }
-int MApplication::ZAMENA_VM_MKO(QString IMYA)
+int MApplication::ZAMENA_VM_MKO_impl(QString IMYA)
 {
 	try
 	{
@@ -137,7 +137,7 @@ int MApplication::ZAMENA_VM_MKO(QString IMYA)
 	return SUCCESS;
 }
 
-int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO)
+int MApplication::ZHDAT_SOOBSHHENIE_CBK_impl(int KOD, QString INFO, int PADR, int SKOLKO)
 {
 	bool res;
 	try
@@ -154,12 +154,12 @@ int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKO
 	return res?SUCCESS:LOGIC_ERROR;
 }
 
-int MApplication::POLUCHIT_KONFIG_CBK()
+int MApplication::POLUCHIT_KONFIG_CBK_impl()
 {
 	return VYDAT_DIR(QVariantList() << 0x0018, QVariantList());
 }
 
-int MApplication::REKONFIG_CBK()
+int MApplication::REKONFIG_CBK_impl()
 {
 	try
 	{
