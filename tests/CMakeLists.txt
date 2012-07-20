@@ -34,6 +34,13 @@ remove_impl(RFSW RFSWModule.cpp)
 remove_impl(MBKOI MBKOIModule.cpp) 
 remove_impl(KPRM MKPRMModule.cpp) 
 
+#Реализованы в клиенте
+fullyremove_impl(Interfaces Upravlyayushhie_operatory.cpp)
+fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_.cpp)
+
+#Эти пока не реализованы
+fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_nepreryvnym_kontrolem.cpp)
 
 add_executable(test_app ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SOURCES})
 target_link_libraries(test_app ${QT_LIBRARIES} ${QT_QTTEST_LIBRARY} ${Boost_LIBRARIES} qtservice.lib 

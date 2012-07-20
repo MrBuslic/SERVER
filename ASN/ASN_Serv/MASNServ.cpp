@@ -66,6 +66,8 @@ int MASNServ::Run(const char* scenario)
 		cmds.clear();
 	}
 	asn_PutToDLLInfo(1);
+
+	return res;
 }
 
 void MASNServ::Invoke(char* str, int cmd)
