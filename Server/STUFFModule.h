@@ -2,7 +2,7 @@
 
 #include "MFSKModule.h"
 #include "MDSModule.h"
-
+#include "OSC5Module.h"
 
 class STUFF_Err : public std::exception
 {
@@ -61,6 +61,16 @@ public:
 	}
 };
 
+class OSCSTUFFModuleDevice : public STUFFModuleDevice
+{
+public:
+	OSCSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
+	{
+		wanted_list.clear();
+		wanted_list.insert("ОСЦ5", boost::shared_ptr<HWDevice>());
+	}
+};
+
 class GSCHSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
@@ -95,6 +105,11 @@ public:
 	bool MVKU_UKP_On(int mask);
 	bool MVKU_UKP_Off();
 	bool MVKU_Poll();
+	OSC5ModuleDevice* getOSC(const QString& dev_name)
+	{
+		switchDevice(dev_name);
+		return (**this)->wanted_device<OSC5ModuleDevice>("МФСК24").get();
+	}
 };
 
 SINGLETON_DEF(STUFFModule);

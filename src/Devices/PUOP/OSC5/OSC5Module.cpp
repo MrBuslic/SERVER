@@ -2,10 +2,11 @@
 #include <QSettings>
 #include <unmosc5.h>
 
-OSC5Module::OSC5Module() : path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini")
+OSC5Module::OSC5Module() 
 {
 	SMBASEModule::Instance().SearchMezonines<OSC5Module, OSC5ModuleDevice>(*this);
-	
+	add_dep("БКОИ");
+	add_dep("СМ,БРТК");
 }
 
 bool OSC5Module::selfTest(const QString& device)
@@ -43,22 +44,22 @@ pulse - количество регистрируемых отсчетов (от
 delay - время измерения, предшествующее приходу синхрособытия в секундах
 time - время измерения
 */
-void OSC5Module::setConfig(channels ch, state ch_stat, ViReal64 range, ViReal64 dt, ViReal64 time, ViReal64 delay)
+void OSC5ModuleDevice::setConfig(channels ch, state ch_stat, ViReal64 range, ViReal64 dt, ViReal64 time, ViReal64 delay)
 {
-	int stat = unmosc5_ConfigInput((**this)->handler,ch,ch_stat,0,0,0);
+	int stat = unmosc5_ConfigInput(handler,ch,ch_stat,0,0,0);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка подключения (отключения) и задания параметров измерительного канала %i (%s)", stat);
-	stat = unmosc5_ConfigAnalog((**this)->handler,ch,0,range,0);
+		format_message("Мезонин ОСЦ5: Ошибка подключения (отключения) и задания параметров измерительного канала %i (%s)", stat);
+	stat = unmosc5_ConfigAnalog(handler,ch,0,range,0);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка задания аналоговых параметров измерительного канала: диапазона измерения и смещения уровня нуля%i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка задания аналоговых параметров измерительного канала: диапазона измерения и смещения уровня нуля%i (%s)", stat);
 	/*if( (delay < (16*dt)) ||(delay > (time - 16*dt)) )
 		format_message("Мезонин ОСЦ5: недопустимое время измерения, предшествующее приходу синхрособытия в секундах ", stat);*/
-	stat = unmosc5_ConfigTime((**this)->handler,&dt,&time,&delay);
+	stat = unmosc5_ConfigTime(handler,&dt,&time,&delay);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка задания временных параметров измерения %i (%s)", stat);
-	stat = unmosc5_ConfigGenerOC((**this)->handler,0);
+		format_message("Мезонин ОСЦ5: Ошибка задания временных параметров измерения %i (%s)", stat);
+	stat = unmosc5_ConfigGenerOC(handler,0);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка при установке источника опорной частоты (ОЧ) мезонина %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при установке источника опорной частоты (ОЧ) мезонина %i (%s)", stat);
 }
 /*
 master - Назначение мезонина мастером запуска по синхроканалу: 0 - не мастер,1 - мастер; 
@@ -66,12 +67,12 @@ source - Источника запуска измерения:0 - програм
 ev - событие, по которому произойдет запуск мезонина (Задается для параметров запуска от 1-го, 2-го или СВ каналов): 0 – фронт, 1 – срез;
 lvl - порог запуска в вольтах задается в случае, если источником запуска выбран канал 1, канал 2 или канал СВ;
 */
-void OSC5Module::setConfigTrigger(bool master, sources source,events ev,ViReal64 lvl)
+void OSC5ModuleDevice::setConfigTrigger(bool master, sources source,events ev,ViReal64 lvl)
 {
 	ViReal64 tmp =0.0;
-	int stat = unmosc5_ConfigTrigger((**this)->handler,master,source,ev,&lvl,&tmp);
+	int stat = unmosc5_ConfigTrigger(handler,master,source,ev,&lvl,&tmp);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка при установке параметров синхронизации запуска измерения мезонина %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при установке параметров синхронизации запуска измерения мезонина %i (%s)", stat);
 }
 /*
 ch - Номер канала: 0 - канал 1; 1 - канал 2; 
@@ -80,30 +81,30 @@ dt - Значение дискрета времени в секундах
 size - Размер буфера данных;
 buff - Буфер измеренных значений в вольта;
 */
-void OSC5Module::readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff)
+void OSC5ModuleDevice::readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff)
 {
-	int stat = unmosc5_ReadWaveform_Real((**this)->handler,ch,t0,dt,&size,buff);
+	int stat = unmosc5_ReadWaveform_Real(handler,ch,t0,dt,&size,buff);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5:  Ошибка при чтении результата измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5:  Ошибка при чтении результата измерения %i (%s)", stat);
 }
-void OSC5Module::startMeasure()
+void OSC5ModuleDevice::startMeasure()
 {
-	int stat = unmosc5_trigger((**this)->handler);
+	int stat = unmosc5_trigger(handler);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
 }
-void OSC5Module::stopMeasure()
+void OSC5ModuleDevice::stopMeasure()
 {
-	int stat = unmosc5_stop((**this)->handler);
+	int stat = unmosc5_stop(handler);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
 }
-bool OSC5Module::statusReady(int chs)
+bool OSC5ModuleDevice::statusReady(int chs)
 {
 	ViUInt16 ready;
-	int stat = unmosc5_ready_Q((**this)->handler,&ready);
+	int stat = unmosc5_ready_Q(handler,&ready);
 	if(stat)
-		(**this)->format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
 	
 	if(chs == CH_1)
 		return ( (ready == BOTH_READY) || (ready == CH1_READY) );
@@ -143,7 +144,7 @@ void OSC5ModuleDevice::deinit()
 	unmosc5_close(handler);
 }
 
-OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, double delay , int count,  bool fix_lvls, double min_time)
+OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, double dt, double delay , int count,  bool fix_lvls, double min_time)
 {
 	par_map values;
 	try
@@ -202,13 +203,12 @@ OSC5Module::par_map OSC5Module::calculateValues(ViPReal64 buff, double dt, doubl
 	}
 	catch(std::exception& err)
 	{
-		err_msg = err.what();
 		return par_map();
 	}
 	return values;
 }	
 	
-int OSC5Module::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater)
+int OSC5ModuleDevice::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater)
 {
 	int i = bg_ind;
 	if(greater)
@@ -226,7 +226,7 @@ int OSC5Module::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buf
 
 }
 
-double OSC5Module::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
+double OSC5ModuleDevice::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
 {
 	return (en_ind >= bg_ind) ? std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind)
 							  : std::accumulate(buff + en_ind, buff + bg_ind, 0.0)/(bg_ind - en_ind);
@@ -238,12 +238,12 @@ int OSC5Module::getModelCode()
 }
 
 //Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.35) KONTR_SINXR_BKOI
-OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name)
+OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name)
 {
 	startMeasure();
 	Sleep(measure_delay * 1000);
 
-	OSC5Module::par_map calc_values;
+	OSC5ModuleDevice::par_map calc_values;
 	if(statusReady(channel))
 	{
 		ViReal64 t0 = 0;
@@ -255,34 +255,34 @@ OSC5Module::par_map OSC5Module::readOSC5Vals(int channel, double delay, double d
 }
 
 
-QString OSC5Module::compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width, double dt, bool need_clock_time)
+QString OSC5ModuleDevice::compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width, double dt, bool need_clock_time)
 {
 
 	EtalonsReader::etalon_map values;
 	if(need_pulse_width)
-		values.insert(EtalonsReader::PULSE_WIDTH, calc_values.value(OSC5Module::PULSE_WIDTH));//длительность на уровне
+		values.insert(EtalonsReader::PULSE_WIDTH, calc_values.value(OSC5ModuleDevice::PULSE_WIDTH));//длительность на уровне
 	if(need_clock_time)
 	{
-		double clock_time = (calc_values.value(OSC5Module::N_FT).toInt() - calc_values.value(OSC5Module::N_RT).toInt())*dt;
+		double clock_time = (calc_values.value(OSC5ModuleDevice::N_FT).toInt() - calc_values.value(OSC5ModuleDevice::N_RT).toInt())*dt;
 		values.insert(EtalonsReader::CLOCK_WIDTH,clock_time); //Период повторения
 	}
-	values.insert(EtalonsReader::ZERO_LEVEL,calc_values.value(OSC5Module::ZERO_LEVEL)); //Уровень лог. "0"
-	values.insert(EtalonsReader::HIGH_LEVEL,calc_values.value(OSC5Module::HIGH_LEVEL)); //Уровень лог. "1"
-	values.insert(EtalonsReader::PULSE_RT,calc_values.value(OSC5Module::PULSE_RT)); //Длительность фронта
-	values.insert(EtalonsReader::PULSE_FT,calc_values.value(OSC5Module::PULSE_FT)); //Длительность среза
+	values.insert(EtalonsReader::ZERO_LEVEL,calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
+	values.insert(EtalonsReader::HIGH_LEVEL,calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
+	values.insert(EtalonsReader::PULSE_RT,calc_values.value(OSC5ModuleDevice::PULSE_RT)); //Длительность фронта
+	values.insert(EtalonsReader::PULSE_FT,calc_values.value(OSC5ModuleDevice::PULSE_FT)); //Длительность среза
 	
 	return EtalonsReader(path_to_etalons).compareValuesList(table_name, values, sub_name, vx);
 }
 
 
-QString OSC5Module::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise)
+QString OSC5ModuleDevice::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise)
 {
-	int pulse_n = pulse_values.value(rise ? OSC5Module::N_RT : OSC5Module::N_FT).toInt();
+	int pulse_n = pulse_values.value(rise ? OSC5ModuleDevice::N_RT : OSC5ModuleDevice::N_FT).toInt();
 
 	ViReal64 t0 = 0;
 	boost::shared_array<ViReal64> buff(new ViReal64[size]);
 
-	readWaveform(OSC5Module::CH_1, &t0, &dt, size, buff.get());
+	readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, size, buff.get());
 
 	/*определить задержку переднего фронта СИ (момент синхронизации) относительно фронта ТИ
 	(ближайший предшествующий отсчет канала 1 с уровнем 1,5 В)*/

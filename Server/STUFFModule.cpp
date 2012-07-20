@@ -11,6 +11,8 @@ STUFFModule::STUFFModule()
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №1", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №2", "1");
 	AddDevice<GSCHSTUFFModuleDevice>("ГСЧ", "1");
+	AddDevice<OSCSTUFFModuleDevice>("БКОИ", "1");
+	AddDevice<OSCSTUFFModuleDevice>("СМ", "1");
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)

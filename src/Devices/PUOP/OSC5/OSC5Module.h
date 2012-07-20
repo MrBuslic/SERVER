@@ -17,7 +17,7 @@ public:
 class OSC5ModuleDevice : public HWMezonine
 {
 public:
-	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(), path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini"), addr(_addr)
 	{
 		init();
 	}
@@ -55,27 +55,6 @@ public:
 	{
 		return addr;
 	}
-private:
-	ViSession base_handle;
-	ViRsrc addr;
-	int slot;
-	QString base_name;
-	static const int max_buf_size = 256;
-
-	friend class OSC5Module;
-};
-
-
-class OSC5Module : public Dereferencer<OSC5ModuleDevice>
-{
-private:
-	OSC5Module();
-
-	friend struct Loki::CreateUsingNew<OSC5Module>;
-	
-public:
-	static int getModelCode();
-	static QString getNamePrefix(){return "ОСЦ5";}
 	enum channels {CH_1,CH_2,CH_BOTH};
 	enum sources {PROGRAM,CHAN_1,CHAN_2,CH_SV,SYNCH_VX};
 	///Запускающее событие: фронт, срез
@@ -102,7 +81,7 @@ public:
 	typedef QMap<par_name, QVariant> par_map;
 	void startMeasure();
 	void stopMeasure();
-	bool selfTest(const QString& device);
+	
 	void setConfig(channels ch, state ch_stat, ViReal64 range, ViReal64 dt, ViReal64 time, ViReal64 delay);
 	void setConfigTrigger(bool master, sources source, events ev, ViReal64 lvl);
 	void readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff);
@@ -110,12 +89,36 @@ public:
 	//Алгоритм расчета параметров импульсов 
 	par_map calculateValues(ViPReal64 buff, double dt, double wait_time , int count,  bool fix_lvls = false, double min_time = 1e-6);
 	static int getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater = true);
-	OSC5Module::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name);
+	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name);
 	QString compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width = true, double dt = 0.0, bool need_clock_time = false);
 	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise=true);
 	const QString path_to_etalons;
+
 private:
 	double meanValue(int bg_ind, int en_ind, ViPReal64 buff);
+	ViSession base_handle;
+	ViRsrc addr;
+	int slot;
+	QString base_name;
+	static const int max_buf_size = 256;
+
+	friend class OSC5Module;
+};
+
+
+class OSC5Module : public Dereferencer<OSC5ModuleDevice>
+{
+private:
+	OSC5Module();
+
+	friend struct Loki::CreateUsingNew<OSC5Module>;
+	
+public:
+	static int getModelCode();
+	bool selfTest(const QString& device);
+	static QString getNamePrefix(){return "ОСЦ5";}
+private:
+	
 	friend class MBASEModule;
 #ifdef TEST_ENV
 public:
