@@ -563,9 +563,9 @@ public slots:
 	int VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR);
 	int VYDAT_KPRD(QString ZNACH);
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
-	int CHTENIE_PARAMETROV_KPI(QString IMYA);
-	int CHTENIE_PARAMETROV_SINXR(QString IMYA);
-	int CHTENIE_NK(QString IMYA);
+	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
+	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
+	int CHTENIE_NK(int& IMYA);
 
 	int KONTROL_CBK();
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);

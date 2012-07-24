@@ -1,16 +1,16 @@
 #include "application.h"
 
-int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QString IMYA)
+int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QVariantList& IMYA)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::CHTENIE_NK_impl(QString IMYA)
+int MApplication::CHTENIE_NK_impl(int& IMYA)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::CHTENIE_PARAMETROV_KPI_impl(QString IMYA)
+int MApplication::CHTENIE_PARAMETROV_KPI_impl(QVariantList& IMYA)
 {
 	return NOT_IMPLEMENTED;
 }
@@ -439,7 +439,9 @@ int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO
 	{
 		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
-		res = (getModuleReference<KPRDModule>().getPUPS() == pups_code);
+		int res_pups = getModuleReference<KPRDModule>().getPUPS();
+		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(pups_code));
+		res = (res_pups == pups_code);
 	}
 	catch(std::exception& err)
 	{

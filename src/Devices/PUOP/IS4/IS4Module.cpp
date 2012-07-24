@@ -51,12 +51,12 @@ bool IS4Module::selfTest(const QString& device)
 
 void IS4ModuleDevice::prepare_for_r()
 {
-	int err = unis4_SetTypeProcess(handler, IS4_MeasRes2W);
+	int err = unis4_SetTypeProcess(handler, IS4_MeasResCirc);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
 	err = unis4_RangeMeas(handler, 3/*1кОм*/);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка установки пvредела измерения сопротивления 0x%X (%s)", err);
 	err = unis4_Aper(handler, 3/*200 мс*/);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
@@ -68,10 +68,37 @@ void IS4ModuleDevice::prepare_for_r()
 
 double IS4ModuleDevice::get_value()
 {
-	int err = unis4_StartACP(handler);
+	int err = unis4_StartConfig(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка задания конфигурации 0x%X (%s)", err);
+
+	ViUInt16 a1;
+	err = unis4_StatusProcess(handler, &a1);
+	if(err)
+		format_message("модуль ИС4: Ошибка получения статуса устройства 1 0x%X (%s)", err);
+
+	SSignalClass::Instance().toLog(QString::number(a1, 16));
+
+	err = unis4_IncludeCurr(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка включения тока 0x%X (%s)", err);
+
+	err = unis4_StartACP(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка однократного измерения 0x%X (%s)", err);
+	err = unis4_StatusProcess(handler, &a1);
+	if(err)
+		format_message("модуль ИС4: Ошибка получения статуса устройства 2 0x%X (%s)", err);
+
+	SSignalClass::Instance().toLog(QString::number(a1, 16));
+
 	Sleep(500);
+	err = unis4_StatusProcess(handler, &a1);
+	if(err)
+		format_message("модуль ИС4: Ошибка получения статуса устройства 3 0x%X (%s)", err);
+
+	SSignalClass::Instance().toLog(QString::number(a1, 16));
+
 	ViReal64 tmp_double;
 	ViInt32 meas_num;
 	err = unis4_ResultMeas(handler, &tmp_double, &meas_num);
@@ -84,5 +111,6 @@ void IS4ModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unis4_error_message (handler, err_code, tmp);
-	throw IS4_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	throw IS4_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
