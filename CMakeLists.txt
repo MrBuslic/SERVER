@@ -16,8 +16,8 @@ find_package (Boost 1.47.0 REQUIRED)
 
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBKTPO-VK/CBKFlash)
 
-find_package (Qt4 COMPONENTS QtCore QtGui QAxServer qttest REQUIRED)
-include (${QT_USE_FILE})
+#find_package (Qt4 COMPONENTS QtCore QtGui QAxServer qttest REQUIRED)
+#include (${QT_USE_FILE})
 
 include ("recurse_source_find.txt")
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
@@ -46,6 +46,7 @@ link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME
 
 
 add_subdirectory(src/qtservice)
+add_subdirectory(fast_connect)
 add_subdirectory(COMMonitor)
 add_subdirectory(ASN)
 add_subdirectory(Stubs)
@@ -58,6 +59,7 @@ add_dependencies(ASN_Serv qtservice)
 add_dependencies(ASN_Serv COMMon)
 add_dependencies(COMMon qtservice)
 add_dependencies(COMMon Stubs)
+add_dependencies(COMMon fast_connect)
 add_dependencies(comapp1 COMMon)
 add_dependencies(comapp1 ASN_Serv)
 add_dependencies(comapp1 CBKTPO-VK)

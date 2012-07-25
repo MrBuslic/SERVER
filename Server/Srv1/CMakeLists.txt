@@ -17,8 +17,11 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
 									 POST_BUILD
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp1.exe /idl ${COMMON_BIN_DIR}\\comapp1.idl
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp1.idl /tlb ${COMMON_BIN_DIR}\\comapp1.tlb
+									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\comapp1.tlb -o 	${COMMON_BIN_DIR}\\comapp1 -n comapp1Lib
 									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
-                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.tlb /Y)
+                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.tlb /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.cpp /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.h /Y)
 set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/EHa" )
 
 set_source_files_properties(../common.h ../common.cpp ../asn_server.h ../asn_server.cpp PROPERTIES GENERATED TRUE)

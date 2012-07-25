@@ -9,7 +9,7 @@ set(HEADERS_ASN asn_application.h MASNServ.h common.h)
 
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 
-find_package (Qt4 COMPONENTS QAxServer QAxContainer REQUIRED)
+find_package (Qt4 COMPONENTS QtCore QtGui QAxServer QAxContainer REQUIRED)
 include (${QT_USE_FILE})
 
 ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC KPI kpi_lib KPRD OLS)

@@ -1,6 +1,7 @@
 project(qtservice)
 cmake_minimum_required(VERSION 2.8)
-
+find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
+include (${QT_USE_FILE})
 set(SOURCES qtservice.cpp
 						qtservice_win.cpp)
 

@@ -369,15 +369,15 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, QString IMYA)
 
 		tmp_handler.ExecuteFromList("ОКЛКА6-02", QVariantList(), tpo_flag);
 
-		if (KONTROL_OS(1000) != SUCCESS)
+		if (KONTROL_OS(0x1000) != SUCCESS)
 			return LOGIC_ERROR;
 
-		if(KONTROL_SD(5, 5061+(LIN != "основная")) != SUCCESS)
+		if(KONTROL_SD(5, 0x5061+(LIN != "основная")) != SUCCESS)
 			return LOGIC_ERROR;
 		
 		tmp_handler.ExecuteFromList("ОК3Р732-02", QVariantList(), tpo_flag);
 
-		if (KONTROL_OS(1000) != SUCCESS)
+		if (KONTROL_OS(0x1000) != SUCCESS)
 			return LOGIC_ERROR;
 
 		if (QueryMKOBuf().count() < NOM)

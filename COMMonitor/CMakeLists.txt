@@ -10,7 +10,7 @@ set(SOURCES main.cpp
 set(HEADERS mon_application.h
 						MKO_Monitor.h)
 
-find_package (Qt4 COMPONENTS QAxServer REQUIRED)
+find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})
 
 ADD_KPA_COMPONENTS(omnibus_lib)

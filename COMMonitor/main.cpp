@@ -15,7 +15,7 @@
 class ComService : public QtService<QApplication>
 {
 public:
-    ComService(int argc, char **argv)
+	ComService(int argc, char **argv)
 	: QtService<QApplication>(argc, argv, "QCOMMonitor")
     {
         setServiceDescription("A OmniBusBox monitor COM service");
