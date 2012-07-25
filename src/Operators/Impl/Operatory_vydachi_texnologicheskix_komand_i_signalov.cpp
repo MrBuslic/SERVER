@@ -375,7 +375,7 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 		int m_iMFSK_ch1_P, m_iMFSK_ch2_P;
 		int m_iPoll_KS;
 		
-		QVariantList m_vPollData_1, m_vPollData_2; 
+		QVariantList m_vPollData; 
 
 		int m_iReply_KS;
 		QVariantList m_vReply_OutO, m_vReply_OutP, m_vReply_OutOP;
@@ -383,19 +383,17 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 		
 		cmdData(int MFSKDev, int MFSK_ch1_O, int MFSK_ch2_O, 
 				int MFSK_ch1_P, int MFSK_ch2_P, int Poll_KS, 
-				const QVector<int>& PollData_1, const QVector<int>& PollData_2, 
+				const QVector<int>& PollData, 
 				int Reply_KS, 
 				const QVector<int>& Reply_OutO, const QVector<int>& Reply_OutP) :	m_iMFSKDev(MFSKDev), m_iMFSK_ch1_O(MFSK_ch1_O), m_iMFSK_ch2_O(MFSK_ch2_O), 
 																					m_iMFSK_ch1_P(MFSK_ch1_P), m_iMFSK_ch2_P(MFSK_ch2_P), 
 																					m_iPoll_KS(Poll_KS), m_iReply_KS(Reply_KS)
 		{
-			assert(PollData_1.size() == 3);
-			assert(PollData_2.size() == 3);
+			assert(PollData.size() == 3);
 			assert(Reply_OutO.size() == 6);
 			assert(Reply_OutP.size() == 6);
 
-			std::copy(PollData_1.begin(), PollData_1.end(), std::back_inserter(m_vPollData_1));
-			std::copy(PollData_2.begin(), PollData_2.end(), std::back_inserter(m_vPollData_2));
+			std::copy(PollData.begin(), PollData.end(), std::back_inserter(m_vPollData));
 			std::copy(Reply_OutO.begin(), Reply_OutO.end(), std::back_inserter(m_vReply_OutO));
 			std::copy(Reply_OutP.begin(), Reply_OutP.end(), std::back_inserter(m_vReply_OutP));
 			
@@ -406,51 +404,44 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 
 	static const std::map<QString, cmdData> cmdModes = boost::assign::map_list_of\
 		("В1Л-03", cmdData(1,  10, 13,  18, 21,  0x2223,\
-			QVector<int>() << 0x300E << 0x310E << 0x320E,\
-			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			QVector<int>() << 0x300F << 0x310F << 0x320F,\
 			0x2786,\
 			QVector<int>() << 0x0021 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0021 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
 		("В2Л-03", cmdData(1,  10, 14,  18, 22,  0x2223,\
-			QVector<int>() << 0x300E << 0x310E << 0x320E,\
-			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			QVector<int>() << 0x300F << 0x310F << 0x320F,\
 			0x2786,\
 			QVector<int>() << 0x0022 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0022 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
 		("Х-03", cmdData(1,  10, 15,  18, 23,  0x2223,\
-			QVector<int>() << 0x300E << 0x310E << 0x320E,\
-			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			QVector<int>() << 0x300F << 0x310F << 0x320F,\
 			0x2786,\
 			QVector<int>() << 0x0024 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0024 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
 		("ВЗАЩ-03", cmdData(1,  9, 13,  17, 21,  0x2223,\
-			QVector<int>() << 0x300E << 0x310E << 0x320E,\
-			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			QVector<int>() << 0x300F << 0x310F << 0x320F,\
 			0x2786,\
 			QVector<int>() << 0x0011 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0011 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
 		("ХЗАЩ-03", cmdData(1,  9, 16,  17, 24,  0x2223,\
-			QVector<int>() << 0x300E << 0x310E << 0x320E,\
-			QVector<int>() << 0x300D << 0x310D << 0x320D,\
+			QVector<int>() << 0x300F << 0x310F << 0x320F,\
 			0x2786,\
 			QVector<int>() << 0x0010 << 0x0000 << 0x0108 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0010 << 0x0100 << 0x0108 << 0x0200 << 0x0200\
 		))
 
 		("ВЦБК-00", cmdData(2,  21, 0,  23, 0,  0x1223,\
-			QVector<int>() << 0x200E << 0x210E << 0x220E,\
-			QVector<int>() << 0x200D << 0x210D << 0x220D,\
+			QVector<int>() << 0x200F << 0x210F << 0x220F,\
 			0x17A6,\
 			QVector<int>() << 0x0020 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0020 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
 		("ХЦБК00", cmdData(2,  22, 0,  24, 0,  0x1223,\
-			QVector<int>() << 0x200E << 0x210E << 0x220E,\
-			QVector<int>() << 0x200D << 0x210D << 0x220D,\
+			QVector<int>() << 0x200F << 0x210F << 0x220F,\
 			0x17A6,\
 			QVector<int>() << 0x0040 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0040 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
@@ -513,25 +504,40 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
         //chanMask <<= 1; // в маске для МФСК последний бит должен быть нулевым - каналы сдвинуты на 1
 
 
-        if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData_1))
-          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
-        Sleep(10);
-        if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData_2))
-          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
-
-        if (!MFSKdev->PulseChannels(chanMask, 200))
+		
+		if (!MFSKdev->PulseChannelsAsync(chanMask, 240))
           return LogAndReturn("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
 
-        int sleepDelay = 50;
+		//if (!MFSKdev->SetChannels(chanMask, true))
+  //        return LogAndReturn("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
+
+
+		int sleepDelay = 5;
         Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
+		QTime old_time = QTime::currentTime();
+		if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
+          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+
+		int mko_msec = old_time.msecsTo(QTime::currentTime());
+		if (mko_msec > 190)
+			toLog("Слишком долго выполнялось чтение");
+		else
+			Sleep(240 - sleepDelay - mko_msec);
+
         if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
           return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+		//if (!MFSKdev->SetChannels(chanMask, false))
+  //        return LogAndReturn("Выдать_КУ_С: Ошибки снятия команды", DRIVER_ERROR);
+
+		toLog(QString("time mko %1").arg(mko_msec));
 
         QVariantList reply = QueryMKOBuf();
 
-		
-		    bool compareRes = false;
+		if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
+		    return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+
+		bool compareRes = false;
         auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
         switch(chan)
         {

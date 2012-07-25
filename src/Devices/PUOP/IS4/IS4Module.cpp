@@ -49,21 +49,58 @@ bool IS4Module::selfTest(const QString& device)
 	return true;
 }
 
+bool IS4ModuleDevice::wait_ready(int _periods)
+{
+	ViUInt16 a1;
+	int err;
+	bool ready = false;
+	for (int i =0; i < _periods; i++)
+	{
+		err = unis4_StatusProcess(handler, &a1);
+		if(err)
+			format_message("модуль ИС4: Ошибка получения статуса устройства 0x%X (%s)", err);
+		if ((a1 & IS4InstrBusy) == 0)
+		{
+			ready = true;
+			break;
+		}
+		Sleep(100);
+	}
+	SSignalClass::Instance().toLog(QString("0x")+QString::number(a1, 16));
+	return ready;
+}
+
 void IS4ModuleDevice::prepare_for_r()
 {
-	int err = unis4_SetTypeProcess(handler, IS4_MeasResCirc);
+	int err = unis4_SetTypeProcess(handler, IS4_MeasRes2W);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
 	err = unis4_RangeMeas(handler, 3/*1кОм*/);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки пvредела измерения сопротивления 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
 	err = unis4_Aper(handler, 3/*200 мс*/);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
-	err = unis4_CurrT_FCurrDC(handler, 1, 0.01);
-	if(err)
-		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
+	//err = unis4_CurrT_FCurrDC(handler, 1, 0.01);
+	//if(err)
+	//	format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
 
+	//err = unis4_StopProcess(handler);
+	//if(err)
+	//	format_message("модуль ИС4: Ошибка остановки для сброса 0x%X (%s)", err);
+	
+	err = unis4_StartCalibr(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка запуска автоподстройки нуля 0x%X (%s)", err);
+	if(!wait_ready(50))
+		throw std::exception("занят после автоподстройки");
+
+	//err = unis4_IncludeCurr(handler);
+	//if(err)
+	//	format_message("модуль ИС4: Ошибка включения тока 0x%X (%s)", err);
+
+	//if(!wait_ready())
+	//	throw std::exception("занят после включения тока");
 }
 
 double IS4ModuleDevice::get_value()
@@ -72,38 +109,22 @@ double IS4ModuleDevice::get_value()
 	if(err)
 		format_message("модуль ИС4: Ошибка задания конфигурации 0x%X (%s)", err);
 
-	ViUInt16 a1;
-	err = unis4_StatusProcess(handler, &a1);
-	if(err)
-		format_message("модуль ИС4: Ошибка получения статуса устройства 1 0x%X (%s)", err);
-
-	SSignalClass::Instance().toLog(QString::number(a1, 16));
-
-	err = unis4_IncludeCurr(handler);
-	if(err)
-		format_message("модуль ИС4: Ошибка включения тока 0x%X (%s)", err);
+	if(!wait_ready())
+		throw std::exception("занят после конфигурации");
 
 	err = unis4_StartACP(handler);
 	if(err)
-		format_message("модуль ИС4: Ошибка однократного измерения 0x%X (%s)", err);
-	err = unis4_StatusProcess(handler, &a1);
-	if(err)
-		format_message("модуль ИС4: Ошибка получения статуса устройства 2 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка запуска однократного измерения 0x%X (%s)", err);
 
-	SSignalClass::Instance().toLog(QString::number(a1, 16));
-
-	Sleep(500);
-	err = unis4_StatusProcess(handler, &a1);
-	if(err)
-		format_message("модуль ИС4: Ошибка получения статуса устройства 3 0x%X (%s)", err);
-
-	SSignalClass::Instance().toLog(QString::number(a1, 16));
+	if(!wait_ready(20))
+		throw std::exception("занят после запуска измерения");
 
 	ViReal64 tmp_double;
 	ViInt32 meas_num;
 	err = unis4_ResultMeas(handler, &tmp_double, &meas_num);
 	if(err)
 		format_message("модуль ИС4: Ошибка получения результатов измерения 0x%X (%s)", err);
+	SSignalClass::Instance().toLog(QString("meas %1").arg(tmp_double));
 	return tmp_double;
 }
 

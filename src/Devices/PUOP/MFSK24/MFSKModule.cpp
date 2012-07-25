@@ -163,10 +163,10 @@ bool MFSKModuleDevice::PulseChannelsAsync(int channelMask, int time) //кана�
 	ZeroMemory(channelBuf, sizeof(channelBuf));
 	for (int i=0; i<24; i++)
 	{
-		if (channelMask & (1<<i))
+		if (channelMask & (1<<(i+1)))
 		{
 			channelBuf[i] = 1;
-			stat = unmfsk24_set_cmd_time (handler, i+1, time/100.0); 
+			stat = unmfsk24_set_cmd_time (handler, i+1, time/1000.0); 
 			if(stat)
 				throw VISA_Err("Мезонин МФСК24: Ошибка установки длительности замыкания", stat);
 		}

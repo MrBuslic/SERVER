@@ -33,6 +33,7 @@ public:
 	}
 	void prepare_for_r();
 	double get_value();
+	bool wait_ready(int _periods = 10);
 private:
 	ViRsrc addr;
 	///Связь с модулем

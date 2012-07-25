@@ -358,18 +358,16 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, QString IMYA)
 
 		tpo_flag = (*tmp_handler)->hasTPOConnected();
 		
-		//int znach = LIN == "основная" ? 0x504D : 0x504E; //запуск АЦП??
-		//QVariantList sdn;
-		//sdn << QVariant(QVariantList() << 1 << znach);
-		//ExecuteFromList("ВМПВН-02", sdn, tpo_flag);
-
-		tmp_handler.ExecuteFromList((LIN == "основная" ? "ВМПВНО-02" : "ВМПВНР-02"), QVariantList(), tpo_flag);
+		int znach = LIN == "основная" ? 0x504D : 0x504E; //запуск АЦП??
+		QVariantList sdn;
+		sdn << QVariant(QVariantList() << 0 << znach);
+		tmp_handler.ExecuteFromList("УМПВН-02", sdn, tpo_flag);
 
 		Sleep(10);//так и написано в прил. 1
 
 		tmp_handler.ExecuteFromList("ОКЛКА6-02", QVariantList(), tpo_flag);
 
-		if (KONTROL_OS(0x1000) != SUCCESS)
+		if ((KONTROL_OS(0x1000)&&KONTROL_OS(0x1100)) != SUCCESS)
 			return LOGIC_ERROR;
 
 		if(KONTROL_SD(5, 0x5061+(LIN != "основная")) != SUCCESS)
@@ -377,7 +375,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, QString IMYA)
 		
 		tmp_handler.ExecuteFromList("ОК3Р732-02", QVariantList(), tpo_flag);
 
-		if (KONTROL_OS(0x1000) != SUCCESS)
+		if ((KONTROL_OS(0x1000)&&KONTROL_OS(0x1100)) != SUCCESS)
 			return LOGIC_ERROR;
 
 		if (QueryMKOBuf().count() < NOM)
@@ -387,14 +385,14 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, QString IMYA)
 		}
 		unsigned int wd = QueryMKOBuf().at(NOM-1).toUInt();
 
-		if (wd & 0x7800) //12-15 разряд
+		if (wd & 0xF000) //12-15 разряд
 		{
 			toProtocol("Наличие \"1\" в неинформационных разрядах");
 			return LOGIC_ERROR;
 		}
 
-		bool tmp = (LIN == "основная");
-		if ((tmp != (wd & 0x400)) && (tmp == (wd & 0x200))) //разрады линии должны соответствовать
+		bool tmp = (LIN != "основная");
+		if ((tmp != ((wd & 0x800)!=0)) && (tmp == ((wd & 0x400)!=0))) //разрады линии должны соответствовать
 		{
 			toProtocol("несоответствие каналу входов");
 			return LOGIC_ERROR;

@@ -209,10 +209,12 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 					cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
 				cmd_words.chop(1);
 
-				for (int i=0; i < SDN->size();i++)
-					data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
-				data_words.chop(1);
-
+				if(SDN)
+				{
+					for (int i=0; i < SDN->size();i++)
+						data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
+					data_words.chop(1);
+				}
 
 				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
 																																  .arg(data_words)
