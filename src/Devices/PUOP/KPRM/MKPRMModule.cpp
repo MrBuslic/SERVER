@@ -209,8 +209,8 @@ bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)
 
 void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_count, unsigned char* data, unsigned char* mask)
 {
-	boost::shared_array<ViInt8> tmp_data(new ViInt8(size));
-	boost::shared_array<ViInt8> tmp_mask(new ViInt8(size));
+	boost::shared_array<ViInt8> tmp_data(new ViInt8[size]);
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8[size]);
 
 	int stat = unmkprm_read_str_block(this->handler, start_str, str_count, tmp_data.get(), tmp_mask.get(), VI_NULL);
 	if(stat)
@@ -223,8 +223,8 @@ void MKPRMModuleDevice::readPacket(ViInt32 size, unsigned char* data, unsigned c
 {
 	ViInt32 data_read = 0;
 	ViInt32 str_count = 0;
-	boost::shared_array<ViInt8> tmp_data(new ViInt8(size));
-	boost::shared_array<ViInt8> tmp_mask(new ViInt8(size));
+	boost::shared_array<ViInt8> tmp_data(new ViInt8[size]);
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8[size]);
 
 	int stat = unmkprm_read_packet(this->handler, size, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
 	if(stat)

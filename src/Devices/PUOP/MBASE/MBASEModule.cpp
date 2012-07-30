@@ -1,5 +1,8 @@
+#pragma warning (push, 0)
 #include "MBASEModule.h"
 #include <QTextCodec>
+#pragma warning (pop)
+
 bool MBASEModule::selfTest(const QString& device)
 {
 	if(!switchDevice(device))

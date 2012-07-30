@@ -1,17 +1,22 @@
 #include "KPRDModule.h"
+
+#pragma warning (push, 0)
 #include "general.h"
 
-SINGLETON_DEF(KPRDModule);
-
-bool KPRDModule::selfTest(const QString& device)
-{
-	return true;
-}
 extern "C"
 {
 	#include "mkpa.h";
 }
 #include <QMessageBox>
+#pragma warning (pop)
+
+SINGLETON_DEF(KPRDModule);
+
+
+bool KPRDModule::selfTest(const QString& device)
+{
+  return true;
+}
 
 HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {

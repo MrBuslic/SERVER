@@ -1,6 +1,7 @@
+#pragma warning (push, 0)
 #include "KPRMModule.h"
 #include "OLSModule.h"
-
+#pragma warning (pop)
 
 KPRMModule::KPRMModule()
 {

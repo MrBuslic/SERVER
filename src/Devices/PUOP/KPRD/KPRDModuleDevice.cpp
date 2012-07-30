@@ -1,10 +1,13 @@
 #include "KPRDModuleDevice.h"
 
+#pragma warning (push, 0)
 extern "C"
 {
 #include "mkpa.h"
 }
 #include <bitset>
+#pragma warning (pop)
+
 KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(), 
 										ant_group	 (MNA1_MINUS_U,	    MNA2_PLUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	

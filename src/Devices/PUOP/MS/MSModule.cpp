@@ -2,6 +2,7 @@
 #include "MBASEModule.h"
 
 #pragma warning (push, 1) 
+// disabled warnings
 #include <unms.h>
 
 #include <boost/format.hpp>
@@ -66,13 +67,16 @@ void MSModuleDevice::init()
 		format_message("Ошибка инициализации МС %i (%s)", stat);
 
   // unnamed non-signaled manual trigger event
-  hWaitSignal = CreateEvent(NULL, TRUE, FALSE, NULL); 
+  hWaitSignal = CreateEvent(NULL, TRUE, FALSE, NULL);
 }
 
 void MSModuleDevice::deinit()
 {
   if (hWaitSignal)
+  {
     CloseHandle(hWaitSignal);
+    hWaitSignal = NULL;
+  }
 	unms_close(handler);
 }
 
@@ -102,7 +106,10 @@ void MSModuleDevice::waitForMeasurement()
   if (int stat = unms_installHandler(handler, &EventHandler, this))
     format_message("Ошибка конфигурации обработчика прерывания МС %i (%s)", stat);
 
-  WaitForSingleObject(hWaitSignal, INFINITE);
+  start(true);
+
+  if (WaitForSingleObject(hWaitSignal, measurement_timeout) == WAIT_TIMEOUT)
+    throw MS_Err("МС: истекло время ожидания измерения");
 }
 
 void MSModuleDevice::resetWaitingState()
@@ -132,6 +139,17 @@ int MSModuleDevice::queryTime()
 int MSModule::getModelCode()
 {
 	return UNMS_MODEL_CODE;
+}
+
+long long int MSModuleDevice::getTime()
+{
+  ViUInt32 time1, time2;
+  if(int stat = unms_time_q(handler, 0, &time1, &time2))
+    format_message("МС: Ошибка запроса времени %i (%s)", stat);
+
+  long long int ret = time1 << 32 | time2;
+
+  return ret;
 }
 
 

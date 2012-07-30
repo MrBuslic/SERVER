@@ -1,6 +1,7 @@
 #include "FOIModuleDevice.h"
 
 #pragma warning (push, 1) 
+// disabled warnings
 #include <boost/format.hpp>
 #include <unfoi.h>
 #pragma warning (pop) 

@@ -832,7 +832,7 @@ private:
 	// Вывод сообщения в лог + возврат кода
 	int LogAndReturn(const QString& msg, int code = LOGIC_ERROR);
 
-	int  timestamp()
+	time_t  getTimeStamp()
 	{
 		return time(nullptr);
 	};

@@ -1,4 +1,7 @@
+#ifndef __WIN32__
 #define __WIN32__
+#endif
+
 #include "RRC101Module.h"
 #include "Settings.h"
 #include "serial_port/sport.h"

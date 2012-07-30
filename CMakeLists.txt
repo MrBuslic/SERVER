@@ -38,7 +38,7 @@ add_custom_target(	generated_files
 										COMMAND copy ${SRC}\\Generator\\result\\cpp\\kiak_table.cpp ${MKO_DIR}\\kiak_table.cpp /Y
 
 										COMMAND copy ${SRC}\\Generator\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp /Y
-										COMMAND xcopy ${SRC}\\Generator\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces /I /E /C /F /H /R /K /X /Y
+										COMMAND xcopy ${SRC}\\Generator\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces /I /E /C /F /R /Y
 										WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}\\Generator
 										COMMENT "TZ Parsing")
 

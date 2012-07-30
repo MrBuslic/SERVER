@@ -1,6 +1,7 @@
 #include "RS422Module.h"
 
 #pragma warning (push, 1)
+// disabled warnings
 extern "C" 
 {
 #include <vtvm6068.h>

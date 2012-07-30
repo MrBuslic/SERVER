@@ -1,3 +1,4 @@
+#pragma warning (push, 0)
 extern "C"
 {
 	#include <unads128.h>
@@ -7,6 +8,7 @@ extern "C"
 #include <QTextCodec>
 #include <bitset>
 #include <QTimer>
+#pragma warning (pop)
 
 ADSModuleDevice::~ADSModuleDevice()
 {

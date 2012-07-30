@@ -764,30 +764,33 @@ int MApplication::KONTROL_ZAPROS_impl(int N)
 	}
 	return SUCCESS;
 };
+
 ///В РАЗРАБОТКЕ
 int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 {
-	int res = SUCCESS;
-	try
-	{
+
+  bool err_flag = false;
+
 		RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
-		if (!IMYA_SM.compare("СМ3"))
-			tmp_handler.switchPort(1,4);
-		else if (!IMYA_SM.compare("СМ4"))
-			tmp_handler.switchPort(2,5);
-	  else if (!IMYA_SM.compare("СМ5"))
-			tmp_handler.switchPort(3,6);
-    else
+    static const std::map<QString, std::pair<int, int> > portMap = boost::assign::map_list_of\
+      ("СМ3", std::make_pair(1,4))
+      ("СМ4", std::make_pair(2,5))
+      ("СМ5", std::make_pair(3,6));
+
+    auto portInfo = portMap.find(IMYA_SM);
+    if (portInfo == portMap.end())
       return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
 
-		QString first_line = "основной", second_line = "резервной";
+    tmp_handler.switchPort(portInfo->second.first, portInfo->second.second);
+
+    QString first_line = "основной", second_line = "резервной";
 		OSC5ModuleDevice::channels cur_chan = OSC5ModuleDevice::CH_2;
 		if (!L.compare("Р"))
 		{
       first_line.swap(second_line);
 			cur_chan = OSC5ModuleDevice::CH_1;
 		}
-		
+
     //Настройка ОСЦ5
 		OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
 		///////////////////////////Начальные параметры//////////////////////////////////////////
@@ -803,8 +806,10 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 		
 		/////////////////////////////4) Установить инструмент МС/////////////////////////////////
     MSModule& ms_module = getModuleReference<MSModule>();
-    (*ms_module)->set_input(MSModuleDevice::CH_1, MSModuleDevice::SLOPE_DOWN,
-      false, true);
+    MSModuleDevice::channel ms_line = L.compare("Р") ? MSModuleDevice::CH_2 : MSModuleDevice::CH_1;
+    (*ms_module)->set_input(ms_line, MSModuleDevice::SLOPE_UP,
+      true, false);
+    //(*ms_module)->
 
 		/////////////////////////////////////////////////////////////////////////////////////////
 		/////////////////////////////5)Запустить ОСЦ5////////////////////////////////////////////
@@ -812,74 +817,100 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 		Sleep(5000);
 		if(osc_handler->statusReady(cur_chan))
 		{
-			res = LOGIC_ERROR;
 			ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
 			ViReal64 buff[pulse];//Массив результатов измерений
 			osc_handler->readWaveform(cur_chan, &t0, &dt, pulse, buff);
-			OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse); 
-			double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
-			double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
+      OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse); 
+      double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
+      double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
 			toProtocol(QString("Неожидаемый сигнал на %1 линии %2").arg(second_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
+      err_flag = true;
 		}
 		else
 			toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %1").arg(second_line).arg(IMYA_SM));
 		/////////////////////////////////////////////////////////////////////////////////////////
 		osc_handler->stopMeasure();	//6
-		//////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
-		osc_handler->setConfigTrigger(false, ((L == "Р") ? OSC5ModuleDevice::CHAN_2 : OSC5ModuleDevice::CHAN_1), OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
+		
+    //////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
+    osc_handler->setConfigTrigger(false, ((L == "Р") ? OSC5ModuleDevice::CHAN_2 : OSC5ModuleDevice::CHAN_1), OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 		/////////////////////////////////////////////////////////////////////////////////////////
-		unsigned int wait_time = T * 1000;
 		bool osc_ready = false;
 		cur_chan = (L == "Р") ? OSC5ModuleDevice::CH_2 : OSC5ModuleDevice::CH_1;
 
-		osc_handler->startMeasure(); //9
+    std::vector<long long int> msTimeStamps;
+    msTimeStamps.reserve(T);
 
-		while(wait_time > 0)//10
-		{
-			if(osc_ready = osc_handler->statusReady(cur_chan))	//11)
-				break;
-			wait_time -= 10;
-		}
-	
-		OSC5ModuleDevice::par_map ev_calc_values;
-		if(osc_ready)
-		{
-			ViReal64 buff[pulse];
-			ViReal64 t0 = 0; 
-			osc_handler->readWaveform(cur_chan, &t0, &dt, pulse, buff);
-			ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse);
-		}
-		//15)
-		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
-		if((high_lvl  < MIN) && (high_lvl > 5))
-		{
-			toProtocol(QString("Амплитуда %1 НЕ НОРМА").arg(IMYA_SM));
-			res = LOGIC_ERROR;
-		}
-		double front_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble();
-		if(front_width > 150e-9)
-		{
-			toProtocol(QString("Фронт %1 НЕ НОРМА").arg(IMYA_SM));
-			res = LOGIC_ERROR;
-		}
-		double tail_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble();
-		if(tail_width > 150e-9)
-		{
-			toProtocol(QString("Срез %1 НЕ НОРМА").arg(IMYA_SM));
-			res = LOGIC_ERROR;
-		}
-	
-		if(res == SUCCESS)
-			toProtocol(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		res = DRIVER_ERROR;
-	}
+    std::vector<OSC5ModuleDevice::par_map> oscMeasurements;
+    oscMeasurements.reserve(T);
 
-	return res;
-	return NOT_IMPLEMENTED;
+    for (time_t t = getTimeStamp(), endTime = t + T; t < endTime; t = getTimeStamp())
+    {
+      (*ms_module)->waitForMeasurement();
+      msTimeStamps.push_back((*ms_module)->getTime());
+    }
+
+    for (time_t t = getTimeStamp(), endTime = t + T; t < endTime; t = getTimeStamp())
+    {
+      osc_handler->startMeasure(); //9
+      while ((!osc_handler->statusReady(cur_chan)) && (getTimeStamp() < endTime))	//11)
+        Sleep(5);
+
+      if (getTimeStamp() >= endTime)
+        break;
+
+      OSC5ModuleDevice::par_map ev_calc_values;
+      ViReal64 buff[pulse];
+      ViReal64 t0 = 0; 
+      osc_handler->readWaveform(cur_chan, &t0, &dt, pulse, buff);
+      oscMeasurements.push_back(osc_handler->calculateValues(buff, dt, delay, pulse));
+    }
+
+    if ((msTimeStamps.size() < 2) || (oscMeasurements.size() < 2))
+      return LogAndReturn(QString("Отсутствие  %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
+
+    //14))
+    for (auto it = msTimeStamps.begin(); it != msTimeStamps.end() - 1; ++it)
+    {
+      long long delta = (*(it+1) - *it);
+      if (delta > 1.5E6)
+        toProtocol("МС: Пропущена секундная метка");
+      else if (delta > 0.8E6)
+        toProtocol("МС: Лишняя секундная метка");
+
+      if (abs(delta - 1E6) > 2)
+        err_flag = true;
+    }
+
+    //15)
+    for (auto it = oscMeasurements.begin(); it != oscMeasurements.end(); ++it)
+    {
+      size_t num = it - oscMeasurements.begin();
+      OSC5ModuleDevice::par_map ev_calc_values = *it;
+
+      double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
+      if((high_lvl  < MIN) && (high_lvl > 5))
+      {
+        toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
+        err_flag = true;
+      }
+      double front_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble();
+      if(front_width > 150e-9)
+      {
+        toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
+        err_flag = true;
+      }
+      double tail_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble();
+      if(tail_width > 150e-9)
+      {
+        toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
+        err_flag = true;
+      }
+    }
+	
+    if (!err_flag)
+      LogAndReturn(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM), SUCCESS);
+
+    return LOGIC_ERROR;
 }
 int MApplication::check_arr(QList<int> arr)
 {
@@ -1016,19 +1047,19 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		return LogAndReturn("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
 
 	std::vector<double> deltaList;
-	int tmp = timestamp();
-	for (int currTime = tmp; currTime < tmp + T; currTime = timestamp())
+	int tmp = getTimeStamp();
+	for (int currTime = tmp; currTime < tmp + T; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 12;
 		int intLoopStart = currTime;
-		while (timestamp() < intLoopStart + internalLoopTime)
+		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
 			if (int res = CHTENIE_AB_TPO(5, 1, 10))
 				return LogAndReturn("Ошибка чтения данных", res);
 
 			if ((get_OS() & SWD1553_SRQ) == 0)
 			{
-				if (timestamp() > intLoopStart + internalLoopTime)
+				if (getTimeStamp() > intLoopStart + internalLoopTime)
 					return LogAndReturn("Нет запроса на обслуживание от БЭЧ", LOGIC_ERROR);
 				else 
 				{
@@ -1044,7 +1075,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 			int sd2 = data[1].toInt();
 			if ((sd2 & 0x2) == 0)
 			{
-				if (timestamp() > intLoopStart + internalLoopTime)
+				if (getTimeStamp() > intLoopStart + internalLoopTime)
 				{
 					int sd4 = data[3].toInt();
 					if (sd4 & 0x8000)
@@ -1113,18 +1144,18 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	typedef std::pair<DWORD, int> measureRes;	// храним время по точному таймеру, код расхождения
 	QList<measureRes> measureHistory;
 
-	for (int currTime = timestamp(); currTime < timestamp() + T; currTime = timestamp())
+	for (int currTime = getTimeStamp(); currTime < getTimeStamp() + T; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 6;
 		int intLoopStart = currTime;
-		while (timestamp() < intLoopStart + internalLoopTime)
+		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
 			if (int res = CHTENIE_AB_TPO(5, 1, 10))
 				return res;
 
 			if ((get_OS() & SWD1553_SRQ) == 0)
 			{
-				if (timestamp() > intLoopStart + internalLoopTime)
+				if (getTimeStamp() > intLoopStart + internalLoopTime)
 					return LogAndReturn("Нет информации от ФИНИК", LOGIC_ERROR);
 				else 
 				{
@@ -1143,7 +1174,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 			int sd2 = data[1].toInt();
 			if ((sd2 & 1) == 0)
 			{
-				if (timestamp() > intLoopStart + internalLoopTime)
+				if (getTimeStamp() > intLoopStart + internalLoopTime)
 					return LogAndReturn("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR);
 				else 
 				{
@@ -1177,27 +1208,33 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		if (msecDelta <= 6000)
 		{
 			if ( abs(codeDelta - 208640 * signMod) > DOP ) //FIXME	- "вычесть из разности 208640*СМ"
-				return LogAndReturn(QString("Значения таймера: ") + std::get<1>(measure1) + ", " + std::get<1>(measure2) + \
-				"коды расхождения: " + std::get<0>(measure1) + ", " + std::get<0>(measure2) + \
-				", разность" + msecDelta, LOGIC_ERROR);
+				return LogAndReturn(QString("Значения таймера: %1, %2; коды расхождения: %3, %4, разность")\
+          .arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
+          .arg(std::get<0>(measure1)).arg(std::get<0>(measure2))\
+          .arg(msecDelta),
+          LOGIC_ERROR);
 		}
 		else if ((msecDelta > 6000) && (msecDelta < 10000))
 		{
 			if ( abs(codeDelta - 2 * 208640 * signMod) > 2 * DOP ) //FIXME	- "вычесть из разности 208640*СМ"
 				return LogAndReturn(QString("Пропущено одно измерение") + \
-				QString("Значения таймера: ") + std::get<1>(measure1) + ", " + std::get<1>(measure2) + \
-				"коды расхождения: " + std::get<0>(measure1) + ", " + std::get<0>(measure2) + \
-				", разность" + msecDelta, LOGIC_ERROR);
+          QString("Значения таймера: %1, %2; коды расхождения: %3, %4, разность")\
+          .arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
+          .arg(std::get<0>(measure1)).arg(std::get<0>(measure2))\
+          .arg(msecDelta),
+          LOGIC_ERROR);
 		}
 		else if (msecDelta >= 10000)
 		{
 			return LogAndReturn(QString("Пропущено более одного измерения кода расхождения.") +  \
-				"Значения таймера: " + std::get<1>(measure1) + ", " + std::get<1>(measure2),
+        QString("Значения таймера: %1, %2")\
+        .arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
+        .arg(msecDelta),
 				LOGIC_ERROR);
 		}
 		else
 		{
-			return LogAndReturn("Неожиданное значение интервала - " + msecDelta, LOGIC_ERROR);
+			return LogAndReturn(QString("Неожиданное значение интервала - %1").arg(msecDelta), LOGIC_ERROR);
 		};
 	};
 

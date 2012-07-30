@@ -62,6 +62,8 @@ public:
   void waitForMeasurement();
   void resetWaitingState();
 
+  long long int getTime();
+
 //signals:
 //  // Сигнал о готовности результатов измерений
 //  void OnMeasurementComplete();
@@ -76,6 +78,9 @@ private:
   HANDLE hWaitSignal;
 
 	//static consts go here
+
+  // максимальное время ожидания результата измерения
+  static const int measurement_timeout = 1500; //INFINITE
 	static const int max_buf_size = 255;
 	friend class MSModule;
 
@@ -99,16 +104,7 @@ public:
 		return "МС";
 	}
 
-	bool configureChan();
-
-	bool configIRQ();
-
-	bool configTimer();
-
-
-
-public:
-	bool selfTest(const QString& device);
+  bool selfTest(const QString& device);
 };
 
 SINGLETON_DEF(MSModule);
