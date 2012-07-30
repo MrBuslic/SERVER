@@ -32,6 +32,7 @@ public:
 		return addr;
 	}
 	void prepare_for_r();
+	void stop_process();
 	double get_value();
 	bool wait_ready(int _periods = 10);
 private:

@@ -924,6 +924,7 @@ int MApplication::check_arr(QList<int> arr)
 		(*vvk_handler)->switch_chan_on(EI, arr.at(i));
 		double tmp = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
 		if (tmp <= 500)
 			slovo += 1 << (tmp_size - 1 - i);
 		(*vvk_handler)->switch_chan_off(arr.at(i));
@@ -958,26 +959,32 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 		IS4Module& is4_handler = getModuleReference<IS4Module>();
 		(*vvk_handler)->switch_all_chan_off();
 		(*is4_handler)->prepare_for_r();
+		(*vvk_handler)->config_r();
 		(*vvk_handler)->switch_chan_on(SUM, 9);
-		if (int tmp = check_arr(first_arr) != ETALON1)
+		bool res = true;
+		int first_res = check_arr(first_arr);
+		if (first_res != ETALON1)
 		{
-			toProtocol(QString("СЛОВО1 не равно ЭТАЛОН1: %1 %2").arg(tmp).arg(ETALON1));
+			toProtocol(QString("СЛОВО1 не равно ЭТАЛОН1: %1 %2").arg(first_res).arg(ETALON1));
 			for (int i = 0; i< 16; i++)
-				if ((tmp & (2 << i)) != (ETALON1 & (2 << i)))
+				if ((first_res & (2 << i)) != (ETALON1 & (2 << i)))
 					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
-			return LOGIC_ERROR;
+			res = false;
 		}
 		(*vvk_handler)->switch_chan_off(9);
 		(*vvk_handler)->switch_chan_on(SUM, 10);
-		if (int tmp = check_arr(second_arr) != ETALON2)
+		int second_res = check_arr(second_arr);
+		if (second_res != ETALON2)
 		{
-			toProtocol(QString("СЛОВО2 не равно ЭТАЛОН2: %1 %2").arg(tmp).arg(ETALON2));
+			toProtocol(QString("СЛОВО2 не равно ЭТАЛОН2: %1 %2").arg(second_res).arg(ETALON2));
 			for (int i = 0; i< 16; i++)
-				if ((tmp & (2 << i)) != (ETALON2 & (2 << i)))
+				if ((second_res & (2 << i)) != (ETALON2 & (2 << i)))
 					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
-			return LOGIC_ERROR;
+			res = false;
 		}
 		(*vvk_handler)->switch_chan_off(10);
+		(*is4_handler)->stop_process();
+		return res ? SUCCESS : LOGIC_ERROR;
 	}
 	catch(std::exception& err)
 	{
@@ -986,7 +993,85 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	}
 	return SUCCESS;
 }
-int MApplication::KONTROL_STYKOVKI_PUOP_impl(int ETALON1, int ETALON2) {return LOGIC_ERROR;}
+
+bool MApplication::check_map(styk_map& _map, int _ETALON)
+{
+	bool res = true;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	int tmp_size = _map.count();
+	for (int i = 0; i< tmp_size; i++)
+	{
+		if ((_ETALON & i) != 0)
+		{
+			(*vvk_handler)->switch_chan_on(SUM, _map[i].in1);
+			(*vvk_handler)->switch_chan_on(EI, _map[i].in2);
+			double tmp = (*is4_handler)->get_value();
+			SErrorLog::Instance().writeln(QString::number(tmp));
+			toLog(QString("каналы %1 %2 %3Ом").arg(_map[i].in1).arg(_map[i].in2).arg(tmp));
+			if (tmp > 500)
+			{
+				toProtocol(QString("Нет КС жгута %1").arg(_map[i].msg));
+				res = false;
+			}
+			(*vvk_handler)->switch_all_chan_off();
+		}
+	}
+	return res;
+}
+
+int MApplication::KONTROL_STYKOVKI_PUOP_impl(int ETALON1, int ETALON2)
+{
+	bool res = true;
+
+
+	styk_map map1;
+	styk_map map2;
+
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+
+	map1.insert(0,	styk_str(1,	2,	"ЕП45"));
+	map1.insert(1,	styk_str(3,	4,	"ЕК53"));
+	map1.insert(2,	styk_str(5,	6,	"27 некоммутируемое"));
+	map1.insert(3,	styk_str(7,	8,	"27 коммутируемое"));
+	map1.insert(4,	styk_str(11, 12,	"ЕК42"));
+	map1.insert(5,	styk_str(13, 14,	"ЕК67"));
+	map1.insert(6,	styk_str(15, 16,	"ЕК43"));
+	map1.insert(7,	styk_str(17, 18,	"ЕК64"));
+	map1.insert(8,	styk_str(19, 20,	"ЕП26"));
+	map1.insert(9,	styk_str(21, 22,	"ЕП27"));
+	map1.insert(10,	styk_str(23, 24,	"ЕК54"));
+	map1.insert(11, styk_str(25, 26,	"ЕФ51"));
+	map1.insert(12,	styk_str(27, 28,	"ЕК44"));
+	map1.insert(13,	styk_str(29, 30,	"ЕК46"));
+	map1.insert(14,	styk_str(31, 32,	"ЕК47"));
+	map1.insert(15,	styk_str(33, 34,	"ЕП22"));
+
+	map2.insert(0,	styk_str(35,	36,	"ЕП23"));
+	map2.insert(1,	styk_str(37,	38,	"ЕП24"));
+	map2.insert(2,	styk_str(39,	40,	"ЕК31"));
+	map2.insert(3,	styk_str(41,	42,	"ЕП28"));
+	map2.insert(4,	styk_str(43,	44,	"ЕП30"));
+	map2.insert(5,	styk_str(45,	46,	"ЕП29"));
+	map2.insert(6,	styk_str(47,	48,	"ЕП10"));
+	map2.insert(7,	styk_str(49,	50,	"ЕП11"));
+	map2.insert(8,	styk_str(51,	52,	"ЕП48"));
+	map2.insert(9,	styk_str(53,	54,	"ЕФ52"));
+	map2.insert(10,	styk_str(55,	56,	"ЕФ125"));
+	map2.insert(11,	styk_str(57,	58,	"ЕФ126"));
+
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_all_chan_off();
+
+	res &= check_map(map1, ETALON1);
+	res &= check_map(map2, ETALON2);
+
+	(*is4_handler)->stop_process();
+
+	return res ? SUCCESS : LOGIC_ERROR;
+}
 
 int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const QVariantList& intSet2) 
 {

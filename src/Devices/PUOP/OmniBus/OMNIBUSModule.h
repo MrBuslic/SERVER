@@ -68,14 +68,14 @@ private:
 		commands["АБФ4"]		  = &OMNIBUSModuleDevice::F4CommandAsAbonent;
 
 		directives["PRERYV"]	 = DIRECTIVE_PAIR(PRERYV, 3000);
-		directives["VKL_MBK02"]  = DIRECTIVE_PAIR(VKL_MBK02, 30000);
-		directives["VKL_14P732"] = DIRECTIVE_PAIR(VKL_14P732, 30000);
+		directives["VKL_MBK02"]  = DIRECTIVE_PAIR(VKL_MBK02, 15000);
+		directives["VKL_14P732"] = DIRECTIVE_PAIR(VKL_14P732, 120000);
 		directives["VKL_MBK04"]  = DIRECTIVE_PAIR(VKL_MBK04, 30000);
-		directives["VKL_BECH"]   = DIRECTIVE_PAIR(VKL_BECH, 30000);
-		directives["VKL_14P733"] = DIRECTIVE_PAIR(VKL_14P733, 30000);
+		directives["VKL_BECH"]   = DIRECTIVE_PAIR(VKL_BECH, 10000);
+		directives["VKL_14P733"] = DIRECTIVE_PAIR(VKL_14P733, 120000);
 		directives["VKL_MBK07"]  = DIRECTIVE_PAIR(VKL_MBK07, 30000);
 		directives["VKL_LKA05"]  = DIRECTIVE_PAIR(VKL_LKA05, 30000);
-		directives["VKL_ASN"]	 = DIRECTIVE_PAIR(VKL_ASN, 30000);
+		directives["VKL_ASN"]	 = DIRECTIVE_PAIR(VKL_ASN, 40000);
 		directives["VKL_AFS"]	 = DIRECTIVE_PAIR(VKL_AFS, 30000);
 		directives["SEND_MKO"]	 = DIRECTIVE_PAIR(SEND_MKO, 30000);
 		directives["VKL_ВМ1"]	 = DIRECTIVE_PAIR(VKL_VM1, 30000);

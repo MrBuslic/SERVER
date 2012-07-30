@@ -2,84 +2,50 @@
 
 int MApplication::VKLYUCHIT_MBK02_impl(int KONF)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_MBK02", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_MBK02", KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_MBK02_impl()
 {
-	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP("Х-02", QVariantList());
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_MBK02", 0);
+	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_14R732_impl(int KONF)
+int MApplication::VKLYUCHIT_14R732_impl(int KONF, int Tmu, int Tvchm)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_14P732", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_14P732", KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_FM_14R732_impl()
 {
-	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP("ХВЧМ-02", QVariantList()<< (QVariantList()<< 0 << 0x800F));
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_14P732", 0x3C3C);
+	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_ASN_impl(int KONF)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_ASN", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_ASN", KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_ASN_impl()
 {
-	int res = 0;
-	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP("Х-03", QVariantList());
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_ASN", 0);
+	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_MBK04_impl(int KONF)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_MBK04", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_MBK04", KONF);
 	return SUCCESS;
 };
 
@@ -89,55 +55,32 @@ int MApplication::VYKLYUCHIT_MBK04_impl()
 	return VYDAT_TPO_SP("Х-04", QVariantList());	
 }
 
-int MApplication::VKLYUCHIT_LKA05_impl(int KONF)
+int MApplication::VKLYUCHIT_LKA05_impl(int KONF, int Tmu)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_LKA05", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_LKA05", KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_FM_LKA05_impl()
 {
-	int res = 0;
-	USTANOVIT_OBMEN_MKO(1);
-	res |= VYDAT_TPO_SP("ХМВКУ0-04", QVariantList());
-	res |= VYDAT_TPO_SP("ХМВКУ1-04", QVariantList());
-	res |= VYDAT_TPO_SP("ХМВКУ2-04", QVariantList());
-	res |= VYDAT_TPO_SP("ХМВМК0-04", QVariantList());
-	res |= VYDAT_TPO_SP("ХМВМК1-04", QVariantList());
-	res |= VYDAT_TPO_SP("ХМВМК2-04", QVariantList());
-	return res;
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_LKA05", 0x3FFC);
+	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2)
+int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2, int Tmu, int Tvchm)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_14P733", KONF1);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_14P733", KONF1);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_14R733_impl()
 {
-	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP("Х-06", QVariantList());	
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_14P733", 0x003C);
+	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_MBK07_impl(int KONF)
@@ -167,17 +110,8 @@ int MApplication::VYKLYUCHIT_MBK07_impl()
 
 int MApplication::VKLYUCHIT_BECH_impl(int KONF)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_BECH", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_BECH", KONF);
 	return SUCCESS;
 }
 

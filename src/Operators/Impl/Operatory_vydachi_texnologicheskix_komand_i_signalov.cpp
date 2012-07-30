@@ -440,7 +440,7 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 			QVector<int>() << 0x0020 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\
 			QVector<int>() << 0x0000 << 0x0020 << 0x0100 << 0x0100 << 0x0200 << 0x0200\
 		))
-		("ХЦБК00", cmdData(2,  22, 0,  24, 0,  0x1223,\
+		("ХЦБК-00", cmdData(2,  22, 0,  24, 0,  0x1223,\
 			QVector<int>() << 0x200F << 0x210F << 0x220F,\
 			0x17A6,\
 			QVector<int>() << 0x0040 << 0x0000 << 0x0100 << 0x0100 << 0x0200 << 0x0200,\

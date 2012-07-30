@@ -251,6 +251,15 @@ public:
 		return tpo_flag ? CHTENIE_AB_TPO(A, P_A, CHSD) : CHTENIE_AB_NEP(A, P_A, CHSD);
 	}
 private:
+	struct styk_str
+	{
+		styk_str() : in1(0), in2(0), msg("") {}
+		styk_str(int _in1, int _in2, QString _msg) : in1(_in1), in2(_in2), msg(_msg) {}
+		int in1;
+		int in2;
+		QString msg;
+	};
+	typedef QMap<int, styk_str> styk_map;
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
 	int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
 														   int  (MApplication::*Executer)(QVariantList&, QVariantList),
@@ -334,6 +343,7 @@ private:
 
 	//функция для контроля стыковки бкупи
 	int check_arr(QList<int> arr);
+	bool check_map(styk_map& _map, int _ETALON);
 public slots:
 	bool is_alive()
 	{
@@ -467,16 +477,16 @@ public slots:
 
 	int VKLYUCHIT_MBK02(int KONF);//+
 	int VYKLYUCHIT_MBK02();//+
-	int VKLYUCHIT_14R732(int KONF);//+
+	int VKLYUCHIT_14R732(int KONF, int Tmu, int Tvchm);//+
 	int VYKLYUCHIT_FM_14R732();
 	int USTANOVIT_MBK02_LITERA(int NOMER_LITERY);//+
 	int VKLYUCHIT_ASN(int KONF);
 	int VYKLYUCHIT_ASN();
 	int VKLYUCHIT_MBK04(int KONF);
 	int VYKLYUCHIT_MBK04();
-	int VKLYUCHIT_LKA05(int KONF);
+	int VKLYUCHIT_LKA05(int KONF, int Tmu);
 	int VYKLYUCHIT_FM_LKA05();
-	int VKLYUCHIT_14R733(int KONF1, int KONF2);
+	int VKLYUCHIT_14R733(int KONF1, int KONF2, int Tmu, int Tvchm);
 	int VYKLYUCHIT_14R733();
 	int VKLYUCHIT_MBK07(int KONF);
 	int VYKLYUCHIT_MBK07();
