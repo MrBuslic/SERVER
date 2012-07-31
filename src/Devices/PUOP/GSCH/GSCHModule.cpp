@@ -46,19 +46,28 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	bool res = true;
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
 	ols()->set_channels(upi_group);
-	boost::shared_array<BYTE> arr(new BYTE[tick_count/2]);
-	for (int i = 0; i < 4; ++i)
+	boost::shared_array<BYTE> arr(new BYTE[tick_count/8]);
+	int symbols = 0;
+	for (int i = 0; i < (tick_count/8); i++)
 	{
-		boost::shared_array<VERY_LONG> tmp_arr(new VERY_LONG[tick_count]);
-		ols()->read_channels(tick_count, tmp_arr.get());
-		for (int j = 0; j < tick_count/8; j++)
+		arr[i] = 0;
+	}
+	while (symbols < tick_count)
+	{
+		boost::shared_array<VERY_LONG> tmp_arr(new VERY_LONG[1000000]);
+		ols()->read_channels(1000000, tmp_arr.get());
+		bool first_one = false;
+		bool save_now = false;
+		bool already_saved = false;
+		for (int j = 0; j < (1000000); j++)
 		{
-			BYTE tmp = 0;
-			for (int k=0; k < 8; k++)
-				tmp+= ((tmp_arr[j*8+k] & 1) << k);
-			if (j < 20)
-				SSignalClass::Instance().toLog(QString("%1 число 0x%2").arg(j).arg(tmp, 2, 16, QChar('0')));
-			arr[i*tick_count/8+j] = tmp;
+			if ((tmp_arr[j] & 2) == 0)
+				already_saved = false;
+			//else
+			//{
+			//	if (!already_saved)
+
+			//}
 		}
 	}
 	if(full_ctrl)

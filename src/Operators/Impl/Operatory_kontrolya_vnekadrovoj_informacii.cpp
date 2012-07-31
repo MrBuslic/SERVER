@@ -2011,7 +2011,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 			{
 				//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 				GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-				bool high_lvl = (*gsch_module)->check_gsch(NK, 256, false);
+				bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
 				toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 				if((high_lvl && NALICHIE) || (!high_lvl && !NALICHIE))
 				{
@@ -2075,7 +2075,58 @@ int MApplication::KONTROL_BS_RX120_impl()
 
 	return SUCCESS;
 }
-int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ) {return NOT_IMPLEMENTED;}
+int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
+{
+	bool res = true;
+	static QList <int> tmp_list = QList<int>() << 115 << 116 << 117 << 118 << 123 << 124 << 125 << 126;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+
+	(*is4_handler)->prepare_for_r_is();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_all_chan_off();
+	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
+	for (int i =0; i<tmp_list.count(); i++)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		{
+			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
+	}
+	(*is4_handler)->stop_process();
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_all_chan_off();
+
+	for (int i =0; i<tmp_list.count(); i+=2)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp < 0) || (tmp > 10000))
+		{
+			toProtocol(QString("Нить ПП оборвана"));
+			res = false;
+		}
+		if (tmp > SPP*1000)
+		{
+			toProtocol(QString("Сопротивление ПП больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(tmp_list.at(i+1));
+	}
+	(*is4_handler)->stop_process();
+	return res ? SUCCESS : LOGIC_ERROR;
+}
 int MApplication::PRIZNAK_KOM_BKUPI_impl(int NOMER_KOMANDY)
 {
 	KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER_KOMANDY);

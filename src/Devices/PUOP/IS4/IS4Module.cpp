@@ -92,7 +92,7 @@ void IS4ModuleDevice::prepare_for_r_is()
 	if(err)
 		format_message("модуль ИС4: Ошибка отключения автоподстройки 0x%X (%s)", err);
 
-	err = unis4_CurrT_FCurrDC(handler, 1, 0.01);
+	err = unis4_CurrT_FCurrDC(handler, 1, 0.003);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
 
