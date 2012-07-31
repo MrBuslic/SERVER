@@ -102,7 +102,7 @@ public:
 	{
 		mask = _mask;
 	}
-	static bool sended;
+	static bool sent;
 	static bool received;
 private:
 	void wait_ready();

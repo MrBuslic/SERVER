@@ -1,5 +1,8 @@
 #include "application.h"
+
+#pragma warning (push, 0)
 #include <QDialog>
+#pragma warning (pop)
 
 ///Функтор для поиска в map-е киаков
 class kiak_find : public std::binary_function<std::pair<int, KIAK_COMMAND_PARAMS>, QString, bool>

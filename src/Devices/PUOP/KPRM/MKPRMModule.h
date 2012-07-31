@@ -1,7 +1,11 @@
 #pragma once
 #include "hwmodule.h"
 #include <tuple>
-#include <qvector.h>
+
+#pragma warning (push, 0)
+#include <QVector>
+#pragma warning (pop)
+
 #ifdef TEST_ENV
 #include <bitset>
 #endif

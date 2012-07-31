@@ -1,4 +1,4 @@
-#pragma warning (push, 1)
+#pragma warning (push, 0)
 #include <string>
 #include <vector>
 #include <map>

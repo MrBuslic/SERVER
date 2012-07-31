@@ -1,9 +1,10 @@
 #include "FOIModuleDevice.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 // disabled warnings
 #include <boost/format.hpp>
 #include <unfoi.h>
+#include <QTextCodec>
 #pragma warning (pop) 
 
 FOIModuleDevice::FOIModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
@@ -39,7 +40,8 @@ void FOIModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unfoi_error_message (handler, err_code, tmp);
-	throw FOI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw FOI_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 void FOIModuleDevice::selfTest()
 {

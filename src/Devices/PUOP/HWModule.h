@@ -1,6 +1,6 @@
 #pragma once
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 
 #include <winsock2.h>
 

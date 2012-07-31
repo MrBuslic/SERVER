@@ -1,8 +1,11 @@
 #pragma once
 
-#include <QApplication>
 #include "OMNIBUSModuleDevice.h"
+
+#pragma warning (push, 0)
 #include "common.h"
+#include <QApplication>
+#pragma warning (pop)
 
 class HWModule;
 class MApplication;

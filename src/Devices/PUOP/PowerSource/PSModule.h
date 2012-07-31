@@ -1,7 +1,9 @@
 #pragma once
 #include "hwmodule.h"
-#include <QTcpSocket>
 
+#pragma warning (push, 0)
+#include <QTcpSocket>
+#pragma warning (pop)
 ///Класс описывающий ошибки источника питания
 class PS_Err : public std::exception
 {

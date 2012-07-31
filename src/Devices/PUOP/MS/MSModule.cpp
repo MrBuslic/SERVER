@@ -1,8 +1,9 @@
 #include "MSModule.h"
 #include "MBASEModule.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 // disabled warnings
+#include <QTextCodec>
 #include <unms.h>
 
 #include <boost/format.hpp>
@@ -57,7 +58,8 @@ void MSModuleDevice::format_message(const char* msg, int err_code)
 {
 	char fmt_buffer[max_buf_size];
 	unms_error_message (handler, err_code, fmt_buffer);
-	throw MS_Err((boost::format(msg) % err_code % fmt_buffer).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw MS_Err((boost::format(msg) % err_code % codec->toUnicode(fmt_buffer).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MSModuleDevice::init()

@@ -1,11 +1,13 @@
 #include "OLSModule.h"
+
+#pragma warning (push, 0)
 #include <QTextCodec>
 #include <QApplication>
-bool OLSModuleDevice::sended = false;
-bool OLSModuleDevice::received = false;
-#pragma warning (push, 1)
 #include <unols.h>
 #pragma warning (pop)
+
+bool OLSModuleDevice::sent = false;
+bool OLSModuleDevice::received = false;
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -21,7 +23,7 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 {
 
 	if (stateKF & 0xF)
-		OLSModuleDevice::sended = true;
+		OLSModuleDevice::sent = true;
 
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
@@ -88,7 +90,7 @@ void OLSModuleDevice::format_message(const char* msg, int err_code) const
 {
 	char tmp[max_buf_size];
 	unols_error_message (handler, err_code, tmp);
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	if ( (err_code & _VI_ERROR) != 0 )
 		throw OLS_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
@@ -120,7 +122,7 @@ void OLSModuleDevice::wait_sended()
 	while (1)
 	{
 		QApplication::processEvents();
-		if (sended)
+		if (sent)
 			return;
 		n++;
 		if (n>250)
@@ -171,7 +173,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
 	stat = unols_trigger(handler, GENERATOR); //подготовка
 	throw_error(stat);
 	wait_ready();
-	sended = false;
+	sent = false;
 	stat = unols_trigger_imm(handler, GENERATOR); //запуск
 	throw_error(stat);
 	wait_sended();

@@ -1,9 +1,8 @@
-#include <QTextCodec>
 #include "MN8Module.h"
-#include <boost/format.hpp>
-
-#pragma warning (push, 1) 
 #include "MBASEModule.h"
+
+#pragma warning (push, 0) 
+#include <QTextCodec>
 
 #include <unmn8i.h>
 #if defined(__cplusplus) || defined(__cplusplus__)  //информтест
@@ -11,6 +10,7 @@
 #endif												//extern С
 #pragma warning (pop)
 
+#include <boost/format.hpp>
 
 MN8Module::MN8Module()
 {
@@ -253,7 +253,8 @@ void MN8ModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmn8i_error_message (handler, err_code, tmp);
-	throw MN8_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw MN8_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MN8ModuleDevice::timer_timeout()

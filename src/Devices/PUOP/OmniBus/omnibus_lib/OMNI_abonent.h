@@ -1,7 +1,7 @@
 #ifndef OMNI_AB_H
 #define OMNI_AB_H
 
-#pragma warning (push, 1)
+#pragma warning (push, 0)
 #include <boost/shared_ptr.hpp>
 #include <boost/noncopyable.hpp>
 

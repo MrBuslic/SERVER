@@ -3,7 +3,7 @@
 
 #include "defines.h"
 
-#pragma warning (push, 1)
+#pragma warning (push, 0)
 #include <boost/noncopyable.hpp>
 
 #include <exception>

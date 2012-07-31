@@ -1,8 +1,11 @@
-#include <QApplication>
 #include "RFSWModule.h"
+
+#pragma warning (push, 0)
+#include <QApplication>
 #include <QTextCodec>
 
 #include <unrfsw.h>
+#pragma warning (pop)
 
 RFSWModuleDevice::RFSWModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
 {
@@ -20,7 +23,8 @@ void RFSWModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unrfsw_error_message (handler, err_code, tmp);
-	throw RFSW_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw RFSW_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 RFSWModule::RFSWModule()

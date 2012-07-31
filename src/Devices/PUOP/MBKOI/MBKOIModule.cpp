@@ -1,9 +1,13 @@
 #include "MBASEModule.h"
-#include <QTextCodec>
 #include "MBKOIModule.h"
+
+#pragma warning (push, 0)
+#include <QTextCodec>
 #include <unmbkoi.h>
 
 #include <qt/qapplication.h>
+#pragma warning (pop)
+
 #include <boost/format.hpp>
 
 MBKOIModule::MBKOIModule()
@@ -137,7 +141,8 @@ void MBKOIModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmbkoi_error_message (handler, err_code, tmp);
-	throw MBKOI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw MBKOI_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1mode, bool ch2mode, bool ch3mode)

@@ -1,9 +1,11 @@
 #include "application.h"
 
+#pragma warning (push, 0)
 #include "OKReader.h"
 #include <boost/assign/list_of.hpp>
 #include <numeric>
 #include "unmbkoi.h"
+#pragma warning (pop)
 
 class OKFormer
 {

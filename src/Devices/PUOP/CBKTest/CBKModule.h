@@ -6,7 +6,7 @@
 #include "MFSKModule.h"
 #include "OMNIBUSModule.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 #include <QApplication>
 #include <QVariant>
 #include <QList>

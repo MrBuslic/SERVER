@@ -1,10 +1,9 @@
 #include "IS4Module.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 #include <unis4.h>
-#pragma warning (pop) 
-
 #include <QTextCodec>
+#pragma warning (pop) 
 
 IS4ModuleDevice::IS4ModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
 {
@@ -181,6 +180,6 @@ void IS4ModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unis4_error_message (handler, err_code, tmp);
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	throw IS4_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }

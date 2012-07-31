@@ -3,7 +3,7 @@
 #include "OMNIBUSModule.h"
 #include "table.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 #include <QApplication>
 #include <QSettings>
 #pragma warning (pop)

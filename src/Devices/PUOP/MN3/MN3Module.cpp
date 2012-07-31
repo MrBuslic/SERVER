@@ -1,8 +1,8 @@
 #include "MBASEModule.h"
-#include <QTextCodec>
 #include "MN3Module.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
+#include <QTextCodec>
 #include "MBASEModule.h"
 
 #include <unmn3i.h>
@@ -191,7 +191,8 @@ void MN3ModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmn3i_error_message (handler, err_code, tmp);
-	throw MN3_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw MN3_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MN3ModuleDevice::timer_timeout()

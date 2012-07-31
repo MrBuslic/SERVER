@@ -1,7 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 #include <unmbase.h>
 #pragma warning (pop) 
 

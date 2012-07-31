@@ -1,6 +1,10 @@
 #include "OSC5Module.h"
+
+#pragma warning (push, 0)
 #include <QSettings>
+#include <QTextCodec>
 #include <unmosc5.h>
+#pragma warning (pop)
 
 OSC5Module::OSC5Module() 
 {
@@ -129,7 +133,8 @@ void OSC5ModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmosc5_error_message (handler, err_code, tmp);
-	throw OSC5_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw OSC5_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void OSC5ModuleDevice::init()
@@ -151,9 +156,9 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, doub
 	{
 		int wait_pulse = (int)(delay/dt);//количество дискретов предшествующее синхрособытию
 		int min_dr = (int)(min_time/dt); //Минимальная длительность импульса выбрано для удобства
-		int proc_dr = (int)(5e-7/dt); //считается, что при уходе на 0,5 мкс от точки синхронизации или \
-										от вычисленной точки середины спада все переходные процессы закончились. \
-										До уточнения берем удвоенную (Не берем))!
+		int proc_dr = (int)(5e-7/dt); /*считается, что при уходе на 0,5 мкс от точки синхронизации или \
+										от вычисленной точки середины спада все переходные процессы закончились.
+										До уточнения берем удвоенную (Не берем))!*/
 		int max_dr = (int)((6e-6)/dt); //для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
 
 		double u0 = meanValue(0, (wait_pulse - /*2**/proc_dr), buff);//1)	Определение уровня логического нуля

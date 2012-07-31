@@ -35,7 +35,7 @@ void KPRDModuleDevice::init()
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {
 	char tmp[max_buf_size];
-//	unols_error_message (handler, err_code, tmp);
+//	unols_error_message (handler, err_code, tmp);   // FIXME
 	throw KPRD_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
 bool KPRDModuleDevice::set_input_freq(float _freq)

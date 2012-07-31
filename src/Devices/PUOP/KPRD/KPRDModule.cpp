@@ -5,7 +5,7 @@
 
 extern "C"
 {
-	#include "mkpa.h";
+	#include "mkpa.h"
 }
 #include <QMessageBox>
 #pragma warning (pop)

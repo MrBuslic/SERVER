@@ -1,7 +1,9 @@
 #pragma once
 
+#pragma warning (push, 0)
 #include <QString>
 #include <QSettings>
+#pragma warning (pop)
 
 class SettingsManager
 {

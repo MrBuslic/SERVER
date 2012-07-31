@@ -1,5 +1,5 @@
 #pragma once
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>

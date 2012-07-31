@@ -1,11 +1,14 @@
 #include "MBASEModule.h"
-#include <QTextCodec>
 #include "MKPRMModule.h"
+
+#pragma warning (push, 0)
+#include <QTextCodec>
 #include <unmkprm.h>
 #include <boost/format.hpp>
 #include <boost/assign.hpp>
 #include <qcoreapplication.h>
 #include <qiodevice.h>
+#pragma warning (pop)
 
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
@@ -244,12 +247,11 @@ void MKPRMModuleDevice::set_host(ViSession handle, QString _base_name)
 		format_message("Мезонин КПРМ: Ошибка соединения с носителем %i (%s)", stat);
 }
 
-
 void MKPRMModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmkprm_error_message (handler, err_code, tmp);
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	throw MKPRM_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 

@@ -1,7 +1,7 @@
 #include "RBStdModule.h"
-#include <qtextcodec.h>
 
-#pragma warning (push, 1)
+#pragma warning (push, 0)
+#include <QTextCodec>
 #include <unrbstd.h>
 #pragma warning (pop)
 
@@ -49,7 +49,8 @@ bool RBStdModule::selfTest(const QString& device)
 	{
 		char tmp_str[256];
 		unrbstd_error_message((**this)->handler, stat, tmp_str);
-		throw RBStd_Err(tmp_str, stat);
+    static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+    throw RBStd_Err(codec->toUnicode(tmp_str).toLocal8Bit().data(), stat);
 	}
 
 	return true;
@@ -59,7 +60,8 @@ void RBStdModuleDevice::format_message(const char* msg, int err_code) const
 {
 	char tmp[max_buf_size];
 	unrbstd_error_message (handler, err_code, tmp);
-	throw RBStd_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw RBStd_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void RBStdModuleDevice::throw_error(int stat)

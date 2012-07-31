@@ -1,7 +1,7 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
 #include <bitset>
 #include <winsock2.h>
 #include <boost/shared_ptr.hpp>
@@ -9,7 +9,7 @@
 #include <boost/format/exceptions.hpp>
 #include <boost/unordered_map.hpp>
 #include <QApplication>
-//#include <QSettings>
+#include <QAXBindable>
 #include <QAxFactory>
 #include <QTimer>
 #include <QTime>
@@ -46,21 +46,6 @@ enum ERROR_CODES
 
 #include "HWModule.h"
 
-/*
-#include "Operatory_upravleniya_sredstvami_MKPA.hpp"
-#include "Operatory_upravleniya_pitaniem_BKUPI.hpp"
-#include "Operatory_upravleniya_ustrojstvami_BKUPI.hpp"
-#include "Operatory_vydachi_texnologicheskix_komand_i_signalov.hpp"
-#include "Operatory_imitacii_informacii.hpp"
-#include "Operatory_scheta_vremeni.hpp"
-#include "Operatory_kontrolya_vnekadrovoj_informacii.hpp"
-#include "Operatory_kontrolya_kadrovoj_informacii.hpp"
-#include "Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E.hpp"
-#include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema.hpp"
-#include "Operatory_vydachi_komand_po_MKO.hpp"
-#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA.hpp"
-*/
-
 #include "RRC101Module.h"
 #include "RbStdModule.h"
 #include "PSModule.h"
@@ -95,7 +80,6 @@ enum ERROR_CODES
 
 #include "table.h"
 #include "kiak_table.h"
-#include <qaxbindable>
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);

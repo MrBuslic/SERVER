@@ -1,7 +1,9 @@
 #include "MFSKModule.h"
 
-#pragma warning (push, 1) 
+#pragma warning (push, 0) 
+// disabled warnings
 #include <unmfsk24.h>
+#include <QTextCodec>
 #pragma warning (pop)
 
 
@@ -75,7 +77,8 @@ void MFSKModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmfsk24_error_message (handler, err_code, tmp);
-	throw MFSK_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw MFSK_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 // Замкнуть/разомкнуть указанный канал на время time ms
@@ -129,7 +132,7 @@ bool MFSKModuleDevice::PollChannels(int channelMask) //каналы нумеру
 	for (int i=0; i<24; i++)
 	{
 		if (channelMask & (1<<i))
-			flag &= states[i];
+			flag &= (states[i] != 0);
 	}
 	return flag;
 }
@@ -144,7 +147,7 @@ bool MFSKModuleDevice::PollChannels2(int channelMask) //каналы нумер�
 	for (int i=0; i<24; i++)
 	{
 		if (channelMask & (1<<i))
-			flag |= states[i];
+			flag |= (states[i] != 0);
 	}
 	return flag;
 }

@@ -8,7 +8,7 @@
 #include "omnibus_lib\omnibus.h"
 #include "foimodule.h"
 
-#pragma warning (push, 1)
+#pragma warning (push, 0)
 #include <boost/format.hpp>
 #include <boost/smart_ptr.hpp>
 #include <boost/lambda/lambda.hpp>

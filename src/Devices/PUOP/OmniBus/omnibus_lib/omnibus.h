@@ -1,7 +1,7 @@
 #ifndef OMNIBUSH
 #define OMNIBUSH
 
-#pragma warning (push, 1)
+#pragma warning (push, 0)
 #include <stdio.h>
 #include <stdlib.h>
 #include <conio.h>
