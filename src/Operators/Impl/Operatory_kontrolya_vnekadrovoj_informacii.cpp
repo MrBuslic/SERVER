@@ -773,15 +773,16 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 
 		RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
     static const std::map<QString, std::pair<int, int> > portMap = boost::assign::map_list_of\
-      ("СМ3", std::make_pair(1,4))
-      ("СМ4", std::make_pair(2,5))
-      ("СМ5", std::make_pair(3,6));
+      ("СМ3", std::make_pair(1,1))
+      ("СМ4", std::make_pair(2,2))
+      ("СМ5", std::make_pair(3,3));
 
     auto portInfo = portMap.find(IMYA_SM);
     if (portInfo == portMap.end())
       return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
 
-    tmp_handler.switchPort(portInfo->second.first, portInfo->second.second);
+    tmp_handler.switchPort(1, portInfo->second.first);
+	tmp_handler.switchPort(2, portInfo->second.second);
 
     QString first_line = "основной", second_line = "резервной";
 		OSC5ModuleDevice::channels cur_chan = OSC5ModuleDevice::CH_2;

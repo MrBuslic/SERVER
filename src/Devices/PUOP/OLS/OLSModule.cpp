@@ -247,11 +247,7 @@ void OLSModuleDevice::gsch_init()
 	int stat = unols_synhro_gener(handler, REGISTER, 1, UNOLS_SREZ, 0, 0); //регистрация внешний фронт авто ...
 	throw_error(stat);
 
-	ViInt16 tmp_stat;
-	stat = unols_config_inpExt_Q(handler, &tmp_stat);
-	throw_error(stat);
-
-	stat = unols_config_inpExt(handler, 2, 0);
+	stat = unols_config_inpExt(handler, 2, 1);
 	throw_error(stat);
 
 	set_ols_freq(50*1e-6);

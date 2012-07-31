@@ -249,7 +249,8 @@ void MKPRMModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmkprm_error_message (handler, err_code, tmp);
-	throw MKPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	throw MKPRM_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MKPRMModuleDevice::allocMemory(long bytes)

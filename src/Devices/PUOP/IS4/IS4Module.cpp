@@ -66,7 +66,7 @@ bool IS4ModuleDevice::wait_ready(int _periods)
 		}
 		Sleep(100);
 	}
-	//SSignalClass::Instance().toLog(QString("0x")+QString::number(a1, 16));
+	SSignalClass::Instance().toLog(QString("0x")+QString::number(a1, 16));
 	return ready;
 }
 
@@ -75,6 +75,44 @@ void IS4ModuleDevice::stop_process()
 	int err = unis4_StopProcess(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка остановки для сброса 0x%X (%s)", err);
+}
+
+void IS4ModuleDevice::prepare_for_r_is()
+{
+	int err = unis4_SetTypeProcess(handler, IS4_MeasResCirc);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
+	err = unis4_RangeMeas(handler, 7/*10МОм*/);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
+	err = unis4_Aper(handler, 3/*200 мс*/);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
+
+	err = unis4_AutoClbrNull(handler, 0);
+	if(err)
+		format_message("модуль ИС4: Ошибка отключения автоподстройки 0x%X (%s)", err);
+
+	err = unis4_CurrT_FCurrDC(handler, 1, 0.01);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
+
+	err = unis4_VoltLimit(handler, 6);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки ограничивающего напряжения 0x%X (%s)", err);
+
+	err = unis4_StartCalibr(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка запуска автоподстройки нуля 0x%X (%s)", err);
+	if(!wait_ready(50))
+		throw std::exception("занят после автоподстройки");
+
+	err = unis4_IncludeCurr(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка включения тока 0x%X (%s)", err);
+
+	if(!wait_ready())
+		throw std::exception("занят после включения тока");
 }
 
 void IS4ModuleDevice::prepare_for_r()

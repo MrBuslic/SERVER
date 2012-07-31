@@ -193,14 +193,15 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 				return LOGIC_ERROR;
 			Sleep(2000);
 		}
-		return getModuleReference<KPRMModule>().set_kprm_freq(code_0);
+		if(!getModuleReference<KPRMModule>().set_kprm_freq(code_0))
+			return LOGIC_ERROR;
 	}
 	catch(std::exception& err)
 	{
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
-	return OTHER_ERROR;
+	return SUCCESS;
 }
 
 /**
