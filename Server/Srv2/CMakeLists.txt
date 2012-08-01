@@ -21,6 +21,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp2
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp2.exe /idl ${COMMON_BIN_DIR}\\comapp2.idl
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp2.idl /tlb ${COMMON_BIN_DIR}\\comapp2.tlb
 									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\comapp2.tlb -o 	${COMMON_BIN_DIR}\\comapp2 -n comapp2Lib
+									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe comapp2
 									 COMMAND  dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.tlb /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.cpp /Y

@@ -47,7 +47,7 @@ MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> M
     SetCodecs();
     MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
     //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
-    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0F, 0x6000, 0x34d3, 0x01f8);
+    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x01f8);
     ret["ПИ8"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x050b, 0x196e);
     ret["ПИ8_БРТК"] = MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x050b, 0x196e);
     ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x0021, 0x10dd);

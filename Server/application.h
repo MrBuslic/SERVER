@@ -499,7 +499,7 @@ public slots:
 	int CHTENIE_OKK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
 	int CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
 	int CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
-	int CHTENIE_ARU_MBK02(int NOM, QString LIN, QString IMYA);
+	int CHTENIE_ARU_MBK02(int NOM, QString LIN, int& IMYA);
 	int CHTENIE_OKA_MBK07();
 	int KONTROL_OKA_MBK07(QString PAR);
 	int KONTROL_OKA_BECH_E();
@@ -528,7 +528,6 @@ public slots:
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
 	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
 	int KONTROL_BS_RX120();
-	int KONTROL_PIROPATRONOV(int SPP, int SIZ);
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int REZHIM_ZAPROS6(int N);
 
@@ -641,6 +640,7 @@ public slots:
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
+	int KONTROL_PIROPATRONOV(int SPP, int SIZ);
 	/////////////////операторы управления питанием бкупи//////////////////
 
 	int VKLYUCHIT_IBP(double NAPRYAZHENIE);

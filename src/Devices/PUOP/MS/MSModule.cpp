@@ -97,14 +97,14 @@ void MSModuleDevice::set_input(channel chan, syncSlope slope,
 static ViBoolean _VI_FUNCH EventHandler(ViSession mvi, ViBoolean* irq, void* pUserData)
 {
   MSModuleDevice* pMSDev = reinterpret_cast<MSModuleDevice*>(pUserData);
-  pMSDev->resetWaitingState();
+  pMSDev->setMeasurementReady();
 
   return VI_FALSE; // запрет дальнейших прерываний 
 }
 
 void MSModuleDevice::waitForMeasurement()
 {
-  SetEvent(hWaitSignal);
+  ResetEvent(hWaitSignal);
   if (int stat = unms_installHandler(handler, &EventHandler, this))
     format_message("Ошибка конфигурации обработчика прерывания МС %i (%s)", stat);
 
@@ -114,9 +114,9 @@ void MSModuleDevice::waitForMeasurement()
     throw MS_Err("МС: истекло время ожидания измерения");
 }
 
-void MSModuleDevice::resetWaitingState()
+void MSModuleDevice::setMeasurementReady()
 { 
-  ResetEvent(hWaitSignal);
+  SetEvent(hWaitSignal);
   if (int stat = unms_installHandler(handler, nullptr, nullptr))
     format_message("Ошибка сброса обработчика прерывания МС %i (%s)", stat);
 };

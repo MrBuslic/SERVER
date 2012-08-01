@@ -349,7 +349,7 @@ int MApplication::KONTROL_OKK_CO_impl(QVariantList NOM1_ZNACH1)
 	return res;
 }
 
-int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, QString IMYA)
+int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 {
 	try
 	{

@@ -27,6 +27,20 @@ void change_to_fast(QString file_name, QString str_to_find, QString str_to_repla
 
 int main(int argc, char** argv)
 {
-	change_to_fast("common.h", "{e05be27a-d9b9-4898-9589-5008b0cbed55}", "#define FAST_CONNECT_MONITOR");
+	if (argc == 1)
+	{
+		change_to_fast("common.h", "{e05be27a-d9b9-4898-9589-5008b0cbed55}", "#define FAST_CONNECT_MONITOR");
+		change_to_fast("comapp1.h", "{b50a71db-c4a7-4551-8d14-49983566afee}", "#define FAST_CONNECT_SERVER");
+		change_to_fast("comapp2.h", "{3158df8d-954e-407f-a6ab-ae135f387102}", "#define FAST_CONNECT_SERVER2");
+	}
+	else
+	{
+		if (!strcmp("common", argv[1]))
+			change_to_fast("common.h", "{e05be27a-d9b9-4898-9589-5008b0cbed55}", "#define FAST_CONNECT_MONITOR");
+		if (!strcmp("comapp1", argv[1]))
+			change_to_fast("comapp1.h", "{b50a71db-c4a7-4551-8d14-49983566afee}", "#define FAST_CONNECT_SERVER");
+		if (!strcmp("comapp2", argv[1]))
+			change_to_fast("comapp2.h", "{3158df8d-954e-407f-a6ab-ae135f387102}", "#define FAST_CONNECT_SERVER2");
+	}
 	return 0;
 }

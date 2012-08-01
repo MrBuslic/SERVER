@@ -62,12 +62,32 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		for (int j = 0; j < (1000000); j++)
 		{
 			if ((tmp_arr[j] & 2) == 0)
+			{
 				already_saved = false;
-			//else
-			//{
-			//	if (!already_saved)
-
-			//}
+				first_one = false;
+				save_now = false;
+			}
+			else
+			{
+				if (!already_saved)
+				{
+					if (!save_now)
+					{
+						if (!first_one)
+							first_one = true;
+						else
+							save_now = true;
+					}
+					else
+					{
+						symbols++;
+						arr[symbols/8] += ((tmp_arr[j] & 1) << (symbols - (symbols/8)*8));
+						already_saved = true;
+						if (symbols == tick_count)
+							break;
+					}
+				}
+			}
 		}
 	}
 	if(full_ctrl)

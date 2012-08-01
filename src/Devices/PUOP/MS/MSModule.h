@@ -60,7 +60,7 @@ public:
   void start(bool autoReset);
 
   void waitForMeasurement();
-  void resetWaitingState();
+  void setMeasurementReady();
 
   long long int getTime();
 

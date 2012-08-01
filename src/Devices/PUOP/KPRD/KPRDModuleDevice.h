@@ -68,10 +68,10 @@ enum OLS2_CHANNELS
 	ATTEN_2_16      = 42,
 	ATTEN_2_32      = 43,
 
-	MNA1_MINUS_U    = 48,
-	MNA1_PLUS_U     = 49,
-	MNA2_MINUS_U    = 50,
-	MNA2_PLUS_U     = 51
+	MNA2_PLUS_U     = 48,
+	MNA1_MINUS_U    = 49,
+	MNA1_PLUS_U     = 50,
+	MNA2_MINUS_U    = 51
 };
 
 struct KPI

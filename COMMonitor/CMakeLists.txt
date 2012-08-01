@@ -34,4 +34,5 @@ ADD_CUSTOM_COMMAND(TARGET COMMon
 									 POST_BUILD
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\COMMon.exe /idl ${COMMON_BIN_DIR}\\common.idl
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\COMMon.idl /tlb ${COMMON_BIN_DIR}\\common.tlb
-									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\common.tlb -o 	${COMMON_BIN_DIR}\\common -n commonLib)
+									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\common.tlb -o 	${COMMON_BIN_DIR}\\common -n commonLib
+                   COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe common)

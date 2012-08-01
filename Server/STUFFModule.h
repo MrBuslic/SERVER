@@ -108,7 +108,7 @@ public:
 	OSC5ModuleDevice* getOSC(const QString& dev_name)
 	{
 		switchDevice(dev_name);
-		return (**this)->wanted_device<OSC5ModuleDevice>("МФСК24").get();
+		return (**this)->wanted_device<OSC5ModuleDevice>("ОСЦ5").get();
 	}
 };
 
