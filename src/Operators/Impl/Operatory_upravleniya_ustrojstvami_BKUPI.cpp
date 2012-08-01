@@ -3,138 +3,120 @@
 int MApplication::VKLYUCHIT_MBK02_impl(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_MBK02", KONF);
+	tmp_handler.send_directive("VKL_MBK02", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_MBK02_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_MBK02", 0);
+	tmp_handler.send_directive("VKL_MBK02", QList<QVariant>() << 0);
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_14R732_impl(int KONF, int Tmu, int Tvchm)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P732", KONF);
+	tmp_handler.send_directive("VKL_14P732", QList<QVariant>() << KONF << Tmu << Tvchm);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_FM_14R732_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P732", 0x3C3C);
+	tmp_handler.send_directive("VKL_14P732", QList<QVariant>() << 0x3C3C);
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_ASN_impl(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_ASN", KONF);
+	tmp_handler.send_directive("VKL_ASN", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_ASN_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_ASN", 0);
+	tmp_handler.send_directive("VKL_ASN", QList<QVariant>() << 0);
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_MBK04_impl(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_MBK04", KONF);
+	tmp_handler.send_directive("VKL_MBK04", QList<QVariant>() << KONF);
 	return SUCCESS;
 };
 
 int MApplication::VYKLYUCHIT_MBK04_impl()
 {
-	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP("Х-04", QVariantList());	
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_MBK04", QList<QVariant>() << 0);
+	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_LKA05_impl(int KONF, int Tmu)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_LKA05", KONF);
+	tmp_handler.send_directive("VKL_LKA05", QList<QVariant>() << KONF << Tmu);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_FM_LKA05_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_LKA05", 0x3FFC);
+	tmp_handler.send_directive("VKL_LKA05", QList<QVariant>() << 0x3FFC);
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2, int Tmu, int Tvchm)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P733", KONF1);
+	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << KONF1 << Tmu << Tvchm);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_14R733_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P733", 0x003C);
+	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C);
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_MBK07_impl(int KONF)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_MBK07", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_MBK07", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_MBK07_impl()
 {
-	USTANOVIT_OBMEN_MKO(1);
-	int res;
-	res |= VYDAT_TPO_SP("Х1-07", QVariantList());	
-	res |= VYDAT_TPO_SP("Х2-07", QVariantList());	
-	return res;
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_MBK07", QList<QVariant>() << 0);
+	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_BECH_impl(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_BECH", KONF);
+	tmp_handler.send_directive("VKL_BECH", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_BUP_AFS_impl(int KONF)
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("VKL_AFS", KONF);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_AFS", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_BUP_AFS_impl()
 {
-	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP("Х-09", QVariantList());
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive("VKL_AFS", QList<QVariant>() << 0);
+	return SUCCESS;
 };
 
 int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)

@@ -158,7 +158,7 @@ public:
 	 * \param IMYA - имя директивы
 	 * \param konf - параметр директивы
 	 */
-	void send_directive(const QString& IMYA, int konf);
+	void send_directive(const QString& IMYA, const QList<QVariant>& konf);
 	/*!
 	 * \brief Выдача запроса на начало или получение данных теста БТПО ЦБК
 	 * \param type - 0 - требование запуска теста

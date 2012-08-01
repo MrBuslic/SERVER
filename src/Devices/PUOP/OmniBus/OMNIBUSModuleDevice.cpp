@@ -262,7 +262,8 @@ bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* 
 
 		op_result = ver->form_error(rec->get_data(), rec->data_crc());
 
-		val = rec->get_data();
+		if(ver->data_expected())
+			val = rec->get_data();
 	}
 	else
 		if (!wait_for_messages(RESPONSE, wait_time, true))

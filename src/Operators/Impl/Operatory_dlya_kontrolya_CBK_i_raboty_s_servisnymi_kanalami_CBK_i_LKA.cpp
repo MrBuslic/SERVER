@@ -92,7 +92,7 @@ int MApplication::VKLYUCHIT_VM_CBK_impl(QString IMYA)
 		if (!IMYA.startsWith("ВМ"))
 			throw std::exception("Неверное имя ВМ");
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive(QString("VKL_") + IMYA, 0);
+		tmp_handler.send_directive(QString("VKL_") + IMYA, QVariantList() << 0);
 	}
 	catch(std::exception& err)
 	{
@@ -110,7 +110,7 @@ int MApplication::VYKLYUCHIT_VM_CBK_impl(QString IMYA)
 		if (!IMYA.startsWith("ВМ"))
 			throw std::exception("Неверное имя ВМ");
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive(QString("VYKL_") + IMYA, 0);
+		tmp_handler.send_directive(QString("VYKL_") + IMYA, QVariantList() << 0);
 	}
 	catch(std::exception& err)
 	{
@@ -126,7 +126,7 @@ int MApplication::ZAMENA_VM_MKO_impl(QString IMYA)
 		if (!IMYA.startsWith("МКО"))
 			throw std::exception("Неверное имя ВМ");
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive(QString("MKO_VED_") + IMYA.right(1), 0);
+		tmp_handler.send_directive(QString("MKO_VED_") + IMYA.right(1), QVariantList() << 0);
 	}
 	catch(std::exception& err)
 	{

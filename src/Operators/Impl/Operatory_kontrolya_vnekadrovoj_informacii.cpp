@@ -1414,7 +1414,7 @@ int MApplication::RAZRESHIT_PRERYV_impl(QVariantList N1)
 		for (int i = 0; i<N1.count(); i++)
 			mask.set(N1.at(i).toInt());
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive("PRERYV", mask.to_ullong());
+		tmp_handler.send_directive("PRERYV", QVariantList() << mask.to_ullong());
 	}
 	catch(std::exception& err)
 	{

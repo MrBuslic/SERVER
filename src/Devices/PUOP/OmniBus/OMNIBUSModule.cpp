@@ -132,16 +132,19 @@ void OMNIBUSModule::SendDir(const QList<QVariant>& SKN_, const QList<QVariant>& 
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, SKN_, SDN_, _timeout), 1, true);
 }
 
-void OMNIBUSModule::send_directive(const QString& IMYA, int konf)
+void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& konf)
 {
 	if (directives.find(IMYA) == directives.end())
 		throw std::exception((QString("Директива %1 не найдена").arg(IMYA)).toLocal8Bit());
 
 	DIRECTIVE_PAIR tmp_data = directives[IMYA];
+	int tmp_plus_timeout = 0;
+	if (konf.count() > 1)
+		tmp_plus_timeout = konf.at(1).toInt();
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 
-								 /*таймаут*/tmp_data.second), 
+								 /*таймаут*/tmp_data.second+tmp_plus_timeout), 
 						/*адрес МКПА*/1, /*передавать через ТТПО*/true);
 }
 
