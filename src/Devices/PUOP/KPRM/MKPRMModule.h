@@ -9,6 +9,27 @@
 #ifdef TEST_ENV
 #include <bitset>
 #endif
+
+struct ParamStruct
+{
+public:
+    ParamStruct(int _inputs = 0,int _mask_len = 0, int _feedback = 0,
+                int _inv_state = 0, int _sync_state = 0, int _sync_lvl = 0,
+                int _adjust_lvl_start = 0, int _adjust_lvl_str = 0)
+                : inputs(_inputs), mask_len(_mask_len), feedback(_feedback),
+                  inv_state(_inv_state), sync_state(_sync_state), sync_lvl(_sync_lvl),
+                  adjust_lvl_start(_adjust_lvl_start), adjust_lvl_str(_adjust_lvl_str)
+    {}
+    int inputs;
+    int mask_len;
+    int feedback;
+    int inv_state;
+    int sync_state;
+    int sync_lvl;
+    int adjust_lvl_start;
+    int adjust_lvl_str;
+};
+
 class MKPRM_Err : public std::exception
 {
 public:
@@ -29,9 +50,10 @@ public:
 	{
 		deinit();
 	}
+	
 	typedef QList< QList< QList <BYTE> > > vectx3;
-	typedef std::tuple<int, int, int, int, int> KPRM_PARAMS;
-	typedef QMap<QString, KPRM_PARAMS> MAP_KPRM_PARAMS;
+
+	typedef QMap<QString, ParamStruct> MAP_KPRM_PARAMS;
 	void init();
 
 	void deinit();
@@ -69,6 +91,7 @@ public:
 	 *	\return длина строки.
 	 */
 	int configPSP(int mask_len, int feedback, int inv_state, int sync_state);
+	void configLevels(int sync_lvl, int adjust_lvl_start, int adjust_lvl_str);
 	void start();
 	void stop();
 	enum modes {BLOCK = 0, CYCLE};
@@ -139,7 +162,7 @@ public:
     {
         return mode;
     }
-    static KPRM_PARAMS getKPRMParams(QString _mode);
+	static ParamStruct getKPRMParams(QString _mode);
 };
 
 

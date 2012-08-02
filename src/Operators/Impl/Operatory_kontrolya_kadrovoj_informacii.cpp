@@ -65,14 +65,20 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 	try
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		
 		mkprm_dev->set_mode(REZHIM);
 		mkprm_dev->stop();
+		mkprm_dev->reset();
 
-		MKPRMModuleDevice::KPRM_PARAMS cur_vals = mkprm_dev->getKPRMParams(REZHIM);
+		ParamStruct cur_vals = mkprm_dev->getKPRMParams(REZHIM);
 
-		mkprm_dev->inputeType(std::get<0>(cur_vals));
-		// TODO: Artem
-		mkprm_dev->configPSP(std::get<1>(cur_vals), std::get<2>(cur_vals), std::get<3>(cur_vals), std::get<4>(cur_vals)); 
+		mkprm_dev->inputeType(cur_vals.inputs);
+		int psp_len = mkprm_dev->configPSP(cur_vals.mask_len, cur_vals.feedback, cur_vals.inv_state, cur_vals.sync_state); 
+		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
+		if(psp_len != (par_rez[1] * 8))
+			throw std::exception("Ошибка входных данных");
+
+		mkprm_dev->configLevels(cur_vals.sync_lvl, cur_vals.adjust_lvl_start, cur_vals.adjust_lvl_str);
 	}
 	catch(std::exception& err)
 	{

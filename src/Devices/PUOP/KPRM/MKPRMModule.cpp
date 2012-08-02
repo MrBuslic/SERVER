@@ -8,10 +8,21 @@
 #include <boost/assign.hpp>
 #include <qcoreapplication.h>
 #include <qiodevice.h>
+#include <qsettings.h>
+#include <qdir.h>
 #pragma warning (pop)
 
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
+
+static ParamStruct getParamFromSettingsFile(QString group_name, QSettings& settings)
+{
+	settings.beginGroup(group_name);
+    //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
+    ParamStruct ps(settings.value("inputs").toInt(), settings.value("mask_len").toInt(), settings.value("feedback").toInt(), settings.value("inv_state").toInt(), settings.value("sync_state").toInt(), settings.value("sync_lvl").toInt(), settings.value("adjust_lvl_start").toInt(), settings.value("adjust_lvl_str").toInt());
+	settings.endGroup();
+	return ps;
+}
 
 static void SetCodecs()
 {
@@ -23,21 +34,43 @@ static void SetCodecs()
 QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
 {
     SetCodecs();
-
     QMap<QString, QList<int> > ret;
-    ret.insert("ПИ15", QList<int>() \
-		<< 3136 << 2396 << 2	<< 3134 << 69	<< 2324	<< 2	<< 3135	<< 5  << 64
-		<< 1	<< 3135	<< 3	<< 2393	<< 1	<< 3135	<< 2394	<< 1	<< 71 << 128
-		<< 1	<< 3135	<< 4	<< 1	<< 0x40	<< 0x10);
-    ret.insert("ВТФ", QList<int>() \
-		<< 16	<< 592	<< 2	<< 4	<< 68	<< 565	<< 2	<< 14	<< 4  << 584 
-		<< 1	<< 15	<< 3	<< 589  << 1	<< 15	<< 590	<< 1	<< 71 << 128
-		<< 1	<< 1	<< 263	<< 32	<< 0x97 << 0xEA);
-    ret.insert("ПИ8", QList<int>() \
-		<< 6	<< 636  << 2	<< 4	<< 68	<< 565  << 2	<< 4	<< 4  << 64 
-		<< 1	<< 5	<< 3	<< 633	<< 1	<< 5	<< 634	<< 1	<< 71 << 128 
-		<< 1	<< 1	<< 263	<< 32	<< 0x1A << 0xAD);
-    ret.insert("ПИ8_БРТК", ret["ПИ8"]);
+	QSettings settings("mkprm_params.txt", QSettings::IniFormat);
+	QList<int> tmp_list;
+	settings.beginGroup("PARAM_REZ_DATA/PI15");
+	QStringList keys = settings.childKeys();
+	if(keys.count() == 26)
+	{
+		while(keys.count())
+			tmp_list << settings.value(keys.takeFirst()).toInt();
+
+		ret.insert("ПИ15", tmp_list);
+	}
+	settings.endGroup();
+	tmp_list.clear();
+	settings.beginGroup("PARAM_REZ_DATA/PI8");
+	keys = settings.childKeys();
+	if(keys.count() == 26)
+	{
+		while(keys.count())
+			tmp_list << settings.value(keys.takeFirst()).toInt();
+			
+		ret.insert("ПИ8", tmp_list);
+	}
+	settings.endGroup();
+
+	tmp_list.clear();
+	settings.beginGroup("PARAM_REZ_DATA/VTF");
+	keys = settings.childKeys();
+	if(keys.count() == 26)
+	{
+		while(keys.count())
+			tmp_list << settings.value(keys.takeFirst()).toInt();
+			
+		ret.insert("ВТФ", tmp_list);
+	}
+	settings.endGroup();
+
     return ret;
 })();
 
@@ -46,11 +79,13 @@ MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> M
 {
     SetCodecs();
     MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
-    //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
-    ret["ПИ15"] =     MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x01f8);
-    ret["ПИ8"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x050b, 0x196e);
-    ret["ПИ8_БРТК"] = MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x050b, 0x196e);
-    ret["ВТФ"] =      MKPRMModuleDevice::KPRM_PARAMS(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x0021, 0x10dd);
+	QSettings settings("mkprm_params.txt", QSettings::IniFormat);
+
+    ret["ПИ15"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI15", settings);
+    ret["ПИ8"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8", settings);
+    ret["ПИ8_БРТК"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8_BRTK", settings);
+    ret["ВТФ"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/VTF", settings);
+
     return ret;
 })();
 
@@ -147,7 +182,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 	return receive_frames;
 }
 
-MKPRMModuleDevice::KPRM_PARAMS MKPRMModuleDevice::getKPRMParams(QString _mode)
+ParamStruct MKPRMModuleDevice::getKPRMParams(QString _mode)
 {
 	if(register_data.contains(mode))
 		return register_data[mode];
@@ -170,6 +205,20 @@ int MKPRMModuleDevice::configPSP(int mask_len, int feedback, int inv_state, int 
 		format_message("Мезонин КПРМ: Ошибка конфигурации ПСП %i (%s)", stat);
 
 	return  strlen; //16 * (strlen - 1) - 15 = Nbits - количество бит в строке
+}
+void MKPRMModuleDevice::configLevels(int sync_lvl, int adjust_lvl_start, int adjust_lvl_str)
+{
+	int stat = unmkprm_config_sync_level(this->handler, sync_lvl);
+	if(stat)
+		format_message("Мезонин КПРМ: Ошибка конфигурации порога синхронизации %i (%s)", stat);
+
+	stat = unmkprm_config_adjust_level(this->handler, adjust_lvl_start);
+	if(stat)
+		format_message("Мезонин КПРМ: Ошибка конфигурации порога подстройки начального %i (%s)", stat);
+	
+	stat = unmkprm_config_adjust_level2(this->handler, adjust_lvl_str);
+	if(stat)
+		format_message("Мезонин КПРМ: Ошибка конфигурации порога подстройки строкового %i (%s)", stat);
 }
 
 void MKPRMModuleDevice::start()
