@@ -70,10 +70,13 @@ public:
 	void set_dev_flag(bool _dev_flag);
 	unsigned short getAmplitude();
 	void setAmplitude(unsigned short ampl);
+	void set_error(bool on);
+	void set_error_type(std::string _name, int value, int count, int wordpos, int bitpos);
 private:
 	bool send(int address, int subaddress, int word_count, bool with_answer, XMITFIELDS1553* Msg);
 private:
 	OMNIBUS_INTERFACE *card_interface;
+	std::map<std::string, ULONG> error_names;
 	CHANNELS cur_channel;
 	HCORE cur_core;
 	static const int FRAME_WIDTH_MKSEC = 50;
