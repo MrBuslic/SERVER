@@ -31,7 +31,7 @@ bool MSModule::selfTest(const QString& device)
 		ViStatus self_status = unms_self_test((**this)->handler, &test_res, tmp_str);
 		if(self_status)
 			(**this)->format_message("Ошибка тестирования МС %1 (%s)", self_status);
-		
+
 		err_msg = device+": протестирован успешно";
 
 		res = true;
@@ -58,27 +58,27 @@ void MSModuleDevice::format_message(const char* msg, int err_code)
 {
 	char fmt_buffer[max_buf_size];
 	unms_error_message (handler, err_code, fmt_buffer);
-  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-  throw MS_Err((boost::format(msg) % err_code % codec->toUnicode(fmt_buffer).toLocal8Bit().data()).str().c_str(), err_code);
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	throw MS_Err((boost::format(msg) % err_code % codec->toUnicode(fmt_buffer).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MSModuleDevice::init()
 {
-  hWaitSignal = NULL;
+	hWaitSignal = NULL;
 	if(int stat = unms_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
-		format_message("Ошибка инициализации МС %i (%s)", stat);
+		format_message("МС: Ошибка инициализации %i (%s)", stat);
 
-  // unnamed non-signaled manual trigger event
-  hWaitSignal = CreateEvent(NULL, TRUE, FALSE, NULL);
+	// unnamed non-signaled manual trigger event
+	hWaitSignal = CreateEvent(NULL, TRUE, FALSE, NULL);
 }
 
 void MSModuleDevice::deinit()
 {
-  if (hWaitSignal)
-  {
-    CloseHandle(hWaitSignal);
-    hWaitSignal = NULL;
-  }
+	if (hWaitSignal)
+	{
+		CloseHandle(hWaitSignal);
+		hWaitSignal = NULL;
+	}
 	unms_close(handler);
 }
 
@@ -88,70 +88,100 @@ void MSModuleDevice::set_slot(int _slot)
 }
 
 void MSModuleDevice::set_input(channel chan, syncSlope slope, 
-  bool startTimer, bool translateOut)
+	bool startTimer, bool translateOut)
 {
-  if (int stat = unms_chan_cfg(handler, chan, slope, startTimer, translateOut))
-    format_message("Ошибка конфигурации МС %i (%s)", stat);
+	if (int stat = unms_chan_cfg(handler, chan, slope, startTimer, translateOut))
+		format_message("МС: Ошибка конфигурации %i (%s)", stat);
 }
 
-static ViBoolean _VI_FUNCH EventHandler(ViSession mvi, ViBoolean* irq, void* pUserData)
-{
-  MSModuleDevice* pMSDev = reinterpret_cast<MSModuleDevice*>(pUserData);
-  pMSDev->setMeasurementReady();
+/////////////////////////////////////////////////////////////////////////////////////////
 
-  return VI_FALSE; // запрет дальнейших прерываний 
-}
-
-void MSModuleDevice::waitForMeasurement()
-{
-  ResetEvent(hWaitSignal);
-  if (int stat = unms_installHandler(handler, &EventHandler, this))
-    format_message("Ошибка конфигурации обработчика прерывания МС %i (%s)", stat);
-
-  start(true);
-
-  if (WaitForSingleObject(hWaitSignal, measurement_timeout) == WAIT_TIMEOUT)
-    throw MS_Err("МС: истекло время ожидания измерения");
-}
-
-void MSModuleDevice::setMeasurementReady()
+void MSModuleDevice::allow_input(bool allowFlag)
 { 
-  SetEvent(hWaitSignal);
-  if (int stat = unms_installHandler(handler, nullptr, nullptr))
-    format_message("Ошибка сброса обработчика прерывания МС %i (%s)", stat);
+	if (int stat = unms_input_trigger(handler, allowFlag))
+		format_message("МС: Ошибка переключения входного реле %i (%s)", stat);
 };
+
+void MSModuleDevice::config_IRQ(channel chan, bool state)
+{
+	if (int stat = unms_irq_cfg(handler, chan, state))
+		format_message("МС: Ошибка установки маски прерываний %i (%s)", stat);
+}
+
+void MSModuleDevice::reset_IRQ()
+{
+	if (int stat = unms_irq_reset(handler))
+		format_message("МС: Ошибка сброса прерываний %i (%s)", stat);
+}
+
+bool MSModuleDevice::is_ready(channel chan)
+{
+	ViInt32 chanStateBuf[5];
+	if (int stat = unms_irq_q(handler, chanStateBuf))
+		format_message("МС: Ошибка опроса прерываний %i (%s)", stat);
+
+	return (chanStateBuf[chan] != 0); // УЗНАТЬ У ВОЛОШАНОВСКОГО КАКОЙ ЖЕ НОМЕР КАНАЛА
+	//return false;
+}
+
+//static ViBoolean _VI_FUNCH EventHandler(ViSession mvi, ViBoolean* irq, void* pUserData)
+//{
+//	MSModuleDevice* pMSDev = reinterpret_cast<MSModuleDevice*>(pUserData);
+//	pMSDev->setMeasurementReady();
+//
+//	return VI_FALSE; // запрет дальнейших прерываний 
+//}
+//
+//void MSModuleDevice::waitForMeasurement()
+//{
+//	ResetEvent(hWaitSignal);
+//	if (int stat = unms_installHandler(handler, &EventHandler, this))
+//		format_message("Ошибка конфигурации обработчика прерывания МС %i (%s)", stat);
+//
+//	start(true);
+//
+//	if (WaitForSingleObject(hWaitSignal, measurement_timeout) == WAIT_TIMEOUT)
+//		throw MS_Err("МС: истекло время ожидания измерения");
+//}
+//void MSModuleDevice::setMeasurementReady()
+//{ 
+//	SetEvent(hWaitSignal);
+//	if (int stat = unms_installHandler(handler, nullptr, nullptr))
+//		format_message("Ошибка сброса обработчика прерывания МС %i (%s)", stat);
+//};
+
+/////////////////////////////////////////////////////////////////////////////////////////
 
 void MSModuleDevice::start(bool autoReset)
 {
-  if (int stat = unms_start(handler, autoReset))
-    format_message("Ошибка запуска измерений МС %i (%s)", stat);}
+	if (int stat = unms_start(handler, autoReset))
+		format_message("Ошибка запуска измерений МС %i (%s)", stat);}
 
-int MSModuleDevice::queryTime()
+long long int MSModuleDevice::getTime(channel chan)
 {
-	ViUInt32 time1;
-	ViUInt32 time2;
-	int stat = unms_time_q(handler, 0, &time1, &time2);
-	if(stat)
-		format_message("Ошибка инициализации МС %i (%s)", stat);
+	ViUInt32 time1, time2;
+	if(int stat = unms_time_q(handler, chan, &time1, &time2))
+		format_message("МС: Ошибка запроса времени %i (%s)", stat);
 
-	SErrorLog::Instance().writeln(QString("%1 %2").arg(time1).arg(time2));
-	return 0;
+	long long int ret = (static_cast<long long int>(time1) << 32) | time2;
+
+	return ret;
 }
+
 
 int MSModule::getModelCode()
 {
 	return UNMS_MODEL_CODE;
 }
 
-long long int MSModuleDevice::getTime()
+int MSModuleDevice::queryTime(channel chan)
 {
-  ViUInt32 time1, time2;
-  if(int stat = unms_time_q(handler, 0, &time1, &time2))
-    format_message("МС: Ошибка запроса времени %i (%s)", stat);
+	ViUInt32 time1;
+	ViUInt32 time2;
+	int stat = unms_time_q(handler, chan, &time1, &time2);
+	if(stat)
+		format_message("Ошибка инициализации МС %i (%s)", stat);
 
-  long long int ret = time1 << 32 | time2;
-
-  return ret;
+	SErrorLog::Instance().writeln(QString("%1 %2").arg(time1).arg(time2));
+	return 0;
 }
-
-

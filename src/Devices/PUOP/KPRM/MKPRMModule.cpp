@@ -35,6 +35,8 @@ QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QS
 {
     SetCodecs();
     QMap<QString, QList<int> > ret;
+	SErrorLog::Instance().writeln(QDir::currentPath());
+
 	QSettings settings("mkprm_params.txt", QSettings::IniFormat);
 	QList<int> tmp_list;
 	settings.beginGroup("PARAM_REZ_DATA/PI15");

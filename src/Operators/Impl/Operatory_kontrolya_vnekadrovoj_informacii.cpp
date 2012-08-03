@@ -771,149 +771,171 @@ int MApplication::KONTROL_ZAPROS_impl(int N)
 int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 {
 
-  bool err_flag = false;
+	bool err_flag = false;
 
-		RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
-    static const std::map<QString, std::pair<int, int> > portMap = boost::assign::map_list_of\
-      ("СМ3", std::make_pair(1,1))
-      ("СМ4", std::make_pair(2,2))
-      ("СМ5", std::make_pair(3,3));
+	RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
+	static const std::map<QString, std::pair<int, int> > portMap = boost::assign::map_list_of\
+		("СМ3", std::make_pair(1,1))
+		("СМ4", std::make_pair(2,2))
+		("СМ5", std::make_pair(3,3));
 
-    auto portInfo = portMap.find(IMYA_SM);
-    if (portInfo == portMap.end())
-      return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
+	auto portInfo = portMap.find(IMYA_SM);
+	if (portInfo == portMap.end())
+		return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
 
-    tmp_handler.switchPort(1, portInfo->second.first);
+	tmp_handler.switchPort(1, portInfo->second.first);
 	tmp_handler.switchPort(2, portInfo->second.second);
 
-    QString first_line = "основной", second_line = "резервной";
-		OSC5ModuleDevice::channels cur_chan = OSC5ModuleDevice::CH_2;
-		if (!L.compare("Р"))
+	QString first_line = "основной", second_line = "резервной";
+	OSC5ModuleDevice::channels osc_chan, osc_chan_offline;
+	OSC5ModuleDevice::sources osc_sync, osc_sync_offline;
+	MSModuleDevice::channel ms_chan, ms_chan_offline;
+	if (!L.compare("О"))
+	{
+		ms_chan          = MSModuleDevice::CH_2;
+		osc_chan         = OSC5ModuleDevice::CH_2;
+		ms_chan_offline  = MSModuleDevice::CH_1;
+		osc_chan_offline = OSC5ModuleDevice::CH_1;
+		osc_sync         = OSC5ModuleDevice::CHAN_2;
+		osc_sync_offline = OSC5ModuleDevice::CHAN_1;
+	}
+	else
+	{
+		first_line.swap(second_line);
+		ms_chan          = MSModuleDevice::CH_1;
+		osc_chan         = OSC5ModuleDevice::CH_1;
+		ms_chan_offline  = MSModuleDevice::CH_2;
+		osc_chan_offline = OSC5ModuleDevice::CH_2;
+		osc_sync         = OSC5ModuleDevice::CHAN_1;
+		osc_sync_offline = OSC5ModuleDevice::CHAN_2;
+	};
+
+	//Настройка ОСЦ5
+	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
+	///////////////////////////Начальные параметры//////////////////////////////////////////
+	ViReal64 dt		= 5e-9; //Период дискретизации
+	ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
+	ViReal64 ev_lvl	= 2.0; //Уровень запускающего события
+	ViReal64 time   = 20e-6; //Время измерения
+	const ViInt32 pulse	= 20e-6 / 5e-9; //Количество регистрируемых отсчетов
+	const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
+	////////////////////////////////////////////////////////////////////////////////////////
+
+	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, input_range, dt, time, delay);
+	osc_handler->setConfigTrigger(false, osc_sync_offline, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
+
+	/////////////////////////////4) Установить инструмент МС/////////////////////////////////
+	MSModuleDevice* ms_module = (*getModuleReference<MSModule>());
+	ms_module->set_input(ms_chan, MSModuleDevice::SLOPE_DOWN, true, false);
+	ms_module->config_IRQ(MSModuleDevice::CH_ALL, true); //ms_chan
+	ms_module->allow_input(true);
+
+	/////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////5)Запустить ОСЦ5////////////////////////////////////////////
+	osc_handler->startMeasure();
+	Sleep(5000);
+	if(osc_handler->statusReady(osc_chan_offline))
+	{
+		ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
+		ViReal64 buff[pulse];//Массив результатов измерений
+		osc_handler->readWaveform(osc_chan_offline, &t0, &dt, pulse, buff);
+		OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse); 
+		double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
+		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
+		toProtocol(QString("Неожидаемый сигнал на %1 линии %2, длительность %3, уровень %4")\
+			.arg(second_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
+		err_flag = true;
+	}
+	else
+		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").arg(second_line).arg(IMYA_SM));
+	/////////////////////////////////////////////////////////////////////////////////////////
+	osc_handler->stopMeasure();	//6
+
+	//////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
+	osc_handler->setConfigTrigger(false, osc_sync, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
+
+	/////////////////////////////////////////////////////////////////////////////////////////
+
+	std::vector<long long int> msTimeStamps;
+	msTimeStamps.reserve(T);
+
+	std::vector<OSC5ModuleDevice::par_map> oscMeasurements;
+	oscMeasurements.reserve(T);
+
+	osc_handler->startMeasure(); //9
+
+	for (time_t t = getTimeStamp(), endTime = getTimeStamp() + T; t < endTime; t = getTimeStamp())
+	{
+		if (ms_module->is_ready(ms_chan))
 		{
-      first_line.swap(second_line);
-			cur_chan = OSC5ModuleDevice::CH_1;
+			msTimeStamps.push_back(ms_module->getTime(ms_chan));
+			ms_module->reset_IRQ();   // сброс флагов прерываний - новый цикл измерений
 		}
 
-    //Настройка ОСЦ5
-		OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
-		///////////////////////////Начальные параметры//////////////////////////////////////////
-		ViReal64 dt		= 5e-9; //Период дискретизации
-		ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
-		ViReal64 ev_lvl	= 2.0; //Уровень запускающего события
-		ViReal64 time   = 20e-6; //Время измерения
-		const ViInt32 pulse	= 20e-6 / 5e-9; //Количество регистрируемых отсчетов
-		const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
-		////////////////////////////////////////////////////////////////////////////////////////
-		osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH,OSC5ModuleDevice::ON,input_range,dt,time,delay);
-		osc_handler->setConfigTrigger(false, ((L == "Р") ? OSC5ModuleDevice::CHAN_1 : OSC5ModuleDevice::CHAN_2), OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
-		
-		/////////////////////////////4) Установить инструмент МС/////////////////////////////////
-    MSModule& ms_module = getModuleReference<MSModule>();
-    MSModuleDevice::channel ms_line = L.compare("Р") ? MSModuleDevice::CH_2 : MSModuleDevice::CH_1;
-    (*ms_module)->set_input(ms_line, MSModuleDevice::SLOPE_UP,
-      true, false);
-    //(*ms_module)->
-
-		/////////////////////////////////////////////////////////////////////////////////////////
-		/////////////////////////////5)Запустить ОСЦ5////////////////////////////////////////////
-		osc_handler->startMeasure();
-		Sleep(5000);
-		if(osc_handler->statusReady(cur_chan))
+		if (osc_handler->statusReady(osc_chan))
 		{
-			ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
-			ViReal64 buff[pulse];//Массив результатов измерений
-			osc_handler->readWaveform(cur_chan, &t0, &dt, pulse, buff);
-      OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse); 
-      double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
-      double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
-			toProtocol(QString("Неожидаемый сигнал на %1 линии %2").arg(second_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
-      err_flag = true;
+			OSC5ModuleDevice::par_map ev_calc_values;
+			ViReal64 buff[pulse];
+			ViReal64 t0 = 0; 
+			osc_handler->readWaveform(osc_chan, &t0, &dt, pulse, buff);
+			oscMeasurements.push_back(osc_handler->calculateValues(buff, dt, delay, pulse));
+			osc_handler->stopMeasure();
+
+			osc_handler->startMeasure(); // новый цикл измерений
 		}
-		else
-			toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %1").arg(second_line).arg(IMYA_SM));
-		/////////////////////////////////////////////////////////////////////////////////////////
-		osc_handler->stopMeasure();	//6
 		
-    //////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
-    osc_handler->setConfigTrigger(false, ((L == "Р") ? OSC5ModuleDevice::CHAN_2 : OSC5ModuleDevice::CHAN_1), OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
-		/////////////////////////////////////////////////////////////////////////////////////////
-		bool osc_ready = false;
-		cur_chan = (L == "Р") ? OSC5ModuleDevice::CH_2 : OSC5ModuleDevice::CH_1;
+		Sleep(20);
+	}
 
-    std::vector<long long int> msTimeStamps;
-    msTimeStamps.reserve(T);
+	ms_module->config_IRQ(MSModuleDevice::CH_ALL, false);
+	ms_module->allow_input(false);
 
-    std::vector<OSC5ModuleDevice::par_map> oscMeasurements;
-    oscMeasurements.reserve(T);
+	if ((msTimeStamps.size() < 2) || (oscMeasurements.size() < 2))
+		return LogAndReturn(QString("Отсутствие %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
 
-    for (time_t t = getTimeStamp(), endTime = t + T; t < endTime; t = getTimeStamp())
-    {
-      (*ms_module)->waitForMeasurement();
-      msTimeStamps.push_back((*ms_module)->getTime());
-    }
+	//14))
+	for (auto it = msTimeStamps.begin(); it != msTimeStamps.end() - 1; ++it)
+	{
+		long long delta = (*(it+1) - *it);
+		if (delta > 1.5E6)
+			toProtocol("МС: Пропущена секундная метка");
+		else if (delta > 0.8E6)
+			toProtocol("МС: Лишняя секундная метка");
 
-    for (time_t t = getTimeStamp(), endTime = t + T; t < endTime; t = getTimeStamp())
-    {
-      osc_handler->startMeasure(); //9
-      while ((!osc_handler->statusReady(cur_chan)) && (getTimeStamp() < endTime))	//11)
-        Sleep(5);
+		if (abs(delta - 1E6) > 2)
+			err_flag = true;
+	}
 
-      if (getTimeStamp() >= endTime)
-        break;
+	//15)
+	for (auto it = oscMeasurements.begin(); it != oscMeasurements.end(); ++it)
+	{
+		size_t num = it - oscMeasurements.begin();
+		OSC5ModuleDevice::par_map ev_calc_values = *it;
 
-      OSC5ModuleDevice::par_map ev_calc_values;
-      ViReal64 buff[pulse];
-      ViReal64 t0 = 0; 
-      osc_handler->readWaveform(cur_chan, &t0, &dt, pulse, buff);
-      oscMeasurements.push_back(osc_handler->calculateValues(buff, dt, delay, pulse));
-    }
+		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
+		if((high_lvl  < MIN) && (high_lvl > 5))
+		{
+			toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
+			err_flag = true;
+		}
+		double front_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble();
+		if(front_width > 150e-9)
+		{
+			toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
+			err_flag = true;
+		}
+		double tail_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble();
+		if(tail_width > 150e-9)
+		{
+			toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
+			err_flag = true;
+		}
+	}
 
-    if ((msTimeStamps.size() < 2) || (oscMeasurements.size() < 2))
-      return LogAndReturn(QString("Отсутствие  %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
+	if (!err_flag)
+		LogAndReturn(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM), SUCCESS);
 
-    //14))
-    for (auto it = msTimeStamps.begin(); it != msTimeStamps.end() - 1; ++it)
-    {
-      long long delta = (*(it+1) - *it);
-      if (delta > 1.5E6)
-        toProtocol("МС: Пропущена секундная метка");
-      else if (delta > 0.8E6)
-        toProtocol("МС: Лишняя секундная метка");
-
-      if (abs(delta - 1E6) > 2)
-        err_flag = true;
-    }
-
-    //15)
-    for (auto it = oscMeasurements.begin(); it != oscMeasurements.end(); ++it)
-    {
-      size_t num = it - oscMeasurements.begin();
-      OSC5ModuleDevice::par_map ev_calc_values = *it;
-
-      double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
-      if((high_lvl  < MIN) && (high_lvl > 5))
-      {
-        toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
-        err_flag = true;
-      }
-      double front_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble();
-      if(front_width > 150e-9)
-      {
-        toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
-        err_flag = true;
-      }
-      double tail_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble();
-      if(tail_width > 150e-9)
-      {
-        toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
-        err_flag = true;
-      }
-    }
-	
-    if (!err_flag)
-      LogAndReturn(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM), SUCCESS);
-
-    return LOGIC_ERROR;
+	return LOGIC_ERROR;
 }
 int MApplication::check_arr(QList<int> arr)
 {
@@ -960,7 +982,6 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 		
 		VVKModule& vvk_handler = getModuleReference<VVKModule>();
 		IS4Module& is4_handler = getModuleReference<IS4Module>();
-		(*vvk_handler)->switch_all_chan_off();
 		(*is4_handler)->prepare_for_r();
 		(*vvk_handler)->config_r();
 		(*vvk_handler)->switch_chan_on(SUM, 9);
@@ -1017,7 +1038,8 @@ bool MApplication::check_map(styk_map& _map, int _ETALON)
 				toProtocol(QString("Нет КС жгута %1").arg(_map[i].msg));
 				res = false;
 			}
-			(*vvk_handler)->switch_all_chan_off();
+			(*vvk_handler)->switch_chan_off(_map[i].in1);
+			(*vvk_handler)->switch_chan_off(_map[i].in2);
 		}
 	}
 	return res;
@@ -1066,7 +1088,6 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(int ETALON1, int ETALON2)
 
 	(*is4_handler)->prepare_for_r();
 	(*vvk_handler)->config_r();
-	(*vvk_handler)->switch_all_chan_off();
 
 	res &= check_map(map1, ETALON1);
 	res &= check_map(map2, ETALON2);
@@ -1136,7 +1157,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 
 	std::vector<double> deltaList;
 	int tmp = getTimeStamp();
-	for (int currTime = tmp; currTime < tmp + T; currTime = getTimeStamp())
+	for (time_t currTime = tmp, endTime = tmp + T; currTime < endTime; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 12;
 		int intLoopStart = currTime;
@@ -1232,7 +1253,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	typedef std::pair<DWORD, int> measureRes;	// храним время по точному таймеру, код расхождения
 	QList<measureRes> measureHistory;
 
-	for (int currTime = getTimeStamp(); currTime < getTimeStamp() + T; currTime = getTimeStamp())
+	for (time_t currTime = getTimeStamp(), endTime = getTimeStamp() + T; currTime < endTime; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 6;
 		int intLoopStart = currTime;

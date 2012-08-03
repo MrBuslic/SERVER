@@ -93,22 +93,19 @@ void OSC5ModuleDevice::readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32
 }
 void OSC5ModuleDevice::startMeasure()
 {
-	int stat = unmosc5_trigger(handler);
-	if(stat)
+	if(int stat = unmosc5_trigger(handler))
 		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
 }
 void OSC5ModuleDevice::stopMeasure()
 {
-	int stat = unmosc5_stop(handler);
-	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
+	if(int stat = unmosc5_stop(handler))
+		format_message("Мезонин ОСЦ5: Ошибка при остановке процесса измерения %i (%s)", stat);
 }
 bool OSC5ModuleDevice::statusReady(int chs)
 {
 	ViUInt16 ready;
-	int stat = unmosc5_ready_Q(handler,&ready);
-	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
+	if(int stat = unmosc5_ready_Q(handler,&ready))
+		format_message("Мезонин ОСЦ5: Ошибка при опросе состояния процесса измерения %i (%s)", stat);
 	
 	if(chs == CH_1)
 		return ( (ready == BOTH_READY) || (ready == CH1_READY) );

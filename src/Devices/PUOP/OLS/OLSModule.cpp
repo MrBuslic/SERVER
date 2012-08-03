@@ -246,7 +246,7 @@ void OLSModuleDevice::kprd_init(float _freq)
 void OLSModuleDevice::gsch_init()
 {
 
-	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((8,33*1e-6/*120кГц*/)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN); //регистрация внешний фронт авто ...
+	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((5*1e-6/*200кГц*/)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN); //регистрация внешний фронт авто ...
 	throw_error(stat);
 
 	//stat = unols_config_inpExt(handler, 2, 1);

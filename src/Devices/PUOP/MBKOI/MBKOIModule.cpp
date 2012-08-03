@@ -66,13 +66,24 @@ void MBKOIModuleDevice::setDataLength(int length)
         format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
 
-void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset)
+void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset, bool doNotSave)
 {
     if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
         format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
 
-    latestData.assign(data.begin(), data.end());
+	if (!doNotSave)
+		latestData.assign(data.begin(), data.end());
     imSP = true;
+};
+
+void MBKOIModuleDevice::ReapplyLatestConfig()
+{
+    setTransChannel(MAJOR_2_3); // 4)
+    configSync(syncSource, syncSource, syncSource);  // 5)
+    //setInfoOutputMode(false, true, true); //6)
+    setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
+	setDataLength(latestData.size());
+	loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -189,7 +200,7 @@ void BKOI_Sender::resetAndPostData()
         if (parent->IsBusy())
             toLog("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. Контроллер БКОИ не освобождается за ожидаемое время");
     }
-    parent->reset();
+    parent->reset(); //  NB! 
     parent->TransmitCycle();
 }
 
@@ -213,11 +224,8 @@ MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr)
 
 void MBKOIModuleDevice::TransmitCycle()
 {
-    setTransChannel(MAJOR_2_3); // 4)
-    configSync(syncSource, syncSource, syncSource);  // 5)
-    //setInfoOutputMode(false, true, true); //6)
-    setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
-    start(); // 7)
+	ReapplyLatestConfig();
+	start(); // 7)
 };
 
 bool MBKOIModuleDevice::IsInTransmitCycle()

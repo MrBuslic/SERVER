@@ -10,14 +10,14 @@ public:
 
     unsigned char operator()()
     {
-        size_t arrayidx = cycle % BLOCK_SIZE_WORDS;
+		// каждое слово эталона используется на 2 итерациях генерации
+        size_t arrayidx = (cycle / 2 ) % BLOCK_SIZE_WORDS; // индекс разбиваемого слова в эталоне
         unsigned short dataWord = static_cast<unsigned short>(srcData[arrayidx].toUInt());
-        if (cycle % 2 == 0) // high part of the word
-            dataWord >>= 2;
+        if (cycle % 2 == 0) // первым выделяем старший байт слова
+            dataWord >>= 8;
         cycle++;
         return (dataWord & 0xFF);
     };
-
     static const int    BLOCK_SIZE_WORDS = 32;
 
 protected:
@@ -34,7 +34,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
                             ARGUMENT_ERROR);
         MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
 
-        pMBKOI->stop();
+        //pMBKOI->stop();
         pMBKOI->reset();
 
         QVariantList ok_list;
@@ -56,16 +56,30 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 
         auto modeData = MKPRMModuleDevice::Get_PAR_REZH();
 
+		// Длина строки информации
         size_t lineSize = modeData[5];
-        std::vector<ViInt8> data(lineSize);
-        DataGenerator gen(ETALON1);
-        std::generate(data.begin(), data.end(), gen);
+		
+		// Массив под одну строку информации
+		std::vector<ViInt8> data(lineSize);
+		// Заполняем строку размноженным эталоном
+        std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
 
+		// Количество строк
         size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
 
+		// Массив под всю информацию кадра - строки * ширина
         std::vector<ViInt8> DTS(A * lineSize);
-        for (auto it = DTS.begin(); it != DTS.end(); it += A)
-            std::copy(data.begin(), data.end(), it);
+		// Заполнение массива строками
+        //for (auto it = DTS.begin(); it != DTS.end(); it += A)
+        //    std::copy(data.begin(), data.end(), it);
+		for (int i = 0; i < A; ++i)
+			std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
+		
+		// debug
+		QString dump = "Отправляемые данные: ";
+		for (int i = 0; i < 64; ++i)
+			dump += QString("%1 ").arg(data[i], 0, 16);
+		toProtocol(dump);
 
         pMBKOI->setDataLength(DTS.size());
         pMBKOI->loadData(DTS);

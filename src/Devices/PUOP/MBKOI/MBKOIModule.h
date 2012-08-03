@@ -86,7 +86,7 @@ public:
 	 *  \param data - массив данных на передачу
 	 *  \param length - смещение указанного массива данных относительно начала блока данных на передачу
 	 */
-    void loadData(const std::vector<ViInt8>& data, int dataOffset = 0);
+    void loadData(const std::vector<ViInt8>& data, int dataOffset = 0, bool doNotSave = false);
 
 	/**
 	 *  \brief Запуск передачи 
@@ -157,6 +157,8 @@ public:
     bool StartTransmitCycle();
     void TransmitCycle();
     bool StopTransmitCycle();
+
+	void ReapplyLatestConfig();
 
 private:
 

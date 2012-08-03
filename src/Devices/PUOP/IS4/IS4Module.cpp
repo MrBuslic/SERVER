@@ -134,7 +134,7 @@ void IS4ModuleDevice::prepare_for_r()
 	if(err)
 		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
 
-	err = unis4_VoltLimit(handler, 6);
+	err = unis4_VoltLimit(handler, 10);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки ограничивающего напряжения 0x%X (%s)", err);
 

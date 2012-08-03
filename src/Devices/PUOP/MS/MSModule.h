@@ -12,24 +12,23 @@ public:
 	int code;
 };
 
-class MSModuleDevice : /*public QObject, */public HWMezonine
+class MSModuleDevice : public HWMezonine
 {
-//  Q_OBJECT
 public:
-  enum channel
-  {
-    CH_ALL = 0,
-    CH_1,
-    CH_2,
-    CH_3,
-    CH_4
- };
+	enum channel
+	{
+		CH_ALL = 0,
+		CH_1,
+		CH_2,
+		CH_3,
+		CH_4
+	};
 
-  enum syncSlope
-  {
-    SLOPE_UP = 0,  // TODO: confirm
-    SLOPE_DOWN = 1 // TODO: confirm
-  };
+	enum syncSlope
+	{
+		SLOPE_UP = 0,  // TODO: confirm
+		SLOPE_DOWN = 1 // TODO: confirm
+	};
 
 	MSModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
 	{
@@ -53,20 +52,20 @@ public:
 	{
 		return addr;
 	}
-	int queryTime();
+	
+	void allow_input(bool allowFlag);
+	void set_input(channel chan, syncSlope slope, bool startTimer, bool translateOut);
 
-  void set_input(channel chan, syncSlope slope, bool startTimer, bool translateOut);
+	void start(bool autoReset);
 
-  void start(bool autoReset);
-
-  void waitForMeasurement();
-  void setMeasurementReady();
-
-  long long int getTime();
-
-//signals:
-//  // Сигнал о готовности результатов измерений
-//  void OnMeasurementComplete();
+	void config_IRQ(channel chan, bool state);
+	void reset_IRQ();
+	bool is_ready(channel chan);
+	
+	long long int getTime(channel chan);
+	int  queryTime(channel chan); // toProtocol
+	//void waitForMeasurement();
+	//void setMeasurementReady();
 
 private:
 	ViSession base_handle;
@@ -75,12 +74,12 @@ private:
 	QString base_name;
 	ViStatus stat;
 
-  HANDLE hWaitSignal;
+	HANDLE hWaitSignal;
 
 	//static consts go here
 
-  // максимальное время ожидания результата измерения
-  static const int measurement_timeout = 1500; //INFINITE
+	// максимальное время ожидания результата измерения
+	static const int measurement_timeout = 1500; //INFINITE
 	static const int max_buf_size = 255;
 	friend class MSModule;
 
@@ -95,7 +94,7 @@ private:
 	friend class MBASEModule;
 
 	void format_message(const char* msg, int err_code);
-	
+
 public:
 	static int getModelCode();
 
@@ -104,7 +103,7 @@ public:
 		return "МС";
 	}
 
-  bool selfTest(const QString& device);
+	bool selfTest(const QString& device);
 };
 
 SINGLETON_DEF(MSModule);
