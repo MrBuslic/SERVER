@@ -315,7 +315,8 @@ public:
 	void set_exchange_flag(bool _flag);
 
 	void setLineC(bool _line);
-	void setDeviationC(bool _dev);
+	void setErrorOn(bool _dev);
+	void setErrorType(std::string _name, int value, int count, int wordpos, int bitpos);
 	void ForceController(CHANNELS chan);
 	void ForceAbonent(CHANNELS chan);
 
@@ -391,8 +392,11 @@ private:
 
 	bool waiting_messages;
 
+	///целевой канал
 	CHANNELS target_chan;
+	///канал со связью с ЦБК
 	CHANNELS source_chan;
+	///выбраный оператором канал
 	CHANNELS selected_chan;
 
 	typedef std::map<QString, F4_COMMAND> FCOMMNADS;

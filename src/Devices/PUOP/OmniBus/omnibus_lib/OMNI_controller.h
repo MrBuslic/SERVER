@@ -67,7 +67,6 @@ public:
 	bool query_data(int address, int subaddress, int max_word_count, unsigned short* words);
 	int get_last_cwd();
 	void set_bus(bool reserve);
-	void set_dev_flag(bool _dev_flag);
 	unsigned short getAmplitude();
 	void setAmplitude(unsigned short ampl);
 	void set_error(bool on);

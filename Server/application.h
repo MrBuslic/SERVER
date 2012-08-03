@@ -435,7 +435,7 @@ public slots:
 	///////////////
 	int USTANOVIT_OBMEN_MKO(int NOMER);
 	int USTANOVIT_LINIYA_MKO(QString LINIYA);
-	int USTANOVIT_ISKAZHENIYA_MKO();
+	int USTANOVIT_ISKAZHENIYA_MKO(QString IMYA, int ZNACH, int CHISLO, int POZ, int BIT);
 	int SNYAT_ISKAZHENIYA_MKO();
 	int ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1);
 	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);

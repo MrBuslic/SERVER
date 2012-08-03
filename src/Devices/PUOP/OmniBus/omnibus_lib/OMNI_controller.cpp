@@ -143,10 +143,6 @@ void OMNI_Controller::set_bus(bool reserve)
 {
 	BUS = reserve ? MSGCRT1553_BUSB : MSGCRT1553_BUSA;
 }
-void OMNI_Controller::set_dev_flag(bool _dev_flag)
-{
-	dev_flag = _dev_flag;
-}
 
 unsigned short OMNI_Controller::getAmplitude()
 {

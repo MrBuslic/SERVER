@@ -455,11 +455,23 @@ void OMNIBUSModuleDevice::setLineC(bool _line)
 	setLine(_line);
 }
 
-void OMNIBUSModuleDevice::setDeviationC(bool _dev)
+void OMNIBUSModuleDevice::setErrorOn(bool _dev)
 {
-	dev_flag = !_dev;
-	setDeviation(_dev);
+	OMNI_Controller* controller = getController(selected_chan);
+	if(!controller)
+		throw std::exception("Не настроен режим КШ МКПА");
+
+	controller->set_error(_dev);
 }
+void OMNIBUSModuleDevice::setErrorType(std::string _name, int value, int count, int wordpos, int bitpos)
+{
+	OMNI_Controller* controller = getController(selected_chan);
+	if(!controller)
+		throw std::exception("Не настроен режим КШ МКПА");
+
+	controller->set_error_type(_name, value, count, wordpos, bitpos);
+}
+
 
 bool OMNIBUSModuleDevice::waitIRQ(int n, int timeout)
 {

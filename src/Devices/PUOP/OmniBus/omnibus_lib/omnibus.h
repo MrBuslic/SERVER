@@ -90,10 +90,6 @@ public:
 	{
 		base_bus = base;
 	}
-	void setDeviation(bool with_deformation)
-	{
-		has_deformation = with_deformation;
-	}
 
 	void clear_objects()
 	{
@@ -139,7 +135,6 @@ protected:
 
 private:
 	bool base_bus;
-	bool has_deformation;
 	CHANNELS out_chan;
 };
 
