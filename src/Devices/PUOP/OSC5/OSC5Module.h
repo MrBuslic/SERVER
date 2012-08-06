@@ -124,7 +124,7 @@ public:
 	 * N_RT - дискрет начала фронта
 	 * N_FT - дискрет начала среза
 	 */
-	enum par_name{ZERO_LEVEL, HIGH_LEVEL, N_RT, N_FT, PULSE_WIDTH, PULSE_RT, PULSE_FT}
+	enum par_name{ZERO_LEVEL, HIGH_LEVEL, N_RT, N_FT, PULSE_WIDTH, PULSE_RT, PULSE_FT};
 	///Список соответствия названий параметров и их значений
 	typedef QMap<par_name, QVariant> par_map;
 	/**
