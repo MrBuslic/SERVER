@@ -950,7 +950,7 @@ int MApplication::check_arr(QList<int> arr)
 		double tmp = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
-		if (tmp <= 500)
+		if ((tmp > 0) && (tmp <= 500))
 			slovo += 1 << (tmp_size - 1 - i);
 		(*vvk_handler)->switch_chan_off(arr.at(i));
 	}

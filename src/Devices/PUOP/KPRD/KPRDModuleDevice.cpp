@@ -9,7 +9,7 @@ extern "C"
 #pragma warning (pop)
 
 KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(), 
-										ant_group	 (MNA1_MINUS_U,	    MNA2_PLUS_U,	1,    false),
+										ant_group	 (MNA2_PLUS_U,	    MNA2_MINUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
 										freq_group	 (FREQ_P_CLOCK,	    FREQ_1_ENABLE,	54,   true),
 										kpi_group	 (KPI_P,			KPI_R,			256,  false),
