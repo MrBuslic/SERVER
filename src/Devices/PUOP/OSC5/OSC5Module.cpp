@@ -39,68 +39,51 @@ bool OSC5Module::selfTest(const QString& device)
 	}
 	return res;
 }
-/*
-ch - Номер канала: 0 - канал 1; 1 - канал 2; 2 - оба канала.
-ch_stat - состояния канала:1 - канал подключен; 0 - канал отключен.
-range - Диапазон измерения напряжения в вольтах
-dt - Период дискретизации в секундах.
-pulse - количество регистрируемых отсчетов (от 1024(1К) до 20971520(20М))
-delay - время измерения, предшествующее приходу синхрособытия в секундах
-time - время измерения
-*/
 void OSC5ModuleDevice::setConfig(channels ch, state ch_stat, ViReal64 range, ViReal64 dt, ViReal64 time, ViReal64 delay)
 {
-	int stat = unmosc5_ConfigInput(handler,ch,ch_stat,0,0,0);
+	int stat = unmosc5_ConfigInput(handler, ch, ch_stat, 0, 0, 0);
 	if(stat)
 		format_message("Мезонин ОСЦ5: Ошибка подключения (отключения) и задания параметров измерительного канала %i (%s)", stat);
-	stat = unmosc5_ConfigAnalog(handler,ch,0,range,0);
+	stat = unmosc5_ConfigAnalog(handler, ch, 0, range, 0);
 	if(stat)
 		format_message("Мезонин ОСЦ5: Ошибка задания аналоговых параметров измерительного канала: диапазона измерения и смещения уровня нуля%i (%s)", stat);
 	/*if( (delay < (16*dt)) ||(delay > (time - 16*dt)) )
 		format_message("Мезонин ОСЦ5: недопустимое время измерения, предшествующее приходу синхрособытия в секундах ", stat);*/
-	stat = unmosc5_ConfigTime(handler,&dt,&time,&delay);
+	stat = unmosc5_ConfigTime(handler, &dt, &time, &delay);
 	if(stat)
 		format_message("Мезонин ОСЦ5: Ошибка задания временных параметров измерения %i (%s)", stat);
-	stat = unmosc5_ConfigGenerOC(handler,0);
+	stat = unmosc5_ConfigGenerOC(handler, 0);
 	if(stat)
 		format_message("Мезонин ОСЦ5: Ошибка при установке источника опорной частоты (ОЧ) мезонина %i (%s)", stat);
 }
-/*
-master - Назначение мезонина мастером запуска по синхроканалу: 0 - не мастер,1 - мастер; 
-source - Источника запуска измерения:0 - программа, 1 - канал 1, 2 - канал 2,3 - канал СВ, 4 – входной соединитель «СИНХР ВХ»;
-ev - событие, по которому произойдет запуск мезонина (Задается для параметров запуска от 1-го, 2-го или СВ каналов): 0 – фронт, 1 – срез;
-lvl - порог запуска в вольтах задается в случае, если источником запуска выбран канал 1, канал 2 или канал СВ;
-*/
+
 void OSC5ModuleDevice::setConfigTrigger(bool master, sources source,events ev,ViReal64 lvl)
 {
-	ViReal64 tmp =0.0;
+	ViReal64 tmp = 0.0;
 	int stat = unmosc5_ConfigTrigger(handler,master,source,ev,&lvl,&tmp);
 	if(stat)
 		format_message("Мезонин ОСЦ5: Ошибка при установке параметров синхронизации запуска измерения мезонина %i (%s)", stat);
 }
-/*
-ch - Номер канала: 0 - канал 1; 1 - канал 2; 
-t0 - Время начала измерений относительно момента синхронизации в секундах;
-dt - Значение дискрета времени в секундах
-size - Размер буфера данных;
-buff - Буфер измеренных значений в вольта;
-*/
+
 void OSC5ModuleDevice::readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff)
 {
 	int stat = unmosc5_ReadWaveform_Real(handler,ch,t0,dt,&size,buff);
 	if(stat)
 		format_message("Мезонин ОСЦ5:  Ошибка при чтении результата измерения %i (%s)", stat);
 }
+
 void OSC5ModuleDevice::startMeasure()
 {
 	if(int stat = unmosc5_trigger(handler))
 		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
 }
+
 void OSC5ModuleDevice::stopMeasure()
 {
 	if(int stat = unmosc5_stop(handler))
 		format_message("Мезонин ОСЦ5: Ошибка при остановке процесса измерения %i (%s)", stat);
 }
+
 bool OSC5ModuleDevice::statusReady(int chs)
 {
 	ViUInt16 ready;
@@ -239,7 +222,7 @@ int OSC5Module::getModelCode()
 	return UNMOSC5_MODEL_CODE;
 }
 
-//Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ(3.35) KONTR_SINXR_BKOI
+
 OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name)
 {
 	startMeasure();

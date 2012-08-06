@@ -1489,10 +1489,10 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 		//////////////////////////////////////////////////////////////////////////////////////////////
 		const QString table_name = "table0";//имя таблицы с эталонами
 
-		osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH,OSC5ModuleDevice::ON,input_range,dt,time,delay);//Настройки
+		osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, input_range, dt, time,delay);//Настройки
 		
 		//////////////////////////////////////////////////////////ИЗМЕРЕНИЯ ДЛЯ ФРОНТА//////////////////////////////////////////////////////////
-		osc_handler->setConfigTrigger(false,OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
+		osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 		osc_handler->startMeasure();
 		
 		Sleep(1000 * time);

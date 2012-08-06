@@ -184,7 +184,7 @@ MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 	return receive_frames;
 }
 
-ParamStruct MKPRMModuleDevice::getKPRMParams(QString _mode)
+ParamStruct MKPRMModuleDevice::getKPRMParams()
 {
 	if(register_data.contains(mode))
 		return register_data[mode];

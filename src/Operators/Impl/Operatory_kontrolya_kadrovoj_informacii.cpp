@@ -70,7 +70,7 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 		mkprm_dev->stop();
 		mkprm_dev->reset();
 
-		ParamStruct cur_vals = mkprm_dev->getKPRMParams(REZHIM);
+		ParamStruct cur_vals = mkprm_dev->getKPRMParams();
 
 		mkprm_dev->inputeType(cur_vals.inputs);
 		int psp_len = mkprm_dev->configPSP(cur_vals.mask_len, cur_vals.feedback, cur_vals.inv_state, cur_vals.sync_state); 
@@ -165,6 +165,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		}
 
 		QStringList msg;
+
 		mkprm_dev->convertDataToFrames(full_size, N, arr1.get(), msg);
 		
 		if(!msg.isEmpty())
