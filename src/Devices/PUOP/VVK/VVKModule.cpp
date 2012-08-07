@@ -1,4 +1,7 @@
 #include "VVKModule.h"
+#pragma warning (push, 0) 
+#include <unvvk4.h>
+#pragma warning (pop) 
 #include <QTextCodec>
 bool VVKModule::selfTest(const QString& device)
 {
@@ -23,6 +26,30 @@ bool VVKModule::selfTest(const QString& device)
 	return true;
 }
 
+VVKModule::VVKModule()
+{
+	SearchDevices<VVKModuleDevice>("ВВК4", UNVVK4_MODEL_CODE);
+	SearchDevices<VVKModuleDevice>("ВВК5", UNVVK5_MODEL_CODE);
+}
+
+void VVKModuleDevice::format_message(const char* msg, int err_code)
+{
+	char tmp[max_buf_size];
+	unvvk4_error_message (handler, err_code, tmp);
+	throw VVK_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+}
+
+VVKModuleDevice::~VVKModuleDevice()
+{
+	unvvk4_close(handler);
+}
+
+VVKModuleDevice::VVKModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+{
+	int err = unvvk4_init(_addr, 1, 1, &handler);
+	if(err)
+		throw VVK_Err("модуль ВВК: Ошибка инициализации", err);
+}
 
 void VVKModuleDevice::switch_chan_on(int in_chan, char* chan_list)
 {
@@ -36,25 +63,19 @@ void VVKModuleDevice::switch_chan_on(int in_chan, int n_chan)
 	if (err)
 		format_message("Ошибка подключения каналов ВВК 0x%X (%s)", err);
 }
-void VVKModuleDevice::switch_chan_off(char* chan_list)
+void VVKModuleDevice::switch_chan_off(int in_chan, char* chan_list)
 {
-	int err = unvvk4_commut_ListOutput(handler, 0, "", chan_list);
+	int err = unvvk4_commut_ListOutput(handler, in_chan, "", chan_list);
 	if (err)
 		format_message("Ошибка отключения каналов ВВК 0x%X (%s)", err);
 }
-void VVKModuleDevice::switch_chan_off(int n_chan)
+void VVKModuleDevice::switch_chan_off(int in_chan, int n_chan)
 {
-	int err = unvvk4_commut_Output(handler, 0, n_chan, 0);
+	int err = unvvk4_commut_Output(handler, in_chan, n_chan, 0);
 	if (err)
 		format_message("Ошибка отключения каналов ВВК 0x%X (%s)", err);
 }
 
-void VVKModuleDevice::switch_all_chan_off()
-{
-	int err = unvvk4_Off_commut(handler);
-	if (err)
-		format_message("Ошибка отключения каналов ВВК 0x%X (%s)", err);
-}
 void VVKModuleDevice::config_r()
 {
 	int err = unvvk4_config_MeasureLine(handler, 0/*все*/, 1/*подкл*/);

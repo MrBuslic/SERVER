@@ -6,7 +6,6 @@
 #include <numeric>
 #include "unmbkoi.h"
 #pragma warning (pop)
-
 class OKFormer
 {
 	typedef QMap<int/*Подадр*/, QPair<int/*макс слово*/, QVariantList/*Полученный ответ*/> > SUBADR_DESC;
@@ -952,7 +951,7 @@ int MApplication::check_arr(QList<int> arr)
 		toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
 		if ((tmp > 0) && (tmp <= 500))
 			slovo += 1 << (tmp_size - 1 - i);
-		(*vvk_handler)->switch_chan_off(arr.at(i));
+		(*vvk_handler)->switch_chan_off(EI, arr.at(i));
 	}
 	SErrorLog::Instance().writeln("///////////////////////");
 	return slovo;
@@ -995,7 +994,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
 			res = false;
 		}
-		(*vvk_handler)->switch_chan_off(9);
+		(*vvk_handler)->switch_chan_off(SUM, 9);
 		(*vvk_handler)->switch_chan_on(SUM, 10);
 		int second_res = check_arr(second_arr);
 		if (second_res != ETALON2)
@@ -1003,10 +1002,10 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 			toProtocol(QString("СЛОВО2 не равно ЭТАЛОН2: %1 %2").arg(second_res).arg(ETALON2));
 			for (int i = 0; i< 16; i++)
 				if ((second_res & (2 << i)) != (ETALON2 & (2 << i)))
-					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
+					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(15-i, "не используется")));
 			res = false;
 		}
-		(*vvk_handler)->switch_chan_off(10);
+		(*vvk_handler)->switch_chan_off(SUM, 10);
 		(*is4_handler)->stop_process();
 		return res ? SUCCESS : LOGIC_ERROR;
 	}
@@ -1033,13 +1032,13 @@ bool MApplication::check_map(styk_map& _map, int _ETALON)
 			double tmp = (*is4_handler)->get_value();
 			SErrorLog::Instance().writeln(QString::number(tmp));
 			toLog(QString("каналы %1 %2 %3Ом").arg(_map[i].in1).arg(_map[i].in2).arg(tmp));
-			if (tmp > 500)
+			if ((tmp <0)||(tmp > 500))
 			{
 				toProtocol(QString("Нет КС жгута %1").arg(_map[i].msg));
 				res = false;
 			}
-			(*vvk_handler)->switch_chan_off(_map[i].in1);
-			(*vvk_handler)->switch_chan_off(_map[i].in2);
+			(*vvk_handler)->switch_chan_off(SUM, _map[i].in1);
+			(*vvk_handler)->switch_chan_off(EI, _map[i].in2);
 		}
 	}
 	return res;
@@ -2126,10 +2125,13 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
 			res = false;
 		}
-		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 	}
 	(*is4_handler)->stop_process();
-	(*vvk_handler)->switch_chan_off(110/*корпус БКУПИ*/);
+	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
+
+	Sleep(100);
+
 	(*is4_handler)->prepare_for_r();
 	(*vvk_handler)->config_r();
 
@@ -2150,8 +2152,8 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 			toProtocol(QString("Сопротивление ПП больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
 			res = false;
 		}
-		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
-		(*vvk_handler)->switch_chan_off(tmp_list.at(i+1));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
 	}
 	(*is4_handler)->stop_process();
 	return res ? SUCCESS : LOGIC_ERROR;

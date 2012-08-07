@@ -1,10 +1,6 @@
 #pragma once
 #include "hwmodule.h"
 
-#pragma warning (push, 0) 
-#include <unvvk4.h>
-#pragma warning (pop) 
-
 enum VVKChan 
 {
 	first_chan =1
@@ -29,16 +25,8 @@ enum IN_CHAN
 class VVKModuleDevice : public HWDevice
 {
 public:
-	VVKModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
-	{
-		int err = unvvk4_init(_addr, 1, 1, &handler);
-		if(err)
-			throw VVK_Err("модуль ВВК: Ошибка инициализации", err);
-	}
-	~VVKModuleDevice()
-	{
-		unvvk4_close(handler);
-	}
+	VVKModuleDevice(ViRsrc _addr);
+	~VVKModuleDevice();
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
@@ -48,12 +36,7 @@ public:
 	 *  \param msg - исходное сообщение
 	 *  \param err_code - код ошибки
 	 */
-	void format_message(const char* msg, int err_code)
-	{
-		char tmp[max_buf_size];
-		unvvk4_error_message (handler, err_code, tmp);
-		throw VVK_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
-	}
+	void format_message(const char* msg, int err_code);
 	ViRsrc get_rsrc_addr()
 	{
 		return addr;
@@ -61,9 +44,8 @@ public:
 	void config_r();
 	void switch_chan_on(int in_chan, char* chan_list);
 	void switch_chan_on(int in_chan, int n_chan);
-	void switch_chan_off(char* chan_list);
-	void switch_chan_off(int n_chan);
-	void switch_all_chan_off();
+	void switch_chan_off(int in_chan, char* chan_list);
+	void switch_chan_off(int in_chan, int n_chan);
 private:
 	ViRsrc addr;
 	///Связь с модулем
@@ -75,11 +57,7 @@ private:
 class VVKModule : public Dereferencer<VVKModuleDevice>
 {
 private:
-	VVKModule()
-	{
-		SearchDevices<VVKModuleDevice>("ВВК4", UNVVK4_MODEL_CODE);
-		SearchDevices<VVKModuleDevice>("ВВК5", UNVVK5_MODEL_CODE);
-	}
+	VVKModule();
 	friend struct Loki::CreateUsingNew<VVKModule>;
 public:
 	/**

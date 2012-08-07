@@ -19,11 +19,11 @@ int MApplication::VYDAT_KPRD_impl(QString znach)
 {
 	try
 	{
-		if (znach == "0")
+		if (znach == "НОЛЬ")
 			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
-		if (znach == "1")
+		if (znach == "ОДИН")
 			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
-		if (znach == "П")
+		if (znach == "ПАУЗА")
 			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
 	}
 	catch(std::exception& err)

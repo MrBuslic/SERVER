@@ -86,7 +86,7 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 		psmodule_handler.switchDevice("ИП Sorensen XTR 40-21");
 		if(!psmodule_handler.PS_IS_ON())
 		{
-			(*getModuleReference<VVKModule>())->switch_chan_off("101-106");
+			//(*getModuleReference<VVKModule>())->switch_chan_off("101-106");
 			toProtocol("Для подачи питания требуется включение ИБП");
 			return OTHER_ERROR;
 		}
@@ -294,11 +294,11 @@ int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MNK, int MK1, int MK2)
 			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
 			res = false;
 		}
-		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 	}
 	(*is4_handler)->stop_process();
-	(*vvk_handler)->switch_chan_off(110/*корпус БКУПИ*/);
-	return res;
+	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 /**
  * \brief Оператор контроля замыкания шин питания БКУПИ на корпус БКУПИ
