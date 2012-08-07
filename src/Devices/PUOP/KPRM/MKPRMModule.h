@@ -70,10 +70,7 @@ public:
 	/**
 	*	\brief Конструктор класса MKPRMModuleDevice
 	*/
-	MKPRMModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), success_read(false)
-	{	
-		init();
-	}
+	MKPRMModuleDevice(ViRsrc _addr);
 	~MKPRMModuleDevice()
 	{
 		deinit();
@@ -246,12 +243,12 @@ public:
 	*	\brief Возвращает параметры текущего режима работы
 	*	\return Параметры текущего режима работы
 	*/	
-	static const QList<int>& Get_PAR_REZH();
+	const QList<int>& Get_PAR_REZH();
 	/*
 	*	\brief Устанавливает режим работы
 	*	\param _mode - режим работы
 	*/	
-    static void set_mode(QString _mode);
+    void set_mode(QString _mode);
 	/*
 	*	\brief Возвращает текущий режим работы
 	*	\return Режим работы
@@ -264,7 +261,7 @@ public:
 	*	\brief Возвращает список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
 	*	\return Список данных записанных в регистры
 	*/	
-	static ParamStruct getKPRMParams();
+	ParamStruct getKPRMParams();
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -303,9 +300,9 @@ private:
 	///Текущий режим работы
     static QString mode;
 	///Список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
-    static MAP_KPRM_PARAMS register_data;
+    MAP_KPRM_PARAMS register_data;
 	///Список параметров режима
-	static QMap<QString, QList<int> > params_mode_map;
+	QMap<QString, QList<int> > params_mode_map;
 	///Количество принятых кадров
 	static int receive_frames_count;
 	friend class MKPRMModule;

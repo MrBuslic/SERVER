@@ -31,7 +31,7 @@ static void SetCodecs()
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 }
 
-QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
+/*QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
 {
     SetCodecs();
     QMap<QString, QList<int> > ret;
@@ -74,10 +74,9 @@ QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QS
 	settings.endGroup();
 
     return ret;
-})();
+})();*/
 
-
-MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> MKPRMModuleDevice::MAP_KPRM_PARAMS
+/*MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> MKPRMModuleDevice::MAP_KPRM_PARAMS
 {
     SetCodecs();
     MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
@@ -89,7 +88,56 @@ MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> M
     ret["ВТФ"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/VTF", settings);
 
     return ret;
-})();
+})();*/
+
+MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), success_read(false)
+{	
+	SetCodecs();
+	SErrorLog::Instance().writeln(QDir::currentPath());
+
+	QSettings settings(QCoreApplication::applicationDirPath() + "/mkprm_params.txt", QSettings::IniFormat);
+	QList<int> tmp_list;
+	settings.beginGroup("PARAM_REZ_DATA/PI15");
+	QStringList keys = settings.childKeys();
+	if(keys.count() == 26)
+	{
+		while(keys.count())
+			tmp_list << settings.value(keys.takeFirst()).toInt();
+
+		params_mode_map.insert("ПИ15", tmp_list);
+	}
+	settings.endGroup();
+	tmp_list.clear();
+	settings.beginGroup("PARAM_REZ_DATA/PI8");
+	keys = settings.childKeys();
+	if(keys.count() == 26)
+	{
+		while(keys.count())
+			tmp_list << settings.value(keys.takeFirst()).toInt();
+			
+		params_mode_map.insert("ПИ8", tmp_list);
+	}
+	settings.endGroup();
+
+	tmp_list.clear();
+	settings.beginGroup("PARAM_REZ_DATA/VTF");
+	keys = settings.childKeys();
+	if(keys.count() == 26)
+	{
+		while(keys.count())
+			tmp_list << settings.value(keys.takeFirst()).toInt();
+			
+		params_mode_map.insert("ВТФ", tmp_list);
+	}
+	settings.endGroup();
+
+    register_data["ПИ15"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI15", settings);
+    register_data["ПИ8"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8", settings);
+    register_data["ПИ8_БРТК"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8_BRTK", settings);
+    register_data["ВТФ"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/VTF", settings);
+
+	init();
+}
 
 QList<BYTE> MKPRMModuleDevice::readShiEtalons(QString name)
 {

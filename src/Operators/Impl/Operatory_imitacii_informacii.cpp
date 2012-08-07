@@ -54,7 +54,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
                 LOGIC_ERROR);
         toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
 
-        auto modeData = MKPRMModuleDevice::Get_PAR_REZH();
+        auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 
 		// Длина строки информации
         size_t lineSize = modeData[5];
