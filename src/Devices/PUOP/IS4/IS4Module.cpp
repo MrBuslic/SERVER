@@ -78,12 +78,12 @@ void IS4ModuleDevice::stop_process()
 
 void IS4ModuleDevice::prepare_for_r_is()
 {
-	int err = unis4_SetTypeProcess(handler, IS4_MeasResCirc);
+	int err = unis4_SetTypeProcess(handler, IS4_MeasResInsul);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
-	err = unis4_RangeMeas(handler, 7/*10МОм*/);
+		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления изоляции 0x%X (%s)", err);
+	err = unis4_RangeMeas(handler, 2/*10МОм*/);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления изоляции 0x%X (%s)", err);
 	err = unis4_Aper(handler, 3/*200 мс*/);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
@@ -92,13 +92,9 @@ void IS4ModuleDevice::prepare_for_r_is()
 	if(err)
 		format_message("модуль ИС4: Ошибка отключения автоподстройки 0x%X (%s)", err);
 
-	err = unis4_CurrT_FCurrDC(handler, 1, 0.003);
+	err = unis4_VoltT_FVoltDC(handler, 2, 10, 0.5, 0.5);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
-
-	err = unis4_VoltLimit(handler, 6);
-	if(err)
-		format_message("модуль ИС4: Ошибка установки ограничивающего напряжения 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка установки силы проверочного напряжения 0x%X (%s)", err);
 
 	err = unis4_StartCalibr(handler);
 	if(err)
@@ -106,12 +102,12 @@ void IS4ModuleDevice::prepare_for_r_is()
 	if(!wait_ready(50))
 		throw std::exception("занят после автоподстройки");
 
-	err = unis4_IncludeCurr(handler);
+	err = unis4_IncludeVolt(handler);
 	if(err)
-		format_message("модуль ИС4: Ошибка включения тока 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка включения напряжения 0x%X (%s)", err);
 
 	if(!wait_ready())
-		throw std::exception("занят после включения тока");
+		throw std::exception("занят после включения напряжения");
 }
 
 void IS4ModuleDevice::prepare_for_r()

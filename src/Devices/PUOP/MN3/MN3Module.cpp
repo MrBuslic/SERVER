@@ -33,7 +33,7 @@ ViBoolean _VI_FUNCH MyHandlerMN3(ViSession mvi,
 	if (reason == UNMN3I_EVENT_PACKET_READY)
 	{
 		(*SMN3Module::Instance())->set_received_flag(true);
-		//(*SMN3Module::Instance())->stop_measuring();
+		(*SMN3Module::Instance())->stop_measuring();
 	}
 	else
 		SErrorLog::Instance().writeln("wrong reason");
@@ -50,7 +50,12 @@ void MN3ModuleDevice::init()
 
 void MN3ModuleDevice::deinit()
 {
-	unmn3i_close(handler);
+	int stat = unmn3i_input_trigger(handler, 0/*все каналы*/, false);
+	if(stat)
+		format_message("Мезонин МН3И: Ошибка отключения входных реле 0x%X (%s)", stat);
+	stat = unmn3i_close(handler);
+	if(stat)
+		format_message("Мезонин МН3И: Ошибка закрытия сеанса 0x%X (%s)", stat);
 }
 
 void MN3ModuleDevice::reset()
@@ -87,6 +92,9 @@ void MN3ModuleDevice::reset()
 	if(stat)
 		format_message("Мезонин МН3И: Ошибка конфигурации прерываний 0x%X (%s)", stat);
 
+	stat = unmn3i_input_trigger(handler, 0/*все каналы*/, true);
+	if(stat)
+		format_message("Мезонин МН3И: Ошибка подключения входных реле 0x%X (%s)", stat);
 }
 
 bool MN3Module::selfTest(const QString& device)
@@ -134,11 +142,7 @@ void MN3ModuleDevice::start_measuring()
 	time_ended = false;
 	reset();
 	std::fill(received_data.get(), received_data.get() + sample_count*frame_width, 0);
-	int stat = unmn3i_input_trigger(handler, 0/*все каналы*/, true);
-	if(stat)
-		format_message("Мезонин МН3И: Ошибка подключения входных реле 0x%X (%s)", stat);
-
-	stat = unmn3i_start(handler);
+	int stat = unmn3i_start(handler);
 	if(stat)
 		format_message("Мезонин МН3И: Ошибка запуска измерений 0x%X (%s)", stat);
 	SErrorLog::Instance().writeln("start");
@@ -148,11 +152,7 @@ void MN3ModuleDevice::start_measuring()
 void MN3ModuleDevice::stop_measuring()
 {
 	timeout_timer.stop();
-	int stat = unmn3i_input_trigger(handler, 0/*все каналы*/, false);
-	if(stat)
-		format_message("Мезонин МН3И: Ошибка отключения входных реле 0x%X (%s)", stat);
-
-	stat = unmn3i_stop(handler);
+	int stat = unmn3i_stop(handler);
 	if(stat)
 		format_message("Мезонин МН3И: Ошибка остановки измерений 0x%X (%s)", stat);
 }
@@ -191,11 +191,12 @@ void MN3ModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
 	unmn3i_error_message (handler, err_code, tmp);
-  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-  throw MN3_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	throw MN3_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MN3ModuleDevice::timer_timeout()
 {
+	timeout_timer.stop();
 	time_ended = true;
 }

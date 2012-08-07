@@ -43,6 +43,7 @@ enum DIRECTIVE_CODES
 	VYKL_VM4 = 0x2A,
 	MKO_VED_0 = 0x2B,
 	MKO_VED_1 = 0x2C,
+	ZAPROS_0 = 0x38,
 	CBK_RECONFIG = 0xFE
 };
 
@@ -91,6 +92,7 @@ private:
 		directives["VYKL_ВМ4"]	 = DIRECTIVE_PAIR(VYKL_VM4, 30000);
 		directives["MKO_VED_0"]	 = DIRECTIVE_PAIR(MKO_VED_0, 30000);
 		directives["MKO_VED_1"]	 = DIRECTIVE_PAIR(MKO_VED_1, 30000);
+		directives["ZAPROS_0"]   = DIRECTIVE_PAIR(ZAPROS_0, 36000);
 		directives["CBK_RECONFIG"]	 = DIRECTIVE_PAIR(CBK_RECONFIG, 5000);
 
 		QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);

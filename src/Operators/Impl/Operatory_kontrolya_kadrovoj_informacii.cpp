@@ -1,7 +1,7 @@
 #include "application.h"
 #include <tuple>
 
-int MApplication::POKAZAT_KADR_impl(unsigned int N, unsigned int ST, unsigned int B)
+int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 {
 	int res = SUCCESS;
 	try
@@ -76,7 +76,7 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 		int psp_len = mkprm_dev->configPSP(cur_vals.mask_len, cur_vals.feedback, cur_vals.inv_state, cur_vals.sync_state); 
 		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 		if(psp_len != (par_rez[1] * 8))
-			throw std::exception("Ошибка входных данных");
+			throw std::exception(QString("Ошибка входных данных(длина ПСП расчетная %1 по эталону %2)").arg(psp_len).arg(par_rez[1] * 8).toLocal8Bit());
 
 		mkprm_dev->configLevels(cur_vals.sync_lvl, cur_vals.adjust_lvl_start, cur_vals.adjust_lvl_str);
 	}

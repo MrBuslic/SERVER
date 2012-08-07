@@ -178,7 +178,7 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 			changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
 			kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
 
-			SErrorLog::Instance().writeln(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(currents.at(0).toDouble()*100).arg(currents.at(1).toDouble()*100).arg(currents.at(2).toDouble()*100));
+			toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(currents.at(0).toDouble()*100).arg(currents.at(1).toDouble()*100).arg(currents.at(2).toDouble()*100));
 
 			//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
 			//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
@@ -262,7 +262,45 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MNK, int MK1, int MK2){return NOT_IMPLEMENTED;}/**
+int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MNK, int MK1, int MK2)
+{
+	KP50Module& kp50_handler = getModuleReference<KP50Module>();
+	if ((*kp50_handler)->check_allchan_state(true) != 0)
+		LogAndReturn("Выполнение прекращено, включены шины питания");
+	bool res = true;
+	static QList <int> tmp_list = QList<int>() << 101 << 102 << 103 << 104 << 105 << 106;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+
+	(*is4_handler)->prepare_for_r_is();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
+	int SIZ;
+	for (int i =0; i<tmp_list.count(); i++)
+	{
+		if (i < 2)
+			SIZ = MNK;
+		else
+			if (i <4)
+				SIZ = MK1;
+			else
+				SIZ = MK2;
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		{
+			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(110/*корпус БКУПИ*/);
+	return res;
+}
+/**
  * \brief Оператор контроля замыкания шин питания БКУПИ на корпус БКУПИ
 
  *

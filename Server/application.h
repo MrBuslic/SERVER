@@ -629,7 +629,7 @@ public slots:
 	int KONTROL_DTK(int N);
 	int KONTROL_KFK(int N, int M);
 	int KONTROL_SHI(int N, QString IMYA);
-	int POKAZAT_KADR(unsigned int N, unsigned int ST, unsigned int B);
+	int POKAZAT_KADR(int N, int ST, int B);
 
 #ifdef SECOND_SERVER
 	public slots:

@@ -1125,7 +1125,16 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 
 int MApplication::KONTROL_ZAPROS0_impl(int T) 
 {
-	return int_KONTROL_ZAPROS(T, QVariantList() << 0,  QVariantList());
+	if ((T<=10) || (T>36000))
+	{
+		toProtocol("Неверный диапазон Т");
+		return ARGUMENT_ERROR;
+	}
+	auto& omni_handler = getModuleReference<OMNIBUSModule>();
+	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << 0x0A0A);
+	//QVariantList tmp_list = (*omni_handler)->get
+	//toProtocol(QString)
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_ZAPROS5_impl(int T)
@@ -2105,7 +2114,6 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 
 	(*is4_handler)->prepare_for_r_is();
 	(*vvk_handler)->config_r();
-	(*vvk_handler)->switch_all_chan_off();
 	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
 	for (int i =0; i<tmp_list.count(); i++)
 	{
@@ -2121,9 +2129,9 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 		(*vvk_handler)->switch_chan_off(tmp_list.at(i));
 	}
 	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(110/*корпус БКУПИ*/);
 	(*is4_handler)->prepare_for_r();
 	(*vvk_handler)->config_r();
-	(*vvk_handler)->switch_all_chan_off();
 
 	for (int i =0; i<tmp_list.count(); i+=2)
 	{
