@@ -141,6 +141,8 @@ void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& k
 	int tmp_plus_timeout = 0;
 	if (konf.count() > 1)
 		tmp_plus_timeout = konf.at(1).toInt();
+	if (IMYA == "ZAPROS_0")
+		tmp_plus_timeout*1000;
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 

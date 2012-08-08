@@ -949,8 +949,9 @@ int MApplication::check_arr(QList<int> arr)
 		double tmp = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
+		slovo = slovo << 1;
 		if ((tmp > 0) && (tmp <= 500))
-			slovo += 1 << (tmp_size - 1 - i);
+			slovo += 1;
 		(*vvk_handler)->switch_chan_off(EI, arr.at(i));
 	}
 	SErrorLog::Instance().writeln("///////////////////////");
@@ -1131,8 +1132,14 @@ int MApplication::KONTROL_ZAPROS0_impl(int T)
 	}
 	auto& omni_handler = getModuleReference<OMNIBUSModule>();
 	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << 0x0A0A);
-	//QVariantList tmp_list = (*omni_handler)->get
-	//toProtocol(QString)
+	QVariantList tmp_list = (*omni_handler)->Data_Received();
+	if (tmp_list.count() < 3)
+		LogAndReturn("Принято меньше 3-х слов");
+	if ((tmp_list[1].toInt() !=0) || (tmp_list[2].toInt() !=0))
+	{
+		toProtocol(QString("Обработано запросов0 - %1, лишних прерываний - %2, порпущенных прерываний - %3").arg(tmp_list[0].toInt()).arg(tmp_list[1].toInt()).arg(tmp_list[2].toInt()));
+		return LOGIC_ERROR;
+	}
 	return SUCCESS;
 }
 

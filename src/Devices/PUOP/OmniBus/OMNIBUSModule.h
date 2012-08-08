@@ -92,7 +92,7 @@ private:
 		directives["VYKL_ВМ4"]	 = DIRECTIVE_PAIR(VYKL_VM4, 30000);
 		directives["MKO_VED_0"]	 = DIRECTIVE_PAIR(MKO_VED_0, 30000);
 		directives["MKO_VED_1"]	 = DIRECTIVE_PAIR(MKO_VED_1, 30000);
-		directives["ZAPROS_0"]   = DIRECTIVE_PAIR(ZAPROS_0, 36000);
+		directives["ZAPROS_0"]   = DIRECTIVE_PAIR(ZAPROS_0, 2000);
 		directives["CBK_RECONFIG"]	 = DIRECTIVE_PAIR(CBK_RECONFIG, 5000);
 
 		QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);

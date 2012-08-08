@@ -35,6 +35,16 @@ OMNI_Controller::OMNI_Controller(OMNIBUS_INTERFACE* omni_interface, CHANNELS cha
 	commands[BLOCK_Nth_TRANSMITTER].first	= false;
 	commands[DEBLOCK_Nth_TRANSMITTER].first = false;
 
+	error_names["ЧЕТНОСТЬ"] = ERRDEF1553_PAR;
+	error_names["ЧИСЛО_СЛОВ_АБС"] = ERRDEF1553_CNTWRDABS;
+	error_names["ЧИСЛО_СЛОВ_ОТН"] = ERRDEF1553_CNTWRDREL;
+	error_names["ЧИСЛО_БИТ"] = ERRDEF1553_CNTBIT;
+	error_names["МАНЧЕСТЕР_1"] = ERRDEF1553_MAN1;
+	error_names["МАНЧЕСТЕР_2"] = ERRDEF1553_MAN2;
+	error_names["ИНВ_СИНХР"] = ERRDEF1553_SYNC;
+	error_names["ПАУЗА"] = ERRDEF1553_GAP;
+	error_names["ПЕРЕСЕЧЕНИЕ_1"] = ERRDEF1553_ZEROX1;
+	error_names["ПЕРЕСЕЧЕНИЕ_2"] = ERRDEF1553_ZEROX2;
 }
 OMNI_Controller::~OMNI_Controller()
 {
