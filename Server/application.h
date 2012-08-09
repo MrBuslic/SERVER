@@ -643,7 +643,7 @@ public slots:
 	int KONTROL_PIROPATRONOV(int SPP, int SIZ);
 	/////////////////операторы управления питанием бкупи//////////////////
 
-	int VKLYUCHIT_IBP(double NAPRYAZHENIE);
+	int VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30);
 	int OTKL_IBP();
 	int PODAT_BS_BKUPI(QVariantList SH1);
 	int SNYAT_BS_BKUPI(QVariantList SH1);

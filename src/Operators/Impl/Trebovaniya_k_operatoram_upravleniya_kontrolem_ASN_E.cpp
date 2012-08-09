@@ -13,7 +13,7 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 			break;
 		case 101://подать питание
 		{
-			VKLYUCHIT_IBP(27.0);
+			VKLYUCHIT_IBP(27.0, 0);
 			PODAT_BS_BKUPI(QVariantList() << "ВСЕ");
 			break;
 		}

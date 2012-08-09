@@ -7,21 +7,28 @@
 \param НАПРЯЖЕНИЕ - напряжение на источнике по включению в вольтах;  
 
  */
-int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE)
+int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30)
 {
 	try
 	{
 		PSModule& ps = getModuleReference<PSModule>();
 		ps.switchDevice("ИП Sorensen XTR 40-21");
-		if (ps.PS_IS_ON())
-		{
-			toProtocol("ИБП уже включен");
-			return SUCCESS;
-		}
-		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
+		double tmp_u;
+		if (!PRIZNAK_VYKLYUCHENIYA_KP100_30)
+			if (ps.PS_IS_ON())
+			{
+				tmp_u = ps.PS_GET_VOLT();
+				if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
+				{
+					toProtocol("ИБП уже включен");
+					return SUCCESS;
+				}
+			}
+		else
+			SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 		ps.PS_SET_VOLT(NAPRYAZHENIE);
 		ps.PS_ON();
-		double tmp_u;
+		
 		for (int i = 0; i< 10; i++)
 		{
 			Sleep(500);

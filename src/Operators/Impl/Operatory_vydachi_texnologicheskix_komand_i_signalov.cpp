@@ -225,17 +225,15 @@ int MApplication::VKLYUCHIT_RBSH_14R733_impl()
 		ps_handler.switchDevice("ИП Agilent N6700");
 		if (!ps_handler.PS_IS_ON())
 		{
-			ps_handler.PS_ON();
 			lka_handler.switchDevice("ЛКА 14Р732");
 			(*lka_handler)->power_off();
 			lka_handler.switchDevice("ЛКА 14Р733");
 			(*lka_handler)->power_off();
 			getModuleReference<STUFFModule>().rbsh_off();
-
+			ps_handler.PS_ON();
 			if (ps_handler.PS_GET_VOLT() > 25.5)
 				if (!ask_user("Напряжение на НИ не соответствует норме. Проводить включение РБШ?"))
 					return LOGIC_ERROR;
-
 		}
 		getModuleReference<STUFFModule>().rbsh_on();
 	}

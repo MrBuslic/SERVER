@@ -1003,7 +1003,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 			toProtocol(QString("СЛОВО2 не равно ЭТАЛОН2: %1 %2").arg(second_res).arg(ETALON2));
 			for (int i = 0; i< 16; i++)
 				if ((second_res & (2 << i)) != (ETALON2 & (2 << i)))
-					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(15-i, "не используется")));
+					toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
 			res = false;
 		}
 		(*vvk_handler)->switch_chan_off(SUM, 10);
@@ -1137,7 +1137,7 @@ int MApplication::KONTROL_ZAPROS0_impl(int T)
 		LogAndReturn("Принято меньше 3-х слов");
 	if ((tmp_list[1].toInt() !=0) || (tmp_list[2].toInt() !=0))
 	{
-		toProtocol(QString("Обработано запросов0 - %1, лишних прерываний - %2, порпущенных прерываний - %3").arg(tmp_list[0].toInt()).arg(tmp_list[1].toInt()).arg(tmp_list[2].toInt()));
+		toProtocol(QString("Обработано запросов0 - %1, лишних прерываний - %2, пропущенных прерываний - %3").arg(tmp_list[0].toInt()).arg(tmp_list[1].toInt()).arg(tmp_list[2].toInt()));
 		return LOGIC_ERROR;
 	}
 	return SUCCESS;
