@@ -78,16 +78,13 @@ bool KP50ModuleDevice::get_chan_state(KP50_CHANNELS n)
 	ViUInt16 err_code;
 	ViUInt16 warn_code;
 	unsigned int res = unkp50_channel_state_Q(handler, n, &err_code, &warn_code);
-	
-	if(err_code == (err_code_mask))
+	if (res)
+		get_error(n, res);
+	if((err_code & err_code_mask) != 0)
+	{
 		return true;
-	if(err_code == 0)
-		return false;
-
-	get_error(n, err_code);
-	
-
-	return true;
+	}
+	return false;
 }
 
 int KP50ModuleDevice::get_status(KP50_CHANNELS n, std::string& msg)
