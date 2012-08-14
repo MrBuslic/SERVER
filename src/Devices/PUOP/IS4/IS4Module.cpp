@@ -112,7 +112,7 @@ void IS4ModuleDevice::prepare_for_r_is()
 
 void IS4ModuleDevice::prepare_for_r()
 {
-	int err = unis4_SetTypeProcess(handler, IS4_MeasResCirc);
+	int err = unis4_SetTypeProcess(handler, IS4_MeasRes2W);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
 	err = unis4_RangeMeas(handler, 3/*1кОм*/);
@@ -126,26 +126,11 @@ void IS4ModuleDevice::prepare_for_r()
 	if(err)
 		format_message("модуль ИС4: Ошибка отключения автоподстройки 0x%X (%s)", err);
 
-	err = unis4_CurrT_FCurrDC(handler, 1, 0.01);
-	if(err)
-		format_message("модуль ИС4: Ошибка установки силы проверочного тока 0x%X (%s)", err);
-
-	err = unis4_VoltLimit(handler, 10);
-	if(err)
-		format_message("модуль ИС4: Ошибка установки ограничивающего напряжения 0x%X (%s)", err);
-
 	err = unis4_StartCalibr(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка запуска автоподстройки нуля 0x%X (%s)", err);
 	if(!wait_ready(50))
 		throw std::exception("занят после автоподстройки");
-
-	err = unis4_IncludeCurr(handler);
-	if(err)
-		format_message("модуль ИС4: Ошибка включения тока 0x%X (%s)", err);
-
-	if(!wait_ready())
-		throw std::exception("занят после включения тока");
 }
 
 double IS4ModuleDevice::get_value()
