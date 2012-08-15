@@ -361,23 +361,21 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 		format_message("Мезонин КПРМ: Ошибка выделения памяти носителю %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const BYTE* data, QStringList& msg)
+void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, const BYTE* data, QStringList& msg)
 {
 	receive_frames_count = 0;
 	receive_frames.clear();
-	readFrames(size, N, 0, data, msg);
+	readFrames(size, N, str_count, bytes_in_str, 0, data, msg);
 }
 
-void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg)
-{
-	const QList<int> par_rez = Get_PAR_REZH();
-	
+void MKPRMModuleDevice::readFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, int frame_start, const BYTE* data, QStringList& msg)
+{	
 	for(frame_start; frame_start < size - 1; ++frame_start)
 	{
 		if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
 			break;
 	}
-	if((frame_start +  par_rez[0] * (par_rez[1] + 3)) > size)
+	if((frame_start +  str_count * (bytes_in_str + 3)) > size)
 		return msg.push_back(QString("Неожиданный конец массива. Принято %1 достоверных кадров из N%2").arg(receive_frames_count).arg(N));
 
 	if(frame_start >= (size - 1))
@@ -390,30 +388,30 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_star
 		bool lost_frames = false;
 		int str_start = frame_start;
 
-		for(int str_n = 0; str_n < par_rez[0] - 1; ++str_n)
+		for(int str_n = 0; str_n < str_count - 1; ++str_n)
 		{
-			if((data[str_start + par_rez[1] + 2] == 0xFF) && (data[str_start + par_rez[1] + 3] == 0xFF))
+			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
 			{
 				msg.push_back(QString("Неожиданное начало кадра на %1 строке").arg(str_n + 2));
-				frame_start += par_rez[1] + 2;
+				frame_start += bytes_in_str + 2;
 				lost_frames = true;
 				break;
 			}	
-			str_start += par_rez[1] + 2;
+			str_start += bytes_in_str + 2;
 		}
 
 		if(!lost_frames)
 		{
-			if((data[str_start + par_rez[1] + 2] == 0xFF) && (data[str_start + par_rez[1] + 3] == 0xFF))
+			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
 			{
 				++receive_frames_count;
 
 				/////////Добавление_в_массив3//////
 				QList<QList<BYTE> > n_frame;
-				for(int j = 0; j < par_rez[0]; ++j)
+				for(int j = 0; j < str_count; ++j)
 				{
 					QList<BYTE> n_str;
-					for(int k = 0; k < par_rez[1]; ++k)
+					for(int k = 0; k < bytes_in_str; ++k)
 						n_str.push_back(data[frame_start++]);
 
 					frame_start += 2;
@@ -421,12 +419,12 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_star
 				}
 				receive_frames.push_back(n_frame);
 				////////////////////////////////////
-				frame_start = str_start + par_rez[1] + 2;
+				frame_start = str_start + bytes_in_str + 2;
 			}
 			else
 			{
 				msg.push_back("Не найден импульс начала нового кадра!");
-				frame_start = str_start + par_rez[1] + 2;
+				frame_start = str_start + bytes_in_str + 2;
 			
 				need_recurse = true;
 				break;
@@ -434,7 +432,7 @@ void MKPRMModuleDevice::readFrames(const int& size, const int& N, int frame_star
 		}
 	}
 	if(need_recurse)
-		readFrames(size, N, frame_start, data, msg);
+		readFrames(size, N, str_count, bytes_in_str, frame_start, data, msg);
 }
 
 void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)

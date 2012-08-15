@@ -630,6 +630,8 @@ public slots:
 	int KONTROL_KFK(int N, int M);
 	int KONTROL_SHI(int N, QString IMYA);
 	int POKAZAT_KADR(int N, int ST, int B);
+	int TEST_PRINYAT_VCH_PI15(int N);
+	int TEST_PRINYAT_I_POKAZAT_KADR(int N, int ST, int B);
 
 #ifdef SECOND_SERVER
 	public slots:

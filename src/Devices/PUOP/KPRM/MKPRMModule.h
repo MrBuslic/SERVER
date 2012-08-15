@@ -200,10 +200,12 @@ public:
 	*	Формат массива массив[номер кадра][номер строки][номер байта] = значение байта
 	*	\param size - размер приемного буфера
 	*	\param N - количество принятых кадров
+	*	\param str_count - количество строк в кадре
+	*	\param bytes_in_str - количество байт в строке
 	*	\param data - массив данных
 	*	\param msg - строка с сообщениями об ошибках
 	*/
-	void convertDataToFrames(const int& size, const int& N, const BYTE* data, QStringList& msg);
+	void convertDataToFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, const BYTE* data, QStringList& msg);
 	/*
 	*	\brief Возвращает количество принятых кадров
 	*	\return Количество принятых кадров
@@ -278,11 +280,13 @@ private:
 	*	Формат массива массив[номер кадра][номер строки][номер байта] = значение байта
 	*	\param size - размер приемного буфера
 	*	\param N - количество принятых кадров
+	*	\param str_count - количество строк в кадре
+	*	\param bytes_in_str - количество байт в строке
 	*	\param frame_start - номер кадра
 	*	\param data - массив данных
 	*	\param msg - строка с сообщениями об ошибках
 	*/
-	void readFrames(const int& size, const int& N, int frame_start, const BYTE* data, QStringList& msg);
+	void readFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, int frame_start, const BYTE* data, QStringList& msg);
 	///Массив принятых кадров
 	vectx3 receive_frames;
 	///Флаг успешности преобразования принятой последовательности данных в массив кадров
