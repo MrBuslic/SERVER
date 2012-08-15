@@ -660,7 +660,7 @@ public slots:
 	int VKLYUCHIT_IMIT_POMEX(int CHAST, double AMP, QString FORMA); 
 	int OTKLYUCHIT_IMIT_POMEX(); 
 	int PODAT_BS_UKP_LKA05(int KOD); 
-	int SNYAT_BS_UKP_LKA05();						  
+	int SNYAT_BS_UKP_LKA05();
 
 	
 	int VKLYUCHIT_STANDART();

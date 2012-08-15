@@ -406,8 +406,91 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 	}
 	return 0;
 }
-int MApplication::CHTENIE_OKA_MBK07_impl() {return LOGIC_ERROR;}
-int MApplication::KONTROL_OKA_MBK07_impl(QString PAR) {return LOGIC_ERROR;}
+
+//std::tuple<int, int> MApplication::Get_OKA_MBK07()
+//{
+//
+//}
+
+int MApplication::CHTENIE_OKA_MBK07_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	bool tpo_flag = (*omni)->hasTPOConnected();
+	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
+
+	int osVal = get_OS();
+	if (osVal & 0xFEFF != 3800)
+		return LogAndReturn("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
+
+	QVariantList reply = QueryMKOBuf();
+	if (reply.length() < 2)
+		return LogAndReturn("Короткий ответ МБК07", LOGIC_ERROR);
+
+	int reply_w0 = reply[0].toInt() & 0x0FFF, reply_w1 = reply[1].toInt() & 0x0FFF;
+	toProtocol(QString("ОКА МБК07: 0х%1, 0х%2")\
+		.arg(reply_w0, 0, 16)
+		.arg(reply_w1, 0, 16));
+
+	return SUCCESS;
+}
+int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	bool tpo_flag = (*omni)->hasTPOConnected();
+	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
+
+	int osVal = get_OS();
+	if (osVal & 0xFEFF != 3800)
+		return LogAndReturn("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
+
+	QVariantList reply = QueryMKOBuf();
+	if (reply.length() < 2)
+		return LogAndReturn("Короткий ответ МБК07", LOGIC_ERROR);
+
+	int reply_w0 = reply[0].toInt() & 0x0FFF, reply_w1 = reply[1].toInt() & 0x0FFF;
+
+	// Определение контролируемых значений
+	enum controlMode
+	{
+		Pow_1    = (1<<0),
+		Pow_2    = (1<<1),
+		Pow_Both = Pow_1 | Pow_2
+	};
+
+	static std::map<QString, controlMode> modeMap = boost::assign::map_list_of\
+		("контроль_07Мщ1ОКА", Pow_1)
+		("контроль_07Мщ2ОКА", Pow_2)
+		("контроль_07Мщ1ОКАи07Мщ2ОКА", Pow_Both);
+
+	auto modePar = modeMap.find(PAR);
+	if (modePar == modeMap.end())
+		return LogAndReturn(QString("Неверное название режима %1").arg(PAR), ARGUMENT_ERROR);
+	controlMode mode = modePar->second;
+
+	// Расчёт цены деления
+	const double MAX_OKA = 5.004, MIN_OKA = 0.504;
+	static double measurementTick = MAX_OKA / static_cast<double>(1 << 12 - 1);
+
+	double Pow_FSMU = reply_w0 * measurementTick, Pow_FSVU = reply_w1 * measurementTick;
+
+	// ...
+	bool errFlag = false;
+	auto checkFn = [&](double val){ return ((val > MIN_OKA) && (val < MAX_OKA)); } ;
+	if ((mode & Pow_1) && (!checkFn(Pow_FSMU)))
+	{
+		toProtocol(QString("Значение мощности ФСМУ НЕ НОРМА: %1").arg(Pow_FSMU));
+		errFlag = true;
+	}
+
+	if ((mode & Pow_2) && (!checkFn(Pow_FSVU)))
+	{
+		toProtocol(QString("Значение мощности ФСВУ НЕ НОРМА: %1").arg(Pow_FSMU));
+		errFlag = true;
+	}
+
+	return errFlag ? LOGIC_ERROR : SUCCESS;
+}
+
 int MApplication::KONTROL_OKA_BECH_E_impl()
 {
 	bool okFlag = true;
@@ -418,6 +501,10 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		omni.ExecuteFromList("ОКБЭЧ-05", QVariantList(), tpo_flag);
 
 		Sleep(100); //todo FIXME
+		int osVal = get_OS();
+		if (osVal & 0xFEFF != 0x2800)
+			return LogAndReturn("Неожидаемое ОС при чтении ОКА БЭЧ", LOGIC_ERROR);
+
 		QVariantList reply = QueryMKOBuf();
 		if (reply.length() < 8)
 			return LogAndReturn("Неожиданная длина ответной посылки", LOGIC_ERROR);
@@ -427,12 +514,12 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 			short replyWord = static_cast<short>(reply[i].toInt());
 			if (replyWord & 0x8000)
 			{
-				toLog(QString("Неисправность АЦП №%i").arg(i-4));
+				toLog(QString("Неисправность АЦП №%1").arg(i-4));
 				okFlag = false;
 			}
 			if (replyWord & 0x3800)
 			{
-				toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%i").arg(i));
+				toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%1").arg(i));
 				okFlag = false;
 			}
 		};
