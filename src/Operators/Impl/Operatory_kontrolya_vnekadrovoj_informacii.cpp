@@ -1284,7 +1284,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 				return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
 			int sd2 = data[1].toInt();
-			if ((sd2 & 0x2) == 0)
+			if ((sd2 & 0x1) == 0)
 			{
 				if (getTimeStamp() > intLoopStart + internalLoopTime)
 				{
@@ -1333,7 +1333,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	else if (!SM.compare("минус"))
 		signMod = -1;
 	else if (!SM.compare("без_знака"))
-		signMod = 1;
+		signMod = 0;
 
 	if ((T <= 10) || (T > 50000) || (DOP <= 0) || (DOP > 135000000) || (signMod == 0))
 		return LogAndReturn("Неверные аргументы", ARGUMENT_ERROR);
@@ -1383,7 +1383,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 				return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
 			int sd2 = data[1].toInt();
-			if ((sd2 & 1) == 0)
+			if ((sd2 & 0x2) == 0)
 			{
 				if (getTimeStamp() > intLoopStart + internalLoopTime)
 					return LogAndReturn("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR);
@@ -1408,6 +1408,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	};
 
 	// чтение выполнено, обсчитываем
+  bool errFlag = false;
 	for (int i = 0; i < measureHistory.size() - 1; ++i) // п. 13, итерация по парам
 	{
 		auto measure1 = measureHistory.at(i);
@@ -1419,29 +1420,35 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		if (msecDelta <= 6000)
 		{
 			if ( abs(codeDelta - 208640 * signMod) > DOP ) //FIXME	- "вычесть из разности 208640*СМ"
-				return LogAndReturn(QString("Значения таймера: %1, %2; коды расхождения: %3, %4, разность")\
-          .arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
-          .arg(std::get<0>(measure1)).arg(std::get<0>(measure2))\
-          .arg(msecDelta),
-          LOGIC_ERROR);
+			{
+				toProtocol(QString("Значения таймера: %1, %2; коды расхождения: %3, %4, разность %5")\
+					.arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
+					.arg(std::get<0>(measure1)).arg(std::get<0>(measure2))\
+					.arg(msecDelta));
+				errFlag = true;
+			}
 		}
 		else if ((msecDelta > 6000) && (msecDelta < 10000))
 		{
 			if ( abs(codeDelta - 2 * 208640 * signMod) > 2 * DOP ) //FIXME	- "вычесть из разности 208640*СМ"
-				return LogAndReturn(QString("Пропущено одно измерение") + \
-          QString("Значения таймера: %1, %2; коды расхождения: %3, %4, разность")\
-          .arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
-          .arg(std::get<0>(measure1)).arg(std::get<0>(measure2))\
-          .arg(msecDelta),
-          LOGIC_ERROR);
+			{
+				toProtocol(QString("Пропущено одно измерение") + \
+					QString("Значения таймера: %1, %2; коды расхождения: %3, %4, разность %5")\
+					.arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
+					.arg(std::get<0>(measure1)).arg(std::get<0>(measure2))\
+					.arg(msecDelta));
+				errFlag = true;
+			}
 		}
 		else if (msecDelta >= 10000)
 		{
-			return LogAndReturn(QString("Пропущено более одного измерения кода расхождения.") +  \
-        QString("Значения таймера: %1, %2")\
-        .arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
-        .arg(msecDelta),
-				LOGIC_ERROR);
+			{
+				toProtocol(QString("Пропущено более одного измерения кода расхождения.") +	\
+					QString("Значения таймера: %1, %2")\
+					.arg(std::get<1>(measure1)).arg(std::get<1>(measure2))\
+					.arg(msecDelta));
+				errFlag = true;
+			}
 		}
 		else
 		{
@@ -1449,7 +1456,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		};
 	};
 
-	return SUCCESS;
+	return errFlag ? LOGIC_ERROR : SUCCESS;
 }
 
 int MApplication::KONTROL_OS_impl(int ZNACHENIE)
