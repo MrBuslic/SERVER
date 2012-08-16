@@ -1320,7 +1320,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 	double deltaToCompare = (*minmax.second - *minmax.first) / 2;
 	assert(deltaToCompare > 0);
 	if (deltaToCompare > (DOP * 1E-6)) 
-		return LogAndReturn(QString("Расхождение шкал: доп=%1, полуразность=%2").arg(DOP).arg(deltaToCompare), LOGIC_ERROR);
+		return LogAndReturn(QString("Расхождение шкал: доп=%1 мкс, полуразность=%2").arg(DOP * 1E-6).arg(deltaToCompare), LOGIC_ERROR);
 
 	return SUCCESS;
 }
