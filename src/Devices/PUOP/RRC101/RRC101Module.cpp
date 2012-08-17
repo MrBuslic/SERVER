@@ -6,10 +6,6 @@
 #include "Settings.h"
 #include "serial_port/sport.h"
 
-static SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
-
-const QString rrc_port = config.GetString("rrc_port", "COM3");
-
 bool RRC101ModuleDevice::Initialize()
 {
 	if (!m_pPort->OpenPort())
@@ -169,6 +165,7 @@ bool RRC101Module::selfTest(const QString& device)
 RRC101Module::RRC101Module()
 {
 #ifdef SECOND_SERVER
-	AddDevice<RRC101ModuleDevice>("Компаратор Ч7-1014", rrc_port.toLocal8Bit());
+	AddDevice<RRC101ModuleDevice>("Компаратор Ч7-1014", 
+		SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("rrc_port", "COM3").toLocal8Bit());
 #endif
 }
