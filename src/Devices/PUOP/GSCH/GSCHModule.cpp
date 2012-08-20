@@ -89,11 +89,16 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 				}
 			}
 		}
+		if (symbols = 0)
+		{
+			SSignalClass::Instance().toLog("Нет регистрируемых сигналов");
+			return false;
+		}
 	}
 	if(full_ctrl)
 		res  = (StatCtrl(arr.get()) == 5);
 	else
-		res = !std::find_if(arr.get(), arr.get() + (tick_count * 4 * 4), [](BYTE val){return (val != 0x1);});
+		res = (std::find_if(arr.get(), arr.get() + (tick_count/8), [](BYTE val){return (val != 0xFF);}) != (arr.get() + (tick_count/8)));
 
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
 	ols()->set_channels(upi_group);

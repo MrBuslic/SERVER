@@ -2046,7 +2046,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 			toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
 			//////////////////////////////////////////////////////////////////////////////////////////////////
 			////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
-			if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
+			if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
 			{
 				res = LOGIC_ERROR; 
 				toProtocol("Ошибка выдачи команды СПО УПИ.");
@@ -2131,7 +2131,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 			toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
 			//////////////////////////////////////////////////////////////////////////////////////////////////
 			////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
-			if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x1C00) != SUCCESS)
+			if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
 			{
 				res = LOGIC_ERROR; 
 				toProtocol("Ошибка выдачи команды СПО УПИ.");
@@ -2154,6 +2154,12 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 				}
 			}
 		}
+		//////////////////////////////////////////////////////////////////////////////////////////////////
+		//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
+		if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 1 << 0 ) ) != SUCCESS)
+			throw std::logic_error("Ошибка отмены блокировки");
+
+		toProtocol("Разблокировка каналов ГСЧ НОРМА");
 	}
 	catch(std::logic_error& err)
 	{
