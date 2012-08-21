@@ -398,6 +398,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 			toProtocol("несоответствие каналу входов");
 			return LOGIC_ERROR;
 		}
+		IMYA = wd & 0x3FF;
 	}
 	catch(std::exception& err)
 	{
