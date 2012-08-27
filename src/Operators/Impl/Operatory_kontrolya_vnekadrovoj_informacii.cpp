@@ -1328,7 +1328,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 
 int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP) 
 {
-	int signMod = 0;
+	int signMod = 2;
 	if (!SM.compare("плюс"))
 		signMod = 1;
 	else if (!SM.compare("минус"))
@@ -1336,7 +1336,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	else if (!SM.compare("без_знака"))
 		signMod = 0;
 
-	if ((T <= 10) || (T > 50000) || (DOP <= 0) || (DOP > 135000000) || (signMod == 0))
+	if ((T <= 10) || (T > 50000) || (DOP <= 0) || (DOP > 135000000) || (signMod == 2))
 		return LogAndReturn("Неверные аргументы", ARGUMENT_ERROR);
 
 	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
