@@ -17,10 +17,15 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 
 bool OMNIBUSModuleDevice::self_test()
 {
+	bool _flag1 = (getDefaultAbonent(CHANNEL_1) != NULL);
+	bool _flag2 = (getDefaultAbonent(CHANNEL_1) != NULL);
 	bool res = OMNIBUS_INTERFACE::self_test();
 	clear_objects();
 	clear_default_listeners();
-	addDefaultAbonent();
+	if (_flag1)
+		addDefaultAbonent(CHANNEL_1);
+	if (_flag2)
+		addDefaultAbonent(CHANNEL_2);
 
 	return res;
 }
@@ -147,131 +152,6 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 	return res;
 }
 
-bool OMNIBUSModuleDevice::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
-{
-	//todo Разобрать этот трэш и угар
-	val.clear();
-
-	OMNI_Abonent* abonent = getDefaultAbonent(chan);
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-
-	if(SDN)
-	{
-		boost::scoped_array<unsigned short> words_to_sendb(new unsigned short[SDN->size()]);
-		for (int i=0; i < SDN->size();i++)
-			words_to_sendb[i] = (*SDN)[i].toInt();
-
-		if (!SDN->isEmpty())
-			command[7] = CalcCrc16(words_to_sendb.get(), 2*SDN->size());
-
-		abonent->send_data_async(COMMAND_PARAMS, SDN->size(), words_to_sendb.get()); //подготовка
-	}
-
-	command[6] = CalcCrc16(command, 6*sizeof(command[0]));
-
-	abonent->send_data_async(COMMAND_OUT,8, command); //подготовка
-
-	abonent->clear_msg_list(RESPONSE);
-	abonent->clear_msg_list(RESPONSE_DATA);
-	abonent->clear_msg_list(DYN_STOP);
-	abonent->clear_msg_list(DYN_DATA);
-	getDefaultListener<Verifyer>(RESPONSE)->clearAll();
-	getDefaultListener<Verifyer>(DYN_STOP)->clearAll();
-	
-	SFOIModule::Instance().CBK_interupt();
-
-	if (waiting_messages)
-	{
-		time_ended = false;
-
-		QTimer resp_timeout;
-		connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-		resp_timeout.start(wait_time);
-		PORTS verifyer_port;
-		PORTS receiver_port;
-		
-		std::vector<int> tmp_ports;
-		tmp_ports.push_back(RESPONSE);
-		tmp_ports.push_back(DYN_STOP);
-		
-		while( !getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng() && !getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
-		{
-			abonent->read_data(tmp_ports);
-			QApplication::processEvents();
-
-			if(time_ended)
-			{
-				resp_timeout.stop();
-				QString cmd_words = "";
-				QString data_words = "";
-				for(int i = 0; i < 8; ++i)
-					cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
-				cmd_words.chop(1);
-
-				if(SDN)
-				{
-					for (int i=0; i < SDN->size();i++)
-						data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
-					data_words.chop(1);
-				}
-
-				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
-																																  .arg(data_words)
-																																  .arg(wait_time).toStdString().c_str());
-			}
-		}
-		resp_timeout.stop();
-
-		if (getDefaultListener<Verifyer>(RESPONSE)->getGotSmthng())
-		{
-			verifyer_port = RESPONSE;
-			receiver_port = RESPONSE_DATA;
-		}
-		if (getDefaultListener<Verifyer>(DYN_STOP)->getGotSmthng())
-		{
-			verifyer_port = DYN_STOP;
-			receiver_port = DYN_DATA;
-		}
-
-		boost::shared_ptr<Verifyer> ver = getDefaultListener<Verifyer>(verifyer_port);
-		boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(receiver_port);
-		rec->clear_counter();
-		if(ver->data_expected())
-		{
-			time_ended = false;
-			QTimer data_timeout;
-			connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-			data_timeout.start(4000);
-			while (rec->get_msgs_received() < ver->msgs_expected())
-			{
-				while(abonent->read_data(receiver_port) == false)
-				{
-					QApplication::processEvents();
-
-					if(time_ended)
-						break;
-				}
-				if(time_ended)
-					break;
-			}
-			data_timeout.stop();
-			if (!rec->get_msgs_received())
-				throw std::exception("Данные не получены");
-		}
-
-		op_result = ver->form_error(rec->get_data(), rec->data_crc());
-
-		if(ver->data_expected())
-			val = rec->get_data();
-	}
-	else
-		if (!wait_for_messages(RESPONSE, wait_time, true))
-		{
-			throw std::exception("Были ошибки");
-		}
-	return true;
-}
 
 bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_)
 {
@@ -285,28 +165,6 @@ bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>&
 	for (int i = 0; i < cnt_d; i++)
 		words_d[i] = SDN_[i].toInt();
 	return controller->send_nep(KS, cnt_d, words_d.get());
-}
-bool OMNIBUSModuleDevice::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN)
-{
-	unsigned short res[8];
-	FormCommand(WRITE_AB, adr, sub_adr, SDN.size(), res);
-	return TransferCommand(chan, &SDN, res);
-}
-bool OMNIBUSModuleDevice::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN)
-{
-	unsigned short res[8];
-	FormCommand(READ_AB, adr, sub_adr, SDN[0].toInt(), res);
-	return TransferCommand(chan, NULL, res);
-}
-bool OMNIBUSModuleDevice::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
-{
-	unsigned short res[8];
-	std::fill(res, res+8,0);
-	int tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
-	res[0] = SEND_CMD;
-	res[1] = tmp_cwd;
-	res[2] = target_chan | (reserve_chan << 1);
-	return TransferCommand(chan, &SDN, res);
 }
 
 bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)
@@ -380,20 +238,6 @@ bool OMNIBUSModuleDevice::waitSPO(CHANNELS chan)
 	return cbk_mon->getSpoStarted();
 }
 
-
-int OMNIBUSModuleDevice::FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[])
-{
-	res[0] = cmd | (param   << 8);
-	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | (target_chan << 10) | (reserve_chan << 11));
-	res[2] = 0;
-	res[3] = 0;
-	res[4] = 0;
-	res[5] = 0;
-	res[6] = 0;
-	res[7] = 0;
-
-	return 0;
-}
 
 const QVariantList& OMNIBUSModuleDevice::Data_Received() const
 {

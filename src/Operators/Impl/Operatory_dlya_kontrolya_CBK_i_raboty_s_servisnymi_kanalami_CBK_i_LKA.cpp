@@ -164,10 +164,10 @@ int MApplication::REKONFIG_CBK_impl()
 	try
 	{
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		bool tmp_flag = (*tmp_handler)->get_waiting_messages();
-		(*tmp_handler)->set_waiting_messages(false);
+		bool tmp_flag = tmp_handler.get_waiting_messages();
+		tmp_handler.set_waiting_messages(false);
 		tmp_handler.SendDir(QVariantList() << 0x00FE, QVariantList(), 5000);
-		(*tmp_handler)->set_waiting_messages(tmp_flag);
+		tmp_handler.set_waiting_messages(tmp_flag);
 	}
 	catch(std::exception& err)
 	{

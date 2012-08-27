@@ -47,12 +47,14 @@ enum DIRECTIVE_CODES
 	CBK_RECONFIG = 0xFE
 };
 
-class OMNIBUSModule : public Dereferencer<OMNIBUSModuleDevice>
+class OMNIBUSModule : public QObject, public Dereferencer<OMNIBUSModuleDevice>
 {
+	Q_OBJECT
 	typedef bool (OMNIBUSModuleDevice::*CMD_EXECUTOR)(CHANNELS, int, int, const QList<QVariant>&);
 	typedef bool (OMNIBUSModule::*SELF_EXECUTOR)(CHANNELS, int, int, const QList<QVariant>&);
 
 	typedef QMap<QString, CMD_EXECUTOR> OMNI_COMMAND;
+	typedef QMap<QString, SELF_EXECUTOR> TPO_COMMAND;
 	///код директивы - время ожидания
 	typedef std::pair<DIRECTIVE_CODES, int> DIRECTIVE_PAIR;
 	///имя директивы - параметры
@@ -67,9 +69,9 @@ private:
 		commands["ЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonent;
 		commands["Ф4"]			  = &OMNIBUSModuleDevice::F4Command;
 
-		commands["АБЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonentAsAbonent;
-		commands["АБЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonentAsAbonent;
-		commands["АБФ4"]		  = &OMNIBUSModuleDevice::F4CommandAsAbonent;
+		tpo_commands["АБЗАПАБ"]		  = &OMNIBUSModule::WriteToAbonentAsAbonent;
+		tpo_commands["АБЧТАБ"]		  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
+		tpo_commands["АБФ4"]		  = &OMNIBUSModule::F4CommandAsAbonent;
 
 		directives["PRERYV"]	 = DIRECTIVE_PAIR(PRERYV, 3000);
 		directives["VKL_MBK02"]  = DIRECTIVE_PAIR(VKL_MBK02, 15000);
@@ -111,9 +113,21 @@ private:
 
 private:
 	OMNI_COMMAND commands;
+	TPO_COMMAND tpo_commands;
+	bool waiting_messages;
+	QString op_result;
 	CBK_DIRECTIVE directives;
 	CHANNELS outChannel;
 	commonLib::MonAppl monitor;
+	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
+	bool TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time = 3000);
+	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
+	HANDLE dataReceivedEvent;
+public slots:
+	void dataReceivedSlot(int subaddr)
+	{
+		SetEvent(dataReceivedEvent);
+	}
 public:
 	static QString getNamePrefix()
 	{
@@ -123,6 +137,15 @@ public:
 	const commonLib::MonAppl* get_Monitor() const
 	{
 		return &monitor;
+	}
+
+	void set_waiting_messages(bool _flag)
+	{
+		waiting_messages = _flag;
+	}
+	bool get_waiting_messages()
+	{
+		return waiting_messages;
 	}
 
 	bool selfTest(const QString& device);
@@ -173,7 +196,12 @@ public:
 	 * \param SDN - слова данных
 	 */
 	void SendKsSdTPO(int cmd, const QList<QVariant>& SDN);
-
+	///Запись в абонент через ТПО
+	bool WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN);
+	///Чтение из абонента через ТПО
+	bool ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN_);
+	///Выдача команды Ф4 через ТПО
+	bool F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
 #ifdef TEST_ENV
 	static bool selfTest_res;
 	static bool send_command_res;

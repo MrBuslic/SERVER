@@ -14,21 +14,21 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 		PSModule& ps = getModuleReference<PSModule>();
 		ps.switchDevice("ИП Sorensen XTR 40-21");
 		double tmp_u;
-		if (!PRIZNAK_VYKLYUCHENIYA_KP100_30)
-			if (ps.PS_IS_ON())
+		if (ps.PS_IS_ON())
+		{
+			tmp_u = ps.PS_GET_VOLT();
+			if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
 			{
-				tmp_u = ps.PS_GET_VOLT();
-				if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
-				{
-					toProtocol("ИБП уже включен");
-					return SUCCESS;
-				}
+				toProtocol("ИБП уже включен");
+				return SUCCESS;
 			}
-		else
+		}
+		if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
 			SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 		ps.PS_SET_VOLT(NAPRYAZHENIE);
 		ps.PS_ON();
-		
+		changeStatusFunc("ИБП", "ВКЛЮЧЕН");
+		ps.status["ИБП"] = "ВКЛЮЧЕН";
 		for (int i = 0; i< 10; i++)
 		{
 			Sleep(500);
@@ -66,6 +66,8 @@ int MApplication::OTKL_IBP_impl()
 			toProtocol("ИБП не выключился");
 			return LOGIC_ERROR;
 		}
+		changeStatusFunc("ИБП", "ВЫКЛЮЧЕН");
+		ps.status["ИБП"] = "ВЫКЛЮЧЕН";
 	}
 	catch(std::exception& err)
 	{

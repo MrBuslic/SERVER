@@ -45,6 +45,13 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			retrieved_flag = true;
 			msg_mutex.unlock();
 		}
+		if (tpo_await_flag && (i->get_addr() == 1) && awaited_subadresses.contains(i->get_subaddr()))
+		{
+			msg_mutex.lock();
+			tpo_await_flag = false;
+			msg_mutex.unlock();
+			emit gotSmthng(i->get_subaddr());
+		}
 		//toLog(QString(i->msg.c_str()));
 		QVariantList tmp_list;
 		tmp_list << i->receive << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words);

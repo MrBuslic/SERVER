@@ -148,7 +148,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 #ifndef SECOND_SERVER
 		addModule<CBKModule>();
 		addModule<LKAModule>();
-		connect_to_monitor(addModule<OMNIBUSModule>());
+		addModule<OMNIBUSModule>();
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 #endif
@@ -167,20 +167,15 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	//keepAliveTimer.start();
 }
 
-void MApplication::connect_to_monitor(OMNIBUSModule* omni)
+void MApplication::connect_to_monitor()
 {
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	QString con_str;
 	QString param_str;
 	param_str = m_config.GetString("IP_mon", "192.168.0.11");
 	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 	
-    if (!omni)
-    {
-        toLog("OmniBus не обнаружен");
-        return;
-    };
-
-	while(!omni->Init(con_str))
+	while(!omni.Init(con_str))
 	{
 		int ask_code = 2;
 		emit emitAskReconnect("монитор", ask_code);
@@ -202,9 +197,9 @@ void MApplication::connect_to_monitor(OMNIBUSModule* omni)
 	
 	signalObj = &SSignalClass::Instance();
 	
-	QObject::connect(omni->get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
-	QObject::connect(omni->get_Monitor(), SIGNAL(toLogList(QVariantList)), signalObj, SIGNAL(toLogsList(QVariantList)));
-	connect(this, SIGNAL(timeStamp(QString&)), omni->get_Monitor(), SLOT(timeStamp(QString&)));
+	QObject::connect(omni.get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
+	QObject::connect(omni.get_Monitor(), SIGNAL(toLogList(QVariantList)), signalObj, SIGNAL(toLogsList(QVariantList)));
+	connect(this, SIGNAL(timeStamp(QString&)), omni.get_Monitor(), SLOT(timeStamp(QString&)));
 }
 void MApplication::TestModules(QVariantList modules)
 {

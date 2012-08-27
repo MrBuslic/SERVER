@@ -729,6 +729,9 @@ public slots:
 	{
 		emit keepAlive();
 	}
+	///Соединение с монитором
+	void connect_to_monitor();
+
 signals:
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
@@ -797,9 +800,6 @@ private:
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
     template<int modeCode>
     int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
-
-	///Соединение с монитором
-	void connect_to_monitor(OMNIBUSModule* omni);
 
 	// Оператороподобные методы
 	int OTKL_BKUPI(QString SHINA);

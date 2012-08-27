@@ -29,6 +29,8 @@ public:
 	QVariantList timer_msg_list;
 	bool get_msg_flag;
 	bool retrieved_flag;
+	bool tpo_await_flag;
+	QList<int> awaited_subadresses;
 	OMNI_msg awaited_msg;
 	int awaited_addr;
 	OMNI_msg get_msg;
@@ -50,6 +52,12 @@ public:
 	OMNI_msg getAwaitedMsg()
 	{
 		return awaited_msg;
+	}
+	void setTpoAwaitFlag(bool flag)
+	{
+		msg_mutex.lock();
+		tpo_await_flag = flag;
+		msg_mutex.unlock();
 	}
 	void setRetrievedFlag(bool flag)
 	{
@@ -88,6 +96,7 @@ protected:
 signals:
 	void toLog(QString msg);
 	void toLogList(QVariantList message_list);
+	void gotSmthng(int subaddr);
 public slots:
 	void timer_timeout();
 

@@ -44,9 +44,23 @@ signals:
 	 */
 	void toLog(QString message);
 	void toLogList(QVariantList message_list);
+	void gotSmthng(int subaddr);
 private:
 	bool time_ended;
 public slots:
+	void set_awaited_subadresses(QVariantList subadr_list)
+	{
+		QList<int> tmp_list;
+		for (int i =0; i<subadr_list.count(); i++)
+			tmp_list << subadr_list[i].toInt();
+		SMko_Monitor::Instance().awaited_subadresses = tmp_list;
+		SMko_Monitor::Instance().setTpoAwaitFlag(true);
+	}
+	void clear_awaited_subadresses()
+	{
+		SMko_Monitor::Instance().setTpoAwaitFlag(false);
+		SMko_Monitor::Instance().awaited_subadresses.clear();
+	}
 	void timeStamp(QString& tim_str)
 	{
 		tim_str = SMko_Monitor::Instance().timeStamp();

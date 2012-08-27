@@ -286,12 +286,6 @@ public:
 	bool ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN_);
 	///Непосредственная выдача команды Ф4
 	bool F4Command(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
-	///Запись в абонент через ТПО
-	bool WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN);
-	///Чтение из абонента через ТПО
-	bool ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN_);
-	///Выдача команды Ф4 через ТПО
-	bool F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
 	
 	///Непосредственная выдача команды KS с данными SDN_
 	bool SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_);
@@ -320,15 +314,6 @@ public:
 	void ForceController(CHANNELS chan);
 	void ForceAbonent(CHANNELS chan);
 
-	void set_waiting_messages(bool _flag)
-	{
-		waiting_messages = _flag;
-	}
-	bool get_waiting_messages()
-	{
-		return waiting_messages;
-	}
-
 	bool isOnReserveLine() const
 	{
 		return reserve_chan;
@@ -337,8 +322,9 @@ public:
 
 	CHANNELS getSourceChannel();
 	CHANNELS getSelectedChannel();
+	CHANNELS getTargetChannel();
+	QVariantList val;
 
-	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
 	int get_os();
 	int get_cwd();
 
@@ -370,17 +356,13 @@ public:
 	}
 
 private:
-	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
-	bool TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time = 3000);
-	CHANNELS getTargetChannel();
+	
 	//в случае непосредственной выдачи эти каналы совпадают, но для выдачи через тпо могут отличаться
 	///Установка канала для выдачи информации
 	void setSourceChannel(CHANNELS _chan);
 
 	
 private:
-	QString op_result;
-
 	bool exchange_flag;
 
 	bool reserve_chan;
@@ -389,8 +371,6 @@ private:
 
 	int exchange_OS;
 	int last_cwd;
-
-	bool waiting_messages;
 
 	///целевой канал
 	CHANNELS target_chan;
@@ -405,16 +385,10 @@ private:
 	typedef std::map<int, boost::shared_ptr<Listener> > DLIST;
 	DLIST default_listeners;
 
-	QVariantList val;
-
 	QMutex time_mutex;
 
 	boost::shared_ptr<Waiter> waiter;
-public slots:
-	void timer_timeout()
-	{
-		time_ended = true;
-	}
+
 
 #ifdef TEST_ENV
 public:

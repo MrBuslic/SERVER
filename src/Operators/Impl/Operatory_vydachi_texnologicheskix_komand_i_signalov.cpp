@@ -18,6 +18,8 @@ int MApplication::VKLYUCHIT_NI_impl()
 			ps_handler.PS_SET_VOLT(27.0);
 			ps_handler.PS_SET_CURR(1.2);
 			ps_handler.PS_ON();
+			changeStatusFunc("НИ", "ВКЛЮЧЕН");
+			ps_handler.status["НИ"] = "ВКЛЮЧЕН";
 			Sleep(1000);
 		}
 		double tmp_u = ps_handler.PS_GET_VOLT();
@@ -57,6 +59,8 @@ int MApplication::VYKLYUCHIT_NI_impl()
 		(*lka_handler)->power_off();
 		getModuleReference<STUFFModule>().rbsh_off();
 		ps_handler.PS_OFF();
+		changeStatusFunc("НИ", "ВЫКЛЮЧЕН");
+		ps_handler.status["НИ"] = "ВЫКЛЮЧЕН";
 	}
 	catch(std::exception& err)
 	{

@@ -114,7 +114,7 @@ void MASNServ::writeToMKO(const unsigned short* words)
 
 	QVariantList v_list;
 	std::transform(words + 2, words + 2 + words[1], std::back_inserter(v_list), [](unsigned short a)->QVariant{return QVariant(a);});
-	(*omni)->WriteToAbonentAsAbonent(CHANNEL_2, 3, words[0], v_list);
+	omni.WriteToAbonentAsAbonent(CHANNEL_2, 3, words[0], v_list);
 }
 
 void MASNServ::GetMKO()

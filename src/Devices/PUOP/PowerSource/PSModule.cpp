@@ -13,6 +13,7 @@ PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDe
 	ps_socket.connectToHost(addr,port);
 	if (!ps_socket.waitForConnected(5000))
 		throw PS_Err(QString("источник питания: ошибка соединения %1").arg(ps_socket.error()).toUtf8(), ps_socket.error());
+	Sleep(100);
 	ps_socket.readAll();
 }
 
@@ -119,8 +120,17 @@ bool PSModule::selfTest(const QString& device)
 	{
 		switchDevice(device);
 		bool res = (**this)->selfTest();
-		err_msg = QString("%1 протестирован успешно").arg(device);
-		return true;
+		if (res)
+		{
+			err_msg = QString("%1 протестирован успешно").arg(device);
+			PS_SET_VOLT(27.0);
+			PS_ON();
+			if (device == "ИП Sorensen XTR 40-21")
+				status["ИБП"] = "ВКЛЮЧЕН";
+			else
+				status["НИ"] = "ВКЛЮЧЕН";
+		}
+		return res;
 	}
 	catch (std::exception& err)
 	{

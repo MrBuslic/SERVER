@@ -73,14 +73,14 @@ int MApplication::VYKLYUCHIT_FM_LKA05_impl()
 int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2, int Tmu, int Tvchm)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << KONF1 << Tmu << Tvchm);
+	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << KONF1 << KONF2 << Tmu << Tvchm);
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_14R733_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C);
+	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C << 0x0100 << 0 << 0);
 	return SUCCESS;
 }
 
@@ -93,9 +93,9 @@ int MApplication::VKLYUCHIT_MBK07_impl(int KONF)
 
 int MApplication::VYKLYUCHIT_MBK07_impl()
 {
-	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_MBK07", QList<QVariant>() << 0);
-	return SUCCESS;
+	if(int _code = VYDAT_TPO_SP("Х2-07", QVariantList()) != SUCCESS)
+		return _code;
+	return VYDAT_TPO_SP("Х1-07", QVariantList());
 }
 
 int MApplication::VKLYUCHIT_BECH_impl(int KONF)
@@ -114,9 +114,7 @@ int MApplication::VKLYUCHIT_BUP_AFS_impl(int KONF)
 
 int MApplication::VYKLYUCHIT_BUP_AFS_impl()
 {
-	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_AFS", QList<QVariant>() << 0);
-	return SUCCESS;
+	return VYDAT_TPO_SP("Х-09", QVariantList());
 };
 
 int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)

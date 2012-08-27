@@ -11,6 +11,7 @@ MonAppl::MonAppl(QObject *parent)
 	Mko_Monitor& mko_monitor = SMko_Monitor::Instance();
 	connect(&mko_monitor, SIGNAL(toLog(QString)), this, SIGNAL(toLog(QString)));
 	connect(&mko_monitor, SIGNAL(toLogList(QVariantList)), this, SIGNAL(toLogList(QVariantList)));
+	connect(&mko_monitor, SIGNAL(gotSmthng(int)), this, SIGNAL(gotSmthng(int)));
 	if (!mko_monitor.isRunning())
 		mko_monitor.start();
 	}

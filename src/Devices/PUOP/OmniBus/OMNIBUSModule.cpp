@@ -142,7 +142,7 @@ void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& k
 	if (konf.count() > 1)
 		tmp_plus_timeout = konf.at(1).toInt();
 	if (IMYA == "ZAPROS_0")
-		tmp_plus_timeout*1000;
+		tmp_plus_timeout*=1000;
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 
@@ -247,5 +247,155 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	for (int i = 0; i < cnt_k; i++)
 		words_k[i] = SKN_[i].toInt();
 
-	(**this)->TransferCommand((**this)->getSourceChannel(), &SDN_, words_k, _timeout);
+	TransferCommand((**this)->getSourceChannel(), &SDN_, words_k, _timeout);
+}
+
+bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
+{
+	OMNIBUSModuleDevice* dev_handler = (**this);
+	dev_handler->val.clear();
+	OMNI_Abonent* abonent = dev_handler->getDefaultAbonent(chan);
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	if(SDN)
+	{
+		boost::scoped_array<unsigned short> words_to_sendb(new unsigned short[SDN->size()]);
+		for (int i=0; i < SDN->size();i++)
+			words_to_sendb[i] = (*SDN)[i].toInt();
+
+		if (!SDN->isEmpty())
+			command[7] = CalcCrc16(words_to_sendb.get(), 2*SDN->size());
+
+		abonent->send_data_async(OMNIBUSModuleDevice::COMMAND_PARAMS, SDN->size(), words_to_sendb.get()); //подготовка
+	}
+
+	command[6] = CalcCrc16(command, 6*sizeof(command[0]));
+
+	abonent->send_data_async(OMNIBUSModuleDevice::COMMAND_OUT,8, command); //подготовка
+
+	abonent->clear_msg_list(OMNIBUSModuleDevice::RESPONSE);
+	abonent->clear_msg_list(OMNIBUSModuleDevice::RESPONSE_DATA);
+	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_STOP);
+	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_DATA);
+	dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->clearAll();
+	dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->clearAll();
+	
+
+	if (waiting_messages)
+	{
+		OMNIBUSModuleDevice::PORTS verifyer_port;
+		OMNIBUSModuleDevice::PORTS receiver_port;
+		
+		std::vector<int> tmp_ports;
+		tmp_ports.push_back(OMNIBUSModuleDevice::RESPONSE);
+		tmp_ports.push_back(OMNIBUSModuleDevice::DYN_STOP);
+		
+		ResetEvent(dataReceivedEvent);
+		
+		monitor.set_awaited_subadresses(QVariantList() << OMNIBUSModuleDevice::RESPONSE << OMNIBUSModuleDevice::DYN_STOP);
+
+		SFOIModule::Instance().CBK_interupt();
+
+		WaitForSingleObject(dataReceivedEvent, wait_time);
+		monitor.clear_awaited_subadresses();
+		abonent->read_data(tmp_ports);
+		if(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
+		{
+			QString cmd_words = "";
+			QString data_words = "";
+			for(int i = 0; i < 8; ++i)
+				cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
+			cmd_words.chop(1);
+
+			if(SDN)
+			{
+				for (int i=0; i < SDN->size();i++)
+					data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
+				data_words.chop(1);
+			}
+
+			throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
+																																.arg(data_words)
+																																.arg(wait_time).toStdString().c_str());
+		}
+		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
+		{
+			verifyer_port = OMNIBUSModuleDevice::RESPONSE;
+			receiver_port = OMNIBUSModuleDevice::RESPONSE_DATA;
+		}
+		if ((**this)->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
+		{
+			verifyer_port = OMNIBUSModuleDevice::DYN_STOP;
+			receiver_port = OMNIBUSModuleDevice::DYN_DATA;
+		}
+
+		boost::shared_ptr<Verifyer> ver = dev_handler->getDefaultListener<Verifyer>(verifyer_port);
+		boost::shared_ptr<Reciever> rec = dev_handler->getDefaultListener<Reciever>(receiver_port);
+		rec->clear_counter();
+		if(ver->data_expected())
+		{
+			abonent->read_data(receiver_port);
+			if (rec->get_msgs_received() < ver->msgs_expected())
+			{
+				monitor.set_awaited_subadresses(QVariantList() << OMNIBUSModuleDevice::RESPONSE << OMNIBUSModuleDevice::DYN_STOP);
+				WaitForSingleObject(dataReceivedEvent, wait_time);
+				monitor.clear_awaited_subadresses();
+			}
+			if (!rec->get_msgs_received())
+				throw std::exception("Данные не получены");
+		}
+
+		op_result = ver->form_error(rec->get_data(), rec->data_crc());
+
+		if(ver->data_expected())
+			dev_handler->val = rec->get_data();
+	}
+	else
+	{
+		SFOIModule::Instance().CBK_interupt();
+		if (!dev_handler->wait_for_messages(OMNIBUSModuleDevice::RESPONSE, wait_time, true))
+		{
+			throw std::exception("Были ошибки");
+		}
+	}
+	return true;
+}
+
+bool OMNIBUSModule::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN)
+{
+	unsigned short res[8];
+	FormCommand(OMNIBUSModuleDevice::WRITE_AB, adr, sub_adr, SDN.size(), res);
+	return TransferCommand(chan, &SDN, res);
+}
+bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN)
+{
+	unsigned short res[8];
+	FormCommand(OMNIBUSModuleDevice::READ_AB, adr, sub_adr, SDN[0].toInt(), res);
+	return TransferCommand(chan, NULL, res);
+}
+bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
+{
+	unsigned short res[8];
+	std::fill(res, res+8,0);
+	int tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
+	res[0] = OMNIBUSModuleDevice::SEND_CMD;
+	res[1] = tmp_cwd;
+	res[2] = (**this)->getTargetChannel() | ((**this)->reserve_chan << 1);
+	return TransferCommand(chan, &SDN, res);
+}
+
+
+int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[])
+{
+	res[0] = cmd | (param   << 8);
+	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | ((**this)->getTargetChannel() << 10) | ((**this)->reserve_chan << 11));
+	res[2] = 0;
+	res[3] = 0;
+	res[4] = 0;
+	res[5] = 0;
+	res[6] = 0;
+	res[7] = 0;
+
+	return 0;
 }
