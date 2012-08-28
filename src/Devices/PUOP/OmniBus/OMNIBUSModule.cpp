@@ -40,8 +40,6 @@ bool OMNIBUSModule::selfTest(const QString& device)
 	{
 		(**this)->self_test();
 		status.clear();
-		status["МКО/МКО-1"]= "ОУ";
-
 		res = true;
 		err_msg = "OmniBusBox: протестирован успешно";
 	}
@@ -202,34 +200,48 @@ void OMNIBUSModule::ExecuteCmd(F func, int A, bool tpo)//+
 
 void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_)
 {
-	OMNI_COMMAND::const_iterator cmd = commands.find(IMYA);
-	CHANNELS chan;
+	QString tmp(IMYA);
 	if (IMYA.startsWith("АБ"))
-		chan = (**this)->getSourceChannel();
-	else
-		chan = (**this)->getSelectedChannel();
-	if(cmd == commands.end())//если команда не найдена, то это скорее всего Ф4
 	{
-		QString tmp(IMYA);
-		F4_COMMAND f4_code;
-		if (IMYA.startsWith("АБ"))//если в имени присутствует "АБ", то нужно их убрать и вызывать через ТПО
+		TPO_COMMAND::const_iterator cmd = tpo_commands.find(IMYA);
+		CHANNELS chan = (**this)->getSelectedChannel();
+		if(cmd == tpo_commands.end())//если команда не найдена, то это скорее всего Ф4
 		{
+			F4_COMMAND f4_code;
 			tmp.remove(0,2);
-			cmd = commands.find("АБФ4");
+			cmd = tpo_commands.find("АБФ4");
 			chan = (**this)->getSourceChannel();
+
+			
+			if((**this)->f4_flag(tmp, f4_code))
+			{
+				P_A = f4_code;//получение кода команды
+			}
+			else
+				throw std::exception((QString("Команда %1 не найдена").arg(IMYA)).toLocal8Bit());
 		}
-		else
+		(this->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModuleDevice
+	}
+	else
+	{
+		OMNI_COMMAND::const_iterator cmd = commands.find(IMYA);
+		CHANNELS chan = (**this)->getSourceChannel();
+		if(cmd == commands.end())//если команда не найдена, то это скорее всего Ф4
+		{
+			F4_COMMAND f4_code;
 			cmd = commands.find("Ф4");
 
-		if((**this)->f4_flag(tmp, f4_code))
-		{
-			P_A = f4_code;//получение кода команды
+			if((**this)->f4_flag(tmp, f4_code))
+			{
+				P_A = f4_code;//получение кода команды
+			}
+			else
+				throw std::exception((QString("Команда %1 не найдена").arg(IMYA)).toLocal8Bit());
 		}
-		else
-			throw std::exception((QString("Команда %1 не найдена").arg(IMYA)).toLocal8Bit());
-	}
 	
-	((**this)->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModuleDevice
+		((**this)->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModuleDevice
+
+	}
 }
 
 void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
@@ -250,6 +262,18 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	TransferCommand((**this)->getSourceChannel(), &SDN_, words_k, _timeout);
 }
 
+void OMNIBUSModule::wait_event(int wait_time)
+{
+	ResetEvent(dataReceivedEvent);
+	DWORD result;
+	while(true)
+	{
+		result = MsgWaitForMultipleObjectsEx(1, &dataReceivedEvent, 
+			     wait_time, QS_ALLINPUT,0);
+		if ((result == WAIT_TIMEOUT) || (result == WAIT_OBJECT_0) || (result = 0xFFFFFFFF))
+			break;
+	}
+}
 bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
 {
 	OMNIBUSModuleDevice* dev_handler = (**this);
@@ -291,13 +315,11 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 		tmp_ports.push_back(OMNIBUSModuleDevice::RESPONSE);
 		tmp_ports.push_back(OMNIBUSModuleDevice::DYN_STOP);
 		
-		ResetEvent(dataReceivedEvent);
-		
 		monitor.set_awaited_subadresses(QVariantList() << OMNIBUSModuleDevice::RESPONSE << OMNIBUSModuleDevice::DYN_STOP);
 
 		SFOIModule::Instance().CBK_interupt();
 
-		WaitForSingleObject(dataReceivedEvent, wait_time);
+		wait_event(wait_time);
 		monitor.clear_awaited_subadresses();
 		abonent->read_data(tmp_ports);
 		if(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
@@ -339,7 +361,7 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 			if (rec->get_msgs_received() < ver->msgs_expected())
 			{
 				monitor.set_awaited_subadresses(QVariantList() << OMNIBUSModuleDevice::RESPONSE << OMNIBUSModuleDevice::DYN_STOP);
-				WaitForSingleObject(dataReceivedEvent, wait_time);
+				wait_event(1000);
 				monitor.clear_awaited_subadresses();
 			}
 			if (!rec->get_msgs_received())

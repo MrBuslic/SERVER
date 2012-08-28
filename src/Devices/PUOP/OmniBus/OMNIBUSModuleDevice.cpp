@@ -18,7 +18,7 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 bool OMNIBUSModuleDevice::self_test()
 {
 	bool _flag1 = (getDefaultAbonent(CHANNEL_1) != NULL);
-	bool _flag2 = (getDefaultAbonent(CHANNEL_1) != NULL);
+	bool _flag2 = (getDefaultAbonent(CHANNEL_2) != NULL);
 	bool res = OMNIBUS_INTERFACE::self_test();
 	clear_objects();
 	clear_default_listeners();

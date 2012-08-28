@@ -61,7 +61,7 @@ class OMNIBUSModule : public QObject, public Dereferencer<OMNIBUSModuleDevice>
 	typedef QMap<QString, DIRECTIVE_PAIR> CBK_DIRECTIVE;
 
 private:
-	OMNIBUSModule()
+	OMNIBUSModule(): dataReceivedEvent(CreateEventA(0,false,false,"DataReceivedEvent"))
 	{
 		AddDevice<OMNIBUSModuleDevice>("МКО", "0");
 
@@ -133,7 +133,7 @@ public:
 	{
 		return "OmniBusBox";
 	}
-
+	void wait_event(int wait_time);
 	const commonLib::MonAppl* get_Monitor() const
 	{
 		return &monitor;
