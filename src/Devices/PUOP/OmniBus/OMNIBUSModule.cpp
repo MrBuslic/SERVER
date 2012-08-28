@@ -262,17 +262,18 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	TransferCommand((**this)->getSourceChannel(), &SDN_, words_k, _timeout);
 }
 
-void OMNIBUSModule::wait_event(int wait_time)
+bool OMNIBUSModule::wait_event(int wait_time)
 {
-	ResetEvent(dataReceivedEvent);
+	//ResetEvent(dataReceivedEvent);
 	DWORD result;
 	while(true)
 	{
-		result = MsgWaitForMultipleObjectsEx(1, &dataReceivedEvent, 
+		result = MsgWaitForMultipleObjectsEx(1, &dataReceivedMutex, 
 			     wait_time, QS_ALLINPUT,0);
-		if ((result == WAIT_TIMEOUT) || (result == WAIT_OBJECT_0) || (result = 0xFFFFFFFF))
+		if ((result == WAIT_TIMEOUT) || (result == WAIT_OBJECT_0))
 			break;
 	}
+	return (result == WAIT_OBJECT_0);
 }
 bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
 {

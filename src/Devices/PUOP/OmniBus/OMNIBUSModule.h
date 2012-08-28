@@ -61,7 +61,7 @@ class OMNIBUSModule : public QObject, public Dereferencer<OMNIBUSModuleDevice>
 	typedef QMap<QString, DIRECTIVE_PAIR> CBK_DIRECTIVE;
 
 private:
-	OMNIBUSModule(): dataReceivedEvent(CreateEventA(0,false,false,"DataReceivedEvent"))
+	OMNIBUSModule(): dataReceivedMutex(CreateMutex(0,false,L"DataReceivedMutex"))
 	{
 		AddDevice<OMNIBUSModuleDevice>("МКО", "0");
 
@@ -122,18 +122,18 @@ private:
 	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
 	bool TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time = 3000);
 	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
-	HANDLE dataReceivedEvent;
+	HANDLE dataReceivedMutex;
 public slots:
 	void dataReceivedSlot(int subaddr)
 	{
-		SetEvent(dataReceivedEvent);
+		ReleaseMutex(dataReceivedMutex);
 	}
 public:
 	static QString getNamePrefix()
 	{
 		return "OmniBusBox";
 	}
-	void wait_event(int wait_time);
+	bool wait_event(int wait_time);
 	const commonLib::MonAppl* get_Monitor() const
 	{
 		return &monitor;

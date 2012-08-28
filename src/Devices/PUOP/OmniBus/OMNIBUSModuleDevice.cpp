@@ -26,7 +26,7 @@ bool OMNIBUSModuleDevice::self_test()
 		addDefaultAbonent(CHANNEL_1);
 	if (_flag2)
 		addDefaultAbonent(CHANNEL_2);
-
+	addDefaultAbonent(CHANNEL_2);
 	return res;
 }
 
