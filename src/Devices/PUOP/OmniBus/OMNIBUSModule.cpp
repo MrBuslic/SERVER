@@ -10,6 +10,53 @@
 
 #include <exception>
 #include <boost\bind.hpp>
+void OMNIBUSModule::dataReceivedSlot(int subaddr)
+{
+	SetEvent(dataReceivedMutex);
+}
+
+OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NULL))
+{
+	AddDevice<OMNIBUSModuleDevice>("МКО", "0");
+
+	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
+	commands["ЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonent;
+	commands["Ф4"]			  = &OMNIBUSModuleDevice::F4Command;
+
+	tpo_commands["АБЗАПАБ"]		  = &OMNIBUSModule::WriteToAbonentAsAbonent;
+	tpo_commands["АБЧТАБ"]		  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
+	tpo_commands["АБФ4"]		  = &OMNIBUSModule::F4CommandAsAbonent;
+
+	directives["PRERYV"]	 = DIRECTIVE_PAIR(PRERYV, 3000);
+	directives["VKL_MBK02"]  = DIRECTIVE_PAIR(VKL_MBK02, 15000);
+	directives["VKL_14P732"] = DIRECTIVE_PAIR(VKL_14P732, 120000);
+	directives["VKL_MBK04"]  = DIRECTIVE_PAIR(VKL_MBK04, 30000);
+	directives["VKL_BECH"]   = DIRECTIVE_PAIR(VKL_BECH, 10000);
+	directives["VKL_14P733"] = DIRECTIVE_PAIR(VKL_14P733, 120000);
+	directives["VKL_MBK07"]  = DIRECTIVE_PAIR(VKL_MBK07, 30000);
+	directives["VKL_LKA05"]  = DIRECTIVE_PAIR(VKL_LKA05, 30000);
+	directives["VKL_ASN"]	 = DIRECTIVE_PAIR(VKL_ASN, 40000);
+	directives["VKL_AFS"]	 = DIRECTIVE_PAIR(VKL_AFS, 30000);
+	directives["SEND_MKO"]	 = DIRECTIVE_PAIR(SEND_MKO, 30000);
+	directives["VKL_ВМ1"]	 = DIRECTIVE_PAIR(VKL_VM1, 30000);
+	directives["VKL_ВМ2"]	 = DIRECTIVE_PAIR(VKL_VM2, 30000);
+	directives["VKL_ВМ3"]	 = DIRECTIVE_PAIR(VKL_VM3, 30000);
+	directives["VKL_ВМ4"]	 = DIRECTIVE_PAIR(VKL_VM4, 30000);
+	directives["VYKL_ВМ1"]	 = DIRECTIVE_PAIR(VYKL_VM1, 30000);
+	directives["VYKL_ВМ2"]	 = DIRECTIVE_PAIR(VYKL_VM2, 30000);
+	directives["VYKL_ВМ3"]	 = DIRECTIVE_PAIR(VYKL_VM3, 30000);
+	directives["VYKL_ВМ4"]	 = DIRECTIVE_PAIR(VYKL_VM4, 30000);
+	directives["MKO_VED_0"]	 = DIRECTIVE_PAIR(MKO_VED_0, 30000);
+	directives["MKO_VED_1"]	 = DIRECTIVE_PAIR(MKO_VED_1, 30000);
+	directives["ZAPROS_0"]   = DIRECTIVE_PAIR(ZAPROS_0, 2000);
+	directives["CBK_RECONFIG"]	 = DIRECTIVE_PAIR(CBK_RECONFIG, 5000);
+
+	QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);
+	QStringList keys = timeout_settings.allKeys();
+	for (int i=0; i<keys.count(); i++)
+		if (directives.find(keys.at(i))!=directives.end())
+			directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
+}
 
 bool OMNIBUSModule::Init(const QString& param)
 {
@@ -266,7 +313,6 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 
 bool OMNIBUSModule::wait_event(int wait_time)
 {
-	//ResetEvent(dataReceivedEvent);
 	DWORD result;
 	while(true)
 	{
@@ -274,7 +320,9 @@ bool OMNIBUSModule::wait_event(int wait_time)
 			     wait_time, QS_ALLINPUT,0);
 		if ((result == WAIT_TIMEOUT) || (result == WAIT_OBJECT_0))
 			break;
+		QApplication::processEvents();
 	}
+	ResetEvent(dataReceivedMutex);
 	return (result == WAIT_OBJECT_0);
 }
 bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
@@ -345,7 +393,12 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 		}
 		bool read_flag= abonent->read_data(tmp_ports);
 		if (!read_flag)
-			throw std::exception("Данные еще не дошли");
+		{
+			Sleep(100);
+			read_flag= abonent->read_data(tmp_ports);
+			if (!read_flag)
+				throw std::exception("Данные еще не дошли");
+		}
 		if(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
 			throw std::exception("Ни один listener ничего не зафиксировал");
 
