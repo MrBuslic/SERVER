@@ -20,25 +20,21 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 		case 104://включение полукомплекта 1 основная шина
 		{
 			VYDAT_KU_S("В1Л-03", "О");
-			Sleep(30000);
 			break;
 		}
 		case 105://включение полукомплекта 2 основная шина
 		{
 			VYDAT_KU_S("В2Л-03", "О");
-			Sleep(30000);
 			break;
 		}
 		case 106://включение полукомплекта 1 резервная шина
 		{
 			VYDAT_KU_S("В1Л-03", "Р");
-			Sleep(30000);
 			break;
 		}
 		case 107://включение полукомплекта 2 резервная шина
 		{
 			VYDAT_KU_S("В2Л-03", "Р");
-			Sleep(30000);
 			break;
 		}
 		case 108://выключение обоих полукомплектов по основной шине
@@ -94,7 +90,7 @@ int MApplication::PODKL_KPA_ASN_impl(QString file)
 		asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
 		connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
 		connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
-		connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toLog(QString)), Qt::DirectConnection);
+		connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
 		res = asn.Run_(file);
 	}
 	catch(std::exception& err)

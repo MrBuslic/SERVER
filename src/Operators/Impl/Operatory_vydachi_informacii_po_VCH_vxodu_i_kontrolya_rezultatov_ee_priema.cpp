@@ -357,7 +357,7 @@ int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 		res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
 		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
 		if (!kprd_handler.getKPI().isEmpty())
-			toProtocols(QString("Получено КПИ %1").arg(kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)));
+			toProtocols(QString("Получено КПИ 0x%1").arg((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)), 4, 16, QChar('0')));
 	}
 	catch(std::exception& err)
 	{

@@ -141,6 +141,8 @@ void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& k
 		tmp_plus_timeout = konf.at(1).toInt();
 	if (IMYA == "ZAPROS_0")
 		tmp_plus_timeout*=1000;
+	if (IMYA == "VKL_14P733")
+		tmp_plus_timeout = konf.at(2).toInt();
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 
@@ -320,10 +322,9 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 
 		SFOIModule::Instance().CBK_interupt();
 
-		wait_event(wait_time);
+		bool event_flag = wait_event(wait_time);
 		monitor.clear_awaited_subadresses();
-		abonent->read_data(tmp_ports);
-		if(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
+		if(!event_flag)
 		{
 			QString cmd_words = "";
 			QString data_words = "";
@@ -342,6 +343,12 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 																																.arg(data_words)
 																																.arg(wait_time).toStdString().c_str());
 		}
+		bool read_flag= abonent->read_data(tmp_ports);
+		if (!read_flag)
+			throw std::exception("Данные еще не дошли");
+		if(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
+			throw std::exception("Ни один listener ничего не зафиксировал");
+
 		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
 		{
 			verifyer_port = OMNIBUSModuleDevice::RESPONSE;
