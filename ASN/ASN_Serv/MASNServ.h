@@ -6,7 +6,7 @@
 #include <string>
 #include <loki/Singleton.h>
 #include <QApplication>
-
+#include <QTextCodec>
 #include <vector>
 
 class LibFree
@@ -32,7 +32,7 @@ private:
 class MASNServ : public QObject
 {
 	Q_OBJECT
-	typedef int (*ASN_Init)(char*, char*, void(*addr)(char*, int));
+	typedef int (*ASN_Init)(char*, char*, void(*addr)(char*, int, unsigned short*));
 	typedef int (*ASNGetFromDLLMKO)(unsigned short*);
 	typedef int (*ASNPutToDLLMKO)(unsigned short*);
 	typedef int (*ASN_PutToDLLInfo)(int);
@@ -43,11 +43,12 @@ private:
 	~MASNServ();
 public:
 	int Run(const char* scenario);
-	void Invoke(char* str, int cmd);
+	void Invoke(char* str, int cmd, const std::wstring& data);
 	void Stop();
-	void AddCommand(char* str, int cmd)
+	void AddCommand(char* str, int cmd, unsigned short* data)
 	{
-		CMD tmp = {cmd, str};
+		std::wstring tmp_data = data != NULL ? std::wstring(data, data + 2 + data[1]) : std::wstring();
+		CMD tmp = {cmd, str, tmp_data};
 		cmds.push_back(tmp);
 	}
 	int interupt()
@@ -55,18 +56,25 @@ public:
 		emit cbk_interupt();
 		return 0;
 	}
+public slots:
+	void ASN_on()
+	{
+		isOn = true;
+	}
 signals:
 	void MKPAction(int cmd, QString msg);
 	void cbk_interupt();
+	void asn_error(QString msg);
 private:
 	int Parse(const unsigned short* words);
-	void writeToMKO(const unsigned short* words);
+	void writeToMKO(const std::wstring& words);
 	void GetMKO();
 private:
 	struct CMD
 	{
 		int id;
 		std::string msg;
+		std::wstring data;
 	};
 	std::vector<CMD> cmds;
 	const LibFree hLib;

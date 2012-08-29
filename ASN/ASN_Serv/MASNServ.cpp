@@ -6,15 +6,16 @@
 #include <algorithm>
 #include "OMNIBUSModule.h"
 #include <qvariant.h>
+#include <QTimer>
 
 #include <boost/lambda/bind.hpp>
 #include <boost/lambda/lambda.hpp>
 
 namespace bl = boost::lambda;
 
-void test(char* str, int res)
+void test(char* str, int res, unsigned short* words)
 {
-	Loki::SingletonHolder<MASNServ>::Instance().AddCommand(str, res);
+	Loki::SingletonHolder<MASNServ>::Instance().AddCommand(str, res,words);
 }
 
 MASNServ::MASNServ()  : hLib(LibFree(::LoadLibrary(L"asnlibDLL.dll"))), isWorking(true), isOn(true)
@@ -46,23 +47,24 @@ int MASNServ::Run(const char* scenario)
 
 	if(asn_init(codec->fromUnicode("C:/Program Files/Cometa/СПО МКПА для БКУПИ/ASN").data(), const_cast<char*>(scenario), &test))
 		throw std::exception("Ошибка инициализации библиотеки asnlibDLL");
-		
+	
+	isWorking = isOn = true;
+	cmds.clear();
+
 	while(isWorking)
 	{
+		QApplication::processEvents();
 		//Чтение всех подадаресов АСН-Е
 		if(isOn)
 			GetMKO();
 
-		while(asnGetFromDLLMKO(word))
-		{
-			if(Parse(word))
-				writeToMKO(word);
-		}
+		OutputDebugString(L"Reading message\r\n");
 
-		QApplication::processEvents();
-			
+		asnGetFromDLLMKO(word);
+		Parse(word);
+
 		if(cmds.size() > 0)
-			std::for_each(cmds.begin(), cmds.end(), [this](const CMD& cmd){this->Invoke(const_cast<char*>(cmd.msg.c_str()), cmd.id);});
+			std::for_each(cmds.begin(), cmds.end(), [this](const CMD& cmd){this->Invoke(const_cast<char*>(cmd.msg.c_str()), cmd.id, cmd.data);});
 		cmds.clear();
 	}
 	asn_PutToDLLInfo(1);
@@ -70,11 +72,12 @@ int MASNServ::Run(const char* scenario)
 	return res;
 }
 
-void MASNServ::Invoke(char* str, int cmd)
+void MASNServ::Invoke(char* str, int cmd, const std::wstring& data)
 {
+
 	if(cmd == 117)
 	{
-		asn_PutToDLLInfo(1);
+		isWorking = false;
 		return;
 	}
 	if(cmd < 200)//Если команды выполняются в comapp
@@ -82,12 +85,20 @@ void MASNServ::Invoke(char* str, int cmd)
 		if(cmd == 108 || cmd == 109)
 			isOn = false;
 		else if(cmd >= 104 && cmd <= 107)
-			isOn = true;
+			QTimer::singleShot(30000, this, SLOT(ASN_on()));
 
 		asn_PutToDLLInfo(1);
 		QTextCodec* codec = QTextCodec::codecForName("CP1251");
 		emit MKPAction(cmd, codec->toUnicode(str).toLocal8Bit());
 	}
+	else
+	{
+		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+
+		emit asn_error(codec->toUnicode(str).toLocal8Bit());
+		writeToMKO(data);
+	}
+
 
 	asn_PutToDLLInfo(0);
 }
@@ -102,18 +113,18 @@ int MASNServ::Parse(const unsigned short* words)
 	if( ((state)&(1<<31)) != 0 )
 		isWorking = false;
 	else
-		throw std::exception(QString("Error DLL: %1").arg(state, 0, 16).toStdString().c_str(), state);
+		throw std::exception(QString("Error DLL: %1").arg(state, 0, 16).toStdString().c_str());
 
 	return 0;
 }
 
-void MASNServ::writeToMKO(const unsigned short* words)
+void MASNServ::writeToMKO(const std::wstring& words)
 {
 	OMNIBUSModule& omni = SOMNIBUSModule::Instance();
 	unsigned short vec[34];
 
 	QVariantList v_list;
-	std::transform(words + 2, words + 2 + words[1], std::back_inserter(v_list), [](unsigned short a)->QVariant{return QVariant(a);});
+	std::transform(words.begin() + 2, words.end(), std::back_inserter(v_list), [](unsigned short a)->QVariant{return QVariant(a);});
 	omni.WriteToAbonentAsAbonent(CHANNEL_2, 3, words[0], v_list);
 }
 
@@ -146,4 +157,5 @@ void MASNServ::GetMKO()
 		vec[1] = v_list.size();
 		asn_PutToDLLMKO(vec);
 	}
+	OutputDebugString(L"Wite to DLL \r\n");
 }

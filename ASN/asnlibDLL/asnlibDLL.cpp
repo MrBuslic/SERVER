@@ -5,6 +5,8 @@
 #include "asnlibDLL.h"
 #include "estk.h"
 
+#include <algorithm>
+
 #if USEASN==NOUSEDLL || USEASN==GENDLL
 
 #define DIMBUF 100
@@ -55,8 +57,8 @@ static KPA_MAS asn_cmd[]={
 
   {200,"поверочное включение"},
   {201,"штатная работа"},
-  {202,"работа по GPS и ГЛОНАCC"},
-  {203,"работа по ГЛОНАCC"},
+  {202,"работа по GPS и ГЛОНАСС"},
+  {203,"работа по ГЛОНАСС"},
   {204,"работа по GPS"},
   {205,"отказ от прогрева ОГ"},
   {206,"упреждение"},
@@ -70,7 +72,7 @@ static int                 TimerID=0;
 static unsigned short int  mko[30][30];
 static unsigned int        stateACH;
 static void _stdcall       timer_interrupt (UINT,UINT,DWORD,DWORD,DWORD);
-static void                (*CurAddressCommand)(char*,int);
+static void                (*CurAddressCommand)(char*,int,unsigned short*);
 static int                 statusRUN;            // статус продолжения/приостановки процесса, 1- время остановлено
 static int                 TimeStartProc;        // время начала отсчета сравнения с трассой
 static int                 regim;
@@ -227,7 +229,10 @@ static void _stdcall timer_interrupt(
   unsigned short int   word[32];  //подадрес, число слов, содержание подадреса (30 слов)
   static int last_time_count=-1;
   double dr,dv;
-
+  
+  memset(word, 0 ,sizeof(word));
+  asn_Write(word);
+  
   if(statusRUN!=0) return; // stop - время остановлено
 
   asn_time_count++;
@@ -246,7 +251,7 @@ static void _stdcall timer_interrupt(
 	  }
   }
 
-  if( last_time_count>0 && (asn_time_count-last_time_count)>3)
+  if( last_time_count>0 && (asn_time_count-last_time_count)>4)
 	  stateACH|=1<<0; 
 
   last_time_count=asn_time_count;
@@ -275,6 +280,7 @@ static void _stdcall timer_interrupt(
 							{
 								word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
 								asn_Write(word);
+								(*CurAddressCommand)("поверочное включение", 200, word);
 							}
 
                             TimeStartProc=0;
@@ -285,6 +291,7 @@ static void _stdcall timer_interrupt(
 							TimeStartProc=0; 
 						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
 						asn_Write(word);
+						(*CurAddressCommand)("работа по GPS", 204, word);
 						break; //работа по GPS
               
 					case 0x0003 : 
@@ -293,20 +300,63 @@ static void _stdcall timer_interrupt(
 						
 						word[0]=1; word[1]=1; word[2]=scn.rec[i].code;
 						asn_Write(word);
+						(*CurAddressCommand)("работа по ГЛОНАСС", 203, word);
 						break; //работа по ГЛОНАСС
 
-					case 0xfafa : 
+					case 0xFAFA : 
 						if( regim>=0 && regim!=asnWait )
 							stateACH|=1<< 22;
 						else
 						{
 							word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
 							asn_Write(word); 
+							(*CurAddressCommand)("заданный вектор", 209, word);
 						}
                         break; //заданный вектор
+					case 0x0030:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("работа по GPS и ГЛОНАСС", 202, word);
+						break;
+					case 0x000A:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("отказ от прогрева ОГ", 205, word);
+						break;
+					case 0x00C0:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("расширенная ТЛМ", 210, word);
+						break;
+					case 0x0300:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("телеметрия СИС", 211, word);
+						break;
+					case 0x000F:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("упреждение", 206, word);
+						break;
+					case 0xA000:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("Антенна А2", 207, word);
+						break;
+					case 0xF000:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("Антенна А3", 208, word);
+						break;
+					case 0xA00A:
+						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
+						asn_Write(word); 
+						(*CurAddressCommand)("Отказ от прогрева ОГ", 205, word);
+						break;
 					default:
 						word[0]=1; word[1]=1; word[2]=scn.rec[i].code; 
 						asn_Write(word); 
+						(*CurAddressCommand)("Штатная работа", scn.rec[i].code, word);
 						break;
 					}
 				}
@@ -314,16 +364,22 @@ static void _stdcall timer_interrupt(
 				{
 					word[0]=1; word[1]=2; word[2]=scn.rec[i].code; word[3]=(unsigned short int)scn.rec[i].data[0];
 					asn_Write(word);
-					scn.rec[i].TimeSend=asn_time_count; // команда выполнена
+					char bbb[10];
+					ltoa(scn.rec[i].data[0], bbb, 10);
+					char msg[] = "Упреждение \0\0\0\0\0\0";
+					strcpy(msg + 11, bbb);
+					(*CurAddressCommand)(msg, 206, word);
 				}
 				else if(scn.rec[i].n<0)
 				{
-					(*CurAddressCommand)(asn_cmd[-scn.rec[i].n-1].text,asn_cmd[-scn.rec[i].n-1].command);
+					(*CurAddressCommand)(asn_cmd[-scn.rec[i].n-1].text,asn_cmd[-scn.rec[i].n-1].command, NULL);
 				}
 				else
 				{
 					word[0]=1; word[1]=1; word[2]=scn.rec[i].code;  //Формирование команды работы по заданному вектору
 					asn_Write(word);
+
+					(*CurAddressCommand)("Формирование команды работы по заданному вектору", scn.rec[i].code, word);
 
 					word[0]=2; word[1]=24;
 					// Заполнение подадреса 2
@@ -339,11 +395,12 @@ static void _stdcall timer_interrupt(
 					f=scn.rec[i].data[11]; memcpy(&word[22] ,(int*)&f,sizeof(float));         // Координата Vz
 					word[24]=w[0]; word[25]=w[1];                                             // Текущее время
 					asn_Write(word);
+					(*CurAddressCommand)("Работа по заданному вектору", scn.rec[i].code, word);
 				}
 				scn.rec[i].TimeSend=asn_time_count; // команда выполнена
 			}else
 			{
-				if(scn.rec[i].n==0 && (asn_time_count-scn.rec[i].TimeSend)==3)
+				if(scn.rec[i].n==0 && (asn_time_count-scn.rec[i].TimeSend)==4)
 				{
 					switch(scn.rec[i].code)
 					{
@@ -388,10 +445,12 @@ static void _stdcall timer_interrupt(
       stateACH|=1<<12;
     }
   }
-
-  word[0]=0; word[1]=2; word[2]=stateACH; word[3]=stateACH>>16;
-  asn_Write(word);
-
+  
+  if(stateACH!=0)
+  {
+	  word[0]=0; word[1]=2; word[2]=stateACH; word[3]=stateACH>>16;
+	  asn_Write(word);
+  }
 }
 //---------------------------------------------------------------------------------------------------------------------------------------------
 int asn_TabInit(FILE *in)
@@ -483,7 +542,7 @@ private:
 	char dir_buf[1024];
 };
 
-int DLL_EXPORT asn_Init(char* cur_dir, char *name,void (*addr)(char*,int))
+int DLL_EXPORT asn_Init(char* cur_dir, char *name,void (*addr)(char*,int,unsigned short int *word))
 {
 	try
 	{
@@ -543,7 +602,9 @@ int DLL_EXPORT asn_Init(char* cur_dir, char *name,void (*addr)(char*,int))
     }
 
     for(i=0;i<sizeof(asn_cmd)/sizeof(KPA_MAS);i++){
-      if(strstr(buf0,asn_cmd[i].text)!=NULL){
+      if(strcmp(buf0,asn_cmd[i].text)==0 || 
+		  (strstr(buf0, "заданный вектор") != NULL) && strstr(buf0, asn_cmd[i].text) != NULL ||
+		  (strstr(buf0, "упреждение")      != NULL) && strstr(buf0, asn_cmd[i].text) != NULL){
         switch(asn_cmd[i].command){
           case 100:                          // "начать контроль АСН"},
                     scn.rec[scn.dim].code=0x0000; scn.rec[scn.dim].n= -1; goto YesCommand;
@@ -654,10 +715,11 @@ int DLL_EXPORT asn_Init(char* cur_dir, char *name,void (*addr)(char*,int))
 
 
   asn_time_count=0;
+  
   if(TimerID==0)
   {
 	  //TimerID=timeSetEvent(1000,0,&timer_interrupt,0,TIME_PERIODIC);
-	  SetTimer(NULL, NULL, 1000, (TIMERPROC)&timer_interrupt);
+	  TimerID = SetTimer(NULL, 1, 1000, (TIMERPROC)&timer_interrupt);
   }
   memset(mko,0,sizeof(mko));
   stateACH=0;
