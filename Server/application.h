@@ -674,6 +674,7 @@ private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
+	#include "Operatory_upravleniya_nepreryvnym_kontrolem_impl.hpp"
 	#include "Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.hpp"
 	#include "Operatory_imitacii_informacii_impl.hpp"
 	#include "Operatory_scheta_vremeni_impl.hpp"
