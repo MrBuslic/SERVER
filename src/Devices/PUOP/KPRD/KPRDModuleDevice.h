@@ -87,6 +87,8 @@ struct KPI
 	unsigned char nk;
 	unsigned char pr;
 	unsigned char sync[16];
+	char* speed;
+	char* len;
 };
 
 class KPRD_Err : public std::exception

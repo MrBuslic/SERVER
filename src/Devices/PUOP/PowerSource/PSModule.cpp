@@ -13,8 +13,6 @@ PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDe
 	ps_socket.connectToHost(addr,port);
 	if (!ps_socket.waitForConnected(5000))
 		throw PS_Err(QString("источник питания: ошибка соединения %1").arg(ps_socket.error()).toUtf8(), ps_socket.error());
-	Sleep(100);
-	ps_socket.readAll();
 }
 
 void PSModuleDevice::PS_ON()
@@ -47,6 +45,7 @@ void PSModuleDevice::PS_SET_CURR(double _curr)
 }
 bool PSModuleDevice::selfTest()
 {
+	ps_socket.readAll();
 	ps_socket.write("*TST?\r\n");
 	ps_socket.waitForBytesWritten(3000);
 	Sleep(100);
@@ -63,6 +62,7 @@ bool PSModuleDevice::PS_IS_ON()
 }
 double PSModuleDevice::PS_GET_VOLT()
 {
+	ps_socket.readAll();
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
@@ -77,6 +77,7 @@ double PSModuleDevice::PS_GET_VOLT()
 
 double PSModuleDevice::PS_GET_CURR()
 {
+	ps_socket.readAll();
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);

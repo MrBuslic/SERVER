@@ -2,17 +2,39 @@
 
 int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QVariantList& IMYA)
 {
-	return NOT_IMPLEMENTED;
+	auto &kprd_handler = getModuleReference<KPRDModule>();
+	IMYA.clear();
+	IMYA << kprd_handler.get_nkl();
+	IMYA << kprd_handler.get_nkp();
+	IMYA << kprd_handler.get_nvs();
+	toProtocol(QString("НКЛ = ").arg(kprd_handler.get_nkl()));
+	toProtocol(QString("НКП = ").arg(kprd_handler.get_nkp()));
+	toProtocol(QString("НВС = ").arg(kprd_handler.get_nvs()));
+	return SUCCESS;
 }
 
 int MApplication::CHTENIE_NK_impl(int& IMYA)
 {
-	return NOT_IMPLEMENTED;
+	auto &kprd_handler = getModuleReference<KPRDModule>();
+	IMYA = kprd_handler.get_nk();
+	toProtocol(QString("НК = ").arg(kprd_handler.get_nk()));
+	return SUCCESS;
 }
 
 int MApplication::CHTENIE_PARAMETROV_KPI_impl(QVariantList& IMYA)
 {
-	return NOT_IMPLEMENTED;
+	auto &kprd_handler = getModuleReference<KPRDModule>();
+	IMYA.clear();
+	IMYA << kprd_handler.get_speed();
+	IMYA << kprd_handler.get_len();
+	IMYA << kprd_handler.get_nr();
+	toProtocol(QString("Скорость = ").arg(kprd_handler.get_speed()));
+	toProtocol(QString("Длина = ").arg(kprd_handler.get_len()));
+	if (kprd_handler.get_nr() == 0xFF)
+		toProtocol("Без искажений");
+	else
+		toProtocol(QString("Искажаемый разряд = ").arg(kprd_handler.get_nr()));
+	return SUCCESS;
 }
 
 int MApplication::VYDAT_KPRD_impl(QString znach)

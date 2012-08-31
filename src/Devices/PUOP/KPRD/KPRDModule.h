@@ -110,6 +110,36 @@ public:
 	{
 		(**this)->kpi.nk = _nk;
 	}
+	/////////////////////////////
+	unsigned char get_nr()
+	{
+		return (**this)->kpi.nr;
+	}
+	unsigned char get_nkl()
+	{
+		return (**this)->kpi.nkl;
+	}
+	unsigned char get_nkp()
+	{
+		return (**this)->kpi.nkp;
+	}
+	unsigned char get_nvs()
+	{
+		return (**this)->kpi.nvs;
+	}
+	int get_nk()
+	{
+		return (**this)->kpi.nk;
+	}
+	char* get_len()
+	{
+		return (**this)->kpi.len;
+	}
+	char* get_speed()
+	{
+		return (**this)->kpi.speed;
+	}
+	///////////////////////////////
 	bool vch_sync(QString com_chan_mnem);
 	bool vch_autosync(QString com_chan_mnem, int k);
 	void send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK);

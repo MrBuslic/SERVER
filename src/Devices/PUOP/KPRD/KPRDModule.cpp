@@ -66,6 +66,7 @@ bool KPRDModule::set_kpi_length(QString _length)
 {
 	if (kpi_length.find(_length) == kpi_length.end())
 		throw std::exception("Неверное наименование длины");
+	(**this)->kpi.len = _length.toLocal8Bit().data();
 	(**this)->kpi_group.set_periods(kpi_length[_length]);
 	return true;
 }
@@ -73,6 +74,7 @@ bool KPRDModule::set_kpi_freq(QString _freq)
 {
 	if (kpi_freq.find(_freq) == kpi_freq.end())
 		throw std::exception("Неверное наименование скорости");
+	(**this)->kpi.speed = _freq.toLocal8Bit().data();
 	return (**this)->set_input_freq(kpi_freq[_freq]*(1e-6));
 }
 bool KPRDModule::vch_sync(QString com_chan_mnem)
