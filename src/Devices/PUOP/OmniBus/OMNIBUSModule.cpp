@@ -392,22 +392,20 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 																																.arg(wait_time).toStdString().c_str());
 		}
 		bool read_flag= abonent->read_data(tmp_ports);
-		if (!read_flag)
+		if (!read_flag||(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
 		{
 			Sleep(100);
 			read_flag= abonent->read_data(tmp_ports);
-			if (!read_flag)
+			if (!read_flag||(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
 				throw std::exception("Данные еще не дошли");
 		}
-		if(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
-			throw std::exception("Ни один listener ничего не зафиксировал");
 
 		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
 		{
 			verifyer_port = OMNIBUSModuleDevice::RESPONSE;
 			receiver_port = OMNIBUSModuleDevice::RESPONSE_DATA;
 		}
-		if ((**this)->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
+		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
 		{
 			verifyer_port = OMNIBUSModuleDevice::DYN_STOP;
 			receiver_port = OMNIBUSModuleDevice::DYN_DATA;

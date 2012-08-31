@@ -459,7 +459,9 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 
 	VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
 	if(itr == msgs.end())
-		throw std::exception((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
+		SSignalClass::Instance().toProtocol((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
+	else
+		SSignalClass::Instance().toProtocol(QString("%1 0x%2").arg(itr->second).arg(words[0], 4, 16, QChar('0')));
 	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(word_count > 1)));
 	error = (itr->first & 0x8000) != 0;
 	m = itr->second;
