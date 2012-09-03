@@ -4,6 +4,7 @@
 #pragma warning (push, 0) 
 // disabled warnings
 #include <QTextCodec>
+#include <QString>
 #include <unms.h>
 
 #include <boost/format.hpp>
@@ -120,7 +121,14 @@ bool MSModuleDevice::is_ready(channel chan)
 	if (int stat = unms_irq_q(handler, chanStateBuf))
 		format_message("МС: Ошибка опроса прерываний %i (%s)", stat);
 
-	return (chanStateBuf[chan] != 0); // УЗНАТЬ У ВОЛОШАНОВСКОГО КАКОЙ ЖЕ НОМЕР КАНАЛА
+	if (chan == CH_ALL)
+		format_message("МС: Необходимо указать конкретный номер канала", 0);
+
+	size_t chan_idx = static_cast<size_t>(chan) - 1;
+
+	QString tmp = QString("Chan states: %1 %2 %3 %4 %5\n").arg(chanStateBuf[0]).arg(chanStateBuf[1]).arg(chanStateBuf[2]).arg(chanStateBuf[3]).arg(chanStateBuf[4]);
+	OutputDebugStringA(tmp.toStdString().c_str());
+	return (chanStateBuf[chan_idx] != 0); // УЗНАТЬ У ВОЛОШАНОВСКОГО КАКОЙ ЖЕ НОМЕР КАНАЛА
 	//return false;
 }
 
@@ -155,7 +163,8 @@ bool MSModuleDevice::is_ready(channel chan)
 void MSModuleDevice::start(bool autoReset)
 {
 	if (int stat = unms_start(handler, autoReset))
-		format_message("Ошибка запуска измерений МС %i (%s)", stat);}
+		format_message("Ошибка запуска измерений МС %i (%s)", stat);
+}
 
 long long int MSModuleDevice::getTime(channel chan)
 {

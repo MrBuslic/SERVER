@@ -56,6 +56,8 @@ OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NUL
 	for (int i=0; i<keys.count(); i++)
 		if (directives.find(keys.at(i))!=directives.end())
 			directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
+
+	connect(&wait_timer, SIGNAL(timer_timeout()), this, SLOT(on_timer_timeout()));
 }
 
 bool OMNIBUSModule::Init(const QString& param)
@@ -356,6 +358,7 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 	dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->clearAll();
 	dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->clearAll();
 	
+	SFOIModule::Instance().CBK_interupt();
 
 	if (waiting_messages)
 	{
@@ -366,38 +369,32 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 		tmp_ports.push_back(OMNIBUSModuleDevice::RESPONSE);
 		tmp_ports.push_back(OMNIBUSModuleDevice::DYN_STOP);
 		
-		monitor.set_awaited_subadresses(QVariantList() << OMNIBUSModuleDevice::RESPONSE << OMNIBUSModuleDevice::DYN_STOP);
-
-		SFOIModule::Instance().CBK_interupt();
-
-		bool event_flag = wait_event(wait_time);
-		monitor.clear_awaited_subadresses();
-		if(!event_flag)
+		time_ended = false;
+		wait_timer.start(wait_time);
+		while((!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
 		{
-			QString cmd_words = "";
-			QString data_words = "";
-			for(int i = 0; i < 8; ++i)
-				cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
-			cmd_words.chop(1);
-
-			if(SDN)
+			abonent->read_data(tmp_ports);
+			QApplication::processEvents();
+			if (time_ended)
 			{
-				for (int i=0; i < SDN->size();i++)
-					data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
-				data_words.chop(1);
-			}
+				wait_timer.stop();
+				QString cmd_words = "";
+				QString data_words = "";
+				for(int i = 0; i < 8; ++i)
+					cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
+				cmd_words.chop(1);
 
-			throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
-																																.arg(data_words)
-																																.arg(wait_time).toStdString().c_str());
-		}
-		bool read_flag= abonent->read_data(tmp_ports);
-		if (!read_flag||(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
-		{
-			Sleep(100);
-			read_flag= abonent->read_data(tmp_ports);
-			if (!read_flag||(!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
-				throw std::exception("Данные еще не дошли");
+				if(SDN)
+				{
+					for (int i=0; i < SDN->size();i++)
+						data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
+					data_words.chop(1);
+				}
+
+				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
+																																	.arg(data_words)
+																																	.arg(wait_time).toStdString().c_str());
+			}
 		}
 
 		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
@@ -419,7 +416,7 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 			abonent->read_data(receiver_port);
 			if (rec->get_msgs_received() < ver->msgs_expected())
 			{
-				monitor.set_awaited_subadresses(QVariantList() << OMNIBUSModuleDevice::RESPONSE << OMNIBUSModuleDevice::DYN_STOP);
+				monitor.set_awaited_subadresses(QVariantList() << receiver_port);
 				wait_event(1000);
 				monitor.clear_awaited_subadresses();
 			}

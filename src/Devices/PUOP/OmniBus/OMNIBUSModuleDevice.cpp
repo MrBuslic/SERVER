@@ -26,7 +26,7 @@ bool OMNIBUSModuleDevice::self_test()
 		addDefaultAbonent(CHANNEL_1);
 	if (_flag2)
 		addDefaultAbonent(CHANNEL_2);
-	//addDefaultAbonent(CHANNEL_2);
+	addDefaultAbonent(CHANNEL_2);
 	return res;
 }
 
@@ -436,14 +436,14 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 
 	msg_count = 1;
+	if(word_count == 2)
+	{
+		throw std::exception("Пришло 2 слова. Ошибка ТПО.");
+	}
 	if(word_count == 3)
 	{
 		crc = words[2];
 		msg_count = (int)(words[1]/64+1.0f);
-		has_crc = true;
-	}else if(word_count == 2)
-	{
-		crc = words[1];
 		has_crc = true;
 	}
 	if (words[0] != CBK_PDO)
@@ -461,7 +461,8 @@ void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, in
 	if(itr == msgs.end())
 		SSignalClass::Instance().toProtocol((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
 	else
-		SSignalClass::Instance().toProtocol(QString("%1 0x%2").arg(itr->second).arg(words[0], 4, 16, QChar('0')));
+		if ((words[0] != CBK_PDO)&&(words[0] != CMD_DONE))
+			SSignalClass::Instance().toProtocol(QString("%1 0x%2").arg(itr->second).arg(words[0], 4, 16, QChar('0')));
 	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(word_count > 1)));
 	error = (itr->first & 0x8000) != 0;
 	m = itr->second;

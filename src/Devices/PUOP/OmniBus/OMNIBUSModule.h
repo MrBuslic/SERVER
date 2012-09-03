@@ -75,6 +75,8 @@ private:
 	TPO_COMMAND tpo_commands;
 	bool waiting_messages;
 	QString op_result;
+	QTimer wait_timer;
+	bool time_ended;
 	CBK_DIRECTIVE directives;
 	CHANNELS outChannel;
 	commonLib::MonAppl monitor;
@@ -84,6 +86,10 @@ private:
 	HANDLE dataReceivedMutex;
 public slots:
 	void dataReceivedSlot(int subaddr);
+	void on_timer_timeout()
+	{
+		time_ended = true;
+	}
 public:
 	static QString getNamePrefix()
 	{

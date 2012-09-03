@@ -870,15 +870,16 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 	if (portInfo == portMap.end())
 		return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
 
-	tmp_handler.switchPort(1, portInfo->second.first);
-	tmp_handler.switchPort(2, portInfo->second.second);
+	tmp_handler.switchPort(0, portInfo->second.first);
+	tmp_handler.switchPort(1, portInfo->second.second);
 
-	QString first_line = "основной", second_line = "резервной";
+	QString offline_line = "резервной";
 	OSC5ModuleDevice::channels osc_chan, osc_chan_offline;
 	OSC5ModuleDevice::sources osc_sync, osc_sync_offline;
 	MSModuleDevice::channel ms_chan, ms_chan_offline;
-	if (!L.compare("О"))
+	if (!L.compare("Р"))
 	{
+		offline_line     = "основной";
 		ms_chan          = MSModuleDevice::CH_2;
 		osc_chan         = OSC5ModuleDevice::CH_2;
 		ms_chan_offline  = MSModuleDevice::CH_1;
@@ -888,7 +889,6 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 	}
 	else
 	{
-		first_line.swap(second_line);
 		ms_chan          = MSModuleDevice::CH_1;
 		osc_chan         = OSC5ModuleDevice::CH_1;
 		ms_chan_offline  = MSModuleDevice::CH_2;
@@ -913,7 +913,10 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 
 	/////////////////////////////4) Установить инструмент МС/////////////////////////////////
 	MSModuleDevice* ms_module = (*getModuleReference<MSModule>());
-	ms_module->set_input(ms_chan, MSModuleDevice::SLOPE_DOWN, true, false);
+	MSModuleDevice::channel dbg_chan = MSModuleDevice::CH_ALL;
+	MSModuleDevice::syncSlope dbg_slope = MSModuleDevice::SLOPE_UP;
+	//ms_module->set_input(ms_chan, MSModuleDevice::SLOPE_DOWN, true, false);
+	ms_module->set_input(dbg_chan, dbg_slope, false, false);
 	ms_module->config_IRQ(MSModuleDevice::CH_ALL, true); //ms_chan
 	ms_module->allow_input(true);
 
@@ -930,11 +933,11 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 		double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
 		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
 		toProtocol(QString("Неожидаемый сигнал на %1 линии %2, длительность %3, уровень %4")\
-			.arg(second_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
+			.arg(offline_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
 		err_flag = true;
 	}
 	else
-		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").arg(second_line).arg(IMYA_SM));
+		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").arg(offline_line).arg(IMYA_SM));
 	/////////////////////////////////////////////////////////////////////////////////////////
 	osc_handler->stopMeasure();	//6
 
@@ -950,6 +953,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 	oscMeasurements.reserve(T);
 
 	osc_handler->startMeasure(); //9
+	ms_module->start(true); // FIXME: reset timer?
 
 	for (time_t t = getTimeStamp(), endTime = getTimeStamp() + T; t < endTime; t = getTimeStamp())
 	{
@@ -977,16 +981,29 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
 	ms_module->config_IRQ(MSModuleDevice::CH_ALL, false);
 	ms_module->allow_input(false);
 
-	if ((msTimeStamps.size() < 2) || (oscMeasurements.size() < 2))
-		return LogAndReturn(QString("Отсутствие %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
+	//if ((msTimeStamps.size() == 0) || (oscMeasurements.size() == 0))
+	//	return LogAndReturn(QString("Отсутствие %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
+	toProtocol(QString("DEBUG: получено измерений от МС: %1, от ОСЦ: %2").arg(msTimeStamps.size()).arg(oscMeasurements.size()));
 
-	//14))
+	if (msTimeStamps.size() < 2)
+		return LogAndReturn(QString("Чтение меток МС: получено %1 измерений %2 на %3 линии")\
+		.arg(msTimeStamps.size())\
+		.arg(IMYA_SM)\
+		.arg(L), LOGIC_ERROR);
+
+	if (oscMeasurements.size() < 2)
+		return LogAndReturn(QString("Чтение результатов ОСЦ: получено %1 измерений %2 на %3 линии")\
+		.arg(oscMeasurements.size())\
+		.arg(IMYA_SM)\
+		.arg(L), LOGIC_ERROR);
+
+	//14)
 	for (auto it = msTimeStamps.begin(); it != msTimeStamps.end() - 1; ++it)
 	{
 		long long delta = (*(it+1) - *it);
 		if (delta > 1.5E6)
 			toProtocol("МС: Пропущена секундная метка");
-		else if (delta > 0.8E6)
+		else if (delta < 0.8E6)
 			toProtocol("МС: Лишняя секундная метка");
 
 		if (abs(delta - 1E6) > 2)
