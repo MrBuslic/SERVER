@@ -167,40 +167,43 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	//keepAliveTimer.start();
 }
 
-void MApplication::connect_to_monitor()
+bool MApplication::connect_to_monitor()
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	QString con_str;
 	QString param_str;
 	param_str = m_config.GetString("IP_mon", "192.168.0.11");
 	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-	
+	int ask_code;
 	while(!omni.Init(con_str))
 	{
-		int ask_code = 2;
+		ask_code = 2;
 		emit emitAskReconnect("монитор", ask_code);
 		
 		if(ask_code == QDialog::Rejected)//кнопка "отмена"
-			return;
+			return false;
 
 		if(ask_code == 2)//кнопка "продолжить"
 		{
 			toLog("Ошибка при соединении с монитором МКО");
-			return;
 		}
+		break;
 	}
-
-	changeStatusFunc("МКО/МКО-0","МОН");
-	changeStatusFunc("МКО/МКО-1","МОН");
+	if(ask_code != 2)
+	{
+		changeStatusFunc("МКО/МКО-0","МОН");
+		changeStatusFunc("МКО/МКО-1","МОН");
 	
-	toLog("Соединение с монитором МКО успешно установленно");
+		toLog("Соединение с монитором МКО успешно установленно");
 	
-	signalObj = &SSignalClass::Instance();
+		signalObj = &SSignalClass::Instance();
 	
-	QObject::connect(omni.get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
-	QObject::connect(omni.get_Monitor(), SIGNAL(toLogList(QVariantList)), signalObj, SIGNAL(toLogsList(QVariantList)));
-	QObject::connect(omni.get_Monitor(), SIGNAL(gotSmthng(int)), &omni, SLOT(dataReceivedSlot(int)));
-	connect(this, SIGNAL(timeStamp(QString&)), omni.get_Monitor(), SLOT(timeStamp(QString&)));
+		QObject::connect(omni.get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
+		QObject::connect(omni.get_Monitor(), SIGNAL(toLogList(QVariantList)), signalObj, SIGNAL(toLogsList(QVariantList)));
+		QObject::connect(omni.get_Monitor(), SIGNAL(gotSmthng(int)), &omni, SLOT(dataReceivedSlot(int)));
+		connect(this, SIGNAL(timeStamp(QString&)), omni.get_Monitor(), SLOT(timeStamp(QString&)));
+	}
+	return true;
 }
 void MApplication::TestModules(QVariantList modules)
 {

@@ -84,6 +84,10 @@ private:
 	bool TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time = 3000);
 	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
 	HANDLE dataReceivedMutex;
+	boost::shared_ptr<Verifyer> verifyer(OMNIBUSModuleDevice::PORTS _port)
+	{
+		return (**this)->getDefaultListener<Verifyer>(_port);
+	}
 public slots:
 	void dataReceivedSlot(int subaddr);
 	void on_timer_timeout()

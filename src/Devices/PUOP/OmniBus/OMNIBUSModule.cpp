@@ -355,8 +355,8 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 	abonent->clear_msg_list(OMNIBUSModuleDevice::RESPONSE_DATA);
 	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_STOP);
 	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_DATA);
-	dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->clearAll();
-	dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->clearAll();
+	verifyer(OMNIBUSModuleDevice::RESPONSE)->clearAll();
+	verifyer(OMNIBUSModuleDevice::DYN_STOP)->clearAll();
 	
 	SFOIModule::Instance().CBK_interupt();
 
@@ -371,7 +371,7 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 		
 		time_ended = false;
 		wait_timer.start(wait_time);
-		while((!dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
+		while((!verifyer(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !verifyer(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
 		{
 			abonent->read_data(tmp_ports);
 			QApplication::processEvents();
@@ -397,18 +397,18 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 			}
 		}
 
-		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
+		if (verifyer(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
 		{
 			verifyer_port = OMNIBUSModuleDevice::RESPONSE;
 			receiver_port = OMNIBUSModuleDevice::RESPONSE_DATA;
 		}
-		if (dev_handler->getDefaultListener<Verifyer>(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
+		if (verifyer(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
 		{
 			verifyer_port = OMNIBUSModuleDevice::DYN_STOP;
 			receiver_port = OMNIBUSModuleDevice::DYN_DATA;
 		}
 
-		boost::shared_ptr<Verifyer> ver = dev_handler->getDefaultListener<Verifyer>(verifyer_port);
+		boost::shared_ptr<Verifyer> ver = verifyer(verifyer_port);
 		boost::shared_ptr<Reciever> rec = dev_handler->getDefaultListener<Reciever>(receiver_port);
 		rec->clear_counter();
 		if(ver->data_expected())

@@ -731,7 +731,7 @@ public slots:
 		emit keepAlive();
 	}
 	///Соединение с монитором
-	void connect_to_monitor();
+	bool connect_to_monitor();
 
 signals:
 	/**

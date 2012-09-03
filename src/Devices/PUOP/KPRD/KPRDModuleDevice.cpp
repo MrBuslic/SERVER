@@ -111,14 +111,10 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 		for (int j=0; j<8; j++)
 		{
 			kpi_group.set_channels(make_isk(val[j], i, j), n);
-			kpi_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
-			kpi_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
-//			add_channels(kpi_group, n);
+			add_channels(kpi_group, n);
 			n++;
 			kpi_group.set_channels(KPI_P, n);
-			kpi_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
-			kpi_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
-//			add_channels(kpi_group, n);
+			add_channels(kpi_group, n);
 			n++;
 		}
 	}
@@ -269,7 +265,10 @@ void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 	_group.set_channels_mask(_group.get_data()[n]&_group.get_mask()[n], n);
 	_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
 	_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
-	_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], n);
+	if (_group.get_mask()[n] != kpi_group.get_mask()[0])
+		_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], n);
+	if (_group.get_mask()[n] != freq_group.get_mask()[0])
+		_group.add_channels_mask(freq_group.get_data()[0]&freq_group.get_mask()[0], n);
 }
 
 bool KPRDModuleDevice::toggle_ant(const CHAN_LIST& channels)
