@@ -643,6 +643,9 @@ public slots:
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
 	int KONTROL_PIROPATRONOV(int SPP, int SIZ);
+	int KONTROL_TERMODATCHIKOV(int SPP, int SIZ);
+	int KONTROL_NAGREVATELEJ(int SPP, int SIZ);
+
 	/////////////////операторы управления питанием бкупи//////////////////
 
 	int VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30);

@@ -1,5 +1,5 @@
 #include "application.h"
-
+#include "OmnibusASN.h"
 #pragma warning (push, 0)
 #include "OKReader.h"
 #include <boost/assign/list_of.hpp>
@@ -1235,17 +1235,13 @@ int MApplication::KONTROL_ZAPROS0_impl(int T)
 		toProtocol("Неверный диапазон Т");
 		return ARGUMENT_ERROR;
 	}
+	OmnibusASN omnibus_ASN;
+
 	auto& omni_handler = getModuleReference<OMNIBUSModule>();
 	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << 0x0A0A);
-	QVariantList tmp_list = (*omni_handler)->Data_Received();
-	if (tmp_list.count() < 3)
-		LogAndReturn("Принято меньше 3-х слов");
-	if ((tmp_list[1].toInt() !=0) || (tmp_list[2].toInt() !=0))
-	{
-		toProtocol(QString("Обработано запросов0 - %1, лишних прерываний - %2, пропущенных прерываний - %3").arg(tmp_list[0].toInt()).arg(tmp_list[1].toInt()).arg(tmp_list[2].toInt()));
-		return LOGIC_ERROR;
-	}
-	return SUCCESS;
+	bool res = omnibus_ASN.waitASN(T*1000);
+	toProtocol(omnibus_ASN.get_string());
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_ZAPROS5_impl(int T)
@@ -2006,8 +2002,8 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 				throw std::invalid_argument("Недопустимое имя канала");
 			bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
 			if (teleChanFail)
-				toLog(QString("ТМ ОНА %s НЕ НОРМA").arg(chanInfo->first));
-			teleOK |= teleChanFail;
+				toProtocol(QString("ТМ ОНА %1 НЕ НОРМA").arg(chanInfo->first));
+			teleOK &= teleChanFail;
 		};
 
 		return teleOK ? SUCCESS : LOGIC_ERROR;
@@ -2284,6 +2280,118 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 	(*is4_handler)->stop_process();
 	return res ? SUCCESS : LOGIC_ERROR;
 }
+
+int MApplication::KONTROL_TERMODATCHIKOV_impl(int SPP, int SIZ)
+{
+	bool res = true;
+	static QList <int> tmp_list = QList<int>() << 18 << 19 << 21 << 22 << 24 << 25 << 27 << 28 << 30 << 31 << 33 << 34;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+
+	(*is4_handler)->prepare_for_r_is();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
+	for (int i =0; i<tmp_list.count(); i++)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		{
+			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
+
+	Sleep(100);
+
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+
+	for (int i =0; i<tmp_list.count(); i+=2)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp < 0) || (tmp > 10000))
+		{
+			toProtocol(QString("Цепь термодатчика оборвана (канал %1)").arg(tmp_list.at(i)));
+			res = false;
+		}
+		if (tmp > SPP*1000)
+		{
+			toProtocol(QString("Сопротивление цепи термодатчика больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
+	}
+	(*is4_handler)->stop_process();
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_NAGREVATELEJ_impl(int SPP, int SIZ)
+{
+	bool res = true;
+	static QList <int> tmp_list = QList<int>() << 41 << 45 << 42 << 46 << 43 << 47 << 44 << 48;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+
+	(*is4_handler)->prepare_for_r_is();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
+	for (int i =0; i<tmp_list.count(); i++)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		{
+			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
+
+	Sleep(100);
+
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+
+	for (int i =0; i<tmp_list.count(); i+=2)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp < 0) || (tmp > 10000))
+		{
+			toProtocol(QString("Цепь нагревателя оборвана (канал %1)").arg(tmp_list.at(i)));
+			res = false;
+		}
+		if (tmp > SPP*1000)
+		{
+			toProtocol(QString("Сопротивление цепи нагревателя больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
+	}
+	(*is4_handler)->stop_process();
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
+
 int MApplication::PRIZNAK_KOM_BKUPI_impl(int NOMER_KOMANDY)
 {
 	KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER_KOMANDY);
