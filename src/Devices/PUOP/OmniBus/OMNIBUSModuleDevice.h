@@ -351,8 +351,10 @@ public:
 			return;
 
 		if(default_listeners.find(sub_addr) == default_listeners.end())
-			default_listeners[sub_addr] = new T;
-		abonent->add_listener(sub_addr, default_listeners[sub_addr]);
+		{
+			default_listeners[sub_addr] = boost::shared_ptr<T>(new T);
+			abonent->add_listener(sub_addr, default_listeners[sub_addr]);
+		}
 	}
 
 private:

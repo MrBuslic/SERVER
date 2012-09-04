@@ -7,7 +7,7 @@ add_definitions(-DUNICODE -D_UNICODE -DWIN32 -DTEST_ENV -D__WIN32__)
 find_package (Qt4 COMPONENTS QtNetwork QtCore QtGui QAxContainer REQUIRED)
 include (${QT_USE_FILE})
 
-ADD_KPA_COMPONENTS(Server PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS KPI OmniBus omnibus_lib MKO MFSK24 MBASE MDS MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI 
+ADD_KPA_COMPONENTS(Server PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS ZAPROS KPI OmniBus omnibus_lib MKO MFSK24 MBASE MDS MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI 
 									 RFSW OKs LKA kpi_lib CRC RRC101 RBStd serial_port)
 
 SET(SOURCES TestCases.hpp tests_mkprm.hpp tests_power.hpp tests_vnekadr_inf.hpp)

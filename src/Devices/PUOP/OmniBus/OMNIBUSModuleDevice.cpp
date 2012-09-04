@@ -33,7 +33,7 @@ bool OMNIBUSModuleDevice::self_test()
 void OMNIBUSModuleDevice::ForceController(CHANNELS chan)
 {
 	stopCore();
-
+	clear_default_listeners();
 	removeAbonent(chan, MKPA_ADDRESS, false);
 	addController(chan, false);
 
@@ -58,30 +58,15 @@ OMNI_Abonent* OMNIBUSModuleDevice::addDefaultAbonent(CHANNELS chan)
 		return abonent;
 	abonent = addAbonent(chan, MKPA_ADDRESS);
 
-	//todo Сделать фабрику
-	if(default_listeners.find(RESPONSE) == default_listeners.end())
-		default_listeners[RESPONSE] = boost::shared_ptr<Listener>(new Verifyer);
-	if(default_listeners.find(RESPONSE_DATA) == default_listeners.end())
-		default_listeners[RESPONSE_DATA] = boost::shared_ptr<Listener>(new Reciever);
-	if(default_listeners.find(DYN_STOP) == default_listeners.end())
-		default_listeners[DYN_STOP] = boost::shared_ptr<Listener>(new Verifyer);
-	if(default_listeners.find(DYN_DATA) == default_listeners.end())
-		default_listeners[DYN_DATA] = boost::shared_ptr<Listener>(new Reciever);
-	if(default_listeners.find(R732_RESP) == default_listeners.end())
-		default_listeners[R732_RESP] = boost::shared_ptr<Listener>(new KPIMonitor);
-	if(default_listeners.find(R732_RESP_DATA) == default_listeners.end())
-		default_listeners[R732_RESP_DATA] = boost::shared_ptr<Listener>(new Reciever);
-	if(default_listeners.find(SCHBK) == default_listeners.end())
-		default_listeners[SCHBK] = boost::shared_ptr<Listener>(new Reciever);
+	addDefaultListener<Verifyer>(chan, RESPONSE);
+	addDefaultListener<Reciever>(chan, RESPONSE_DATA);
+	addDefaultListener<Verifyer>(chan, DYN_STOP);
+	addDefaultListener<Reciever>(chan, DYN_DATA);
+	addDefaultListener<KPIMonitor>(chan, R732_RESP);
+	addDefaultListener<Reciever>(chan, R732_RESP_DATA);
+	addDefaultListener<Reciever>(chan, SCHBK);
 
 	setSourceChannel(chan);
-	abonent->add_listener(RESPONSE, default_listeners[RESPONSE]);
-	abonent->add_listener(RESPONSE_DATA, default_listeners[RESPONSE_DATA]);
-	abonent->add_listener(DYN_STOP, default_listeners[DYN_STOP]);
-	abonent->add_listener(DYN_DATA, default_listeners[DYN_DATA]);
-	abonent->add_listener(R732_RESP, default_listeners[R732_RESP]);
-	abonent->add_listener(R732_RESP_DATA, default_listeners[R732_RESP_DATA]);
-	abonent->add_listener(SCHBK, default_listeners[SCHBK]);
 
 	return abonent;
 }
