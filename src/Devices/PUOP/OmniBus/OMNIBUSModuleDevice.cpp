@@ -169,6 +169,7 @@ bool OMNIBUSModuleDevice::wait_for_messages(int sub_addr, int wait_time, bool on
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
+	abonent->clear_listeners(sub_addr);
 	abonent->add_listener(sub_addr, boost::shared_dynamic_cast<Listener, Waiter>(waiter));
 	waiter->clearGotSmthng();
 	waiter->clearHasError();
