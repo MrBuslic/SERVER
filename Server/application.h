@@ -642,9 +642,9 @@ public slots:
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
-	int KONTROL_PIROPATRONOV(int SPP, int SIZ);
-	int KONTROL_TERMODATCHIKOV(int SPP, int SIZ);
-	int KONTROL_NAGREVATELEJ(int SPP, int SIZ);
+	int KONTROL_PIROPATRONOV(int SPP_NIZH, int SPP_VERX, int SIZ);
+	int KONTROL_TERMODATCHIKOV(int SPP_NIZH, int SPP_VERX, int SIZ);
+	int KONTROL_NAGREVATELEJ(int SPP_NIZH, int SPP_VERX, int SIZ);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 

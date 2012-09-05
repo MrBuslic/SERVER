@@ -2226,7 +2226,7 @@ int MApplication::KONTROL_BS_RX120_impl()
 
 	return SUCCESS;
 }
-int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
+int MApplication::KONTROL_PIROPATRONOV_impl(int SPP_NIZH, int SPP_VERX, int SIZ)
 {
 	bool res = true;
 	static QList <int> tmp_list = QList<int>() << 115 << 116 << 117 << 118 << 123 << 124 << 125 << 126;
@@ -2269,11 +2269,11 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 			toProtocol(QString("Нить ПП оборвана"));
 			res = false;
 		}
-		if (tmp > SPP*1000)
-		{
-			toProtocol(QString("Сопротивление ПП больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
-			res = false;
-		}
+		else if ((tmp > SPP_VERX) || (tmp < SPP_NIZH))
+			{
+				toProtocol(QString("Сопротивление ПП не в пределах нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+				res = false;
+			}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
 	}
@@ -2281,7 +2281,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(int SPP, int SIZ)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_TERMODATCHIKOV_impl(int SPP, int SIZ)
+int MApplication::KONTROL_TERMODATCHIKOV_impl(int SPP_NIZH, int SPP_VERX, int SIZ)
 {
 	bool res = true;
 	static QList <int> tmp_list = QList<int>() << 18 << 19 << 21 << 22 << 24 << 25 << 27 << 28 << 30 << 31 << 33 << 34;
@@ -2324,11 +2324,11 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int SPP, int SIZ)
 			toProtocol(QString("Цепь термодатчика оборвана (канал %1)").arg(tmp_list.at(i)));
 			res = false;
 		}
-		if (tmp > SPP*1000)
-		{
-			toProtocol(QString("Сопротивление цепи термодатчика больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
-			res = false;
-		}
+		else if ((tmp > SPP_VERX) || (tmp < SPP_NIZH))
+			{
+				toProtocol(QString("Сопротивление цепи термодатчика не в пределах нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+				res = false;
+			}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
 	}
@@ -2336,7 +2336,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int SPP, int SIZ)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_NAGREVATELEJ_impl(int SPP, int SIZ)
+int MApplication::KONTROL_NAGREVATELEJ_impl(int SPP_NIZH, int SPP_VERX, int SIZ)
 {
 	bool res = true;
 	static QList <int> tmp_list = QList<int>() << 41 << 45 << 42 << 46 << 43 << 47 << 44 << 48;
@@ -2379,11 +2379,11 @@ int MApplication::KONTROL_NAGREVATELEJ_impl(int SPP, int SIZ)
 			toProtocol(QString("Цепь нагревателя оборвана (канал %1)").arg(tmp_list.at(i)));
 			res = false;
 		}
-		if (tmp > SPP*1000)
-		{
-			toProtocol(QString("Сопротивление цепи нагревателя больше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
-			res = false;
-		}
+		else if ((tmp > SPP_VERX) || (tmp < SPP_NIZH))
+			{
+				toProtocol(QString("Сопротивление цепи нагревателя не в пределах нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
+				res = false;
+			}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
 	}
