@@ -80,7 +80,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
 	QString cur_mode = mkprm_dev->get_mode();
 		
-	if(REZHIM_KONTR_KADRA(cur_mode) != SUCCESS)
+	if(cur_mode.isEmpty()/* || !(cur_mode == "ПИ8" || cur_mode == "ПИ15" || cur_mode == "ПИ8_БРТК" || cur_mode == "ВТФ")*/)
 		throw std::logic_error("Параметры КПРМ не заданы.");
 		
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
@@ -89,7 +89,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	if(full_size > 32 * 1024 * 1024)
 		throw std::logic_error("Превышено допустимое число кадров.");
 
-	mkprm_dev->allocMemory(full_size);
+	mkprm_dev->allocMemory(full_size * 4);
 
 	if(cur_mode == "ПИ8")
 		mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
@@ -103,7 +103,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	//boost::shared_array<BYTE> mask(new BYTE[full_size]);//если маска не требуется можно 0
 	if(cur_mode == "ПИ8")
 	{
-		Sleep(wait_time);
+		Sleep(wait_time * (N + 1 ));
 		//ViInt32 str_count = 0;
 		if(!mkprm_dev->readyData(full_size/*, str_count*/))
 		{
@@ -838,20 +838,20 @@ int MApplication::TEST_PRINYAT_VCH_PI15_impl(int N)
 	
 	const int kadr_size = 32; //длина кадра мезонина – 32 байта
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
-	const int str_count = 6300, bytes_in_str = 2398;
+	const int str_count = 3136, bytes_in_str = 2396;
 	int size = str_count * (bytes_in_str + 2);
 	int full_size = size * (N + 1);
 	if(full_size > 32 * 1024 * 1024)
 		throw std::logic_error("Превышено допустимое число кадров.");
 
-	mkprm_dev->allocMemory(full_size);
+	mkprm_dev->allocMemory(full_size * 4);
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
 	int wait_time = 4200;
 	
 	mkprm_dev->start();
 	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
 	vextx3 arr3;
-	Sleep(wait_time);
+	Sleep(wait_time * (N + 1));
 	if(!mkprm_dev->readyData(full_size/*, str_count*/))
 	{
 		mkprm_dev->stop();
