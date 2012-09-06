@@ -17,6 +17,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 {
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
+	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 
 }
@@ -155,7 +156,7 @@ void KPRDModuleDevice::form_freq_chan_groups(int code_0, int code_1, int code_p)
 	add_channels(freq_group, n);
 	n++;
 	set_channels(freq_group);
-
+	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 }
 void KPRDModuleDevice::throw_error(int stat)
 {

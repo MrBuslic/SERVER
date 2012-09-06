@@ -17,6 +17,8 @@ bool OmnibusASN::waitASN(int timeout)
 	boost::shared_ptr<ASNMonitor> asn_mon(new ASNMonitor());
 	abonent->add_listener(OMNIBUSModuleDevice::DYN_STOP, asn_mon);
 	reset();
+	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_DATA);
+	boost::shared_ptr<Reciever> rec = omnibus_handler->getDefaultListener<Reciever>(OMNIBUSModuleDevice::DYN_DATA);
 	time_ended = false;
 	try
 	{
@@ -28,16 +30,25 @@ bool OmnibusASN::waitASN(int timeout)
 			abonent->read_data(OMNIBUSModuleDevice::DYN_STOP);
 			QApplication::processEvents();
 			if(time_ended)
-			{
-				break;
-			}
+				throw std::exception("Время ожидания истекло, сообщений не получено");
 		}
 		ASN_timeout.stop();
 
-		success_flag = asn_mon->get_successfull();
-		processed = asn_mon->get_processed();
-		missed = asn_mon->get_missed();
-		excess = asn_mon->get_excess();
+		abonent->read_data(OMNIBUSModuleDevice::DYN_DATA);
+		if (!rec->get_msgs_received())
+			throw std::exception("Данные не получены");
+
+		QVariantList words = rec->get_data();
+		
+		processed = words[0].toInt();
+		if ((words[1].toInt() != 0) || (words[2].toInt() != 0))
+		{
+			success_flag = false;
+			missed = words[1].toInt();
+			excess = words[2].toInt();
+		}
+		else
+			success_flag = true;
 
 		if (success_flag)
 			msg = QString("Успешно обработано %1 прерываний").arg(processed);
@@ -68,26 +79,19 @@ void ASNMonitor::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, 
 	if(word_count < 1)
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 
-	if ((word_count == 2)||(word_count > 3))
-		throw std::exception((boost::format("Ошибка ТПО. При обработке сообщений о контроле запроса 0 пришло %i слов, а должно быть 1 или 3") % word_count).str().c_str());
+	if (word_count == 1)
+		throw std::exception((boost::format("Ошибка ТПО. При обработке сообщений о контроле запроса 0 пришло %i слов, а должно быть 1-но") % word_count).str().c_str());
 
 	if (words[0] & 0x8000)
 		throw std::exception(QString("Ошибка при контроле запроса 0: 0x%1").arg(words[0]).toLocal8Bit().data());
 
-	if (word_count == 3)
-	{
-		processed = words[0];
-		if ((words[1] != 0) || (words[2] != 0))
-		{
-			successfull = false;
-			missed = words[1];
-			excess = words[2];
-		}
+	if (words[0] == 3/*секундная метка*/)
+		return;
+
+	if (words[0] == 46/*успешно завершено*/)
 		finished = true;
-	}
 	else
-		if (words[0] != 3/*секундная метка*/)
-			SSignalClass::Instance().toProtocol(QString("Неизвестное сообщение при контроле запроса 0: 0x%1").arg(words[0], 4, 16, QChar('0')));
+		SSignalClass::Instance().toProtocol(QString("Неизвестное сообщение при контроле запроса 0: 0x%1").arg(words[0], 4, 16, QChar('0')));
 
 }
 

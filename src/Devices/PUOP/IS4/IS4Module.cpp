@@ -65,7 +65,7 @@ bool IS4ModuleDevice::wait_ready(int _periods)
 		}
 		Sleep(100);
 	}
-	SSignalClass::Instance().toLog(QString("0x")+QString::number(a1, 16));
+	//SSignalClass::Instance().toLog(QString("0x")+QString::number(a1, 16));
 	return ready;
 }
 

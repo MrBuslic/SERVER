@@ -61,6 +61,7 @@ enum ERROR_CODES
 #include "MBASEModule.h"
 #include "MDSModule.h"
 #include "MN8Module.h"
+#include "MT8Module.h"
 #include "MN3Module.h"
 #include "MFSKModule.h"
 #include "RS422Module.h"
@@ -530,7 +531,8 @@ public slots:
 	int KONTROL_BS_RX120();
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int REZHIM_ZAPROS6(int N);
-
+	int KONTROL_TERMODATCHIKOV(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX);
+	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
 	
 
 	int USTANOVIT_SKOROST_KPI(QString SK);
@@ -633,6 +635,25 @@ public slots:
 	int TEST_PRINYAT_VCH_PI15(int N);
 	int TEST_PRINYAT_I_POKAZAT_KADR(int N, int ST, int B);
 
+	/////////////////// Операторы непрерывного контроля
+	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
+	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
+	int USTANOVIT_NPK_AI(QVariantList UN1);
+	int SNYAT_NPK_AI(QVariantList UN1);
+	int USTANOVIT_NPK_PR(QVariantList N1);
+	int SNYAT_NPK_PR(QVariantList N1);
+	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_ZAMYK();
+	int SNYAT_NPK_ZAMYK();
+	int USTANOVIT_NPK_MKO1(QVariantList ADR1);
+	int SNYAT_NPK_MKO1(QVariantList ADR1);
+	int USTANOVIT_NPK_OK(QVariantList N1);
+	int SNYAT_NPK_OK(QVariantList N1);
+	int USTANOVIT_NPK_CBK();
+	int SNYAT_NPK_CBK();
+
+
 #ifdef SECOND_SERVER
 	public slots:
 #else
@@ -642,9 +663,7 @@ public slots:
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
-	int KONTROL_PIROPATRONOV(int SPP_NIZH, int SPP_VERX, int SIZ);
-	int KONTROL_TERMODATCHIKOV(int SPP_NIZH, int SPP_VERX, int SIZ);
-	int KONTROL_NAGREVATELEJ(int SPP_NIZH, int SPP_VERX, int SIZ);
+	int KONTROL_PIROPATRONOV(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 

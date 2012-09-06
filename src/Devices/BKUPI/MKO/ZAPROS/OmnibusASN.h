@@ -7,40 +7,16 @@ class ASNMonitor : public Listener
 public:
 	ASNMonitor()
 	{
-		successfull = true;
 		finished = false;
-		processed = 0;
-		missed = 0;
-		excess = 0;
 	}
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words);
 
-	bool get_successfull()
-	{
-		return successfull;
-	}
 	bool get_finished()
 	{
 		return finished;
 	}
-	int get_processed()
-	{
-		return processed;
-	}
-	int get_missed()
-	{
-		return missed;
-	}
-	int get_excess()
-	{
-		return excess;
-	}
 private:
-	bool successfull;
 	bool finished;
-	int processed;
-	int missed;
-	int excess;
 };
 
 
