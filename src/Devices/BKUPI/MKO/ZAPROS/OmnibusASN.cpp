@@ -79,7 +79,7 @@ void ASNMonitor::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, 
 	if(word_count < 1)
 		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
 
-	if (word_count == 1)
+	if (word_count != 1)
 		throw std::exception((boost::format("Ошибка ТПО. При обработке сообщений о контроле запроса 0 пришло %i слов, а должно быть 1-но") % word_count).str().c_str());
 
 	if (words[0] & 0x8000)
@@ -88,7 +88,7 @@ void ASNMonitor::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, 
 	if (words[0] == 3/*секундная метка*/)
 		return;
 
-	if (words[0] == 46/*успешно завершено*/)
+	if (words[0] == 0x46/*успешно завершено*/)
 		finished = true;
 	else
 		SSignalClass::Instance().toProtocol(QString("Неизвестное сообщение при контроле запроса 0: 0x%1").arg(words[0], 4, 16, QChar('0')));

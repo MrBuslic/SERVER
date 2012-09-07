@@ -31,7 +31,7 @@ public:
 	{
 		return addr;
 	}
-	void prepare_for_r();
+	void prepare_for_r(int predel = 3/*1кОм*/);
 	void prepare_for_r_is();
 	void stop_process();
 	double get_value();

@@ -2229,12 +2229,12 @@ int MApplication::KONTROL_BS_RX120_impl()
 int MApplication::KONTROL_PIROPATRONOV_impl(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
-	static QList <int> tmp_list = QList<int>() << 115 << 116 << 117 << 118 << 123 << 124 << 125 << 126;
+	static QList <int> tmp_list = QList<int>() << 111 << 112 << 113 << 114 << 119 << 120 << 121 << 122;
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
 	SPP_VYX.clear();
-	(*is4_handler)->prepare_for_r_is();
+	(*is4_handler)->prepare_for_r(7/*10 МОм*/);
 	(*vvk_handler)->config_r();
 	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
 	for (int i =0; i<tmp_list.count(); i++)

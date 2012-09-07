@@ -11,7 +11,8 @@
 #include <qsettings.h>
 #include <qdir.h>
 #pragma warning (pop)
-
+#include <fstream>
+#include <iterator>
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
 
@@ -306,7 +307,7 @@ bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)
 	int stat = unmkprm_num_ready_data (this->handler, &ready_data_count, &str_count);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка остановки запущенного процесса приема %i (%s)", stat);
-	return (need_data == ready_data_count);
+	return (need_data >= ready_data_count);
 }
 
 void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_count, unsigned char* data, unsigned char* mask)
@@ -331,9 +332,13 @@ void MKPRMModuleDevice::readPacket(ViInt32 size, unsigned char* data, unsigned c
 	int stat = unmkprm_read_packet(this->handler, size, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
-
+	{	
+		std::ofstream ofs("kprm_data.txt");
+		if(ofs)
+			std::copy(tmp_data.get(), tmp_data.get() + size, std::ostream_iterator<BYTE>(ofs));
+	}
 	std::copy(tmp_data.get(), tmp_data.get() + size, data);
-	std::copy(tmp_mask.get(), tmp_mask.get() + size, data);
+	//std::copy(tmp_mask.get(), tmp_mask.get() + size, mask);
 }
 
 void MKPRMModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -363,20 +368,23 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 
 void MKPRMModuleDevice::convertDataToFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, const BYTE* data, QStringList& msg)
 {
+	if((data[0] != 2) || data[1])
+		return msg.push_back("Ошибка номера строки принятой КПРМ");
+
 	receive_frames_count = 0;
 	receive_frames.clear();
-	readFrames(size, N, str_count, bytes_in_str, 0, data, msg);
+
+	readFrames(size, N, str_count, bytes_in_str, 2, data, msg);
 }
 
 void MKPRMModuleDevice::readFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, int frame_start, const BYTE* data, QStringList& msg)
 {	
-	for(frame_start; frame_start < size - 1; ++frame_start)
+
+	for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
 	{
 		if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
 			break;
 	}
-	if((frame_start +  str_count * (bytes_in_str + 3)) > size)
-		return msg.push_back(QString("Неожиданный конец массива. Принято %1 достоверных кадров из N%2").arg(receive_frames_count).arg(N));
 
 	if(frame_start >= (size - 1))
 		return msg.push_back(QString("Не удалось найти начало кадра. %1")

@@ -7,7 +7,7 @@
 \param ИМЯ1 - имя счетчика 
 
  */
-int MApplication::PUSK_NARABOTKI_impl(QVariantList IMYA1){return false;}
+int MApplication::PUSK_NARABOTKI_impl(QVariantList IMYA1){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор пуска счетчика
 

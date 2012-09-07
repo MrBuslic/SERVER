@@ -101,27 +101,28 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
 	vextx3 arr3;
 	//boost::shared_array<BYTE> mask(new BYTE[full_size]);//если маска не требуется можно 0
-	if(cur_mode == "ПИ8")
-	{
-		Sleep(wait_time * (N + 1 ));
-		//ViInt32 str_count = 0;
-		if(!mkprm_dev->readyData(full_size/*, str_count*/))
-		{
-			mkprm_dev->stop();
-			throw std::logic_error("Нет приема информации контроллером КПРМ");
-		}
-		mkprm_dev->readStrBlock(full_size, 0, (N + 1) * par_rez[0], arr1.get(), 0/*mask.get()*/);
-		mkprm_dev->stop();
-	}
-	else
-	{
+	//if(cur_mode == "ПИ8")
+	//{
+	//	Sleep(wait_time * (N + 1 ));
+	//	//ViInt32 str_count = 0;
+	//	if(!mkprm_dev->readyData(full_size)
+	//	{
+	//		mkprm_dev->stop();
+	//		throw std::logic_error("Нет приема информации контроллером КПРМ");
+	//	}
+	//	mkprm_dev->readStrBlock(full_size, 0, (N + 1) * par_rez[0], arr1.get(), 0/*mask.get()*/);
+	//	mkprm_dev->stop();
+	//}
+	//else
+	//{
 		int frame_count = 0;
 		const int interval = 100;
+
+		int tmp_wait_time = wait_time * (N + 1);//Для первого прерывания оплное время ожидания
 		while(frame_count < N + 1)
 		{	
-			int tmp_wait_time = wait_time;
 			//ViInt32 str_count=0;
-			while(!mkprm_dev->readyData(size/*, str_count*/) && (tmp_wait_time > 0))
+			while(!mkprm_dev->readyData(size) && (tmp_wait_time > 0))
 			{
 				Sleep(interval);//Каждые interval милисекунд опрашиваю
 				tmp_wait_time -= interval;
@@ -136,9 +137,10 @@ int MApplication::PRINYAT_VCH_impl(int N)
 			}
 			++frame_count;
 			mkprm_dev->readPacket(size, arr1.get(), 0/*mask.get()*/);
+			tmp_wait_time = wait_time;//Для последующих прерываний длительность кадра
 		}
 		mkprm_dev->stop();
-	}
+	//}
 
 	QStringList msg;
 	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.get(), msg);
