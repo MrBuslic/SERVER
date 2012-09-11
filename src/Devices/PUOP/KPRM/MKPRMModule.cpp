@@ -328,8 +328,9 @@ void MKPRMModuleDevice::readPacket(ViInt32 size, unsigned char* data, unsigned c
 	ViInt32 str_count = 0;
 	boost::shared_array<ViInt8> tmp_data(new ViInt8[size]);
 	boost::shared_array<ViInt8> tmp_mask(new ViInt8[size]);
-
-	int stat = unmkprm_read_packet(this->handler, size, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
+	int test_data_count = 9592;
+	//int stat = unmkprm_read_str_packet(this->handler, test_str_count, tmp_data.get(), tmp_mask.get(), &str_count);
+	int stat = unmkprm_read_packet(this->handler, test_data_count/*size*/, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
 	{	
@@ -338,6 +339,11 @@ void MKPRMModuleDevice::readPacket(ViInt32 size, unsigned char* data, unsigned c
 			std::copy(tmp_data.get(), tmp_data.get() + size, std::ostream_iterator<BYTE>(ofs));
 	}
 	std::copy(tmp_data.get(), tmp_data.get() + size, data);
+	if(test_data_count != data_read)
+	{
+		stop();
+		throw MKPRM_Err((boost::format("ОШИБКА ПАНИК ПАНИК! реальное количество байт:  %i") % data_read).str().c_str(), data_read);
+	}
 	//std::copy(tmp_mask.get(), tmp_mask.get() + size, mask);
 }
 

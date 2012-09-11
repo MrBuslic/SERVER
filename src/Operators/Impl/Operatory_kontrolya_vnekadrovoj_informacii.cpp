@@ -735,7 +735,10 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
-		bool await_flag = (itr->first<401 || itr->first>416)/*если не КУУКП*/||getModuleReference<STUFFModule>().MVKU_Poll();
+		bool bs_flag = getModuleReference<STUFFModule>().MVKU_Poll();
+		bool await_flag = (itr->first<401 || itr->first>416)/*если не КУУКП*/||bs_flag;
+		bool await_ai = ( (itr->second.get<8>()&2/*наличие АИ*/) == 2);
+		await_flag &= await_ai;
 		int ads_num = (itr->first<1000)?2:1; // <1000 - релейные комманды, остальные - матричные
 		int tmp_empty_ads = (ads_num==1)?2:1;
 		ADSModule& tmp_ads = getModuleReference<ADSModule>();
@@ -754,12 +757,20 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 		if (!await_flag)
 			if(!ai_flag)
 			{
-				toProtocol("Отсутствие АИ при отсутствии БС от УКП");
+				if (await_ai)
+					toProtocol("Ожидаемое отсутствие АИ");
+				else
+					toProtocol("Отсутствие АИ при отсутствии БС от УКП");
+
 				return SUCCESS;
 			}
 			else
 			{
-				toProtocol("Наличие АИ при отсутствии БС от УКП");
+				if (await_ai)
+					toProtocol("Наличие АИ при ожидаемом отсутствии");
+				else
+					toProtocol("Наличие АИ при отсутствии БС от УКП");
+
 				return LOGIC_ERROR;
 			}
 		else
@@ -1994,7 +2005,7 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 		lka.switchDevice("ЛКА 14Р732");  // этот ЛКА находится на том же МДС, что и ОНА
 		std::bitset<32> tele = (int)(*lka)->getTele();
 
-		bool teleOK = true;
+		bool teleOK = false;
 		for (auto it = argmap.begin(); it != argmap.end(); ++it)
 		{
 			auto chanInfo = ONA_TMChans.find(it.key());
@@ -2003,10 +2014,10 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 			bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
 			if (teleChanFail)
 				toProtocol(QString("ТМ ОНА %1 НЕ НОРМA").arg(chanInfo->first));
-			teleOK &= teleChanFail;
+			teleOK |= teleChanFail;
 		};
 
-		return teleOK ? SUCCESS : LOGIC_ERROR;
+		return teleOK ? LOGIC_ERROR : SUCCESS;
 	}
 	catch(const std::exception& err)
 	{
@@ -2234,7 +2245,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(double SPP_NIZH, double SPP_VERX, in
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
 	SPP_VYX.clear();
-	(*is4_handler)->prepare_for_r(7/*10 МОм*/);
+	(*is4_handler)->prepare_for_r(8/*100 МОм*/);
 	(*vvk_handler)->config_r();
 	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
 	for (int i =0; i<tmp_list.count(); i++)

@@ -57,7 +57,7 @@ OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NUL
 		if (directives.find(keys.at(i))!=directives.end())
 			directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
 
-	connect(&wait_timer, SIGNAL(timer_timeout()), this, SLOT(on_timer_timeout()));
+	connect(&wait_timer, SIGNAL(timeout()), this, SLOT(on_timer_timeout()));
 }
 
 bool OMNIBUSModule::Init(const QString& param)
@@ -431,7 +431,6 @@ bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, u
 	}
 	else
 	{
-		SFOIModule::Instance().CBK_interupt();
 		if (!dev_handler->wait_for_messages(OMNIBUSModuleDevice::RESPONSE, wait_time, true))
 		{
 			throw std::exception("Были ошибки");

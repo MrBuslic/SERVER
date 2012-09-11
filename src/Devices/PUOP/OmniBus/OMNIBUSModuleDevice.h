@@ -363,7 +363,11 @@ private:
 	///Установка канала для выдачи информации
 	void setSourceChannel(CHANNELS _chan);
 
-	
+public slots:
+	void timer_timeout()
+	{
+		time_ended = true;
+	}
 private:
 	bool exchange_flag;
 
