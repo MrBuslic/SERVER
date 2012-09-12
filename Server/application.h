@@ -528,7 +528,6 @@ public slots:
 	int KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
 	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
-	int KONTROL_BS_RX120();
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int REZHIM_ZAPROS6(int N);
 	int KONTROL_TERMODATCHIKOV(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX);
@@ -663,6 +662,7 @@ public slots:
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
+	int KONTROL_BS_RX120();
 	int KONTROL_PIROPATRONOV(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 
 	/////////////////операторы управления питанием бкупи//////////////////
