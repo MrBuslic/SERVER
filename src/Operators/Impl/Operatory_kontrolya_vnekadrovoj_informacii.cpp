@@ -2001,9 +2001,8 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 		QMap<QString, int> argmap;
 		QVariantListToQMapStringToInt(IMYA1_ZNACHENIE1, &argmap);
 		
-		auto& lka = getModuleReference<LKAModule>();
-		lka.switchDevice("ЛКА 14Р732");  // этот ЛКА находится на том же МДС, что и ОНА
-		std::bitset<32> tele = (int)(*lka)->getTele();
+		auto& stuff_handler = getModuleReference<STUFFModule>();
+		std::bitset<32> tele = (int)(stuff_handler.getMDS("ОНА")->GetTelemetry() & 7);
 
 		bool teleOK = false;
 		for (auto it = argmap.begin(); it != argmap.end(); ++it)

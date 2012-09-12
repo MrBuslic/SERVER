@@ -72,6 +72,17 @@ public:
 	}
 };
 
+class MDSSTUFFModuleDevice : public STUFFModuleDevice
+{
+public:
+	MDSSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
+	{
+		wanted_list.clear();
+		wanted_list.insert("МДС32", boost::shared_ptr<HWDevice>());
+	}
+};
+
+
 class OSCSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
@@ -125,6 +136,11 @@ public:
 	{
 		switchDevice(dev_name);
 		return (**this)->wanted_device<MT8ModuleDevice>("МТ8-4Л").get();
+	}
+	MDSModuleDevice* getMDS(const QString& dev_name)
+	{
+		switchDevice(dev_name);
+		return (**this)->wanted_device<MDSModuleDevice>("МДС32").get();
 	}
 };
 
