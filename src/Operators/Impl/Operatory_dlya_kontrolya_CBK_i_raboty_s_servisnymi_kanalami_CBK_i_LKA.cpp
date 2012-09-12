@@ -161,16 +161,17 @@ int MApplication::POLUCHIT_KONFIG_CBK_impl()
 
 int MApplication::REKONFIG_CBK_impl()
 {
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	bool tmp_flag = tmp_handler.get_waiting_messages();
 	try
 	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		bool tmp_flag = tmp_handler.get_waiting_messages();
 		tmp_handler.set_waiting_messages(false);
 		tmp_handler.SendDir(QVariantList() << 0x00FE, QVariantList(), 5000);
 		tmp_handler.set_waiting_messages(tmp_flag);
 	}
 	catch(std::exception& err)
 	{
+		tmp_handler.set_waiting_messages(tmp_flag);
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
