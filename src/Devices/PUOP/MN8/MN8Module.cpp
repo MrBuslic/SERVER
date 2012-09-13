@@ -53,7 +53,7 @@ bool MN8Module::selfTest(const QString& device)
 			(**this)->format_message("Ошибка тестирования МН8И %1 (%s)", self_status);
 		
 		err_msg = device+": протестирован успешно";
-
+		(**this)->tested = true;
 		res = true;
 	}
 	catch(std::exception& err)

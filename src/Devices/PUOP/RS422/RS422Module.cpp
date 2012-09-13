@@ -45,6 +45,6 @@ bool RS422Module::selfTest(const QString& device)
 	}
 
 	err_msg = device+": протестирован успешно";
-
+	(**this)->tested = true;
 	return true;
 }

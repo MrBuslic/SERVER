@@ -52,7 +52,7 @@ bool RBStdModule::selfTest(const QString& device)
     static QTextCodec* codec = QTextCodec::codecForName("CP1251");
     throw RBStd_Err(codec->toUnicode(tmp_str).toLocal8Bit().data(), stat);
 	}
-
+	(**this)->tested = true;
 	return true;
 };
 

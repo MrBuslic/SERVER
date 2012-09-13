@@ -214,7 +214,7 @@ bool MKPRMModule::selfTest(const QString& device)
 			(**this)->format_message("Ошибка тестирования мезонина КПРМ %i (%s)", self_status);
 		
 		err_msg = device+": протестирован успешно";
-
+		(**this)->tested = true;
 		res = true;
 	}
 	catch(std::exception& err)

@@ -29,7 +29,7 @@ bool OSC5Module::selfTest(const QString& device)
 			(**this)->format_message("Ошибка тестирования ОСЦ5 %1 (%s)", self_status);
 		
 		err_msg = device+": протестирован успешно";
-
+		(**this)->tested = true;
 		res = true;
 	}
 	catch(std::exception& err)

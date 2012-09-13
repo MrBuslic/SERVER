@@ -142,6 +142,11 @@ public:
 		switchDevice(dev_name);
 		return (**this)->wanted_device<MDSModuleDevice>("МДС32").get();
 	}
+	MFSKModuleDevice* getMFSK(const QString& dev_name)
+	{
+		switchDevice(dev_name);
+		return (**this)->wanted_device<MFSKModuleDevice>("МФСК24").get();
+	}
 };
 
 SINGLETON_DEF(STUFFModule);

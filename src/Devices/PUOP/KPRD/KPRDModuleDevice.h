@@ -144,6 +144,10 @@ public:
 	
 	void add_channels(Chan_group& _group, int n = 0);
 	void vydat_kprd(OLS2_CHANNELS chan);
+	boost::shared_ptr<OLSModuleDevice> ols()
+	{
+		return wanted_device<OLSModuleDevice>("ОЛС");
+	}
 private:
 	void format_message(const char* msg, int err_code) const;
 	void throw_error(int stat);
@@ -151,10 +155,7 @@ private:
 	{
 		return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
 	}
-	boost::shared_ptr<OLSModuleDevice> ols()
-	{
-		return wanted_device<OLSModuleDevice>("ОЛС");
-	}
+
 
 private:
 	KPI kpi;

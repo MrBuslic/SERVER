@@ -35,7 +35,7 @@ bool MT8Module::selfTest(const QString& device)
 			(**this)->format_message("Ошибка тестирования МТ8-4Л %1 (%s)", self_status);
 		
 		err_msg = device+": протестирован успешно";
-
+		(**this)->tested = true;
 		res = true;
 	}
 	catch(std::exception& err)

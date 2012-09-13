@@ -13,8 +13,11 @@ public:
 	int code;
 };
 
+///Кадр АДС
 typedef boost::shared_array<WORD> ADS_FRAME;
+///Суммированный кадр
 typedef boost::shared_array<BYTE> ADS_SHORT_FRAME;
+///Вектор кадров для записи
 typedef QList<ADS_FRAME> ADS_VECT;
 
 /*!
@@ -42,10 +45,15 @@ public:
 		return err_msg;
 	}
 private:
+	///Прервано пользователем
 	bool user_halted;
+	///Флаг регистрации ошибки в процессе 
 	bool error_flag;
+	///Текст ошибки
 	QString err_msg;
+	///Сеанс связи с утсройством
 	ViSession handler;
+	///Вектор для сохранения данных
 	ADS_VECT* ads_vect;
 };
 
@@ -66,10 +74,12 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
+	///Возвращает VXI адрес устройства
 	ViRsrc get_rsrc_addr()
 	{
 		return addr;
 	}
+	///Самотестирование
 	bool selfTest(QString& err_msg);
 	///установка логических уровней для группы каналов
 	void conf_analog(int group, double u_0, double u_1);
@@ -114,6 +124,7 @@ private:
 	ADS_SHORT_FRAME ads_data;
 	ADS_VECT ads_vect;
 	ADSReader* ads_reader;
+	///список ошибок, возникших при анализе данных
 	QStringList err_list;
 };
 

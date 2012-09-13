@@ -329,6 +329,7 @@ private:
 	//функция для контроля стыковки бкупи
 	int check_arr(QList<int> arr);
 	bool check_map(styk_map& _map, int _ETALON);
+	void initial_state_test();
 public slots:
 	bool is_alive()
 	{

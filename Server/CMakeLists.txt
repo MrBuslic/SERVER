@@ -24,11 +24,11 @@ ADD_KPA_COMPONENTS(PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM G
 									 RFSW OKs LKA kpi_lib CRC RRC101 RBStd serial_port)
 
 #Реализованы в клиенте
-fullyremove_impl(Interfaces Upravlyayushhie_operatory.cpp)
-fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_.cpp)
+fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
+fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx__impl.cpp)
 
 #Эти пока не реализованы
-fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI.cpp)
+fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})

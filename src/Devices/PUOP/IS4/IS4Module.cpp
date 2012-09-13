@@ -44,7 +44,7 @@ bool IS4Module::selfTest(const QString& device)
 	}
 
 	err_msg +=": протестирован успешно";
-
+	(**this)->tested = true;
 	return true;
 }
 

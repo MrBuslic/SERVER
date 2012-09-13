@@ -83,7 +83,7 @@ bool OLSModule::selfTest(const QString& device)
 	unols_error_message((**this)->handler, stat, tmp_str);
 	printf(tmp_str);
 	*/
-
+	(**this)->tested = true;
 	return true;
 }
 void OLSModuleDevice::format_message(const char* msg, int err_code) const

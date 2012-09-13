@@ -147,8 +147,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<RBStdModule>();
 
 #ifndef SECOND_SERVER
-		addModule<CBKModule>();
-		addModule<LKAModule>();
+		addModule<CBKModule>(false);
+		addModule<LKAModule>(false);
 		addModule<OMNIBUSModule>();
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
@@ -166,6 +166,35 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	keepAliveTimer.setInterval(1000);
 	connect(&keepAliveTimer, SIGNAL(timeout()), this, SLOT(keepAliveTimerSlot()));
 	//keepAliveTimer.start();
+	
+	initial_state_test();
+}
+
+void MApplication::initial_state_test()
+{
+	try
+	{
+	auto& ps_handler = getModuleReference<PSModule>();
+	#ifdef SECOND_SERVER
+		ps_handler.switchDevice("ИП Sorensen XTR 40-21");
+		if ((*getModuleReference<KP50Module>())->tested && (*ps_handler)->tested)
+			toProtocol("ИБП включен и отключен от шин БС БКУПИ");
+
+	#else
+		ps_handler.switchDevice("ИП Agilent N6700");
+		if (getModuleReference<STUFFModule>().getMFSK("РБШ")->tested && (*ps_handler)->tested)
+			toProtocol("НИ включен и отключен от обоих входов БКУПИ");
+		if ((*getModuleReference<FOIModule>())->tested)
+			toProtocol("Цепи выдачи импульсных сигналов на БКПИ находятся в исходном состоянии");
+		if ((*getModuleReference<KPRDModule>())->ols()->tested && (*getModuleReference<KPRMModule>())->ols()->tested)
+			toProtocol("Сняты потенциальные сигналы");
+
+	#endif
+	}
+	catch (std::exception& err)
+	{
+		SErrorLog::Instance().writeln(QString(err.what()));
+	}
 }
 
 bool MApplication::connect_to_monitor()
@@ -196,7 +225,7 @@ bool MApplication::connect_to_monitor()
 		changeStatusFunc("МКО/МКО-1","МОН");
 	
 		toLog("Соединение с монитором МКО успешно установленно");
-	
+		toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 		signalObj = &SSignalClass::Instance();
 	
 		QObject::connect(omni.get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));

@@ -19,7 +19,7 @@ bool KP50Module::selfTest(const QString& device)
 	}
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	err_msg = QString("%1: Ошибка тестирования: %2").arg(device).arg(codec->toUnicode(tmp_str));
-	
+	(**this)->tested = true;
 	return true;
 }
 

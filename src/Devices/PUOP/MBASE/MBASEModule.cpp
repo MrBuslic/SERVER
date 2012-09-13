@@ -20,6 +20,6 @@ bool MBASEModule::selfTest(const QString& device)
 		return false;
 	}
 	err_msg += ": протестирован успешно";
-
+	(**this)->tested = true;
 	return true;
 }

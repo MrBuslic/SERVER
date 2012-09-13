@@ -137,7 +137,7 @@ bool ADSModuleDevice::selfTest(QString& err_msg)
 	}
 
 	err_msg += "протестирован успешно";
-
+	tested = true;
 	return true;
 }
 

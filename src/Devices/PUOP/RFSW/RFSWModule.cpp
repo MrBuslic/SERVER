@@ -66,7 +66,7 @@ bool RFSWModule::selfTest(const QString& device)
 		unrfsw_reset((**this)->handler);
 
 		err_msg += ": протестирован успешно";
-
+		(**this)->tested = true;
 		return true;
 	}
 	catch(std::exception& err)
