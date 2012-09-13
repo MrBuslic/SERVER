@@ -1991,9 +1991,9 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1) 
 {
 	static std::map<QString, int> ONA_TMChans = boost::assign::map_list_of\
-		("РБ_ТМ", 1)
-		("РЗ_ТМ", 2)
-		("ФБ_ТМ", 3);
+		("РБ_ТМ", 0)
+		("РЗ_ТМ", 1)
+		("ФБ_ТМ", 2);
 
 	try
 	{
