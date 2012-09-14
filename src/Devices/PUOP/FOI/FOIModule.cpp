@@ -27,7 +27,6 @@ bool FOIModule::selfTest(const QString& device)
 
 	err_msg +=": протестирован успешно";
 	(**this)->tested = true;
-	SSignalClass::Instance().toProtocol("Цепи выдачи импульсных сигналов на БКУПИ находятся в исходном состоянии");
 	return true;
 }
 

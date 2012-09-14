@@ -61,7 +61,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
-		if (!(k%100))//на каждом 200-м такте
+		if (!(k%200))//на каждом 200-м такте
 		{
 			chan_list.clear();
 			cur_kprd_power += power_step;

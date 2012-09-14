@@ -166,8 +166,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	keepAliveTimer.setInterval(1000);
 	connect(&keepAliveTimer, SIGNAL(timeout()), this, SLOT(keepAliveTimerSlot()));
 	//keepAliveTimer.start();
-	
-	initial_state_test();
 }
 
 void MApplication::initial_state_test()
@@ -178,16 +176,16 @@ void MApplication::initial_state_test()
 	#ifdef SECOND_SERVER
 		ps_handler.switchDevice("ИП Sorensen XTR 40-21");
 		if ((*getModuleReference<KP50Module>())->tested && (*ps_handler)->tested)
-			toProtocol("ИБП включен и отключен от шин БС БКУПИ");
+			SSignalClass::Instance().toProtocol("ИБП включен и отключен от шин БС БКУПИ");
 
 	#else
 		ps_handler.switchDevice("ИП Agilent N6700");
 		if (getModuleReference<STUFFModule>().getMFSK("РБШ")->tested && (*ps_handler)->tested)
-			toProtocol("НИ включен и отключен от обоих входов БКУПИ");
+			SSignalClass::Instance().toProtocol("НИ включен и отключен от обоих входов БКУПИ");
 		if ((*getModuleReference<FOIModule>())->tested)
-			toProtocol("Цепи выдачи импульсных сигналов на БКПИ находятся в исходном состоянии");
+			SSignalClass::Instance().toProtocol("Цепи выдачи импульсных сигналов на БКПИ находятся в исходном состоянии");
 		if ((*getModuleReference<KPRDModule>())->ols()->tested && (*getModuleReference<KPRMModule>())->ols()->tested)
-			toProtocol("Сняты потенциальные сигналы");
+			SSignalClass::Instance().toProtocol("Сняты потенциальные сигналы");
 
 	#endif
 	}
@@ -204,7 +202,7 @@ bool MApplication::connect_to_monitor()
 	QString param_str;
 	param_str = m_config.GetString("IP_mon", "192.168.0.11");
 	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-	int ask_code;
+	int ask_code = 0;
 	while(!omni.Init(con_str))
 	{
 		ask_code = 2;
@@ -257,6 +255,7 @@ void MApplication::TestModules(QVariantList modules)
 		//else
 		//	emit SelfTestFailed(map_itr.key(), "Неизвестное устройство", "Модуль не найден");
 	}
+	initial_state_test();
 }
 
 void MApplication::SetDepModules(QVariantList modules)
