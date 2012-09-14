@@ -10,7 +10,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
-	unsigned int frame_count = mkprm_dev->getReceiveFramesCount();
+	int frame_count = mkprm_dev->getReceiveFramesCount();
 	if(frame_count < N)
 		throw std::logic_error(QString("Задано для отображения недопустимое число кадров %1 при числе принятых кадров %2")
 							.arg(N).arg(frame_count).toStdString().c_str()
@@ -56,11 +56,11 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 
 	ParamStruct cur_vals = mkprm_dev->getKPRMParams();
 
-		mkprm_dev->inputeType(cur_vals.inputs);
-		int psp_len = mkprm_dev->configPSP(cur_vals.mask_len, cur_vals.feedback, cur_vals.inv_state, cur_vals.sync_state); 
-		QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
-		if(psp_len != (par_rez[1] * 8))
-			throw std::exception(QString("Ошибка входных данных(длина ПСП расчетная %1 по эталону %2)").arg(psp_len).arg(par_rez[1] * 8).toLocal8Bit());
+	mkprm_dev->inputeType(cur_vals.inputs);
+	int psp_len = mkprm_dev->configPSP(cur_vals.mask_len, cur_vals.feedback, cur_vals.inv_state, cur_vals.sync_state); 
+	QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
+	if(psp_len != (par_rez[1] * 8))
+		throw std::exception(QString("Ошибка входных данных(длина ПСП расчетная %1 по эталону %2)").arg(psp_len).arg(par_rez[1] * 8).toLocal8Bit());
 
 	mkprm_dev->configLevels(cur_vals.sync_lvl, cur_vals.adjust_lvl_start, cur_vals.adjust_lvl_str);
 	return res;
@@ -97,58 +97,20 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
 	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
+	mkprm_dev->setReadOptions(N + 1, size, wait_time);
 	mkprm_dev->start();
 	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
-	vextx3 arr3;
-	//boost::shared_array<BYTE> mask(new BYTE[full_size]);//если маска не требуется можно 0
-	//if(cur_mode == "ПИ8")
-	//{
-	//	Sleep(wait_time * (N + 1 ));
-	//	//ViInt32 str_count = 0;
-	//	if(!mkprm_dev->readyData(full_size)
-	//	{
-	//		mkprm_dev->stop();
-	//		throw std::logic_error("Нет приема информации контроллером КПРМ");
-	//	}
-	//	mkprm_dev->readStrBlock(full_size, 0, (N + 1) * par_rez[0], arr1.get(), 0/*mask.get()*/);
-	//	mkprm_dev->stop();
-	//}
-	//else
-	//{
-		int frame_count = 0;
-		const int interval = 100;
+	int frame_count = 0;
+	const int interval = 100;
 
-		int tmp_wait_time = wait_time * (N + 1);//Для первого прерывания оплное время ожидания
-		while(frame_count < N + 1)
-		{	
-			//ViInt32 str_count=0;
-			while(!mkprm_dev->readyData(size) && (tmp_wait_time > 0))
-			{
-				Sleep(interval);//Каждые interval милисекунд опрашиваю
-				tmp_wait_time -= interval;
-			}
-			if(tmp_wait_time <= 0)
-			{				
-				mkprm_dev->stop();
-				throw std::logic_error(QString("Нет приема информации контроллером КПРМ %1").arg((frame_count > 0) 
-										? QString("после успешного приёма %1 кадров").arg(frame_count) 
-										: "").toStdString().c_str()
-										);
-			}
-			++frame_count;
-			mkprm_dev->readPacket(size, arr1.get(), 0/*mask.get()*/);
-			tmp_wait_time = wait_time;//Для последующих прерываний длительность кадра
-		}
-		mkprm_dev->stop();
-	//}
-
-	QStringList msg;
-	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.get(), msg);
-		
-	if(!msg.isEmpty())
-		foreach(QString str, msg)
-			toProtocol(str);
-
+	int tmp_wait_time = wait_time * (N + 1);//Для первого прерывания полное время ожидания
+	
+	
+	while(!mkprm_dev->allFramesReceive())
+	{
+		Sleep(20);
+		QCoreApplication::processEvents();
+	}
 	if(mkprm_dev->getReceiveFramesCount() < N)
 		res = LOGIC_ERROR;
 	else
@@ -571,7 +533,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 
 	if((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
 	{
-		unsigned int CHCT = 0, CHBNT = 0;
+		int CHCT = 0, CHBNT = 0;
 		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j) && !stop_cycles; ++j)
@@ -594,7 +556,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	}
 	if(cur_mode == "ВТФ")
 	{
-		unsigned int CHST = 0, CHBNT = 0, CHPST = 0;
+		int CHST = 0, CHBNT = 0, CHPST = 0;
 		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -876,6 +838,7 @@ int MApplication::TEST_PRINYAT_VCH_PI15_impl(int N)
 		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
 		mkprm_dev->read_is_successful();
 	}
+	return res;
 }
 
 

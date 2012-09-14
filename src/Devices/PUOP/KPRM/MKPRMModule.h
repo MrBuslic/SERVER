@@ -4,6 +4,7 @@
 
 #pragma warning (push, 0)
 #include <QVector>
+#include <qtimer.h>
 #pragma warning (pop)
 
 #ifdef TEST_ENV
@@ -63,9 +64,9 @@ public:
  *!\class MKPRMModuleDevice
  * \brief Устройство МКПРМ
  */
-class MKPRMModuleDevice : public HWMezonine
+class MKPRMModuleDevice : public QObject, public HWMezonine
 {
-
+	Q_OBJECT
 public:
 	/**
 	*	\brief Конструктор класса MKPRMModuleDevice
@@ -187,9 +188,8 @@ public:
 	*	\brief Чтение очередного принятого пакета данных
 	*	\param size - размер приемного буфера
 	*	\param data - массив данных
-	*	\param mask - массив маски
 	*/	
-	void readPacket(ViInt32 size, BYTE* data, BYTE* mask/*, ViPInt32 data_read, ViPInt32 str_count*/);
+	void readPacket(ViInt32 size, BYTE* data, long& data_read, long& str_count/*, BYTE* mask*/);
 	/*
 	*	\brief Выделение памяти
 	*	\param bytes - размер памяти в байтах
@@ -203,9 +203,9 @@ public:
 	*	\param str_count - количество строк в кадре
 	*	\param bytes_in_str - количество байт в строке
 	*	\param data - массив данных
-	*	\param msg - строка с сообщениями об ошибках
+	*	\param msg - список ообщений об ошибках
 	*/
-	void convertDataToFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, const BYTE* data, QStringList& msg);
+	void convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, const BYTE* data, QStringList& msg);
 	/*
 	*	\brief Возвращает количество принятых кадров
 	*	\return Количество принятых кадров
@@ -264,7 +264,19 @@ public:
 	*	\return Список данных записанных в регистры
 	*/	
 	ParamStruct getKPRMParams();
+	void receive_data_handler();
+	bool allFramesReceive();
+	QTimer read_timer;
+	void setReadOptions(int needFrames, int frameSize, int frameTime);
+public slots:
+	void timer_timeout();
 private:
+	bool finish_read;
+	int frame_time;
+	int frame_size;
+	int need_frames;
+	int cur_read_frame;
+	boost::shared_array<BYTE> basic_frames_data;
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
@@ -286,7 +298,7 @@ private:
 	*	\param data - массив данных
 	*	\param msg - строка с сообщениями об ошибках
 	*/
-	void readFrames(const int& size, const int& N, const int& str_count, const int& bytes_in_str, int frame_start, const BYTE* data, QStringList& msg);
+	void readFrames(unsigned int size, int N, int str_count, int bytes_in_str, int frame_start, const BYTE* data, QStringList& msg);
 	///Массив принятых кадров
 	vectx3 receive_frames;
 	///Флаг успешности преобразования принятой последовательности данных в массив кадров
