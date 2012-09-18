@@ -61,7 +61,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
-		if (!(k%200))//на каждом 200-м такте
+		if (!(k%100))//на каждом 100-м такте
 		{
 			chan_list.clear();
 			cur_kprd_power += power_step;
@@ -254,6 +254,12 @@ void KPRDModuleDevice::vch_rkn(unsigned int _word)
 
 void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 {
+	if (_incr && (cur_kprd_power > (110-25)))
+		throw std::exception("Недостаточный запас до границы диапазона");
+
+	if ((!_incr) && (cur_kprd_power < 25))
+		throw std::exception("Недостаточный запас до границы диапазона");
+
 	CreateZKPI((BYTE*)&_word, 3, 0, mkpi2, kpi.nk, kpi.sync);
 	kpi.nk++;
 	form_kpi_din_channels(kpi.sync, cur_kprd_power, _incr);

@@ -329,7 +329,7 @@ void MKPRMModuleDevice::configLevels(int sync_lvl, int adjust_lvl_start, int adj
 void MKPRMModuleDevice::start()
 {
 	finish_read = false;
-	read_timer.start(frame_time + 100);
+	//read_timer.start(frame_time + 100);
 	int stat = unmkprm_start(this->handler);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка запуск приема %i (%s)", stat);

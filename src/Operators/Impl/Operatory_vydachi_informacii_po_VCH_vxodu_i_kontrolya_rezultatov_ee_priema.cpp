@@ -459,7 +459,7 @@ int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO
 	bool res = false;
 	try
 	{
-		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
+		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="уменьшнеие", SLOVO, (VS=="КС")?1:0);
 		int pups_code = (VS=="КС")?4:0xF;
 		int res_pups = getModuleReference<KPRDModule>().getPUPS();
 		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(pups_code));
