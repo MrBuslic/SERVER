@@ -276,7 +276,7 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 	else
 	{
 		OMNI_COMMAND::const_iterator cmd = commands.find(IMYA);
-		CHANNELS chan = (**this)->getSourceChannel();
+		CHANNELS chan = (**this)->getSelectedChannel();
 		if(cmd == commands.end())//если команда не найдена, то это скорее всего Ф4
 		{
 			F4_COMMAND f4_code;

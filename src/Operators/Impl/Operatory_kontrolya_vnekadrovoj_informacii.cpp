@@ -1940,7 +1940,7 @@ int MApplication::KONTROL_TM_CBK_impl(QVariantList IMYA1_ZNACHENIE1)
 
 int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 {
-	int res = 0;
+	int res = SUCCESS;
 	try
 	{
 		LKAModule& lka = getModuleReference<LKAModule>();
@@ -1949,9 +1949,14 @@ int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 		for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
 		{
 			QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
+			QString chanName = item.at(0).toString();
+			bool chanState = item.at(1).toBool();
 			int chan = (*lka)->get_Chan(item.at(0).toString());
-
-			res |= tele.test(chan) != item.at(1).toBool();
+			if (tele.test(chan-1) != chanState)
+			{
+				res = LOGIC_ERROR;
+				toProtocol(QString("ТМ 14Р732 %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+			}
 		}
 	}
 	catch(std::exception& err)
@@ -1965,7 +1970,7 @@ int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 
 int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 {
-	int res = 0;
+	int res = SUCCESS;
 	try
 	{
 		LKAModule& lka = getModuleReference<LKAModule>();
@@ -1974,9 +1979,15 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 		for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
 		{
 			QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
+			QString chanName = item.at(0).toString();
+			bool chanState = item.at(1).toBool();
 			int chan = (*lka)->get_Chan(item.at(0).toString());
 
-			res |= tele.test(chan) != item.at(1).toBool();
+			if (tele.test(chan-1) != item.at(1).toBool())
+			{
+				res = LOGIC_ERROR;
+				toProtocol(QString("ТМ 14Р733 %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+			}
 		}
 	}
 	catch(std::exception& err)

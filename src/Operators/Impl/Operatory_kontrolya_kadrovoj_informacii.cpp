@@ -937,3 +937,9 @@ int MApplication::TEST_PRINYAT_I_POKAZAT_KADR_impl(int N, int ST, int B)
 	return res;
 }
 
+
+
+int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, int DANNYE)
+{
+	return NOT_IMPLEMENTED;
+}

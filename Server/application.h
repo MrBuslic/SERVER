@@ -631,6 +631,7 @@ public slots:
 	int KONTROL_DTK(int N);
 	int KONTROL_KFK(int N, int M);
 	int KONTROL_SHI(int N, QString IMYA);
+	int KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, int TAKT3, int DANNYE);
 	int POKAZAT_KADR(int N, int ST, int B);
 	int TEST_PRINYAT_VCH_PI15(int N);
 	int TEST_PRINYAT_I_POKAZAT_KADR(int N, int ST, int B);
