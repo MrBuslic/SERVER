@@ -237,7 +237,7 @@ void MApplication::TestModules(QVariantList modules)
 {
 	if(modules.isEmpty())
 	{
-		emit SelfTestFailed("Модули не заданы", "Неизвестны устройства", "Неверный параметр");
+		emit SelfTestComplete("Неверный параметр");
 		return;
 	}
 
@@ -321,27 +321,18 @@ void MApplication::FireTestEvent(HWModule* module)
 
 void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 {
-	void (MApplication::*TestResult)(QString, QString, QString);
-
 	QString mod_str = std::find_if(lst_modules.cbegin(), lst_modules.cend(), ((&bl::_1)->*&MODULE_LIST::value_type::second == module))->first.c_str();
 
 	foreach(const QString& device, devices)
 	{
 		if(module->lst_device.find(device)!=module->lst_device.end())
 		{
-		if(module->selfTest(device))
-		{
-			TestResult = &MApplication::SelfTestPassed;
-			module->switch_tested(device);
+			emit SelfTestStart(QString("%1Начало тестирования устройства %2 модуля %3").arg(time_stamp()).arg(device).arg(mod_str));
+			if(module->selfTest(device))
+				module->switch_tested(device);
+			emit SelfTestComplete(time_stamp() + module->getErrorMsg());
 		}
-		else
-			TestResult = &MApplication::SelfTestFailed;
-
-
-		
-		emit (this->*TestResult)(mod_str, device, time_stamp() + module->getErrorMsg());
 	}
-}
 }
 
 QVariantList MApplication::QueryTestList()

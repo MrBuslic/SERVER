@@ -98,6 +98,7 @@ ViBoolean _VI_FUNCH my_handler(ViSession mvi, ViInt32 reason, ViAddr userData)
 	
 	return 1;
 }
+
 void MKPRMModuleDevice::receive_data_handler()
 {
 	read_timer.stop();
@@ -353,9 +354,9 @@ void MKPRMModuleDevice::reset()
 	int stat = unmkprm_reset(this->handler);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка установки сброса в состояние по умолчанию  %1 (%s)", stat);
-	stat = unmkprm_install_handler(this->handler, &my_handler, this);
+	/*stat = unmkprm_install_handler(this->handler, &my_handler, this);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка установки обработчика прерываний 0x%X (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка установки обработчика прерываний 0x%X (%s)", stat);*/
 }
 
 bool MKPRMModuleDevice::readyData(int need_data/*, ViInt32& str_count*/)

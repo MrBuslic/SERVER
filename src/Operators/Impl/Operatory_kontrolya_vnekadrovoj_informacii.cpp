@@ -866,7 +866,7 @@ int MApplication::KONTROL_ZAPROS_impl(int N)
 };
 
 ///В РАЗРАБОТКЕ
-int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T)
+int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T, int DOP)
 {
 
 	bool err_flag = false;

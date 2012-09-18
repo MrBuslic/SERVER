@@ -510,7 +510,7 @@ public slots:
 	int KONTROL_ZAPROS(int N);
 	int KONTROL_ZAPROS0(int T);
 	int KONTROL_ZAPROS5(int T);
-	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T);
+	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T, int DOP);
 	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA);
 	//int KONTROL_SOCH(int N, int T, int DOP, QString IMYA);
 	//int KONTROL_DZCH(int N, int T, int DOP, QString IMYA);
@@ -766,19 +766,15 @@ signals:
 	 */
 	void dataReady();
 	/**
-	 *	\brief Асинхронный сигнал, информирующий клиента о проваленном тесте данного устройства указанного модуля
-	 *	\param module - имя тестируемого модуля
-	 *	\param device - имя тестируемого устройства
-	 *	\param Msg - сообщение об ошибке
+	 *	\brief Асинхронный сигнал, информирующий клиента о начале тестирования данного устройства указанного модуля
+	 *	\param msg - сообщение о начале тестирования устройства
 	 */
-	void SelfTestFailed(QString module, QString device, QString Msg);
+	void SelfTestStart(QString msg);
 	/**
 	 *	\brief Асинхронный сигнал, информирующий клиента о пройденном тесте данного устройства указанного модуля
-	 *	\param module - имя тестируемого модуля
-	 *	\param device - имя тестируемого устройства
-	 *	\param Msg - обозначение установленного режима функционирования устройства
+	 *	\param msg - обозначение установленного режима функционирования устройства
 	 */
-	void SelfTestPassed(QString module, QString device, QString Msg);
+	void SelfTestComplete(QString msg);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту запрос на подтверждение действий
 	 *	\param message - текст запроса

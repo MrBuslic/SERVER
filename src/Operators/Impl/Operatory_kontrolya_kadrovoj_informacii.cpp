@@ -91,10 +91,48 @@ int MApplication::PRINYAT_VCH_impl(int N)
 
 	mkprm_dev->allocMemory(full_size * 4);
 
-	if(cur_mode == "ПИ8")
-		mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
-	else
-		mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
+	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
+
+	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
+	mkprm_dev->start();
+	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
+	vextx3 arr3;
+	int frame_count = 0;
+	const int interval = 100;
+
+	int tmp_wait_time = wait_time * (N + 1);//Для первого прерывания оплное время ожидания
+
+	while(frame_count < N + 1)
+	{	
+		while(!mkprm_dev->readyData(size) && (tmp_wait_time > 0))
+		{
+			Sleep(interval);//Каждые interval милисекунд опрашиваю
+			tmp_wait_time -= interval;
+		}
+		if(tmp_wait_time <= 0)
+		{				
+			mkprm_dev->stop();
+			throw std::logic_error(QString("Нет приема информации контроллером КПРМ %1").arg((frame_count > 0) 
+									? QString("после успешного приёма %1 кадров").arg(frame_count) 
+									: "").toStdString().c_str()
+									);
+		}
+		++frame_count;
+		long data_read = 0, str_count = 0;
+		mkprm_dev->readPacket(size, arr1.get(), data_read, str_count);
+		tmp_wait_time = wait_time;//Для последующих прерываний длительность кадра
+	}
+	mkprm_dev->stop();
+
+
+	QStringList msg;
+	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.get(), msg);
+		
+	if(!msg.isEmpty())
+		foreach(QString str, msg)
+			toProtocol(str);
+
+	/*mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
 	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
 	mkprm_dev->setReadOptions(N + 1, size, wait_time);
@@ -110,7 +148,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	{
 		Sleep(20);
 		QCoreApplication::processEvents();
-	}
+	}*/
 	if(mkprm_dev->getReceiveFramesCount() < N)
 		res = LOGIC_ERROR;
 	else
@@ -848,7 +886,7 @@ int MApplication::TEST_PRINYAT_I_POKAZAT_KADR_impl(int N, int ST, int B)
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	const int kadr_size = 32; //длина кадра мезонина – 32 байта
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
-	const int str_count = 6300, bytes_in_str = 2366;
+	const int str_count = 3136, bytes_in_str = 2396;
 
 	int size = str_count * (bytes_in_str + 2);
 	int full_size = size * (N + 1);
