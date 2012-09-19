@@ -174,7 +174,7 @@ public:
 	*	\brief Запрос готовности данных
 	*	\param need_data - требуемое количество принятых данных
 	*/	
-	bool readyData(int need_data/*, ViInt32& str_count*/);
+	bool readyData(int need_data);
 	/*
 	*	\brief Чтение данных принятых в блочном режиме
 	*	\param size - размер приемного буфера
@@ -188,8 +188,10 @@ public:
 	*	\brief Чтение очередного принятого пакета данных
 	*	\param size - размер приемного буфера
 	*	\param data - массив данных
+	*	\param data_read - количество принятых байт
+	*	\param str_count - количество принятых строк
 	*/	
-	void readPacket(ViInt32 size, BYTE* data, long& data_read, long& str_count/*, BYTE* mask*/);
+	void readPacket(ViInt32 size, BYTE* data, long& data_read, long& str_count);
 	/*
 	*	\brief Выделение памяти
 	*	\param bytes - размер памяти в байтах
@@ -219,7 +221,7 @@ public:
 	*/	
 	void read_is_successful()
 	{
-		success_read = true;
+		success_convert = true;
 	}
 	/*
 	*	\brief Возвращает массив принятых кадров
@@ -266,7 +268,14 @@ public:
 	ParamStruct getKPRMParams();
 	void receive_data_handler();
 	bool allFramesReceive();
+	///Таймер ожидания приема данных
 	QTimer read_timer;
+	/*
+	*	\brief Установка параметров чтения кадров
+	*	\param needFrames - ожидаемое количество кадров
+	*	\param needFrames - размер кадра в байтах
+	*	\param needFrames - время создания кадра
+	*/	
 	void setReadOptions(int needFrames, int frameSize, int frameTime);
 public slots:
 	void timer_timeout();
@@ -302,7 +311,7 @@ private:
 	///Массив принятых кадров
 	vectx3 receive_frames;
 	///Флаг успешности преобразования принятой последовательности данных в массив кадров
-	bool success_read;
+	bool success_convert;
 	///Сеанс связи с инструментом
 	ViSession base_handle;
 	///VXI адрес носителя

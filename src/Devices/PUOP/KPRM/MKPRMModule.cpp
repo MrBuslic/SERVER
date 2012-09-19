@@ -138,7 +138,7 @@ void MKPRMModuleDevice::setReadOptions(int needFrames, int frameSize, int frameT
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-	HWMezonine(), addr(_addr), success_read(false), cur_read_frame(0), 
+	HWMezonine(), addr(_addr), success_convert(false), cur_read_frame(0), 
 	need_frames(0), frame_size(0), frame_time(0), finish_read(false)
 {	
 	SetCodecs();
@@ -280,7 +280,7 @@ bool MKPRMModule::selfTest(const QString& device)
 
 MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
 {
-	if(!success_read)
+	if(!success_convert)
 		throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров. \nКадры отсутствуют или произошел сбой при их чтении. \nВыполните оператор ПРИНЯТЬ_ВЧ.", 0);
 
 	return receive_frames;

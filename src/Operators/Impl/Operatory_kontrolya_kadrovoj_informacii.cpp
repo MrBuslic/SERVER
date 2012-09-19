@@ -117,9 +117,12 @@ int MApplication::PRINYAT_VCH_impl(int N)
 									: "").toStdString().c_str()
 									);
 		}
-		++frame_count;
 		long data_read = 0, str_count = 0;
 		mkprm_dev->readPacket(size, arr1.get(), data_read, str_count);
+		if(str_count != size)
+			throw std::logic_error(QString("Количество принятых байт %1(%2 строк) не соответствует ожидаемому %3(%4 строк)").arg(data_read).arg(str_count).arg(size).arg(par_rez[0]).toLocal8Bit());
+		
+		++frame_count;
 		tmp_wait_time = wait_time;//Для последующих прерываний длительность кадра
 	}
 	mkprm_dev->stop();
