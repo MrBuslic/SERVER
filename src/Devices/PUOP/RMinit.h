@@ -50,9 +50,9 @@ public:
 
 		return itr->second;
 	}
-private:
 	///Заполнение списка устройств
 	void fill_map();
+private:
 	DEVICE_MAP dev_map;
 
 	friend struct Loki::CreateUsingNew<RMinit>;

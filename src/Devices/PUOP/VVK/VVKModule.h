@@ -60,6 +60,7 @@ private:
 	VVKModule();
 	friend struct Loki::CreateUsingNew<VVKModule>;
 public:
+	void RenewDevices();
 	/**
 	 *  \brief Самотестирование
 	 *  

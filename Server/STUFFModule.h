@@ -115,6 +115,7 @@ private:
 	STUFFModule();
 	friend struct Loki::CreateUsingNew<STUFFModule>;
 public:
+	void RenewDevices(){}
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev); 
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()

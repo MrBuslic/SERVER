@@ -78,6 +78,7 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	void RenewDevices(){}
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	static QString getNamePrefix()
 	{

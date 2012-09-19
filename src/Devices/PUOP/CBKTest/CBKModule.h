@@ -178,7 +178,6 @@ public:
 		tele_chan_map["ГТ3"] = teleGT2;
 		tele_chan_map["ГТ4"] = teleGT3;
 	};
-
 	unsigned int get_Chan(const QString& chan) const
 	{
 		QMap<QString, eTelemetryChan>::const_iterator itr = tele_chan_map.constFind(chan);
@@ -268,7 +267,7 @@ private:
 	CBKModule();
 	friend struct Loki::CreateUsingNew<CBKModule>;
 public:
-
+	void RenewDevices(){}
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev); 
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()

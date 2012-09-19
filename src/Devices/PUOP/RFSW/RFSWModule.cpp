@@ -29,6 +29,11 @@ void RFSWModuleDevice::format_message(const char* msg, int err_code)
 
 RFSWModule::RFSWModule()
 {
+	RenewDevices();
+}
+
+void RFSWModule::RenewDevices()
+{
 	SearchDevices<RFSWModuleDevice>("RFSW", UNRFSW_MODEL_CODE);
 }
 

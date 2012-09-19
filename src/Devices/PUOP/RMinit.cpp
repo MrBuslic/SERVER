@@ -26,7 +26,8 @@ void RMinit::fill_map()
 		stat = viFindNext(dev_list, dev_name);
 		if(stat)
 			throw VISA_Err("Ошибка VISA: ошибка при поиске очередного устройства", stat);
-
+		if (strstr(dev_name, ".105") || strstr(dev_name, ".205"))
+			continue;
 		int stat;
 		int intf_type;
 		int device_slot;

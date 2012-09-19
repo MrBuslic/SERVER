@@ -12,6 +12,11 @@
 
 MBKOIModule::MBKOIModule()
 {
+	RenewDevices();
+}
+
+void MBKOIModule::RenewDevices()
+{
 	SMBASEModule::Instance().SearchMezonines<MBKOIModule, MBKOIModuleDevice>(*this);
 }
 

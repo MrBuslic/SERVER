@@ -59,11 +59,15 @@ eInterruptChan FOIModuleDevice::InterruptChans[] = {cbkint0, cbkint1, cbkint2,  
 
 FOIModule::FOIModule() : default_duration(4.5f)
 {
-	SearchDevices<FOIModuleDevice>("ФОИ", UNFOI_MODEL_CODE);
 	uImpulse.push_back(3.5);
 	uImpulse.push_back(4);
 	uImpulse.push_back(5);
 
 	tImpulse.push_back(4);
 	tImpulse.push_back(6);
+}
+
+void FOIModule::RenewDevices()
+{
+	SearchDevices<FOIModuleDevice>("ФОИ", UNFOI_MODEL_CODE);
 }

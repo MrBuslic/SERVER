@@ -14,9 +14,14 @@ extern "C"
 
 MT8Module::MT8Module()
 {
-	SMBASEModule::Instance().SearchMezonines<MT8Module, MT8ModuleDevice>(*this);
+	RenewDevices();
 	add_dep("Термодатчики");
 	add_dep("Нагреватели");
+}
+
+void MT8Module::RenewDevices()
+{
+	SMBASEModule::Instance().SearchMezonines<MT8Module, MT8ModuleDevice>(*this);
 }
 
 bool MT8Module::selfTest(const QString& device)

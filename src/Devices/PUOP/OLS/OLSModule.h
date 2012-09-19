@@ -131,6 +131,7 @@ private:
 	OLSModuleDevice* cur_ols_device;
 public:
 	bool selfTest(const QString& device);
+	void RenewDevices();
 	static QString getNamePrefix()
 	{
 		return "ОЛС";

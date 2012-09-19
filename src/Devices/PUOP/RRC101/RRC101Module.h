@@ -49,6 +49,7 @@ private:
 	RRC101Module();
 	friend struct Loki::CreateUsingNew<RRC101Module>;
 public:
+	void RenewDevices(){}
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

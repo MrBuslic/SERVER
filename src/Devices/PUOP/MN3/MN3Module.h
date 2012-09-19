@@ -109,7 +109,7 @@ public:
 	bool selfTest(const QString& device);
 	static int getModelCode();
 	static QString getNamePrefix() {return "МН3И";}
-
+	void RenewDevices();
 private:
 	friend class MBASEModule;
 };

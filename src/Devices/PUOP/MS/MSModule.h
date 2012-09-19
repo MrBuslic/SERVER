@@ -97,7 +97,7 @@ private:
 
 public:
 	static int getModelCode();
-
+	void RenewDevices();
 	static QString getNamePrefix() 
 	{
 		return "МС";

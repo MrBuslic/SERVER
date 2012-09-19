@@ -92,6 +92,11 @@ double PSModuleDevice::PS_GET_CURR()
 
 PSModule::PSModule()
 {
+	RenewDevices();
+}
+
+void PSModule::RenewDevices()
+{
 	try
 	{
 

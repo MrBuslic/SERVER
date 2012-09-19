@@ -207,6 +207,7 @@ private:
 public:
 	void connectExits(int exit1, int exit2);
 	bool selfTest(const QString& device);
+	void RenewDevices();
 	static QString getNamePrefix() {return QString("МБКОИ");}
 private:
 	friend class MBASEModule;

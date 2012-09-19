@@ -89,6 +89,7 @@ private:
 public:
 	bool selfTest(const QString& device);
 	bool checkCBKtelemetry();
+	void RenewDevices();
 	static int getModelCode();
 	static QString getNamePrefix() {return "МФСК24";}
 

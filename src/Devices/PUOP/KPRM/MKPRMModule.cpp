@@ -223,6 +223,11 @@ const QList<int>& MKPRMModuleDevice::Get_PAR_REZH()
 
 MKPRMModule::MKPRMModule()
 {
+	RenewDevices();
+}
+
+void MKPRMModule::RenewDevices()
+{
 	SMBASEModule::Instance().SearchMezonines<MKPRMModule, MKPRMModuleDevice>(*this);
 }
 

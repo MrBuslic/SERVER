@@ -30,6 +30,11 @@ MBKUPIModuleDevice::MBKUPIModuleDevice(ViRsrc _addr) :
 
 MBKUPIModule::MBKUPIModule()
 {
+	RenewDevices();
+}
+
+void MBKUPIModule::RenewDevices()
+{
 	SMBASEModule::Instance().SearchMezonines<MBKUPIModule, MBKUPIModuleDevice>(*this);
 }
 

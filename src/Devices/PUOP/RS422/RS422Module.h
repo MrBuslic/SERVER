@@ -21,6 +21,7 @@ private:
 	RS422Module();
 	friend struct Loki::CreateUsingNew<RS422Module>;
 public:
+	void RenewDevices();
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

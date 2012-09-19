@@ -21,9 +21,12 @@ RBStdModuleDevice::~RBStdModuleDevice()
 
 RBStdModule::RBStdModule()
 {
-	SearchDevices<RBStdModuleDevice>("Рубидиевиый стандарт", UNRBSTD_MODEL_CODE);
+	RenewDevices();
+}
 
-	//add_dep("БЭЧ");
+void RBStdModule::RenewDevices()
+{
+	SearchDevices<RBStdModuleDevice>("Рубидиевиый стандарт", UNRBSTD_MODEL_CODE);
 }
 
 bool RBStdModule::selfTest(const QString& device)

@@ -201,6 +201,9 @@ public:
 	 */
 	virtual bool selfTest(const QString& device) = 0;
 
+	///Функция для выявления новых устройств и инициализации их
+	virtual void RenewDevices() = 0;
+
 	///добавление зависимости на устройство
 	virtual HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 	{
@@ -226,6 +229,9 @@ public:
 	template <class T>
 	boost::shared_ptr<T> AddDevice(const QString& device_name, const char * addr)
 	{
+		DEVICE_LIST::iterator itr = lst_device.find(device_name);
+		if (itr != lst_device.end())
+			return boost::shared_static_cast<T, HWDevice>(*itr);
 		boost::shared_ptr<T> res = boost::shared_ptr<T>(new T(/*делается из-за странной необходимости VXI устройств потреблять неконстантный указатель на строку с адресом*/
 																const_cast<ViRsrc>(addr)));
 		lst_device[device_name] = res;

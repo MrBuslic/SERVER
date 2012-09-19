@@ -36,3 +36,6 @@ eInterruptChan FOIModuleDevice::InterruptChans[] = {cbkint0, cbkint1, cbkint2,  
 FOIModule::FOIModule() : default_duration(4.5f)
 {
 }
+void FOIModule::RenewDevices()
+{
+}

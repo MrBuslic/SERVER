@@ -14,9 +14,12 @@
 
 MN3Module::MN3Module()
 {
+	RenewDevices();
+}
+
+void MN3Module::RenewDevices()
+{
 	SMBASEModule::Instance().SearchMezonines<MN3Module, MN3ModuleDevice>(*this);
-	add_dep("ИП");
-	add_dep("ТЕСТ-1003");
 }
 
 

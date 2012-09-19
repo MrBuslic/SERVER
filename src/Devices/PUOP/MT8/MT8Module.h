@@ -77,6 +77,7 @@ private:
 	friend struct Loki::CreateUsingNew<MT8Module>;
 public:
 	bool selfTest(const QString& device);
+	void RenewDevices();
 	bool checkCBKtelemetry();
 	static int getModelCode();
 	static QString getNamePrefix() {return "МТ8-4Л";}

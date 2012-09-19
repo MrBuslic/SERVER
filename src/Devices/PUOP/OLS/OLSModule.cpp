@@ -443,9 +443,14 @@ OLSModuleDevice::~OLSModuleDevice()
 
 OLSModule::OLSModule()
 {
-	SearchDevices<OLSModuleDevice>("ОЛС", UNOLS_MODEL_CODE);
-
+	RenewDevices();
 	add_dep("КПРД");
 	add_dep("КПРМ");
 	add_dep("ГСЧ");
+}
+
+
+void OLSModule::RenewDevices()
+{
+	SearchDevices<OLSModuleDevice>("ОЛС", UNOLS_MODEL_CODE);
 }

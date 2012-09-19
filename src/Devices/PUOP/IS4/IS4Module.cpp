@@ -22,6 +22,10 @@ IS4ModuleDevice::~IS4ModuleDevice()
 
 IS4Module::IS4Module()
 {
+	RenewDevices();
+}
+void IS4Module::RenewDevices()
+{
 	SearchDevices<IS4ModuleDevice>("ИС4", UNIS4_MODEL_CODE);
 }
 

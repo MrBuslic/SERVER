@@ -14,9 +14,14 @@ extern "C"
 
 MDSModule::MDSModule()
 {
-	SMBASEModule::Instance().SearchMezonines<MDSModule, MDSModuleDevice>(*this);
+	RenewDevices();
 	add_dep("ЦБК,ЛКА 14Р733");
 	add_dep("ЛКА 14Р732,ОНА");
+}
+
+void MDSModule::RenewDevices()
+{
+	SMBASEModule::Instance().SearchMezonines<MDSModule, MDSModuleDevice>(*this);
 }
 
 bool MDSModule::selfTest(const QString& device)

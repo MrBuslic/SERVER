@@ -24,11 +24,16 @@ void MFSKModuleDevice::deinit()
 
 MFSKModule::MFSKModule()
 {
-	SMBASEModule::Instance().SearchMezonines<MFSKModule, MFSKModuleDevice>(*this);
+	RenewDevices();
 	add_dep("РБШ");
 	add_dep("АИ,МВКУ,КУ и МКУ");
 	add_dep("ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ");
 	add_dep("Z сигнал");
+}
+
+void MFSKModule::RenewDevices()
+{
+	SMBASEModule::Instance().SearchMezonines<MFSKModule, MFSKModuleDevice>(*this);
 }
 
 int MFSKModule::getModelCode()

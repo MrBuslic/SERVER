@@ -361,6 +361,7 @@ private:
 
 	friend struct Loki::CreateUsingNew<MKPRMModule>;
 public:
+	void RenewDevices();
 	/*
 	*	\brief Возвращает строковое имя модуля
 	*	\return Строковое имя модуля

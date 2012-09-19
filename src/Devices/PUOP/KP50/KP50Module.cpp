@@ -85,5 +85,10 @@ void KP50Module::DropStatus()
 
 KP50Module::KP50Module()
 {
+	RenewDevices();
+}
+
+void KP50Module::RenewDevices()
+{
 	SearchDevices<KP50ModuleDevice>("KP100-30", UNKP100_MODEL_CODE);
 }

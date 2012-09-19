@@ -74,8 +74,7 @@ class MBASEModule : public Dereferencer<MBASEModuleDevice>
 private:
 	MBASEModule()
 	{
-		SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
-		SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
+		RenewDevices();
 	}
 	friend struct Loki::CreateUsingNew<MBASEModule>;
 
@@ -84,6 +83,11 @@ private:
 
 public:
 	bool selfTest(const QString& device);
+	void RenewDevices()
+	{
+		SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
+		SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
+	}
 	static QString getNamePrefix()
 	{
 		return "НМ";

@@ -22,6 +22,7 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	void RenewDevices();
 	static QString getNamePrefix()
 	{
 		return "ФОИ";

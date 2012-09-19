@@ -14,10 +14,13 @@
 
 MN8Module::MN8Module()
 {
-	SMBASEModule::Instance().SearchMezonines<MN8Module, MN8ModuleDevice>(*this);
-	add_dep("АИ");
+	RenewDevices();
 }
 
+void MN8Module::RenewDevices()
+{
+	SMBASEModule::Instance().SearchMezonines<MN8Module, MN8ModuleDevice>(*this);
+}
 
 int MN8Module::getModelCode()
 {

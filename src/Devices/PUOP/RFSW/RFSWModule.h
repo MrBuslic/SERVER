@@ -55,6 +55,7 @@ private:
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<RFSWModule>;
 public:
+	void RenewDevices();
 	/**
 	 *  \brief Самотестирование
 	 *  

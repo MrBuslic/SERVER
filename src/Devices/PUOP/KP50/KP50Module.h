@@ -65,6 +65,7 @@ private:
 	QStringList sts;
 public:
 	bool selfTest(const QString& device);
+	void RenewDevices();
 	static QString getNamePrefix()
 	{
 		return "КП100-30";

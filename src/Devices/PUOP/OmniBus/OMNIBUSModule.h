@@ -113,7 +113,7 @@ public:
 	{
 		return waiting_messages;
 	}
-
+	void RenewDevices();
 	bool selfTest(const QString& device);
 	/*!
 	 * \brief Подключение к монитору шины

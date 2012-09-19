@@ -8,9 +8,14 @@
 
 OSC5Module::OSC5Module() 
 {
-	SMBASEModule::Instance().SearchMezonines<OSC5Module, OSC5ModuleDevice>(*this);
+	RenewDevices();
 	add_dep("БКОИ");
 	add_dep("СМ,БРТК");
+}
+
+void OSC5Module::RenewDevices()
+{
+	SMBASEModule::Instance().SearchMezonines<OSC5Module, OSC5ModuleDevice>(*this);
 }
 
 bool OSC5Module::selfTest(const QString& device)

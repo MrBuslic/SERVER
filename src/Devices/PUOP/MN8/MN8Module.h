@@ -119,6 +119,7 @@ private:
 
 public:
 	bool selfTest(const QString& device);
+	void RenewDevices();
 	static int getModelCode();
 	static QString getNamePrefix() {return "МН8И";}
 

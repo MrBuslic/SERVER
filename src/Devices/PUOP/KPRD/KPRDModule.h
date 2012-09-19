@@ -75,6 +75,7 @@ public:
 	}
 	bool switch_on();
 	bool switch_off();
+	void RenewDevices(){}
 	bool set_kprd_power(int _power);
 	bool toggle_ant(QString ANT);
 	bool set_kprd_freq(int code_0, int code_1, int code_p);

@@ -190,11 +190,15 @@ bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, doub
 
 ADSModule::ADSModule()
 {
-	SearchDevices<ADSModuleDevice>("АДС128", UNADS128_MODEL_CODE);
+	RenewDevices();
 	add_dep("АДС128 №1");
 	add_dep("АДС128 №2");
 }
 
+void ADSModule::RenewDevices()
+{
+	SearchDevices<ADSModuleDevice>("АДС128", UNADS128_MODEL_CODE);
+}
 
 void ADSReader::run()
 {

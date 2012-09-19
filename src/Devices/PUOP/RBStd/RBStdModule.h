@@ -59,6 +59,7 @@ private:
 
 	RBStdModuleDevice* cur_rb_device;
 public:
+	void RenewDevices();
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

@@ -88,6 +88,7 @@ public:
 	{
 		return (**this)->PS_IS_ON();
 	}
+	void RenewDevices();
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

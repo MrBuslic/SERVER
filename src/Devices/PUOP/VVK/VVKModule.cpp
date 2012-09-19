@@ -28,6 +28,11 @@ bool VVKModule::selfTest(const QString& device)
 
 VVKModule::VVKModule()
 {
+	RenewDevices();
+}
+
+void VVKModule::RenewDevices()
+{
 	SearchDevices<VVKModuleDevice>("ВВК4", UNVVK4_MODEL_CODE);
 	SearchDevices<VVKModuleDevice>("ВВК5", UNVVK5_MODEL_CODE);
 }

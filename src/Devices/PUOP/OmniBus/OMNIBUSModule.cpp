@@ -17,8 +17,7 @@ void OMNIBUSModule::dataReceivedSlot(int subaddr)
 
 OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NULL))
 {
-	AddDevice<OMNIBUSModuleDevice>("МКО", "0");
-
+	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
 	commands["ЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonent;
 	commands["Ф4"]			  = &OMNIBUSModuleDevice::F4Command;
@@ -58,6 +57,11 @@ OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NUL
 			directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
 
 	connect(&wait_timer, SIGNAL(timeout()), this, SLOT(on_timer_timeout()));
+}
+
+void OMNIBUSModule::RenewDevices()
+{
+	AddDevice<OMNIBUSModuleDevice>("МКО", "0");
 }
 
 bool OMNIBUSModule::Init(const QString& param)

@@ -14,8 +14,12 @@
 
 MSModule::MSModule()
 {
+	RenewDevices();
+}
+
+void MSModule::RenewDevices()
+{
 	SMBASEModule::Instance().SearchMezonines<MSModule, MSModuleDevice>(*this);
-	//add_dep("РБШ");
 }
 
 bool MSModule::selfTest(const QString& device)

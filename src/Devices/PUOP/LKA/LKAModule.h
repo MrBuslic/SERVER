@@ -108,6 +108,7 @@ private:
 	friend struct Loki::CreateUsingNew<LKAModule>;
 public:
 	bool selfTest(const QString& device);
+	void RenewDevices(){}
 	static	QString getNamePrefix()
 	{
 		return "ЛКА";

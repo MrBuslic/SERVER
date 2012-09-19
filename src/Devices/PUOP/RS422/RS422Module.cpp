@@ -24,9 +24,13 @@ RS422ModuleDevice::~RS422ModuleDevice()
 
 RS422Module::RS422Module()
 {
-	SearchDevices<RS422ModuleDevice>("RS-422", vtvm6068_MODEL_CODE);
-
+	RenewDevices();
 	add_dep("ЦБК");
+}
+
+void RS422Module::RenewDevices()
+{
+	SearchDevices<RS422ModuleDevice>("RS-422", vtvm6068_MODEL_CODE);
 }
 
 bool RS422Module::selfTest(const QString& device)

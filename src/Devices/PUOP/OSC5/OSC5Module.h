@@ -266,6 +266,7 @@ private:
 	friend struct Loki::CreateUsingNew<OSC5Module>;
 	
 public:
+	void RenewDevices();
 	/*
 	*	\brief Возвращает код носителя
 	**	\return код носителя
