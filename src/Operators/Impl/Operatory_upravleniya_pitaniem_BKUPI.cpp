@@ -275,7 +275,7 @@ int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MNK, int MK1, int MK2)
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	if ((*kp50_handler)->check_allchan_state(true) != 0)
-		LogAndReturn("Выполнение прекращено, включены шины питания");
+		LOG_AND_RETURN("Выполнение прекращено, включены шины питания", LOGIC_ERROR);
 	bool res = true;
 	static QList <int> tmp_list = QList<int>() << 101 << 102 << 103 << 104 << 105 << 106;
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();

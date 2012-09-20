@@ -465,13 +465,13 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 
         auto chan_itr = map_chans.find(VYX);
         if (chan_itr == map_chans.end())
-          return LogAndReturn("Выдать_КУ_С: Неверный режим канала", ARGUMENT_ERROR);
+          LOG_AND_RETURN("Выдать_КУ_С: Неверный режим канала", ARGUMENT_ERROR);
 
         chan = chan_itr->second;
 
         auto cmd = cmdModes.find(IMYA);
         if (cmd == cmdModes.end())
-            return LogAndReturn("Выдать_КУ_С: Неверная команда", ARGUMENT_ERROR);
+            LOG_AND_RETURN("Выдать_КУ_С: Неверная команда", ARGUMENT_ERROR);
 
         cmdData data = cmd->second;
         auto& stuffMod = getModuleReference<STUFFModule>();
@@ -484,7 +484,7 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
             stuffMod.switchDevice("АИ"); // TODO: validate
             break;
         default:
-          return LogAndReturn("Выдать_КУ_С: Внутренняя ошибка", LOGIC_ERROR);
+          LOG_AND_RETURN("Выдать_КУ_С: Внутренняя ошибка", LOGIC_ERROR);
         }
 
         auto MFSKdev = (*stuffMod)->mfsk();
@@ -509,17 +509,17 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 
 		
 		if (!MFSKdev->PulseChannelsAsync(chanMask, 240))
-          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
+          LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
 
 		//if (!MFSKdev->SetChannels(chanMask, true))
-  //        return LogAndReturn("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
+  //        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
 
 
 		int sleepDelay = 5;
         Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
 		QTime old_time = QTime::currentTime();
 		if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
-          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+          LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
 		int mko_msec = old_time.msecsTo(QTime::currentTime());
 		if (mko_msec > 190)
@@ -528,16 +528,16 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 			Sleep(240 - sleepDelay - mko_msec);
 
         if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
-          return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+          LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 		//if (!MFSKdev->SetChannels(chanMask, false))
-  //        return LogAndReturn("Выдать_КУ_С: Ошибки снятия команды", DRIVER_ERROR);
+  //        LOG_AND_RETURN("Выдать_КУ_С: Ошибки снятия команды", DRIVER_ERROR);
 
 		toLog(QString("time mko %1").arg(mko_msec));
 
         QVariantList reply = QueryMKOBuf();
 
 		if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
-		    return LogAndReturn("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+		    LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
 		bool compareRes = false;
         auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
@@ -553,7 +553,7 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
             compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutOP.begin(), cmpFunc);
             break;
         default:
-            LogAndReturn("Выдать_КУ_С: Unexpected switch case", LOGIC_ERROR);
+            LOG_AND_RETURN("Выдать_КУ_С: Unexpected switch case", LOGIC_ERROR);
         };
 
         if (!compareRes)
@@ -562,7 +562,7 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
             for (int i = 0; i < reply.size(); ++i)
                 replyData += QString(" 0x%1").arg(reply[i].toInt(), 0, 16);
 
-            return LogAndReturn(replyData, LOGIC_ERROR);
+            LOG_AND_RETURN(replyData, LOGIC_ERROR);
         }
     }
     catch(std::exception& err)

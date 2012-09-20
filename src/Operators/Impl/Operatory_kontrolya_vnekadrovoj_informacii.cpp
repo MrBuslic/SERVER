@@ -421,11 +421,11 @@ int MApplication::CHTENIE_OKA_MBK07_impl()
 
 	int osVal = get_OS();
 	if (osVal & 0xFEFF != 3800)
-		return LogAndReturn("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
+		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
 
 	QVariantList reply = QueryMKOBuf();
 	if (reply.length() < 2)
-		return LogAndReturn("Короткий ответ МБК07", LOGIC_ERROR);
+		LOG_AND_RETURN("Короткий ответ МБК07", LOGIC_ERROR);
 
 	int reply_w0 = reply[0].toInt() & 0x0FFF, reply_w1 = reply[1].toInt() & 0x0FFF;
 	toProtocol(QString("ОКА МБК07: 0х%1, 0х%2")\
@@ -442,11 +442,11 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 
 	int osVal = get_OS();
 	if (osVal & 0xFEFF != 3800)
-		return LogAndReturn("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
+		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
 
 	QVariantList reply = QueryMKOBuf();
 	if (reply.length() < 2)
-		return LogAndReturn("Короткий ответ МБК07", LOGIC_ERROR);
+		LOG_AND_RETURN("Короткий ответ МБК07", LOGIC_ERROR);
 
 	int reply_w0 = reply[0].toInt() & 0x0FFF, reply_w1 = reply[1].toInt() & 0x0FFF;
 
@@ -465,7 +465,7 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 
 	auto modePar = modeMap.find(PAR);
 	if (modePar == modeMap.end())
-		return LogAndReturn(QString("Неверное название режима %1").arg(PAR), ARGUMENT_ERROR);
+		LOG_AND_RETURN(QString("Неверное название режима %1").arg(PAR), ARGUMENT_ERROR);
 	controlMode mode = modePar->second;
 
 	// Расчёт цены деления
@@ -504,11 +504,11 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		Sleep(100); //todo FIXME
 		int osVal = get_OS();
 		if (osVal & 0xFEFF != 0x2800)
-			return LogAndReturn("Неожидаемое ОС при чтении ОКА БЭЧ", LOGIC_ERROR);
+			LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА БЭЧ", LOGIC_ERROR);
 
 		QVariantList reply = QueryMKOBuf();
 		if (reply.length() < 8)
-			return LogAndReturn("Неожиданная длина ответной посылки", LOGIC_ERROR);
+			LOG_AND_RETURN("Неожиданная длина ответной посылки", LOGIC_ERROR);
 
 		for (int i=4; i<8; i++)
 		{
@@ -525,7 +525,7 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 			}
 		};
 		if (!okFlag)
-			return LogAndReturn(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
+			LOG_AND_RETURN(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
 	}
 	catch(std::exception& err)
 	{
@@ -879,7 +879,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 
 	auto portInfo = portMap.find(IMYA_SM);
 	if (portInfo == portMap.end())
-		return LogAndReturn("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
+		LOG_AND_RETURN("Контроль_СМ: неожиданное значение имени", LOGIC_ERROR);
 
 	tmp_handler.switchPort(0, portInfo->second.first);
 	tmp_handler.switchPort(1, portInfo->second.second);
@@ -993,17 +993,17 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	ms_module->allow_input(false);
 
 	//if ((msTimeStamps.size() == 0) || (oscMeasurements.size() == 0))
-	//	return LogAndReturn(QString("Отсутствие %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
+	//	LOG_AND_RETURN(QString("Отсутствие %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
 	toProtocol(QString("DEBUG: получено измерений от МС: %1, от ОСЦ: %2").arg(msTimeStamps.size()).arg(oscMeasurements.size()));
 
 	if (msTimeStamps.size() < 2)
-		return LogAndReturn(QString("Чтение меток МС: получено %1 измерений %2 на %3 линии")\
+		LOG_AND_RETURN(QString("Чтение меток МС: получено %1 измерений %2 на %3 линии")\
 		.arg(msTimeStamps.size())\
 		.arg(IMYA_SM)\
 		.arg(L), LOGIC_ERROR);
 
 	if (oscMeasurements.size() < 2)
-		return LogAndReturn(QString("Чтение результатов ОСЦ: получено %1 измерений %2 на %3 линии")\
+		LOG_AND_RETURN(QString("Чтение результатов ОСЦ: получено %1 измерений %2 на %3 линии")\
 		.arg(oscMeasurements.size())\
 		.arg(IMYA_SM)\
 		.arg(L), LOGIC_ERROR);
@@ -1048,7 +1048,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	}
 
 	if (!err_flag)
-		LogAndReturn(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM), SUCCESS);
+		LOG_AND_RETURN(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM), SUCCESS);
 
 	return LOGIC_ERROR;
 }
@@ -1266,10 +1266,10 @@ int MApplication::KONTROL_ZAPROS5_impl(int T)
 int MApplication::KONTROL_FSHV_impl(int T, int DOP) 
 {
 	if ((T <= 30) || (T > 50000) || (DOP <= 0) || (DOP > 500000))
-		return LogAndReturn("Неверные аргументы", ARGUMENT_ERROR);
+		LOG_AND_RETURN("Неверные аргументы", ARGUMENT_ERROR);
 
 	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
-		return LogAndReturn("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
+		LOG_AND_RETURN("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
 
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
@@ -1280,7 +1280,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		cbkAtLeastOneVMOn |= tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
 
 	if (!cbkAtLeastOneVMOn)
-		return LogAndReturn("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
+		LOG_AND_RETURN("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
 
 	std::vector<double> deltaList;
 	int tmp = getTimeStamp();
@@ -1291,12 +1291,12 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
 			if (int res = CHTENIE_AB_TPO(5, 1, 10))
-				return LogAndReturn("Ошибка чтения данных", res);
+				LOG_AND_RETURN("Ошибка чтения данных", res);
 
 			if ((get_OS() & SWD1553_SRQ) == 0)
 			{
 				if (getTimeStamp() > intLoopStart + internalLoopTime)
-					return LogAndReturn("Нет запроса на обслуживание от БЭЧ", LOGIC_ERROR);
+					LOG_AND_RETURN("Нет запроса на обслуживание от БЭЧ", LOGIC_ERROR)
 				else 
 				{
 					Sleep(1000);
@@ -1306,7 +1306,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 
 			QVariantList data = QueryMKOBuf();
 			if (data.length() < 4)
-				return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+				LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR)
 
 			int sd2 = data[1].toInt();
 			if ((sd2 & 0x1) == 0)
@@ -1315,9 +1315,9 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 				{
 					int sd4 = data[3].toInt();
 					if (sd4 & 0x8000)
-						return LogAndReturn("Нет прихода СМ от АСН на БЭЧ", LOGIC_ERROR);
+						LOG_AND_RETURN("Нет прихода СМ от АСН на БЭЧ", LOGIC_ERROR)
 					else
-						return LogAndReturn("Нет информации от ФШВ БЭЧ", LOGIC_ERROR);
+						LOG_AND_RETURN("Нет информации от ФШВ БЭЧ", LOGIC_ERROR);
 				}
 				else 
 				{
@@ -1331,7 +1331,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 
 		QVariantList data = QueryMKOBuf();
 		if (data.length() < 5)
-			return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+			LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
 		WORD sd3 = data[2].toInt();
 		WORD sd4 = data[3].toInt();
@@ -1345,7 +1345,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 	double deltaToCompare = (*minmax.second - *minmax.first) / 2;
 	assert(deltaToCompare > 0);
 	if (deltaToCompare > (DOP * 1E-6)) 
-		return LogAndReturn(QString("Расхождение шкал: доп=%1 мкс, полуразность=%2").arg(DOP * 1E-6).arg(deltaToCompare), LOGIC_ERROR);
+		LOG_AND_RETURN(QString("Расхождение шкал: доп=%1 мкс, полуразность=%2").arg(DOP * 1E-6).arg(deltaToCompare), LOGIC_ERROR);
 
 	return SUCCESS;
 }
@@ -1361,10 +1361,10 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		signMod = 0;
 
 	if ((T <= 10) || (T > 50000) || (DOP <= 0) || (DOP > 135000000) || (signMod == 2))
-		return LogAndReturn("Неверные аргументы", ARGUMENT_ERROR);
+		LOG_AND_RETURN("Неверные аргументы", ARGUMENT_ERROR);
 
 	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
-		return LogAndReturn("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
+		LOG_AND_RETURN("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
 
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
@@ -1375,7 +1375,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		cbkAtLeastOneVMOn |= tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
 
 	if (!cbkAtLeastOneVMOn)
-		return LogAndReturn("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
+		LOG_AND_RETURN("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
 
 	typedef std::pair<DWORD, int> measureRes;	// храним время по точному таймеру, код расхождения
 	QList<measureRes> measureHistory;
@@ -1392,7 +1392,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 			if ((get_OS() & SWD1553_SRQ) == 0)
 			{
 				if (getTimeStamp() > intLoopStart + internalLoopTime)
-					return LogAndReturn("Нет информации от ФИНИК", LOGIC_ERROR);
+					LOG_AND_RETURN("Нет информации от ФИНИК", LOGIC_ERROR)
 				else 
 				{
 					Sleep(1000);
@@ -1405,13 +1405,13 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 
 			QVariantList data = QueryMKOBuf();
 			if (data.length() < 2)
-				return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+				LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
 			int sd2 = data[1].toInt();
 			if ((sd2 & 0x2) == 0)
 			{
 				if (getTimeStamp() > intLoopStart + internalLoopTime)
-					return LogAndReturn("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR);
+					LOG_AND_RETURN("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR)
 				else 
 				{
 					Sleep(1000);
@@ -1423,7 +1423,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 
 		QVariantList data = QueryMKOBuf();
 		if (data.length() < 10)
-			return LogAndReturn("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+			LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
 		WORD SD9 = data[8].toInt();
 		WORD SD10 = data[9].toInt();
@@ -1478,7 +1478,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		}
 		else
 		{
-			return LogAndReturn(QString("Неожиданное значение интервала - %1").arg(msecDelta), LOGIC_ERROR);
+			LOG_AND_RETURN(QString("Неожиданное значение интервала - %1").arg(msecDelta), LOGIC_ERROR);
 		};
 	};
 
@@ -2031,7 +2031,7 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 	}
 	catch(const std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what());
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), LOGIC_ERROR);
 	};
 }
 
@@ -2371,7 +2371,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 		(!(QList<int>() << 1 << 10 << 100).contains(T)) ||
 		(DOP1<2) || (DOP1>4) ||
 		(DOP2<1) || (DOP2>10))
-			return LogAndReturn("Ошибка в значениях аргументов", ARGUMENT_ERROR);
+			LOG_AND_RETURN("Ошибка в значениях аргументов", ARGUMENT_ERROR);
 
 	try
 	{
@@ -2412,7 +2412,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 			}
 			catch (const RRC101_Err& err)
 			{
-				return LogAndReturn("Компаратор Ч7-1014 неисправен, отсутствуют обмены", DRIVER_ERROR);
+				LOG_AND_RETURN("Компаратор Ч7-1014 неисправен, отсутствуют обмены", DRIVER_ERROR);
 			}
 		};
 
@@ -2434,7 +2434,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 		{
 			DWORD delta = (timestamps[i+1] - timestamps[i]);
 			if ((delta > REF_MSEC * (1 + MAX_VARIANCE) ) || (delta < REF_MSEC * (1 - MAX_VARIANCE)))
-				return LogAndReturn("Неисправность Ч7-1014. Нарушение периода выдачи информации (Устройства не прогреты?)", DRIVER_ERROR);
+				LOG_AND_RETURN("Неисправность Ч7-1014. Нарушение периода выдачи информации (Устройства не прогреты?)", DRIVER_ERROR);
 		}
 
 		if (value.m_iFreqMode != Freq_5MHz)
@@ -2444,7 +2444,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 			Sleep(1500);
 			value = (*rrc)->GetMeasure();
 			if (value.m_iFreqMode != Freq_5MHz)
-				return LogAndReturn("Код частоты в Ч7-1014 не устанавливается", DRIVER_ERROR);
+				LOG_AND_RETURN("Код частоты в Ч7-1014 не устанавливается", DRIVER_ERROR);
 		};
 #pragma endregion
 
@@ -2484,13 +2484,13 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 		
 		QString msg = "Среднее относительное отклонение частоты "; 
 		if (fabs(freqMean) >= double(DOP1 * 1E-10)) //  * 1000
-			return LogAndReturn(msg + "НЕ НОРМА", LOGIC_ERROR);
+			LOG_AND_RETURN(msg + "НЕ НОРМА", LOGIC_ERROR)
 		else
 			toProtocol(msg + "НОРМА");
 
 		msg = "Относительное среднеквадратическое двухвыборочное отклонение частоты ";
 		if (fabs(quadMean) >= double(DOP2 * 1E-11)) // * 100
-			return LogAndReturn(msg + "НЕ НОРМА", LOGIC_ERROR);
+			LOG_AND_RETURN(msg + "НЕ НОРМА", LOGIC_ERROR)
 		else
 			toProtocol(msg + "НОРМА");
 
@@ -2498,6 +2498,6 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	}
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	}
 }

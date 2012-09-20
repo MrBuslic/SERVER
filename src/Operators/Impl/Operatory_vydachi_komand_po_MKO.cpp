@@ -169,7 +169,7 @@ int MApplication::NOMER_KU_impl(QVariantList IMYA, QVariantList& NOMER)
 	{
 		int tmp = get_num_by_name(IMYA[i].toString());
 		if (tmp == 0)
-			LogAndReturn(QString("Команда не найдена: ").arg(IMYA[i].toString()));
+			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(IMYA[i].toString()), LOGIC_ERROR);
 		NOMER << tmp;
 	}
 	return SUCCESS;
@@ -181,7 +181,7 @@ int MApplication::IMYA_KU_impl(QVariantList NOMER, QVariantList& IMYA)
 	{
 		KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER[i].toInt());
 		if (itr == kiak_commands.end())
-			LogAndReturn(QString("Команда не найдена: ").arg(NOMER[i].toString()));
+			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(NOMER[i].toString()), LOGIC_ERROR);
 		IMYA << QString(itr->second.get<0>().c_str());
 	}
 	return SUCCESS;

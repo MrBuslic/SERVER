@@ -846,9 +846,6 @@ private:
 	// Обёртка для запросов
 	int int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const QVariantList& intSet2);
 
-	// Вывод сообщения в лог + возврат кода
-	int LogAndReturn(const QString& msg, int code = LOGIC_ERROR);
-
 	time_t  getTimeStamp()
 	{
 		return time(nullptr);
@@ -860,4 +857,8 @@ private:
 	unsigned int imit_kvit_word;
 	//QSettings m_config;
 };
+
+// Вывод сообщения в лог + возврат кода
+#define LOG_AND_RETURN(msg, code) { toProtocol(msg); return code; }
+
 #endif

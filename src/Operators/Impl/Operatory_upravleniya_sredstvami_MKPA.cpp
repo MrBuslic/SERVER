@@ -18,7 +18,7 @@ int MApplication::KONTROL_Rvx_KPRM_impl()
 	}
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	}
 }
 
@@ -40,7 +40,7 @@ int MApplication::KONTROL_Rvyx_KPRD_impl()
 	}
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	}
 }
 
@@ -56,19 +56,19 @@ int MApplication::VKLYUCHIT_STANDART_impl()
 
 		// Проверка реального состояния железа
 		if (!(*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
-			return LogAndReturn("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
+			LOG_AND_RETURN("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
 
 		for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
 		{
 			if (!(*dev)->GetChannelState(chan))
-				return LogAndReturn("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
+				LOG_AND_RETURN("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
 		};
 
-		return LogAndReturn("Стандарт частоты включен", SUCCESS);
+		LOG_AND_RETURN("Стандарт частоты включен", SUCCESS);
 	}
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	}
 }
 
@@ -80,20 +80,20 @@ int MApplication::VYKLYUCHIT_STANDART_impl()
 
 		(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_Off);
 		if ((*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
-			return LogAndReturn("Ошибка отключения выхода", LOGIC_ERROR);
+			LOG_AND_RETURN("Ошибка отключения выхода", LOGIC_ERROR);
 
 		for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
 		{
 			(*dev)->SetChannelState(chan, RBStdModuleDevice::Op_Off);
 			if ((*dev)->GetChannelState(chan))
-				return LogAndReturn("Ошибка отключения каналов питания", LOGIC_ERROR);
+				LOG_AND_RETURN("Ошибка отключения каналов питания", LOGIC_ERROR);
 		};
 
-		return LogAndReturn("Стандарт частоты выключен", SUCCESS);
+		LOG_AND_RETURN("Стандарт частоты выключен", SUCCESS);
 	}
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	}
 }
 

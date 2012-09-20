@@ -410,7 +410,7 @@ int MApplication::KONTROL_NET_SCHZK_impl(QString PR, QString SOB)
 	catch(std::exception& err)
 	{
 		if ((SOB == "ОТС") && (!strcmp(err.what(), "ПУПС не получен")))
-			return LogAndReturn("ПУПС не получен", SUCCESS);
+			LOG_AND_RETURN("ПУПС не получен", SUCCESS);
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}

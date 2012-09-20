@@ -30,7 +30,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
     try
     {
         if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
-            return LogAndReturn("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
+            LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
                             ARGUMENT_ERROR);
         MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
 
@@ -50,7 +50,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
         bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
 
         if (!PI8 && !PI15)
-            return LogAndReturn("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
+            LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
                 LOGIC_ERROR);
         toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
 
@@ -96,7 +96,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
     }
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
 	return SUCCESS; 
 };
@@ -105,7 +105,7 @@ int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
 {
     if ((VX > 3) || (VX < 0))
         // доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
-        return LogAndReturn("Неверные входные параметры", ARGUMENT_ERROR); 
+        LOG_AND_RETURN("Неверные входные параметры", ARGUMENT_ERROR); 
 
     try
     {
@@ -126,7 +126,7 @@ int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
     }
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
     return SUCCESS; 
 };
@@ -138,22 +138,22 @@ int MApplication::VKLYUCHIT_IMIT_SP_impl()
         MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 
         if (!(*mbkoi_module)->ImSP_Set())
-            return LogAndReturn("Имитируемая информация не введена в контроллер БКОИ", 
+            LOG_AND_RETURN("Имитируемая информация не введена в контроллер БКОИ", 
                 LOGIC_ERROR);
 
         if (!(*mbkoi_module)->ParSP_Set())
-            return LogAndReturn("Параметры имитации не установлены в контроллере БКОИ", 
+            LOG_AND_RETURN("Параметры имитации не установлены в контроллере БКОИ", 
                 LOGIC_ERROR);
 
         if ((*mbkoi_module)->IsInTransmitCycle())
-            return LogAndReturn("Имитация СП включена ранее", 
+            LOG_AND_RETURN("Имитация СП включена ранее", 
                 LOGIC_ERROR);
 
         (*mbkoi_module)->StartTransmitCycle();
     }
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
     return SUCCESS; 
 }; 
@@ -164,11 +164,11 @@ int MApplication::OTKLYUCHIT_IMIT_SP_impl()
     {
         MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
         if (!(*mbkoi_module)->StopTransmitCycle())
-            return LogAndReturn("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
+            LOG_AND_RETURN("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
     }
 	catch(std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
     return SUCCESS; 
 }; 
@@ -214,7 +214,7 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	try
 	{
 		if (IMYA1.size() != LIST_SZ)
-			return LogAndReturn("Неверная длина массива", ARGUMENT_ERROR);
+			LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
 
 		int dataWord = 0;
 		for (int i=0; i<LIST_SZ; ++i)
@@ -230,7 +230,7 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	}
 	catch(const std::exception& err)
 	{
-		return LogAndReturn(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
 	};
 	return SUCCESS; 
 }; 
