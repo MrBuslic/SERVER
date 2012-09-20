@@ -58,6 +58,7 @@ public:
 	virtual void init() = 0;
 	virtual void deinit() = 0;
 	virtual void set_host(ViSession handle, QString _base_name) = 0;
+	bool connected_to_host;
 };
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
