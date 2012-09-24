@@ -74,6 +74,7 @@ enum ERROR_CODES
 #include "ADSModule.h"
 #include "MSModule.h"
 #include "MKPRMModule.h"
+#include "MBKUPIModule.h"
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 
@@ -614,9 +615,15 @@ public slots:
 	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
 	int VKLYUCHIT_IMIT_INF_CBK(); 
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
-	int VKLYUCHIT_IMIT_ZAMYK(QString SH, QString PR); 
-	int OTKLYUCHIT_IMIT_ZAMYK(); 
-
+	int SVYAZ_TEST1003();
+	int VKLYUCHIT_TEST1003();
+	int VREMYA_TEST1003();
+	int SAMOKONTROL_TEST1003();
+	int SBROS_TEST1003();
+	int PROGRAMMA_TEST1003(int N, QString IMYA);
+	int PUSK_TEST1003(int NOMER, int CIKL);
+	int STOP_TEST1003();
+	int ZAPROS_TEST1003(int& GOT);
 
 	///////////////////// Операторы контроля кадровой информации
 	int REZHIM_KONTR_KADRA(QString REZHIM);
@@ -683,8 +690,6 @@ public slots:
 	int OTKLYUCHIT_NAG_KU();
 	int USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double L1M);
 	/////////////////операторы имитации информации/////////////////
-	int VKLYUCHIT_IMIT_POMEX(int CHAST, double AMP, QString FORMA); 
-	int OTKLYUCHIT_IMIT_POMEX(); 
 	int PODAT_BS_UKP_LKA05(int KOD); 
 	int SNYAT_BS_UKP_LKA05();
 

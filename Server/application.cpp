@@ -144,6 +144,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MKPRMModule>();
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
+		addModule<MBKUPIModule>();
 		addModule<RBStdModule>();
 
 #ifndef SECOND_SERVER
@@ -338,18 +339,19 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 QVariantList MApplication::QueryTestList()
 {
 	SRMinit::Instance().fill_map();
-
+	QStringList names_list;
 	QVariantList v_list;
 
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
 
 	for(; itr != lst_modules.end(); itr++)
 	{
-		itr->second->RenewDevices();
 		if (!itr->second->getTestShow())
 			continue;
+		itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
+		names_list.push_back(itr->first.c_str());
 		//if(itr->second->queryFullList().isEmpty())
 		//	continue;
 		tmp_lst.push_back(QVariant(itr->second->queryFullList()));

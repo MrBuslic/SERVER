@@ -110,14 +110,13 @@ public:
 	bool readyData(int need_data);
 	/*
 	*	\brief Чтение данных принятых в блочном режиме
-	*	\param size - размер приемного буфера
+	*	\param size - количество байт
 	*	\param start_byte - индекс первого байта
-	*	\param byte_count - количество байт
 	*	\param data1 - массив данных канала 1
 	*	\param data2 - массив данных канала 2
 	*	\param data3 - массив данных канала 3
 	*/	
-	void readBlock(const int& size, int start_byte, int byte_count,  ViInt8* data1, ViInt8* data2, ViInt8* data3);
+	void readBlock(const int& size, int start_byte,  ViInt8* data1, ViInt8* data2, ViInt8* data3);
 	/*
 	*	\brief Чтение очередного принятого пакета данных
 	*	\param size - размер приемного буфера

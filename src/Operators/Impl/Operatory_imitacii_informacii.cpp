@@ -262,14 +262,6 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
    	return VYDAT_DIR(QVariantList() << 0x0011, QVariantList()); 
 }; 
 
-/// TEST-1003
-int MApplication::VKLYUCHIT_IMIT_ZAMYK_impl(QString SH, QString PR) { return NOT_IMPLEMENTED; }; 
-int MApplication::OTKLYUCHIT_IMIT_ZAMYK_impl() { return NOT_IMPLEMENTED; }; 
-int MApplication::VKLYUCHIT_IMIT_POMEX_impl(int CHAST, double AMP, QString FORMA) { return NOT_IMPLEMENTED; }; 
-int MApplication::OTKLYUCHIT_IMIT_POMEX_impl() { return NOT_IMPLEMENTED; }; 
-/// END Test-1003
-
-
 int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 
 { 
 	try
@@ -304,3 +296,13 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 	}
 	return SUCCESS;
 }; 
+
+int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
+int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
+int MApplication::VREMYA_TEST1003_impl(){return NOT_IMPLEMENTED;}
+int MApplication::SAMOKONTROL_TEST1003_impl(){return NOT_IMPLEMENTED;}
+int MApplication::SBROS_TEST1003_impl(){return NOT_IMPLEMENTED;}
+int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA){return NOT_IMPLEMENTED;}
+int MApplication::PUSK_TEST1003_impl(int NOMER, int CIKL){return NOT_IMPLEMENTED;}
+int MApplication::STOP_TEST1003_impl(){return NOT_IMPLEMENTED;}
+int MApplication::ZAPROS_TEST1003_impl(int& GOT){return NOT_IMPLEMENTED;}

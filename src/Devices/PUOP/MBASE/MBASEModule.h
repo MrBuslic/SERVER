@@ -104,9 +104,9 @@ public:
 			for (QList<int>::Iterator itr = (**this)->mezonines[module.getModelCode()].begin(); itr!= (**this)->mezonines[module.getModelCode()].end(); itr++)
 			{
 				n_dev++;
+				(**this)->mez_pointers.push_back(boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->addr)));
 				if (!(*module)->connected_to_host)
 				{
-					(**this)->mez_pointers.push_back(boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->addr)));
 					(*module)->set_slot(*itr);
 					(*module)->set_host((**this)->get_handle(), names_list[i]);
 					(*module)->connected_to_host = true;

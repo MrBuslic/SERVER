@@ -80,53 +80,45 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
 	QString cur_mode = mkprm_dev->get_mode();
 		
-	if(cur_mode.isEmpty()/* || !(cur_mode == "ПИ8" || cur_mode == "ПИ15" || cur_mode == "ПИ8_БРТК" || cur_mode == "ВТФ")*/)
+	if(cur_mode.isEmpty())
 		throw std::logic_error("Параметры КПРМ не заданы.");
 		
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
 	int size = par_rez[0] * (par_rez[1] + 2);
 	int full_size = size * (N + 1);
-	if(full_size > 32 * 1024 * 1024)
-		throw std::logic_error("Превышено допустимое число кадров.");
+
 
 	mkprm_dev->allocMemory(full_size * 4);
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
 	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
+	mkprm_dev->setReadOptions(N + 1, size, wait_time);
+
 	mkprm_dev->start();
 	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
 	vextx3 arr3;
+	
 	int frame_count = 0;
-	const int interval = 100;
-
-	int tmp_wait_time = wait_time * (N + 1);//Для первого прерывания оплное время ожидания
-
 	while(frame_count < N + 1)
 	{	
-		while(!mkprm_dev->readyData(size) && (tmp_wait_time > 0))
-		{
-			Sleep(interval);//Каждые interval милисекунд опрашиваю
-			tmp_wait_time -= interval;
-		}
-		if(tmp_wait_time <= 0)
-		{				
-			mkprm_dev->stop();
-			throw std::logic_error(QString("Нет приема информации контроллером КПРМ %1").arg((frame_count > 0) 
-									? QString("после успешного приёма %1 кадров").arg(frame_count) 
-									: "").toStdString().c_str()
-									);
-		}
-		long data_read = 0, str_count = 0;
-		mkprm_dev->readPacket(size, arr1.get(), data_read, str_count);
-		if(str_count != size)
-			throw std::logic_error(QString("Количество принятых байт %1(%2 строк) не соответствует ожидаемому %3(%4 строк)").arg(data_read).arg(str_count).arg(size).arg(par_rez[0]).toLocal8Bit());
-		
+		/*long str_read = 0;
+		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , arr1.get(), str_read))
+			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому ").arg(str_read).arg(par_rez[0]).toLocal8Bit());*/
+
+		long bytes_read = 0;
+		const ViInt32 read_interval = 100 * (par_rez[1] + 2);
+		boost::shared_array<BYTE> tmp_arr(new BYTE[size]);
+		if(!mkprm_dev->readPacket(size, size / 2, tmp_arr.get(), bytes_read))
+			throw std::logic_error(QString("Количество принятых байт %1 кадра %2 не соответствует ожидаемому %3").arg(bytes_read).arg(frame_count + 1).arg(size).toLocal8Bit());
+
+		std::copy(tmp_arr.get(), tmp_arr.get() + size, arr1.get() + frame_count * size);
 		++frame_count;
-		tmp_wait_time = wait_time;//Для последующих прерываний длительность кадра
 	}
 	mkprm_dev->stop();
 
+	std::fstream out_f("test_arr.txt", std::ios::out | std::ios::binary);
+	std::copy(arr1.get(), arr1.get() + size * frame_count, std::ostream_iterator<BYTE>(out_f));
 
 	QStringList msg;
 	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.get(), msg);
@@ -135,23 +127,6 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		foreach(QString str, msg)
 			toProtocol(str);
 
-	/*mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
-
-	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
-	mkprm_dev->setReadOptions(N + 1, size, wait_time);
-	mkprm_dev->start();
-	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
-	int frame_count = 0;
-	const int interval = 100;
-
-	int tmp_wait_time = wait_time * (N + 1);//Для первого прерывания полное время ожидания
-	
-	
-	while(!mkprm_dev->allFramesReceive())
-	{
-		Sleep(20);
-		QCoreApplication::processEvents();
-	}*/
 	if(mkprm_dev->getReceiveFramesCount() < N)
 		res = LOGIC_ERROR;
 	else
@@ -832,6 +807,36 @@ int MApplication::KONTROL_SHI_impl(int N, QString IMYA)
 	return res;
 }
 
+int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, int DANNYE)
+{
+	int res = SUCCESS;
+	MBKUPIModuleDevice* mbkupi_dev = *getModuleReference<MBKUPIModule>();
+		
+	mbkupi_dev->stop();
+	mbkupi_dev->reset();
+
+	mbkupi_dev->configSync(TAKT1, TAKT2, TAKT3);
+	const int size = 64 * DANNYE;
+	mbkupi_dev->allocMemory(4 * size);
+	mbkupi_dev->setWorkMode(MBKUPIModuleDevice::BLOCK, size);
+	int wait_time = size + 1000;
+	mbkupi_dev->start();
+	Sleep(wait_time);
+	mbkupi_dev->stop();
+	if(!mbkupi_dev->readyData(size))
+		throw std::logic_error("Число принятых байт данных меньше запрошенного.");
+
+	boost::shared_array<ViInt8> src1(new ViInt8[size]), src2(new ViInt8[size]), src3(new ViInt8[size]);
+
+	mbkupi_dev->readBlock(size, 0, src1.get(), src2.get(), src3.get());
+	bool src1_and_src2 = std::equal(src1.get(), src1.get() + size, src2.get());
+	bool src2_and_src3 = std::equal(src2.get(), src2.get() + size, src3.get());
+	if(!(src1_and_src2 && src2_and_src3))
+		throw std::logic_error("Несовпадение принятой по разным выходам информации.");
+	mbkupi_dev->reset();
+	return res;
+}
+
 int MApplication::TEST_PRINYAT_VCH_PI15_impl(int N)
 {
 	int res = SUCCESS;
@@ -938,11 +943,4 @@ int MApplication::TEST_PRINYAT_I_POKAZAT_KADR_impl(int N, int ST, int B)
 
 	toProtocol(QString("%1"));
 	return res;
-}
-
-
-
-int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, int DANNYE)
-{
-	return NOT_IMPLEMENTED;
 }

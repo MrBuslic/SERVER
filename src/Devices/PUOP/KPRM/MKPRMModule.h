@@ -64,9 +64,8 @@ public:
  *!\class MKPRMModuleDevice
  * \brief Устройство МКПРМ
  */
-class MKPRMModuleDevice : public QObject, public HWMezonine
+class MKPRMModuleDevice : public HWMezonine
 {
-	Q_OBJECT
 public:
 	/**
 	*	\brief Конструктор класса MKPRMModuleDevice
@@ -191,7 +190,8 @@ public:
 	*	\param data_read - количество принятых байт
 	*	\param str_count - количество принятых строк
 	*/	
-	void readPacket(ViInt32 size, BYTE* data, long& data_read, long& str_count);
+	bool readPacket(ViInt32 size, ViInt32 interval_read, BYTE* data, long& cur_data_read);
+	bool readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read);
 	/*
 	*	\brief Выделение памяти
 	*	\param bytes - размер памяти в байтах
@@ -207,7 +207,7 @@ public:
 	*	\param data - массив данных
 	*	\param msg - список ообщений об ошибках
 	*/
-	void convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, const BYTE* data, QStringList& msg);
+	void convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg);
 	/*
 	*	\brief Возвращает количество принятых кадров
 	*	\return Количество принятых кадров
@@ -267,9 +267,7 @@ public:
 	*/	
 	ParamStruct getKPRMParams();
 	void receive_data_handler();
-	bool allFramesReceive();
-	///Таймер ожидания приема данных
-	QTimer read_timer;
+
 	/*
 	*	\brief Установка параметров чтения кадров
 	*	\param needFrames - ожидаемое количество кадров
@@ -277,10 +275,8 @@ public:
 	*	\param needFrames - время создания кадра
 	*/	
 	void setReadOptions(int needFrames, int frameSize, int frameTime);
-public slots:
-	void timer_timeout();
 private:
-	bool finish_read;
+	bool read_interrupt;
 	int frame_time;
 	int frame_size;
 	int need_frames;

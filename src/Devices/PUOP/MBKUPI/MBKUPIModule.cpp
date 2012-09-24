@@ -127,9 +127,9 @@ bool MBKUPIModuleDevice::readyData(int need_data)
 	return (need_data <= ready_data_count);
 }
 
-void MBKUPIModuleDevice::readBlock(const int& size, int start_byte, int byte_count,  ViInt8* data1, ViInt8* data2, ViInt8* data3)
+void MBKUPIModuleDevice::readBlock(const int& size, int start_byte, ViInt8* data1, ViInt8* data2, ViInt8* data3)
 {
-	int stat = unmbkupi_read_block(this->handler, start_byte, byte_count, data1, data2, data3);
+	int stat = unmbkupi_read_block(this->handler, start_byte, size, data1, data2, data3);
 	if(stat)
 		format_message("Мезонин БКУПИ: Ошибка чтения блока байт %i (%s)", stat);
 }

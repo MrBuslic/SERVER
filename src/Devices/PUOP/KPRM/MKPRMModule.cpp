@@ -32,66 +32,7 @@ static void SetCodecs()
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 }
 
-/*QMap<QString, QList<int> > MKPRMModuleDevice::params_mode_map = ([]() -> QMap<QString, QList<int> >
-{
-    SetCodecs();
-    QMap<QString, QList<int> > ret;
-	SErrorLog::Instance().writeln(QDir::currentPath());
-
-	QSettings settings("mkprm_params.txt", QSettings::IniFormat);
-	QList<int> tmp_list;
-	settings.beginGroup("PARAM_REZ_DATA/PI15");
-	QStringList keys = settings.childKeys();
-	if(keys.count() == 26)
-	{
-		while(keys.count())
-			tmp_list << settings.value(keys.takeFirst()).toInt();
-
-		ret.insert("ПИ15", tmp_list);
-	}
-	settings.endGroup();
-	tmp_list.clear();
-	settings.beginGroup("PARAM_REZ_DATA/PI8");
-	keys = settings.childKeys();
-	if(keys.count() == 26)
-	{
-		while(keys.count())
-			tmp_list << settings.value(keys.takeFirst()).toInt();
-			
-		ret.insert("ПИ8", tmp_list);
-	}
-	settings.endGroup();
-
-	tmp_list.clear();
-	settings.beginGroup("PARAM_REZ_DATA/VTF");
-	keys = settings.childKeys();
-	if(keys.count() == 26)
-	{
-		while(keys.count())
-			tmp_list << settings.value(keys.takeFirst()).toInt();
-			
-		ret.insert("ВТФ", tmp_list);
-	}
-	settings.endGroup();
-
-    return ret;
-})();*/
-
-/*MKPRMModuleDevice::MAP_KPRM_PARAMS MKPRMModuleDevice::register_data = ([]() -> MKPRMModuleDevice::MAP_KPRM_PARAMS
-{
-    SetCodecs();
-    MKPRMModuleDevice::MAP_KPRM_PARAMS ret;
-	QSettings settings("mkprm_params.txt", QSettings::IniFormat);
-
-    ret["ПИ15"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI15", settings);
-    ret["ПИ8"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8", settings);
-    ret["ПИ8_БРТК"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8_BRTK", settings);
-    ret["ВТФ"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/VTF", settings);
-
-    return ret;
-})();*/
-
-ViBoolean _VI_FUNCH my_handler(ViSession mvi, ViInt32 reason, ViAddr userData)
+/*ViBoolean _VI_FUNCH my_handler(ViSession mvi, ViInt32 reason, ViAddr userData)
 {
 	if(reason == UNMKPRM_IRQ_RECV_PACKET)
 		static_cast<MKPRMModuleDevice*>(userData)->receive_data_handler();
@@ -101,7 +42,7 @@ ViBoolean _VI_FUNCH my_handler(ViSession mvi, ViInt32 reason, ViAddr userData)
 
 void MKPRMModuleDevice::receive_data_handler()
 {
-	read_timer.stop();
+	read_timer->stop();
 	long data_read, str_count;
 	const QList<int>& par_rez = Get_PAR_REZH();
 	readPacket(frame_size, basic_frames_data.get(), data_read, str_count);
@@ -120,7 +61,7 @@ void MKPRMModuleDevice::receive_data_handler()
 			finish_read = true;
 		}
 		else
-			read_timer.start(frame_time + 100);
+			read_timer->start(frame_time + 100);
 	}
 	else
 	{
@@ -128,7 +69,7 @@ void MKPRMModuleDevice::receive_data_handler()
 		throw MKPRM_Err((boost::format("ОШИБКА: принято неверное количество байт %i(строк %i)") % data_read % str_count % frame_size).str().c_str(), 1);
 	}
 
-}
+}*/
 
 void MKPRMModuleDevice::setReadOptions(int needFrames, int frameSize, int frameTime)
 {
@@ -139,7 +80,7 @@ void MKPRMModuleDevice::setReadOptions(int needFrames, int frameSize, int frameT
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
 	HWMezonine(), addr(_addr), success_convert(false), cur_read_frame(0), 
-	need_frames(0), frame_size(0), frame_time(0), finish_read(false)
+	need_frames(0), frame_size(0), frame_time(0), read_interrupt(false)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
@@ -185,7 +126,6 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
     register_data["ПИ8_БРТК"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8_BRTK", settings);
     register_data["ВТФ"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/VTF", settings);
 	
-	connect(&read_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 	init();
 }
 
@@ -333,8 +273,6 @@ void MKPRMModuleDevice::configLevels(int sync_lvl, int adjust_lvl_start, int adj
 
 void MKPRMModuleDevice::start()
 {
-	finish_read = false;
-	//read_timer.start(frame_time + 100);
 	int stat = unmkprm_start(this->handler);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка запуск приема %i (%s)", stat);
@@ -386,19 +324,70 @@ void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_cou
 	std::copy(tmp_data.get(), tmp_data.get() + size, data);
 	std::copy(tmp_mask.get(), tmp_mask.get() + size, data);
 }
-void MKPRMModuleDevice::readPacket(ViInt32 size, unsigned char* data, long& data_read, long& str_count/*unsigned char* mask*/)
+bool MKPRMModuleDevice::readPacket(ViInt32 size, ViInt32 interval_read, BYTE* data, long& cur_data_read)
 {
-	boost::shared_array<ViInt8> tmp_data(new ViInt8[size]);
-	boost::shared_array<ViInt8> tmp_mask(new ViInt8[size]);
-	int stat = unmkprm_read_packet(this->handler, size, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
-	if(stat)
-		format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
-	/*{	
-		std::ofstream ofs("kprm_data.txt",std::ios::binary|std::ios::out);
-		if(ofs)
-			std::copy(tmp_data.get(), tmp_data.get() + size, std::ostream_iterator<BYTE>(ofs));
-	}*/
-	std::copy(tmp_data.get(), tmp_data.get() + size, data);
+	read_interrupt = false;
+
+	boost::shared_array<ViInt8> tmp_data(new ViInt8[interval_read]);
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8[interval_read]);
+
+	long cur_read_bytes = 0, data_read = 0, str_count = 0;
+	DWORD wait_time = interval_read + GetTickCount();
+
+	while((cur_read_bytes != size) && !read_interrupt)
+	{
+		int stat = unmkprm_read_packet(this->handler, interval_read, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
+		if(stat)
+			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
+
+		if((cur_read_bytes + data_read) > size)
+			data_read = size - cur_read_bytes;
+
+		std::copy(tmp_data.get(), tmp_data.get() + data_read, data + cur_read_bytes);
+		cur_read_bytes += data_read;
+		if(wait_time <= GetTickCount())
+		{
+			stop();
+			SSignalClass::Instance().toProtocol("Превышен интервал ожидания кадра!");
+			read_interrupt = true;
+		}
+	}
+
+	cur_data_read = cur_read_bytes;
+	return !read_interrupt;
+}
+
+bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read)
+{
+	ViInt32 interval_read = 100 * bytes_in_str;
+	read_interrupt = false;
+
+	boost::shared_array<ViInt8> tmp_data(new ViInt8[interval_read]);
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8[interval_read]);
+
+	long cur_read_strs = 0, str_count = 0;
+	DWORD wait_time = interval_read + GetTickCount();
+
+	while((cur_read_strs != need_str) && !read_interrupt)
+	{
+		int stat = unmkprm_read_str_packet(this->handler, 100, tmp_data.get(), tmp_mask.get(), &str_count);
+		if(stat)
+			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
+
+		if((cur_read_strs + str_count) > need_str)
+			str_count = need_str - cur_read_strs;
+
+		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
+		cur_read_strs += str_count;
+		if(wait_time <= GetTickCount())
+		{
+			stop();
+			SSignalClass::Instance().toProtocol("Превышен интервал ожидания кадра!");
+			read_interrupt = true;
+		}
+	}
+	
+	return !read_interrupt;
 }
 
 void MKPRMModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -427,7 +416,7 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 		format_message("Мезонин КПРМ: Ошибка выделения памяти носителю %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, const BYTE* data, QStringList& msg)
+void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg)
 {
 	if((data[0] != 2) || data[1])
 		return msg.push_back("Ошибка номера строки принятой КПРМ");
@@ -461,7 +450,7 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 		{
 			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
 			{
-				msg.push_back(QString("Неожиданное начало кадра на %1 строке").arg(str_n + 2));
+				msg.push_back(QString("Неожиданное начало кадра %1 на %2 строке(принято кадров %3)").arg(frame_n).arg(str_n + 2).arg(receive_frames_count));
 				frame_start += bytes_in_str + 2;
 				lost_frames = true;
 				break;
@@ -492,7 +481,7 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 			}
 			else
 			{
-				msg.push_back("Не найден импульс начала нового кадра!");
+				msg.push_back(QString("Не найден импульс начала нового кадра!(номер кадра %1, принято кадров %2)").arg(frame_n).arg(receive_frames_count));
 				frame_start = str_start + bytes_in_str + 2;
 			
 				need_recurse = true;
@@ -532,16 +521,4 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 	else
 		if(val != 0)
 			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1 в кадре %2 в строке %3").arg(val).arg(frame).arg(str);
-}
-
-void MKPRMModuleDevice::timer_timeout()
-{
-	read_timer.stop();
-	stop();
-	SSignalClass::Instance().toProtocol("Превышен интервал ожидания кадра!");
-	finish_read = true;
-}
-bool MKPRMModuleDevice::allFramesReceive()
-{
-	return finish_read;
 }

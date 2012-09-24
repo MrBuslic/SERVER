@@ -53,7 +53,7 @@ public:
 class HWMezonine : public HWDevice
 {
 public:
-	HWMezonine() : HWDevice() {}
+	HWMezonine() : HWDevice(), connected_to_host(false) {}
 	virtual ~HWMezonine(){}
 	virtual void init() = 0;
 	virtual void deinit() = 0;
