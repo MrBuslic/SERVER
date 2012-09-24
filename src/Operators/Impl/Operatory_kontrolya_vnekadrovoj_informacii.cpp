@@ -869,7 +869,7 @@ int MApplication::KONTROL_ZAPROS_impl(int N)
 int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T, int DOP)
 {
 
-	bool err_flag = false;
+	bool err_flag1 = false, err_flag2 = false;
 
 	RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
 	static const std::map<QString, std::pair<int, int> > portMap = boost::assign::map_list_of\
@@ -945,7 +945,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
 		toProtocol(QString("Неожидаемый сигнал на %1 линии %2, длительность %3, уровень %4")\
 			.arg(offline_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
-		err_flag = true;
+		err_flag1 = true;
 	}
 	else
 		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").arg(offline_line).arg(IMYA_SM));
@@ -994,31 +994,44 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 
 	//if ((msTimeStamps.size() == 0) || (oscMeasurements.size() == 0))
 	//	LOG_AND_RETURN(QString("Отсутствие %1 на %2 линии").arg(IMYA_SM).arg(L), LOGIC_ERROR);
-	toProtocol(QString("DEBUG: получено измерений от МС: %1, от ОСЦ: %2").arg(msTimeStamps.size()).arg(oscMeasurements.size()));
+	//toProtocol(QString("DEBUG: получено измерений от МС: %1, от ОСЦ: %2").arg(msTimeStamps.size()).arg(oscMeasurements.size()));
 
-	if (msTimeStamps.size() < 2)
-		LOG_AND_RETURN(QString("Чтение меток МС: получено %1 измерений %2 на %3 линии")\
-		.arg(msTimeStamps.size())\
-		.arg(IMYA_SM)\
-		.arg(L), LOGIC_ERROR);
+	//if (msTimeStamps.size() < 2)
+	//	LOG_AND_RETURN(QString("Чтение меток МС: получено %1 измерений %2 на %3 линии")\
+	//	.arg(msTimeStamps.size())\
+	//	.arg(IMYA_SM)\
+	//	.arg(L), LOGIC_ERROR);
 
-	if (oscMeasurements.size() < 2)
-		LOG_AND_RETURN(QString("Чтение результатов ОСЦ: получено %1 измерений %2 на %3 линии")\
-		.arg(oscMeasurements.size())\
-		.arg(IMYA_SM)\
-		.arg(L), LOGIC_ERROR);
+	//if (oscMeasurements.size() < 2)
+	//	LOG_AND_RETURN(QString("Чтение результатов ОСЦ: получено %1 измерений %2 на %3 линии")\
+	//	.arg(oscMeasurements.size())\
+	//	.arg(IMYA_SM)\
+	//	.arg(L), LOGIC_ERROR);
+
+	//13)
+	if (oscMeasurements.empty() && msTimeStamps.empty())
+		LOG_AND_RETURN(QString("Отсутствие %1 на %2 линии. Контроль НЕ НОРМА").arg(IMYA_SM).arg(L), DRIVER_ERROR);
+
+	if (oscMeasurements.empty())
+		LOG_AND_RETURN("Ошибка МКПА, ОСЦ5 неисправен или неверно настроен.", DRIVER_ERROR);
+
+	if (msTimeStamps.empty())
+		LOG_AND_RETURN("Ошибка МКПА, МС неисправен или неверно настроен.", DRIVER_ERROR);
 
 	//14)
 	for (auto it = msTimeStamps.begin(); it != msTimeStamps.end() - 1; ++it)
 	{
 		long long delta = (*(it+1) - *it);
-		if (delta > 1.5E6)
-			toProtocol("МС: Пропущена секундная метка");
-		else if (delta < 0.8E6)
-			toProtocol("МС: Лишняя секундная метка");
+		if ((delta > (1E6 + DOP)) || (delta < (1E6 - DOP)))
+		{
+			toProtocol(QString("Период СМ не норма, значение: %1").arg(delta));
+			err_flag2 = true;
+		}
 
-		if (abs(delta - 1E6) > 2)
-			err_flag = true;
+		if (delta > (1E6 + DOP))
+			toProtocol("Наличие лишних СМ");
+		else if (delta < (1E6 - DOP))
+			toProtocol("Наличие пропущенных СМ");
 	}
 
 	//15)
@@ -1028,29 +1041,35 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		OSC5ModuleDevice::par_map ev_calc_values = *it;
 
 		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
-		if((high_lvl  < MIN) && (high_lvl > 5))
+		if ((high_lvl  < MIN) && (high_lvl > 5))
 		{
-			toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
-			err_flag = true;
+			toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(high_lvl));
+			err_flag2 = true;
 		}
 		double front_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble();
-		if(front_width > 150e-9)
+		if (front_width > 150e-9)
 		{
-			toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
-			err_flag = true;
+			toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(front_width));
+			err_flag2 = true;
 		}
 		double tail_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble();
-		if(tail_width > 150e-9)
+		if (tail_width > 500e-9)
 		{
-			toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА").arg(num).arg(IMYA_SM));
-			err_flag = true;
+			toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(tail_width));
+			err_flag2 = true;
+		}
+		double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
+		if ((pulse_width > 5e-6) || (pulse_width < 3e-6))
+		{
+			toProtocol(QString("Измерение %1: Длительность %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(pulse_width));
+			err_flag2 = true;
 		}
 	}
 
-	if (!err_flag)
-		LOG_AND_RETURN(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM), SUCCESS);
+	if (!err_flag2)
+		toProtocol(QString("Амплитуда, фронт, срез, длительность %1 НОРМА").arg(IMYA_SM));
 
-	return LOGIC_ERROR;
+	return (err_flag1 || err_flag2) ? LOGIC_ERROR : SUCCESS;
 }
 int MApplication::check_arr(QList<int> arr)
 {
