@@ -36,6 +36,8 @@ enum eChan	// каналы МФСК для подачи управляющих �
 
 	Off732 = 3,
 
+	Com732 = 6,
+
 	Powp732 = 4,
 	Powm732 = 5,
 
@@ -46,6 +48,8 @@ enum eChan	// каналы МФСК для подачи управляющих �
 
 	Powp733 = 12,
 	Powm733 = 13,
+
+	Com733 = 14,
 };
 
 class LKA_Err : public std::exception
@@ -95,6 +99,7 @@ public:
 	}
 	eChan chan1;
 	eChan chan2;
+	eChan comchan;
 	eChan offchan;
 	eChan powp;
 	eChan powm;

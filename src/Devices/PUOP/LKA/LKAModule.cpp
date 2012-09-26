@@ -71,12 +71,12 @@ bool LKAModuleDevice::selfTest(QString msg)
 bool LKAModuleDevice::switch_on(QString chan)
 {
 	int mask = (chan == "О")?chan1:chan2;
-	mfsk()->PulseChannels((1<<mask), PULSE_DELAY);
+	mfsk()->PulseChannels((1<<mask)+(1<<comchan), PULSE_DELAY);
 	return true;
 }
 bool LKAModuleDevice::switch_off()
 {
-	mfsk()->PulseChannels((1<<offchan), PULSE_DELAY);
+	mfsk()->PulseChannels((1<<offchan)+(1<<comchan), PULSE_DELAY);
 	return true;
 }
 bool LKAModuleDevice::power_on()
@@ -98,12 +98,14 @@ LKAModule::LKAModule()
 	(**this)->chan1 = On732M;
 	(**this)->chan2 = On732R;
 	(**this)->offchan = Off732;
+	(**this)->comchan = Com732;
 	(**this)->powp = Powp732;
 	(**this)->powm = Powm732;
 	AddDevice<LKAModuleDevice>("ЛКА 14Р733", "6");
 	(**this)->chan1 = On733M;
 	(**this)->chan2 = On733R;
 	(**this)->offchan = Off733;
+	(**this)->comchan = Com733;
 	(**this)->powp = Powp733;
 	(**this)->powm = Powm733;
 }

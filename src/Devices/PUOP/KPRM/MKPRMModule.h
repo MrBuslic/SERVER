@@ -276,6 +276,7 @@ public:
 	*/	
 	void setReadOptions(int needFrames, int frameSize, int frameTime);
 private:
+	unsigned int cur_str_num;
 	bool read_interrupt;
 	int frame_time;
 	int frame_size;

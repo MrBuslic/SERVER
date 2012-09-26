@@ -17,7 +17,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 						);
 		
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
-	if((ST < 1) || (ST > par_rez[0] - 4))
+	if((ST < 1) || (ST > par_rez[0] - 3))
 		throw std::logic_error("Задан для отображения недопустимый номер строки");
 	if((B < 1) || (B > par_rez[1] - 15))
 		throw std::logic_error("Задан для отображения недопустимый номер байта");
@@ -27,7 +27,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	QList<QList<BYTE> > frame_strs = receive_frames[N-1];
 	for(int i = -1; i < 3; ++i)
 	{
-		ret_str +="\n";
+		ret_str +=QString("\nНомер строки %1: ").arg(ST + i);
 		for(int j = -1; j < 15; ++j)
 			ret_str +=QString(" 0x%1").arg(frame_strs[ST + i][B + j], 0, 16);
 	}
@@ -102,15 +102,16 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	int frame_count = 0;
 	while(frame_count < N + 1)
 	{	
-		/*long str_read = 0;
-		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , arr1.get(), str_read))
-			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому ").arg(str_read).arg(par_rez[0]).toLocal8Bit());*/
-
-		long bytes_read = 0;
-		const ViInt32 read_interval = 100 * (par_rez[1] + 2);
 		boost::shared_array<BYTE> tmp_arr(new BYTE[size]);
-		if(!mkprm_dev->readPacket(size, size / 2, tmp_arr.get(), bytes_read))
-			throw std::logic_error(QString("Количество принятых байт %1 кадра %2 не соответствует ожидаемому %3").arg(bytes_read).arg(frame_count + 1).arg(size).toLocal8Bit());
+		long str_read = 0;
+		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
+			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому ").arg(str_read).arg(par_rez[0]).toLocal8Bit());
+
+		/*long bytes_read = 0;
+		const ViInt32 read_interval = 100 * (par_rez[1] + 2);//100 строк в байтах
+		
+		if(!mkprm_dev->readPacket(size, read_interval, tmp_arr.get(), bytes_read))
+			throw std::logic_error(QString("Количество принятых байт %1 кадра %2 не соответствует ожидаемому %3").arg(bytes_read).arg(frame_count + 1).arg(size).toLocal8Bit());*/
 
 		std::copy(tmp_arr.get(), tmp_arr.get() + size, arr1.get() + frame_count * size);
 		++frame_count;
@@ -706,12 +707,12 @@ int MApplication::KONTROL_DTK_impl(int N)
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 		
-	for(int frame_n = 1; frame_n < N; ++frame_n)
+	for(int frame_n = 0; frame_n < N; ++frame_n)
 	{
-		QList<BYTE> vals = receive_frames[frame_n - 1][par_rez[0] - 1];
-		if(!((vals[0] == 0xF0) &&  (vals[1] == 0x0F)))
+		QList<BYTE> vals = receive_frames[frame_n][par_rez[0] - 1];
+		if(!((vals[0] == 0x0F) &&  (vals[1] == 0xF0)))
 			throw std::logic_error(QString("Контроль ДТК: номер кадра %1, первый байт %2 второй байт %3")
-									.arg(frame_n).arg(vals[0]).arg(vals[1]).toStdString().c_str()
+									.arg(frame_n + 1).arg(vals[0]).arg(vals[1]).toStdString().c_str()
 									);
 	}
 	return res;
@@ -743,10 +744,10 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 	bool first_msg = true;
 
-	for(int i = 1; i < N; ++i)
+	for(int i = 0; i < N; ++i)
 		for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
 		{
-			cur_CHBN += 8 - std::bitset<8>(receive_frames[i - 1][j - 1][par_rez[16] - 1]).count();
+			cur_CHBN += 8 - std::bitset<8>(receive_frames[i][j - 1][par_rez[16] - 1]).count();
 
 			if(first_msg && (cur_CHBN > M))
 			{

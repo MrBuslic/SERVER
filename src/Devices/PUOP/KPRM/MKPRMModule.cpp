@@ -91,8 +91,8 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 	QStringList keys = settings.childKeys();
 	if(keys.count() == 26)
 	{
-		while(keys.count())
-			tmp_list << settings.value(keys.takeFirst()).toInt();
+		foreach(QString key, keys)
+			tmp_list.insert(key.toInt(), settings.value(key).toInt());
 
 		params_mode_map.insert("ПИ15", tmp_list);
 	}
@@ -273,6 +273,7 @@ void MKPRMModuleDevice::configLevels(int sync_lvl, int adjust_lvl_start, int adj
 
 void MKPRMModuleDevice::start()
 {
+	cur_str_num = 0;
 	int stat = unmkprm_start(this->handler);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка запуск приема %i (%s)", stat);
@@ -332,16 +333,17 @@ bool MKPRMModuleDevice::readPacket(ViInt32 size, ViInt32 interval_read, BYTE* da
 	boost::shared_array<ViInt8> tmp_mask(new ViInt8[interval_read]);
 
 	long cur_read_bytes = 0, data_read = 0, str_count = 0;
-	DWORD wait_time = interval_read + GetTickCount();
+	DWORD wait_time = frame_time + GetTickCount();
 
 	while((cur_read_bytes != size) && !read_interrupt)
 	{
-		int stat = unmkprm_read_packet(this->handler, interval_read, tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
+		int remain_data = size - cur_read_bytes;
+		int stat = unmkprm_read_packet(this->handler, ((remain_data > interval_read) ? interval_read : remain_data), tmp_data.get(), tmp_mask.get(), &data_read, &str_count);
 		if(stat)
 			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
 
-		if((cur_read_bytes + data_read) > size)
-			data_read = size - cur_read_bytes;
+		/*if((cur_read_bytes + data_read) > size)
+			data_read = size - cur_read_bytes;*/
 
 		std::copy(tmp_data.get(), tmp_data.get() + data_read, data + cur_read_bytes);
 		cur_read_bytes += data_read;
@@ -359,23 +361,25 @@ bool MKPRMModuleDevice::readPacket(ViInt32 size, ViInt32 interval_read, BYTE* da
 
 bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read)
 {
-	ViInt32 interval_read = 100 * bytes_in_str;
+	const int request_range = 100;
+	ViInt32 arr_size = request_range * bytes_in_str;
 	read_interrupt = false;
 
-	boost::shared_array<ViInt8> tmp_data(new ViInt8[interval_read]);
-	boost::shared_array<ViInt8> tmp_mask(new ViInt8[interval_read]);
+	boost::shared_array<ViInt8> tmp_data(new ViInt8[arr_size]);
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8[arr_size]);
 
 	long cur_read_strs = 0, str_count = 0;
-	DWORD wait_time = interval_read + GetTickCount();
+	DWORD wait_time = frame_time + GetTickCount();
 
 	while((cur_read_strs != need_str) && !read_interrupt)
 	{
-		int stat = unmkprm_read_str_packet(this->handler, 100, tmp_data.get(), tmp_mask.get(), &str_count);
+		int remain_strs = need_str - cur_read_strs;
+		int stat = unmkprm_read_str_packet(this->handler, ((remain_strs > request_range) ? request_range : remain_strs), tmp_data.get(), tmp_mask.get(), &str_count);
 		if(stat)
 			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
 
-		if((cur_read_strs + str_count) > need_str)
-			str_count = need_str - cur_read_strs;
+		/*if((cur_read_strs + str_count) > need_str)
+			str_count = need_str - cur_read_strs;*/
 
 		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
 		cur_read_strs += str_count;
@@ -418,8 +422,9 @@ void MKPRMModuleDevice::allocMemory(long bytes)
 
 void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg)
 {
-	if((data[0] != 2) || data[1])
-		return msg.push_back("Ошибка номера строки принятой КПРМ");
+	cur_str_num = (data[1] << 8) | data[0];
+	/*if((data[0] != 2) || data[1])
+		return msg.push_back("Ошибка номера строки принятой КПРМ");*/
 
 	receive_frames_count = 0;
 	receive_frames.clear();
@@ -432,6 +437,12 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 
 	for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
 	{
+		unsigned int real_str_num = (data[frame_start - 1] << 8) | data[frame_start - 2];
+		if(real_str_num != cur_str_num)
+			return msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск начала кадра)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
+		
+		++cur_str_num;
+		
 		if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
 			break;
 	}
@@ -448,6 +459,9 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 
 		for(int str_n = 0; str_n < str_count - 1; ++str_n)
 		{
+			unsigned int real_str_num = (data[str_start + bytes_in_str + 1] << 8) | data[str_start + bytes_in_str];
+			if(real_str_num != cur_str_num)
+				return msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск отсутствия начала кадра в строках)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
 			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
 			{
 				msg.push_back(QString("Неожиданное начало кадра %1 на %2 строке(принято кадров %3)").arg(frame_n).arg(str_n + 2).arg(receive_frames_count));
@@ -455,6 +469,7 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 				lost_frames = true;
 				break;
 			}	
+			++cur_str_num;
 			str_start += bytes_in_str + 2;
 		}
 
@@ -478,6 +493,7 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 				receive_frames.push_back(n_frame);
 				////////////////////////////////////
 				frame_start = str_start + bytes_in_str + 2;
+				++cur_str_num;
 			}
 			else
 			{
