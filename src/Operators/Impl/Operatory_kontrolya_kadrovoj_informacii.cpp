@@ -177,16 +177,17 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 		for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
 			for(int k = par_rez[4]; k < par_rez[4] + par_rez[5]; ++k)
 			{
-				std::bitset<16> et = ETALON1[(k - 1) % 32].toInt();
-				std::bitset<16> val = receive_frames[i][j - 1][k - 1];
+
+				std::bitset<8> et = (k % 2) ? ETALON1[(k - 1) % 32].toInt() & 0xFF : ETALON1[(k - 1) % 32].toInt() >> 8;
+				std::bitset<8> val = receive_frames[i][j - 1][k - 1];
 				int tmp = (et ^= val).count();
 				if(tmp)
 				{
 					cur_CHBN += tmp;
 					if(five_errors_byte++ < 5)
 						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято %4 эталон 0x%5 несовпадение бит данных 0x%5 ")
-							.arg(i).arg(j).arg(k).arg(val.to_ulong() , 0, 16) .arg((k % 2 ? et.to_ulong() ^ 0xF0 :et.to_ulong() ^ 0x0F), 0, 16)
-					);
+							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 0, 16) .arg(et.to_ulong(), 0, 16)
+						);
 				}
 			}
 	if(cur_CHBN > CHBN)
@@ -245,7 +246,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 
 			
 		int et_count = ETALON1.count();
-		if(et_count != 32)
+		if(et_count != 8)
 			throw std::logic_error(QString("Задано неверное количество элементов массива эталонов %1 вместо 32.")
 									.arg(et_count).toStdString().c_str()
 									);
@@ -253,7 +254,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 		for(auto itr = local_array.begin(); itr != local_array.end(); ++itr)
 		{
 			int num = itr - local_array.begin();
-			unsigned short et = ETALON1[num % 32].toUInt();
+			unsigned short et = ETALON1[num].toUInt();
 			if(et != *itr)
 				throw std::logic_error(QString("Несравнение СЧБИ с эталоном в кадре %1 \nв слове %2 - 0x%3 с эталоном - 0x%4")
 										.arg(frame_n ).arg(num).arg(*itr, 0, 16).arg(et, 0, 16).toStdString().c_str()
