@@ -41,6 +41,9 @@ int main(int argc, char** argv)
 			change_to_fast("comapp1.h", "{b50a71db-c4a7-4551-8d14-49983566afee}", "#define FAST_CONNECT_SERVER");
 		if (!strcmp("comapp2", argv[1]))
 			change_to_fast("comapp2.h", "{3158df8d-954e-407f-a6ab-ae135f387102}", "#define FAST_CONNECT_SERVER2");
+		if (!strcmp("MBK07", argv[1]))
+			change_to_fast("MBK07.h", "{b50292b7-c942-4fdc-ab73-817a971a2ea0}", "#define FAST_CONNECT_MBK07");
+
 	}
 	return 0;
 }
