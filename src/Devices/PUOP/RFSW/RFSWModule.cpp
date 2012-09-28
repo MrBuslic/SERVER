@@ -7,7 +7,7 @@
 #include <unrfsw.h>
 #pragma warning (pop)
 
-RFSWModuleDevice::RFSWModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+RFSWModuleDevice::RFSWModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
 	int err = unrfsw_init(_addr, 1, 1, &handler);
 	if(err)

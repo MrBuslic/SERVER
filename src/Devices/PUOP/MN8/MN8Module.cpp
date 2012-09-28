@@ -30,7 +30,7 @@ int MN8Module::getModelCode()
 
 void MN8ModuleDevice::init()
 {
-	int stat = unmn8i_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmn8i_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации МН8И 0x%X (%s)", stat);
 }

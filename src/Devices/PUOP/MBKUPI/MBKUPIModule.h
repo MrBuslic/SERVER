@@ -76,13 +76,6 @@ public:
 	{
 		return base_name;
 	}
-	/**
-	 *  \brief Возвращает VXI адрес носителя
-	 */ 
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
-	}
 	/*
 	*	\brief Запуск приема данных
 	*/
@@ -152,8 +145,6 @@ private:
 	void format_message(const char* msg, int err_code);
 	///Сеанс связи с инструментом
 	ViSession base_handle;
-	///VXI адрес носителя
-	ViRsrc addr;
 	///Номер слота в мезонине
 	int slot;
 	///Базовое имя

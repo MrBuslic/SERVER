@@ -20,7 +20,7 @@ class MN8ModuleDevice : public QObject, public HWMezonine
 {
 	Q_OBJECT
 public:
-	MN8ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr), voltage_level(22)
+	MN8ModuleDevice(ViRsrc _addr) : HWMezonine(_addr), voltage_level(22)
 	{
 		init();
 		connect(&timeout_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
@@ -47,10 +47,6 @@ public:
 	QString get_base_name() const
 	{
 		return base_name;
-	}
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
 	}
 	void set_received_flag(bool _flag)
 	{
@@ -90,7 +86,6 @@ private:
 
 private:
 	ViSession base_handle;
-	ViRsrc addr;
 	int slot;
 	ViUInt16 frame_width;
 	QString base_name;

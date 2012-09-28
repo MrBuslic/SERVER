@@ -19,7 +19,7 @@ static void SetCodecs()
 
 
 MBKUPIModuleDevice::MBKUPIModuleDevice(ViRsrc _addr) : 
-	HWMezonine(), addr(_addr)
+	HWMezonine(_addr)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
@@ -45,7 +45,7 @@ int MBKUPIModule::getModelCode()
 
 void MBKUPIModuleDevice::init()
 {
-	int stat = unmbkupi_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmbkupi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации мезонина БКУПИ %i (%s)", stat);
 }

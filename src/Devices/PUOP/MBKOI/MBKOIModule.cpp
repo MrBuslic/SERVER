@@ -27,7 +27,7 @@ int MBKOIModule::getModelCode()
 
 void MBKOIModuleDevice::init()
 {
-	int stat = unmbkoi_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации мезонина БКОИ %i (%s)", stat);
 }
@@ -221,7 +221,7 @@ void BKOI_Sender::toLog(const QString& str)
 
 
 MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
-    : HWMezonine(), addr(_addr), imSP(false), parSP(false)
+    : HWMezonine(_addr), imSP(false), parSP(false)
 {
     init();
     dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));

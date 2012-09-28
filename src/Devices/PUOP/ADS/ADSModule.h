@@ -74,11 +74,6 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	///Возвращает VXI адрес устройства
-	ViRsrc get_rsrc_addr()
-	{
-		return addr;
-	}
 	///Самотестирование
 	bool selfTest(QString& err_msg);
 	///установка логических уровней для группы каналов
@@ -113,7 +108,6 @@ private:
 	bool equal(WORD chan, int i);
 	///проверка на изменение значения, по сравнению с 0-м кадром
 	bool equal(WORD chan1, WORD chan2, int i);
-	ViRsrc addr;
 	bool time_ended;
 	ViStatus stat;
 	///Связь с модулем

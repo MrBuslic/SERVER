@@ -5,7 +5,7 @@
 #include <QTextCodec>
 #pragma warning (pop) 
 
-IS4ModuleDevice::IS4ModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+IS4ModuleDevice::IS4ModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
 	int err = unis4_init(_addr, 1, 1, &handler);
 	if(err)

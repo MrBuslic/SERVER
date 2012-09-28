@@ -37,17 +37,12 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	ViRsrc get_rsrc_addr()
-	{
-		return addr;
-	}
 	void config_r();
 	void switch_chan_on(int in_chan, char* chan_list);
 	void switch_chan_on(int in_chan, int n_chan);
 	void switch_chan_off(int in_chan, char* chan_list);
 	void switch_chan_off(int in_chan, int n_chan);
 private:
-	ViRsrc addr;
 	///Связь с модулем
 	friend class VVKModule;
 	///Размер строки для самотестирования

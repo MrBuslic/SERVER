@@ -54,11 +54,6 @@ public:
 	{
 		return base_name;
 	}
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
-	}
-
 	/**
 	 *  \brief Установка режима инверсии на каналах
 	 *  
@@ -178,7 +173,6 @@ private:
 	static const int max_buf_size = 256;
 
     ViSession          base_handle;
-	ViRsrc             addr;
 	int                slot;
 	QString            base_name; 
 

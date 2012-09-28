@@ -70,7 +70,7 @@ void MSModuleDevice::format_message(const char* msg, int err_code)
 void MSModuleDevice::init()
 {
 	hWaitSignal = NULL;
-	if(int stat = unms_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
+	if(int stat = unms_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
 		format_message("МС: Ошибка инициализации %i (%s)", stat);
 
 	// unnamed non-signaled manual trigger event

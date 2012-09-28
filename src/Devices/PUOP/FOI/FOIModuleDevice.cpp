@@ -7,7 +7,7 @@
 #include <QTextCodec>
 #pragma warning (pop) 
 
-FOIModuleDevice::FOIModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+FOIModuleDevice::FOIModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
 	int err = unfoi_init(_addr, 1, 1, &handler);
 	if(err)

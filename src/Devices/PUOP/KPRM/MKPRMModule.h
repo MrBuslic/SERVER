@@ -115,13 +115,6 @@ public:
 		return base_name;
 	}
 	/**
-	 *  \brief Возвращает VXI адрес носителя
-	 */ 
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
-	}
-	/**
 	 *  \brief Переключает тип входа 
 	 *	\type - тип входа
 	 */ 
@@ -311,8 +304,6 @@ private:
 	bool success_convert;
 	///Сеанс связи с инструментом
 	ViSession base_handle;
-	///VXI адрес носителя
-	ViRsrc addr;
 	///Номер слота в мезонине
 	int slot;
 	///Базовое имя

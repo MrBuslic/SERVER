@@ -119,7 +119,7 @@ void MT8ModuleDevice::format_message(const char* msg, int err_code)
 
 void MT8ModuleDevice::init()
 {
-	int stat = unmt8k4l_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmt8k4l_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации МТ8-4Л %i (%s)", stat);
 }

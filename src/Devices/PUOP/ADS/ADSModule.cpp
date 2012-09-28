@@ -113,7 +113,7 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 	return compare_flag;
 }
 
-ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr), ads_reader(NULL)
+ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL)
 {
 	int err = unads128_init(_addr, 1, 1, &handler);
 	if(err)

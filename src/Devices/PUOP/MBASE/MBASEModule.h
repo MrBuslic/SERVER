@@ -15,7 +15,7 @@ public:
 class MBASEModuleDevice : public HWDevice
 {
 public:
-	MBASEModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+	MBASEModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 	{
 		mezonines.clear();
 		init();
@@ -34,7 +34,7 @@ public:
 	}
 	void init()
 	{
-		int err = unmbase_init(addr, 1, 1, &handler);
+		int err = unmbase_init(get_rsrc_addr(), 1, 1, &handler);
 		if(err&_VI_ERROR)
 			throw MBASE_Err(QString("модуль Носитель Мезонинов: инициализация завершилась с ошибкой %1").arg(err, 10, 16).toLocal8Bit(), err);
 	}
@@ -48,18 +48,13 @@ public:
 	{
 		return handler;
 	}
-	ViRsrc get_rsrc_addr()
-	{
-		return addr;
-	}
-	ViRsrc addr;
 	void init_mez()
 	{
 		init();
 		for (int i =0; i<mez_pointers.count(); i++)
 		{
 			mez_pointers.at(i)->init();
-			mez_pointers.at(i)->set_host(handler, addr);
+			mez_pointers.at(i)->set_host(handler, get_rsrc_addr());
 		}
 	}
 	QMap<int, QList<int> > mezonines;
@@ -104,7 +99,7 @@ public:
 			for (QList<int>::Iterator itr = (**this)->mezonines[module.getModelCode()].begin(); itr!= (**this)->mezonines[module.getModelCode()].end(); itr++)
 			{
 				n_dev++;
-				(**this)->mez_pointers.push_back(boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->addr)));
+				(**this)->mez_pointers.push_back(boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->get_rsrc_addr())));
 				if (!(*module)->connected_to_host)
 				{
 					(*module)->set_slot(*itr);

@@ -79,7 +79,7 @@ void MKPRMModuleDevice::setReadOptions(int needFrames, int frameSize, int frameT
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-	HWMezonine(), addr(_addr), success_convert(false), cur_read_frame(0), 
+	HWMezonine(_addr), success_convert(false), cur_read_frame(0), 
 	need_frames(0), frame_size(0), frame_time(0), read_interrupt(false)
 {	
 	SetCodecs();
@@ -178,7 +178,7 @@ int MKPRMModule::getModelCode()
 
 void MKPRMModuleDevice::init()
 {
-	int stat = unmkprm_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmkprm_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации мезонина КПРМ %i (%s)", stat);
 }

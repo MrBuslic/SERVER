@@ -12,7 +12,7 @@
 
 void MFSKModuleDevice::init()
 {
-	int stat = unmfsk24_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmfsk24_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации МФСК24 %i (%s)", stat);
 }

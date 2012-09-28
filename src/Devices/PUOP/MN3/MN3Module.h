@@ -20,7 +20,7 @@ class MN3ModuleDevice : public QObject, public HWMezonine
 {
 	Q_OBJECT
 public:
-	MN3ModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MN3ModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
 	{
 		init();
 	}
@@ -46,10 +46,6 @@ public:
 	QString get_base_name() const
 	{
 		return base_name;
-	}
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
 	}
 	void set_received_flag(bool _flag)
 	{
@@ -80,7 +76,6 @@ private:
 
 private:
 	ViSession base_handle;
-	ViRsrc addr;
 	int slot;
 	ViUInt16 frame_width;
 	QString base_name;

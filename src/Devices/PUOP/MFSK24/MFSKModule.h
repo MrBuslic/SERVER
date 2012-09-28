@@ -13,7 +13,7 @@ public:
 class MFSKModuleDevice : public HWMezonine
 {
 public:
-	MFSKModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MFSKModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
 	{
 		init();
 	}
@@ -58,14 +58,9 @@ public:
 	{
 		return base_name;
 	}
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
-	}
 private:
 	ViSession base_handle;
 	int slot;
-	ViRsrc addr;
 	QString base_name;
 	ViStatus stat;
 

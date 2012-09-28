@@ -12,7 +12,7 @@ public:
 class MDSModuleDevice : public HWMezonine
 {
 public:
-	MDSModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MDSModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
 	{
 		init();
 	}
@@ -40,10 +40,6 @@ public:
 	{
 		return base_name;
 	}
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
-	}
 	unsigned int GetTelemetry(const unsigned int mask = 0xFFFFFFFF);
 private:
 	/**
@@ -59,7 +55,6 @@ private:
 
 private:
 	ViSession base_handle;
-	ViRsrc addr;
 	int slot;
 	QString base_name;
 	static const int max_buf_size = 256;

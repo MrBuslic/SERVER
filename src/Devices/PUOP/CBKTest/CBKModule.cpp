@@ -538,7 +538,7 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 			(*SMBASEModule::Instance())->deinit();
 
 
-		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->addr));
+		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->get_rsrc_addr()));
 		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5")\
             .arg((*SFOIModule::Instance())->get_rsrc_addr())\
 			.arg(rs422->get_rsrc_addr())\

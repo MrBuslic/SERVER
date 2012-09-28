@@ -114,7 +114,7 @@ void MDSModuleDevice::format_message(const char* msg, int err_code)
 
 void MDSModuleDevice::init()
 {
-	int stat = unmds32_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmds32_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации МДС32 %i (%s)", stat);
 }

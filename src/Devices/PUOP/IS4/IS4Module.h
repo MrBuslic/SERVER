@@ -27,17 +27,12 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	ViRsrc get_rsrc_addr()
-	{
-		return addr;
-	}
 	void prepare_for_r(int predel = 3/*1кОм*/);
 	void prepare_for_r_is();
 	void stop_process();
 	double get_value();
 	bool wait_ready(int _periods = 10);
 private:
-	ViRsrc addr;
 	///Связь с модулем
 	friend class IS4Module;
 	///Размер строки для самотестирования

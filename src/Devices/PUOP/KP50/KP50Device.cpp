@@ -21,7 +21,7 @@ KP50_CHANNELS operator ++ (KP50_CHANNELS& V,int)
 }
 
 
-KP50ModuleDevice::KP50ModuleDevice(ViRsrc _addr) : HWDevice(), throw_exceptions(true)
+KP50ModuleDevice::KP50ModuleDevice(ViRsrc _addr) : HWDevice(_addr), throw_exceptions(true)
 {
 	int err = unkp50_init(_addr, 1, 1, &handler);//проверяем id устройства, но сброс не делаем, чтобы питание БКУПИ не выключалось
 	if(err)

@@ -33,7 +33,7 @@ public:
 	/**
 	*	\brief Конструктор класса OSC5ModuleDevice
 	*/
-	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(), path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini"), addr(_addr)
+	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(_addr), path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini")
 	{
 		init();
 	}
@@ -85,13 +85,6 @@ public:
 	QString get_base_name()
 	{
 		return base_name;
-	}
-	/**
-	 *  \brief Возвращает VXI адрес носителя
-	 */ 
-	ViRsrc get_rsrc_addr()
-	{
-		return addr;
 	}
 	///Номер канала: CH_1 - канал 1; CH_2 - канал 2; CH_BOTH - оба канала.
 	enum channels {CH_1, CH_2, CH_BOTH};
@@ -239,8 +232,6 @@ private:
 	double meanValue(int bg_ind, int en_ind, ViPReal64 buff);
 	///Сеанс связи с инструментом
 	ViSession base_handle;
-	///VXI адрес носителя
-	ViRsrc addr;
 	///Номер слота в мезонине
 	int slot;
 	///Базовое имя

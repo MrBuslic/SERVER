@@ -8,7 +8,7 @@ extern "C"
 }
 #pragma warning (pop)
 
-RS422ModuleDevice::RS422ModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+RS422ModuleDevice::RS422ModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
 	int stat = vtvm6068_init(_addr, 1, 1, &handler);
 	if(stat)

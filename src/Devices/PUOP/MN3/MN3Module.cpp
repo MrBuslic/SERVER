@@ -45,7 +45,7 @@ ViBoolean _VI_FUNCH MyHandlerMN3(ViSession mvi,
 
 void MN3ModuleDevice::init()
 {
-	int stat = unmn3i_init(addr, 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmn3i_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации МН3И 0x%X (%s)", stat);
 	connect(&timeout_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));

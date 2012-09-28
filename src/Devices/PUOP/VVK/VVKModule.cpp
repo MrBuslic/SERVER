@@ -49,7 +49,7 @@ VVKModuleDevice::~VVKModuleDevice()
 	unvvk4_close(handler);
 }
 
-VVKModuleDevice::VVKModuleDevice(ViRsrc _addr) : HWDevice(), addr(_addr)
+VVKModuleDevice::VVKModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
 	int err = unvvk4_init(_addr, 1, 1, &handler);
 	if(err)

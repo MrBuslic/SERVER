@@ -30,7 +30,7 @@ public:
 		SLOPE_DOWN = 1 // TODO: confirm
 	};
 
-	MSModuleDevice(ViRsrc _addr) : HWMezonine(), addr(_addr)
+	MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
 	{
 		init();
 	}
@@ -47,10 +47,6 @@ public:
 	QString get_base_name() const
 	{
 		return base_name;
-	}
-	ViRsrc get_rsrc_addr() const
-	{
-		return addr;
 	}
 	
 	void allow_input(bool allowFlag);
@@ -70,7 +66,6 @@ public:
 private:
 	ViSession base_handle;
 	int slot;
-	ViRsrc addr;
 	QString base_name;
 	ViStatus stat;
 

@@ -24,7 +24,8 @@
 class HWDevice : public boost::noncopyable
 {
 public:
-	HWDevice() : tested(false) {}
+	HWDevice() : tested(false), addr("") {}
+	HWDevice(ViRsrc _addr) : tested(false), addr(_addr) {}
 	virtual ~HWDevice(){};
 		
 	virtual void set_host(ViSession handle, int slot){};
@@ -48,12 +49,19 @@ public:
 		return boost::shared_dynamic_cast<T, HWDevice>(itr.value());
 	}
 	bool tested;
+	///Возвращает VXI адрес устройства
+	ViRsrc get_rsrc_addr()
+	{
+		return const_cast<ViRsrc>(addr.c_str());
+	}
+private:
+		std::string addr;
 };
 
 class HWMezonine : public HWDevice
 {
 public:
-	HWMezonine() : HWDevice(), connected_to_host(false) {}
+	HWMezonine(ViRsrc _addr) : HWDevice(_addr), connected_to_host(false) {}
 	virtual ~HWMezonine(){}
 	virtual void init() = 0;
 	virtual void deinit() = 0;

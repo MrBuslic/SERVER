@@ -26,13 +26,8 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	ViRsrc get_rsrc_addr()
-	{
-		return addr;
-	}
 
 private:
-	ViRsrc addr;
 	///Связь с модулем
 	friend class RFSWModule;
 	///Размер строки для самотестирования
