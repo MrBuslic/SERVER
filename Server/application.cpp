@@ -196,6 +196,19 @@ void MApplication::initial_state_test()
 	}
 }
 
+void MApplication::connect_mbk07()
+{
+	mbk07_obj = boost::shared_ptr<MBK07Lib::MBK07Appl>(new MBK07Lib::MBK07Appl);
+	QString con_str;
+	QString param_str;
+	param_str = m_config.GetString("IP_mbk07", "192.168.0.100");
+	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
+	mbk07_obj->setControl(con_str);
+	QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
+	QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
+	mbk07_obj->connect_kpa();
+}
+
 bool MApplication::connect_to_monitor()
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
@@ -232,6 +245,8 @@ bool MApplication::connect_to_monitor()
 		QObject::connect(omni.get_Monitor(), SIGNAL(gotSmthng(int)), &omni, SLOT(dataReceivedSlot(int)));
 		connect(this, SIGNAL(timeStamp(QString&)), omni.get_Monitor(), SLOT(timeStamp(QString&)));
 	}
+	connect_mbk07();
+
 	return true;
 }
 void MApplication::TestModules(QVariantList modules)

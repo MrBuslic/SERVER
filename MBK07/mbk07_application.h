@@ -7,8 +7,23 @@
 #include <QTimer>
 #include <QMap>
 #include <QTime>
+#include <QUDPSocket>
 
 #include "KPAdefines.h"
+
+enum KPA_CHANNELS
+{
+	MNA_PLUS,
+	MNA_MINUS,
+	ONA
+};
+
+enum KPA_MODES
+{
+	PI15 = 0x11,
+	PI8 = 0x22,
+	VTF = 0x33
+};
 
 /**
  *	\brief Основной объект монитора, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой OmniBusBox
@@ -31,18 +46,49 @@ class MBK07Appl : public QObject
 
 public:
 	MBK07Appl(QObject *parent = 0);
-	~MBK07Appl()
-	{
-	}
-
+	~MBK07Appl();
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
 	void toLog(QString message);
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
+	 *	\param message - текст сообщения
+	 */
+	void toProtocol(QString message);
 
-//public slots:
-	
+public slots:
+	bool connect_kpa();
+	bool turn_on();
+	bool turn_off();
+	bool set_channel(QString chan_name);
+	bool set_mode(QString mod_name);
+
+
+private:
+	typedef QMap<QString, int> DATA_MAP;
+	DATA_MAP kpa_channels;
+	DATA_MAP kpa_modes;
+
+	QUdpSocket _sock;
+	char* sockbuf;
+	int cmd_code;
+
+	void checkCS();
+
+	void CmdToSockbuf(short CmdID, short CmdLen);	// запись в буфер сокета команды, отсылаемой в БУ КПА. (длинакоманды(2)-команда(х)-КСкоманды(1))
+													// CmdID - идентификатор команды (2 байта), CmdLen - длина команды (ИД+параметры) (2 байта)
+
+	void SendPacket (int DataLen, int UseTimer);// 	функция отправки пакета с подтверждением его получения.
+																// DataLen - размер буфера с данными (длина данных) <= sockbuf
+																// UseTimer - период в мс*10, в течении которого ожидается подтверждение. Если 0 - запуск таймера не производится.
+
+
+
+	int cur_mode;
+	void start_bert();
+	void stop_bert();
 };
 #endif

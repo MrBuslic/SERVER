@@ -83,6 +83,8 @@ enum ERROR_CODES
 #include "table.h"
 #include "kiak_table.h"
 
+#include "MBK07.h"
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -823,6 +825,8 @@ signals:
 	void keepAlive();
 
 private:
+	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
+	void connect_mbk07();
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
     template<int modeCode>
     int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);

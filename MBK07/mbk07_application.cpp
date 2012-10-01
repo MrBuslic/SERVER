@@ -1,12 +1,286 @@
-#include <boost/scoped_array.hpp>
-#include <boost/format/exceptions.hpp>
-
 #include "mbk07_application.h"
 
 MBK07Appl::MBK07Appl(QObject *parent)
 : QObject(parent)
 {
 	this->QObject::setObjectName("Сервер КПА МБК07");
+	sockbuf = new char[568];
+
+	kpa_channels.insert("МНА_плюс_У", MNA_PLUS);
+	kpa_channels.insert("МНА_минус_У", MNA_MINUS);
+	kpa_channels.insert("ОНА", ONA);
+
+	kpa_channels.insert("ПИ15", PI15);
+	kpa_channels.insert("ПИ8", PI8);
+	kpa_channels.insert("ВТФ", VTF);
+}
+
+MBK07Appl::~MBK07Appl()
+{
+	if (_sock.state() == QAbstractSocket::ConnectedState)
+		turn_off();
+}
+
+bool MBK07Appl::connect_kpa()
+{
+	try
+	{
+		_sock.connectToHost("192.168.0.100", 10001);
+		if (!_sock.waitForConnected(3000))
+			throw std::exception(QString("Соединение не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
+
+		CmdToSockbuf(LINK_CONFIRM, 2);		// запись в sockbuf (с вычислением длины и КС) команды запроса подтверждения наличия связи.
+											// команда без параметров, поэтому длина команды = 2 байта (ИД команды)
+		SendPacket (2, 5000);
+
+		turn_on();
+		cur_mode = PI15;
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+void MBK07Appl::checkCS(void)
+{
+	short rpLen = sockbuf[0]*256 + sockbuf[1];		// длина данных в принятом пакете (первые 2 байта)	
+		if (rpLen > (568-45))  // EMAC_BLOCK_SIZE - ((ethernet+IP+UDP) headers - commandLen(2) - commandCode(2) + 1)
+			throw std::exception("Длина поля данных, указанная в принятом пакете, превышает макс. допустимую!");
+		if (rpLen == 0)  
+			throw std::exception("В принятом пакете указана нулевая длина поля данных!");
+	char rpCS = sockbuf[2+rpLen];							// КС поля данных в принятом пакете
+	char rpCStmp = 0;
+	for (int i=0; i<rpLen; i++)
+		rpCStmp ^= sockbuf[2+i];				// КС - исключающее ИЛИ (1^1 = 0)
+	if (rpCStmp != rpCS) 
+		throw std::exception("Контрольная сумма в принятом пакете не сопадает!");
+}
+
+void MBK07Appl::CmdToSockbuf (short CmdID, short CmdLen)
+{ 
+char CmdCS=0;
+cmd_code = CmdID;
+sockbuf[0] = (CmdLen >> 8) & 255; // старший байт длины команды (ИД+данные)
+sockbuf[1] = CmdLen & 255;		  // младший байт длины сообщения
+
+sockbuf[2] = (CmdID >> 8) & 255; // старший байт идентификатора команды
+sockbuf[3] = CmdID & 255;		 // младший байт идентификатора команды
+
+for (short i=0; i<CmdLen; i++)
+	CmdCS ^= sockbuf[i+2];				// КС - исключающее ИЛИ (1^1 = 0)
+
+sockbuf[2+CmdLen] = CmdCS; 
+
+}
+
+void MBK07Appl::SendPacket (int DataLen, int UseTimer)
+{
+	_sock.write(sockbuf, DataLen);
+	if (!_sock.waitForBytesWritten(2000))
+		throw std::exception(QString("Команда не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+	delete[] sockbuf;
+	if (!_sock.waitForReadyRead(UseTimer))
+		throw std::exception(QString("Ответ на команду не получен за указанный промежуток времени (%1 мс)").arg(UseTimer).toLocal8Bit().data());
 
 
+	int received_bytes = _sock.bytesAvailable();
+	if (received_bytes < 4)
+		throw std::exception(QString("Получено недостаточно данных. Нужно минимум 4 байта, а получено %1").arg(received_bytes).toLocal8Bit().data());
+	sockbuf = _sock.readAll().data();
+
+	checkCS();
+
+	int bu_resp = sockbuf[2]*256 + sockbuf[3];
+
+	// проверка ответа контроллера на предмет сообщения об ошибке обмена
+	switch (bu_resp)
+	{	
+		case ERROR_CMD_CS: // 0х0300
+			throw std::exception("Контроллер БУ сообщает о несовпадении контрольной суммы в принятой команде. Команда проигнорирована!");
+
+		case ERROR_CMD_UNKN: // 0х0301
+			throw std::exception("Контроллер БУ не распознал поступившую команду!");
+
+		case ERROR_CMD_EXEC: // 0х0302
+			throw std::exception("Контроллер БУ сообщает о сбое в процессе исполнения принятой команды!");
+
+		case ERROR_CMD_PAR: // 0х0303
+			throw std::exception("Контроллер БУ обнаружил недопустимое значение параметра поступившей команды!");
+
+		default:
+			break;
+	}
+
+	bool match = false;
+
+	// обработка ответов контроллера в зависимости от задачи.
+	switch (cmd_code)
+	{
+		case LINK_CONFIRM:	
+			if (bu_resp == LINK_OK)
+				match = true;
+			break;
+
+		case P12_POWER:	
+			if (bu_resp == P12_POWER_R)
+				match = true;
+			break;
+
+		case P20_POWER:	
+			if (bu_resp == P20_POWER_R)
+				match = true;
+			break;
+
+		case P21_POWER:	
+			if (bu_resp == P21_POWER_R)
+				match = true;
+			break;
+
+		case PRBCH_CHANNEL_SWITCH:	
+			if (bu_resp == PRBCH_CHANNEL_SWITCHED)
+				match = true;
+			break;
+
+		default:
+			throw std::exception("Сохранен неизвестный код команды.");
+	}
+
+	if (!match)
+		throw std::exception(QString("Принят несоответствующий код ответа (0x%1)").arg(bu_resp, 4, 16, QChar('0')).toLocal8Bit().data());
+
+	sockbuf = new char[568];
+}
+
+
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+
+bool MBK07Appl::turn_on()
+{
+	try
+	{
+		toLog("Включение блока П12");
+		sockbuf[4] = 0xAA; // параметр: "0xAA-вкл, 0x55-выкл"
+		CmdToSockbuf(P12_POWER, 3);	// команда Ethernet: "питание блока П12" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+
+		toLog("Включение блока П20");
+		sockbuf[4] = 0xAA; // параметр: "0xAA-вкл, 0x55-выкл"
+		CmdToSockbuf(P20_POWER, 3);	// команда Ethernet: "питание блока П20" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+
+		toLog("Включение блока П21");
+		sockbuf[4] = 0xAA; // параметр: "0xAA-вкл, 0x55-выкл"
+		CmdToSockbuf(P21_POWER, 3);	// команда Ethernet: "питание блока П21" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+bool MBK07Appl::turn_off()
+{
+	try
+	{
+		sockbuf[4] = 0x55; // параметр: "0xAA-вкл, 0x55-выкл"
+		CmdToSockbuf(P12_POWER, 3);	// команда Ethernet: "питание блока П12" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+
+		sockbuf[4] = 0x55; // параметр: "0xAA-вкл, 0x55-выкл"
+		CmdToSockbuf(P20_POWER, 3);	// команда Ethernet: "питание блока П20" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+
+		sockbuf[4] = 0x55; // параметр: "0xAA-вкл, 0x55-выкл"
+		CmdToSockbuf(P21_POWER, 3);	// команда Ethernet: "питание блока П21" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+
+bool MBK07Appl::set_channel(QString chan_name)
+{
+	try
+	{
+		DATA_MAP::iterator itr = kpa_channels.find(chan_name);
+		if(itr == kpa_channels.end())
+			throw std::exception("Недопустимое имя канала");
+
+		stop_bert();
+		emit toLog(QString("Установка канала %1").arg(chan_name));
+		sockbuf[4] = *itr; // параметр: код номера канала
+		CmdToSockbuf(PRBCH_CHANNEL_SWITCH, 3);	// команда Ethernet "переключить канал ПрБЧ", "общая длина команды (ИД+параметры)".
+		SendPacket (3, 6000);  // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+		start_bert();
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+bool MBK07Appl::set_mode(QString mod_name)
+{
+	try
+	{
+		DATA_MAP::iterator itr = kpa_modes.find(mod_name);
+		if(itr == kpa_modes.end())
+			throw std::exception("Недопустимое имя режима");
+		stop_bert();
+		emit toLog(QString("Установка режима %1").arg(mod_name));
+		cur_mode = *itr;
+		start_bert();
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+
+void MBK07Appl::start_bert()
+{
+	emit toLog("Запуск BERT");
+	sockbuf[4] = 0xAA; // код запуска - "запуск"
+	sockbuf[5] = 0x11; // код параметра "тип теста (1,2,3)"
+	sockbuf[6] =  0x11; // тип BER-теста - "1" (0x22, 0x33)
+	sockbuf[7] = 0x22; // код параметра "задержка на доли такта"
+	sockbuf[8] = 0; // без задержки
+
+
+	sockbuf[9] = 0x33; // код параметра "тип кадра"
+	sockbuf[10] = cur_mode; // тип кадра
+
+	sockbuf[11] = 0x44; // код параметра "инверторы кодера и декодера"
+	sockbuf [12] = 0x55; // "выкл. оба"
+
+	CmdToSockbuf(BERT_START, 11);	// команда "запуск/останов BERT", "общая длина команды (ИД+параметры)".
+	SendPacket (11, 6000);  // длина команды (ИД+параметры) = 2+5, таймер = 6с
+	
+}
+
+void MBK07Appl::stop_bert()
+{
+	emit toLog("Останов BERT");
+	sockbuf[4] = 0x55; // код запуска - "останов"
+	CmdToSockbuf(BERT_START, 3);	// команда "запуск/останов BERT", "общая длина команды (ИД+параметры)".
+	SendPacket (3, 6000);  // длина команды (ИД+параметры) = 3, таймер = 6с
+	
 }

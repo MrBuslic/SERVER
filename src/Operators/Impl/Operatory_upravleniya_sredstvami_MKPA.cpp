@@ -99,7 +99,7 @@ int MApplication::VYKLYUCHIT_STANDART_impl()
 
 int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
 {
-	bool res = false;
+/*	bool res = false;
 	try
 	{
 		res = getModuleReference<KPRMModule>().toggle_ant(ANTENNA);
@@ -110,10 +110,14 @@ int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
+	*/
+	mbk07_obj->set_channel(ANTENNA);
+	return SUCCESS;
 }
 
 int MApplication::USTANOVIT_KPRM_PI15_impl()
 {
+	/*
 	bool res = false;
 	try
 	{
@@ -125,9 +129,14 @@ int MApplication::USTANOVIT_KPRM_PI15_impl()
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
+	*/
+	mbk07_obj->set_mode("ПИ15");
+	return SUCCESS;
+
 }
 int MApplication::USTANOVIT_KPRM_VTF_impl()
 {
+	/*
 	bool res = false;
 	try
 	{
@@ -139,10 +148,14 @@ int MApplication::USTANOVIT_KPRM_VTF_impl()
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
+	*/
+	mbk07_obj->set_mode("ВТФ");
+	return SUCCESS;
+
 }
 int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 {
-	bool res = false;
+	/*bool res = false;
 	try
 	{
 		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
@@ -152,10 +165,14 @@ int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
-	return ((res) ? SUCCESS : OTHER_ERROR);
+	return ((res) ? SUCCESS : OTHER_ERROR);*/
+	mbk07_obj->set_mode("ПИ8");
+	return SUCCESS;
+
 }
 int MApplication::USTANOVIT_KPRM_IM_impl()
 {
+	/*
 	bool res = false;
 	try
 	{
@@ -167,6 +184,8 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
+	*/
+	return SUCCESS;
 }
 /*
  * \brief Оператор установки литеры КПРМ
@@ -177,6 +196,7 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
  */
 int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 {
+	/*
 	/////////////////////////////////
 	const int ZERO_LIT = 0x4319DE;  ///////
 	const int STEP_LIT = 0x28;      ///////
@@ -202,6 +222,9 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 		return DRIVER_ERROR;
 	}
 	return SUCCESS;
+	*/
+	if (!ask_user("Установите частоту на генераторе КПА МБК07"))
+		return LOGIC_ERROR;
 }
 
 /**
