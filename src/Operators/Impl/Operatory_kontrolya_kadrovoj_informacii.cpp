@@ -260,6 +260,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 										.arg(frame_n ).arg(num).arg(*itr, 0, 16).arg(et, 0, 16).toStdString().c_str()
 										);
 		}
+		local_array.clear();
 	}
 	return res;
 }

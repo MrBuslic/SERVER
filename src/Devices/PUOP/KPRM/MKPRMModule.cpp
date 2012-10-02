@@ -102,8 +102,8 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 	keys = settings.childKeys();
 	if(keys.count() == 26)
 	{
-		while(keys.count())
-			tmp_list << settings.value(keys.takeFirst()).toInt();
+		foreach(QString key, keys)
+			tmp_list.insert(key.toInt(), settings.value(key).toInt());
 			
 		params_mode_map.insert("ПИ8", tmp_list);
 	}
@@ -114,8 +114,8 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 	keys = settings.childKeys();
 	if(keys.count() == 26)
 	{
-		while(keys.count())
-			tmp_list << settings.value(keys.takeFirst()).toInt();
+		foreach(QString key, keys)
+			tmp_list.insert(key.toInt(), settings.value(key).toInt());
 			
 		params_mode_map.insert("ВТФ", tmp_list);
 	}
@@ -388,6 +388,7 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 			stop();
 			SSignalClass::Instance().toProtocol("Превышен интервал ожидания кадра!");
 			read_interrupt = true;
+			str_read = cur_read_strs;
 		}
 	}
 	
