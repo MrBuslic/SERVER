@@ -15,7 +15,11 @@
 ///////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////
 
-enum eTelemetryChan  // каналы МДС для снятия телеметрии
+/*!
+ * \brief
+ * Каналы МДС для снятия телеметрии
+ */
+enum eTelemetryChan  // 
 {
 	teleAll = 1,
 	teleVM0 = 2,
@@ -28,7 +32,12 @@ enum eTelemetryChan  // каналы МДС для снятия телеметр
 	teleGT3 = 9
 };
 
-enum eControlChan	// каналы МФСК для подачи управляющих воздействий на ЦБК
+/*!
+ * \brief
+ * Каналы МФСК для подачи управляющих воздействий на ЦБК.
+ * 
+*/
+enum eControlChan	// 
 {
 	controlOnVM0 = 17,
 	controlOnVM1 = 18,
@@ -57,8 +66,14 @@ static eControlChan ControlHoldChans[] = {controlHoldVM0, controlHoldVM1, contro
 
 #include "MemMapProto.h"
 #include <map>
-//TCHAR szMsg[]		= TEXT("Message from first process.");
 
+/*!
+ * \brief
+ * Класс для связи с отладчиком ЦБК.
+ * 
+ * Обеспечивает двусторонний обмен информацией через разделяемую память.
+ * 
+ */
 class MemShareClass
 {
 public:
@@ -73,7 +88,7 @@ public:
 	};
 	typedef servstate (MemShareClass::*statecb)(MemMapServer*);
 
-	void InitStates();						 
+	void InitStates();
 	bool RunTests(const QString& testName);
 	unsigned int pko_addr;
 	unsigned int foi_addr;
@@ -96,6 +111,11 @@ const QString defaultRomName =  "/ROM/current/SPO.rom";
 
 #define CHECK(_f, i) if (!_f) { throw i; };
 
+/*!
+ * \brief
+ * Класс исключения, генерируемого при ошибках взаимодействия с ТПО ЦБК
+ * 
+ */
 class CBK_Err : public std::exception
 {
 public:
@@ -103,7 +123,6 @@ public:
 	int code;
 };
 
-void newLog(LPCSTR logStr);
 QString GetAbsPath(const QString& shortName);
 
 enum romFlag

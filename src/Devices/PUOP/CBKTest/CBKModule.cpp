@@ -12,6 +12,19 @@ MemShareClass::MemShareClass()
 	InitStates();
 }
 
+/*!
+ * \brief
+ * Обработчик установки соединения
+ * 
+ * \param server
+ * Указатель на объект соединения с отладчиком.
+ * 
+ * \returns
+ * Код нового состояния сервера.
+ * 
+ * Выполняется отправка текущей конфигурации крейта, относящейся к ЦБК, отладчику.
+ * 
+ */
 MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 {
 	if (server->RxMsg()->bStart)
@@ -19,24 +32,6 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 		SCBKSignalClass::Instance().emit_signal("Установка нового соединения.");
 		server->TxMsg()->Clear();
 		server->TxMsg()->bStart = true;
-		/*struct DeviceLocation 
-		{ 
-			char m_sVXIAddr[255];
-			char m_iSlot;
-			DeviceLocation() : m_iSlot(0) { sprintf(m_sVXIAddr, "\0"); }; 
-			DeviceLocation(const char* addr, int slot = 0) : m_iSlot(slot) 
-			{ sprintf(m_sVXIAddr, "%s", addr); }; 
-			void Init(int packedAddr)
-			{ 
-				int vxiMaster = packedAddr & 0xFF; 
-				int vxiId = (packedAddr & 0xFF00) >> 8; 
-				int slotId = (packedAddr & 0xFF0000) >> 16; 
-				sprintf(m_sVXIAddr, "VXI%i::%i::INSTR\0", vxiMaster, vxiId); 
-				m_iSlot = slotId; 
-			}; 
-		};*/
-		//server->TxMsg()->SetMessage("\x08\x00\x02\x00\x03\x00");	   // pko - foi - mez
-		//memcpy(server->TxMsg()->data, "\x00\x08\x00\x01\x00\x05", 6);	   // pko - foi - mez
 		memcpy(server->TxMsg()->data, &pko_addr, 4);
 		memcpy(server->TxMsg()->data+4, &foi_addr, 4);
 		memcpy(server->TxMsg()->data+8, &mfsk_addr, 4);
@@ -48,6 +43,16 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 	return eError;
 }
 
+/*!
+ * \brief
+ * Обработчик этапа авторизации
+ * 
+ * \param server
+ * Указатель на объект соединения с отладчиком.
+ * 
+ * \returns
+ * Код нового состояния сервера.
+ */
 MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
 {
 	if (server->RxMsg()->bSuccess)
@@ -58,9 +63,18 @@ MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
 	return eError;
 }
 
+/*!
+ * \brief
+ * Обработчик операции чтения
+ * 
+ * \param server
+ * Указатель на объект соединения с отладчиком.
+ * 
+ * \returns
+ * Код нового состояния сервера.
+ */
 MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 {
-	//_tprintf(TEXT("Got msg.\n"));
 	if (server->RxMsg()->bFinal)
 	{
 		SCBKSignalClass::Instance().emit_signal(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
@@ -75,6 +89,11 @@ MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 	return eRead;
 }
 
+/*!
+ * \brief
+ * Инициализация внутренних состояний
+ * 
+ */
 void MemShareClass::InitStates()
 {
 	states[eConnecting] = &MemShareClass::cbConnecting;
@@ -82,33 +101,65 @@ void MemShareClass::InitStates()
 	states[eRead]		= &MemShareClass::cbRead;
 }
 
+/*!
+ * \brief
+ * Преобразование имени образа в абсолютный путь до него.
+ * 
+ * \param shortName
+ * Имя файла образа.
+ * 
+ * \returns
+ * Абсолютный путь до образа в файловой системе.
+ * 
+ */
 QString GetAbsPath(const QString& shortName)
 {
 	QString app_dir = QCoreApplication::applicationDirPath();
 	return (app_dir + "/ROM/" + shortName);
 };
 
+/*!
+ * \brief
+ * Проверка существования файла.
+ * 
+ * \param fname
+ * Абсолютный путь до файла.
+ * 
+ * \returns
+ * Результат проверки.
+ */
 static bool IsFilePresent(const QString& fname)
 {
 	return (QFileInfo(fname).exists());
 };
 
+/*!
+ * \brief
+ * Открытие файла образа.
+ * 
+ * \param romname
+ * Абсолютный путь до файла образа.
+ * 
+ */
 void CBKModuleDevice::OpenRom(const QString& romname)
 {
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	CHECK(rom->ModelOpen(codec->fromUnicode(romname)), 1);
 }
 
+/*!
+ * \brief
+ * Запуск тестирования ЦБК
+ * 
+ * \param testName
+ * Путь до скрипта тестирования.
+ * 
+ * \returns
+ * Результат тестирования.
+ * 
+ */
 bool MemShareClass::RunTests(const QString& testName)
 {
-	//const char testName[] = "S:\\SC\\TPOVK\\CBK\\_testDbg.bat";
-	
-	//QProcess proc_mount;
-	//proc_mount.start("d:\\SM\\install_cbk12.bat");
-	//if(!proc_mount.waitForFinished(4000))
-	//	throw CBK_Err(QString("Не удалось смонтировать диск S").toLocal8Bit(), -1);
-	//if (!DefineDosDevice(DDD_RAW_TARGET_PATH | DDD_NO_BROADCAST_SYSTEM, L"S:", L"D:\\SM\\"))
-	//if (!SetVolumeMountPoint(L"S:\\", L"\\\\?\\D:\\SM\\")) // \\\\\\\\ !!
 	QFileInfo info("S:\\Install_CBK.bat");
 	if (!info.exists())
 	{
@@ -179,6 +230,15 @@ boost::shared_ptr<MDSModuleDevice> CBKModuleDevice::mds()
 	return wanted_device<MDSModuleDevice>("МДС32");
 }
 
+/*!
+ * \brief
+ * Транслятор сообщений 
+ * 
+ * \param logStr
+ * Description of parameter logStr.
+ *
+ * Транслятор сообщений библиотеки взаимодействия с ЦБК в клиентское приложение 
+ */
 void CBKModuleDevice::newLog(LPCSTR logStr)
 {
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
@@ -190,6 +250,17 @@ void CBKModule::testEmit(const QString& msg)
 	SCBKSignalClass::Instance().emit_signal(msg);
 }
 
+/*!
+ * \brief
+ * Анализ типа образа.
+ * 
+ * \param romname
+ * Абсолютный путь до файла образа.
+ * 
+ * \returns
+ * Набор флагов, описывающих файл.
+ * 
+ */
 int CBKModuleDevice::CheckImageType(QString romname)
 {
 	int Sectors[8];
@@ -224,6 +295,26 @@ int CBKModuleDevice::CheckImageType(QString romname)
 	return retval;
 };
 
+/*!
+ * \brief
+ * Реализация операций по ПКО с ЦБК.
+ * 
+ * \param runMode
+ * Тип выполняемой операции.
+ * 
+ * \param runFlags
+ * Набор параметрами операции в виде битовых флагов.
+ * 
+ * \param vmnumber
+ * Номер машины, над которой проводятся операции.
+ * 
+ * \param romname
+ * Абсолютный путь до файла образа.
+ * 
+ * \returns
+ * Битовая маска со списком машин, на которых операция выполненилась неуспешно.
+ * 
+ */
 int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int vmnumber, QString romname)
 {
 	int retval = 0;
@@ -286,6 +377,20 @@ int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int
 	return retval;
 }
 
+/*!
+ * \brief
+ * Сравнение образа с записанным в ЦБК
+ * 
+ * \param vmnumber
+ * Номер машины, над которой проводятся операция.
+ * 
+ * \param romname
+ * Абсолютный путь до файла образа.
+ * 
+ * \returns
+ * Битовая маска со списком машин, на которых операция выполненилась неуспешно.
+ * 
+ */
 int CBKModuleDevice::CompareTPP(int vmnumber, QString romname)
 {
 	QString fullname = GetAbsPath(romname);
@@ -294,6 +399,20 @@ int CBKModuleDevice::CompareTPP(int vmnumber, QString romname)
     return usePKO(runCompare, rfCheckFast | rfNoHold, vmnumber, fullname);
 }
 
+/*!
+ * \brief
+ * Запись файла образа в ЦБК
+ * 
+ * \param vmnumber
+ * Номер машины, над которой проводятся операция.
+ * 
+ * \param romname
+ * Абсолютный путь до файла образа.
+ * 
+ * \returns
+ * Битовая маска со списком машин, на которых операция выполненилась неуспешно.
+ * 
+ */
 int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
 {
   QString fullname = GetAbsPath(romname);
@@ -303,6 +422,14 @@ int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
 	return usePKO(runWrite, rfEraseBusy, vmnumber, fullname);
 }
 
+/*!
+ * \brief
+ * Инициализация соединения ПКО
+ * 
+ * \param _rs422
+ * Указатель на экземпляр RS422ModuleDevice
+ * 
+ */
 void CBKModuleDevice::initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422)
 {
 	if(!pkoIf)
@@ -321,6 +448,11 @@ void CBKModuleDevice::initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422)
 	pkoIf->InitPko(_rs422->get_rsrc_addr());
 }
 
+/*!
+ * \brief
+ * Деинициализация соединения ПКО
+ * 
+ */
 CBKModuleDevice::~CBKModuleDevice() 
 {
 	if(was_init)
@@ -338,6 +470,20 @@ CBKModuleDevice::~CBKModuleDevice()
 	}
 }
 
+/*!
+ * \brief
+ * Стирание сектора ROM ЦБК.
+ * 
+ * \param vmId
+ * Номер машины, над которой проводятся операция.
+ * 
+ * \param sector
+ * Номер стираемого сектора, в диапазоне 0-7.
+ * 
+ * \returns
+ * Write description of return value here.
+ * 
+  */
 int CBKModuleDevice::EraseSector(unsigned int vmId, unsigned int sector) // vmId in [0,3]
 {
 	if ((sector > 7) || (vmId > 3))
@@ -362,27 +508,77 @@ int CBKModuleDevice::EraseSector(unsigned int vmId, unsigned int sector) // vmId
 	return 0;
 }
 
+/*!
+ * \brief
+ * Опрос телеметрии ЦБК
+ * 
+ * \returns
+ * Возвращает битовую маску с телеметрическими данными.
+ * 
+ */
 unsigned int CBKModuleDevice::getTele()
 {
 	return wanted_device<MDSModuleDevice>("МДС32")->GetTelemetry(tele_mask);
 }
 
+/*!
+ * \brief
+ * Опрос состояние питания указанной машины
+ * 
+ * \param vm
+ * Номер опрашиваемой машины
+ * 
+ * \returns
+ * true - если машина включена, иначе false.
+ */
 bool CBKModuleDevice::VMState(eCBK_VM vm)
 {
 	return ((wanted_device<MDSModuleDevice>("МДС32")->GetTelemetry() & (1 << ChannelResolver::TelemetryChan(vm))) != 0);
 };
 
+/*!
+ * \brief
+ * Включение ВМ
+ * 
+ * \param mask
+ * Битовая маска с номерами включаемых машин
+ * 
+ * \returns
+ * true в случае успеха, иначе false.
+ */
 bool CBKModuleDevice::VMMaskOn(UINT mask)
 {
 	return VMMaskSwitch(mask, &ChannelResolver::ControlOnChan);
 };
 
+/*!
+ * \brief
+ * Выключение ВМ
+ * 
+ * \param mask
+ * Битовая маска с номерами выключаемых машин
+ * 
+ * \returns
+ * true в случае успеха, иначе false.
+ */
 bool CBKModuleDevice::VMMaskOff(UINT mask)
 {
 
 	return VMMaskSwitch(mask, &ChannelResolver::ControlOffChan);
 };
 
+/*!
+ * \brief
+ * 
+ * 
+ * \param mask
+ * Битовая маска с номерами машин
+ * 
+ * \returns
+ * true в случае успеха, иначе false.
+ * 
+ * Обеспечивает формирование битовой маски для управления питанием ВМ.
+ */
 bool CBKModuleDevice::VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM))
 {
 	int controlMask = 0;
@@ -395,16 +591,43 @@ bool CBKModuleDevice::VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM))
 	return power_mfsk()->PulseChannels(controlMask, ControlDelay);
 }
 
+/*!
+ * \brief
+ * Включение всех ВМ ЦБК.
+ * 
+ * \returns
+ * true в случае успеха, иначе false.
+ * 
+ */
 bool CBKModuleDevice::CBKOn()
 {
 	return VMMaskOn(VM_ALL);
 };
 
+/*!
+ * \brief
+ * Включение всех ВМ ЦБК.
+ * 
+ * \returns
+ * true в случае успеха, иначе false.
+ * 
+ */
 bool CBKModuleDevice::CBKOff()
 {
 	return VMMaskOff(VM_ALL);
 };
 
+/*!
+ * \brief
+ * Переключение сигнала "Hold"
+ * 
+ * \param mask
+ * Битовая маска с номерами машин.
+ * 
+ * \returns
+ * true в случае успеха, иначе false.
+ * 
+ */
 bool CBKModuleDevice::SetHold(UINT mask)
 {
 	for (int i=0; i<CBK_VM_COUNT; i++)
@@ -484,6 +707,17 @@ CPko* CBKModuleDevice::pkoIf = NULL;
 CRom* CBKModuleDevice::rom = NULL;
 bool CBKModuleDevice::was_init = false;
 
+/*!
+ * \brief
+ * Опрос результатов самотестирования СПО ЦБК.
+ * 
+ * \param err_msg
+ * Строка с результатом тестирования.
+ * 
+ * \returns
+ * true в случае прохождения тестов, иначе false.
+ * 
+ */
 bool BTPOModuleDevice::selfTest(QString& err_msg) 
 {
 	bool success_flag = true;
@@ -517,6 +751,16 @@ bool BTPOModuleDevice::selfTest(QString& err_msg)
 	return false;
 } 
 
+/*!
+ * \brief
+ * Запуск тестов ТПО ВК.
+ * 
+ * \param err_msg
+ * Строка с результатом тестирования.
+ * 
+ * \returns
+ * true в случае прохождения тестов, иначе false.
+ */
 bool TPOVKModuleDevice::selfTest(QString& err_msg)
 {
 	bool res = false;

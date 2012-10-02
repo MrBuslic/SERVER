@@ -5,15 +5,28 @@
 #include <unrbstd.h>
 #pragma warning (pop)
 
+/*!
+ * \brief
+ * Инициализация устройства
+ * 
+ * \param _addr
+ * VXI-адрес генератора
+ * 
+ * \throws RBStd_Err
+ * При ошибке инициализации генерируется исключение типа RBStd_Err.
+ * 
+ */
 RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice()
 {
-	int stat = unrbstd_init(_addr, 1, 1, &handler);
-	if(stat)
-	{
-		throw std::exception("модуль Рубидиевый стандарт: Ошибка инициализации");
-	}
+	if(int stat = unrbstd_init(_addr, 1, 1, &handler))
+		throw RBStd_Err("модуль Рубидиевый стандарт: Ошибка инициализации", stat);
 }
 
+/*!
+ * \brief
+ * Деинициализация устройства
+ * 
+ */
 RBStdModuleDevice::~RBStdModuleDevice()
 {
 	unrbstd_close(handler);
@@ -29,6 +42,20 @@ void RBStdModule::RenewDevices()
 	SearchDevices<RBStdModuleDevice>("Рубидиевиый стандарт", UNRBSTD_MODEL_CODE);
 }
 
+/*!
+ * \brief
+ * Самотестирование генератора
+ * 
+ * \param device
+ * Тестируемое устройство
+ * 
+ * \returns
+ * true в случае прохождени самотестирования, иначе false
+ * 
+ * \throws RBStd_Err
+ * При неудачном сбросе генератора после самотестирования генерируется исключение RBStd_Err.
+ * 
+ */
 bool RBStdModule::selfTest(const QString& device)
 {
 	if(!switchDevice(device))
@@ -59,6 +86,22 @@ bool RBStdModule::selfTest(const QString& device)
 	return true;
 };
 
+/*!
+ * \brief
+ * Выдача исключения по коду возврата драйвера
+ * 
+ * \param msg
+ * Описание ошибки
+ * 
+ * \param err_code
+ * Код ошибки
+ * 
+ * \throws RBStd_Err
+ * Создаёт исключение с описанием возникшей ошибки.
+ * 
+ * Получение подробного описания ошибки по её коду и создание ислючения.
+ * 
+ */
 void RBStdModuleDevice::format_message(const char* msg, int err_code) const
 {
 	char tmp[max_buf_size];
@@ -67,17 +110,52 @@ void RBStdModuleDevice::format_message(const char* msg, int err_code) const
   throw RBStd_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
+/*!
+ * \brief
+ * Проверка кода возврата
+ * 
+ * \param stat
+ * Код возврата, полученный от драйвера.
+ * 
+ * \throws <exception class>
+ * Description of criteria for throwing this exception.
+ * 
+ * Проверка, является ли кода возврата кодом ошибки, и генерация в этом случае исключения.
+ * 
+ */
 void RBStdModuleDevice::throw_error(int stat)
 {
 	if (stat < 0)
 		format_message("Ошибка рубидиевого стандарта 0x%X (%s)", stat);
 }
 
+/*!
+ * \brief
+ * Установка режим питания
+ * 
+ * \param mode
+ * Канал питания
+ * 
+ * \param op
+ * Устанавливаемый режим
+ * 
+ */
 void RBStdModuleDevice::SetPowerState(ChPowerMode mode, ChPowerOp op)
 {
 	throw_error(unrbstd_power(handler, mode, op));
 };
 
+/*!
+ * \brief
+ * Запрос состояния питания
+ * 
+ * \param mode
+ * Опрашиваемый канал питания
+ * 
+ * \returns
+ * true, если канал включён, иначе false
+ * 
+ */
 bool RBStdModuleDevice::GetPowerState(ChPowerMode mode)
 {
 	ViInt32 state;
@@ -85,11 +163,33 @@ bool RBStdModuleDevice::GetPowerState(ChPowerMode mode)
 	return (state == Op_On);
 };
 
+/*!
+ * \brief
+ * Включение или выключение канала генератора
+ * 
+ * \param chan
+ * Номер канала
+ * 
+ * \param op
+ * Устанавливаемое состояние
+ * 
+ */
 void RBStdModuleDevice::SetChannelState(int chan, ChPowerOp op)
 {
 	throw_error(unrbstd_switch(handler, chan, op));
 };
 
+/*!
+ * \brief
+ * Опрос состояния каналов генератора
+ * 
+ * \param chan
+ * Номер опрашиваемого канала
+ * 
+ * \returns
+ * true, если канал включён, иначе false
+ * 
+ */
 bool RBStdModuleDevice::GetChannelState(int chan)
 {
 	ViInt32 state;

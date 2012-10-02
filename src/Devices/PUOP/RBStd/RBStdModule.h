@@ -1,6 +1,11 @@
 #pragma once
 #include "hwmodule.h"
 
+/*!
+ * \brief
+ * Класс исключения, генерируемого при ошибках в работе рубидиевого стандарта
+ * 
+ */
 class RBStd_Err : public std::exception
 {
 public:
@@ -9,6 +14,10 @@ public:
 	int code;
 };
 
+	/*!
+	 * \brief
+	 * Модуль рубидиевого стандарта частоты.
+	 */
 class RBStdModuleDevice : public HWDevice
 {
 public:

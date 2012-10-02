@@ -22,13 +22,16 @@ void PSModuleDevice::PS_ON()
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
 }
+
 void PSModuleDevice::PS_OFF()
 {
+
 	ps_socket.write(QString("OUTP OFF%1\r\n").arg(add_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
 }
+
 void PSModuleDevice::PS_SET_VOLT(double _volt)
 {
 	ps_socket.write(QString(":VOLT %1%2\r\n").arg(_volt).arg(add_str).toLatin1());
@@ -36,6 +39,7 @@ void PSModuleDevice::PS_SET_VOLT(double _volt)
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(100);
 }
+
 void PSModuleDevice::PS_SET_CURR(double _curr)
 {
 	ps_socket.write(QString(":CURR %1%2\r\n").arg(_curr).arg(add_str).toLatin1());
@@ -43,6 +47,7 @@ void PSModuleDevice::PS_SET_CURR(double _curr)
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(100);
 }
+
 bool PSModuleDevice::selfTest()
 {
 	ps_socket.readAll();
@@ -56,10 +61,12 @@ bool PSModuleDevice::selfTest()
 		throw PS_Err(tmp.toStdString().c_str(), 1);
 	return true;
 }
+
 bool PSModuleDevice::PS_IS_ON()
 {
 	return (PS_GET_VOLT()>0.5);
 }
+
 double PSModuleDevice::PS_GET_VOLT()
 {
 	ps_socket.readAll();
@@ -99,14 +106,12 @@ void PSModule::RenewDevices()
 {
 	try
 	{
+		SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
 
-
-	SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
-
-	ps_addr = config.GetString("ps_addr", "192.168.0.205");
-	ps_port = config.GetInt("ps_port", 10001);
-	ag_addr = config.GetString("ag_addr", "192.168.0.105");
-	ag_port = config.GetInt("ag_port", 5025);
+		ps_addr = config.GetString("ps_addr", "192.168.0.205");
+		ps_port = config.GetInt("ps_port", 10001);
+		ag_addr = config.GetString("ag_addr", "192.168.0.105");
+		ag_port = config.GetInt("ag_port", 5025);
 
 #ifdef SECOND_SERVER
 		AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
@@ -155,6 +160,7 @@ SorensenDevice::SorensenDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ps
 	int a = getSocket()->write("*ADR 1\r\n");
 	getSocket()->waitForBytesWritten(3000);
 }
+
 AgilentDevice::AgilentDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ag_addr, PSModule::ag_port)
 {
 }
