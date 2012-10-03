@@ -1,7 +1,10 @@
 #include "mbk07_application.h"
 
+#include "windows.h"
+#include <QFile>
+
 MBK07Appl::MBK07Appl(QObject *parent)
-: QObject(parent)
+: QObject(parent), file_seed(0)
 {
 	this->QObject::setObjectName("Сервер КПА МБК07");
 	sockbuf = new char[568];
@@ -13,6 +16,13 @@ MBK07Appl::MBK07Appl(QObject *parent)
 	kpa_channels.insert("ПИ15", PI15);
 	kpa_channels.insert("ПИ8", PI8);
 	kpa_channels.insert("ВТФ", VTF);
+
+	psp_codes.insert(1, MKO_PSP1);
+	psp_codes.insert(2, MKO_PSP2);
+	psp_codes.insert(3, MKO_PSP3);
+	psp_codes.insert(4, MKO_PSP4);
+
+	connect(&_sock, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(error_Slot(QAbstractSocket::SocketError)));
 }
 
 MBK07Appl::~MBK07Appl()
@@ -28,6 +38,8 @@ bool MBK07Appl::connect_kpa()
 		_sock.connectToHost("192.168.0.100", 10001);
 		if (!_sock.waitForConnected(3000))
 			throw std::exception(QString("Соединение не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
+
+		int kkk = _sock.socketType();
 
 		CmdToSockbuf(LINK_CONFIRM, 2);		// запись в sockbuf (с вычислением длины и КС) команды запроса подтверждения наличия связи.
 											// команда без параметров, поэтому длина команды = 2 байта (ИД команды)
@@ -76,12 +88,18 @@ sockbuf[2+CmdLen] = CmdCS;
 
 }
 
+void MBK07Appl::error_Slot(QAbstractSocket::SocketError socketError)
+{
+	QString tmp = _sock.errorString();
+}
+
 void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 {
-	_sock.write(sockbuf, DataLen);
-	if (!_sock.waitForBytesWritten(2000))
-		throw std::exception(QString("Команда не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
-	delete[] sockbuf;
+	_sock.readAll();
+	_sock.write(sockbuf, DataLen+3);
+	//if (!_sock.waitForBytesWritten(2000))
+	//	throw std::exception(QString("Команда не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+	//delete[] sockbuf;
 	if (!_sock.waitForReadyRead(UseTimer))
 		throw std::exception(QString("Ответ на команду не получен за указанный промежуток времени (%1 мс)").arg(UseTimer).toLocal8Bit().data());
 
@@ -89,8 +107,16 @@ void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 	int received_bytes = _sock.bytesAvailable();
 	if (received_bytes < 4)
 		throw std::exception(QString("Получено недостаточно данных. Нужно минимум 4 байта, а получено %1").arg(received_bytes).toLocal8Bit().data());
-	sockbuf = _sock.readAll().data();
+	//sockbuf = _sock.readAll().data();
 
+	int ggg = _sock.read(sockbuf, received_bytes);
+/*
+	file_seed++;
+	QFile tmp_file(QString("packet_%1").arg(file_seed));
+	tmp_file.open(QIODevice::WriteOnly);
+	tmp_file.write(sockbuf, received_bytes);
+	tmp_file.close();
+*/
 	checkCS();
 
 	int bu_resp = sockbuf[2]*256 + sockbuf[3];
@@ -144,13 +170,23 @@ void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 				match = true;
 			break;
 
+		case BERT_START:	
+			if (bu_resp == BERT_STARTED)
+				match = true;
+			break;
+
+		case MKOCMD_SEND:	
+			if (bu_resp == MKOCMD_SENT)
+				match = true;
+			break;
+
 		default:
 			throw std::exception("Сохранен неизвестный код команды.");
 	}
 
 	if (!match)
 		throw std::exception(QString("Принят несоответствующий код ответа (0x%1)").arg(bu_resp, 4, 16, QChar('0')).toLocal8Bit().data());
-
+		
 	sockbuf = new char[568];
 }
 
@@ -234,16 +270,79 @@ bool MBK07Appl::set_channel(QString chan_name)
 	return true;
 }
 
-bool MBK07Appl::set_mode(QString mod_name)
+bool MBK07Appl::set_mode(QString mod_name, bool im, bool fm)
 {
 	try
 	{
+		if (mod_name == QString())
+		{
+			mod_name = cur_mode_string;
+			if (mod_name == QString())
+				throw std::exception("Установите какой-нибудь режим перед установкой ИМ");
+			fm = cur_fm;
+		}
 		DATA_MAP::iterator itr = kpa_modes.find(mod_name);
 		if(itr == kpa_modes.end())
 			throw std::exception("Недопустимое имя режима");
 		stop_bert();
 		emit toLog(QString("Установка режима %1").arg(mod_name));
 		cur_mode = *itr;
+
+		int mode_to_set = 0;
+
+		if (mod_name == "ПИ15")
+			mode_to_set |= 1;
+
+		if (mod_name == "ПИ8")
+			mode_to_set |= 2;
+
+		if (mod_name == "ВТФ")
+			mode_to_set |= 4;
+
+		if (im)
+			mode_to_set |= 16;
+
+		if (fm)
+			mode_to_set |= 64;
+
+		mode_to_set |= (mode_to_set << 8); // зеркалируем байт режимов в старший байт слова
+
+		sockbuf[4] = (MKOCMD_SETMODE >> 8) & 255;//
+		sockbuf[5] = MKOCMD_SETMODE & 255;		 // код команды МКО
+		sockbuf[6] = (mode_to_set >> 8) & 255;	//	
+		sockbuf[7] = mode_to_set & 255;		// параметр команды МКО - код режимов
+		CmdToSockbuf(MKOCMD_SEND, 6);	// команда Ethernet "послать команду МКО", "общая длина команды (ИД+параметры)".
+		SendPacket (6, 6000);  // длина команды Ethernet (ИД+параметры) = 6, таймер = 6с
+		
+
+		start_bert();
+		cur_mode_string = mod_name;
+		cur_fm = fm;
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+bool MBK07Appl::set_psp(int n)
+{
+	try
+	{
+		if((n<1) || (n >4))
+			throw std::exception("Недопустимый номер псп");
+		stop_bert();
+
+		int psp_code = psp_codes[n];
+		sockbuf[4] = (MKOCMD_SETPSP >> 8) & 255;//
+		sockbuf[5] = MKOCMD_SETPSP & 255;		// код команды МКО
+		sockbuf[6] = (psp_code >> 8) & 255;	//	
+		sockbuf[7] = psp_code & 255;			// параметр команды МКО - код литеры
+		CmdToSockbuf(MKOCMD_SEND, 6);	// команда Ethernet "послать команду МКО", "общая длина команды (ИД+параметры)".
+		SendPacket (6, 6000);  // длина команды Ethernet (ИД+параметры) = 6, таймер = 6с
+
 		start_bert();
 	}
 	catch(std::exception& err)

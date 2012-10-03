@@ -64,14 +64,18 @@ public slots:
 	bool turn_on();
 	bool turn_off();
 	bool set_channel(QString chan_name);
-	bool set_mode(QString mod_name);
+	bool set_mode(QString mod_name, bool im, bool fm);
+	bool set_psp(int n);
+
+	void error_Slot(QAbstractSocket::SocketError socketError);
 
 
 private:
 	typedef QMap<QString, int> DATA_MAP;
+	QMap<int, int> psp_codes;
 	DATA_MAP kpa_channels;
 	DATA_MAP kpa_modes;
-
+	int file_seed;
 	QUdpSocket _sock;
 	char* sockbuf;
 	int cmd_code;
@@ -88,6 +92,8 @@ private:
 
 
 	int cur_mode;
+	bool cur_fm;
+	QString cur_mode_string;
 	void start_bert();
 	void stop_bert();
 };

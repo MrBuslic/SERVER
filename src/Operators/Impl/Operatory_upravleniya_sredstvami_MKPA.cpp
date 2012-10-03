@@ -130,7 +130,7 @@ int MApplication::USTANOVIT_KPRM_PI15_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode("ПИ15");
+	mbk07_obj->set_mode("ПИ15", false, false);
 	return SUCCESS;
 
 }
@@ -149,7 +149,7 @@ int MApplication::USTANOVIT_KPRM_VTF_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode("ВТФ");
+	mbk07_obj->set_mode("ВТФ", false, false);
 	return SUCCESS;
 
 }
@@ -166,7 +166,8 @@ int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);*/
-	mbk07_obj->set_mode("ПИ8");
+	mbk07_obj->set_mode("ПИ8", false, (FM==2));
+	mbk07_obj->set_psp(PSP);
 	return SUCCESS;
 
 }
@@ -185,6 +186,7 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
+	mbk07_obj->set_mode(QString(), true, false);
 	return SUCCESS;
 }
 /*
@@ -223,6 +225,18 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 	}
 	return SUCCESS;
 	*/
+	/*
+	printf("ID: %s\n",charBuf);
+	commandInstrument(instSock, "FREQ 2.5 GHz\n");
+	printf("\n");
+	bufBytes = queryInstrument(instSock, "FREQ:CW?\n", charBuf, INPUT_BUF_SIZE);
+	printf("Frequency: %s\n",charBuf);
+	commandInstrument(instSock, "POW:AMPL -5 dBm\n");
+	bufBytes = queryInstrument(instSock, "POW:AMPL?\n", charBuf, INPUT_BUF_SIZE);
+	printf("Power Level: %s\n",charBuf);
+
+	*/
+
 	if (!ask_user("Установите частоту на генераторе КПА МБК07"))
 		return LOGIC_ERROR;
 }
