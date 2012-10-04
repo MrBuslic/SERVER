@@ -33,7 +33,8 @@ NRPZModule::NRPZModule()
 
 void NRPZModule::RenewDevices()
 {
-	//SearchDevices<NRPZModuleDevice>("NRP-Z", UNVVK4_MODEL_CODE);
+	const int NRPZ_MODEL_CODE = 0x0016;
+	SearchDevices<NRPZModuleDevice>("NRP-Z", NRPZ_MODEL_CODE);
 }
 
 void NRPZModuleDevice::format_message(const char* msg, int err_code)

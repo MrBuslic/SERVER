@@ -52,11 +52,23 @@ void RMinit::fill_map()
 			if(stat)
 				throw VISA_Err("Ошибка VISA: ошибка при получении номера слота", stat);
 		}
-		else
+		if ((intf_type&0xFF) == VI_INTF_TCPIP)
 		{
 			device_model = UNMBASE_MODEL_CODE;
 			device_slot = NOT_VXI_SLOT;
 		}
+
+		if ((intf_type&0xFF) == VI_INTF_USB)
+		{
+			const int NRPZ_MODEL_CODE = 0x0016;
+			stat = viGetAttribute(dev_handler, VI_ATTR_MODEL_CODE, &device_model); //0x3FFF00DF
+			if(stat)//Утечка dev_handler???
+				throw VISA_Err("Ошибка VISA: ошибка при получении номера модели", stat);
+
+			device_model = NRPZ_MODEL_CODE;
+			device_slot = NOT_VXI_SLOT;
+		}
+
 
 		stat = viClose(dev_handler);
 		if(stat)
