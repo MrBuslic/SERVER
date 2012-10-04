@@ -20,8 +20,9 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 SET(SOURCES ../common.cpp ../asn_server.cpp ../MBK07.cpp)
 SET(HEADERS ../common.h ../asn_server.h ../MBK07.h)
 
-ADD_KPA_COMPONENTS(PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS ZAPROS KPI OmniBus omnibus_lib MKO MFSK24 MBASE MDS MT8 MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI 
-									 RFSW OKs LKA kpi_lib CRC RRC101 RBStd serial_port)
+ADD_KPA_COMPONENTS(PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS ZAPROS KPI OmniBus omnibus_lib MKO MFSK24 
+                   MBASE MDS MT8 MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI 
+									 RFSW OKs LKA kpi_lib CRC NRPZ RRC101 RBStd serial_port)
 
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)

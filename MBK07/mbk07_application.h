@@ -8,6 +8,7 @@
 #include <QMap>
 #include <QTime>
 #include <QUDPSocket>
+#include <QTCPSocket>
 
 #include "KPAdefines.h"
 
@@ -67,6 +68,8 @@ public slots:
 	bool set_mode(QString mod_name, bool im, bool fm);
 	bool set_psp(int n);
 
+	bool set_lit(double n);
+
 	void error_Slot(QAbstractSocket::SocketError socketError);
 
 
@@ -77,6 +80,7 @@ private:
 	DATA_MAP kpa_modes;
 	int file_seed;
 	QUdpSocket _sock;
+	QTcpSocket _ag_sock;
 	char* sockbuf;
 	int cmd_code;
 

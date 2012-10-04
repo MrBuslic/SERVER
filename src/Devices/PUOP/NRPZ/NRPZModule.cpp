@@ -1,0 +1,86 @@
+#include "NRPZModule.h"
+#pragma warning (push, 0) 
+#include <rsnrpz.h>
+#pragma warning (pop) 
+#include <QTextCodec>
+bool NRPZModule::selfTest(const QString& device)
+{
+	if(!switchDevice(device))
+		return false;
+
+	char tmp_str[NRPZModuleDevice::max_buf_size];
+
+	ViInt16 test_res;
+
+	err_msg = device;
+
+	if(rsnrpz_self_test((**this)->handler, &test_res, tmp_str))
+	{
+		QTextCodec* codec = QTextCodec::codecForName("CP1251");
+		err_msg += codec->toUnicode(tmp_str);
+		return false;
+	}
+
+	err_msg +=": протестирован успешно";
+
+	return true;
+}
+
+NRPZModule::NRPZModule()
+{
+	RenewDevices();
+}
+
+void NRPZModule::RenewDevices()
+{
+	//SearchDevices<NRPZModuleDevice>("NRP-Z", UNVVK4_MODEL_CODE);
+}
+
+void NRPZModuleDevice::format_message(const char* msg, int err_code)
+{
+	char tmp[max_buf_size];
+	rsnrpz_error_message (handler, err_code, tmp);
+  static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+  throw NRPZ_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+}
+
+NRPZModuleDevice::~NRPZModuleDevice()
+{
+	rsnrpz_close(handler);
+}
+
+NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+{
+	int err = rsnrpz_init(_addr, 1, 1, &handler);
+	if(err)
+		throw NRPZ_Err("модуль NRP-Z: Ошибка инициализации", err);
+
+
+	unsigned short SmoothingState = 1;
+    double ApertureTime = 10e-3; //10ms Aperture Time
+    double maximumNoiseRatio = 0.1;// N/S = 0.01dB
+    double upperTimeLimit = 0100;//30; //max. measure time = 30s
+    
+// Aperture Time:
+    err = rsnrpz_chan_setContAvAperture(handler,1/*канал*/, ApertureTime);
+	if (err)
+		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
+// Smoothing
+    err = rsnrpz_chan_setContAvSmoothingEnabled(handler, 1/*канал*/, SmoothingState);
+	if (err)
+		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
+
+// Averaging: AutoAveraging, with Noise to Signal ratio = 0.01 dB
+    err = rsnrpz_avg_configureAvgNSRatio (handler,1/*канал*/,maximumNoiseRatio,upperTimeLimit);
+	if (err)
+		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
+ 
+
+}
+
+double NRPZModuleDevice::get_power()
+{
+	double result = 0.0f;
+    rsnrpz_meass_readMeasurement (handler, 1/*канал*/,10000/*таймаут*/, &result);
+	return result;
+}

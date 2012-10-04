@@ -111,8 +111,7 @@ int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_channel(ANTENNA);
-	return SUCCESS;
+	return mbk07_obj->set_channel(ANTENNA) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::USTANOVIT_KPRM_PI15_impl()
@@ -130,9 +129,7 @@ int MApplication::USTANOVIT_KPRM_PI15_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode("ПИ15");
-	return SUCCESS;
-
+	return mbk07_obj->set_mode("ПИ15", false, false) ? SUCCESS : LOGIC_ERROR;
 }
 int MApplication::USTANOVIT_KPRM_VTF_impl()
 {
@@ -149,9 +146,7 @@ int MApplication::USTANOVIT_KPRM_VTF_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode("ВТФ");
-	return SUCCESS;
-
+	return mbk07_obj->set_mode("ВТФ", false, false) ? SUCCESS : LOGIC_ERROR;
 }
 int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 {
@@ -166,9 +161,8 @@ int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);*/
-	mbk07_obj->set_mode("ПИ8");
-
-	return SUCCESS;
+	return (mbk07_obj->set_mode("ПИ8", false, (FM==2)) & mbk07_obj->set_psp(PSP)) ? SUCCESS : LOGIC_ERROR;
+	
 
 }
 int MApplication::USTANOVIT_KPRM_IM_impl()
@@ -186,8 +180,7 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode(QString());
-	return SUCCESS;
+	return mbk07_obj->set_mode(QString(), true, false) ? SUCCESS : LOGIC_ERROR;
 }
 /*
  * \brief Оператор установки литеры КПРМ
@@ -198,16 +191,18 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
  */
 int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 {
-	/*
+
 	/////////////////////////////////
-	const int ZERO_LIT = 0x4319DE;  ///////
-	const int STEP_LIT = 0x28;      ///////
-	const int REZH_DEV = 0x6EE;     ///////
+	//const int ZERO_LIT = 0x4319DE;  ///////
+	//const int STEP_LIT = 0x28;      ///////
+	//const int REZH_DEV = 0x6EE;     ///////   1 - 2.53     1 = 0 - 0.2 - 0.1
 	/////////////////////////////////
-	int code_0 = ZERO_LIT - NOMER * STEP_LIT - REZHIM*REZH_DEV;
+	const double ZERO_LIT = 2.83;
+	const double STEP_LIT = 0.2;
+	double code_0 = ZERO_LIT - NOMER * STEP_LIT;// - REZHIM*REZH_DEV;
 	if ((NOMER == 1) || (NOMER == 8))
-		code_0 -= 0x014;
-	try
+		code_0 -= 0.1;//0x014;
+/*	try
 	{
 		if (REZHIM)
 		{
@@ -236,9 +231,7 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 	printf("Power Level: %s\n",charBuf);
 
 	*/
-
-	if (!ask_user("Установите частоту на генераторе КПА МБК07"))
-		return LOGIC_ERROR;
+	return mbk07_obj->set_lit(code_0)  ? SUCCESS : LOGIC_ERROR;
 }
 
 /**

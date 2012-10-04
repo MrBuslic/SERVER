@@ -146,6 +146,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
 		addModule<RBStdModule>();
+		addModule<NRPZModule>();
 
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
@@ -196,7 +197,7 @@ void MApplication::initial_state_test()
 	}
 }
 
-void MApplication::connect_mbk07()
+bool MApplication::connect_mbk07()
 {
 	mbk07_obj = boost::shared_ptr<MBK07Lib::MBK07Appl>(new MBK07Lib::MBK07Appl);
 	QString con_str;
@@ -204,9 +205,29 @@ void MApplication::connect_mbk07()
 	param_str = m_config.GetString("IP_mbk07", "192.168.0.100");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
-	QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
-	QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
-	mbk07_obj->connect_kpa();
+	int ask_code = 0;
+	while(mbk07_obj->isNull())
+	{
+		ask_code = 2;
+		emit emitAskReconnect("МБК07 шкаф", ask_code);
+		
+		if(ask_code == QDialog::Rejected)//кнопка "отмена"
+			return false;
+
+		if(ask_code == 2)//кнопка "продолжить"
+		{
+			toLog("Ошибка при соединении с КПА МБК07");
+			break;
+		}
+		mbk07_obj->setControl(con_str);
+	}
+	if(ask_code != 2)
+	{
+		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
+		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
+		mbk07_obj->connect_kpa();
+	}
+	return true;
 }
 
 bool MApplication::connect_to_monitor()
@@ -228,8 +249,8 @@ bool MApplication::connect_to_monitor()
 		if(ask_code == 2)//кнопка "продолжить"
 		{
 			toLog("Ошибка при соединении с монитором МКО");
+			break;
 		}
-		break;
 	}
 	if(ask_code != 2)
 	{
@@ -245,7 +266,6 @@ bool MApplication::connect_to_monitor()
 		QObject::connect(omni.get_Monitor(), SIGNAL(gotSmthng(int)), &omni, SLOT(dataReceivedSlot(int)));
 		connect(this, SIGNAL(timeStamp(QString&)), omni.get_Monitor(), SLOT(timeStamp(QString&)));
 	}
-	connect_mbk07();
 
 	return true;
 }

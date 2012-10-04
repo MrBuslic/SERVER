@@ -77,6 +77,7 @@ enum ERROR_CODES
 #include "MBKUPIModule.h"
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
+#include "NRPZModule.h"
 
 #include "Settings.h"
 
@@ -763,6 +764,8 @@ public slots:
 	}
 	///Соединение с монитором
 	bool connect_to_monitor();
+	///Соединение с КПА МБК07
+	bool connect_mbk07();
 
 signals:
 	/**
@@ -826,7 +829,6 @@ signals:
 
 private:
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
-	void connect_mbk07();
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
     template<int modeCode>
     int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);

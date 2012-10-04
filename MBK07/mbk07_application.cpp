@@ -2,6 +2,7 @@
 
 #include "windows.h"
 #include <QFile>
+#include <math.h>
 
 MBK07Appl::MBK07Appl(QObject *parent)
 : QObject(parent), file_seed(0)
@@ -13,9 +14,9 @@ MBK07Appl::MBK07Appl(QObject *parent)
 	kpa_channels.insert("МНА_минус_У", MNA_MINUS);
 	kpa_channels.insert("ОНА", ONA);
 
-	kpa_channels.insert("ПИ15", PI15);
-	kpa_channels.insert("ПИ8", PI8);
-	kpa_channels.insert("ВТФ", VTF);
+	kpa_modes.insert("ПИ15", PI15);
+	kpa_modes.insert("ПИ8", PI8);
+	kpa_modes.insert("ВТФ", VTF);
 
 	psp_codes.insert(1, MKO_PSP1);
 	psp_codes.insert(2, MKO_PSP2);
@@ -37,7 +38,7 @@ bool MBK07Appl::connect_kpa()
 	{
 		_sock.connectToHost("192.168.0.100", 10001);
 		if (!_sock.waitForConnected(3000))
-			throw std::exception(QString("Соединение не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
+			throw std::exception(QString("Соединение с КПА не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
 
 		int kkk = _sock.socketType();
 
@@ -47,12 +48,45 @@ bool MBK07Appl::connect_kpa()
 
 		turn_on();
 		cur_mode = PI15;
+
+
+		_ag_sock.connectToHost("192.168.1.224", 5025);
+		if (!_ag_sock.waitForConnected(5000))
+			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
+
 	}
 	catch(std::exception& err)
 	{
 		emit toLog(err.what());
 		return false;
 	}
+	return true;
+}
+
+bool MBK07Appl::set_lit(double n)
+{
+	_ag_sock.write(QString("FREQ %1 GHz\r\n").arg(n).toLatin1());
+	if (!_ag_sock.waitForBytesWritten(2000))
+		throw std::exception(QString("Команда на переключение не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+	Sleep(100);
+
+	_ag_sock.write("FREQ?\r\n");
+	if (!_ag_sock.waitForBytesWritten(2000))
+		throw std::exception(QString("Команда запроса частоты не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+
+	Sleep(500);
+
+	if (!_ag_sock.waitForReadyRead(3000))
+		throw std::exception(QString("Ответ на команду запроса частоты не получен за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
+
+	double _freq = QString(_ag_sock.readAll()).toDouble();
+	if (fabs(_freq - n*1e9) > (0.02*1e9))
+		throw std::exception("Считанная частота слишком отличается от заданной");
+	Sleep(200);
+
+	_ag_sock.write(QString("POW:AMPL 800 mV\r\n").arg(n).toLatin1());
+	if (!_ag_sock.waitForBytesWritten(2000))
+		throw std::exception(QString("Команда на установку амплитуды не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 	return true;
 }
 
@@ -255,12 +289,12 @@ bool MBK07Appl::set_channel(QString chan_name)
 		if(itr == kpa_channels.end())
 			throw std::exception("Недопустимое имя канала");
 
-		stop_bert();
+		//stop_bert();
 		emit toLog(QString("Установка канала %1").arg(chan_name));
 		sockbuf[4] = *itr; // параметр: код номера канала
 		CmdToSockbuf(PRBCH_CHANNEL_SWITCH, 3);	// команда Ethernet "переключить канал ПрБЧ", "общая длина команды (ИД+параметры)".
 		SendPacket (3, 6000);  // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
-		start_bert();
+		//start_bert();
 	}
 	catch(std::exception& err)
 	{
@@ -333,7 +367,7 @@ bool MBK07Appl::set_psp(int n)
 	{
 		if((n<1) || (n >4))
 			throw std::exception("Недопустимый номер псп");
-		stop_bert();
+		//stop_bert();
 
 		int psp_code = psp_codes[n];
 		sockbuf[4] = (MKOCMD_SETPSP >> 8) & 255;//
@@ -343,7 +377,7 @@ bool MBK07Appl::set_psp(int n)
 		CmdToSockbuf(MKOCMD_SEND, 6);	// команда Ethernet "послать команду МКО", "общая длина команды (ИД+параметры)".
 		SendPacket (6, 6000);  // длина команды Ethernet (ИД+параметры) = 6, таймер = 6с
 
-		start_bert();
+		//start_bert();
 	}
 	catch(std::exception& err)
 	{
