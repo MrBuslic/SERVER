@@ -605,10 +605,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	}
 	if(cur_mode == "ПИ15")
 	{
-		int cur_frame = -1, cur_str = -1;
-		bool zero_is_find = false, read_inf = false, first_inf_bit_find = false, first_zero_find = false;
 		int SCHPI = 0, CHST = 0, CHBNS = 0;
-		bool stop_cycles = false;
+		bool find_zero = false, stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 		{
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -618,73 +616,43 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 
 				if(!first && !second)
 				{
-					(read_inf) ? throw std::logic_error("Найдена строка без информации в информации ЦБК.")
-								: zero_is_find = true;
-						
-					first_zero_find = true;
+					find_zero = true;
+					
+					if(SCHPI == 31)
+						SCHPI = 0;
+					else if(SCHPI)
+							throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 31 ЧСПИ получено %1 в кадре %2 в строке %3")
+												   .arg(SCHPI).arg(i).arg(j).toLocal8Bit());
 				}
 				else 
 				{
-					if(zero_is_find)
-					{
-						read_inf = true;
-						zero_is_find = false;
-						first_inf_bit_find = true;
-					}
-					if(read_inf)
+					if(SCHPI > 31)
+						throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 0x0000 в кадре %1 в строке %2 получено 0x%3%4")
+														.arg(i).arg(j).arg(first, 2, 16, QChar('0')).arg(second, 2, 16, QChar('0')).toLocal8Bit()
+														);
+					if(find_zero)
 					{
 						QList<BYTE> tmp_list = receive_frames[i][j];
 						for(int m = 0; m < 64; ++m)
 						{
-							std::bitset<8> val = tmp_list[par_rez[8] -1 + m];
+							std::bitset<8> val = tmp_list[par_rez[8] - 1 + m];
 							std::bitset<8> et = etalons[m];
 							CHBNS += std::bitset<8>(val ^= et).count();
 						}
 						++SCHPI;
 						++CHST;
-					
-						if(SCHPI == 31)
-						{
-							read_inf = false;
-							++i;
-							++j;
-							BYTE tmp_first = receive_frames[i][j][par_rez[8]];
-							BYTE tmp_second = receive_frames[i][j][par_rez[8] - 1];
-							if(tmp_first || tmp_second)
-								throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 0 в кадре %1 в строке %2 получено 0x%3 %4")
-														.arg(i).arg(j).arg(tmp_first, 0, 16).arg(tmp_second, 0, 16).toStdString().c_str()
-														);
-							else
-								zero_is_find = true;
-
-							SCHPI = 0;
-						}
 						if(CHST == M)
 							stop_cycles = true;
 					}
 				}
-
 			}
-
-			if(!first_zero_find)
+			if(find_zero)
 				throw std::logic_error("Не найдено строк без информации ЦБК.");
-		
-			if(!first_inf_bit_find)
-				throw std::logic_error("Не найдены очередные строки с информацией ЦБК");
-				
-			first_inf_bit_find = false;
 		}
-
-		if(CHST < M)
-			throw std::logic_error(QString("Недопустимое число сообщений анализируемой информации требуется %1 при числе принятых %2.")
-									.arg(M).arg(CHST).toStdString().c_str()
-									);
-
-		if(CHBNS > CHBN)
-			throw  std::logic_error("Превышено допустимое число бит несравнения.");
 	}
 	return res;
 }
+
 /**
  * \brief Оператор контроля ДТК
 

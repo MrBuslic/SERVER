@@ -130,7 +130,7 @@ int MApplication::USTANOVIT_KPRM_PI15_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode("ПИ15", false, false);
+	mbk07_obj->set_mode("ПИ15");
 	return SUCCESS;
 
 }
@@ -149,7 +149,7 @@ int MApplication::USTANOVIT_KPRM_VTF_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode("ВТФ", false, false);
+	mbk07_obj->set_mode("ВТФ");
 	return SUCCESS;
 
 }
@@ -166,8 +166,8 @@ int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 		return DRIVER_ERROR;
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);*/
-	mbk07_obj->set_mode("ПИ8", false, (FM==2));
-	mbk07_obj->set_psp(PSP);
+	mbk07_obj->set_mode("ПИ8");
+
 	return SUCCESS;
 
 }
@@ -186,7 +186,7 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
 	}
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	mbk07_obj->set_mode(QString(), true, false);
+	mbk07_obj->set_mode(QString());
 	return SUCCESS;
 }
 /*
