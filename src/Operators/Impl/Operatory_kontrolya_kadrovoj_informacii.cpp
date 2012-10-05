@@ -625,15 +625,15 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				
 					if(SCHPI == 32)
 						SCHPI = 0;
-					else if(SCHPI && (i != receive - 1) || (j != par_rez[6] + par_rez[7] - 2))
+					else if(SCHPI &&  (j != par_rez[6] + par_rez[7] - 2))
 							throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 32 ЧСПИ получено %1 в кадре %2 в строке %3")
-												   .arg(SCHPI).arg(i).arg(j).toLocal8Bit());
+												   .arg(SCHPI).arg(i + 1).arg(j).toLocal8Bit());
 				}
 				else 
 				{
 					if(SCHPI > 32)
 						throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 0x0000 в кадре %1 в строке %2 получено 0x%3%4")
-														.arg(i).arg(j).arg(first, 2, 16, QChar('0')).arg(second, 2, 16, QChar('0')).toLocal8Bit()
+														.arg(i + 1).arg(j).arg(first, 2, 16, QChar('0')).arg(second, 2, 16, QChar('0')).toLocal8Bit()
 														);
 					if(find_zero)
 					{
