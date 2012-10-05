@@ -520,11 +520,11 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 	int k = params_mode_map[mode][par_rez_num];
 	BYTE val = receive_frames[frame][str][k - 1];
 
-	if(local_array.count() <= words)
-		local_array.push_back(0);
-
 	if((val == 0x0F) || (val == 0xF0))
 	{
+		if(local_array.count() <= words)
+			local_array.push_back(0);
+
 		unsigned short tmp_val = local_array[words];
 		local_array[words] = (tmp_val << 2) + ((val == 0x0F) ? basic_val : ++basic_val);
 		cur_fill_bits += 2;
