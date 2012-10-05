@@ -61,6 +61,7 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
     double ApertureTime = 10e-3; //10ms Aperture Time
     double maximumNoiseRatio = 0.1;// N/S = 0.01dB
     double upperTimeLimit = 0100;//30; //max. measure time = 30s
+	double signal_freq_aver = 2.5e-9;
     
 // Aperture Time:
     err = rsnrpz_chan_setContAvAperture(handler,1/*канал*/, ApertureTime);
@@ -76,6 +77,9 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 	if (err)
 		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
  
+	err = rsnrpz_chan_setCorrectionFrequency (handler, 1/*канал*/, signal_freq_aver);
+	if (err)
+		format_message("Ошибка установки частоты измеряемого сигнала 0x%X (%s)", err);
 
 }
 
