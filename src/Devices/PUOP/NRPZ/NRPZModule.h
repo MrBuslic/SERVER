@@ -27,6 +27,7 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
+	///Функция запуска и получения результата измерения мощности
 	double get_power();
 private:
 	///Связь с модулем

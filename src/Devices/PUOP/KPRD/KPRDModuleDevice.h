@@ -74,7 +74,7 @@ enum OLS2_CHANNELS
 	MNA2_MINUS_U    = 51
 };
 
-struct KPI
+struct KPI_STRUCT
 {
 	///номер искажаемого разряда
 	unsigned char nr;
@@ -107,15 +107,51 @@ public:
 	
 	KPRDModuleDevice(ViRsrc _addr);
 
+	/**
+	*	\brief Выдача циклограммы каналов через ОЛС
+	*	\param chan_group - циклограмма каналов
+	*/
 	void set_channels(const Chan_group& chan_group);
+	///Инициализация
 	void init();
-	
+	/**
+	*	\brief Установка частоты управляющего ОЛС
+	*	\param _freq - частота для установки
+	*/
 	bool set_input_freq(float _freq);
+	/**
+	*	\brief Получение частоты управляющего ОЛС
+	*	\return Частота управляющего ОЛС
+	**/
 	float get_input_freq();
 
+	/**
+	*	\brief Формирование циклограммы для КПИ посылки
+	*	\param kpi_arr - данные посылки
+	*/
 	void form_kpi_channels(unsigned char kpi_arr[16]);
+	/**
+	*	\brief Формирование циклограммы для КПИ посылки при изменении мощности
+	*	\param kpi_arr - данные посылки
+	*	\param start_power - начальная мощность
+	*	\param incr - направление изменения
+	*/
 	void form_kpi_din_channels(unsigned char kpi_arr[16], int start_power, bool incr);
+	/**
+	*	\brief Формирование циклограммы для задания частоты КПРД
+	*	\param code_0 - частота кода "0"
+	*	\param code_1 - частота кода "1"
+	*	\param code_p - частота кода "П"
+	*/
 	void form_freq_chan_groups(int code_0, int code_1, int code_p);
+
+	/**
+	*	\brief Формирование циклограммы для одиночного такта
+	*	\param num - число для преобразования
+	*	\param start_chan - номер перого канала
+	*	\param stop_chan - номер последнего канала
+	*	\param chan_list - выходной массив каналов
+	*/
 	void form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list)
 	{
 		int st_chan = start_chan; 
@@ -126,31 +162,108 @@ public:
 		}
 	}
 
-	
+	///Список зависимых устройств
 	QMap<QString, QString> addr_map;
 	
+	/*!
+	*	\brief Переключение антенны КПРД
+	*	\param channels - список каналов
+	*/
 	bool toggle_ant(const CHAN_LIST& channels);
 
+	/**
+	*	\brief Установка частоты КПРД
+	*	\param code_0 - частота кода "0"
+	*	\param code_1 - частота кода "1"
+	*	\param code_p - частота кода "П"
+	*/
 	void set_kprd_freq(int code_0, int code_1, int code_p);
+
+	/**
+	*	\brief Установка мощности КПРД
+	*	\param _power - мощность
+	*/
 	void set_kprd_power(int _power);
 	
+	/**
+	*	\brief Выдача синхропосылки
+	*	\param com_chan_mnem - режим синхронизации
+	*/
 	void vch_sync(QString com_chan_mnem);
+	/**
+	*	\brief Автосинхронизация
+	*	\param com_chan_mnem - режим синхронизации
+	*	\param k - признак обработки сообщений от ТПО
+	*/
 	void vch_autosync(QString com_chan_mnem, int k);
+	/**
+	*	\brief Выдача закодированного сообщения. Используется всеми функциями, передающими посылки через КПРД
+	*	\param msg - сообщение
+	*/
 	void vch_message(unsigned char* msg);
+
+	/**
+	*	\brief Выдача КПИ1
+	*	\param _word - сообщение
+	*	\param _si - признак специалного искажения
+	*/
 	void vch_kpi1(unsigned int _word, bool _si);
+	/**
+	*	\brief Выдача КПИ2
+	*	\param _word - сообщение
+	*	\param mkpi2 - вид слова КС/ИС
+	*	\param _si - признак специалного искажения
+	*/
 	void vch_kpi2(unsigned int _word, int mkpi2, bool _si = false);
+	/**
+	*	\brief Выдача РКН
+	*	\param _word - команда
+	*/
 	void vch_rkn(unsigned int _word);
+	/**
+	*	\brief Выдача КПИ2 при изменениии мощности
+	*	\param _incr - направление изменения
+	*	\param _word - сообщение
+	*	\param mkpi2 - вид слова КС/ИС
+	*/
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
 	
+	/**
+	*	\brief Добавление остальных групп каналов к заданной. (Для сохранения выставленных значений)
+	*	\param _group - заданная группа
+	*	\param n - номер такта
+	*/
 	void add_channels(Chan_group& _group, int n = 0);
+	/**
+	*	\brief Установка единичного сигнала на ОЛС
+	*	\param chan - номер канала
+	*/
 	void vydat_kprd(OLS2_CHANNELS chan);
+	/**
+	*	\brief Получение указателя на связанный ОЛС
+	*	\return указатель на связанный ОЛС
+	*/
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
 private:
+	/**
+	*	\brief Обработка ошибок. Получает внутренний текст ошибки по коду
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	void format_message(const char* msg, int err_code) const;
+	/**
+	*	\brief Обработка ошибок. По коду выполнения определяет дальнейшие действия
+	*/
 	void throw_error(int stat);
+	/**
+	*	\brief Перевод бит числа в каналы ОЛС
+	*	\param val - бит числа
+	*	\byte_num - номер байта
+	*	\bit_num - номер бита
+	*/
 	OLS2_CHANNELS make_isk(bool val, int byte_num, int bit_num) const
 	{
 		return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
@@ -158,17 +271,26 @@ private:
 
 
 private:
-	KPI kpi;
+	///структура настроек КПИ
+	KPI_STRUCT kpi;
 
+	///Группа каналов антенн
 	Chan_group ant_group;
+	///Группа каналов мощности
 	Chan_group power_group;
+	///Группа каналов частоты
 	Chan_group freq_group;
+	///Группа каналов КПИ
 	Chan_group kpi_group;
+	///Группа каналов КПИ+мощность
 	Chan_group kpi_din_group;
 
 	friend class KPRDModule;
+	///Размер буфера для сообщения о результатах теста
 	static const int max_buf_size = 256;
+	///Текущая частота связанного ОЛС
 	int cur_ols_freq;
+	///Текущая мощность КПРД
 	int cur_kprd_power;
 
 };

@@ -408,17 +408,6 @@ void Chan_group::set_channels(int _chan, int n)
 		chan_data[n] = mask & (mask-tmp_bit);
 }
 
-void Chan_group::add_channels(const QList<int>& chan_list, int start_chan, int end_chan, int n)
-{
-	for (int i = start_chan; i<end_chan; i++)
-	{
-		VERY_LONG tmp_bit = 1i64 << chan_list.at(i-start_chan);
-		if (pos)
-			chan_data[n] |= tmp_bit;
-		else
-			chan_data[n] &= (mask-tmp_bit);
-	}
-}
 void Chan_group::add_channels_mask(VERY_LONG chans, int n)
 {
 	chan_data[n] |= chans;

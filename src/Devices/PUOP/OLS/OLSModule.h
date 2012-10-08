@@ -28,56 +28,101 @@ class Chan_group : boost::noncopyable
 public:
 	Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos);
 	/*!
-	*	\brief Устанавливает значения каналов для заданного такта, стриая при этом содержимое
-	*
-	*
+	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход список каналов
+	*	\param chan_list - список каналов для установки
+	*	\param n - номер такта
 	*/
 	void set_channels(const QList<int>& chan_list, int n = 0);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход номер канала
+	*	\param _chan - код каналов для установки
+	*	\param n - номер такта
+	*/
 	void set_channels(int _chan, int n =0);
 	/*!
-	*	\brief Устанавливает значения заданной группы каналов для заданного такта, не затрагивая остальные
-	*
-	*
+	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход маску каналов
+	*	\param chans - маска каналов
+	*	\param n - номер такта
 	*/
-	void add_channels(const QList<int>& chan_list, int start_chan, int end_chan, int n = 0);
 	void set_channels_mask(VERY_LONG chans, int n = 0);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, не удаляя уже установленные. Получает на вход маску каналов
+	*	\param chans - маска каналов
+	*	\param n - номер такта
+	*/
 	void add_channels_mask(VERY_LONG chans, int n = 0);
+	///Очищает массив каналов по тактам
 	void clear_channels()
 	{
 		std::fill(chan_data.get(), chan_data.get()+max_periods, pos?0:mask);
 	}
-
+	/*!
+	*	\brief Получает текущее значение тактов
+	*	\return текущее значение тактов
+	*/
 	int get_periods() const
 	{
 		return cur_periods;
 	}
+	/*!
+	*	\brief Устанавливает число тактов
+	*	\param _periods устанавливаемое число тактов
+	*/
 	void set_periods(int _periods)
 	{
 		cur_periods = _periods;
 	}
+	/*!
+	*	\brief Получает массив данных
+	*	\return массив данных
+	*/
 	VERY_LONG* get_data() const
 	{
 		return chan_data.get();
 	}
+	/*!
+	*	\brief Получает массив масок
+	*	\return массив масок
+	*/
 	VERY_LONG* get_mask() const
 	{
 		return chan_mask.get();
 	}
 
+	/*!
+	*	\brief Установка маски каналов для данной группы и такта. Если номер такта = -1, то для всех тактов
+	*	\param mask - маска каналов
+	*	\n - номер такта
+	*/
 	void set_mask(VERY_LONG mask, int n=-1);
+
+	/*!
+	*	\brief Формирование маски каналов по номерам первого и последнего каналов
+	*	\param start_chan - номер первого канала
+	*	\param end_chan - номер последнего канала
+	*	\return полученное значение маски
+	*/
 	static VERY_LONG form_mask(int start_chan, int end_chan);
 
 private:
+	///Массив масок
 	boost::shared_array<VERY_LONG> chan_mask;
+	///Массив данных
 	boost::shared_array<VERY_LONG> chan_data;
+	///Номер первого канала
 	int start_chan;
+	///Номер последнего канала
 	int end_chan;
 
+	///Признак положительной/отрицательной логики
 	bool pos;
 
+	///Рассчитанное по номерам каналов значение маски
 	VERY_LONG mask;
 
+	///Максимальное число тактов
 	int max_periods;
+	///Текущее число тактов
 	int cur_periods;
 };
 

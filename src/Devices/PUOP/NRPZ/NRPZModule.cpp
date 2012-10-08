@@ -33,8 +33,10 @@ NRPZModule::NRPZModule()
 
 void NRPZModule::RenewDevices()
 {
-	const int NRPZ_MODEL_CODE = 0x0016;
+	/*const int NRPZ_MODEL_CODE = 0x0016;
 	SearchDevices<NRPZModuleDevice>("NRP-Z", NRPZ_MODEL_CODE);
+	*/
+	AddDevice<NRPZModuleDevice>("NRP-Z51", "*");
 }
 
 void NRPZModuleDevice::format_message(const char* msg, int err_code)
@@ -63,20 +65,22 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
     double upperTimeLimit = 0100;//30; //max. measure time = 30s
 	double signal_freq_aver = 2.5e9;
     
-// Aperture Time:
+	//время интеграции
     err = rsnrpz_chan_setContAvAperture(handler,1/*канал*/, ApertureTime);
 	if (err)
 		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
-// Smoothing
+	
+	//усреднение
     err = rsnrpz_chan_setContAvSmoothingEnabled(handler, 1/*канал*/, SmoothingState);
 	if (err)
 		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
 
-// Averaging: AutoAveraging, with Noise to Signal ratio = 0.01 dB
+	//чувствительность
     err = rsnrpz_avg_configureAvgNSRatio (handler,1/*канал*/,maximumNoiseRatio,upperTimeLimit);
 	if (err)
 		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
  
+	//поправочный коэффициент на частоту измеряемого сигнала
 	err = rsnrpz_chan_setCorrectionFrequency (handler, 1/*канал*/, signal_freq_aver);
 	if (err)
 		format_message("Ошибка установки частоты измеряемого сигнала 0x%X (%s)", err);
@@ -86,6 +90,6 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 double NRPZModuleDevice::get_power()
 {
 	double result = 0.0f;
-    rsnrpz_meass_readMeasurement (handler, 1/*канал*/,10000/*таймаут*/, &result);
+    rsnrpz_meass_readMeasurement (handler, 1/*канал*/,2000/*таймаут*/, &result);
 	return result;
 }
