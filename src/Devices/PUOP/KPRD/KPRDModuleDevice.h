@@ -91,11 +91,20 @@ struct KPI_STRUCT
 	char* len;
 };
 
+/**
+*	\class KPRD_Err
+*	\brief Класс обработки ошибок КПРД
+*/
 class KPRD_Err : public std::exception
 {
 public:
-
+	/**
+	*	\brief Конструктор класса KPRD_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	KPRD_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
@@ -104,7 +113,10 @@ public:
 class KPRDModuleDevice : public HWDevice
 {
 public:
-	
+	/**
+	*	\brief Конструктор класса KPRDModuleDevice
+	*	\param _addr - адрес устройства. в данном случае заглушка
+	*/
 	KPRDModuleDevice(ViRsrc _addr);
 
 	/**
