@@ -271,41 +271,53 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MNK, int MK1, int MK2)
+int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI)
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	if ((*kp50_handler)->check_allchan_state(true) != 0)
-		LOG_AND_RETURN("Выполнение прекращено, включены шины питания", LOGIC_ERROR);
+		LOG_AND_RETURN("Выполнение прекращено, к БКУПИ подключены шины питания", LOGIC_ERROR);
 	bool res = true;
 	static QList <int> tmp_list = QList<int>() << 101 << 102 << 103 << 104 << 105 << 106;
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 
-	(*is4_handler)->prepare_for_r_is();
-	(*vvk_handler)->config_r();
+	(*vvk_handler)->config_r_is();
 	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
-	int SIZ;
 	for (int i =0; i<tmp_list.count(); i++)
 	{
-		if (i < 2)
-			SIZ = MNK;
-		else
-			if (i <4)
-				SIZ = MK1;
-			else
-				SIZ = MK2;
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+	}
+	(*is4_handler)->prepare_for_r_is();
+
+	toProtocol("Ожидание 5 минут");
+	QTime before_time = QTime::currentTime();
+	int wait_time = (5*60*1000)/*5 минут*/;
+	while(QTime::currentTime().msecsTo(before_time) < wait_time)
+	{
+		QApplication::processEvents();
+		Sleep(200);
+	}
+	double measured_res = 0;
+	for (int i = 0; i < 10; i++)
+	{
 		double tmp = (*is4_handler)->get_value();
+		measured_res += tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2Ом").arg(tmp_list.at(i)).arg(tmp));
-		if ((tmp > 0)&&( tmp <= SIZ*1000))
-		{
-			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2Ом)").arg(tmp_list.at(i)).arg(tmp));
-			res = false;
-		}
+		toLog(QString("сопротивление изоляции %1 Ом").arg(tmp));
+	}
+	measured_res /= 10;
+
+	if ((measured_res > 0)&&( measured_res <= MSI*1000))
+	{
+		toProtocol(QString("Сопротивление изоляции меньше нормы (%1 Ом)").arg(measured_res));
+		res = false;
+	}
+
+	(*is4_handler)->stop_process();
+	for (int i =0; i<tmp_list.count(); i++)
+	{
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 	}
-	(*is4_handler)->stop_process();
 	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
 	return res ? SUCCESS : LOGIC_ERROR;
 }

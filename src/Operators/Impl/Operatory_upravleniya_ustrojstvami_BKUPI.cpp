@@ -188,7 +188,7 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
         LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
     if ((std::find_if(data.begin(), data.end(), 
-               [](const QVariant& var) -> bool {return ((var.toInt() & 0xFF00) != 0);}))
+               [](const QVariant& var) -> bool {return ((var.toInt() & 0xF0FF) != 0);}))
             != data.end())
     {
         LOG_AND_RETURN(QString("Ошибка сброса режима 14Р733 ( 0x%1 0x%2 0x%3 0x%4) ")\
@@ -291,6 +291,7 @@ int MApplication::USTANOVIT_MBK07_PI15_impl()
 	if (SUCCESS != VYDAT_TPO_SP("ВПИ15-07", QVariantList()))
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ15 в МБК07", LOGIC_ERROR);
 
+	/*
 	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 737 << 1);
 	ok_list << QVariant(QVariantList() << 738 << 0);
@@ -298,11 +299,14 @@ int MApplication::USTANOVIT_MBK07_PI15_impl()
 	ok_list << QVariant(QVariantList() << 740 << 0);
 	ok_list << QVariant(QVariantList() << 741 << 0);
 	ok_list << QVariant(QVariantList() << 742 << 0);
+	*/
 
-	if (SUCCESS != KONTROL_OK(ok_list))
-		LOG_AND_RETURN("Установка режима ПИ15 в МБК07 НЕ НОРМА", LOGIC_ERROR);
+	int test_code = 1;
 
-	return SUCCESS;
+	if (SUCCESS != CHTENIE_AB_TPO(7, 1, 2))
+		LOG_AND_RETURN("Ошибка чтения ОК МБК07", LOGIC_ERROR);
+
+	return ( (QueryMKOBuf()[0].toInt() & 0x3F) == test_code) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
@@ -316,6 +320,7 @@ int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
 	if (SUCCESS != VYDAT_TPO_SP(dirName, QVariantList()))
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ8 в МБК07", LOGIC_ERROR);
 
+	/*
 	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 737 << 0);
 	ok_list << QVariant(QVariantList() << 738 << 1);
@@ -323,20 +328,24 @@ int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
 	ok_list << QVariant(QVariantList() << 740 << 0);
 	ok_list << QVariant(QVariantList() << 741 << 0);
 	ok_list << QVariant(QVariantList() << 742 << 0);
+	*/
 
-	if (SUCCESS != KONTROL_OK(ok_list))
+	int test_code = 2;
+
+	if (SUCCESS != CHTENIE_AB_TPO(7, 1, 2))
+		LOG_AND_RETURN("Ошибка чтения ОК МБК07", LOGIC_ERROR);
+
+	if ( (QueryMKOBuf()[0].toInt() & 0x3F) != test_code)
 		LOG_AND_RETURN("ОК режима ПИ8 в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
-	ok_list.clear();
-	ok_list << QVariant(QVariantList() << 743 << (FM-1));
-	if (SUCCESS != KONTROL_OK(ok_list))
+	if ( (QueryMKOBuf()[0].toInt() & 0x40) != ((FM-1) << 6))
 		LOG_AND_RETURN("Установка ФМ в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
 	dirName = QString("ВПИ8ФМ%1-07").arg(PSP);
 	if (SUCCESS != VYDAT_TPO_SP(dirName, QVariantList()))
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПСП в МБК07", LOGIC_ERROR);
 
-	ok_list.clear();
+	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 753 << ((PSP-1) % 2));
 	ok_list << QVariant(QVariantList() << 754 << ((PSP-1) / 2));
 	if (SUCCESS != KONTROL_OK(ok_list))
@@ -351,7 +360,7 @@ int MApplication::USTANOVIT_MBK07_VTF_impl()
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВВТФ8-07", QVariantList()))
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ВТФ в МБК07", LOGIC_ERROR);
-
+	/*
 	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 737 << 0);
 	ok_list << QVariant(QVariantList() << 738 << 0);
@@ -359,11 +368,13 @@ int MApplication::USTANOVIT_MBK07_VTF_impl()
 	ok_list << QVariant(QVariantList() << 740 << 0);
 	ok_list << QVariant(QVariantList() << 741 << 0);
 	ok_list << QVariant(QVariantList() << 742 << 0);
+	*/
+	int test_code = 4;
 
-	if (SUCCESS != KONTROL_OK(ok_list))
-		LOG_AND_RETURN("Установка режима ВТФ в МБК07 НЕ НОРМА", LOGIC_ERROR);
+	if (SUCCESS != CHTENIE_AB_TPO(7, 1, 2))
+		LOG_AND_RETURN("Ошибка чтения ОК МБК07", LOGIC_ERROR);
 
-	return SUCCESS;
+	return ( (QueryMKOBuf()[0].toInt() & 0x3F) == test_code) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::USTANOVIT_MBK07_IM_impl()
@@ -372,6 +383,7 @@ int MApplication::USTANOVIT_MBK07_IM_impl()
 	if (SUCCESS != VYDAT_TPO_SP("ВПИ15ИМ-07", QVariantList()))
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ИМ в МБК07", LOGIC_ERROR);
 
+	/*
 	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 737 << 1);
 	ok_list << QVariant(QVariantList() << 738 << 0);
@@ -379,11 +391,14 @@ int MApplication::USTANOVIT_MBK07_IM_impl()
 	ok_list << QVariant(QVariantList() << 740 << 0);
 	ok_list << QVariant(QVariantList() << 741 << 1);
 	ok_list << QVariant(QVariantList() << 742 << 0);
+	*/
 
-	if (SUCCESS != KONTROL_OK(ok_list))
-		LOG_AND_RETURN("Установка режима ИМ в МБК07 НЕ НОРМА", LOGIC_ERROR);
+	int test_code = 1+16;
 
-	return SUCCESS;
+	if (SUCCESS != CHTENIE_AB_TPO(7, 1, 2))
+		LOG_AND_RETURN("Ошибка чтения ОК МБК07", LOGIC_ERROR);
+
+	return ( (QueryMKOBuf()[0].toInt() & 0x3F) == test_code) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::USTANOVIT_MBK07_VYXOD_impl(QString ANTENNA)

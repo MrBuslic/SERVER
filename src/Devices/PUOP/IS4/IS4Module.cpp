@@ -78,6 +78,9 @@ void IS4ModuleDevice::stop_process()
 	int err = unis4_StopProcess(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка остановки для сброса 0x%X (%s)", err);
+	err = unis4_reset(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка сброса 0x%X (%s)", err);
 }
 
 void IS4ModuleDevice::prepare_for_r_is()
@@ -96,9 +99,9 @@ void IS4ModuleDevice::prepare_for_r_is()
 	if(err)
 		format_message("модуль ИС4: Ошибка отключения автоподстройки 0x%X (%s)", err);
 
-	err = unis4_VoltT_FVoltDC(handler, 2, 10, 0.5, 0.5);
+	err = unis4_VoltT_FVoltDC(handler, 2, 10, 1.0, 1.0);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки силы проверочного напряжения 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка установки напряжения проверочного напряжения 0x%X (%s)", err);
 
 	err = unis4_StartCalibr(handler);
 	if(err)

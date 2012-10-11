@@ -79,6 +79,8 @@ enum ERROR_CODES
 #include "GSCHModule.h"
 #include "NRPZModule.h"
 
+#include "tpo_imit.h"
+
 #include "Settings.h"
 
 #include "table.h"
@@ -684,7 +686,7 @@ public slots:
 	int PODAT_BS_BKUPI(QVariantList SH1);
 	int SNYAT_BS_BKUPI(QVariantList SH1);
 	int KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2);
-	int KONTROL_IZOLYACII_BKUPI(int MNK, int MK1, int MK2);
+	int KONTROL_IZOLYACII_BKUPI(int MSI);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QString IMYA);
 	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME

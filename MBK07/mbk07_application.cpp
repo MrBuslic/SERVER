@@ -54,6 +54,18 @@ bool MBK07Appl::connect_kpa()
 		if (!_ag_sock.waitForConnected(5000))
 			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
 
+		_ag_sock.write(":SYST:SEC:DISP OFF\r\n");
+		if (!_ag_sock.waitForBytesWritten(2000))
+			throw std::exception(QString("Команда на выключение дисплея не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+
+		Sleep(200);
+		set_lit(2.53);
+
+		Sleep(200);
+		_ag_sock.write(":OUTP ON\r\n");
+		if (!_ag_sock.waitForBytesWritten(2000))
+			throw std::exception(QString("Команда на включение RF выхода не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+
 	}
 	catch(std::exception& err)
 	{
@@ -65,28 +77,39 @@ bool MBK07Appl::connect_kpa()
 
 bool MBK07Appl::set_lit(double n)
 {
-	_ag_sock.write(QString("FREQ %1 GHz\r\n").arg(n).toLatin1());
-	if (!_ag_sock.waitForBytesWritten(2000))
-		throw std::exception(QString("Команда на переключение не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
-	Sleep(100);
+	try
+	{
+	
+		_ag_sock.write(QString("FREQ %1 GHz\r\n").arg(n).toLatin1());
+		if (!_ag_sock.waitForBytesWritten(2000))
+			throw std::exception(QString("Команда на переключение не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+		Sleep(100);
 
-	_ag_sock.write("FREQ?\r\n");
-	if (!_ag_sock.waitForBytesWritten(2000))
-		throw std::exception(QString("Команда запроса частоты не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+		_ag_sock.write("FREQ?\r\n");
+		if (!_ag_sock.waitForBytesWritten(2000))
+			throw std::exception(QString("Команда запроса частоты не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 
-	Sleep(500);
+		Sleep(500);
 
-	if (!_ag_sock.waitForReadyRead(3000))
-		throw std::exception(QString("Ответ на команду запроса частоты не получен за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
+		if (!_ag_sock.waitForReadyRead(3000))
+			throw std::exception(QString("Ответ на команду запроса частоты не получен за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
 
-	double _freq = QString(_ag_sock.readAll()).toDouble();
-	if (fabs(_freq - n*1e9) > (0.02*1e9))
-		throw std::exception("Считанная частота слишком отличается от заданной");
-	Sleep(200);
+		double _freq = QString(_ag_sock.readAll()).toDouble();
+		if (fabs(_freq - n*1e9) > (0.02*1e9))
+			throw std::exception("Считанная частота слишком отличается от заданной");
+		Sleep(200);
 
-	_ag_sock.write(QString("POW:AMPL 800 mV\r\n").arg(n).toLatin1());
-	if (!_ag_sock.waitForBytesWritten(2000))
-		throw std::exception(QString("Команда на установку амплитуды не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+		_ag_sock.write(QString("POW:AMPL 800 mV\r\n").arg(n).toLatin1());
+		if (!_ag_sock.waitForBytesWritten(2000))
+			throw std::exception(QString("Команда на установку амплитуды не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+
+
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
 	return true;
 }
 
@@ -298,7 +321,7 @@ bool MBK07Appl::set_channel(QString chan_name)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -355,7 +378,7 @@ bool MBK07Appl::set_mode(QString mod_name, bool im, bool fm)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -381,7 +404,7 @@ bool MBK07Appl::set_psp(int n)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
