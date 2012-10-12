@@ -68,7 +68,6 @@ public:
 	int get_last_cwd();
 	void set_bus(bool reserve);
 	unsigned short getAmplitude();
-	void setAmplitude(unsigned short ampl);
 	void set_error(bool on);
 	void set_error_type(std::string _name, int value, int count, int wordpos, int bitpos);
 private:

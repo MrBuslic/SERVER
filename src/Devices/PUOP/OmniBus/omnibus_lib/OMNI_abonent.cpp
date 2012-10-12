@@ -9,6 +9,7 @@ namespace bl = boost::lambda;
 
 #include <functional>
 #include <stdexcept> 
+#include <algorithm>
 
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {
@@ -77,13 +78,12 @@ int OMNI_Abonent::read_data_async(int sub_addr, int max_word_count, unsigned sho
 
 void OMNI_Abonent::clear_msg_list(int sub_addr)
 {
-	MSGFIELDS1553 tmp_data[LIST_SIZE];
-
 	LISTENERS_BIND::iterator itr = listeners.find(sub_addr);
 
 	if(itr == listeners.end())
 		throw std::invalid_argument("На указанном подадресе нет абонентов");
 
+	MSGFIELDS1553 tmp_data[LIST_SIZE];
 	int len = LIST_SIZE;
 	BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, itr->second.second, cur_core);
 }
@@ -141,11 +141,8 @@ void OMNI_Abonent::add_listener(int sub_addr, boost::shared_ptr<Listener> listen
 		listeners[sub_addr] = std::make_pair(LISTENERS_LIST(), tmp_addr);
 	}
 	listeners[sub_addr].first.push_back(listener);
-
-	//LISTENERS_LIST::iterator itr2 = std::find(listeners[sub_addr].first.begin(), listeners[sub_addr].first.end(), boost::shared_ptr<Listener>(listener));
-	//if(itr2 == listeners[sub_addr].first.end())
-	//	listeners[sub_addr].first.push_back(boost::shared_ptr<Listener>(listener));
-
+	if(listener->isBlocker())
+		blocking_listeners.push_back(listeners[sub_addr].first.back());
 }
 
 void OMNI_Abonent::clear_listeners(int sub_addr)
@@ -153,18 +150,76 @@ void OMNI_Abonent::clear_listeners(int sub_addr)
 	LISTENERS_BIND::iterator itr = listeners.find(sub_addr);
 	if(itr != listeners.end())
 	{
+		auto vec = itr->second.first;	
+		blocking_listeners.erase(std::remove_if(blocking_listeners.begin(), blocking_listeners.end(), 
+												[&vec](const LISTENERS_LIST::value_type& val)
+												{
+													return std::find_if(vec.begin(), vec.end(), 
+																		[&val](const boost::shared_ptr<Listener>& vec_val)
+																		{
+																			return vec_val == val;
+																		}) == vec.end();
+												}), blocking_listeners.end());
 		listeners[sub_addr].first.clear();
 	}
 }
 
-unsigned short OMNI_Abonent::getAmplitude()
+void OMNI_Abonent::reset_listeners()
 {
-	unsigned short tmp;
-	BTI1553_ParamAmplitudeGet(&tmp, cur_channel, cur_core);
-	return tmp;
+	MSGFIELDS1553 tmp_data[LIST_SIZE];
+	int len = LIST_SIZE;
+	HCORE hc = cur_core;
+
+	std::for_each(listeners.begin(), listeners.end(), [&hc, &tmp_data, &len](LISTENERS_BIND::value_type& val)->void
+	{
+		//Проходим по всем listeners, ищем те которые возвращают true на clearAll - это те которые ждут событий на подадресе
+		if(std::count_if(val.second.first.begin(), val.second.first.begin(), std::bind(&Listener::isBlocker, std::placeholders::_1)) > 0)
+			BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, val.second.second, hc);//сбрасывает список данных подадреса
+	});
+
+	std::for_each(blocking_listeners.begin(), blocking_listeners.end(), std::bind(&Listener::clearAll, std::placeholders::_1));
 }
 
-void OMNI_Abonent::setAmplitude(unsigned short ampl)
+bool OMNI_Abonent::hasBlockingListeners()
 {
-	BTI1553_ParamAmplitudeConfig(PARAMCFG1553_DEFAULT, ampl, cur_channel, cur_core);
+	return !blocking_listeners.empty();
+}
+
+void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<Listener>& active_listener, int timeout)
+{
+	active_listener->setTimeOut(timeout);
+	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
+	if(itr == listeners.end())
+		throw std::exception((boost::format("На указанном подадресе - %1% нет приемников") % sub_adr).str().c_str());
+
+	active_listener->setBlocker();
+
+	if(std::find_if(itr->second.first.begin(), itr->second.first.end(), //Если такого listener'a вообще нет
+					[&active_listener](const boost::shared_ptr<Listener>& val)
+					{
+						return active_listener == val;
+					}) == itr->second.first.end())
+		add_listener(sub_adr, active_listener);//Добавляем
+
+	if(std::find_if(blocking_listeners.begin(), blocking_listeners.end(), //Если нет в списке активных listener
+					[&active_listener](const boost::shared_ptr<Listener>& val)
+					{
+						return active_listener == val;
+					}) == blocking_listeners.end())
+
+		blocking_listeners.push_back(active_listener);
+}
+
+void OMNI_Abonent::clearBlockingListeners()
+{
+	blocking_listeners.clear();
+}
+
+void OMNI_Abonent::removeLastActiveListener(int sub_adr)
+{
+	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
+	if(itr == listeners.end())
+		throw std::exception((boost::format("На указанном подадресе - %1% нет приемников") % sub_adr).str().c_str());
+
+	itr->second.first.pop_back();
 }

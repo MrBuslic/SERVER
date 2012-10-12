@@ -37,11 +37,9 @@ int FOIModule::CBK_interupt()
 
 bool FOIModuleDevice::check_interrupt(int n, int line, double u, double t)
 {
-	OMNIBUSModuleDevice* tmp_handler = (*SOMNIBUSModule::Instance());
-
 	run_interrupt(InterruptChans[n], line, u, t);//выдача заданного прерывания
 	
-	return tmp_handler->waitIRQ(n);
+	return SOMNIBUSModule::Instance().waitIRQ(n);
 }
 
 bool FOIModule::kont_zapros(int n)

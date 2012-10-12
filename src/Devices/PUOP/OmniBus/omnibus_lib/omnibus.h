@@ -110,6 +110,8 @@ public:
 	OMNI_Monitor* addMonitor(CHANNELS channel, bool refresh_state = true);
 	void removeMonitor(CHANNELS channel, bool refresh_state = true);
 	OMNI_Monitor* getMonitor(CHANNELS channel) const;
+	void setAmplitude(unsigned short ampl, CHANNELS chan);
+	unsigned short getAmplitude(CHANNELS chan);
 protected:	
 	/*!
 	 * \brief Запуск обработки ядра в текущей конфигурации
@@ -135,7 +137,6 @@ protected:
 
 private:
 	bool base_bus;
-	CHANNELS out_chan;
 };
 
 #endif

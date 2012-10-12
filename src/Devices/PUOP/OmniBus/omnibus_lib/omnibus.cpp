@@ -227,3 +227,16 @@ bool OMNIBUS_INTERFACE::self_test()
 
 	return true;
 }
+
+void OMNIBUS_INTERFACE::setAmplitude(unsigned short ampl, CHANNELS chan)
+{
+	BTI1553_ParamAmplitudeConfig(PARAMCFG1553_DEFAULT, ampl, chan, cur_core);
+}
+
+unsigned short OMNIBUS_INTERFACE::getAmplitude(CHANNELS chan)
+{
+	unsigned short tmp;
+	BTI1553_ParamAmplitudeGet(&tmp, chan, cur_core);
+	return tmp;
+}
+	

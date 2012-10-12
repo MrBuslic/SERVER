@@ -241,6 +241,21 @@ public:
 	{
 		return tpo_flag ? CHTENIE_AB_TPO(A, P_A, CHSD) : CHTENIE_AB_NEP(A, P_A, CHSD);
 	}
+	/**
+	*	\brief Получение указателя на модуль с именем obj
+	*	
+	*	При отсутствии искомого модуля выдается соответствующее исключение
+	*	\param obj имя модуля
+	*/
+	template <class T>
+	T& getModuleReference() const
+	{
+		MODULE_LIST::const_iterator itr = lst_modules.find(T::getNamePrefix().toStdString());
+		if(itr == lst_modules.end())
+			throw std::exception(QString("Модуль %1 не присоединен").arg(T::getNamePrefix()).toLocal8Bit());
+
+		return *static_cast<T*>(itr->second);
+	}
 private:
 	struct styk_str
 	{
@@ -276,21 +291,6 @@ private:
 	 *	\param module - указатель на тестируемых модуль
 	 */
 	void FireTestEvent(HWModule* module);
-	/**
-	*	\brief Получение указателя на модуль с именем obj
-	*	
-	*	При отсутствии искомого модуля выдается соответствующее исключение
-	*	\param obj имя модуля
-	*/
-	template <class T>
-	T& getModuleReference() const
-	{
-		MODULE_LIST::const_iterator itr = lst_modules.find(T::getNamePrefix().toStdString());
-		if(itr == lst_modules.end())
-			throw std::exception(QString("Модуль %1 не присоединен").arg(T::getNamePrefix()).toLocal8Bit());
-
-		return *static_cast<T*>(itr->second);
-	}
 
 	typedef std::bitset<5> tele_bitset;
 	/*!
@@ -457,7 +457,7 @@ public slots:
 	int VYDAT_TPO_KOM(int KS, QVariantList SD1);
 	int NOMER_KU(QVariantList IMYA, QVariantList& NOMER);
 	int IMYA_KU(QVariantList NOMER, QVariantList& IMYA);
-	int ZADAT_NAPRYAZHENIE(int voltage);
+	int ZADAT_NAPRYAZHENIE(int voltage, int chan);
 
 	int PODKL_KPA_ASN(QString);
 	int OTKLYUCHIT_KPA_ASN(QString TEKST);

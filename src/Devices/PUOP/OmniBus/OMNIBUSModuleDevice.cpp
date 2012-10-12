@@ -5,7 +5,7 @@
 
 SINGLETON_DEF(FOIModule);
 
-OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false), waiter(new Waiter)
+OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
 {
 	f4_commands["ИСХ"]		= REINIT;
 	f4_commands["БЛКПРД"]	= BLOCK_TRANSMITTER;
@@ -17,62 +17,20 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 
 bool OMNIBUSModuleDevice::self_test()
 {
-	bool _flag1 = (getDefaultAbonent(CHANNEL_1) != NULL);
-	bool _flag2 = (getDefaultAbonent(CHANNEL_2) != NULL);
 	bool res = OMNIBUS_INTERFACE::self_test();
 	clear_objects();
 	clear_default_listeners();
-	if (_flag1)
-		addDefaultAbonent(CHANNEL_1);
-	if (_flag2)
-		addDefaultAbonent(CHANNEL_2);
-	addDefaultAbonent(CHANNEL_2);
 	return res;
 }
 
 void OMNIBUSModuleDevice::ForceController(CHANNELS chan)
 {
 	stopCore();
-	clear_default_listeners();
+
 	removeAbonent(chan, MKPA_ADDRESS, false);
 	addController(chan, false);
 
 	startCore();
-}
-void OMNIBUSModuleDevice::ForceAbonent(CHANNELS chan)
-{
-	stopCore();
-
-	addDefaultAbonent(chan);
-	removeController(chan, false);
-
-	startCore();
-}
-
-
-
-OMNI_Abonent* OMNIBUSModuleDevice::addDefaultAbonent(CHANNELS chan)
-{
-	OMNI_Abonent* abonent = getDefaultAbonent(chan);
-	if(abonent)
-		return abonent;
-	abonent = addAbonent(chan, MKPA_ADDRESS);
-
-	addDefaultListener<Verifyer>(chan, RESPONSE);
-	addDefaultListener<Reciever>(chan, RESPONSE_DATA);
-	addDefaultListener<Verifyer>(chan, DYN_STOP);
-	addDefaultListener<Reciever>(chan, DYN_DATA);
-	addDefaultListener<KPIMonitor>(chan, R732_RESP);
-	addDefaultListener<Reciever>(chan, R732_RESP_DATA);
-	addDefaultListener<Reciever>(chan, SCHBK);
-
-	setSourceChannel(chan);
-
-	return abonent;
-}
-OMNI_Abonent* OMNIBUSModuleDevice::getDefaultAbonent(CHANNELS chan) const
-{
-	return getAbonent(chan, MKPA_ADDRESS);
 }
 
 bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN)
@@ -163,68 +121,6 @@ bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)
 	return res;
 }
 
-bool OMNIBUSModuleDevice::wait_for_messages(int sub_addr, int wait_time, bool only_errors, int _code)
-{
-	OMNI_Abonent* abonent = getDefaultAbonent(source_chan);
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-
-	abonent->clear_listeners(sub_addr);
-	abonent->add_listener(sub_addr, boost::shared_dynamic_cast<Listener, Waiter>(waiter));
-	waiter->clearGotSmthng();
-	waiter->clearHasError();
-	waiter->setCode(_code);
-	abonent->clear_msg_list(sub_addr);
-	time_ended = false;
-	QTimer resp_timeout;
-	connect(&resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-	resp_timeout.start(wait_time);
-	while( (only_errors || !waiter->getGotSmthng()) && !waiter->getHasError() )
-	{
-		abonent->read_data(sub_addr);
-		QApplication::processEvents();
-		if(time_ended)
-		{
-			break;
-		}
-	}
-	resp_timeout.stop();
-	abonent->clear_listeners(sub_addr);
-	if(default_listeners.find(sub_addr) != default_listeners.end())
-		abonent->add_listener(sub_addr, default_listeners[sub_addr]);
-	bool was_data = waiter->getGotSmthng();
-	if (!only_errors)
-		return was_data;
-	else 
-		return !waiter->getHasError();
-}
-
-bool OMNIBUSModuleDevice::waitSPO(CHANNELS chan)
-{
-	OMNI_Abonent* abonent = getDefaultAbonent(chan);
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-
-	boost::shared_ptr<Verifyer> cbk_mon = getDefaultListener<Verifyer>(DYN_STOP);
-	cbk_mon->clearSpoStarted();
-	time_ended = false;
-
-	QTimer SPO_timeout;
-	connect(&SPO_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-	SPO_timeout.start(300000);
-
-	while((abonent->read_data(DYN_STOP) == false)&&(!cbk_mon->getSpoStarted()))
-	{
-		QApplication::processEvents();
-
-		if(time_ended)
-			break;
-	}
-	SPO_timeout.stop();
-	return cbk_mon->getSpoStarted();
-}
-
-
 const QVariantList& OMNIBUSModuleDevice::Data_Received() const
 {
 	return val;
@@ -302,165 +198,7 @@ void OMNIBUSModuleDevice::setErrorType(std::string _name, int value, int count, 
 	controller->set_error_type(_name, value, count, wordpos, bitpos);
 }
 
-
-bool OMNIBUSModuleDevice::waitIRQ(int n, int timeout)
+void OMNIBUSModuleDevice::setVoltage(int voltage, CHANNELS chan)
 {
-	OMNI_Abonent* abonent = getDefaultAbonent(def_channel);
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-
-	boost::shared_ptr<Verifyer> cbk_mon = getDefaultListener<Verifyer>(DYN_STOP);
-	cbk_mon->clearInterrupt();
-	time_ended = false;
-
-
-	QTimer interrupt_timeout;
-	QObject::connect(&interrupt_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-	interrupt_timeout.start(3000);
-
-	while((abonent->read_data(DYN_STOP) == false)&&(!cbk_mon->getInterrupt())&& !time_ended)//ожидание спец кода
-		QApplication::processEvents();
-
-	interrupt_timeout.stop();
-	if (cbk_mon->getInterrupt())
-	{
-		boost::shared_ptr<Reciever> rec = getDefaultListener<Reciever>(DYN_DATA);
-		rec->clear_counter();
-		time_ended = false;
-		QTimer data_timeout;
-		connect(&data_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-		data_timeout.start(2000);
-
-		while(abonent->read_data(DYN_DATA) == false && !time_ended)
-			QApplication::processEvents();
-
-		data_timeout.stop();
-
-		return (rec->get_data().at(0).toInt()&0xFFFD)/*кроме первого прерывания*/ == (1<<n);
-	}
-	return false;
-}
-
-bool OMNIBUSModuleDevice::hasTPOConnected(CHANNELS chan) const
-{
-	return (getController(chan) == NULL) && (getDefaultAbonent(chan) != NULL);
-}
-
-
-void OMNIBUSModuleDevice::setVoltage(int voltage)
-{
-	OMNI_Controller* contr1 = getController(CHANNEL_1);
-	if (contr1)
-		contr1->setAmplitude(voltage);
-
-	OMNI_Controller* contr2 = getController(CHANNEL_2);
-	if (contr2)
-		contr2->setAmplitude(voltage);
-
-	OMNI_Abonent* ab1 = getDefaultAbonent(CHANNEL_1);
-	if (ab1)
-		ab1->setAmplitude(voltage);
-
-	OMNI_Abonent* ab2 = getDefaultAbonent(CHANNEL_2);
-	if (ab2)
-		ab2->setAmplitude(voltage);
-
-	int a = ab1->getAmplitude();
-	int b = 0;
-}
-
-Verifyer::Verifyer() : has_data(false), error(false), crc(0), msg_count(0)
-{
-	msgs = boost::assign::map_list_of
-		(SPO_START, "Передано управление ТПП")
-		(CBK_POST, "Передача результатов выполнения тестов БТПО")
-		(CBK_PDO, "Выполняется программа динамического останова")
-		(CBK_CONFIG, "Конфигурация ЦБК")
-		(SCHBK_ERR, "Ошибка записи СЧБК")
-		(CMD_UNDEFINED, "Несуществующая директива")
-		(CMD_DONE_ERROR, "Ошибки ОПО при запуске теста")
-		(CMD_PARAM_ERROR, "Ошибка в параметрах директивы")
-		(CMD_CRC_ERROR, "Ошибка контрольной суммы команды")
-		(DATA_CRC_ERROR, "Ошибка контрольной суммы данных")
-		(MKO_INT_ERROR, "Ошибка при связи по МКО, внутренние ошибки ОПО")
-		(MKO_NO_OS_ERROR, "Ошибка при связи по МКО, нет ответного слова")
-		(MKO_LINK_ERROR, "Ошибка при связи по МКО, нет связи с устройством")
-		(MKO_DATA_ERROR, "Ошибка при связи по МКО, нет слов данных")
-		(MKO_DEVICE_BUSY, "Ошибка при связи по МКО, устройство занято")
-		(INTERNAL_ERROR, "Ошибка во внутренних данных (таблицы, ets)")
-		(MISS_OK_NUMBER, "Данный номер ОК не найден в таблицах СПО")
-		(CMD_DONE, "Команда выполнена успешно")
-		(OU_WR_ERR, "Ошибка записи в абонент")
-		(OU_RD_ERR, "Ошибка чтения абонента")
-		(RAM_WR_ERR, "Ошибка при выполнении записи в ОЗУ ЦБК")
-		(RAM_DATA, "Выдача запрошенной информации ОЗУ ЦБК")
-		(MBK02_ERROR, "Нет выключения МБК02")
-		(MBK04_ERROR, "Нет выключения МБК04")
-		(CONFIG_SET, "Установлена заданная директивой конфигурация заданного устройства")
-		(TEST_DONE, "Передача результатов тестирования, проведенного по директиве")
-		(VM_ERROR, "Наличие ошибок функций ОПО при выполнении директив включения/выключения ВМ")
-		(MKO_CHNG, "Результат выполнения директив замены ведущего ВМ на МКО не соответствует ожидаемому")
-		(OS_MISS, "При обмене с абонентом отсутствует ответное слово")
-		(BUP_OFF_ERR, "БУП-Е проводит обмен по МКО1 после выполнения его выключения")
-		(MBK02_OK, "Проведено включение/выключение резервируемых единиц МБК02")
-		(R732_OK, "Проведено включение/выключение резервируемых единиц 14Р732")
-		(ASN_OK, "Проведено включение/выключение резервируемых единиц АСН")
-		(BECH_OK, "Проведено включение/выключение резервируемых единиц БЭЧ")
-		(R733_OK, "Проведено включение/выключение резервируемых единиц 14Р733")
-		(MBK07_OK, "Проведено включение/выключение резервируемых единиц МБК07")
-		(BUP_OK, "Проведено включение/выключение резервируемых единиц БУП-Е")
-		(REQUEST_FINIK, "Наличие запроса на обслуживание от формирователя импульса начала кадра БЭЧ-Е")
-		(REQUEST_FHV, "Наличие запроса на обслуживание от формирователя шкалы времени БЭЧ-Е")
-		(VM_ON_ERR, "Ошибка включения ВМ")
-		(VM_OFF_ERR, "Ошибка выключения ВМ");
-
-}
-
-void Verifyer::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
-{
-	if(word_count < 1)
-		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
-
-	msg_count = 1;
-	if(word_count == 2)
-	{
-		throw std::exception("Пришло 2 слова. Ошибка ТПО.");
-	}
-	if(word_count == 3)
-	{
-		crc = words[2];
-		msg_count = (int)(words[1]/64+1.0f);
-		has_crc = true;
-	}
-	if (words[0] != CBK_PDO)
-		got_smthng = true;
-
-	if (words[0] == CBK_POST)
-		spo_started = true;
-
-	if (words[0] == INTERRUPT_SUC)
-		interrupt_received = true;
-	if (words[0] == CBK_CONFIG)
-		cbk_config = true;
-
-	VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
-	if(itr == msgs.end())
-		SSignalClass::Instance().toProtocol((boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str());
-	else
-		if ((words[0] != CBK_PDO)&&(words[0] != CMD_DONE))
-			SSignalClass::Instance().toProtocol(QString("%1 0x%2").arg(itr->second).arg(words[0], 4, 16, QChar('0')));
-	has_data = (interrupt_received || cbk_config || ((words[0]==CMD_DONE)&&(word_count > 1)));
-	error = (itr->first & 0x8000) != 0;
-	m = itr->second;
-}
-
-void Waiter::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
-{
-	if(word_count < 1)
-		throw std::exception((boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str().c_str());
-	
-	if ((code == -1) || (words[0] == code))
-		got_smthng = true;
-	has_error = (words[0] & 0x8000) != 0;
-
+	setAmplitude(voltage, chan);
 }

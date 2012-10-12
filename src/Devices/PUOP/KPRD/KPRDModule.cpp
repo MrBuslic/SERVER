@@ -79,12 +79,12 @@ bool KPRDModule::set_kpi_freq(QString _freq)
 }
 bool KPRDModule::vch_sync(QString com_chan_mnem)
 {
-	omnibusKPI.clearMsgsKpi();
+	omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_sync(com_chan_mnem);
 
-	omnibusKPI.waitKPI();
-	if ((com_chan_mnem == "ПК1") && (omnibusKPI.getSCHBKReceived()))
+	omnibusKPI->waitKPI();
+	if ((com_chan_mnem == "ПК1") && (omnibusKPI->getSCHBKReceived()))
 	{
 		BYTE* tmp_arr = (BYTE*)(&schbk);
 		PrepareSCHBK((BYTE*)(&schbk));
@@ -94,7 +94,7 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 
 bool KPRDModule::vch_autosync(QString com_chan_mnem, int k)
 {
-	omnibusKPI.clearMsgsKpi();
+	omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_autosync(com_chan_mnem, k);
 
@@ -104,32 +104,32 @@ bool KPRDModule::vch_autosync(QString com_chan_mnem, int k)
 
 bool KPRDModule::vch_kpi1(unsigned int _word, bool _si)
 {
-	omnibusKPI.clearMsgsKpi();
+	omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_kpi1(_word, _si);
 
-	omnibusKPI.waitKPI();
+	omnibusKPI->waitKPI();
 
 	return true;
 }
 bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
 {
-	omnibusKPI.clearMsgsKpi();
+	omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_kpi2(_word, mkpi2, _si);
 
-	omnibusKPI.waitKPI();
+	omnibusKPI->waitKPI();
 
 	return true;
 }
 
 bool KPRDModule::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 {
-	omnibusKPI.clearMsgsKpi();
+	omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_kpi2_din(_incr, _word, mkpi2);
 
-	omnibusKPI.waitKPI();
+	omnibusKPI->waitKPI();
 
 	return true;
 }
@@ -142,12 +142,12 @@ bool KPRDModule::vch_rkn(unsigned int _word)
 
 int KPRDModule::getPUPS()
 {
-	return omnibusKPI.getPUPS();
+	return omnibusKPI->getPUPS();
 }
 
 QVariantList KPRDModule::getKPI()
 {
-	return omnibusKPI.getKPI();
+	return omnibusKPI->getKPI();
 }
 
 unsigned int KPRDModule::getSCHBK()
@@ -161,17 +161,17 @@ void KPRDModule::setSCHBK(unsigned int _schbk)
 }
 void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK)
 {
-	omnibusKPI.clearMsgsKpi();
+	omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_message(MESSAGE);
 
-	omnibusKPI.waitKPI();
+	omnibusKPI->waitKPI();
 
 	*Kvit = 0;
-	if (omnibusKPI.getPUPSReceived())
-		*Kvit = omnibusKPI.getPUPS();
+	if (omnibusKPI->getPUPSReceived())
+		*Kvit = omnibusKPI->getPUPS();
 
-	if (omnibusKPI.getSCHBKReceived())
+	if (omnibusKPI->getSCHBKReceived())
 	{
 		*SCHBK = (BYTE*)(&schbk);
 	}

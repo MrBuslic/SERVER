@@ -1,128 +1,33 @@
 #include "OmnibusKPI.h"
+#include "BaseListeners.hpp"
+#include "KPIListeners.hpp"
+#include "MKPA_MKOSender.hpp"
 
-OmnibusKPI::OmnibusKPI()
+OmnibusKPI::OmnibusKPI(OMNIBUSModule* omniModule) : got_schbk(false)
 {
-	omnibus_handler = (*SOMNIBUSModule::Instance());
+	omnibus_handler = omniModule;
 }
 void OmnibusKPI::clearMsgsKpi()
 {
-	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent(omnibus_handler->getSourceChannel());
+	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
-	abonent->clear_msg_list(OMNIBUSModuleDevice::R732_RESP);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::R732_RESP_DATA);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::SCHBK);
-}
-QVariantList OmnibusKPI::readSubaddrKPI(int subaddr)
-{
-	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent(omnibus_handler->getSourceChannel());
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-	boost::shared_ptr<Reciever> rec = omnibus_handler->getDefaultListener<Reciever>(subaddr);
-	boost::shared_ptr<KPIMonitor> ver = omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP);
-	rec->clear_counter();
-	abonent->read_data(subaddr);
-	
-	op_result = ver->form_error(rec->get_data(), rec->data_crc());
-	if(ver->has_error())
-		throw std::exception(op_result.toStdString().c_str());
 
-	return rec->get_data();
+	auto rec = (**omnibus_handler)->getDefaultListener<BaseReciever>(OMNIBUSModule::R732_RESP_DATA);
+	abonent->setBlockingListener(OMNIBUSModule::R732_RESP_DATA, rec, rec->getTimeout());
+
+	auto ver = (**omnibus_handler)->getDefaultListener<KPIVerifyer>(OMNIBUSModule::R732_RESP);
+	abonent->setBlockingListener(OMNIBUSModule::R732_RESP, ver, ver->getTimeout());
+
+	abonent->reset_listeners();
 }
 bool OmnibusKPI::waitKPI(int timeout)
 {
-	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent(omnibus_handler->getSourceChannel());
+	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	boost::shared_ptr<KPIMonitor> kpi_mon = omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP);
-	kpi_mon->clearKPIReceived();
-	time_ended = false;
-	reset_kpi();
-	kpi_mon->reset_kpi();
-	QTimer KPI_timeout;
-	connect(&KPI_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));//todo передавать время ожидания ответа
-	KPI_timeout.start(timeout);
-	
-	while(!kpi_mon->get_ended())
-	{
-		if (abonent->read_data(OMNIBUSModuleDevice::R732_RESP))
-		{	
-			if(kpi_mon->getKPIReceived()&&kpi_mon->data_expected())
-			{
-				kpi = readSubaddrKPI(OMNIBUSModuleDevice::R732_RESP_DATA);
-			}
-			if(kpi_mon->getPUPSReceived())
-			{
-				pups = kpi_mon->get_pups();
-			}
-		}
-		QApplication::processEvents();
+	omnibus_handler->Listen(abonent, boost::shared_ptr<BaseSaver>(new KPI_MKOReader(this)));
 
-		if(time_ended)
-		{
-			break;
-		}
-	}
-	KPI_timeout.stop();
-	bool success_flag = kpi_mon->getPUPSReceived()||kpi_mon->getKPIReceived()||kpi_mon->err_list.isEmpty();
-	for (int i = 0; i<kpi_mon->err_list.count(); i++)
-		SSignalClass::Instance().toProtocol(kpi_mon->err_list.at(i));
-	if (!kpi_mon->getPUPSReceived())
-		throw std::exception("ПУПС не получен");
-	return success_flag;
-
-}
-
-bool OmnibusKPI::getKPIReceived()
-{
-	return omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->getKPIReceived();
-}
-void OmnibusKPI::clearKPIReceived()
-{
-	omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->clearKPIReceived();
-}
-int OmnibusKPI::getPUPS()
-{
-	return pups;
-}
-void OmnibusKPI::setPUPS(int _pups)
-{	
-	pups = _pups;
-}
-void OmnibusKPI::setSCHBK(int _schbk)
-{	
-	schbk = _schbk;
-}
-int OmnibusKPI::getSCHBK()
-{
-	return schbk;
-}
-QVariantList OmnibusKPI::getKPI()
-{
-	return kpi;
-}
-void OmnibusKPI::setKPI(QVariantList _kpi)
-{
-	kpi = _kpi;
-}
-bool OmnibusKPI::getPUPSReceived()
-{
-	return omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->getPUPSReceived();
-}
-
-bool OmnibusKPI::getSCHBKReceived()
-{
-	return omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->getSCHBKReceived();
-}
-void OmnibusKPI::clearPUPSReceived()
-{
-	omnibus_handler->getDefaultListener<KPIMonitor>(OMNIBUSModuleDevice::R732_RESP)->clearPUPSReceived();
-}
-void OmnibusKPI::reset_kpi()
-{	
-	pups = 0xFF;
-	kpi.clear();
-	pups_flag = false;
-	kpi_received = false;
+	return false;
 }

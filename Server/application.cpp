@@ -4,16 +4,6 @@
 #include <QDialog>
 #pragma warning (pop)
 
-///Функтор для поиска в map-е киаков
-class kiak_find : public std::binary_function<std::pair<int, KIAK_COMMAND_PARAMS>, QString, bool>
-{
-public:
-	bool operator()(const std::pair<int, KIAK_COMMAND_PARAMS>& itr, const QString& imya) const
-	{	
-		return QString(itr.second.get<0>().c_str()) == imya;
-	}	
-};
-
 QStringList MApplication::client_addresses = QStringList();
 
 int MApplication::get_num_by_name(QString com_name)
@@ -25,7 +15,8 @@ int MApplication::get_num_by_name(QString com_name)
 		return com_name.toInt();
 	else
 	{
-		KIAK_COMMANDS::iterator itr = std::find_if(kiak_commands.begin(), kiak_commands.end(), std::bind2nd(kiak_find(), com_name));
+		KIAK_COMMANDS::iterator itr = std::find_if(kiak_commands.begin(), kiak_commands.end(), 
+			[&com_name](const KIAK_COMMANDS::value_type& val){return QString(val.second.get<0>().c_str()) == com_name;});
 		if (itr == kiak_commands.end())
 			return 0;
 		return itr->first;
@@ -79,41 +70,12 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-/*
-template <class Container>
-void QVariantListToQVariantMap(const QVariantList& m_list, Container* m_map)
-{
-	for (int i = 0; i < m_list.count(); ++i)
-	{
-		QVariantList& v_list = m_list.at(i).toList();
-		(*m_map)[typename Container::key_type>(v_list.at(0)).Convert()] = typename Container::mapped_type();
-
-		QVariantList& s_list = v_list.at(1).toList();
-		if(s_list.isEmpty())
-			 continue;
-		(*m_map)[VariantConverter<typename Container::key_type>(v_list.at(0)).Convert()] = s_list;
-	}
-
-/*
-	for (int i = 0; i < m_list.count(); ++i)
-	{
-		QVariantList& v_list = m_list.at(i).toList();
-		(*m_map)[v_list.at(0)] = QVariantList();
-
-		QVariantList& s_list = v_list.at(1).toList();
-		if(s_list.isEmpty())
-			 continue;
-		(*m_map)[v_list.at(0)] = s_list;
-	}
-* /
-}
-*/
-
 MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ")
 {
  	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
@@ -155,7 +117,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 #endif
-		addModule<KPRDModule>(false);
+		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
@@ -260,13 +222,12 @@ bool MApplication::connect_to_monitor()
 		toLog("Соединение с монитором МКО успешно установленно");
 		toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 		signalObj = &SSignalClass::Instance();
-	
-		QObject::connect(omni.get_Monitor(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
-		QObject::connect(omni.get_Monitor(), SIGNAL(toLogList(QVariantList)), signalObj, SIGNAL(toLogsList(QVariantList)));
-		QObject::connect(omni.get_Monitor(), SIGNAL(gotSmthng(int)), &omni, SLOT(dataReceivedSlot(int)));
-		connect(this, SIGNAL(timeStamp(QString&)), omni.get_Monitor(), SLOT(timeStamp(QString&)));
-	}
 
+		QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				signalObj,			SIGNAL(toLogs(QString)));
+		QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	signalObj,			SIGNAL(toLogsList(QVariantList)));
+		QObject::connect(omni.get_Monitor(),	SIGNAL(gotSmthng(int,int,QString&)),&omni,				SLOT(dataReceivedSlot(int, int,QString&)), Qt::DirectConnection);
+		QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
+	}
 	return true;
 }
 void MApplication::TestModules(QVariantList modules)

@@ -49,9 +49,13 @@ private:
 	QMap<QString, KPI_SYNC_CODE> kpi_sync_code;
 	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
 
-	OmnibusKPI omnibusKPI;
+	boost::shared_ptr<OmnibusKPI> omnibusKPI;
 	unsigned int schbk;
 public:
+	void setTransport(OMNIBUSModule* omni)
+	{
+		omnibusKPI = boost::shared_ptr<OmnibusKPI>(new OmnibusKPI(omni));
+	}
 	KPI_SYNC_CODE getKPI_SYNC_code(const QString& SOM) const
 	{
 		QMap<QString, KPI_SYNC_CODE>::const_iterator itr = kpi_sync_code.constFind(SOM);

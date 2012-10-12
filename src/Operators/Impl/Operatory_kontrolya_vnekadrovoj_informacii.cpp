@@ -10,7 +10,7 @@ class OKFormer
 {
 	typedef QMap<int/*Подадр*/, QPair<int/*макс слово*/, QVariantList/*Полученный ответ*/> > SUBADR_DESC;
 	typedef QMap<int/*Адр*/,  SUBADR_DESC> ADR_DESC;
-	typedef QVector<const OKDesc const*> OKS_TABLE;
+	typedef QVector<const OKDesc *> OKS_TABLE;
 
 public:
 	//Сгруппировать сигналы
@@ -24,7 +24,7 @@ public:
 			oks.push_back(desc);
 		}
 	}
-	void GetOKData(MApplication* mapp, const OMNIBUSModuleDevice& dev_mko)
+	void GetOKData(MApplication* mapp, const OMNIBUSModule& dev_mko)
 	{
 		//Получаем данные для всех групп ОК
 		ADR_DESC::const_iterator adrs = groups.constBegin();
@@ -38,7 +38,7 @@ public:
 					throw std::exception("Ошибка чтения ОК");
 
 				//Дождаться прихода ответа
-				groups[adrs.key()][sadrs.key()].second = dev_mko.Data_Received();
+				groups[adrs.key()][sadrs.key()].second = (*dev_mko)->Data_Received();
 			}
 		}
 	}
@@ -157,7 +157,7 @@ int MApplication::CHTENIE_OK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER
 		OKFormer frm;
 
 		frm.FormGroupQuery(NOMER1);
-		frm.GetOKData(this, *(*tmp_handler));
+		frm.GetOKData(this, tmp_handler);
 		frm.FormResultVector(&IMYA_MASSIVA);
 	}
 	catch(std::exception& err)
@@ -193,7 +193,7 @@ QVariantList MApplication::getOKKData(const QVariantList& NOMER1)
 	//Проверка на допустимость номеров ОК
 	OKController::checkOKNumsValid(NOMER1);
 	//Передача ТПО номеров ОК
-	omnibus_handler.SendDir(QList<QVariant>() << OMNIBUSModuleDevice::READ_OK, NOMER1, 2000);
+	omnibus_handler.send_directive("READ_OK", QList<QVariant>() << NOMER1);
 			
 	return (*omnibus_handler)->Data_Received();
 }
@@ -243,7 +243,7 @@ int MApplication::CHTENIE_OKK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOME
 		OKFormer frm;
 
 		frm.FormGroupQuery(NOMER1);
-		frm.GetOKData(this, *(*tmp_handler));
+		frm.GetOKData(this, tmp_handler);
 		
 		frm.FormOKK(IMYA_MASSIVA);
 	}
@@ -271,7 +271,7 @@ int MApplication::KONTROL_OKK_impl(QVariantList NOM1_ZNACH1)//+
 
 		OKFormer frm;
 		frm.FormGroupQuery(keys);
-		frm.GetOKData(this, *(*tmp_handler));
+		frm.GetOKData(this, tmp_handler);
 
 		if(!frm.checkOKK(vals))
 			res = LOGIC_ERROR;
@@ -357,7 +357,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 
 		USTANOVIT_OBMEN_MKO(1);
 
-		tpo_flag = (*tmp_handler)->hasTPOConnected();
+		tpo_flag = tmp_handler.hasTPOConnected();
 		
 		int znach = LIN == "основная" ? 0x504D : 0x504E; //запуск АЦП??
 		QVariantList sdn;
@@ -416,11 +416,11 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 int MApplication::CHTENIE_OKA_MBK07_impl()
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	bool tpo_flag = (*omni)->hasTPOConnected();
+	bool tpo_flag = omni.hasTPOConnected();
 	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
 
 	int osVal = get_OS();
-	if (osVal & 0xFEFF != 3800)
+	if ((osVal & 0xFEFF) != 3800)
 		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
 
 	QVariantList reply = QueryMKOBuf();
@@ -437,11 +437,11 @@ int MApplication::CHTENIE_OKA_MBK07_impl()
 int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	bool tpo_flag = (*omni)->hasTPOConnected();
+	bool tpo_flag = omni.hasTPOConnected();
 	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
 
 	int osVal = get_OS();
-	if (osVal & 0xFEFF != 3800)
+	if ((osVal & 0xFEFF) != 3800)
 		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
 
 	QVariantList reply = QueryMKOBuf();
@@ -470,7 +470,7 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 
 	// Расчёт цены деления
 	const double MAX_OKA = 5.004, MIN_OKA = 0.504;
-	static double measurementTick = MAX_OKA / static_cast<double>(1 << 12 - 1);
+	static double measurementTick = MAX_OKA / static_cast<double>((1 << 12) - 1);
 
 	double Pow_FSMU = reply_w0 * measurementTick, Pow_FSVU = reply_w1 * measurementTick;
 
@@ -498,12 +498,12 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 	try
 	{
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*omni)->hasTPOConnected();
+		bool tpo_flag = omni.hasTPOConnected();
 		omni.ExecuteFromList("ОКБЭЧ-05", QVariantList(), tpo_flag);
 
 		Sleep(100); //todo FIXME
 		int osVal = get_OS();
-		if (osVal & 0xFEFF != 0x2800)
+		if ((osVal & 0xFEFF) != 0x2800)
 			LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА БЭЧ", LOGIC_ERROR);
 
 		QVariantList reply = QueryMKOBuf();
@@ -576,7 +576,7 @@ bool MApplication::check_kiak_words(int nom, int mask)
 	try
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*tmp_handler)->hasTPOConnected();
+		bool tpo_flag = tmp_handler.hasTPOConnected();
 		KIAK_COMMANDS::iterator itr = kiak_commands.find(nom);
 		if (itr == kiak_commands.end())
 		{
@@ -592,7 +592,7 @@ bool MApplication::check_kiak_words(int nom, int mask)
 		}
 
 		QVariantList sd = (*tmp_handler)->Data_Received();
-		for (int i =0; i<tmp_vect.size(); i++)
+		for (size_t i =0; i<tmp_vect.size(); i++)
 		{
 			if(sd.at(2*i).toInt() != sd.at(2*i+1).toInt())
 			{
@@ -627,13 +627,14 @@ int MApplication::KONTROL_KIAK_impl(QString IMYA)
 	}
 	catch(std::exception& err)
 	{
+		toProtocol(err.what());
 		if (!ask_user("ЦБК включен?"))
 			return LOGIC_ERROR;
 	}
 	try
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*tmp_handler)->hasTPOConnected();
+		bool tpo_flag = tmp_handler.hasTPOConnected();
 		if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
 		{
 			toProtocol(tr("Выполнение невозможно. МКПА - КШ"));
@@ -664,13 +665,14 @@ int MApplication::KONTROL_KIAK_NEP_impl(QString IMYA)
 	}
 	catch(std::exception& err)
 	{
+		toProtocol(err.what());
 		if (!ask_user("ЦБК включен?"))
 			return LOGIC_ERROR;
 	}
 	try
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
-		bool tpo_flag = (*tmp_handler)->hasTPOConnected();
+		bool tpo_flag = tmp_handler.hasTPOConnected();
 		if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
 		{
 			toProtocol(tr("Выполнение невозможно. МКПА - КШ"));
@@ -1247,7 +1249,7 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 		return LOGIC_ERROR;
 	};
 
-	(*getModuleReference<OMNIBUSModule>())->waitIRQ(0, (T+1) * 1000);
+	getModuleReference<OMNIBUSModule>().waitIRQ(0, (T+1) * 1000);
 
 	if (SUCCESS != RAZRESHIT_PRERYV(intSet2))
 	{
@@ -1265,13 +1267,15 @@ int MApplication::KONTROL_ZAPROS0_impl(int T)
 		toProtocol("Неверный диапазон Т");
 		return ARGUMENT_ERROR;
 	}
-	OmnibusASN omnibus_ASN;
+	
 
 	auto& omni_handler = getModuleReference<OMNIBUSModule>();
 	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << 0x0A0A);
-	bool res = omnibus_ASN.waitASN(T*1000);
-	toProtocol(omnibus_ASN.get_string());
-	return res ? SUCCESS : LOGIC_ERROR;
+
+	OmnibusASN omnibus_ASN(omni_handler);
+	omnibus_ASN.waitASN(T*1000);
+	
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_ZAPROS5_impl(int T)

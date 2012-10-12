@@ -11,14 +11,57 @@
 
 #include "defines.h"
 
+#include <QList>
+#include <QVariant>
+
 class OMNIBUS_INTERFACE;
 
-class Listener
+template<class RESULT_SAVER>
+class Base_Listener
 {
 public:
-	virtual ~Listener(){}
-	virtual void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words) = 0;
+	typedef RESULT_SAVER SAVER;
+
+	explicit Base_Listener(int time_out) : isBlocker_flag(false), timeout(time_out){}
+
+	virtual ~Base_Listener(){}
+	
+	virtual bool Commit(bool timed_out, SAVER& sav) = 0;
+	virtual void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words) throw() = 0;
+	virtual bool clearAll() = 0;
+	
+	bool isBlocker()
+	{
+		return isBlocker_flag;
+	}
+
+	void setBlocker()
+	{
+		isBlocker_flag = true;
+	}
+
+	void resetBlocker()
+	{
+		isBlocker_flag = false;
+	}
+
+	int getTimeout()
+	{
+		return timeout;
+	}
+	
+	void setTimeOut(int time_out)
+	{
+		timeout = time_out;
+	}
+
+private:
+	bool isBlocker_flag;
+	int timeout;
 };
+
+class BaseSaver;
+typedef Base_Listener<BaseSaver> Listener;
 
 class OMNI_AB_Error : public std::exception
 {
@@ -41,17 +84,38 @@ protected:
 public:
 	~OMNI_Abonent();
 
+	int get_next_wait_time()
+	{
+		auto res = std::find_if(blocking_listeners.begin(), blocking_listeners.end(), [](const LISTENERS_LIST::value_type& val){return val->isBlocker();});
+		return res == blocking_listeners.end() ? 3000 : (*res)->getTimeout();//todo убрать в настройки 3000
+	};
+
 	bool send_data(int sub_addr, int word_count, unsigned short* WORDS);
 	bool send_data_async(int sub_addr, int word_count, unsigned short* words);
 
 	void clear_msg_list(int sub_addr);
+	
+	void FormListenersData(bool timed_out, Listener::SAVER& sav)
+	{
+		blocking_listeners.erase(
+			std::remove_if(blocking_listeners.begin(), blocking_listeners.end(), [&timed_out, &sav](LISTENERS_LIST::value_type& val)
+			{
+				return val->Commit(timed_out, sav);
+			}), 
+			blocking_listeners.end());
+	}
 
 	bool read_data(int sub_addr);
 	bool read_data(const ADDRESS_LIST& sub_addr);
 	bool read_data();
+	bool hasBlockingListeners();
 
 	void add_listener(int sub_addr, boost::shared_ptr<Listener>);
+	void setBlockingListener(int sub_adr, const boost::shared_ptr<Listener>& active_listener, int timeout = 3000);
 	void clear_listeners(int sub_addr);
+	void clearBlockingListeners();
+	void reset_listeners();
+	void removeLastActiveListener(int sub_adr);
 	CHANNELS get_channel() const
 	{
 		return cur_channel;
@@ -69,8 +133,10 @@ public:
 		///todo Узнать что произошло с сообщением
 		while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
 	}
-	unsigned short getAmplitude();
-	void setAmplitude(unsigned short ampl);
+	bool has_listeners(int sub_addr)
+	{
+		return listeners.find(sub_addr) != listeners.end();
+	}
 protected:
 	int read_data_async(int sub_addr, int max_word_count, unsigned short* words, MSGADDR* RTMsg);
 	bool send_data_async(int sub_addr, int word_count, unsigned short* WORDS, MSGADDR* f2msg);
@@ -82,7 +148,7 @@ private:
 	int address;
 	HCORE cur_core;
 	LISTENERS_BIND listeners;
-
+	LISTENERS_LIST blocking_listeners;
 	mutable int BUS;
 
 	static const int max_send_words = 32;

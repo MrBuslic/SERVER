@@ -44,96 +44,34 @@ signals:
 	 */
 	void toLog(QString message);
 	void toLogList(QVariantList message_list);
-	void gotSmthng(int subaddr);
+	void gotSmthng(int chan, int subaddr, QString&);
 private:
-	bool time_ended;
+	Mko_Monitor& mko_monitor;
 public slots:
-	void set_awaited_subadresses(QVariantList subadr_list)
+	void gotSmthngSlot(int chan, int subaddr)
 	{
-		QList<int> tmp_list;
-		for (int i =0; i<subadr_list.count(); i++)
-			tmp_list << subadr_list[i].toInt();
-		SMko_Monitor::Instance().awaited_subadresses = tmp_list;
-		SMko_Monitor::Instance().setTpoAwaitFlag(true);
-	}
-	void clear_awaited_subadresses()
-	{
-		SMko_Monitor::Instance().setTpoAwaitFlag(false);
-		SMko_Monitor::Instance().awaited_subadresses.clear();
+		QString tmp = "";
+		emit gotSmthng(chan, subaddr, tmp);
+		if(!tmp.isEmpty())
+			emit toLog(tmp);
 	}
 	void timeStamp(QString& tim_str)
 	{
-		tim_str = SMko_Monitor::Instance().timeStamp();
+		tim_str = mko_monitor.timeStamp();
 	}
-	void set_awaited_msg_cwd(int chan, int cwd)
+	void set_awaited_msg(int chan)
 	{
-		OMNI_msg& tmp_msg = SMko_Monitor::Instance().awaited_msg;
-		tmp_msg.chan = chan;
-		tmp_msg.cwd = cwd;
-		tmp_msg.swd = 0xFF;
-		SMko_Monitor::Instance().awaited_addr = tmp_msg.get_addr();
-		SMko_Monitor::Instance().setRetrievedFlag(false);
-	}
-	void set_awaited_msg(int chan, int addr)
-	{
-		OMNI_msg& tmp_msg = SMko_Monitor::Instance().awaited_msg;
+		OMNI_msg& tmp_msg = mko_monitor.awaited_msg;
 		tmp_msg.chan = chan;
 		tmp_msg.cwd = 0;
 		tmp_msg.swd = 0xFF;
-		SMko_Monitor::Instance().awaited_addr = addr;
-		SMko_Monitor::Instance().setRetrievedFlag(false);
-	}
-	void timer_timeout()
-	{
-		time_ended = true;
-	}
-	int retrieve_awaited()
-	{
-		time_ended = false;
-		QTimer* resp_timeout = new QTimer;
-		resp_timeout->start(500);
-		connect(resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-		while(!SMko_Monitor::Instance().getRetrievedFlag())
-		{
-			QApplication::processEvents();
-			if(time_ended)
-			{
-				break;
-			}
-		}
-
-		resp_timeout->stop();
-		SMko_Monitor::Instance().setRetrievedFlag(true);
-		return SMko_Monitor::Instance().getAwaitedMsg().swd; 
-	}
-	void want_to_get()
-	{
-		OMNI_msg& tmp_msg = SMko_Monitor::Instance().get_msg;
-		tmp_msg.chan = 0;
-		tmp_msg.cwd = 0;
-		tmp_msg.swd = 0xFF;
-		SMko_Monitor::Instance().setWaitFlag(false);
+		mko_monitor.setRetrievedFlag(false);
 	}
 	int retrieve(int& cwd)
 	{
-		time_ended = false;
-		QTimer* resp_timeout = new QTimer;
-		resp_timeout->start(500);
-		connect(resp_timeout, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-		while(!SMko_Monitor::Instance().getWaitFlag())
-		{
-			QApplication::processEvents();
-			if(time_ended)
-			{
-				break;
-			}
-		}
-
-		resp_timeout->stop();
-		SMko_Monitor::Instance().setWaitFlag(true);
-		cwd = SMko_Monitor::Instance().getGetMsg().cwd; 
-		return SMko_Monitor::Instance().getGetMsg().swd; 
+		mko_monitor.setRetrievedFlag(true);
+		cwd =  mko_monitor.getAwaitedMsg().cwd;
+		return mko_monitor.getAwaitedMsg().swd; 
 	}
-
 };
 #endif

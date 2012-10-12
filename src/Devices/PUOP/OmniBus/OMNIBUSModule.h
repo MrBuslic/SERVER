@@ -9,42 +9,37 @@
 
 class HWModule;
 class MApplication;
-
-class protocol_listener: public QObject, public Listener
-{
-	Q_OBJECT
-public:
-	virtual ~protocol_listener(){}
-	virtual void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words);
-signals:
-	void toProtocol(QString message);
-};
+class BaseSender;
 
 enum DIRECTIVE_CODES
 {
-	PRERYV = 0x01,
-	VKL_MBK02 = 0x07,
-	VKL_14P732 = 0x08,
-	VKL_MBK04 = 0x09,
-	VKL_BECH = 0x0A,
-	VKL_14P733 = 0x0B,
-	VKL_MBK07 = 0x0C,
-	VKL_LKA05 = 0x0D,
-	VKL_ASN = 0x0F,
-	VKL_AFS = 0x10,
-	SEND_MKO = 0x2D,
-	VKL_VM1 = 0x23,
-	VKL_VM2 = 0x24,
-	VKL_VM3 = 0x25,
-	VKL_VM4 = 0x26,
-	VYKL_VM1 = 0x27,
-	VYKL_VM2 = 0x28,
-	VYKL_VM3 = 0x29,
-	VYKL_VM4 = 0x2A,
-	MKO_VED_0 = 0x2B,
-	MKO_VED_1 = 0x2C,
-	ZAPROS_0 = 0x38,
-	CBK_RECONFIG = 0xFE
+	PRERYV			= 0x01,
+	WRITE_AB		= 0x03,
+	READ_AB			= 0x04,
+	VKL_MBK02		= 0x07,
+	VKL_14P732		= 0x08,
+	VKL_MBK04		= 0x09,
+	VKL_BECH		= 0x0A,
+	VKL_14P733		= 0x0B,
+	VKL_MBK07		= 0x0C,
+	VKL_LKA05		= 0x0D,
+	VKL_ASN			= 0x0F,
+	VKL_AFS			= 0x10,
+	BTPO_TEST		= 0x17,
+	SEND_MKO		= 0x2D,
+	VKL_VM1			= 0x23,
+	VKL_VM2			= 0x24,
+	VKL_VM3			= 0x25,
+	VKL_VM4			= 0x26,
+	VYKL_VM1		= 0x27,
+	VYKL_VM2		= 0x28,
+	VYKL_VM3		= 0x29,
+	VYKL_VM4		= 0x2A,
+	MKO_VED_0		= 0x2B,
+	MKO_VED_1		= 0x2C,
+	READ_OK			= 0x30,
+	ZAPROS_0		= 0x38,
+	CBK_RECONFIG	= 0xFE
 };
 
 class OMNIBUSModule : public QObject, public Dereferencer<OMNIBUSModuleDevice>
@@ -67,53 +62,58 @@ private:
 	void ExecuteCmd(F func, int A, bool tpo);
 	void Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_);
 	void SendDirImpl(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout);
-	
+	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
+	bool TransferCommand(boost::shared_ptr<BaseSender> sender, boost::shared_ptr<BaseSaver> rec, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[]);
+	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
+
 	friend struct Loki::CreateUsingNew<OMNIBUSModule>;
 
 private:
 	OMNI_COMMAND commands;
 	TPO_COMMAND tpo_commands;
 	bool waiting_messages;
-	QString op_result;
-	QTimer wait_timer;
-	bool time_ended;
+	int tmp_cwd;
 	CBK_DIRECTIVE directives;
-	CHANNELS outChannel;
 	commonLib::MonAppl monitor;
-	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
-	bool TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time = 3000);
-	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
 	HANDLE dataReceivedMutex;
-	boost::shared_ptr<Verifyer> verifyer(OMNIBUSModuleDevice::PORTS _port)
-	{
-		return (**this)->getDefaultListener<Verifyer>(_port);
-	}
 public slots:
-	void dataReceivedSlot(int subaddr);
-	void on_timer_timeout()
-	{
-		time_ended = true;
-	}
+	void dataReceivedSlot(int chan, int subaddr,QString& err_msg);
 public:
+	enum PORTS
+	{
+		COMMAND_OUT = 1,
+		COMMAND_PARAMS = 2,
+		DYN_STOP = 4,
+		DYN_DATA = 5,
+		R732_RESP = 6,
+		R732_RESP_DATA = 7,
+		SCHBK = 8,
+		RESPONSE = 16,
+		RESPONSE_DATA = 17
+	};
+
+	static const CHANNELS def_channel = CHANNEL_2;
+
+public:
+	void Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> rec);
+
 	static QString getNamePrefix()
 	{
 		return "OmniBusBox";
 	}
-	bool wait_event(int wait_time);
+
+	bool wait_event(int wait_time, const LARGE_INTEGER& st);
+	bool hasTPOConnected(CHANNELS chan = def_channel) const;
+	
 	const commonLib::MonAppl* get_Monitor() const
 	{
 		return &monitor;
 	}
 
-	void set_waiting_messages(bool _flag)
-	{
-		waiting_messages = _flag;
-	}
-	bool get_waiting_messages()
-	{
-		return waiting_messages;
-	}
 	void RenewDevices();
+	OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
+	OMNI_Abonent* addDefaultAbonent(CHANNELS chan = def_channel);
+
 	bool selfTest(const QString& device);
 	/*!
 	 * \brief Подключение к монитору шины
@@ -168,6 +168,11 @@ public:
 	bool ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN_);
 	///Выдача команды Ф4 через ТПО
 	bool F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
+	void ForceTPOAbonent(CHANNELS chan);
+
+	void waitSPO(CHANNELS chan = def_channel);
+	bool wait_for_messages(int sub_addr, int wait_time, int _code);
+	bool waitIRQ(int n, int timeout = 3000);
 #ifdef TEST_ENV
 	static bool selfTest_res;
 	static bool send_command_res;

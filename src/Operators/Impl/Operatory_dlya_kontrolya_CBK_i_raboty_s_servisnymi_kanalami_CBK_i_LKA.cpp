@@ -143,7 +143,7 @@ int MApplication::ZHDAT_SOOBSHHENIE_CBK_impl(int KOD, QString INFO, int PADR, in
 	try
 	{
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		res = (*tmp_handler)->wait_for_messages(PADR, SKOLKO, false, KOD);
+		res = tmp_handler.wait_for_messages(PADR, SKOLKO, KOD);
 	}
 	catch(std::exception& err)
 	{
@@ -162,16 +162,13 @@ int MApplication::POLUCHIT_KONFIG_CBK_impl()
 int MApplication::REKONFIG_CBK_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	bool tmp_flag = tmp_handler.get_waiting_messages();
 	try
 	{
-		tmp_handler.set_waiting_messages(false);
-		tmp_handler.SendDir(QVariantList() << 0x00FE, QVariantList(), 5000);
-		tmp_handler.set_waiting_messages(tmp_flag);
+		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+		tmp_handler.SendDir(QVariantList() << CBK_RECONFIG, QVariantList(), 5000);
 	}
 	catch(std::exception& err)
 	{
-		tmp_handler.set_waiting_messages(tmp_flag);
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}

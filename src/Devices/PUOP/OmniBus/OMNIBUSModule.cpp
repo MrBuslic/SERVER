@@ -3,52 +3,128 @@
 #include "OMNIBUSModule.h"
 #include "table.h"
 
+#include "MKPA_MKOSender.hpp"
+#include "IRQListener.hpp"
+#include "DYNListener.hpp"
+
 #pragma warning (push, 0) 
 #include <QApplication>
 #include <QSettings>
 #pragma warning (pop)
 
+#include <bitset>
 #include <exception>
 #include <boost\bind.hpp>
-void OMNIBUSModule::dataReceivedSlot(int subaddr)
+
+BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
+																				(SPO_START,			QTextCodec::codecForName("UTF-8")->toUnicode("Передано управление ТПП"))
+																				(CBK_POST,			QTextCodec::codecForName("UTF-8")->toUnicode("Передача результатов выполнения тестов БТПО"))
+																				(CBK_PDO,			QTextCodec::codecForName("UTF-8")->toUnicode("Выполняется программа динамического останова"))
+																				(CBK_CONFIG,		QTextCodec::codecForName("UTF-8")->toUnicode("Конфигурация ЦБК"))
+																				(SCHBK_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка записи СЧБК"))
+																				(CMD_UNDEFINED,		QTextCodec::codecForName("UTF-8")->toUnicode("Несуществующая директива"))
+																				(CMD_DONE_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибки ОПО при запуске теста"))
+																				(CMD_PARAM_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка в параметрах директивы"))
+																				(CMD_CRC_ERROR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка контрольной суммы команды"))
+																				(DATA_CRC_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка контрольной суммы данных"))
+																				(MKO_INT_ERROR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка при связи по МКО, внутренние ошибки ОПО"))
+																				(MKO_NO_OS_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка при связи по МКО, нет ответного слова"))
+																				(MKO_LINK_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка при связи по МКО, нет связи с устройством"))
+																				(MKO_DATA_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка при связи по МКО, нет слов данных"))
+																				(MKO_DEVICE_BUSY,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка при связи по МКО, устройство занято"))
+																				(INTERNAL_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка во внутренних данных (таблицы, ets))"))
+																				(MISS_OK_NUMBER,	QTextCodec::codecForName("UTF-8")->toUnicode("Данный номер ОК не найден в таблицах СПО"))
+																				(CMD_DONE,			QTextCodec::codecForName("UTF-8")->toUnicode("Команда выполнена успешно"))
+																				(OU_WR_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка записи в абонент"))
+																				(OU_RD_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка чтения абонента"))
+																				(RAM_WR_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка при выполнении записи в ОЗУ ЦБК"))
+																				(RAM_DATA,			QTextCodec::codecForName("UTF-8")->toUnicode("Выдача запрошенной информации ОЗУ ЦБК"))
+																				(MBK02_ERROR,		QTextCodec::codecForName("UTF-8")->toUnicode("Нет выключения МБК02"))
+																				(MBK04_ERROR,		QTextCodec::codecForName("UTF-8")->toUnicode("Нет выключения МБК04"))
+																				(CONFIG_SET,		QTextCodec::codecForName("UTF-8")->toUnicode("Установлена заданная директивой конфигурация заданного устройства"))
+																				(TEST_DONE,			QTextCodec::codecForName("UTF-8")->toUnicode("Передача результатов тестирования, проведенного по директиве"))
+																				(VM_ERROR,			QTextCodec::codecForName("UTF-8")->toUnicode("Наличие ошибок функций ОПО при выполнении директив включения/выключения ВМ"))
+																				(MKO_CHNG,			QTextCodec::codecForName("UTF-8")->toUnicode("Результат выполнения директив замены ведущего ВМ на МКО не соответствует ожидаемому"))
+																				(OS_MISS,			QTextCodec::codecForName("UTF-8")->toUnicode("При обмене с абонентом отсутствует ответное слово"))
+																				(BUP_OFF_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("БУП-Е проводит обмен по МКО1 после выполнения его выключения"))
+																				(MBK02_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц МБК02"))
+																				(R732_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц 14Р732"))
+																				(ASN_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц АСН"))
+																				(BECH_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц БЭЧ"))
+																				(R733_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц 14Р733"))
+																				(MBK07_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц МБК07"))
+																				(BUP_OK,			QTextCodec::codecForName("UTF-8")->toUnicode("Проведено включение/выключение резервируемых единиц БУП-Е"))
+																				(REQUEST_FINIK,		QTextCodec::codecForName("UTF-8")->toUnicode("Наличие запроса на обслуживание от формирователя импульса начала кадра БЭЧ-Е"))
+																				(REQUEST_FHV,		QTextCodec::codecForName("UTF-8")->toUnicode("Наличие запроса на обслуживание от формирователя шкалы времени БЭЧ-Е"))
+																				(VM_ON_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка включения ВМ"))
+																				(VM_OFF_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка выключения ВМ"))
+																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
+
+void OMNIBUSModule::dataReceivedSlot(int chan, int subaddr, QString& err_msg)
 {
+	OMNI_Abonent* abonent = getDefaultAbonent(static_cast<CHANNELS>(chan));
+	if(!abonent)
+		return;
+
+	try
+	{
+		for(int i = 0; i < 2; ++i)
+		{
+			if(abonent->has_listeners(subaddr) && abonent->read_data(subaddr))
+				break;
+			Sleep(100);
+		}
+	}
+	catch(std::exception& err)
+	{
+		SSignalClass::Instance().toProtocol(err.what());
+	}
+	catch(...)
+	{
+		SSignalClass::Instance().toProtocol("Неизвестная ошибка в обработчике сигнала от монитора");
+	}
+
 	SetEvent(dataReceivedMutex);
 }
 
-OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NULL))
+OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NULL)), tmp_cwd(-1)
 {
 	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
 	commands["ЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonent;
 	commands["Ф4"]			  = &OMNIBUSModuleDevice::F4Command;
 
-	tpo_commands["АБЗАПАБ"]		  = &OMNIBUSModule::WriteToAbonentAsAbonent;
-	tpo_commands["АБЧТАБ"]		  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
-	tpo_commands["АБФ4"]		  = &OMNIBUSModule::F4CommandAsAbonent;
+	tpo_commands["АБЗАПАБ"]	  = &OMNIBUSModule::WriteToAbonentAsAbonent;
+	tpo_commands["АБЧТАБ"]	  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
+	tpo_commands["АБФ4"]	  = &OMNIBUSModule::F4CommandAsAbonent;
 
-	directives["PRERYV"]	 = DIRECTIVE_PAIR(PRERYV, 3000);
-	directives["VKL_MBK02"]  = DIRECTIVE_PAIR(VKL_MBK02, 15000);
-	directives["VKL_14P732"] = DIRECTIVE_PAIR(VKL_14P732, 120000);
-	directives["VKL_MBK04"]  = DIRECTIVE_PAIR(VKL_MBK04, 30000);
-	directives["VKL_BECH"]   = DIRECTIVE_PAIR(VKL_BECH, 10000);
-	directives["VKL_14P733"] = DIRECTIVE_PAIR(VKL_14P733, 120000);
-	directives["VKL_MBK07"]  = DIRECTIVE_PAIR(VKL_MBK07, 30000);
-	directives["VKL_LKA05"]  = DIRECTIVE_PAIR(VKL_LKA05, 30000);
-	directives["VKL_ASN"]	 = DIRECTIVE_PAIR(VKL_ASN, 40000);
-	directives["VKL_AFS"]	 = DIRECTIVE_PAIR(VKL_AFS, 30000);
-	directives["SEND_MKO"]	 = DIRECTIVE_PAIR(SEND_MKO, 30000);
-	directives["VKL_ВМ1"]	 = DIRECTIVE_PAIR(VKL_VM1, 30000);
-	directives["VKL_ВМ2"]	 = DIRECTIVE_PAIR(VKL_VM2, 30000);
-	directives["VKL_ВМ3"]	 = DIRECTIVE_PAIR(VKL_VM3, 30000);
-	directives["VKL_ВМ4"]	 = DIRECTIVE_PAIR(VKL_VM4, 30000);
-	directives["VYKL_ВМ1"]	 = DIRECTIVE_PAIR(VYKL_VM1, 30000);
-	directives["VYKL_ВМ2"]	 = DIRECTIVE_PAIR(VYKL_VM2, 30000);
-	directives["VYKL_ВМ3"]	 = DIRECTIVE_PAIR(VYKL_VM3, 30000);
-	directives["VYKL_ВМ4"]	 = DIRECTIVE_PAIR(VYKL_VM4, 30000);
-	directives["MKO_VED_0"]	 = DIRECTIVE_PAIR(MKO_VED_0, 30000);
-	directives["MKO_VED_1"]	 = DIRECTIVE_PAIR(MKO_VED_1, 30000);
-	directives["ZAPROS_0"]   = DIRECTIVE_PAIR(ZAPROS_0, 2000);
-	directives["CBK_RECONFIG"]	 = DIRECTIVE_PAIR(CBK_RECONFIG, 5000);
+	//todo Это все должно быть в настроечном файле
+	directives["PRERYV"]		= DIRECTIVE_PAIR(PRERYV,	   3000);
+	directives["VKL_MBK02"]		= DIRECTIVE_PAIR(VKL_MBK02,    15000);
+	directives["VKL_14P732"]	= DIRECTIVE_PAIR(VKL_14P732,   120000);
+	directives["VKL_MBK04"]		= DIRECTIVE_PAIR(VKL_MBK04,	   30000);
+	directives["VKL_BECH"]		= DIRECTIVE_PAIR(VKL_BECH,	   10000);
+	directives["VKL_14P733"]	= DIRECTIVE_PAIR(VKL_14P733,   120000);
+	directives["VKL_MBK07"]		= DIRECTIVE_PAIR(VKL_MBK07,	   30000);
+	directives["VKL_LKA05"]		= DIRECTIVE_PAIR(VKL_LKA05,    30000);
+	directives["VKL_ASN"]		= DIRECTIVE_PAIR(VKL_ASN,	   40000);
+	directives["VKL_AFS"]		= DIRECTIVE_PAIR(VKL_AFS,	   30000);
+	directives["SEND_MKO"]		= DIRECTIVE_PAIR(SEND_MKO,	   30000);
+	directives["VKL_ВМ1"]		= DIRECTIVE_PAIR(VKL_VM1,	   30000);
+	directives["VKL_ВМ2"]		= DIRECTIVE_PAIR(VKL_VM2,	   30000);
+	directives["VKL_ВМ3"]		= DIRECTIVE_PAIR(VKL_VM3,	   30000);
+	directives["VKL_ВМ4"]		= DIRECTIVE_PAIR(VKL_VM4,	   30000);
+	directives["VYKL_ВМ1"]		= DIRECTIVE_PAIR(VYKL_VM1,	   30000);
+	directives["VYKL_ВМ2"]		= DIRECTIVE_PAIR(VYKL_VM2,	   30000);
+	directives["VYKL_ВМ3"]		= DIRECTIVE_PAIR(VYKL_VM3,	   30000);
+	directives["VYKL_ВМ4"]		= DIRECTIVE_PAIR(VYKL_VM4,	   30000);
+	directives["MKO_VED_0"]		= DIRECTIVE_PAIR(MKO_VED_0,	   30000);
+	directives["MKO_VED_1"]		= DIRECTIVE_PAIR(MKO_VED_1,	   30000);
+	directives["ZAPROS_0"]		= DIRECTIVE_PAIR(ZAPROS_0,	   2000);
+	directives["CBK_RECONFIG"]	= DIRECTIVE_PAIR(CBK_RECONFIG, 60000);
+	directives["BTPO_TEST"]		= DIRECTIVE_PAIR(BTPO_TEST,    300000);
+	directives["READ_AB"]		= DIRECTIVE_PAIR(READ_AB,	   3000);
+	directives["WRITE_AB"]		= DIRECTIVE_PAIR(WRITE_AB,	   3000);
 
 	QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);
 	QStringList keys = timeout_settings.allKeys();
@@ -56,7 +132,6 @@ OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NUL
 		if (directives.find(keys.at(i))!=directives.end())
 			directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
 
-	connect(&wait_timer, SIGNAL(timeout()), this, SLOT(on_timer_timeout()));
 }
 
 void OMNIBUSModule::RenewDevices()
@@ -69,17 +144,8 @@ bool OMNIBUSModule::Init(const QString& param)
 	SErrorLog::Instance().writeln(param);
 	monitor.clear();
 	monitor.setControl(param);
-	if (monitor.isNull())
-	{
-		SErrorLog::Instance().writeln("no connect");
-	}
-	else
-	{
-		SErrorLog::Instance().writeln("yes connect");
-		int tmp;
-		monitor.retrieve(tmp);
-		SErrorLog::Instance().writeln(QString("num %1").arg(tmp));
-	}
+	SErrorLog::Instance().writeln(monitor.isNull() ? "no connect" : "yes connect");
+
 	return !monitor.isNull();
 }
 
@@ -91,9 +157,18 @@ bool OMNIBUSModule::selfTest(const QString& device)
 		return false;
 	try
 	{
-		(**this)->self_test();
+		bool _flag1 = (getDefaultAbonent(CHANNEL_1) != NULL);
+		bool _flag2 = (getDefaultAbonent(CHANNEL_2) != NULL);
+
+		res = (**this)->self_test();//todo Бывает ли false и что делать?
+
+		if (_flag1)
+			addDefaultAbonent(CHANNEL_1);
+		if (_flag2)
+			addDefaultAbonent(CHANNEL_2);
+		addDefaultAbonent(CHANNEL_2);
+
 		status.clear();
-		res = true;
 		err_msg = "OmniBusBox: протестирован успешно";
 	}
 	catch(OMNI_AB_Error& err)
@@ -112,13 +187,6 @@ bool OMNIBUSModule::selfTest(const QString& device)
 	return res;
 }
 
-void protocol_listener::receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
-{
-	QString tmp_str = QString("получено сообщение на МКО%1 адрес имитатора %2 подадрес %3. %4 слова").arg(chan).arg(addr).arg(subaddr).arg(word_count);
-	for (int i=0;i<word_count;i++)
-		tmp_str+= QString(" 0x%1").arg(words[i], 0, 16);
-	emit toProtocol(tmp_str);
-}
 void OMNIBUSModule::ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool tpo)
 {
 	/*SDN_ZNACHENIEN_ - <СДi, ЗНАЧ>*/
@@ -190,33 +258,38 @@ void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& k
 
 	DIRECTIVE_PAIR tmp_data = directives[IMYA];
 	int tmp_plus_timeout = 0;
+	
 	if (konf.count() > 1)
 		tmp_plus_timeout = konf.at(1).toInt();
-	if (IMYA == "ZAPROS_0")
+	
+	if (tmp_data.first == ZAPROS_0)
 		tmp_plus_timeout*=1000;
-	if (IMYA == "VKL_14P733")
+	
+	if (tmp_data.first == VKL_14P733)
 		tmp_plus_timeout = konf.at(2).toInt();
+	//16 и 17
+	//указать тайм аут
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 
-								 /*таймаут*/tmp_data.second+tmp_plus_timeout), 
+								 /*таймаут*/tmp_data.second + tmp_plus_timeout), 
 						/*адрес МКПА*/1, /*передавать через ТТПО*/true);
 }
 
 void OMNIBUSModule::BTPOTest(int type, int n_test)
 {
 	const int BTPO_TIMEOUT = 300000;
-	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
-								  QVariantList(), QVariantList() << OMNIBUSModuleDevice::BTPO_TEST << type << n_test, BTPO_TIMEOUT), 
+	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
+									QVariantList(), QVariantList() << directives["BTPO_TEST"].first << type << n_test, directives["BTPO_TEST"].second), 
 					   /*адрес МКПА*/1, /*передавать через ТТПО*/true);
 }
 
 void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 {
 	const int DEF_TIMEOUT = 3000;
-	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
-								 QVariantList() << OMNIBUSModuleDevice::SEND_CMD << cmd << ((**this)->getTargetChannel() | ((**this)->isOnReserveLine() << 1)), 
-								 SDN, DEF_TIMEOUT), 
+	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
+									QVariantList() << directives["SEND_MKO"].first << cmd << ((**this)->getTargetChannel() | ((**this)->isOnReserveLine() << 1)), 
+									SDN, directives["SEND_MKO"].second), 
 					   /*адрес МКПА*/1, /*передавать через ТТПО*/true);
 
 }
@@ -224,28 +297,20 @@ void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 template<typename F>
 void OMNIBUSModule::ExecuteCmd(F func, int A, bool tpo)//+
 {
-	if (tpo)//Выдать через ТПО
-	{
-		(**this)->setTargetChannel((**this)->getSourceChannel());//запоминание целевого канала для передачи его в ТПО
-		monitor.set_awaited_msg((int)(**this)->getSelectedChannel(), A);//задать монитору ожидание по выбранному каналу и заданному адресу
-	}
-	else
-		monitor.want_to_get();
+	tmp_cwd = -1;
+	monitor.set_awaited_msg((int)(**this)->getSelectedChannel());//задать монитору ожидание по выбранному каналу и заданному адресу
 
 	(**this)->set_exchange_flag(false);
 	func();
 	(**this)->set_exchange_flag(true);
 
-	if (tpo)
-		(**this)->set_os(monitor.retrieve_awaited() );
-	else
-	{
-		int cwd = 0;
-		(**this)->set_os( monitor.retrieve(cwd) );
-		if (cwd != (**this)->get_cwd() )
-			throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg((**this)->get_cwd(), 4, 16, QChar('0')).toLocal8Bit());
-	}
-
+	int cwd = 0;
+	(**this)->set_os( monitor.retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
+	
+	int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
+	if (cwd !=  rec_cwd && tmp_cwd != -1)
+		throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg((**this)->get_cwd(), 4, 16, QChar('0')).toLocal8Bit());
+	
 	if ((**this)->get_os() == SWD1553_BUSY)
 		throw std::exception("Абонент занят");
 
@@ -260,22 +325,27 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 	{
 		TPO_COMMAND::const_iterator cmd = tpo_commands.find(IMYA);
 		CHANNELS chan = (**this)->getSelectedChannel();
+		
 		if(cmd == tpo_commands.end())//если команда не найдена, то это скорее всего Ф4
 		{
 			F4_COMMAND f4_code;
 			tmp.remove(0,2);
 			cmd = tpo_commands.find("АБФ4");
 			chan = (**this)->getSourceChannel();
-
 			
 			if((**this)->f4_flag(tmp, f4_code))
-			{
 				P_A = f4_code;//получение кода команды
-			}
 			else
 				throw std::exception((QString("Команда %1 не найдена").arg(IMYA)).toLocal8Bit());
 		}
-		(this->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModuleDevice
+		OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+		if(!abonent)
+			throw std::exception("Не настроен режим ОУ МКПА");
+
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		(**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE));
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	(**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::RESPONSE_DATA));
+
+		(this->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModule
 	}
 	else
 	{
@@ -287,15 +357,12 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 			cmd = commands.find("Ф4");
 
 			if((**this)->f4_flag(tmp, f4_code))
-			{
 				P_A = f4_code;//получение кода команды
-			}
 			else
 				throw std::exception((QString("Команда %1 не найдена").arg(IMYA)).toLocal8Bit());
 		}
 	
 		((**this)->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModuleDevice
-
 	}
 }
 
@@ -314,158 +381,142 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	for (int i = 0; i < cnt_k; i++)
 		words_k[i] = SKN_[i].toInt();
 
-	TransferCommand((**this)->getSourceChannel(), &SDN_, words_k, _timeout);
+	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	if(directives["CBK_RECONFIG"].first == SKN_[0].toInt())
+	{
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Waiter>(new Waiter(directives["CBK_RECONFIG"].second)), directives["CBK_RECONFIG"].second);
+
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
+
+		abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
+	}
+	else if(directives["BTPO_TEST"].first == SKN_[0].toInt())
+	{
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Listener>(new Waiter(directives["BTPO_TEST"].second)));
+		abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, boost::shared_ptr<Listener>(new SPOListener(0)), _timeout);
+		//todo Добавится читалка состояния ЦБК
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)),(**this)->getSourceChannel(), &SDN_, words_k);
+
+		abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
+		abonent->removeLastActiveListener(OMNIBUSModule::DYN_STOP);
+	}
+	else
+	{
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	(**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::RESPONSE_DATA), _timeout);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		(**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE),		  _timeout);
+		
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
+	}
 }
 
-bool OMNIBUSModule::wait_event(int wait_time)
+void OMNIBUSModule::waitSPO(CHANNELS chan)
+{
+	OMNI_Abonent* abonent = getDefaultAbonent(chan);
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP,	boost::shared_ptr<Listener>(new SPOListener(directives["BTPO_TEST"].second)), directives["BTPO_TEST"].second);
+	abonent->reset_listeners();
+	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
+	abonent->removeLastActiveListener(OMNIBUSModule::DYN_STOP);
+}
+
+bool OMNIBUSModule::hasTPOConnected(CHANNELS chan) const
+{
+	return ((**this)->getController(chan) == NULL) && (getDefaultAbonent(chan) != NULL);
+}
+
+bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 {
 	DWORD result;
+	LARGE_INTEGER cur, freq;
+	QueryPerformanceFrequency(&freq);
+
 	while(true)
 	{
-		result = MsgWaitForMultipleObjectsEx(1, &dataReceivedMutex, 
-			     wait_time, QS_ALLINPUT,0);
+		result = MsgWaitForMultipleObjectsEx(1, &dataReceivedMutex, wait_time, QS_ALLINPUT,0);
+		QueryPerformanceCounter(&cur);
+		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
+		{
+			result = WAIT_TIMEOUT;
+			break;
+		}
+
 		if ((result == WAIT_TIMEOUT) || (result == WAIT_OBJECT_0))
 			break;
 		QApplication::processEvents();
 	}
 	ResetEvent(dataReceivedMutex);
-	return (result == WAIT_OBJECT_0);
+
+	return (result == WAIT_TIMEOUT);
 }
-bool OMNIBUSModule::TransferCommand(CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[], int wait_time)
+
+bool OMNIBUSModule::TransferCommand(boost::shared_ptr<BaseSender> sender, boost::shared_ptr<BaseSaver> sav, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[])
 {
-	OMNIBUSModuleDevice* dev_handler = (**this);
-	dev_handler->val.clear();
-	OMNI_Abonent* abonent = dev_handler->getDefaultAbonent(chan);
+	(**this)->val.clear();
+
+	OMNI_Abonent* abonent = getDefaultAbonent(chan);
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	if(SDN)
-	{
-		boost::scoped_array<unsigned short> words_to_sendb(new unsigned short[SDN->size()]);
-		for (int i=0; i < SDN->size();i++)
-			words_to_sendb[i] = (*SDN)[i].toInt();
+	//Сбрасываем данные на подадресах, приводим listeners в исходное состояние
+	abonent->reset_listeners();
+	//Передача данных ЦБК
+	sender->send(abonent, command, SDN);
 
-		if (!SDN->isEmpty())
-			command[7] = CalcCrc16(words_to_sendb.get(), 2*SDN->size());
+	Listen(abonent, sav);
 
-		abonent->send_data_async(OMNIBUSModuleDevice::COMMAND_PARAMS, SDN->size(), words_to_sendb.get()); //подготовка
-	}
-
-	command[6] = CalcCrc16(command, 6*sizeof(command[0]));
-
-	abonent->send_data_async(OMNIBUSModuleDevice::COMMAND_OUT,8, command); //подготовка
-
-	abonent->clear_msg_list(OMNIBUSModuleDevice::RESPONSE);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::RESPONSE_DATA);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_STOP);
-	abonent->clear_msg_list(OMNIBUSModuleDevice::DYN_DATA);
-	verifyer(OMNIBUSModuleDevice::RESPONSE)->clearAll();
-	verifyer(OMNIBUSModuleDevice::DYN_STOP)->clearAll();
-	
-	SFOIModule::Instance().CBK_interupt();
-
-	if (waiting_messages)
-	{
-		OMNIBUSModuleDevice::PORTS verifyer_port;
-		OMNIBUSModuleDevice::PORTS receiver_port;
-		
-		std::vector<int> tmp_ports;
-		tmp_ports.push_back(OMNIBUSModuleDevice::RESPONSE);
-		tmp_ports.push_back(OMNIBUSModuleDevice::DYN_STOP);
-		
-		time_ended = false;
-		wait_timer.start(wait_time);
-		while((!verifyer(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng() && !verifyer(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng()))
-		{
-			abonent->read_data(tmp_ports);
-			QApplication::processEvents();
-			if (time_ended)
-			{
-				wait_timer.stop();
-				QString cmd_words = "";
-				QString data_words = "";
-				for(int i = 0; i < 8; ++i)
-					cmd_words += QString("0x%1, ").arg(command[i], 4, 16, QChar('0'));
-				cmd_words.chop(1);
-
-				if(SDN)
-				{
-					for (int i=0; i < SDN->size();i++)
-						data_words += QString("0x%1, ").arg((*SDN)[i].toInt(), 4, 16, QChar('0'));
-					data_words.chop(1);
-				}
-
-				throw std::exception(QString("Ответ на команду %1 с параметрами %2 не получен за заданный промежуток времени: %3").arg(cmd_words)
-																																	.arg(data_words)
-																																	.arg(wait_time).toStdString().c_str());
-			}
-		}
-
-		if (verifyer(OMNIBUSModuleDevice::RESPONSE)->getGotSmthng())
-		{
-			verifyer_port = OMNIBUSModuleDevice::RESPONSE;
-			receiver_port = OMNIBUSModuleDevice::RESPONSE_DATA;
-		}
-		if (verifyer(OMNIBUSModuleDevice::DYN_STOP)->getGotSmthng())
-		{
-			verifyer_port = OMNIBUSModuleDevice::DYN_STOP;
-			receiver_port = OMNIBUSModuleDevice::DYN_DATA;
-		}
-
-		boost::shared_ptr<Verifyer> ver = verifyer(verifyer_port);
-		boost::shared_ptr<Reciever> rec = dev_handler->getDefaultListener<Reciever>(receiver_port);
-		rec->clear_counter();
-		if(ver->data_expected())
-		{
-			abonent->read_data(receiver_port);
-			if (rec->get_msgs_received() < ver->msgs_expected())
-			{
-				monitor.set_awaited_subadresses(QVariantList() << receiver_port);
-				wait_event(1000);
-				monitor.clear_awaited_subadresses();
-			}
-			if (!rec->get_msgs_received())
-				throw std::exception("Данные не получены");
-		}
-
-		op_result = ver->form_error(rec->get_data(), rec->data_crc());
-
-		if(ver->data_expected())
-			dev_handler->val = rec->get_data();
-	}
-	else
-	{
-		if (!dev_handler->wait_for_messages(OMNIBUSModuleDevice::RESPONSE, wait_time, true))
-		{
-			throw std::exception("Были ошибки");
-		}
-	}
 	return true;
+}
+
+void OMNIBUSModule::Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> sav)
+{
+	try
+	{
+		LARGE_INTEGER st;
+		QueryPerformanceCounter(&st);
+
+		while(abonent->hasBlockingListeners())//Ждем пока не кончатся блокирующие listeners. Не зациклится, потому что сработает таймаут
+			abonent->FormListenersData(wait_event(abonent->get_next_wait_time(), st), *sav);//кидает исключение если что не так
+	}
+	catch(...)
+	{
+		abonent->clearBlockingListeners();
+		throw;
+	}
 }
 
 bool OMNIBUSModule::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN)
 {
+	//16 и 17
 	unsigned short res[8];
-	FormCommand(OMNIBUSModuleDevice::WRITE_AB, adr, sub_adr, SDN.size(), res);
-	return TransferCommand(chan, &SDN, res);
+	tmp_cwd = BTI1553_ValPackCWD(adr,0,sub_adr,SDN.size());
+	FormCommand(directives["WRITE_AB"].first, adr, sub_adr, SDN.size(), res);
+	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
 }
 bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN)
 {
+	//16 и 17
 	unsigned short res[8];
-	FormCommand(OMNIBUSModuleDevice::READ_AB, adr, sub_adr, SDN[0].toInt(), res);
-	return TransferCommand(chan, NULL, res);
+	tmp_cwd = BTI1553_ValPackCWD(adr,1,sub_adr,SDN[0].toInt());
+	FormCommand(directives["READ_AB"].first, adr, sub_adr, SDN[0].toInt(), res);
+	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, NULL, res);
 }
 bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
 {
+	//16 и 17
 	unsigned short res[8];
 	std::fill(res, res+8,0);
-	int tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
-	res[0] = OMNIBUSModuleDevice::SEND_CMD;
+	tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
+	res[0] = directives["SEND_MKO"].first;
 	res[1] = tmp_cwd;
 	res[2] = (**this)->getTargetChannel() | ((**this)->reserve_chan << 1);
-	return TransferCommand(chan, &SDN, res);
-}
 
+	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
+}
 
 int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[])
 {
@@ -479,4 +530,80 @@ int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned s
 	res[7] = 0;
 
 	return 0;
+}
+
+#include "IRQListener.hpp"
+#include "KPIListeners.hpp"
+
+OMNI_Abonent* OMNIBUSModule::addDefaultAbonent(CHANNELS chan)
+{
+	OMNI_Abonent* abonent = getDefaultAbonent(chan);
+	if(abonent)
+		return abonent;
+
+	abonent = (**this)->addAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
+	
+	(**this)->addDefaultListener(chan, RESPONSE, 
+								 boost::shared_ptr<Listener> (
+												new Verifyer (3000, (**this)->addDefaultListener<BaseReciever>(chan,	RESPONSE_DATA, 3000), boost::assign::list_of(TTPO_Codes::CMD_DONE))));
+	(**this)->addDefaultListener(chan, DYN_STOP, 
+								 boost::shared_ptr<Listener> (
+												new Verifyer (3000, (**this)->addDefaultListener<BaseReciever>(chan,	DYN_DATA, 3000), boost::assign::list_of(TTPO_Codes::CMD_DONE))));
+
+	(**this)->addDefaultListener(chan, R732_RESP,
+								 boost::shared_ptr<Listener>(
+												new KPIVerifyer(3000, (**this)->addDefaultListener<BaseReciever>(chan,	R732_RESP_DATA, 3000))));
+
+	(**this)->setSourceChannel(chan);
+
+	return abonent;
+}
+OMNI_Abonent* OMNIBUSModule::getDefaultAbonent(CHANNELS chan) const
+{
+	return (**this)->getAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
+}
+
+void OMNIBUSModule::ForceTPOAbonent(CHANNELS chan)
+{
+	(**this)->stopCore();
+
+	addDefaultAbonent(chan);
+	(**this)->setTargetChannel(chan);//запоминание целевого канала для передачи его в ТПО
+
+	(**this)->removeController(chan, false);
+
+	(**this)->startCore();
+}
+
+bool OMNIBUSModule::wait_for_messages(int sub_addr, int wait_time, int _code)
+{
+	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	abonent->setBlockingListener(sub_addr, boost::shared_ptr<Listener>(new TPOMessageWaiter(wait_time, _code)), wait_time);
+	abonent->reset_listeners();
+	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
+
+	abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
+}
+
+bool OMNIBUSModule::waitIRQ(int n, int timeout)
+{
+	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	auto rec = (**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::DYN_DATA);
+	abonent->setBlockingListener(DYN_DATA, rec, timeout);
+	
+	auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::DYN_STOP);
+	ver->setAwaitableMsgs(boost::assign::map_list_of(TTPO_Codes::INTERRUPT_SUC, "Обработка прерывания завершена"));
+
+	abonent->setBlockingListener(DYN_STOP, ver, ver->getTimeout());
+	abonent->reset_listeners();
+
+	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
+
+	return std::bitset<16>(rec->get_data()[0].toInt() & 0xFFFD).test(n)/*кроме первого прерывания*/;
 }

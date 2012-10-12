@@ -24,255 +24,13 @@ namespace bl = boost::lambda;
 
 using std::make_pair;
 
-class MApplication;
-
-class Waiter : public Listener
-{
-public:
-	Waiter(){}
-	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words);
-	bool getGotSmthng()
-	{
-		return got_smthng;
-	}
-	void clearGotSmthng()
-	{
-		got_smthng = false;
-	}
-	bool getHasError()
-	{
-		return has_error;
-	}
-	void clearHasError()
-	{
-		has_error = false;
-	}
-	void setCode(int _code)
-	{
-		code = _code;
-	}
-private:
-	bool got_smthng;
-	bool has_error;
-	int code;
-};
-
-//Verifyer должен знать <код ответа, "Сообщение о приеме", "количество СД, которые надо прочитать из 5па"
-class Verifyer : public Listener
-{
-public:
-	enum RESPONCES
-	{
-		SPO_START       = 0x0001,
-		CBK_POST        = 0x0002,
-		CBK_PDO         = 0x0003,
-		OK_CHANGE       = 0x0004,
-		CBK_CONFIG      = 0x0005,
-		SCHBK_ERR       = 0x8006,
-		SCHBK_SUC       = 0x0007,
-		SCHBK_732_ERR   = 0x8008,
-		INTERRUPT_ERR   = 0x8009,
-		INTERRUPT_SUC   = 0x000A,
-
-		CMD_UNDEFINED   = 0x8017,
-		CMD_DONE_ERROR  = 0x8019,
-		CMD_DONE        = 0x0019,
-		OU_WR_ERR       = 0x8020,
-		OU_RD_ERR       = 0x8021,
-		RAM_WR_ERR      = 0x8022,
-		RAM_DATA        = 0x0023,
-		MBK02_ERROR     = 0x0024,
-		MBK04_ERROR     = 0x0025,
-		CONFIG_SET      = 0x0026,
-		TEST_DONE       = 0x0027,
-		VM_ERROR        = 0x8028,
-		MKO_CHNG        = 0x8029,
-		OS_MISS         = 0x802A,
-		BUP_OFF_ERR     = 0x802B,
-		MBK02_OK        = 0x002C,
-		R732_OK         = 0x002D,
-		ASN_OK          = 0x002E,
-		BECH_OK         = 0x002F,
-		R733_OK         = 0x0030,
-		MBK07_OK        = 0x0031,
-		BUP_OK          = 0x0032,
-		REQUEST_FINIK   = 0x0033,
-		REQUEST_FHV     = 0x0034,
-		VM_ON_ERR       = 0x8035,
-		VM_OFF_ERR      = 0x8036,
-
-		CMD_PARAM_ERROR = 0x8400,
-		CMD_CRC_ERROR   = 0x8401,
-		DATA_CRC_ERROR  = 0x8402,
-		MKO_INT_ERROR   = 0x8403,
-		MKO_NO_OS_ERROR = 0x8404,
-		MKO_LINK_ERROR  = 0x8405,
-		MKO_DATA_ERROR  = 0x8406,
-		MKO_DEVICE_BUSY = 0x8407,
-		INTERNAL_ERROR  = 0x8408,
-		MISS_OK_NUMBER  = 0x8409,
-	};
-	Verifyer();
-
-	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words);
-	bool data_expected()
-	{
-		return has_data;
-	}
-	int msgs_expected()
-	{
-		return msg_count;
-	}
-	QString form_error(const QVariantList& data, unsigned short data_crc)
-	{
-		QString msg;
-		msg = m + "  ";
-		Q_FOREACH(QVariant i, data)
-		{
-			msg += QString(" 0x%1").arg(i.toInt(), 0, 16);
-			msg += ", ";
-		}
-		msg.chop(2);
-		if(has_data && has_crc)
-			msg += QString(" полученная от ТПО CRC: 0x%1 рассчитанная по полученным данным CRC: 0x%2").arg(crc, 0, 16).arg(data_crc, 0, 16);
-		if(error || (has_data&&has_crc&&(data_crc != crc)))
-			throw std::exception(msg.toLocal8Bit());
-
-		return msg;
-	}
-	bool getSpoStarted()
-	{
-		return spo_started;
-	}
-	void clearSpoStarted()
-	{
-		spo_started = false;
-	}
-	bool getInterrupt()
-	{
-		return interrupt_received;
-	}
-	void clearInterrupt()
-	{
-		interrupt_received = false;
-	}
-	bool getCBKConfig()
-	{
-		return cbk_config;
-	}
-	void clearCBKConfig()
-	{
-		cbk_config = false;
-	}
-	bool getGotSmthng()
-	{
-		return got_smthng;
-	}
-	void clearGotSmthng()
-	{
-		got_smthng = false;
-	}
-	void clearAll()
-	{
-		spo_started = false;
-		interrupt_received = false;
-		cbk_config = false;
-		got_smthng = false;
-		has_crc = false;
-	}
-private:
-	typedef std::map<unsigned short, QString > VERDATA;
-	VERDATA msgs;
-	int exp_cmd;
-	QString m;
-	bool has_data;
-	bool error;
-	int msg_count;
-	unsigned short crc;
-	bool has_crc;
-	bool spo_started;
-	bool interrupt_received;
-	bool cbk_config;
-	bool got_smthng;
-};
-class Reciever : public Listener
-{
-public:
-	Reciever(){}
-	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
-	{
-		msgs_received+=1;
-		words_received+=word_count*2;
-		//data_crc = CalcCrc16(words, 2*word_count);
-		std::copy(words, words + word_count, std::back_inserter(data));
-	}
-	const QVariantList& get_data() const
-	{
-		return data;
-	}
-	void clear_counter()
-	{
-		data.clear();
-		msgs_received = 0;
-		words_received = 0;
-	}
-	int get_msgs_received()
-	{
-		return msgs_received;
-	}
-	unsigned short data_crc()
-	{
-		boost::scoped_array<unsigned short> tmp_words(new unsigned short[data.count()]);
-		for (int i=0; i<data.count(); i++)
-			tmp_words[i] = data[i].toUInt();
-		return CalcCrc16(tmp_words.get(), 2*data.count());
-	}
-private:
-	QVariantList data;
-	int msgs_received;
-	int words_received;
-};
-
+class Waiter;
 
 class OMNIBUSModuleDevice : public QObject, public HWDevice, public OMNIBUS_INTERFACE
 {
 	Q_OBJECT
 		friend class OMNIBUSModule;
-public:
-	enum PORTS
-	{
-		COMMAND_OUT = 1,
-		COMMAND_PARAMS = 2,
-		DYN_STOP = 4,
-		DYN_DATA = 5,
-		R732_RESP = 6,
-		R732_RESP_DATA = 7,
-		SCHBK = 8,
-		RESPONSE = 16,
-		RESPONSE_DATA = 17
-	};
-	enum CMDS
-	{
-		INTERRUPT = 0x01,
-		WRITE_AB = 0x03,
-		READ_AB  = 0x04,
-		MBK2_ON  = 0x07,
-		R732_ON  = 0x08,
-		MBK4_ON  = 0x09,
-		BECH_ON  = 0x0A,
-		R733_ON  = 0x0B,
-		MBK7_ON  = 0x0C,
-		LKA5_ON  = 0x0D,
 
-		ASN_ON   = 0x0F,
-
-		BTPO_TEST = 0x17,
-
-		SEND_CMD  = 0x2D,
-		READ_OK	  = 0x30
-
-	};
-	static const CHANNELS def_channel = CHANNEL_2;
 
 public:
 	static const int MKPA_ADDRESS = 1;
@@ -290,15 +48,10 @@ public:
 	///Непосредственная выдача команды KS с данными SDN_
 	bool SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_);
 
-	bool wait_for_messages(int sub_adr, int wait_time = 3000, bool only_errors = false, int _code = -1);
-
 	///Анализ на признак Ф4
 	bool f4_flag(const QString& cmd, F4_COMMAND& f4_code);
-	///Ожидане запуска СПО ЦБК
-	bool waitSPO(CHANNELS chan = def_channel);
-	bool waitIRQ(int n, int timeout = 3000);
+
 	bool get_exchange_flag();
-	bool hasTPOConnected(CHANNELS chan = def_channel) const;
 	
 	const QVariantList& Data_Received() const;
 	///Установка целевого канала
@@ -312,13 +65,12 @@ public:
 	void setErrorOn(bool _dev);
 	void setErrorType(std::string _name, int value, int count, int wordpos, int bitpos);
 	void ForceController(CHANNELS chan);
-	void ForceAbonent(CHANNELS chan);
 
 	bool isOnReserveLine() const
 	{
 		return reserve_chan;
 	}
-	void setVoltage(int voltage);
+	void setVoltage(int voltage, CHANNELS chan);
 
 	CHANNELS getSourceChannel();
 	CHANNELS getSelectedChannel();
@@ -327,9 +79,6 @@ public:
 
 	int get_os();
 	int get_cwd();
-
-	OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
-	OMNI_Abonent* addDefaultAbonent(CHANNELS chan = def_channel);
 
 	template <class T>
 	boost::shared_ptr<T> getDefaultListener(int sub_adr) const
@@ -344,17 +93,26 @@ public:
 	}
 
 	template <class T>
-	void addDefaultListener(CHANNELS chan, int sub_addr)
+	boost::shared_ptr<T> addDefaultListener(CHANNELS chan, int sub_addr, int timeout)
 	{
-		OMNI_Abonent* abonent = getDefaultAbonent(chan);
+		return addDefaultListener(chan, sub_addr, boost::shared_ptr<T>(new T(timeout)));
+	}
+	template <class T>
+	boost::shared_ptr<T> addDefaultListener(CHANNELS chan, int sub_addr, boost::shared_ptr<T> listener)
+	{
+		OMNI_Abonent* abonent = getAbonent(chan, MKPA_ADDRESS);
 		if(!abonent)
-			return;
+			throw std::exception((boost::format("Не найден абонент на канале %1% подадресе %2%") % chan % sub_addr).str().c_str());
 
 		if(default_listeners.find(sub_addr) == default_listeners.end())
 		{
-			default_listeners[sub_addr] = boost::shared_ptr<T>(new T);
+			default_listeners[sub_addr] = listener;
 			abonent->add_listener(sub_addr, default_listeners[sub_addr]);
 		}
+		else
+			throw std::exception((boost::format("Данный подадрес %1% уже занят блокирующим слушателем") % sub_addr).str().c_str());
+
+		return listener;
 	}
 
 private:
@@ -392,9 +150,6 @@ private:
 	DLIST default_listeners;
 
 	QMutex time_mutex;
-
-	boost::shared_ptr<Waiter> waiter;
-
 
 #ifdef TEST_ENV
 public:

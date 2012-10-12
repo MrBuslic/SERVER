@@ -72,7 +72,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 		// Заполнение массива строками
         //for (auto it = DTS.begin(); it != DTS.end(); it += A)
         //    std::copy(data.begin(), data.end(), it);
-		for (int i = 0; i < A; ++i)
+		for (size_t i = 0; i < A; ++i)
 			std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
 		
 		// debug

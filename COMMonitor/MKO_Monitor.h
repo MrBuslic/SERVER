@@ -11,7 +11,7 @@ class Mko_Monitor : public QThread
 
 private:
 	typedef std::list<OMNI_msg> msg_list;
-	Mko_Monitor(QObject* parent = 0) : QThread(parent), ended(false), get_msg_flag(true), retrieved_flag(true)
+	Mko_Monitor(QObject* parent = 0) : QThread(parent), ended(false), retrieved_flag(true)
 	{
 		omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 		omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
@@ -27,13 +27,9 @@ public:
 	QMutex list_mutex;
 	QTimer signal_timer;
 	QVariantList timer_msg_list;
-	bool get_msg_flag;
 	bool retrieved_flag;
-	bool tpo_await_flag;
-	QList<int> awaited_subadresses;
 	OMNI_msg awaited_msg;
 	int awaited_addr;
-	OMNI_msg get_msg;
 	void end_thread();
 	~Mko_Monitor()
 	{
@@ -44,20 +40,9 @@ public:
 
 	QString timeStamp();
 
-	OMNI_msg getGetMsg()
-	{
-		return get_msg;
-	}
-
 	OMNI_msg getAwaitedMsg()
 	{
 		return awaited_msg;
-	}
-	void setTpoAwaitFlag(bool flag)
-	{
-		msg_mutex.lock();
-		tpo_await_flag = flag;
-		msg_mutex.unlock();
 	}
 	void setRetrievedFlag(bool flag)
 	{
@@ -72,19 +57,6 @@ public:
 		msg_mutex.unlock();
 		return flag;
 	}
-	void setWaitFlag(bool flag)
-	{
-		msg_mutex.lock();
-		get_msg_flag = flag;
-		msg_mutex.unlock();
-	}
-	bool getWaitFlag()
-	{
-		msg_mutex.lock();
-		bool flag = get_msg_flag;
-		msg_mutex.unlock();
-		return flag;
-	}
 
 private:
 	bool ended;
@@ -96,7 +68,7 @@ protected:
 signals:
 	void toLog(QString msg);
 	void toLogList(QVariantList message_list);
-	void gotSmthng(int subaddr);
+	void gotSmthng(int chan, int subaddr);
 public slots:
 	void timer_timeout();
 

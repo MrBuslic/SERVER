@@ -161,11 +161,6 @@ unsigned short OMNI_Controller::getAmplitude()
 	return tmp;
 }
 
-void OMNI_Controller::setAmplitude(unsigned short ampl)
-{
-	BTI1553_ParamAmplitudeConfig(PARAMCFG1553_DEFAULT, ampl, cur_channel, cur_core);
-}
-
 void OMNI_Controller::set_error(bool on)
 {
 	BTI1553_ErrorCtrl(on ? (ERRCTRL1553_ON | ERRCTRL1553_ANYMSG) : ERRCTRL1553_OFF, cur_channel, cur_core);

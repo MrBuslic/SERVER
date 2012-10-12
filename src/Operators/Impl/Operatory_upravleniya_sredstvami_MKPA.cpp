@@ -381,7 +381,7 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 	try
 	{
 	
-		MDSModule* mds_handler;
+		MDSModule* mds_handler = NULL;
 		try
 		{
 			mds_handler = &getModuleReference<MDSModule>();
@@ -395,7 +395,7 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 		{
 			OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	
-			if((*tmp_handler)->hasTPOConnected(CHANNELS(NOM)))
+			if(tmp_handler.hasTPOConnected(CHANNELS(NOM)))
 			{
 				toProtocol(tr("Перевод не требуется"));
 				return SUCCESS;
@@ -409,7 +409,7 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 					return LOGIC_ERROR;
 			}
 
-			(*tmp_handler)->ForceAbonent(CHANNELS(NOM));
+			tmp_handler.ForceTPOAbonent(CHANNELS(NOM));
 
 			QString stat = QString("МКО/МКО-%1").arg(NOM);
 			toProtocol(stat + " ОУ");
