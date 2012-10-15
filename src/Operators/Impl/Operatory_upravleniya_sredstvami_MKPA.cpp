@@ -2,122 +2,90 @@
 
 int MApplication::KONTROL_Rvx_KPRM_impl()
 {
-	try
+	/*
+	auto& dev = getModuleReference<MN8Module>();
+	(*dev)->start_measuring(true);
+	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
 	{
-		/*
-		auto& dev = getModuleReference<MN8Module>();
-		(*dev)->start_measuring(true);
-		while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
-		{
-			Sleep(100);
-			QApplication::processEvents();
-		}
-		double tmp_p = (*dev)->get_chan_val(7);
-		toProtocol(QString("Pвх КПРМ %1").arg(tmp_p));
-		// 8 <=-2
-		return (tmp_p <= -2)?SUCCESS:LOGIC_ERROR;
-		*/
-
-		auto& dev = getModuleReference<NRPZModule>();
-
-		double _pow = (*dev)->get_power();
-		toProtocol(QString("Мощность на входе КПРМ - %1 Вт").arg(_pow));
+		Sleep(100);
+		QApplication::processEvents();
 	}
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	}
+	double tmp_p = (*dev)->get_chan_val(7);
+	toProtocol(QString("Pвх КПРМ %1").arg(tmp_p));
+	// 8 <=-2
+	return (tmp_p <= -2)?SUCCESS:LOGIC_ERROR;
+	*/
+
+	auto& dev = getModuleReference<NRPZModule>();
+
+	double _pow = (*dev)->get_power();
+	toProtocol(QString("Мощность на входе КПРМ - %1 Вт").arg(_pow));
+
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_Rvyx_KPRD_impl()
 {
-	try
+	auto& dev = getModuleReference<MN8Module>();
+	(*dev)->start_measuring(true);
+	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
 	{
-		auto& dev = getModuleReference<MN8Module>();
-		(*dev)->start_measuring(true);
-		while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
-		{
-			Sleep(100);
-			QApplication::processEvents();
-		}
-		double tmp_p = (*dev)->get_chan_val(6);
-		toProtocol(QString("Pвых КПРД %1").arg(tmp_p));
-		// 7 >=1.5
-		return (tmp_p >= 1.5)?SUCCESS:LOGIC_ERROR;
+		Sleep(100);
+		QApplication::processEvents();
 	}
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	}
+	double tmp_p = (*dev)->get_chan_val(6);
+	toProtocol(QString("Pвых КПРД %1").arg(tmp_p));
+	// 7 >=1.5
+
+	return (tmp_p >= 1.5)?SUCCESS:LOGIC_ERROR;
 }
 
 int MApplication::VKLYUCHIT_STANDART_impl()
 {
-	try
+	auto& dev = getModuleReference<RBStdModule>();
+
+	(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_On);
+	for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
+		(*dev)->SetChannelState(chan, RBStdModuleDevice::Op_On);
+
+	// Проверка реального состояния железа
+	if (!(*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
+		LOG_AND_RETURN("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
+
+	for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
 	{
-		auto& dev = getModuleReference<RBStdModule>();
-
-		(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_On);
-		for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
-			(*dev)->SetChannelState(chan, RBStdModuleDevice::Op_On);
-
-		// Проверка реального состояния железа
-		if (!(*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
+		if (!(*dev)->GetChannelState(chan))
 			LOG_AND_RETURN("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
+	};
 
-		for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
-		{
-			if (!(*dev)->GetChannelState(chan))
-				LOG_AND_RETURN("Ошибка контроля включения и подключения выходов", LOGIC_ERROR);
-		};
-
-		LOG_AND_RETURN("Стандарт частоты включен", SUCCESS);
-	}
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	}
+	LOG_AND_RETURN("Стандарт частоты включен", SUCCESS);
 }
 
 int MApplication::VYKLYUCHIT_STANDART_impl()
 {
-	try
+	auto& dev = getModuleReference<RBStdModule>();
+
+	(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_Off);
+	if ((*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
+		LOG_AND_RETURN("Ошибка отключения выхода", LOGIC_ERROR);
+
+	for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
 	{
-		auto& dev = getModuleReference<RBStdModule>();
+		(*dev)->SetChannelState(chan, RBStdModuleDevice::Op_Off);
+		if ((*dev)->GetChannelState(chan))
+			LOG_AND_RETURN("Ошибка отключения каналов питания", LOGIC_ERROR);
+	};
 
-		(*dev)->SetPowerState(RBStdModuleDevice::Mode_Ch1, RBStdModuleDevice::Op_Off);
-		if ((*dev)->GetPowerState(RBStdModuleDevice::Mode_Ch1))
-			LOG_AND_RETURN("Ошибка отключения выхода", LOGIC_ERROR);
-
-		for (int chan = RBStdModuleDevice::CHAN_GROUP1_MIN; chan <= RBStdModuleDevice::CHAN_GROUP1_MAX; ++chan)
-		{
-			(*dev)->SetChannelState(chan, RBStdModuleDevice::Op_Off);
-			if ((*dev)->GetChannelState(chan))
-				LOG_AND_RETURN("Ошибка отключения каналов питания", LOGIC_ERROR);
-		};
-
-		LOG_AND_RETURN("Стандарт частоты выключен", SUCCESS);
-	}
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	}
+	LOG_AND_RETURN("Стандарт частоты выключен", SUCCESS);
 }
 
 int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
 {
-/*	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRMModule>().toggle_ant(ANTENNA);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+/*	
+	bool res = false;
+	res = getModuleReference<KPRMModule>().toggle_ant(ANTENNA);
 	return ((res) ? SUCCESS : OTHER_ERROR);
-	*/
+*/
 	return mbk07_obj->set_channel(ANTENNA) ? SUCCESS : LOGIC_ERROR;
 }
 
@@ -125,15 +93,7 @@ int MApplication::USTANOVIT_KPRM_PI15_impl()
 {
 	/*
 	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRMModule>().toggle_rezh("ПИ15");
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	res = getModuleReference<KPRMModule>().toggle_rezh("ПИ15");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
 	return mbk07_obj->set_mode("ПИ15", false, false) ? SUCCESS : LOGIC_ERROR;
@@ -142,32 +102,17 @@ int MApplication::USTANOVIT_KPRM_VTF_impl()
 {
 	/*
 	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRMModule>().toggle_rezh("ВТФ");
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	res = getModuleReference<KPRMModule>().toggle_rezh("ВТФ");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
 	return mbk07_obj->set_mode("ВТФ", false, false) ? SUCCESS : LOGIC_ERROR;
 }
 int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 {
-	/*bool res = false;
-	try
-	{
+/*	bool res = false;
 		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-	return ((res) ? SUCCESS : OTHER_ERROR);*/
+		return ((res) ? SUCCESS : OTHER_ERROR);
+*/
 	return (mbk07_obj->set_mode("ПИ8", false, (FM==2)) & mbk07_obj->set_psp(PSP)) ? SUCCESS : LOGIC_ERROR;
 	
 
@@ -176,15 +121,7 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
 {
 	/*
 	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRMModule>().toggle_rezh("ИМ");
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	res = getModuleReference<KPRMModule>().toggle_rezh("ИМ");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
 	return mbk07_obj->set_mode(QString(), true, false) ? SUCCESS : LOGIC_ERROR;
@@ -209,22 +146,16 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 	double code_0 = ZERO_LIT - NOMER * STEP_LIT;// - REZHIM*REZH_DEV;
 	if ((NOMER == 1) || (NOMER == 8))
 		code_0 -= 0.1;//0x014;
-/*	try
+/*	
+	if (REZHIM)
 	{
-		if (REZHIM)
-		{
-			if (!getModuleReference<KPRMModule>().set_kprm_freq(0x4300FF))
-				return LOGIC_ERROR;
-			Sleep(2000);
-		}
-		if(!getModuleReference<KPRMModule>().set_kprm_freq(code_0))
+		if (!getModuleReference<KPRMModule>().set_kprm_freq(0x4300FF))
 			return LOGIC_ERROR;
+		Sleep(2000);
 	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	if(!getModuleReference<KPRMModule>().set_kprm_freq(code_0))
+		return LOGIC_ERROR;
+
 	return SUCCESS;
 	*/
 	/*
@@ -253,15 +184,8 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
 {
 	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRDModule>().set_kprd_power(MOSHH);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	res = getModuleReference<KPRDModule>().set_kprd_power(MOSHH);
+
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
@@ -274,16 +198,7 @@ int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
  */
 int MApplication::PODKLYUCHIT_KPRD_VXOD_impl(QString ANT)
 {
-	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRDModule>().toggle_ant(ANT);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	bool res = getModuleReference<KPRDModule>().toggle_ant(ANT);
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
@@ -310,17 +225,9 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTRO
 	int code_0 = code_p + 0xBB8;
 	int code_1 = code_p + 0xFA0;
 	
+	if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p))
+		return SUCCESS;
 
-	try
-	{
-		if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p))
-			return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
 	return OTHER_ERROR;
 }
 
@@ -432,82 +339,57 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 
 int MApplication::MKPA_AB_impl(int ADR, int NOM)//+
 {
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	
-		(*tmp_handler)->addAbonent(CHANNELS(NOM), ADR);
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
-		toProtocol(QString("МКПА - абонент на МКО%1 с адресом %2").arg(NOM).arg(ADR));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	(*tmp_handler)->addAbonent(CHANNELS(NOM), ADR);
+
+	toProtocol(QString("МКПА - абонент на МКО%1 с адресом %2").arg(NOM).arg(ADR));
+
 	return SUCCESS;
 }
 
 int MApplication::PODKLYUCHIT_NAGRUZKI_KU_impl(QString TIP)
 {
 	bool res = true;
-	try
-	{
-		getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
-		STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
-		bool work_flag = TIP == "Р";
-		if (stuff_device->mfsk()->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask))
-		{
-			toProtocol("Нагрузки включены ранее");
-			return SUCCESS;
-		}
-		stuff_device->mfsk()->SetChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
 
-		res = stuff_device->mfsk()->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
-		if (stuff_device->mfsk()->PollChannels(stuff_device->work_mask))
-			changeStatusFunc("Нагрузки 38 Ом", "ПОДКЛЮЧЕНЫ");
-	}
-	catch(std::exception& err)
+	getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
+	STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
+	bool work_flag = TIP == "Р";
+	if (stuff_device->mfsk()->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask))
 	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
+		toProtocol("Нагрузки включены ранее");
+		return SUCCESS;
 	}
+	stuff_device->mfsk()->SetChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
+
+	res = stuff_device->mfsk()->PollChannels(work_flag?stuff_device->work_mask:stuff_device->control_mask);
+	if (stuff_device->mfsk()->PollChannels(stuff_device->work_mask))
+		changeStatusFunc("Нагрузки 38 Ом", "ПОДКЛЮЧЕНЫ");
+
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
 int MApplication::OTKLYUCHIT_NAG_KU_impl()
 {
 	bool res = true;
-	try
-	{
-		getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
-		STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
-		stuff_device->mfsk()->UnsetChannels(stuff_device->control_mask|stuff_device->work_mask);
-		if (!stuff_device->mfsk()->PollChannels2(stuff_device->work_mask))
-			changeStatusFunc("Нагрузки 38 Ом", "ОТКЛЮЧЕНЫ");
-		res = true;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+
+	getModuleReference<STUFFModule>().switchDevice("КУ и МКУ");
+	STUFFModuleDevice* stuff_device = (*getModuleReference<STUFFModule>());
+	stuff_device->mfsk()->UnsetChannels(stuff_device->control_mask|stuff_device->work_mask);
+	if (!stuff_device->mfsk()->PollChannels2(stuff_device->work_mask))
+		changeStatusFunc("Нагрузки 38 Ом", "ОТКЛЮЧЕНЫ");
+	res = true;
+
 	return ((res) ? SUCCESS : OTHER_ERROR);	   // TODO: check
 }
 
 int MApplication::USTANOVIT_POROG_AI_impl(double L0P, double L1P, double L0M, double L1M)
 {
 	bool res = true;
-	try
-	{
-		(*getModuleReference<MN8Module>())->set_voltage_level(L1P);
-		res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+
+	(*getModuleReference<MN8Module>())->set_voltage_level(L1P);
+	res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
+	
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 

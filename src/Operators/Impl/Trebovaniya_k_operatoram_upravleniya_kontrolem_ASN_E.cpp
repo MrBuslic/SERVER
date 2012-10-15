@@ -84,34 +84,18 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 int MApplication::PODKL_KPA_ASN_impl(QString file)
 {
 	int res = SUCCESS;
-	try
-	{
-		asn_servLib::ASNAppl asn;
-		asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
-		connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
-		connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
-		connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
-		res = asn.Run_(file);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		res = DRIVER_ERROR;
-	}
+	asn_servLib::ASNAppl asn;
+	asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
+	connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
+	connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
+	connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
+	res = asn.Run_(file);
 	
 	return res;
 }
 int MApplication::OTKLYUCHIT_KPA_ASN_impl(QString TEKST)
 {
 	bool res = true;
-	try 
-	{ 
-		//SASNModule::Instance().Test();
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(err.what());
-		res = false;
-	}
+	//SASNModule::Instance().Test();
 	return res;
 }

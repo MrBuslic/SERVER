@@ -2,18 +2,10 @@
 
 int MApplication::KONTROL_CBK_impl()
 {
-	try
-	{
-		getModuleReference<CBKModule>().switchDevice("ТПО ВК");
-		QString err_msg;
-		if (!(*getModuleReference<CBKModule>())->selfTest(err_msg)) //FIXME: impl int to bool
-			return OTHER_ERROR;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<CBKModule>().switchDevice("ТПО ВК");
+	QString err_msg;
+	if (!(*getModuleReference<CBKModule>())->selfTest(err_msg)) //FIXME: impl int to bool
+		return OTHER_ERROR;
 
 	return SUCCESS;
 }
@@ -21,38 +13,30 @@ int MApplication::KONTROL_CBK_impl()
 
 int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
 {
-    try
-    {
-        getModuleReference<CBKModule>().switchDevice("ТПО ВК");
-        int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
-        if (imgtype & romInvalid)
-        {
-            toProtocol("Неверный образ ROM");
-            return ARGUMENT_ERROR;					 
-        }
+  getModuleReference<CBKModule>().switchDevice("ТПО ВК");
+  int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
+  if (imgtype & romInvalid)
+  {
+      toProtocol("Неверный образ ROM");
+      return ARGUMENT_ERROR;					 
+  }
 
-        if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
-            (!TIP.compare("СПО") && !(imgtype & romSPO)))
-        {
-            toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
-            return ARGUMENT_ERROR;					 
-        }
+  if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
+      (!TIP.compare("СПО") && !(imgtype & romSPO)))
+  {
+      toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
+      return ARGUMENT_ERROR;					 
+  }
 
-        int ret = 0;
-        for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
-        {
-            int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
-            ret |= ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
-        }
-        if (ret)
-            return LOGIC_ERROR;
-    }
-    catch(std::exception& err)
-    {
-        toProtocol(QString(typeid(err).name()) + ". " + err.what());
-        return DRIVER_ERROR;
-    }
-    return SUCCESS;
+  int ret = 0;
+  for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
+  {
+      int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
+      ret |= ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
+  }
+  if (ret)
+      return LOGIC_ERROR;
+	return SUCCESS;
 };
 
 int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
@@ -67,72 +51,40 @@ int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 
 int MApplication::STERET_CBK_impl(QString VM, int NOMER)
 {
-	try
-	{
-		getModuleReference<CBKModule>().switchDevice("ТПО ВК");
-		if (!VM.startsWith("ВМ"))
-			throw std::exception("Неверное имя ВМ");
-		int vmnumber = VM.right(1).toInt(); // should be in range [1..4]
-		if ((*getModuleReference<CBKModule>())->EraseSector(vmnumber-1, NOMER) != 0)
-			return OTHER_ERROR;
-
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<CBKModule>().switchDevice("ТПО ВК");
+	if (!VM.startsWith("ВМ"))
+		throw std::exception("Неверное имя ВМ");
+	int vmnumber = VM.right(1).toInt(); // should be in range [1..4]
+	if ((*getModuleReference<CBKModule>())->EraseSector(vmnumber-1, NOMER) != 0)
+		return OTHER_ERROR;
 	return SUCCESS;
 }
 
 int MApplication::VKLYUCHIT_VM_CBK_impl(QString IMYA)
 {
-	try
-	{
-		if (!IMYA.startsWith("ВМ"))
-			throw std::exception("Неверное имя ВМ");
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive(QString("VKL_") + IMYA, QVariantList() << 0);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	if (!IMYA.startsWith("ВМ"))
+		throw std::exception("Неверное имя ВМ");
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive(QString("VKL_") + IMYA, QVariantList() << 0);
 
 	return SUCCESS;
 }
 
 int MApplication::VYKLYUCHIT_VM_CBK_impl(QString IMYA)
 {
-	try
-	{
-		if (!IMYA.startsWith("ВМ"))
-			throw std::exception("Неверное имя ВМ");
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive(QString("VYKL_") + IMYA, QVariantList() << 0);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	if (!IMYA.startsWith("ВМ"))
+		throw std::exception("Неверное имя ВМ");
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive(QString("VYKL_") + IMYA, QVariantList() << 0);
+
 	return SUCCESS;
 }
 int MApplication::ZAMENA_VM_MKO_impl(QString IMYA)
 {
-	try
-	{
-		if (!IMYA.startsWith("МКО"))
-			throw std::exception("Неверное имя ВМ");
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.send_directive(QString("MKO_VED_") + IMYA.right(1), QVariantList() << 0);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	if (!IMYA.startsWith("МКО"))
+		throw std::exception("Неверное имя ВМ");
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.send_directive(QString("MKO_VED_") + IMYA.right(1), QVariantList() << 0);
 
 	return SUCCESS;
 }
@@ -140,18 +92,10 @@ int MApplication::ZAMENA_VM_MKO_impl(QString IMYA)
 int MApplication::ZHDAT_SOOBSHHENIE_CBK_impl(int KOD, QString INFO, int PADR, int SKOLKO)
 {
 	bool res;
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		res = tmp_handler.wait_for_messages(PADR, SKOLKO, KOD);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	res = tmp_handler.wait_for_messages(PADR, SKOLKO, KOD);
 
-	return res?SUCCESS:LOGIC_ERROR;
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::POLUCHIT_KONFIG_CBK_impl()
@@ -162,16 +106,8 @@ int MApplication::POLUCHIT_KONFIG_CBK_impl()
 int MApplication::REKONFIG_CBK_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	try
-	{
-		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		tmp_handler.SendDir(QVariantList() << CBK_RECONFIG, QVariantList(), 5000);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.SendDir(QVariantList() << CBK_RECONFIG, QVariantList(), 5000);
 
 	return SUCCESS;	
 }

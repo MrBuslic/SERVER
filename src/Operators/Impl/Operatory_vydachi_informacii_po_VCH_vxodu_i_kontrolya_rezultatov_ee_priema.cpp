@@ -39,44 +39,30 @@ int MApplication::CHTENIE_PARAMETROV_KPI_impl(QVariantList& IMYA)
 
 int MApplication::VYDAT_KPRD_impl(QString znach)
 {
-	try
-	{
-		if (znach == "НОЛЬ")
-			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
-		if (znach == "ОДИН")
-			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
-		if (znach == "ПАУЗА")
-			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	if (znach == "НОЛЬ")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
+	if (znach == "ОДИН")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
+	if (znach == "ПАУЗА")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
+
 	return SUCCESS;
 }
 
 int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 {
-	try
-	{
-		BYTE* tmp = new BYTE[16];
-		BYTE* tmp_p1 = (BYTE*)&p1;
-		BYTE* tmp_p2 = (BYTE*)&p2;
-		BYTE* tmp_p3 = (BYTE*)&p3;
-		BYTE* tmp_p4 = (BYTE*)&p4;
-		std::copy(tmp_p1, tmp_p1+4, tmp);
-		std::copy(tmp_p2, tmp_p2+4, tmp+4);
-		std::copy(tmp_p3, tmp_p3+4, tmp+8);
-		std::copy(tmp_p4, tmp_p4+4, tmp+12);
-		(*getModuleReference<KPRDModule>())->vch_message(tmp);
-		delete tmp;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	BYTE* tmp = new BYTE[16];//todo fix smart_ptr
+	BYTE* tmp_p1 = (BYTE*)&p1;
+	BYTE* tmp_p2 = (BYTE*)&p2;
+	BYTE* tmp_p3 = (BYTE*)&p3;
+	BYTE* tmp_p4 = (BYTE*)&p4;
+	std::copy(tmp_p1, tmp_p1+4, tmp);
+	std::copy(tmp_p2, tmp_p2+4, tmp+4);
+	std::copy(tmp_p3, tmp_p3+4, tmp+8);
+	std::copy(tmp_p4, tmp_p4+4, tmp+12);
+	(*getModuleReference<KPRDModule>())->vch_message(tmp);
+	delete tmp;
+
 	return SUCCESS;
 }
 
@@ -89,15 +75,8 @@ int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
  */
 int MApplication::USTANOVIT_SKOROST_KPI_impl(QString SK)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_kpi_freq(SK);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_kpi_freq(SK);
+
 	return SUCCESS;
 }
 /**
@@ -109,15 +88,7 @@ int MApplication::USTANOVIT_SKOROST_KPI_impl(QString SK)
  */
 int MApplication::USTANOVIT_DLINA_KPI_impl(QString D)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_kpi_length(D);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_kpi_length(D);
 	return SUCCESS;
 }
 /**
@@ -129,16 +100,8 @@ int MApplication::USTANOVIT_DLINA_KPI_impl(QString D)
  */
 int MApplication::USTANOVIT_ISKAZHENIE_KPI_impl(int NR)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nr(static_cast<unsigned char>(NR));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nr(static_cast<unsigned char>(NR));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки нормальных параметров передачи КПИ
@@ -159,16 +122,8 @@ int MApplication::USTANOVIT_NORMA_KPI_impl()
  */
 int MApplication::USTANOVIT_NKL_SINXR_impl(int NKL)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nkl(static_cast<unsigned char>(NKL));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nkl(static_cast<unsigned char>(NKL));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки НКП синхропосылки КПИ
@@ -179,16 +134,8 @@ int MApplication::USTANOVIT_NKL_SINXR_impl(int NKL)
  */
 int MApplication::USTANOVIT_NKP_SINXR_impl(int NKP)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nkp(static_cast<unsigned char>(NKP));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nkp(static_cast<unsigned char>(NKP));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки НВС синхропосылки КПИ
@@ -199,16 +146,8 @@ int MApplication::USTANOVIT_NKP_SINXR_impl(int NKP)
  */
 int MApplication::USTANOVIT_NVS_SINXR_impl(int NVS)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nvs(static_cast<unsigned char>(NVS));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nvs(static_cast<unsigned char>(NVS));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки СЧЗК для синхропосылок
@@ -223,16 +162,8 @@ int MApplication::USTANOVIT_NVS_SINXR_impl(int NVS)
  */
 int MApplication::USTANOVIT_SCHZK_SINXR_impl(int S1, int S2, int S3, int S4, int S5)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_schzk(S1,S2,S3,S4,S5);
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_schzk(S1,S2,S3,S4,S5);
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки НК для КПИ
@@ -243,31 +174,14 @@ int MApplication::USTANOVIT_SCHZK_SINXR_impl(int S1, int S2, int S3, int S4, int
  */
 int MApplication::USTANOVIT_NK_KPI_impl(int NK)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nk(NK);
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nk(NK);
+	return SUCCESS;
 }
 
 int MApplication::AVTO_SINXR_impl(QString PK, int K)
 {
-	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRDModule>().vch_autosync(PK, K);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-	return res?SUCCESS:LOGIC_ERROR;
+	bool res = getModuleReference<KPRDModule>().vch_autosync(PK, K);
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 /**
  * \brief Оператор установки режима командного канала ПК1
@@ -300,17 +214,10 @@ int MApplication::USTANOVIT_PK2_impl(int K)
 int MApplication::PEREDAT_PK1_impl()
 {
 	bool res = false;
-	try
-	{
-		getModuleReference<KPRDModule>().vch_sync("ПК1");
-		res = (SKPRDModule::Instance().getPUPS() == 1);
-		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().vch_sync("ПК1");
+	res = (SKPRDModule::Instance().getPUPS() == 1);
+	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 /**
@@ -322,17 +229,10 @@ int MApplication::PEREDAT_PK1_impl()
 int MApplication::PEREDAT_PK2_impl()
 {
 	bool res = false;
-	try
-	{
-		getModuleReference<KPRDModule>().vch_sync("ПК2");
-		res = (SKPRDModule::Instance().getPUPS() == 2);
-		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().vch_sync("ПК2");
+	res = (SKPRDModule::Instance().getPUPS() == 2);
+	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 /**
@@ -345,19 +245,12 @@ int MApplication::PEREDAT_PK2_impl()
 int MApplication::KONTROL_KPI1_impl(int KPI, int SI)
 {
 	bool res = false;
-	try
-	{
-		auto& kprd_handler=getModuleReference<KPRDModule>();
-		kprd_handler.vch_kpi1(KPI, SI == 1);
- 		int pups_code = (1-SI)*3+SI*0xB;///////формула указана в прил 1
-		res = (kprd_handler.getPUPS() == pups_code);
-		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	auto& kprd_handler=getModuleReference<KPRDModule>();
+	kprd_handler.vch_kpi1(KPI, SI == 1);
+	int pups_code = (1-SI)*3+SI*0xB;///////формула указана в прил 1
+	res = (kprd_handler.getPUPS() == pups_code);
+	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 /**
@@ -371,21 +264,14 @@ int MApplication::KONTROL_KPI1_impl(int KPI, int SI)
 int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 {
 	bool res = false;
-	try
-	{
-		auto& kprd_handler=getModuleReference<KPRDModule>();
-		kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
-		int pups_code = (VS=="КС")?4:0xF;
-		res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
-		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
-		if (!kprd_handler.getKPI().isEmpty())
-			toProtocols(QString("Получено КПИ 0x%1").arg((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)), 4, 16, QChar('0')));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	auto& kprd_handler=getModuleReference<KPRDModule>();
+	kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
+	int pups_code = (VS=="КС")?4:0xF;
+	res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
+	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
+	if (!kprd_handler.getKPI().isEmpty())
+		toProtocols(QString("Получено КПИ 0x%1").arg((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)), 4, 16, QChar('0')));
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 
@@ -427,22 +313,15 @@ int MApplication::KONTROL_NET_SCHZK_impl(QString PR, QString SOB)
 int MApplication::KONTROL_NET_KPI_impl(QString KPI, QString SOB)
 {
 	bool res = false;
-	try
-	{
-		int test_pups = getModuleReference<KPRDModule>().getKPI_kpi_code(SOB);
-		if (KPI == "КПИ1")
-			getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0);
-		else
-			getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1, SOB == "НПР");
-		int res_pups = getModuleReference<KPRDModule>().getPUPS();
-		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
-		res = (res_pups == test_pups);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	int test_pups = getModuleReference<KPRDModule>().getKPI_kpi_code(SOB);
+	if (KPI == "КПИ1")
+		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0);
+	else
+		getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1, SOB == "НПР");
+	int res_pups = getModuleReference<KPRDModule>().getPUPS();
+	toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
+	res = (res_pups == test_pups);
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 /**
@@ -457,19 +336,12 @@ int MApplication::KONTROL_NET_KPI_impl(QString KPI, QString SOB)
 int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO)
 {
 	bool res = false;
-	try
-	{
-		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="уменьшнеие", SLOVO, (VS=="КС")?1:0);
-		int pups_code = (VS=="КС")?4:0xF;
-		int res_pups = getModuleReference<KPRDModule>().getPUPS();
-		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(pups_code));
-		res = (res_pups == pups_code);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="уменьшнеие", SLOVO, (VS=="КС")?1:0);
+	int pups_code = (VS=="КС")?4:0xF;
+	int res_pups = getModuleReference<KPRDModule>().getPUPS();
+	toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(pups_code));
+	res = (res_pups == pups_code);
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 /**
@@ -483,67 +355,60 @@ int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO
 int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 {
 	int flag = SUCCESS;
-	try
+	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+	if (itr == kiak_commands.end())
 	{
-		KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
-		if (itr == kiak_commands.end())
-		{
-			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
-			return ARGUMENT_ERROR;
-		}
+		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+		return ARGUMENT_ERROR;
+	}
+
+	if (!(itr->second.get<8>()	& 1/*РКН*/))
+	{
+		toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
+		return ARGUMENT_ERROR;
+	}
+
+	if (PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
+	{
+		toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
+		return ARGUMENT_ERROR;
+	}
+
+	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
+	if (kpi_itr == kpi_commands.end())
+	{
+		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+		return ARGUMENT_ERROR;
+	}
+	/*
+	int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
+	*/
+	int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
+										   itr->second.get<2>(), 
+										   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
+
+	RAZRESHIT_PRERYV(QVariantList() << 2);
+
+	emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
+	if (flag != SUCCESS)
+		return LOGIC_ERROR;
 	
-		if (!(itr->second.get<8>()	& 1/*РКН*/))
-		{
-			toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
-			return ARGUMENT_ERROR;
-		}
-
-		if (PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
-		{
-			toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
-			return ARGUMENT_ERROR;
-		}
-
-		KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
-		if (kpi_itr == kpi_commands.end())
-		{
-			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
-			return ARGUMENT_ERROR;
-		}
-		/*
-		int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
-		*/
-		int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
-											   itr->second.get<2>(), 
-											   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
-
-		RAZRESHIT_PRERYV(QVariantList() << 2);
-
-		emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
+	bool needs_ai_control = (itr->second.get<8>() & 2);
+	if(needs_ai_control)
+	{
+		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;
-		
-		bool needs_ai_control = (itr->second.get<8>() & 2);
-		if(needs_ai_control)
-		{
-			emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
-			if (flag != SUCCESS)
-				return LOGIC_ERROR;
-		}
-
-		getModuleReference<KPRDModule>().vch_rkn(_word);
-
-		if(needs_ai_control)
-			emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
-
-		Sleep(500);
-		flag |= KONTROL_KIAK(QString::number(itr->first));
 	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+
+	getModuleReference<KPRDModule>().vch_rkn(_word);
+
+	if(needs_ai_control)
+		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
+
+	Sleep(500);
+	flag |= KONTROL_KIAK(QString::number(itr->first));
+
 	return flag;
 }
 /**
@@ -557,57 +422,49 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
  */
 int MApplication::VYDAT_VX1_RKN_impl(QString IMYA, int NK, QString PR_VNUTR)
 {
-	try
+	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+	if (itr == kiak_commands.end())
 	{
-		KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
-		if (itr == kiak_commands.end())
-		{
-			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
-			return ARGUMENT_ERROR;
-		}
+		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+		return ARGUMENT_ERROR;
+	}
+
+	if (!(itr->second.get<8>()	& 1/*РКН*/))
+	{
+		toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
+		return ARGUMENT_ERROR;
+	}
+
+	if (PR_VNUTR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
+	{
+		toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
+		return ARGUMENT_ERROR;
+	}
+
+	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
+	if (kpi_itr == kpi_commands.end())
+	{
+		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+		return ARGUMENT_ERROR;
+	}
 	
-		if (!(itr->second.get<8>()	& 1/*РКН*/))
-		{
-			toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
-			return ARGUMENT_ERROR;
-		}
+	//int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16) << 3)
+	//			  + (itr->second.get<2>()/*ПОДАДР*/ << 19) 
+	//			  + (itr->second.get<1>()/*АДР*/    << 24) 
+	//			  + (7 << 29);
 
-		if (PR_VNUTR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
-		{
-			toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
-			return ARGUMENT_ERROR;
-		}
-
-		KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
-		if (kpi_itr == kpi_commands.end())
-		{
-			toProtocol(tr("Выполнение невозможно. Команда не найдена"));
-			return ARGUMENT_ERROR;
-		}
-		
-		//int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16) << 3)
-		//			  + (itr->second.get<2>()/*ПОДАДР*/ << 19) 
-		//			  + (itr->second.get<1>()/*АДР*/    << 24) 
-		//			  + (7 << 29);
-
-		int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
-											   itr->second.get<2>(), 
-											   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
+	int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
+										   itr->second.get<2>(), 
+										   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
 
 
-		RAZRESHIT_PRERYV(QVariantList() << 2);
+	RAZRESHIT_PRERYV(QVariantList() << 2);
 
-		if(NK)//есть внутренний счетчик нк, но можно задать значение принудительно
-			USTANOVIT_NK_KPI(NK);
+	if(NK)//есть внутренний счетчик нк, но можно задать значение принудительно
+		USTANOVIT_NK_KPI(NK);
 
-		if (getModuleReference<KPRDModule>().vch_rkn(_word))
-			return SUCCESS;
-		else
-			return DRIVER_ERROR;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+	if (getModuleReference<KPRDModule>().vch_rkn(_word))
+		return SUCCESS;
+	else
 		return DRIVER_ERROR;
-	}
 }

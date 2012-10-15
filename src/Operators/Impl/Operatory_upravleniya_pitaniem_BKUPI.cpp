@@ -9,41 +9,34 @@
  */
 int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30)
 {
-	try
+	PSModule& ps = getModuleReference<PSModule>();
+	ps.switchDevice("ИП Sorensen XTR 40-21");
+	double tmp_u;
+	if (ps.PS_IS_ON())
 	{
-		PSModule& ps = getModuleReference<PSModule>();
-		ps.switchDevice("ИП Sorensen XTR 40-21");
-		double tmp_u;
-		if (ps.PS_IS_ON())
-		{
-			tmp_u = ps.PS_GET_VOLT();
-			if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
-			{
-				toProtocol("ИБП уже включен");
-				return SUCCESS;
-			}
-		}
-		if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
-			SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
-		ps.PS_SET_VOLT(NAPRYAZHENIE);
-		ps.PS_ON();
-		changeStatusFunc("ИБП", "ВКЛЮЧЕН");
-		ps.status["ИБП"] = "ВКЛЮЧЕН";
-		for (int i = 0; i< 10; i++)
-		{
-			Sleep(500);
-			tmp_u = ps.PS_GET_VOLT();
-			if (tmp_u > 1.0)
-				break;
-		}
+		tmp_u = ps.PS_GET_VOLT();
 		if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
-			throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
+		{
+			toProtocol("ИБП уже включен");
+			return SUCCESS;
+		}
 	}
-	catch(std::exception& err)
+	if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
+		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
+	ps.PS_SET_VOLT(NAPRYAZHENIE);
+	ps.PS_ON();
+	changeStatusFunc("ИБП", "ВКЛЮЧЕН");
+	ps.status["ИБП"] = "ВКЛЮЧЕН";
+	for (int i = 0; i< 10; i++)
 	{
-		toProtocol(err.what());
-		return DRIVER_ERROR;
+		Sleep(500);
+		tmp_u = ps.PS_GET_VOLT();
+		if (tmp_u > 1.0)
+			break;
 	}
+	if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
+		throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
+
 	return SUCCESS;
 }/**
  * \brief Оператор отключения ИБП
@@ -53,27 +46,20 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
  */
 int MApplication::OTKL_IBP_impl()
 {
-	try
-	{
-		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
-		PSModule& ps = getModuleReference<PSModule>();
+	SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
+	PSModule& ps = getModuleReference<PSModule>();
 
-		ps.switchDevice("ИП Sorensen XTR 40-21");
-		ps.PS_OFF();
-		Sleep(1000);
-		if (ps.PS_IS_ON())
-		{
-			toProtocol("ИБП не выключился");
-			return LOGIC_ERROR;
-		}
-		changeStatusFunc("ИБП", "ВЫКЛЮЧЕН");
-		ps.status["ИБП"] = "ВЫКЛЮЧЕН";
-	}
-	catch(std::exception& err)
+	ps.switchDevice("ИП Sorensen XTR 40-21");
+	ps.PS_OFF();
+	Sleep(1000);
+	if (ps.PS_IS_ON())
 	{
-		toProtocol(err.what());
-		return DRIVER_ERROR;
+		toProtocol("ИБП не выключился");
+		return LOGIC_ERROR;
 	}
+	changeStatusFunc("ИБП", "ВЫКЛЮЧЕН");
+	ps.status["ИБП"] = "ВЫКЛЮЧЕН";
+
 	return SUCCESS;
 }
 /**
@@ -85,123 +71,115 @@ int MApplication::OTKL_IBP_impl()
  */
 int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 {
-	try
+	/////из прил. 1 странно.. раньше даже дельта точности передавалась в оператор...
+	int MIN_U = 24;
+	int MAKS_U = 31;
+	///////////////////////////////////
+	PSModule& psmodule_handler = getModuleReference<PSModule>();
+	psmodule_handler.switchDevice("ИП Sorensen XTR 40-21");
+	if(!psmodule_handler.PS_IS_ON())
 	{
-		/////из прил. 1 странно.. раньше даже дельта точности передавалась в оператор...
-		int MIN_U = 24;
-		int MAKS_U = 31;
-		///////////////////////////////////
-		PSModule& psmodule_handler = getModuleReference<PSModule>();
-		psmodule_handler.switchDevice("ИП Sorensen XTR 40-21");
-		if(!psmodule_handler.PS_IS_ON())
-		{
-			//(*getModuleReference<VVKModule>())->switch_chan_off("101-106");
-			toProtocol("Для подачи питания требуется включение ИБП");
-			return OTHER_ERROR;
-		}
-		else
-		{
-			KP50Module& kp50_handler = getModuleReference<KP50Module>();
+		//(*getModuleReference<VVKModule>())->switch_chan_off("101-106");
+		toProtocol("Для подачи питания требуется включение ИБП");
+		return OTHER_ERROR;
+	}
+	else
+	{
+		KP50Module& kp50_handler = getModuleReference<KP50Module>();
 
-			QStringList tmp_sh1_ready;
-			QStringList tmp_sh1;
+		QStringList tmp_sh1_ready;
+		QStringList tmp_sh1;
 
-			if ((SH1.count() == 1) && (SH1.at(0).toString() == "ВСЕ"))
+		if ((SH1.count() == 1) && (SH1.at(0).toString() == "ВСЕ"))
+		{
+			for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
+				if ((*kp50_handler)->get_chan_state(chan_i))
+					tmp_sh1_ready << (*kp50_handler)->get_chan_memo(chan_i);
+
+			if (tmp_sh1_ready.count() == (KPLAST - KPCHANNEL_1))
 			{
-				for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
-					if ((*kp50_handler)->get_chan_state(chan_i))
-						tmp_sh1_ready << (*kp50_handler)->get_chan_memo(chan_i);
-
-				if (tmp_sh1_ready.count() == (KPLAST - KPCHANNEL_1))
-				{
-					toProtocol("Все заданные шины подключены, включение не требуется");
-					return SUCCESS;
-				}
-				else
-				{
-					if (tmp_sh1_ready.count() != 0)
-						toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
-					tmp_sh1 << "ВСЕ";
-				}
+				toProtocol("Все заданные шины подключены, включение не требуется");
+				return SUCCESS;
 			}
 			else
 			{
-				for (int i = 0; i< SH1.count(); i++)
-				{
-					if (SH1.at(i).toString() == "ВСЕ")
-					{
-						toProtocol("Недопустимое сочетание шин");
-						return ARGUMENT_ERROR;
-					}
-					KP50_CHANNELS tmp_chan = (*kp50_handler)->get_chan_nom(SH1.at(i).toString().toLocal8Bit());
-					if ((*kp50_handler)->get_chan_state(tmp_chan))
-						tmp_sh1_ready << SH1.at(i).toString();
-					else
-						tmp_sh1 << SH1.at(i).toString();
-				}
-
-				if (SH1.count() == tmp_sh1_ready.count())
-				{
-					toProtocol("Все заданные шины подключены, включение не требуется");
-					return SUCCESS;
-				}
-				if (tmp_sh1_ready.count())
+				if (tmp_sh1_ready.count() != 0)
 					toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
+				tmp_sh1 << "ВСЕ";
 			}
-
-			MN3Module& tmp_mn3 = getModuleReference<MN3Module>();
-			(*tmp_mn3)->start_measuring();
-
-			for (QStringList::Iterator itr = tmp_sh1.begin(); itr != tmp_sh1.end(); itr++)
-			{
-				KP50_CHANNELS cur_chan = (*kp50_handler)->get_chan_nom(itr->toLocal8Bit());
-				(*kp50_handler)->ThrowExceptions(false);
-				(*kp50_handler)->switch_chan(cur_chan, true);
-				Sleep(100);
-				(*kp50_handler)->FormExceptionOnErrors();
-				bool is_over = false;
-				if (*itr == "ВСЕ")
-				{
-					for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
-						is_over |= kp50_handler.check_Uout_on_channel(chan_i, MIN_U, MAKS_U);
-				}
-				else
-					is_over |= kp50_handler.check_Uout_on_channel(cur_chan, MIN_U, MAKS_U);
-				(*kp50_handler)->FormExceptionOnErrors();
-
-				if(is_over)
-				{
-					toProtocol(kp50_handler.getStatus());
-					return false;
-				}
-			}
-
-			while(!( (*tmp_mn3)->get_received_flag() || (*tmp_mn3)->get_time_ended() ) )
-			{
-				Sleep(100);
-				QApplication::processEvents();
-			}
-			(*tmp_mn3)->stop_measuring();
-			QVariantList currents;
-			(*tmp_mn3)->get_currents(currents);
-			changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
-			kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
-
-			toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(currents.at(0).toDouble()*100).arg(currents.at(1).toDouble()*100).arg(currents.at(2).toDouble()*100));
-
-			//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
-			//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
-			//changeStatusFunc("БКУПИ/U К1", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2)));
-			//kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
-			//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
-			//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
-
 		}
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
+		else
+		{
+			for (int i = 0; i< SH1.count(); i++)
+			{
+				if (SH1.at(i).toString() == "ВСЕ")
+				{
+					toProtocol("Недопустимое сочетание шин");
+					return ARGUMENT_ERROR;
+				}
+				KP50_CHANNELS tmp_chan = (*kp50_handler)->get_chan_nom(SH1.at(i).toString().toLocal8Bit());
+				if ((*kp50_handler)->get_chan_state(tmp_chan))
+					tmp_sh1_ready << SH1.at(i).toString();
+				else
+					tmp_sh1 << SH1.at(i).toString();
+			}
+
+			if (SH1.count() == tmp_sh1_ready.count())
+			{
+				toProtocol("Все заданные шины подключены, включение не требуется");
+				return SUCCESS;
+			}
+			if (tmp_sh1_ready.count())
+				toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
+		}
+
+		MN3Module& tmp_mn3 = getModuleReference<MN3Module>();
+		(*tmp_mn3)->start_measuring();
+
+		for (QStringList::Iterator itr = tmp_sh1.begin(); itr != tmp_sh1.end(); itr++)
+		{
+			KP50_CHANNELS cur_chan = (*kp50_handler)->get_chan_nom(itr->toLocal8Bit());
+			(*kp50_handler)->ThrowExceptions(false);
+			(*kp50_handler)->switch_chan(cur_chan, true);
+			Sleep(100);
+			(*kp50_handler)->FormExceptionOnErrors();
+			bool is_over = false;
+			if (*itr == "ВСЕ")
+			{
+				for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
+					is_over |= kp50_handler.check_Uout_on_channel(chan_i, MIN_U, MAKS_U);
+			}
+			else
+				is_over |= kp50_handler.check_Uout_on_channel(cur_chan, MIN_U, MAKS_U);
+			(*kp50_handler)->FormExceptionOnErrors();
+
+			if(is_over)
+			{
+				toProtocol(kp50_handler.getStatus());
+				return false;
+			}
+		}
+
+		while(!( (*tmp_mn3)->get_received_flag() || (*tmp_mn3)->get_time_ended() ) )
+		{
+			Sleep(100);
+			QApplication::processEvents();
+		}
+		(*tmp_mn3)->stop_measuring();
+		QVariantList currents;
+		(*tmp_mn3)->get_currents(currents);
+		changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
+		kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
+
+		toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(currents.at(0).toDouble()*100).arg(currents.at(1).toDouble()*100).arg(currents.at(2).toDouble()*100));
+
+		//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
+		//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
+		//changeStatusFunc("БКУПИ/U К1", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2)));
+		//kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
+		//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
+		//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
+
 	}
 	return SUCCESS;
 }
@@ -243,24 +221,17 @@ int MApplication::SNYAT_BS_BKUPI_impl(QVariantList SH1)
  */
 int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 {
-	try
-	{
-		PSModule& psmodule_handler = getModuleReference<PSModule>();
-		KP50Module& kp50_handler = getModuleReference<KP50Module>();
-		psmodule_handler.switchDevice("ИП Sorensen XTR 40-21");
-		double curr = (*psmodule_handler)->PS_GET_CURR();
-		double u1 = (*kp50_handler)->get_uout(KPCHANNEL_1);
-		double u2 = (*kp50_handler)->get_uout(KPCHANNEL_2);
-		double u3 = (*kp50_handler)->get_uout(KPCHANNEL_3);
-		double P = max(max(u1, u2), u3) * curr;
-		toProtocol(QString("Мощность потребления БКУПИ %1Вт").arg(P, 5));
-		return ((MOSHH1<=P) && (P<=MOSHH2)) ? SUCCESS : LOGIC_ERROR;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	PSModule& psmodule_handler = getModuleReference<PSModule>();
+	KP50Module& kp50_handler = getModuleReference<KP50Module>();
+	psmodule_handler.switchDevice("ИП Sorensen XTR 40-21");
+	double curr = (*psmodule_handler)->PS_GET_CURR();
+	double u1 = (*kp50_handler)->get_uout(KPCHANNEL_1);
+	double u2 = (*kp50_handler)->get_uout(KPCHANNEL_2);
+	double u3 = (*kp50_handler)->get_uout(KPCHANNEL_3);
+	double P = max(max(u1, u2), u3) * curr;
+	toProtocol(QString("Мощность потребления БКУПИ %1Вт").arg(P, 5));
+
+	return ((MOSHH1<=P) && (P<=MOSHH2)) ? SUCCESS : LOGIC_ERROR;
 }
 /**
  * \brief Оператор контроля сопротивления изоляции шин питания БКУПИ
@@ -271,7 +242,7 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI)
+int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI, int MK1, int MK2)
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	if ((*kp50_handler)->check_allchan_state(true) != 0)

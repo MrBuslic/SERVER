@@ -4,69 +4,55 @@
 
 int MApplication::VKLYUCHIT_NI_impl()
 {
-	try
+	LKAModule& lka_handler = getModuleReference<LKAModule>();
+	PSModule& ps_handler = getModuleReference<PSModule>();
+	ps_handler.switchDevice("ИП Agilent N6700");
+	if (ps_handler.PS_IS_ON())
 	{
-		LKAModule& lka_handler = getModuleReference<LKAModule>();
-		PSModule& ps_handler = getModuleReference<PSModule>();
-		ps_handler.switchDevice("ИП Agilent N6700");
-		if (ps_handler.PS_IS_ON())
-		{
-			toProtocol("НИ включен ранее");
-		}
-		else
-		{
-			ps_handler.PS_SET_VOLT(27.0);
-			ps_handler.PS_SET_CURR(1.2);
-			ps_handler.PS_ON();
-			changeStatusFunc("НИ", "ВКЛЮЧЕН");
-			ps_handler.status["НИ"] = "ВКЛЮЧЕН";
-			Sleep(1000);
-		}
-		double tmp_u = ps_handler.PS_GET_VOLT();
-		if ((tmp_u<(27-0.2))||(tmp_u>(27+0.2)))
-		{
-			lka_handler.switchDevice("ЛКА 14Р732");
-			(*lka_handler)->power_off();
-			lka_handler.switchDevice("ЛКА 14Р733");
-			(*lka_handler)->power_off();
-			getModuleReference<STUFFModule>().rbsh_off();
-			throw std::exception(QString("Напряжение на выходе НИ не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
-
-		}
+		toProtocol("НИ включен ранее");
 	}
-	catch(std::exception& err)
+	else
 	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
+		ps_handler.PS_SET_VOLT(27.0);
+		ps_handler.PS_SET_CURR(1.2);
+		ps_handler.PS_ON();
+		changeStatusFunc("НИ", "ВКЛЮЧЕН");
+		ps_handler.status["НИ"] = "ВКЛЮЧЕН";
+		Sleep(1000);
 	}
-	return SUCCESS;
-}
-int MApplication::VYKLYUCHIT_NI_impl()
-{
-	try
+	double tmp_u = ps_handler.PS_GET_VOLT();
+	if ((tmp_u<(27-0.2))||(tmp_u>(27+0.2)))
 	{
-		LKAModule& lka_handler = getModuleReference<LKAModule>();
-		PSModule& ps_handler = getModuleReference<PSModule>();
-		ps_handler.switchDevice("ИП Agilent N6700");
-		if (!ps_handler.PS_IS_ON())
-		{
-			toProtocol("НИ выключен ранее");
-			return SUCCESS;
-		}
 		lka_handler.switchDevice("ЛКА 14Р732");
 		(*lka_handler)->power_off();
 		lka_handler.switchDevice("ЛКА 14Р733");
 		(*lka_handler)->power_off();
 		getModuleReference<STUFFModule>().rbsh_off();
-		ps_handler.PS_OFF();
-		changeStatusFunc("НИ", "ВЫКЛЮЧЕН");
-		ps_handler.status["НИ"] = "ВЫКЛЮЧЕН";
+		throw std::exception(QString("Напряжение на выходе НИ не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
+
 	}
-	catch(std::exception& err)
+
+	return SUCCESS;
+}
+int MApplication::VYKLYUCHIT_NI_impl()
+{
+	LKAModule& lka_handler = getModuleReference<LKAModule>();
+	PSModule& ps_handler = getModuleReference<PSModule>();
+	ps_handler.switchDevice("ИП Agilent N6700");
+	if (!ps_handler.PS_IS_ON())
 	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
+		toProtocol("НИ выключен ранее");
+		return SUCCESS;
 	}
+	lka_handler.switchDevice("ЛКА 14Р732");
+	(*lka_handler)->power_off();
+	lka_handler.switchDevice("ЛКА 14Р733");
+	(*lka_handler)->power_off();
+	getModuleReference<STUFFModule>().rbsh_off();
+	ps_handler.PS_OFF();
+	changeStatusFunc("НИ", "ВЫКЛЮЧЕН");
+	ps_handler.status["НИ"] = "ВЫКЛЮЧЕН";
+
 	return SUCCESS;
 }
 
@@ -79,30 +65,23 @@ int MApplication::VYKLYUCHIT_NI_impl()
  */
 int MApplication::PODKLYUCHIT_NI_impl(QString USTR)
 {
-	try
+	LKAModule& lka_handler = getModuleReference<LKAModule>();
+	PSModule& ps_handler = getModuleReference<PSModule>();
+	ps_handler.switchDevice("ИП Agilent N6700");
+	if (!ps_handler.PS_IS_ON())
 	{
-		LKAModule& lka_handler = getModuleReference<LKAModule>();
-		PSModule& ps_handler = getModuleReference<PSModule>();
-		ps_handler.switchDevice("ИП Agilent N6700");
-		if (!ps_handler.PS_IS_ON())
-		{
-			lka_handler.switchDevice("ЛКА 14Р732");
-			(*lka_handler)->power_off();
-			lka_handler.switchDevice("ЛКА 14Р733");
-			(*lka_handler)->power_off();
-			getModuleReference<STUFFModule>().rbsh_off();
-			if (!ask_user("НИ выключен. Проводить включение?"))
-				return LOGIC_ERROR;
-			ps_handler.PS_ON();
-		}
-		lka_handler.switchDevice("ЛКА 14Р73" + USTR.right(1));
-		(*lka_handler)->power_on();
+		lka_handler.switchDevice("ЛКА 14Р732");
+		(*lka_handler)->power_off();
+		lka_handler.switchDevice("ЛКА 14Р733");
+		(*lka_handler)->power_off();
+		getModuleReference<STUFFModule>().rbsh_off();
+		if (!ask_user("НИ выключен. Проводить включение?"))
+			return LOGIC_ERROR;
+		ps_handler.PS_ON();
 	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	lka_handler.switchDevice("ЛКА 14Р73" + USTR.right(1));
+	(*lka_handler)->power_on();
+
 	return SUCCESS;
 }
 /**
@@ -113,19 +92,12 @@ int MApplication::PODKLYUCHIT_NI_impl(QString USTR)
  */
 int MApplication::OTKLYUCHIT_NI_impl()
 {
-	try
-	{
-		LKAModule& lka_handler = getModuleReference<LKAModule>();
-		lka_handler.switchDevice("ЛКА 14Р732");
-		(*lka_handler)->power_off();
-		lka_handler.switchDevice("ЛКА 14Р733");
-		(*lka_handler)->power_off();
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	LKAModule& lka_handler = getModuleReference<LKAModule>();
+	lka_handler.switchDevice("ЛКА 14Р732");
+	(*lka_handler)->power_off();
+	lka_handler.switchDevice("ЛКА 14Р733");
+	(*lka_handler)->power_off();
+
 	return SUCCESS;
 }
 /**
@@ -137,17 +109,10 @@ int MApplication::OTKLYUCHIT_NI_impl()
  */
 int MApplication::VKLYUCHIT_S_14R732_impl(QString K)
 {
-	try
-	{
-		LKAModule& lka = getModuleReference<LKAModule>();
-		lka.switchDevice("ЛКА 14Р732");
-		(*lka)->switch_on(K);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	LKAModule& lka = getModuleReference<LKAModule>();
+	lka.switchDevice("ЛКА 14Р732");
+	(*lka)->switch_on(K);
+
 	return SUCCESS;
 }
 /**
@@ -159,17 +124,10 @@ int MApplication::VKLYUCHIT_S_14R732_impl(QString K)
  */
 int MApplication::VKLYUCHIT_S_LKA_14R733_impl(QString K)
 {
-	try
-	{
-		LKAModule& lka = getModuleReference<LKAModule>();
-		lka.switchDevice("ЛКА 14Р733");
-		(*lka)->switch_on(K);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	LKAModule& lka = getModuleReference<LKAModule>();
+	lka.switchDevice("ЛКА 14Р733");
+	(*lka)->switch_on(K);
+
 	return SUCCESS;
 }
 /**
@@ -180,17 +138,10 @@ int MApplication::VKLYUCHIT_S_LKA_14R733_impl(QString K)
  */
 int MApplication::OTKLYUCHIT_S_14R732_impl()
 {
-	try
-	{
-		LKAModule& lka = getModuleReference<LKAModule>();
-		lka.switchDevice("ЛКА 14Р732");
-		(*lka)->switch_off();
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	LKAModule& lka = getModuleReference<LKAModule>();
+	lka.switchDevice("ЛКА 14Р732");
+	(*lka)->switch_off();
+
 	return SUCCESS;
 }
 /**
@@ -201,17 +152,10 @@ int MApplication::OTKLYUCHIT_S_14R732_impl()
  */
 int MApplication::OTKLYUCHIT_S_LKA_14R733_impl()
 {
-	try
-	{
-		LKAModule& lka = getModuleReference<LKAModule>();
-		lka.switchDevice("ЛКА 14Р733");
-		(*lka)->switch_off();
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	LKAModule& lka = getModuleReference<LKAModule>();
+	lka.switchDevice("ЛКА 14Р733");
+	(*lka)->switch_off();
+
 	return SUCCESS;
 }
 /**
@@ -222,30 +166,23 @@ int MApplication::OTKLYUCHIT_S_LKA_14R733_impl()
  */
 int MApplication::VKLYUCHIT_RBSH_14R733_impl()
 {
-	try
+	LKAModule& lka_handler = getModuleReference<LKAModule>();
+	PSModule& ps_handler = getModuleReference<PSModule>();
+	ps_handler.switchDevice("ИП Agilent N6700");
+	if (!ps_handler.PS_IS_ON())
 	{
-		LKAModule& lka_handler = getModuleReference<LKAModule>();
-		PSModule& ps_handler = getModuleReference<PSModule>();
-		ps_handler.switchDevice("ИП Agilent N6700");
-		if (!ps_handler.PS_IS_ON())
-		{
-			lka_handler.switchDevice("ЛКА 14Р732");
-			(*lka_handler)->power_off();
-			lka_handler.switchDevice("ЛКА 14Р733");
-			(*lka_handler)->power_off();
-			getModuleReference<STUFFModule>().rbsh_off();
-			ps_handler.PS_ON();
-			if (ps_handler.PS_GET_VOLT() > 25.5)
-				if (!ask_user("Напряжение на НИ не соответствует норме. Проводить включение РБШ?"))
-					return LOGIC_ERROR;
-		}
-		getModuleReference<STUFFModule>().rbsh_on();
+		lka_handler.switchDevice("ЛКА 14Р732");
+		(*lka_handler)->power_off();
+		lka_handler.switchDevice("ЛКА 14Р733");
+		(*lka_handler)->power_off();
+		getModuleReference<STUFFModule>().rbsh_off();
+		ps_handler.PS_ON();
+		if (ps_handler.PS_GET_VOLT() > 25.5)
+			if (!ask_user("Напряжение на НИ не соответствует норме. Проводить включение РБШ?"))
+				return LOGIC_ERROR;
 	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<STUFFModule>().rbsh_on();
+
 	return SUCCESS;
 }
 /**
@@ -256,15 +193,8 @@ int MApplication::VKLYUCHIT_RBSH_14R733_impl()
  */
 int MApplication::OTKLYUCHIT_RBSH_14R733_impl()
 {
-	try
-	{
-		getModuleReference<STUFFModule>().rbsh_off();
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<STUFFModule>().rbsh_off();
+
 	return SUCCESS;
 }
 /**
@@ -277,38 +207,29 @@ int MApplication::OTKLYUCHIT_RBSH_14R733_impl()
 int MApplication::VKLYUCHIT_S_CBK_impl(QVariantList VM1)
 {
 	bool res = true;
-	try
+	tele_bitset tele_before_list = form_list_for_tele();
+	tele_bitset expected_tele_list = tele_before_list;
+	tele_bitset on_mask = 0;
+	for (int i=0; i<VM1.count(); i++)
 	{
-		
-		tele_bitset tele_before_list = form_list_for_tele();
-		tele_bitset expected_tele_list = tele_before_list;
-		tele_bitset on_mask = 0;
-		for (int i=0; i<VM1.count(); i++)
+		int vm_num = VM1.at(i).toString().right(1).toInt();
+		if ( !tele_before_list[vm_num] )
+			toProtocol(QString("ВМ%1 уже включен").arg(vm_num));
+		else
 		{
-			int vm_num = VM1.at(i).toString().right(1).toInt();
-			if ( !tele_before_list[vm_num] )
-				toProtocol(QString("ВМ%1 уже включен").arg(vm_num));
-			else
-			{
-				expected_tele_list[vm_num] = false;
-				on_mask[vm_num-1] = true;
-			}
-		}
-
-		(*getModuleReference<CBKModule>())->VMMaskOn(on_mask.to_ulong());
-		tele_bitset tele_after_list = form_list_for_tele();
-		
-		res = (expected_tele_list == tele_after_list);
-		if (!res)
-		{
-			toProtocol(QString("Ожидаемая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(expected_tele_list[1]).arg(expected_tele_list[2]).arg(expected_tele_list[3]).arg(expected_tele_list[4]));
-			toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
+			expected_tele_list[vm_num] = false;
+			on_mask[vm_num-1] = true;
 		}
 	}
-	catch(std::exception& err)
+
+	(*getModuleReference<CBKModule>())->VMMaskOn(on_mask.to_ulong());
+	tele_bitset tele_after_list = form_list_for_tele();
+	
+	res = (expected_tele_list == tele_after_list);
+	if (!res)
 	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
+		toProtocol(QString("Ожидаемая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(expected_tele_list[1]).arg(expected_tele_list[2]).arg(expected_tele_list[3]).arg(expected_tele_list[4]));
+		toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
 	}
 
 	return !res;
@@ -323,39 +244,31 @@ int MApplication::VKLYUCHIT_S_CBK_impl(QVariantList VM1)
 int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 {
 	bool res = true;
-	try
+	
+	tele_bitset tele_before_list = form_list_for_tele();
+	tele_bitset expected_tele_list = tele_before_list;
+	tele_bitset off_mask = 0;
+	for (int i=0; i<VM1.count(); i++)
 	{
-		
-		tele_bitset tele_before_list = form_list_for_tele();
-		tele_bitset expected_tele_list = tele_before_list;
-		tele_bitset off_mask = 0;
-		for (int i=0; i<VM1.count(); i++)
+		int vm_num = VM1.at(i).toString().right(1).toInt();
+		if ( tele_before_list[vm_num] )
+			toProtocol(QString("ВМ%1 уже выключен").arg(vm_num));
+		else
 		{
-			int vm_num = VM1.at(i).toString().right(1).toInt();
-			if ( tele_before_list[vm_num] )
-				toProtocol(QString("ВМ%1 уже выключен").arg(vm_num));
-			else
-			{
-				expected_tele_list[vm_num] = true;
-				off_mask[vm_num-1] = true;
-			}
-		}
-		(*getModuleReference<CBKModule>())->VMMaskOff(off_mask.to_ulong());
-
-		tele_bitset tele_after_list = form_list_for_tele();
-
-		res = (expected_tele_list == tele_after_list);
-
-		if (!res)
-		{
-			toProtocol(QString("Ожидаемая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(expected_tele_list[1]).arg(expected_tele_list[2]).arg(expected_tele_list[3]).arg(expected_tele_list[4]));
-			toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
+			expected_tele_list[vm_num] = true;
+			off_mask[vm_num-1] = true;
 		}
 	}
-	catch(std::exception& err)
+	(*getModuleReference<CBKModule>())->VMMaskOff(off_mask.to_ulong());
+
+	tele_bitset tele_after_list = form_list_for_tele();
+
+	res = (expected_tele_list == tele_after_list);
+
+	if (!res)
 	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
+		toProtocol(QString("Ожидаемая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(expected_tele_list[1]).arg(expected_tele_list[2]).arg(expected_tele_list[3]).arg(expected_tele_list[4]));
+		toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
 	}
 
 	return !res;
@@ -459,116 +372,108 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 	};              
 
 	static const std::map<QString, chanMode> map_chans = boost::assign::map_list_of("О", chanO)("Р", chanP)("ОР", chanOP);
-    try
-    {
-        int chan = chanInvalid;
+      int chan = chanInvalid;
 
-        auto chan_itr = map_chans.find(VYX);
-        if (chan_itr == map_chans.end())
-          LOG_AND_RETURN("Выдать_КУ_С: Неверный режим канала", ARGUMENT_ERROR);
+      auto chan_itr = map_chans.find(VYX);
+      if (chan_itr == map_chans.end())
+        LOG_AND_RETURN("Выдать_КУ_С: Неверный режим канала", ARGUMENT_ERROR);
 
-        chan = chan_itr->second;
+      chan = chan_itr->second;
 
-        auto cmd = cmdModes.find(IMYA);
-        if (cmd == cmdModes.end())
-            LOG_AND_RETURN("Выдать_КУ_С: Неверная команда", ARGUMENT_ERROR);
+      auto cmd = cmdModes.find(IMYA);
+      if (cmd == cmdModes.end())
+          LOG_AND_RETURN("Выдать_КУ_С: Неверная команда", ARGUMENT_ERROR);
 
-        cmdData data = cmd->second;
-        auto& stuffMod = getModuleReference<STUFFModule>();
-        switch(data.m_iMFSKDev)
-        {
-        case 1:
-            stuffMod.switchDevice("РБШ");
-            break;
-        case 2:
-            stuffMod.switchDevice("АИ"); // TODO: validate
-            break;
-        default:
-          LOG_AND_RETURN("Выдать_КУ_С: Внутренняя ошибка", LOGIC_ERROR);
-        }
+      cmdData data = cmd->second;
+      auto& stuffMod = getModuleReference<STUFFModule>();
+      switch(data.m_iMFSKDev)
+      {
+      case 1:
+          stuffMod.switchDevice("РБШ");
+          break;
+      case 2:
+          stuffMod.switchDevice("АИ"); // TODO: validate
+          break;
+      default:
+        LOG_AND_RETURN("Выдать_КУ_С: Внутренняя ошибка", LOGIC_ERROR);
+      }
 
-        auto MFSKdev = (*stuffMod)->mfsk();
+      auto MFSKdev = (*stuffMod)->mfsk();
 
-        int chanMask = 0;
-        if (chan & chanO)
-        {
-          chanMask |= 1 << data.m_iMFSK_ch1_O;
-          if (data.m_iMFSK_ch2_O)
-            chanMask |= 1 << data.m_iMFSK_ch2_O;
-        };
-        if (chan & chanP)
-        {
-          chanMask |= 1 << data.m_iMFSK_ch1_P;
-          if (data.m_iMFSK_ch2_P)
-            chanMask |= 1 << data.m_iMFSK_ch2_P;
-        };
+      int chanMask = 0;
+      if (chan & chanO)
+      {
+        chanMask |= 1 << data.m_iMFSK_ch1_O;
+        if (data.m_iMFSK_ch2_O)
+          chanMask |= 1 << data.m_iMFSK_ch2_O;
+      };
+      if (chan & chanP)
+      {
+        chanMask |= 1 << data.m_iMFSK_ch1_P;
+        if (data.m_iMFSK_ch2_P)
+          chanMask |= 1 << data.m_iMFSK_ch2_P;
+      };
 
-        //chanMask <<= 1; // в маске для МФСК последний бит должен быть нулевым - каналы сдвинуты на 1
+      //chanMask <<= 1; // в маске для МФСК последний бит должен быть нулевым - каналы сдвинуты на 1
 
 
 
-		
-		if (!MFSKdev->PulseChannelsAsync(chanMask, 240))
-          LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
+	
+	if (!MFSKdev->PulseChannelsAsync(chanMask, 240))
+        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
 
-		//if (!MFSKdev->SetChannels(chanMask, true))
-  //        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
+	//if (!MFSKdev->SetChannels(chanMask, true))
+//        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
 
 
-		int sleepDelay = 5;
-        Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
-		QTime old_time = QTime::currentTime();
-		if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
-          LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+	int sleepDelay = 5;
+      Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
+	QTime old_time = QTime::currentTime();
+	if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
+        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
-		int mko_msec = old_time.msecsTo(QTime::currentTime());
-		if (mko_msec > 190)
-			toLog("Слишком долго выполнялось чтение");
-		else
-			Sleep(240 - sleepDelay - mko_msec);
+	int mko_msec = old_time.msecsTo(QTime::currentTime());
+	if (mko_msec > 190)
+		toLog("Слишком долго выполнялось чтение");
+	else
+		Sleep(240 - sleepDelay - mko_msec);
 
-        if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
-          LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
-		//if (!MFSKdev->SetChannels(chanMask, false))
-  //        LOG_AND_RETURN("Выдать_КУ_С: Ошибки снятия команды", DRIVER_ERROR);
+      if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
+        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+	//if (!MFSKdev->SetChannels(chanMask, false))
+//        LOG_AND_RETURN("Выдать_КУ_С: Ошибки снятия команды", DRIVER_ERROR);
 
-		toLog(QString("time mko %1").arg(mko_msec));
+	toLog(QString("time mko %1").arg(mko_msec));
 
-        QVariantList reply = QueryMKOBuf();
+      QVariantList reply = QueryMKOBuf();
 
-		if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
-		    LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
+	if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
+	    LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
-		bool compareRes = false;
-        auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
-        switch(chan)
-        {
-        case chanO:
-            compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutO.begin(), cmpFunc); 
-            break;
-        case chanP:
-            compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutP.begin(), cmpFunc);
-            break;
-        case chanOP:
-            compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutOP.begin(), cmpFunc);
-            break;
-        default:
-            LOG_AND_RETURN("Выдать_КУ_С: Unexpected switch case", LOGIC_ERROR);
-        };
+	bool compareRes = false;
+      auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
+      switch(chan)
+      {
+      case chanO:
+          compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutO.begin(), cmpFunc); 
+          break;
+      case chanP:
+          compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutP.begin(), cmpFunc);
+          break;
+      case chanOP:
+          compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutOP.begin(), cmpFunc);
+          break;
+      default:
+          LOG_AND_RETURN("Выдать_КУ_С: Unexpected switch case", LOGIC_ERROR);
+      };
 
-        if (!compareRes)
-        {
-            QString replyData = "Ошибки выдачи директивы ТПО ЦБК. Данные: ";
-            for (int i = 0; i < reply.size(); ++i)
-                replyData += QString(" 0x%1").arg(reply[i].toInt(), 0, 16);
+      if (!compareRes)
+      {
+          QString replyData = "Ошибки выдачи директивы ТПО ЦБК. Данные: ";
+          for (int i = 0; i < reply.size(); ++i)
+              replyData += QString(" 0x%1").arg(reply[i].toInt(), 0, 16);
 
-            LOG_AND_RETURN(replyData, LOGIC_ERROR);
-        }
-    }
-    catch(std::exception& err)
-    {
-        toProtocol(QString(typeid(err).name()) + ". " + err.what());
-        return DRIVER_ERROR;
-    }
+          LOG_AND_RETURN(replyData, LOGIC_ERROR);
+      }
     return SUCCESS;
 }

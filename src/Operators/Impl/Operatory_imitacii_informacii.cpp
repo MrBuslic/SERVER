@@ -27,77 +27,71 @@ protected:
 
 int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 {
-    try
-    {
-        if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
-            LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
-                            ARGUMENT_ERROR);
-        MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
+  if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
+      LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
+                      ARGUMENT_ERROR);
+  MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
 
-        //pMBKOI->stop();
-        pMBKOI->reset();
+  //pMBKOI->stop();
+  pMBKOI->reset();
 
-        QVariantList ok_list;
-        ok_list << QVariant(QVariantList() << 227 << 1);
-        ok_list << QVariant(QVariantList() << 228 << 0);
-        ok_list << QVariant(QVariantList() << 229 << 0);
-        bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
+  QVariantList ok_list;
+  ok_list << QVariant(QVariantList() << 227 << 1);
+  ok_list << QVariant(QVariantList() << 228 << 0);
+  ok_list << QVariant(QVariantList() << 229 << 0);
+  bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
 
-        ok_list.clear();
-        ok_list << QVariant(QVariantList() << 227 << 0);
-        ok_list << QVariant(QVariantList() << 228 << 1);
-        ok_list << QVariant(QVariantList() << 229 << 0);
-        bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
+  ok_list.clear();
+  ok_list << QVariant(QVariantList() << 227 << 0);
+  ok_list << QVariant(QVariantList() << 228 << 1);
+  ok_list << QVariant(QVariantList() << 229 << 0);
+  bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
 
-        if (!PI8 && !PI15)
-            LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
-                LOGIC_ERROR);
-        toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
+  if (!PI8 && !PI15)
+      LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
+          LOGIC_ERROR);
+  toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
 
-        auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+  auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 
-		// Длина строки информации
-        size_t lineSize = modeData[5];
+// Длина строки информации
+  size_t lineSize = modeData[5];
 		
-		// Массив под одну строку информации
-		std::vector<ViInt8> data(lineSize);
-		// Заполняем строку размноженным эталоном
-        std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
+	// Массив под одну строку информации
+	std::vector<ViInt8> data(lineSize);
+	// Заполняем строку размноженным эталоном
+	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
 
-		// Количество строк
-        size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
+// Количество строк
+  size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
 
-		// Массив под всю информацию кадра - строки * ширина
-        std::vector<ViInt8> DTS(A * lineSize);
-		// Заполнение массива строками
-        //for (auto it = DTS.begin(); it != DTS.end(); it += A)
-        //    std::copy(data.begin(), data.end(), it);
-		for (size_t i = 0; i < A; ++i)
-			std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
-		
-		// debug
-		QString dump = "Отправляемые данные: ";
-		for (int i = 0; i < 64; ++i)
-			dump += QString("%1 ").arg(data[i], 0, 16);
-		toProtocol(dump);
+// Массив под всю информацию кадра - строки * ширина
+  std::vector<ViInt8> DTS(A * lineSize);
+// Заполнение массива строками
+  //for (auto it = DTS.begin(); it != DTS.end(); it += A)
+  //    std::copy(data.begin(), data.end(), it);
+for (size_t i = 0; i < A; ++i)
+	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
 
-        pMBKOI->setDataLength(DTS.size());
-        pMBKOI->loadData(DTS);
+// debug
+	QString dump = "Отправляемые данные: ";
+	for (int i = 0; i < 64; ++i)
+		dump += QString("%1 ").arg(data[i], 0, 16);
+	toProtocol(dump);
 
-        // 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
-        if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
-              (!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
-              (!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
-             )
-            )
-            toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
+  pMBKOI->setDataLength(DTS.size());
+  pMBKOI->loadData(DTS);
 
-        toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
-    }
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	};
+  // 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
+  if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
+        (!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
+        (!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
+       )
+      )
+      toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
+
+  toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
+
 	return SUCCESS; 
 };
 
@@ -107,69 +101,51 @@ int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
         // доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
         LOG_AND_RETURN("Неверные входные параметры", ARGUMENT_ERROR); 
 
-    try
-    {
-        auto pBKOI = (*getModuleReference<MBKOIModule>());
-        bool failed = false;
-        if (failed = pBKOI->IsInTransmitCycle())
-            toProtocol("Для установки параметров имитация СП должна быть отключена");
-        if (failed |= !pBKOI->ImSP_Set())
-            toProtocol("Эталон имитируемой СП в контроллер БКОИ не введён");
-        if (failed)
-            return LOGIC_ERROR;
-        pBKOI->StoreConfiguration(
-            static_cast<MBKOIModuleDevice::CHANNEL_TRANS_MODE>(VX),
-            VYX1.contains(QVariant(1)),
-            VYX1.contains(QVariant(2)),
-            VYX1.contains(QVariant(3))
-            );
-    }
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	};
-    return SUCCESS; 
+    auto pBKOI = (*getModuleReference<MBKOIModule>());
+    bool failed = false;
+    if (failed = pBKOI->IsInTransmitCycle())
+        toProtocol("Для установки параметров имитация СП должна быть отключена");
+    if (failed |= !pBKOI->ImSP_Set())
+        toProtocol("Эталон имитируемой СП в контроллер БКОИ не введён");
+    if (failed)
+        return LOGIC_ERROR;
+    pBKOI->StoreConfiguration(
+        static_cast<MBKOIModuleDevice::CHANNEL_TRANS_MODE>(VX),
+        VYX1.contains(QVariant(1)),
+        VYX1.contains(QVariant(2)),
+        VYX1.contains(QVariant(3))
+        );
+
+		return SUCCESS; 
 };
 
 int MApplication::VKLYUCHIT_IMIT_SP_impl()
 { 
-    try
-    {
-        MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+    MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 
-        if (!(*mbkoi_module)->ImSP_Set())
-            LOG_AND_RETURN("Имитируемая информация не введена в контроллер БКОИ", 
-                LOGIC_ERROR);
+    if (!(*mbkoi_module)->ImSP_Set())
+        LOG_AND_RETURN("Имитируемая информация не введена в контроллер БКОИ", 
+            LOGIC_ERROR);
 
-        if (!(*mbkoi_module)->ParSP_Set())
-            LOG_AND_RETURN("Параметры имитации не установлены в контроллере БКОИ", 
-                LOGIC_ERROR);
+    if (!(*mbkoi_module)->ParSP_Set())
+        LOG_AND_RETURN("Параметры имитации не установлены в контроллере БКОИ", 
+            LOGIC_ERROR);
 
-        if ((*mbkoi_module)->IsInTransmitCycle())
-            LOG_AND_RETURN("Имитация СП включена ранее", 
-                LOGIC_ERROR);
+    if ((*mbkoi_module)->IsInTransmitCycle())
+        LOG_AND_RETURN("Имитация СП включена ранее", 
+            LOGIC_ERROR);
 
-        (*mbkoi_module)->StartTransmitCycle();
-    }
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	};
+    (*mbkoi_module)->StartTransmitCycle();
+
     return SUCCESS; 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_SP_impl() 
 { 
-    try
-    {
-        MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
-        if (!(*mbkoi_module)->StopTransmitCycle())
-            LOG_AND_RETURN("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
-    }
-	catch(std::exception& err)
-	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
-	};
+	  MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+	  if (!(*mbkoi_module)->StopTransmitCycle())
+	      LOG_AND_RETURN("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
+
     return SUCCESS; 
 }; 
 
@@ -179,6 +155,7 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
+
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
@@ -211,28 +188,20 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 
 	static const int LIST_SZ = 8;
 
-	try
-	{
-		if (IMYA1.size() != LIST_SZ)
-			LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
+	if (IMYA1.size() != LIST_SZ)
+		LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
 
-		int dataWord = 0;
-		for (int i=0; i<LIST_SZ; ++i)
-		{
-			dataWord |= ResolveCommand(IMYA1.at(i).toString().toLocal8Bit());
-			if (i != (LIST_SZ - 1))
-				dataWord = dataWord << 2;
-		};
-		
-		imit_kvit_word = dataWord;
-
-    	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, QVariantList() << dataWord);
-	}
-	catch(const std::exception& err)
+	int dataWord = 0;
+	for (int i=0; i<LIST_SZ; ++i)
 	{
-		LOG_AND_RETURN(QString(typeid(err).name()) + ". " + err.what(), DRIVER_ERROR);
+		dataWord |= ResolveCommand(IMYA1.at(i).toString().toLocal8Bit());
+		if (i != (LIST_SZ - 1))
+			dataWord = dataWord << 2;
 	};
-	return SUCCESS; 
+	
+	imit_kvit_word = dataWord;
+
+ 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, QVariantList() << dataWord);
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_KVIT_impl() 
@@ -242,7 +211,7 @@ int MApplication::VKLYUCHIT_IMIT_KVIT_impl()
 
 int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 { 
-   	return VYDAT_DIR(QVariantList() << 0x0015, QVariantList()); 
+	return VYDAT_DIR(QVariantList() << 0x0015, QVariantList()); 
 }; 
 
 // TODO: fix in TZ
@@ -264,36 +233,22 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 
 int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 
 { 
-	try
+	// 1)	Проверить состояние подачи питания на БКУПИ. TODO
+	if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
 	{
-		// 1)	Проверить состояние подачи питания на БКУПИ. TODO
-		if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
-		{
-			SNYAT_BS_UKP_LKA05();
-			return NOT_IMPLEMENTED;
-		}
-		getModuleReference<STUFFModule>().MVKU_UKP_On(KOD);
+		SNYAT_BS_UKP_LKA05();
+		return NOT_IMPLEMENTED;
 	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<STUFFModule>().MVKU_UKP_On(KOD);
+
 	return SUCCESS;
 }; 
 
 int MApplication::SNYAT_BS_UKP_LKA05_impl()
 { 
-	try
-	{
-		getModuleReference<STUFFModule>().MVKU_UKP_Off();
-		toProtocol("БС от УКП с ЛКА05 снято");
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<STUFFModule>().MVKU_UKP_Off();
+	toProtocol("БС от УКП с ЛКА05 снято");
+
 	return SUCCESS;
 }; 
 
