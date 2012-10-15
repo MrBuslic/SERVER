@@ -53,7 +53,7 @@ bool MBK07Appl::connect_kpa()
 		_ag_sock.connectToHost("192.168.1.224", 5025);
 		if (!_ag_sock.waitForConnected(5000))
 			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
-
+		Sleep(200);
 		_ag_sock.write(":SYST:SEC:DISP OFF\r\n");
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на выключение дисплея не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());

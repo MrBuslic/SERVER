@@ -305,8 +305,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 	if ((KONTROL_OS(0x1000)&&KONTROL_OS(0x1100)) != SUCCESS)
 		return LOGIC_ERROR;
 
-	if(KONTROL_SD(5, 0x5061+(LIN != "основная")) != SUCCESS)
-		return LOGIC_ERROR;
+	KONTROL_SD_impl(5, 0x5061+(LIN != "основная"));
 	
 	tmp_handler.ExecuteFromList("ОК3Р732-02", QVariantList(), tpo_flag);
 
@@ -499,11 +498,7 @@ bool MApplication::check_kiak_words(int nom, int mask)
 	}
 
 	INT_VECT tmp_vect = itr->second.get<3>();
-	if(CHTENIE_AB(itr->second.get<1>(), itr->second.get<2>(), tmp_vect.size()*2, tpo_flag))
-	{
-		toProtocol(tr("Выполнение невозможно. Ошибка чтения данных по МКО."));
-		return false;
-	}
+	CHTENIE_AB(itr->second.get<1>(), itr->second.get<2>(), tmp_vect.size()*2, tpo_flag);
 
 	QVariantList sd = (*tmp_handler)->Data_Received();
 	for (size_t i =0; i<tmp_vect.size(); i++)
@@ -723,18 +718,10 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 
 int MApplication::KONTROL_ZAPROS_impl(int N) 
 {
-	if (RAZRESHIT_PRERYV(QVariantList() << N) != SUCCESS)//todo Исправить на _impl
-	{
-		toProtocol("Не удалось установить разрешение прерывания");
-		return LOGIC_ERROR;
-	}
+	RAZRESHIT_PRERYV_impl(QVariantList() << N);
 	getModuleReference<OMNIBUSModule>().SendDir(QVariantList() << 0x33 << 1 << (1 << N), QVariantList(), 3000);//todo timeout fix
 	getModuleReference<FOIModule>().kont_zapros(N);
-	if (RAZRESHIT_PRERYV(QVariantList()) != SUCCESS)
-	{
-		toProtocol("Не удалось снять разрешение прерывания");
-		return LOGIC_ERROR;
-	}
+	RAZRESHIT_PRERYV_impl(QVariantList());
 
 	return SUCCESS;
 };
@@ -1176,8 +1163,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		int intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
-			if (int res = CHTENIE_AB_TPO(5, 1, 10))
-				LOG_AND_RETURN("Ошибка чтения данных", res);
+			CHTENIE_AB_TPO_impl(5, 1, 10);
 
 			if ((get_OS() & SWD1553_SRQ) == 0)
 			{

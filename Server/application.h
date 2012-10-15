@@ -239,7 +239,7 @@ public:
 	*/
 	int CHTENIE_AB(int A, int P_A, int CHSD, bool tpo_flag)
 	{
-		return tpo_flag ? CHTENIE_AB_TPO(A, P_A, CHSD) : CHTENIE_AB_NEP(A, P_A, CHSD);
+		return tpo_flag ? CHTENIE_AB_TPO_impl(A, P_A, CHSD) : CHTENIE_AB_NEP_impl(A, P_A, CHSD);
 	}
 	/**
 	*	\brief Получение указателя на модуль с именем obj
@@ -253,7 +253,8 @@ public:
 		MODULE_LIST::const_iterator itr = lst_modules.find(T::getNamePrefix().toStdString());
 		if(itr == lst_modules.end())
 			throw std::exception(QString("Модуль %1 не присоединен").arg(T::getNamePrefix()).toLocal8Bit());
-
+		if (itr->second->lst_device.isEmpty())
+			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
 private:
@@ -322,9 +323,9 @@ private:
 	int ZAPIS_AB(int A, int P_A, QVariantList SD1, bool tpo_flag)
 	{
 		if(tpo_flag)
-			return  ZAPIS_AB_TPO(A, P_A, SD1);
+			return  ZAPIS_AB_TPO_impl(A, P_A, SD1);
 		else
-			return  ZAPIS_AB_NEP(A, P_A, SD1);
+			return  ZAPIS_AB_NEP_impl(A, P_A, SD1);
 	}
 	///Формирование битсета для телеметрии ЦБК
 	tele_bitset form_list_for_tele()
