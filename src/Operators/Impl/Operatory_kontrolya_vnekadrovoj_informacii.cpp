@@ -1443,8 +1443,7 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 	int res = SUCCESS;
 
 	QVariantList ok_values;
-	if(SUCCESS != CHTENIE_OK(ok_values, QVariantList() << 225 << 226 << 228))
-		throw std::logic_error("Контроль отменен, ошибка чтения ОКов");
+	CHTENIE_OK_impl(ok_values, QVariantList() << 225 << 226 << 228);
 	if ((ok_values[0].toInt() + ok_values[1].toInt()) != 1)
 		throw std::logic_error("Контроль отменен, МБК04 выключен. НЕ НОРМА");
 	if (ok_values[2] != 1)
@@ -1541,8 +1540,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	QString regime;
 
 	QVariantList ok_list;
-	if(SUCCESS != CHTENIE_OK(ok_list, QVariantList() << 225 << 226 << 227 << 228 << 229))
-		throw std::logic_error("Контроль отменен, ошибка чтения ОКов.");
+	CHTENIE_OK_impl(ok_list, QVariantList() << 225 << 226 << 227 << 228 << 229);
 
 	if((ok_list[0].toInt() + ok_list[1].toInt()) != 1)
 		throw std::logic_error("Контроль отменен, МБК04 выключен. НЕ НОРМА");

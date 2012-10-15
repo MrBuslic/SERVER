@@ -331,8 +331,7 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 {
 	int res = SUCCESS;
 	QVariantList local_array;
-	if(SUCCESS != CHT_SCHBK(local_array, N))
-		return LOGIC_ERROR;
+	CHT_SCHBK_impl(local_array, N);
 
 	if(imit_inf_schbk.count() != 2)
 		throw  std::logic_error("Ошибка недостаточно данных для сравнения. Сымитированные данные по эталонам отсутствуют");
@@ -675,7 +674,7 @@ int MApplication::KONTROL_DTK_impl(int N)
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	int receive = mkprm_dev->getReceiveFramesCount();
