@@ -77,7 +77,8 @@ class BaseVerifyer : public Listener
 {
 public:
 	typedef std::map<unsigned short, QString > VERDATA;
-	BaseVerifyer::BaseVerifyer(int time_out, boost::shared_ptr<BaseReciever> rec, const std::set<unsigned int>& success_codes) : Listener(time_out),
+	typedef std::set<unsigned int> VER_SUCCESS;
+	BaseVerifyer::BaseVerifyer(int time_out, boost::shared_ptr<BaseReciever> rec, const VER_SUCCESS& success_codes) : Listener(time_out),
 																																 reciever(rec), 
 																																 error(false), 
 																																 success(false)
@@ -153,6 +154,10 @@ public:
 	{
 		msgs = in_msgs;
 	}
+	void setSuccessCodes(const VER_SUCCESS& in_msgs)
+	{
+		success_results = in_msgs;
+	}
 protected:
 	QString getMsg(int code)
 	{
@@ -175,7 +180,7 @@ private:
 	bool success;
 	unsigned short error;
 	boost::shared_ptr<BaseReciever> reciever;
-	std::set<unsigned int> success_results;
+	VER_SUCCESS success_results;
 };
 
 #endif

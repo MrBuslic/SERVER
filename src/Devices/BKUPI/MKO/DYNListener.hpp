@@ -56,6 +56,10 @@ public:
 		
 		return waitSuccess;
 	}
+	bool isSuccessfull()
+	{
+		return waitSuccess;
+	}
 private:
 	bool waitSuccess;
 	int code;

@@ -387,7 +387,7 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 
 	if(directives["CBK_RECONFIG"].first == SKN_[0].toInt())
 	{
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Waiter>(new Waiter(directives["CBK_RECONFIG"].second)), directives["CBK_RECONFIG"].second);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Waiter>(new Waiter(directives["CBK_RECONFIG"].second)), _timeout);
 
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
 
@@ -395,8 +395,8 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	}
 	else if(directives["BTPO_TEST"].first == SKN_[0].toInt())
 	{
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Listener>(new Waiter(directives["BTPO_TEST"].second)));
-		abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, boost::shared_ptr<Listener>(new SPOListener(0)), _timeout);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Listener>(new Waiter(_timeout)));
+		abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, boost::shared_ptr<Listener>(new SPOListener(directives["BTPO_TEST"].second)), directives["BTPO_TEST"].second);
 		//todo Добавится читалка состояния ЦБК
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)),(**this)->getSourceChannel(), &SDN_, words_k);
 
@@ -548,7 +548,7 @@ OMNI_Abonent* OMNIBUSModule::addDefaultAbonent(CHANNELS chan)
 												new Verifyer (3000, (**this)->addDefaultListener<BaseReciever>(chan,	RESPONSE_DATA, 3000), boost::assign::list_of(TTPO_Codes::CMD_DONE))));
 	(**this)->addDefaultListener(chan, DYN_STOP, 
 								 boost::shared_ptr<Listener> (
-												new Verifyer (3000, (**this)->addDefaultListener<BaseReciever>(chan,	DYN_DATA, 3000), boost::assign::list_of(TTPO_Codes::CMD_DONE))));
+								 new Verifyer (3000, (**this)->addDefaultListener<BaseReciever>(chan,	DYN_DATA, 3000), BaseVerifyer::VER_SUCCESS())));
 
 	(**this)->addDefaultListener(chan, R732_RESP,
 								 boost::shared_ptr<Listener>(
@@ -581,11 +581,14 @@ bool OMNIBUSModule::wait_for_messages(int sub_addr, int wait_time, int _code)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	abonent->setBlockingListener(sub_addr, boost::shared_ptr<Listener>(new TPOMessageWaiter(wait_time, _code)), wait_time);
+	auto waiter = new TPOMessageWaiter(wait_time, _code);
+	abonent->setBlockingListener(sub_addr, boost::shared_ptr<Listener>(waiter), wait_time);
 	abonent->reset_listeners();
 	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
 
 	abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
+
+	return waiter->isSuccessfull();
 }
 
 bool OMNIBUSModule::waitIRQ(int n, int timeout)
@@ -598,7 +601,7 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 	abonent->setBlockingListener(DYN_DATA, rec, timeout);
 	
 	auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::DYN_STOP);
-	ver->setAwaitableMsgs(boost::assign::map_list_of(TTPO_Codes::INTERRUPT_SUC, "Обработка прерывания завершена"));
+	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::INTERRUPT_SUC));
 
 	abonent->setBlockingListener(DYN_STOP, ver, ver->getTimeout());
 	abonent->reset_listeners();

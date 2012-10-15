@@ -13,7 +13,7 @@ void OmnibusASN::waitASN(int timeout)
 	abonent->setBlockingListener(OMNIBUSModule::DYN_DATA, rec, timeout);
 	
 	auto ver = (*omni)->getDefaultListener<Verifyer>(OMNIBUSModule::DYN_STOP);
-	ver->setAwaitableMsgs(boost::assign::map_list_of(TTPO_Codes::ZAPROS0_SUC, "Контроль запрос 0 успешно завершен"));
+	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::ZAPROS0_SUC));
 
 	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, ver, ver->getTimeout());
 	abonent->reset_listeners();

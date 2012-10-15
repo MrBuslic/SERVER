@@ -846,11 +846,12 @@ int MApplication::KONTROL_ZAPROS_impl(int N)
 {
 	try
 	{
-		if (RAZRESHIT_PRERYV(QVariantList() << 8) != SUCCESS)
+		if (RAZRESHIT_PRERYV(QVariantList() << N) != SUCCESS)//todo Исправить на _impl
 		{
 			toProtocol("Не удалось установить разрешение прерывания");
 			return LOGIC_ERROR;
 		}
+		getModuleReference<OMNIBUSModule>().SendDir(QVariantList() << 0x33 << 1 << (1 << N), QVariantList(), 3000);//todo timeout fix
 		getModuleReference<FOIModule>().kont_zapros(N);
 		if (RAZRESHIT_PRERYV(QVariantList()) != SUCCESS)
 		{
@@ -1589,7 +1590,7 @@ int MApplication::RAZRESHIT_PRERYV_impl(QVariantList N1)
 	bool res = SUCCESS;
 	try
 	{
-		std::bitset<8> mask = 2;//первое прерывание всегда нужно
+		std::bitset<16> mask = 2;//первое прерывание всегда нужно
 		for (int i = 0; i<N1.count(); i++)
 			mask.set(N1.at(i).toInt());
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
