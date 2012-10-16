@@ -22,7 +22,7 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 		}
 	}
 	if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
-		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
+		SNYAT_BS_BKUPI_impl(QVariantList() << "ВСЕ");
 	ps.PS_SET_VOLT(NAPRYAZHENIE);
 	ps.PS_ON();
 	changeStatusFunc("ИБП", "ВКЛЮЧЕН");
@@ -46,7 +46,7 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
  */
 int MApplication::OTKL_IBP_impl()
 {
-	SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
+	SNYAT_BS_BKUPI_impl(QVariantList() << "ВСЕ");
 	PSModule& ps = getModuleReference<PSModule>();
 
 	ps.switchDevice("ИП Sorensen XTR 40-21");
@@ -242,7 +242,7 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI, int MK1, int MK2)
+int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI)
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	if ((*kp50_handler)->check_allchan_state(true) != 0)
