@@ -106,8 +106,7 @@ int MApplication::POLUCHIT_KONFIG_CBK_impl()
 int MApplication::REKONFIG_CBK_impl()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.SendDir(QVariantList() << CBK_RECONFIG, QVariantList(), 5000);
 
-	return SUCCESS;	
+	return SUCCESS;
 }
