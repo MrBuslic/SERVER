@@ -32,8 +32,7 @@ int FOIModuleDevice::run_interrupt(short n, short line, double u, double t)
 	err = unfoi_run(handler);
 	if(err)
 		format_message("Ошибка выдачи прерывания ФОИ 0x%X (%s)", err);
-
-	return true;
+	return 0;
 }
 
 void FOIModuleDevice::format_message(const char* msg, int err_code)

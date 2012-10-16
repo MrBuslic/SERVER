@@ -5,11 +5,13 @@
 #pragma warning (push, 0)
 #include "common.h"
 #include <QApplication>
+
 #pragma warning (pop)
 
 class HWModule;
 class MApplication;
 class BaseSender;
+class FOIInterface;
 
 enum DIRECTIVE_CODES
 {
@@ -65,7 +67,6 @@ private:
 	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
 	bool TransferCommand(boost::shared_ptr<BaseSender> sender, boost::shared_ptr<BaseSaver> rec, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[]);
 	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
-
 	friend struct Loki::CreateUsingNew<OMNIBUSModule>;
 
 private:
@@ -76,6 +77,7 @@ private:
 	CBK_DIRECTIVE directives;
 	commonLib::MonAppl monitor;
 	HANDLE dataReceivedMutex;
+	FOI_Interface* foi_handler;
 public slots:
 	void dataReceivedSlot(int chan, int subaddr,QString& err_msg);
 public:
@@ -104,7 +106,10 @@ public:
 
 	bool wait_event(int wait_time, const LARGE_INTEGER& st);
 	bool hasTPOConnected(CHANNELS chan = def_channel) const;
-	
+	void setInterrupter(FOI_Interface* _foi_handler)
+	{
+		foi_handler = _foi_handler;
+	}
 	const commonLib::MonAppl* get_Monitor() const
 	{
 		return &monitor;

@@ -29,6 +29,11 @@ class ADSReader : public QThread
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief Конструктор класса ADSReader
+	*	\param _vect - вектор данных
+	*	\param _handler - сеанс с устройством
+	*/
 	ADSReader(ADS_VECT* _vect, ViSession _handler) : ads_vect(_vect), user_halted(false), error_flag(false), handler(_handler) {}
 	///Запуск чтения
 	void run();

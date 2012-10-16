@@ -11,6 +11,7 @@ int ASNAppl::Run_(QString script)
 	try
 	{
 		OMNIBUSModule& omni = SOMNIBUSModule::Instance();
+		omni.setInterrupter(&SFOIModule::Instance());
 		omni.Init("mkpa:mkpa@192.168.1.11/{e05be27a-d9b9-4898-9589-5008b0cbed55}");
 		(*omni)->self_test();
 		res = serv.Run(script.toLocal8Bit());

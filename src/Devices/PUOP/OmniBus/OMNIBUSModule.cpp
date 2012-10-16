@@ -389,7 +389,7 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	{
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Waiter>(new Waiter(directives["CBK_RECONFIG"].second)), _timeout);
 
-		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
 
 		abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
 	}
@@ -398,7 +398,7 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Listener>(new Waiter(_timeout)));
 		abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, boost::shared_ptr<Listener>(new SPOListener(directives["BTPO_TEST"].second)), directives["BTPO_TEST"].second);
 		//todo Добавится читалка состояния ЦБК
-		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)),(**this)->getSourceChannel(), &SDN_, words_k);
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)),(**this)->getSourceChannel(), &SDN_, words_k);
 
 		abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
 		abonent->removeLastActiveListener(OMNIBUSModule::DYN_STOP);
@@ -408,7 +408,7 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	(**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::RESPONSE_DATA), _timeout);
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		(**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE),		  _timeout);
 		
-		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
 	}
 }
 
@@ -495,7 +495,7 @@ bool OMNIBUSModule::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,
 	unsigned short res[8];
 	tmp_cwd = BTI1553_ValPackCWD(adr,0,sub_adr,SDN.size());
 	FormCommand(directives["WRITE_AB"].first, adr, sub_adr, SDN.size(), res);
-	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
+	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
 }
 bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN)
 {
@@ -503,7 +503,7 @@ bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr
 	unsigned short res[8];
 	tmp_cwd = BTI1553_ValPackCWD(adr,1,sub_adr,SDN[0].toInt());
 	FormCommand(directives["READ_AB"].first, adr, sub_adr, SDN[0].toInt(), res);
-	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, NULL, res);
+	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, NULL, res);
 }
 bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN)
 {
@@ -515,7 +515,7 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 	res[1] = tmp_cwd;
 	res[2] = (**this)->getTargetChannel() | ((**this)->reserve_chan << 1);
 
-	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender()), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
+	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
 }
 
 int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[])

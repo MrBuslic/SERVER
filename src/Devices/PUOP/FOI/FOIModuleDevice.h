@@ -60,13 +60,7 @@ public:
 	int run_interrupt(short n, short line, double u, double t);
 	bool check_interrupt(int n, int line, double u, double t);
 	void selfTest();
-public slots:
-	void timer_timeout()
-	{
-		time_ended = true;
-	}
 private:
-	bool time_ended;
 	///Связь с модулем
 	friend class FOIModule;
 	///Размер строки для самотестирования

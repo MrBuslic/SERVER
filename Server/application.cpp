@@ -113,13 +113,13 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
-		addModule<OMNIBUSModule>();
+		addModule<OMNIBUSModule>()->setInterrupter(&getModuleReference<FOIModule>());
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
-#endif
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
+#endif
 		addModule<STUFFModule>(false);
 	}
 	catch (std::exception& err)

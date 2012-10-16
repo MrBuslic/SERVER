@@ -8,6 +8,8 @@
 #include "Omni_abonent.h"
 #include "OmnibusKPI.h"
 
+#include "FOIModule.h"
+
 class BaseSender
 {
 public:
@@ -18,6 +20,7 @@ public:
 class MKPA_MKOSender : public BaseSender
 {
 public:
+	explicit MKPA_MKOSender(FOI_Interface* _foi_handler) : BaseSender(), foi_handler(_foi_handler){}
 	void send(OMNI_Abonent* abonent, unsigned short command[], const QList<QVariant>* SDN) override
 	{
 		if(SDN)
@@ -36,8 +39,11 @@ public:
 
 		abonent->send_data_async(OMNIBUSModule::COMMAND_OUT,8, command); //подготовка
 
-		SFOIModule::Instance().CBK_interupt();
+		assert(foi_handler != NULL);
+		foi_handler->CBK_interupt();
 	}
+private:
+	FOI_Interface* foi_handler;
 };
 
 class BaseSaver

@@ -1,6 +1,13 @@
 #pragma once
 #include "FOIModuleDevice.h"
-class FOIModule : public Dereferencer<FOIModuleDevice>
+
+class FOI_Interface
+{
+public:
+	virtual int CBK_interupt() =0;
+};
+
+class FOIModule : public Dereferencer<FOIModuleDevice>, public FOI_Interface
 {
 private:
 	FOIModule();

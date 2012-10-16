@@ -668,6 +668,14 @@ public slots:
 	int SNYAT_NPK_CBK();
 
 
+	//////////////////// Операторы для имтатора ТПО
+	int PODKLYUCHIT_IMIT_TPO();
+	int OTKLYUCHIT_IMIT_TPO();
+	int ZAPUSTIT_IMIT_TPO();
+	int ZADAT_IMIT_TPO(int TIP, int PODADR, QVariantList SD1);
+	int OCHISTIT_IMIT_TPO();
+
+
 #ifdef SECOND_SERVER
 	public slots:
 #else
@@ -720,6 +728,7 @@ private:
 	#include "Operatory_vydachi_komand_po_MKO_impl.hpp"
 	#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp"
 	#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
+	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
@@ -870,6 +879,8 @@ private:
 	QVariantList imit_inf_schbk;
 	unsigned int imit_kvit_word;
 	//QSettings m_config;
+
+	boost::shared_ptr<TPO_Imitator> tpo_imitator;
 };
 
 // Вывод сообщения в лог + возврат кода

@@ -1,14 +1,18 @@
 #ifndef TPO_IMIT
 #define TPO_IMIT
 
+#include <QObject>
 #include <QThread>
 #include "omnibus.h"
 #include "OMNIBUSModuleDevice.h"
+
+class FOI_Interface;
 
 enum IMIT_STATES
 {
 	PAUSE,
 	DATA,
+	INTERRUPT
 };
 
 struct Imit
@@ -23,8 +27,9 @@ struct Imit
 *	\class TPO_Imitator
 *	\brief Класс имитатора ТПО
 */
-class TPO_Imitator : public QThread
+class TPO_Imitator : public QThread, public FOI_Interface
 {
+	Q_OBJECT
 public:
 	/**
 	*	\brief Конструктор класса TPO_Imitator
@@ -35,16 +40,26 @@ public:
 	///Отключение КШ
 	void turn_off();
 	/**
-	*	\brief Обработка перехватываемых прерываний
-	*/
-	void interrupt();
-	/**
 	*	\brief Установка данных
-	*	\param data - маска ошибок
+	*	\param _imit_data - маска ошибок
 	*/
 	void add_data(Imit _imit_data);
+	///Очистка данных
+	void clear_data();
+	///Запуск циклограммы
+	void start_program();
 	///Рабочий цикл потока
 	void run();
+	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
+	{
+		omni_handler = _omni_handler;
+	}
+public slots:
+	/**
+	*	\brief Обработка перехватываемых прерываний
+	*/
+	int CBK_interupt();
+
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
@@ -52,6 +67,7 @@ private:
 	CHANNELS chan;
 	QList<Imit> imit_data;
 	HANDLE imit_event;
+	HANDLE imit_start;
 };
 
 #endif TPO_IMIT
