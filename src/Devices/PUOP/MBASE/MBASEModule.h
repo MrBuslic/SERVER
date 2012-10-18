@@ -5,16 +5,48 @@
 #include <unmbase.h>
 #pragma warning (pop) 
 
+/*!
+ * \brief
+ * Класс исключений, генерируемых носителем мезонинов
+ * 
+ */
 class MBASE_Err : public std::exception
 {
 public:
+	/*!
+	 * \brief
+	 * Конструктор исключения
+	 * 
+	 * \param msg
+	 * Описание возникшей ошибки
+	 * 
+	 * \param err_code
+	 * Код ошибки, возвращённый драйвером
+	 * 
+	 */
 	MBASE_Err(const char* msg, int err_code = -1) : std::exception(msg), code(err_code){}
 	int code;
 };
 
+/*!
+ * \brief
+ * Класс носителя мезонинов
+ * 
+ * Обеспечивает поиск мезонинов и их инициализацию
+ * 
+ */
 class MBASEModuleDevice : public HWDevice
 {
 public:
+	/*!
+	 * \brief
+	 * Конструктор носителя
+	 * 
+	 * \param _addr
+	 * Адрес инициализируемого мезонина
+	 * 
+	 * Выполнят поиск и опрос типа дочерних мезонинов.
+	 */
 	MBASEModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 	{
 		mezonines.clear();
@@ -32,12 +64,25 @@ public:
 	{
 		deinit();
 	}
+	/*!
+	 * \brief
+	 * Инициализация носителя
+	 * 
+	 * \throws MBASE_Err
+	 * Создаётся при ошибке инициализации
+	 * 
+	 */
 	void init()
 	{
 		int err = unmbase_init(get_rsrc_addr(), 1, 1, &handler);
 		if(err&_VI_ERROR)
 			throw MBASE_Err(QString("модуль Носитель Мезонинов: инициализация завершилась с ошибкой %1").arg(err, 10, 16).toLocal8Bit(), err);
 	}
+	/*!
+	 * \brief
+	 * Деинициализация мезонинов
+	 * 
+	 */
 	void deinit()
 	{
 		for (int i =0; i<mez_pointers.count(); i++)
@@ -48,6 +93,11 @@ public:
 	{
 		return handler;
 	}
+	/*!
+	 * \brief
+	 * Инициализация мезонинов
+	 * 
+	 */
 	void init_mez()
 	{
 		init();
@@ -64,6 +114,11 @@ private:
 	static const ViInt16 MAX_MEZONINS = 8;
 };
 
+/*!
+ * \brief
+ * Класс устройств-носителей мезонинов
+ * 
+ */
 class MBASEModule : public Dereferencer<MBASEModuleDevice>
 {
 private:
@@ -78,6 +133,13 @@ private:
 
 public:
 	bool selfTest(const QString& device);
+	/*!
+	 * \brief
+	 * Обновление списка носителей
+	 * 
+	 * Выполняет поиск и инициализацию доступных носителей мезонинов.
+	 * 
+	 */
 	void RenewDevices()
 	{
 		SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
@@ -87,6 +149,11 @@ public:
 	{
 		return "НМ";
 	}
+	/*!
+	 * \brief
+	 * Поиск и инициализация мезонинов.
+	 * @TODO: Олег: Дополнить.
+	 */
 	template <class A, class B>
 	void SearchMezonines(A& module)
 	{

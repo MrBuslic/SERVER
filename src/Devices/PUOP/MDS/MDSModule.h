@@ -1,10 +1,25 @@
 #pragma once
 #include "hwmodule.h"
 
+/*!
+* \brief
+* Класс исключений, генерируемых МДС
+* 
+*/
 class MDS_Err : public std::exception
 {
 public:
-
+	/*!
+	 * \brief
+	 * Конструктор исключения
+	 * 
+	 * \param msg
+	 * Описание возникшей ошибки
+	 * 
+	 * \param err_code
+	 * Код ошибки, возвращённый драйвером
+	 * 
+	 */
 	MDS_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	int code;
 };

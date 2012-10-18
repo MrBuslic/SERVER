@@ -6,9 +6,25 @@
 class CSerialPort;
 typedef boost::shared_ptr<CSerialPort> CSerialPortPtr;
 
+/*!
+* \brief
+* Класс исключений, генерируемых модулем компаратора
+* 
+*/
 class RRC101_Err : public std::exception
 {
 public:
+	/*!
+	 * \brief
+	 * Конструктор исключения
+	 * 
+	 * \param msg
+	 * Описание возникшей ошибки
+	 * 
+	 * \param err_code
+	 * Код ошибки, возвращённый драйвером
+	 * 
+	 */
 	RRC101_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	int code;
 };
@@ -29,9 +45,22 @@ public:
 	bool SelfTest(QString& err_msg);
 	bool Initialize();
 	bool Deinitialize();
+	/**
+	*	\brief Запрос последнего результата измерения
+	*	
+	* Ожидает резульата до 2 секунд, при таймауте генерируется исключение.
+	*/	
 	RRC001Result GetMeasure();
 
+	/**
+	*	\brief Установка режима накопления
+	*	
+	*/
 	void SetAccumMode(AccumMode_t mode);
+	/**
+	*	\brief Установка частотного режима компаратора
+	*	
+	*/	
 	void SetFreqMode(RRC001_Freq mode);
 
 protected:

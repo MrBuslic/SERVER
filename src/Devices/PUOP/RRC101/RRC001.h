@@ -20,6 +20,11 @@ enum RRC001_Freq
 	Freq_1MHz = '4'
 };
 
+/*!
+ * \brief
+ * Полученный от компаратора результат измерения
+ * 
+ */
 struct RRC001Result
 {
 	static const int RAWSTRING_LENGTH = 23;
@@ -60,7 +65,7 @@ struct RRC001Result
 			m_iFreqMode = Freq_1MHz;
 			break;
 		default:
-			;					
+			;
 		};
 		Ensure(m_iFreqMode != Freq_Undef);
 
@@ -75,7 +80,7 @@ struct RRC001Result
 			mult = -1;
 			break;
 		default:
-			;					
+			;
 		};
 		Ensure(mult != 0);
 
