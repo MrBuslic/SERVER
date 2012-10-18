@@ -77,7 +77,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
+	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
@@ -223,8 +223,8 @@ bool MApplication::connect_to_monitor()
 		toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 		signalObj = &SSignalClass::Instance();
 
-		QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				signalObj,			SIGNAL(toLogs(QString)));
-		QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	signalObj,			SIGNAL(toLogsList(QVariantList)));
+		QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
+		QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
 		QObject::connect(omni.get_Monitor(),	SIGNAL(gotSmthng(int,int,QString&)),&omni,				SLOT(dataReceivedSlot(int, int,QString&)), Qt::DirectConnection);
 		QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
 	}

@@ -13,20 +13,36 @@ enum OLS1_CHANNELS
 	UPI_CHAN_4 = 5
 };
 #define TICK_COUNT 2500608
-///Класс описывающий ошибки ГСЧ
+/**
+*	\class GSCH_Err
+*	\brief	Класс описывающий ошибки ГСЧ
+*/
 class GSCH_Err : public std::exception
 {
 public:
-
+	/**
+	*	\brief Конструктор класса GSCH_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	GSCH_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
-///Класс устройств ГСЧ
+/**
+*	\class GSCHModuleDevice
+*	\brief Класс устройств ГСЧ
+*/
 class GSCHModuleDevice : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса GSCHModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	GSCHModuleDevice(ViRsrc _addr);
+	///Деструктор класса GSCHModuleDevice
 	~GSCHModuleDevice()
 	{
 	}
@@ -41,7 +57,19 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
+	/**
+	*	\brief Проверка ГСЧ
+	*	\param chan - номер канала для проверки
+	*	\param tick_count - число периодов для проверки
+	*	\full_ctrl - признак полного/сокращенного контроля
+	*
+	*	\return Признак успешности контроля
+	*/
 	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT*4, bool full_ctrl = true);
+	/**
+	*	\brief Получение указателя на модуль ОЛС, соответствующий ГСЧ
+	*	\return Указатель на модуль ОЛС
+	*/
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
@@ -49,16 +77,20 @@ public:
 private:
 	///Связь с модулем
 	friend class GSCHModule;
-
+	///Группа каналов для ГСЧ
 	Chan_group upi_group;
 
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 };
-
+/**
+*	\class GSCHModule
+*	\brief Модуль устройств ГСЧ
+*/
 class GSCHModule : public Dereferencer<GSCHModuleDevice>
 {
 private:
+	///Конструктор класса ГСЧ
 	GSCHModule();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -78,8 +110,21 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices(){}
+	/**
+	*	\brief Создание зависимости
+	*	\param dep_name - имя зависимого модуля
+	*	\param dev_name - имя устройства в модуле для проставления зависимости
+	*	\param _dev - указатель на зависимое устройство
+	*
+	*	\return Ссылка на текущий модуль
+	*/
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "ГСЧ";

@@ -1,15 +1,25 @@
 #pragma once
 #include "FOIModuleDevice.h"
 
+/**
+*	\class FOI_Interface
+*	\brief Интерфейс для прерываний ЦБК
+*/
 class FOI_Interface
 {
 public:
+	///Выслать прерывание
 	virtual int CBK_interupt() =0;
 };
 
+/**
+*	\class FOIModule
+*	\brief Модуль устройств ФОИ
+*/
 class FOIModule : public Dereferencer<FOIModuleDevice>, public FOI_Interface
 {
 private:
+	///Конструктор класса FOIModule
 	FOIModule();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -29,24 +39,36 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices();
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "ФОИ";
 	}
 	///Выдача Запроса 1 для ЦБК
 	int CBK_interupt();
+	/**
+	*	\brief Контроль реакции ЦБК на имитацию прерываний
+	*	\param n - номер имитируемого прерывания
+	*	\return Возвращает признак успешности контроля
+	*/
 	bool kont_zapros(int n);
 private:
-	///канал по-умолчанию
+	///Номер канала по-умолчанию
 	static const int default_chan = 1;
-	///линия по-умолчанию
+	///Линия по-умолчанию
 	static const int default_line = 3;
-	///напряжение по-умолчанию
+	///Напряжение по-умолчанию
 	static const int default_voltage = 4;
-	///длиельность по-умолчанию
+	///Длиельность по-умолчанию
 	const float default_duration;
+	///Массив напряжений
 	std::vector<float> uImpulse;
+	///Массив длительностей
 	std::vector<float> tImpulse;
 };
 SINGLETON_DEF(FOIModule);

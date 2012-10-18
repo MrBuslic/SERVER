@@ -24,20 +24,36 @@
 class HWDevice : public boost::noncopyable
 {
 public:
+	///Конструктор класса HWDevice по умолчанию
 	HWDevice() : tested(false), addr("") {}
+	/**
+	*	\brief Конструктор HWDevice с передачей адреса
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	HWDevice(ViRsrc _addr) : tested(false), addr(_addr) {}
+	///Деструктор класса HWDevice
 	virtual ~HWDevice(){};
-		
-	virtual void set_host(ViSession handle, int slot){};
+	
 	///Указатель на сеанс устройства
 	ViSession handler;
 	typedef QMap<QString, boost::shared_ptr<HWDevice> > WANTED_LIST;
 	///Список требуемых устройств
 	WANTED_LIST wanted_list;
+	/**
+	*	\brief Сохранение указателя на зависимое устройство
+	*	\param dev_name - имя устройства
+	*	\param val - указатель на устройство
+	*/
 	void set_Adr(const QString& dev_name, boost::shared_ptr<HWDevice> val)
 	{
 		wanted_list[dev_name] = val;
 	}
+
+	/**
+	*	\brief Получение указателя на зависимое устройство
+	*	\param _name - имя устройства
+	*	\return Указатель на устройство
+	*/
 	template <class T>
 	boost::shared_ptr<T> wanted_device(QString _name)
 	{
@@ -48,6 +64,7 @@ public:
 			throw std::exception("Зависимость не указана");
 		return boost::shared_dynamic_cast<T, HWDevice>(itr.value());
 	}
+	///Признак протестированного устройства
 	bool tested;
 	///Возвращает VXI адрес устройства
 	ViRsrc get_rsrc_addr()
@@ -55,17 +72,36 @@ public:
 		return const_cast<ViRsrc>(addr.c_str());
 	}
 private:
-		std::string addr;
+	///Логический адрес устройства на шине VXI
+	std::string addr;
 };
 
+
+/**
+*	\class HWMezonine
+*	\brief Класс для мезонинов
+*/
 class HWMezonine : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор HWMezonine
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	HWMezonine(ViRsrc _addr) : HWDevice(_addr), connected_to_host(false) {}
+	///Деструктор класса HWMezonine
 	virtual ~HWMezonine(){}
+	///Инициализация мезонина
 	virtual void init() = 0;
+	///Деинициализация мезонина
 	virtual void deinit() = 0;
+	/**
+	*	\brief Установка связи с носителем
+	*	\param handle - сеанс связи с носителем
+	*	\param _base_name - имя носителя
+	*/
 	virtual void set_host(ViSession handle, QString _base_name) = 0;
+	///Признак установленного соединения с носителем
 	bool connected_to_host;
 };
 
@@ -73,33 +109,50 @@ public:
 
 //#define s(y) S##y::Instance()
 
+/**
+*	\class ErrorLog
+*	\brief Класс для логирования
+*/
 class ErrorLog
 {
 public:
+	/**
+	*	\brief Запись строки
+	*	\param msg - текст сообщения
+	*/
 	void writeln(const QString& msg)
 	{
 		err_out << msg << "\n";
 		flush();
 	}
+	/**
+	*	\brief Запись текста
+	*	\param msg - текст сообщения
+	*/
 	void write(const QString& msg)
 	{
 		err_out << msg;
 	}
+	///Запись буфера на диск
 	void flush()
 	{
 		err_file.flush();
 	}
 private:
+	///Конструктор класса ErrorLog
 	ErrorLog() : err_file ("c:\\err_log.txt"), err_out(&err_file)
 	{
 		err_file.open(QIODevice::WriteOnly | QIODevice::Text);
 		err_out.setCodec("UTF-8");
 	}
+	///Деструктор класса ErrorLog
 	~ErrorLog()
 	{
 		err_file.close();
 	}
+	///Файл для записи
 	QFile err_file;
+	///Поток для записи
 	QTextStream err_out;
 	friend struct Loki::CreateUsingNew<ErrorLog>;
 };
@@ -114,6 +167,7 @@ class SignalClass : public QObject, public boost::noncopyable
 {
 	Q_OBJECT
 public:
+	///Конструктор класса SignalClass
 	SignalClass(){}
 public slots:
 	/**
@@ -171,7 +225,6 @@ signals:
 	 *	\param message - текст сообщения
 	 */
 	void toLogs(QString message);
-	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param key - имя устройства
@@ -200,8 +253,9 @@ class HWModule : public boost::noncopyable
 {
 public:
 	typedef QMap<QString, boost::shared_ptr<HWDevice> > DEVICE_LIST;
-
+	///Конструктор класса HWModule
 	HWModule(){};
+	///Деструктор класса HWModule
 	virtual ~HWModule(){};
 
 	/**
@@ -325,7 +379,10 @@ public:
 		}
 		return tmp_list;
 	}
-	
+	/**
+	*	\brief Установка признака протестированности устройства
+	*	\param dev - имя устройства
+	*/
 	void switch_tested(const QString& dev)
 	{
 		switchDevice(dev);
@@ -356,10 +413,18 @@ public:
 	DEVICE_LIST lst_device;
 	///Список зависимых устройств
 	QStringList dep_list;
+	/**
+	*	\brief Получение признака вывода в список устройств для тестирования
+	*	\return Признак вывода в список устройств для тестирования
+	*/
 	bool getTestShow()
 	{
 		return test_show;
 	}
+	/**
+	*	\brief Установка признака вывода в список устройств для тестирования
+	*	\param _flag - признак вывода в список устройств для тестирования
+	*/
 	void setTestShow(bool _flag)
 	{
 		test_show = _flag;
@@ -373,13 +438,22 @@ protected:
 	bool test_show;
 };
 
+/**
+*	\class Derefencer
+*	\brief Класс, позволяющий легко получить доступ к текущему устройству модуля
+*/
 template <class T>
 class Dereferencer : public HWModule
 {
 protected:
 	typedef T RetType;
 public:
+	///Деструктор
 	virtual ~Dereferencer() {}
+	/**
+	*	\brief Переопределение оператора * для получения указателя на текущее устройство модуля
+	*	\return Указатель на текущее устройство модуля
+	*/
 	RetType* operator * () const
 	{
 		if (lst_device.isEmpty())

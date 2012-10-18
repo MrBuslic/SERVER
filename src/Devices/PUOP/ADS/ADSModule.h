@@ -4,7 +4,10 @@
 #include <QThread>
 #include "kiak_table.h"
 
-///Класс описывающий ошибки АДС-128
+/**
+*	\class ADS_Err
+*	\brief Класс описывающий ошибки АДС-128
+*/
 class ADS_Err : public std::exception
 {
 public:
@@ -67,13 +70,16 @@ private:
 	ADS_VECT* ads_vect;
 };
 
-///Класс устройств АДС-128
+/**
+*	\class ADSModuleDevice
+*	\brief Класс устройств АДС-128
+*/
 class ADSModuleDevice : public QObject, public HWDevice
 {
 	Q_OBJECT
 public:
 	/**
-	*	\brief Конструктор класса ADSMOduleDevice
+	*	\brief Конструктор класса ADSModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
 	ADSModuleDevice(ViRsrc _addr);
@@ -159,6 +165,11 @@ private:
 	QStringList err_list;
 };
 
+
+/**
+*	\class ADSModule
+*	\brief Класс модуля устройств АДС
+*/
 class ADSModule : public Dereferencer<ADSModuleDevice>
 {
 private:
@@ -175,6 +186,7 @@ private:
 	 */
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<ADSModule>;
+	///Список зависимых устройств
 	QMap<int,boost::shared_ptr<ADSModuleDevice> > dev_map;
 	///Маска плюсовых каналов АДС1
 	static const unsigned int ads1_plus_mask = 0xD3;//1,2,5(7,8) каналы
@@ -191,6 +203,7 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices();
 	///Установка связи между именем устройства и его номером
 	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
@@ -198,6 +211,10 @@ public:
 	boost::shared_ptr<ADSModuleDevice> switch_to_device(int num);
 	///Установка логических уровней
 	bool set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus);
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "АДС128";

@@ -20,21 +20,37 @@ enum eInterruptChan
 	cbkint15 = 0,
 };
 
-///Класс описывающий ошибки ФОИ
+/**
+*	\class FOI_Err
+*	\brief Класс, описывающий ошибки ФОИ
+*/
 class FOI_Err : public std::exception
 {
 public:
-
+	/**
+	*	\brief Конструктор класса FOI_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	FOI_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
-///Класс устройств ФОИ
+/**
+*	\class FOIModuleDevice
+*	\brief Класс устройств ФОИ
+*/
 class FOIModuleDevice : public QObject, public HWDevice
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief Конструктор класса FOIModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	FOIModuleDevice(ViRsrc _addr);
+	///Деструктор класса FOIModuleDevice
 	~FOIModuleDevice();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -50,7 +66,6 @@ public:
 	 *  \brief Выдача прерываний
 	 *  
 	 *  Выдача прерывания по заданному каналу
-	 * к исходному сообщению msg
 	 *  
 	 *  \param n - номер канала
 	 *  \param line - основная/резервная линия
@@ -58,12 +73,23 @@ public:
 	 *  \param t - длительность импульса
 	 */
 	int run_interrupt(short n, short line, double u, double t);
+	/**
+	 *  \brief Проверка выдачи прерываний
+	 *  
+	 *  \param n - номер канала
+	 *  \param line - основная/резервная линия
+	 *  \param u - напряжение
+	 *  \param t - длительность импульса
+	 *	\return Признак успешности проверки
+	 */
 	bool check_interrupt(int n, int line, double u, double t);
+	///Самотестирование
 	void selfTest();
 private:
 	///Связь с модулем
 	friend class FOIModule;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
+	///Массив каналов прерываний
 	static eInterruptChan InterruptChans[];
 };
