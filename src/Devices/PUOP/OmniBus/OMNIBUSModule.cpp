@@ -199,7 +199,7 @@ void OMNIBUSModule::ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNA
 
 	//Получаем map со славами переданными пользователем
 	for(int i = 0; i < vec.size(); ++i)
-		tmp_map[vec[i].toList().at(0).toInt()] = QString("%1").arg(vec[i].toList().at(1).toInt(), 4, 16, QChar('0'));
+		tmp_map[vec[i].toList().at(0).toInt()] = QString("%1").arg(vec[i].toList().at(1).toInt(), 4, 16, QChar('0')).toUpper();
 
 	//Пройти по всем эталонам и проверить заданные константы и заполнение Хов
 	const DATA_WORDS& words = cmd->second.get<4>();

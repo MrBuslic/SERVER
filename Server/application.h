@@ -3,17 +3,21 @@
 
 #pragma warning (push, 0) 
 #include <bitset>
+#include <map>
 #include <winsock2.h>
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_array.hpp>
 #include <boost/format/exceptions.hpp>
 #include <boost/unordered_map.hpp>
+#include <boost/tuple/tuple.hpp>
 #include <QApplication>
 #include <QAXBindable>
 #include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
+
+#include "Counters.hpp"
 
 
 #if (_MSC_VER == 1600) // Studio 2010
@@ -131,14 +135,15 @@ class MApplication : public QObject, public QAxBindable
 	///Свойство MKO_buf содержит текущий буфер МКО
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
-	Q_PROPERTY(int prop_OS READ get_OS WRITE write_OS)
+	Q_PROPERTY(int prop_OS READ get_OS)
 	///Свойство EXCHANGE_FLAG содержит признак достоверности последнего обмена по МКО
-	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag WRITE set_exchange_flag)
+	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag)
 	///Свойство Receive_mod содержит имя текущего режима приема МКПА
 	Q_PROPERTY(QString ReceiveMode READ QueryReceiveMode)
 	Q_PROPERTY(QVariantList IMIT_INF_CBK READ get_imit_inf_cbk)
 	Q_PROPERTY(unsigned int IMIT_KVIT READ get_imit_kvit_word)
 	Q_PROPERTY(QVariantList IMIT_INF_SCHBK READ get_imit_inf_schbk)
+	#include "props.hpp"
 #endif //SECOND_SERVER
 
 #endif //TEST_ENV
@@ -337,6 +342,11 @@ private:
 	int check_arr(QList<int> arr);
 	bool check_map(styk_map& _map, int _ETALON);
 	void initial_state_test();
+	
+	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)());
+	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg);
+	template<class T>
+	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names);
 public slots:
 	bool is_alive()
 	{
@@ -589,7 +599,7 @@ public slots:
 	int OSTANOV_NARABOTKI(QVariantList IMYA1);
 	int OZHIDANIE(double T, QString ED);
 	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1);
-	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, QString IMYA_PER);
+	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER);
 
 /////////////////сервисные и технологические команды/////////////////
 
@@ -681,6 +691,7 @@ public slots:
 #else
 	private:
 #endif //SECOND_SERVER
+
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
@@ -738,7 +749,6 @@ public slots:
 	{
 		SFOIModule::Instance().CBK_interupt();
 	}
-public slots:
 	void getStatus();	
 
 	/**
@@ -770,10 +780,6 @@ public slots:
 		client_addresses.removeOne(addr); 
 		signalObj->client_list_update(client_addresses);
 	}	
-	void keepAliveTimerSlot()
-	{
-		emit keepAlive();
-	}
 	///Соединение с монитором
 	bool connect_to_monitor();
 	///Соединение с КПА МБК07
@@ -840,6 +846,12 @@ signals:
 	void keepAlive();
 
 private:
+	typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
+	typedef std::map<QString/*имя счетчика*/, QString/*имя свойства*/ > NARABOTKI;
+	COUNTER_MAP m_counters;
+	static NARABOTKI narabs;
+
+
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
     template<int modeCode>
@@ -854,7 +866,6 @@ private:
 
     int OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1);
 
-    QTimer keepAliveTimer;
     ///Список модулей
     MODULE_LIST lst_modules;
 	//Command_Table command_table;

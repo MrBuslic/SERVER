@@ -1,4 +1,5 @@
 #include "application.h"
+#include "application_props.hpp"
 
 #pragma warning (push, 0)
 #include <QDialog>
@@ -127,9 +128,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		SErrorLog::Instance().writeln(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
-	keepAliveTimer.setInterval(1000);
-	connect(&keepAliveTimer, SIGNAL(timeout()), this, SLOT(keepAliveTimerSlot()));
-	//keepAliveTimer.start();
 }
 
 void MApplication::initial_state_test()
