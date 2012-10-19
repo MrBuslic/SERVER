@@ -54,6 +54,9 @@ public:
 																									 arg(oks[i]->get<1>()).toLocal8Bit());
 			
 			unsigned short val = groups[oks[i]->get<0>()/*адр*/][oks[i]->get<1>()/*подадр*/].second[oks[i]->get<2>() - 1/*индекс слова*/].toInt();
+			if(val == 0xFFFF)
+				throw std::exception(QString("Устройство с адресом %1 выключено").arg(oks[i]->get<0>()).toLocal8Bit());
+
 			std::pair<unsigned short, unsigned short> bits = oks[i]->get<3>().bits;
 
 			val = val <<  (15 - oks[i]->get<3>().bits.second);
@@ -64,8 +67,8 @@ public:
 			{
 				if(std::find_if(oks[i]->get<3>().conts.begin(), oks[i]->get<3>().conts.end(), (&bl::_1)->*&OK_CONSTANT::m_const == val) == oks[i]->get<3>().conts.end())
 					throw std::exception(QString("Получена запрещенная комбинация %1 по адресу %2/%3 в битах %4-%5 %6 слова").
-												 arg(val).arg(oks[i]->get<0>()).arg(oks[i]->get<1>()).
-												 arg(oks[i]->get<3>().bits.first).arg(oks[i]->get<3>().bits.second).arg(oks[i]->get<2>()).toLocal8Bit());
+													arg(val).arg(oks[i]->get<0>()).arg(oks[i]->get<1>()).
+													arg(oks[i]->get<3>().bits.first).arg(oks[i]->get<3>().bits.second).arg(oks[i]->get<2>()).toLocal8Bit());
 			}
 
 			IMYA_MASSIVA->push_back(val);
