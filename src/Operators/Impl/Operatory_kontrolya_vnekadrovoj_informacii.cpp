@@ -1183,20 +1183,8 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 			int sd2 = data[1].toInt();
 			if ((sd2 & 0x1) == 0)
 			{
-				if (getTimeStamp() > intLoopStart + internalLoopTime)
-				{
-					int sd4 = data[3].toInt();
-					if (sd4 & 0x8000)
-						LOG_AND_RETURN("Нет прихода СМ от АСН на БЭЧ", LOGIC_ERROR)
-					else
-						LOG_AND_RETURN("Нет информации от ФШВ БЭЧ", LOGIC_ERROR);
-				}
-				else 
-				{
-					Sleep(1000);
-					/// !! - нет сброса таймера - ср.: след. оператор
-					continue;
-				}
+				Sleep(1000);
+				continue;
 			};
 			break; // все проверки прошли - выполняем обработку дальше
 		};
@@ -1204,6 +1192,15 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		QVariantList data = QueryMKOBuf();
 		if (data.length() < 5)
 			LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
+
+		if (getTimeStamp() >= intLoopStart + internalLoopTime)
+		{
+			WORD sd4 = data[3].toInt();
+			if (sd4 & 0x8000)
+				LOG_AND_RETURN("Нет прихода СМ от АСН на БЭЧ", LOGIC_ERROR)
+			else
+			LOG_AND_RETURN("Нет информации от ФШВ БЭЧ", LOGIC_ERROR);
+		}
 
 		WORD sd3 = data[2].toInt();
 		WORD sd4 = data[3].toInt();
@@ -1268,9 +1265,6 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 				else 
 				{
 					Sleep(1000);
-					// FIXME: проверить, действительно ли надо сбрасывать время цикла
-					// см. предыдущий оператор
-					//intLoopStart = timestamp(); // заново ждём 6 секунд
 					continue;
 				}
 			};
@@ -1282,16 +1276,14 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 			int sd2 = data[1].toInt();
 			if ((sd2 & 0x2) == 0)
 			{
-				if (getTimeStamp() > intLoopStart + internalLoopTime)
-					LOG_AND_RETURN("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR)
-				else 
-				{
-					Sleep(1000);
-					continue;
-				}
+				Sleep(1000);
+				continue;
 			};
 			break; // все проверки прошли - выполняем обработку дальше
 		};
+
+		if (getTimeStamp() > intLoopStart + internalLoopTime)
+			LOG_AND_RETURN("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR)
 
 		QVariantList data = QueryMKOBuf();
 		if (data.length() < 10)

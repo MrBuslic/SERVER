@@ -246,7 +246,7 @@ bool MBKOIModuleDevice::StartTransmitCycle()
 		if (dataSender->isRunning())
 				return false;
 
-		dataSender->run();
+		dataSender->start();
 		return true;
 };
 
