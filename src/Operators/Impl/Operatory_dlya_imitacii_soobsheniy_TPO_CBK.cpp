@@ -28,13 +28,30 @@ int MApplication::ZAPUSTIT_IMIT_TPO_impl()
 	tpo_imitator->start_program();
 	return SUCCESS;
 }
-int MApplication::ZADAT_IMIT_TPO_impl(int TIP, int PODADR, QVariantList SD1)
+int MApplication::ZADAT_DANNYE_IMIT_TPO_impl(int PODADR, QVariantList SD1)
 {
 	if (tpo_imitator == boost::shared_ptr<TPO_Imitator>())
 		throw std::exception("Сначала включите имитатор");
-	tpo_imitator->add_data(Imit(TIP, PODADR, SD1));
+	tpo_imitator->add_data(Imit(1, PODADR, SD1));
 	return SUCCESS;
 }
+
+int MApplication::ZADAT_PAUZA_IMIT_TPO_impl(int PAUZA)
+{
+	if (tpo_imitator == boost::shared_ptr<TPO_Imitator>())
+		throw std::exception("Сначала включите имитатор");
+	tpo_imitator->add_data(Imit(0, 0, QVariantList() << PAUZA));
+	return SUCCESS;
+}
+
+int MApplication::ZADAT_PRERYV_IMIT_TPO_impl()
+{
+	if (tpo_imitator == boost::shared_ptr<TPO_Imitator>())
+		throw std::exception("Сначала включите имитатор");
+	tpo_imitator->add_data(Imit(2, 0, QVariantList()));
+	return SUCCESS;
+}
+
 int MApplication::OCHISTIT_IMIT_TPO_impl()
 {
 	if (tpo_imitator == boost::shared_ptr<TPO_Imitator>())
@@ -42,3 +59,4 @@ int MApplication::OCHISTIT_IMIT_TPO_impl()
 	tpo_imitator->clear_data();
 	return SUCCESS;
 }
+

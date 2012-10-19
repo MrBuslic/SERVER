@@ -1,7 +1,7 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
-#pragma warning (push, 0) 
+#pragma warning (push, 0)
 #include <bitset>
 #include <map>
 #include <winsock2.h>
@@ -682,7 +682,9 @@ public slots:
 	int PODKLYUCHIT_IMIT_TPO();
 	int OTKLYUCHIT_IMIT_TPO();
 	int ZAPUSTIT_IMIT_TPO();
-	int ZADAT_IMIT_TPO(int TIP, int PODADR, QVariantList SD1);
+	int ZADAT_DANNYE_IMIT_TPO(int PODADR, QVariantList SD1);
+	int ZADAT_PAUZA_IMIT_TPO(int PAUZA);
+	int ZADAT_PRERYV_IMIT_TPO();
 	int OCHISTIT_IMIT_TPO();
 
 

@@ -165,8 +165,8 @@ int MApplication::USTANOVIT_MBK04_VTF_impl()
 
 	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 227 << 0);
-	ok_list << QVariant(QVariantList() << 228 << 1);
-	ok_list << QVariant(QVariantList() << 229 << 0);
+	ok_list << QVariant(QVariantList() << 228 << 0);
+	ok_list << QVariant(QVariantList() << 229 << 1);
 
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("Установка режима ВТФ в МБК04 НЕ НОРМА", LOGIC_ERROR);

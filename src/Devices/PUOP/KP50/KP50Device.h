@@ -3,11 +3,20 @@
 
 #include "hwmodule.h"
 
-///Описание ошибок КП100-30
+/**
+*	\class KP50_Err
+*	\brief Класс описывающий ошибки ИС4
+*/
 class KP50_Err : public std::exception
 {
 public:
+	/**
+	*	\brief Конструктор класса KP50_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	KP50_Err(const char* msg, int err_code = -1) : std::exception(msg), code(err_code){}
+	///Код ошибок
 	int code;
 };
 
@@ -23,11 +32,19 @@ enum KP50_CHANNELS
 KP50_CHANNELS operator ++ (KP50_CHANNELS& V);
 KP50_CHANNELS operator ++ (KP50_CHANNELS& V,int);
 
-
+/**
+*	\class KP50ModuleDevice
+*	\brief Класс устройств КП100-30 (50-10)
+*/
 class KP50ModuleDevice : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса KP50ModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	KP50ModuleDevice(ViRsrc _addr);
+	///Деструктор класса KP50ModuleDevice
 	~KP50ModuleDevice();
 
 	/**
@@ -140,15 +157,18 @@ protected:
 
 private:
 	typedef std::list<std::string> STRLIST;
-
+	///Признак выдачи исключений
 	bool throw_exceptions;
 
 	friend class KP50Module;
 
+	///Массив имен шин
 	static const char* lines[]; 
+	///Размер массива имен шин #lines
 	static const int line_count;
+	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-
+	///Список возникших ошибок
 	STRLIST errors;
 };
 

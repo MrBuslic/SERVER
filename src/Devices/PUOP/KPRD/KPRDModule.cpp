@@ -33,15 +33,6 @@ HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::share
 	return *this;
 }
 
-bool KPRDModule::switch_on()
-{
-	return false;
-}
-bool KPRDModule::switch_off()
-{
-	return false;
-}
-
 bool KPRDModule::set_kprd_power(int _power)
 {
 	switchDevice("КПРД");

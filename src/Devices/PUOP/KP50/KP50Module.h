@@ -2,15 +2,29 @@
 
 #include "KP50Device.h"
 
+/**
+*	\class I_Comp
+*	\brief Класс для сравнения токов
+*/
 class I_Comp
 {
 public:
+	/**
+	*	\brief Конструктор класса I_Comp
+	*	\param dev - указатель на устройство КП100-30
+	*/
 	I_Comp(KP50ModuleDevice* dev) : intf(dev){};
+	/**
+	*	\brief Проверка токов
+	*	\param start - канал для проверки
+	*	\return Признак успешности проверки
+	*/
 	bool check(KP50_CHANNELS start)
 	{
 		return intf->get_i(start) >= 0.05;
 	}
 private:
+	///Указатель на устройство КП100-30
 	KP50ModuleDevice* intf;
 
 };
@@ -52,10 +66,14 @@ public:
 };
 
 
-
+/**
+*	\class KP50Module
+*	\brief Класс модуля устройств КП100-30
+*/
 class KP50Module : public Dereferencer<KP50ModuleDevice>
 {
 private:
+	///Конструктор класса KP50Module
 	KP50Module();
 	template <class StatusFormer, class Comp>
 	bool checker(KP50_CHANNELS chan, Comp comp);
@@ -64,8 +82,18 @@ private:
 private:
 	QStringList sts;
 public:
+	/**
+	 *  \brief Самотестирование
+	 *  
+	 *  \param device - имя устройства
+	 */
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices();
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "КП100-30";

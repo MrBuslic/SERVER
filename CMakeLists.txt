@@ -27,6 +27,7 @@ add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 file(TO_NATIVE_PATH "${MKO_Component_include}" MKO_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
 file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
+file(TO_NATIVE_PATH "${Server_Component_include}" Server_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
 
 set_source_files_properties(${MKO_DIR}\\table.cpp ${MKO_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
