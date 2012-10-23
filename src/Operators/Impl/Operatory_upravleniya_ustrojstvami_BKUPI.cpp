@@ -203,12 +203,12 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
     int SD3 = (V3 << 8) + V4;
 
     QVariantList dts;
-    dts << QVariant(QVariantList() << 1 << SD1);
-    dts << QVariant(QVariantList() << 2 << SD2);
-    dts << QVariant(QVariantList() << 3 << SD3);
-    dts << QVariant(QVariantList() << 4 << SD1);
-    dts << QVariant(QVariantList() << 5 << SD2);
-    dts << QVariant(QVariantList() << 6 << (SD3 + PI));
+    dts << QVariant(QVariantList() << 0 << SD1);
+    dts << QVariant(QVariantList() << 1 << SD2);
+    dts << QVariant(QVariantList() << 2 << SD3);
+    dts << QVariant(QVariantList() << 3 << SD1);
+    dts << QVariant(QVariantList() << 4 << SD2);
+    dts << QVariant(QVariantList() << 5 << (SD3 + PI));
 
     if (SUCCESS != VYDAT_TPO_SP("ВКлN-06", dts))
         LOG_AND_RETURN(" Ошибка выдачи сообщения в ВЧМ 14Р733", LOGIC_ERROR);

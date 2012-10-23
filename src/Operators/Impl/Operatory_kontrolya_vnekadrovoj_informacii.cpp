@@ -1853,7 +1853,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	channels_str.chop(1);
 	_word = _word << 4;
 
-	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 1 << (_word + (_word << 8) ) ) ) != SUCCESS)
+	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 0 << (_word + (_word << 8) ) ) ) != SUCCESS)
 	{
 		res = LOGIC_ERROR; 
 		toProtocol("Ошибка выдачи команды блокировки ГСЧ.");
@@ -1884,7 +1884,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	}
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
-	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 1 << 0 ) ) != SUCCESS)
+	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 0 << 0 ) ) != SUCCESS)
 		throw std::logic_error("Ошибка отмены блокировки");
 
 	toProtocol("Разблокировка каналов ГСЧ НОРМА");
@@ -1926,7 +1926,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	channels_str.chop(1);
 	_word = _word << 4;
 
-	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 1 << (_word + (_word << 8) ) ) ) != SUCCESS)
+	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 0 << (_word + (_word << 8) ) ) ) != SUCCESS)
 	{
 		res = LOGIC_ERROR; 
 		toProtocol("Ошибка выдачи команды блокировки ГСЧ.");
@@ -1961,7 +1961,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	}
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
-	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 1 << 0 ) ) != SUCCESS)
+	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 0 << 0 ) ) != SUCCESS)
 		throw std::logic_error("Ошибка отмены блокировки");
 
 	toProtocol("Разблокировка каналов ГСЧ НОРМА");
