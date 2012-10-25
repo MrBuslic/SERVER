@@ -52,13 +52,28 @@ enum eChan	// каналы МФСК для подачи управляющих �
 	Com733 = 14,
 };
 
+/**
+*	\class LKA_Err
+*	\brief Класс обработки ошибок ЛКА
+*/
 class LKA_Err : public std::exception
 {
 public:
+	/**
+	*	\brief Конструктор класса LKA_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	LKA_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
+
+/**
+*	\class LKAModuleDevice
+*	\brief Класс устройства ЛКА
+*/
 class LKAModuleDevice : public QObject, public HWDevice
 {
 	Q_OBJECT
@@ -105,15 +120,31 @@ public:
 	eChan powm;
 };
 
+
+/**
+*	\class LKAModule
+*	\brief Класс модуля ЛКА
+*/
 class LKAModule : public QObject, public Dereferencer<LKAModuleDevice>
 {
 	Q_OBJECT
 private:
+	///Конструктор класса LKAModule
 	LKAModule();
 	friend struct Loki::CreateUsingNew<LKAModule>;
 public:
+	/**
+	 *  \brief Самотестирование
+	 *  
+	 *  \param device - имя устройства
+	 */
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices(){}
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static	QString getNamePrefix()
 	{
 		return "ЛКА";

@@ -34,19 +34,6 @@ public:
 	void set_host(ViSession handle, QString _base_name);
 	void start_measuring();
 	void stop_measuring();
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
-
-	ViSession get_base_handler() const
-	{
-		return base_handle;
-	}
-	QString get_base_name() const
-	{
-		return base_name;
-	}
 	void set_received_flag(bool _flag)
 	{
 		received_flag = _flag;
@@ -75,10 +62,7 @@ private:
 	void format_message(const char* msg, int err_code);
 
 private:
-	ViSession base_handle;
-	int slot;
 	ViUInt16 frame_width;
-	QString base_name;
 	boost::shared_array<ViReal64> received_data;
 	static const int max_buf_size = 256;
 	static const int sample_count = 500000;

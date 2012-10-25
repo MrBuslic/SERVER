@@ -109,7 +109,10 @@ public:
 };
 
 
-
+/**
+*	\class KPRDModuleDevice
+*	\brief Класс устройства КПРД
+*/
 class KPRDModuleDevice : public HWDevice
 {
 public:

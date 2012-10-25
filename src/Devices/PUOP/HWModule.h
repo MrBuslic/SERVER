@@ -96,6 +96,38 @@ public:
 	///Деинициализация мезонина
 	virtual void deinit() = 0;
 	/**
+	*	\brief Запоминание номера слота в носителе
+	*	\param _slot - номер слота
+	*/
+	void set_slot(int _slot)
+	{
+		slot = _slot;
+	}
+	/**
+	*	\brief Запрос номера слота в носителе
+	*	\return Номер слота в носителе
+	*/
+	int get_slot()
+	{
+		return slot;
+	}
+	/**
+	 *  \brief Возвращает сеанс связи с инструментом
+	 *	\return Сеанс связи с инструментом
+	 */ 
+	ViSession get_base_handler() const
+	{
+		return base_handle;
+	}
+	/**
+	 *  \brief Возвращает имя носителя 
+	 *	\return Имя носителя
+	 */ 
+	QString get_base_name() const
+	{
+		return base_name;
+	}
+	/**
 	*	\brief Установка связи с носителем
 	*	\param handle - сеанс связи с носителем
 	*	\param _base_name - имя носителя
@@ -103,6 +135,14 @@ public:
 	virtual void set_host(ViSession handle, QString _base_name) = 0;
 	///Признак установленного соединения с носителем
 	bool connected_to_host;
+protected:
+	///Сеанс связи с носителем
+	ViSession base_handle;
+	///Номер слота в мезонине
+	int slot;
+	///Имя носителя
+	QString base_name;
+
 };
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;

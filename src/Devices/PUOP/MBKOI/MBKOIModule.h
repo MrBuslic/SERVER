@@ -65,10 +65,6 @@ public:
 
 	void deinit();
 	void set_host(ViSession handle, QString _base_name);
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
 	ViSession get_base_handler() const
 	{
 		return base_handle;
@@ -221,7 +217,6 @@ private:
 	static const int max_buf_size = 256;
 
 	ViSession					base_handle;
-	int								slot;
 	QString						base_name; 
 
 	bool						imSP, parSP; // признаки ИМ_СП и ПАР_СП

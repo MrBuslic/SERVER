@@ -69,8 +69,10 @@ class MKPRMModuleDevice : public HWMezonine
 public:
 	/**
 	*	\brief Конструктор класса MKPRMModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
 	*/
 	MKPRMModuleDevice(ViRsrc _addr);
+	///Деструктор класса MKPRMModuleDevice
 	~MKPRMModuleDevice()
 	{
 		deinit();
@@ -96,24 +98,6 @@ public:
 	/**
 	 *  \brief задает номер носителя в мезонине
 	 */
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
-	/**
-	 *  \brief Возвращает сеанс связи с инструментом
-	 */ 
-	ViSession get_base_handler() const
-	{
-		return base_handle;
-	}
-	/**
-	 *  \brief Возвращает имя носителя 
-	 */ 
-	QString get_base_name() const
-	{
-		return base_name;
-	}
 	/**
 	 *  \brief Переключает тип входа 
 	 *	\type - тип входа
@@ -296,12 +280,6 @@ private:
 	vectx3 receive_frames;
 	///Флаг успешности преобразования принятой последовательности данных в массив кадров
 	bool success_convert;
-	///Сеанс связи с инструментом
-	ViSession base_handle;
-	///Номер слота в мезонине
-	int slot;
-	///Базовое имя
-	QString base_name; 
 	///Вспомогательный буфер
 	static const int max_buf_size = 256;
 	///Текущий режим работы
@@ -343,6 +321,7 @@ private:
 
 	friend struct Loki::CreateUsingNew<MKPRMModule>;
 public:
+	///Обновление списка устройств
 	void RenewDevices();
 	/*
 	*	\brief Возвращает строковое имя модуля

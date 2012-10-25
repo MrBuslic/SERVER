@@ -55,27 +55,6 @@ public:
 	 *	\param _base_name - имя носителя
 	 */ 
 	void set_host(ViSession handle, QString _base_name);
-	/**
-	 *  \brief задает номер носителя в мезонине
-	 */
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
-	/**
-	 *  \brief Возвращает сеанс связи с инструментом
-	 */ 
-	ViSession get_base_handler() const
-	{
-		return base_handle;
-	}
-	/**
-	 *  \brief Возвращает имя носителя 
-	 */ 
-	QString get_base_name() const
-	{
-		return base_name;
-	}
 	/*
 	*	\brief Запуск приема данных
 	*/

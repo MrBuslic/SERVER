@@ -87,11 +87,6 @@ void MSModuleDevice::deinit()
 	unms_close(handler);
 }
 
-void MSModuleDevice::set_slot(int _slot)
-{
-	slot = _slot;
-}
-
 void MSModuleDevice::set_input(channel chan, syncSlope slope, 
 	bool startTimer, bool translateOut)
 {

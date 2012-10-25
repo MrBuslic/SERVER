@@ -23,14 +23,6 @@ public:
 	}
 	void init();
 	void deinit();
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
-	int get_slot()
-	{
-		return slot;
-	}
 	void set_host(ViSession handle, QString _base_name);
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -54,14 +46,7 @@ public:
 	bool PulseChannelsAsync(int channelMask, int time=500);
 	bool UnsetChannel(int channel);
 	bool UnsetChannels(int channelMask);
-	QString get_base_name() const
-	{
-		return base_name;
-	}
 private:
-	ViSession base_handle;
-	int slot;
-	QString base_name;
 	ViStatus stat;
 
 	static const int max_buf_size = 256;

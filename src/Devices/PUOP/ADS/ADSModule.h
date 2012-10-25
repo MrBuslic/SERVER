@@ -95,7 +95,11 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	///Самотестирование
+	/**
+	*	\brief Самотестирование
+	*  
+	*	\param device - имя устройства
+	*/
 	bool selfTest(QString& err_msg);
 	///Установка логических уровней для группы каналов
 	void conf_analog(int group, double u_0, double u_1);

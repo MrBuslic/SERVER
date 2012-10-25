@@ -37,15 +37,21 @@ enum OLS3_CHANNELS
 	RES_REZH = 27,
 };
 
-///Класс устройств ФОИ
+/**
+*	\class KPRMModuleDevice
+*	\brief Класс устройства КПРМ
+*	Оставлено для КПРМ, если он появится
+*/
 class KPRMModuleDevice : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса KPRMModuleDevice
+	*	\param _addr - адрес устройства. в данном случае заглушка
+	*/
 	KPRMModuleDevice(ViRsrc _addr);
-	~KPRMModuleDevice()
-	{
-		//unkprm_close(handler); В каркасе нечего выключать
-	}
+	~KPRMModuleDevice(){}
+	///Инициализация КПРМ
 	void init();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -62,19 +68,39 @@ public:
 		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
 		throw KPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
+	///Выдача группы каналов через ОЛС
 	void set_channels(const Chan_group& chan_group);
+	///Суммирование групп каналов для сохранения установленных значений
 	void add_channels(Chan_group& _group, int n = 0);
+	/**
+	*	\brief Переключение антенны
+	*	\param channels - массив каналов для переключения антенны
+	*/
 	bool toggle_ant(const CHAN_LIST& channels);
+	/**
+	*	\brief Переключение режима работы (ПИ15, ПИ8, ВТФ)
+	*	\param channels - массив каналов для переключения антенны
+	*/
 	bool toggle_rezh(const CHAN_LIST& channels);
+	/**
+	*	\brief Установка литеры КПРМ
+	*	\param code_0 - частота КПРМ
+	*/
 	void set_kprm_freq(int code_0);
-
+	/**
+	*	\brief Получение указателя на связанный ОЛС
+	*	\return указатель на связанный ОЛС
+	*/
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
 private:
+	///Группа каналов для переключения антенн
 	Chan_group ant_group;
+	///Группа каналов для установки литеры
 	Chan_group freq_group;
+	///Группа каналов для переключения режимов
 	Chan_group rezh_group;
 
 	///Связь с модулем
@@ -83,9 +109,14 @@ private:
 	static const int max_buf_size = 256;
 };
 
+/**
+*	\class KPRDModule
+*	\brief Класс модуля КПРМ
+*/
 class KPRMModule : public Dereferencer<KPRMModuleDevice>
 {
 private:
+	///Конструктор класса KPRMModule
 	KPRMModule();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -98,7 +129,9 @@ private:
 	 */
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<KPRMModule>;
+	///Соответствия названий антенн номерам каналов ОЛС
 	QMap<QString, OLS3_CHANNELS> vhod_ant;
+	///Соответствия названий режимов номерам каналов ОЛС
 	QMap<QString, CHAN_LIST> rezh_arr;
 public:
 	/**
@@ -107,14 +140,42 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices(){}
+	/**
+	*	\brief Создание зависимости
+	*	\param dep_name - имя зависимого модуля
+	*	\param dev_name - имя устройства в модуле для проставления зависимости
+	*	\param _dev - указатель на зависимое устройство
+	*
+	*	\return Ссылка на текущий модуль
+	*/
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "КПРМ";
 	}
+	/**
+	*	\brief Переключение антенны
+	*	\param ANT - имя антенны
+	*	\return Признак успешности операции
+	*/
 	bool toggle_ant(QString ANT);
+	/**
+	*	\brief Переключение режима
+	*	\param REZH - имя режима
+	*	\return Признак успешности операции
+	*/
 	bool toggle_rezh(QString REZH);
+	/**
+	*	\brief Переключение литеры
+	*	\param code - код частоты
+	*	\return Признак успешности операции
+	*/
 	bool set_kprm_freq(int code);
 };
 SINGLETON_DEF(KPRMModule);

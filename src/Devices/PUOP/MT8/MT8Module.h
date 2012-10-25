@@ -23,23 +23,6 @@ public:
 	void init();
 	void deinit();
 	void set_host(ViSession handle, QString _base_name);
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
-	int get_slot()
-	{
-		return slot;
-	}
-
-	ViSession get_base_handler() const
-	{
-		return base_handle;
-	}
-	QString get_base_name() const
-	{
-		return base_name;
-	}
 	ViReal64* GetData();
 private:
 	/**
@@ -54,9 +37,6 @@ private:
 	void format_message(const char* msg, int err_code);
 
 private:
-	ViSession base_handle;
-	int slot;
-	QString base_name;
 	static const int max_buf_size = 256;
 
 	friend class MT8Module;

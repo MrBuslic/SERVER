@@ -38,16 +38,10 @@ public:
 	{
 		deinit();
 	}
-	void set_slot(int _slot);
 	void init();
 	void deinit();
 	void set_host(ViSession handle, QString _base_name);
 	void format_message(const char* msg, int err_code);
-
-	QString get_base_name() const
-	{
-		return base_name;
-	}
 	
 	void allow_input(bool allowFlag);
 	void set_input(channel chan, syncSlope slope, bool startTimer, bool translateOut);
@@ -64,9 +58,6 @@ public:
 	//void setMeasurementReady();
 
 private:
-	ViSession base_handle;
-	int slot;
-	QString base_name;
 	ViStatus stat;
 
 	HANDLE hWaitSignal;

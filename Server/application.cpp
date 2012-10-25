@@ -234,6 +234,7 @@ bool MApplication::connect_to_monitor()
 	catch(std::exception& err)
 	{
 		toLog("Критическая ошибка при соединении с монитором МКО");
+		return true;
 	}
 }
 void MApplication::TestModules(QVariantList modules)

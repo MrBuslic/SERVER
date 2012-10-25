@@ -25,6 +25,7 @@ public:
 	 * 
 	 */
 	MBASE_Err(const char* msg, int err_code = -1) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
@@ -42,8 +43,7 @@ public:
 	 * \brief
 	 * Конструктор носителя
 	 * 
-	 * \param _addr
-	 * Адрес инициализируемого мезонина
+	 * \param _addr - адрес инициализируемого носителя
 	 * 
 	 * Выполнят поиск и опрос типа дочерних мезонинов.
 	 */
@@ -60,6 +60,7 @@ public:
 				mezonines[model_type&0x0FFF].push_back(i);
 		}
 	}
+	///Деструктор класса MBASEModuleDevice
 	~MBASEModuleDevice()
 	{
 		deinit();
@@ -89,6 +90,10 @@ public:
 			mez_pointers.at(i)->deinit();
 		unmbase_close(handler);
 	}	
+	/**
+	*	\brief Получение сеанса связи с носителем
+	*	\return Сеанс связи с носителем
+	*/
 	ViSession get_handle() const
 	{
 		return handler;
@@ -107,10 +112,13 @@ public:
 			mez_pointers.at(i)->set_host(handler, get_rsrc_addr());
 		}
 	}
+	///Список мезонинов в носителе
 	QMap<int, QList<int> > mezonines;
+	///Список сеансов связи с мезонинами в носителе
 	QList<boost::shared_ptr<HWMezonine> > mez_pointers;
 private:
 	friend class MBASEModule;
+	///Максимальное число мезонинов в носителе
 	static const ViInt16 MAX_MEZONINS = 8;
 };
 
@@ -122,6 +130,7 @@ private:
 class MBASEModule : public Dereferencer<MBASEModuleDevice>
 {
 private:
+	///Конструктор класса MBASEModule
 	MBASEModule()
 	{
 		RenewDevices();
@@ -145,14 +154,17 @@ public:
 		SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
 		SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
 	}
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "НМ";
 	}
 	/*!
-	 * \brief
-	 * Поиск и инициализация мезонинов.
-	 * @TODO: Олег: Дополнить.
+	 *	\brief Поиск и инициализация мезонинов.
+	 *	\param module - модуль, для которого производится поиск мезонинов
 	 */
 	template <class A, class B>
 	void SearchMezonines(A& module)

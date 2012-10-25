@@ -58,10 +58,6 @@ public:
 	/**
 	 *  \brief задает номер носителя в мезонине
 	 */
-	void set_slot(int _slot)
-	{
-		slot = _slot;
-	}
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
@@ -72,20 +68,6 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	/**
-	 *  \brief Возвращает сеанс связи с инструментом
-	 */ 
-	ViSession get_base_handler()
-	{
-		return base_handle;
-	}
-	/**
-	 *  \brief Возвращает имя носителя 
-	 */ 
-	QString get_base_name()
-	{
-		return base_name;
-	}
 	///Номер канала: CH_1 - канал 1; CH_2 - канал 2; CH_BOTH - оба канала.
 	enum channels {CH_1, CH_2, CH_BOTH};
 	/* Источник запуска измерения :
@@ -230,12 +212,6 @@ private:
 	*	\return Сумма элементов последовательности
 	*/
 	double meanValue(int bg_ind, int en_ind, ViPReal64 buff);
-	///Сеанс связи с инструментом
-	ViSession base_handle;
-	///Номер слота в мезонине
-	int slot;
-	///Базовое имя
-	QString base_name;
 	///Вспомогательный буфер
 	static const int max_buf_size = 256;
 	friend class OSC5Module;
