@@ -183,6 +183,7 @@ bool MApplication::connect_mbk07()
 	}
 	if(ask_code != 2)
 	{
+		changeStatusFunc("КПА МБК07/Соединение","установлено");
 		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
 		mbk07_obj->connect_kpa();
@@ -192,41 +193,48 @@ bool MApplication::connect_mbk07()
 
 bool MApplication::connect_to_monitor()
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	QString con_str;
-	QString param_str;
-	param_str = m_config.GetString("IP_mon", "192.168.0.11");
-	con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-	int ask_code = 0;
-	while(!omni.Init(con_str))
+	try
 	{
-		ask_code = 2;
-		emit emitAskReconnect("монитор", ask_code);
-		
-		if(ask_code == QDialog::Rejected)//кнопка "отмена"
-			return false;
-
-		if(ask_code == 2)//кнопка "продолжить"
+		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+		QString con_str;
+		QString param_str;
+		param_str = m_config.GetString("IP_mon", "192.168.0.11");
+		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
+		int ask_code = 0;
+		while(!omni.Init(con_str))
 		{
-			toLog("Ошибка при соединении с монитором МКО");
-			break;
-		}
-	}
-	if(ask_code != 2)
-	{
-		changeStatusFunc("МКО/МКО-0","МОН");
-		changeStatusFunc("МКО/МКО-1","МОН");
-	
-		toLog("Соединение с монитором МКО успешно установленно");
-		toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
-		signalObj = &SSignalClass::Instance();
+			ask_code = 2;
+			emit emitAskReconnect("монитор", ask_code);
+		
+			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+				return false;
 
-		QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
-		QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-		QObject::connect(omni.get_Monitor(),	SIGNAL(gotSmthng(int,int,QString&)),&omni,				SLOT(dataReceivedSlot(int, int,QString&)), Qt::DirectConnection);
-		QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
+			if(ask_code == 2)//кнопка "продолжить"
+			{
+				toLog("Ошибка при соединении с монитором МКО");
+				break;
+			}
+		}
+		if(ask_code != 2)
+		{
+			changeStatusFunc("МКО/МКО-0","МОН");
+			changeStatusFunc("МКО/МКО-1","МОН");
+	
+			toLog("Соединение с монитором МКО успешно установленно");
+			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
+			signalObj = &SSignalClass::Instance();
+
+			QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
+			QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
+			QObject::connect(omni.get_Monitor(),	SIGNAL(gotSmthng(int,int,QString&)),&omni,				SLOT(dataReceivedSlot(int, int,QString&)), Qt::DirectConnection);
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
+		}
+		return true;
 	}
-	return true;
+	catch(std::exception& err)
+	{
+		toLog("Критическая ошибка при соединении с монитором МКО");
+	}
 }
 void MApplication::TestModules(QVariantList modules)
 {

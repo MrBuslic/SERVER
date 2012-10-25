@@ -85,7 +85,7 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 
 bool KPRDModule::vch_autosync(QString com_chan_mnem, int k)
 {
-	omnibusKPI->clearMsgsKpi();
+	//omnibusKPI->clearMsgsKpi();
 
 	(**this)->vch_autosync(com_chan_mnem, k);
 

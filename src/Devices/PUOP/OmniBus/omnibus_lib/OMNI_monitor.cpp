@@ -135,6 +135,7 @@ void SEQ_Handler::read_seq()
 
 		OMNI_msg tmp_msg;
 		tmp_msg.chan = msg_chan;
+		tmp_msg.time_stamp = msg;
 		if (pRec1553->activity & MSGACT1553_RCVCWD1) 
 		{
 			if (pRec1553->activity &MSGACT1553_BUS)

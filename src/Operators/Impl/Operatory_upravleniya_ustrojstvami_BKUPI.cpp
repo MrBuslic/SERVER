@@ -1,4 +1,5 @@
 #include "application.h"
+#include "OmnibusPUPS733.h"
 
 int MApplication::VKLYUCHIT_MBK02_impl(int KONF)
 {
@@ -202,22 +203,31 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
     int SD2 = (V1 << 8) + V2;
     int SD3 = (V3 << 8) + V4;
 
-    QVariantList dts;
-    dts << QVariant(QVariantList() << 0 << SD1);
-    dts << QVariant(QVariantList() << 1 << SD2);
-    dts << QVariant(QVariantList() << 2 << SD3);
-    dts << QVariant(QVariantList() << 3 << SD1);
-    dts << QVariant(QVariantList() << 4 << SD2);
-    dts << QVariant(QVariantList() << 5 << (SD3 + PI));
+	for (int i = 0; i<3; i++)
+	{
+		OmnibusPUPS733 pupsListener(&getModuleReference<OMNIBUSModule>());
+		pupsListener.clearMsgs();
 
-    if (SUCCESS != VYDAT_TPO_SP("ВКлN-06", dts))
-        LOG_AND_RETURN(" Ошибка выдачи сообщения в ВЧМ 14Р733", LOGIC_ERROR);
+		if (SUCCESS != VYDAT_DIR(QVariantList() << 0x32 << 2, QVariantList()))//установка режима 2 обработки прерывпния 6 со стороны ЦБК (обработка ПУПСов)
+			LOG_AND_RETURN("Ошибка смены режима орбработки прерывания 6", LOGIC_ERROR);
 
-    // TODO: 6 - 10
-    //OmnibusKPI kpiListener;
-    //kpiListener.clearKPIReceived();
-    //kpiListener.waitKPI(3000);
+		QVariantList dts;
+		dts << QVariant(QVariantList() << 0 << SD1);
+		dts << QVariant(QVariantList() << 1 << SD2);
+		dts << QVariant(QVariantList() << 2 << SD3);
+		dts << QVariant(QVariantList() << 3 << SD1);
+		dts << QVariant(QVariantList() << 4 << SD2);
+		dts << QVariant(QVariantList() << 5 << (SD3 + PI));
 
+		if (SUCCESS != VYDAT_TPO_SP("ВКлN-06", dts))
+			LOG_AND_RETURN("Ошибка выдачи сообщения в ВЧМ 14Р733", LOGIC_ERROR);
+
+		pupsListener.waitPUPS(3000);
+		int tmp_pups = pupsListener.getPUPS();
+		if (tmp_pups = 2)///todo fix
+			break;
+		Sleep(200);
+	}
     Sleep(500);
 
     if (SUCCESS != VYDAT_TPO_SP("ПИ15-06", QVariantList()))

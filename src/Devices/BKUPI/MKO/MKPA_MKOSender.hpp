@@ -7,6 +7,9 @@
 #include "OMNIBUSModule.h"
 #include "Omni_abonent.h"
 #include "OmnibusKPI.h"
+#include "OmnibusPUPS733.h"
+
+//class OmnibusPUPS733;
 
 #include "FOIModule.h"
 
@@ -88,6 +91,25 @@ public:
 	}
 private:
 	OmnibusKPI* m_kpi;
+};
+
+class PUPS_MKOReader : public BaseSaver
+{
+public:
+	PUPS_MKOReader(OmnibusPUPS733* kpi) : m_kpi(kpi){}
+
+	void SetMKOBuf(const QVariantList& data) override
+	{
+		///tofo вывод в лог
+	}
+
+	void setPUPS(int pups) override
+	{
+		m_kpi->setPUPS(pups);
+	}
+
+private:
+	OmnibusPUPS733* m_kpi;
 };
 
 #endif

@@ -1854,34 +1854,35 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	_word = _word << 4;
 
 	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 0 << (_word + (_word << 8) ) ) ) != SUCCESS)
-	{
-		res = LOGIC_ERROR; 
-		toProtocol("Ошибка выдачи команды блокировки ГСЧ.");
-	}
-	if(res == SUCCESS)
-	{
-		toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
-		//////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
-		if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
-		{
-			res = LOGIC_ERROR; 
-			toProtocol("Ошибка выдачи команды СПО УПИ.");
-		}
-		//////////////////////////////////////////////////////////////////////////////////////////////////
-		if(res == SUCCESS)
-		{
-			//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
-			GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-			bool gsch_res = (*gsch_module)->check_gsch(NK);
-			toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
-			if(!gsch_res)
-			{
-				res = LOGIC_ERROR; 
-				toProtocol("Статистический контроль ГСЧ НЕ НОРМА");
-			}
-		}
-	}
+		LOG_AND_RETURN("Ошибка выдачи команды блокировки ГСЧ.", LOGIC_ERROR);
+
+	toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
+	//////////////////////////////////////////////////////////////////////////////////////////////////
+	////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
+	if(ZAPIS_AB_TPO(6, 21, QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
+		LOG_AND_RETURN("Ошибка выдачи команды СПО УПИ.", LOGIC_ERROR);
+	if(CHTENIE_AB_TPO(6, 17, 6) != SUCCESS)
+		LOG_AND_RETURN("Ошибка чтения векторов состояния.", LOGIC_ERROR);
+	QVariantList tmp_list = QueryMKOBuf();
+	if ((tmp_list[2].toInt() != 0x8142) || (tmp_list[3].toInt() != 0x8342) || (tmp_list[4].toInt() != 0x8542) || (tmp_list[5].toInt() != 0x8742))
+		LOG_AND_RETURN(QString("Ошибка состояния ВЧМ при приеме правильного задания. 0x%1 0x%2 0x%3 0x%4").arg(tmp_list[2].toInt(), 4, 16, QChar('0')).arg(tmp_list[3].toInt(), 4, 16, QChar('0')).arg(tmp_list[4].toInt(), 4, 16, QChar('0')).arg(tmp_list[5].toInt(), 4, 16, QChar('0')), LOGIC_ERROR);
+
+	if(VYDAT_TPO_SP("КВЧМ(ПП)-06", QVariantList()) != SUCCESS)
+		LOG_AND_RETURN("Ошибка выдачи команды сброса признаков состояния.", LOGIC_ERROR);
+
+	if(CHTENIE_AB_TPO(6, 17, 6) != SUCCESS)
+		LOG_AND_RETURN("Ошибка чтения векторов состояния.", LOGIC_ERROR);
+	tmp_list = QueryMKOBuf();
+	if ((tmp_list[2].toInt() != 0x8100) || (tmp_list[3].toInt() != 0x8300) || (tmp_list[4].toInt() != 0x8500) || (tmp_list[5].toInt() != 0x8700))
+		LOG_AND_RETURN(QString("Ошибка состояния ВЧМ после сброса признаков. 0x%1 0x%2 0x%3 0x%4").arg(tmp_list[2].toInt(), 4, 16, QChar('0')).arg(tmp_list[3].toInt(), 4, 16, QChar('0')).arg(tmp_list[4].toInt(), 4, 16, QChar('0')).arg(tmp_list[5].toInt(), 4, 16, QChar('0')), LOGIC_ERROR);
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////
+	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
+	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
+	bool gsch_res = (*gsch_module)->check_gsch(NK);
+	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
+	if(!gsch_res)
+		LOG_AND_RETURN("Статистический контроль ГСЧ НЕ НОРМА", LOGIC_ERROR);
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
 	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 0 << 0 ) ) != SUCCESS)
@@ -1927,37 +1928,41 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	_word = _word << 4;
 
 	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 0 << (_word + (_word << 8) ) ) ) != SUCCESS)
+		LOG_AND_RETURN("Ошибка выдачи команды блокировки ГСЧ.", LOGIC_ERROR);
+
+	toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
+	//////////////////////////////////////////////////////////////////////////////////////////////////
+	////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
+	if(ZAPIS_AB_TPO(6, 21, QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
+		LOG_AND_RETURN("Ошибка выдачи команды СПО УПИ.", LOGIC_ERROR);
+	if(CHTENIE_AB_TPO(6, 17, 6) != SUCCESS)
+		LOG_AND_RETURN("Ошибка чтения векторов состояния.", LOGIC_ERROR);
+	QVariantList tmp_list = QueryMKOBuf();
+	if ((tmp_list[2].toInt() != 0x8142) || (tmp_list[3].toInt() != 0x8342) || (tmp_list[4].toInt() != 0x8542) || (tmp_list[5].toInt() != 0x8742))
+		LOG_AND_RETURN(QString("Ошибка состояния ВЧМ при приеме правильного задания. 0x%1 0x%2 0x%3 0x%4").arg(tmp_list[2].toInt(), 4, 16, QChar('0')).arg(tmp_list[3].toInt(), 4, 16, QChar('0')).arg(tmp_list[4].toInt(), 4, 16, QChar('0')).arg(tmp_list[5].toInt(), 4, 16, QChar('0')), LOGIC_ERROR);
+
+	if(VYDAT_TPO_SP("КВЧМ(ПП)-06", QVariantList()) != SUCCESS)
+		LOG_AND_RETURN("Ошибка выдачи команды сброса признаков состояния.", LOGIC_ERROR);
+
+	if(CHTENIE_AB_TPO(6, 17, 6) != SUCCESS)
+		LOG_AND_RETURN("Ошибка чтения векторов состояния.", LOGIC_ERROR);
+	tmp_list = QueryMKOBuf();
+	if ((tmp_list[2].toInt() != 0x8100) || (tmp_list[3].toInt() != 0x8300) || (tmp_list[4].toInt() != 0x8500) || (tmp_list[5].toInt() != 0x8700))
+		LOG_AND_RETURN(QString("Ошибка состояния ВЧМ после сброса признаков. 0x%1 0x%2 0x%3 0x%4").arg(tmp_list[2].toInt(), 4, 16, QChar('0')).arg(tmp_list[3].toInt(), 4, 16, QChar('0')).arg(tmp_list[4].toInt(), 4, 16, QChar('0')).arg(tmp_list[5].toInt(), 4, 16, QChar('0')), LOGIC_ERROR);
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////
+	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
+	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
+	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
+	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
+	if((high_lvl && NALICHIE) || (!high_lvl && !NALICHIE))
 	{
 		res = LOGIC_ERROR; 
-		toProtocol("Ошибка выдачи команды блокировки ГСЧ.");
-	}
-	if(res == SUCCESS)
-	{
-		toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
-		//////////////////////////////////////////////////////////////////////////////////////////////////
-		////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
-		if(VYDAT_TPO_KOM(0x32A1,QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
-		{
-			res = LOGIC_ERROR; 
-			toProtocol("Ошибка выдачи команды СПО УПИ.");
-		}
-		//////////////////////////////////////////////////////////////////////////////////////////////////
-		if(res == SUCCESS)
-		{
-			//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
-			GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-			bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
-			toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
-			if((high_lvl && NALICHIE) || (!high_lvl && !NALICHIE))
-			{
-				res = LOGIC_ERROR; 
-				QString tmp_str = "";
-				foreach(QVariant tmp_val, K1)
-					tmp_str += tmp_val.toString() + ",";
-				tmp_str.chop(1);
-				toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
-			}
-		}
+		QString tmp_str = "";
+		foreach(QVariant tmp_val, K1)
+			tmp_str += tmp_val.toString() + ",";
+		tmp_str.chop(1);
+		toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
 	}
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////

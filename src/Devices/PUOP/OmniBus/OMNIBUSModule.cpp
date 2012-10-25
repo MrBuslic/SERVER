@@ -586,7 +586,7 @@ bool OMNIBUSModule::wait_for_messages(int sub_addr, int wait_time, int _code)
 	abonent->reset_listeners();
 	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
 
-	abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
+	abonent->removeLastActiveListener(sub_addr);
 
 	return waiter->isSuccessfull();
 }

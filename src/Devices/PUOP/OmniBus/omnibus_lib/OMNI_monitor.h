@@ -37,6 +37,7 @@ struct OMNI_msg
 	unsigned short cwd;
 	int swd;
 	std::string msg;
+	std::string time_stamp;
 	QVariantList words;
 };
 
