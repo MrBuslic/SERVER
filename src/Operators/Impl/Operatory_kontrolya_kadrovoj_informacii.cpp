@@ -93,7 +93,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
 	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
-	mkprm_dev->setReadOptions(N + 1, size, wait_time);
+	mkprm_dev->setFrameWaitTime(wait_time);
 
 	mkprm_dev->start();
 	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
@@ -106,12 +106,6 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		long str_read = 0;
 		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
 			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому ").arg(str_read).arg(par_rez[0]).toLocal8Bit());
-
-		/*long bytes_read = 0;
-		const ViInt32 read_interval = 100 * (par_rez[1] + 2);//100 строк в байтах
-		
-		if(!mkprm_dev->readPacket(size, read_interval, tmp_arr.get(), bytes_read))
-			throw std::logic_error(QString("Количество принятых байт %1 кадра %2 не соответствует ожидаемому %3").arg(bytes_read).arg(frame_count + 1).arg(size).toLocal8Bit());*/
 
 		std::copy(tmp_arr.get(), tmp_arr.get() + size, arr1.get() + frame_count * size);
 		++frame_count;
@@ -814,113 +808,5 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, 
 	if(!(src1_and_src2 && src2_and_src3))
 		throw std::logic_error("Несовпадение принятой по разным выходам информации.");
 	mbkupi_dev->reset();
-	return res;
-}
-
-int MApplication::TEST_PRINYAT_VCH_PI15_impl(int N)
-{
-	int res = SUCCESS;
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-
-	QString cur_mode = mkprm_dev->get_mode();
-	if(REZHIM_KONTR_KADRA(cur_mode) != SUCCESS)
-		throw std::logic_error("Параметры КПРМ не заданы.");
-	
-	const int kadr_size = 32; //длина кадра мезонина – 32 байта
-	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
-	const int str_count = 3136, bytes_in_str = 2396;
-	int size = str_count * (bytes_in_str + 2);
-	int full_size = size * (N + 1);
-	if(full_size > 32 * 1024 * 1024)
-		throw std::logic_error("Превышено допустимое число кадров.");
-
-	mkprm_dev->allocMemory(full_size * 4);
-	mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
-	int wait_time = 4200;
-	
-	mkprm_dev->start();
-	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
-	vextx3 arr3;
-	Sleep(wait_time * (N + 1));
-	if(!mkprm_dev->readyData(full_size/*, str_count*/))
-	{
-		mkprm_dev->stop();
-		throw std::logic_error("Нет приема информации контроллером КПРМ");
-	}
-	mkprm_dev->readStrBlock(full_size, 0, (N + 1) * str_count, arr1.get(), 0/*mask.get()*/);
-	mkprm_dev->stop();
-	QStringList msg;
-
-	mkprm_dev->convertDataToFrames(full_size, N, str_count, bytes_in_str, arr1.get(), msg);
-		
-	if(!msg.isEmpty())
-		foreach(QString str, msg)
-			toProtocol(str);
-
-	if(mkprm_dev->getReceiveFramesCount() < N)
-		res = LOGIC_ERROR;
-	else
-	{
-		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
-		mkprm_dev->read_is_successful();
-	}
-	return res;
-}
-
-
-int MApplication::TEST_PRINYAT_I_POKAZAT_KADR_impl(int N, int ST, int B)
-{
-	int res = SUCCESS;
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	const int kadr_size = 32; //длина кадра мезонина – 32 байта
-	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
-	const int str_count = 3136, bytes_in_str = 2396;
-
-	int size = str_count * (bytes_in_str + 2);
-	int full_size = size * (N + 1);
-	if(full_size > 32 * 1024 * 1024)
-		throw std::logic_error("Превышено допустимое число кадров.");
-	
-	if((ST < 1) || (ST > str_count))
-		throw std::logic_error("Задан для отображения недопустимый номер строки");
-	if((B < 1) || (B > bytes_in_str))
-		throw std::logic_error("Задан для отображения недопустимый номер байта");
-
-	mkprm_dev->allocMemory(full_size);
-	mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
-	int wait_time = 4200;
-	
-	mkprm_dev->start();
-	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
-	vextx3 arr3;
-	Sleep(wait_time);
-	if(!mkprm_dev->readyData(full_size/*, str_count*/))
-	{
-		mkprm_dev->stop();
-		throw std::logic_error("Нет приема информации контроллером КПРМ");
-	}
-	mkprm_dev->readStrBlock(full_size, 0, (N + 1) * str_count, arr1.get(), 0/*mask.get()*/);
-	mkprm_dev->stop();
-	QStringList msg;
-
-	mkprm_dev->convertDataToFrames(full_size, N, str_count, bytes_in_str, arr1.get(), msg);
-		
-	if(!msg.isEmpty())
-		foreach(QString str, msg)
-			toProtocol(str);
-
-	if(mkprm_dev->getReceiveFramesCount() < N)
-		res = LOGIC_ERROR;
-	else
-	{
-		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
-		mkprm_dev->read_is_successful();
-	}	
-
-	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-	BYTE val = receive_frames[N - 1][ST - 1][B - 1];
-	QString ret_str = QString("Кадр %1 строка %2 байт %3 значение %4 %5").arg(N).arg(ST).arg(B).arg(val, 0, 2).arg(val, 0, 16);
-
-	toProtocol(QString("%1"));
 	return res;
 }

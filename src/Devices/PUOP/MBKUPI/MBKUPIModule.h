@@ -132,7 +132,6 @@ public:
 	*/
 	void configSync(int src1, int src2, int src3);
 private:
-	boost::shared_array<BYTE> basic_frames_data;
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  

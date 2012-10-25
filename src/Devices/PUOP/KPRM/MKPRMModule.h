@@ -178,12 +178,11 @@ public:
 	void readStrBlock(const int& size, int start_str, int str_count, BYTE* data, BYTE* mask);
 	/*
 	*	\brief Чтение очередного принятого пакета данных
-	*	\param size - размер приемного буфера
+	*	\param need_str - запрашиваемое количество строк
+	*	\param bytes_in_str - количество байт в строке
 	*	\param data - массив данных
-	*	\param data_read - количество принятых байт
-	*	\param str_count - количество принятых строк
+	*	\param str_read - количество принятых строк
 	*/	
-	bool readPacket(ViInt32 size, ViInt32 interval_read, BYTE* data, long& cur_data_read);
 	bool readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read);
 	/*
 	*	\brief Выделение памяти
@@ -259,23 +258,18 @@ public:
 	*	\return Список данных записанных в регистры
 	*/	
 	ParamStruct getKPRMParams();
-	void receive_data_handler();
-
 	/*
-	*	\brief Установка параметров чтения кадров
-	*	\param needFrames - ожидаемое количество кадров
-	*	\param needFrames - размер кадра в байтах
-	*	\param needFrames - время создания кадра
+	*	\brief Установка времени ожидания кадра при чтении
+	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
-	void setReadOptions(int needFrames, int frameSize, int frameTime);
+	void setFrameWaitTime(int frameTime);
 private:
+	///Текущий номер строки
 	unsigned int cur_str_num;
+	///Флаг прекращения операции чтения данных
 	bool read_interrupt;
+	///Время ожидания даннных кадра
 	int frame_time;
-	int frame_size;
-	int need_frames;
-	int cur_read_frame;
-	boost::shared_array<BYTE> basic_frames_data;
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
