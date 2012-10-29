@@ -44,14 +44,14 @@ signals:
 	 */
 	void toLog(QString message);
 	void toLogList(QVariantList message_list);
-	void gotSmthng(int chan, int subaddr, QString&);
+	void gotSmthng(QVariantList msgs, QString&);
 private:
 	Mko_Monitor& mko_monitor;
 public slots:
-	void gotSmthngSlot(int chan, int subaddr)
+	void gotSmthngSlot(QVariantList msgs)
 	{
 		QString tmp = "";
-		emit gotSmthng(chan, subaddr, tmp);
+		emit gotSmthng(msgs, tmp);
 		if(!tmp.isEmpty())
 			emit toLog(tmp);
 	}

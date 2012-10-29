@@ -1,22 +1,22 @@
 #include "application.h"
 #include "Counters.hpp"
 
-void MApplication::ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)())
+void MApplication::ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(), bool check_names)
 {
-	QList<std::shared_ptr<Counter> > tmp_map = FormCountersList<Counter>(counters_names);
+	QList<std::shared_ptr<Counter> > tmp_map = FormCountersList<Counter>(counters_names, check_names);
 	//Для каждого счетчика выполняем функцию
 	std::for_each(tmp_map.begin(), tmp_map.end(), std::bind(func, std::placeholders::_1));
 }
 
-void MApplication::ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg)
+void MApplication::ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg, bool check_names)
 {
-	QList<std::shared_ptr<Counter> > tmp_map = FormCountersList<Counter>(counters_names);
+	QList<std::shared_ptr<Counter> > tmp_map = FormCountersList<Counter>(counters_names, check_names);
 	//Для каждого счетчика выполняем функцию
 	std::for_each(tmp_map.begin(), tmp_map.end(), std::bind(func, std::placeholders::_1, msg));
 }
 
 template<class T>
-QList<std::shared_ptr<T> > MApplication::FormCountersList(const QVariantList& counters_names)
+QList<std::shared_ptr<T> > MApplication::FormCountersList(const QVariantList& counters_names, bool check_names)
 {
 	QList<std::shared_ptr<T> > tmp_map;
 	
@@ -25,7 +25,7 @@ QList<std::shared_ptr<T> > MApplication::FormCountersList(const QVariantList& co
 		//Копирование указателей на указанные счетчики во временный список
 		for(auto itr = counters_names.begin(); itr != counters_names.end(); ++itr)
 		{
-			if(narabs.find(itr->toString()) == narabs.end())
+			if(check_names && (narabs.find(itr->toString()) == narabs.end()))
 				throw std::exception(QString("Не найден счетчик %1").arg(itr->toString()).toLocal8Bit());
 
 			auto cntr_itr = m_counters.find(itr->toString());
@@ -59,7 +59,7 @@ QList<std::shared_ptr<T> > MApplication::FormCountersList(const QVariantList& co
  */
 int MApplication::PUSK_NARABOTKI_impl(QVariantList IMYA1)
 {
-	ApplyCounterFunction(IMYA1, &Counter::start, "мин");
+	ApplyCounterFunction(IMYA1, &Counter::start, "мин", true);
 	return SUCCESS;
 }
 /**

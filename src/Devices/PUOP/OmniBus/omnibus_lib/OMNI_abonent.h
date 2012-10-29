@@ -7,6 +7,7 @@
 
 #include <vector>
 #include <map>
+#include <algorithm>
 #pragma warning (pop)
 
 #include "defines.h"
@@ -87,7 +88,7 @@ public:
 	int get_next_wait_time()
 	{
 		auto res = std::find_if(blocking_listeners.begin(), blocking_listeners.end(), [](const LISTENERS_LIST::value_type& val){return val->isBlocker();});
-		return res == blocking_listeners.end() ? 3000 : (*res)->getTimeout();//todo убрать в настройки 3000
+		return res == blocking_listeners.end() ? 0 : (*res)->getTimeout();//todo убрать в настройки 3000
 	};
 
 	bool send_data(int sub_addr, int word_count, unsigned short* WORDS);
@@ -97,10 +98,16 @@ public:
 	
 	void FormListenersData(bool timed_out, Listener::SAVER& sav)
 	{
+		std::for_each(blocking_listeners.begin(), blocking_listeners.end(), 
+			[&timed_out, &sav](LISTENERS_LIST::value_type& val)
+		{
+			return val->Commit(timed_out, sav);
+		});
+		
 		blocking_listeners.erase(
-			std::remove_if(blocking_listeners.begin(), blocking_listeners.end(), [&timed_out, &sav](LISTENERS_LIST::value_type& val)
+			std::remove_if(blocking_listeners.begin(), blocking_listeners.end(), [](LISTENERS_LIST::value_type& val)
 			{
-				return val->Commit(timed_out, sav);
+				return !val->isBlocker();
 			}), 
 			blocking_listeners.end());
 	}

@@ -60,34 +60,36 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(VM_OFF_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка выключения ВМ"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
-void OMNIBUSModule::dataReceivedSlot(int chan, int subaddr, QString& err_msg)
+void OMNIBUSModule::dataReceivedSlot(QVariantList msgs, QString& err_msg)
 {
-	OMNI_Abonent* abonent = getDefaultAbonent(static_cast<CHANNELS>(chan));
-	if(!abonent)
-		return;
-
-	try
+	for(QVariantList::ConstIterator itr = msgs.begin(); itr != msgs.end(); ++itr)
 	{
-		for(int i = 0; i < 2; ++i)
+		OMNI_Abonent* abonent = getDefaultAbonent(static_cast<CHANNELS>(itr->toInt()));
+		if(!abonent)
+			return;
+		++itr;
+		try
 		{
-			if(abonent->has_listeners(subaddr) && abonent->read_data(subaddr))
-				break;
-			Sleep(100);
+			for(int i = 0; i < 2; ++i)
+			{
+				if(abonent->has_listeners(itr->toInt()) && abonent->read_data(itr->toInt()))
+					break;
+				Sleep(100);
+			}
+		}
+		catch(std::exception& err)
+		{
+			SSignalClass::Instance().toProtocol(err.what());
+		}
+		catch(...)
+		{
+			SSignalClass::Instance().toProtocol("Неизвестная ошибка в обработчике сигнала от монитора");
 		}
 	}
-	catch(std::exception& err)
-	{
-		SSignalClass::Instance().toProtocol(err.what());
-	}
-	catch(...)
-	{
-		SSignalClass::Instance().toProtocol("Неизвестная ошибка в обработчике сигнала от монитора");
-	}
-
-	SetEvent(dataReceivedMutex);
+	//SetEvent(dataReceivedMutex);
 }
 
-OMNIBUSModule::OMNIBUSModule(): dataReceivedMutex(CreateEvent(0,true, false, NULL)), tmp_cwd(-1)
+OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1)
 {
 	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
@@ -431,27 +433,21 @@ bool OMNIBUSModule::hasTPOConnected(CHANNELS chan) const
 
 bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 {
-	DWORD result;
 	LARGE_INTEGER cur, freq;
 	QueryPerformanceFrequency(&freq);
 
-	while(true)
+	QEventLoop loop;
+
+	while(!loop.processEvents())
 	{
-		result = MsgWaitForMultipleObjectsEx(1, &dataReceivedMutex, wait_time, QS_ALLINPUT,0);
+		//result = MsgWaitForMultipleObjects(1, &dataReceivedMutex, false, wait_time, QS_ALLEVENTS);
+		loop.wakeUp();
 		QueryPerformanceCounter(&cur);
 		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
-		{
-			result = WAIT_TIMEOUT;
-			break;
-		}
-
-		if ((result == WAIT_TIMEOUT) || (result == WAIT_OBJECT_0))
-			break;
-		QApplication::processEvents();
+			return true;
 	}
-	ResetEvent(dataReceivedMutex);
 
-	return (result == WAIT_TIMEOUT);
+	return false;
 }
 
 bool OMNIBUSModule::TransferCommand(boost::shared_ptr<BaseSender> sender, boost::shared_ptr<BaseSaver> sav, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[])
@@ -478,9 +474,12 @@ void OMNIBUSModule::Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> s
 	{
 		LARGE_INTEGER st;
 		QueryPerformanceCounter(&st);
-
+		bool f = false;
 		while(abonent->hasBlockingListeners())//Ждем пока не кончатся блокирующие listeners. Не зациклится, потому что сработает таймаут
-			abonent->FormListenersData(wait_event(abonent->get_next_wait_time(), st), *sav);//кидает исключение если что не так
+		{
+			abonent->FormListenersData(f, *sav);//кидает исключение если что не так
+			f = wait_event(abonent->get_next_wait_time(), st);
+		}
 	}
 	catch(...)
 	{

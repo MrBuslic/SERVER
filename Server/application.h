@@ -343,10 +343,10 @@ private:
 	bool check_map(styk_map& _map, int _ETALON);
 	void initial_state_test();
 	
-	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)());
-	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg);
+	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(), bool check_name = false);
+	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg, bool check_name = false);
 	template<class T>
-	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names);
+	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 public slots:
 	bool is_alive()
 	{

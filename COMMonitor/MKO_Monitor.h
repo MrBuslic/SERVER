@@ -16,8 +16,8 @@ private:
 		omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 		omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
 		omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
-		connect(&signal_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-		signal_timer.start(200);
+		//connect(&signal_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+		//signal_timer.start(200);
 	}
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
@@ -63,12 +63,13 @@ private:
 	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
 	void read_chan(CHANNELS chan);
 	static const int msgs_in_row = 4;
+	QVariantList msgs;
 protected:
 	void run();
 signals:
 	void toLog(QString msg);
 	void toLogList(QVariantList message_list);
-	void gotSmthng(int chan, int subaddr);
+	void gotSmthng(QVariantList msgs);
 public slots:
 	void timer_timeout();
 

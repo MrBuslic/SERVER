@@ -76,10 +76,10 @@ private:
 	int tmp_cwd;
 	CBK_DIRECTIVE directives;
 	commonLib::MonAppl monitor;
-	HANDLE dataReceivedMutex;
+	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 public slots:
-	void dataReceivedSlot(int chan, int subaddr,QString& err_msg);
+	void dataReceivedSlot(QVariantList msgs,QString& err_msg);
 public:
 	enum PORTS
 	{
