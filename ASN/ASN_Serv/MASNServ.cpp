@@ -48,6 +48,9 @@ int MASNServ::Run(const char* scenario)
 	if(asn_init(codec->fromUnicode("C:/Program Files/Cometa/СПО МКПА для БКУПИ/ASN").data(), const_cast<char*>(scenario), &test))
 		throw std::exception("Ошибка инициализации библиотеки asnlibDLL");
 	
+	OMNIBUSModule& omni = SOMNIBUSModule::Instance();
+	omni.addDefaultAbonent();
+
 	isWorking = isOn = true;
 	cmds.clear();
 
