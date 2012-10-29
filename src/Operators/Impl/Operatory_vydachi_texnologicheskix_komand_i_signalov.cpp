@@ -414,17 +414,9 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
           chanMask |= 1 << data.m_iMFSK_ch2_P;
       };
 
-      //chanMask <<= 1; // в маске для МФСК последний бит должен быть нулевым - каналы сдвинуты на 1
-
-
-
 	
 	if (!MFSKdev->PulseChannelsAsync(chanMask, 240))
         LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
-
-	//if (!MFSKdev->SetChannels(chanMask, true))
-//        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
-
 
 	int sleepDelay = 5;
       Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
@@ -440,12 +432,9 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 
       if (SUCCESS != VYDAT_TPO_KOM(data.m_iReply_KS, QVariantList()))
         LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
-	//if (!MFSKdev->SetChannels(chanMask, false))
-//        LOG_AND_RETURN("Выдать_КУ_С: Ошибки снятия команды", DRIVER_ERROR);
-
 	toLog(QString("time mko %1").arg(mko_msec));
 
-      QVariantList reply = QueryMKOBuf();
+    QVariantList reply = QueryMKOBuf();
 
 	if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
 	    LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);

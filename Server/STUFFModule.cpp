@@ -14,8 +14,8 @@ STUFFModule::STUFFModule()
 	AddDevice<OSCSTUFFModuleDevice>("БКОИ", "1");
 	AddDevice<OSCSTUFFModuleDevice>("СМ", "1");
 	AddDevice<MDSSTUFFModuleDevice>("ОНА", "1");
-	AddDevice<MT8STUFFModuleDevice>("Термодатчики", "1");
-	AddDevice<MT8STUFFModuleDevice>("Нагреватели", "1");
+	AddDevice<MT8K4LSTUFFModuleDevice>("Термодатчики", "1");
+	AddDevice<MT8K4LSTUFFModuleDevice>("Нагреватели", "1");
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)

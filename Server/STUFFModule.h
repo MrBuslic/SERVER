@@ -2,7 +2,7 @@
 
 #include "MFSKModule.h"
 #include "MDSModule.h"
-#include "MT8Module.h"
+#include "MT8K4LModule.h"
 #include "OSC5Module.h"
 
 class STUFF_Err : public std::exception
@@ -62,10 +62,10 @@ public:
 	}
 };
 
-class MT8STUFFModuleDevice : public STUFFModuleDevice
+class MT8K4LSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
-	MT8STUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
+	MT8K4LSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
 		wanted_list.insert("МТ8-4Л", boost::shared_ptr<HWDevice>());
@@ -133,10 +133,10 @@ public:
 		switchDevice(dev_name);
 		return (**this)->wanted_device<OSC5ModuleDevice>("ОСЦ5").get();
 	}
-	MT8ModuleDevice* getMT8(const QString& dev_name)
+	MT8K4LModuleDevice* getMT8K4L(const QString& dev_name)
 	{
 		switchDevice(dev_name);
-		return (**this)->wanted_device<MT8ModuleDevice>("МТ8-4Л").get();
+		return (**this)->wanted_device<MT8K4LModuleDevice>("МТ8-4Л").get();
 	}
 	MDSModuleDevice* getMDS(const QString& dev_name)
 	{

@@ -65,7 +65,7 @@ enum ERROR_CODES
 #include "MBASEModule.h"
 #include "MDSModule.h"
 #include "MN8Module.h"
-#include "MT8Module.h"
+#include "MT8K4LModule.h"
 #include "MN3Module.h"
 #include "MFSKModule.h"
 #include "RS422Module.h"

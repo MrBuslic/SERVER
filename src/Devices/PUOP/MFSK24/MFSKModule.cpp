@@ -186,7 +186,7 @@ bool MFSKModuleDevice::PulseChannelsAsync(int channelMask, int time) //кана�
 	return true;
 }
 
-bool MFSKModuleDevice::SetChannels(int channelMask, bool on) //каналы нумеруются с 1
+bool MFSKModuleDevice::SetChannels(int channelMask) //каналы нумеруются с 1
 {
 	ViInt16 channelBuf[24];
 	ZeroMemory(channelBuf, sizeof(channelBuf));
@@ -196,7 +196,7 @@ bool MFSKModuleDevice::SetChannels(int channelMask, bool on) //каналы ну
 			channelBuf[i] = 1;
 	}
 	
-	stat = unmfsk24_manual_group_cmd (handler, on?1:0, channelBuf);
+	stat = unmfsk24_manual_group_cmd (handler, 1, channelBuf);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка замыкания группы каналов", stat);
 	return true;

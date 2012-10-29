@@ -119,39 +119,39 @@ public:
 	 *	\return длина строки.
 	 */
 	int configPSP(int mask_len, int feedback, int inv_state, int sync_state);
-	/*
+	/**
 	*	\brief Выставление порогов
 	*	\param sync_lvl - порог синхронизации
 	*	\param adjust_lvl_start - порог подстройки начальный
 	*	\param adjust_lvl_str - порог подстройки строковый
 	*/
 	void configLevels(int sync_lvl, int adjust_lvl_start, int adjust_lvl_str);
-	/*
+	/**
 	*	\brief Запуск приема данных
 	*/
 	void start();
-	/*
+	/**
 	*	\brief Останов приема данных
 	*/
 	void stop();
 	///Режимы чтения данных
 	enum modes {BLOCK = 0, CYCLE};
-	/*
+	/**
 	*	\brief Задание режима чтения данных
 	*	\param mode - режим
 	*	\param size - размер блока(для блочного / пакета (для непрерывного) режима) в байтах
 	*/
 	void setWorkMode(int mode, int size);
-	/*
+	/**
 	*	\brief Сброс в состояние по умолчанию
 	*/
 	void reset();
-	/*
+	/**
 	*	\brief Запрос готовности данных
 	*	\param need_data - требуемое количество принятых данных
 	*/	
 	bool readyData(int need_data);
-	/*
+	/**
 	*	\brief Чтение данных принятых в блочном режиме
 	*	\param size - размер приемного буфера
 	*	\param start_str - индекс первой строки
@@ -160,7 +160,7 @@ public:
 	*	\param mask - массив маски
 	*/	
 	void readStrBlock(const int& size, int start_str, int str_count, BYTE* data, BYTE* mask);
-	/*
+	/**
 	*	\brief Чтение очередного принятого пакета данных
 	*	\param need_str - запрашиваемое количество строк
 	*	\param bytes_in_str - количество байт в строке
@@ -168,12 +168,12 @@ public:
 	*	\param str_read - количество принятых строк
 	*/	
 	bool readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read);
-	/*
+	/**
 	*	\brief Выделение памяти
 	*	\param bytes - размер памяти в байтах
 	*/	
 	void allocMemory(long bytes);
-	/*
+	/**
 	*	\brief Преобразование последовательности принятых данных в упорядоченный массив кадров
 	*	Формат массива массив[номер кадра][номер строки][номер байта] = значение байта
 	*	\param size - размер приемного буфера
@@ -184,7 +184,7 @@ public:
 	*	\param msg - список ообщений об ошибках
 	*/
 	void convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg);
-	/*
+	/**
 	*	\brief Возвращает количество принятых кадров
 	*	\return Количество принятых кадров
 	*/	
@@ -192,19 +192,19 @@ public:
 	{
 		return receive_frames_count;
 	}
-	/*
+	/**
 	*	\brief Выставляет флаг успешности преобразования принятой последовательности данных в массив кадров
 	*/	
 	void read_is_successful()
 	{
 		success_convert = true;
 	}
-	/*
+	/**
 	*	\brief Возвращает массив принятых кадров
 	*	\return Массив принятых кадров
 	*/	
 	vectx3 getReceiveFrames();
-	/*
+	/**
 	*	\brief Формирование массива для контроля кадровых квитанций КПИ и СЧЗК
 	*	\param frame - номер кадра
 	*	\param str - номер строки
@@ -214,22 +214,22 @@ public:
 	*	\param local_array - массив формируемых слов
 	*/	
 	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
-	/*
+	/**
 	*	\brief Чтение эталонов для ШИ
 	*	\param name - имя массива эталона
 	*/
 	QList<BYTE> readShiEtalons(QString name);
-	/*
+	/**
 	*	\brief Возвращает параметры текущего режима работы
 	*	\return Параметры текущего режима работы
 	*/	
 	const QList<int>& Get_PAR_REZH();
-	/*
+	/**
 	*	\brief Устанавливает режим работы
 	*	\param _mode - режим работы
 	*/	
     void set_mode(QString _mode);
-	/*
+	/**
 	*	\brief Возвращает текущий режим работы
 	*	\return Режим работы
 	*/	
@@ -237,12 +237,12 @@ public:
     {
         return mode;
     }
-	/*
+	/**
 	*	\brief Возвращает список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
 	*	\return Список данных записанных в регистры
 	*/	
 	ParamStruct getKPRMParams();
-	/*
+	/**
 	*	\brief Установка времени ожидания кадра при чтении
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
@@ -264,7 +264,7 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	/*
+	/**
 	*	\brief Формирование упорядоченного массива кадров(рекурсивно)
 	*	Формат массива массив[номер кадра][номер строки][номер байта] = значение байта
 	*	\param size - размер приемного буфера
@@ -280,7 +280,7 @@ private:
 	vectx3 receive_frames;
 	///Флаг успешности преобразования принятой последовательности данных в массив кадров
 	bool success_convert;
-	///Вспомогательный буфер
+	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 	///Текущий режим работы
     static QString mode;
@@ -323,7 +323,7 @@ private:
 public:
 	///Обновление списка устройств
 	void RenewDevices();
-	/*
+	/**
 	*	\brief Возвращает строковое имя модуля
 	*	\return Строковое имя модуля
 	*/
@@ -331,15 +331,15 @@ public:
 	{
 		return QString("МКПРМ");
 	}
-	/*
+	/**
 	*	\brief Самоконтроль
 	*	\param device - имя устройства
 	*	\return Флаг успешности самоконтроля
 	*/
 	bool selfTest(const QString& device);
-	/*
-	*	\brief Возвращает код носителя
-	**	\return код носителя
+	/**
+	*	\brief Код модели из драйвера
+	*	\return Код модели
 	*/
 	static int getModelCode();
 private:

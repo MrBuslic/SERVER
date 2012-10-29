@@ -81,6 +81,7 @@ private:
 	void format_message(const char* msg, int err_code);
 
 private:
+	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 
 	friend class MDSModule;
@@ -92,7 +93,7 @@ public:
 
 /**
 *	\class MDSModule
-*	\brief Класс модуля устройств МДС
+*	\brief Класс модуля устройств МДС32
 */
 class MDSModule : public Dereferencer<MDSModuleDevice>
 {

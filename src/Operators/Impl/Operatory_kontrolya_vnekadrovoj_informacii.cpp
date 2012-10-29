@@ -2073,7 +2073,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 {
 	bool res = true;
 	STD_VYX.clear();
-	MT8ModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8("Термодатчики");
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики");
 	ViReal64* tmp_data = mt8_handler->GetData();
 	for (int i = 0; i<6; ++i)
 	{
@@ -2093,7 +2093,7 @@ int MApplication::KONTROL_NAGREVATELEJ_impl(int SNAG_NIZH, int SNAG_VERX, QVaria
 {
 	bool res = true;
 	SNAG_VYX.clear();
-	MT8ModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8("Нагреватели");
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Нагреватели");
 	ViReal64* tmp_data = mt8_handler->GetData();
 	for (int i = 0; i<2; ++i)
 	{
