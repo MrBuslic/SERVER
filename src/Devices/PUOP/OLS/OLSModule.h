@@ -15,17 +15,38 @@ enum OLS_PARTS
 	GENERATOR = 2
 };
 
+/**
+*	\class OLS_Err
+*	\brief Класс описывающий ошибки ОЛС
+*/
 class OLS_Err : public std::exception
 {
 public:
-
+	/**
+	*	\brief Конструктор класса OLS_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	OLS_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
+/**
+*	\class Chan_group
+*	\brief Класс, позволяющий работать с группой каналов ОЛС
+*	Класс позволяет задавать значения отдельных каналов или маски каналов, учитывая положительную/отрицательную логику.
+*	Возвращает массивы данных и масок в формате дрйвера ОЛС
+*/
 class Chan_group : boost::noncopyable
 {
 public:
+	/**
+	*	\brief Конструктор класса Chan_group
+	*	\param _start_chan - номер первого канала в группе
+	*	\param _start_chan - номер последнего канала в группе
+	*	\param _pos - признак положительно/отрицательной логики
+	*/
 	Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos);
 	/*!
 	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход список каналов
@@ -126,14 +147,31 @@ private:
 	int cur_periods;
 };
 
-
+/**
+*	\class OLSModuleDevice
+*	\brief Класс устройств ОЛС
+*/
 class OLSModuleDevice : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса OLSModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	OLSModuleDevice(ViRsrc _addr);
+	///Деструктор класса OLSModuleDevice
 	~OLSModuleDevice();
-
+	/**
+	*	\brief Чтение данных с запуском
+	*	\param count - число периодов
+	*	\param tmp_arr - массив данных для приема
+	*/
 	void read_channels(int count, VERY_LONG* tmp_arr);
+	/**
+	*	\brief Чтение данных без запуска
+	*	\param count - число периодов
+	*	\return Массив принятых данных
+	*/
 	DWORD* read_data(int count);
 	void set_channels(const Chan_group& chan_group, bool mask_flag=false);
 	void set_channel(int _chan, int _value);

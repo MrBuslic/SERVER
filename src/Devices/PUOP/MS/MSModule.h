@@ -4,14 +4,27 @@
 #include "hwmodule.h"
 #include <QObject>
 
-
+/**
+*	\class MN8_Err
+*	\brief Класс описывающий ошибки МН8И
+*/
 class MS_Err : public std::exception
 {
 public:
+	/**
+	*	\brief Конструктор класса MS_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	MS_Err(const char* msg, int err_code = -1) : std::exception(msg), code(err_code){}
+	///Код ошибки
 	int code;
 };
 
+/**
+*	\class MSModuleDevice
+*	\brief Класс устройств МС
+*/
 class MSModuleDevice : public HWMezonine
 {
 public:
@@ -29,18 +42,46 @@ public:
 		SLOPE_UP = 0,  // TODO: confirm
 		SLOPE_DOWN = 1 // TODO: confirm
 	};
-
+	/**
+	*	\brief Конструктор класса MSModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
 	{
 		init();
 	}
+	///Деструктор класса MSModuleDevice
 	~MSModuleDevice()
 	{
 		deinit();
 	}
+	/**
+	*	\brief Инициализация устройства
+	*	\detail Инициализация и деинициализация производятся при тестах ЦБК через ТПО ВК, 
+	*	т.к. носители мезонинов не поддерживают одновременные сеансы
+	*/
 	void init();
+	/**
+	*	\brief Деинициализация устройства
+	*	\detail Инициализация и деинициализация производятся при тестах ЦБК через ТПО ВК, 
+	*	т.к. носители мезонинов не поддерживают одновременные сеансы
+	*/
 	void deinit();
+	/**
+	*	\brief Установка связи с носителем
+	*	\param handle - сеанс связи с носителем
+	*	\param _base_name - имя носителя
+	*/
 	void set_host(ViSession handle, QString _base_name);
+	/**
+	 *  \brief Выдача сообщения об ошибке
+	 *  
+	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	 * к исходному сообщению msg
+	 *  
+	 *  \param msg - исходное сообщение
+	 *  \param err_code - код ошибки
+	 */
 	void format_message(const char* msg, int err_code);
 	
 	void allow_input(bool allowFlag);
@@ -58,6 +99,7 @@ public:
 	//void setMeasurementReady();
 
 private:
+	///Статус последней операции с драйвером
 	ViStatus stat;
 
 	HANDLE hWaitSignal;
@@ -66,29 +108,57 @@ private:
 
 	// максимальное время ожидания результата измерения
 	static const int measurement_timeout = 1500; //INFINITE
+	///Размер строки для самотестирования
 	static const int max_buf_size = 255;
 	friend class MSModule;
 
 };
 
+
+/**
+*	\class MSModule
+*	\brief Класс модуля устройств МС
+*/
 class MSModule : public Dereferencer<MSModuleDevice>
 {
 private:
+	///Конструктор класса MSModule
 	MSModule();
 
 	friend struct Loki::CreateUsingNew<MSModule>;
 	friend class MBASEModule;
-
+	/**
+	 *  \brief Выдача сообщения об ошибке
+	 *  
+	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	 * к исходному сообщению msg
+	 *  
+	 *  \param msg - исходное сообщение
+	 *  \param err_code - код ошибки
+	 */
 	void format_message(const char* msg, int err_code);
 
 public:
+	/**
+	*	\brief Код модели из драйвера
+	*	\return Код модели
+	*/
 	static int getModelCode();
+	///Обновление списка устройств
 	void RenewDevices();
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix() 
 	{
 		return "МС";
 	}
-
+	/**
+	*	\brief Самотестирование
+	*  
+	*	\param device - имя устройства
+	*/
 	bool selfTest(const QString& device);
 };
 
