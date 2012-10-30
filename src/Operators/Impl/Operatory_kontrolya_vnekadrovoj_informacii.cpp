@@ -1150,12 +1150,11 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
 	QList<QString> chans;
-	//chans << "ВП1" << "ВП2" << "ВП3" << "ВП4"; // TODO: hedger: проверить, почему не работает с ВП
-	chans << "ГТ1" << "ГТ2" << "ГТ3" << "ГТ4";
+	chans << "ВП1" << "ВП2" << "ВП3" << "ВП4";
 
 	bool cbkAtLeastOneVMOn = false;
 	for (auto it = chans.begin(); it!= chans.end(); ++it)
-		cbkAtLeastOneVMOn |= tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
+		cbkAtLeastOneVMOn |= !tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
 
 	if (!cbkAtLeastOneVMOn)
 		LOG_AND_RETURN("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
@@ -1243,11 +1242,10 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
 	QList<QString> chans;
-	//chans << "ВП1" << "ВП2" << "ВП3" << "ВП4"; // TODO: hedger: проверить, почему не работает с ВП
-	chans << "ГТ1" << "ГТ2" << "ГТ3" << "ГТ4";
+	chans << "ВП1" << "ВП2" << "ВП3" << "ВП4";
 	bool cbkAtLeastOneVMOn = false;
 	for (auto it = chans.begin(); it!= chans.end(); ++it)
-		cbkAtLeastOneVMOn |= tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
+		cbkAtLeastOneVMOn |= !tele.test((*getModuleReference<CBKModule>())->get_Chan(*it));
 
 	if (!cbkAtLeastOneVMOn)
 		LOG_AND_RETURN("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
