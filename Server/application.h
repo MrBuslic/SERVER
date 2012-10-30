@@ -82,6 +82,7 @@ enum ERROR_CODES
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 #include "NRPZModule.h"
+#include "Test_1003.h"
 
 #include "tpo_imit.h"
 
