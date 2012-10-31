@@ -5,13 +5,6 @@
 #include "MT8K4LModule.h"
 #include "OSC5Module.h"
 
-class STUFF_Err : public std::exception
-{
-public:
-	STUFF_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
-	int code;
-};
-
 enum stuffChannels
 {
 	RBSH_CHAN = 1
@@ -36,25 +29,48 @@ enum NagrChannels
 
 };
 
+/**
+*	\class STUFFModuleDevice
+*	\brief Класс сущностей,  для которых нецелесообразно выделять целый модуль
+*/
 class STUFFModuleDevice : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса STUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
 	STUFFModuleDevice(char* addr)
 	{
 		wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
 	}
+	///Группа каналов для управления МВКУ ЛКА5
 	static const int MVKU_Group = (1<<17) | (1<<18) | (1<<19) | (1<<20);
+	///Маска выдачи
 	static const int work_mask    = 0xAAA;
+	///Маска контроля
 	static const int control_mask = 0x555;
+	/**
+	*	\brief Получение указателя на устройство МФСК24, соответствующее описываемой сущности
+	*	\return Указатель на устройство МФСК24
+	*/
 	boost::shared_ptr<MFSKModuleDevice> mfsk()
 	{
 		return wanted_device<MFSKModuleDevice>("МФСК24");
 	}
 };
 
+/**
+*	\class ADSSTUFFModuleDevice
+*	\brief Класс для простановки номеров АДС
+*/
 class ADSSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса ADSSTUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
 	ADSSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
@@ -62,9 +78,17 @@ public:
 	}
 };
 
+/**
+*	\class MT8K4LSTUFFModuleDevice
+*	\brief Класс для простановки зависимостей МТ8-4л (нагреватели и термодатчики ОНА АФС)
+*/
 class MT8K4LSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса MT8K4LSTUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
 	MT8K4LSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
@@ -72,9 +96,17 @@ public:
 	}
 };
 
+/**
+*	\class MDSSTUFFModuleDevice
+*	\brief Класс для простановки зависимостей МДС32 (ОНА АФС)
+*/
 class MDSSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса MDSSTUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
 	MDSSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
@@ -82,10 +114,17 @@ public:
 	}
 };
 
-
+/**
+*	\class OSCSTUFFModuleDevice
+*	\brief Класс для простановки зависимостей ОСЦ5 (секунлные метки или БКОИ)
+*/
 class OSCSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса OSCSTUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
 	OSCSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
@@ -93,9 +132,17 @@ public:
 	}
 };
 
+/**
+*	\class GSCHSTUFFModuleDevice
+*	\brief Класс для простановки зависимости ОЛС на ГСЧ
+*/
 class GSCHSTUFFModuleDevice : public STUFFModuleDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса GSCHSTUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
 	GSCHSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 	{
 		wanted_list.clear();
@@ -103,46 +150,104 @@ public:
 	}
 };
 
-class LKASTUFFModuleDevice : public STUFFModuleDevice
-{
-public:
-	LKASTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr) {}
-};
 
+/**
+*	\class STUFFModule
+*	\brief Класс модуля для простановки зависимостей
+*/
 class STUFFModule : public Dereferencer<STUFFModuleDevice>
 {
 private:
+	///Конструктор класса STUFFModule
 	STUFFModule();
 	friend struct Loki::CreateUsingNew<STUFFModule>;
 public:
+	///Обновление списка устройств (заглушка для сохранения интерфейса)
 	void RenewDevices(){}
+	/**
+	*	\brief Создание зависимости
+	*	\param dep_name - имя зависимого модуля
+	*	\param dev_name - имя устройства в модуле для проставления зависимости
+	*	\param _dev - указатель на зависимое устройство
+	*
+	*	\return Ссылка на текущий модуль
+	*/
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev); 
+	/**
+	*	\brief Самотестирование
+	*  
+	*	\param device - имя устройства
+	*/
 	bool selfTest(const QString& device);
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "прочее";
 	}
+	/**
+	*	\brief Включить режим РБШ
+	*	\return Признак успешности операции
+	*/
 	bool rbsh_on();
+	/**
+	*	\brief Выключить режим РБШ
+	*	\return Признак успешности операции
+	*/
 	bool rbsh_off();
-
+	/**
+	*	\brief Подключение МВКУ
+	*	\param mask - маска подключаемых каналов
+	*	\return Признак успешности операции
+	*/
 	bool MVKU_UKP_On(int mask);
+	/**
+	*	\brief Отключение МВКУ
+	*	\return Признак успешности операции
+	*/
 	bool MVKU_UKP_Off();
+	/**
+	*	\brief Опрос МВКУ
+	*	\return true, если хотя бы один канал подключен
+	*/
 	bool MVKU_Poll();
+	/**
+	*	\brief Получение указателя на устройство ОСЦ5, связанное с одним из устройств, входящих в состав данного модуля
+	*	\param dev_name - имя зависимого устройства
+	*	\return Указатель на OSC5ModuleDevice
+	*/
 	OSC5ModuleDevice* getOSC(const QString& dev_name)
 	{
 		switchDevice(dev_name);
 		return (**this)->wanted_device<OSC5ModuleDevice>("ОСЦ5").get();
 	}
+	/**
+	*	\brief Получение указателя на устройство МТ8-4Л, связанное с одним из устройств, входящих в состав данного модуля
+	*	\param dev_name - имя зависимого устройства
+	*	\return Указатель на MT8K4LModuleDevice
+	*/
 	MT8K4LModuleDevice* getMT8K4L(const QString& dev_name)
 	{
 		switchDevice(dev_name);
 		return (**this)->wanted_device<MT8K4LModuleDevice>("МТ8-4Л").get();
 	}
+	/**
+	*	\brief Получение указателя на устройство МДС32, связанное с одним из устройств, входящих в состав данного модуля
+	*	\param dev_name - имя зависимого устройства
+	*	\return Указатель на MDSModuleDevice
+	*/
 	MDSModuleDevice* getMDS(const QString& dev_name)
 	{
 		switchDevice(dev_name);
 		return (**this)->wanted_device<MDSModuleDevice>("МДС32").get();
 	}
+	/**
+	*	\brief Получение указателя на устройство МФСК24, связанное с одним из устройств, входящих в состав данного модуля
+	*	\param dev_name - имя зависимого устройства
+	*	\return Указатель на MFSKModuleDevice
+	*/
 	MFSKModuleDevice* getMFSK(const QString& dev_name)
 	{
 		switchDevice(dev_name);

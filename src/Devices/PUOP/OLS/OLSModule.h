@@ -173,28 +173,86 @@ public:
 	*	\return Массив принятых данных
 	*/
 	DWORD* read_data(int count);
+	/**
+	*	\brief Выдача данных через ОЛС
+	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
+	*	\param mask_flag - признак использования общей маски для всех каналов, или указанной в Chan_group
+	*/	
 	void set_channels(const Chan_group& chan_group, bool mask_flag=false);
+	/**
+	*	\brief Установка сигнала на одном канале
+	*	\param _chan - номер канала
+	*	\param _value - состояние для установки
+	*/
 	void set_channel(int _chan, int _value);
+	/**
+	*	\brief Инициализация ОЛС для устройства КПРД
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
 	void kprd_init(float _freq);
+	/**
+	*	\brief Инициализация ОЛС для устройства КПРМ
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
 	void kprm_init(float _freq);
+	/**
+	*	\brief Инициализация ОЛС для устройства ГСЧ
+	*/
 	void gsch_init();
+	/**
+	*	\brief Инициализация ОЛС для устройства МБК02
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
 	void mbk02_init(float _freq);
+	/**
+	*	\brief Установка частоты выдачи данных через ОЛС
+	*	\param _freq - частота выдачи данных через ОЛС
+	*	\return Реально установленная частота
+	*/
 	float set_ols_freq(float _freq);
+	/**
+	*	\brief Получение частоты выдачи данных через ОЛС
+	*	\return Частота выдачи данных через ОЛС
+	*/
 	float get_ols_freq();
+	/**
+	*	\brief Установка общей маски каналов
+	*	\param _mask - общая маска каналов
+	*/
 	void set_mask(VERY_LONG _mask)
 	{
 		mask = _mask;
 	}
+	///Признак успешного окончания передачи данных
 	static bool sent;
+	///Признак успешного окончания приема данных
 	static bool received;
 private:
+	///Ожидание готовности устройства ОЛС к выдаче или приему данных
 	void wait_ready();
+	///Ожидание окончания передачи данных
 	void wait_sended();
+	///Ожидание окончания приема данных
 	void wait_received(int count);
+	///Общая маска каналов
 	VERY_LONG mask;
+	/**
+	 *  \brief Выдача сообщения об ошибке
+	 *  
+	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	 * к исходному сообщению msg
+	 *  
+	 *  \param msg - исходное сообщение
+	 *  \param err_code - код ошибки
+	 */
 	void format_message(const char* msg, int err_code) const;
+	/**
+	*	\brief Обертка обработчика 
+	*	\param stat - статус последней операции с драйвером
+	*/
 	void throw_error(int stat);
 	friend class OLSModule;
+	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 #ifdef TEST_ENV
 public:
@@ -206,15 +264,29 @@ public:
 
 };
 
+/**
+*	\class OLSModule
+*	\brief Класс модуля устройств ОЛС
+*/
 class OLSModule : public Dereferencer<OLSModuleDevice>
 {
 private:
+	///Конструктор класса OLSModule
 	OLSModule();
 	friend struct Loki::CreateUsingNew<OLSModule>;
-	OLSModuleDevice* cur_ols_device;
 public:
+	/**
+	*	\brief Самотестирование
+	*  
+	*	\param device - имя устройства
+	*/
 	bool selfTest(const QString& device);
+	///Обновление списка устройств
 	void RenewDevices();
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "ОЛС";

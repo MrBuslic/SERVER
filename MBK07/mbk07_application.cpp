@@ -2,6 +2,7 @@
 
 #include "windows.h"
 #include <QFile>
+#include <QSettings>
 #include <math.h>
 
 MBK07Appl::MBK07Appl(QObject *parent)
@@ -36,7 +37,8 @@ bool MBK07Appl::connect_kpa()
 {
 	try
 	{
-		_sock.connectToHost("192.168.0.100", 10001);
+		QSettings tmp_settings("Cometa", "СПО МКПА для БКУПИ");
+		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), 10001/*Порт указан в документации.*/);
 		if (!_sock.waitForConnected(3000))
 			throw std::exception(QString("Соединение с КПА не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
 
@@ -50,7 +52,7 @@ bool MBK07Appl::connect_kpa()
 		cur_mode = PI15;
 
 
-		_ag_sock.connectToHost("192.168.1.224", 5025);
+		_ag_sock.connectToHost(tmp_settings.value("IP_gen", "192.168.1.224").toString(), 5025/*Порт для команд формата SCPI. Указан в документации.*/);
 		if (!_ag_sock.waitForConnected(5000))
 			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
 		Sleep(200);

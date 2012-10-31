@@ -162,7 +162,7 @@ bool MApplication::connect_mbk07()
 	mbk07_obj = boost::shared_ptr<MBK07Lib::MBK07Appl>(new MBK07Lib::MBK07Appl);
 	QString con_str;
 	QString param_str;
-	param_str = m_config.GetString("IP_mbk07", "192.168.0.100");
+	param_str = m_config.GetString("IP_mbk07", "mkpa@mkpa:192.168.1.223/");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
 	int ask_code = 0;
@@ -198,7 +198,7 @@ bool MApplication::connect_to_monitor()
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 		QString con_str;
 		QString param_str;
-		param_str = m_config.GetString("IP_mon", "192.168.0.11");
+		param_str = m_config.GetString("IP_mon", "mkpa@mkpa:192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
 		while(!omni.Init(con_str))

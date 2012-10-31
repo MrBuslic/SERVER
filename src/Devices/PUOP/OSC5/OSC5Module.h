@@ -32,11 +32,13 @@ class OSC5ModuleDevice : public HWMezonine
 public:
 	/**
 	*	\brief Конструктор класса OSC5ModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
 	*/
 	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(_addr), path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini")
 	{
 		init();
 	}
+	///Деструктор класса OSC5ModuleDevice
 	~OSC5ModuleDevice()
 	{
 		deinit();
@@ -55,9 +57,6 @@ public:
 	 *	\param _base_name - имя носителя
 	 */ 
 	void set_host(ViSession handle, QString _base_name);
-	/**
-	 *  \brief задает номер носителя в мезонине
-	 */
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
@@ -233,6 +232,7 @@ private:
 	friend struct Loki::CreateUsingNew<OSC5Module>;
 	
 public:
+	///Обновление списка устройств
 	void RenewDevices();
 	/*
 	*	\brief Возвращает код носителя

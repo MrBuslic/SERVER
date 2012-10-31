@@ -10,11 +10,19 @@ public:
 	int code;
 };
 
-///Класс устройств ФОИ
+/**
+*	\class MFSKModuleDevice
+*	\brief Класс устройств МФСК24
+*/
 class RFSWModuleDevice : public HWDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса RFSWModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
 	RFSWModuleDevice(ViRsrc _addr);
+	///Деструктор класса RFSWModuleDevice
 	~RFSWModuleDevice();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -34,9 +42,15 @@ private:
 	static const int max_buf_size = 256;
 };
 
+
+/**
+*	\class RFSWModule
+*	\brief Класс модуля устройств RFSW
+*/
 class RFSWModule : public Dereferencer<RFSWModuleDevice>
 {
 private:
+	///Конструктор класса RFSWModule
 	RFSWModule();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -50,6 +64,7 @@ private:
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<RFSWModule>;
 public:
+	///Обновление списка устройств
 	void RenewDevices();
 	/**
 	 *  \brief Самотестирование
@@ -57,6 +72,10 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "RFSW";
