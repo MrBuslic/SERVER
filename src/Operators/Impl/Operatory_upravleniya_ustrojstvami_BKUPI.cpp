@@ -356,8 +356,7 @@ int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПСП в МБК07", LOGIC_ERROR);
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 753 << ((PSP-1) % 2));
-	ok_list << QVariant(QVariantList() << 754 << ((PSP-1) / 2));
+	ok_list << QVariant(QVariantList() << 753 << (PSP-1));
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("Установка ПСП в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
