@@ -96,10 +96,13 @@ protected:
 class TEST1003Module : public Dereferencer<TEST1003ModuleDevice>
 {
 private:
-	TEST1003Module();
+	TEST1003Module()
+	{
+		RenewDevices();
+	}
 	friend struct Loki::CreateUsingNew<TEST1003Module>;
 public:
-	void RenewDevices(){}
+	void RenewDevices();
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{

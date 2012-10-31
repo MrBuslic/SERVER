@@ -148,3 +148,26 @@ void TEST1003ModuleDevice::Reset()
 		format_message("Ошибка сброса ТЕСТ-1003 (%s)", err);
 }
 
+bool TEST1003Module::selfTest(const QString& device)
+{
+	bool test_res = false;
+	try
+	{
+		test_res = (**this)->SelfTest(err_msg);
+		if (test_res)
+			err_msg = "ТЕСТ-1003 протестирован успешно";
+	}
+	catch(std::exception& err)
+	{
+		err_msg = QString(err.what());
+	}
+	return test_res;
+}
+
+void TEST1003Module::RenewDevices()
+{
+	///todo: читать адрес из реестра
+	#ifdef SECOND_SERVER
+		AddDevice<TEST1003ModuleDevice>("ТЕСТ-1003", "192.168.1.255:59876");
+	#endif
+}

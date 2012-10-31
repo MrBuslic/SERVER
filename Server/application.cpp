@@ -110,6 +110,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MBKUPIModule>();
 		addModule<RBStdModule>();
 		addModule<NRPZModule>();
+		addModule<TEST1003Module>();
 
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
