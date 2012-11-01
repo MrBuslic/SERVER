@@ -5,9 +5,12 @@ extern "C"
 	#include "test1003.h"
 };
 
+#include "Settings.h"
+
 #include <QTextCodec>
 #include <QTime>
 #include <QDate>
+#include <QApplication>
 
 // Callback processing
 class T1003_CbProxy
@@ -35,6 +38,11 @@ void TEST1003ModuleDevice::RegisterStateUpdate(unsigned int state, char* message
 {
 	//states.push_back(ExecState(state, message, procent)); // FIXME?
 	SSignalClass::Instance().toLog(message);
+	if ((state == T1003_Error) || (state == T1003_NotReady))
+		lastError = ExecState::Ptr(new ExecState(state, message, procent));
+	percentComplete = procent;
+	if (state == T1003_Ready)
+		ready = true;
 }
 
 TEST1003ModuleDevice::TEST1003ModuleDevice(char* addr) : handler(0)
@@ -62,8 +70,16 @@ void TEST1003ModuleDevice::format_message(const char* msg, int err_code)
 
 bool TEST1003ModuleDevice::SelfTest(QString& err_msg)
 {
+	lastError.reset();
+	ready = false;
+
 	if (int err = test1003_run_selftest(handler))
 		format_message("Ошибка запуска самотестирования ТЕСТ-1003 (%s)", err);
+	while (!lastError.get() && !ready)
+	{
+		Sleep(500);
+		QApplication::processEvents();
+	}
 	return true;
 }
 
@@ -130,6 +146,10 @@ bool TEST1003ModuleDevice::RunProgram(int id, int cycleCount)
 		throw TEST1003_Err("Неверный идентификатор программы", 0);
 	if ((cycleCount > 100) || (cycleCount < 0))
 		throw TEST1003_Err("Неверное число циклов исполнения программы", 0);
+
+	lastError.reset();
+	ready = false;
+
 	if (int err = test1003_run_programm(handler, id, cycleCount))
 		format_message("Ошибка запуска программы в ТЕСТ-1003 (%s)", err);
 
@@ -146,6 +166,9 @@ void TEST1003ModuleDevice::Reset()
 {
 	if (int err = test1003_reset(handler))
 		format_message("Ошибка сброса ТЕСТ-1003 (%s)", err);
+
+	lastError.reset();
+	ready = false;
 }
 
 bool TEST1003Module::selfTest(const QString& device)
@@ -168,6 +191,8 @@ void TEST1003Module::RenewDevices()
 {
 	///todo: читать адрес из реестра
 	#ifdef SECOND_SERVER
-		AddDevice<TEST1003ModuleDevice>("ТЕСТ-1003", "192.168.1.255:59876");
+		AddDevice<TEST1003ModuleDevice>("ТЕСТ-1003", 
+			SettingsManager config("Cometa", "СПО МКПА для БКУПИ").\
+				GetString("t1003_addr", "192.168.1.123:59876"));
 	#endif
 }

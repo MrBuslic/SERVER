@@ -256,10 +256,65 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 
 int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
 int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
-int MApplication::VREMYA_TEST1003_impl(){return NOT_IMPLEMENTED;}
-int MApplication::SAMOKONTROL_TEST1003_impl(){return NOT_IMPLEMENTED;}
-int MApplication::SBROS_TEST1003_impl(){return NOT_IMPLEMENTED;}
-int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA){return NOT_IMPLEMENTED;}
-int MApplication::PUSK_TEST1003_impl(int NOMER, int CIKL){return NOT_IMPLEMENTED;}
-int MApplication::STOP_TEST1003_impl(){return NOT_IMPLEMENTED;}
-int MApplication::ZAPROS_TEST1003_impl(int& GOT){return NOT_IMPLEMENTED;}
+int MApplication::VREMYA_TEST1003_impl()
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	(*mod)->SetTime();
+	return SUCCESS;
+}
+
+int MApplication::SAMOKONTROL_TEST1003_impl()
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	QString tmp;
+	if (!(*mod)->SelfTest(tmp))
+		LOG_AND_RETURN(tmp, LOGIC_ERROR);
+	return SUCCESS;
+}
+
+int MApplication::SBROS_TEST1003_impl()
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	(*mod)->Reset();
+	return SUCCESS;
+}
+
+int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA)
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	(*mod)->SetProgram(N, IMYA);
+	return SUCCESS;
+}
+
+int MApplication::PUSK_TEST1003_impl(int NOMER, int CIKL)
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	(*mod)->RunProgram(NOMER, CIKL);
+	return SUCCESS;
+}
+
+int MApplication::STOP_TEST1003_impl()
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	(*mod)->Stop();
+	return SUCCESS;
+}
+
+int MApplication::ZAPROS_TEST1003_impl(int& GOT)
+{
+	TEST1003Module& mod = getModuleReference<TEST1003Module>();
+	auto lastErrState = (*mod)->GetLastErrorState();
+	if (lastErrState.get())
+	{
+		if (lastErrState->state == TEST1003ModuleDevice::T1003_Error)
+		{
+			toProtocol(lastErrState->message);
+			LOG_AND_RETURN("Аварийное состояние ТЕСТ1003. Работа невозможна", LOGIC_ERROR);
+		}
+	}
+	if ((fabs((*mod)->getJobProgress() - 100) < 1) || ((*mod)->isReady()))
+		LOG_AND_RETURN("Предыдущая программа выполнена успешно", SUCCESS);
+		 
+	return NOT_IMPLEMENTED;
+}
+

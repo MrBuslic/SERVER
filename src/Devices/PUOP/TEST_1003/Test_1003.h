@@ -45,6 +45,7 @@ public:
 
 	struct ExecState
 	{
+		typedef std::shared_ptr<ExecState> Ptr;
 		friend class TEST1003ModuleDevice;
 
 		State   state;
@@ -81,13 +82,27 @@ public:
 	ExecState QueryExecutionState();
 	void Stop();
 	void Reset();
+
+	ExecState::Ptr GetLastErrorState() const { return lastError; } ;
+	bool isReady() const { return ready; } ;
+	float getJobProgress() const { return percentComplete ; };
+
 protected:
 	//QList<ExecState> states;
 	boost::shared_ptr<T1003_CbProxy> pProxy;
 	void RegisterStateUpdate(unsigned int state, char* message, float procent);
 
 	int handler;
-	
+
+	// Состояние выполнения
+	//bool errorOccured;
+	//float errorPercent;
+
+	ExecState::Ptr lastError;
+	bool ready;
+	float percentComplete;
+
+	// Конфигурация
 	QString tcpAddr;
 	unsigned int tcpPort;
 	static const int max_buf_size = 256;
