@@ -3,150 +3,152 @@
 class DataGenerator
 {
 public:
-    DataGenerator(const QVariantList& data) : srcData(data), cycle(0) 
-    {
-        assert(data.size() == BLOCK_SIZE_WORDS);
-    };
+	DataGenerator(const QVariantList& data) : srcData(data), cycle(0) 
+	{
+		assert(data.size() == BLOCK_SIZE_WORDS);
+	};
 
-    unsigned char operator()()
-    {
-		// каждое слово эталона используется на 2 итерациях генерации
-        size_t arrayidx = (cycle / 2 ) % BLOCK_SIZE_WORDS; // индекс разбиваемого слова в эталоне
-        unsigned short dataWord = static_cast<unsigned short>(srcData[arrayidx].toUInt());
-        if (cycle % 2 == 0) // первым выделяем старший байт слова
-            dataWord >>= 8;
-        cycle++;
-        return (dataWord & 0xFF);
-    };
-    static const int    BLOCK_SIZE_WORDS = 32;
+	unsigned char operator()()
+	{
+	// каждое слово эталона используется на 2 итерациях генерации
+		size_t arrayidx = (cycle / 2 ) % BLOCK_SIZE_WORDS; // индекс разбиваемого слова в эталоне
+		unsigned short dataWord = static_cast<unsigned short>(srcData[arrayidx].toUInt());
+		if (cycle % 2 == 0) // первым выделяем старший байт слова
+			dataWord >>= 8;
+		cycle++;
+		return (dataWord & 0xFF);
+	};
+	static const int	BLOCK_SIZE_WORDS = 32;
 
 protected:
-    const QVariantList& srcData;
-    int                 cycle;
+	const QVariantList& srcData;
+	int				 cycle;
 };
 
 int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 {
-  if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
-      LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
-                      ARGUMENT_ERROR);
-  MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
+	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
+		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
+						ARGUMENT_ERROR);
+	MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
 
-  //pMBKOI->stop();
-  pMBKOI->reset();
+	//pMBKOI->stop();
+	pMBKOI->reset();
 
-  QVariantList ok_list;
-  ok_list << QVariant(QVariantList() << 227 << 1);
-  ok_list << QVariant(QVariantList() << 228 << 0);
-  ok_list << QVariant(QVariantList() << 229 << 0);
-  bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
+	QVariantList ok_list;
+	ok_list << QVariant(QVariantList() << 227 << 1);
+	ok_list << QVariant(QVariantList() << 228 << 0);
+	ok_list << QVariant(QVariantList() << 229 << 0);
+	bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
 
-  ok_list.clear();
-  ok_list << QVariant(QVariantList() << 227 << 0);
-  ok_list << QVariant(QVariantList() << 228 << 1);
-  ok_list << QVariant(QVariantList() << 229 << 0);
-  bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
+	ok_list.clear();
+	ok_list << QVariant(QVariantList() << 227 << 0);
+	ok_list << QVariant(QVariantList() << 228 << 1);
+	ok_list << QVariant(QVariantList() << 229 << 0);
+	bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
 
-  if (!PI8 && !PI15)
-      LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
-          LOGIC_ERROR);
-  toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
+	if (!PI8 && !PI15)
+		LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
+			LOGIC_ERROR);
+	toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
 
-  auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 
 // Длина строки информации
-  size_t lineSize = modeData[5];
-		
+	size_t lineSize = modeData[5];
+	
 	// Массив под одну строку информации
 	std::vector<ViInt8> data(lineSize);
 	// Заполняем строку размноженным эталоном
 	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
 
 // Количество строк
-  size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
+	size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
 
 // Массив под всю информацию кадра - строки * ширина
-  std::vector<ViInt8> DTS(A * lineSize);
+	std::vector<ViInt8> DTS(A * lineSize);
 // Заполнение массива строками
-  //for (auto it = DTS.begin(); it != DTS.end(); it += A)
-  //    std::copy(data.begin(), data.end(), it);
+	//for (auto it = DTS.begin(); it != DTS.end(); it += A)
+	//	std::copy(data.begin(), data.end(), it);
 for (size_t i = 0; i < A; ++i)
 	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
 
 // debug
 	QString dump = "Отправляемые данные: ";
 	for (int i = 0; i < 64; ++i)
-		dump += QString("%1 ").arg(data[i], 0, 16);
+	dump += QString("%1 ").arg(data[i], 0, 16);
 	toProtocol(dump);
 
-  pMBKOI->setDataLength(DTS.size());
-  pMBKOI->loadData(DTS);
+	pMBKOI->setDataLength(DTS.size());
+	pMBKOI->loadData(DTS);
 
-  // 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
-  if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
-        (!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
-        (!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
-       )
-      )
-      toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
+	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
+	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
+		(!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
+		(!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
+		 )
+		)
+		toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
 
-  toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
+	toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
 
 	return SUCCESS; 
 };
 
 int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
 {
-    if ((VX > 3) || (VX < 0))
-        // доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
-        LOG_AND_RETURN("Неверные входные параметры", ARGUMENT_ERROR); 
+	if ((VX > 3) || (VX < 0))
+		// доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
+		LOG_AND_RETURN("Неверные входные параметры", ARGUMENT_ERROR); 
 
-    auto pBKOI = (*getModuleReference<MBKOIModule>());
-    bool failed = false;
-    if (failed = pBKOI->IsInTransmitCycle())
-        toProtocol("Для установки параметров имитация СП должна быть отключена");
-    if (failed |= !pBKOI->ImSP_Set())
-        toProtocol("Эталон имитируемой СП в контроллер БКОИ не введён");
-    if (failed)
-        return LOGIC_ERROR;
-    pBKOI->StoreConfiguration(
-        static_cast<MBKOIModuleDevice::CHANNEL_TRANS_MODE>(VX),
-        VYX1.contains(QVariant(1)),
-        VYX1.contains(QVariant(2)),
-        VYX1.contains(QVariant(3))
-        );
+	auto pBKOI = (*getModuleReference<MBKOIModule>());
+	bool failed = false;
+	if (failed = pBKOI->IsInTransmitCycle())
+		toProtocol("Для установки параметров имитация СП должна быть отключена");
+	if (failed |= !pBKOI->ImSP_Set())
+		toProtocol("Эталон имитируемой СП в контроллер БКОИ не введён");
+	if (failed)
+		return LOGIC_ERROR;
+	pBKOI->StoreConfiguration(
+		static_cast<MBKOIModuleDevice::CHANNEL_TRANS_MODE>(VX),
+		VYX1.contains(QVariant(1)),
+		VYX1.contains(QVariant(2)),
+		VYX1.contains(QVariant(3))
+		);
 
-		return SUCCESS; 
+	return SUCCESS; 
 };
 
 int MApplication::VKLYUCHIT_IMIT_SP_impl()
 { 
-    MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 
-    if (!(*mbkoi_module)->ImSP_Set())
-        LOG_AND_RETURN("Имитируемая информация не введена в контроллер БКОИ", 
-            LOGIC_ERROR);
+	if (!(*mbkoi_module)->ImSP_Set())
+		LOG_AND_RETURN("Имитируемая информация не введена в контроллер БКОИ", 
+			LOGIC_ERROR);
 
-    if (!(*mbkoi_module)->ParSP_Set())
-        LOG_AND_RETURN("Параметры имитации не установлены в контроллере БКОИ", 
-            LOGIC_ERROR);
+	if (!(*mbkoi_module)->ParSP_Set())
+		LOG_AND_RETURN("Параметры имитации не установлены в контроллере БКОИ", 
+			LOGIC_ERROR);
 
-    if ((*mbkoi_module)->IsInTransmitCycle())
-        LOG_AND_RETURN("Имитация СП включена ранее", 
-            LOGIC_ERROR);
+	if ((*mbkoi_module)->IsInTransmitCycle())
+		LOG_AND_RETURN("Имитация СП включена ранее", 
+			LOGIC_ERROR);
 
-    (*mbkoi_module)->StartTransmitCycle();
+	if (!(*mbkoi_module)->StartTransmitCycle())
+		LOG_AND_RETURN("Ошибка запуска имитации СП", 
+			DRIVER_ERROR);
 
-    return SUCCESS; 
+	return SUCCESS; 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_SP_impl() 
 { 
-	  MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
-	  if (!(*mbkoi_module)->StopTransmitCycle())
-	      LOG_AND_RETURN("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
+	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+	if (!(*mbkoi_module)->StopTransmitCycle())
+		LOG_AND_RETURN("Ошибка отключения режима имитации специнформации", LOGIC_ERROR);
 
-    return SUCCESS; 
+	return SUCCESS; 
 }; 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -173,30 +175,30 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 { 
 	auto ResolveCommand = [](QString name) -> char
 	{
-		static const std::map<QString, int> nameMap = boost::assign::map_list_of\
-			("ДА_СЧЗК",  0x3)
-			("НЕТ_СЧЗК", 0x2)
-			("ДА_КПИ",   0x1)
-			("НЕТ_КПИ",  0x0);
+	static const std::map<QString, int> nameMap = boost::assign::map_list_of\
+		("ДА_СЧЗК",	0x3)
+		("НЕТ_СЧЗК", 0x2)
+		("ДА_КПИ",	 0x1)
+		("НЕТ_КПИ",	0x0);
 
-		auto res = nameMap.find(name);
-		if (res == nameMap.end())
-			throw std::invalid_argument("Не найдено имя квитанции");
+	auto res = nameMap.find(name);
+	if (res == nameMap.end())
+		throw std::invalid_argument("Не найдено имя квитанции");
 
-		return res->second;
+	return res->second;
 	};
 
 	static const int LIST_SZ = 8;
 
 	if (IMYA1.size() != LIST_SZ)
-		LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
+	LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
 
 	int dataWord = 0;
 	for (int i=0; i<LIST_SZ; ++i)
 	{
-		dataWord |= ResolveCommand(IMYA1.at(i).toString().toLocal8Bit());
-		if (i != (LIST_SZ - 1))
-			dataWord = dataWord << 2;
+	dataWord |= ResolveCommand(IMYA1.at(i).toString().toLocal8Bit());
+	if (i != (LIST_SZ - 1))
+		dataWord = dataWord << 2;
 	};
 	
 	imit_kvit_word = dataWord;
@@ -223,12 +225,12 @@ int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA)
 
 int MApplication::VKLYUCHIT_IMIT_INF_CBK_impl()
 { 
-   	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
+	 	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 { 
-   	return VYDAT_DIR(QVariantList() << 0x0011, QVariantList()); 
+	 	return VYDAT_DIR(QVariantList() << 0x0011, QVariantList()); 
 }; 
 
 int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 
@@ -236,8 +238,8 @@ int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD)
 	// 1)	Проверить состояние подачи питания на БКУПИ. TODO
 	if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
 	{
-		SNYAT_BS_UKP_LKA05();
-		return NOT_IMPLEMENTED;
+	SNYAT_BS_UKP_LKA05();
+	return NOT_IMPLEMENTED;
 	}
 	getModuleReference<STUFFModule>().MVKU_UKP_On(KOD);
 

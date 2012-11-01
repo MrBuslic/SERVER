@@ -182,27 +182,27 @@ void BKOI_Sender::run()
 {
 		while(!stopRequest)
 		{
-				QApplication::processEvents();
-				try
-				{
-						resetAndPostData();
-						Sleep(3500);
-				}
-				catch(const std::exception& e)
-				{
-						parent->StopTransmitCycle();
-						toLog(e.what());
-				};
+			QApplication::processEvents();
+			try
+			{
+				resetAndPostData();
+				Sleep(3600); // 13)
+			}
+			catch(const std::exception& e)
+			{
+				parent->StopTransmitCycle();
+				toLog(e.what());
+			};
 		};
 	stopRequest = false;
 }
 
 void BKOI_Sender::resetAndPostData()
 {
-		if (parent->IsBusy())
+		if (parent->IsBusy()) // 15.1)
 		{
 				Sleep(400);
-				if (parent->IsBusy())
+				if (parent->IsBusy()) // 15.2)
 						toLog("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. Контроллер БКОИ не освобождается за ожидаемое время");
 		}
 		parent->reset(); //	NB! 
@@ -245,6 +245,23 @@ bool MBKOIModuleDevice::StartTransmitCycle()
 
 		if (dataSender->isRunning())
 				return false;
+
+		TransmitCycle(); // 7)
+		Sleep(3500); // 8)
+
+		int i=0;
+		for (; i < 11; ++i) // 9)
+		{
+			if (!IsBusy())
+				break;
+			Sleep(500);
+		}
+		if (i == 11)
+		{
+			SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
+			reset();
+			return false;
+		}
 
 		dataSender->start();
 		return true;
