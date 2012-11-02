@@ -88,9 +88,9 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 }
 
 
-QList<BYTE> MKPRMModuleDevice::readShiEtalons(QString name)
+QList<BYTE> MKPRMModuleDevice::readShiEtalons(bool file_sub_name, QString file_index)
 {
-	QString fileName = QString("%1/shi_etalons/%2.HEX").arg(QCoreApplication::applicationDirPath()).arg(name);
+	QString fileName = QString("%1/shi_etalons/%2%3.HEX").arg(QCoreApplication::applicationDirPath()).arg(file_sub_name ? "14_" : "12_").arg(file_index);
 	QFile file(fileName);
 	QList<BYTE> ret_list;
 	if(file.open(QIODevice::ReadOnly | QIODevice::Text))

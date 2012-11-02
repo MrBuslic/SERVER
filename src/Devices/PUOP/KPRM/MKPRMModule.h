@@ -216,9 +216,10 @@ public:
 	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
 	/**
 	*	\brief Чтение эталонов для ШИ
-	*	\param name - имя массива эталона
+	*	\param file_sub_name - флаг выбора начала имени файла(false - соответствует файлу "12_" , true - "14_")
+	*	\param file_index - последний индекс в имени файла
 	*/
-	QList<BYTE> readShiEtalons(QString name);
+	QList<BYTE> readShiEtalons(bool file_sub_name, QString file_index);
 	/**
 	*	\brief Возвращает параметры текущего режима работы
 	*	\return Параметры текущего режима работы

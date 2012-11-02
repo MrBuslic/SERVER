@@ -4,7 +4,7 @@
 
 /*!
 * \brief
-* Класс исключений, генерируемых модулем компаратора
+* РљР»Р°СЃСЃ РёСЃРєР»СЋС‡РµРЅРёР№, РіРµРЅРµСЂРёСЂСѓРµРјС‹С… РјРѕРґСѓР»РµРј РєРѕРјРїР°СЂР°С‚РѕСЂР°
 * 
 */
 class TEST1003_Err : public std::exception
@@ -12,13 +12,13 @@ class TEST1003_Err : public std::exception
 public:
 	/*!
 	 * \brief
-	 * Конструктор исключения
+	 * РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РёСЃРєР»СЋС‡РµРЅРёСЏ
 	 * 
 	 * \param msg
-	 * Описание возникшей ошибки
+	 * РћРїРёСЃР°РЅРёРµ РІРѕР·РЅРёРєС€РµР№ РѕС€РёР±РєРё
 	 * 
 	 * \param err_code
-	 * Код ошибки, возвращённый драйвером
+	 * РљРѕРґ РѕС€РёР±РєРё, РІРѕР·РІСЂР°С‰С‘РЅРЅС‹Р№ РґСЂР°Р№РІРµСЂРѕРј
 	 * 
 	 */
 	TEST1003_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
@@ -31,7 +31,6 @@ class TEST1003ModuleDevice : public HWDevice
 {
 	friend class T1003_CbProxy;
 public:
-	//typedef boost::shared_ptr<TEST1003ModuleDevice> Ptr;
 	enum State
 	{
 		T1003_Ready = 0,
@@ -59,15 +58,16 @@ public:
 	};
 
 	TEST1003ModuleDevice(char* addr); //const QString& addr
+	~TEST1003ModuleDevice();
 
 	/**
-	 *  \brief Выдача сообщения об ошибке
+	 *  \brief Р’С‹РґР°С‡Р° СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ
 	 *  
-	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
-	 * к исходному сообщению msg
+	 *  РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСЃС‚РѕРІРѕРіРѕ СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ РїРѕ РєРѕРґСѓ РѕС€РёР±РєРё err_code Рё РїСЂРёСЃРѕРµРґРёРЅРµРЅРёРµ РµРіРѕ
+	 * Рє РёСЃС…РѕРґРЅРѕРјСѓ СЃРѕРѕР±С‰РµРЅРёСЋ msg
 	 *  
-	 *  \param msg - исходное сообщение
-	 *  \param err_code - код ошибки
+	 *  \param msg - РёСЃС…РѕРґРЅРѕРµ СЃРѕРѕР±С‰РµРЅРёРµ
+	 *  \param err_code - РєРѕРґ РѕС€РёР±РєРё
 	 */
 	void format_message(const char* msg, int err_code);
 
@@ -94,7 +94,7 @@ protected:
 
 	int handler;
 
-	// Состояние выполнения
+	// РЎРѕСЃС‚РѕСЏРЅРёРµ РІС‹РїРѕР»РЅРµРЅРёСЏ
 	//bool errorOccured;
 	//float errorPercent;
 
@@ -102,7 +102,7 @@ protected:
 	bool ready;
 	float percentComplete;
 
-	// Конфигурация
+	// РљРѕРЅС„РёРіСѓСЂР°С†РёСЏ
 	QString tcpAddr;
 	unsigned int tcpPort;
 	static const int max_buf_size = 256;
@@ -121,7 +121,7 @@ public:
 	bool selfTest(const QString& device);
 	static QString getNamePrefix()
 	{
-		return "TЕСТ-1003";
+		return "TР•РЎРў-1003";
 	}
 };
 

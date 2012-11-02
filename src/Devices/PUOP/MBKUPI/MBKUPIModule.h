@@ -121,12 +121,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	///Сеанс связи с инструментом
-	ViSession base_handle;
-	///Номер слота в мезонине
-	int slot;
-	///Базовое имя
-	QString base_name; 
 	///Вспомогательный буфер
 	static const int max_buf_size = 256;
 	friend class MBKUPIModule;

@@ -440,8 +440,7 @@ bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 
 	while(!loop.processEvents())
 	{
-		//result = MsgWaitForMultipleObjects(1, &dataReceivedMutex, false, wait_time, QS_ALLEVENTS);
-		loop.wakeUp();
+		//QCoreApplication::processEvents();		
 		QueryPerformanceCounter(&cur);
 		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
 			return true;
@@ -580,8 +579,8 @@ bool OMNIBUSModule::wait_for_messages(int sub_addr, int wait_time, int _code)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	auto waiter = new TPOMessageWaiter(wait_time, _code);
-	abonent->setBlockingListener(sub_addr, boost::shared_ptr<Listener>(waiter), wait_time);
+	auto waiter = boost::shared_ptr<TPOMessageWaiter>(new TPOMessageWaiter(wait_time, _code));
+	abonent->setBlockingListener(sub_addr, boost::shared_polymorphic_cast<Listener, TPOMessageWaiter>(waiter), wait_time);
 	abonent->reset_listeners();
 	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
 

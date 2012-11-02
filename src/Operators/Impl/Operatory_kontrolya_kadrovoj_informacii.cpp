@@ -92,7 +92,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
-	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
+	int wait_time = (cur_mode == "ВТФ") ? 15300 : 7200;
 	mkprm_dev->setFrameWaitTime(wait_time);
 
 	mkprm_dev->start();
@@ -733,27 +733,38 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 	return res;
 }
 
-int MApplication::KONTROL_SHI_impl(int N, QString IMYA)
+int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 {
 	int res = SUCCESS;
 
+	if((NOMER < 1) || (NOMER > 18))
+		throw std::logic_error("Неправильный значение входного параметра 2 - %1. Значение должно быть в пределах 01 - 18.");
+
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if((cur_mode.isEmpty()) || (cur_mode == "ВТФ"))
-		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен.");
 
 	int receive = mkprm_dev->getReceiveFramesCount();
 	if(receive < N)
 		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str());
 
-	if(((IMYA == "01C1" || IMYA == "08F1") && (cur_mode != "ПИ15")) || ((IMYA == "01C2" || IMYA == "08F2") && (cur_mode == "ПИ15")))
+	QString num_pi15 = "147", num_pi8 = "258", num_vtf = "36";
+
+	QString low_digit = QString::number(NOMER % 10);
+	if((num_pi15.contains(low_digit) && (cur_mode != "ПИ15")) 
+		|| (num_pi8.contains(low_digit) && (!cur_mode.contains("ПИ8"))) 
+		|| (num_vtf.contains(low_digit) && (cur_mode != "ВТФ")))
 		throw std::logic_error("Несоответствие эталона установленному режиму приема.");
 
-	//QString fileName = QString("%1/shi_etalons/%2.HEX").arg(QCoreApplication::applicationDirPath()).arg(IMYA);
-	QList<BYTE> etalons = mkprm_dev->readShiEtalons(IMYA);
+	QList<BYTE> etalons = mkprm_dev->readShiEtalons((NOMER > 9), low_digit);
 
-	int need_et_count = (cur_mode == "ПИ15") ? 2388 : 629;
+	int need_et_count = 629;
+	if(cur_mode == "ПИ15")
+		need_et_count = 2388;
+	if(cur_mode == "ВТФ")
+		need_et_count = 584;
 	if(etalons.count() != need_et_count)
 		throw std::logic_error(QString("Неверное количество эталонов(байт) %1 вместо %2.").arg(etalons.count()).arg(need_et_count).toStdString().c_str());
 
@@ -765,13 +776,11 @@ int MApplication::KONTROL_SHI_impl(int N, QString IMYA)
 	for(int i = par_rez[8] -1, end = par_rez[13] - 1; i < end; ++i)
 	{
 		int cur_byte = i - par_rez[8] + 1;
-		BYTE vv = vals[i];
-		BYTE ee = etalons[cur_byte];
 		if(vals[i] != etalons[cur_byte])
 		{
 			res = LOGIC_ERROR;
 			if(++CHBN < 6)
-				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte).arg(vals[i], 0, 16).arg(etalons[cur_byte], 0, 16));
+				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte + 1).arg(vals[i], 0, 16).arg(etalons[cur_byte], 0, 16));
 		}
 	}
 	if(res != SUCCESS)

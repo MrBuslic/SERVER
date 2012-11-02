@@ -42,7 +42,8 @@ public:
 		if(!isBlocker())
 			return;
 
-		waitSuccess = (code == words[0]);
+		if (code == words[0])
+			waitSuccess = true;
 	}
 	bool clearAll() override
 	{
@@ -54,6 +55,9 @@ public:
 		if(timed_out && !waitSuccess)
 			throw std::exception((boost::format("Ожидаемый ответ %i не получен от ТТПО за заданное время %i") % code % getTimeout()).str().c_str());
 		
+		if(waitSuccess)
+			resetBlocker();
+
 		return waitSuccess;
 	}
 	bool isSuccessfull()

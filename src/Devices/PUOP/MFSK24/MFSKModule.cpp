@@ -54,7 +54,7 @@ bool MFSKModule::selfTest(const QString& device)
 		ViInt16 test_res;
 		ViStatus self_status = unmfsk24_self_test((**this)->handler, &test_res, tmp_str);
 		if(self_status)
-			(**this)->format_message("Ошибка тестирования МФСК24 %1 (%s)", self_status);
+			(**this)->format_message("Ошибка тестирования МФСК24 %i (%s)", self_status);
 		
 		err_msg = device+": протестирован успешно";
 		(**this)->tested = true;

@@ -216,9 +216,6 @@ private:
 	friend class MBKOIModule;
 	static const int max_buf_size = 256;
 
-	ViSession					base_handle;
-	QString						base_name; 
-
 	bool						imSP, parSP; // признаки ИМ_СП и ПАР_СП
 
 	// Сохранённая конфигурация передачи
