@@ -12,7 +12,7 @@
 #endif
 
 /**
- *!\class MKPRM_Err
+ *!\class MBKUPI_Err
  *	\brief Генератор исключений
  *	
  */
@@ -20,21 +20,21 @@ class MBKUPI_Err : public std::exception
 {
 public:
 	/**
-	*	\brief Конструктор класса MKPRM_Err
+	*	\brief Конструктор класса MBKUPI_Err
 	*/
 	MBKUPI_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	///Код исключения
 	int code;
 };
 /**
- *!\class MKPRMModuleDevice
- * \brief Устройство МКПРМ
+ *!\class MBKUPIModuleDevice
+ * \brief Устройство МБКУПИ
  */
 class MBKUPIModuleDevice : public QObject, public HWMezonine
 {
 public:
 	/**
-	*	\brief Конструктор класса MKPRMModuleDevice
+	*	\brief Конструктор класса MBKUPIModuleDevice
 	*/
 	MBKUPIModuleDevice(ViRsrc _addr);
 	~MBKUPIModuleDevice()
@@ -127,15 +127,15 @@ private:
 };
 
 /**
- *!\class MKPRMModule
- *	\brief Модуль для устройств (контроллер КПРМ)
+ *!\class MBKUPIModule
+ *	\brief Модуль для устройств (контроллер БКУПИ)
  *	
  */
 class MBKUPIModule : public Dereferencer<MBKUPIModuleDevice>
 {
 private:
 	/**
-	*	\brief Конструктор класса MKPRMModule
+	*	\brief Конструктор класса MBKUPIModule
 	*/
 	MBKUPIModule();
 
