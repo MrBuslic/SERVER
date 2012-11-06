@@ -40,7 +40,20 @@ void TEST1003ModuleDevice::RegisterStateUpdate(unsigned int state, char* message
 	//states.push_back(ExecState(state, message, procent)); // FIXME?
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	QString msg = codec->toUnicode(message);
-	SSignalClass::Instance().toLog(QString("%1%% : %2").arg(procent).arg(msg));
+	if (msg.compare(lastMessage)) 
+	{
+		SSignalClass::Instance().toLog(QString("%1%% : %2").arg(procent).arg(msg));
+		lastMessage = msg;
+	}
+	else
+	{
+		if (++repeatedMsgCount > maxRepeatedMsgCount)
+		{
+			repeatedMsgCount = 0;
+			SSignalClass::Instance().toLog(QString("(%1%%) Сообщение %2 повторилось %3 раз.")\
+				.arg(procent).arg(msg).arg(maxRepeatedMsgCount));
+		}
+	}
 
 	if ((state == T1003_Error) || (state == T1003_NotReady))
 		lastError = ExecState::Ptr(new ExecState(state, message, procent));
@@ -49,7 +62,7 @@ void TEST1003ModuleDevice::RegisterStateUpdate(unsigned int state, char* message
 		ready = true;
 }
 
-TEST1003ModuleDevice::TEST1003ModuleDevice(char* addr) : handler(0)
+TEST1003ModuleDevice::TEST1003ModuleDevice(char* addr) : handler(0), repeatedMsgCount(0)
 {
 	QString temp = QString(addr);
 	tcpPort = 59876;
@@ -200,7 +213,6 @@ bool TEST1003Module::selfTest(const QString& device)
 
 void TEST1003Module::RenewDevices()
 {
-	///todo: читать адрес из реестра
 	#ifdef SECOND_SERVER
 		AddDevice<TEST1003ModuleDevice>("ТЕСТ-1003", 
 			SettingsManager("Cometa", "СПО МКПА для БКУПИ").

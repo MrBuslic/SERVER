@@ -256,6 +256,7 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 
 int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
 int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
+
 int MApplication::VREMYA_TEST1003_impl()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
@@ -281,8 +282,17 @@ int MApplication::SBROS_TEST1003_impl()
 
 int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA)
 {
+	QString app_dir = QCoreApplication::applicationDirPath();
+	QString fullPath = app_dir + "/TEST1003/" + IMYA;
+	if (!QFileInfo(fullPath).exists())
+		LOG_AND_RETURN(QString("Файл с программой не найден по пути %1").arg(fullPath), LOGIC_ERROR);
+
+	QFile prog(fullPath);
+	auto code = prog.readAll();
+	prog.close();
+
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	(*mod)->SetProgram(N, IMYA);
+	(*mod)->SetProgram(N, code);
 	return SUCCESS;
 }
 
@@ -315,6 +325,6 @@ int MApplication::ZAPROS_TEST1003_impl(int& GOT)
 	if ((fabs((*mod)->getJobProgress() - 100) < 1) || ((*mod)->isReady()))
 		LOG_AND_RETURN("Предыдущая программа выполнена успешно", SUCCESS);
 		 
-	return NOT_IMPLEMENTED;
+	return SUCCESS;
 }
 

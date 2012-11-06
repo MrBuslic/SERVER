@@ -97,6 +97,9 @@ protected:
 	// Состояние выполнения
 	//bool errorOccured;
 	//float errorPercent;
+	QString lastMessage;
+	int repeatedMsgCount;
+	static const int maxRepeatedMsgCount = 30;
 
 	ExecState::Ptr lastError;
 	bool ready;
