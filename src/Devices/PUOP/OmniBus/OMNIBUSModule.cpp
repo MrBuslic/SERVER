@@ -128,7 +128,7 @@ OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, N
 	directives["READ_AB"]		= DIRECTIVE_PAIR(READ_AB,	   3000);
 	directives["WRITE_AB"]		= DIRECTIVE_PAIR(WRITE_AB,	   3000);
 
-	QSettings timeout_settings(QString("command_timeouts.ini"), QSettings::IniFormat, NULL);
+	QSettings timeout_settings(QCoreApplication::applicationDirPath()+"/command_timeouts.ini", QSettings::IniFormat, NULL);
 	QStringList keys = timeout_settings.allKeys();
 	for (int i=0; i<keys.count(); i++)
 		if (directives.find(keys.at(i))!=directives.end())

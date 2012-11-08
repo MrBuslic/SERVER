@@ -12,7 +12,8 @@ public:
 	{
 		if(!isBlocker())
 			return;
-		Spo_Stated = (words[0] == 0x03);//todo Сделать по приему трех в течении трех секунд
+		if(words[0] == 0x03)
+			Spo_Stated = true;//todo Сделать по приему трех в течении трех секунд
 	}
 	bool clearAll() override
 	{

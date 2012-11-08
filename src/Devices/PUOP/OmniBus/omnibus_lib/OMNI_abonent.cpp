@@ -101,7 +101,7 @@ bool OMNI_Abonent::read_data(int sub_addr)
 	if(!BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, itr->second.second, cur_core))
 		return false;
 
-	for(int i = len-1; i >= 0; --i)
+	for(int i = 0; i < len; ++i)
 	{
 		int words_count = tmp_data[i].datacount;
 		for(LISTENERS_LIST::iterator clients = itr->second.first.begin(); clients != itr->second.first.end(); ++clients)

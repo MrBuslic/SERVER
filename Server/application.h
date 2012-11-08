@@ -632,15 +632,6 @@ public slots:
 	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
 	int VKLYUCHIT_IMIT_INF_CBK(); 
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
-	int SVYAZ_TEST1003();
-	int VKLYUCHIT_TEST1003();
-	int VREMYA_TEST1003();
-	int SAMOKONTROL_TEST1003();
-	int SBROS_TEST1003();
-	int PROGRAMMA_TEST1003(int N, QString IMYA);
-	int PUSK_TEST1003(int NOMER, int CIKL);
-	int STOP_TEST1003();
-	int ZAPROS_TEST1003(int& GOT);
 
 	///////////////////// Операторы контроля кадровой информации
 	int REZHIM_KONTR_KADRA(QString REZHIM);
@@ -692,6 +683,16 @@ public slots:
 #else
 	private:
 #endif //SECOND_SERVER
+
+	int SVYAZ_TEST1003();
+	int VKLYUCHIT_TEST1003();
+	int VREMYA_TEST1003();
+	int SAMOKONTROL_TEST1003();
+	int SBROS_TEST1003();
+	int PROGRAMMA_TEST1003(int N, QString IMYA);
+	int PUSK_TEST1003(int NOMER, int CIKL);
+	int STOP_TEST1003();
+	int ZAPROS_TEST1003(int& GOT);
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);

@@ -28,6 +28,7 @@ void OMNIBUSModuleDevice::ForceController(CHANNELS chan)
 	stopCore();
 
 	removeAbonent(chan, MKPA_ADDRESS, false);
+	default_listeners.clear();
 	addController(chan, false);
 
 	startCore();
