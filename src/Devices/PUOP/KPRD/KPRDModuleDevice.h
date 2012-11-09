@@ -304,7 +304,7 @@ private:
 	///Размер буфера для сообщения о результатах теста
 	static const int max_buf_size = 256;
 	///Текущая частота связанного ОЛС
-	int cur_ols_freq;
+	float cur_ols_freq;
 	///Текущая мощность КПРД
 	int cur_kprd_power;
 

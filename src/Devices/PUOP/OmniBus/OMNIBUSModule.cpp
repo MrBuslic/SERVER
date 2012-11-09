@@ -10,11 +10,10 @@
 #pragma warning (push, 0) 
 #include <QApplication>
 #include <QSettings>
-#pragma warning (pop)
-
 #include <bitset>
 #include <exception>
 #include <boost\bind.hpp>
+#pragma warning (pop)
 
 BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(SPO_START,			QTextCodec::codecForName("UTF-8")->toUnicode("Передано управление ТПП"))
@@ -201,7 +200,11 @@ void OMNIBUSModule::ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNA
 
 	//Получаем map со славами переданными пользователем
 	for(int i = 0; i < vec.size(); ++i)
-		tmp_map[vec[i].toList().at(0).toInt()] = QString("%1").arg(vec[i].toList().at(1).toInt(), 4, 16, QChar('0')).toUpper();
+	{
+		auto lst = vec[i].toList();
+		if(!lst.empty())
+			tmp_map[lst.at(0).toInt()] = QString("%1").arg(lst.at(1).toInt(), 4, 16, QChar('0')).toUpper();
+	}
 
 	//Пройти по всем эталонам и проверить заданные константы и заполнение Хов
 	const DATA_WORDS& words = cmd->second.get<4>();
@@ -595,10 +598,11 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	auto rec = (**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::DYN_DATA);
-	abonent->setBlockingListener(DYN_DATA, rec, timeout);
-	
 	auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::DYN_STOP);
+	auto rec = ver->get_Reciever();
+
+	abonent->setBlockingListener(DYN_DATA, rec, timeout);
+
 	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::INTERRUPT_SUC));
 
 	abonent->setBlockingListener(DYN_STOP, ver, ver->getTimeout());

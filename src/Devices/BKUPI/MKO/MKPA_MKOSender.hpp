@@ -1,8 +1,10 @@
 #ifndef MKPA_MKOSender_HPP
 #define MKPA_MKOSender_HPP
 
+#pragma warning (push, 0) 
 #include <QList>
 #include <QVariant>
+#pragma warning (pop)
 
 #include "OMNIBUSModule.h"
 #include "Omni_abonent.h"

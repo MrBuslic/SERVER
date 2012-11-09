@@ -1,4 +1,7 @@
+#pragma warning (push, 0)
 #include <windows.h>
+#pragma warning (pop)
+
 #include "OMNI_abonent.h"
 
 class SPOListener : public Listener

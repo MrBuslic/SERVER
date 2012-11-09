@@ -1,6 +1,7 @@
 #include "OMNI_abonent.h"
 #include "omnibus.h"
 
+#pragma warning (push, 0)
 #include <boost/format.hpp>
 #include <boost/lambda/lambda.hpp>
 #include <boost/lambda/bind.hpp>
@@ -10,6 +11,7 @@ namespace bl = boost::lambda;
 #include <functional>
 #include <stdexcept> 
 #include <algorithm>
+#pragma warning (pop)
 
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {

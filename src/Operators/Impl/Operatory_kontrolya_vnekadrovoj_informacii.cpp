@@ -779,7 +779,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
 	ViReal64 ev_lvl	= 2.0; //Уровень запускающего события
 	ViReal64 time   = 20e-6; //Время измерения
-	const ViInt32 pulse	= 20e-6 / 5e-9; //Количество регистрируемых отсчетов
+	const ViInt32 pulse	= static_cast<ViInt32>(fabs(time / dt)); //Количество регистрируемых отсчетов
 	const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
 	////////////////////////////////////////////////////////////////////////////////////////
 

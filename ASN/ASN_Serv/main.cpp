@@ -1,10 +1,12 @@
-﻿#include <windows.h>
-
-#include "asn_application.h"
-
+﻿#pragma warning (push, 0)
+#include <windows.h>
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
 #include <qtservice/qtservice.h>
+
+#include "asn_application.h"
+#pragma warning (pop)
+
 #define QAXSERVICE \
 	}\
 	bool isService() const\

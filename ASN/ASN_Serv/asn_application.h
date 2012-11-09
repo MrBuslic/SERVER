@@ -1,12 +1,17 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
+#pragma warning (push, 0) 
+
 #include <QApplication>
 
 #include <ActiveQT/QAxFactory>
 #include <QMap>
 
+#pragma warning (pop)
+
 #include "MASNServ.h"
+
 
 class ASNAppl : public QObject
 {

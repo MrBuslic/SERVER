@@ -1,7 +1,9 @@
+#pragma warning (push, 0) 
 #include <QString>
 #include "OMNIBUSModuleDevice.h"
 #include <qapplication.h>
 #include "OmnibusKPI.h"
+#pragma warning (pop)
 
 SINGLETON_DEF(FOIModule);
 

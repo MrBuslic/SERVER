@@ -1,8 +1,10 @@
+#pragma warning (push, 0)
 #include <boost/format.hpp>
-
-#include "omnibus.h"
 #include <cassert>
 #include <string>
+#pragma warning (pop)
+
+#include "omnibus.h"
 
 OMNIBUS_INTERFACE::OMNIBUS_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(true)
 {

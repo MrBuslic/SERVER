@@ -1,12 +1,14 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
+#pragma warning (push, 0) 
 #include <QApplication>
 
 #include <ActiveQT/QAxFactory>
 #include <QTimer>
 #include <QMap>
 #include <QTime>
+#pragma warning (pop)
 
 #include "MKO_Monitor.h"
 

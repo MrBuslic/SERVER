@@ -139,11 +139,6 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(int prop_OS READ get_OS)
 	///Свойство EXCHANGE_FLAG содержит признак достоверности последнего обмена по МКО
 	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag)
-	///Свойство Receive_mod содержит имя текущего режима приема МКПА
-	Q_PROPERTY(QString ReceiveMode READ QueryReceiveMode)
-	Q_PROPERTY(QVariantList IMIT_INF_CBK READ get_imit_inf_cbk)
-	Q_PROPERTY(unsigned int IMIT_KVIT READ get_imit_kvit_word)
-	Q_PROPERTY(QVariantList IMIT_INF_SCHBK READ get_imit_inf_schbk)
 	#include "props.hpp"
 #endif //SECOND_SERVER
 

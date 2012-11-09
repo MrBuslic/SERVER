@@ -1,6 +1,9 @@
+#pragma warning (push, 0)
+#include <exception>
+#pragma warning (pop)
+
 #include "OmnibusASN.h"
 #include "OMNIBUSModule.h"
-#include <exception>
 #include "IRQListener.hpp"
 
 void OmnibusASN::waitASN(int timeout)
@@ -9,13 +12,14 @@ void OmnibusASN::waitASN(int timeout)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	auto rec = (*omni)->getDefaultListener<BaseReciever>(OMNIBUSModule::DYN_DATA);
-	abonent->setBlockingListener(OMNIBUSModule::DYN_DATA, rec, timeout);
-	
 	auto ver = (*omni)->getDefaultListener<Verifyer>(OMNIBUSModule::DYN_STOP);
-	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::ZAPROS0_SUC));
+	auto rec = ver->get_Reciever();
 
+	abonent->setBlockingListener(OMNIBUSModule::DYN_DATA, rec, timeout);
+
+	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::ZAPROS0_SUC));
 	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, ver, ver->getTimeout());
+
 	abonent->reset_listeners();
 
 	omni.Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(&omni)));

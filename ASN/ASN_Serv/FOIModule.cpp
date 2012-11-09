@@ -1,13 +1,12 @@
+#pragma warning (push, 0)
 #include <QApplication>
-#include "FOIModule.h"
 #include "OMNIBUSModule.h"
 #include <QTextCodec>
+#include <unfoi.h>
+#pragma warning (pop)
 
 #include "MASNServ.h"
-
-#pragma warning (push, 1) 
-#include <unfoi.h>
-#pragma warning (pop) 
+#include "FOIModule.h"
 
 bool FOIModule::selfTest(const QString& device)
 {

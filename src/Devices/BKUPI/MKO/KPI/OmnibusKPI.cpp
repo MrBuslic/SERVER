@@ -13,10 +13,10 @@ void OmnibusKPI::clearMsgsKpi()
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	auto rec = (**omnibus_handler)->getDefaultListener<BaseReciever>(OMNIBUSModule::R732_RESP_DATA);
-	abonent->setBlockingListener(OMNIBUSModule::R732_RESP_DATA, rec, rec->getTimeout());
-
 	auto ver = (**omnibus_handler)->getDefaultListener<KPIVerifyer>(OMNIBUSModule::R732_RESP);
+	auto rec = ver->get_Reciever();
+
+	abonent->setBlockingListener(OMNIBUSModule::R732_RESP_DATA, rec, rec->getTimeout());
 	abonent->setBlockingListener(OMNIBUSModule::R732_RESP, ver, ver->getTimeout());
 
 	abonent->reset_listeners();

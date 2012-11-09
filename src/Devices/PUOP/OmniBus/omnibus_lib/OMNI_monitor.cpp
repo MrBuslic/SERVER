@@ -1,7 +1,9 @@
 #include "omnibus.h"
 #include "OMNI_monitor.h"
 
+#pragma warning (push, 0)
 #include <boost/format.hpp>
+#pragma warning (pop)
 
 using std::string;
 
@@ -155,7 +157,7 @@ void SEQ_Handler::read_seq()
 			
 			msg += (fmt % pRec1553->cwd1 % (rt ? " прием с терминала с адресом " : " передача на терминал с адресом ") % taval % saval % wcval).str();
 			tmp_msg.cwd = pRec1553->cwd1;
-			tmp_msg.receive = rt;
+			tmp_msg.receive = (rt != 0);
 		}
 		boost::format fmt(" %s 0x%04X");
 

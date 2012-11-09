@@ -1,8 +1,9 @@
-#include "OMNIBUSModule.h"
-
+#pragma warning (push, 0)
 #include <boost/scoped_array.hpp>
 #include <boost/format/exceptions.hpp>
+#pragma warning (pop)
 
+#include "OMNIBUSModule.h"
 #include "asn_application.h"
 
 int ASNAppl::Run_(QString script)

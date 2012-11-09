@@ -1,8 +1,11 @@
 #pragma once
 
-#include "OMNIBUSModule.h"
+#pragma warning (push, 0)
 #include <QVariant>
 #include <QList>
+#pragma warning (pop)
+
+#include "OMNIBUSModule.h"
 
 class OmnibusKPI : public QObject
 {

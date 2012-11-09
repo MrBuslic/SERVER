@@ -8,12 +8,12 @@
 #include <vector>
 #include <map>
 #include <algorithm>
-#pragma warning (pop)
-
-#include "defines.h"
 
 #include <QList>
 #include <QVariant>
+#pragma warning (pop)
+
+#include "defines.h"
 
 class OMNIBUS_INTERFACE;
 

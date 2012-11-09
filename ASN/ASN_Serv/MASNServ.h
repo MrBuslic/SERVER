@@ -1,5 +1,6 @@
 #pragma once
 
+#pragma warning (push, 0) 
 #include <windows.h>
 #include <map>
 #include <boost\noncopyable.hpp>
@@ -8,6 +9,7 @@
 #include <QApplication>
 #include <QTextCodec>
 #include <vector>
+#pragma warning (pop)
 
 class LibFree
 {

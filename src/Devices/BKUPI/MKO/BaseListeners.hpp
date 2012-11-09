@@ -158,6 +158,10 @@ public:
 	{
 		success_results = in_msgs;
 	}
+	boost::shared_ptr<BaseReciever>& get_Reciever()
+	{
+		return reciever;
+	}
 protected:
 	QString getMsg(int code)
 	{
@@ -165,10 +169,6 @@ protected:
 			throw std::exception((boost::format("Пришло очередное новое сообщение от ТТПО %i") % code).str().c_str());
 
 		return msgs[code];//Используется там, где уже бросится Exception если нет такого кода
-	}
-	boost::shared_ptr<BaseReciever>& get_Reciever()
-	{
-		return reciever;
 	}
 	void SetError(const std::string& err)
 	{

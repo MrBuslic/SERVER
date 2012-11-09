@@ -1,5 +1,9 @@
 #include "HWModule.h"
+
+#pragma warning (push, 0) 
 #include <unmbase.h>
+#pragma warning (pop)
+
 void RMinit::fill_map()
 {
 	dev_map.clear();

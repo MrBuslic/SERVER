@@ -252,7 +252,7 @@ void OLSModuleDevice::gsch_init()
 	//stat = unols_config_inpExt(handler, 2, 1);
 	//throw_error(stat);
 
-	set_ols_freq(50*1e-6);
+	set_ols_freq(50*1e-6f);
 
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
 	throw_error(stat);
@@ -321,7 +321,7 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 float OLSModuleDevice::set_ols_freq(float _freq)
 {
-	int stat;
+	int stat = 0;
 	if ((_freq > (50*1e-6 - 1e-7))&&( _freq < (50*1e-6 + 1e-7)))
 		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
 	if ((_freq) < UNOLS_T2_MIN)
@@ -339,7 +339,7 @@ float OLSModuleDevice::set_ols_freq(float _freq)
 
 	stat = unols_synhro_gener_Q(handler, GENERATOR, &source, &front, &diT, &T);
 	throw_error(stat);
-	return T;
+	return static_cast<float>(T);
 }
 
 float OLSModuleDevice::get_ols_freq()
@@ -351,7 +351,7 @@ float OLSModuleDevice::get_ols_freq()
 
 	int stat = unols_synhro_gener_Q(handler, GENERATOR, &source, &front, &diT, &T);
 	throw_error(stat);
-	return T;
+	return static_cast<float>(T);
 }
 void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 {

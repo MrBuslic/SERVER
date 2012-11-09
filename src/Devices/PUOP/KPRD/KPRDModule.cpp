@@ -66,7 +66,7 @@ bool KPRDModule::set_kpi_freq(QString _freq)
 	if (kpi_freq.find(_freq) == kpi_freq.end())
 		throw std::exception("Неверное наименование скорости");
 	(**this)->kpi.speed = _freq.toLocal8Bit().data();
-	return (**this)->set_input_freq(kpi_freq[_freq]*(1e-6));
+	return (**this)->set_input_freq(kpi_freq[_freq]*(1e-6f));
 }
 bool KPRDModule::vch_sync(QString com_chan_mnem)
 {

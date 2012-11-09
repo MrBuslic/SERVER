@@ -2,7 +2,7 @@ project(ServerSide)
 cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
-add_definitions(-DUNICODE -D_UNICODE -DWIN32)
+add_definitions(-DUNICODE -D_UNICODE -DWIN32 -D_SCL_SECURE_NO_WARNINGS)
 
 SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin) 
 SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)

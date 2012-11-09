@@ -1,8 +1,10 @@
 #include "OMNI_controller.h"
 #include "omnibus.h"
 
+#pragma warning (push, 0)
 #include <boost/format.hpp>
 #include <stdexcept> 
+#pragma warning (pop)
 
 F4_COMMAND operator ++ (F4_COMMAND& V, int)
 {
@@ -121,7 +123,7 @@ bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 
 	try
 	{
-		res = send(address, 0/*subaddress*/, code, itr->first/*Прием/передача*/, &Msg);
+		res = send(address, 0/*subaddress*/, code, itr->second.first/*Прием/передача*/, &Msg);
 	}
 	catch(USHORT err)
 	{

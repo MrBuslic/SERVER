@@ -1,10 +1,12 @@
 #ifndef PUPS733LISTENER_HPP
 #define PUPS733LISTENER_HPP
 
+#pragma warning (push, 0)
 #include <cmath>
+#include <boost\assign.hpp>
+#pragma warning (pop)
 
 #include "BaseListeners.hpp"
-#include "boost\assign.hpp"
 #include "MKPA_MKOSender.hpp"
 
 enum PUPS733_MSGS

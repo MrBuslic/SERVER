@@ -27,7 +27,7 @@ void KPRDModuleDevice::set_channels(const Chan_group& chan_group)
 }
 void KPRDModuleDevice::init()
 {
-	ols()->kprd_init(MID*1e-6);
+	ols()->kprd_init(MID*1e-6f);
 	ols()->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
 	kpi_group.set_channels(KPI_P);
 	//add_channels(ant_group);
@@ -173,7 +173,7 @@ float KPRDModuleDevice::get_input_freq()
 void KPRDModuleDevice::set_kprd_freq(int code_0, int code_1, int code_p)
 {
 	float _freq = get_input_freq();
-	set_input_freq(LIT*1e-6);
+	set_input_freq(LIT*1e-6f);
 	form_freq_chan_groups(code_0, code_1, code_p);
 	set_input_freq(_freq);
 }

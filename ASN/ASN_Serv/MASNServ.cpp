@@ -1,15 +1,18 @@
+#pragma warning (push, 0)
 #include <winsock2.h>
-#include "MASNServ.h"
 #include <iostream>
 #include <fstream>
 #include <iterator>
 #include <algorithm>
-#include "OMNIBUSModule.h"
 #include <qvariant.h>
 #include <QTimer>
 
 #include <boost/lambda/bind.hpp>
 #include <boost/lambda/lambda.hpp>
+#pragma warning (pop)
+
+#include "MASNServ.h"
+#include "OMNIBUSModule.h"
 
 namespace bl = boost::lambda;
 
@@ -124,7 +127,6 @@ int MASNServ::Parse(const unsigned short* words)
 void MASNServ::writeToMKO(const std::wstring& words)
 {
 	OMNIBUSModule& omni = SOMNIBUSModule::Instance();
-	unsigned short vec[34];
 
 	QVariantList v_list;
 	std::transform(words.begin() + 2, words.end(), std::back_inserter(v_list), [](unsigned short a)->QVariant{return QVariant(a);});

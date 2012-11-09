@@ -1,8 +1,10 @@
 #pragma once
 
 #include "OMNIBUSModule.h"
+#pragma warning (push, 0)
 #include <QVariant>
 #include <QList>
+#pragma warning (pop)
 
 class PUPS733Verifyer;
 

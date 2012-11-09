@@ -1,10 +1,12 @@
 #ifndef IRQLISTENER_HPP
 #define IRQLISTENER_HPP
 
+#pragma warning (push, 0) 
 #include <cmath>
+#include <boost\assign.hpp>
+#pragma warning (pop)
 
 #include "BaseListeners.hpp"
-#include "boost\assign.hpp"
 
 class TTPO_Codes
 {
