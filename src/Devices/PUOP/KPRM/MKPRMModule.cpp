@@ -113,10 +113,7 @@ const QList<int>& MKPRMModuleDevice::Get_PAR_REZH()
 	if(params_mode_map.contains(mode))
 		return params_mode_map[mode];
     else
-	{
         throw MKPRM_Err("Неверный режим", 0);
-		return QList<int>();
-	}
 };
 
 MKPRMModule::MKPRMModule()

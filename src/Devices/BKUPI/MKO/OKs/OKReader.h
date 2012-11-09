@@ -39,7 +39,7 @@ typedef std::map<int/*номер*/, OKDesc> OKS;
 class OKController
 {
 public:
-	const OKDesc const* getDescByNom(int num) const
+	const OKDesc* getDescByNom(int num) const
 	{
 		OKS::const_iterator itr = oks.find(num);
 		if(itr == oks.end())

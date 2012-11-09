@@ -1160,11 +1160,11 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		LOG_AND_RETURN("ЦБК выключен, выполнение невозможно", LOGIC_ERROR);
 
 	std::vector<double> deltaList;
-	int tmp = getTimeStamp();
+	time_t tmp = getTimeStamp();
 	for (time_t currTime = tmp, endTime = tmp + T; currTime < endTime; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 12;
-		int intLoopStart = currTime;
+		time_t intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
 			CHTENIE_AB_TPO_impl(5, 1, 10);
@@ -1256,7 +1256,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	for (time_t currTime = getTimeStamp(), endTime = getTimeStamp() + T; currTime < endTime; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 6;
-		int intLoopStart = currTime;
+		time_t intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
 			if (int res = CHTENIE_AB_TPO(5, 1, 10))
@@ -1463,7 +1463,7 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 	osc_handler->startMeasure();
 	
-	Sleep(1000 * time);
+	Sleep(1000 * static_cast<DWORD>(time));
 
 	ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
 	ViReal64 buff[pulse];//Массив результатов измерений
@@ -1483,7 +1483,7 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 	osc_handler->setConfigTrigger(false,OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, ev_lvl);
 	osc_handler->startMeasure();
 	
-	Sleep(1000 * time);
+	Sleep(1000 * static_cast<DWORD>(time));
 
 	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &dt, pulse, buff);
 	calc_values = osc_handler->calculateValues(buff, dt, delay, pulse);		//Расчет ТИ
@@ -1528,7 +1528,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	ViReal64 delay	= 1e-6; //Время измерения, предшествующее приходу синхрособытия
 	ViReal64 ev_lvl	= 1.5; //Уровень запускающего события
 	ViReal64 time	= 2e-3; //Время измерения
-	ViInt32 size	= time/dt;//Количество регистрируемых отсчетов
+	ViInt32 size	= static_cast<ViInt32>(time/dt);//Количество регистрируемых отсчетов
 	const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих канала
 	//////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1555,7 +1555,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_1, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 	
 	////////////////////////////////////////////////НТИ////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nti_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_1, delay, dt, 0.1, size, "ТИ");
+	OSC5ModuleDevice::par_map nti_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_1, delay, dt, 0.1f, size, "ТИ");
 	
 	bool nti = !nti_calc_values.isEmpty();
 
@@ -1983,7 +1983,7 @@ int MApplication::KONTROL_BS_RX120_impl()
 	auto chan3_v = (*kp50_handler)->get_uout(KPCHANNEL_3);
 	if ((chan2_v < 10) || (chan3_v < 10))
 	{
-		toProtocol(QString("Выходное напряжение коммутируемых шин отсутствует или не в норме, канал 2 = ") + chan2_v + ", канал 3 = " + chan3_v);
+		toProtocol(QString("Выходное напряжение коммутируемых шин отсутствует или не в норме, канал 2 = %1, канал 3 = %2").arg(chan2_v).arg(chan3_v));
 		errFlag = true;
 	}
 	bool chan2_state = (*kp50_handler)->get_chan_state(KPCHANNEL_2);
@@ -2183,7 +2183,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	/* Параметры проверки */
 	static const int NUM_CHECKS = 10;
 	static const float REF_MSEC = 1000;
-	static const float MAX_VARIANCE = 0.1;
+	static const float MAX_VARIANCE = 0.1f;
 
 	for (int i=0; i<NUM_CHECKS; ++i)
 	{

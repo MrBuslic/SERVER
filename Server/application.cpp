@@ -234,7 +234,7 @@ bool MApplication::connect_to_monitor()
 	}
 	catch(std::exception& err)
 	{
-		toLog("Критическая ошибка при соединении с монитором МКО");
+		toLog(QString("Критическая ошибка при соединении с монитором МКО: %1").arg(err.what()).toLocal8Bit());
 		return true;
 	}
 }

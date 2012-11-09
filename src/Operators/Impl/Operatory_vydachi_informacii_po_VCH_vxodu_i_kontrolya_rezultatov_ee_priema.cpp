@@ -393,7 +393,7 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	if (flag != SUCCESS)
 		return LOGIC_ERROR;
 	
-	bool needs_ai_control = (itr->second.get<8>() & 2);
+	bool needs_ai_control = ((itr->second.get<8>() & 2) != 0);
 	if(needs_ai_control)
 	{
 		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);

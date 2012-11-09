@@ -171,7 +171,7 @@ int MApplication::CHTENIE_SCHETCHIKA_impl(QString IMYA_SCH, int& IMYA_PER)
 	if(cntr_itr == m_counters.end())
 		throw std::exception(QString("Не найден счетчик %1").arg(IMYA_SCH).toLocal8Bit());
 
-	IMYA_PER = (*cntr_itr)->elapsed();
+	IMYA_PER = static_cast<int>((*cntr_itr)->elapsed());
 	
 	return SUCCESS;
 }
