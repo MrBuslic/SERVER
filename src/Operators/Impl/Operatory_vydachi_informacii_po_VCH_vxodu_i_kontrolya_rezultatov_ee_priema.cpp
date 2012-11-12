@@ -468,3 +468,9 @@ int MApplication::VYDAT_VX1_RKN_impl(QString IMYA, int NK, QString PR_VNUTR)
 	else
 		return DRIVER_ERROR;
 }
+
+
+int MApplication::VYDAT_KPI_NEPRER_impl(int S1, int Tv)
+{
+	return NOT_IMPLEMENTED;
+}

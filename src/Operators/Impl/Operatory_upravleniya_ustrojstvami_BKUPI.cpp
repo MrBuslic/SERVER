@@ -205,9 +205,6 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 
 	for (int i = 0; i<3; i++)
 	{
-		OmnibusPUPS733 pupsListener(&getModuleReference<OMNIBUSModule>());
-		pupsListener.clearMsgs();
-
 		if (SUCCESS != VYDAT_DIR(QVariantList() << 0x32 << 2, QVariantList()))//установка режима 2 обработки прерывпния 6 со стороны ЦБК (обработка ПУПСов)
 			LOG_AND_RETURN("Ошибка смены режима орбработки прерывания 6", LOGIC_ERROR);
 
@@ -222,6 +219,8 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 		if (SUCCESS != VYDAT_TPO_SP("ВКлN-06", dts))
 			LOG_AND_RETURN("Ошибка выдачи сообщения в ВЧМ 14Р733", LOGIC_ERROR);
 
+		OmnibusPUPS733 pupsListener(&getModuleReference<OMNIBUSModule>());
+		pupsListener.clearMsgs();
 		pupsListener.waitPUPS(3000);
 		int tmp_pups = pupsListener.getPUPS();
 		if (tmp_pups = 2)///todo fix

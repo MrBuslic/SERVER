@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::KONTROL_Rvx_KPRM_impl()
+int MApplication::KONTROL_Rvx_RM_MBK07_impl()
 {
 	/*
 	auto& dev = getModuleReference<MN8Module>();
@@ -79,7 +79,7 @@ int MApplication::VYKLYUCHIT_STANDART_impl()
 	LOG_AND_RETURN("Стандарт частоты выключен", SUCCESS);
 }
 
-int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
+int MApplication::USTANOVIT_RM_MBK07_VXOD_impl(QString ANTENNA)
 {
 /*	
 	bool res = false;
@@ -89,7 +89,7 @@ int MApplication::USTANOVIT_KPRM_VXOD_impl(QString ANTENNA)
 	return mbk07_obj->set_channel(ANTENNA) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_KPRM_PI15_impl()
+int MApplication::USTANOVIT_RM_MBK07_PI15_impl()
 {
 	/*
 	bool res = false;
@@ -98,7 +98,7 @@ int MApplication::USTANOVIT_KPRM_PI15_impl()
 	*/
 	return mbk07_obj->set_mode("ПИ15", false, false) ? SUCCESS : LOGIC_ERROR;
 }
-int MApplication::USTANOVIT_KPRM_VTF_impl()
+int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 {
 	/*
 	bool res = false;
@@ -107,7 +107,7 @@ int MApplication::USTANOVIT_KPRM_VTF_impl()
 	*/
 	return mbk07_obj->set_mode("ВТФ", false, false) ? SUCCESS : LOGIC_ERROR;
 }
-int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
+int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
 {
 /*	bool res = false;
 		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
@@ -117,7 +117,7 @@ int MApplication::USTANOVIT_KPRM_PI8_impl(int FM, int PSP)
 	
 
 }
-int MApplication::USTANOVIT_KPRM_IM_impl()
+int MApplication::USTANOVIT_RM_MBK07_IM_impl()
 {
 	/*
 	bool res = false;
@@ -133,7 +133,7 @@ int MApplication::USTANOVIT_KPRM_IM_impl()
 \param НОМЕР - номер литеры КПРМ 
 
  */
-int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
+int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 {
 
 	/////////////////////////////////

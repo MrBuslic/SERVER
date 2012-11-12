@@ -254,8 +254,8 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 	return SUCCESS;
 }; 
 
-int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
-int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
+//int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
+//int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
 
 int MApplication::VREMYA_TEST1003_impl()
 {

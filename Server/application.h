@@ -427,15 +427,15 @@ public slots:
 
 	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server
 
-	int USTANOVIT_KPRM_PI8(int FM, int PSP);
-	int USTANOVIT_KPRM_VTF();
-	int USTANOVIT_KPRM_IM();
-	int USTANOVIT_KPRM_VXOD(QString ANTENNA);
-	int USTANOVIT_KPRM_LIT(int NOMER, int REZHIM);
+	int USTANOVIT_RM_MBK07_PI8(int FM, int PSP);
+	int USTANOVIT_RM_MBK07_VTF();
+	int USTANOVIT_RM_MBK07_IM();
+	int USTANOVIT_RM_MBK07_VXOD(QString ANTENNA);
+	int USTANOVIT_RM_MBK07_LIT(int NOMER, int REZHIM);
 	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH);
 	int PODKLYUCHIT_KPRD_VXOD(QString ANT);
 	int USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA);
-	int USTANOVIT_KPRM_PI15();
+	int USTANOVIT_RM_MBK07_PI15();
 	int MKPA_KSH(int NOM);
 	int MKPA_OU(int NOM);
 	int MKPA_AB(int ADR, int NOM);
@@ -570,7 +570,9 @@ public slots:
 	int KONTROL_RKN(QString IMYA, QString PR);
 	int VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR);
 	int VYDAT_KPRD(QString ZNACH);
+	int VYDAT_KPI_NEPRER(int S1, int Tv);
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
+
 	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
 	int CHTENIE_NK(int& IMYA);
@@ -679,8 +681,8 @@ public slots:
 	private:
 #endif //SECOND_SERVER
 
-	int SVYAZ_TEST1003();
-	int VKLYUCHIT_TEST1003();
+	//int SVYAZ_TEST1003();
+	//int VKLYUCHIT_TEST1003();
 	int VREMYA_TEST1003();
 	int SAMOKONTROL_TEST1003();
 	int SBROS_TEST1003();
@@ -719,7 +721,7 @@ public slots:
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
 	
-	int KONTROL_Rvx_KPRM();
+	int KONTROL_Rvx_RM_MBK07();
 	int KONTROL_Rvyx_KPRD();
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
