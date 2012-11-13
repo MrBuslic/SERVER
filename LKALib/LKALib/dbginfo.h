@@ -4,6 +4,11 @@
 #ifndef _DBGINFO_H_
 #define _DBGINFO_H_
 
+#include <afxwin.h>
+#include <afxtempl.h>
+
+
+
 const char OBJ_EXT[] = ".r32";
 extern UINT16	START_ADDR;
 

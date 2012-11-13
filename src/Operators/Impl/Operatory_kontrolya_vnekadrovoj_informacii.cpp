@@ -1860,6 +1860,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
+	/*
 	if(ZAPIS_AB_TPO(6, 21, QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
 		LOG_AND_RETURN("Ошибка выдачи команды СПО УПИ.", LOGIC_ERROR);
 	if(CHTENIE_AB_TPO(6, 17, 6) != SUCCESS)
@@ -1877,6 +1878,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	if ((tmp_list[2].toInt() != 0x8100) || (tmp_list[3].toInt() != 0x8300) || (tmp_list[4].toInt() != 0x8500) || (tmp_list[5].toInt() != 0x8700))
 		LOG_AND_RETURN(QString("Ошибка состояния ВЧМ после сброса признаков. 0x%1 0x%2 0x%3 0x%4").arg(tmp_list[2].toInt(), 4, 16, QChar('0')).arg(tmp_list[3].toInt(), 4, 16, QChar('0')).arg(tmp_list[4].toInt(), 4, 16, QChar('0')).arg(tmp_list[5].toInt(), 4, 16, QChar('0')), LOGIC_ERROR);
 
+	*/
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
@@ -1934,6 +1936,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	////////////////////////////////Задание СПО УПИ режима контроля ГСЧ///////////////////////////////
+	/*
 	if(ZAPIS_AB_TPO(6, 21, QVariantList() << 0x0C00 << 0 << 0 << 0x0C00 << 0 << 0) != SUCCESS)
 		LOG_AND_RETURN("Ошибка выдачи команды СПО УПИ.", LOGIC_ERROR);
 	if(CHTENIE_AB_TPO(6, 17, 6) != SUCCESS)
@@ -1951,6 +1954,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	if ((tmp_list[2].toInt() != 0x8100) || (tmp_list[3].toInt() != 0x8300) || (tmp_list[4].toInt() != 0x8500) || (tmp_list[5].toInt() != 0x8700))
 		LOG_AND_RETURN(QString("Ошибка состояния ВЧМ после сброса признаков. 0x%1 0x%2 0x%3 0x%4").arg(tmp_list[2].toInt(), 4, 16, QChar('0')).arg(tmp_list[3].toInt(), 4, 16, QChar('0')).arg(tmp_list[4].toInt(), 4, 16, QChar('0')).arg(tmp_list[5].toInt(), 4, 16, QChar('0')), LOGIC_ERROR);
 
+	*/
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();

@@ -374,10 +374,17 @@ public:
 #endif //SECOND_SERVER
 			for(RMinit::DEVS::const_iterator itr = devices.begin(); itr != devices.end(); ++itr)
 			{
-				QString tmp_name_prefix = name_prefix;
-				if (itr->second != NOT_VXI_SLOT)
-					tmp_name_prefix += QString(" слот %1").arg(itr->second);
-				AddDevice<T>(QString("%1 л.а. %2").arg(tmp_name_prefix).arg(itr->first.c_str())+crate_str, itr->first.c_str());
+				try
+				{
+					QString tmp_name_prefix = name_prefix;
+					if (itr->second != NOT_VXI_SLOT)
+						tmp_name_prefix += QString(" слот %1").arg(itr->second);
+					AddDevice<T>(QString("%1 л.а. %2").arg(tmp_name_prefix).arg(itr->first.c_str())+crate_str, itr->first.c_str());
+				}
+				catch(std::exception& err)
+				{
+					SErrorLog::Instance().writeln(QString(err.what()));
+				}
 			}
 				//AddDevice<T>(name_prefix + QString().number(itr->second)+QString(" логический адрес ")+QString(itr->first.c_str()), itr->first.c_str());
 		}
