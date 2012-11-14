@@ -411,22 +411,22 @@ int MApplication::USTANOVIT_MBK07_IM_impl()
 
 int MApplication::USTANOVIT_MBK07_VYXOD_impl(QString ANTENNA)
 {
-	int C1 = 0, C2 = 0, C3 = 0;
+	int C1 = 1, C2 = 1, C3 = 1;
 	QString dirName;
 	if (!ANTENNA.compare("ОНА"))
 	{
 		dirName = "В(ОНА)-07";
-		C3 = 1;
+		C3 = 0;
 	}
 	else if (!ANTENNA.compare("МНА_плюс_У"))
 	{
 		dirName = "В(МНА+У)-07";
-		C2 = 1;
+		C2 = 0;
 	}
 	else if (!ANTENNA.compare("МНА_минус_У"))
 	{
 		dirName = "В(МНА-У)-07";
-		C1 = 1;
+		C1 = 0;
 	}
 	else
 		LOG_AND_RETURN("Неверное название антенны", ARGUMENT_ERROR);

@@ -32,7 +32,9 @@ class MonAppl : public QObject
     Q_CLASSINFO("RegisterObject", "yes")
 
 public:
+	///Конструктор класса MonAppl
 	MonAppl(QObject *parent = 0);
+	///Деструктор класса MonAppl
 	~MonAppl()
 	{
 		//SMko_Monitor::Instance().end_thread();
@@ -45,11 +47,25 @@ signals:
 	 *	\param message - текст сообщения
 	 */
 	void toLog(QString message);
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту пакет сообщений в журнал
+	 *	\param message_list - пакет сообщений
+	 */
 	void toLogList(QVariantList message_list);
-	void gotSmthng(QVariantList msgs, QString&);
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение о приходе данных на перывй адрес
+	 *	\param msgs - сообщения
+	 *	\param err_msg - возвращаемая по ссылке строка с сообщением об ошибке. если ошибок нет, то вернется пустая строка
+	 */
+	void gotSmthng(QVariantList msgs, QString& err_msg);
 private:
+	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
 public slots:
+	/**
+	*	\brief Обработчик сигнала gotSmthng объекта mko_monitor
+	*	\param msgs - сообщения
+	*/
 	void gotSmthngSlot(QVariantList msgs)
 	{
 		QString tmp = "";
@@ -57,10 +73,18 @@ public slots:
 		if(!tmp.isEmpty())
 			emit toLog(tmp);
 	}
+	/**
+	*	\brief Запрос метки времени
+	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени
+	*/
 	void timeStamp(QString& tim_str)
 	{
 		tim_str = mko_monitor.timeStamp();
 	}
+	/**
+	*	\brief Установка признака ожидания сообщения
+	*	\param chan - номер канала, на котором ожидается сообщение
+	*/
 	void set_awaited_msg(int chan)
 	{
 		OMNI_msg& tmp_msg = mko_monitor.awaited_msg;
@@ -69,6 +93,11 @@ public slots:
 		tmp_msg.swd = 0xFF;
 		mko_monitor.setRetrievedFlag(false);
 	}
+	/**
+	*	\brief Получение зарегистрированного сообщения
+	*	\param cwd - возвращаемое по ссылке командное слово сообщения
+	*	\return Ответное слово сообщения
+	*/
 	int retrieve(int& cwd)
 	{
 		mko_monitor.setRetrievedFlag(true);
