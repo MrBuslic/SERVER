@@ -11,10 +11,18 @@
 	{\
 		return true;\
 
-
+/**
+*	\class ComService
+*	\brief Класс службы
+*/
 class ComService : public QtService<QApplication>
 {
 public:
+	/**
+	*	\brief Конструктор класса ComService
+	*	\param argc - число параметров из командной строки
+	*	\param argv - параметры из командной строки
+	*/
 	ComService(int argc, char **argv)
 	: QtService<QApplication>(argc, argv, "QCOMMonitor")
     {
@@ -23,10 +31,12 @@ public:
     }
 
 protected:
+	///Выполняется при запуске службы
     void start()
     {
 		QAxFactory::startServer();
     }
+	///Выполняется при останове службы
 	void stop()
 	{
 		QAxFactory::stopServer();

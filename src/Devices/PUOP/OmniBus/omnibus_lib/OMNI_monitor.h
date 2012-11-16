@@ -13,10 +13,18 @@
 
 class OMNIBUS_INTERFACE;
 
+/**
+*	\struct OMNI_msg
+*	\brief Структура сообщений МКО
+*/
 struct OMNI_msg
 {
+	///Конструктор структры OMNI_msg
 	OMNI_msg(): chan(0), receive(false), cwd(0), swd(0xFF) {}
-
+	/**
+	*	\brief Получение адреса абонента из сообщения
+	*	\return Адрес абонента
+	*/
 	int get_addr()
 	{
 		int taval = 0;
@@ -24,6 +32,10 @@ struct OMNI_msg
 		BTI1553_ValUnpackCWD(cwd, &taval, NULL, NULL, NULL);
 		return taval;
 	}
+	/**
+	*	\brief Получение подадреса абонента из сообщения
+	*	\return Подадрес абонента
+	*/
 	int get_subaddr()
 	{
 		int saval = 0;
@@ -31,27 +43,43 @@ struct OMNI_msg
 		BTI1553_ValUnpackCWD(cwd, NULL, NULL, &saval, NULL);
 		return saval;
 	}
-
+	///Номер канала
 	int chan;
+	///Признак приема/передачи
 	bool receive;
+	///Командное слово
 	unsigned short cwd;
+	///Ответное слово
 	int swd;
+	///Текстовая интерпритация
 	std::string msg;
+	///Метка времени
 	std::string time_stamp;
+	///Слова данных
 	QVariantList words;
 };
 
+/**
+*	\class OMNI_MON_Error
+*	\brief Класс, обрабатывающий ошибки монитора МКО
+*/
 class OMNI_MON_Error : public std::exception
 {
 public:
+	/**
+	*	\brief Конструктор класса OMNI_MON_Error
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
 	OMNI_MON_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 public:
+	///Код ошибки
 	int code;
 };
 
+
 class SEQ_Handler : public boost::noncopyable
 {
-//	friend class OMNI_Monitor;
 	
 	SEQ_Handler(OMNIBUS_INTERFACE* omni_interface);
 public:
