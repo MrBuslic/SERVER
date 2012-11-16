@@ -132,7 +132,7 @@ private:
 	*/
 	bool send(int address, int subaddress, int word_count, bool with_answer, XMITFIELDS1553* Msg);
 private:
-	///Указаьель на низкоуровневый объект взаимодействия с устройством OmniBusBox
+	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	OMNIBUS_INTERFACE *card_interface;
 	///Список имен ошибок
 	std::map<std::string, ULONG> error_names;

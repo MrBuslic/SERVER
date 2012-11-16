@@ -77,59 +77,113 @@ public:
 	int code;
 };
 
-
+/**
+*	\class SEQ_Handler
+*	\brief Обработчик буферов
+*/
 class SEQ_Handler : public boost::noncopyable
 {
-	
+	/**
+	*	\brief Конструктор класса SEQ_Handler
+	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
+	*/
 	SEQ_Handler(OMNIBUS_INTERFACE* omni_interface);
 public:
+	///Тип данных для списка сообщений для одного канала
 	typedef std::list<OMNI_msg> MSGLIST;
+	///Тип данных для списка сообщений по обоим каналам
 	typedef std::map<CHANNELS, MSGLIST> MSGMAP;
+	///Деструктор класса SEQ_Handler
 	~SEQ_Handler()
 	{
 
 	}
+	/**
+	*	\brief Получение экземпляра класса SEQ_Handler. Обеспечивает наличие единственного экземпляра ланного класса
+	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
+	*/
 	static SEQ_Handler& Instance(OMNIBUS_INTERFACE* omni_interface)
 	{
 		static SEQ_Handler a(omni_interface);
 		return a;
 	}
+	/**
+	*	\brief Получение списка сообщений с определенного канала
+	*	\param chan - номер канала
+	*	\param msg_list - передаваемый по ссылке список сообщений для записи
+	*/
 	void read_list(CHANNELS chan, std::list<OMNI_msg>& msg_list);
+	/**
+	*	\brief Чтение буферов устройства
+	*/
 	void read_seq();
+	/**
+	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
+	*	\param _msgs - число слов
+	*/
 	void set_msgs_in_row(int _msgs)
 	{
 		msgs_in_row = _msgs;
 	}
+	/**
+	*	\brief Запрос метки времени
+	*	\return Строка, содержащая метку времени
+	*/
 	std::string timeStamp();
 private:
+	///Список сообщений монитора
 	MSGMAP               msg_map;
+	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	OMNIBUS_INTERFACE  *card_interface;
+	///Текущее ядро
 	HCORE				 cur_core;
+	///Переменная для хранения формата времени
 	BOOL				 timetagIsBCD;
+	///Размер буфера сообщений
 	static const int BUF_SIZE = 2048;
+	///Число слов данных в строке при формировании текстового сообщения
 	int msgs_in_row;
 };
 
+/**
+*	\class OMNI_Monitor
+*	\brief Класс, описывабщий монитор МКО
+*/
 class OMNI_Monitor : public boost::noncopyable
 {
 	friend class OMNIBUS_INTERFACE;
-
+	/**
+	*	\brief Конструктор класса OMNI_Monitor
+	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
+	*	\param channel - канал, на котором создается монитор
+	*/
 	OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel);
 public:	
 	~OMNI_Monitor();
+	/**
+	*	\brief Получение списка сообщений монитора
+	*	\param msg_list - передаваемый по ссылке список сообщений для записи
+	*/
 	void read_monitor(std::list<OMNI_msg>& msg_list);
+	/**
+	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
+	*	\param _msgs - число слов
+	*/
 	void set_msgs_in_row(int _msgs)
 	{
 		seq_handler->set_msgs_in_row(_msgs);
 	}
 	std::string timeStamp();
 private:
+	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	OMNIBUS_INTERFACE  *card_interface;
+	///Текущий канал
 	CHANNELS			cur_channel;
+	///Текущее ядро
 	HCORE				cur_core;
+	///Переменная для хранения формата времени
 	BOOL				timetagIsBCD;
-
-	mutable int BUS;
+	///Указатель на объект чтения буферов OmniBusBox
 	SEQ_Handler* seq_handler;
 
 };
