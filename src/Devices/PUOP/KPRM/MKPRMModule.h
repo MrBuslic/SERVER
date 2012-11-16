@@ -141,7 +141,7 @@ public:
 	*	\param mode - режим
 	*	\param size - размер блока(для блочного / пакета (для непрерывного) режима) в байтах
 	*/
-	void setWorkMode(int mode, int size);
+	void setWorkMode(int _mode, int size);
 	/**
 	*	\brief Сброс в состояние по умолчанию
 	*/

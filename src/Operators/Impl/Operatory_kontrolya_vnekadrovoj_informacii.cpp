@@ -774,13 +774,15 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 
 	//Настройка ОСЦ5
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
+	osc_handler->setControllerMode((*getModuleReference<MKPRMModule>())->get_mode());
+	OSC5Options op = osc_handler->getOptions(OSC5ModuleDevice::BKOI);
 	///////////////////////////Начальные параметры//////////////////////////////////////////
-	ViReal64 dt		= 5e-9; //Период дискретизации
-	ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
-	ViReal64 ev_lvl	= 2.0; //Уровень запускающего события
-	ViReal64 time   = 20e-6; //Время измерения
-	const ViInt32 pulse	= 20e-6/5e-9;//static_cast<ViInt32>(fabs(time / dt)); //Количество регистрируемых отсчетов
-	const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
+	ViReal64 dt		= op.dt; //Период дискретизации
+	ViReal64 delay	= op.delay; //Время измерения, предшествующее приходу синхрособытия 
+	ViReal64 ev_lvl	= op.ev_lvl; //Уровень запускающего события
+	ViReal64 time   = op.time; //Время измерения
+	ViInt32 pulse	= ViInt32(time/dt); //Количество регистрируемых отсчетов
+	int input_range = int(op.input_range); //диапазон входного сигнала ± 10 В в обоих каналах
 	////////////////////////////////////////////////////////////////////////////////////////
 
 	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, input_range, dt, time, delay);
@@ -802,9 +804,9 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	if(osc_handler->statusReady(osc_chan_offline))
 	{
 		ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
-		ViReal64 buff[pulse];//Массив результатов измерений
-		osc_handler->readWaveform(osc_chan_offline, &t0, &dt, pulse, buff);
-		OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse); 
+		boost::shared_array<ViReal64> buff(new ViReal64[pulse]);//Массив результатов измерений
+		osc_handler->readWaveform(osc_chan_offline, &t0, &dt, pulse, buff.get());
+		OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff.get(), dt, delay, pulse); 
 		double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
 		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
 		toProtocol(QString("Неожидаемый сигнал на %1 линии %2, длительность %3, уровень %4")\
@@ -841,10 +843,10 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		if (osc_handler->statusReady(osc_chan))
 		{
 			OSC5ModuleDevice::par_map ev_calc_values;
-			ViReal64 buff[pulse];
+			boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
 			ViReal64 t0 = 0; 
-			osc_handler->readWaveform(osc_chan, &t0, &dt, pulse, buff);
-			oscMeasurements.push_back(osc_handler->calculateValues(buff, dt, delay, pulse));
+			osc_handler->readWaveform(osc_chan, &t0, &dt, pulse, buff.get());
+			oscMeasurements.push_back(osc_handler->calculateValues(buff.get(), dt, delay, pulse));
 			osc_handler->stopMeasure();
 
 			osc_handler->startMeasure(); // новый цикл измерений
@@ -1447,13 +1449,15 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 
 	//-------------------------------------------------------> Контроль ОК
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
+	osc_handler->setControllerMode((*getModuleReference<MKPRMModule>())->get_mode());
+	OSC5Options op = osc_handler->getOptions(OSC5ModuleDevice::BKOI);
 	/////////////////////////////////Начальные параметры//////////////////////////////////////////
-	ViReal64 dt		= 200e-9; //Период дискретизации
-	ViReal64 delay	= 6e-6; //Время измерения, предшествующее приходу синхрособытия 
-	ViReal64 ev_lvl	= 1.0; //Уровень запускающего события
-	const ViInt32 pulse	= 1024; //Количество регистрируемых отсчетов
-	ViReal64 time   = dt*1024; //Время измерения
-	const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих каналах
+	ViReal64 dt		= op.dt; //Период дискретизации
+	ViReal64 delay	= op.delay; //Время измерения, предшествующее приходу синхрособытия 
+	ViReal64 ev_lvl	= op.ev_lvl; //Уровень запускающего события
+	ViReal64 time   = op.time; //Время измерения
+	const ViInt32 pulse	= ViInt32(time/dt); //Количество регистрируемых отсчетов
+	const int input_range = int(op.input_range); //диапазон входного сигнала ± 10 В в обоих каналах
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	const QString table_name = "table0";//имя таблицы с эталонами
 
@@ -1466,16 +1470,16 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 	Sleep(1000 * static_cast<DWORD>(time));
 
 	ViReal64 t0 = 0; //Время начала измерений относительно момента синхронизации в секундах
-	ViReal64 buff[pulse];//Массив результатов измерений
-	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &dt, pulse, buff);//Чтение данных по второму канала (тактовых импульсов)
-	OSC5ModuleDevice::par_map calc_values = osc_handler->calculateValues(buff, dt, delay, pulse);		//Расчет ТИ
+	boost::shared_array<ViReal64> buff(new ViReal64[pulse]);//Массив результатов измерений
+	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &dt, pulse, buff.get());//Чтение данных по второму канала (тактовых импульсов)
+	OSC5ModuleDevice::par_map calc_values = osc_handler->calculateValues(buff.get(), dt, delay, pulse);		//Расчет ТИ
 	double rt_val = calc_values.value(OSC5ModuleDevice::N_RT).toInt() * dt; //Середина фронта ТИ в мкс
 	
-	osc_handler->readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, pulse, buff);//Чтение данных по первому канала (импульсов информации)
-	OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse); 
+	osc_handler->readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, pulse, buff.get());//Чтение данных по первому канала (импульсов информации)
+	OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff.get(), dt, delay, pulse); 
 	double ev_rt_val = ev_calc_values.value(OSC5ModuleDevice::N_RT).toInt() * dt; //Середина фронта информации в мкс
 	
-	std::fill(buff, buff + pulse, 0);
+	std::fill(buff.get(), buff.get() + pulse, 0);
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////ИЗМЕРЕНИЯ ДЛЯ СРЕЗА//////////////////////////////////////////////////////////
@@ -1485,14 +1489,14 @@ int MApplication::KONTROL_VYX_BRTK_impl()
 	
 	Sleep(1000 * static_cast<DWORD>(time));
 
-	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &dt, pulse, buff);
-	calc_values = osc_handler->calculateValues(buff, dt, delay, pulse);		//Расчет ТИ
+	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &dt, pulse, buff.get());
+	calc_values = osc_handler->calculateValues(buff.get(), dt, delay, pulse);		//Расчет ТИ
 	double rt_val2 = calc_values.value(OSC5ModuleDevice::N_FT).toInt() * dt; //Середина среза ТИ в мкс
 	
-	std::fill(buff, buff + pulse, 0);
+	std::fill(buff.get(), buff.get() + pulse, 0);
 
-	osc_handler->readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, pulse, buff);//Чтение данных по первому канала (импульсов информации)
-	ev_calc_values = osc_handler->calculateValues(buff, dt, delay, pulse);
+	osc_handler->readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, pulse, buff.get());//Чтение данных по первому канала (импульсов информации)
+	ev_calc_values = osc_handler->calculateValues(buff.get(), dt, delay, pulse);
 	double ev_ft_val = ev_calc_values.value(OSC5ModuleDevice::N_FT).toInt() * dt;//Середина среза информации в мкс
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1523,13 +1527,15 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("БКОИ");
 	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
+	OSC5Options op = osc_handler->getOptions(OSC5ModuleDevice::BKOI);
+	osc_handler->setControllerMode((*getModuleReference<MKPRMModule>())->get_mode());
 	/////////////////////////////////Начальные параметры//////////////////////////////////////////
-	ViReal64 dt		= 5e-9; //Период дискретизации
-	ViReal64 delay	= 1e-6; //Время измерения, предшествующее приходу синхрособытия
-	ViReal64 ev_lvl	= 1.5; //Уровень запускающего события
-	ViReal64 time	= 2e-3; //Время измерения
+	ViReal64 dt		= op.dt; //Период дискретизации
+	ViReal64 delay	= op.delay; //Время измерения, предшествующее приходу синхрособытия
+	ViReal64 ev_lvl	= op.ev_lvl; //Уровень запускающего события
+	ViReal64 time	= op.time; //Время измерения
 	ViInt32 size	= static_cast<ViInt32>(time/dt);//Количество регистрируемых отсчетов
-	const int input_range = 10; //диапазон входного сигнала ± 10 В в обоих канала
+	const int input_range = op.input_range; //диапазон входного сигнала ± 10 В в обоих канала
 	//////////////////////////////////////////////////////////////////////////////////////////////
 
 	const QString table_name = "table1";
@@ -1555,7 +1561,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_1, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 	
 	////////////////////////////////////////////////НТИ////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nti_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_1, delay, dt, 0.1f, size, "ТИ");
+	OSC5ModuleDevice::par_map nti_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_1, delay, dt, 0.1f, size, "TI");
 	
 	bool nti = !nti_calc_values.isEmpty();
 
@@ -1581,7 +1587,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	////////////////////////////////////////////////НСИ////////////////////////////////////////////////
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 	
-	OSC5ModuleDevice::par_map nsi_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 1, size, "СИ");
+	OSC5ModuleDevice::par_map nsi_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 1, size, "SI");
 	
 	bool nsi = !nsi_calc_values.isEmpty();
 	if(nsi)
@@ -1602,7 +1608,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 
 	if(nti && nsi)
 	{
-		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime+"/СИ");
+		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime + "/СИ");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1612,12 +1618,12 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
 
 	////////////////////////////////////////////////НКИ////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nki_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size, "КИ");
+	OSC5ModuleDevice::par_map nki_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size, "KI");
 	
 	bool nki = !nki_calc_values.isEmpty();
 	if(nki)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime+"/КИ",VX);
+		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime + "/КИ",VX);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1633,7 +1639,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nki)
 	{
-		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime+"/КИ");
+		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime + "/КИ");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1643,12 +1649,12 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
 
 	////////////////////////////////////////////////НСР////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nsr_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size, "СР");
+	OSC5ModuleDevice::par_map nsr_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size, "SR");
 	
 	bool nsr = !nsr_calc_values.isEmpty();
 	if(nsr)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime+"/СР", VX, false);
+		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime + "/СР", VX, false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1664,17 +1670,17 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nsr)
 	{	
-		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime+"/СР");
+		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, dt, size, ev_lvl, VX, table_name, regime + "/СР");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
 		//Запускающим событием выставляется срез импульса (остальные настройки сохраняются)
-		osc_handler->setConfigTrigger(false,OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, ev_lvl);
+		osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, ev_lvl);
 		osc_handler->startMeasure();
 
-		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, dt, size, ev_lvl, VX, table_name, regime+"/СР", false);
+		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, dt, size, ev_lvl, VX, table_name, regime + "/СР", false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);

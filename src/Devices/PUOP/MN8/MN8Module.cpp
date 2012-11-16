@@ -249,6 +249,10 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 		}
 	}
 
+	SErrorLog::Instance().write("\n");
+	for (int j = 0; j < err_list.count(); j++)
+		SErrorLog::Instance().writeln(err_list[j]);
+
 	return success_flag;
 }
 

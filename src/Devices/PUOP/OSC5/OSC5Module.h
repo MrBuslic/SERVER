@@ -7,6 +7,19 @@
 #ifdef TEST_ENV
 #include <bitset>
 #endif
+
+struct OSC5Options 
+{
+public:
+	OSC5Options(double _dt, double _delay, double _evLvl, double _time, double inputRange) :
+	  dt(_dt), delay(_delay), ev_lvl(_evLvl), time(_time), input_range(inputRange)
+	{}
+	double dt;
+	double delay;
+	double ev_lvl;
+	double time;
+	double input_range;
+};
 /**
  *!\class OSC5_Err
  *	\brief Генератор исключений
@@ -34,10 +47,7 @@ public:
 	*	\brief Конструктор класса OSC5ModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
-	OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(_addr), path_to_etalons(QCoreApplication::applicationDirPath()+"/etalon_tables.ini")
-	{
-		init();
-	}
+	OSC5ModuleDevice(ViRsrc _addr);
 	///Деструктор класса OSC5ModuleDevice
 	~OSC5ModuleDevice()
 	{
@@ -153,7 +163,7 @@ public:
 	*	\param min_time - минимальная длительность импульса
 	*	\return Список с расчетными значениями
 	*/
-	par_map calculateValues(ViPReal64 buff, double dt, double wait_time, int count,  bool fix_lvls = false, double min_time = 1e-6);
+	par_map calculateValues(ViPReal64 buff, double dt, double wait_time, int count, bool fix_lvls = false, double min_time = 1e-6);
 	/** 
 	*   \brief Поиск индекса выходящего за границу заданного уровня
 	*	\param bg_ind - индекс начала поиска
@@ -170,7 +180,6 @@ public:
 	*	\param dt - значение дискрета времени в секундах
 	*	\param measure_delay - флаг поиска на превышение уровня
 	*	\param pulse - количество регистрируемых отсчетов
-	*	\param name - название измеряемого импульса
 	*	\return Список с расчетными значениями
 	*/
 	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name);
@@ -202,7 +211,14 @@ public:
 	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise = true);
 	///Путь к файлу с таблицами эталонов
 	const QString path_to_etalons;
+	enum directives {BRTK = 0, BKOI, SM};
+	OSC5Options getOptions(directives directive);
+	void setControllerMode(QString mode);
 private:
+	QString controller_mode;
+	QSettings osc_settings;
+	void updateSettings();
+	void createDirectiveParams(QString name, OSC5Options osc5opt);
 	/** 
 	*   \brief Нахождение суммы элементов последовательности
 	*	\param bg_ind - индекс начала

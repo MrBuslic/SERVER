@@ -29,7 +29,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	{
 		ret_str +=QString("\nНомер строки %1: ").arg(ST + i);
 		for(int j = -1; j < 15; ++j)
-			ret_str +=QString(" 0x%1").arg(frame_strs[ST + i][B + j], 0, 16);
+			ret_str +=QString(" 0x%1").arg(frame_strs[ST + i][B + j], 2, 16, QChar('0'));
 	}
 	toProtocol(ret_str);
 	return res;
@@ -180,7 +180,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 					cur_CHBN += tmp;
 					if(five_errors_byte++ < 5)
 						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято %4 эталон 0x%5 несовпадение бит данных 0x%5 ")
-							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 0, 16) .arg(et.to_ulong(), 0, 16)
+							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0'))
 						);
 				}
 			}
@@ -224,7 +224,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 		{
 			if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
 				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16).toStdString().c_str()
+										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str()
 										);
 
 			tmp_val = (tmp_val << 1) + (vals[k - 1] != 0x0F);
@@ -251,7 +251,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 			unsigned short et = ETALON1[num].toUInt();
 			if(et != *itr)
 				throw std::logic_error(QString("Несравнение СЧБИ с эталоном в кадре %1 \nв слове %2 - 0x%3 с эталоном - 0x%4")
-										.arg(frame_n ).arg(num).arg(*itr, 0, 16).arg(et, 0, 16).toStdString().c_str()
+										.arg(frame_n ).arg(num).arg(*itr, 0, 16, QChar('0')).arg(et, 0, 16, QChar('0')).toStdString().c_str()
 										);
 		}
 		local_array.clear();
@@ -293,7 +293,7 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 	{
 		if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
 			throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-									.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16).toStdString().c_str()
+									.arg(N).arg(par_rez[17]).arg(k + 1).arg(vals[k - 1], 2, 16, QChar('0')).toStdString().c_str()
 									);
 
 		tmp_val = (tmp_val << 1) + (vals[k - 1] != 0x0F);
@@ -309,7 +309,7 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 
 	QString ret_str = "Чтение СЧБИ: ";
 	foreach(QVariant val, SCHBI)
-		ret_str += QString("0x%1, ").arg(val.toUInt(), 0, 16);
+		ret_str += QString("0x%1, ").arg(val.toUInt(), 0, 16, QChar('0'));
 	ret_str.chop(1);
 	toProtocol(ret_str);
 	return res;
@@ -335,9 +335,9 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 
 	if((val1 != et1) || (val2 != et2))
 		throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4")
-								.arg(QString::number(val1, 16).toUpper()).arg(QString::number(val2, 16).toUpper())
-								.arg(QString::number(et1, 16).toUpper()).arg(QString::number(et2, 16).toUpper()).toStdString().c_str()
-								);
+									.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
+									.arg(et1, 2, 16, QChar('0')).arg(et2, 2, 16, QChar('0'))
+								.toStdString().c_str());
 	return res;
 }
 /**
@@ -382,7 +382,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				throw std::logic_error(QString("Отсутствие символа %1").arg(++i).toStdString().c_str());
 
 			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК %2").arg(++i).arg(val).toStdString().c_str());
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg(++i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
 
 			unsigned short tmp_val = SCHBK.last().toUInt();
 			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
@@ -501,7 +501,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 		etalon = (etalon >> 2) | (etalon << 14);
 		--fill_bits;
 		if(!fill_bits)
-			throw std::logic_error(QString("Нет захвата эталона квитанций: значение %1 эталон %2").arg(first_val, 0, 16).arg(etalon, 0, 16).toStdString().c_str());
+			throw std::logic_error(QString("Нет захвата эталона квитанций: значение 0x%1 эталон 0x%2").arg(first_val, 0, 16).arg(etalon, 0, 16).toStdString().c_str());
 	}
 	for(int i = 1; i < la_n; ++i)
 	{
@@ -512,7 +512,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 			etalon  = (etalon >> j) << j;
 		}
 		if(val != etalon)
-			throw std::logic_error(QString("Контроль не пройден в %1 группе: значение %2 эталон %3")
+			throw std::logic_error(QString("Контроль не пройден в %1 группе: значение 0x%2 эталон 0x%3")
 			  .arg(i).arg(val, 4, 16, QChar('0')).arg(etalon, 4, 16, QChar('0')).toStdString().c_str());
 	}
 	return res;
@@ -684,8 +684,8 @@ int MApplication::KONTROL_DTK_impl(int N)
 	{
 		QList<BYTE> vals = receive_frames[frame_n][par_rez[0] - 1];
 		if(!((vals[0] == 0x0F) &&  (vals[1] == 0xF0)))
-			throw std::logic_error(QString("Контроль ДТК: номер кадра %1, первый байт %2 второй байт %3")
-									.arg(frame_n + 1).arg(vals[0]).arg(vals[1]).toStdString().c_str()
+			throw std::logic_error(QString("Контроль ДТК: номер кадра %1, первый байт 0x%2 второй байт 0x%3")
+									.arg(frame_n + 1).arg(vals[0], 2, 16, QChar('0')).arg(vals[1], 2, 16, QChar('0')).toStdString().c_str()
 									);
 	}
 	return res;
@@ -726,7 +726,7 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 			{
 				first_msg = false;
 				throw std::logic_error(QString("Превышено допустимое число бит несравнения в кадре %1, строке %2")
-										.arg(i).arg(j).toStdString().c_str()
+										.arg(i + 1).arg(j).toStdString().c_str()
 										);
 			}
 		}
@@ -780,7 +780,7 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 		{
 			res = LOGIC_ERROR;
 			if(++CHBN < 6)
-				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte + 1).arg(vals[i], 0, 16).arg(etalons[cur_byte], 0, 16));
+				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte + 1).arg(vals[i], 2, 16, QChar('0')).arg(etalons[cur_byte], 2, 16, QChar('0')));
 		}
 	}
 	if(res != SUCCESS)
@@ -816,6 +816,19 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, 
 	bool src2_and_src3 = std::equal(src2.get(), src2.get() + size, src3.get());
 	if(!(src1_and_src2 && src2_and_src3))
 		throw std::logic_error("Несовпадение принятой по разным выходам информации.");
+
+	QString arr1_10vals = "", arr2_10vals = "", arr3_10vals = "";
+	for(int i = 0; i < 10; ++i)
+	{
+		arr1_10vals += QString("0x%1 ").arg(src1[i] & 0xff, 2, 16, QChar('0'));
+		arr2_10vals += QString("0x%1 ").arg(src2[i] & 0xff, 2, 16, QChar('0'));
+		arr3_10vals += QString("0x%1 ").arg(src3[i] & 0xff, 2, 16, QChar('0'));
+	}
+	toProtocol(QString("%1...;\n%2...;\n%3...;")
+		.arg("Массив данных канала 1: " + arr1_10vals)
+		.arg("Массив данных канала 2: " + arr2_10vals)
+		.arg("Массив данных канала 3: " + arr3_10vals));
+
 	mbkupi_dev->reset();
 	return res;
 }

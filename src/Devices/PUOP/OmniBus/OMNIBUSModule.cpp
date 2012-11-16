@@ -71,6 +71,7 @@ void OMNIBUSModule::dataReceivedSlot(QVariantList msgs, QString& err_msg)
 		{
 			for(int i = 0; i < 2; ++i)
 			{
+				int addr = itr->toInt();
 				if(abonent->has_listeners(itr->toInt()) && abonent->read_data(itr->toInt()))
 					break;
 				Sleep(100);
@@ -347,8 +348,9 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 		if(!abonent)
 			throw std::exception("Не настроен режим ОУ МКПА");
 
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		(**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE));
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	(**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::RESPONSE_DATA));
+		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		ver);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever());
 
 		(this->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModule
 	}
@@ -410,8 +412,9 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	}
 	else
 	{
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	(**this)->getDefaultListener<BaseReciever>(OMNIBUSModule::RESPONSE_DATA), _timeout);
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		(**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE),		  _timeout);
+		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,		ver->get_Reciever(),		  _timeout);
 		
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
 	}

@@ -4,6 +4,8 @@
 #include <QSettings>
 #include <QTextCodec>
 #include <unmosc5.h>
+#include <fstream>
+#include <iterator>
 #pragma warning (pop)
 
 OSC5Module::OSC5Module() 
@@ -44,6 +46,17 @@ bool OSC5Module::selfTest(const QString& device)
 	}
 	return res;
 }
+
+OSC5ModuleDevice::OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(_addr), 
+	path_to_etalons(QCoreApplication::applicationDirPath() + "/etalon_tables.ini"),
+	osc_settings(QCoreApplication::applicationDirPath() + "/bkoi_osc_params.ini", QSettings::IniFormat)
+{
+	
+	init();
+
+	updateSettings();
+}
+
 void OSC5ModuleDevice::setConfig(channels ch, state ch_stat, ViReal64 range, ViReal64 dt, ViReal64 time, ViReal64 delay)
 {
 	int stat = unmosc5_ConfigInput(handler, ch, ch_stat, 0, 0, 0);
@@ -134,41 +147,54 @@ void OSC5ModuleDevice::deinit()
 	unmosc5_close(handler);
 }
 
-OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, double dt, double delay , int count,  bool fix_lvls, double min_time)
+OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, double dt, double delay , int count, bool fix_lvls, double min_time)
 {
 	par_map values;
 	try
 	{
 		int wait_pulse = (int)(delay/dt);//количество дискретов предшествующее синхрособытию
 		int min_dr = (int)(min_time/dt); //Минимальная длительность импульса выбрано для удобства
-		int proc_dr = (int)(5e-7/dt); /*считается, что при уходе на 0,5 мкс от точки синхронизации или \
+
+		double div = osc_settings.value("DIVERGENCE/"+controller_mode, 30e-9).toDouble();
+		int proc_dr = (int)(div/dt); /*считается, что при уходе на 0,5 мкс от точки синхронизации или \
 										от вычисленной точки середины спада все переходные процессы закончились.
 										До уточнения берем удвоенную (Не берем))!*/
 		int max_dr = (int)((6e-6)/dt); //для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
+		
+		int start_ind = getIndexForLvl((wait_pulse - proc_dr), 0, buff[wait_pulse], buff, false) + proc_dr;//Ищем начало логического нуля
 
-		double u0 = meanValue(0, (wait_pulse - /*2**/proc_dr), buff);//1)	Определение уровня логического нуля
+		double u0 = meanValue(start_ind, (wait_pulse - proc_dr), buff);//1)	Определение уровня логического нуля
 		values.insert(ZERO_LEVEL, u0);
 
-		double u1_vln = meanValue((wait_pulse + /*2**/proc_dr),(wait_pulse + /*2**/proc_dr + min_dr), buff);//2)Оценка уровня логической единицы
-		//double amp_vln = u1_vln - u0; //3)	Оценка амплитуды
+		double u1_vln = meanValue((wait_pulse + proc_dr),(wait_pulse + proc_dr + min_dr), buff);//2)Оценка уровня логической единицы
+
 		double first_lvl_vln = u1_vln/2 + u0/2;	//4)	Начальная оценка длительности
 
-		int n0 = getIndexForLvl((wait_pulse - /*2**/proc_dr),(wait_pulse + /*2**/proc_dr), first_lvl_vln, buff, false);
-		int n1 = getIndexForLvl((n0 + /*2**/proc_dr),(n0 + max_dr), first_lvl_vln, buff);//беру с запасом
-		//int duration = n1 - n0; //оценка длительности в дискретах по уровню
+		int n0 = getIndexForLvl((wait_pulse - proc_dr),(wait_pulse + proc_dr), first_lvl_vln, buff, false);
+		int n1 = getIndexForLvl((n0 + proc_dr),(n0 + max_dr), first_lvl_vln, buff);//беру с запасом
 
 		double u1 = meanValue((n0 + proc_dr),(n1 - proc_dr),buff);//5) Уточнение уровня логической единицы и уточнение амплитуды
 		values.insert(HIGH_LEVEL, u1);
 
-		double amp = u1 - u0;
-		//6)	Уточнение длительности, определение фронта и среза
-		double middle_lvl = (fix_lvls) ? 1.5 : amp/2 + u0; //Уровень_0,5
-		double low_lvl = (fix_lvls) ? 0.7 : middle_lvl - 0.4 * amp;//Уровень_0,1
-		double high_lvl = (fix_lvls) ? 2.2 : middle_lvl + 0.4 * amp;//Уровень_0,9
+		double middle_lvl = 0, low_lvl = 0, high_lvl = 0;
+		if(fix_lvls)
+		{
+			middle_lvl = osc_settings.value("FIXLEVEL/MIDDLE").toDouble();
+			low_lvl = osc_settings.value("FIXLEVEL/LOW").toDouble();
+			high_lvl = osc_settings.value("FIXLEVEL/HIGH").toDouble();
+		}
+		else
+		{
+			double amp = u1 - u0;
 
+			middle_lvl = amp/2 + u0; //Уровень_0,5
+			low_lvl = middle_lvl - 0.4 * amp;//Уровень_0,1
+			high_lvl = middle_lvl + 0.4 * amp;//Уровень_0,9
+		}
+		//6)	Уточнение длительности, определение фронта и среза
 		int middle_lvl_front = getIndexForLvl((n0 - proc_dr), (n0 + proc_dr), middle_lvl, buff, false);
-		int middle_lvl_tail = getIndexForLvl((middle_lvl_front + proc_dr), (middle_lvl_front + max_dr), middle_lvl, buff);
-	   // int middle_lvl_tail = getIndexForLvl((n1 - proc_dr), (n1 + proc_dr), middle_lvl, buff);//так логичней и быстрее, но пока не рискну
+		//int middle_lvl_tail = getIndexForLvl((middle_lvl_front + proc_dr), (middle_lvl_front + max_dr), middle_lvl, buff);//криво и не логично так по алгоритму
+	    int middle_lvl_tail = getIndexForLvl((n1 - proc_dr), (n1 + proc_dr), middle_lvl, buff);//так логичней и быстрее, пока рискну
 
 		int low_lvl_front = getIndexForLvl(middle_lvl_front - proc_dr, (middle_lvl_front), low_lvl, buff, false);
 		int low_lvl_tail = getIndexForLvl(middle_lvl_tail, (middle_lvl_tail + proc_dr), low_lvl, buff);
@@ -239,7 +265,9 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double del
 		ViReal64 t0 = 0;
 		boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
 		readWaveform(channel, &t0, &dt, pulse, buff.get());
-		calc_values = calculateValues(buff.get(), dt, delay, pulse, true);	
+		std::ofstream ofs(QString("osc5_%1_arr.txt").arg(name).toLocal8Bit().data());
+		std::copy(buff.get(), buff.get() + pulse, std::ostream_iterator<double>(ofs, "\n"));
+		calc_values = calculateValues(buff.get(), dt, delay, pulse, true);
 	}
 	return calc_values;
 }
@@ -285,5 +313,63 @@ QString OSC5ModuleDevice::calcDelay(par_map pulse_values, int ti_n, double dt, V
 	return EtalonsReader(path_to_etalons).compareValuesList(table_name, tmp_values, sub_name, vx);
 }
 
+void OSC5ModuleDevice::createDirectiveParams(QString name, OSC5Options osc5opt)
+{
+	if(!osc_settings.contains(name + "/DT"))
+		osc_settings.setValue(name + "/DT", osc5opt.dt);
+	if(!osc_settings.contains(name + "/DELAY"))
+		osc_settings.setValue(name + "/DELAY", osc5opt.delay);
+	if(!osc_settings.contains(name + "/EVALUATE_LEVEL"))
+		osc_settings.setValue(name + "/EVALUATE_LEVEL", osc5opt.ev_lvl);
+	if(!osc_settings.contains(name + "/TIME"))
+		osc_settings.setValue(name + "/TIME", osc5opt.time);
+	if(!osc_settings.contains(name + "/INPUT_RANGE"))
+		osc_settings.setValue(name + "/INPUT_RANGE", osc5opt.input_range);
+}
 
+void OSC5ModuleDevice::updateSettings()
+{
+	createDirectiveParams("BRTK", OSC5Options(200e-9, 6e-6, 1.0, 2048e-7, 10.0));
+	createDirectiveParams("BKOI", OSC5Options(5e-9, 1e-6, 1.5, 2e-3, 10.0));
+	createDirectiveParams("SM", OSC5Options(5e-9, 6e-6, 2.0, 20e-6, 10.0));
 
+	if(!osc_settings.contains("DIVERGENCE/ПИ8"))
+		osc_settings.setValue("DIVERGENCE/ПИ8", 5e-7);
+	if(!osc_settings.contains("DIVERGENCE/ПИ15"))
+		osc_settings.setValue("DIVERGENCE/ПИ15", 30e-9);
+
+	if(!osc_settings.contains("FIXLEVEL/MIDDLE"))
+		osc_settings.setValue("FIXLEVEL/MIDDLE", 1.5);
+	if(!osc_settings.contains("FIXLEVEL/LOW"))
+		osc_settings.setValue("FIXLEVEL/LOW", 0.7);
+	if(!osc_settings.contains("FIXLEVEL/HIGH"))
+		osc_settings.setValue("FIXLEVEL/HIGH", 2.2);
+
+	osc_settings.sync();
+}
+
+OSC5Options OSC5ModuleDevice::getOptions(directives directive)
+{
+	QString group_name = "";
+
+	switch(directive)
+	{
+		case BRTK : group_name = "BRTK"; break;
+		case BKOI : group_name = "BKOI"; break;
+		case SM :	group_name = "SM";	 break;
+	}
+
+	osc_settings.beginGroup(group_name);
+	OSC5Options ret_opt(osc_settings.value("DT").toDouble(), 
+						osc_settings.value("DELAY").toDouble(), 
+						osc_settings.value("EVALUATE_LEVEL").toDouble(),
+						osc_settings.value("TIME").toDouble(),
+						osc_settings.value("INPUT_RANGE").toDouble());
+	osc_settings.endGroup();
+	return ret_opt;
+}
+
+void OSC5ModuleDevice::setControllerMode(QString mode)
+{
+	controller_mode = mode;
+}

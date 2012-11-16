@@ -64,6 +64,7 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 			tmp_list.insert(key.toInt(), settings.value(key).toInt());
 			
 		params_mode_map.insert("ПИ8", tmp_list);
+		params_mode_map.insert("ПИ8_БРТК", tmp_list);
 	}
 	settings.endGroup();
 
@@ -113,7 +114,7 @@ const QList<int>& MKPRMModuleDevice::Get_PAR_REZH()
 	if(params_mode_map.contains(mode))
 		return params_mode_map[mode];
     else
-        throw MKPRM_Err("Неверный режим", 0);
+		throw MKPRM_Err(QString("Неверный режим: %1").arg(mode).toLocal8Bit(), 0);
 };
 
 MKPRMModule::MKPRMModule()
@@ -240,11 +241,11 @@ void MKPRMModuleDevice::stop()
 		format_message("Мезонин КПРМ: Ошибка остановки запущенного процесса приема %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::setWorkMode(int mode, int size)
+void MKPRMModuleDevice::setWorkMode(int _mode, int size)
 {
-	int stat = mode ? unmkprm_mode_cycle(this->handler,size) : unmkprm_mode_block(this->handler,size);
+	int stat = _mode ? unmkprm_mode_cycle(this->handler,size) : unmkprm_mode_block(this->handler,size);
 	if(stat)
-		format_message(QString("Мезонин КПРМ: Ошибка установки %1 режима %i (%s)").arg(mode ? "непрерывного" : "блочного").toStdString().c_str(), stat);
+		format_message(QString("Мезонин КПРМ: Ошибка установки %1 режима %i (%s)").arg(_mode ? "непрерывного" : "блочного").toStdString().c_str(), stat);
 }
 
 void MKPRMModuleDevice::reset()
