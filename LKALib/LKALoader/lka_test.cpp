@@ -85,7 +85,7 @@ protected:
 		catch(...) //boost::bad_any_cast
 		{
 			//std::cout << "Argument parsing failed!" << std::endl;
-			std::cout << "Использование: " << argv[0] << " [опции] runmode vxiaddr rompath" << std::endl;
+			std::cout << "Использование: LKALoader.exe [опции]" << std::endl;
 			desc.print(std::cout);
 			return false;
 		}

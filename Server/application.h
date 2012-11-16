@@ -466,7 +466,8 @@ public slots:
 	int IMYA_KU(QVariantList NOMER, QVariantList& IMYA);
 	int ZADAT_NAPRYAZHENIE(int voltage, int chan);
 
-	int PODKL_KPA_ASN(QString);
+	int PODKL_KPA_ASN();
+	int VYPOLNIT_KPA_ASN(QString);
 	int OTKLYUCHIT_KPA_ASN(QString TEKST);
 
 	//int KONT_CBK();
@@ -689,7 +690,7 @@ public slots:
 	int PROGRAMMA_TEST1003(int N, QString IMYA);
 	int PUSK_TEST1003(int NOMER, int CIKL);
 	int STOP_TEST1003();
-	int ZAPROS_TEST1003(int& GOT);
+	int ZAPROS_TEST1003();
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);

@@ -81,7 +81,7 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 };
 
 
-int MApplication::PODKL_KPA_ASN_impl(QString file)
+int MApplication::VYPOLNIT_KPA_ASN_impl(QString file)
 {
 	int res = SUCCESS;
 	asn_servLib::ASNAppl asn;
@@ -93,7 +93,15 @@ int MApplication::PODKL_KPA_ASN_impl(QString file)
 	
 	return res;
 }
+
 int MApplication::OTKLYUCHIT_KPA_ASN_impl(QString TEKST)
+{
+	bool res = true;
+	//SASNModule::Instance().Test();
+	return res;
+}
+
+int MApplication::PODKL_KPA_ASN_impl()
 {
 	bool res = true;
 	//SASNModule::Instance().Test();

@@ -310,7 +310,7 @@ int MApplication::STOP_TEST1003_impl()
 	return SUCCESS;
 }
 
-int MApplication::ZAPROS_TEST1003_impl(int& GOT)
+int MApplication::ZAPROS_TEST1003_impl()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	auto lastErrState = (*mod)->GetLastErrorState();
