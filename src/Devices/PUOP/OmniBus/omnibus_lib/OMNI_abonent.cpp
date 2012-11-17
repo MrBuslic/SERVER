@@ -73,8 +73,6 @@ int OMNI_Abonent::read_data_async(int sub_addr, int max_word_count, unsigned sho
 
 	BTI1553_MsgDataRd(words, max_word_count, *RTMsg, cur_core);
 
-	///todo Анализ причитанного сообщения
-
 	return 0;
 }
 

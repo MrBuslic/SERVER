@@ -11,19 +11,28 @@ extern const WORD Crc16Table[256];
 extern const BYTE Crc8Table[256];
 //================================================================================
 
-// расчет CRC32 для блока данных, CRC-32 IEEE (Polynom = 0x104C11DB7)
-// вход: адрес буфера, размер данных в байтах
-// выход: CRC32
+/**
+ * \brief расчет CRC32 для блока данных, CRC-32 IEEE (Polynom = 0x104C11DB7)
+ * \param Buffer - адрес буфера
+ * \param Size - размер данных в байтах
+ * \return CRC32
+ */
 DWORD CalcCrc32 (void *Buffer, int Size);
 
-// расчет CRC16 для блока данных, CRC-16 CCITT (Polynom = 0x11021)
-// вход: адрес буфера, размер данных в байтах
-// выход: CRC16
+/**
+ * \brief расчет CRC16 для блока данных, CRC-16 CCITT (Polynom = 0x11021)
+ * \param Buffer - адрес буфера
+ * \param Size - размер данных в байтах
+ * \return CRC16
+ */
 WORD CalcCrc16 (void *Buffer, int Size);
 
-// расчет CRC8 для блока данных, CRC-8 CCITT (Polynom = 0x18D)
-// вход: адрес буфера, размер данных в байтах
-// выход: CRC8
+/**
+ * \brief расчет CRC8 для блока данных, CRC-8 CCITT (Polynom = 0x18D)
+ * \param Buffer - адрес буфера
+ * \param Size - размер данных в байтах
+ * \return CRC8
+ */
 BYTE CalcCrc8 (void *Buffer, int Size);
 //================================================================================
 

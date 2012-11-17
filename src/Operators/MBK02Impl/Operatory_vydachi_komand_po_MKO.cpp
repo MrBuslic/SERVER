@@ -299,7 +299,7 @@ int MApplication::ZADAT_NAPRYAZHENIE(int NAPR)
 	try
 	{
 		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-		(*tmp_handler)->setVoltage(NAPR);
+		(*tmp_handler)->setAmplitude(NAPR);
 	}
 	catch(std::exception& err)
 	{

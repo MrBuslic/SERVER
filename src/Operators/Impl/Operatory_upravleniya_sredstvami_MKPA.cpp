@@ -2,20 +2,6 @@
 
 int MApplication::KONTROL_Rvx_RM_MBK07_impl()
 {
-	/*
-	auto& dev = getModuleReference<MN8Module>();
-	(*dev)->start_measuring(true);
-	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
-	{
-		Sleep(100);
-		QApplication::processEvents();
-	}
-	double tmp_p = (*dev)->get_chan_val(7);
-	toProtocol(QString("Pвх КПРМ %1").arg(tmp_p));
-	// 8 <=-2
-	return (tmp_p <= -2)?SUCCESS:LOGIC_ERROR;
-	*/
-
 	auto& dev = getModuleReference<NRPZModule>();
 
 	double _pow = (*dev)->get_power();

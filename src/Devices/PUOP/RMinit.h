@@ -15,7 +15,10 @@
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
-
+/**
+ * \class VISA_Err
+ * \brief Класс описатель ошибок VXI_Visa устройств
+ */
 class VISA_Err : public std::exception
 {
 public:
@@ -24,6 +27,12 @@ public:
 	int code;
 };
 
+/**
+ * \class RMinit
+ * \brief Класс взаимодействия с менеджером ресурсов VXI устройств
+ *
+ * Позволяет опрашивать шину VXI  и получать список подлюченных устройств.
+ */
 class RMinit : public boost::noncopyable
 {
 private:
@@ -34,14 +43,26 @@ private:
 		fill_map();
 	}
 public:
+	///Тип описания устройства
 	typedef std::list<std::pair<std::string, int> > DEVS;
+	///Тип таблицы устройств
 	typedef std::map<int, DEVS > DEVICE_MAP;
 
+	/** 
+	 * \brief Функция поиска идентификатора устройства в таблице устройств 
+	 * \param model_num - идентификатор устройства
+	 * \return true - если идентификатор устройства не найден
+	 */
 	bool Empty(int model_num) const
 	{
 		return dev_map.find(model_num) == dev_map.end();
 	}
 
+	/**
+	 * \brief Функция получения описателя устройства
+	 * \param model_num - идентификатор устройства
+	 * \return Описатель устройства с заданным идентификатором. Если Описатель не найден будет возникнет исключительная ситуация.
+	 */
 	const DEVS& GetDeviceDesc(int model_num) const
 	{
 		DEVICE_MAP::const_iterator itr = dev_map.find(model_num);
@@ -50,9 +71,10 @@ public:
 
 		return itr->second;
 	}
-	///Заполнение списка устройств
+	///Функция опроса менеждера шиеы VXI и заполнение списка устройств
 	void fill_map();
 private:
+	///Таблица опсиателей устройств шины VXI
 	DEVICE_MAP dev_map;
 
 	friend struct Loki::CreateUsingNew<RMinit>;

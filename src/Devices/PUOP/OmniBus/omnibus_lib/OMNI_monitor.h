@@ -185,7 +185,8 @@ private:
 	BOOL				timetagIsBCD;
 	///Указатель на объект чтения буферов OmniBusBox
 	SEQ_Handler* seq_handler;
-
+	///Линия основная/резервная
+	mutable int BUS;
 };
 
 #endif

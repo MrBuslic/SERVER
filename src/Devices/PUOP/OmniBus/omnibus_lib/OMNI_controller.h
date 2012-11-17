@@ -148,8 +148,6 @@ private:
 	COMMANDS commands;
 	///Линия основная/резервная
 	mutable int BUS;
-	///Линия основная/резервная
-	bool dev_flag;
 	///Командное слово посднего сообщения
 	int last_cwd;
 

@@ -244,17 +244,17 @@ void OMNIBUSModule::ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNA
 	if (tpo)//Выдать через ТПО
 		command_name.insert(0,"АБ");
 
-	ExecuteCmd(boost::bind(&OMNIBUSModule::Apply_commandImpl, this, command_name, cmd->second.get<2>(), cmd->second.get<3>(), data), cmd->second.get<2>(), tpo);
+	ExecuteCmd(boost::bind(&OMNIBUSModule::Apply_commandImpl, this, command_name, cmd->second.get<2>(), cmd->second.get<3>(), data), tpo);
 }
 
 void OMNIBUSModule::Apply_command(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_)
 {
-	return ExecuteCmd(boost::bind(&OMNIBUSModule::Apply_commandImpl, this, IMYA, A, P_A, SDN_), A, IMYA.startsWith("АБ"));
+	return ExecuteCmd(boost::bind(&OMNIBUSModule::Apply_commandImpl, this, IMYA, A, P_A, SDN_), IMYA.startsWith("АБ"));
 }
 
 void OMNIBUSModule::SendDir(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
 {
-	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, SKN_, SDN_, _timeout), 1, true);
+	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, SKN_, SDN_, _timeout), true);
 }
 
 void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& konf)
@@ -278,16 +278,14 @@ void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& k
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 
-								 /*таймаут*/tmp_data.second + tmp_plus_timeout), 
-						/*адрес МКПА*/1, /*передавать через ТТПО*/true);
+								 /*таймаут*/tmp_data.second + tmp_plus_timeout), true);
 }
 
 void OMNIBUSModule::BTPOTest(int type, int n_test)
 {
 	const int BTPO_TIMEOUT = 300000;
 	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
-									QVariantList(), QVariantList() << directives["BTPO_TEST"].first << type << n_test, directives["BTPO_TEST"].second), 
-					   /*адрес МКПА*/1, /*передавать через ТТПО*/true);
+									QVariantList(), QVariantList() << directives["BTPO_TEST"].first << type << n_test, directives["BTPO_TEST"].second), true);
 }
 
 void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
@@ -295,13 +293,12 @@ void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 	const int DEF_TIMEOUT = 3000;
 	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
 									QVariantList() << directives["SEND_MKO"].first << cmd << ((**this)->getTargetChannel() | ((**this)->isOnReserveLine() << 1)), 
-									SDN, directives["SEND_MKO"].second), 
-					   /*адрес МКПА*/1, /*передавать через ТТПО*/true);
+									SDN, directives["SEND_MKO"].second), true);
 
 }
 
 template<typename F>
-void OMNIBUSModule::ExecuteCmd(F func, int A, bool tpo)//+
+void OMNIBUSModule::ExecuteCmd(F func, bool tpo)//+
 {
 	tmp_cwd = -1;
 	monitor.set_awaited_msg((int)(**this)->getSelectedChannel());//задать монитору ожидание по выбранному каналу и заданному адресу
@@ -403,7 +400,7 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	else if(directives["BTPO_TEST"].first == SKN_[0].toInt())
 	{
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Listener>(new Waiter(_timeout)));
-		abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, boost::shared_ptr<Listener>(new SPOListener(directives["BTPO_TEST"].second)), directives["BTPO_TEST"].second);
+		abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, boost::shared_ptr<Listener>(new TPOMessageWaiter(directives["BTPO_TEST"].second, TTPO_Codes::CBK_PDO)), directives["BTPO_TEST"].second);
 		//todo Добавится читалка состояния ЦБК
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)),(**this)->getSourceChannel(), &SDN_, words_k);
 
@@ -426,7 +423,7 @@ void OMNIBUSModule::waitSPO(CHANNELS chan)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP,	boost::shared_ptr<Listener>(new SPOListener(directives["BTPO_TEST"].second)), directives["BTPO_TEST"].second);
+	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP,	boost::shared_ptr<Listener>(new TPOMessageWaiter(directives["BTPO_TEST"].second, TTPO_Codes::CBK_PDO)), directives["BTPO_TEST"].second);
 	abonent->reset_listeners();
 	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
 	abonent->removeLastActiveListener(OMNIBUSModule::DYN_STOP);

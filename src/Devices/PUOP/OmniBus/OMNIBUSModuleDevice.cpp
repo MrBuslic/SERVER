@@ -200,8 +200,3 @@ void OMNIBUSModuleDevice::setErrorType(std::string _name, int value, int count, 
 
 	controller->set_error_type(_name, value, count, wordpos, bitpos);
 }
-
-void OMNIBUSModuleDevice::setVoltage(int voltage, CHANNELS chan)
-{
-	setAmplitude(voltage, chan);
-}

@@ -18,14 +18,28 @@
 
 #include "defines.h"
 
+/**
+ * \class OMNI_CORE_Error
+ * \brief Класс ошибок устройства OMNIBusBox
+ */
 class OMNI_CORE_Error : public std::exception
 {
 public:
+	/**
+	 * \brief Инициализация объекта ошибки
+	 * \param msg - сообщение об ошибке
+	 * \param err_code - код ошибки
+	 */
 	OMNI_CORE_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 public:
+	///Код ошибки
 	int code;
 };
 
+/**
+ * \class OMNIBUS_INTERFACE
+ * \brief Класс управления устройством OMNIBusBox
+ */
 class OMNIBUS_INTERFACE
 {
 private:
@@ -33,39 +47,64 @@ private:
 private:
 	///сеанс связи с утройством
 	HCARD hCard;
-	HCORE* cores;
+	///Текущее ядро OMNIBusBox
 	HCORE cur_core;
 
+	///Тип записи об абонентах на подадресе
 	typedef std::map<int, boost::shared_ptr<OMNI_Abonent> > ADDR_MAP;
+	///Тип записи об абонентах на адресе
 	typedef std::map<int, ADDR_MAP> ABONENTS;
+	///Тип записи о контроллерах на адресе
 	typedef std::map<int, boost::shared_ptr<OMNI_Controller> > CONTROLLERS;
+	///Тип записи о мониторах на адресе
 	typedef std::map<int, boost::shared_ptr<OMNI_Monitor> > MONITORS;
 
+	///Список абонентов
 	ABONENTS abonents;
+	///Список контролеров
 	CONTROLLERS controllers;
+	///Список мониторов
 	MONITORS monitors;
 
+	/**
+	 * \class CardReseter
+	 * \brief Класс автоматического совобождения ресурсов устройства
+	 */
 	class CardReseter
 	{
 		public:
+			/**
+			 * \brief Инициализация объекта освобождения ресурсов устройства OMNIBusBox
+			 * \param host - указатель на объект управления устройством OMNIBusBox
+		 	 */
 			CardReseter(OMNIBUS_INTERFACE* host) : host_(host)
 			{
 				host_->stopCore();
 			}
+			///Освобождение ресурсов OMNIBusBox
 			~CardReseter()
 			{
 				host_->startCore();
 			}
 		private:
+			///Указатель на освобождаемый ресурс
 			OMNIBUS_INTERFACE* host_;
 	};
 
 public:
+	/**
+	 * \brief Функция формирования командного слова
+	 * \param adr - адрес целевого устройства МКО
+	 * \param sub_adr - подадрес целевого устройства МКО
+	 * \param count_words - число слов передачи
+	 * \param read_flag - признак операции чтения
+	 * \return Сформированное КС в соответствии с ГОСТ Р 52070-2003
+	 */
 	static int FormCmdWord(int adr, int sub_adr, int count_words, bool read_flag)
 	{
 		return BTI1553_ValPackCWD(adr, read_flag, sub_adr, count_words);//term t/r subadr word_count
 	}
-	/*!
+	/**
 	 * \brief Инициализация устройства.
 	 *
 	 * Попытка инициализации устройства с получением номера сеанса #hCard
@@ -73,54 +112,136 @@ public:
 	 *	\example init_device(1, &core);
 	 */
 	OMNIBUS_INTERFACE(CARD_NUM card, CORE_NUM core);
+	///Удаление объекта управления
 	~OMNIBUS_INTERFACE();
 
+	/**
+	 * \brief Процедура самотестирования устройства OMNIBusBox
+	 * \return true в случае успешного завершения тестирования. 
+	 * \remark При возникновении ошибок формируются соответствующие исключительные ситуации.
+	 */
 	bool self_test();
 
+	///Получение идентификатора текущего ядра
 	HCORE getCurCore()
 	{
 		return cur_core;
 	}
-
+	///Получение идентификатора текущего устройства
 	HCARD getCardDescriptor()
 	{
 		return hCard;
 	}
+	/**
+	 * \brief Установить линию обмена по МКО
+	 * \param base - основная линия обмена
+	 */
 	void setLine(bool base)
 	{
 		base_bus = base;
 	}
 
+	/**
+	 * Очистить спики абонентов, контроллеров и мониторов
+	 */
 	void clear_objects()
 	{
 		abonents.clear();
 		controllers.clear();
 		monitors.clear();
 	}
+	/**
+	 * \brief Получение сообщения об ошибке
+	 * \param Код ошибки 
+	 * \return Сообщение об ошибке
+	 */
 	std::string getErrMsg(int errval) const;
-
+	/**
+	 * \brief Добавление абонента в список абонентов на адресе
+	 * \param channel - канал МКО, на котором размещается абонент
+	 * \param addr - адрес МКО, на котором размещается абонент
+	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
+	 * \return Указатель на созданного абонента
+	 */
 	OMNI_Abonent* addAbonent(CHANNELS channel, int addr, bool refresh_state = true);
+	/**
+	 * \brief Удаление абонента из списка абонентов
+	 * \param channel - канал МКО, на котором размещается абонент
+	 * \param addr - адрес МКО, на котором размещается абонент
+	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
+	 */
 	void removeAbonent(CHANNELS channel, int address, bool refresh_state = true);
+	/**
+	 * \brief Получение установленного абонента
+	 * \param channel - канал МКО, на котором размещается абонент
+	 * \param addr - адрес МКО, на котором размещается абонент
+	 */
 	OMNI_Abonent* getAbonent(CHANNELS channel, int address) const;
 	
+	/**
+	 * \brief Добавление контроллера в список контроллеров на адресе
+	 * \param channel - канал МКО, на котором размещается контроллер
+	 * \param addr - адрес МКО, на котором размещается контроллер
+	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
+	 * \return Указатель на созданного контроллера
+	 */
 	OMNI_Controller* addController(CHANNELS channel, bool refresh_state = true);
+	/**
+	 * \brief Удаление контроллера из списка контроллеров
+	 * \param channel - канал МКО, на котором размещается контроллер
+	 * \param addr - адрес МКО, на котором размещается контроллер
+	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
+	 */
 	void removeController(CHANNELS channel, bool refresh_state = true);
+	/**
+	 * \brief Получение установленного контроллера
+	 * \param channel - канал МКО, на котором размещается контроллер
+	 * \param addr - адрес МКО, на котором размещается контроллер
+	 */
 	OMNI_Controller* getController(CHANNELS channel) const;
-
+	/**
+	 * \brief Добавление монитора в список мониторов на адресе
+	 * \param channel - канал МКО, на котором размещается монитор
+	 * \param addr - адрес МКО, на котором размещается монитор
+	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
+	 * \return Указатель на созданного монитора
+	 */
 	OMNI_Monitor* addMonitor(CHANNELS channel, bool refresh_state = true);
+	/**
+	 * \brief Удаление монитора из списка мониторов
+	 * \param channel - канал МКО, на котором размещается монитор
+	 * \param addr - адрес МКО, на котором размещается монитор
+	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
+	 */
 	void removeMonitor(CHANNELS channel, bool refresh_state = true);
+	/**
+	 * \brief Получение установленного монитора
+	 * \param channel - канал МКО, на котором размещается монитор
+	 * \param addr - адрес МКО, на котором размещается монитор
+	 */
 	OMNI_Monitor* getMonitor(CHANNELS channel) const;
+	/**
+	 * \brief Установить амплитуду сигнала
+	 * \param ampl - уровень сигнала в Вольтах
+	 * \param chan - номер канала МКО, на котором изменяется амплитуда
+	 */
 	void setAmplitude(unsigned short ampl, CHANNELS chan);
+	/**
+	 * \brief Получение текущего стандарта амплитуды сигнала на шине МКО
+	 * \param chan - номер опрашиваемого канала МКО
+	 */
 	unsigned short getAmplitude(CHANNELS chan);
 protected:	
-	/*!
+	/**
 	 * \brief Запуск обработки ядра в текущей конфигурации
+	 * 
 	 * Вызывается после конфигурирования каналов ядр как
 	 * контроллеров шины или терминалов перед собственно
 	 * обменом данными
 	 * \param core_n - номер ядра
 	 */
 	void startCore();
+	 ///Остановка всех операций с текущим ядром OMNIBusBox
 	void stopCore();
 
 	template <class T, class P>
@@ -136,6 +257,7 @@ protected:
 	T* get(const P& params) const;
 
 private:
+	///Текущая линия обмена по МКО
 	bool base_bus;
 };
 

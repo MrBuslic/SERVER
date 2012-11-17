@@ -190,7 +190,7 @@ int MApplication::IMYA_KU_impl(QVariantList NOMER, QVariantList& IMYA)
 int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR, int chan)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	(*tmp_handler)->setVoltage(NAPR, static_cast<CHANNELS>(chan));
+	(*tmp_handler)->setAmplitude(NAPR, static_cast<CHANNELS>(chan));
 
 	return SUCCESS;
 }

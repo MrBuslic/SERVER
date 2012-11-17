@@ -13,6 +13,7 @@ class MApplication;
 class BaseSender;
 class FOIInterface;
 
+///Перечисление кодов директив ТТПО
 enum DIRECTIVE_CODES
 {
 	PRERYV			= 0x01,
@@ -43,82 +44,183 @@ enum DIRECTIVE_CODES
 	ZAPROS_0		= 0x38,
 	CBK_RECONFIG	= 0xFE
 };
-
+/** 
+ * \class OMNIBUSModule
+ * \brief Класс управления взаимодействия с ТТПО
+ */
 class OMNIBUSModule : public QObject, public Dereferencer<OMNIBUSModuleDevice>
 {
 	Q_OBJECT
+	///Тип функции выполнения обмена с помощью директив ТТПО
 	typedef bool (OMNIBUSModuleDevice::*CMD_EXECUTOR)(CHANNELS, int, int, const QList<QVariant>&);
+	///Тип функции выполнения обмена с помощью стандартных команд МКО
 	typedef bool (OMNIBUSModule::*SELF_EXECUTOR)(CHANNELS, int, int, const QList<QVariant>&);
-
+	///Тип списка функций выполнения обмена с помощью директив ТТПО
 	typedef QMap<QString, CMD_EXECUTOR> OMNI_COMMAND;
+	///Тип списка функций выполнения обмена с помощью стандартных команд МКО
 	typedef QMap<QString, SELF_EXECUTOR> TPO_COMMAND;
-	///код директивы - время ожидания
+	///Тип значения списка директив ТТПО (код директивы - время ожидания)
 	typedef std::pair<DIRECTIVE_CODES, int> DIRECTIVE_PAIR;
-	///имя директивы - параметры
+	///Тип списка директив ТТПО (имя директивы - параметры)
 	typedef QMap<QString, DIRECTIVE_PAIR> CBK_DIRECTIVE;
 
 private:
+	///Инициализация объекта
 	OMNIBUSModule();
 
 	template<typename F>
-	void ExecuteCmd(F func, int A, bool tpo);
+	/**
+	 * \brief Функция выполнения обмена с ТТПО
+	 *
+	 * Оборачивает вызовы друших функций. Основное назначение - сконцентрировать изменение состояния обмена (признаки достоверности, ОС и КС)
+	 * \param func - выполняемая функция обмена
+	 * \param tpo - признак взаимодействия с абонентами через ТТПО. true - обмен через ТТПО, falsнепосредственно.
+	 */
+	void ExecuteCmd(F func, bool tpo);
+	/**
+	 * \brief Выполнение команды из списка команд.
+	 *
+	 * Команда может быть как командой ТТПО так и непосредственной. 
+	 * Список поддерживаемых команд:
+	 * - ЗАПАБ - запись в абонента
+	 * - ЧТАБ - чтение абонента
+	 * - Ф4 - команда формата Ф4
+	 * - АБЗАПАБ - запись в абонента через ТТПО
+	 * - АБЧТАБ - чтение абонента через ТТПО
+	 * - Ф4 - команда формата Ф4 через ТТПО
+	 * \param IMYA - название команды
+	 * \param A - адрес целевого абонента
+	 * \param P_A - подадрес целевого абонента
+	 * \param SDN_ - слова для передачи/размер буфера приема
+	 */
 	void Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_);
+	/**
+	 * \brief Выполнение директивы ТТПО
+	 * \param SKN_ - массив командных слов
+	 * \param SDN_ - амссив слов данных
+	 * \param _timeout - время ожидания ответа от ТТПО
+	 */
 	void SendDirImpl(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout);
-	///Выдача команды через ТПО. Объединяет все команды МКО, выдающиеся через ТПО
+	/**
+	 * \brief Процедура обмена с ТТПО.
+	 * \param sender - объект отправки данных ЦБК
+	 * \param rec - объект записи принятых от ЦБК данных
+	 * \param chan - канал обмена МКО
+	 * \param SDN - слова данных
+	 * \param command - коммандные слова
+	 * \return true - если не было ошибок
+	 * \remark В случае ошибок формируются соответствующие исключительные ситуации.
+	 */
 	bool TransferCommand(boost::shared_ptr<BaseSender> sender, boost::shared_ptr<BaseSaver> rec, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[]);
+	/**
+	 * \brief Процедура формирования команды для ТТПО
+	 * \param cmd - код директивы ТТПО
+	 * \param adr - адрес целевого абонента
+	 * \param sub_adr - подадрес целевого абонента
+	 *\ param param - параметр команды
+	 * \param res - сформированная команда ТТПО
+	 */
 	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
 	friend struct Loki::CreateUsingNew<OMNIBUSModule>;
 
 private:
+	///Список команд непосредственного взаимодействия с обонентами 
 	OMNI_COMMAND commands;
+	///Список команд взаимодействия с абонентами через ТТПО
 	TPO_COMMAND tpo_commands;
-	bool waiting_messages;
+	///Последнее отправленное командное слово
 	int tmp_cwd;
+	///Директивы ТТПО
 	CBK_DIRECTIVE directives;
+	///Монитор МКО
 	commonLib::MonAppl monitor;
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 public slots:
+	/**
+	 * \brief Функция приема данных от монитора
+	 * \param msg - список принятых сообщений
+	 * \param err_msg - сформированное сообщение об ошибке
+	 */
 	void dataReceivedSlot(QVariantList msgs,QString& err_msg);
 public:
+	///Перечисление подадресов используемых для взаимодействия с ТТПО
 	enum PORTS
 	{
-		COMMAND_OUT = 1,
-		COMMAND_PARAMS = 2,
-		DYN_STOP = 4,
-		DYN_DATA = 5,
-		R732_RESP = 6,
-		R732_RESP_DATA = 7,
-		SCHBK = 8,
-		RESPONSE = 16,
-		RESPONSE_DATA = 17
+		COMMAND_OUT = 1,///Выдача команды ТТПО
+		COMMAND_PARAMS = 2,///Параметры команды ТТПО
+		DYN_STOP = 4,///Прием сообщений из ПДО ТТПО
+		DYN_DATA = 5,///Параметры сообщений ПДО ТТПО
+		R732_RESP = 6,///Сообщения о взаимодействии с 14Р732
+		R732_RESP_DATA = 7,///Параметры Сообщений о взаимодействии с 14Р732
+		SCHBK = 8,///Сформированное СЧБК
+		RESPONSE = 16,///Прием сообщений от обработчиков прерываний ТТПО
+		RESPONSE_DATA = 17///Параметры сообщений от обработчиков прерываний ТТПО
 	};
-
+	///Канал МКО по-умолчанию
 	static const CHANNELS def_channel = CHANNEL_2;
 
 public:
+	/**
+	 * \brief Функция ожидания сообщений от ТТПО
+	 * \param abonent - абонент ожидающий сообщений
+	 * \param rec - объект записи полученных данных
+	 * \remark В случае возникновения ошибок формируются исключительные ситуации
+	 */
 	void Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> rec);
-
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
 	static QString getNamePrefix()
 	{
 		return "OmniBusBox";
 	}
-
+	/**
+	 * \brief Ожидание прихода сообщений от монитора.
+	 * \param wait_time - время ожидания сообщения
+	 * \param st - время начала ожидания
+	 * \return true - если время ожидания истекло.
+	 */
 	bool wait_event(int wait_time, const LARGE_INTEGER& st);
+	/**
+	 * \brief Проверка работы в режиме абонента
+	 * \param chan - канал, на котором работает абонент
+	 */
 	bool hasTPOConnected(CHANNELS chan = def_channel) const;
+	/**
+	 * \brief Установить формирователь запросов прерывания
+	 * \param _foi_handler - объект - формирователь прерыванию для контроллера
+	 */
 	void setInterrupter(FOI_Interface* _foi_handler)
 	{
 		foi_handler = _foi_handler;
 	}
+	/**
+	 * Получить указатель на монитор
+	 */
 	const commonLib::MonAppl* get_Monitor() const
 	{
 		return &monitor;
 	}
-
+	/**
+	 * Обновить информацию менеджера VISA об устройстве.
+	 */
 	void RenewDevices();
+	/**
+	 * \brief Получить базового абонента
+	 * \param chan канал МКО, на котором располагается базовый клиент
+	 */
 	OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
+	/**
+	 * \brief Добавить базового абонента на указанный канал
+	 * \param chan канал МКО, на котором располагается базовый клиент
+	 */
 	OMNI_Abonent* addDefaultAbonent(CHANNELS chan = def_channel);
-
+	/**
+	 * \brief Процедура самотестирования
+	 * \param device - символьное обозначение устройства
+	 */
 	bool selfTest(const QString& device);
 	/*!
 	 * \brief Подключение к монитору шины
@@ -167,16 +269,54 @@ public:
 	 * \param SDN - слова данных
 	 */
 	void SendKsSdTPO(int cmd, const QList<QVariant>& SDN);
-	///Запись в абонент через ТПО
+	/**
+	 * \brief Запись в абонент через ТПО
+	 * \param chan - канал взаимодействия МКО
+	 * \param adr - адрес целевого абонента
+	 * \param sub_adr - подадрес целевого абонента
+	 * \param SDN - данные для передачи
+	 */
 	bool WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN);
-	///Чтение из абонента через ТПО
+	/**
+	 * \brief Чтение из абонента через ТПО
+	 * \param chan - канал взаимодействия МКО
+	 * \param adr - адрес целевого абонента
+	 * \param sub_adr - подадрес целевого абонента
+	 * \param SDN - количество слов данных, которые надо прочитать с целевого абонента
+	 */
 	bool ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,const  QList<QVariant>& SDN_);
-	///Выдача команды Ф4 через ТПО
+	/**
+	 * \brief Выдача команды Ф4 через ТПО
+	 * \param chan - канал взаимодействия МКО
+	 * \param adr - адрес целевого абонента
+	 * \param cmd - код команды Ф4
+	 * \param SDN_ - параметры команды Ф4
+	 */
 	bool F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_);
+	/**
+	 * \brief Форсирование перехода в режим абонента
+	 * \param chan - канал взаимодействия МКО на котором будет располагаться базовый абонент
+	 */
 	void ForceTPOAbonent(CHANNELS chan);
-
+	/**
+	 * \brief Процедура ожидания запуска ТТПО
+	 * \param chan - канал взаимодействия МКО, на котором ожидается обмен с ТТПО
+	 */
 	void waitSPO(CHANNELS chan = def_channel);
+	/**
+	 * \brief Ожидание заданных сообщений от ТТПО
+	 * \param sub_addr - подадрес на котором ожидается сообщение
+	 * \param wait_time - время ожидания сообщения
+	 * \param code - код ожидаемого сообщения
+	 * \return true - Если истекло время ожидания
+	 */
 	bool wait_for_messages(int sub_addr, int wait_time, int _code);
+	/**
+	 * \brief Функция ожидания сообщений от ТТПО о принятых ЦБК прерываниях
+	 * \param n - номер ожидаемого прерывания
+	 * \param timeout - время ожидания сообщения
+	 * \return true - если истекло время ожидания
+	 */
 	bool waitIRQ(int n, int timeout = 3000);
 #ifdef TEST_ENV
 	static bool selfTest_res;

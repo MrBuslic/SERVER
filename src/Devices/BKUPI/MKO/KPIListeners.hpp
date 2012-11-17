@@ -21,6 +21,11 @@ enum KPI_MSGS
 class KPIVerifyer : public BaseVerifyer
 {
 public:
+	/**
+	 * \brief Инициализация верификатора сообщений от ТТПО при работе с 14Р732
+	 * \param timeout - время ожидания сообщений
+	 * \param rec - объект приема данных от ТТПО
+	 */
 	KPIVerifyer(int time_out, boost::shared_ptr<BaseReciever> rec) : BaseVerifyer(time_out, rec, boost::assign::list_of(END_CODE)), pups_flag(false), schbk_flag(false)
 	{
 		setAwaitableMsgs(boost::assign::map_list_of	
@@ -41,6 +46,18 @@ public:
 													(0x0802, "Закончена обработка"));
 	}
 
+	/**
+	 * \brief Функция обработки поступивших данных от ТТПО
+	 * \param itface - указатель на объект управления устройством OMNIBus Box
+	 * \param chan - номер канала МКО, по которому осуществляется передача
+	 * \param addr - адрес, на который поступили данные
+	 * \param subaddr - подадрес, на который поступили данные
+	 * \param word_count - количество слов поступивших данных
+	 * \param words - поступившие слова данных
+	 * 
+	 * Полученные данные предварительно обрабатываются и записываются во временный буфер.
+	 * \remark При получении сообщений не входящих в список ожидаемых или при несравнении контрольных сумм сообщений формируются исключительные ситуации.
+	 */
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
 	{
 		this->BaseVerifyer::receive_message(itface, chan, addr, subaddr, word_count, words);
@@ -59,6 +76,12 @@ public:
 			schbk_flag = true;
 	}
 
+	/**
+	 * \brief Функция сброса текущего состояния верификатора.
+	 * 
+	 * Если верификатор получил и обработал данные от ТТПО, то эти данные удаляются и состояние верификатора приводится к исходному.
+	 * return Блокируещее состояние обработчика. Если верификатор блокирует выполнение до получения соответствующего сообщения от ТТПО - true
+	 */
 	bool clearAll()
 	{	
 		pups_flag = false;
@@ -68,6 +91,13 @@ public:
 		return this->BaseVerifyer::clearAll();
 	}
 
+	/**
+	* \brief Проверка корректности пришедших от ТТПО данных
+	* \param timed_out - признак истечения времени ожидания валидных сообщений от ТТПО
+	* \param sav - объект сохранения принятых данных в целевом прострастве
+	* \return Если данные соответствуют ожидаемым - возвращается true.
+	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
+	 */
 	bool Commit(bool timed_out, SAVER& sav)
 	{
 		if(pups_flag)
@@ -80,8 +110,11 @@ public:
 	}
 	
 private:
+	//Признак наличия ПУПС
 	bool pups_flag;
+	///Признак наличия СЧБК
 	bool schbk_flag;
+	///Значение принятого ПУПС
 	int pups;
 };
 

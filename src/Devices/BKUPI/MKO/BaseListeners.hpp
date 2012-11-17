@@ -4,15 +4,33 @@
 #include "OMNI_abonent.h"
 #include "MKPA_MKOSender.hpp"
 
+/**
+ * \class BaseWaiter
+ * \brief Базовый класс для классов ожидающих определенные данные на подадресе
+ */
 class BaseWaiter : public Listener
 {
 public:
+	/**
+	 * \brief Инициализация объекта ожидания
+	 * \param timeout - время ожидания сообщений
+	 */
 	explicit BaseWaiter(int timeout) : Listener(timeout)
 	{
 	}
-	
+	///Удаление объекта ожидания
 	virtual ~BaseWaiter(){}
-
+	/**
+	 * \brief Функция обработки поступивших данных от ТТПО
+	 * \param itface - указатель на объект управления устройством OMNIBus Box
+	 * \param chan - номер канала МКО, по которому осуществляется передача
+	 * \param addr - адрес, на который поступили данные
+	 * \param subaddr - подадрес, на который поступили данные
+	 * \param word_count - количество слов поступивших данных
+	 * \param words - поступившие слова данных
+	 * 
+	 * Полученные данные предварительно обрабатываются и записываются во временный буфер.
+	 */
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words) throw()
 	{
 		if(!isBlocker())
@@ -21,13 +39,25 @@ public:
 		std::copy(words, words + word_count, std::back_inserter(data));
 	}
 
+	/**
+	 * \brief Функция сброса текущего состояния обработчика.
+	 * 
+	 * Если обработчик получил и обработал данные от ТТПО, то эти данные удаляются и состояние обработчика приводится к исходному.
+	 * return Блокируещее состояние обработчика. Если обработчик блокирует выполнение до получения соответствующего сообщения от ТТПО - true
+	 */
 	bool clearAll() override
 	{
 		data.clear();
 
 		return isBlocker();
 	}
-
+	/**
+	* \brief Проверка корректности пришедших от ТТПО данных
+	* \param timed_out - признак истечения времени ожидания валидных сообщений от ТТПО
+	* \param sav - объект сохранения принятых данных в целевом прострастве
+	* \return Если данные соответствуют ожидаемым - возвращается true.
+	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
+	*/
 	virtual bool Commit(bool timed_out, SAVER& sav) override
 	{
 		if(timed_out)
@@ -35,30 +65,46 @@ public:
 
 		return !isBlocker();
 	}
-
+	/**
+	 * \brief Получение данных, принятых от ТТПО
+	 * \return массив полученных данных
+	 */
 	const QVariantList& get_data() const
 	{
 		return data;
 	}
-
+	/**
+	 * \brief Определение наличия данных от ТТПО
+	 * \return екгу - true - если данные были получены.
+	 */
 	bool has_data()
 	{
 		return data.empty();
 	}
 
 private:
+	///Полученные данные
 	QVariantList data;
 };
 
+/**
+ * \class BaseReciever
+ * \brief Базовый класс объектов получателей данных от ТТПО
+ */
 class BaseReciever : public BaseWaiter
 {
 public:
+	/**
+	 * \brief Инициализация объекта приема данных
+	 * \param timeout - время ожидания сообщений
+	 */
 	explicit BaseReciever(int timeout) : BaseWaiter(timeout)
 	{
 	}
-	
+	///Удаление объекта приема данных
 	virtual ~BaseReciever(){}
 
+	///Функция расчета контрольной суммы принятых данных
 	unsigned short data_crc() const
 	{
 		const QVariantList& data = get_data();
@@ -72,12 +118,23 @@ public:
 };
 
 
-//Verifyer должен знать <код ответа, "Сообщение о приеме", "количество СД, которые надо прочитать из 5па"
+/**
+ * \class BaseVerifyer
+ * \brief Базовый класс для объктов проверки корректности принятых от ТТПО данных
+ */
 class BaseVerifyer : public Listener
 {
 public:
+	///Тип ожидаемых сообщений о ТТПО
 	typedef std::map<unsigned short, QString > VERDATA;
+	///Тип ожидаемых сообщений завершения ожидания
 	typedef std::set<unsigned int> VER_SUCCESS;
+	/**
+	 * \brief Инициализация объекта верификации данных
+	 * \param timeout - время ожидания сообщений
+	 * \param rec - объект приема данных от ТТПО
+	 * \param success_codes - список кодов завершения обработки
+	 */
 	BaseVerifyer::BaseVerifyer(int time_out, boost::shared_ptr<BaseReciever> rec, const VER_SUCCESS& success_codes) : Listener(time_out),
 																																 reciever(rec), 
 																																 error(false), 
@@ -85,9 +142,20 @@ public:
 	{
 		success_results = success_codes;
 	}
-
+	///Удаление объекта верификации
 	virtual ~BaseVerifyer(){}
-
+	/**
+	 * \brief Функция обработки поступивших данных от ТТПО
+	 * \param itface - указатель на объект управления устройством OMNIBus Box
+	 * \param chan - номер канала МКО, по которому осуществляется передача
+	 * \param addr - адрес, на который поступили данные
+	 * \param subaddr - подадрес, на который поступили данные
+	 * \param word_count - количество слов поступивших данных
+	 * \param words - поступившие слова данных
+	 * 
+	 * Полученные данные предварительно обрабатываются и записываются во временный буфер.
+	 * \remark При получении сообщений не входящих в список ожидаемых или при несравнении контрольных сумм сообщений формируются исключительные ситуации.
+	 */
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words) throw()
 	{
 		if(!isBlocker())
@@ -115,7 +183,12 @@ public:
 		success = (success_results.find(words[0]) != success_results.end());
 		error   = words[0];
 	}
-
+	/**
+	 * \brief Функция сброса текущего состояния верификатора.
+	 * 
+	 * Если верификатор получил и обработал данные от ТТПО, то эти данные удаляются и состояние верификатора приводится к исходному.
+	 * return Блокируещее состояние обработчика. Если верификатор блокирует выполнение до получения соответствующего сообщения от ТТПО - true
+	 */
 	bool clearAll()
 	{
 		success = false;
@@ -124,7 +197,13 @@ public:
 
 		return this->Listener::isBlocker();
 	}
-
+	/**
+	* \brief Проверка корректности пришедших от ТТПО данных
+	* \param timed_out - признак истечения времени ожидания валидных сообщений от ТТПО
+	* \param sav - объект сохранения принятых данных в целевом прострастве
+	* \return Если данные соответствуют ожидаемым - возвращается true.
+	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
+	 */
 	bool Commit(bool timed_out, SAVER& sav)
 	{
 		if(!err_msg.empty())
@@ -149,20 +228,33 @@ public:
 
 		return success;
 	}
-
+	/**
+	 * \brief Функция задания ожидаемых сообщений
+	 * \param in_msgs - список ожидаемых сообщений
+	 */
 	void setAwaitableMsgs(const VERDATA& in_msgs)
 	{
 		msgs = in_msgs;
 	}
+	/**
+	 * \brief Функция задания ожидаемых кодов завершения
+	 * \param in_msgs - список ожидаемых сообщений
+	 */
 	void setSuccessCodes(const VER_SUCCESS& in_msgs)
 	{
 		success_results = in_msgs;
 	}
+	///Получение связанного с верификатором приемника сообщений от ТТПО
 	boost::shared_ptr<BaseReciever>& get_Reciever()
 	{
 		return reciever;
 	}
 protected:
+	/**
+	 * \brief Получение строки состояния, соответствующей принятому сообщению ТТПО
+	 * \param Код полученного сообщения
+	 * \return Строка соответствующего состояния верификатора
+	 */
 	QString getMsg(int code)
 	{
 		if(msgs.find(code) == msgs.end())
@@ -170,16 +262,25 @@ protected:
 
 		return msgs[code];//Используется там, где уже бросится Exception если нет такого кода
 	}
+	/**
+	 * Установить состояние ошибки верификации
+	 */
 	void SetError(const std::string& err)
 	{
 		err_msg = err;
 	}
 private:
+	///Сообщение об ошибки верификатора
 	std::string err_msg;
+	///Список ожидаемых сообщений от ТТПО
 	VERDATA msgs;
+	///Признак успешной верификации данных
 	bool success;
+	///Код ошибки
 	unsigned short error;
+	///Связанный с верификатором приемник данных от ТТПО
 	boost::shared_ptr<BaseReciever> reciever;
+	///Список ожидаемых кодов завершения
 	VER_SUCCESS success_results;
 };
 

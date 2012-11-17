@@ -8,9 +8,14 @@
 
 #include "BaseListeners.hpp"
 
+/**
+ * \class TTPO_Codes
+ * \brief Класс хранитель возможных кодов сообщений ТТПО
+ */
 class TTPO_Codes
 {
 public:
+	//Перечисление кодов сообщений ТТПО
 	enum RESPONCES
 	{
 		SPO_START       = 0x0001,
@@ -65,6 +70,7 @@ public:
 		MISS_OK_NUMBER  = 0x8409,
 	};
 public:
+	///Список кодов сообщений ТТПО
 	static BaseVerifyer::VERDATA msgs; 
 };
 
@@ -74,11 +80,28 @@ class Verifyer : public BaseVerifyer
 public:
 
 public:
+	/**
+	 * \brief Инициализация объекта верификации данных
+	 * \param timeout - время ожидания сообщений
+	 * \param rec - объект приема данных от ТТПО
+	 * \param success_codes - список кодов завершения обработки
+	 */
 	Verifyer::Verifyer(int time_out, boost::shared_ptr<BaseReciever> rec, const std::set<unsigned int>& success_codes) : BaseVerifyer(time_out, rec, success_codes)
 	{
 		setAwaitableMsgs(TTPO_Codes::msgs);
 	}
-
+	/**
+	 * \brief Функция обработки поступивших данных от ТТПО
+	 * \param itface - указатель на объект управления устройством OMNIBus Box
+	 * \param chan - номер канала МКО, по которому осуществляется передача
+	 * \param addr - адрес, на который поступили данные
+	 * \param subaddr - подадрес, на который поступили данные
+	 * \param word_count - количество слов поступивших данных
+	 * \param words - поступившие слова данных
+	 * 
+	 * Полученные данные предварительно обрабатываются и записываются во временный буфер.
+	 * \remark При получении сообщений не входящих в список ожидаемых или при несравнении контрольных сумм сообщений формируются исключительные ситуации.
+	 */
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
 	{
 		if(!isBlocker())
@@ -97,12 +120,27 @@ public:
 	}
 };
 
+/**
+ * \class Waiter
+ * \brief Класс объектов ожидающих определенных сообщений от ТТПО
+ */
 class Waiter : public BaseWaiter
 {
 public:
+	/**
+	 * \brief Инициализация объекта ожидания
+	 * \param timeout - время ожидания сообщений
+	 */
 	explicit Waiter(int timeout) : BaseWaiter(timeout)
 	{
 	}
+	/**
+	* \brief Проверка корректности пришедших от ТТПО данных
+	* \param timed_out - признак истечения времени ожидания валидных сообщений от ТТПО
+	* \param sav - объект сохранения принятых данных в целевом прострастве
+	* \return Если данные соответствуют ожидаемым - возвращается true.
+	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
+	*/
 	bool Commit(bool timed_out, SAVER& sav) override
 	{
 		if(!has_data())
