@@ -167,6 +167,7 @@ bool MApplication::connect_mbk07()
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
 	int ask_code = 0;
+	changeStatusFunc("РМ МБК07/Соединение","разорвано");
 	while(mbk07_obj->isNull())
 	{
 		ask_code = 2;
