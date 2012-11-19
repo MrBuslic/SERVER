@@ -72,7 +72,11 @@ int MApplication::USTANOVIT_RM_MBK07_VXOD_impl(QString ANTENNA)
 	res = getModuleReference<KPRMModule>().toggle_ant(ANTENNA);
 	return ((res) ? SUCCESS : OTHER_ERROR);
 */
-	return mbk07_obj->set_channel(ANTENNA) ? SUCCESS : LOGIC_ERROR;
+	int res;
+	res = mbk07_obj->set_channel(ANTENNA);
+	if (res == SUCCESS)
+		changeStatusFunc("РМ МБК07/Антенна",ANTENNA);
+	return  res;
 }
 
 int MApplication::USTANOVIT_RM_MBK07_PI15_impl()
@@ -82,7 +86,11 @@ int MApplication::USTANOVIT_RM_MBK07_PI15_impl()
 	res = getModuleReference<KPRMModule>().toggle_rezh("ПИ15");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	return mbk07_obj->set_mode("ПИ15", false, false) ? SUCCESS : LOGIC_ERROR;
+	int res;
+	res = mbk07_obj->set_mode("ПИ15", false, false);
+	if (res == SUCCESS)
+		changeStatusFunc("РМ МБК07/Режим","ПИ15");
+	return  res;
 }
 int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 {
@@ -91,7 +99,11 @@ int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 	res = getModuleReference<KPRMModule>().toggle_rezh("ВТФ");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	return mbk07_obj->set_mode("ВТФ", false, false) ? SUCCESS : LOGIC_ERROR;
+	int res;
+	res = mbk07_obj->set_mode("ВТФ", false, false);
+	if (res == SUCCESS)
+		changeStatusFunc("РМ МБК07/Режим","ВТФ");
+	return  res;
 }
 int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
 {
@@ -99,7 +111,14 @@ int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
 		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
 		return ((res) ? SUCCESS : OTHER_ERROR);
 */
-	return (mbk07_obj->set_mode("ПИ8", false, (FM==2)) & mbk07_obj->set_psp(PSP)) ? SUCCESS : LOGIC_ERROR;
+		int res;
+	res = (mbk07_obj->set_mode("ПИ8", false, (FM==2)) & mbk07_obj->set_psp(PSP));
+	if (res == SUCCESS)
+	{
+		changeStatusFunc("РМ МБК07/Режим","ПИ8");
+		changeStatusFunc("РМ МБК07/ПСП",QString::number(PSP));
+	}
+	return  res;
 	
 
 }

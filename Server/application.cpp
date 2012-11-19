@@ -146,7 +146,7 @@ void MApplication::initial_state_test()
 		if (getModuleReference<STUFFModule>().getMFSK("РБШ")->tested && (*ps_handler)->tested)
 			SSignalClass::Instance().toProtocol("НИ включен и отключен от обоих входов БКУПИ");
 		if ((*getModuleReference<FOIModule>())->tested)
-			SSignalClass::Instance().toProtocol("Цепи выдачи импульсных сигналов на БКПИ находятся в исходном состоянии");
+			SSignalClass::Instance().toProtocol("Цепи выдачи импульсных сигналов на БКУПИ находятся в исходном состоянии");
 		if ((*getModuleReference<KPRDModule>())->ols()->tested && (*getModuleReference<KPRMModule>())->ols()->tested)
 			SSignalClass::Instance().toProtocol("Сняты потенциальные сигналы");
 
@@ -177,17 +177,20 @@ bool MApplication::connect_mbk07()
 
 		if(ask_code == 2)//кнопка "продолжить"
 		{
-			toLog("Ошибка при соединении с КПА МБК07");
+			toLog("Ошибка при соединении с РМ МБК07");
 			break;
 		}
 		mbk07_obj->setControl(con_str);
 	}
 	if(ask_code != 2)
 	{
-		changeStatusFunc("КПА МБК07/Соединение","установлено");
+		changeStatusFunc("РМ МБК07/Соединение","установлено");
 		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
 		mbk07_obj->connect_kpa();
+		changeStatusFunc("РМ МБК07/Режим","ПИ15");
+		changeStatusFunc("РМ МБК07/Антенна","ОНА");
+		changeStatusFunc("РМ МБК07/Литера","1");
 	}
 	return true;
 }
