@@ -59,36 +59,6 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(VM_OFF_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка выключения ВМ"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
-void OMNIBUSModule::dataReceivedSlot(QVariantList msgs, QString& err_msg)
-{
-	for(QVariantList::ConstIterator itr = msgs.begin(); itr != msgs.end(); ++itr)
-	{
-		OMNI_Abonent* abonent = getDefaultAbonent(static_cast<CHANNELS>(itr->toInt()));
-		if(!abonent)
-			return;
-		++itr;
-		try
-		{
-			for(int i = 0; i < 2; ++i)
-			{
-				int addr = itr->toInt();
-				if(abonent->has_listeners(itr->toInt()) && abonent->read_data(itr->toInt()))
-					break;
-				Sleep(100);
-			}
-		}
-		catch(std::exception& err)
-		{
-			SSignalClass::Instance().toProtocol(err.what());
-		}
-		catch(...)
-		{
-			SSignalClass::Instance().toProtocol("Неизвестная ошибка в обработчике сигнала от монитора");
-		}
-	}
-	//SetEvent(dataReceivedMutex);
-}
-
 OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1)
 {
 	RenewDevices();
@@ -311,8 +281,8 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo)//+
 	(**this)->set_os( monitor.retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
 	
 	int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
-	if (cwd !=  rec_cwd && tmp_cwd != -1)
-		throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg((**this)->get_cwd(), 4, 16, QChar('0')).toLocal8Bit());
+	if (rec_cwd != -1 && cwd !=  rec_cwd)
+		throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg(rec_cwd, 4, 16, QChar('0')).toLocal8Bit());
 	
 	if ((**this)->get_os() == SWD1553_BUSY)
 		throw std::exception("Абонент занят");
@@ -346,8 +316,8 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 			throw std::exception("Не настроен режим ОУ МКПА");
 
 		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		ver);
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever());
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,		ver);
 
 		(this->*cmd.value())(chan, A, P_A, SDN_);//Вызываем функции объекта OMNIBUSModule
 	}
@@ -410,8 +380,8 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 	else
 	{
 		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever(), _timeout);
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
-		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,		ver->get_Reciever(),		  _timeout);
 		
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
 	}
@@ -443,7 +413,6 @@ bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 
 	while(!loop.processEvents())
 	{
-		//QCoreApplication::processEvents();		
 		QueryPerformanceCounter(&cur);
 		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
 			return true;
@@ -479,6 +448,7 @@ void OMNIBUSModule::Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> s
 		bool f = false;
 		while(abonent->hasBlockingListeners())//Ждем пока не кончатся блокирующие listeners. Не зациклится, потому что сработает таймаут
 		{
+			abonent->read_data();
 			abonent->FormListenersData(f, *sav);//кидает исключение если что не так
 			f = wait_event(abonent->get_next_wait_time(), st);
 		}

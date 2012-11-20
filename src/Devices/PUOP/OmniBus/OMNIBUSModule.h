@@ -136,13 +136,6 @@ private:
 	commonLib::MonAppl monitor;
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
-public slots:
-	/**
-	 * \brief Функция приема данных от монитора
-	 * \param msg - список принятых сообщений
-	 * \param err_msg - сформированное сообщение об ошибке
-	 */
-	void dataReceivedSlot(QVariantList msgs,QString& err_msg);
 public:
 	///Перечисление подадресов используемых для взаимодействия с ТТПО
 	enum PORTS

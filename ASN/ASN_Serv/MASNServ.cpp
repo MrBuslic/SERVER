@@ -39,6 +39,7 @@ MASNServ::~MASNServ()
 void MASNServ::Stop()
 {
 	asn_PutToDLLInfo(1);
+	isWorking = false;
 }
 int MASNServ::Run(const char* scenario)
 {

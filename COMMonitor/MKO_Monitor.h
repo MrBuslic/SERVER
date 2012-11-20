@@ -37,6 +37,7 @@ private:
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 
 public:
+	QWaitCondition retrieve_wait;
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	///Мьютекс на модификацию списка сообщений
@@ -79,9 +80,7 @@ public:
 	*/
 	void setRetrievedFlag(bool flag)
 	{
-		msg_mutex.lock();
 		retrieved_flag = flag;
-		msg_mutex.unlock();
 	}
 	/**
 	*	\brief Получение флага успешной регистрации сообщения
@@ -89,10 +88,7 @@ public:
 	*/
 	bool getRetrievedFlag()
 	{
-		msg_mutex.lock();
-		bool flag = retrieved_flag;
-		msg_mutex.unlock();
-		return flag;
+		return retrieved_flag;
 	}
 
 private:
@@ -107,8 +103,6 @@ private:
 	void read_chan(CHANNELS chan);
 	///Число слов данных в одной строке при формировании сообщения серверу
 	static const int msgs_in_row = 4;
-	///Список сохраненных сообщений
-	QVariantList msgs;
 protected:
 	///Переопределение основной функции потока
 	void run();
@@ -123,11 +117,6 @@ signals:
 	*	\param message_list - пакет сообщений
 	*/
 	void toLogList(QVariantList message_list);
-	/**
-	*	\brief Сигнал о наличии сообщений на первом адресе
-	*	\param msgs - данные сообщений (имитация двумерного массива [канал, подадрес])
-	*/
-	void gotSmthng(QVariantList msgs);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();

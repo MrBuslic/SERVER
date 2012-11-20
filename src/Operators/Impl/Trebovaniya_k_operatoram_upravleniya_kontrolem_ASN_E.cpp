@@ -1,6 +1,29 @@
 #include "application.h"
 #include "asn_server.h"
 
+#include <QThread>
+
+class ASNExecutor : public QThread
+{
+public:
+	ASNExecutor(QObject* parent = NULL) : QThread(parent){};
+protected:
+	///Переопределение основной функции потока
+	void run()
+	{
+		asn_servLib::ASNAppl asn;
+		asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
+		connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
+		connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
+		connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
+
+
+		asn.Run_(file_name);
+	};
+public:
+	QString file_name;
+};
+
 void MApplication::ExecuteASNCmd(int cmd, QString str)
 {
 	toProtocol(str);
@@ -80,30 +103,38 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 	};
 };
 
-
 int MApplication::VYPOLNIT_KPA_ASN_impl(QString file)
 {
 	int res = SUCCESS;
-	asn_servLib::ASNAppl asn;
-	asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
-	connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
-	connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
-	connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
-	res = asn.Run_(file);
-	
+
+	is_working = true;
+
+	ASNExecutor kpa_asn;
+	kpa_asn.file_name = file;
+	kpa_asn.start();
+
+	QEventLoop loop;
+	while(is_working && kpa_asn.isRunning())
+		while(!loop.processEvents());
+
+	if(kpa_asn.isRunning())
+	{
+		kpa_asn.terminate();
+		kpa_asn.wait(3000);
+	}
+
 	return res;
 }
 
 int MApplication::OTKLYUCHIT_KPA_ASN_impl(QString TEKST)
 {
-	bool res = true;
-	//SASNModule::Instance().Test();
-	return res;
+	is_working = false;
+	return SUCCESS;
 }
 
 int MApplication::PODKL_KPA_ASN_impl()
 {
-	bool res = true;
-	//SASNModule::Instance().Test();
-	return res;
+	asn_servLib::ASNAppl asn;
+	asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
+	return asn.isNull();
 }

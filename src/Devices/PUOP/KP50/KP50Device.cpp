@@ -1,7 +1,7 @@
 #include "KP50Device.h"
-#include <QTextCodec>
 
 #pragma warning (push, 0) 
+#include <QTextCodec>
 #include <unkp50.h>
 #include <boost/format.hpp>
 #include <boost/shared_ptr.hpp>

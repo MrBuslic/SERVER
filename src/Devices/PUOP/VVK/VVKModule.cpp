@@ -1,8 +1,9 @@
-#include "VVKModule.h"
 #pragma warning (push, 0) 
+#include "VVKModule.h"
 #include <unvvk4.h>
-#pragma warning (pop) 
 #include <QTextCodec>
+#pragma warning (pop) 
+
 bool VVKModule::selfTest(const QString& device)
 {
 	if(!switchDevice(device))

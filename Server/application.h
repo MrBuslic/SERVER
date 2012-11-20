@@ -344,6 +344,10 @@ private:
 	template<class T>
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 public slots:
+	void stopWorking()
+	{
+		is_working = false;
+	}
 	bool is_alive()
 	{
 		return true;
@@ -889,6 +893,7 @@ private:
 	QVariantList imit_inf_cbk;
 	QVariantList imit_inf_schbk;
 	unsigned int imit_kvit_word;
+	bool is_working;
 	//QSettings m_config;
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;

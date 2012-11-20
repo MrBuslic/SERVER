@@ -1,10 +1,10 @@
-#include <QApplication>
 #include "FOIModule.h"
 #include "OMNIBUSModule.h"
-#include <QTextCodec>
 
 #pragma warning (push, 0) 
+#include <QApplication>
 #include <unfoi.h>
+#include <QTextCodec>
 #pragma warning (pop) 
 
 bool FOIModule::selfTest(const QString& device)

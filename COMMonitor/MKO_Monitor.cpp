@@ -49,12 +49,8 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 				awaited_msg.swd = i->swd;
 				awaited_msg.cwd = i->cwd;
 				retrieved_flag = true;
+				retrieve_wait.wakeAll();
 			msg_mutex.unlock();
-		}
-		if (i->get_addr() == 1 && !i->receive)
-		{
-			msgs.push_back(chan);
-			msgs.push_back(i->get_subaddr());
 		}
 		
 		timer_msg_list.push_back(QVariantList() << i->receive << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words) << QString(i->time_stamp.c_str()));
@@ -73,11 +69,4 @@ void Mko_Monitor::timer_timeout()
 
 	if(!tmp_list.isEmpty())
 		emit toLogList(tmp_list);
-
-	if(!msgs.isEmpty())
-	{
-		emit gotSmthng(msgs);
-		msgs.clear();
-	}
-
 }	

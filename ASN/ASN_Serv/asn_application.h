@@ -12,7 +12,9 @@
 
 #include "MASNServ.h"
 
-
+/**
+ * \brief 
+ */
 class ASNAppl : public QObject
 {
     Q_OBJECT
@@ -40,7 +42,14 @@ signals:
 	void asn_error(QString);
 public slots:
 	int Run_(QString fname);
-	void Run(QString fname){};
+	void Run(QString fname)
+	{
+		Run_(fname);
+	};
+	void Stop()
+	{
+		serv.Stop();
+	}
 private:
 	MASNServ& serv;
 

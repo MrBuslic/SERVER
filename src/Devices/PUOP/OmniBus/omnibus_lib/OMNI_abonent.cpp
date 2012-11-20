@@ -115,7 +115,6 @@ bool OMNI_Abonent::read_data(const ADDRESS_LIST& sub_addr)
 	std::vector<bool> res;
 	res.reserve(sub_addr.size());
 
-	//std::transform(sub_addr.begin(), sub_addr.end(), res.begin(), std::bind1st(std::mem_fun1_t<bool, OMNI_Abonent, int>(&OMNI_Abonent::read_data), this));
 	std::transform(sub_addr.begin(), sub_addr.end(), std::back_inserter(res), [this](int addr){return this->read_data(addr);});
 	
 	return std::find(res.begin(), res.end(), true) != res.end(); 
@@ -127,7 +126,10 @@ bool OMNI_Abonent::read_data()
 	res.reserve(listeners.size());
 
 	bool (OMNI_Abonent::*rd)(int);
-	std::transform(listeners.begin(), listeners.end(), res.begin(), bl::bind(rd, this, (&bl::_1)->*&LISTENERS_BIND::value_type::first));
+	for(auto listener = listeners.begin(); listener!=listeners.end(); ++listener)
+		res.push_back(read_data(listener->first));
+
+	//std::transform(listeners.begin(), listeners.end(), res.begin(), bl::bind(rd, this, (&bl::_1)->*&LISTENERS_BIND::value_type::first));
 
 	return std::find(res.begin(), res.end(), true) != res.end(); 
 }

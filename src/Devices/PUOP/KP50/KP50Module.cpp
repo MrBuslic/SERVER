@@ -1,6 +1,9 @@
 #include "KP50Module.h"
+
+#pragma warning (push, 0) 
 #include <unkp50.h>
 #include <QTextCodec>
+#pragma warning (pop) 
 
 bool KP50Module::selfTest(const QString& device)
 {

@@ -231,7 +231,6 @@ bool MApplication::connect_to_monitor()
 
 			QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-			QObject::connect(omni.get_Monitor(),	SIGNAL(gotSmthng(QVariantList,QString&)),&omni,				SLOT(dataReceivedSlot(QVariantList,QString&)), Qt::DirectConnection);
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
 		}
 		return true;

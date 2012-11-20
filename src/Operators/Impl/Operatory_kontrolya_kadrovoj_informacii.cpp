@@ -179,7 +179,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 				{
 					cur_CHBN += tmp;
 					if(five_errors_byte++ < 5)
-						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято %4 эталон 0x%5 несовпадение бит данных 0x%5 ")
+						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
 							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0'))
 						);
 				}

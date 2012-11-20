@@ -8,9 +8,9 @@ extern "C"
 {
 	#include <unmds32.h>
 }
+#include <boost/format.hpp>
 #pragma warning (pop)
 
-#include <boost/format.hpp>
 
 MDSModule::MDSModule()
 {

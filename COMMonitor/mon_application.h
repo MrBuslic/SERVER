@@ -52,27 +52,10 @@ signals:
 	 *	\param message_list - пакет сообщений
 	 */
 	void toLogList(QVariantList message_list);
-	/**
-	 *	\brief Асинхронный сигнал, передающий клиенту сообщение о приходе данных на перывй адрес
-	 *	\param msgs - сообщения
-	 *	\param err_msg - возвращаемая по ссылке строка с сообщением об ошибке. если ошибок нет, то вернется пустая строка
-	 */
-	void gotSmthng(QVariantList msgs, QString& err_msg);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
 public slots:
-	/**
-	*	\brief Обработчик сигнала gotSmthng объекта mko_monitor
-	*	\param msgs - сообщения
-	*/
-	void gotSmthngSlot(QVariantList msgs)
-	{
-		QString tmp = "";
-		emit gotSmthng(msgs, tmp);
-		if(!tmp.isEmpty())
-			emit toLog(tmp);
-	}
 	/**
 	*	\brief Запрос метки времени
 	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени
@@ -100,7 +83,14 @@ public slots:
 	*/
 	int retrieve(int& cwd)
 	{
-		mko_monitor.setRetrievedFlag(true);
+		mko_monitor.msg_mutex.lock();
+		while(!mko_monitor.getRetrievedFlag())
+		{
+			if(!mko_monitor.retrieve_wait.wait(&mko_monitor.msg_mutex, 3000))
+				break;
+		}
+		mko_monitor.msg_mutex.unlock();
+		//mko_monitor.setRetrievedFlag(true);
 		cwd =  mko_monitor.getAwaitedMsg().cwd;
 		return mko_monitor.getAwaitedMsg().swd; 
 	}

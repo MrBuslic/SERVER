@@ -1,6 +1,9 @@
 #include "PSModule.h"
 #include "Settings.h"
+
+#pragma warning (push, 0)
 #include <QTextCodec>
+#pragma warning (pop)
 
 QString PSModule::ag_addr = "";
 QString PSModule::ps_addr = "";

@@ -166,6 +166,25 @@ int MApplication::CHTENIE_OK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER
 
 int CheckLists(const QVariantList& A, const QVariantList& B)
 {
+	if(A == B)
+		return SUCCESS;
+
+	QString etalon = "";
+	for(auto i = 0; i < B.size(); ++i)
+	{
+		etalon += QString("%1, ").arg(B.at(i).toInt());
+	}
+	etalon.chop(2);
+
+	QString keys = "";
+	for(auto i = 0; i < A.size(); ++i)
+	{
+		keys += QString("%1, ").arg(A.at(i).toInt());
+	}
+	keys.chop(2);
+
+
+	throw std::exception(QString("Несравнение ОК. Ожидался массив [%1], принят [%2]").arg(etalon).arg(keys).toLocal8Bit());
 	return A == B ? 0 : LOGIC_ERROR;
 }
 
@@ -2172,7 +2191,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	{
 		value = (*rrc)->GetMeasure();
 	}
-	catch (const RRC101_Err& err)
+	catch (const RRC101_Err&)
 	{
 		(*rrc)->SetAccumMode(RRC101ModuleDevice::RRC101_AccumOff);
 		Sleep(500);
@@ -2185,7 +2204,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 		}
 		catch (const RRC101_Err& err)
 		{
-			LOG_AND_RETURN("Компаратор Ч7-1014 неисправен, отсутствуют обмены", DRIVER_ERROR);
+			LOG_AND_RETURN(QString("Компаратор Ч7-1014 неисправен, отсутствуют обмены. %1").arg(err.what()), DRIVER_ERROR);
 		}
 	};
 

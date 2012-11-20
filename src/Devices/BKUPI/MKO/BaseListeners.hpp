@@ -174,11 +174,8 @@ public:
 			return;
 		}
 
-		if(word_count == 3 && words[2] != get_Reciever()->data_crc())
-		{
-			err_msg = (boost::format("Несравнение контрольных сумм: ожидалось %i принято %i") % words[2] % get_Reciever()->data_crc()).str().c_str();
-			return;
-		}
+		if(word_count == 3)
+			crc = words[2];
 
 		success = (success_results.find(words[0]) != success_results.end());
 		error   = words[0];
@@ -193,6 +190,7 @@ public:
 	{
 		success = false;
 		error = 0;
+		crc = -1;
 		err_msg.clear();
 
 		return this->Listener::isBlocker();
@@ -214,6 +212,9 @@ public:
 		
 		if((error & 0x8000) != 0)
 			throw std::exception(msgs[error].toLocal8Bit());
+
+		if(crc >=0 && crc != get_Reciever()->data_crc())
+			throw std::exception((boost::format("Несравнение контрольных сумм: ожидалось %i принято %i") % crc % get_Reciever()->data_crc()).str().c_str());
 
 		if(success)
 		{
@@ -282,6 +283,7 @@ private:
 	boost::shared_ptr<BaseReciever> reciever;
 	///Список ожидаемых кодов завершения
 	VER_SUCCESS success_results;
+	int crc;
 };
 
 #endif
