@@ -82,6 +82,8 @@ bool MBK07Appl::set_lit(double n)
 	try
 	{
 	
+		stop_bert();
+
 		_ag_sock.write(QString("FREQ %1 GHz\r\n").arg(n).toLatin1());
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на переключение не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
@@ -105,7 +107,7 @@ bool MBK07Appl::set_lit(double n)
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на установку амплитуды не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 
-
+		start_bert();
 	}
 	catch(std::exception& err)
 	{
@@ -314,12 +316,12 @@ bool MBK07Appl::set_channel(QString chan_name)
 		if(itr == kpa_channels.end())
 			throw std::exception("Недопустимое имя канала");
 
-		//stop_bert();
+		stop_bert();
 		emit toLog(QString("Установка канала %1").arg(chan_name));
 		sockbuf[4] = *itr; // параметр: код номера канала
 		CmdToSockbuf(PRBCH_CHANNEL_SWITCH, 3);	// команда Ethernet "переключить канал ПрБЧ", "общая длина команды (ИД+параметры)".
 		SendPacket (3, 6000);  // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
-		//start_bert();
+		start_bert();
 	}
 	catch(std::exception& err)
 	{
@@ -392,7 +394,7 @@ bool MBK07Appl::set_psp(int n)
 	{
 		if((n<1) || (n >4))
 			throw std::exception("Недопустимый номер псп");
-		//stop_bert();
+		stop_bert();
 
 		int psp_code = psp_codes[n];
 		sockbuf[4] = (MKOCMD_SETPSP >> 8) & 255;//
@@ -402,7 +404,7 @@ bool MBK07Appl::set_psp(int n)
 		CmdToSockbuf(MKOCMD_SEND, 6);	// команда Ethernet "послать команду МКО", "общая длина команды (ИД+параметры)".
 		SendPacket (6, 6000);  // длина команды Ethernet (ИД+параметры) = 6, таймер = 6с
 
-		//start_bert();
+		start_bert();
 	}
 	catch(std::exception& err)
 	{

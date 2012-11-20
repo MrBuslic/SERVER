@@ -175,7 +175,14 @@ int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 	printf("Power Level: %s\n",charBuf);
 
 	*/
-	return mbk07_obj->set_lit(code_0)  ? SUCCESS : LOGIC_ERROR;
+	bool res;
+	res = mbk07_obj->set_lit(code_0);
+	if (res)
+	{
+		changeStatusFunc("РМ МБК07/Литера",QString::number(NOMER));
+	}
+	return  res ? SUCCESS : LOGIC_ERROR;
+
 }
 
 /**
