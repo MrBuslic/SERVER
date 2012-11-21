@@ -8,6 +8,8 @@ extern "C"
 #include <bitset>
 #pragma warning (pop)
 
+#include <QTime>
+
 KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(), 
 										ant_group	 (MNA2_PLUS_U,	    MNA2_MINUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
@@ -227,6 +229,24 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 	set_channels(kpi_group);
 	kpi_group.set_channels(KPI_P);
 }
+
+void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
+{
+	unsigned int* msg_int = (unsigned int*)msg;
+	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
+	for (int i = 3; i>= 0; --i)
+		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
+
+	kpi.nvs++;
+
+	SSignalClass::Instance().toProtocol(tmp_str);
+	form_kpi_channels(msg);
+	QTime before_time = QTime::currentTime();
+	while (before_time.msecsTo(QTime::currentTime()) < timeout)
+		set_channels(kpi_group);
+	kpi_group.set_channels(KPI_P);
+}
+
 void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 {
 	CreateZKPI((BYTE*)&_word, 1, 0, 0, kpi.nk, kpi.sync);

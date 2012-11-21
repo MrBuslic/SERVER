@@ -51,17 +51,29 @@ int MApplication::VYDAT_KPRD_impl(QString znach)
 
 int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 {
-	BYTE* tmp = new BYTE[16];//todo fix smart_ptr
+	boost::shared_ptr<BYTE> tmp(new BYTE[16]);
 	BYTE* tmp_p1 = (BYTE*)&p1;
 	BYTE* tmp_p2 = (BYTE*)&p2;
 	BYTE* tmp_p3 = (BYTE*)&p3;
 	BYTE* tmp_p4 = (BYTE*)&p4;
-	std::copy(tmp_p1, tmp_p1+4, tmp);
-	std::copy(tmp_p2, tmp_p2+4, tmp+4);
-	std::copy(tmp_p3, tmp_p3+4, tmp+8);
-	std::copy(tmp_p4, tmp_p4+4, tmp+12);
-	(*getModuleReference<KPRDModule>())->vch_message(tmp);
-	delete tmp;
+	std::copy(tmp_p1, tmp_p1+4, tmp.get());
+	std::copy(tmp_p2, tmp_p2+4, tmp.get()+4);
+	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
+	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
+	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
+
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_KPI_NEPRER_impl(int S1, int Tv)
+{
+	boost::shared_ptr<BYTE> tmp(new BYTE[16]);
+	BYTE* tmp_s1 = (BYTE*)&S1;
+	std::copy(tmp_s1, tmp_s1+4, tmp.get());
+	std::copy(tmp_s1, tmp_s1+4, tmp.get()+4);
+	std::copy(tmp_s1, tmp_s1+4, tmp.get()+8);
+	std::copy(tmp_s1, tmp_s1+4, tmp.get()+12);
+	(*getModuleReference<KPRDModule>())->vch_message_timer(tmp.get(), Tv);
 
 	return SUCCESS;
 }
@@ -467,10 +479,4 @@ int MApplication::VYDAT_VX1_RKN_impl(QString IMYA, int NK, QString PR_VNUTR)
 		return SUCCESS;
 	else
 		return DRIVER_ERROR;
-}
-
-
-int MApplication::VYDAT_KPI_NEPRER_impl(int S1, int Tv)
-{
-	return NOT_IMPLEMENTED;
 }

@@ -218,6 +218,13 @@ public:
 	void vch_message(unsigned char* msg);
 
 	/**
+	*	\brief Выдача сообщения непрерывно в течение времени timeout.
+	*	\param msg - сообщение
+	*	\param timeout - время передачи сообщения
+	*/
+	void vch_message_timer(unsigned char* msg, int timeout);
+
+	/**
 	*	\brief Выдача КПИ1
 	*	\param _word - сообщение
 	*	\param _si - признак специалного искажения
