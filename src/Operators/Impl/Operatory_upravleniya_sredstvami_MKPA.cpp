@@ -215,6 +215,15 @@ int MApplication::PODKLYUCHIT_KPRD_VXOD_impl(QString ANT)
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
+int MApplication::SFORMIROVAT_LITERY_KPRD_impl(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1)
+{
+	return NOT_IMPLEMENTED;
+}
+int MApplication::IMYA_DISKA_KPRD_impl(QString IMYA_DISKA)
+{
+	return NOT_IMPLEMENTED;
+}
+
 /**
  * \brief Установить литеру и расстройку КПРД
 

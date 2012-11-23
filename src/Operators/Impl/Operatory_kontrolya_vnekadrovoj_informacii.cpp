@@ -1455,7 +1455,7 @@ int MApplication::PODKLYUCHIT_VYX_BRTK_impl(int VYX)
 
 	return res;
 }
-int MApplication::KONTROL_VYX_BRTK_impl()
+int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1)
 {
 	int res = SUCCESS;
 

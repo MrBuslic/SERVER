@@ -263,8 +263,6 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double del
 		ViReal64 t0 = 0;
 		boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
 		readWaveform(channel, &t0, &dt, pulse, buff.get());
-		std::ofstream ofs(QString("osc5_%1_arr.txt").arg(name).toLocal8Bit().data());
-		std::copy(buff.get(), buff.get() + pulse, std::ostream_iterator<double>(ofs, "\n"));
 		calc_values = calculateValues(buff.get(), dt, delay, pulse, true);
 	}
 	return calc_values;

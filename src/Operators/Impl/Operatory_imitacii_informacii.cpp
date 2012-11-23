@@ -238,8 +238,9 @@ int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD)
 	// 1)	Проверить состояние подачи питания на БКУПИ. TODO
 	if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
 	{
-	SNYAT_BS_UKP_LKA05();
-	return NOT_IMPLEMENTED;
+		getModuleReference<STUFFModule>().MVKU_UKP_Off();
+		toProtocol("Питание на БКУПИ не подано");
+		return LOGIC_ERROR;
 	}
 	getModuleReference<STUFFModule>().MVKU_UKP_On(KOD);
 
