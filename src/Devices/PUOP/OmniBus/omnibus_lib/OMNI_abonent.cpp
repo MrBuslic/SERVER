@@ -175,7 +175,7 @@ void OMNI_Abonent::reset_listeners()
 	std::for_each(listeners.begin(), listeners.end(), [&hc, &tmp_data, &len](LISTENERS_BIND::value_type& val)->void
 	{
 		//Проходим по всем listeners, ищем те которые возвращают true на clearAll - это те которые ждут событий на подадресе
-		if(std::count_if(val.second.first.begin(), val.second.first.begin(), std::bind(&Listener::isBlocker, std::placeholders::_1)) > 0)
+		if(std::count_if(val.second.first.begin(), val.second.first.end(), std::bind(&Listener::isBlocker, std::placeholders::_1)) > 0)
 			BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, val.second.second, hc);//сбрасывает список данных подадреса
 	});
 

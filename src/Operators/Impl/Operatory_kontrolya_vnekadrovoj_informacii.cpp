@@ -6,11 +6,11 @@
 #include <numeric>
 #include "unmbkoi.h"
 #pragma warning (pop)
+
 class OKFormer
 {
 	typedef QMap<int/*Подадр*/, QPair<int/*макс слово*/, QVariantList/*Полученный ответ*/> > SUBADR_DESC;
 	typedef QMap<int/*Адр*/,  SUBADR_DESC> ADR_DESC;
-	typedef QVector<const OKDesc *> OKS_TABLE;
 
 public:
 	//Сгруппировать сигналы
@@ -119,12 +119,17 @@ public:
 
 		return res;
 	}
+	const OKS_TABLE& getOKs() const
+	{
+		return oks;
+	};
 private:
 	OKController cntrl;
 	ADR_DESC groups;
 	OKS_TABLE oks;
 
 };
+
 
 bool checkVariants(const QVariant& v1, const QVariant& v2)
 {
@@ -386,7 +391,7 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
 
 	int osVal = get_OS();
-	if ((osVal & 0xFEFF) != 3800)
+	if ((osVal & 0xFEFF) != 0x3800)
 		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
 
 	QVariantList reply = QueryMKOBuf();

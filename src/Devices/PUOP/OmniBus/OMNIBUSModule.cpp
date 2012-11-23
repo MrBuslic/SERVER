@@ -138,7 +138,7 @@ bool OMNIBUSModule::selfTest(const QString& device)
 			addDefaultAbonent(CHANNEL_1);
 		if (_flag2)
 			addDefaultAbonent(CHANNEL_2);
-		addDefaultAbonent(CHANNEL_2);
+		//addDefaultAbonent(CHANNEL_2);
 
 		status.clear();
 		err_msg = "OmniBusBox: протестирован успешно";
@@ -581,4 +581,13 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
 
 	return std::bitset<16>(rec->get_data()[0].toInt() & 0xFFFD).test(n)/*кроме первого прерывания*/;
+}
+
+void OMNIBUSModule::WatchForOKs(const QVariantList& oks)
+{
+	this->monitor.addOKsWatch(oks);
+}
+void OMNIBUSModule::ResetOKsWatch()
+{
+	this->monitor.resetOKsWatch();
 }

@@ -60,6 +60,9 @@ public:
 	 */
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words)
 	{
+		if(!isBlocker())
+			return;
+
 		this->BaseVerifyer::receive_message(itface, chan, addr, subaddr, word_count, words);
 
 		if (words[0] == PUPS)

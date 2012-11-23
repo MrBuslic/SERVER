@@ -74,7 +74,7 @@ int KP50ModuleDevice::check_allchan_state(bool on)
 
 bool KP50ModuleDevice::get_chan_state(KP50_CHANNELS n)
 {
-	unsigned int err_code_mask = 4;
+	unsigned int err_code_mask = 0x400;
 	ViUInt16 err_code;
 	ViUInt16 warn_code;
 	unsigned int res = unkp50_channel_state_Q(handler, n, &err_code, &warn_code);

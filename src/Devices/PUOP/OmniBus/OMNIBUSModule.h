@@ -311,6 +311,9 @@ public:
 	 * \return true - если истекло время ожидания
 	 */
 	bool waitIRQ(int n, int timeout = 3000);
+
+	void WatchForOKs(const QVariantList& oks);
+	void ResetOKsWatch();
 #ifdef TEST_ENV
 	static bool selfTest_res;
 	static bool send_command_res;

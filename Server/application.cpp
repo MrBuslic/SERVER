@@ -116,6 +116,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
 		addModule<OMNIBUSModule>()->setInterrupter(&getModuleReference<FOIModule>());
+		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
+		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 
 		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
@@ -231,6 +233,7 @@ bool MApplication::connect_to_monitor()
 
 			QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
+			QObject::connect(omni.get_Monitor(),	SIGNAL(NPKError(int, QString)),		this,			SLOT(SetNPKError(int, QString)));
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
 		}
 		return true;

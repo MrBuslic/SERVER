@@ -1,12 +1,14 @@
 #include "tpo_imit.h"
 #include "FOIModule.h"
 TPO_Imitator::TPO_Imitator() : QThread(), imit_event(CreateEventA(0, false, false, "imit_event")),
-										  imit_start(CreateEventA(0, false, false, "imit_start"))
+										  imit_start(CreateEventA(0, false, false, "imit_start")),
+										  on(false)
 {
 }
 
 void TPO_Imitator::turn_on()
 {
+	on = true;
 	chan = omni_handler->getSourceChannel();
 	OMNI_Controller* ctrl = omni_handler->getController(chan);
 	if (ctrl == NULL)
@@ -15,6 +17,7 @@ void TPO_Imitator::turn_on()
 
 void TPO_Imitator::turn_off()
 {
+	on = false;
 	OMNI_Controller* ctrl = omni_handler->getController(chan);
 	if (ctrl != NULL)
 		omni_handler->removeController(chan, true);
@@ -48,6 +51,7 @@ void TPO_Imitator::run()
 						break;
 					case DATA:
 						omni_handler->WriteToAbonent(chan, 1, imit_data[i].subaddr, imit_data[i].data);
+						break;
 					case INTERRUPT:
 						WaitForSingleObject(imit_event, INFINITE);
 						ResetEvent(imit_event);

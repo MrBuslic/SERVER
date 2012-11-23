@@ -13,7 +13,7 @@ set(HEADERS mon_application.h
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})
 
-ADD_KPA_COMPONENTS(omnibus_lib)
+ADD_KPA_COMPONENTS(omnibus_lib CRC)
 
 qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 

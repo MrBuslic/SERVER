@@ -133,6 +133,7 @@ class MApplication : public QObject, public QAxBindable
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 #ifndef SECOND_SERVER
+	Q_PROPERTY(int NORMA_NPK READ getNPK);
 	///Свойство MKO_buf содержит текущий буфер МКО
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
@@ -188,6 +189,10 @@ public:
 	 *
 	 */
 	QVariantList QueryMKOBuf();
+	int getNPK()
+	{
+		return NPK;
+	}
 	///Получение ответного слова последнего обмена по МКО
 	int get_OS();
 	///Получение признака достоверности последнего обмена по МКО
@@ -344,6 +349,12 @@ private:
 	template<class T>
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 public slots:
+	void SetNPKError(int code, QString err)
+	{
+		NPK = code;
+		this->toProtocol(err);
+		emit NPKError(code);
+	}
 	void stopWorking()
 	{
 		is_working = false;
@@ -850,7 +861,7 @@ signals:
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 
 	void keepAlive();
-
+	void NPKError(int code);
 private:
 	QString lit_disc_name;
 	typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
@@ -897,6 +908,7 @@ private:
 	QVariantList imit_inf_schbk;
 	unsigned int imit_kvit_word;
 	bool is_working;
+	int NPK;
 	//QSettings m_config;
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;

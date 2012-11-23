@@ -25,7 +25,7 @@ struct OMNI_msg
 	*	\brief Получение адреса абонента из сообщения
 	*	\return Адрес абонента
 	*/
-	int get_addr()
+	int get_addr() const
 	{
 		int taval = 0;
 
@@ -36,7 +36,7 @@ struct OMNI_msg
 	*	\brief Получение подадреса абонента из сообщения
 	*	\return Подадрес абонента
 	*/
-	int get_subaddr()
+	int get_subaddr() const
 	{
 		int saval = 0;
 		

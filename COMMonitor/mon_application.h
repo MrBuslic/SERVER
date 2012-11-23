@@ -11,7 +11,7 @@
 #pragma warning (pop)
 
 #include "MKO_Monitor.h"
-
+class OKFormer;
 /**
  *	\brief Основной объект монитора, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой OmniBusBox
  *
@@ -52,10 +52,13 @@ signals:
 	 *	\param message_list - пакет сообщений
 	 */
 	void toLogList(QVariantList message_list);
+	void NPKError(int code, QString msg);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
 public slots:
+	void addOKsWatch(QVariantList oks);
+	void resetOKsWatch();
 	/**
 	*	\brief Запрос метки времени
 	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени

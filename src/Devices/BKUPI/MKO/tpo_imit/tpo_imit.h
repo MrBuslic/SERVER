@@ -54,6 +54,10 @@ public:
 	{
 		omni_handler = _omni_handler;
 	}
+	bool is_on()
+	{
+		return on;
+	}
 public slots:
 	/**
 	*	\brief Обработка перехватываемых прерываний
@@ -68,6 +72,7 @@ private:
 	QList<Imit> imit_data;
 	HANDLE imit_event;
 	HANDLE imit_start;
+	bool on;
 };
 
 #endif TPO_IMIT

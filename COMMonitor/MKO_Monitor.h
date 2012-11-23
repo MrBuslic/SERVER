@@ -10,6 +10,7 @@
 #include "omnibus.h"
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
+class MonitorListener;
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -35,11 +36,13 @@ private:
 	}
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
-
+private:
+	QList<std::shared_ptr<MonitorListener> > listeners;
 public:
 	QWaitCondition retrieve_wait;
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
+	QMutex lst_mutex;
 	///Мьютекс на модификацию списка сообщений
 	QMutex list_mutex;
 	///Таймер пакетной обработки
@@ -90,7 +93,8 @@ public:
 	{
 		return retrieved_flag;
 	}
-
+	void addOKsWatchers(const QVariantList& oks);
+	void resetOKsWatchers();
 private:
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;
@@ -117,6 +121,7 @@ signals:
 	*	\param message_list - пакет сообщений
 	*/
 	void toLogList(QVariantList message_list);
+	void NPKError(int code, QString msg);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();

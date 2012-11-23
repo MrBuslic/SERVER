@@ -11,13 +11,39 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 		connect(&mko_monitor, SIGNAL(toLog(QString)),			this, SIGNAL(toLog(QString)));
 		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
 		connect(&mko_monitor, SIGNAL(gotSmthng(QVariantList)),	this, SLOT	(gotSmthngSlot(QVariantList)));
+		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка при создании монитора")+QString(err.what()));
+		emit toLog(QString("Ошибка при создании монитора") + QString(err.what()));
 	}
 
+}
+
+void MonAppl::addOKsWatch(QVariantList oks)
+{
+	try
+	{
+		//добавить обработчики
+		mko_monitor.addOKsWatchers(oks);
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(QString("Ошибка установки НПК ОК: %s").arg(err.what()));
+	}
+}
+
+void MonAppl::resetOKsWatch()
+{
+	try
+	{
+		mko_monitor.resetOKsWatchers();
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(QString("Ошибка снфтия с НПК ОК: %s").arg(err.what()));
+	}
 }

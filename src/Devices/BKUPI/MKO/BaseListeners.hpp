@@ -158,9 +158,6 @@ public:
 	 */
 	void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words) throw()
 	{
-		if(!isBlocker())
-			return;
-
 		if(word_count < 1)
 		{
 			err_msg = (boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str();

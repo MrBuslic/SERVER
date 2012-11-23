@@ -35,6 +35,7 @@ struct OKDATA
 };
 typedef boost::tuple<int/*адрес*/, int/*подадрес*/, int/*слова данных*/, OKDATA > OKDesc;
 typedef std::map<int/*номер*/, OKDesc> OKS;
+typedef QVector<const OKDesc *> OKS_TABLE;
 
 class OKController
 {
