@@ -180,33 +180,36 @@ bool	MBKOIModuleDevice::IsBusy()
 
 void BKOI_Sender::run()
 {
-		while(!stopRequest)
+	while(!stopRequest)
+	{
+		QApplication::processEvents();
+		try
 		{
-			QApplication::processEvents();
-			try
-			{
-				resetAndPostData();
-				Sleep(3600); // 13)
-			}
-			catch(const std::exception& e)
-			{
-				parent->StopTransmitCycle();
-				toLog(e.what());
-			};
+			resetAndPostData(); //15)
+			Sleep(3600); // 13)
+		}
+		catch(const std::exception& e)
+		{
+			parent->StopTransmitCycle();
+			toLog(QString("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. %1").arg(e.what()));
 		};
+	};
 	stopRequest = false;
 }
 
 void BKOI_Sender::resetAndPostData()
 {
-		if (parent->IsBusy()) // 15.1)
-		{
-				Sleep(400);
-				if (parent->IsBusy()) // 15.2)
-						toLog("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. Контроллер БКОИ не освобождается за ожидаемое время");
-		}
-		parent->reset(); //	NB! 
-		parent->TransmitCycle();
+	int i=0;
+	for (; (i<10) && (parent->IsBusy()); ++i) // 15.1
+	{
+		Sleep(100);
+	}
+	if (i == 10)
+	{
+	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
+	}
+	parent->reset(); //	NB!	 //15.3
+	parent->TransmitCycle();
 }
 
 void BKOI_Sender::stop()
@@ -238,7 +241,7 @@ bool MBKOIModuleDevice::IsInTransmitCycle()
 		return dataSender->isRunning(); 
 };
 
-bool MBKOIModuleDevice::StartTransmitCycle()
+bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 {
 		if (!imSP || !parSP)
 				return false;
@@ -246,24 +249,41 @@ bool MBKOIModuleDevice::StartTransmitCycle()
 		if (dataSender->isRunning())
 				return false;
 
-		TransmitCycle(); // 7)
+		//TransmitCycle(); // 7)
+		start(); // 7) TBD: проверить эквивалентность
 		Sleep(3500); // 8)
 
 		int i=0;
 		for (; i < 11; ++i) // 9)
 		{
 			if (!IsBusy())
-				break;
+			{
+				if (!cycleFlag) //9.1
+					break;
+				stop();				//9.2
+				//Sleep(100);
+				//if (IsBusy()) //NB: без контроля останова!
+				SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)");
+				return true;
+			}
 			Sleep(500);
 		}
-		if (i == 11)
+		if (i == 11) // 10)
 		{
 			SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
 			reset();
 			return false;
 		}
 
-		dataSender->start();
+		Sleep(3800); //11)
+		if (IsBusy()) //12)
+		{
+			SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
+			reset();
+			return false;
+		}
+
+		dataSender->start();	// 11+
 		return true;
 };
 

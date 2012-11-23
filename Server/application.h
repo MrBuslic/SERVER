@@ -623,7 +623,7 @@ public slots:
 	/////////////////операторы имитации информации/////////////////
 	int USTANOVIT_IMIT_SP(QVariantList ETALON1);
 	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1);
-	int VKLYUCHIT_IMIT_SP(); 
+	int VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA); 
 	int OTKLYUCHIT_IMIT_SP(); 
 	int USTANOVIT_SCHBK(int SCHBK); 
 	int VKLYUCHIT_IMIT_SCHBK(); 

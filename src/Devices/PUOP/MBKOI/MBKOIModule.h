@@ -185,7 +185,7 @@ public:
 	*	\brief Запуск имитации
 	*	
 	*/
-	bool StartTransmitCycle();
+	bool StartTransmitCycle(bool cycleFlag);
 	void TransmitCycle();
 	/**
 	*	\brief Остановка имитации

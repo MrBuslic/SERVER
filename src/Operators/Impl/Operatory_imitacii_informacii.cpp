@@ -119,7 +119,7 @@ int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
 	return SUCCESS; 
 };
 
-int MApplication::VKLYUCHIT_IMIT_SP_impl()
+int MApplication::VKLYUCHIT_IMIT_SP_impl(int PRIZNAK_CIKLA)
 { 
 	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 
@@ -135,7 +135,7 @@ int MApplication::VKLYUCHIT_IMIT_SP_impl()
 		LOG_AND_RETURN("Имитация СП включена ранее", 
 			LOGIC_ERROR);
 
-	if (!(*mbkoi_module)->StartTransmitCycle())
+	if (!(*mbkoi_module)->StartTransmitCycle(PRIZNAK_CIKLA))
 		LOG_AND_RETURN("Ошибка запуска имитации СП", 
 			DRIVER_ERROR);
 
