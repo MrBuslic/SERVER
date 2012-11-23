@@ -182,7 +182,7 @@ public:
 	*	\param pulse - количество регистрируемых отсчетов
 	*	\return Список с расчетными значениями
 	*/
-	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name);
+	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse);
 	/** 
 	*   \brief Сравнение расчетных параметров с эталонными значениями
 	*	\param calc_values - список с расчетными значениями

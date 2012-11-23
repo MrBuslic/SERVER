@@ -1580,7 +1580,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_1, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 	
 	////////////////////////////////////////////////НТИ////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nti_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_1, delay, dt, 0.1f, size, "TI");
+	OSC5ModuleDevice::par_map nti_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_1, delay, dt, 0.1f, size);
 	
 	bool nti = !nti_calc_values.isEmpty();
 
@@ -1606,7 +1606,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	////////////////////////////////////////////////НСИ////////////////////////////////////////////////
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, ev_lvl);
 	
-	OSC5ModuleDevice::par_map nsi_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 1, size, "SI");
+	OSC5ModuleDevice::par_map nsi_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 1, size);
 	
 	bool nsi = !nsi_calc_values.isEmpty();
 	if(nsi)
@@ -1637,7 +1637,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
 
 	////////////////////////////////////////////////НКИ////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nki_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size, "KI");
+	OSC5ModuleDevice::par_map nki_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size);
 	
 	bool nki = !nki_calc_values.isEmpty();
 	if(nki)
@@ -1668,7 +1668,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	mbkoi_module.connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
 
 	////////////////////////////////////////////////НСР////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nsr_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size, "SR");
+	OSC5ModuleDevice::par_map nsr_calc_values = osc_handler->readOSC5Vals(OSC5ModuleDevice::CH_2, delay, dt, 5, size);
 	
 	bool nsr = !nsr_calc_values.isEmpty();
 	if(nsr)

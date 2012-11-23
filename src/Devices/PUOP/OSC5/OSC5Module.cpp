@@ -4,8 +4,6 @@
 #include <QSettings>
 #include <QTextCodec>
 #include <unmosc5.h>
-#include <fstream>
-#include <iterator>
 #pragma warning (pop)
 
 OSC5Module::OSC5Module() 
@@ -254,7 +252,7 @@ int OSC5Module::getModelCode()
 }
 
 
-OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString name)
+OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse)
 {
 	startMeasure();
 	Sleep(measure_delay * 1000);
