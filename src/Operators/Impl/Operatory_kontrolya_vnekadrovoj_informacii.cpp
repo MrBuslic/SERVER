@@ -659,7 +659,7 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 		if (!await_flag)
 			if(!ai_flag)
 			{
-				if (await_ai)
+				if (!await_ai)
 					toProtocol("Ожидаемое отсутствие АИ");
 				else
 					toProtocol("Отсутствие АИ при отсутствии БС от УКП");
@@ -668,7 +668,7 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 			}
 			else
 			{
-				if (await_ai)
+				if (!await_ai)
 					toProtocol("Наличие АИ при ожидаемом отсутствии");
 				else
 					toProtocol("Наличие АИ при отсутствии БС от УКП");

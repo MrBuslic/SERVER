@@ -45,7 +45,7 @@ public:
 		wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
 	}
 	///Группа каналов для управления МВКУ ЛКА5
-	static const int MVKU_Group = (1<<17) | (1<<18) | (1<<19) | (1<<20);
+	static const int MVKU_Group = (1<<(17+1)) | (1<<(18+1)) | (1<<(19+1)) | (1<<(20+1));
 	///Маска выдачи
 	static const int work_mask    = 0xAAA;
 	///Маска контроля

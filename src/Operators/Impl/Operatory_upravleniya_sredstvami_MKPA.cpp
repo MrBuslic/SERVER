@@ -217,11 +217,30 @@ int MApplication::PODKLYUCHIT_KPRD_VXOD_impl(QString ANT)
 
 int MApplication::SFORMIROVAT_LITERY_KPRD_impl(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1)
 {
-	return NOT_IMPLEMENTED;
+	if (lit_disc_name.isEmpty())
+		LOG_AND_RETURN("Не установлен путь к носителю", LOGIC_ERROR);
+	QFileInfo disc_info(lit_disc_name+":/");
+	if (!disc_info.exists())
+		LOG_AND_RETURN(QString("Носитель с именем %1 не обнаружен").arg(lit_disc_name), LOGIC_ERROR);
+	QFile lit_out_file(lit_disc_name+":/kprd.lit");
+	lit_out_file.open(QIODevice::WriteOnly);
+	QTextStream lit_out(&lit_out_file);
+	lit_out << SDVIG_0;
+	lit_out << SDVIG_1;
+	for (int i = 0; i < 20; ++i)
+	{
+		lit_out << KOD_0 + i * SHAG;
+	}
+	lit_out_file.close();
+	return SUCCESS;
 }
 int MApplication::IMYA_DISKA_KPRD_impl(QString IMYA_DISKA)
 {
-	return NOT_IMPLEMENTED;
+	QFileInfo disc_info(IMYA_DISKA+":/");
+	if (!disc_info.exists())
+		LOG_AND_RETURN(QString("Носитель с именем %1 не обнаружен").arg(lit_disc_name), LOGIC_ERROR);
+	lit_disc_name = IMYA_DISKA;
+	return SUCCESS;
 }
 
 /**

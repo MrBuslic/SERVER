@@ -852,6 +852,7 @@ signals:
 	void keepAlive();
 
 private:
+	QString lit_disc_name;
 	typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	typedef std::map<QString/*имя счетчика*/, QString/*имя свойства*/ > NARABOTKI;
 	COUNTER_MAP m_counters;
