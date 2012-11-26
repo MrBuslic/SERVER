@@ -605,6 +605,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	{
 		int SCHPI = 0, CHBNS = 0;
 		bool find_zero = false, stop_cycles = false;
+		unsigned int cur_buf_mbk04 = 0, mbk04_msg_count = 0;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 		{
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -631,6 +632,31 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					if(find_zero)
 					{
 						QList<BYTE> tmp_list = receive_frames[i][j];
+						if(!cur_buf_mbk04)
+						{
+							cur_buf_mbk04 = tmp_list[par_rez[8] - 1];
+							mbk04_msg_count = tmp_list[par_rez[8]];
+						}
+						else
+						{
+							BYTE tmp_buf_num =  tmp_list[par_rez[8] - 1];
+							if((tmp_buf_num != 1) && (tmp_buf_num != 2))
+								throw std::logic_error(QString("Неизвестный буфер МБК04 %1").arg(tmp_buf_num).toLocal8Bit());
+							
+							if(tmp_buf_num == cur_buf_mbk04)
+							{
+								toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 %3").arg(i + 1).arg(j).arg(tmp_buf_num));
+								res = LOGIC_ERROR;
+							}
+							cur_buf_mbk04 = tmp_buf_num;
+
+							BYTE tmp_msg_count = tmp_list[par_rez[8]];
+							if(tmp_msg_count != (mbk04_msg_count + 1))
+							{
+								toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось %3, получено %4").arg(i + 1).arg(j).arg(mbk04_msg_count + 1).arg(tmp_msg_count));
+								res = LOGIC_ERROR;
+							}
+						}
 						for(int m = 0; m < 64; ++m)
 						{
 							std::bitset<8> val = tmp_list[par_rez[8] - 1 + m];
