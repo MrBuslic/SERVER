@@ -419,7 +419,7 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 	controlMode mode = modePar->second;
 
 	// Расчёт цены деления
-	const double MAX_OKA = 5.004, MIN_OKA = 0.504;
+	const double MAX_OKA = 3.3, MIN_OKA = 0.1;
 	static double measurementTick = MAX_OKA / static_cast<double>((1 << 12) - 1);
 
 	double Pow_FSMU = reply_w0 * measurementTick, Pow_FSVU = reply_w1 * measurementTick;
