@@ -325,7 +325,13 @@ int MApplication::ZAPROS_TEST1003_impl()
 	}
 	if ((fabs((*mod)->getJobProgress() - 100) < 1) || ((*mod)->isReady()))
 		LOG_AND_RETURN("Предыдущая программа выполнена успешно", SUCCESS);
-		 
+
+	auto state = (*mod)->QueryExecutionState();
+	if ((state.state == TEST1003ModuleDevice::T1003_Error) && (state.message.isEmpty()))
+		LOG_AND_RETURN("Аварийное состояние ТЕСТ1003. Работа невозможна", DRIVER_ERROR);
+
+	toProtocol(QString("Состояние ТЕСТ1003: процент выполнения %1, сообщение '%2'")
+		.arg(state.progress).arg(state.message));
 	return SUCCESS;
 }
 
