@@ -149,7 +149,9 @@ TEST1003ModuleDevice::ExecState TEST1003ModuleDevice::QueryExecutionState()
 void TEST1003ModuleDevice::SetTime()
 {
 	QString currTime = QTime::currentTime().toString("hh:mm:ss");
-	QString currDate = QDate::currentDate().toString("dd-MM-yyyy");
+	//QString currDate = QDate::currentDate().toString("dd-MM-yyyy");
+	// HACKHACKHACK: FIXME: hedger - не соответствует руководству, но работает
+	QString currDate = QDate::currentDate().toString("MM-dd-yyyy");
 	if (int err = test1003_set_time(handler,
 																	currDate.toLocal8Bit().data(),
 																	currTime.toLocal8Bit().data()))
