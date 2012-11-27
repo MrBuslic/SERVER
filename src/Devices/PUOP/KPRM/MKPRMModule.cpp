@@ -349,47 +349,59 @@ void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_co
 
 void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int bytes_in_str, int frame_start, const BYTE* data, QStringList& msg)
 {	
-
-	for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
-	{
-		unsigned int real_str_num = (data[frame_start - 1] << 8) | data[frame_start - 2];
-		if(real_str_num != cur_str_num)
-			return msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск начала кадра)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
-		
-		++cur_str_num;
-		
-		if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
-			break;
-	}
-
-	if(frame_start >= (size - 1))
-		return msg.push_back(QString("Не удалось найти начало кадра. %1")
-			.arg(receive_frames_count ? QString("Принято %1 кадров из %2").arg(receive_frames_count).arg(N) : ""));
-
 	bool need_recurse = false;
-	for(int frame_n = receive_frames_count; frame_n < N; ++frame_n)
+	do
 	{
-		bool lost_frames = false;
-		int str_start = frame_start;
-
-		for(int str_n = 0; str_n < str_count - 1; ++str_n)
+		for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
 		{
-			unsigned int real_str_num = (data[str_start + bytes_in_str + 1] << 8) | data[str_start + bytes_in_str];
+			unsigned int real_str_num = (data[frame_start - 1] << 8) | data[frame_start - 2] ;
 			if(real_str_num != cur_str_num)
-				return msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск отсутствия начала кадра в строках)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
-			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
+				msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск начала кадра)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
+			else
 			{
-				msg.push_back(QString("Неожиданное начало кадра %1 на %2 строке(принято кадров %3)").arg(frame_n).arg(str_n + 2).arg(receive_frames_count));
-				frame_start += bytes_in_str + 2;
-				lost_frames = true;
-				break;
-			}	
-			++cur_str_num;
-			str_start += bytes_in_str + 2;
+				++cur_str_num;
+		
+				if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
+					break;
+			}
 		}
 
-		if(!lost_frames)
+		if(frame_start >= (size - 1))
+			return msg.push_back(QString("Не удалось найти начало кадра. %1")
+				.arg(receive_frames_count ? QString("Принято %1 кадров из %2").arg(receive_frames_count).arg(N) : ""));
+
+		need_recurse = false;
+		bool stop = false;
+		for(int frame_n = receive_frames_count; frame_n < N; ++frame_n)
 		{
+			int str_start = frame_start;
+
+			for(int str_n = 0; str_n < str_count - 1; ++str_n)
+			{
+				unsigned int real_str_num = (data[str_start + bytes_in_str + 1] << 8) | data[str_start + bytes_in_str];
+				if(real_str_num != cur_str_num)
+				{
+					msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск отсутствия начала кадра в строках)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
+					frame_start = str_start + bytes_in_str + 2; 
+					need_recurse = true;
+					stop = true;
+					break;
+				}
+				if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
+				{
+					msg.push_back(QString("Неожиданное начало кадра %1 на %2 строке(принято кадров %3)").arg(frame_n).arg(str_n + 2).arg(receive_frames_count));
+					frame_start += bytes_in_str + 2;
+					need_recurse = true;
+					stop = true;
+					break;
+				}	
+				++cur_str_num;
+				str_start += bytes_in_str + 2;
+			}
+
+			if(stop)
+				break;
+
 			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
 			{
 				++receive_frames_count;
@@ -418,10 +430,10 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 				need_recurse = true;
 				break;
 			}
+		
 		}
 	}
-	if(need_recurse)
-		readFrames(size, N, str_count, bytes_in_str, frame_start, data, msg);
+	while(need_recurse);
 }
 
 void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
