@@ -740,7 +740,7 @@ public slots:
 	int VYKLYUCHIT_STANDART();
 	
 	int KONTROL_Rvx_RM_MBK07();
-	int KONTROL_Rvyx_KPRD();
+	int KONTROL_Rvyx_KPRD(double& IMYA_PEREM);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"

@@ -7,10 +7,10 @@ int MApplication::KONTROL_Rvx_RM_MBK07_impl()
 	double _pow = (*dev)->get_power();
 	toProtocol(QString("Мощность на входе КПРМ - %1 Вт").arg(_pow));
 
-	return SUCCESS;
+	return (_pow>0.1) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_Rvyx_KPRD_impl()
+int MApplication::KONTROL_Rvyx_KPRD_impl(double& IMYA_PEREM)
 {
 	auto& dev = getModuleReference<MN8Module>();
 	(*dev)->start_measuring(true);
@@ -20,6 +20,7 @@ int MApplication::KONTROL_Rvyx_KPRD_impl()
 		QApplication::processEvents();
 	}
 	double tmp_p = (*dev)->get_chan_val(6);
+	IMYA_PEREM = tmp_p;
 	toProtocol(QString("Pвых КПРД %1").arg(tmp_p));
 	// 7 >=1.5
 
