@@ -354,16 +354,8 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 	{
 		for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
 		{
-			unsigned int real_str_num = (data[frame_start - 1] << 8) | data[frame_start - 2] ;
-			if(real_str_num != cur_str_num)
-				msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск начала кадра)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
-			else
-			{
-				++cur_str_num;
-		
-				if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
-					break;
-			}
+			if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
+				break;
 		}
 
 		if(frame_start >= (size - 1))
@@ -372,6 +364,7 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 
 		need_recurse = false;
 		bool stop = false;
+		cur_str_num = (data[frame_start - 1] << 8) | data[frame_start - 2] + 1;
 		for(int frame_n = receive_frames_count; frame_n < N; ++frame_n)
 		{
 			int str_start = frame_start;
