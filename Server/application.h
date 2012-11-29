@@ -533,7 +533,7 @@ public slots:
 	int CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
 	int CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
 	int CHTENIE_ARU_MBK02(int NOM, QString LIN, int& IMYA);
-	int CHTENIE_OKA_MBK07();
+	int CHTENIE_OKA_MBK07(QVariantList& OKA_MBK);
 	int KONTROL_OKA_MBK07(QString PAR);
 	int KONTROL_OKA_BECH_E();
 	int KONTROL_KIAK(QString IMYA);

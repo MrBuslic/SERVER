@@ -363,28 +363,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_OKA_MBK07_impl()
-{
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	bool tpo_flag = omni.hasTPOConnected();
-	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
-
-	int osVal = get_OS();
-	if ((osVal & 0xFEFF) != 3800)
-		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
-
-	QVariantList reply = QueryMKOBuf();
-	if (reply.length() < 2)
-		LOG_AND_RETURN("Короткий ответ МБК07", LOGIC_ERROR);
-
-	int reply_w0 = reply[0].toInt() & 0x0FFF, reply_w1 = reply[1].toInt() & 0x0FFF;
-	toProtocol(QString("ОКА МБК07: 0х%1, 0х%2")\
-		.arg(reply_w0, 0, 16)
-		.arg(reply_w1, 0, 16));
-
-	return SUCCESS;
-}
-int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
+int MApplication::CHTENIE_OKA_MBK07_impl(QVariantList& OKA_MBK)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	bool tpo_flag = omni.hasTPOConnected();
@@ -399,6 +378,24 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 		LOG_AND_RETURN("Короткий ответ МБК07", LOGIC_ERROR);
 
 	int reply_w0 = reply[0].toInt() & 0x0FFF, reply_w1 = reply[1].toInt() & 0x0FFF;
+	toProtocol(QString("ОКА МБК07: 0х%1, 0х%2")\
+		.arg(reply_w0, 0, 16)
+		.arg(reply_w1, 0, 16));
+
+	OKA_MBK.push_back(reply_w0);
+	OKA_MBK.push_back(reply_w1);
+
+	return SUCCESS;
+}
+
+int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
+{
+	QVariantList oka;
+	if (CHTENIE_OKA_MBK07_impl(oka) != SUCCESS)
+		LOG_AND_RETURN("Ошибка чтения ОКА МБК07", LOGIC_ERROR);
+
+	int reply_w0 = oka[0].toInt();
+	int reply_w1 = oka[1].toInt();
 
 	// Определение контролируемых значений
 	enum controlMode
@@ -435,7 +432,7 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 
 	if ((mode & Pow_2) && (!checkFn(Pow_FSVU)))
 	{
-		toProtocol(QString("Значение мощности ФСВУ НЕ НОРМА: %1").arg(Pow_FSMU));
+		toProtocol(QString("Значение мощности ФСВУ НЕ НОРМА: %1").arg(Pow_FSVU));
 		errFlag = true;
 	}
 
@@ -471,6 +468,43 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		{
 			toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%1").arg(i));
 			okFlag = false;
+		}
+
+		if (okFlag)
+		{
+			double K2w = static_cast<double>(reply[4].toInt() & 0x0FFF);
+			double U2w = (K2w - 922) / 3;
+			if ((U2w > 247.33) || (U2w < 12.36))
+			{
+				okFlag = false;
+				toLog(QString("Напряжение второй гармоники не входит в рабочий диапазон: %1 мВ").arg(U2w));
+			}
+			else
+				toLog("Напряжение второй гармоники НОРМА");
+
+
+			double Kt = static_cast<double>(reply[5].toInt() & 0x0FFF);
+			double t = 118.22 - 81 * Kt / 2048;
+
+			double Kst = static_cast<double>(reply[6].toInt() & 0x0FFF);
+			double Ust = Kst * 10 / 2048;
+			if ((Ust > 9.770625) || (Ust < 2.24109375))
+			{
+				okFlag = false;
+				toLog(QString("Управляющее напряжение генератора не входит в рабочий диапазон: %1 В").arg(Ust));
+			}
+			else
+				toLog("Управляющее напряжение генератора НОРМА");
+
+			double Kft = static_cast<double>(reply[7].toInt() & 0x0FFF);
+			double Uft = Kft * 10 / 2048;
+			if ((Uft > 6.9970703125) || (Uft < 2.055546875))
+			{
+				okFlag = false;
+				toLog(QString("Ток фотопреобразователя не входит в рабочий диапазон: %1 В").arg(Uft));
+			}
+			else
+				toLog("Ток фотопреобразователя НОРМА");
 		}
 	};
 	if (!okFlag)
