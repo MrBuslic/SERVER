@@ -256,7 +256,7 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
             .arg(data[2].toInt(), 0, 16)\
             .arg(data[3].toInt(), 0, 16), LOGIC_ERROR);
     };
-    return NOT_IMPLEMENTED;
+    return SUCCESS;
 }
 
 int MApplication::USTANOVIT_14R733_PI15_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
