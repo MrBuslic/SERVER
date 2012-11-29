@@ -29,7 +29,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	{
 		ret_str +=QString("\nНомер строки %1: ").arg(ST + i);
 		for(int j = -1; j < 15; ++j)
-			ret_str +=QString(" 0x%1").arg(frame_strs[ST + i][B + j], 2, 16, QChar('0'));
+			ret_str +=QString(" 0x%1").arg(frame_strs[ST + i][B + j], 0, 16);
 	}
 	toProtocol(ret_str);
 	return res;
@@ -92,8 +92,8 @@ int MApplication::PRINYAT_VCH_impl(int N)
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
-	int wait_time = (cur_mode == "ВТФ") ? 15300 : 7200;
-	mkprm_dev->setFrameWaitTime(wait_time);
+	int wait_time = (cur_mode == "ВТФ") ? 10300 : 4200;
+	mkprm_dev->setReadOptions(N + 1, size, wait_time);
 
 	mkprm_dev->start();
 	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
@@ -106,6 +106,12 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		long str_read = 0;
 		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
 			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому ").arg(str_read).arg(par_rez[0]).toLocal8Bit());
+
+		/*long bytes_read = 0;
+		const ViInt32 read_interval = 100 * (par_rez[1] + 2);//100 строк в байтах
+		
+		if(!mkprm_dev->readPacket(size, read_interval, tmp_arr.get(), bytes_read))
+			throw std::logic_error(QString("Количество принятых байт %1 кадра %2 не соответствует ожидаемому %3").arg(bytes_read).arg(frame_count + 1).arg(size).toLocal8Bit());*/
 
 		std::copy(tmp_arr.get(), tmp_arr.get() + size, arr1.get() + frame_count * size);
 		++frame_count;
@@ -167,7 +173,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 		
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-	for(int i = 0, end = N - 1; i < end; ++i)
+	for(int i = 0, end = receive_frames.count(); i < end; ++i)
 		for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
 			for(int k = par_rez[4]; k < par_rez[4] + par_rez[5]; ++k)
 			{
@@ -179,8 +185,8 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 				{
 					cur_CHBN += tmp;
 					if(five_errors_byte++ < 5)
-						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
-							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0'))
+						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято %4 эталон 0x%5 несовпадение бит данных 0x%5 ")
+							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 0, 16) .arg(et.to_ulong(), 0, 16)
 						);
 				}
 			}
@@ -224,7 +230,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 		{
 			if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
 				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str()
+										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16).toStdString().c_str()
 										);
 
 			tmp_val = (tmp_val << 1) + (vals[k - 1] != 0x0F);
@@ -251,7 +257,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 			unsigned short et = ETALON1[num].toUInt();
 			if(et != *itr)
 				throw std::logic_error(QString("Несравнение СЧБИ с эталоном в кадре %1 \nв слове %2 - 0x%3 с эталоном - 0x%4")
-										.arg(frame_n ).arg(num).arg(*itr, 0, 16, QChar('0')).arg(et, 0, 16, QChar('0')).toStdString().c_str()
+										.arg(frame_n ).arg(num).arg(*itr, 0, 16).arg(et, 0, 16).toStdString().c_str()
 										);
 		}
 		local_array.clear();
@@ -293,7 +299,7 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 	{
 		if((vals[k - 1] != 0x0F) && (vals[k - 1] != 0xF0))
 			throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-									.arg(N).arg(par_rez[17]).arg(k + 1).arg(vals[k - 1], 2, 16, QChar('0')).toStdString().c_str()
+									.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16).toStdString().c_str()
 									);
 
 		tmp_val = (tmp_val << 1) + (vals[k - 1] != 0x0F);
@@ -309,7 +315,7 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 
 	QString ret_str = "Чтение СЧБИ: ";
 	foreach(QVariant val, SCHBI)
-		ret_str += QString("0x%1, ").arg(val.toUInt(), 0, 16, QChar('0'));
+		ret_str += QString("0x%1, ").arg(val.toUInt(), 0, 16);
 	ret_str.chop(1);
 	toProtocol(ret_str);
 	return res;
@@ -325,7 +331,8 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 {
 	int res = SUCCESS;
 	QVariantList local_array;
-	CHT_SCHBK_impl(local_array, N);
+	if(SUCCESS != CHT_SCHBK(local_array, N))
+		return LOGIC_ERROR;
 
 	if(imit_inf_schbk.count() != 2)
 		throw  std::logic_error("Ошибка недостаточно данных для сравнения. Сымитированные данные по эталонам отсутствуют");
@@ -335,9 +342,9 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 
 	if((val1 != et1) || (val2 != et2))
 		throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4")
-									.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
-									.arg(et1, 2, 16, QChar('0')).arg(et2, 2, 16, QChar('0'))
-								.toStdString().c_str());
+								.arg(QString::number(val1, 16).toUpper()).arg(QString::number(val2, 16).toUpper())
+								.arg(QString::number(et1, 16).toUpper()).arg(QString::number(et2, 16).toUpper()).toStdString().c_str()
+								);
 	return res;
 }
 /**
@@ -382,7 +389,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				throw std::logic_error(QString("Отсутствие символа %1").arg(++i).toStdString().c_str());
 
 			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg(++i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК %2").arg(++i).arg(val).toStdString().c_str());
 
 			unsigned short tmp_val = SCHBK.last().toUInt();
 			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
@@ -449,7 +456,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				throw std::logic_error("Неправильная длина СЧБК.");
 		}
 	}
-	toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.first().toUInt(), 4, 16, QChar('0')).arg(SCHBK.last().toUInt(), 4, 16, QChar('0')));
+	toProtocol(QString("СЧБК = 0x%1 0x%2").arg(SCHBK.first().toUInt()).arg(SCHBK.last().toUInt()));
 	return res;
 }
 /**
@@ -493,27 +500,19 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 		throw std::logic_error("Число принятых квитанций недостаточно для идентификации.");
 		
 	unsigned short etalon = imit_kvit_word;
-	
-	unsigned short first_val = local_array.first();
-	int fill_bits = 8, la_n = local_array.count();
-	while(first_val != etalon)
+	for(auto itr = local_array.begin(); itr != local_array.end(); ++itr)
 	{
-		etalon = (etalon >> 2) | (etalon << 14);
-		--fill_bits;
-		if(!fill_bits)
-			throw std::logic_error(QString("Нет захвата эталона квитанций: значение 0x%1 эталон 0x%2").arg(first_val, 0, 16).arg(etalon, 0, 16).toStdString().c_str());
-	}
-	for(int i = 1; i < la_n; ++i)
-	{
-		unsigned short val = local_array[i];
-		if((i == (la_n - 1)) && cur_fill_bits)
+		unsigned short tmp = etalon;
+		int fill_bits = 8;
+		while(*itr != tmp)
 		{
-			int j = 16 - cur_fill_bits;
-			etalon  = (etalon >> j) << j;
+			tmp = (tmp >> 2) | (tmp << 14);
+			--fill_bits;
+			if(!fill_bits)
+				throw std::logic_error(QString("%1: значение %2 эталон %3").arg((itr == local_array.begin()) ? "Нет захвата эталона квитанций" : "Контроль не пройден")
+										.arg(*itr).arg(etalon).toStdString().c_str()
+										);
 		}
-		if(val != etalon)
-			throw std::logic_error(QString("Контроль не пройден в %1 группе: значение 0x%2 эталон 0x%3")
-			  .arg(i).arg(val, 4, 16, QChar('0')).arg(etalon, 4, 16, QChar('0')).toStdString().c_str());
 	}
 	return res;
 }
@@ -550,10 +549,10 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 		etalons.push_back((imit_inf_cbk[i].toUInt() & 0xff00) >> 8);
 		etalons.push_back(imit_inf_cbk[i].toUInt() & 0x00ff);
 	}
-	int CHST = 0;
+
 	if((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
 	{
-		int CHBNT = 0;
+		int CHCT = 0, CHBNT = 0;
 		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j) && !stop_cycles; ++j)
@@ -565,15 +564,18 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					std::bitset<8> val = receive_frames[i][j][k];
 					CHBNT += (et ^= val).count();
 				}
-				++CHST;
-				if(CHST == M)
+				++CHCT;
+				if(CHCT == M)
 					stop_cycles = true;
 			}
-		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");	
+		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");
+		if(CHCT < M)
+			throw std::logic_error("Число сообщений в принятой информации менее заданного");
+			
 	}
 	if(cur_mode == "ВТФ")
 	{
-		int CHBNT = 0, CHPST = 0;
+		int CHST = 0, CHBNT = 0, CHPST = 0;
 		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -603,9 +605,10 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	}
 	if(cur_mode == "ПИ15")
 	{
-		int SCHPI = 0, CHBNS = 0;
-		bool find_zero = false, stop_cycles = false;
-		unsigned int cur_buf_mbk04 = 0, mbk04_msg_count = 0;
+		int cur_frame = -1, cur_str = -1;
+		bool zero_is_find = false, read_inf = false, first_inf_bit_find = false, first_zero_find = false;
+		int SCHPI = 0, CHST = 0, CHBNS = 0;
+		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 		{
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -615,71 +618,71 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 
 				if(!first && !second)
 				{
-					find_zero = true;
-				
-					if(SCHPI == 32)
-						SCHPI = 0;
-					else if(SCHPI &&  (j != par_rez[6] + par_rez[7] - 2))
-							throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 32 ЧСПИ получено %1 в кадре %2 в строке %3")
-												   .arg(SCHPI).arg(i + 1).arg(j).toLocal8Bit());
+					(read_inf) ? throw std::logic_error("Найдена строка без информации в информации ЦБК.")
+								: zero_is_find = true;
+						
+					first_zero_find = true;
 				}
 				else 
 				{
-					if(SCHPI > 32)
-						throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 0x0000 в кадре %1 в строке %2 получено 0x%3%4")
-														.arg(i + 1).arg(j).arg(first, 2, 16, QChar('0')).arg(second, 2, 16, QChar('0')).toLocal8Bit()
-														);
-					if(find_zero)
+					if(zero_is_find)
+					{
+						read_inf = true;
+						zero_is_find = false;
+						first_inf_bit_find = true;
+					}
+					if(read_inf)
 					{
 						QList<BYTE> tmp_list = receive_frames[i][j];
-						if(!cur_buf_mbk04)
-						{
-							cur_buf_mbk04 = tmp_list[par_rez[8] - 1];
-							mbk04_msg_count = tmp_list[par_rez[8]];
-						}
-						else
-						{
-							BYTE tmp_buf_num =  tmp_list[par_rez[8] - 1];
-							if((tmp_buf_num != 1) && (tmp_buf_num != 2))
-								throw std::logic_error(QString("Неизвестный буфер МБК04 %1").arg(tmp_buf_num).toLocal8Bit());
-							
-							if(tmp_buf_num == cur_buf_mbk04)
-							{
-								toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 %3").arg(i + 1).arg(j).arg(tmp_buf_num));
-								res = LOGIC_ERROR;
-							}
-							cur_buf_mbk04 = tmp_buf_num;
-
-							BYTE tmp_msg_count = tmp_list[par_rez[8]];
-							if(tmp_msg_count != (mbk04_msg_count + 1))
-							{
-								toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось %3, получено %4").arg(i + 1).arg(j).arg(mbk04_msg_count + 1).arg(tmp_msg_count));
-								res = LOGIC_ERROR;
-							}
-						}
 						for(int m = 0; m < 64; ++m)
 						{
-							std::bitset<8> val = tmp_list[par_rez[8] - 1 + m];
+							std::bitset<8> val = tmp_list[par_rez[8] -1 + m];
 							std::bitset<8> et = etalons[m];
 							CHBNS += std::bitset<8>(val ^= et).count();
 						}
 						++SCHPI;
 						++CHST;
+					
+						if(SCHPI == 31)
+						{
+							read_inf = false;
+							++i;
+							++j;
+							BYTE tmp_first = receive_frames[i][j][par_rez[8]];
+							BYTE tmp_second = receive_frames[i][j][par_rez[8] - 1];
+							if(tmp_first || tmp_second)
+								throw std::logic_error(QString("Неправильное число строк с информацией ЦБК. Вместо 0 в кадре %1 в строке %2 получено 0x%3 %4")
+														.arg(i).arg(j).arg(tmp_first, 0, 16).arg(tmp_second, 0, 16).toStdString().c_str()
+														);
+							else
+								zero_is_find = true;
+
+							SCHPI = 0;
+						}
 						if(CHST == M)
 							stop_cycles = true;
 					}
 				}
+
 			}
+
+			if(!first_zero_find)
+				throw std::logic_error("Не найдено строк без информации ЦБК.");
+		
+			if(!first_inf_bit_find)
+				throw std::logic_error("Не найдены очередные строки с информацией ЦБК");
+				
+			first_inf_bit_find = false;
 		}
-		if(!find_zero)
-			throw std::logic_error("Не найдено строк без информации ЦБК.");
+
+		if(CHST < M)
+			throw std::logic_error(QString("Недопустимое число сообщений анализируемой информации требуется %1 при числе принятых %2.")
+									.arg(M).arg(CHST).toStdString().c_str()
+									);
 
 		if(CHBNS > CHBN)
-			throw  std::logic_error(QString("Превышено допустимое число бит несравнения: %1 вместо %2.").arg(CHBNS).arg(CHBN).toLocal8Bit());
+			throw  std::logic_error("Превышено допустимое число бит несравнения.");
 	}
-	if(CHST < M)
-		throw std::logic_error(QString("Число сообщений в принятой информации менее заданного: %1 вместо %2.").arg(CHST).arg(M).toLocal8Bit());
-
 	return res;
 }
 /**
@@ -694,7 +697,7 @@ int MApplication::KONTROL_DTK_impl(int N)
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if(cur_mode.isEmpty())
+	if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	int receive = mkprm_dev->getReceiveFramesCount();
@@ -710,8 +713,8 @@ int MApplication::KONTROL_DTK_impl(int N)
 	{
 		QList<BYTE> vals = receive_frames[frame_n][par_rez[0] - 1];
 		if(!((vals[0] == 0x0F) &&  (vals[1] == 0xF0)))
-			throw std::logic_error(QString("Контроль ДТК: номер кадра %1, первый байт 0x%2 второй байт 0x%3")
-									.arg(frame_n + 1).arg(vals[0], 2, 16, QChar('0')).arg(vals[1], 2, 16, QChar('0')).toStdString().c_str()
+			throw std::logic_error(QString("Контроль ДТК: номер кадра %1, первый байт %2 второй байт %3")
+									.arg(frame_n + 1).arg(vals[0]).arg(vals[1]).toStdString().c_str()
 									);
 	}
 	return res;
@@ -752,45 +755,34 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 			{
 				first_msg = false;
 				throw std::logic_error(QString("Превышено допустимое число бит несравнения в кадре %1, строке %2")
-										.arg(i + 1).arg(j).toStdString().c_str()
+										.arg(i).arg(j).toStdString().c_str()
 										);
 			}
 		}
 	return res;
 }
 
-int MApplication::KONTROL_SHI_impl(int N, int NOMER)
+int MApplication::KONTROL_SHI_impl(int N, QString IMYA)
 {
 	int res = SUCCESS;
 
-	if((NOMER < 1) || (NOMER > 18))
-		throw std::logic_error("Неправильный значение входного параметра 2 - %1. Значение должно быть в пределах 01 - 18.");
-
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен.");
+	if((cur_mode.isEmpty()) || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
 	int receive = mkprm_dev->getReceiveFramesCount();
 	if(receive < N)
 		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str());
 
-	QString num_pi15 = "147", num_pi8 = "258", num_vtf = "36";
-
-	QString low_digit = QString::number(NOMER % 10);
-	if((num_pi15.contains(low_digit) && (cur_mode != "ПИ15")) 
-		|| (num_pi8.contains(low_digit) && (!cur_mode.contains("ПИ8"))) 
-		|| (num_vtf.contains(low_digit) && (cur_mode != "ВТФ")))
+	if(((IMYA == "01C1" || IMYA == "08F1") && (cur_mode != "ПИ15")) || ((IMYA == "01C2" || IMYA == "08F2") && (cur_mode == "ПИ15")))
 		throw std::logic_error("Несоответствие эталона установленному режиму приема.");
 
-	QList<BYTE> etalons = mkprm_dev->readShiEtalons((NOMER > 9), low_digit);
+	//QString fileName = QString("%1/shi_etalons/%2.HEX").arg(QCoreApplication::applicationDirPath()).arg(IMYA);
+	QList<BYTE> etalons = mkprm_dev->readShiEtalons(IMYA);
 
-	int need_et_count = 629;
-	if(cur_mode == "ПИ15")
-		need_et_count = 2388;
-	if(cur_mode == "ВТФ")
-		need_et_count = 584;
+	int need_et_count = (cur_mode == "ПИ15") ? 2388 : 629;
 	if(etalons.count() != need_et_count)
 		throw std::logic_error(QString("Неверное количество эталонов(байт) %1 вместо %2.").arg(etalons.count()).arg(need_et_count).toStdString().c_str());
 
@@ -802,11 +794,13 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 	for(int i = par_rez[8] -1, end = par_rez[13] - 1; i < end; ++i)
 	{
 		int cur_byte = i - par_rez[8] + 1;
+		BYTE vv = vals[i];
+		BYTE ee = etalons[cur_byte];
 		if(vals[i] != etalons[cur_byte])
 		{
 			res = LOGIC_ERROR;
 			if(++CHBN < 6)
-				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte + 1).arg(vals[i], 2, 16, QChar('0')).arg(etalons[cur_byte], 2, 16, QChar('0')));
+				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. Принято 0x%3 вместо 0x%4").arg(N).arg(cur_byte).arg(vals[i], 0, 16).arg(etalons[cur_byte], 0, 16));
 		}
 	}
 	if(res != SUCCESS)
@@ -842,19 +836,114 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, 
 	bool src2_and_src3 = std::equal(src2.get(), src2.get() + size, src3.get());
 	if(!(src1_and_src2 && src2_and_src3))
 		throw std::logic_error("Несовпадение принятой по разным выходам информации.");
-
-	QString arr1_10vals = "", arr2_10vals = "", arr3_10vals = "";
-	for(int i = 0; i < 10; ++i)
-	{
-		arr1_10vals += QString("0x%1 ").arg(src1[i] & 0xff, 2, 16, QChar('0'));
-		arr2_10vals += QString("0x%1 ").arg(src2[i] & 0xff, 2, 16, QChar('0'));
-		arr3_10vals += QString("0x%1 ").arg(src3[i] & 0xff, 2, 16, QChar('0'));
-	}
-	toProtocol(QString("%1...;\n%2...;\n%3...;")
-		.arg("Массив данных канала 1: " + arr1_10vals)
-		.arg("Массив данных канала 2: " + arr2_10vals)
-		.arg("Массив данных канала 3: " + arr3_10vals));
-
 	mbkupi_dev->reset();
+	return res;
+}
+
+int MApplication::TEST_PRINYAT_VCH_PI15_impl(int N)
+{
+	int res = SUCCESS;
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+
+	QString cur_mode = mkprm_dev->get_mode();
+	if(REZHIM_KONTR_KADRA(cur_mode) != SUCCESS)
+		throw std::logic_error("Параметры КПРМ не заданы.");
+	
+	const int kadr_size = 32; //длина кадра мезонина – 32 байта
+	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
+	const int str_count = 3136, bytes_in_str = 2396;
+	int size = str_count * (bytes_in_str + 2);
+	int full_size = size * (N + 1);
+	if(full_size > 32 * 1024 * 1024)
+		throw std::logic_error("Превышено допустимое число кадров.");
+
+	mkprm_dev->allocMemory(full_size * 4);
+	mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
+	int wait_time = 4200;
+	
+	mkprm_dev->start();
+	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
+	vextx3 arr3;
+	Sleep(wait_time * (N + 1));
+	if(!mkprm_dev->readyData(full_size/*, str_count*/))
+	{
+		mkprm_dev->stop();
+		throw std::logic_error("Нет приема информации контроллером КПРМ");
+	}
+	mkprm_dev->readStrBlock(full_size, 0, (N + 1) * str_count, arr1.get(), 0/*mask.get()*/);
+	mkprm_dev->stop();
+	QStringList msg;
+
+	mkprm_dev->convertDataToFrames(full_size, N, str_count, bytes_in_str, arr1.get(), msg);
+		
+	if(!msg.isEmpty())
+		foreach(QString str, msg)
+			toProtocol(str);
+
+	if(mkprm_dev->getReceiveFramesCount() < N)
+		res = LOGIC_ERROR;
+	else
+	{
+		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
+		mkprm_dev->read_is_successful();
+	}
+	return res;
+}
+
+
+int MApplication::TEST_PRINYAT_I_POKAZAT_KADR_impl(int N, int ST, int B)
+{
+	int res = SUCCESS;
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	const int kadr_size = 32; //длина кадра мезонина – 32 байта
+	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
+	const int str_count = 3136, bytes_in_str = 2396;
+
+	int size = str_count * (bytes_in_str + 2);
+	int full_size = size * (N + 1);
+	if(full_size > 32 * 1024 * 1024)
+		throw std::logic_error("Превышено допустимое число кадров.");
+	
+	if((ST < 1) || (ST > str_count))
+		throw std::logic_error("Задан для отображения недопустимый номер строки");
+	if((B < 1) || (B > bytes_in_str))
+		throw std::logic_error("Задан для отображения недопустимый номер байта");
+
+	mkprm_dev->allocMemory(full_size);
+	mkprm_dev->setWorkMode(MKPRMModuleDevice::BLOCK, full_size);
+	int wait_time = 4200;
+	
+	mkprm_dev->start();
+	boost::shared_array<BYTE> arr1(new BYTE[full_size]);
+	vextx3 arr3;
+	Sleep(wait_time);
+	if(!mkprm_dev->readyData(full_size/*, str_count*/))
+	{
+		mkprm_dev->stop();
+		throw std::logic_error("Нет приема информации контроллером КПРМ");
+	}
+	mkprm_dev->readStrBlock(full_size, 0, (N + 1) * str_count, arr1.get(), 0/*mask.get()*/);
+	mkprm_dev->stop();
+	QStringList msg;
+
+	mkprm_dev->convertDataToFrames(full_size, N, str_count, bytes_in_str, arr1.get(), msg);
+		
+	if(!msg.isEmpty())
+		foreach(QString str, msg)
+			toProtocol(str);
+
+	if(mkprm_dev->getReceiveFramesCount() < N)
+		res = LOGIC_ERROR;
+	else
+	{
+		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
+		mkprm_dev->read_is_successful();
+	}	
+
+	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+	BYTE val = receive_frames[N - 1][ST - 1][B - 1];
+	QString ret_str = QString("Кадр %1 строка %2 байт %3 значение %4 %5").arg(N).arg(ST).arg(B).arg(val, 0, 2).arg(val, 0, 16);
+
+	toProtocol(QString("%1"));
 	return res;
 }
