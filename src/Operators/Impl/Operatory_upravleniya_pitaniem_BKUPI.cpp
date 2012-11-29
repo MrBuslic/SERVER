@@ -306,4 +306,4 @@ int MApplication::KONTROL_ZAMYKANIYA_BS_impl(){return NOT_IMPLEMENTED;}
 \param ИМЯ - имя массива для записи параметров 
 
  */
-int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QString IMYA){return NOT_IMPLEMENTED;}
+int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA){return NOT_IMPLEMENTED;}
