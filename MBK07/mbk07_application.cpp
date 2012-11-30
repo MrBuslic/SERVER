@@ -236,6 +236,11 @@ void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 				match = true;
 			break;
 
+		case 0x0006:	
+			if (bu_resp == 0x0600)
+				match = true;
+			break;
+
 		case MKOCMD_SEND:	
 			if (bu_resp == MKOCMD_SENT)
 				match = true;
@@ -414,6 +419,23 @@ bool MBK07Appl::set_psp(int n)
 	return true;
 }
 
+bool MBK07Appl::reset_decoder()
+{
+	try
+	{
+		stop_bert();
+		CmdToSockbuf(0x0006, 2);		// запись в sockbuf (с вычислением длины и КС) команды сброса декодера.
+											// команда без параметров, поэтому длина команды = 2 байта (ИД команды)
+		SendPacket (2, 3000);
+		start_bert();
+	}
+	catch(std::exception& err)
+	{
+		emit toProtocol(err.what());
+		return false;
+	}
+	return true;
+}
 
 void MBK07Appl::start_bert()
 {

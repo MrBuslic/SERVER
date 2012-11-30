@@ -5,6 +5,21 @@
 #include "MKPA_MKOSender.hpp"
 
 /**
+*	\class TimeoutException
+*	\brief Ошибка окончания времени ожидания
+*/
+class TimeoutException : public std::exception
+{
+public:
+	/**
+	*	\brief Конструктор класса TimeoutException
+	*	\param msg - текст сообщения
+	*/
+	TimeoutException(const char* msg) : std::exception(msg){}
+};
+
+
+/**
  * \class BaseWaiter
  * \brief Базовый класс для классов ожидающих определенные данные на подадресе
  */
@@ -163,14 +178,14 @@ public:
 			err_msg = (boost::format("На канале %i адресе %i подадресе %i ожидалось не менее одного слова") % chan % addr % subaddr).str();
 			return;
 		}
-
+		/*
 		VERDATA::iterator itr = msgs.find(words[0]);//Проверяем результат выполнения директивы
 		if(itr == msgs.end())
 		{
 			err_msg = (boost::format("Неожиданный ответ от ТППО 0x%X") % words[0]).str().c_str();
 			return;
 		}
-
+		*/
 		if(word_count == 3)
 			crc = words[2];
 
@@ -205,7 +220,7 @@ public:
 			throw std::exception(err_msg.c_str());
 
 		if(timed_out)
-			throw std::exception((boost::format("Истекло время ожидания %i мс") % getTimeout()).str().c_str());
+			throw TimeoutException((boost::format("Истекло время ожидания %i мс") % getTimeout()).str().c_str());
 		
 		if((error & 0x8000) != 0)
 			throw std::exception(msgs[error].toLocal8Bit());
@@ -256,7 +271,8 @@ protected:
 	QString getMsg(int code)
 	{
 		if(msgs.find(code) == msgs.end())
-			throw std::exception((boost::format("Пришло очередное новое сообщение от ТТПО %i") % code).str().c_str());
+			//throw std::exception((boost::format("Пришло очередное новое сообщение от ТТПО %i") % code).str().c_str());
+			return "Неожидаемый ответ от ТТПО";
 
 		return msgs[code];//Используется там, где уже бросится Exception если нет такого кода
 	}

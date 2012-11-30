@@ -413,6 +413,10 @@ bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 
 	while(!loop.processEvents())
 	{
+		/////////////////////////
+		wait_time += 3000;
+		Sleep(3000);
+		/////////////////////////
 		QueryPerformanceCounter(&cur);
 		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
 			return true;
@@ -577,9 +581,15 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 
 	abonent->setBlockingListener(DYN_STOP, ver, ver->getTimeout());
 	abonent->reset_listeners();
-
-	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
-
+	try
+	{
+		Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
+	}
+	catch(TimeoutException& err)
+	{
+		abonent->clearBlockingListeners();
+		return false;
+	}
 	return std::bitset<16>(rec->get_data()[0].toInt() & 0xFFFD).test(n)/*кроме первого прерывания*/;
 }
 

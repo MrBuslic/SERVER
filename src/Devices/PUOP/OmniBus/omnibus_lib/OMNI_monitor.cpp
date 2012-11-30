@@ -189,6 +189,24 @@ void SEQ_Handler::read_seq()
 		if (pRec1553->error & MSGERR1553_ANYERR)
 		{
 			fmt% " ошибка" % pRec1553->error;
+
+		if (pRec1553->error & MSGERR1553_PROTOCOL)
+			msg += " ошибка протокола";
+		if (pRec1553->error & MSGERR1553_SYNC)
+			msg += " ошибка синхронизации";
+		if (pRec1553->error & MSGERR1553_DATACOUNT)
+			msg += " ошибка в числе слов";
+		if (pRec1553->error & MSGERR1553_MANCH)
+			msg += " ошибка манчестера";
+		if (pRec1553->error & MSGERR1553_PARITY)
+			msg += " ошибка контроля четности";
+		if (pRec1553->error & MSGERR1553_WORD)
+			msg += " ошибка в словах";
+		if (pRec1553->error & MSGERR1553_RETRY)
+			msg += " все попытки провалились";
+		if (pRec1553->error & MSGERR1553_SYSTEM)
+			msg += " системная ошибка";
+
 			msg += fmt.str();
 		}
 

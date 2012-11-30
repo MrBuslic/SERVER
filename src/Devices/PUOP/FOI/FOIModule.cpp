@@ -38,8 +38,9 @@ int FOIModule::CBK_interupt()
 bool FOIModuleDevice::check_interrupt(int n, int line, double u, double t)
 {
 	run_interrupt(InterruptChans[n], line, u, t);//выдача заданного прерывания
-	
-	return SOMNIBUSModule::Instance().waitIRQ(n);
+	bool tmp_flag = SOMNIBUSModule::Instance().waitIRQ(n);
+	SSignalClass::Instance().toProtocol(QString("Прерывание %1 линия %2 напряжение %3 время %4  %5").arg(n).arg(line).arg(u).arg(t).arg(tmp_flag?"НОРМА":"НЕ НОРМА"));
+	return tmp_flag;
 }
 
 bool FOIModule::kont_zapros(int n)

@@ -622,20 +622,20 @@ int MApplication::KONTROL_KIAK_NEP_impl(QString IMYA)
 	catch(std::exception& err)
 	{
 		toProtocol(err.what());
-		if (!ask_user("ЦБК включен?"))
+		if (!ask_user("ЦБК выключен?"))
 			return LOGIC_ERROR;
 	}
 	OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
 	bool tpo_flag = tmp_handler.hasTPOConnected();
-	if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
+	if(tpo_flag)
 	{
-		toProtocol(tr("Выполнение невозможно. МКПА - КШ"));
+		toProtocol(tr("Выполнение невозможно. МКПА - ОУ"));
 		return LOGIC_ERROR;
 	}
 
-	if(mds_handler && (!mds_handler->checkCBKtelemetry()))
+	if(mds_handler && (mds_handler->checkCBKtelemetry()))
 	{
-		toProtocol(tr("Выполнение невозможно. ЦБК выключен"));
+		toProtocol(tr("Выполнение невозможно. ЦБК включен"));
 		return LOGIC_ERROR;
 	}
 

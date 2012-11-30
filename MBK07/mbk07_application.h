@@ -67,7 +67,7 @@ public slots:
 	bool set_channel(QString chan_name);
 	bool set_mode(QString mod_name, bool im, bool fm);
 	bool set_psp(int n);
-
+	bool reset_decoder();
 	bool set_lit(double n);
 
 	void error_Slot(QAbstractSocket::SocketError socketError);

@@ -121,7 +121,9 @@ int MApplication::VYKLYUCHIT_BUP_AFS_impl()
 int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)
 {
 	USTANOVIT_OBMEN_MKO(1);
-	return VYDAT_TPO_SP(QString("ВЛт")+QString::number(NOMER_LITERY)+QString("-02"), QVariantList());
+	VYDAT_TPO_SP_impl(QString("ВЛт")+QString::number(NOMER_LITERY)+QString("-02"), QVariantList());
+	//VYDAT_TPO_SP_impl("ОК2Р732-02", QVariantList());
+	return true;
 }
 
 int MApplication::USTANOVIT_MBK04_PI15_impl()

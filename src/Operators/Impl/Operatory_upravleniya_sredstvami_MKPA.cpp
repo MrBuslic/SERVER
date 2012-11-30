@@ -186,6 +186,11 @@ int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 
 }
 
+int MApplication::SBROS_KOD_DEKOD_RM_MBK07_impl()
+{
+	return mbk07_obj->reset_decoder() ? SUCCESS : LOGIC_ERROR;
+}
+
 /**
 
 /*
