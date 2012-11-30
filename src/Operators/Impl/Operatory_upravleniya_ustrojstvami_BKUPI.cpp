@@ -128,9 +128,9 @@ int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)
 	if (sd_int != (*getModuleReference<OMNIBUSModule>())->val.at(0).toInt())
 	{
 		toProtocol("Несравнение записанного и считанного кода литеры.");
-		return false;
+		return LOGIC_ERROR;
 	}
-	return true;
+	return SUCCESS;
 }
 
 int MApplication::USTANOVIT_MBK04_PI15_impl()

@@ -186,10 +186,12 @@ public:
 			return;
 		}
 		*/
-		if(word_count == 3)
-			crc = words[2];
-
-		success = (success_results.find(words[0]) != success_results.end());
+		if (success_results.find(words[0]) != success_results.end())
+		{
+			if(word_count == 3)
+				crc = words[2];
+			success = true;
+		}
 		error   = words[0];
 	}
 	/**
@@ -256,6 +258,11 @@ public:
 	void setSuccessCodes(const VER_SUCCESS& in_msgs)
 	{
 		success_results = in_msgs;
+	}
+
+	VER_SUCCESS getSuccessCodes()
+	{
+		return success_results;
 	}
 	///Получение связанного с верификатором приемника сообщений от ТТПО
 	boost::shared_ptr<BaseReciever>& get_Reciever()

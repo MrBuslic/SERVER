@@ -781,10 +781,10 @@ int MApplication::KONTROL_ZAPROS_impl(int N)
 {
 	RAZRESHIT_PRERYV_impl(QVariantList() << N);
 	getModuleReference<OMNIBUSModule>().SendDir(QVariantList() << 0x33 << 1 << (1 << N), QVariantList(), 3000);//todo timeout fix
-	getModuleReference<FOIModule>().kont_zapros(N);
+	bool tmp_flag = getModuleReference<FOIModule>().kont_zapros(N);
 	RAZRESHIT_PRERYV_impl(QVariantList());
 
-	return SUCCESS;
+	return tmp_flag ? SUCCESS : LOGIC_ERROR;
 };
 
 ///В РАЗРАБОТКЕ

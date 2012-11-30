@@ -103,7 +103,7 @@ bool MBK07Appl::set_lit(double n)
 			throw std::exception("Считанная частота слишком отличается от заданной");
 		Sleep(200);
 
-		_ag_sock.write(QString("POW:AMPL 800 mV\r\n").arg(n).toLatin1());
+		_ag_sock.write(QString("POW:AMPL 800 mV\r\n").toLatin1());
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на установку амплитуды не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 

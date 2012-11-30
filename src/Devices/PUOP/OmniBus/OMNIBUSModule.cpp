@@ -57,6 +57,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(REQUEST_FHV,		QTextCodec::codecForName("UTF-8")->toUnicode("Наличие запроса на обслуживание от формирователя шкалы времени БЭЧ-Е"))
 																				(VM_ON_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка включения ВМ"))
 																				(VM_OFF_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка выключения ВМ"))
+																				(INTERRUPT_SUC,		QTextCodec::codecForName("UTF-8")->toUnicode("Обработка прерывания успешно завершена"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
 OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1)
@@ -414,8 +415,8 @@ bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 	while(!loop.processEvents())
 	{
 		/////////////////////////
-		wait_time += 3000;
-		Sleep(3000);
+		//wait_time += 3000;
+		//Sleep(3000);
 		/////////////////////////
 		QueryPerformanceCounter(&cur);
 		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
@@ -572,14 +573,14 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::DYN_STOP);
+	auto ver = (**this)->getDefaultListener<Verifyer>(RESPONSE);
 	auto rec = ver->get_Reciever();
-
-	abonent->setBlockingListener(DYN_DATA, rec, timeout);
+	std::set<unsigned int> tmp_list = ver->getSuccessCodes();
+	abonent->setBlockingListener(RESPONSE_DATA, rec, timeout);
 
 	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::INTERRUPT_SUC));
 
-	abonent->setBlockingListener(DYN_STOP, ver, ver->getTimeout());
+	abonent->setBlockingListener(RESPONSE, ver, ver->getTimeout());
 	abonent->reset_listeners();
 	try
 	{
@@ -588,8 +589,10 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 	catch(TimeoutException& err)
 	{
 		abonent->clearBlockingListeners();
+		ver->setSuccessCodes(tmp_list);
 		return false;
 	}
+	ver->setSuccessCodes(tmp_list);
 	return std::bitset<16>(rec->get_data()[0].toInt() & 0xFFFD).test(n)/*кроме первого прерывания*/;
 }
 
