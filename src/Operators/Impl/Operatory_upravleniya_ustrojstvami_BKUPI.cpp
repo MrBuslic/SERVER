@@ -126,10 +126,8 @@ int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)
 	int sd_int = QString(sd_string.c_str()).toInt(NULL, 16);
 	VYDAT_TPO_SP_impl("ОК2Р732-02", QVariantList());
 	if (sd_int != (*getModuleReference<OMNIBUSModule>())->val.at(0).toInt())
-	{
-		toProtocol("Несравнение записанного и считанного кода литеры.");
-		return LOGIC_ERROR;
-	}
+		LOG_AND_RETURN("Несравнение записанного и считанного кода литеры.", LOGIC_ERROR);
+
 	return SUCCESS;
 }
 
