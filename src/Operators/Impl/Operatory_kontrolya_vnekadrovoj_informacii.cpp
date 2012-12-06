@@ -461,52 +461,52 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		short replyWord = static_cast<short>(reply[i].toInt());
 		if (replyWord & 0x8000)
 		{
-			toLog(QString("Неисправность АЦП №%1").arg(i-4));
+			toProtocol(QString("Неисправность АЦП №%1").arg(i-4));
 			okFlag = false;
 		}
 		if (replyWord & 0x3800)
 		{
-			toLog(QString("Ненулевые символы в разрядах 12 - 14 СД №%1").arg(i));
+			toProtocol(QString("Ненулевые символы в разрядах 12 - 14 СД №%1").arg(i));
 			okFlag = false;
 		}
-
-		if (okFlag)
-		{
-			double K2w = static_cast<double>(reply[4].toInt() & 0x0FFF);
-			double U2w = (K2w - 922) / 3;
-			if ((U2w > 247.33) || (U2w < 12.36))
-			{
-				okFlag = false;
-				toLog(QString("Напряжение второй гармоники не входит в рабочий диапазон: %1 мВ").arg(U2w));
-			}
-			else
-				toLog("Напряжение второй гармоники НОРМА");
-
-
-			double Kt = static_cast<double>(reply[5].toInt() & 0x0FFF);
-			double t = 118.22 - 81 * Kt / 2048;
-
-			double Kst = static_cast<double>(reply[6].toInt() & 0x0FFF);
-			double Ust = Kst * 10 / 2048;
-			if ((Ust > 9.770625) || (Ust < 2.24109375))
-			{
-				okFlag = false;
-				toLog(QString("Управляющее напряжение генератора не входит в рабочий диапазон: %1 В").arg(Ust));
-			}
-			else
-				toLog("Управляющее напряжение генератора НОРМА");
-
-			double Kft = static_cast<double>(reply[7].toInt() & 0x0FFF);
-			double Uft = Kft * 10 / 2048;
-			if ((Uft > 6.9970703125) || (Uft < 2.055546875))
-			{
-				okFlag = false;
-				toLog(QString("Ток фотопреобразователя не входит в рабочий диапазон: %1 В").arg(Uft));
-			}
-			else
-				toLog("Ток фотопреобразователя НОРМА");
-		}
 	};
+
+	if (okFlag)
+	{
+		double K2w = static_cast<double>(reply[4].toInt() & 0x0FFF);
+		double U2w = (K2w - 922) / 3;
+		if ((U2w > 247.33) || (U2w < 12.36))
+		{
+			okFlag = false;
+			toProtocol(QString("Напряжение второй гармоники не входит в рабочий диапазон: %1 мВ").arg(U2w));
+		}
+		else
+			toProtocol("Напряжение второй гармоники НОРМА");
+
+
+		double Kt = static_cast<double>(reply[5].toInt() & 0x0FFF);
+		double t = 118.22 - 81 * Kt / 2048;
+
+		double Kst = static_cast<double>(reply[6].toInt() & 0x0FFF);
+		double Ust = Kst * 10 / 2048;
+		if ((Ust > 9.770625) || (Ust < 2.24109375))
+		{
+			okFlag = false;
+			toProtocol(QString("Управляющее напряжение генератора не входит в рабочий диапазон: %1 В").arg(Ust));
+		}
+		else
+			toProtocol("Управляющее напряжение генератора НОРМА");
+
+		double Kft = static_cast<double>(reply[7].toInt() & 0x0FFF);
+		double Uft = Kft * 10 / 2048;
+		if ((Uft > 6.9970703125) || (Uft < 2.055546875))
+		{
+			okFlag = false;
+			toProtocol(QString("Ток фотопреобразователя не входит в рабочий диапазон: %1 В").arg(Uft));
+		}
+		else
+			toProtocol("Ток фотопреобразователя НОРМА");
+	}
 	if (!okFlag)
 		LOG_AND_RETURN(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
 
