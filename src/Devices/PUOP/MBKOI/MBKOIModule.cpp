@@ -136,11 +136,11 @@ bool MBKOIModule::selfTest(const QString& device)
 	return res;
 }
 
-void MBKOIModule::connectExits(int out1, int out2)
+void MBKOIModuleDevice::connectExits(int out1, int out2)
 {
-	int stat = unmbkoi_ext_connect((**this)->handler, out1, out2);
+	int stat = unmbkoi_ext_connect(handler, out1, out2);
 	if (stat)
-		(**this)->format_message("Мезонин БКОИ: Ошибка подключения выходов БКОИ %1 (%s)", stat); 
+		format_message("Мезонин БКОИ: Ошибка подключения выходов БКОИ %1 (%s)", stat); 
 }
 
 void MBKOIModuleDevice::set_host(ViSession handle, QString _base_name)

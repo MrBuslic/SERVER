@@ -163,7 +163,7 @@ public:
 	*	\param min_time - минимальная длительность импульса
 	*	\return Список с расчетными значениями
 	*/
-	par_map calculateValues(ViPReal64 buff, double dt, double wait_time, int count, bool fix_lvls = false, double min_time = 1e-6);
+	par_map calculateValues(ViPReal64 buff, double dt, double wait_time, int count, bool fix_lvls = false, double min_time = 1e-6, double max_time = 6e-6);
 	/** 
 	*   \brief Поиск индекса выходящего за границу заданного уровня
 	*	\param bg_ind - индекс начала поиска
@@ -182,7 +182,7 @@ public:
 	*	\param pulse - количество регистрируемых отсчетов
 	*	\return Список с расчетными значениями
 	*/
-	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse);
+	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString signal_type);
 	/** 
 	*   \brief Сравнение расчетных параметров с эталонными значениями
 	*	\param calc_values - список с расчетными значениями
@@ -214,6 +214,7 @@ public:
 	enum directives {BRTK = 0, BKOI, SM};
 	OSC5Options getOptions(directives directive);
 	void setControllerMode(QString mode);
+	void reset();
 private:
 	QString controller_mode;
 	QSettings osc_settings;

@@ -3,7 +3,7 @@
 #include <QSettings>
 #include <QVariantList>
 #include <QVariantMap>
-
+#include <boost/tuple/tuple.hpp>
 
 class EtalonsReader
 {
@@ -110,16 +110,17 @@ class EtalonsReader
 			}
 			return ret_str;
 		}
-	private:
-		QMap<int, QString> names_map;
-		QMap<QString, QString> translate_map;
-		QSettings etalons;
+		typedef boost::tuple<QString/*имя*/, QString/*размерность*/, double/*значение*/> ParamData;
 		template<typename T>
-		bool compareTwoValues(const QVariant& _val, const QVariant& _left, const QVariant& _right,  const bool& l_state=false, const bool& r_state=false)
+		static bool compareTwoValues(const QVariant& _val, const QVariant& _left, const QVariant& _right,  const bool& l_state=false, const bool& r_state=false)
 		{
 			T val = _val.value<T>();
 			T left = _left.value<T>();
 			T right = _right.value<T>();
 			return ( ((l_state) ? (left <= val) : (left < val)) && ((r_state) ? (right >= val) : (right > val)) );
 		}
+	private:
+		QMap<int, QString> names_map;
+		QMap<QString, QString> translate_map;
+		QSettings etalons;
 };

@@ -540,7 +540,7 @@ public slots:
 	int KONTROL_KIAK(QString IMYA);
 	int KONTROL_KIAK_NEP(QString IMYA);
 	int KONTROL_ZAPROS(int N);
-	int KONTROL_ZAPROS0(int T);
+	int KONTROL_ZAPROS0(int T, int DOPUSK, int KONTROL_VREMENI_MKO);
 	int KONTROL_ZAPROS5(int T);
 	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T, int DOP);
 	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA);
@@ -552,7 +552,7 @@ public slots:
 	int KONTROL_SD(int NOMER, int ZNACHENIE);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
-	int PODKLYUCHIT_VYX_BRTK(int VYX);
+	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);
 	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);

@@ -15,8 +15,8 @@
 enum KPA_CHANNELS
 {
 	MNA_PLUS,
-	MNA_MINUS,
-	ONA
+	ONA,
+	MNA_MINUS
 };
 
 enum KPA_MODES

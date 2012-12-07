@@ -296,7 +296,12 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 		int stat = unmkprm_read_str_packet(this->handler, ((remain_strs > request_range) ? request_range : remain_strs), tmp_data.get(), tmp_mask.get(), &str_count);
 		if(stat)
 			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
-
+	
+		/*for(int i = 0, end = str_count; i < end; ++i)
+		{
+			unsigned int cur_pos = i* bytes_in_str;
+			SSignalClass::Instance().toProtocol("%1 %2").arg(tmp_data.get() + cur_pos).arg(tmp_data.get() + cur_pos + 1);
+		}*/
 		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
 		cur_read_strs += str_count;
 		if(wait_time <= GetTickCount())
@@ -371,7 +376,7 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 
 			for(int str_n = 0; str_n < str_count - 1; ++str_n)
 			{
-				unsigned int real_str_num = (data[str_start + bytes_in_str + 1] << 8) | data[str_start + bytes_in_str];
+				WORD real_str_num = (data[str_start + bytes_in_str + 1] << 8) | data[str_start + bytes_in_str];
 				if(real_str_num != cur_str_num)
 				{
 					msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск отсутствия начала кадра в строках)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));

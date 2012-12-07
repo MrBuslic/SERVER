@@ -145,7 +145,12 @@ void OSC5ModuleDevice::deinit()
 	unmosc5_close(handler);
 }
 
-OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, double dt, double delay , int count, bool fix_lvls, double min_time)
+void OSC5ModuleDevice::reset()
+{
+	unmosc5_reset(handler);
+}
+
+OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, double dt, double delay , int count, bool fix_lvls, double min_time, double max_time)
 {
 	par_map values;
 	try
@@ -157,9 +162,9 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, doub
 		int proc_dr = (int)(div/dt); /*считается, что при уходе на 0,5 мкс от точки синхронизации или \
 										от вычисленной точки середины спада все переходные процессы закончились.
 										До уточнения берем удвоенную (Не берем))!*/
-		int max_dr = (int)((6e-6)/dt); //для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
+		int max_dr = (int)(max_time/dt); //для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
 		
-		int start_ind = getIndexForLvl((wait_pulse - proc_dr), 0, buff[wait_pulse], buff, false) + proc_dr;//Ищем начало логического нуля
+		int start_ind = getIndexForLvl((wait_pulse - (proc_dr * 2)), 0, buff[wait_pulse], buff, false) + (proc_dr * 2);//Ищем начало логического нуля
 
 		double u0 = meanValue(start_ind, (wait_pulse - proc_dr), buff);//1)	Определение уровня логического нуля
 		values.insert(ZERO_LEVEL, u0);
@@ -252,7 +257,7 @@ int OSC5Module::getModelCode()
 }
 
 
-OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse)
+OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse,  QString signal_type)
 {
 	startMeasure();
 	Sleep(measure_delay * 1000);
@@ -263,7 +268,11 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::readOSC5Vals(int channel, double del
 		ViReal64 t0 = 0;
 		boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
 		readWaveform(channel, &t0, &dt, pulse, buff.get());
-		calc_values = calculateValues(buff.get(), dt, delay, pulse, true);
+		
+		QString min_str = QString("MIN_VAL/%1/%2").arg(signal_type).arg(controller_mode);
+		double min = osc_settings.value(QString("MIN_VAL/%1/%2").arg(signal_type).arg(controller_mode)).toDouble();
+		double max = osc_settings.value(QString("MAX_VAL/%1/%2").arg(signal_type).arg(controller_mode)).toDouble();
+		calc_values = calculateValues(buff.get(), dt, delay, pulse, true, min, max);
 	}
 	return calc_values;
 }
@@ -340,6 +349,20 @@ void OSC5ModuleDevice::updateSettings()
 		osc_settings.setValue("FIXLEVEL/LOW", 0.7);
 	if(!osc_settings.contains("FIXLEVEL/HIGH"))
 		osc_settings.setValue("FIXLEVEL/HIGH", 2.2);
+
+	QStringList st_list = QStringList() << "TI" << "SI" << "KI" << "SR";
+	foreach(QString signal_type, st_list)
+	{
+		if(!osc_settings.contains(QString("MIN_VAL/%1/ПИ8").arg(signal_type)))
+			osc_settings.setValue(QString("MIN_VAL/%1/ПИ8").arg(signal_type), 450e-9);
+		if(!osc_settings.contains(QString("MAX_VAL/%1/ПИ8").arg(signal_type)))
+			osc_settings.setValue(QString("MAX_VAL/%1/ПИ8").arg(signal_type), 600e-9);
+
+		if(!osc_settings.contains(QString("MIN_VAL/%1/ПИ15").arg(signal_type)))
+			osc_settings.setValue(QString("MIN_VAL/%1/ПИ15").arg(signal_type), 236e-9);
+		if(!osc_settings.contains(QString("MAX_VAL/%1/ПИ15").arg(signal_type)))
+			osc_settings.setValue(QString("MAX_VAL/%1/ПИ15").arg(signal_type), 350e-9);
+	}
 
 	osc_settings.sync();
 }
