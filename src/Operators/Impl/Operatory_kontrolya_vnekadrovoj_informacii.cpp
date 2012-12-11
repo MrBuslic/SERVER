@@ -471,7 +471,7 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		}
 	};
 
-	if (okFlag)
+	if (reply[4].toInt() & 0x3800 == 0)
 	{
 		double K2w = static_cast<double>(reply[4].toInt() & 0x0FFF);
 		double U2w = (K2w - 922) / 3;
@@ -482,11 +482,19 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		}
 		else
 			toProtocol("Напряжение второй гармоники НОРМА");
+	}
 
 
+	if (reply[5].toInt() & 0x3800 == 0)
+	{
 		double Kt = static_cast<double>(reply[5].toInt() & 0x0FFF);
 		double t = 118.22 - 81 * Kt / 2048;
 
+		toProtocol(QString("Температура БЭЧ: %1 град. С").arg(t));
+	}
+
+	if (reply[6].toInt() & 0x3800 == 0)
+	{
 		double Kst = static_cast<double>(reply[6].toInt() & 0x0FFF);
 		double Ust = Kst * 10 / 2048;
 		if ((Ust > 9.770625) || (Ust < 2.24109375))
@@ -496,7 +504,10 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		}
 		else
 			toProtocol("Управляющее напряжение генератора НОРМА");
+	}
 
+	if (reply[7].toInt() & 0x3800 == 0)
+	{
 		double Kft = static_cast<double>(reply[7].toInt() & 0x0FFF);
 		double Uft = Kft * 10 / 2048;
 		if ((Uft > 6.9970703125) || (Uft < 2.055546875))
@@ -507,6 +518,7 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		else
 			toProtocol("Ток фотопреобразователя НОРМА");
 	}
+
 	if (!okFlag)
 		LOG_AND_RETURN(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
 
