@@ -1203,9 +1203,142 @@ int MApplication::KONTROL_ZAPROS0_impl(int T, int DOPUSK, int KONTROL_VREMENI_MK
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_ZAPROS5_impl(int T)
+int MApplication::KONTROL_ZAPROS5_impl(int T, int DOPUSK, QString PRIZNAK_FSHV, QString PRIZNAK_FINIK)
 {
-	return int_KONTROL_ZAPROS(T, QVariantList() << 1 << 5,  QVariantList() << 1);
+	//enum ControlMode
+	//{
+	//	Control_Default = 0,
+	//	Control_Present,
+	//	Control_Absent,
+	//	Control_None
+	//};
+	//
+	//auto ModeNameToEnum = [](const QString& ModeName) -> ControlMode
+	//{
+	//	static std::map<QString, ControlMode> conv = boost::assign::map_list_of
+	//		("наличие", Control_Present)
+	//		("отсутствие", Control_Absent)
+	//		("не_контролировать", Control_None);
+	//	ControlMode ret = Control_Default;
+	//	auto it = conv.find(ModeName);
+	//	if (it != conv.end())
+	//		ret = it->second;
+	//	return ret;
+	//};
+
+	//ControlMode fshv = ModeNameToEnum(PRIZNAK_FSHV);
+	//ControlMode finik = ModeNameToEnum(PRIZNAK_FINIK);
+	//bool err_flag = false, inCycleError = false;
+
+	//if ((fshv == Control_Default) || (fshv == Control_Default) ||
+	//	(T <= 10) || (T > 36000) || 
+	//	(DOPUSK <= 10) || (DOPUSK > 36000)
+	//	)
+	//	LOG_AND_RETURN("Неверные аргументы", LOGIC_ERROR);
+
+	////////////////////////////////////////////////////////////////////////////////////////////
+
+	//if (RAZRESHIT_PRERYV(QVariantList() << 1 << 5) != SUCCESS) // 1
+	//	LOG_AND_RETURN("Ошибка установки маски", LOGIC_ERROR);
+
+	//std::vector<DWORD> time_bech, time_fshv, time_finik; // 3 - timeGetTime() возвращает миллисекунды
+
+	//auto& omni_handler = getModuleReference<OMNIBUSModule>();
+
+	//BackCounter cnt;
+	//cnt.start(T + 1, "c");
+	//while (cnt.elapsed() > 0) //2
+	//{ 
+	//	if (omni_handler.waitIRQ(5, 10000))	 // 7
+	//	{
+	//		 auto buf = QueryMKOBuf();
+	//		 WORD word1 = buf[1].toInt();
+	//		 if ((word1 & 0x1) && (fshv != Control_None))
+	//		 {
+
+	//		 }
+	//	}
+	//	else
+	//		LOG_AND_RETURN("Нет ответа от ТПО", LOGIC_ERROR);
+	//}
+
+	//if (RAZRESHIT_PRERYV(QVariantList() << 1) != SUCCESS)	//9
+	//	LOG_AND_RETURN("Ошибка установки маски", LOGIC_ERROR);
+
+	//for (int i = 0; i < time_bech.size() - 1; ++i) // 10
+	//{
+	//	DWORD delta = abs(time_bech[i + 1] - time_bech[i]);
+	//	if (delta > 1000 + DOPUSK)
+	//	{
+	//		toProtocol(QString("Превышен допуск интервала между временными отметками БЭЧ: %1, %2")
+	//			.arg(static_cast<float>(time_bech[i]) / 1000)
+	//			.arg(static_cast<float>(time_bech[i + 1]) / 1000)
+	//			);
+	//		err_flag = true;
+	//	}
+	//}
+
+	//if (fshv == Control_Absent)	// 11
+	//	toProtocol(inCycleError ? "Неожидаемое наличие признака ФШВ. НЕ НОРМА" : "Ожидаемое отсутствие признака ФШВ. НОРМА");
+
+	//if (finik == Control_Absent) // 12
+	//	toProtocol(inCycleError ? "Неожидаемое наличие признака ФИНИК. НЕ НОРМА" : "Ожидаемое отсутствие признака ФИНИК. НОРМА");
+
+	//// 13
+	//if (fshv == Control_Present)
+	//{
+	//	bool fshv_flag = false;
+	//	if (time_fshv.empty())
+	//		toProtocol("Отсутствие признака ФШВ на всём времени контроля");
+	//	else
+	//		for (int i = 0; i < time_fshv.size() - 1; ++i) // 10
+	//		{
+	//			DWORD delta = abs(time_fshv[i + 1] - time_fshv[i]);
+	//			if (delta > 10000 + DOPUSK)
+	//			{
+	//				toProtocol(QString("Превышен допуск интервала между временными отметками ФШВ: %1, %2")
+	//					.arg(static_cast<float>(time_fshv[i]) / 1000)
+	//					.arg(static_cast<float>(time_fshv[i + 1]) / 1000)
+	//					);
+	//				fshv_flag = true;
+	//			}
+	//		}
+	//		if (!fshv_flag)
+	//			toProtocol("Контроль наличия признака ФШВ НОРМА");
+
+	//		err_flag |= fshv_flag;
+	//}
+
+	//// 14
+	//if (finik == Control_Present)
+	//{
+	//	bool finik_flag = false;
+	//	if (time_finik.empty())
+	//		toProtocol("Отсутствие признака ФИНИК на всём времени контроля");
+	//	else
+	//		for (int i = 0; i < time_finik.size() - 1; ++i) // 10
+	//		{
+	//			DWORD delta = abs(time_finik[i + 1] - time_finik[i]);
+	//			if (delta > 4000 + DOPUSK)
+	//			{
+	//				toProtocol(QString("Превышен допуск интервала между временными отметками ФИНИК: %1, %2")
+	//					.arg(static_cast<float>(time_finik[i]) / 1000)
+	//					.arg(static_cast<float>(time_finik[i + 1]) / 1000)
+	//					);
+	//				finik_flag = true;
+	//			}
+	//		}
+	//		if (!finik_flag)
+	//			toProtocol("Контроль наличия признака ФИНИК НОРМА");
+
+	//		err_flag |= finik_flag;
+	//}
+
+	//return err_flag ? LOGIC_ERROR : SUCCESS;
+return NOT_IMPLEMENTED;
+	//////////////////////////////////////////////////////////////////////////////////////////
+
+	//return int_KONTROL_ZAPROS(T, QVariantList() << 1 << 5,  QVariantList() << 1);
 }
 
 //int MApplication::KONTROL_OOCH_impl(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
