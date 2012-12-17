@@ -541,7 +541,7 @@ public slots:
 	int KONTROL_KIAK_NEP(QString IMYA);
 	int KONTROL_ZAPROS(int N);
 	int KONTROL_ZAPROS0(int T, int DOPUSK, int KONTROL_VREMENI_MKO);
-	int KONTROL_ZAPROS5(int T);
+	int KONTROL_ZAPROS5(int T, int DOPUSK, QString PRIZNAK_FSHV, QString PRIZNAK_FINIK);
 	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T, int DOP);
 	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA);
 	//int KONTROL_SOCH(int N, int T, int DOP, QString IMYA);
@@ -740,7 +740,7 @@ public slots:
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
 	
-	int KONTROL_Rvx_RM_MBK07();
+	int KONTROL_Rvx_RM_MBK07(double& IMYA_PEREM);
 	int KONTROL_Rvyx_KPRD(double& IMYA_PEREM);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"

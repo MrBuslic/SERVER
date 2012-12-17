@@ -641,7 +641,7 @@ int MApplication::KONTROL_KIAK_NEP_impl(QString IMYA)
 	bool tpo_flag = tmp_handler.hasTPOConnected();
 	if(tpo_flag)
 	{
-		toProtocol(tr("Выполнение невозможно. МКПА - ОУ"));
+		toProtocol(tr("Выполнение невозможно. МКПА - не КШ"));
 		return LOGIC_ERROR;
 	}
 

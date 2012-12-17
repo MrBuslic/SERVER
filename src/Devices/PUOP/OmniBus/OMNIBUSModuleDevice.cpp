@@ -40,7 +40,7 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 {
 	OMNI_Controller* ctrl = getController(chan);
 	if (ctrl == NULL)
-		throw std::exception("Выполнение невозможно. МКПА - ОУ");
+		throw std::exception("Выполнение невозможно. МКПА - не КШ");
 
 	int cnt = SDN.count();
 	if(cnt > 32)
@@ -67,7 +67,7 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 
 	OMNI_Controller* ctrl = getController(chan);
 	if (ctrl == NULL)
-		throw std::exception("Выполнение невозможно. МКПА - ОУ");
+		throw std::exception("Выполнение невозможно. МКПА - не КШ");
 
 	unsigned short words[32];
 	ctrl->set_bus(reserve_chan);
@@ -86,7 +86,7 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 
 	OMNI_Controller* ctrl = getController(chan);
 	if (ctrl == NULL)
-		throw std::exception("Выполнение невозможно. МКПА - ОУ");
+		throw std::exception("Выполнение невозможно. МКПА - не КШ");
 
 	USHORT data;
 	if (SDN_.count())
