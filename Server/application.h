@@ -864,6 +864,8 @@ signals:
 	void keepAlive();
 	void NPKError(int code);
 private:
+	///переменная для хранения общего результата тестирования
+	bool all_tested;
 	QString lit_disc_name;
 	typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	typedef std::map<QString/*имя счетчика*/, QString/*имя свойства*/ > NARABOTKI;

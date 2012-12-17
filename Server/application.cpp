@@ -253,7 +253,7 @@ void MApplication::TestModules(QVariantList modules)
 	}
 
 	QHash<QString, QVariant> tmp_map;
-
+	all_tested = true;
 	QVariantListToQVariantHash(modules, &tmp_map);
 	for(QHash<QString, QVariant>::iterator map_itr = tmp_map.begin(); map_itr != tmp_map.end(); map_itr++)
 	{
@@ -266,6 +266,10 @@ void MApplication::TestModules(QVariantList modules)
 		//else
 		//	emit SelfTestFailed(map_itr.key(), "Неизвестное устройство", "Модуль не найден");
 	}
+	if (all_tested)
+		toProtocol("Тестирование успешно завершено");
+	else
+		toProtocol("В ходе тестирования возникли ошибки");
 	initial_state_test();
 }
 
@@ -341,6 +345,8 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 			emit SelfTestStart(QString("%1Начало тестирования устройства %2 модуля %3").arg(time_stamp()).arg(device).arg(mod_str));
 			if(module->selfTest(device))
 				module->switch_tested(device);
+			else
+				all_tested = false;
 			emit SelfTestComplete(time_stamp() + module->getErrorMsg());
 		}
 	}

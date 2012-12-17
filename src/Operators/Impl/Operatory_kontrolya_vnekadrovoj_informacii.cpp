@@ -2289,17 +2289,15 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
+	QString tmp_str = "";
+	foreach(QVariant tmp_val, K1)
+		tmp_str += tmp_val.toString() + ",";
+	tmp_str.chop(1);
+	toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
 	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
-	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
+	toProtocol (QString("ГСЧ %1").arg(high_lvl ? "обнаружен" : "не обнаружен"));
 	if((high_lvl && NALICHIE) || (!high_lvl && !NALICHIE))
-	{
 		res = LOGIC_ERROR; 
-		QString tmp_str = "";
-		foreach(QVariant tmp_val, K1)
-			tmp_str += tmp_val.toString() + ",";
-		tmp_str.chop(1);
-		toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
-	}
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
 	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 0 << 0 ) ) != SUCCESS)
