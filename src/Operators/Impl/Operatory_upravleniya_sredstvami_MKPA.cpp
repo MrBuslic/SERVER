@@ -25,7 +25,7 @@ int MApplication::KONTROL_Rvyx_KPRD_impl(double& IMYA_PEREM)
 	toProtocol(QString("Pвых КПРД %1").arg(tmp_p));
 	// 7 >=1.5
 
-	return (tmp_p >= 1.5)?SUCCESS:LOGIC_ERROR;
+	return (tmp_p <= -1.5)?SUCCESS:LOGIC_ERROR;
 }
 
 int MApplication::VKLYUCHIT_STANDART_impl()
