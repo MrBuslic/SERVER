@@ -306,4 +306,36 @@ int MApplication::KONTROL_ZAMYKANIYA_BS_impl(){return NOT_IMPLEMENTED;}
 \param ИМЯ - имя массива для записи параметров 
 
  */
-int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA){return NOT_IMPLEMENTED;}
+int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA)
+{
+	auto& ps_handler = getModuleReference<PSModule>();
+	IMYA.clear();
+	bool tmp_ps_is_on = ps_handler.PS_IS_ON();
+	IMYA << (tmp_ps_is_on ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО");
+	toProtocol(QString("ИБП %1").arg(tmp_ps_is_on ? "включен" : "выключен"));
+
+	double tmp_ps_volt = ps_handler.PS_GET_VOLT();
+	IMYA << tmp_ps_volt;
+	toProtocol(QString("Напряжение, установленное в ИБП - %1В").arg(tmp_ps_volt));
+
+	auto kp50_handler = (*getModuleReference<KP50Module>());
+
+	for (KP50_CHANNELS chan = KPCHANNEL_1; chan < KPLAST; chan++)
+	{
+		double tmp_kp50_volt = kp50_handler->get_uout(chan);
+		bool tmp_kp50_is_on = kp50_handler->get_chan_state(chan);
+		double tmp_kp50_curr = kp50_handler->get_uout(chan);
+
+		toProtocol(QString("Канал %1 %2").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_ps_is_on ? "включен" : "выключен"));
+		toProtocol(QString("Напряжение на канале %1 - %2В").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_volt));
+		toProtocol(QString("Ток на канале %1 - %2А").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_curr));
+		toProtocol(QString("Мощность на канале %1 - %2Вт").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_volt*tmp_kp50_curr));
+
+		IMYA << (tmp_kp50_is_on ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО");
+		IMYA << tmp_kp50_volt;
+		IMYA << tmp_kp50_curr;
+		IMYA << tmp_kp50_volt*tmp_kp50_curr;
+	}
+
+	return SUCCESS;
+}
