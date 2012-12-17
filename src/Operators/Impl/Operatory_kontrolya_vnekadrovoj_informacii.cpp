@@ -1195,10 +1195,10 @@ int MApplication::KONTROL_ZAPROS0_impl(int T, int DOPUSK, int KONTROL_VREMENI_MK
 	
 
 	auto& omni_handler = getModuleReference<OMNIBUSModule>();
-	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << 0x0A0A);
+	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << DOPUSK);
 
 	OmnibusASN omnibus_ASN(omni_handler);
-	omnibus_ASN.waitASN(T*1000);
+	omnibus_ASN.waitASN(T*1000, KONTROL_VREMENI_MKO==1);
 	
 	return SUCCESS;
 }

@@ -19,7 +19,7 @@ public:
 	 * \brief Ожидание окончания контроля запроса 0
 	 * \param timeout - Время ожидания сообщения об окончании обработки ЗАПРОС0
 	 */
-	void OmnibusASN::waitASN(int timeout = 2000);
+	void OmnibusASN::waitASN(int timeout = 2000, bool time_control = false);
 private:
 	//Объект управления взаимодействием с абонентами МКО
 	OMNIBUSModule& omni;
