@@ -196,7 +196,24 @@ bool TEST1003ModuleDevice::SelfTest(QString& err_msg)
 	{
 		Sleep(500);
 		QApplication::processEvents();
-	}
+
+		// workaround
+		auto state = QueryExecutionState();
+		switch (state.state)
+		{
+		case T1003_Running:
+		case T1003_RunningSelfTest:
+			continue;
+		case T1003_Ready: 
+			err_msg = "Самотестирование ТЕСТ1003 завершено успешно.";
+			return true;
+		case T1003_Error: 
+			err_msg = QString("Самотестирование ТЕСТ1003 неуспешно: %1").arg(state.message);
+			return false;
+		default:
+			continue;
+		};
+	};
 	return true;
 }
 

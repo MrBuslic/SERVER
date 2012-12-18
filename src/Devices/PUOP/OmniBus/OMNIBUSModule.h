@@ -76,7 +76,7 @@ private:
 	 * \param func - выполняемая функция обмена
 	 * \param tpo - признак взаимодействия с абонентами через ТТПО. true - обмен через ТТПО, falsнепосредственно.
 	 */
-	void ExecuteCmd(F func, bool tpo);
+	void ExecuteCmd(F func, bool tpo, bool test_trans = true);
 	/**
 	 * \brief Выполнение команды из списка команд.
 	 *

@@ -94,7 +94,7 @@ OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, N
 	directives["MKO_VED_0"]		= DIRECTIVE_PAIR(MKO_VED_0,	   30000);
 	directives["MKO_VED_1"]		= DIRECTIVE_PAIR(MKO_VED_1,	   30000);
 	directives["ZAPROS_0"]		= DIRECTIVE_PAIR(ZAPROS_0,	   2000);
-	directives["CBK_RECONFIG"]	= DIRECTIVE_PAIR(CBK_RECONFIG, 60000);
+	directives["CBK_RECONFIG"]	= DIRECTIVE_PAIR(CBK_RECONFIG, 4000);
 	directives["BTPO_TEST"]		= DIRECTIVE_PAIR(BTPO_TEST,    300000);
 	directives["READ_AB"]		= DIRECTIVE_PAIR(READ_AB,	   3000);
 	directives["WRITE_AB"]		= DIRECTIVE_PAIR(WRITE_AB,	   3000);
@@ -225,7 +225,7 @@ void OMNIBUSModule::Apply_command(const QString& IMYA, int A, int P_A, const QLi
 
 void OMNIBUSModule::SendDir(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
 {
-	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, SKN_, SDN_, _timeout), true);
+	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, SKN_, SDN_, _timeout), true, false);
 }
 
 void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& konf)
@@ -249,14 +249,14 @@ void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& k
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, 
 								 /*командные слова*/QList<QVariant>() << tmp_data.first << konf, 
 								 /*слова данных*/QList<QVariant>(), 
-								 /*таймаут*/tmp_data.second + tmp_plus_timeout), true);
+								 /*таймаут*/tmp_data.second + tmp_plus_timeout), true, false);
 }
 
 void OMNIBUSModule::BTPOTest(int type, int n_test)
 {
 	const int BTPO_TIMEOUT = 300000;
 	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
-									QVariantList(), QVariantList() << directives["BTPO_TEST"].first << type << n_test, directives["BTPO_TEST"].second), true);
+									QVariantList(), QVariantList() << directives["BTPO_TEST"].first << type << n_test, directives["BTPO_TEST"].second), true, false);
 }
 
 void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
@@ -264,19 +264,40 @@ void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 	const int DEF_TIMEOUT = 3000;
 	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
 									QVariantList() << directives["SEND_MKO"].first << cmd << ((**this)->getTargetChannel() | ((**this)->isOnReserveLine() << 1)), 
-									SDN, directives["SEND_MKO"].second), true);
+									SDN, directives["SEND_MKO"].second), true, false);
 
 }
 
 template<typename F>
-void OMNIBUSModule::ExecuteCmd(F func, bool tpo)//+
+void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 {
-	tmp_cwd = -1;
-	monitor.set_awaited_msg((int)(**this)->getSelectedChannel());//задать монитору ожидание по выбранному каналу и заданному адресу
+	if(test_trans)
+	{
+		tmp_cwd = -1;
+		monitor.set_awaited_msg((int)(**this)->getSelectedChannel());//задать монитору ожидание по выбранному каналу и заданному адресу
+	}
 
+	std::exception exc;
+	bool has_error = false;
 	(**this)->set_exchange_flag(false);
-	func();
-	(**this)->set_exchange_flag(true);
+	try
+	{
+		func();
+	}
+	catch(const std::exception& e)
+	{
+		has_error = true;
+		exc = e;
+	}
+
+	if(!test_trans)
+	{
+		(**this)->set_exchange_flag(true);
+		if(has_error)
+			throw exc;
+
+		return;
+	}
 
 	int cwd = 0;
 	(**this)->set_os( monitor.retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
@@ -284,7 +305,12 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo)//+
 	int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
 	if (rec_cwd != -1 && cwd !=  rec_cwd)
 		throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg(rec_cwd, 4, 16, QChar('0')).toLocal8Bit());
-	
+
+	(**this)->set_exchange_flag(true);
+
+	if(has_error)
+		throw exc;
+
 	if ((**this)->get_os() == SWD1553_BUSY)
 		throw std::exception("Абонент занят");
 

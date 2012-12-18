@@ -53,7 +53,6 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 				retrieve_wait.wakeAll();
 			msg_mutex.unlock();
 		}
-		lst_mutex.lock();
 		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)
 		{
 			QString msg;
@@ -61,7 +60,6 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			if(code)
 				emit NPKError(code, msg);
 		}
-		lst_mutex.unlock();
 
 		timer_msg_list.push_back(QVariantList() << i->receive << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words) << QString(i->time_stamp.c_str()));
 	}
@@ -83,7 +81,6 @@ void Mko_Monitor::timer_timeout()
 
 void Mko_Monitor::addOKsWatchers(const QVariantList& oks)
 {
-lst_mutex.lock();
 	//Проверить есть ли обработчики
 	auto rec = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
 	{
@@ -106,20 +103,16 @@ lst_mutex.lock();
 	//Если нет создать обработчики
 	if(ver == listeners.end())
 		listeners.push_back(std::shared_ptr<MonitorListener>(new OKNPKVerifyer(oks, dynamic_cast<OKNPKReciever*>((*rec).get()))));
-lst_mutex.unlock();
 }
 
 void Mko_Monitor::resetOKsWatchers()
 {
-lst_mutex.lock();
-
-	listeners.erase(std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	auto rec = std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
 	{
 		return listener->getID() == 1;
-	}), listeners.end());
-	listeners.erase(std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	});
+	auto ver = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
 	{
 		return listener->getID() == 2;
-	}), listeners.end());
-lst_mutex.unlock();
+	});
 }

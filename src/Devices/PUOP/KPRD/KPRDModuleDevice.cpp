@@ -182,14 +182,14 @@ void KPRDModuleDevice::set_kprd_freq(int code_0, int code_1, int code_p)
 void KPRDModuleDevice::set_kprd_power(int _power)
 {
 	CHAN_LIST chan_list;
-	int first_atten = 60;
+	int first_atten = 45; //было = 60
 	int second_atten=0;
-	if (_power<60)
+	if (_power<45) //было < 60
 	{
 		first_atten = _power;
 	}else
 	{
-		second_atten = _power - 60;
+		second_atten = _power - 45; //было - 60
 	}
 	form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
 	form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
