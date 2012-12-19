@@ -76,6 +76,8 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 		(*SMN8Module::Instance())->set_received_flag(true);
 		(*SMN8Module::Instance())->stop_measuring();
 	}
+	else
+		SSignalClass::Instance().toProtocol(QString("Получено прерывание от МН8И с кодом %1").arg(reason));
 	return 1;
 }
 
@@ -103,6 +105,13 @@ void MN8ModuleDevice::reset(bool one_period)
 	stat = unmn8i_sample_width_q(handler, &frame_width, NULL);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка получения размера кадра 0x%X (%s)", stat);
+
+	ViUInt32 tmp_mem_size;
+	stat = unmn8i_alloc_q(handler, &tmp_mem_size);
+	if(stat)
+		format_message("Мезонин МН8И: Ошибка получения размера выделенной памяти 0x%X (%s)", stat);
+
+	SSignalClass::Instance().toProtocol(QString("Мезонину МН8И выделено %1 кадров памяти").arg(tmp_mem_size));
 
 }
 
@@ -175,7 +184,13 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 		for (int j = 0; j<frame_width; j++)
 		{
 			SErrorLog::Instance().write(QString::number(received_data[i*frame_width+j])+" ");
-			if (received_data[i*frame_width+j] > voltage_level)
+			ViReal64& tmp_val = received_data[i*frame_width+j];
+			if ((tmp_val < -100) || (tmp_val > 100))
+			{
+				err_list << QString("Значение на МН8И превышает разумные пределы (%1) (канал %2 кадр %3)").arg(tmp_val).arg(j+1).arg(i);
+				success_flag = false;
+			}
+			if (tmp_val > voltage_level)
 			{
 				if ((!plus_chan.contains(j+1))&&(!minus_chan.contains(j+1)))
 				{
