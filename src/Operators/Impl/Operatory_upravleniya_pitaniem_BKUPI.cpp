@@ -324,14 +324,14 @@ int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA)
 	{
 		double tmp_kp50_volt = kp50_handler->get_uout(chan);
 		bool tmp_kp50_is_on = kp50_handler->get_chan_state(chan);
-		double tmp_kp50_curr = kp50_handler->get_uout(chan);
+		double tmp_kp50_curr = kp50_handler->get_i(chan);
 
-		toProtocol(QString("Канал %1 %2").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_ps_is_on ? "включен" : "выключен"));
+		toProtocol(QString("Канал %1 %2").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_is_on ? "включен" : "выключен"));
 		toProtocol(QString("Напряжение на канале %1 - %2В").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_volt));
 		toProtocol(QString("Ток на канале %1 - %2А").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_curr));
 		toProtocol(QString("Мощность на канале %1 - %2Вт").arg(kp50_handler->get_chan_memo(chan)).arg(tmp_kp50_volt*tmp_kp50_curr));
 
-		IMYA << (tmp_kp50_is_on ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО");
+		IMYA << (tmp_kp50_is_on ? "ВКЛЮЧЕН" : "ВЫКЛЮЧЕН");
 		IMYA << tmp_kp50_volt;
 		IMYA << tmp_kp50_curr;
 		IMYA << tmp_kp50_volt*tmp_kp50_curr;

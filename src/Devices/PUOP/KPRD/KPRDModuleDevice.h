@@ -82,9 +82,9 @@ struct KPI_STRUCT
 	unsigned char nkl;
 	///значение поля 3 синхропосылки
 	unsigned char nkp;
-	unsigned char nvs;
+	unsigned int nvs;
 	unsigned char schzk[10];
-	unsigned char nk;
+	unsigned int nk;
 	unsigned char pr;
 	unsigned char sync[16];
 	char* speed;

@@ -203,6 +203,7 @@ void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
 	CreateSync(kpi.schzk, kpi.pr, kpi.nkp, kpi.nkl, kpi.nvs, kpi.sync);
 	vch_message(kpi.sync);
+	kpi.nvs++;
 }
 
 void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
@@ -213,6 +214,7 @@ void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
 		throw std::exception(QString("Ошибка автосинхронизации %1").arg(res).toLocal8Bit());
 
 	kpi.nk = 3;
+	kpi.nvs++;
 }
 
 void KPRDModuleDevice::vch_message(unsigned char* msg)
@@ -221,8 +223,6 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
 	for (int i = 3; i>= 0; --i)
 		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
-
-	kpi.nvs++;
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);

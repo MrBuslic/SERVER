@@ -2179,7 +2179,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	QString channels_str = "";//Список блокируемых каналов
 	foreach(QVariant val, K1)
 	{
-		_word += 1 << val.toInt();
+		_word += 1 << (val.toInt()-1);
 		channels_str += val.toString() + ",";
 	}
 	channels_str.chop(1);
