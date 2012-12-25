@@ -2255,7 +2255,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	QString channels_str = "";//Список блокируемых каналов
 	foreach(QVariant val, K1)
 	{
-		_word += 1 << val.toInt();
+		_word += 1 << (val.toInt()-1);
 		channels_str += val.toString() + ",";
 	}
 	channels_str.chop(1);
