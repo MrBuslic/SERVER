@@ -6,7 +6,7 @@ int MApplication::KONTROL_Rvx_RM_MBK07_impl(double& IMYA_PEREM)
 
 	double _pow = (*dev)->get_power();
 	IMYA_PEREM = _pow;
-	toProtocol(QString("Мощность на входе КПРМ - %1 Вт").arg(_pow));
+	toProtocol(QString("Мощность на входе РМ МБК07 - %1 Вт").arg(_pow));
 
 	return (_pow>0.1) ? SUCCESS : LOGIC_ERROR;
 }

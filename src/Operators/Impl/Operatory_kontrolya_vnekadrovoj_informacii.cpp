@@ -2296,7 +2296,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 	toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
 	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
 	toProtocol (QString("ГСЧ %1").arg(high_lvl ? "обнаружен" : "не обнаружен"));
-	if((high_lvl && NALICHIE) || (!high_lvl && !NALICHIE))
+	if((high_lvl && !NALICHIE) || (!high_lvl && NALICHIE))
 		res = LOGIC_ERROR; 
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
