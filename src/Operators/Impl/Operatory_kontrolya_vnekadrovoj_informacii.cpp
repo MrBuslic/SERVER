@@ -141,12 +141,12 @@ bool checkVariantsInts(const QVariant& v1, const int& v2)
 	return v1.toInt() < v2;
 }
 
-int MApplication::NOMER_OK_impl(QVariantList IMYA, QVariantList& NOMER)
+int MApplication::NOMER_OK_impl(QVariantList IMYA1, QVariantList& NOMER)
 {
     return NOT_IMPLEMENTED;
 }
 
-int MApplication::IMYA_OK_impl(QVariantList NOMER, QVariantList& IMYA)
+int MApplication::IMYA_OK_impl(QVariantList NOMER1, QVariantList& IMYA)
 {
     return NOT_IMPLEMENTED;
 }

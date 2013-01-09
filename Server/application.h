@@ -480,8 +480,8 @@ public slots:
 	int VYDAT_OU_TPO(QString IMYA, int A);
 	int VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1);
 	int VYDAT_TPO_KOM(int KS, QVariantList SD1);
-	int NOMER_KU(QVariantList IMYA, QVariantList& NOMER);
-	int IMYA_KU(QVariantList NOMER, QVariantList& IMYA);
+	int NOMER_KU(QVariantList IMYA1, QVariantList& NOMER);
+	int IMYA_KU(QVariantList NOMER1, QVariantList& IMYA);
 	int ZADAT_NAPRYAZHENIE(int voltage, int chan);
 
 	int PODKL_KPA_ASN();
@@ -523,8 +523,8 @@ public slots:
 	int USTANOVIT_MBK07_IM();
 	int USTANOVIT_MBK07_VYXOD(QString ANTENNA);
 
-	int NOMER_OK(QVariantList IMYA, QVariantList& NOMER);
-	int IMYA_OK(QVariantList NOMER, QVariantList& IMYA);
+	int NOMER_OK(QVariantList IMYA1, QVariantList& NOMER);
+	int IMYA_OK(QVariantList NOMER1, QVariantList& IMYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);

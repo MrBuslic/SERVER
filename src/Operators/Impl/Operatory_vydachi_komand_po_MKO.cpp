@@ -162,26 +162,26 @@ int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::NOMER_KU_impl(QVariantList IMYA, QVariantList& NOMER)
+int MApplication::NOMER_KU_impl(QVariantList IMYA1, QVariantList& NOMER)
 {
 	NOMER.clear();
-	for (int i = 0; i < IMYA.count(); i++)
+	for (int i = 0; i < IMYA1.count(); i++)
 	{
-		int tmp = get_num_by_name(IMYA[i].toString());
+		int tmp = get_num_by_name(IMYA1[i].toString());
 		if (tmp == 0)
-			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(IMYA[i].toString()), LOGIC_ERROR);
+			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(IMYA1[i].toString()), LOGIC_ERROR);
 		NOMER << tmp;
 	}
 	return SUCCESS;
 }
-int MApplication::IMYA_KU_impl(QVariantList NOMER, QVariantList& IMYA)
+int MApplication::IMYA_KU_impl(QVariantList NOMER1, QVariantList& IMYA)
 {
 	IMYA.clear();
-	for (int i = 0; i < NOMER.count(); i++)
+	for (int i = 0; i < NOMER1.count(); i++)
 	{
-		KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER[i].toInt());
+		KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER1[i].toInt());
 		if (itr == kiak_commands.end())
-			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(NOMER[i].toString()), LOGIC_ERROR);
+			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(NOMER1[i].toString()), LOGIC_ERROR);
 		IMYA << QString(itr->second.get<0>().c_str());
 	}
 	return SUCCESS;
