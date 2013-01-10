@@ -44,6 +44,6 @@ void MonAppl::resetOKsWatch()
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка снфтия с НПК ОК: %s").arg(err.what()));
+		emit toLog(QString("Ошибка снятия с НПК ОК: %s").arg(err.what()));
 	}
 }

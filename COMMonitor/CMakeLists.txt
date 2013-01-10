@@ -35,4 +35,8 @@ ADD_CUSTOM_COMMAND(TARGET COMMon
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\COMMon.exe /idl ${COMMON_BIN_DIR}\\common.idl
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\COMMon.idl /tlb ${COMMON_BIN_DIR}\\common.tlb
 									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\common.tlb -o 	${COMMON_BIN_DIR}\\common -n commonLib
-                   COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe common)
+							     COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe common
+							     COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
+                   COMMAND copy ${COMMON_BIN_DIR}\\common.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\common.tlb /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\common.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\common.cpp /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\common.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\common.h /Y)

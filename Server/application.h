@@ -374,10 +374,6 @@ public slots:
 		emit timeStamp(tmp);
 		return tmp;
 	}
-	void time_stamp_for_2(QString& tim_str)
-	{
-		emit timeStamp(tim_str);
-	}
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
 	 *

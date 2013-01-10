@@ -210,11 +210,12 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
     int SD2 = (V1 << 8) + V2;
     int SD3 = (V3 << 8) + V4;
 
+	if (SUCCESS != VYDAT_DIR(QVariantList() << 0x32 << 2, QVariantList()))//установка режима 2 обработки прерывпния 6 со стороны ЦБК (обработка ПУПСов)
+		LOG_AND_RETURN("Ошибка смены режима обработки прерывания 6", LOGIC_ERROR);
+
+
 	for (int i = 0; i<3; i++)
 	{
-		if (SUCCESS != VYDAT_DIR(QVariantList() << 0x32 << 2, QVariantList()))//установка режима 2 обработки прерывпния 6 со стороны ЦБК (обработка ПУПСов)
-			LOG_AND_RETURN("Ошибка смены режима орбработки прерывания 6", LOGIC_ERROR);
-
 		QVariantList dts;
 		dts << QVariant(QVariantList() << 0 << SD1);
 		dts << QVariant(QVariantList() << 1 << SD2);
@@ -230,14 +231,29 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 		pupsListener.clearMsgs();
 		pupsListener.waitPUPS(3000);
 		int tmp_pups = pupsListener.getPUPS();
-		if (tmp_pups = 2)///todo fix
-			break;
+		if (PI)
+			if (tmp_pups == 2)
+				LOG_AND_RETURN("Ответ 14Р733 при введенном искажении НОРМА", SUCCESS)
+			else
+				LOG_AND_RETURN("Ответ 14Р733 при введенном искажении НЕ НОРМА", LOGIC_ERROR)
+		else
+			if (tmp_pups == 1)
+					break;
 		Sleep(200);
 	}
     Sleep(500);
-
-    if (SUCCESS != VYDAT_TPO_SP("ПИ15-06", QVariantList()))
-        LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ15 в УПИ 14Р733", LOGIC_ERROR);
+	switch (modeCode)
+	{
+		case 1:
+		if (SUCCESS != VYDAT_TPO_SP("ПИ15-06", QVariantList()))
+			LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ15 в УПИ 14Р733", LOGIC_ERROR);
+		case 2: 
+		if (SUCCESS != VYDAT_TPO_SP("ПИ8-06", QVariantList()))
+			LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ8 в УПИ 14Р733", LOGIC_ERROR);
+		case 4: 
+		if (SUCCESS != VYDAT_TPO_SP("ВТФ8-06", QVariantList()))
+			LOG_AND_RETURN("Ошибка выдачи команды на установку ВТФ в УПИ 14Р733", LOGIC_ERROR);
+	}
     Sleep(5000);
 
     if (SUCCESS != VYDAT_TPO_SP("ОК2Р733-06", QVariantList()))
@@ -257,7 +273,7 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 
     if (!allEquial)
     {
-        LOG_AND_RETURN(QString("Ошибка установки режима ПИ15 в УПИ 14Р733 ( 0x%1 0x%2 0x%3 0x%4) ")\
+        LOG_AND_RETURN(QString("Ошибка установки режима в УПИ 14Р733 ( 0x%1 0x%2 0x%3 0x%4) ")\
             .arg(data[0].toInt(), 0, 16)\
             .arg(data[1].toInt(), 0, 16)\
             .arg(data[2].toInt(), 0, 16)\
