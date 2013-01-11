@@ -1,4 +1,4 @@
-#ifndef COUNTERS_HPP
+﻿#ifndef COUNTERS_HPP
 #define COUNTERS_HPP
 
 #include <windows.h>
@@ -15,6 +15,7 @@ public:
 
 	void start(const std::string& msr)
 	{
+		stop();
 		setMesure(msr);
 		QueryPerformanceCounter(&st);
 		stoped = false;
