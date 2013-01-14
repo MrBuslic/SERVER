@@ -229,7 +229,15 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 
 		OmnibusPUPS733 pupsListener(&getModuleReference<OMNIBUSModule>());
 		pupsListener.clearMsgs();
-		pupsListener.waitPUPS(3000);
+		try
+		{
+			pupsListener.waitPUPS(3000);
+		}
+		catch(std::exception& err)
+		{
+			pupsListener.restore();
+		}
+		pupsListener.restore();
 		int tmp_pups = pupsListener.getPUPS();
 		if (PI)
 			if (tmp_pups == 2)

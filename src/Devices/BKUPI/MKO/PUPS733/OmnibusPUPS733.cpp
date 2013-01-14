@@ -15,9 +15,21 @@ void OmnibusPUPS733::clearMsgs()
 
 	auto rec = (**omnibus_handler)->getDefaultListener<BaseReciever>(OMNIBUSModule::RESPONSE_DATA);
 	pups_listener = boost::shared_ptr<PUPS733Verifyer>(new PUPS733Verifyer(3000, rec));
+	abonent->clearBlockingListeners();
 	abonent->setBlockingListener(OMNIBUSModule::RESPONSE, /*boost::shared_static_cast<PUPS733Listener, Listener>(*/pups_listener/*)*/, 3000);
 	abonent->reset_listeners();
 }
+
+void OmnibusPUPS733::restore()
+{
+	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+
+	abonent->clearBlockingListeners();
+}
+
 bool OmnibusPUPS733::waitPUPS(int timeout)
 {
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
@@ -30,3 +42,4 @@ bool OmnibusPUPS733::waitPUPS(int timeout)
 
 	return false;
 }
+

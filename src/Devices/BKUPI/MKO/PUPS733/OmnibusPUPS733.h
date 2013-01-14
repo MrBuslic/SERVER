@@ -29,6 +29,8 @@ public:
 	bool waitPUPS(int timeout = 2000);
 	///Очистка флагов
 	void clearMsgs();
+	///Восстановление основного листенера
+	void restore();
 	/**
 	*	\brief Установка значения ПУПС
 	*	\param _pups - значение ПУПС

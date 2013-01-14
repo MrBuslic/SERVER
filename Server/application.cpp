@@ -202,12 +202,50 @@ bool MApplication::connect_to_monitor()
 {
 	try
 	{
-		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 		QString con_str;
 		QString param_str;
 		param_str = m_config.GetString("IP_mon", "mkpa@mkpa:192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
+
+#ifdef SECOND_SERVER
+		mon.reset();
+		mon = boost::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
+
+		mon->setControl(con_str);
+
+		while (mon->isNull())
+		{
+			mon->setControl(con_str);
+
+			ask_code = 2;
+			emit emitAskReconnect("монитор", ask_code);
+		
+			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+				return false;
+
+			if(ask_code == 2)//кнопка "продолжить"
+			{
+				toLog("Ошибка при соединении с монитором МКО");
+				break;
+			}
+
+		}
+		if(ask_code != 2)
+		{
+			changeStatusFunc("МКО/МКО-0","МОН");
+			changeStatusFunc("МКО/МКО-1","МОН");
+	
+			toLog("Соединение с монитором МКО успешно установленно");
+			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
+			signalObj = &SSignalClass::Instance();
+
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+		}
+		return true;
+#else
+		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+
 		while(!omni.Init(con_str))
 		{
 			ask_code = 2;
@@ -237,6 +275,7 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
 		}
 		return true;
+#endif
 	}
 	catch(std::exception& err)
 	{

@@ -909,6 +909,10 @@ private:
 	bool is_working;
 	int NPK;
 	//QSettings m_config;
+#ifdef SECOND_SERVER
+#include "common.h"
+	boost::shared_ptr<commonLib::MonAppl> mon;
+#endif
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
 };
