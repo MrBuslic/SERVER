@@ -141,6 +141,30 @@ int MApplication::USTANOVIT_RM_MBK07_IM_impl()
 \param НОМЕР - номер литеры КПРМ 
 
  */
+int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
+{
+
+	/////////////////////////////////
+	const int ZERO_LIT = 0x4319DE;  ///////
+	const int STEP_LIT = 0x28;      ///////
+	const int REZH_DEV = 0x6EE;     ///////   1 - 2.53     1 = 0 - 0.2 - 0.1
+	/////////////////////////////////
+	double code_0 = ZERO_LIT - NOMER * STEP_LIT - REZHIM*REZH_DEV;
+	if ((NOMER == 1) || (NOMER == 8))
+		code_0 -= 0x014;
+	
+	if (REZHIM)
+	{
+		if (!getModuleReference<KPRMModule>().set_kprm_freq(0x4300FF))
+			return LOGIC_ERROR;
+		Sleep(2000);
+	}
+	if(!getModuleReference<KPRMModule>().set_kprm_freq(code_0))
+		return LOGIC_ERROR;
+
+	return SUCCESS;
+}
+
 int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 {
 
@@ -186,6 +210,7 @@ int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 	return  res ? SUCCESS : LOGIC_ERROR;
 
 }
+
 
 int MApplication::SBROS_KOD_DEKOD_RM_MBK07_impl()
 {

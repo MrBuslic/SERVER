@@ -71,10 +71,16 @@ void MBKOIModuleDevice::setDataLength(int length)
 				format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
 
+#include <fstream>
 void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset, bool doNotSave)
 {
-		if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
-				format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
+	std::ofstream ofs("c:/kadr.dat", std::ios::app);
+	ofs << "Offs: " << dataOffset << " data : " ;
+	std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
+	ofs << std::endl;
+
+	if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
+			format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
 
 	if (!doNotSave)
 		latestData.assign(data.begin(), data.end());
@@ -180,6 +186,7 @@ bool	MBKOIModuleDevice::IsBusy()
 
 void BKOI_Sender::run()
 {
+	stopRequest = false;
 	while(!stopRequest)
 	{
 		QApplication::processEvents();
@@ -258,7 +265,7 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 		{
 			if (!IsBusy())
 			{
-				if (!cycleFlag) //9.1
+				if (cycleFlag) //9.1
 					break;
 				stop();				//9.2
 				//Sleep(100);

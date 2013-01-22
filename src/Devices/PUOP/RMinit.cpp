@@ -1,4 +1,5 @@
 #include "HWModule.h"
+#include "Settings.h"
 
 #pragma warning (push, 0) 
 #include <unmbase.h>
@@ -6,6 +7,10 @@
 
 void RMinit::fill_map()
 {
+	SettingsManager m_config("Cometa", "СПО МКПА для БКУПИ");
+	QString ps_addr = m_config.GetString("ps_addr", "192.168.0.205");
+	QString ag_addr = m_config.GetString("ag_addr", "192.168.0.105");
+	QString gen_addr = m_config.GetString("IP_gen", "192.168.1.224");
 	dev_map.clear();
 	ViStatus stat;
 	unsigned long dev_count;
@@ -30,8 +35,8 @@ void RMinit::fill_map()
 		stat = viFindNext(dev_list, dev_name);
 		if(stat)
 			throw VISA_Err("Ошибка VISA: ошибка при поиске очередного устройства", stat);
-		if (strstr(dev_name, ".105") || strstr(dev_name, ".205"))
-			continue;
+		/*if (strstr(dev_name, ".105") || strstr(dev_name, ".205"))
+			continue;*/
 		int stat;
 		int intf_type;
 		int device_slot;
@@ -58,8 +63,13 @@ void RMinit::fill_map()
 		}
 		if ((intf_type&0xFF) == VI_INTF_TCPIP)
 		{
-			device_model = UNMBASE_MODEL_CODE;
-			device_slot = NOT_VXI_SLOT;
+			ViChar string_buf[256];
+			stat = viQueryf(dev_handler, "*IDN?\n", "%t", string_buf);
+			if (strstr(string_buf, "INFORMTEST,UNMBASE"))
+			{
+				device_model = UNMBASE_MODEL_CODE;
+				device_slot = NOT_VXI_SLOT;
+			}
 		}
 
 		if ((intf_type&0xFF) == VI_INTF_USB)

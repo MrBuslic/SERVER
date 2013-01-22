@@ -29,7 +29,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	{
 		ret_str +=QString("\nНомер строки %1: ").arg(ST + i);
 		for(int j = -1; j < 15; ++j)
-			ret_str +=QString(" 0x%1").arg(frame_strs[ST + i][B + j], 2, 16, QChar('0'));
+			ret_str +=QString(" %1").arg(frame_strs[ST + i][B + j], 2, 16, QChar('0'));
 	}
 	toProtocol(ret_str);
 	return res;

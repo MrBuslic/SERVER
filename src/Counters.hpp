@@ -1,4 +1,4 @@
-﻿#ifndef COUNTERS_HPP
+#ifndef COUNTERS_HPP
 #define COUNTERS_HPP
 
 #include <windows.h>

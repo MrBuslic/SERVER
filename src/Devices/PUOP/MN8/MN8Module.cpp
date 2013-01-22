@@ -98,7 +98,7 @@ void MN8ModuleDevice::reset(bool one_period)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки обработчика прерываний 0x%X (%s)", stat);
 
-	stat = unmn8i_mask_interrupt(handler, true, true, true, true);
+	stat = unmn8i_mask_interrupt(handler, true, false, false, true);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки маски прерываний 0x%X (%s)", stat);
 
