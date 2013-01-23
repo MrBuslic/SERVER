@@ -58,6 +58,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(VM_ON_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка включения ВМ"))
 																				(VM_OFF_ERR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка выключения ВМ"))
 																				(INTERRUPT_SUC,		QTextCodec::codecForName("UTF-8")->toUnicode("Обработка прерывания успешно завершена"))
+																				(ZAPROS0_SUC,       QTextCodec::codecForName("UTF-8")->toUnicode("Контроль запрос0 успешно завершен"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
 OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1)

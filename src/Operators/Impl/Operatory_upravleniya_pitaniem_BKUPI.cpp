@@ -15,7 +15,7 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 	if (ps.PS_IS_ON())
 	{
 		tmp_u = ps.PS_GET_VOLT();
-		if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
+		if ((tmp_u>(NAPRYAZHENIE-0.2))&&(tmp_u<(NAPRYAZHENIE+0.2)))
 		{
 			toProtocol("ИБП уже включен");
 			return SUCCESS;
