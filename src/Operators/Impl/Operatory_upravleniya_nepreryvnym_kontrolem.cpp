@@ -26,11 +26,24 @@ int MApplication::SNYAT_NPK_PR_impl(QVariantList N1)
 }
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
-	return NOT_IMPLEMENTED;
+	npk_power_thread.reset();
+	PSModule& ps_handler = getModuleReference<PSModule>();
+	ps_handler.switchDevice("ИП Sorensen XTR 40-21");
+	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*ps_handler));
+	npk_power_thread->setMaxPower(N);
+	npk_power_thread->start();
+	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_MOSHH_impl()
 {
-	return NOT_IMPLEMENTED;
+	if (npk_power_thread != boost::shared_ptr<NPK_Power_Thread>())
+	{
+		npk_power_thread->stopThread();
+		npk_power_thread.reset();
+	}
+	else
+		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", LOGIC_ERROR);
+	return SUCCESS;
 }
 int MApplication::USTANOVIT_NPK_ZAMYK_impl()
 {

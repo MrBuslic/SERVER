@@ -173,7 +173,7 @@ bool MApplication::connect_mbk07()
 	while(mbk07_obj->isNull())
 	{
 		ask_code = 2;
-		emit emitAskReconnect("МБК07 шкаф", ask_code);
+		emit emitAskReconnect("РМ МБК07", ask_code);
 		
 		if(ask_code == QDialog::Rejected)//кнопка "отмена"
 			return false;
@@ -219,7 +219,7 @@ bool MApplication::connect_to_monitor()
 			mon->setControl(con_str);
 
 			ask_code = 2;
-			emit emitAskReconnect("монитор", ask_code);
+			emit emitAskReconnect("монитором со стороны второго сервера", ask_code);
 		
 			if(ask_code == QDialog::Rejected)//кнопка "отмена"
 				return false;
@@ -249,7 +249,7 @@ bool MApplication::connect_to_monitor()
 		while(!omni.Init(con_str))
 		{
 			ask_code = 2;
-			emit emitAskReconnect("монитор", ask_code);
+			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
 		
 			if(ask_code == QDialog::Rejected)//кнопка "отмена"
 				return false;

@@ -3,6 +3,8 @@
 
 #pragma warning (push, 0)
 #include <QTcpSocket>
+#include <QThread>
+#include <QObject>
 #pragma warning (pop)
 
 /**
@@ -21,7 +23,6 @@ public:
 	///Код ошибки
 	int code;
 };
-
 
 /**
 *	\class PSModuleDevice
@@ -210,6 +211,28 @@ public:
 	static QString ag_addr;
 	///Порт Agilent-а
 	static int ag_port;
+};
+
+class NPK_Power_Thread : public QThread
+{
+	Q_OBJECT
+public:
+	NPK_Power_Thread(PSModuleDevice* _ps_handler) : ps_handler(_ps_handler) {}
+	void run();
+	void setMaxPower(int _max_power)
+	{
+		max_power = _max_power;
+	}
+	void stopThread()
+	{
+		execute = false;
+	}
+private:
+	bool execute;
+	PSModuleDevice* ps_handler;
+	int max_power;
+signals: 
+	void overPower();
 };
 
 SINGLETON_DEF(PSModule);

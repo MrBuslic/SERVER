@@ -355,6 +355,10 @@ public slots:
 		this->toProtocol(err);
 		emit NPKError(code);
 	}
+	void SetOverPowerError()
+	{
+		SetNPKError(1, "Превышена допустимая мощность");
+	}
 	void stopWorking()
 	{
 		is_working = false;
@@ -669,8 +673,6 @@ public slots:
 	int SNYAT_NPK_AI(QVariantList UN1);
 	int USTANOVIT_NPK_PR(QVariantList N1);
 	int SNYAT_NPK_PR(QVariantList N1);
-	int USTANOVIT_NPK_MOSHH(int N, QString PR);
-	int SNYAT_NPK_MOSHH();
 	int USTANOVIT_NPK_ZAMYK();
 	int SNYAT_NPK_ZAMYK();
 	int USTANOVIT_NPK_MKO1(QVariantList ADR1);
@@ -706,6 +708,9 @@ public slots:
 	int PUSK_TEST1003(int NOMER, int CIKL);
 	int STOP_TEST1003();
 	int ZAPROS_TEST1003();
+
+	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
@@ -869,6 +874,7 @@ private:
 	COUNTER_MAP m_counters;
 	static NARABOTKI narabs;
 
+	boost::shared_ptr<NPK_Power_Thread> npk_power_thread;
 
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
