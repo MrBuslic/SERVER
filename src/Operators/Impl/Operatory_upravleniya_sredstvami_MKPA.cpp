@@ -257,11 +257,11 @@ int MApplication::SFORMIROVAT_LITERY_KPRD_impl(int KOD_0, int SHAG, int SDVIG_0,
 	QFile lit_out_file(lit_disc_name+":/kprd.lit");
 	lit_out_file.open(QIODevice::WriteOnly);
 	QTextStream lit_out(&lit_out_file);
-	lit_out << SDVIG_0;
-	lit_out << SDVIG_1;
+	lit_out << SDVIG_0 << "\n";
+	lit_out << SDVIG_1 << "\n";
 	for (int i = 0; i < 20; ++i)
 	{
-		lit_out << KOD_0 + i * SHAG;
+		lit_out << KOD_0 + i * SHAG << "\n";
 	}
 	lit_out_file.close();
 	return SUCCESS;
@@ -285,19 +285,42 @@ int MApplication::IMYA_DISKA_KPRD_impl(QString IMYA_DISKA)
  */
 int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTROJKA)
 {
-	/////////////////////////////////
-	int ZERO_LIT = 0x138CE20; ///////
-	int STEP_LIT = 0x27100;   ///////
-	/////////////////////////////////
-	int code_p = ZERO_LIT + (NOMER_LITERY-1) * STEP_LIT;
-	if (RASSTROJKA == "больше")
-		code_p += 6;
-	if (RASSTROJKA == "меньше")
-		code_p -= 6;
+	///////////////////////////////////
+	//int ZERO_LIT = 0x138CE20; ///////
+	//int STEP_LIT = 0x27100;   ///////
+	///////////////////////////////////
+	//int code_p = ZERO_LIT + (NOMER_LITERY-1) * STEP_LIT;
+	//if (RASSTROJKA == "больше")
+	//	code_p += 6;
+	//if (RASSTROJKA == "меньше")
+	//	code_p -= 6;
 
-	int code_0 = code_p + 0xBB8;
-	int code_1 = code_p + 0xFA0;
-	
+	//int code_0 = code_p + 0xBB8;
+	//int code_1 = code_p + 0xFA0;
+
+
+	if (lit_disc_name.isEmpty())
+	LOG_AND_RETURN("Не установлен путь к носителю", LOGIC_ERROR);
+	QFileInfo disc_info(lit_disc_name+":/");
+	if (!disc_info.exists())
+		LOG_AND_RETURN(QString("Носитель с именем %1 не обнаружен").arg(lit_disc_name), LOGIC_ERROR);
+	QFile lit_in_file(lit_disc_name+":/kprd.lit");
+	lit_in_file.open(QIODevice::ReadOnly);
+	QTextStream lit_in(&lit_in_file);
+	QStringList tmp_list = lit_in.readAll().split(QRegExp("\\s+"), QString::SkipEmptyParts);
+	if ( (tmp_list.count()+2) < NOMER_LITERY)
+		LOG_AND_RETURN("В файле хранится недостаточно литер", LOGIC_ERROR);
+	bool suc_flag = false;
+	int code_p = tmp_list[NOMER_LITERY+1].toInt(&suc_flag);
+	if (!suc_flag)
+		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+	int code_0 = code_p + tmp_list[0].toInt(&suc_flag);
+	if (!suc_flag)
+		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+	int code_1 = code_p + tmp_list[1].toInt(&suc_flag);
+	if (!suc_flag)
+		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+
 	if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p))
 		return SUCCESS;
 
