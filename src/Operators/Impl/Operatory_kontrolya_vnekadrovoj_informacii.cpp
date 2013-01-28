@@ -845,7 +845,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	//Настройка ОСЦ5
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
 	osc_handler->setControllerMode((*getModuleReference<MKPRMModule>())->get_mode());
-	OSC5Options op = osc_handler->getOptions(OSC5ModuleDevice::BKOI);
+	OSC5Options op = osc_handler->getOptions(OSC5ModuleDevice::SM);
 	///////////////////////////Начальные параметры//////////////////////////////////////////
 	ViReal64 dt		= op.dt; //Период дискретизации
 	ViReal64 delay	= op.delay; //Время измерения, предшествующее приходу синхрособытия 

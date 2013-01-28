@@ -111,7 +111,7 @@ void MN8ModuleDevice::reset(bool one_period)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка получения размера выделенной памяти 0x%X (%s)", stat);
 
-	SSignalClass::Instance().toProtocol(QString("Мезонину МН8И выделено %1 кадров памяти").arg(tmp_mem_size));
+	//SSignalClass::Instance().toProtocol(QString("Мезонину МН8И выделено %1 кадров памяти").arg(tmp_mem_size));
 
 }
 

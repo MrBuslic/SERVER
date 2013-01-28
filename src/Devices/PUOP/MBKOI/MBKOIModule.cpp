@@ -67,6 +67,8 @@ void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
 
 void MBKOIModuleDevice::setDataLength(int length)
 {
+		if (int stat = unmbkoi_alloc(handler, length))
+				format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
 		if (int stat = unmbkoi_data_len(handler, length))
 				format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
@@ -74,10 +76,12 @@ void MBKOIModuleDevice::setDataLength(int length)
 #include <fstream>
 void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset, bool doNotSave)
 {
+	/*
 	std::ofstream ofs("c:/kadr.dat", std::ios::app);
 	ofs << "Offs: " << dataOffset << " data : " ;
 	std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
 	ofs << std::endl;
+	*/
 
 	if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
 			format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
@@ -90,11 +94,12 @@ void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset
 void MBKOIModuleDevice::ReapplyLatestConfig()
 {
 		setTransChannel(MAJOR_2_3); // 4)
+		enableOutputs(true, true, true);
 		configSync(syncSource, syncSource, syncSource);	// 5)
 		//setInfoOutputMode(false, true, true); //6)
 		setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
-	setDataLength(latestData.size());
-	loadData(latestData, 0, true);
+		setDataLength(latestData.size());
+		loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -173,7 +178,7 @@ void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1m
 		outputModes[0] = ch1mode;
 		outputModes[1] = ch2mode;
 		outputModes[2] = ch3mode;
-	parSP = true;
+		parSP = true;
 };
 
 bool	MBKOIModuleDevice::IsBusy()
@@ -257,6 +262,7 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 				return false;
 
 		//TransmitCycle(); // 7)
+		ReapplyLatestConfig();
 		start(); // 7) TBD: проверить эквивалентность
 		Sleep(3500); // 8)
 

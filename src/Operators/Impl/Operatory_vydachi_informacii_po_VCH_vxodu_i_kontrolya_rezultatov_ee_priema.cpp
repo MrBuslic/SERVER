@@ -68,11 +68,14 @@ int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 int MApplication::VYDAT_KPI_NEPRER_impl(int S1, int Tv)
 {
 	boost::shared_ptr<BYTE> tmp(new BYTE[16]);
+	std::fill_n(tmp.get(), 16, (BYTE)S1);
+	/*
 	BYTE* tmp_s1 = (BYTE*)&S1;
 	std::copy(tmp_s1, tmp_s1+4, tmp.get());
 	std::copy(tmp_s1, tmp_s1+4, tmp.get()+4);
 	std::copy(tmp_s1, tmp_s1+4, tmp.get()+8);
 	std::copy(tmp_s1, tmp_s1+4, tmp.get()+12);
+	*/
 	(*getModuleReference<KPRDModule>())->vch_message_timer(tmp.get(), Tv);
 
 	return SUCCESS;

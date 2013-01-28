@@ -111,9 +111,9 @@ int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
 		return LOGIC_ERROR;
 	pBKOI->StoreConfiguration(
 		static_cast<MBKOIModuleDevice::CHANNEL_TRANS_MODE>(VX),
-		VYX1.contains(QVariant(1)),
-		VYX1.contains(QVariant(2)),
-		VYX1.contains(QVariant(3))
+		!VYX1.contains(QVariant(1)),
+		!VYX1.contains(QVariant(2)),
+		!VYX1.contains(QVariant(3))
 		);
 
 	return SUCCESS; 
