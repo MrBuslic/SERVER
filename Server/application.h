@@ -141,6 +141,8 @@ class MApplication : public QObject, public QAxBindable
 	///Свойство EXCHANGE_FLAG содержит признак достоверности последнего обмена по МКО
 	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag)
 	#include "props.hpp"
+#else
+	Q_PROPERTY(int NORMA_NPK_MOSCH READ getNPK_power);
 #endif //SECOND_SERVER
 
 #endif //TEST_ENV
@@ -192,6 +194,10 @@ public:
 	int getNPK()
 	{
 		return NPK;
+	}
+	int getNPK_power()
+	{
+		return NPK_power;
 	}
 	///Получение ответного слова последнего обмена по МКО
 	int get_OS();
@@ -357,6 +363,7 @@ public slots:
 	}
 	void SetOverPowerError()
 	{
+		NPK_power = 1;
 		SetNPKError(1, "Превышена допустимая мощность");
 	}
 	void stopWorking()
@@ -915,6 +922,7 @@ private:
 	unsigned int imit_kvit_word;
 	bool is_working;
 	int NPK;
+	int NPK_power;
 	//QSettings m_config;
 #ifdef SECOND_SERVER
 #include "common.h"

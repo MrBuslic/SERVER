@@ -90,6 +90,8 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 double NRPZModuleDevice::get_power()
 {
 	double result = 0.0;
-    rsnrpz_meass_readMeasurement (handler, 1/*канал*/,2000/*таймаут*/, &result);
+    int err = rsnrpz_meass_readMeasurement (handler, 1/*канал*/,2000/*таймаут*/, &result);
+	if(err)
+		throw NRPZ_Err("модуль NRP-Z: Ошибка чтения данных", err);
 	return result;
 }

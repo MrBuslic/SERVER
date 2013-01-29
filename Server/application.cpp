@@ -71,7 +71,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ")
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ"), NPK(0), NPK_power(0)
 {
  	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
 	signalObj = &SSignalClass::Instance();
