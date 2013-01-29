@@ -1665,7 +1665,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
 	osc_handler->reset();
 	/////////////////////////////////Начальные параметры//////////////////////////////////////////
-	OSC5Options op = (*getModuleReference<RFSWModule>())->getBRTKOSC5OptionsByFile("osc5_options.ini");
+	OSC5Options op = (static_cast<OSCSTUFFModuleDevice*>(*getModuleReference<STUFFModule>()))->getBRTKOSC5OptionsByFile("osc5_options.ini");
 	const ViInt32 pulse	= ViInt32(op.time/op.dt); //Количество регистрируемых отсчетов
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	osc_handler->setCalcParams(op);

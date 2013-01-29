@@ -125,11 +125,11 @@ public:
 	*	\brief Конструктор класса OSCSTUFFModuleDevice
 	*	\param _addr - заглушка для соблюдения интерфейса
 	*/
-	OSCSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
-	{
-		wanted_list.clear();
-		wanted_list.insert("ОСЦ5", boost::shared_ptr<HWDevice>());
-	}
+	OSCSTUFFModuleDevice(char* addr);
+	OSC5Options getBRTKOSC5OptionsByFile(QString fname);
+	void defaultBRTKOSCOptionsToFile(QString fname);
+private:
+	OSC5Options def_osc5_opt;
 };
 
 /**

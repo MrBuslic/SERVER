@@ -240,7 +240,7 @@ MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr)
 		: HWMezonine(_addr), imSP(false), parSP(false), def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
 {
 		init();
-		defaultOSCOptionsToFile("osc5_params.ini");
+		defaultOSCOptionsToFile("osc5_options.ini");
 		dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));
 }
 

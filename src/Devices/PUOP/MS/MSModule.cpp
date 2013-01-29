@@ -54,6 +54,7 @@ bool MSModule::selfTest(const QString& device)
 MSModuleDevice::MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr), def_osc5_opt(5e-9, 6e-6, 2.0, 20e-6, 10.0, 5e-7,1e-6, 6e-6)
 {
 	init();
+	defaultSMOSCOptionsToFile("osc5_options.ini");
 }
 
 void MSModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -202,7 +203,7 @@ int MSModuleDevice::queryTime(channel chan)
 
 OSC5Options MSModuleDevice::getSMOSC5OptionsByFile(QString fname)
 {
-	QString group_name = "BRTK";
+	QString group_name = "SM";
 	if(!fname.contains(':'))
 		fname = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fname); 
 	QSettings osc_settings(fname, QSettings::IniFormat);
