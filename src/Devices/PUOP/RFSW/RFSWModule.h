@@ -1,5 +1,6 @@
 #pragma once
 #include "hwmodule.h"
+#include "../OSC5/OSC5Module.h"
 
 ///Класс описывающий ошибки коммутатора RF SWITCH
 class RFSW_Err : public std::exception
@@ -34,12 +35,14 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-
+	OSC5Options getBRTKOSC5OptionsByFile(QString fname);
 private:
+	void defaultBRTKOSCOptionsToFile(QString fname);
 	///Связь с модулем
 	friend class RFSWModule;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
+	OSC5Options def_osc5_opt;
 };
 
 

@@ -2,7 +2,7 @@
 #include "hwmodule.h"
 #include <bitset>
 #include <qt/qthread.h>
-
+#include "../OSC5/OSC5Module.h"
 /*!
 * \brief
 * Класс исключений, генерируемых БКОИ
@@ -199,6 +199,7 @@ public:
 	*/
 	void ReapplyLatestConfig();
 	void connectExits(int exit1, int exit2);
+	OSC5Options getOSC5OptionsByFile(QString fname, QString signal_type = "", QString osc_mode = "");
 private:
 
 	/**
@@ -211,12 +212,12 @@ private:
 	*	\param err_code - код ошибки
 	*/
 	void format_message(const char* msg, int err_code);
+	void defaultOSCOptionsToFile(QString fname);
 
-private:
 	friend class MBKOIModule;
 	static const int max_buf_size = 256;
 
-	bool						imSP, parSP; // признаки ИМ_СП и ПАР_СП
+	bool imSP, parSP; // признаки ИМ_СП и ПАР_СП
 
 	// Сохранённая конфигурация передачи
 	CHANNEL_TRANS_MODE syncSource;
@@ -227,6 +228,7 @@ private:
 
 	friend class BKOI_Sender;
 	boost::shared_ptr<BKOI_Sender> dataSender;
+	OSC5Options def_osc5_opt;
 };
 
 

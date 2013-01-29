@@ -9,6 +9,7 @@
 #pragma warning (pop)
 
 #include <boost/format.hpp>
+#include <qsettings.h>
 
 MBKOIModule::MBKOIModule()
 {
@@ -67,8 +68,6 @@ void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
 
 void MBKOIModuleDevice::setDataLength(int length)
 {
-		if (int stat = unmbkoi_alloc(handler, length))
-				format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
 		if (int stat = unmbkoi_data_len(handler, length))
 				format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
@@ -76,12 +75,10 @@ void MBKOIModuleDevice::setDataLength(int length)
 #include <fstream>
 void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset, bool doNotSave)
 {
-	/*
 	std::ofstream ofs("c:/kadr.dat", std::ios::app);
 	ofs << "Offs: " << dataOffset << " data : " ;
 	std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
 	ofs << std::endl;
-	*/
 
 	if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
 			format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
@@ -94,12 +91,11 @@ void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset
 void MBKOIModuleDevice::ReapplyLatestConfig()
 {
 		setTransChannel(MAJOR_2_3); // 4)
-		enableOutputs(true, true, true);
 		configSync(syncSource, syncSource, syncSource);	// 5)
 		//setInfoOutputMode(false, true, true); //6)
 		setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
-		setDataLength(latestData.size());
-		loadData(latestData, 0, true);
+	setDataLength(latestData.size());
+	loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -178,10 +174,10 @@ void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1m
 		outputModes[0] = ch1mode;
 		outputModes[1] = ch2mode;
 		outputModes[2] = ch3mode;
-		parSP = true;
+	parSP = true;
 };
 
-bool	MBKOIModuleDevice::IsBusy()
+bool MBKOIModuleDevice::IsBusy()
 {
 		ViInt32 state, ch1stat, ch2stat, ch3stat;
 		if (int stat = unmbkoi_state_q(handler, &state, &ch1stat, &ch2stat, &ch3stat))
@@ -236,9 +232,10 @@ void BKOI_Sender::toLog(const QString& str)
 
 
 MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
-		: HWMezonine(_addr), imSP(false), parSP(false)
+		: HWMezonine(_addr), imSP(false), parSP(false), def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
 {
 		init();
+		defaultOSCOptionsToFile("osc5_params.ini");
 		dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));
 }
 
@@ -262,7 +259,6 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 				return false;
 
 		//TransmitCycle(); // 7)
-		ReapplyLatestConfig();
 		start(); // 7) TBD: проверить эквивалентность
 		Sleep(3500); // 8)
 
@@ -313,3 +309,72 @@ bool MBKOIModuleDevice::StopTransmitCycle()
 		reset();
 		return true;
 };
+
+OSC5Options MBKOIModuleDevice::getOSC5OptionsByFile(QString fname, QString signal_type, QString osc_mode)
+{
+	QString group_name = "BKOI";
+	if(!fname.contains(':'))
+		fname = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fname); 
+	QSettings osc_settings(fname, QSettings::IniFormat);
+	osc_settings.beginGroup(group_name);
+	OSC5Options ret_opt(osc_settings.value("DT", def_osc5_opt.dt).toDouble(), 
+						osc_settings.value("DELAY", def_osc5_opt.delay).toDouble(), 
+						osc_settings.value("EVALUATE_LEVEL", def_osc5_opt.ev_lvl).toDouble(),
+						osc_settings.value("TIME", def_osc5_opt.time).toDouble(),
+						osc_settings.value("INPUT_RANGE", def_osc5_opt.input_range).toDouble(),
+						osc_settings.value("DIVERGENCE/" + osc_mode, def_osc5_opt.div).toDouble(),
+						osc_settings.value(QString("MIN_VAL/%1/%2").arg(signal_type).arg(osc_mode), def_osc5_opt.min_time).toDouble(),
+						osc_settings.value(QString("MAX_VAL/%1/%2").arg(signal_type).arg(osc_mode), def_osc5_opt.max_time).toDouble());
+	osc_settings.endGroup();
+	return ret_opt;
+};
+
+
+void MBKOIModuleDevice::defaultOSCOptionsToFile(QString fname)
+{
+	if(!fname.contains(':'))
+		fname = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fname); 
+	QSettings osc_settings(fname, QSettings::IniFormat);
+
+	osc_settings.beginGroup("BKOI");
+	if(!osc_settings.contains("DT"))
+		osc_settings.setValue("DT", def_osc5_opt.dt);
+	if(!osc_settings.contains("DELAY"))
+		osc_settings.setValue("DELAY", def_osc5_opt.delay);
+	if(!osc_settings.contains("EVALUATE_LEVEL"))
+		osc_settings.setValue("EVALUATE_LEVEL", def_osc5_opt.ev_lvl);
+	if(!osc_settings.contains("TIME"))
+		osc_settings.setValue("TIME", def_osc5_opt.time);
+	if(!osc_settings.contains("INPUT_RANGE"))
+		osc_settings.setValue("INPUT_RANGE", def_osc5_opt.input_range);
+
+	if(!osc_settings.contains("DIVERGENCE/ПИ8"))
+		osc_settings.setValue("DIVERGENCE/ПИ8", 5e-7);
+	if(!osc_settings.contains("DIVERGENCE/ПИ15"))
+		osc_settings.setValue("DIVERGENCE/ПИ15", 30e-9);
+
+	/*if(!osc_settings.contains("FIXLEVEL/MIDDLE"))
+		osc_settings.setValue("FIXLEVEL/MIDDLE", 1.5);
+	if(!osc_settings.contains("FIXLEVEL/LOW"))
+		osc_settings.setValue("FIXLEVEL/LOW", 0.7);
+	if(!osc_settings.contains("FIXLEVEL/HIGH"))
+		osc_settings.setValue("FIXLEVEL/HIGH", 2.2);*/
+
+	QStringList st_list = QStringList() << "TI" << "SI" << "KI" << "SR";
+	foreach(QString signal_type, st_list)
+	{
+		if(!osc_settings.contains(QString("MIN_VAL/%1/ПИ8").arg(signal_type)))
+			osc_settings.setValue(QString("MIN_VAL/%1/ПИ8").arg(signal_type), 450e-9);
+
+		if(!osc_settings.contains(QString("MAX_VAL/%1/ПИ8").arg(signal_type)))
+			osc_settings.setValue(QString("MAX_VAL/%1/ПИ8").arg(signal_type), 600e-9);
+
+		if(!osc_settings.contains(QString("MIN_VAL/%1/ПИ15").arg(signal_type)))
+			osc_settings.setValue(QString("MIN_VAL/%1/ПИ15").arg(signal_type), 236e-9);
+
+		if(!osc_settings.contains(QString("MAX_VAL/%1/ПИ15").arg(signal_type)))
+			osc_settings.setValue(QString("MAX_VAL/%1/ПИ15").arg(signal_type), 350e-9);
+	}
+	osc_settings.endGroup();
+	osc_settings.sync();
+}

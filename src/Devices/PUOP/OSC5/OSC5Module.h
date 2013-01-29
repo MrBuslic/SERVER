@@ -2,7 +2,7 @@
 #include "hwmodule.h"
 #include "MBASEModule.h"
 #include <QVariantMap>
-#include "etalons_reader.h"
+//#include "etalons_reader.h"
 #include <numeric>
 #ifdef TEST_ENV
 #include <bitset>
@@ -11,14 +11,17 @@
 struct OSC5Options 
 {
 public:
-	OSC5Options(double _dt, double _delay, double _evLvl, double _time, double inputRange) :
-	  dt(_dt), delay(_delay), ev_lvl(_evLvl), time(_time), input_range(inputRange)
+	OSC5Options(double _dt, double _delay, double _evLvl, double _time, double inputRange, double divergence, double min_pulse_time, double max_pulse_time) :
+	  dt(_dt), delay(_delay), ev_lvl(_evLvl), time(_time), input_range(inputRange), div(divergence), min_time(min_pulse_time), max_time(max_pulse_time)
 	{}
 	double dt;
 	double delay;
 	double ev_lvl;
 	double time;
 	double input_range;
+	double div;
+	double min_time;
+	double max_time;
 };
 /**
  *!\class OSC5_Err
@@ -158,12 +161,10 @@ public:
 	*	\param buff - буфер измеренных значений в вольтах
 	*	\param dt - значение дискрета времени в секундах
 	*	\param wait_time - время предшествующее синхрособытию
-	*	\param count - размер буфера данных
 	*	\param fix_lvls - флаг использования фиксированных уровней(0.7, 1.5 и 2.2 В)
-	*	\param min_time - минимальная длительность импульса
 	*	\return Список с расчетными значениями
 	*/
-	par_map calculateValues(ViPReal64 buff, double dt, double wait_time, int count, bool fix_lvls = false, double min_time = 1e-6, double max_time = 6e-6);
+	par_map calculateValues(ViPReal64 buff, bool fix_lvls = false);
 	/** 
 	*   \brief Поиск индекса выходящего за границу заданного уровня
 	*	\param bg_ind - индекс начала поиска
@@ -173,16 +174,6 @@ public:
 	*/
 	static int getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater = true);
 	///Вспомогательные функции для оператора контроля импульсов синхронизации на БКОИ KONTR_SINXR_BKOI
-	/** 
-	*   \brief Запуск, ожидание чтение данных и расчет параметров импульсов
-	*	\param channel - номер канала
-	*	\param delay - время ожидания в секундах
-	*	\param dt - значение дискрета времени в секундах
-	*	\param measure_delay - флаг поиска на превышение уровня
-	*	\param pulse - количество регистрируемых отсчетов
-	*	\return Список с расчетными значениями
-	*/
-	OSC5ModuleDevice::par_map readOSC5Vals(int channel, double delay, double dt, float measure_delay, const ViInt32 pulse, QString signal_type);
 	/** 
 	*   \brief Сравнение расчетных параметров с эталонными значениями
 	*	\param calc_values - список с расчетными значениями
@@ -208,17 +199,18 @@ public:
 	*	\param rise - флаг измерения по переднему фронту(false - по заднему фронту)
 	*	\return Строка с резльтом сравнения параметров
 	*/
-	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise = true);
+	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise = true);	
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	///Путь к файлу с таблицами эталонов
 	const QString path_to_etalons;
-	enum directives {BRTK = 0, BKOI, SM};
-	OSC5Options getOptions(directives directive);
-	void setControllerMode(QString mode);
 	void reset();
+	void setCalcParams(OSC5Options osc_opt);
+	void setFixLvl(double fix_middle_lvl = 0, double fix_low_lvl = 0, double fix_high_lvl = 0);
 private:
-	QString controller_mode;
-	QSettings osc_settings;
-	void updateSettings();
+	OSC5Options cur_options;
+	double fix_middle_lvl;
+	double fix_low_lvl;
+	double fix_high_lvl;
 	void createDirectiveParams(QString name, OSC5Options osc5opt);
 	/** 
 	*   \brief Нахождение суммы элементов последовательности
@@ -227,7 +219,7 @@ private:
 	*	\param buff - буфер измеренных значений в вольтах
 	*	\return Сумма элементов последовательности
 	*/
-	double meanValue(int bg_ind, int en_ind, ViPReal64 buff);
+	static double meanValue(int bg_ind, int en_ind, ViPReal64 buff);
 	///Вспомогательный буфер
 	static const int max_buf_size = 256;
 	friend class OSC5Module;

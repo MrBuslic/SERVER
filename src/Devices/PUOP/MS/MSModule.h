@@ -3,6 +3,7 @@
 
 #include "hwmodule.h"
 #include <QObject>
+#include "../OSC5/OSC5Module.h"
 
 /**
 *	\class MN8_Err
@@ -46,10 +47,7 @@ public:
 	*	\brief Конструктор класса MSModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
-	MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
-	{
-		init();
-	}
+	MSModuleDevice(ViRsrc _addr);
 	///Деструктор класса MSModuleDevice
 	~MSModuleDevice()
 	{
@@ -97,8 +95,9 @@ public:
 	int  queryTime(channel chan); // toProtocol
 	//void waitForMeasurement();
 	//void setMeasurementReady();
-
+	OSC5Options getSMOSC5OptionsByFile(QString fname);
 private:
+	void defaultSMOSCOptionsToFile(QString fname);
 	///Статус последней операции с драйвером
 	ViStatus stat;
 
@@ -111,7 +110,7 @@ private:
 	///Размер строки для самотестирования
 	static const int max_buf_size = 255;
 	friend class MSModule;
-
+	OSC5Options def_osc5_opt;
 };
 
 
