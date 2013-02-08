@@ -28,9 +28,9 @@ int MBKOIModule::getModelCode()
 
 void MBKOIModuleDevice::init()
 {
-	int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
-	if(stat)
+	if(int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
 		format_message("Ошибка инициализации мезонина БКОИ %i (%s)", stat);
+//	allocMemory(s_MemAllocSize);
 }
 
 void MBKOIModuleDevice::deinit()
@@ -66,23 +66,47 @@ void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
 				format_message("Ошибка установки режима каналов на мезонине БКОИ %i (%s)", stat);
 };
 
+void MBKOIModuleDevice::allocMemory(int length)
+{
+	if (int stat = unmbkoi_alloc(handler, length))
+		format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
+};
+
 void MBKOIModuleDevice::setDataLength(int length)
 {
-		if (int stat = unmbkoi_alloc(handler, length))
-				format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
 		if (int stat = unmbkoi_data_len(handler, length))
 				format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
 
+#ifdef BKOI_DUMP
 #include <fstream>
+#include <iomanip>
+#include <sstream>
+#endif
+
 void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset, bool doNotSave)
 {
-	/*
-	std::ofstream ofs("c:/kadr.dat", std::ios::app);
-	ofs << "Offs: " << dataOffset << " data : " ;
-	std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
-	ofs << std::endl;
-	*/
+#ifdef BKOI_DUMP
+	std::stringstream ofs;
+	//ofs << "Offs: " << dataOffset << " data : " ;
+	//std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
+	//ofs << std::endl;
+
+	ofs << std::hex;
+	
+	ofs << "Offs: " << dataOffset << " data : \n" ;
+	for (int i=0; i<data.size(); ++i)
+	{
+		if (i % 16 == 0)
+			ofs << "\n";
+		ofs << std::setw(3) << static_cast<int>(data[i]) << " ";
+	}
+	//std::copy(dataBuf, dataBuf + sizeof(dataBuf)/sizeof(dataBuf[0]), std::ostream_iterator<unsigned short>(ofs, " : "));
+	ofs << std::endl;	ofs << std::endl;
+
+	std::ofstream fout("c:/kadr.dat", std::ios::app);
+	fout << ofs.rdbuf();
+#endif
 
 	if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
 			format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
@@ -100,7 +124,7 @@ void MBKOIModuleDevice::ReapplyLatestConfig()
 		//setInfoOutputMode(false, true, true); //6)
 		setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
 		setDataLength(latestData.size());
-		loadData(latestData, 0, true);
+		//loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -199,7 +223,7 @@ void BKOI_Sender::run()
 		try
 		{
 			resetAndPostData(); //15)
-			Sleep(3600); // 13)
+			Sleep(3000); // 13)
 		}
 		catch(const std::exception& e)
 		{
@@ -213,11 +237,11 @@ void BKOI_Sender::run()
 void BKOI_Sender::resetAndPostData()
 {
 	int i=0;
-	for (; (i<10) && (parent->IsBusy()); ++i) // 15.1
+	for (; (i<12) && (parent->IsBusy()); ++i) // 15.1
 	{
 		Sleep(100);
 	}
-	if (i == 10)
+	if (i == 12)
 	{
 	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
 	}
@@ -269,37 +293,38 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 		start(); // 7) TBD: проверить эквивалентность
 		Sleep(3500); // 8)
 
-		int i=0;
-		for (; i < 11; ++i) // 9)
-		{
-			if (!IsBusy())
-			{
-				if (cycleFlag) //9.1
-					break;
-				stop();				//9.2
-				//Sleep(100);
-				//if (IsBusy()) //NB: без контроля останова!
-				SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)");
-				return true;
-			}
-			Sleep(500);
-		}
-		if (i == 11) // 10)
-		{
-			SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
-			reset();
-			return false;
-		}
+		//int i=0;
+		//for (; i < 11; ++i) // 9)
+		//{
+		//	if (!IsBusy())
+		//	{
+		//		if (cycleFlag) //9.1
+		//			break;
+		//		stop();				//9.2
+		//		//Sleep(100);
+		//		//if (IsBusy()) //NB: без контроля останова!
+		//		SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)");
+		//		return true;
+		//	}
+		//	Sleep(500);
+		//}
+		//if (i == 11) // 10)
+		//{
+		//	SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
+		//	reset();
+		//	return false;
+		//}
 
-		Sleep(3800); //11)
-		if (IsBusy()) //12)
-		{
-			SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
-			reset();
-			return false;
-		}
+		//Sleep(3800); //11)
+		//if (IsBusy()) //12)
+		//{
+		//	SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
+		//	reset();
+		//	return false;
+		//}
 
-		dataSender->start();	// 11+
+		if (cycleFlag)
+			dataSender->start();	// 11+
 		return true;
 };
 

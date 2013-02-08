@@ -62,7 +62,7 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 	unsigned short SmoothingState = 1;
     double ApertureTime = 10e-3; //10ms Aperture Time
     double maximumNoiseRatio = 0.1;// N/S = 0.01dB
-    double upperTimeLimit = 0100;//30; //max. measure time = 30s
+    double upperTimeLimit = 10;//30; //max. measure time = 30s
 	double signal_freq_aver = 2.5e9;
     
 	//время интеграции
@@ -92,6 +92,6 @@ double NRPZModuleDevice::get_power()
 	double result = 0.0;
     int err = rsnrpz_meass_readMeasurement (handler, 1/*канал*/,2000/*таймаут*/, &result);
 	if(err)
-		throw NRPZ_Err("модуль NRP-Z: Ошибка чтения данных", err);
+		format_message("модуль NRP-Z: Ошибка чтения данных 0x%X (%s)", err);
 	return result;
 }

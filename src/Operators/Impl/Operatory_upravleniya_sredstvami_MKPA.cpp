@@ -312,6 +312,12 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTRO
 		LOG_AND_RETURN("В файле хранится недостаточно литер", LOGIC_ERROR);
 	bool suc_flag = false;
 	int code_p = tmp_list[NOMER_LITERY+1].toInt(&suc_flag);
+
+	if (RASSTROJKA == "больше")
+		code_p += 6;
+	if (RASSTROJKA == "меньше")
+		code_p -= 6;
+
 	if (!suc_flag)
 		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
 	int code_0 = code_p + tmp_list[0].toInt(&suc_flag);
