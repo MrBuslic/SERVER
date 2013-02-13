@@ -1665,7 +1665,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
 	osc_handler->reset();
 	/////////////////////////////////Начальные параметры//////////////////////////////////////////
-	OSC5Options op = (*getModuleReference<RFSWModule>())->getBRTKOSC5OptionsByFile("osc5_options.ini");
+	OSC5Options op = (static_cast<OSCSTUFFModuleDevice*>(*getModuleReference<STUFFModule>()))->getBRTKOSC5OptionsByFile("osc5_options.ini");
 	const ViInt32 pulse	= ViInt32(op.time/op.dt); //Количество регистрируемых отсчетов
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	osc_handler->setCalcParams(op);
@@ -1810,7 +1810,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 		for(int i = 0; i < 11; ++i)
 		{
 			et_pd val_data = vals_data[i];
-			if(!EtalonsReader::compareTwoValues<double>(val_data.get<2>(), MASSIV_MIN1[i], MASSIV_MAKS1[i]))
+			if(!EtalonsReader::compareTwoValues<double>(val_data.get<2>(), MASSIV_MIN1[i], MASSIV_MAKS1[i], true, true))
 			{
 				compare_res += QString("\nОшибка: уход за допуски параметра \"%1\" значение эталона от: %2  до %3, %4, действ. знач. %5;")
 										.arg(val_data.get<0>())

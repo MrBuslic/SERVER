@@ -333,10 +333,10 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 	unsigned short val1 = local_array.first().toUInt(), val2 = local_array.last().toUInt(), \
 					et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
 
-	if((val1 != et1) || (val2 != et2))
+	if((val1 != et2) || (val2 != et1))
 		throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4")
 									.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
-									.arg(et1, 2, 16, QChar('0')).arg(et2, 2, 16, QChar('0'))
+									.arg(et2, 2, 16, QChar('0')).arg(et1, 2, 16, QChar('0'))
 								.toStdString().c_str());
 	return res;
 }
@@ -553,19 +553,42 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	int CHST = 0;
 	if((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
 	{
-		int CHBNT = 0;
+		unsigned int CHBNT = 0, cbk_msg_count = 0, cur_buf_mbk04 = 0, mbk04_msg_count = 0;
 		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j) && !stop_cycles; ++j)
 			{
+				WORD first = (receive_frames[i][j][par_rez[8]-1] << 8) | receive_frames[i][j][par_rez[8]];
+				int start = par_rez[8]-1;
+				if((first == 1) || (first == 2))
+				{
+					start += 4;
+					if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
+						toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
+
+					if(cur_buf_mbk04 && cur_buf_mbk04 == first)
+						toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 (%3)").arg(i + 1).arg(j + 1).arg(cur_buf_mbk04));
+					
+					cur_buf_mbk04 = first;
+					WORD second = (receive_frames[i][j][par_rez[8] + 1] << 8) | receive_frames[i][j][par_rez[8] + 2];
+					if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
+						toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+					
+					mbk04_msg_count = second;
+					cbk_msg_count = 0;
+				}
+				if(cbk_msg_count > 32)
+					throw std::logic_error("В 32-х пакетах сообщений ЦБК не найден номер буфера МБК04 в первом слове");
+
 				int m = 0;
-				for(int k = par_rez[8] - 1, end_k = par_rez[8] + 63; (k < end_k) && !stop_cycles; ++k)
+				for(int k = start, end_k = par_rez[8] + 63; (k < end_k) && !stop_cycles; ++k)
 				{
 					std::bitset<8> et = etalons[m++];
 					std::bitset<8> val = receive_frames[i][j][k];
 					CHBNT += (et ^= val).count();
 				}
 				++CHST;
+				++cbk_msg_count;
 				if(CHST == M)
 					stop_cycles = true;
 			}
@@ -573,29 +596,55 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	}
 	if(cur_mode == "ВТФ")
 	{
-		int CHBNT = 0, CHPST = 0;
+		unsigned int CHBNT = 0, CHPST = 0, cur_buf_mbk04 = 0, mbk04_msg_count = 0, index_byte = 0,  cbk_msg_count = 0;
 		bool stop_cycles = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
 				for(int k = 0; (k < 8) && !stop_cycles; ++k)
-					for(int m = 0; (m < 64) && !stop_cycles; ++m)
+				{
+					int start = 0;
+					index_byte = par_rez[8] + 2 + k * 74;
+					BYTE tmp_val = receive_frames[i][j][index_byte - 1];
+					if(!tmp_val)
+						++CHPST;
+					else
 					{
-						BYTE tmp_val = receive_frames[i][j][((par_rez[8] + 2) + 74*k + m)];
-						if(!tmp_val)
-							++CHPST;
-						else
+						WORD first = (receive_frames[i][j][index_byte - 1] << 8) | receive_frames[i][j][index_byte];
+						if((first == 1) || (first == 2))
 						{
-							unsigned short et = etalons[m];
-							CHBNT += std::bitset<8>(tmp_val ^= et).count();
-							++CHST;
-							CHPST = 0;
-						}
-						if(CHPST > 3)
-							throw std::logic_error("Превышено допустимое число нулевых байт подряд");
+							start = 4;
+							if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
+								toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
 
-						if(CHST == M)
-							stop_cycles = true;
+							if(cur_buf_mbk04 && cur_buf_mbk04 == first)
+								toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 (%3)").arg(i + 1).arg(j + 1).arg(cur_buf_mbk04));
+					
+							cur_buf_mbk04 = first;
+							WORD second = (receive_frames[i][j][index_byte + 1] << 8) | receive_frames[i][j][index_byte + 2];
+							if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
+								toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+					
+							mbk04_msg_count = second;
+							cbk_msg_count = 0;
+						}
 					}
+					if(cbk_msg_count > 32)
+						throw std::logic_error("В 32-х пакетах сообщений ЦБК не найден номер буфера МБК04 в первом слове");
+
+					for(int m = start; (m < 64) && !stop_cycles; ++m)
+					{
+						unsigned short et = etalons[m];
+						CHBNT += std::bitset<8>(receive_frames[i][j][index_byte -1 + m] ^= et).count();
+						
+					}
+					++CHST;
+					++cbk_msg_count;
+					if(CHPST > 3)
+						throw std::logic_error("Превышено допустимое число нулевых байт подряд");
+
+					if(CHST == M)
+						stop_cycles = true;
+				}
 		
 		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");
 		if(CHST < M)
@@ -842,23 +891,49 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, 
 	boost::shared_array<ViInt8> src1(new ViInt8[size]), src2(new ViInt8[size]), src3(new ViInt8[size]);
 
 	mbkupi_dev->readBlock(size, 0, src1.get(), src2.get(), src3.get());
-	bool src1_and_src2 = std::equal(src1.get(), src1.get() + size, src2.get());
-	bool src2_and_src3 = std::equal(src2.get(), src2.get() + size, src3.get());
-	if(!(src1_and_src2 && src2_and_src3))
-		throw std::logic_error("Несовпадение принятой по разным выходам информации.");
-
-	QString arr1_10vals = "", arr2_10vals = "", arr3_10vals = "";
-	for(int i = 0; i < 10; ++i)
+	/*bool src1_and_src2 = std::equal(src1.get(), src1.get() + size, src2.get());
+	bool src2_and_src3 = std::equal(src2.get(), src2.get() + size, src3.get());*/
+	QString err_msg = "";
+	int err_bytes_count = 0;
+	for(int i = 0; i < size; ++i)
 	{
-		arr1_10vals += QString("0x%1 ").arg(src1[i] & 0xff, 2, 16, QChar('0'));
-		arr2_10vals += QString("0x%1 ").arg(src2[i] & 0xff, 2, 16, QChar('0'));
-		arr3_10vals += QString("0x%1 ").arg(src3[i] & 0xff, 2, 16, QChar('0'));
-	}
-	toProtocol(QString("%1...;\n%2...;\n%3...;")
-		.arg("Массив данных канала 1: " + arr1_10vals)
-		.arg("Массив данных канала 2: " + arr2_10vals)
-		.arg("Массив данных канала 3: " + arr3_10vals));
+		if((src1[i] == src2[i]) && (src2[i] == src3[i]))
+			continue;
 
+		if(++err_bytes_count < 10)
+		{
+			int st = (i < 2) ? 0 : i - 2;
+			int end = ((st + 4) > size) ? size : st + 4;
+			err_msg += QString("\nнесовпадение информации в байте %1 :\nМассив данных канала 1:").arg(i);
+			for(int k = st; k <= end; ++k)
+				err_msg += QString("№%1: 0x%2 ").arg(k).arg(src1[k] & 0xff, 2, 16, QChar('0'));	
+			err_msg +="\nМассив данных канала 2:";
+			for(int k = st; k <= end; ++k)
+				err_msg += QString("№%1: 0x%2 ").arg(k).arg(src2[k] & 0xff, 2, 16, QChar('0'));	
+			err_msg +="\nМассив данных канала 3:";
+			for(int k = st; k <= end; ++k)
+				err_msg += QString("№%1: 0x%2 ").arg(k).arg(src3[k] & 0xff, 2, 16, QChar('0'));	
+		}
+	}
+	if(!err_msg.isEmpty())
+	{
+		err_msg += QString("\nОбщее количество несовпадающих байт %1").arg(err_bytes_count);
+		throw std::logic_error(err_msg.toLocal8Bit());
+	}
+	/*else
+	{
+		QString arr1_10vals = "", arr2_10vals = "", arr3_10vals = "";
+		for(int i = 0; i < 10; ++i)
+		{
+			arr1_10vals += QString("0x%1 ").arg(src1[i] & 0xff, 2, 16, QChar('0'));
+			arr2_10vals += QString("0x%1 ").arg(src2[i] & 0xff, 2, 16, QChar('0'));
+			arr3_10vals += QString("0x%1 ").arg(src3[i] & 0xff, 2, 16, QChar('0'));
+		}
+		toProtocol(QString("\n%1...;\n%2...;\n%3...;")
+			.arg("Массив данных канала 1: " + arr1_10vals)
+			.arg("Массив данных канала 2: " + arr2_10vals)
+			.arg("Массив данных канала 3: " + arr3_10vals));
+	}*/
 	mbkupi_dev->reset();
 	return res;
 }

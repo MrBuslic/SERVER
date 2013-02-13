@@ -28,85 +28,61 @@ int MBKOIModule::getModelCode()
 
 void MBKOIModuleDevice::init()
 {
-	if(int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
+	int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	if(stat)
 		format_message("Ошибка инициализации мезонина БКОИ %i (%s)", stat);
-//	allocMemory(s_MemAllocSize);
 }
 
 void MBKOIModuleDevice::deinit()
 {
-		unmbkoi_close(handler);
+	unmbkoi_close(handler);
 }
 
 void MBKOIModuleDevice::start(bool cycle)
 {
-		if (int stat = unmbkoi_start(handler, cycle))
-				format_message("Ошибка запуска выдачи на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_start(handler, cycle))
+		format_message("Ошибка запуска выдачи на мезонине БКОИ %i (%s)", stat);
 };
 
 void MBKOIModuleDevice::stop()
 {
-		if (int stat = unmbkoi_stop(handler))
-				format_message("Ошибка остановки выдачи на мезонине БКОИ %i (%s)", stat);
-		if (IsBusy())
-				throw MBKOI_Err("Мезонин БКОИ занят после останова", -1);
+	if (int stat = unmbkoi_stop(handler))
+		format_message("Ошибка остановки выдачи на мезонине БКОИ %i (%s)", stat);
+	if (IsBusy())
+		throw MBKOI_Err("Мезонин БКОИ занят после останова", -1);
 };
 
 void MBKOIModuleDevice::reset()
 {
-		imSP = false;
-		parSP = false;
-		if (int stat = unmbkoi_reset(handler))
-				format_message("Ошибка сброса мезонина БКОИ %i (%s)", stat);
+	imSP = false;
+	parSP = false;
+	if (int stat = unmbkoi_reset(handler))
+		format_message("Ошибка сброса мезонина БКОИ %i (%s)", stat);
 };
 
 void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
 {
-		if (int stat = unmbkoi_chan_select(handler, ch1, ch2, ch3))
-				format_message("Ошибка установки режима каналов на мезонине БКОИ %i (%s)", stat);
-};
-
-void MBKOIModuleDevice::allocMemory(int length)
-{
-	if (int stat = unmbkoi_alloc(handler, length))
-		format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_chan_select(handler, ch1, ch2, ch3))
+		format_message("Ошибка установки режима каналов на мезонине БКОИ %i (%s)", stat);
 };
 
 void MBKOIModuleDevice::setDataLength(int length)
 {
-		if (int stat = unmbkoi_data_len(handler, length))
-				format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_alloc(handler, length))
+		format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_data_len(handler, length))
+		format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
 
-#ifdef BKOI_DUMP
 #include <fstream>
-#include <iomanip>
-#include <sstream>
-#endif
-
 void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset, bool doNotSave)
 {
-#ifdef BKOI_DUMP
-	std::stringstream ofs;
-	//ofs << "Offs: " << dataOffset << " data : " ;
-	//std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
-	//ofs << std::endl;
-
-	ofs << std::hex;
-	
-	ofs << "Offs: " << dataOffset << " data : \n" ;
-	for (int i=0; i<data.size(); ++i)
-	{
-		if (i % 16 == 0)
-			ofs << "\n";
-		ofs << std::setw(3) << static_cast<int>(data[i]) << " ";
-	}
-	//std::copy(dataBuf, dataBuf + sizeof(dataBuf)/sizeof(dataBuf[0]), std::ostream_iterator<unsigned short>(ofs, " : "));
-	ofs << std::endl;	ofs << std::endl;
-
-	std::ofstream fout("c:/kadr.dat", std::ios::app);
-	fout << ofs.rdbuf();
-#endif
+	/*
+	std::ofstream ofs("c:/kadr.dat", std::ios::app);
+	ofs << "Offs: " << dataOffset << " data : " ;
+	std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned short>(ofs, " : "));
+	ofs << std::endl;
+	*/
 
 	if (int stat = unmbkoi_load_data(handler, dataOffset, data.size(), const_cast<ViInt8*>(&data[0])))
 			format_message("Ошибка передачи данных в мезонин БКОИ %i (%s)", stat);
@@ -118,31 +94,31 @@ void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset
 
 void MBKOIModuleDevice::ReapplyLatestConfig()
 {
-		setTransChannel(MAJOR_2_3); // 4)
-		enableOutputs(true, true, true);
-		configSync(syncSource, syncSource, syncSource);	// 5)
-		//setInfoOutputMode(false, true, true); //6)
-		setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
-		setDataLength(latestData.size());
-		//loadData(latestData, 0, true);
+	setTransChannel(MAJOR_2_3); // 4)
+	enableOutputs(true, true, true);
+	configSync(syncSource, syncSource, syncSource);	// 5)
+	//setInfoOutputMode(false, true, true); //6)
+	setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
+	setDataLength(latestData.size());
+	loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
 {
-		if (int stat = unmbkoi_invers(handler, ch1, ch2, ch3))
-				format_message("Ошибка установки инверсиии на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_invers(handler, ch1, ch2, ch3))
+		format_message("Ошибка установки инверсиии на мезонине БКОИ %i (%s)", stat);
 };
 
 void MBKOIModuleDevice::setTransChannel(CHANNEL_TRANS_MODE mode)
 {
-		if (int stat = unmbkoi_config_trans_ctrl(handler, mode))
-				format_message("Ошибка установки канала управления передачей на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_config_trans_ctrl(handler, mode))
+		format_message("Ошибка установки канала управления передачей на мезонине БКОИ %i (%s)", stat);
 };
 
 void MBKOIModuleDevice::configSync(CHANNEL_TRANS_MODE ch1mode, CHANNEL_TRANS_MODE ch2mode, CHANNEL_TRANS_MODE ch3mode)
 {
-		if (int stat = unmbkoi_config_sync(handler, ch1mode, ch2mode, ch3mode))
-				format_message("Ошибка конфигурирования импульсов прерываний на мезонине БКОИ %i (%s)", stat);
+	if (int stat = unmbkoi_config_sync(handler, ch1mode, ch2mode, ch3mode))
+		format_message("Ошибка конфигурирования импульсов прерываний на мезонине БКОИ %i (%s)", stat);
 };
 
 bool MBKOIModule::selfTest(const QString& device)
@@ -199,19 +175,19 @@ void MBKOIModuleDevice::format_message(const char* msg, int err_code)
 
 void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1mode, bool ch2mode, bool ch3mode)
 {
-		syncSource = syncSrc;
-		outputModes[0] = ch1mode;
-		outputModes[1] = ch2mode;
-		outputModes[2] = ch3mode;
-		parSP = true;
+	syncSource = syncSrc;
+	outputModes[0] = ch1mode;
+	outputModes[1] = ch2mode;
+	outputModes[2] = ch3mode;
+	parSP = true;
 };
 
 bool MBKOIModuleDevice::IsBusy()
 {
-		ViInt32 state, ch1stat, ch2stat, ch3stat;
-		if (int stat = unmbkoi_state_q(handler, &state, &ch1stat, &ch2stat, &ch3stat))
-				format_message("Ошибка запроса состояния мезонина БКОИ %i (%s)", stat);
-		return (state == VI_TRUE);
+	ViInt32 state, ch1stat, ch2stat, ch3stat;
+	if (int stat = unmbkoi_state_q(handler, &state, &ch1stat, &ch2stat, &ch3stat))
+		format_message("Ошибка запроса состояния мезонина БКОИ %i (%s)", stat);
+	return (state == VI_TRUE);
 }
 
 void BKOI_Sender::run()
@@ -223,7 +199,7 @@ void BKOI_Sender::run()
 		try
 		{
 			resetAndPostData(); //15)
-			Sleep(3000); // 13)
+			Sleep(3600); // 13)
 		}
 		catch(const std::exception& e)
 		{
@@ -237,11 +213,11 @@ void BKOI_Sender::run()
 void BKOI_Sender::resetAndPostData()
 {
 	int i=0;
-	for (; (i<12) && (parent->IsBusy()); ++i) // 15.1
+	for (; (i<10) && (parent->IsBusy()); ++i) // 15.1
 	{
 		Sleep(100);
 	}
-	if (i == 12)
+	if (i == 10)
 	{
 	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
 	}
@@ -251,21 +227,21 @@ void BKOI_Sender::resetAndPostData()
 
 void BKOI_Sender::stop()
 {
-		BKOI_Sender::stopRequest = true;
+	BKOI_Sender::stopRequest = true;
 };
 
 void BKOI_Sender::toLog(const QString& str)
 {
-		SSignalClass::Instance().toLog(str);
+	SSignalClass::Instance().toLog(str);
 }
 
 
 MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
-		: HWMezonine(_addr), imSP(false), parSP(false), def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
+	: HWMezonine(_addr), imSP(false), parSP(false), def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
 {
-		init();
-		defaultOSCOptionsToFile("osc5_options.ini");
-		dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));
+	init();
+	defaultOSCOptionsToFile(QCoreApplication::applicationDirPath() + "/osc5_options.ini");
+	dataSender = boost::shared_ptr<BKOI_Sender>(new BKOI_Sender(this));
 }
 
 void MBKOIModuleDevice::TransmitCycle()
@@ -276,70 +252,69 @@ void MBKOIModuleDevice::TransmitCycle()
 
 bool MBKOIModuleDevice::IsInTransmitCycle()
 { 
-		return dataSender->isRunning(); 
+	return dataSender->isRunning(); 
 };
 
 bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 {
-		if (!imSP || !parSP)
-				return false;
+	if (!imSP || !parSP)
+		return false;
 
-		if (dataSender->isRunning())
-				return false;
+	if (dataSender->isRunning())
+		return false;
 
-		//TransmitCycle(); // 7)
+	//TransmitCycle(); // 7)
+	reset();
+	ReapplyLatestConfig();
+	start(); // 7) TBD: проверить эквивалентность
+	Sleep(3500); // 8)
+
+	int i=0;
+	for (; i < 11; ++i) // 9)
+	{
+		if (!IsBusy())
+		{
+			if (cycleFlag) //9.1
+				break;
+			stop();				//9.2
+			//Sleep(100);
+			//if (IsBusy()) //NB: без контроля останова!
+			SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)");
+			return true;
+		}
+		Sleep(500);
+	}
+	if (i == 11) // 10)
+	{
+		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
 		reset();
-		ReapplyLatestConfig();
-		start(); // 7) TBD: проверить эквивалентность
-		Sleep(3500); // 8)
+		return false;
+	}
 
-		//int i=0;
-		//for (; i < 11; ++i) // 9)
-		//{
-		//	if (!IsBusy())
-		//	{
-		//		if (cycleFlag) //9.1
-		//			break;
-		//		stop();				//9.2
-		//		//Sleep(100);
-		//		//if (IsBusy()) //NB: без контроля останова!
-		//		SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)");
-		//		return true;
-		//	}
-		//	Sleep(500);
-		//}
-		//if (i == 11) // 10)
-		//{
-		//	SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
-		//	reset();
-		//	return false;
-		//}
+	Sleep(3800); //11)
+	if (IsBusy()) //12)
+	{
+		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
+		reset();
+		return false;
+	}
 
-		//Sleep(3800); //11)
-		//if (IsBusy()) //12)
-		//{
-		//	SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
-		//	reset();
-		//	return false;
-		//}
-
-		if (cycleFlag)
-			dataSender->start();	// 11+
-		return true;
+	dataSender->start();	// 11+
+	return true;
 };
 
 bool MBKOIModuleDevice::StopTransmitCycle()
 {
 
-		//if (!dataSender->isRunning())
-		//		return false;
+	//if (!dataSender->isRunning())
+	//		return false;
 
-		dataSender->stop();
+	dataSender->stop();
 
-		Sleep(5000);
-		stop();
-		reset();
-		return true;
+	Sleep(5000);
+	stop();
+	reset();
+	return true;
 };
 
 OSC5Options MBKOIModuleDevice::getOSC5OptionsByFile(QString fname, QString signal_type, QString osc_mode)

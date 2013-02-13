@@ -78,7 +78,7 @@ OSCSTUFFModuleDevice::OSCSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
 {
 	wanted_list.clear();
 	wanted_list.insert("ОСЦ5", boost::shared_ptr<HWDevice>());
-	defaultBRTKOSCOptionsToFile("osc5_options.ini");
+	defaultBRTKOSCOptionsToFile(QCoreApplication::applicationDirPath() + "/osc5_options.ini");
 }
 
 OSC5Options OSCSTUFFModuleDevice::getBRTKOSC5OptionsByFile(QString fname)

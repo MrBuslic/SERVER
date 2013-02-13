@@ -93,5 +93,5 @@ KP50Module::KP50Module()
 
 void KP50Module::RenewDevices()
 {
-	SearchDevices<KP50ModuleDevice>("KP100-30", UNKP100_MODEL_CODE);
+	SearchDevices<KP50ModuleDevice>("КП100-30", UNKP100_MODEL_CODE);
 }

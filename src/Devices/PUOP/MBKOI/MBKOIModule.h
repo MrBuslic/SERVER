@@ -38,7 +38,7 @@ class BKOI_Sender;
 */
 class MBKOIModuleDevice : public HWMezonine
 {
-	static const int s_MemAllocSize = 1024 * 1024 * 8;
+
 public:
 	/**
 	*	\brief Режим признака
@@ -79,8 +79,6 @@ public:
 	*	Установка инверсного режима на каналах, для которых аргумент == false
 	*/
 	void setInfoOutputMode(bool ch1, bool ch2, bool ch3);
-
-	void allocMemory(int length);
 
 	/**
 	*	\brief Задание объёма передаваемых данных

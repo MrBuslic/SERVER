@@ -54,7 +54,7 @@ bool MSModule::selfTest(const QString& device)
 MSModuleDevice::MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr), def_osc5_opt(5e-9, 6e-6, 2.0, 20e-6, 10.0, 5e-7,1e-6, 6e-6)
 {
 	init();
-	defaultSMOSCOptionsToFile("osc5_options.ini");
+	defaultSMOSCOptionsToFile(QCoreApplication::applicationDirPath() + "/osc5_options.ini");
 }
 
 void MSModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -222,30 +222,41 @@ OSC5Options MSModuleDevice::getSMOSC5OptionsByFile(QString fname)
 
 void MSModuleDevice::defaultSMOSCOptionsToFile(QString fname)
 {
+
+	class
+	{
+	public:
+		void operator()(QSettings* settings, QString groupName, OSC5Options options)
+		{
+			settings->beginGroup(groupName);
+			if(!settings->contains("DT"))
+				settings->setValue("DT", options.dt);
+			if(!settings->contains("DELAY"))
+				settings->setValue("DELAY", options.delay);
+			if(!settings->contains("EVALUATE_LEVEL"))
+				settings->setValue("EVALUATE_LEVEL", options.ev_lvl);
+			if(!settings->contains("TIME"))
+				settings->setValue("TIME", options.time);
+			if(!settings->contains("INPUT_RANGE"))
+				settings->setValue("INPUT_RANGE", options.input_range);
+
+			if(!settings->contains("DIVERGENCE"))
+				settings->setValue("DIVERGENCE", options.div);
+
+			if(!settings->contains(QString("MIN_VAL")))
+				settings->setValue(QString("MIN_VAL"), options.min_time);
+
+			if(!settings->contains(QString("MAX_VAL")))
+				settings->setValue(QString("MAX_VAL"), options.max_time);
+
+			settings->endGroup();
+			settings->sync();
+		}
+	} makeSMDefaultData;
+
 	if(!fname.contains(':'))
 		fname = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fname); 
 	QSettings osc_settings(fname, QSettings::IniFormat);
-	osc_settings.beginGroup("SM");
-	if(!osc_settings.contains("DT"))
-		osc_settings.setValue("DT", def_osc5_opt.dt);
-	if(!osc_settings.contains("DELAY"))
-		osc_settings.setValue("DELAY", def_osc5_opt.delay);
-	if(!osc_settings.contains("EVALUATE_LEVEL"))
-		osc_settings.setValue("EVALUATE_LEVEL", def_osc5_opt.ev_lvl);
-	if(!osc_settings.contains("TIME"))
-		osc_settings.setValue("TIME", def_osc5_opt.time);
-	if(!osc_settings.contains("INPUT_RANGE"))
-		osc_settings.setValue("INPUT_RANGE", def_osc5_opt.input_range);
 
-	if(!osc_settings.contains("DIVERGENCE"))
-		osc_settings.setValue("DIVERGENCE", def_osc5_opt.div);
-
-	if(!osc_settings.contains(QString("MIN_VAL")))
-		osc_settings.setValue(QString("MIN_VAL"), def_osc5_opt.min_time);
-
-	if(!osc_settings.contains(QString("MAX_VAL")))
-		osc_settings.setValue(QString("MAX_VAL"), def_osc5_opt.max_time);
-
-	osc_settings.endGroup();
-	osc_settings.sync();
+	makeSMDefaultData(&osc_settings, "SM", def_osc5_opt);
 }
