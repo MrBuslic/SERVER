@@ -554,14 +554,24 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	if((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
 	{
 		unsigned int CHBNT = 0, cbk_msg_count = 0, cur_buf_mbk04 = 0, mbk04_msg_count = 0;
-		bool stop_cycles = false;
+		bool stop_cycles = false, is_null = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j) && !stop_cycles; ++j)
 			{
 				WORD first = (receive_frames[i][j][par_rez[8]-1] << 8) | receive_frames[i][j][par_rez[8]];
 				int start = par_rez[8]-1;
+
+				if(!first)
+				{
+					if(is_null)
+						throw std::logic_error("Нулевая информация ЦБК в более чем одной строке");
+					is_null = true;
+					continue;
+				}
+
 				if((first == 1) || (first == 2))
 				{
+					is_null = false;
 					start += 4;
 					if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
 						toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
@@ -596,38 +606,43 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	}
 	if(cur_mode == "ВТФ")
 	{
-		unsigned int CHBNT = 0, CHPST = 0, cur_buf_mbk04 = 0, mbk04_msg_count = 0, index_byte = 0,  cbk_msg_count = 0;
-		bool stop_cycles = false;
+		unsigned int CHBNT = 0, cur_buf_mbk04 = 0, mbk04_msg_count = 0, index_byte = 0,  cbk_msg_count = 0;
+		bool stop_cycles = false, is_null = false;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
 				for(int k = 0; (k < 8) && !stop_cycles; ++k)
 				{
 					int start = 0;
 					index_byte = par_rez[8] + 2 + k * 74;
-					BYTE tmp_val = receive_frames[i][j][index_byte - 1];
-					if(!tmp_val)
-						++CHPST;
-					else
-					{
-						WORD first = (receive_frames[i][j][index_byte - 1] << 8) | receive_frames[i][j][index_byte];
-						if((first == 1) || (first == 2))
-						{
-							start = 4;
-							if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
-								toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
+					WORD first = (receive_frames[i][j][index_byte - 1] << 8) | receive_frames[i][j][index_byte];
 
-							if(cur_buf_mbk04 && cur_buf_mbk04 == first)
-								toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 (%3)").arg(i + 1).arg(j + 1).arg(cur_buf_mbk04));
-					
-							cur_buf_mbk04 = first;
-							WORD second = (receive_frames[i][j][index_byte + 1] << 8) | receive_frames[i][j][index_byte + 2];
-							if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-								toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
-					
-							mbk04_msg_count = second;
-							cbk_msg_count = 0;
-						}
+					if(!first)
+					{
+						if(is_null)
+							throw std::logic_error("Нулевая информация ЦБК в более чем одном сообщении");
+						is_null = true;
+						continue;
 					}
+
+					if((first == 1) || (first == 2))
+					{
+						is_null = false;
+						start = 4;
+						if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
+							toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
+
+						if(cur_buf_mbk04 && cur_buf_mbk04 == first)
+							toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 (%3)").arg(i + 1).arg(j + 1).arg(cur_buf_mbk04));
+					
+						cur_buf_mbk04 = first;
+						WORD second = (receive_frames[i][j][index_byte + 1] << 8) | receive_frames[i][j][index_byte + 2];
+						if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
+							toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+					
+						mbk04_msg_count = second;
+						cbk_msg_count = 0;
+					}
+					
 					if(cbk_msg_count > 32)
 						throw std::logic_error("В 32-х пакетах сообщений ЦБК не найден номер буфера МБК04 в первом слове");
 
@@ -639,8 +654,6 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					}
 					++CHST;
 					++cbk_msg_count;
-					if(CHPST > 3)
-						throw std::logic_error("Превышено допустимое число нулевых байт подряд");
 
 					if(CHST == M)
 						stop_cycles = true;
@@ -884,10 +897,11 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, 
 	int wait_time = size + 1000;
 	mbkupi_dev->start();
 	Sleep(wait_time);
-	mbkupi_dev->stop();
+	
 	if(!mbkupi_dev->readyData(size))
 		throw std::logic_error("Число принятых байт данных меньше запрошенного.");
 
+	mbkupi_dev->stop();
 	boost::shared_array<ViInt8> src1(new ViInt8[size]), src2(new ViInt8[size]), src3(new ViInt8[size]);
 
 	mbkupi_dev->readBlock(size, 0, src1.get(), src2.get(), src3.get());
@@ -936,4 +950,12 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2, int TAKT3, 
 	}*/
 	mbkupi_dev->reset();
 	return res;
+}
+
+int MApplication::PRINYAT_KADR_BRTK_impl(int N)
+{
+	if((*getModuleReference<MKPRMModule>())->get_mode() != "ПИ8_БРТК")
+		throw std::logic_error("Несоответствие установленному режиму приема.");
+		
+	return PRINYAT_VCH_impl(N);
 }

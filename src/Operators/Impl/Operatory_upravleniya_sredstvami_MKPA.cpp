@@ -305,6 +305,8 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTRO
 	if (!disc_info.exists())
 		LOG_AND_RETURN(QString("Носитель с именем %1 не обнаружен").arg(lit_disc_name), LOGIC_ERROR);
 	QFile lit_in_file(lit_disc_name+":/kprd.lit");
+	if (!lit_in_file.exists())
+		LOG_AND_RETURN("Файл с литерами не обнаружен", LOGIC_ERROR);
 	lit_in_file.open(QIODevice::ReadOnly);
 	QTextStream lit_in(&lit_in_file);
 	QStringList tmp_list = lit_in.readAll().split(QRegExp("\\s+"), QString::SkipEmptyParts);

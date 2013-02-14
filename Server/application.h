@@ -658,6 +658,7 @@ public slots:
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
 
 	///////////////////// Операторы контроля кадровой информации
+	int PRINYAT_KADR_BRTK(int N);
 	int REZHIM_KONTR_KADRA(QString REZHIM);
 	int PRINYAT_VCH(int N);
 	int KONTROL_SP(int N, int CHBN, QVariantList ETALON1);
