@@ -26,6 +26,8 @@ int MBKOIModule::getModelCode()
 	return UNMBKOI_MODEL_CODE;
 }
 
+//////////////////////////////////////////////////////////////////
+
 void MBKOIModuleDevice::init()
 {
 	int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
@@ -190,51 +192,6 @@ bool MBKOIModuleDevice::IsBusy()
 	return (state == VI_TRUE);
 }
 
-void BKOI_Sender::run()
-{
-	stopRequest = false;
-	while(!stopRequest)
-	{
-		QApplication::processEvents();
-		try
-		{
-			resetAndPostData(); //15)
-			Sleep(3600); // 13)
-		}
-		catch(const std::exception& e)
-		{
-			parent->StopTransmitCycle();
-			toLog(QString("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. %1").arg(e.what()));
-		};
-	};
-	stopRequest = false;
-}
-
-void BKOI_Sender::resetAndPostData()
-{
-	int i=0;
-	for (; (i<10) && (parent->IsBusy()); ++i) // 15.1
-	{
-		Sleep(100);
-	}
-	if (i == 10)
-	{
-	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
-	}
-	parent->reset(); //	NB!	 //15.3
-	parent->TransmitCycle();
-}
-
-void BKOI_Sender::stop()
-{
-	BKOI_Sender::stopRequest = true;
-};
-
-void BKOI_Sender::toLog(const QString& str)
-{
-	SSignalClass::Instance().toLog(str);
-}
-
 
 MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
 	: HWMezonine(_addr), imSP(false), parSP(false), def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
@@ -316,6 +273,65 @@ bool MBKOIModuleDevice::StopTransmitCycle()
 	reset();
 	return true;
 };
+
+// Background thread
+/////////////////////////////////////////////////////////////////////////////////
+
+void BKOI_Sender::run()
+{
+	stopRequest = false;
+	cycleCount = 0;
+	while(!stopRequest)
+	{
+		QApplication::processEvents();
+		try
+		{
+			resetAndPostData(); //15)
+			Sleep(3500); // 13)
+		}
+		catch(const std::exception& e)
+		{
+			parent->StopTransmitCycle();
+			SSignalClass::Instance().toProtocol(QString("СООБЩЕНИЕ ОПЕРАТОРА ВКЛЮЧИТЬ_ИМИТ_СП. %1").arg(e.what()));
+		};
+		cycleCount++;
+		SSignalClass::Instance().toProtocol(QString("Выполнено циклов имитации: %1").arg(cycleCount));
+	};
+	stopRequest = false;
+}
+
+void BKOI_Sender::resetAndPostData()
+{
+	int i=0;
+	for (; (i<10) && (parent->IsBusy()); ++i) // 15.1
+	{
+		Sleep(100);
+	}
+	if (i == 10)
+	{
+	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
+	}
+	//parent->stop();
+	//parent->start();
+
+	parent->reset(); //	NB!	 //15.3
+	parent->TransmitCycle();
+}
+
+void BKOI_Sender::stop()
+{
+	BKOI_Sender::stopRequest = true;
+};
+
+void BKOI_Sender::toLog(const QString& str)
+{
+	SSignalClass::Instance().toLog(str);
+}
+
+//////////////////////////////////////////////////////////////////////////////////
+
+//OSC stuff
+////////////////////////////////////////////////////////////////////////////////
 
 OSC5Options MBKOIModuleDevice::getOSC5OptionsByFile(QString fname, QString signal_type, QString osc_mode)
 {

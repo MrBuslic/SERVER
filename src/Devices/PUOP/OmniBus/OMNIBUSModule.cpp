@@ -137,9 +137,15 @@ bool OMNIBUSModule::selfTest(const QString& device)
 		res = (**this)->self_test();//todo Бывает ли false и что делать?
 
 		if (_flag1)
+		{
 			addDefaultAbonent(CHANNEL_1);
+			status["МКО/МКО-0"] = "ОУ";
+		}
 		if (_flag2)
+		{
 			addDefaultAbonent(CHANNEL_2);
+			status["МКО/МКО-1"] = "ОУ";
+		}
 		//addDefaultAbonent(CHANNEL_2);
 
 		status.clear();

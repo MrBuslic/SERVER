@@ -587,6 +587,8 @@ bool CBKModuleDevice::VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM))
 		if (mask & VMs[i])
 			controlMask |= (1 << (*func)(VMs[i]));
 	}
+	if (controlMask != 0)
+		controlMask |= (1 << (*func)(VM_Fake));
 
 	return power_mfsk()->PulseChannels(controlMask, ControlDelay);
 }

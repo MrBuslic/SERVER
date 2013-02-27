@@ -39,11 +39,13 @@ enum eTelemetryChan  //
 */
 enum eControlChan	// 
 {
+	controlOnCommon = 15,
 	controlOnVM0 = 17,
 	controlOnVM1 = 18,
 	controlOnVM2 = 19,
 	controlOnVM3 = 20,
 
+	controlOffCommon = 16,
 	controlOffVM0 = 21,
 	controlOffVM1 = 22,
 	controlOffVM2 = 23,
@@ -144,10 +146,14 @@ class CBKModuleDevice : public HWDevice
 		};
 		static eControlChan ControlOnChan(eCBK_VM vm)
 		{
+			if (vm == VM_Fake)
+				return controlOnCommon;
 			return ControlOnChans[VmToArrayIdx(vm)];
 		};
 		static eControlChan ControlOffChan(eCBK_VM vm)
 		{
+			if (vm == VM_Fake)
+				return controlOffCommon;
 			return ControlOffChans[VmToArrayIdx(vm)];
 		};
 		static eControlChan ControlHoldChan(eCBK_VM vm)

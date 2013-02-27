@@ -258,7 +258,7 @@ class BKOI_Sender : public QThread
 	Q_OBJECT
 public:
 	BKOI_Sender(MBKOIModuleDevice* pParent)
-		: stopRequest(false), parent(pParent) {};
+		: stopRequest(false), parent(pParent), cycleCount(0) {};
 
 /*!
  * \brief
@@ -288,6 +288,7 @@ public:
 private:
 	MBKOIModuleDevice* parent;
 	bool stopRequest;
+	unsigned int cycleCount;
 };
 
 SINGLETON_DEF(MBKOIModule);
