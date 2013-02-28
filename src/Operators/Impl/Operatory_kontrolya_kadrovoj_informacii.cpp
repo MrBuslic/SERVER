@@ -143,12 +143,16 @@ int MApplication::PRINYAT_VCH_impl(int N)
 int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 {
 	int res = SUCCESS;
+	int must_miss = 0;
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
 
 	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
 		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+
+	if(cur_mode == "ПИ15")
+		must_miss = 800; //минус 800 строк в режиме ПИ15 для СП
 
 	int frame_count = mkprm_dev->getReceiveFramesCount();
 	if(frame_count < N)
@@ -166,21 +170,22 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 	int five_errors_byte = 0;
 		
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
+
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 	for(int i = 0, end = N - 1; i < end; ++i)
-		for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
-			for(int k = par_rez[4]; k < par_rez[4] + par_rez[5]; ++k)
+		for(int j = par_rez[2]; j < par_rez[2] + par_rez[3] - must_miss; ++j)
+			for(int k = 0; k < par_rez[5]; ++k)
 			{
 
-				std::bitset<8> et = (k % 2) ? ETALON1[(k - 1) % 32].toInt() & 0xFF : ETALON1[(k - 1) % 32].toInt() >> 8;
-				std::bitset<8> val = receive_frames[i][j - 1][k - 1];
-				int tmp = (et ^= val).count();
+				std::bitset<8> et = (k % 2) ? ETALON1[(k/ 2) % 32].toInt() & 0xFF : ETALON1[(k / 2) % 32].toInt() >> 8;
+				std::bitset<8> val = receive_frames[i][j - 1][k + par_rez[4] - 1];
+				int tmp = (et ^ val).count();
 				if(tmp)
 				{
 					cur_CHBN += tmp;
 					if(five_errors_byte++ < 5)
 						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
-							.arg(i+1).arg(j).arg(k).arg(val.to_ulong() , 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0'))
+							.arg(i+1).arg(j).arg(k + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0'))
 						);
 				}
 			}
