@@ -381,8 +381,15 @@ bool TEST1003Module::selfTest(const QString& device)
 void TEST1003Module::RenewDevices()
 {
 	#ifdef SECOND_SERVER
+	try
+	{
 		AddDevice<TEST1003ModuleDevice>("ТЕСТ-1003", 
 			SettingsManager("Cometa", "СПО МКПА для БКУПИ").
 				GetString("t1003_addr", "192.168.1.123:59876").toLocal8Bit().data());
+	}
+	catch (std::exception& err)
+	{
+		SErrorLog::Instance().writeln(QString(err.what()));
+	}
 	#endif
 }

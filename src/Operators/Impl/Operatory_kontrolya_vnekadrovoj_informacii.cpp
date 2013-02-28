@@ -1031,22 +1031,22 @@ int MApplication::check_arr(QList<int> arr)
 int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 {
 	//был бы физический смысл - сделал бы enum. а так....
-	static QList<int> first_arr = QList<int>() << 59 << 67 << 65 << 69 << 68 << 60 << 66 << 64 << 62 << 63 << 61 << 10;
-	static QList<int> second_arr = QList<int>() << 61 << 63 << 62 << 64 << 66 << 60 << 68 << 69 << 65 << 67 << 59 << 9;
+	static QList<int> first_arr = QList<int>() << 61 << 63 << 62 << 66 << 64 << 60 << 69 << 68 << 67 << 65 << 59 << 10;
+	static QList<int> second_arr = QList<int>() << 59 << 65 << 67 << 68 << 69 << 60 << 64 << 66 << 62 << 63 << 61 << 9;
 	static QMap<int, QString> msg_map;
 	msg_map.insert(0, "ЕК51, РХ125");
-	msg_map.insert(1, "ЕК42, РХ7");
-	msg_map.insert(2, "ЕК43, РХ5");
-	msg_map.insert(3, "ЕК67, РХ101");
-	msg_map.insert(4, "ЕК66, РХ128");
-	msg_map.insert(5, "ЕК44, РХ120");
+	msg_map.insert(1, "27В некомм, РХ3");
+	msg_map.insert(2, "ЕК54, РХ6");
+	msg_map.insert(3, "ЕК46, РХ124");
+	msg_map.insert(4, "ЕК47, РХ126");
+	msg_map.insert(5, "ЕП48, РХ127");
 	msg_map.insert(6, "27В комм, РХ102");
-	msg_map.insert(7, "ЕК47, РХ126");
-	msg_map.insert(8, "ЕК48, РХ127");
-	msg_map.insert(9, "ЕК54, РХ6");
-	msg_map.insert(10, "ЕК46, РХ124");
-	msg_map.insert(11, "27В некомм, РХ102");
-	
+	msg_map.insert(7, "ЕК64, РХ128");
+	msg_map.insert(8, "ЕК44, РХ120");
+	msg_map.insert(9, "ЕК67, РХ101");
+	msg_map.insert(10, "ЕК43, РХ5");
+	msg_map.insert(11, "ЕК42, РХ7");
+		
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
