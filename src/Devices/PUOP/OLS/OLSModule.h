@@ -15,6 +15,14 @@ enum OLS_PARTS
 	GENERATOR = 2
 };
 
+enum MODES
+{
+	NONE,
+	KPRD,
+	KPRM,
+	GSCH
+};
+
 /**
 *	\class OLS_Err
 *	\brief Класс описывающий ошибки ОЛС
@@ -236,6 +244,10 @@ private:
 	void wait_received(int count);
 	///Общая маска каналов
 	VERY_LONG mask;
+	///Частота выдачи
+	float freq;
+	///Текущий режим работы
+	MODES mode;
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  

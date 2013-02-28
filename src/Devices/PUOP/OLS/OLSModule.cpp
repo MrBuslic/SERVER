@@ -78,6 +78,23 @@ bool OLSModule::selfTest(const QString& device)
 		unols_error_message((**this)->handler, stat, codec->toUnicode(tmp_str).toLocal8Bit().data());
 		throw OLS_Err(tmp_str, stat);
 	}
+
+	switch ((**this)->mode)
+	{
+	case MODES::KPRD:
+		{
+			(**this)->kprd_init((**this)->freq);
+		}
+	case MODES::KPRM:
+		{
+			(**this)->kprm_init((**this)->freq);
+		}
+	case MODES::GSCH:
+		{
+			(**this)->gsch_init();
+		}
+	};
+
 	/*
 	char* tmp_str = new char[256];
 	unols_error_message((**this)->handler, stat, tmp_str);
@@ -190,12 +207,14 @@ void OLSModuleDevice::set_channel(int _chan, int _value)
 void OLSModuleDevice::kprm_init(float _freq)
 {
 	kprd_init(_freq);
+	mode = KPRM;
 }
 
 void OLSModuleDevice::kprd_init(float _freq)
 {
 	int stat;
-
+	freq = _freq;
+	mode = KPRD;
 	set_ols_freq(_freq);
 
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
@@ -245,7 +264,7 @@ void OLSModuleDevice::kprd_init(float _freq)
 }
 void OLSModuleDevice::gsch_init()
 {
-
+	mode = GSCH;
 	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((5*1e-6/*200кГц*/)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN); //регистрация внешний фронт авто ...
 	throw_error(stat);
 
@@ -416,7 +435,7 @@ void Chan_group::set_channels_mask(VERY_LONG chans, int n)
 {
 	chan_data[n] = chans;
 }
-OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice()
+OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(), mode(NONE)
 {
 	int stat = unols_init(_addr, 1, 1, &handler);
 	if(stat)
