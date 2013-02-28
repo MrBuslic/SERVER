@@ -84,6 +84,7 @@ private:
 	char* sockbuf;
 	int cmd_code;
 
+	bool secured;
 	void checkCS();
 
 	void CmdToSockbuf(short CmdID, short CmdLen);	// запись в буфер сокета команды, отсылаемой в БУ КПА. (длинакоманды(2)-команда(х)-КСкоманды(1))

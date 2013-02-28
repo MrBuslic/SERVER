@@ -6,7 +6,7 @@
 #include <math.h>
 
 MBK07Appl::MBK07Appl(QObject *parent)
-: QObject(parent), file_seed(0)
+: QObject(parent), file_seed(0), secured(false)
 {
 	this->QObject::setObjectName("Сервер КПА МБК07");
 	sockbuf = new char[568];
@@ -56,14 +56,6 @@ bool MBK07Appl::connect_kpa()
 		if (!_ag_sock.waitForConnected(5000))
 			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
 		Sleep(200);
-		_ag_sock.write(":SYST:SEC:DISP OFF\r\n");
-		if (!_ag_sock.waitForBytesWritten(2000))
-			throw std::exception(QString("Команда на выключение дисплея не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
-
-		Sleep(200);
-		set_lit(2.53);
-
-		Sleep(200);
 		_ag_sock.write(":OUTP ON\r\n");
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на включение RF выхода не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
@@ -81,7 +73,16 @@ bool MBK07Appl::set_lit(double n)
 {
 	try
 	{
-	
+		if (!secured)
+		{
+			secured = true;
+			_ag_sock.write(":SYST:SEC:DISP OFF\r\n");
+			if (!_ag_sock.waitForBytesWritten(2000))
+				throw std::exception(QString("Команда на выключение дисплея не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
+		}
+
+		Sleep(200);
+
 		stop_bert();
 
 		_ag_sock.write(QString("FREQ %1 GHz\r\n").arg(n).toLatin1());
