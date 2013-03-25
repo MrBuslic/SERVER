@@ -730,6 +730,7 @@ public slots:
 	/////////////////операторы управления питанием бкупи//////////////////
 
 	int VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30);
+	//int IZMERENIE_NAPRYAZHENIYA_IBP(double& NAPRYAZHENIE);
 	int OTKL_IBP();
 	int PODAT_BS_BKUPI(QVariantList SH1);
 	int SNYAT_BS_BKUPI(QVariantList SH1);
@@ -875,6 +876,7 @@ signals:
 	void NPKError(int code);
 private:
 	///переменная для хранения общего результата тестирования
+	QList<int> oks_on_npk;
 	bool all_tested;
 	QString lit_disc_name;
 	typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
@@ -924,6 +926,7 @@ private:
 	bool is_working;
 	int NPK;
 	int NPK_power;
+	QVariantList startCurrents;
 	//QSettings m_config;
 #ifdef SECOND_SERVER
 #include "common.h"

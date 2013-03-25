@@ -61,7 +61,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(ZAPROS0_SUC,       QTextCodec::codecForName("UTF-8")->toUnicode("Контроль запрос0 успешно завершен"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
-OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1)
+OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true)
 {
 	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
@@ -79,7 +79,7 @@ OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, N
 	directives["VKL_MBK04"]		= DIRECTIVE_PAIR(VKL_MBK04,	   30000);
 	directives["VKL_BECH"]		= DIRECTIVE_PAIR(VKL_BECH,	   10000);
 	directives["VKL_14P733"]	= DIRECTIVE_PAIR(VKL_14P733,   120000);
-	directives["VKL_MBK07"]		= DIRECTIVE_PAIR(VKL_MBK07,	   30000);
+	directives["VKL_MBK07"]		= DIRECTIVE_PAIR(VKL_MBK07,	   120000);
 	directives["VKL_LKA05"]		= DIRECTIVE_PAIR(VKL_LKA05,    30000);
 	directives["VKL_ASN"]		= DIRECTIVE_PAIR(VKL_ASN,	   40000);
 	directives["VKL_AFS"]		= DIRECTIVE_PAIR(VKL_AFS,	   30000);
@@ -278,7 +278,7 @@ void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 template<typename F>
 void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 {
-	if(test_trans)
+	if(test_trans && under_control)
 	{
 		tmp_cwd = -1;
 		monitor.set_awaited_msg((int)(**this)->getSelectedChannel());//задать монитору ожидание по выбранному каналу и заданному адресу
@@ -307,12 +307,14 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 	}
 
 	int cwd = 0;
-	(**this)->set_os( monitor.retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
+	if(under_control)
+	{
+		(**this)->set_os( monitor.retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
 	
-	int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
-	if (rec_cwd != -1 && cwd !=  rec_cwd)
-		throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg(rec_cwd, 4, 16, QChar('0')).toLocal8Bit());
-
+		int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
+		if (rec_cwd != -1 && cwd !=  rec_cwd)
+			throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).").arg(cwd, 4, 16, QChar('0')).arg(rec_cwd, 4, 16, QChar('0')).toLocal8Bit());
+	}
 	(**this)->set_exchange_flag(true);
 
 	if(has_error)

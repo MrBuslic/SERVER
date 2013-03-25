@@ -173,11 +173,11 @@ int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 	//const int STEP_LIT = 0x28;      ///////
 	//const int REZH_DEV = 0x6EE;     ///////   1 - 2.53     1 = 0 - 0.2 - 0.1
 	/////////////////////////////////
-	const double ZERO_LIT = 2.83;
-	const double STEP_LIT = 0.2;
+	const double ZERO_LIT = 2.56;
+	const double STEP_LIT = 0.02;
 	double code_0 = ZERO_LIT - NOMER * STEP_LIT;// - REZHIM*REZH_DEV;
 	if ((NOMER == 1) || (NOMER == 8))
-		code_0 -= 0.1;//0x014;
+		code_0 -= 0.01;//0x014;
 /*	
 	if (REZHIM)
 	{

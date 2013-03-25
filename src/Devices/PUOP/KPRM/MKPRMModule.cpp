@@ -42,49 +42,28 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
-
-	QSettings settings(QCoreApplication::applicationDirPath() + "/mkprm_params.txt", QSettings::IniFormat);
-	QList<int> tmp_list;
-	settings.beginGroup("PARAM_REZ_DATA/PI15");
-	QStringList keys = settings.childKeys();
-	if(keys.count() == 26)
+	QString settings_f_name = QCoreApplication::applicationDirPath() + "/mkprm_params.txt";
+	typedef QPair<QString, QString> StrsPair;
+	QList<StrsPair> tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
+	if(updateDefaultMkprmParamsSettings(settings_f_name))
 	{
-		foreach(QString key, keys)
-			tmp_list.insert(key.toInt(), settings.value(key).toInt());
+		QSettings settings(settings_f_name, QSettings::IniFormat);
+		foreach(StrsPair tmp_mode_val, tmp_modes_list)
+		{
+			QList<int> tmp_list;
+			settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(tmp_mode_val.second));
+			QStringList keys = settings.childKeys();
+			if(keys.count() == 26)
+			{
+				foreach(QString key, keys)
+				tmp_list.insert(key.toInt(), settings.value(key).toInt());
 
-		params_mode_map.insert("ПИ15", tmp_list);
+				params_mode_map.insert(tmp_mode_val.first, tmp_list);
+			}
+			settings.endGroup();
+			register_data[tmp_mode_val.first] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/").arg(tmp_mode_val.second), settings);
+		}
 	}
-	settings.endGroup();
-	tmp_list.clear();
-	settings.beginGroup("PARAM_REZ_DATA/PI8");
-	keys = settings.childKeys();
-	if(keys.count() == 26)
-	{
-		foreach(QString key, keys)
-			tmp_list.insert(key.toInt(), settings.value(key).toInt());
-			
-		params_mode_map.insert("ПИ8", tmp_list);
-		params_mode_map.insert("ПИ8_БРТК", tmp_list);
-	}
-	settings.endGroup();
-
-	tmp_list.clear();
-	settings.beginGroup("PARAM_REZ_DATA/VTF");
-	keys = settings.childKeys();
-	if(keys.count() == 26)
-	{
-		foreach(QString key, keys)
-			tmp_list.insert(key.toInt(), settings.value(key).toInt());
-			
-		params_mode_map.insert("ВТФ", tmp_list);
-	}
-	settings.endGroup();
-
-    register_data["ПИ15"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI15", settings);
-    register_data["ПИ8"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8", settings);
-    register_data["ПИ8_БРТК"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/PI8_BRTK", settings);
-    register_data["ВТФ"] = getParamFromSettingsFile("KEY_VALUES_INTO_REGISTERS/VTF", settings);
-	
 	init();
 }
 
@@ -462,4 +441,74 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 	else
 		if(val != 0)
 			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1 в кадре %2 в строке %3").arg(val).arg(frame).arg(str);
+}
+
+bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
+{
+	QMap<QString, QList<int> > default_params_map;
+	default_params_map.insert("ПИ15", QList<int>()
+		<< 3136 << 2396 << 2	<< 3134 << 69	<< 2324	<< 2	<< 3135	<< 5  << 64
+		<< 1	<< 3135	<< 3	<< 2393	<< 1	<< 3135	<< 2394	<< 1	<< 71 << 128
+		<< 1	<< 3135	<< 4	<< 1	<< 0x40	<< 0x10);
+	default_params_map.insert("ВТФ", QList<int>()
+		<< 16	<< 592	<< 2	<< 4	<< 68	<< 565	<< 2	<< 14	<< 5  << 584 
+		<< 1	<< 15	<< 3	<< 589  << 1	<< 15	<< 590	<< 1	<< 71 << 128
+		<< 1	<< 1	<< 263	<< 32	<< 0x97 << 0xEA);
+	default_params_map.insert("ПИ8", QList<int>()
+		<< 6	<< 636  << 2	<< 4	<< 68	<< 565  << 2	<< 4	<< 4  << 64 
+		<< 1	<< 5	<< 3	<< 633	<< 1	<< 5	<< 634	<< 1	<< 71 << 128 
+		<< 1	<< 1	<< 263	<< 32	<< 0x1A << 0xAD);
+	default_params_map.insert("ПИ8_БРТК", default_params_map["ПИ8"]);
+	bool settings_file_exists = QFile::exists(fileName);
+	QSettings settings(fileName, QSettings::IniFormat);
+	if(settings_file_exists)
+		params_mode_map = default_params_map;
+	
+
+	for(QMap<QString, QList<int> >::const_iterator itr(default_params_map.begin()), end(default_params_map.end()); itr != end; ++itr)
+	{
+		settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(itr.key()));
+		QList<int> tmp_list = itr.value();
+		if(settings.childKeys().count() < 26)
+		{
+			for (int i = 0; i < tmp_list.size(); ++i) 
+				 if(!settings.contains(QString::number(i)))
+					settings.setValue(QString::number(i), tmp_list[i]);
+		}
+		settings.endGroup();
+	}
+	
+    MKPRMModuleDevice::MAP_KPRM_PARAMS  default_register_data;
+    //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
+    default_register_data["ПИ15"] =     ParamStruct(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x00FC, 480, 3, 3);
+	default_register_data["ПИ8"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
+    default_register_data["ПИ8_БРТК"] = ParamStruct(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
+    default_register_data["ВТФ"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x0021, 0x086E, 360, 2, 2);
+	if(settings_file_exists)
+		register_data = default_register_data;
+
+	for(QMap<QString, ParamStruct>::const_iterator itr(default_register_data.begin()), end(default_register_data.end()); itr != end; ++itr)
+	{
+		settings.beginGroup(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(itr.key()));
+		ParamStruct param_struct = itr.value();
+		if(!settings.contains("inputs"))
+			settings.setValue("inputs", param_struct.inputs);
+		if(!settings.contains("mask_len"))
+			settings.setValue("mask_len", param_struct.mask_len);
+		if(!settings.contains("feedback"))
+			settings.setValue("feedback", param_struct.feedback);
+		if(!settings.contains("inv_state"))
+			settings.setValue("inv_state", param_struct.inv_state);
+		if(!settings.contains("sync_state"))
+			settings.setValue("sync_state", param_struct.sync_state);
+		if(!settings.contains("sync_lvl"))
+			settings.setValue("sync_lvl", param_struct.sync_lvl);
+		if(!settings.contains("adjust_lvl_start"))
+			settings.setValue("adjust_lvl_start", param_struct.adjust_lvl_start);
+		if(!settings.contains("adjust_lvl_str"))
+			settings.setValue("adjust_lvl_str", param_struct.adjust_lvl_str);
+
+		settings.endGroup();
+	}
+	return settings_file_exists;
 }

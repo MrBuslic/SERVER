@@ -36,7 +36,7 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 		memcpy(server->TxMsg()->data+4, &foi_addr, 4);
 		memcpy(server->TxMsg()->data+8, &mfsk_addr, 4);
 		memcpy(server->TxMsg()->data+0xc, &mfsk_z_addr, 4);
-		memcpy(server->TxMsg()->data+0xf, &mds_addr, 4);
+		memcpy(server->TxMsg()->data+0x10, &mds_addr, 4);
 		server->PostData();
 		return eHandshake;
 	}
@@ -796,11 +796,11 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		mem_server.pko_addr  = QString(rs422->get_rsrc_addr())\
             .split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
 		mem_server.mfsk_addr = (QString(power_mfsk()->get_rsrc_addr())\
-            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | (power_mfsk()->get_slot()<<16);
 		mem_server.mfsk_z_addr = (QString(hold_mfsk()->get_rsrc_addr())\
-            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMFSKModule::Instance())->get_slot()<<16);
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | (hold_mfsk()->get_slot()<<16);
 		mem_server.mds_addr  = (QString(mds()->get_rsrc_addr())\
-            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | ((*SMDSModule::Instance())->get_slot()<<16);
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | (mds()->get_slot()<<16);
 
 		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5")\
             .arg(mem_server.foi_addr, 0, 16)\

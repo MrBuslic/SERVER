@@ -181,8 +181,8 @@ void MN3ModuleDevice::get_currents(QVariantList& currents)
 				wrong_count++;
 				continue;
 			}
-			if (received_data[i*frame_width+j] > currents.at(j).toDouble())
-				currents[j] = received_data[i*frame_width+j];
+			if ( (received_data[i*frame_width+j]*100) > currents.at(j).toDouble())
+				currents[j] = received_data[i*frame_width+j] * 100;
 		}
 		if (i < 100)
 			SErrorLog::Instance().write("\n");

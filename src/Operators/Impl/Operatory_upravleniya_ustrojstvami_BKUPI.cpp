@@ -253,14 +253,17 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 	switch (modeCode)
 	{
 		case 1:
-		if (SUCCESS != VYDAT_TPO_SP("ПИ15-06", QVariantList()))
+		  if (SUCCESS != VYDAT_TPO_SP("ПИ15-06", QVariantList()))
 			LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ15 в УПИ 14Р733", LOGIC_ERROR);
+		  break;
 		case 2: 
-		if (SUCCESS != VYDAT_TPO_SP("ПИ8-06", QVariantList()))
+		  if (SUCCESS != VYDAT_TPO_SP("ПИ8-06", QVariantList()))
 			LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ8 в УПИ 14Р733", LOGIC_ERROR);
+		  break;
 		case 4: 
-		if (SUCCESS != VYDAT_TPO_SP("ВТФ8-06", QVariantList()))
+		  if (SUCCESS != VYDAT_TPO_SP("ВТФ8-06", QVariantList()))
 			LOG_AND_RETURN("Ошибка выдачи команды на установку ВТФ в УПИ 14Р733", LOGIC_ERROR);
+		  break;
 	}
     Sleep(5000);
 

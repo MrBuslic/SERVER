@@ -1,6 +1,6 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
-#include "OKNPKListener.hpp"
+#include "Listeners/OKNPKListener.hpp"
 
 void Mko_Monitor::run()
 {
@@ -90,7 +90,7 @@ void Mko_Monitor::addOKsWatchers(const QVariantList& oks)
 	//Если нет создать обработчики
 	if(rec == listeners.end())
 	{
-		listeners.push_back(std::shared_ptr<MonitorListener>(new OKNPKReciever()));
+		listeners.push_back(std::shared_ptr<MonitorListener>(new NPKDataReciever()));
 		rec = listeners.begin() + listeners.size() - 1; 
 	}
 
@@ -102,7 +102,7 @@ void Mko_Monitor::addOKsWatchers(const QVariantList& oks)
 		
 	//Если нет создать обработчики
 	if(ver == listeners.end())
-		listeners.push_back(std::shared_ptr<MonitorListener>(new OKNPKVerifyer(oks, dynamic_cast<OKNPKReciever*>((*rec).get()))));
+		listeners.push_back(std::shared_ptr<MonitorListener>(new OKNPKVerifyer(oks, dynamic_cast<NPKDataReciever*>((*rec).get()))));
 }
 
 void Mko_Monitor::resetOKsWatchers()

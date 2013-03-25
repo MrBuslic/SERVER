@@ -249,6 +249,7 @@ public:
 	*/	
 	void setFrameWaitTime(int frameTime);
 private:
+	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
 	unsigned int cur_str_num;
 	///Флаг прекращения операции чтения данных

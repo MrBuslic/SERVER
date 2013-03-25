@@ -190,7 +190,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 				}
 			}
 	if(cur_CHBN > CHBN)
-		throw std::logic_error("Превышено допустимое ЧБН.");
+		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)").arg(cur_CHBN).arg(CHBN).toStdString().c_str());
 
 	return res;
 }
@@ -607,7 +607,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				if(CHST == M)
 					stop_cycles = true;
 			}
-		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");	
+		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error(QString("Число бит несравнения превышает заданное (%1 вместо %2)").arg(CHBNT).arg(CHBN).toStdString().c_str());	
 	}
 	if(cur_mode == "ВТФ")
 	{
@@ -664,7 +664,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 						stop_cycles = true;
 				}
 		
-		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error("Число бит несравнения превышает заданное");
+		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error(QString("Число бит несравнения превышает заданное (%1 вместо %2)").arg(CHBNT).arg(CHBN).toStdString().c_str());	
 		if(CHST < M)
 			throw std::logic_error("Число сообщений в принятой информации менее заданного");
 	}
@@ -747,6 +747,24 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 
 		if(CHBNS > CHBN)
 			throw  std::logic_error(QString("Превышено допустимое число бит несравнения: %1 вместо %2.").arg(CHBNS).arg(CHBN).toLocal8Bit());
+	}
+	if(cur_mode == "НУЛЬ_ВТФ")
+	{
+		unsigned int CHBNT = 0, index_byte = 0;
+		for(int i = N - 1; i < receive; ++i)
+			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; j < end; ++j)
+				for(int k = 0; k < 8; ++k)
+				{
+					index_byte = par_rez[8] + 2 + k * 74;
+					for(int m = 0; m < 64; ++m)
+					{
+						unsigned short et = etalons[m];
+						CHBNT += std::bitset<8>(receive_frames[i][j][index_byte - 1 + m] ^ et).count();
+					}
+					++CHST;
+				}
+		
+		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error(QString("Число бит несравнения превышает заданное (%1 вместо %2)").arg(CHBNT).arg(CHBN).toStdString().c_str());	
 	}
 	if(CHST < M)
 		throw std::logic_error(QString("Число сообщений в принятой информации менее заданного: %1 вместо %2.").arg(CHST).arg(M).toLocal8Bit());

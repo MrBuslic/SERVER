@@ -38,7 +38,18 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 		throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
 
 	return SUCCESS;
-}/**
+}
+
+//int MApplication::IZMERENIE_NAPRYAZHENIYA_IBP_impl(double& NAPRYAZHENIE)
+//{
+//	PSModule& ps = getModuleReference<PSModule>();
+//	ps.switchDevice("ИП Sorensen XTR 40-21");
+//	NAPRYAZHENIE = ps.PS_GET_VOLT();
+//	return SUCCESS;
+//}
+
+
+/**
  * \brief Оператор отключения ИБП
 
  *
@@ -166,12 +177,11 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 			QApplication::processEvents();
 		}
 		(*tmp_mn3)->stop_measuring();
-		QVariantList currents;
-		(*tmp_mn3)->get_currents(currents);
+		(*tmp_mn3)->get_currents(startCurrents);
 		changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
 		kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
 
-		toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(currents.at(0).toDouble()*100).arg(currents.at(1).toDouble()*100).arg(currents.at(2).toDouble()*100));
+		toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(startCurrents.at(0).toDouble()).arg(startCurrents.at(1).toDouble()).arg(startCurrents.at(2).toDouble()));
 
 		//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
 		//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
@@ -261,9 +271,9 @@ int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI)
 	(*is4_handler)->prepare_for_r_is();
 
 	toProtocol("Ожидание 5 минут");
-	QTime before_time = QTime::currentTime();
 	int wait_time = (5*60*1000)/*5 минут*/;
-	while(QTime::currentTime().msecsTo(before_time) < wait_time)
+	QTime end_time = QTime::currentTime().addMSecs(wait_time);
+	while(QTime::currentTime() < end_time)
 	{
 		QApplication::processEvents();
 		Sleep(200);

@@ -1086,7 +1086,7 @@ bool MApplication::check_map(styk_map& _map, int _ETALON)
 	int tmp_size = _map.count();
 	for (int i = 0; i< tmp_size; i++)
 	{
-		if ((_ETALON & i) != 0)
+		if ((_ETALON & (1 << i)) != 0)
 		{
 			(*vvk_handler)->switch_chan_on(SUM, _map[i].in1);
 			(*vvk_handler)->switch_chan_on(EI, _map[i].in2);
@@ -2590,17 +2590,25 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 
 	toProtocol(QString().sprintf("Относительное среднеквадратическое двухвыборочное отклонение частоты = %E", quadMean));
 	
+	bool okFlag = true;
+	
 	QString msg = "Среднее относительное отклонение частоты "; 
 	if (fabs(freqMean) >= double(DOP1 * 1E-10)) //  * 1000
-		LOG_AND_RETURN(msg + "НЕ НОРМА", LOGIC_ERROR)
+	{
+		okFlag = false;
+		toProtocol(msg + "НЕ НОРМА");
+	}
 	else
 		toProtocol(msg + "НОРМА");
 
 	msg = "Относительное среднеквадратическое двухвыборочное отклонение частоты ";
 	if (fabs(quadMean) >= double(DOP2 * 1E-11)) // * 100
-		LOG_AND_RETURN(msg + "НЕ НОРМА", LOGIC_ERROR)
+	{
+		okFlag = false;
+		toProtocol(msg + "НЕ НОРМА");
+	}
 	else
 		toProtocol(msg + "НОРМА");
 
-	return SUCCESS;
+	return okFlag ? SUCCESS : LOGIC_ERROR;
 }

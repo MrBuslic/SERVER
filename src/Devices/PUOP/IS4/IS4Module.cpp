@@ -113,7 +113,7 @@ void IS4ModuleDevice::prepare_for_r_is()
 	if(err)
 		format_message("модуль ИС4: Ошибка включения напряжения 0x%X (%s)", err);
 
-	if(!wait_ready())
+	if(!wait_ready(30))
 		throw std::exception("занят после включения напряжения");
 }
 

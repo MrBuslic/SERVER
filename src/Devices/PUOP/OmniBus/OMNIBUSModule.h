@@ -64,6 +64,21 @@ class OMNIBUSModule : public QObject, public Dereferencer<OMNIBUSModuleDevice>
 	///Тип списка директив ТТПО (имя директивы - параметры)
 	typedef QMap<QString, DIRECTIVE_PAIR> CBK_DIRECTIVE;
 
+public:
+	class RemoveMKOControl
+	{
+	public:
+		RemoveMKOControl(OMNIBUSModule& omni) : _omni(omni)
+		{
+			_omni.under_control = false;
+		}
+		~RemoveMKOControl()
+		{
+			_omni.under_control = true;
+		}
+	private:
+		OMNIBUSModule& _omni;
+	};
 private:
 	///Инициализация объекта
 	OMNIBUSModule();
@@ -136,6 +151,7 @@ private:
 	commonLib::MonAppl monitor;
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
+	bool under_control;
 public:
 	///Перечисление подадресов используемых для взаимодействия с ТТПО
 	enum PORTS

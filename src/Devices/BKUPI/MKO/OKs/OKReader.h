@@ -35,6 +35,8 @@ struct OKDATA
 };
 typedef boost::tuple<int/*адрес*/, int/*подадрес*/, int/*слова данных*/, OKDATA > OKDesc;
 typedef std::map<int/*номер*/, OKDesc> OKS;
+typedef std::map<int/*номер*/, int/*устройство*/> OK_Devs;
+typedef std::map<std::string, int> DEV_NAMES;
 typedef QVector<const OKDesc *> OKS_TABLE;
 
 class OKController
@@ -62,6 +64,8 @@ public:
 			throw std::exception(msg.toLocal8Bit());
 	}
 
+	static OK_Devs ok_devs;
+	static DEV_NAMES dev_names;
 private:
 	static OKS oks;
 };

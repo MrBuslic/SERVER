@@ -84,14 +84,17 @@ bool OLSModule::selfTest(const QString& device)
 	case MODES::KPRD:
 		{
 			(**this)->kprd_init((**this)->freq);
+			break;
 		}
 	case MODES::KPRM:
 		{
 			(**this)->kprm_init((**this)->freq);
+			break;
 		}
 	case MODES::GSCH:
 		{
 			(**this)->gsch_init();
+			break;
 		}
 	};
 
