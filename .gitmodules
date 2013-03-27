@@ -1,0 +1,3 @@
+[submodule "Stubs"]
+	path = Stubs
+	url = git@172.16.0.208:mkpa/devicestubs.git
