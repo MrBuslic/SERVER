@@ -40,13 +40,14 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 	return SUCCESS;
 }
 
-//int MApplication::IZMERENIE_NAPRYAZHENIYA_IBP_impl(double& NAPRYAZHENIE)
-//{
+int MApplication::IZMERENIE_NAPRYAZHENIYA_IBP_impl(double& NAPRYAZHENIE)
+{
 //	PSModule& ps = getModuleReference<PSModule>();
 //	ps.switchDevice("ИП Sorensen XTR 40-21");
 //	NAPRYAZHENIE = ps.PS_GET_VOLT();
 //	return SUCCESS;
-//}
+	return NOT_IMPLEMENTED;
+}
 
 
 /**

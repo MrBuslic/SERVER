@@ -14,7 +14,7 @@ set (Boost_USE_STATIC_LIBS ON)
 set (Boost_USE_MULTITHREADED ON)
 find_package (Boost 1.47.0 REQUIRED)
 
-include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBKTPO-VK/CBKFlash ${PROJECT_SOURCE_DIR}/LKALib/Include)
+include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash ${PROJECT_SOURCE_DIR}/LKALib/Include)
 
 #find_package (Qt4 COMPONENTS QtCore QtGui QAxServer qttest REQUIRED)
 #include (${QT_USE_FILE})
@@ -34,17 +34,17 @@ set_source_files_properties(${MKO_DIR}\\table.cpp ${MKO_DIR}\\kiak_table.cpp ${O
 														PROPERTIES GENERATED TRUE) 
 
 add_custom_target(	generated_files
-										COMMAND build.bat release
-										COMMAND copy ${SRC}\\Generator\\result\\cpp\\tables.cpp ${MKO_DIR}\\table.cpp /Y
-										COMMAND copy ${SRC}\\Generator\\result\\cpp\\kiak_table.cpp ${MKO_DIR}\\kiak_table.cpp /Y
+										COMMAND ..\\tzgenerator\\build2.bat release
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${MKO_DIR}\\table.cpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${MKO_DIR}\\kiak_table.cpp
 
-										COMMAND copy ${SRC}\\Generator\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp /Y
-										COMMAND xcopy ${SRC}\\Generator\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces /I /E /C /F /R /Y
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp
+										COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_BINARY_DIR}\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces
 
-										COMMAND copy ${SRC}\\Generator\\result\\cpp\\props.hpp ${Server_DIR}\\props.hpp /Y
-										COMMAND copy ${SRC}\\Generator\\result\\cpp\\application_props.hpp ${Server_DIR}\\application_props.hpp /Y
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Server_DIR}\\props.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Server_DIR}\\application_props.hpp
 
-										WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}\\Generator
+										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
 
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
@@ -58,7 +58,7 @@ add_subdirectory(ASN)
 add_subdirectory(MBK07)
 add_subdirectory(Server)
 #add_subdirectory(mbk02)
-add_subdirectory(CBKTPO-VK)
+add_subdirectory(CBK/CBK)
 add_subdirectory(LKALib)
 #add_subdirectory(tests)
 

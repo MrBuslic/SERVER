@@ -730,7 +730,7 @@ public slots:
 	/////////////////операторы управления питанием бкупи//////////////////
 
 	int VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30);
-	//int IZMERENIE_NAPRYAZHENIYA_IBP(double& NAPRYAZHENIE);
+	int IZMERENIE_NAPRYAZHENIYA_IBP(double& NAPRYAZHENIE);
 	int OTKL_IBP();
 	int PODAT_BS_BKUPI(QVariantList SH1);
 	int SNYAT_BS_BKUPI(QVariantList SH1);
