@@ -77,6 +77,7 @@ MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 {
 	if (server->RxMsg()->bFinal)
 	{
+		testSucceeded = server->RxMsg()->bSuccess;
 		SCBKSignalClass::Instance().emit_signal(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
 		return eFin;
 	}
@@ -167,6 +168,7 @@ bool MemShareClass::RunTests(const QString& testName)
 			throw CBK_Err(QString("Не удалось смонтировать диск S: (%1)").arg(GetLastError()).toLocal8Bit(), -1);
 	};
 
+	testSucceeded = false;
 	MemMapServer server;
 	server.Init();
 	server.TxMsg()->Clear();
@@ -204,7 +206,7 @@ bool MemShareClass::RunTests(const QString& testName)
 			throw CBK_Err("Ошибка протокола. Выход.", -1);
 	}
 	
-	return true;
+	return testSucceeded;
 }
 
 TPOVKModuleDevice::TPOVKModuleDevice(const QString& _addr)
@@ -821,14 +823,14 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		};
 
 		SMBASEModule::Instance().switchDevice(mds_base_name);
-		(*SMBASEModule::Instance())->init();
+		(*SMBASEModule::Instance())->init_mez();
 		SMBASEModule::Instance().switchDevice(power_mfsk_base_name);
 		if (mds_base_name != power_mfsk_base_name)
-			(*SMBASEModule::Instance())->init();
+			(*SMBASEModule::Instance())->init_mez();
 
 		SMBASEModule::Instance().switchDevice(hold_mfsk_base_name);
 		if ((mds_base_name != hold_mfsk_base_name) && (power_mfsk_base_name != hold_mfsk_base_name))
-			(*SMBASEModule::Instance())->init();
+			(*SMBASEModule::Instance())->init_mez();
 	}
 	catch (std::exception& err)
 	{

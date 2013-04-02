@@ -99,6 +99,7 @@ public:
 	unsigned int mds_addr;
 
 protected:
+	bool testSucceeded;
 	std::map<servstate, statecb> states;
 	servstate cbConnecting(MemMapServer* server) ;
 	servstate cbHandshake(MemMapServer* server)	;
