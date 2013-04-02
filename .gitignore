@@ -1,0 +1,10 @@
+ASN/ASN_Serv/common.*
+Server/MBK07.*
+Server/asn_server.*
+Server/application_props.*
+Server/common.*
+Server/props.hpp
+src/Devices/BKUPI/MKO/OKs/OKreader.cpp
+src/Devices/BKUPI/MKO/kiak_table.cpp
+src/Devices/BKUPI/MKO/table.cpp
+src/Operators/Interfaces/*

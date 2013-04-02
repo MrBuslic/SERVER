@@ -71,13 +71,9 @@ bool OLSModule::selfTest(const QString& device)
 	err_msg += ": протестирован успешно";
 
 	int stat = unols_reset((**this)->handler);
+
 	if (stat)
-	{
-		char tmp_str[256];
-		QTextCodec* codec = QTextCodec::codecForName("CP1251");
-		unols_error_message((**this)->handler, stat, codec->toUnicode(tmp_str).toLocal8Bit().data());
-		throw OLS_Err(tmp_str, stat);
-	}
+		(**this)->format_message("Ошибка сброса: ", stat);
 
 	switch ((**this)->mode)
 	{
