@@ -251,7 +251,7 @@ public:
 private:
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
-	unsigned int cur_str_num;
+	unsigned short cur_str_num;
 	///Флаг прекращения операции чтения данных
 	bool read_interrupt;
 	///Время ожидания даннных кадра

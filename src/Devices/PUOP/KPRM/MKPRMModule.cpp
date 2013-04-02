@@ -51,17 +51,17 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 		foreach(StrsPair tmp_mode_val, tmp_modes_list)
 		{
 			QList<int> tmp_list;
-			settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(tmp_mode_val.second));
+			settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(tmp_mode_val.first));
 			QStringList keys = settings.childKeys();
 			if(keys.count() == 26)
 			{
 				foreach(QString key, keys)
 				tmp_list.insert(key.toInt(), settings.value(key).toInt());
 
-				params_mode_map.insert(tmp_mode_val.first, tmp_list);
+				params_mode_map.insert(tmp_mode_val.second, tmp_list);
 			}
 			settings.endGroup();
-			register_data[tmp_mode_val.first] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/").arg(tmp_mode_val.second), settings);
+			register_data[tmp_mode_val.second] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(tmp_mode_val.first), settings);
 		}
 	}
 	init();
@@ -461,13 +461,18 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 	default_params_map.insert("ПИ8_БРТК", default_params_map["ПИ8"]);
 	bool settings_file_exists = QFile::exists(fileName);
 	QSettings settings(fileName, QSettings::IniFormat);
-	if(settings_file_exists)
+	if(!settings_file_exists)
 		params_mode_map = default_params_map;
 	
+	QMap<QString, QString> name_map;
+	name_map.insert("ПИ15", "PI15");
+	name_map.insert("ПИ8", "PI8");
+	name_map.insert("ПИ8_БРТК", "PI8_BRTK");
+	name_map.insert("ВТФ", "VTF");
 
 	for(QMap<QString, QList<int> >::const_iterator itr(default_params_map.begin()), end(default_params_map.end()); itr != end; ++itr)
 	{
-		settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(itr.key()));
+		settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(name_map.value(itr.key())));
 		QList<int> tmp_list = itr.value();
 		if(settings.childKeys().count() < 26)
 		{
@@ -483,13 +488,14 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
     default_register_data["ПИ15"] =     ParamStruct(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x00FC, 480, 3, 3);
 	default_register_data["ПИ8"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
     default_register_data["ПИ8_БРТК"] = ParamStruct(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
-    default_register_data["ВТФ"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x0021, 0x086E, 360, 2, 2);
-	if(settings_file_exists)
+    default_register_data["ВТФ"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x01AD, 0x086E, 360, 2, 2);
+	if(!settings_file_exists)
 		register_data = default_register_data;
 
 	for(QMap<QString, ParamStruct>::const_iterator itr(default_register_data.begin()), end(default_register_data.end()); itr != end; ++itr)
 	{
-		settings.beginGroup(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(itr.key()));
+
+		settings.beginGroup(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(name_map.value(itr.key())));
 		ParamStruct param_struct = itr.value();
 		if(!settings.contains("inputs"))
 			settings.setValue("inputs", param_struct.inputs);

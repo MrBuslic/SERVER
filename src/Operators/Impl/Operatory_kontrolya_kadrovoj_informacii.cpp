@@ -564,7 +564,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j) && !stop_cycles; ++j)
 			{
 				WORD first = (receive_frames[i][j][par_rez[8]-1] << 8) | receive_frames[i][j][par_rez[8]];
-				int start = par_rez[8]-1;
+				int start = par_rez[8] - 1;
 
 				if(!first)
 				{
@@ -595,7 +595,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				if(cbk_msg_count > 32)
 					throw std::logic_error("В 32-х пакетах сообщений ЦБК не найден номер буфера МБК04 в первом слове");
 
-				int m = 0;
+				int m = (start == par_rez[8] - 1)?0:4;
 				for(int k = start, end_k = par_rez[8] + 63; (k < end_k) && !stop_cycles; ++k)
 				{
 					std::bitset<8> et = etalons[m++];
@@ -633,7 +633,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					{
 						is_null = false;
 						start = 4;
-						if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
+						if((cbk_msg_count != 32) && cbk_msg_count && cur_buf_mbk04)
 							toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
 
 						if(cur_buf_mbk04 && cur_buf_mbk04 == first)
@@ -728,7 +728,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 								mbk04_msg_count = tmp_msg_count;
 							}
 						}
-						for(int m = !CHST ? 4 : 0; m < 64; ++m)
+						for(int m = !SCHPI ? 4 : 0; m < 64; ++m)
 						{
 							std::bitset<8> val = tmp_list[par_rez[8] - 1 + m];
 							std::bitset<8> et = etalons[m];
