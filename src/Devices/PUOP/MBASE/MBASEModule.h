@@ -38,6 +38,7 @@ public:
  */
 class MBASEModuleDevice : public HWDevice
 {
+	typedef QMap<QString, boost::shared_ptr<HWMezonine> > MEZONINE_POINTERS;
 public:
 	/*!
 	 * \brief
@@ -86,8 +87,8 @@ public:
 	 */
 	void deinit()
 	{
-		for (int i =0; i<mez_pointers.count(); i++)
-			mez_pointers.at(i)->deinit();
+		for (MEZONINE_POINTERS::iterator itr = mez_pointers.begin(); itr != mez_pointers.end(); itr++)
+			itr->get()->deinit();
 		unmbase_close(handler);
 	}	
 	/**
@@ -106,16 +107,16 @@ public:
 	void init_mez()
 	{
 		init();
-		for (int i =0; i<mez_pointers.count(); i++)
+		for (MEZONINE_POINTERS::iterator itr = mez_pointers.begin(); itr != mez_pointers.end(); itr++)
 		{
-			mez_pointers.at(i)->init();
-			mez_pointers.at(i)->set_host(handler, get_rsrc_addr());
+			itr->get()->init();
+			itr->get()->set_host(handler, get_rsrc_addr());
 		}
 	}
 	///Список мезонинов в носителе
 	QMap<int, QList<int> > mezonines;
 	///Список сеансов связи с мезонинами в носителе
-	QList<boost::shared_ptr<HWMezonine> > mez_pointers;
+	MEZONINE_POINTERS mez_pointers;
 private:
 	friend class MBASEModule;
 	///Максимальное число мезонинов в носителе
@@ -178,7 +179,8 @@ public:
 			for (QList<int>::Iterator itr = (**this)->mezonines[module.getModelCode()].begin(); itr!= (**this)->mezonines[module.getModelCode()].end(); itr++)
 			{
 				n_dev++;
-				(**this)->mez_pointers.push_back(boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr), (**this)->get_rsrc_addr())));
+				QString tmp_name = QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr);
+				(**this)->mez_pointers[tmp_name] = boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(tmp_name, (**this)->get_rsrc_addr()));
 				if (!(*module)->connected_to_host)
 				{
 					(*module)->set_slot(*itr);

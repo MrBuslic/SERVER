@@ -821,14 +821,14 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		};
 
 		SMBASEModule::Instance().switchDevice(mds_base_name);
-		(*SMBASEModule::Instance())->init();
+		(*SMBASEModule::Instance())->init_mez();
 		SMBASEModule::Instance().switchDevice(power_mfsk_base_name);
 		if (mds_base_name != power_mfsk_base_name)
-			(*SMBASEModule::Instance())->init();
+			(*SMBASEModule::Instance())->init_mez();
 
 		SMBASEModule::Instance().switchDevice(hold_mfsk_base_name);
 		if ((mds_base_name != hold_mfsk_base_name) && (power_mfsk_base_name != hold_mfsk_base_name))
-			(*SMBASEModule::Instance())->init();
+			(*SMBASEModule::Instance())->init_mez();
 	}
 	catch (std::exception& err)
 	{
