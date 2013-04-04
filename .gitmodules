@@ -1,6 +1,6 @@
 [submodule "Stubs"]
 	path = Stubs
-	url = git@172.16.0.208:mkpa/devicestubs.git
+	url = git@10.44.4.1:mkpa/devicestubs.git
 [submodule "CBK"]
 	path = CBK
-	url = git@172.16.0.208:mkpa/cbk_stuff.git
+	url = git@10.44.4.1:mkpa/cbk_stuff.git
