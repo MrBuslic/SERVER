@@ -247,6 +247,11 @@ void CBKModuleDevice::newLog(LPCSTR logStr)
 	SCBKModule::Instance().testEmit(codec->toUnicode(logStr));
 }
 
+CPko* CBKModuleDevice::pkoIf = NULL;
+CRom* CBKModuleDevice::rom = NULL;
+bool CBKModuleDevice::was_init = false;
+QString CBKModuleDevice::pkoIfAddr = "";
+
 void CBKModule::testEmit(const QString& msg)
 {
 	SCBKSignalClass::Instance().emit_signal(msg);
@@ -432,22 +437,37 @@ int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
  * Указатель на экземпляр RS422ModuleDevice
  * 
  */
-void CBKModuleDevice::initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422)
+void CBKModuleDevice::initPKO()
 {
-	if(!pkoIf)
-		pkoIf = GetPkoInstance((LogProc)newLog, true);
-	if(!rom)
-		rom = GetRomInstance((LogProc)newLog);
 	if(!was_init)
+	{
+		pkoIf = GetPkoInstance((LogProc)newLog, true);
+		rom = GetRomInstance((LogProc)newLog);
+
+		pkoIf->InitPko(pkoIfAddr.toStdString().c_str());
 		was_init = true;
+	}
 	else
+	{
+		OutputDebugString(L"CBKModuleDevice::initPKO(): was_init==true!");
+	}
+}
+
+void CBKModuleDevice::deinitPKO()
+{
+	if (was_init)
 	{
 		pkoIf->DeInit();
 		FreePkoInstance(pkoIf);
-		pkoIf = GetPkoInstance((LogProc)newLog);
+		FreeRomInstance(rom);
+		rom = NULL;
+		pkoIf = NULL;
+		was_init = false;
 	}
-		
-	pkoIf->InitPko(_rs422->get_rsrc_addr());
+	else
+	{
+		OutputDebugString(L"CBKModuleDevice::deinitPKO(): was_init==false!");
+	}
 }
 
 /*!
@@ -457,19 +477,7 @@ void CBKModuleDevice::initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422)
  */
 CBKModuleDevice::~CBKModuleDevice() 
 {
-	if(was_init)
-		if(pkoIf)
-			pkoIf->DeInit();
-	if(rom)
-	{
-		FreeRomInstance(rom);
-		rom = NULL;
-	}
-	if(pkoIf)
-	{
-		FreePkoInstance(pkoIf);
-		pkoIf = NULL;
-	}
+	deinitPKO();
 }
 
 /*!
@@ -665,7 +673,10 @@ HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 	switchDevice("ТПО ВК");
 	(**this)->set_Adr(dev_name, _dev);
 	if(!dev_name.compare("RS-422"))
-		(**this)->initPKO(boost::shared_dynamic_cast<RS422ModuleDevice>(_dev));
+	{
+		(**this)->pkoIfAddr = _dev->get_rsrc_addr();
+		(**this)->initPKO();
+	}
 	return *this;
 }
 
@@ -689,27 +700,7 @@ bool CBKModule::selfTest(const QString& device)
 		return false;
 
 	return (**this)->selfTest(err_msg);
-	//USHORT cmpresult = (**this)->CompareTPP();
-	//err_msg = device;
-	//if(cmpresult)
-	//{
-	//	if (cmpresult == -1)
-	//		err_msg += ": ошибка тестирования";
-	//	else
-	//		err_msg += (boost::format(": образ ТППО не соответствует эталону на машинах %s (0x%X)") \
-	//			% MaskToQString(cmpresult).toStdString() 
-	//			% cmpresult
-	//		).str().c_str();
-	//	return false;
-	//}
-
-	//err_msg += ": протестирован успешно";
-	//return true;
 }
-
-CPko* CBKModuleDevice::pkoIf = NULL;
-CRom* CBKModuleDevice::rom = NULL;
-bool CBKModuleDevice::was_init = false;
 
 /*!
  * \brief
@@ -784,6 +775,8 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		if ((mds_base_name != hold_mfsk_base_name)&& (power_mfsk_base_name != hold_mfsk_base_name))
 			(*SMBASEModule::Instance())->deinit();
 
+		deinitPKO();
+		rs422->deinit();
 
 		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->get_rsrc_addr()));
 		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5")\
@@ -821,6 +814,9 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 			err_msg = "ТПО ВК ЦБК: протестирован успешно";
 			res = true;
 		};
+
+		rs422->init();
+		initPKO();
 
 		SMBASEModule::Instance().switchDevice(mds_base_name);
 		(*SMBASEModule::Instance())->init_mez();
