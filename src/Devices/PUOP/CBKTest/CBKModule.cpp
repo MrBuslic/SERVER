@@ -439,35 +439,34 @@ int CBKModuleDevice::WriteTPP(int vmnumber, QString romname)
  */
 void CBKModuleDevice::initPKO()
 {
-	if(!pkoIf)
-		pkoIf = GetPkoInstance((LogProc)newLog, true);
-	if(!rom)
-		rom = GetRomInstance((LogProc)newLog);
 	if(!was_init)
+	{
+		pkoIf = GetPkoInstance((LogProc)newLog, true);
+		rom = GetRomInstance((LogProc)newLog);
+
+		pkoIf->InitPko(pkoIfAddr.toStdString().c_str());
 		was_init = true;
+	}
 	else
 	{
-		pkoIf->DeInit();
-		FreePkoInstance(pkoIf);
-		pkoIf = GetPkoInstance((LogProc)newLog);
+		OutputDebugString(L"CBKModuleDevice::initPKO(): was_init==true!");
 	}
-		
-	pkoIf->InitPko(pkoIfAddr.toStdString().c_str()); //_rs422->get_rsrc_addr());
 }
 
 void CBKModuleDevice::deinitPKO()
 {
-	if(was_init && pkoIf)
-			pkoIf->DeInit();
-	if(rom)
+	if (was_init)
 	{
+		pkoIf->DeInit();
+		FreePkoInstance(pkoIf);
 		FreeRomInstance(rom);
 		rom = NULL;
-	}
-	if(pkoIf)
-	{
-		FreePkoInstance(pkoIf);
 		pkoIf = NULL;
+		was_init = false;
+	}
+	else
+	{
+		OutputDebugString(L"CBKModuleDevice::deinitPKO(): was_init==false!");
 	}
 }
 
