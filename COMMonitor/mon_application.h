@@ -53,12 +53,15 @@ signals:
 	 */
 	void toLogList(QVariantList message_list);
 	void NPKError(int code, QString msg);
+	void TpoDataError(QString msg);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
 public slots:
 	void addOKsWatch(QVariantList oks);
 	void resetOKsWatch();
+	void addTPOWatcher();
+	void resetTPOWatcher();
 	/**
 	*	\brief Запрос метки времени
 	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени

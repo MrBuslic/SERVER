@@ -12,6 +12,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
 		connect(&mko_monitor, SIGNAL(gotSmthng(QVariantList)),	this, SLOT	(gotSmthngSlot(QVariantList)));
 		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
+		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();
@@ -45,5 +46,30 @@ void MonAppl::resetOKsWatch()
 	catch(std::exception& err)
 	{
 		emit toLog(QString("Ошибка снятия с НПК ОК: %s").arg(err.what()));
+	}
+}
+
+void MonAppl::addTPOWatcher()
+{
+	try
+	{
+		//добавить обработчики
+		mko_monitor.addTPOWatcher();
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(QString("Ошибка установки наблюдения за сообщениями ТПО: %s").arg(err.what()));
+	}
+}
+
+void MonAppl::resetTPOWatcher()
+{
+	try
+	{
+		mko_monitor.resetTPOWatcher();
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(QString("Ошибка снятия наблюдения за сообщениями ТПО: %s").arg(err.what()));
 	}
 }

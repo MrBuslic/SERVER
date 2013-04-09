@@ -96,5 +96,19 @@ protected:
 private:
 	NPKDataReciever* _rec;
 };
+class TPOAnswerListener : public MonitorListener
+{
+	int Commit(const OMNI_msg& mko_msg, QString& msg)
+	{
+		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 4 || mko_msg.words[0].toInt() == 0x3)
+			return 0;
 
+		msg = "Прием незапланированных данных на 4м и 5м подадресах.";
+		return 2;
+	}
+	int getID() const
+	{
+		return 3;
+	}
+};
 #endif
