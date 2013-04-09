@@ -68,6 +68,18 @@ bool KPRDModule::set_kpi_freq(QString _freq)
 	(**this)->kpi.speed = _freq.toLocal8Bit().data();
 	return (**this)->set_input_freq(kpi_freq[_freq]*(1e-6f));
 }
+
+bool KPRDModule::make_schbk(const QString& com_chan_mnem)
+{
+	if ((com_chan_mnem == "ПК1") && (omnibusKPI->getSCHBKReceived()))
+	{
+		BYTE* tmp_arr = (BYTE*)(&schbk);
+		PrepareSCHBK((BYTE*)(&schbk));
+	}
+
+	return true;
+}
+
 bool KPRDModule::vch_sync(QString com_chan_mnem)
 {
 	omnibusKPI->clearMsgsKpi();
@@ -75,12 +87,19 @@ bool KPRDModule::vch_sync(QString com_chan_mnem)
 	(**this)->vch_sync(com_chan_mnem);
 
 	omnibusKPI->waitKPI();
-	if ((com_chan_mnem == "ПК1") && (omnibusKPI->getSCHBKReceived()))
-	{
-		BYTE* tmp_arr = (BYTE*)(&schbk);
-		PrepareSCHBK((BYTE*)(&schbk));
-	}
-	return true;
+	
+	return make_schbk(com_chan_mnem);
+}
+
+bool KPRDModule::vch_sync_without_KPI(QString com_chan_mnem)
+{
+	omnibusKPI->setNoWaitListener(3000);
+
+	(**this)->vch_sync(com_chan_mnem);
+
+	omnibusKPI->waitKPI();
+	
+	return make_schbk(com_chan_mnem);
 }
 
 bool KPRDModule::vch_autosync(QString com_chan_mnem, int k)

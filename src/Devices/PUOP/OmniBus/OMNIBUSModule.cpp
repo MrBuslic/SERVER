@@ -413,6 +413,16 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 		abonent->removeLastActiveListener(OMNIBUSModule::RESPONSE);
 		abonent->removeLastActiveListener(OMNIBUSModule::DYN_STOP);
 	}
+	else if(directives["PRERYV"].first == SKN_[0].toInt())
+	{
+		RemoveMKOControl mk(*this);
+
+		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever(), _timeout);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
+		
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
+	}
 	else
 	{
 		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
@@ -638,4 +648,12 @@ void OMNIBUSModule::WatchForOKs(const QVariantList& oks)
 void OMNIBUSModule::ResetOKsWatch()
 {
 	this->monitor.resetOKsWatch();
+}
+void OMNIBUSModule::WatchForTPO()
+{
+	this->monitor.addTPOWatcher();
+}
+void OMNIBUSModule::ResetTPOWatch()
+{
+	this->monitor.resetTPOWatcher();
 }

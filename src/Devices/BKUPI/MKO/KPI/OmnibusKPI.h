@@ -24,6 +24,7 @@ public:
 	 * \return true - если истекло время ожидания
 	 */
 	bool waitKPI(int timeout = 2000);
+	void setNoWaitListener(int timeout);
 	/**
 	 * \brief Вернуть объект взаимодействия с 14Р732 в исходное состояние
 	 */
