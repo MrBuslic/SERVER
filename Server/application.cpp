@@ -398,7 +398,7 @@ QVariantList MApplication::QueryTestList()
 	QVariantList v_list;
 
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
-
+	SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())

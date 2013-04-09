@@ -126,7 +126,7 @@ public:
 	*	\brief Выдача циклограммы каналов через ОЛС
 	*	\param chan_group - циклограмма каналов
 	*/
-	void set_channels(const Chan_group& chan_group);
+	void set_channels(const Chan_group& chan_group, int _cycles = 1);
 	///Инициализация
 	void init();
 	/**

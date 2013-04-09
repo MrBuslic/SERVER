@@ -469,7 +469,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	int receive = mkprm_dev->getReceiveFramesCount();
@@ -818,7 +818,7 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	int receive = mkprm_dev->getReceiveFramesCount();

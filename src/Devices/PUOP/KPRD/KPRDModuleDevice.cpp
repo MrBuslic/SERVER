@@ -23,9 +23,9 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 
 }
-void KPRDModuleDevice::set_channels(const Chan_group& chan_group)
+void KPRDModuleDevice::set_channels(const Chan_group& chan_group, int _cycles)
 {
-	ols()->set_channels(chan_group);
+	ols()->set_channels(chan_group, false, _cycles);
 }
 void KPRDModuleDevice::init()
 {
@@ -241,9 +241,7 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
-	QTime before_time = QTime::currentTime();
-	while (before_time.msecsTo(QTime::currentTime()) < (timeout*1000))
-		set_channels(kpi_group);
+	set_channels(kpi_group, timeout/(500*1e-6)/128);
 	kpi_group.set_channels(KPI_P);
 }
 

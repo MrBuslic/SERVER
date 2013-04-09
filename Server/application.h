@@ -143,6 +143,7 @@ class MApplication : public QObject, public QAxBindable
 	#include "props.hpp"
 #else
 	Q_PROPERTY(int NORMA_NPK_MOSCH READ getNPK_power);
+	Q_PROPERTY(QVariantList TOKI READ getStartCurrents);
 #endif //SECOND_SERVER
 
 #endif //TEST_ENV
@@ -198,6 +199,10 @@ public:
 	int getNPK_power()
 	{
 		return NPK_power;
+	}
+	QVariantList getStartCurrents()
+	{
+		return startCurrents;
 	}
 	///Получение ответного слова последнего обмена по МКО
 	int get_OS();
@@ -359,7 +364,7 @@ public slots:
 	{
 		NPK = code;
 		this->toProtocol(err);
-		emit NPKError(code);
+		emit NPKError(code, err);
 	}
 	void SetOverPowerError()
 	{
@@ -873,10 +878,10 @@ signals:
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 
 	void keepAlive();
-	void NPKError(int code);
+	void NPKError(int code, QString msg);
 private:
-	///переменная для хранения общего результата тестирования
 	QList<int> oks_on_npk;
+	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString lit_disc_name;
 	typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
