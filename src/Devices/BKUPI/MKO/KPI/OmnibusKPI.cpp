@@ -2,6 +2,7 @@
 #include "BaseListeners.hpp"
 #include "KPIListeners.hpp"
 #include "MKPA_MKOSender.hpp"
+#include "IRQListener.hpp"
 
 OmnibusKPI::OmnibusKPI(OMNIBUSModule* omniModule) : got_schbk(false)
 {
@@ -30,4 +31,14 @@ bool OmnibusKPI::waitKPI(int timeout)
 	omnibus_handler->Listen(abonent, boost::shared_ptr<BaseSaver>(new KPI_MKOReader(this)));
 
 	return false;
+}
+
+void OmnibusKPI::setNoWaitListener(int timeout)
+{
+	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Waiter>(new Waiter(timeout)), timeout);
+
 }

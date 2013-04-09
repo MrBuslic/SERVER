@@ -12,12 +12,15 @@ int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 		throw std::exception((QString("Не найдено описание устройства %1").arg(IMYA)).toLocal8Bit());
 	//Передаем директиву 2 с параметрами ТТПО
 	omni.SendDir(QVariantList() << 0x02 << (0x8000 | device_num->second), QVariantList(), 3000);
-
+	omni.stop_command_control();
+	
 	return SUCCESS;
 }
 int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 {
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
+	omni.start_command_control();
+	
 	auto device_num = OKController::dev_names.find(IMYA.toStdString());
 	if(device_num == OKController::dev_names.end())
 		throw std::exception((QString("Не найдено описание устройства %1").arg(IMYA)).toLocal8Bit());
@@ -84,7 +87,7 @@ int MApplication::USTANOVIT_NPK_OK_impl(QVariantList N1)
 	{
 		omni.SendDir(QVariantList() << 0x02 << (0x8000 | device_num), QVariantList(), 3000);
 	});
-
+	omni.stop_command_control();
 	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_OK_impl(QVariantList N1)
@@ -106,6 +109,8 @@ int MApplication::SNYAT_NPK_OK_impl(QVariantList N1)
 	{
 		omni.SendDir(QVariantList() << 0x02 << device_num, QVariantList(), 3000);
 	});
+
+	omni.start_command_control();
 
 	return SUCCESS;
 }

@@ -170,6 +170,14 @@ public:
 	static const CHANNELS def_channel = CHANNEL_2;
 
 public:
+	void stop_command_control()
+	{
+		under_control = false;
+	}
+	void start_command_control()
+	{
+		under_control = true;
+	}
 	/**
 	 * \brief Функция ожидания сообщений от ТТПО
 	 * \param abonent - абонент ожидающий сообщений
@@ -330,6 +338,9 @@ public:
 
 	void WatchForOKs(const QVariantList& oks);
 	void ResetOKsWatch();
+	void OMNIBUSModule::WatchForTPO();
+	void OMNIBUSModule::ResetTPOWatch();
+
 #ifdef TEST_ENV
 	static bool selfTest_res;
 	static bool send_command_res;

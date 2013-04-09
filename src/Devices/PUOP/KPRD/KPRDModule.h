@@ -45,6 +45,7 @@ private:
 		kpi_kpi_code["НКР"] = NKR_K;
 
 	}
+	bool KPRDModule::make_schbk(const QString& com_chan_mnem);
 	friend struct Loki::CreateUsingNew<KPRDModule>;
 	///Соответствия названий антенн номерам каналов ОЛС
 	QMap<QString, OLS2_CHANNELS> mbk2_ant;
@@ -273,6 +274,7 @@ public:
 	*	\return  Признак успешности операции
 	*/
 	bool vch_sync(QString com_chan_mnem);
+	bool vch_sync_without_KPI(QString com_chan_mnem);
 	/**
 	*	\brief Запуск автосинхронизации
 	*	\param com_chan_mnem - имя режима синхронизации

@@ -42,7 +42,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor(chan);
 	tmp_mon->read_monitor(tmp_list);
 	
-	for (msg_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); i++)
+	for (msg_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); ++i)
 	{
 		if((!retrieved_flag)&&(i->chan == awaited_msg.chan) && (i->get_addr() != 1))
 		{
@@ -57,8 +57,10 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 		{
 			QString msg;
 			int code = (*itr)->Commit(*i, msg);
-			if(code)
+			if(code == 1)
 				emit NPKError(code, msg);
+			if(code == 2)
+				emit TpoDataError(msg);
 		}
 
 		timer_msg_list.push_back(QVariantList() << i->receive << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words) << QString(i->time_stamp.c_str()));
@@ -111,8 +113,28 @@ void Mko_Monitor::resetOKsWatchers()
 	{
 		return listener->getID() == 1;
 	});
-	auto ver = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	auto ver = std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
 	{
 		return listener->getID() == 2;
+	});
+}
+
+void Mko_Monitor::addTPOWatcher()
+{
+	auto rec = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	{
+		return listener->getID() == 3;
+	});
+
+	//Если нет создать обработчики
+	if(rec == listeners.end())
+		listeners.push_back(std::shared_ptr<MonitorListener>(new TPOAnswerListener()));
+}
+
+void Mko_Monitor::resetTPOWatcher()
+{
+	std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	{
+		return listener->getID() == 3;
 	});
 }

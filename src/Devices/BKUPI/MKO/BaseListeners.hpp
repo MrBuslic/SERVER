@@ -94,7 +94,7 @@ public:
 	 */
 	bool has_data()
 	{
-		return data.empty();
+		return !data.empty();
 	}
 
 private:

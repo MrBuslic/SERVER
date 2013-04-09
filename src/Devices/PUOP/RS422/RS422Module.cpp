@@ -10,14 +10,21 @@ extern "C"
 
 RS422ModuleDevice::RS422ModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
-	int stat = vtvm6068_init(_addr, 1, 1, &handler);
-	if(stat)
-	{
-		throw std::exception("ячейка 422: Ошибка инициализации");
-	}
+	init();
 }
 
 RS422ModuleDevice::~RS422ModuleDevice()
+{
+	deinit();
+}
+
+void RS422ModuleDevice::init()
+{
+	if(int stat = vtvm6068_init(get_rsrc_addr(), 1, 1, &handler))
+		throw std::exception("ячейка 422: Ошибка инициализации");
+}
+
+void RS422ModuleDevice::deinit()
 {
 	vtvm6068_close(handler);
 }

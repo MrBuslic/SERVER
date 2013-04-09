@@ -74,6 +74,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ"), NPK(0), NPK_power(0)
 {
  	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
+
+	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
@@ -271,7 +274,8 @@ bool MApplication::connect_to_monitor()
 
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-			QObject::connect(omni.get_Monitor(),	SIGNAL(NPKError(int, QString)),		this,			SLOT(SetNPKError(int, QString)));
+			QObject::connect(omni.get_Monitor(),	SIGNAL(NPKError(int, QString)),		this,			SLOT(SetNPKError (int, QString)));
+			QObject::connect(omni.get_Monitor(),	SIGNAL(TpoDataError (QString)),		this,			SLOT(WaitTPOError(QString)));
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
 		}
 		return true;

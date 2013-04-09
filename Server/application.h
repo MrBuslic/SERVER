@@ -93,6 +93,8 @@ enum ERROR_CODES
 
 #include "MBK07.h"
 
+#include <windows.h>
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -168,6 +170,10 @@ public:
 #endif
 public:
 	MApplication(QObject *parent = 0);
+	~MApplication()
+	{
+		CloseHandle(TPOErrorEvent);
+	}
 	QVariantList get_imit_inf_schbk()
 	{
 		return imit_inf_schbk;
@@ -365,6 +371,11 @@ public slots:
 		NPK = code;
 		this->toProtocol(err);
 		emit NPKError(code, err);
+	}
+	void WaitTPOError(QString msg)
+	{
+		this->toProtocol(msg);
+		SetEvent(TPOErrorEvent);
 	}
 	void SetOverPowerError()
 	{
@@ -931,6 +942,7 @@ private:
 	bool is_working;
 	int NPK;
 	int NPK_power;
+	HANDLE TPOErrorEvent;
 	QVariantList startCurrents;
 	//QSettings m_config;
 #ifdef SECOND_SERVER
