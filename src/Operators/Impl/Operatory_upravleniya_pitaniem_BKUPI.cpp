@@ -151,6 +151,7 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 		for (QStringList::Iterator itr = tmp_sh1.begin(); itr != tmp_sh1.end(); itr++)
 		{
 			KP50_CHANNELS cur_chan = (*kp50_handler)->get_chan_nom(itr->toLocal8Bit());
+			startCurrents[cur_chan-1] = 0;
 			(*kp50_handler)->ThrowExceptions(false);
 			(*kp50_handler)->switch_chan(cur_chan, true);
 			Sleep(100);
@@ -158,6 +159,8 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 			bool is_over = false;
 			if (*itr == "ВСЕ")
 			{
+				startCurrents.clear();
+				startCurrents << 0 << 0 << 0;
 				for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
 					is_over |= kp50_handler.check_Uout_on_channel(chan_i, MIN_U, MAKS_U);
 			}

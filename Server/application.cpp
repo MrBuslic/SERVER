@@ -115,6 +115,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<NRPZModule>();
 		addModule<TEST1003Module>();
 
+		startCurrents << 0 << 0 << 0;
+
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
@@ -498,9 +500,16 @@ int MApplication::OTKL_BKUPI(QString SHINA)//+
 		Sleep(100);
 		(*kp50_handler)->FormExceptionOnErrors();
 		if(SHINA == "ВСЕ")
+		{
+			startCurrents.clear();
+			startCurrents << 0 << 0 << 0;
 			toProtocol(QString("Выключены все шины"));
+		}
 		else
+		{
+			startCurrents[cur_chan-1] = 0;
 			toProtocol(QString("Выключена шина %1").arg(SHINA));
+		}
 		res = 0;
 	}
 	catch(std::exception& err)

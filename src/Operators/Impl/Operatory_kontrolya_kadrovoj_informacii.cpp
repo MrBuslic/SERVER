@@ -578,7 +578,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				{
 					is_null = false;
 					start += 4;
-					if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
+					if((cbk_msg_count != 32) && cbk_msg_count && cur_buf_mbk04)
 						toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
 
 					if(cur_buf_mbk04 && cur_buf_mbk04 == first)

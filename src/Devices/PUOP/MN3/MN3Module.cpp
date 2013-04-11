@@ -166,7 +166,6 @@ void MN3ModuleDevice::get_currents(QVariantList& currents)
 	int stat = unmn3i_read_packet(handler, 1, sample_count, received_data.get(), &frames_read);
 	if (frames_read < sample_count)
 		throw MN3_Err(QString("Мезонин МН3И: Реальное число кадров в пакете не совпадает с требуемым. %1 %2").arg(sample_count).arg(frames_read).toLocal8Bit(),1);
-	currents << 0 << 0 << 0;
 	if (frame_width > 3)
 		throw MN3_Err("Мезонин МН3И: Неверная ширина кадра.",1);
 	int wrong_count =0;
