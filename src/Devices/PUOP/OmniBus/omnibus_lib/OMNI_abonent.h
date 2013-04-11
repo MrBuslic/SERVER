@@ -326,7 +326,8 @@ private:
 	///Количество слов на одном подадресе
 	static const int max_send_words = 32;
 	///Количество сообщений в буфере
-	static const int LIST_SIZE = 511;
+	//static const int LIST_SIZE = 511;
+	static const int LIST_SIZE = 100;
 };
 
 #endif

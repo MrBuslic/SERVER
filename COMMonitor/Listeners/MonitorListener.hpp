@@ -42,6 +42,7 @@ public:
 	}
 	const unsigned short* get_data(int& size) const
 	{
+		size = data.size();
 		return data.data();
 	}
 	int getID() const
@@ -61,7 +62,7 @@ public:
 	}
 	virtual int Commit(const OMNI_msg& mko_msg, QString& msg)
 	{
-		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 4 && mko_msg.words[0].toInt() != 0x0005)
+		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 4 || mko_msg.words[0].toInt() != 0x0004)
 			return 0;
 
 		int size = 0;
@@ -70,15 +71,15 @@ public:
 
 		if(mko_msg.words.size() != 3)
 		{
-			msg = QString("Нераспознанный ответ от ТТПО. Ошибка обработки НПК ОК.");
+			msg = QString("РќРµСЂР°СЃРїРѕР·РЅР°РЅРЅС‹Р№ РѕС‚РІРµС‚ РѕС‚ РўРўРџРћ. РћС€РёР±РєР° РѕР±СЂР°Р±РѕС‚РєРё РќРџРљ РћРљ.");
 			return 1;
 		}
 
-		int CRC = CalcCrc16((void*)(data + (size - mko_msg.words[1].toInt())), size);
+		int CRC = CalcCrc16((void*)(data + (size - mko_msg.words[1].toInt()/2)), mko_msg.words[1].toInt());
 
 		if(mko_msg.words[2].toInt() != CRC)
 		{
-			msg = QString("Несравнение контрольных сумм сообщения НПК ОК. Ожидалось %1, принято %2").arg(CRC).arg(mko_msg.words[2].toInt());
+			msg = QString("РќРµСЃСЂР°РІРЅРµРЅРёРµ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… СЃСѓРјРј СЃРѕРѕР±С‰РµРЅРёСЏ РќРџРљ РћРљ. РћР¶РёРґР°Р»РѕСЃСЊ %1, РїСЂРёРЅСЏС‚Рѕ %2").arg(CRC).arg(mko_msg.words[2].toInt());
 			return 1;
 		}
 
@@ -103,7 +104,7 @@ class TPOAnswerListener : public MonitorListener
 		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 4 || mko_msg.words[0].toInt() == 0x3)
 			return 0;
 
-		msg = "Прием незапланированных данных на 4м и 5м подадресах.";
+		msg = "РџСЂРёРµРј РЅРµР·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹С… РґР°РЅРЅС‹С… РЅР° 4Рј Рё 5Рј РїРѕРґР°РґСЂРµСЃР°С….";
 		return 2;
 	}
 	int getID() const

@@ -20,7 +20,7 @@ public:
 		for(int i = 0; i < size/2; i += 2)
 		{
 			if(awaited_oks.contains(QVariant(data[i])))
-				msg += QString("Îøèáêà ÍÏÊ ÎÊ. Èçìåíèëñÿ ÎÊ %1 çíà÷åíèå %2\n").arg(data[i], 4, 16, QChar('0')).arg(data[i+1]);
+				msg += QString("ÐžÑˆÐ¸Ð±ÐºÐ° ÐÐŸÐš ÐžÐš. Ð˜Ð·Ð¼ÐµÐ½Ð¸Ð»ÑÑ ÐžÐš %1 Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ðµ %2\n").arg(data[i], 4, 16, QChar('0')).arg(data[i+1]);
 		}
 
 		return msg.isEmpty() ? 0 : 1;

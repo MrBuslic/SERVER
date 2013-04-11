@@ -142,6 +142,7 @@ void OMNI_Abonent::add_listener(int sub_addr, boost::shared_ptr<Listener> listen
 		LISTADDR tmp_addr = BTI1553_RTCreateList(LISTCRT1553_FIFO, LIST_SIZE, MSGCRT1553_DEFAULT, SUBADDRESS, address, RCV, sub_addr, cur_channel, cur_core);
 		listeners[sub_addr] = std::make_pair(LISTENERS_LIST(), tmp_addr);
 	}
+	int tmp_a = BTI1553_ListStatus(listeners[sub_addr].second, cur_core);
 	listeners[sub_addr].first.push_back(listener);
 	if(listener->isBlocker())
 		blocking_listeners.push_back(listeners[sub_addr].first.back());

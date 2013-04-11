@@ -109,14 +109,14 @@ void Mko_Monitor::addOKsWatchers(const QVariantList& oks)
 
 void Mko_Monitor::resetOKsWatchers()
 {
-	auto rec = std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	listeners.erase(std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
 	{
 		return listener->getID() == 1;
-	});
-	auto ver = std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	}), listeners.end());
+	listeners.erase(std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
 	{
 		return listener->getID() == 2;
-	});
+	}), listeners.end());
 }
 
 void Mko_Monitor::addTPOWatcher()

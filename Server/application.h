@@ -145,6 +145,7 @@ class MApplication : public QObject, public QAxBindable
 	#include "props.hpp"
 #else
 	Q_PROPERTY(int NORMA_NPK_MOSCH READ getNPK_power);
+	Q_PROPERTY(int NORMA_NPK_AI READ getNPK_ai);
 	Q_PROPERTY(QVariantList TOKI READ getStartCurrents);
 #endif //SECOND_SERVER
 
@@ -205,6 +206,10 @@ public:
 	int getNPK_power()
 	{
 		return NPK_power;
+	}
+	int getNPK_ai()
+	{
+		return NPK_ai;
 	}
 	QVariantList getStartCurrents()
 	{
@@ -381,6 +386,11 @@ public slots:
 	{
 		NPK_power = 1;
 		SetNPKError(1, "Превышена допустимая мощность");
+	}
+	void SetAIError()
+	{
+		NPK_ai = 1;
+		SetNPKError(1, "Неожидаемый АИ");
 	}
 	void stopWorking()
 	{
@@ -942,6 +952,7 @@ private:
 	bool is_working;
 	int NPK;
 	int NPK_power;
+	int NPK_ai;
 	HANDLE TPOErrorEvent;
 	QVariantList startCurrents;
 	//QSettings m_config;

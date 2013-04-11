@@ -127,6 +127,9 @@ public:
 	{
 		return err_list;
 	}
+	void startNPKControl();
+	void stopNPKControl();
+
 public slots:
 	///Обработка срабатывания таймера
 	void timer_timeout()
@@ -167,15 +170,17 @@ private:
 	ADSReader* ads_reader;
 	///Список ошибок, возникших при анализе данных
 	QStringList err_list;
+	///НПК включено/выключено
+	bool NPKflag;
 };
-
 
 /**
 *	\class ADSModule
 *	\brief Класс модуля устройств АДС
 */
-class ADSModule : public Dereferencer<ADSModuleDevice>
+class ADSModule : public QObject,  public Dereferencer<ADSModuleDevice>
 {
+	Q_OBJECT
 private:
 	///Конструктор класса ADSModule
 	ADSModule();
@@ -223,6 +228,12 @@ public:
 	{
 		return "АДС128";
 	}
+	void emitAIchanged()
+	{
+		emit AIchanged();
+	}
+signals:
+	void AIchanged();
 };
 SINGLETON_DEF(ADSModule);
 
