@@ -6,6 +6,7 @@
 int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 {
 	//OMNIBUSModule::RemoveMKOControl rmk(getModuleReference<OMNIBUSModule>()); - не так
+	IMYA = IMYA.replace("_", "-");
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
 	auto device_num = OKController::dev_names.find(IMYA);
 	if(device_num == OKController::dev_names.end())
@@ -18,6 +19,7 @@ int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 }
 int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 {
+	IMYA = IMYA.replace("_", "-");
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
 	omni.start_command_control();
 	

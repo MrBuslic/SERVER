@@ -313,6 +313,7 @@ int MApplication::KONTROL_NET_SCHZK_impl(QString PR, QString SOB)
 		else
 		{
 			getModuleReference<KPRDModule>().vch_sync_without_KPI(PR);
+			res = true;
 		}
 	}
 	catch(std::exception& err)
