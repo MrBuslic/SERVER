@@ -31,11 +31,23 @@ int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 }
 int MApplication::USTANOVIT_NPK_AI_impl(QVariantList UN1)
 {
-	return NOT_IMPLEMENTED;
+	ADSModule& ads = getModuleReference<ADSModule>();
+	connect(&ads, SIGNAL(AIchanged()), this, SLOT(SetAIError()));
+	ads.switch_to_device(1);
+	(*ads)->startNPKControl();
+	ads.switch_to_device(2);
+	(*ads)->startNPKControl();
+
+	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
 {
-	return NOT_IMPLEMENTED;
+	ADSModule& ads = getModuleReference<ADSModule>();
+	ads.switch_to_device(1);
+	(*ads)->stopNPKControl();
+	ads.switch_to_device(2);
+	(*ads)->stopNPKControl();
+	return SUCCESS;
 }
 
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
@@ -44,6 +56,7 @@ int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Sorensen XTR 40-21");
 	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*ps_handler));
+	connect(npk_power_thread.get(), SIGNAL(overPower()), this, SLOT(SetOverPowerError()));
 	npk_power_thread->setMaxPower(N);
 	npk_power_thread->start();
 	return SUCCESS;

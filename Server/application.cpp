@@ -115,10 +115,13 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<NRPZModule>();
 		addModule<TEST1003Module>();
 
+		startCurrents << 0 << 0 << 0;
+
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
-		addModule<OMNIBUSModule>()->setInterrupter(&getModuleReference<FOIModule>());
+		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
+		tmp_omni->setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
 		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 
@@ -402,7 +405,7 @@ QVariantList MApplication::QueryTestList()
 	QVariantList v_list;
 
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
-
+	SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
@@ -497,9 +500,16 @@ int MApplication::OTKL_BKUPI(QString SHINA)//+
 		Sleep(100);
 		(*kp50_handler)->FormExceptionOnErrors();
 		if(SHINA == "ВСЕ")
+		{
+			startCurrents.clear();
+			startCurrents << 0 << 0 << 0;
 			toProtocol(QString("Выключены все шины"));
+		}
 		else
+		{
+			startCurrents[cur_chan-1] = 0;
 			toProtocol(QString("Выключена шина %1").arg(SHINA));
+		}
 		res = 0;
 	}
 	catch(std::exception& err)

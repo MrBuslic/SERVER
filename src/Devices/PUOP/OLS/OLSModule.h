@@ -186,7 +186,7 @@ public:
 	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
 	*	\param mask_flag - признак использования общей маски для всех каналов, или указанной в Chan_group
 	*/	
-	void set_channels(const Chan_group& chan_group, bool mask_flag=false);
+	void set_channels(const Chan_group& chan_group, bool mask_flag=false, int _cycles=1);
 	/**
 	*	\brief Установка сигнала на одном канале
 	*	\param _chan - номер канала
@@ -239,7 +239,7 @@ private:
 	///Ожидание готовности устройства ОЛС к выдаче или приему данных
 	void wait_ready();
 	///Ожидание окончания передачи данных
-	void wait_sended();
+	void wait_sended(int _cycles = 1);
 	///Ожидание окончания приема данных
 	void wait_received(int count);
 	///Общая маска каналов

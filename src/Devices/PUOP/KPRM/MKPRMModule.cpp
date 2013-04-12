@@ -269,6 +269,7 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 	long cur_read_strs = 0, str_count = 0;
 	DWORD wait_time = frame_time + GetTickCount();
 
+	FILE* fi = fopen("c:/kadr.txt", "wb+");
 	while((cur_read_strs != need_str) && !read_interrupt)
 	{
 		int remain_strs = need_str - cur_read_strs;
@@ -282,6 +283,8 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 			SSignalClass::Instance().toProtocol("%1 %2").arg(tmp_data.get() + cur_pos).arg(tmp_data.get() + cur_pos + 1);
 		}*/
 		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
+		fwrite(tmp_data.get(), str_count * bytes_in_str, 1, fi);
+
 		cur_read_strs += str_count;
 		if(wait_time <= GetTickCount())
 		{
@@ -291,6 +294,8 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 			str_read = cur_read_strs;
 		}
 	}
+	fclose(fi);
+
 	
 	return !read_interrupt;
 }
