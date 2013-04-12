@@ -18,7 +18,7 @@ void OmnibusASN::waitASN(int timeout, bool time_control)
 	abonent->setBlockingListener(OMNIBUSModule::DYN_DATA, rec, timeout);
 
 	ver->setSuccessCodes(boost::assign::list_of(TTPO_Codes::ZAPROS0_SUC));
-	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, ver, ver->getTimeout());
+	abonent->setBlockingListener(OMNIBUSModule::DYN_STOP, ver, timeout);
 
 	abonent->reset_listeners();
 
