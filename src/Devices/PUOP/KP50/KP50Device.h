@@ -2,6 +2,8 @@
 #define KP50DEVICE_H
 
 #include "hwmodule.h"
+#include <QThread>
+#include <QObject>
 
 /**
 *	\class KP50_Err
@@ -171,5 +173,29 @@ private:
 	///Список возникших ошибок
 	STRLIST errors;
 };
+
+
+class NPK_Power_Thread : public QThread
+{
+	Q_OBJECT
+public:
+	NPK_Power_Thread(KP50ModuleDevice* _kp50_handler) : kp50_handler(_kp50_handler) {}
+	void run();
+	void setMaxPower(int _max_power)
+	{
+		max_power = _max_power;
+	}
+	void stopThread()
+	{
+		execute = false;
+	}
+private:
+	bool execute;
+	KP50ModuleDevice* kp50_handler;
+	int max_power;
+signals: 
+	void overPower();
+};
+
 
 #endif

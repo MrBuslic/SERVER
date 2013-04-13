@@ -241,7 +241,7 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
-	set_channels(kpi_group, timeout/(500*1e-6)/128);
+	set_channels(kpi_group, timeout/(500*1e-6)/256);
 	kpi_group.set_channels(KPI_P);
 }
 

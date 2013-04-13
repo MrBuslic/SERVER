@@ -145,6 +145,7 @@ bool PSModule::selfTest(const QString& device)
 			}
 			else
 			{
+				PS_SET_CURR(1.2);
 				status["НИ"] = "ВКЛЮЧЕН";
 			}
 			(**this)->tested = true;
@@ -157,18 +158,6 @@ bool PSModule::selfTest(const QString& device)
 		return false;
 	}
 }
-
-void NPK_Power_Thread::run()
-{
-	execute = true;
-	while (execute)
-	{
-		if ( (ps_handler->PS_GET_CURR()*ps_handler->PS_GET_VOLT()) > max_power )
-			emit overPower();
-		Sleep(2000);
-	}
-}
-
 
 SorensenDevice::SorensenDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ps_addr, PSModule::ps_port)
 {

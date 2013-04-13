@@ -179,3 +179,21 @@ double KP50ModuleDevice::get_ChannelPower(KP50_CHANNELS chan)
 
 	return P;
 }
+
+
+
+void NPK_Power_Thread::run()
+{
+	execute = true;
+	/*
+	ps_handler->PS_SET_VOLT(26);
+	while (execute)
+	{
+		if ( (ps_handler->PS_GET_CURR()*ps_handler->PS_GET_VOLT()) > max_power )
+			emit overPower();
+		Sleep(2000);
+	}
+	*/
+}
+
+

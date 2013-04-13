@@ -6,6 +6,7 @@
 int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 {
 	//OMNIBUSModule::RemoveMKOControl rmk(getModuleReference<OMNIBUSModule>()); - не так
+	IMYA = IMYA.replace("_", "-");
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
 	auto device_num = OKController::dev_names.find(IMYA);
 	if(device_num == OKController::dev_names.end())
@@ -18,6 +19,7 @@ int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 }
 int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 {
+	IMYA = IMYA.replace("_", "-");
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
 	omni.start_command_control();
 	
@@ -53,9 +55,8 @@ int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
 	npk_power_thread.reset();
-	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Sorensen XTR 40-21");
-	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*ps_handler));
+	KP50Module& kp50_handler = getModuleReference<KP50Module>();
+	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*kp50_handler));
 	connect(npk_power_thread.get(), SIGNAL(overPower()), this, SLOT(SetOverPowerError()));
 	npk_power_thread->setMaxPower(N);
 	npk_power_thread->start();

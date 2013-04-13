@@ -670,6 +670,7 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 {
 	try
 	{
+		bool mn8_flag = false;
 		INT_VECT ads_vect;
 		INT_VECT mn8_vect;
 		if (NOMER1.count() == 0)
@@ -708,6 +709,33 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 		bool empty_ads_flag = empty_ads_dev->get_data_changed();
 		ads_dev->get_data();
 		bool ai_flag = ads_dev->get_data_changed();
+
+		INT_VECT& tmp_vect = itr->second.get<5>();
+		INT_VECT& tmp_vect2 = itr->second.get<7>();
+		QList<int> tmp_plus_chan;
+		QList<int> tmp_minus_chan;
+		if (tmp_vect.size() > 0)
+			tmp_minus_chan << tmp_vect[0];
+		if (tmp_vect.size() > 1)
+			tmp_plus_chan << tmp_vect[1];
+
+		if (tmp_vect2.size() > 0)
+			tmp_minus_chan << tmp_vect2[0];
+		if (tmp_vect2.size() > 1)
+			tmp_plus_chan << tmp_vect2[1];
+
+
+		mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
+		if(!mn8_flag)
+		{
+			QStringList tmp_list = (*tmp_mn8)->get_err_list();
+			//toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
+			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+				toProtocol(*itr);
+
+			toProtocol("Неверная информация на МН8И");
+		}
+
 		if (!await_flag)
 			if(!ai_flag)
 			{
@@ -728,6 +756,10 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 				return LOGIC_ERROR;
 			}
 		else
+		{
+
+
+
 			if(!ai_flag)
 			{
 				toProtocol("Отсутствие АИ");
@@ -735,19 +767,7 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 			}
 			else
 			{	
-				INT_VECT& tmp_vect = itr->second.get<5>();
-				INT_VECT& tmp_vect2 = itr->second.get<7>();
-				QList<int> tmp_plus_chan;
-				QList<int> tmp_minus_chan;
-				if (tmp_vect.size() > 0)
-					tmp_minus_chan << tmp_vect[0];
-				if (tmp_vect.size() > 1)
-					tmp_plus_chan << tmp_vect[1];
 
-				if (tmp_vect2.size() > 0)
-					tmp_minus_chan << tmp_vect2[0];
-				if (tmp_vect2.size() > 1)
-					tmp_plus_chan << tmp_vect2[1];
 				//toProtocol("Дошли до проверок");
 				bool success_flag = true;
 				bool ads_flag = ads_dev->check_data(ads_vect);
@@ -764,22 +784,13 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 				if(empty_ads_flag)
 					toProtocol("Наличие информации на пустом АДС");
 				success_flag &= !empty_ads_flag;
-				bool mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
-				if(!mn8_flag)
-				{
-					QStringList tmp_list = (*tmp_mn8)->get_err_list();
-					//toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
-					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
-						toProtocol(*itr);
 
-					toProtocol("Неверная информация на МН8И");
-				}
 				success_flag &= mn8_flag;
 
 				return success_flag ? SUCCESS: LOGIC_ERROR;
 				///проверка через мн8и
 			}
-
+		}
 	}
 	catch(AI_Err& err)
 	{
