@@ -55,9 +55,8 @@ int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
 	npk_power_thread.reset();
-	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Sorensen XTR 40-21");
-	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*ps_handler));
+	KP50Module& kp50_handler = getModuleReference<KP50Module>();
+	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*kp50_handler));
 	connect(npk_power_thread.get(), SIGNAL(overPower()), this, SLOT(SetOverPowerError()));
 	npk_power_thread->setMaxPower(N);
 	npk_power_thread->start();

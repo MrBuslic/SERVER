@@ -55,7 +55,7 @@ bool STUFFModule::MVKU_UKP_On(int mask)
 	*/
 	switchDevice("АИ");
 	mask &= 0x0F;  // фильтрация только младших битов
-	mask = mask << (17+1); // отображение на 17 канал + сдвиг - номера каналов в битовой маске МФСК начинаются с 1
+	mask = mask << (17-1); // отображение на 17 канал + сдвиг - номера каналов в битовой маске МФСК начинаются с 1
 	(**this)->wanted_device<MFSKModuleDevice>("МФСК24")->SetChannels(mask);
 
 	return true;
