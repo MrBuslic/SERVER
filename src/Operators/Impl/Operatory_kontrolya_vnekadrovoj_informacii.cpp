@@ -2516,6 +2516,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	RRC001Result value;
 	try
 	{
+		(*rrc)->Clear();
 		value = (*rrc)->GetMeasure();
 	}
 	catch (const RRC101_Err&)
@@ -2541,6 +2542,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	static const float REF_MSEC = 1000;
 	static const float MAX_VARIANCE = 0.1f;
 
+	(*rrc)->Clear();
 	for (int i=0; i<NUM_CHECKS; ++i)
 	{
 		value = (*rrc)->GetMeasure();
@@ -2560,6 +2562,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	{
 		toLog("Неверный код частоты с Ч7-1014. Установка кода частоты");
 		(*rrc)->SetFreqMode(Freq_5MHz);
+		(*rrc)->Clear();
 		Sleep(1500);
 		value = (*rrc)->GetMeasure();
 		if (value.m_iFreqMode != Freq_5MHz)
@@ -2571,6 +2574,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	std::vector<double> measurements;
 	measurements.reserve(N*T);
 
+	(*rrc)->Clear();
 	for (int i = 0; i < N*T; ++i)
 		measurements.push_back((*rrc)->GetMeasure().m_Freq);
 

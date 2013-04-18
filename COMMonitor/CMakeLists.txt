@@ -8,7 +8,8 @@ set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp)
 set(HEADERS mon_application.h
-						MKO_Monitor.h)
+						MKO_Monitor.h
+						../crashlib/Trace.h)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})
@@ -26,7 +27,7 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB)
+target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 

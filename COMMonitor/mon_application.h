@@ -9,7 +9,6 @@
 #include <QMap>
 #include <QTime>
 #pragma warning (pop)
-
 #include "MKO_Monitor.h"
 class OKFormer;
 /**

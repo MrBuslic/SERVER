@@ -169,23 +169,25 @@ void MN3ModuleDevice::get_currents(QVariantList& currents)
 	if (frame_width > 3)
 		throw MN3_Err("Мезонин МН3И: Неверная ширина кадра.",1);
 	int wrong_count =0;
+	SErrorLog::Instance().write("///////////////////Toki/////////////////\n");
 	for (int i=0; i< sample_count; i++)
 	{
 		for (int j = 0; j<frame_width; j++)
 		{
-			if (i < 100)
-				SErrorLog::Instance().write(QString("%1 ").arg(received_data[i*frame_width+j]));
+			if ((j == 1) && (i>7000) && (i<8000))
+				SErrorLog::Instance().write(QString("%1\n").arg(received_data[i*frame_width+j]));
 			if ((received_data[i*frame_width+j] > 0.1) || (received_data[i*frame_width+j] < -0.1))
 			{
 				wrong_count++;
 				continue;
 			}
-			if ( (received_data[i*frame_width+j]*100) > currents.at(j).toDouble())
-				currents[j] = received_data[i*frame_width+j] * 100;
+			if ( (received_data[i*frame_width+j]/0.00375) > currents.at(j).toDouble())
+				currents[j] = received_data[i*frame_width+j]/0.00375;
 		}
-		if (i < 100)
-			SErrorLog::Instance().write("\n");
+		
 	}	
+	SErrorLog::Instance().write("///////////////////Toki/////////////////\n");
+	SSignalClass::Instance().toLog(QString("%1 %2 %3\n").arg(received_data[(sample_count-100)*frame_width+0]).arg(received_data[(sample_count-100)*frame_width+1]).arg(received_data[(sample_count-100)*frame_width+2]));
 	SErrorLog::Instance().writeln(QString("wrong_count= %1").arg(wrong_count));
 }
 
