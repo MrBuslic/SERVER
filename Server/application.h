@@ -135,7 +135,7 @@ class MApplication : public QObject, public QAxBindable
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 #ifndef SECOND_SERVER
-	Q_PROPERTY(int NORMA_NPK_OK READ getNPK);
+	Q_PROPERTY(int NORMA_NPK READ getNPK);
 	///Свойство MKO_buf содержит текущий буфер МКО
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
