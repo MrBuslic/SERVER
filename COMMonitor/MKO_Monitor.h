@@ -95,6 +95,8 @@ public:
 	}
 	void addOKsWatchers(const QVariantList& oks);
 	void resetOKsWatchers();
+	void addTPOWatcher();
+	void resetTPOWatcher();
 private:
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;
@@ -122,6 +124,7 @@ signals:
 	*/
 	void toLogList(QVariantList message_list);
 	void NPKError(int code, QString msg);
+	void TpoDataError(QString msg);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();

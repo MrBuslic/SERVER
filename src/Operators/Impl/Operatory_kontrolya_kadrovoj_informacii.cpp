@@ -469,7 +469,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	int receive = mkprm_dev->getReceiveFramesCount();
@@ -578,7 +578,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				{
 					is_null = false;
 					start += 4;
-					if((cbk_msg_count != 33) && cbk_msg_count && cur_buf_mbk04)
+					if((cbk_msg_count != 32) && cbk_msg_count && cur_buf_mbk04)
 						toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. Ожидалось полных пакетов: 32, получено пакетов: (%1)").arg(cbk_msg_count));
 
 					if(cur_buf_mbk04 && cur_buf_mbk04 == first)
@@ -818,7 +818,7 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	if((cur_mode != "ПИ15") && (cur_mode != "ПИ8") && (cur_mode != "ВТФ"))
+	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	int receive = mkprm_dev->getReceiveFramesCount();

@@ -303,10 +303,18 @@ int MApplication::KONTROL_NET_SCHZK_impl(QString PR, QString SOB)
 	try
 	{
 		int test_pups = getModuleReference<KPRDModule>().getKPI_SYNC_code(SOB);
-		getModuleReference<KPRDModule>().vch_sync(PR);
-		int res_pups = getModuleReference<KPRDModule>().getPUPS();
-		toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
-		res = (res_pups == test_pups);
+		if(SOB != "ОТС")
+		{
+			getModuleReference<KPRDModule>().vch_sync(PR);
+			int res_pups = getModuleReference<KPRDModule>().getPUPS();
+			toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
+			res = (res_pups == test_pups);
+		}
+		else
+		{
+			getModuleReference<KPRDModule>().vch_sync_without_KPI(PR);
+			res = true;
+		}
 	}
 	catch(std::exception& err)
 	{
@@ -403,6 +411,7 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 										   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
 
 	RAZRESHIT_PRERYV(QVariantList() << 2);
+	getModuleReference<OMNIBUSModule>().WatchForTPO();//todo Посмотреть надо ли RAII
 
 	emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
 	if (flag != SUCCESS)
@@ -423,6 +432,19 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 
 	Sleep(500);
 	flag |= KONTROL_KIAK(QString::number(itr->first));
+
+	auto res = MsgWaitForMultipleObjects(1, &TPOErrorEvent, FALSE, 3000, QS_ALLEVENTS);
+	while(res == 1)
+		res = MsgWaitForMultipleObjects(1, &TPOErrorEvent, FALSE, 3000, QS_ALLEVENTS);
+
+	ResetEvent(TPOErrorEvent);
+
+	if(res == 0)
+		flag = LOGIC_ERROR;
+	else
+		flag == (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
+
+	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 
 	return flag;
 }

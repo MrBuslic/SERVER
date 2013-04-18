@@ -162,13 +162,18 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_SCHBK_impl() // +
-{ 
+{
+	getModuleReference<OMNIBUSModule>().stop_command_control();
 	return VYDAT_DIR(QVariantList() << 0x0013, QVariantList()); 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_SCHBK_impl() 
 {
-	return VYDAT_DIR(QVariantList() << 0x0016, QVariantList()); 
+	auto res = VYDAT_DIR(QVariantList() << 0x0016, QVariantList());
+	
+	getModuleReference<OMNIBUSModule>().start_command_control();
+	
+	return  res;
 }; 
  
 int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1) 
@@ -207,13 +212,19 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_KVIT_impl() 
-{ 
+{
+	getModuleReference<OMNIBUSModule>().stop_command_control();
+
 	return VYDAT_DIR(QVariantList() << 0x0014, QVariantList()); 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
-{ 
-	return VYDAT_DIR(QVariantList() << 0x0015, QVariantList()); 
+{
+	auto res = VYDAT_DIR(QVariantList() << 0x0015, QVariantList());
+	
+	getModuleReference<OMNIBUSModule>().start_command_control();
+
+	return  res;
 }; 
 
 // TODO: fix in TZ
@@ -224,13 +235,16 @@ int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA)
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_INF_CBK_impl()
-{ 
-	 	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
+{
+	getModuleReference<OMNIBUSModule>().stop_command_control();
+	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
 }; 
 
 int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 { 
-	 	return VYDAT_DIR(QVariantList() << 0x0011, QVariantList()); 
+	auto res = VYDAT_DIR(QVariantList() << 0x0011, QVariantList());
+	getModuleReference<OMNIBUSModule>().start_command_control();
+	return res;
 }; 
 
 int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 

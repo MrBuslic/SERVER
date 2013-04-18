@@ -10,6 +10,51 @@ extern "C"
 #include <QTimer>
 #pragma warning (pop)
 
+bool ADSModule::selfTest(const QString& device)
+{
+	if(!switchDevice(device))
+		return false;
+	err_msg = device + ": ";
+	return (**this)->selfTest(err_msg);
+}
+
+void ADSModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
+{
+	dev_map[i] = boost::shared_dynamic_cast<ADSModuleDevice, HWDevice>(_dev);
+}
+
+boost::shared_ptr<ADSModuleDevice> ADSModule::switch_to_device(int num)
+{
+	QMap<int,boost::shared_ptr<ADSModuleDevice> >::iterator itr = dev_map.find(num);
+	if (itr == dev_map.end())
+		throw ADS_Err(QString("Устройство %1 не назначено").arg(num).toStdString().c_str(), 1);
+	return itr.value();
+}
+
+
+bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus)
+{
+	switch_to_device(1)->conf_analog_mask(ads1_plus_mask, u0_plus, u1_plus);
+	switch_to_device(1)->conf_analog_mask(ads1_minus_mask, -u0_minus, -u1_minus);
+
+	switch_to_device(2)->conf_analog_mask(ads2_plus_mask, u0_plus, u1_plus);
+	switch_to_device(2)->conf_analog_mask(ads2_minus_mask, -u0_minus, -u1_minus);
+	return true;
+}
+
+ADSModule::ADSModule()
+{
+	RenewDevices();
+	add_dep("АДС128 №1");
+	add_dep("АДС128 №2");
+}
+
+void ADSModule::RenewDevices()
+{
+	SearchDevices<ADSModuleDevice>("АДС128", UNADS128_MODEL_CODE);
+}
+
+
 ADSModuleDevice::~ADSModuleDevice()
 {
 	unads128_close(handler);
@@ -21,10 +66,47 @@ void ADSModuleDevice::get_data()
 	ads_reader->wait();
 	if (ads_reader->get_err_flag())
 		throw ADS_Err(ads_reader->get_err_msg().toLocal8Bit(), 1);
+	if (NPKflag)
+		startNPKControl();
+}
+
+ViStatus _VI_FUNCH MyHandler(ViSession vi)
+{
+	SADSModule::Instance().emitAIchanged();
+	return 1;
+}
+
+void ADSModuleDevice::startNPKControl()
+{
+	int err = unads128_stop(handler);
+	if(err)
+		throw ADS_Err("модуль АДС-128: Ошибка остановки устройства", err);
+
+	err = unads128_start_check(handler);
+	if(err)
+		throw ADS_Err("модуль АДС-128: Ошибка запуска процесса контроля смены состояний", err);
+
+
+	NPKflag = true;
+}
+
+void ADSModuleDevice::stopNPKControl()
+{
+	int err = unads128_stop(handler);
+	if(err)
+		throw ADS_Err("модуль АДС-128: Ошибка остановки устройства", err);
+	
+	NPKflag = false;
 }
 
 void ADSModuleDevice::start_measuring()
 {
+	if (NPKflag)
+	{
+		int err = unads128_stop(handler);
+		if(err)
+			throw ADS_Err("модуль АДС-128: Ошибка остановки устройства", err);
+	}
 	ads_vect.clear();
 	if (ads_reader)
 		delete ads_reader;
@@ -119,6 +201,8 @@ ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NUL
 	if(err)
 		throw ADS_Err("модуль АДС-128: Ошибка инициализации", err);
 	ads_data = ADS_SHORT_FRAME(new BYTE[word_count]);
+
+	err = unads128_install_handler(handler, &MyHandler);
 }
 
 
@@ -154,50 +238,6 @@ void ADSModuleDevice::conf_analog_mask(unsigned int mask, double u_0, double u_1
 	for (int i=0; i<8; i++)
 		if (tmp_set.test(i))
 			conf_analog(i+1, u_0, u_1);
-}
-
-bool ADSModule::selfTest(const QString& device)
-{
-	if(!switchDevice(device))
-		return false;
-	err_msg = device + ": ";
-	return (**this)->selfTest(err_msg);
-}
-
-void ADSModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
-{
-	dev_map[i] = boost::shared_dynamic_cast<ADSModuleDevice, HWDevice>(_dev);
-}
-
-boost::shared_ptr<ADSModuleDevice> ADSModule::switch_to_device(int num)
-{
-	QMap<int,boost::shared_ptr<ADSModuleDevice> >::iterator itr = dev_map.find(num);
-	if (itr == dev_map.end())
-		throw ADS_Err(QString("Устройство %1 не назначено").arg(num).toStdString().c_str(), 1);
-	return itr.value();
-}
-
-
-bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus)
-{
-	switch_to_device(1)->conf_analog_mask(ads1_plus_mask, u0_plus, u1_plus);
-	switch_to_device(1)->conf_analog_mask(ads1_minus_mask, -u0_minus, -u1_minus);
-
-	switch_to_device(2)->conf_analog_mask(ads2_plus_mask, u0_plus, u1_plus);
-	switch_to_device(2)->conf_analog_mask(ads2_minus_mask, -u0_minus, -u1_minus);
-	return true;
-}
-
-ADSModule::ADSModule()
-{
-	RenewDevices();
-	add_dep("АДС128 №1");
-	add_dep("АДС128 №2");
-}
-
-void ADSModule::RenewDevices()
-{
-	SearchDevices<ADSModuleDevice>("АДС128", UNADS128_MODEL_CODE);
 }
 
 void ADSReader::run()

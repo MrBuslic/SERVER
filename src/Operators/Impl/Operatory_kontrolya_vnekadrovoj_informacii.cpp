@@ -670,6 +670,7 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 {
 	try
 	{
+		bool mn8_flag = false;
 		INT_VECT ads_vect;
 		INT_VECT mn8_vect;
 		if (NOMER1.count() == 0)
@@ -708,6 +709,33 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 		bool empty_ads_flag = empty_ads_dev->get_data_changed();
 		ads_dev->get_data();
 		bool ai_flag = ads_dev->get_data_changed();
+
+		INT_VECT& tmp_vect = itr->second.get<5>();
+		INT_VECT& tmp_vect2 = itr->second.get<7>();
+		QList<int> tmp_plus_chan;
+		QList<int> tmp_minus_chan;
+		if (tmp_vect.size() > 0)
+			tmp_minus_chan << tmp_vect[0];
+		if (tmp_vect.size() > 1)
+			tmp_plus_chan << tmp_vect[1];
+
+		if (tmp_vect2.size() > 0)
+			tmp_minus_chan << tmp_vect2[0];
+		if (tmp_vect2.size() > 1)
+			tmp_plus_chan << tmp_vect2[1];
+
+
+		mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
+		if(!mn8_flag)
+		{
+			QStringList tmp_list = (*tmp_mn8)->get_err_list();
+			//toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
+			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+				toProtocol(*itr);
+
+			toProtocol("Неверная информация на МН8И");
+		}
+
 		if (!await_flag)
 			if(!ai_flag)
 			{
@@ -728,6 +756,10 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 				return LOGIC_ERROR;
 			}
 		else
+		{
+
+
+
 			if(!ai_flag)
 			{
 				toProtocol("Отсутствие АИ");
@@ -735,19 +767,7 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 			}
 			else
 			{	
-				INT_VECT& tmp_vect = itr->second.get<5>();
-				INT_VECT& tmp_vect2 = itr->second.get<7>();
-				QList<int> tmp_plus_chan;
-				QList<int> tmp_minus_chan;
-				if (tmp_vect.size() > 0)
-					tmp_minus_chan << tmp_vect[0];
-				if (tmp_vect.size() > 1)
-					tmp_plus_chan << tmp_vect[1];
 
-				if (tmp_vect2.size() > 0)
-					tmp_minus_chan << tmp_vect2[0];
-				if (tmp_vect2.size() > 1)
-					tmp_plus_chan << tmp_vect2[1];
 				//toProtocol("Дошли до проверок");
 				bool success_flag = true;
 				bool ads_flag = ads_dev->check_data(ads_vect);
@@ -764,22 +784,13 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 				if(empty_ads_flag)
 					toProtocol("Наличие информации на пустом АДС");
 				success_flag &= !empty_ads_flag;
-				bool mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
-				if(!mn8_flag)
-				{
-					QStringList tmp_list = (*tmp_mn8)->get_err_list();
-					//toProtocol(QString("размер списка мн8и - %1").arg(tmp_list.count()));
-					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
-						toProtocol(*itr);
 
-					toProtocol("Неверная информация на МН8И");
-				}
 				success_flag &= mn8_flag;
 
 				return success_flag ? SUCCESS: LOGIC_ERROR;
 				///проверка через мн8и
 			}
-
+		}
 	}
 	catch(AI_Err& err)
 	{
@@ -1905,7 +1916,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	int ti_n_rt = 0, ti_n_ft = 0;
 	if(nti)
 	{	
-		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, table_name, regime+"/ТИ", VX, true, op.dt, true);
+		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, table_name, regime+"/TI", VX, true, op.dt, true);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1929,7 +1940,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nsi = !nsi_calc_values.isEmpty();
 	if(nsi)
 	{
-		 QString compare_res = osc_handler->compareGeneralEtalons(nsi_calc_values, table_name, regime+"/СИ", VX);
+		 QString compare_res = osc_handler->compareGeneralEtalons(nsi_calc_values, table_name, regime+"/SI", VX);
 		 if(!compare_res.isEmpty())
 		 {
 			 toProtocol(compare_res);
@@ -1945,7 +1956,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 
 	if(nti && nsi)
 	{
-		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/СИ");
+		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/SI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1960,7 +1971,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nki = !nki_calc_values.isEmpty();
 	if(nki)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime + "/КИ", VX);
+		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime + "/KI", VX);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1976,7 +1987,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nki)
 	{
-		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/КИ");
+		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/KI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1991,7 +2002,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nsr = !nsr_calc_values.isEmpty();
 	if(nsr)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime + "/СР", VX, false);
+		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime + "/SR", VX, false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2007,7 +2018,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nsr)
 	{	
-		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/СР");
+		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/SR");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2017,7 +2028,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, op.ev_lvl);
 		osc_handler->startMeasure();
 
-		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, op.dt, size, op.ev_lvl, VX, table_name, regime + "/СР", false);
+		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, op.dt, size, op.ev_lvl, VX, table_name, regime + "/SR", false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2505,6 +2516,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	RRC001Result value;
 	try
 	{
+		(*rrc)->Clear();
 		value = (*rrc)->GetMeasure();
 	}
 	catch (const RRC101_Err&)
@@ -2530,6 +2542,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	static const float REF_MSEC = 1000;
 	static const float MAX_VARIANCE = 0.1f;
 
+	(*rrc)->Clear();
 	for (int i=0; i<NUM_CHECKS; ++i)
 	{
 		value = (*rrc)->GetMeasure();
@@ -2549,6 +2562,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	{
 		toLog("Неверный код частоты с Ч7-1014. Установка кода частоты");
 		(*rrc)->SetFreqMode(Freq_5MHz);
+		(*rrc)->Clear();
 		Sleep(1500);
 		value = (*rrc)->GetMeasure();
 		if (value.m_iFreqMode != Freq_5MHz)
@@ -2560,6 +2574,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 	std::vector<double> measurements;
 	measurements.reserve(N*T);
 
+	(*rrc)->Clear();
 	for (int i = 0; i < N*T; ++i)
 		measurements.push_back((*rrc)->GetMeasure().m_Freq);
 

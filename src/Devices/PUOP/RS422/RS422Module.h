@@ -15,6 +15,10 @@ public:
 	RS422ModuleDevice(ViRsrc _addr);
 	///Деструктор класса RS422ModuleDevice
 	~RS422ModuleDevice();
+
+	void init();
+	void deinit();
+
 	friend class RS422Module;
 	static const int max_buf_size = 256;
 };

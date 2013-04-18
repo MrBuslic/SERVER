@@ -143,7 +143,7 @@ public:
 	*/
 	bool Commit(bool timed_out, SAVER& sav) override
 	{
-		if(!has_data())
+		if(has_data())
 		{
 			QString msg;
 			msg = "Получена ошибка ТПО ";

@@ -138,6 +138,8 @@ enum romFlag
 
 class CBKModuleDevice : public HWDevice
 {
+	friend class CBKModule;
+
 	class ChannelResolver
 	{
 	public:
@@ -214,7 +216,8 @@ public:
 	}
 
 	virtual ~CBKModuleDevice();
-	void initPKO(boost::shared_ptr<RS422ModuleDevice> _rs422);
+	void initPKO();
+	void deinitPKO();
 
 	/*Процедура прошивки ТППО*/
 	int WriteTPP(int vmnumber, QString romname);
@@ -247,6 +250,7 @@ protected:
 	static CPko* pkoIf;
 	static CRom* rom;
 	static bool was_init;
+	static QString pkoIfAddr;
 	static const int tele_mask = 0x1FF;
 	static const int CBK_VM_COUNT = 4;
 	static const int ControlDelay = 2000; // задержка в мс при замыкании управляющих цепей ЦБК

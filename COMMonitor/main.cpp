@@ -5,6 +5,9 @@
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
 #include <QtService/qtservice.h>
+#include <qstring.h>
+
+
 #define QAXSERVICE \
 	}\
 	bool isService() const\
@@ -65,5 +68,6 @@ int main(int argc, char **argv)
 	}
 
 	ComService service(argc, argv);
+
 	return service.exec();
 }

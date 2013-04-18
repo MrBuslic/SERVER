@@ -158,11 +158,16 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 			bool is_over = false;
 			if (*itr == "ВСЕ")
 			{
+				startCurrents.clear();
+				startCurrents << 0 << 0 << 0;
 				for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
 					is_over |= kp50_handler.check_Uout_on_channel(chan_i, MIN_U, MAKS_U);
 			}
 			else
+			{
+				startCurrents[cur_chan-1] = 0;
 				is_over |= kp50_handler.check_Uout_on_channel(cur_chan, MIN_U, MAKS_U);
+			}
 			(*kp50_handler)->FormExceptionOnErrors();
 
 			if(is_over)

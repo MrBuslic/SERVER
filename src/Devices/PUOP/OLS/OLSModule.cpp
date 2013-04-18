@@ -132,7 +132,7 @@ void OLSModuleDevice::wait_ready()
 		Sleep(20);
 	}
 }
-void OLSModuleDevice::wait_sended()
+void OLSModuleDevice::wait_sended(int _cycles)
 {
 	int n =0;
 	while (1)
@@ -141,7 +141,7 @@ void OLSModuleDevice::wait_sended()
 		if (sent)
 			return;
 		n++;
-		if (n>250)
+		if (n>(250*_cycles))
 			throw std::exception("Данные не были отправлены");
 		Sleep(20);
 	}
@@ -162,12 +162,12 @@ void OLSModuleDevice::wait_received(int count)
 	}
 }
 
-void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
+void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles)
 {
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
 	periods_form[0] = tmp_periods;
-	ViUInt32 cycles_form[1]={1};
+	ViUInt32 cycles_form[1]={_cycles};
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
 	SErrorLog::Instance().writeln("=============================================================");
@@ -192,7 +192,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag)
 	sent = false;
 	stat = unols_trigger_imm(handler, GENERATOR); //запуск
 	throw_error(stat);
-	wait_sended();
+	wait_sended(_cycles);
 }
 
 void OLSModuleDevice::set_channel(int _chan, int _value)
