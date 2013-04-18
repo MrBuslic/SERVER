@@ -51,7 +51,7 @@ public:
 	* Ожидает резульата до 2 секунд, при таймауте генерируется исключение.
 	*/	
 	RRC001Result GetMeasure();
-
+	void Clear();
 	/**
 	*	\brief Установка режима накопления
 	*	
@@ -65,11 +65,12 @@ public:
 
 protected:
 	bool _ReadFromPort();
-
+private:
 	CSerialPortPtr m_pPort;
 
 	int            m_iLastPartialRead;
-	char           m_RxBuf[255];
+	char           m_RxBuf[RRC001Result::RAWSTRING_LENGTH];
+	char		   tmp[255];
 };
 
 class RRC101Module : public Dereferencer<RRC101ModuleDevice>

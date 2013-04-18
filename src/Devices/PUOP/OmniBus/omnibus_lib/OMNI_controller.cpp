@@ -6,6 +6,8 @@
 #include <stdexcept> 
 #pragma warning (pop)
 
+#include "../crashlib/Trace.h"
+
 F4_COMMAND operator ++ (F4_COMMAND& V, int)
 {
 	return V = F4_COMMAND(int(V)+1);
@@ -17,9 +19,13 @@ F4_COMMAND operator ++ (F4_COMMAND& V)
 
 OMNI_Controller::OMNI_Controller(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel)
 {
+	Trace T("OMNI_Controller::OMNI_Controller");
+	
 	card_interface = omni_interface;
 	cur_channel = channel;
 	cur_core = card_interface->getCurCore();
+
+	T << "cur_core " << QString::number(cur_core).toStdString() << "cur_channel" << QString::number(channel).toStdString() << std::endl;
 
 	int errval = BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
 
@@ -50,15 +56,20 @@ OMNI_Controller::OMNI_Controller(OMNIBUS_INTERFACE* omni_interface, CHANNELS cha
 }
 OMNI_Controller::~OMNI_Controller()
 {
+	Trace T("OMNI_Controller::~OMNI_Controller");
+	T << QString("cur_core %1 cur_channel %2").arg(cur_core).arg(cur_channel).toStdString() << std::endl;
+
 	BTI1553_BCConfig(BCCFG1553_DEFAULT | BCCFG1553_DISABLE, cur_channel, cur_core);
 }
 
 bool OMNI_Controller::send(int address, int subaddress, int word_count, bool with_answer, XMITFIELDS1553* Msg)
 {
+	Trace T("OMNI_Controller::send");
+	T <<  QString("adress %1 subaddress %2 word_count %3 with_answer % 4").arg(address).arg(subaddress).arg(word_count).arg(with_answer).toStdString() << std::endl;
+
 	Msg->ctrlflags = MSGCRT1553_BCRT | BUS;
 	Msg->cwd1      = BTI1553_ValPackCWD(address, with_answer, subaddress, word_count);//term t/r subadr word_count
 	last_cwd = Msg->cwd1;
-
 	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
 	if (errval < 0)
 		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X)") % errval).str().c_str(),errval);
@@ -75,8 +86,12 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 
 bool OMNI_Controller::send_data(int address, int subaddress, int word_count, unsigned short* words)
 {
+	Trace T("OMNI_Controller::send_data");
+	T <<  QString("adress %1 subaddress %2 word_count %3").arg(address).arg(subaddress).arg(word_count).toStdString() << std::endl;
+	
 	if(words == NULL)
 		throw std::invalid_argument("Не указан буфер для приема/передачи данных");
+
 
 	bool res = false;
 	XMITFIELDS1553 Msg;
@@ -87,6 +102,9 @@ bool OMNI_Controller::send_data(int address, int subaddress, int word_count, uns
 }
 bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 {
+	Trace T("OMNI_Controller::send_nep");
+	T <<  QString("ks %1 word_count %2").arg(ks).arg(word_count).toStdString() << std::endl;
+
 	if(words == NULL)
 		throw std::invalid_argument("Не указан буфер для приема/передачи данных");
 
@@ -96,6 +114,9 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 	int rt;
 
 	BTI1553_ValUnpackCWD(ks, &address, &rt, &subaddress, &wcval);
+
+	T <<  QString("adress %1 subaddress %2 rt %3 wcval %4").arg(address).arg(subaddress).arg(rt).arg(wcval).toStdString() << std::endl;
+
 	if ((!rt)&&(wcval != word_count))
 		throw std::invalid_argument("Число слов данных в командном слове не совпадает с размером буфера для приема/передачи");
 
@@ -111,6 +132,8 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 }
 bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 {
+	Trace T("OMNI_Controller::send_command");
+	T <<  QString("adress %1 code %2").arg(address).arg(code).toStdString() << std::endl;
 	bool res = false;
 	XMITFIELDS1553 Msg;
 
@@ -133,12 +156,21 @@ bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 	if((itr->second.first == true) &&  (itr->second.second == true)/*Есть прием данных*/)
 		*data = Msg.data[0];
 
+	T <<  QString("adress %1 code %2 data %3").arg(address).arg(code).arg(*data).toStdString() << std::endl;
 	return res;
 }
 bool OMNI_Controller::query_data(int address, int subaddress, int word_count, unsigned short* words)
 {
+	Trace T("OMNI_Controller::query_data");
+
+	T <<  QString("adress %1 subaddress %2 word_count %3").arg(address).arg(subaddress).arg(word_count).toStdString() << std::endl;
+	
 	if(words == NULL)
 		throw std::invalid_argument("Не указан буфер для приема данных");
+
+	QString words_str = "";
+	for(int i = 0; i < word_count; ++i)
+		words_str += QString(" %1").arg(words[i]);
 
 	bool res = false;
 	XMITFIELDS1553 Msg;
@@ -153,18 +185,25 @@ int OMNI_Controller::get_last_cwd()
 }
 void OMNI_Controller::set_bus(bool reserve)
 {
+	Trace T("OMNI_Controller::set_bus");
+	T <<  QString("receive %1").arg(reserve ? "true" : "false").toStdString() << std::endl;
 	BUS = reserve ? MSGCRT1553_BUSB : MSGCRT1553_BUSA;
 }
 
 unsigned short OMNI_Controller::getAmplitude()
 {
+	Trace T("OMNI_Controller::getAmplitude");
 	unsigned short tmp;
 	BTI1553_ParamAmplitudeGet(&tmp, cur_channel, cur_core);
+	
+	T <<  QString("amp %1 cur_channel %2 cur_core %3").arg(tmp).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
 	return tmp;
 }
 
 void OMNI_Controller::set_error(bool on)
 {
+	Trace T("OMNI_Controller::set_error");
+	T <<  QString("on  %1").arg(on ? "true" : "false").toStdString() << std::endl;
 	BTI1553_ErrorCtrl(on ? (ERRCTRL1553_ON | ERRCTRL1553_ANYMSG) : ERRCTRL1553_OFF, cur_channel, cur_core);
 }
 

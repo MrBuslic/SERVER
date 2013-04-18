@@ -2,10 +2,21 @@
 #include <boost/format/exceptions.hpp>
 
 #include "mon_application.h"
+#include <fstream>
+#include "../crashlib/Trace.h"
 
 MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::Instance())
 {
 	this->QObject::setObjectName("Сервер монитора для OmniBusBox");
+	
+
+	const QString crash_log_path = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("monitor_crash_logs");
+	QDir crash_logs_dir(crash_log_path);
+	if(!crash_logs_dir.exists())
+		crash_logs_dir.mkpath(crash_log_path);
+	std::fstream code_logging(QString("%1/%2_monitor_logging.log").arg(crash_log_path).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss")).toLocal8Bit(), std::ios::out | std::ios::app);
+	Trace::SetOutputStream(code_logging);
+
 	try
 	{
 		connect(&mko_monitor, SIGNAL(toLog(QString)),			this, SIGNAL(toLog(QString)));
