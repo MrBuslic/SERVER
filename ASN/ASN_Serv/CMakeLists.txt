@@ -28,7 +28,7 @@ add_executable(ASN_Serv WIN32
 			  ${HEADERS_ASN}
 			  ${MOC_SOURCES}
 			  ${KPA_COMPONENTS_SOURCES})
-target_link_libraries (ASN_Serv ${QT_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB unfoi_32.lib Visa32.lib unols_32.lib)
+target_link_libraries (ASN_Serv ${QT_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB unfoi_32.lib Visa32.lib unols_32.lib logging.lib)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" ASNSRV_BIN_DIR)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)

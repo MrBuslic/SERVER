@@ -110,8 +110,9 @@ public:
 	 * PULSE_FT - длительность среза (FT - FALL TIME)
 	 * N_RT - дискрет начала фронта
 	 * N_FT - дискрет начала среза
+	 * CLOCK_WIDTH - период
 	 */
-	enum par_name{ZERO_LEVEL, HIGH_LEVEL, N_RT, N_FT, PULSE_WIDTH, PULSE_RT, PULSE_FT};
+	enum par_name{ZERO_LEVEL, HIGH_LEVEL, N_RT, N_FT, PULSE_WIDTH, PULSE_RT, PULSE_FT, CLOCK_WIDTH};
 	///Список соответствия названий параметров и их значений
 	typedef QMap<par_name, QVariant> par_map;
 	/**
@@ -199,7 +200,7 @@ public:
 	*	\param rise - флаг измерения по переднему фронту(false - по заднему фронту)
 	*	\return Строка с резльтом сравнения параметров
 	*/
-	QString calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise = true);	
+	QString calcDelay(par_map pulse_values, int ti_n, double ti_clock_width, double dt, /*ViInt32 size, double lvl,*/ int vx, QString table_name, QString sub_name, bool rise = true);	
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	///Путь к файлу с таблицами эталонов
 	const QString path_to_etalons;
