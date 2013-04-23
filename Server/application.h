@@ -574,7 +574,7 @@ public slots:
 	int KONTROL_KIAK(QString IMYA);
 	int KONTROL_KIAK_NEP(QString IMYA);
 	int KONTROL_ZAPROS(int N);
-	int KONTROL_ZAPROS0(int T, int DOPUSK, int KONTROL_VREMENI_MKO);
+	int KONTROL_ZAPROS0(int T, int VREM_OZH, int DOPUSK, int KONTROL_VREMENI_MKO);
 	int KONTROL_ZAPROS5(int T, int DOPUSK, QString PRIZNAK_FSHV, QString PRIZNAK_FINIK);
 	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T, int DOP);
 	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA);
@@ -625,6 +625,7 @@ public slots:
 	int VYDAT_KPRD(QString ZNACH);
 	int VYDAT_KPI_NEPRER(int S1, int Tv);
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
+	int VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv);
 
 	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
@@ -761,7 +762,7 @@ public slots:
 	int PODAT_BS_BKUPI(QVariantList SH1);
 	int SNYAT_BS_BKUPI(QVariantList SH1);
 	int KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2);
-	int KONTROL_IZOLYACII_BKUPI(int MSI);
+	int KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA);
 	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
