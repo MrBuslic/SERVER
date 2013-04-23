@@ -225,6 +225,15 @@ public:
 	void vch_message_timer(unsigned char* msg, int timeout);
 
 	/**
+	*	\brief Выдача технологического сообщения
+	*	\param CHISLO - число тактов закрытых каналов перед символом
+	*	\param Tz - время паузы
+	*	\param SIMV - символы для выдачи
+	*	\param Tv - время передачи сообщения
+	*/
+	void vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv);
+
+	/**
 	*	\brief Выдача КПИ1
 	*	\param _word - сообщение
 	*	\param _si - признак специалного искажения
@@ -306,6 +315,8 @@ private:
 	Chan_group kpi_group;
 	///Группа каналов КПИ+мощность
 	Chan_group kpi_din_group;
+	///Группа каналов для технологической выдачи
+	Chan_group kpi_tech_group;
 
 	friend class KPRDModule;
 	///Размер буфера для сообщения о результатах теста
