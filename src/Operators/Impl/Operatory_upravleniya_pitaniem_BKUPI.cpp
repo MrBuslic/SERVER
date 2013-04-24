@@ -258,7 +258,7 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI)
+int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI, double& IMYA_PEREM)
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	if ((*kp50_handler)->check_allchan_state(true) != 0)
@@ -293,7 +293,7 @@ int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI)
 		toLog(QString("сопротивление изоляции %1 Ом").arg(tmp));
 	}
 	measured_res /= 10;
-
+	IMYA_PEREM = measured_res;
 	if ((measured_res > 0)&&( measured_res <= MSI*1000))
 	{
 		toProtocol(QString("Сопротивление изоляции меньше нормы (%1 Ом)").arg(measured_res));

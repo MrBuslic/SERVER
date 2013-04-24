@@ -371,10 +371,10 @@ void MBKOIModuleDevice::defaultOSCOptionsToFile(QString fname)
 	if(!osc_settings.contains("INPUT_RANGE"))
 		osc_settings.setValue("INPUT_RANGE", def_osc5_opt.input_range);
 
-	if(!osc_settings.contains("DIVERGENCE/ПИ8"))
-		osc_settings.setValue("DIVERGENCE/ПИ8", 5e-7);
-	if(!osc_settings.contains("DIVERGENCE/ПИ15"))
-		osc_settings.setValue("DIVERGENCE/ПИ15", 30e-9);
+	if(!osc_settings.contains("DIVERGENCE/PI8"))
+		osc_settings.setValue("DIVERGENCE/PI8", 5e-7);
+	if(!osc_settings.contains("DIVERGENCE/PI15"))
+		osc_settings.setValue("DIVERGENCE/PI15", 30e-9);
 
 	/*if(!osc_settings.contains("FIXLEVEL/MIDDLE"))
 		osc_settings.setValue("FIXLEVEL/MIDDLE", 1.5);
@@ -386,17 +386,17 @@ void MBKOIModuleDevice::defaultOSCOptionsToFile(QString fname)
 	QStringList st_list = QStringList() << "TI" << "SI" << "KI" << "SR";
 	foreach(QString signal_type, st_list)
 	{
-		if(!osc_settings.contains(QString("MIN_VAL/%1/ПИ8").arg(signal_type)))
-			osc_settings.setValue(QString("MIN_VAL/%1/ПИ8").arg(signal_type), 450e-9);
+		if(!osc_settings.contains(QString("MIN_VAL/%1/PI8").arg(signal_type)))
+			osc_settings.setValue(QString("MIN_VAL/%1/PI8").arg(signal_type), 450e-9);
 
-		if(!osc_settings.contains(QString("MAX_VAL/%1/ПИ8").arg(signal_type)))
-			osc_settings.setValue(QString("MAX_VAL/%1/ПИ8").arg(signal_type), 600e-9);
+		if(!osc_settings.contains(QString("MAX_VAL/%1/PI8").arg(signal_type)))
+			osc_settings.setValue(QString("MAX_VAL/%1/PI8").arg(signal_type), 600e-9);
 
-		if(!osc_settings.contains(QString("MIN_VAL/%1/ПИ15").arg(signal_type)))
-			osc_settings.setValue(QString("MIN_VAL/%1/ПИ15").arg(signal_type), 236e-9);
+		if(!osc_settings.contains(QString("MIN_VAL/%1/PI15").arg(signal_type)))
+			osc_settings.setValue(QString("MIN_VAL/%1/PI15").arg(signal_type), 236e-9);
 
-		if(!osc_settings.contains(QString("MAX_VAL/%1/ПИ15").arg(signal_type)))
-			osc_settings.setValue(QString("MAX_VAL/%1/ПИ15").arg(signal_type), 350e-9);
+		if(!osc_settings.contains(QString("MAX_VAL/%1/PI15").arg(signal_type)))
+			osc_settings.setValue(QString("MAX_VAL/%1/PI15").arg(signal_type), 350e-9);
 	}
 	osc_settings.endGroup();
 	osc_settings.sync();

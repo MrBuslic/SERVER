@@ -27,7 +27,7 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib)
+target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 

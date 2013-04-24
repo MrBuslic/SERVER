@@ -1194,7 +1194,7 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 	return SUCCESS;
 };
 
-int MApplication::KONTROL_ZAPROS0_impl(int T, int DOPUSK, int KONTROL_VREMENI_MKO) 
+int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK, int KONTROL_VREMENI_MKO) 
 {
 	if ((T<=10) || (T>36000))
 	{
@@ -1207,7 +1207,7 @@ int MApplication::KONTROL_ZAPROS0_impl(int T, int DOPUSK, int KONTROL_VREMENI_MK
 	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << DOPUSK);
 
 	OmnibusASN omnibus_ASN(omni_handler);
-	omnibus_ASN.waitASN(T*1000, KONTROL_VREMENI_MKO==1);
+	omnibus_ASN.waitASN((T+VREM_OZH)*1000, KONTROL_VREMENI_MKO==1);
 	
 	return SUCCESS;
 }
@@ -1835,8 +1835,8 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	}
 	else
 	{
-		compare_res = EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, ti_et_values, "ТИ");
-		compare_res += EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, inf_et_values, "ИНФ");
+		compare_res = EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, ti_et_values, "TI");
+		compare_res += EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, inf_et_values, "INF");
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if(!compare_res.isEmpty())
@@ -1849,7 +1849,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 int MApplication::KONTR_SINXR_BKOI_impl(int VX) 
 {
 	int res = SUCCESS;
-
+	
 	class
 	{
 	public:
@@ -1921,7 +1921,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	double ti_clock_width = 0.0;
 	if(nti)
 	{	
-		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, table_name, regime+"/ТИ", VX, true, op.dt, true);
+		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, table_name, regime+"/TI", VX, true, op.dt, true);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1946,7 +1946,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nsi = !nsi_calc_values.isEmpty();
 	if(nsi)
 	{
-		 QString compare_res = osc_handler->compareGeneralEtalons(nsi_calc_values, table_name, regime+"/СИ", VX);
+		 QString compare_res = osc_handler->compareGeneralEtalons(nsi_calc_values, table_name, regime+"/SI", VX);
 		 if(!compare_res.isEmpty())
 		 {
 			 toProtocol(compare_res);
@@ -1962,7 +1962,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 
 	if(nti && nsi)
 	{
-		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/СИ");
+		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1977,7 +1977,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nki = !nki_calc_values.isEmpty();
 	if(nki)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime + "/КИ", VX);
+		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime + "/KI", VX);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1993,7 +1993,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nki)
 	{
-		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl, */VX, table_name, regime + "/КИ");
+		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl, */VX, table_name, regime + "/KI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2008,7 +2008,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nsr = !nsr_calc_values.isEmpty();
 	if(nsr)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime + "/СР", VX, false);
+		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime + "/SR", VX, false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2024,7 +2024,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nsr)
 	{	
-		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/СР");
+		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2034,7 +2034,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, op.ev_lvl);
 		osc_handler->startMeasure();
 
-		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/СР", false);
+		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR", false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
