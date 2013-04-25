@@ -319,6 +319,12 @@ void MApplication::TestModules(QVariantList modules)
 	initial_state_test();
 }
 
+void MApplication::ReconfigModules(QVariantList modules)
+{
+	int a =6;
+	a++;
+}
+
 void MApplication::SetDepModules(QVariantList modules)
 {
 	/*

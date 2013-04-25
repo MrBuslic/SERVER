@@ -459,6 +459,7 @@ public slots:
 	 *	\remark Формат modules - QVariantList<QVariantList<QString>(исходный_модуль зависимый_модуль) >
 	 */
 	void SetDepModules(QVariantList modules);
+	void ReconfigModules(QVariantList modules);
 
 	/**
 	 *	\brief Интерфейсная функция, осуществляющая тестирование всех утсройств всех модулей
