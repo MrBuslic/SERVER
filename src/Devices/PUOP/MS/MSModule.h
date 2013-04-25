@@ -51,7 +51,7 @@ public:
 	///Деструктор класса MSModuleDevice
 	~MSModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	*	\brief Инициализация устройства

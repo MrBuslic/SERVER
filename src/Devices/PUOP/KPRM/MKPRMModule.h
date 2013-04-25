@@ -75,7 +75,7 @@ public:
 	///Деструктор класса MKPRMModuleDevice
 	~MKPRMModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	///Определение типа массива кадров
 	typedef QList< QList< QList <BYTE> > > vectx3;
