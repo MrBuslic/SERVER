@@ -58,6 +58,10 @@ public:
 	{
 		return wanted_device<MFSKModuleDevice>("МФСК24");
 	}
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 };
 
 /**

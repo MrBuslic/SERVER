@@ -321,8 +321,35 @@ void MApplication::TestModules(QVariantList modules)
 
 void MApplication::ReconfigModules(QVariantList modules)
 {
-	int a =6;
-	a++;
+	if(modules.isEmpty())
+		return;
+
+	QHash<QString, QVariant> tmp_map;
+	QVariantListToQVariantHash(modules, &tmp_map);
+	for(QHash<QString, QVariant>::iterator map_itr = tmp_map.begin(); map_itr != tmp_map.end(); map_itr++)
+	{
+		MODULE_LIST::const_iterator itr = lst_modules.find(map_itr.key().toStdString());
+		QStringList devices = map_itr.value().toStringList();
+		if(devices.isEmpty())
+			continue;
+		if(itr != lst_modules.end())//Если нашли модуль с таким именем
+		{
+			HWModule* sel_module = (*itr).second;
+			QStringList sel_devices = map_itr.value().toStringList();
+			QString mod_str = std::find_if(lst_modules.cbegin(), lst_modules.cend(), ((&bl::_1)->*&MODULE_LIST::value_type::second == sel_module))->first.c_str();
+
+			foreach(const QString& device, devices)
+			{
+				HWModule::DEVICE_LIST::iterator sel_dev_itr = sel_module->lst_device.find(device);
+				if(sel_dev_itr!=sel_module->lst_device.end())
+				{
+					(*sel_dev_itr)->deinit();
+					(*sel_dev_itr)->init();
+				}
+			}
+		}
+	}
+
 }
 
 void MApplication::SetDepModules(QVariantList modules)

@@ -48,7 +48,10 @@ public:
 	KP50ModuleDevice(ViRsrc _addr);
 	///Деструктор класса KP50ModuleDevice
 	~KP50ModuleDevice();
-
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	 *  \brief получение номера канала по имени
 	 *

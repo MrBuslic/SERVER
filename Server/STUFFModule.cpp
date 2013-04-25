@@ -130,3 +130,6 @@ void OSCSTUFFModuleDevice::defaultBRTKOSCOptionsToFile(QString fname)
 	osc_settings.endGroup();
 	osc_settings.sync();
 }
+
+void STUFFModuleDevice::init(){}
+void STUFFModuleDevice::deinit(){}

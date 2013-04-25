@@ -36,6 +36,10 @@ void KPRDModuleDevice::init()
 	//add_channels(ant_group);
 	//ols()->set_channels(ant_group);
 }
+void KPRDModuleDevice::deinit()
+{
+}
+
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {
 	char tmp[max_buf_size];

@@ -891,3 +891,13 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	}
 	return res;
 }
+	///Инициализация устройства
+	void CBKModuleDevice::init()
+	{
+
+	}
+	///Деинициализация устройства
+	void CBKModuleDevice::deinit()
+	{
+
+	}

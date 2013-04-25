@@ -41,6 +41,10 @@ public:
 	virtual void PS_ON();
 	///Выключение
 	virtual void PS_OFF();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	*	\brief Установка напряжения
 	*	\param _volt - требуемое напряжение

@@ -434,18 +434,30 @@ void Chan_group::set_channels_mask(VERY_LONG chans, int n)
 {
 	chan_data[n] = chans;
 }
-OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(), mode(NONE)
+
+void OLSModuleDevice::init()
 {
-	int stat = unols_init(_addr, 1, 1, &handler);
+	int stat = unols_init(get_rsrc_addr(), 1, 1, &handler);
 	if(stat)
 	{
 		throw std::exception("модуль ОЛС: Ошибка инициализации");
 	}
 }
 
-OLSModuleDevice::~OLSModuleDevice()
+void OLSModuleDevice::deinit()
 {
 	unols_close(handler);
+}
+
+OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(), mode(NONE)
+{
+	init();
+}
+
+
+OLSModuleDevice::~OLSModuleDevice()
+{
+	deinit();
 }
 
 OLSModule::OLSModule()

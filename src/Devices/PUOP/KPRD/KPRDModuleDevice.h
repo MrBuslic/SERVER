@@ -129,6 +129,7 @@ public:
 	void set_channels(const Chan_group& chan_group, int _cycles = 1);
 	///Инициализация
 	void init();
+	void deinit();
 	/**
 	*	\brief Установка частоты управляющего ОЛС
 	*	\param _freq - частота для установки

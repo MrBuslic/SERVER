@@ -45,6 +45,10 @@ public:
 	bool SelfTest(QString& err_msg);
 	bool Initialize();
 	bool Deinitialize();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	*	\brief Запрос последнего результата измерения
 	*	

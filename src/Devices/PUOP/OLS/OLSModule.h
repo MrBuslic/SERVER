@@ -169,6 +169,10 @@ public:
 	OLSModuleDevice(ViRsrc _addr);
 	///Деструктор класса OLSModuleDevice
 	~OLSModuleDevice();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	*	\brief Чтение данных с запуском
 	*	\param count - число периодов

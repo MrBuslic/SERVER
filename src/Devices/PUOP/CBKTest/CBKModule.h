@@ -191,7 +191,10 @@ private:
 
 public:
 	virtual bool selfTest(QString& err_msg) = 0;
-
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	static void newLog(LPCSTR logStr);
 
 	CBKModuleDevice() : HWDevice() 

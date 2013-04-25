@@ -42,7 +42,10 @@ public:
 	 * \param _corenum - номер используемого ядра OMNIBusBox
 	 */
 	OMNIBUSModuleDevice(char* _corenum);
-
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	///Процедура самотестирования
 	bool self_test();
 	/**

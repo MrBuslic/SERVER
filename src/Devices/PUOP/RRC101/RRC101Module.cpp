@@ -24,6 +24,17 @@ bool RRC101ModuleDevice::Deinitialize()
 	return true;
 };
 
+void RRC101ModuleDevice::init()
+{
+	Initialize();
+}
+
+void RRC101ModuleDevice::deinit()
+{
+	Deinitialize();
+}
+
+
 RRC101ModuleDevice::RRC101ModuleDevice(char* addr) : m_pPort(CSerialPortPtr(new CSerialPort())), HWDevice(), m_iLastPartialRead(0)
 {
 	//m_pPort->SetPortName(const_cast<char*>(addr.toStdString().c_str()));
