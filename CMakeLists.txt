@@ -35,7 +35,7 @@ set_source_files_properties(${MKO_DIR}\\table.cpp ${MKO_DIR}\\kiak_table.cpp ${O
 
 add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\Release\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\Release\\logging.dll
 
 										COMMAND ..\\tzgenerator\\build2.bat release
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${MKO_DIR}\\table.cpp

@@ -38,7 +38,7 @@ public:
 	///Деструктор класса MFSKModuleDevice
 	~MFSKModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	*	\brief Инициализация устройства

@@ -58,7 +58,7 @@ public:
 	MBKOIModuleDevice(ViRsrc _addr);
 	~MBKOIModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 
 	void init();

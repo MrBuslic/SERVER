@@ -54,7 +54,7 @@ public:
 	///Деструктор класса OSC5ModuleDevice
 	~OSC5ModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	 *  \brief Инициализиция и подключение к носителю
