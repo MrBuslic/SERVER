@@ -56,7 +56,7 @@ public:
 	///Деструктор класса MN8ModuleDevice
 	~MN8ModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	*	\brief Инициализация устройства

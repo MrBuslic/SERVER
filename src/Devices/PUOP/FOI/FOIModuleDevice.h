@@ -85,6 +85,10 @@ public:
 	bool check_interrupt(int n, int line, double u, double t);
 	///Самотестирование
 	void selfTest();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 private:
 	///Связь с модулем
 	friend class FOIModule;

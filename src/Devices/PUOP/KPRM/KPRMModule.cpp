@@ -52,6 +52,10 @@ void KPRMModuleDevice::init()
 	ols()->set_mask(ant_group.get_mask()[0] | rezh_group.get_mask()[0] | freq_group.get_mask()[0]);
 }
 
+void KPRMModuleDevice::deinit()
+{
+
+}
 
 bool KPRMModule::toggle_ant(QString ANT)
 {

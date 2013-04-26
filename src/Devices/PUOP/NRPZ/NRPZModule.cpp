@@ -47,14 +47,14 @@ void NRPZModuleDevice::format_message(const char* msg, int err_code)
   throw NRPZ_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
-NRPZModuleDevice::~NRPZModuleDevice()
+void NRPZModuleDevice::deinit()
 {
 	rsnrpz_close(handler);
 }
 
-NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+void NRPZModuleDevice::init()
 {
-	int err = rsnrpz_init(_addr, 1, 1, &handler);
+	int err = rsnrpz_init(get_rsrc_addr(), 1, 1, &handler);
 	if(err)
 		throw NRPZ_Err("модуль NRP-Z: Ошибка инициализации", err);
 
@@ -85,6 +85,17 @@ NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 	if (err)
 		format_message("Ошибка установки частоты измеряемого сигнала 0x%X (%s)", err);
 
+
+}
+
+NRPZModuleDevice::~NRPZModuleDevice()
+{
+	deinit();
+}
+
+NRPZModuleDevice::NRPZModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+{
+	init();
 }
 
 double NRPZModuleDevice::get_power()

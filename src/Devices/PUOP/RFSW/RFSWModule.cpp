@@ -9,12 +9,22 @@
 
 RFSWModuleDevice::RFSWModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
-	int err = unrfsw_init(_addr, 1, 1, &handler);
+	init();
+}
+
+RFSWModuleDevice::~RFSWModuleDevice()
+{
+	deinit();
+}
+
+void RFSWModuleDevice::init()
+{
+	int err = unrfsw_init(get_rsrc_addr(), 1, 1, &handler);
 	if(err)
 		throw RFSW_Err("модуль коммутатора RF SWITCH: Ошибка инициализации", err);
 }
 
-RFSWModuleDevice::~RFSWModuleDevice()
+void RFSWModuleDevice::deinit()
 {
 	unrfsw_close(handler);
 }

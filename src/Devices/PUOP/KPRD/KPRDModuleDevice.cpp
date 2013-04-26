@@ -15,7 +15,8 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
 										freq_group	 (FREQ_P_CLOCK,	    FREQ_1_ENABLE,	54,   true),
 										kpi_group	 (KPI_P,			KPI_R,			256,  false),
-										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true)
+										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true),
+										kpi_tech_group(KPI_P,			KPI_R,		    2500, true)
 {
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
@@ -35,6 +36,10 @@ void KPRDModuleDevice::init()
 	//add_channels(ant_group);
 	//ols()->set_channels(ant_group);
 }
+void KPRDModuleDevice::deinit()
+{
+}
+
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {
 	char tmp[max_buf_size];
@@ -241,8 +246,27 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
-	set_channels(kpi_group, timeout/(500*1e-6)/256);
+	set_channels(kpi_group, timeout/cur_ols_freq/256);
 	kpi_group.set_channels(KPI_P);
+}
+
+void KPRDModuleDevice::vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv)
+{
+	kpi_tech_group.clear_channels();
+	int tmp_pause_length = Tz/cur_ols_freq-1;
+	int tmp_symb_length = tmp_pause_length+CHISLO+2;
+	int tmp_cycles = Tv/cur_ols_freq/tmp_symb_length;
+	for (int i = 0; i < SIMV.size(); i++)
+	{
+		for (int j = 0; j < tmp_pause_length; j++)
+			kpi_tech_group.set_channels(KPI_P, i*tmp_symb_length+j);
+		if (SIMV.at(i) == QChar('0'))
+			kpi_tech_group.set_channels(KPI_0, i*tmp_symb_length+CHISLO);
+		else
+			kpi_tech_group.set_channels(KPI_1, i*tmp_symb_length+CHISLO);
+		kpi_tech_group.set_channels(KPI_P, i*tmp_symb_length+CHISLO+1);
+	}
+	set_channels(kpi_tech_group, tmp_cycles);
 }
 
 void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)

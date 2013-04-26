@@ -6,7 +6,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtService/qtservice.h>
 #include <qstring.h>
-
+#include<Windows.h>
 
 #define QAXSERVICE \
 	}\

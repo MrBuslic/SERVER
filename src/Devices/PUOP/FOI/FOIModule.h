@@ -63,7 +63,7 @@ private:
 	///Линия по-умолчанию
 	static const int default_line = 3;
 	///Напряжение по-умолчанию
-	static const int default_voltage = 4;
+	static const int default_voltage = 5;
 	///Длиельность по-умолчанию
 	const float default_duration;
 	///Массив напряжений

@@ -10,12 +10,20 @@ QString PSModule::ps_addr = "";
 int PSModule::ag_port = 0;
 int PSModule::ps_port = 0;
 
-PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDevice(), addr(_addr), port(_port)
+PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDevice(), addr(_addr), port(_port), add_str(_add_str)
 {
-	add_str = _add_str;
+	init();
+}
+
+void PSModuleDevice::init()
+{
 	ps_socket.connectToHost(addr,port);
 	if (!ps_socket.waitForConnected(5000))
 		throw PS_Err(QString("источник питания: ошибка соединения %1").arg(ps_socket.error()).toUtf8(), ps_socket.error());
+}
+void PSModuleDevice::deinit()
+{
+	ps_socket.close();
 }
 
 void PSModuleDevice::PS_ON()

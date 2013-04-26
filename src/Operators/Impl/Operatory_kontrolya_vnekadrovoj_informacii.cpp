@@ -1194,7 +1194,7 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 	return SUCCESS;
 };
 
-int MApplication::KONTROL_ZAPROS0_impl(int T, int DOPUSK, int KONTROL_VREMENI_MKO) 
+int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK, int KONTROL_VREMENI_MKO) 
 {
 	if ((T<=10) || (T>36000))
 	{
@@ -1207,7 +1207,7 @@ int MApplication::KONTROL_ZAPROS0_impl(int T, int DOPUSK, int KONTROL_VREMENI_MK
 	omni_handler.send_directive("ZAPROS_0", QList<QVariant>() << T << DOPUSK);
 
 	OmnibusASN omnibus_ASN(omni_handler);
-	omnibus_ASN.waitASN(T*1000, KONTROL_VREMENI_MKO==1);
+	omnibus_ASN.waitASN((T+VREM_OZH)*1000, KONTROL_VREMENI_MKO==1);
 	
 	return SUCCESS;
 }
@@ -1703,22 +1703,22 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	boost::shared_array<ViReal64> buff(new ViReal64[pulse]);//Массив результатов измерений
 	std::fill(buff.get(), buff.get() + pulse, 0);
 	osc_handler->readWaveform(OSC5ModuleDevice::CH_1, &t0, &op.dt, pulse, buff.get());//Чтение данных по второму канала (тактовых импульсов
-	QFile ti1_file("ti1.txt");
+	/*QFile ti1_file("ti1.txt");
 	ti1_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	for(int i = 0; i < pulse; ++i)
 		ti1_file.write(QString("\n%1").arg(buff[i]).toLocal8Bit());
-	ti1_file.close();
+	ti1_file.close();*/
 	OSC5ModuleDevice::par_map calc_values = osc_handler->calculateValues(buff.get());		//Расчет ТИ
 	double rt_val = calc_values.value(OSC5ModuleDevice::N_RT).toInt() * op.dt; //Середина фронта ТИ в мкс
 	
 
 	std::fill(buff.get(), buff.get() + pulse, 0);
 	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &op.dt, pulse, buff.get());//Чтение данных по первому канала (импульсов информации)
-	QFile inf1_file("inf1.txt");
+	/*QFile inf1_file("inf1.txt");
 	inf1_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	for(int i = 0; i < pulse; ++i)
 		inf1_file.write(QString("\n%1").arg(buff[i]).toLocal8Bit());
-	inf1_file.close();
+	inf1_file.close();*/
 
 	OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff.get()); 
 	double ev_rt_val = ev_calc_values.value(OSC5ModuleDevice::N_RT).toInt() * op.dt; //Середина фронта информации в мкс
@@ -1761,21 +1761,21 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	osc_handler->stopMeasure();
 	std::fill(buff.get(), buff.get() + pulse, 0);
 	osc_handler->readWaveform(OSC5ModuleDevice::CH_1, &t0, &op.dt, pulse, buff.get());
-	QFile ti2_file("ti2.txt");
+	/*QFile ti2_file("ti2.txt");
 	ti2_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	for(int i = 0; i < pulse; ++i)
 		ti2_file.write(QString("\n%1").arg(buff[i]).toLocal8Bit());
-	ti2_file.close();
+	ti2_file.close();*/
 	calc_values = osc_handler->calculateValues(buff.get());		//Расчет ТИ
 	double rt_val2 = calc_values.value(OSC5ModuleDevice::N_RT).toInt() * op.dt; //Середина среза ТИ в мкс
 	
 	std::fill(buff.get(), buff.get() + pulse, 0);
 	osc_handler->readWaveform(OSC5ModuleDevice::CH_2, &t0, &op.dt, pulse, buff.get());//Чтение данных по первому канала (импульсов информации)
-	QFile inf2_file("inf2.txt");
+	/*QFile inf2_file("inf2.txt");
 	inf2_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	for(int i = 0; i < pulse; ++i)
 		inf2_file.write(QString("\n%1").arg(buff[i]).toLocal8Bit());
-	inf2_file.close();
+	inf2_file.close();*/
 	ev_calc_values = osc_handler->calculateValues(buff.get());
 	double ev_ft_val = ev_calc_values.value(OSC5ModuleDevice::N_FT).toInt() * op.dt;//Середина среза информации в мкс
 
@@ -1835,8 +1835,8 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	}
 	else
 	{
-		compare_res = EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, ti_et_values, "ТИ");
-		compare_res += EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, inf_et_values, "ИНФ");
+		compare_res = EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, ti_et_values, "TI");
+		compare_res += EtalonsReader(osc_handler->path_to_etalons).compareValuesList(table_name, inf_et_values, "INF");
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if(!compare_res.isEmpty())
@@ -1849,7 +1849,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 int MApplication::KONTR_SINXR_BKOI_impl(int VX) 
 {
 	int res = SUCCESS;
-
+	
 	class
 	{
 	public:
@@ -1865,7 +1865,11 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 				ViReal64 t0 = 0;
 				boost::shared_array<ViReal64> buff(new ViReal64[pulse]);
 				osc_handler->readWaveform(channel, &t0, &op.dt, pulse, buff.get());
-		
+				/*QFile file(QString("bkoi_%1.txt").arg(signal_type));
+				file.open(QIODevice::WriteOnly | QIODevice::Text);
+				for(int i = 0; i < pulse; ++i)
+					file.write(QString("\n%1").arg(buff[i]).toLocal8Bit());
+				file.close();*/
 				calc_values = osc_handler->calculateValues(buff.get(), true);
 			}
 			return calc_values;
@@ -1914,6 +1918,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	bool nti = !nti_calc_values.isEmpty();
 
 	int ti_n_rt = 0, ti_n_ft = 0;
+	double ti_clock_width = 0.0;
 	if(nti)
 	{	
 		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, table_name, regime+"/TI", VX, true, op.dt, true);
@@ -1924,6 +1929,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		}
 		ti_n_rt = nti_calc_values.value(OSC5ModuleDevice::N_RT).toInt();
 		ti_n_ft = nti_calc_values.value(OSC5ModuleDevice::N_FT).toInt();
+		ti_clock_width = nti_calc_values.value(OSC5ModuleDevice::CLOCK_WIDTH).toDouble();
 	}
 	else
 	{
@@ -1956,7 +1962,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 
 	if(nti && nsi)
 	{
-		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/SI");
+		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1987,7 +1993,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nki)
 	{
-		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/KI");
+		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl, */VX, table_name, regime + "/KI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2018,7 +2024,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	if(nti && nsr)
 	{	
-		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, op.dt, size, op.ev_lvl, VX, table_name, regime + "/SR");
+		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -2028,7 +2034,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, op.ev_lvl);
 		osc_handler->startMeasure();
 
-		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, op.dt, size, op.ev_lvl, VX, table_name, regime + "/SR", false);
+		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR", false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);

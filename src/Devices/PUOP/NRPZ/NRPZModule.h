@@ -48,6 +48,10 @@ public:
 	*	\return Результат измерения мощности
 	*/
 	double get_power();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 private:
 	///Связь с модулем
 	friend class NRPZModule;

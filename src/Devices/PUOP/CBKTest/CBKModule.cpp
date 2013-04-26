@@ -4,8 +4,65 @@
 #include <QFileInfo>
 #include "Settings.h"
 
+#include <regex>
+#include <string>
+#include <vector>
+#include <fstream>
+
 SINGLETON_DEF(FOIModule);
 
+class ConfigUpdater
+{
+public:
+	void ProcessTemplate(const std::string& tmplName, const std::string& outName);
+	void SetVariable(const std::string& key, const std::string& value);
+
+private:
+	std::regex BuildREForVariable(const std::string& varname);
+
+	typedef std::pair<std::regex, std::string> ReplacementData;
+	typedef std::vector<ReplacementData> Configuration;
+
+	Configuration m_vars;
+};
+
+//////////////////////////////////////////////////////////////////////////
+
+std::regex ConfigUpdater::BuildREForVariable(const std::string& varname)
+{
+	return std::regex(std::string("^(") + varname + "\\s*=\\s*)([^;]+)(;.*)$");
+}
+
+void ConfigUpdater::SetVariable(const std::string& key, const std::string& value)
+{
+	m_vars.push_back(ReplacementData(BuildREForVariable(key), std::string("$1 ") + value + std::string("$3")));  // $13$3
+}
+
+void ConfigUpdater::ProcessTemplate(const std::string& tmplName, const std::string& outName)
+{
+	std::fstream ifs, ofs;
+	std::string buf;
+	
+	ifs.open(tmplName, std::ios::in);
+	ofs.open(outName, std::ios::out);
+	
+	while (std::getline(ifs, buf))
+	{
+		bool matched = false;
+		std::for_each(m_vars.begin(), m_vars.end(), [&](const ReplacementData& repData)
+		{
+			if (!matched && (matched = std::regex_match(buf, std::get<0>(repData))))
+				ofs << std::regex_replace(buf, std::get<0>(repData), std::get<1>(repData)) << std::endl;
+		});
+		if (!matched)
+			ofs << buf << std::endl;
+	}
+
+	ifs.close();
+	ofs.close();
+}
+
+//////////////////////////////////////////////////////////////////////////
 
 MemShareClass::MemShareClass()
 {
@@ -29,7 +86,7 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 {
 	if (server->RxMsg()->bStart)
 	{
-		SCBKSignalClass::Instance().emit_signal("Установка нового соединения.");
+		SSignalClass::Instance().toLog("Установка нового соединения.");
 		server->TxMsg()->Clear();
 		server->TxMsg()->bStart = true;
 		memcpy(server->TxMsg()->data, &pko_addr, 4);
@@ -57,7 +114,7 @@ MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
 {
 	if (server->RxMsg()->bSuccess)
 	{
-		SCBKSignalClass::Instance().emit_signal("Соединение успешно.");
+		SSignalClass::Instance().toLog("Соединение успешно.");
 		return eRead;
 	}
 	return eError;
@@ -78,7 +135,7 @@ MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 	if (server->RxMsg()->bFinal)
 	{
 		testSucceeded = server->RxMsg()->bSuccess;
-		SCBKSignalClass::Instance().emit_signal(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
+		SSignalClass::Instance().toLog(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
 		return eFin;
 	}
 	else
@@ -254,7 +311,7 @@ QString CBKModuleDevice::pkoIfAddr = "";
 
 void CBKModule::testEmit(const QString& msg)
 {
-	SCBKSignalClass::Instance().emit_signal(msg);
+	SSignalClass::Instance().toLog(msg);
 }
 
 /*!
@@ -830,7 +887,17 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	}
 	catch (std::exception& err)
 	{
-		SCBKSignalClass::Instance().emit_signal(QString(typeid(err).name()) + ". " + err.what());
+		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what());
 	}
 	return res;
 }
+	///Инициализация устройства
+	void CBKModuleDevice::init()
+	{
+
+	}
+	///Деинициализация устройства
+	void CBKModuleDevice::deinit()
+	{
+
+	}

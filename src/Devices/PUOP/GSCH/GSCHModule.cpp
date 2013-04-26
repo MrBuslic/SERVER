@@ -34,6 +34,11 @@ void GSCHModuleDevice::init()
 	ols()->set_mask(upi_group.get_mask()[0]);
 }
 
+void GSCHModuleDevice::deinit()
+{
+
+}
+
 void GSCHModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];

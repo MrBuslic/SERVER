@@ -13,19 +13,19 @@ namespace bl = boost::lambda;
 #include <algorithm>
 #pragma warning (pop)
 
-#include "../crashlib/Trace.h"
+//#include "../crashlib/Trace.h"
 
 
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {
-	Trace T("OMNI_Abonent::OMNI_Abonent");
+	//Trace T("OMNI_Abonent::OMNI_Abonent");
 
 	card_interface = omni_interface;
 	address = addr;
 	cur_channel = channel;
 	cur_core = card_interface->getCurCore();
 
-	T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
+	//T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
 
 	int errval = BTI1553_RTConfig(RTCFG1553_DEFAULT/*|RTCFG1553_TERMONAB*/, address, cur_channel, cur_core);
 
@@ -34,20 +34,20 @@ OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, 
 }
 OMNI_Abonent::~OMNI_Abonent()
 {
-	Trace T("OMNI_Abonent::~OMNI_Abonent");
-	T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
+	//Trace T("OMNI_Abonent::~OMNI_Abonent");
+	//T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
 	BTI1553_RTConfig(RTCFG1553_DEFAULT|RTCFG1553_DISABLE, address, cur_channel, cur_core);
 }
 
 bool OMNI_Abonent::send_data(int sub_addr, int word_count, unsigned short* words)
 {
-	Trace T("OMNI_Controller::send_data");
-	T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::send_data");
+	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
 
 	MSGADDR f2msg;
 	bool res = send_data_async(sub_addr, word_count, words, &f2msg);
 
-	T <<  QString("f2msg %1").arg(f2msg).toStdString() << std::endl;
+	//T <<  QString("f2msg %1").arg(f2msg).toStdString() << std::endl;
 
 	if(res == false)
 		return res;
@@ -61,8 +61,8 @@ bool OMNI_Abonent::send_data(int sub_addr, int word_count, unsigned short* words
 }
 bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words)
 {
-	Trace T("OMNI_Controller::send_data_async");
-	T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::send_data_async");
+	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
 
 	MSGADDR f2msg;
 	bool tmp_ret = send_data_async(sub_addr, word_count, words, &f2msg);
@@ -71,8 +71,8 @@ bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short*
 }
 bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words, MSGADDR* f2msg)
 {
-	Trace T("OMNI_Controller::send_data_async with f2msg");
-	T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::send_data_async with f2msg");
+	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
 
 	if(f2msg == NULL)
 		throw std::invalid_argument("Пустая структура сообщения");
@@ -83,22 +83,22 @@ bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short*
 	*f2msg = BTI1553_RTCreateMsg(MSGCRT1553_LOG, SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
 	BTI1553_MsgDataWr(words, word_count, *f2msg, cur_core);
 
-	T <<  QString("f2msg %1").arg(*f2msg).toStdString() << std::endl;
+	//T <<  QString("f2msg %1").arg(*f2msg).toStdString() << std::endl;
 
 	return true;
 }
 
 int OMNI_Abonent::read_data_async(int sub_addr, int max_word_count, unsigned short* words, MSGADDR* RTMsg)
 {
-	Trace T("OMNI_Controller::read_data_async");
-	T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(max_word_count).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::read_data_async");
+	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(max_word_count).toStdString() << std::endl;
 
 	if(RTMsg == NULL)
 		throw std::invalid_argument("Пустая структура сообщения");
 	
 	*RTMsg = BTI1553_RTGetMsg(sub_addr, address, RCV, sub_addr, cur_channel, cur_core);
 
-	T <<  QString("RTMsg %1").arg(*RTMsg).toStdString() << std::endl;
+	//T <<  QString("RTMsg %1").arg(*RTMsg).toStdString() << std::endl;
 
 	BTI1553_MsgDataRd(words, max_word_count, *RTMsg, cur_core);
 
@@ -107,8 +107,8 @@ int OMNI_Abonent::read_data_async(int sub_addr, int max_word_count, unsigned sho
 
 void OMNI_Abonent::clear_msg_list(int sub_addr)
 {
-	Trace T("OMNI_Controller::clear_msg_list");
-	T <<  QString("sub_addr %1 listeners_size %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::clear_msg_list");
+	//T <<  QString("sub_addr %1 listeners_size %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
 
 	LISTENERS_BIND::iterator itr = listeners.find(sub_addr);
 
@@ -122,8 +122,8 @@ void OMNI_Abonent::clear_msg_list(int sub_addr)
 
 bool OMNI_Abonent::read_data(int sub_addr)
 {
-	Trace T("OMNI_Controller::read_data");
-	T <<  QString("sub_addr %1 listeners_size %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::read_data");
+	//T <<  QString("sub_addr %1 listeners_size %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
 
 	MSGFIELDS1553 tmp_data[LIST_SIZE];
 
@@ -147,8 +147,8 @@ bool OMNI_Abonent::read_data(int sub_addr)
 }
 bool OMNI_Abonent::read_data(const ADDRESS_LIST& sub_addr)
 {
-	Trace T("OMNI_Controller::read_data");
-	T <<  QString("sub_addr_list_size %1").arg(sub_addr.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::read_data");
+	//T <<  QString("sub_addr_list_size %1").arg(sub_addr.size()).toStdString() << std::endl;
 
 	std::vector<bool> res;
 	res.reserve(sub_addr.size());
@@ -160,8 +160,8 @@ bool OMNI_Abonent::read_data(const ADDRESS_LIST& sub_addr)
 
 bool OMNI_Abonent::read_data()
 {
-	Trace T("OMNI_Controller::read_data");
-	T <<  QString("listeners_size %1").arg(listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::read_data");
+	//T <<  QString("listeners_size %1").arg(listeners.size()).toStdString() << std::endl;
 
 	std::vector<bool> res;
 	res.reserve(listeners.size());
@@ -177,31 +177,31 @@ bool OMNI_Abonent::read_data()
 
 void OMNI_Abonent::add_listener(int sub_addr, boost::shared_ptr<Listener> listener)
 {
-	Trace T("OMNI_Controller::add_listener");
-	T <<  QString("sub_addr %1 listeners_size before %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::add_listener");
+	//T <<  QString("sub_addr %1 listeners_size before %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
 
 	LISTENERS_BIND::iterator itr = listeners.find(sub_addr);
 	if(itr == listeners.end())
 	{
-		T <<  "sub_addr not found in listeners" << std::endl;
+		//T <<  "sub_addr not found in listeners" << std::endl;
 		LISTADDR tmp_addr = BTI1553_RTCreateList(LISTCRT1553_FIFO, LIST_SIZE, MSGCRT1553_DEFAULT, SUBADDRESS, address, RCV, sub_addr, cur_channel, cur_core);
 		listeners[sub_addr] = std::make_pair(LISTENERS_LIST(), tmp_addr);
 	}
 	int tmp_a = BTI1553_ListStatus(listeners[sub_addr].second, cur_core);
 
-	T <<  QString("list status %1").arg(tmp_a).toStdString() << std::endl;
+	//T <<  QString("list status %1").arg(tmp_a).toStdString() << std::endl;
 
 	listeners[sub_addr].first.push_back(listener);
 	if(listener->isBlocker())
 		blocking_listeners.push_back(listeners[sub_addr].first.back());
 
-	T <<  QString("sub_addr %1 listeners_size after %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
+	//T <<  QString("sub_addr %1 listeners_size after %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
 }
 
 void OMNI_Abonent::clear_listeners(int sub_addr)
 {
-	Trace T("OMNI_Controller::clear_listeners");
-	T <<  QString("sub_addr %1 listeners_size(before) %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::clear_listeners");
+	//T <<  QString("sub_addr %1 listeners_size(before) %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
 
 	LISTENERS_BIND::iterator itr = listeners.find(sub_addr);
 	if(itr != listeners.end())
@@ -218,13 +218,13 @@ void OMNI_Abonent::clear_listeners(int sub_addr)
 												}), blocking_listeners.end());
 		listeners[sub_addr].first.clear();
 	}
-	T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
+	//T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
 }
 
 void OMNI_Abonent::reset_listeners()
 {
-	Trace T("OMNI_Controller::reset_listeners");
-	T <<  QString("listeners_size(before) %1").arg(listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::reset_listeners");
+	//T <<  QString("listeners_size(before) %1").arg(listeners.size()).toStdString() << std::endl;
 
 	MSGFIELDS1553 tmp_data[LIST_SIZE];
 	int len = LIST_SIZE;
@@ -237,7 +237,7 @@ void OMNI_Abonent::reset_listeners()
 			BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, val.second.second, hc);//сбрасывает список данных подадреса
 	});
 
-	T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
+	//T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
 
 	std::for_each(blocking_listeners.begin(), blocking_listeners.end(), std::bind(&Listener::clearAll, std::placeholders::_1));
 }
@@ -249,8 +249,8 @@ bool OMNI_Abonent::hasBlockingListeners()
 
 void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<Listener>& active_listener, int timeout)
 {
-	Trace T("OMNI_Controller::setBlockingListener");
-	T <<  QString("sub_addr %1 timeout %2 blocking_listeners_size(before) %3").arg(sub_adr).arg(timeout).arg(blocking_listeners.size()).toStdString() << std::endl;
+	//Trace T("OMNI_Controller::setBlockingListener");
+	//T <<  QString("sub_addr %1 timeout %2 blocking_listeners_size(before) %3").arg(sub_adr).arg(timeout).arg(blocking_listeners.size()).toStdString() << std::endl;
 
 	active_listener->setTimeOut(timeout);
 	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
@@ -267,7 +267,7 @@ void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<List
 	{
 		add_listener(sub_adr, active_listener);//Добавляем
 
-		T <<  "no listener in list"<< std::endl;
+		//T <<  "no listener in list"<< std::endl;
 	}
 
 	if(std::find_if(blocking_listeners.begin(), blocking_listeners.end(), //Если нет в списке активных listener
@@ -278,10 +278,10 @@ void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<List
 	{
 		blocking_listeners.push_back(active_listener);
 
-		T <<  "no listener in active list"<< std::endl;
+		//T <<  "no listener in active list"<< std::endl;
 	}
 
-	T <<  QString("blocking_listeners_size(after) %1").arg(blocking_listeners.size()).toStdString() << std::endl;
+	//T <<  QString("blocking_listeners_size(after) %1").arg(blocking_listeners.size()).toStdString() << std::endl;
 }
 
 void OMNI_Abonent::clearBlockingListeners()
@@ -291,9 +291,9 @@ void OMNI_Abonent::clearBlockingListeners()
 
 void OMNI_Abonent::removeLastActiveListener(int sub_adr)
 {
-	Trace T("OMNI_Controller::removeLastActiveListener");
+	//Trace T("OMNI_Controller::removeLastActiveListener");
 	
-	T <<  QString("listeners_size(before) %1").arg(listeners.size()).toStdString() << std::endl;
+	//T <<  QString("listeners_size(before) %1").arg(listeners.size()).toStdString() << std::endl;
 
 	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
 	if(itr == listeners.end())
@@ -301,5 +301,5 @@ void OMNI_Abonent::removeLastActiveListener(int sub_adr)
 
 	itr->second.first.pop_back();
 	
-	T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
+	//T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
 }

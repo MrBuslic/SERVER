@@ -136,7 +136,7 @@ bool MBKOIModule::selfTest(const QString& device)
 		ViInt16 test_res;
 		ViStatus self_status = unmbkoi_self_test((**this)->handler, &test_res, tmp_str);
 		if(self_status)
-			(**this)->format_message("Ошибка тестирования мезонина БКОИ %1 (%s)", self_status);
+			(**this)->format_message("Ошибка тестирования мезонина БКОИ %i (%s)", self_status);
 		
 		err_msg = device+": протестирован успешно";
 		(**this)->tested = true;
@@ -154,7 +154,7 @@ void MBKOIModuleDevice::connectExits(int out1, int out2)
 {
 	int stat = unmbkoi_ext_connect(handler, out1, out2);
 	if (stat)
-		format_message("Мезонин БКОИ: Ошибка подключения выходов БКОИ %1 (%s)", stat); 
+		format_message("Мезонин БКОИ: Ошибка подключения выходов БКОИ %i (%s)", stat); 
 }
 
 void MBKOIModuleDevice::set_host(ViSession handle, QString _base_name)

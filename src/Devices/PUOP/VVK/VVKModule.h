@@ -43,6 +43,10 @@ public:
 	VVKModuleDevice(ViRsrc _addr);
 	///Деструктор класса VVKModuleDevice
 	~VVKModuleDevice();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
