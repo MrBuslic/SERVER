@@ -150,6 +150,15 @@ TEST1003ModuleDevice::~TEST1003ModuleDevice()
 	Deinitialize();
 }
 
+void TEST1003ModuleDevice::init()
+{
+	Initialize();
+}
+
+void TEST1003ModuleDevice::deinit()
+{
+	Deinitialize();
+}
 /*!
  * \brief
  * Форматирование сообщения об ошибке и дополнение его информацией от драйвера.
