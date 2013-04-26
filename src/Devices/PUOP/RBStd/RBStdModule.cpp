@@ -16,7 +16,7 @@
  * При ошибке инициализации генерируется исключение типа RBStd_Err.
  * 
  */
-RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice()
+RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
 	init();
 }

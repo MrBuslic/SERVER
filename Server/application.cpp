@@ -121,7 +121,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
-		tmp_omni->setInterrupter(&getModuleReference<FOIModule>());
+		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
 		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 

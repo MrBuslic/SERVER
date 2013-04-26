@@ -449,7 +449,7 @@ void OLSModuleDevice::deinit()
 	unols_close(handler);
 }
 
-OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(), mode(NONE)
+OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(_addr), mode(NONE)
 {
 	init();
 }
