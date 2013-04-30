@@ -71,7 +71,7 @@ int MApplication::SNYAT_NPK_MOSHH_impl()
 		npk_power_thread.reset();
 	}
 	else
-		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", LOGIC_ERROR);
+		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
 	return SUCCESS;
 }
 

@@ -627,6 +627,7 @@ public slots:
 	int VYDAT_KPI_NEPRER(int S1, int Tv);
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
 	int VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv);
+	int KONFIG_KPI_PAUZA(int CHISLO);
 
 	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
@@ -705,8 +706,6 @@ public slots:
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
 	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
-	int USTANOVIT_NPK_AI(QVariantList UN1);
-	int SNYAT_NPK_AI(QVariantList UN1);
 	int USTANOVIT_NPK_PR(QVariantList N1);
 	int SNYAT_NPK_PR(QVariantList N1);
 	int USTANOVIT_NPK_ZAMYK();
@@ -747,6 +746,8 @@ public slots:
 
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
 	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_AI(QVariantList UN1);
+	int SNYAT_NPK_AI(QVariantList UN1);
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);

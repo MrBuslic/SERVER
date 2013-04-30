@@ -176,6 +176,11 @@ public:
 	{
 		(**this)->kpi.nkp = _nkp;
 	}
+
+	void set_pause_cycles(int _pause_cycles)
+	{
+		(**this)->kpi.pause_cycles = _pause_cycles;
+	}
 	/**
 	*	\brief Установка НВС
 	*	\param _nvs - НВС

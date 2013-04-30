@@ -87,6 +87,12 @@ int MApplication::VYDAT_KPI_TEXN_impl(int CHISLO, int Tz, QString SIMV, int Tv)
 	(*getModuleReference<KPRDModule>())->vch_message_tech(CHISLO, Tz, SIMV, Tv);
 	return SUCCESS;
 }
+
+int MApplication::KONFIG_KPI_PAUZA_impl(int CHISLO)
+{
+	getModuleReference<KPRDModule>().set_pause_cycles(CHISLO);
+	return SUCCESS;
+}
 /**
  * \brief Оператор установки скорости передачи КПИ по ВЧ
 
