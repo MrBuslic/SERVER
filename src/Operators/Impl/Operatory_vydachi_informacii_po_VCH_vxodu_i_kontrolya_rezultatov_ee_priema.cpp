@@ -82,6 +82,8 @@ int MApplication::VYDAT_KPI_NEPRER_impl(int S1, int Tv)
 }
 
 
+
+
 int MApplication::VYDAT_KPI_TEXN_impl(int CHISLO, int Tz, QString SIMV, int Tv)
 {
 	(*getModuleReference<KPRDModule>())->vch_message_tech(CHISLO, Tz, SIMV, Tv);
@@ -146,6 +148,13 @@ int MApplication::USTANOVIT_NKL_SINXR_impl(int NKL)
 	getModuleReference<KPRDModule>().set_nkl(static_cast<unsigned char>(NKL));
 	return SUCCESS;
 }
+
+int MApplication::KONFIG_PAUZA_KPRD_impl(int CHISLO)
+{
+	getModuleReference<KPRDModule>().set_pause_cycles(CHISLO);
+	return SUCCESS;
+}
+
 /**
  * \brief Оператор установки НКП синхропосылки КПИ
 
@@ -454,8 +463,6 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 
 	if(res == 0)
 		flag = LOGIC_ERROR;
-	else
-		flag == (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
 
 	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 

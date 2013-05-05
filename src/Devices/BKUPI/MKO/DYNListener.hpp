@@ -52,7 +52,7 @@ public:
 	* \return Если данные соответствуют ожидаемым - возвращается true.
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
 	*/
-	bool Commit(bool timed_out, SAVER& sav)
+	bool Commit(bool timed_out, SAVER* sav)
 	{
 		if(timed_out && !waitSuccess)
 			throw std::exception((boost::format("Ожидаемый ответ %i не получен от ТТПО за заданное время %i") % code % getTimeout()).str().c_str());

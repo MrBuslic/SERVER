@@ -87,6 +87,7 @@ struct KPI_STRUCT
 	unsigned int nk;
 	unsigned char pr;
 	unsigned char sync[16];
+	int cycles;
 	char* speed;
 	char* len;
 };

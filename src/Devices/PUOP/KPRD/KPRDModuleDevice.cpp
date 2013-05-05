@@ -14,10 +14,11 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										ant_group	 (MNA2_PLUS_U,	    MNA2_MINUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
 										freq_group	 (FREQ_P_CLOCK,	    FREQ_1_ENABLE,	54,   true),
-										kpi_group	 (KPI_P,			KPI_R,			256,  false),
+										kpi_group	 (KPI_P,			KPI_R,			2500,  false),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true),
 										kpi_tech_group(KPI_P,			KPI_R,		    2500, true)
 {
+	kpi.cycles = 0;
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
 	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
@@ -65,6 +66,8 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	int power_step = incr?1:-1;
 	cur_kprd_power = start_power;
 	CHAN_LIST chan_list;
+	kpi_group.clear_channels();
+	kpi_group.set_periods(256+kpi.cycles*2);
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
@@ -91,7 +94,12 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			kpi_din_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], k);
 	}
 	const int kpi_n = 2244;//начало кпи последовательности
-	int n=kpi_n;
+	int n=kpi_n - kpi.cycles*2;
+	for (; n<kpi_n; n+=2)
+	{
+		kpi_group.set_channels(CHAN_LIST() << KPI_P, n-kpi_n+kpi.cycles*2);
+		kpi_din_group.add_channels_mask(kpi_group.get_data()[n-kpi_n+kpi.cycles*2]&kpi_group.get_mask()[0], n);
+	}
 	for (int i=0; i<16; i++)
 	{
 		for (int j=0; j<8; j++)
@@ -112,7 +120,13 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 
 void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 {
+	kpi_group.clear_channels();
+	kpi_group.set_periods(256+kpi.cycles*2);
 	int n=0;
+	for (; n<kpi.cycles*2; n+=2)
+	{
+		kpi_group.set_channels(CHAN_LIST() << KPI_P, n);
+	}
 	for (int i=0; i<16; i++)
 	{
 		std::bitset<8> val = (kpi_arr[i]);
@@ -246,7 +260,7 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
-	set_channels(kpi_group, timeout/cur_ols_freq/256);
+	set_channels(kpi_group, timeout/cur_ols_freq/(256+kpi.cycles*2));
 	kpi_group.set_channels(KPI_P);
 }
 

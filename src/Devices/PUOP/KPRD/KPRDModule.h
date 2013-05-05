@@ -156,6 +156,11 @@ public:
 	*	\brief Установка НР
 	*	\param _nr - НР
 	*/
+
+	void set_pause_cycles(int _cycles)
+	{
+		(**this)->kpi.cycles = _cycles;
+	}
 	void set_nr(unsigned char _nr)
 	{
 		(**this)->kpi.nr = _nr;
