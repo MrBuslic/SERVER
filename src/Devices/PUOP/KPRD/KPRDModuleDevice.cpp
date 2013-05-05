@@ -126,6 +126,7 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 	for (; n<kpi.cycles*2; n+=2)
 	{
 		kpi_group.set_channels(CHAN_LIST() << KPI_P, n);
+		add_channels(kpi_group, n);
 	}
 	for (int i=0; i<16; i++)
 	{
