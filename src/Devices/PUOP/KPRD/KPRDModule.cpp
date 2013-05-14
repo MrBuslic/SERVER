@@ -42,10 +42,10 @@ bool KPRDModule::set_kprd_power(int _power)
 
 bool KPRDModule::toggle_ant(QString ANT)
 {
-	if (mbk2_ant.find(ANT) == mbk2_ant.end())
+	if ((**this)->mbk2_ant.find(ANT) == (**this)->mbk2_ant.end())
 		throw std::exception("Неверное наименование антенны");
 	switchDevice("КПРД");
-	return (**this)->toggle_ant(CHAN_LIST() << mbk2_ant[ANT]);
+	return (**this)->toggle_ant(CHAN_LIST() << (**this)->mbk2_ant[ANT]);
 }
 
 bool KPRDModule::set_kprd_freq(int code_0, int code_1, int code_p)
@@ -55,18 +55,18 @@ bool KPRDModule::set_kprd_freq(int code_0, int code_1, int code_p)
 }
 bool KPRDModule::set_kpi_length(QString _length)
 {
-	if (kpi_length.find(_length) == kpi_length.end())
+	if ((**this)->kpi_length.find(_length) == (**this)->kpi_length.end())
 		throw std::exception("Неверное наименование длины");
 	(**this)->kpi.len = _length.toLocal8Bit().data();
-	(**this)->kpi_group.set_periods(kpi_length[_length]);
+	(**this)->kpi_group.set_periods((**this)->kpi_length[_length]);
 	return true;
 }
 bool KPRDModule::set_kpi_freq(QString _freq)
 {
-	if (kpi_freq.find(_freq) == kpi_freq.end())
+	if ((**this)->kpi_freq.find(_freq) == (**this)->kpi_freq.end())
 		throw std::exception("Неверное наименование скорости");
 	(**this)->kpi.speed = _freq.toLocal8Bit().data();
-	return (**this)->set_input_freq(kpi_freq[_freq]*(1e-6f));
+	return (**this)->set_input_freq((**this)->kpi_freq[_freq]*(1e-6f));
 }
 
 bool KPRDModule::make_schbk(const QString& com_chan_mnem)

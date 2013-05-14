@@ -18,9 +18,47 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true),
 										kpi_tech_group(KPI_P,			KPI_R,		    2500, true)
 {
+	mbk2_ant["МНА1_минус_У"] = MNA1_MINUS_U;
+	mbk2_ant["МНА1_плюс_У"] = MNA1_PLUS_U;
+	mbk2_ant["МНА2_минус_У"] = MNA2_MINUS_U;
+	mbk2_ant["МНА2_плюс_У"] = MNA2_PLUS_U;
+		
+	kpi_freq["ОМ"] = VERY_LOW;
+	kpi_freq["М"] = LOW;
+	kpi_freq["Н"] = MID;
+	kpi_freq["Б"] = FAST;
+	kpi_freq["ОБ"] = VERY_FAST;
+
+	kpi_length["Н"] = 256;
+	kpi_length["У"] = 192;
+	kpi_length["К"] = 64;
+
+	kpi_sync_code["НИС"] = NIS;
+	kpi_sync_code["НКР"] = NKR;
+	kpi_sync_code["НКП"] = NKP;
+	kpi_sync_code["НКЛ"] = NKL;
+	kpi_sync_code["НВС"] = NVS;
+	kpi_sync_code["ОТС"] = OTS;
+	kpi_sync_code["ОШ_КС_КЛ"] = KS_KL;
+
+	kpi_kpi_code["НИС"] = NIS_K;
+	kpi_kpi_code["НК"] = NK_K;
+	kpi_kpi_code["НПР"] = NPR_K;
+	kpi_kpi_code["КПИ_ДО_СП"] = KPI_B_SP;
+	kpi_kpi_code["КПИ2_ДО_КПИ1"] = KPI2_B_KPI1;
+	kpi_kpi_code["НКР"] = NKR_K;
+
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
 	kpi.pause_cycles = 0;
+	kpi.len = "Н";
+	kpi.nk = 0;
+	kpi.nkl = 0;
+	kpi.nkp = 0;
+	kpi.nr = 0;
+	kpi.nvs = 0;
+	kpi.pr = 0;
+	kpi.speed = "Н";
 	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 
@@ -34,8 +72,9 @@ void KPRDModuleDevice::init()
 	ols()->kprd_init(MID*1e-6f);
 	ols()->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
 	kpi_group.set_channels(KPI_P);
-	//add_channels(ant_group);
-	//ols()->set_channels(ant_group);
+	freq_group.set_channels(CHAN_LIST() << FREQ_0_ENABLE << FREQ_1_ENABLE << FREQ_P_ENABLE);
+	add_channels(ant_group);
+	set_channels(ant_group);
 }
 void KPRDModuleDevice::deinit()
 {
@@ -114,7 +153,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 {
 	kpi_group.clear_channels();
-	kpi_group.set_periods(256+(kpi.pause_cycles*2));
+	kpi_group.set_periods(kpi_length[kpi.len]+(kpi.pause_cycles*2));
 	for (int ii = 0; ii<kpi.pause_cycles; ii++)
 	{
 		kpi_group.set_channels(KPI_P, 2*ii);
