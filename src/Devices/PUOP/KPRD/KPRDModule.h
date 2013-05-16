@@ -220,7 +220,7 @@ public:
 	*	\brief Получение длины КПИ
 	*	\return Текущая длина КПИ
 	*/
-	char* get_len()
+	QString get_len()
 	{
 		return (**this)->kpi.len;
 	}
@@ -228,7 +228,7 @@ public:
 	*	\brief Получение скорости передачи КПИ
 	*	\return Скорость передачи КПИ
 	*/
-	char* get_speed()
+	QString get_speed()
 	{
 		return (**this)->kpi.speed;
 	}

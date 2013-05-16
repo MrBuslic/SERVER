@@ -88,8 +88,8 @@ struct KPI_STRUCT
 	unsigned char pr;
 	unsigned char sync[16];
 	int pause_cycles;
-	char* speed;
-	char* len;
+	QString speed;
+	QString len;
 };
 
 /**

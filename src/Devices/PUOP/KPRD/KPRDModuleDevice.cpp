@@ -59,6 +59,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	kpi.nvs = 0;
 	kpi.pr = 0;
 	kpi.speed = "Н";
+	set_input_freq(kpi_freq[kpi.speed]*(1e-6f));
 	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 
