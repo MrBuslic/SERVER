@@ -87,9 +87,10 @@ struct KPI_STRUCT
 	unsigned int nk;
 	unsigned char pr;
 	unsigned char sync[16];
-	int cycles;
+	int pause_cycles;
 	char* speed;
-	char* len;
+	QString len;
+
 };
 
 /**
@@ -122,7 +123,12 @@ public:
 	*	\param _addr - адрес устройства. в данном случае заглушка
 	*/
 	KPRDModuleDevice(ViRsrc _addr);
-
+	/**
+	*	\brief Установка длины КПИ
+	*	\param _length - длина КПИ
+	*	\return Признак успешности операции
+	*/
+	bool set_kpi_length(QString _length);
 	/**
 	*	\brief Выдача циклограммы каналов через ОЛС
 	*	\param chan_group - циклограмма каналов
@@ -280,6 +286,18 @@ public:
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
+
+	///Соответствия названий антенн номерам каналов ОЛС
+	QMap<QString, OLS2_CHANNELS> mbk2_ant;
+	///Соответствия названий частот выдачи сигналов их значениям
+	QMap<QString, OLS2_SPEED> kpi_freq;
+	///Соответствие названий длин КПИ их значениям
+	QMap<QString, int> kpi_length;
+	///Соответствие названий кодов синхронизации их значениям
+	QMap<QString, KPI_SYNC_CODE> kpi_sync_code;
+	///Соответствие кодов КПИ их значениям
+	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
+
 private:
 	/**
 	*	\brief Обработка ошибок. Получает внутренний текст ошибки по коду

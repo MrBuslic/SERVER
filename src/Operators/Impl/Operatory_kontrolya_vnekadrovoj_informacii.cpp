@@ -321,7 +321,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 
 	tpo_flag = tmp_handler.hasTPOConnected();
 	
-	int znach = LIN == "основная" ? 0x504D : 0x504E; //запуск АЦП??
+	int znach = LIN == "основная" ? 0x500D : 0x500E; //запуск АЦП??
 	QVariantList sdn;
 	sdn << QVariant(QVariantList() << 0 << znach);
 	tmp_handler.ExecuteFromList("УМПВН-02", sdn, tpo_flag);
@@ -1069,7 +1069,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	{
 		toProtocol(QString("СЛОВО1 не равно ЭТАЛОН1: %1 %2").arg(first_res).arg(ETALON1));
 		for (int i = 0; i< 16; i++)
-			if ((first_res & (2 << i)) != (ETALON1 & (2 << i)))
+			if ((first_res & (1 << i)) != (ETALON1 & (1 << i)))
 				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
 		res = false;
 	}
@@ -1080,8 +1080,8 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	{
 		toProtocol(QString("СЛОВО2 не равно ЭТАЛОН2: %1 %2").arg(second_res).arg(ETALON2));
 		for (int i = 0; i< 16; i++)
-			if ((second_res & (2 << i)) != (ETALON2 & (2 << i)))
-				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
+			if ((second_res & (1 << i)) != (ETALON2 & (1 << i)))
+				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(11 - i, "не используется")));
 		res = false;
 	}
 	(*vvk_handler)->switch_chan_off(SUM, 10);
@@ -2368,6 +2368,10 @@ int MApplication::KONTROL_BS_RX120_impl()
 	ads_handler.switch_to_device(1);
 	if (!(*ads_handler)->check_vect_imm(boost::assign::list_of(97)(98)(113))) //3)	Проконтролировать состояние входов 97, 98, 113 инструмента АДС128
 	{
+		QStringList tmp_list = (*ads_handler)->get_err_list();
+		//toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
+		for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+			toProtocol(*itr);
 		toProtocol("Контроль БС на РХ120 НЕ НОРМА");
 		return LOGIC_ERROR;
 	};

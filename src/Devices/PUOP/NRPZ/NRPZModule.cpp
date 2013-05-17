@@ -60,7 +60,7 @@ void NRPZModuleDevice::init()
 
 
 	unsigned short SmoothingState = 1;
-    double ApertureTime = 10e-3; //10ms Aperture Time
+    double ApertureTime = 5*10e-3; //10ms Aperture Time
     double maximumNoiseRatio = 0.1;// N/S = 0.01dB
     double upperTimeLimit = 10;//30; //max. measure time = 30s
 	double signal_freq_aver = 2.5e9;
@@ -73,13 +73,15 @@ void NRPZModuleDevice::init()
 	//усреднение
     err = rsnrpz_chan_setContAvSmoothingEnabled(handler, 1/*канал*/, SmoothingState);
 	if (err)
-		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
-
+		format_message("Ошибка установки признака усреднения 0x%X (%s)", err);
+	
 	//чувствительность
-    err = rsnrpz_avg_configureAvgNSRatio (handler,1/*канал*/,maximumNoiseRatio,upperTimeLimit);
+    //err = rsnrpz_avg_configureAvgNSRatio (handler,1/*канал*/,maximumNoiseRatio,upperTimeLimit);
+	/*
 	if (err)
 		format_message("Ошибка установки времени интегрирования 0x%X (%s)", err);
- 
+ 	*/
+
 	//поправочный коэффициент на частоту измеряемого сигнала
 	err = rsnrpz_chan_setCorrectionFrequency (handler, 1/*канал*/, signal_freq_aver);
 	if (err)
