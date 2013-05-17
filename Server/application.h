@@ -706,8 +706,6 @@ public slots:
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
 	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
-	int USTANOVIT_NPK_AI(QVariantList UN1);
-	int SNYAT_NPK_AI(QVariantList UN1);
 	int USTANOVIT_NPK_PR(QVariantList N1);
 	int SNYAT_NPK_PR(QVariantList N1);
 	int USTANOVIT_NPK_ZAMYK();
@@ -748,6 +746,8 @@ public slots:
 
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
 	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_AI(QVariantList UN1);
+	int SNYAT_NPK_AI(QVariantList UN1);
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
