@@ -540,7 +540,7 @@ public slots:
 	int VKLYUCHIT_LKA05(int KONF, int Tmu);
 	int VYKLYUCHIT_FM_LKA05();
 	int VKLYUCHIT_14R733(int KONF1, int KONF2, int Tmu, int Tvchm);
-	int VYKLYUCHIT_14R733();
+	int VYKLYUCHIT_14R733(int VREMYA_OZH_MU);
 	int VKLYUCHIT_MBK07(int KONF);
 	int VYKLYUCHIT_MBK07();
 	int VKLYUCHIT_BUP_AFS(int KONF);
@@ -584,7 +584,7 @@ public slots:
 	int KONTROL_FSHV(int T, int DOP);
 	int KONTROL_FINIK(int T, QString SM, int DOP);
 	int KONTROL_OS(int ZNACHENIE);
-	int KONTROL_SD(int NOMER, int ZNACHENIE);
+	int KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
 	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);

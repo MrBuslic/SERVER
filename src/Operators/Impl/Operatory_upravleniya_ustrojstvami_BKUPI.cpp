@@ -78,10 +78,10 @@ int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2, int Tmu, int Tvchm
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_14R733_impl()
+int MApplication::VYKLYUCHIT_14R733_impl(int VREMYA_OZH_MU)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C << 0x0100 << 0 << 0);
+	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C << VREMYA_OZH_MU << 0 << 0);
 	return SUCCESS;
 }
 

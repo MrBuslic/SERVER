@@ -1,4 +1,4 @@
-#include "application.h"
+#include "application.h" 
 #include "application_props.hpp"
 
 #pragma warning (push, 0)

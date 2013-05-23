@@ -333,7 +333,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 	if ((KONTROL_OS(0x1000)&&KONTROL_OS(0x1100)) != SUCCESS)
 		return LOGIC_ERROR;
 
-	KONTROL_SD_impl(5, 0x5061+(LIN != "основная"));
+	KONTROL_SD_impl(3, 0x5001+(LIN != "основная"), 0xFF3F);
 	
 	tmp_handler.ExecuteFromList("ОК3Р732-02", QVariantList(), tpo_flag);
 
@@ -1375,24 +1375,15 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 
 	std::vector<double> deltaList;
 	time_t tmp = getTimeStamp();
+
 	for (time_t currTime = tmp, endTime = tmp + T; currTime < endTime; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 12;
+		bool no_zpr = true;
 		time_t intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
 			CHTENIE_AB_TPO_impl(5, 1, 10);
-
-			if ((get_OS() & SWD1553_SRQ) == 0)
-			{
-				if (getTimeStamp() > intLoopStart + internalLoopTime)
-					LOG_AND_RETURN("Нет запроса на обслуживание от БЭЧ", LOGIC_ERROR)
-				else 
-				{
-					Sleep(1000);
-					continue;
-				}
-			};
 
 			QVariantList data = QueryMKOBuf();
 			if (data.length() < 4)
@@ -1404,6 +1395,11 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 				Sleep(1000);
 				continue;
 			};
+
+			if ((get_OS() & SWD1553_SRQ) == 0)
+				toProtocol("Не выставлен бит запроса на обслуживание ФШВ в ответном слове");
+
+			no_zpr = false;
 			break; // все проверки прошли - выполняем обработку дальше
 		};
 
@@ -1411,7 +1407,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		if (data.length() < 5)
 			LOG_AND_RETURN("Ошибка получения данных по МКО: короткое чтение", LOGIC_ERROR);
 
-		if (getTimeStamp() >= intLoopStart + internalLoopTime)
+		if (no_zpr)
 		{
 			WORD sd4 = data[3].toInt();
 			if (sd4 & 0x8000)
@@ -1469,23 +1465,12 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 
 	for (time_t currTime = getTimeStamp(), endTime = getTimeStamp() + T; currTime < endTime; currTime = getTimeStamp())
 	{
-		static const int internalLoopTime = 6;
+		static const int internalLoopTime = 6 * 2; //период для ЭРТИ = 2 периода
+		bool no_zpr = true;
 		time_t intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
-			if (int res = CHTENIE_AB_TPO(5, 1, 10))
-				return res;
-
-			if ((get_OS() & SWD1553_SRQ) == 0)
-			{
-				if (getTimeStamp() > intLoopStart + internalLoopTime)
-					LOG_AND_RETURN("Нет информации от ФИНИК", LOGIC_ERROR)
-				else 
-				{
-					Sleep(1000);
-					continue;
-				}
-			};
+			CHTENIE_AB_TPO_impl(5, 1, 10);
 
 			QVariantList data = QueryMKOBuf();
 			if (data.length() < 2)
@@ -1497,10 +1482,13 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 				Sleep(1000);
 				continue;
 			};
+			if ((get_OS() & SWD1553_SRQ) == 0)
+				toProtocol("Не выставлен бит запроса на обслуживание ФИНИК в ответном слове");
+			no_zpr = false;
 			break; // все проверки прошли - выполняем обработку дальше
 		};
 
-		if (getTimeStamp() > intLoopStart + internalLoopTime)
+		if (no_zpr)
 			LOG_AND_RETURN("Нет информации от ФИНИК БЭЧ", LOGIC_ERROR)
 
 		QVariantList data = QueryMKOBuf();
@@ -1587,23 +1575,19 @@ int MApplication::KONTROL_OS_impl(int ZNACHENIE)
 
 	return SUCCESS;
 }
-int MApplication::KONTROL_SD_impl(int NOMER, int ZNACHENIE)
+int MApplication::KONTROL_SD_impl(int NOMER, int ZNACHENIE, int MASKA)
 {
+	if(MASKA == 0)
+		MASKA = 0xFFFF;
+
 	if (!get_exchange_flag())
-	{
-		toProtocol("Информация обмена недостоверна");
-		return LOGIC_ERROR;
-	}
+		throw std::exception("Информация обмена недостоверна");
+
 	if (NOMER > QueryMKOBuf().count())
-	{
-		toProtocol("Заданный номер СД превышает число СД в обмене");
-		return LOGIC_ERROR;
-	}
-	if (QueryMKOBuf().at(NOMER-1).toInt() != ZNACHENIE)
-	{
-		toProtocol("Несравнение слова данных");
-		return LOGIC_ERROR;
-	}
+		throw std::exception("Заданный номер СД превышает число СД в обмене");
+
+	if (((QueryMKOBuf().at(NOMER-1).toInt() & MASKA) >> 0) != ZNACHENIE)
+		throw std::exception("Несравнение слова данных с маской.");
 
 	return SUCCESS;
 }
@@ -2381,7 +2365,7 @@ int MApplication::KONTROL_BS_RX120_impl()
 int MApplication::KONTROL_PIROPATRONOV_impl(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
-	static QList <int> tmp_list = QList<int>() << 111 << 112 << 113 << 114 << 119 << 120 << 121 << 122;
+	static QList <int> tmp_list = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118<</**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
