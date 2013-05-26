@@ -38,7 +38,7 @@ public:
 	///Деструктор класса MN3ModuleDevice
 	~MN3ModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	*	\brief Инициализация устройства

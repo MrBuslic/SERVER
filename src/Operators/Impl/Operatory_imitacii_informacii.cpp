@@ -303,6 +303,9 @@ int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA)
 		LOG_AND_RETURN(QString("Файл с программой не найден по пути %1").arg(fullPath), LOGIC_ERROR);
 
 	QFile prog(fullPath);
+	if(!prog.open(QIODevice::ReadOnly | QIODevice::Text))
+		LOG_AND_RETURN("Ошибка открытия файла программы", LOGIC_ERROR);
+
 	auto code = prog.readAll();
 	prog.close();
 

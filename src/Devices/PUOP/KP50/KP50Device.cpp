@@ -23,14 +23,24 @@ KP50_CHANNELS operator ++ (KP50_CHANNELS& V,int)
 
 KP50ModuleDevice::KP50ModuleDevice(ViRsrc _addr) : HWDevice(_addr), throw_exceptions(true)
 {
-	int err = unkp50_init(_addr, 1, 1, &handler);//проверяем id устройства, но сброс не делаем, чтобы питание БКУПИ не выключалось
-	if(err)
-		throw KP50_Err("модуль КП100-30: инициализация завершилась с ошибкой", err);
+	init();
 }
 
 KP50ModuleDevice::~KP50ModuleDevice()
 {
+	deinit();
+}
+
+void KP50ModuleDevice::deinit()
+{
 	unkp50_close(handler);	
+}
+
+void KP50ModuleDevice::init()
+{
+	int err = unkp50_init(get_rsrc_addr(), 1, 1, &handler);//проверяем id устройства, но сброс не делаем, чтобы питание БКУПИ не выключалось
+	if(err)
+		throw KP50_Err("модуль КП100-30: инициализация завершилась с ошибкой", err);
 }
 
 KP50_CHANNELS KP50ModuleDevice::get_chan_nom(const char* memo)

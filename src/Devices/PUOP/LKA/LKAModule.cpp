@@ -68,6 +68,12 @@ bool LKAModuleDevice::selfTest(QString msg)
 };
 
 
+void LKAModuleDevice::init()
+{}
+
+void LKAModuleDevice::deinit()
+{}
+
 bool LKAModuleDevice::switch_on(QString chan)
 {
 	int mask = (chan == "О")?chan1:chan2;

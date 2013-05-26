@@ -9,12 +9,24 @@
 
 FOIModuleDevice::FOIModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
-	int err = unfoi_init(_addr, 1, 1, &handler);
-	if(err)
-		throw FOI_Err("модуль ФОИ: Ошибка инициализации", err);
+	init();
 }
 
 FOIModuleDevice::~FOIModuleDevice()
+{
+	deinit();
+}
+
+///Инициализация устройства
+void FOIModuleDevice::init()
+{
+	int err = unfoi_init(get_rsrc_addr(), 1, 1, &handler);
+	if(err)
+		throw FOI_Err("модуль ФОИ: Ошибка инициализации", err);
+
+}
+///Деинициализация устройства
+void FOIModuleDevice::deinit()
 {
 	unfoi_close(handler);
 }

@@ -74,7 +74,7 @@ bool STUFFModule::MVKU_Poll()
 	return (**this)->wanted_device<MFSKModuleDevice>("МФСК24")->PollChannels2((**this)->MVKU_Group);
 }
 
-OSCSTUFFModuleDevice::OSCSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr), def_osc5_opt(200e-9, 6e-6, 1.0, 2048e-7, 10.0, 5e-7,1e-6, 64e-6)
+OSCSTUFFModuleDevice::OSCSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr), def_osc5_opt(20e-9, 6e-6, 1.0, 2048e-7, 10.0, 5e-7,1e-6, 64e-6)
 {
 	wanted_list.clear();
 	wanted_list.insert("ОСЦ5", boost::shared_ptr<HWDevice>());
@@ -130,3 +130,6 @@ void OSCSTUFFModuleDevice::defaultBRTKOSCOptionsToFile(QString fname)
 	osc_settings.endGroup();
 	osc_settings.sync();
 }
+
+void STUFFModuleDevice::init(){}
+void STUFFModuleDevice::deinit(){}

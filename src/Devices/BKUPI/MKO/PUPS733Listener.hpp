@@ -12,7 +12,7 @@
 ///Перечисление обрабатываемых кодов сообщений ТТПО при работе с 14Р733
 enum PUPS733_MSGS
 {
-	PUPS		 = 0x0011,
+	PUPS		 = 0x0042,
 	END_CODE	 = 0x0806,
 	END_ERR_CODE = 0x8806
 };
@@ -94,10 +94,10 @@ public:
 	* \return Если данные соответствуют ожидаемым - возвращается true.
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
 	*/
-	bool Commit(bool timed_out, SAVER& sav)
+	bool Commit(bool timed_out, SAVER* sav)
 	{
 		if(pups_flag)
-			sav.setPUPS(pups);
+			sav->setPUPS(pups);
 		return this->BaseVerifyer::Commit(timed_out, sav);
 	}
 	

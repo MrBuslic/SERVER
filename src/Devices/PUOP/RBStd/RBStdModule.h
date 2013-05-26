@@ -44,7 +44,10 @@ public:
 
 	RBStdModuleDevice(ViRsrc _addr);
 	~RBStdModuleDevice();
-
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	void SetPowerState(ChPowerMode mode, ChPowerOp op);
 	bool GetPowerState(ChPowerMode mode);
 

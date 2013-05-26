@@ -32,6 +32,7 @@ void OmnibusPUPS733::restore()
 
 bool OmnibusPUPS733::waitPUPS(int timeout)
 {
+	pups = -1;
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");

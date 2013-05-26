@@ -42,6 +42,27 @@ bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, doub
 	return true;
 }
 
+ViStatus _VI_FUNCH MyHandler(ViSession vi)
+{
+	SADSModule::Instance().emitAIchanged();
+	return 1;
+}
+
+void ADSModuleDevice::init()
+{
+	int err = unads128_init(get_rsrc_addr(), 1, 1, &handler);
+	if(err)
+		throw ADS_Err("модуль АДС-128: Ошибка инициализации", err);
+	ads_data = ADS_SHORT_FRAME(new BYTE[word_count]);
+
+	err = unads128_install_handler(handler, &MyHandler);
+
+}
+void ADSModuleDevice::deinit()
+{
+	unads128_close(handler);
+}
+
 ADSModule::ADSModule()
 {
 	RenewDevices();
@@ -57,7 +78,7 @@ void ADSModule::RenewDevices()
 
 ADSModuleDevice::~ADSModuleDevice()
 {
-	unads128_close(handler);
+	deinit();
 }
 
 void ADSModuleDevice::get_data()
@@ -68,12 +89,6 @@ void ADSModuleDevice::get_data()
 		throw ADS_Err(ads_reader->get_err_msg().toLocal8Bit(), 1);
 	if (NPKflag)
 		startNPKControl();
-}
-
-ViStatus _VI_FUNCH MyHandler(ViSession vi)
-{
-	SADSModule::Instance().emitAIchanged();
-	return 1;
 }
 
 void ADSModuleDevice::startNPKControl()
@@ -197,12 +212,7 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 
 ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL)
 {
-	int err = unads128_init(_addr, 1, 1, &handler);
-	if(err)
-		throw ADS_Err("модуль АДС-128: Ошибка инициализации", err);
-	ads_data = ADS_SHORT_FRAME(new BYTE[word_count]);
-
-	err = unads128_install_handler(handler, &MyHandler);
+	init();
 }
 
 

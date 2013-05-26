@@ -102,7 +102,10 @@ public:
 	bool power_on();
 	bool power_off();
 	bool selfTest(QString msg);
-
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	unsigned int getTele();
 	unsigned int get_Chan(const QString& chan) const
 	{

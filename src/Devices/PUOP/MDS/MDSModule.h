@@ -42,7 +42,7 @@ public:
 	///Деструктор класса MDSModuleDevice
 	~MDSModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	*	\brief Инициализация устройства

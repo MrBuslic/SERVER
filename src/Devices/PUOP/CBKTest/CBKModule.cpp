@@ -86,7 +86,7 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 {
 	if (server->RxMsg()->bStart)
 	{
-		SCBKSignalClass::Instance().emit_signal("Установка нового соединения.");
+		SSignalClass::Instance().toLog("Установка нового соединения.");
 		server->TxMsg()->Clear();
 		server->TxMsg()->bStart = true;
 		memcpy(server->TxMsg()->data, &pko_addr, 4);
@@ -114,7 +114,7 @@ MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
 {
 	if (server->RxMsg()->bSuccess)
 	{
-		SCBKSignalClass::Instance().emit_signal("Соединение успешно.");
+		SSignalClass::Instance().toLog("Соединение успешно.");
 		return eRead;
 	}
 	return eError;
@@ -135,7 +135,7 @@ MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 	if (server->RxMsg()->bFinal)
 	{
 		testSucceeded = server->RxMsg()->bSuccess;
-		SCBKSignalClass::Instance().emit_signal(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
+		SSignalClass::Instance().toLog(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
 		return eFin;
 	}
 	else
@@ -311,7 +311,7 @@ QString CBKModuleDevice::pkoIfAddr = "";
 
 void CBKModule::testEmit(const QString& msg)
 {
-	SCBKSignalClass::Instance().emit_signal(msg);
+	SSignalClass::Instance().toLog(msg);
 }
 
 /*!
@@ -887,7 +887,17 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	}
 	catch (std::exception& err)
 	{
-		SCBKSignalClass::Instance().emit_signal(QString(typeid(err).name()) + ". " + err.what());
+		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what());
 	}
 	return res;
 }
+	///Инициализация устройства
+	void CBKModuleDevice::init()
+	{
+
+	}
+	///Деинициализация устройства
+	void CBKModuleDevice::deinit()
+	{
+
+	}

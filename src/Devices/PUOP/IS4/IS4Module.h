@@ -33,6 +33,10 @@ public:
 	IS4ModuleDevice(ViRsrc _addr);
 	///Деструктор класса IS4ModuleDevice
 	~IS4ModuleDevice();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  

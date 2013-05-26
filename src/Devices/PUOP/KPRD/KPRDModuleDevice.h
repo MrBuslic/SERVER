@@ -87,8 +87,10 @@ struct KPI_STRUCT
 	unsigned int nk;
 	unsigned char pr;
 	unsigned char sync[16];
+	int pause_cycles;
 	char* speed;
-	char* len;
+	QString len;
+
 };
 
 /**
@@ -121,7 +123,12 @@ public:
 	*	\param _addr - адрес устройства. в данном случае заглушка
 	*/
 	KPRDModuleDevice(ViRsrc _addr);
-
+	/**
+	*	\brief Установка длины КПИ
+	*	\param _length - длина КПИ
+	*	\return Признак успешности операции
+	*/
+	bool set_kpi_length(QString _length);
 	/**
 	*	\brief Выдача циклограммы каналов через ОЛС
 	*	\param chan_group - циклограмма каналов
@@ -129,6 +136,7 @@ public:
 	void set_channels(const Chan_group& chan_group, int _cycles = 1);
 	///Инициализация
 	void init();
+	void deinit();
 	/**
 	*	\brief Установка частоты управляющего ОЛС
 	*	\param _freq - частота для установки
@@ -225,6 +233,15 @@ public:
 	void vch_message_timer(unsigned char* msg, int timeout);
 
 	/**
+	*	\brief Выдача технологического сообщения
+	*	\param CHISLO - число тактов закрытых каналов перед символом
+	*	\param Tz - время паузы
+	*	\param SIMV - символы для выдачи
+	*	\param Tv - время передачи сообщения
+	*/
+	void vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv);
+
+	/**
 	*	\brief Выдача КПИ1
 	*	\param _word - сообщение
 	*	\param _si - признак специалного искажения
@@ -269,6 +286,18 @@ public:
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
+
+	///Соответствия названий антенн номерам каналов ОЛС
+	QMap<QString, OLS2_CHANNELS> mbk2_ant;
+	///Соответствия названий частот выдачи сигналов их значениям
+	QMap<QString, OLS2_SPEED> kpi_freq;
+	///Соответствие названий длин КПИ их значениям
+	QMap<QString, int> kpi_length;
+	///Соответствие названий кодов синхронизации их значениям
+	QMap<QString, KPI_SYNC_CODE> kpi_sync_code;
+	///Соответствие кодов КПИ их значениям
+	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
+
 private:
 	/**
 	*	\brief Обработка ошибок. Получает внутренний текст ошибки по коду
@@ -306,6 +335,8 @@ private:
 	Chan_group kpi_group;
 	///Группа каналов КПИ+мощность
 	Chan_group kpi_din_group;
+	///Группа каналов для технологической выдачи
+	Chan_group kpi_tech_group;
 
 	friend class KPRDModule;
 	///Размер буфера для сообщения о результатах теста

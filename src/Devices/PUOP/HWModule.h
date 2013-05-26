@@ -71,6 +71,10 @@ public:
 	{
 		return const_cast<ViRsrc>(addr.c_str());
 	}
+	///Инициализация устройства
+	virtual void init() = 0;
+	///Деинициализация устройства
+	virtual void deinit() = 0;
 private:
 	///Логический адрес устройства на шине VXI
 	std::string addr;
@@ -91,10 +95,6 @@ public:
 	HWMezonine(ViRsrc _addr) : HWDevice(_addr), connected_to_host(false) {}
 	///Деструктор класса HWMezonine
 	virtual ~HWMezonine(){}
-	///Инициализация мезонина
-	virtual void init() = 0;
-	///Деинициализация мезонина
-	virtual void deinit() = 0;
 	/**
 	*	\brief Запоминание номера слота в носителе
 	*	\param _slot - номер слота
@@ -340,6 +340,12 @@ public:
 		lst_device[device_name] = res;
 		cur_device = lst_device[device_name];
 		return res;
+	}
+	void DeleteDevice(const QString& device_name)
+	{
+		DEVICE_LIST::iterator itr = lst_device.find(device_name);
+		if (itr != lst_device.end())
+			lst_device.erase(itr);
 	}
 	/**
 	 *  \brief Добавление устроства с именем dep_nmae в список зависимых

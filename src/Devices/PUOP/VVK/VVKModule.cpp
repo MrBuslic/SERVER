@@ -45,16 +45,26 @@ void VVKModuleDevice::format_message(const char* msg, int err_code)
 	throw VVK_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
 
-VVKModuleDevice::~VVKModuleDevice()
+void VVKModuleDevice::deinit()
 {
 	unvvk4_close(handler);
 }
 
-VVKModuleDevice::VVKModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+void VVKModuleDevice::init()
 {
-	int err = unvvk4_init(_addr, 1, 1, &handler);
+	int err = unvvk4_init(get_rsrc_addr(), 1, 1, &handler);
 	if(err)
 		throw VVK_Err("модуль ВВК: Ошибка инициализации", err);
+}
+
+VVKModuleDevice::~VVKModuleDevice()
+{
+	deinit();
+}
+
+VVKModuleDevice::VVKModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+{
+	init();
 }
 
 void VVKModuleDevice::switch_chan_on(int in_chan, char* chan_list)
