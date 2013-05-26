@@ -754,7 +754,7 @@ public slots:
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
 	int KONTROL_BS_RX120();
-	int KONTROL_PIROPATRONOV(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -905,6 +905,7 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
+	QMap<QString, QList<int> > pp_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString lit_disc_name;

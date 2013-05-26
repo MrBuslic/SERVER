@@ -114,6 +114,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	int power_step = incr?1:-1;
 	cur_kprd_power = start_power;
 	CHAN_LIST chan_list;
+	kpi_group.clear_channels();
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
@@ -140,7 +141,19 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			kpi_din_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], k);
 	}
 	const int kpi_n = 2244;//начало кпи последовательности
-	int n=kpi_n;
+
+	int pause_n = kpi_n - kpi.pause_cycles*2;
+	int n=pause_n;
+
+	for (; n<kpi.pause_cycles; n++)
+	{
+		kpi_group.set_channels(KPI_P, n-pause_n);
+		kpi_din_group.add_channels_mask(kpi_group.get_data()[n-pause_n]&kpi_group.get_mask()[0], n);
+	} 
+
+	n=kpi_n;
+	kpi_group.clear_channels();
+
 	for (int i=0; i<16; i++)
 	{
 		for (int j=0; j<8; j++)

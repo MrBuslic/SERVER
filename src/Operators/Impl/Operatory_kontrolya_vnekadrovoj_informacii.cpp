@@ -2362,10 +2362,13 @@ int MApplication::KONTROL_BS_RX120_impl()
 
 	return SUCCESS;
 }
-int MApplication::KONTROL_PIROPATRONOV_impl(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
-	static QList <int> tmp_list = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118<</**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
+	QList <int> tmp_list;
+	for (QVariantList::iterator pp_iter = PP1.begin(); pp_iter != PP1.end(); ++pp_iter)
+		tmp_list << pp_chans[(*pp_iter).toString()];
+	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
