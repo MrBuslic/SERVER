@@ -461,7 +461,7 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	if(res == 0)
 		flag = LOGIC_ERROR;
 	else
-		flag == (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
+		flag = (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
 
 	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 
