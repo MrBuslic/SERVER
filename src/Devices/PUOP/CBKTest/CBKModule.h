@@ -140,30 +140,7 @@ class CBKModuleDevice : public HWDevice
 {
 	friend class CBKModule;
 
-	class ChannelResolver
-	{
-	public:
-		static eTelemetryChan TelemetryChan(eCBK_VM vm)
-		{
-			return TelemetryChans[VmToArrayIdx(vm)];
-		};
-		static eControlChan ControlOnChan(eCBK_VM vm)
-		{
-			if (vm == VM_Fake)
-				return controlOnCommon;
-			return ControlOnChans[VmToArrayIdx(vm)];
-		};
-		static eControlChan ControlOffChan(eCBK_VM vm)
-		{
-			if (vm == VM_Fake)
-				return controlOffCommon;
-			return ControlOffChans[VmToArrayIdx(vm)];
-		};
-		static eControlChan ControlHoldChan(eCBK_VM vm)
-		{
-			return ControlHoldChans[VmToArrayIdx(vm)];
-		};
-	};
+	class ChannelResolver;
 
 	enum eraseFlags
 	{
@@ -231,15 +208,13 @@ public:
 
 	// Железные методы
 	unsigned int getTele();
-	bool VMState(eCBK_VM vm);
 	bool VMMaskOn(UINT mask);
 	bool VMMaskOff(UINT mask);
+	bool VMState(eCBK_VM vm);
 	bool VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM));
 	bool CBKOn();
 	bool CBKOff();
 	bool SetHold(UINT mask);
-	bool HoldOn(eCBK_VM vm);
-	bool HoldOff(eCBK_VM vm);
 
 protected:
 	void OpenRom(const QString& romname);

@@ -30,7 +30,7 @@ void OmnibusPUPS733::restore()
 	abonent->clearBlockingListeners();
 }
 
-bool OmnibusPUPS733::waitPUPS(int timeout)
+bool OmnibusPUPS733::waitPUPS(int timeout) // FIXME(Oleg): timeout???
 {
 	pups = -1;
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());

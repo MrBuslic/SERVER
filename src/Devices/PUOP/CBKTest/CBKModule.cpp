@@ -11,6 +11,31 @@
 
 SINGLETON_DEF(FOIModule);
 
+class CBKModuleDevice::ChannelResolver
+	{
+	public:
+		static eTelemetryChan TelemetryChan(eCBK_VM vm)
+		{
+			return TelemetryChans[VmToArrayIdx(vm)];
+		};
+		static eControlChan ControlOnChan(eCBK_VM vm)
+		{
+			if (vm == VM_Fake)
+				return controlOnCommon;
+			return ControlOnChans[VmToArrayIdx(vm)];
+		};
+		static eControlChan ControlOffChan(eCBK_VM vm)
+		{
+			if (vm == VM_Fake)
+				return controlOffCommon;
+			return ControlOffChans[VmToArrayIdx(vm)];
+		};
+		static eControlChan ControlHoldChan(eCBK_VM vm)
+		{
+			return ControlHoldChans[VmToArrayIdx(vm)];
+		};
+	};
+
 class ConfigUpdater
 {
 public:
@@ -399,7 +424,8 @@ int CBKModuleDevice::usePKO(unsigned short runMode, unsigned short runFlags, int
 		{
 			CHECK(pkoIf->ChangeRate(115200), -1);
 
-			CHECK(rom->Init(pkoIf), 0);
+			PkoRomInterface pPkoRom = PkoRomInterface(pkoIf, &CBKModuleDevice::newLog);
+			CHECK(rom->Init(&pPkoRom), 0);
 			OpenRom(romname);
 			if (runMode & runCompare)
 			{
@@ -559,7 +585,8 @@ int CBKModuleDevice::EraseSector(unsigned int vmId, unsigned int sector) // vmId
 	pkoIf->SwitchVM(VMs[vmId]);
 	try
 	{
-		CHECK(rom->Init(pkoIf), 0);
+		PkoRomInterface pPkoRom = PkoRomInterface(pkoIf, &CBKModuleDevice::newLog);
+		CHECK(rom->Init(&pPkoRom), 0);
 		CHECK(rom->SectorClean(sector), 1);
 	}
 	catch(int i)
@@ -567,7 +594,7 @@ int CBKModuleDevice::EraseSector(unsigned int vmId, unsigned int sector) // vmId
 		throw CBK_Err("Ошибка ПКО при стирании сектора", i);
 		return 1;
 	}
-	catch(std::exception e)
+	catch(const std::exception& e)
 	{
 		throw CBK_Err(e.what(), 10);
 		return 1;
@@ -709,16 +736,6 @@ bool CBKModuleDevice::SetHold(UINT mask)
 	return true;
 };
 
-bool CBKModuleDevice::HoldOn(eCBK_VM vm)
-{
-	return (hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(vm)));
-};
-
-bool CBKModuleDevice::HoldOff(eCBK_VM vm)
-{
-	return (hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(vm)));
-};
-
 CBKModule::CBKModule()
 {
 	AddDevice<BTPOModuleDevice>("БТПО", "0");
@@ -794,7 +811,7 @@ bool BTPOModuleDevice::selfTest(QString& err_msg)
 		err_msg = "ЦБК: БТПО успешно";
 		return success_flag;
 	}
-	catch(std::exception& err)
+	catch(const std::exception& err)
 	{
 		err_msg = "ЦБК: ошибка БТПО: ";
 		err_msg += QString(err.what());
@@ -885,19 +902,187 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		if ((mds_base_name != hold_mfsk_base_name) && (power_mfsk_base_name != hold_mfsk_base_name))
 			(*SMBASEModule::Instance())->init_mez();
 	}
-	catch (std::exception& err)
+	catch (const std::exception& err)
 	{
 		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what());
 	}
 	return res;
 }
-	///Инициализация устройства
-	void CBKModuleDevice::init()
-	{
 
-	}
-	///Деинициализация устройства
-	void CBKModuleDevice::deinit()
-	{
+///Инициализация устройства
+void CBKModuleDevice::init()
+{
 
-	}
+}
+
+///Деинициализация устройства
+void CBKModuleDevice::deinit()
+{
+
+}
+
+/////// Реализация RomInteractionInterface для взаимодействия по МКО
+#include "application.h" // FIXME(hedger): hackhack
+
+class MkoRomInterface : public RomInteractionInterface
+{
+	enum Command_Timeout
+	{
+		Timeout_DataRd = 3000,
+		Timeout_Command = 3000,
+		Timeout_RomOp = 20000,
+	};
+
+	enum Client_Subaddr
+	{
+		SAddr_BufferIndex = 0x2,
+		SAddr_Data = 0x5
+	};
+
+	enum TPO_CommandWord
+	{
+		CMD_EraseSector = 0x1,
+		CMD_IsClear = 0x2,
+		CMD_ResetBufferIndex = 0x3,
+		CMD_GetBufferIndex = 0x4,
+		CMD_AppendDataBuffer = 0x5,
+		CMD_SetFlashOpAddr = 0x6,
+		CMD_GetFlashOpAddr = 0x7,
+		CMD_WriteFlashData = 0x8,
+		CMD_ReadFlashData = 0x9
+	};
+
+	MApplication* pParent;
+public:
+	MkoRomInterface(MApplication* parent) : pParent(parent)
+	{ };
+
+	void MessageOut(char* pMessage)
+	{
+		CBKModuleDevice::newLog(pMessage);
+	};
+
+	bool ClearOsBuf()
+	{
+		// a stub
+	};
+
+	bool CleanChip()
+	{
+		throw CBK_Err("Not implemented", -1);
+	};
+
+	bool CleanSector(ULONG index)
+	{
+		/*
+		 стираем сектор:
+		 ВЫДАТЬ_ДИР([0x01, SectorIndex], []);
+		 (>= 20 сек) 
+		*/
+		if ((index < 0) || (index > 7))
+			return false;
+
+		OMNIBUSModule& omniModule = pParent->getModuleReference<OMNIBUSModule>();
+		omniModule.SendDir(
+			QVariantList() << CMD_EraseSector << static_cast<unsigned short>(index), 
+			QVariantList(), 
+			Timeout_RomOp);
+
+		return true;
+	};
+
+	bool BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
+	{
+   /*
+     установить адрес чтения/записи во флеш
+        ВЫДАТЬ_ДИР([0x06, LowAddrPart, HighAddrPart], []);
+        адрес должен лежать в диапазоне флеша под СПО (сектора 2..7, адреса с 0x1FC80000 по 0x1FDFFFFF)
+
+     чтение блока данных их флеша (адрес - текущий указанный адрес во флеше)
+        (размер блока от 4 до 64 байт, кратно 4)
+        ВЫДАТЬ_ДИР([0x09, BlockSize], []);
+        на 5 подадрес выдает блок данных
+
+		*/
+		static const int MKO_BLOCK_SIZE_BYTES = 64;
+		static const int MKO_BLOCK_SIZE_DWORDS = MKO_BLOCK_SIZE_BYTES / 4;
+
+		ULONG endAddr=startAddr + sizeW * 4;
+		if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
+			return false;
+
+		if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()) || ((sizeW % 4) != 0))
+			return false;
+
+		OMNIBUSModule& omniModule = pParent->getModuleReference<OMNIBUSModule>();
+
+		// вычитывание блоков по 64 байта, потом дочитывание "хвоста"
+		//for (int cycle=0, nCycles = sizeW / 64;  cycle < nCycles; ++cycle)
+		QVector<short> dataBuffer; // буфер для данных МКО
+		dataBuffer.reserve(sizeW / 2);
+
+		for (int blocksRead=0; blocksRead < sizeW / MKO_BLOCK_SIZE_DWORDS; blocksRead += MKO_BLOCK_SIZE_DWORDS)
+		{
+			ULONG currentAddr = startAddr + blocksRead * MKO_BLOCK_SIZE_DWORDS;
+
+			omniModule.SendDir(
+				QVariantList() 
+				   << CMD_SetFlashOpAddr 
+				   << static_cast<unsigned short>(currentAddr & 0xFFFF)
+				   << static_cast<unsigned short>((currentAddr & 0xFFFF0000) >> 16),
+				QVariantList(), 
+				Timeout_Command);
+
+			omniModule.SendDir(
+				QVariantList() 
+				   << CMD_ReadFlashData 
+				   << static_cast<unsigned short>(MKO_BLOCK_SIZE_DWORDS),
+				QVariantList(), 
+				Timeout_Command);
+
+			OMNI_Abonent* abonent = omniModule.getDefaultAbonent((*omniModule)->getSourceChannel());
+			if(!abonent)
+				throw std::exception("Не настроен режим ОУ МКПА");
+
+			//auto waiter = boost::shared_ptr<TPOMessageWaiter>(new TPOMessageWaiter(wait_time, _code));
+			//abonent->setBlockingListener(SAddr_Data, boost::shared_polymorphic_cast<Listener, TPOMessageWaiter>(waiter), Timeout_DataRd);
+			//
+			//abonent->reset_listeners();
+			//abonent->removeLastActiveListener(SAddr_Data);
+
+			//return waiter->isSuccessfull();
+
+
+		};
+
+		
+		return false;
+	};
+
+	bool BlockWrite(ULONG *block, ULONG adr, ULONG sizeW)	
+	{
+	/*
+     установить адрес чтения/записи во флеш
+        ВЫДАТЬ_ДИР([0x06, LowAddrPart, HighAddrPart], []);
+        адрес должен лежать в диапазоне флеша под СПО (сектора 2..7, адреса с 0x1FC80000 по 0x1FDFFFFF)
+
+     обнулить индекс приемного буфера СПО
+        ВЫДАТЬ_ДИР([0x03], []);
+     
+     цикл_по_64_байта
+     {
+        сформировать блок в 32 слова (МКО)
+        
+        добавить блок данных в буфер данных СПО
+          ВЫДАТЬ_ДИР([0x05, BlockSize], []);
+          (данные считываются с 2 подадреса КПА (от 4 до 64 байт, кратно 4))
+        
+     }
+
+     запись блока данных во флеш
+        ВЫДАТЬ_ДИР([0x08], []);
+        (>= 20 сек) 
+	*/
+		return false;
+	};
+};

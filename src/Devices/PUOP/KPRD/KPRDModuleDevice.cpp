@@ -178,8 +178,8 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 	kpi_group.set_periods(kpi_length[kpi.len]+(kpi.pause_cycles*2));
 	for (int ii = 0; ii<kpi.pause_cycles; ii++)
 	{
-		kpi_group.set_channels(KPI_P, 2*ii);
-		add_channels(kpi_group, 2*ii);
+		kpi_group.set_channels(KPI_P, kpi.mult*ii);
+		add_channels(kpi_group, kpi.mult*ii);
 	}
 	int n=kpi.pause_cycles*2;
 	for (int i=0; i<16; i++)
