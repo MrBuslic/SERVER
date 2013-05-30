@@ -540,7 +540,7 @@ public slots:
 	int VKLYUCHIT_LKA05(int KONF, int Tmu);
 	int VYKLYUCHIT_FM_LKA05();
 	int VKLYUCHIT_14R733(int KONF1, int KONF2, int Tmu, int Tvchm);
-	int VYKLYUCHIT_14R733();
+	int VYKLYUCHIT_14R733(int VREMYA_OZH_MU);
 	int VKLYUCHIT_MBK07(int KONF);
 	int VYKLYUCHIT_MBK07();
 	int VKLYUCHIT_BUP_AFS(int KONF);
@@ -584,7 +584,7 @@ public slots:
 	int KONTROL_FSHV(int T, int DOP);
 	int KONTROL_FINIK(int T, QString SM, int DOP);
 	int KONTROL_OS(int ZNACHENIE);
-	int KONTROL_SD(int NOMER, int ZNACHENIE);
+	int KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
 	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);
@@ -627,7 +627,7 @@ public slots:
 	int VYDAT_KPI_NEPRER(int S1, int Tv);
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
 	int VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv);
-	int KONFIG_KPI_PAUZA(int CHISLO);
+	int KONFIG_PAUZA_KPRD(int CHISLO);
 
 	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
@@ -754,7 +754,7 @@ public slots:
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
 	int KONTROL_BS_RX120();
-	int KONTROL_PIROPATRONOV(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -905,6 +905,7 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
+	QMap<QString, QList<int> > pp_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString lit_disc_name;

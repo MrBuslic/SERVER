@@ -1,4 +1,4 @@
-#include "application.h"
+#include "application.h" 
 #include "application_props.hpp"
 
 #pragma warning (push, 0)
@@ -116,6 +116,15 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<TEST1003Module>();
 
 		startCurrents << 0 << 0 << 0;
+
+		pp_chans.insert("ПП1_О", QList<int>() << 111 << 112);
+		pp_chans.insert("ПП1_Р", QList<int>() << 113 << 114);
+		pp_chans.insert("ПП2_О", QList<int>() << 115 << 116);
+		pp_chans.insert("ПП2_Р", QList<int>() << 117 << 118);
+		pp_chans.insert("ПП3_О", QList<int>() << 119 << 120);
+		pp_chans.insert("ПП3_Р", QList<int>() << 121 << 122);
+		pp_chans.insert("ПП4_О", QList<int>() << 123 << 124);
+		pp_chans.insert("ПП4_Р", QList<int>() << 125 << 126);
 
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);

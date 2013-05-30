@@ -78,10 +78,10 @@ int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2, int Tmu, int Tvchm
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_14R733_impl()
+int MApplication::VYKLYUCHIT_14R733_impl(int VREMYA_OZH_MU)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C << 0x0100 << 0 << 0);
+	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C << VREMYA_OZH_MU << 0 << 0);
 	return SUCCESS;
 }
 
@@ -213,7 +213,7 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 	if (SUCCESS != VYDAT_DIR(QVariantList() << 0x32 << 2, QVariantList()))//установка режима 2 обработки прерывпния 6 со стороны ЦБК (обработка ПУПСов)
 		LOG_AND_RETURN("Ошибка смены режима обработки прерывания 6", LOGIC_ERROR);
 
-
+	int tmp_pups = -1;
 	for (int i = 0; i<3; i++)
 	{
 		QVariantList dts;
@@ -235,20 +235,22 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
 		}
 		catch(std::exception& err)
 		{
-			pupsListener.restore();
 		}
+
 		pupsListener.restore();
-		int tmp_pups = pupsListener.getPUPS();
+		tmp_pups = pupsListener.getPUPS();
 		if (PI)
-			if (tmp_pups == 2)
+			if (tmp_pups == 4)
 				LOG_AND_RETURN("Ответ 14Р733 при введенном искажении НОРМА", SUCCESS)
 			else
 				LOG_AND_RETURN("Ответ 14Р733 при введенном искажении НЕ НОРМА", LOGIC_ERROR)
 		else
-			if (tmp_pups == 1)
+			if (tmp_pups == 2)
 					break;
 		Sleep(200);
 	}
+	if(tmp_pups < 0)
+		LOG_AND_RETURN("Трехкратная ошибка приема сообщения в ВЧМ 14Р733 (ПУПС 1 не получен)", LOGIC_ERROR);
     Sleep(500);
 	switch (modeCode)
 	{

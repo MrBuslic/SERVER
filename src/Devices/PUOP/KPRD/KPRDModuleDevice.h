@@ -122,7 +122,12 @@ public:
 	*	\param _addr - адрес устройства. в данном случае заглушка
 	*/
 	KPRDModuleDevice(ViRsrc _addr);
-
+	/**
+	*	\brief Установка длины КПИ
+	*	\param _length - длина КПИ
+	*	\return Признак успешности операции
+	*/
+	bool set_kpi_length(QString _length);
 	/**
 	*	\brief Выдача циклограммы каналов через ОЛС
 	*	\param chan_group - циклограмма каналов

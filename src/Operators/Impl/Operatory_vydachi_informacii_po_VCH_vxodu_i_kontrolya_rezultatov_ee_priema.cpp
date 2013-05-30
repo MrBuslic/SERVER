@@ -88,7 +88,7 @@ int MApplication::VYDAT_KPI_TEXN_impl(int CHISLO, int Tz, QString SIMV, int Tv)
 	return SUCCESS;
 }
 
-int MApplication::KONFIG_KPI_PAUZA_impl(int CHISLO)
+int MApplication::KONFIG_PAUZA_KPRD_impl(int CHISLO)
 {
 	getModuleReference<KPRDModule>().set_pause_cycles(CHISLO);
 	return SUCCESS;
@@ -115,7 +115,7 @@ int MApplication::USTANOVIT_SKOROST_KPI_impl(QString SK)
  */
 int MApplication::USTANOVIT_DLINA_KPI_impl(QString D)
 {
-	getModuleReference<KPRDModule>().set_kpi_length(D);
+	(*getModuleReference<KPRDModule>())->set_kpi_length(D);
 	return SUCCESS;
 }
 /**
@@ -461,7 +461,7 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	if(res == 0)
 		flag = LOGIC_ERROR;
 	else
-		flag == (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
+		flag = (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
 
 	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 

@@ -43,7 +43,7 @@ public:
 	*	\brief Получение значения ПУПС
 	*	\return Значение ПУПС
 	*/
-	int getPUPS()
+	int getPUPS() const
 	{
 		return pups;
 	}
@@ -51,7 +51,7 @@ public:
 	*	\brief Получение флага принятия ПУПС
 	*	\return Флаг принятия ПУПС
 	*/	
-	bool getPUPSReceived()
+	bool getPUPSReceived() const
 	{
 		return pups != -1;
 	}

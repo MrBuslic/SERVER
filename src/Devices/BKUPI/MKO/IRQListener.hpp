@@ -141,7 +141,7 @@ public:
 	* \return Если данные соответствуют ожидаемым - возвращается true.
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
 	*/
-	bool Commit(bool timed_out, SAVER& sav) override
+	bool Commit(bool timed_out, SAVER* sav) override
 	{
 		if(has_data())
 		{

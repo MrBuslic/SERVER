@@ -106,12 +106,7 @@ public:
 	*	\return Признак успешности операции
 	*/
 	bool set_kpi_freq(QString _freq);
-	/**
-	*	\brief Установка длины КПИ
-	*	\param _length - длина КПИ
-	*	\return Признак успешности операции
-	*/
-	bool set_kpi_length(QString _length);
+
 	/**
 	*	\brief Установка НР
 	*	\param _nr - НР

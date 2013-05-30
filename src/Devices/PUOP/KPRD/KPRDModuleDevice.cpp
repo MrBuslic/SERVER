@@ -59,11 +59,19 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	kpi.nvs = 0;
 	kpi.pr = 0;
 	kpi.speed = "Н";
-	set_input_freq(kpi_freq[kpi.speed]*(1e-6f));
 	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
-
 }
+
+bool KPRDModuleDevice::set_kpi_length(QString _length)
+{
+	if (kpi_length.find(_length) == kpi_length.end())
+		throw std::exception("Неверное наименование длины");
+	kpi.len = _length;
+	kpi_group.set_periods(kpi_length[_length]);
+	return true;
+}
+
 void KPRDModuleDevice::set_channels(const Chan_group& chan_group, int _cycles)
 {
 	ols()->set_channels(chan_group, false, _cycles);
@@ -106,6 +114,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	int power_step = incr?1:-1;
 	cur_kprd_power = start_power;
 	CHAN_LIST chan_list;
+	kpi_group.clear_channels();
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
@@ -132,7 +141,19 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			kpi_din_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], k);
 	}
 	const int kpi_n = 2244;//начало кпи последовательности
-	int n=kpi_n;
+
+	int pause_n = kpi_n - kpi.pause_cycles*2;
+	int n=pause_n;
+
+	for (; n<kpi.pause_cycles; n++)
+	{
+		kpi_group.set_channels(KPI_P, n-pause_n);
+		kpi_din_group.add_channels_mask(kpi_group.get_data()[n-pause_n]&kpi_group.get_mask()[0], n);
+	} 
+
+	n=kpi_n;
+	kpi_group.clear_channels();
+
 	for (int i=0; i<16; i++)
 	{
 		for (int j=0; j<8; j++)
@@ -158,6 +179,7 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 	for (int ii = 0; ii<kpi.pause_cycles; ii++)
 	{
 		kpi_group.set_channels(KPI_P, 2*ii);
+		add_channels(kpi_group, 2*ii);
 	}
 	int n=kpi.pause_cycles*2;
 	for (int i=0; i<16; i++)
@@ -293,7 +315,8 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 
 	SSignalClass::Instance().toProtocol(tmp_str);
 	form_kpi_channels(msg);
-	set_channels(kpi_group, timeout/cur_ols_freq/256);
+	int tmp_cycles = ((double)timeout)/cur_ols_freq/256.0;
+	set_channels(kpi_group, tmp_cycles);
 	kpi_group.set_channels(KPI_P);
 }
 
