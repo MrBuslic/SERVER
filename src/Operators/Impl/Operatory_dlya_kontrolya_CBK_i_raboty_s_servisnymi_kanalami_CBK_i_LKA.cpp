@@ -10,6 +10,11 @@ int MApplication::KONTROL_CBK_impl()
 	return SUCCESS;
 }
 
+int MApplication::VVOD_CBK_MKO_impl(QString IMYA)
+{
+
+	return NOT_IMPLEMENTED;
+}
 
 int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
 {

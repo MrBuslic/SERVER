@@ -922,15 +922,30 @@ void CBKModuleDevice::deinit()
 }
 
 /////// Реализация RomInteractionInterface для взаимодействия по МКО
-#include "application.h" // FIXME(hedger): hackhack
+#include "application.h"
+#include "BaseListeners.hpp"
 
 class MkoRomInterface : public RomInteractionInterface
 {
+	class DataListener : public BaseWaiter
+	{
+	public:
+		DataListener() : BaseWaiter(Timeout_DataRd) {};
+		bool Commit(bool timed_out, SAVER* sav) override
+		{
+			return true;
+		}
+	};
+
+	static const int MKO_BLOCK_SIZE_BYTES = 64;
+	static const int MKO_BLOCK_SIZE_DWORDS = MKO_BLOCK_SIZE_BYTES / 4;
+	static const int KPA_MKO_ADDR = 1;
+
 	enum Command_Timeout
 	{
-		Timeout_DataRd = 3000,
-		Timeout_Command = 3000,
-		Timeout_RomOp = 20000,
+		Timeout_DataRd = 4000,
+		Timeout_Command = 4000,
+		Timeout_RomOp = 30000,
 	};
 
 	enum Client_Subaddr
@@ -952,11 +967,74 @@ class MkoRomInterface : public RomInteractionInterface
 		CMD_ReadFlashData = 0x9
 	};
 
-	MApplication* pParent;
-public:
-	MkoRomInterface(MApplication* parent) : pParent(parent)
-	{ };
+	OMNIBUSModule* pOmniModule;
 
+	typedef QVector<byte> DATABUF;
+
+	DATABUF ReceiveBlock(ULONG romAddress, ULONG sizeBytes)
+	{
+		OutputDebugStringA(QString("In ReceiveBlock(%1, %2)")
+			.arg(romAddress).arg(sizeBytes).toLocal8Bit());
+
+		if ((sizeBytes > 64) || (sizeBytes < 1) || ((sizeBytes % 4) != 0))
+			throw std::invalid_argument("Byte count must be in range(1..64) and multiple by 4!");
+
+		DATABUF res;
+		res.reserve(sizeBytes);
+
+		pOmniModule->SendDir(
+			QVariantList() 
+			<< CMD_SetFlashOpAddr 
+			<< static_cast<unsigned short>(romAddress & 0xFFFF)
+			<< static_cast<unsigned short>((romAddress & 0xFFFF0000) >> 16),
+			QVariantList(), 
+			Timeout_Command);
+
+		pOmniModule->SendDir(
+			QVariantList() 
+			<< CMD_ReadFlashData 
+			<< static_cast<unsigned short>(sizeBytes),
+			QVariantList(), 
+			Timeout_Command);
+
+		OMNI_Abonent* abonent = pOmniModule->getDefaultAbonent((**pOmniModule)->getSourceChannel());
+		if(!abonent)
+			throw std::exception("Не настроен режим ОУ МКПА");
+
+		auto dataReceiver = boost::shared_ptr<DataListener>(new DataListener());
+		abonent->setBlockingListener(
+			SAddr_Data, 
+			boost::shared_polymorphic_cast<Listener, DataListener>(dataReceiver),
+			Timeout_DataRd);
+
+		abonent->read_data(SAddr_Data);
+		QVariantList rx = dataReceiver->get_data();
+		if (rx.length() != sizeBytes / 2)
+			throw CBK_Err(QString("Получен неверный блок данных (ожидалось %1 байт, пришло %2 слов)").
+			arg(sizeBytes).arg(rx.length()).toLocal8Bit(), 0);
+
+		std::for_each(rx.begin(), rx.end(), 
+			[&res](const QVariant& var)
+				{
+					res.push_back(var.toInt() & 0xFF);
+					res.push_back((var.toInt() & 0xFF00) >> 8);
+				}
+		);
+
+		OutputDebugStringA(QString("Got %1 bytes")
+			.arg(res.size()).toLocal8Bit());
+
+		return res;
+	}
+
+public:
+	MkoRomInterface(OMNIBUSModule* pOmni) : pOmniModule(pOmni)
+	{ };
+	MkoRomInterface(MApplication* parent)
+	{
+		pOmniModule = &(parent->getModuleReference<OMNIBUSModule>());
+	};
+ 
 	void MessageOut(char* pMessage)
 	{
 		CBKModuleDevice::newLog(pMessage);
@@ -965,6 +1043,7 @@ public:
 	bool ClearOsBuf()
 	{
 		// a stub
+		return true;
 	};
 
 	bool CleanChip()
@@ -982,8 +1061,7 @@ public:
 		if ((index < 0) || (index > 7))
 			return false;
 
-		OMNIBUSModule& omniModule = pParent->getModuleReference<OMNIBUSModule>();
-		omniModule.SendDir(
+		pOmniModule->SendDir(
 			QVariantList() << CMD_EraseSector << static_cast<unsigned short>(index), 
 			QVariantList(), 
 			Timeout_RomOp);
@@ -1004,62 +1082,37 @@ public:
         на 5 подадрес выдает блок данных
 
 		*/
-		static const int MKO_BLOCK_SIZE_BYTES = 64;
-		static const int MKO_BLOCK_SIZE_DWORDS = MKO_BLOCK_SIZE_BYTES / 4;
-
 		ULONG endAddr=startAddr + sizeW * 4;
 		if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
-			return false;
+			throw std::invalid_argument("ROM address must be in range (0x1FC80000..0x1FDFFFFF)!");
 
-		if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()) || ((sizeW % 4) != 0))
-			return false;
+		if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()))
+			throw std::invalid_argument("Block size must be less than sector size");
 
-		OMNIBUSModule& omniModule = pParent->getModuleReference<OMNIBUSModule>();
+		DATABUF data;
+		data.reserve(sizeW * 4);
 
 		// вычитывание блоков по 64 байта, потом дочитывание "хвоста"
-		//for (int cycle=0, nCycles = sizeW / 64;  cycle < nCycles; ++cycle)
-		QVector<short> dataBuffer; // буфер для данных МКО
-		dataBuffer.reserve(sizeW / 2);
-
-		for (int blocksRead=0; blocksRead < sizeW / MKO_BLOCK_SIZE_DWORDS; blocksRead += MKO_BLOCK_SIZE_DWORDS)
+		//for (int blocksRead=0; blocksRead < sizeW / MKO_BLOCK_SIZE_DWORDS; blocksRead += MKO_BLOCK_SIZE_DWORDS)
+		for (int currentAddr=startAddr; currentAddr < endAddr; currentAddr += MKO_BLOCK_SIZE_BYTES)
 		{
-			ULONG currentAddr = startAddr + blocksRead * MKO_BLOCK_SIZE_DWORDS;
-
-			omniModule.SendDir(
-				QVariantList() 
-				   << CMD_SetFlashOpAddr 
-				   << static_cast<unsigned short>(currentAddr & 0xFFFF)
-				   << static_cast<unsigned short>((currentAddr & 0xFFFF0000) >> 16),
-				QVariantList(), 
-				Timeout_Command);
-
-			omniModule.SendDir(
-				QVariantList() 
-				   << CMD_ReadFlashData 
-				   << static_cast<unsigned short>(MKO_BLOCK_SIZE_DWORDS),
-				QVariantList(), 
-				Timeout_Command);
-
-			OMNI_Abonent* abonent = omniModule.getDefaultAbonent((*omniModule)->getSourceChannel());
-			if(!abonent)
-				throw std::exception("Не настроен режим ОУ МКПА");
-
-			//auto waiter = boost::shared_ptr<TPOMessageWaiter>(new TPOMessageWaiter(wait_time, _code));
-			//abonent->setBlockingListener(SAddr_Data, boost::shared_polymorphic_cast<Listener, TPOMessageWaiter>(waiter), Timeout_DataRd);
-			//
-			//abonent->reset_listeners();
-			//abonent->removeLastActiveListener(SAddr_Data);
-
-			//return waiter->isSuccessfull();
-
-
+			//ULONG currentAddr = startAddr + blocksRead * MKO_BLOCK_SIZE_DWORDS;
+			ULONG blockSize = endAddr - currentAddr;
+			assert(blockSize > 0);
+			if (blockSize > 64)
+				blockSize = 64;
+			
+			DATABUF newBlock = ReceiveBlock(currentAddr, blockSize);
+			std::copy(newBlock.begin(), newBlock.end(), std::back_inserter(data));
 		};
 
-		
-		return false;
+		assert(data.size() == sizeW * 4);;
+
+		std::copy(data.begin(), data.end(), reinterpret_cast<char*>(block));
+		return true;
 	};
 
-	bool BlockWrite(ULONG *block, ULONG adr, ULONG sizeW)	
+	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)	
 	{
 	/*
      установить адрес чтения/записи во флеш
@@ -1068,21 +1121,89 @@ public:
 
      обнулить индекс приемного буфера СПО
         ВЫДАТЬ_ДИР([0x03], []);
-     
-     цикл_по_64_байта
-     {
-        сформировать блок в 32 слова (МКО)
+     	 (
+       сформировать блок в 32 слова (МКО)
         
         добавить блок данных в буфер данных СПО
           ВЫДАТЬ_ДИР([0x05, BlockSize], []);
           (данные считываются с 2 подадреса КПА (от 4 до 64 байт, кратно 4))
-        
-     }
-
+				)
      запись блока данных во флеш
         ВЫДАТЬ_ДИР([0x08], []);
         (>= 20 сек) 
 	*/
-		return false;
+
+		ULONG endAddr=startAddr + sizeW * 4;
+		if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
+			throw std::invalid_argument("ROM address must be in range (0x1FC80000..0x1FDFFFFF)!");
+
+		if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()))
+			throw std::invalid_argument("Block size must be less than sector size");
+
+		// Подготовка данных для передачи по МКО
+
+		QVector<unsigned short> allData;
+		allData.reserve(sizeW * 2);
+
+		std::for_each(block, block + sizeW, 
+			[&allData](ULONG dataLong)
+		{
+			allData.push_back(dataLong & 0xFFFF);
+			allData.push_back((dataLong >> 16) & 0xFFFF);	 // TODO: проверить очерёдность
+		});
+
+		assert(allData.size() == sizeW * 2);
+
+		// Выдача команд
+
+		pOmniModule->SendDir(
+			QVariantList() 
+			<< CMD_SetFlashOpAddr 
+			<< static_cast<unsigned short>(startAddr & 0xFFFF)
+			<< static_cast<unsigned short>((startAddr >> 16) & 0xFFFF),
+			QVariantList(), 
+			Timeout_Command);
+
+		pOmniModule->SendDir(
+			QVariantList() << CMD_ResetBufferIndex,
+			QVariantList(), 
+			Timeout_Command);
+
+		// Получение абонента
+		OMNI_Abonent* abonent = (**pOmniModule)->getAbonent(
+			(**pOmniModule)->getSelectedChannel(), 
+			KPA_MKO_ADDR
+			);
+
+		if (abonent == NULL)
+			throw std::exception("Выполнение невозможно. Абонент КПА не существует");
+
+		// Отправка данных 
+		for (int currentOffset=0; currentOffset < sizeW * 4; currentOffset += MKO_BLOCK_SIZE_BYTES)
+		{
+			ULONG blockSizeWords = allData.size() - currentOffset;
+			assert(blockSizeWords > 0);
+			if (blockSizeWords > 32)
+				blockSizeWords = 32;
+
+			abonent->send_data(SAddr_Data, blockSizeWords, 
+					const_cast<unsigned short*>(&(allData.at(currentOffset / 2)))
+				);
+
+			pOmniModule->SendDir(
+				QVariantList() 
+				<< CMD_AppendDataBuffer 
+				<< static_cast<unsigned short>(blockSizeWords),
+				QVariantList(), 
+				Timeout_Command);
+		};
+
+		// Команда на запись
+		pOmniModule->SendDir(
+			QVariantList() << CMD_WriteFlashData,
+			QVariantList(), 
+			Timeout_RomOp);
+
+		return true;
 	};
 };
