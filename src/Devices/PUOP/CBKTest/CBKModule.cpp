@@ -307,6 +307,8 @@ boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::power_mfsk()
 
 boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::hold_mfsk()
 {
+	return power_mfsk(); // FIXME(hedger): HACKHACK
+
 	SSTUFFModule::Instance().switchDevice("Z сигнал");
 	return (*SSTUFFModule::Instance())->wanted_device<MFSKModuleDevice>("МФСК24");
 }
