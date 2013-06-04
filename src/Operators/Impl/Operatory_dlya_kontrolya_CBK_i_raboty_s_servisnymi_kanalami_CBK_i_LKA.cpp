@@ -16,28 +16,35 @@ int MApplication::VVOD_CBK_MKO_impl(QString IMYA)
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
+int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
 {
   getModuleReference<CBKModule>().switchDevice("ТПО ВК");
   int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
   if (imgtype & romInvalid)
   {
       toProtocol("Неверный образ ROM");
-      return ARGUMENT_ERROR;					 
+      return ARGUMENT_ERROR;
   }
 
   if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
       (!TIP.compare("СПО") && !(imgtype & romSPO)))
   {
       toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
-      return ARGUMENT_ERROR;					 
+      return ARGUMENT_ERROR;
   }
 
   int ret = 0;
+	auto cbk = (*getModuleReference<CBKModule>());
   for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
   {
       int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
-      ret |= ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
+			if (channel == CBKModuleDevice::romInterface_PKO)
+				ret |= (cbk->*operation)((cbk->GetPkoRomInterface(vmnumber-1)).get(), IMYA);
+			else
+			{
+				MkoRomInterface mkoRomIf = MkoRomInterface(&(getModuleReference<OMNIBUSModule>()));
+				ret |= (cbk->*operation)(&mkoRomIf, IMYA);
+			}
   }
   if (ret)
       return LOGIC_ERROR;
@@ -46,12 +53,12 @@ int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA,
 
 int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
-    return OPERATE_SPO_CBK(&CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
+    return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
 };
 
 int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
-    return OPERATE_SPO_CBK(&CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
+    return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
 }
 
 int MApplication::STERET_CBK_impl(QString VM, int NOMER)
@@ -60,8 +67,8 @@ int MApplication::STERET_CBK_impl(QString VM, int NOMER)
 	if (!VM.startsWith("ВМ"))
 		throw std::exception("Неверное имя ВМ");
 	int vmnumber = VM.right(1).toInt(); // should be in range [1..4]
-	if ((*getModuleReference<CBKModule>())->EraseSector(vmnumber-1, NOMER) != 0)
-		return OTHER_ERROR;
+	auto cbk = (*getModuleReference<CBKModule>());
+	cbk->EraseSector(cbk->GetPkoRomInterface(vmnumber-1).get(), NOMER);
 	return SUCCESS;
 }
 

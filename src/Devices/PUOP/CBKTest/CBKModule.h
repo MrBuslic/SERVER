@@ -108,6 +108,59 @@ protected:
 
 
 ///////////////////////////////////////////////////////////////////////////////////
+
+class MkoRomInterface : public RomInteractionInterface
+{
+	static const int MKO_BLOCK_SIZE_BYTES = 64;
+	static const int MKO_BLOCK_SIZE_DWORDS = MKO_BLOCK_SIZE_BYTES / 4;
+	static const int KPA_MKO_ADDR = 1;
+
+	enum Command_Timeout
+	{
+		Timeout_DataRd = 4000,
+		Timeout_Command = 4000,
+		Timeout_RomOp = 30000,
+	};
+
+	enum Client_Subaddr
+	{
+		SAddr_BufferIndex = 0x2,
+		SAddr_Data = 0x5
+	};
+
+	enum TPO_CommandWord
+	{
+		CMD_EraseSector = 0x1,
+		CMD_IsClear = 0x2,
+		CMD_ResetBufferIndex = 0x3,
+		CMD_GetBufferIndex = 0x4,
+		CMD_AppendDataBuffer = 0x5,
+		CMD_SetFlashOpAddr = 0x6,
+		CMD_GetFlashOpAddr = 0x7,
+		CMD_WriteFlashData = 0x8,
+		CMD_ReadFlashData = 0x9
+	};
+
+	typedef QVector<byte> DATABUF;
+	DATABUF ReceiveBlock(ULONG romAddress, ULONG sizeBytes);
+
+	OMNIBUSModule* pOmniModule;
+public:
+	MkoRomInterface(OMNIBUSModule* pOmni) : pOmniModule(pOmni)
+	{ };
+	//MkoRomInterface(MApplication* parent)
+	//{
+	//	pOmniModule = &(parent->getModuleReference<OMNIBUSModule>());
+	//};
+ 
+	void MessageOut(char* pMessage) override;
+	bool ClearOsBuf()	override;
+	bool CleanChip() override;
+	bool CleanSector(ULONG index) override;
+	bool BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW) override;
+	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override;
+};
+
 ///////////////////////////////////////////////////////////////////////////////////
 
 const QString defaultRomName =  "/ROM/current/SPO.rom";
@@ -149,7 +202,7 @@ class CBKModuleDevice : public HWDevice
 		rfCheckFast   = (1<<3),
 		rfAllVMs      = (1<<4),
 
-        rfNoHold      = (1<<5)
+		rfNoHold      = (1<<5)
 	};
 
 	enum runType
@@ -163,10 +216,20 @@ protected:
 	MemShareClass mem_server;
 	QMap<QString, eTelemetryChan> tele_chan_map;
 
+	typedef boost::shared_ptr<RomInteractionInterface> RomInteractionInterfacePtr;
+
 private:
-	int usePKO(unsigned short runMode, unsigned short runFlags, int vmnumber, QString romname);
+	bool RomOp(RomInteractionInterface*  pRomIf, unsigned short runMode, unsigned short runFlags, QString romname);
+	//int usePKO(unsigned short runMode, unsigned short runFlags, int vmnumber, QString romname);
 
 public:
+	enum RomInterfaceType
+	{
+		romInterface_PKO,
+		romInterface_MKO
+	};
+
+	RomInteractionInterfacePtr GetPkoRomInterface(int vmnumber);
 	virtual bool selfTest(QString& err_msg) = 0;
 	///Инициализация устройства
 	void init();
@@ -174,36 +237,18 @@ public:
 	void deinit();
 	static void newLog(LPCSTR logStr);
 
-	CBKModuleDevice() : HWDevice() 
-	{
-		tele_chan_map["ПП"] = teleAll;
-		tele_chan_map["ВП1"] = teleVM0;
-		tele_chan_map["ВП2"] = teleVM1;
-		tele_chan_map["ВП3"] = teleVM2;
-		tele_chan_map["ВП4"] = teleVM3;
-		tele_chan_map["ГТ1"] = teleGT0;
-		tele_chan_map["ГТ2"] = teleGT1;
-		tele_chan_map["ГТ3"] = teleGT2;
-		tele_chan_map["ГТ4"] = teleGT3;
-	};
-	unsigned int get_Chan(const QString& chan) const
-	{
-		QMap<QString, eTelemetryChan>::const_iterator itr = tele_chan_map.constFind(chan);
-		if(itr == tele_chan_map.constEnd())
-			throw std::exception(QString("Обращение к неизвестному индексу %1 в массиве tele_chan_map").arg(chan).toLocal8Bit());
-		
-		return *itr - 1;
-	}
+	CBKModuleDevice();
+	unsigned int get_Chan(const QString& chan) const;
 
 	virtual ~CBKModuleDevice();
 	void initPKO();
 	void deinitPKO();
 
 	/*Процедура прошивки ТППО*/
-	int WriteTPP(int vmnumber, QString romname);
-	int CompareTPP(int vmnumber, QString romname);
+	int WriteTPP(RomInteractionInterface* pRom, QString romname);
+	int CompareTPP(RomInteractionInterface* pRom, QString romname);
 	ULONG  CheckErrstate(); 
-	int EraseSector(unsigned int vmId, unsigned int sector); // vmId in [0,3]
+	void EraseSector(RomInteractionInterface* pRom, unsigned int sector); // vmId in [0,3]
 	int CheckImageType(QString romname);
 
 	// Железные методы
