@@ -58,6 +58,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	kpi.nr = 0;
 	kpi.nvs = 0;
 	kpi.pr = 0;
+	kpi.duty = 2;
 	kpi.speed = "Н";
 	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
@@ -142,10 +143,10 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	}
 	const int kpi_n = 2244;//начало кпи последовательности
 
-	int pause_n = kpi_n - kpi.pause_cycles*2;
+	int pause_n = kpi_n - kpi.pause_cycles*kpi.duty;
 	int n=pause_n;
 
-	for (; n<kpi.pause_cycles; n++)
+	for (; n<kpi_n; n+=kpi.duty)
 	{
 		kpi_group.set_channels(KPI_P, n-pause_n);
 		kpi_din_group.add_channels_mask(kpi_group.get_data()[n-pause_n]&kpi_group.get_mask()[0], n);
@@ -175,13 +176,13 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 {
 	kpi_group.clear_channels();
-	kpi_group.set_periods(kpi_length[kpi.len]+(kpi.pause_cycles*2));
+	kpi_group.set_periods(kpi_length[kpi.len]+(kpi.pause_cycles*kpi.duty));
 	for (int ii = 0; ii<kpi.pause_cycles; ii++)
 	{
-		kpi_group.set_channels(KPI_P, 2*ii);
-		add_channels(kpi_group, 2*ii);
+		kpi_group.set_channels(KPI_P, kpi.duty*ii);
+		add_channels(kpi_group, kpi.duty*ii);
 	}
-	int n=kpi.pause_cycles*2;
+	int n=kpi.pause_cycles*kpi.duty;
 	for (int i=0; i<16; i++)
 	{
 		std::bitset<8> val = (kpi_arr[i]);
