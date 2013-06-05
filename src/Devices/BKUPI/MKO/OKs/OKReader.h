@@ -10,6 +10,12 @@
 #include <boost/tuple/tuple.hpp>
 #include <boost/format.hpp>
 
+class AB_BUSY : public std::exception
+{
+public:
+	AB_BUSY(const char* msg) : std::exception(msg){}
+};
+
 struct OK_CONSTANT
 {
 	OK_CONSTANT(unsigned int constant, const std::string& const_name)

@@ -56,7 +56,7 @@ public:
 			
 			unsigned short val = groups[oks[i]->get<0>()/*адр*/][oks[i]->get<1>()/*подадр*/].second[oks[i]->get<2>() - 1/*индекс слова*/].toInt();
 			if(val == 0xFFFF)
-				throw std::exception(QString("Устройство с адресом %1 выключено").arg(oks[i]->get<0>()).toLocal8Bit());
+				throw AB_BUSY(QString("Устройство с адресом %1 выключено").arg(oks[i]->get<0>()).toLocal8Bit());
 
 			std::pair<unsigned short, unsigned short> bits = oks[i]->get<3>().bits;
 
@@ -165,7 +165,14 @@ int MApplication::CHTENIE_OK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER
 
 	frm.FormGroupQuery(NOMER1);
 	frm.GetOKData(this, tmp_handler);
-	frm.FormResultVector(&IMYA_MASSIVA);
+	try
+	{
+		frm.FormResultVector(&IMYA_MASSIVA);
+	}
+	catch(const AB_BUSY&)
+	{
+		res = 99;
+	}
 
 	return res;
 }
@@ -896,7 +903,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").arg(offline_line).arg(IMYA_SM));
 	/////////////////////////////////////////////////////////////////////////////////////////
 	osc_handler->stopMeasure();	//6
-
+	osc_handler->reset();
 	//////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
 	osc_handler->setConfigTrigger(false, osc_sync, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
 
