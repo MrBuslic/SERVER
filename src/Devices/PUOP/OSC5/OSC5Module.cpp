@@ -212,6 +212,10 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, bool
 
 		int sr_start = high_lvl_tail + (low_lvl_tail - high_lvl_tail) / 2;//Дискрет начала среза ??
 		values.insert(N_FT, sr_start);
+
+		int new_middle_lvl_front = getIndexForLvl(low_lvl_tail, max_dr, middle_lvl, buff, false);//для длительности
+		double clock_width = (new_middle_lvl_front - middle_lvl_front) * cur_options.dt;//длительность
+		values.insert(CLOCK_WIDTH, clock_width);
 	}
 	catch(std::exception& err)
 	{
@@ -249,19 +253,22 @@ int OSC5Module::getModelCode()
 	return UNMOSC5_MODEL_CODE;
 }
 
-QString OSC5ModuleDevice::calcDelay(par_map pulse_values, int ti_n, double dt, ViInt32 size, double lvl, int vx, QString table_name, QString sub_name, bool rise)
+QString OSC5ModuleDevice::calcDelay(par_map pulse_values, int ti_n, double ti_clock_width, double dt, /*ViInt32 size, double lvl, */int vx, QString table_name, QString sub_name, bool rise)
 {
 	int pulse_n = pulse_values.value(rise ? OSC5ModuleDevice::N_RT : OSC5ModuleDevice::N_FT).toInt();
 
-	ViReal64 t0 = 0;
+	/*ViReal64 t0 = 0;
 	boost::shared_array<ViReal64> buff(new ViReal64[size]);
 
-	readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, size, buff.get());
+	readWaveform(OSC5ModuleDevice::CH_1, &t0, &dt, size, buff.get());*/
 
 	/*определить задержку переднего фронта СИ (момент синхронизации) относительно фронта ТИ
 	(ближайший предшествующий отсчет канала 1 с уровнем 1,5 В)*/
 
-	double delay = abs(pulse_n - getIndexForLvl(ti_n , 0, lvl, buff.get(), rise)) * dt;
+	//double delay = abs(pulse_n - getIndexForLvl(ti_n , 0, lvl, buff.get(), rise)) * dt;
+	double delay = abs(pulse_n - ti_n) * dt;
+	while(delay >= ti_clock_width)
+		delay -= ti_clock_width;
 
 	EtalonsReader::etalon_map tmp_values;
 	tmp_values.insert(rise ? EtalonsReader::RT_CLOCK_DEL : EtalonsReader::FT_CLOCK_DEL, delay);
@@ -276,10 +283,8 @@ QString OSC5ModuleDevice::compareGeneralEtalons(par_map calc_values, QString tab
 	if(need_pulse_width)
 		values.insert(EtalonsReader::PULSE_WIDTH, calc_values.value(OSC5ModuleDevice::PULSE_WIDTH));//длительность на уровне
 	if(need_clock_time)
-	{
-		double clock_time = (calc_values.value(OSC5ModuleDevice::N_FT).toInt() - calc_values.value(OSC5ModuleDevice::N_RT).toInt())*dt;
-		values.insert(EtalonsReader::CLOCK_WIDTH, clock_time); //Период повторения
-	}
+		values.insert(EtalonsReader::CLOCK_WIDTH, calc_values.value(OSC5ModuleDevice::CLOCK_WIDTH)); //Период повторения
+
 	values.insert(EtalonsReader::ZERO_LEVEL, calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
 	values.insert(EtalonsReader::HIGH_LEVEL, calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
 	values.insert(EtalonsReader::PULSE_RT, calc_values.value(OSC5ModuleDevice::PULSE_RT)); //Длительность фронта

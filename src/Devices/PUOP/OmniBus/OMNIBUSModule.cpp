@@ -499,7 +499,7 @@ void OMNIBUSModule::Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> s
 		while(abonent->hasBlockingListeners())//Ждем пока не кончатся блокирующие listeners. Не зациклится, потому что сработает таймаут
 		{
 			abonent->read_data();
-			abonent->FormListenersData(f, *sav);//кидает исключение если что не так
+			abonent->FormListenersData(f, sav.get());//кидает исключение если что не так
 			f = wait_event(abonent->get_next_wait_time(), st);
 		}
 	}

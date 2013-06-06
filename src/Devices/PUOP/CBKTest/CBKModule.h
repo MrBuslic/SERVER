@@ -191,7 +191,10 @@ private:
 
 public:
 	virtual bool selfTest(QString& err_msg) = 0;
-
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	static void newLog(LPCSTR logStr);
 
 	CBKModuleDevice() : HWDevice() 
@@ -276,21 +279,6 @@ public:
 	bool selfTest(QString& err_msg);
 };
 
-class CBKSignalClass : public QObject
-{
-	Q_OBJECT
-private:
-	CBKSignalClass(){}
-	friend struct Loki::CreateUsingNew<CBKSignalClass>;
-public:
-	void emit_signal(const QString& msg)
-	{
-		emit toLog(msg);
-	}
-signals:
-	void toLog(QString msg);
-};
-
 class CBKModule : public Dereferencer<CBKModuleDevice>
 {
 private:
@@ -308,4 +296,3 @@ public:
 
 };
 SINGLETON_DEF(CBKModule);
-SINGLETON_DEF(CBKSignalClass);

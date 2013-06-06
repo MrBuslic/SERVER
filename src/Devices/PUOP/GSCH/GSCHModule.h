@@ -47,6 +47,7 @@ public:
 	{
 	}
 	void init();
+	void deinit();
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  

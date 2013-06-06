@@ -73,7 +73,7 @@ public:
 	* \return Если данные соответствуют ожидаемым - возвращается true.
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
 	*/
-	virtual bool Commit(bool timed_out, SAVER& sav) override
+	virtual bool Commit(bool timed_out, SAVER* sav) override
 	{
 		if(timed_out)
 			resetBlocker();
@@ -216,7 +216,7 @@ public:
 	* \return Если данные соответствуют ожидаемым - возвращается true.
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от ТТПО будет сформирована исключительная ситуация.
 	 */
-	bool Commit(bool timed_out, SAVER& sav)
+	bool Commit(bool timed_out, SAVER* sav)
 	{
 		if(!err_msg.empty())
 			throw std::exception(err_msg.c_str());
@@ -232,7 +232,7 @@ public:
 
 		if(success)
 		{
-			sav.SetMKOBuf(reciever->get_data());
+			sav->SetMKOBuf(reciever->get_data());
 			resetBlocker();
 			reciever->resetBlocker();
 			success = false;

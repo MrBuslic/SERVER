@@ -34,6 +34,9 @@ set_source_files_properties(${MKO_DIR}\\table.cpp ${MKO_DIR}\\kiak_table.cpp ${O
 														PROPERTIES GENERATED TRUE) 
 
 add_custom_target(	generated_files
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\Release\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\Release\\logging.dll
+
 										COMMAND ..\\tzgenerator\\build2.bat release
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${MKO_DIR}\\table.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${MKO_DIR}\\kiak_table.cpp
@@ -48,7 +51,6 @@ add_custom_target(	generated_files
 										COMMENT "TZ Parsing")
 
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
-
 
 add_subdirectory(src/qtservice)
 add_subdirectory(fast_connect)

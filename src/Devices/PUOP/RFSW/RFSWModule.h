@@ -24,6 +24,10 @@ public:
 	RFSWModuleDevice(ViRsrc _addr);
 	///Деструктор класса RFSWModuleDevice
 	~RFSWModuleDevice();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  

@@ -17,6 +17,9 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 	selected_chan = CHANNEL_2;
 }
 
+void OMNIBUSModuleDevice::init(){}
+void OMNIBUSModuleDevice::deinit(){}
+
 bool OMNIBUSModuleDevice::self_test()
 {
 	bool res = OMNIBUS_INTERFACE::self_test();

@@ -39,7 +39,7 @@ public:
 	MBKUPIModuleDevice(ViRsrc _addr);
 	~MBKUPIModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	 *  \brief Инициализиция и подключение к носителю

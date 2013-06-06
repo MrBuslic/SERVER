@@ -8,7 +8,8 @@ set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp)
 set(HEADERS mon_application.h
-						MKO_Monitor.h)
+						MKO_Monitor.h
+						../crashlib/Trace.h)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})

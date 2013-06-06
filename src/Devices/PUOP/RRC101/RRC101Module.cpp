@@ -24,6 +24,17 @@ bool RRC101ModuleDevice::Deinitialize()
 	return true;
 };
 
+void RRC101ModuleDevice::init()
+{
+	Initialize();
+}
+
+void RRC101ModuleDevice::deinit()
+{
+	Deinitialize();
+}
+
+
 RRC101ModuleDevice::RRC101ModuleDevice(char* addr) : m_pPort(CSerialPortPtr(new CSerialPort())), HWDevice(), m_iLastPartialRead(0)
 {
 	//m_pPort->SetPortName(const_cast<char*>(addr.toStdString().c_str()));
@@ -47,41 +58,39 @@ void DbgLog(const wchar_t* fmt, ...)
 
 bool RRC101ModuleDevice::_ReadFromPort()
 {
-	int rxSz = m_pPort->SyncReadFromPort((u_int8_t*)(m_RxBuf) + m_iLastPartialRead, RRC001Result::RAWSTRING_LENGTH);
-	//OutputDebugString((boost::wformat(L"Got %x bytes\n") % rxSz).str().c_str());
-	if (rxSz == 0) 
-		return false;
+	bool res = false;
 
-	if (rxSz < RRC001Result::RAWSTRING_LENGTH)
+	std::string s;
+	int i1 = 0, i2 = 0;
+	while(true)
 	{
-		if (m_iLastPartialRead == 0)
+		s.assign(tmp);
+
+		i1 = s.find_first_of('[');
+		i2 = s.find_first_of(']');
+
+		if(i1 != std::string::npos && i2 != std::string::npos)
+			break;
+
+		if(i1 == std::string::npos || i2 == std::string::npos)
 		{
-			m_iLastPartialRead = rxSz;
-			//OutputDebugString(L"Concatting buffer...\n");
-			return false;
-		}
-		else if ((m_iLastPartialRead + rxSz) == RRC001Result::RAWSTRING_LENGTH)
-		{
-			m_iLastPartialRead = 0;
-			//OutputDebugString(L"Buffer reconstructed!\n");
-			return true;
-		}
-		else if ((m_iLastPartialRead + rxSz) < RRC001Result::RAWSTRING_LENGTH)
-		{
-			//OutputDebugString(L"!!! Re-concatting buffer...\n");
-			m_iLastPartialRead += rxSz;
-			return false;
-		}
-		else // if ((m_iLastPartialRead + rxSz) > RRC001Result::RAWSTRING_LENGTH)
-		{
-			throw RRC101_Err("Ошибка снятия измерения - неверный размер данных при чтении", 0);
+			int rxSz = m_pPort->SyncReadFromPort((u_int8_t*)(tmp) + s.length(), RRC001Result::RAWSTRING_LENGTH);
+
+			if (rxSz == 0) 
+				break;
 		}
 	}
-	else if (rxSz == RRC001Result::RAWSTRING_LENGTH)
-		return true;
-};
 
-RRC001Result RRC101ModuleDevice::GetMeasure()
+	memset(m_RxBuf, 0, RRC001Result::RAWSTRING_LENGTH + 1);
+	if(res = ((i2 - i1) == RRC001Result::RAWSTRING_LENGTH - 1))
+		memcpy(m_RxBuf, tmp, RRC001Result::RAWSTRING_LENGTH);
+
+	memset(tmp, 0, 255);
+	std::copy(s.begin() + i2 + 1, s.end(), tmp);
+
+	return res;
+};
+void RRC101ModuleDevice::Clear()
 {
 	if (!m_pPort->IsOpen())
 		//return false; 
@@ -89,6 +98,11 @@ RRC001Result RRC101ModuleDevice::GetMeasure()
 	
 	m_pPort->ClearInputBuffer();
 
+	memset(tmp, 0, 255);
+	memset(m_RxBuf, 0, RRC001Result::RAWSTRING_LENGTH + 1);
+}
+RRC001Result RRC101ModuleDevice::GetMeasure()
+{
 	static const int READ_MAXWAIT = 2000;
 	static const int READ_TIMESTEP = 50;
 	static const int _READ_ATTEMPTS = READ_MAXWAIT / READ_TIMESTEP;

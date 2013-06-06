@@ -16,10 +16,9 @@
  * При ошибке инициализации генерируется исключение типа RBStd_Err.
  * 
  */
-RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice()
+RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
-	if(int stat = unrbstd_init(_addr, 1, 1, &handler))
-		throw RBStd_Err("модуль Рубидиевый стандарт: Ошибка инициализации", stat);
+	init();
 }
 
 /*!
@@ -29,12 +28,23 @@ RBStdModuleDevice::RBStdModuleDevice(ViRsrc _addr) : HWDevice()
  */
 RBStdModuleDevice::~RBStdModuleDevice()
 {
-	unrbstd_close(handler);
+	deinit();
 }
 
 RBStdModule::RBStdModule()
 {
 	RenewDevices();
+}
+
+void RBStdModuleDevice::deinit()
+{
+	unrbstd_close(handler);
+}
+
+void RBStdModuleDevice::init()
+{
+	if(int stat = unrbstd_init(get_rsrc_addr(), 1, 1, &handler))
+		throw RBStd_Err("модуль Рубидиевый стандарт: Ошибка инициализации", stat);
 }
 
 void RBStdModule::RenewDevices()

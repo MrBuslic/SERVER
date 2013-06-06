@@ -67,10 +67,11 @@ int MApplication::SNYAT_NPK_MOSHH_impl()
 	if (npk_power_thread != boost::shared_ptr<NPK_Power_Thread>())
 	{
 		npk_power_thread->stopThread();
+		npk_power_thread->wait();
 		npk_power_thread.reset();
 	}
 	else
-		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", LOGIC_ERROR);
+		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
 	return SUCCESS;
 }
 

@@ -81,6 +81,18 @@ int MApplication::VYDAT_KPI_NEPRER_impl(int S1, int Tv)
 	return SUCCESS;
 }
 
+
+int MApplication::VYDAT_KPI_TEXN_impl(int CHISLO, int Tz, QString SIMV, int Tv)
+{
+	(*getModuleReference<KPRDModule>())->vch_message_tech(CHISLO, Tz, SIMV, Tv);
+	return SUCCESS;
+}
+
+int MApplication::KONFIG_PAUZA_KPRD_impl(int CHISLO)
+{
+	getModuleReference<KPRDModule>().set_pause_cycles(CHISLO);
+	return SUCCESS;
+}
 /**
  * \brief Оператор установки скорости передачи КПИ по ВЧ
 
@@ -103,7 +115,7 @@ int MApplication::USTANOVIT_SKOROST_KPI_impl(QString SK)
  */
 int MApplication::USTANOVIT_DLINA_KPI_impl(QString D)
 {
-	getModuleReference<KPRDModule>().set_kpi_length(D);
+	(*getModuleReference<KPRDModule>())->set_kpi_length(D);
 	return SUCCESS;
 }
 /**
@@ -433,16 +445,23 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	Sleep(500);
 	flag |= KONTROL_KIAK(QString::number(itr->first));
 
+	Counter counter;
+	counter.start("мс");
+
 	auto res = MsgWaitForMultipleObjects(1, &TPOErrorEvent, FALSE, 3000, QS_ALLEVENTS);
 	while(res == 1)
+	{
+		if(counter.elapsed() >= 3000)
+			break;
 		res = MsgWaitForMultipleObjects(1, &TPOErrorEvent, FALSE, 3000, QS_ALLEVENTS);
+	}
 
 	ResetEvent(TPOErrorEvent);
 
 	if(res == 0)
 		flag = LOGIC_ERROR;
 	else
-		flag == (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
+		flag = (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
 
 	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 

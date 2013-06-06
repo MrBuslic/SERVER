@@ -74,7 +74,8 @@ public:
 	bool SelfTest(QString& err_msg);
 	bool Initialize();
 	bool Deinitialize();
-
+	void init();
+	void deinit();
 	void SetTime();
 	void SetProgram(int id, QString code);
 

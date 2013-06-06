@@ -43,7 +43,7 @@ public:
 	* \return Если данные соответствуют ожидаемым - возвращается true.
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от контроллера будет сформирована исключительная ситуация.
 	*/
-	virtual bool Commit(bool timed_out, SAVER& sav) = 0;
+	virtual bool Commit(bool timed_out, SAVER* sav) = 0;
 	/**
 	 * \brief Функция обработки поступивших данных от контроллера
 	 * \param itface - указатель на объект управления устройством OMNIBus Box
@@ -187,7 +187,7 @@ public:
 	 * \param timed_out - признак превышения времени ожидания сообщений
 	 * \param sav - объект сохранения полученных данных в целевую область
 	 */
-	void FormListenersData(bool timed_out, Listener::SAVER& sav)
+	void FormListenersData(bool timed_out, Listener::SAVER* sav)
 	{
 		std::for_each(blocking_listeners.begin(), blocking_listeners.end(), 
 			[&timed_out, &sav](LISTENERS_LIST::value_type& val)

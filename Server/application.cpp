@@ -1,4 +1,4 @@
-#include "application.h"
+#include "application.h" 
 #include "application_props.hpp"
 
 #pragma warning (push, 0)
@@ -117,15 +117,23 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		startCurrents << 0 << 0 << 0;
 
+		pp_chans.insert("ПП1_О", QList<int>() << 111 << 112);
+		pp_chans.insert("ПП1_Р", QList<int>() << 113 << 114);
+		pp_chans.insert("ПП2_О", QList<int>() << 115 << 116);
+		pp_chans.insert("ПП2_Р", QList<int>() << 117 << 118);
+		pp_chans.insert("ПП3_О", QList<int>() << 119 << 120);
+		pp_chans.insert("ПП3_Р", QList<int>() << 121 << 122);
+		pp_chans.insert("ПП4_О", QList<int>() << 123 << 124);
+		pp_chans.insert("ПП4_Р", QList<int>() << 125 << 126);
+
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
-		tmp_omni->setInterrupter(&getModuleReference<FOIModule>());
+		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
 		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 
-		connect(&SCBKSignalClass::Instance(), SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
@@ -317,6 +325,39 @@ void MApplication::TestModules(QVariantList modules)
 	else
 		toProtocol("В ходе тестирования возникли ошибки");
 	initial_state_test();
+}
+
+void MApplication::ReconfigModules(QVariantList modules)
+{
+	if(modules.isEmpty())
+		return;
+
+	QHash<QString, QVariant> tmp_map;
+	QVariantListToQVariantHash(modules, &tmp_map);
+	for(QHash<QString, QVariant>::iterator map_itr = tmp_map.begin(); map_itr != tmp_map.end(); map_itr++)
+	{
+		MODULE_LIST::const_iterator itr = lst_modules.find(map_itr.key().toStdString());
+		QStringList devices = map_itr.value().toStringList();
+		if(devices.isEmpty())
+			continue;
+		if(itr != lst_modules.end())//Если нашли модуль с таким именем
+		{
+			HWModule* sel_module = (*itr).second;
+			QStringList sel_devices = map_itr.value().toStringList();
+			QString mod_str = std::find_if(lst_modules.cbegin(), lst_modules.cend(), ((&bl::_1)->*&MODULE_LIST::value_type::second == sel_module))->first.c_str();
+
+			foreach(const QString& device, devices)
+			{
+				HWModule::DEVICE_LIST::iterator sel_dev_itr = sel_module->lst_device.find(device);
+				if(sel_dev_itr!=sel_module->lst_device.end())
+				{
+					(*sel_dev_itr)->deinit();
+					(*sel_dev_itr)->init();
+				}
+			}
+		}
+	}
+
 }
 
 void MApplication::SetDepModules(QVariantList modules)

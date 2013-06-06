@@ -37,7 +37,7 @@ public:
 	///Деструктор класса MT8K4LModuleDevice
 	~MT8K4LModuleDevice()
 	{
-		deinit();
+		//deinit();
 	}
 	/**
 	*	\brief Инициализация устройства

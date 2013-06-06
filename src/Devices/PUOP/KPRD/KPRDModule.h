@@ -14,50 +14,10 @@ private:
 	KPRDModule()
 	{
 		AddDevice<KPRDModuleDevice>("КПРД", "0");
-		mbk2_ant["МНА1_минус_У"] = MNA1_MINUS_U;
-		mbk2_ant["МНА1_плюс_У"] = MNA1_PLUS_U;
-		mbk2_ant["МНА2_минус_У"] = MNA2_MINUS_U;
-		mbk2_ant["МНА2_плюс_У"] = MNA2_PLUS_U;
-		
-		kpi_freq["ОМ"] = VERY_LOW;
-		kpi_freq["М"] = LOW;
-		kpi_freq["Н"] = MID;
-		kpi_freq["Б"] = FAST;
-		kpi_freq["ОБ"] = VERY_FAST;
-
-		kpi_length["Н"] = 256;
-		kpi_length["У"] = 192;
-		kpi_length["К"] = 64;
-
-		kpi_sync_code["НИС"] = NIS;
-		kpi_sync_code["НКР"] = NKR;
-		kpi_sync_code["НКП"] = NKP;
-		kpi_sync_code["НКЛ"] = NKL;
-		kpi_sync_code["НВС"] = NVS;
-		kpi_sync_code["ОТС"] = OTS;
-		kpi_sync_code["ОШ_КС_КЛ"] = KS_KL;
-
-		kpi_kpi_code["НИС"] = NIS_K;
-		kpi_kpi_code["НК"] = NK_K;
-		kpi_kpi_code["НПР"] = NPR_K;
-		kpi_kpi_code["КПИ_ДО_СП"] = KPI_B_SP;
-		kpi_kpi_code["КПИ2_ДО_КПИ1"] = KPI2_B_KPI1;
-		kpi_kpi_code["НКР"] = NKR_K;
-
 	}
 	bool KPRDModule::make_schbk(const QString& com_chan_mnem);
-	friend struct Loki::CreateUsingNew<KPRDModule>;
-	///Соответствия названий антенн номерам каналов ОЛС
-	QMap<QString, OLS2_CHANNELS> mbk2_ant;
-	///Соответствия названий частот выдачи сигналов их значениям
-	QMap<QString, OLS2_SPEED> kpi_freq;
-	///Соответствие названий длин КПИ их значениям
-	QMap<QString, int> kpi_length;
-	///Соответствие названий кодов синхронизации их значениям
-	QMap<QString, KPI_SYNC_CODE> kpi_sync_code;
-	///Соответствие кодов КПИ их значениям
-	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
 
+	friend struct Loki::CreateUsingNew<KPRDModule>;
 	///Обработчик КПИ и ПУПСОВ через МКО
 	boost::shared_ptr<OmnibusKPI> omnibusKPI;
 	///СЧБК
@@ -78,8 +38,8 @@ public:
 	*/
 	KPI_SYNC_CODE getKPI_SYNC_code(const QString& SOM) const
 	{
-		QMap<QString, KPI_SYNC_CODE>::const_iterator itr = kpi_sync_code.constFind(SOM);
-		if(itr == kpi_sync_code.constEnd())
+		QMap<QString, KPI_SYNC_CODE>::const_iterator itr = (**this)->kpi_sync_code.constFind(SOM);
+		if(itr == (**this)->kpi_sync_code.constEnd())
 			throw std::exception("Неверное наименование режима");
 		return *itr;
 	}
@@ -90,8 +50,8 @@ public:
 	*/
 	KPI_KPI_CODE getKPI_kpi_code(const QString& SOM) const
 	{
-		QMap<QString, KPI_KPI_CODE>::const_iterator itr = kpi_kpi_code.constFind(SOM);
-		if(itr == kpi_kpi_code.constEnd())
+		QMap<QString, KPI_KPI_CODE>::const_iterator itr = (**this)->kpi_kpi_code.constFind(SOM);
+		if(itr == (**this)->kpi_kpi_code.constEnd())
 			throw std::exception("Неверное наименование режима");
 		return *itr;
 	}
@@ -146,12 +106,7 @@ public:
 	*	\return Признак успешности операции
 	*/
 	bool set_kpi_freq(QString _freq);
-	/**
-	*	\brief Установка длины КПИ
-	*	\param _length - длина КПИ
-	*	\return Признак успешности операции
-	*/
-	bool set_kpi_length(QString _length);
+
 	/**
 	*	\brief Установка НР
 	*	\param _nr - НР
@@ -175,6 +130,11 @@ public:
 	void set_nkp(unsigned char _nkp)
 	{
 		(**this)->kpi.nkp = _nkp;
+	}
+
+	void set_pause_cycles(int _pause_cycles)
+	{
+		(**this)->kpi.pause_cycles = _pause_cycles;
 	}
 	/**
 	*	\brief Установка НВС
@@ -255,7 +215,7 @@ public:
 	*	\brief Получение длины КПИ
 	*	\return Текущая длина КПИ
 	*/
-	char* get_len()
+	QString get_len()
 	{
 		return (**this)->kpi.len;
 	}

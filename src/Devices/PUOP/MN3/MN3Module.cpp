@@ -168,25 +168,44 @@ void MN3ModuleDevice::get_currents(QVariantList& currents)
 		throw MN3_Err(QString("Мезонин МН3И: Реальное число кадров в пакете не совпадает с требуемым. %1 %2").arg(sample_count).arg(frames_read).toLocal8Bit(),1);
 	if (frame_width > 3)
 		throw MN3_Err("Мезонин МН3И: Неверная ширина кадра.",1);
-	int wrong_count =0;
+
+	QFile nk_file("c:\\nk.txt");
+	QTextStream nk_out(&nk_file);
+	nk_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	nk_out.setCodec("UTF-8");
+
+	QFile k1_file("c:\\k1.txt");
+	QTextStream k1_out(&k1_file);
+	k1_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	k1_out.setCodec("UTF-8");
+
+	QFile k2_file("c:\\k2.txt");
+	QTextStream k2_out(&k2_file);
+	k2_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	k2_out.setCodec("UTF-8");
+
+
 	for (int i=0; i< sample_count; i++)
 	{
 		for (int j = 0; j<frame_width; j++)
 		{
-			if (i < 100)
-				SErrorLog::Instance().write(QString("%1 ").arg(received_data[i*frame_width+j]));
-			if ((received_data[i*frame_width+j] > 0.1) || (received_data[i*frame_width+j] < -0.1))
-			{
-				wrong_count++;
-				continue;
-			}
-			if ( (received_data[i*frame_width+j]*100) > currents.at(j).toDouble())
-				currents[j] = received_data[i*frame_width+j] * 100;
+			if ((j == 0))
+				nk_out << QString("%1\n").arg(received_data[i*frame_width+j]/0.00375);
+			if ((j == 1))
+				k1_out << QString("%1\n").arg(received_data[i*frame_width+j]/0.00375);
+			if ((j == 2))
+				k2_out << QString("%1\n").arg(received_data[i*frame_width+j]/0.00375);
+
+			if ( (received_data[i*frame_width+j]/0.00375) > currents.at(j).toDouble())
+				currents[j] = received_data[i*frame_width+j]/0.00375;
 		}
-		if (i < 100)
-			SErrorLog::Instance().write("\n");
+		
 	}	
-	SErrorLog::Instance().writeln(QString("wrong_count= %1").arg(wrong_count));
+	nk_file.close();
+	k1_file.close();
+	k2_file.close();
+	SErrorLog::Instance().write("///////////////////Toki/////////////////\n");
+	SErrorLog::Instance().write(QString("%1 %2 %3\n").arg(currents[0].toDouble()).arg(currents[1].toDouble()).arg(currents[2].toDouble()));
 }
 
 void MN3ModuleDevice::format_message(const char* msg, int err_code)

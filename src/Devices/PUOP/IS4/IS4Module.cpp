@@ -7,7 +7,17 @@
 
 IS4ModuleDevice::IS4ModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 {
-	int err = unis4_init(_addr, 1, 1, &handler);
+	init();
+}
+
+IS4ModuleDevice::~IS4ModuleDevice()
+{
+	deinit();
+}
+
+void IS4ModuleDevice::init()
+{
+	int err = unis4_init(get_rsrc_addr(), 1, 1, &handler);
 	if(err)
 		throw IS4_Err("модуль ИС4: Ошибка инициализации", err);
 	err = unis4_Aper(handler, IS4_TimeAper200ms);
@@ -15,7 +25,7 @@ IS4ModuleDevice::IS4ModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 		throw IS4_Err("модуль ИС4: Ошибка установки времени интегрирования", err);
 }
 
-IS4ModuleDevice::~IS4ModuleDevice()
+void IS4ModuleDevice::deinit()
 {
 	unis4_close(handler);
 }

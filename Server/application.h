@@ -135,7 +135,7 @@ class MApplication : public QObject, public QAxBindable
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 #ifndef SECOND_SERVER
-	Q_PROPERTY(int NORMA_NPK_OK READ getNPK);
+	Q_PROPERTY(int NORMA_NPK READ getNPK);
 	///Свойство MKO_buf содержит текущий буфер МКО
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
@@ -459,6 +459,7 @@ public slots:
 	 *	\remark Формат modules - QVariantList<QVariantList<QString>(исходный_модуль зависимый_модуль) >
 	 */
 	void SetDepModules(QVariantList modules);
+	void ReconfigModules(QVariantList modules);
 
 	/**
 	 *	\brief Интерфейсная функция, осуществляющая тестирование всех утсройств всех модулей
@@ -539,7 +540,7 @@ public slots:
 	int VKLYUCHIT_LKA05(int KONF, int Tmu);
 	int VYKLYUCHIT_FM_LKA05();
 	int VKLYUCHIT_14R733(int KONF1, int KONF2, int Tmu, int Tvchm);
-	int VYKLYUCHIT_14R733();
+	int VYKLYUCHIT_14R733(int VREMYA_OZH_MU);
 	int VKLYUCHIT_MBK07(int KONF);
 	int VYKLYUCHIT_MBK07();
 	int VKLYUCHIT_BUP_AFS(int KONF);
@@ -574,7 +575,7 @@ public slots:
 	int KONTROL_KIAK(QString IMYA);
 	int KONTROL_KIAK_NEP(QString IMYA);
 	int KONTROL_ZAPROS(int N);
-	int KONTROL_ZAPROS0(int T, int DOPUSK, int KONTROL_VREMENI_MKO);
+	int KONTROL_ZAPROS0(int T, int VREM_OZH, int DOPUSK, int KONTROL_VREMENI_MKO);
 	int KONTROL_ZAPROS5(int T, int DOPUSK, QString PRIZNAK_FSHV, QString PRIZNAK_FINIK);
 	int KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T, int DOP);
 	//int KONTROL_OOCH(int N, int T, int DOP, QString IMYA);
@@ -583,7 +584,7 @@ public slots:
 	int KONTROL_FSHV(int T, int DOP);
 	int KONTROL_FINIK(int T, QString SM, int DOP);
 	int KONTROL_OS(int ZNACHENIE);
-	int KONTROL_SD(int NOMER, int ZNACHENIE);
+	int KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
 	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);
@@ -625,6 +626,8 @@ public slots:
 	int VYDAT_KPRD(QString ZNACH);
 	int VYDAT_KPI_NEPRER(int S1, int Tv);
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
+	int VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv);
+	int KONFIG_PAUZA_KPRD(int CHISLO);
 
 	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
@@ -703,8 +706,6 @@ public slots:
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
 	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
-	int USTANOVIT_NPK_AI(QVariantList UN1);
-	int SNYAT_NPK_AI(QVariantList UN1);
 	int USTANOVIT_NPK_PR(QVariantList N1);
 	int SNYAT_NPK_PR(QVariantList N1);
 	int USTANOVIT_NPK_ZAMYK();
@@ -745,13 +746,15 @@ public slots:
 
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
 	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_AI(QVariantList UN1);
+	int SNYAT_NPK_AI(QVariantList UN1);
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
 	int KONTROL_BS_RX120();
-	int KONTROL_PIROPATRONOV(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -761,7 +764,7 @@ public slots:
 	int PODAT_BS_BKUPI(QVariantList SH1);
 	int SNYAT_BS_BKUPI(QVariantList SH1);
 	int KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2);
-	int KONTROL_IZOLYACII_BKUPI(int MSI);
+	int KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA);
 	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
@@ -902,6 +905,7 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
+	QMap<QString, QList<int> > pp_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString lit_disc_name;
