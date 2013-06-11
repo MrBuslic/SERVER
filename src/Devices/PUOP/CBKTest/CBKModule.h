@@ -153,7 +153,7 @@ public:
 	//	pOmniModule = &(parent->getModuleReference<OMNIBUSModule>());
 	//};
  
-	void MessageOut(char* pMessage) override;
+	void PlainMessageOut(char* pMessage) override;
 	bool ClearOsBuf()	override;
 	bool CleanChip() override;
 	bool CleanSector(ULONG index) override;
@@ -162,8 +162,6 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////////
-
-const QString defaultRomName =  "/ROM/current/SPO.rom";
 
 #define CHECK(_f, i) if (!_f) { throw i; };
 

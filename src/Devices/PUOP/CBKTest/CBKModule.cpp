@@ -933,6 +933,7 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 }
 
 /////// Реализация RomInteractionInterface для взаимодействия по МКО
+
 MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG sizeBytes)
 {
 	OutputDebugStringA(QString("In ReceiveBlock(%1, %2)")
@@ -943,6 +944,10 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 
 	DATABUF res;
 	res.reserve(sizeBytes);
+
+	OMNI_Abonent* abonent = pOmniModule->getDefaultAbonent((**pOmniModule)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
 
 	pOmniModule->SendDir(
 		QVariantList() 
@@ -958,10 +963,6 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 		<< static_cast<unsigned short>(sizeBytes),
 		QVariantList(), 
 		Timeout_Command);
-
-	OMNI_Abonent* abonent = pOmniModule->getDefaultAbonent((**pOmniModule)->getSourceChannel());
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
 
 	auto dataReceiver = boost::shared_ptr<BaseWaiter>(new BaseWaiter(Timeout_DataRd));
 	abonent->add_listener(
@@ -988,7 +989,7 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 	return res;
 }
 
-void MkoRomInterface::MessageOut(char* pMessage)
+void MkoRomInterface::PlainMessageOut(char* pMessage)
 {
 	CBKModuleDevice::newLog(pMessage);
 };
