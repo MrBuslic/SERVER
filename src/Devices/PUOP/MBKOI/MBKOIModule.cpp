@@ -101,8 +101,9 @@ void MBKOIModuleDevice::ReapplyLatestConfig()
 	configSync(syncSource, syncSource, syncSource);	// 5)
 	//setInfoOutputMode(false, true, true); //6)
 	setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
-	setDataLength(latestData.size());
-	loadData(latestData, 0, true);
+	//!!!убрана повторная загрузка данных, т.к. Волошановский сделал повторный запуск без загрузки
+	//setDataLength(latestData.size());
+	//loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -187,7 +188,9 @@ void MBKOIModuleDevice::StoreConfiguration(CHANNEL_TRANS_MODE syncSrc, bool ch1m
 bool MBKOIModuleDevice::IsBusy()
 {
 	ViInt32 state, ch1stat, ch2stat, ch3stat;
-	if (int stat = unmbkoi_state_q(handler, &state, &ch1stat, &ch2stat, &ch3stat))
+	int stat = unmbkoi_state_q(handler, &state, &ch1stat, &ch2stat, &ch3stat);
+	SSignalClass::Instance().toProtocol(QString("Запрос состояния БКОИ: статус: %1, канал 1: %2, канал 2: %3, канал 3: %4").arg(state).arg(ch1stat).arg(ch2stat).arg(ch3stat));
+	if(stat)
 		format_message("Ошибка запроса состояния мезонина БКОИ %i (%s)", stat);
 	return (state == VI_TRUE);
 }
@@ -221,7 +224,8 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 		return false;
 
 	//TransmitCycle(); // 7)
-	reset();
+	//reset(); //!!уже не требуется
+	stop();
 	ReapplyLatestConfig();
 	start(); // 7) TBD: проверить эквивалентность
 	Sleep(3500); // 8)
@@ -311,10 +315,10 @@ void BKOI_Sender::resetAndPostData()
 	{
 	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
 	}
-	//parent->stop();
+	parent->stop();
 	//parent->start();
 
-	parent->reset(); //	NB!	 //15.3
+	//parent->reset(); //	NB!	 //15.3 !!пока не надо
 	parent->TransmitCycle();
 }
 
