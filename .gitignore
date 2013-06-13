@@ -8,3 +8,4 @@ src/Devices/BKUPI/MKO/OKs/OKreader.cpp
 src/Devices/BKUPI/MKO/kiak_table.cpp
 src/Devices/BKUPI/MKO/table.cpp
 src/Operators/Interfaces/*
+crashlib/Debug/*
