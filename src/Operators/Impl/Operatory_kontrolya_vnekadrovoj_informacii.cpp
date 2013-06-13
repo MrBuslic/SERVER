@@ -905,7 +905,9 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	osc_handler->stopMeasure();	//6
 	osc_handler->reset();
 	//////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
+	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, op.input_range, op.dt, op.time, op.delay);
 	osc_handler->setConfigTrigger(false, osc_sync, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
+	osc_handler->setCalcParams(op);
 
 	/////////////////////////////////////////////////////////////////////////////////////////
 

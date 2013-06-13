@@ -223,7 +223,7 @@ public:
 	*	\brief Получение скорости передачи КПИ
 	*	\return Скорость передачи КПИ
 	*/
-	char* get_speed()
+	QString get_speed()
 	{
 		return (**this)->kpi.speed;
 	}
@@ -298,5 +298,6 @@ public:
 	*	\param _schbk - СЧБК последней операции через КПРД
 	*/
 	void setSCHBK(unsigned int _schbk);
+	bool set_kpi_length(QString _length);
 };
 SINGLETON_DEF(KPRDModule);

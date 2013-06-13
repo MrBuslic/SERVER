@@ -102,7 +102,27 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		SSignalClass::Instance().toLog(QString("%1%").arg(symbols*100/tick_count));
 	}
 	if(full_ctrl)
+	{
 		res  = (StatCtrl(arr.get()) == 5);
+		class
+		{
+		public:	BYTE operator ( ) (BYTE& elem ) const 
+			{
+				BYTE tmp = 0;
+				for(int i = 0; i < 7; ++i)
+					tmp |= (((elem >> i) & 1) << (7 - i));
+				return tmp;
+			}
+		} ShiftCycleBits;
+		
+
+		std::transform (arr.get(), arr.get() + tick_count/8 ,arr.get(), ShiftCycleBits);
+		if(StatCtrl(arr.get()) == 5)
+			SSignalClass::Instance().toProtocol("Статистический контроль перевернутых байт ГСЧ НОРМА");
+		else
+			SSignalClass::Instance().toProtocol("Статистический контроль перевернутых байт ГСЧ НЕ НОРМА");
+
+	}
 	else
 	{
 		//std::for_each(arr.get()+1, arr.get() + (tick_count/8), [](BYTE val){SSignalClass::Instance().toLog(QString::number(val, 16));});

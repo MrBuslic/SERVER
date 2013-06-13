@@ -53,12 +53,19 @@ bool KPRDModule::set_kprd_freq(int code_0, int code_1, int code_p)
 	(**this)->set_kprd_freq(code_0, code_1, code_p);
 	return true;
 }
-
+bool KPRDModule::set_kpi_length(QString _length)
+{
+	if ((**this)->kpi_length.find(_length) == (**this)->kpi_length.end())
+		throw std::exception("Неверное наименование длины");
+	(**this)->kpi.len = _length;
+	(**this)->kpi_group.set_periods((**this)->kpi_length[_length]);
+	return true;
+}
 bool KPRDModule::set_kpi_freq(QString _freq)
 {
 	if ((**this)->kpi_freq.find(_freq) == (**this)->kpi_freq.end())
 		throw std::exception("Неверное наименование скорости");
-	(**this)->kpi.speed = _freq.toLocal8Bit().data();
+	(**this)->kpi.speed = _freq;
 	return (**this)->set_input_freq((**this)->kpi_freq[_freq]*(1e-6f));
 }
 
