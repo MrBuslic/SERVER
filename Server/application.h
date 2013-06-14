@@ -635,7 +635,7 @@ public slots:
 
 	int KONTROL_CBK();
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
-	int VVOD_CBK_MKO(QString IMYA);
+	int VVOD_CBK_MKO(QString IMYA, QString IMYA_VM);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
 	int STERET_CBK(QString VM, int NOMER);
 	int VKLYUCHIT_VM_CBK(QString IMYA);

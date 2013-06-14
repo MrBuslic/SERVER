@@ -482,6 +482,15 @@ int CBKModuleDevice::CompareTPP(RomInteractionInterface* pRom, QString romname)
 	return RomOp(pRom, runCompare, rfCheckFast | rfNoHold, fullname);
 }
 
+int CBKModuleDevice::CompareTPPFull(RomInteractionInterface* pRom, QString romname)
+{
+	QString fullname = GetAbsPath(romname);
+	if (!IsFilePresent(fullname))
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
+
+	return RomOp(pRom, runCompare, rfNoHold, fullname);
+}
+
 /*!
  * \brief
  * Запись файла образа в ЦБК

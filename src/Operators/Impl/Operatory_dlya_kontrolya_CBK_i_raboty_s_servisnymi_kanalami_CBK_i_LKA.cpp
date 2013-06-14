@@ -11,46 +11,34 @@ int MApplication::KONTROL_CBK_impl()
 	return SUCCESS;
 }
 
-int MApplication::VVOD_CBK_MKO_impl(QString IMYA)
+int MApplication::VVOD_CBK_MKO_impl(QString IMYA, QString IMYA_VM)
 {
 	static const QVariantList AllVMs = QVariantList() << "ВМ1" << "ВМ2" << "ВМ3" << "ВМ4";
+	// TODO: проверить имя вм
 
 	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК", LOGIC_ERROR);
 
-	for (auto vmIt = AllVMs.begin(), vmend = AllVMs.end(); vmIt != vmend; ++vmIt)
-	{
-		QString vmname = vmIt->toString();
-
-		if (VKLYUCHIT_S_CBK_impl(QVariantList() << vmname) != SUCCESS)
-			LOG_AND_RETURN(QString("Не удалось включить %1").arg(vmname) , LOGIC_ERROR);
-
-		if (STERET_CBK_impl(vmname, 7) != SUCCESS)
-			LOG_AND_RETURN(QString("Не удалось стереть сектор 7 в %1").arg(vmname), LOGIC_ERROR);
-	}
-
-	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
-		LOG_AND_RETURN("Не удалось отключить ЦБК", LOGIC_ERROR);
-
-	if (VKLYUCHIT_S_CBK_impl(QVariantList() << "ВМ1") != SUCCESS)
+	if (VKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ВМ1 для записи загрузчика", LOGIC_ERROR);
 
-	if (VVOD_CBK_impl("СПО", "mko_flashstrap.rom", QVariantList() << "ВМ1"))
-		LOG_AND_RETURN("Не удалось записать загрузчик в ВМ1", LOGIC_ERROR);
+	if (VVOD_CBK_impl("СПО", "mko_flashstrap.rom", QVariantList() << IMYA_VM))
+		LOG_AND_RETURN("Не удалось записать загрузчик в ЦБК", LOGIC_ERROR);
 
-	if (OTKLYUCHIT_S_CBK_impl(QVariantList() << "ВМ1") != SUCCESS)
-		LOG_AND_RETURN("Не удалось отключить ВМ1 после записи загрузчика", LOGIC_ERROR);
+	if (OTKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК после записи загрузчика", LOGIC_ERROR);
 
-	if (VKLYUCHIT_S_CBK_impl(QVariantList() << "ВМ1") != SUCCESS)
-		LOG_AND_RETURN("Не удалось включить ВМ1 после записи загрузчика", LOGIC_ERROR);
+	if (VKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ЦБК после записи загрузчика", LOGIC_ERROR);
 
 	if (ZHDAT_SOOBSHHENIE_CBK_impl(0x3, "", 0x4, 100000) != SUCCESS)
-		LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ВМ1", LOGIC_ERROR);
+		LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR);
 
-	// TODO: load SPO
-	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::WriteTPP, "СПО", IMYA, QVariantList() << "ВМ1") != SUCCESS)
-		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR);
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::WriteTPP, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось осуществить ввод СПО по МКО", LOGIC_ERROR);
 
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::CompareTPPFull, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Несравнение образа ROM и записанных в ЦБК данных", LOGIC_ERROR);
 
 	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR);
