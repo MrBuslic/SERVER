@@ -341,6 +341,19 @@ void CBKModule::testEmit(const QString& msg)
 	SSignalClass::Instance().toLog(msg);
 }
 
+class DummyRomInterface : public RomInteractionInterface
+{
+	void PlainMessageOut(char* pMessage) override
+	{
+			CBKModuleDevice::newLog(pMessage);
+	};
+	bool ClearOsBuf()	override { throw std::exception("Not implemented"); };
+	bool CleanChip() override { throw std::exception("Not implemented"); };
+	bool CleanSector(ULONG index) override { throw std::exception("Not implemented"); };
+	bool BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW) override { throw std::exception("Not implemented"); };
+	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override { throw std::exception("Not implemented"); };
+};
+
 /*!
  * \brief
  * Анализ типа образа.
@@ -359,6 +372,11 @@ int CBKModuleDevice::CheckImageType(QString romname)
 
 	try
 	{
+		DummyRomInterface dummyIf;
+		//bool needs_init = (rom->IsInit() == FALSE);
+		//if (needs_init)
+			rom->Init(&dummyIf);
+
 		OpenRom(romname);
 
 		ZeroMemory(&Sectors, sizeof(Sectors));
@@ -377,6 +395,9 @@ int CBKModuleDevice::CheckImageType(QString romname)
 
 		if (Sectors[7])
 			retval |= romBCU;
+
+//		if (needs_init)
+			rom->DeInit();
 
 	}
 	catch (...)
@@ -411,7 +432,7 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 {
 	bool retval = true;
 
-	if ((runFlags & rfNoHold) != 0)
+	if ((runFlags & rfNoHold) == 0)
 		SetHold(0xF); // торможение машин
 
 	try
@@ -439,16 +460,17 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 			}
 		}
 		CHECK(rom->ModelClose(), 6);
+		rom->DeInit();
 	}
 	catch(int i)
 	{
-		if ((runFlags & rfNoHold) != 0)
+		if ((runFlags & rfNoHold) == 0)
 			SetHold(0); // отпускаем машины
 		
 		throw;
 	}
 
-	if ((runFlags & rfNoHold) != 0)
+	if ((runFlags & rfNoHold) == 0)
 		SetHold(0); // отпускаем машины
 
 	return retval;
@@ -469,11 +491,8 @@ CBKModuleDevice::RomInteractionInterfacePtr CBKModuleDevice::GetPkoRomInterface(
  * \param romname
  * Абсолютный путь до файла образа.
  * 
- * \returns
- * Битовая маска со списком машин, на которых операция выполненилась неуспешно.
- * 
  */
-int CBKModuleDevice::CompareTPP(RomInteractionInterface* pRom, QString romname)
+bool CBKModuleDevice::CompareTPP(RomInteractionInterface* pRom, QString romname)
 {
 	QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
@@ -482,7 +501,7 @@ int CBKModuleDevice::CompareTPP(RomInteractionInterface* pRom, QString romname)
 	return RomOp(pRom, runCompare, rfCheckFast | rfNoHold, fullname);
 }
 
-int CBKModuleDevice::CompareTPPFull(RomInteractionInterface* pRom, QString romname)
+bool CBKModuleDevice::CompareTPPFull(RomInteractionInterface* pRom, QString romname)
 {
 	QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
@@ -501,17 +520,23 @@ int CBKModuleDevice::CompareTPPFull(RomInteractionInterface* pRom, QString romna
  * \param romname
  * Абсолютный путь до файла образа.
  * 
- * \returns
- * Битовая маска со списком машин, на которых операция выполненилась неуспешно.
- * 
  */
-int CBKModuleDevice::WriteTPP(RomInteractionInterface* pRom, QString romname)
+bool CBKModuleDevice::WriteTPP(RomInteractionInterface* pRom, QString romname)
 {
   QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
 		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
 
 	return RomOp(pRom, runWrite, rfEraseBusy, fullname);
+}
+
+bool CBKModuleDevice::WriteTPPNoHold(RomInteractionInterface* pRom, QString romname)
+{
+  QString fullname = GetAbsPath(romname);
+	if (!IsFilePresent(fullname))
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
+
+	return RomOp(pRom, runWrite, rfEraseBusy | rfNoHold, fullname);
 }
 
 unsigned int CBKModuleDevice::get_Chan(const QString& chan) const
@@ -1043,6 +1068,11 @@ bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
       на 5 подадрес выдает блок данных
 
 	*/
+
+	startAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
+
+	MessageOut(QString("Чтение блока по адресу 0x%X (0x%d байт)").toLocal8Bit().data(), startAddr, sizeW * 4);
+
 	ULONG endAddr=startAddr + sizeW * 4;
 	if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
 		throw std::invalid_argument("ROM address must be in range (0x1FC80000..0x1FDFFFFF)!");
@@ -1063,7 +1093,9 @@ bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
 		if (blockSize > 64)
 			blockSize = 64;
 			
-		DATABUF newBlock = ReceiveBlock(currentAddr, blockSize);
+		MessageOut("...0x%X (0x%d)", currentAddr, blockSize);
+
+	 	DATABUF newBlock = ReceiveBlock(currentAddr, blockSize);
 		std::copy(newBlock.begin(), newBlock.end(), std::back_inserter(data));
 	};
 
@@ -1093,6 +1125,9 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
       ВЫДАТЬ_ДИР([0x08], []);
       (>= 20 сек) 
 */
+	startAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
+
+	MessageOut(QString("Запись блока по адресу 0x%X (0x%d байт)").toLocal8Bit().data(), startAddr, sizeW * 4);
 
 	ULONG endAddr=startAddr + sizeW * 4;
 	if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
@@ -1117,6 +1152,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 
 	// Выдача команд
 
+	MessageOut("Setting address");
 	pOmniModule->SendDir(
 		QVariantList() 
 		<< CMD_SetFlashOpAddr 
@@ -1125,6 +1161,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 		QVariantList(), 
 		Timeout_Command);
 
+	MessageOut("Resetting buffer index");
 	pOmniModule->SendDir(
 		QVariantList() << CMD_ResetBufferIndex,
 		QVariantList(), 
@@ -1140,12 +1177,15 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 		throw std::exception("Выполнение невозможно. Абонент КПА не существует");
 
 	// Отправка данных 
+	MessageOut("Uploading data");
 	for (int currentOffset=0; currentOffset < sizeW * 4; currentOffset += MKO_BLOCK_SIZE_BYTES)
 	{
 		ULONG blockSizeWords = allData.size() - currentOffset;
 		assert(blockSizeWords > 0);
 		if (blockSizeWords > 32)
 			blockSizeWords = 32;
+
+		MessageOut(QString("...0x%X (0x%d слов)").toLocal8Bit().data(), currentOffset, blockSizeWords);
 
 		abonent->send_data(SAddr_Data, blockSizeWords, 
 				const_cast<unsigned short*>(&(allData.at(currentOffset / 2)))
@@ -1159,6 +1199,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 			Timeout_Command);
 	};
 
+	MessageOut("Выдача команды на запись");
 	// Команда на запись
 	pOmniModule->SendDir(
 		QVariantList() << CMD_WriteFlashData,

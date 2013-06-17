@@ -243,9 +243,10 @@ public:
 	void deinitPKO();
 
 	/*Процедура прошивки ТППО*/
-	int WriteTPP(RomInteractionInterface* pRom, QString romname);
-	int CompareTPP(RomInteractionInterface* pRom, QString romname);
-	int CompareTPPFull(RomInteractionInterface* pRom, QString romname);
+	bool WriteTPP(RomInteractionInterface* pRom, QString romname);
+	bool WriteTPPNoHold(RomInteractionInterface* pRom, QString romname);
+	bool CompareTPP(RomInteractionInterface* pRom, QString romname);
+	bool CompareTPPFull(RomInteractionInterface* pRom, QString romname);
 	ULONG  CheckErrstate(); 
 	void EraseSector(RomInteractionInterface* pRom, unsigned int sector); // vmId in [0,3]
 	int CheckImageType(QString romname);
