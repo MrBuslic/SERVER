@@ -56,10 +56,48 @@ void MBKOIModuleDevice::stop()
 
 void MBKOIModuleDevice::reset()
 {
+	ViSession nm_handler = get_base_handler();
 	imSP = false;
 	parSP = false;
 	if (int stat = unmbkoi_reset(handler))
 		format_message("Ошибка сброса мезонина БКОИ %i (%s)", stat);
+	
+	if (int stat = unmbase_reset(nm_handler))
+		format_message("Ошибка сброса НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_out16(get_base_handler(), 0x0006, 0x0001))
+		format_message("Ошибка unmbase_m_out16 (параметры 6, 1) НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_out16(nm_handler, 0x0004, 0x0000))
+		format_message("Ошибка unmbase_m_out16 (параметры 4, 0) НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_out16(nm_handler, 0x0026, 0x0000))
+		format_message("Ошибка unmbase_m_out16 (параметры 0x0026, 0) НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_out16(nm_handler, 0x000A, 0x0000))
+		format_message("Ошибка unmbase_m_out16 (параметры 0x000A, 0) НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_out16(nm_handler, 0x000C, 0x0000))
+		format_message("Ошибка unmbase_m_out16 (параметры 0x000C, 0) НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_out16(nm_handler, 0x000E, 0x0000))
+		format_message("Ошибка unmbase_m_out16 (параметры 0x000E, 0) НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_first_delay(nm_handler, 1, 10))
+		format_message("Ошибка вызова функции задержки первых данных НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_sample_width(nm_handler, 1, 8))
+		format_message("Ошибка вызова функции установки ширины кадра НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_clock(nm_handler, 1, 20))
+		format_message("Ошибка вызова функции установки периода опроса мезонина НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_trig_length(nm_handler, 1))
+		format_message("Ошибка вызова функции установки вида сигнала ПУСК НМ БКОИ %i (%s)", stat);
+
+	if (int stat = unmbase_m_mode(nm_handler, 1, 1))
+		format_message("Ошибка вызова функции установки режима работы НМ БКОИ %i (%s)", stat);
+
 };
 
 void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
@@ -102,8 +140,8 @@ void MBKOIModuleDevice::ReapplyLatestConfig()
 	//setInfoOutputMode(false, true, true); //6)
 	setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
 	//!!!убрана повторная загрузка данных, т.к. Волошановский сделал повторный запуск без загрузки
-	//setDataLength(latestData.size());
-	//loadData(latestData, 0, true);
+	setDataLength(latestData.size());
+	loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -226,6 +264,7 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 	//TransmitCycle(); // 7)
 	//reset(); //!!уже не требуется
 	stop();
+	reset();
 	ReapplyLatestConfig();
 	start(); // 7) TBD: проверить эквивалентность
 	Sleep(3500); // 8)
@@ -291,7 +330,7 @@ void BKOI_Sender::run()
 		try
 		{
 			resetAndPostData(); //15)
-			Sleep(3500); // 13)
+			Sleep(3400); // 13)
 		}
 		catch(const std::exception& e)
 		{
@@ -318,7 +357,7 @@ void BKOI_Sender::resetAndPostData()
 	parent->stop();
 	//parent->start();
 
-	//parent->reset(); //	NB!	 //15.3 !!пока не надо
+	parent->reset(); //	NB!	 //15.3 !!пока не надо
 	parent->TransmitCycle();
 }
 
