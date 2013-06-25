@@ -333,7 +333,7 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 	if (IMYA.startsWith("АБ"))
 	{
 		TPO_COMMAND::const_iterator cmd = tpo_commands.find(IMYA);
-		CHANNELS chan = (**this)->getSelectedChannel();
+		CHANNELS chan = (**this)->getSourceChannel();
 		
 		if(cmd == tpo_commands.end())//если команда не найдена, то это скорее всего Ф4
 		{
