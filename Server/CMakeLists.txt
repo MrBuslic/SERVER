@@ -30,6 +30,9 @@ fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremen
 
 #Эти пока не реализованы
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.hpp)
+fullyremove_impl(Impl Operatory_upravleniya_BS_MCA.cpp)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})

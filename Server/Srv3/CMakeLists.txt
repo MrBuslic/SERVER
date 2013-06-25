@@ -12,6 +12,8 @@ include (${QT_USE_FILE})
 SET(SERV3_SOURCES main.cpp application.cpp ../../src/Operators/Impl/Operatory_upravleniya_BS_MCA.cpp ../../src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp)
 SET(SERV3_HEADERS application.h MCAPUOP.h ../../src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp)
 
+set_source_files_properties(${PROJECT_SOURCE_DIR}/../src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp ${PROJECT_SOURCE_DIR}/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp PROPERTIES GENERATED TRUE)
+
 ADD_KPA_COMPONENTS(Interfaces Impl)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR})
 qt4_wrap_cpp (MOC_SOURCES ${SERV3_HEADERS})
