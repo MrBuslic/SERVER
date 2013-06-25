@@ -32,6 +32,7 @@ int main(int argc, char** argv)
 		change_to_fast("common.h", "{e05be27a-d9b9-4898-9589-5008b0cbed55}", "#define FAST_CONNECT_MONITOR");
 		change_to_fast("comapp1.h", "{b50a71db-c4a7-4551-8d14-49983566afee}", "#define FAST_CONNECT_SERVER");
 		change_to_fast("comapp2.h", "{3158df8d-954e-407f-a6ab-ae135f387102}", "#define FAST_CONNECT_SERVER2");
+		change_to_fast("comapp3.h", "{91451cb3-370d-4f9e-a559-f76d67a6b990}", "#define FAST_CONNECT_SERVER3");
 		change_to_fast("MBK07.h", "{b50292b7-c942-4fdc-ab73-817a971a2ea0}", "#define FAST_CONNECT_MBK07");
 	}
 	else
@@ -42,6 +43,8 @@ int main(int argc, char** argv)
 			change_to_fast("comapp1.h", "{b50a71db-c4a7-4551-8d14-49983566afee}", "#define FAST_CONNECT_SERVER");
 		if (!strcmp("comapp2", argv[1]))
 			change_to_fast("comapp2.h", "{3158df8d-954e-407f-a6ab-ae135f387102}", "#define FAST_CONNECT_SERVER2");
+		if (!strcmp("comapp3", argv[1]))
+			change_to_fast("comapp3.h", "{91451cb3-370d-4f9e-a559-f76d67a6b990}", "#define FAST_CONNECT_SERVER3");
 		if (!strcmp("MBK07", argv[1]))
 			change_to_fast("MBK07.h", "{b50292b7-c942-4fdc-ab73-817a971a2ea0}", "#define FAST_CONNECT_MBK07");
 		if (!strcmp("KPA_MCH", argv[1]))

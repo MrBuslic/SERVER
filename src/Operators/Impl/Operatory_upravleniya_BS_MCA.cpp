@@ -1,0 +1,218 @@
+#include "application.h"
+
+int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
+	getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+	IBEPSTATE state;
+	if(get_ibep_st != NULL)
+	{
+		res = get_ibep_st(&state);
+
+		toProtocol(QString("Состояние ИБЭП: \n\tпризнак установки сетевого соединения с ИБЭП %1, \
+									\n\tпризнак подключение коммутируемой БС %2,\
+									\n\tпризнак подключение некоммутируемой БС %3,\
+									\n\tпризнак подключение контроля тока утечки %4")
+									.arg(state.ConnIBEP).arg(state.CommBC).arg(state.NoCommBC).arg(state.CntrIUt));
+		QVariantMap vmap;
+		vmap.insert("ConnIBEP", state.ConnIBEP);
+		vmap.insert("CommBC", state.CommBC);
+		vmap.insert("NoCommBC", state.NoCommBC);
+		vmap.insert("CntrIUt", state.CntrIUt);
+
+		IMYA  = vmap;
+	}
+	else
+		toProtocol("Ошибка получения информации о текущем состоянии ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+	return res;
+}
+
+int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+	IBEPINFO  info;
+	if(get_ibep_inf != NULL)
+	{
+		res = get_ibep_inf(&info);
+
+		toProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
+								\n\tнапряжение питания %2,\
+								\n\tмощность %3,\
+								\n\tсопротивление изоляции по минусовой шине %4,\
+								\n\tсопротивление изоляции по плюсовой шине %5")
+								.arg(info.U).arg(info.I).arg(info.P).arg(info.Rmin).arg(info.Rplus));
+
+		QVariantMap vmap;
+		vmap.insert("U", info.U);
+		vmap.insert("I", info.I);
+		vmap.insert("P", info.P);
+		vmap.insert("Rmin", int(info.Rmin));
+		vmap.insert("Rplus", int(info.Rplus));
+
+		IMYA  = vmap;
+	}
+	else
+		toProtocol("Ошибка получения информации о параметрах ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::PODKL_K_IBEP_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*conIBep)();
+	conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
+	if(con_ibep != NULL)
+		res = con_ibep();
+	else
+		toProtocol("Ошибка установки сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::OTKL_IBEP_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*discIbep)();
+	discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
+	if(disc_ibep != NULL)
+		res = disc_ibep();
+	else
+		toProtocol("Ошибка разрыва сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+	
+	return res;
+}
+
+int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*setU)(float);
+	setU set_u = (setU)GetProcAddress(MCA_LIB, "SetU");
+	if(set_u != NULL)
+	{
+		res = set_u(NAPR);
+		toProtocol(QString("Установлено напряжение ИБЭП %1 В").arg(NAPR));
+	}
+	else
+		toProtocol("Ошибка установки напряжения: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::PODKL_KOMMUT_BS_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*setCombs)();
+	setCombs setComBS = (setCombs)GetProcAddress(MCA_LIB, "SetCommBS");
+	if(setComBS != NULL)
+		res = setComBS();
+	else
+		toProtocol("Ошибка подключения коммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+	return res;
+}
+
+int MApplication::OTKL_KOMMUT_BS_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*resetCom)();
+	resetCom reset_com_bs = (resetCom)GetProcAddress(MCA_LIB, "ResetCommBS");
+	if(reset_com_bs != NULL)
+		res = reset_com_bs();
+	else
+		toProtocol("Ошибка отключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+	return res;
+}
+
+int MApplication::PODKL_NEKOMMUT_BS_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*setNoCom)();
+	setNoCom setNoComNs = (setNoCom)GetProcAddress(MCA_LIB, "SetNoCommNS");
+	if(setNoComNs != NULL)
+		res = setNoComNs();
+	else
+		toProtocol("Ошибка подключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::OTKL_NEKOMMUT_BS_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*resetNoCom)();
+	resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(MCA_LIB, "ResetNoCommBS");
+	if(reset_no_com_bs != NULL)
+		res = reset_no_com_bs();
+	else
+		toProtocol("Ошибка отключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+	
+	return res;
+}
+
+int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*setCntrITime)(DWORD);
+	setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(MCA_LIB, "SetTimeCntrIut");
+	if(set_cntr_i_time != NULL)
+		res = set_cntr_i_time(VREMYA);
+	else
+		toProtocol("Ошибка установки периода контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*setCntrI)();
+	setCntrI set_cntr_i = (setCntrI)GetProcAddress(MCA_LIB, "SetCntrIut");
+	if(set_cntr_i != NULL)
+		res = set_cntr_i();
+	else
+		toProtocol("Ошибка начала контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
+	
+	return res;
+}
+
+int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (_stdcall*resetCntrI)();
+	resetCntrI reset_cntr_i = (resetCntrI)GetProcAddress(MCA_LIB, "ResetCntrIut");
+	if(reset_cntr_i != NULL)
+		res = reset_cntr_i();
+	else
+		toProtocol("Ошибка прекращения контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::PODKL_K_CVK_impl(QString ip, int port)
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (__stdcall*MCAConnect)(char*, WORD);
+	MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
+	if(mca_connect != NULL)
+		res = mca_connect(ip.toLocal8Bit().data(), unsigned int(port));
+	else
+		toProtocol("Ошибка подключения к ЦВК: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::OTKL_CVK_impl()
+{
+	int res = LOGIC_ERROR;
+	typedef DWORD (__stdcall*MCADisconnect)();
+	MCADisconnect mca_disconnect = (MCADisconnect)GetProcAddress(MCA_LIB, "Disconnect");
+	if(mca_disconnect != NULL)
+		res = mca_disconnect();
+	else
+		toProtocol("Ошибка разрыва сетевого соединения с ЦВК: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}

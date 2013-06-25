@@ -1,0 +1,33 @@
+project(Server3)
+cmake_minimum_required(VERSION 2.8)
+
+enable_language(CXX)
+set (PROJECT Server3)
+
+add_definitions(-D__WIN32__)
+
+find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer REQUIRED)
+include (${QT_USE_FILE})
+
+SET(SERV3_SOURCES main.cpp application.cpp ../../src/Operators/Impl/Operatory_upravleniya_BS_MCA.cpp ../../src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp)
+SET(SERV3_HEADERS application.h MCAPUOP.h ../../src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp)
+
+ADD_KPA_COMPONENTS(Interfaces Impl)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR})
+qt4_wrap_cpp (MOC_SOURCES ${SERV3_HEADERS})
+
+add_executable(comapp3 WIN32 ${MOC_SOURCES} ${SERV3_SOURCES} ${SERV3_HEADERS})
+target_link_libraries (comapp3 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib )
+
+file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
+ADD_CUSTOM_COMMAND(TARGET comapp3
+									 POST_BUILD
+									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp3.exe /idl ${COMMON_BIN_DIR}\\comapp3.idl
+									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp3.idl /tlb ${COMMON_BIN_DIR}\\comapp3.tlb
+									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\comapp3.tlb -o 	${COMMON_BIN_DIR}\\comapp3 -n comapp3Lib
+									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe comapp3
+									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
+                   COMMAND copy ${COMMON_BIN_DIR}\\comapp3.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp3.tlb /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\comapp3.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp3.cpp /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\comapp3.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp3.h /Y)
+set_target_properties(comapp3 PROPERTIES COMPILE_FLAGS "/EHa" )
