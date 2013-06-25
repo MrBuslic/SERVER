@@ -1,4 +1,4 @@
-#ifndef APPLICATION_H
+﻿#ifndef APPLICATION_H
 #define APPLICATION_H
 
 #pragma warning (push, 0)
@@ -294,7 +294,7 @@ private:
 		int in2;
 		QString msg;
 	};
-	typedef QMap<int, styk_str> styk_map;
+	typedef QMap<QString, styk_str> styk_map;
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
 	int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
 														   int  (MApplication::*Executer)(QVariantList&, QVariantList),
@@ -363,7 +363,6 @@ private:
 
 	//функция для контроля стыковки бкупи
 	int check_arr(QList<int> arr);
-	bool check_map(styk_map& _map, int _ETALON);
 	void initial_state_test();
 	
 	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(), bool check_name = false);
@@ -752,7 +751,7 @@ public slots:
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
-	int KONTROL_STYKOVKI_PUOP(int ETALON1, int ETALON2);
+	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
 	int KONTROL_BS_RX120();
 	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 
