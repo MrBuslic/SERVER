@@ -476,9 +476,12 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 	return retval;
 }
 
-CBKModuleDevice::RomInteractionInterfacePtr CBKModuleDevice::GetPkoRomInterface(int vmnumber)
+CBKModuleDevice::RomInteractionInterfacePtr CBKModuleDevice::GetPkoRomInterface(int vmnumber, bool restricted)
 {
-	return RomInteractionInterfacePtr(new PkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog));
+	if (restricted)
+		return RomInteractionInterfacePtr(new RestrictedPkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog));
+	else
+		return RomInteractionInterfacePtr(new PkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog));
 }
 
 /*!
@@ -1208,3 +1211,35 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 
 	return true;
 };
+
+bool RestrictedMkoRomInterface::CleanSector(ULONG index)
+{
+	if (index == 7)
+		return true;
+
+	return MkoRomInterface::CleanSector(index);
+}
+
+bool RestrictedMkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
+{
+	if (startAddr >= 0x1FDD0000)
+		return true;
+
+	return MkoRomInterface::BlockWrite(block, startAddr, sizeW);
+}
+
+bool RestrictedPkoRomInterface::CleanSector(ULONG index)
+{
+	if (index != 7)
+		return true;
+
+	return PkoRomInterface::CleanSector(index);
+}
+
+bool RestrictedPkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
+{
+	if (startAddr < 0x1FDD0000)
+		return true;
+
+	return PkoRomInterface::BlockWrite(block, startAddr, sizeW);
+}

@@ -161,6 +161,24 @@ public:
 	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override;
 };
 
+class RestrictedMkoRomInterface : public MkoRomInterface
+{
+public:
+	RestrictedMkoRomInterface(OMNIBUSModule* pOmni) : MkoRomInterface(pOmni)
+	{ };
+	bool CleanSector(ULONG index) override;
+	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override;
+};
+
+class RestrictedPkoRomInterface : public PkoRomInterface
+{
+public:
+	RestrictedPkoRomInterface(CPko* p_Pko, int vmNumber, bool doSpeedSwitch, LogProc p_LogProc)
+		: PkoRomInterface(p_Pko, vmNumber, doSpeedSwitch, p_LogProc) {};
+	bool CleanSector(ULONG index) override;
+	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override;
+};
+
 ///////////////////////////////////////////////////////////////////////////////////
 
 #define CHECK(_f, i) if (!_f) { throw i; };
@@ -224,10 +242,12 @@ public:
 	enum RomInterfaceType
 	{
 		romInterface_PKO,
-		romInterface_MKO
+		romInterface_MKO,
+		romInterface_MKO_Restricted,
+		romInterface_PKO_Restricted
 	};
 
-	RomInteractionInterfacePtr GetPkoRomInterface(int vmnumber);
+	RomInteractionInterfacePtr GetPkoRomInterface(int vmnumber, bool restricted);
 	virtual bool selfTest(QString& err_msg) = 0;
 	///Инициализация устройства
 	void init();

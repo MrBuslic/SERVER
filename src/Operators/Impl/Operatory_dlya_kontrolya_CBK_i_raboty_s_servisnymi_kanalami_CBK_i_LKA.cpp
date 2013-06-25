@@ -46,15 +46,25 @@ int MApplication::VVOD_CBK_MKO_impl(QString IMYA, QString IMYA_VM)
 	else
 		toProtocol("Получен ответ от загрузчика по МКО");
 
-	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::WriteTPPNoHold, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
-		LOG_AND_RETURN("Не удалось осуществить ввод СПО по МКО", LOGIC_ERROR)
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO_Restricted, &CBKModuleDevice::WriteTPPNoHold, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось осуществить запись СПО по МКО", LOGIC_ERROR)
 	else
 		toProtocol("СПО по МКО записано");
-	
-	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::CompareTPPFull, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
-		LOG_AND_RETURN("Несравнение образа ROM и записанных в ЦБК данных", LOGIC_ERROR)
+
+	//if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::CompareTPPFull, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
+	//	LOG_AND_RETURN("Несравнение образа ROM и записанных в ЦБК данных", LOGIC_ERROR)
+	//else
+	//	toProtocol("Записанное СПО совпадает с образом");
+
+	if (VKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ЦБК для записи 7 сектора", LOGIC_ERROR)
 	else
-		toProtocol("Записанное СПО совпадает с образом");
+		toProtocol("Включение ЦБК успешно");
+
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO_Restricted, &CBKModuleDevice::WriteTPP, "СПО", IMYA, AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось осуществить запись 7 сектора СПО по ПКО", LOGIC_ERROR)
+	else
+		toProtocol("СПО по МКО записано");
 
 	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR)
@@ -92,13 +102,27 @@ int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpM
 	bool okFlag = true;
 	for (QVariantList::iterator it=VM1.begin(); (it!=VM1.end()) && okFlag; ++it)
 	{
-		int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
-		if (channel == CBKModuleDevice::romInterface_PKO)
-			okFlag &= (CBKdev->*operation)((CBKdev->GetPkoRomInterface(vmnumber-1)).get(), IMYA);
-		else
+		int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4]
+		switch (channel)
 		{
-			MkoRomInterface mkoRomIf = MkoRomInterface(&(getModuleReference<OMNIBUSModule>()));
-			okFlag &= (CBKdev->*operation)(&mkoRomIf, IMYA);
+		case CBKModuleDevice::romInterface_PKO:
+			okFlag &= (CBKdev->*operation)
+				((CBKdev->GetPkoRomInterface(vmnumber-1, false)).get(), IMYA);
+			break;
+		case CBKModuleDevice::romInterface_MKO:
+			okFlag &= (CBKdev->*operation)
+				(&MkoRomInterface(&(getModuleReference<OMNIBUSModule>())), IMYA);
+			break;
+		case CBKModuleDevice::romInterface_PKO_Restricted:
+			okFlag &= (CBKdev->*operation)
+				((CBKdev->GetPkoRomInterface(vmnumber-1, true)).get(), IMYA);
+			break;
+		case CBKModuleDevice::romInterface_MKO_Restricted:
+			okFlag &= (CBKdev->*operation)
+				(&RestrictedMkoRomInterface(&(getModuleReference<OMNIBUSModule>())), IMYA);
+			break;
+		default:
+			throw std::invalid_argument("Invalid channel type in OPERATE_SPO_CBK()!");
 		}
 	}
 
@@ -124,7 +148,7 @@ int MApplication::STERET_CBK_impl(QString VM, int NOMER)
 		throw std::exception("Неверное имя ВМ");
 	int vmnumber = VM.right(1).toInt(); // should be in range [1..4]
 	auto cbk = (*getModuleReference<CBKModule>());
-	cbk->EraseSector(cbk->GetPkoRomInterface(vmnumber-1).get(), NOMER);
+	cbk->EraseSector(cbk->GetPkoRomInterface(vmnumber-1, false).get(), NOMER);
 	return SUCCESS;
 }
 
