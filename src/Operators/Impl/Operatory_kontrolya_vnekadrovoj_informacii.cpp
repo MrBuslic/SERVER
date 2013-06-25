@@ -1,4 +1,4 @@
-﻿#include "application.h"
+#include "application.h"
 #include "OmnibusASN.h"
 #pragma warning (push, 0)
 #include "OKReader.h"
@@ -1151,7 +1151,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 	int tmp_size = ETALON1.count();
 	for (int i = 0; i< tmp_size; i++)
 	{
-	  styk_map::iterator itr = _map.find(ETALON1.at(i).toString())
+	  styk_map::iterator itr = _map.find(ETALON1.at(i).toString());
 		if (itr != _map.end())
 		{
 			(*vvk_handler)->switch_chan_on(SUM, itr->in1);

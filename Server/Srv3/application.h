@@ -37,7 +37,7 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
-		
+		 FreeLibrary(MCA_LIB);
 	}
 private:
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
