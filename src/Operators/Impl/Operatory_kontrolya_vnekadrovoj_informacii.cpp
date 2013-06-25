@@ -1,4 +1,4 @@
-#include "application.h"
+﻿#include "application.h"
 #include "OmnibusASN.h"
 #pragma warning (push, 0)
 #include "OKReader.h"
@@ -1098,79 +1098,77 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-bool MApplication::check_map(styk_map& _map, int _ETALON)
-{
-	bool res = true;
-	VVKModule& vvk_handler = getModuleReference<VVKModule>();
-	IS4Module& is4_handler = getModuleReference<IS4Module>();
-	int tmp_size = _map.count();
-	for (int i = 0; i< tmp_size; i++)
-	{
-		if ((_ETALON & (1 << i)) != 0)
-		{
-			(*vvk_handler)->switch_chan_on(SUM, _map[i].in1);
-			(*vvk_handler)->switch_chan_on(EI, _map[i].in2);
-			double tmp = (*is4_handler)->get_value();
-			SErrorLog::Instance().writeln(QString::number(tmp));
-			toLog(QString("каналы %1 %2 %3Ом").arg(_map[i].in1).arg(_map[i].in2).arg(tmp));
-			if ((tmp <0)||(tmp > 500))
-			{
-				toProtocol(QString("Нет КС жгута %1").arg(_map[i].msg));
-				res = false;
-			}
-			(*vvk_handler)->switch_chan_off(SUM, _map[i].in1);
-			(*vvk_handler)->switch_chan_off(EI, _map[i].in2);
-		}
-	}
-	return res;
-}
-
-int MApplication::KONTROL_STYKOVKI_PUOP_impl(int ETALON1, int ETALON2)
+int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 {
 	bool res = true;
 
 
-	styk_map map1;
-	styk_map map2;
+	styk_map _map;
 
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 
-	map1.insert(0,	styk_str(1,	2,	"ЕП45"));
-	map1.insert(1,	styk_str(3,	4,	"ЕК53"));
-	map1.insert(2,	styk_str(5,	6,	"27 некоммутируемое"));
-	map1.insert(3,	styk_str(7,	8,	"27 коммутируемое"));
-	map1.insert(4,	styk_str(11, 12,	"ЕК42"));
-	map1.insert(5,	styk_str(13, 14,	"ЕК67"));
-	map1.insert(6,	styk_str(15, 16,	"ЕК43"));
-	map1.insert(7,	styk_str(17, 18,	"ЕК64"));
-	map1.insert(8,	styk_str(19, 20,	"ЕП26"));
-	map1.insert(9,	styk_str(21, 22,	"ЕП27"));
-	map1.insert(10,	styk_str(23, 24,	"ЕК54"));
-	map1.insert(11, styk_str(25, 26,	"ЕФ51"));
-	map1.insert(12,	styk_str(27, 28,	"ЕК44"));
-	map1.insert(13,	styk_str(29, 30,	"ЕК46"));
-	map1.insert(14,	styk_str(31, 32,	"ЕК47"));
-	map1.insert(15,	styk_str(33, 34,	"ЕП22"));
+	_map.insert("ЕП45",	styk_str(1,	2,	"ЕП45"));
+	_map.insert("ЕК53",	styk_str(3,	4,	"ЕК53"));
+	_map.insert("27 некомм",	styk_str(5,	6,	"27 некоммутируемое"));
+	_map.insert("27 комм",	styk_str(7,	8,	"27 коммутируемое"));
+	_map.insert("ЕК51",	styk_str(9,	10,	"ЕК51"));
+	_map.insert("ЕК42",	styk_str(11, 12,	"ЕК42"));
+	_map.insert("ЕК67",	styk_str(13, 14,	"ЕК67"));
+	_map.insert("ЕК43",	styk_str(15, 16,	"ЕК43"));
+	_map.insert("ЕК64",	styk_str(17, 18,	"ЕК64"));
+	_map.insert("ЕП26",	styk_str(19, 20,	"ЕП26"));
+	_map.insert("ЕП27",	styk_str(21, 22,	"ЕП27"));
+	_map.insert("ЕК54",	styk_str(23, 24,	"ЕК54"));
+	_map.insert("ЕФ51", styk_str(25, 26,	"ЕФ51"));
+	_map.insert("ЕК44",	styk_str(27, 28,	"ЕК44"));
+	_map.insert("ЕК46",	styk_str(29, 30,	"ЕК46"));
+	_map.insert("ЕК47",	styk_str(31, 32,	"ЕК47"));
+	_map.insert("ЕП22",	styk_str(33, 34,	"ЕП22"));
 
-	map2.insert(0,	styk_str(35,	36,	"ЕП23"));
-	map2.insert(1,	styk_str(37,	38,	"ЕП24"));
-	map2.insert(2,	styk_str(39,	40,	"ЕК31"));
-	map2.insert(3,	styk_str(41,	42,	"ЕП28"));
-	map2.insert(4,	styk_str(43,	44,	"ЕП30"));
-	map2.insert(5,	styk_str(45,	46,	"ЕП29"));
-	map2.insert(6,	styk_str(47,	48,	"ЕП10"));
-	map2.insert(7,	styk_str(49,	50,	"ЕП11"));
-	map2.insert(8,	styk_str(51,	52,	"ЕП48"));
-	map2.insert(9,	styk_str(53,	54,	"ЕФ52"));
-	map2.insert(10,	styk_str(55,	56,	"ЕФ125"));
-	map2.insert(11,	styk_str(57,	58,	"ЕФ126"));
+	_map.insert("ЕП23",	styk_str(35,	36,	"ЕП23"));
+	_map.insert("ЕП24",	styk_str(37,	38,	"ЕП24"));
+	_map.insert("ЕК31",	styk_str(39,	40,	"ЕК31"));
+	_map.insert("ЕП28",	styk_str(41,	42,	"ЕП28"));
+	_map.insert("ЕП30",	styk_str(43,	44,	"ЕП30"));
+	_map.insert("ЕП29",	styk_str(45,	46,	"ЕП29"));
+	_map.insert("ЕП10",	styk_str(47,	48,	"ЕП10"));
+	_map.insert("ЕП11",	styk_str(49,	50,	"ЕП11"));
+	_map.insert("ЕП48",	styk_str(51,	52,	"ЕП48"));
+	_map.insert("ЕФ52",	styk_str(53,	54,	"ЕФ52"));
+	_map.insert("ЕФ125",	styk_str(55,	56,	"ЕФ125"));
+	_map.insert("ЕФ126",	styk_str(57,	58,	"ЕФ126"));
+
+	_map.insert("RS422_1",	styk_str(70,	71,	"RS422_1"));
+	_map.insert("RS422_2",	styk_str(72,	73,	"RS422_2"));
+	_map.insert("RS422_3",	styk_str(74,	75,	"RS422_3"));
+	_map.insert("МТ8_4Л",	styk_str(76,	77,	"МТ8_4Л"));
+	_map.insert("АДС128",	styk_str(78,	79,	"АДС128"));
 
 	(*is4_handler)->prepare_for_r();
 	(*vvk_handler)->config_r();
 
-	res &= check_map(map1, ETALON1);
-	res &= check_map(map2, ETALON2);
+	int tmp_size = ETALON1.count();
+	for (int i = 0; i< tmp_size; i++)
+	{
+	  styk_map::iterator itr = _map.find(ETALON1.at(i).toString())
+		if (itr != _map.end())
+		{
+			(*vvk_handler)->switch_chan_on(SUM, itr->in1);
+			(*vvk_handler)->switch_chan_on(EI, itr->in2);
+			double tmp = (*is4_handler)->get_value();
+			SErrorLog::Instance().writeln(QString::number(tmp));
+			toLog(QString("каналы %1 %2 %3Ом").arg(itr->in1).arg(itr->in2).arg(tmp));
+			if ((tmp <0)||(tmp > 500))
+			{
+				toProtocol(QString("Нет КС жгута %1").arg(itr->msg));
+				res = false;
+			}
+			(*vvk_handler)->switch_chan_off(SUM, itr->in1);
+			(*vvk_handler)->switch_chan_off(EI, itr->in2);
+		}
+	}
+
 
 	(*is4_handler)->stop_process();
 
