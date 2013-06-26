@@ -236,8 +236,8 @@ public:
 			resetBlocker();
 			reciever->resetBlocker();
 			success = false;
-			if(msgs.find(error) != msgs.end())
-				SSignalClass::Instance().toProtocol((boost::format(msgs[error].toLocal8Bit()).str().c_str()));
+			//if(msgs.find(error) != msgs.end())
+			//	SSignalClass::Instance().toProtocol((boost::format(msgs[error].toLocal8Bit()).str().c_str()));
 
 			return true;
 		}

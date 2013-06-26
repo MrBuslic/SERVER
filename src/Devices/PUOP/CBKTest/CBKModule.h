@@ -117,15 +117,15 @@ class MkoRomInterface : public RomInteractionInterface
 
 	enum Command_Timeout
 	{
-		Timeout_DataRd = 4000,
-		Timeout_Command = 4000,
-		Timeout_RomOp = 30000,
+		Timeout_DataRd = 5000,
+		Timeout_Command = 5000,
+		Timeout_RomOp = 40000,
 	};
 
 	enum Client_Subaddr
 	{
-		SAddr_BufferIndex = 0x2,
-		SAddr_Data = 0x5
+		SAddr_DataRx = 0x5,
+		SAddr_DataTx = 0x2
 	};
 
 	enum TPO_CommandWord

@@ -19,57 +19,62 @@ int MApplication::VVOD_CBK_MKO_impl(QString IMYA, QString IMYA_VM)
 	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК", LOGIC_ERROR)
 	else
-		toProtocol("ЦБК выключен");
+		toProtocol("ЦБК выключен, включение ВМ для записи загрузчика");
 
 	if (VKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ВМ для записи загрузчика", LOGIC_ERROR)
 	else
-		toProtocol("Включена ВМ для записи загрузчика");
+		toProtocol("Включена ВМ для записи загрузчика, начало записи");
 
 	if (VVOD_CBK_impl("СПО", "mko_flashstrap.rom", QVariantList() << IMYA_VM))
 		LOG_AND_RETURN("Не удалось записать загрузчик в ЦБК", LOGIC_ERROR)
 	else
-		toProtocol("Загрузчик записан");
+		toProtocol("Загрузчик записан, отключение ВМ");
 
 	if (OTKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК после записи загрузчика", LOGIC_ERROR)
 	else
-		toProtocol("ВМ выключена");
+		toProtocol("ВМ выключен, включение");
 
 	if (VKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ЦБК после записи загрузчика", LOGIC_ERROR)
 	else
-		toProtocol("ВМ включена");
+		toProtocol("ВМ включен, ожидание ответа загрузчика");
 
-	if (ZHDAT_SOOBSHHENIE_CBK_impl(0x3, "", 0x4, 100000) != SUCCESS)
+	if (ZHDAT_SOOBSHHENIE_CBK_impl(0x3, "", 0x4, 110000) != SUCCESS)
 		LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR)
 	else
-		toProtocol("Получен ответ от загрузчика по МКО");
+		toProtocol("Получен ответ от загрузчика по МКО, начало записи");
 
 	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO_Restricted, &CBKModuleDevice::WriteTPPNoHold, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
 		LOG_AND_RETURN("Не удалось осуществить запись СПО по МКО", LOGIC_ERROR)
 	else
-		toProtocol("СПО по МКО записано");
+		toProtocol("СПО по МКО записано, отключение ЦБК");
 
 	//if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::CompareTPPFull, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
 	//	LOG_AND_RETURN("Несравнение образа ROM и записанных в ЦБК данных", LOGIC_ERROR)
 	//else
 	//	toProtocol("Записанное СПО совпадает с образом");
 
+	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК перед записью 7 сектора", LOGIC_ERROR)
+	else
+		toProtocol("Отключение ЦБК успешно, включение всех ВМ для записи 7 сектора");
+
 	if (VKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ЦБК для записи 7 сектора", LOGIC_ERROR)
 	else
-		toProtocol("Включение ЦБК успешно");
+		toProtocol("Включение ЦБК успешно, начало дозаписи по ПКО");
 
 	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO_Restricted, &CBKModuleDevice::WriteTPP, "СПО", IMYA, AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось осуществить запись 7 сектора СПО по ПКО", LOGIC_ERROR)
 	else
-		toProtocol("СПО по МКО записано");
+		toProtocol("СПО по МКО записано, отключение ЦБК");
 
 	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR)
 	else
-		toProtocol("Отключение ЦБК успешно");
+		toProtocol("Отключение ЦБК успешно, включение ЦБК");
 
 	if (VKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ЦБК после ввода СПО", LOGIC_ERROR)
