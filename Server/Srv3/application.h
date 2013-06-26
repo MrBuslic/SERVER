@@ -71,6 +71,7 @@ private:
 	QString mca_dll_path;
 	int NPK;
 	boost::shared_ptr<NPK_IBEP_Thread> npk_ibep_thread;
+	QString settings_fname;
 public slots:
 	bool is_alive()
 	{
@@ -113,7 +114,7 @@ public slots:
 	int PERIOD_TOKA_UTECHKI(int VREMYA);
 	int VKL_KONTROL_TOKA_UTECHKI();
 	int OTKL_KONTROL_TOKA_UTECHKI();
-	int PODKL_K_CVK(QString ADRES, int PORT);
+	int PODKL_K_CVK();
 	int OTKL_CVK();
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
 	int SNYAT_NPK_MOSHH();

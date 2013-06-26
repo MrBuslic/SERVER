@@ -1,4 +1,6 @@
 #include "application.h"
+#include <qfile.h>
+#include <qtextstream.h>
 
 int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 {
@@ -191,13 +193,30 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 	return res;
 }
 
-int MApplication::PODKL_K_CVK_impl(QString ip, int port)
+int MApplication::PODKL_K_CVK_impl()
 {
+	QString addr = "";
+	int port = 0;
+
+	if(QFile::exists(settings_fname))
+	{
+		QFile file(settings_fname);
+		
+		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+		{
+			QTextStream in(&file);
+			addr = in.readLine();
+			port = in.readLine().toInt();
+			file.close();
+		}
+		else
+			toProtocol("Ошибка на сервере №3: не удалось открыть файл настроек " + settings_fname);
+	}
 	int res = LOGIC_ERROR;
 	typedef DWORD (__stdcall*MCAConnect)(char*, WORD);
 	MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
 	if(mca_connect != NULL)
-		res = mca_connect(ip.toLocal8Bit().data(), unsigned int(port));
+		res = mca_connect(addr.toLocal8Bit().data(), unsigned int(port));
 	else
 		toProtocol("Ошибка подключения к ЦВК: нулевой указатель на функцию подключения из библиотеки");
 
