@@ -1,4 +1,5 @@
 #include "application.h"
+#include "CBK_RomInterfaces.h"
 
 int MApplication::KONTROL_CBK_impl()
 {
@@ -90,19 +91,19 @@ int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpM
 	auto& CBK = getModuleReference<CBKModule>();
 	CBK.switchDevice("ТПО ВК");
 	auto CBKdev = (*CBK);
-	//int imgtype = CBKdev->CheckImageType(GetAbsPath(IMYA));
-	//if (imgtype & romInvalid)
-	//{
-	//	toProtocol("Неверный образ ROM");
-	//	return ARGUMENT_ERROR;
-	//}
+	int imgtype = CBKdev->CheckImageType(GetAbsPath(IMYA));
+	if (imgtype & romInvalid)
+	{
+		toProtocol("Неверный образ ROM");
+		return ARGUMENT_ERROR;
+	}
 
-	//if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
-	//	(!TIP.compare("СПО") && !(imgtype & romSPO)))
-	//{
-	//	toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
-	//	return ARGUMENT_ERROR;
-	//}
+	if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
+		(!TIP.compare("СПО") && !(imgtype & romSPO)))
+	{
+		toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
+		return ARGUMENT_ERROR;
+	}
 
 	bool okFlag = true;
 	for (QVariantList::iterator it=VM1.begin(); (it!=VM1.end()) && okFlag; ++it)

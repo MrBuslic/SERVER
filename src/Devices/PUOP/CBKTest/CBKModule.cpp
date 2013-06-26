@@ -1,9 +1,8 @@
-#include "BaseListeners.hpp"
-
 #include "CBKModule.h"
 #include "STUFFModule.h"
 #include <QDir>
 #include <QFileInfo>
+#include <QTextCodec>
 #include "Settings.h"
 
 #include <regex>
@@ -11,7 +10,56 @@
 #include <vector>
 #include <fstream>
 
+#include "CBK_RomInterfaces.h"
+#include "FOIModule.h"
 SINGLETON_DEF(FOIModule);
+
+/*!
+ * \brief
+ * Каналы МДС для снятия телеметрии
+ */
+enum eTelemetryChan  // 
+{
+	teleAll = 1,
+	teleVM0 = 2,
+	teleVM1 = 3,
+	teleVM2 = 4,
+	teleVM3 = 5,
+	teleGT0 = 6,
+	teleGT1 = 7,
+	teleGT2 = 8,
+	teleGT3 = 9
+};
+
+/*!
+ * \brief
+ * Каналы МФСК для подачи управляющих воздействий на ЦБК.
+ * 
+*/
+enum eControlChan	// 
+{
+	controlOnCommon = 15,
+	controlOnVM0 = 17,
+	controlOnVM1 = 18,
+	controlOnVM2 = 19,
+	controlOnVM3 = 20,
+
+	controlOffCommon = 16,
+	controlOffVM0 = 21,
+	controlOffVM1 = 22,
+	controlOffVM2 = 23,
+	controlOffVM3 = 24,
+
+	controlHoldVM0 = 21,
+	controlHoldVM1 = 22,
+	controlHoldVM2 = 23,
+	controlHoldVM3 = 24,
+};
+
+static eTelemetryChan TelemetryChans[] = {teleVM0, teleVM1, teleVM2, teleVM3};
+static eControlChan ControlOnChans[]   = {controlOnVM0, controlOnVM1, controlOnVM2, controlOnVM3};
+static eControlChan ControlOffChans[]  = {controlOffVM0, controlOffVM1, controlOffVM2, controlOffVM3};
+static eControlChan ControlHoldChans[] = {controlHoldVM0, controlHoldVM1, controlHoldVM2, controlHoldVM3};		// unused
 
 class CBKModuleDevice::ChannelResolver
 	{
@@ -38,153 +86,6 @@ class CBKModuleDevice::ChannelResolver
 		};
 	};
 
-class ConfigUpdater
-{
-public:
-	void ProcessTemplate(const std::string& tmplName, const std::string& outName);
-	void SetVariable(const std::string& key, const std::string& value);
-
-private:
-	std::regex BuildREForVariable(const std::string& varname);
-
-	typedef std::pair<std::regex, std::string> ReplacementData;
-	typedef std::vector<ReplacementData> Configuration;
-
-	Configuration m_vars;
-};
-
-//////////////////////////////////////////////////////////////////////////
-
-std::regex ConfigUpdater::BuildREForVariable(const std::string& varname)
-{
-	return std::regex(std::string("^(") + varname + "\\s*=\\s*)([^;]+)(;.*)$");
-}
-
-void ConfigUpdater::SetVariable(const std::string& key, const std::string& value)
-{
-	m_vars.push_back(ReplacementData(BuildREForVariable(key), std::string("$1 ") + value + std::string("$3")));  // $13$3
-}
-
-void ConfigUpdater::ProcessTemplate(const std::string& tmplName, const std::string& outName)
-{
-	std::fstream ifs, ofs;
-	std::string buf;
-	
-	ifs.open(tmplName, std::ios::in);
-	ofs.open(outName, std::ios::out);
-	
-	while (std::getline(ifs, buf))
-	{
-		bool matched = false;
-		std::for_each(m_vars.begin(), m_vars.end(), [&](const ReplacementData& repData)
-		{
-			if (!matched && (matched = std::regex_match(buf, std::get<0>(repData))))
-				ofs << std::regex_replace(buf, std::get<0>(repData), std::get<1>(repData)) << std::endl;
-		});
-		if (!matched)
-			ofs << buf << std::endl;
-	}
-
-	ifs.close();
-	ofs.close();
-}
-
-//////////////////////////////////////////////////////////////////////////
-
-MemShareClass::MemShareClass()
-{
-	InitStates();
-}
-
-/*!
- * \brief
- * Обработчик установки соединения
- * 
- * \param server
- * Указатель на объект соединения с отладчиком.
- * 
- * \returns
- * Код нового состояния сервера.
- * 
- * Выполняется отправка текущей конфигурации крейта, относящейся к ЦБК, отладчику.
- * 
- */
-MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
-{
-	if (server->RxMsg()->bStart)
-	{
-		SSignalClass::Instance().toLog("Установка нового соединения.");
-		server->TxMsg()->Clear();
-		server->TxMsg()->bStart = true;
-		memcpy(server->TxMsg()->data, &pko_addr, 4);
-		memcpy(server->TxMsg()->data+4, &foi_addr, 4);
-		memcpy(server->TxMsg()->data+8, &mfsk_addr, 4);
-		memcpy(server->TxMsg()->data+0xc, &mfsk_z_addr, 4);
-		memcpy(server->TxMsg()->data+0x10, &mds_addr, 4);
-		server->PostData();
-		return eHandshake;
-	}
-	return eError;
-}
-
-/*!
- * \brief
- * Обработчик этапа авторизации
- * 
- * \param server
- * Указатель на объект соединения с отладчиком.
- * 
- * \returns
- * Код нового состояния сервера.
- */
-MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
-{
-	if (server->RxMsg()->bSuccess)
-	{
-		SSignalClass::Instance().toLog("Соединение успешно.");
-		return eRead;
-	}
-	return eError;
-}
-
-/*!
- * \brief
- * Обработчик операции чтения
- * 
- * \param server
- * Указатель на объект соединения с отладчиком.
- * 
- * \returns
- * Код нового состояния сервера.
- */
-MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
-{
-	if (server->RxMsg()->bFinal)
-	{
-		testSucceeded = server->RxMsg()->bSuccess;
-		SSignalClass::Instance().toLog(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
-		return eFin;
-	}
-	else
-	{
-		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-		//SCBKModule::Instance().testEmit(QString("%1\n").arg(codec->toUnicode(server->RxMsg()->data)));
-		SCBKModule::Instance().testEmit(codec->toUnicode(server->RxMsg()->data));
-	}
-	return eRead;
-}
-
-/*!
- * \brief
- * Инициализация внутренних состояний
- * 
- */
-void MemShareClass::InitStates()
-{
-	states[eConnecting] = &MemShareClass::cbConnecting;
-	states[eHandshake]  = &MemShareClass::cbHandshake;
-	states[eRead]		= &MemShareClass::cbRead;
-}
 
 /*!
  * \brief
@@ -230,67 +131,6 @@ void CBKModuleDevice::OpenRom(const QString& romname)
 {
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	CHECK(rom->ModelOpen(codec->fromUnicode(romname)), 1);
-}
-
-/*!
- * \brief
- * Запуск тестирования ЦБК
- * 
- * \param testName
- * Путь до скрипта тестирования.
- * 
- * \returns
- * Результат тестирования.
- * 
- */
-bool MemShareClass::RunTests(const QString& testName)
-{
-	QFileInfo info("S:\\Install_CBK.bat");
-	if (!info.exists())
-	{
-		if (system("subst S: D:\\SM") != 0)
-			throw CBK_Err(QString("Не удалось смонтировать диск S: (%1)").arg(GetLastError()).toLocal8Bit(), -1);
-	};
-
-	testSucceeded = false;
-	MemMapServer server;
-	server.Init();
-	server.TxMsg()->Clear();
-	server.TxMsg()->SetMessage("Testing...\nLine2");
-	servstate state = eConnecting;
-
-	QProcess proc;
-	proc.setWorkingDirectory(QCoreApplication::applicationDirPath());
-	proc.start(testName);
-	
-	if(!proc.waitForStarted(3000))
-		throw CBK_Err(QString("Не удалось запустить '%1'.").arg(testName).toLocal8Bit(), -1);
-
-	int nTries = 0;
-	const int MAX_TRIES = 5;
-	while (state != eFin)
-	{
-		if (!server.GetData(5000))
-		{
-			//if (state == eConnecting) //connection timeout processing
-			{
-				if (++nTries == MAX_TRIES)
-					throw CBK_Err("Разрыв соединения", -1);
-			}
-			continue;
-		}
-
-		if (server.RxMsg()->m_code == DBG_KEEPALIVE)
-			continue;
-
-		statecb func = states[state];
-		state = (this->*func)(&server);
-		
-		if (state == eError)
-			throw CBK_Err("Ошибка протокола. Выход.", -1);
-	}
-	
-	return testSucceeded;
 }
 
 TPOVKModuleDevice::TPOVKModuleDevice(const QString& _addr)
@@ -340,19 +180,6 @@ void CBKModule::testEmit(const QString& msg)
 {
 	SSignalClass::Instance().toLog(msg);
 }
-
-class DummyRomInterface : public RomInteractionInterface
-{
-	void PlainMessageOut(char* pMessage) override
-	{
-			CBKModuleDevice::newLog(pMessage);
-	};
-	bool ClearOsBuf()	override { throw std::exception("Not implemented"); };
-	bool CleanChip() override { throw std::exception("Not implemented"); };
-	bool CleanSector(ULONG index) override { throw std::exception("Not implemented"); };
-	bool BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW) override { throw std::exception("Not implemented"); };
-	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override { throw std::exception("Not implemented"); };
-};
 
 /*!
  * \brief
@@ -553,24 +380,32 @@ bool CBKModuleDevice::WriteTPPNoHold(RomInteractionInterface* pRom, QString romn
 
 unsigned int CBKModuleDevice::get_Chan(const QString& chan) const
 {
-	QMap<QString, eTelemetryChan>::const_iterator itr = tele_chan_map.constFind(chan);
-	if(itr == tele_chan_map.constEnd())
+	static std::map<QString, eTelemetryChan> tele_chan_map = boost::assign::map_list_of\
+		(QString("ПП"), teleAll)
+		(QString("ВП1"), teleVM0)
+		(QString("ВП2"), teleVM1)
+		(QString("ВП3"), teleVM2)
+		(QString("ВП4"), teleVM3)
+		(QString("ГТ1"), teleGT0)
+		(QString("ГТ2"), teleGT1)
+		(QString("ГТ3"), teleGT2)
+		(QString("ГТ4"), teleGT3);
+
+	auto itr = tele_chan_map.find(chan);
+	if(itr == tele_chan_map.end())
 		throw std::exception(QString("Обращение к неизвестному индексу %1 в массиве tele_chan_map").arg(chan).toLocal8Bit());
 
-	return *itr - 1;
+	return itr->second - 1;
 }
 
-CBKModuleDevice::CBKModuleDevice()  : HWDevice() 
+static void testLogger(const QString& s)
 {
-	tele_chan_map["ПП"] = teleAll;
-	tele_chan_map["ВП1"] = teleVM0;
-	tele_chan_map["ВП2"] = teleVM1;
-	tele_chan_map["ВП3"] = teleVM2;
-	tele_chan_map["ВП4"] = teleVM3;
-	tele_chan_map["ГТ1"] = teleGT0;
-	tele_chan_map["ГТ2"] = teleGT1;
-	tele_chan_map["ГТ3"] = teleGT2;
-	tele_chan_map["ГТ4"] = teleGT3;
+	SSignalClass::Instance().toLog(s);
+};
+
+CBKModuleDevice::CBKModuleDevice() : HWDevice(), mem_server(&testLogger)
+{
+
 }
 
 /*!
@@ -710,7 +545,7 @@ bool CBKModuleDevice::VMState(eCBK_VM vm)
  */
 bool CBKModuleDevice::VMMaskOn(UINT mask)
 {
-	return VMMaskSwitch(mask, &ChannelResolver::ControlOnChan);
+	return VMMaskSwitch(mask, reinterpret_cast<intResolustionFunc>(&ChannelResolver::ControlOnChan));
 };
 
 /*!
@@ -725,8 +560,7 @@ bool CBKModuleDevice::VMMaskOn(UINT mask)
  */
 bool CBKModuleDevice::VMMaskOff(UINT mask)
 {
-
-	return VMMaskSwitch(mask, &ChannelResolver::ControlOffChan);
+	return VMMaskSwitch(mask, reinterpret_cast<intResolustionFunc>(&ChannelResolver::ControlOffChan));
 };
 
 /*!
@@ -740,16 +574,19 @@ bool CBKModuleDevice::VMMaskOff(UINT mask)
  * 
  * Обеспечивает формирование битовой маски для управления питанием ВМ.
  */
-bool CBKModuleDevice::VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM))
+bool CBKModuleDevice::VMMaskSwitch(UINT mask, int (*func)(int))
 {
+	typedef eControlChan (*pFunc)(eCBK_VM);
+	pFunc pControl = reinterpret_cast<pFunc>(func);
+
 	int controlMask = 0;
 	for (int i=0; i<CBK_VM_COUNT; i++)
 	{
 		if (mask & VMs[i])
-			controlMask |= (1 << (*func)(VMs[i]));
+			controlMask |= (1 << (*pControl)(VMs[i]));
 	}
 	if (controlMask != 0)
-		controlMask |= (1 << (*func)(VM_Fake));
+		controlMask |= (1 << (*pControl)(VM_Fake));
 
 	return power_mfsk()->PulseChannels(controlMask, ControlDelay);
 }
@@ -974,288 +811,4 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what());
 	}
 	return res;
-}
-
-/////// Реализация RomInteractionInterface для взаимодействия по МКО
-
-MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG sizeBytes)
-{
-	OutputDebugStringA(QString("In ReceiveBlock(%1, %2)")
-		.arg(romAddress).arg(sizeBytes).toLocal8Bit());
-
-	if ((sizeBytes > 64) || (sizeBytes < 1) || ((sizeBytes % 4) != 0))
-		throw std::invalid_argument("Byte count must be in range(1..64) and multiple by 4!");
-
-	DATABUF res;
-	res.reserve(sizeBytes);
-
-	OMNI_Abonent* abonent = pOmniModule->getDefaultAbonent((**pOmniModule)->getSourceChannel());
-	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
-
-	pOmniModule->SendDir(
-		QVariantList() 
-		<< CMD_SetFlashOpAddr 
-		<< static_cast<unsigned short>(romAddress & 0xFFFF)
-		<< static_cast<unsigned short>((romAddress & 0xFFFF0000) >> 16),
-		QVariantList(), 
-		Timeout_Command);
-
-	pOmniModule->SendDir(
-		QVariantList() 
-		<< CMD_ReadFlashData 
-		<< static_cast<unsigned short>(sizeBytes),
-		QVariantList(), 
-		Timeout_Command);
-
-	auto dataReceiver = boost::shared_ptr<BaseWaiter>(new BaseWaiter(Timeout_DataRd));
-	abonent->add_listener(
-		SAddr_DataRx, 
-		boost::shared_polymorphic_cast<Listener, BaseWaiter>(dataReceiver));
-
-	abonent->read_data(SAddr_DataRx);
-	QVariantList rx = dataReceiver->get_data();
-	if (rx.length() != sizeBytes / 2)
-		throw CBK_Err(QString("Получен неверный блок данных (ожидалось %1 байт, пришло %2 слов)").
-		arg(sizeBytes).arg(rx.length()).toLocal8Bit(), 0);
-
-	std::for_each(rx.begin(), rx.end(), 
-		[&res](const QVariant& var)
-			{
-				res.push_back(var.toInt() & 0xFF);
-				res.push_back((var.toInt() & 0xFF00) >> 8);
-			}
-	);
-
-	OutputDebugStringA(QString("Got %1 bytes")
-		.arg(res.size()).toLocal8Bit());
-
-	return res;
-}
-
-void MkoRomInterface::PlainMessageOut(char* pMessage)
-{
-	CBKModuleDevice::newLog(pMessage);
-};
-
-bool MkoRomInterface::ClearOsBuf()
-{
-	// a stub
-	return true;
-};
-
-bool MkoRomInterface::CleanChip()
-{
-	throw CBK_Err("Not implemented", -1);
-};
-
-bool MkoRomInterface::CleanSector(ULONG index)
-{
-	/*
-		стираем сектор:
-		ВЫДАТЬ_ДИР([0x01, SectorIndex], []);
-		(>= 20 сек) 
-	*/
-	if ((index < 0) || (index > 7))
-		return false;
-
-	pOmniModule->SendDir(
-		QVariantList() << CMD_EraseSector << static_cast<unsigned short>(index), 
-		QVariantList(), 
-		Timeout_RomOp);
-
-	return true;
-};
-
-bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
-{
-  /*
-    установить адрес чтения/записи во флеш
-      ВЫДАТЬ_ДИР([0x06, LowAddrPart, HighAddrPart], []);
-      адрес должен лежать в диапазоне флеша под СПО (сектора 2..7, адреса с 0x1FC80000 по 0x1FDFFFFF)
-
-    чтение блока данных их флеша (адрес - текущий указанный адрес во флеше)
-      (размер блока от 4 до 64 байт, кратно 4)
-      ВЫДАТЬ_ДИР([0x09, BlockSize], []);
-      на 5 подадрес выдает блок данных
-
-	*/
-
-	startAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
-
-	MessageOut(QString("Reading 0x%X (0x%db)").toLocal8Bit().data(), startAddr, sizeW * 4);
-
-	ULONG endAddr=startAddr + sizeW * 4;
-	if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
-		throw std::invalid_argument("ROM address must be in range (0x1FC80000..0x1FDFFFFF)!");
-
-	if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()))
-		throw std::invalid_argument("Block size must be less than sector size");
-
-	DATABUF data;
-	data.reserve(sizeW * 4);
-
-	// вычитывание блоков по 64 байта, потом дочитывание "хвоста"
-	//for (int blocksRead=0; blocksRead < sizeW / MKO_BLOCK_SIZE_DWORDS; blocksRead += MKO_BLOCK_SIZE_DWORDS)
-	for (int currentAddr=startAddr; currentAddr < endAddr; currentAddr += MKO_BLOCK_SIZE_BYTES)
-	{
-		//ULONG currentAddr = startAddr + blocksRead * MKO_BLOCK_SIZE_DWORDS;
-		ULONG blockSize = endAddr - currentAddr;
-		assert(blockSize > 0);
-		if (blockSize > 64)
-			blockSize = 64;
-			
-		MessageOut("...0x%X (0x%d)", currentAddr, blockSize);
-
-	 	DATABUF newBlock = ReceiveBlock(currentAddr, blockSize);
-		std::copy(newBlock.begin(), newBlock.end(), std::back_inserter(data));
-	};
-
-	assert(data.size() == sizeW * 4);;
-
-	std::copy(data.begin(), data.end(), reinterpret_cast<char*>(block));
-	return true;
-};
-
-bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)	
-{
-/*
-    установить адрес чтения/записи во флеш
-      ВЫДАТЬ_ДИР([0x06, LowAddrPart, HighAddrPart], []);
-      адрес должен лежать в диапазоне флеша под СПО (сектора 2..7, адреса с 0x1FC80000 по 0x1FDFFFFF)
-
-    обнулить индекс приемного буфера СПО
-      ВЫДАТЬ_ДИР([0x03], []);
-     	(
-      сформировать блок в 32 слова (МКО)
-        
-      добавить блок данных в буфер данных СПО
-        ВЫДАТЬ_ДИР([0x05, BlockSize], []);
-        (данные считываются с 2 подадреса КПА (от 4 до 64 байт, кратно 4))
-			)
-    запись блока данных во флеш
-      ВЫДАТЬ_ДИР([0x08], []);
-      (>= 20 сек) 
-*/
-	startAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
-
-	MessageOut(QString("Writing 0x%X (0x%db)").toLocal8Bit().data(), startAddr, sizeW * 4);
-
-	ULONG endAddr=startAddr + sizeW * 4;
-	if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
-		throw std::invalid_argument("ROM address must be in range (0x1FC80000..0x1FDFFFFF)!");
-
-	if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()))
-		throw std::invalid_argument("Block size must be less than sector size");
-
-	// Подготовка данных для передачи по МКО
-
-	QVector<unsigned short> allData;
-	allData.reserve(sizeW * 2);
-
-	std::for_each(block, block + sizeW, 
-		[&allData](ULONG dataLong)
-	{
-		allData.push_back(dataLong & 0xFFFF);
-		allData.push_back((dataLong >> 16) & 0xFFFF);	 // TODO: проверить очерёдность
-	});
-
-	assert(allData.size() == sizeW * 2);
-
-	// Выдача команд
-
-	MessageOut("Setting address");
-	pOmniModule->SendDir(
-		QVariantList() 
-			<< CMD_SetFlashOpAddr 
-			<< static_cast<unsigned short>(startAddr & 0xFFFF)
-			<< static_cast<unsigned short>((startAddr >> 16) & 0xFFFF),
-		QVariantList(), 
-		Timeout_Command);
-
-	MessageOut("Resetting buffer index");
-	pOmniModule->SendDir(
-		QVariantList() << CMD_ResetBufferIndex,
-		QVariantList(), 
-		Timeout_Command);
-
-	// Отправка данных 
-	MessageOut("Uploading data");
-	for (int currentWordOffset = 0; currentWordOffset < allData.size(); currentWordOffset += 32)
-	{
-		ULONG blockSizeWords = allData.size() - currentWordOffset;
-		assert(blockSizeWords > 0);
-		if (blockSizeWords > 32)
-			blockSizeWords = 32;
-
-		MessageOut("...0x%X (0x%d words)", currentWordOffset, blockSizeWords);
-
-		QVariantList tmp;
-		tmp.reserve(blockSizeWords);
-		std::copy(allData.begin() + currentWordOffset, allData.begin() + currentWordOffset + blockSizeWords, std::back_inserter(tmp));
-
-		pOmniModule->SendDir(
-			QVariantList() 
-				<< CMD_AppendDataBuffer 
-				<< static_cast<unsigned short>(blockSizeWords * 2),
-			tmp, 
-			Timeout_Command
-			);
-	};
-
-	MessageOut("Sending WRITE command");
-	// Команда на запись
-	pOmniModule->SendDir(
-		QVariantList() << CMD_WriteFlashData,
-		QVariantList(), 
-		Timeout_RomOp);
-
-	return true;
-};
-
-bool RestrictedMkoRomInterface::CleanSector(ULONG index)
-{
-	if (index == 7)
-	{
-		MessageOut("MKO: Skipping sector %d", index);
-		return true;
-	}
-	return MkoRomInterface::CleanSector(index);
-}
-
-bool RestrictedMkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
-{
-	ULONG fixedStartAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
-
-	if (fixedStartAddr >= 0x1FDD0000)
-	{
-		MessageOut("MKO: Skipping block @ 0x%X", startAddr);
-		return true;
-	}
-
-	return MkoRomInterface::BlockWrite(block, startAddr, sizeW);
-}
-
-bool RestrictedPkoRomInterface::CleanSector(ULONG index)
-{
-	if (index != 7)
-	{
-		MessageOut("PKO: Skipping sector %d", index);
-		return true;
-	}
-
-	return PkoRomInterface::CleanSector(index);
-}
-
-bool RestrictedPkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
-{
-	ULONG fixedStartAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
-
-	if (fixedStartAddr < 0x1FDD0000)
-	{
-		MessageOut("PKO: Skipping block @ 0x%X", startAddr);
-		return true;
-	}
-
-	return PkoRomInterface::BlockWrite(block, startAddr, sizeW);
 }
