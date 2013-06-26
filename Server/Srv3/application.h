@@ -8,6 +8,7 @@
 #include <qthread.h>
 #include "MCAPUOP.h"
 #include <loki/Singleton.h>
+#include <boost/shared_ptr.hpp>
 #pragma warning (pop)
 
 enum ERROR_CODES
@@ -19,6 +20,30 @@ enum ERROR_CODES
 	ARGUMENT_ERROR,
 	DRIVER_ERROR,
 };
+
+class NPK_IBEP_Thread : public QThread
+{
+	Q_OBJECT
+public:
+	NPK_IBEP_Thread(HMODULE _MCA_LIB) : MCA_LIB(_MCA_LIB) {}
+	void run();
+	void setMaxPower(int _max_power)
+	{
+		max_power = _max_power;
+	}
+	void stopThread()
+	{
+		execute = false;
+	}
+private:
+	bool execute;
+	HMODULE MCA_LIB;
+	int max_power;
+signals: 
+	void overPower();
+	void changeStatus(QString key, QString status, QString time);
+};
+
 
 
 class MApplication : public QObject, public QAxBindable
@@ -44,10 +69,23 @@ private:
 	HMODULE MCA_LIB;
 	QThread mca_thread;
 	QString mca_dll_path;
+	int NPK;
+	boost::shared_ptr<NPK_IBEP_Thread> npk_ibep_thread;
 public slots:
 	bool is_alive()
 	{
 		return true;
+	}
+	void SetNPKError(int code, QString err)
+	{
+		NPK = code;
+		this->toProtocol(err);
+		emit NPKError(code, err);
+	}
+	void SetOverPowerError()
+	{
+		NPK = 1;
+		SetNPKError(1, "Превышена допустимая мощность");
 	}
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
@@ -77,6 +115,8 @@ public slots:
 	int OTKL_KONTROL_TOKA_UTECHKI();
 	int PODKL_K_CVK(QString ADRES, int PORT);
 	int OTKL_CVK();
+	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
@@ -88,6 +128,17 @@ signals:
 	 *	\param message - текст сообщения
 	 */
 	void toLogs(QString message);
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
+	 *	\param key - имя устройства
+	 *	\param status - статус
+	 *  \param time - временная метка
+	 */
+	void changeStatus(QString key, QString status, QString time);
+	void NPKError(int code, QString msg);
 };
+
+// Вывод сообщения в лог + возврат кода
+#define LOG_AND_RETURN(msg, code) { toProtocol(msg); return code; }
 
 #endif

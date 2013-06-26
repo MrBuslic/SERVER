@@ -743,8 +743,6 @@ public slots:
 	int STOP_TEST1003();
 	int ZAPROS_TEST1003();
 
-	int USTANOVIT_NPK_MOSHH(int N, QString PR);
-	int SNYAT_NPK_MOSHH();
 	int USTANOVIT_NPK_AI(QVariantList UN1);
 	int SNYAT_NPK_AI(QVariantList UN1);
 

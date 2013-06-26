@@ -216,3 +216,28 @@ int MApplication::OTKL_CVK_impl()
 
 	return res;
 }
+
+
+
+int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
+{
+	npk_ibep_thread.reset();
+	npk_ibep_thread = boost::shared_ptr<NPK_IBEP_Thread>(new NPK_IBEP_Thread(MCA_LIB));
+	connect(npk_ibep_thread.get(), SIGNAL(void changeStatus(QString, QString, QString)), this, SLOT(void changeStatus(QString, QString, QString)));
+	connect(npk_ibep_thread.get(), SIGNAL(overPower()), this, SLOT(SetOverPowerError()));
+	npk_ibep_thread->setMaxPower(N);
+	npk_ibep_thread->start();
+	return SUCCESS;
+}
+int MApplication::SNYAT_NPK_MOSHH_impl()
+{
+	if (npk_ibep_thread != boost::shared_ptr<NPK_IBEP_Thread>())
+	{
+		npk_ibep_thread->stopThread();
+		npk_ibep_thread->wait();
+		npk_ibep_thread.reset();
+	}
+	else
+		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
+	return SUCCESS;
+}

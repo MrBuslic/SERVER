@@ -52,29 +52,6 @@ int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
-{
-	npk_power_thread.reset();
-	KP50Module& kp50_handler = getModuleReference<KP50Module>();
-	npk_power_thread = boost::shared_ptr<NPK_Power_Thread>(new NPK_Power_Thread(*kp50_handler));
-	connect(npk_power_thread.get(), SIGNAL(overPower()), this, SLOT(SetOverPowerError()));
-	npk_power_thread->setMaxPower(N);
-	npk_power_thread->start();
-	return SUCCESS;
-}
-int MApplication::SNYAT_NPK_MOSHH_impl()
-{
-	if (npk_power_thread != boost::shared_ptr<NPK_Power_Thread>())
-	{
-		npk_power_thread->stopThread();
-		npk_power_thread->wait();
-		npk_power_thread.reset();
-	}
-	else
-		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
-	return SUCCESS;
-}
-
 void prepare_devs_nums(const QList<int>& ok_nums, std::set<int>* devs)
 {
 	for(auto nums = ok_nums.begin(); nums != ok_nums.end(); ++nums)
