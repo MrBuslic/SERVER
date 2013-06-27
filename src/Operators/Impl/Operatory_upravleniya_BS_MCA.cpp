@@ -39,13 +39,15 @@ int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 	if(get_ibep_inf != NULL)
 	{
 		res = get_ibep_inf(&info);
+		if(!res)
+			makeSignals(info, true);
 
 		toProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
 								\n\tнапряжение питания %2,\
 								\n\tмощность %3,\
 								\n\tсопротивление изоляции по минусовой шине %4,\
 								\n\tсопротивление изоляции по плюсовой шине %5")
-								.arg(info.U).arg(info.I).arg(info.P).arg(info.Rmin).arg(info.Rplus));
+								.arg(info.I).arg(info.U).arg(info.P).arg(info.Rmin).arg(info.Rplus));
 
 		QVariantMap vmap;
 		vmap.insert("U", info.U);
@@ -68,7 +70,14 @@ int MApplication::PODKL_K_IBEP_impl()
 	typedef DWORD (_stdcall*conIBep)();
 	conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
 	if(con_ibep != NULL)
+	{
 		res = con_ibep();
+		if(!res)
+		{
+			sendIbepState(true);
+			ibep_timer.start(1000);
+		}
+	}
 	else
 		toProtocol("Ошибка установки сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
 
@@ -81,7 +90,11 @@ int MApplication::OTKL_IBEP_impl()
 	typedef DWORD (_stdcall*discIbep)();
 	discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
 	if(disc_ibep != NULL)
+	{
 		res = disc_ibep();
+		if(!res)
+			ibep_timer.stop();
+	}
 	else
 		toProtocol("Ошибка разрыва сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
 	
@@ -236,25 +249,17 @@ int MApplication::OTKL_CVK_impl()
 	return res;
 }
 
-
-
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
-	npk_ibep_thread.reset();
-	npk_ibep_thread = boost::shared_ptr<NPK_IBEP_Thread>(new NPK_IBEP_Thread(MCA_LIB));
-	connect(npk_ibep_thread.get(), SIGNAL(void changeStatus(QString, QString, QString)), this, SLOT(void changeStatus(QString, QString, QString)));
-	connect(npk_ibep_thread.get(), SIGNAL(overPower()), this, SLOT(SetOverPowerError()));
-	npk_ibep_thread->setMaxPower(N);
-	npk_ibep_thread->start();
+	max_power = N;
+	npk_armed = true;
 	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_MOSHH_impl()
 {
-	if (npk_ibep_thread != boost::shared_ptr<NPK_IBEP_Thread>())
+	if (npk_armed)
 	{
-		npk_ibep_thread->stopThread();
-		npk_ibep_thread->wait();
-		npk_ibep_thread.reset();
+		npk_armed = false;
 	}
 	else
 		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);

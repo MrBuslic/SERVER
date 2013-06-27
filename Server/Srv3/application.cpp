@@ -6,8 +6,7 @@ MApplication::MApplication(QObject *parent): QObject(parent)
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
 	MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
 	settings_fname= QCoreApplication::applicationDirPath() + "/cvk_settings.txt";
-	
-
+	npk_armed = false;	
 	if(!QFile::exists(settings_fname))
 	{
 		QFile file(settings_fname);
@@ -19,34 +18,38 @@ MApplication::MApplication(QObject *parent): QObject(parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
+	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
 
-void NPK_IBEP_Thread::run()
+void MApplication::sendIbepState(bool show_msg)
 {
-	execute = true;
 	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
 	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPINFO  info;
-	while (execute)
+	if(get_ibep_inf != NULL)
 	{
-		double cur_power = 0;
-		if(get_ibep_inf != NULL)
+		int res = get_ibep_inf(&info);
+		if(!res)
 		{
-			get_ibep_inf(&info);
-
-			emit changeStatus("ИБЭП/U", QString::number(info.U, 'g', 2), "");
-			emit changeStatus("ИБЭП/I", QString::number(info.I, 'g', 2), "");
-			emit changeStatus("ИБЭП/P", QString::number(info.P, 'g', 2), "");
-
-			cur_power = info.P;
-			if ( cur_power > max_power )
-				emit overPower();
-
+			if (npk_armed)
+			{
+				if ( info.P > max_power )
+				{
+					SetOverPowerError();
+					npk_armed = false;
+				}
+			}
+			makeSignals(info, show_msg);
 		}
-
-
-		Sleep(2000);
 	}
 }
 
+void MApplication::makeSignals(const IBEPINFO& info, bool show_msg)
+{
+	emit changeIbepStatus("ИБЭП/I", QString("%1А").arg(info.I), show_msg);
+	emit changeIbepStatus("ИБЭП/P",  QString("%1Вт").arg(info.P), show_msg);
+	emit changeIbepStatus("ИБЭП/U",  QString("%1В").arg(info.U), show_msg);
+	emit changeIbepStatus("ИБЭП/Rmin", QString("%1Ом").arg(info.Rmin), show_msg);
+	emit changeIbepStatus("ИБЭП/Rplus",  QString("%1Ом").arg(info.Rplus), show_msg);
+}
 
