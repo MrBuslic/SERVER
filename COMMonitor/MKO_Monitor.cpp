@@ -53,7 +53,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 	
 	for (msg_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); ++i)
 	{
-		if((!retrieved_flag)&&(i->chan == awaited_msg.chan) && (i->get_addr() != 1))
+		if((!retrieved_flag) && (i->get_addr() != 1))
 		{
 			msg_mutex.lock();
 				awaited_msg.swd = i->swd;

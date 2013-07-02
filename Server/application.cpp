@@ -288,6 +288,7 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(omni.get_Monitor(),	SIGNAL(NPKError(int, QString)),		this,			SLOT(SetNPKError (int, QString)));
 			QObject::connect(omni.get_Monitor(),	SIGNAL(TpoDataError (QString)),		this,			SLOT(WaitTPOError(QString)));
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
+			QObject::connect(omni.get_Monitor(), SIGNAL(keepClientAlive(&int)), this, SLOT(keepAlive(&int)));
 		}
 		return true;
 #endif

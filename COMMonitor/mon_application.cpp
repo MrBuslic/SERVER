@@ -25,12 +25,26 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();
+			
+		connect(&alive_timer, SIGNAL(timeout()), this, SLOT(checkAlive()), Qt::DirectConnection);
+	  alive_timer.start(5000);
 	}
 	catch(std::exception& err)
 	{
 		emit toLog(QString("Ошибка при создании монитора") + QString(err.what()));
 	}
 
+}
+
+void MonAppl::checkAlive()
+{
+  int tmp = 0;
+  emit keepClientAlive(tmp);
+  if (tmp == 0)
+  {
+    alive_timer.stop();
+    delete this;
+  }
 }
 
 void MonAppl::addOKsWatch(QVariantList oks)

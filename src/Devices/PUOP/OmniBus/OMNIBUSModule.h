@@ -152,6 +152,8 @@ private:
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	bool under_control;
+	bool auto_bus;
+	QMap<int, int> mko_addresses;
 public:
 	///Перечисление подадресов используемых для взаимодействия с ТТПО
 	enum PORTS
@@ -170,6 +172,10 @@ public:
 	static const CHANNELS def_channel = CHANNEL_2;
 
 public:
+	void set_auto_bus(bool _auto_bus)
+	{
+		auto_bus = _auto_bus;
+	}
 	void stop_command_control()
 	{
 		under_control = false;

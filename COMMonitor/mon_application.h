@@ -38,6 +38,10 @@ public:
 	{
 		//SMko_Monitor::Instance().end_thread();
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(toLog(QString)), this, SIGNAL(toLog(QString)));
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(gotSmthng(QVariantList)),	this, SLOT	(gotSmthngSlot(QVariantList)));
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));		
 	}
 
 signals:
@@ -53,11 +57,14 @@ signals:
 	void toLogList(QVariantList message_list);
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
+	void keepClientAlive(int& code);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
+	QTimer alive_timer;
 public slots:
 	void addOKsWatch(QVariantList oks);
+	void checkAlive();
 	void resetOKsWatch();
 	void addTPOWatcher();
 	void resetTPOWatcher();

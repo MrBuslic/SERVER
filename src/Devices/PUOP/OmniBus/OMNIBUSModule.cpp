@@ -61,7 +61,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(ZAPROS0_SUC,       QTextCodec::codecForName("UTF-8")->toUnicode("Контроль запрос0 успешно завершен"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
-OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true)
+OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true), auto_bus(false)
 {
 	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
@@ -71,6 +71,33 @@ OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, N
 	tpo_commands["АБЗАПАБ"]	  = &OMNIBUSModule::WriteToAbonentAsAbonent;
 	tpo_commands["АБЧТАБ"]	  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
 	tpo_commands["АБФ4"]	  = &OMNIBUSModule::F4CommandAsAbonent;
+
+	mko_addresses.insert(2, CHANNEL_2);
+	mko_addresses.insert(3, CHANNEL_2);
+	mko_addresses.insert(4, CHANNEL_2);
+	mko_addresses.insert(5, CHANNEL_2);
+	mko_addresses.insert(6, CHANNEL_2);
+	mko_addresses.insert(7, CHANNEL_2);
+	mko_addresses.insert(9, CHANNEL_2);
+
+	mko_addresses.insert(12, CHANNEL_2);
+	mko_addresses.insert(13, CHANNEL_2);
+	mko_addresses.insert(18, CHANNEL_2);
+	mko_addresses.insert(19, CHANNEL_2);
+	mko_addresses.insert(20, CHANNEL_2);
+	mko_addresses.insert(21, CHANNEL_2);
+
+	mko_addresses.insert(10, CHANNEL_1);
+	mko_addresses.insert(11, CHANNEL_1);
+	mko_addresses.insert(23, CHANNEL_1);
+	mko_addresses.insert(24, CHANNEL_1);
+
+	mko_addresses.insert(14, CHANNEL_1);
+	mko_addresses.insert(15, CHANNEL_1);
+	mko_addresses.insert(16, CHANNEL_1);
+	mko_addresses.insert(17, CHANNEL_1);
+	mko_addresses.insert(27, CHANNEL_1);
+	mko_addresses.insert(22, CHANNEL_1);
 
 	//todo Это все должно быть в настроечном файле
 	directives["PRERYV"]		= DIRECTIVE_PAIR(PRERYV,	   3000);
@@ -541,8 +568,13 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 
 int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[])
 {
+	int tmp_chan = (**this)->getTargetChannel();
+	if (auto_bus)
+	{
+		tmp_chan = mko_addresses[adr];
+	}
 	res[0] = cmd | (param   << 8);
-	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | ((**this)->getTargetChannel() << 10) | ((**this)->reserve_chan << 11));
+	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | (tmp_chan << 10) | ((**this)->reserve_chan << 11));
 	res[2] = 0;
 	res[3] = 0;
 	res[4] = 0;

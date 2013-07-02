@@ -13,7 +13,6 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 	f4_commands["БЛКПРД"]	= BLOCK_TRANSMITTER;
 	f4_commands["РБЛКПРД"]	= DEBLOCK_TRANSMITTER;
 	f4_commands["ПОС"]		= TRANSMIT_BW;
-	f4_commands["ПУИ"]		= TAKE_COMMAND;
 
 	selected_chan = CHANNEL_2;
 }

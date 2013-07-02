@@ -399,6 +399,10 @@ public slots:
 	{
 		return true;
 	}
+	void keepAlive(int& code)
+	{
+	   code = 1;
+  }
 	/**
 	 *	\brief Получение временной метки
 	 *

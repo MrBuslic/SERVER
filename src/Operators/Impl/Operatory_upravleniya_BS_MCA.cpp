@@ -5,6 +5,11 @@
 int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
 	getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPSTATE state;
@@ -33,6 +38,12 @@ int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+	QVariantMap vmap;
 	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
 	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPINFO  info;
@@ -49,13 +60,12 @@ int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 								\n\tсопротивление изоляции по плюсовой шине %5")
 								.arg(info.I).arg(info.U).arg(info.P).arg(info.Rmin).arg(info.Rplus));
 
-		QVariantMap vmap;
 		vmap.insert("U", info.U);
 		vmap.insert("I", info.I);
 		vmap.insert("P", info.P);
 		vmap.insert("Rmin", int(info.Rmin));
 		vmap.insert("Rplus", int(info.Rplus));
-
+		
 		IMYA  = vmap;
 	}
 	else
@@ -67,6 +77,11 @@ int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 int MApplication::PODKL_K_IBEP_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*conIBep)();
 	conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
 	if(con_ibep != NULL)
@@ -87,6 +102,11 @@ int MApplication::PODKL_K_IBEP_impl()
 int MApplication::OTKL_IBEP_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*discIbep)();
 	discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
 	if(disc_ibep != NULL)
@@ -104,6 +124,11 @@ int MApplication::OTKL_IBEP_impl()
 int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*setU)(float);
 	setU set_u = (setU)GetProcAddress(MCA_LIB, "SetU");
 	if(set_u != NULL)
@@ -120,6 +145,11 @@ int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
 int MApplication::PODKL_KOMMUT_BS_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*setCombs)();
 	setCombs setComBS = (setCombs)GetProcAddress(MCA_LIB, "SetCommBS");
 	if(setComBS != NULL)
@@ -132,6 +162,11 @@ int MApplication::PODKL_KOMMUT_BS_impl()
 int MApplication::OTKL_KOMMUT_BS_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*resetCom)();
 	resetCom reset_com_bs = (resetCom)GetProcAddress(MCA_LIB, "ResetCommBS");
 	if(reset_com_bs != NULL)
@@ -144,6 +179,11 @@ int MApplication::OTKL_KOMMUT_BS_impl()
 int MApplication::PODKL_NEKOMMUT_BS_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*setNoCom)();
 	setNoCom setNoComNs = (setNoCom)GetProcAddress(MCA_LIB, "SetNoCommNS");
 	if(setNoComNs != NULL)
@@ -157,6 +197,11 @@ int MApplication::PODKL_NEKOMMUT_BS_impl()
 int MApplication::OTKL_NEKOMMUT_BS_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*resetNoCom)();
 	resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(MCA_LIB, "ResetNoCommBS");
 	if(reset_no_com_bs != NULL)
@@ -170,6 +215,11 @@ int MApplication::OTKL_NEKOMMUT_BS_impl()
 int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*setCntrITime)(DWORD);
 	setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(MCA_LIB, "SetTimeCntrIut");
 	if(set_cntr_i_time != NULL)
@@ -183,6 +233,11 @@ int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
 int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*setCntrI)();
 	setCntrI set_cntr_i = (setCntrI)GetProcAddress(MCA_LIB, "SetCntrIut");
 	if(set_cntr_i != NULL)
@@ -196,6 +251,11 @@ int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
 int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 	typedef DWORD (_stdcall*resetCntrI)();
 	resetCntrI reset_cntr_i = (resetCntrI)GetProcAddress(MCA_LIB, "ResetCntrIut");
 	if(reset_cntr_i != NULL)
@@ -208,6 +268,10 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 
 int MApplication::PODKL_K_CVK_impl()
 {
+	if(MCA_LIB)
+		FreeLibrary(MCA_LIB);
+
+	MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
 	QString addr = "";
 	int port = 0;
 
@@ -239,13 +303,17 @@ int MApplication::PODKL_K_CVK_impl()
 int MApplication::OTKL_CVK_impl()
 {
 	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+		return res;
+
 	typedef DWORD (__stdcall*MCADisconnect)();
 	MCADisconnect mca_disconnect = (MCADisconnect)GetProcAddress(MCA_LIB, "Disconnect");
 	if(mca_disconnect != NULL)
 		res = mca_disconnect();
 	else
 		toProtocol("Ошибка разрыва сетевого соединения с ЦВК: нулевой указатель на функцию подключения из библиотеки");
-
+	
+	FreeLibrary(MCA_LIB);
 	return res;
 }
 

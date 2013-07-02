@@ -7,7 +7,9 @@
 #include <QAxFactory>
 #include <qthread.h>
 #include <qtimer.h>
+#pragma pack(push, 1)
 #include "MCAPUOP.h"
+#pragma pack(pop)
 #include <loki/Singleton.h>
 #include <boost/shared_ptr.hpp>
 #pragma warning (pop)
@@ -42,7 +44,37 @@ public:
 	{
 		 FreeLibrary(MCA_LIB);
 	}
+	Q_PROPERTY(double IBEP_P READ getP);
+	Q_PROPERTY(double IBEP_I READ getI);
+	Q_PROPERTY(double IBEP_U READ getU);
+	Q_PROPERTY(int IBEP_Rmin READ getRmin);
+	Q_PROPERTY(int IBEP_Rplus READ getRplus);
+	double getP()
+	{
+		return ibep_p;
+	}
+	double getI()
+	{
+		return ibep_i;
+	}
+	double getU()
+	{
+		return ibep_u;
+	}
+	int getRmin()
+	{
+		return ibep_rmin;
+	}
+	int getRplus()
+	{
+		return ibep_rplus;
+	}
 private:
+	double ibep_p;
+	double ibep_u;
+	double ibep_i;
+	int ibep_rmin;
+	int ibep_rplus;
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	HMODULE MCA_LIB;
 	QThread mca_thread;

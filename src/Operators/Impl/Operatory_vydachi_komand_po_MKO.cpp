@@ -4,10 +4,18 @@ int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
+	if (NOMER == 2)
+		getModuleReference<OMNIBUSModule>().set_auto_bus(true);
+	else
+		getModuleReference<OMNIBUSModule>().set_auto_bus(false);
+
 	(*tmp_handler)->setSelectedChannel(CHANNELS(NOMER));
 
 	return SUCCESS;
 }
+
+
+
 
 int MApplication::USTANOVIT_LINIYA_MKO_impl(QString LINIYA)
 {

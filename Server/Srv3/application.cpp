@@ -4,7 +4,8 @@
 MApplication::MApplication(QObject *parent): QObject(parent)
 {
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
-	MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
+	MCA_LIB = NULL;
+	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
 	settings_fname= QCoreApplication::applicationDirPath() + "/cvk_settings.txt";
 	npk_armed = false;	
 	if(!QFile::exists(settings_fname))
@@ -23,6 +24,9 @@ MApplication::MApplication(QObject *parent): QObject(parent)
 
 void MApplication::sendIbepState(bool show_msg)
 {
+	if(!MCA_LIB)
+		return;
+
 	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
 	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPINFO  info;
@@ -39,6 +43,11 @@ void MApplication::sendIbepState(bool show_msg)
 					npk_armed = false;
 				}
 			}
+			ibep_p = info.P;
+			ibep_u = info.U;
+			ibep_i = info.I;
+			ibep_rmin = info.Rmin;
+			ibep_rplus = info.Rplus;
 			makeSignals(info, show_msg);
 		}
 	}

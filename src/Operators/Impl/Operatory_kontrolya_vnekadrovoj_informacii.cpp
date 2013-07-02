@@ -1167,6 +1167,11 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 			(*vvk_handler)->switch_chan_off(SUM, itr->in1);
 			(*vvk_handler)->switch_chan_off(EI, itr->in2);
 		}
+		else
+		{
+			(*is4_handler)->stop_process();		
+			throw std::exception(QString("Шины \"%1\" не существует").arg(ETALON1.at(i).toString()).toLocal8Bit());
+		}
 	}
 
 
