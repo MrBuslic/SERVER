@@ -12,7 +12,7 @@
 
 #include <exception>
 
-#define BUF_SIZE 4096
+static const int BUF_SIZE = 4096;
 typedef unsigned int BITFIELD;
 
 static const TCHAR szName[]		= TEXT("Local\\MyFileMappingObject");

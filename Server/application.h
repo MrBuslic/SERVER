@@ -634,6 +634,7 @@ public slots:
 
 	int KONTROL_CBK();
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
+	int VVOD_CBK_MKO(QString IMYA, QString IMYA_VM);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
 	int STERET_CBK(QString VM, int NOMER);
 	int VKLYUCHIT_VM_CBK(QString IMYA);
@@ -917,20 +918,19 @@ private:
 
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
-    template<int modeCode>
-    int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
+	template<int modeCode>
+	int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
 
 	// Оператороподобные методы
 	int OTKL_BKUPI(QString SHINA);
 
-    int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
-    typedef int (CBKModuleDevice::*tpMethod)(int vmnumber, QString romname);
+	int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
 
+	typedef bool (CBKModuleDevice::*tpMethod)(RomInteractionInterface* pRom, QString romname);
+	int OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpMethod operation, QString TIP, QString IMYA, QVariantList VM1);
 
-    int OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1);
-
-    ///Список модулей
-    MODULE_LIST lst_modules;
+	///Список модулей
+	MODULE_LIST lst_modules;
 	//Command_Table command_table;
 	QVariantList data_from_abonent;
 	///Адрес МКПА на шине МКО по умолчанию

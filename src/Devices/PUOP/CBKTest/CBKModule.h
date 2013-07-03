@@ -4,7 +4,8 @@
 #include "RS422Module.h"
 #include "MDSModule.h"
 #include "MFSKModule.h"
-#include "OMNIBUSModule.h"
+
+#include "CBK_Tests.h"
 
 #pragma warning (push, 0) 
 #include <QApplication>
@@ -13,104 +14,6 @@
 #include "Rom.h"
 #pragma warning (pop) 
 ///////////////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////
-
-/*!
- * \brief
- * Каналы МДС для снятия телеметрии
- */
-enum eTelemetryChan  // 
-{
-	teleAll = 1,
-	teleVM0 = 2,
-	teleVM1 = 3,
-	teleVM2 = 4,
-	teleVM3 = 5,
-	teleGT0 = 6,
-	teleGT1 = 7,
-	teleGT2 = 8,
-	teleGT3 = 9
-};
-
-/*!
- * \brief
- * Каналы МФСК для подачи управляющих воздействий на ЦБК.
- * 
-*/
-enum eControlChan	// 
-{
-	controlOnCommon = 15,
-	controlOnVM0 = 17,
-	controlOnVM1 = 18,
-	controlOnVM2 = 19,
-	controlOnVM3 = 20,
-
-	controlOffCommon = 16,
-	controlOffVM0 = 21,
-	controlOffVM1 = 22,
-	controlOffVM2 = 23,
-	controlOffVM3 = 24,
-
-	controlHoldVM0 = 21,
-	controlHoldVM1 = 22,
-	controlHoldVM2 = 23,
-	controlHoldVM3 = 24,
-};
-
-static eTelemetryChan TelemetryChans[] = {teleVM0, teleVM1, teleVM2, teleVM3};
-static eControlChan ControlOnChans[]   = {controlOnVM0, controlOnVM1, controlOnVM2, controlOnVM3};
-static eControlChan ControlOffChans[]  = {controlOffVM0, controlOffVM1, controlOffVM2, controlOffVM3};
-static eControlChan ControlHoldChans[] = {controlHoldVM0, controlHoldVM1, controlHoldVM2, controlHoldVM3};		// unused
-
-///////////////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////
-
-#include "MemMapProto.h"
-#include <map>
-
-/*!
- * \brief
- * Класс для связи с отладчиком ЦБК.
- * 
- * Обеспечивает двусторонний обмен информацией через разделяемую память.
- * 
- */
-class MemShareClass
-{
-public:
-	MemShareClass();
-	enum servstate
-	{
-		eError,
-		eConnecting,
-		eHandshake,
-		eRead,
-		eFin
-	};
-	typedef servstate (MemShareClass::*statecb)(MemMapServer*);
-
-	void InitStates();
-	bool RunTests(const QString& testName);
-	unsigned int pko_addr;
-	unsigned int foi_addr;
-	unsigned int mfsk_addr;
-	unsigned int mfsk_z_addr;
-	unsigned int mds_addr;
-
-protected:
-	bool testSucceeded;
-	std::map<servstate, statecb> states;
-	servstate cbConnecting(MemMapServer* server) ;
-	servstate cbHandshake(MemMapServer* server)	;
-	servstate cbRead(MemMapServer* server) ;
-};
-
-
-///////////////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////
-
-const QString defaultRomName =  "/ROM/current/SPO.rom";
 
 #define CHECK(_f, i) if (!_f) { throw i; };
 
@@ -140,30 +43,7 @@ class CBKModuleDevice : public HWDevice
 {
 	friend class CBKModule;
 
-	class ChannelResolver
-	{
-	public:
-		static eTelemetryChan TelemetryChan(eCBK_VM vm)
-		{
-			return TelemetryChans[VmToArrayIdx(vm)];
-		};
-		static eControlChan ControlOnChan(eCBK_VM vm)
-		{
-			if (vm == VM_Fake)
-				return controlOnCommon;
-			return ControlOnChans[VmToArrayIdx(vm)];
-		};
-		static eControlChan ControlOffChan(eCBK_VM vm)
-		{
-			if (vm == VM_Fake)
-				return controlOffCommon;
-			return ControlOffChans[VmToArrayIdx(vm)];
-		};
-		static eControlChan ControlHoldChan(eCBK_VM vm)
-		{
-			return ControlHoldChans[VmToArrayIdx(vm)];
-		};
-	};
+	class ChannelResolver;
 
 	enum eraseFlags
 	{
@@ -172,7 +52,7 @@ class CBKModuleDevice : public HWDevice
 		rfCheckFast   = (1<<3),
 		rfAllVMs      = (1<<4),
 
-        rfNoHold      = (1<<5)
+		rfNoHold      = (1<<5)
 	};
 
 	enum runType
@@ -184,12 +64,22 @@ class CBKModuleDevice : public HWDevice
 	};
 protected:
 	MemShareClass mem_server;
-	QMap<QString, eTelemetryChan> tele_chan_map;
+	typedef boost::shared_ptr<RomInteractionInterface> RomInteractionInterfacePtr;
 
 private:
-	int usePKO(unsigned short runMode, unsigned short runFlags, int vmnumber, QString romname);
+	bool RomOp(RomInteractionInterface*  pRomIf, unsigned short runMode, unsigned short runFlags, QString romname);
+	//int usePKO(unsigned short runMode, unsigned short runFlags, int vmnumber, QString romname);
 
 public:
+	enum RomInterfaceType
+	{
+		romInterface_PKO,
+		romInterface_MKO,
+		romInterface_MKO_Restricted,
+		romInterface_PKO_Restricted
+	};
+
+	RomInteractionInterfacePtr GetPkoRomInterface(int vmnumber, bool restricted);
 	virtual bool selfTest(QString& err_msg) = 0;
 	///Инициализация устройства
 	void init();
@@ -197,51 +87,34 @@ public:
 	void deinit();
 	static void newLog(LPCSTR logStr);
 
-	CBKModuleDevice() : HWDevice() 
-	{
-		tele_chan_map["ПП"] = teleAll;
-		tele_chan_map["ВП1"] = teleVM0;
-		tele_chan_map["ВП2"] = teleVM1;
-		tele_chan_map["ВП3"] = teleVM2;
-		tele_chan_map["ВП4"] = teleVM3;
-		tele_chan_map["ГТ1"] = teleGT0;
-		tele_chan_map["ГТ2"] = teleGT1;
-		tele_chan_map["ГТ3"] = teleGT2;
-		tele_chan_map["ГТ4"] = teleGT3;
-	};
-	unsigned int get_Chan(const QString& chan) const
-	{
-		QMap<QString, eTelemetryChan>::const_iterator itr = tele_chan_map.constFind(chan);
-		if(itr == tele_chan_map.constEnd())
-			throw std::exception(QString("Обращение к неизвестному индексу %1 в массиве tele_chan_map").arg(chan).toLocal8Bit());
-		
-		return *itr - 1;
-	}
+	CBKModuleDevice();
+	unsigned int get_Chan(const QString& chan) const;
 
 	virtual ~CBKModuleDevice();
 	void initPKO();
 	void deinitPKO();
 
 	/*Процедура прошивки ТППО*/
-	int WriteTPP(int vmnumber, QString romname);
-	int CompareTPP(int vmnumber, QString romname);
+	bool WriteTPP(RomInteractionInterface* pRom, QString romname);
+	bool WriteTPPNoHold(RomInteractionInterface* pRom, QString romname);
+	bool CompareTPP(RomInteractionInterface* pRom, QString romname);
+	bool CompareTPPFull(RomInteractionInterface* pRom, QString romname);
 	ULONG  CheckErrstate(); 
-	int EraseSector(unsigned int vmId, unsigned int sector); // vmId in [0,3]
+	void EraseSector(RomInteractionInterface* pRom, unsigned int sector); // vmId in [0,3]
 	int CheckImageType(QString romname);
 
 	// Железные методы
 	unsigned int getTele();
-	bool VMState(eCBK_VM vm);
 	bool VMMaskOn(UINT mask);
 	bool VMMaskOff(UINT mask);
-	bool VMMaskSwitch(UINT mask, eControlChan (*func)(eCBK_VM));
+	bool VMState(eCBK_VM vm);
 	bool CBKOn();
 	bool CBKOff();
 	bool SetHold(UINT mask);
-	bool HoldOn(eCBK_VM vm);
-	bool HoldOff(eCBK_VM vm);
 
 protected:
+	typedef int (*intResolustionFunc)(int);
+	bool VMMaskSwitch(UINT mask, intResolustionFunc pfn);
 	void OpenRom(const QString& romname);
 
 protected:	
