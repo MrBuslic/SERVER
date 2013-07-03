@@ -13,6 +13,7 @@ int MApplication::PODKLYUCHIT_IMIT_TPO_impl()
 	getModuleReference<OMNIBUSModule>().setInterrupter(tpo_imitator.get());
 	return SUCCESS;
 }
+
 int MApplication::OTKLYUCHIT_IMIT_TPO_impl()
 {
 	if (!tpo_imitator->is_on())
@@ -24,6 +25,7 @@ int MApplication::OTKLYUCHIT_IMIT_TPO_impl()
 	getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 	return SUCCESS;
 }
+
 int MApplication::ZAPUSTIT_IMIT_TPO_impl()
 {
 	if (!tpo_imitator->is_on())
@@ -31,6 +33,7 @@ int MApplication::ZAPUSTIT_IMIT_TPO_impl()
 	tpo_imitator->start_program();
 	return SUCCESS;
 }
+
 int MApplication::ZADAT_DANNYE_IMIT_TPO_impl(int PODADR, QVariantList SD1)
 {
 	if (!tpo_imitator->is_on())

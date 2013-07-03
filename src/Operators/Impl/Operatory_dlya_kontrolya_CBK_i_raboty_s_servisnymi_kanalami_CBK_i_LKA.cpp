@@ -1,52 +1,150 @@
 #include "application.h"
+#include "CBK_RomInterfaces.h"
 
 int MApplication::KONTROL_CBK_impl()
 {
-	getModuleReference<CBKModule>().switchDevice("ТПО ВК");
+	auto& CBK = getModuleReference<CBKModule>();
+	CBK.switchDevice("ТПО ВК");
 	QString err_msg;
-	if (!(*getModuleReference<CBKModule>())->selfTest(err_msg)) //FIXME: impl int to bool
+	if (!(*CBK)->selfTest(err_msg)) //FIXME: impl int to bool
 		return OTHER_ERROR;
 
 	return SUCCESS;
 }
 
-
-int MApplication::OPERATE_SPO_CBK(tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
+int MApplication::VVOD_CBK_MKO_impl(QString IMYA, QString IMYA_VM)
 {
-  getModuleReference<CBKModule>().switchDevice("ТПО ВК");
-  int imgtype = (*getModuleReference<CBKModule>())->CheckImageType(GetAbsPath(IMYA));
-  if (imgtype & romInvalid)
-  {
-      toProtocol("Неверный образ ROM");
-      return ARGUMENT_ERROR;					 
-  }
+	static const QVariantList AllVMs = QVariantList() << "ВМ1" << "ВМ2" << "ВМ3" << "ВМ4";
+	// TODO: проверить имя вм
 
-  if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
-      (!TIP.compare("СПО") && !(imgtype & romSPO)))
-  {
-      toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
-      return ARGUMENT_ERROR;					 
-  }
+	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК", LOGIC_ERROR)
+	else
+		toProtocol("ЦБК выключен, включение ВМ для записи загрузчика");
 
-  int ret = 0;
-  for (QVariantList::iterator it=VM1.begin(); it!=VM1.end(); ++it)
-  {
-      int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4] 
-      ret |= ((*getModuleReference<CBKModule>())->*operation)(vmnumber-1, IMYA);
-  }
-  if (ret)
-      return LOGIC_ERROR;
+	if (VKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ВМ для записи загрузчика", LOGIC_ERROR)
+	else
+		toProtocol("Включена ВМ для записи загрузчика, начало записи");
+
+	if (VVOD_CBK_impl("СПО", "mko_flashstrap.rom", QVariantList() << IMYA_VM))
+		LOG_AND_RETURN("Не удалось записать загрузчик в ЦБК", LOGIC_ERROR)
+	else
+		toProtocol("Загрузчик записан, отключение ВМ");
+
+	if (OTKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК после записи загрузчика", LOGIC_ERROR)
+	else
+		toProtocol("ВМ выключен, включение");
+
+	if (VKLYUCHIT_S_CBK_impl(QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ЦБК после записи загрузчика", LOGIC_ERROR)
+	else
+		toProtocol("ВМ включен, ожидание ответа загрузчика");
+
+	if (ZHDAT_SOOBSHHENIE_CBK_impl(0x3, "", 0x4, 110000) != SUCCESS)
+		LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR)
+	else
+		toProtocol("Получен ответ от загрузчика по МКО, начало записи");
+
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO_Restricted, &CBKModuleDevice::WriteTPPNoHold, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
+		LOG_AND_RETURN("Не удалось осуществить запись СПО по МКО", LOGIC_ERROR)
+	else
+		toProtocol("СПО по МКО записано, отключение ЦБК");
+
+	//if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_MKO, &CBKModuleDevice::CompareTPPFull, "СПО", IMYA, QVariantList() << IMYA_VM) != SUCCESS)
+	//	LOG_AND_RETURN("Несравнение образа ROM и записанных в ЦБК данных", LOGIC_ERROR)
+	//else
+	//	toProtocol("Записанное СПО совпадает с образом");
+
+	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК перед записью 7 сектора", LOGIC_ERROR)
+	else
+		toProtocol("Отключение ЦБК успешно, включение всех ВМ для записи 7 сектора");
+
+	if (VKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ЦБК для записи 7 сектора", LOGIC_ERROR)
+	else
+		toProtocol("Включение ЦБК успешно, начало дозаписи по ПКО");
+
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO_Restricted, &CBKModuleDevice::WriteTPP, "СПО", IMYA, AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось осуществить запись 7 сектора СПО по ПКО", LOGIC_ERROR)
+	else
+		toProtocol("СПО по МКО записано, отключение ЦБК");
+
+	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR)
+	else
+		toProtocol("Отключение ЦБК успешно, включение ЦБК");
+
+	if (VKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ЦБК после ввода СПО", LOGIC_ERROR)
+	else
+		toProtocol("Включение ЦБК успешно");
+
+
+	return SUCCESS;
+}
+
+int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpMethod operation, QString TIP, QString IMYA, QVariantList VM1)
+{
+	auto& CBK = getModuleReference<CBKModule>();
+	CBK.switchDevice("ТПО ВК");
+	auto CBKdev = (*CBK);
+	int imgtype = CBKdev->CheckImageType(GetAbsPath(IMYA));
+	if (imgtype & romInvalid)
+	{
+		toProtocol("Неверный образ ROM");
+		return ARGUMENT_ERROR;
+	}
+
+	if ((!TIP.compare("ОПО") && !(imgtype & romBOS)) ||
+		(!TIP.compare("СПО") && !(imgtype & romSPO)))
+	{
+		toProtocol("Образ ROM не соответствует указанному типу ("+TIP+")!");
+		return ARGUMENT_ERROR;
+	}
+
+	bool okFlag = true;
+	for (QVariantList::iterator it=VM1.begin(); (it!=VM1.end()) && okFlag; ++it)
+	{
+		int vmnumber = (*it).toString().right(1).toInt(); // should be in range [1..4]
+		switch (channel)
+		{
+		case CBKModuleDevice::romInterface_PKO:
+			okFlag &= (CBKdev->*operation)
+				((CBKdev->GetPkoRomInterface(vmnumber-1, false)).get(), IMYA);
+			break;
+		case CBKModuleDevice::romInterface_MKO:
+			okFlag &= (CBKdev->*operation)
+				(&MkoRomInterface(&(getModuleReference<OMNIBUSModule>())), IMYA);
+			break;
+		case CBKModuleDevice::romInterface_PKO_Restricted:
+			okFlag &= (CBKdev->*operation)
+				((CBKdev->GetPkoRomInterface(vmnumber-1, true)).get(), IMYA);
+			break;
+		case CBKModuleDevice::romInterface_MKO_Restricted:
+			okFlag &= (CBKdev->*operation)
+				(&RestrictedMkoRomInterface(&(getModuleReference<OMNIBUSModule>())), IMYA);
+			break;
+		default:
+			throw std::invalid_argument("Invalid channel type in OPERATE_SPO_CBK()!");
+		}
+	}
+
+	if (!okFlag)
+		return LOGIC_ERROR;
 	return SUCCESS;
 };
 
 int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
-    return OPERATE_SPO_CBK(&CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
+	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
 };
 
 int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
-    return OPERATE_SPO_CBK(&CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
+	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
 }
 
 int MApplication::STERET_CBK_impl(QString VM, int NOMER)
@@ -55,8 +153,8 @@ int MApplication::STERET_CBK_impl(QString VM, int NOMER)
 	if (!VM.startsWith("ВМ"))
 		throw std::exception("Неверное имя ВМ");
 	int vmnumber = VM.right(1).toInt(); // should be in range [1..4]
-	if ((*getModuleReference<CBKModule>())->EraseSector(vmnumber-1, NOMER) != 0)
-		return OTHER_ERROR;
+	auto cbk = (*getModuleReference<CBKModule>());
+	cbk->EraseSector(cbk->GetPkoRomInterface(vmnumber-1, false).get(), NOMER);
 	return SUCCESS;
 }
 

@@ -32,6 +32,7 @@ OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, 
 	if (errval < 0)
 		throw OMNI_AB_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме абонента (код ошибки 0x%X)") % cur_channel % cur_core % errval).str().c_str(),errval);
 }
+
 OMNI_Abonent::~OMNI_Abonent()
 {
 	//Trace T("OMNI_Abonent::~OMNI_Abonent");
