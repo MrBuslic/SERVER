@@ -4,7 +4,7 @@
 #include "mon_application.h"
 #include <fstream>
 
-MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::Instance())
+MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::Instance()), client_answered(false)
 {
 	this->QObject::setObjectName("Сервер монитора для OmniBusBox");
 	/*
@@ -17,17 +17,15 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 	*/
 	try
 	{
+		mko_monitor.add_client();
 		connect(&mko_monitor, SIGNAL(toLog(QString)),			this, SIGNAL(toLog(QString)));
 		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
-		connect(&mko_monitor, SIGNAL(gotSmthng(QVariantList)),	this, SLOT	(gotSmthngSlot(QVariantList)));
 		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
 		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));
+		connect(&mko_monitor, SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();
-			
-		connect(&alive_timer, SIGNAL(timeout()), this, SLOT(checkAlive()), Qt::DirectConnection);
-	  alive_timer.start(5000);
 	}
 	catch(std::exception& err)
 	{
@@ -40,11 +38,10 @@ void MonAppl::checkAlive()
 {
   int tmp = 0;
   emit keepClientAlive(tmp);
-  if (tmp == 0)
-  {
-    alive_timer.stop();
+  if ( (!client_answered) && (tmp!=0))
+	  client_answered = true;
+  if (client_answered && (tmp == 0))
     delete this;
-  }
 }
 
 void MonAppl::addOKsWatch(QVariantList oks)

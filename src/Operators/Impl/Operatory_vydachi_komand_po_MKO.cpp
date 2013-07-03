@@ -162,10 +162,14 @@ int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
 }
 
 
-int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1)
+int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1, int VREMYA)
 {
+	if (SK1.isEmpty())
+		throw std::exception("Переданная команда пуста");
+	if (VREMYA == 0)
+		VREMYA = 3000;//todo Убрать, когда Тема пофиксит значения по-умолчанию
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	tmp_handler.SendDir(SK1, SD1, 3000);
+	tmp_handler.SendDir(SK1, SD1, VREMYA);
 
 	return SUCCESS;
 }

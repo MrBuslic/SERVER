@@ -37,11 +37,12 @@ public:
 	~MonAppl()
 	{
 		//SMko_Monitor::Instance().end_thread();
+		SMko_Monitor::Instance().remove_client();
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(toLog(QString)), this, SIGNAL(toLog(QString)));
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(gotSmthng(QVariantList)),	this, SLOT	(gotSmthngSlot(QVariantList)));
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));		
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));	
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
 	}
 
 signals:
@@ -61,7 +62,7 @@ signals:
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
-	QTimer alive_timer;
+	bool client_answered;
 public slots:
 	void addOKsWatch(QVariantList oks);
 	void checkAlive();

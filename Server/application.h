@@ -399,10 +399,7 @@ public slots:
 	{
 		return true;
 	}
-	void keepAlive(int& code)
-	{
-	   code = 1;
-  }
+	void keepClientAlive(int& _code);
 	/**
 	 *	\brief Получение временной метки
 	 *
@@ -501,7 +498,7 @@ public slots:
 
 	int VKLYUCHIT_BECH(int KONF);
 
-	int VYDAT_DIR(QVariantList SK1, QVariantList SD1);
+	int VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA=3000);
 	int ZADAT_DANNYE(int A, int P_A, QVariantList SDN_);
 	///////////////
 	int USTANOVIT_OBMEN_MKO(int NOMER);

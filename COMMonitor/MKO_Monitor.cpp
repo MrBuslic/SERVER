@@ -3,8 +3,11 @@
 #include "Listeners/OKNPKListener.hpp"
 //#include "../crashlib/Trace.h"
 
+int Mko_Monitor::clients = 0;
+
 void Mko_Monitor::run()
 {
+	alive_cycles = 0;
 	//Trace T("Mko_Monitor::run");
 	//T << "start" << std::endl;
 	Counter counter;
@@ -93,14 +96,20 @@ void Mko_Monitor::end_thread()
 void Mko_Monitor::timer_timeout()
 {
 	//Trace T("Mko_Monitor::timer_timeout");
-
 	QVariantList tmp_list = timer_msg_list;
 	timer_msg_list.clear();
 
-	//T << QString("tmp_list_count %1").arg(tmp_list.count()).toStdString() << std::endl;
+	if (clients != 0)
+	{
+		alive_cycles++;
+		if ((alive_cycles % 100 ) == 0)
+			emit checkAliveSignal();
 
-	if(!tmp_list.isEmpty())
-		emit toLogList(tmp_list);
+		//T << QString("tmp_list_count %1").arg(tmp_list.count()).toStdString() << std::endl;
+
+		if(!tmp_list.isEmpty())
+			emit toLogList(tmp_list);
+	}
 }	
 
 void Mko_Monitor::addOKsWatchers(const QVariantList& oks)

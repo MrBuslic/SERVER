@@ -97,6 +97,14 @@ public:
 	void resetOKsWatchers();
 	void addTPOWatcher();
 	void resetTPOWatcher();
+	void add_client()
+	{
+		clients++;
+	}
+	void remove_client()
+	{
+		clients--;
+	}
 private:
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;
@@ -109,6 +117,8 @@ private:
 	void read_chan(CHANNELS chan);
 	///Число слов данных в одной строке при формировании сообщения серверу
 	static const int msgs_in_row = 4;
+	int alive_cycles;
+	static int clients;
 protected:
 	///Переопределение основной функции потока
 	void run();
@@ -125,6 +135,7 @@ signals:
 	void toLogList(QVariantList message_list);
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
+	void checkAliveSignal();
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
