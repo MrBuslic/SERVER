@@ -113,7 +113,7 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 	int wcval;
 	int rt;
 
-	//BTI1553_ValUnpackCWD(ks, &address, &rt, &subaddress, &wcval);
+	BTI1553_ValUnpackCWD(ks, &address, &rt, &subaddress, &wcval);
 
 	//T <<  QString("adress %1 subaddress %2 rt %3 wcval %4").arg(address).arg(subaddress).arg(rt).arg(wcval).toStdString() << std::endl;
 

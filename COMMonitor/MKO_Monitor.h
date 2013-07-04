@@ -7,6 +7,8 @@
 #include <boost/shared_ptr.hpp>
 #pragma warning (pop)
 
+#include "../crashlib/Trace.h"
+
 #include "omnibus.h"
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
