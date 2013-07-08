@@ -55,10 +55,12 @@ void MApplication::sendIbepState(bool show_msg)
 
 void MApplication::makeSignals(const IBEPINFO& info, bool show_msg)
 {
+	/*
 	emit changeIbepStatus("ИБЭП/I", QString("%1А").arg(info.I), show_msg);
 	emit changeIbepStatus("ИБЭП/P",  QString("%1Вт").arg(info.P), show_msg);
 	emit changeIbepStatus("ИБЭП/U",  QString("%1В").arg(info.U), show_msg);
 	emit changeIbepStatus("ИБЭП/Rmin", QString("%1Ом").arg(info.Rmin), show_msg);
 	emit changeIbepStatus("ИБЭП/Rplus",  QString("%1Ом").arg(info.Rplus), show_msg);
+	*/
 }
 
