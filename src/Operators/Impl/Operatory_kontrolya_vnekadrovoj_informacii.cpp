@@ -144,12 +144,34 @@ bool checkVariantsInts(const QVariant& v1, const int& v2)
 
 int MApplication::NOMER_OK_impl(QVariantList IMYA1, QVariantList& NOMER)
 {
-    return NOT_IMPLEMENTED;
+	for (auto it = IMYA1.begin(); it != IMYA1.end(); ++it)
+	{
+		try
+		{
+			NOMER.push_back(QVariant(OKController::getOKNumber(it->toString())));
+		}
+		catch (const std::exception& e)
+		{
+			LOG_AND_RETURN(e.what(), LOGIC_ERROR);
+		}
+	}
+	return SUCCESS;
 }
 
 int MApplication::IMYA_OK_impl(QVariantList NOMER1, QVariantList& IMYA)
 {
-    return NOT_IMPLEMENTED;
+	for (auto it = NOMER1.begin(); it != NOMER1.end(); ++it)
+	{
+		try
+		{
+			IMYA.push_back(QVariant(OKController::getOKName(it->toInt())));
+		}
+		catch (const std::exception& e)
+		{
+			LOG_AND_RETURN(e.what(), LOGIC_ERROR);
+		}
+	}
+	return SUCCESS;
 }
 
 int MApplication::CHTENIE_OK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+

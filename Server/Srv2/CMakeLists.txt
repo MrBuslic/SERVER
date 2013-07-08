@@ -14,20 +14,18 @@ target_link_libraries (comapp2 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
 											 cbk_pkodll.lib CBKFlash.lib unrbstd_32.lib rsnrpz.lib test1003.lib LKALib.lib)
 
-#set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS -DSECOND_SERVER)
-
 ADD_CUSTOM_COMMAND(TARGET comapp2
 									 POST_BUILD
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp2.exe /idl ${COMMON_BIN_DIR}\\comapp2.idl
 									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp2.idl /tlb ${COMMON_BIN_DIR}\\comapp2.tlb
 									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\comapp2.tlb -o 	${COMMON_BIN_DIR}\\comapp2 -n comapp2Lib
 									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe comapp2
-									 COMMAND  dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
+									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.tlb /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.h /Y)
 
-set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/EHa" )
+set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" )
 
 set_source_files_properties(../common.h ../common.cpp ../asn_server.h ../asn_server.cpp ../MBK07.h ../MBK07.cpp PROPERTIES GENERATED TRUE)
 
