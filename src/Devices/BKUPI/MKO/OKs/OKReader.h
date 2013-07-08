@@ -10,6 +10,8 @@
 #include <boost/tuple/tuple.hpp>
 #include <boost/format.hpp>
 
+#include <boost/bimap.hpp>
+
 class AB_BUSY : public std::exception
 {
 public:
@@ -44,6 +46,7 @@ typedef std::map<int/*номер*/, OKDesc> OKS;
 typedef std::map<int/*номер*/, int/*устройство*/> OK_Devs;
 typedef std::map<QString, int> DEV_NAMES;
 typedef QVector<const OKDesc *> OKS_TABLE;
+typedef boost::bimap<int, QString> OK_NAME_MAPPING;
 
 class OKController
 {
@@ -70,10 +73,32 @@ public:
 			throw std::exception(msg.toLocal8Bit());
 	}
 
+	static QString getOKName(int okNumber)
+	{
+		auto it = ok2name.left.find(okNumber);
+		if (it == ok2name.left.end())
+			throw std::exception(QString("Недействительный номер ОК %1").arg(okNumber).toLocal8Bit());
+		else if (it->second.startsWith("__"))
+			throw std::exception(QString("Для ОК с номером %1 имя не предусмотрено").arg(okNumber).toLocal8Bit());
+
+		return it->second;	
+	}
+
+
+	static int getOKNumber(const QString& name)
+	{
+		auto it = ok2name.right.find(name);
+		if (it == ok2name.right.end())
+			throw std::exception(QString("Имя %1 отсутствует в таблице ОК").arg(name).toLocal8Bit());
+
+		return it->second;
+	}
+
 	static OK_Devs ok_devs;
 	static DEV_NAMES dev_names;
 private:
 	static OKS oks;
+	static OK_NAME_MAPPING ok2name;
 };
 
 #endif
