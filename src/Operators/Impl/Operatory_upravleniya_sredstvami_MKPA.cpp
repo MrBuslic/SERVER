@@ -452,6 +452,17 @@ int MApplication::MKPA_AB_impl(int ADR, int NOM)//+
 	return SUCCESS;
 }
 
+int MApplication::MKPA_UDAL_AB_impl(int ADR, int NOM)//+
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	(*tmp_handler)->removeAbonent(CHANNELS(NOM), ADR);
+
+	toProtocol(QString("абонент на МКО%1 с адресом %2 удален").arg(NOM).arg(ADR));
+
+	return SUCCESS;
+}
+
 int MApplication::PODKLYUCHIT_NAGRUZKI_KU_impl(QString TIP)
 {
 	bool res = true;
