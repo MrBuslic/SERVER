@@ -232,7 +232,13 @@ bool OMNIBUS_INTERFACE::self_test()
 
 void OMNIBUS_INTERFACE::setAmplitude(unsigned short ampl, CHANNELS chan)
 {
-	BTI1553_ParamAmplitudeConfig(PARAMCFG1553_DEFAULT, ampl, chan, cur_core);
+	BTI1553_ChStop(chan, cur_core);
+	int errval = BTI1553_ParamAmplitudeConfig(PARAMCFG1553_DEFAULT, ampl, chan, cur_core);
+	if(errval)
+		throw OMNI_CORE_Error((boost::format("Ошибка изменения напряжения %i (%s).") 
+															% cur_core % BTICard_ErrDescStr(errval,hCard)).str().c_str(), errval);
+	BTI1553_ChStart(chan, cur_core);
+	
 }
 
 unsigned short OMNIBUS_INTERFACE::getAmplitude(CHANNELS chan)

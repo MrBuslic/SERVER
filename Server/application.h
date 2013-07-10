@@ -355,6 +355,11 @@ private:
 		else
 			return  ZAPIS_AB_NEP_impl(A, P_A, SD1);
 	}
+	int VYDAT_DIR(QVariantList SK1, QVariantList SD1)
+	{
+		return VYDAT_DIR(SK1, SD1, 3000);
+	}
+
 	///Формирование битсета для телеметрии ЦБК
 	tele_bitset form_list_for_tele()
 	{
@@ -498,7 +503,7 @@ public slots:
 
 	int VKLYUCHIT_BECH(int KONF);
 
-	int VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA=3000);
+	int VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA);
 	int ZADAT_DANNYE(int A, int P_A, QVariantList SDN_);
 	///////////////
 	int USTANOVIT_OBMEN_MKO(int NOMER);
