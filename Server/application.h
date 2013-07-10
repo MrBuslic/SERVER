@@ -376,11 +376,6 @@ private:
 	template<class T>
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 
-	int VYDAT_DIR(QVariantList SK1, QVariantList SD1)
-	{
-		return VYDAT_DIR(SK1, SD1, 3000);
-	}
-
 	AB_Imitator* get_ab_imitator(int MKO, int ADR)
 	{
 		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
