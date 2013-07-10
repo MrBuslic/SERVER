@@ -1,0 +1,77 @@
+#include "ab_imit.h"
+AB_Imitator::AB_Imitator(int _addr, CHANNELS _chan) : QThread(), imit_event(CreateEventA(0, false, false, "imit_ab_event")),
+										  imit_start(CreateEventA(0, false, false, "imit_ab_start")),
+										  on(false),
+										  addr(_addr),
+										  chan(_chan)
+{
+}
+
+void AB_Imitator::turn_on()
+{
+	on = true;
+	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
+	if (ab == NULL)
+		omni_handler->addAbonent(chan, addr, true);
+}
+
+void AB_Imitator::turn_off()
+{
+	on = false;
+	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
+	if (ab != NULL)
+		omni_handler->removeAbonent(chan, addr, true);
+}
+
+void AB_Imitator::start_program()
+{
+	SetEvent(imit_start);
+}
+
+void AB_Imitator::run()
+{
+	while(true)
+	{
+		WaitForSingleObject(imit_start, INFINITE);
+		ResetEvent(imit_start);
+		for (int i = 0; i < imit_data.count(); i++)
+		{
+			try
+			{
+				switch (imit_data[i].type)
+				{
+					case PAUSE: 
+						Sleep(imit_data[i].data[0].toInt());
+						break;
+					case DATA:
+						OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
+						int cnt = imit_data[i].data.count();
+						if(cnt > 32)
+							throw std::exception("Превышение числа СД");
+		
+						boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
+						for (int i = 0; i < cnt; i++)
+							words[i] = static_cast<unsigned short>(imit_data[i].data[i].toUInt());
+
+						abonent->send_data_async(imit_data[i].subaddr, cnt, words.get());
+						break;
+
+				};
+			}
+			catch(std::exception& err)
+			{
+				SSignalClass::Instance().toProtocol(err.what());
+			}
+		}
+	}
+}
+
+void AB_Imitator::add_data(Imit _imit_data)
+{
+	imit_data.push_back(_imit_data);
+}
+
+void AB_Imitator::clear_data()
+{
+	imit_data.clear();
+}

@@ -21,7 +21,7 @@ SET(SOURCES ../common.cpp ../asn_server.cpp ../MBK07.cpp)
 SET(HEADERS ../common.h ../asn_server.h ../MBK07.h)
 
 ADD_KPA_COMPONENTS(PUOP Interfaces Impl PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
-                   MBASE MDS MT8K4L MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit TEST_1003
+                   MBASE MDS MT8K4L MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit TEST_1003
 									 RFSW OKs LKA kpi_lib CRC NRPZ RRC101 RBStd serial_port Settings)
 
 #Реализованы в клиенте

@@ -85,6 +85,7 @@ enum ERROR_CODES
 #include "Test_1003.h"
 
 #include "tpo_imit.h"
+#include "ab_imit.h"
 
 #include "Settings.h"
 
@@ -374,6 +375,24 @@ private:
 	void ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg, bool check_name = false);
 	template<class T>
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
+
+	int VYDAT_DIR(QVariantList SK1, QVariantList SD1)
+	{
+		return VYDAT_DIR(SK1, SD1, 3000);
+	}
+
+	AB_Imitator* get_ab_imitator(int MKO, int ADR)
+	{
+		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
+		if (itr == ab_imitators[MKO].end())
+		{
+			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(MKO, CHANNELS(ADR)));
+			ab_imitators[MKO].insert(ADR, ab_imitator);
+			return ab_imitator.get();
+		}
+		return itr->get();
+	}
+
 public slots:
 	void SetNPKError(int code, QString err)
 	{
@@ -497,6 +516,7 @@ public slots:
 	int MKPA_KSH(int NOM);
 	int MKPA_OU(int NOM);
 	int MKPA_AB(int ADR, int NOM);
+	int MKPA_UDAL_AB(int ADR, int NOM);
 
 	//int VKL_BKUPI(QString SHINA, double MIN, double MAKS);
 	//int KONT_MOSHH(const QList<QVariant>& SHINN_ZNACHN_DN_);
@@ -732,6 +752,13 @@ public slots:
 	int ZADAT_PAUZA_IMIT_TPO(int PAUZA);
 	int ZADAT_PRERYV_IMIT_TPO();
 	int OCHISTIT_IMIT_TPO();
+	//////////////////// Операторы для имтатора абонента
+	int PODKLYUCHIT_IMIT_AB(int MKO, int ADR);
+	int OTKLYUCHIT_IMIT_AB(int MKO, int ADR);
+	int ZAPUSTIT_IMIT_AB(int MKO, int ADR);
+	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1);
+	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
+	int OCHISTIT_IMIT_AB(int MKO, int ADR);
 
 
 #ifdef SECOND_SERVER
@@ -802,6 +829,7 @@ private:
 	#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp"
 	#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
 	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
+	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
@@ -969,6 +997,9 @@ private:
 #endif
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
+	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
+	typedef QMap<int, AB_MAP> AB_FULL_MAP;
+	AB_FULL_MAP ab_imitators;
 };
 
 // Вывод сообщения в лог + возврат кода

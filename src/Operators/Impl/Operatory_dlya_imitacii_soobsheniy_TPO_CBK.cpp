@@ -65,4 +65,3 @@ int MApplication::OCHISTIT_IMIT_TPO_impl()
 	tpo_imitator->clear_data();
 	return SUCCESS;
 }
-

@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
 
+
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
@@ -23,7 +24,8 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp1.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.tlb /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp1.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp1.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.h /Y)
-set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/EHa" )
+
+set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" )
 
 set_source_files_properties(../common.h ../common.cpp ../asn_server.h ../asn_server.cpp ../MBK07.h ../MBK07.cpp PROPERTIES GENERATED TRUE)
 

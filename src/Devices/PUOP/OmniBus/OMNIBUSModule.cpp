@@ -561,20 +561,15 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 	tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
 	res[0] = directives["SEND_MKO"].first;
 	res[1] = tmp_cwd;
-	res[2] = (auto_bus ? mko_addresses[adr] : (**this)->getTargetChannel()) | ((**this)->reserve_chan << 1);
+	res[2] = (auto_bus ? mko_addresses[adr] : (**this)->getTargetChannel() ) | ((**this)->reserve_chan << 1);
 
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
 }
 
 int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[])
 {
-	int tmp_chan = (**this)->getTargetChannel();
-	if (auto_bus)
-	{
-		tmp_chan = mko_addresses[adr];
-	}
 	res[0] = cmd | (param   << 8);
-	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | (tmp_chan << 10) | ((**this)->reserve_chan << 11));
+	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | ((auto_bus ? mko_addresses[adr] : (**this)->getTargetChannel() ) << 10) | ((**this)->reserve_chan << 11));
 	res[2] = 0;
 	res[3] = 0;
 	res[4] = 0;
