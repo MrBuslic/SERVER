@@ -59,6 +59,7 @@ public:
 	void format_message(const char* msg, int err_code);
 	///Подключение измерительных линий для измерения сопротивления
 	void config_r();
+	void config_u();
 	///Подключение измерительных линий для измерения сопротивления изоляции
 	void config_r_is();
 	/**

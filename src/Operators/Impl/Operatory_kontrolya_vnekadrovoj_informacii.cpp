@@ -2461,7 +2461,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 {
 	bool res = true;
 	STD_VYX.clear();
-	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики");
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики ОНА");
 	ViReal64* tmp_data = mt8_handler->GetData();
 	for (int i = 0; i<6; ++i)
 	{
@@ -2474,6 +2474,79 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 		}
 	}
 	delete[] tmp_data;
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_TD_BSDK_impl(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX)
+{
+	bool res = true;
+	STD_VYX.clear();
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики БСДК");
+	ViReal64* tmp_data = mt8_handler->GetData();
+	for (int i = 0; i<3; ++i)
+	{
+		double tmp_res = tmp_data[i];
+		STD_VYX << tmp_res;
+		if ((STD_NIZH > tmp_res)||(tmp_res > STD_VERX))
+		{
+			toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(i).arg(tmp_res));
+			res = false;
+		}
+	}
+	delete[] tmp_data;
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX)
+{
+	bool res = true;
+	static QList<int> probes = QList<int>() << 137 << 138 << 139;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	NAPR_VYX.clear();
+	SOPR_VYX.clear();
+	(*is4_handler)->prepare_for_u();
+	(*vvk_handler)->config_u();
+	(*vvk_handler)->switch_chan_on(SUM, 140/*общий ТМ*/);
+	for (int i =0; i<probes.count(); i++)
+	{
+		(*vvk_handler)->switch_chan_on(EI, probes.at(i));
+		double tmp = (*is4_handler)->get_value();
+		NAPR_VYX << tmp;
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2 В").arg(probes.at(i)).arg(tmp));
+		if ((tmp < -NAPR_VERX )&&( tmp > NAPR_VERX))
+		{
+			toProtocol(QString("Напряжение не в пределах нормы (канал %1 %2 В)").arg(probes.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, probes.at(i));
+	}
+
+
+	(*is4_handler)->prepare_for_r(4);
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 140/*общий ТМ*/);
+
+
+	for (int i =0; i<probes.count(); i++)
+	{
+		(*vvk_handler)->switch_chan_on(EI, probes.at(i));
+		double tmp = (*is4_handler)->get_value();
+		NAPR_VYX << tmp;
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2 Ом").arg(probes.at(i)).arg(tmp));
+		if ((tmp < -NAPR_VERX )&&( tmp > NAPR_VERX))
+		{
+			toProtocol(QString("Сопротивление не в пределах нормы (канал %1 %2 Ом)").arg(probes.at(i)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, probes.at(i));
+	}
+
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, 140/*общий ТМ*/);
+
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 

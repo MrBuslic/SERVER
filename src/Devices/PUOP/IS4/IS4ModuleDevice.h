@@ -56,6 +56,7 @@ public:
 	*	\brief Подготовка к измерению сопротивления изоляции
 	*/
 	void prepare_for_r_is();
+	void prepare_for_u();
 	/**
 	*	\brief Останов выдачи напряжения
 	*/

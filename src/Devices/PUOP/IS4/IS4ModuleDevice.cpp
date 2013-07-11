@@ -119,6 +119,30 @@ void IS4ModuleDevice::prepare_for_r(int predel)
 		throw std::exception("занят после автоподстройки");
 }
 
+
+void IS4ModuleDevice::prepare_for_u()
+{
+	int err = unis4_SetTypeProcess(handler, IS4_MeasVoltDC);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
+	err = unis4_RangeMeas(handler, 2/*100 В*/);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
+	err = unis4_Aper(handler, 3/*200 мс*/);
+	if(err)
+		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
+
+	err = unis4_AutoClbrNull(handler, 0);
+	if(err)
+		format_message("модуль ИС4: Ошибка отключения автоподстройки 0x%X (%s)", err);
+
+	err = unis4_StartCalibr(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка запуска автоподстройки нуля 0x%X (%s)", err);
+	if(!wait_ready(50))
+		throw std::exception("занят после автоподстройки");
+}
+
 double IS4ModuleDevice::get_value()
 {
 	int err = unis4_StartConfig(handler);
