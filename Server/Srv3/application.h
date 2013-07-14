@@ -24,6 +24,23 @@ enum ERROR_CODES
 	DRIVER_ERROR,
 };
 
+class Translator : public QObject
+{
+	Q_OBJECT
+public:
+	Translator(QObject* parent = 0)
+	{};
+	static DWORD SendKPI(PMSG_PUOP kpi);
+	void emitRemoteCall(QString name, QVariantList args, int& res)
+	{
+		emit remoteCall(name, args, res);
+	}
+signals:
+	void remoteCall(QString name, QVariantList args, int& res);
+};
+
+typedef Loki::SingletonHolder<Translator, Loki::CreateUsingNew,Loki::NoDestroy> TranslatorMCA;
+
 
 
 class MApplication : public QObject, public QAxBindable
@@ -85,6 +102,7 @@ private:
 	double max_power;
 	bool npk_armed;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
+	void connectFunctions();
 public slots:
 	void sendIbepState(bool show_msg = false);
 	void SetNPKError(int code, QString err)
@@ -150,6 +168,7 @@ signals:
 	 */
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
+	void emitRemoteCall(QString name, QVariantList args, int& res);
 };
 
 // Вывод сообщения в лог + возврат кода

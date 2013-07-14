@@ -1,6 +1,22 @@
 #include "application.h"
 #include <qfile.h>
 
+
+DWORD Translator::SendKPI(PMSG_PUOP kpi)
+{
+	BYTE* kp = kpi->kpi.bKPI;
+	QString msg; 
+	for(int i = 0; i < 8; ++i)
+		msg += QString::number(kp[i], 16);
+
+
+	int res = SUCCESS;
+
+	TranslatorMCA::Instance().emitRemoteCall("ВЫДАТЬ_КПИ_ТЕХН", (QVariantList() << 1 << msg << 3), res);
+
+	return res;
+}
+
 MApplication::MApplication(QObject *parent): QObject(parent)
 {
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
@@ -19,6 +35,8 @@ MApplication::MApplication(QObject *parent): QObject(parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
+	connect(&TranslatorMCA::Instance(), SIGNAL(remoteCall(QString, QVariantList, int&)), this, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), Qt::DirectConnection);
+
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
 
@@ -56,5 +74,16 @@ void MApplication::sendIbepState(bool show_msg)
 void MApplication::makeSignals(const IBEPINFO& info, bool show_msg)
 {
 	emit changeIbepStatus("ИБЭП/I;ИБЭП/P;ИБЭП/U;ИБЭП/Rmin;ИБЭП/Rplus", QString("%1А;%2Вт;%3В;%4Ом;%5Ом").arg(info.I).arg(info.P).arg(info.U).arg(info.Rmin).arg(info.Rplus), show_msg);
+}
+
+void MApplication::connectFunctions()
+{
+	if(!MCA_LIB)
+		return;
+
+	typedef DWORD (_stdcall*assignHandler) (OPER, PtrToFunc);
+	assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
+	
+	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)Translator::SendKPI);
 }
 
