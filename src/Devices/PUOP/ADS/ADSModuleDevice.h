@@ -28,6 +28,36 @@ typedef boost::shared_array<BYTE> ADS_SHORT_FRAME;
 ///Вектор кадров для записи
 typedef QList<ADS_FRAME> ADS_VECT;
 
+enum MEAS_TYPE
+{
+	NO_IMPULSE,
+	IMPULSE,
+	KZ_PLUS,
+	KZ_MINUS
+};
+
+struct Meas
+{
+	Meas(MEAS_TYPE _meas_type, int _begin_ind, int _end_ind) : meas_type(_meas_type), begin_ind(_begin_ind), end_ind(_end_ind){}
+	MEAS_TYPE meas_type;
+	int begin_ind;
+	int end_ind;
+};
+
+typedef QList<Meas> PyroImpulses;
+
+struct PyroChannel
+{
+	PyroChannel() : no_impulse(0), impulse(0), kz_plus(0), kz_minus(0) {}
+	PyroImpulses pyro_impluses;
+	int no_impulse;
+	int impulse;
+	int kz_plus;
+	int kz_minus;
+};
+
+typedef QList<PyroChannel> PyroChannels;
+
 /*!
 * /class ADSReader
 * /brief Чтение АДС-128
@@ -116,6 +146,8 @@ public:
 	void get_data();
 	///Проверка соответствия измененных каналов эталону
 	bool check_data(INT_VECT chans);
+	void read_data_pyro();
+	bool check_data_pyro(INT_VECT chans);
 	///Немедленный опрос каналов
 	bool check_vect_imm(INT_VECT chans);
 	/**
@@ -166,6 +198,7 @@ private:
 	static const int max_buf_size = 256;
 	///Число слов в посылке
 	static const int word_count = 16;
+	static const int pyro_ads_start_chan = 14;
 	///Сумированные данные
 	ADS_SHORT_FRAME ads_data;
 	///Считанные данные
@@ -176,4 +209,5 @@ private:
 	QStringList err_list;
 	///НПК включено/выключено
 	bool NPKflag;
+	PyroChannels pyro_channels;
 };

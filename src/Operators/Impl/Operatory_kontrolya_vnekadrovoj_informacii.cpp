@@ -2474,7 +2474,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 		STD_VYX << tmp_res;
 		if ((STD_NIZH > tmp_res)||(tmp_res > STD_VERX))
 		{
-			toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(i).arg(tmp_res));
+			toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(i+1).arg(tmp_res));
 			res = false;
 		}
 	}
@@ -2494,10 +2494,42 @@ int MApplication::KONTROL_TD_BSDK_impl(double STD_NIZH, double STD_VERX, QVarian
 		STD_VYX << tmp_res;
 		if ((STD_NIZH > tmp_res)||(tmp_res > STD_VERX))
 		{
-			toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(i).arg(tmp_res));
+			toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(i+1).arg(tmp_res));
 			res = false;
 		}
 	}
+	delete[] tmp_data;
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_TD_UKP_impl(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX)
+{
+	bool res = true;
+	STD_VYX.clear();
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики УКП");
+	ViReal64* tmp_data = mt8_handler->GetData();
+	for (int i = 0; i<8; ++i)
+	{
+		double tmp_res = tmp_data[i];
+		STD_VYX << tmp_res;
+		if ((STD_NIZH > tmp_res)||(tmp_res > STD_VERX))
+		{
+			toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(i+1).arg(tmp_res));
+			res = false;
+		}
+	}
+
+	mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики БСДК");
+	tmp_data = mt8_handler->GetData();
+
+	double tmp_res = tmp_data[3];
+	STD_VYX << tmp_res;
+	if ((STD_NIZH > tmp_res)||(tmp_res > STD_VERX))
+	{
+		toProtocol(QString("Сопротивление термодатчика %1 не в пределах нормы (%2 Ом)").arg(9).arg(tmp_res));
+		res = false;
+	}
+
 	delete[] tmp_data;
 	return res ? SUCCESS : LOGIC_ERROR;
 }
@@ -2538,10 +2570,10 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 	{
 		(*vvk_handler)->switch_chan_on(EI, probes.at(i));
 		double tmp = (*is4_handler)->get_value();
-		NAPR_VYX << tmp;
+		SOPR_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 %2 Ом").arg(probes.at(i)).arg(tmp));
-		if ((tmp < -NAPR_VERX )&&( tmp > NAPR_VERX))
+		if ((tmp < 800 )&&( tmp > 1200))
 		{
 			toProtocol(QString("Сопротивление не в пределах нормы (канал %1 %2 Ом)").arg(probes.at(i)).arg(tmp));
 			res = false;
@@ -2567,7 +2599,7 @@ int MApplication::KONTROL_NAGREVATELEJ_impl(int SNAG_NIZH, int SNAG_VERX, QVaria
 		SNAG_VYX << tmp_res;
 		if ((SNAG_NIZH > tmp_res)||(tmp_res > SNAG_VERX))
 		{
-			toProtocol(QString("Сопротивление нагревателя %1 не в пределах нормы (%2 Ом)").arg(i).arg(tmp_res));
+			toProtocol(QString("Сопротивление нагревателя %1 не в пределах нормы (%2 Ом)").arg(i+1).arg(tmp_res));
 			res = false;
 		}
 	}

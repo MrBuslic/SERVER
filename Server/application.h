@@ -620,6 +620,7 @@ public slots:
 	int REZHIM_ZAPROS6(int N);
 	int KONTROL_TERMODATCHIKOV(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_TD_BSDK(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
+	int KONTROL_TD_UKP(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
 	
 

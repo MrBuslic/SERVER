@@ -175,6 +175,75 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 	return compare_flag;
 }
 
+bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
+{
+	return true;
+}
+
+void ADSModuleDevice::read_data_pyro()
+{
+	
+	pyro_channels.clear();
+	if (ads_vect.isEmpty())
+		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
+
+	for (int i=pyro_ads_start_chan; i<word_count; i++)
+		pyro_channels << PyroChannel();
+	/*
+	SErrorLog::Instance().writeln("////////////////////////////////////");
+	int mm = 0;
+	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
+	{
+		++mm;
+		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
+		for (int i=pyro_ads_start_chan; i<word_count; i++)
+		{
+			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
+			for (int j=0; j<8; j++)//размер DWORD / 2
+				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
+				{
+					data_changed = true;
+					ads_data[i] |= (1 << j);
+				}
+		}
+	}
+	SErrorLog::Instance().writeln("////////////////////////////////////");
+
+	return data_changed;
+
+	bool compare_flag = true;
+	err_list.clear();
+	for (int i=0; i<word_count; i++)
+	{
+		SErrorLog::Instance().writeln(QString::number(ads_data[i]));
+		for (int j=0; j<8; j++)//размер DWORD / 2
+		{
+			bool need_flag;
+			bool found_flag;
+			if (found_flag = ((ads_data[i] & (1<<j) ) != 0))
+				SErrorLog::Instance().writeln(QString("Есть сигнал в i=%1 j=%2.").arg(i).arg(j));
+			if (need_flag = (std::find(chans.begin(), chans.end(), 8*i+j+1)!= chans.end()))
+				SErrorLog::Instance().writeln(QString("Хотим сигнал в i=%1 j=%2.").arg(i).arg(j));
+
+			if (found_flag && (!need_flag))
+			{
+				err_list << QString("Есть лишний сигнал %1").arg(8*i+j+1);
+				compare_flag = false;
+			}
+
+			if (need_flag && (!found_flag))
+			{
+				err_list << QString("Отсутствует сигнал %1").arg(8*i+j+1);
+				compare_flag = false;
+			}
+
+		}
+	}
+	return compare_flag;
+	*/
+}
+
+
 ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL)
 {
 	init();
