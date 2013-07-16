@@ -1644,6 +1644,11 @@ int MApplication::RAZRESHIT_PRERYV_impl(QVariantList N1)
 {
 	bool res = SUCCESS;
 
+	if((N1.length() == 1) && (N1.at(0) == 1))
+		getModuleReference<OMNIBUSModule>().start_command_control();
+	else
+		getModuleReference<OMNIBUSModule>().stop_command_control();
+
 	std::bitset<16> mask = 2;//первое прерывание всегда нужно
 	for (int i = 0; i<N1.count(); i++)
 		mask.set(N1.at(i).toInt());

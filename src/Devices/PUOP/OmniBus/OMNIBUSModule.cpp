@@ -61,7 +61,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(ZAPROS0_SUC,       QTextCodec::codecForName("UTF-8")->toUnicode("Контроль запрос0 успешно завершен"))
 																				(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
-OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true), auto_bus(false)
+OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true), auto_bus(false), restr_counter(0)
 {
 	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;

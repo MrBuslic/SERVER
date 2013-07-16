@@ -154,6 +154,7 @@ private:
 	bool under_control;
 	bool auto_bus;
 	QMap<int, int> mko_addresses;
+	int restr_counter;
 public:
 	///Перечисление подадресов используемых для взаимодействия с ТТПО
 	enum PORTS
@@ -178,11 +179,16 @@ public:
 	}
 	void stop_command_control()
 	{
+		++restr_counter;
 		under_control = false;
 	}
 	void start_command_control()
 	{
-		under_control = true;
+		if(--restr_counter <= 0)
+			under_control = true;
+
+		if(restr_counter < 0)
+			restr_counter = 0;
 	}
 	/**
 	 * \brief Функция ожидания сообщений от ТТПО

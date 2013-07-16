@@ -272,6 +272,9 @@ int MApplication::PODKL_K_CVK_impl()
 		FreeLibrary(MCA_LIB);
 
 	MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
+	
+	connectFunctions();
+
 	QString addr = "";
 	int port = 0;
 
