@@ -30,13 +30,8 @@ class Translator : public QObject
 public:
 	Translator(QObject* parent = 0)
 	{};
-	static DWORD SendKPI(PMSG_PUOP kpi);
-	void emitRemoteCall(QString name, QVariantList args, int& res)
-	{
-		emit remoteCall(name, args, res);
-	}
 signals:
-	void remoteCall(QString name, QVariantList args, int& res);
+	void remoteCall(QString name, QVariantList args);
 };
 
 typedef Loki::SingletonHolder<Translator, Loki::CreateUsingNew,Loki::NoDestroy> TranslatorMCA;
@@ -86,14 +81,16 @@ public:
 	{
 		return ibep_rplus;
 	}
+	static HMODULE MCA_LIB;
+	static DWORD SendKPI(PMSG_PUOP kpi);
 private:
+	int func_res;
 	double ibep_p;
 	double ibep_u;
 	double ibep_i;
 	int ibep_rmin;
 	int ibep_rplus;
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
-	HMODULE MCA_LIB;
 	QThread mca_thread;
 	QString mca_dll_path;
 	QString settings_fname;
@@ -105,6 +102,7 @@ private:
 	void connectFunctions();
 public slots:
 	void sendIbepState(bool show_msg = false);
+	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
 	{
 		NPK = code;
@@ -150,6 +148,10 @@ public slots:
 	int OTKL_CVK();
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
 	int SNYAT_NPK_MOSHH();
+	void remoteCall(QString name, QVariantList args)
+	{
+		emit emitRemoteCall(name, args);
+	}
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -168,7 +170,7 @@ signals:
 	 */
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
-	void emitRemoteCall(QString name, QVariantList args, int& res);
+	void emitRemoteCall(QString name, QVariantList args);
 };
 
 // Вывод сообщения в лог + возврат кода

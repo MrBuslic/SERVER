@@ -1,27 +1,13 @@
 #include "application.h"
 #include <qfile.h>
 
-
-DWORD Translator::SendKPI(PMSG_PUOP kpi)
-{
-	BYTE* kp = kpi->kpi.bKPI;
-	QString msg; 
-	for(int i = 0; i < 8; ++i)
-		msg += QString::number(kp[i], 16);
-
-
-	int res = SUCCESS;
-
-	TranslatorMCA::Instance().emitRemoteCall("ВЫДАТЬ_КПИ_ТЕХН", (QVariantList() << 1 << msg << 3), res);
-
-	return res;
-}
+HMODULE MApplication::MCA_LIB = NULL;
 
 MApplication::MApplication(QObject *parent): QObject(parent)
 {
-	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
+	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
 	settings_fname= QCoreApplication::applicationDirPath() + "/cvk_settings.txt";
 	npk_armed = false;	
 	if(!QFile::exists(settings_fname))
@@ -35,7 +21,7 @@ MApplication::MApplication(QObject *parent): QObject(parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	connect(&TranslatorMCA::Instance(), SIGNAL(remoteCall(QString, QVariantList, int&)), this, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), Qt::DirectConnection);
+	connect(&TranslatorMCA::Instance(), SIGNAL(remoteCall(QString, QVariantList)), this, SLOT(remoteCall(QString, QVariantList)), Qt::DirectConnection);
 
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
@@ -84,6 +70,18 @@ void MApplication::connectFunctions()
 	typedef DWORD (_stdcall*assignHandler) (OPER, PtrToFunc);
 	assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
 	
-	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)Translator::SendKPI);
+	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)MApplication::SendKPI);
 }
 
+DWORD MApplication::SendKPI(PMSG_PUOP kpi)
+{
+	DWORD* kp = kpi->kpi.dwKPI;
+	QMetaObject::invokeMethod(&TranslatorMCA::Instance(), "remoteCall" , Qt::DirectConnection, Q_ARG(QString, "ВЫДАТЬ_КПИ"), Q_ARG(QVariantList, QVariantList() << int(kp[0]) << int(kp[1]) << int(kp[2]) << int(kp[3])));
+	return 0;
+}
+void MApplication::kpiRes(int res)
+{
+	typedef DWORD (_stdcall*finSendKPI)(BYTE);
+	finSendKPI fin_send_kpi = (finSendKPI)GetProcAddress(MCA_LIB, "FinSendKPI");
+	fin_send_kpi(res);
+}
