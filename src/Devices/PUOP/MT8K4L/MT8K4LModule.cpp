@@ -15,7 +15,6 @@ extern "C"
 MT8K4LModule::MT8K4LModule()
 {
 	RenewDevices();
-	add_dep("Термодатчики ОНА");
 	add_dep("Термодатчики БСДК");
 	add_dep("Термодатчики УКП");
 }
