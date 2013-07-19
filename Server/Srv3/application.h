@@ -18,7 +18,7 @@ enum ERROR_CODES
 {
 	SUCCESS = 0,
 	OTHER_ERROR,
-	NOTEMENTED,
+	NOT_IMPLEMENTED,
 	LOGIC_ERROR,
 	ARGUMENT_ERROR,
 	DRIVER_ERROR,
@@ -147,6 +147,15 @@ public slots:
 	int PODKL_K_CVK();
 	int OTKL_CVK();
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+
+	int PODKLYUCHIT_MPSH(int KR, int MKO);
+	int OTKLYUCHIT_MPSH();
+	int PODKLYUCHIT_MPR(int KR, int MKO);
+	int OTKLYUCHIT_MPR();
+	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS);
+	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, QVariantList KPI1);
+	int REZHIM_PRIEMA_MCA(int REZHIM);
+
 	int SNYAT_NPK_MOSHH();
 	void remoteCall(QString name, QVariantList args)
 	{

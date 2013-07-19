@@ -336,3 +336,14 @@ int MApplication::SNYAT_NPK_MOSHH_impl()
 		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
 	return SUCCESS;
 }
+
+
+
+int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO){return NOT_IMPLEMENTED;}
+int MApplication::OTKLYUCHIT_MPSH_impl(){return NOT_IMPLEMENTED;}
+int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO){return NOT_IMPLEMENTED;}
+int MApplication::OTKLYUCHIT_MPR_impl(){return NOT_IMPLEMENTED;}
+int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS){return NOT_IMPLEMENTED;}
+int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, QVariantList KPI1){return NOT_IMPLEMENTED;}
+int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM){return NOT_IMPLEMENTED;}
+
