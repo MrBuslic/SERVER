@@ -68,7 +68,7 @@ void MApplication::connectFunctions()
 		return;
 
 	typedef DWORD (_stdcall*assignHandler) (OPER, PtrToFunc);
-	assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
+	static assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
 	
 	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)MApplication::SendKPI);
 }
