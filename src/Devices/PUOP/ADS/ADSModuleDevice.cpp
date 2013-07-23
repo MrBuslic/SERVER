@@ -177,40 +177,8 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 
 bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 {
-	return true;
-}
-
-void ADSModuleDevice::read_data_pyro()
-{
-	
-	pyro_channels.clear();
-	if (ads_vect.isEmpty())
-		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
-
-	for (int i=pyro_ads_start_chan; i<word_count; i++)
-		pyro_channels << PyroChannel();
 	/*
-	SErrorLog::Instance().writeln("////////////////////////////////////");
-	int mm = 0;
-	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
-	{
-		++mm;
-		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
-		for (int i=pyro_ads_start_chan; i<word_count; i++)
-		{
-			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
-			for (int j=0; j<8; j++)//размер DWORD / 2
-				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
-				{
-					data_changed = true;
-					ads_data[i] |= (1 << j);
-				}
-		}
-	}
-	SErrorLog::Instance().writeln("////////////////////////////////////");
-
-	return data_changed;
-
+	
 	bool compare_flag = true;
 	err_list.clear();
 	for (int i=0; i<word_count; i++)
@@ -240,7 +208,70 @@ void ADSModuleDevice::read_data_pyro()
 		}
 	}
 	return compare_flag;
-	*/
+*/
+	return true;
+}
+
+void ADSModuleDevice::read_data_pyro()
+{
+	
+	pyro_channels.clear();
+	if (ads_vect.isEmpty())
+		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
+
+	for (int i=0; i<( (word_count-pyro_ads_start_chan) * 8); i++)
+		pyro_channels << PyroChannel();
+
+	SErrorLog::Instance().writeln("////////////////////////////////////");
+	int mm = 0;
+	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
+	{
+		++mm;
+		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
+		for (int i=pyro_ads_start_chan; i<word_count; i++)
+		{
+			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
+			for (int j=0; j<8; j++)//размер DWORD / 2
+			{
+				PyroChannel& tmp_channel = pyro_channels[ (i-pyro_ads_start_chan)*8 + j];
+
+				int tmp_data;
+				if (!equal((*itr)[i], j) )
+					tmp_data = BETWEEN;
+				else
+					tmp_data = ( (*itr)[i] & (3 << (2*j)) ) >> (2*j);
+
+				if (tmp_channel.pyro_impluses.isEmpty())
+				{
+					tmp_channel.pyro_impluses << Meas(MEAS_TYPE(tmp_data), mm, -1);
+					count_impulse(tmp_channel, MEAS_TYPE(tmp_data));
+				}
+				else
+				{
+					Meas& tmp_meas = tmp_channel.pyro_impluses.last();
+					if (tmp_meas.meas_type != tmp_data)
+					{
+						tmp_meas.end_ind = mm;
+						tmp_channel.pyro_impluses << Meas(MEAS_TYPE(tmp_data), mm, -1);
+						count_impulse(tmp_channel, MEAS_TYPE(tmp_data));
+					}
+				}
+			}
+		}
+	}
+	SErrorLog::Instance().writeln("////////////////////////////////////");
+
+}
+
+
+void ADSModuleDevice::count_impulse(PyroChannel& _channel, MEAS_TYPE _tmp_data)
+{
+	switch(_tmp_data)
+	{
+		case BELOW: _channel.below_impulse++;
+		case ABOVE: _channel.above_impulse++;
+		case BETWEEN: _channel.between_impulse++;
+	};
 }
 
 

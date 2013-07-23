@@ -30,14 +30,15 @@ typedef QList<ADS_FRAME> ADS_VECT;
 
 enum MEAS_TYPE
 {
-	NO_IMPULSE,
-	IMPULSE,
-	KZ_PLUS,
-	KZ_MINUS
+	BELOW = 0,
+	BETWEEN = 1,
+	ABOVE = 3,
+	STUB = 4
 };
 
 struct Meas
 {
+	Meas() : meas_type(STUB), begin_ind(-1), end_ind(-1) {}
 	Meas(MEAS_TYPE _meas_type, int _begin_ind, int _end_ind) : meas_type(_meas_type), begin_ind(_begin_ind), end_ind(_end_ind){}
 	MEAS_TYPE meas_type;
 	int begin_ind;
@@ -48,12 +49,11 @@ typedef QList<Meas> PyroImpulses;
 
 struct PyroChannel
 {
-	PyroChannel() : no_impulse(0), impulse(0), kz_plus(0), kz_minus(0) {}
+	PyroChannel() : below_impulse(0), between_impulse(0), above_impulse(0) {}
 	PyroImpulses pyro_impluses;
-	int no_impulse;
-	int impulse;
-	int kz_plus;
-	int kz_minus;
+	int below_impulse;
+	int between_impulse;
+	int above_impulse;
 };
 
 typedef QList<PyroChannel> PyroChannels;
@@ -188,6 +188,7 @@ private:
 	*	\return true, если данные для выбранного канала совпадают, иначе - false
 	*/
 	bool equal(WORD chan1, WORD chan2, int i);
+	void count_impulse(PyroChannel& _channel, MEAS_TYPE _tmp_data);
 	///Флаг срабатывания таймера
 	bool time_ended;
 	///Статус последней операции с устройством
