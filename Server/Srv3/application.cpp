@@ -68,7 +68,7 @@ void MApplication::connectFunctions()
 		return;
 
 	typedef DWORD (_stdcall*assignHandler) (OPER, PtrToFunc);
-	static assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
+	assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
 	
 	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)MApplication::SendKPI);
 }
@@ -76,7 +76,12 @@ void MApplication::connectFunctions()
 DWORD MApplication::SendKPI(PMSG_PUOP kpi)
 {
 	DWORD* kp = kpi->kpi.dwKPI;
-	QMetaObject::invokeMethod(&TranslatorMCA::Instance(), "remoteCall" , Qt::DirectConnection, Q_ARG(QString, "ВЫДАТЬ_КПИ"), Q_ARG(QVariantList, QVariantList() << int(kp[0]) << int(kp[1]) << int(kp[2]) << int(kp[3])));
+	QMetaObject::invokeMethod(&TranslatorMCA::Instance(), "remoteCall" , Qt::DirectConnection, 
+								Q_ARG(QString, "ВЫДАТЬ_КПИ"), Q_ARG(QVariantList, 
+								QVariantList()	<< swapInt(int(kp[0])) 
+												<< swapInt(int(kp[1])) 
+												<< swapInt(int(kp[2])) 
+												<< swapInt(int(kp[3]))));
 	return 0;
 }
 void MApplication::kpiRes(int res)
@@ -84,4 +89,10 @@ void MApplication::kpiRes(int res)
 	typedef DWORD (_stdcall*finSendKPI)(BYTE);
 	finSendKPI fin_send_kpi = (finSendKPI)GetProcAddress(MCA_LIB, "FinSendKPI");
 	fin_send_kpi(res);
+}
+
+int MApplication::swapInt(int a)
+{
+	//std::swap(((short*)&a)[0],((short*)&a)[1]);
+	return a;
 }

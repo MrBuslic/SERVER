@@ -11,7 +11,7 @@ int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 		return res;
 	}
 	typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
-	static getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+	getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPSTATE state;
 	if(get_ibep_st != NULL)
 	{
@@ -45,7 +45,7 @@ int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 	}
 	QVariantMap vmap;
 	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
-	static getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPINFO  info;
 	if(get_ibep_inf != NULL)
 	{
@@ -83,7 +83,7 @@ int MApplication::PODKL_K_IBEP_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*conIBep)();
-	static conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
+	conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
 	if(con_ibep != NULL)
 	{
 		res = con_ibep();
@@ -108,7 +108,7 @@ int MApplication::OTKL_IBEP_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*discIbep)();
-	static discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
+	discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
 	if(disc_ibep != NULL)
 	{
 		res = disc_ibep();
@@ -130,7 +130,7 @@ int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
 		return res;
 	}
 	typedef DWORD (_stdcall*setU)(float);
-	static setU set_u = (setU)GetProcAddress(MCA_LIB, "SetU");
+	setU set_u = (setU)GetProcAddress(MCA_LIB, "SetU");
 	if(set_u != NULL)
 	{
 		res = set_u(NAPR);
@@ -151,7 +151,7 @@ int MApplication::PODKL_KOMMUT_BS_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*setCombs)();
-	static setCombs setComBS = (setCombs)GetProcAddress(MCA_LIB, "SetCommBS");
+	setCombs setComBS = (setCombs)GetProcAddress(MCA_LIB, "SetCommBS");
 	if(setComBS != NULL)
 		res = setComBS();
 	else
@@ -168,7 +168,7 @@ int MApplication::OTKL_KOMMUT_BS_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*resetCom)();
-	static resetCom reset_com_bs = (resetCom)GetProcAddress(MCA_LIB, "ResetCommBS");
+	resetCom reset_com_bs = (resetCom)GetProcAddress(MCA_LIB, "ResetCommBS");
 	if(reset_com_bs != NULL)
 		res = reset_com_bs();
 	else
@@ -185,7 +185,7 @@ int MApplication::PODKL_NEKOMMUT_BS_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*setNoCom)();
-	static setNoCom setNoComNs = (setNoCom)GetProcAddress(MCA_LIB, "SetNoCommNS");
+	setNoCom setNoComNs = (setNoCom)GetProcAddress(MCA_LIB, "SetNoCommNS");
 	if(setNoComNs != NULL)
 		res = setNoComNs();
 	else
@@ -203,7 +203,7 @@ int MApplication::OTKL_NEKOMMUT_BS_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*resetNoCom)();
-	static resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(MCA_LIB, "ResetNoCommBS");
+	resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(MCA_LIB, "ResetNoCommBS");
 	if(reset_no_com_bs != NULL)
 		res = reset_no_com_bs();
 	else
@@ -221,7 +221,7 @@ int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
 		return res;
 	}
 	typedef DWORD (_stdcall*setCntrITime)(DWORD);
-	static setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(MCA_LIB, "SetTimeCntrIut");
+	setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(MCA_LIB, "SetTimeCntrIut");
 	if(set_cntr_i_time != NULL)
 		res = set_cntr_i_time(VREMYA);
 	else
@@ -239,7 +239,7 @@ int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*setCntrI)();
-	static setCntrI set_cntr_i = (setCntrI)GetProcAddress(MCA_LIB, "SetCntrIut");
+	setCntrI set_cntr_i = (setCntrI)GetProcAddress(MCA_LIB, "SetCntrIut");
 	if(set_cntr_i != NULL)
 		res = set_cntr_i();
 	else
@@ -257,7 +257,7 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 		return res;
 	}
 	typedef DWORD (_stdcall*resetCntrI)();
-	static resetCntrI reset_cntr_i = (resetCntrI)GetProcAddress(MCA_LIB, "ResetCntrIut");
+	resetCntrI reset_cntr_i = (resetCntrI)GetProcAddress(MCA_LIB, "ResetCntrIut");
 	if(reset_cntr_i != NULL)
 		res = reset_cntr_i();
 	else
@@ -294,7 +294,7 @@ int MApplication::PODKL_K_CVK_impl()
 	}
 	int res = LOGIC_ERROR;
 	typedef DWORD (__stdcall*MCAConnect)(char*, WORD);
-	static MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
+	MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
 	if(mca_connect != NULL)
 		res = mca_connect(addr.toLocal8Bit().data(), unsigned int(port));
 	else
@@ -310,7 +310,7 @@ int MApplication::OTKL_CVK_impl()
 		return res;
 
 	typedef DWORD (__stdcall*MCADisconnect)();
-	static MCADisconnect mca_disconnect = (MCADisconnect)GetProcAddress(MCA_LIB, "Disconnect");
+	MCADisconnect mca_disconnect = (MCADisconnect)GetProcAddress(MCA_LIB, "Disconnect");
 	if(mca_disconnect != NULL)
 		res = mca_disconnect();
 	else

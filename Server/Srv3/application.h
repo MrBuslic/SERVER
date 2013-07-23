@@ -84,6 +84,7 @@ public:
 	static HMODULE MCA_LIB;
 	static DWORD SendKPI(PMSG_PUOP kpi);
 private:
+	static int swapInt(int a);
 	int func_res;
 	double ibep_p;
 	double ibep_u;
