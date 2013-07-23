@@ -212,6 +212,12 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 	return true;
 }
 
+bool ADSModuleDevice::check_shortcuts()
+{
+
+	return true;
+}
+
 void ADSModuleDevice::read_data_pyro()
 {
 	
@@ -219,7 +225,7 @@ void ADSModuleDevice::read_data_pyro()
 	if (ads_vect.isEmpty())
 		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
 
-	for (int i=0; i<( (word_count-pyro_ads_start_chan) * 8); i++)
+	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
 		pyro_channels << PyroChannel();
 
 	SErrorLog::Instance().writeln("////////////////////////////////////");
@@ -228,12 +234,12 @@ void ADSModuleDevice::read_data_pyro()
 	{
 		++mm;
 		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
-		for (int i=pyro_ads_start_chan; i<word_count; i++)
+		for (int i=pyro_ads_start_group; i<word_count; i++)
 		{
 			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
 			for (int j=0; j<8; j++)//размер DWORD / 2
 			{
-				PyroChannel& tmp_channel = pyro_channels[ (i-pyro_ads_start_chan)*8 + j];
+				PyroChannel& tmp_channel = pyro_channels[ (i-pyro_ads_start_group)*8 + j];
 
 				int tmp_data;
 				if (!equal((*itr)[i], j) )

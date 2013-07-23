@@ -120,7 +120,7 @@ public:
 	virtual ~BaseReciever(){}
 
 	///Функция расчета контрольной суммы принятых данных
-	unsigned short data_crc() const
+	unsigned short data_crc(int _byte_count) const
 	{
 		const QVariantList& data = get_data();
 		boost::scoped_array<unsigned short> tmp_words(new unsigned short[data.count()]);
@@ -128,7 +128,7 @@ public:
 		for (int i=0; i<data.count(); i++)
 			tmp_words[i] = data[i].toUInt();
 		
-		return CalcCrc16(tmp_words.get(), 2*data.count());
+		return CalcCrc16(tmp_words.get(), _byte_count);
 	}
 };
 
@@ -189,7 +189,10 @@ public:
 		if (success_results.find(words[0]) != success_results.end())
 		{
 			if(word_count == 3)
+			{
 				crc = words[2];
+				byte_count = words[1];
+			}
 			success = true;
 		}
 		error   = words[0];
@@ -227,8 +230,8 @@ public:
 		if((error & 0x8000) != 0)
 			throw std::exception(msgs[error].toLocal8Bit());
 
-		if(crc >=0 && crc != get_Reciever()->data_crc())
-			throw std::exception((boost::format("Несравнение контрольных сумм: ожидалось %i принято %i") % crc % get_Reciever()->data_crc()).str().c_str());
+		if(crc >=0 && crc != get_Reciever()->data_crc(byte_count))
+			throw std::exception((boost::format("Несравнение контрольных сумм: ожидалось %i принято %i") % crc % get_Reciever()->data_crc(byte_count)).str().c_str());
 
 		if(success)
 		{
@@ -305,6 +308,7 @@ private:
 	///Список ожидаемых кодов завершения
 	VER_SUCCESS success_results;
 	int crc;
+	int byte_count;
 };
 
 #endif
