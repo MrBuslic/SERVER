@@ -177,45 +177,56 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 
 bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 {
-	/*
-	
-	bool compare_flag = true;
-	err_list.clear();
-	for (int i=0; i<word_count; i++)
+	bool res = true;
+
+	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
 	{
-		SErrorLog::Instance().writeln(QString::number(ads_data[i]));
-		for (int j=0; j<8; j++)//размер DWORD / 2
+		if (std::find(chans.begin(), chans.end(), i+pyro_ads_start_chan+1)!= chans.end())
 		{
-			bool need_flag;
-			bool found_flag;
-			if (found_flag = ((ads_data[i] & (1<<j) ) != 0))
-				SErrorLog::Instance().writeln(QString("Есть сигнал в i=%1 j=%2.").arg(i).arg(j));
-			if (need_flag = (std::find(chans.begin(), chans.end(), 8*i+j+1)!= chans.end()))
-				SErrorLog::Instance().writeln(QString("Хотим сигнал в i=%1 j=%2.").arg(i).arg(j));
-
-			if (found_flag && (!need_flag))
+			//найдено
+			if ( (pyro_channels[i].below_impulse == 1) && (pyro_channels[i].above_impulse == 2) )
 			{
-				err_list << QString("Есть лишний сигнал %1").arg(8*i+j+1);
-				compare_flag = false;
+				for(int j = 0; j < pyro_channels[i].pyro_impluses.count(); j++)
+					if (pyro_channels[i].pyro_impluses[j].meas_type == BETWEEN)
+					{
+						int tmp_len = pyro_channels[i].pyro_impluses[j].end_ind - pyro_channels[i].pyro_impluses[j].begin_ind;
+						if ( (tmp_len < 2) || (tmp_len > 20) )
+						{
+							res = false;
+							err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+pyro_ads_start_chan+1).arg(tmp_len);
+						}
+						break;
+					}
 			}
-
-			if (need_flag && (!found_flag))
-			{
-				err_list << QString("Отсутствует сигнал %1").arg(8*i+j+1);
-				compare_flag = false;
-			}
+			else
+				err_list << QString("Все плохо на канале %1").arg(i+pyro_ads_start_chan+1);
+		}
+		else
+		{
 
 		}
+
 	}
-	return compare_flag;
-*/
-	return true;
+	return res;
 }
 
 bool ADSModuleDevice::check_shortcuts()
 {
-
-	return true;
+	bool res = true;
+	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
+	{
+		if (pyro_channels[i].below_impulse != 0)
+		{
+			err_list << QString("КЗ на 0 на канале %1").arg(i+pyro_ads_start_chan+1);
+			res = false;
+		}
+		if (pyro_channels[i].above_impulse != 0)
+		{
+			err_list << QString("КЗ на 27 на канале %1").arg(i+pyro_ads_start_chan+1);
+			res = false;
+		}
+	}
+	return res;
 }
 
 void ADSModuleDevice::read_data_pyro()
