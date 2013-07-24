@@ -184,19 +184,14 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 		if (std::find(chans.begin(), chans.end(), i+pyro_ads_start_chan+1)!= chans.end())
 		{
 			//найдено
-			if ( (pyro_channels[i].below_impulse == 1) && (pyro_channels[i].above_impulse == 2) )
+			if ( (pyro_channels[i].pyro_impulses[BELOW].count() == 1) && (pyro_channels[i].pyro_impulses[ABOVE].count() == 2) )
 			{
-				for(int j = 0; j < pyro_channels[i].pyro_impluses.count(); j++)
-					if (pyro_channels[i].pyro_impluses[j].meas_type == BETWEEN)
-					{
-						int tmp_len = pyro_channels[i].pyro_impluses[j].end_ind - pyro_channels[i].pyro_impluses[j].begin_ind;
-						if ( (tmp_len < 2) || (tmp_len > 20) )
-						{
-							res = false;
-							err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+pyro_ads_start_chan+1).arg(tmp_len);
-						}
-						break;
-					}
+				int tmp_len = pyro_channels[i].pyro_impulses[BELOW][0].end_ind - pyro_channels[i].pyro_impulses[BELOW][0].begin_ind;
+				if ( (tmp_len < 2) || (tmp_len > 20) )
+				{
+					res = false;
+					err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+pyro_ads_start_chan+1).arg(tmp_len);
+				}
 			}
 			else
 				err_list << QString("Все плохо на канале %1").arg(i+pyro_ads_start_chan+1);
@@ -215,12 +210,12 @@ bool ADSModuleDevice::check_shortcuts()
 	bool res = true;
 	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
 	{
-		if (pyro_channels[i].below_impulse != 0)
+		if (pyro_channels[i].pyro_impulses[BELOW].count() != 0)
 		{
 			err_list << QString("КЗ на 0 на канале %1").arg(i+pyro_ads_start_chan+1);
 			res = false;
 		}
-		if (pyro_channels[i].above_impulse != 0)
+		if (pyro_channels[i].pyro_impulses[ABOVE].count() != 0)
 		{
 			err_list << QString("КЗ на 27 на канале %1").arg(i+pyro_ads_start_chan+1);
 			res = false;
@@ -258,19 +253,18 @@ void ADSModuleDevice::read_data_pyro()
 				else
 					tmp_data = ( (*itr)[i] & (3 << (2*j)) ) >> (2*j);
 
-				if (tmp_channel.pyro_impluses.isEmpty())
+				if (tmp_channel.cur_state == STUB)
 				{
-					tmp_channel.pyro_impluses << Meas(MEAS_TYPE(tmp_data), mm, -1);
-					count_impulse(tmp_channel, MEAS_TYPE(tmp_data));
+					tmp_channel.cur_state = MEAS_TYPE(tmp_data);
+					tmp_channel.pyro_impulses[tmp_channel.cur_state] << Meas(mm, -1);
 				}
 				else
 				{
-					Meas& tmp_meas = tmp_channel.pyro_impluses.last();
-					if (tmp_meas.meas_type != tmp_data)
+					if (tmp_channel.cur_state != tmp_data)
 					{
-						tmp_meas.end_ind = mm;
-						tmp_channel.pyro_impluses << Meas(MEAS_TYPE(tmp_data), mm, -1);
-						count_impulse(tmp_channel, MEAS_TYPE(tmp_data));
+						tmp_channel.pyro_impulses[tmp_channel.cur_state].last().end_ind = mm;
+						tmp_channel.cur_state = MEAS_TYPE(tmp_data);
+						tmp_channel.pyro_impulses[tmp_channel.cur_state] << Meas(mm, -1);
 					}
 				}
 			}
@@ -278,17 +272,6 @@ void ADSModuleDevice::read_data_pyro()
 	}
 	SErrorLog::Instance().writeln("////////////////////////////////////");
 
-}
-
-
-void ADSModuleDevice::count_impulse(PyroChannel& _channel, MEAS_TYPE _tmp_data)
-{
-	switch(_tmp_data)
-	{
-		case BELOW: _channel.below_impulse++;
-		case ABOVE: _channel.above_impulse++;
-		case BETWEEN: _channel.between_impulse++;
-	};
 }
 
 
