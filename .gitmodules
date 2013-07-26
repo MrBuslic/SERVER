@@ -1,9 +1,9 @@
 [submodule "Stubs"]
 	path = Stubs
-	url = git@10.44.4.1:mkpa/devicestubs.git
+	url = git@ubuntson:mkpa/devicestubs.git
 [submodule "CBK"]
 	path = CBK
-	url = git@10.44.4.1:mkpa/cbk_stuff.git
+	url = git@ubuntson:mkpa/cbk_stuff.git
 [submodule "Server/bto_srv"]
 	path = Server/bto_srv
 	url = git@ubuntson:mkpa/bto_srv.git
