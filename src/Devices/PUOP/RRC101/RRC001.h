@@ -5,7 +5,8 @@
 #include <cstring>
 
 #ifdef _DEBUG
-#define Ensure(a) assert(a)
+#include <exception>
+#define Ensure(a) if (!(a)) throw std::exception("Wrong format of RRC result string ") //assert(a)
 #else
 #define Ensure(a) 
 #endif

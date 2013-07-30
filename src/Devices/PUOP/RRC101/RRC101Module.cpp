@@ -64,29 +64,35 @@ bool RRC101ModuleDevice::_ReadFromPort()
 	int i1 = 0, i2 = 0;
 	while(true)
 	{
-		s.assign(tmp);
+		s.assign(tmp);				// буфер в RRC101ModuleDevice
 
-		i1 = s.find_first_of('[');
-		i2 = s.find_first_of(']');
+		i1 = s.find_first_of('[');	// начало блока измерения
+		i2 = s.find_first_of(']');	// его конец
 
-		if(i1 != std::string::npos && i2 != std::string::npos)
-			break;
+		if((i1 != std::string::npos) && (i2 != std::string::npos)) // если в буфере находим целое измерение
+			break;												   // выходим из цикла
 
-		if(i1 == std::string::npos || i2 == std::string::npos)
+		if((i1 == std::string::npos) || (i2 == std::string::npos)) // если одна из границ не найдена, то читаем в буфер блок
 		{
-			int rxSz = m_pPort->SyncReadFromPort((u_int8_t*)(tmp) + s.length(), RRC001Result::RAWSTRING_LENGTH);
+			int rxSz = m_pPort->SyncReadFromPort(				   // дописываем в конец
+					(u_int8_t*)(tmp) + s.length(), 
+					RRC001Result::RAWSTRING_LENGTH
+				);
 
-			if (rxSz == 0) 
+			if (rxSz == 0)										   // если ничего не прочитали, выходим из цикла
 				break;
 		}
 	}
 
-	memset(m_RxBuf, 0, RRC001Result::RAWSTRING_LENGTH + 1);
-	if(res = ((i2 - i1) == RRC001Result::RAWSTRING_LENGTH - 1))
-		memcpy(m_RxBuf, tmp, RRC001Result::RAWSTRING_LENGTH);
+	memset(m_RxBuf, 0, RRC001Result::RAWSTRING_LENGTH);		   // чистим буфер под измерение
+	if(res = ((i2 - i1) == RRC001Result::RAWSTRING_LENGTH - 1))	   // если получили точно одно измерение
+	{
+		memcpy(m_RxBuf, tmp + i1, RRC001Result::RAWSTRING_LENGTH);	   // копируем его
+	}
 
-	memset(tmp, 0, 255);
-	std::copy(s.begin() + i2 + 1, s.end(), tmp);
+	memset(tmp, 0, 255);					// чистим буфер
+	if (i2 > 0)
+		std::copy(s.begin() + i2/* + 1*/, s.end(), tmp);			   // копируем в него остаток строки
 
 	return res;
 };
