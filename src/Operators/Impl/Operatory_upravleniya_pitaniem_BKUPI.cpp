@@ -87,116 +87,112 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 	int MIN_U = 24;
 	int MAKS_U = 31;
 	///////////////////////////////////
-	PSModule& psmodule_handler = getModuleReference<PSModule>();
-	psmodule_handler.switchDevice("ИП Sorensen XTR 40-21");
-	if(!psmodule_handler.PS_IS_ON())
+
+	KP50Module& kp50_handler = getModuleReference<KP50Module>();
+	if (kp50_handler.check_Uin_on_channel(KPCHANNEL_1, MIN_U, MAKS_U))
 	{
-		//(*getModuleReference<VVKModule>())->switch_chan_off("101-106");
-		toProtocol("Для подачи питания требуется включение ИБП");
-		return OTHER_ERROR;
+		toProtocol("На входе КП100-30 не обнаружено напряжение. Возможно выключен ИБЭП");
+		return LOGIC_ERROR;
 	}
-	else
+
+
+	QStringList tmp_sh1_ready;
+	QStringList tmp_sh1;
+
+	if ((SH1.count() == 1) && (SH1.at(0).toString() == "ВСЕ"))
 	{
-		KP50Module& kp50_handler = getModuleReference<KP50Module>();
+		for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
+			if ((*kp50_handler)->get_chan_state(chan_i))
+				tmp_sh1_ready << (*kp50_handler)->get_chan_memo(chan_i);
 
-		QStringList tmp_sh1_ready;
-		QStringList tmp_sh1;
-
-		if ((SH1.count() == 1) && (SH1.at(0).toString() == "ВСЕ"))
+		if (tmp_sh1_ready.count() == (KPLAST - KPCHANNEL_1))
 		{
-			for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
-				if ((*kp50_handler)->get_chan_state(chan_i))
-					tmp_sh1_ready << (*kp50_handler)->get_chan_memo(chan_i);
-
-			if (tmp_sh1_ready.count() == (KPLAST - KPCHANNEL_1))
-			{
-				toProtocol("Все заданные шины подключены, включение не требуется");
-				return SUCCESS;
-			}
-			else
-			{
-				if (tmp_sh1_ready.count() != 0)
-					toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
-				tmp_sh1 << "ВСЕ";
-			}
+			toProtocol("Все заданные шины подключены, включение не требуется");
+			return SUCCESS;
 		}
 		else
 		{
-			for (int i = 0; i< SH1.count(); i++)
-			{
-				if (SH1.at(i).toString() == "ВСЕ")
-				{
-					toProtocol("Недопустимое сочетание шин");
-					return ARGUMENT_ERROR;
-				}
-				KP50_CHANNELS tmp_chan = (*kp50_handler)->get_chan_nom(SH1.at(i).toString().toLocal8Bit());
-				if ((*kp50_handler)->get_chan_state(tmp_chan))
-					tmp_sh1_ready << SH1.at(i).toString();
-				else
-					tmp_sh1 << SH1.at(i).toString();
-			}
-
-			if (SH1.count() == tmp_sh1_ready.count())
-			{
-				toProtocol("Все заданные шины подключены, включение не требуется");
-				return SUCCESS;
-			}
-			if (tmp_sh1_ready.count())
+			if (tmp_sh1_ready.count() != 0)
 				toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
+			tmp_sh1 << "ВСЕ";
 		}
-
-		MN3Module& tmp_mn3 = getModuleReference<MN3Module>();
-		(*tmp_mn3)->start_measuring();
-
-		for (QStringList::Iterator itr = tmp_sh1.begin(); itr != tmp_sh1.end(); itr++)
-		{
-			KP50_CHANNELS cur_chan = (*kp50_handler)->get_chan_nom(itr->toLocal8Bit());
-			(*kp50_handler)->ThrowExceptions(false);
-			(*kp50_handler)->switch_chan(cur_chan, true);
-			Sleep(100);
-			(*kp50_handler)->FormExceptionOnErrors();
-			bool is_over = false;
-			if (*itr == "ВСЕ")
-			{
-				startCurrents.clear();
-				startCurrents << 0 << 0 << 0;
-				for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
-					is_over |= kp50_handler.check_Uout_on_channel(chan_i, MIN_U, MAKS_U);
-			}
-			else
-			{
-				startCurrents[cur_chan-1] = 0;
-				is_over |= kp50_handler.check_Uout_on_channel(cur_chan, MIN_U, MAKS_U);
-			}
-			(*kp50_handler)->FormExceptionOnErrors();
-
-			if(is_over)
-			{
-				toProtocol(kp50_handler.getStatus());
-				return false;
-			}
-		}
-
-		while(!( (*tmp_mn3)->get_received_flag() || (*tmp_mn3)->get_time_ended() ) )
-		{
-			Sleep(100);
-			QApplication::processEvents();
-		}
-		(*tmp_mn3)->stop_measuring();
-		(*tmp_mn3)->get_currents(startCurrents);
-		changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
-		kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
-
-		toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(startCurrents.at(0).toDouble()).arg(startCurrents.at(1).toDouble()).arg(startCurrents.at(2).toDouble()));
-
-		//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
-		//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
-		//changeStatusFunc("БКУПИ/U К1", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2)));
-		//kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
-		//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
-		//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
-
 	}
+	else
+	{
+		for (int i = 0; i< SH1.count(); i++)
+		{
+			if (SH1.at(i).toString() == "ВСЕ")
+			{
+				toProtocol("Недопустимое сочетание шин");
+				return ARGUMENT_ERROR;
+			}
+			KP50_CHANNELS tmp_chan = (*kp50_handler)->get_chan_nom(SH1.at(i).toString().toLocal8Bit());
+			if ((*kp50_handler)->get_chan_state(tmp_chan))
+				tmp_sh1_ready << SH1.at(i).toString();
+			else
+				tmp_sh1 << SH1.at(i).toString();
+		}
+
+		if (SH1.count() == tmp_sh1_ready.count())
+		{
+			toProtocol("Все заданные шины подключены, включение не требуется");
+			return SUCCESS;
+		}
+		if (tmp_sh1_ready.count())
+			toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
+	}
+
+	MN3Module& tmp_mn3 = getModuleReference<MN3Module>();
+	(*tmp_mn3)->start_measuring();
+
+	for (QStringList::Iterator itr = tmp_sh1.begin(); itr != tmp_sh1.end(); itr++)
+	{
+		KP50_CHANNELS cur_chan = (*kp50_handler)->get_chan_nom(itr->toLocal8Bit());
+		(*kp50_handler)->ThrowExceptions(false);
+		(*kp50_handler)->switch_chan(cur_chan, true);
+		Sleep(100);
+		(*kp50_handler)->FormExceptionOnErrors();
+		bool is_over = false;
+		if (*itr == "ВСЕ")
+		{
+			startCurrents.clear();
+			startCurrents << 0 << 0 << 0;
+			for (KP50_CHANNELS chan_i = KPCHANNEL_1; chan_i<KPLAST; chan_i++)
+				is_over |= kp50_handler.check_Uout_on_channel(chan_i, MIN_U, MAKS_U);
+		}
+		else
+		{
+			startCurrents[cur_chan-1] = 0;
+			is_over |= kp50_handler.check_Uout_on_channel(cur_chan, MIN_U, MAKS_U);
+		}
+		(*kp50_handler)->FormExceptionOnErrors();
+
+		if(is_over)
+		{
+			toProtocol(kp50_handler.getStatus());
+			return false;
+		}
+	}
+
+	while(!( (*tmp_mn3)->get_received_flag() || (*tmp_mn3)->get_time_ended() ) )
+	{
+		Sleep(100);
+		QApplication::processEvents();
+	}
+	(*tmp_mn3)->stop_measuring();
+	(*tmp_mn3)->get_currents(startCurrents);
+	changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
+	kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
+
+	toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(startCurrents.at(0).toDouble()).arg(startCurrents.at(1).toDouble()).arg(startCurrents.at(2).toDouble()));
+
+	//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
+	//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));
+	//changeStatusFunc("БКУПИ/U К1", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2)));
+	//kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
+	//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
+	//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
+
 	return SUCCESS;
 }
 /**

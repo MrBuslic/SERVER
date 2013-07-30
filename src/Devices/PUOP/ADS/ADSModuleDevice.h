@@ -38,9 +38,8 @@ enum MEAS_TYPE
 
 struct Meas
 {
-	Meas() : meas_type(STUB), begin_ind(-1), end_ind(-1) {}
-	Meas(MEAS_TYPE _meas_type, int _begin_ind, int _end_ind) : meas_type(_meas_type), begin_ind(_begin_ind), end_ind(_end_ind){}
-	MEAS_TYPE meas_type;
+	Meas() : begin_ind(-1), end_ind(-1) {}
+	Meas(int _begin_ind, int _end_ind) : begin_ind(_begin_ind), end_ind(_end_ind){}
 	int begin_ind;
 	int end_ind;
 };
@@ -49,11 +48,9 @@ typedef QList<Meas> PyroImpulses;
 
 struct PyroChannel
 {
-	PyroChannel() : below_impulse(0), between_impulse(0), above_impulse(0) {}
-	PyroImpulses pyro_impluses;
-	int below_impulse;
-	int between_impulse;
-	int above_impulse;
+	PyroChannel() : cur_state(STUB) {}
+	MEAS_TYPE cur_state;
+	QMap<MEAS_TYPE, PyroImpulses> pyro_impulses;
 };
 
 typedef QList<PyroChannel> PyroChannels;
@@ -189,7 +186,6 @@ private:
 	*	\return true, если данные для выбранного канала совпадают, иначе - false
 	*/
 	bool equal(WORD chan1, WORD chan2, int i);
-	void count_impulse(PyroChannel& _channel, MEAS_TYPE _tmp_data);
 	///Флаг срабатывания таймера
 	bool time_ended;
 	///Статус последней операции с устройством

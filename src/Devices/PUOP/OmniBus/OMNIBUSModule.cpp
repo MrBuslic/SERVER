@@ -22,7 +22,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 																				(CBK_CONFIG,		QTextCodec::codecForName("UTF-8")->toUnicode("Конфигурация ЦБК"))
 																				(SCHBK_ERR,			QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка записи СЧБК"))
 																				(CMD_UNDEFINED,		QTextCodec::codecForName("UTF-8")->toUnicode("Несуществующая директива"))
-																				(CMD_DONE_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибки ОПО при запуске теста"))
+																				(CMD_DONE_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Команда выполнена, но возникли ошибки"))
 																				(CMD_PARAM_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка в параметрах директивы"))
 																				(CMD_CRC_ERROR,		QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка контрольной суммы команды"))
 																				(DATA_CRC_ERROR,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка контрольной суммы данных"))
