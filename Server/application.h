@@ -341,6 +341,8 @@ private:
 	*	\param tpo_flag - признак обмена через ТПО
 	*/
 	int check_kiak(QString IMYA, bool tpo_flag);
+
+	void init_pp();
 	/*!
 	*	\brief Запись в абонент
 	*	В зависимости от флага обмены по МКО происходят непосредственно или через ТПО ЦБК
@@ -782,6 +784,8 @@ public slots:
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
 	int KONTROL_BS_RX120();
+	int NACHAT_KONTROL_PODRYVA(double NAPR_NIZH, double NAPR_VERX);
+	int KONTROL_PODRYVA(QString IMYA_GRUPPY, QString REZHIM);
 	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 	int KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX);
 
@@ -935,7 +939,9 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
-	QMap<QString, QList<int> > pp_chans;
+	typedef QMap<QString, QList<int> > PYRO_MAP;
+	PYRO_MAP pp_chans;
+	PYRO_MAP pp_ads_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString lit_disc_name;

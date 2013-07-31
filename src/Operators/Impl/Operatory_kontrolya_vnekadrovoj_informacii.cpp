@@ -2401,12 +2401,45 @@ int MApplication::KONTROL_BS_RX120_impl()
 
 	return SUCCESS;
 }
+
+int MApplication::NACHAT_KONTROL_PODRYVA_impl(double NAPR_NIZH, double NAPR_VERX)
+{
+	ADSModule& ads_handler = getModuleReference<ADSModule>();
+	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
+	ads_dev_handler->conf_analog_mask(0xC0, NAPR_NIZH, NAPR_VERX);
+	(*ads_handler)->start_measuring();
+	return NOT_IMPLEMENTED;
+}
+int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
+{
+	ADSModule& ads_handler = getModuleReference<ADSModule>();
+	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
+	ads_dev_handler->get_data();
+	ads_dev_handler->read_data_pyro();
+	if (REZHIM == "замыкание")
+		return ads_dev_handler->check_shortcuts() ? SUCCESS : LOGIC_ERROR;
+	else
+	{
+		PYRO_MAP::iterator itr = pp_ads_chans.find(IMYA_GRUPPY);
+		if (itr != pp_ads_chans.end())
+			return ads_dev_handler->check_data_pyro(itr->toVector().toStdVector()) ? SUCCESS : LOGIC_ERROR;
+		else
+			LOG_AND_RETURN(QString("Группы %1 не существует").arg(IMYA_GRUPPY), ARGUMENT_ERROR);
+	}
+
+}
+
 int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
 	QList <int> tmp_list;
 	for (QVariantList::iterator pp_iter = PP1.begin(); pp_iter != PP1.end(); ++pp_iter)
+	{
+		PYRO_MAP::iterator itr = pp_ads_chans.find((*pp_iter).toString());
+		if (itr == pp_chans.end())
+			LOG_AND_RETURN(QString("Пиропатрона %1 не существует").arg((*pp_iter).toString()), ARGUMENT_ERROR);
 		tmp_list << pp_chans[(*pp_iter).toString()];
+	}
 	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();

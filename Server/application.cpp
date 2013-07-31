@@ -117,14 +117,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		startCurrents << 0 << 0 << 0;
 
-		pp_chans.insert("ПП1_О", QList<int>() << 111 << 112);
-		pp_chans.insert("ПП1_Р", QList<int>() << 113 << 114);
-		pp_chans.insert("ПП2_О", QList<int>() << 115 << 116);
-		pp_chans.insert("ПП2_Р", QList<int>() << 117 << 118);
-		pp_chans.insert("ПП3_О", QList<int>() << 119 << 120);
-		pp_chans.insert("ПП3_Р", QList<int>() << 121 << 122);
-		pp_chans.insert("ПП4_О", QList<int>() << 123 << 124);
-		pp_chans.insert("ПП4_Р", QList<int>() << 125 << 126);
+		init_pp();
 
 #ifndef SECOND_SERVER
 		addModule<CBKModule>(false);
@@ -145,6 +138,49 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		SErrorLog::Instance().writeln(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
+}
+
+void MApplication::init_pp()
+{
+		pp_chans.insert("ПП1_О", QList<int>() << 111 << 112);
+		pp_chans.insert("ПП1_Р", QList<int>() << 113 << 114);
+		pp_chans.insert("ПП2_О", QList<int>() << 115 << 116);
+		pp_chans.insert("ПП2_Р", QList<int>() << 117 << 118);
+		pp_chans.insert("ПП3_О", QList<int>() << 119 << 120);
+		pp_chans.insert("ПП3_Р", QList<int>() << 121 << 122);
+		pp_chans.insert("ПП4_О", QList<int>() << 123 << 124);
+		pp_chans.insert("ПП4_Р", QList<int>() << 125 << 126);
+
+		pp_chans.insert("ПП5_О", QList<int>() << 161 << 162);
+		pp_chans.insert("ПП5_Р", QList<int>() << 163 << 164);
+		pp_chans.insert("ПП6_О", QList<int>() << 165 << 166);
+		pp_chans.insert("ПП6_Р", QList<int>() << 167 << 168);
+
+		pp_chans.insert("ПП7_О", QList<int>() << 169 << 170);
+		pp_chans.insert("ПП7_Р", QList<int>() << 171 << 172);
+		pp_chans.insert("ПП8_О", QList<int>() << 173 << 174);
+		pp_chans.insert("ПП8_Р", QList<int>() << 175 << 176);
+		pp_chans.insert("ПП9_О", QList<int>() << 177 << 178);
+		pp_chans.insert("ПП9_Р", QList<int>() << 179 << 180);
+		pp_chans.insert("ПП10_О", QList<int>() << 181 << 182);
+		pp_chans.insert("ПП10_Р", QList<int>() << 183 << 184);
+
+		pp_chans.insert("ПП11_О", QList<int>() << 185 << 186);
+		pp_chans.insert("ПП11_Р", QList<int>() << 187 << 188);
+		pp_chans.insert("ПП12_О", QList<int>() << 189 << 190);
+		pp_chans.insert("ПП12_Р", QList<int>() << 191 << 192);
+		pp_chans.insert("ПП13_О", QList<int>() << 193 << 194);
+		pp_chans.insert("ПП13_Р", QList<int>() << 195 << 196);
+		pp_chans.insert("ПП14_О", QList<int>() << 197 << 198);
+		pp_chans.insert("ПП14_Р", QList<int>() << 199 << 200);
+
+		pp_ads_chans.insert("БАЛКА_БКУПИ", QList<int>() << 97 << 98 << 113 << 114);
+		pp_ads_chans.insert("ЗЕРКАЛО_БКУПИ", QList<int>() << 99 << 100 << 115 << 116);
+		pp_ads_chans.insert("БАЛКА_БРТК", QList<int>() << 101 << 102 << 117 << 118);
+		pp_ads_chans.insert("ЗЕРКАЛО1_БРТК", QList<int>() << 103 << 104 << 119 << 120);
+		pp_ads_chans.insert("ЗЕРКАЛО2_БРТК", QList<int>() << 105 << 106 << 121 << 122);
+		pp_ads_chans.insert("АФАР", QList<int>() << 107 << 108 << 109 << 110 << 123 << 124 << 125 << 126);
+
 }
 
 void MApplication::initial_state_test()

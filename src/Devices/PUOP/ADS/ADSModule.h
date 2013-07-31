@@ -35,7 +35,8 @@ private:
 	///Маска плюсовых каналов АДС2
 	static const unsigned int ads2_plus_mask = 0x00;
 	///Маска минусовых каналов АДС2
-	static const unsigned int ads2_minus_mask = 0xFF;//1,3,4,5,6(2,7,8) каналы
+	static const unsigned int ads2_minus_mask = 0x3F;//1,3,4,5,6(2) каналы
+	static const unsigned int ads2_pyro_mask = 0xC0;//7,8 каналы
 public:
 	/**
 	 *  \brief Самотестирование
