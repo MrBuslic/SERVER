@@ -196,7 +196,7 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 			else
 			{
 				res = false;
-				err_list << QString("Все плохо на ожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
+				err_list << QString("Не норма на ожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
 				err_list << "Импульсы ниже:";
 				for (int j =0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
 					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
@@ -214,7 +214,7 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 			if ( (pyro_channels[i].pyro_impulses[BETWEEN].count() != 0) || (pyro_channels[i].pyro_impulses[BELOW].count() != 0) )
 			{
 				res = false;
-				err_list << QString("Все плохо на неожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
+				err_list << QString("Не норма на неожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
 				err_list << "Импульсы ниже:";
 				for (int j =0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
 					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
@@ -253,7 +253,7 @@ bool ADSModuleDevice::check_shortcuts()
 
 void ADSModuleDevice::read_data_pyro()
 {
-	
+	err_list.clear();
 	pyro_channels.clear();
 	if (ads_vect.isEmpty())
 		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);

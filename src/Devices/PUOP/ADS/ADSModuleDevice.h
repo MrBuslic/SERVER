@@ -30,9 +30,9 @@ typedef QList<ADS_FRAME> ADS_VECT;
 
 enum MEAS_TYPE
 {
-	BELOW = 0,
+	ABOVE = 0,
 	BETWEEN = 1,
-	ABOVE = 3,
+	BELOW = 3,
 	STUB = 4
 };
 

@@ -2408,25 +2408,34 @@ int MApplication::NACHAT_KONTROL_PODRYVA_impl(double NAPR_NIZH, double NAPR_VERX
 	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
 	ads_dev_handler->conf_analog_mask(0xC0, NAPR_NIZH, NAPR_VERX);
 	(*ads_handler)->start_measuring();
-	return NOT_IMPLEMENTED;
+	return SUCCESS;
 }
 int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
 {
+	bool res = true;
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
 	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
 	ads_dev_handler->get_data();
 	ads_dev_handler->read_data_pyro();
 	if (REZHIM == "замыкание")
-		return ads_dev_handler->check_shortcuts() ? SUCCESS : LOGIC_ERROR;
+		res = ads_dev_handler->check_shortcuts();
 	else
 	{
 		PYRO_MAP::iterator itr = pp_ads_chans.find(IMYA_GRUPPY);
 		if (itr != pp_ads_chans.end())
-			return ads_dev_handler->check_data_pyro(itr->toVector().toStdVector()) ? SUCCESS : LOGIC_ERROR;
+			res = ads_dev_handler->check_data_pyro(itr->toVector().toStdVector());
 		else
 			LOG_AND_RETURN(QString("Группы %1 не существует").arg(IMYA_GRUPPY), ARGUMENT_ERROR);
 	}
 
+	if (!res)
+	{
+		QStringList tmp_list = ads_dev_handler->get_err_list();
+		for (QStringList::iterator list_itr = tmp_list.begin(); list_itr!=tmp_list.end(); ++list_itr)
+			toProtocol(*list_itr);
+	}
+
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
