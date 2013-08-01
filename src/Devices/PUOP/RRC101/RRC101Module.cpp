@@ -91,8 +91,11 @@ bool RRC101ModuleDevice::_ReadFromPort()
 	}
 
 	memset(tmp, 0, 255);					// чистим буфер
-	if (i2 > 0)
-		std::copy(s.begin() + i2/* + 1*/, s.end(), tmp);			   // копируем в него остаток строки
+	if (i2 > 0 && (s.length() - 1) > i2)
+		std::copy(s.begin() + i2/* + 1*/, s.end(), tmp); // копируем в него остаток после ]
+	else if(i2 <= 0 && i1 >= 0)
+		std::copy(s.begin() + i1/* + 1*/, s.end(), tmp); // копируем в него остаток после [
+		
 
 	return res;
 };
