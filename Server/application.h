@@ -660,6 +660,7 @@ public slots:
 	int KONTROL_CBK();
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO(QString IMYA, QString IMYA_VM);
+	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
 	int STERET_CBK(QString VM, int NOMER);
 	int VKLYUCHIT_VM_CBK(QString IMYA);
@@ -694,6 +695,7 @@ public slots:
 	int OTKLYUCHIT_RBSH_14R733();
 	int VKLYUCHIT_S_CBK(QVariantList VM1);
 	int OTKLYUCHIT_S_CBK(QVariantList VM1);
+	int ZAZHAT_CBK(int MASKA);
 	int VYDAT_KU_S(QString IMYA, QString VYX);
 
 	/////////////////операторы имитации информации/////////////////

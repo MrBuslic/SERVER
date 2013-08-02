@@ -232,8 +232,17 @@ int MApplication::VKLYUCHIT_S_CBK_impl(QVariantList VM1)
 		toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
 	}
 
-	return !res;
+	return res ? SUCCESS : LOGIC_ERROR;
 }
+
+int MApplication::ZAZHAT_CBK_impl(int MASKA)
+{
+	if ((MASKA < 0) || (MASKA > 0xF))
+		LOG_AND_RETURN("Неверная маска ВМ ЦБК", ARGUMENT_ERROR)
+
+	return (*getModuleReference<CBKModule>())->SetHold(MASKA) ? SUCCESS : LOGIC_ERROR;
+}
+
 /**
  * \brief Оператор сервисного выключения вычислительных модулей ЦБК
 
@@ -258,7 +267,7 @@ int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 			expected_tele_list[vm_num] = true;
 			off_mask[vm_num-1] = true;
 		}
-	}
+	} 
 	(*getModuleReference<CBKModule>())->VMMaskOff(off_mask.to_ulong());
 
 	tele_bitset tele_after_list = form_list_for_tele();
@@ -271,7 +280,7 @@ int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 		toProtocol(QString("Фактическая телеметрия: ВМ1 - %1, ВМ2 - %2, ВМ3 - %3, ВМ4 - %4").arg(tele_after_list[1]).arg(tele_after_list[2]).arg(tele_after_list[3]).arg(tele_after_list[4]));
 	}
 
-	return !res;
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 /**
  * \brief Оператор выдачи КУ и МКУ средствами МКПА( сервисные команды)

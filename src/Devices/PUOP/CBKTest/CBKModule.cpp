@@ -630,14 +630,15 @@ bool CBKModuleDevice::CBKOff()
  */
 bool CBKModuleDevice::SetHold(UINT mask)
 {
+	bool success = true;
 	for (int i=0; i<CBK_VM_COUNT; i++)
 	{
 		if (mask & VMs[i])
-			hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
+			success &= hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
 		else
-			hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
+			success &= hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
 	}
-	return true;
+	return success;
 };
 
 CBKModule::CBKModule()

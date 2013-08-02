@@ -1,7 +1,9 @@
-#include "CBK_RomInterfaces.h"
+п»ї#include "CBK_RomInterfaces.h"
 #include "CBKModule.h"
 #include "BaseListeners.hpp"
+#include <exception>
 
+#include "Settings.h"
 #include <MMSystem.h>
 
 void DummyRomInterface::PlainMessageOut(char* pMessage)
@@ -35,12 +37,34 @@ bool DummyRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 };
 
 
-/////// Реализация RomInteractionInterface для взаимодействия по МКО
+/////// Р РµР°Р»РёР·Р°С†РёСЏ RomInteractionInterface РґР»СЏ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ РїРѕ РњРљРћ
+
+int MkoRomInterface::GetCommandTimeout(MkoRomInterface::Command_Timeout cmd)
+{
+	QString cmdKey;
+	static SettingsManager config("Cometa", "РЎРџРћ РњРљРџРђ РґР»СЏ Р‘РљРЈРџР");
+
+	switch(cmd)
+	{
+	case Timeout_DataRd:
+		cmdKey = "mkoflash_timeout_MkoDataRd";
+		break;
+	case Timeout_Command:
+		cmdKey = "mkoflash_timeout_MkoCommand";
+		break;
+	case Timeout_RomOp:
+		cmdKey = "mkoflash_timeout_MkoRomOp";
+		break;
+	default:
+		throw std::invalid_argument("Invalid Command_Timeout value");
+	};
+	return config.GetInt(cmdKey, static_cast<int>(cmd));
+};
 
 MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG sizeBytes)
 {
-	OutputDebugStringA(QString("In ReceiveBlock(%1, %2)")
-		.arg(romAddress).arg(sizeBytes).toLocal8Bit());
+	//OutputDebugStringA(QString("In ReceiveBlock(%1, %2)")
+	//	.arg(romAddress).arg(sizeBytes).toLocal8Bit());
 
 	if ((sizeBytes > 64) || (sizeBytes < 1) || ((sizeBytes % 4) != 0))
 		throw std::invalid_argument("Byte count must be in range(1..64) and multiple by 4!");
@@ -50,7 +74,7 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 
 	OMNI_Abonent* abonent = pOmniModule->getDefaultAbonent((**pOmniModule)->getSourceChannel());
 	if(!abonent)
-		throw std::exception("Не настроен режим ОУ МКПА");
+		throw std::exception("РќРµ РЅР°СЃС‚СЂРѕРµРЅ СЂРµР¶РёРј РћРЈ РњРљРџРђ");
 
 	pOmniModule->SendDir(
 		QVariantList() 
@@ -58,16 +82,17 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 		<< static_cast<unsigned short>(romAddress & 0xFFFF)
 		<< static_cast<unsigned short>((romAddress & 0xFFFF0000) >> 16),
 		QVariantList(), 
-		Timeout_Command);
+		GetCommandTimeout(Timeout_Command));
 
 	pOmniModule->SendDir(
 		QVariantList() 
 		<< CMD_ReadFlashData 
 		<< static_cast<unsigned short>(sizeBytes),
 		QVariantList(), 
-		Timeout_Command);
+		GetCommandTimeout(Timeout_Command));
 
-	auto dataReceiver = boost::shared_ptr<BaseWaiter>(new BaseWaiter(Timeout_DataRd));
+	int readTimeout = GetCommandTimeout(Timeout_DataRd);
+	auto dataReceiver = boost::shared_ptr<BaseWaiter>(new BaseWaiter(readTimeout));
 	abonent->add_listener(
 		SAddr_DataRx, 
 		boost::shared_polymorphic_cast<Listener, BaseWaiter>(dataReceiver));
@@ -75,7 +100,7 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 	abonent->read_data(SAddr_DataRx);
 	QVariantList rx = dataReceiver->get_data();
 	if (rx.length() != sizeBytes / 2)
-		throw CBK_Err(QString("Получен неверный блок данных (ожидалось %1 байт, пришло %2 слов)").
+		throw CBK_Err(QString("РџРѕР»СѓС‡РµРЅ РЅРµРІРµСЂРЅС‹Р№ Р±Р»РѕРє РґР°РЅРЅС‹С… (РѕР¶РёРґР°Р»РѕСЃСЊ %1 Р±Р°Р№С‚, РїСЂРёС€Р»Рѕ %2 СЃР»РѕРІ)").
 		arg(sizeBytes).arg(rx.length()).toLocal8Bit(), 0);
 
 	std::for_each(rx.begin(), rx.end(), 
@@ -86,8 +111,8 @@ MkoRomInterface::DATABUF MkoRomInterface::ReceiveBlock(ULONG romAddress, ULONG s
 			}
 	);
 
-	OutputDebugStringA(QString("Got %1 bytes")
-		.arg(res.size()).toLocal8Bit());
+	//OutputDebugStringA(QString("Got %1 bytes")
+	//	.arg(res.size()).toLocal8Bit());
 
 	return res;
 }
@@ -111,9 +136,9 @@ bool MkoRomInterface::CleanChip()
 bool MkoRomInterface::CleanSector(ULONG index)
 {
 	/*
-		стираем сектор:
-		ВЫДАТЬ_ДИР([0x01, SectorIndex], []);
-		(>= 20 сек) 
+		СЃС‚РёСЂР°РµРј СЃРµРєС‚РѕСЂ:
+		Р’Р«Р”РђРўР¬_Р”РР ([0x01, SectorIndex], []);
+		(>= 20 СЃРµРє) 
 	*/
 	if ((index < 0) || (index > 7))
 		return false;
@@ -121,7 +146,7 @@ bool MkoRomInterface::CleanSector(ULONG index)
 	pOmniModule->SendDir(
 		QVariantList() << CMD_EraseSector << static_cast<unsigned short>(index), 
 		QVariantList(), 
-		Timeout_RomOp);
+		GetCommandTimeout(Timeout_RomOp));
 
 	return true;
 };
@@ -129,20 +154,20 @@ bool MkoRomInterface::CleanSector(ULONG index)
 bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
 {
   /*
-    установить адрес чтения/записи во флеш
-      ВЫДАТЬ_ДИР([0x06, LowAddrPart, HighAddrPart], []);
-      адрес должен лежать в диапазоне флеша под СПО (сектора 2..7, адреса с 0x1FC80000 по 0x1FDFFFFF)
+    СѓСЃС‚Р°РЅРѕРІРёС‚СЊ Р°РґСЂРµСЃ С‡С‚РµРЅРёСЏ/Р·Р°РїРёСЃРё РІРѕ С„Р»РµС€
+      Р’Р«Р”РђРўР¬_Р”РР ([0x06, LowAddrPart, HighAddrPart], []);
+      Р°РґСЂРµСЃ РґРѕР»Р¶РµРЅ Р»РµР¶Р°С‚СЊ РІ РґРёР°РїР°Р·РѕРЅРµ С„Р»РµС€Р° РїРѕРґ РЎРџРћ (СЃРµРєС‚РѕСЂР° 2..7, Р°РґСЂРµСЃР° СЃ 0x1FC80000 РїРѕ 0x1FDFFFFF)
 
-    чтение блока данных их флеша (адрес - текущий указанный адрес во флеше)
-      (размер блока от 4 до 64 байт, кратно 4)
-      ВЫДАТЬ_ДИР([0x09, BlockSize], []);
-      на 5 подадрес выдает блок данных
+    С‡С‚РµРЅРёРµ Р±Р»РѕРєР° РґР°РЅРЅС‹С… РёС… С„Р»РµС€Р° (Р°РґСЂРµСЃ - С‚РµРєСѓС‰РёР№ СѓРєР°Р·Р°РЅРЅС‹Р№ Р°РґСЂРµСЃ РІРѕ С„Р»РµС€Рµ)
+      (СЂР°Р·РјРµСЂ Р±Р»РѕРєР° РѕС‚ 4 РґРѕ 64 Р±Р°Р№С‚, РєСЂР°С‚РЅРѕ 4)
+      Р’Р«Р”РђРўР¬_Р”РР ([0x09, BlockSize], []);
+      РЅР° 5 РїРѕРґР°РґСЂРµСЃ РІС‹РґР°РµС‚ Р±Р»РѕРє РґР°РЅРЅС‹С…
 
 	*/
 
 	startAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
 
-	MessageOut(QString("Reading 0x%X (0x%db)").toLocal8Bit().data(), startAddr, sizeW * 4);
+	MessageOut("Р§С‚РµРЅРёРµ Р±Р»РѕРєР° РїРѕ Р°РґСЂРµСЃСѓ 0x%X (0x%d Р±Р°Р№С‚)", startAddr, sizeW * 4);
 
 	ULONG endAddr=startAddr + sizeW * 4;
 	if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
@@ -154,9 +179,9 @@ bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
 	DATABUF data;
 	data.reserve(sizeW * 4);
 
-	// вычитывание блоков по 64 байта, потом дочитывание "хвоста"
+	// РІС‹С‡РёС‚С‹РІР°РЅРёРµ Р±Р»РѕРєРѕРІ РїРѕ 64 Р±Р°Р№С‚Р°, РїРѕС‚РѕРј РґРѕС‡РёС‚С‹РІР°РЅРёРµ "С…РІРѕСЃС‚Р°"
 	//for (int blocksRead=0; blocksRead < sizeW / MKO_BLOCK_SIZE_DWORDS; blocksRead += MKO_BLOCK_SIZE_DWORDS)
-	for (int currentAddr=startAddr; currentAddr < endAddr; currentAddr += MKO_BLOCK_SIZE_BYTES)
+	for (ULONG currentAddr=startAddr; currentAddr < endAddr; currentAddr += MKO_BLOCK_SIZE_BYTES)
 	{
 		//ULONG currentAddr = startAddr + blocksRead * MKO_BLOCK_SIZE_DWORDS;
 		ULONG blockSize = endAddr - currentAddr;
@@ -179,26 +204,26 @@ bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
 bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)	
 {
 /*
-    установить адрес чтения/записи во флеш
-      ВЫДАТЬ_ДИР([0x06, LowAddrPart, HighAddrPart], []);
-      адрес должен лежать в диапазоне флеша под СПО (сектора 2..7, адреса с 0x1FC80000 по 0x1FDFFFFF)
+    СѓСЃС‚Р°РЅРѕРІРёС‚СЊ Р°РґСЂРµСЃ С‡С‚РµРЅРёСЏ/Р·Р°РїРёСЃРё РІРѕ С„Р»РµС€
+      Р’Р«Р”РђРўР¬_Р”РР ([0x06, LowAddrPart, HighAddrPart], []);
+      Р°РґСЂРµСЃ РґРѕР»Р¶РµРЅ Р»РµР¶Р°С‚СЊ РІ РґРёР°РїР°Р·РѕРЅРµ С„Р»РµС€Р° РїРѕРґ РЎРџРћ (СЃРµРєС‚РѕСЂР° 2..7, Р°РґСЂРµСЃР° СЃ 0x1FC80000 РїРѕ 0x1FDFFFFF)
 
-    обнулить индекс приемного буфера СПО
-      ВЫДАТЬ_ДИР([0x03], []);
+    РѕР±РЅСѓР»РёС‚СЊ РёРЅРґРµРєСЃ РїСЂРёРµРјРЅРѕРіРѕ Р±СѓС„РµСЂР° РЎРџРћ
+      Р’Р«Р”РђРўР¬_Р”РР ([0x03], []);
      	(
-      сформировать блок в 32 слова (МКО)
+      СЃС„РѕСЂРјРёСЂРѕРІР°С‚СЊ Р±Р»РѕРє РІ 32 СЃР»РѕРІР° (РњРљРћ)
         
-      добавить блок данных в буфер данных СПО
-        ВЫДАТЬ_ДИР([0x05, BlockSize], []);
-        (данные считываются с 2 подадреса КПА (от 4 до 64 байт, кратно 4))
+      РґРѕР±Р°РІРёС‚СЊ Р±Р»РѕРє РґР°РЅРЅС‹С… РІ Р±СѓС„РµСЂ РґР°РЅРЅС‹С… РЎРџРћ
+        Р’Р«Р”РђРўР¬_Р”РР ([0x05, BlockSize], []);
+        (РґР°РЅРЅС‹Рµ СЃС‡РёС‚С‹РІР°СЋС‚СЃСЏ СЃ 2 РїРѕРґР°РґСЂРµСЃР° РљРџРђ (РѕС‚ 4 РґРѕ 64 Р±Р°Р№С‚, РєСЂР°С‚РЅРѕ 4))
 			)
-    запись блока данных во флеш
-      ВЫДАТЬ_ДИР([0x08], []);
-      (>= 20 сек) 
+    Р·Р°РїРёСЃСЊ Р±Р»РѕРєР° РґР°РЅРЅС‹С… РІРѕ С„Р»РµС€
+      Р’Р«Р”РђРўР¬_Р”РР ([0x08], []);
+      (>= 20 СЃРµРє) 
 */
 	startAddr = startAddr & 0x1FFFFFFF; // fuck you submicron
 
-	MessageOut(QString("Writing 0x%X (0x%db)").toLocal8Bit().data(), startAddr, sizeW * 4);
+	MessageOut("Р—Р°РїРёСЃСЊ Р±Р»РѕРєР° РїРѕ Р°РґСЂРµСЃСѓ 0x%X (0x%d Р±Р°Р№С‚)", startAddr, sizeW * 4);
 
 	ULONG endAddr=startAddr + sizeW * 4;
 	if ((startAddr < 0x1FC80000) || (startAddr > 0x1FDFFFFF))
@@ -207,7 +232,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 	if ((sizeW < 0) || (sizeW > CRomChip::getSectorSize()))
 		throw std::invalid_argument("Block size must be less than sector size");
 
-	// Подготовка данных для передачи по МКО
+	// РџРѕРґРіРѕС‚РѕРІРєР° РґР°РЅРЅС‹С… РґР»СЏ РїРµСЂРµРґР°С‡Рё РїРѕ РњРљРћ
 
 	QVector<unsigned short> allData;
 	allData.reserve(sizeW * 2);
@@ -216,14 +241,14 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 		[&allData](ULONG dataLong)
 	{
 		allData.push_back(dataLong & 0xFFFF);
-		allData.push_back((dataLong >> 16) & 0xFFFF);	 // TODO: проверить очерёдность
+		allData.push_back((dataLong >> 16) & 0xFFFF);	 // TODO: РїСЂРѕРІРµСЂРёС‚СЊ РѕС‡РµСЂС‘РґРЅРѕСЃС‚СЊ
 	});
 
 	assert(allData.size() == sizeW * 2);
 
-	// Выдача команд
+	// Р’С‹РґР°С‡Р° РєРѕРјР°РЅРґ
 
-	MessageOut("Setting up configuration");
+	MessageOut("РќР°СЃС‚СЂРѕР№РєР° РїРµСЂРµРґР°РІР°РµРјРѕРіРѕ Р±Р»РѕРєР°");
 	//MessageOut("Setting address");
 	pOmniModule->SendDir(
 		QVariantList() 
@@ -231,16 +256,16 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 			<< static_cast<unsigned short>(startAddr & 0xFFFF)
 			<< static_cast<unsigned short>((startAddr >> 16) & 0xFFFF),
 		QVariantList(), 
-		Timeout_Command);
+		GetCommandTimeout(Timeout_Command));
 
 	//MessageOut("Resetting buffer index");
 	pOmniModule->SendDir(
 		QVariantList() << CMD_ResetBufferIndex,
 		QVariantList(), 
-		Timeout_Command);
+		GetCommandTimeout(Timeout_Command));
 
-	// Отправка данных 
-	MessageOut("Uploading data");
+	// РћС‚РїСЂР°РІРєР° РґР°РЅРЅС‹С… 
+	MessageOut("РџРµСЂРµРґР°С‡Р° РґР°РЅРЅС‹С…");
 	DWORD prevStamp = timeGetTime();
 	for (int currentWordOffset = 0; currentWordOffset < allData.size(); currentWordOffset += 32)
 	{
@@ -248,7 +273,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 		if ((currentWordOffset > 0) && (currentWordOffset % SPEED_REPORT_BLOCK_SIZE == 0))
 		{
 			double timePassed = static_cast<double>(timeGetTime() - prevStamp) / 1000;
-			MessageOut("Block transmission: %d%%, speed=%d bps", 
+			MessageOut("РџРµСЂРµРґР°С‡Р°: %d%%, СЃРєРѕСЂРѕСЃС‚СЊ=%d Р±Р°Р№С‚/СЃ", 
 				currentWordOffset * 100 / allData.size(), 
 				static_cast<int>(SPEED_REPORT_BLOCK_SIZE / timePassed));
 			prevStamp = timeGetTime();
@@ -269,16 +294,16 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 				<< CMD_AppendDataBuffer 
 				<< static_cast<unsigned short>(blockSizeWords * 2),
 			tmp, 
-			Timeout_Command
+			GetCommandTimeout(Timeout_Command)
 			);
 	};
 
-	MessageOut("Sending WRITE command");
-	// Команда на запись
+	MessageOut("Р’С‹РґР°С‡Р° РєРѕРјР°РЅРґС‹ РЅР° Р·Р°РїРёСЃСЊ");
+	// РљРѕРјР°РЅРґР° РЅР° Р·Р°РїРёСЃСЊ
 	pOmniModule->SendDir(
 		QVariantList() << CMD_WriteFlashData,
 		QVariantList(), 
-		Timeout_RomOp);
+		GetCommandTimeout(Timeout_RomOp));
 
 	return true;
 };
@@ -287,7 +312,7 @@ bool RestrictedMkoRomInterface::CleanSector(ULONG index)
 {
 	if (index == 7)
 	{
-		MessageOut("MKO: Skipping sector %d", index);
+		MessageOut("MKO: РџСЂРѕРїСѓСЃРє СЃРµРєС‚РѕСЂР° %d", index);
 		return true;
 	}
 	return MkoRomInterface::CleanSector(index);
@@ -299,7 +324,7 @@ bool RestrictedMkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG 
 
 	if (fixedStartAddr >= 0x1FDD0000)
 	{
-		MessageOut("MKO: Skipping block @ 0x%X", startAddr);
+		MessageOut("MKO: РџСЂРѕРїСѓСЃРє Р±Р»РѕРєР° @ 0x%X", startAddr);
 		return true;
 	}
 
@@ -310,7 +335,7 @@ bool RestrictedPkoRomInterface::CleanSector(ULONG index)
 {
 	if (index != 7)
 	{
-		MessageOut("PKO: Skipping sector %d", index);
+		MessageOut("РџРљРћ: РџСЂРѕРїСѓСЃРє СЃРµРєС‚РѕСЂР° %d", index);
 		return true;
 	}
 
@@ -323,7 +348,7 @@ bool RestrictedPkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG 
 
 	if (fixedStartAddr < 0x1FDD0000)
 	{
-		MessageOut("PKO: Skipping block @ 0x%X", startAddr);
+		MessageOut("РџРљРћ: РџСЂРѕРїСѓСЃРє Р±Р»РѕРєР° @ 0x%X", startAddr);
 		return true;
 	}
 

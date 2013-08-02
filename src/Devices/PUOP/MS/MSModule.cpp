@@ -133,7 +133,7 @@ bool MSModuleDevice::is_ready(channel chan)
 	size_t chan_idx = static_cast<size_t>(chan) - 1;
 
 	QString tmp = QString("Chan states: %1 %2 %3 %4 %5\n").arg(chanStateBuf[0]).arg(chanStateBuf[1]).arg(chanStateBuf[2]).arg(chanStateBuf[3]).arg(chanStateBuf[4]);
-	OutputDebugStringA(tmp.toStdString().c_str());
+	//OutputDebugStringA(tmp.toStdString().c_str());
 	return (chanStateBuf[chan_idx] != 0); // УЗНАТЬ У ВОЛОШАНОВСКОГО КАКОЙ ЖЕ НОМЕР КАНАЛА
 	//return false;
 }

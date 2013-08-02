@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "OMNIBUSModule.h"
 #include "Rom.h"
@@ -12,9 +12,11 @@ class MkoRomInterface : public RomInteractionInterface
 	enum Command_Timeout
 	{
 		Timeout_DataRd = 5000,
-		Timeout_Command = 5000,
+		Timeout_Command = 4000,
 		Timeout_RomOp = 40000,
 	};
+	
+	int GetCommandTimeout(Command_Timeout cmd);
 
 	enum Client_Subaddr
 	{
