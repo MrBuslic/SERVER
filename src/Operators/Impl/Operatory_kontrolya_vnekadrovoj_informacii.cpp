@@ -2489,12 +2489,12 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		toLog(QString("канал %1 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
 		if ((tmp < 0) || (tmp > 10000))
 		{
-			toProtocol(QString("Нить ПП оборвана"));
+			toProtocol(QString("%1: Нить ПП оборвана (канал %2)").arg(PP1.at(i/2).toString().arg(tmp_list.at(i))));
 			res = false;
 		}
 		else if ((tmp > SPP_VERX) || (tmp < SPP_NIZH))
 			{
-				toProtocol(QString("Сопротивление ПП не в пределах нормы (канал %1 %2 Ом)").arg(tmp_list.at(i)).arg(tmp));
+				toProtocol(QString("%1: Сопротивление ПП не в пределах нормы (канал %2 %3 Ом)").arg(PP1.at(i/2).toString()).arg(tmp_list.at(i)).arg(tmp));
 				res = false;
 			}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));

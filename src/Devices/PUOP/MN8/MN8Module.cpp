@@ -3,6 +3,8 @@
 
 #pragma warning (push, 0) 
 #include <QTextCodec>
+#include <QDate>
+#include <QTime>
 
 #include <unmn8i.h>
 #if defined(__cplusplus) || defined(__cplusplus__)  //информтест
@@ -178,12 +180,13 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	int minus_end = -1;
 	bool success_flag = true;
 	err_list.clear();
+	QStringList tmp_mn_list;
 	for (int i=0; i< sample_count; i++)
 	{
-		SErrorLog::Instance().write("\n");
+		QString tmp_mn;
 		for (int j = 0; j<frame_width; j++)
 		{
-			SErrorLog::Instance().write(QString::number(received_data[i*frame_width+j])+" ");
+			tmp_mn += QString::number(received_data[i*frame_width+j])+" ";
 			ViReal64& tmp_val = received_data[i*frame_width+j];
 			if ((tmp_val < -100) || (tmp_val > 100))
 			{
@@ -228,10 +231,8 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 					minus_end = i;
 			}
 		}
+		tmp_mn_list << tmp_mn;
 	}	
-	if(!success_flag)
-		SErrorLog::Instance().flush();
-
 	if ((!plus_chan.isEmpty())&&((plus_begin == -1) || (plus_end == -1)))
 	{
 		err_list << ("Импульс на плюсовом канале не зафиксирован.");
@@ -265,6 +266,23 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 			success_flag = false;
 		}
 	}
+
+	if (!success_flag)
+	{
+		QFile mn_file(QString("c:\\mn8frames\\%1_%2.txt").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(QTime::currentTime().toString("hh:mm:ss.zzz")));
+		QTextStream mn_out(&mn_file);
+		mn_file.open(QIODevice::WriteOnly | QIODevice::Text);
+		mn_out.setCodec("UTF-8");
+
+		for (int j = 0; j< tmp_mn_list.count(); j++)
+			mn_out << tmp_mn_list[j] << "\n";
+
+		for (int j = 0; j< err_list.count(); j++)
+			mn_out << err_list[j] << "\n";
+
+		mn_file.close();
+	}
+
 	SErrorLog::Instance().write("\n");
 	for (int j = 0; j< err_list.count(); j++)
 		SErrorLog::Instance().writeln(err_list[j]);

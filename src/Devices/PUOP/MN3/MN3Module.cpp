@@ -189,13 +189,14 @@ void MN3ModuleDevice::get_currents(QVariantList& currents)
 	{
 		for (int j = 0; j<frame_width; j++)
 		{
+			/*
 			if ((j == 0))
 				nk_out << QString("%1\n").arg(received_data[i*frame_width+j]/0.00375);
 			if ((j == 1))
 				k1_out << QString("%1\n").arg(received_data[i*frame_width+j]/0.00375);
 			if ((j == 2))
 				k2_out << QString("%1\n").arg(received_data[i*frame_width+j]/0.00375);
-
+			*/
 			if ( (received_data[i*frame_width+j]/0.00375) > currents.at(j).toDouble())
 				currents[j] = received_data[i*frame_width+j]/0.00375;
 		}
