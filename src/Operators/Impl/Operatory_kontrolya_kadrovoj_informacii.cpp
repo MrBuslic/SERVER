@@ -75,6 +75,8 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 int MApplication::PRINYAT_VCH_impl(int N)
 {
 	int res = SUCCESS;
+	if(N <= 0)
+		throw std::logic_error("Неверно задано количество кадров.");
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	const int kadr_size = 32; //длина кадра мезонина – 32 байта
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
@@ -143,7 +145,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 {
 	int res = SUCCESS;
-	int must_miss = 0;
+	int must_miss = 1;
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
@@ -170,10 +172,10 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 	int five_errors_byte = 0;
 		
 	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
-	QFile sp_err_file(QCoreApplication::applicationDirPath() + "/sp_err.txt");
-	bool file_opened = sp_err_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	//QFile sp_err_file(QCoreApplication::applicationDirPath() + "/sp_err.txt");
+	//bool file_opened = sp_err_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-	for(int i = 0, end = N - 1; i < end; ++i)
+	for(int i = 0, end = N; i < end; ++i)
 		for(int j = par_rez[2]; j < par_rez[2] + par_rez[3] - must_miss; ++j)
 			for(int k = 0; k < par_rez[5]; ++k)
 			{
@@ -184,15 +186,15 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 				if(tmp)
 				{
 					cur_CHBN += tmp;
-					QString msg = QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
-							.arg(i+1).arg(j).arg(k + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0'));
+					//QString msg = ;
 					if(five_errors_byte++ < 5)
-						toProtocol(msg);
-					if(file_opened)
-						sp_err_file.write(msg.toLocal8Bit());
-				}
+						toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
+							.arg(i+1).arg(j).arg(k + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0')));
+					//if(file_opened)
+						//sp_err_file.write(msg.toLocal8Bit());
 			}
-	sp_err_file.close();
+			}
+	//sp_err_file.close();
 	if(cur_CHBN > CHBN)
 		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)").arg(cur_CHBN).arg(CHBN).toStdString().c_str());
 

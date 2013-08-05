@@ -199,6 +199,7 @@ public:
 	*/
 	void ReapplyLatestConfig();
 	void connectExits(int exit1, int exit2);
+	void setFrameMode(bool isPI8);
 	OSC5Options getOSC5OptionsByFile(QString fname, QString signal_type = "", QString osc_mode = "");
 private:
 
@@ -220,8 +221,9 @@ private:
 	bool imSP, parSP; // признаки ИМ_СП и ПАР_СП
 
 	// Сохранённая конфигурация передачи
-	CHANNEL_TRANS_MODE syncSource;
-	std::bitset<3>		 outputModes; 
+	CHANNEL_TRANS_MODE	syncSource;
+	bool				pi8ModeFlag;
+	std::bitset<3>		outputModes; 
 
 	// Копия последнего загруженного блока данных
 	std::vector<ViInt8> latestData;

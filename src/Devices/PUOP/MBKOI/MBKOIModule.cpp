@@ -33,6 +33,7 @@ void MBKOIModuleDevice::init()
 	int stat = unmbkoi_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации мезонина БКОИ %i (%s)", stat);
+
 }
 
 void MBKOIModuleDevice::deinit()
@@ -61,11 +62,13 @@ void MBKOIModuleDevice::reset()
 	parSP = false;
 	if (int stat = unmbkoi_reset(handler))
 		format_message("Ошибка сброса мезонина БКОИ %i (%s)", stat);
-	
+	/*
+	set_host(nm_handler, "");
+
 	if (int stat = unmbase_reset(nm_handler))
 		format_message("Ошибка сброса НМ БКОИ %i (%s)", stat);
 
-	if (int stat = unmbase_m_out16(get_base_handler(), 0x0006, 0x0001))
+	if (int stat = unmbase_m_out16(nm_handler, 0x0006, 0x0001))
 		format_message("Ошибка unmbase_m_out16 (параметры 6, 1) НМ БКОИ %i (%s)", stat);
 
 	if (int stat = unmbase_m_out16(nm_handler, 0x0004, 0x0000))
@@ -82,7 +85,7 @@ void MBKOIModuleDevice::reset()
 
 	if (int stat = unmbase_m_out16(nm_handler, 0x000E, 0x0000))
 		format_message("Ошибка unmbase_m_out16 (параметры 0x000E, 0) НМ БКОИ %i (%s)", stat);
-
+	
 	if (int stat = unmbase_m_first_delay(nm_handler, 1, 10))
 		format_message("Ошибка вызова функции задержки первых данных НМ БКОИ %i (%s)", stat);
 
@@ -97,6 +100,7 @@ void MBKOIModuleDevice::reset()
 
 	if (int stat = unmbase_m_mode(nm_handler, 1, 1))
 		format_message("Ошибка вызова функции установки режима работы НМ БКОИ %i (%s)", stat);
+		*/
 
 };
 
@@ -108,8 +112,7 @@ void MBKOIModuleDevice::enableOutputs(bool ch1, bool ch2, bool ch3)
 
 void MBKOIModuleDevice::setDataLength(int length)
 {
-	if (int stat = unmbkoi_alloc(handler, length))
-		format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
+
 	if (int stat = unmbkoi_data_len(handler, length))
 		format_message("Ошибка установки объёма передаваемых данных на мезонине БКОИ %i (%s)", stat);
 };
@@ -134,14 +137,19 @@ void MBKOIModuleDevice::loadData(const std::vector<ViInt8>& data, int dataOffset
 
 void MBKOIModuleDevice::ReapplyLatestConfig()
 {
+	if (int stat = unmbkoi_alloc(handler, 126 * 1024 * 1024)) //выделение мезонину 126 МБ
+		format_message("Ошибка установки размера буфера данных на мезонине БКОИ %i (%s)", stat);
+    reset();
+	
+	setFrameMode(pi8ModeFlag); // используем сохранённый флаг режима
+	setDataLength(latestData.size());
+	loadData(latestData, 0, true);
 	setTransChannel(MAJOR_2_3); // 4)
 	enableOutputs(true, true, true);
 	configSync(syncSource, syncSource, syncSource);	// 5)
 	//setInfoOutputMode(false, true, true); //6)
 	setInfoOutputMode(outputModes[0], outputModes[1], outputModes[2]); //6)
 	//!!!убрана повторная загрузка данных, т.к. Волошановский сделал повторный запуск без загрузки
-	setDataLength(latestData.size());
-	loadData(latestData, 0, true);
 };
 
 void MBKOIModuleDevice::setInfoOutputMode(bool ch1, bool ch2, bool ch3)
@@ -191,18 +199,23 @@ bool MBKOIModule::selfTest(const QString& device)
 
 void MBKOIModuleDevice::connectExits(int out1, int out2)
 {
-	int stat = unmbkoi_ext_connect(handler, out1, out2);
-	if (stat)
+	if (int stat = unmbkoi_ext_connect(handler, out1, out2))
 		format_message("Мезонин БКОИ: Ошибка подключения выходов БКОИ %i (%s)", stat); 
 }
+
+void MBKOIModuleDevice::setFrameMode(bool isPI8)
+{
+	pi8ModeFlag = isPI8;
+	if (int stat = unmbkoi_config_frame_type(handler, pi8ModeFlag ? 1 : 0))
+		format_message("Мезонин БКОИ: Ошибка установки режима кадра БКОИ %i (%s)", stat); 
+};
 
 void MBKOIModuleDevice::set_host(ViSession handle, QString _base_name)
 {
 	base_handle = handle;
 	base_name = _base_name;
 
-	int stat = unmbkoi_connect(handler, base_handle, slot, VI_TRUE, VI_TRUE);
-	if (stat)
+	if (int stat = unmbkoi_connect(handler, base_handle, slot, VI_TRUE, VI_TRUE))
 		format_message("Мезонин БКОИ: Ошибка соединения с носителем %i (%s)", stat);
 }
 
@@ -291,7 +304,7 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 		return false;
 	}
 
-	Sleep(3800); //11)
+	Sleep(3300); //11)
 	if (IsBusy()) //12)
 	{
 		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
@@ -330,7 +343,7 @@ void BKOI_Sender::run()
 		try
 		{
 			resetAndPostData(); //15)
-			Sleep(3400); // 13)
+			Sleep(3000); // 13)
 		}
 		catch(const std::exception& e)
 		{
@@ -346,11 +359,11 @@ void BKOI_Sender::run()
 void BKOI_Sender::resetAndPostData()
 {
 	int i=0;
-	for (; (i<10) && (parent->IsBusy()); ++i) // 15.1
+	for (; (i<15) && (parent->IsBusy()); ++i) // 15.1
 	{
 		Sleep(100);
 	}
-	if (i == 10)
+	if (i == 15 && parent->IsBusy())
 	{
 	 throw MBKOI_Err("Контроллер БКОИ не освобождается за ожидаемое время", 0); // 15.2
 	}

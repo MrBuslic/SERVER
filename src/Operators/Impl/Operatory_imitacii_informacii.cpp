@@ -81,6 +81,7 @@ for (size_t i = 0; i < A; ++i)
 
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
+	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
 
 	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
 	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
