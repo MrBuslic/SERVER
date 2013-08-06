@@ -761,6 +761,41 @@ public slots:
 	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
 	int OCHISTIT_IMIT_AB(int MKO, int ADR);
 
+	///////////////////// Операторы для СПО-БУ
+
+	int USTANOVIT_REZHIM_MKO(QString IMYA);
+	int UST_BV(QString BV);
+	int STOP_BV();
+	int PUSK_BV();
+	int UEM(QString M, int NOMER, int MASKA);
+	int UNM(QString M, int NOMER, int MASKA);
+	int CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA);
+	int CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA);
+	int CHT_M(QString M, int NOMER, int& SLOVO);
+	int KUF4(int ADR, int KOMANDA);
+	int VS_MCA();
+	int REALMIP();
+	int ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO);
+	int UE_CHKU(int NOMER_CHKU, int MASKA);
+	int UN_CHKU(int NOMER_CHKU, int MASKA);
+	int ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX);
+	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
+	int ZAP_CHKD(int NOMER_CHKD, int CHISLO);
+	int MIP(int ADR_PPZU, QVariantList SLOVO1);
+	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
+	int UST_0_BV(QString VREMYA_UTC);
+	int UST_UTC(QString VREMYA_UTC);
+	int CHTAB(int ADR, int PADR, int CHISLO_SLOV);
+	int ZAPAB(int ADR, int PADR, QVariantList SLOVO1);
+	int VK_ZAP(QString NOM_KOM, QString BV);
+	int VKO_ZAP(QString NOM_KOM, QString BV);
+	int VK_STIR(QString NOM_KOM, QString BV);
+	int VK_STIR(int ADR);
+	int VK_STIR(QString NOM_KOM);
+	int VK_STIR_VSE();
+
+
+
 
 #ifdef SECOND_SERVER
 	public slots:
@@ -834,6 +869,7 @@ private:
 	#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
 	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
 	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
+	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:

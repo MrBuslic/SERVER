@@ -34,9 +34,15 @@ fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.hpp)
 fullyremove_impl(Impl Operatory_upravleniya_BS_MCA.cpp)
+
 fullyremove_impl(Impl Operatory_dlya_proverki_BTO.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.hpp)
+
+fullyremove_impl(Impl Operatory_dlya_vydachi_KPI_cherez_PU.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp)
+
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
