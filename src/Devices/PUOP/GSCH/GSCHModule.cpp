@@ -104,6 +104,12 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	if(full_ctrl)
 	{
 		res  = (StatCtrl(arr.get()) == 5);
+		FILE* fi = fopen("c:/gsch.txt", "wb+");
+		fwrite(arr.get(), tick_count/8, 1, fi);
+		fclose(fi);
+
+
+/*
 		class
 		{
 		public:	BYTE operator ( ) (BYTE& elem ) const 
@@ -121,6 +127,7 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 			SSignalClass::Instance().toProtocol("Статистический контроль перевернутых байт ГСЧ НОРМА");
 		else
 			SSignalClass::Instance().toProtocol("Статистический контроль перевернутых байт ГСЧ НЕ НОРМА");
+*/
 
 	}
 	else

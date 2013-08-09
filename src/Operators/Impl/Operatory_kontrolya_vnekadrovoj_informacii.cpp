@@ -2173,35 +2173,6 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
-int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1) 
-{
-	static std::map<QString, int> ONA_TMChans = boost::assign::map_list_of\
-		("РБ_ТМ", 0)
-		("РЗ_ТМ", 1)
-		("ФБ_ТМ", 2);
-
-	//[](){[](){}();[](){[](){[](){}();}();}();}();
-	QMap<QString, int> argmap;
-	QVariantListToQMapStringToInt(IMYA1_ZNACHENIE1, &argmap);
-	
-	auto& stuff_handler = getModuleReference<STUFFModule>();
-	std::bitset<32> tele = (int)(stuff_handler.getMDS("ОНА")->GetTelemetry() & 7);
-
-	bool teleOK = false;
-	for (auto it = argmap.begin(); it != argmap.end(); ++it)
-	{
-		auto chanInfo = ONA_TMChans.find(it.key());
-		if (chanInfo == ONA_TMChans.end())
-			throw std::invalid_argument("Недопустимое имя канала");
-		bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
-		if (teleChanFail)
-			toProtocol(QString("ТМ ОНА %1 НЕ НОРМA").arg(chanInfo->first));
-		teleOK |= teleChanFail;
-	};
-
-	return teleOK ? LOGIC_ERROR : SUCCESS;
-}
-
 int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 {
 	int res = SUCCESS;
@@ -2438,13 +2409,51 @@ int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
+
+int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1) 
+{
+	bool res = true;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, tm_chans["ОБЩ"].at(0));
+
+	for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
+	{
+		QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
+		QString chanName = item.at(0).toString();
+		int chanState = item.at(1).toInt();
+		PYRO_MAP::iterator itr = tm_chans.find(chanName);
+		if (itr == tm_chans.end())
+			LOG_AND_RETURN(QString("Сигнала \"%1\" не существует").arg(chanName), ARGUMENT_ERROR);
+		int chanNum = tm_chans[chanName].at(0);
+		(*vvk_handler)->switch_chan_on(EI, chanNum);
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2 Ом").arg(chanNum).arg(tmp));
+		if ( (tmp > 500) != (chanState == 0) )
+		{
+			res  = false;
+			toProtocol(QString("ТМ АФС %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg( (tmp>500) ? 0 : 1 ).arg(chanState));
+		}
+		(*vvk_handler)->switch_chan_off(EI, chanNum);
+
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, tm_chans["ОБЩ"].at(0));
+	return res ? LOGIC_ERROR : SUCCESS;
+
+}
+
+
 int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
 	QList <int> tmp_list;
 	for (QVariantList::iterator pp_iter = PP1.begin(); pp_iter != PP1.end(); ++pp_iter)
 	{
-		PYRO_MAP::iterator itr = pp_ads_chans.find((*pp_iter).toString());
+		PYRO_MAP::iterator itr = pp_chans.find((*pp_iter).toString());
 		if (itr == pp_chans.end())
 			LOG_AND_RETURN(QString("Пиропатрона %1 не существует").arg((*pp_iter).toString()), ARGUMENT_ERROR);
 		tmp_list << pp_chans[(*pp_iter).toString()];

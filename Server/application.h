@@ -615,7 +615,6 @@ public slots:
 	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
-	int KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
 	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
@@ -825,6 +824,7 @@ public slots:
 	int KONTROL_PODRYVA(QString IMYA_GRUPPY, QString REZHIM);
 	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 	int KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX);
+	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -979,6 +979,7 @@ private:
 	QList<int> oks_on_npk;
 	typedef QMap<QString, QList<int> > PYRO_MAP;
 	PYRO_MAP pp_chans;
+	PYRO_MAP tm_chans;
 	PYRO_MAP pp_ads_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;

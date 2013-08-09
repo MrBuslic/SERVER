@@ -124,10 +124,10 @@ void IS4ModuleDevice::prepare_for_u()
 {
 	int err = unis4_SetTypeProcess(handler, IS4_MeasVoltDC);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки режима измерения сопротивления 0x%X (%s)", err);
-	err = unis4_RangeMeas(handler, 2/*100 В*/);
+		format_message("модуль ИС4: Ошибка установки режима измерения напряжения 0x%X (%s)", err);
+	err = unis4_RangeMeas(handler, 1/*10 В*/);
 	if(err)
-		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
+		format_message("модуль ИС4: Ошибка установки предела измерения напряжения 0x%X (%s)", err);
 	err = unis4_Aper(handler, 3/*200 мс*/);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
