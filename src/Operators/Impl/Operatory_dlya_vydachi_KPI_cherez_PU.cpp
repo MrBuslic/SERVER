@@ -1,79 +1,216 @@
 #include "application.h"
 #include <qfile.h>
 #include <qtextstream.h>
+#include <boost\shared_array.hpp>
+#include <QTextCodec>
 
 int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 {
-	typedef DWORD (__stdcall*PODKL14H736)(BYTE, BYTE);
-	static PODKL14H736 inc_14h736 = (PODKL14H736)GetProcAddress(MCA_LIB, "Include14H736");
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 
-	return inc_14h736(KR, MKO);
+	typedef DWORD (__stdcall*PODKL14H736)(BYTE/*, BYTE*/);
+	PODKL14H736 inc_14h736 = (PODKL14H736)GetProcAddress(MCA_LIB, "Include14H736");
+
+	if(inc_14h736 != NULL)
+		res =  inc_14h736(KR/*, MKO*/);
+	else
+		toProtocol("Ошибка включения МПШ: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
 }
 
 int MApplication::OTKLYUCHIT_MPSH_impl()
 {
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+
 	typedef DWORD (__stdcall*OTKL14H736)();
 
-	static OTKL14H736 close_14h736 = (OTKL14H736)GetProcAddress(MCA_LIB, "Close14H736");
+	OTKL14H736 close_14h736 = (OTKL14H736)GetProcAddress(MCA_LIB, "Close14H736");
+	if(close_14h736 != NULL)
+		res =  close_14h736();
+	else
+		toProtocol("Ошибка выключения МПШ: нулевой указатель на функцию подключения из библиотеки");
 
-	return close_14h736();
+	return res;
 }
 
 int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO)
 {
-	typedef DWORD (__stdcall*PODKL14H737)(BYTE, BYTE);
-	static PODKL14H737 inc_14h737 = (PODKL14H737)GetProcAddress(MCA_LIB, "Include14H737");
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
 
-	return inc_14h737(KR, MKO);
+	typedef DWORD (__stdcall*PODKL14H737)(BYTE/*, BYTE*/);
+	PODKL14H737 inc_14h737 = (PODKL14H737)GetProcAddress(MCA_LIB, "Include14H737");
+	if(inc_14h737 != NULL)
+		res =  inc_14h737(KR/*, MKO*/);
+	else
+		toProtocol("Ошибка включения МПР: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
 }
 
 int MApplication::OTKLYUCHIT_MPR_impl()
 {
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+
 	typedef DWORD (__stdcall*OTKL14H737)();
+	OTKL14H737 close_14h737 = (OTKL14H737)GetProcAddress(MCA_LIB, "Close14H737");
 
-	static OTKL14H737 close_14h737 = (OTKL14H737)GetProcAddress(MCA_LIB, "Close14H737");
+	if(close_14h737 != NULL)
+		res =  close_14h737();
+	else
+		toProtocol("Ошибка выключения МПР: нулевой указатель на функцию подключения из библиотеки");
 
-	return close_14h737();
+	return res;
 }
-int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS)
+int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI)
 {
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+
 	typedef DWORD(__stdcall*VXSYNC)(SYNCINFO);
-	static VXSYNC vx_sync = (VXSYNC)GetProcAddress(MCA_LIB, "Synchronize");
-	SYNCINFO sinf;
-	sinf.NumKA = KA;
-	sinf.NumKP = KP;
-	sinf.NumSI = SI; 
-    sinf.Regim = PK; 
-    sinf.CnrlRepMKO = KD;
-	sinf.NumVxSync = NS;
-	return vx_sync(sinf);
+	VXSYNC vx_sync = (VXSYNC)GetProcAddress(MCA_LIB, "Synchronize");
+
+	if(vx_sync != NULL)
+	{
+		SYNCINFO sinf;
+		sinf.NumKA = KA;
+		sinf.NumKP = KP;
+		sinf.NumSI = SI; 
+		sinf.Regim = PK; 
+		sinf.CnrlRepMKO = KD;
+		sinf.NumVxSync = NS;
+		sinf.IsRT = PKOI;
+
+		DWORD res = vx_sync(sinf);
+
+		typedef DWORD (__stdcall*getErr)(DWORD, char*);
+		getErr get_err = (getErr)GetProcAddress(MCA_LIB, "GetErrorText");
+		if(get_err != NULL)
+		{
+			char buf[256];
+			get_err(res, buf); 
+			QTextCodec* codec = QTextCodec::codecForName("cp1251");
+			QString tmp_str = codec->toUnicode(buf);
+			toProtocol(tmp_str);
+		}
+		else
+			toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+	}
+	else
+		toProtocol("Ошибка вхождения в синхронизацию: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
 }
 
-int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, QVariantList KPI1)
+int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1)
 {
-	typedef DWORD(__stdcall*SEND_KPI)(KPIINFO);
-	static SEND_KPI send_kpi = (SEND_KPI)GetProcAddress(MCA_LIB, "SendKPI");
-	KPIINFO kpi;
-	kpi.ChanKPI = KANAL;
-	kpi.CnrlRepMKO = KD;
-	kpi.PrVidInf = VI; 
-    kpi.CntWrdKPI = CHSKPI; 
-	std::vector<DWORD> kpi_buf(KPI1.count());
-	std::transform(KPI1.begin(), KPI1.end(), 
-		kpi_buf.begin(),
-		[](const QVariant& val)
-			{	return val.toInt(); }
-		);
-	std::copy(kpi_buf.begin(), kpi_buf.end(), kpi.KPI);
-	return NOT_IMPLEMENTED;
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+
+	typedef DWORD(__stdcall*SEND_KPI)(PKPIINFO);
+	SEND_KPI send_kpi = (SEND_KPI)GetProcAddress(MCA_LIB, "SendKPI");
+	if(send_kpi != NULL)
+	{
+		PKPIINFO kpi = (PKPIINFO)new BYTE[sizeof(KPIINFO)];
+		kpi->ChanKPI = KANAL;
+		kpi->CnrlRepMKO = KD;
+		kpi->PrVidInf = VI; 
+		kpi->CntWrdKPI = CHSKPI; 
+		kpi->PrKPI = PKPI2;
+		kpi->PrRKN = RKN;
+		std::vector<DWORD> kpi_buf(KPI1.count());
+		std::transform(KPI1.begin(), KPI1.end(), 
+			kpi_buf.begin(),
+			[](const QVariant& val)
+				{	return val.toInt(); }
+			);
+		std::copy(kpi_buf.begin(), kpi_buf.end(), kpi->KPI);
+	
+		DWORD res = send_kpi(kpi);
+
+		typedef DWORD (__stdcall*getErr)(DWORD, char*);
+		getErr get_err = (getErr)GetProcAddress(MCA_LIB, "GetErrorText");
+		if(get_err != NULL)
+		{
+			char buf[256];
+			get_err(res, buf); 
+			QTextCodec* codec = QTextCodec::codecForName("cp1251");
+			QString tmp_str = codec->toUnicode(buf);
+			toProtocol(tmp_str);
+		}
+		else
+			toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+	}
+	else
+		toProtocol("Ошибка выдачи КПИ: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
 }
 int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 {
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+
 	typedef DWORD (__stdcall*SETREZHIM)(BYTE);
 
-	static SETREZHIM set_rez = (SETREZHIM)GetProcAddress(MCA_LIB, "SetRegim");
+	SETREZHIM set_rez = (SETREZHIM)GetProcAddress(MCA_LIB, "SetRegim");
 
-	return set_rez(REZHIM);
+	if(set_rez != NULL)
+		res =  set_rez(REZHIM);
+	else
+		toProtocol("Ошибка установки режима приема: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
 }
 
+int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
+{
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+	typedef DWORD (__stdcall*EndSeans)();
 
+	EndSeans end_seans = (EndSeans)GetProcAddress(MCA_LIB, "EndSeanceSv");
+
+	if(end_seans != NULL)
+		res =  end_seans();
+	else
+		toProtocol("Ошибка завершения сеанса: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}

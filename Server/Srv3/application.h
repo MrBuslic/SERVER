@@ -91,8 +91,8 @@ private:
 	double ibep_i;
 	int ibep_rmin;
 	int ibep_rplus;
-	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
-	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
+	#include "../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp"
+	#include "../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 	QThread mca_thread;
 	QString mca_dll_path;
 	QString settings_fname;
@@ -154,9 +154,10 @@ public slots:
 	int OTKLYUCHIT_MPSH();
 	int PODKLYUCHIT_MPR(int KR, int MKO);
 	int OTKLYUCHIT_MPR();
-	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS);
-	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, QVariantList KPI1);
+	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI);
+	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
 	int REZHIM_PRIEMA_MCA(int REZHIM);
+	int ZAVERSHENIE_SEANSA_MPSH();
 
 	int SNYAT_NPK_MOSHH();
 	void remoteCall(QString name, QVariantList args)

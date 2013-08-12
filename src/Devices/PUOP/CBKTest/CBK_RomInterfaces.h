@@ -12,8 +12,8 @@ class MkoRomInterface : public RomInteractionInterface
 	enum Command_Timeout
 	{
 		Timeout_DataRd = 5000,
-		Timeout_Command = 4000,
-		Timeout_RomOp = 40000,
+		Timeout_Command = 6000,
+		Timeout_RomOp = 150000,
 	};
 	
 	int GetCommandTimeout(Command_Timeout cmd);
