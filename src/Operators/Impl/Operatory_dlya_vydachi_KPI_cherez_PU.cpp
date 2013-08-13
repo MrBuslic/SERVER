@@ -9,7 +9,7 @@ int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -19,7 +19,7 @@ int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 	if(inc_14h736 != NULL)
 		res =  inc_14h736(KR/*, MKO*/);
 	else
-		toProtocol("Ошибка включения МПШ: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° РІРєР»СЋС‡РµРЅРёСЏ РњРџРЁ: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -29,7 +29,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -39,7 +39,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl()
 	if(close_14h736 != NULL)
 		res =  close_14h736();
 	else
-		toProtocol("Ошибка выключения МПШ: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° РІС‹РєР»СЋС‡РµРЅРёСЏ РњРџРЁ: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -49,7 +49,7 @@ int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -58,7 +58,7 @@ int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO)
 	if(inc_14h737 != NULL)
 		res =  inc_14h737(KR/*, MKO*/);
 	else
-		toProtocol("Ошибка включения МПР: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° РІРєР»СЋС‡РµРЅРёСЏ РњРџР : РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -68,7 +68,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -78,7 +78,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 	if(close_14h737 != NULL)
 		res =  close_14h737();
 	else
-		toProtocol("Ошибка выключения МПР: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° РІС‹РєР»СЋС‡РµРЅРёСЏ РњРџР : РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -87,7 +87,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -118,10 +118,10 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 			toProtocol(tmp_str);
 		}
 		else
-			toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+			toProtocol("РћС€РёР±РєР° СЂР°СЃС€РёС„СЂРѕРІРєРё СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 	}
 	else
-		toProtocol("Ошибка вхождения в синхронизацию: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° РІС…РѕР¶РґРµРЅРёСЏ РІ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЋ: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -131,7 +131,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -139,7 +139,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 	SEND_KPI send_kpi = (SEND_KPI)GetProcAddress(MCA_LIB, "SendKPI");
 	if(send_kpi != NULL)
 	{
-		PKPIINFO kpi = (PKPIINFO)new BYTE[sizeof(KPIINFO)];
+		PKPIINFO kpi = (PKPIINFO)new BYTE[sizeof(KPIINFO) + KPI1.count() * sizeof(DWORD)];
 		kpi->ChanKPI = KANAL;
 		kpi->CnrlRepMKO = KD;
 		kpi->PrVidInf = VI; 
@@ -167,10 +167,10 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			toProtocol(tmp_str);
 		}
 		else
-			toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+			toProtocol("РћС€РёР±РєР° СЂР°СЃС€РёС„СЂРѕРІРєРё СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 	}
 	else
-		toProtocol("Ошибка выдачи КПИ: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° РІС‹РґР°С‡Рё РљРџР: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -179,7 +179,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 
@@ -190,7 +190,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 	if(set_rez != NULL)
 		res =  set_rez(REZHIM);
 	else
-		toProtocol("Ошибка установки режима приема: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё СЂРµР¶РёРјР° РїСЂРёРµРјР°: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
@@ -200,7 +200,7 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol("РћС€РёР±РєР° Р±РёР±Р»РёРѕС‚РµРєР° РЅРµ РїСЂРѕРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅР°");
 		return res;
 	}
 	typedef DWORD (__stdcall*EndSeans)();
@@ -210,7 +210,7 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
 	if(end_seans != NULL)
 		res =  end_seans();
 	else
-		toProtocol("Ошибка завершения сеанса: нулевой указатель на функцию подключения из библиотеки");
+		toProtocol("РћС€РёР±РєР° Р·Р°РІРµСЂС€РµРЅРёСЏ СЃРµР°РЅСЃР°: РЅСѓР»РµРІРѕР№ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С„СѓРЅРєС†РёСЋ РїРѕРґРєР»СЋС‡РµРЅРёСЏ РёР· Р±РёР±Р»РёРѕС‚РµРєРё");
 
 	return res;
 }
