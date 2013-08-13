@@ -792,9 +792,9 @@ public slots:
 	int VK_STIR(int ADR);
 	int VK_STIR(QString NOM_KOM);
 	int VK_STIR_VSE();
-
-
-
+	int KONTROL_MCHI(QString BV, QVariantList NOM_KT1_FAJL1);
+	int KONTROL_MASSIVA_VCH(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
 
 #ifdef SECOND_SERVER
 	public slots:
@@ -870,6 +870,7 @@ private:
 	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
 	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
+	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:

@@ -91,8 +91,8 @@ private:
 	double ibep_i;
 	int ibep_rmin;
 	int ibep_rplus;
-	#include "../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp"
-	#include "../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
+	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
+	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 	QThread mca_thread;
 	QString mca_dll_path;
 	QString settings_fname;
