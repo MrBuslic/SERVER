@@ -1,0 +1,165 @@
+#pragma once
+
+#include "OMNIBUSModuleDevice.h"
+
+#pragma warning (push, 0)
+#include "common.h"
+#include <QApplication>
+
+#pragma warning (pop)
+
+class HWModule;
+class MApplication;
+
+enum BU_CODES
+{
+	BU_SK = 0x40,
+	BU_EMER = 0x03,
+	BU_STOP = 0x80,
+	BU_START = 0xA0
+};
+
+///Перечисление кодов СК СПО_БУ
+enum SK_CODES
+{
+	SK_UST_BV			= 0x03,
+	SK_ISHVVS			= 0x04,
+	SK_ZAPM				= 0x06,
+	SK_UEM				= 0x07,
+	SK_UNM				= 0x08, 
+
+	SK_CHT_PZU			= 0x0F,
+	SK_CHT_OZU			= 0x10,
+	SK_CHT_M			= 0x11,
+	SK_KUF4				= 0x12,
+	SK_VS_MCA			= 0x13,
+	SK_REALIMP			= 0x14,
+	SK_CHTAB			= 0x15,
+	SK_ZAP_CHKU			= 0x16,
+	SK_UE_CHKU			= 0x17,
+	SK_UN_CHKU			= 0x18,
+	SK_ZAP_ABN			= 0x19,
+	SK_ZAP_CHMBR		= 0x1A,
+	SK_ZAP_CHMBO		= 0x1B,
+	SK_ZAP_CHIS			= 0x1C,
+
+	SK_ZAP_CHKO			= 0x3B,
+	SK_ZAP_CHKD			= 0x3C,
+	SK_ZAPAB			= 0x3D,
+	SK_MIP				= 0x3E,
+	SK_ZAP_CHMP			= 0x3F,
+	SK_UST_0_BV			= 0x40,
+	SK_UST_UTC			= 0x41
+
+};
+
+enum DON_CODES
+{
+	SK_KS   = 0x04,
+	SK_IS   = 0x0F
+};
+
+/** 
+ * \class OMNIBUSModuleBU
+ * \brief Класс управления взаимодействия с СПО-БУ
+ */
+class OMNIBUSModuleBU : public QObject, public Dereferencer<OMNIBUSModuleDevice>
+{
+	Q_OBJECT
+
+private:
+	///Инициализация объекта
+	OMNIBUSModuleBU();
+	///Монитор МКО
+	commonLib::MonAppl* monitor; //todo возможно перенести monitor в device??
+	//HANDLE dataReceivedMutex;
+	FOI_Interface* foi_handler;
+	bool auto_bus;
+	QMap<int, int> mko_addresses;
+	void send_SK(int KS, QList<int> IS, int receive_words = 0);
+	void send_word(int _data, DON_CODES don_code, int receive_words = 0);
+	friend struct Loki::CreateUsingNew<OMNIBUSModuleBU>;
+	int type_ks;
+	int code_ks;
+	int data_ks;
+	static const int wait_time = 4000;
+public:
+	///Перечисление подадресов используемых для взаимодействия с ТТПО
+	enum PORTS
+	{
+		TYPE_OUT = 1,///Выдача кода запроса в СПО
+		TYPE_IN = 5,///Квитанция на код запроса от СПО
+		CODE_OUT = 17,///Выдача кода донесения в СПО
+		RESP_IN = 7,///Квитанция на код донесения от СПО
+		DATA_OUT = 21,///Выдача данных команды в СПО
+		DATA_IN = 4,///Прием данных от СПО
+	};
+	///Канал МКО по-умолчанию
+	static const CHANNELS def_channel = CHANNEL_2;
+
+public:
+	void set_auto_bus(bool _auto_bus)
+	{
+		auto_bus = _auto_bus;
+	}
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
+	static QString getNamePrefix()
+	{
+		return "OmniBusBoxBU";
+	}
+	/**
+	 * \brief Установить формирователь запросов прерывания
+	 * \param _foi_handler - объект - формирователь прерыванию для контроллера
+	 */
+	void setInterrupter(FOI_Interface* _foi_handler)
+	{
+		foi_handler = _foi_handler;
+	}
+	/**
+	 * Получить указатель на монитор
+	 */
+	const commonLib::MonAppl* get_Monitor() const
+	{
+		return monitor;
+	}
+	/**
+	 * Обновить информацию менеджера VISA об устройстве.
+	 */
+	void RenewDevices();
+	/**
+	 * \brief Получить базового абонента
+	 * \param chan канал МКО, на котором располагается базовый клиент
+	 */
+	OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
+	/**
+	 * \brief Процедура самотестирования
+	 * \param device - символьное обозначение устройства
+	 */
+	bool selfTest(const QString& device);
+	/*!
+	 * \brief Подключение к монитору шины
+	 * \param param - Строка подключения к монитору шины
+	 * \return TRUE - если подключение успешно
+	 */
+	bool setMonitor(commonLib::MonAppl* _monitor);
+	/*!
+	 * \brief Выполнение команды из списка команд (см. Прил 4)
+	 * \param IMYA - имя команды
+	 * \param SDN_ZNACHENIEN_ - параметры команды
+	 * \param tpo - флаг, true значение которого определяет способ выполнения команды через ТТПО
+	 */
+//	void ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool tpo);
+
+#ifdef TEST_ENV
+	static bool selfTest_res;
+	static bool send_command_res;
+	static bool send_command_res_SD;
+	static bool Apply_command_res;
+	static bool hasTPOConnected_res;
+#endif
+
+};
+SINGLETON_DEF(OMNIBUSModuleBU);

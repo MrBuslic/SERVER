@@ -34,6 +34,7 @@ class OMNIBUSModuleDevice : public HWDevice, public OMNIBUS_INTERFACE
 {
 	
 	friend class OMNIBUSModule;
+	friend class OMNIBUSModuleBU;
 
 public:
 	static const int MKPA_ADDRESS = 1;

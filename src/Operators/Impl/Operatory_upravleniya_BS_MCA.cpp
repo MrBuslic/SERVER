@@ -323,16 +323,34 @@ int MApplication::OTKL_CVK_impl()
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
 	max_power = N;
-	npk_armed = true;
+	npk_mosch_armed = true;
 	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_MOSHH_impl()
 {
-	if (npk_armed)
+	if (npk_mosch_armed)
 	{
-		npk_armed = false;
+		npk_mosch_armed = false;
 	}
 	else
 		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
+	return SUCCESS;
+}
+
+
+int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
+{
+	min_resistance = R;
+	npk_izol_armed = true;
+	return SUCCESS;
+}
+int MApplication::SNYAT_NPK_IZOLYACII_impl()
+{
+	if (npk_izol_armed)
+	{
+		npk_izol_armed = false;
+	}
+	else
+		LOG_AND_RETURN("Непрерывный контроль сопротивления изоляции не установлен", SUCCESS);
 	return SUCCESS;
 }

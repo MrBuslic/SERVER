@@ -13,6 +13,22 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
 class MonitorListener;
+
+struct AWAITED_MSG
+{
+	AWAITED_MSG(int& _flag, QVariantList& _data) : flag(_flag), data(_data) {}
+	AWAITED_MSG(const AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
+	AWAITED_MSG(AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
+	AWAITED_MSG& operator =(const AWAITED_MSG& _other)
+	{
+		flag = _other.flag;
+		data = _other.data;
+		return *this;
+	}
+	int& flag;
+	QVariantList& data;
+};
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -47,6 +63,7 @@ public:
 	QMutex lst_mutex;
 	///Мьютекс на модификацию списка сообщений
 	QMutex list_mutex;
+	QMutex awaited_map_mutex;
 	///Таймер пакетной обработки
 	QTimer signal_timer;
 	///Временный список сообщений
@@ -107,6 +124,7 @@ public:
 	{
 		clients--;
 	}
+	QMap<int, AWAITED_MSG> awaited_msgs;
 private:
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;

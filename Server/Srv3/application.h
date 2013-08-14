@@ -99,7 +99,9 @@ private:
 	QTimer ibep_timer;
 	int NPK;
 	double max_power;
-	bool npk_armed;
+	double min_resistance;
+	bool npk_mosch_armed;
+	bool npk_izol_armed;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
 public slots:
@@ -115,6 +117,11 @@ public slots:
 	{
 		NPK = 1;
 		SetNPKError(1, "Превышена допустимая мощность");
+	}
+	void SetIzolError()
+	{
+		NPK = 1;
+		SetNPKError(1, "Сопротивление изоляции меньше нормы");
 	}
 	bool is_alive()
 	{
@@ -149,6 +156,9 @@ public slots:
 	int PODKL_K_CVK();
 	int OTKL_CVK();
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_IZOLYACII(int R, QString PR);
+	int SNYAT_NPK_IZOLYACII();
 
 	int PODKLYUCHIT_MPSH(int KR, int MKO);
 	int OTKLYUCHIT_MPSH();
@@ -159,7 +169,6 @@ public slots:
 	int REZHIM_PRIEMA_MCA(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
 
-	int SNYAT_NPK_MOSHH();
 	void remoteCall(QString name, QVariantList args)
 	{
 		emit emitRemoteCall(name, args);

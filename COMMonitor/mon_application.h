@@ -107,5 +107,19 @@ public slots:
 		cwd =  mko_monitor.getAwaitedMsg().cwd;
 		return mko_monitor.getAwaitedMsg().swd; 
 	}
+	void set_awaited_ks(int KS, int& _flag, QVariantList& _data)
+	{
+		mko_monitor.awaited_map_mutex.lock();
+		if (mko_monitor.awaited_msgs.find(KS) == mko_monitor.awaited_msgs.end())
+			mko_monitor.awaited_msgs.insert(KS, AWAITED_MSG(_flag, _data));
+		mko_monitor.awaited_map_mutex.unlock();
+	}
+	void clear_awaited_ks(int KS)
+	{
+		mko_monitor.awaited_map_mutex.lock();
+		if (mko_monitor.awaited_msgs.find(KS) != mko_monitor.awaited_msgs.end())
+			mko_monitor.awaited_msgs.remove(KS);
+		mko_monitor.awaited_map_mutex.unlock();
+	}
 };
 #endif

@@ -402,11 +402,6 @@ public slots:
 		this->toProtocol(msg);
 		SetEvent(TPOErrorEvent);
 	}
-	void SetOverPowerError()
-	{
-		NPK_power = 1;
-		SetNPKError(1, "Превышена допустимая мощность");
-	}
 	void SetAIError()
 	{
 		NPK_ai = 1;

@@ -56,6 +56,15 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 	
 	for (msg_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); ++i)
 	{
+		awaited_map_mutex.lock();
+		QMap<int, AWAITED_MSG>::iterator awaited_itr = awaited_msgs.find(i->cwd);
+		if (awaited_itr != awaited_msgs.end())
+		{
+			awaited_itr->flag++;
+			awaited_itr->data << QVariant(i->words);
+		}
+		awaited_map_mutex.unlock();
+
 		if((!retrieved_flag) && (i->get_addr() != 1))
 		{
 			msg_mutex.lock();
