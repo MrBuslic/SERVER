@@ -758,10 +758,12 @@ public slots:
 
 	///////////////////// Операторы для СПО-БУ
 
-	int USTANOVIT_REZHIM_MKO(QString IMYA);
+	int REZHIM_PEREDACHI_KOMAND(QString IMYA);
+	int VYDAT_KU(QString KOMANDA);
 	int UST_BV(QString BV);
 	int STOP_BV();
 	int PUSK_BV();
+	int ZAPM(QString M, int NOMER, QVariantList SD1);
 	int UEM(QString M, int NOMER, int MASKA);
 	int UNM(QString M, int NOMER, int MASKA);
 	int CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA);
@@ -780,6 +782,7 @@ public slots:
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV(QString VREMYA_UTC);
 	int UST_UTC(QString VREMYA_UTC);
+	int ISX_VV_VS();
 	int CHTAB(int ADR, int PADR, int CHISLO_SLOV);
 	int ZAPAB(int ADR, int PADR, QVariantList SLOVO1);
 	int VK_ZAP(QString NOM_KOM, QString BV);
@@ -974,6 +977,7 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
+	QString KU_Mode;
 	typedef QMap<QString, QList<int> > PYRO_MAP;
 	PYRO_MAP pp_chans;
 	PYRO_MAP tm_chans;

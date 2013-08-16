@@ -1,10 +1,24 @@
 #include "Application.h"
 
 
-int MApplication::USTANOVIT_REZHIM_MKO_impl(QString IMYA){return NOT_IMPLEMENTED;}
+int MApplication::REZHIM_PEREDACHI_KOMAND_impl(QString IMYA)
+{
+	KU_Mode = IMYA;
+	return SUCCESS;
+}
+int MApplication::VYDAT_KU_impl(QString KOMANDA)
+{
+	if (KU_Mode == "ВЧ")
+	{
+		if (KOMANDA.contains("РКН"))
+			int a =5;
+	}
+	return SUCCESS;
+}
 int MApplication::UST_BV_impl(QString BV){return NOT_IMPLEMENTED;}
 int MApplication::STOP_BV_impl(){return NOT_IMPLEMENTED;}
 int MApplication::PUSK_BV_impl(){return NOT_IMPLEMENTED;}
+int MApplication::ZAPM_impl(QString M, int NOMER, QVariantList SD1){return NOT_IMPLEMENTED;}
 int MApplication::UEM_impl(QString M, int NOMER, int MASKA){return NOT_IMPLEMENTED;}
 int MApplication::UNM_impl(QString M, int NOMER, int MASKA){return NOT_IMPLEMENTED;}
 int MApplication::CHT_PZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
@@ -45,6 +59,7 @@ int MApplication::MIP_impl(int ADR_PPZU, QVariantList SLOVO1){return NOT_IMPLEME
 int MApplication::ZAP_CHMP_impl(int NOMER_CHMP, QVariantList SLOVO1){return NOT_IMPLEMENTED;}
 int MApplication::UST_0_BV_impl(QString VREMYA_UTC){return NOT_IMPLEMENTED;}
 int MApplication::UST_UTC_impl(QString VREMYA_UTC){return NOT_IMPLEMENTED;}
+int MApplication::ISX_VV_VS_impl(){return NOT_IMPLEMENTED;}
 int MApplication::CHTAB_impl(int ADR, int PADR, int CHISLO_SLOV){return NOT_IMPLEMENTED;}
 int MApplication::ZAPAB_impl(int ADR, int PADR, QVariantList SLOVO1){return NOT_IMPLEMENTED;}
 int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV){return NOT_IMPLEMENTED;}
