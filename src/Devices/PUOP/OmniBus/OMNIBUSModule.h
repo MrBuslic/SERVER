@@ -228,9 +228,9 @@ public:
 	/**
 	 * Получить указатель на монитор
 	 */
-	const commonLib::MonAppl* get_Monitor() const
+	commonLib::MonAppl* get_Monitor() const
 	{
-		return &monitor;
+		return const_cast<commonLib::MonAppl*>(&monitor);
 	}
 	/**
 	 * Обновить информацию менеджера VISA об устройстве.

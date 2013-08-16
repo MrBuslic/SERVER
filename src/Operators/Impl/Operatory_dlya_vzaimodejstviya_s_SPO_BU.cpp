@@ -7,8 +7,30 @@ int MApplication::STOP_BV_impl(){return NOT_IMPLEMENTED;}
 int MApplication::PUSK_BV_impl(){return NOT_IMPLEMENTED;}
 int MApplication::UEM_impl(QString M, int NOMER, int MASKA){return NOT_IMPLEMENTED;}
 int MApplication::UNM_impl(QString M, int NOMER, int MASKA){return NOT_IMPLEMENTED;}
-int MApplication::CHT_PZU_impl(int ADR, QVariantList& IMYA_MASSIVA){return NOT_IMPLEMENTED;}
-int MApplication::CHT_OZU_impl(int ADR, QVariantList& IMYA_MASSIVA){return NOT_IMPLEMENTED;}
+int MApplication::CHT_PZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	unsigned int tmp_KS = SK_CHT_PZU + (ADR << 7) + (PREFIX_SK << 30);
+	omni_bu.send_SK(tmp_KS, QList<unsigned int>(), 32);
+	IMYA_MASSIVA = (*omni_bu)->Data_Received();
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< 32; i++)
+		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
+	return SUCCESS;
+}
+int MApplication::CHT_OZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
+	omni_bu.send_SK(tmp_KS, QList<unsigned int>(), 32);
+	IMYA_MASSIVA = (*omni_bu)->Data_Received();
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< 32; i++)
+		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
+	return SUCCESS;
+}
 int MApplication::CHT_M_impl(QString M, int NOMER, int& SLOVO){return NOT_IMPLEMENTED;}
 int MApplication::KUF4_impl(int ADR, int KOMANDA){return NOT_IMPLEMENTED;}
 int MApplication::VS_MCA_impl(){return NOT_IMPLEMENTED;}

@@ -14,21 +14,6 @@
 
 class MonitorListener;
 
-struct AWAITED_MSG
-{
-	AWAITED_MSG(int& _flag, QVariantList& _data) : flag(_flag), data(_data) {}
-	AWAITED_MSG(const AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
-	AWAITED_MSG(AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
-	AWAITED_MSG& operator =(const AWAITED_MSG& _other)
-	{
-		flag = _other.flag;
-		data = _other.data;
-		return *this;
-	}
-	int& flag;
-	QVariantList& data;
-};
-
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -124,7 +109,7 @@ public:
 	{
 		clients--;
 	}
-	QMap<int, AWAITED_MSG> awaited_msgs;
+	QList<int> awaited_msgs;
 private:
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;
@@ -156,6 +141,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
+	void KSFound(int KS, QVariantList data);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();

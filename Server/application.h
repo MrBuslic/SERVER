@@ -70,6 +70,7 @@ enum ERROR_CODES
 #include "MFSKModule.h"
 #include "RS422Module.h"
 #include "OMNIBUSModule.h"
+#include "OMNIBUSModuleBU.h"
 //#include "ASN/ASNModule.h"
 #include "CBKModule.h"
 #include "OSC5Module.h"

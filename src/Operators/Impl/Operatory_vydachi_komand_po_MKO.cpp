@@ -3,13 +3,21 @@
 int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNIBUSModuleBU& tmp_handler_bu = getModuleReference<OMNIBUSModuleBU>();
 
 	if (NOMER == 2)
-		getModuleReference<OMNIBUSModule>().set_auto_bus(true);
+	{
+		tmp_handler.set_auto_bus(true);
+		tmp_handler_bu.set_auto_bus(true);
+	}
 	else
-		getModuleReference<OMNIBUSModule>().set_auto_bus(false);
+	{
+		tmp_handler.set_auto_bus(false);
+		tmp_handler_bu.set_auto_bus(false);
+	}
 
 	(*tmp_handler)->setSelectedChannel(CHANNELS(NOMER));
+	(*tmp_handler_bu)->setSelectedChannel(CHANNELS(NOMER));
 
 	return SUCCESS;
 }

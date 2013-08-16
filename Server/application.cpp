@@ -126,6 +126,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
 		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
+		tmp_omni_bu->setInterrupter(&getModuleReference<FOIModule>());
+		tmp_omni_bu->setDevice(*getModuleReference<OMNIBUSModule>());
 
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
@@ -337,6 +340,8 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(omni.get_Monitor(),	SIGNAL(TpoDataError (QString)),		this,			SLOT(WaitTPOError(QString)));
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
 			QObject::connect(omni.get_Monitor(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
+			getModuleReference<OMNIBUSModuleBU>().setMonitor(omni.get_Monitor());
+			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, QVariantList)), &getModuleReference<OMNIBUSModuleBU>(), SLOT(KSFound(int, QVariantList)), Qt::DirectConnection);
 		}
 		return true;
 #endif

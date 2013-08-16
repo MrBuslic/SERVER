@@ -43,6 +43,7 @@ public:
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));	
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
 	}
 
 signals:
@@ -59,6 +60,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
+	void KSFound(int KS, QVariantList data);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
@@ -107,18 +109,23 @@ public slots:
 		cwd =  mko_monitor.getAwaitedMsg().cwd;
 		return mko_monitor.getAwaitedMsg().swd; 
 	}
-	void set_awaited_ks(int KS, int& _flag, QVariantList& _data)
+	void set_awaited_ks(int KS)
 	{
 		mko_monitor.awaited_map_mutex.lock();
-		if (mko_monitor.awaited_msgs.find(KS) == mko_monitor.awaited_msgs.end())
-			mko_monitor.awaited_msgs.insert(KS, AWAITED_MSG(_flag, _data));
+		if (!mko_monitor.awaited_msgs.contains(KS))
+			mko_monitor.awaited_msgs << KS;
 		mko_monitor.awaited_map_mutex.unlock();
 	}
 	void clear_awaited_ks(int KS)
 	{
 		mko_monitor.awaited_map_mutex.lock();
-		if (mko_monitor.awaited_msgs.find(KS) != mko_monitor.awaited_msgs.end())
-			mko_monitor.awaited_msgs.remove(KS);
+		if (KS == 0)
+			mko_monitor.awaited_msgs.clear();
+		else
+		{
+			if (mko_monitor.awaited_msgs.contains(KS))
+				mko_monitor.awaited_msgs.removeAll(KS);
+		}
 		mko_monitor.awaited_map_mutex.unlock();
 	}
 };

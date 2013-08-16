@@ -19,6 +19,14 @@ enum BU_CODES
 	BU_START = 0xA0
 };
 
+enum BU_PREFIXES
+{
+	PREFIX_VK_ZAP	= 0,
+	PREFIX_VKO_ZAP	= 1,
+	PREFIX_VK_STIR	= 2,
+	PREFIX_SK		= 3
+};
+
 ///Перечисление кодов СК СПО_БУ
 enum SK_CODES
 {
@@ -59,6 +67,21 @@ enum DON_CODES
 	SK_IS   = 0x0F
 };
 
+struct AWAITED_MSG
+{
+	AWAITED_MSG() : flag(0), data() {}
+	AWAITED_MSG(const AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
+	AWAITED_MSG(AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
+	AWAITED_MSG& operator =(const AWAITED_MSG& _other)
+	{
+		flag = _other.flag;
+		data = _other.data;
+		return *this;
+	}
+	int flag;
+	QVariantList data;
+};
+
 /** 
  * \class OMNIBUSModuleBU
  * \brief Класс управления взаимодействия с СПО-БУ
@@ -76,15 +99,17 @@ private:
 	FOI_Interface* foi_handler;
 	bool auto_bus;
 	QMap<int, int> mko_addresses;
-	void send_SK(int KS, QList<int> IS, int receive_words = 0);
-	void send_word(int _data, DON_CODES don_code, int receive_words = 0);
+	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0);
 	friend struct Loki::CreateUsingNew<OMNIBUSModuleBU>;
 	int type_ks;
 	int code_ks;
 	int data_ks;
+	QMap<int, AWAITED_MSG> awaited_msgs;
 	static const int wait_time = 4000;
+	void set_awaited_ks(int KS);
+	void clear_awaited_ks(int KS);
 public:
-	///Перечисление подадресов используемых для взаимодействия с ТТПО
+	///Перечисление подадресов используемых для взаимодействия с СПО БУ
 	enum PORTS
 	{
 		TYPE_OUT = 1,///Выдача кода запроса в СПО
@@ -96,8 +121,10 @@ public:
 	};
 	///Канал МКО по-умолчанию
 	static const CHANNELS def_channel = CHANNEL_2;
-
+public slots:
+	void KSFound(int KS, QVariantList data);
 public:
+	void send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
 	void set_auto_bus(bool _auto_bus)
 	{
 		auto_bus = _auto_bus;
@@ -139,12 +166,12 @@ public:
 	 * \param device - символьное обозначение устройства
 	 */
 	bool selfTest(const QString& device);
-	/*!
-	 * \brief Подключение к монитору шины
-	 * \param param - Строка подключения к монитору шины
-	 * \return TRUE - если подключение успешно
-	 */
 	bool setMonitor(commonLib::MonAppl* _monitor);
+	void setDevice(OMNIBUSModuleDevice* _dev)
+	{
+		lst_device["МКО"] = boost::shared_ptr<OMNIBUSModuleDevice>(_dev);
+		cur_device = lst_device["МКО"];
+	}
 	/*!
 	 * \brief Выполнение команды из списка команд (см. Прил 4)
 	 * \param IMYA - имя команды

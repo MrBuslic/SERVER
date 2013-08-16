@@ -3,10 +3,8 @@
 #include "OMNIBUSModuleBU.h"
 #include "table.h"
 
-OMNIBUSModuleBU::OMNIBUSModuleBU(): /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ auto_bus(false), monitor(NULL)
+OMNIBUSModuleBU::OMNIBUSModuleBU(): auto_bus(false), monitor(NULL)
 {
-	RenewDevices();
-
 	mko_addresses.insert(2, CHANNEL_2);
 	mko_addresses.insert(3, CHANNEL_2);
 	mko_addresses.insert(4, CHANNEL_2);
@@ -37,12 +35,11 @@ OMNIBUSModuleBU::OMNIBUSModuleBU(): /*dataReceivedMutex(CreateEvent(0,true, fals
 
 	type_ks = BTI1553_ValPackCWD(1/*adr*/, 0, TYPE_IN, 1);
 	code_ks = BTI1553_ValPackCWD(1/*adr*/, 0, RESP_IN, 1);
-	data_ks = BTI1553_ValPackCWD(1/*adr*/, 0, DATA_IN, 1);
+	data_ks = BTI1553_ValPackCWD(1/*adr*/, 0, DATA_IN, 32);
 }
 
 void OMNIBUSModuleBU::RenewDevices()
 {
-	AddDevice<OMNIBUSModuleDevice>("МКО", "0");
 }
 
 bool OMNIBUSModuleBU::setMonitor(commonLib::MonAppl* _monitor)
@@ -62,14 +59,49 @@ OMNI_Abonent* OMNIBUSModuleBU::getDefaultAbonent(CHANNELS chan) const
 }
 
 
-void OMNIBUSModuleBU::send_SK(int KS, QList<int> IS, int receive_words)
+void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words)
 {
-	send_word(KS, SK_KS);
-	for (int i=0; i< IS.count()-1; i++)
+	send_word(KS, SK_KS, receive_words);
+	for (int i=0; i< IS.count(); i++)
 		send_word(IS.at(i), SK_IS);
-	send_word(IS.last(), SK_IS, receive_words);
 }
-void OMNIBUSModuleBU::send_word(int _data, DON_CODES don_code, int receive_words)
+
+void OMNIBUSModuleBU::KSFound(int KS, QVariantList data)
+{
+	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
+	if (itr != awaited_msgs.end())
+	{
+		itr->flag++;
+		itr->data << QVariant(data);
+	}
+}
+
+void OMNIBUSModuleBU::set_awaited_ks(int KS)
+{
+	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
+	if (itr == awaited_msgs.end())
+	{
+		awaited_msgs.insert(KS, AWAITED_MSG());
+		monitor->set_awaited_ks(KS);
+	}
+}
+
+void OMNIBUSModuleBU::clear_awaited_ks(int KS)
+{
+	if (KS == 0)
+	{
+		awaited_msgs.clear();
+		monitor->clear_awaited_ks(KS);
+	}
+	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
+	if (itr != awaited_msgs.end())
+	{
+		awaited_msgs.remove(KS);
+		monitor->clear_awaited_ks(KS);
+	}
+}
+
+void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
 	unsigned short tmp_type[1];
@@ -77,95 +109,117 @@ void OMNIBUSModuleBU::send_word(int _data, DON_CODES don_code, int receive_words
 	unsigned short tmp_don[1];
 	tmp_don[0] = don_code;
 	unsigned short tmp_data[2];
-	std::copy((short*)(&_data), (short*)(&_data)+1, tmp_data);
+	std::copy((short*)(&_data), ((short*)(&_data))+1, tmp_data);
 
 	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
 	abonent->send_data_async(CODE_OUT, 1, tmp_don);
 	abonent->send_data_async(DATA_OUT, 2, tmp_data);
 
-	int type_flag;
-	int code_flag;
-	int data_flag;
+	clear_awaited_ks(0);//СЃР±СЂРѕСЃ РІСЃРµС…
 
-	QVariantList type_data;
-	QVariantList code_data;
-	QVariantList data_data;
-
-	monitor->set_awaited_ks(type_ks, type_flag, type_data);
-	monitor->set_awaited_ks(code_ks, code_flag, code_data);
+	set_awaited_ks(type_ks);
+	set_awaited_ks(code_ks);
 	if (receive_words != 0)
 	{
 		data_ks = BTI1553_ValPackCWD(1/*adr*/, 0, DATA_IN, receive_words);
-		monitor->set_awaited_ks(data_ks, data_flag, data_data);
+		set_awaited_ks(data_ks);
 	}
 
 	foi_handler->CBK_interupt();
 
+	/////////////////////////////////////////////
+
+	//OMNI_Controller* controller =(**this)->getController(CHANNEL_1);
+	//unsigned short aa = 0x0000 + BU_SK;
+	//controller->send_data(1, TYPE_IN, 1, &aa);
+	//unsigned short bb = 0x00FF;
+	//Sleep(100);
+	//controller->send_data(1, RESP_IN, 1, &bb);
+	//unsigned short dd = 0x00FF;
+	//Sleep(100);
+	//controller->send_data(1, RESP_IN, 1, &dd);
+	//unsigned short* cc = new unsigned short[32];
+	//for (int i = 0; i < 32; i++)
+	//	cc[i] = i;
+	//Sleep(100);
+	//controller->send_data(1, DATA_IN, 32, cc);
+
+	/////////////////////////////////////////////
+
 	QTime begin_time = QTime::currentTime();
 	while(begin_time.msecsTo(QTime::currentTime()) < wait_time)
 	{
+		QApplication::processEvents();
+		int & type_flag = awaited_msgs[type_ks].flag;
+		QVariantList & type_data = awaited_msgs[type_ks].data;
+		int & code_flag = awaited_msgs[code_ks].flag;
+		QVariantList & code_data = awaited_msgs[code_ks].data;
 		if (type_flag == 1)
 		{
 			if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
-				throw std::exception("Получен пустой массив данных для кода запроса (ошибка СПО МКПА)");
+				throw std::exception("РџРѕР»СѓС‡РµРЅ РїСѓСЃС‚РѕР№ РјР°СЃСЃРёРІ РґР°РЅРЅС‹С… РґР»СЏ РєРѕРґР° Р·Р°РїСЂРѕСЃР° (РѕС€РёР±РєР° РЎРџРћ РњРљРџРђ)");
 			if ((type_data[0].toList().at(0).toInt() & 0x8000) != 0)
-				throw std::exception("СПО БУ передало отрицательную квитанцию на код запроса");
+				throw std::exception("РЎРџРћ Р‘РЈ РїРµСЂРµРґР°Р»Рѕ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅСѓСЋ РєРІРёС‚Р°РЅС†РёСЋ РЅР° РєРѕРґ Р·Р°РїСЂРѕСЃР°");
 		}
 		if (code_flag > 0)
 		{
 			if (code_data.isEmpty() || !code_data[0].canConvert(QVariant::List))
-				throw std::exception("Получен пустой массив данных для кода донесения (ошибка СПО МКПА)");
+				throw std::exception("РџРѕР»СѓС‡РµРЅ РїСѓСЃС‚РѕР№ РјР°СЃСЃРёРІ РґР°РЅРЅС‹С… РґР»СЏ РєРѕРґР° РґРѕРЅРµСЃРµРЅРёСЏ (РѕС€РёР±РєР° РЎРџРћ РњРљРџРђ)");
 			if (!type_flag)
-				throw std::exception("Нарушена логика работы СПО БУ: получена квитанция о коде донесения, хотя квитанция о коде запроса не получена");
+				throw std::exception("РќР°СЂСѓС€РµРЅР° Р»РѕРіРёРєР° СЂР°Р±РѕС‚С‹ РЎРџРћ Р‘РЈ: РїРѕР»СѓС‡РµРЅР° РєРІРёС‚Р°РЅС†РёСЏ Рѕ РєРѕРґРµ РґРѕРЅРµСЃРµРЅРёСЏ, С…РѕС‚СЏ РєРІРёС‚Р°РЅС†РёСЏ Рѕ РєРѕРґРµ Р·Р°РїСЂРѕСЃР° РЅРµ РїРѕР»СѓС‡РµРЅР°");
 			int tmp_code = code_data[0].toList().at(0).toInt();
 
 			if (tmp_code == 0xFF00)
-				throw std::exception("СПО БУ передало отрицательную квитанцию на код донесения");
+				throw std::exception("РЎРџРћ Р‘РЈ РїРµСЂРµРґР°Р»Рѕ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅСѓСЋ РєРІРёС‚Р°РЅС†РёСЋ РЅР° РєРѕРґ РґРѕРЅРµСЃРµРЅРёСЏ");
 			else if (tmp_code != 0x00FF)
-				throw std::exception(QString("СПО БУ передало неизвестную квитанцию на код донесения (%1)").arg(tmp_code).toLocal8Bit().data());
+				throw std::exception(QString("РЎРџРћ Р‘РЈ РїРµСЂРµРґР°Р»Рѕ РЅРµРёР·РІРµСЃС‚РЅСѓСЋ РєРІРёС‚Р°РЅС†РёСЋ РЅР° РєРѕРґ РґРѕРЅРµСЃРµРЅРёСЏ (%1)").arg(tmp_code).toLocal8Bit().data());
 			if (code_flag == 2)
 			{
 				tmp_code = code_data[1].toList().at(0).toInt();
 				if (tmp_code == 0xFF00)
-					throw std::exception("СПО БУ передало отрицательную квитанцию на прочитанные данные");
+					throw std::exception("РЎРџРћ Р‘РЈ РїРµСЂРµРґР°Р»Рѕ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅСѓСЋ РєРІРёС‚Р°РЅС†РёСЋ РЅР° РїСЂРѕС‡РёС‚Р°РЅРЅС‹Рµ РґР°РЅРЅС‹Рµ");
 				else if (tmp_code != 0x00FF)
-					throw std::exception(QString("СПО БУ передало неизвестную квитанцию на прочитанные данные (%1)").arg(tmp_code).toLocal8Bit().data());
+					throw std::exception(QString("РЎРџРћ Р‘РЈ РїРµСЂРµРґР°Р»Рѕ РЅРµРёР·РІРµСЃС‚РЅСѓСЋ РєРІРёС‚Р°РЅС†РёСЋ РЅР° РїСЂРѕС‡РёС‚Р°РЅРЅС‹Рµ РґР°РЅРЅС‹Рµ (%1)").arg(tmp_code).toLocal8Bit().data());
 
 			}
 		}
 		
 		if (receive_words != 0)
 		{
+			int & data_flag = awaited_msgs[data_ks].flag;
+			QVariantList & data_data = awaited_msgs[data_ks].data;
 			if (data_flag == 1)
 			{
 				if (data_data.isEmpty() || !data_data[0].canConvert(QVariant::List))
-					throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
+					throw std::exception("РџРѕР»СѓС‡РµРЅ РїСѓСЃС‚РѕР№ РјР°СЃСЃРёРІ РґР°РЅРЅС‹С… РґР»СЏ РїРѕР»СѓС‡РµРЅРЅС‹С… РґР°РЅРЅС‹С… (РѕС€РёР±РєР° РЎРџРћ РњРљРџРђ)");
 				if (code_flag != 2)
-					throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
+					throw std::exception("РќР°СЂСѓС€РµРЅР° Р»РѕРіРёРєР° СЂР°Р±РѕС‚С‹ РЎРџРћ Р‘РЈ: РїРѕР»СѓС‡РµРЅС‹ РґР°РЅРЅС‹Рµ РІ 4-Р№ РїРѕРґР°РґСЂРµСЃ Р±РµР· РєРІРёС‚Р°РЅС†РёРё РѕР± СѓСЃРїРµС€РЅРѕРј РїСЂРёРµРјРµ РєРѕРјР°РЅРґС‹");
 				(**this)->val = data_data[0].toList();
 			}
 		}
 
-		if ( (type_flag == 1) && (code_flag == 2) && ( (receive_words == 0) || (data_flag == 1) ) )
+		if ( (type_flag == 1) && (code_flag == 2) && ( (receive_words == 0) || (awaited_msgs[data_ks].flag == 1) ) )
 			break;
+
+		if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
+			throw std::exception(QString("Р’СЃРµ РЅРµРѕР±С…РѕРґРёРјС‹Рµ РѕС‚РІРµС‚С‹ РЅРµ Р±С‹Р»Рё РїРѕР»СѓС‡РµРЅС‹ Р·Р° РІСЂРµРјСЏ %1РјСЃ").arg(wait_time).toLocal8Bit().data());
+
 	}
 
-	if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
-		throw std::exception(QString("Все необходимые ответы не были получены за время %1мс").arg(wait_time).toLocal8Bit().data());
 
 }
 
 //void OMNIBUSModuleBU::ExecuteFromList(QString IMYA, const QList<QVariant>& SDN_ZNACHENIEN_, bool tpo)
 //{
-//	/*SDN_ZNACHENIEN_ - <СДi, ЗНАЧ>*/
+//	/*SDN_ZNACHENIEN_ - <РЎР”i, Р—РќРђР§>*/
 //	KPI_COMMANDS::const_iterator cmd = kpi_commands.find(IMYA.toStdString());
 //	if(cmd == kpi_commands.end())
-//		throw std::exception("Вызов неизвестной команды");
+//		throw std::exception("Р’С‹Р·РѕРІ РЅРµРёР·РІРµСЃС‚РЅРѕР№ РєРѕРјР°РЅРґС‹");
 //
 //	QMap<int, QString> tmp_map;
 //	QVector<QVariant> vec = SDN_ZNACHENIEN_.toVector();
 //
-//	//Получаем map со славами переданными пользователем
+//	//РџРѕР»СѓС‡Р°РµРј map СЃРѕ СЃР»Р°РІР°РјРё РїРµСЂРµРґР°РЅРЅС‹РјРё РїРѕР»СЊР·РѕРІР°С‚РµР»РµРј
 //	for(int i = 0; i < vec.size(); ++i)
 //	{
 //		auto lst = vec[i].toList();
@@ -173,27 +227,27 @@ void OMNIBUSModuleBU::send_word(int _data, DON_CODES don_code, int receive_words
 //			tmp_map[lst.at(0).toInt()] = QString("%1").arg(lst.at(1).toInt(), 4, 16, QChar('0')).toUpper();
 //	}
 //
-//	//Пройти по всем эталонам и проверить заданные константы и заполнение Хов
+//	//РџСЂРѕР№С‚Рё РїРѕ РІСЃРµРј СЌС‚Р°Р»РѕРЅР°Рј Рё РїСЂРѕРІРµСЂРёС‚СЊ Р·Р°РґР°РЅРЅС‹Рµ РєРѕРЅСЃС‚Р°РЅС‚С‹ Рё Р·Р°РїРѕР»РЅРµРЅРёРµ РҐРѕРІ
 //	const DATA_WORDS& words = cmd->second.get<4>();
 //	QString err_msg = "";
 //	for(DATA_WORDS::size_type i = 0; i < words.size(); ++i)
 //	{
 //		bool contains = tmp_map.contains(i);
-//		if((words.at(i).find_first_of('X') != std::string::npos) && !contains)//Если в строке есть Х, а пользователь слово не предоставил
+//		if((words.at(i).find_first_of('X') != std::string::npos) && !contains)//Р•СЃР»Рё РІ СЃС‚СЂРѕРєРµ РµСЃС‚СЊ РҐ, Р° РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ СЃР»РѕРІРѕ РЅРµ РїСЂРµРґРѕСЃС‚Р°РІРёР»
 //		{
-//			err_msg += QString("Выдача %1. Слово данных %2 не задано. Требуется слово вида %3\n").arg(IMYA).arg(i + 1).arg(words.at(i).c_str());
+//			err_msg += QString("Р’С‹РґР°С‡Р° %1. РЎР»РѕРІРѕ РґР°РЅРЅС‹С… %2 РЅРµ Р·Р°РґР°РЅРѕ. РўСЂРµР±СѓРµС‚СЃСЏ СЃР»РѕРІРѕ РІРёРґР° %3\n").arg(IMYA).arg(i + 1).arg(words.at(i).c_str());
 //			continue;
 //		}
 //
-//		if(!contains)//Если пользователь не заменил слово, берем из таблицы
+//		if(!contains)//Р•СЃР»Рё РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ Р·Р°РјРµРЅРёР» СЃР»РѕРІРѕ, Р±РµСЂРµРј РёР· С‚Р°Р±Р»РёС†С‹
 //			tmp_map[i] = QString(words.at(i).c_str());
-//		else//Иначе проверяем, что он нам понаписал
+//		else//РРЅР°С‡Рµ РїСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ РѕРЅ РЅР°Рј РїРѕРЅР°РїРёСЃР°Р»
 //		{
 //			for(DATA_WORDS::value_type::size_type j = 0; j < words.at(i).size(); ++j)
 //			{
 //					if(words.at(i).find_first_of('X') != std::string::npos)
 //						if(words.at(i).at(j) != 'X' && tmp_map[i].at(j) != words.at(i).at(j))
-//							err_msg += QString("Выдача %1. Нарушен шаблон ввода 0x%1 в %2 слове в %3 символе\n").arg(IMYA).arg(words.at(i).c_str()).arg(i).arg(j);
+//							err_msg += QString("Р’С‹РґР°С‡Р° %1. РќР°СЂСѓС€РµРЅ С€Р°Р±Р»РѕРЅ РІРІРѕРґР° 0x%1 РІ %2 СЃР»РѕРІРµ РІ %3 СЃРёРјРІРѕР»Рµ\n").arg(IMYA).arg(words.at(i).c_str()).arg(i).arg(j);
 //			}
 //		}
 //	}
@@ -207,8 +261,8 @@ void OMNIBUSModuleBU::send_word(int _data, DON_CODES don_code, int receive_words
 //
 //	QString command_name = QString(cmd->second.get<0>().c_str());
 //
-//	if (tpo)//Выдать через ТПО
-//		command_name.insert(0,"АБ");
+//	if (tpo)//Р’С‹РґР°С‚СЊ С‡РµСЂРµР· РўРџРћ
+//		command_name.insert(0,"РђР‘");
 //
 //	ExecuteCmd(boost::bind(&OMNIBUSModule::Apply_commandImpl, this, command_name, cmd->second.get<2>(), cmd->second.get<3>(), data), tpo);
 //}

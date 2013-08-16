@@ -44,6 +44,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
 		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));
 		connect(&mko_monitor, SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
+		connect(&mko_monitor, SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();

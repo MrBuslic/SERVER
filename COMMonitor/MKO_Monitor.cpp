@@ -57,12 +57,8 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 	for (msg_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); ++i)
 	{
 		awaited_map_mutex.lock();
-		QMap<int, AWAITED_MSG>::iterator awaited_itr = awaited_msgs.find(i->cwd);
-		if (awaited_itr != awaited_msgs.end())
-		{
-			awaited_itr->flag++;
-			awaited_itr->data << QVariant(i->words);
-		}
+		if (awaited_msgs.contains(i->cwd))
+			emit KSFound(i->cwd, i->words);
 		awaited_map_mutex.unlock();
 
 		if((!retrieved_flag) && (i->get_addr() != 1))
@@ -84,7 +80,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			if(code == 2)
 				emit TpoDataError(msg);
 		}
-		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp")
+		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
 			.arg(i->receive ? "true" : "false")
 			.arg(i->msg.c_str())
 			.arg(i->get_addr())
