@@ -3,7 +3,8 @@
 
 HMODULE MApplication::MCA_LIB = NULL;
 
-MApplication::MApplication(QObject *parent): QObject(parent)
+MApplication::MApplication(QObject *parent)
+	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, ""))
 {
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
@@ -21,7 +22,7 @@ MApplication::MApplication(QObject *parent): QObject(parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	connect(&TranslatorMCA::Instance(), SIGNAL(remoteCall(QString, QVariantList)), this, SLOT(remoteCall(QString, QVariantList)), Qt::DirectConnection);
+	//connect(&TranslatorMCA::Instance(), SIGNAL(remoteCall(QString, QVariantList)), this, SLOT(remoteCall(QString, QVariantList)), Qt::DirectConnection);
 
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
@@ -67,16 +68,19 @@ void MApplication::connectFunctions()
 	if(!MCA_LIB)
 		return;
 
-	typedef DWORD (_stdcall*assignHandler) (OPER, PtrToFunc);
+	typedef DWORD (_stdcall*assignHandler) (OPER, PtrToFunc, void*);
 	assignHandler assign_handler = (assignHandler)GetProcAddress(MCA_LIB, "AssignHandler");
 	
-	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)MApplication::SendKPI);
+	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)MApplication::SendKPI, this);
+	assign_handler(OP_ENDSYNC, (PtrToFunc)MApplication::EndSync, this);
+	assign_handler(OP_ENDSENDKPI, (PtrToFunc)MApplication::EndKpi, this);
+	
 }
 
-DWORD MApplication::SendKPI(PMSG_PUOP kpi)
+DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
 {
 	DWORD* kp = kpi->kpi.dwKPI;
-	QMetaObject::invokeMethod(&TranslatorMCA::Instance(), "remoteCall" , Qt::DirectConnection, 
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "emitRemoteCall", Qt::DirectConnection, 
 								Q_ARG(QString, "ВЫДАТЬ_КПИ"), Q_ARG(QVariantList, 
 								QVariantList()	<< swapInt(int(kp[0])) 
 												<< swapInt(int(kp[1])) 
@@ -95,4 +99,21 @@ int MApplication::swapInt(int a)
 {
 	//std::swap(((short*)&a)[0],((short*)&a)[1]);
 	return a;
+}
+
+DWORD MApplication::EndSync(PMSG_PUOP kpi, void* par)
+{
+	MApplication* m_app = static_cast<MApplication*>(par);
+	SetEvent(m_app->EndSyncEvent);
+	m_app->setRes(kpi->result);
+
+	return 0;
+}
+DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
+{
+	MApplication* m_app = static_cast<MApplication*>(par);
+	SetEvent(m_app->EndKpiEvent);
+	m_app->setRes(kpi->result);
+
+	return 0;
 }

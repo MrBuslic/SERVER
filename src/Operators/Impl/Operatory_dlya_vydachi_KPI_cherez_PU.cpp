@@ -3,6 +3,7 @@
 #include <qtextstream.h>
 #include <boost\shared_array.hpp>
 #include <QTextCodec>
+#include "Counters.hpp"
 
 int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 {
@@ -105,20 +106,40 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		sinf.NumVxSync = NS;
 		sinf.IsRT = PKOI;
 
-		DWORD res = vx_sync(sinf);
+		res = vx_sync(sinf);
 
-		typedef DWORD (__stdcall*getErr)(DWORD, char*);
-		getErr get_err = (getErr)GetProcAddress(MCA_LIB, "GetErrorText");
-		if(get_err != NULL)
+		Counter counter;
+		counter.start("мс");
+
+		while(MsgWaitForMultipleObjects(1, &EndSyncEvent, FALSE, 40000, QS_ALLEVENTS) == 1)
 		{
-			char buf[256];
-			get_err(res, buf); 
-			QTextCodec* codec = QTextCodec::codecForName("cp1251");
-			QString tmp_str = codec->toUnicode(buf);
-			toProtocol(tmp_str);
+			QCoreApplication::processEvents();
+			if(counter.elapsed() >= 40000)
+			{
+				last_res = 1;
+				toProtocol("Ошибка вхождения в синхронизацию: превышен заданный временной интервал исполнения");
+				break;
+			}
 		}
-		else
-			toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+
+		ResetEvent(EndSyncEvent);
+
+		res = last_res;
+		if(res)
+		{
+			typedef DWORD (__stdcall*getErr)(DWORD, char*);
+			getErr get_err = (getErr)GetProcAddress(MCA_LIB, "GetErrorText");
+			if(get_err != NULL)
+			{
+				char buf[256];
+				get_err(res, buf); 
+				QTextCodec* codec = QTextCodec::codecForName("cp1251");
+				QString tmp_str = codec->toUnicode(buf);
+				toProtocol(tmp_str);
+			}
+			else
+				toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+		}
 	}
 	else
 		toProtocol("Ошибка вхождения в синхронизацию: нулевой указатель на функцию подключения из библиотеки");
@@ -154,20 +175,39 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			);
 		std::copy(kpi_buf.begin(), kpi_buf.end(), kpi->KPI);
 	
-		DWORD res = send_kpi(kpi);
-
-		typedef DWORD (__stdcall*getErr)(DWORD, char*);
-		getErr get_err = (getErr)GetProcAddress(MCA_LIB, "GetErrorText");
-		if(get_err != NULL)
+		res = send_kpi(kpi);
+		Counter counter;
+		counter.start("мс");
+		unsigned int timeout = KPI1.count() * 2000 + 15000;
+		while(MsgWaitForMultipleObjects(1, &EndSyncEvent, FALSE, timeout, QS_ALLEVENTS) == 1)
 		{
-			char buf[256];
-			get_err(res, buf); 
-			QTextCodec* codec = QTextCodec::codecForName("cp1251");
-			QString tmp_str = codec->toUnicode(buf);
-			toProtocol(tmp_str);
+			QCoreApplication::processEvents();
+			if(counter.elapsed() >= timeout)
+			{
+				last_res = 1;
+				toProtocol("Ошибка выдачи КПИ: превышен заданный временной интервал исполнения");
+				break;
+			}
 		}
-		else
-			toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+
+		ResetEvent(EndSyncEvent);
+
+		res = last_res;
+		if(res)
+		{
+			typedef DWORD (__stdcall*getErr)(DWORD, char*);
+			getErr get_err = (getErr)GetProcAddress(MCA_LIB, "GetErrorText");
+			if(get_err != NULL)
+			{
+				char buf[256];
+				get_err(res, buf); 
+				QTextCodec* codec = QTextCodec::codecForName("cp1251");
+				QString tmp_str = codec->toUnicode(buf);
+				toProtocol(tmp_str);
+			}
+			else
+				toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
+		}
 	}
 	else
 		toProtocol("Ошибка выдачи КПИ: нулевой указатель на функцию подключения из библиотеки");

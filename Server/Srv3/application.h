@@ -24,20 +24,6 @@ enum ERROR_CODES
 	DRIVER_ERROR,
 };
 
-class Translator : public QObject
-{
-	Q_OBJECT
-public:
-	Translator(QObject* parent = 0)
-	{};
-signals:
-	void remoteCall(QString name, QVariantList args);
-};
-
-typedef Loki::SingletonHolder<Translator, Loki::CreateUsingNew,Loki::NoDestroy> TranslatorMCA;
-
-
-
 class MApplication : public QObject, public QAxBindable
 {
     Q_OBJECT
@@ -56,6 +42,8 @@ public:
 	{
 		 FreeLibrary(MCA_LIB);
 	}
+	HANDLE EndSyncEvent;
+	HANDLE EndKpiEvent;
 	Q_PROPERTY(double IBEP_P READ getP);
 	Q_PROPERTY(double IBEP_I READ getI);
 	Q_PROPERTY(double IBEP_U READ getU);
@@ -82,8 +70,15 @@ public:
 		return ibep_rplus;
 	}
 	static HMODULE MCA_LIB;
-	static DWORD SendKPI(PMSG_PUOP kpi);
+	static DWORD SendKPI(PMSG_PUOP kpi, void* par);
+	static DWORD EndSync(PMSG_PUOP kpi, void* par);
+	static DWORD EndKpi(PMSG_PUOP kpi, void* par);
+	void setRes(DWORD res)
+	{
+		last_res = res;
+	}
 private:
+	DWORD last_res;
 	static int swapInt(int a);
 	int func_res;
 	double ibep_p;
@@ -160,10 +155,6 @@ public slots:
 	int ZAVERSHENIE_SEANSA_MPSH();
 
 	int SNYAT_NPK_MOSHH();
-	void remoteCall(QString name, QVariantList args)
-	{
-		emit emitRemoteCall(name, args);
-	}
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства

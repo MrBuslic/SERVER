@@ -50,6 +50,9 @@ typedef enum _OPER
    OP_KPRM_SETREGVTF,       // установить режим ВТФ
    OP_KPRM_SETREGIM,        // установить режим ИМ
    OP_KPRM_CLEARCODDEC,     // сброс микросхемы кодера-декодера приемника
+   //======================
+   OP_ENDSYNC       = 0xCA, // обработчик донесения о завершении синхронизации
+   OP_ENDSENDKPI            // обработчик донесения о выдачи КПИ
    } OPER;
 //
 //---------------------------------------------------------------------------
@@ -203,6 +206,7 @@ typedef struct _MSG_PUOP
         LIT_OUT   setLitKPRD;
         LIT_IN    setLitPRM;
         PI8       setPI8;
+        DWORD     result;
         };
   }MSG_PUOP,*PMSG_PUOP;
 //
@@ -278,7 +282,7 @@ typedef struct _FIN_TEST
 
 // определение сигнатуры функции-обработчика
 //
-typedef DWORD (*PtrToFunc)(PMSG_PUOP);  // параметр-указатель на приёмный буфер
+typedef DWORD (*PtrToFunc)(PMSG_PUOP, void *Param);  // параметр-указатель на приёмный буфер
 //
 /***************************************************************************
  **               Б И Б Л И О Т Е Ч Н Ы Е   Ф У Н К Ц И И                 **
@@ -293,7 +297,7 @@ typedef DWORD (*PtrToFunc)(PMSG_PUOP);  // параметр-указатель на приёмный буфер
 // возвращаемое значение:
 //  0 - при успехе, иначе - код ошибки
 //
-MCAPUOP_API DWORD _stdcall AssignHandler (OPER op, PtrToFunc ptr);
+MCAPUOP_API DWORD _stdcall AssignHandler (OPER op, PtrToFunc ptr, void* param);
 //
 //---------------------------------------------------------------------------
 //    Ф у н к ц и и   у п р а в л е н и я   с е т. с о е д и н е н и е м
