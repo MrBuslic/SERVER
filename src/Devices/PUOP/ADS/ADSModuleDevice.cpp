@@ -181,6 +181,9 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 
 	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
 	{
+		if((i == 14) || (i ==15) || (i == 39) || (i == 40))
+			continue;
+
 		if (std::find(chans.begin(), chans.end(), i+pyro_ads_start_chan+1)!= chans.end())
 		{
 			//найдено
