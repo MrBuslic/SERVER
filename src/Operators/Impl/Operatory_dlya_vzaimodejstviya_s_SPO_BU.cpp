@@ -8,12 +8,31 @@ int MApplication::REZHIM_PEREDACHI_KOMAND_impl(QString IMYA)
 }
 int MApplication::VYDAT_KU_impl(QString KOMANDA)
 {
+	int res = LOGIC_ERROR;
 	if (KU_Mode == "ВЧ")
 	{
 		if (KOMANDA.contains("РКН"))
-			int a =5;
+		{
+			KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(KOMANDA.toStdString());
+			if (kpi_itr == kpi_commands.end())
+				throw std::exception("Неизвестная команда");
+			unsigned int tmp_KS = 0xE0000007;
+			tmp_KS += QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3;
+			tmp_KS += kpi_itr->second.get<3>() << 19; 
+			tmp_KS += kpi_itr->second.get<2>() << 24; 
+
+			emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+													<<0/*ВЧ*/
+													<<1/*контроль донесения*/
+													<<3/*РКН1*/
+													<<1/*число слов*/
+													<<1/*признак РКН*/
+													<<0/*признак модификации*/
+													<<QVariant(QVariantList()<<tmp_KS/*информация*/)
+															, res);
+		}
 	}
-	return SUCCESS;
+	return res;
 }
 int MApplication::UST_BV_impl(QString BV){return NOT_IMPLEMENTED;}
 int MApplication::STOP_BV_impl(){return NOT_IMPLEMENTED;}
