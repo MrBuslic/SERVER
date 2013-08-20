@@ -101,6 +101,52 @@ void OMNIBUSModuleBU::clear_awaited_ks(int KS)
 	}
 }
 
+void OMNIBUSModuleBU::send_command(BU_CODES code)
+{
+	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	unsigned short tmp_type[1];
+	tmp_type[0] = code;
+
+	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+
+	clear_awaited_ks(0);//сброс всех
+
+	set_awaited_ks(type_ks);
+
+	foi_handler->CBK_interupt();
+
+	/////////////////////////////////////////////
+
+	//OMNI_Controller* controller =(**this)->getController(CHANNEL_1);
+	//unsigned short aa = 0x0000 + BU_SK;
+	//controller->send_data(1, TYPE_IN, 1, &aa);
+
+	/////////////////////////////////////////////
+
+	QTime begin_time = QTime::currentTime();
+	while(begin_time.msecsTo(QTime::currentTime()) < wait_time)
+	{
+		QApplication::processEvents();
+		int & type_flag = awaited_msgs[type_ks].flag;
+		QVariantList & type_data = awaited_msgs[type_ks].data;
+		if (type_flag == 1)
+		{
+			if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
+				throw std::exception("Получен пустой массив данных для кода запроса (ошибка СПО МКПА)");
+			if ((type_data[0].toList().at(0).toInt() & 0x8000) != 0)
+				throw std::exception("СПО БУ передало отрицательную квитанцию на код запроса");
+		}
+
+		if ( (type_flag == 1) )
+			break;
+
+		if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
+			throw std::exception(QString("Ответ не был получен за время %1мс").arg(wait_time).toLocal8Bit().data());
+
+	}
+
+}
+
 void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());

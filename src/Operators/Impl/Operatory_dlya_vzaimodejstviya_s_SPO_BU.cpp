@@ -42,8 +42,18 @@ int MApplication::UST_BV_impl(QString BV)
 	omni_bu.send_SK(tmp_KS, QList<unsigned int>(), 0);
 	return SUCCESS;
 }
-int MApplication::STOP_BV_impl(){return NOT_IMPLEMENTED;}
-int MApplication::PUSK_BV_impl(){return NOT_IMPLEMENTED;}
+int MApplication::STOP_BV_impl()
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	omni_bu.send_command(BU_STOP);
+	return SUCCESS;
+}
+int MApplication::PUSK_BV_impl()
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	omni_bu.send_command(BU_START);
+	return SUCCESS;
+}
 int MApplication::ZAPM_impl(QString M, int NOMER, QVariantList SD1){return NOT_IMPLEMENTED;}
 int MApplication::UEM_impl(QString M, int NOMER, int MASKA){return NOT_IMPLEMENTED;}
 int MApplication::UNM_impl(QString M, int NOMER, int MASKA){return NOT_IMPLEMENTED;}

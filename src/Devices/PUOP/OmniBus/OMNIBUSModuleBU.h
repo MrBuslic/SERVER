@@ -124,6 +124,7 @@ public slots:
 	void KSFound(int KS, QVariantList data);
 public:
 	void send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
+	void send_command(BU_CODES code);
 	void set_auto_bus(bool _auto_bus)
 	{
 		auto_bus = _auto_bus;
