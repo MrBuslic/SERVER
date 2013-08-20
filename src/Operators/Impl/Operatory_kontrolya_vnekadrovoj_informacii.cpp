@@ -2179,20 +2179,20 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	//////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
 	QVariantList ok_list;
 
-	ok_list << QVariant(QVariantList() << 513 << 0)
-			<< QVariant(QVariantList() << 521 << 0)
-			<< QVariant(QVariantList() << 529 << 0)
-			<< QVariant(QVariantList() << 537 << 0);
+	ok_list << QVariant(QVariantList() << 465 << 0)
+			<< QVariant(QVariantList() << 473 << 0)
+			<< QVariant(QVariantList() << 481 << 0)
+			<< QVariant(QVariantList() << 489 << 0);
 
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
 
 	ok_list.clear();
 
-	ok_list << QVariant(QVariantList() << 582 << 1) 
-			<< QVariant(QVariantList() << 598 << 1)
-			<< QVariant(QVariantList() << 614 << 1)
-			<< QVariant(QVariantList() << 630 << 1);
+	ok_list << QVariant(QVariantList() << 534 << 1) 
+			<< QVariant(QVariantList() << 550 << 1)
+			<< QVariant(QVariantList() << 566 << 1)
+			<< QVariant(QVariantList() << 582 << 1);
 	
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
@@ -2255,21 +2255,21 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 //////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
 	QVariantList ok_list;
 
-	ok_list << QVariant(QVariantList() << 513 << 0)
-			<< QVariant(QVariantList() << 521 << 0)
-			<< QVariant(QVariantList() << 529 << 0)
-			<< QVariant(QVariantList() << 537 << 0);
+	ok_list << QVariant(QVariantList() << 465 << 0)
+		<< QVariant(QVariantList() << 473 << 0)
+		<< QVariant(QVariantList() << 481 << 0)
+		<< QVariant(QVariantList() << 489 << 0);
 
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
 
 	ok_list.clear();
 
-	ok_list << QVariant(QVariantList() << 582 << 1) 
-			<< QVariant(QVariantList() << 598 << 1)
-			<< QVariant(QVariantList() << 614 << 1)
-			<< QVariant(QVariantList() << 630 << 1);
-	
+	ok_list << QVariant(QVariantList() << 534 << 1) 
+		<< QVariant(QVariantList() << 550 << 1)
+		<< QVariant(QVariantList() << 566 << 1)
+		<< QVariant(QVariantList() << 582 << 1);
+
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
 	//////////////////////////////////////////////////////////////////////////////////////////////////

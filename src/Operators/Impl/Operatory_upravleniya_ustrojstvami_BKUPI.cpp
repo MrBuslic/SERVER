@@ -138,9 +138,9 @@ int MApplication::USTANOVIT_MBK04_PI15_impl()
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ15 в МБК04", LOGIC_ERROR);
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 227 << 1);
-	ok_list << QVariant(QVariantList() << 228 << 0);
-	ok_list << QVariant(QVariantList() << 229 << 0);
+	ok_list << QVariant(QVariantList() << 179 << 1);
+	ok_list << QVariant(QVariantList() << 180 << 0);
+	ok_list << QVariant(QVariantList() << 181 << 0);
 
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("Установка режима ПИ15 в МБК04 НЕ НОРМА", LOGIC_ERROR);
@@ -155,9 +155,9 @@ int MApplication::USTANOVIT_MBK04_PI8_impl()
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПИ8 в МБК04", LOGIC_ERROR);
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 227 << 0);
-	ok_list << QVariant(QVariantList() << 228 << 1);
-	ok_list << QVariant(QVariantList() << 229 << 0);
+	ok_list << QVariant(QVariantList() << 179 << 0);
+	ok_list << QVariant(QVariantList() << 180 << 1);
+	ok_list << QVariant(QVariantList() << 181 << 0);
 
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("Установка режима ПИ8 в МБК04 НЕ НОРМА", LOGIC_ERROR);
@@ -172,9 +172,9 @@ int MApplication::USTANOVIT_MBK04_VTF_impl()
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ВТФ в МБК04", LOGIC_ERROR);
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 227 << 0);
-	ok_list << QVariant(QVariantList() << 228 << 0);
-	ok_list << QVariant(QVariantList() << 229 << 1);
+	ok_list << QVariant(QVariantList() << 179 << 0);
+	ok_list << QVariant(QVariantList() << 180 << 0);
+	ok_list << QVariant(QVariantList() << 181 << 1);
 
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("Установка режима ВТФ в МБК04 НЕ НОРМА", LOGIC_ERROR);
@@ -322,7 +322,7 @@ int MApplication::USTANOVIT_MBK07_LIT_impl(int NOMER)
 
 	QVariantList ok_list;
 	for (int i = 1; i < 9; ++i)
-		ok_list << QVariant(QVariantList() << (760 + i) << ((i == NOMER) ? 1 : 0));
+		ok_list << QVariant(QVariantList() << (728 + i) << ((i == NOMER) ? 1 : 0));
 
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("ОК литеры в МБК07 НЕ НОРМА", LOGIC_ERROR);
@@ -391,7 +391,7 @@ int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
 		LOG_AND_RETURN("Ошибка выдачи команды на установку ПСП в МБК07", LOGIC_ERROR);
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 753 << (PSP-1));
+	ok_list << QVariant(QVariantList() << 721 << (PSP-1));
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("Установка ПСП в МБК07 НЕ НОРМА", LOGIC_ERROR);
 
@@ -474,9 +474,9 @@ int MApplication::USTANOVIT_MBK07_VYXOD_impl(QString ANTENNA)
 		LOG_AND_RETURN("Ошибка выдачи команды на установку выхода в МБК07", LOGIC_ERROR);
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 755 << C1);
-	ok_list << QVariant(QVariantList() << 756 << C2);
-	ok_list << QVariant(QVariantList() << 757 << C3);
+	ok_list << QVariant(QVariantList() << 723 << C1);
+	ok_list << QVariant(QVariantList() << 724 << C2);
+	ok_list << QVariant(QVariantList() << 725 << C3);
 
 	if (SUCCESS != KONTROL_OK(ok_list))
 		LOG_AND_RETURN("ОК литеры в МБК07 НЕ НОРМА", LOGIC_ERROR);
