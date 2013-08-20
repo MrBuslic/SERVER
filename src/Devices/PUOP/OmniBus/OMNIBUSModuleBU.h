@@ -71,7 +71,6 @@ struct AWAITED_MSG
 {
 	AWAITED_MSG() : flag(0), data() {}
 	AWAITED_MSG(const AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
-	AWAITED_MSG(AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
 	AWAITED_MSG& operator =(const AWAITED_MSG& _other)
 	{
 		flag = _other.flag;

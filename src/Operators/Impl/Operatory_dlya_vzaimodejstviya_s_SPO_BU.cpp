@@ -34,7 +34,14 @@ int MApplication::VYDAT_KU_impl(QString KOMANDA)
 	}
 	return res;
 }
-int MApplication::UST_BV_impl(QString BV){return NOT_IMPLEMENTED;}
+int MApplication::UST_BV_impl(QString BV)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	QTime::fromString(BV, "HH:mm:ss");
+	unsigned int tmp_KS = SK_UST_BV + (PREFIX_SK << 30);
+	omni_bu.send_SK(tmp_KS, QList<unsigned int>(), 0);
+	return SUCCESS;
+}
 int MApplication::STOP_BV_impl(){return NOT_IMPLEMENTED;}
 int MApplication::PUSK_BV_impl(){return NOT_IMPLEMENTED;}
 int MApplication::ZAPM_impl(QString M, int NOMER, QVariantList SD1){return NOT_IMPLEMENTED;}
@@ -73,6 +80,7 @@ int MApplication::UE_CHKU_impl(int NOMER_CHKU, int MASKA){return NOT_IMPLEMENTED
 int MApplication::UN_CHKU_impl(int NOMER_CHKU, int MASKA){return NOT_IMPLEMENTED;}
 int MApplication::ZAP_ABN_impl(int ADR, int PADR, int BAJT_DANNYX){return NOT_IMPLEMENTED;}
 int MApplication::ZAP_CHIS_impl(int NOMER_CHIS, int INFORMACIYA){return NOT_IMPLEMENTED;}
+int MApplication::ZAP_CHKO_impl(int NOMER_CHKO, int INFORMACIYA){return NOT_IMPLEMENTED;}
 int MApplication::ZAP_CHKD_impl(int NOMER_CHKD, int CHISLO){return NOT_IMPLEMENTED;}
 int MApplication::MIP_impl(int ADR_PPZU, QVariantList SLOVO1){return NOT_IMPLEMENTED;}
 int MApplication::ZAP_CHMP_impl(int NOMER_CHMP, QVariantList SLOVO1){return NOT_IMPLEMENTED;}

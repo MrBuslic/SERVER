@@ -777,6 +777,7 @@ public slots:
 	int UN_CHKU(int NOMER_CHKU, int MASKA);
 	int ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX);
 	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
+	int ZAP_CHKO(int NOMER_CHKO, int INFORMACIYA);
 	int ZAP_CHKD(int NOMER_CHKD, int CHISLO);
 	int MIP(int ADR_PPZU, QVariantList SLOVO1);
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
