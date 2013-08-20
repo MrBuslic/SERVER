@@ -41,7 +41,7 @@ struct OKDATA
 	std::string full_comment;//Общий комментарий на группу разрядов
 	std::vector<OK_CONSTANT> conts;//Возможные значения группы разрядов
 };
-typedef boost::tuple<int/*адрес*/, int/*подадрес*/, int/*слова данных*/, OKDATA > OKDesc;
+typedef boost::tuple<int/*адрес*/, int/*подадрес*/, int/*слова данных*/, OKDATA, int /*сообщение ЦБК*/, int /*СД в сообщении ЦБК*/> OKDesc;
 typedef std::map<int/*номер*/, OKDesc> OKS;
 typedef std::map<int/*номер*/, int/*устройство*/> OK_Devs;
 typedef std::map<QString, int> DEV_NAMES;

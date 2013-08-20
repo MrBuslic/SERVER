@@ -13,7 +13,7 @@ class LogHolder
 		//QString crash_log_path = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("monitor_crash_logs");
 		//QDir crash_logs_dir(crash_log_path);
 		//QString log = QString("%1/%2_monitor_logging.log").arg(crash_log_path).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
-		QString log = "c:/temp.log";
+		QString log = "temp.log";
 		code_logging = std::ofstream(log.toLocal8Bit());
 		if (!code_logging.good())
 			throw std::exception("FAIL!");
@@ -33,6 +33,7 @@ public:
 
 MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::Instance()), client_answered(false)
 {
+	MessageBox(0, L"Crab", L"Crab", 32);
 	this->QObject::setObjectName("Сервер монитора для OmniBusBox");
 	Trace::SetOutputStream(LogHolder::instance().stream());
 	Trace::SetOutputLevel(Trace::MSG_DEBUG);
