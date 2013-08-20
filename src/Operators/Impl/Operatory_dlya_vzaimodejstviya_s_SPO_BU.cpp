@@ -37,8 +37,8 @@ int MApplication::VYDAT_KU_impl(QString KOMANDA)
 int MApplication::UST_BV_impl(QString BV)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	QTime::fromString(BV, "HH:mm:ss");
-	unsigned int tmp_KS = SK_UST_BV + (PREFIX_SK << 30);
+	int tmp_bv = QTime::fromString("00:00:00", "hh:mm:ss").secsTo(QTime::fromString(BV, "hh:mm:ss"));
+	unsigned int tmp_KS = SK_UST_BV + ((tmp_bv/4) <<  7) + (PREFIX_SK << 30);
 	omni_bu.send_SK(tmp_KS, QList<unsigned int>(), 0);
 	return SUCCESS;
 }
