@@ -23,7 +23,7 @@ void test(char* str, int res, unsigned short* words)
 
 MASNServ::MASNServ()  : hLib(LibFree(::LoadLibrary(L"asnlibDLL.dll"))), isWorking(true), isOn(true)
 {
-	MessageBox(0, L"Crab!", L"Lul", 32);
+	//MessageBox(0, L"Crab!", L"Lul", 32);
 	asn_init		 = (ASN_Init)		 GetProcAddress(hLib, "asn_Init");
 	asnGetFromDLLMKO = (ASNGetFromDLLMKO)GetProcAddress(hLib, "asn_GetFromDLLMKO");
 	asn_PutToDLLInfo = (ASN_PutToDLLInfo)GetProcAddress(hLib, "asn_PutToDLLInfo");
