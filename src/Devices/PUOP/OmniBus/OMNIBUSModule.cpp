@@ -72,6 +72,7 @@ OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, N
 	tpo_commands["АБЧТАБ"]	  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
 	tpo_commands["АБФ4"]	  = &OMNIBUSModule::F4CommandAsAbonent;
 
+	mko_addresses.insert(1, CHANNEL_2);
 	mko_addresses.insert(2, CHANNEL_2);
 	mko_addresses.insert(3, CHANNEL_2);
 	mko_addresses.insert(4, CHANNEL_2);
