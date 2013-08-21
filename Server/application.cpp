@@ -143,13 +143,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	SErrorLog::Instance().flush();
 }
 
-int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int receive_words)
-{
-	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	omni_bu.send_SK(KS, IS, receive_words);
-	return SUCCESS;
-}
-
 void MApplication::init_pp()
 {
 

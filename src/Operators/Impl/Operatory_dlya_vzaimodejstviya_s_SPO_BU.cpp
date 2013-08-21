@@ -39,33 +39,60 @@ int MApplication::REZHIM_PEREDACHI_KOMAND_impl(QString IMYA)
 	return SUCCESS;
 }
 
+int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int receive_words)
+{
+	if (KU_Mode == "ВЧ") 
+	{
+		int res = LOGIC_ERROR;
+		QVariantList tmp_words = QVariantList() << KS;
+		for (int i=0; i< IS.count(); i++)
+			tmp_words << IS[i];
+		emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+												<<0/*ВЧ*/
+												<<1/*контроль донесения*/
+												<<4/*КПИ2*/
+												<<IS.count()+1/*число слов*/
+												<<0/*признак РКН*/
+												<<0/*признак модификации*/
+												<<QVariant(tmp_words/*информация*/)
+														, res);
+		return res;
+	}
+	if (KU_Mode == "МКО") 
+	{
+		auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+		omni_bu.send_SK(KS, IS, receive_words);
+		return SUCCESS;
+	}
+	return LOGIC_ERROR;
+}
+
 int MApplication::VYDAT_KU_impl(QString KOMANDA)
 {
 	int res = LOGIC_ERROR;
-	if (KU_Mode == "ВЧ")
+	if ( (KU_Mode == "ВЧ") && (KOMANDA.contains("РКН")) )
 	{
-		if (KOMANDA.contains("РКН"))
-		{
-			KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(KOMANDA.toStdString());
-			if (kpi_itr == kpi_commands.end())
-				throw std::exception("Неизвестная команда");
-			unsigned int tmp_KS = 0xE0000007;
-			tmp_KS += QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3;
-			tmp_KS += kpi_itr->second.get<3>() << 19; 
-			tmp_KS += kpi_itr->second.get<2>() << 24; 
+		KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(KOMANDA.toStdString());
+		if (kpi_itr == kpi_commands.end())
+			throw std::exception("Неизвестная команда");
+		unsigned int tmp_KS = 0xE0000007;
+		tmp_KS += QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3;
+		tmp_KS += kpi_itr->second.get<3>() << 19; 
+		tmp_KS += kpi_itr->second.get<2>() << 24; 
 
-			emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
-													<<0/*ВЧ*/
-													<<1/*контроль донесения*/
-													<<3/*РКН1*/
-													<<1/*число слов*/
-													<<1/*признак РКН*/
-													<<0/*признак модификации*/
-													<<QVariant(QVariantList()<<tmp_KS/*информация*/)
-															, res);
-		}
+		emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+												<<0/*ВЧ*/
+												<<1/*контроль донесения*/
+												<<3/*РКН1*/
+												<<1/*число слов*/
+												<<1/*признак РКН*/
+												<<0/*признак модификации*/
+												<<QVariant(QVariantList()<<tmp_KS/*информация*/)
+														, res);
 	}
-	return SUCCESS;
+	else
+		res = VKO_ZAP_impl(KOMANDA, "00:00:00");
+	return res;
 }
 
 int MApplication::UST_BV_impl(QString BV)
