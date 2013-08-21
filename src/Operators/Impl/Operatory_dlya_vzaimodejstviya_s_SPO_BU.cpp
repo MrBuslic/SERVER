@@ -1,5 +1,37 @@
 #include "Application.h"
 
+int MApplication::decode_utc(QString utc)
+{
+	QDateTime tmp = QDateTime::fromString(utc, "dd.MM.yyyy hh:mm:ss");
+	QTime& tmp_time = tmp.time();
+	QDate& tmp_date = tmp.date();
+	return tmp_time.second() + (tmp_time.minute() << 6) + (tmp_time.hour() << 12) + (tmp_date.day() << 17) + (tmp_date.month() << 22) + (tmp_date.year() << 26);
+}
+
+int MApplication::decode_bv(QString bv)
+{
+	if (bv == "00:00:00")
+		return 0x7FFF;
+	int tmp_bv = QTime::fromString("00:00:00", "hh:mm:ss").secsTo(QTime::fromString(bv, "hh:mm:ss"));
+	return tmp_bv/4;
+}
+
+int MApplication::form_vk(QString NOM_KOM, QString BV)
+{
+	QStringList& tmp_list = NOM_KOM.split("-");	
+	int tmp = (decode_bv(BV) << 10);
+	if (tmp_list[1] == "xx")
+		tmp += 0x1FF;
+	else
+		tmp += tmp_list[1].toInt();
+
+	if (tmp_list[0] == "xx")
+		tmp += (0x1F << 25);
+	else
+		tmp += (tmp_list[0].toInt() << 25);
+	return  tmp;
+}
+
 
 int MApplication::REZHIM_PEREDACHI_KOMAND_impl(QString IMYA)
 {
@@ -39,8 +71,7 @@ int MApplication::VYDAT_KU_impl(QString KOMANDA)
 int MApplication::UST_BV_impl(QString BV)
 {
 	int res = LOGIC_ERROR;
-	int tmp_bv = QTime::fromString("00:00:00", "hh:mm:ss").secsTo(QTime::fromString(BV, "hh:mm:ss"));
-	unsigned int tmp_KS = SK_UST_BV + ((tmp_bv/4) <<  7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_UST_BV + (decode_bv(BV) <<  7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
 }
@@ -289,7 +320,7 @@ int MApplication::ZAPAB_impl(int ADR, int PADR, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_CHTAB + (ADR << 25) + (PADR << 19) + (SLOVO1.count() << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_ZAPAB + (ADR << 25) + (PADR << 19) + (SLOVO1.count() << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
 		SLOVO1 << 0;
@@ -302,14 +333,51 @@ int MApplication::ZAPAB_impl(int ADR, int PADR, QVariantList SLOVO1)
 }
 
 
-int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV){return NOT_IMPLEMENTED;}
+int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_ZAP << 30);
+	res = send_command(tmp_KS, QList<unsigned int>());
+	return res;
+}
 
-int MApplication::VKO_ZAP_impl(QString NOM_KOM, QString BV){return NOT_IMPLEMENTED;}
+int MApplication::VKO_ZAP_impl(QString NOM_KOM, QString BV)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VKO_ZAP << 30);
+	res = send_command(tmp_KS, QList<unsigned int>());
+	return res;
+}
 
-int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV){return NOT_IMPLEMENTED;}
+int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_STIR << 30);
+	res = send_command(tmp_KS, QList<unsigned int>());
+	return res;
+}
 
-int MApplication::VK_STIR_impl(int ADR){return NOT_IMPLEMENTED;}
 
-int MApplication::VK_STIR_impl(QString NOM_KOM){return NOT_IMPLEMENTED;}
+int MApplication::VK_STIR_impl(int ADR)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = form_vk(QString::number(ADR)+"-xx", "00:00:00") + (PREFIX_VK_STIR << 30);
+	res = send_command(tmp_KS, QList<unsigned int>());
+	return res;
+}
 
-int MApplication::VK_STIR_VSE_impl(){return NOT_IMPLEMENTED;}
+int MApplication::VK_STIR_impl(QString NOM_KOM)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = form_vk(NOM_KOM, "00:00:00") + (PREFIX_VK_STIR << 30);
+	res = send_command(tmp_KS, QList<unsigned int>());
+	return res;
+}
+
+int MApplication::VK_STIR_VSE_impl()
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = form_vk("xx-xx", "00:00:00") + (PREFIX_VK_STIR << 30);
+	res = send_command(tmp_KS, QList<unsigned int>());
+	return res;
+}

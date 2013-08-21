@@ -346,7 +346,8 @@ private:
 	void init_pp();
 
 	int decode_utc(QString utc);
-
+	int decode_bv(QString bv);
+	int form_vk(QString NOM_KOM, QString BV);
 	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
 
 	/*!
