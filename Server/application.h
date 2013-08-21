@@ -344,6 +344,11 @@ private:
 	int check_kiak(QString IMYA, bool tpo_flag);
 
 	void init_pp();
+
+	int decode_utc(QString utc);
+
+	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
+
 	/*!
 	*	\brief Запись в абонент
 	*	В зависимости от флага обмены по МКО происходят непосредственно или через ТПО ЦБК
@@ -768,7 +773,7 @@ public slots:
 	int UNM(QString M, int NOMER, int MASKA);
 	int CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA);
 	int CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA);
-	int CHT_M(QString M, int NOMER, int& SLOVO);
+	int CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE);
 	int KUF4(int ADR, int KOMANDA);
 	int VS_MCA();
 	int REALMIP();
@@ -777,8 +782,8 @@ public slots:
 	int UN_CHKU(int NOMER_CHKU, int MASKA);
 	int ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX);
 	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
-	int ZAP_CHKO(int NOMER_CHKO, int INFORMACIYA);
-	int ZAP_CHKD(int NOMER_CHKD, int CHISLO);
+	int ZAP_CHKO(int NOMER_CHKO, int SLOVO_CHKO);
+	int ZAP_CHKD(int NOMER_CHKD, double CHISLO);
 	int MIP(int ADR_PPZU, QVariantList SLOVO1);
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV(QString VREMYA_UTC);

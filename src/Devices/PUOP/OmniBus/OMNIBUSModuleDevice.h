@@ -170,6 +170,10 @@ public:
 	CHANNELS getSelectedChannel();
 	///Получить канал обмена с абонентом
 	CHANNELS getTargetChannel();
+	int getReserveChan()
+	{
+		return reserve_chan;
+	}
 	///Данные полученные по МКО
 	QVariantList val;
 	///Получить ОС последнего взаимодействия
