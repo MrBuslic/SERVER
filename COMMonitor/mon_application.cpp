@@ -61,58 +61,44 @@ void MonAppl::checkAlive()
 {
   int tmp = 0;
   emit keepClientAlive(tmp);
-  if ( (!client_answered) && (tmp!=0))
+  if ( (!client_answered) && (tmp != 0))
 	  client_answered = true;
   if (client_answered && (tmp == 0))
     delete this;
 }
 
-void MonAppl::addOKsWatch(QVariantList oks)
+void MonAppl::setupOKsWatcher(bool activeFlag)
 {
 	try
 	{
-		//добавить обработчики
-		mko_monitor.addOKsWatchers(oks);
+		mko_monitor.setupOKsWatcher(activeFlag);
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка установки НПК ОК: %s").arg(err.what()));
+		emit toLog(QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
 	}
 }
 
-void MonAppl::resetOKsWatch()
+void MonAppl::setupTPOWatcher(bool activeFlag)
 {
 	try
 	{
-		mko_monitor.resetOKsWatchers();
+		mko_monitor.setupTPOWatcher(activeFlag);
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка снятия с НПК ОК: %s").arg(err.what()));
+		emit toLog(QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
 	}
 }
 
-void MonAppl::addTPOWatcher()
+void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
 {
 	try
 	{
-		//добавить обработчики
-		mko_monitor.addTPOWatcher();
+		mko_monitor.reconfigOKsWatcher(oksToAdd, oksToRemove);
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка установки наблюдения за сообщениями ТПО: %s").arg(err.what()));
-	}
-}
-
-void MonAppl::resetTPOWatcher()
-{
-	try
-	{
-		mko_monitor.resetTPOWatcher();
-	}
-	catch(std::exception& err)
-	{
-		emit toLog(QString("Ошибка снятия наблюдения за сообщениями ТПО: %s").arg(err.what()));
+		emit toLog(QString("Ошибка установки НПК ОК: %1").arg(err.what()));
 	}
 }

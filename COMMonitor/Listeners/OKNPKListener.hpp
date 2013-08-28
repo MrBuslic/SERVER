@@ -6,13 +6,35 @@
 class OKNPKVerifyer : public NPKVerifyer
 {
 public:
-	OKNPKVerifyer(const QVariantList& oks, NPKDataReciever* rec) : NPKVerifyer(rec)
+	OKNPKVerifyer(NPKDataReciever* rec) 
+		: NPKVerifyer(rec) { }
+
+	void UpdateOKList(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
 	{
-		awaited_oks = oks;
+		// TODO: use <algorithm>?
+		for (auto it=oksToAdd.begin(); it!=oksToAdd.end(); ++it)
+		{
+			if (!awaited_oks.contains(*it))
+				awaited_oks.push_back(*it);
+		}
+
+		for (auto it=oksToRemove.begin(); it!=oksToRemove.end(); ++it)
+		{
+			awaited_oks.removeAll(*it);
+		}
 	}
-	int Commit(const OMNI_msg& mko_msg, QString& msg)
+
+	void Commit(const OMNI_msg& mko_msg) override
 	{
-		auto res = this->NPKVerifyer::Commit(mko_msg, msg);
+		QString errMsg;
+		try
+		{
+			this->NPKVerifyer::Commit(mko_msg);
+		}
+		catch (const NPKException& e)
+		{
+			errMsg = QString(e.what());
+		}
 
 		int size = 0;
 		const unsigned short* data = get_data(size);
@@ -20,14 +42,11 @@ public:
 		for(int i = 0; i < size/2; i += 2)
 		{
 			if(awaited_oks.contains(QVariant(data[i])))
-				msg += QString("Ошибка НПК ОК. Изменился ОК %1 значение %2\n").arg(data[i], 4, 16, QChar('0')).arg(data[i+1]);
+				errMsg += QString("Ошибка НПК ОК. Изменился ОК %1 значение %2\n").arg(data[i], 4, 16, QChar('0')).arg(data[i+1]);
 		}
 
-		return msg.isEmpty() ? 0 : 1;
-	}
-	int getID() const
-	{
-		return 2;
+		if (errMsg.isEmpty())
+			throw NPKException(errMsg.toLocal8Bit().data());
 	}
 private:
 	QVariantList awaited_oks;

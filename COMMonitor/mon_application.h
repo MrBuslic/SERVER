@@ -66,11 +66,12 @@ private:
 	Mko_Monitor& mko_monitor;
 	bool client_answered;
 public slots:
-	void addOKsWatch(QVariantList oks);
 	void checkAlive();
-	void resetOKsWatch();
-	void addTPOWatcher();
-	void resetTPOWatcher();
+
+	void setupOKsWatcher(bool activeFlag);
+	void setupTPOWatcher(bool activeFlag);
+	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+
 	/**
 	*	\brief Запрос метки времени
 	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени

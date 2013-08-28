@@ -5,6 +5,27 @@
 
 int Mko_Monitor::clients = 0;
 
+
+Mko_Monitor::Mko_Monitor(QObject* parent) : QThread(parent), ended(false), retrieved_flag(true)
+{
+	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
+	omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
+	//connect(&signal_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+	//signal_timer.start(200);
+
+	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
+	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
+	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
+
+	pOKMonitorListener = std::unique_ptr<OKMonitorListener>(
+			new OKMonitorListener(&okStates)
+		);
+	pMBK04_OKMonitorListener = std::unique_ptr<MBK04_OKMonitorListener>(
+			new MBK04_OKMonitorListener(&cbkStates)
+		);
+}
+
 void Mko_Monitor::run()
 {
 	alive_cycles = 0;
@@ -37,6 +58,7 @@ void Mko_Monitor::run()
 	}
 	//T << "stop" << std::endl;
 }
+
 QString Mko_Monitor::timeStamp()
 {
 	Trace T("Mko_Monitor::timeStamp");
@@ -45,6 +67,7 @@ QString Mko_Monitor::timeStamp()
 	T << "time stamp " << tmp_str.toStdString() << std::endl;
 	return tmp_str;
 }
+
 void Mko_Monitor::read_chan(CHANNELS chan)
 {
 	Trace T("Mko_Monitor::read_chan");
@@ -61,7 +84,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			emit KSFound(i->cwd, i->words);
 		awaited_map_mutex.unlock();
 
-		if((!retrieved_flag) && (i->get_addr() != 1))
+		if((!retrieved_flag) && (i->addr != 1))
 		{
 			msg_mutex.lock();
 				awaited_msg.swd = i->swd;
@@ -74,22 +97,30 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)
 		{
 			QString msg;
-			int code = (*itr)->Commit(*i, msg);
-			if(code == 1)
-				emit NPKError(code, msg);
-			if(code == 2)
-				emit TpoDataError(msg);
+			try
+			{
+				(*itr)->Commit(*i);
+			}
+			catch (const NPKException& e)
+			{
+				emit NPKError(1, e.what());
+			}
+			catch (const TpoDataException& e)
+			{
+				emit TpoDataError(e.what());
+			}
 		}
 		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
 			.arg(i->receive ? "true" : "false")
 			.arg(i->msg.c_str())
-			.arg(i->get_addr())
-			.arg(i->get_subaddr())
+			.arg(i->addr)
+			.arg(i->saddr)
 			.arg(i->words.count())
 			.arg(i->time_stamp.c_str())
 			.toStdString() 
 		<< std::endl;
-		timer_msg_list.push_back(QVariantList() << i->receive << QString(i->msg.c_str()) << i->get_addr() << i->get_subaddr() << QVariant(i->words) << QString(i->time_stamp.c_str()));
+		timer_msg_list.push_back(QVariantList() << i->receive << QString(i->msg.c_str()) 
+			<< i->addr << i->saddr << QVariant(i->words) << QString(i->time_stamp.c_str()));
 	}
 }
 
@@ -117,89 +148,48 @@ void Mko_Monitor::timer_timeout()
 	}
 }	
 
-void Mko_Monitor::addOKsWatchers(const QVariantList& oks)
+void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeFlag)
 {
-	Trace T("Mko_Monitor::addOKsWatchers");
-	T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
-	//Проверить есть ли обработчики
-	auto rec = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	auto rec = std::find_if(listeners.begin(), listeners.end(), [&](const ListenerPtr listener)
 	{
-		return listener->getID() == 1;
+		return (listener == pListener);
 	});
-	;
-	//Если нет создать обработчики
-	if(rec == listeners.end())
-	{
-		//T << "no find listeners (ID == 1)" << std::endl;
-		listeners.push_back(std::shared_ptr<MonitorListener>(new NPKDataReciever()));
-		rec = listeners.begin() + listeners.size() - 1; 
-	}
 
-	//Проверить есть ли обработчики
-	auto ver = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
+	bool watcherActive = (rec !=  listeners.end()); 
+
+	if (activeFlag && watcherActive)
 	{
-		return listener->getID() == 2;
-	});
-		
-	//Если нет создать обработчики
-	if(ver == listeners.end())
+			listeners.erase(rec);
+	}
+	else if (!(watcherActive || activeFlag))
 	{
-		T << "no find listeners (ID == 2)" << std::endl;
-		listeners.push_back(std::shared_ptr<MonitorListener>(new OKNPKVerifyer(oks, dynamic_cast<NPKDataReciever*>((*rec).get()))));
+			listeners.push_back(pListener);
 	}
 }
 
-void Mko_Monitor::resetOKsWatchers()
+void Mko_Monitor::setupTPOWatcher(bool activeFlag)
 {
-	Trace T("Mko_Monitor::resetOKsWatchers");
-	T << QString("listeners count (ID == 1 before) %1").arg(listeners.count()).toStdString() << std::endl;
-
-	listeners.erase(std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
-	{
-		return listener->getID() == 1;
-	}), listeners.end());
-
-	T << QString("listeners count (ID == 1 after) %1").arg(listeners.count()).toStdString() << std::endl;
-	T << QString("listeners count (ID == 1 before) %1").arg(listeners.count()).toStdString() << std::endl;
-
-	listeners.erase(std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
-	{
-		return listener->getID() == 2;
-	}), listeners.end());
-
-	//T << QString("listeners count (ID == 2 after) %1").arg(listeners.count()).toStdString() << std::endl;
+	setupListener(static_cast<ListenerPtr>(pTpoWatcher.get()), activeFlag);
 }
 
-void Mko_Monitor::addTPOWatcher()
+void Mko_Monitor::setupOKsWatcher(bool activeFlag)
 {
-	Trace T("Mko_Monitor::addTPOWatcher");
-	T << QString("listeners count (ID == 3 before) %1").arg(listeners.count()).toStdString() << std::endl;
-
-	auto rec = std::find_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
-	{
-		return listener->getID() == 3;
-	});
-
-	
-	//Если нет создать обработчики
-	if(rec == listeners.end())
-	{
-		T << "no find listeners (ID == 3)" << std::endl;
-		listeners.push_back(std::shared_ptr<MonitorListener>(new TPOAnswerListener()));
-	}
-
-	T << QString("listeners count (ID == 3 after) %1").arg(listeners.count()).toStdString() << std::endl;
+	setupListener(static_cast<ListenerPtr>(pNPKDataReciever.get()), activeFlag);
+	setupListener(static_cast<ListenerPtr>(pOKNPKVerifyer.get()), activeFlag);
 }
 
-void Mko_Monitor::resetTPOWatcher()
+void Mko_Monitor::setupOKsMonitor(bool activeFlag)
 {
-	Trace T("Mko_Monitor::resetTPOWatcher");
-	T << QString("listeners count (ID == 3 before) %1").arg(listeners.count()).toStdString() << std::endl;
-
-	std::remove_if(listeners.begin(), listeners.end(), [](const std::shared_ptr<MonitorListener>& listener)
-	{
-		return listener->getID() == 3;
-	});
-
-	T << QString("listeners count (ID == 3 after) %1").arg(listeners.count()).toStdString() << std::endl;
+	setupListener(static_cast<ListenerPtr>(pOKMonitorListener.get()), activeFlag);
 }
+
+void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pMBK04_OKMonitorListener.get()), activeFlag);
+}
+
+void Mko_Monitor::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
+{
+	pOKNPKVerifyer->UpdateOKList(oksToAdd, oksToRemove);
+}
+

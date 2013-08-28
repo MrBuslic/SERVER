@@ -148,7 +148,7 @@ int MApplication::NOMER_OK_impl(QVariantList IMYA1, QVariantList& NOMER)
 	{
 		try
 		{
-			NOMER.push_back(QVariant(OKController::getOKNumber(it->toString())));
+			NOMER.push_back(QVariant(OKController().getOKNumber(it->toString())));
 		}
 		catch (const std::exception& e)
 		{
@@ -164,7 +164,7 @@ int MApplication::IMYA_OK_impl(QVariantList NOMER1, QVariantList& IMYA)
 	{
 		try
 		{
-			IMYA.push_back(QVariant(OKController::getOKName(it->toInt())));
+			IMYA.push_back(QVariant(OKController().getOKName(it->toInt())));
 		}
 		catch (const std::exception& e)
 		{
@@ -241,7 +241,7 @@ QVariantList MApplication::getOKKData(const QVariantList& NOMER1)
 
 	OKFormer frm;
 	//Проверка на допустимость номеров ОК
-	OKController::checkOKNumsValid(NOMER1);
+	OKController().checkOKNumsValid(NOMER1);
 	//Передача ТПО номеров ОК
 	omnibus_handler.send_directive("READ_OK", QList<QVariant>() << NOMER1);
 			
