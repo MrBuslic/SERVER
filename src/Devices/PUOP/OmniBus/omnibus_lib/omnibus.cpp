@@ -47,91 +47,6 @@ OMNIBUS_INTERFACE::~OMNIBUS_INTERFACE()
 	BTICard_CardClose(hCard);
 }
 
-struct AB_PARAMS
-{
-	CHANNELS channel;
-	int address;
-	AB_PARAMS(CHANNELS ch, int adr) : channel(ch), address(adr){}
-};
-
-template <>
-boost::shared_ptr<OMNI_Abonent>& OMNIBUS_INTERFACE::insert_objects(const AB_PARAMS& params)
-{
-	return abonents[params.channel][params.address] =  boost::shared_ptr<OMNI_Abonent>(new OMNI_Abonent(this, params.channel, params.address));
-}
-
-template <>
-boost::shared_ptr<OMNI_Controller>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
-{
-	return controllers[params] =  boost::shared_ptr<OMNI_Controller>(new OMNI_Controller(this, params));
-}
-
-template <>
-boost::shared_ptr<OMNI_Monitor>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
-{
-	return monitors[params] =  boost::shared_ptr<OMNI_Monitor>(new OMNI_Monitor(this, params));
-}
-
-template <>
-OMNI_Abonent* OMNIBUS_INTERFACE::get<OMNI_Abonent, AB_PARAMS, bool>(const AB_PARAMS& params) const
-{
-	ABONENTS::const_iterator itr = abonents.find(params.channel);
-	if(itr != abonents.end())
-	{
-		ADDR_MAP::const_iterator a_itr = itr->second.find(params.address);
-		if(a_itr != itr->second.end())
-			return a_itr->second.get();
-	}
-
-	return NULL;
-}
-template <>
-OMNI_Controller* OMNIBUS_INTERFACE::get<OMNI_Controller, CHANNELS, bool>(const CHANNELS& params) const
-{
-	CONTROLLERS::const_iterator itr = controllers.find(params);
-	if(itr != controllers.end())
-		return itr->second.get();
-
-	return NULL;
-}
-template <>
-OMNI_Monitor* OMNIBUS_INTERFACE::get<OMNI_Monitor, CHANNELS, bool>(const CHANNELS& params) const
-{
-	MONITORS::const_iterator itr = monitors.find(params);
-	if(itr != monitors.end())
-		return itr->second.get();
-
-	return NULL;
-}
-
-template <class T, class P>
-T* OMNIBUS_INTERFACE::get(const P& params) const
-{
-	T* ptr = get<T,P, bool>(params);
-	if(ptr)
-		ptr->BUS = base_bus ? MSGCRT1553_BUSA : MSGCRT1553_BUSB;
-	return ptr;
-}
-
-
-template <class T, class P>
-T* OMNIBUS_INTERFACE::add(const P& params, bool refresh_state)
-{
-	boost::shared_ptr<CardReseter> refresh;
-	if(refresh_state)
-		refresh = boost::shared_ptr<CardReseter>(new CardReseter(this));
-
-	T *abn = NULL;
-	if((abn = get<T, P>(params)) != NULL)
-		return abn;
-
-	boost::shared_ptr<T>& ptr = insert_objects<T>(params);
-	ptr->BUS = base_bus ? MSGCRT1553_BUSA : MSGCRT1553_BUSB;
-
-	return ptr.get(); 
-}
-
-
 OMNI_Abonent* OMNIBUS_INTERFACE::addAbonent(CHANNELS channel, int address, bool refresh_state)
 {
 	return add<OMNI_Abonent, AB_PARAMS>(AB_PARAMS(channel, address), refresh_state);
@@ -247,4 +162,53 @@ unsigned short OMNIBUS_INTERFACE::getAmplitude(CHANNELS chan)
 	BTI1553_ParamAmplitudeGet(&tmp, chan, cur_core);
 	return tmp;
 }
-	
+
+template <>
+boost::shared_ptr<OMNI_Abonent>& OMNIBUS_INTERFACE::insert_objects(const AB_PARAMS& params)
+{
+	return abonents[params.channel][params.address] =  boost::shared_ptr<OMNI_Abonent>(new OMNI_Abonent(this, params.channel, params.address));
+}
+
+template <>
+boost::shared_ptr<OMNI_Controller>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
+{
+	return controllers[params] =  boost::shared_ptr<OMNI_Controller>(new OMNI_Controller(this, params));
+}
+
+template <>
+boost::shared_ptr<OMNI_Monitor>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
+{
+	return monitors[params] =  boost::shared_ptr<OMNI_Monitor>(new OMNI_Monitor(this, params));
+}
+
+template <>
+OMNI_Abonent* OMNIBUS_INTERFACE::get<OMNI_Abonent, AB_PARAMS, bool>(const AB_PARAMS& params) const
+{
+	ABONENTS::const_iterator itr = abonents.find(params.channel);
+	if(itr != abonents.end())
+	{
+		ADDR_MAP::const_iterator a_itr = itr->second.find(params.address);
+		if(a_itr != itr->second.end())
+			return a_itr->second.get();
+	}
+
+	return NULL;
+}
+template <>
+OMNI_Controller* OMNIBUS_INTERFACE::get<OMNI_Controller, CHANNELS, bool>(const CHANNELS& params) const
+{
+	CONTROLLERS::const_iterator itr = controllers.find(params);
+	if(itr != controllers.end())
+		return itr->second.get();
+
+	return NULL;
+}
+template <>
+OMNI_Monitor* OMNIBUS_INTERFACE::get<OMNI_Monitor, CHANNELS, bool>(const CHANNELS& params) const
+{
+	MONITORS::const_iterator itr = monitors.find(params);
+	if(itr != monitors.end())
+		return itr->second.get();
+
+	return NULL;
+}

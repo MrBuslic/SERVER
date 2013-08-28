@@ -18,6 +18,13 @@
 
 #include "defines.h"
 
+struct AB_PARAMS
+{
+	CHANNELS channel;
+	int address;
+	AB_PARAMS(CHANNELS ch, int adr) : channel(ch), address(adr){}
+};
+
 /**
  * \class OMNI_CORE_Error
  * \brief Класс ошибок устройства OMNIBusBox
@@ -260,5 +267,33 @@ private:
 	///Текущая линия обмена по МКО
 	bool base_bus;
 };
+
+template <class T, class P>
+T* OMNIBUS_INTERFACE::get(const P& params) const
+{
+	T* ptr = get<T,P, bool>(params);
+	if(ptr)
+		ptr->BUS = base_bus ? MSGCRT1553_BUSA : MSGCRT1553_BUSB;
+	return ptr;
+}
+
+
+template <class T, class P>
+T* OMNIBUS_INTERFACE::add(const P& params, bool refresh_state)
+{
+	boost::shared_ptr<CardReseter> refresh;
+	if(refresh_state)
+		refresh = boost::shared_ptr<CardReseter>(new CardReseter(this));
+
+	T *abn = NULL;
+	if((abn = get<T, P>(params)) != NULL)
+		return abn;
+
+	boost::shared_ptr<T>& ptr = insert_objects<T>(params);
+	ptr->BUS = base_bus ? MSGCRT1553_BUSA : MSGCRT1553_BUSB;
+
+	return ptr.get(); 
+}
+
 
 #endif

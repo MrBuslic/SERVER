@@ -262,6 +262,11 @@ void OMNIBUSModule::SendDir(const QList<QVariant>& SKN_, const QList<QVariant>& 
 	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendDirImpl, this, SKN_, SDN_, _timeout), true, false);
 }
 
+void OMNIBUSModule::SendBigData(int cmd_word, const QList<QVariant>& SDN_, int _timeout)
+{
+	return ExecuteCmd(boost::bind(&OMNIBUSModule::SendBigDataImpl, this, cmd_word, SDN_, _timeout), true, false);
+}
+
 void OMNIBUSModule::send_directive(const QString& IMYA, const QList<QVariant>& konf)
 {
 	if (directives.find(IMYA) == directives.end())
@@ -457,6 +462,36 @@ void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVarian
 		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
 		
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &SDN_, words_k);
+	}
+}
+
+void OMNIBUSModule::SendBigDataImpl(int cmd_word, const QList<QVariant>& SDN_, int _timeout)
+{
+	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+	abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever(), _timeout);
+	abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
+	
+	int words_count = SDN_.count();
+
+	int i = 0;
+	const int MAX_WORDS = 10*32;
+	for(; i < words_count/MAX_WORDS; ++i)
+	{
+		unsigned short command_data[] = {cmd_word, MAX_WORDS, 0 , 0 , 0 , 0 , 0, 0};
+		QVariantList tmp;
+		std::copy(SDN_.begin() + i*MAX_WORDS, SDN_.begin() + (i+1)*MAX_WORDS, std::back_inserter(tmp));
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &tmp, command_data);
+	}
+	if(words_count%MAX_WORDS)
+	{
+		unsigned short command_data[] = {cmd_word, words_count % MAX_WORDS, 0 , 0 , 0 , 0 , 0, 0};
+		QVariantList tmp;
+		std::copy(SDN_.begin() + i*MAX_WORDS, SDN_.begin() + i*MAX_WORDS + words_count % MAX_WORDS, std::back_inserter(tmp));
+		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &tmp, command_data);
 	}
 }
 

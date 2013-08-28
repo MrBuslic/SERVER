@@ -49,6 +49,7 @@ public:
 	{
 		if(SDN)
 		{
+			//todo проверка на превышение количества подадресов
 			boost::scoped_array<unsigned short> words_to_sendb(new unsigned short[SDN->size()]);
 			for (int i=0; i < SDN->size();i++)
 				words_to_sendb[i] = (*SDN)[i].toInt();
@@ -56,7 +57,20 @@ public:
 			if (!SDN->isEmpty())
 				command[7] = CalcCrc16(words_to_sendb.get(), 2*SDN->size());
 
-			abonent->send_data_async(OMNIBUSModule::COMMAND_PARAMS, SDN->size(), words_to_sendb.get()); //подготовка
+			int size = 0;
+			int i = 0;
+			const int MAX_WORDS = 32;
+
+			if(SDN->size() > MAX_WORDS)
+			{
+				for(; i < SDN->size()/MAX_WORDS; ++i)
+					abonent->send_data_async(OMNIBUSModule::COMMAND_PARAMS + i, MAX_WORDS, words_to_sendb.get() + i*MAX_WORDS); //подготовка
+				size = SDN->size() % MAX_WORDS;
+			}
+			else
+				size = SDN->size();
+			if(size)
+				abonent->send_data_async(OMNIBUSModule::COMMAND_PARAMS + i, size, words_to_sendb.get() + i*MAX_WORDS); //подготовка
 		}
 
 		command[6] = CalcCrc16(command, 6*sizeof(command[0]));

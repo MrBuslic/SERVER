@@ -251,6 +251,10 @@ public:
 
 		return NULL;
 	}
+	void ClearModules()
+	{
+		lst_modules.clear();
+	}
 	/**
 	 *	\brief Запрос подтверждения у клиента
 	 *
