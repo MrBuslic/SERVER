@@ -87,7 +87,7 @@ public:
 	 * \param KS - сформированное КС команды МКО
 	 * \param SDN_ - параметры команды
 	 */
-	bool SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_);
+	bool SendKsSd(CHANNELS chan, int KS, int stub, const QList<QVariant>& SDN_);
 
 	/**
 	 * \brief Поиск команды в списке команд формата Ф4

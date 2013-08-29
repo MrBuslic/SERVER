@@ -78,8 +78,8 @@ bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short*
 	if(f2msg == NULL)
 		throw std::invalid_argument("Пустая структура сообщения");
 
-	if(word_count > 32)
-		throw OMNI_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
+	//if(word_count > 32)
+	//	throw OMNI_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
 
 	*f2msg = BTI1553_RTCreateMsg(MSGCRT1553_LOG, SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
 	BTI1553_MsgDataWr(words, word_count, *f2msg, cur_core);

@@ -25,12 +25,12 @@ public:
 		 if (!snapshot.get())
 			 return;
 
-		 for(auto it=mko_msg.words.begin(), int i = 0;
-				it != mko_msg.words.end(); ++it, ++it)
-				{
-					snapshot->storeRawData(mko_msg.addr, mko_msg.saddr, i, 
-						static_cast<OKSnapshot::OKValue>(it->toUInt()));
-				}
+		 //for(auto it=mko_msg.words.begin(), int i = 0;
+			//	it != mko_msg.words.end(); ++it, ++it)
+			//	{
+			//		snapshot->storeRawData(mko_msg.addr, mko_msg.saddr, i, 
+			//			static_cast<OKSnapshot::OKValue>(it->toUInt()));
+			//	}
 	}
 private:
 	OkStorage::Ptr okData;

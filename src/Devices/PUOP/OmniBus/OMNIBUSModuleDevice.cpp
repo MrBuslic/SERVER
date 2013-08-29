@@ -102,7 +102,7 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 }
 
 
-bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_)
+bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, int stub, const QList<QVariant>& SDN_)
 {
 	OMNI_Controller* controller = getController(chan);
 	if(!controller)
