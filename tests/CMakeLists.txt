@@ -7,8 +7,6 @@ SET(GMOCK_INCLUDE_DIR "gmock-1.6.0/include")
 SET(GTEST_INCLUDE_DIR "gmock-1.6.0/gtest/include")
 
 add_definitions(-D__WIN32__)
-set_property(GLOBAL PROPERTY CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS} /MDd")
-set_property(GLOBAL PROPERTY CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} /MD")
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
@@ -54,9 +52,20 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 ADD_DEFINITIONS(-D__WIN32__ -D_TEST_FACILITY_)
 SET(TEST_LIB "_debug")
 
-MESSAGE("============${PROJECT_SOURCE_DIR}/../../vendor/gmock-1.6.0===============")
-
 add_subdirectory("${PROJECT_SOURCE_DIR}/../../vendor/gmock-1.6.0" "gmock-1.6.0")
+
+if ( CMAKE_BUILD_TYPE STREQUAL "Debug" )
+  set_target_properties(gmock      PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MDd")
+  set_target_properties(gmock_main PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MDd")
+  set_target_properties(gtest      PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MDd")
+  set_target_properties(gtest_main PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MDd")
+else(CMAKE_BUILD_TYPE STREQUAL "Debug" )
+  set_target_properties(gmock      PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MD")
+  set_target_properties(gmock_main PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MD")
+  set_target_properties(gtest      PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MD")
+  set_target_properties(gtest_main PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /MD")
+endif(CMAKE_BUILD_TYPE STREQUAL "Debug" )
+
 
 enable_testing()
 
@@ -70,7 +79,7 @@ target_link_libraries (test_app ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib
 											 VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
 											 cbk_pkodll.lib CBKFlash.lib unrbstd_32.lib rsnrpz.lib test1003.lib LKALib.lib)
 
-set_target_properties(test_app PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" LINK_FLAGS /NODEFAULTLIB:BTI1553.lib;BTICARD.lib /SUBSYSTEM:CONSOLE)
+set_target_properties(test_app PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" LINK_FLAGS /NODEFAULTLIB:BTI1553.lib /NODEFAULTLIB:BTICARD.lib /SUBSYSTEM:CONSOLE)
 set_source_files_properties(../common.h ../common.cpp ../asn_server.h ../asn_server.cpp ../MBK07.h ../MBK07.cpp PROPERTIES GENERATED TRUE)
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h ${COMMON_PR_DIR}\\asn_server.cpp ${COMMON_PR_DIR}\\asn_server.h ${COMMON_PR_DIR}\\MBK07.cpp ${COMMON_PR_DIR}\\MBK07.h
