@@ -67,6 +67,7 @@ OMNIBUSModule::OMNIBUSModule(): /*dataReceivedMutex(CreateEvent(0,true, false, N
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
 	commands["ЧТАБ"]		  = &OMNIBUSModuleDevice::ReadFromAbonent;
 	commands["Ф4"]			  = &OMNIBUSModuleDevice::F4Command;
+	commands["НЕПКОМ"]		  = &OMNIBUSModuleDevice::SendKsSd;
 
 	tpo_commands["АБЗАПАБ"]	  = &OMNIBUSModule::WriteToAbonentAsAbonent;
 	tpo_commands["АБЧТАБ"]	  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
@@ -670,17 +671,18 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 
 void OMNIBUSModule::WatchForOKs(const QVariantList& oks)
 {
-	this->monitor.addOKsWatch(oks);
+	this->monitor.setupOKsWatcher(true);
+	this->monitor.reconfigOKsWatcher(oks, QVariantList());
 }
 void OMNIBUSModule::ResetOKsWatch()
 {
-	this->monitor.resetOKsWatch();
+	this->monitor.setupOKsWatcher(false);
 }
 void OMNIBUSModule::WatchForTPO()
 {
-	this->monitor.addTPOWatcher();
+	this->monitor.setupTPOWatcher(true);
 }
 void OMNIBUSModule::ResetTPOWatch()
 {
-	this->monitor.resetTPOWatcher();
+	this->monitor.setupTPOWatcher(false);
 }

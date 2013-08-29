@@ -122,12 +122,12 @@ void VVKModuleDevice::config_u()
 	if (err)
 		format_message("Ошибка отключения измерительных линий 0x%X (%s)", err);
 
-	err = unvvk4_config_MeasureLine(handler, 2, 1/*подкл*/);
+	err = unvvk4_config_MeasureLine(handler, 1, 1/*подкл*/);
 	if (err)
-		format_message("Ошибка подключения измерительной линии +Ux 0x%X (%s)", err);
+		format_message("Ошибка подключения измерительной линии Eo/Io 0x%X (%s)", err);
 
-	err = unvvk4_config_MeasureLine(handler, 3, 1/*подкл*/);
+	err = unvvk4_config_MeasureLine(handler, 4, 1/*подкл*/);
 	if (err)
-		format_message("Ошибка подключения измерительной линии -Ux 0x%X (%s)", err);
+		format_message("Ошибка подключения измерительной линии -Io 0x%X (%s)", err);
 
 }
