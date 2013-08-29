@@ -53,7 +53,10 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 
 ADD_DEFINITIONS(-D__WIN32__ -D_TEST_FACILITY_)
 SET(TEST_LIB "_debug")
-add_subdirectory("gmock-1.6.0")
+
+MESSAGE("============${PROJECT_SOURCE_DIR}/../../vendor/gmock-1.6.0===============")
+
+add_subdirectory("${PROJECT_SOURCE_DIR}/../../vendor/gmock-1.6.0" "gmock-1.6.0")
 
 enable_testing()
 
