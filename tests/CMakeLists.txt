@@ -79,7 +79,7 @@ target_link_libraries (test_app ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib
 											 VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
 											 cbk_pkodll.lib CBKFlash.lib unrbstd_32.lib rsnrpz.lib test1003.lib LKALib.lib)
 
-set_target_properties(test_app PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" LINK_FLAGS /NODEFAULTLIB:BTI1553.lib /NODEFAULTLIB:BTICARD.lib /SUBSYSTEM:CONSOLE)
+set_target_properties(test_app PROPERTIES COMPILE_FLAGS "${COMPILE_FLAGS} /EHa /wd\"4503\"" LINK_FLAGS "/NODEFAULTLIB:BTI1553.lib /NODEFAULTLIB:BTICARD.lib /SUBSYSTEM:CONSOLE")
 set_source_files_properties(../common.h ../common.cpp ../asn_server.h ../asn_server.cpp ../MBK07.h ../MBK07.cpp PROPERTIES GENERATED TRUE)
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h ${COMMON_PR_DIR}\\asn_server.cpp ${COMMON_PR_DIR}\\asn_server.h ${COMMON_PR_DIR}\\MBK07.cpp ${COMMON_PR_DIR}\\MBK07.h
