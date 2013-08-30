@@ -50,10 +50,17 @@ enum eControlChan	//
 	controlOffVM2 = 23,
 	controlOffVM3 = 24,
 
+#ifdef OLD_CRATE
+	controlHoldVM0 = 1,
+	controlHoldVM1 = 2,
+	controlHoldVM2 = 3,
+	controlHoldVM3 = 4,
+#else
 	controlHoldVM0 = 21,
 	controlHoldVM1 = 22,
 	controlHoldVM2 = 23,
 	controlHoldVM3 = 24,
+#endif
 };
 
 static eTelemetryChan TelemetryChans[] = {teleVM0, teleVM1, teleVM2, teleVM3};
@@ -147,8 +154,12 @@ boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::power_mfsk()
 
 boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::hold_mfsk()
 {
+#ifdef OLD_CRATE
+	return power_mfsk();
+#else
 	SSTUFFModule::Instance().switchDevice("Z сигнал");
 	return (*SSTUFFModule::Instance())->wanted_device<MFSKModuleDevice>("МФСК24");
+#endif
 }
 
 boost::shared_ptr<MDSModuleDevice> CBKModuleDevice::mds()
