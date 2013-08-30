@@ -3,8 +3,8 @@ cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
 
-SET(GMOCK_INCLUDE_DIR "gmock-1.6.0/include")
-SET(GTEST_INCLUDE_DIR "gmock-1.6.0/gtest/include")
+SET(GMOCK_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/../../vendor/gmock-1.6.0/include")
+SET(GTEST_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/../../vendor/gmock-1.6.0/gtest/include")
 
 add_definitions(-D__WIN32__)
 
