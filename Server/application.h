@@ -619,6 +619,7 @@ public slots:
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);
 	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
@@ -992,6 +993,7 @@ private:
 	typedef QMap<QString, QList<int> > PYRO_MAP;
 	PYRO_MAP pp_chans;
 	PYRO_MAP tm_chans;
+	PYRO_MAP bau_chans;
 	PYRO_MAP pp_ads_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;

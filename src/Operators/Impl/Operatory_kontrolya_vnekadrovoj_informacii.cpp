@@ -2126,6 +2126,41 @@ int MApplication::KONTROL_TM_CBK_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
+int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
+{
+	bool res = true;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, bau_chans["ОБЩ"].at(0));
+
+	for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
+	{
+		QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
+		QString chanName = item.at(0).toString();
+		int chanState = item.at(1).toInt();
+		PYRO_MAP::iterator itr = bau_chans.find(chanName);
+		if (itr == bau_chans.end())
+			LOG_AND_RETURN(QString("Сигнала \"%1\" не существует").arg(chanName), ARGUMENT_ERROR);
+		int chanNum = bau_chans[chanName].at(0);
+		(*vvk_handler)->switch_chan_on(EI, chanNum);
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2 Ом").arg(chanNum).arg(tmp));
+		if ( (tmp > 500) != (chanState == 0) )
+		{
+			res  = false;
+			toProtocol(QString("ТМ БАУ %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg( (tmp>500) ? 0 : 1 ).arg(chanState));
+		}
+		(*vvk_handler)->switch_chan_off(EI, chanNum);
+
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, bau_chans["ОБЩ"].at(0));
+	return res ? LOGIC_ERROR : SUCCESS;
+}
+
 int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 {
 	int res = SUCCESS;

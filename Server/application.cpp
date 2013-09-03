@@ -197,6 +197,14 @@ void MApplication::init_pp()
 	tm_chans.insert("ФАФАР", QList<int>() << 158);
 	tm_chans.insert("ПАФАР", QList<int>() << 159);
 	tm_chans.insert("ОБЩ", QList<int>() << 160);
+
+	bau_chans.insert("ВБАУ1", QList<int>() << 141);
+	bau_chans.insert("ВБАУ2", QList<int>() << 142);
+	bau_chans.insert("ВБАУ3", QList<int>() << 143);
+	bau_chans.insert("ВПБАУ1", QList<int>() << 144);
+	bau_chans.insert("ВПБАУ2", QList<int>() << 145);
+	bau_chans.insert("ВПБАУ3", QList<int>() << 146);
+	bau_chans.insert("ОБЩ", QList<int>() << 147);
 }
 
 void MApplication::initial_state_test()
