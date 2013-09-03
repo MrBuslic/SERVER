@@ -201,7 +201,70 @@ bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
 	return true;
 };
 
-bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)	
+void MkoRomInterface::SendBlock(const MKOBUF& data, ULONG startAddr, ULONG startBufferPos, ULONG bufferBlockSize)
+{
+	MessageOut("Настройка передаваемого блока");
+	//MessageOut("Setting address");
+	if (startBufferPos + bufferBlockSize > data.size())
+		throw std::invalid_argument("Ошибка формирования буфера записи");
+
+	pOmniModule->SendDir(
+		QVariantList() 
+		<< CMD_SetFlashOpAddr 
+		<< static_cast<unsigned short>(startAddr & 0xFFFF)
+		<< static_cast<unsigned short>((startAddr >> 16) & 0xFFFF),
+		QVariantList(), 
+		GetCommandTimeout(Timeout_Command));
+
+	//MessageOut("Resetting buffer index");
+	pOmniModule->SendDir(
+		QVariantList() << CMD_ResetBufferIndex,
+		QVariantList(), 
+		GetCommandTimeout(Timeout_Command));
+
+	// Отправка данных 
+	MessageOut("Передача данных");
+	DWORD prevStamp = timeGetTime();
+	for (int currentWordOffset = startBufferPos; currentWordOffset < startBufferPos + bufferBlockSize; currentWordOffset += 32)
+	{
+		static const int SPEED_REPORT_BLOCK_SIZE = (32 * 32); // every 1 kB
+		if ((currentWordOffset > 0) && (currentWordOffset % SPEED_REPORT_BLOCK_SIZE == 0))
+		{
+			double timePassed = static_cast<double>(timeGetTime() - prevStamp) / 1000;
+			MessageOut("Передача: %d%%, скорость=%d байт/с", 
+				currentWordOffset * 100 / data.size(), 
+				static_cast<int>(SPEED_REPORT_BLOCK_SIZE / timePassed));
+			prevStamp = timeGetTime();
+		}
+		ULONG blockSizeWords = data.size() - currentWordOffset;
+		assert(blockSizeWords > 0);
+		if (blockSizeWords > 32)
+			blockSizeWords = 32;
+
+		//MessageOut("...0x%X (0x%x words)", currentWordOffset, blockSizeWords);
+
+		QVariantList tmp;
+		tmp.reserve(blockSizeWords);
+		std::copy(data.begin() + currentWordOffset, data.begin() + currentWordOffset + blockSizeWords, std::back_inserter(tmp));
+
+		pOmniModule->SendDir(
+			QVariantList() 
+			<< CMD_AppendDataBuffer 
+			<< static_cast<unsigned short>(blockSizeWords * 2),
+			tmp, 
+			GetCommandTimeout(Timeout_Command)
+			);
+	};
+
+	MessageOut("Выдача команды на запись");
+	// Команда на запись
+	pOmniModule->SendDir(
+		QVariantList() << CMD_WriteFlashData,
+		QVariantList(), 
+		GetCommandTimeout(Timeout_RomOp));
+}
+
+bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 {
 /*
     установить адрес чтения/записи во флеш
@@ -234,7 +297,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 
 	// Подготовка данных для передачи по МКО
 
-	QVector<unsigned short> allData;
+	MKOBUF allData;
 	allData.reserve(sizeW * 2);
 
 	std::for_each(block, block + sizeW, 
@@ -248,62 +311,12 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 
 	// Выдача команд
 
-	MessageOut("Настройка передаваемого блока");
-	//MessageOut("Setting address");
-	pOmniModule->SendDir(
-		QVariantList() 
-			<< CMD_SetFlashOpAddr 
-			<< static_cast<unsigned short>(startAddr & 0xFFFF)
-			<< static_cast<unsigned short>((startAddr >> 16) & 0xFFFF),
-		QVariantList(), 
-		GetCommandTimeout(Timeout_Command));
-
-	//MessageOut("Resetting buffer index");
-	pOmniModule->SendDir(
-		QVariantList() << CMD_ResetBufferIndex,
-		QVariantList(), 
-		GetCommandTimeout(Timeout_Command));
-
-	// Отправка данных 
-	MessageOut("Передача данных");
-	DWORD prevStamp = timeGetTime();
-	for (int currentWordOffset = 0; currentWordOffset < allData.size(); currentWordOffset += 32)
+	for (ULONG blockOffset = 0; blockOffset < allData.size(); blockOffset += MKO_BLOCK_MAX_SHORTS)
 	{
-		static const int SPEED_REPORT_BLOCK_SIZE = (32 * 32); // every 1 kB
-		if ((currentWordOffset > 0) && (currentWordOffset % SPEED_REPORT_BLOCK_SIZE == 0))
-		{
-			double timePassed = static_cast<double>(timeGetTime() - prevStamp) / 1000;
-			MessageOut("Передача: %d%%, скорость=%d байт/с", 
-				currentWordOffset * 100 / allData.size(), 
-				static_cast<int>(SPEED_REPORT_BLOCK_SIZE / timePassed));
-			prevStamp = timeGetTime();
-		}
-		ULONG blockSizeWords = allData.size() - currentWordOffset;
-		assert(blockSizeWords > 0);
-		if (blockSizeWords > 32)
-			blockSizeWords = 32;
-
-		//MessageOut("...0x%X (0x%x words)", currentWordOffset, blockSizeWords);
-
-		QVariantList tmp;
-		tmp.reserve(blockSizeWords);
-		std::copy(allData.begin() + currentWordOffset, allData.begin() + currentWordOffset + blockSizeWords, std::back_inserter(tmp));
-
-		pOmniModule->SendDir(
-			QVariantList() 
-				<< CMD_AppendDataBuffer 
-				<< static_cast<unsigned short>(blockSizeWords * 2),
-			tmp, 
-			GetCommandTimeout(Timeout_Command)
-			);
-	};
-
-	MessageOut("Выдача команды на запись");
-	// Команда на запись
-	pOmniModule->SendDir(
-		QVariantList() << CMD_WriteFlashData,
-		QVariantList(), 
-		GetCommandTimeout(Timeout_RomOp));
+		ULONG remainingDataSize = allData.size() - blockOffset;
+		SendBlock(allData, startAddr + blockOffset, blockOffset, 
+			remainingDataSize > MKO_BLOCK_MAX_SHORTS ? MKO_BLOCK_MAX_SHORTS : remainingDataSize);
+	}
 
 	return true;
 };

@@ -79,9 +79,10 @@ public:
 	private:
 		OMNIBUSModule& _omni;
 	};
-private:
+protected:
 	///Инициализация объекта
 	OMNIBUSModule();
+	virtual ~OMNIBUSModule(){}
 
 	template<typename F>
 	/**
@@ -116,6 +117,7 @@ private:
 	 * \param _timeout - время ожидания ответа от ТТПО
 	 */
 	void SendDirImpl(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout);
+	void SendBigDataImpl(int cmd_word, const QList<QVariant>& SDN_, int _timeout);
 	/**
 	 * \brief Процедура обмена с ТТПО.
 	 * \param sender - объект отправки данных ЦБК
@@ -228,9 +230,9 @@ public:
 	/**
 	 * Получить указатель на монитор
 	 */
-	const commonLib::MonAppl* get_Monitor() const
+	commonLib::MonAppl* get_Monitor() const
 	{
-		return &monitor;
+		return const_cast<commonLib::MonAppl*>(&monitor);
 	}
 	/**
 	 * Обновить информацию менеджера VISA об устройстве.
@@ -240,7 +242,7 @@ public:
 	 * \brief Получить базового абонента
 	 * \param chan канал МКО, на котором располагается базовый клиент
 	 */
-	OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
+	virtual OMNI_Abonent* getDefaultAbonent(CHANNELS chan) const;
 	/**
 	 * \brief Добавить базового абонента на указанный канал
 	 * \param chan канал МКО, на котором располагается базовый клиент
@@ -280,6 +282,7 @@ public:
 	 * \param _timeout - время ожидания ответа
 	 */
 	void SendDir(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout);
+	void SendBigData(int cmd_word, const QList<QVariant>& SDN_, int _timeout);
 	/*!
 	 * \brief Выдача коротких директив ТТПО по управлению включением/выключением/конфигурацией устройств БКУПИ
 	 * \param IMYA - имя директивы
@@ -348,10 +351,10 @@ public:
 	 */
 	bool waitIRQ(int n, int timeout = 3000);
 
-	void WatchForOKs(const QVariantList& oks);
+	virtual void WatchForOKs(const QVariantList& oks);
 	void ResetOKsWatch();
-	void OMNIBUSModule::WatchForTPO();
-	void OMNIBUSModule::ResetTPOWatch();
+	void WatchForTPO();
+	void ResetTPOWatch();
 
 #ifdef TEST_ENV
 	static bool selfTest_res;

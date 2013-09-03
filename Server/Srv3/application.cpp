@@ -10,7 +10,8 @@ MApplication::MApplication(QObject *parent)
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
 	settings_fname= QCoreApplication::applicationDirPath() + "/cvk_settings.txt";
-	npk_armed = false;	
+	npk_mosch_armed = false;	
+	npk_izol_armed = false;	
 	if(!QFile::exists(settings_fname))
 	{
 		QFile file(settings_fname);
@@ -40,12 +41,20 @@ void MApplication::sendIbepState(bool show_msg)
 		int res = get_ibep_inf(&info);
 		if(!res)
 		{
-			if (npk_armed)
+			if (npk_mosch_armed)
 			{
 				if ( info.P > max_power )
 				{
 					SetOverPowerError();
-					npk_armed = false;
+					npk_mosch_armed = false;
+				}
+			}
+			if (npk_izol_armed)
+			{
+				if ( (info.Rmin < min_resistance) || (info.Rplus < min_resistance))
+				{
+					SetIzolError();
+					npk_izol_armed = false;
 				}
 			}
 			ibep_p = info.P;

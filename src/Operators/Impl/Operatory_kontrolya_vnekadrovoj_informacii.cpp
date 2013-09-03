@@ -148,7 +148,7 @@ int MApplication::NOMER_OK_impl(QVariantList IMYA1, QVariantList& NOMER)
 	{
 		try
 		{
-			NOMER.push_back(QVariant(OKController::getOKNumber(it->toString())));
+			NOMER.push_back(QVariant(OKController().getOKNumber(it->toString())));
 		}
 		catch (const std::exception& e)
 		{
@@ -164,7 +164,7 @@ int MApplication::IMYA_OK_impl(QVariantList NOMER1, QVariantList& IMYA)
 	{
 		try
 		{
-			IMYA.push_back(QVariant(OKController::getOKName(it->toInt())));
+			IMYA.push_back(QVariant(OKController().getOKName(it->toInt())));
 		}
 		catch (const std::exception& e)
 		{
@@ -241,7 +241,7 @@ QVariantList MApplication::getOKKData(const QVariantList& NOMER1)
 
 	OKFormer frm;
 	//Проверка на допустимость номеров ОК
-	OKController::checkOKNumsValid(NOMER1);
+	OKController().checkOKNumsValid(NOMER1);
 	//Передача ТПО номеров ОК
 	omnibus_handler.send_directive("READ_OK", QList<QVariant>() << NOMER1);
 			
@@ -2126,6 +2126,41 @@ int MApplication::KONTROL_TM_CBK_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
+int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
+{
+	bool res = true;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, bau_chans["ОБЩ"].at(0));
+
+	for (int i = 0; i<IMYA1_ZNACHENIE1.count(); i++)
+	{
+		QVariantList item = IMYA1_ZNACHENIE1.at(i).toList();
+		QString chanName = item.at(0).toString();
+		int chanState = item.at(1).toInt();
+		PYRO_MAP::iterator itr = bau_chans.find(chanName);
+		if (itr == bau_chans.end())
+			LOG_AND_RETURN(QString("Сигнала \"%1\" не существует").arg(chanName), ARGUMENT_ERROR);
+		int chanNum = bau_chans[chanName].at(0);
+		(*vvk_handler)->switch_chan_on(EI, chanNum);
+		double tmp = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 %2 Ом").arg(chanNum).arg(tmp));
+		if ( (tmp > 500) != (chanState == 0) )
+		{
+			res  = false;
+			toProtocol(QString("ТМ БАУ %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg( (tmp>500) ? 0 : 1 ).arg(chanState));
+		}
+		(*vvk_handler)->switch_chan_off(EI, chanNum);
+
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, bau_chans["ОБЩ"].at(0));
+	return res ? LOGIC_ERROR : SUCCESS;
+}
+
 int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 {
 	int res = SUCCESS;
@@ -2179,20 +2214,20 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	//////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
 	QVariantList ok_list;
 
-	ok_list << QVariant(QVariantList() << 513 << 0)
-			<< QVariant(QVariantList() << 521 << 0)
-			<< QVariant(QVariantList() << 529 << 0)
-			<< QVariant(QVariantList() << 537 << 0);
+	ok_list << QVariant(QVariantList() << 465 << 0)
+			<< QVariant(QVariantList() << 473 << 0)
+			<< QVariant(QVariantList() << 481 << 0)
+			<< QVariant(QVariantList() << 489 << 0);
 
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
 
 	ok_list.clear();
 
-	ok_list << QVariant(QVariantList() << 582 << 1) 
-			<< QVariant(QVariantList() << 598 << 1)
-			<< QVariant(QVariantList() << 614 << 1)
-			<< QVariant(QVariantList() << 630 << 1);
+	ok_list << QVariant(QVariantList() << 534 << 1) 
+			<< QVariant(QVariantList() << 550 << 1)
+			<< QVariant(QVariantList() << 566 << 1)
+			<< QVariant(QVariantList() << 582 << 1);
 	
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
@@ -2255,21 +2290,21 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 //////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
 	QVariantList ok_list;
 
-	ok_list << QVariant(QVariantList() << 513 << 0)
-			<< QVariant(QVariantList() << 521 << 0)
-			<< QVariant(QVariantList() << 529 << 0)
-			<< QVariant(QVariantList() << 537 << 0);
+	ok_list << QVariant(QVariantList() << 465 << 0)
+		<< QVariant(QVariantList() << 473 << 0)
+		<< QVariant(QVariantList() << 481 << 0)
+		<< QVariant(QVariantList() << 489 << 0);
 
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("УПИ 14Р733 выключено или неисправно. НЕ НОРМА");
 
 	ok_list.clear();
 
-	ok_list << QVariant(QVariantList() << 582 << 1) 
-			<< QVariant(QVariantList() << 598 << 1)
-			<< QVariant(QVariantList() << 614 << 1)
-			<< QVariant(QVariantList() << 630 << 1);
-	
+	ok_list << QVariant(QVariantList() << 534 << 1) 
+		<< QVariant(QVariantList() << 550 << 1)
+		<< QVariant(QVariantList() << 566 << 1)
+		<< QVariant(QVariantList() << 582 << 1);
+
 	if(KONTROL_OK(ok_list) != SUCCESS)
 		throw std::logic_error("Не установлен режим РБК в УПИ 14Р733. НЕ НОРМА");
 	//////////////////////////////////////////////////////////////////////////////////////////////////

@@ -6,9 +6,13 @@ set (PROJECT COMMon)
 
 set(SOURCES main.cpp
 						mon_application.cpp
-						MKO_Monitor.cpp)
+						MKO_Monitor.cpp
+						okmonitor.cpp
+						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
+						okmonitor.h
+						../src/Devices/BKUPI/MKO/OKs/OKReader.h
 						../crashlib/Trace.h)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
@@ -18,7 +22,9 @@ ADD_KPA_COMPONENTS(omnibus_lib CRC)
 
 qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE})
+source_group(MOC FILES ${MOC_SOURCES})
+
+include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/)
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib)
 
 add_executable(COMMon WIN32 ${SOURCES} 
@@ -30,6 +36,8 @@ add_executable(COMMon WIN32 ${SOURCES}
 target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
+
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" )
 
 ADD_CUSTOM_COMMAND(TARGET COMMon
 									 POST_BUILD

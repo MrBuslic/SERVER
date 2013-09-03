@@ -20,29 +20,11 @@ class OMNIBUS_INTERFACE;
 struct OMNI_msg
 {
 	///Конструктор структры OMNI_msg
-	OMNI_msg(): chan(0), receive(false), cwd(0), swd(0xFF) {}
-	/**
-	*	\brief Получение адреса абонента из сообщения
-	*	\return Адрес абонента
-	*/
-	int get_addr() const
+	OMNI_msg(): chan(0), receive(false), cwd(0), swd(0xFF) 
 	{
-		int taval = 0;
+		BTI1553_ValUnpackCWD(cwd, &addr, NULL, &saddr, NULL);
+	}
 
-		BTI1553_ValUnpackCWD(cwd, &taval, NULL, NULL, NULL);
-		return taval;
-	}
-	/**
-	*	\brief Получение подадреса абонента из сообщения
-	*	\return Подадрес абонента
-	*/
-	int get_subaddr() const
-	{
-		int saval = 0;
-		
-		BTI1553_ValUnpackCWD(cwd, NULL, NULL, &saval, NULL);
-		return saval;
-	}
 	///Номер канала
 	int chan;
 	///Признак приема/передачи
@@ -51,6 +33,10 @@ struct OMNI_msg
 	unsigned short cwd;
 	///Ответное слово
 	int swd;
+	/// Адрес
+	int addr;
+	/// Подадрес
+	int saddr;
 	///Текстовая интерпритация
 	std::string msg;
 	///Метка времени

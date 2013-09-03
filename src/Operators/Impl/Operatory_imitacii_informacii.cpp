@@ -36,15 +36,15 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	pMBKOI->reset();
 
 	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 227 << 1);
-	ok_list << QVariant(QVariantList() << 228 << 0);
-	ok_list << QVariant(QVariantList() << 229 << 0);
+	ok_list << QVariant(QVariantList() << 179 << 1);
+	ok_list << QVariant(QVariantList() << 180 << 0);
+	ok_list << QVariant(QVariantList() << 181 << 0);
 	bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
 
 	ok_list.clear();
-	ok_list << QVariant(QVariantList() << 227 << 0);
-	ok_list << QVariant(QVariantList() << 228 << 1);
-	ok_list << QVariant(QVariantList() << 229 << 0);
+	ok_list << QVariant(QVariantList() << 179 << 0);
+	ok_list << QVariant(QVariantList() << 180 << 1);
+	ok_list << QVariant(QVariantList() << 181 << 0);
 	bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
 
 	if (!PI8 && !PI15)

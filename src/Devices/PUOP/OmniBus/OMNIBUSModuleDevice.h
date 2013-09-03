@@ -34,6 +34,7 @@ class OMNIBUSModuleDevice : public HWDevice, public OMNIBUS_INTERFACE
 {
 	
 	friend class OMNIBUSModule;
+	friend class OMNIBUSModuleBU;
 
 public:
 	static const int MKPA_ADDRESS = 1;
@@ -86,7 +87,7 @@ public:
 	 * \param KS - сформированное КС команды МКО
 	 * \param SDN_ - параметры команды
 	 */
-	bool SendKsSd(CHANNELS chan, int KS, const QList<QVariant>& SDN_);
+	bool SendKsSd(CHANNELS chan, int KS, int stub, const QList<QVariant>& SDN_);
 
 	/**
 	 * \brief Поиск команды в списке команд формата Ф4
@@ -169,6 +170,10 @@ public:
 	CHANNELS getSelectedChannel();
 	///Получить канал обмена с абонентом
 	CHANNELS getTargetChannel();
+	int getReserveChan()
+	{
+		return reserve_chan;
+	}
 	///Данные полученные по МКО
 	QVariantList val;
 	///Получить ОС последнего взаимодействия

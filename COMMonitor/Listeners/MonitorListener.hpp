@@ -4,15 +4,29 @@
 #include <QString>
 #include "OMNI_monitor.h"
 #include "CrcUnit.h"
+#include <exception>
 
-class MonitorListener
+class NPKException : public std::exception
 {
 public:
-	virtual int Commit(const OMNI_msg& mko_msg, QString& msg) = 0;
-	virtual int getID() const = 0;
+	NPKException(const char* _what) : std::exception(_what) {};
 };
 
-class NPKDataReciever : public MonitorListener
+class TpoDataException : public std::exception
+{
+public:
+	TpoDataException(const char* _what) : std::exception(_what) {};
+};
+
+class MonitorListenerInterface
+{
+public:
+	virtual ~MonitorListenerInterface() {} ;
+	virtual void Commit(const OMNI_msg& mko_msg) = 0;
+	//virtual int getID() const = 0;
+};
+
+class NPKDataReciever : public MonitorListenerInterface
 {
 public:
 	class Wiper
@@ -26,15 +40,15 @@ public:
 	private:
 		NPKDataReciever* _dr;
 	};
-	int Commit(const OMNI_msg& mko_msg, QString& msg)
+	void Commit(const OMNI_msg& mko_msg  ) override
 	{
-		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 5)
-			return 0;
+		if(mko_msg.addr != 1 || mko_msg.saddr != 5)
+			return;
 
 		for(auto itr = mko_msg.words.begin(); itr != mko_msg.words.end(); ++itr)
 			data.append(itr->toInt());
 
-		return 0;
+		return;
 	}
 	Wiper* ClearOnExit()
 	{
@@ -45,25 +59,22 @@ public:
 		size = data.size();
 		return data.data();
 	}
-	int getID() const
-	{
-		return 1;
-	}
 private:
 	QVector<unsigned short> data;
 };
 
-class NPKVerifyer : public MonitorListener
+class NPKVerifyer : public MonitorListenerInterface
 {
 public:
-	NPKVerifyer(NPKDataReciever* rec) : MonitorListener(), _rec(rec)
+	NPKVerifyer(NPKDataReciever* rec) : MonitorListenerInterface(), _rec(rec)
 	{
 		assert(rec);
 	}
-	virtual int Commit(const OMNI_msg& mko_msg, QString& msg)
+
+	void Commit(const OMNI_msg& mko_msg) override
 	{
-		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 4 || mko_msg.words[0].toInt() != 0x0004)
-			return 0;
+		if(mko_msg.addr != 1 || mko_msg.saddr != 4 || mko_msg.words[0].toInt() != 0x0004)
+			return;
 
 		int size = 0;
 		const unsigned short* data = _rec->get_data(size);
@@ -71,24 +82,18 @@ public:
 
 		if(mko_msg.words.size() != 3)
 		{
-			msg = QString("Нераспознанный ответ от ТТПО. Ошибка обработки НПК ОК.");
-			return 1;
+			throw NPKException("Нераспознанный ответ от ТТПО. Ошибка обработки НПК ОК.");
 		}
 
 		int CRC = CalcCrc16((void*)(data + (size - mko_msg.words[1].toInt()/2)), mko_msg.words[1].toInt());
 
 		if(mko_msg.words[2].toInt() != CRC)
 		{
-			msg = QString("Несравнение контрольных сумм сообщения НПК ОК. Ожидалось %1, принято %2").arg(CRC).arg(mko_msg.words[2].toInt());
-			return 1;
+			QString errStr = QString("Несравнение контрольных сумм сообщения НПК ОК. Ожидалось %1, принято %2").arg(CRC).arg(mko_msg.words[2].toInt());
+			throw NPKException(errStr.toLocal8Bit().data());
 		}
+	}
 
-		return msg.isEmpty() ? 0 : 1;
-	}
-	int getID() const
-	{
-		return 2;
-	}
 protected:
 	const unsigned short* get_data(int& size) const
 	{
@@ -97,19 +102,16 @@ protected:
 private:
 	NPKDataReciever* _rec;
 };
-class TPOAnswerListener : public MonitorListener
-{
-	int Commit(const OMNI_msg& mko_msg, QString& msg)
-	{
-		if(mko_msg.get_addr() != 1 || mko_msg.get_subaddr() != 4 || mko_msg.words[0].toInt() == 0x3)
-			return 0;
 
-		msg = "Прием незапланированных данных на 4м и 5м подадресах.";
-		return 2;
-	}
-	int getID() const
+class TPOAnswerListener : public MonitorListenerInterface
+{
+	void Commit(const OMNI_msg& mko_msg  ) override
 	{
-		return 3;
+		if(mko_msg.addr != 1 || mko_msg.saddr != 4 || mko_msg.words[0].toInt() == 0x3)
+			return;
+
+		throw TpoDataException("Прием незапланированных данных на 4м и 5м подадресах.");
 	}
+
 };
 #endif

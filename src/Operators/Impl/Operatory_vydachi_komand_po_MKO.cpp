@@ -3,13 +3,21 @@
 int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNIBUSModuleBU& tmp_handler_bu = getModuleReference<OMNIBUSModuleBU>();
 
 	if (NOMER == 2)
-		getModuleReference<OMNIBUSModule>().set_auto_bus(true);
+	{
+		tmp_handler.set_auto_bus(true);
+		tmp_handler_bu.set_auto_bus(true);
+	}
 	else
-		getModuleReference<OMNIBUSModule>().set_auto_bus(false);
+	{
+		tmp_handler.set_auto_bus(false);
+		tmp_handler_bu.set_auto_bus(false);
+	}
 
 	(*tmp_handler)->setSelectedChannel(CHANNELS(NOMER));
+	(*tmp_handler_bu)->setSelectedChannel(CHANNELS(NOMER));
 
 	return SUCCESS;
 }
@@ -86,7 +94,8 @@ int MApplication::VYDAT_NEP_KOM_impl(int KS, QVariantList SD1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
-	(*tmp_handler)->SendKsSd((*tmp_handler)->getSelectedChannel(), KS, SD1);
+	tmp_handler.Apply_command("НЕПКОМ", KS, 0, SD1);
+
 	return SUCCESS;
 }
 
@@ -148,9 +157,11 @@ int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
 		throw std::exception("Выполнение невозможно. Имитатора абонента с таким адресом не существует");
 
 	int cnt = SDN_.count();
+	/*
 	if(cnt > 32)
 		throw std::exception("Превышение числа СД");
 
+	*/
 		
 	boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
 	for (int i = 0; i < cnt; i++)

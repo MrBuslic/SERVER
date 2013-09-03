@@ -260,7 +260,11 @@ int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 
 int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
+#ifdef OLD_CRATE
+	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::WriteTPPNoHold, TIP, IMYA, VM1);
+#else
 	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
+#endif
 }
 
 int MApplication::STERET_CBK_impl(QString VM, int NOMER)

@@ -86,15 +86,17 @@ private:
 	double ibep_i;
 	int ibep_rmin;
 	int ibep_rplus;
-	#include "../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp"
-	#include "../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
+	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
+	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 	QThread mca_thread;
 	QString mca_dll_path;
 	QString settings_fname;
 	QTimer ibep_timer;
 	int NPK;
 	double max_power;
-	bool npk_armed;
+	double min_resistance;
+	bool npk_mosch_armed;
+	bool npk_izol_armed;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
 public slots:
@@ -110,6 +112,11 @@ public slots:
 	{
 		NPK = 1;
 		SetNPKError(1, "Превышена допустимая мощность");
+	}
+	void SetIzolError()
+	{
+		NPK = 1;
+		SetNPKError(1, "Сопротивление изоляции меньше нормы");
 	}
 	bool is_alive()
 	{
@@ -144,6 +151,9 @@ public slots:
 	int PODKL_K_CVK();
 	int OTKL_CVK();
 	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_IZOLYACII(int R, QString PR);
+	int SNYAT_NPK_IZOLYACII();
 
 	int PODKLYUCHIT_MPSH(int KR, int MKO);
 	int OTKLYUCHIT_MPSH();
@@ -154,7 +164,14 @@ public slots:
 	int REZHIM_PRIEMA_MCA(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
 
+<<<<<<< HEAD
 	int SNYAT_NPK_MOSHH();
+=======
+	void remoteCall(QString name, QVariantList args)
+	{
+		emit emitRemoteCall(name, args);
+	}
+>>>>>>> 651e45e97a9e76c6e7276cca7023af3cc3563f3e
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства

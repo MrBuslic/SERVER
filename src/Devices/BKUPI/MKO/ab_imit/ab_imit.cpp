@@ -50,8 +50,8 @@ void AB_Imitator::run()
 							throw std::exception("Превышение числа СД");
 		
 						boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
-						for (int i = 0; i < cnt; i++)
-							words[i] = static_cast<unsigned short>(imit_data[i].data[i].toUInt());
+						for (int j = 0; j < cnt; j++)
+							words[j] = static_cast<unsigned short>(imit_data[i].data[j].toUInt()); 
 
 						abonent->send_data_async(imit_data[i].subaddr, cnt, words.get());
 						break;

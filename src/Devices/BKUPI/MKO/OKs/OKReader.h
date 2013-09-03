@@ -41,7 +41,12 @@ struct OKDATA
 	std::string full_comment;//Общий комментарий на группу разрядов
 	std::vector<OK_CONSTANT> conts;//Возможные значения группы разрядов
 };
-typedef boost::tuple<int/*адрес*/, int/*подадрес*/, int/*слова данных*/, OKDATA > OKDesc;
+typedef boost::tuple<
+		int/*0 - адрес*/, int/*1 - подадрес*/, int/*2 - слово данных*/, 
+		OKDATA /*3*/, 
+		int /*4 - сообщение ЦБК*/, int /*5 - СД в сообщении ЦБК*/
+	> OKDesc;
+
 typedef std::map<int/*номер*/, OKDesc> OKS;
 typedef std::map<int/*номер*/, int/*устройство*/> OK_Devs;
 typedef std::map<QString, int> DEV_NAMES;
@@ -59,7 +64,8 @@ public:
 
 		return &itr->second;
 	}
-	static void checkOKNumsValid(const QVariantList& OKS)
+	
+	void checkOKNumsValid(const QVariantList& OKS) const
 	{
 		QString msg = "";
 		QVariantList::const_iterator nums_itr = OKS.constBegin();
@@ -73,7 +79,7 @@ public:
 			throw std::exception(msg.toLocal8Bit());
 	}
 
-	static QString getOKName(int okNumber)
+	QString getOKName(int okNumber) const
 	{
 		auto it = ok2name.left.find(okNumber);
 		if (it == ok2name.left.end())
@@ -84,8 +90,7 @@ public:
 		return it->second;	
 	}
 
-
-	static int getOKNumber(const QString& name)
+	int getOKNumber(const QString& name) const
 	{
 		auto it = ok2name.right.find(name);
 		if (it == ok2name.right.end())

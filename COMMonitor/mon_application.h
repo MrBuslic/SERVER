@@ -43,6 +43,7 @@ public:
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));	
 		disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
+		disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
 	}
 
 signals:
@@ -59,16 +60,18 @@ signals:
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
+	void KSFound(int KS, QVariantList data);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
 	bool client_answered;
 public slots:
-	void addOKsWatch(QVariantList oks);
 	void checkAlive();
-	void resetOKsWatch();
-	void addTPOWatcher();
-	void resetTPOWatcher();
+
+	void setupOKsWatcher(bool activeFlag);
+	void setupTPOWatcher(bool activeFlag);
+	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+
 	/**
 	*	\brief Запрос метки времени
 	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени
@@ -106,6 +109,25 @@ public slots:
 		//mko_monitor.setRetrievedFlag(true);
 		cwd =  mko_monitor.getAwaitedMsg().cwd;
 		return mko_monitor.getAwaitedMsg().swd; 
+	}
+	void set_awaited_ks(int KS)
+	{
+		mko_monitor.awaited_map_mutex.lock();
+		if (!mko_monitor.awaited_msgs.contains(KS))
+			mko_monitor.awaited_msgs << KS;
+		mko_monitor.awaited_map_mutex.unlock();
+	}
+	void clear_awaited_ks(int KS)
+	{
+		mko_monitor.awaited_map_mutex.lock();
+		if (KS == 0)
+			mko_monitor.awaited_msgs.clear();
+		else
+		{
+			if (mko_monitor.awaited_msgs.contains(KS))
+				mko_monitor.awaited_msgs.removeAll(KS);
+		}
+		mko_monitor.awaited_map_mutex.unlock();
 	}
 };
 #endif

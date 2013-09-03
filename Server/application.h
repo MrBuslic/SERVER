@@ -70,6 +70,7 @@ enum ERROR_CODES
 #include "MFSKModule.h"
 #include "RS422Module.h"
 #include "OMNIBUSModule.h"
+#include "OMNIBUSModuleBU.h"
 //#include "ASN/ASNModule.h"
 #include "CBKModule.h"
 #include "OSC5Module.h"
@@ -250,6 +251,10 @@ public:
 
 		return NULL;
 	}
+	void ClearModules()
+	{
+		lst_modules.clear();
+	}
 	/**
 	 *	\brief Запрос подтверждения у клиента
 	 *
@@ -343,6 +348,12 @@ private:
 	int check_kiak(QString IMYA, bool tpo_flag);
 
 	void init_pp();
+
+	int decode_utc(QString utc);
+	int decode_bv(QString bv);
+	int form_vk(QString NOM_KOM, QString BV);
+	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
+
 	/*!
 	*	\brief Запись в абонент
 	*	В зависимости от флага обмены по МКО происходят непосредственно или через ТПО ЦБК
@@ -401,11 +412,6 @@ public slots:
 	{
 		this->toProtocol(msg);
 		SetEvent(TPOErrorEvent);
-	}
-	void SetOverPowerError()
-	{
-		NPK_power = 1;
-		SetNPKError(1, "Превышена допустимая мощность");
 	}
 	void SetAIError()
 	{
@@ -613,6 +619,7 @@ public slots:
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);
 	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
@@ -762,39 +769,43 @@ public slots:
 
 	///////////////////// Операторы для СПО-БУ
 
-	int USTANOVIT_REZHIM_MKO(QString IMYA);
+	int REZHIM_PEREDACHI_KOMAND(QString IMYA);
+	int VYDAT_KU(QString KOMANDA);
 	int UST_BV(QString BV);
 	int STOP_BV();
 	int PUSK_BV();
-	int UEM(QString M, int NOMER, int MASKA);
-	int UNM(QString M, int NOMER, int MASKA);
+	int ZAP_M(QString M, int NOMER, QVariantList SD1);
+	int UE_M(QString M, int NOMER, int MASKA);
+	int UN_M(QString M, int NOMER, int MASKA);
 	int CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA);
 	int CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA);
-	int CHT_M(QString M, int NOMER, int& SLOVO);
-	int KUF4(int ADR, int KOMANDA);
+	int CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE);
+	int KU_F4(int ADR, int KOMANDA);
 	int VS_MCA();
-	int REALMIP();
+	int REAL_MIP();
 	int ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO);
 	int UE_CHKU(int NOMER_CHKU, int MASKA);
 	int UN_CHKU(int NOMER_CHKU, int MASKA);
 	int ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX);
 	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
-	int ZAP_CHKD(int NOMER_CHKD, int CHISLO);
+	int ZAP_CHKO(int NOMER_CHKO, int SLOVO_CHKO);
+	int ZAP_CHKD(int NOMER_CHKD, double CHISLO);
 	int MIP(int ADR_PPZU, QVariantList SLOVO1);
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV(QString VREMYA_UTC);
 	int UST_UTC(QString VREMYA_UTC);
-	int CHTAB(int ADR, int PADR, int CHISLO_SLOV);
-	int ZAPAB(int ADR, int PADR, QVariantList SLOVO1);
+	int ISX_VV_VS();
+	int CHT_AB(int ADR, int PADR, int CHISLO_SLOV);
+	int ZAP_AB(int ADR, int PADR, QVariantList SLOVO1);
 	int VK_ZAP(QString NOM_KOM, QString BV);
 	int VKO_ZAP(QString NOM_KOM, QString BV);
 	int VK_STIR(QString NOM_KOM, QString BV);
 	int VK_STIR(int ADR);
 	int VK_STIR(QString NOM_KOM);
 	int VK_STIR_VSE();
-
-
-
+	int KONTROL_MCHI(QString BV, QVariantList NOM_KT1_FAJL1);
+	int KONTROL_MASSIVA_VCH(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
 
 #ifdef SECOND_SERVER
 	public slots:
@@ -870,6 +881,7 @@ private:
 	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
 	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
+	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
@@ -977,9 +989,11 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
+	QString KU_Mode;
 	typedef QMap<QString, QList<int> > PYRO_MAP;
 	PYRO_MAP pp_chans;
 	PYRO_MAP tm_chans;
+	PYRO_MAP bau_chans;
 	PYRO_MAP pp_ads_chans;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;

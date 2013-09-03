@@ -64,7 +64,7 @@ add_subdirectory(Server/bto_srv)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
 add_subdirectory(LKALib)
-#add_subdirectory(tests)
+add_subdirectory(tests)
 
 add_dependencies(ASN_Serv qtservice)
 add_dependencies(ASN_Serv COMMon)

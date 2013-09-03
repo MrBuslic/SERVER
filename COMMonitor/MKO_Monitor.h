@@ -5,6 +5,7 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
+#include <memory>
 #pragma warning (pop)
 
 #include "../crashlib/Trace.h"
@@ -12,7 +13,11 @@
 #include "omnibus.h"
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
-class MonitorListener;
+#include "okmonitor.h"
+#include "Listeners/MonitorListener.hpp"
+#include "Listeners/OKNPKListener.hpp"
+#include "Listeners/OKListener.hpp"
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -28,18 +33,9 @@ private:
 	*	\brief Конструктор класса Mko_Monitor
 	*	\param parent - родительский объект
 	*/
-	Mko_Monitor(QObject* parent = 0) : QThread(parent), ended(false), retrieved_flag(true)
-	{
-		omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-		omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
-		omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
-		//connect(&signal_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-		//signal_timer.start(200);
-	}
+	Mko_Monitor(QObject* parent = 0);
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
-private:
-	QList<std::shared_ptr<MonitorListener> > listeners;
 public:
 	QWaitCondition retrieve_wait;
 	///Мьютекс на модификацию флагов регистрации сообщения
@@ -47,6 +43,7 @@ public:
 	QMutex lst_mutex;
 	///Мьютекс на модификацию списка сообщений
 	QMutex list_mutex;
+	QMutex awaited_map_mutex;
 	///Таймер пакетной обработки
 	QTimer signal_timer;
 	///Временный список сообщений
@@ -95,10 +92,14 @@ public:
 	{
 		return retrieved_flag;
 	}
-	void addOKsWatchers(const QVariantList& oks);
-	void resetOKsWatchers();
-	void addTPOWatcher();
-	void resetTPOWatcher();
+
+	void setupOKsWatcher(bool activeFlag);
+	void setupTPOWatcher(bool activeFlag);
+	void setupOKsMonitor(bool activeFlag);
+	void setupOKs_MBK04Monitor(bool activeFlag);
+
+	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+
 	void add_client()
 	{
 		clients++;
@@ -107,7 +108,20 @@ public:
 	{
 		clients--;
 	}
+	QList<int> awaited_msgs;
 private:
+	//typedef std::shared_ptr<MonitorListenerInterface>  ListenerPtr;
+	typedef MonitorListenerInterface* ListenerPtr;
+	QList<ListenerPtr> listeners;
+
+	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
+	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
+	std::unique_ptr<OKNPKVerifyer> pOKNPKVerifyer;
+
+	std::unique_ptr<OKMonitorListener> pOKMonitorListener;
+	std::unique_ptr<MBK04_OKMonitorListener> pMBK04_OKMonitorListener;
+
+	void setupListener(ListenerPtr pListener, bool activeFlag);
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
@@ -121,6 +135,10 @@ private:
 	static const int msgs_in_row = 4;
 	int alive_cycles;
 	static int clients;
+
+	OkStorage okStates;
+	CbkDataStorage cbkStates;
+
 protected:
 	///Переопределение основной функции потока
 	void run();
@@ -135,9 +153,10 @@ signals:
 	*	\param message_list - пакет сообщений
 	*/
 	void toLogList(QVariantList message_list);
-	void NPKError(int code, QString msg);
+	void NPKError(int code, QString msg);			//FIXME: remove code (always == 1)
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
+	void KSFound(int KS, QVariantList data);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
