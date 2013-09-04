@@ -619,7 +619,6 @@ public slots:
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);
 	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);
-	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
@@ -836,6 +835,8 @@ public slots:
 	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 	int KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX);
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
+
 
 	/////////////////операторы управления питанием бкупи//////////////////
 

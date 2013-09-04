@@ -164,14 +164,10 @@ public slots:
 	int REZHIM_PRIEMA_MCA(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
 
-<<<<<<< HEAD
-	int SNYAT_NPK_MOSHH();
-=======
 	void remoteCall(QString name, QVariantList args)
 	{
 		emit emitRemoteCall(name, args);
 	}
->>>>>>> 651e45e97a9e76c6e7276cca7023af3cc3563f3e
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства

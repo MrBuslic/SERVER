@@ -2158,7 +2158,7 @@ int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
 	}
 	(*is4_handler)->stop_process();
 	(*vvk_handler)->switch_chan_off(SUM, bau_chans["ОБЩ"].at(0));
-	return res ? LOGIC_ERROR : SUCCESS;
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
@@ -2477,7 +2477,7 @@ int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1)
 	}
 	(*is4_handler)->stop_process();
 	(*vvk_handler)->switch_chan_off(SUM, tm_chans["ОБЩ"].at(0));
-	return res ? LOGIC_ERROR : SUCCESS;
+	return res ? SUCCESS : LOGIC_ERROR;
 
 }
 
