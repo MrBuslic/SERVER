@@ -46,9 +46,9 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 		throw std::exception("Выполнение невозможно. МКПА - не КШ");
 
 	int cnt = SDN.count();
-	if(cnt > 32)
+	if(cnt > OMNIBUSModule::SUBADDR_DATA_SIZE)
 		throw std::exception("Превышение числа СД");
-	if(adr > 31)
+	if(adr > OMNIBUSModule::SUBADDR_MAX)
 		throw std::exception("Недопустимый адрес команды");
 
 	boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
@@ -72,7 +72,7 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 	if (ctrl == NULL)
 		throw std::exception("Выполнение невозможно. МКПА - не КШ");
 
-	unsigned short words[32];
+	unsigned short words[OMNIBUSModule::SUBADDR_DATA_SIZE];
 	ctrl->set_bus(reserve_chan);
 	if(!ctrl->query_data(adr, sub_adr, SDN_.at(0).toInt(), words))
 	{
@@ -108,7 +108,7 @@ bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, int stub, const QList<
 	if(!controller)
 		throw std::exception("Не настроен режим КШ МКПА");
 	int cnt_d= SDN_.count();
-	if(cnt_d > 32)
+	if(cnt_d > OMNIBUSModule::SUBADDR_DATA_SIZE)
 		throw std::exception("Превышение числа СД");
 	boost::scoped_array<unsigned short> words_d(new unsigned short[cnt_d]);
 	for (int i = 0; i < cnt_d; i++)

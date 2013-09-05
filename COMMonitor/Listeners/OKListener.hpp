@@ -14,23 +14,22 @@ public:
 
 	void Commit(const OMNI_msg& mko_msg) override
 	{
-		 if ((mko_msg.addr == BU_TIMESTAMP_ADDR) && 
-				 (mko_msg.saddr == BU_TIMESTAMP_SADDR))
-		 {
-				 okData->Add(0);
-				 return;
-		 }
+		if ((mko_msg.addr == BU_TIMESTAMP_ADDR) && 
+			(mko_msg.saddr == BU_TIMESTAMP_SADDR))
+		{
+			okData->Add(0);
+			return;
+		}
 
-		 auto snapshot = okData->Current();
-		 if (!snapshot.get())
-			 return;
+		auto snapshot = okData->Current();
+		if (!snapshot.get())
+			return;
 
-		 //for(auto it=mko_msg.words.begin(), int i = 0;
-			//	it != mko_msg.words.end(); ++it, ++it)
-			//	{
-			//		snapshot->storeRawData(mko_msg.addr, mko_msg.saddr, i, 
-			//			static_cast<OKSnapshot::OKValue>(it->toUInt()));
-			//	}
+		for(int i = 0; i < mko_msg.words.size(); ++i)
+		{
+			snapshot->storeRawData(mko_msg.addr, mko_msg.saddr, i, 
+				static_cast<OKSnapshot::BuMsgWord>(mko_msg.words.at(i).toUInt()));
+		}
 	}
 private:
 	OkStorage::Ptr okData;
@@ -56,7 +55,9 @@ public:
 
 	void Commit(const OMNI_msg& mko_msg) override
 	{
-
+		/*
+		
+		*/
 	}
 private:
 	CbkDataStorage::Ptr cbkData;

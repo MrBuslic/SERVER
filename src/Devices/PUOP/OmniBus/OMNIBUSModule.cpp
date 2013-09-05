@@ -413,11 +413,11 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 void OMNIBUSModule::SendDirImpl(const QList<QVariant>& SKN_, const QList<QVariant>& SDN_, int _timeout)
 {
 	int cnt_k = SKN_.count();
-	if(cnt_k > 32)
+	if(cnt_k > SUBADDR_DATA_SIZE)
 		throw std::exception("Превышение числа СД для первого подадреса");
 
 	int cnt_d= SDN_.count();
-	if(cnt_d > 32)
+	if(cnt_d > SUBADDR_DATA_SIZE)
 		throw std::exception("Превышение числа СД для второго подадреса");
 
 	unsigned short words_k[8];
@@ -473,26 +473,29 @@ void OMNIBUSModule::SendBigDataImpl(int cmd_word, const QList<QVariant>& SDN_, i
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
-	abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever(), _timeout);
-	abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
-	
 	int words_count = SDN_.count();
 
 	int i = 0;
-	const int MAX_WORDS = 10*32;
-	for(; i < words_count/MAX_WORDS; ++i)
+	for(; i < words_count/BIGDATA_BLOCK_SIZE; ++i)
 	{
-		unsigned short command_data[] = {cmd_word, MAX_WORDS, 0 , 0 , 0 , 0 , 0, 0};
+		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever(), _timeout);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
+
+		unsigned short command_data[] = {cmd_word, BIGDATA_BLOCK_SIZE*2, 0 , 0 , 0 , 0 , 0, 0};
 		QVariantList tmp;
-		std::copy(SDN_.begin() + i*MAX_WORDS, SDN_.begin() + (i+1)*MAX_WORDS, std::back_inserter(tmp));
+		std::copy(SDN_.begin() + i*BIGDATA_BLOCK_SIZE, SDN_.begin() + (i+1)*BIGDATA_BLOCK_SIZE, std::back_inserter(tmp));
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &tmp, command_data);
 	}
-	if(words_count%MAX_WORDS)
+	if(words_count%BIGDATA_BLOCK_SIZE)
 	{
-		unsigned short command_data[] = {cmd_word, words_count % MAX_WORDS, 0 , 0 , 0 , 0 , 0, 0};
+		auto ver = (**this)->getDefaultListener<Verifyer>(OMNIBUSModule::RESPONSE);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE_DATA,	ver->get_Reciever(), _timeout);
+		abonent->setBlockingListener(OMNIBUSModule::RESPONSE,	ver, _timeout);
+
+		unsigned short command_data[] = {cmd_word, 2*(words_count % BIGDATA_BLOCK_SIZE), 0 , 0 , 0 , 0 , 0, 0};
 		QVariantList tmp;
-		std::copy(SDN_.begin() + i*MAX_WORDS, SDN_.begin() + i*MAX_WORDS + words_count % MAX_WORDS, std::back_inserter(tmp));
+		std::copy(SDN_.begin() + i*BIGDATA_BLOCK_SIZE, SDN_.begin() + i*BIGDATA_BLOCK_SIZE + words_count % BIGDATA_BLOCK_SIZE, std::back_inserter(tmp));
 		TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), (**this)->getSourceChannel(), &tmp, command_data);
 	}
 }
@@ -565,6 +568,7 @@ void OMNIBUSModule::Listen(OMNI_Abonent* abonent, boost::shared_ptr<BaseSaver> s
 			abonent->read_data();
 			abonent->FormListenersData(f, sav.get());//кидает исключение если что не так
 			f = wait_event(abonent->get_next_wait_time(), st);
+			QApplication::processEvents();
 		}
 	}
 	catch(...)

@@ -36,8 +36,8 @@ class OKSnapshot : public StateSnapshotBase
 public:
 	typedef std::shared_ptr<OKSnapshot> Ptr;
 
-	typedef unsigned short OKValue;
-	typedef std::map<int, OKValue> RawOKValues;
+	typedef unsigned short BuMsgWord;
+	typedef std::map<int, BuMsgWord> RawBuMsgWords;
 
 	OKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
 
@@ -45,7 +45,7 @@ public:
 	int getOKByName(const QString& name) override;
 
 	void storeRawData(const unsigned char addr, const unsigned char sAddr,
-		const unsigned char wordNum, const OKValue value);
+		const unsigned char wordNum, const BuMsgWord value);
 
 private:
 	int encodeAddrData(const unsigned char addr, const unsigned char sAddr, 
@@ -53,29 +53,29 @@ private:
 	void decodeAddrData(const int addrHash, unsigned char& addr, unsigned char& sAddr, 
 		unsigned char& wordNum) const;
 
-	RawOKValues values;
+	RawBuMsgWords values;
 };
 
 class CBKDataSnapshot : public StateSnapshotBase
 {
 public:
 	typedef std::shared_ptr<CBKDataSnapshot> Ptr;
-	typedef unsigned short OKValue;
-	typedef std::vector<OKValue> CbkDataArray;
+	typedef unsigned short BuMsgWord;
+	typedef std::vector<BuMsgWord> BuDataArray;
 
 	CBKDataSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
 
 	int getOK(const int okId) override;
 	int getOKByName(const QString& name) override;
 
-	void storeRawData(const unsigned int arrayId, const CbkDataArray& data);
+	void storeRawData(const unsigned int arrayId, const BuDataArray& data);
 private:
-	typedef std::shared_ptr<CbkDataArray> CbkDataArrayPtr;
+	typedef std::shared_ptr<BuDataArray> BuMsgDataPtr;
 
-	typedef std::map<int /*номер массива*/, CbkDataArrayPtr /*данные*/> RawOKValues;
+	typedef std::map<int /*номер массива*/, BuMsgDataPtr /*данные*/> RawBuMsgWords;
 
-	CbkDataArrayPtr getArray(const int id);
-	RawOKValues values;
+	BuMsgDataPtr getArray(const int id);
+	RawBuMsgWords values;
 };
 
 template <typename T>

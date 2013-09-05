@@ -173,6 +173,10 @@ public:
 	};
 	///Канал МКО по-умолчанию
 	static const CHANNELS def_channel = CHANNEL_2;
+	static const int SUBADDR_MAX = 31;
+	static const int SUBADDR_DATA_SIZE = 32; // максимальный размер данных в п/а, в словах
+	static const int BIGDATA_SUBADDR_COUNT = 28; // данные начиая с 2 адреса, 30 па - исключения ЦБК
+	static const int BIGDATA_BLOCK_SIZE = BIGDATA_SUBADDR_COUNT * SUBADDR_DATA_SIZE;
 
 public:
 	void set_auto_bus(bool _auto_bus)

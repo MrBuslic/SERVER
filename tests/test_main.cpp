@@ -103,13 +103,13 @@ TEST(OmnibusModule, SendBigDataTest_1)
 	MSGFIELDS1553 packet;
 	
 	packet.data[0] = 0x19;
-	std::fill(packet.data + 1, packet.data + 32, 0);
-	packet.datacount = 32;
+	std::fill(packet.data + 1, packet.data + OMNIBUSModule::SUBADDR_DATA_SIZE, 0);
+	packet.datacount = OMNIBUSModule::SUBADDR_DATA_SIZE;
 
 	Sequence s1;
 
 	unsigned short data[] = {10};
-	unsigned short command[] = {0x12,1,0,0,0,0,0,0};
+	unsigned short command[] = {0x12,2,0,0,0,0,0,0};
 	command[7] = CalcCrc16(data,    2);
 	command[6] = CalcCrc16(command, 6*2);
 
@@ -140,16 +140,16 @@ TEST(OmnibusModule, SendBigDataTest_2)
 	MSGFIELDS1553 packet;
 	
 	packet.data[0] = 0x19;
-	std::fill(packet.data + 1, packet.data + 32, 0);
-	packet.datacount = 32;
+	std::fill(packet.data + 1, packet.data + OMNIBUSModule::SUBADDR_DATA_SIZE, 0);
+	packet.datacount = OMNIBUSModule::SUBADDR_DATA_SIZE;
 
 	Sequence s1;
 
-	unsigned short data[32] = {10};
-	unsigned short command[] = {0x12,1,0,0,0,0,0,0};
+	unsigned short data[OMNIBUSModule::SUBADDR_DATA_SIZE] = {10};
+	unsigned short command[] = {0x12,2,0,0,0,0,0,0};
 
 	std::vector<unsigned short> v;
-	std::generate_n(std::back_inserter(v), 640, []()->unsigned short{static unsigned short i = 0; return ++i;});
+	std::generate_n(std::back_inserter(v), OMNIBUSModule::BIGDATA_BLOCK_SIZE * 2, []()->unsigned short{static unsigned short i = 0; return ++i;});
 
 	//Задаем ответ от ТПО
 	EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), ListMultiBlockRd(_,_,_,_)).
@@ -159,14 +159,15 @@ TEST(OmnibusModule, SendBigDataTest_2)
 	for(int j = 0; j < 2; ++j)
 	{
 		//Ожидаемые для передачи данные
-		for(int i = 0; i < 10; ++i)
+		for(int i = 0; i < OMNIBUSModule::BIGDATA_SUBADDR_COUNT; ++i)
 		{
-			std::copy(v.begin() + i*32 + j*320, v.begin() + (i+1)*32 + j*320, data);
-			command[1] = 320;
+			std::copy(v.begin() + i*OMNIBUSModule::SUBADDR_DATA_SIZE + j*OMNIBUSModule::BIGDATA_BLOCK_SIZE,
+				v.begin() + (i+1)*OMNIBUSModule::SUBADDR_DATA_SIZE + j*OMNIBUSModule::BIGDATA_BLOCK_SIZE, data);
+			command[1] = OMNIBUSModule::BIGDATA_BLOCK_SIZE;
 			command[6] = CalcCrc16(command, 6*2);
-			command[7] = CalcCrc16(&v.at(j*320),    2*320);
+			command[7] = CalcCrc16(&v.at(j*OMNIBUSModule::BIGDATA_BLOCK_SIZE),    2*OMNIBUSModule::BIGDATA_BLOCK_SIZE);
 
-			EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), MsgDataWr(_, 32, _, _)).With(Args<0,1>(ElementsAreArray(data))).InSequence(s1);
+			EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), MsgDataWr(_, OMNIBUSModule::SUBADDR_DATA_SIZE, _, _)).With(Args<0,1>(ElementsAreArray(data))).InSequence(s1);
 		}
 		EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), MsgDataWr(_, 8, _, _)).With(Args<0,1>(ElementsAreArray(command))).InSequence(s1);
 	}
@@ -192,13 +193,13 @@ TEST(OmnibusModule, SendBigDataTest_3)
 	MSGFIELDS1553 packet;
 	
 	packet.data[0] = 0x19;
-	std::fill(packet.data + 1, packet.data + 32, 0);
-	packet.datacount = 32;
+	std::fill(packet.data + 1, packet.data + OMNIBUSModule::SUBADDR_DATA_SIZE, 0);
+	packet.datacount = OMNIBUSModule::SUBADDR_DATA_SIZE;
 
 	Sequence s1;
 
-	unsigned short data[32] = {10};
-	unsigned short command[] = {0x12,1,0,0,0,0,0,0};
+	unsigned short data[OMNIBUSModule::SUBADDR_DATA_SIZE] = {10};
+	unsigned short command[] = {0x12,2,0,0,0,0,0,0};
 
 	std::vector<unsigned short> v;
 	std::generate_n(std::back_inserter(v), 641, []()->unsigned short{static unsigned short i = 0; return ++i;});
@@ -211,14 +212,15 @@ TEST(OmnibusModule, SendBigDataTest_3)
 	for(int j = 0; j < 2; ++j)
 	{
 		//Ожидаемые для передачи данные
-		for(int i = 0; i < 10; ++i)
+		for(int i = 0; i < OMNIBUSModule::BIGDATA_SUBADDR_COUNT; ++i)
 		{
-			std::copy(v.begin() + i*32 + j*320, v.begin() + (i+1)*32 + j*320, data);
-			command[1] = 320;
+			std::copy(v.begin() + i*OMNIBUSModule::SUBADDR_DATA_SIZE + j*OMNIBUSModule::BIGDATA_BLOCK_SIZE,
+				v.begin() + (i+1)*OMNIBUSModule::SUBADDR_DATA_SIZE + j*OMNIBUSModule::BIGDATA_BLOCK_SIZE, data);
+			command[1] = OMNIBUSModule::BIGDATA_BLOCK_SIZE;
 			command[6] = CalcCrc16(command, 6*2);
-			command[7] = CalcCrc16(&v.at(j*320),    2*320);
+			command[7] = CalcCrc16(&v.at(j*OMNIBUSModule::BIGDATA_BLOCK_SIZE),    2*OMNIBUSModule::BIGDATA_BLOCK_SIZE);
 
-			EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), MsgDataWr(_, 32, _, _)).With(Args<0,1>(ElementsAreArray(data))).InSequence(s1);
+			EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), MsgDataWr(_, OMNIBUSModule::SUBADDR_DATA_SIZE, _, _)).With(Args<0,1>(ElementsAreArray(data))).InSequence(s1);
 		}
 		EXPECT_CALL(*static_cast<OmniDriver_mock*>(omni), MsgDataWr(_, 8, _, _)).With(Args<0,1>(ElementsAreArray(command))).InSequence(s1);
 	}

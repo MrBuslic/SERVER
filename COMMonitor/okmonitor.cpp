@@ -18,7 +18,7 @@ int OKSnapshot::getOK(const int okId)
 	auto it = values.find(okHash);
 	if (it == values.end())
 		throw OkSnapshotException("Not found");
-	OKValue rawOkWord = it->second;
+	BuMsgWord rawOkWord = it->second;
 
 	OKDATA data = descr->get<3>();
 	std::bitset<16> okMask;
@@ -27,7 +27,7 @@ int OKSnapshot::getOK(const int okId)
 		okMask.set(i);
 	}
 
-	return (rawOkWord & static_cast<OKValue>(okMask.to_ulong())) >> data.bits.first;
+	return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
 }
 
 int OKSnapshot::getOKByName(const QString& name)
@@ -36,7 +36,7 @@ int OKSnapshot::getOKByName(const QString& name)
 }
 
 void OKSnapshot::storeRawData( const unsigned char addr, const unsigned char sAddr, 
-	const unsigned char wordNum, const OKValue value )
+	const unsigned char wordNum, const BuMsgWord value )
 {
 		values[encodeAddrData(addr, sAddr, wordNum)] = value;
 }
@@ -73,13 +73,13 @@ int CBKDataSnapshot::getOK( const int okId )
 	if ((msgId == 0) || (wordId == 0))
 		throw OkSnapshotException("ОК не передаётся в массивах ЦБК");
 
-	CbkDataArrayPtr pData = getArray(msgId);
+	BuMsgDataPtr pData = getArray(msgId);
 	if (pData->size() == 0)
 		throw OkSnapshotException("Передача массива не была зарегистрирована");
 	if (wordId >= pData->size())
 		throw OkSnapshotException("ОК находится за пределами зарегистрированного массива");
 
-	OKValue rawOkWord = pData->at(wordId);
+	BuMsgWord rawOkWord = pData->at(wordId);
 
 	OKDATA data = descr->get<3>();
 	std::bitset<16> okMask;
@@ -88,7 +88,7 @@ int CBKDataSnapshot::getOK( const int okId )
 		okMask.set(i);
 	}
 
-	return (rawOkWord & static_cast<OKValue>(okMask.to_ulong())) >> data.bits.first;
+	return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
 }
 
 int CBKDataSnapshot::getOKByName(const QString& name)
@@ -96,19 +96,19 @@ int CBKDataSnapshot::getOKByName(const QString& name)
 	return getOK(OKController().getOKNumber(name));
 }
 
-void CBKDataSnapshot::storeRawData(const unsigned int arrayId, const CbkDataArray& data)
+void CBKDataSnapshot::storeRawData(const unsigned int arrayId, const BuDataArray& data)
 {
-	CbkDataArrayPtr pArray = getArray(arrayId);
+	BuMsgDataPtr pArray = getArray(arrayId);
 	std::copy(data.begin(), data.end(), std::back_inserter(*pArray));
 }
 
-CBKDataSnapshot::CbkDataArrayPtr CBKDataSnapshot::getArray(const int id)
+CBKDataSnapshot::BuMsgDataPtr CBKDataSnapshot::getArray(const int id)
 {
 	auto it = values.find(id);
 	if (it != values.end())
 		return it->second;
 
-	CbkDataArrayPtr newArray = CbkDataArrayPtr(new CbkDataArray());
+	BuMsgDataPtr newArray = BuMsgDataPtr(new BuDataArray());
 	values[id] = newArray;
 	return newArray;
 }

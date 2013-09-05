@@ -16,7 +16,6 @@ class MkoRomInterface : public RomInteractionInterface
 		Timeout_Command = 6000,
 		Timeout_RomOp = 150000,
 	};
-	
 	int GetCommandTimeout(Command_Timeout cmd);
 
 	enum Client_Subaddr
@@ -27,33 +26,78 @@ class MkoRomInterface : public RomInteractionInterface
 
 	enum TPO_CommandWord
 	{
-		CMD_EraseSector = 0x1,
-		CMD_IsClear = 0x2,
-		CMD_ResetBufferIndex = 0x3,
-		CMD_GetBufferIndex = 0x4,
-		CMD_AppendDataBuffer = 0x5,
-		CMD_SetFlashOpAddr = 0x6,
-		CMD_GetFlashOpAddr = 0x7,
-		CMD_WriteFlashData = 0x8,
-		CMD_ReadFlashData = 0x9
+		CMD_Reset = 0x10,
+		CMD_SetupSegment = 0x11,
+		CMD_AppendSegmentData = 0x12,
+		CMD_WriteSector = 0x13
 	};
 
-	typedef QVector<byte> DATABUF;
-	typedef QVector<unsigned short> MKOBUF;
-	DATABUF ReceiveBlock(ULONG romAddress, ULONG sizeBytes);
-	void SendBlock(const MKOBUF& data, ULONG startAddr, ULONG startBufferPos, ULONG bufferBlockSize);
+	//typedef QVector<ULONG> tRawDataBuf;
+	struct RawDataBuf
+	{
+		typedef std::shared_ptr<RawDataBuf> Ptr;
+
+		RawDataBuf(ULONG startAddr) : address(startAddr) {};
+		ULONG endAddress() const { return address + data.size() * 4 - 1; };
+
+		QVector<ULONG> data;
+		ULONG address;
+	};
+
+	typedef QList<RawDataBuf::Ptr> tRawDataBatch;
+
+	//typedef QVector<unsigned short> tMkoBuf;
+	struct MkoBuf
+	{
+		typedef std::shared_ptr<MkoBuf> Ptr;
+
+		MkoBuf(ULONG startAddr) : address(startAddr) {};
+		MkoBuf(const RawDataBuf& src) : address(src.address)
+		{	
+			Convert(src.data.begin(), src.data.end(), data);
+		};
+
+		static void Convert(const QVector<ULONG>::const_iterator begin, 
+			const QVector<ULONG>::const_iterator end, 
+			QVariantList& dest)
+		{
+			dest.reserve((end - begin) / 2);
+			std::for_each(begin, end, 
+				[&](ULONG dataLong)
+			{
+				dest.push_back(QVariant::fromValue(dataLong & 0xFFFF));
+				dest.push_back(QVariant::fromValue((dataLong >> 16) & 0xFFFF));
+			});
+		}
+
+		//QVector<unsigned short> data;
+		QVariantList data;
+		//QVector<unsigned short> data;
+		ULONG address;
+	};
+
+	typedef QList<MkoBuf::Ptr> tSectorData;
+	typedef std::shared_ptr<tSectorData> tSectorDataPtr;
+	typedef QMap<int, tSectorDataPtr> tDataBatch;
+
+	void ProcessDataBlocks();
 
 	OMNIBUSModule* pOmniModule;
+
+	tRawDataBatch rawDataBlocks;
+	tDataBatch processedDataBlocks;
+	tSectorDataPtr getSector(int sectorId);
 public:
 	MkoRomInterface(OMNIBUSModule* pOmni) : pOmniModule(pOmni)
 	{ };
  
 	void PlainMessageOut(char* pMessage) override;
-	bool ClearOsBuf()	override;
+	bool ClearOsBuf() override;
 	bool CleanChip() override;
 	bool CleanSector(ULONG index) override;
 	bool BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW) override;
 	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override;
+	bool CommitWriteOps() override;
 };
 
 class RestrictedMkoRomInterface : public MkoRomInterface
@@ -82,4 +126,5 @@ class DummyRomInterface : public RomInteractionInterface
 	bool CleanSector(ULONG index) override;
 	bool BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW) override;
 	bool BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW) override;
+	bool CommitWriteOps() override;
 };

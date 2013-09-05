@@ -310,8 +310,8 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 			SCBKModule::Instance().testEmit("Hold- (0x0)");
 			SetHold(0); // отпускаем машины
 		}
-		
-		throw;
+
+		throw std::exception(QString("Ошибка в процессе записи (шаг %1)").arg(i).toLocal8Bit());
 	}
 
 	if ((runFlags & rfNoHold) == 0)
