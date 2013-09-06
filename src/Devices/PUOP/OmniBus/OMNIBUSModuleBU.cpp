@@ -156,7 +156,9 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	unsigned short tmp_don[1];
 	tmp_don[0] = don_code;
 	unsigned short tmp_data[2];
-	std::copy((short*)(&_data), ((short*)(&_data))+1, tmp_data);
+	tmp_data[0] = ((short*)(&_data))[0];
+	tmp_data[1] = ((short*)(&_data))[1];
+	//std::copy((short*)(&_data), ((short*)(&_data))+1, tmp_data);
 
 	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
 	abonent->send_data_async(CODE_OUT, 1, tmp_don);

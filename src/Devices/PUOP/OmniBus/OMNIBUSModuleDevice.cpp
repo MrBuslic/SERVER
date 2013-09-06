@@ -55,10 +55,15 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 	for (int i = 0; i < cnt; i++)
 		words[i] = SDN[i].toInt();
 	ctrl->set_bus(reserve_chan);
-	if(!ctrl->send_data(adr, sub_adr, cnt, words.get()))
+	try
+	{
+		ctrl->send_data(adr, sub_adr, cnt, words.get());
+	}
+	catch( std::exception &e)
 	{
 		exchange_flag = true;
-		throw std::exception("Нет соединения с абонентом");
+		last_cwd = ctrl->get_last_cwd();
+		throw e;
 	}
 	last_cwd = ctrl->get_last_cwd();
 	return true;
@@ -74,10 +79,15 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 
 	unsigned short words[OMNIBUSModule::SUBADDR_DATA_SIZE];
 	ctrl->set_bus(reserve_chan);
-	if(!ctrl->query_data(adr, sub_adr, SDN_.at(0).toInt(), words))
+	try
+	{
+		ctrl->query_data(adr, sub_adr, SDN_.at(0).toInt(), words);
+	}
+	catch( std::exception &e)
 	{
 		exchange_flag = true;
-		throw std::exception("Нет соединения с абонентом");
+		last_cwd = ctrl->get_last_cwd();
+		throw e;
 	}
 	std::copy(words, words + SDN_.at(0).toInt(), std::back_inserter(val));
 	last_cwd = ctrl->get_last_cwd();

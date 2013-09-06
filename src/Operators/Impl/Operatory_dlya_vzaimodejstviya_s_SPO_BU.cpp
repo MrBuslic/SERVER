@@ -10,7 +10,7 @@ int MApplication::decode_utc(QString utc)
 
 int MApplication::decode_bv(QString bv)
 {
-	if (bv == "00:00:00")
+	if (bv == "сейчас")
 		return 0x7FFF;
 	int tmp_bv = QTime::fromString("00:00:00", "hh:mm:ss").secsTo(QTime::fromString(bv, "hh:mm:ss"));
 	return tmp_bv/4;
@@ -91,7 +91,7 @@ int MApplication::VYDAT_KU_impl(QString KOMANDA)
 														, res);
 	}
 	else
-		res = VKO_ZAP_impl(KOMANDA, "00:00:00");
+		res = VKO_ZAP_impl(KOMANDA, "сейчас");
 	return res;
 }
 
@@ -334,12 +334,14 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), CHISLO_SLOV);
-	const QVariantList& IMYA_MASSIVA = (*omni_bu)->Data_Received();
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< CHISLO_SLOV; i++)
-		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
+	res = send_command(tmp_KS, QList<unsigned int>()/*, CHISLO_SLOV*/);
+
+	//const QVariantList& IMYA_MASSIVA = (*omni_bu)->Data_Received();
+	//QString tmp_str = "Прочитаны данные:";
+	//for (int i = 0; i< CHISLO_SLOV; i++)
+	//	tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
+	//toProtocol(tmp_str);
+
 	return res;
 }
 
@@ -353,9 +355,9 @@ int MApplication::ZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
 		SLOVO1 << 0;
 	for (int i = 0; i < SLOVO1.count()/2; i++)
 	{
-		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 8) );
+		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
 	}
-	res = send_command(tmp_KS, QList<unsigned int>());
+	res = send_command(tmp_KS, tmp_IS);
 	return res;
 }
 
@@ -388,7 +390,7 @@ int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV)
 int MApplication::VK_STIR_impl(int ADR)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = form_vk(QString::number(ADR)+"-xx", "00:00:00") + (PREFIX_VK_STIR << 30);
+	unsigned int tmp_KS = form_vk(QString::number(ADR)+"-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
 }
@@ -396,7 +398,7 @@ int MApplication::VK_STIR_impl(int ADR)
 int MApplication::VK_STIR_impl(QString NOM_KOM)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = form_vk(NOM_KOM, "00:00:00") + (PREFIX_VK_STIR << 30);
+	unsigned int tmp_KS = form_vk(NOM_KOM, "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
 }
@@ -404,7 +406,7 @@ int MApplication::VK_STIR_impl(QString NOM_KOM)
 int MApplication::VK_STIR_VSE_impl()
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = form_vk("xx-xx", "00:00:00") + (PREFIX_VK_STIR << 30);
+	unsigned int tmp_KS = form_vk("xx-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
 }
