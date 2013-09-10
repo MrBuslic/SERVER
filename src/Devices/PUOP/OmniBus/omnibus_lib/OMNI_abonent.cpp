@@ -15,7 +15,6 @@ namespace bl = boost::lambda;
 
 //#include "../crashlib/Trace.h"
 
-
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {
 	//Trace T("OMNI_Abonent::OMNI_Abonent");
@@ -40,52 +39,36 @@ OMNI_Abonent::~OMNI_Abonent()
 	BTI1553_RTConfig(RTCFG1553_DEFAULT|RTCFG1553_DISABLE, address, cur_channel, cur_core);
 }
 
-bool OMNI_Abonent::send_data(int sub_addr, int word_count, unsigned short* words)
+int OMNI_Abonent::get_next_wait_time()
 {
-	//Trace T("OMNI_Controller::send_data");
-	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
+	auto res = std::find_if(blocking_listeners.begin(), blocking_listeners.end(), [](const LISTENERS_LIST::value_type& val){return val->isBlocker();});
+	return res == blocking_listeners.end() ? 0 : (*res)->getTimeout();
+};
 
-	MSGADDR f2msg;
-	bool res = send_data_async(sub_addr, word_count, words, &f2msg);
+bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words)
+{
+	//if(word_count > max_send_words)
+	//	throw OMNI_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
 
-	//T <<  QString("f2msg %1").arg(f2msg).toStdString() << std::endl;
-
-	if(res == false)
-		return res;
-
-	USHORT typeval;
-	ULONG infoval;
-	///todo Узнать что произошло с сообщением
-	while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
+	BTI1553_MsgDataWr(words, word_count, get_msg_addr(sub_addr), cur_core);
 
 	return true;
 }
-bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words)
+
+bool OMNI_Abonent::send_datablock_async(int sub_addr, int word_count, unsigned short* words)
 {
-	//Trace T("OMNI_Controller::send_data_async");
-	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
+	if((word_count % max_send_words) != 0)
+		throw OMNI_AB_Error((boost::format("Попытка отправки в блочном режиме %i слов (не кратно 32)") % word_count).str().c_str(), -1);
 
-	MSGADDR f2msg;
-	bool tmp_ret = send_data_async(sub_addr, word_count, words, &f2msg);
+	int nMessages = word_count / max_send_words;
+	std::vector<MSGADDR> addrs(nMessages);
+	int startAddr = 2;
+	std::generate(addrs.begin(), addrs.end(), [&]()
+	{
+		return get_msg_addr(startAddr++);
+	});
 
-	return tmp_ret;
-}
-bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words, MSGADDR* f2msg)
-{
-	//Trace T("OMNI_Controller::send_data_async with f2msg");
-	//T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(word_count).toStdString() << std::endl;
-
-	if(f2msg == NULL)
-		throw std::invalid_argument("Пустая структура сообщения");
-
-	//if(word_count > 32)
-	//	throw OMNI_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
-
-	*f2msg = BTI1553_RTCreateMsg(MSGCRT1553_LOG, SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
-	BTI1553_MsgDataWr(words, word_count, *f2msg, cur_core);
-
-	//T <<  QString("f2msg %1").arg(*f2msg).toStdString() << std::endl;
-
+	BTI1553_MsgGroupDataWr(nMessages,  reinterpret_cast<USHORT(*)[32]>(words), addrs.data(), cur_core);
 	return true;
 }
 
@@ -174,6 +157,31 @@ bool OMNI_Abonent::read_data()
 	//std::transform(listeners.begin(), listeners.end(), res.begin(), bl::bind(rd, this, (&bl::_1)->*&LISTENERS_BIND::value_type::first));
 
 	return std::find(res.begin(), res.end(), true) != res.end(); 
+}
+
+void OMNI_Abonent::wait_for_sending(int sub_addr)
+{
+	MSGADDR f2msg = BTI1553_RTGetMsg(SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
+	USHORT typeval;
+	ULONG infoval;
+	///todo Узнать что произошло с сообщением
+	while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
+}
+
+void OMNI_Abonent::FormListenersData(bool timed_out, Listener::SAVER* sav)
+{
+	std::for_each(blocking_listeners.begin(), blocking_listeners.end(), 
+		[&timed_out, &sav](LISTENERS_LIST::value_type& val)
+	{
+		return val->Commit(timed_out, sav);
+	});
+
+	blocking_listeners.erase(
+		std::remove_if(blocking_listeners.begin(), blocking_listeners.end(), [](LISTENERS_LIST::value_type& val)
+	{
+		return !val->isBlocker();
+	}), 
+		blocking_listeners.end());
 }
 
 void OMNI_Abonent::add_listener(int sub_addr, boost::shared_ptr<Listener> listener)
@@ -298,9 +306,21 @@ void OMNI_Abonent::removeLastActiveListener(int sub_adr)
 
 	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
 	if(itr == listeners.end())
-		throw std::exception((boost::format("На указанном подадресе - %1% нет приемников") % sub_adr).str().c_str());
+		throw std::exception((boost::format("На указанном подадресе - %i нет приемников") % sub_adr).str().c_str());
 
 	itr->second.first.pop_back();
 	
 	//T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;
+}
+
+MSGADDR OMNI_Abonent::get_msg_addr(int sub_addr)
+{
+	auto itr = addrCache.find(sub_addr);
+	if (itr != addrCache.end())
+		return itr->second;
+
+	MSGADDR newEntry = BTI1553_RTCreateMsg(MSGCRT1553_LOG, SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
+	addrCache[sub_addr] = newEntry;
+
+	return newEntry;
 }

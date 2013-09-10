@@ -12,6 +12,7 @@
 #include "OmnibusPUPS733.h"
 
 #include "FOIModule.h"
+
 /**
  * \class BaseSender
  * \brief Базовый интерфейс объектов передачи данных по МКО
@@ -47,7 +48,7 @@ public:
 	 */
 	void send(OMNI_Abonent* abonent, unsigned short command[], const QList<QVariant>* SDN) override
 	{
-		if(SDN)
+		if(SDN != nullptr)
 		{
 			//todo проверка на превышение количества подадресов
 			boost::scoped_array<unsigned short> words_to_sendb(new unsigned short[SDN->size()]);
@@ -58,19 +59,24 @@ public:
 				command[7] = CalcCrc16(words_to_sendb.get(), 2*SDN->size());
 
 			int size = 0;
-			int i = 0;
 			const int MAX_WORDS = 32;
+			int numFullSAddrs = (SDN->size())/MAX_WORDS;
 
-			if(SDN->size() > MAX_WORDS)
+			if(SDN->size() >= MAX_WORDS)
 			{
-				for(; i < SDN->size()/MAX_WORDS; ++i)
-					abonent->send_data_async(OMNIBUSModule::COMMAND_PARAMS + i, MAX_WORDS, words_to_sendb.get() + i*MAX_WORDS); //подготовка
+				abonent->send_datablock_async(OMNIBUSModule::COMMAND_PARAMS, 
+					numFullSAddrs * MAX_WORDS, 
+					words_to_sendb.get());
+
 				size = SDN->size() % MAX_WORDS;
 			}
 			else
 				size = SDN->size();
-			if(size)
-				abonent->send_data_async(OMNIBUSModule::COMMAND_PARAMS + i, size, words_to_sendb.get() + i*MAX_WORDS); //подготовка
+
+			if (size != 0)
+				abonent->send_data_async(OMNIBUSModule::COMMAND_PARAMS + numFullSAddrs, 
+					size, 
+					words_to_sendb.get() + numFullSAddrs*MAX_WORDS); //подготовка
 		}
 
 		command[6] = CalcCrc16(command, 6*sizeof(command[0]));

@@ -30,6 +30,7 @@ struct OK_CONSTANT
 };
 struct OKDATA
 {
+	OKDATA() {};
 	OKDATA(unsigned short low_bit, unsigned short hi_bit, const std::string& comment, const std::vector<OK_CONSTANT>& data)
 	{
 		bits.first = low_bit;

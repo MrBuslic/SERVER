@@ -36,6 +36,7 @@ public:
 
 	///Удаление объекта обработчика сообщений контроллера
 	virtual ~Base_Listener(){}
+
 	/**
 	* \brief Проверка корректности пришедших от контроллера данных
 	* \param timed_out - признак истечения времени ожидания валидных сообщений от ТТПО
@@ -44,6 +45,7 @@ public:
 	* \remark Если истечет время ожидания сообщений или вернется код ошибки от контроллера будет сформирована исключительная ситуация.
 	*/
 	virtual bool Commit(bool timed_out, SAVER* sav) = 0;
+
 	/**
 	 * \brief Функция обработки поступивших данных от контроллера
 	 * \param itface - указатель на объект управления устройством OMNIBus Box
@@ -56,6 +58,7 @@ public:
 	 * Полученные данные предварительно обрабатываются и записываются во временный буфер.
 	 */
 	virtual void receive_message(OMNIBUS_INTERFACE* itface, int chan, int addr, int subaddr, int word_count, unsigned short* words) throw() = 0;
+
 	/**
 	 * \brief Функция сброса текущего состояния обработчика.
 	 * 
@@ -75,16 +78,19 @@ public:
 	{
 		isBlocker_flag = true;
 	}
+
 	///Сброс статуса блокировки объекта
 	void resetBlocker()
 	{
 		isBlocker_flag = false;
 	}
+
 	///Получение времени ожидания сообщений
 	int getTimeout()
 	{
 		return timeout;
 	}
+
 	/**
 	 * \brief Установка времени ожидания сообщений
 	 * \param time_out - время ожидания сообщений
@@ -104,6 +110,7 @@ private:
 class BaseSaver;
 ///Тип базового обработчика сообщений от контроллера
 typedef Base_Listener<BaseSaver> Listener;
+
 /**
  * \class OMNI_AB_Error
  * \brief Класс объектов ошибок абонентов МКО
@@ -121,6 +128,7 @@ public:
 	///Код ошибки
 	int code;
 };
+
 /**
  * \brief Класс абонентов МКО
  */
@@ -143,6 +151,7 @@ protected:
 	 * \param addr - адрес МКО, на котором создается абонент
 	 */
 	OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr);
+
 public:
 	///Удаление абонента МКО
 	~OMNI_Abonent();
@@ -153,55 +162,38 @@ public:
 	 * Берется из значения времени ожидания текущего блокирующего обработчика событий
 	 * \return Текущее время ожидания сообщений
 	 */
-	int get_next_wait_time()
-	{
-		auto res = std::find_if(blocking_listeners.begin(), blocking_listeners.end(), [](const LISTENERS_LIST::value_type& val){return val->isBlocker();});
-		return res == blocking_listeners.end() ? 0 : (*res)->getTimeout();
-	};
+	int get_next_wait_time();
 
 	/**
-	 * \brief Передать даные контроллеру на указанном подадресе
-	 * \param subaddr - подадрес, с которого контроллер заберет данные
-	 * \param word_count - количество выставляемых слов данных
-	 * \param WORDS - слова данных, выставляемые на указанном подадресе
-	 * \return true - если контроллер забрал данные
-	 */
-	bool send_data(int sub_addr, int word_count, unsigned short* WORDS);
-	/**
-	 * \brief Передать даные контроллеру на указанном подадресе
+	 * \brief Передать данные контроллеру на указанном подадресе
 	 * \param subaddr - подадрес, с которого контроллер заберет данные
 	 * \param word_count - количество выставляемых слов данных
 	 * \param WORDS - слова данных, выставляемые на указанном подадресе
 	 * \return true - если данные были выставленны на указанном подадресе
-	 * \remark В отличие от #send_data не дожидается пока контроллер заберет данные с подадреса
 	 */
 	bool send_data_async(int sub_addr, int word_count, unsigned short* words);
+
+	/**
+	 * \brief Передать блок данных контроллеру, начиная с указанного подадреса
+	 * \param subaddr - подадрес, с которого контроллер заберет данные
+	 * \param word_count - количество выставляемых слов данных, кратно 32
+	 * \param WORDS - слова данных, выставляемые на указанном подадресе
+	 * \return true - если данные были выставленны на указанном подадресе
+	 */
+	bool send_datablock_async(int sub_addr, int word_count, unsigned short* words);
 
 	/**
 	 * \brief Очистить буфер обмена на указанном подадресе
 	 * \param sub_addr - подадрес, буфер обмена которого будет очищен
 	 */
 	void clear_msg_list(int sub_addr);
+
 	/**
 	 * \brief Инициирование проверки поступивших данных зарегестрированными обработчиками
 	 * \param timed_out - признак превышения времени ожидания сообщений
 	 * \param sav - объект сохранения полученных данных в целевую область
 	 */
-	void FormListenersData(bool timed_out, Listener::SAVER* sav)
-	{
-		std::for_each(blocking_listeners.begin(), blocking_listeners.end(), 
-			[&timed_out, &sav](LISTENERS_LIST::value_type& val)
-		{
-			return val->Commit(timed_out, sav);
-		});
-		
-		blocking_listeners.erase(
-			std::remove_if(blocking_listeners.begin(), blocking_listeners.end(), [](LISTENERS_LIST::value_type& val)
-			{
-				return !val->isBlocker();
-			}), 
-			blocking_listeners.end());
-	}
+	void FormListenersData(bool timed_out, Listener::SAVER* sav);
 
 	/**
 	 * \brief Чтение данных из указанного подадреса
@@ -209,25 +201,30 @@ public:
 	 * \return true - если чтение успешно завершилось
 	 */
 	bool read_data(int sub_addr);
+
 	/**
 	 * \brief Чтение данных из указанного списка подадресов
 	 * \param sub_addr - подадреса, из которых будет производиться чтение
 	 * \return true - если чтение успешно завершилось
 	 */
 	bool read_data(const ADDRESS_LIST& sub_addr);
+
 	/**
 	 * \brief Чтение данных изо всех подадресов на которых зарегестрированы обработчики сообщений
 	 * \return true - если чтение успешно завершилось
 	 */
 	bool read_data();
+
 	///Опрос наличия блокирующих обработчиков
 	bool hasBlockingListeners();
+
 	/**
 	 * \brief Добавление обработчика сообщений на указанный подадрес
 	 * \param sub_addr - подадрес на который добавляется обработчик сообщений
 	 * \param listener - обработчик сообщений
 	 */
 	void add_listener(int sub_addr, boost::shared_ptr<Listener> listener);
+
 	/**
 	 * \brief Установить блокирующий обработчик сообщений.
 	 *
@@ -238,44 +235,45 @@ public:
 	 * \remark Если active_listener уже добавлен в качестве обработчика сообщений, ему меняется статус на блокирующий. Если это новый обработчик, то он добавляется в список обработчиков.
 	 */
 	void setBlockingListener(int sub_adr, const boost::shared_ptr<Listener>& active_listener, int timeout = 3000);
+
 	/**
 	 * \brief Очистка списка зарегестрированных обработчиков сообщений
 	 * \param sub_addr - подадрес, на котором зарегестрированы обработчики
 	 */
 	void clear_listeners(int sub_addr);
+
 	/**
 	 * Очистить список блокирующих обработчиков сообщений
 	 */
 	void clearBlockingListeners();
+
 	///Сбросить все обработчики сообщений в исходное состояние.
 	void reset_listeners();
+
 	/**
 	 * \brief Удалить последний добавленный на подадрес обработчик сообщений
 	 * \param sub_adr - подадрес, с которого удаляется последний обработчик сообщений
 	 */
 	void removeLastActiveListener(int sub_adr);
+
 	///Получение текущего канала передачи МКО
 	CHANNELS get_channel() const
 	{
 		return cur_channel;
 	}
+
 	///Текущий адрес абонента
 	int get_address() const
 	{
 		return address;
 	}
+
 	/**
 	 * \brief Форсированно ожидать чтения подадреса контроллером.
 	 * \param sub_addr - подадрес, с которого контроллер должен забрать данные
 	 */
-	void wait_for_sending(int sub_addr)
-	{
-		MSGADDR f2msg = BTI1553_RTGetMsg(SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
-		USHORT typeval;
-		ULONG infoval;
-		///todo Узнать что произошло с сообщением
-		while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
-	}
+	void wait_for_sending(int sub_addr);
+
 	/**
 	 * \brief Проверка на существовании обработчиков сообщений на указанном подадресе.
 	 * \param sub_addr - подадрес, на котором проверяется наличие обработчиков
@@ -295,6 +293,7 @@ protected:
 	 * \remark При возникновении ошибок формируется соответствующая исключительная ситуация.
 	 */
 	int read_data_async(int sub_addr, int max_word_count, unsigned short* words, MSGADDR* RTMsg);
+
 	/**
 	 * \brief Функция асинхронного запроса на запись данных
 	 * \param sub_addr - подадрес, в который производится запись
@@ -306,8 +305,9 @@ protected:
 	 */
 	bool send_data_async(int sub_addr, int word_count, unsigned short* WORDS, MSGADDR* f2msg);
 
-
+	MSGADDR get_msg_addr(int sub_addr);
 private:
+	std::map<int, MSGADDR> addrCache;	// subaddr -> MSGADDR
 	///Указатель на объект управления OMNIBusBox
 	OMNIBUS_INTERFACE *card_interface;
 	///Текущий канал МКО
