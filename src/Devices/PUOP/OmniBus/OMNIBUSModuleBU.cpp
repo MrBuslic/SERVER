@@ -56,7 +56,7 @@ bool OMNIBUSModuleBU::selfTest(const QString& device)
 
 OMNI_Abonent* OMNIBUSModuleBU::getDefaultAbonent(CHANNELS chan) const
 {
-	return (**this)->getAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
+	return cur_dev->getAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
 }
 
 
@@ -104,7 +104,7 @@ void OMNIBUSModuleBU::clear_awaited_ks(int KS)
 
 void OMNIBUSModuleBU::send_command(BU_CODES code)
 {
-	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	OMNI_Abonent* abonent = getDefaultAbonent(cur_dev->getSourceChannel());
 	unsigned short tmp_type[1];
 	tmp_type[0] = code;
 
@@ -118,7 +118,7 @@ void OMNIBUSModuleBU::send_command(BU_CODES code)
 
 	/////////////////////////////////////////////
 
-	//OMNI_Controller* controller =(**this)->getController(CHANNEL_1);
+	//OMNI_Controller* controller =cur_dev->getController(CHANNEL_1);
 	//unsigned short aa = 0x0000 + BU_SK;
 	//controller->send_data(1, TYPE_IN, 1, &aa);
 
@@ -150,7 +150,7 @@ void OMNIBUSModuleBU::send_command(BU_CODES code)
 
 void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words)
 {
-	OMNI_Abonent* abonent = getDefaultAbonent((**this)->getSourceChannel());
+	OMNI_Abonent* abonent = getDefaultAbonent(cur_dev->getSourceChannel());
 	unsigned short tmp_type[1];
 	tmp_type[0] = BU_SK;
 	unsigned short tmp_don[1];
@@ -178,7 +178,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 
 	/////////////////////////////////////////////
 
-	//OMNI_Controller* controller =(**this)->getController(CHANNEL_1);
+	//OMNI_Controller* controller =cur_dev->getController(CHANNEL_1);
 	//unsigned short aa = 0x0000 + BU_SK;
 	//controller->send_data(1, TYPE_IN, 1, &aa);
 	//unsigned short bb = 0x00FF;
@@ -243,7 +243,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 					throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
 				if (code_flag != 2)
 					throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
-				(**this)->val = data_data[0].toList();
+				cur_dev->val = data_data[0].toList();
 			}
 		}
 

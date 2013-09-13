@@ -86,6 +86,7 @@ enum ERROR_CODES
 #include "Test_1003.h"
 
 #include "tpo_imit.h"
+#include "bu_imit.h"
 #include "ab_imit.h"
 
 #include "Settings.h"
@@ -758,6 +759,18 @@ public slots:
 	int ZADAT_PAUZA_IMIT_TPO(int PAUZA);
 	int ZADAT_PRERYV_IMIT_TPO();
 	int OCHISTIT_IMIT_TPO();
+
+	int PODKLYUCHIT_IMIT_SPO_BU();
+	int OTKLYUCHIT_IMIT_SPO_BU();
+	int ZAPUSTIT_IMIT_SPO_BU();
+	int ZADAT_CHTENIE_IMIT_SPO_BU(int ADR, int PODADR, int CHISLO_SD);
+	int ZADAT_DANNYE_IMIT_SPO_BU(int ADR, int PODADR, QVariantList SD1);
+	int ZADAT_PAUZA_IMIT_SPO_BU(int PAUZA);
+	int ZADAT_PRERYV_IMIT_SPO_BU();
+	int OCHISTIT_IMIT_SPO_BU();
+
+
+
 	//////////////////// Операторы для имтатора абонента
 	int PODKLYUCHIT_IMIT_AB(int MKO, int ADR);
 	int OTKLYUCHIT_IMIT_AB(int MKO, int ADR);
@@ -880,6 +893,7 @@ private:
 	#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp"
 	#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
 	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
+	#include "Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.hpp"
 	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
 	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
@@ -1055,6 +1069,7 @@ private:
 #endif
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
+	boost::shared_ptr<BU_Imitator> bu_imitator;
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;

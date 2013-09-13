@@ -107,6 +107,7 @@ private:
 	static const int wait_time = 4000;
 	void set_awaited_ks(int KS);
 	void clear_awaited_ks(int KS);
+	OMNIBUSModuleDevice* cur_dev;
 public:
 	///Перечисление подадресов используемых для взаимодействия с СПО БУ
 	enum PORTS
@@ -173,8 +174,7 @@ public:
 	bool setMonitor(commonLib::MonAppl* _monitor);
 	void setDevice(OMNIBUSModuleDevice* _dev)
 	{
-		lst_device["МКО"] = boost::shared_ptr<OMNIBUSModuleDevice>(_dev);
-		cur_device = lst_device["МКО"];
+		cur_dev = _dev;
 	}
 	/*!
 	 * \brief Выполнение команды из списка команд (см. Прил 4)
