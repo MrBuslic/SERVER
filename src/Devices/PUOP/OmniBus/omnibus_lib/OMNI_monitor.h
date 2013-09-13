@@ -9,6 +9,8 @@
 #include <exception>
 #include <list>
 #include <string>
+#include <QVariant>
+#include <QList>
 #pragma warning (pop)
 
 class OMNIBUS_INTERFACE;
@@ -20,9 +22,20 @@ class OMNIBUS_INTERFACE;
 struct OMNI_msg
 {
 	///Конструктор структры OMNI_msg
-	OMNI_msg(): chan(0), receive(false), cwd(0), swd(0xFF) 
+	OMNI_msg(int _cwd): chan(0), receive(false), swd(0xFF) 
 	{
-		BTI1553_ValUnpackCWD(cwd, &addr, NULL, &saddr, NULL);
+		setCWD(_cwd);
+	}
+
+	OMNI_msg(): chan(0), receive(false), swd(0xFF) 
+	{
+		setCWD(0);
+	}
+
+	void setCWD(int _cwd)
+	{
+		cwd = _cwd;
+		BTI1553_ValUnpackCWD(_cwd, &addr, NULL, &saddr, NULL);
 	}
 
 	///Номер канала

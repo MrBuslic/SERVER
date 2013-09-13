@@ -163,6 +163,7 @@ void SEQ_Handler::read_seq()
 				msg += " линия О";
 
 			boost::format fmt(" КС 0x%04X %s %i подадресом %i  %i сл.");
+
 			int taval;
 			int saval;
 			int wcval;
@@ -175,7 +176,7 @@ void SEQ_Handler::read_seq()
 			msg_rt = rt;
 			
 			msg += (fmt % pRec1553->cwd1 % (rt ? " прием с терминала с адресом " : " передача на терминал с адресом ") % taval % saval % wcval).str();
-			tmp_msg.cwd = pRec1553->cwd1;
+			tmp_msg.setCWD(pRec1553->cwd1);
 			tmp_msg.receive = (rt != 0);
 		}
 		boost::format fmt(" %s 0x%04X");

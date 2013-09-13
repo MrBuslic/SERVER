@@ -14,9 +14,10 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
 #include "okmonitor.h"
-#include "Listeners/MonitorListener.hpp"
-#include "Listeners/OKNPKListener.hpp"
-#include "Listeners/OKListener.hpp"
+#include "Listeners/MonitorListener.h"
+#include "Listeners/OKNPKListener.h"
+#include "Listeners/OKListener.h"
+#include "Listeners/TimeListener.h"
 
 /**
 *	\class Mko_Monitor
@@ -57,41 +58,32 @@ public:
 	///Останов потока
 	void end_thread();
 	///Деструктор класса Mko_Monitor
-	~Mko_Monitor()
-	{
-		end_thread();
-		omnibus->removeMonitor(CHANNEL_1);
-		omnibus->removeMonitor(CHANNEL_2);
-	}
+	~Mko_Monitor();
+
 	/**
 	*	\brief Получение метки времени
 	*	\return Строка, содержащая метку времени
 	*/
 	QString timeStamp();
+
+	double onboardTimeStamp();
 	/**
 	*	\brief Получение зарегистрированного сообщения
 	*	\return Зарегистированное сообщение
 	*/
-	OMNI_msg getAwaitedMsg()
-	{
-		return awaited_msg;
-	}
+	void setOnboardTimeTicking(bool active);
+
+	OMNI_msg getAwaitedMsg();
 	/**
 	*	\brief Изменение флага успешной регистрации сообщения
 	*	\param flag - требуемое значение флага
 	*/
-	void setRetrievedFlag(bool flag)
-	{
-		retrieved_flag = flag;
-	}
+	void setRetrievedFlag(bool flag);
 	/**
 	*	\brief Получение флага успешной регистрации сообщения
 	*	\return Значение флага успешной регистрации сообщения
 	*/
-	bool getRetrievedFlag()
-	{
-		return retrieved_flag;
-	}
+	bool getRetrievedFlag();
 
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
@@ -100,15 +92,13 @@ public:
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 
-	void add_client()
-	{
-		clients++;
-	}
-	void remove_client()
-	{
-		clients--;
-	}
+	void add_client();
+	void remove_client();
 	QList<int> awaited_msgs;
+
+public slots:
+	void onTimeTick(unsigned short newTime);
+
 private:
 	//typedef std::shared_ptr<MonitorListenerInterface>  ListenerPtr;
 	typedef MonitorListenerInterface* ListenerPtr;
@@ -117,6 +107,7 @@ private:
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
 	std::unique_ptr<OKNPKVerifyer> pOKNPKVerifyer;
+	std::unique_ptr<TimeListener> pTimeListener;
 
 	std::unique_ptr<OKMonitorListener> pOKMonitorListener;
 	std::unique_ptr<MBK04_OKMonitorListener> pMBK04_OKMonitorListener;
@@ -139,6 +130,10 @@ private:
 	OkStorage okStates;
 	CbkDataStorage cbkStates;
 
+	bool onboardTimeTicking;
+	unsigned short latestOnboardTick;
+	LARGE_INTEGER referenceFreq, latestOnboardTimestamp;
+
 protected:
 	///Переопределение основной функции потока
 	void run();
@@ -157,10 +152,10 @@ signals:
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
 	void KSFound(int KS, QVariantList data);
+	void OnboardTimeTick(unsigned short tickId);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
-
 };
 
 SINGLETON_DEF(Mko_Monitor);
