@@ -1,7 +1,8 @@
 #ifndef OKLISTENER_HPP
 #define OKLISTENER_HPP
 
-#include "MonitorListener.hpp"
+#include "MonitorListener.h"
+#include "../OKMonitor.h"
 
 class OKMonitorListener : public MonitorListenerInterface
 {
@@ -12,25 +13,8 @@ public:
 	OKMonitorListener(OkStorage::Ptr _ptr) : okData(_ptr)
 	{ }
 
-	void Commit(const OMNI_msg& mko_msg) override
-	{
-		if ((mko_msg.addr == BU_TIMESTAMP_ADDR) && 
-			(mko_msg.saddr == BU_TIMESTAMP_SADDR))
-		{
-			okData->Add(0);
-			return;
-		}
-
-		auto snapshot = okData->Current();
-		if (!snapshot.get())
-			return;
-
-		for(int i = 0; i < mko_msg.words.size(); ++i)
-		{
-			snapshot->storeRawData(mko_msg.addr, mko_msg.saddr, i, 
-				static_cast<OKSnapshot::BuMsgWord>(mko_msg.words.at(i).toUInt()));
-		}
-	}
+	void Commit(const OMNI_msg& mko_msg) override;
+	void newBlock(StateSnapshotInterface::onboardTimeType timestamp);
 private:
 	OkStorage::Ptr okData;
 };
@@ -53,12 +37,8 @@ public:
 	MBK04_OKMonitorListener(CbkDataStorage::Ptr _ptr) : cbkData(_ptr)
 	{ }
 
-	void Commit(const OMNI_msg& mko_msg) override
-	{
-		/*
-		
-		*/
-	}
+	void Commit(const OMNI_msg& mko_msg) override;
+	void newBlock(StateSnapshotInterface::onboardTimeType timestamp);
 private:
 	CbkDataStorage::Ptr cbkData;
 };

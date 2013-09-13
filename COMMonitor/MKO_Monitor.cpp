@@ -1,12 +1,13 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
-#include "Listeners/OKNPKListener.hpp"
+#include "Listeners/OKNPKListener.h"
 //#include "../crashlib/Trace.h"
 
 int Mko_Monitor::clients = 0;
 
 
-Mko_Monitor::Mko_Monitor(QObject* parent) : QThread(parent), ended(false), retrieved_flag(true)
+Mko_Monitor::Mko_Monitor(QObject* parent) 
+	: QThread(parent), ended(false), retrieved_flag(true)
 {
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
@@ -15,6 +16,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent) : QThread(parent), ended(false), retri
 	//signal_timer.start(200);
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
+	pTimeListener = std::unique_ptr<TimeListener>(new TimeListener());
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
@@ -24,6 +26,37 @@ Mko_Monitor::Mko_Monitor(QObject* parent) : QThread(parent), ended(false), retri
 	pMBK04_OKMonitorListener = std::unique_ptr<MBK04_OKMonitorListener>(
 			new MBK04_OKMonitorListener(&cbkStates)
 		);
+
+	setupListener(pTimeListener.get(), true);
+	connect(pTimeListener.get(), SIGNAL(timeTick(unsigned short)),
+		this, SLOT(onTimeTick(unsigned short)));
+	connect(pTimeListener.get(), SIGNAL(timeTick(unsigned short)),
+		this, SIGNAL(OnboardTimeTick(unsigned short)));
+
+	QueryPerformanceFrequency(&referenceFreq);
+}
+
+Mko_Monitor::~Mko_Monitor()
+{
+	setupListener(pTimeListener.get(), false);
+	disconnect(this, SIGNAL(OnboardTimeTick(unsigned short)));
+	disconnect(this, SLOT(onTimeTick(unsigned short)));
+
+	end_thread();
+	omnibus->removeMonitor(CHANNEL_1);
+	omnibus->removeMonitor(CHANNEL_2);
+}
+
+void Mko_Monitor::onTimeTick(unsigned short newTime)
+{
+	setOnboardTimeTicking(true);
+
+	LARGE_INTEGER prevStamp = latestOnboardTimestamp;
+	QueryPerformanceCounter(&latestOnboardTimestamp);
+	latestOnboardTick = newTime;
+
+	double step = (double(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))/(referenceFreq.QuadPart);
+	toLogList(QVariantList() << QString("Hello world! %1 -> %2 msec").arg(newTime).arg(step * 1000.0));
 }
 
 void Mko_Monitor::run()
@@ -157,11 +190,11 @@ void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeF
 
 	bool watcherActive = (rec !=  listeners.end()); 
 
-	if (activeFlag && watcherActive)
+	if (!activeFlag && watcherActive)
 	{
 			listeners.erase(rec);
 	}
-	else if (!(watcherActive || activeFlag))
+	else if (activeFlag && !watcherActive)
 	{
 			listeners.push_back(pListener);
 	}
@@ -191,5 +224,60 @@ void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)
 void Mko_Monitor::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
 {
 	pOKNPKVerifyer->UpdateOKList(oksToAdd, oksToRemove);
+}
+
+double Mko_Monitor::onboardTimeStamp()
+{
+	LARGE_INTEGER current;
+	double timeOffset;
+	if (onboardTimeTicking)
+	{
+		QueryPerformanceCounter(&current);
+		timeOffset = (static_cast<double>(current.QuadPart - latestOnboardTimestamp.QuadPart))\
+			/(referenceFreq.QuadPart);
+	}
+	else
+	{
+		timeOffset = static_cast<double>(latestOnboardTimestamp.QuadPart)/referenceFreq.QuadPart;
+	}
+
+	return static_cast<double>(latestOnboardTick) * 4 + timeOffset;
+}
+
+void Mko_Monitor::add_client()
+{
+	clients++;
+}
+
+void Mko_Monitor::remove_client()
+{
+	clients--;
+}
+
+OMNI_msg Mko_Monitor::getAwaitedMsg()
+{
+	return awaited_msg;
+}
+
+void Mko_Monitor::setRetrievedFlag( bool flag )
+{
+	retrieved_flag = flag;
+}
+
+bool Mko_Monitor::getRetrievedFlag()
+{
+	return retrieved_flag;
+}
+
+void Mko_Monitor::setOnboardTimeTicking( bool active )
+{
+	onboardTimeTicking = active;
+	if (onboardTimeTicking)
+		return;
+
+	//save current offset
+	LARGE_INTEGER current;
+	QueryPerformanceCounter(&current);
+	latestOnboardTimestamp.QuadPart = current.QuadPart - latestOnboardTimestamp.QuadPart;
 }
 

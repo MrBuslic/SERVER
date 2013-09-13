@@ -54,7 +54,18 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 	{
 		emit toLog(QString("Ошибка при создании монитора") + QString(err.what()));
 	}
+}
 
+MonAppl::~MonAppl()
+{
+	//SMko_Monitor::Instance().end_thread();
+	SMko_Monitor::Instance().remove_client();
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLog(QString)), this, SIGNAL(toLog(QString)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));	
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
 }
 
 void MonAppl::checkAlive()
@@ -101,4 +112,63 @@ void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantLis
 	{
 		emit toLog(QString("Ошибка установки НПК ОК: %1").arg(err.what()));
 	}
+}
+
+void MonAppl::clear_awaited_ks( int KS )
+{
+	mko_monitor.awaited_map_mutex.lock();
+	if (KS == 0)
+		mko_monitor.awaited_msgs.clear();
+	else
+	{
+		if (mko_monitor.awaited_msgs.contains(KS))
+			mko_monitor.awaited_msgs.removeAll(KS);
+	}
+	mko_monitor.awaited_map_mutex.unlock();
+}
+
+void MonAppl::set_awaited_ks( int KS )
+{
+	mko_monitor.awaited_map_mutex.lock();
+	if (!mko_monitor.awaited_msgs.contains(KS))
+		mko_monitor.awaited_msgs << KS;
+	mko_monitor.awaited_map_mutex.unlock();
+}
+
+int MonAppl::retrieve( int& cwd )
+{
+	mko_monitor.msg_mutex.lock();
+	while(!mko_monitor.getRetrievedFlag())
+	{
+		if(!mko_monitor.retrieve_wait.wait(&mko_monitor.msg_mutex, 3000))
+			break;
+	}
+	mko_monitor.msg_mutex.unlock();
+	//mko_monitor.setRetrievedFlag(true);
+	cwd =  mko_monitor.getAwaitedMsg().cwd;
+	return mko_monitor.getAwaitedMsg().swd;
+}
+
+void MonAppl::set_awaited_msg( int chan )
+{
+	OMNI_msg& tmp_msg = mko_monitor.awaited_msg;
+	tmp_msg.chan = chan;
+	tmp_msg.cwd = 0;
+	tmp_msg.swd = 0xFF;
+	mko_monitor.setRetrievedFlag(false);
+}
+
+void MonAppl::set_spobu_timer_active( bool flag )
+{
+	mko_monitor.setOnboardTimeTicking(flag);
+}
+
+void MonAppl::onboardTimeStamp( QVariant& time )
+{
+	time = mko_monitor.onboardTimeStamp();
+}
+
+void MonAppl::timeStamp( QString& tim_str )
+{
+	tim_str = mko_monitor.timeStamp();
 }

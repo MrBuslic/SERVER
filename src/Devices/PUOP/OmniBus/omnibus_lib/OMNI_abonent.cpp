@@ -150,11 +150,8 @@ bool OMNI_Abonent::read_data()
 	std::vector<bool> res;
 	res.reserve(listeners.size());
 
-	bool (OMNI_Abonent::*rd)(int);
 	for(auto listener = listeners.begin(); listener!=listeners.end(); ++listener)
 		res.push_back(read_data(listener->first));
-
-	//std::transform(listeners.begin(), listeners.end(), res.begin(), bl::bind(rd, this, (&bl::_1)->*&LISTENERS_BIND::value_type::first));
 
 	return std::find(res.begin(), res.end(), true) != res.end(); 
 }

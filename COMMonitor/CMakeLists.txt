@@ -8,12 +8,24 @@ set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp
 						okmonitor.cpp
-						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp)
+						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp
+						Listeners/CBKNPKListener.cpp
+						Listeners/MonitorListener.cpp
+						Listeners/OKListener.cpp
+						Listeners/OKNPKListener.cpp
+						Listeners/TimeListener.cpp
+						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
 						okmonitor.h
 						../src/Devices/BKUPI/MKO/OKs/OKReader.h
-						../crashlib/Trace.h)
+						../crashlib/Trace.h
+						Listeners/CBKNPKListener.h
+						Listeners/MonitorListener.h
+						Listeners/OKListener.h
+						Listeners/OKNPKListener.h
+						Listeners/TimeListener.h
+						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})

@@ -34,17 +34,7 @@ public:
 	///Конструктор класса MonAppl
 	MonAppl(QObject *parent = 0);
 	///Деструктор класса MonAppl
-	~MonAppl()
-	{
-		//SMko_Monitor::Instance().end_thread();
-		SMko_Monitor::Instance().remove_client();
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(toLog(QString)), this, SIGNAL(toLog(QString)));
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));	
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
-		disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
-	}
+	~MonAppl();
 
 signals:
 	/**
@@ -61,6 +51,7 @@ signals:
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
 	void KSFound(int KS, QVariantList data);
+	void OnboardTimeTick(unsigned short tickId);
 private:
 	///Экземпяр монитора
 	Mko_Monitor& mko_monitor;
@@ -76,58 +67,22 @@ public slots:
 	*	\brief Запрос метки времени
 	*	\param tim_str - возвращаемая по ссылке строка, содержащая метку времени
 	*/
-	void timeStamp(QString& tim_str)
-	{
-		tim_str = mko_monitor.timeStamp();
-	}
+	void timeStamp(QString& tim_str);
+
+	void onboardTimeStamp(QVariant& time);
 	/**
 	*	\brief Установка признака ожидания сообщения
 	*	\param chan - номер канала, на котором ожидается сообщение
 	*/
-	void set_awaited_msg(int chan)
-	{
-		OMNI_msg& tmp_msg = mko_monitor.awaited_msg;
-		tmp_msg.chan = chan;
-		tmp_msg.cwd = 0;
-		tmp_msg.swd = 0xFF;
-		mko_monitor.setRetrievedFlag(false);
-	}
+	void set_awaited_msg(int chan);
 	/**
 	*	\brief Получение зарегистрированного сообщения
 	*	\param cwd - возвращаемое по ссылке командное слово сообщения
 	*	\return Ответное слово сообщения
 	*/
-	int retrieve(int& cwd)
-	{
-		mko_monitor.msg_mutex.lock();
-		while(!mko_monitor.getRetrievedFlag())
-		{
-			if(!mko_monitor.retrieve_wait.wait(&mko_monitor.msg_mutex, 3000))
-				break;
-		}
-		mko_monitor.msg_mutex.unlock();
-		//mko_monitor.setRetrievedFlag(true);
-		cwd =  mko_monitor.getAwaitedMsg().cwd;
-		return mko_monitor.getAwaitedMsg().swd; 
-	}
-	void set_awaited_ks(int KS)
-	{
-		mko_monitor.awaited_map_mutex.lock();
-		if (!mko_monitor.awaited_msgs.contains(KS))
-			mko_monitor.awaited_msgs << KS;
-		mko_monitor.awaited_map_mutex.unlock();
-	}
-	void clear_awaited_ks(int KS)
-	{
-		mko_monitor.awaited_map_mutex.lock();
-		if (KS == 0)
-			mko_monitor.awaited_msgs.clear();
-		else
-		{
-			if (mko_monitor.awaited_msgs.contains(KS))
-				mko_monitor.awaited_msgs.removeAll(KS);
-		}
-		mko_monitor.awaited_map_mutex.unlock();
-	}
+	int retrieve(int& cwd);
+	void set_awaited_ks(int KS);
+	void clear_awaited_ks(int KS);
+	void set_spobu_timer_active(bool flag);
 };
 #endif
