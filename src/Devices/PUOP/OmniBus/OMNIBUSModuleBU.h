@@ -85,7 +85,12 @@ struct AWAITED_MSG
  * \class OMNIBUSModuleBU
  * \brief Класс управления взаимодействия с СПО-БУ
  */
-class OMNIBUSModuleBU : public QObject, public Dereferencer<OMNIBUSModuleDevice>
+class OMNIBUSModuleDeviceBU: public HWDevice
+{
+
+}
+
+class OMNIBUSModuleBU : public QObject, public Dereferencer<OMNIBUSModuleDeviceBU>
 {
 	Q_OBJECT
 

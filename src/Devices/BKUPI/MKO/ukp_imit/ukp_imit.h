@@ -5,7 +5,6 @@
 #include <QThread>
 #include "omnibus.h"
 #include "OMNIBUSModuleDevice.h"
-#include "tpo_imit.h"
 
 
 /**
@@ -31,13 +30,15 @@ public:
 	void add_data(int subadr, int BV, QVariantList _data);
 	///ќчистка данных
 	void clear_data();
-	void run();
 private:
 	///”казатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
 	QMap<int, unsigned short*> imit_data;
 	HANDLE imit_start;
 	bool on;
+	QTimer bku_timer;
+public slots:
+	void bku_timer_slot();
 };
 
 #endif UKP_IMIT
