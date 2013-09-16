@@ -5,6 +5,7 @@
 
 OMNIBUSModuleBU::OMNIBUSModuleBU(): auto_bus(false), monitor(NULL)
 {
+	RenewDevices();
 	mko_addresses.insert(1, CHANNEL_2);
 	mko_addresses.insert(2, CHANNEL_2);
 	mko_addresses.insert(3, CHANNEL_2);

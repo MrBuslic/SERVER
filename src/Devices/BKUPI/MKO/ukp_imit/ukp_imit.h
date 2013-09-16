@@ -30,15 +30,19 @@ public:
 	void add_data(int subadr, int BV, QVariantList _data);
 	///ќчистка данных
 	void clear_data();
+	typedef QMap<int, unsigned short*> ARRAY_DATA;
+	typedef QMap<int, ARRAY_DATA> UKP_DATA;
 private:
 	///”казатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
-	QMap<int, unsigned short*> imit_data;
-	HANDLE imit_start;
+	UKP_DATA imit_data;
 	bool on;
 	QTimer bku_timer;
+	int cur_BV;
+	QDateTime cur_UTC;
 public slots:
 	void bku_timer_slot();
+	void BV_Slot(int bv, QDateTime UTC);
 };
 
 #endif UKP_IMIT
