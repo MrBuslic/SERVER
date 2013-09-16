@@ -41,6 +41,7 @@ OMNIBUSModuleBU::OMNIBUSModuleBU(): auto_bus(false), monitor(NULL)
 
 void OMNIBUSModuleBU::RenewDevices()
 {
+	AddDevice<OMNIBUSModuleDeviceBU>("OmniBusBoxBU", "0");
 }
 
 bool OMNIBUSModuleBU::setMonitor(commonLib::MonAppl* _monitor)

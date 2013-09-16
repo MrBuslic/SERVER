@@ -87,8 +87,13 @@ struct AWAITED_MSG
  */
 class OMNIBUSModuleDeviceBU: public HWDevice
 {
-
-}
+public:
+	OMNIBUSModuleDeviceBU(ViRsrc _addr) : HWDevice(_addr) {}
+	~OMNIBUSModuleDeviceBU(){}
+	void init(){}
+	void deinit(){}
+	friend class OMNIBUSModuleBU;
+};
 
 class OMNIBUSModuleBU : public QObject, public Dereferencer<OMNIBUSModuleDeviceBU>
 {
@@ -131,7 +136,7 @@ public slots:
 public:
 	int getLine(int adr)
 	{
-		return auto_bus ? mko_addresses[adr] : (**this)->getSelectedChannel();
+		return auto_bus ? mko_addresses[adr] : cur_dev->getSelectedChannel();
 	}
 	void send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
 	void send_command(BU_CODES code);

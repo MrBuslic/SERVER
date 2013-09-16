@@ -160,7 +160,7 @@ int MApplication::CHT_PZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	unsigned int tmp_KS = SK_CHT_PZU + (ADR << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32);
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	IMYA_MASSIVA = (*omni_bu)->Data_Received();
+	IMYA_MASSIVA = (*getModuleReference<OMNIBUSModule>())->Data_Received();
 	QString tmp_str = "Прочитаны данные:";
 	for (int i = 0; i< 32; i++)
 		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
@@ -174,7 +174,7 @@ int MApplication::CHT_OZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32);
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	IMYA_MASSIVA = (*omni_bu)->Data_Received();
+	IMYA_MASSIVA = (*getModuleReference<OMNIBUSModule>())->Data_Received();
 	QString tmp_str = "Прочитаны данные:";
 	for (int i = 0; i< 32; i++)
 		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
@@ -190,7 +190,7 @@ int MApplication::CHT_M_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
 	unsigned int tmp_KS = SK_CHT_M + (NOMER << 13) + (M.remove("М").toInt() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32);
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	SOOBSHHENIE = (*omni_bu)->Data_Received();
+	SOOBSHHENIE = (*getModuleReference<OMNIBUSModule>())->Data_Received();
 	QString tmp_str = "Прочитаны данные:";
 	for (int i = 0; i< 32; i++)
 		tmp_str += QString(" 0x%1").arg(SOOBSHHENIE[i].toInt(), 4, 16, QChar('0'));
@@ -201,8 +201,9 @@ int MApplication::CHT_M_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
 int MApplication::KU_F4_impl(int ADR, int KOMANDA)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	auto& omni = getModuleReference<OMNIBUSModule>();
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (KOMANDA << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni_bu)->getReserveChan() << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (KOMANDA << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
 }

@@ -17,11 +17,9 @@ int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 	}
 
 	(*tmp_handler)->setSelectedChannel(CHANNELS(NOMER));
-	(*tmp_handler_bu)->setSelectedChannel(CHANNELS(NOMER));
 
 	return SUCCESS;
 }
-
 
 
 
