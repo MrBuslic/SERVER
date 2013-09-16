@@ -37,7 +37,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 		throw std::exception("Недопустимый подадрес для имитатора УКП");
 	for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
 	{
-		array_itr.value().at(itr->toList().at(0).toInt()) =  itr->toList().at(1).toInt();
+		array_itr.value()[itr->toList().at(0).toInt()] =  itr->toList().at(1).toInt();
 	}
 }
 
