@@ -172,3 +172,9 @@ void MonAppl::timeStamp( QString& tim_str )
 {
 	tim_str = mko_monitor.timeStamp();
 }
+
+bool MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cmdToRemove )
+{
+	return mko_monitor.configMCANPK(cmdToAdd, cmdToRemove);
+}
+

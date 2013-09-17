@@ -62,6 +62,7 @@ public slots:
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 
 	/**
 	*	\brief Запрос метки времени
@@ -85,4 +86,5 @@ public slots:
 	void clear_awaited_ks(int KS);
 	void set_spobu_timer_active(bool flag);
 };
+
 #endif

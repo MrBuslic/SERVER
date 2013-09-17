@@ -14,6 +14,7 @@ set(SOURCES main.cpp
 						Listeners/OKListener.cpp
 						Listeners/OKNPKListener.cpp
 						Listeners/TimeListener.cpp
+						Listeners/MCANPKListener.cpp
 						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
@@ -25,6 +26,7 @@ set(HEADERS mon_application.h
 						Listeners/OKListener.h
 						Listeners/OKNPKListener.h
 						Listeners/TimeListener.h
+						Listeners/MCANPKListener.h
 						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)

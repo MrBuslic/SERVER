@@ -4,12 +4,6 @@
 #include "MonitorListener.h"
 #include "CBKNPKListener.h"
 
-class NPKException : public std::exception
-{
-public:
-	NPKException(const char* _what) : std::exception(_what) {};
-};
-
 class OKNPKVerifyer : public NPKVerifyer
 {
 public:

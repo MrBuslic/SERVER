@@ -18,6 +18,9 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pTimeListener = std::unique_ptr<TimeListener>(new TimeListener());
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
+
+	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
+
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
 	pOKMonitorListener = std::unique_ptr<OKMonitorListener>(
@@ -136,7 +139,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			}
 			catch (const NPKException& e)
 			{
-				emit NPKError(1, e.what());
+				emit NPKError(e.npkCode(), e.what());
 			}
 			catch (const TpoDataException& e)
 			{
@@ -279,5 +282,19 @@ void Mko_Monitor::setOnboardTimeTicking( bool active )
 	LARGE_INTEGER current;
 	QueryPerformanceCounter(&current);
 	latestOnboardTimestamp.QuadPart = current.QuadPart - latestOnboardTimestamp.QuadPart;
+}
+
+bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cmdToRemove )
+{
+	try
+	{
+		pMCANPKListener->UpdateConfiguration(cmdToAdd, cmdToRemove);
+		return true;
+	}
+	catch(const std::exception& e)
+	{
+		toLogList(QVariantList() << "Ошибка обновления конфигурации НПК КС" << e.what());
+		return false;
+	}
 }
 

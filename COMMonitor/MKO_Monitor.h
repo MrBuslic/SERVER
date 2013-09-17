@@ -18,6 +18,7 @@
 #include "Listeners/OKNPKListener.h"
 #include "Listeners/OKListener.h"
 #include "Listeners/TimeListener.h"
+#include "Listeners/MCANPKListener.h"
 
 /**
 *	\class Mko_Monitor
@@ -67,6 +68,7 @@ public:
 	QString timeStamp();
 
 	double onboardTimeStamp();
+
 	/**
 	*	\brief Получение зарегистрированного сообщения
 	*	\return Зарегистированное сообщение
@@ -74,11 +76,13 @@ public:
 	void setOnboardTimeTicking(bool active);
 
 	OMNI_msg getAwaitedMsg();
+
 	/**
 	*	\brief Изменение флага успешной регистрации сообщения
 	*	\param flag - требуемое значение флага
 	*/
 	void setRetrievedFlag(bool flag);
+
 	/**
 	*	\brief Получение флага успешной регистрации сообщения
 	*	\return Значение флага успешной регистрации сообщения
@@ -91,6 +95,7 @@ public:
 	void setupOKs_MBK04Monitor(bool activeFlag);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 
 	void add_client();
 	void remove_client();
@@ -108,6 +113,8 @@ private:
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
 	std::unique_ptr<OKNPKVerifyer> pOKNPKVerifyer;
 	std::unique_ptr<TimeListener> pTimeListener;
+
+	std::unique_ptr<MCANPKListener> pMCANPKListener;
 
 	std::unique_ptr<OKMonitorListener> pOKMonitorListener;
 	std::unique_ptr<MBK04_OKMonitorListener> pMBK04_OKMonitorListener;
