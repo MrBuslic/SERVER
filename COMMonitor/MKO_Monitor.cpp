@@ -7,7 +7,7 @@ int Mko_Monitor::clients = 0;
 
 
 Mko_Monitor::Mko_Monitor(QObject* parent) 
-	: QThread(parent), ended(false), retrieved_flag(true)
+	: QThread(parent), ended(false), retrieved_flag(true), latestXChgId(0)
 {
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
@@ -48,6 +48,11 @@ Mko_Monitor::~Mko_Monitor()
 	end_thread();
 	omnibus->removeMonitor(CHANNEL_1);
 	omnibus->removeMonitor(CHANNEL_2);
+
+	for (auto it = activeXChgWatchers.begin(); it != activeXChgWatchers.end(); ++it)
+	{
+		delete it->second;
+	}
 }
 
 void Mko_Monitor::onTimeTick(unsigned short newTime)
@@ -59,7 +64,7 @@ void Mko_Monitor::onTimeTick(unsigned short newTime)
 	latestOnboardTick = newTime;
 
 	double step = (double(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))/(referenceFreq.QuadPart);
-	toLogList(QVariantList() << QString("Hello world! %1 -> %2 msec").arg(newTime).arg(step * 1000.0));
+	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс)").arg(newTime).arg(step * 1000.0));
 }
 
 void Mko_Monitor::run()
@@ -296,5 +301,51 @@ bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList
 		toLogList(QVariantList() << "Ошибка обновления конфигурации НПК КС" << e.what());
 		return false;
 	}
+}
+
+int Mko_Monitor::setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
+	double _timeStart, double _timeEnd, double _waitTime, 
+	const QVariantList& _dataWords)
+{
+	XChgListener* newListener = new XChgListener(this, allocXChgId());
+	newListener->setup(_mkoLine, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords);
+
+	activeXChgWatchers[newListener->getId()] = newListener;
+	connect(newListener, SIGNAL(Completed(XChgListener*, XChgListener::XChgState)),
+		this, SLOT(onExchangeCompleted(XChgListener*, XChgListener::XChgState)));
+
+	setupListener(newListener, true);
+
+	return newListener->getId();
+}
+
+void Mko_Monitor::onExchangeCompleted( XChgListener* listener, XChgListener::XChgState outcome )
+{
+	setupListener(listener, false);
+
+	activeXChgWatchers.erase(listener->getId());
+	completedXChgResults[listener->getId()] = outcome;
+
+	disconnect(listener, SIGNAL(Completed(XChgListener*, XChgListener::XChgState)),
+		this, SLOT(onExchangeCompleted(XChgListener*, XChgListener::XChgState)));
+	listener->deleteLater();
+}
+
+int Mko_Monitor::allocXChgId()
+{
+	return latestXChgId++;
+}
+
+XChgListener::XChgState Mko_Monitor::getXChgState( int id )
+{
+	auto it = completedXChgResults.find(id);
+	if (it != completedXChgResults.end())
+		return it->second;
+
+	auto it2 = activeXChgWatchers.find(id);
+	if (it2 != activeXChgWatchers.end())
+		return it2->second->getCurrentState();
+
+	return XChgListener::XS_Invalid;
 }
 

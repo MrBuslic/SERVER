@@ -173,8 +173,18 @@ void MonAppl::timeStamp( QString& tim_str )
 	tim_str = mko_monitor.timeStamp();
 }
 
-bool MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cmdToRemove )
+void MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result )
 {
-	return mko_monitor.configMCANPK(cmdToAdd, cmdToRemove);
+	result = mko_monitor.configMCANPK(cmdToAdd, cmdToRemove);
+}
+
+void MonAppl::setupXChgMonitor( int _mkoLine, int _addr, int _saddr, double _timeStart, double _timeEnd, double _waitTime, const QVariantList& _dataWords, int& xchgId )
+{
+	xchgId = mko_monitor.setupXChgMonitor(_mkoLine, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords);
+}
+
+void MonAppl::getXChgState( int id, int& state )
+{
+	state = mko_monitor.getXChgState(id);
 }
 

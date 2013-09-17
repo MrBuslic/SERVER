@@ -15,7 +15,7 @@ signals:
 	void timeTick(unsigned short newTime);
 
 public:
-	void Commit(const OMNI_msg& mko_msg);
+	void Commit(const OMNI_msg& mko_msg) override;
 };
 
 #endif //TIMELISTENER_HPP

@@ -62,7 +62,13 @@ public slots:
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
-	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
+	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
+
+	void setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
+		double _timeStart, double _timeEnd, double _waitTime, 
+		const QVariantList& _dataWords, int& xchgId);
+
+	void getXChgState(int id, int& state);
 
 	/**
 	*	\brief Запрос метки времени

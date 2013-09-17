@@ -19,6 +19,7 @@
 #include "Listeners/OKListener.h"
 #include "Listeners/TimeListener.h"
 #include "Listeners/MCANPKListener.h"
+#include "Listeners/XChgListener.h"
 
 /**
 *	\class Mko_Monitor
@@ -68,13 +69,12 @@ public:
 	QString timeStamp();
 
 	double onboardTimeStamp();
+	void setOnboardTimeTicking(bool active);
 
 	/**
 	*	\brief Получение зарегистрированного сообщения
 	*	\return Зарегистированное сообщение
 	*/
-	void setOnboardTimeTicking(bool active);
-
 	OMNI_msg getAwaitedMsg();
 
 	/**
@@ -101,13 +101,26 @@ public:
 	void remove_client();
 	QList<int> awaited_msgs;
 
+	int setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
+		double _timeStart, double _timeEnd, double _waitTime, 
+		const QVariantList& _dataWords);
+
+	XChgListener::XChgState getXChgState(int id);
+
 public slots:
 	void onTimeTick(unsigned short newTime);
+	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
 
 private:
+	int latestXChgId;
+	int allocXChgId();
+
 	//typedef std::shared_ptr<MonitorListenerInterface>  ListenerPtr;
 	typedef MonitorListenerInterface* ListenerPtr;
 	QList<ListenerPtr> listeners;
+
+	std::map<int /*ИД операции мониторинга*/, XChgListener* /*монитор*/> activeXChgWatchers;
+	std::map<int /*ИД операции мониторинга*/, XChgListener::XChgState> completedXChgResults;
 
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
