@@ -40,19 +40,27 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 	try
 	{
 		mko_monitor.add_client();
-		connect(&mko_monitor, SIGNAL(toLog(QString)),			this, SIGNAL(toLog(QString)));
-		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
-		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
-		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));
-		connect(&mko_monitor, SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
-		connect(&mko_monitor, SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
+		
+		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),
+			this, SIGNAL(toLogList(QVariantList)));
+		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),
+			this, SIGNAL(NPKError(int, QString)));
+		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),
+			this, SIGNAL(TpoDataError(QString)));
+		connect(&mko_monitor, SIGNAL(checkAliveSignal()),
+			this, SLOT(checkAlive()));
+		connect(&mko_monitor, SIGNAL(KSFound(int, QVariantList)),
+			this, SIGNAL(KSFound(int, QVariantList)));
+
+		connect(&mko_monitor, SIGNAL(OnboardTimeTick(int, QVariant)),
+			this, SIGNAL(OnboardTimeTick(int, QVariant)));
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка при создании монитора") + QString(err.what()));
+		emit toLogList(QVariantList() << QString("Ошибка при создании монитора") + QString(err.what()));
 	}
 }
 
@@ -60,12 +68,19 @@ MonAppl::~MonAppl()
 {
 	//SMko_Monitor::Instance().end_thread();
 	SMko_Monitor::Instance().remove_client();
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLog(QString)), this, SIGNAL(toLog(QString)));
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),	this, SIGNAL(toLogList(QVariantList)));
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),	this, SIGNAL(NPKError(int, QString)));
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),	this, SIGNAL(TpoDataError(QString)));	
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),	this, SLOT(checkAlive()));
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),	this, SIGNAL(KSFound(int, QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),
+		this, SIGNAL(toLogList(QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),
+		this, SIGNAL(NPKError(int, QString)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),
+		this, SIGNAL(TpoDataError(QString)));	
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),
+		this, SLOT(checkAlive()));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),
+		this, SIGNAL(KSFound(int, QVariantList)));
+
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(OnboardTimeTick(int, utcTime)),
+		this, SIGNAL(OnboardTimeTick(int, QVariant)));
 }
 
 void MonAppl::checkAlive()
@@ -86,7 +101,7 @@ void MonAppl::setupOKsWatcher(bool activeFlag)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
+		emit toLogList(QVariantList() << QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
 	}
 }
 
@@ -98,7 +113,7 @@ void MonAppl::setupTPOWatcher(bool activeFlag)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
+		emit toLogList(QVariantList() << QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
 	}
 }
 
@@ -110,7 +125,7 @@ void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantLis
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(QString("Ошибка установки НПК ОК: %1").arg(err.what()));
+		emit toLogList(QVariantList() << QString("Ошибка установки НПК ОК: %1").arg(err.what()));
 	}
 }
 
@@ -163,9 +178,11 @@ void MonAppl::set_spobu_timer_active( bool flag )
 	mko_monitor.setOnboardTimeTicking(flag);
 }
 
-void MonAppl::onboardTimeStamp( QVariant& time )
+void MonAppl::onboardTimeStamp( QVariant& time, QVariant& utcTime )
 {
-	time = mko_monitor.onboardTimeStamp();
+	QDateTime tmp;
+	time = mko_monitor.onboardTimeStamp(&tmp);
+	utcTime = tmp;
 }
 
 void MonAppl::timeStamp( QString& tim_str )
@@ -178,9 +195,9 @@ void MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cm
 	result = mko_monitor.configMCANPK(cmdToAdd, cmdToRemove);
 }
 
-void MonAppl::setupXChgMonitor( int _mkoLine, int _addr, int _saddr, double _timeStart, double _timeEnd, double _waitTime, const QVariantList& _dataWords, int& xchgId )
+void MonAppl::setupXChgMonitor( int _mkoLine, int _addr, int _saddr, double _timeStart, double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int& xchgId )
 {
-	xchgId = mko_monitor.setupXChgMonitor(_mkoLine, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords);
+	xchgId = mko_monitor.setupXChgMonitor(_mkoLine, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
 }
 
 void MonAppl::getXChgState( int id, int& state )

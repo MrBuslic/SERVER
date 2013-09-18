@@ -68,7 +68,7 @@ public:
 	*/
 	QString timeStamp();
 
-	double onboardTimeStamp();
+	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
 	void setOnboardTimeTicking(bool active);
 
 	/**
@@ -103,12 +103,12 @@ public:
 
 	int setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords);
+		const QVariantList& _dataWords, bool _rxFlag);
 
 	XChgListener::XChgState getXChgState(int id);
 
 public slots:
-	void onTimeTick(unsigned short newTime);
+	void onTimeTick(int newTime, QDateTime newUTC);
 	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
 
 private:
@@ -151,7 +151,8 @@ private:
 	CbkDataStorage cbkStates;
 
 	bool onboardTimeTicking;
-	unsigned short latestOnboardTick;
+	int latestOnboardTick;
+	QDateTime latestOnboardUTC;
 	LARGE_INTEGER referenceFreq, latestOnboardTimestamp;
 
 protected:
@@ -159,20 +160,15 @@ protected:
 	void run();
 signals:
 	/**
-	*	\brief Сигнал для выдачи сообщения в журнал клиента
-	*	\param msg - текст сообщения
-	*/
-	void toLog(QString msg);
-	/**
 	*	\brief Сигнал для выдачи пакета сообщений клиенту
 	*	\param message_list - пакет сообщений
 	*/
 	void toLogList(QVariantList message_list);
-	void NPKError(int code, QString msg);			//FIXME: remove code (always == 1)
+	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
 	void KSFound(int KS, QVariantList data);
-	void OnboardTimeTick(unsigned short tickId);
+	void OnboardTimeTick(int tickId, QVariant utcTime);
 public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();

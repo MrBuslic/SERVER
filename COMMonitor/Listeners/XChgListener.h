@@ -14,18 +14,18 @@ public:
 	{
 		XS_Invalid,
 		XS_None,
-		XS_Started,
+		//XS_Started,
 		XS_Completed,
-		XS_CompletedPartially,
+		//XS_CompletedPartially,
 		XS_NotSeen,
-		XS_Fail,
+		//XS_Fail,
 		XS_MAX
 	};
 
 	XChgListener(Mko_Monitor* pParent, int xchgid);
 	void setup(int _mkoLine, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords);
+		const QVariantList& _dataWords, bool _rxFlag);
 
 	int getId() const { return id; };
 	XChgState getCurrentState() const { return currentState; };
@@ -38,6 +38,7 @@ signals:
 private:
 	int mkoLine, addr, saddr;
 	double timeStart, timeEnd, waitTime;
+	bool rxFlag;
 	QVariantList dataWords;
 	
 	bool obeyOnboardTimeLimit;

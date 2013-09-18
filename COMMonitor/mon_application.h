@@ -36,26 +36,23 @@ public:
 	///Деструктор класса MonAppl
 	~MonAppl();
 
+private:
+	///Экземпяр монитора
+	Mko_Monitor& mko_monitor;
+	bool client_answered;
+
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
-	 */
-	void toLog(QString message);
-	/**
-	 *	\brief Асинхронный сигнал, передающий клиенту пакет сообщений в журнал
-	 *	\param message_list - пакет сообщений
 	 */
 	void toLogList(QVariantList message_list);
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
 	void KSFound(int KS, QVariantList data);
-	void OnboardTimeTick(unsigned short tickId);
-private:
-	///Экземпяр монитора
-	Mko_Monitor& mko_monitor;
-	bool client_answered;
+	void OnboardTimeTick(int tickId, QVariant utcStamp);
+
 public slots:
 	void checkAlive();
 
@@ -66,7 +63,7 @@ public slots:
 
 	void setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords, int& xchgId);
+		const QVariantList& _dataWords, bool _rxFlag, int& xchgId);
 
 	void getXChgState(int id, int& state);
 
@@ -76,12 +73,14 @@ public slots:
 	*/
 	void timeStamp(QString& tim_str);
 
-	void onboardTimeStamp(QVariant& time);
+	void onboardTimeStamp(QVariant& time, QVariant& utcTime);
+
 	/**
 	*	\brief Установка признака ожидания сообщения
 	*	\param chan - номер канала, на котором ожидается сообщение
 	*/
 	void set_awaited_msg(int chan);
+
 	/**
 	*	\brief Получение зарегистрированного сообщения
 	*	\param cwd - возвращаемое по ссылке командное слово сообщения
