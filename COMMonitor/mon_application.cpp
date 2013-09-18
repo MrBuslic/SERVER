@@ -178,10 +178,15 @@ void MonAppl::set_spobu_timer_active( bool flag )
 	mko_monitor.setOnboardTimeTicking(flag);
 }
 
-void MonAppl::onboardTimeStamp( QVariant& time, QVariant& utcTime )
+void MonAppl::onboardTimeBW( QVariant& time)
+{
+	time = mko_monitor.onboardTimeStamp();
+}
+
+void MonAppl::onboardTimeUTC( QVariant& utcTime )
 {
 	QDateTime tmp;
-	time = mko_monitor.onboardTimeStamp(&tmp);
+	mko_monitor.onboardTimeStamp(&tmp);
 	utcTime = tmp;
 }
 

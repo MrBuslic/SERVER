@@ -73,7 +73,8 @@ public slots:
 	*/
 	void timeStamp(QString& tim_str);
 
-	void onboardTimeStamp(QVariant& time, QVariant& utcTime);
+	void onboardTimeBW(QVariant& time); // double с числом секунд с запуска БВ
+	void onboardTimeUTC(QVariant& utcTime); // QDateTime
 
 	/**
 	*	\brief Установка признака ожидания сообщения
