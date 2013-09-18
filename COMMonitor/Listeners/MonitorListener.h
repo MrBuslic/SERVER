@@ -11,5 +11,14 @@ public:
 	//virtual int getID() const = 0;
 };
 
+class NPKException : public std::exception
+{
+public:
+	explicit NPKException(const char* _what, int npkCode) 
+		: std::exception(_what), code(npkCode) {};
+	int npkCode() const { return code; };
+protected:
+	int code;
+};
 
 #endif

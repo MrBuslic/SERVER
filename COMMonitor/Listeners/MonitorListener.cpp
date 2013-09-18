@@ -12,7 +12,7 @@ void NPKVerifyer::Commit(const OMNI_msg& mko_msg)
 
 	if(mko_msg.words.size() != 3)
 	{
-		throw NPKException("Нераспознанный ответ от ТТПО. Ошибка обработки НПК ОК.");
+		throw NPKException("Нераспознанный ответ от ТТПО. Ошибка обработки НПК ОК.", 1);
 	}
 
 	int CRC = CalcCrc16((void*)(data + (size - mko_msg.words[1].toInt()/2)), mko_msg.words[1].toInt());
@@ -20,7 +20,7 @@ void NPKVerifyer::Commit(const OMNI_msg& mko_msg)
 	if(mko_msg.words[2].toInt() != CRC)
 	{
 		QString errStr = QString("Несравнение контрольных сумм сообщения НПК ОК. Ожидалось %1, принято %2").arg(CRC).arg(mko_msg.words[2].toInt());
-		throw NPKException(errStr.toLocal8Bit().data());
+		throw NPKException(errStr.toLocal8Bit().data(), 1);
 	}
 }
 

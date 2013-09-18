@@ -51,8 +51,7 @@ private:
 
 class TPOAnswerListener : public MonitorListenerInterface
 {
-	void Commit(const OMNI_msg& mko_msg  ) override;
-
+	void Commit(const OMNI_msg& mko_msg) override;
 };
 
 class CBKNPKVerifyer : public NPKVerifyer
