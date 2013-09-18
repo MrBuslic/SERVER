@@ -107,6 +107,7 @@ int MApplication::STOP_BV_impl()
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	omni_bu.send_command(BU_STOP);
+	getModuleReference<OMNIBUSModule>().get_Monitor()->set_spobu_timer_active(false);
 	return SUCCESS;
 }
 
@@ -114,6 +115,7 @@ int MApplication::PUSK_BV_impl()
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	omni_bu.send_command(BU_START);
+	getModuleReference<OMNIBUSModule>().get_Monitor()->set_spobu_timer_active(true);
 	return SUCCESS;
 }
 

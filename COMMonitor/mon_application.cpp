@@ -190,6 +190,18 @@ void MonAppl::onboardTimeUTC( QVariant& utcTime )
 	utcTime = tmp;
 }
 
+QVariant MonAppl::getTBV()
+{
+	return mko_monitor.onboardTimeStamp();
+}
+
+QVariant MonAppl::getUTC()
+{
+	QDateTime tmp;
+	mko_monitor.onboardTimeStamp(&tmp);
+	return tmp;
+}
+
 void MonAppl::timeStamp( QString& tim_str )
 {
 	tim_str = mko_monitor.timeStamp();

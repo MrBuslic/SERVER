@@ -30,6 +30,9 @@ class MonAppl : public QObject
 	///Указание о необходимости регистрации объекта
     Q_CLASSINFO("RegisterObject", "yes")
 
+	Q_PROPERTY(QVariant TBV READ getTBV);
+	Q_PROPERTY(QVariant UTC READ getUTC);
+
 public:
 	///Конструктор класса MonAppl
 	MonAppl(QObject *parent = 0);
@@ -75,6 +78,9 @@ public slots:
 
 	void onboardTimeBW(QVariant& time); // double с числом секунд с запуска БВ
 	void onboardTimeUTC(QVariant& utcTime); // QDateTime
+
+	QVariant getTBV();
+	QVariant getUTC();
 
 	/**
 	*	\brief Установка признака ожидания сообщения

@@ -56,7 +56,7 @@ private:
 	int upr_KK;
 public slots:
 	void bku_timer_slot();
-	void BV_Slot(int bv, QDateTime UTC);
+	void BV_Slot(int bv, QVariant UTC);
 };
 
 #endif UKP_IMIT
