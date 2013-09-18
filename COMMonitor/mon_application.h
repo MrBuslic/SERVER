@@ -19,16 +19,16 @@ class OKFormer;
  */
 class MonAppl : public QObject
 {
-    Q_OBJECT
+	Q_OBJECT
 
 	///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{E05BE27A-D9B9-4898-9589-5008B0CBED55}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{F30F69A2-89AD-4b46-A98C-88A68E6EBD72}")
+	Q_CLASSINFO("ClassID",     "{E05BE27A-D9B9-4898-9589-5008B0CBED55}")
+	///Опеределение глобального идентификатора интерфейса
+	Q_CLASSINFO("InterfaceID", "{F30F69A2-89AD-4b46-A98C-88A68E6EBD72}")
 	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
 	Q_CLASSINFO("EventsID",    "{466C278B-F61D-4f0b-B814-DC15986432AA}")
 	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
+	Q_CLASSINFO("RegisterObject", "yes")
 
 	Q_PROPERTY(double TBV READ getTBV);
 	Q_PROPERTY(QVariant UTC READ getUTC);
@@ -64,7 +64,7 @@ public slots:
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
 
-	void setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
+	void setupXChgMonitor(int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int& xchgId);
 

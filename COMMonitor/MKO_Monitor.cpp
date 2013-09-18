@@ -310,12 +310,12 @@ bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList
 	}
 }
 
-int Mko_Monitor::setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
+int Mko_Monitor::setupXChgMonitor(int _addr, int _saddr, 
 	double _timeStart, double _timeEnd, double _waitTime, 
 	const QVariantList& _dataWords, bool _rxFlag)
 {
 	XChgListener* newListener = new XChgListener(this, allocXChgId());
-	newListener->setup(_mkoLine, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
+	newListener->setup(_addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
 
 	activeXChgWatchers[newListener->getId()] = newListener;
 	connect(newListener, SIGNAL(Completed(XChgListener*, XChgListener::XChgState)),
@@ -332,6 +332,24 @@ void Mko_Monitor::onExchangeCompleted( XChgListener* listener, XChgListener::XCh
 
 	activeXChgWatchers.erase(listener->getId());
 	completedXChgResults[listener->getId()] = outcome;
+
+	QVariantList xchgResult;
+	xchgResult.append(QString("Завершен мониторинг обмена #%1. Результат: %2")\
+		.arg(listener->getId()).arg(outcome));
+	for (auto it = listener->getMatchedMessages().begin(); 
+		it != listener->getMatchedMessages().end(); ++it)
+	{
+		QString tmpStr = QString("(%1 а %2 п/а) в %3, СД")\
+			.arg(it->addr).arg(it->saddr).arg(it->time_stamp.c_str());
+		for (auto it2 = it->words.begin(); 
+			it2 != it->words.end(); ++it2)
+		{
+			tmpStr += QString(" %1").arg(it2->toUInt(), 0, 16);
+		}
+
+		xchgResult.append(tmpStr);
+	}
+	toLogList(xchgResult);
 
 	disconnect(listener, SIGNAL(Completed(XChgListener*, XChgListener::XChgState)),
 		this, SLOT(onExchangeCompleted(XChgListener*, XChgListener::XChgState)));

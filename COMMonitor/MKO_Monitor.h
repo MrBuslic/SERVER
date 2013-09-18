@@ -101,7 +101,7 @@ public:
 	void remove_client();
 	QList<int> awaited_msgs;
 
-	int setupXChgMonitor(int _mkoLine, int _addr, int _saddr, 
+	int setupXChgMonitor(int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);
 
