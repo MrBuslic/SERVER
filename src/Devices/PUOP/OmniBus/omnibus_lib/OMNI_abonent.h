@@ -174,6 +174,15 @@ public:
 	bool send_data_async(int sub_addr, int word_count, unsigned short* words);
 
 	/**
+	 * \brief Передать данные контроллеру на указанном подадресе в пакетном режиме
+	 * \param subaddr - подадрес, с которого контроллер заберет данные
+	 * \param word_count - количество выставляемых слов данных
+	 * \param WORDS - слова данных, выставляемые на указанном подадресе
+	 * \return true - если данные были выставленны на указанном подадресе
+	 */
+	bool send_data_packet_async(int sub_addr, int word_count, unsigned short* words);
+
+	/**
 	 * \brief Передать блок данных контроллеру, начиная с указанного подадреса
 	 * \param subaddr - подадрес, с которого контроллер заберет данные
 	 * \param word_count - количество выставляемых слов данных, кратно 32
@@ -306,8 +315,10 @@ protected:
 	bool send_data_async(int sub_addr, int word_count, unsigned short* WORDS, MSGADDR* f2msg);
 
 	MSGADDR get_msg_addr(int sub_addr);
+	LISTADDR get_list_addr(int sub_addr);
 private:
 	std::map<int, MSGADDR> addrCache;	// subaddr -> MSGADDR
+	std::map<int, LISTADDR> addrCacheList;
 	///Указатель на объект управления OMNIBusBox
 	OMNIBUS_INTERFACE *card_interface;
 	///Текущий канал МКО

@@ -30,7 +30,7 @@ public:
 	void add_data(int subadr, int BV, QVariantList _data);
 	///ќчистка данных
 	void clear_data();
-	typedef QMap<int, unsigned short*> ARRAY_DATA;
+	typedef QMap<int, boost::shared_array<unsigned short> > ARRAY_DATA;
 	typedef QMap<int, ARRAY_DATA> UKP_DATA;
 private:
 	///”казатель на OMNIBUS
@@ -40,6 +40,20 @@ private:
 	QTimer bku_timer;
 	int cur_BV;
 	QDateTime cur_UTC;
+	ARRAY_DATA form_arrays();
+	OMNI_Abonent* ab;
+	int state_KK;
+	int inf_KK;
+	int tmci_KK;
+	int tm_KK;
+	int korrBKU_KK;
+
+	int time_KK;
+	int nav_KK;
+	int orient_KK;
+	int korrMCA_KK;
+	int mci_KK;
+	int upr_KK;
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QDateTime UTC);

@@ -155,17 +155,14 @@ int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
 		throw std::exception("Выполнение невозможно. Имитатора абонента с таким адресом не существует");
 
 	int cnt = SDN_.count();
-	/*
-	if(cnt > 32)
-		throw std::exception("Превышение числа СД");
-
-	*/
-		
 	boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
 	for (int i = 0; i < cnt; i++)
 		words[i] = static_cast<unsigned short>(SDN_[i].toUInt());
 
-	abonent->send_data_async(P_A, cnt, words.get());
+	if(cnt > 32)
+		abonent->send_data_packet_async(P_A, cnt, words.get());
+	else
+		abonent->send_data_async(P_A, cnt, words.get());
 
 	return SUCCESS;
 }
