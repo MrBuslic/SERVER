@@ -1,6 +1,6 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
-#include "Listeners/OKNPKListener.h"
+#include "Listeners/OKNPK.h"
 //#include "../crashlib/Trace.h"
 
 int Mko_Monitor::clients = 0;
@@ -16,18 +16,18 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	//signal_timer.start(200);
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
-	pTimeListener = std::unique_ptr<TimeListener>(new TimeListener());
+	pTimeListener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 
 	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
 
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
-	pOKMonitorListener = std::unique_ptr<OKMonitorListener>(
-			new OKMonitorListener(&okStates)
+	pOKMonitorListener = std::unique_ptr<BU_OKCollector_Listener>(
+			new BU_OKCollector_Listener(&okStates)
 		);
-	pMBK04_OKMonitorListener = std::unique_ptr<MBK04_OKMonitorListener>(
-			new MBK04_OKMonitorListener(&cbkStates)
+	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
+			new BU_MBK04Data_Listener(&cbkStates)
 		);
 
 	setupListener(pTimeListener.get(), true);
@@ -227,7 +227,7 @@ void Mko_Monitor::setupOKsMonitor(bool activeFlag)
 
 void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)
 {
-	setupListener(static_cast<ListenerPtr>(pMBK04_OKMonitorListener.get()), activeFlag);
+	setupListener(static_cast<ListenerPtr>(pMBK04Data_Listener.get()), activeFlag);
 }
 
 void Mko_Monitor::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)

@@ -1,4 +1,4 @@
-#include "XChgListener.h"
+#include "XChg.h"
 #include "../MKO_Monitor.h"
 #include <MMSystem.h>
 
@@ -14,6 +14,7 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 			(!obeyOnboardTimeLimit && ((localTimestamp() - localStartTime) > waitTime)))
 	{
 		reportResult(currentState);
+		currentState = XS_Completed;
 	}
 
 	// если время ещё не настало, пропускаем анализ сообщения

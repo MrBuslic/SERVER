@@ -1,16 +1,16 @@
-#ifndef OKLISTENER_HPP
-#define OKLISTENER_HPP
+#ifndef BU_MBK04HPP
+#define BU_MBK04HPP
 
-#include "MonitorListener.h"
+#include "BaseListener.h"
 #include "../OKMonitor.h"
 
-class OKMonitorListener : public MonitorListenerInterface
+class BU_OKCollector_Listener : public MonitorListenerInterface
 {
 	static const int BU_TIMESTAMP_ADDR = 0;
 	static const int BU_TIMESTAMP_SADDR = 0;
 	static const int BU_TIMESTAMP_WORD = 0;
 public:
-	OKMonitorListener(OkStorage::Ptr _ptr) : okData(_ptr)
+	BU_OKCollector_Listener(OkStorage::Ptr _ptr) : okData(_ptr)
 	{ }
 
 	void Commit(const OMNI_msg& mko_msg) override;
@@ -23,7 +23,7 @@ private:
 Алгоритм обмена ЦБК с МБК04:
 
 */
-class MBK04_OKMonitorListener : public MonitorListenerInterface
+class BU_MBK04Data_Listener : public MonitorListenerInterface
 {
 	enum TransmissionState
 	{
@@ -34,7 +34,7 @@ class MBK04_OKMonitorListener : public MonitorListenerInterface
 	static const int MBK04_DataSAddr = 0;
 
 public:
-	MBK04_OKMonitorListener(CbkDataStorage::Ptr _ptr) : cbkData(_ptr)
+	BU_MBK04Data_Listener(CbkDataStorage::Ptr _ptr) : cbkData(_ptr)
 	{ }
 
 	void Commit(const OMNI_msg& mko_msg) override;

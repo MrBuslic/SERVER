@@ -1,7 +1,7 @@
 #ifndef XCHGLISTENER_HPP
 #define XCHGLISTENER_HPP
 
-#include "MonitorListener.h"
+#include "BaseListener.h"
 #include <vector>
 
 class Mko_Monitor;

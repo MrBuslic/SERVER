@@ -1,4 +1,4 @@
-#include "OKNPKListener.h"
+#include "OKNPK.h"
 
 void OKNPKVerifyer::UpdateOKList(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
 {
