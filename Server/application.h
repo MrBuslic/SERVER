@@ -88,6 +88,7 @@ enum ERROR_CODES
 #include "tpo_imit.h"
 #include "bu_imit.h"
 #include "ab_imit.h"
+#include "ukp_imit.h"
 
 #include "Settings.h"
 
@@ -778,6 +779,9 @@ public slots:
 	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1);
 	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
 	int OCHISTIT_IMIT_AB(int MKO, int ADR);
+	int IMITACIYA_UKP(int VKL, QString BV);
+	int ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1);
+
 
 	///////////////////// Операторы для СПО-БУ
 
@@ -1070,6 +1074,7 @@ private:
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
 	boost::shared_ptr<BU_Imitator> bu_imitator;
+	boost::shared_ptr<UKP_Imitator> ukp_imitator;
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;

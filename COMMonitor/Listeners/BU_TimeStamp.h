@@ -13,7 +13,7 @@ class BU_TimeStamp_Listener : public QObject, public MonitorListenerInterface
 	static const int BU_TIMESTAMP_WORD = 0;
 
 signals:
-	void timeTick(unsigned short newTime, const QDateTime newUTC);
+	void timeTick(int newTime, QDateTime newUTC);
 
 public:
 	static QDateTime WordsToUTC(unsigned short lo/*HMS*/, unsigned short hi /*YMD+Hl*/);

@@ -62,3 +62,17 @@ int MApplication::OCHISTIT_IMIT_AB_impl(int MKO, int ADR)
 	ab_imitator->clear_data();
 	return SUCCESS;
 }
+
+
+int MApplication::IMITACIYA_UKP_impl(int VKL, QString BV)
+{
+	if (VKL == 1)
+		ukp_imitator->turn_on(decode_bv(BV));
+	else
+		ukp_imitator->turn_off(decode_bv(BV));
+	return SUCCESS;
+}
+int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1)
+{
+	return NOT_IMPLEMENTED;
+}
