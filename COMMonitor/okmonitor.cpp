@@ -64,37 +64,37 @@ int OKSnapshot::encodeAddrData(const unsigned char addr, const unsigned char sAd
 	return addrHash;
 }
 
-int CBKDataSnapshot::getOK( const int okId )
-{
-	const OKDesc* descr = OKController().getDescByNom(okId);
-	int msgId = descr->get<4>();
-	int wordId = descr->get<5>();
-
-	if ((msgId == 0) || (wordId == 0))
-		throw OkSnapshotException("ОК не передаётся в массивах ЦБК");
-
-	BuMsgDataPtr pData = getArray(msgId);
-	if (pData->size() == 0)
-		throw OkSnapshotException("Передача массива не была зарегистрирована");
-	if (wordId >= pData->size())
-		throw OkSnapshotException("ОК находится за пределами зарегистрированного массива");
-
-	BuMsgWord rawOkWord = pData->at(wordId);
-
-	OKDATA data = descr->get<3>();
-	std::bitset<16> okMask;
-	for (int i=data.bits.first; i<data.bits.second; ++i)
-	{
-		okMask.set(i);
-	}
-
-	return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
-}
-
-int CBKDataSnapshot::getOKByName(const QString& name)
-{
-	return getOK(OKController().getOKNumber(name));
-}
+//int CBKDataSnapshot::getOK( const int okId )
+//{
+//	const OKDesc* descr = OKController().getDescByNom(okId);
+//	int msgId = descr->get<4>();
+//	int wordId = descr->get<5>();
+//
+//	if ((msgId == 0) || (wordId == 0))
+//		throw OkSnapshotException("ОК не передаётся в массивах ЦБК");
+//
+//	BuMsgDataPtr pData = getArray(msgId);
+//	if (pData->size() == 0)
+//		throw OkSnapshotException("Передача массива не была зарегистрирована");
+//	if (wordId >= pData->size())
+//		throw OkSnapshotException("ОК находится за пределами зарегистрированного массива");
+//
+//	BuMsgWord rawOkWord = pData->at(wordId);
+//
+//	OKDATA data = descr->get<3>();
+//	std::bitset<16> okMask;
+//	for (int i=data.bits.first; i<data.bits.second; ++i)
+//	{
+//		okMask.set(i);
+//	}
+//
+//	return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
+//}
+//
+//int CBKDataSnapshot::getOKByName(const QString& name)
+//{
+//	return getOK(OKController().getOKNumber(name));
+//}
 
 void CBKDataSnapshot::storeRawData(const unsigned int arrayId, const BuDataArray& data)
 {

@@ -27,7 +27,11 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 			new BU_OKCollector_Listener(&okStates)
 		);
 	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-			new BU_MBK04Data_Listener(&cbkStates)
+		new BU_MBK04Data_Listener(&cbkStates)
+		);
+
+	pBU_DataCollector_Listener = std::unique_ptr<BU_DataCollector_Listener>(
+		new BU_DataCollector_Listener()
 		);
 
 	setupListener(pTimeListener.get(), true);
@@ -62,7 +66,8 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
 
-	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))/(referenceFreq.QuadPart);
+	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
+		/(referenceFreq.QuadPart);
 	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс)").arg(newTime).arg(step * 1000.0));
 
 	emit OnboardTimeTick(newTime, QVariant(newUTCTime));
@@ -75,7 +80,7 @@ void Mko_Monitor::run()
 	//T << "start" << std::endl;
 	Counter counter;
 	counter.start("мс");
-    while(!ended)
+	while(!ended)
 	{
 		try
 		{
@@ -150,6 +155,12 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			catch (const TpoDataException& e)
 			{
 				emit TpoDataError(e.what());
+			}
+			catch (const std::exception& other)
+			{
+				emit toLogList(QVariantList() 
+					<< "МОНИТОР МКО: исключение при обработке сообщений"
+					<< other.what());
 			}
 		}
 		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
