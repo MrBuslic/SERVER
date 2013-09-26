@@ -195,7 +195,7 @@ double MonAppl::getTBV()
 	return mko_monitor.onboardTimeStamp();
 }
 
-QVariant MonAppl::getUTC()
+QDateTime MonAppl::getUTC()
 {
 	QDateTime tmp;
 	mko_monitor.onboardTimeStamp(&tmp);
