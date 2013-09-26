@@ -108,10 +108,6 @@ public:
 
 	XChgListener::XChgState getXChgState(int id);
 
-public slots:
-	void onTimeTick(int newTime, QDateTime newUTC);
-	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
-
 private:
 	int latestXChgId;
 	int allocXChgId();
@@ -132,7 +128,7 @@ private:
 	std::unique_ptr<BU_TimeStamp_Listener> pTimeListener;
 	std::unique_ptr<BU_OKCollector_Listener> pOKMonitorListener;
 	std::unique_ptr<BU_MBK04Data_Listener> pMBK04Data_Listener;
-	std::unique_ptr<BU_DataCollector_Listener> pBU_DataCollector_Listener;
+	std::unique_ptr<BU_MkoData_Listener> pBU_DataCollector_Listener;
 
 	void setupListener(ListenerPtr pListener, bool activeFlag);
 	///Признак окончания ожидания регистрации сообщения
@@ -149,8 +145,9 @@ private:
 	int alive_cycles;
 	static int clients;
 
-	OkStorage okStates;
-	CbkDataStorage cbkStates;
+	BU_Data::OkStorage okStates;
+	BU_Data::MkoStateStorage sourceStates;
+	BU_Data::MkoStateStorage mbk04States;
 
 	bool onboardTimeTicking;
 	int latestOnboardTick;
@@ -171,9 +168,13 @@ signals:
 	void checkAliveSignal();
 	void KSFound(int KS, QVariantList data);
 	void OnboardTimeTick(int tickId, QVariant utcTime);
+
 public slots:
+	void onTimeTick(int newTime, QDateTime newUTC);
+	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
+	void getOnboardTimeStamp(double& time);
 };
 
 SINGLETON_DEF(Mko_Monitor);
