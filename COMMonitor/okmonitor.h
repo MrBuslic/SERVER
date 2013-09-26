@@ -12,21 +12,12 @@ public:
 	OkSnapshotException(const char* descr) : std::exception(descr) {};
 };
 
-class StateSnapshotInterface
+class StateSnapshotBase
 {
 public:
 	typedef double onboardTimeType;
-
-	virtual onboardTimeType getTime() = 0;
-	virtual int getOK(const int okId) = 0;
-	virtual int getOKByName(const QString& name) = 0;
-};
-
-class StateSnapshotBase : public StateSnapshotInterface
-{
-public:
 	StateSnapshotBase(onboardTimeType _tstamp) : onboardTime(_tstamp) {};
-	onboardTimeType getTime() override { return onboardTime; };
+	onboardTimeType getTime() { return onboardTime; };
 protected:
 	onboardTimeType onboardTime;
 };
@@ -41,8 +32,8 @@ public:
 
 	OKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
 
-	int getOK(const int okId) override;
-	int getOKByName(const QString& name) override;
+	int getOK(const int okId);
+	int getOKByName(const QString& name);
 
 	void storeRawData(const unsigned char addr, const unsigned char sAddr,
 		const unsigned char wordNum, const BuMsgWord value);
@@ -64,9 +55,6 @@ public:
 	typedef std::vector<BuMsgWord> BuDataArray;
 
 	CBKDataSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
-
-	int getOK(const int okId) override;
-	int getOKByName(const QString& name) override;
 
 	void storeRawData(const unsigned int arrayId, const BuDataArray& data);
 private:

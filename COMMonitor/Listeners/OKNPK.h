@@ -1,8 +1,7 @@
 #ifndef OKNPKLISTENERS_HPP
 #define OKNPKLISTENERS_HPP
 
-#include "MonitorListener.h"
-#include "CBKNPKListener.h"
+#include "CBKNPK.h"
 
 class OKNPKVerifyer : public NPKVerifyer
 {

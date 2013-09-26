@@ -14,12 +14,13 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
 #include "okmonitor.h"
-#include "Listeners/MonitorListener.h"
-#include "Listeners/OKNPKListener.h"
-#include "Listeners/OKListener.h"
-#include "Listeners/TimeListener.h"
-#include "Listeners/MCANPKListener.h"
-#include "Listeners/XChgListener.h"
+#include "Listeners/OKNPK.h"
+#include "Listeners/MCANPK.h"
+#include "Listeners/XChg.h"
+#include "Listeners/BU_TimeStamp.h"
+#include "Listeners/BU_OKCollector.h"
+#include "Listeners/BU_MBK04Data.h"
+#include "Listeners/BU_DataCollector.h"
 
 /**
 *	\class Mko_Monitor
@@ -125,12 +126,13 @@ private:
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
 	std::unique_ptr<OKNPKVerifyer> pOKNPKVerifyer;
-	std::unique_ptr<TimeListener> pTimeListener;
 
 	std::unique_ptr<MCANPKListener> pMCANPKListener;
 
-	std::unique_ptr<OKMonitorListener> pOKMonitorListener;
-	std::unique_ptr<MBK04_OKMonitorListener> pMBK04_OKMonitorListener;
+	std::unique_ptr<BU_TimeStamp_Listener> pTimeListener;
+	std::unique_ptr<BU_OKCollector_Listener> pOKMonitorListener;
+	std::unique_ptr<BU_MBK04Data_Listener> pMBK04Data_Listener;
+	std::unique_ptr<BU_DataCollector_Listener> pBU_DataCollector_Listener;
 
 	void setupListener(ListenerPtr pListener, bool activeFlag);
 	///ѕризнак окончани€ ожидани€ регистрации сообщени€

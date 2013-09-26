@@ -1,10 +1,43 @@
-#ifndef AB_IMIT
-#define AB_IMIT
+#ifndef UKP_IMIT
+#define UKP_IMIT
 
 #include <QObject>
 #include <QThread>
 #include "omnibus.h"
+#include "common.h"
 #include "OMNIBUSModuleDevice.h"
+
+enum UKP_SUBADRESSES
+{
+	STATE_SUBADR = 2,
+	INF_SUBADR = 3,
+	TMCI_SUBADR = 5,
+	TM_SUBADR = 6,
+	MIRPK_SUBADR = 7,
+
+	TIME_SUBADR = 11,
+	NAV_SUBADR = 8,
+	ORIENT_SUBADR = 9,
+	KORRMCA_SUBADR = 14,
+	MCI_SUBADR = 13,
+	UPR_SUBADR = 12
+};
+
+enum UKP_SIZES
+{
+	STATE_SIZE = 31,
+	INF_SIZE = 252,
+	TMCI_SIZE = 640,
+	TM_SIZE = 14,
+	MIRPK_SIZE = 27,
+
+	TIME_SIZE = 5,
+	NAV_SIZE = 17,
+	ORIENT_SIZE = 32,
+	KORRMCA_SIZE = 32,
+	MCI_SIZE = 32,
+	UPR_SIZE = 3
+};
 
 
 /**
@@ -20,9 +53,9 @@ public:
 	*/
 	UKP_Imitator();
 	///Включение имитатора
-	void turn_on();
+	void turn_on(int _bv);
 	///Отключение имитатора
-	void turn_off();
+	void turn_off(int _bv);
 	/**
 	*	\brief Установка данных
 	*	\param _imit_data - маска ошибок
@@ -30,24 +63,52 @@ public:
 	void add_data(int subadr, int BV, QVariantList _data);
 	///Очистка данных
 	void clear_data();
-	typedef QMap<int, boost::shared_array<unsigned short> > ARRAY_DATA;
+	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
+	{
+		omni_handler = _omni_handler;
+	}
+	void setMonitor(commonLib::MonAppl* _monitor)
+	{
+		monitor = _monitor;
+	}
+
+	typedef boost::shared_array<unsigned short> SHORT_ARRAY;
+	class UKP_FRAME
+	{
+	public:
+		UKP_FRAME(int _size);
+		bool new_array;
+		SHORT_ARRAY array_data;
+		static SHORT_ARRAY form_array(int _size);
+		static unsigned short eval_crc(SHORT_ARRAY _array, int _size);
+	};
+	typedef QMap<int, UKP_FRAME> ARRAY_DATA;
 	typedef QMap<int, ARRAY_DATA> UKP_DATA;
+	ARRAY_DATA form_arrays();
+	SHORT_ARRAY decode_utc(QDateTime _utc);
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
+	commonLib::MonAppl* monitor;
 	UKP_DATA imit_data;
 	bool on;
 	QTimer bku_timer;
 	int cur_BV;
+	int start_BV;
+	int stop_BV;
 	QDateTime cur_UTC;
-	ARRAY_DATA form_arrays();
 	OMNI_Abonent* ab;
 	int state_KK;
 	int inf_KK;
 	int tmci_KK;
 	int tm_KK;
-	int korrBKU_KK;
-
+	int mirpk_KK;
+	SHORT_ARRAY last_inf;
+	SHORT_ARRAY last_tmci;
+	SHORT_ARRAY last_mirpk;
+	SHORT_ARRAY last_tm;
+	SHORT_ARRAY last_state;
+	SHORT_ARRAY utc_arr;
 	int time_KK;
 	int nav_KK;
 	int orient_KK;
@@ -57,6 +118,7 @@ private:
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QVariant UTC);
+	void KSFound(int, QVariantList);
 };
 
 #endif UKP_IMIT

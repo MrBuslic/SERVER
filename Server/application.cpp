@@ -129,6 +129,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		bu_imitator = boost::shared_ptr<BU_Imitator>(new BU_Imitator);
 		bu_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
+		ukp_imitator = boost::shared_ptr<UKP_Imitator>(new UKP_Imitator);
+		ukp_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+
 		tmp_omni_bu->setInterrupter(&getModuleReference<FOIModule>());
 		tmp_omni_bu->setDevice(*getModuleReference<OMNIBUSModule>());
 
@@ -353,6 +356,9 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(omni.get_Monitor(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
 			getModuleReference<OMNIBUSModuleBU>().setMonitor(omni.get_Monitor());
 			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, QVariantList)), &getModuleReference<OMNIBUSModuleBU>(), SLOT(KSFound(int, QVariantList)), Qt::DirectConnection);
+			ukp_imitator->setMonitor(omni.get_Monitor());
+			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, QVariantList)), Qt::DirectConnection);
+			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QVariant)), ukp_imitator.get(), SLOT(BV_Slot(int, QVariant)), Qt::DirectConnection);
 		}
 		return true;
 #endif

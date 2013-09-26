@@ -57,9 +57,8 @@ bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short*
 
 bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned short* words)
 {
-	if((word_count % max_send_words) != 0)
-		throw OMNI_AB_Error((boost::format("Попытка отправки в пакетном режиме %i слов (не кратно 32)") % word_count).str().c_str(), -1);
-
+	int tail_words = word_count % max_send_words;
+	
 	int msg_count = word_count / max_send_words;
 	unsigned short* tmp_words = new unsigned short[max_send_words];
 	LISTADDR newEntry = BTI1553_RTCreateList(LISTCRT1553_FIFO | LISTCRT1553_WRITE, 
@@ -82,6 +81,17 @@ bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned
 		if (tmp_count != max_send_words)
 			throw OMNI_AB_Error((boost::format("Удалось записать только %i слов (должно быть %i)") % tmp_count % max_send_words).str().c_str(), -1);
 	}
+	if (tail_words != 0)
+	{
+		std::copy(words+msg_count*max_send_words, words+msg_count*max_send_words+tail_words, tmp_words);
+	
+		int tmp_count = BTI1553_ListDataWr(tmp_words, tail_words, newEntry, cur_core);
+		if (tmp_count == 0)
+			throw OMNI_AB_Error("Не удалось осуществить запись", -1);
+		if (tmp_count != max_send_words)
+			throw OMNI_AB_Error((boost::format("Удалось записать только %i слов (должно быть %i)") % tmp_count % tail_words).str().c_str(), -1);
+	}
+
 	return true;
 }
 
