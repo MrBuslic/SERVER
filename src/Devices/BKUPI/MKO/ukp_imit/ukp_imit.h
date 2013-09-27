@@ -91,7 +91,7 @@ private:
 	OMNIBUSModuleDevice* omni_handler;
 	commonLib::MonAppl* monitor;
 	UKP_DATA imit_data;
-	bool on;
+	bool ab_on;
 	QTimer bku_timer;
 	int cur_BV;
 	int start_BV;
@@ -115,6 +115,13 @@ private:
 	int korrMCA_KK;
 	int mci_KK;
 	int upr_KK;
+	int time_KS;
+	int nav_KS;
+	int orient_KS;
+	int korrMCA_KS;
+	int mci_KS;
+	int upr_KS;
+
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QVariant UTC);

@@ -210,6 +210,23 @@ void MApplication::init_pp()
 	bau_chans.insert("ВПБАУ2", QList<int>() << 145);
 	bau_chans.insert("ВПБАУ3", QList<int>() << 146);
 	bau_chans.insert("ОБЩ", QList<int>() << 147);
+
+	ukp_map.insert("ИМ", INF_SUBADR);
+	ukp_map.insert("ТМ", TM_SUBADR);
+	ukp_map.insert("ТМЦИ", TMCI_SUBADR);
+	ukp_map.insert("МИРПК", MIRPK_SUBADR);
+}
+
+QList<int> MApplication::make_rek_mid_pyro(int i_1, QList<int>& source)
+{
+	QList<int> tmp;
+	for (int i = i_1; i < source.count(); i++)
+		tmp << source[i];
+	i_1++;
+	if (i_1 != source.count())
+		tmp << make_rek_mid_pyro(i_1, source);
+
+	return tmp;
 }
 
 void MApplication::initial_state_test()

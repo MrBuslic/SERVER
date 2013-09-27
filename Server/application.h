@@ -1021,7 +1021,7 @@ private:
 	typedef std::map<QString/*имя счетчика*/, QString/*имя свойства*/ > NARABOTKI;
 	COUNTER_MAP m_counters;
 	static NARABOTKI narabs;
-
+	QList<int> make_rek_mid_pyro(int i_1, QList<int>& source);
 	boost::shared_ptr<NPK_Power_Thread> npk_power_thread;
 
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
@@ -1075,6 +1075,7 @@ private:
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
 	boost::shared_ptr<BU_Imitator> bu_imitator;
 	boost::shared_ptr<UKP_Imitator> ukp_imitator;
+	QMap<QString, int> ukp_map;
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;

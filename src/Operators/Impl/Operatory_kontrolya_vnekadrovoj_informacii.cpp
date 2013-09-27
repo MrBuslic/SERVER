@@ -2466,7 +2466,7 @@ int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1)
 		(*vvk_handler)->switch_chan_on(EI, chanNum);
 		double tmp = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2 Ом").arg(chanNum).arg(tmp));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(chanNum).arg(tm_chans["ОБЩ"].at(0)).arg(tmp));
 		if ( (tmp > 500) != (chanState == 0) )
 		{
 			res  = false;
@@ -2501,13 +2501,13 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 	(*is4_handler)->prepare_for_r(8/*100 МОм*/);
 	(*vvk_handler)->config_r();
 	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
-	for (int i =0; i<tmp_list.count(); i++)
+	for (int i =0; i<tmp_list.count(); i+=2)
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
 		double tmp = (*is4_handler)->get_value();
 		SIZ_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
+		toLog(QString("канал %1 канал 110 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SIZ*1000))
 		{
 			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2 Ом)").arg(tmp_list.at(i)).arg(tmp));
@@ -2520,6 +2520,32 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 
 	Sleep(100);
 
+	QList<int> tmp_list_med = make_rek_mid_pyro(0, tmp_list);
+
+	
+	(*is4_handler)->prepare_for_r(3, 2);
+	(*vvk_handler)->config_r();
+
+	for (int i =0; i<tmp_list.count(); i+=2)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		double tmp = (*is4_handler)->get_value();
+		SPP_VYX << tmp;
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		{
+			toProtocol(QString("Сопротивление разобщеных линий меньше нормы (канал %1  канал %2 %3 Ом)").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
+			res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
+	}
+	(*is4_handler)->stop_process();
+
+
+
 	(*is4_handler)->prepare_for_r();
 	(*vvk_handler)->config_r();
 
@@ -2530,7 +2556,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		double tmp = (*is4_handler)->get_value();
 		SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
 		if ((tmp < 0) || (tmp > 10000))
 		{
 			toProtocol(QString("%1: Нить ПП оборвана (канал %2)").arg(PP1.at(i/2).toString()).arg(tmp_list.at(i)));
@@ -2637,7 +2663,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 		double tmp = (*is4_handler)->get_value();
 		NAPR_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2 В").arg(probes.at(i)).arg(tmp));
+		toLog(QString("канал %1 канал 140 %2 В").arg(probes.at(i)).arg(tmp));
 		if ((tmp < -NAPR_VERX )&&( tmp > NAPR_VERX))
 		{
 			toProtocol(QString("Напряжение не норма (канал %1 %2 В)").arg(probes.at(i)).arg(tmp));
@@ -2658,7 +2684,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 		double tmp = (*is4_handler)->get_value();
 		SOPR_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2 Ом").arg(probes.at(i)).arg(tmp));
+		toLog(QString("канал %1 канал 140 %2 Ом").arg(probes.at(i)).arg(tmp));
 		if ((tmp < 800 )||( tmp > 1200))
 		{
 			toProtocol(QString("Сопротивление не норма (канал %1 %2 Ом)").arg(probes.at(i)).arg(tmp));
