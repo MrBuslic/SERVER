@@ -7,13 +7,14 @@
 class BU_OKCollector_Listener : public MonitorListenerInterface
 {
 public:
-	BU_OKCollector_Listener(OkStorage::Ptr _ptr) : okData(_ptr)
+	explicit BU_OKCollector_Listener(BU_Data::OkStorage::Ptr _ptr) : okData(_ptr)
 	{ }
 
 	void Commit(const OMNI_msg& mko_msg) override;
-	void newBlock(StateSnapshotBase::onboardTimeType timestamp);
+	void newBlock(BU_Data::StateSnapshotBase::onboardTimeType timestamp);
 private:
-	OkStorage::Ptr okData;
+	BU_Data::OkStorage::Ptr okData;
+	double GetTime();
 };
 
 #endif

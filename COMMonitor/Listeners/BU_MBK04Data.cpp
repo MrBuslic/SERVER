@@ -1,9 +1,7 @@
 #include "BU_MBK04Data.h"
 
-/*
-Àëãîðèòì îáìåíà ÖÁÊ ñ ÌÁÊ04:
-	???
-*/
+using namespace BU_Data;
+
 void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 {
 	if (mko_msg.addr != MBK04_Addr)
@@ -43,12 +41,18 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 	}
 }
 
-void BU_MBK04Data_Listener::newBlock(StateSnapshotBase::onboardTimeType timestamp)
-{
-	cbkData->Add(timestamp);
-}
-
 void BU_MBK04Data_Listener::ProcessDataBlock()
 {
 	// use TxData
+	int rawCurrentBlockType = TxData.at(0).toUInt(); // UNCONFIRMED
+
+	double currTime;
+	emit getTime(currTime);
+	
+	// FIXME: DIRTY
+	DataArrayId currentBlockType = static_cast<DataArrayId>(rawCurrentBlockType);
+	auto snapshotStorage = (*cbkData)[currentBlockType];
+	
+	auto newState = snapshotStorage->Add(currTime);
+	newState->setData(currentBlockType, TxData);
 }

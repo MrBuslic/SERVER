@@ -1,5 +1,7 @@
 #include "BU_OKCollector.h"
 
+using namespace BU_Data;
+
 void BU_OKCollector_Listener::Commit(const OMNI_msg& mko_msg)
 {
 	auto snapshot = okData->Current();

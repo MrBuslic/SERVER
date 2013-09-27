@@ -4,15 +4,18 @@
 #include "BaseListener.h"
 #include "../OKMonitor.h"
 
-class BU_MBK04Data_Listener : public MonitorListenerInterface
+class BU_MBK04Data_Listener : public QObject, public MonitorListenerInterface
 {
+	Q_OBJECT
 public:
-	BU_MBK04Data_Listener(CbkDataStorage::Ptr _ptr)
+	explicit BU_MBK04Data_Listener(BU_Data::MkoStateStorage* _ptr)
 		: cbkData(_ptr), LatestTx(ADDR_NONE)
 	{ }
 
 	void Commit(const OMNI_msg& mko_msg) override;
-	void newBlock(StateSnapshotBase::onboardTimeType timestamp);
+
+signals:
+	void getTime(double& time);
 
 private:
 	static const int MBK04_Addr = 4;
@@ -31,7 +34,7 @@ private:
 	};
 
 	void ProcessDataBlock();
-	CbkDataStorage::Ptr cbkData;
+	BU_Data::MkoStateStorage* cbkData;
 	SubAddr LatestTx;
 	QVariantList TxData;
 };

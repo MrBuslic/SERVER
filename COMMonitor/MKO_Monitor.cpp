@@ -26,17 +26,26 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pOKMonitorListener = std::unique_ptr<BU_OKCollector_Listener>(
 			new BU_OKCollector_Listener(&okStates)
 		);
+
 	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-		new BU_MBK04Data_Listener(&cbkStates)
+		new BU_MBK04Data_Listener(&mbk04States)
 		);
 
-	pBU_DataCollector_Listener = std::unique_ptr<BU_DataCollector_Listener>(
-		new BU_DataCollector_Listener()
+	pBU_DataCollector_Listener = std::unique_ptr<BU_MkoData_Listener>(
+		new BU_MkoData_Listener(&sourceStates)
 		);
 
 	setupListener(pTimeListener.get(), true);
 	connect(pTimeListener.get(), SIGNAL(timeTick(int, QDateTime)),
 		this, SLOT(onTimeTick(int, QDateTime)));
+
+	setupListener(pMBK04Data_Listener.get(), true);
+	connect(pMBK04Data_Listener.get(), SIGNAL(getTime(double&)),
+		this, SLOT(getOnboardTimeStamp(double&)));
+
+	setupListener(pBU_DataCollector_Listener.get(), true);
+	connect(pBU_DataCollector_Listener.get(), SIGNAL(getTime(double&)),
+		this, SLOT(getOnboardTimeStamp(double&)));
 
 	QueryPerformanceFrequency(&referenceFreq);
 }
@@ -44,8 +53,10 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 Mko_Monitor::~Mko_Monitor()
 {
 	setupListener(pTimeListener.get(), false);
-	//disconnect(this, SIGNAL(OnboardTimeTick(int, QDateTime)));
-	disconnect(this, SLOT(onTimeTick(int, QDateTime)));
+	setupListener(pMBK04Data_Listener.get(), false);
+	setupListener(pBU_DataCollector_Listener.get(), false);
+
+	disconnect(this);
 
 	end_thread();
 	omnibus->removeMonitor(CHANNEL_1);
@@ -367,6 +378,8 @@ void Mko_Monitor::onExchangeCompleted( XChgListener* listener, XChgListener::XCh
 	listener->deleteLater();
 }
 
+
+
 int Mko_Monitor::allocXChgId()
 {
 	return latestXChgId++;
@@ -383,5 +396,10 @@ XChgListener::XChgState Mko_Monitor::getXChgState( int id )
 		return it2->second->getCurrentState();
 
 	return XChgListener::XS_Invalid;
+}
+
+void Mko_Monitor::getOnboardTimeStamp( double& time )
+{
+	time = onboardTimeStamp();
 }
 
