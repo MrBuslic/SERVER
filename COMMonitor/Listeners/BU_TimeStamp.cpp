@@ -1,6 +1,6 @@
-#include "TimeListener.h"
+#include "BU_TimeStamp.h"
 
-void TimeListener::Commit(const OMNI_msg& mko_msg) 
+void BU_TimeStamp_Listener::Commit(const OMNI_msg& mko_msg) 
 {
 	if ((mko_msg.addr == BU_TIMESTAMP_ADDR) && 
 		(mko_msg.saddr == BU_TIMESTAMP_SADDR))
@@ -10,7 +10,7 @@ void TimeListener::Commit(const OMNI_msg& mko_msg)
 	}
 }
 
-QDateTime TimeListener::WordsToUTC( unsigned short lo, unsigned short hi )
+QDateTime BU_TimeStamp_Listener::WordsToUTC( unsigned short lo, unsigned short hi )
 {
 /*
   F E D C B A 9 8 7 6 5 4 3 2 1 0

@@ -1,10 +1,10 @@
 #ifndef TIMELISTENER_HPP
 #define TIMELISTENER_HPP
 
-#include "MonitorListener.h"
+#include "BaseListener.h"
 #include <QDateTime>
 
-class TimeListener : public QObject, public MonitorListenerInterface
+class BU_TimeStamp_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
 

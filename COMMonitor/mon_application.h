@@ -31,7 +31,7 @@ class MonAppl : public QObject
 	Q_CLASSINFO("RegisterObject", "yes")
 
 	Q_PROPERTY(double TBV READ getTBV);
-	Q_PROPERTY(QVariant UTC READ getUTC);
+	Q_PROPERTY(QDateTime UTC READ getUTC);
 
 public:
 	///Конструктор класса MonAppl
@@ -80,7 +80,7 @@ public slots:
 	void onboardTimeUTC(QVariant& utcTime); // QDateTime
 
 	double getTBV();
-	QVariant getUTC();
+	QDateTime getUTC();
 
 	/**
 	*	\brief Установка признака ожидания сообщения

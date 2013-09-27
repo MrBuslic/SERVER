@@ -736,6 +736,7 @@ public slots:
 	int KONTROL_SHI(int N, int NOMER);
 	int KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, int TAKT3, int DANNYE);
 	int POKAZAT_KADR(int N, int ST, int B);
+	int PRINYAT_VCH_MPR(int N);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
@@ -820,8 +821,8 @@ public slots:
 	int VK_STIR(QString NOM_KOM);
 	int VK_STIR_VSE();
 	int KONTROL_MCHI(QString BV, QVariantList NOM_KT1_FAJL1);
-	int KONTROL_MASSIVA_VCH(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
-	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
 
 #ifdef SECOND_SERVER
 	public slots:

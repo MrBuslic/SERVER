@@ -1,5 +1,177 @@
 #include "Application.h"
 
-int MApplication::KONTROL_MCHI_impl(QString BV, QVariantList NOM_KT1_FAJL1){return NOT_IMPLEMENTED;}
-int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1){return NOT_IMPLEMENTED;}
-int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1){return NOT_IMPLEMENTED;}
+//class ProcessMCHI
+//{
+//public:
+//	ProcessMCHI(){};
+//private:
+//	QString compareMCHI(QVariantList et_list)
+//	{
+//		QString ret_str = "";
+//
+//		QMap<QString, double> file_data;
+//
+//		for(QVariantList::iterator itr(et_list.begin()), end(et_list.end()); itr != end; ++itr)
+//		{
+//			QVariantList et_one_val = itr->toList();
+//			if(et_one_val.count() < 3)
+//			{
+//				ret_str+= QString("Ошибка во входных данных: элемент №%1 массива эталонов неправильной длинны %2 вместо 3").arg(std::distance(et_list.begin(), itr)).arg(et_one_val.count());
+//				continue;
+//			}
+//			int et_ind = et_one_val[0].toInt();
+//			double et = et_one_val[1].toDouble();
+//			double et_err = et_one_val[2].toDouble();
+//
+//			if((et_ind < 0) && (et_ind >= desc_word_list.count()))
+//			{
+//				ret_str+= QString("Ошибка: нет описания параметра №1").arg(et_ind);
+//				continue;
+//			}
+//			boost::tuple<WORD, WORD, WORD, WORD, QString, double> desc_data = desc_word_list[et_ind];
+//			
+//			QString param_name = desc_data.get<4>();
+//			WORD sd_num = desc_data.get<0>(), sd_count = desc_data.get<1>();
+//				
+//			if(sd_count)
+//			{
+//				unsigned long long tmp = 0;
+//
+//				if(cbk_data.count() >= (sd_num + sd_count))
+//					ret_str += QString("Ошибка число слов параметра %1 вышло за границу массива слов информации ЦБК(кол-во. слов %1, последний индекс параметра %2")
+//										.arg(param_name).arg(cbk_data.count()).arg(sd_num + sd_count);
+//				else
+//					for(int i = 0; i < sd_count; ++i)
+//						tmp = (tmp | cbk_data[sd_num + i]) << 16;
+//
+//				double err = desc_data.get<5>();
+//				if(err)
+//				{
+//					double cbk_val = double(tmp);
+//					if(((cbk_val - err) <= et) && (et >= (cbk_val + err)))
+//						ret_str += QString("Ошибка значение параметра %1 вышло за допуск: действ. знач. %2; эталон %3; погрешность %4")
+//										.arg(param_name).arg(cbk_val, 0, 'E', 3).arg(et, 0, 'E', 3).arg(err, 0, 'E', 3);
+//				}
+//				else
+//				{
+//					unsigned long long et_ull = unsigned long long(et);
+//					if(tmp != et_ull)
+//						ret_str += QString("Ошибка значение параметра %1 вышло за допуск: действ. знач. 0x%2; эталон 0x%3").arg(param_name).arg(tmp, 0, 16).arg(et_ull, 0, 16);
+//				}
+//			}
+//			else
+//			{
+//				WORD bit_num = desc_data.get<2>(), bit_count = desc_data.get<3>();
+//
+//				WORD cbk_word = cbk_data[sd_num], max_val = bit_num + bit_count;
+//				if(max_val > 16)
+//					ret_str += QString("Ошибка: параметр %1 - выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(param_name).arg(bit_num).arg(bit_count);
+//				else
+//				{
+//					cbk_word = cbk_word <<  (16 - max_val);
+//					cbk_word = cbk_word >> (16 - max_val + bit_num);
+//						
+//					if(cbk_word != et)
+//						ret_str += QString("Ошибка значение параметра %1 вышло за допуск: действ. знач. 0x%2; эталон 0x%3").arg(param_name).arg(cbk_word, 0, 16).arg(et);
+//				}
+//			}
+//		}
+//	}
+//	/*QString compareMCHI(QString f_name, QString checkpoint)
+//	{
+//		QString ret_str = "";
+//
+//		QMap<QString, double> file_data;
+//
+//		for(QMap<QString, double>::const_iterator itr(file_data.begin()), end(file_data.end()); itr != end; ++itr)
+//		{
+//			QString param_name = itr.key();
+//			if(desc_word_map.contains(param_name))
+//			{
+//				QPair<int, double> param_desc = desc_word_map[param_name];
+//
+//				WORD sd_num = WORD(param_desc.first & 0xfff0) >> 4;
+//				WORD sd_count = param_desc.first & 0xf;
+//
+//				
+//				if(sd_count)
+//				{
+//					unsigned long long tmp = 0;
+//
+//					if(cbk_data.count() >= (sd_num + sd_count))
+//						ret_str += QString("Ошибка число слов параметра %1 вышло за границу массива слов информации ЦБК(кол-во. слов %1, последний индекс параметра %2")
+//											.arg(param_name).arg(cbk_data.count()).arg(sd_num + sd_count);
+//					else
+//						for(int i = 0; i < sd_count; ++i)
+//							tmp = (tmp | cbk_data[sd_num + i]) << 16;
+//
+//					double err = param_desc.second;
+//					if(err)
+//					{
+//						double cbk_val = double(tmp), et = itr.value();
+//						if(((cbk_val - err) <= et) && (et >= (cbk_val + err)))
+//							ret_str += QString("Ошибка значение параметра %1 вышло за допуск: действ. знач. %2; эталон %3; погрешность %4")
+//											.arg(param_name).arg(cbk_val, 0, 'E', 3).arg(et, 0, 'E', 3).arg(err, 0, 'E', 3);
+//					}
+//					else
+//					{
+//						unsigned long long et = unsigned long long(itr.value());
+//						if(tmp != et)
+//							ret_str += QString("Ошибка значение параметра %1 вышло за допуск: действ. знач. 0x%2; эталон 0x%3").arg(param_name).arg(tmp, 0, 16).arg(et, 0, 16);
+//					}
+//				}
+//				else
+//				{
+//					WORD word = WORD(param_desc.first >> 16);
+//					WORD bit_num = word & 0xf, bit_count = WORD(word & 0xfff0) >> 4;
+//
+//					WORD cbk_word = cbk_data[sd_num], max_val = bit_num + bit_count;
+//					if(max_val > 16)
+//						ret_str += QString("Ошибка: параметр %1 - выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(param_name).arg(bit_num).arg(bit_count);
+//					else
+//					{
+//						cbk_word = cbk_word <<  (16 - max_val);
+//						cbk_word = cbk_word >> (16 - max_val + bit_num);
+//						
+//						WORD et = WORD(itr.value());
+//
+//						if(cbk_word != et)
+//							ret_str += QString("Ошибка значение параметра %1 вышло за допуск: действ. знач. 0x%2; эталон 0x%3").arg(param_name).arg(cbk_word, 0, 16).arg(et, 0, 16);
+//					}
+//				}
+//			}
+//			else
+//				ret_str += QString("Ошибка неизвестный параметр %1.").arg(param_name);
+//		}
+//
+//	}*/
+//	QVector<WORD> cbk_data;
+//	///количество слов, номер слова, номер бита в слове, количество занимаемых бит, название, допуск
+//	QList<boost::tuple<WORD, WORD, WORD, WORD, QString, double> > desc_word_list;
+//};
+
+
+
+int MApplication::KONTROL_MCHI_impl(QString BV, QVariantList NOM_KT1_FAJL1)
+{
+
+	/*
+		std::map<название параметра, QPair<индекс слова, допуск> >
+		индекс слова: 16-19 биты - номер бита в слове, 20 - 23 биты - количество занимаемых бит в слове
+	*/
+	std::map<std::string, QPair<int, float> > desc_word_num_map;
+
+	
+
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
+{
+	return NOT_IMPLEMENTED;
+}

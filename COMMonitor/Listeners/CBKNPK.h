@@ -2,7 +2,7 @@
 #define CBKNPKLISTENER_HPP
 
 #include "CrcUnit.h"
-#include "MonitorListener.h"
+#include "BaseListener.h"
 #include <QVector>
 
 class TpoDataException : public std::exception

@@ -9,26 +9,29 @@ set(SOURCES main.cpp
 						MKO_Monitor.cpp
 						okmonitor.cpp
 						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp
-						Listeners/CBKNPKListener.cpp
-						Listeners/MonitorListener.cpp
-						Listeners/OKListener.cpp
-						Listeners/OKNPKListener.cpp
-						Listeners/TimeListener.cpp
-						Listeners/MCANPKListener.cpp
-						Listeners/XChgListener.cpp
+						Listeners/CBKNPK.cpp
+						Listeners/OKNPK.cpp
+						Listeners/XChg.cpp
+						Listeners/MCANPK.cpp
+						Listeners/BU_OKCollector.cpp
+						Listeners/BU_TimeStamp.cpp
+						Listeners/BU_MBK04Data.cpp
+						Listeners/BU_DataCollector.cpp
 						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
 						okmonitor.h
 						../src/Devices/BKUPI/MKO/OKs/OKReader.h
 						../crashlib/Trace.h
-						Listeners/CBKNPKListener.h
-						Listeners/MonitorListener.h
-						Listeners/OKListener.h
-						Listeners/OKNPKListener.h
-						Listeners/TimeListener.h
-						Listeners/MCANPKListener.h
-						Listeners/XChgListener.h
+						Listeners/BaseListener.h
+						Listeners/CBKNPK.h
+						Listeners/OKNPK.h
+						Listeners/XChg.h
+						Listeners/MCANPK.h
+						Listeners/BU_OKCollector.h
+						Listeners/BU_TimeStamp.h
+						Listeners/BU_MBK04Data.h
+						Listeners/BU_DataCollector.h
 						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)

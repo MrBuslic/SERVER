@@ -1,6 +1,6 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
-#include "Listeners/OKNPKListener.h"
+#include "Listeners/OKNPK.h"
 //#include "../crashlib/Trace.h"
 
 int Mko_Monitor::clients = 0;
@@ -16,23 +16,36 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	//signal_timer.start(200);
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
-	pTimeListener = std::unique_ptr<TimeListener>(new TimeListener());
+	pTimeListener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 
 	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
 
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
-	pOKMonitorListener = std::unique_ptr<OKMonitorListener>(
-			new OKMonitorListener(&okStates)
+	pOKMonitorListener = std::unique_ptr<BU_OKCollector_Listener>(
+			new BU_OKCollector_Listener(&okStates)
 		);
-	pMBK04_OKMonitorListener = std::unique_ptr<MBK04_OKMonitorListener>(
-			new MBK04_OKMonitorListener(&cbkStates)
+
+	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
+		new BU_MBK04Data_Listener(&mbk04States)
+		);
+
+	pBU_DataCollector_Listener = std::unique_ptr<BU_MkoData_Listener>(
+		new BU_MkoData_Listener(&sourceStates)
 		);
 
 	setupListener(pTimeListener.get(), true);
 	connect(pTimeListener.get(), SIGNAL(timeTick(int, QDateTime)),
 		this, SLOT(onTimeTick(int, QDateTime)));
+
+	setupListener(pMBK04Data_Listener.get(), true);
+	connect(pMBK04Data_Listener.get(), SIGNAL(getTime(double&)),
+		this, SLOT(getOnboardTimeStamp(double&)));
+
+	setupListener(pBU_DataCollector_Listener.get(), true);
+	connect(pBU_DataCollector_Listener.get(), SIGNAL(getTime(double&)),
+		this, SLOT(getOnboardTimeStamp(double&)));
 
 	QueryPerformanceFrequency(&referenceFreq);
 }
@@ -40,8 +53,10 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 Mko_Monitor::~Mko_Monitor()
 {
 	setupListener(pTimeListener.get(), false);
-	//disconnect(this, SIGNAL(OnboardTimeTick(int, QDateTime)));
-	disconnect(this, SLOT(onTimeTick(int, QDateTime)));
+	setupListener(pMBK04Data_Listener.get(), false);
+	setupListener(pBU_DataCollector_Listener.get(), false);
+
+	disconnect(this);
 
 	end_thread();
 	omnibus->removeMonitor(CHANNEL_1);
@@ -62,7 +77,8 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
 
-	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))/(referenceFreq.QuadPart);
+	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
+		/(referenceFreq.QuadPart);
 	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс)").arg(newTime).arg(step * 1000.0));
 
 	emit OnboardTimeTick(newTime, QVariant(newUTCTime));
@@ -75,7 +91,7 @@ void Mko_Monitor::run()
 	//T << "start" << std::endl;
 	Counter counter;
 	counter.start("мс");
-    while(!ended)
+	while(!ended)
 	{
 		try
 		{
@@ -150,6 +166,12 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			catch (const TpoDataException& e)
 			{
 				emit TpoDataError(e.what());
+			}
+			catch (const std::exception& other)
+			{
+				emit toLogList(QVariantList() 
+					<< "МОНИТОР МКО: исключение при обработке сообщений"
+					<< other.what());
 			}
 		}
 		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
@@ -227,7 +249,7 @@ void Mko_Monitor::setupOKsMonitor(bool activeFlag)
 
 void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)
 {
-	setupListener(static_cast<ListenerPtr>(pMBK04_OKMonitorListener.get()), activeFlag);
+	setupListener(static_cast<ListenerPtr>(pMBK04Data_Listener.get()), activeFlag);
 }
 
 void Mko_Monitor::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
@@ -356,6 +378,8 @@ void Mko_Monitor::onExchangeCompleted( XChgListener* listener, XChgListener::XCh
 	listener->deleteLater();
 }
 
+
+
 int Mko_Monitor::allocXChgId()
 {
 	return latestXChgId++;
@@ -372,5 +396,10 @@ XChgListener::XChgState Mko_Monitor::getXChgState( int id )
 		return it2->second->getCurrentState();
 
 	return XChgListener::XS_Invalid;
+}
+
+void Mko_Monitor::getOnboardTimeStamp( double& time )
+{
+	time = onboardTimeStamp();
 }
 
