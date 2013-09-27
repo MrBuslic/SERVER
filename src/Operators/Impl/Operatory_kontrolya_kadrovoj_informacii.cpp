@@ -988,3 +988,16 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
 		
 	return PRINYAT_VCH_impl(N);
 }
+
+
+/**
+ * \brief Оператор приема кадровой информации по ВЧ с МПР
+
+ *
+\param N - число кадров для приема информации 
+
+ */
+int MApplication::PRINYAT_VCH_MPR_impl(int N)
+{
+	return NOT_IMPLEMENTED;
+}
