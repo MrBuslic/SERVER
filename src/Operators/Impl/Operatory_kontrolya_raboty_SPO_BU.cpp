@@ -168,10 +168,50 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QVariantList NOM_KT1_FAJL1)
 
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
 {
-	return NOT_IMPLEMENTED;
+	int res = SUCCESS;
+	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
+		throw std::logic_error("Неверное имя массива");
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+
+	QMap<WORD, WORD> et_map;
+	foreach(QVariant nom_znach, NOM1_ZNACH1)
+	{
+		QVariantList val = nom_znach.toList();
+		WORD nom = val[0].toUInt();
+		WORD znach = val[1].toUInt();
+		et_map.insert(nom, znach);
+	}
+	
+	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	
+	int int_bv = decode_bv(BV);
+	if(!cbk_data.contains(int_bv))
+		throw std::logic_error("Отсутствуют данные для заданного БВ");
+
+	auto bv_cbk_data = cbk_data.value(int_bv);
+	
+	int m_ind = IMYA_MASSIVA.right(1).toInt();
+
+	QString compare_res = "";
+	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
+		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind);
+	
+	if(!compare_res.isEmpty())
+	{
+		toProtocol(compare_res);
+		res = LOGIC_ERROR;
+	}
+
+	return res;
 }
 
 int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
 {
 	return NOT_IMPLEMENTED;
+	//return KONTROL_MASSIVA_VCH_impl(IMYA_MASSIVA, BV, NOM1_ZNACH1);
 }

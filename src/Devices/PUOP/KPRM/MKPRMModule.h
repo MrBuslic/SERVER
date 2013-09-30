@@ -204,7 +204,7 @@ public:
 	*	\brief Возвращает массив принятых кадров
 	*	\return Массив принятых кадров
 	*/	
-	vectx3 getReceiveFrames();
+	vectx3& getReceiveFrames();
 	/**
 	*	\brief Формирование массива для контроля кадровых квитанций КПИ и СЧЗК
 	*	\param frame - номер кадра
@@ -250,6 +250,10 @@ public:
 	*/	
 	void setFrameWaitTime(int frameTime);
 	QStringList extractAndSaveCBKInf(MKPRMModuleDevice::vectx3 receive_frames);
+	ProcessFrameInf& getCBKInfDescriptor()
+	{
+		return process_frame_inf;
+	}
 private:
 	ProcessFrameInf process_frame_inf;
 	bool updateDefaultMkprmParamsSettings(QString fileName);

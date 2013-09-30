@@ -988,8 +988,6 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
 		
 	return PRINYAT_VCH_impl(N);
 }
-
-
 /**
  * \brief Оператор приема кадровой информации по ВЧ с МПР
 
@@ -999,5 +997,41 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
  */
 int MApplication::PRINYAT_VCH_MPR_impl(int N)
 {
-	return NOT_IMPLEMENTED;
+	int res = SUCCESS;
+	if(N <= 0)
+		throw std::logic_error("Неверно задано количество кадров.");
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+		
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Ошибка: не задан режим приёма информации");
+
+	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
+	int size = par_rez[0] * (par_rez[1] + 2);
+	int full_size = size * (N + 1);
+
+	QVector<BYTE> arr1;
+
+	///Натальино гамно, заполняем arr1
+
+	//Выводим кадр в файл, если надо конечно
+	/*std::fstream out_f("test_arr.txt", std::ios::out | std::ios::binary);
+	std::copy(arr1.get(), arr1.get() + size * N, std::ostream_iterator<BYTE>(out_f));*/
+	
+	QStringList msg;
+	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.data(), msg);
+	if(msg.isEmpty())
+		msg.append(mkprm_dev->extractAndSaveCBKInf(mkprm_dev->getReceiveFrames()));
+
+	if(!msg.isEmpty())
+		foreach(QString str, msg)
+			toProtocol(str);
+
+	if(mkprm_dev->getReceiveFramesCount() < N)
+		res = LOGIC_ERROR;
+	else
+		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
+
+	return res;
 }
