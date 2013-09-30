@@ -165,7 +165,7 @@ bool MKPRMModule::selfTest(const QString& device)
 	return res;
 }
 
-MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
+MKPRMModuleDevice::vectx3& MKPRMModuleDevice::getReceiveFrames()
 {
 	if(!success_convert)
 		throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров. \nКадры отсутствуют или произошел сбой при их чтении. \nВыполните оператор ПРИНЯТЬ_ВЧ.", 0);
