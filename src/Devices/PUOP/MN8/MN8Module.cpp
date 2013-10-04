@@ -88,11 +88,11 @@ void MN8ModuleDevice::reset(bool one_period)
 	int stat = unmn8i_reset(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка сброса 0x%X (%s)", stat);
-	stat = unmn8i_sample_period(handler, 0.001);
+	stat = unmn8i_sample_period(handler, 0.005);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка задания периода 0x%X (%s)", stat);
 
-	stat = unmn8i_mode_cycle(handler, one_period ? 1 : sample_count);//дискретизация - 1мс,  а нам нужна 1секунда
+	stat = unmn8i_mode_cycle(handler, one_period ? 1 : sample_count);//дискретизация - 5мс,  получится 10 секунд
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
 
@@ -144,7 +144,7 @@ void MN8ModuleDevice::start_measuring(bool one_peroid)
 	stat = unmn8i_start(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
-	timeout_timer.start(2000);
+	timeout_timer.start(10000);
 }
 void MN8ModuleDevice::stop_measuring()
 {
