@@ -20,7 +20,8 @@ enum MODES
 	NONE,
 	KPRD,
 	KPRM,
-	GSCH
+	GSCH,
+	FRAME
 };
 
 /**
@@ -216,6 +217,11 @@ public:
 	*	\param _freq - частота выдачи данных через ОЛС
 	*/
 	void mbk02_init(float _freq);
+	/**
+	*	\brief Инициализация ОЛС для формирования кадра
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
+	void frame_init(float _freq);
 	/**
 	*	\brief Установка частоты выдачи данных через ОЛС
 	*	\param _freq - частота выдачи данных через ОЛС

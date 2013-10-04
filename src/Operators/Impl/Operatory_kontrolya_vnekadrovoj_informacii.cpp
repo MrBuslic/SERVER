@@ -697,6 +697,10 @@ int MApplication::NACHAT_KONTROL_AI_impl()
 
 int MApplication::KONTROL_AI_impl(QVariantList NOMER1) 
 {
+	return kontrol_ai_local(NOMER1);
+}
+int MApplication::kontrol_ai_local(QVariantList NOMER1, int line) 
+{
 	try
 	{
 		bool mn8_flag = false;
@@ -715,8 +719,10 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 				toProtocol(tr("Выполнение невозможно. Команда не найдена"));
 				return LOGIC_ERROR;
 			}
-			ads_vect.insert(ads_vect.begin(), itr->second.get<4>().begin(), itr->second.get<4>().end());
-			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
+			if (line & 1)
+				ads_vect.insert(ads_vect.begin(), itr->second.get<4>().begin(), itr->second.get<4>().end());
+			if (line & 2)
+				ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
 		bool bs_flag = getModuleReference<STUFFModule>().MVKU_Poll();
@@ -743,16 +749,21 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 		INT_VECT& tmp_vect2 = itr->second.get<7>();
 		QList<int> tmp_plus_chan;
 		QList<int> tmp_minus_chan;
-		if (tmp_vect.size() > 0)
-			tmp_minus_chan << tmp_vect[0];
-		if (tmp_vect.size() > 1)
-			tmp_plus_chan << tmp_vect[1];
+		if (line & 1)
+		{
+			if (tmp_vect.size() > 0)
+				tmp_minus_chan << tmp_vect[0];
+			if (tmp_vect.size() > 1)
+				tmp_plus_chan << tmp_vect[1];
+		}
 
-		if (tmp_vect2.size() > 0)
-			tmp_minus_chan << tmp_vect2[0];
-		if (tmp_vect2.size() > 1)
-			tmp_plus_chan << tmp_vect2[1];
-
+		if (line & 2)
+		{
+			if (tmp_vect2.size() > 0)
+				tmp_minus_chan << tmp_vect2[0];
+			if (tmp_vect2.size() > 1)
+				tmp_plus_chan << tmp_vect2[1];
+		}
 
 		mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
 		if(!mn8_flag)
@@ -2574,6 +2585,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
+
 int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX)
 {
 	bool res = true;
@@ -2879,4 +2891,102 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 		toProtocol(msg + "НОРМА");
 
 	return okFlag ? SUCCESS : LOGIC_ERROR;
+}
+
+
+int MApplication::SAMOKONTROL_MKPA_PIRO_impl(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+{
+	return KONTROL_PIROPATRONOV_impl(QVariantList() <<
+								 "ПП1_О" <<
+								 "ПП1_Р" <<
+								 "ПП2_О" <<
+								 "ПП2_Р" <<
+								 "ПП3_О" <<
+								 "ПП3_Р" <<
+								 "ПП4_О" <<
+								 "ПП4_Р" <<
+								 "ПП5_О" <<
+								 "ПП5_Р" <<
+								 "ПП6_О" <<
+								 "ПП6_Р" <<
+								 "ПП7_О" <<
+								 "ПП7_Р" <<
+								 "ПП8_О" <<
+								 "ПП8_Р" <<
+								 "ПП9_О" <<
+								 "ПП9_Р" <<
+								 "ПП10_О" <<
+								 "ПП10_Р" <<
+								 "ПП11_О" <<
+								 "ПП11_Р" <<
+								 "ПП12_О" <<
+								 "ПП12_Р" <<
+								 "ПП13_О" <<
+								 "ПП13_Р" <<
+								 "ПП14_О" <<
+								 "ПП14_Р"
+								 ,
+								 SPP_NIZH, SPP_VERX, SIZ, SPP_VYX, SIZ_VYX);
+}
+
+int MApplication::SAMOKONTROL_MKPA_RK1_impl()
+{
+	PODKLYUCHIT_NAGRUZKI_KU_impl("Р");
+	QList<int>  mfsk1_chans;
+	mfsk1_chans << 13 << 14 << 15 << 16 << 21 << 22 << 23 << 24;
+	QList<int>  mfsk3_chans;
+	mfsk3_chans << 17 << 18 << 19 << 20 << 21 << 22 << 23 << 24;
+	int ads1_shift = 401;
+	int ads2_shift = 408;
+	bool flag = true;
+	
+	auto& stuffMod = getModuleReference<STUFFModule>();
+    stuffMod.switchDevice("РБШ");
+    auto MFSKdev = (*stuffMod)->mfsk();
+	for(int i = 0; i< 8; i++)
+	{
+		NACHAT_KONTROL_AI_impl();
+		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
+		flag &= kontrol_ai_local(QVariantList() << (ads1_shift + i), 1);
+	}
+
+	for (int j=0; j<8; j++)
+	{
+		NACHAT_KONTROL_AI_impl();
+		(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
+		flag &= kontrol_ai_local(QVariantList() << (ads2_shift + j), 1);
+	}
+
+	return flag ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::SAMOKONTROL_MKPA_RK2_impl()
+{
+	PODKLYUCHIT_NAGRUZKI_KU_impl("Р");
+	QList<int>  mfsk1_chans;
+	mfsk1_chans << 13 << 14 << 15 << 16 << 21 << 22 << 23 << 24;
+	QList<int>  mfsk3_chans;
+	mfsk3_chans << 17 << 18 << 19 << 20 << 21 << 22 << 23 << 24;
+	int ads1_shift = 401;
+	int ads2_shift = 408;
+	bool flag = true;
+	
+	auto& stuffMod = getModuleReference<STUFFModule>();
+    stuffMod.switchDevice("РБШ");
+    auto MFSKdev = (*stuffMod)->mfsk();
+	for(int i = 0; i< 8; i++)
+	{
+		NACHAT_KONTROL_AI_impl();
+		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
+		flag &= kontrol_ai_local(QVariantList() << (ads1_shift + i), 2);
+	}
+	auto cbkmoddev = (*getModuleReference<CBKModule>());
+	for (int j=0; j<8; j++)
+	{
+		NACHAT_KONTROL_AI_impl();
+		cbkmoddev->VMMaskOn(1 << mfsk3_chans[j]);
+		flag &= kontrol_ai_local(QVariantList() << (ads2_shift + j), 2);
+	}
+
+	return flag ? SUCCESS : LOGIC_ERROR;
 }

@@ -86,7 +86,6 @@ void KPRMModuleDevice::set_kprm_freq(int code_0)
 	for (int i=0; i<=max_i; i++)
 	{
 		CHAN_LIST chan_list;
-		//коды частот передаются вместе. здесь сборка пакета
 		//if(code_0 & (1 << (23-i)))
 		if(bit_code[max_i - i])
 			chan_list.push_back(FREQ_DATA);

@@ -84,6 +84,7 @@ enum ERROR_CODES
 #include "GSCHModule.h"
 #include "NRPZModule.h"
 #include "Test_1003.h"
+#include "FRAMEModule.h"
 
 #include "tpo_imit.h"
 #include "bu_imit.h"
@@ -845,6 +846,7 @@ public slots:
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
+	int kontrol_ai_local(QVariantList NOMER1, int line = 3/*ОР*/);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
 	int KONTROL_BS_RX120();
@@ -854,6 +856,9 @@ public slots:
 	int KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX);
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
+	int SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int SAMOKONTROL_MKPA_RK1();
+	int SAMOKONTROL_MKPA_RK2();
 
 
 	/////////////////операторы управления питанием бкупи//////////////////
