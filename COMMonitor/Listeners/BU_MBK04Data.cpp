@@ -25,6 +25,7 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 		break;
 
 	case CONTROL:
+		break;
 		flag = static_cast<unsigned short>(mko_msg.words.at(0).toUInt());
 		if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
 			|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
