@@ -277,7 +277,7 @@ int MApplication::MKPA_KSH_impl(int NOM)//+
 	}
 	catch(std::exception&)//если МДС не обнаружен, спросить у пользователя
 	{
-		if (!ask_user("ЦБК выключен?"))
+		if (!ask_user("ЦБК выключен?", 0))
 			return LOGIC_ERROR;
 	}
 	try
@@ -332,7 +332,7 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 		}
 		catch(std::exception&)
 		{
-			if (!ask_user("ЦБК включен?"))
+			if (!ask_user("ЦБК включен?", 0))
 				return LOGIC_ERROR;
 		}
 		try

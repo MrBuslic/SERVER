@@ -239,7 +239,7 @@ public:
 	 *	При отрицательном ответе выводится сообщение "прервано по запросу оператора"
 	 *	\param message - Содержание запроса
 	 */
-	bool ask_user(QString message);
+	bool ask_user(QString message, int _default = -1);
 
 	/*!
 	*	\brief Чтение абонента

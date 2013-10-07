@@ -487,9 +487,9 @@ void MApplication::getStatus()
 		for(QMap<QString, QString>::iterator map_itr = itr->second->status.begin(); map_itr != itr->second->status.end(); ++map_itr)
 			changeStatusFunc(map_itr.key(), map_itr.value());
 }
-bool MApplication::ask_user(QString message)
+bool MApplication::ask_user(QString message, int _default)
 {
-	int flag = -1;
+	int flag = _default;
 	emit QueryOption(message, flag);
 	
 	if (flag > 0)
