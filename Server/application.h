@@ -626,7 +626,6 @@ public slots:
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
 	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
-	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int REZHIM_ZAPROS6(int N);
 	int KONTROL_TERMODATCHIKOV(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_TD_BSDK(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
@@ -847,6 +846,7 @@ public slots:
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
 	int kontrol_ai_local(QVariantList NOMER1, int line = 3/*ОР*/);
+	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
 	int KONTROL_BS_RX120();
@@ -859,7 +859,7 @@ public slots:
 	int SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 	int SAMOKONTROL_MKPA_RK1();
 	int SAMOKONTROL_MKPA_RK2();
-
+	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -872,7 +872,7 @@ public slots:
 	int KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA);
-	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
+	
 
 	int PODKLYUCHIT_NAGRUZKI_KU(QString TIP);
 	int OTKLYUCHIT_NAG_KU();

@@ -36,8 +36,10 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 			break;
 		case 101://подать питание
 		{
+			/*todo FIX!!
 			VKLYUCHIT_IBP(27.0, 0);
 			PODAT_BS_BKUPI(QVariantList() << "ВСЕ");
+			*/
 			break;
 		}
 		case 104://включение полукомплекта 1 основная шина
