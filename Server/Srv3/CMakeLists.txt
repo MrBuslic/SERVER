@@ -14,9 +14,9 @@ set_source_files_properties(../../../ServerSide/src/Operators/Interfaces/Operato
                             ../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp
                             ../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp PROPERTIES GENERATED TRUE)
 
-SET(SERV3_SOURCES main.cpp application.cpp ../../../ServerSide/src/Operators/Impl/Operatory_upravleniya_BS_MCA.cpp
+SET(SERV3_SOURCES main.cpp application.cpp ../../../ServerSide/src/Operators/srv3Impl/Operatory_upravleniya_BS_MCA.cpp
                                            ../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp
-                                           ../../../ServerSide/src/Operators/Impl/Operatory_dlya_vydachi_KPI_cherez_PU.cpp
+                                           ../../../ServerSide/src/Operators/srv3Impl/Operatory_dlya_vydachi_KPI_cherez_PU.cpp
                                            ../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
                                            
 SET(SERV3_HEADERS application.h MCAPUOP.h ../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp

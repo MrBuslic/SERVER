@@ -31,7 +31,7 @@ add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 file(TO_NATIVE_PATH "${Generated_tables_Component_include}" Generated_tables_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
 file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
-file(TO_NATIVE_PATH "${Srv1_Component_include}" Server1_DIR)
+file(TO_NATIVE_PATH "${Srv1_Component_include}" Srv1_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
 
 set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
