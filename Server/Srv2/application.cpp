@@ -168,8 +168,8 @@ void MApplication::init_pp()
 	tm_chans.insert("РЗ_БКУПИ", QList<int>() << 150);
 	tm_chans.insert("ФБ_БКУПИ", QList<int>() << 151);
 	tm_chans.insert("РБ_МТ", QList<int>() << 152);
-	tm_chans.insert("Р31_МТ", QList<int>() << 153);
-	tm_chans.insert("Р32_МТ", QList<int>() << 154);
+	tm_chans.insert("РЗ1_МТ", QList<int>() << 153);
+	tm_chans.insert("РЗ2_МТ", QList<int>() << 154);
 	tm_chans.insert("ФБ_МТ", QList<int>() << 155);
 	tm_chans.insert("РАФАР1", QList<int>() << 156);
 	tm_chans.insert("РАФАР2", QList<int>() << 157);
