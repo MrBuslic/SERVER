@@ -129,11 +129,15 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		bu_imitator = boost::shared_ptr<BU_Imitator>(new BU_Imitator);
 		bu_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
+		ukp_imitator = boost::shared_ptr<UKP_Imitator>(new UKP_Imitator);
+		ukp_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+
 		tmp_omni_bu->setInterrupter(&getModuleReference<FOIModule>());
 		tmp_omni_bu->setDevice(*getModuleReference<OMNIBUSModule>());
 
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
+		addModule<FRAMEModule>(false);
 		addModule<GSCHModule>(false);
 #endif
 		addModule<STUFFModule>(false);
@@ -207,6 +211,23 @@ void MApplication::init_pp()
 	bau_chans.insert("ВПБАУ2", QList<int>() << 145);
 	bau_chans.insert("ВПБАУ3", QList<int>() << 146);
 	bau_chans.insert("ОБЩ", QList<int>() << 147);
+
+	ukp_map.insert("ИМ", INF_SUBADR);
+	ukp_map.insert("ТМ", TM_SUBADR);
+	ukp_map.insert("ТМЦИ", TMCI_SUBADR);
+	ukp_map.insert("МИРПК", MIRPK_SUBADR);
+}
+
+QList<int> MApplication::make_rek_mid_pyro(int i_1, QList<int>& source)
+{
+	QList<int> tmp;
+	for (int i = i_1; i < source.count(); i++)
+		tmp << source[i];
+	i_1++;
+	if (i_1 != source.count())
+		tmp << make_rek_mid_pyro(i_1, source);
+
+	return tmp;
 }
 
 void MApplication::initial_state_test()
@@ -353,6 +374,9 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(omni.get_Monitor(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
 			getModuleReference<OMNIBUSModuleBU>().setMonitor(omni.get_Monitor());
 			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, QVariantList)), &getModuleReference<OMNIBUSModuleBU>(), SLOT(KSFound(int, QVariantList)), Qt::DirectConnection);
+			ukp_imitator->setMonitor(omni.get_Monitor());
+			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, QVariantList)), Qt::DirectConnection);
+			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QVariant)), ukp_imitator.get(), SLOT(BV_Slot(int, QVariant)), Qt::DirectConnection);
 		}
 		return true;
 #endif

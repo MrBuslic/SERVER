@@ -9,22 +9,29 @@ set(SOURCES main.cpp
 						MKO_Monitor.cpp
 						okmonitor.cpp
 						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp
-						Listeners/CBKNPKListener.cpp
-						Listeners/MonitorListener.cpp
-						Listeners/OKListener.cpp
-						Listeners/OKNPKListener.cpp
-						Listeners/TimeListener.cpp
+						Listeners/CBKNPK.cpp
+						Listeners/OKNPK.cpp
+						Listeners/XChg.cpp
+						Listeners/MCANPK.cpp
+						Listeners/BU_OKCollector.cpp
+						Listeners/BU_TimeStamp.cpp
+						Listeners/BU_MBK04Data.cpp
+						Listeners/BU_DataCollector.cpp
 						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
 						okmonitor.h
 						../src/Devices/BKUPI/MKO/OKs/OKReader.h
 						../crashlib/Trace.h
-						Listeners/CBKNPKListener.h
-						Listeners/MonitorListener.h
-						Listeners/OKListener.h
-						Listeners/OKNPKListener.h
-						Listeners/TimeListener.h
+						Listeners/BaseListener.h
+						Listeners/CBKNPK.h
+						Listeners/OKNPK.h
+						Listeners/XChg.h
+						Listeners/MCANPK.h
+						Listeners/BU_OKCollector.h
+						Listeners/BU_TimeStamp.h
+						Listeners/BU_MBK04Data.h
+						Listeners/BU_DataCollector.h
 						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
@@ -45,7 +52,7 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib)
+target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib Winmm.lib)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 

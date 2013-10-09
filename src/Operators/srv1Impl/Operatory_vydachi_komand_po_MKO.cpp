@@ -1,0 +1,214 @@
+#include "application.h"
+
+int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNIBUSModuleBU& tmp_handler_bu = getModuleReference<OMNIBUSModuleBU>();
+
+	if (NOMER == 2)
+	{
+		tmp_handler.set_auto_bus(true);
+		tmp_handler_bu.set_auto_bus(true);
+	}
+	else
+	{
+		tmp_handler.set_auto_bus(false);
+		tmp_handler_bu.set_auto_bus(false);
+	}
+
+	(*tmp_handler)->setSelectedChannel(CHANNELS(NOMER));
+
+	return SUCCESS;
+}
+
+
+
+int MApplication::USTANOVIT_LINIYA_MKO_impl(QString LINIYA)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	(*tmp_handler)->setLineC(LINIYA == "О");
+
+	return SUCCESS;
+}
+
+int MApplication::USTANOVIT_ISKAZHENIYA_MKO_impl(QString IMYA, int ZNACH, int CHISLO, int POZ, int BIT)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	(*tmp_handler)->setErrorOn(true);
+	(*tmp_handler)->setErrorType(IMYA.toStdString(), ZNACH, CHISLO, POZ, BIT);
+
+	return SUCCESS;	
+}
+
+int MApplication::SNYAT_ISKAZHENIYA_MKO_impl()
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	(*tmp_handler)->setErrorOn(false);
+
+	return SUCCESS;
+}
+
+int MApplication::ZAPIS_AB_NEP_impl(int A, int P_A, QVariantList SD1)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command("ЗАПАБ", A, P_A, SD1);
+
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_AB_NEP_impl(int A, int P_A, int CHSD)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command("ЧТАБ", A, P_A, QVariantList() << CHSD);
+	emit dataReady();
+
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_OU_NEP_impl(QString IMYA, int A)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command(IMYA, A, 31, QVariantList());
+
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_NEP_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.ExecuteFromList(IMYA, SD1_ZNACHENIE1, false);
+
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_NEP_KOM_impl(int KS, QVariantList SD1)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command("НЕПКОМ", KS, 0, SD1);
+
+	return SUCCESS;
+}
+
+int MApplication::ZAPIS_AB_TPO_impl(int A, int P_A, QVariantList SD1)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command("АБЗАПАБ", A, P_A, SD1);
+
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_AB_TPO_impl(int A, int P_A, int CHSD)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command("АБЧТАБ", A, P_A, QVariantList() << CHSD);
+	emit dataReady();
+
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_OU_TPO_impl(QString IMYA, int A)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.Apply_command(IMYA.insert(0, "АБ"), A, 31, QVariantList());
+	emit dataReady();
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_TPO_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	tmp_handler.ExecuteFromList(IMYA, SD1_ZNACHENIE1, true);
+
+	return SUCCESS;
+}
+
+int MApplication::VYDAT_TPO_KOM_impl(int KS, QVariantList SD1)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.SendKsSdTPO(KS, SD1);
+
+	return SUCCESS;
+}
+
+
+int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
+{
+	if(A > 31)
+		throw std::exception("Недопустимый адрес абонента");
+
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNI_Abonent* abonent = (*tmp_handler)->getAbonent((*tmp_handler)->getSelectedChannel(), A);
+		
+	if (abonent == NULL)
+		throw std::exception("Выполнение невозможно. Имитатора абонента с таким адресом не существует");
+
+	int cnt = SDN_.count();
+	boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
+	for (int i = 0; i < cnt; i++)
+		words[i] = static_cast<unsigned short>(SDN_[i].toUInt());
+
+	if(cnt > 32)
+		abonent->send_data_packet_async(P_A, cnt, words.get());
+	else
+		abonent->send_data_async(P_A, cnt, words.get());
+
+	return SUCCESS;
+}
+
+
+int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1, int VREMYA)
+{
+	if (SK1.isEmpty())
+		throw std::exception("Переданная команда пуста");
+	if (VREMYA == 0)
+		VREMYA = 3000;//todo Убрать, когда Тема пофиксит значения по-умолчанию
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	tmp_handler.SendDir(SK1, SD1, VREMYA);
+
+	return SUCCESS;
+}
+
+int MApplication::NOMER_KU_impl(QVariantList IMYA1, QVariantList& NOMER)
+{
+	NOMER.clear();
+	for (int i = 0; i < IMYA1.count(); i++)
+	{
+		int tmp = get_num_by_name(IMYA1[i].toString());
+		if (tmp == 0)
+			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(IMYA1[i].toString()), LOGIC_ERROR);
+		NOMER << tmp;
+	}
+	return SUCCESS;
+}
+int MApplication::IMYA_KU_impl(QVariantList NOMER1, QVariantList& IMYA)
+{
+	IMYA.clear();
+	for (int i = 0; i < NOMER1.count(); i++)
+	{
+		KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER1[i].toInt());
+		if (itr == kiak_commands.end())
+			LOG_AND_RETURN(QString("Команда не найдена: %1").arg(NOMER1[i].toString()), LOGIC_ERROR);
+		IMYA << QString(itr->second.get<0>().c_str());
+	}
+	return SUCCESS;
+}
+
+int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR, int chan)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	(*tmp_handler)->setAmplitude(NAPR, static_cast<CHANNELS>(chan));
+
+	return SUCCESS;
+}

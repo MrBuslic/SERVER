@@ -51,7 +51,7 @@ public:
 	*	\brief Подготовка к измерению сопротивления
 	*	\param predel - предел измерения
 	*/
-	void prepare_for_r(int predel = 3/*1кОм*/);
+	void prepare_for_r(int predel = 3/*1кОм*/, int integr = 3/*200мс*/);
 	/**
 	*	\brief Подготовка к измерению сопротивления изоляции
 	*/

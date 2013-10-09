@@ -243,8 +243,8 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 			{
 				if (data_data.isEmpty() || !data_data[0].canConvert(QVariant::List))
 					throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
-				if (code_flag != 2)
-					throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
+				//if (code_flag != 2)
+				//	throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
 				cur_dev->val = data_data[0].toList();
 			}
 		}

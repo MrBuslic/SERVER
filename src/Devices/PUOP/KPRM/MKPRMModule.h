@@ -1,6 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include <tuple>
+#include "cbkinf_descriptor.hpp"
 
 #pragma warning (push, 0)
 #include <QVector>
@@ -203,7 +204,7 @@ public:
 	*	\brief Возвращает массив принятых кадров
 	*	\return Массив принятых кадров
 	*/	
-	vectx3 getReceiveFrames();
+	vectx3& getReceiveFrames();
 	/**
 	*	\brief Формирование массива для контроля кадровых квитанций КПИ и СЧЗК
 	*	\param frame - номер кадра
@@ -248,7 +249,13 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
+	QStringList extractAndSaveCBKInf(MKPRMModuleDevice::vectx3 receive_frames);
+	ProcessFrameInf& getCBKInfDescriptor()
+	{
+		return process_frame_inf;
+	}
 private:
+	ProcessFrameInf process_frame_inf;
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
 	unsigned short cur_str_num;

@@ -166,11 +166,11 @@ private:
 	///Нижний уровень лог. 1
 	int voltage_level;
 	///Минимальный интервал импульса
-	static const int interval_min = 150;
+	static const int interval_min = 30;// 150мс , т.к. 1 дискрет - 5мс
 	///Максимальный интервал импульса
-	static const int interval_max = 250;
+	static const int interval_max = 50;// 250мс , т.к. 1 дискрет - 5мс
 	///Максимальный интервал между импульсами на разноименных шинах
-	static const int chan_interval = 10;
+	static const int chan_interval = 2;// 10мс , т.к. 1 дискрет - 5мс
 	///Признак успешного приема данных
 	bool received_flag;
 	///Признак таймаута

@@ -114,13 +114,13 @@ public:
 
 protected:
 	typedef int (*intResolustionFunc)(int);
+	boost::shared_ptr<MFSKModuleDevice> power_mfsk();
+	boost::shared_ptr<MFSKModuleDevice> hold_mfsk();
+	boost::shared_ptr<MDSModuleDevice> mds();
 	bool VMMaskSwitch(UINT mask, intResolustionFunc pfn);
 	void OpenRom(const QString& romname);
 
 protected:	
-	boost::shared_ptr<MFSKModuleDevice> power_mfsk();
-	boost::shared_ptr<MFSKModuleDevice> hold_mfsk();
-	boost::shared_ptr<MDSModuleDevice> mds();
 	std::string addr, rompath;
 
 	static CPko* pkoIf;

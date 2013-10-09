@@ -21,18 +21,20 @@ include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLU
 #find_package (Qt4 COMPONENTS QtCore QtGui QAxServer qttest REQUIRED)
 #include (${QT_USE_FILE})
 
+include(ComponentModify.txt)
+
 include ("recurse_source_find.txt")
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
 
 add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 
-file(TO_NATIVE_PATH "${MKO_Component_include}" MKO_DIR)
+file(TO_NATIVE_PATH "${Generated_tables_Component_include}" Generated_tables_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
 file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
-file(TO_NATIVE_PATH "${Server_Component_include}" Server_DIR)
+file(TO_NATIVE_PATH "${Srv1_Component_include}" Srv1_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
 
-set_source_files_properties(${MKO_DIR}\\table.cpp ${MKO_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
+set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
 														PROPERTIES GENERATED TRUE) 
 
 add_custom_target(	generated_files
@@ -40,14 +42,14 @@ add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\Release\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\Release\\logging.dll
 
 										COMMAND ..\\tzgenerator\\build2.bat release
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${MKO_DIR}\\table.cpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${MKO_DIR}\\kiak_table.cpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${Generated_tables_DIR}\\table.cpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${Generated_tables_DIR}\\kiak_table.cpp
 
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_BINARY_DIR}\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces
 
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Server_DIR}\\props.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Server_DIR}\\application_props.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Srv1_DIR}\\application_props.hpp
 
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
@@ -60,7 +62,8 @@ add_subdirectory(Stubs)
 add_subdirectory(COMMonitor)
 add_subdirectory(ASN)
 add_subdirectory(MBK07)
-add_subdirectory(Server)
+add_subdirectory(Server/Srv1)
+add_subdirectory(Server/Srv2)
 add_subdirectory(Server/Srv3)
 add_subdirectory(Server/bto_srv)
 #add_subdirectory(mbk02)
@@ -83,8 +86,6 @@ add_dependencies(comapp1 MBK07)
 add_dependencies(comapp1 CBKTPO-VK)
 add_dependencies(comapp1 LKALib)
 add_dependencies(comapp2 COMMon)
-add_dependencies(comapp2 ASN_Serv)
-add_dependencies(comapp2 LKALib)
 add_dependencies(comapp3 qtservice)
 add_dependencies(bto_srv qtservice)
 add_dependencies(kpa_mch qtservice)

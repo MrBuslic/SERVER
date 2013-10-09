@@ -130,6 +130,13 @@ void MKPRMModuleDevice::set_mode(QString _mode)
 		mode = _mode;
     else
         throw MKPRM_Err("Неверный режим", 0);
+
+	QString err = process_frame_inf.setMode(_mode);
+	if(!err.isEmpty())
+		throw MKPRM_Err(err.toLocal8Bit(), 0);
+	
+	QList<int> par_rez = Get_PAR_REZH();
+	process_frame_inf.setModeParams(_mode, ProcessFrameInfModeParams(par_rez[6], par_rez[7], par_rez[8], par_rez[2]));
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -158,7 +165,7 @@ bool MKPRMModule::selfTest(const QString& device)
 	return res;
 }
 
-MKPRMModuleDevice::vectx3 MKPRMModuleDevice::getReceiveFrames()
+MKPRMModuleDevice::vectx3& MKPRMModuleDevice::getReceiveFrames()
 {
 	if(!success_convert)
 		throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров. \nКадры отсутствуют или произошел сбой при их чтении. \nВыполните оператор ПРИНЯТЬ_ВЧ.", 0);
@@ -335,6 +342,7 @@ void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_co
 
 	readFrames(size, N, str_count, bytes_in_str, 2, data, msg);
 }
+
 
 void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int bytes_in_str, int frame_start, const BYTE* data, QStringList& msg)
 {	
@@ -522,4 +530,27 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 		settings.endGroup();
 	}
 	return settings_file_exists;
+}
+
+QStringList MKPRMModuleDevice::extractAndSaveCBKInf(vectx3 receive_frames)
+{
+	QStringList msg;
+	QVector<QVector<WORD> > tmp_frames;
+	foreach(auto frame_data, receive_frames)
+	{
+		QVector<WORD> tmp_frame_data;
+		for(auto str_itr(frame_data.begin()), str_end(frame_data.end()); str_itr != str_end; ++str_itr)
+			for(QList<BYTE>::iterator b_itr(str_itr->begin()), b_end(str_itr->end()); b_itr != b_end; ++b_itr)
+			{
+				WORD first_word = *b_itr;
+				tmp_frame_data << ((first_word << 8) | *(++b_itr));
+			}
+		tmp_frames.push_back(tmp_frame_data);
+	}
+
+	QVector<QVector<WORD> > cbk_inf = process_frame_inf.getINFCBK(tmp_frames, mode, msg); 
+	if(msg.isEmpty())
+		process_frame_inf.saveCBKData(process_frame_inf.sortCBKInfToArrays(cbk_inf));
+
+	return msg;
 }

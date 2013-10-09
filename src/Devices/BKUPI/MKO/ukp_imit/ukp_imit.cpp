@@ -1,50 +1,241 @@
 #include "ukp_imit.h"
-UKP_Imitator::UKP_Imitator() : QThread(), on(false)
+UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 {
+	state_KK = 0;
+	inf_KK = 0;
+	tmci_KK = 0;
+	tm_KK = 0;
+	mirpk_KK = 0;
+
+	time_KK = 0;
+	nav_KK = 0;
+	orient_KK = 0;
+	korrMCA_KK = 0;
+	mci_KK = 0;
+	upr_KK = 0;
+	last_inf = UKP_FRAME::form_array(INF_SIZE);
+	last_tmci = UKP_FRAME::form_array(TMCI_SIZE);
+	last_mirpk = UKP_FRAME::form_array(MIRPK_SIZE);
+	last_tm = UKP_FRAME::form_array(TM_SIZE);
+	last_state = UKP_FRAME::form_array(STATE_SIZE);
+
+	time_KS = BTI1553_ValPackCWD(21/*adr*/, 0, TIME_SUBADR, TIME_SIZE);
+	nav_KS = BTI1553_ValPackCWD(21/*adr*/, 0, NAV_SUBADR, NAV_SIZE);
+	orient_KS = BTI1553_ValPackCWD(21/*adr*/, 0, ORIENT_SUBADR, ORIENT_SIZE);
+	korrMCA_KS = BTI1553_ValPackCWD(21/*adr*/, 0, KORRMCA_SUBADR, KORRMCA_SIZE);
+	mci_KS = BTI1553_ValPackCWD(21/*adr*/, 0, MCI_SUBADR, MCI_SIZE);
+	upr_KS = BTI1553_ValPackCWD(21/*adr*/, 0, UPR_SUBADR, UPR_SIZE);
+
 	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
 }
 
-void UKP_Imitator::turn_on()
+void UKP_Imitator::turn_on(int _bv)
 {
-	on = true;
-	OMNI_Abonent* ab = omni_handler->getAbonent(CHANNEL_1, 27);
-	if (ab == NULL)
-		omni_handler->addAbonent(CHANNEL_1, 27, true);
-	bku_timer.start(1000);
+	start_BV = _bv;
+	stop_BV = INFINITE;
 }
 
-void UKP_Imitator::turn_off()
+void UKP_Imitator::turn_off(int _bv)
 {
-	on = false;
-	bku_timer.stop();
-	OMNI_Abonent* ab = omni_handler->getAbonent(CHANNEL_1, 27);
-	if (ab != NULL)
-		omni_handler->removeAbonent(CHANNEL_1, 27, true);
+	stop_BV = _bv;
 }
 
 void UKP_Imitator::bku_timer_slot()
 {
-	//omni_handler->g
+	try
+	{
+		state_KK++;
+		if ((state_KK % 5) == 1)
+		{
+			inf_KK++;
+			tmci_KK++;
+			ARRAY_DATA tmp_data;
+			cur_UTC.addSecs(1);
+			utc_arr = decode_utc(cur_UTC);
+			UKP_DATA::iterator ukp_itr = imit_data.find(cur_BV);
+			if (ukp_itr != imit_data.end())
+			{
+				tmp_data = ukp_itr.value();
+
+				ARRAY_DATA::iterator inf_itr = tmp_data.find(INF_SUBADR);
+				if (inf_itr->new_array)
+					last_inf = inf_itr->array_data;
+
+				ARRAY_DATA::iterator tmci_itr = tmp_data.find(TMCI_SUBADR);
+				if (tmci_itr->new_array)
+					last_tmci = tmci_itr->array_data;
+
+				ARRAY_DATA::iterator mirpk_itr = tmp_data.find(MIRPK_SUBADR);
+				if (mirpk_itr->new_array)
+				{
+					last_mirpk = mirpk_itr->array_data;
+					mirpk_KK++;
+					last_mirpk[0] = mirpk_KK;
+					last_mirpk[MIRPK_SIZE-1] = UKP_FRAME::eval_crc(last_mirpk, MIRPK_SIZE-1);
+
+					ab->send_data_async(MIRPK_SUBADR, MIRPK_SIZE, last_mirpk.get());
+				}
+			}
+
+			last_inf[0] = inf_KK;
+			last_inf[1] = utc_arr[0];
+			last_inf[2] = utc_arr[1];
+			last_inf[INF_SIZE-1] = UKP_FRAME::eval_crc(last_inf, INF_SIZE-1);
+			ab->send_data_packet_async(INF_SUBADR, INF_SIZE, last_inf.get());
+
+			last_tmci[0] = tmci_KK;
+			last_tmci[127] = UKP_FRAME::eval_crc(last_tmci, 127);//только 1-й такт
+			ab->send_data_packet_async(TMCI_SUBADR, TMCI_SIZE, last_tmci.get());
+
+		}
+	
+		tm_KK++;
+		last_tm[0] = tm_KK;
+		last_tm[1] = utc_arr[0];
+		last_tm[2] = utc_arr[1];
+		last_tm[TM_SIZE-1] = UKP_FRAME::eval_crc(last_tm, TM_SIZE-1);
+		ab->send_data_async(TM_SUBADR, TM_SIZE, last_tm.get());
+
+		last_state[0] = state_KK;
+		last_state[5] = utc_arr[0];
+		last_state[6] = utc_arr[1];
+		last_state[10] = inf_KK;
+		last_state[11] = tmci_KK;
+		last_state[12] = mirpk_KK;
+		last_state[13] = mci_KK;
+		last_state[14] = upr_KK;
+		last_state[15] = time_KK;
+		last_state[16] = nav_KK;
+		last_state[17] = orient_KK;
+		last_state[18] = korrMCA_KK;
+		ab->send_data_async(STATE_SUBADR, STATE_SIZE, last_state.get());
+	}
+	catch (std::exception &e)
+	{
+		SErrorLog::Instance().writeln(e.what());
+	}
 }
+
+unsigned short UKP_Imitator::UKP_FRAME::eval_crc(SHORT_ARRAY _array, int _size)
+{
+	int tmp = 0;
+	for (int i = 0; i<_size; i++)
+	{
+		tmp += _array[i];
+		tmp += ((tmp & 0xF0000) >> 16);
+	}
+	return tmp;
+}
+
+UKP_Imitator::UKP_FRAME::UKP_FRAME(int _size) : new_array(false)
+{
+	array_data = UKP_FRAME::form_array(_size);
+}
+
+UKP_Imitator::SHORT_ARRAY UKP_Imitator::UKP_FRAME::form_array(int _size)
+{
+	SHORT_ARRAY tmp_array = SHORT_ARRAY(new unsigned short[_size]);
+	std::fill(tmp_array.get(), tmp_array.get() + _size, 0);
+	return tmp_array;
+}
+
+
+UKP_Imitator::SHORT_ARRAY UKP_Imitator::decode_utc(QDateTime _utc)
+{
+	SHORT_ARRAY tmp_arr = UKP_FRAME::form_array(2);
+	QTime& tmp_time = _utc.time();
+	QDate& tmp_date = _utc.date();
+	tmp_arr[0] = tmp_time.second() + (tmp_time.minute() << 6) + ((tmp_time.hour() << 12) & 0xFFFF);
+	tmp_arr[1] = ((tmp_time.hour() & 0x10) >> 4) + (tmp_date.day() << 1) + (tmp_date.month() << 6) + ((tmp_date.year()-2000) << 10);
+	return tmp_arr;
+}
+
 
 void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 {
 	UKP_DATA::iterator ukp_itr = imit_data.find(BV);
 	if (ukp_itr == imit_data.end())
-		int a=0;//todo: инициализация пустого map для этого BV
+		imit_data.insert(BV, form_arrays());
 	ARRAY_DATA::iterator array_itr = ukp_itr->find(subadr);
 	if (array_itr == ukp_itr->end())
 		throw std::exception("Недопустимый подадрес для имитатора УКП");
+	array_itr.value().new_array = true;
 	for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
 	{
-		array_itr.value().at(itr->toList().at(0).toInt()) =  itr->toList().at(1).toInt();
+		array_itr.value().array_data[itr->toList().at(0).toInt()] =  itr->toList().at(1).toInt();
 	}
 }
 
-void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
+UKP_Imitator::ARRAY_DATA UKP_Imitator::form_arrays()
 {
-	cur_BV = bv;
-	cur_UTC = UTC;
-	bku_timer.stop();
-	bku_timer.start(1000);
+	ARRAY_DATA tmp_arrays;
+	tmp_arrays.insert(STATE_SUBADR, UKP_FRAME(STATE_SIZE));
+	tmp_arrays.insert(INF_SUBADR, UKP_FRAME(INF_SIZE));
+	tmp_arrays.insert(TMCI_SUBADR, UKP_FRAME(TMCI_SIZE));
+	tmp_arrays.insert(TM_SUBADR, UKP_FRAME(TM_SIZE));
+	tmp_arrays.insert(MIRPK_SUBADR, UKP_FRAME(MIRPK_SIZE));
+	return tmp_arrays;
+}
+
+void UKP_Imitator::BV_Slot(int bv, QVariant UTC)
+{
+	cur_BV = bv*4;
+	cur_UTC = UTC.toDateTime();
+	if (cur_BV < start_BV)
+		return;
+	if (cur_BV > stop_BV)
+	{
+		if (ab_on)
+		{
+			ab = omni_handler->getAbonent(CHANNEL_1, 27);
+			if (ab != NULL)
+				omni_handler->removeAbonent(CHANNEL_1, 27, true);
+			ab_on = false;
+		}
+		bku_timer.stop();
+
+		monitor->clear_awaited_ks(time_KS);
+		monitor->clear_awaited_ks(nav_KS);
+		monitor->clear_awaited_ks(orient_KS);
+		monitor->clear_awaited_ks(korrMCA_KS);
+		monitor->clear_awaited_ks(mci_KS);
+		monitor->clear_awaited_ks(upr_KS);
+
+	}
+	else
+	{
+		if (!ab_on)
+		{
+			ab = omni_handler->getAbonent(CHANNEL_1, 27);
+			if (ab == NULL)
+				ab = omni_handler->addAbonent(CHANNEL_1, 27, true);
+			ab_on = true;
+	
+			monitor->set_awaited_ks(time_KS);
+			monitor->set_awaited_ks(nav_KS);
+			monitor->set_awaited_ks(orient_KS);
+			monitor->set_awaited_ks(korrMCA_KS);
+			monitor->set_awaited_ks(mci_KS);
+			monitor->set_awaited_ks(upr_KS);
+		}
+		bku_timer.stop();
+		bku_timer.start(200);
+	}
+}
+
+void UKP_Imitator::KSFound(int _KS, QVariantList _data)
+{
+	if (_KS == time_KS)
+		time_KK = _data[0].toInt();
+	if (_KS == nav_KS)
+		nav_KK = _data[0].toInt();
+	if (_KS == orient_KS)
+		orient_KK = _data[0].toInt();
+	if (_KS == korrMCA_KS)
+		korrMCA_KK = _data[0].toInt();
+	if (_KS == mci_KS)
+		mci_KK = _data[0].toInt();
+	if (_KS == upr_KS)
+		upr_KK = _data[0].toInt();
+
 }

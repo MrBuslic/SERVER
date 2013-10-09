@@ -14,10 +14,13 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
 #include "okmonitor.h"
-#include "Listeners/MonitorListener.h"
-#include "Listeners/OKNPKListener.h"
-#include "Listeners/OKListener.h"
-#include "Listeners/TimeListener.h"
+#include "Listeners/OKNPK.h"
+#include "Listeners/MCANPK.h"
+#include "Listeners/XChg.h"
+#include "Listeners/BU_TimeStamp.h"
+#include "Listeners/BU_OKCollector.h"
+#include "Listeners/BU_MBK04Data.h"
+#include "Listeners/BU_DataCollector.h"
 
 /**
 *	\class Mko_Monitor
@@ -66,19 +69,21 @@ public:
 	*/
 	QString timeStamp();
 
-	double onboardTimeStamp();
+	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
+	void setOnboardTimeTicking(bool active);
+
 	/**
 	*	\brief Получение зарегистрированного сообщения
 	*	\return Зарегистированное сообщение
 	*/
-	void setOnboardTimeTicking(bool active);
-
 	OMNI_msg getAwaitedMsg();
+
 	/**
 	*	\brief Изменение флага успешной регистрации сообщения
 	*	\param flag - требуемое значение флага
 	*/
 	void setRetrievedFlag(bool flag);
+
 	/**
 	*	\brief Получение флага успешной регистрации сообщения
 	*	\return Значение флага успешной регистрации сообщения
@@ -91,26 +96,39 @@ public:
 	void setupOKs_MBK04Monitor(bool activeFlag);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 
 	void add_client();
 	void remove_client();
 	QList<int> awaited_msgs;
 
-public slots:
-	void onTimeTick(unsigned short newTime);
+	int setupXChgMonitor(int _addr, int _saddr, 
+		double _timeStart, double _timeEnd, double _waitTime, 
+		const QVariantList& _dataWords, bool _rxFlag);
+
+	XChgListener::XChgState getXChgState(int id);
 
 private:
+	int latestXChgId;
+	int allocXChgId();
+
 	//typedef std::shared_ptr<MonitorListenerInterface>  ListenerPtr;
 	typedef MonitorListenerInterface* ListenerPtr;
 	QList<ListenerPtr> listeners;
 
+	std::map<int /*ИД операции мониторинга*/, XChgListener* /*монитор*/> activeXChgWatchers;
+	std::map<int /*ИД операции мониторинга*/, XChgListener::XChgState> completedXChgResults;
+
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
 	std::unique_ptr<OKNPKVerifyer> pOKNPKVerifyer;
-	std::unique_ptr<TimeListener> pTimeListener;
 
-	std::unique_ptr<OKMonitorListener> pOKMonitorListener;
-	std::unique_ptr<MBK04_OKMonitorListener> pMBK04_OKMonitorListener;
+	std::unique_ptr<MCANPKListener> pMCANPKListener;
+
+	std::unique_ptr<BU_TimeStamp_Listener> pTimeListener;
+	std::unique_ptr<BU_OKCollector_Listener> pOKMonitorListener;
+	std::unique_ptr<BU_MBK04Data_Listener> pMBK04Data_Listener;
+	std::unique_ptr<BU_MkoData_Listener> pBU_DataCollector_Listener;
 
 	void setupListener(ListenerPtr pListener, bool activeFlag);
 	///Признак окончания ожидания регистрации сообщения
@@ -127,11 +145,13 @@ private:
 	int alive_cycles;
 	static int clients;
 
-	OkStorage okStates;
-	CbkDataStorage cbkStates;
+	BU_Data::OkStorage okStates;
+	BU_Data::MkoStateStorage sourceStates;
+	BU_Data::MkoStateStorage mbk04States;
 
 	bool onboardTimeTicking;
-	unsigned short latestOnboardTick;
+	int latestOnboardTick;
+	QDateTime latestOnboardUTC;
 	LARGE_INTEGER referenceFreq, latestOnboardTimestamp;
 
 protected:
@@ -139,23 +159,22 @@ protected:
 	void run();
 signals:
 	/**
-	*	\brief Сигнал для выдачи сообщения в журнал клиента
-	*	\param msg - текст сообщения
-	*/
-	void toLog(QString msg);
-	/**
 	*	\brief Сигнал для выдачи пакета сообщений клиенту
 	*	\param message_list - пакет сообщений
 	*/
 	void toLogList(QVariantList message_list);
-	void NPKError(int code, QString msg);			//FIXME: remove code (always == 1)
+	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
 	void KSFound(int KS, QVariantList data);
-	void OnboardTimeTick(unsigned short tickId);
+	void OnboardTimeTick(int tickId, QVariant utcTime);
+
 public slots:
+	void onTimeTick(int newTime, QDateTime newUTC);
+	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
+	void getOnboardTimeStamp(double& time);
 };
 
 SINGLETON_DEF(Mko_Monitor);
