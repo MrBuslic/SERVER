@@ -2,15 +2,16 @@
 #define BU_OKCOLLECTOR_HPP
 
 #include "BaseListener.h"
-#include "../OKMonitor.h"
+#include "../DataSnapshot.h"
+#include "../MArrayReader.h"
+
+#include <tuple>
 
 class BU_MBK04Data_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
 public:
-	explicit BU_MBK04Data_Listener(BU_Data::MkoStateStorage* _ptr)
-		: cbkData(_ptr), LatestTx(ADDR_NONE)
-	{ }
+	explicit BU_MBK04Data_Listener(BU_Data::MkoStateStorage* _ptr);
 
 	void Commit(const OMNI_msg& mko_msg) override;
 
@@ -37,6 +38,16 @@ private:
 	BU_Data::MkoStateStorage* cbkData;
 	SubAddr LatestTx;
 	QVariantList TxData;
+
+	typedef std::tuple<
+		BU_Data::DataArrayId /*»ƒ массива*/, 
+		int /*число полных сообщений*/, 
+		int /*число слов в полном сообщении*/,
+		int /*длина "хвоста"*/
+	> BlockDescr;
+
+	MArrayReader m_arrayDataHolder;
+
 };
 
 #endif //TMPLLISTENER_HPP

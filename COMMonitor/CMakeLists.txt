@@ -7,7 +7,8 @@ set (PROJECT COMMon)
 set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp
-						okmonitor.cpp
+						DataSnapshot.cpp
+						MArrayReader.cpp
 						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
@@ -20,7 +21,8 @@ set(SOURCES main.cpp
 						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
-						okmonitor.h
+						DataSnapshot.h
+						MArrayReader.h
 						../src/Devices/BKUPI/MKO/OKs/OKReader.h
 						../crashlib/Trace.h
 						Listeners/BaseListener.h

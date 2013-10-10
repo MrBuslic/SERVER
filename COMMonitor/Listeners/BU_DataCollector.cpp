@@ -70,7 +70,7 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 	// use currentBlockType + currentData
 	auto snapshotStorage = (*pDataSrc)[currentBlockType];
 
-	double currTime;
+	double currTime = 0.0;
 	emit getTime(currTime);
 
 	auto newState = snapshotStorage->Add(currTime);
