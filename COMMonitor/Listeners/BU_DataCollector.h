@@ -2,8 +2,9 @@
 #define BUDATALISTENER_HPP
 
 #include "BaseListener.h"
+#include "../DataSnapshot.h"
+
 #include <tuple>
-#include "../okmonitor.h"
 
 class BU_MkoData_Listener : public QObject, public MonitorListenerInterface
 {
