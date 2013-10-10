@@ -54,6 +54,8 @@ fullyremove_impl(Interfaces Operatory_vydachi_informacii_po_VCH_vxodu_i_kontroly
 fullyremove_impl(Interfaces Operatory_vydachi_komand_po_MKO_impl.cpp)
 fullyremove_impl(Interfaces Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.cpp)
 fullyremove_impl(Interfaces Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_MCH_IKNS_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_MCH_PK_MT_impl.cpp)
 
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
