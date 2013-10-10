@@ -1,0 +1,51 @@
+// ikns.h - заголовочный файл класса Ikns
+
+#ifndef IKNS_H_
+#define IKNS_H_
+
+#include <QDataStream>
+#include "ksusrack.h"
+#include "iknscommand.h"
+
+
+class Ikns : public KsusRack
+{
+	Q_OBJECT
+
+public:
+	Ikns(const QString &ip, quint16 port, QObject *parent = 0);
+	// 01 - 08, 0C
+	int sendCommand(QString name, quint8 additional_block_1 = 0);
+	// 09, 0A, 0B, 0D
+	int sendCommand(QString name, const QByteArray &data);
+	int getReport(int waiting_time_max = 5000);
+	int checkScenarioEnding();
+	const QMap<QString, quint8> get_scenario_list() const { return scenario_list_; }
+
+private:
+	void createCommandList();
+	void createReportList();
+	void createParameterLists();
+	void processReport(QDataStream &socket_stream);
+	void processReply(QDataStream &socket_stream);
+	void processIknsReport(QDataStream &socket_stream);
+	void processConnectionCheck(QDataStream &socket_stream);
+	void processScenarioReport(QDataStream &socket_stream);
+	QMap<QString, IknsCommand> command_list_;
+	QMap<QString, quint8> report_list_;
+	QMap<QString, quint8> scenario_list_;
+	quint8 report_kop_;
+	ERROR_CODES report_check_;
+	IknsCommand last_command_;
+	quint8 scenario_sent_;
+	quint8 scenario_received_;
+	quint16 incoming_message_size_;
+
+private slots:
+	virtual int send();
+	virtual void receive();
+	virtual void connectionEstablished();
+};
+
+
+#endif
