@@ -2,52 +2,15 @@
 #define OKMONITOR_H
 
 #include "OKReader.h"
+#include "MArrayReader.h"
+
 #include <exception>
 #include <memory>
 #include <boost/circular_buffer.hpp>
 
 namespace BU_Data
 {
-	class OkSnapshotException : public std::exception
-	{
-	public:
-		OkSnapshotException(const char* descr) : std::exception(descr) {};
-	};
-
-	class StateSnapshotBase
-	{
-	public:
-		typedef double onboardTimeType;
-		StateSnapshotBase(onboardTimeType _tstamp) : onboardTime(_tstamp) {};
-		onboardTimeType getTime() { return onboardTime; };
-	protected:
-		onboardTimeType onboardTime;
-	};
-
-	class OKSnapshot : public StateSnapshotBase
-	{
-	public:
-		typedef std::shared_ptr<OKSnapshot> Ptr;
-
-		typedef unsigned short BuMsgWord;
-		typedef std::map<int, BuMsgWord> RawBuMsgWords;
-
-		OKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
-
-		int getOK(const int okId);
-		int getOKByName(const QString& name);
-
-		void storeRawData(const unsigned char addr, const unsigned char sAddr,
-			const unsigned char wordNum, const BuMsgWord value);
-
-	private:
-		int encodeAddrData(const unsigned char addr, const unsigned char sAddr, 
-			const unsigned char wordNum) const;
-		void decodeAddrData(const int addrHash, unsigned char& addr, unsigned char& sAddr, 
-			unsigned char& wordNum) const;
-
-		RawBuMsgWords values;
-	};
+	typedef QVariantList BuDataArray;
 
 	enum DataArrayId
 	{
@@ -68,25 +31,28 @@ namespace BU_Data
 		DATA_MAX
 	};
 
-	class MkoArraySnapshot : public StateSnapshotBase
+
+	class OkSnapshotException : public std::exception
 	{
 	public:
-		typedef std::shared_ptr<MkoArraySnapshot> Ptr;
+		explicit OkSnapshotException(const char* descr) : std::exception(descr) {};
+	};
 
-		typedef QVariantList BuDataArray;
-		MkoArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
-
-		void setData(const DataArrayId arrayId, const BuDataArray& srcdata);
-	private:
-		DataArrayId id;
-		BuDataArray data;
+	class StateSnapshotBase
+	{
+	public:
+		typedef double onboardTimeType;
+		explicit StateSnapshotBase(onboardTimeType _tstamp) : onboardTime(_tstamp) {};
+		onboardTimeType getTime() { return onboardTime; };
+	protected:
+		StateSnapshotBase() {} ;
+		onboardTimeType onboardTime;
 	};
 
 	template <typename T, int states = 10>
 	class SnapshotStorage
 	{
 		static const int NUM_STATES = states;
-		static const typename T::onboardTimeType STATE_TIMESTEP;
 
 		typedef boost::circular_buffer<typename T::Ptr> SnapshotBuffer;
 
@@ -108,13 +74,18 @@ namespace BU_Data
 
 		typename T::Ptr Get(typename T::onboardTimeType tStamp)
 		{
-			auto it = std::find_if(buffer->begin(), buffer->end(), [=](const T::Ptr& ptr)
+			//auto it = std::find_if(buffer->begin(), buffer->end(), [=](const T::Ptr& ptr)
+			//{
+			//	return (((ptr->getTime() - tStamp) < STATE_TIMESTEP) &&
+			//		((ptr->getTime() - tStamp) > 0));
+			//});
+
+			auto it = std::find_if(buffer->rbegin(), buffer->rend(), [=](const T::Ptr& ptr)
 			{
-				return (((ptr->getTime() - tStamp) < STATE_TIMESTEP) &&
-					((ptr->getTime() - tStamp) > 0));
+				return (ptr->getTime() < tStamp);
 			});
 
-			if (it == buffer->end())
+			if (it == buffer->rend())
 				return nullptr;
 
 			return *it;
@@ -135,18 +106,96 @@ namespace BU_Data
 		}
 	};
 
-	typedef SnapshotStorage<OKSnapshot> OkStorage;
-	typedef SnapshotStorage<MkoArraySnapshot> CbkDataStorage;
-
-	class MkoStateStorage
+	template<class Storage>
+	class MArrayHolder
 	{
 	public:
-		CbkDataStorage::Ptr operator [](DataArrayId id);
-	protected:
-		typedef std::map<DataArrayId, CbkDataStorage::Ptr> Storage;
+		typename Storage::Ptr operator [](DataArrayId id)
+		{
+			auto it = data.find(id);
+			if (it != data.end())
+				return it->second;
 
-		Storage data;
+			Storage::Ptr tmp = Storage::Ptr(new Storage());
+			data[id] = tmp;
+			return tmp;
+		};
+	protected:
+		typedef std::map<DataArrayId, typename Storage::Ptr> ArrayMap;
+
+		ArrayMap data;
 	};
+
+	//////////////////////////////////////////////////////////////////////////
+
+	class MkoOKSnapshot : public StateSnapshotBase
+	{
+	public:
+		typedef std::shared_ptr<MkoOKSnapshot> Ptr;
+
+		typedef unsigned short BuMsgWord;
+		typedef std::map<int, BuMsgWord> RawBuMsgWords;
+
+		explicit MkoOKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
+
+		int getOK(const int okId) const;
+		int getOKByName(const QString& name) const;
+
+		void storeRawData(const unsigned char addr, const unsigned char sAddr,
+			const unsigned char wordNum, const BuMsgWord value);
+
+	private:
+		MkoOKSnapshot() {} ;
+		int encodeAddrData(const unsigned char addr, const unsigned char sAddr, 
+			const unsigned char wordNum) const;
+		void decodeAddrData(const int addrHash, unsigned char& addr, unsigned char& sAddr, 
+			unsigned char& wordNum) const;
+
+		RawBuMsgWords values;
+	};
+
+	class MkoMArraySnapshot : public StateSnapshotBase
+	{
+	public:
+		typedef std::shared_ptr<MkoMArraySnapshot> Ptr;
+
+		explicit MkoMArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
+
+		void setData(const DataArrayId arrayId, const BuDataArray& srcdata);
+
+		const BuDataArray& getData() const { return data; };
+		DataArrayId getId() const { return id; };
+	private:
+		MkoMArraySnapshot() {};
+		DataArrayId id;
+		BuDataArray data;
+	};
+
+	class MBK04MArraySnapshot : public StateSnapshotBase
+	{
+	public:
+		typedef std::shared_ptr<MBK04MArraySnapshot> Ptr;
+
+		explicit MBK04MArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
+
+		void initialize(const MArrayReader* pReader, const DataArrayId arrayId);
+		void setDataPart(const int partNum, const BuDataArray& partData);
+
+		BuDataArray getData() const;
+		DataArrayId getId() const { return id; };
+	private:
+		MBK04MArraySnapshot() {};
+
+		DataArrayId id;
+		MArrayReader::MessageInfoPtrDeque arrayMsgsDescr;
+		std::vector<BuDataArray> dataParts;
+	};
+
+
+	typedef SnapshotStorage<MkoOKSnapshot> MkoOKSStorage;
+
+	typedef MArrayHolder<SnapshotStorage<MkoMArraySnapshot> > MkoArraysHolder;
+	typedef MArrayHolder<SnapshotStorage<MBK04MArraySnapshot> > MBK04ArraysHolder;
 }
 
 

@@ -61,6 +61,12 @@ public slots:
 
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
+
+	void setupOKsMonitor(bool activeFlag);
+	void setupMBK04Monitor(bool activeFlag);
+	void setupMKOArrayMonitor(bool activeFlag);
+	void setupMCANPK(bool activeFlag);
+
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
 

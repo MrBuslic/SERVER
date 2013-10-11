@@ -10,7 +10,7 @@ class BU_MkoData_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
 public:
-	explicit BU_MkoData_Listener(BU_Data::MkoStateStorage* dataSrc);
+	explicit BU_MkoData_Listener(BU_Data::MkoArraysHolder* dataSrc);
 	void Commit(const OMNI_msg& mko_msg);
 
 	typedef std::tuple<
@@ -35,7 +35,7 @@ private:
 	BU_Data::DataArrayId currentBlockType;
 	int currentBlockPartIdx;
 
-	BU_Data::MkoStateStorage* pDataSrc;
+	BU_Data::MkoArraysHolder* pDataSrc;
 };
 
 #endif //BUDATALISTENER_HPP

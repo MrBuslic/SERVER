@@ -7,10 +7,7 @@
 
 namespace BU_Data
 {
-	const OKSnapshot::onboardTimeType SnapshotStorage<OKSnapshot>::STATE_TIMESTEP = 4.0;
-	const OKSnapshot::onboardTimeType SnapshotStorage<MkoArraySnapshot>::STATE_TIMESTEP = 4.0;
-
-	int OKSnapshot::getOK(const int okId)
+	int MkoOKSnapshot::getOK(const int okId) const
 	{
 		const OKDesc* descr = OKController().getDescByNom(okId);
 		int okHash = encodeAddrData(static_cast<unsigned char>(descr->get<0>()), 
@@ -19,7 +16,7 @@ namespace BU_Data
 
 		auto it = values.find(okHash);
 		if (it == values.end())
-			throw OkSnapshotException("Not found");
+			throw OkSnapshotException("OK value not found");
 		BuMsgWord rawOkWord = it->second;
 
 		OKDATA data = descr->get<3>();
@@ -32,18 +29,18 @@ namespace BU_Data
 		return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
 	}
 
-	int OKSnapshot::getOKByName(const QString& name)
+	int MkoOKSnapshot::getOKByName(const QString& name) const
 	{
 		return getOK(OKController().getOKNumber(name));
-	}
+	} 
 
-	void OKSnapshot::storeRawData( const unsigned char addr, const unsigned char sAddr, 
+	void MkoOKSnapshot::storeRawData( const unsigned char addr, const unsigned char sAddr, 
 		const unsigned char wordNum, const BuMsgWord value )
 	{
 			values[encodeAddrData(addr, sAddr, wordNum)] = value;
 	}
 
-	void OKSnapshot::decodeAddrData( const int addrHash, unsigned char& addr, 
+	void MkoOKSnapshot::decodeAddrData( const int addrHash, unsigned char& addr, 
 		unsigned char& sAddr, unsigned char& wordNum ) const
 	{
 		addr = (addrHash >> 16) & 0xFF;
@@ -55,7 +52,7 @@ namespace BU_Data
 			throw std::invalid_argument("Wrong address range");
 	}
 
-	int OKSnapshot::encodeAddrData(const unsigned char addr, const unsigned char sAddr, 
+	int MkoOKSnapshot::encodeAddrData(const unsigned char addr, const unsigned char sAddr, 
 		const unsigned char wordNum) const
 	{
 		if ((addr > 33) || (sAddr > 33) || (wordNum > 33) ||
@@ -66,53 +63,50 @@ namespace BU_Data
 		return addrHash;
 	}
 
-	//int CBKDataSnapshot::getOK( const int okId )
-	//{
-	//	const OKDesc* descr = OKController().getDescByNom(okId);
-	//	int msgId = descr->get<4>();
-	//	int wordId = descr->get<5>();
-	//
-	//	if ((msgId == 0) || (wordId == 0))
-	//		throw OkSnapshotException("ОК не передаётся в массивах ЦБК");
-	//
-	//	BuMsgDataPtr pData = getArray(msgId);
-	//	if (pData->size() == 0)
-	//		throw OkSnapshotException("Передача массива не была зарегистрирована");
-	//	if (wordId >= pData->size())
-	//		throw OkSnapshotException("ОК находится за пределами зарегистрированного массива");
-	//
-	//	BuMsgWord rawOkWord = pData->at(wordId);
-	//
-	//	OKDATA data = descr->get<3>();
-	//	std::bitset<16> okMask;
-	//	for (int i=data.bits.first; i<data.bits.second; ++i)
-	//	{
-	//		okMask.set(i);
-	//	}
-	//
-	//	return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
-	//}
-	//
-	//int CBKDataSnapshot::getOKByName(const QString& name)
-	//{
-	//	return getOK(OKController().getOKNumber(name));
-	//}
-
-	void MkoArraySnapshot::setData(const DataArrayId arrayId, const BuDataArray& srcdata)
+	void MBK04MArraySnapshot::initialize( const MArrayReader* pReader, const DataArrayId arrayId )
 	{
 		id = arrayId;
-		data = srcdata;
+		arrayMsgsDescr = pReader->getMessagesForArray(static_cast<int>(arrayId));
+
+		dataParts.resize(arrayMsgsDescr.size());
+		std::for_each(arrayMsgsDescr.begin(), arrayMsgsDescr.end(),
+			[&](const MArrayReader::MessageInfo* pMI)
+		{
+			assert(std::get<1>(*pMI) < dataParts.size());
+
+			dataParts[std::get<1>(*pMI)] = \
+				BuDataArray::fromStdList(std::list<QVariant>(std::get<2>(*pMI)));
+		});
 	}
 
-	CbkDataStorage::Ptr MkoStateStorage::operator[]( DataArrayId id )
+	void MBK04MArraySnapshot::setDataPart( const int partNum, const BuDataArray& partData )
 	{
-		auto it = data.find(id);
-		if (it != data.end())
-			return it->second;
+		if (partNum > (dataParts.size() - 1))
+			throw std::exception("Part number is out of range");
 
-		CbkDataStorage::Ptr tmp = CbkDataStorage::Ptr(new CbkDataStorage());
-		data[id] = tmp;
-		return tmp;
+		if (partData.size() != dataParts[partNum].size())
+			throw std::exception("Invalid size of data block");
+		
+		dataParts[partNum] = partData;
+	}
+
+	BuDataArray MBK04MArraySnapshot::getData() const
+	{
+		BuDataArray ret;
+
+		std::for_each(dataParts.begin(), dataParts.end(), [&](const QVariantList& part)
+		{
+			ret.append(part);
+		});
+
+		return ret;
+	}
+
+
+	void MkoMArraySnapshot::setData( const DataArrayId arrayId, const BuDataArray& srcdata )
+	{
+		 data = srcdata;
+		 id = arrayId;
 	}
 
 }

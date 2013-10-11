@@ -11,7 +11,7 @@ class BU_MBK04Data_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
 public:
-	explicit BU_MBK04Data_Listener(BU_Data::MkoStateStorage* _ptr);
+	explicit BU_MBK04Data_Listener(BU_Data::MBK04ArraysHolder* _ptr);
 
 	void Commit(const OMNI_msg& mko_msg) override;
 
@@ -35,19 +35,11 @@ private:
 	};
 
 	void ProcessDataBlock();
-	BU_Data::MkoStateStorage* cbkData;
-	SubAddr LatestTx;
-	QVariantList TxData;
-
-	typedef std::tuple<
-		BU_Data::DataArrayId /*»ƒ массива*/, 
-		int /*число полных сообщений*/, 
-		int /*число слов в полном сообщении*/,
-		int /*длина "хвоста"*/
-	> BlockDescr;
 
 	MArrayReader m_arrayDataHolder;
-
+	BU_Data::MBK04ArraysHolder* m_mbk04Data;
+	SubAddr LatestTx;
+	QVariantList TxData;
 };
 
 #endif //TMPLLISTENER_HPP

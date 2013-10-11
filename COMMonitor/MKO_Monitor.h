@@ -67,7 +67,9 @@ public:
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 	void setupOKsMonitor(bool activeFlag);
-	void setupOKs_MBK04Monitor(bool activeFlag);
+	void setupMBK04Monitor(bool activeFlag);
+	void setupMKOArrayMonitor(bool activeFlag);
+	void setupMCANPK(bool activeFlag);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
@@ -125,10 +127,10 @@ private:
 
 	std::unique_ptr<MCANPKListener> pMCANPKListener;
 
-	std::unique_ptr<BU_TimeStamp_Listener> pTimeListener;
+	std::unique_ptr<BU_TimeStamp_Listener> pBU_TimeStamp_Listener;
 	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
-	std::unique_ptr<BU_MBK04Data_Listener> pMBK04Data_Listener;
-	std::unique_ptr<BU_MkoData_Listener> pBU_DataCollector_Listener;
+	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
+	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
 
 	int alive_cycles;
 	int latestOnboardTick;
@@ -141,9 +143,10 @@ private:
 	bool onboardTimeTicking;
 
 	QDateTime latestOnboardUTC;
-	BU_Data::OkStorage okStates;
-	BU_Data::MkoStateStorage sourceStates;
-	BU_Data::MkoStateStorage mbk04States;
+	BU_Data::MkoOKSStorage okStates;
+
+	BU_Data::MkoArraysHolder mkoArrayStates;
+	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
 
 	///”казатель на объект, позвол€ющий взаимодействовать с устройством OmniBusBox
 	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;

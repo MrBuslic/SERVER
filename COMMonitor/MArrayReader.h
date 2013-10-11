@@ -4,14 +4,18 @@
 #include <map>
 #include <tuple>
 #include <string>
+#include <deque>
 
 class MArrayReader
 {
 public:
-	typedef std::tuple<int /*arrayID*/, int /*wordNum*/ > MessageInfo;
+	typedef std::tuple<int /*arrayID*/, int /*msgNum*/, int /*validWords*/> MessageInfo;
+	typedef std::deque<const MessageInfo*> MessageInfoPtrDeque;
 
 	void load(const std::string& xmlPath);
-	const MessageInfo& getInfo(const unsigned short id);
+
+	const MessageInfo& getInfo(const unsigned short id) const;
+	MessageInfoPtrDeque getMessagesForArray(const int arrayId) const;
 
 private:
 	typedef std::map<unsigned short /*msg id*/, MessageInfo> MessageMap;

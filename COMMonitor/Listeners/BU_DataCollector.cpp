@@ -80,7 +80,7 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 	currentBlockPartIdx = 0;
 }
 
-BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoStateStorage* dataSrc )
+BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoArraysHolder* dataSrc )
 	:	currentBlockType(DATA_DUMMY), currentBlockPartIdx(0), pDataSrc(dataSrc)
 {	}
 
