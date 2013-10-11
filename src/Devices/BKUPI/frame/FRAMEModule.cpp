@@ -21,10 +21,9 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(),
-										frame_group	 (FRAME_T_1,	    FRAME_D_2,		frame_size,		true)
+										frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
 {
 	t_width = 0.5*1e-6;
-	d_width = 250;/*125мкс*/
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -87,11 +86,22 @@ void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 }
 void FRAMEModule::add_psp()
 {
-
+	for (int i = 0; i < FRAMEModuleDevice::FRAME_SIZE; i++)
+		frame[i] = (frame[i] ^ psp[i]);
 }
 
 
 void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
 {
-
+	for (int i = 0; i < FRAME_SIZE; i++)
+	{
+		for (int j = 0; j < 8; j++)
+		{
+			frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width);
+			if (_frame[i] & (1 << j))
+				for (int k = 0; k < d_width; k++)
+					frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
+		}
+	}
+	set_channels(frame_group);
 }

@@ -256,8 +256,8 @@ private:
 	///Группа каналов для имитации кадра
 	Chan_group frame_group;
 	double t_width;
-	int d_width;
-	static const int frame_size = 2048;//todo FIX!!!
+	static const int d_width = 250;/*125мкс*/
+	static const int FRAME_SIZE = 2048;//todo FIX!!!
 	///Связь с модулем
 	friend class FRAMEModule;
 	///Размер строки для самотестирования

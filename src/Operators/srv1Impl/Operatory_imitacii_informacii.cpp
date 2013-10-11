@@ -248,3 +248,15 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 	return res;
 }; 
 
+int MApplication::VKLYUCHIT_IMIT_KADR_impl()
+{
+	return NOT_IMPLEMENTED;
+}
+int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
+{
+	return NOT_IMPLEMENTED;
+}
+int MApplication::OCHISTIT_IMIT_KADR_impl()
+{
+	return NOT_IMPLEMENTED;
+}
