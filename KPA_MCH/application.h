@@ -49,6 +49,7 @@ enum ERROR_CODES
 #include <windows.h>
 #include "ikns.h"
 #include "pkmt.h"
+#include "e4440a.h"
 
 #include "SignalClass.h"
 #include "Settings.h"
@@ -111,6 +112,8 @@ private:
 	// Стойки КПА-МЧ
 	Pkmt pkmt_;
 	Ikns ikns_;
+
+	E4440A e4440a_;
 
 	// Вывод сообщений стойки КПА-МЧ
 	void showKsusRackMessages(KsusRack &rack);
@@ -194,9 +197,13 @@ public slots:
 	int KONTROL_BALOI_ZAVERSHEN(QString REZULTAT);
 	int PEREDAT_MASSIV_KPI(QVariantList SD1);
 
+	// Операторы управления КИП
+	int IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, int CHASTOTA, int POLOSA, int ATTENYUACIYA, double& IMYA_PEREM);
+
 private:
 	#include "Operatory_upravleniya_MCH_PK_MT_impl.hpp"
 	#include "Operatory_upravleniya_MCH_IKNS_impl.hpp"
+	#include "Operatory_upravleniya_KIP_impl.hpp"
 
 signals:
 	/**
