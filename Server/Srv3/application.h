@@ -171,10 +171,9 @@ public slots:
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
-	 *	\param key - имя устройства
-	 *	\param status - статус
+	 *	\param ibep_state - состояние ИБЭП
 	 */
-	void changeIbepStatus(QString, QString, bool);
+	void changeIbepStatus(double U, double I, double P, int Rmin, int Rmax);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
