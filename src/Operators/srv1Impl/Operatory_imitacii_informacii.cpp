@@ -235,7 +235,7 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
-
+	
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 
 // Длина строки информации
@@ -260,6 +260,7 @@ for (size_t i = 0; i < A; ++i)
 	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
 	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
 	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+	
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
@@ -278,7 +279,7 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 
 int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 {
-	auto frame_handler = getModuleReference<FRAMEModule>();
+	auto& frame_handler = getModuleReference<FRAMEModule>();
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 	frame_handler.setMode("ПИ8");
 	frame_handler.setModeParams(modeData);
@@ -292,7 +293,7 @@ int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 }
 int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
-	auto frame_handler = getModuleReference<FRAMEModule>();
+	auto& frame_handler = getModuleReference<FRAMEModule>();
 	//frame_handler.init_frame();
 	//frame_handler.set_psp();
 	return SUCCESS;
