@@ -40,7 +40,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	{
 		pBU_MBK04Data_Listener->loadConfig(std::string(codec->fromUnicode(descPath)));
 	}
-	catch (const std::exception& e)
+	catch (const std::exception&)
 	{
 		//MessageBox(0, L"mca_desc.xml not found!", L"Error!", MB_ICONINFORMATION);
 		// nothing to do; MBK04 will throw exceptions later
@@ -54,12 +54,12 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		this, SLOT(onTimeTick(int, QDateTime)));
 	setupListener(pBU_TimeStamp_Listener.get(), true);
 
-	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double&)),
-		this, SLOT(getOnboardTimeStamp(double&)));
+	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double*)),
+		this, SLOT(getOnboardTimeStamp(double*)));
 	setupListener(pBU_MBK04Data_Listener.get(), true);
 
-	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double&)),
-		this, SLOT(getOnboardTimeStamp(double&)));
+	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double*)),
+		this, SLOT(getOnboardTimeStamp(double*)));
 	setupListener(pBU_MkoData_Listener.get(), true);
 }
 
@@ -181,9 +181,11 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			}
 			catch (const std::exception& other)
 			{
+				static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+
 				emit toLogList(QVariantList() 
 					<< "МОНИТОР МКО: исключение при обработке сообщений"
-					<< other.what());
+					<< codec->toUnicode(other.what()));
 			}
 		}
 		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
@@ -389,9 +391,9 @@ XChgListener::XChgState Mko_Monitor::getXChgState( int id )
 	return XChgListener::XS_Invalid;
 }
 
-void Mko_Monitor::getOnboardTimeStamp( double& time )
+void Mko_Monitor::getOnboardTimeStamp( double* time )
 {
-	time = onboardTimeStamp();
+	*time = onboardTimeStamp();
 }
 
 void Mko_Monitor::setupMCANPK( bool activeFlag )
@@ -443,9 +445,16 @@ QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double ti
 
 	QVariantList ret;
 	std::transform(okIDs.constBegin(), okIDs.constEnd(), std::back_inserter(ret),
-		[&sshot](const QVariant& okID)
+		[&sshot](const QVariant& okID) -> QVariant
 		{
-			return sshot->getOK(okID.toUInt());
+			try
+			{
+				return sshot->getOK(okID.toUInt());
+			}
+			catch (const BU_Data::OkSnapshotException&)
+			{
+				return QVariant();
+			}
 		});
 
 	return ret;

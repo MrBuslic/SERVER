@@ -184,7 +184,7 @@ public slots:
 	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
-	void getOnboardTimeStamp(double& time);
+	void getOnboardTimeStamp(double* time);
 };
 
 template <class StateStorage>

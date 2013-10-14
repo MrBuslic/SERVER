@@ -42,11 +42,15 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	if (std::get<1>(currentBlockDescr) != mko_msg.receive)
 		return; // запись-чтение
 
+	QString errMsg;
 	DataArrayId blockId = std::get<0>(currentBlockDescr);
 	if ((currentBlockType != DATA_DUMMY) && (blockId != currentBlockType))
 	{
 		// внезапно пришёл фрагмент до ожидаемого конца текущего блока
 		// TODO: emit warning/error
+		errMsg = QString("Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!")\
+			.arg(static_cast<int>(blockId))\
+			.arg(static_cast<int>(currentBlockType));
 		ProcessCollectedBlock();
 	}
 
@@ -58,11 +62,15 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	if (std::get<4>(currentBlockDescr) != 0)
 		++totalMsgCount;
 
-	if (++currentBlockPartIdx == totalMsgCount) // счётчик сообщений совпал
+	if (++currentBlockPartIdx >= totalMsgCount) 
 	{
+		// счётчик сообщений совпал или больше (если вывалились из предыдущей обработки)
 		ProcessCollectedBlock();
 		currentBlockType = DATA_DUMMY;
 	}
+
+	if (!errMsg.isEmpty())
+		throw std::exception(errMsg.toStdString().c_str());
 }
 
 void BU_MkoData_Listener::ProcessCollectedBlock()
@@ -70,8 +78,16 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 	// use currentBlockType + currentData
 	auto snapshotStorage = (*pDataSrc)[currentBlockType];
 
-	double currTime = 0.0;
-	emit getTime(currTime);
+	double currTime = -1.0;
+	emit getTime(&currTime);
+
+	if (fabs(currTime + 1.0) < 0.01)
+		throw std::exception(
+		QString("BU_MkoData_Listener: ошибка получения метки времени при сохранеии массива с ID=%1 (%2 слов)")\
+			.arg(static_cast<int>(currentBlockType))\
+			.arg(currentData.length())\
+		.toStdString().c_str());
+
 
 	auto newState = snapshotStorage->Add(currTime);
 	newState->setData(currentBlockType, currentData);

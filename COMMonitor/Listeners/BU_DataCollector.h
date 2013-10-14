@@ -26,7 +26,7 @@ public:
 	static BlocksDescrMap s_msgMap;
 
 signals:
-	void getTime(double& time);
+	void getTime(double* time);
 
 private:
 	void ProcessCollectedBlock();

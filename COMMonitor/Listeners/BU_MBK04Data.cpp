@@ -69,8 +69,11 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 
 	assert(dataPart.size() == validWords);
 
-	double currTime = 0.0;
-	emit getTime(currTime);
+	double currTime = -1.0;
+	emit getTime(&currTime);
+
+	if (fabs(currTime + 1.0) < 0.01)
+		throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
 
 	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
 

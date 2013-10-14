@@ -18,7 +18,7 @@ public:
 	void Commit(const OMNI_msg& mko_msg) override;
 
 signals:
-	void getTime(double& time);
+	void getTime(double* time);
 
 private:
 	static const int MBK04_Addr = 4;

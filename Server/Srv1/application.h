@@ -564,6 +564,10 @@ public slots:
 	int IMYA_OK(QVariantList NOMER1, QVariantList& IMYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1);
+
+	// НЕ оператор!
+	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data);
+
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
