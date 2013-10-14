@@ -11,6 +11,8 @@ __declspec(dllexport)
 #else
 __declspec(dllimport)
 #endif
+
+#pragma warning(push, 0)
 Trace
 {
 public:
@@ -67,4 +69,6 @@ private:
 	MSGLVL currentLvl;
 	Trace_impl* pImpl;
 };
+
+#pragma  warning(pop)
 

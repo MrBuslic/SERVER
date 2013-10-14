@@ -3,6 +3,47 @@ cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
 
+add_definitions(-D__WIN32__)
+
+file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
+file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
+
+find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer qttest REQUIRED)
+include (${QT_USE_FILE})
+
+
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
+SET(SERV_HEADERS application.h STUFFModule.h)
+
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
+
+SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
+SET(HEADERS common.h asn_server.h MBK07.h)
+
+ADD_KPA_COMPONENTS(PUOP Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
+                   MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame  
+									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables)
+
+
+#Реализованы в клиенте
+fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
+fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx__impl.cpp)
+
+#Эти пока не реализованы
+fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
+
+fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)
+fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_MCH_IKNS_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_MCH_PK_MT_impl.cpp)
+
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
 
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
@@ -38,11 +79,11 @@ source_group(MOC FILES ${MOC_SOURCES})
 
 add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 target_link_libraries (comapp1 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib 
-											 unkp50_32.lib unmosc5_32.lib unfoi_32.lib unvvk4.lib unis4.lib unmt8k4l_32.lib
-											 unols_32.lib unmbase_32.lib unmds32_32.lib unmn8i_32.lib unmn3i_32.lib 
-											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unads128_32.lib unms_32.lib 
+											 unmosc5_32.lib unfoi_32.lib 
+											 unols_32.lib unmbase_32.lib unmds32_32.lib unmn8i_32.lib unmt8k4l_32.lib
+											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unms_32.lib 
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
-											 cbk_pkodll.lib CBKFlash.lib unrbstd_32.lib rsnrpz.lib test1003.lib LKALib.lib)
+											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib LKALib.lib)
 
 ADD_CUSTOM_COMMAND(TARGET comapp1
 									 POST_BUILD
@@ -57,7 +98,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
 
 set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
 
-set_source_files_properties(../common.h ../common.cpp ../asn_server.h ../asn_server.cpp ../MBK07.h ../MBK07.cpp PROPERTIES GENERATED TRUE)
+set_source_files_properties(common.h common.cpp asn_server.h asn_server.cpp MBK07.h MBK07.cpp PROPERTIES GENERATED TRUE)
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h ${COMMON_PR_DIR}\\asn_server.cpp ${COMMON_PR_DIR}\\asn_server.h ${COMMON_PR_DIR}\\MBK07.cpp ${COMMON_PR_DIR}\\MBK07.h
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y

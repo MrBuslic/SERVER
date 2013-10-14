@@ -74,5 +74,9 @@ int MApplication::IMITACIYA_UKP_impl(int VKL, QString BV)
 }
 int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1)
 {
+	QMap<QString, int>::iterator itr = ukp_map.find(MASSIV);
+	if (itr == ukp_map.end())
+		LOG_AND_RETURN("Передано имя несуществующего массива", ARGUMENT_ERROR);
+	ukp_imitator->add_data(itr.value(), decode_bv(BV), NOM1_ZNACH1);
 	return NOT_IMPLEMENTED;
 }

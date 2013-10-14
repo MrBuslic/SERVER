@@ -12,39 +12,36 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
 	omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
-	//connect(&signal_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-	//signal_timer.start(200);
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
-	pTimeListener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
+	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 
 	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
 
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
-	pOKMonitorListener = std::unique_ptr<BU_OKCollector_Listener>(
+	pBU_OKCollector_Listener = std::unique_ptr<BU_OKCollector_Listener>(
 			new BU_OKCollector_Listener(&okStates)
 		);
 
-	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-		new BU_MBK04Data_Listener(&mbk04States)
+	pBU_MBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
+			new BU_MBK04Data_Listener(&mbk04ArrayStates)
 		);
 
-	pBU_DataCollector_Listener = std::unique_ptr<BU_MkoData_Listener>(
-		new BU_MkoData_Listener(&sourceStates)
+	pBU_MkoData_Listener = std::unique_ptr<BU_MkoData_Listener>(
+			new BU_MkoData_Listener(&mkoArrayStates)
 		);
 
-	setupListener(pTimeListener.get(), true);
-	connect(pTimeListener.get(), SIGNAL(timeTick(int, QDateTime)),
+	setupListener(pBU_TimeStamp_Listener.get(), true);
+	connect(pBU_TimeStamp_Listener.get(), SIGNAL(timeTick(int, QDateTime)),
 		this, SLOT(onTimeTick(int, QDateTime)));
 
-	setupListener(pMBK04Data_Listener.get(), true);
-	connect(pMBK04Data_Listener.get(), SIGNAL(getTime(double&)),
+	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double&)),
 		this, SLOT(getOnboardTimeStamp(double&)));
 
-	setupListener(pBU_DataCollector_Listener.get(), true);
-	connect(pBU_DataCollector_Listener.get(), SIGNAL(getTime(double&)),
+	setupListener(pBU_MkoData_Listener.get(), true);
+	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double&)),
 		this, SLOT(getOnboardTimeStamp(double&)));
 
 	QueryPerformanceFrequency(&referenceFreq);
@@ -52,9 +49,9 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 Mko_Monitor::~Mko_Monitor()
 {
-	setupListener(pTimeListener.get(), false);
-	setupListener(pMBK04Data_Listener.get(), false);
-	setupListener(pBU_DataCollector_Listener.get(), false);
+	setupListener(pBU_TimeStamp_Listener.get(), false);
+	setupListener(pBU_MBK04Data_Listener.get(), false);
+	setupListener(pBU_MkoData_Listener.get(), false);
 
 	disconnect(this);
 
@@ -110,8 +107,7 @@ void Mko_Monitor::run()
 		}
 		catch(...)
 		{
-			int hhh = 0;//O_o эт че за хня?
-			hhh +=1;
+			emit toLogList(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!");
 		}
 	}
 	//T << "stop" << std::endl;
@@ -229,27 +225,6 @@ void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeF
 	{
 			listeners.push_back(pListener);
 	}
-}
-
-void Mko_Monitor::setupTPOWatcher(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pTpoWatcher.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKsWatcher(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pNPKDataReciever.get()), activeFlag);
-	setupListener(static_cast<ListenerPtr>(pOKNPKVerifyer.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKsMonitor(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pOKMonitorListener.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pMBK04Data_Listener.get()), activeFlag);
 }
 
 void Mko_Monitor::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
@@ -401,5 +376,62 @@ XChgListener::XChgState Mko_Monitor::getXChgState( int id )
 void Mko_Monitor::getOnboardTimeStamp( double& time )
 {
 	time = onboardTimeStamp();
+}
+
+void Mko_Monitor::setupMCANPK( bool activeFlag )
+{
+	setupListener(static_cast<ListenerPtr>(pMCANPKListener.get()), activeFlag);
+}
+
+void Mko_Monitor::setupTPOWatcher(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pTpoWatcher.get()), activeFlag);
+}
+
+void Mko_Monitor::setupOKsWatcher(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pNPKDataReciever.get()), activeFlag);
+	setupListener(static_cast<ListenerPtr>(pOKNPKVerifyer.get()), activeFlag);
+}
+
+void Mko_Monitor::setupOKsMonitor(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pBU_OKCollector_Listener.get()), activeFlag);
+}
+
+void Mko_Monitor::setupMBK04Monitor(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pBU_MBK04Data_Listener.get()), activeFlag);
+}
+
+void Mko_Monitor::setupMKOArrayMonitor( bool activeFlag )
+{
+	setupListener(static_cast<ListenerPtr>(pBU_MkoData_Listener.get()), activeFlag);
+}
+
+QVariantList Mko_Monitor::getMArray_MBK04( const int arrayID, const double timeAt )
+{
+	return getMArray<BU_Data::MBK04MArraySnapshot>(&mbk04ArrayStates, arrayID, timeAt);
+}
+
+QVariantList Mko_Monitor::getMArray_MKO( const int arrayID, const double timeAt )
+{
+	return getMArray<BU_Data::MkoMArraySnapshot>(&mkoArrayStates, arrayID, timeAt);
+}
+
+QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double timeAt )
+{
+	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Get(timeAt);
+	if (sshot == nullptr)
+		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
+
+	QVariantList ret;
+	std::transform(okIDs.constBegin(), okIDs.constEnd(), std::back_inserter(ret),
+		[&sshot](const QVariant& okID)
+		{
+			return sshot->getOK(okID.toUInt());
+		});
+
+	return ret;
 }
 

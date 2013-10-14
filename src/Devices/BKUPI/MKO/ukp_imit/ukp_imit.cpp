@@ -1,5 +1,5 @@
 #include "ukp_imit.h"
-UKP_Imitator::UKP_Imitator() : QThread(), on(false)
+UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 {
 	state_KK = 0;
 	inf_KK = 0;
@@ -18,25 +18,26 @@ UKP_Imitator::UKP_Imitator() : QThread(), on(false)
 	last_mirpk = UKP_FRAME::form_array(MIRPK_SIZE);
 	last_tm = UKP_FRAME::form_array(TM_SIZE);
 	last_state = UKP_FRAME::form_array(STATE_SIZE);
+
+	time_KS = BTI1553_ValPackCWD(21/*adr*/, 0, TIME_SUBADR, TIME_SIZE);
+	nav_KS = BTI1553_ValPackCWD(21/*adr*/, 0, NAV_SUBADR, NAV_SIZE);
+	orient_KS = BTI1553_ValPackCWD(21/*adr*/, 0, ORIENT_SUBADR, ORIENT_SIZE);
+	korrMCA_KS = BTI1553_ValPackCWD(21/*adr*/, 0, KORRMCA_SUBADR, KORRMCA_SIZE);
+	mci_KS = BTI1553_ValPackCWD(21/*adr*/, 0, MCI_SUBADR, MCI_SIZE);
+	upr_KS = BTI1553_ValPackCWD(21/*adr*/, 0, UPR_SUBADR, UPR_SIZE);
+
 	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
 }
 
 void UKP_Imitator::turn_on(int _bv)
 {
-	on = true;
 	start_BV = _bv;
-	ab = omni_handler->getAbonent(CHANNEL_1, 27);
-	if (ab == NULL)
-		ab = omni_handler->addAbonent(CHANNEL_1, 27, true);
+	stop_BV = INFINITE;
 }
 
 void UKP_Imitator::turn_off(int _bv)
 {
-	on = false;
 	stop_BV = _bv;
-	ab = omni_handler->getAbonent(CHANNEL_1, 27);
-	if (ab != NULL)
-		omni_handler->removeAbonent(CHANNEL_1, 27, true);
 }
 
 void UKP_Imitator::bku_timer_slot()
@@ -180,22 +181,61 @@ void UKP_Imitator::BV_Slot(int bv, QVariant UTC)
 {
 	cur_BV = bv*4;
 	cur_UTC = UTC.toDateTime();
-	if (on)
+	if (cur_BV < start_BV)
+		return;
+	if (cur_BV > stop_BV)
 	{
-		if (cur_BV < start_BV)
-			return;
+		if (ab_on)
+		{
+			ab = omni_handler->getAbonent(CHANNEL_1, 27);
+			if (ab != NULL)
+				omni_handler->removeAbonent(CHANNEL_1, 27, true);
+			ab_on = false;
+		}
 		bku_timer.stop();
-		bku_timer.start(200);
+
+		monitor->clear_awaited_ks(time_KS);
+		monitor->clear_awaited_ks(nav_KS);
+		monitor->clear_awaited_ks(orient_KS);
+		monitor->clear_awaited_ks(korrMCA_KS);
+		monitor->clear_awaited_ks(mci_KS);
+		monitor->clear_awaited_ks(upr_KS);
+
 	}
 	else
 	{
-		if (cur_BV < stop_BV)
-			return;
+		if (!ab_on)
+		{
+			ab = omni_handler->getAbonent(CHANNEL_1, 27);
+			if (ab == NULL)
+				ab = omni_handler->addAbonent(CHANNEL_1, 27, true);
+			ab_on = true;
+	
+			monitor->set_awaited_ks(time_KS);
+			monitor->set_awaited_ks(nav_KS);
+			monitor->set_awaited_ks(orient_KS);
+			monitor->set_awaited_ks(korrMCA_KS);
+			monitor->set_awaited_ks(mci_KS);
+			monitor->set_awaited_ks(upr_KS);
+		}
 		bku_timer.stop();
+		bku_timer.start(200);
 	}
 }
 
 void UKP_Imitator::KSFound(int _KS, QVariantList _data)
 {
+	if (_KS == time_KS)
+		time_KK = _data[0].toInt();
+	if (_KS == nav_KS)
+		nav_KK = _data[0].toInt();
+	if (_KS == orient_KS)
+		orient_KK = _data[0].toInt();
+	if (_KS == korrMCA_KS)
+		korrMCA_KK = _data[0].toInt();
+	if (_KS == mci_KS)
+		mci_KK = _data[0].toInt();
+	if (_KS == upr_KS)
+		upr_KK = _data[0].toInt();
 
 }

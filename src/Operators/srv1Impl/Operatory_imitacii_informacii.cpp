@@ -82,6 +82,9 @@ for (size_t i = 0; i < A; ++i)
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
 	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
 
 	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
 	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
@@ -232,6 +235,31 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
+
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+
+// Длина строки информации
+	size_t lineSize = modeData[5];
+	
+	// Массив под одну строку информации
+	std::vector<ViInt8> data(lineSize);
+	// Заполняем строку размноженным эталоном
+	std::generate(data.begin(), data.end(), DataGenerator(IMYA));
+
+// Количество строк
+	size_t A = modeData[3] - 1;//для ПИ15 modeData[3] - 800); 
+
+// Массив под всю информацию кадра - строки * ширина
+	std::vector<ViInt8> DTS(A * lineSize);
+// Заполнение массива строками
+	//for (auto it = DTS.begin(); it != DTS.end(); it += A)
+	//	std::copy(data.begin(), data.end(), it);
+for (size_t i = 0; i < A; ++i)
+	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
+
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
@@ -248,109 +276,24 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 	return res;
 }; 
 
-int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 
-{ 
-	// 1)	Проверить состояние подачи питания на БКУПИ. TODO
-	if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
-	{
-		SNYAT_BS_UKP_LKA05();
-		toProtocol("Питание на БКУПИ не подано");
-		return LOGIC_ERROR;
-	}
-	getModuleReference<STUFFModule>().MVKU_UKP_On(KOD);
-
-	return SUCCESS;
-}; 
-
-int MApplication::SNYAT_BS_UKP_LKA05_impl()
-{ 
-	getModuleReference<STUFFModule>().MVKU_UKP_Off();
-	toProtocol("БС от УКП с ЛКА05 снято");
-
-	return SUCCESS;
-}; 
-
-//int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
-//int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
-
-int MApplication::VREMYA_TEST1003_impl()
+int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 {
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	(*mod)->SetTime();
+	auto frame_handler = getModuleReference<FRAMEModule>();
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+	frame_handler.setMode("ПИ8");
+	frame_handler.setModeParams(modeData);
+	OCHISTIT_IMIT_KADR_impl();
 	return SUCCESS;
 }
-
-int MApplication::SAMOKONTROL_TEST1003_impl()
+int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 {
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	QString tmp;
-	if (!(*mod)->SelfTest(tmp))
-		LOG_AND_RETURN(tmp, LOGIC_ERROR);
+	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
+	return NOT_IMPLEMENTED;
+}
+int MApplication::OCHISTIT_IMIT_KADR_impl()
+{
+	auto frame_handler = getModuleReference<FRAMEModule>();
+	//frame_handler.init_frame();
+	//frame_handler.set_psp();
 	return SUCCESS;
 }
-
-int MApplication::SBROS_TEST1003_impl()
-{
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	(*mod)->Reset();
-	return SUCCESS;
-}
-
-int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA)
-{
-	QString app_dir = QCoreApplication::applicationDirPath();
-	QString fullPath = app_dir + "/TEST1003/" + IMYA;
-	if (!QFileInfo(fullPath).exists())
-		LOG_AND_RETURN(QString("Файл с программой не найден по пути %1").arg(fullPath), LOGIC_ERROR);
-
-	QFile prog(fullPath);
-	if(!prog.open(QIODevice::ReadOnly | QIODevice::Text))
-		LOG_AND_RETURN("Ошибка открытия файла программы", LOGIC_ERROR);
-
-	auto code = prog.readAll();
-	prog.close();
-
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	(*mod)->SetProgram(N, code);
-	return SUCCESS;
-}
-
-int MApplication::PUSK_TEST1003_impl(int NOMER, int CIKL)
-{
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	(*mod)->RunProgram(NOMER, CIKL);
-	return SUCCESS;
-}
-
-int MApplication::STOP_TEST1003_impl()
-{
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	(*mod)->Stop();
-	return SUCCESS;
-}
-
-int MApplication::ZAPROS_TEST1003_impl()
-{
-	TEST1003Module& mod = getModuleReference<TEST1003Module>();
-	auto lastErrState = (*mod)->GetLastErrorState();
-	if (lastErrState.get())
-	{
-		if (lastErrState->state == TEST1003ModuleDevice::T1003_Error)
-		{
-			toProtocol(lastErrState->message);
-			LOG_AND_RETURN("Аварийное состояние ТЕСТ1003. Работа невозможна", LOGIC_ERROR);
-		}
-	}
-	auto state = (*mod)->QueryExecutionState();
-	if ((state.state == TEST1003ModuleDevice::T1003_Error) && (state.message.isEmpty()))
-		LOG_AND_RETURN("Аварийное состояние ТЕСТ1003. Работа невозможна", DRIVER_ERROR);
-
-	toProtocol(QString("Состояние ТЕСТ1003: процент выполнения %1, сообщение '%2'")
-		.arg(state.progress).arg(state.message));
-
-	if ((fabs((*mod)->getJobProgress() - 100) < 1) || ((*mod)->isReady()))
-		LOG_AND_RETURN("Предыдущая программа выполнена успешно", SUCCESS);
-
-	return (state.state == TEST1003ModuleDevice::T1003_Ready) ? SUCCESS : LOGIC_ERROR;
-}
-

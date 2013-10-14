@@ -1,4 +1,5 @@
 #include "BU_MBK04Data.h"
+#include <boost/assign.hpp>
 
 using namespace BU_Data;
 
@@ -44,15 +45,59 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 void BU_MBK04Data_Listener::ProcessDataBlock()
 {
 	// use TxData
-	int rawCurrentBlockType = TxData.at(0).toUInt(); // UNCONFIRMED
+	if (TxData.size() != 32)
+		throw std::exception("MBK04: malformed data block");
 
-	double currTime;
+	// 0 слово - идентификатор
+	unsigned short rawCurrentBlockID = static_cast<unsigned short>(TxData.at(0).toUInt());
+	const MArrayReader::MessageInfo& blockDescr = m_arrayDataHolder.getInfo(rawCurrentBlockID);
+
+	int arrayId = std::get<0>(blockDescr);
+	int msgNum = std::get<1>(blockDescr);
+	int validWords = std::get<2>(blockDescr);
+	assert(validWords < 32);
+
+	BU_Data::DataArrayId buArrayId = static_cast<BU_Data::DataArrayId>(arrayId);
+
+	BU_Data::BuDataArray dataPart;
+	std::copy(TxData.begin() + 1, TxData.begin() + validWords + 1,
+		std::back_inserter(dataPart));
+
+	assert(dataPart.size() == validWords);
+
+	double currTime = 0.0;
 	emit getTime(currTime);
-	
-	// FIXME: DIRTY
-	DataArrayId currentBlockType = static_cast<DataArrayId>(rawCurrentBlockType);
-	auto snapshotStorage = (*cbkData)[currentBlockType];
-	
-	auto newState = snapshotStorage->Add(currTime);
-	newState->setData(currentBlockType, TxData);
+
+	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
+
+	MBK04MArraySnapshot::Ptr statePtr;
+	if (msgNum == 0) // мы поймали начало нового блока, заводим под него место
+	{
+		statePtr = snapshotStorage->Add(currTime);
+		statePtr->initialize(&m_arrayDataHolder, buArrayId);
+	}
+	else 
+		statePtr = snapshotStorage->Get(currTime);
+
+	if (statePtr == nullptr) // печаль и огорчение
+		throw std::exception("Начало блока потеряно");
+
+	statePtr->setDataPart(msgNum, dataPart);
+}
+
+BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr ) 
+	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE)
+{
+	try
+	{
+		// FIXME: hedger: move to config
+		m_arrayDataHolder.load("d://migrate//projects//env//ServerSide//mca_desc.xml");
+	}
+	catch (const std::exception& e)
+	{
+		// FIXME!
+	}
+	catch (...)
+	{
+	}
 }

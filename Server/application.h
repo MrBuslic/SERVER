@@ -84,6 +84,7 @@ enum ERROR_CODES
 #include "GSCHModule.h"
 #include "NRPZModule.h"
 #include "Test_1003.h"
+#include "FRAMEModule.h"
 
 #include "tpo_imit.h"
 #include "bu_imit.h"
@@ -625,7 +626,6 @@ public slots:
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
 	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
-	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int REZHIM_ZAPROS6(int N);
 	int KONTROL_TERMODATCHIKOV(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_TD_BSDK(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
@@ -845,6 +845,8 @@ public slots:
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
+	int kontrol_ai_local(QVariantList NOMER1, int line = 3/*ОР*/);
+	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
 	int KONTROL_BS_RX120();
@@ -854,7 +856,10 @@ public slots:
 	int KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX);
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
-
+	int SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int SAMOKONTROL_MKPA_RK1();
+	int SAMOKONTROL_MKPA_RK2();
+	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -867,7 +872,7 @@ public slots:
 	int KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA);
-	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
+	
 
 	int PODKLYUCHIT_NAGRUZKI_KU(QString TIP);
 	int OTKLYUCHIT_NAG_KU();
@@ -1022,7 +1027,7 @@ private:
 	typedef std::map<QString/*имя счетчика*/, QString/*имя свойства*/ > NARABOTKI;
 	COUNTER_MAP m_counters;
 	static NARABOTKI narabs;
-
+	QList<int> make_rek_mid_pyro(int i_1, QList<int>& source);
 	boost::shared_ptr<NPK_Power_Thread> npk_power_thread;
 
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
@@ -1076,6 +1081,7 @@ private:
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
 	boost::shared_ptr<BU_Imitator> bu_imitator;
 	boost::shared_ptr<UKP_Imitator> ukp_imitator;
+	QMap<QString, int> ukp_map;
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;

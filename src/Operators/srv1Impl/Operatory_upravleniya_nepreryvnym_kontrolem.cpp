@@ -31,26 +31,6 @@ int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 
 	return SUCCESS;
 }
-int MApplication::USTANOVIT_NPK_AI_impl(QVariantList UN1)
-{
-	ADSModule& ads = getModuleReference<ADSModule>();
-	connect(&ads, SIGNAL(AIchanged()), this, SLOT(SetAIError()));
-	ads.switch_to_device(1);
-	(*ads)->startNPKControl();
-	ads.switch_to_device(2);
-	(*ads)->startNPKControl();
-
-	return SUCCESS;
-}
-int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
-{
-	ADSModule& ads = getModuleReference<ADSModule>();
-	ads.switch_to_device(1);
-	(*ads)->stopNPKControl();
-	ads.switch_to_device(2);
-	(*ads)->stopNPKControl();
-	return SUCCESS;
-}
 
 void prepare_devs_nums(const QList<int>& ok_nums, std::set<int>* devs)
 {

@@ -96,7 +96,7 @@ void IS4ModuleDevice::prepare_for_r_is()
 		throw std::exception("занят после включения напряжения");
 }
 
-void IS4ModuleDevice::prepare_for_r(int predel)
+void IS4ModuleDevice::prepare_for_r(int predel, int integr)
 {
 	int err = unis4_SetTypeProcess(handler, IS4_MeasRes2W);
 	if(err)
@@ -104,7 +104,7 @@ void IS4ModuleDevice::prepare_for_r(int predel)
 	err = unis4_RangeMeas(handler, predel);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки предела измерения сопротивления 0x%X (%s)", err);
-	err = unis4_Aper(handler, 3/*200 мс*/);
+	err = unis4_Aper(handler, integr);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки периода интегрирования 0x%X (%s)", err);
 

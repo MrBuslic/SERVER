@@ -85,36 +85,12 @@ MonAppl::~MonAppl()
 
 void MonAppl::checkAlive()
 {
-  int tmp = 0;
-  emit keepClientAlive(tmp);
-  if ( (!client_answered) && (tmp != 0))
-	  client_answered = true;
-  if (client_answered && (tmp == 0))
-    delete this;
-}
-
-void MonAppl::setupOKsWatcher(bool activeFlag)
-{
-	try
-	{
-		mko_monitor.setupOKsWatcher(activeFlag);
-	}
-	catch(std::exception& err)
-	{
-		emit toLogList(QVariantList() << QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
-	}
-}
-
-void MonAppl::setupTPOWatcher(bool activeFlag)
-{
-	try
-	{
-		mko_monitor.setupTPOWatcher(activeFlag);
-	}
-	catch(std::exception& err)
-	{
-		emit toLogList(QVariantList() << QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
-	}
+	int tmp = 0;
+	emit keepClientAlive(tmp);
+	if ( (!client_answered) && (tmp != 0))
+		client_answered = true;
+	if (client_answered && (tmp == 0))
+		delete this;
 }
 
 void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
@@ -220,5 +196,117 @@ void MonAppl::setupXChgMonitor( int _addr, int _saddr, double _timeStart, double
 void MonAppl::getXChgState( int id, int& state )
 {
 	state = mko_monitor.getXChgState(id);
+}
+
+void MonAppl::setupOKsWatcher(bool activeFlag)
+{
+	try
+	{
+		mko_monitor.setupOKsWatcher(activeFlag);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::setupTPOWatcher(bool activeFlag)
+{
+	try
+	{
+		mko_monitor.setupTPOWatcher(activeFlag);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
+	}
+}
+
+
+void MonAppl::setupOKsMonitor(bool activeFlag)
+{
+	try
+	{
+		mko_monitor.setupOKsMonitor(activeFlag);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка setupOKsMonitor: %1").arg(err.what()));
+	}
+}
+
+
+void MonAppl::setupMBK04Monitor(bool activeFlag)
+{
+	try
+	{
+		mko_monitor.setupMBK04Monitor(activeFlag);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка setupMBK04Monitor: %1").arg(err.what()));
+	}
+}
+
+
+void MonAppl::setupMKOArrayMonitor(bool activeFlag)
+{
+	try
+	{
+		mko_monitor.setupMKOArrayMonitor(activeFlag);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка setupMKOArrayMonitor: %1").arg(err.what()));
+	}
+}
+
+
+void MonAppl::setupMCANPK(bool activeFlag)
+{
+	try
+	{
+		mko_monitor.setupMCANPK(activeFlag);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка setupMCANPK: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::getMArray_MBK04( QVariantList& outValues, const int arrayID, const double timeAt )
+{
+	try
+	{
+		outValues = mko_monitor.getMArray_MBK04(arrayID, timeAt);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getMArray_MBK04: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::getMArray_MKO( QVariantList& outValues, const int arrayID, const double timeAt )
+{
+	try
+	{
+		outValues = mko_monitor.getMArray_MKO(arrayID, timeAt);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getMArray_MKO: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::getOKs_MKO( QVariantList& outValues, const QVariantList& okIDs, const double timeAt )
+{
+	try
+	{
+		outValues = mko_monitor.getOKs_MKO(okIDs, timeAt);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getOKs_MKO: %1").arg(err.what()));
+	}
 }
 

@@ -11,7 +11,7 @@ void BU_OKCollector_Listener::Commit(const OMNI_msg& mko_msg)
 	for(int i = 0; i < mko_msg.words.size(); ++i)
 	{
 		snapshot->storeRawData(mko_msg.addr, mko_msg.saddr, i,
-			static_cast<OKSnapshot::BuMsgWord>(mko_msg.words.at(i).toUInt()));
+			static_cast<MkoOKSnapshot::BuMsgWord>(mko_msg.words.at(i).toUInt()));
 	}
 }
 
