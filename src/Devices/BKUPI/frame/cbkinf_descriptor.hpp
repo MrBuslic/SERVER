@@ -74,7 +74,7 @@ public:
 				QVector<BYTE> cbk_byte_inf;
 				int byte_ind = (cur_pars.byteNum - 1 + (cur_pars.startStr - 1) * cur_pars.bytesInStr);
 				int calc_start_sd = byte_ind/2;
-				bool flag = bool(byte_ind % 2), find_zero = false, pi8 = ((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"));
+				bool flag = ((byte_ind % 2) != 0), find_zero = false, pi8 = ((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"));
 
 				for(int i = 0, end = receive_frames.count(); i < end; ++i)
 				{

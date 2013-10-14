@@ -13,6 +13,7 @@ public:
 	typedef std::deque<const MessageInfo*> MessageInfoPtrDeque;
 
 	void load(const std::string& xmlPath);
+	bool isLoaded() const;
 
 	const MessageInfo& getInfo(const unsigned short id) const;
 	MessageInfoPtrDeque getMessagesForArray(const int arrayId) const;

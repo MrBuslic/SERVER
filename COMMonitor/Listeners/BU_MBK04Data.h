@@ -13,6 +13,8 @@ class BU_MBK04Data_Listener : public QObject, public MonitorListenerInterface
 public:
 	explicit BU_MBK04Data_Listener(BU_Data::MBK04ArraysHolder* _ptr);
 
+	void loadConfig(const std::string& path);
+
 	void Commit(const OMNI_msg& mko_msg) override;
 
 signals:

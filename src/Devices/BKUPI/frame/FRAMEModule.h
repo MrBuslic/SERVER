@@ -141,9 +141,8 @@ private:
 					for(int j = str_start_ind, end_j = str_end_ind + 1; j < end_j; ++j)
 						std::fill(frame_data + j * bytes_in_str + byte_num -1, frame_data + j * bytes_in_str + byte_num + 63, 0);//2 байта - номер буфера, 2 байта - номер строки, 64 байта - инф цбк
 
-					if(!need_str)
-						need_str = double((cbk_inf_size - cur_cbk_arr_ind)/ 64 + 0.5);
-				
+					if (need_str == 0)
+						need_str = static_cast<int>(ceil(static_cast<double>(cbk_inf_size - cur_cbk_arr_ind) / 64));
 
 					/////////////////////////
 					while(((cur_frame_str + need_str) < (str_end_ind + 1)) && (((writes_in_frame ==1 )&& prev_frame_data) || !writes_in_frame))
@@ -159,7 +158,7 @@ private:
 							break;
 						}
 
-						need_str = double((cbk_inf_size - cur_cbk_arr_ind)/ 64 + 0.5);
+						need_str = static_cast<int>(ceil(static_cast<double>(cbk_inf_size - cur_cbk_arr_ind) / 64));
 					}
 
 					prev_frame_data = false;

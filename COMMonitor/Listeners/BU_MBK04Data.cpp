@@ -48,6 +48,10 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	if (TxData.size() != 32)
 		throw std::exception("MBK04: malformed data block");
 
+	if (!m_arrayDataHolder.isLoaded())
+		throw std::exception("MBK04: no configuration");
+
+
 	// 0 слово - идентификатор
 	unsigned short rawCurrentBlockID = static_cast<unsigned short>(TxData.at(0).toUInt());
 	const MArrayReader::MessageInfo& blockDescr = m_arrayDataHolder.getInfo(rawCurrentBlockID);
@@ -85,19 +89,12 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	statePtr->setDataPart(msgNum, dataPart);
 }
 
-BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr ) 
+BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr )
 	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE)
+{ }
+
+void BU_MBK04Data_Listener::loadConfig( const std::string& path )
 {
-	try
-	{
-		// FIXME: hedger: move to config
-		m_arrayDataHolder.load("d://migrate//projects//env//ServerSide//mca_desc.xml");
-	}
-	catch (const std::exception& e)
-	{
-		// FIXME!
-	}
-	catch (...)
-	{
-	}
+	m_arrayDataHolder.load(path);
+
 }

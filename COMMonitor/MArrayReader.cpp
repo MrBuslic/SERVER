@@ -105,3 +105,8 @@ MArrayReader::MessageInfoPtrDeque MArrayReader::getMessagesForArray( const int a
 
 	return ret;
 }
+
+bool MArrayReader::isLoaded() const
+{
+	return !ID.empty();
+}

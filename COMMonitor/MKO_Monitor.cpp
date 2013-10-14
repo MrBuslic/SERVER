@@ -1,7 +1,8 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
 #include "Listeners/OKNPK.h"
-//#include "../crashlib/Trace.h"
+#include "../crashlib/Trace.h"
+#include <QAxFactory>
 
 int Mko_Monitor::clients = 0;
 
@@ -12,6 +13,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
 	omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
+
+	QueryPerformanceFrequency(&referenceFreq);
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
@@ -29,22 +32,35 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 			new BU_MBK04Data_Listener(&mbk04ArrayStates)
 		);
 
+	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
+	
+	QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	try
+	{
+		pBU_MBK04Data_Listener->loadConfig(std::string(codec->fromUnicode(descPath)));
+	}
+	catch (const std::exception& e)
+	{
+		//MessageBox(0, L"mca_desc.xml not found!", L"Error!", MB_ICONINFORMATION);
+		// nothing to do; MBK04 will throw exceptions later
+	}
+
 	pBU_MkoData_Listener = std::unique_ptr<BU_MkoData_Listener>(
 			new BU_MkoData_Listener(&mkoArrayStates)
 		);
 
-	setupListener(pBU_TimeStamp_Listener.get(), true);
 	connect(pBU_TimeStamp_Listener.get(), SIGNAL(timeTick(int, QDateTime)),
 		this, SLOT(onTimeTick(int, QDateTime)));
+	setupListener(pBU_TimeStamp_Listener.get(), true);
 
 	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double&)),
 		this, SLOT(getOnboardTimeStamp(double&)));
+	setupListener(pBU_MBK04Data_Listener.get(), true);
 
-	setupListener(pBU_MkoData_Listener.get(), true);
 	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double&)),
 		this, SLOT(getOnboardTimeStamp(double&)));
-
-	QueryPerformanceFrequency(&referenceFreq);
+	setupListener(pBU_MkoData_Listener.get(), true);
 }
 
 Mko_Monitor::~Mko_Monitor()
