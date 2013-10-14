@@ -22,20 +22,16 @@ include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
 
-add_executable(kpa_mch WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
-target_link_libraries (kpa_mch ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
+add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
+target_link_libraries (kpa_mch2 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
 
-ADD_CUSTOM_COMMAND(TARGET kpa_mch
+ADD_CUSTOM_COMMAND(TARGET kpa_mch2
 									 POST_BUILD
-									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\kpa_mch.exe /idl ${COMMON_BIN_DIR}\\kpa_mch.idl
-									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\kpa_mch.idl /tlb ${COMMON_BIN_DIR}\\kpa_mch.tlb
-									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\kpa_mch.tlb -o 	${COMMON_BIN_DIR}\\kpa_mch -n kpa_mchLib
-									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe kpa_mch
+									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\kpa_mch2.exe /idl ${COMMON_BIN_DIR}\\kpa_mch2.idl
+									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\kpa_mch2.idl /tlb ${COMMON_BIN_DIR}\\kpa_mch2.tlb
+									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\kpa_mch2.tlb -o 	${COMMON_BIN_DIR}\\kpa_mch2 -n kpa_mch2Lib
+									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe kpa_mch2
 									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
-                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch.tlb /Y
-                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch.cpp /Y
-                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch.h /Y)
-
-add_custom_command(OUTPUT ${COMMON_PR_DIR}\\kpa_mch.cpp ${COMMON_PR_DIR}\\kpa_mch.h
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\kpa_mch.cpp 		${COMMON_PR_DIR}\\kpa_mch.cpp /Y
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\kpa_mch.h 			${COMMON_PR_DIR}\\kpa_mch.h /Y)
+                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.tlb /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.cpp /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.h /Y)

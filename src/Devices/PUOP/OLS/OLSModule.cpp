@@ -168,6 +168,9 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	int tmp_periods = chan_group.get_periods();
 	periods_form[0] = tmp_periods;
 	ViUInt32 cycles_form[1]={_cycles};
+	if (_cycles == -1)
+		cycles_form[0]=1;
+
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
 	SErrorLog::Instance().writeln("=============================================================");
@@ -180,11 +183,16 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	//	SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
 	SErrorLog::Instance().writeln("=============================================================");
-	int stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	int stat = unols_stop(handler, GENERATOR);
+	throw_error(stat);
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
 	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
 	throw_error(stat);
-	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный НЕбесконечный
+	if (_cycles == -1)
+		stat = unols_set_mode(handler, GENERATOR, 1, 1, 0); //формирование однократный БЕсконечный
+	else
+		stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный НЕбесконечный
 	throw_error(stat);
 	stat = unols_trigger(handler, GENERATOR); //подготовка
 	throw_error(stat);
@@ -527,4 +535,10 @@ OLSModule::OLSModule()
 void OLSModule::RenewDevices()
 {
 	SearchDevices<OLSModuleDevice>("ОЛС", UNOLS_MODEL_CODE);
+}
+
+void OLSModuleDevice::stop_ols(int _device)
+{
+	int stat = unols_stop(handler, _device);
+	throw_error(stat);
 }

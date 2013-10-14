@@ -43,7 +43,7 @@ void FRAMEModuleDevice::deinit()
 
 void FRAMEModuleDevice::set_channels(const Chan_group& chan_group)
 {
-	ols()->set_channels(chan_group);
+	ols()->set_channels(chan_group, false, -1);
 }
 
 void FRAMEModule::set_schbk(int SCHBK)
@@ -103,5 +103,17 @@ void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
 					frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
 		}
 	}
+
 	set_channels(frame_group);
+}
+
+
+void FRAMEModule::setMode(QString _mode)
+{
+	data_includer.setMode(_mode);
+}
+
+void FRAMEModule::setModeParams(QList<int> _params)
+{
+	data_includer.setModeParams(_params);
 }

@@ -82,6 +82,9 @@ for (size_t i = 0; i < A; ++i)
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
 	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
 
 	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
 	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
@@ -232,6 +235,31 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
+
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+
+// Длина строки информации
+	size_t lineSize = modeData[5];
+	
+	// Массив под одну строку информации
+	std::vector<ViInt8> data(lineSize);
+	// Заполняем строку размноженным эталоном
+	std::generate(data.begin(), data.end(), DataGenerator(IMYA));
+
+// Количество строк
+	size_t A = modeData[3] - 1;//для ПИ15 modeData[3] - 800); 
+
+// Массив под всю информацию кадра - строки * ширина
+	std::vector<ViInt8> DTS(A * lineSize);
+// Заполнение массива строками
+	//for (auto it = DTS.begin(); it != DTS.end(); it += A)
+	//	std::copy(data.begin(), data.end(), it);
+for (size_t i = 0; i < A; ++i)
+	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
+
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
@@ -250,13 +278,22 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 
 int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 {
-	return NOT_IMPLEMENTED;
+	auto frame_handler = getModuleReference<FRAMEModule>();
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+	frame_handler.setMode("ПИ8");
+	frame_handler.setModeParams(modeData);
+	OCHISTIT_IMIT_KADR_impl();
+	return SUCCESS;
 }
 int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 {
+	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
 	return NOT_IMPLEMENTED;
 }
 int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
-	return NOT_IMPLEMENTED;
+	auto frame_handler = getModuleReference<FRAMEModule>();
+	//frame_handler.init_frame();
+	//frame_handler.set_psp();
+	return SUCCESS;
 }

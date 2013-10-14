@@ -323,6 +323,9 @@ public:
 	void init_frame(BYTE_ARRAY _frame);
 	void set_psp(BYTE_ARRAY _psp);
 
+
+	void setMode(QString _mode);
+	void setModeParams(QList<int> _params);
 };
 SINGLETON_DEF(FRAMEModule);
 

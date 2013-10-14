@@ -70,6 +70,8 @@ void RMinit::fill_map()
 				device_model = UNMBASE_MODEL_CODE;
 				device_slot = NOT_VXI_SLOT;
 			}
+			else
+				continue;
 		}
 
 		if ((intf_type&0xFF) == VI_INTF_USB)
