@@ -409,3 +409,29 @@ void Mko_Monitor::setupMKOArrayMonitor( bool activeFlag )
 	setupListener(static_cast<ListenerPtr>(pBU_MkoData_Listener.get()), activeFlag);
 }
 
+QVariantList Mko_Monitor::getMArray_MBK04( const int arrayID, const double timeAt )
+{
+	return getMArray<BU_Data::MBK04MArraySnapshot>(&mbk04ArrayStates, arrayID, timeAt);
+}
+
+QVariantList Mko_Monitor::getMArray_MKO( const int arrayID, const double timeAt )
+{
+	return getMArray<BU_Data::MkoMArraySnapshot>(&mkoArrayStates, arrayID, timeAt);
+}
+
+QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double timeAt )
+{
+	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Get(timeAt);
+	if (sshot == nullptr)
+		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
+
+	QVariantList ret;
+	std::transform(okIDs.constBegin(), okIDs.constEnd(), std::back_inserter(ret),
+		[&sshot](const QVariant& okID)
+		{
+			return sshot->getOK(okID.toUInt());
+		});
+
+	return ret;
+}
+

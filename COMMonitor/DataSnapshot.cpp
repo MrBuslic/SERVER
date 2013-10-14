@@ -105,8 +105,8 @@ namespace BU_Data
 
 	void MkoMArraySnapshot::setData( const DataArrayId arrayId, const BuDataArray& srcdata )
 	{
-		 data = srcdata;
-		 id = arrayId;
+		data = srcdata;
+		id = arrayId;
 	}
 
 }

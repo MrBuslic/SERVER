@@ -79,7 +79,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	else 
 		statePtr = snapshotStorage->Get(currTime);
 
-	if (statePtr == nullptr) // печаль
+	if (statePtr == nullptr) // печаль и огорчение
 		throw std::exception("Начало блока потеряно");
 
 	statePtr->setDataPart(msgNum, dataPart);

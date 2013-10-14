@@ -67,6 +67,10 @@ public slots:
 	void setupMKOArrayMonitor(bool activeFlag);
 	void setupMCANPK(bool activeFlag);
 
+	void getMArray_MBK04(QVariantList& outValues, const int arrayID, const double timeAt);
+	void getMArray_MKO(QVariantList& outValues, const int arrayID, const double timeAt);
+	void getOKs_MKO(QVariantList& outValues, const QVariantList& okIDs, const double timeAt);
+
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
 

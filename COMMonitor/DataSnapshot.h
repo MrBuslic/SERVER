@@ -20,6 +20,8 @@ namespace BU_Data
 		M2, M3, M4, M5, M6, M7, M8, M9, M10, 
 		M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, 
 		M21, M22, M23, M24, M25, M26, M27, M28,
+		MMAX,
+
 		/*ÓÊÏ*/
 		UKP_VREMYA,
 		UKP_NAVIG,
@@ -72,7 +74,7 @@ namespace BU_Data
 			delete buffer;
 		}
 
-		typename T::Ptr Get(typename T::onboardTimeType tStamp)
+		typename T::Ptr Get(typename T::onboardTimeType tStamp) const
 		{
 			//auto it = std::find_if(buffer->begin(), buffer->end(), [=](const T::Ptr& ptr)
 			//{
@@ -90,8 +92,8 @@ namespace BU_Data
 
 			return *it;
 		}
-		
-		typename T::Ptr operator[](typename T::onboardTimeType tStamp)
+
+		typename T::Ptr operator[] (typename T::onboardTimeType tStamp) const
 		{
 			return Get(tStamp);
 		}
@@ -110,7 +112,7 @@ namespace BU_Data
 	class MArrayHolder
 	{
 	public:
-		typename Storage::Ptr operator [](DataArrayId id)
+		typename Storage::Ptr operator[] (const DataArrayId id)
 		{
 			auto it = data.find(id);
 			if (it != data.end())

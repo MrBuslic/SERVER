@@ -85,12 +85,12 @@ MonAppl::~MonAppl()
 
 void MonAppl::checkAlive()
 {
-  int tmp = 0;
-  emit keepClientAlive(tmp);
-  if ( (!client_answered) && (tmp != 0))
-	  client_answered = true;
-  if (client_answered && (tmp == 0))
-    delete this;
+	int tmp = 0;
+	emit keepClientAlive(tmp);
+	if ( (!client_answered) && (tmp != 0))
+		client_answered = true;
+	if (client_answered && (tmp == 0))
+		delete this;
 }
 
 void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
@@ -271,6 +271,42 @@ void MonAppl::setupMCANPK(bool activeFlag)
 	catch(std::exception& err)
 	{
 		emit toLogList(QVariantList() << QString("Ошибка setupMCANPK: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::getMArray_MBK04( QVariantList& outValues, const int arrayID, const double timeAt )
+{
+	try
+	{
+		outValues = mko_monitor.getMArray_MBK04(arrayID, timeAt);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getMArray_MBK04: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::getMArray_MKO( QVariantList& outValues, const int arrayID, const double timeAt )
+{
+	try
+	{
+		outValues = mko_monitor.getMArray_MKO(arrayID, timeAt);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getMArray_MKO: %1").arg(err.what()));
+	}
+}
+
+void MonAppl::getOKs_MKO( QVariantList& outValues, const QVariantList& okIDs, const double timeAt )
+{
+	try
+	{
+		outValues = mko_monitor.getOKs_MKO(okIDs, timeAt);
+	}
+	catch(std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getOKs_MKO: %1").arg(err.what()));
 	}
 }
 

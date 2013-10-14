@@ -74,6 +74,15 @@ public:
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 
+	template <class StateStorage>
+	QVariantList getMArray( 
+		typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
+		const int arrayID, const double timeAt);
+
+	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
+	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
+	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
+
 	void add_client();
 	void remove_client();
 
@@ -143,8 +152,8 @@ private:
 	bool onboardTimeTicking;
 
 	QDateTime latestOnboardUTC;
-	BU_Data::MkoOKSStorage okStates;
 
+	BU_Data::MkoOKSStorage okStates;
 	BU_Data::MkoArraysHolder mkoArrayStates;
 	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
 
@@ -177,5 +186,23 @@ public slots:
 	void timer_timeout();
 	void getOnboardTimeStamp(double& time);
 };
+
+template <class StateStorage>
+QVariantList Mko_Monitor::getMArray( 
+	typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
+	const int arrayID, const double timeAt )
+{
+	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
+	if ((arrBUID < BU_Data::M1) || (arrBUID > BU_Data::MMAX))
+		throw std::invalid_argument("Неверный идентификатор массива");
+
+	typename StateStorage::Ptr sshot = (*pHolder)[arrBUID]->Get(timeAt);
+	if (sshot == nullptr)
+		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
+
+	assert(sshot->getId() == arrBUID);
+
+	return sshot->getData();
+}
 
 SINGLETON_DEF(Mko_Monitor);
