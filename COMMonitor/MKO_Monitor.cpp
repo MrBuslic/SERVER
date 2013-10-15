@@ -61,6 +61,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double*)),
 		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
 	setupListener(pBU_MkoData_Listener.get(), true);
+
+	setupListener(pBU_OKCollector_Listener.get(), true);
 }
 
 Mko_Monitor::~Mko_Monitor()
@@ -68,6 +70,8 @@ Mko_Monitor::~Mko_Monitor()
 	setupListener(pBU_TimeStamp_Listener.get(), false);
 	setupListener(pBU_MBK04Data_Listener.get(), false);
 	setupListener(pBU_MkoData_Listener.get(), false);
+
+	setupListener(pBU_OKCollector_Listener.get(), false);
 
 	disconnect(this);
 
@@ -89,6 +93,8 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	QueryPerformanceCounter(&latestOnboardTimestamp);
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
+
+	pBU_OKCollector_Listener->newBlock(onboardTimeStamp());
 
 	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
 		/(referenceFreq.QuadPart);
