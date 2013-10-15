@@ -33,6 +33,7 @@ file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
 file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
 file(TO_NATIVE_PATH "${Srv1_Component_include}" Srv1_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
+file(TO_NATIVE_PATH "${KPA_MCH_OPERATORS_Component_include}" KPA_MCH_Operators_DIR)
 
 set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
 														PROPERTIES GENERATED TRUE) 
@@ -50,7 +51,16 @@ add_custom_target(	generated_files
 
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Srv1_DIR}\\application_props.hpp
-
+										
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_PK_MT_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_PK_MT_impl.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_PK_MT_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_PK_MT_impl.cpp
+										
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_IKNS_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_IKNS_impl.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_IKNS_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_IKNS_impl.cpp
+										
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_KIP_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_KIP_impl.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_KIP_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_KIP_impl.cpp
+										
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
 
@@ -88,10 +98,12 @@ add_dependencies(comapp1 LKALib)
 add_dependencies(comapp2 COMMon)
 add_dependencies(comapp3 qtservice)
 add_dependencies(bto_srv qtservice)
-add_dependencies(kpa_mch qtservice)
 #add_dependencies(mbk02 COMMon)
 #add_dependencies(comapp2 comapp1)
 #add_dependencies(test_app COMMon)
+add_dependencies(kpa_mch2 qtservice)
+add_dependencies(kpa_mch2 fast_connect)
+
 
 SET_PROPERTY(TARGET ASN_Serv  PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET comapp1  PROPERTY FOLDER "Servers")
