@@ -193,10 +193,14 @@ QVariantList Mko_Monitor::getMArray(
 	const int arrayID, const double timeAt )
 {
 	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
-	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::MMAX))
+	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::DATA_MAX))
 		throw std::invalid_argument("Неверный идентификатор массива");
 
-	typename StateStorage::Ptr sshot = (*pHolder)[arrBUID]->Get(timeAt);
+
+	typename StateStorage::Ptr sshot = (timeAt < 0) ? 
+		(*pHolder)[arrBUID]->Current() :
+		(*pHolder)[arrBUID]->Get(timeAt);
+
 	if (sshot == nullptr)
 		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
 

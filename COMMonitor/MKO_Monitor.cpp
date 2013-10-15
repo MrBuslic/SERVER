@@ -51,15 +51,15 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		);
 
 	connect(pBU_TimeStamp_Listener.get(), SIGNAL(timeTick(int, QDateTime)),
-		this, SLOT(onTimeTick(int, QDateTime)));
+		this, SLOT(onTimeTick(int, QDateTime)), Qt::DirectConnection);
 	setupListener(pBU_TimeStamp_Listener.get(), true);
 
 	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double*)),
-		this, SLOT(getOnboardTimeStamp(double*)));
+		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
 	setupListener(pBU_MBK04Data_Listener.get(), true);
 
 	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double*)),
-		this, SLOT(getOnboardTimeStamp(double*)));
+		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
 	setupListener(pBU_MkoData_Listener.get(), true);
 }
 
@@ -277,7 +277,7 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 		utcStamp->addMSecs(static_cast<qint64>(timeOffset * 1000));
 	}
 
-	return static_cast<double>(latestOnboardTick) * 4 + timeOffset * 1E6;
+	return static_cast<double>(latestOnboardTick) * 4 + timeOffset;
 }
 
 void Mko_Monitor::add_client()
@@ -445,7 +445,8 @@ QVariantList Mko_Monitor::getMArray_MKO( const int arrayID, const double timeAt 
 
 QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double timeAt )
 {
-	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Get(timeAt);
+	BU_Data::MkoOKSnapshot::Ptr sshot = (timeAt < 0) ? okStates.Current() : okStates.Get(timeAt);
+
 	if (sshot == nullptr)
 		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
 
