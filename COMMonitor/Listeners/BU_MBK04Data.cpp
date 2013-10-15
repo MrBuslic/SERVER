@@ -13,14 +13,14 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 	{
 	case DATA_3:
 		if (LatestTx == DATA_4)
-			throw std::exception("Broken transmission (1)!");
+			throw std::exception("BU_MBK04Data_Listener: Broken transmission (1)!");
 		LatestTx = DATA_3;
 		std::copy(mko_msg.words.begin(), mko_msg.words.end(), std::back_inserter(TxData));
 		break;
 
 	case DATA_4:
 		if (LatestTx == DATA_3)
-			throw std::exception("Broken transmission (2)!");
+			throw std::exception("BU_MBK04Data_Listener: Broken transmission (2)!");
 		LatestTx = DATA_4;
 		std::copy(mko_msg.words.begin(), mko_msg.words.end(), std::back_inserter(TxData));
 		break;
@@ -30,7 +30,7 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 		if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
 			|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
 		{
-			throw std::exception("Broken transmission (3)!");
+			throw std::exception("BU_MBK04Data_Listener: Broken transmission (3)!");
 		}
 
 		ProcessDataBlock();
@@ -46,11 +46,10 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 {
 	// use TxData
 	if (TxData.size() != 32)
-		throw std::exception("MBK04: malformed data block");
+		throw std::exception("BU_MBK04Data_Listener: размер сообщения не равен 32 словам");
 
 	if (!m_arrayDataHolder.isLoaded())
-		throw std::exception("MBK04: no configuration");
-
+		throw std::exception("BU_MBK04Data_Listener: не загружен файл конфигурации (mca_desc.xml)");
 
 	// 0 слово - идентификатор
 	unsigned short rawCurrentBlockID = static_cast<unsigned short>(TxData.at(0).toUInt());
@@ -87,7 +86,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 		statePtr = snapshotStorage->Get(currTime);
 
 	if (statePtr == nullptr) // печаль и огорчение
-		throw std::exception("Начало блока потеряно");
+		throw std::exception("BU_MBK04Data_Listener: Начало блока потеряно");
 
 	statePtr->setDataPart(msgNum, dataPart);
 }

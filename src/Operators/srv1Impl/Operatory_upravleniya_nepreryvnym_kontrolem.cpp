@@ -3,6 +3,16 @@
 #include "OKReader.h"
 #include <exception>
 
+int MApplication::USTANOVIT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::SNYAT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
+{
+	return NOT_IMPLEMENTED;
+}
+
 int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 {
 	//OMNIBUSModule::RemoveMKOControl rmk(getModuleReference<OMNIBUSModule>()); - не так

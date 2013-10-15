@@ -163,10 +163,12 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 				retrieve_wait.wakeAll();
 			msg_mutex.unlock();
 		}
+
 		T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
 		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)
 		{
 			QString msg;
+			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 			try
 			{
 				(*itr)->Commit(*i);
@@ -179,12 +181,16 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			{
 				emit TpoDataError(e.what());
 			}
+			catch (const ListenerMessage& msg)
+			{
+				emit toLogList(QVariantList() 
+					<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
+					<< codec->toUnicode(msg.what()));
+			}
 			catch (const std::exception& other)
 			{
-				static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-
 				emit toLogList(QVariantList() 
-					<< "МОНИТОР МКО: исключение при обработке сообщений"
+					<< "МОНИТОР МКО: ошибка при обработке сообщений:"
 					<< codec->toUnicode(other.what()));
 			}
 		}

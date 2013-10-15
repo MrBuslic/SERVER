@@ -327,9 +327,13 @@ private:
 
 	void init_pp();
 
-	int decode_utc(QString utc);
-	int decode_bv(QString bv);
-	int form_vk(QString NOM_KOM, QString BV);
+	int decode_utc(const QString& utc);
+
+	static const int BV_MAX = 0x7FFF;
+	int get_bv_seconds(const QString& bv);
+	double get_bv_seconds_double(const QString& bv);
+	int decode_bv(const QString& bv);
+	int form_vk(const QString& NOM_KOM, const QString& BV);
 	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, QString KU_Mode = "МКО");
 
 	/*!
@@ -565,12 +569,23 @@ public slots:
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1);
 
+	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
+	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
+
 	// НЕ оператор!
-	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data);
+	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
+		const QString& arrName = "");
 
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
+
+	int KONTROL_UKP_VREMYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_UPR_INF(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
+
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
 	int CHTENIE_OK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
