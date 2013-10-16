@@ -626,7 +626,7 @@ bool MApplication::check_kiak_words(int nom, int mask)
 }
 int MApplication::KONTROL_KIAK_impl(QString IMYA) 
 {
-	MDSModule* mds_handler;
+	MDSModule* mds_handler = nullptr;
 	try
 	{
 		mds_handler = &getModuleReference<MDSModule>();
@@ -646,7 +646,8 @@ int MApplication::KONTROL_KIAK_impl(QString IMYA)
 		return LOGIC_ERROR;
 	}
 
-	if(mds_handler && (!mds_handler->checkCBKtelemetry()))
+	CBKModule& cbk_handler = getModuleReference<CBKModule>();
+	if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) == 0xFE) )
 	{
 		toProtocol(tr("Выполнение невозможно. ЦБК выключен"));
 		return LOGIC_ERROR;
