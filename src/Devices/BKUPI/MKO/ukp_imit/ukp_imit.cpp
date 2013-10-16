@@ -1,4 +1,6 @@
 #include "ukp_imit.h"
+#include <limits>
+
 UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 {
 	state_KK = 0;
@@ -32,7 +34,7 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 void UKP_Imitator::turn_on(int _bv)
 {
 	start_BV = _bv;
-	stop_BV = INFINITE;
+	stop_BV = INT_MAX;
 }
 
 void UKP_Imitator::turn_off(int _bv)
@@ -155,7 +157,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 {
 	UKP_DATA::iterator ukp_itr = imit_data.find(BV);
 	if (ukp_itr == imit_data.end())
-		imit_data.insert(BV, form_arrays());
+		ukp_itr = imit_data.insert(BV, form_arrays());
 	ARRAY_DATA::iterator array_itr = ukp_itr->find(subadr);
 	if (array_itr == ukp_itr->end())
 		throw std::exception("Недопустимый подадрес для имитатора УКП");

@@ -13,7 +13,7 @@ BU_MkoData_Listener::BlocksDescrMap BU_MkoData_Listener::s_msgMap = boost::assig
 	(BuildAddr(27, 2),  BU_MkoData_Listener::BlockDescr(M5, true, 1,  31, 0))
 	(BuildAddr(27, 5),  BU_MkoData_Listener::BlockDescr(M6, true, 20, 32, 0))
 	(BuildAddr(27, 6),  BU_MkoData_Listener::BlockDescr(M7, true, 1,  14, 0))
-	(BuildAddr(27, 7),  BU_MkoData_Listener::BlockDescr(M8, true, 7,  32, 28))
+	(BuildAddr(27, 3),  BU_MkoData_Listener::BlockDescr(M8, true, 7,  32, 28))
 
 	// Чтение из БАО-В
 	(BuildAddr(10, 5),  BU_MkoData_Listener::BlockDescr(M14, true, 3,  28, 0))
