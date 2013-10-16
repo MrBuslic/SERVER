@@ -71,9 +71,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для МЦА"), NPK(0), NPK_power(0)
 {
- 	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
+ 	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 
 	signalObj = &SSignalClass::Instance();
@@ -194,20 +194,24 @@ bool MApplication::connect_mbk07()
 
 		if(ask_code == 2)//кнопка "продолжить"
 		{
-			toLog("Ошибка при соединении с РМ МБК07");
+			toLog("Ошибка при соединении с службой РМ МБК07");
 			break;
 		}
 		mbk07_obj->setControl(con_str);
 	}
 	if(ask_code != 2)
 	{
-		changeStatusFunc("РМ МБК07/Соединение","установлено");
 		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
-		mbk07_obj->connect_kpa();
-		changeStatusFunc("РМ МБК07/Режим","ПИ15");
-		changeStatusFunc("РМ МБК07/Антенна","ОНА");
-		changeStatusFunc("РМ МБК07/Литера","1");
+		if (mbk07_obj->connect_kpa())
+		{
+			changeStatusFunc("РМ МБК07/Соединение","установлено");
+			changeStatusFunc("РМ МБК07/Режим","ПИ15");
+			changeStatusFunc("РМ МБК07/Антенна","ОНА");
+			changeStatusFunc("РМ МБК07/Литера","1");
+		}
+		else
+			toLog("Ошибка при соединении с РМ МБК07");
 	}
 	return true;
 }
