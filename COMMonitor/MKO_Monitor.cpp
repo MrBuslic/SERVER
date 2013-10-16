@@ -12,8 +12,6 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
 	omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
-	//connect(&signal_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
-	//signal_timer.start(200);
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pTimeListener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
@@ -23,16 +21,16 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
-	pOKMonitorListener = std::unique_ptr<BU_OKCollector_Listener>(
+	pBU_OKCollector_Listener = std::unique_ptr<BU_OKCollector_Listener>(
 			new BU_OKCollector_Listener(&okStates)
 		);
 
 	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-		new BU_MBK04Data_Listener(&mbk04States)
+			new BU_MBK04Data_Listener(&mbk04States)
 		);
 
 	pBU_DataCollector_Listener = std::unique_ptr<BU_MkoData_Listener>(
-		new BU_MkoData_Listener(&sourceStates)
+			new BU_MkoData_Listener(&sourceStates)
 		);
 
 	setupListener(pTimeListener.get(), true);
@@ -110,8 +108,7 @@ void Mko_Monitor::run()
 		}
 		catch(...)
 		{
-			int hhh = 0;//O_o эт че за хня?
-			hhh +=1;
+			emit toLogList(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!");
 		}
 	}
 	//T << "stop" << std::endl;
@@ -244,7 +241,7 @@ void Mko_Monitor::setupOKsWatcher(bool activeFlag)
 
 void Mko_Monitor::setupOKsMonitor(bool activeFlag)
 {
-	setupListener(static_cast<ListenerPtr>(pOKMonitorListener.get()), activeFlag);
+	setupListener(static_cast<ListenerPtr>(pBU_OKCollector_Listener.get()), activeFlag);
 }
 
 void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)

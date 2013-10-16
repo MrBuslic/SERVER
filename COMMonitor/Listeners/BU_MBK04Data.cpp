@@ -1,4 +1,5 @@
 #include "BU_MBK04Data.h"
+#include <boost/assign.hpp>
 
 using namespace BU_Data;
 
@@ -47,7 +48,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	// use TxData
 	int rawCurrentBlockType = TxData.at(0).toUInt(); // UNCONFIRMED
 
-	double currTime;
+	double currTime = 0.0;
 	emit getTime(currTime);
 	
 	// FIXME: DIRTY
@@ -56,4 +57,26 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	
 	auto newState = snapshotStorage->Add(currTime);
 	newState->setData(currentBlockType, TxData);
+}
+
+static int BuildAddr(const unsigned char addr, const unsigned char saddr)
+{
+	return (addr << 8) | (saddr);
+}
+
+BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MkoStateStorage* _ptr ) 
+	: cbkData(_ptr), LatestTx(ADDR_NONE)
+{
+	// FIXME: hedger: move to config
+	try
+	{
+		m_arrayDataHolder.load("d://migrate//projects//env//ServerSide//mca_desc.xml");
+	}
+	catch (const std::exception& e)
+	{
+		// FIXME!
+	}
+	catch (...)
+	{
+	}
 }

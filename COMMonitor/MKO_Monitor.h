@@ -13,7 +13,7 @@
 #include "omnibus.h"
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
-#include "okmonitor.h"
+#include "DataSnapshot.h"
 #include "Listeners/OKNPK.h"
 #include "Listeners/MCANPK.h"
 #include "Listeners/XChg.h"
@@ -30,38 +30,12 @@ class Mko_Monitor : public QThread
 {
 	Q_OBJECT
 
-private:
-	///Список сообщений от монитора
-	typedef std::list<OMNI_msg> msg_list;
-	/**
-	*	\brief Конструктор класса Mko_Monitor
-	*	\param parent - родительский объект
-	*/
-	Mko_Monitor(QObject* parent = 0);
-
-	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 public:
-	QWaitCondition retrieve_wait;
-	///Мьютекс на модификацию флагов регистрации сообщения
-	QMutex msg_mutex;
-	QMutex lst_mutex;
-	///Мьютекс на модификацию списка сообщений
-	QMutex list_mutex;
-	QMutex awaited_map_mutex;
-	///Таймер пакетной обработки
-	QTimer signal_timer;
-	///Временный список сообщений
-	QVariantList timer_msg_list;
-	///Флаг успешной регистрации сообщения
-	bool retrieved_flag;
-	///Сообщение, которое нужно зарегистрировать
-	OMNI_msg awaited_msg;
-	///Адрес, на котором ожидается сообщение
-	int awaited_addr;
-	///Останов потока
-	void end_thread();
 	///Деструктор класса Mko_Monitor
 	~Mko_Monitor();
+
+	///Останов потока
+	void end_thread();
 
 	/**
 	*	\brief Получение метки времени
@@ -100,7 +74,6 @@ public:
 
 	void add_client();
 	void remove_client();
-	QList<int> awaited_msgs;
 
 	int setupXChgMonitor(int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
@@ -108,13 +81,40 @@ public:
 
 	XChgListener::XChgState getXChgState(int id);
 
-private:
-	int latestXChgId;
-	int allocXChgId();
+	///Мьютекс на модификацию флагов регистрации сообщения
+	QMutex msg_mutex;
+	QList<int> awaited_msgs;
+	OMNI_msg awaited_msg;
+	QWaitCondition retrieve_wait;
+	QMutex awaited_map_mutex;
+	///Флаг успешной регистрации сообщения
+	bool retrieved_flag;
+	///Сообщение, которое нужно зарегистрировать
 
-	//typedef std::shared_ptr<MonitorListenerInterface>  ListenerPtr;
+private:
+	///Число слов данных в одной строке при формировании сообщения серверу
+	static const int msgs_in_row = 4;
+	static int clients;
+
+	friend struct Loki::CreateUsingNew<Mko_Monitor>;
+
+	///Список сообщений от монитора
+	typedef std::list<OMNI_msg> msg_list;
 	typedef MonitorListenerInterface* ListenerPtr;
-	QList<ListenerPtr> listeners;
+
+	/**
+	*	\brief Конструктор класса Mko_Monitor
+	*	\param parent - родительский объект
+	*/
+	explicit Mko_Monitor(QObject* parent = 0);
+
+	int allocXChgId();
+	void setupListener(ListenerPtr pListener, bool activeFlag);
+	/**
+	*	\brief Чтение буфера монитора с сохранением новых сообщений
+	*	\param chan - номер канала, для которого выполняется чтение
+	*/
+	void read_chan(CHANNELS chan);
 
 	std::map<int /*ИД операции мониторинга*/, XChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgListener::XChgState> completedXChgResults;
@@ -126,33 +126,31 @@ private:
 	std::unique_ptr<MCANPKListener> pMCANPKListener;
 
 	std::unique_ptr<BU_TimeStamp_Listener> pTimeListener;
-	std::unique_ptr<BU_OKCollector_Listener> pOKMonitorListener;
+	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
 	std::unique_ptr<BU_MBK04Data_Listener> pMBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_DataCollector_Listener;
 
-	void setupListener(ListenerPtr pListener, bool activeFlag);
+	int alive_cycles;
+	int latestOnboardTick;
+
+	int latestXChgId;
+	LARGE_INTEGER referenceFreq, latestOnboardTimestamp;
+
 	///Признак окончания ожидания регистрации сообщения
 	bool ended;
-	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
-	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
-	/**
-	*	\brief Чтение буфера монитора с сохранением новых сообщений
-	*	\param chan - номер канала, для которого выполняется чтение
-	*/
-	void read_chan(CHANNELS chan);
-	///Число слов данных в одной строке при формировании сообщения серверу
-	static const int msgs_in_row = 4;
-	int alive_cycles;
-	static int clients;
+	bool onboardTimeTicking;
 
+	QDateTime latestOnboardUTC;
 	BU_Data::OkStorage okStates;
 	BU_Data::MkoStateStorage sourceStates;
 	BU_Data::MkoStateStorage mbk04States;
 
-	bool onboardTimeTicking;
-	int latestOnboardTick;
-	QDateTime latestOnboardUTC;
-	LARGE_INTEGER referenceFreq, latestOnboardTimestamp;
+	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
+	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
+	QList<ListenerPtr> listeners;
+
+	///Временный список сообщений
+	QVariantList timer_msg_list;
 
 protected:
 	///Переопределение основной функции потока
