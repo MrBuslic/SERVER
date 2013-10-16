@@ -3,6 +3,7 @@
 
 #include "OKReader.h"
 #include "MArrayReader.h"
+#include "BU_ArrayIDs.h"
 
 #include <exception>
 #include <memory>
@@ -11,28 +12,6 @@
 namespace BU_Data
 {
 	typedef QVariantList BuDataArray;
-
-	enum DataArrayId
-	{
-		DATA_DUMMY,
-
-		M1 = 1,
-		M2, M3, M4, M5, M6, M7, M8, M9, M10, 
-		M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, 
-		M21, M22, M23, M24, M25, M26, M27, M28,
-		MMAX,
-
-		/*ÓÊÏ*/
-		UKP_VREMYA,
-		UKP_NAVIG,
-		UKP_ORIENT,
-		UKP_KORR,
-		UKP_MCI,
-		UKP_UPR_INF,
-
-		DATA_MAX
-	};
-
 
 	class OkSnapshotException : public std::exception
 	{
@@ -76,12 +55,6 @@ namespace BU_Data
 
 		typename T::Ptr Get(typename T::onboardTimeType tStamp) const
 		{
-			//auto it = std::find_if(buffer->begin(), buffer->end(), [=](const T::Ptr& ptr)
-			//{
-			//	return (((ptr->getTime() - tStamp) < STATE_TIMESTEP) &&
-			//		((ptr->getTime() - tStamp) > 0));
-			//});
-
 			auto it = std::find_if(buffer->rbegin(), buffer->rend(), [=](const T::Ptr& ptr)
 			{
 				return (ptr->getTime() < tStamp);

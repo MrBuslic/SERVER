@@ -1,6 +1,6 @@
 #include "Application.h"
 
-int MApplication::decode_utc(QString utc)
+int MApplication::decode_utc(const QString& utc)
 {
 	QDateTime tmp = QDateTime::fromString(utc, "yyyy.MM.dd hh:mm:ss");
 	QTime& tmp_time = tmp.time();
@@ -8,17 +8,31 @@ int MApplication::decode_utc(QString utc)
 	return tmp_time.second() + (tmp_time.minute() << 6) + (tmp_time.hour() << 12) + (tmp_date.day() << 17) + (tmp_date.month() << 22) + ((tmp_date.year()-2000) << 26);
 }
 
-int MApplication::decode_bv(QString bv)
+int MApplication::get_bv_seconds( const QString& bv )
 {
 	if (bv == "сейчас")
-		return 0x7FFF;
-	int tmp_bv = QTime::fromString("00:00:00", "hh:mm:ss").secsTo(QTime::fromString(bv, "hh:mm:ss"));
-	return tmp_bv/4;
+		return BV_MAX;
+	return QTime::fromString("00:00:00", "hh:mm:ss").secsTo(QTime::fromString(bv, "hh:mm:ss"));
 }
 
-int MApplication::form_vk(QString NOM_KOM, QString BV)
+double MApplication::get_bv_seconds_double( const QString& bv )
 {
-	QStringList& tmp_list = NOM_KOM.split("-");	
+	int rawSeconds = get_bv_seconds(bv);
+	return (rawSeconds == BV_MAX) ? -1.0 : static_cast<double>(rawSeconds);
+}
+
+int MApplication::decode_bv(const QString& bv)
+{
+	int timeRes = get_bv_seconds(bv);
+	if (timeRes == BV_MAX)
+		return BV_MAX;
+	
+	return timeRes / 4;
+}
+
+int MApplication::form_vk(const QString& NOM_KOM, const QString& BV)
+{
+	QStringList& tmp_list = NOM_KOM.split("-");
 	int tmp = (decode_bv(BV) << 10);
 	if (tmp_list[1] == "xx")
 		tmp += 0x1FF;

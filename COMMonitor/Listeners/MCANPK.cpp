@@ -1,8 +1,13 @@
+/*!
+ * <File comment goes here!!>
+ * 
+ * Copyright (c) 2008 by <your name/ organization here>
+ */
 #include "MCANPK.h"
 
 void MCANPKListener::Commit(const OMNI_msg& mko_msg)
 {
-	for (auto it=data.begin(); it!=data.end(); ++it)
+	for (auto it=m_current_cfg.begin(); it!=m_current_cfg.end(); ++it)
 	{
 		if ((mko_msg.cwd == it->first) &&
 			(std::equal(mko_msg.words.begin(), mko_msg.words.end(), it->second.begin())))
@@ -35,7 +40,7 @@ void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVarian
 		//	});
 		CMD_DATA cmdData = add.at(i * 2 + 1).toList();
 
-		data.insert(std::make_pair(key, cmdData));
+		m_current_cfg.insert(std::make_pair(key, cmdData));
 	}
 
 	for(int i = 0; i < remove.size() % 2; ++i)
@@ -47,11 +52,11 @@ void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVarian
 
 		CMD_DATA cmdData = remove.at(i * 2 + 1).toList();
 
-		for (auto it = data.begin(); it!= data.end(); )
+		for (auto it = m_current_cfg.begin(); it!= m_current_cfg.end(); )
 		{
 			if (std::equal(cmdData.begin(), cmdData.end(), it->second.begin()))
 			{
-				data.erase(++it);
+				m_current_cfg.erase(++it);
 			}
 			else
 				++it;

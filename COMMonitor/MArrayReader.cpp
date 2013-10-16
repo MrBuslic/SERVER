@@ -39,8 +39,10 @@ void MArrayReader::load(const std::string& xmlPath)
 			std::string msgType = messageNode.second.get_child("<xmlattr>.type").data();
 			std::string msgID = messageNode.second.get_child("<xmlattr>.ind").data();
 			int msgIdx = messageNode.second.get_child("<xmlattr>.num").get_value<int>();
-			int msgMaxIdx = messageNode.second.get_child("<xmlattr>.end_num", empty_ptree()).get_value<int>(msgIdx);
-			int msgValueMax = messageNode.second.get_child("<xmlattr>.maxWord", empty_ptree()).get_value<int>(msgIdx);
+			int msgMaxIdx = messageNode.second.get_child("<xmlattr>.end_num", 
+				empty_ptree()).get_value<int>(msgIdx);
+			int msgValueMax = messageNode.second.get_child("<xmlattr>.maxWord", 
+				empty_ptree()).get_value<int>(0);
 			if (msgValueMax == 0)
 				//throw std::invalid_argument("Invalid XML data: message data length not specified");
 				msgValueMax = 31;
@@ -81,7 +83,7 @@ unsigned short MArrayReader::msgIdToCode( const std::string& src )
 	if ((addr > 31) || (saddr > 31) || (num > 63))
 		throw std::invalid_argument("Invalid XML data: message ID out of range");
 
-	return (addr << 11) | (saddr << 8) | num;
+	return (addr << 11) | (saddr << 6) | num;
 }
 
 const MArrayReader::MessageInfo& MArrayReader::getInfo( const unsigned short id ) const

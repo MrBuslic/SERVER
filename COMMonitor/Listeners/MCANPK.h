@@ -12,7 +12,7 @@ public:
 protected:
 	//typedef QList<unsigned short> CMD_DATA;
 	typedef QVariantList CMD_DATA;
-	std::multimap<unsigned short, CMD_DATA> data;
+	std::multimap<unsigned short, CMD_DATA> m_current_cfg;
 };
 
 #endif

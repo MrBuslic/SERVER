@@ -2,7 +2,7 @@
 #define OKLISTENER_HPP
 
 #include "BaseListener.h"
-#include "../DataSnapshot.h"
+#include "../BU_DataStructs.h"
 
 class BU_OKCollector_Listener : public MonitorListenerInterface
 {

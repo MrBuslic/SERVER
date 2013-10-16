@@ -1,4 +1,4 @@
-#include "DataSnapshot.h"
+#include "BU_DataStructs.h"
 #include "OKReader.h"
 
 #include <algorithm>
@@ -12,7 +12,7 @@ namespace BU_Data
 		const OKDesc* descr = OKController().getDescByNom(okId);
 		int okHash = encodeAddrData(static_cast<unsigned char>(descr->get<0>()), 
 			static_cast<unsigned char>(descr->get<1>()), 
-			static_cast<unsigned char>(descr->get<2>()));
+			static_cast<unsigned char>(descr->get<2>()) - 1); // в таблице номера слов с 1
 
 		auto it = values.find(okHash);
 		if (it == values.end())
@@ -21,7 +21,8 @@ namespace BU_Data
 
 		OKDATA data = descr->get<3>();
 		std::bitset<16> okMask;
-		for (int i=data.bits.first; i<data.bits.second; ++i)
+		// у однобитового ќ а начало и конец совпадают по номеру бита -> добавл€ем 1
+		for (int i=data.bits.first; i<data.bits.second + 1; ++i)
 		{
 			okMask.set(i);
 		}

@@ -1,4 +1,4 @@
-#include "BU_DataCollector.h"
+#include "BU_MkoData.h"
 #include <boost/assign.hpp>
 
 using namespace BU_Data;
@@ -48,7 +48,7 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	{
 		// внезапно пришёл фрагмент до ожидаемого конца текущего блока
 		// TODO: emit warning/error
-		errMsg = QString("Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!")\
+		errMsg = QString("BU_MkoData_Listener: Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!")\
 			.arg(static_cast<int>(blockId))\
 			.arg(static_cast<int>(currentBlockType));
 		ProcessCollectedBlock();

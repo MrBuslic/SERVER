@@ -10,17 +10,17 @@
 
 #include "../crashlib/Trace.h"
 
-#include "omnibus.h"
+#include <omnibus.h>
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
-#include "DataSnapshot.h"
+#include "BU_DataStructs.h"
 #include "Listeners/OKNPK.h"
 #include "Listeners/MCANPK.h"
 #include "Listeners/XChg.h"
 #include "Listeners/BU_TimeStamp.h"
 #include "Listeners/BU_OKCollector.h"
 #include "Listeners/BU_MBK04Data.h"
-#include "Listeners/BU_DataCollector.h"
+#include "Listeners/BU_MkoData.h"
 
 /**
 *	\class Mko_Monitor
@@ -193,10 +193,14 @@ QVariantList Mko_Monitor::getMArray(
 	const int arrayID, const double timeAt )
 {
 	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
-	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::MMAX))
+	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::DATA_MAX))
 		throw std::invalid_argument("Неверный идентификатор массива");
 
-	typename StateStorage::Ptr sshot = (*pHolder)[arrBUID]->Get(timeAt);
+
+	typename StateStorage::Ptr sshot = (timeAt < 0) ? 
+		(*pHolder)[arrBUID]->Current() :
+		(*pHolder)[arrBUID]->Get(timeAt);
+
 	if (sshot == nullptr)
 		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
 

@@ -2,7 +2,7 @@
 #define BU_OKCOLLECTOR_HPP
 
 #include "BaseListener.h"
-#include "../DataSnapshot.h"
+#include "../BU_DataStructs.h"
 #include "../MArrayReader.h"
 
 #include <tuple>

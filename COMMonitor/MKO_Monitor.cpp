@@ -51,16 +51,18 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		);
 
 	connect(pBU_TimeStamp_Listener.get(), SIGNAL(timeTick(int, QDateTime)),
-		this, SLOT(onTimeTick(int, QDateTime)));
+		this, SLOT(onTimeTick(int, QDateTime)), Qt::DirectConnection);
 	setupListener(pBU_TimeStamp_Listener.get(), true);
 
 	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double*)),
-		this, SLOT(getOnboardTimeStamp(double*)));
+		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
 	setupListener(pBU_MBK04Data_Listener.get(), true);
 
 	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double*)),
-		this, SLOT(getOnboardTimeStamp(double*)));
+		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
 	setupListener(pBU_MkoData_Listener.get(), true);
+
+	setupListener(pBU_OKCollector_Listener.get(), true);
 }
 
 Mko_Monitor::~Mko_Monitor()
@@ -68,6 +70,8 @@ Mko_Monitor::~Mko_Monitor()
 	setupListener(pBU_TimeStamp_Listener.get(), false);
 	setupListener(pBU_MBK04Data_Listener.get(), false);
 	setupListener(pBU_MkoData_Listener.get(), false);
+
+	setupListener(pBU_OKCollector_Listener.get(), false);
 
 	disconnect(this);
 
@@ -89,6 +93,8 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	QueryPerformanceCounter(&latestOnboardTimestamp);
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
+
+	pBU_OKCollector_Listener->newBlock(onboardTimeStamp());
 
 	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
 		/(referenceFreq.QuadPart);
@@ -163,10 +169,12 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 				retrieve_wait.wakeAll();
 			msg_mutex.unlock();
 		}
+
 		T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
 		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)
 		{
 			QString msg;
+			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 			try
 			{
 				(*itr)->Commit(*i);
@@ -179,12 +187,16 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			{
 				emit TpoDataError(e.what());
 			}
+			catch (const ListenerMessage& msg)
+			{
+				emit toLogList(QVariantList() 
+					<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
+					<< codec->toUnicode(msg.what()));
+			}
 			catch (const std::exception& other)
 			{
-				static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-
 				emit toLogList(QVariantList() 
-					<< "МОНИТОР МКО: исключение при обработке сообщений"
+					<< "МОНИТОР МКО: ошибка при обработке сообщений:"
 					<< codec->toUnicode(other.what()));
 			}
 		}
@@ -271,7 +283,7 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 		utcStamp->addMSecs(static_cast<qint64>(timeOffset * 1000));
 	}
 
-	return static_cast<double>(latestOnboardTick) * 4 + timeOffset * 1E6;
+	return static_cast<double>(latestOnboardTick) * 4 + timeOffset;
 }
 
 void Mko_Monitor::add_client()
@@ -439,7 +451,8 @@ QVariantList Mko_Monitor::getMArray_MKO( const int arrayID, const double timeAt 
 
 QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double timeAt )
 {
-	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Get(timeAt);
+	BU_Data::MkoOKSnapshot::Ptr sshot = (timeAt < 0) ? okStates.Current() : okStates.Get(timeAt);
+
 	if (sshot == nullptr)
 		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
 
