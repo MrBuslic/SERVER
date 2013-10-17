@@ -83,10 +83,10 @@ namespace BU_Data
 	void MBK04MArraySnapshot::setDataPart( const int partNum, const BuDataArray& partData )
 	{
 		if (partNum > (dataParts.size() - 1))
-			throw std::exception("Part number is out of range");
+			throw std::invalid_argument("Неверный ИД элемента массива!");
 
 		if (partData.size() != dataParts[partNum].size())
-			throw std::exception("Invalid size of data block");
+			throw std::invalid_argument("Неверная длина фрагмента массива!");
 		
 		dataParts[partNum] = partData;
 	}

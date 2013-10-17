@@ -15,14 +15,14 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 		{
 		case DATA_3:
 			if (LatestTx == DATA_4)
-				throw std::exception("BU_MBK04Data_Listener: Broken transmission (1)!");
+				throw std::exception("BU_MBK04Data_Listener: Передача на 4 п/а не покрыта квитанцией!");
 			LatestTx = DATA_3;
 			TxData = mko_msg.words;
 			break;
 
 		case DATA_4:
 			if (LatestTx == DATA_3)
-				throw std::exception("BU_MBK04Data_Listener: Broken transmission (2)!");
+				throw std::exception("BU_MBK04Data_Listener: Передача на 3 п/а не покрыта квитанцией!");
 			LatestTx = DATA_4;
 			TxData = mko_msg.words;
 			break;
@@ -32,7 +32,7 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 			if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
 				|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
 			{
-				throw std::exception("BU_MBK04Data_Listener: Broken transmission (3)!");
+				throw std::exception("BU_MBK04Data_Listener: Квитанция не соответствует подадресу!");
 			}
 
 			ProcessDataBlock();
