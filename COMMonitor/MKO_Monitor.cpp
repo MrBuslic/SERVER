@@ -63,6 +63,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	setupListener(pBU_MkoData_Listener.get(), true);
 
 	setupListener(pBU_OKCollector_Listener.get(), true);
+	setupListener(pMCANPKListener.get(), true);
 }
 
 Mko_Monitor::~Mko_Monitor()
@@ -72,6 +73,7 @@ Mko_Monitor::~Mko_Monitor()
 	setupListener(pBU_MkoData_Listener.get(), false);
 
 	setupListener(pBU_OKCollector_Listener.get(), false);
+	setupListener(pMCANPKListener.get(), false);
 
 	disconnect(this);
 

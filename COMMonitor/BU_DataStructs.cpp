@@ -12,7 +12,7 @@ namespace BU_Data
 		const OKDesc* descr = OKController().getDescByNom(okId);
 		int okHash = encodeAddrData(static_cast<unsigned char>(descr->get<0>()), 
 			static_cast<unsigned char>(descr->get<1>()), 
-			static_cast<unsigned char>(descr->get<2>()) - 1); // в таблице номера слов с 1
+			static_cast<unsigned char>(descr->get<2>()) - 1); // РІ С‚Р°Р±Р»РёС†Рµ РЅРѕРјРµСЂР° СЃР»РѕРІ СЃ 1
 
 		auto it = values.find(okHash);
 		if (it == values.end())
@@ -21,7 +21,7 @@ namespace BU_Data
 
 		OKDATA data = descr->get<3>();
 		std::bitset<16> okMask;
-		// у однобитового ОКа начало и конец совпадают по номеру бита -> добавляем 1
+		// Сѓ РѕРґРЅРѕР±РёС‚РѕРІРѕРіРѕ РћРљР° РЅР°С‡Р°Р»Рѕ Рё РєРѕРЅРµС† СЃРѕРІРїР°РґР°СЋС‚ РїРѕ РЅРѕРјРµСЂСѓ Р±РёС‚Р° -> РґРѕР±Р°РІР»СЏРµРј 1
 		for (int i=data.bits.first; i<data.bits.second + 1; ++i)
 		{
 			okMask.set(i);

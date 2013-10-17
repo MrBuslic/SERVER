@@ -9,24 +9,24 @@ static int BuildAddr(const unsigned char addr, const unsigned char saddr)
 }
 
 BU_MkoData_Listener::BlocksDescrMap BU_MkoData_Listener::s_msgMap = boost::assign::map_list_of
-	// Чтение из УКП
+	// Р§С‚РµРЅРёРµ РёР· РЈРљРџ
 	(BuildAddr(27, 2),  BU_MkoData_Listener::BlockDescr(M5, true, 1,  31, 0))
 	(BuildAddr(27, 5),  BU_MkoData_Listener::BlockDescr(M6, true, 20, 32, 0))
 	(BuildAddr(27, 6),  BU_MkoData_Listener::BlockDescr(M7, true, 1,  14, 0))
 	(BuildAddr(27, 3),  BU_MkoData_Listener::BlockDescr(M8, true, 7,  32, 28))
 
-	// Чтение из БАО-В
+	// Р§С‚РµРЅРёРµ РёР· Р‘РђРћ-Р’
 	(BuildAddr(10, 5),  BU_MkoData_Listener::BlockDescr(M14, true, 3,  28, 0))
 	(BuildAddr(10, 6),  BU_MkoData_Listener::BlockDescr(M15, true, 15, 22, 0))
 	(BuildAddr(10, 7),  BU_MkoData_Listener::BlockDescr(M16, true, 2,  29, 0))
 	
-	// Запись в УКП
+	// Р—Р°РїРёСЃСЊ РІ РЈРљРџ
 	(BuildAddr(27, 8),  BU_MkoData_Listener::BlockDescr(UKP_NAVIG,   false, 1, 17, 0))
 	(BuildAddr(27, 9),  BU_MkoData_Listener::BlockDescr(UKP_ORIENT,  false, 1, 32, 0))
 	(BuildAddr(27, 11), BU_MkoData_Listener::BlockDescr(UKP_VREMYA,  false, 1, 5, 0))
 	(BuildAddr(27, 12), BU_MkoData_Listener::BlockDescr(UKP_UPR_INF, false, 1, 3, 0))
 	(BuildAddr(27, 13), BU_MkoData_Listener::BlockDescr(UKP_MCI,     false, 1, 32, 0))
-	// Массив приходит в 2 сообщениях по 2 п/а, по одному в каждый
+	// РњР°СЃСЃРёРІ РїСЂРёС…РѕРґРёС‚ РІ 2 СЃРѕРѕР±С‰РµРЅРёСЏС… РїРѕ 2 Рї/Р°, РїРѕ РѕРґРЅРѕРјСѓ РІ РєР°Р¶РґС‹Р№
 	(BuildAddr(27, 14), BU_MkoData_Listener::BlockDescr(UKP_KORR,    false, 2, 32, 0))
 	(BuildAddr(27, 15), BU_MkoData_Listener::BlockDescr(UKP_KORR,    false, 2, 15, 0));
 
@@ -40,15 +40,15 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	BlockDescr currentBlockDescr = it->second;
 
 	if (std::get<1>(currentBlockDescr) != mko_msg.receive)
-		return; // запись-чтение
+		return; // Р·Р°РїРёСЃСЊ-С‡С‚РµРЅРёРµ
 
 	QString errMsg;
 	DataArrayId blockId = std::get<0>(currentBlockDescr);
 	if ((currentBlockType != DATA_DUMMY) && (blockId != currentBlockType))
 	{
-		// внезапно пришёл фрагмент до ожидаемого конца текущего блока
+		// РІРЅРµР·Р°РїРЅРѕ РїСЂРёС€С‘Р» С„СЂР°РіРјРµРЅС‚ РґРѕ РѕР¶РёРґР°РµРјРѕРіРѕ РєРѕРЅС†Р° С‚РµРєСѓС‰РµРіРѕ Р±Р»РѕРєР°
 		// TODO: emit warning/error
-		errMsg = QString("BU_MkoData_Listener: Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!")\
+		errMsg = QString("BU_MkoData_Listener: Р—Р°С„РёРєСЃРёСЂРѕРІР°РЅ С„СЂР°РіРјРµРЅС‚ РјР°СЃСЃРёРІР° %1 РґРѕ РѕР¶РёРґР°РµРјРѕРіРѕ РєРѕРЅС†Р° РјР°СЃСЃРёРІР° %2!")\
 			.arg(static_cast<int>(blockId))\
 			.arg(static_cast<int>(currentBlockType));
 		ProcessCollectedBlock();
@@ -56,7 +56,7 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 
 	currentBlockType = blockId;
 	std::copy(mko_msg.words.begin(), mko_msg.words.end(),
-		std::back_inserter(currentData)); // добавляем данные
+		std::back_inserter(currentData)); // РґРѕР±Р°РІР»СЏРµРј РґР°РЅРЅС‹Рµ
 
 	int totalMsgCount = std::get<2>(currentBlockDescr);
 	if (std::get<4>(currentBlockDescr) != 0)
@@ -64,7 +64,7 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 
 	if (++currentBlockPartIdx >= totalMsgCount) 
 	{
-		// счётчик сообщений совпал или больше (если вывалились из предыдущей обработки)
+		// СЃС‡С‘С‚С‡РёРє СЃРѕРѕР±С‰РµРЅРёР№ СЃРѕРІРїР°Р» РёР»Рё Р±РѕР»СЊС€Рµ (РµСЃР»Рё РІС‹РІР°Р»РёР»РёСЃСЊ РёР· РїСЂРµРґС‹РґСѓС‰РµР№ РѕР±СЂР°Р±РѕС‚РєРё)
 		ProcessCollectedBlock();
 		currentBlockType = DATA_DUMMY;
 	}
@@ -83,7 +83,7 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 
 	if (fabs(currTime + 1.0) < 0.01)
 		throw std::exception(
-		QString("BU_MkoData_Listener: ошибка получения метки времени при сохранеии массива с ID=%1 (%2 слов)")\
+		QString("BU_MkoData_Listener: РѕС€РёР±РєР° РїРѕР»СѓС‡РµРЅРёСЏ РјРµС‚РєРё РІСЂРµРјРµРЅРё РїСЂРё СЃРѕС…СЂР°РЅРµРёРё РјР°СЃСЃРёРІР° СЃ ID=%1 (%2 СЃР»РѕРІ)")\
 			.arg(static_cast<int>(currentBlockType))\
 			.arg(currentData.length())\
 		.toStdString().c_str());
