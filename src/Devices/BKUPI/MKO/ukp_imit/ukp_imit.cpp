@@ -40,6 +40,8 @@ void UKP_Imitator::turn_on(int _bv)
 void UKP_Imitator::turn_off(int _bv)
 {
 	stop_BV = _bv;
+	if (cur_BV > stop_BV)
+		bku_timer.stop();
 }
 
 void UKP_Imitator::bku_timer_slot()
@@ -115,6 +117,10 @@ void UKP_Imitator::bku_timer_slot()
 	catch (std::exception &e)
 	{
 		SErrorLog::Instance().writeln(e.what());
+	}
+	catch(...)
+	{
+		SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
 	}
 }
 

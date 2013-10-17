@@ -1,6 +1,7 @@
 #pragma warning (push, 0)
 #include "FRAMEModule.h"
 #include "OLSModule.h"
+#include <bitset>
 #pragma warning (pop)
 
 FRAMEModule::FRAMEModule() : data_includer()
@@ -48,13 +49,27 @@ void FRAMEModuleDevice::set_channels(const Chan_group& chan_group)
 
 void FRAMEModule::set_schbk(int SCHBK)
 {
-	data_includer.includeSCHBK(frame.get(), (BYTE*)(&SCHBK), 4);
+	std::bitset<32> schbk_set(SCHBK);
+	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
+	for (int i = 0; i< 32; i++)
+		if (schbk_set.test(i))
+			schbk_arr[i] = 0xF0;
+		else
+			schbk_arr[i] = 0x0F;
+	data_includer.includeSCHBK(frame.get(), schbk_arr.get(), 32);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
 void FRAMEModule::set_schbi(int SCHBI)
 {
-	data_includer.includeSCHBI(frame.get(), (BYTE*)(&SCHBI), 4);
+	std::bitset<32> schbi_set(SCHBI);
+	BYTE_ARRAY schbi_arr = BYTE_ARRAY(new BYTE[32]);
+	for (int i = 0; i< 32; i++)
+		if (schbi_set.test(i))
+			schbi_arr[i] = 0xF0;
+		else
+			schbi_arr[i] = 0x0F;
+	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 32);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
