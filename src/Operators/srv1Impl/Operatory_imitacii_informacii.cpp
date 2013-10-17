@@ -82,6 +82,9 @@ for (size_t i = 0; i < A; ++i)
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
 	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
 
 	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
 	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
@@ -158,7 +161,7 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
-
+	getModuleReference<FRAMEModule>().set_schbk(SCHBK);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
@@ -232,6 +235,32 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
+	
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+
+// Длина строки информации
+	size_t lineSize = modeData[5];
+	
+	// Массив под одну строку информации
+	std::vector<ViInt8> data(lineSize);
+	// Заполняем строку размноженным эталоном
+	std::generate(data.begin(), data.end(), DataGenerator(IMYA));
+
+// Количество строк
+	size_t A = modeData[3] - 1;//для ПИ15 modeData[3] - 800); 
+
+// Массив под всю информацию кадра - строки * ширина
+	std::vector<ViInt8> DTS(A * lineSize);
+// Заполнение массива строками
+	//for (auto it = DTS.begin(); it != DTS.end(); it += A)
+	//	std::copy(data.begin(), data.end(), it);
+for (size_t i = 0; i < A; ++i)
+	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
+
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+	
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
@@ -248,3 +277,53 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 	return res;
 }; 
 
+int MApplication::VKLYUCHIT_IMIT_KADR_impl()
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
+	frame_handler.setMode("ПИ8");
+	frame_handler.setModeParams(modeData);
+	OCHISTIT_IMIT_KADR_impl();
+	return SUCCESS;
+}
+int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
+{
+	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
+	return NOT_IMPLEMENTED;
+}
+int MApplication::OCHISTIT_IMIT_KADR_impl()
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+
+	QFile frame_file("pi8.dat");
+	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in_frame(&frame_file);
+	QStringList tmp_list  = in_frame.readAll().split("\n");
+	BYTE_ARRAY tmp_frame = BYTE_ARRAY(new BYTE[tmp_list.count()]);
+	int i =0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		tmp_frame[i] = itr->toInt();
+	}
+	frame_file.close();
+	frame_handler.set_psp(tmp_frame);
+
+
+	QFile psp_file("pi8.psp");
+	if (!psp_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in_psp(&psp_file);
+	tmp_list  = in_psp.readAll().split("\n");
+	BYTE_ARRAY tmp_psp = BYTE_ARRAY(new BYTE[tmp_list.count()]);
+	i =0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		tmp_psp[i] = itr->toInt();
+	}
+	psp_file.close();
+	frame_handler.set_psp(tmp_psp);
+	return SUCCESS;
+}

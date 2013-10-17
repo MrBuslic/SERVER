@@ -10,17 +10,17 @@
 
 #include "../crashlib/Trace.h"
 
-#include "omnibus.h"
+#include <omnibus.h>
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
-#include "DataSnapshot.h"
+#include "BU_DataStructs.h"
 #include "Listeners/OKNPK.h"
 #include "Listeners/MCANPK.h"
 #include "Listeners/XChg.h"
 #include "Listeners/BU_TimeStamp.h"
 #include "Listeners/BU_OKCollector.h"
 #include "Listeners/BU_MBK04Data.h"
-#include "Listeners/BU_DataCollector.h"
+#include "Listeners/BU_MkoData.h"
 
 /**
 *	\class Mko_Monitor
@@ -67,10 +67,21 @@ public:
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 	void setupOKsMonitor(bool activeFlag);
-	void setupOKs_MBK04Monitor(bool activeFlag);
+	void setupMBK04Monitor(bool activeFlag);
+	void setupMKOArrayMonitor(bool activeFlag);
+	void setupMCANPK(bool activeFlag);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
+
+	template <class StateStorage>
+	QVariantList getMArray( 
+		typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
+		const int arrayID, const double timeAt);
+
+	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
+	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
+	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
 
 	void add_client();
 	void remove_client();
@@ -125,10 +136,10 @@ private:
 
 	std::unique_ptr<MCANPKListener> pMCANPKListener;
 
-	std::unique_ptr<BU_TimeStamp_Listener> pTimeListener;
+	std::unique_ptr<BU_TimeStamp_Listener> pBU_TimeStamp_Listener;
 	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
-	std::unique_ptr<BU_MBK04Data_Listener> pMBK04Data_Listener;
-	std::unique_ptr<BU_MkoData_Listener> pBU_DataCollector_Listener;
+	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
+	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
 
 	int alive_cycles;
 	int latestOnboardTick;
@@ -141,9 +152,10 @@ private:
 	bool onboardTimeTicking;
 
 	QDateTime latestOnboardUTC;
-	BU_Data::OkStorage okStates;
-	BU_Data::MkoStateStorage sourceStates;
-	BU_Data::MkoStateStorage mbk04States;
+
+	BU_Data::MkoOKSStorage okStates;
+	BU_Data::MkoArraysHolder mkoArrayStates;
+	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
 	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
@@ -172,7 +184,29 @@ public slots:
 	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
-	void getOnboardTimeStamp(double& time);
+	void getOnboardTimeStamp(double* time);
 };
+
+template <class StateStorage>
+QVariantList Mko_Monitor::getMArray( 
+	typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
+	const int arrayID, const double timeAt )
+{
+	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
+	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::DATA_MAX))
+		throw std::invalid_argument("Неверный идентификатор массива");
+
+
+	typename StateStorage::Ptr sshot = (timeAt < 0) ? 
+		(*pHolder)[arrBUID]->Current() :
+		(*pHolder)[arrBUID]->Get(timeAt);
+
+	if (sshot == nullptr)
+		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
+
+	assert(sshot->getId() == arrBUID);
+
+	return sshot->getData();
+}
 
 SINGLETON_DEF(Mko_Monitor);

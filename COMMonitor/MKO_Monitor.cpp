@@ -1,7 +1,8 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
 #include "Listeners/OKNPK.h"
-//#include "../crashlib/Trace.h"
+#include "../crashlib/Trace.h"
+#include <QAxFactory>
 
 int Mko_Monitor::clients = 0;
 
@@ -13,8 +14,10 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
 	omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
 
+	QueryPerformanceFrequency(&referenceFreq);
+
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
-	pTimeListener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
+	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener());
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 
 	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
@@ -25,34 +28,52 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 			new BU_OKCollector_Listener(&okStates)
 		);
 
-	pMBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-			new BU_MBK04Data_Listener(&mbk04States)
+	pBU_MBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
+			new BU_MBK04Data_Listener(&mbk04ArrayStates)
 		);
 
-	pBU_DataCollector_Listener = std::unique_ptr<BU_MkoData_Listener>(
-			new BU_MkoData_Listener(&sourceStates)
+	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
+	
+	QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	try
+	{
+		pBU_MBK04Data_Listener->loadConfig(std::string(codec->fromUnicode(descPath)));
+	}
+	catch (const std::exception&)
+	{
+		//MessageBox(0, L"mca_desc.xml not found!", L"Error!", MB_ICONINFORMATION);
+		// nothing to do; MBK04 will throw exceptions later
+	}
+
+	pBU_MkoData_Listener = std::unique_ptr<BU_MkoData_Listener>(
+			new BU_MkoData_Listener(&mkoArrayStates)
 		);
 
-	setupListener(pTimeListener.get(), true);
-	connect(pTimeListener.get(), SIGNAL(timeTick(int, QDateTime)),
-		this, SLOT(onTimeTick(int, QDateTime)));
+	connect(pBU_TimeStamp_Listener.get(), SIGNAL(timeTick(int, QDateTime)),
+		this, SLOT(onTimeTick(int, QDateTime)), Qt::DirectConnection);
+	setupListener(pBU_TimeStamp_Listener.get(), true);
 
-	setupListener(pMBK04Data_Listener.get(), true);
-	connect(pMBK04Data_Listener.get(), SIGNAL(getTime(double&)),
-		this, SLOT(getOnboardTimeStamp(double&)));
+	connect(pBU_MBK04Data_Listener.get(), SIGNAL(getTime(double*)),
+		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
+	setupListener(pBU_MBK04Data_Listener.get(), true);
 
-	setupListener(pBU_DataCollector_Listener.get(), true);
-	connect(pBU_DataCollector_Listener.get(), SIGNAL(getTime(double&)),
-		this, SLOT(getOnboardTimeStamp(double&)));
+	connect(pBU_MkoData_Listener.get(), SIGNAL(getTime(double*)),
+		this, SLOT(getOnboardTimeStamp(double*)), Qt::DirectConnection);
+	setupListener(pBU_MkoData_Listener.get(), true);
 
-	QueryPerformanceFrequency(&referenceFreq);
+	setupListener(pBU_OKCollector_Listener.get(), true);
+	setupListener(pMCANPKListener.get(), true);
 }
 
 Mko_Monitor::~Mko_Monitor()
 {
-	setupListener(pTimeListener.get(), false);
-	setupListener(pMBK04Data_Listener.get(), false);
-	setupListener(pBU_DataCollector_Listener.get(), false);
+	setupListener(pBU_TimeStamp_Listener.get(), false);
+	setupListener(pBU_MBK04Data_Listener.get(), false);
+	setupListener(pBU_MkoData_Listener.get(), false);
+
+	setupListener(pBU_OKCollector_Listener.get(), false);
+	setupListener(pMCANPKListener.get(), false);
 
 	disconnect(this);
 
@@ -74,6 +95,8 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	QueryPerformanceCounter(&latestOnboardTimestamp);
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
+
+	pBU_OKCollector_Listener->newBlock(onboardTimeStamp());
 
 	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
 		/(referenceFreq.QuadPart);
@@ -148,10 +171,12 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 				retrieve_wait.wakeAll();
 			msg_mutex.unlock();
 		}
+
 		T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
 		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)
 		{
 			QString msg;
+			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 			try
 			{
 				(*itr)->Commit(*i);
@@ -164,11 +189,17 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			{
 				emit TpoDataError(e.what());
 			}
+			catch (const ListenerMessage& msg)
+			{
+				emit toLogList(QVariantList() 
+					<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
+					<< codec->toUnicode(msg.what()));
+			}
 			catch (const std::exception& other)
 			{
 				emit toLogList(QVariantList() 
-					<< "МОНИТОР МКО: исключение при обработке сообщений"
-					<< other.what());
+					<< "МОНИТОР МКО: ошибка при обработке сообщений:"
+					<< codec->toUnicode(other.what()));
 			}
 		}
 		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
@@ -228,27 +259,6 @@ void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeF
 	}
 }
 
-void Mko_Monitor::setupTPOWatcher(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pTpoWatcher.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKsWatcher(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pNPKDataReciever.get()), activeFlag);
-	setupListener(static_cast<ListenerPtr>(pOKNPKVerifyer.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKsMonitor(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pBU_OKCollector_Listener.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKs_MBK04Monitor(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pMBK04Data_Listener.get()), activeFlag);
-}
-
 void Mko_Monitor::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)
 {
 	pOKNPKVerifyer->UpdateOKList(oksToAdd, oksToRemove);
@@ -275,7 +285,7 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 		utcStamp->addMSecs(static_cast<qint64>(timeOffset * 1000));
 	}
 
-	return static_cast<double>(latestOnboardTick) * 4 + timeOffset * 1E6;
+	return static_cast<double>(latestOnboardTick) * 4 + timeOffset;
 }
 
 void Mko_Monitor::add_client()
@@ -395,8 +405,73 @@ XChgListener::XChgState Mko_Monitor::getXChgState( int id )
 	return XChgListener::XS_Invalid;
 }
 
-void Mko_Monitor::getOnboardTimeStamp( double& time )
+void Mko_Monitor::getOnboardTimeStamp( double* time )
 {
-	time = onboardTimeStamp();
+	*time = onboardTimeStamp();
+}
+
+void Mko_Monitor::setupMCANPK( bool activeFlag )
+{
+	setupListener(static_cast<ListenerPtr>(pMCANPKListener.get()), activeFlag);
+}
+
+void Mko_Monitor::setupTPOWatcher(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pTpoWatcher.get()), activeFlag);
+}
+
+void Mko_Monitor::setupOKsWatcher(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pNPKDataReciever.get()), activeFlag);
+	setupListener(static_cast<ListenerPtr>(pOKNPKVerifyer.get()), activeFlag);
+}
+
+void Mko_Monitor::setupOKsMonitor(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pBU_OKCollector_Listener.get()), activeFlag);
+}
+
+void Mko_Monitor::setupMBK04Monitor(bool activeFlag)
+{
+	setupListener(static_cast<ListenerPtr>(pBU_MBK04Data_Listener.get()), activeFlag);
+}
+
+void Mko_Monitor::setupMKOArrayMonitor( bool activeFlag )
+{
+	setupListener(static_cast<ListenerPtr>(pBU_MkoData_Listener.get()), activeFlag);
+}
+
+QVariantList Mko_Monitor::getMArray_MBK04( const int arrayID, const double timeAt )
+{
+	return getMArray<BU_Data::MBK04MArraySnapshot>(&mbk04ArrayStates, arrayID, timeAt);
+}
+
+QVariantList Mko_Monitor::getMArray_MKO( const int arrayID, const double timeAt )
+{
+	return getMArray<BU_Data::MkoMArraySnapshot>(&mkoArrayStates, arrayID, timeAt);
+}
+
+QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double timeAt )
+{
+	BU_Data::MkoOKSnapshot::Ptr sshot = (timeAt < 0) ? okStates.Current() : okStates.Get(timeAt);
+
+	if (sshot == nullptr)
+		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
+
+	QVariantList ret;
+	std::transform(okIDs.constBegin(), okIDs.constEnd(), std::back_inserter(ret),
+		[&sshot](const QVariant& okID) -> QVariant
+		{
+			try
+			{
+				return sshot->getOK(okID.toUInt());
+			}
+			catch (const BU_Data::OkSnapshotException&)
+			{
+				return QVariant();
+			}
+		});
+
+	return ret;
 }
 

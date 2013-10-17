@@ -536,6 +536,7 @@ QStringList MKPRMModuleDevice::extractAndSaveCBKInf(vectx3 receive_frames)
 {
 	QStringList msg;
 	QVector<QVector<WORD> > tmp_frames;
+	process_frame_inf.clearSortArray();
 	foreach(auto frame_data, receive_frames)
 	{
 		QVector<WORD> tmp_frame_data;

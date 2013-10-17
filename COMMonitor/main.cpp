@@ -6,7 +6,8 @@
 #include <QtCore/QCoreApplication>
 #include <QtService/qtservice.h>
 #include <qstring.h>
-#include<Windows.h>
+#include <Windows.h>
+#include <fstream>
 
 #define QAXSERVICE \
 	}\
@@ -51,13 +52,23 @@ QAXFACTORY_BEGIN("{C6BF275E-CAE6-4b61-813A-C5CD15CA339E}", "{166A651B-913C-4509-
 	QAXSERVICE
 QAXFACTORY_END()
 
+std::ofstream code_logging;
+
 int main(int argc, char **argv)
 {
 	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+	QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+	QString log = "temp.log";
+	code_logging = std::ofstream(log.toLocal8Bit());
+	if (code_logging.good())
+	{
+		Trace::SetOutputStream(code_logging);
+		Trace::SetOutputLevel(Trace::MSG_DEBUG);
+	};
 
 	const char* arg = "-i";
 	if(argc > 1 && !strcmp(argv[1], arg))

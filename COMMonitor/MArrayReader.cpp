@@ -39,7 +39,13 @@ void MArrayReader::load(const std::string& xmlPath)
 			std::string msgType = messageNode.second.get_child("<xmlattr>.type").data();
 			std::string msgID = messageNode.second.get_child("<xmlattr>.ind").data();
 			int msgIdx = messageNode.second.get_child("<xmlattr>.num").get_value<int>();
-			int msgMaxIdx = messageNode.second.get_child("<xmlattr>.end_num", empty_ptree()).get_value<int>(msgIdx);
+			int msgMaxIdx = messageNode.second.get_child("<xmlattr>.end_num", 
+				empty_ptree()).get_value<int>(msgIdx);
+			int msgValueMax = messageNode.second.get_child("<xmlattr>.maxWord", 
+				empty_ptree()).get_value<int>(0);
+			if (msgValueMax == 0)
+				//throw std::invalid_argument("Invalid XML data: message data length not specified");
+				msgValueMax = 31;
 
 			if (!msgType.compare("IDP"))
 			{
@@ -55,7 +61,8 @@ void MArrayReader::load(const std::string& xmlPath)
 			//	std::cout << "Single @ " << msgID << std::endl;
 			for (int i = msgIdx; i <= msgMaxIdx; ++i)
 			{
-				ID[startId + (i-msgIdx)] = std::make_tuple(arrayId, msgIdx);
+				// СД в ХМЛ нумеруются с 1, а нам нужны с 0
+				ID[startId + (i-msgIdx)] = MessageInfo(arrayId, msgIdx - 1, msgValueMax);
 			}
 		}
 	};
@@ -76,14 +83,32 @@ unsigned short MArrayReader::msgIdToCode( const std::string& src )
 	if ((addr > 31) || (saddr > 31) || (num > 63))
 		throw std::invalid_argument("Invalid XML data: message ID out of range");
 
-	return (addr << 11) | (saddr << 8) | num;
+	return (addr << 11) | (saddr << 6) | num;
 }
 
-const MArrayReader::MessageInfo& MArrayReader::getInfo( const unsigned short id )
+const MArrayReader::MessageInfo& MArrayReader::getInfo( const unsigned short id ) const
 {
 	MessageMap::const_iterator it = ID.find(id);
 	if (it == ID.end())
 		throw std::out_of_range("Invalid MessageID");
 
 	return it->second;
+}
+
+MArrayReader::MessageInfoPtrDeque MArrayReader::getMessagesForArray( const int arrayId ) const
+{
+	MessageInfoPtrDeque ret;
+	
+	std::for_each(ID.begin(), ID.end(), [&ret,&arrayId](const MessageMap::value_type& it)
+		{
+			if (std::get<0>(it.second) == arrayId)
+				ret.push_back(&(it.second));
+		});
+
+	return ret;
+}
+
+bool MArrayReader::isLoaded() const
+{
+	return !ID.empty();
 }

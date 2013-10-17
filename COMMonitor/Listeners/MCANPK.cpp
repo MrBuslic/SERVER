@@ -1,60 +1,51 @@
+/*!
+ * <File comment goes here!!>
+ * 
+ * Copyright (c) 2008 by <your name/ organization here>
+ */
 #include "MCANPK.h"
 
 void MCANPKListener::Commit(const OMNI_msg& mko_msg)
 {
-	for (auto it=data.begin(); it!=data.end(); ++it)
+	auto it = std::find(m_current_cfg.cbegin(), m_current_cfg.cend(),
+		CONTROL_DATA(mko_msg.cwd, mko_msg.words));
+
+	if (it != m_current_cfg.cend())
 	{
-		if ((mko_msg.cwd == it->first) &&
-			(std::equal(mko_msg.words.begin(), mko_msg.words.end(), it->second.begin())))
-		{
-			QString errStr = QString("НПК команд СПО БУ: запрещённая команда. КС %1").arg(it->first);
-			throw NPKException(errStr.toLocal8Bit().data(), 2);
-		}
+		QString errStr = QString("РќРџРљ РєРѕРјР°РЅРґ РЎРџРћ Р‘РЈ: Р·Р°РїСЂРµС‰С‘РЅРЅР°СЏ РєРѕРјР°РЅРґР°. РљРЎ = 0x%1").arg(it->first, 4, 16);
+		throw NPKException(errStr.toLocal8Bit().data(), 2);
 	}
 }
 
 void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVariantList& remove )
 {
-	if ( (add.size() % 2 != 0) || (remove.size() % 2 != 0))
-		throw std::exception("Неверный формат данных");
-	
-	//data.clear();
-	for(int i = 0; i < add.size() % 2; ++i)
+	for (auto it = add.constBegin(); it != add.constEnd(); ++it)
 	{
-		bool ok = true;
-		unsigned short key = add.at(i * 2).toUInt(&ok);
-		if (!ok)
-			throw std::exception("Неверный формат данных (add) - нечётный элемент не является СД");
+		QVariantList elem = it->toList();
+		if (elem.length() != 2)
+			throw std::exception("РќРµРІРµСЂРЅС‹Р№ С„РѕСЂРјР°С‚ РґР°РЅРЅС‹С… (1)");
 
-		//QVariantList srcData = src.at(i * 2 + 1).toList();
-		//CMD_DATA cmdData;
-		//std::transform(srcData.begin(), srcData.end(), std::back_inserter(cmdData), 
-		//	[](const QVariant& var)
-		//	{
-		//		return var.toUInt();
-		//	});
-		CMD_DATA cmdData = add.at(i * 2 + 1).toList();
+		int cmdWord = elem.at(0).toInt();
+		QVariantList elemVals = elem.at(1).toList();
 
-		data.insert(std::make_pair(key, cmdData));
+		CONTROL_DATA newCmd = CONTROL_DATA(cmdWord, elemVals);
+
+		auto existCmdIt = std::find(m_current_cfg.cbegin(), m_current_cfg.cend(), newCmd);
+		if (existCmdIt == m_current_cfg.cend())
+			m_current_cfg.push_back(newCmd);
 	}
 
-	for(int i = 0; i < remove.size() % 2; ++i)
+	for (auto it = remove.constBegin(); it != remove.constEnd(); ++it)
 	{
-		bool ok = true;
-		unsigned short key = remove.at(i * 2).toUInt(&ok);
-		if (!ok)
-			throw std::exception("Неверный формат данных (remove) - нечётный элемент не является СД");
+		QVariantList elem = it->toList();
+		if (elem.length() != 2)
+			throw std::exception("РќРµРІРµСЂРЅС‹Р№ С„РѕСЂРјР°С‚ РґР°РЅРЅС‹С… (1)");
 
-		CMD_DATA cmdData = remove.at(i * 2 + 1).toList();
+		int cmdWord = elem.at(0).toInt();
+		QVariantList elemVals = elem.at(1).toList();
 
-		for (auto it = data.begin(); it!= data.end(); )
-		{
-			if (std::equal(cmdData.begin(), cmdData.end(), it->second.begin()))
-			{
-				data.erase(++it);
-			}
-			else
-				++it;
-		}
+		CONTROL_DATA cmdData = CONTROL_DATA(cmdWord, elemVals);
+
+		m_current_cfg.remove(cmdData);
 	}
 }

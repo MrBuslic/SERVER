@@ -9,74 +9,104 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 		return;
 
 	unsigned short flag;
-	switch (mko_msg.saddr)
+	try
 	{
-	case DATA_3:
-		if (LatestTx == DATA_4)
-			throw std::exception("Broken transmission (1)!");
-		LatestTx = DATA_3;
-		std::copy(mko_msg.words.begin(), mko_msg.words.end(), std::back_inserter(TxData));
-		break;
-
-	case DATA_4:
-		if (LatestTx == DATA_3)
-			throw std::exception("Broken transmission (2)!");
-		LatestTx = DATA_4;
-		std::copy(mko_msg.words.begin(), mko_msg.words.end(), std::back_inserter(TxData));
-		break;
-
-	case CONTROL:
-		break;
-		flag = static_cast<unsigned short>(mko_msg.words.at(0).toUInt());
-		if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
-			|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
+		switch (mko_msg.saddr)
 		{
-			throw std::exception("Broken transmission (3)!");
+		case DATA_3:
+			if (LatestTx == DATA_4)
+				throw std::exception("BU_MBK04Data_Listener: Передача на 4 п/а не покрыта квитанцией!");
+			LatestTx = DATA_3;
+			TxData = mko_msg.words;
+			break;
+
+		case DATA_4:
+			if (LatestTx == DATA_3)
+				throw std::exception("BU_MBK04Data_Listener: Передача на 3 п/а не покрыта квитанцией!");
+			LatestTx = DATA_4;
+			TxData = mko_msg.words;
+			break;
+
+		case CONTROL:
+			flag = static_cast<unsigned short>(mko_msg.words.at(0).toUInt());
+			if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
+				|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
+			{
+				throw std::exception("BU_MBK04Data_Listener: Квитанция не соответствует подадресу!");
+			}
+
+			ProcessDataBlock();
+			TxData.clear();
+			LatestTx = ADDR_NONE;
+
+		default:
+			break;
 		}
-
-		ProcessDataBlock();
-
+	}
+	catch (const std::exception&)
+	{
 		TxData.clear();
 		LatestTx = ADDR_NONE;
-	default:
-		break;
+		throw;
 	}
+
 }
 
 void BU_MBK04Data_Listener::ProcessDataBlock()
 {
 	// use TxData
-	int rawCurrentBlockType = TxData.at(0).toUInt(); // UNCONFIRMED
+	if (TxData.size() != 32)
+		throw std::exception("BU_MBK04Data_Listener: размер сообщения не равен 32 словам");
 
-	double currTime = 0.0;
-	emit getTime(currTime);
-	
-	// FIXME: DIRTY
-	DataArrayId currentBlockType = static_cast<DataArrayId>(rawCurrentBlockType);
-	auto snapshotStorage = (*cbkData)[currentBlockType];
-	
-	auto newState = snapshotStorage->Add(currTime);
-	newState->setData(currentBlockType, TxData);
+	if (!m_arrayDataHolder.isLoaded())
+		throw std::exception("BU_MBK04Data_Listener: не загружен файл конфигурации (mca_desc.xml)");
+
+	// 0 слово - идентификатор
+	unsigned short rawCurrentBlockID = static_cast<unsigned short>(TxData.at(0).toUInt());
+	const MArrayReader::MessageInfo& blockDescr = m_arrayDataHolder.getInfo(rawCurrentBlockID);
+
+	int arrayId = std::get<0>(blockDescr);
+	int msgNum = std::get<1>(blockDescr);
+	int validWords = std::get<2>(blockDescr);
+	assert(validWords < 32);
+
+	BU_Data::DataArrayId buArrayId = static_cast<BU_Data::DataArrayId>(arrayId);
+
+	BU_Data::BuDataArray dataPart;
+	std::copy(TxData.begin() + 1, TxData.begin() + validWords + 1,
+		std::back_inserter(dataPart));
+
+	assert(dataPart.size() == validWords);
+
+	double currTime = -1.0;
+	emit getTime(&currTime);
+
+	if (fabs(currTime + 1.0) < 0.01)
+		throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
+
+	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
+
+	MBK04MArraySnapshot::Ptr statePtr;
+	if (msgNum == 0) // мы поймали начало нового блока, заводим под него место
+	{
+		statePtr = snapshotStorage->Add(currTime);
+		statePtr->initialize(&m_arrayDataHolder, buArrayId);
+	}
+	else 
+		statePtr = snapshotStorage->Get(currTime);
+
+	if (statePtr == nullptr) // печаль и огорчение
+		throw std::exception("BU_MBK04Data_Listener: Начало блока потеряно");
+
+	statePtr->setDataPart(msgNum, dataPart);
 }
 
-static int BuildAddr(const unsigned char addr, const unsigned char saddr)
-{
-	return (addr << 8) | (saddr);
-}
+BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr )
+	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE)
+{ }
 
-BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MkoStateStorage* _ptr ) 
-	: cbkData(_ptr), LatestTx(ADDR_NONE)
+void BU_MBK04Data_Listener::loadConfig( const std::string& path )
 {
-	// FIXME: hedger: move to config
-	try
-	{
-		m_arrayDataHolder.load("d://migrate//projects//env//ServerSide//mca_desc.xml");
-	}
-	catch (const std::exception& e)
-	{
-		// FIXME!
-	}
-	catch (...)
-	{
-	}
+	m_arrayDataHolder.load(path);
+
 }

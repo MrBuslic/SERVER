@@ -7,7 +7,7 @@ set (PROJECT COMMon)
 set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp
-						DataSnapshot.cpp
+						BU_DataStructs.cpp
 						MArrayReader.cpp
 						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp
 						Listeners/CBKNPK.cpp
@@ -17,13 +17,14 @@ set(SOURCES main.cpp
 						Listeners/BU_OKCollector.cpp
 						Listeners/BU_TimeStamp.cpp
 						Listeners/BU_MBK04Data.cpp
-						Listeners/BU_DataCollector.cpp
+						Listeners/BU_MkoData.cpp
 						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
-						DataSnapshot.h
+						BU_DataStructs.h
 						MArrayReader.h
 						../src/Devices/BKUPI/MKO/OKs/OKReader.h
+						../src/Devices/BKUPI/MKO/bu_arrays/BU_ArrayIDs.h
 						../crashlib/Trace.h
 						Listeners/BaseListener.h
 						Listeners/CBKNPK.h
@@ -33,7 +34,7 @@ set(HEADERS mon_application.h
 						Listeners/BU_OKCollector.h
 						Listeners/BU_TimeStamp.h
 						Listeners/BU_MBK04Data.h
-						Listeners/BU_DataCollector.h
+						Listeners/BU_MkoData.h
 						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
@@ -45,7 +46,7 @@ qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
 source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/)
+include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/)
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib)
 
 add_executable(COMMon WIN32 ${SOURCES} 

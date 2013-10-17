@@ -1,6 +1,7 @@
 #pragma warning (push, 0)
 #include "FRAMEModule.h"
 #include "OLSModule.h"
+#include <bitset>
 #pragma warning (pop)
 
 FRAMEModule::FRAMEModule() : data_includer()
@@ -21,10 +22,9 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(),
-										frame_group	 (FRAME_T_1,	    FRAME_D_2,		frame_size,		true)
+										frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
 {
 	t_width = 0.5*1e-6;
-	d_width = 250;/*125мкс*/
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -44,18 +44,32 @@ void FRAMEModuleDevice::deinit()
 
 void FRAMEModuleDevice::set_channels(const Chan_group& chan_group)
 {
-	ols()->set_channels(chan_group);
+	ols()->set_channels(chan_group, false, -1);
 }
 
 void FRAMEModule::set_schbk(int SCHBK)
 {
-	data_includer.includeSCHBK(frame.get(), (BYTE*)(&SCHBK), 4);
+	std::bitset<32> schbk_set(SCHBK);
+	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
+	for (int i = 0; i< 32; i++)
+		if (schbk_set.test(i))
+			schbk_arr[i] = 0xF0;
+		else
+			schbk_arr[i] = 0x0F;
+	data_includer.includeSCHBK(frame.get(), schbk_arr.get(), 32);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
 void FRAMEModule::set_schbi(int SCHBI)
 {
-	data_includer.includeSCHBI(frame.get(), (BYTE*)(&SCHBI), 4);
+	std::bitset<32> schbi_set(SCHBI);
+	BYTE_ARRAY schbi_arr = BYTE_ARRAY(new BYTE[32]);
+	for (int i = 0; i< 32; i++)
+		if (schbi_set.test(i))
+			schbi_arr[i] = 0xF0;
+		else
+			schbi_arr[i] = 0x0F;
+	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 32);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
@@ -87,11 +101,34 @@ void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 }
 void FRAMEModule::add_psp()
 {
-
+	for (int i = 0; i < FRAMEModuleDevice::FRAME_SIZE; i++)
+		frame[i] = (frame[i] ^ psp[i]);
 }
 
 
 void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
 {
+	for (int i = 0; i < FRAME_SIZE; i++)
+	{
+		for (int j = 0; j < 8; j++)
+		{
+			frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width);
+			if (_frame[i] & (1 << j))
+				for (int k = 0; k < d_width; k++)
+					frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
+		}
+	}
 
+	set_channels(frame_group);
+}
+
+
+void FRAMEModule::setMode(QString _mode)
+{
+	data_includer.setMode(_mode);
+}
+
+void FRAMEModule::setModeParams(QList<int> _params)
+{
+	data_includer.setModeParams(_params);
 }

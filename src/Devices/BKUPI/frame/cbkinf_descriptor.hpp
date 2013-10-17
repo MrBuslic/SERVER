@@ -27,7 +27,7 @@ public:
 	}
 	~ProcessFrameInf()
 	{
-		clearSortArray(sort_cbk_array_data);
+		clearSortArray();
 	}
 	typedef QMap<int, QMap<int, QMap<WORD, WORD>* >* > CBK_DATA_M;//бортовое время, номер массива, номер слова, слово
 	enum M_Arrays {M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28};
@@ -74,7 +74,7 @@ public:
 				QVector<BYTE> cbk_byte_inf;
 				int byte_ind = (cur_pars.byteNum - 1 + (cur_pars.startStr - 1) * cur_pars.bytesInStr);
 				int calc_start_sd = byte_ind/2;
-				bool flag = bool(byte_ind % 2), find_zero = false, pi8 = ((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"));
+				bool flag = ((byte_ind % 2) != 0), find_zero = false, pi8 = ((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"));
 
 				for(int i = 0, end = receive_frames.count(); i < end; ++i)
 				{
@@ -122,15 +122,10 @@ public:
 					for(int j = cur_pars.startStr - 1, end_j = cur_pars.startStr + cur_pars.endStr - 1; j < end_j; ++j)
 						for(int k = 0; k < 8; ++k)			
 						{
-							int start_sd = (cur_pars.byteNum -1 + j * cur_pars.bytesInStr + 2 + k * 74) / 2;//номер начального слова
-							if(!(start_sd % 2))//если байт начала попадает на второй байт слова(на границу слов)
-								--start_sd;
+							int byte_ind = (cur_pars.byteNum -1 + j * cur_pars.bytesInStr + 2 + k * 74);
+							int start_sd = byte_ind/2;
 
-							QVector<WORD> need_arr = removeBoundaryBytes(frame_data, start_sd, start_sd + 33);//сдвигаем массив на байт, откидывая лишние
-
-							if(need_arr[0] && find_zero)//если есть информация, и разрыв между порциями информации найдем
-								std::copy(need_arr.begin(), need_arr.end(), std::back_inserter(cbk_frame_inf));
-							else
+							if(!(BYTE(frame_data[start_sd]) | BYTE(frame_data[start_sd + 1] >>8)))
 							{
 								find_zero = true;
 								if(!cbk_frame_inf.isEmpty())
@@ -142,6 +137,17 @@ public:
 								is_null = true;
 								cbk_frame_inf.clear();
 							}
+							else if(find_zero)
+							{
+								if(byte_ind % 2)
+								{
+									QVector<WORD> need_arr = removeBoundaryBytes(frame_data, start_sd, start_sd + 33);//сдвигаем массив на байт, откидывая лишние
+									std::copy(need_arr.begin(), need_arr.end(), std::back_inserter(cbk_frame_inf));
+								}
+								else
+									std::copy(frame_data.begin() + start_sd, frame_data.begin() + start_sd + 32, std::back_inserter(cbk_frame_inf));
+							}
+
 						}
 				}
 			}
@@ -213,9 +219,9 @@ public:
 
 		return ret_str.isEmpty() ? "" : ret_str = QString("Массив M%1(%2)").arg(M_num + 1).arg(m_arr_desc.getDesc()) + ret_str;
 	}
-	void clearSortArray(CBK_DATA_M& sort_arr)
+	void clearSortArray()
 	{
-		for(auto itr(sort_arr.begin()), end(sort_arr.end()); itr != end; ++itr)
+		for(auto itr(sort_cbk_array_data.begin()), end(sort_cbk_array_data.end()); itr != end; ++itr)
 		{
 			for(auto i_itr(itr.value()->begin()), i_end(itr.value()->end()); i_itr != i_end; ++i_itr)
 				delete i_itr.value();

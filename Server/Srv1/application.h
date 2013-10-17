@@ -327,10 +327,14 @@ private:
 
 	void init_pp();
 
-	int decode_utc(QString utc);
-	int decode_bv(QString bv);
-	int form_vk(QString NOM_KOM, QString BV);
-	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
+	int decode_utc(const QString& utc);
+
+	static const int BV_MAX = 0x7FFF;
+	int get_bv_seconds(const QString& bv);
+	double get_bv_seconds_double(const QString& bv);
+	int decode_bv(const QString& bv);
+	int form_vk(const QString& NOM_KOM, const QString& BV);
+	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, QString KU_Mode = "МКО");
 
 	/*!
 	*	\brief Запись в абонент
@@ -563,6 +567,25 @@ public slots:
 	int NOMER_OK(QVariantList IMYA1, QVariantList& NOMER);
 	int IMYA_OK(QVariantList NOMER1, QVariantList& IMYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
+	int KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1);
+
+	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
+	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
+
+	// НЕ оператор!
+	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
+		const QString& arrName = "");
+
+	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
+	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
+
+	int KONTROL_UKP_VREMYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_UPR_INF(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
+
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
 	int CHTENIE_OK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
@@ -690,6 +713,10 @@ public slots:
 	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
 	int VKLYUCHIT_IMIT_INF_CBK(); 
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
+	int VKLYUCHIT_IMIT_KADR();
+	int OTKLYUCHIT_IMIT_KADR();
+	int OCHISTIT_IMIT_KADR();
+
 
 	///////////////////// Операторы контроля кадровой информации
 	int PRINYAT_KADR_BRTK(int N);
@@ -757,9 +784,10 @@ public slots:
 
 	///////////////////// Операторы для СПО-БУ
 
-	int REZHIM_PEREDACHI_KOMAND(QString IMYA);
 	int VYDAT_KU(QString KOMANDA);
+	int VYDAT_KU_VCH(QString KOMANDA);
 	int UST_BV(QString BV);
+	int UST_BV_VCH(QString BV);
 	int STOP_BV();
 	int PUSK_BV();
 	int ZAP_M(QString M, int NOMER, QVariantList SD1);
@@ -791,6 +819,37 @@ public slots:
 	int VK_STIR(int ADR);
 	int VK_STIR(QString NOM_KOM);
 	int VK_STIR_VSE();
+
+	int ZAP_M_VCH(QString M, int NOMER, QVariantList SD1);
+	int UE_M_VCH(QString M, int NOMER, int MASKA);
+	int UN_M_VCH(QString M, int NOMER, int MASKA);
+	int CHT_PZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
+	int CHT_OZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
+	int CHT_M_VCH(QString M, int NOMER, QVariantList& SOOBSHHENIE);
+	int KU_F4_VCH(int ADR, int KOMANDA);
+	int VS_MCA_VCH();
+	int REAL_MIP_VCH();
+	int ZAP_CHKU_VCH(int NOMER_CHKU, int UPR_SLOVO);
+	int UE_CHKU_VCH(int NOMER_CHKU, int MASKA);
+	int UN_CHKU_VCH(int NOMER_CHKU, int MASKA);
+	int ZAP_ABN_VCH(int ADR, int PADR, int BAJT_DANNYX);
+	int ZAP_CHIS_VCH(int NOMER_CHIS, int INFORMACIYA);
+	int ZAP_CHKO_VCH(int NOMER_CHKO, int SLOVO_CHKO);
+	int ZAP_CHKD_VCH(int NOMER_CHKD, double CHISLO);
+	int MIP_VCH(int ADR_PPZU, QVariantList SLOVO1);
+	int ZAP_CHMP_VCH(int NOMER_CHMP, QVariantList SLOVO1);
+	int UST_0_BV_VCH(QString VREMYA_UTC);
+	int UST_UTC_VCH(QString VREMYA_UTC);
+	int ISX_VV_VS_VCH();
+	int CHT_AB_VCH(int ADR, int PADR, int CHISLO_SLOV);
+	int ZAP_AB_VCH(int ADR, int PADR, QVariantList SLOVO1);
+	int VK_ZAP_VCH(QString NOM_KOM, QString BV);
+	int VKO_ZAP_VCH(QString NOM_KOM, QString BV);
+	int VK_STIR_VCH(QString NOM_KOM, QString BV);
+	int VK_STIR_VCH(int ADR);
+	int VK_STIR_VCH(QString NOM_KOM);
+	int VK_STIR_VSE_VCH();
+
 	int KONTROL_MCHI(QString BV, QVariantList NOM_KT1_FAJL1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
@@ -921,7 +980,6 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
-	QString KU_Mode;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString lit_disc_name;

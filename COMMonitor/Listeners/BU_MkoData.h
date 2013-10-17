@@ -2,7 +2,7 @@
 #define BUDATALISTENER_HPP
 
 #include "BaseListener.h"
-#include "../DataSnapshot.h"
+#include "../BU_DataStructs.h"
 
 #include <tuple>
 
@@ -10,23 +10,23 @@ class BU_MkoData_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
 public:
-	explicit BU_MkoData_Listener(BU_Data::MkoStateStorage* dataSrc);
+	explicit BU_MkoData_Listener(BU_Data::MkoArraysHolder* dataSrc);
 	void Commit(const OMNI_msg& mko_msg);
 
 	typedef std::tuple<
-		BU_Data::DataArrayId /*ÈÄ ìàññèâà*/, 
-		bool /*true - ÷òåíèå, false - çàïèñü*/,
-		int /*÷èñëî ïîëíûõ ñîîáùåíèé*/, 
-		int /*÷èñëî ñëîâ â ïîëíîì ñîîáùåíèè*/,
-		int /*äëèíà "õâîñòà"*/
+		BU_Data::DataArrayId /*Ð˜Ð” Ð¼Ð°ÑÑÐ¸Ð²Ð°*/, 
+		bool /*true - Ñ‡Ñ‚ÐµÐ½Ð¸Ðµ, false - Ð·Ð°Ð¿Ð¸ÑÑŒ*/,
+		int /*Ñ‡Ð¸ÑÐ»Ð¾ Ð¿Ð¾Ð»Ð½Ñ‹Ñ… ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹*/, 
+		int /*Ñ‡Ð¸ÑÐ»Ð¾ ÑÐ»Ð¾Ð² Ð² Ð¿Ð¾Ð»Ð½Ð¾Ð¼ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¸*/,
+		int /*Ð´Ð»Ð¸Ð½Ð° "Ñ…Ð²Ð¾ÑÑ‚Ð°"*/
 	> BlockDescr;
-	typedef std::map<int /*À + ÏÀ*/, BlockDescr> BlocksDescrMap;
+	typedef std::map<int /*Ð + ÐŸÐ*/, BlockDescr> BlocksDescrMap;
 
 public:
 	static BlocksDescrMap s_msgMap;
 
 signals:
-	void getTime(double& time);
+	void getTime(double* time);
 
 private:
 	void ProcessCollectedBlock();
@@ -35,7 +35,7 @@ private:
 	BU_Data::DataArrayId currentBlockType;
 	int currentBlockPartIdx;
 
-	BU_Data::MkoStateStorage* pDataSrc;
+	BU_Data::MkoArraysHolder* pDataSrc;
 };
 
 #endif //BUDATALISTENER_HPP

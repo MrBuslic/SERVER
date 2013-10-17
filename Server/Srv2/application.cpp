@@ -73,9 +73,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для МЦА"), NPK(0), NPK_power(0)
 {
- 	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
+ 	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	KU_Mode = "МКО";
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 
