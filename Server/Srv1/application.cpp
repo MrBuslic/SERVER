@@ -71,7 +71,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для МЦА"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -179,7 +179,7 @@ bool MApplication::connect_mbk07()
 	mbk07_obj = boost::shared_ptr<MBK07Lib::MBK07Appl>(new MBK07Lib::MBK07Appl);
 	QString con_str;
 	QString param_str;
-	param_str = m_config.GetString("IP_mbk07", "mkpa@mkpa:192.168.1.223/");
+	param_str = m_config.GetString("IP_mbk07", "mkpa:mkpa@192.168.1.13/");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
 	int ask_code = 0;
@@ -222,7 +222,7 @@ bool MApplication::connect_to_monitor()
 	{
 		QString con_str;
 		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa@mkpa:192.168.1.11/");
+		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
 

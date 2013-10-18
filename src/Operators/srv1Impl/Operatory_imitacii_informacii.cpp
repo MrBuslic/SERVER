@@ -82,9 +82,9 @@ for (size_t i = 0; i < A; ++i)
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
 	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
-	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
-	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
-	getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
+	//BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	//std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	//getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
 
 	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
 	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
@@ -161,7 +161,7 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
-	getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	//getModuleReference<FRAMEModule>().set_schbk(SCHBK);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
@@ -257,9 +257,9 @@ int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA)
 for (size_t i = 0; i < A; ++i)
 	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
 
-	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
-	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
-	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+	//BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	//std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	//getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
 	
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 

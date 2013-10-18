@@ -131,6 +131,7 @@ int MApplication::VYPOLNIT_KPA_ASN_impl(QString file)
 int MApplication::OTKLYUCHIT_KPA_ASN_impl(QString TEKST)
 {
 	is_working = false;
+	emit changeStatus("КПА2 АСН-Е", "СОЕД. РАЗОРВАНО", time_stamp());
 	return SUCCESS;
 }
 
@@ -138,5 +139,8 @@ int MApplication::PODKL_KPA_ASN_impl()
 {
 	asn_servLib::ASNAppl asn;
 	asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
-	return asn.isNull();
+	auto res = asn.isNull();
+
+	emit changeStatus("КПА2 АСН-Е", res ? "ОШИБКА СОЕД." : "СОЕД. УСТАНОВЛЕНО", time_stamp());
+	return res;
 }

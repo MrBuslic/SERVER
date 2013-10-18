@@ -14,11 +14,11 @@ int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 		return res;
 	}
 
-	typedef DWORD (__stdcall*PODKL14H736)(BYTE/*, BYTE*/);
+	typedef DWORD (__stdcall*PODKL14H736)(BYTE, BYTE);
 	PODKL14H736 inc_14h736 = (PODKL14H736)GetProcAddress(MCA_LIB, "Include14H736");
 
 	if(inc_14h736 != NULL)
-		res =  inc_14h736(KR/*, MKO*/);
+		res =  inc_14h736(KR, MKO);
 	else
 		toProtocol("Ошибка включения МПШ: нулевой указатель на функцию подключения из библиотеки");
 
@@ -45,7 +45,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl()
 	return res;
 }
 
-int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO)
+int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO, int FK)
 {
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
@@ -54,10 +54,10 @@ int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO)
 		return res;
 	}
 
-	typedef DWORD (__stdcall*PODKL14H737)(BYTE/*, BYTE*/);
+	typedef DWORD (__stdcall*PODKL14H737)(BYTE, BYTE, BYTE);
 	PODKL14H737 inc_14h737 = (PODKL14H737)GetProcAddress(MCA_LIB, "Include14H737");
 	if(inc_14h737 != NULL)
-		res =  inc_14h737(KR/*, MKO*/);
+		res =  inc_14h737(KR, MKO, FK);
 	else
 		toProtocol("Ошибка включения МПР: нулевой указатель на функцию подключения из библиотеки");
 
@@ -251,6 +251,26 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
 		res =  end_seans();
 	else
 		toProtocol("Ошибка завершения сеанса: нулевой указатель на функцию подключения из библиотеки");
+
+	return res;
+}
+
+int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
+{
+	int res = LOGIC_ERROR;
+	if(!MCA_LIB)
+	{
+		toProtocol("Ошибка библиотека не проинициализирована");
+		return res;
+	}
+	typedef DWORD (__stdcall*SetParam14H737)(BYTE, BYTE);
+
+	SetParam14H737 set_param = (SetParam14H737)GetProcAddress(MCA_LIB, "EndSeanceSv");
+
+	if(set_param != NULL)
+		res =  set_param(KA, SI);
+	else
+		toProtocol("Ошибка задания работы КА: нулевой указатель на функцию подключения из библиотеки");
 
 	return res;
 }

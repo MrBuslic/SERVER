@@ -157,12 +157,13 @@ public slots:
 
 	int PODKLYUCHIT_MPSH(int KR, int MKO);
 	int OTKLYUCHIT_MPSH();
-	int PODKLYUCHIT_MPR(int KR, int MKO);
+	int PODKLYUCHIT_MPR(int KR, int MKO, int FK);
 	int OTKLYUCHIT_MPR();
 	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI);
 	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
 	int REZHIM_PRIEMA_MCA(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
+	int ZADANIE_RAB_KA(int KA, int SI);
 
 	void remoteCall(QString name, QVariantList args)
 	{

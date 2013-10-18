@@ -73,7 +73,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для МЦА"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	KU_Mode = "МКО";
@@ -221,7 +221,7 @@ bool MApplication::connect_to_monitor()
 	{
 		QString con_str;
 		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa@mkpa:192.168.1.11/");
+		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
 

@@ -340,7 +340,7 @@ int MApplication::SNYAT_NPK_MOSHH_impl()
 
 int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
 {
-	min_resistance = R;
+	min_resistance = R * 1000;
 	npk_izol_armed = true;
 	return SUCCESS;
 }
