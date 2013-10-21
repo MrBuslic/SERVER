@@ -995,7 +995,7 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
 \param N - число кадров для приема информации 
 
  */
-int MApplication::PRINYAT_VCH_MPR_impl(int N)
+int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
 	if(N <= 0)
@@ -1034,4 +1034,15 @@ int MApplication::PRINYAT_VCH_MPR_impl(int N)
 		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
 
 	return res;
+}
+
+
+int MApplication::STOP_PRIEM_VCH_impl()
+{
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::POLUCHIT_IMENA_FAJLOV_KADROV_impl(int I, int J, QVariantList& IMENA_FAJLOV)
+{
+	return NOT_IMPLEMENTED;
 }

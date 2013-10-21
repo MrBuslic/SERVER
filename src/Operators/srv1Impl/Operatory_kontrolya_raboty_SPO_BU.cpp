@@ -181,6 +181,9 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 	foreach(QVariant nom_znach, NOM1_ZNACH1)
 	{
 		QVariantList val = nom_znach.toList();
+		if(val.count() < 2)
+			throw std::logic_error("Неправильный формат входных дынных: массив эталона не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]");
+
 		WORD nom = val[0].toUInt();
 		WORD znach = val[1].toUInt();
 		et_map.insert(nom, znach);
@@ -190,6 +193,9 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
+	if(cbk_data.isEmpty())
+		throw std::logic_error("Отсутствуют данные массива ВЧ");
+
 	if(!cbk_data.contains(int_bv))
 		throw std::logic_error("Отсутствуют данные для заданного БВ");
 
@@ -201,6 +207,9 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
 		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind);
 	
+	else 
+		return LOGIC_ERROR;
+
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -212,6 +221,82 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 
 int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
 {
-	return NOT_IMPLEMENTED;
-	//return KONTROL_MASSIVA_VCH_impl(IMYA_MASSIVA, BV, NOM1_ZNACH1);
+	int res = SUCCESS;
+	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
+		throw std::logic_error("Неверное имя массива");
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+
+	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	
+	int int_bv = decode_bv(BV);
+
+	if(cbk_data.isEmpty())
+		throw std::logic_error("Отсутствуют данные массива ВЧ");
+
+	if(!cbk_data.contains(int_bv))
+		throw std::logic_error("Отсутствуют данные для заданного БВ");
+
+	auto bv_cbk_data = cbk_data.value(int_bv);
+
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	int arrID = IMYA_MASSIVA.remove(0, 1).toInt();	 // отрезаем букву М
+
+	QVariantList arrData;
+	mon->getMArray_MBK04(arrData, arrID, int_bv);
+
+	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
+
+	if(ufk_map.isEmpty())
+		throw std::logic_error("Отсутствуют данные УФК");
+
+	for(auto itr(arrData.begin()), end(arrData.end()); itr != end; ++itr)
+	{
+		int nom = std::distance(arrData.begin(), itr);
+		ufk_map.insert(nom, itr->toInt());
+	}
+
+	toProtocol("Сравнение массива ВЧ c массивом УФК");
+	QString compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);;
+	if(!compare_res.isEmpty())
+	{
+		toProtocol(compare_res);
+		res = LOGIC_ERROR;
+	}
+	if(!NOM1_ZNACH1.isEmpty())//Если заданы эталоны, сравниваем каждый массив с эталонами
+	{
+		QMap<WORD, WORD> et_map;//Перегоняем эталоны
+		foreach(QVariant nom_znach, NOM1_ZNACH1)
+		{
+			QVariantList val = nom_znach.toList();
+			WORD nom = val[0].toUInt();
+			WORD znach = val[1].toUInt();
+			et_map.insert(nom, znach);
+		}
+
+		toProtocol("Сравнение массива ВЧ c массивом эталонов");
+		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &et_map, arrID);
+
+		if(!compare_res.isEmpty())
+		{
+			toProtocol(compare_res);
+			res = LOGIC_ERROR;
+		}
+
+		toProtocol("Сравнение массива УФК c массивом эталонов");
+		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(&ufk_map, &et_map, arrID);
+
+		if(!compare_res.isEmpty())
+		{
+			toProtocol(compare_res);
+			res = LOGIC_ERROR;
+		}
+	}
+	return res;
 }
