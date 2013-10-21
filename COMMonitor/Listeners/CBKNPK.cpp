@@ -11,7 +11,7 @@ void CBKNPKVerifyer::Commit(const OMNI_msg& mko_msg)
 	int size = 0;
 	const unsigned short* data = get_data(size);
 
-	throw TpoDataException(QString("Ошибка НПК ЦБК. Изменилась конфигурация ЦБК %1 %2\n").arg(data[0], 4, 16, QChar('0')).arg(data[1]).toLocal8Bit());
+	throw TpoDataException(QString("РћС€РёР±РєР° РќРџРљ Р¦Р‘Рљ. РР·РјРµРЅРёР»Р°СЃСЊ РєРѕРЅС„РёРіСѓСЂР°С†РёСЏ Р¦Р‘Рљ %1 %2\n").arg(data[0], 4, 16, QChar('0')).arg(data[1]).toLocal8Bit());
 }
 
 NPKDataReciever::Wiper::~Wiper()
@@ -45,15 +45,15 @@ void NPKVerifyer::Commit(const OMNI_msg& mko_msg)
 
 	if(mko_msg.words.size() != 3)
 	{
-		throw NPKException("Нераспознанный ответ от ТТПО. Ошибка обработки НПК ОК.", 1);
+		throw NPKException("РќРµСЂР°СЃРїРѕР·РЅР°РЅРЅС‹Р№ РѕС‚РІРµС‚ РѕС‚ РўРўРџРћ. РћС€РёР±РєР° РѕР±СЂР°Р±РѕС‚РєРё РќРџРљ РћРљ.", NPKException::TPO);
 	}
 
 	int CRC = CalcCrc16((void*)(data + (size - mko_msg.words[1].toInt()/2)), mko_msg.words[1].toInt());
 
 	if(mko_msg.words[2].toInt() != CRC)
 	{
-		QString errStr = QString("Несравнение контрольных сумм сообщения НПК ОК. Ожидалось %1, принято %2").arg(CRC).arg(mko_msg.words[2].toInt());
-		throw NPKException(errStr.toLocal8Bit().data(), 1);
+		QString errStr = QString("РќРµСЃСЂР°РІРЅРµРЅРёРµ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… СЃСѓРјРј СЃРѕРѕР±С‰РµРЅРёСЏ РќРџРљ РћРљ. РћР¶РёРґР°Р»РѕСЃСЊ %1, РїСЂРёРЅСЏС‚Рѕ %2").arg(CRC).arg(mko_msg.words[2].toInt());
+		throw NPKException(errStr.toLocal8Bit().data(), NPKException::TPO);
 	}
 }
 
@@ -62,5 +62,5 @@ void TPOAnswerListener::Commit(const OMNI_msg& mko_msg)
 	if(mko_msg.addr != 1 || mko_msg.saddr != 4 || mko_msg.words[0].toInt() == 0x3)
 		return;
 
-	throw TpoDataException("Прием незапланированных данных на 4м и 5м подадресах.");
+	throw TpoDataException("РџСЂРёРµРј РЅРµР·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹С… РґР°РЅРЅС‹С… РЅР° 4Рј Рё 5Рј РїРѕРґР°РґСЂРµСЃР°С….");
 }

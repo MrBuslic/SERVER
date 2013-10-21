@@ -188,7 +188,7 @@ void SEQ_Handler::read_seq()
 		}
 		if (pRec1553->activity & MSGACT1553_RCVSWD1)
 		{
-			fmt % "СС"  % pRec1553->swd1;
+			fmt % "ОС"  % pRec1553->swd1;
 			if (pRec1553->swd1 & SWD1553_BUSY)
 				msg += " абонент занят";
 			if (pRec1553->swd1 & SWD1553_SSF)
@@ -198,7 +198,7 @@ void SEQ_Handler::read_seq()
 		}
 		if (pRec1553->activity & MSGACT1553_RCVSWD2) 
 		{
-			fmt % "CС2" % pRec1553->swd2;
+			fmt % "ОС2" % pRec1553->swd2;
 			msg += fmt.str();
 		}
 		if (pRec1553->error & MSGERR1553_NORESP)

@@ -14,7 +14,6 @@
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
-#include <Visa.h>
 
 #pragma warning (pop)
 

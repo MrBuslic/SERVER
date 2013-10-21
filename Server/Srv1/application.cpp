@@ -71,9 +71,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА для БКУПИ"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0)
 {
- 	this->QObject::setObjectName("Сервер МКПА для БКУПИ");
+ 	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 
 	signalObj = &SSignalClass::Instance();
@@ -179,7 +179,7 @@ bool MApplication::connect_mbk07()
 	mbk07_obj = boost::shared_ptr<MBK07Lib::MBK07Appl>(new MBK07Lib::MBK07Appl);
 	QString con_str;
 	QString param_str;
-	param_str = m_config.GetString("IP_mbk07", "mkpa@mkpa:192.168.1.223/");
+	param_str = m_config.GetString("IP_mbk07", "mkpa:mkpa@192.168.1.13/");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
 	int ask_code = 0;
@@ -194,20 +194,24 @@ bool MApplication::connect_mbk07()
 
 		if(ask_code == 2)//кнопка "продолжить"
 		{
-			toLog("Ошибка при соединении с РМ МБК07");
+			toLog("Ошибка при соединении с службой РМ МБК07");
 			break;
 		}
 		mbk07_obj->setControl(con_str);
 	}
 	if(ask_code != 2)
 	{
-		changeStatusFunc("РМ МБК07/Соединение","установлено");
 		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
-		mbk07_obj->connect_kpa();
-		changeStatusFunc("РМ МБК07/Режим","ПИ15");
-		changeStatusFunc("РМ МБК07/Антенна","ОНА");
-		changeStatusFunc("РМ МБК07/Литера","1");
+		if (mbk07_obj->connect_kpa())
+		{
+			changeStatusFunc("РМ МБК07/Соединение","установлено");
+			changeStatusFunc("РМ МБК07/Режим","ПИ15");
+			changeStatusFunc("РМ МБК07/Антенна","ОНА");
+			changeStatusFunc("РМ МБК07/Литера","1");
+		}
+		else
+			toLog("Ошибка при соединении с РМ МБК07");
 	}
 	return true;
 }
@@ -218,7 +222,7 @@ bool MApplication::connect_to_monitor()
 	{
 		QString con_str;
 		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa@mkpa:192.168.1.11/");
+		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
 

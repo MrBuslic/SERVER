@@ -73,6 +73,7 @@ public:
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
+	bool configMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 
 	template <class StateStorage>
 	QVariantList getMArray( 
@@ -163,6 +164,11 @@ private:
 
 	///Временный список сообщений
 	QVariantList timer_msg_list;
+
+	typedef std::pair<int, int> OK_KVPAIR;
+	typedef std::list<OK_KVPAIR> OK_WATCHLIST;
+
+	OK_WATCHLIST buOkNPKList;
 
 protected:
 	///Переопределение основной функции потока

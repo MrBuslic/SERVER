@@ -1,4 +1,4 @@
-project(KPA_MCH)
+project(KPA_MCH2)
 cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
@@ -17,7 +17,7 @@ SET(HEADERS application.h SignalClass.h)
 
 link_directories(${Boost_LIBRARY_DIRS})
 
-ADD_KPA_COMPONENTS(KPA_MCH_COMPONENTS KPA_MCH_OPERATORS IKNS PK-MT Settings)
+ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP Settings)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
@@ -35,3 +35,7 @@ ADD_CUSTOM_COMMAND(TARGET kpa_mch2
                    COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.tlb /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.h /Y)
+
+add_custom_command(OUTPUT ${COMMON_PR_DIR}\\kpa_mch2.cpp ${COMMON_PR_DIR}\\kpa_mch2.h
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\kpa_mch2.cpp 		${COMMON_PR_DIR}\\kpa_mch2.cpp /Y
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\kpa_mch2.h 			${COMMON_PR_DIR}\\kpa_mch2.h /Y)

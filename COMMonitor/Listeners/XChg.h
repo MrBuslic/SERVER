@@ -13,11 +13,11 @@ class XChgListener : public QObject, public MonitorListenerInterface
 public:
 	enum XChgState
 	{
-		XS_Invalid,	// неинициализированне состояние
-		XS_None, // листенер был создан, но не видел ни одного обмена
-		XS_NotSeen, // листенер не зафиксировал ни одного подходящего обмена
-		XS_Seen, // листенер зафиксировал наличие подходящего обмена
-		XS_Completed, // листенер завершил работу и ждёт смерти
+		XS_Invalid,	// РЅРµРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅРЅРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
+		XS_None, // Р»РёСЃС‚РµРЅРµСЂ Р±С‹Р» СЃРѕР·РґР°РЅ, РЅРѕ РЅРµ РІРёРґРµР» РЅРё РѕРґРЅРѕРіРѕ РѕР±РјРµРЅР°
+		XS_NotSeen, // Р»РёСЃС‚РµРЅРµСЂ РЅРµ Р·Р°С„РёРєСЃРёСЂРѕРІР°Р» РЅРё РѕРґРЅРѕРіРѕ РїРѕРґС…РѕРґСЏС‰РµРіРѕ РѕР±РјРµРЅР°
+		XS_Seen, // Р»РёСЃС‚РµРЅРµСЂ Р·Р°С„РёРєСЃРёСЂРѕРІР°Р» РЅР°Р»РёС‡РёРµ РїРѕРґС…РѕРґСЏС‰РµРіРѕ РѕР±РјРµРЅР°
+		XS_Completed, // Р»РёСЃС‚РµРЅРµСЂ Р·Р°РІРµСЂС€РёР» СЂР°Р±РѕС‚Сѓ Рё Р¶РґС‘С‚ СЃРјРµСЂС‚Рё
 		XS_MAX
 	};
 	typedef std::vector<OMNI_msg> MSG_VECTOR;
@@ -37,7 +37,7 @@ signals:
 	void Completed(XChgListener* pThis, XChgState outcome);
 
 private:
-	typedef std::pair<unsigned char /*номер СД*/, unsigned short /*значение*/> WORD_MATCH_DATA;
+	typedef std::pair<unsigned char /*РЅРѕРјРµСЂ РЎР”*/, unsigned short /*Р·РЅР°С‡РµРЅРёРµ*/> WORD_MATCH_DATA;
 	typedef std::list<WORD_MATCH_DATA> MESSAGE_MATCH_DATA;
 	typedef std::list<MESSAGE_MATCH_DATA> FILTER_DATA;
 

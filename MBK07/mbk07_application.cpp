@@ -37,7 +37,7 @@ bool MBK07Appl::connect_kpa()
 {
 	try
 	{
-		QSettings tmp_settings("Cometa", "СПО МКПА для БКУПИ");
+		QSettings tmp_settings("Cometa", "СПО МКПА МЦА");
 		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), 10001/*Порт указан в документации.*/);
 		if (!_sock.waitForConnected(3000))
 			throw std::exception(QString("Соединение со стойкой РМ МБК07 не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());

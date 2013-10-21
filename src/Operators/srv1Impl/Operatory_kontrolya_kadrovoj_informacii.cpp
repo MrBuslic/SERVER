@@ -49,7 +49,7 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 {
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		
+
 	mkprm_dev->set_mode(REZHIM);
 	mkprm_dev->stop();
 	mkprm_dev->reset();

@@ -72,6 +72,7 @@ public slots:
 	void getOKs_MKO(QVariantList& outValues, const QVariantList& okIDs, const double timeAt);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
+	void reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, bool& result);
 	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
 
 	void setupXChgMonitor(int _addr, int _saddr, 

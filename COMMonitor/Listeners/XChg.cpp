@@ -9,7 +9,7 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 
 	double currentTime = parent->onboardTimeStamp();
 
-	// проверка, не вышел ли таймаут проверки
+	// РїСЂРѕРІРµСЂРєР°, РЅРµ РІС‹С€РµР» Р»Рё С‚Р°Р№РјР°СѓС‚ РїСЂРѕРІРµСЂРєРё
 	if ((obeyOnboardTimeLimit && (currentTime > timeStart)) ||
 			(!obeyOnboardTimeLimit && ((localTimestamp() - localStartTime) > waitTime)))
 	{
@@ -17,18 +17,18 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 		currentState = XS_Completed;
 	}
 
-	// если время ещё не настало, пропускаем анализ сообщения
+	// РµСЃР»Рё РІСЂРµРјСЏ РµС‰С‘ РЅРµ РЅР°СЃС‚Р°Р»Рѕ, РїСЂРѕРїСѓСЃРєР°РµРј Р°РЅР°Р»РёР· СЃРѕРѕР±С‰РµРЅРёСЏ
 	if (obeyOnboardTimeLimit && (currentTime < timeStart))
 		return;
 
-	if (currentState == XS_None)	// получено первое сообщение
+	if (currentState == XS_None)	// РїРѕР»СѓС‡РµРЅРѕ РїРµСЂРІРѕРµ СЃРѕРѕР±С‰РµРЅРёРµ
 		currentState = XS_NotSeen;
 	
 	if ((mko_msg.receive == rxFlag)	&&
 		(mko_msg.addr == addr) && 
 		((mko_msg.saddr != 0) && (mko_msg.saddr == saddr)) && 
 		checkDataMatch(mko_msg.words)
-		) // всё сошлось
+		) // РІСЃС‘ СЃРѕС€Р»РѕСЃСЊ
 	{
 			currentState = XS_Seen;
 			matchedMessages.push_back(mko_msg);

@@ -1,11 +1,12 @@
 #pragma warning (push, 0)
 #include "FRAMEModule.h"
 #include "OLSModule.h"
+#include <bitset>
 #pragma warning (pop)
 
 FRAMEModule::FRAMEModule() : data_includer()
 {
-	AddDevice<FRAMEModuleDevice>("кадр", "0");
+	AddDevice<FRAMEModuleDevice>("РєР°РґСЂ", "0");
 }
 
 bool FRAMEModule::selfTest(const QString& device)
@@ -20,14 +21,14 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 	return *this;
 }
 
-FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(),
+FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(), FRAME_SIZE(STRING_SIZE*STRING_COUNT),
 										frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
 {
 	t_width = 0.5*1e-6;
 	int err = 0;
 	if(err)
-		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
-	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
+		throw FRAME_Err("РјРѕРґСѓР»СЊ РёРјРёС‚Р°С†РёРё РєР°РґСЂР°: РћС€РёР±РєР° РёРЅРёС†РёР°Р»РёР·Р°С†РёРё", err);
+	wanted_list.insert("РћР›РЎ", boost::shared_ptr<HWDevice>());
 }
 
 void FRAMEModuleDevice::init()
@@ -48,13 +49,27 @@ void FRAMEModuleDevice::set_channels(const Chan_group& chan_group)
 
 void FRAMEModule::set_schbk(int SCHBK)
 {
-	data_includer.includeSCHBK(frame.get(), (BYTE*)(&SCHBK), 4);
+	std::bitset<32> schbk_set(SCHBK);
+	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
+	for (int i = 0; i< 32; i++)
+		if (schbk_set.test(i))
+			schbk_arr[i] = 0xF0;
+		else
+			schbk_arr[i] = 0x0F;
+	data_includer.includeSCHBK(frame.get(), schbk_arr.get(), 32);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
 void FRAMEModule::set_schbi(int SCHBI)
 {
-	data_includer.includeSCHBI(frame.get(), (BYTE*)(&SCHBI), 4);
+	std::bitset<32> schbi_set(SCHBI);
+	BYTE_ARRAY schbi_arr = BYTE_ARRAY(new BYTE[32]);
+	for (int i = 0; i< 32; i++)
+		if (schbi_set.test(i))
+			schbi_arr[i] = 0xF0;
+		else
+			schbi_arr[i] = 0x0F;
+	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 32);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
@@ -79,6 +94,8 @@ void FRAMEModule::set_sp(BYTE_ARRAY sp, int _len)
 void FRAMEModule::init_frame(BYTE_ARRAY _frame)
 {
 	frame = _frame;
+	add_psp();
+	(**this)->modify_frame(frame);
 }
 void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 {
@@ -86,8 +103,9 @@ void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 }
 void FRAMEModule::add_psp()
 {
-	for (int i = 0; i < FRAMEModuleDevice::FRAME_SIZE; i++)
-		frame[i] = (frame[i] ^ psp[i]);
+	for (int i = 0; i < FRAMEModuleDevice::STRING_COUNT; i++)
+		for (int j = 0; j < FRAMEModuleDevice::STRING_SIZE; j++)
+			frame[i*FRAMEModuleDevice::STRING_SIZE+j] = (frame[i*FRAMEModuleDevice::STRING_SIZE+j] ^ psp[j]);
 }
 
 

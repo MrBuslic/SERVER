@@ -88,7 +88,7 @@ bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned
 		int tmp_count = BTI1553_ListDataWr(tmp_words, tail_words, newEntry, cur_core);
 		if (tmp_count == 0)
 			throw OMNI_AB_Error("Не удалось осуществить запись", -1);
-		if (tmp_count != max_send_words)
+		if (tmp_count != tail_words)
 			throw OMNI_AB_Error((boost::format("Удалось записать только %i слов (должно быть %i)") % tmp_count % tail_words).str().c_str(), -1);
 	}
 

@@ -61,7 +61,7 @@ void MArrayReader::load(const std::string& xmlPath)
 			//	std::cout << "Single @ " << msgID << std::endl;
 			for (int i = msgIdx; i <= msgMaxIdx; ++i)
 			{
-				// ÑÄ â ÕÌË íóìåðóþòñÿ ñ 1, à íàì íóæíû ñ 0
+				// Ð¡Ð” Ð² Ð¥ÐœÐ› Ð½ÑƒÐ¼ÐµÑ€ÑƒÑŽÑ‚ÑÑ Ñ 1, Ð° Ð½Ð°Ð¼ Ð½ÑƒÐ¶Ð½Ñ‹ Ñ 0
 				ID[startId + (i-msgIdx)] = MessageInfo(arrayId, msgIdx - 1, msgValueMax);
 			}
 		}

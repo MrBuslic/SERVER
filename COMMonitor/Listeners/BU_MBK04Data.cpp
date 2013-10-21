@@ -15,14 +15,14 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 		{
 		case DATA_3:
 			if (LatestTx == DATA_4)
-				throw std::exception("BU_MBK04Data_Listener: Broken transmission (1)!");
+				throw std::exception("BU_MBK04Data_Listener: РџРµСЂРµРґР°С‡Р° РЅР° 4 Рї/Р° РЅРµ РїРѕРєСЂС‹С‚Р° РєРІРёС‚Р°РЅС†РёРµР№!");
 			LatestTx = DATA_3;
 			TxData = mko_msg.words;
 			break;
 
 		case DATA_4:
 			if (LatestTx == DATA_3)
-				throw std::exception("BU_MBK04Data_Listener: Broken transmission (2)!");
+				throw std::exception("BU_MBK04Data_Listener: РџРµСЂРµРґР°С‡Р° РЅР° 3 Рї/Р° РЅРµ РїРѕРєСЂС‹С‚Р° РєРІРёС‚Р°РЅС†РёРµР№!");
 			LatestTx = DATA_4;
 			TxData = mko_msg.words;
 			break;
@@ -32,7 +32,7 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 			if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
 				|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
 			{
-				throw std::exception("BU_MBK04Data_Listener: Broken transmission (3)!");
+				throw std::exception("BU_MBK04Data_Listener: РљРІРёС‚Р°РЅС†РёСЏ РЅРµ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓРµС‚ РїРѕРґР°РґСЂРµСЃСѓ!");
 			}
 
 			ProcessDataBlock();
@@ -56,12 +56,12 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 {
 	// use TxData
 	if (TxData.size() != 32)
-		throw std::exception("BU_MBK04Data_Listener: размер сообщения не равен 32 словам");
+		throw std::exception("BU_MBK04Data_Listener: СЂР°Р·РјРµСЂ СЃРѕРѕР±С‰РµРЅРёСЏ РЅРµ СЂР°РІРµРЅ 32 СЃР»РѕРІР°Рј");
 
 	if (!m_arrayDataHolder.isLoaded())
-		throw std::exception("BU_MBK04Data_Listener: не загружен файл конфигурации (mca_desc.xml)");
+		throw std::exception("BU_MBK04Data_Listener: РЅРµ Р·Р°РіСЂСѓР¶РµРЅ С„Р°Р№Р» РєРѕРЅС„РёРіСѓСЂР°С†РёРё (mca_desc.xml)");
 
-	// 0 слово - идентификатор
+	// 0 СЃР»РѕРІРѕ - РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ
 	unsigned short rawCurrentBlockID = static_cast<unsigned short>(TxData.at(0).toUInt());
 	const MArrayReader::MessageInfo& blockDescr = m_arrayDataHolder.getInfo(rawCurrentBlockID);
 
@@ -82,12 +82,12 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	emit getTime(&currTime);
 
 	if (fabs(currTime + 1.0) < 0.01)
-		throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
+		throw std::exception("BU_MBK04Data_Listener: РѕС€РёР±РєР° РїРѕР»СѓС‡РµРЅРёСЏ РјРµС‚РєРё РІСЂРµРјРµРЅРё");
 
 	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
 
 	MBK04MArraySnapshot::Ptr statePtr;
-	if (msgNum == 0) // мы поймали начало нового блока, заводим под него место
+	if (msgNum == 0) // РјС‹ РїРѕР№РјР°Р»Рё РЅР°С‡Р°Р»Рѕ РЅРѕРІРѕРіРѕ Р±Р»РѕРєР°, Р·Р°РІРѕРґРёРј РїРѕРґ РЅРµРіРѕ РјРµСЃС‚Рѕ
 	{
 		statePtr = snapshotStorage->Add(currTime);
 		statePtr->initialize(&m_arrayDataHolder, buArrayId);
@@ -95,8 +95,8 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	else 
 		statePtr = snapshotStorage->Get(currTime);
 
-	if (statePtr == nullptr) // печаль и огорчение
-		throw std::exception("BU_MBK04Data_Listener: Начало блока потеряно");
+	if (statePtr == nullptr) // РїРµС‡Р°Р»СЊ Рё РѕРіРѕСЂС‡РµРЅРёРµ
+		throw std::exception("BU_MBK04Data_Listener: РќР°С‡Р°Р»Рѕ Р±Р»РѕРєР° РїРѕС‚РµСЂСЏРЅРѕ");
 
 	statePtr->setDataPart(msgNum, dataPart);
 }

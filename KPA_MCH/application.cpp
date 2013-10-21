@@ -73,7 +73,8 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 
 MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА"), 
 	pkmt_("192.168.0.200", 7300, parent),
-	ikns_("192.168.0.40", 7400, parent)
+	ikns_("192.168.0.40", 7400, parent),
+	e4440a_("192.168.0.250", 5025, parent)
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ");
 

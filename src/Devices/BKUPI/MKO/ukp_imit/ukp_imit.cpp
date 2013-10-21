@@ -1,4 +1,6 @@
 #include "ukp_imit.h"
+#include <limits>
+
 UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 {
 	state_KK = 0;
@@ -19,12 +21,12 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 	last_tm = UKP_FRAME::form_array(TM_SIZE);
 	last_state = UKP_FRAME::form_array(STATE_SIZE);
 
-	time_KS = BTI1553_ValPackCWD(21/*adr*/, 0, TIME_SUBADR, TIME_SIZE);
-	nav_KS = BTI1553_ValPackCWD(21/*adr*/, 0, NAV_SUBADR, NAV_SIZE);
-	orient_KS = BTI1553_ValPackCWD(21/*adr*/, 0, ORIENT_SUBADR, ORIENT_SIZE);
-	korrMCA_KS = BTI1553_ValPackCWD(21/*adr*/, 0, KORRMCA_SUBADR, KORRMCA_SIZE);
-	mci_KS = BTI1553_ValPackCWD(21/*adr*/, 0, MCI_SUBADR, MCI_SIZE);
-	upr_KS = BTI1553_ValPackCWD(21/*adr*/, 0, UPR_SUBADR, UPR_SIZE);
+	time_KS = BTI1553_ValPackCWD(27/*adr*/, 0, TIME_SUBADR, TIME_SIZE);
+	nav_KS = BTI1553_ValPackCWD(27/*adr*/, 0, NAV_SUBADR, NAV_SIZE);
+	orient_KS = BTI1553_ValPackCWD(27/*adr*/, 0, ORIENT_SUBADR, ORIENT_SIZE);
+	korrMCA_KS = BTI1553_ValPackCWD(27/*adr*/, 0, KORRMCA_SUBADR, KORRMCA_SIZE);
+	mci_KS = BTI1553_ValPackCWD(27/*adr*/, 0, MCI_SUBADR, MCI_SIZE);
+	upr_KS = BTI1553_ValPackCWD(27/*adr*/, 0, UPR_SUBADR, UPR_SIZE);
 
 	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
 }
@@ -32,12 +34,14 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 void UKP_Imitator::turn_on(int _bv)
 {
 	start_BV = _bv;
-	stop_BV = INFINITE;
+	stop_BV = INT_MAX;
 }
 
 void UKP_Imitator::turn_off(int _bv)
 {
 	stop_BV = _bv;
+	if (cur_BV > stop_BV)
+		bku_timer.stop();
 }
 
 void UKP_Imitator::bku_timer_slot()
@@ -51,6 +55,7 @@ void UKP_Imitator::bku_timer_slot()
 			tmci_KK++;
 			ARRAY_DATA tmp_data;
 			cur_UTC.addSecs(1);
+			cur_BV++;
 			utc_arr = decode_utc(cur_UTC);
 			UKP_DATA::iterator ukp_itr = imit_data.find(cur_BV);
 			if (ukp_itr != imit_data.end())
@@ -60,6 +65,11 @@ void UKP_Imitator::bku_timer_slot()
 				ARRAY_DATA::iterator inf_itr = tmp_data.find(INF_SUBADR);
 				if (inf_itr->new_array)
 					last_inf = inf_itr->array_data;
+				
+				ARRAY_DATA::iterator tm_itr = tmp_data.find(TM_SUBADR);
+				if (tm_itr->new_array)
+					last_tm = tm_itr->array_data;
+			
 
 				ARRAY_DATA::iterator tmci_itr = tmp_data.find(TMCI_SUBADR);
 				if (tmci_itr->new_array)
@@ -114,6 +124,10 @@ void UKP_Imitator::bku_timer_slot()
 	{
 		SErrorLog::Instance().writeln(e.what());
 	}
+	catch(...)
+	{
+		SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
+	}
 }
 
 unsigned short UKP_Imitator::UKP_FRAME::eval_crc(SHORT_ARRAY _array, int _size)
@@ -155,7 +169,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 {
 	UKP_DATA::iterator ukp_itr = imit_data.find(BV);
 	if (ukp_itr == imit_data.end())
-		imit_data.insert(BV, form_arrays());
+		ukp_itr = imit_data.insert(BV, form_arrays());
 	ARRAY_DATA::iterator array_itr = ukp_itr->find(subadr);
 	if (array_itr == ukp_itr->end())
 		throw std::exception("Недопустимый подадрес для имитатора УКП");

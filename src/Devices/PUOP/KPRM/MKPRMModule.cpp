@@ -131,12 +131,12 @@ void MKPRMModuleDevice::set_mode(QString _mode)
     else
         throw MKPRM_Err("Неверный режим", 0);
 
+	QList<int> par_rez = Get_PAR_REZH();
+	process_frame_inf.setModeParams(_mode, ProcessFrameInfModeParams(par_rez[6], par_rez[7], par_rez[8], par_rez[2]));
+
 	QString err = process_frame_inf.setMode(_mode);
 	if(!err.isEmpty())
 		throw MKPRM_Err(err.toLocal8Bit(), 0);
-	
-	QList<int> par_rez = Get_PAR_REZH();
-	process_frame_inf.setModeParams(_mode, ProcessFrameInfModeParams(par_rez[6], par_rez[7], par_rez[8], par_rez[2]));
 }
 
 bool MKPRMModule::selfTest(const QString& device)

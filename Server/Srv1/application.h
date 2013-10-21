@@ -1,4 +1,4 @@
-﻿#ifndef APPLICATION_H
+#ifndef APPLICATION_H
 #define APPLICATION_H
 
 #pragma warning (push, 0)
@@ -568,6 +568,9 @@ public slots:
 	int IMYA_OK(QVariantList NOMER1, QVariantList& IMYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1);
+
+	int USTANOVIT_NPK_OK_MON(QVariantList NOM1_ZNACH1);
+	int SNYAT_NPK_OK_MON(QVariantList NOM1_ZNACH1);
 
 	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);

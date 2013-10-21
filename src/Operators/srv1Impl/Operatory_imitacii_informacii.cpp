@@ -161,7 +161,7 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
-
+	getModuleReference<FRAMEModule>().set_schbk(SCHBK);
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
@@ -258,6 +258,8 @@ for (size_t i = 0; i < A; ++i)
 	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
 
 	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	int ttt = DTS.size();
+	tmp_arr.get()[0] = DTS[0];
 	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
 	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
 	
@@ -279,6 +281,7 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 
 int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 {
+	REZHIM_KONTR_KADRA_impl("ПИ8");
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 	frame_handler.setMode("ПИ8");
@@ -294,7 +297,36 @@ int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
-	//frame_handler.init_frame();
-	//frame_handler.set_psp();
+
+	QFile psp_file("pi8.psp");
+	if (!psp_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in_psp(&psp_file);
+	QStringList tmp_list  = in_psp.readAll().split("\n");
+	BYTE_ARRAY tmp_psp = BYTE_ARRAY(new BYTE[tmp_list.count()]);
+	int i =0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		tmp_psp[i] = itr->toInt();
+	}
+	psp_file.close();
+	frame_handler.set_psp(tmp_psp);
+
+	QFile frame_file("pi8.dat");
+	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in_frame(&frame_file);
+	tmp_list  = in_frame.readAll().split("\n");
+	BYTE_ARRAY tmp_frame = BYTE_ARRAY(new BYTE[tmp_list.count()]);
+	i =0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		tmp_frame[i] = itr->toInt();
+	}
+	frame_file.close();
+	frame_handler.init_frame(tmp_frame);
+
 	return SUCCESS;
 }
