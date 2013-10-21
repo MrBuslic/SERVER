@@ -88,7 +88,7 @@ public:
 		else if (it->second.startsWith("__"))
 			throw std::exception(QString("Для ОК с номером %1 имя не предусмотрено").arg(okNumber).toLocal8Bit());
 
-		return it->second;	
+		return it->second;
 	}
 
 	int getOKNumber(const QString& name) const

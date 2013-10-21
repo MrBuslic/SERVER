@@ -511,18 +511,28 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 				buOkNPKList.push_back(newOkNPK);
 		}
 
-		for (auto it = oksToRemove.constBegin(); it != oksToRemove.constEnd(); ++it)
+		if (!oksToRemove.empty())
 		{
-			QVariantList elem = it->toList();
-			if (elem.length() != 2)
-				throw std::invalid_argument("Неверный формат данных (2)");
+			// неинициализированный QVariant() как единственное значение - флаг очистки списка
+			if (!oksToRemove.at(0).isValid())
+			{
+				buOkNPKList.clear();
+				return true;
+			}
 
-			int okId = elem.at(0).toInt();
-			int okForbiddenValue = elem.at(1).toInt();
+			for (auto it = oksToRemove.constBegin(); it != oksToRemove.constEnd(); ++it)
+			{
+				QVariantList elem = it->toList();
+				if (elem.length() != 2)
+					throw std::invalid_argument("Неверный формат данных (2)");
 
-			OK_KVPAIR newOkNPK = OK_KVPAIR(okId, okForbiddenValue);
+				int okId = elem.at(0).toInt();
+				int okForbiddenValue = elem.at(1).toInt();
 
-			buOkNPKList.remove(newOkNPK);
+				OK_KVPAIR newOkNPK = OK_KVPAIR(okId, okForbiddenValue);
+
+				buOkNPKList.remove(newOkNPK);
+			}
 		}
 		return true;
 	}

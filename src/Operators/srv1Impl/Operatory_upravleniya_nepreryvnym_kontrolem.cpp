@@ -3,7 +3,7 @@
 #include "OKReader.h"
 #include <exception>
 
-static bool VALIDATE_MCANPK_CFG(const QVariantList& values)
+static bool VALIDATE_MCA_CMD_NPK_CFG(const QVariantList& values)
 {
 	for (auto it = values.constBegin(); it != values.constEnd(); ++it)
 	{
@@ -30,9 +30,29 @@ static bool VALIDATE_MCANPK_CFG(const QVariantList& values)
 	return true;
 }
 
+static bool VALIDATE_MCA_OK_NPK_CFG(const QVariantList& values)
+{
+	for (auto it = values.constBegin(); it != values.constEnd(); ++it)
+	{
+		if (it->type() != QMetaType::QVariantList)
+			return false;
+
+		QVariantList elem = it->toList();
+		if (elem.length() != 2)
+			return false;
+
+		if (elem.at(0).type() != QMetaType::Int)
+			return false;
+
+		if (elem.at(1).type() != QMetaType::Int)
+			return false;
+	}
+	return true;
+}
+
 int MApplication::USTANOVIT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
 {
-	if (!VALIDATE_MCANPK_CFG(NOM1_ZNACH1))
+	if (!VALIDATE_MCA_CMD_NPK_CFG(NOM1_ZNACH1))
 		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
@@ -46,14 +66,49 @@ int MApplication::USTANOVIT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
 
 int MApplication::SNYAT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
 {
-	if (!VALIDATE_MCANPK_CFG(NOM1_ZNACH1))
+	if (!VALIDATE_MCA_CMD_NPK_CFG(NOM1_ZNACH1))
 		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	bool ret;
-	mon->configMCANPK(QVariantList(), NOM1_ZNACH1, ret);
+	if (NOM1_ZNACH1.empty())
+		mon->configMCANPK(QVariantList(), QVariantList() << QVariant(), ret);
+	else
+		mon->configMCANPK(QVariantList(), NOM1_ZNACH1, ret);
+
+	return ret ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::USTANOVIT_NPK_OK_MON_impl(QVariantList NOM1_ZNACH1)
+{
+	if (!VALIDATE_MCA_OK_NPK_CFG(NOM1_ZNACH1))
+		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
+	
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	bool ret;
+
+	mon->reconfigMCAOkNPK(NOM1_ZNACH1, QVariantList(), ret);
+
+	return ret ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::SNYAT_NPK_OK_MON_impl(QVariantList NOM1_ZNACH1)
+{
+	if (!VALIDATE_MCA_OK_NPK_CFG(NOM1_ZNACH1))
+		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
+
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	bool ret;
+	if (NOM1_ZNACH1.empty())
+		mon->reconfigMCAOkNPK(QVariantList(), QVariantList() << QVariant(), ret);
+	else
+		mon->reconfigMCAOkNPK(QVariantList(), NOM1_ZNACH1, ret);
 
 	return ret ? SUCCESS : LOGIC_ERROR;
 }

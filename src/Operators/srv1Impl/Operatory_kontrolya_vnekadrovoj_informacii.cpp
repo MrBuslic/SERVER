@@ -2243,7 +2243,7 @@ int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList N
 	QVariantList arrData;
 	mon->getMArray_MKO(arrData, arrID, rawSeconds);
 
-	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, "МКО") ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
@@ -2258,7 +2258,7 @@ int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList N
 	QVariantList arrData;
 	mon->getMArray_MBK04(arrData, arrID, rawSeconds);
 
-	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, "УФК") ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " УФК") ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
