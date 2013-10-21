@@ -14,11 +14,17 @@ public:
 class NPKException : public std::exception
 {
 public:
-	explicit NPKException(const char* _what, int npkCode) 
+	enum ErrorCode
+	{
+		TPO = 1,
+		MCA = 2,
+		OK  = 3
+	};
+	explicit NPKException(const char* _what, ErrorCode npkCode) 
 		: std::exception(_what), code(npkCode) {};
-	int npkCode() const { return code; };
+	ErrorCode npkCode() const { return code; };
 protected:
-	int code;
+	ErrorCode code;
 };
 
 class ListenerMessage : public std::exception

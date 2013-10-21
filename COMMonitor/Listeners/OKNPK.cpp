@@ -37,5 +37,5 @@ void OKNPKVerifyer::Commit(const OMNI_msg& mko_msg)
 	}
 
 	if (errMsg.isEmpty())
-		throw NPKException(errMsg.toLocal8Bit().data(), 1);
+		throw NPKException(errMsg.toLocal8Bit().data(), NPKException::TPO);
 }

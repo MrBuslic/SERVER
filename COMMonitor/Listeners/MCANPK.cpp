@@ -13,7 +13,7 @@ void MCANPKListener::Commit(const OMNI_msg& mko_msg)
 	if (it != m_current_cfg.cend())
 	{
 		QString errStr = QString("НПК команд СПО БУ: запрещённая команда. КС = 0x%1").arg(it->first, 4, 16);
-		throw NPKException(errStr.toLocal8Bit().data(), 2);
+		throw NPKException(errStr.toLocal8Bit().data(), NPKException::MCA);
 	}
 }
 
@@ -23,7 +23,7 @@ void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVarian
 	{
 		QVariantList elem = it->toList();
 		if (elem.length() != 2)
-			throw std::exception("Неверный формат данных (1)");
+			throw std::invalid_argument("Неверный формат данных (1)");
 
 		int cmdWord = elem.at(0).toInt();
 		QVariantList elemVals = elem.at(1).toList();
@@ -35,17 +35,27 @@ void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVarian
 			m_current_cfg.push_back(newCmd);
 	}
 
-	for (auto it = remove.constBegin(); it != remove.constEnd(); ++it)
+	if (!remove.empty())
 	{
-		QVariantList elem = it->toList();
-		if (elem.length() != 2)
-			throw std::exception("Неверный формат данных (1)");
+		// неинициализированный QVariant() как единственное значение - флаг очистки списка
+		if (!remove.at(0).isValid())
+		{
+			m_current_cfg.clear();
+			return;
+		}
 
-		int cmdWord = elem.at(0).toInt();
-		QVariantList elemVals = elem.at(1).toList();
+		for (auto it = remove.constBegin(); it != remove.constEnd(); ++it)
+		{
+			QVariantList elem = it->toList();
+			if (elem.length() != 2)
+				throw std::invalid_argument("Неверный формат данных (2)");
 
-		CONTROL_DATA cmdData = CONTROL_DATA(cmdWord, elemVals);
+			int cmdWord = elem.at(0).toInt();
+			QVariantList elemVals = elem.at(1).toList();
 
-		m_current_cfg.remove(cmdData);
+			CONTROL_DATA cmdData = CONTROL_DATA(cmdWord, elemVals);
+
+			m_current_cfg.remove(cmdData);
+		}
 	}
 }

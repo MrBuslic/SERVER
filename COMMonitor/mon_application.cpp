@@ -160,6 +160,11 @@ void MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cm
 	result = mko_monitor.configMCANPK(cmdToAdd, cmdToRemove);
 }
 
+void MonAppl::reconfigMCAOkNPK( const QVariantList& oksToAdd, const QVariantList& oksToRemove, bool& result )
+{
+	result = mko_monitor.configMCAOkNPK(oksToAdd, oksToRemove);
+}
+
 void MonAppl::setupXChgMonitor( int _addr, int _saddr, double _timeStart, double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int& xchgId )
 {
 	xchgId = mko_monitor.setupXChgMonitor(_addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);

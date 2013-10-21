@@ -96,6 +96,7 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
 
+	BU_Data::MkoOKSnapshot::Ptr currentState = okStates.Current();
 	pBU_OKCollector_Listener->newBlock(onboardTimeStamp());
 
 	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
@@ -103,6 +104,23 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс)").arg(newTime).arg(step * 1000.0));
 
 	emit OnboardTimeTick(newTime, QVariant(newUTCTime));
+	std::for_each(buOkNPKList.cbegin(), buOkNPKList.cend(), 
+		[&currentState,this](const OK_KVPAIR& npkPair)
+		{
+			try
+			{
+				int okID = std::get<0>(npkPair);
+				int okVal = std::get<1>(npkPair);
+				if (currentState->getOK(okID) == okVal)
+					emit NPKError(static_cast<int>(NPKException::OK), QString("НПК ОК: зафиксировано чтение ОК #%1 с значением %2").\
+					arg(okID).arg(okVal));
+			}
+			catch (const BU_Data::OkSnapshotException&)
+			{
+				// чтение ОКа не зафиксировано, ничего не делаем
+			}
+		});
+
 }
 
 void Mko_Monitor::run()
@@ -183,7 +201,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			}
 			catch (const NPKException& e)
 			{
-				emit NPKError(e.npkCode(), e.what());
+				emit NPKError(static_cast<int>(e.npkCode()), e.what());
 			}
 			catch (const TpoDataException& e)
 			{
@@ -385,8 +403,6 @@ void Mko_Monitor::onExchangeCompleted( XChgListener* listener, XChgListener::XCh
 	listener->deleteLater();
 }
 
-
-
 int Mko_Monitor::allocXChgId()
 {
 	return latestXChgId++;
@@ -473,5 +489,57 @@ QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double ti
 		});
 
 	return ret;
+}
+
+bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantList& oksToRemove )
+{
+	try
+	{
+		for (auto it = oksToAdd.constBegin(); it != oksToAdd.constEnd(); ++it)
+		{
+			QVariantList elem = it->toList();
+			if (elem.length() != 2)
+				throw std::invalid_argument("Неверный формат данных (1)");
+
+			int okId = elem.at(0).toInt();
+			int okForbiddenValue = elem.at(1).toInt();
+
+			OK_KVPAIR newOkNPK = OK_KVPAIR(okId, okForbiddenValue);
+
+			auto existOkNPKIt = std::find(buOkNPKList.cbegin(), buOkNPKList.cend(), newOkNPK);
+			if (existOkNPKIt == buOkNPKList.cend())
+				buOkNPKList.push_back(newOkNPK);
+		}
+
+		if (!oksToRemove.empty())
+		{
+			// неинициализированный QVariant() как единственное значение - флаг очистки списка
+			if (!oksToRemove.at(0).isValid())
+			{
+				buOkNPKList.clear();
+				return true;
+			}
+
+			for (auto it = oksToRemove.constBegin(); it != oksToRemove.constEnd(); ++it)
+			{
+				QVariantList elem = it->toList();
+				if (elem.length() != 2)
+					throw std::invalid_argument("Неверный формат данных (2)");
+
+				int okId = elem.at(0).toInt();
+				int okForbiddenValue = elem.at(1).toInt();
+
+				OK_KVPAIR newOkNPK = OK_KVPAIR(okId, okForbiddenValue);
+
+				buOkNPKList.remove(newOkNPK);
+			}
+		}
+		return true;
+	}
+	catch (const std::exception& e)
+	{
+		toLogList(QVariantList() << "Ошибка обновления конфигурации НПК ОК: " << e.what());
+		return false;
+	}
 }
 
