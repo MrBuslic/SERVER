@@ -13,7 +13,7 @@ void MCANPKListener::Commit(const OMNI_msg& mko_msg)
 	if (it != m_current_cfg.cend())
 	{
 		QString errStr = QString("НПК команд СПО БУ: запрещённая команда. КС = 0x%1").arg(it->first, 4, 16);
-		throw NPKException(errStr.toLocal8Bit().data(), 2);
+		throw NPKException(errStr.toLocal8Bit().data(), NPKException::MCA);
 	}
 }
 
@@ -23,7 +23,7 @@ void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVarian
 	{
 		QVariantList elem = it->toList();
 		if (elem.length() != 2)
-			throw std::exception("Неверный формат данных (1)");
+			throw std::invalid_argument("Неверный формат данных (1)");
 
 		int cmdWord = elem.at(0).toInt();
 		QVariantList elemVals = elem.at(1).toList();
@@ -39,7 +39,7 @@ void MCANPKListener::UpdateConfiguration( const QVariantList& add, const QVarian
 	{
 		QVariantList elem = it->toList();
 		if (elem.length() != 2)
-			throw std::exception("Неверный формат данных (1)");
+			throw std::invalid_argument("Неверный формат данных (1)");
 
 		int cmdWord = elem.at(0).toInt();
 		QVariantList elemVals = elem.at(1).toList();
