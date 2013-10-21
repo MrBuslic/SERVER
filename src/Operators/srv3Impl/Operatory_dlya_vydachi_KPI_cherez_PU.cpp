@@ -265,7 +265,7 @@ int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
 	}
 	typedef DWORD (__stdcall*SetParam14H737)(BYTE, BYTE);
 
-	SetParam14H737 set_param = (SetParam14H737)GetProcAddress(MCA_LIB, "EndSeanceSv");
+	SetParam14H737 set_param = (SetParam14H737)GetProcAddress(MCA_LIB, "SetParam14H737");
 
 	if(set_param != NULL)
 		res =  set_param(KA, SI);

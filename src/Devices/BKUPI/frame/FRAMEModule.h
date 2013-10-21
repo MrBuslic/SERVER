@@ -2,7 +2,7 @@
 #include "hwmodule.h"
 #include "OLSModule.h"
 typedef QList<int> CHAN_LIST;
-///Класс описывающий ошибки имитатора кадра
+///РљР»Р°СЃСЃ РѕРїРёСЃС‹РІР°СЋС‰РёР№ РѕС€РёР±РєРё РёРјРёС‚Р°С‚РѕСЂР° РєР°РґСЂР°
 class FRAME_Err : public std::exception
 {
 public:
@@ -36,20 +36,20 @@ public:
 	{
 		params = _params;
 	}
-	//pi15_str_indent - для режима ПИ15 количество строк до начала информации. По умолчанию 1;
-	//В ПИ15 информация СЧБК лежит столбцом из 32 байт окруженных нулями
+	//pi15_str_indent - РґР»СЏ СЂРµР¶РёРјР° РџР15 РєРѕР»РёС‡РµСЃС‚РІРѕ СЃС‚СЂРѕРє РґРѕ РЅР°С‡Р°Р»Р° РёРЅС„РѕСЂРјР°С†РёРё. РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ 1;
+	//Р’ РџР15 РёРЅС„РѕСЂРјР°С†РёСЏ РЎР§Р‘Рљ Р»РµР¶РёС‚ СЃС‚РѕР»Р±С†РѕРј РёР· 32 Р±Р°Р№С‚ РѕРєСЂСѓР¶РµРЅРЅС‹С… РЅСѓР»СЏРјРё
 	void includeSCHBK(BYTE* frame_data, BYTE* SCHBK, int len, int pi15_str_indent = 1) const 
 	{
 		int bytes_in_str = params[1];
 	
-		if(mode == "ПИ15")
+		if(mode == "РџР15")
 		{
 			int j = 0;
 
-			for(int i = params[20] - 1, end = params[21]; i < end; ++i)//заполняем нулями всю полочу СЧБК
+			for(int i = params[20] - 1, end = params[21]; i < end; ++i)//Р·Р°РїРѕР»РЅСЏРµРј РЅСѓР»СЏРјРё РІСЃСЋ РїРѕР»РѕС‡Сѓ РЎР§Р‘Рљ
 				frame_data[i * bytes_in_str + params[22] - 1] = 0;
 			
-			int start_str = params[20] - 1 + pi15_str_indent; //делаем отступ нулевой информацией
+			int start_str = params[20] - 1 + pi15_str_indent; //РґРµР»Р°РµРј РѕС‚СЃС‚СѓРї РЅСѓР»РµРІРѕР№ РёРЅС„РѕСЂРјР°С†РёРµР№
 			int stop_str = ((start_str + len) > params[21]) ? params[21] : start_str + len;
 			int ind_in_str = params[22] - 1;
 			for(int i = start_str; i < stop_str; ++i)
@@ -106,7 +106,7 @@ public:
 	void includeSP(BYTE* frame_data, BYTE* SP, int len) const
 	{
 		int bytes_in_str = params[1], k = 0;
-		int must_miss = (mode == "ПИ15") ? 800 : 1;//для ПИ15 минус 800 строк
+		int must_miss = (mode == "РџР15") ? 800 : 1;//РґР»СЏ РџР15 РјРёРЅСѓСЃ 800 СЃС‚СЂРѕРє
 		for(int i = params[2] - 1; i < params[2] + params[3] - must_miss - 1; ++i)
 			for(int j = params[4] - 1; j < params[4] + params[5] - 1; ++j)
 			{
@@ -139,7 +139,7 @@ private:
 					//Clear cbk inf in frame
 					BYTE* frame_data = frames->value(i);
 					for(int j = str_start_ind, end_j = str_end_ind + 1; j < end_j; ++j)
-						std::fill(frame_data + j * bytes_in_str + byte_num -1, frame_data + j * bytes_in_str + byte_num + 63, 0);//2 байта - номер буфера, 2 байта - номер строки, 64 байта - инф цбк
+						std::fill(frame_data + j * bytes_in_str + byte_num -1, frame_data + j * bytes_in_str + byte_num + 63, 0);//2 Р±Р°Р№С‚Р° - РЅРѕРјРµСЂ Р±СѓС„РµСЂР°, 2 Р±Р°Р№С‚Р° - РЅРѕРјРµСЂ СЃС‚СЂРѕРєРё, 64 Р±Р°Р№С‚Р° - РёРЅС„ С†Р±Рє
 
 					if (need_str == 0)
 						need_str = static_cast<int>(ceil(static_cast<double>(cbk_inf_size - cur_cbk_arr_ind) / 64));
@@ -185,7 +185,7 @@ private:
 			cbk_end = cur_ind + 64;
 			int start_write_ind = cur_str * bytes_in_str + byte_num - 1;
 			WORD id = (cbk_inf_arr[cur_ind] << 8) | cbk_inf_arr[cur_ind + 1];
-			if(id == 0xf081)//увеличиваем бортовое время
+			if(id == 0xf081)//СѓРІРµР»РёС‡РёРІР°РµРј Р±РѕСЂС‚РѕРІРѕРµ РІСЂРµРјСЏ
 			{
 				WORD tbv = (cbk_inf_arr[cur_ind + 2] << 8) | cbk_inf_arr[cur_ind + 3];
 				++tbv;
@@ -210,76 +210,78 @@ private:
 
 /**
 *	\class FRAMEModuleDevice
-*	\brief Класс для имитации кадра
+*	\brief РљР»Р°СЃСЃ РґР»СЏ РёРјРёС‚Р°С†РёРё РєР°РґСЂР°
 */
 class FRAMEModuleDevice : public HWDevice
 {
 public:
 	
 	/**
-	*	\brief Конструктор класса FRAMEModuleDevice
-	*	\param _addr - адрес устройства. в данном случае заглушка
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° FRAMEModuleDevice
+	*	\param _addr - Р°РґСЂРµСЃ СѓСЃС‚СЂРѕР№СЃС‚РІР°. РІ РґР°РЅРЅРѕРј СЃР»СѓС‡Р°Рµ Р·Р°РіР»СѓС€РєР°
 	*/
 	FRAMEModuleDevice(ViRsrc _addr);
 	~FRAMEModuleDevice(){}
-	///Инициализация модуля кадра
+	///РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РјРѕРґСѓР»СЏ РєР°РґСЂР°
 	void init();
 	void deinit();
 	/**
-	 *  \brief Выдача сообщения об ошибке
+	 *  \brief Р’С‹РґР°С‡Р° СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ
 	 *  
-	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
-	 * к исходному сообщению msg
+	 *  РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСЃС‚РѕРІРѕРіРѕ СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ РїРѕ РєРѕРґСѓ РѕС€РёР±РєРё err_code Рё РїСЂРёСЃРѕРµРґРёРЅРµРЅРёРµ РµРіРѕ
+	 * Рє РёСЃС…РѕРґРЅРѕРјСѓ СЃРѕРѕР±С‰РµРЅРёСЋ msg
 	 *  
-	 *  \param msg - исходное сообщение
-	 *  \param err_code - код ошибки
+	 *  \param msg - РёСЃС…РѕРґРЅРѕРµ СЃРѕРѕР±С‰РµРЅРёРµ
+	 *  \param err_code - РєРѕРґ РѕС€РёР±РєРё
 	 */
 	void format_message(const char* msg, int err_code)
 	{
 		char tmp[max_buf_size];
-		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
+		//unkprm_error_message (handler, err_code, tmp); Р’ РєР°СЂРєР°СЃРµ РЅРµС‚ РјРµСЃС‚Р° РѕС€РёР±РєР°Рј
 		throw FRAME_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
-	///Выдача группы каналов через ОЛС
+	///Р’С‹РґР°С‡Р° РіСЂСѓРїРїС‹ РєР°РЅР°Р»РѕРІ С‡РµСЂРµР· РћР›РЎ
 	void set_channels(const Chan_group& chan_group);
 	/**
-	*	\brief Получение указателя на связанный ОЛС
-	*	\return указатель на связанный ОЛС
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ СѓРєР°Р·Р°С‚РµР»СЏ РЅР° СЃРІСЏР·Р°РЅРЅС‹Р№ РћР›РЎ
+	*	\return СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЃРІСЏР·Р°РЅРЅС‹Р№ РћР›РЎ
 	*/
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
-		return wanted_device<OLSModuleDevice>("ОЛС");
+		return wanted_device<OLSModuleDevice>("РћР›РЎ");
 	}
 	void modify_frame(BYTE_ARRAY _frame);
 private:
-	///Группа каналов для имитации кадра
+	///Р“СЂСѓРїРїР° РєР°РЅР°Р»РѕРІ РґР»СЏ РёРјРёС‚Р°С†РёРё РєР°РґСЂР°
 	Chan_group frame_group;
 	double t_width;
-	static const int d_width = 250;/*125мкс*/
-	static const int FRAME_SIZE = 2048;//todo FIX!!!
-	///Связь с модулем
+	static const int d_width = 250;/*125РјРєСЃ*/
+	static const int STRING_SIZE = 2048;//todo FIX!!!
+	static const int STRING_COUNT = 6;//todo FIX!!!
+	int FRAME_SIZE;
+	///РЎРІСЏР·СЊ СЃ РјРѕРґСѓР»РµРј
 	friend class FRAMEModule;
-	///Размер строки для самотестирования
+	///Р Р°Р·РјРµСЂ СЃС‚СЂРѕРєРё РґР»СЏ СЃР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ
 	static const int max_buf_size = 256;
 };
 
 /**
 *	\class FRAMEModule
-*	\brief Класс модуля кадра
+*	\brief РљР»Р°СЃСЃ РјРѕРґСѓР»СЏ РєР°РґСЂР°
 */
 class FRAMEModule : public Dereferencer<FRAMEModuleDevice>
 {
 private:
-	///Конструктор класса FRAMEModule
+	///РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° FRAMEModule
 	FRAMEModule();
 	/**
-	 *  \brief Выдача сообщения об ошибке
+	 *  \brief Р’С‹РґР°С‡Р° СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ
 	 *  
-	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
-	 * к исходному сообщению msg
+	 *  РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСЃС‚РѕРІРѕРіРѕ СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ РїРѕ РєРѕРґСѓ РѕС€РёР±РєРё err_code Рё РїСЂРёСЃРѕРµРґРёРЅРµРЅРёРµ РµРіРѕ
+	 * Рє РёСЃС…РѕРґРЅРѕРјСѓ СЃРѕРѕР±С‰РµРЅРёСЋ msg
 	 *  
-	 *  \param msg - исходное сообщение
-	 *  \param err_code - код ошибки
+	 *  \param msg - РёСЃС…РѕРґРЅРѕРµ СЃРѕРѕР±С‰РµРЅРёРµ
+	 *  \param err_code - РєРѕРґ РѕС€РёР±РєРё
 	 */
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<FRAMEModule>;
@@ -289,29 +291,29 @@ private:
 	void add_psp();
 public:
 	/**
-	 *  \brief Самотестирование
+	 *  \brief РЎР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёРµ
 	 *  
-	 *  \param device - имя устройства
+	 *  \param device - РёРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 	 */
 	bool selfTest(const QString& device);
-	///Обновление списка устройств
+	///РћР±РЅРѕРІР»РµРЅРёРµ СЃРїРёСЃРєР° СѓСЃС‚СЂРѕР№СЃС‚РІ
 	void RenewDevices(){}
 	/**
-	*	\brief Создание зависимости
-	*	\param dep_name - имя зависимого модуля
-	*	\param dev_name - имя устройства в модуле для проставления зависимости
-	*	\param _dev - указатель на зависимое устройство
+	*	\brief РЎРѕР·РґР°РЅРёРµ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё
+	*	\param dep_name - РёРјСЏ Р·Р°РІРёСЃРёРјРѕРіРѕ РјРѕРґСѓР»СЏ
+	*	\param dev_name - РёРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР° РІ РјРѕРґСѓР»Рµ РґР»СЏ РїСЂРѕСЃС‚Р°РІР»РµРЅРёСЏ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё
+	*	\param _dev - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° Р·Р°РІРёСЃРёРјРѕРµ СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
 	*
-	*	\return Ссылка на текущий модуль
+	*	\return РЎСЃС‹Р»РєР° РЅР° С‚РµРєСѓС‰РёР№ РјРѕРґСѓР»СЊ
 	*/
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	/**
-	*	\brief Возвращает текстовое имя модуля для его идентификации
-	*	\return Имя модуля
+	*	\brief Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚РµРєСЃС‚РѕРІРѕРµ РёРјСЏ РјРѕРґСѓР»СЏ РґР»СЏ РµРіРѕ РёРґРµРЅС‚РёС„РёРєР°С†РёРё
+	*	\return РРјСЏ РјРѕРґСѓР»СЏ
 	*/
 	static QString getNamePrefix()
 	{
-		return "кадр";
+		return "РєР°РґСЂ";
 	}
 
 	void set_schbk(int SCHBK);
