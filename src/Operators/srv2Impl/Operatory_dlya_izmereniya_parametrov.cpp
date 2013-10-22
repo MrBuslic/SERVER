@@ -22,6 +22,12 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 {
 	return kontrol_ai_local(NOMER1);
 }
+
+int MApplication::KONTROL_AI_LINIYA_impl(QString LINIYA, QVariantList NOMER1) 
+{
+	return kontrol_ai_local(NOMER1, (LINIYA == "О") ? 1 : 2);
+}
+
 int MApplication::kontrol_ai_local(QVariantList NOMER1, int line) 
 {
 	try
@@ -472,7 +478,7 @@ int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1)
 }
 
 
-int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
 	QList <int> tmp_list;
@@ -524,7 +530,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
-		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		if ((tmp > 0)&&( tmp <= SPPRAZ*1000))
 		{
 			toProtocol(QString("Сопротивление разобщеных линий меньше нормы (канал %1  канал %2 %3 Ом)").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
 			res = false;
@@ -775,7 +781,7 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 }
 
 
-int MApplication::SAMOKONTROL_MKPA_PIRO_impl(double SPP_NIZH, double SPP_VERX, int SIZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::SAMOKONTROL_MKPA_PIRO_impl(double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	return KONTROL_PIROPATRONOV_impl(QVariantList() <<
 								 "ПП1_О" <<
@@ -807,72 +813,8 @@ int MApplication::SAMOKONTROL_MKPA_PIRO_impl(double SPP_NIZH, double SPP_VERX, i
 								 "ПП14_О" <<
 								 "ПП14_Р"
 								 ,
-								 SPP_NIZH, SPP_VERX, SIZ, SPP_VYX, SIZ_VYX);
+								 SPP_NIZH, SPP_VERX, SIZ, SPPRAZ, SPP_VYX, SIZ_VYX);
 }
-
-int MApplication::SAMOKONTROL_MKPA_RK1_impl()
-{
-	PODKLYUCHIT_NAGRUZKI_KU_impl("Р");
-	QList<int>  mfsk1_chans;
-	mfsk1_chans << 13 << 14 << 15 << 16 << 21 << 22 << 23 << 24;
-	QList<int>  mfsk3_chans;
-	mfsk3_chans << 17 << 18 << 19 << 20 << 21 << 22 << 23 << 24;
-	int ads1_shift = 401;
-	int ads2_shift = 408;
-	bool flag = true;
-	
-	auto& stuffMod = getModuleReference<STUFFModule>();
-    stuffMod.switchDevice("РБШ");
-    auto MFSKdev = (*stuffMod)->mfsk();
-	for(int i = 0; i< 8; i++)
-	{
-		NACHAT_KONTROL_AI_impl();
-		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
-		flag &= kontrol_ai_local(QVariantList() << (ads1_shift + i), 1);
-	}
-	/*
-	for (int j=0; j<8; j++)
-	{
-		NACHAT_KONTROL_AI_impl();
-		(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
-		flag &= kontrol_ai_local(QVariantList() << (ads2_shift + j), 1);
-	}
-	*/
-	return flag ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::SAMOKONTROL_MKPA_RK2_impl()
-{
-	PODKLYUCHIT_NAGRUZKI_KU_impl("Р");
-	QList<int>  mfsk1_chans;
-	mfsk1_chans << 13 << 14 << 15 << 16 << 21 << 22 << 23 << 24;
-	QList<int>  mfsk3_chans;
-	mfsk3_chans << 17 << 18 << 19 << 20 << 21 << 22 << 23 << 24;
-	int ads1_shift = 401;
-	int ads2_shift = 408;
-	bool flag = true;
-	
-	auto& stuffMod = getModuleReference<STUFFModule>();
-    stuffMod.switchDevice("РБШ");
-    auto MFSKdev = (*stuffMod)->mfsk();
-	for(int i = 0; i< 8; i++)
-	{
-		NACHAT_KONTROL_AI_impl();
-		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
-		flag &= kontrol_ai_local(QVariantList() << (ads1_shift + i), 2);
-	}
-	/* FIX!!
-	auto cbkmoddev = (*getModuleReference<CBKModule>());
-	for (int j=0; j<8; j++)
-	{
-		NACHAT_KONTROL_AI_impl();
-		cbkmoddev->VMMaskOn(1 << mfsk3_chans[j]);
-		flag &= kontrol_ai_local(QVariantList() << (ads2_shift + j), 2);
-	}
-	*/
-	return flag ? SUCCESS : LOGIC_ERROR;
-}
-
 
 int MApplication::USTANOVIT_NPK_AI_impl(QVariantList UN1)
 {

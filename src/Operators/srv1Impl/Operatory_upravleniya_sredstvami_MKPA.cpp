@@ -396,3 +396,83 @@ int MApplication::MKPA_UDAL_AB_impl(int ADR, int NOM)//+
 	return SUCCESS;
 }
 
+
+int MApplication::SAMOKONTROL_MKPA_RK1_impl()
+{
+	int flag;
+
+	emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("Р"), flag);
+	if (flag != SUCCESS)
+		return LOGIC_ERROR;
+	
+	QList<int>  mfsk1_chans;
+	mfsk1_chans << 13 << 14 << 15 << 16 << 21 << 22 << 23 << 24;
+	QList<int>  mfsk3_chans;
+	mfsk3_chans << 17 << 18 << 19 << 20 << 21 << 22 << 23 << 24;
+	int ads1_shift = 401;
+	int ads2_shift = 408;
+	
+	auto& stuffMod = getModuleReference<STUFFModule>();
+    stuffMod.switchDevice("РБШ");
+    auto MFSKdev = (*stuffMod)->mfsk();
+	for(int i = 0; i< 8; i++)
+	{
+		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << "О" << (QVariantList() << (ads1_shift + i)), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+	}
+	for (int j=0; j<8; j++)
+	{
+		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;		(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << "О" << (QVariantList() << (ads2_shift + j)), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+	}
+	return SUCCESS;
+}
+
+int MApplication::SAMOKONTROL_MKPA_RK2_impl()
+{
+	int flag;
+
+	emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("Р"), flag);
+	if (flag != SUCCESS)
+		return LOGIC_ERROR;
+
+	QList<int>  mfsk1_chans;
+	mfsk1_chans << 13 << 14 << 15 << 16 << 21 << 22 << 23 << 24;
+	QList<int>  mfsk3_chans;
+	mfsk3_chans << 17 << 18 << 19 << 20 << 21 << 22 << 23 << 24;
+	int ads1_shift = 401;
+	int ads2_shift = 408;
+	
+	auto& stuffMod = getModuleReference<STUFFModule>();
+    stuffMod.switchDevice("РБШ");
+    auto MFSKdev = (*stuffMod)->mfsk();
+	for(int i = 0; i< 8; i++)
+	{
+		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << "Р" << (QVariantList() << (ads1_shift + i)), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+	}
+	for (int j=0; j<8; j++)
+	{
+		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;		(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << "Р" << (QVariantList() << (ads2_shift + j)), flag);
+		if (flag != SUCCESS)
+			return LOGIC_ERROR;
+	}
+	return flag ? SUCCESS : LOGIC_ERROR;
+}
