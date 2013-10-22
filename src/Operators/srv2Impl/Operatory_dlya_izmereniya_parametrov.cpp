@@ -522,21 +522,21 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 	(*is4_handler)->prepare_for_r(3, 2);
 	(*vvk_handler)->config_r();
 
-	for (int i =0; i<tmp_list.count(); i+=2)
+	for (int i =0; i<tmp_list_med.count(); i+=2)
 	{
-		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
-		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		(*vvk_handler)->switch_chan_on(EI, tmp_list_med.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list_med.at(i+1));
 		double tmp = (*is4_handler)->get_value();
 		SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SPPRAZ*1000))
 		{
-			toProtocol(QString("Сопротивление разобщеных линий меньше нормы (канал %1  канал %2 %3 Ом)").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
+			toProtocol(QString("Сопротивление разобщеных линий меньше нормы (канал %1  канал %2 %3 Ом)").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
 			res = false;
 		}
-		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
-		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list_med.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list_med.at(i+1));
 	}
 	(*is4_handler)->stop_process();
 
