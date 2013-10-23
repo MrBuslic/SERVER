@@ -23,8 +23,8 @@ MApplication::MApplication(QObject *parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	//connect(&TranslatorMCA::Instance(), SIGNAL(remoteCall(QString, QVariantList)), this, SLOT(remoteCall(QString, QVariantList)), Qt::DirectConnection);
-
+	
+	connect(&kpik_controller, SIGNAL(finishReceiveFrames(bool)), this, SIGNAL(finishReceiveFrames(bool)));
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
 
@@ -126,3 +126,64 @@ DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 
 	return 0;
 }
+
+int MApplication::startReceiveFrames(QString mode)//не оператор
+{
+	int res = SUCCESS;
+	try
+	{
+		if(!kpik_controller.SetConnection())
+			throw std::logic_error(QString("Ошибка подключения к КПИК: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
+		if(kpik_controller.SetMode(mode))
+			throw std::logic_error(QString("Ошибка выставления режима: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
+		
+		kpik_controller.start();
+		QString err_str = kpik_controller.getLastError();
+		if(!err_str.isEmpty())
+			throw std::logic_error(QString("Ошибка приема кадровой информации: %1").arg(err_str).toLocal8Bit().data());
+	}
+	catch(std::logic_error& err)
+	{
+		toProtocol(err.what());
+		res = LOGIC_ERROR;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в функции startReceiveFrames. %1:%2").arg(__FILE__).arg(__LINE__));
+		res = DRIVER_ERROR;
+	}
+}
+
+int MApplication::stopReceiveFrames()//не оператор
+{
+	int res = SUCCESS;
+	try
+	{
+		if(kpik_controller.CloseConnection())
+		{
+			finishReceiveFrames(false);
+			throw std::logic_error(QString("Ошибка отключения от КПИК: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
+		}
+	}
+	catch(std::logic_error& err)
+	{
+		toProtocol(err.what());
+		res = LOGIC_ERROR;
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+		res = DRIVER_ERROR;
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в операторе stopReceiveFrames. %1:%2").arg(__FILE__).arg(__LINE__));
+		res = DRIVER_ERROR;
+	}
+}
+

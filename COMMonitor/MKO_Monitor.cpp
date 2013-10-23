@@ -104,6 +104,10 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс)").arg(newTime).arg(step * 1000.0));
 
 	emit OnboardTimeTick(newTime, QVariant(newUTCTime));
+
+	if (!currentState.get())
+		return;
+
 	std::for_each(buOkNPKList.cbegin(), buOkNPKList.cend(), 
 		[&currentState,this](const OK_KVPAIR& npkPair)
 		{
@@ -112,8 +116,13 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 				int okID = std::get<0>(npkPair);
 				int okVal = std::get<1>(npkPair);
 				if (currentState->getOK(okID) == okVal)
-					emit NPKError(static_cast<int>(NPKException::OK), QString("НПК ОК: зафиксировано чтение ОК #%1 с значением %2").\
-					arg(okID).arg(okVal));
+				{
+					emit NPKError(static_cast<int>(NPKException::OK), 
+					QString("НПК ОК: зафиксировано чтение ОК #%1 (%2) с значением 0x%3").\
+						arg(okID).
+						arg(OKController().getDescByNom(okID)->get<3>().full_comment).
+						arg(okVal, 0, 16));
+				}
 			}
 			catch (const BU_Data::OkSnapshotException&)
 			{

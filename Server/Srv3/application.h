@@ -13,6 +13,7 @@
 #include <loki/Singleton.h>
 #include <boost/shared_ptr.hpp>
 #pragma warning (pop)
+#include "KPIKController.h"
 
 enum ERROR_CODES
 {
@@ -99,7 +100,10 @@ private:
 	bool npk_izol_armed;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
+	KPIKController kpik_controller;
 public slots:
+	int startReceiveFrames(QString mode);//Не оператор
+	int stopReceiveFrames();
 	void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
@@ -169,7 +173,9 @@ public slots:
 	{
 		emit emitRemoteCall(name, args);
 	}
+	void startReceive();
 signals:
+	void finishReceiveFrames(bool res);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param ibep_state - состояние ИБЭП
@@ -187,6 +193,7 @@ signals:
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
 	void emitRemoteCall(QString name, QVariantList args);
+	void startReceiveFrames();
 };
 
 // Вывод сообщения в лог + возврат кода

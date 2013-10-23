@@ -22,7 +22,7 @@ SET(HEADERS common.h asn_server.h MBK07.h)
 
 ADD_KPA_COMPONENTS(PUOP Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
                    MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame  
-									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays)
+									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr)
 
 
 #Реализованы в клиенте
@@ -78,7 +78,7 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 source_group(MOC FILES ${MOC_SOURCES})
 
-add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
+add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
 target_link_libraries (comapp1 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib 
 											 unmosc5_32.lib unfoi_32.lib 
 											 unols_32.lib unmbase_32.lib unmds32_32.lib unmn8i_32.lib unmt8k4l_32.lib
@@ -108,5 +108,3 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h /Y									 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
-
-set_source_files_properties(OKTable.cpp PROPERTIES COMPILE_FLAGS "/Od /Ob0")

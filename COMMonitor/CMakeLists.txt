@@ -9,7 +9,6 @@ set(SOURCES main.cpp
 						MKO_Monitor.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
-						../src/Devices/BKUPI/MKO/OKs/OKReader.cpp
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
 						Listeners/XChg.cpp
@@ -23,8 +22,6 @@ set(HEADERS mon_application.h
 						MKO_Monitor.h
 						BU_DataStructs.h
 						MArrayReader.h
-						../src/Devices/BKUPI/MKO/OKs/OKReader.h
-						../src/Devices/BKUPI/MKO/bu_arrays/BU_ArrayIDs.h
 						../crashlib/Trace.h
 						Listeners/BaseListener.h
 						Listeners/CBKNPK.h
@@ -40,7 +37,7 @@ set(HEADERS mon_application.h
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})
 
-ADD_KPA_COMPONENTS(omnibus_lib CRC)
+ADD_KPA_COMPONENTS(omnibus_lib CRC ResMgr OKs bu_arrays)
 
 qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
@@ -59,7 +56,7 @@ target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.l
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 
-set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/EHa /wd\"4503\"" )
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
 
 ADD_CUSTOM_COMMAND(TARGET COMMon
 									 POST_BUILD

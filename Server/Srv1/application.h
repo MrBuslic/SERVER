@@ -740,7 +740,9 @@ public slots:
 	int KONTROL_SHI(int N, int NOMER);
 	int KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, int TAKT3, int DANNYE);
 	int POKAZAT_KADR(int N, int ST, int B);
-	int PRINYAT_VCH_MPR(int N);
+	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
+	int STOP_PRIEM_VCH();
+	int POLUCHIT_IMENA_FAJLOV_KADROV(int I, int J, QVariantList& IMENA_FAJLOV);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

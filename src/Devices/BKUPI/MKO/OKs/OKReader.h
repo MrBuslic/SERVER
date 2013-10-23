@@ -20,18 +20,18 @@ public:
 
 struct OK_CONSTANT
 {
-	OK_CONSTANT(unsigned int constant, const std::string& const_name)
+	OK_CONSTANT(unsigned int constant, const QString& const_name)
 	{
 		m_const = constant;
 		name = const_name;
 	}
 	unsigned int m_const;//Константа для сверки
-	std::string name;//Соответствующее свойство
+	QString name;//Соответствующее свойство
 };
 struct OKDATA
 {
 	OKDATA() {};
-	OKDATA(unsigned short low_bit, unsigned short hi_bit, const std::string& comment, const std::vector<OK_CONSTANT>& data)
+	OKDATA(unsigned short low_bit, unsigned short hi_bit, const QString& comment, const std::vector<OK_CONSTANT>& data)
 	{
 		bits.first = low_bit;
 		bits.second = hi_bit;
@@ -39,7 +39,7 @@ struct OKDATA
 		conts = data;
 	}
 	std::pair<unsigned short, unsigned short> bits;//левая и правая граница разрядов
-	std::string full_comment;//Общий комментарий на группу разрядов
+	QString full_comment;//Общий комментарий на группу разрядов
 	std::vector<OK_CONSTANT> conts;//Возможные значения группы разрядов
 };
 typedef boost::tuple<
@@ -102,7 +102,7 @@ public:
 
 	static OK_Devs ok_devs;
 	static DEV_NAMES dev_names;
-private:
+//private:
 	static OKS oks;
 	static OK_NAME_MAPPING ok2name;
 };
