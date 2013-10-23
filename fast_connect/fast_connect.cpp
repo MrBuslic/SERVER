@@ -56,5 +56,34 @@ int main(int argc, char** argv)
 			change_to_fast("kpa_mch2.h", "{064c00c3-4c62-434d-887d-654dbc3e5e93}", "#define FAST_CONNECT_SERVER");
 
 	}
+	/*
+	QFile in_file("pi8.csv");
+	QFile out_file("pi8.psp");
+	if (!in_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+
+	if (!out_file.open(QIODevice::WriteOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in(&in_file);
+	QTextStream out(&out_file);
+	QStringList tmp_list  = in.readAll().split("\n");
+	int i = 0;
+	int tmp_psp = 0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		int bit = (*itr).split(";")[1].toInt();
+		if (bit == 1)
+			tmp_psp += (1 << i);
+		if (i == 7)
+		{
+			i = -1;
+			out << tmp_psp << "\n"; 
+			tmp_psp = 0;
+		}
+	}
+	in_file.close();
+	out_file.close();
+	*/
 	return 0;
 }

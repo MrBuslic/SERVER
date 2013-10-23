@@ -32,10 +32,11 @@ file(TO_NATIVE_PATH "${Generated_tables_Component_include}" Generated_tables_DIR
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
 file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
 file(TO_NATIVE_PATH "${Srv1_Component_include}" Srv1_DIR)
+file(TO_NATIVE_PATH "${COMMonitor_Component_include}" COMMonitor_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
 file(TO_NATIVE_PATH "${KPA_MCH_OPERATORS_Component_include}" KPA_MCH_Operators_DIR)
 
-set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp ${OKs_DIR}\\OKReader.cpp
+set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp # ${OKs_DIR}\\OKReader.cpp
 														PROPERTIES GENERATED TRUE) 
 
 add_custom_target(	generated_files
@@ -46,7 +47,9 @@ add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${Generated_tables_DIR}\\table.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${Generated_tables_DIR}\\kiak_table.cpp
 
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp
+										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${Srv1_DIR}\\okdata.xml
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${COMMonitor_DIR}\\okdata.xml
 										COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_BINARY_DIR}\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces
 
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
