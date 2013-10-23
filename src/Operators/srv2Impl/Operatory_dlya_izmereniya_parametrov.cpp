@@ -20,7 +20,7 @@ int MApplication::NACHAT_KONTROL_AI_impl()
 
 int MApplication::KONTROL_AI_impl(QVariantList NOMER1) 
 {
-	return kontrol_ai_local(NOMER1);
+	return kontrol_ai_local(NOMER1, 3);
 }
 
 int MApplication::KONTROL_AI_LINIYA_impl(QString LINIYA, QVariantList NOMER1) 
@@ -55,7 +55,7 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
 		bool bs_flag = getModuleReference<STUFFModule>().MVKU_Poll();
-		bool await_flag = (itr->first<401 || itr->first>416)/*если не КУУКП*/||bs_flag;
+		bool await_flag = (itr->first<401 || itr->first>416)/*если не КУУКП*/|| ( (itr->first>=401 || itr->first<=416) && (line != 3) ) ||bs_flag;
 		bool await_ai = ( (itr->second.get<8>()&2/*наличие АИ*/) == 2);
 		await_flag &= await_ai;
 		int ads_num = (itr->first<1000)?2:1; // <1000 - релейные комманды, остальные - матричные

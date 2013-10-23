@@ -15,10 +15,10 @@ typedef boost::shared_array<BYTE> BYTE_ARRAY;
 
 enum OLS4_CHANNELS
 {
-	FRAME_T_1 = 1,
-	FRAME_T_2 = 2,
-	FRAME_D_1 = 3,
-	FRAME_D_2 = 4
+	FRAME_T_1 = 1,//33
+	FRAME_T_2 = 2,//34
+	FRAME_D_1 = 17,//35
+	FRAME_D_2 = 18//36
 };
 
 class FrameDataIncluder
@@ -255,10 +255,10 @@ private:
 	///Группа каналов для имитации кадра
 	Chan_group frame_group;
 	double t_width;
-	static const int d_width = 250;/*125мкс*/
-	static const int STRING_SIZE = 2048;//todo FIX!!!
-	static const int STRING_COUNT = 6;//todo FIX!!!
-	int FRAME_SIZE;
+	static const int d_width = 125;/*125мкс*/
+	static const int STRING_SIZE = 684;//todo FIX!!!
+	static const int STRING_COUNT = 6;
+	static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
 	///Связь с модулем
 	friend class FRAMEModule;
 	///Размер строки для самотестирования

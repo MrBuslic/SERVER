@@ -562,6 +562,7 @@ public slots:
 	int USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
 	int USTANOVIT_MBK07_PI15();
 	int USTANOVIT_MBK07_PI8(int FM, int PSP);
+	int USTANOVIT_RM_MBK07_PI8BRTK();
 	int USTANOVIT_MBK07_VTF();
 	int USTANOVIT_MBK07_IM();
 	int USTANOVIT_MBK07_VYXOD(QString ANTENNA);

@@ -190,10 +190,10 @@ void MApplication::init_pp()
 QList<int> MApplication::make_rek_mid_pyro(int i_1, QList<int>& source)
 {
 	QList<int> tmp;
-	for (int i = i_1; i < source.count(); i++)
-		tmp << source[i];
-	i_1++;
-	if (i_1 != source.count())
+	for (int i = i_1+2; i < source.count(); i+=2)
+		tmp << source[i_1] << source[i];
+	i_1+=2;
+	if (i_1 < (source.count()-2))
 		tmp << make_rek_mid_pyro(i_1, source);
 
 	return tmp;

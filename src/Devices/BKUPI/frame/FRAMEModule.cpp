@@ -21,11 +21,11 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 	return *this;
 }
 
-FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(), FRAME_SIZE(STRING_SIZE*STRING_COUNT),
-										frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
+FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(), 
+			frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
-	t_width = 0.5*1e-6;
+	t_width = 1*1e-6;
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -112,7 +112,7 @@ void FRAMEModule::add_psp()
 
 void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
 {
-	for (int i = 0; i < FRAME_SIZE; i++)
+	for (int i = 0; i < FRAME_SIZE/8; i++)
 	{
 		for (int j = 0; j < 8; j++)
 		{

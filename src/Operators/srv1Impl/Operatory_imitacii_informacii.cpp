@@ -298,7 +298,7 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 
-	QFile psp_file("pi8.psp");
+	QFile psp_file(QCoreApplication::applicationDirPath() + "/pi8.psp");
 	if (!psp_file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return 1;
 	
@@ -313,7 +313,7 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 	psp_file.close();
 	frame_handler.set_psp(tmp_psp);
 
-	QFile frame_file("pi8.dat");
+	QFile frame_file(QCoreApplication::applicationDirPath() + "/pi8.dat");
 	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return 1;
 	

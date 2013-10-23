@@ -40,6 +40,15 @@ int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 		changeStatusFunc("РМ МБК07/Режим","ВТФ");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
+int MApplication::USTANOVIT_RM_MBK07_PI8BRTK_impl()
+{
+	bool res;
+	res = mbk07_obj->set_mode("ПИ8БРТК", false, false);
+	if (res)
+		changeStatusFunc("РМ МБК07/Режим","ПИ8БРТК");
+	return  res ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
 {
 /*	bool res = false;
