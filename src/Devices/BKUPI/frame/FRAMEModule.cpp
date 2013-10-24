@@ -74,9 +74,9 @@ void FRAMEModule::set_schbi(int SCHBI)
 	add_psp();
 	(**this)->modify_frame(frame);
 }
-void FRAMEModule::set_kvit(int _kvit)
+void FRAMEModule::set_kvit(int _kvit, int line_num)
 {
-	data_includer.includeKVIT(frame.get(), _kvit);
+	data_includer.includeKVIT(frame.get(), _kvit, line_num);
 	add_psp();
 	(**this)->modify_frame(frame);
 }
