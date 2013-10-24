@@ -15,10 +15,10 @@ typedef boost::shared_array<BYTE> BYTE_ARRAY;
 
 enum OLS4_CHANNELS
 {
-	FRAME_T_1 = 1,//33
-	FRAME_T_2 = 2,//34
-	FRAME_D_1 = 17,//35
-	FRAME_D_2 = 18//36
+	FRAME_T_1 = 33,
+	FRAME_T_2 = 34,
+	FRAME_D_1 = 35,
+	FRAME_D_2 = 36
 };
 
 class FrameDataIncluder
