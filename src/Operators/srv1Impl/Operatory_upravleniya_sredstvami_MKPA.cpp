@@ -40,12 +40,12 @@ int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 		changeStatusFunc("РМ МБК07/Режим","ВТФ");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
-int MApplication::USTANOVIT_RM_MBK07_PI8BRTK_impl()
+int MApplication::USTANOVIT_RM_MBK07_PI8BRTK_impl(int PRIZNAK)
 {
 	bool res;
-	res = mbk07_obj->set_mode("ПИ8БРТК", false, false);
+	res = mbk07_obj->set_brtk((PRIZNAK==1) ? true : false);
 	if (res)
-		changeStatusFunc("РМ МБК07/Режим","ПИ8БРТК");
+		changeStatusFunc("РМ МБК07/Вход БРТК",(PRIZNAK==1) ? "подключен" : "отключен");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
 

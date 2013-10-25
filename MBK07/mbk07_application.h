@@ -67,6 +67,7 @@ public slots:
 	bool set_channel(QString chan_name);
 	bool set_mode(QString mod_name, bool im, bool fm);
 	bool set_psp(int n);
+	bool set_brtk(bool _on);
 	bool reset_decoder();
 	bool set_lit(double n);
 

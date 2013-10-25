@@ -289,6 +289,32 @@ bool MBK07Appl::turn_on()
 	return true;
 }
 
+bool MBK07Appl::set_brtk(bool _on)
+{
+	try
+	{
+		if (_on)
+		{
+			toLog("Подключение входа БРТК");
+			sockbuf[4] = '\xAA'; // параметр: "0xAA-вкл, 0x55-выкл"
+		}
+		else
+		{
+			toLog("Отключение входа БРТК");
+			sockbuf[4] = '\x55'; // параметр: "0xAA-вкл, 0x55-выкл"
+		}
+		CmdToSockbuf(PI8MT_TOGGLE, 3);	// команда Ethernet: "питание блока П12" + параметр
+		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+
 bool MBK07Appl::turn_off()
 {
 	try
