@@ -431,8 +431,8 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 			return LOGIC_ERROR;
 		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
 		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "О" << QVariant(QVariantList() << (ads1_shift + i)), flag);
-		if (flag != SUCCESS)
-			return LOGIC_ERROR;
+		//if (flag != SUCCESS)
+		//	return LOGIC_ERROR;
 	}
 	for (int j=0; j<8; j++)
 	{
@@ -440,8 +440,8 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;		(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
 		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "О" << QVariant(QVariantList() << (ads2_shift + j)), flag);
-		if (flag != SUCCESS)
-			return LOGIC_ERROR;
+		//if (flag != SUCCESS)
+		//	return LOGIC_ERROR;
 	}
 	return SUCCESS;
 }

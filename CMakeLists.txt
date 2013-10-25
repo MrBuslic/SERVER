@@ -34,7 +34,7 @@ file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
 file(TO_NATIVE_PATH "${Srv1_Component_include}" Srv1_DIR)
 file(TO_NATIVE_PATH "${COMMonitor_Component_include}" COMMonitor_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
-file(TO_NATIVE_PATH "${KPA_MCH_OPERATORS_Component_include}" KPA_MCH_Operators_DIR)
+file(TO_NATIVE_PATH "${KPA_MCH_Operators_2_Component_include}" KPA_MCH_Operators_DIR)
 
 set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp # ${OKs_DIR}\\OKReader.cpp
 														PROPERTIES GENERATED TRUE) 

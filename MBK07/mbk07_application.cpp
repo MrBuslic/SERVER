@@ -242,6 +242,11 @@ void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 				match = true;
 			break;
 
+		case PI8MT_TOGGLE:
+			if (bu_resp == PI8MT_TOGGLED)
+				match = true;
+			break;
+
 		case MKOCMD_SEND:	
 			if (bu_resp == MKOCMD_SENT)
 				match = true;
