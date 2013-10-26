@@ -84,9 +84,49 @@ int MApplication::ZAPUSTIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA)
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::KONTROL_PROXOZHDENIYA_SU_impl(QString TIP)
+int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 {
-	return SUCCESS;
+	if(checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 1200)
+	{
+		toProtocol("Недопустимое значение аргумента ВРЕМЯ_ОЖИДАНИЯ");
+		return ARGUMENT_ERROR;
+	}
+	
+	int time = VREMYA_OZHIDANIYA;
+	ikns_.sendCommand("Проверить связь");
+	int res = ikns_.getReport();
+	if(!res)
+	{
+		while(ikns_.get_ikns_state() == 01 && time) // Выполнение сценария
+		{
+			if(time == VREMYA_OZHIDANIYA)
+				toProtocol("Идет выполнение сценария...");
+			Sleep(1000);
+			time--;
+			ikns_.sendCommand("Проверить связь");
+			res = ikns_.getReport();
+			if(res)
+				return res;
+		}
+		
+		switch(ikns_.get_ikns_state())
+		{
+		case 02: toProtocol("Сценарий проверки завершен успешно");
+				 return SUCCESS;
+		case 03: toProtocol("Ошибка завершения сценария проверки");		
+				 return DRIVER_ERROR;
+		case 04: toProtocol("Получено донесение \"Готов к работе\"");		
+				 return DRIVER_ERROR;
+		case 05: toProtocol("Получено донесение \"Не готов к работе\"");		
+				 return DRIVER_ERROR;
+		default: return DRIVER_ERROR;
+		}
+	}
+	else
+		return res;
 }
 
 int MApplication::PEREDAT_MASSIV_MDI_impl(QVariantList SD1)
