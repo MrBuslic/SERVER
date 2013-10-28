@@ -25,7 +25,7 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(),
 			frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
-	t_width = 1*1e-6;
+	t_width = (125*1e-6)/d_width;
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -116,10 +116,19 @@ void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
 	{
 		for (int j = 0; j < 8; j++)
 		{
-			frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width);
+			//frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width);
+			//if (_frame[i] & (1 << j))
+			//	for (int k = 0; k < d_width; k++)
+			//		frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
+
 			if (_frame[i] & (1 << j))
-				for (int k = 0; k < d_width; k++)
-					frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
+			{
+				frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width);
+				frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2 << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+1);
+			}
+			else
+				frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width+1);
+			
 		}
 	}
 

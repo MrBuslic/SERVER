@@ -255,7 +255,7 @@ private:
 	///Группа каналов для имитации кадра
 	Chan_group frame_group;
 	double t_width;
-	static const int d_width = 125;/*125мкс*/
+	static const int d_width = 2;/*125мкс*/
 	static const int STRING_SIZE = 684;//todo FIX!!!
 	static const int STRING_COUNT = 6;
 	static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
