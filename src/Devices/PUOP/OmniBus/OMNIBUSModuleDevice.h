@@ -250,7 +250,7 @@ private:
 	///ОС последнего обмена
 	int exchange_OS;
 	///КС последней передачи
-	int last_cwd;
+	int omniMD_last_cwd;
 
 	///целевой канал
 	CHANNELS target_chan;

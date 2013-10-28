@@ -118,11 +118,10 @@ int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 	//OMNIBUSModule::RemoveMKOControl rmk(getModuleReference<OMNIBUSModule>()); - не так
 	IMYA = IMYA.replace("_", "-");
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
-	auto device_num = OKController::dev_names.find(IMYA);
-	if(device_num == OKController::dev_names.end())
-		throw std::exception((QString("Не найдено описание устройства %1").arg(IMYA)).toLocal8Bit());
+
 	//Передаем директиву 2 с параметрами ТТПО
-	omni.SendDir(QVariantList() << 0x02 << (0x8000 | device_num->second), QVariantList(), 3000);
+	int devID = OKController().getDeviceID(IMYA);
+	omni.SendDir(QVariantList() << 0x02 << (0x8000 | devID), QVariantList(), 3000);
 	omni.stop_command_control();
 	
 	return SUCCESS;
@@ -133,11 +132,9 @@ int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
 	omni.start_command_control();
 	
-	auto device_num = OKController::dev_names.find(IMYA);
-	if(device_num == OKController::dev_names.end())
-		throw std::exception((QString("Не найдено описание устройства %1").arg(IMYA)).toLocal8Bit());
+	int devID = OKController().getDeviceID(IMYA);
 	//Передаем директиву 2 с параметрами ТТПО
-	omni.SendDir(QVariantList() << 0x02 << device_num->second, QVariantList(), 3000);
+	omni.SendDir(QVariantList() << 0x02 << devID, QVariantList(), 3000);
 
 	return SUCCESS;
 }
@@ -146,9 +143,14 @@ void prepare_devs_nums(const QList<int>& ok_nums, std::set<int>* devs)
 {
 	for(auto nums = ok_nums.begin(); nums != ok_nums.end(); ++nums)
 	{
-		auto device_num = OKController::ok_devs.find(*nums);
-		if(device_num != OKController::ok_devs.end())
-			devs->insert(device_num->second);
+		try
+		{
+			devs->insert(*nums);
+		}
+		catch (const std::exception&)
+		{
+			//...
+		}
 	}
 }
 
