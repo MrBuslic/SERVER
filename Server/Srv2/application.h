@@ -442,36 +442,6 @@ private:
 /////////////////////////////////////////////////////////
 public slots:
 	void getStatus();	
-
-	/**
-	 * \brief Добавление адреса клиента в список подключенных
-	 *
-	 * \param addr - адрес клиента
-	 */
-	void add_client_IP(QString addr)
-	{
-		client_addresses << addr;
-		signalObj->client_list_update(client_addresses);
-	}
-
-	/**
-	 * \brief Получение списка подключенных устройств
-	 *
-	 */
-	QStringList get_client_IP_list()
-	{
-		return client_addresses;
-	}
-	/**
-	 * \brief Удаление адреса клиента в список подключенных
-	 *
-	 * \param addr - адрес клиента
-	 */
-	void remove_client_IP(QString addr)
-	{
-		client_addresses.removeOne(addr); 
-		signalObj->client_list_update(client_addresses);
-	}	
 	///Соединение с монитором
 	bool connect_to_monitor();
 signals:
