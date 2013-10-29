@@ -5,8 +5,6 @@
 #include <QDialog>
 #pragma warning (pop)
 
-QStringList MApplication::client_addresses = QStringList();
-
 int MApplication::get_num_by_name(QString com_name)
 {
 	bool int_flag;
@@ -510,4 +508,49 @@ bool MApplication::ask_user(QString message, int _default)
 int MApplication::FormRKNKPI32( int adr, int sub_adr, unsigned short data_word )
 {
   return 0xC4E8007F|(data_word << 7);
+}
+
+
+void MApplication::receiveFrames(QStringList f_files)
+{
+	/*MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+
+	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
+	int size = par_rez[0] * (par_rez[1] + 2);*/
+	int N = f_files.count();
+	
+	QVector<BYTE> arr1;
+	foreach(QString f_name, f_files)
+	{
+		QFile file(f_name);
+		if(file.open(QIODevice::ReadOnly))
+		{
+			QByteArray arr = file.readAll();
+			file.close();
+			std::copy(arr.begin(), arr.end(), std::back_inserter(arr1));
+			QFile out_file(QString("C:\\first_srv\%1").arg(QFileInfo(f_name).fileName()));
+			out_file.open(QIODevice::WriteOnly);
+			out_file.write(arr);
+			out_file.close();
+		}
+		else
+			toProtocol(QString("Ошибка чтения файла %1").arg(f_name));
+		
+		
+	}
+
+	/*QStringList msg;
+	mkprm_dev->convertDataToFrames(arr1.count(), N, par_rez[0], par_rez[1], arr1.data(), msg);
+	if(msg.isEmpty())
+		msg.append(mkprm_dev->extractAndSaveCBKInf(mkprm_dev->getReceiveFrames()));
+
+	if(!msg.isEmpty())
+		foreach(QString str, msg)
+			toProtocol(str);
+
+	int real_N = mkprm_dev->getReceiveFramesCount();
+	if(real_N == N)
+		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
+	if(real_N < N)
+		toProtocol(QString("Ошибка, кадров принято меньше ожидаемого: принято %1 ожидалось %2.").arg(real_N).arg(N));*/
 }

@@ -13,6 +13,12 @@
 
 #include "BU_ArrayIDs.h"
 
+class AB_BUSY : public std::exception
+{
+public:
+	AB_BUSY(const char* msg) : std::exception(msg){}
+};
+
 class OKFormer
 {
 	typedef QMap<int/*Подадр*/, QPair<int/*макс слово*/, QVariantList/*Полученный ответ*/> > SUBADR_DESC;
@@ -26,7 +32,9 @@ public:
 		{
 			//Прочитать таблицу, вытащить адрес, подадрес, количество считываемых слов данных
 			OKS_TABLE::value_type desc = cntrl.getDescByNom(NOMER1[i].toInt());
-			groups[desc->get<0>()][desc->get<1>()].first = max(groups[desc->get<0>()][desc->get<1>()].first, desc->get<2>());
+			groups[desc->get<0>()][desc->get<1>()].first = 
+				OKController().getMaxWordNumber(desc->get<0>(), desc->get<1>());
+				//max(groups[desc->get<0>()][desc->get<1>()].first, desc->get<2>());
 			oks.push_back(desc);
 		}
 	}
@@ -225,7 +233,7 @@ int CheckLists(const QVariantList& A, const QVariantList& B)
 
 
 	throw std::exception(QString("Несравнение ОК. Ожидался массив [%1], принят [%2]").arg(etalon).arg(keys).toLocal8Bit());
-	return A == B ? 0 : LOGIC_ERROR;
+	return A == B ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V)
@@ -249,7 +257,7 @@ QVariantList MApplication::getOKKData(const QVariantList& NOMER1)
 	OKController().checkOKNumsValid(NOMER1);
 	//Передача ТПО номеров ОК
 	omnibus_handler.send_directive("READ_OK", QList<QVariant>() << NOMER1);
-			
+
 	return (*omnibus_handler)->Data_Received();
 }
 
