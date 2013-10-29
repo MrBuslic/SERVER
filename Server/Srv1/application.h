@@ -883,6 +883,7 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
+	void receiveFrames(QStringList f_files);
 	void ExecuteASNCmd(int cmd, QString str);
 
 	void Interupt()
@@ -890,42 +891,13 @@ public slots:
 		SFOIModule::Instance().CBK_interupt();
 	}
 	void getStatus();	
-
-	/**
-	 * \brief Добавление адреса клиента в список подключенных
-	 *
-	 * \param addr - адрес клиента
-	 */
-	void add_client_IP(QString addr)
-	{
-		client_addresses << addr;
-		signalObj->client_list_update(client_addresses);
-	}
-
-	/**
-	 * \brief Получение списка подключенных устройств
-	 *
-	 */
-	QStringList get_client_IP_list()
-	{
-		return client_addresses;
-	}
-	/**
-	 * \brief Удаление адреса клиента в список подключенных
-	 *
-	 * \param addr - адрес клиента
-	 */
-	void remove_client_IP(QString addr)
-	{
-		client_addresses.removeOne(addr); 
-		signalObj->client_list_update(client_addresses);
-	}	
 	///Соединение с монитором
 	bool connect_to_monitor();
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
-
 signals:
+	void stopReceiveFrames(int& res);
+	void startReceiveFrames(int need_frames, QString mode, QString path);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */
@@ -974,12 +946,6 @@ signals:
 	 *	\param service_name - имя сервиса
 	 */
 	void emitAskReconnect(QString service_name, int& return_code);
-	/**
-	 *	\brief Асинхронный сигнал, информирующий клиента об обновлении списка адресов подключенных клиентов
-	 * 
-	 *  \param addr_list - Список адресов подключенных клиентов
-	 */
-	void client_list_updated(QStringList addr_list);
 
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 
@@ -1012,8 +978,6 @@ private:
 	QVariantList data_from_abonent;
 	///Адрес МКПА на шине МКО по умолчанию
 	static const int default_address = 1;
-	///Список адресов подключенных клиентов
-	static QStringList client_addresses;
 	///Объект для передачи сигналов всем подключенным клиентам
 	SignalClass *signalObj;
 
