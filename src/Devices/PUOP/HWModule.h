@@ -243,17 +243,6 @@ public slots:
 	{
 		emit changeStatus(key, status, time);
 	}
-
-	/**
-	 *
-	 *  \brief Информирование клиентов о изменении списка адресов подключенных клиентов
-	 *
-	 *  \param addr_list - список адресов подключенных клиентов
-	 */
-	void client_list_update(QStringList addr_list)
-	{
-		emit client_list_updated(addr_list);
-	}
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол

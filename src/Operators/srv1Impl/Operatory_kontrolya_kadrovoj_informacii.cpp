@@ -1007,31 +1007,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Ошибка: не задан режим приёма информации");
 
-	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
-	int size = par_rez[0] * (par_rez[1] + 2);
-	int full_size = size * (N + 1);
-
-	QVector<BYTE> arr1;
-
-	///Натальино гамно, заполняем arr1
-
-	//Выводим кадр в файл, если надо конечно
-	/*std::fstream out_f("test_arr.txt", std::ios::out | std::ios::binary);
-	std::copy(arr1.get(), arr1.get() + size * N, std::ostream_iterator<BYTE>(out_f));*/
-	
-	QStringList msg;
-	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.data(), msg);
-	if(msg.isEmpty())
-		msg.append(mkprm_dev->extractAndSaveCBKInf(mkprm_dev->getReceiveFrames()));
-
-	if(!msg.isEmpty())
-		foreach(QString str, msg)
-			toProtocol(str);
-
-	if(mkprm_dev->getReceiveFramesCount() < N)
-		res = LOGIC_ERROR;
-	else
-		toProtocol(QString("Принято %1 достоверных кадров.").arg(N));
+	emit startReceiveFrames(N, cur_mode, IMYA_PAPKI);
 
 	return res;
 }
@@ -1039,7 +1015,9 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 
 int MApplication::STOP_PRIEM_VCH_impl()
 {
-	return NOT_IMPLEMENTED;
+	int res = SUCCESS;
+	emit stopReceiveFrames(res);
+	return res;
 }
 
 int MApplication::POLUCHIT_IMENA_FAJLOV_KADROV_impl(int I, int J, QVariantList& IMENA_FAJLOV)
