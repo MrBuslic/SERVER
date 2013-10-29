@@ -7,13 +7,14 @@
 #include <QAxFactory>
 #include <qthread.h>
 #include <qtimer.h>
+#include "KPIKController.h"
 #pragma pack(push, 1)
 #include "MCAPUOP.h"
 #pragma pack(pop)
 #include <loki/Singleton.h>
 #include <boost/shared_ptr.hpp>
 #pragma warning (pop)
-#include "KPIKController.h"
+
 
 enum ERROR_CODES
 {
@@ -102,8 +103,8 @@ private:
 	void connectFunctions();
 	KPIKController kpik_controller;
 public slots:
-	int startReceiveFrames(QString mode);//Не оператор
-	int stopReceiveFrames();
+	void startReceiveFrames(int need_frames, QString mode, QString path);
+	void stopReceiveFrames(int& res);
 	void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
@@ -173,9 +174,8 @@ public slots:
 	{
 		emit emitRemoteCall(name, args);
 	}
-	void startReceive();
 signals:
-	void finishReceiveFrames(bool res);
+	void finishReceiveFrames(QStringList f_files);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param ibep_state - состояние ИБЭП
@@ -193,7 +193,6 @@ signals:
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
 	void emitRemoteCall(QString name, QVariantList args);
-	void startReceiveFrames();
 };
 
 // Вывод сообщения в лог + возврат кода

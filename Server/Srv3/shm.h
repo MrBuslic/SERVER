@@ -3,8 +3,6 @@
 
 #include <QString>
 #include <windows.h>
-#include <stdio.h>
-#include <conio.h>
 #include <QVector>
 #include <QMap>
 #include <qprocess.h>
@@ -54,12 +52,11 @@ private:
 	QMap <QString, QPair<int, int> > mode_map;//Название режима, код команды, количество строк
 	bool connected;
 	HANDLE hMapFile;//указатель на проецируемый файл
-	PSHMKI shmki;//Описатель данных проецируемого файла
+	SHMKI* shmki;//Описатель данных проецируемого файла
 	int cur_frame_num;//текущий кадр
 	int cur_str_num;//текущая строка в кадре
 	unsigned int row_size; //количество значимых байт в строке
 	bool openSHM(const unsigned int size, QString obj_name);//Открытие проецируемого файла
-	bool createSHM(const unsigned int size, QString name);//Создание проецируемого файла
 	PSHMKI getSHMData(unsigned int size);//Проебразование проецируемого файла
 	void clearPointers();//Очистка данных
 };
