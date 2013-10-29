@@ -15,10 +15,10 @@ typedef boost::shared_array<BYTE> BYTE_ARRAY;
 
 enum OLS4_CHANNELS
 {
-	FRAME_T_1 = 1,
-	FRAME_T_2 = 2,
-	FRAME_D_1 = 3,
-	FRAME_D_2 = 4
+	FRAME_T_1 = 32,
+	FRAME_T_2 = 33,
+	FRAME_D_1 = 34,
+	FRAME_D_2 = 35
 };
 
 class FrameDataIncluder
@@ -63,7 +63,7 @@ public:
 		else
 		{
 			int j = 0;
-			int cur_ind = (params[20] - 1) * bytes_in_str + params[22] - 1;
+			int cur_ind = (params[20] - 1) * bytes_in_str + (params[22]+PSP_SIZE) - 1;
 			for(int i = 0; i < params[23]; ++i)
 			{
 				if(len <= j)
@@ -77,7 +77,7 @@ public:
 	void includeSCHBI(BYTE* frame_data, BYTE* SCHBI, int len) const
 	{
 		int bytes_in_str = params[1], j = 0;
-		int cur_ind = (params[17] - 1) * bytes_in_str + params[18] - 1; 
+		int cur_ind = (params[17] - 1) * bytes_in_str + (params[18]+PSP_SIZE) - 1; 
 		for(int i = 0; i < params[19]; ++i)
 		{
 			if(len <= j)
@@ -87,15 +87,14 @@ public:
 		}
 	}
 
-	void includeKVIT(BYTE* frame_data, int kvit_num) const
+	void includeKVIT(BYTE* frame_data, int kvit_num, int line_num) const
 	{
 
 		int bytes_in_str = params[1];
 		int par_num = ((kvit_num == DA_KPI) || (kvit_num == NET_KPI)) ? 13 : 12;
 		BYTE kvit = ((kvit_num == NET_SCHZK) || (kvit_num == NET_KPI)) ? 0x0f : 0xf0;
 		
-		for(int i = params[10]; i < params[10] + params[11]; ++i)
-			frame_data[(i - 1)* bytes_in_str + params[par_num]] = kvit;
+		frame_data[(line_num - 1)* bytes_in_str + (params[par_num]+PSP_SIZE)] = kvit;
 	}
 	void includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count)
 	{
@@ -108,7 +107,7 @@ public:
 		int bytes_in_str = params[1], k = 0;
 		int must_miss = (mode == "ПИ15") ? 800 : 1;//для ПИ15 минус 800 строк
 		for(int i = params[2] - 1; i < params[2] + params[3] - must_miss - 1; ++i)
-			for(int j = params[4] - 1; j < params[4] + params[5] - 1; ++j)
+			for(int j = (params[4]+PSP_SIZE) - 1; j < (params[4]+PSP_SIZE) + params[5] - 1; ++j)
 			{
 				if(len <= k)
 					k = 0;
@@ -119,9 +118,10 @@ public:
 private:
 	QString mode;
 	QList<int> params;
+	static const int PSP_SIZE = 48;
 	void insertInf(QList<BYTE*>* frames, BYTE* cbk_inf_arr, int cbk_inf_size, QString _mode, int start_str, int start_frame, int distance_str)
 	{
-		int str_start_ind = params[6], str_end_ind = params[7], byte_num = params[8], bytes_in_str = params[1];
+		int str_start_ind = params[6], str_end_ind = params[7], byte_num = params[8]+PSP_SIZE, bytes_in_str = params[1];
 		unsigned long cur_cbk_arr_ind = 0;
 		int str_count = 1;
 		int cur_frame_str = str_start_ind - 1 + start_str;
@@ -255,10 +255,10 @@ private:
 	///Группа каналов для имитации кадра
 	Chan_group frame_group;
 	double t_width;
-	static const int d_width = 250;/*125мкс*/
-	static const int STRING_SIZE = 2048;//todo FIX!!!
-	static const int STRING_COUNT = 6;//todo FIX!!!
-	int FRAME_SIZE;
+	static const int d_width = 125;/*125мкс*/
+	static const int STRING_SIZE = 684;//todo FIX!!!
+	static const int STRING_COUNT = 6;
+	static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
 	///Связь с модулем
 	friend class FRAMEModule;
 	///Размер строки для самотестирования
@@ -318,7 +318,7 @@ public:
 
 	void set_schbk(int SCHBK);
 	void set_schbi(int SCHBI);
-	void set_kvit(int _kvit);
+	void set_kvit(int _kvit, int line_num = 2);
 	void set_inf(BYTE_ARRAY inf_cbk, int _len);
 	void set_sp(BYTE_ARRAY sp, int _len);
 	void init_frame(BYTE_ARRAY _frame);

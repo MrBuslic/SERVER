@@ -200,7 +200,8 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	sent = false;
 	stat = unols_trigger_imm(handler, GENERATOR); //запуск
 	throw_error(stat);
-	wait_sended(_cycles);
+	if (_cycles != -1)
+		wait_sended(_cycles);
 }
 
 void OLSModuleDevice::set_channel(int _chan, int _value)
@@ -368,7 +369,7 @@ void OLSModuleDevice::frame_init(float _freq)
 	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,0);//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,0);//формирование ... после форм-я - тек сост
 	throw_error(stat);
 
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
@@ -383,7 +384,7 @@ void OLSModuleDevice::frame_init(float _freq)
 	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
 	form_sost tmp_sost;
-	tmp_sost.data[0] = 0x00000000;
+	tmp_sost.data[0] = 0x000000FF;
 	tmp_sost.data[1] = 0x00000000;
 
 	tmp_sost.mask[0] = 0xFFFFFFFF;
@@ -406,7 +407,8 @@ float OLSModuleDevice::set_ols_freq(float _freq)
 		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
 	if ((_freq) < UNOLS_T2_MIN)
 	{
-		SSignalClass::Instance().toProtocol("не должно быть такого");
+//		SSignalClass::Instance().toProtocol("не должно быть такого");
+		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
 	}
 	else
 		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_2, ( (int)(((_freq)-UNOLS_T2_MIN)/UNOLS_T2_STEP) )*UNOLS_T2_STEP + UNOLS_T2_MIN ); //генератор внутренний фронт авто ...

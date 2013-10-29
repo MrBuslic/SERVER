@@ -40,6 +40,15 @@ int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 		changeStatusFunc("РМ МБК07/Режим","ВТФ");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
+int MApplication::USTANOVIT_RM_MBK07_PI8BRTK_impl(int PRIZNAK)
+{
+	bool res;
+	res = mbk07_obj->set_brtk((PRIZNAK==1) ? true : false);
+	if (res)
+		changeStatusFunc("РМ МБК07/Вход БРТК",(PRIZNAK==1) ? "подключен" : "отключен");
+	return  res ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
 {
 /*	bool res = false;
@@ -422,8 +431,8 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 			return LOGIC_ERROR;
 		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
 		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "О" << QVariant(QVariantList() << (ads1_shift + i)), flag);
-		if (flag != SUCCESS)
-			return LOGIC_ERROR;
+		//if (flag != SUCCESS)
+		//	return LOGIC_ERROR;
 	}
 	for (int j=0; j<8; j++)
 	{
@@ -431,8 +440,8 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;		(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
 		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "О" << QVariant(QVariantList() << (ads2_shift + j)), flag);
-		if (flag != SUCCESS)
-			return LOGIC_ERROR;
+		//if (flag != SUCCESS)
+		//	return LOGIC_ERROR;
 	}
 	return SUCCESS;
 }

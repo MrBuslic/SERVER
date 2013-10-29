@@ -12,6 +12,7 @@ F4_COMMAND operator ++ (F4_COMMAND& V, int)
 {
 	return V = F4_COMMAND(int(V)+1);
 }
+
 F4_COMMAND operator ++ (F4_COMMAND& V)
 {
 	return V = F4_COMMAND(int(V)+1);
@@ -130,6 +131,7 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 	return res;
 
 }
+
 bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 {
 	//Trace T("OMNI_Controller::send_command");
@@ -159,6 +161,7 @@ bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 	//T <<  QString("adress %1 code %2 data %3").arg(address).arg(code).arg(*data).toStdString() << std::endl;
 	return res;
 }
+
 bool OMNI_Controller::query_data(int address, int subaddress, int word_count, unsigned short* words)
 {
 	//Trace T("OMNI_Controller::query_data");
@@ -179,10 +182,12 @@ bool OMNI_Controller::query_data(int address, int subaddress, int word_count, un
 
 	return res;//false если NORESP
 }
+
 int OMNI_Controller::get_last_cwd()
 {
 	return last_cwd;
 }
+
 void OMNI_Controller::set_bus(bool reserve)
 {
 	//Trace T("OMNI_Controller::set_bus");

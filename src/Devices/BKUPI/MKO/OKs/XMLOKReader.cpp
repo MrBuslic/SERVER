@@ -34,12 +34,13 @@ static std::string NarrowString(const std::wstring& str, const char* localeName 
 	return result;
 }
 
-OK_Devs OKController::ok_devs = OK_Devs();
+OK_DEVS OKController::ok_devs = OK_DEVS();
 DEV_NAMES OKController::dev_names = DEV_NAMES();
 OKS OKController::oks = OKS();
 OK_NAME_MAPPING OKController::ok2name = OK_NAME_MAPPING();
+ADDR_WORDS_MAPPING OKController::addr_words = ADDR_WORDS_MAPPING();
 
-class OkDataInitializer
+class OkDataInitializer : public OKController
 {
 public:
 	OkDataInitializer()
@@ -73,7 +74,7 @@ public:
 					continue;
 
 				std::wstring devName = devNode.second.get_child(L"<xmlattr>.name").data();
-				OKController::dev_names[QString::fromStdWString(devName)] = devIdx;
+				dev_names[QString::fromStdWString(devName)] = devIdx;
 
 				BOOST_FOREACH(const wptree::value_type &messageNode, devNode.second)
 				{
@@ -109,19 +110,28 @@ public:
 					OKDATA okData = OKDATA(okBitStart, okBitStart + okBitCount - 1,
 						QString::fromStdWString(okDesc), fields);
 
-					OKController::oks[okId] = OKDesc(okAddr, okSAddr, okWord,
+					oks[okId] = OKDesc(okAddr, okSAddr, okWord,
 						okData, okCbkMsg, okCbkWord);
 
-					OKController::ok_devs[okId] = devIdx;
+					ok_devs[okId] = devIdx;
 
 					if (okName.empty())
-						OKController::ok2name.insert(
+						ok2name.insert(
 							OK_NAME_MAPPING::value_type(okId, QString("__%1").arg(okId))
 						);
 					else
-						OKController::ok2name.insert(
+						ok2name.insert(
 							OK_NAME_MAPPING::value_type(okId, QString::fromStdWString(okName))
 						);
+
+					int addrHash = getAddrHash(static_cast<unsigned char>(okAddr), 
+						static_cast<unsigned char>(okSAddr));
+					auto it = addr_words.find(addrHash);
+
+					if (it == addr_words.end())
+						addr_words[addrHash] = okWord;
+					else if (it->second < (okWord))
+						it->second = okWord;
 				}
 
 				devIdx++;

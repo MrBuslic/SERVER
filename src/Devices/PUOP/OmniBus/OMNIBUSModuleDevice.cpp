@@ -66,10 +66,10 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 	catch( std::exception &e)
 	{
 		exchange_flag = true;
-		last_cwd = ctrl->get_last_cwd();
+		omniMD_last_cwd = ctrl->get_last_cwd();
 		throw e;
 	}
-	last_cwd = ctrl->get_last_cwd();
+	omniMD_last_cwd = ctrl->get_last_cwd();
 	return true;
 }
 
@@ -82,19 +82,34 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 		throw std::exception("Выполнение невозможно. МКПА - не КШ");
 
 	unsigned short words[OMNIBUSModule::SUBADDR_DATA_SIZE];
+	int wordsToRead = SDN_.at(0).toInt();
 	ctrl->set_bus(reserve_chan);
+	omniMD_last_cwd = -1;
 	try
 	{
-		ctrl->query_data(adr, sub_adr, SDN_.at(0).toInt(), words);
+		for (int fullCycles = 0; fullCycles < wordsToRead / OMNIBUSModule::SUBADDR_DATA_SIZE; 
+			++fullCycles, wordsToRead -= OMNIBUSModule::SUBADDR_DATA_SIZE)
+		{
+			ctrl->query_data(adr, sub_adr, OMNIBUSModule::SUBADDR_DATA_SIZE, words);
+			std::copy(words, words + OMNIBUSModule::SUBADDR_DATA_SIZE,
+				std::back_inserter(val));
+			omniMD_last_cwd = ctrl->get_last_cwd();
+		}
+		if (int readTail = wordsToRead % OMNIBUSModule::SUBADDR_DATA_SIZE)
+		{
+			ctrl->query_data(adr, sub_adr, readTail, words);
+			std::copy(words, words + readTail, std::back_inserter(val));
+			if (omniMD_last_cwd == -1)
+				omniMD_last_cwd = ctrl->get_last_cwd();
+		}
 	}
-	catch( std::exception &e)
+	catch(const std::exception &)
 	{
 		exchange_flag = true;
-		last_cwd = ctrl->get_last_cwd();
-		throw e;
+		omniMD_last_cwd = ctrl->get_last_cwd();
+		throw;
 	}
 	std::copy(words, words + SDN_.at(0).toInt(), std::back_inserter(val));
-	last_cwd = ctrl->get_last_cwd();
 	return true;
 }
 bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_)
@@ -111,7 +126,7 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 	ctrl->set_bus(reserve_chan);
 	bool res = ctrl->send_command(adr, F4_COMMAND(cmd), &data);
 	val.push_back(data);	
-	last_cwd = ctrl->get_last_cwd();
+	omniMD_last_cwd = ctrl->get_last_cwd();
 	return res;
 }
 
@@ -181,7 +196,7 @@ int OMNIBUSModuleDevice::get_os()
 }
 int OMNIBUSModuleDevice::get_cwd()
 {
-	return last_cwd;
+	return omniMD_last_cwd;
 }
 bool OMNIBUSModuleDevice::get_exchange_flag()
 {

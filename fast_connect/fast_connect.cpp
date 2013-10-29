@@ -85,5 +85,42 @@ int main(int argc, char** argv)
 	in_file.close();
 	out_file.close();
 	*/
+	/*
+	QFile dat_file("pi8.dat");
+	if (!dat_file.open(QIODevice::WriteOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream out_dat(&dat_file);
+	for (int i = 0; i<6; i++)
+		for (int j =0; j<684; j++)
+		{
+			bool def = true;
+			if (i == 0)
+			{
+				if ((j == 48) || (j == 49))
+				{
+					out_dat << 0xFF << "\n";
+					def= false;
+				}
+			}
+
+			if (i == 5)
+			{
+				if (j == 48)
+				{
+					out_dat << 0x0F << "\n";
+					def = false;
+				}
+				if (j == 49)
+				{
+					out_dat << 0xF0 << "\n";
+					def = false;
+				}
+			}
+			if (def)
+				out_dat << 0 << "\n";
+		}
+	dat_file.close();
+	*/
 	return 0;
 }
