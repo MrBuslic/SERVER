@@ -185,6 +185,15 @@ void MApplication::init_pp()
 	bau_chans.insert("ВПБАУ3", QList<int>() << 146);
 	bau_chans.insert("ОБЩ", QList<int>() << 147);
 
+	kontrol_ads_chans.insert(33, 33);
+	kontrol_ads_chans.insert(34, 34);
+	kontrol_ads_chans.insert(35, 35);
+	kontrol_ads_chans.insert(36, 40);
+	kontrol_ads_chans.insert(37, 49);
+	kontrol_ads_chans.insert(38, 50);
+	kontrol_ads_chans.insert(39, 51);
+	kontrol_ads_chans.insert(40, 56);
+
 }
 
 QList<int> MApplication::make_rek_mid_pyro(int i_1, QList<int>& source)
