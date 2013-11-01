@@ -106,6 +106,11 @@ int MApplication::VYDAT_KU_VCH_impl(QString KOMANDA)
 	return res;
 }
 
+int MApplication::VYDAT_MASSIV_KU_VCH_impl(QVariantList KOMANDA1_BV1)
+{
+	return SUCCESS;
+}
+
 int MApplication::UST_BV_impl(QString BV)
 {
 	int res = LOGIC_ERROR;

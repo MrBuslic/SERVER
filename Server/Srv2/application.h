@@ -506,6 +506,7 @@ signals:
 	void NPKError(int code, QString msg);
 private:
 	QList<int> oks_on_npk;
+	QMap<int, int> kontrol_ads_chans;
 	QString KU_Mode;
 	typedef QMap<QString, QList<int> > PYRO_MAP;
 	PYRO_MAP pp_chans;

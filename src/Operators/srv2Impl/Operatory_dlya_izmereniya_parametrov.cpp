@@ -34,6 +34,7 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 	{
 		bool mn8_flag = false;
 		INT_VECT ads_vect;
+		INT_VECT kontrol_ads_vect;
 		INT_VECT mn8_vect;
 		if (NOMER1.count() == 0)
 		{
@@ -50,8 +51,13 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 			}
 			if (line & 1)
 				ads_vect.insert(ads_vect.begin(), itr->second.get<4>().begin(), itr->second.get<4>().end());
+
 			if (line & 2)
 				ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
+
+			if ( (itr->first>=401 || itr->first<=416) && (line != 3) )
+				kontrol_ads_vect.push_back(kontrol_ads_chans[itr->second.get<4>()[0]]);
+
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
 		bool bs_flag = getModuleReference<STUFFModule>().MVKU_Poll();
@@ -94,6 +100,13 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 				tmp_plus_chan << tmp_vect2[1];
 		}
 
+		if ( (itr->first>=401 && itr->first<=404) && (line != 3) )
+			tmp_minus_chan << 1;//вход самоконтроля (основная линия)
+
+		if ( (itr->first>=405 && itr->first<=408) && (line != 3) )
+			tmp_minus_chan << 2;//вход самоконтроля (резервная линия)
+
+
 		mn8_flag = (*tmp_mn8)->check_data(tmp_plus_chan,tmp_minus_chan);
 		if(!mn8_flag)
 		{
@@ -127,8 +140,6 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 		else
 		{
 
-
-
 			if(!ai_flag)
 			{
 				toProtocol("Отсутствие АИ");
@@ -150,9 +161,27 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 
 					toProtocol("Неверная информация на целевом АДС");
 				}
-				if(empty_ads_flag)
-					toProtocol("Наличие информации на пустом АДС");
-				success_flag &= !empty_ads_flag;
+
+				if ( (itr->first>=401 && itr->first<=408) && (line != 3) )
+				{
+					empty_ads_flag = empty_ads_dev->check_data(kontrol_ads_vect);
+					if (!empty_ads_flag)
+					{
+						QStringList tmp_list = empty_ads_dev->get_err_list();
+						//toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
+						for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+							toProtocol(*itr);
+
+						toProtocol("Неверная информация на контрольном АДС");
+					}
+					success_flag &= empty_ads_flag;
+				}
+				else
+				{
+					if(empty_ads_flag)
+						toProtocol("Наличие информации на пустом АДС");
+					success_flag &= !empty_ads_flag;
+				}
 
 				success_flag &= mn8_flag;
 

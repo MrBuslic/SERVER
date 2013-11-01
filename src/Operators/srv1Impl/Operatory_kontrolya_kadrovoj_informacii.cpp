@@ -114,8 +114,8 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	}
 	mkprm_dev->stop();
 
-	std::fstream out_f("test_arr.txt", std::ios::out | std::ios::binary);
-	std::copy(arr1.get(), arr1.get() + size * frame_count, std::ostream_iterator<BYTE>(out_f));
+	/*std::fstream out_f("test_arr.txt", std::ios::out | std::ios::binary);
+	std::copy(arr1.get(), arr1.get() + size * frame_count, std::ostream_iterator<BYTE>(out_f));*/
 
 	QStringList msg;
 	mkprm_dev->convertDataToFrames(full_size, N, par_rez[0], par_rez[1], arr1.get(), msg);

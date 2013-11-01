@@ -30,27 +30,8 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
 		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
 						ARGUMENT_ERROR);
-	MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
-
-	//pMBKOI->stop();
-	pMBKOI->reset();
-
-	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 179 << 1);
-	ok_list << QVariant(QVariantList() << 180 << 0);
-	ok_list << QVariant(QVariantList() << 181 << 0);
-	bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
-
-	ok_list.clear();
-	ok_list << QVariant(QVariantList() << 179 << 0);
-	ok_list << QVariant(QVariantList() << 180 << 1);
-	ok_list << QVariant(QVariantList() << 181 << 0);
-	bool PI8 = (SUCCESS == KONTROL_OK(ok_list));
-
-	if (!PI8 && !PI15)
-		LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
-			LOGIC_ERROR);
-	toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
+	bool imitator = getModuleReference<FRAMEModule>().is_running();
+	bool PI8 = true;
 
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 
@@ -61,6 +42,26 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	std::vector<ViInt8> data(lineSize);
 	// Заполняем строку размноженным эталоном
 	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
+
+	if (!imitator)
+	{
+		QVariantList ok_list;
+		ok_list << QVariant(QVariantList() << 179 << 1);
+		ok_list << QVariant(QVariantList() << 180 << 0);
+		ok_list << QVariant(QVariantList() << 181 << 0);
+		bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
+
+		ok_list.clear();
+		ok_list << QVariant(QVariantList() << 179 << 0);
+		ok_list << QVariant(QVariantList() << 180 << 1);
+		ok_list << QVariant(QVariantList() << 181 << 0);
+		PI8 = (SUCCESS == KONTROL_OK(ok_list));
+
+		if (!PI8 && !PI15)
+			LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
+				LOGIC_ERROR);
+		toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
+	}
 
 // Количество строк
 	size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
@@ -79,22 +80,34 @@ for (size_t i = 0; i < A; ++i)
 	dump += QString("%1 ").arg(data[i], 0, 16);
 	toProtocol(dump);
 
-	pMBKOI->setDataLength(DTS.size());
-	pMBKOI->loadData(DTS);
-	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
-	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
-	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
-	getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
+	if(!imitator)
+	{
+	
+		MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();
 
-	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
-	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
-		(!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
-		(!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
-		 )
-		)
-		toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
+		//pMBKOI->stop();
+		pMBKOI->reset();
 
-	toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
+		pMBKOI->setDataLength(DTS.size());
+		pMBKOI->loadData(DTS);
+		pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
+		// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
+		if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
+			(!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
+			(!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
+			 )
+			)
+			toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");
+
+		toProtocol(QString("Установлена СП для имитации в режиме: ") + (PI8 ? "ПИ8" : "ПИ15"));
+
+	}
+	else
+	{
+		BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+		std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+		getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
+	}
 
 	return SUCCESS; 
 };
@@ -161,9 +174,22 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
-	getModuleReference<FRAMEModule>().set_schbk(SCHBK);
-	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
+	if (getModuleReference<FRAMEModule>().is_running())
+		getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	else
+		return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
+	return SUCCESS;
 }; 
+
+int MApplication::USTANOVIT_SCHBI_impl(QVariantList SCHBI1)
+{ 
+	if (getModuleReference<FRAMEModule>().is_running())
+		getModuleReference<FRAMEModule>().set_schbi(SCHBI1);
+	else
+		return LOGIC_ERROR;
+	return SUCCESS;
+}; 
+
 
 int MApplication::VKLYUCHIT_IMIT_SCHBK_impl() // +
 {
@@ -261,9 +287,11 @@ for (size_t i = 0; i < A; ++i)
 	int ttt = DTS.size();
 	tmp_arr.get()[0] = DTS[0];
 	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
-	getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
-	
-	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
+	if (getModuleReference<FRAMEModule>().is_running())
+		getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+	else
+		return ZADAT_DANNYE_impl(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
+	return SUCCESS;
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_INF_CBK_impl()
@@ -287,10 +315,12 @@ int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 	frame_handler.setMode("ПИ8");
 	frame_handler.setModeParams(modeData);
 	OCHISTIT_IMIT_KADR_impl();
+	getModuleReference<FRAMEModule>().start_imit();
 	return SUCCESS;
 }
 int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 {
+	getModuleReference<FRAMEModule>().stop_imit();
 	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
 	return NOT_IMPLEMENTED;
 }

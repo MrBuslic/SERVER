@@ -711,6 +711,7 @@ public slots:
 	int VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA); 
 	int OTKLYUCHIT_IMIT_SP(); 
 	int USTANOVIT_SCHBK(int SCHBK); 
+	int USTANOVIT_SCHBI(QVariantList SCHBI1); 
 	int VKLYUCHIT_IMIT_SCHBK(); 
 	int OTKLYUCHIT_IMIT_SCHBK(); 
 	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1); 
@@ -794,6 +795,7 @@ public slots:
 
 	int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
+	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
 	int UST_BV(QString BV);
 	int UST_BV_VCH(QString BV);
 	int STOP_BV();

@@ -21,6 +21,7 @@ public:
 	int getReport(int waiting_time_max = 5000);
 	int checkScenarioEnding();
 	const QMap<QString, quint8> get_scenario_list() const { return scenario_list_; }
+	const quint8 get_ikns_state() const { return ikns_state_; }
 
 private:
 	void createCommandList();
@@ -35,6 +36,7 @@ private:
 	QMap<QString, quint8> report_list_;
 	QMap<QString, quint8> scenario_list_;
 	quint8 report_kop_;
+	quint8 ikns_state_;
 	ERROR_CODES report_check_;
 	IknsCommand last_command_;
 	quint8 scenario_sent_;

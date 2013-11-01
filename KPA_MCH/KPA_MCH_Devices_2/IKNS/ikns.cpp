@@ -12,7 +12,8 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 	report_check_(DRIVER_ERROR),
 	scenario_sent_(0),
 	scenario_received_(0),
-	incoming_message_size_(0)
+	incoming_message_size_(0),
+	ikns_state_(0)
 {
 	createCommandList();
 	createReportList();
@@ -80,7 +81,8 @@ int Ikns::sendCommand(QString name, quint8 additional_block_1)
 	last_command_ = command_list_.value(name);
 	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
 
-	if(last_command_.kop_ == 0x05) {
+	if(last_command_.kop_ == 0x05)
+	{
 		last_command_.message_stream_ << quint8(additional_block_1);
 		scenario_sent_ = additional_block_1;
 	}
@@ -131,13 +133,17 @@ void Ikns::receive()
 	socket_stream.setByteOrder(QDataStream::LittleEndian);
 	socket_stream.setVersion(QDataStream::Qt_4_3);
 
-	forever {
-		if(incoming_message_size_ == 0) {
+	forever
+	{
+		if(incoming_message_size_ == 0)
+		{
 			if(bytesAvailable() < sizeof(quint16))
 				break;
 			socket_stream >> incoming_message_size_;
 		}
-		if(bytesAvailable() < incoming_message_size_) {
+		
+		if(bytesAvailable() < incoming_message_size_)
+		{
 			break;
 		}
 
@@ -150,7 +156,6 @@ void Ikns::receive()
 void Ikns::processReport(QDataStream &socket_stream)
 {
 	socket_stream >> report_kop_;
-	qDebug() << "report: " << hex << report_kop_ << "with" << dec << incoming_message_size_-1 << "bytes";
 	
 	if((report_kop_ >= 0x00) && (report_kop_ <= 0x02))
 		processReply(socket_stream); // Обработка донесения ИКНС
@@ -162,18 +167,19 @@ void Ikns::processReply(QDataStream &socket_stream)
 {
 	if(report_kop_ == 0x0)
 		report_check_ = SUCCESS;
-	else if(report_kop_ == 0x01) {
+	else if(report_kop_ == 0x01)
+	{
 		message_list_.append("Неверный формат команды");
 		report_check_ = DRIVER_ERROR;
 	}
-	else if(report_kop_ == 0x02) {
+	else if(report_kop_ == 0x02)
+	{
 		message_list_.append("Команда не может быть выполнена");
 		report_check_ = DRIVER_ERROR;
 	}
 
 	quint8 command_from_report;
 	socket_stream >> command_from_report;
-	qDebug() << "command from report" << hex << command_from_report;
 
 	switch(command_from_report)
 	{
@@ -196,16 +202,14 @@ void Ikns::processIknsReport(QDataStream &socket_stream)
 
 void Ikns::processConnectionCheck(QDataStream &socket_stream)
 {
-	quint8 connection_check;
-	socket_stream >> connection_check;
-	qDebug() << "connection check" << hex << connection_check;
+	socket_stream >> ikns_state_;
 }
 
 void Ikns::processScenarioReport(QDataStream &socket_stream)
 {
 	socket_stream >> scenario_received_;
-	qDebug() << "scenario received:" << scenario_received_;
-	if(!report_check_) {
+	if(!report_check_)
+	{
 		if(scenario_sent_ == scenario_received_)
 			report_check_ = SUCCESS;
 		else
@@ -220,20 +224,4 @@ int Ikns::getReport(int waiting_time_max)
 		return res;
 	else
 		return report_check_;
-}
-
-int Ikns::checkScenarioEnding()
-{
-	int res = DRIVER_ERROR;
-	while(res) {
-		Sleep(5000);
-		sendCommand("Проверить связь");
-		res =  getReport();
-	}
-	if(res)
-		return res;
-	else {
-		sendCommand("Получить от ПК-МТ текстовое сообщение");
-		return getReport();
-	}
 }

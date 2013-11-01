@@ -2,11 +2,14 @@
 #include "FRAMEModule.h"
 #include "OLSModule.h"
 #include <bitset>
+#include <QCoreApplication>
+#include <QTime>
 #pragma warning (pop)
 
 FRAMEModule::FRAMEModule() : data_includer()
 {
 	AddDevice<FRAMEModuleDevice>("кадр", "0");
+	out_frame = BYTE_ARRAY(new BYTE[FRAMEModuleDevice::STRING_SIZE*FRAMEModuleDevice::STRING_COUNT]);
 }
 
 bool FRAMEModule::selfTest(const QString& device)
@@ -25,7 +28,7 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(),
 			frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE*d_width,		true)
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
-	t_width = 1*1e-6;
+	t_width = (125*1e-6)/d_width;
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -50,53 +53,59 @@ void FRAMEModuleDevice::set_channels(const Chan_group& chan_group)
 
 void FRAMEModule::set_schbk(int SCHBK)
 {
+	SSignalClass::Instance().toLog(QString("СЧБК %1").arg(SCHBK));
 	std::bitset<32> schbk_set(SCHBK);
 	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
 	for (int i = 0; i< 32; i++)
-		if (schbk_set.test(i))
+	{
+		if (schbk_set.test(31-i))
 			schbk_arr[i] = 0xF0;
 		else
 			schbk_arr[i] = 0x0F;
+	}
 	data_includer.includeSCHBK(frame.get(), schbk_arr.get(), 32);
 	add_psp();
-	(**this)->modify_frame(frame);
+	(**this)->modify_frame(out_frame);
 }
-void FRAMEModule::set_schbi(int SCHBI)
+void FRAMEModule::set_schbi(QVariantList SCHBI)
 {
-	std::bitset<32> schbi_set(SCHBI);
-	BYTE_ARRAY schbi_arr = BYTE_ARRAY(new BYTE[32]);
-	for (int i = 0; i< 32; i++)
-		if (schbi_set.test(i))
-			schbi_arr[i] = 0xF0;
-		else
-			schbi_arr[i] = 0x0F;
-	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 32);
+	BYTE_ARRAY schbi_arr = BYTE_ARRAY(new BYTE[128]);
+	for (int ii = 0; ii< 8; ii++)
+	{
+		std::bitset<16> schbi_set(SCHBI[ii].toInt());
+		for (int i = 0; i < 16; i++)
+			if (schbi_set.test(15-i))
+				schbi_arr[i] = 0xF0;
+			else
+				schbi_arr[i] = 0x0F;
+	}
+	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 128);
 	add_psp();
-	(**this)->modify_frame(frame);
+	(**this)->modify_frame(out_frame);
 }
 void FRAMEModule::set_kvit(int _kvit, int line_num)
 {
 	data_includer.includeKVIT(frame.get(), _kvit, line_num);
 	add_psp();
-	(**this)->modify_frame(frame);
+	(**this)->modify_frame(out_frame);
 }
 void FRAMEModule::set_inf(BYTE_ARRAY inf_cbk, int _len)
 {
 	data_includer.includeCBK(frame.get(), inf_cbk.get(), _len);
 	add_psp();
-	(**this)->modify_frame(frame);
+	(**this)->modify_frame(out_frame);
 }
 void FRAMEModule::set_sp(BYTE_ARRAY sp, int _len)
 {
 	data_includer.includeSP(frame.get(), sp.get(), _len);
 	add_psp();
-	(**this)->modify_frame(frame);
+	(**this)->modify_frame(out_frame);
 }
 void FRAMEModule::init_frame(BYTE_ARRAY _frame)
 {
 	frame = _frame;
 	add_psp();
-	(**this)->modify_frame(frame);
+	(**this)->modify_frame(out_frame);
 }
 void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 {
@@ -104,9 +113,19 @@ void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 }
 void FRAMEModule::add_psp()
 {
+	//QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
+	//frame_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	//QTextStream frame_stream(&frame_file);
 	for (int i = 0; i < FRAMEModuleDevice::STRING_COUNT; i++)
+	{
 		for (int j = 0; j < FRAMEModuleDevice::STRING_SIZE; j++)
-			frame[i*FRAMEModuleDevice::STRING_SIZE+j] = (frame[i*FRAMEModuleDevice::STRING_SIZE+j] ^ psp[j]);
+		{
+			out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] = (frame[i*FRAMEModuleDevice::STRING_SIZE+j] ^ psp[j]);
+//			frame_stream << frame[i*FRAMEModuleDevice::STRING_SIZE+j] << ";";
+		}
+//		frame_stream << "\n";
+	}
+//	frame_file.close();
 }
 
 
@@ -116,10 +135,19 @@ void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
 	{
 		for (int j = 0; j < 8; j++)
 		{
-			frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width);
+			//frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width);
+			//if (_frame[i] & (1 << j))
+			//	for (int k = 0; k < d_width; k++)
+			//		frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
+
 			if (_frame[i] & (1 << j))
-				for (int k = 0; k < d_width; k++)
-					frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+k);
+			{
+				frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width);
+				frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2 << FRAME_D_1 << FRAME_D_2, (i*8 + j)*d_width+1);
+			}
+			else
+				frame_group.set_channels(CHAN_LIST() << FRAME_T_1 << FRAME_T_2, (i*8 + j)*d_width+1);
+			
 		}
 	}
 
@@ -136,3 +164,120 @@ void FRAMEModule::setModeParams(QList<int> _params)
 {
 	data_includer.setModeParams(_params);
 }
+
+void FRAMEModule::start_imit()
+{
+	running = true;
+}
+void FRAMEModule::stop_imit()
+{
+	running = false;
+}
+
+bool FRAMEModule::is_running()
+{
+	return running;
+}
+
+
+
+
+
+//pi15_str_indent - для режима ПИ15 количество строк до начала информации. По умолчанию 1;
+//В ПИ15 информация СЧБК лежит столбцом из 32 байт окруженных нулями
+void FrameDataIncluder::includeSCHBK(BYTE* frame_data, BYTE* SCHBK, int len, int pi15_str_indent) const 
+{
+	int bytes_in_str = params[1] + PSP_SIZE;
+	
+	if(mode == "ПИ15")
+	{
+		int j = 0;
+
+		for(int i = params[20] - 1, end = params[21]; i < end; ++i)//заполняем нулями всю полочу СЧБК
+			frame_data[i * bytes_in_str + params[22] - 1] = 0;
+			
+		int start_str = params[20] - 1 + pi15_str_indent; //делаем отступ нулевой информацией
+		int stop_str = ((start_str + len) > params[21]) ? params[21] : start_str + len;
+		int ind_in_str = params[22] - 1;
+		for(int i = start_str; i < stop_str; ++i)
+		{
+			if(len <= j)
+				j = 0;
+
+			frame_data[i * bytes_in_str + ind_in_str] = SCHBK[j++];
+		}
+	}
+	else
+	{
+		int j = 0;
+		int cur_ind = (params[20] - 1) * bytes_in_str + (params[22]+PSP_SIZE) - 1;
+		for(int i = 0; i < params[23]; ++i)
+		{
+			if(len <= j)
+				j = 0;
+
+			frame_data[cur_ind++] = SCHBK[j++];
+		}
+	}
+}
+
+void FrameDataIncluder::includeSCHBI(BYTE* frame_data, BYTE* SCHBI, int len) const
+{
+	int bytes_in_str = params[1] + PSP_SIZE, j = 0;
+	int cur_ind = (params[17] - 1) * bytes_in_str + (params[18]+PSP_SIZE) - 1; 
+	for(int i = 0; i < params[19]; ++i)
+	{
+		if(len <= j)
+			j = 0;
+
+		frame_data[cur_ind++] = SCHBI[j++];
+	}
+}
+
+void FrameDataIncluder::includeKVIT(BYTE* frame_data, int kvit_num, int line_num) const
+{
+
+	int bytes_in_str = params[1] + PSP_SIZE;
+	int par_num = ((kvit_num == DA_KPI) || (kvit_num == NET_KPI)) ? 13 : 12;
+	BYTE kvit = ((kvit_num == NET_SCHZK) || (kvit_num == NET_KPI)) ? 0x0f : 0xf0;
+		
+	frame_data[(line_num - 1)* bytes_in_str + (params[par_num]+PSP_SIZE)] = kvit;
+}
+void FrameDataIncluder::includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count)
+{
+	int bytes_in_str = params[1] + PSP_SIZE;
+	//insertInf(&frames, CBK, cbk_count, mode, 2, 1, 10);
+	int i = 0;
+	if((mode == "ПИ8") || (mode == "ПИ8_БРТК"))
+	{
+		unsigned int CHBNT = 0, cbk_msg_count = 0, cur_buf_mbk04 = 0, mbk04_msg_count = 0;
+		bool stop_cycles = false, is_null = false;
+				
+		for(int j = params[6] - 1, end_j = params[6] + params[7] - 1; (j < end_j); ++j)
+		{
+			int start = params[8] - 1 + PSP_SIZE;
+			int ind = (j * (bytes_in_str)) + start;
+
+			for(int k = ind, end_k = ind + 64; k < end_k; ++k)
+					frame_data[k] = CBK[i++];
+		}
+	}
+}
+void FrameDataIncluder::includeSP(BYTE* frame_data, BYTE* SP, int len) const
+{
+	int bytes_in_str = params[1] + PSP_SIZE , k = 0;
+	int must_miss = (mode == "ПИ15") ? 800 : 1;//для ПИ15 минус 800 строк
+	for(int i = params[2] - 1; i < params[2] + params[3] - must_miss - 1; ++i)
+		for(int j = (params[4]+PSP_SIZE) - 1; j < (params[4]+PSP_SIZE) + params[5] - 1; ++j)
+		{
+			if(len <= k)
+				k = 0;
+
+			frame_data[i * bytes_in_str + j] = SP[k++];
+		}
+}
+
+
+
+
+

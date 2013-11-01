@@ -114,7 +114,9 @@ public:
 
 protected:
 	typedef int (*intResolustionFunc)(int);
+public:
 	boost::shared_ptr<MFSKModuleDevice> power_mfsk();
+protected:
 	boost::shared_ptr<MFSKModuleDevice> hold_mfsk();
 	boost::shared_ptr<MDSModuleDevice> mds();
 	bool VMMaskSwitch(UINT mask, intResolustionFunc pfn);
