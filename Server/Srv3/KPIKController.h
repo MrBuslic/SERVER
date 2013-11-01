@@ -44,6 +44,7 @@ private:
 	QString in_path;
 signals:
 	void finishReceiveFrames(QStringList f_files);
+	void error(QString err);
 };
 
 /*

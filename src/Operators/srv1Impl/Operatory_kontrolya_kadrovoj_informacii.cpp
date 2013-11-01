@@ -1003,7 +1003,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-		
+	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Ошибка: не задан режим приёма информации");
 
@@ -1022,5 +1022,20 @@ int MApplication::STOP_PRIEM_VCH_impl()
 
 int MApplication::POLUCHIT_IMENA_FAJLOV_KADROV_impl(int I, int J, QVariantList& IMENA_FAJLOV)
 {
-	return NOT_IMPLEMENTED;
+	int res = SUCCESS;
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	int receive = mkprm_dev->getReceiveFramesCount();
+		
+	if((I < 0) && (I > receive) && (J < 0) && (J > receive))
+		throw std::logic_error(QString("Задано для обработки недопустимые номера начального кадра %1 или конечного %2. Текущее число принятых кадров %3")
+								.arg(I).arg(J).arg(receive).toStdString().c_str());
+	
+	QStringList files_names = mkprm_dev->getReceiveFilesNames();
+	if(files_names.isEmpty())
+		throw std::logic_error("Список имен файлов пуст. Нет принятых кадров.");
+
+	foreach(QString fname, files_names)
+		IMENA_FAJLOV.push_back(fname);
+
+	return res;
 }

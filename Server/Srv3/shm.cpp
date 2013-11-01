@@ -38,7 +38,8 @@ bool SHMController::SetConnection(QString obj_name)
 	{
 		shm_name = obj_name;
 		if(!hMapFile)
-			openSHM(sizeof(SHMKI), shm_name);
+			if(!openSHM(sizeof(SHMKI), shm_name))
+				throw std::exception(last_error.toLocal8Bit().data());
 
 		connected= true;
 		shmki->Cmd = 1;
@@ -85,11 +86,13 @@ bool SHMController::SetMode(QString mode)
 
 bool SHMController::CloseConnection()
 {
-	if(!connected)
-		return true;
+	/*if(!connected)
+		return true;*/
 
 	shmki->Cmd = 2;
 	shmki->Mode = 0;
+	cur_frame_num = 0;
+	cur_str_num = 0;
 
 	return waitExeResult();
 }
@@ -142,7 +145,7 @@ PSHMKI SHMController::getSHMData(unsigned int size)
 			  size // число отображаемых байтов
 			);
 			if(!ret_data)
-				throw std::exception("Ошибка отображения проецируемого файла в адресное пространство.");
+				throw std::exception(GetLastErrorStdStr("Ошибка отображения проецируемого файла в адресное пространство.").c_str());
 
 			return ret_data;
 	}
@@ -169,7 +172,7 @@ bool SHMController::openSHM(const unsigned int size, QString obj_name)
                    obj_name.toStdWString().c_str());// name of mapping object
 
 		if(!hMapFile)
-			throw std::exception("Ошибка открытия проецируемого файла");
+			throw std::exception(GetLastErrorStdStr("Ошибка открытия проецируемого файла.").c_str());
 
 		shmki = getSHMData(size);
 	
@@ -186,61 +189,53 @@ bool SHMController::openSHM(const unsigned int size, QString obj_name)
 	return false;
 }
 
-bool SHMController::readNextReadyStrs(QFile* file)
+bool SHMController::readNextReadyStrs(QFile* file, QString& msg)
 {
 	try
 	{
+		int const max_strs = 256;
 		if(!file || !file->isOpen())
 			std::exception("Ошибка записи принятых строк в файл : файл не открыт или нулевой указатель");
 
-		BYTE ready_str_ind = shmki->IndStrRd;
-		BYTE ready_str_count = shmki->IndStrWr - ready_str_ind;
+		SHMKI shmki_obj = *shmki;
+		BYTE ready_str_ind = shmki_obj.IndStrRd;
+		shmki->IndStrRd =  shmki_obj.IndStrWr;//смещаем начало
+		int str_count = shmki_obj.CntString;
 		std::vector<BYTE> ret_data;
 
-		if(!ready_str_count)
-			throw std::exception("Нет готовых строк данных");
-			
-		if(shmki->CntString > 255)
-			throw std::exception("Количество готовых строк превысило 256. Произошла потеря строк данных.");
+		if(!str_count)
+			msg += "Нет готовых строк данных";
 
-		{//Проверка номера кадра
-			int frame_num = shmki->String[ready_str_ind].NumKadr;
-			if(frame_num != cur_frame_num)
-				throw std::exception(QString("Неправильный номер кадра: текущий %1, ожидается %2").arg(frame_num).arg(cur_frame_num).toLocal8Bit().data());
-		}
+		if(str_count > (max_strs - 1))
+			throw std::exception("Количество готовых строк превысило 255. Произошла потеря строк данных.");
 
+		int frame_num = shmki_obj.String[ready_str_ind].NumKadr;//Проверка номера кадра
+		if(frame_num != cur_frame_num)
+			throw std::exception(QString("Неправильный номер кадра: текущий %1, ожидается %2").arg(frame_num).arg(cur_frame_num).toLocal8Bit().data());
+		
 		{//Проверка номера строки
-			int start_str_num = shmki->String[ready_str_ind].NumStr;
+			int start_str_num = shmki_obj.String[ready_str_ind].NumStr;
 			if(start_str_num != (cur_str_num + 1))
 				throw std::exception(QString("Неправильный номер строки: текущий %1, ожидается %2").arg(start_str_num).arg(cur_str_num + 1).toLocal8Bit().data());
 		}
 
-		int end_read = (shmki->IndStrWr < ready_str_ind) ? 256 : shmki->IndStrWr;
-		bool new_circle = (shmki->IndStrWr < ready_str_ind);
 		int i = ready_str_ind;
-		while((i < end_read || new_circle))
+		for(int i = 0; i < str_count; ++i)
 		{
-			STRINFO str_info = shmki->String[i];
 			
-			std::copy(str_info.Data, str_info.Data + row_size, tmp_buf.begin()); 
-			file->write(tmp_buf.data());
-			
-			++i;
-
-			if(new_circle && (i == end_read))
-			{
+			if(i == max_strs)
 				i = 0;
-				end_read = shmki->IndStrWr;
-				new_circle = false;
-			}
+
+			STRINFO str_info = shmki_obj.String[i];
+			if(str_info.NumKadr > frame_num)
+				break;
+
+			std::copy(str_info.Data, str_info.Data + row_size, tmp_buf.begin()); 
+			file->write(tmp_buf);
 
 			++cur_str_num;
 			--shmki->CntString;
 		}
-		
-		
-		shmki->IndStrRd = shmki->IndStrWr;//смещаем начало
-
 		return true;
 	}
 	catch(std::exception& e)
@@ -283,4 +278,33 @@ bool SHMController::waitExeResult()
 		last_error = "Неизвестная ошибка";
 	}
 	return false;
+}
+
+
+std::string SHMController::GetLastErrorStdStr(std::string msg)
+{
+  DWORD error = GetLastError();
+  if (error)
+  {
+    LPVOID lpMsgBuf;
+    DWORD bufLen = FormatMessage(
+        FORMAT_MESSAGE_ALLOCATE_BUFFER | 
+        FORMAT_MESSAGE_FROM_SYSTEM |
+        FORMAT_MESSAGE_IGNORE_INSERTS,
+        NULL,
+        error,
+        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        (LPTSTR) &lpMsgBuf,
+        0, NULL );
+    if (bufLen)
+    {
+      LPCSTR lpMsgStr = (LPCSTR)lpMsgBuf;
+      std::string result(lpMsgStr, lpMsgStr+bufLen);
+      
+      LocalFree(lpMsgBuf);
+
+      return msg + result;
+    }
+  }
+  return std::string();
 }

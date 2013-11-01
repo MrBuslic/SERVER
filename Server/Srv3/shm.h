@@ -42,10 +42,10 @@ public:
 	void newFrame();//инкремент текущего номера кадра и обнуление текущей строки кадра
 	int getCurFrameNum();//Выдача текущего кадр
 	int getCurStrNum();//Выдача текущего строка кадра
-	bool readNextReadyStrs(QFile* file);//Запись готовых строк кадра в файл
+	bool readNextReadyStrs(QFile* file, QString& msg);//Запись готовых строк кадра в файл
 	QString getLastError();
 private:
-	QVector<char> tmp_buf;
+	QByteArray tmp_buf;
 	bool waitExeResult();
 	QString last_error;
 	QString shm_name;
@@ -59,6 +59,7 @@ private:
 	bool openSHM(const unsigned int size, QString obj_name);//Открытие проецируемого файла
 	PSHMKI getSHMData(unsigned int size);//Проебразование проецируемого файла
 	void clearPointers();//Очистка данных
+	std::string GetLastErrorStdStr(std::string msg);
 };
 
 #endif

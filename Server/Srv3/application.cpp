@@ -25,6 +25,7 @@ MApplication::MApplication(QObject *parent)
 	}
 	
 	connect(&kpik_controller, SIGNAL(finishReceiveFrames(QStringList)), this, SIGNAL(finishReceiveFrames(QStringList)));
+	connect(&kpik_controller, SIGNAL(error(QString)), this, SIGNAL(toProtocols(QString)));
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
 

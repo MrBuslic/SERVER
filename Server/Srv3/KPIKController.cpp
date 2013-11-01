@@ -5,6 +5,7 @@
 #include <iterator>
 #include <qdir.h>
 
+
 KPIKController::KPIKController() 
 	: frame_max_wait_time(4000), frame_name("frame")
 {
@@ -72,11 +73,13 @@ void KPIKController::run()
 {
 	QStringList f_files;
 	QFile* file = NULL;
+	QTime receive_counter;//таймер ожидания
+	int receive_frames = 0;
 	try
 	{
 		clearOldFrames();//Чистим директорию со старыми кадрами
 
-		QTime frame_counter, receive_counter;//таймер ожидания кадра, таймер ожидания строк
+		QTime frame_counter;//, receive_counter;//таймер ожидания кадра, таймер ожидания строк
 		
 		working = true;
 		last_err.clear();
@@ -89,25 +92,34 @@ void KPIKController::run()
 		{
 			DWORD res = MsgWaitForMultipleObjects(2, hEvents, FALSE, INFINITE, QS_ALLEVENTS);
 			
-			Sleep(1);
 			QCoreApplication::processEvents();
-			/*if(receive_counter.elapsed() >= max_receive_wait)//ВРЕМЕННО УБРАЛ!
-				throw std::exception("Превышен интервал ожидания");*/
-			
+			if(receive_counter.elapsed() >= max_receive_wait)
+				throw std::exception("Превышен интервал ожидания");
+			if(res == WAIT_OBJECT_0 + 1)//ожидание события готовности строк
+			{
+				ResetEvent(new_str_event);
+				if(receive_frames)
+				{
+					QString msg = "";
+					bool tmp_res = shm_controller.readNextReadyStrs(file, msg);
+					if(!msg.isEmpty())
+						emit error(msg);
+					if(!tmp_res)
+						throw std::exception(shm_controller.getLastError().toLocal8Bit().data());
+				}
+			}
 			if(res ==  WAIT_OBJECT_0 + 0)//ожидание события начала нового кадра
 			{
 				ResetEvent(new_frame_event);
+				frame_counter.restart();
 				if(file && file->isOpen())//Сохраняем предыдущий кадр
 				{
 					file->close();
 					delete file;
 					file = NULL;
 				}
-				if(max_frames <= shm_controller.getCurFrameNum())
-				{
-					CloseConnection();
+				if(++receive_frames > max_frames)
 					break;
-				}
 
 				if(frame_counter.elapsed() >= frame_max_wait_time)
 					throw std::exception("Превышен интервал ожидания кадра");
@@ -117,50 +129,49 @@ void KPIKController::run()
 
 				//имя файла для следующего кадра
 				fname = QString("%1%2.bin").arg(frame_name).arg(shm_controller.getCurFrameNum());
-				QString full_path = QString("%1/%2/%3%4").arg(QCoreApplication::applicationDirPath()).arg(in_path).arg(frame_name);
+				QString full_path = QString("%1/%2/%3").arg(QCoreApplication::applicationDirPath()).arg(in_path).arg(fname);
 				file = new QFile(full_path);
 				file->open(QIODevice::WriteOnly);
 				f_files.push_back(QDir::toNativeSeparators(QString("\\\\%1\\%2\\%3").arg(net_path).arg(in_path).arg(fname)));
 				shm_controller.newFrame();
-
-				frame_counter.restart();
-			}
-			if(res == WAIT_OBJECT_0 + 1)//ожидание события готовности строк
-			{
-				ResetEvent(new_str_event);
-				std::vector<BYTE> receive_data;
-				if(!shm_controller.readNextReadyStrs(file))
-					throw std::exception(shm_controller.getLastError().toLocal8Bit().data());
+				emit error(QString("Начало приема кадра №%1").arg(receive_frames));
 			}
 		}
+		emit error(QString("НОРМА Принято %1 достоверных кадров").arg(receive_frames ?  receive_frames - 1 : 0));
+		emit finishReceiveFrames(f_files);
+		int real_receive_time = receive_counter.elapsed();
+		CloseConnection();
+		return;
 	}
 	catch(std::exception& e)
 	{
 		last_err = e.what();
+		emit error(last_err);
 	}
 	catch (...)
 	{
 		last_err = "Неизвестная ошибка";
+		emit error(last_err);
 	}
-
+	CloseConnection();
 	if(file && file->isOpen())//Сохраняем то что собрали для текущего, если пришел сигнал завершения приема или прием прерван в следствии ошибки
 	{
 		file->close();
 		delete file;
 		file = NULL;
 	}
-
-	emit finishReceiveFrames(f_files);
+	emit error(QString("НЕ НОРМА Принято %1 достоверных кадров").arg(receive_frames ?  receive_frames - 1 : 0));
 }
 
 void KPIKController::clearOldFrames()
 {
-	QDir dir(in_path);
+	QString tmp_str = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(in_path);
+	QDir dir(tmp_str);
 	if(!dir.exists())
-		dir.mkpath(in_path);
+		dir.mkpath(tmp_str);
 	else
 	{
-		QFileInfoList list = dir.entryInfoList(QStringList() << "*.frame", QDir::NoDotAndDotDot | QDir::Files, QDir::DirsFirst);
+		QFileInfoList list = dir.entryInfoList(QStringList() << "*.bin", QDir::NoDotAndDotDot | QDir::Files, QDir::DirsFirst);
 		foreach(QFileInfo fi, list)
 			dir.remove(fi.fileName());
 	}
@@ -190,3 +201,4 @@ QString KPIKController::getLastError()
 {
 	return last_err;
 }
+

@@ -254,7 +254,16 @@ public:
 	{
 		return process_frame_inf;
 	}
+	QStringList getReceiveFilesNames()
+	{
+		return receive_files_names;
+	}
+	void setReceiveFilesNames(QStringList fnames)
+	{
+		receive_files_names = fnames;
+	}
 private:
+	QStringList receive_files_names;
 	ProcessFrameInf process_frame_inf;
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
