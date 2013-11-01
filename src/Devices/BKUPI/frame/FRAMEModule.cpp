@@ -246,7 +246,6 @@ void FrameDataIncluder::includeKVIT(BYTE* frame_data, int kvit_num, int line_num
 void FrameDataIncluder::includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count)
 {
 	int bytes_in_str = params[1] + PSP_SIZE;
-	//insertInf(&frames, CBK, cbk_count, mode, 2, 1, 10);
 	int i = 0;
 	if((mode == "ПИ8") || (mode == "ПИ8_БРТК"))
 	{
@@ -259,7 +258,11 @@ void FrameDataIncluder::includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count)
 			int ind = (j * (bytes_in_str)) + start;
 
 			for(int k = ind, end_k = ind + 64; k < end_k; ++k)
-					frame_data[k] = CBK[i++];
+			{
+				frame_data[k] = CBK[i];
+				if(++i >= cbk_count)
+					i = 0;
+			}
 		}
 	}
 }
