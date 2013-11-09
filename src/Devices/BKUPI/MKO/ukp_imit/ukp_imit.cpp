@@ -35,6 +35,11 @@ void UKP_Imitator::turn_on(int _bv)
 {
 	start_BV = _bv;
 	stop_BV = INT_MAX;
+	last_inf = UKP_FRAME::form_array(INF_SIZE);
+	last_tmci = UKP_FRAME::form_array(TMCI_SIZE);
+	last_mirpk = UKP_FRAME::form_array(MIRPK_SIZE);
+	last_tm = UKP_FRAME::form_array(TM_SIZE);
+	last_state = UKP_FRAME::form_array(STATE_SIZE);
 }
 
 void UKP_Imitator::turn_off(int _bv)

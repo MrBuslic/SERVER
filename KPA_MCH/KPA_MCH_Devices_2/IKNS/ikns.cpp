@@ -150,7 +150,6 @@ void Ikns::receive()
 		processReport(socket_stream);
 		incoming_message_size_ = 0;
 	}
-	KsusRack::receive();
 }
 
 void Ikns::processReport(QDataStream &socket_stream)
@@ -158,7 +157,10 @@ void Ikns::processReport(QDataStream &socket_stream)
 	socket_stream >> report_kop_;
 	
 	if((report_kop_ >= 0x00) && (report_kop_ <= 0x02))
+	{
 		processReply(socket_stream); // Обработка донесения ИКНС
+		KsusRack::receive();
+	}
 	else
 		processIknsReport(socket_stream); // Обработка доклада ИКНС
 }

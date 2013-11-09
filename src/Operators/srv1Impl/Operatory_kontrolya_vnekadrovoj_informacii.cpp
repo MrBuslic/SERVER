@@ -2252,7 +2252,15 @@ int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList N
 	QVariantList arrData;
 	mon->getMArray_MKO(arrData, arrID, rawSeconds);
 
-	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
+	QVariantList NOM_ZNACH_inc;
+	for (auto it = NOM1_ZNACH1.begin(); it != NOM1_ZNACH1.end(); ++it)
+	{
+		QVariantList tmp = it->toList();
+		tmp[0].setValue(tmp.at(0).toInt() + 1);
+		NOM_ZNACH_inc.push_back(tmp);
+	}
+
+	return KONTROL_MASSIVA(NOM_ZNACH_inc, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)

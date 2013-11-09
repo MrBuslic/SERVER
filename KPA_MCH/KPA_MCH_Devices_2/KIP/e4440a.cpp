@@ -9,6 +9,8 @@ E4440A::E4440A(const QString &ip, quint16 port, QObject *parent) :
 	KsusRack("E4440A", ip, port, parent)
 {
 	message_ready_ = CreateEvent(NULL, TRUE, FALSE, NULL);
+	sa_map_.insert("МТ", 1);
+	sa_map_.insert("АТ", 2);
 }
 
 E4440A::~E4440A()

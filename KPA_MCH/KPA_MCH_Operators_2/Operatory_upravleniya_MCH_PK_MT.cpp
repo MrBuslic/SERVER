@@ -14,7 +14,7 @@ int MApplication::OTKLYUCHIT_PK_MT_impl()
 	return res;
 }
 
-int MApplication::NACHALO_RABOTY_PK_MT_impl()
+int MApplication::NACHAT_RABOTU_PK_MT_impl()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -26,7 +26,7 @@ int MApplication::NACHALO_RABOTY_PK_MT_impl()
 	return res;
 }
 
-int MApplication::ZAVERSHENIE_RABOTY_PK_MT_impl()
+int MApplication::ZAVERSHIT_RABOTU_PK_MT_impl()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;

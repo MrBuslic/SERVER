@@ -14,7 +14,7 @@ int MApplication::OTKLYUCHIT_IKNS_impl()
 	return res;
 }
 
-int MApplication::NACHALO_RABOTY_IKNS_impl()
+int MApplication::NACHAT_RABOTU_IKNS_impl()
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -26,7 +26,7 @@ int MApplication::NACHALO_RABOTY_IKNS_impl()
 	return res;
 }
 
-int MApplication::ZAVERSHENIE_RABOTY_IKNS_impl()
+int MApplication::ZAVERSHIT_RABOTU_IKNS_impl()
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -79,11 +79,6 @@ int MApplication::ZAVERSHIT_SEANS_IKNS_impl()
 	return res;
 }
 
-int MApplication::ZAPUSTIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA)
-{
-	return NOT_IMPLEMENTED;
-}
-
 int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 {
 	if(checkKsusRackConnection(ikns_))
@@ -100,18 +95,24 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 	int res = ikns_.getReport();
 	if(!res)
 	{
-		while(ikns_.get_ikns_state() == 01 && time) // Выполнение сценария
+		while(ikns_.get_ikns_state() == 01 && (time > 0)) // Выполнение проверки
 		{
 			if(time == VREMYA_OZHIDANIYA)
-				toProtocol("Идет выполнение сценария...");
-			Sleep(1000);
-			time--;
+				toProtocol("Идет выполнение проверки...");
+			Sleep(5000);
+			time -= 5;
 			ikns_.sendCommand("Проверить связь");
 			res = ikns_.getReport();
 			if(res)
 				return res;
 		}
 		
+		if(time <= 0)
+		{
+			toProtocol("Превышено время ожидания завершения сценария");		
+			return DRIVER_ERROR;
+		}
+
 		switch(ikns_.get_ikns_state())
 		{
 		case 02: toProtocol("Сценарий проверки завершен успешно");
@@ -127,6 +128,52 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 	}
 	else
 		return res;
+}
+
+int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZHIDANIYA)
+{
+	if(checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if(NOMER_SCENARIYA < 0 || NOMER_SCENARIYA > 255)
+	{
+		toProtocol("Недопустимое значение аргумента НОМЕР_СЦЕНАРИЯ");
+		return ARGUMENT_ERROR;
+	}
+	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 1200)
+	{
+		toProtocol("Недопустимое значение аргумента ВРЕМЯ_ОЖИДАНИЯ");
+		return ARGUMENT_ERROR;
+	}
+
+	int res = NACHAT_RABOTU_IKNS();
+	if(res)
+		return res;
+
+	toProtocol("Сценарий проверки загружен");
+	res = ZAGRUZIT_SCENARIJ_IKNS(NOMER_SCENARIYA);
+	if(res)
+		return res;
+	else
+		toProtocol("Сценарий проверки загружен");
+
+	res = NACHAT_SEANS_IKNS();
+	if(res)
+		return res;
+	else
+		toProtocol("Проверка запущена");
+
+	int scenario_result = KONTROL_VYP_SCENARIYA_IKNS(VREMYA_OZHIDANIYA);
+
+	res = ZAVERSHIT_SEANS_IKNS();
+	if(res)
+		return res;
+
+	res = ZAVERSHIT_RABOTU_IKNS();
+	if(res)
+		return res;
+
+	return scenario_result;
 }
 
 int MApplication::PEREDAT_MASSIV_MDI_impl(QVariantList SD1)
@@ -151,12 +198,5 @@ int MApplication::KONTROL_BALOI_ZAVERSHEN_impl(QString REZULTAT)
 
 int MApplication::PEREDAT_MASSIV_KPI_impl(QVariantList SD1)
 {
-	if(checkKsusRackConnection(ikns_))
-		return LOGIC_ERROR;
-
-	int res;
-	ikns_.sendCommand("Проверить связь");
-	res = ikns_.getReport();
-	showKsusRackMessages(ikns_);
-	return res;
+	return NOT_IMPLEMENTED;
 }

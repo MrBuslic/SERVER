@@ -5,12 +5,13 @@
 #ifndef KSUSRACK_H_
 #define KSUSRACK_H_
 
+
 #include <QByteArray>
 #include <QDataStream>
 #include <QStringList>
 #include <QTcpSocket>
 #include <windows.h>
-
+#include <boost/assign/list_of.hpp>
 
 
 class KsusRack : public QTcpSocket

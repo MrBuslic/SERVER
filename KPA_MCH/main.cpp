@@ -17,9 +17,9 @@ class ComService : public QtService<QApplication>
 {
 public:
 ComService(int argc, char **argv)
-: QtService<QApplication>(argc, argv, "KPA_MCH")
+: QtService<QApplication>(argc, argv, "KPA_MCH2")
 {
-	setServiceDescription("KPA-MCH server");
+	setServiceDescription("KPA-MCH server 2");
 	setServiceFlags(NeedsStopOnShutdown);
 }
 

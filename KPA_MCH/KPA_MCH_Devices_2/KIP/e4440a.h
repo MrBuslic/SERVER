@@ -20,12 +20,14 @@ public:
 	int sendCommand(const QString &command, bool wait_for_reply = true, int max_waiting_time = 3000);
 	const QString& get_message() const { return received_message_; };
 	const int get_freq_output(int freq_input) const;
+	const QMap<QString, quint16> get_sa_map() { return sa_map_; }
 
 private:
 	QString received_message_;
 	HANDLE message_ready_;
 	QByteArray makeQuery(const QString &command);
 	bool checkAnswer(const QString &answer);
+	QMap<QString, quint16> sa_map_;
 
 private slots:
 	virtual void receive();
