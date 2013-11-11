@@ -227,6 +227,7 @@ public:
 	*	\return Частота выдачи данных через ОЛС
 	*/
 	float get_ols_freq();
+	void set_gen_state(ViUInt32* _mask, int _on);
 	/**
 	*	\brief Установка общей маски каналов
 	*	\param _mask - общая маска каналов

@@ -50,6 +50,8 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 {
 	bool res = true;
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
+	ViUInt32 form_mask[2] = {0xFFFFFFFC,0xFFFFFFFF};
+	ols()->set_gen_state(form_mask, 0);
 	ols()->set_channels(upi_group);
 	boost::shared_array<BYTE> arr(new BYTE[tick_count/8]);
 	int symbols = 0;
@@ -131,7 +133,7 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
 	ols()->set_channels(upi_group);
-
+	ols()->set_gen_state(form_mask, 1);
 	return res;
 }
 
