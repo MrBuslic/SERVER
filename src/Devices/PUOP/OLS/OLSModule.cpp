@@ -270,6 +270,14 @@ void OLSModuleDevice::kprd_init(float _freq)
 	throw_error(stat);
 
 }
+
+void OLSModuleDevice::set_gen_state(ViUInt32* _mask, int _on)
+{
+	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
+	int stat = unols_config_channel(handler, GENERATOR, _mask, both_mask, _on);//формирование ... после форм-я - тек сост
+	throw_error(stat);
+}
+
 void OLSModuleDevice::gsch_init()
 {
 	mode = GSCH;
@@ -297,7 +305,7 @@ void OLSModuleDevice::gsch_init()
 	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,0);//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,1);//формирование ... после форм-я - тек сост
 	throw_error(stat);
 
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};

@@ -56,15 +56,15 @@ bool FOIModule::kont_zapros(int n)
 eInterruptChan FOIModuleDevice::InterruptChans[] = {cbkint0, cbkint1, cbkint2,  cbkint3,  cbkint4,  cbkint5,  cbkint6,  cbkint7,
 										  cbkint8, cbkint9, cbkint10, cbkint11, cbkint12, cbkint13, cbkint14, cbkint15};
 
-FOIModule::FOIModule() : default_duration(4.5f)
+FOIModule::FOIModule() : default_duration(4.5e-6f)
 {
 	RenewDevices();
 	uImpulse.push_back(3.5);
 	uImpulse.push_back(4);
 	uImpulse.push_back(5);
 
-	tImpulse.push_back(4);
-	tImpulse.push_back(6);
+	tImpulse.push_back(4.0e-6f);
+	tImpulse.push_back(6.0e-6f);
 }
 
 void FOIModule::RenewDevices()

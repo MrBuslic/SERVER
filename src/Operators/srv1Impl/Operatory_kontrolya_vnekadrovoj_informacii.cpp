@@ -1,4 +1,4 @@
-#include "application.h"
+﻿#include "application.h"
 #include "OmnibusASN.h"
 
 #pragma warning (push, 0)
@@ -2388,5 +2388,4 @@ int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH
 
 	return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "КОРРЕКЦИИ") ? SUCCESS : LOGIC_ERROR;
 }
-
 
