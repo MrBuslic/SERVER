@@ -154,8 +154,6 @@ private:
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	bool under_control;
-	bool auto_bus;
-	QMap<int, int> mko_addresses;
 	int restr_counter;
 public:
 	///Перечисление подадресов используемых для взаимодействия с ТТПО
@@ -179,10 +177,6 @@ public:
 	static const int BIGDATA_BLOCK_SIZE = BIGDATA_SUBADDR_COUNT * SUBADDR_DATA_SIZE;
 
 public:
-	void set_auto_bus(bool _auto_bus)
-	{
-		auto_bus = _auto_bus;
-	}
 	void stop_command_control()
 	{
 		++restr_counter;

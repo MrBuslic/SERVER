@@ -106,8 +106,6 @@ private:
 	commonLib::MonAppl* monitor; //todo возможно перенести monitor в device??
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
-	bool auto_bus;
-	QMap<int, int> mko_addresses;
 	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0);
 	friend struct Loki::CreateUsingNew<OMNIBUSModuleBU>;
 	int type_ks;
@@ -136,14 +134,10 @@ public slots:
 public:
 	int getLine(int adr)
 	{
-		return auto_bus ? mko_addresses[adr] : cur_dev->getSelectedChannel();
+		return cur_dev->auto_bus ? cur_dev->mko_addresses[adr] : cur_dev->getSelectedChannel();
 	}
 	void send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
 	void send_command(BU_CODES code);
-	void set_auto_bus(bool _auto_bus)
-	{
-		auto_bus = _auto_bus;
-	}
 	/**
 	*	\brief Возвращает текстовое имя модуля для его идентификации
 	*	\return Имя модуля

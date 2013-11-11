@@ -302,7 +302,7 @@ int MApplication::MKPA_KSH_impl(int NOM)//+
 		CBKModule& cbk_handler = getModuleReference<CBKModule>();
 		if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) != 0xFE) )
 		{
-			if (!ask_user("ЦБК включен. Продолжить переключение режима?"))
+			if (!ask_user("ЦБК включен. Продолжить переключение режима?", 0))
 				return LOGIC_ERROR;
 		}
 
@@ -358,7 +358,7 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 			if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) == 0xFE) )
 			{
 				//toProtocol(QString("%1 %2").arg(mds_handler->GetTelemetry(0xFF)).arg(mds_handler->GetTelemetry(0xFE)));
-				if (!ask_user("ЦБК выключен. Продолжить переключение режима?"))
+				if (!ask_user("ЦБК выключен. Продолжить переключение режима?", 0))
 					return LOGIC_ERROR;
 			}
 

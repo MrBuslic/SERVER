@@ -78,6 +78,13 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 int MApplication::VYDAT_KU_impl(QString KOMANDA)
 {
 	int res = LOGIC_ERROR;
+	res = VKO_ZAP_impl(KOMANDA, "сейчас");
+	return res;
+}
+
+int MApplication::VYDAT_KU_VCH_impl(QString KOMANDA)
+{
+	int res = LOGIC_ERROR;
 	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(KOMANDA.toStdString());
 	if (kpi_itr == kpi_commands.end())
 		throw std::exception("Неизвестная команда");
@@ -99,16 +106,27 @@ int MApplication::VYDAT_KU_impl(QString KOMANDA)
 	return res;
 }
 
-int MApplication::VYDAT_KU_VCH_impl(QString KOMANDA)
-{
-	int res = LOGIC_ERROR;
-	res = VKO_ZAP_impl(KOMANDA, "сейчас");
-	return res;
-}
-
 int MApplication::VYDAT_MASSIV_KU_VCH_impl(QVariantList KOMANDA1_BV1)
 {
-	return SUCCESS;
+	int res = LOGIC_ERROR;
+
+	QVariantList tmp_words;
+	for (int i = 0; i< (KOMANDA1_BV1.count()); ++i)
+	{
+		tmp_words << (form_vk(KOMANDA1_BV1[i].toList()[0].toString(), KOMANDA1_BV1[i].toList()[1].toString()) + (PREFIX_VKO_ZAP << 30));
+	}
+
+	emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+										<<0/*ВЧ*/
+										<<1/*контроль донесения*/
+										<<4/*КПИ2*/
+										<<(KOMANDA1_BV1.count())/*число слов*/
+										<<0/*признак РКН*/
+										<<0/*признак модификации*/
+										<<QVariant(tmp_words/*информация*/)
+												, res);
+	return res;
+
 }
 
 int MApplication::UST_BV_impl(QString BV)
