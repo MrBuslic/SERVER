@@ -62,7 +62,7 @@ BaseVerifyer::VERDATA TTPO_Codes::msgs = boost::assign::map_list_of
 	(ERR_CBK_RECONF,	QTextCodec::codecForName("UTF-8")->toUnicode("Ошибка ЦБК - нет машин для втягивания"));
 
 OMNIBUSModule::OMNIBUSModule()
-	: /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true), auto_bus(false), restr_counter(0)
+	: /*dataReceivedMutex(CreateEvent(0,true, false, NULL)),*/ tmp_cwd(-1), under_control(true), restr_counter(0)
 {
 	RenewDevices();
 	commands["ЗАПАБ"]		  = &OMNIBUSModuleDevice::WriteToAbonent;
@@ -73,34 +73,6 @@ OMNIBUSModule::OMNIBUSModule()
 	tpo_commands["АБЗАПАБ"]	  = &OMNIBUSModule::WriteToAbonentAsAbonent;
 	tpo_commands["АБЧТАБ"]	  = &OMNIBUSModule::ReadFromAbonentAsAbonent;
 	tpo_commands["АБФ4"]	  = &OMNIBUSModule::F4CommandAsAbonent;
-
-	mko_addresses.insert(1, CHANNEL_2);
-	mko_addresses.insert(2, CHANNEL_2);
-	mko_addresses.insert(3, CHANNEL_2);
-	mko_addresses.insert(4, CHANNEL_2);
-	mko_addresses.insert(5, CHANNEL_2);
-	mko_addresses.insert(6, CHANNEL_2);
-	mko_addresses.insert(7, CHANNEL_2);
-	mko_addresses.insert(9, CHANNEL_2);
-
-	mko_addresses.insert(12, CHANNEL_2);
-	mko_addresses.insert(13, CHANNEL_2);
-	mko_addresses.insert(18, CHANNEL_2);
-	mko_addresses.insert(19, CHANNEL_2);
-	mko_addresses.insert(20, CHANNEL_2);
-	mko_addresses.insert(21, CHANNEL_2);
-
-	mko_addresses.insert(10, CHANNEL_1);
-	mko_addresses.insert(11, CHANNEL_1);
-	mko_addresses.insert(23, CHANNEL_1);
-	mko_addresses.insert(24, CHANNEL_1);
-
-	mko_addresses.insert(14, CHANNEL_1);
-	mko_addresses.insert(15, CHANNEL_1);
-	mko_addresses.insert(16, CHANNEL_1);
-	mko_addresses.insert(17, CHANNEL_1);
-	mko_addresses.insert(27, CHANNEL_1);
-	mko_addresses.insert(22, CHANNEL_1);
 
 	//todo Это все должно быть в настроечном файле
 	directives["PRERYV"]		= DIRECTIVE_PAIR(PRERYV,	   3000);
@@ -407,7 +379,7 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 	else
 	{
 		OMNI_COMMAND::const_iterator cmd = commands.find(IMYA);
-		CHANNELS chan = (**this)->getSelectedChannel();
+		CHANNELS chan = (**this)->auto_bus ? CHANNELS((**this)->mko_addresses[A]) : (**this)->getSelectedChannel();
 		if(cmd == commands.end())//если команда не найдена, то это скорее всего Ф4
 		{
 			F4_COMMAND f4_code;
@@ -632,7 +604,7 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 	tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
 	res[0] = directives["SEND_MKO"].first;
 	res[1] = tmp_cwd;
-	res[2] = (auto_bus ? mko_addresses[adr] : (**this)->getTargetChannel() ) | ((**this)->reserve_chan << 1);
+	res[2] = ((**this)->auto_bus ? (**this)->mko_addresses[adr] : (**this)->getTargetChannel() ) | ((**this)->reserve_chan << 1);
 
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
 		boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
@@ -643,7 +615,7 @@ int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned s
 {
 	res[0] = cmd | (param   << 8);
 	res[1] = static_cast<unsigned short>(adr | (sub_adr << 5) | 
-		((auto_bus ? mko_addresses[adr] : (**this)->getTargetChannel() ) << 10) | ((**this)->reserve_chan << 11));
+		(((**this)->auto_bus ? (**this)->mko_addresses[adr] : (**this)->getTargetChannel() ) << 10) | ((**this)->reserve_chan << 11));
 	res[2] = 0;
 	res[3] = 0;
 	res[4] = 0;

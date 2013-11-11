@@ -100,6 +100,12 @@ public:
 	bool get_exchange_flag();
 	///Получение принятых данных
 	const QVariantList& Data_Received() const;
+
+	void set_auto_bus(bool _auto_bus)
+	{
+		auto_bus = _auto_bus;
+	}
+
 	/**
 	 * \brief Установка целевого канала.
 	 * \param chan - новый целевой канал МКО
@@ -243,6 +249,9 @@ private:
 	void setSourceChannel(CHANNELS _chan);
 
 private:
+	bool auto_bus;
+	QMap<int, int> mko_addresses;
+
 	///Признак достоверности обмена
 	bool exchange_flag;
 	///Признак  работы по резервной линии

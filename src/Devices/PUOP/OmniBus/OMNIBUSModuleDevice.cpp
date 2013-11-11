@@ -7,7 +7,7 @@
 
 SINGLETON_DEF(FOIModule);
 
-OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
+OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), auto_bus(false), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
 {
 	f4_commands["ИСХ"]			= REINIT;
 	f4_commands["БЛКПРД"]		= BLOCK_TRANSMITTER;
@@ -17,6 +17,35 @@ OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), OMNIBUS_I
 	f4_commands["ПРИНУПРИНТ"]	= TAKE_COMMAND;
 	f4_commands["НАЧСАМОКОНТР"]	= START_SELFTEST;
 	//f4_commands["ЗТД"]			= TAKE_COMMAND;
+
+	mko_addresses.insert(1, CHANNEL_2);
+	mko_addresses.insert(2, CHANNEL_2);
+	mko_addresses.insert(3, CHANNEL_2);
+	mko_addresses.insert(4, CHANNEL_2);
+	mko_addresses.insert(5, CHANNEL_2);
+	mko_addresses.insert(6, CHANNEL_2);
+	mko_addresses.insert(7, CHANNEL_2);
+	mko_addresses.insert(9, CHANNEL_2);
+
+	mko_addresses.insert(12, CHANNEL_2);
+	mko_addresses.insert(13, CHANNEL_2);
+	mko_addresses.insert(18, CHANNEL_2);
+	mko_addresses.insert(19, CHANNEL_2);
+	mko_addresses.insert(20, CHANNEL_2);
+	mko_addresses.insert(21, CHANNEL_2);
+
+	mko_addresses.insert(10, CHANNEL_1);
+	mko_addresses.insert(11, CHANNEL_1);
+	mko_addresses.insert(23, CHANNEL_1);
+	mko_addresses.insert(24, CHANNEL_1);
+
+	mko_addresses.insert(14, CHANNEL_1);
+	mko_addresses.insert(15, CHANNEL_1);
+	mko_addresses.insert(16, CHANNEL_1);
+	mko_addresses.insert(17, CHANNEL_1);
+	mko_addresses.insert(27, CHANNEL_1);
+	mko_addresses.insert(22, CHANNEL_1);
+
 
 	selected_chan = CHANNEL_2;
 }

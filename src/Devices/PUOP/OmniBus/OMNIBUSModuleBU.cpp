@@ -3,37 +3,9 @@
 #include "OMNIBUSModuleBU.h"
 #include "table.h"
 
-OMNIBUSModuleBU::OMNIBUSModuleBU(): auto_bus(false), monitor(NULL)
+OMNIBUSModuleBU::OMNIBUSModuleBU(): monitor(NULL)
 {
 	RenewDevices();
-	mko_addresses.insert(1, CHANNEL_2);
-	mko_addresses.insert(2, CHANNEL_2);
-	mko_addresses.insert(3, CHANNEL_2);
-	mko_addresses.insert(4, CHANNEL_2);
-	mko_addresses.insert(5, CHANNEL_2);
-	mko_addresses.insert(6, CHANNEL_2);
-	mko_addresses.insert(7, CHANNEL_2);
-	mko_addresses.insert(9, CHANNEL_2);
-
-	mko_addresses.insert(12, CHANNEL_2);
-	mko_addresses.insert(13, CHANNEL_2);
-	mko_addresses.insert(18, CHANNEL_2);
-	mko_addresses.insert(19, CHANNEL_2);
-	mko_addresses.insert(20, CHANNEL_2);
-	mko_addresses.insert(21, CHANNEL_2);
-
-	mko_addresses.insert(10, CHANNEL_1);
-	mko_addresses.insert(11, CHANNEL_1);
-	mko_addresses.insert(23, CHANNEL_1);
-	mko_addresses.insert(24, CHANNEL_1);
-
-	mko_addresses.insert(14, CHANNEL_1);
-	mko_addresses.insert(15, CHANNEL_1);
-	mko_addresses.insert(16, CHANNEL_1);
-	mko_addresses.insert(17, CHANNEL_1);
-	mko_addresses.insert(27, CHANNEL_1);
-	mko_addresses.insert(22, CHANNEL_1);
-
 
 	type_ks = BTI1553_ValPackCWD(1/*adr*/, 0, TYPE_IN, 1);
 	code_ks = BTI1553_ValPackCWD(1/*adr*/, 0, RESP_IN, 1);
