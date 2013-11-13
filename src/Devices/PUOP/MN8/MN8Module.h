@@ -139,6 +139,19 @@ public:
 	{
 		voltage_level = _level;
 	}
+	double get_u_minus()
+	{
+		return average_u_minus;
+	}
+	double get_u_plus()
+	{
+		return average_u_plus;
+	}
+
+	double get_t()
+	{
+		return last_t;
+	}
 public slots:
 	///Обработчик срабатывания таймера таймаута
 	void timer_timeout();
@@ -180,6 +193,9 @@ private:
 	QTimer timeout_timer;
 	///Список ошибок
 	QStringList err_list;
+	double average_u_minus;
+	double average_u_plus;
+	double last_t;
 };
 
 /**

@@ -282,6 +282,19 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 
 		mn_file.close();
 	}
+	else
+	{
+		last_t = minus_end - minus_begin;
+		average_u_minus = 0;
+		for (int i = minus_begin+2; i < minus_end - 1; ++i)
+			average_u_minus += received_data[i*frame_width + minus_chan.at(0)];
+		average_u_minus /= (minus_end - 1 - (minus_begin+2));
+
+		average_u_plus = 0;
+		for (int i = plus_begin+2; i < plus_end - 1; ++i)
+			average_u_plus += received_data[i*frame_width + plus_chan.at(0)];
+		average_u_plus /= (plus_end - 1 - (plus_begin+2));
+	}
 
 	SErrorLog::Instance().write("\n");
 	for (int j = 0; j< err_list.count(); j++)
