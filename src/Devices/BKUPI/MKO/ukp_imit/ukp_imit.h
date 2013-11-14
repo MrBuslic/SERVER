@@ -125,7 +125,7 @@ private:
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QVariant UTC);
-	void KSFound(int, QVariantList);
+	void KSFound(int, int, QVariantList);
 };
 
 #endif UKP_IMIT

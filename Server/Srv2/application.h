@@ -107,6 +107,9 @@ class MApplication : public QObject, public QAxBindable
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
+	Q_PROPERTY(double AI_U_MINUS READ getAI_U_minus)
+	Q_PROPERTY(double AI_U_PLUS READ getAI_U_plus)
+	Q_PROPERTY(double AI_t READ getAI_t)
 	Q_PROPERTY(int NORMA_NPK_MOSCH READ getNPK_power)
 	Q_PROPERTY(int NORMA_NPK_AI READ getNPK_ai)
 	Q_PROPERTY(QVariantList TOKI READ getStartCurrents)
@@ -177,6 +180,10 @@ public:
 	{
 		return startCurrents;
 	}
+
+	double getAI_U_minus();
+	double getAI_U_plus();
+	double getAI_t();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
 	 *

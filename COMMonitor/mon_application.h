@@ -53,7 +53,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
-	void KSFound(int KS, QVariantList data);
+	void KSFound(int KS, int chan, QVariantList data);
 	void OnboardTimeTick(int tickId, QVariant utcStamp);
 
 public slots:

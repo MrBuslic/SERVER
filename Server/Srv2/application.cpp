@@ -512,3 +512,15 @@ int MApplication::OTKL_BKUPI(QString SHINA)//+
 	return res;
 }
 
+double MApplication::getAI_U_minus()
+{
+	return (*getModuleReference<MN8Module>())->get_u_minus();
+}
+double MApplication::getAI_U_plus()
+{
+	return (*getModuleReference<MN8Module>())->get_u_plus();
+}
+double MApplication::getAI_t()
+{
+	return (*getModuleReference<MN8Module>())->get_t();
+}

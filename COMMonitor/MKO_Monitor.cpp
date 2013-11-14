@@ -186,7 +186,7 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 	{
 		awaited_map_mutex.lock();
 		if (awaited_msgs.contains(i->cwd))
-			emit KSFound(i->cwd, i->words);
+			emit KSFound(i->cwd, i->chan, i->words);
 		awaited_map_mutex.unlock();
 
 		if((!retrieved_flag) && (i->addr != 1))

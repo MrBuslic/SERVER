@@ -130,7 +130,7 @@ public:
 	///Канал МКО по-умолчанию
 	static const CHANNELS def_channel = CHANNEL_2;
 public slots:
-	void KSFound(int KS, QVariantList data);
+	void KSFound(int KS, int chan, QVariantList data);
 public:
 	int getLine(int adr)
 	{

@@ -21,8 +21,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 			this, SIGNAL(TpoDataError(QString)));
 		connect(&mko_monitor, SIGNAL(checkAliveSignal()),
 			this, SLOT(checkAlive()));
-		connect(&mko_monitor, SIGNAL(KSFound(int, QVariantList)),
-			this, SIGNAL(KSFound(int, QVariantList)));
+		connect(&mko_monitor, SIGNAL(KSFound(int, int, QVariantList)),
+			this, SIGNAL(KSFound(int, int, QVariantList)));
 
 		connect(&mko_monitor, SIGNAL(OnboardTimeTick(int, QVariant)),
 			this, SIGNAL(OnboardTimeTick(int, QVariant)));
