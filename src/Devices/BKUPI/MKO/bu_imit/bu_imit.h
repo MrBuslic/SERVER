@@ -18,7 +18,10 @@ enum IMIT_BU_STATES
 
 struct BU_Imit
 {
-	BU_Imit(int _type, int _adr, int _subaddr, QVariantList _data) : type(_type), adr(_adr), subaddr(_subaddr), data(_data) {}
+	BU_Imit(int _type, int _adr, int _subaddr, QVariantList _data) : type(_type), adr(_adr), subaddr(_subaddr)
+	{
+		data = _data;
+	}
 	int type;
 	int adr;
 	int subaddr;

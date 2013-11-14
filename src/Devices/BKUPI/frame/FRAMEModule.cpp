@@ -6,7 +6,7 @@
 #include <QTime>
 #pragma warning (pop)
 
-FRAMEModule::FRAMEModule() : data_includer()
+FRAMEModule::FRAMEModule() : data_includer(), running(false)
 {
 	AddDevice<FRAMEModuleDevice>("кадр", "0");
 	out_frame = BYTE_ARRAY(new BYTE[FRAMEModuleDevice::STRING_SIZE*FRAMEModuleDevice::STRING_COUNT]);
