@@ -41,13 +41,16 @@ void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int recei
 		send_word(IS.at(i), SK_IS);
 }
 
-void OMNIBUSModuleBU::KSFound(int KS, QVariantList data)
+void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
 {
-	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
-	if (itr != awaited_msgs.end())
+	if (chan == cur_dev->getSourceChannel())
 	{
-		itr->flag++;
-		itr->data << QVariant(data);
+		QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
+		if (itr != awaited_msgs.end())
+		{
+			itr->flag++;
+			itr->data << QVariant(data);
+		}
 	}
 }
 

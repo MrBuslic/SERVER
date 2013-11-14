@@ -237,19 +237,21 @@ void UKP_Imitator::BV_Slot(int bv, QVariant UTC)
 	}
 }
 
-void UKP_Imitator::KSFound(int _KS, QVariantList _data)
+void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data)
 {
-	if (_KS == time_KS)
-		time_KK = _data[0].toInt();
-	if (_KS == nav_KS)
-		nav_KK = _data[0].toInt();
-	if (_KS == orient_KS)
-		orient_KK = _data[0].toInt();
-	if (_KS == korrMCA_KS)
-		korrMCA_KK = _data[0].toInt();
-	if (_KS == mci_KS)
-		mci_KK = _data[0].toInt();
-	if (_KS == upr_KS)
-		upr_KK = _data[0].toInt();
-
+	if (chan == CHANNEL_1)
+	{
+		if (_KS == time_KS)
+			time_KK = _data[0].toInt();
+		if (_KS == nav_KS)
+			nav_KK = _data[0].toInt();
+		if (_KS == orient_KS)
+			orient_KK = _data[0].toInt();
+		if (_KS == korrMCA_KS)
+			korrMCA_KK = _data[0].toInt();
+		if (_KS == mci_KS)
+			mci_KK = _data[0].toInt();
+		if (_KS == upr_KS)
+			upr_KK = _data[0].toInt();
+	}
 }
