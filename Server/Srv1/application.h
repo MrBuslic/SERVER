@@ -860,7 +860,7 @@ public slots:
 	int VK_STIR_VCH(QString NOM_KOM);
 	int VK_STIR_VSE_VCH();
 
-	int KONTROL_MCHI(QString BV, QVariantList NOM_KT1_FAJL1);
+	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
 
