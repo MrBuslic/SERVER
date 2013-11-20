@@ -3,7 +3,8 @@
 
 int MApplication::VYDAT_KOMANDU_V_MBK07_impl(QString BLOK, QString KOMANDA, QString REZHIM)
 {
-	return SUCCESS;
+	bool res = mbk07_obj->send_command(BLOK, KOMANDA, REZHIM=="вкл");
+	return  res ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::USTANOVIT_RM_MBK07_VXOD_impl(QString ANTENNA)

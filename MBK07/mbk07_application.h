@@ -70,6 +70,7 @@ public slots:
 	bool set_brtk(bool _on);
 	bool reset_decoder();
 	bool set_lit(double n);
+	bool send_command(QString device_name, QString command_name, bool _on);
 
 	void error_Slot(QAbstractSocket::SocketError socketError);
 
