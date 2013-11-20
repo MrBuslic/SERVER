@@ -43,23 +43,27 @@ void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int recei
 
 void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
 {
-	if (chan == cur_dev->getSourceChannel())
-	{
-		QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
-		if (itr != awaited_msgs.end())
+	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
+	if (itr != awaited_msgs.end())
+		if (itr->chan == chan)
 		{
 			itr->flag++;
 			itr->data << QVariant(data);
+			//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
 		}
-	}
+		/*else
+			SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));*/
+		
 }
 
-void OMNIBUSModuleBU::set_awaited_ks(int KS)
+void OMNIBUSModuleBU::set_awaited_ks(int KS, int chan)
 {
+	if (chan == -1)
+		chan = cur_dev->getSourceChannel();
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if (itr == awaited_msgs.end())
 	{
-		awaited_msgs.insert(KS, AWAITED_MSG());
+		awaited_msgs.insert(KS, AWAITED_MSG(chan));
 		monitor->set_awaited_ks(KS);
 	}
 }
@@ -77,6 +81,17 @@ void OMNIBUSModuleBU::clear_awaited_ks(int KS)
 		awaited_msgs.remove(KS);
 		monitor->clear_awaited_ks(KS);
 	}
+}
+
+int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data)
+{
+	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
+	if (itr != awaited_msgs.end())
+	{
+		_data = itr->data[0].toList();
+		return itr->flag;
+	}
+	return 0;
 }
 
 void OMNIBUSModuleBU::send_command(BU_CODES code)
@@ -141,7 +156,11 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	abonent->send_data_async(CODE_OUT, 1, tmp_don);
 	abonent->send_data_async(DATA_OUT, 2, tmp_data);
 
-	clear_awaited_ks(0);//сброс всех
+	//clear_awaited_ks(0);//сброс всех
+	clear_awaited_ks(type_ks);
+	clear_awaited_ks(code_ks);
+	clear_awaited_ks(data_ks);
+
 
 	set_awaited_ks(type_ks);
 	set_awaited_ks(code_ks);

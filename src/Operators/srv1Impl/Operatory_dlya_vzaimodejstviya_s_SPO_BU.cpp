@@ -380,13 +380,26 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
+
+	int read_ks = BTI1553_ValPackCWD(ADR/*adr*/, 1, PADR, CHISLO_SLOV);
+	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));
+
 	res = send_command(tmp_KS, QList<unsigned int>()/*, CHISLO_SLOV*/);
 
-	//const QVariantList& IMYA_MASSIVA = (*omni_bu)->Data_Received();
-	//QString tmp_str = "Прочитаны данные:";
-	//for (int i = 0; i< CHISLO_SLOV; i++)
-	//	tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
-	//toProtocol(tmp_str);
+	QVariantList tmp_list;
+
+	int data_res = omni_bu.get_awaited_msg(read_ks, tmp_list);
+	if (data_res == 0)
+		LOG_AND_RETURN("Ожидаемое чтение не было зафиксировано", LOGIC_ERROR);
+
+	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
+
+	omni_bu.clear_awaited_ks(read_ks);
+
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< CHISLO_SLOV; i++)
+		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
 
 	return res;
 }

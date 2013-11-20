@@ -481,6 +481,7 @@ public slots:
 
 	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server
 
+	int VYDAT_KOMANDU_V_MBK07(QString BLOK, QString KOMANDA, QString REZHIM);
 	int USTANOVIT_RM_MBK07_PI8(int FM, int PSP);
 	int USTANOVIT_RM_MBK07_VTF();
 	int USTANOVIT_RM_MBK07_IM();
