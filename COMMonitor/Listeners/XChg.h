@@ -14,7 +14,7 @@ class XChgListener : public QObject, public MonitorListenerInterface
 public:
 	typedef std::vector<OMNI_msg> MSG_VECTOR;
 
-	XChgListener(int xchgid);
+	explicit XChgListener(int xchgid);
 	void setup(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);

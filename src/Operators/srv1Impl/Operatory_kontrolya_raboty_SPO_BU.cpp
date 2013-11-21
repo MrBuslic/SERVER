@@ -38,7 +38,7 @@ int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA,
 		LOG_AND_RETURN("Ошибка монитора МКО при установке НПК", ARGUMENT_ERROR);
 	}
 	
-	toLog(QString("Идентификатор операции контроля: %1").arg(ID));
+	toProtocol(QString("Идентификатор операции контроля: %1").arg(ID));
 	return SUCCESS;
 
 	//mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_NAVIG), rawSeconds);
@@ -55,13 +55,13 @@ int MApplication::SNYAT_NPK_MKO_impl(int ID)
 	mon->terminateMkoXChgWatch(ID, res, state);
 
 	XChgState xs_state = static_cast<XChgState>(state);
-	toLog(QString("Состояние обмена %1 на момент снятия контроля: %2")\
+	toProtocol(QString("Состояние обмена %1 на момент снятия контроля: %2")\
 		.arg(ID).arg(getStateDescr(xs_state)));
 
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::OPROS_NPK_MKO_impl(int ID)
+int MApplication::DA_NPK_MKO_impl(int ID)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
@@ -71,10 +71,26 @@ int MApplication::OPROS_NPK_MKO_impl(int ID)
 	mon->getXChgState(ID, state);
 
 	XChgState xs_state = static_cast<XChgState>(state);
-	toLog(QString("Состояние обмена %1: %2")\
+	toProtocol(QString("Состояние обмена %1: %2")\
 		.arg(ID).arg(getStateDescr(xs_state)));
 
 	return (xs_state == XS_Seen) ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::NET_NPK_MKO_impl(int ID)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	int state;
+
+	mon->getXChgState(ID, state);
+
+	XChgState xs_state = static_cast<XChgState>(state);
+	toProtocol(QString("Состояние обмена %1: %2")\
+		.arg(ID).arg(getStateDescr(xs_state)));
+
+	return ((xs_state == XS_NotSeen) || (xs_state == XS_None)) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)

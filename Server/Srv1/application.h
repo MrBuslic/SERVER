@@ -693,7 +693,8 @@ public slots:
 
 	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
 	int SNYAT_NPK_MKO(int ID);
-	int OPROS_NPK_MKO(int ID);
+	int DA_NPK_MKO(int ID);
+	int NET_NPK_MKO(int ID);
 
 /////////////////сервисные и технологические команды/////////////////
 
