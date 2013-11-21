@@ -239,6 +239,7 @@ void UKP_Imitator::BV_Slot(int bv, QVariant UTC)
 		}
 		bku_timer.stop();
 		bku_timer.start(200);
+		state_KK = ( (int)(state_KK/5) + 1) * 5;//выравнивание секундной метки
 	}
 }
 
