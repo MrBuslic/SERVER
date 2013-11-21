@@ -689,6 +689,12 @@ public slots:
 	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1);
 	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER);
 
+/////////////////мониторинг мко//////////////////////////////////////
+
+	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
+	int SNYAT_NPK_MKO(int ID);
+	int OPROS_NPK_MKO(int ID);
+
 /////////////////сервисные и технологические команды/////////////////
 
 	int VKLYUCHIT_NI();

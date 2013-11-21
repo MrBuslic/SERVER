@@ -87,11 +87,12 @@ public:
 	void add_client();
 	void remove_client();
 
-	int setupXChgMonitor(int _addr, int _saddr, 
+	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);
+	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
 
-	XChgListener::XChgState getXChgState(int id);
+	XChgMon::XChgState getXChgState(int id);
 
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
@@ -129,7 +130,7 @@ private:
 	void read_chan(CHANNELS chan);
 
 	std::map<int /*ИД операции мониторинга*/, XChgListener* /*монитор*/> activeXChgWatchers;
-	std::map<int /*ИД операции мониторинга*/, XChgListener::XChgState> completedXChgResults;
+	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
 
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
@@ -187,7 +188,7 @@ signals:
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
-	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
+	void onExchangeCompleted(XChgListener* listener);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);

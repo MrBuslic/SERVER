@@ -50,6 +50,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 			new BU_MkoData_Listener(&mkoArrayStates)
 		);
 
+	// TODO: hedger: use BlockingQueuedConnection? 
 	connect(pBU_TimeStamp_Listener.get(), SIGNAL(timeTick(int, QDateTime)),
 		this, SLOT(onTimeTick(int, QDateTime)), Qt::DirectConnection);
 	setupListener(pBU_TimeStamp_Listener.get(), true);
@@ -366,50 +367,72 @@ bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList
 	}
 }
 
-int Mko_Monitor::setupXChgMonitor(int _addr, int _saddr, 
+int Mko_Monitor::setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 	double _timeStart, double _timeEnd, double _waitTime, 
 	const QVariantList& _dataWords, bool _rxFlag)
 {
-	XChgListener* newListener = new XChgListener(this, allocXChgId());
-	newListener->setup(_addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
+	XChgListener* newListener = new XChgListener(allocXChgId());
+	newListener->setup(_line, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
 
 	activeXChgWatchers[newListener->getId()] = newListener;
-	connect(newListener, SIGNAL(Completed(XChgListener*, XChgListener::XChgState)),
-		this, SLOT(onExchangeCompleted(XChgListener*, XChgListener::XChgState)));
+	connect(newListener, SIGNAL(Completed(XChgListener*)),
+		this, SLOT(onExchangeCompleted(XChgListener*)));
 
 	setupListener(newListener, true);
 
 	return newListener->getId();
 }
 
-void Mko_Monitor::onExchangeCompleted( XChgListener* listener, XChgListener::XChgState outcome )
+bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState )
 {
+	auto xchgIt = activeXChgWatchers.find(xchId);
+	if (xchgIt == activeXChgWatchers.cend())
+	{
+		if (outState != nullptr)
+			*outState = XChgMon::XS_Invalid;
+		return false;
+	}
+
+	XChgListener* listener = xchgIt->second;
 	setupListener(listener, false);
 
-	activeXChgWatchers.erase(listener->getId());
-	completedXChgResults[listener->getId()] = outcome;
+	assert(completedXChgResults.find(xchId) == completedXChgResults.cend());
+
+	activeXChgWatchers.erase(xchId);
+	
+	if (outState != nullptr)
+		*outState = listener->getCurrentState();
+
+	completedXChgResults[xchId] = listener->getCurrentState();
 
 	QVariantList xchgResult;
 	xchgResult.append(QString("Завершен мониторинг обмена #%1. Результат: %2")\
-		.arg(listener->getId()).arg(outcome));
+		.arg(xchId).arg(listener->getCurrentState()));
 	for (auto it = listener->getMatchedMessages().begin(); 
 		it != listener->getMatchedMessages().end(); ++it)
 	{
-		QString tmpStr = QString("(%1 а %2 п/а) в %3, СД")\
-			.arg(it->addr).arg(it->saddr).arg(it->time_stamp.c_str());
+		QString tmpStr = QString("(%1/%2/%3), СД")\
+			.arg(it->time_stamp.c_str()).arg(it->addr).arg(it->saddr);
 		for (auto it2 = it->words.begin(); 
 			it2 != it->words.end(); ++it2)
 		{
-			tmpStr += QString(" %1").arg(it2->toUInt(), 0, 16);
+			tmpStr += QString(" %1").arg(it2->toUInt(), 4, 16, QChar('0'));
 		}
 
 		xchgResult.append(tmpStr);
 	}
 	toLogList(xchgResult);
 
-	disconnect(listener, SIGNAL(Completed(XChgListener*, XChgListener::XChgState)),
-		this, SLOT(onExchangeCompleted(XChgListener*, XChgListener::XChgState)));
+	disconnect(listener, SIGNAL(Completed(XChgListener*)),
+		this, SLOT(onExchangeCompleted(XChgListener*)));
 	listener->deleteLater();
+
+	return true;
+}
+
+void Mko_Monitor::onExchangeCompleted( XChgListener* listener )
+{
+	terminateMkoXChgWatch(listener->getId(), nullptr);
 }
 
 int Mko_Monitor::allocXChgId()
@@ -417,7 +440,7 @@ int Mko_Monitor::allocXChgId()
 	return latestXChgId++;
 }
 
-XChgListener::XChgState Mko_Monitor::getXChgState( int id )
+XChgMon::XChgState Mko_Monitor::getXChgState( int id )
 {
 	auto it = completedXChgResults.find(id);
 	if (it != completedXChgResults.end())
@@ -427,7 +450,7 @@ XChgListener::XChgState Mko_Monitor::getXChgState( int id )
 	if (it2 != activeXChgWatchers.end())
 		return it2->second->getCurrentState();
 
-	return XChgListener::XS_Invalid;
+	return XChgMon::XS_Invalid;
 }
 
 void Mko_Monitor::getOnboardTimeStamp( double* time )
@@ -551,4 +574,5 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 		return false;
 	}
 }
+
 

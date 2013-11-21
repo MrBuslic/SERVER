@@ -3,60 +3,59 @@
 
 #include "BaseListener.h"
 #include <vector>
+#include <tuple>
 
-class Mko_Monitor;
+#include "MonXChgStates.h"
 
 class XChgListener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
 
 public:
-	enum XChgState
-	{
-		XS_Invalid,	// неинициализированне состояние
-		XS_None, // листенер был создан, но не видел ни одного обмена
-		XS_NotSeen, // листенер не зафиксировал ни одного подходящего обмена
-		XS_Seen, // листенер зафиксировал наличие подходящего обмена
-		XS_Completed, // листенер завершил работу и ждёт смерти
-		XS_MAX
-	};
 	typedef std::vector<OMNI_msg> MSG_VECTOR;
 
-	XChgListener(Mko_Monitor* pParent, int xchgid);
-	void setup(int _addr, int _saddr, 
+	XChgListener(int xchgid);
+	void setup(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);
 
 	int getId() const { return id; };
-	XChgState getCurrentState() const { return currentState; };
+	XChgMon::XChgState getCurrentState() const { return currentState; };
 	const MSG_VECTOR& getMatchedMessages() const { return matchedMessages; };
 
 	void Commit(const OMNI_msg& mko_msg) override;
 
 signals:
-	void Completed(XChgListener* pThis, XChgState outcome);
+	void Completed(XChgListener* pThis);
+	void getTime(double* time);
 
 private:
-	typedef std::pair<unsigned char /*номер СД*/, unsigned short /*значение*/> WORD_MATCH_DATA;
+	typedef std::tuple<
+		unsigned char /*номер СД*/, 
+		unsigned short /*значение min*/,
+		unsigned short /*значение max*/,
+		unsigned short /*маска*/
+	> WORD_MATCH_DATA;
 	typedef std::list<WORD_MATCH_DATA> MESSAGE_MATCH_DATA;
 	typedef std::list<MESSAGE_MATCH_DATA> FILTER_DATA;
 
 	int id;
-	Mko_Monitor* parent;
 
+	int line;
 	int addr, saddr;
 	double timeStart, timeEnd, waitTime;
 	bool rxFlag;
-	FILTER_DATA filters;
+	FILTER_DATA messageFilters;
 	
 	bool obeyOnboardTimeLimit;
 	double localStartTime;
-	XChgState currentState;
+	XChgMon::XChgState currentState;
+	bool finished;
 
 	MSG_VECTOR matchedMessages;
 
 	double localTimestamp();
-	void reportResult(XChgState result);
+	void reportResult();
 	bool checkDataMatch(const QVariantList& src);
 };
 
