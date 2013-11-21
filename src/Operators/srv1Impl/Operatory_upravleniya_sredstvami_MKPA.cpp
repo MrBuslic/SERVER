@@ -171,6 +171,8 @@ int MApplication::SBROS_KOD_DEKOD_RM_MBK07_impl()
 int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
 {
 	bool res = false;
+	if (MOSHH == 90)
+		MOSHH = 86;
 	res = getModuleReference<KPRDModule>().set_kprd_power(MOSHH);
 
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
