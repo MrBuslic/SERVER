@@ -69,15 +69,18 @@ enum DON_CODES
 
 struct AWAITED_MSG
 {
-	AWAITED_MSG() : flag(0), data() {}
-	AWAITED_MSG(const AWAITED_MSG& _other) : flag(_other.flag), data(_other.data) {}
+	AWAITED_MSG() : flag(0), chan(-1), data() {}
+	AWAITED_MSG(int _chan) : flag(0), chan(_chan), data() {}
+	AWAITED_MSG(const AWAITED_MSG& _other) : flag(_other.flag), data(_other.data), chan(_other.chan) {}
 	AWAITED_MSG& operator =(const AWAITED_MSG& _other)
 	{
 		flag = _other.flag;
 		data = _other.data;
+		chan = _other.chan;
 		return *this;
 	}
 	int flag;
+	int chan;
 	QVariantList data;
 };
 
@@ -113,8 +116,6 @@ private:
 	int data_ks;
 	QMap<int, AWAITED_MSG> awaited_msgs;
 	static const int wait_time = 4000;
-	void set_awaited_ks(int KS);
-	void clear_awaited_ks(int KS);
 	OMNIBUSModuleDevice* cur_dev;
 public:
 	///Перечисление подадресов используемых для взаимодействия с СПО БУ
@@ -129,6 +130,9 @@ public:
 	};
 	///Канал МКО по-умолчанию
 	static const CHANNELS def_channel = CHANNEL_2;
+	void set_awaited_ks(int KS, int chan = -1);
+	void clear_awaited_ks(int KS);
+	int get_awaited_msg(int KS, QVariantList& _data);
 public slots:
 	void KSFound(int KS, int chan, QVariantList data);
 public:

@@ -481,6 +481,7 @@ public slots:
 
 	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server
 
+	int VYDAT_KOMANDU_V_MBK07(QString BLOK, QString KOMANDA, QString REZHIM);
 	int USTANOVIT_RM_MBK07_PI8(int FM, int PSP);
 	int USTANOVIT_RM_MBK07_VTF();
 	int USTANOVIT_RM_MBK07_IM();
@@ -860,7 +861,7 @@ public slots:
 	int VK_STIR_VCH(QString NOM_KOM);
 	int VK_STIR_VSE_VCH();
 
-	int KONTROL_MCHI(QString BV, QVariantList NOM_KT1_FAJL1);
+	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
 

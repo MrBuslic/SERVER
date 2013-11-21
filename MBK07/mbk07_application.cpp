@@ -345,6 +345,66 @@ bool MBK07Appl::turn_off()
 }
 
 
+bool MBK07Appl::send_command(QString device_name, QString command_name, bool _on)
+{
+try
+	{
+		int command_code = 0;
+		int command_data = 0;
+		if (command_name == "СБРОС")
+		{
+			if (device_name == "П20")
+				command_code = P20_RESET;
+			else
+				command_code = P21_RESET;
+
+			CmdToSockbuf(command_code, 2);		// запись в sockbuf (с вычислением длины и КС) команды 
+												// команда без параметров, поэтому длина команды = 2 байта (ИД команды)
+			SendPacket (2, 3000);
+		}
+		else
+		{
+			if (_on)
+				command_data = 0xAA;
+			else
+				command_data = 0x55;
+
+			if (device_name == "П12")
+			{
+				if (command_name == "МФК")
+					command_code = P12_MFK;
+				if (command_name == "ОКЛ_АРУ_ПСП")
+					command_code = P12_PSPOFF;
+				if (command_name == "ПИТАНИЕ")
+					command_code = P12_POWER;
+			}
+			else
+			{
+				if (command_name == "МУ")
+					command_code = P20_MU;
+				if (command_name == "ВНУТР_СИНХР")
+					command_code = P20_INTSYNC;
+				if (command_name == "ПИТАНИЕ")
+					command_code = P20_POWER;
+				if (device_name == "П21")
+					command_code++;
+			}
+
+			sockbuf[4] = command_data; // параметр: "0xAA-вкл, 0x55-выкл"
+			CmdToSockbuf(command_code, 3);	
+			SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
+
+		}
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what());
+		return false;
+	}
+	return true;
+}
+
+
 bool MBK07Appl::set_channel(QString chan_name)
 {
 	try
