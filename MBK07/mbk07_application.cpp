@@ -222,6 +222,36 @@ void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 				match = true;
 			break;
 
+		case P12_MFK:	
+			if (bu_resp == P12_MFK_R)
+				match = true;
+			break;
+
+		case P12_PSPOFF:	
+			if (bu_resp == P12_PSPOFF_R)
+				match = true;
+			break;
+
+		case P20_MU:	
+			if (bu_resp == P20_MU_R)
+				match = true;
+			break;
+
+		case P20_INTSYNC:	
+			if (bu_resp == P20_INTSYNC_R)
+				match = true;
+			break;
+
+		case P21_MU:	
+			if (bu_resp == P21_MU_R)
+				match = true;
+			break;
+
+		case P21_INTSYNC:	
+			if (bu_resp == P21_INTSYNC_R)
+				match = true;
+			break;
+
 		case P21_POWER:	
 			if (bu_resp == P21_POWER_R)
 				match = true;
