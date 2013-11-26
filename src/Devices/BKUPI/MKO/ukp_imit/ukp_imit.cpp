@@ -191,10 +191,9 @@ UKP_Imitator::ARRAY_DATA UKP_Imitator::form_arrays()
 	return tmp_arrays;
 }
 
-void UKP_Imitator::BV_Slot(int bv, QVariant UTC)
+void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 {
 	cur_BV = bv*4;
-	cur_UTC = UTC.toDateTime();
 	if (cur_BV < start_BV)
 		return;
 	if (cur_BV > stop_BV)

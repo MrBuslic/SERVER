@@ -102,9 +102,10 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 
 	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
 		/(referenceFreq.QuadPart);
-	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс)").arg(newTime).arg(step * 1000.0));
+	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс), UTC %3")\
+		.arg(newTime).arg(step * 1000.0).arg(newUTCTime.toString("dd.MM.yyyy hh:mm:ss")));
 
-	emit OnboardTimeTick(newTime, QVariant(newUTCTime));
+	emit OnboardTimeTick(newTime, newUTCTime);
 
 	if (!currentState.get())
 		return;

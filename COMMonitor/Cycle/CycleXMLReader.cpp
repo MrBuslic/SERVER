@@ -144,7 +144,7 @@ namespace BUCycle
 
 				Stage::Ptr pStage = StagePtr_fromXML(stageNode.second);
 				if (pStage.get())
-					ret->operations.push_back(pStage);
+					ret->stages.push_back(pStage);
 			}
 
 			return ret;

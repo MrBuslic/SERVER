@@ -17,12 +17,12 @@ QDateTime BU_TimeStamp_Listener::WordsToUTC( unsigned short lo, unsigned short h
  | hour  |   minute  |   second  |
  |    year   | month |   day   |H|
 */
-	int hour = ((lo >> 12) & 0xF) | ((hi & 0x1) << 5);
-	int minute = (lo >> 6) & 0x3F;
-	int second = lo & 0x3F;
-	int year = (hi >> 10) & 0x3F + 2000;
-	int month = (hi >> 6) & 0xF;
-	int day = (hi >> 1) & 0x1F;
+	int hour = static_cast<int>((lo >> 12) & 0xF) | ((hi & 0x1) << 5);
+	int minute = static_cast<int>((lo >> 6) & 0x3F);
+	int second = static_cast<int>(lo & 0x3F);
+	int year = static_cast<int>((hi >> 10) & 0x3F) + 2000;
+	int month = static_cast<int>((hi >> 6) & 0xF) + 1;
+	int day = static_cast<int>((hi >> 1) & 0x1F) + 1;
 
 	QDate date;
 	date.setYMD(year, month, day);

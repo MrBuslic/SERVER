@@ -54,7 +54,7 @@ signals:
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
 	void KSFound(int KS, int chan, QVariantList data);
-	void OnboardTimeTick(int tickId, QVariant utcStamp);
+	void OnboardTimeTick(int tickId, QDateTime utcStamp);
 
 public slots:
 	void checkAlive();

@@ -24,8 +24,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 		connect(&mko_monitor, SIGNAL(KSFound(int, int, QVariantList)),
 			this, SIGNAL(KSFound(int, int, QVariantList)));
 
-		connect(&mko_monitor, SIGNAL(OnboardTimeTick(int, QVariant)),
-			this, SIGNAL(OnboardTimeTick(int, QVariant)));
+		connect(&mko_monitor, SIGNAL(OnboardTimeTick(int, QDateTime)),
+			this, SIGNAL(OnboardTimeTick(int, QDateTime)));
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();
@@ -51,8 +51,8 @@ MonAppl::~MonAppl()
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),
 		this, SIGNAL(KSFound(int, QVariantList)));
 
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(OnboardTimeTick(int, QVariant)),
-		this, SIGNAL(OnboardTimeTick(int, QVariant)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(OnboardTimeTick(int, QDateTime)),
+		this, SIGNAL(OnboardTimeTick(int, QDateTime)));
 }
 
 void MonAppl::checkAlive()

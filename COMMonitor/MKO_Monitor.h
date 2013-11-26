@@ -184,7 +184,7 @@ signals:
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
 	void KSFound(int KS, int chan, QVariantList data);
-	void OnboardTimeTick(int tickId, QVariant utcTime);
+	void OnboardTimeTick(int tickId, QDateTime utcTime);
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);

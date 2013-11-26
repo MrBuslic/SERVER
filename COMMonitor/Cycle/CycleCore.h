@@ -88,7 +88,7 @@ namespace BUCycle
 	public:
 		typedef std::shared_ptr<Cycle> Ptr;
 
-		std::list<Stage::Ptr> operations;
+		std::list<Stage::Ptr> stages;
 	};
 }
 

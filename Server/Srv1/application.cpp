@@ -259,7 +259,7 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), &getModuleReference<OMNIBUSModuleBU>(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
 			ukp_imitator->setMonitor(omni.get_Monitor());
 			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
-			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QVariant)), ukp_imitator.get(), SLOT(BV_Slot(int, QVariant)), Qt::DirectConnection);
+			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
 		}
 		return true;
 	}
