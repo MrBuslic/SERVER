@@ -243,12 +243,14 @@ int MApplication::CHT_M_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
 	return res;
 }
 
-int MApplication::KU_F4_impl(int ADR, int KOMANDA)
+int MApplication::KU_F4_impl(int ADR, QString KOMANDA)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	auto& omni = getModuleReference<OMNIBUSModule>();
+	F4_COMMAND f4_code;
+	(*omni)->f4_flag(KOMANDA, f4_code);
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (KOMANDA << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
 }
@@ -473,44 +475,6 @@ int MApplication::VK_STIR_VSE_impl()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-int MApplication::ZAP_M_VCH_impl(QString M, int NOMER, QVariantList SD1)
-{
-	int res = LOGIC_ERROR;
-	if (!M.contains("М"))
-		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
-	unsigned int tmp_KS = SK_ZAP_M + (NOMER << 7) + (SD1.count() << 16) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
-	QList<unsigned int> tmp_IS;
-	if ((SD1.count() % 2) != 0)
-		SD1 << 0;
-	for (int i = 0; i < SD1.count()/2; i++)
-	{
-		tmp_IS.push_back( SD1[2*i].toInt() + (SD1[2*i+1].toInt() << 8) );
-	}
-	res = send_command(tmp_KS, tmp_IS, 0, "ВЧ");
-	return res;
-}
-
-int MApplication::UE_M_VCH_impl(QString M, int NOMER, int MASKA)
-{
-	int res = LOGIC_ERROR;
-	if (!M.contains("М"))
-		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
-	unsigned int tmp_KS = SK_UE_M + (NOMER << 7) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>() << MASKA, 0, "ВЧ");
-	return res;
-}
-
-int MApplication::UN_M_VCH_impl(QString M, int NOMER, int MASKA)
-{
-	int res = LOGIC_ERROR;
-	if (!M.contains("М"))
-		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
-	unsigned int tmp_KS = SK_UN_M + (NOMER << 7) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>() << MASKA, 0, "ВЧ");
-	return res;
-}
-
 int MApplication::CHT_PZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 {
 	int res = LOGIC_ERROR;
@@ -555,12 +519,14 @@ int MApplication::CHT_M_VCH_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE
 	return res;
 }
 
-int MApplication::KU_F4_VCH_impl(int ADR, int KOMANDA)
+int MApplication::KU_F4_VCH_impl(int ADR, QString KOMANDA)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	auto& omni = getModuleReference<OMNIBUSModule>();
+	F4_COMMAND f4_code;
+	(*omni)->f4_flag(KOMANDA, f4_code);
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (KOMANDA << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
 }
@@ -679,13 +645,6 @@ int MApplication::UST_UTC_VCH_impl(QString VREMYA_UTC)
 	return res;
 }
 
-int MApplication::ISX_VV_VS_VCH_impl()
-{
-	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_ISHVVS + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
-	return res;
-}
 
 int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 {
