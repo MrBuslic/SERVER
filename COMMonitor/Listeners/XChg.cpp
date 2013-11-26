@@ -44,6 +44,7 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 	{
 			currentState = XS_Seen;
 			matchedMessages.push_back(mko_msg);
+			emit MessageMatched(&mko_msg);
 			//reportResult(XS_Completed); 
 	}
 }

@@ -9,6 +9,9 @@ set(SOURCES main.cpp
 						MKO_Monitor.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
+						Cycle/CycleCore.cpp
+						Cycle/CycleSM.cpp
+						Cycle/CycleXMLReader.cpp
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
 						Listeners/XChg.cpp
@@ -22,6 +25,9 @@ set(HEADERS mon_application.h
 						MKO_Monitor.h
 						BU_DataStructs.h
 						MArrayReader.h
+						Cycle/CycleCore.h
+						Cycle/CycleSM.h
+						Cycle/CycleXMLReader.h
 						../crashlib/Trace.h
 						Listeners/BaseListener.h
 						Listeners/CBKNPK.h

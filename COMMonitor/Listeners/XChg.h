@@ -27,6 +27,7 @@ public:
 
 signals:
 	void Completed(XChgListener* pThis);
+	void MessageMatched(const OMNI_msg* pMessage);
 	void getTime(double* time);
 
 private:
