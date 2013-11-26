@@ -155,19 +155,30 @@ void MonAppl::timeStamp( QString& tim_str )
 	tim_str = mko_monitor.timeStamp();
 }
 
-void MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result )
+void MonAppl::configMCANPK( const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, 
+	bool& result )
 {
 	result = mko_monitor.configMCANPK(cmdToAdd, cmdToRemove);
 }
 
-void MonAppl::reconfigMCAOkNPK( const QVariantList& oksToAdd, const QVariantList& oksToRemove, bool& result )
+void MonAppl::reconfigMCAOkNPK( const QVariantList& oksToAdd, const QVariantList& oksToRemove,
+	bool& result )
 {
 	result = mko_monitor.configMCAOkNPK(oksToAdd, oksToRemove);
 }
 
-void MonAppl::setupXChgMonitor( int _addr, int _saddr, double _timeStart, double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int& xchgId )
+void MonAppl::setupMkoXChgWatch( int _line, int _addr, int _saddr, double _timeStart, double _timeEnd, 
+	double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int& xchgId )
 {
-	xchgId = mko_monitor.setupXChgMonitor(_addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
+	xchgId = mko_monitor.setupMkoXChgWatch(_line, _addr, _saddr, _timeStart, 
+		_timeEnd, _waitTime, _dataWords, _rxFlag);
+}
+
+void MonAppl::terminateMkoXChgWatch( int xchgId, bool& success, int& outState )
+{
+	XChgMon::XChgState state;
+	success = mko_monitor.terminateMkoXChgWatch(xchgId, &state);
+	outState = static_cast<int>(state);
 }
 
 void MonAppl::getXChgState( int id, int& state )

@@ -1,11 +1,103 @@
 #include "Application.h"
 #include "mchi_descriptor.hpp"
 
+#include "MonXChgStates.h"
+
+using namespace XChgMon;
+
+static QString getStateDescr(const XChgState state)
+{
+	switch(state)
+	{
+	case XS_Invalid:
+		return "РќРµРІРµСЂРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РѕРїРµСЂР°С†РёРё";
+	case XS_NotSeen:
+		return "РџРѕРґС…РѕРґСЏС‰РёРµ РѕР±РјРµРЅС‹ РЅРµ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅС‹";
+	case XS_None:
+		return "РќРµ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅС‹ РѕР±РјРµРЅС‹ РїРѕ РњРљРћ";
+	case XS_Seen:
+		return "РћР±РЅР°СЂСѓР¶РµРЅС‹ РїРѕРґС…РѕРґСЏС‰РёРµ РѕР±РјРµРЅС‹";
+	default:
+		throw std::invalid_argument("РќРµРєРѕСЂСЂРµРєС‚РЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ РѕР±РјРµРЅР°");
+	}
+}
+
+int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA, 
+	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
+	int DLIT, QVariantList MASS1)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	mon->setupMkoXChgWatch(LINIYA, ADR, PADR,
+		get_bv_seconds_double(BV_NACHALO), get_bv_seconds_double(BV_KONEC), 
+		static_cast<double>(DLIT), MASS1, NAPR, ID);
+
+	if (ID == -1)
+	{
+		LOG_AND_RETURN("РћС€РёР±РєР° РјРѕРЅРёС‚РѕСЂР° РњРљРћ РїСЂРё СѓСЃС‚Р°РЅРѕРІРєРµ РќРџРљ", ARGUMENT_ERROR);
+	}
+	
+	toProtocol(QString("РРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РѕРїРµСЂР°С†РёРё РєРѕРЅС‚СЂРѕР»СЏ: %1").arg(ID));
+	return SUCCESS;
+
+	//mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_NAVIG), rawSeconds);
+	//return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "РќРђР’РР“РђР¦РРЇ") ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::SNYAT_NPK_MKO_impl(int ID)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	bool res;
+	int state; 
+	mon->terminateMkoXChgWatch(ID, res, state);
+
+	XChgState xs_state = static_cast<XChgState>(state);
+	toProtocol(QString("РЎРѕСЃС‚РѕСЏРЅРёРµ РѕР±РјРµРЅР° %1 РЅР° РјРѕРјРµРЅС‚ СЃРЅСЏС‚РёСЏ РєРѕРЅС‚СЂРѕР»СЏ: %2")\
+		.arg(ID).arg(getStateDescr(xs_state)));
+
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::DA_NPK_MKO_impl(int ID)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	int state;
+
+	mon->getXChgState(ID, state);
+
+	XChgState xs_state = static_cast<XChgState>(state);
+	toProtocol(QString("РЎРѕСЃС‚РѕСЏРЅРёРµ РѕР±РјРµРЅР° %1: %2")\
+		.arg(ID).arg(getStateDescr(xs_state)));
+
+	return (xs_state == XS_Seen) ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::NET_NPK_MKO_impl(int ID)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	int state;
+
+	mon->getXChgState(ID, state);
+
+	XChgState xs_state = static_cast<XChgState>(state);
+	toProtocol(QString("РЎРѕСЃС‚РѕСЏРЅРёРµ РѕР±РјРµРЅР° %1: %2")\
+		.arg(ID).arg(getStateDescr(xs_state)));
+
+	return ((xs_state == XS_NotSeen) || (xs_state == XS_None)) ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
 	Mchi_Descriptor mchi_desc;
 	if(!mchi_desc.readXML((QCoreApplication::applicationDirPath() + "/mchi_desc.xml").toStdString()))
-		throw std::logic_error("Ошибка чтения файла описателя массивов МЧИ");
+		throw std::logic_error("РћС€РёР±РєР° С‡С‚РµРЅРёСЏ С„Р°Р№Р»Р° РѕРїРёСЃР°С‚РµР»СЏ РјР°СЃСЃРёРІРѕРІ РњР§Р");
 
 	auto mchi_inf_map = mchi_desc.getMCHIInf();
 
@@ -14,31 +106,31 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
 	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+		throw std::logic_error("Р РµР¶РёРј РїСЂРёРµРјР° РњРљРџРђ РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ. РљРѕРЅС‚СЂРѕР»СЊ РЅРµРІРѕР·РјРѕР¶РµРЅ");
 	
 	if(REZHIM != cur_mode)
-		throw std::logic_error(QString("Текущий режим приема МКПА \"%1\" не соответствует входному значению \"%2\". Контроль невозможен").arg(cur_mode).arg(REZHIM).toStdString());
+		throw std::logic_error(QString("РўРµРєСѓС‰РёР№ СЂРµР¶РёРј РїСЂРёРµРјР° РњРљРџРђ \"%1\" РЅРµ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓРµС‚ РІС…РѕРґРЅРѕРјСѓ Р·РЅР°С‡РµРЅРёСЋ \"%2\". РљРѕРЅС‚СЂРѕР»СЊ РЅРµРІРѕР·РјРѕР¶РµРЅ").arg(cur_mode).arg(REZHIM).toStdString());
 	
 	QString err_str = "";
 	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
-	if(cur_mode == "ПИ15")
+	if(cur_mode == "РџР15")
 	{
 		ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
 		ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 			
 		int int_bv = decode_bv(BV);
 		if(cbk_data.isEmpty())
-			throw std::logic_error("Отсутствуют данные массива ВЧ");
+			throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РјР°СЃСЃРёРІР° Р’Р§");
 
 		if(!cbk_data.contains(int_bv))
-			throw std::logic_error("Отсутствуют данные для заданного БВ");
+			throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РґР»СЏ Р·Р°РґР°РЅРЅРѕРіРѕ Р‘Р’");
 
 		auto bv_cbk_data = cbk_data[int_bv];
 
 		if(!bv_cbk_data->contains(ProcessFrameInf::M23))
-			throw std::logic_error("Отсутствует информация МЧИ кадре");
+			throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РёРЅС„РѕСЂРјР°С†РёСЏ РњР§Р РєР°РґСЂРµ");
 
 
 		QMap<WORD, WORD>* mchi_inf = bv_cbk_data->value(ProcessFrameInf::M23);
@@ -50,31 +142,31 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	{
 		QVariantList et_val = nom_znach.toList();
 		if(et_val.count() < 2)
-			throw std::logic_error("Неправильный формат входных дынных: массив эталона не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]");
+			throw std::logic_error("РќРµРїСЂР°РІРёР»СЊРЅС‹Р№ С„РѕСЂРјР°С‚ РІС…РѕРґРЅС‹С… РґС‹РЅРЅС‹С…: РјР°СЃСЃРёРІ СЌС‚Р°Р»РѕРЅР° РЅРµ СЃРѕРѕС‚РІРµСЃС‚РІСѓРµС‚ [РљР›Р®Р§, Р—РќРђР§Р•РќРР•]");
 
 		WORD num = et_val[0].toUInt();
 		
 		MchiParInf mpi = mchi_inf_map[num];
 
 		if(mpi.msg_num  < 1 || mpi.msg_num  > 32)
-			throw std::logic_error(QString("Неправильный номер параметра %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1).toStdString());
+			throw std::logic_error(QString("РќРµРїСЂР°РІРёР»СЊРЅС‹Р№ РЅРѕРјРµСЂ РїР°СЂР°РјРµС‚СЂР° %1(РґРѕРїСѓСЃС‚РёРјС‹Рµ Р·РЅР°С‡РµРЅРёРµ РѕС‚ 1 РґРѕ 16)").arg(mpi.msg_num  + 1).toStdString());
 	
 		int start_ind = mpi.msg_num * 32;
-		if(cur_mode != "ПИ15")
+		if(cur_mode != "РџР15")
 		{
 			
 			if(word_list.count() < start_ind)
 			{
 				word_list.reserve(start_ind + 32 + 1);
 				QVariantList tmp_msg_data;
-				CHT_M_impl("М23", mpi.msg_num, tmp_msg_data);
+				CHT_M_impl("Рњ23", mpi.msg_num, tmp_msg_data);
 				int cur_ind = start_ind;
 				std::copy(tmp_msg_data.begin(), tmp_msg_data.end(), word_list.begin() + start_ind);
 			}
 		}
 	
 		if((mpi.st_word == -1) || (mpi.end_word == -1))
-			err_str += QString("Не заданы номер слов в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name));
+			err_str += QString("РќРµ Р·Р°РґР°РЅС‹ РЅРѕРјРµСЂ СЃР»РѕРІ РІ РѕРїРёСЃР°РЅРёРё РїР°СЂР°РјРµС‚СЂР° в„–%1(%2)").arg(num).arg(QString().fromStdString(mpi.name));
 
 		if((mpi.st_bit == -1) || (mpi.end_bit == -1))
 		{
@@ -85,7 +177,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 			{
 				val = val << 16;
 				val |= WORD(word_list[i +start_ind].toInt());
-				if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
+				if(two_msg && (i == 32))//РїСЂРѕРїСѓСЃРєР°РµРј РїРµСЂРІРѕРµ СЃР»РѕРІРѕ СЃР»РµРґСѓСЋС‰РµРіРѕ СЃРѕРѕР±С‰РµРЅРёСЏ
 					++i;
 			}
 			err_str += (mpi.is_int) ? mchi_desc.compareWithLimit<quint64>(val, et_val[1], mpi.err, mpi) : mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
@@ -93,7 +185,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 		else
 		{
 			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.st_bit < 0) || (mpi.end_word < 32))
-				err_str += QString("Не правильно заданы номера бит в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name));
+				err_str += QString("РќРµ РїСЂР°РІРёР»СЊРЅРѕ Р·Р°РґР°РЅС‹ РЅРѕРјРµСЂР° Р±РёС‚ РІ РѕРїРёСЃР°РЅРёРё РїР°СЂР°РјРµС‚СЂР° в„–%1(%2)").arg(num).arg(QString().fromStdString(mpi.name));
 			else
 			{
 				WORD val = WORD(word_list[mpi.st_word + start_ind].toUInt());
@@ -110,19 +202,19 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 {
 	int res = SUCCESS;
 	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
-		throw std::logic_error("Неверное имя массива");
+		throw std::logic_error("РќРµРІРµСЂРЅРѕРµ РёРјСЏ РјР°СЃСЃРёРІР°");
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
 	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+		throw std::logic_error("Р РµР¶РёРј РїСЂРёРµРјР° РњРљРџРђ РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ. РљРѕРЅС‚СЂРѕР»СЊ РЅРµРІРѕР·РјРѕР¶РµРЅ");
 
 	QMap<WORD, WORD> et_map;
 	foreach(QVariant nom_znach, NOM1_ZNACH1)
 	{
 		QVariantList val = nom_znach.toList();
 		if(val.count() < 2)
-			throw std::logic_error("Неправильный формат входных дынных: массив эталона не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]");
+			throw std::logic_error("РќРµРїСЂР°РІРёР»СЊРЅС‹Р№ С„РѕСЂРјР°С‚ РІС…РѕРґРЅС‹С… РґС‹РЅРЅС‹С…: РјР°СЃСЃРёРІ СЌС‚Р°Р»РѕРЅР° РЅРµ СЃРѕРѕС‚РІРµСЃС‚РІСѓРµС‚ [РљР›Р®Р§, Р—РќРђР§Р•РќРР•]");
 
 		WORD nom = val[0].toUInt();
 		WORD znach = val[1].toUInt();
@@ -134,10 +226,10 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 	
 	int int_bv = decode_bv(BV);
 	if(cbk_data.isEmpty())
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
+		throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РјР°СЃСЃРёРІР° Р’Р§");
 
 	if(!cbk_data.contains(int_bv))
-		throw std::logic_error("Отсутствуют данные для заданного БВ");
+		throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РґР»СЏ Р·Р°РґР°РЅРЅРѕРіРѕ Р‘Р’");
 
 	auto bv_cbk_data = cbk_data.value(int_bv);
 	
@@ -162,12 +254,12 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 {
 	int res = SUCCESS;
 	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
-		throw std::logic_error("Неверное имя массива");
+		throw std::logic_error("РќРµРІРµСЂРЅРѕРµ РёРјСЏ РјР°СЃСЃРёРІР°");
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
 	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+		throw std::logic_error("Р РµР¶РёРј РїСЂРёРµРјР° РњРљРџРђ РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ. РљРѕРЅС‚СЂРѕР»СЊ РЅРµРІРѕР·РјРѕР¶РµРЅ");
 
 	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
@@ -175,25 +267,25 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	int int_bv = decode_bv(BV);
 
 	if(cbk_data.isEmpty())
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
+		throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РјР°СЃСЃРёРІР° Р’Р§");
 
 	if(!cbk_data.contains(int_bv))
-		throw std::logic_error("Отсутствуют данные для заданного БВ");
+		throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РґР»СЏ Р·Р°РґР°РЅРЅРѕРіРѕ Р‘Р’");
 
 	auto bv_cbk_data = cbk_data.value(int_bv);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 
-	int arrID = IMYA_MASSIVA.remove(0, 1).toInt();	 // отрезаем букву М
+	int arrID = IMYA_MASSIVA.remove(0, 1).toInt();	 // РѕС‚СЂРµР·Р°РµРј Р±СѓРєРІСѓ Рњ
 
 	QVariantList arrData;
 	mon->getMArray_MBK04(arrData, arrID, int_bv);
 
-	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
+	QMap<WORD, WORD> ufk_map;//РџРµСЂРµРіРѕРЅСЏРµРј РґР°РЅРЅС‹Рµ РЈР¤Рљ
 
 	if(ufk_map.isEmpty())
-		throw std::logic_error("Отсутствуют данные УФК");
+		throw std::logic_error("РћС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ РґР°РЅРЅС‹Рµ РЈР¤Рљ");
 
 	for(auto itr(arrData.begin()), end(arrData.end()); itr != end; ++itr)
 	{
@@ -201,16 +293,16 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 		ufk_map.insert(nom, itr->toInt());
 	}
 
-	toProtocol("Сравнение массива ВЧ c массивом УФК");
+	toProtocol("РЎСЂР°РІРЅРµРЅРёРµ РјР°СЃСЃРёРІР° Р’Р§ c РјР°СЃСЃРёРІРѕРј РЈР¤Рљ");
 	QString compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);;
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
 		res = LOGIC_ERROR;
 	}
-	if(!NOM1_ZNACH1.isEmpty())//Если заданы эталоны, сравниваем каждый массив с эталонами
+	if(!NOM1_ZNACH1.isEmpty())//Р•СЃР»Рё Р·Р°РґР°РЅС‹ СЌС‚Р°Р»РѕРЅС‹, СЃСЂР°РІРЅРёРІР°РµРј РєР°Р¶РґС‹Р№ РјР°СЃСЃРёРІ СЃ СЌС‚Р°Р»РѕРЅР°РјРё
 	{
-		QMap<WORD, WORD> et_map;//Перегоняем эталоны
+		QMap<WORD, WORD> et_map;//РџРµСЂРµРіРѕРЅСЏРµРј СЌС‚Р°Р»РѕРЅС‹
 		foreach(QVariant nom_znach, NOM1_ZNACH1)
 		{
 			QVariantList val = nom_znach.toList();
@@ -219,7 +311,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 			et_map.insert(nom, znach);
 		}
 
-		toProtocol("Сравнение массива ВЧ c массивом эталонов");
+		toProtocol("РЎСЂР°РІРЅРµРЅРёРµ РјР°СЃСЃРёРІР° Р’Р§ c РјР°СЃСЃРёРІРѕРј СЌС‚Р°Р»РѕРЅРѕРІ");
 		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &et_map, arrID);
 
 		if(!compare_res.isEmpty())
@@ -228,7 +320,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 			res = LOGIC_ERROR;
 		}
 
-		toProtocol("Сравнение массива УФК c массивом эталонов");
+		toProtocol("РЎСЂР°РІРЅРµРЅРёРµ РјР°СЃСЃРёРІР° РЈР¤Рљ c РјР°СЃСЃРёРІРѕРј СЌС‚Р°Р»РѕРЅРѕРІ");
 		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(&ufk_map, &et_map, arrID);
 
 		if(!compare_res.isEmpty())
