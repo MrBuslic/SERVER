@@ -422,6 +422,37 @@ int MApplication::ZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
 	return res;
 }
 
+int MApplication::ZAP_CHMBR_impl(int NOMER, QVariantList SLOVO1)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_ZAP_CHMBR + (NOMER << 7) + (PREFIX_SK << 30);
+	QList<unsigned int> tmp_IS;
+	if ((SLOVO1.count() % 2) != 0)
+		SLOVO1 << 0;
+	for (int i = 0; i < SLOVO1.count()/2; i++)
+	{
+		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
+	}
+	res = send_command(tmp_KS, tmp_IS);
+	return res;
+}
+
+int MApplication::ZAP_CHMBO_impl(int NOMER, QVariantList SLOVO1)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 7) + (PREFIX_SK << 30);
+	QList<unsigned int> tmp_IS;
+	if ((SLOVO1.count() % 2) != 0)
+		SLOVO1 << 0;
+	for (int i = 0; i < SLOVO1.count()/2; i++)
+	{
+		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
+	}
+	res = send_command(tmp_KS, tmp_IS);
+	return res;
+}
 
 int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
 {
@@ -692,6 +723,37 @@ int MApplication::ZAP_AB_VCH_impl(int ADR, int PADR, QVariantList SLOVO1)
 	return res;
 }
 
+int MApplication::ZAP_CHMBR_VCH_impl(int NOMER, QVariantList SLOVO1)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_ZAP_CHMBR + (NOMER << 7) + (PREFIX_SK << 30);
+	QList<unsigned int> tmp_IS;
+	if ((SLOVO1.count() % 2) != 0)
+		SLOVO1 << 0;
+	for (int i = 0; i < SLOVO1.count()/2; i++)
+	{
+		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
+	}
+	res = send_command(tmp_KS, tmp_IS, 0 , "ВЧ");
+	return res;
+}
+
+int MApplication::ZAP_CHMBO_VCH_impl(int NOMER, QVariantList SLOVO1)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 7) + (PREFIX_SK << 30);
+	QList<unsigned int> tmp_IS;
+	if ((SLOVO1.count() % 2) != 0)
+		SLOVO1 << 0;
+	for (int i = 0; i < SLOVO1.count()/2; i++)
+	{
+		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
+	}
+	res = send_command(tmp_KS, tmp_IS, 0 , "ВЧ");
+	return res;
+}
 
 int MApplication::VK_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 {
