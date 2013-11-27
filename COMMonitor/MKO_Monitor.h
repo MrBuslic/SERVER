@@ -22,6 +22,10 @@
 #include "Listeners/BU_MBK04Data.h"
 #include "Listeners/BU_MkoData.h"
 
+#include "Cycle/CycleXMLReader.h"
+
+class MonCyclogramInterface;
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -31,6 +35,8 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
+	friend class MonCyclogramInterface;
+
 	///Деструктор класса Mko_Monitor
 	~Mko_Monitor();
 
@@ -94,6 +100,10 @@ public:
 
 	XChgMon::XChgState getXChgState(int id);
 
+	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
+	bool isRunningCyclogram();
+	bool getCyclogramResult();
+
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;
@@ -102,9 +112,14 @@ public:
 	QMutex awaited_map_mutex;
 	///Флаг успешной регистрации сообщения
 	bool retrieved_flag;
-	///Сообщение, которое нужно зарегистрировать
+
+	public slots:
+		void onCyclogramCompleted(bool result, QVariantList messages);
 
 private:
+	MonCyclogramInterface* pHelper;
+	BUCycle::Cyclogram* pRunningCyclogram;
+	QVariantList latestCyclogramResults;
 	///Число слов данных в одной строке при формировании сообщения серверу
 	static const int msgs_in_row = 4;
 	static int clients;

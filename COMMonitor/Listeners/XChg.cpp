@@ -1,6 +1,7 @@
 #include "XChg.h"
 #include <Windows.h>
 #include <MMSystem.h>
+#include <QTimer>
 
 using namespace XChgMon;
 
@@ -45,7 +46,8 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 			currentState = XS_Seen;
 			matchedMessages.push_back(mko_msg);
 			emit MessageMatched(&mko_msg);
-			//reportResult(XS_Completed); 
+			if (singleShot)
+				reportResult(); 
 	}
 }
 
@@ -90,7 +92,7 @@ void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart,
 				// [1, 0xFFAC]
 				msgMatch.push_back(
 					WORD_MATCH_DATA(
-						static_cast<unsigned char> (rawWordMatchData[0].toInt()), /*номер СД*/ 
+						static_cast<unsigned char> (rawWordMatchData[0].toInt()) - 1, /*номер СД*/ 
 						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение min*/
 						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение max*/
 						0xFFFF																									  /*маска*/
@@ -101,7 +103,7 @@ void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart,
 				// [1, 0x0FAC, 0x0FFF]
 				msgMatch.push_back(
 					WORD_MATCH_DATA(
-						static_cast<unsigned char> (rawWordMatchData[0].toInt()), /*номер СД*/
+						static_cast<unsigned char> (rawWordMatchData[0].toInt()) - 1, /*номер СД*/
 						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение min*/
 						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение max*/
 						static_cast<unsigned short>(rawWordMatchData[2].toInt())	/*маска*/
@@ -112,7 +114,7 @@ void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart,
 				// [1, 0x0FA0, 0x0FFF, 0xFAF]
 				msgMatch.push_back(
 					WORD_MATCH_DATA(
-						static_cast<unsigned char> (rawWordMatchData[0].toInt()), /*номер СД*/
+						static_cast<unsigned char> (rawWordMatchData[0].toInt()) - 1, /*номер СД*/
 						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение min*/
 						static_cast<unsigned short>(rawWordMatchData[3].toInt()), /*значение max*/
 						static_cast<unsigned short>(rawWordMatchData[2].toInt())	/*маска*/
@@ -128,13 +130,15 @@ void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart,
 	}
 
 	obeyOnboardTimeLimit = ((timeEnd >= 0) && (waitTime == 0));
+	if (!obeyOnboardTimeLimit)
+		QTimer::singleShot(waitTime * 1000, this, SLOT(reportResult()));
 	
 	localStartTime = localTimestamp();
 }
 
-XChgListener::XChgListener( int xchgid )
+XChgListener::XChgListener( int xchgid, bool _singleShot )
 	: id(xchgid), currentState(XS_None), 
-	obeyOnboardTimeLimit(true), finished(false)
+	obeyOnboardTimeLimit(true), finished(false), singleShot(_singleShot)
 {	}
 
 double XChgListener::localTimestamp()

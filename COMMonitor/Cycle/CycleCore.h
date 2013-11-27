@@ -4,10 +4,22 @@
 #include <list>
 #include <tuple>
 #include <string>
-#include <memory>
+
+#include <QObject>
+#include <QVariantList>
+
+class XChgListener;
 
 namespace BUCycle
 {
+	class ILineAccessor
+	{
+	public:
+		virtual ~ILineAccessor() {};
+		virtual void setupListener(XChgListener* pListener, bool state) = 0;
+		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
+	};
+
 	class MkoXchg
 	{
 	public:
@@ -29,32 +41,43 @@ namespace BUCycle
 		bool Check(int value);
 	};
 
-	class IOperation
+	class BaseOperation : public QObject
 	{
+		Q_OBJECT
+	protected:
+		ILineAccessor* pExt;
 	public:
-		virtual ~IOperation() {} ;
-		virtual bool SetupWait() { return false; } ;// = 0;
-	};
+		explicit BaseOperation(QObject* parent) \
+			: QObject(parent), pExt(nullptr) {};
+		void SetExternalInterface(ILineAccessor* ptr) 
+			{ pExt  = ptr; }
+		virtual bool Setup() = 0;
+		virtual QString Description() = 0;
 
-	class BaseOperation : public IOperation
-	{
-	public:
-		typedef std::shared_ptr<BaseOperation> Ptr;
-
+	signals:
+		void Completed(QString message);
 	};
 
 	class WaitOperation : public BaseOperation
 	{
+		Q_OBJECT
 	public:
-		bool SetupWait() override;
+		WaitOperation(QObject* parent = nullptr);
+		bool Setup() override;
+		QString Description() override;
 
 		int delay;
+
+	private slots:
+		void onWaitCompleted();
 	};
 
 	class OkOperation : public BaseOperation
 	{
 	public:
-		bool SetupWait() override;
+		explicit OkOperation(QObject* parent = nullptr);
+		bool Setup() override;
+		QString Description() override;
 
 		typedef std::pair<std::list<int>, ValueFilter> OkValues;
 		std::list<OkValues> values;
@@ -62,33 +85,70 @@ namespace BUCycle
 
 	class MkoOperation : public BaseOperation
 	{
+		static const int OP_TIMEOUT = 4;
 	public:
-		bool SetupWait() override;
+		explicit MkoOperation(QObject* parent = nullptr);
+		bool Setup() override;
+		QString Description() override;
 
-		MkoXchg parms;
+		MkoXchg mkoParms;
 		std::list<ValueFilter> values;
+		int timeout;
+
+	private:
+		QVariantList buildXChgFilter();
+		void onExchangeResult(XChgListener* pXChgList);
+
+		XChgListener* pListener;
 	};
 
-	class Stage
+	class Stage : public QObject
 	{
+		Q_OBJECT
 	public:
-		typedef std::shared_ptr<Stage> Ptr;
+		typedef std::list<BaseOperation*> Operations;
 
 		int id;
 		double startTime;
 		std::wstring descr;
 		std::wstring kuName;
 
-		MkoOperation initialOp;
-		std::list<BaseOperation::Ptr> operations;
+		MkoOperation* initialOp;
+		Operations operations;
+
+		void Setup();
+		void SetExternalInterface(ILineAccessor* ptr);
+
+	signals:
+		void StageComplete(int _id, bool result, QVariantList messages);
+	
+	public slots:
+		void onOperationCompleted(QString result);
+		void onInitialOpCompleted(QString result);
+	
+	private:
+		void reportResult(bool successFlag);
+		//QList<QString> operationResults;
+		QVariantList operationResults;
+		Operations::iterator currentOp;
 	};
 
-	class Cycle
+	class Cyclogram : public QObject
 	{
+		Q_OBJECT
 	public:
-		typedef std::shared_ptr<Cycle> Ptr;
+		void SetExternalInterface(ILineAccessor* ptr);
+		void FilterStages(const QVariantList& validIDs);
+		void RegisterStage(Stage* ptr);
+	
+	public slots:
+		void onStageComplete(int id, bool result, QVariantList messages);
 
-		std::list<Stage::Ptr> stages;
+	signals:
+		void Completed(bool result, QVariantList messages);
+
+	private:
+		std::list<Stage*> stages;
 	};
 }
 

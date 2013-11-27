@@ -4,11 +4,35 @@
 #include "../crashlib/Trace.h"
 #include <QAxFactory>
 
+#include "Cycle/CycleCore.h"
+
+using namespace BUCycle;
+
+class MonCyclogramInterface : public BUCycle::ILineAccessor
+{
+public:
+	MonCyclogramInterface(Mko_Monitor* parent)
+		: pParent(parent) {	}
+
+	void setupListener(XChgListener* pListener, bool state) override
+	{
+		pParent->setupListener(pListener, state);
+	}
+
+	QVariantList getOkValues(const QVariantList& ids) override
+	{
+		return pParent->getOKs_MKO(ids, static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
+	}
+
+private:
+	Mko_Monitor* pParent;
+};
+
 int Mko_Monitor::clients = 0;
 
-
 Mko_Monitor::Mko_Monitor(QObject* parent) 
-	: QThread(parent), ended(false), retrieved_flag(true), latestXChgId(0)
+	: QThread(parent), ended(false), retrieved_flag(true), 
+	latestXChgId(0), pRunningCyclogram(nullptr)
 {
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
@@ -65,10 +89,14 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	setupListener(pBU_OKCollector_Listener.get(), true);
 	setupListener(pMCANPKListener.get(), true);
+
+	pHelper = new MonCyclogramInterface(this);
 }
 
 Mko_Monitor::~Mko_Monitor()
 {
+	delete pHelper;
+
 	setupListener(pBU_TimeStamp_Listener.get(), false);
 	setupListener(pBU_MBK04Data_Listener.get(), false);
 	setupListener(pBU_MkoData_Listener.get(), false);
@@ -574,6 +602,36 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 		toLogList(QVariantList() << "Ошибка обновления конфигурации НПК ОК: " << e.what());
 		return false;
 	}
+}
+
+bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun )
+{
+	if (isRunningCyclogram())
+		return false;
+
+	Cyclogram* newCyclo = Cyclogram_LoadFromFile(fname.toStdString());
+	if (!newCyclo)
+		return false;
+
+	newCyclo->SetExternalInterface(pHelper);
+	return true;
+}
+
+bool Mko_Monitor::isRunningCyclogram()
+{
+	return (pRunningCyclogram != nullptr);
+}
+
+bool Mko_Monitor::getCyclogramResult()
+{
+	return false;
+}
+
+void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages )
+{
+	latestCyclogramResults = messages;
+	pRunningCyclogram->deleteLater();
+	pRunningCyclogram = nullptr;
 }
 
 
