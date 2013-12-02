@@ -10,7 +10,12 @@ enum OLS1_CHANNELS
 	UPI_CHAN_1 = 2,
 	UPI_CHAN_2 = 3,
 	UPI_CHAN_3 = 4,
-	UPI_CHAN_4 = 5
+	UPI_CHAN_4 = 5,
+
+	T_CHAN_1 = 33,
+	T_CHAN_2 = 34,
+	OSC_CHAN_1 = 35,
+	OSC_CHAN_2 = 36
 };
 #define TICK_COUNT 2500608
 /**
@@ -67,6 +72,7 @@ public:
 	*	\return Признак успешности контроля
 	*/
 	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT*4, bool full_ctrl = true);
+	void generate_frame(float _freq, int _periods, int length, bool _forward);
 	/**
 	*	\brief Получение указателя на модуль ОЛС, соответствующий ГСЧ
 	*	\return Указатель на модуль ОЛС
@@ -80,7 +86,10 @@ private:
 	friend class GSCHModule;
 	///Группа каналов для ГСЧ
 	Chan_group upi_group;
-
+	Chan_group osc_group;
+	bool oscilator_running;
+	float osc_freq;
+	int periods;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 };

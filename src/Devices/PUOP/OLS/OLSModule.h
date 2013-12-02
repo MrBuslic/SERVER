@@ -63,6 +63,7 @@ public:
 	*	\param n - номер такта
 	*/
 	void set_channels(const QList<int>& chan_list, int n = 0);
+	void add_channels(const QList<int>& chan_list, int n = 0);
 	/*!
 	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход номер канала
 	*	\param _chan - код каналов для установки
@@ -212,6 +213,7 @@ public:
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
 	void gsch_init();
+	void oscilator_init(float _freq);
 	/**
 	*	\brief Инициализация ОЛС для устройства МБК02
 	*	\param _freq - частота выдачи данных через ОЛС

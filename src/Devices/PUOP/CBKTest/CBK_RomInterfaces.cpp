@@ -119,24 +119,34 @@ void MkoRomInterface::ProcessDataBlocks()
 		RawDataBuf* pBuf = it->get();
 		MessageOut("Анализ блока @0x%X (+0x%X)", pBuf->address, pBuf->data.size() * 4);
 
-		int startSector = GetSectorByAddress(pBuf->address);
-		if (startSector != GetSectorByAddress(pBuf->endAddress()))
+		int startAddr = pBuf->address;
+		int endAddr = pBuf->endAddress();
+
+		int startSector = GetSectorByAddress(startAddr);
+		if (startSector != GetSectorByAddress(endAddr))
 		{
-			MessageOut("Разделение блока");
-			int splitBound = (pBuf->address / ROM_SECTOR_SIZE + 1) * ROM_SECTOR_SIZE;
-			int partSize = splitBound - pBuf->address;
-			MessageOut(" >> +0x%X / 0x%X", pBuf->address, splitBound);
+			bool looping = true;
+			while (looping)
+			{
+				MessageOut("Разделение блока");
+				int splitBound = (startAddr / ROM_SECTOR_SIZE + 1) * ROM_SECTOR_SIZE;
+				if (splitBound > endAddr)
+				{
+					splitBound = endAddr;
+					looping = false;
+				}
+
+				int partSize = splitBound - startAddr;
+				MessageOut(" >> @0x%X + 0x%X", startAddr, partSize);
 			
-			MkoBuf part1(pBuf->address); 
-			MkoBuf part2(splitBound);
+				MkoBuf part1(startAddr); 
+				MkoBuf::Convert(pBuf->data.begin() + (startAddr - pBuf->address) / 4, 
+					pBuf->data.begin() + (startAddr - pBuf->address) / 4 + partSize / 4, 
+					part1.data);
+				getSector(GetSectorByAddress(startAddr))->push_back(MkoBuf::Ptr(new MkoBuf(part1)));
 
-			MkoBuf::Convert(pBuf->data.begin(), pBuf->data.begin() + partSize / 4, part1.data);
-			MkoBuf::Convert(pBuf->data.begin() + partSize / 4, pBuf->data.end(), part2.data);
-
-			assert(part1.data.size() + part2.data.size() == pBuf->data.size() * 2);
-
-			getSector(startSector)->push_back(MkoBuf::Ptr(new MkoBuf(part1)));
-			getSector(splitBound)->push_back(MkoBuf::Ptr(new MkoBuf(part2)));
+				startAddr = splitBound; 
+			}
 		}
 		else
 		{

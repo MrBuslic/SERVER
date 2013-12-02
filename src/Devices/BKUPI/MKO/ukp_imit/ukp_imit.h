@@ -124,7 +124,7 @@ private:
 
 public slots:
 	void bku_timer_slot();
-	void BV_Slot(int bv, QVariant UTC);
+	void BV_Slot(int bv, QDateTime UTC);
 	void KSFound(int, int, QVariantList);
 };
 

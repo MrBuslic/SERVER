@@ -354,12 +354,51 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 }
 
+void OLSModuleDevice::oscilator_init(float _freq)
+{
+	//stat = unols_config_inpExt(handler, 2, 1);
+	//throw_error(stat);
+
+	set_ols_freq(_freq);
+
+	int stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
+	throw_error(stat);
+
+	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
+	throw_error(stat);
+	stat = unols_set_mode(handler, GENERATOR, 1, 1, 0); //регистрация однократный +бесконечный
+
+	//stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
+	throw_error(stat);
+
+	ViUInt32 reg_mask[2] = {0x00000000,0x00000000};
+	ViUInt32 form_mask[2] = {0x00000000,0xFFFFFFFF};
+	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	throw_error(stat);
+
+	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,1);//формирование ... после форм-я - тек сост
+	throw_error(stat);
+
+	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
+	stat = unols_config_Uout(handler,u);
+	throw_error(stat);
+
+	ViUInt32 periods_form[1]={1};
+	ViUInt32 cycles_form[1]={1};
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	throw_error(stat);
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
+}
+
 void OLSModuleDevice::frame_init(float _freq)
 {
 	int stat;
 	freq = _freq;
 	mode = FRAME;
-	set_ols_freq(_freq);
+	
+	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0); 
 
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
 	throw_error(stat);
@@ -479,6 +518,11 @@ void Chan_group::set_channels(const QList<int>& chan_list, int n)
 		chan_data[n] = 0;
 	else
 		chan_data[n] = mask;
+	add_channels(chan_list, n);
+}
+
+void Chan_group::add_channels(const QList<int>& chan_list, int n)
+{
 	for (int i = 0; i<chan_list.count(); i++)
 	{
 		VERY_LONG tmp_bit = 1i64 << chan_list.at(i);

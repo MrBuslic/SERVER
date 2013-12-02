@@ -1,49 +1,84 @@
 #include "XChg.h"
-#include "../MKO_Monitor.h"
-#include <MMSystem.h>
+#include <Windows.h>
+//#include <MMSystem.h>
+#include <QTimer>
+
+using namespace XChgMon;
+
+/*
+	Используемые признаки:
+	* (bool)obeyOnboardTimeBoundaries - для обмена обе границы заданы по бортовому времени
+	* (double)timeStart, timeEnd - границы по БВ
+	* (double)waitTime - время мониторинга в секундах. 
+		Отсчитывается либо от создания листенера (при timeStart == 0)
+
+	Т.о., время жизни листенера - либо жёсткое по БВ при obeyOnboardTimeBoundaries,
+		либо до истечения waitTime от момента создания листенера.
+*/
 
 void XChgListener::Commit(const OMNI_msg& mko_msg)
 {	
-	if (currentState == XS_Completed)
-		return;
-
-	double currentTime = parent->onboardTimeStamp();
-
-	// проверка, не вышел ли таймаут проверки
-	if ((obeyOnboardTimeLimit && (currentTime > timeStart)) ||
-			(!obeyOnboardTimeLimit && ((localTimestamp() - localStartTime) > waitTime)))
-	{
-		reportResult(currentState);
-		currentState = XS_Completed;
-	}
-
-	// если время ещё не настало, пропускаем анализ сообщения
-	if (obeyOnboardTimeLimit && (currentTime < timeStart))
+	if (finished)
 		return;
 
 	if (currentState == XS_None)	// получено первое сообщение
 		currentState = XS_NotSeen;
-	
-	if ((mko_msg.receive == rxFlag)	&&
-		(mko_msg.addr == addr) && 
-		((mko_msg.saddr != 0) && (mko_msg.saddr == saddr)) && 
-		checkDataMatch(mko_msg.words)
-		) // всё сошлось
+
+	if (fastCheckMessageMismatch(mko_msg))
+		return;
+
+	if (obeyOnboardTimeBoundaries)
 	{
-			currentState = XS_Seen;
-			matchedMessages.push_back(mko_msg);
-			//reportResult(XS_Completed); 
+		double currentTime = -1.0;
+		emit getTime(&currentTime);
+
+		if (fabs(currentTime + 1.0) < 0.01)
+			throw std::exception("XChgListener: ошибка получения метки времени при обработке сообщения");
+
+		// если время ещё не настало, пропускаем анализ сообщения
+		if (currentTime < timeStart)
+			return;
+
+		if (currentTime > timeEnd)
+			return reportResult();
 	}
+
+	if (checkDataMatch(mko_msg.words)) // всё сошлось
+		saveMatchedMessage(mko_msg);
+
+	// проверка, не закончилось ли время, отведённое на проверку
+	//if ((localTimestamp() - localStartTime) > waitTime)
+	//	return reportResult();
 }
 
-void XChgListener::reportResult( XChgState result )
+// "быстрая" проверка по простым полям
+bool XChgListener::fastCheckMessageMismatch( const OMNI_msg& mko_msg )
 {
-	emit Completed(this, result);
+	return ((mko_msg.receive != rxFlag) ||
+		(mko_msg.chan != line) ||
+		(mko_msg.addr != addr) || 
+		((saddr != 0) && (mko_msg.saddr != saddr)));
 }
 
-void XChgListener::setup( int _addr, int _saddr, double _timeStart, 
+void XChgListener::saveMatchedMessage( const OMNI_msg& mko_msg )
+{
+	currentState = XS_Seen;
+	matchedMessages.push_back(mko_msg);
+	emit MessageMatched(&mko_msg);
+	if (singleShot)
+		reportResult();
+}
+
+void XChgListener::reportResult()
+{
+	finished = true;
+	emit Completed(this);
+}
+
+void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart, 
 	double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag )
 {
+	line = _line;
 	rxFlag = _rxFlag;
 	addr = _addr;
 	saddr = _saddr;
@@ -51,7 +86,16 @@ void XChgListener::setup( int _addr, int _saddr, double _timeStart,
 	timeEnd = _timeEnd;
 	waitTime = _waitTime;
 
-	// [[1,0xFFAC],[[1,0x3265],[2,0x6321],[3,0x1010]]
+/*[
+		[
+			[1,0xFFAC],
+		],
+		[
+			[1, 0x3265],
+			[2, 0x6321, 0x0FFF],
+			[3, 0x0FA0, 0x0FFF, 0xFAF]
+		]
+	]*/
 	for (auto messageIt = _dataWords.begin(); messageIt != _dataWords.end(); ++messageIt)
 	{
 		MESSAGE_MATCH_DATA msgMatch;
@@ -60,43 +104,97 @@ void XChgListener::setup( int _addr, int _saddr, double _timeStart,
 		for (auto dataIt = rawMessageMatchData.begin(); dataIt != rawMessageMatchData.end(); ++dataIt)
 		{
 			QVariantList rawWordMatchData = dataIt->toList();
-			if (rawWordMatchData.size() != 2)
-				throw std::invalid_argument("Message info len != 2");
-
-			msgMatch.push_back(WORD_MATCH_DATA(static_cast<unsigned char>(rawWordMatchData[0].toInt()), 
-					static_cast<unsigned char>(rawWordMatchData[1].toInt()) ));
+			switch (rawWordMatchData.size())
+			{
+			case 2:
+				// [1, 0xFFAC]
+				msgMatch.push_back(
+					WORD_MATCH_DATA(
+						static_cast<unsigned char> (rawWordMatchData[0].toInt()) - 1, /*номер СД*/ 
+						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение min*/
+						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение max*/
+						0xFFFF																									  /*маска*/
+						)
+					);
+				break;
+			case 3:
+				// [1, 0x0FAC, 0x0FFF]
+				msgMatch.push_back(
+					WORD_MATCH_DATA(
+						static_cast<unsigned char> (rawWordMatchData[0].toInt()) - 1, /*номер СД*/
+						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение min*/
+						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение max*/
+						static_cast<unsigned short>(rawWordMatchData[2].toInt())	/*маска*/
+						)
+					);
+				break;
+			case 4:
+				// [1, 0x0FA0, 0x0FFF, 0xFAF]
+				msgMatch.push_back(
+					WORD_MATCH_DATA(
+						static_cast<unsigned char> (rawWordMatchData[0].toInt()) - 1, /*номер СД*/
+						static_cast<unsigned short>(rawWordMatchData[1].toInt()), /*значение min*/
+						static_cast<unsigned short>(rawWordMatchData[3].toInt()), /*значение max*/
+						static_cast<unsigned short>(rawWordMatchData[2].toInt())	/*маска*/
+						)
+					);
+				break;
+			default:
+				throw std::invalid_argument("Неверное описание слова данных");
+			}
 		}
 
-		filters.push_back(msgMatch);
+		messageFilters.push_back(msgMatch);
 	}
 
-	obeyOnboardTimeLimit = ((timeEnd >= 0) && (waitTime == 0));
+	obeyOnboardTimeBoundaries = ((timeEnd > 0) && (timeStart > 0));
 	
-	localStartTime = localTimestamp();
+	//localStartTime = (waitTime > 0) ? localTimestamp() : -1;
+
+	// если нет хотя бы одной границы по БВ, форсируем остановку через waitTime мс
+	if (!obeyOnboardTimeBoundaries)
+		QTimer::singleShot(waitTime * 1000, this, SLOT(reportResult()));
 }
 
-XChgListener::XChgListener( Mko_Monitor* pParent, int xchgid )
-	: id(xchgid), parent(pParent), currentState(XS_None), obeyOnboardTimeLimit(true)
+XChgListener::XChgListener( int xchgid, bool _singleShot )
+	: id(xchgid), currentState(XS_None), 
+	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot)
 {	}
 
-double XChgListener::localTimestamp()
-{
-	return double(timeGetTime()) / 1000;
-}
+//double XChgListener::localTimestamp()
+//{
+//	return double(timeGetTime()) / 1000;
+//}
 
 bool XChgListener::checkDataMatch( const QVariantList& src )
 {
-	for (auto filterIt = filters.begin(); filterIt != filters.end(); ++filterIt)
+	for (auto msgFilterIt = messageFilters.begin(); msgFilterIt != messageFilters.end(); ++msgFilterIt)
 	{
 		bool filterMatch = true;
-		for (auto wordIt = filterIt->begin(); filterMatch && (wordIt != filterIt->end()); ++wordIt)
+		for ( auto wordIt = msgFilterIt->begin(); 
+			filterMatch && (wordIt != msgFilterIt->end()); 
+			++wordIt )
 		{
-			unsigned char wordNum = wordIt->first;
-			unsigned short wordVal = wordIt->second;
+			unsigned char  wordNum     = std::get<0>(*wordIt);
+			unsigned short wordValMin  = std::get<1>(*wordIt);
+			unsigned short wordValMax  = std::get<2>(*wordIt);
+			unsigned short wordValMask = std::get<3>(*wordIt);
 
-			filterMatch = ((wordNum < src.length()) &&
-				(static_cast<unsigned short>(src[wordNum].toUInt()) == wordVal));
+			if (wordNum >= src.length())
+			{
+				filterMatch = false;
+				break;
+			}
+
+			unsigned short realValueMasked = \
+				static_cast<unsigned short>(src[wordNum].toUInt()) & wordValMask;
+
+			filterMatch = (
+					(realValueMasked >= (wordValMin & wordValMask)) &&
+					(realValueMasked <= (wordValMax & wordValMask))
+				);
 		}
+
 		if (filterMatch)
 			return true;
 	}

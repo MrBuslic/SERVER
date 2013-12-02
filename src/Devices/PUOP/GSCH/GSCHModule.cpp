@@ -23,7 +23,10 @@ HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::share
 }
 
 GSCHModuleDevice::GSCHModuleDevice(ViRsrc _addr): HWDevice(), 
-							upi_group (UPI_CHAN_1, UPI_CHAN_4, 1, false/*активный уровень 0*/)
+							upi_group (UPI_CHAN_1, UPI_CHAN_4, 1, false/*активный уровень 0*/),
+							osc_group (T_CHAN_1, OSC_CHAN_2, 250, true),
+							oscilator_running(false),
+							periods(250)
 {
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 }
@@ -48,6 +51,9 @@ void GSCHModuleDevice::format_message(const char* msg, int err_code)
 
 bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_ctrl)
 {
+	ols()->stop_ols(GENERATOR);
+	ols()->gsch_init();
+	ols()->set_mask(upi_group.get_mask()[0]);
 	bool res = true;
 	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
 	ViUInt32 form_mask[2] = {0xFFFFFFFC,0xFFFFFFFF};
@@ -141,7 +147,34 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
 	ols()->set_channels(upi_group);
 	ols()->set_gen_state(form_mask, 1);
+	if (oscilator_running)
+	{
+		ols()->oscilator_init(osc_freq);
+		ols()->set_mask(osc_group.get_mask()[0]);
+		ols()->set_channels(osc_group, false, -1);
+	}
 	return res;
 }
 
 
+void GSCHModuleDevice::generate_frame(float _freq, int _periods, int length, bool _forward)
+{
+	osc_freq = _freq;
+	ols()->stop_ols(GENERATOR);
+	ols()->oscilator_init(osc_freq);
+	osc_group.set_periods(_periods);
+	periods = _periods;
+	osc_group.clear_channels();
+	for (int i = 0; i < (periods/2); i++)
+		osc_group.set_channels(CHAN_LIST() << OSC_CHAN_1 << OSC_CHAN_2, i);
+
+	if (_forward)
+		for (int j = 0; j < length; j++)
+			osc_group.add_channels(CHAN_LIST() << T_CHAN_1 << T_CHAN_2, j);
+	else
+		for (int j = periods-1; j > periods-1-length; j--)
+			osc_group.add_channels(CHAN_LIST() << T_CHAN_1 << T_CHAN_2, j);
+	ols()->set_mask(osc_group.get_mask()[0]);
+	ols()->set_channels(osc_group, false, -1);
+	oscilator_running = true;
+}

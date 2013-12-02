@@ -22,6 +22,10 @@
 #include "Listeners/BU_MBK04Data.h"
 #include "Listeners/BU_MkoData.h"
 
+#include "Cycle/CycleXMLReader.h"
+
+class MonCyclogramInterface;
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -31,6 +35,8 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
+	friend class MonCyclogramInterface;
+
 	///Деструктор класса Mko_Monitor
 	~Mko_Monitor();
 
@@ -64,6 +70,7 @@ public:
 	*/
 	bool getRetrievedFlag();
 
+	/// Компоненты монитора
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 	void setupOKsMonitor(bool activeFlag);
@@ -71,6 +78,7 @@ public:
 	void setupMKOArrayMonitor(bool activeFlag);
 	void setupMCANPK(bool activeFlag);
 
+	/// Конфигурация функций НПК
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 	bool configMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
@@ -80,18 +88,31 @@ public:
 		typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
 		const int arrayID, const double timeAt);
 
+	/// Доступ к информационным массивам СПО БУ, передаваемым по МКО
 	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
 	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
 	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
 
-	void add_client();
-	void remove_client();
-
-	int setupXChgMonitor(int _addr, int _saddr, 
+	/// Управление мониторингом обменов
+	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);
+	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
+	XChgMon::XChgState getXChgState(int id);
 
-	XChgListener::XChgState getXChgState(int id);
+	/// Управление проверкой циклограммы
+	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
+	bool stopCyclogram();
+	bool isRunningCyclogram();
+	bool getCyclogramResult(QVariantList& messages);
+
+public slots:
+		void onCyclogramCompleted(bool result, QVariantList messages);
+
+public:
+	/// Счётчик подключённых клиентов
+	void add_client();
+	void remove_client();
 
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
@@ -101,9 +122,13 @@ public:
 	QMutex awaited_map_mutex;
 	///Флаг успешной регистрации сообщения
 	bool retrieved_flag;
-	///Сообщение, которое нужно зарегистрировать
 
 private:
+	MonCyclogramInterface* pHelper;
+	BUCycle::Cyclogram* pRunningCyclogram;
+	bool latestCyclogramResults;
+	QVariantList latestCyclogramMessages;
+
 	///Число слов данных в одной строке при формировании сообщения серверу
 	static const int msgs_in_row = 4;
 	static int clients;
@@ -129,7 +154,7 @@ private:
 	void read_chan(CHANNELS chan);
 
 	std::map<int /*ИД операции мониторинга*/, XChgListener* /*монитор*/> activeXChgWatchers;
-	std::map<int /*ИД операции мониторинга*/, XChgListener::XChgState> completedXChgResults;
+	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
 
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
@@ -183,11 +208,11 @@ signals:
 	void TpoDataError(QString msg);
 	void checkAliveSignal();
 	void KSFound(int KS, int chan, QVariantList data);
-	void OnboardTimeTick(int tickId, QVariant utcTime);
+	void OnboardTimeTick(int tickId, QDateTime utcTime);
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
-	void onExchangeCompleted(XChgListener* listener, XChgListener::XChgState outcome);
+	void onExchangeCompleted(XChgListener* listener);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);

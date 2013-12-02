@@ -54,7 +54,7 @@ signals:
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
 	void KSFound(int KS, int chan, QVariantList data);
-	void OnboardTimeTick(int tickId, QVariant utcStamp);
+	void OnboardTimeTick(int tickId, QDateTime utcStamp);
 
 public slots:
 	void checkAlive();
@@ -72,12 +72,16 @@ public slots:
 	void getOKs_MKO(QVariantList& outValues, const QVariantList& okIDs, const double timeAt);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
-	void reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, bool& result);
-	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
+	void reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, 
+		bool& result);
+	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, 
+		bool& result);
 
-	void setupXChgMonitor(int _addr, int _saddr, 
+	void setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int& xchgId);
+
+	void terminateMkoXChgWatch(int xchgId, bool& success, int& outState);
 
 	void getXChgState(int id, int& state);
 
@@ -108,6 +112,11 @@ public slots:
 	void set_awaited_ks(int KS);
 	void clear_awaited_ks(int KS);
 	void set_spobu_timer_active(bool flag);
+
+	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
+	bool stopCyclogram();
+	bool isRunningCyclogram();
+	bool getCyclogramResult(QVariantList& messages);
 };
 
 #endif
