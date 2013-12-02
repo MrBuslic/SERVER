@@ -4,11 +4,35 @@
 #include "../crashlib/Trace.h"
 #include <QAxFactory>
 
+#include "Cycle/CycleCore.h"
+
+using namespace BUCycle;
+
+class MonCyclogramInterface : public BUCycle::ILineAccessor
+{
+public:
+	MonCyclogramInterface(Mko_Monitor* parent)
+		: pParent(parent) {	}
+
+	void setupListener(XChgListener* pListener, bool state) override
+	{
+		pParent->setupListener(pListener, state);
+	}
+
+	QVariantList getOkValues(const QVariantList& ids) override
+	{
+		return pParent->getOKs_MKO(ids, static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
+	}
+
+private:
+	Mko_Monitor* pParent;
+};
+
 int Mko_Monitor::clients = 0;
 
-
 Mko_Monitor::Mko_Monitor(QObject* parent) 
-	: QThread(parent), ended(false), retrieved_flag(true), latestXChgId(0)
+	: QThread(parent), ended(false), retrieved_flag(true), 
+	latestXChgId(0), pRunningCyclogram(nullptr)
 {
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
@@ -65,18 +89,20 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	setupListener(pBU_OKCollector_Listener.get(), true);
 	setupListener(pMCANPKListener.get(), true);
+
+	pHelper = new MonCyclogramInterface(this);
 }
 
 Mko_Monitor::~Mko_Monitor()
 {
+	delete pHelper;
+
 	setupListener(pBU_TimeStamp_Listener.get(), false);
 	setupListener(pBU_MBK04Data_Listener.get(), false);
 	setupListener(pBU_MkoData_Listener.get(), false);
 
 	setupListener(pBU_OKCollector_Listener.get(), false);
 	setupListener(pMCANPKListener.get(), false);
-
-	disconnect(this);
 
 	end_thread();
 	omnibus->removeMonitor(CHANNEL_1);
@@ -271,12 +297,8 @@ void Mko_Monitor::timer_timeout()
 
 void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeFlag)
 {
-	auto rec = std::find_if(listeners.begin(), listeners.end(), [&](const ListenerPtr listener)
-	{
-		return (listener == pListener);
-	});
-
-	bool watcherActive = (rec !=  listeners.end()); 
+	auto rec = std::find(listeners.begin(), listeners.end(), pListener);
+	bool watcherActive = (rec != listeners.end()); 
 
 	if (!activeFlag && watcherActive)
 	{
@@ -424,8 +446,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	}
 	toLogList(xchgResult);
 
-	disconnect(listener, SIGNAL(Completed(XChgListener*)),
-		this, SLOT(onExchangeCompleted(XChgListener*)));
+	listener->disconnect();
 	listener->deleteLater();
 
 	return true;
@@ -576,4 +597,57 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 	}
 }
 
+bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun )
+{
+	QString xmlPath = QAxFactory::serverDirPath() + QString("/cyclogram/");
+	QString fullPath = xmlPath + fname;
+
+	if (!QFile::exists(fullPath))
+		return false;
+
+	if (isRunningCyclogram())
+		return false;
+
+	pRunningCyclogram = Cyclogram_LoadFromFile(fname.toStdString());
+	if (!pRunningCyclogram)
+		return false;
+
+	pRunningCyclogram->SetExternalInterface(pHelper);
+	pRunningCyclogram->Setup();
+	return true;
+}
+
+bool Mko_Monitor::isRunningCyclogram()
+{
+	return (pRunningCyclogram != nullptr);
+}
+
+bool Mko_Monitor::getCyclogramResult(QVariantList& messages)
+{
+	if (isRunningCyclogram())
+	{
+		messages = pRunningCyclogram->getMessages();
+		return pRunningCyclogram->getSuccess();
+	}
+
+	messages = latestCyclogramMessages;
+	return latestCyclogramResults;
+}
+
+void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages )
+{
+	latestCyclogramResults = result;
+	latestCyclogramMessages = messages;
+
+	pRunningCyclogram->deleteLater();
+	pRunningCyclogram = nullptr;
+}
+
+bool Mko_Monitor::stopCyclogram()
+{
+	if (!isRunningCyclogram())
+		return false;
+
+	pRunningCyclogram->ForceStop();
+}
 

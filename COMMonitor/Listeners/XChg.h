@@ -14,7 +14,7 @@ class XChgListener : public QObject, public MonitorListenerInterface
 public:
 	typedef std::vector<OMNI_msg> MSG_VECTOR;
 
-	explicit XChgListener(int xchgid);
+	explicit XChgListener(int xchgid, bool _singleShot = false);
 	void setup(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);
@@ -24,6 +24,9 @@ public:
 	const MSG_VECTOR& getMatchedMessages() const { return matchedMessages; };
 
 	void Commit(const OMNI_msg& mko_msg) override;
+
+public slots:
+	void reportResult();
 
 signals:
 	void Completed(XChgListener* pThis);
@@ -46,17 +49,19 @@ private:
 	int addr, saddr;
 	double timeStart, timeEnd, waitTime;
 	bool rxFlag;
+	bool singleShot;
 	FILTER_DATA messageFilters;
 	
-	bool obeyOnboardTimeLimit;
+	bool obeyOnboardTimeBoundaries;
 	double localStartTime;
 	XChgMon::XChgState currentState;
 	bool finished;
 
 	MSG_VECTOR matchedMessages;
 
-	double localTimestamp();
-	void reportResult();
+	//double localTimestamp();
+	bool fastCheckMessageMismatch(const OMNI_msg& mko_msg);
+	void saveMatchedMessage(const OMNI_msg& mko_msg);
 	bool checkDataMatch(const QVariantList& src);
 };
 

@@ -121,10 +121,8 @@ namespace BU_Data
 
 	private:
 		MkoOKSnapshot() {} ;
-		int encodeAddrData(const unsigned char addr, const unsigned char sAddr, 
-			const unsigned char wordNum) const;
-		void decodeAddrData(const int addrHash, unsigned char& addr, unsigned char& sAddr, 
-			unsigned char& wordNum) const;
+		int encodeAddrData(const unsigned char pass, const unsigned char addr, 
+			const unsigned char sAddr, const unsigned char wordNum) const;
 
 		RawBuMsgWords values;
 	};

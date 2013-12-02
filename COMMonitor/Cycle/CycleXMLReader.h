@@ -1,11 +1,12 @@
 #ifndef CYCLEXMLREADER_H
 #define CYCLEXMLREADER_H
 
-#include "CycleCore.h"
+#include <string>
 
 namespace BUCycle
 {
-	Cycle::Ptr Load(const std::string& fname);
+	class Cyclogram;
+	Cyclogram* Cyclogram_LoadFromFile(const std::string& fname);
 }
 
 #endif // CYCLEXMLREADER_H

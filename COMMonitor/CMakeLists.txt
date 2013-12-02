@@ -10,7 +10,6 @@ set(SOURCES main.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
 						Cycle/CycleCore.cpp
-						Cycle/CycleSM.cpp
 						Cycle/CycleXMLReader.cpp
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
@@ -26,7 +25,6 @@ set(HEADERS mon_application.h
 						BU_DataStructs.h
 						MArrayReader.h
 						Cycle/CycleCore.h
-						Cycle/CycleSM.h
 						Cycle/CycleXMLReader.h
 						../crashlib/Trace.h
 						Listeners/BaseListener.h

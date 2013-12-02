@@ -112,6 +112,11 @@ public slots:
 	void set_awaited_ks(int KS);
 	void clear_awaited_ks(int KS);
 	void set_spobu_timer_active(bool flag);
+
+	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
+	bool stopCyclogram();
+	bool isRunningCyclogram();
+	bool getCyclogramResult(QVariantList& messages);
 };
 
 #endif

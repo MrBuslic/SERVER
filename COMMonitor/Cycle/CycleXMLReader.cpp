@@ -1,5 +1,7 @@
 #include "CycleXMLReader.h"
 
+#include "CycleCore.h"
+
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
 #include <boost/lexical_cast.hpp>
@@ -38,29 +40,29 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoOperation MkoOperation_fromXML(wptree node)
+	static MkoOperation* MkoOperation_fromXML(wptree node, QObject* parent = nullptr)
 	{
-		MkoOperation ret;
-		ret.parms = MkoXchg_fromXML(node.get_child(L"MkoXchg"));
+		MkoOperation* ret = new MkoOperation(parent);
+		ret->mkoParms = MkoXchg_fromXML(node.get_child(L"MkoXchg"));
 		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Values"))
 		{
 			if (valNode.first.compare(L"Value"))
 				continue;
-			ret.values.push_back(ValueFilter_fromXML(valNode.second));
+			ret->values.push_back(ValueFilter_fromXML(valNode.second));
 		}
 		return ret;
 	}
 
-	static WaitOperation WaitOperation_fromXML(wptree node)
+	static WaitOperation* WaitOperation_fromXML(wptree node, QObject* parent = nullptr)
 	{
-		WaitOperation ret;
-		ret.delay = node.get<int>(L"<xmlattr>.delay");
+		WaitOperation* ret = new WaitOperation(parent);
+		ret->delay = node.get<int>(L"<xmlattr>.delay");
 		return ret;
 	}
 
-	static OkOperation OkOperation_fromXML(wptree node)
+	static OkOperation* OkOperation_fromXML(wptree node, QObject* parent = nullptr)
 	{
-		OkOperation ret;
+		OkOperation* ret = new OkOperation(parent);
 		BOOST_FOREACH(const wptree::value_type & block, node)
 		{
 			if (block.first.compare(L"Block"))
@@ -76,49 +78,46 @@ namespace BUCycle
 				vals.push_back(value.second.get<int>(L"<xmlattr>.id"));
 			}
 
-			ret.values.push_back(OkOperation::OkValues(vals, flt));
+			ret->values.push_back(OkOperation::OkValues(vals, flt));
 		}
 		return ret;
 	}
 
-	static Stage::Ptr StagePtr_fromXML(wptree node)
+	static Stage* StagePtr_fromXML(wptree node, QObject* parent = nullptr)
 	{
 		if (!node.get(L"<xmlattr>.dummy", L"").empty())
 		{
 			return nullptr;
 		}
 
-		Stage::Ptr pStage = Stage::Ptr(new Stage());
+		Stage* pStage = new Stage(parent);
 		pStage->id = node.get<int>(L"<xmlattr>.id");
 		pStage->descr = node.get<std::wstring>(L"<xmlattr>.descr");
 		pStage->startTime = TimeToSeconds(node.get<std::wstring>(L"<xmlattr>.time"));
 
 		pStage->kuName = node.get<std::wstring>(L"MKO.<xmlattr>.kuName");
-		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"MKO.MkoOp"));
+		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"MKO.MkoOp"), pStage);
 
 		BOOST_FOREACH(const wptree::value_type & opNode, node.get_child(L"Operations"))
 		{
-			BaseOperation::Ptr opPtr;
+			BaseOperation* opPtr;
 			if (!opNode.first.compare(L"OkOp"))
 			{
-				opPtr = BaseOperation::Ptr(
-					new OkOperation(OkOperation_fromXML(opNode.second))
-					);
+				opPtr = OkOperation_fromXML(opNode.second, pStage);
 			}
 			else if (!opNode.first.compare(L"MkoOp"))
 			{
-				opPtr = BaseOperation::Ptr(
-					new MkoOperation(MkoOperation_fromXML(opNode.second))
-					);
+				opPtr = MkoOperation_fromXML(opNode.second, pStage);
 			}
 			else if (!opNode.first.compare(L"WaitOp"))
 			{
-				opPtr = BaseOperation::Ptr(
-					new WaitOperation(WaitOperation_fromXML(opNode.second))
-					);
+				opPtr = WaitOperation_fromXML(opNode.second, pStage);
 			}
 			else
+			{
+				delete pStage;
 				throw std::invalid_argument("Unsupported operation type!");
+			}
 
 			pStage->operations.push_back(opPtr);
 		}
@@ -126,14 +125,15 @@ namespace BUCycle
 		return pStage;
 	}
 
-	Cycle::Ptr Load( const std::string& fname )
+	Cyclogram* Cyclogram_LoadFromFile( const std::string& fname )
 	{
+		Cyclogram* ret = nullptr;
 		wptree T;
 		try
 		{
 			read_xml(fname, T);
 
-			Cycle::Ptr ret = Cycle::Ptr(new Cycle());
+			ret = new Cyclogram();
 
 			auto cycleData = T.get_child(L"Cycle"); // root node
 
@@ -142,15 +142,17 @@ namespace BUCycle
 				if (stageNode.first.compare(L"Stage"))
 					continue;
 
-				Stage::Ptr pStage = StagePtr_fromXML(stageNode.second);
-				if (pStage.get())
-					ret->stages.push_back(pStage);
+				Stage* pStage = StagePtr_fromXML(stageNode.second, ret);
+				if (pStage)
+					ret->RegisterStage(pStage);
 			}
 
 			return ret;
 		}
 		catch( const std::exception& )
 		{
+			if (ret)
+				delete ret;
 			return nullptr;
 		}
 		return nullptr;
