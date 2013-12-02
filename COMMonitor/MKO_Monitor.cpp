@@ -104,8 +104,6 @@ Mko_Monitor::~Mko_Monitor()
 	setupListener(pBU_OKCollector_Listener.get(), false);
 	setupListener(pMCANPKListener.get(), false);
 
-	disconnect(this);
-
 	end_thread();
 	omnibus->removeMonitor(CHANNEL_1);
 	omnibus->removeMonitor(CHANNEL_2);
@@ -299,12 +297,8 @@ void Mko_Monitor::timer_timeout()
 
 void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeFlag)
 {
-	auto rec = std::find_if(listeners.begin(), listeners.end(), [&](const ListenerPtr listener)
-	{
-		return (listener == pListener);
-	});
-
-	bool watcherActive = (rec !=  listeners.end()); 
+	auto rec = std::find(listeners.begin(), listeners.end(), pListener);
+	bool watcherActive = (rec != listeners.end()); 
 
 	if (!activeFlag && watcherActive)
 	{
@@ -452,8 +446,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	}
 	toLogList(xchgResult);
 
-	disconnect(listener, SIGNAL(Completed(XChgListener*)),
-		this, SLOT(onExchangeCompleted(XChgListener*)));
+	listener->disconnect();
 	listener->deleteLater();
 
 	return true;
@@ -606,14 +599,21 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 
 bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun )
 {
+	QString xmlPath = QAxFactory::serverDirPath() + QString("/cyclogram/");
+	QString fullPath = xmlPath + fname;
+
+	if (!QFile::exists(fullPath))
+		return false;
+
 	if (isRunningCyclogram())
 		return false;
 
-	Cyclogram* newCyclo = Cyclogram_LoadFromFile(fname.toStdString());
-	if (!newCyclo)
+	pRunningCyclogram = Cyclogram_LoadFromFile(fname.toStdString());
+	if (!pRunningCyclogram)
 		return false;
 
-	newCyclo->SetExternalInterface(pHelper);
+	pRunningCyclogram->SetExternalInterface(pHelper);
+	pRunningCyclogram->Setup();
 	return true;
 }
 
@@ -622,16 +622,32 @@ bool Mko_Monitor::isRunningCyclogram()
 	return (pRunningCyclogram != nullptr);
 }
 
-bool Mko_Monitor::getCyclogramResult()
+bool Mko_Monitor::getCyclogramResult(QVariantList& messages)
 {
-	return false;
+	if (isRunningCyclogram())
+	{
+		messages = pRunningCyclogram->getMessages();
+		return pRunningCyclogram->getSuccess();
+	}
+
+	messages = latestCyclogramMessages;
+	return latestCyclogramResults;
 }
 
 void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages )
 {
-	latestCyclogramResults = messages;
+	latestCyclogramResults = result;
+	latestCyclogramMessages = messages;
+
 	pRunningCyclogram->deleteLater();
 	pRunningCyclogram = nullptr;
 }
 
+bool Mko_Monitor::stopCyclogram()
+{
+	if (!isRunningCyclogram())
+		return false;
+
+	pRunningCyclogram->ForceStop();
+}
 

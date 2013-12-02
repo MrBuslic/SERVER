@@ -52,14 +52,16 @@ private:
 	bool singleShot;
 	FILTER_DATA messageFilters;
 	
-	bool obeyOnboardTimeLimit;
+	bool obeyOnboardTimeBoundaries;
 	double localStartTime;
 	XChgMon::XChgState currentState;
 	bool finished;
 
 	MSG_VECTOR matchedMessages;
 
-	double localTimestamp();
+	//double localTimestamp();
+	bool fastCheckMessageMismatch(const OMNI_msg& mko_msg);
+	void saveMatchedMessage(const OMNI_msg& mko_msg);
 	bool checkDataMatch(const QVariantList& src);
 };
 

@@ -83,14 +83,14 @@ namespace BUCycle
 		return ret;
 	}
 
-	static Stage* StagePtr_fromXML(wptree node)
+	static Stage* StagePtr_fromXML(wptree node, QObject* parent = nullptr)
 	{
 		if (!node.get(L"<xmlattr>.dummy", L"").empty())
 		{
 			return nullptr;
 		}
 
-		Stage* pStage = new Stage();
+		Stage* pStage = new Stage(parent);
 		pStage->id = node.get<int>(L"<xmlattr>.id");
 		pStage->descr = node.get<std::wstring>(L"<xmlattr>.descr");
 		pStage->startTime = TimeToSeconds(node.get<std::wstring>(L"<xmlattr>.time"));
@@ -142,7 +142,7 @@ namespace BUCycle
 				if (stageNode.first.compare(L"Stage"))
 					continue;
 
-				Stage* pStage = StagePtr_fromXML(stageNode.second);
+				Stage* pStage = StagePtr_fromXML(stageNode.second, ret);
 				if (pStage)
 					ret->RegisterStage(pStage);
 			}

@@ -54,6 +54,8 @@ QAXFACTORY_END()
 
 std::ofstream code_logging;
 
+#include "Cycle/CycleXMLReader.h"
+
 int main(int argc, char **argv)
 {
 	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
@@ -69,6 +71,13 @@ int main(int argc, char **argv)
 		Trace::SetOutputStream(code_logging);
 		Trace::SetOutputLevel(Trace::MSG_DEBUG);
 	};
+
+	if(argc > 1 && !strcmp(argv[1], "-x"))
+	{
+		//std::locale();
+		auto var = BUCycle::Cyclogram_LoadFromFile("d:\\migrate\\projects\\ÌÖÀ\\parser\\cycle_gen\\cycgen\\bin\\Debug\\out.xml");
+		return -1;
+	}
 
 	const char* arg = "-i";
 	if(argc > 1 && !strcmp(argv[1], arg))

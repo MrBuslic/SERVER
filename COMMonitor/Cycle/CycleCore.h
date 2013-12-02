@@ -2,6 +2,7 @@
 #define CYCLECORE_H
 
 #include <list>
+#include <vector>
 #include <tuple>
 #include <string>
 
@@ -20,9 +21,8 @@ namespace BUCycle
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
 	};
 
-	class MkoXchg
+	struct MkoXchg
 	{
-	public:
 		int line;
 		int addr;
 		int saddr;
@@ -30,9 +30,8 @@ namespace BUCycle
 		int wordNum;
 	};
 
-	class ValueFilter
+	struct ValueFilter
 	{
-	public:
 		int valueLo;
 		int valueHi;
 		int mask;
@@ -51,7 +50,9 @@ namespace BUCycle
 			: QObject(parent), pExt(nullptr) {};
 		void SetExternalInterface(ILineAccessor* ptr) 
 			{ pExt  = ptr; }
+
 		virtual bool Setup() = 0;
+		virtual void ForceStop() = 0;
 		virtual QString Description() = 0;
 
 	signals:
@@ -64,6 +65,7 @@ namespace BUCycle
 	public:
 		WaitOperation(QObject* parent = nullptr);
 		bool Setup() override;
+		void ForceStop() override;
 		QString Description() override;
 
 		int delay;
@@ -77,6 +79,7 @@ namespace BUCycle
 	public:
 		explicit OkOperation(QObject* parent = nullptr);
 		bool Setup() override;
+		void ForceStop() override;
 		QString Description() override;
 
 		typedef std::pair<std::list<int>, ValueFilter> OkValues;
@@ -88,14 +91,20 @@ namespace BUCycle
 		static const int OP_TIMEOUT = 4;
 	public:
 		explicit MkoOperation(QObject* parent = nullptr);
+
 		bool Setup() override;
+		void ForceStop() override;
 		QString Description() override;
+
+		void SetTimeout(int timeoutSeconds);
+		void SetStartTime(double stime);
 
 		MkoXchg mkoParms;
 		std::list<ValueFilter> values;
-		int timeout;
 
 	private:
+		int timeout;
+		double startTime;
 		QVariantList buildXChgFilter();
 		void onExchangeResult(XChgListener* pXChgList);
 
@@ -106,6 +115,7 @@ namespace BUCycle
 	{
 		Q_OBJECT
 	public:
+		Stage(QObject* pParent);
 		typedef std::list<BaseOperation*> Operations;
 
 		int id;
@@ -117,6 +127,8 @@ namespace BUCycle
 		Operations operations;
 
 		void Setup();
+		void ForceStop();
+
 		void SetExternalInterface(ILineAccessor* ptr);
 
 	signals:
@@ -127,6 +139,16 @@ namespace BUCycle
 		void onInitialOpCompleted(QString result);
 	
 	private:
+		enum State 
+		{
+			ss_Invalid = 0,
+			ss_WaitingInitial,
+			ss_WaitingOperaton,
+			ss_WaitingStop,
+			ss_Completed
+		};
+		
+		State currentState;
 		void reportResult(bool successFlag);
 		//QList<QString> operationResults;
 		QVariantList operationResults;
@@ -140,6 +162,12 @@ namespace BUCycle
 		void SetExternalInterface(ILineAccessor* ptr);
 		void FilterStages(const QVariantList& validIDs);
 		void RegisterStage(Stage* ptr);
+
+		void Setup();
+		void ForceStop();
+
+		bool getSuccess();
+		const QVariantList& getMessages();
 	
 	public slots:
 		void onStageComplete(int id, bool result, QVariantList messages);
@@ -148,7 +176,10 @@ namespace BUCycle
 		void Completed(bool result, QVariantList messages);
 
 	private:
-		std::list<Stage*> stages;
+		bool successFlag;
+		QVariantList allMessages;
+		std::vector<int> passedStageIDs;
+		std::vector<Stage*> stages;
 	};
 }
 
