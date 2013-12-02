@@ -316,6 +316,7 @@ int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 	frame_handler.setModeParams(modeData);
 	OCHISTIT_IMIT_KADR_impl();
 	getModuleReference<FRAMEModule>().start_imit();
+	(*getModuleReference<GSCHModule>())->generate_frame(0.5e-6, 250, 1, true);
 	return SUCCESS;
 }
 int MApplication::OTKLYUCHIT_IMIT_KADR_impl()

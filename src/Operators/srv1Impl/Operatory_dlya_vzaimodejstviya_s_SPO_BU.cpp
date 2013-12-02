@@ -5,7 +5,7 @@ int MApplication::decode_utc(const QString& utc)
 	QDateTime tmp = QDateTime::fromString(utc, "yyyy.MM.dd hh:mm:ss");
 	QTime& tmp_time = tmp.time();
 	QDate& tmp_date = tmp.date();
-	return tmp_time.second() + (tmp_time.minute() << 6) + (tmp_time.hour() << 12) + (tmp_date.day() << 17) + (tmp_date.month() << 22) + ((tmp_date.year()-2000) << 26);
+	return tmp_time.second() + (tmp_time.minute() << 6) + (tmp_time.hour() << 12) + ((tmp_date.day()-1) << 17) + ((tmp_date.month()-1) << 22) + ((tmp_date.year()-2000) << 26);
 }
 
 int MApplication::get_bv_seconds( const QString& bv )
