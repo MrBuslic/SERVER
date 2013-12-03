@@ -3,6 +3,7 @@
 #include "Listeners/OKNPK.h"
 #include "../crashlib/Trace.h"
 #include <QAxFactory>
+#include <QTextCodec>
 
 #include "Cycle/CycleCore.h"
 
@@ -608,7 +609,9 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	if (isRunningCyclogram())
 		return false;
 
-	pRunningCyclogram = Cyclogram_LoadFromFile(fname.toStdString());
+	pRunningCyclogram = Cyclogram_LoadFromFile(
+		QTextCodec::codecForName("CP1251")->fromUnicode(fullPath).data()
+		);
 	if (!pRunningCyclogram)
 		return false;
 
@@ -617,7 +620,8 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		pRunningCyclogram->FilterStages(stepsToRun);
 
 	pRunningCyclogram->Setup();
-	return true;
+	return (connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList)),
+		this, SLOT(onCyclogramCompleted(bool, QVariantList))));
 }
 
 bool Mko_Monitor::isRunningCyclogram()
@@ -652,5 +656,6 @@ bool Mko_Monitor::stopCyclogram()
 		return false;
 
 	pRunningCyclogram->ForceStop();
+	return true;
 }
 

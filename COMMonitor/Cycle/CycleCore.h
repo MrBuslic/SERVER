@@ -76,6 +76,7 @@ namespace BUCycle
 
 	class OkOperation : public BaseOperation
 	{
+		Q_OBJECT
 	public:
 		explicit OkOperation(QObject* parent = nullptr);
 		bool Setup() override;
@@ -88,6 +89,7 @@ namespace BUCycle
 
 	class MkoOperation : public BaseOperation
 	{
+		Q_OBJECT
 		static const int OP_TIMEOUT = 4;
 	public:
 		explicit MkoOperation(QObject* parent = nullptr);
@@ -102,11 +104,13 @@ namespace BUCycle
 		MkoXchg mkoParms;
 		std::list<ValueFilter> values;
 
+	private slots:
+		void onExchangeResult(XChgListener* pXChgList);
+
 	private:
 		int timeout;
 		double startTime;
 		QVariantList buildXChgFilter();
-		void onExchangeResult(XChgListener* pXChgList);
 
 		XChgListener* pListener;
 	};

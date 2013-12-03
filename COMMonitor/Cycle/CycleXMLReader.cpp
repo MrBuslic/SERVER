@@ -97,6 +97,7 @@ namespace BUCycle
 
 		pStage->kuName = node.get<std::wstring>(L"MKO.<xmlattr>.kuName");
 		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"MKO.MkoOp"), pStage);
+		pStage->initialOp->SetStartTime(pStage->startTime);
 
 		BOOST_FOREACH(const wptree::value_type & opNode, node.get_child(L"Operations"))
 		{

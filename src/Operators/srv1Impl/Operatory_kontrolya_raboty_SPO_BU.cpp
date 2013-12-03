@@ -43,23 +43,6 @@ int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
 	return ok ? SUCCESS : LOGIC_ERROR;
 }
 
-static QString getStateDescr(const XChgState state)
-{
-	switch(state)
-	{
-	case XS_Invalid:
-		return "Неверный идентификатор операции";
-	case XS_NotSeen:
-		return "Подходящие обмены не зафиксированы";
-	case XS_None:
-		return "Не зафиксированы обмены по МКО";
-	case XS_Seen:
-		return "Обнаружены подходящие обмены";
-	default:
-		throw std::invalid_argument("Некорректное состояние обмена");
-	}
-}
-
 int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA, 
 	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
 	int DLIT, QVariantList MASS1)
@@ -94,7 +77,7 @@ int MApplication::SNYAT_NPK_MKO_impl(int ID)
 
 	XChgState xs_state = static_cast<XChgState>(state);
 	toProtocol(QString("Состояние обмена %1 на момент снятия контроля: %2")\
-		.arg(ID).arg(getStateDescr(xs_state)));
+		.arg(ID).arg(XChgStateNameResolver::getStateDescr(xs_state)));
 
 	return res ? SUCCESS : LOGIC_ERROR;
 }
@@ -110,7 +93,7 @@ int MApplication::DA_NPK_MKO_impl(int ID)
 
 	XChgState xs_state = static_cast<XChgState>(state);
 	toProtocol(QString("Состояние обмена %1: %2")\
-		.arg(ID).arg(getStateDescr(xs_state)));
+		.arg(ID).arg(XChgStateNameResolver::getStateDescr(xs_state)));
 
 	return (xs_state == XS_Seen) ? SUCCESS : LOGIC_ERROR;
 }
@@ -126,7 +109,7 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 
 	XChgState xs_state = static_cast<XChgState>(state);
 	toProtocol(QString("Состояние обмена %1: %2")\
-		.arg(ID).arg(getStateDescr(xs_state)));
+		.arg(ID).arg(XChgStateNameResolver::getStateDescr(xs_state)));
 
 	return ((xs_state == XS_NotSeen) || (xs_state == XS_None)) ? SUCCESS : LOGIC_ERROR;
 }

@@ -42,12 +42,12 @@ namespace BUCycle
 
 	QString WaitOperation::Description()
 	{
-		return QString("Ожидание %1 с.").arg(delay);
+		return QString("РћР¶РёРґР°РЅРёРµ %1 СЃ.").arg(delay);
 	}
 
 	void WaitOperation::ForceStop()
 	{
-		emit Completed("Операция прервана");
+		emit Completed("РћРїРµСЂР°С†РёСЏ РїСЂРµСЂРІР°РЅР°");
 	}
 
 	bool MkoOperation::Setup()
@@ -58,7 +58,7 @@ namespace BUCycle
 		pListener = new XChgListener(-1, true);
 		pListener->setParent(this);
 
-		if (startTime > 0.0)
+		if (startTime > -1.0)
 			pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
 				startTime, startTime + 4.0, 0, buildXChgFilter(), true);
 		else
@@ -67,7 +67,7 @@ namespace BUCycle
 
 		if (!connect(pListener, SIGNAL(Completed(XChgListener*)), 
 			this, SLOT(onExchangeResult(XChgListener*))))
-				//throw std::exception("Ошибка установки операции мониторинга МКО");
+				//throw std::exception("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РѕРїРµСЂР°С†РёРё РјРѕРЅРёС‚РѕСЂРёРЅРіР° РњРљРћ");
 				return false;
 
 		pExt->setupListener(pListener, true);
@@ -86,37 +86,35 @@ namespace BUCycle
 		if (state == XChgMon::XS_Seen)
 			emit Completed("");
 		else
-			emit Completed(QString("Мониторинг обмена: код состояния %1").arg(state));
+			emit Completed(QString("РњРѕРЅРёС‚РѕСЂРёРЅРі РѕР±РјРµРЅР°: %1")\
+			.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
 	}
 
 	QVariantList MkoOperation::buildXChgFilter()
 	{
-		QVariantList innerFilter;
+		QVariantList innerFilter, messageFilter, topmostList;
 		assert(mkoParms.wordNum == std::distance(values.begin(), values.end()));
 
 		int idx = mkoParms.wordStart;
 		auto it = values.begin();
 		for (	; it != values.end(); ++it, ++idx)
 		{
-			innerFilter << (QVariantList() << idx << it->valueLo 
+			innerFilter.push_back(QVariantList() << idx << it->valueLo 
 				<< it->mask << it->valueHi);
 		}
 
-		return \
-			QVariantList() << 
-				(QVariantList() <<
-					innerFilter
-				);
+		messageFilter.push_back(innerFilter);
+		return messageFilter;
 	}
 
 	QString MkoOperation::Description()
 	{
 		if (mkoParms.wordNum > 1)
-			return QString("Контроль МКО (%1/%2/%3/%4-%5)").arg(mkoParms.line)\
+			return QString("РљРѕРЅС‚СЂРѕР»СЊ РњРљРћ (%1/%2/%3: %4-%5 СЃР».)").arg(mkoParms.line)\
 			.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart)\
 			.arg(mkoParms.wordStart + mkoParms.wordNum);
 		else
-			return QString("Контроль МКО (%1/%2/%3/%4)").arg(mkoParms.line)\
+			return QString("РљРѕРЅС‚СЂРѕР»СЊ РњРљРћ (%1/%2/%3: %4 СЃР».)").arg(mkoParms.line)\
 				.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart);
 	}
 
@@ -131,7 +129,7 @@ namespace BUCycle
 		{
 			pExt->setupListener(pListener, false);
 			pListener->disconnect();
-			emit Completed("Операция прервана");
+			emit Completed("РћРїРµСЂР°С†РёСЏ РїСЂРµСЂРІР°РЅР°");
 		}
 	}
 
@@ -160,7 +158,7 @@ namespace BUCycle
 			{
 				if (!resultIt->isValid())
 				{
-					okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
+					okWrongVals += QString("%1 (РЅРµ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅ) ").arg(numIt->toInt());
 					continue;
 				}
 				
@@ -174,7 +172,7 @@ namespace BUCycle
 		}
 
 		if (!okWrongVals.isEmpty())
-			emit Completed("Неверные значения сигналов ОК: " + okWrongVals);
+			emit Completed("РќРµРІРµСЂРЅС‹Рµ Р·РЅР°С‡РµРЅРёСЏ СЃРёРіРЅР°Р»РѕРІ РћРљ: " + okWrongVals);
 		else
 			emit Completed("");
 
@@ -183,12 +181,12 @@ namespace BUCycle
 
 	QString OkOperation::Description()
 	{
-		return QString("Контроль ОК");
+		return QString("РљРѕРЅС‚СЂРѕР»СЊ РћРљ");
 	}
 
 	void OkOperation::ForceStop()
 	{
-		emit Completed("Операция прервана");
+		emit Completed("РћРїРµСЂР°С†РёСЏ РїСЂРµСЂРІР°РЅР°");
 	}
 
 	void Stage::Setup()
@@ -198,7 +196,7 @@ namespace BUCycle
 			!connect(initialOp, SIGNAL(Completed(QString)), 
 			this, SLOT(onInitialOpCompleted(QString))))
 				throw std::exception(
-					QString("Ошибка установки начальной операции шага %1 циклограммы").arg(id).toLocal8Bit()
+					QString("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РЅР°С‡Р°Р»СЊРЅРѕР№ РѕРїРµСЂР°С†РёРё С€Р°РіР° %1 С†РёРєР»РѕРіСЂР°РјРјС‹").arg(id).toLocal8Bit()
 				);
 
 		currentState = ss_WaitingInitial;
@@ -212,7 +210,7 @@ namespace BUCycle
 		{
 			initialOp->disconnect();
 
-			operationResults.append(initialOp->Description() + " - успех");
+			operationResults.append(initialOp->Description() + " - СѓСЃРїРµС…");
 
 			currentOp = operations.begin();
 			if (currentOp == operations.end())
@@ -223,13 +221,13 @@ namespace BUCycle
 			if (!connect(*currentOp, SIGNAL(Completed(QString)), 
 				this, SLOT(onOperationCompleted(QString))))
 				throw std::exception(
-					QString("Ошибка установки первой операции шага %1 циклограммы").arg(id).toLocal8Bit()
+					QString("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РїРµСЂРІРѕР№ РѕРїРµСЂР°С†РёРё С€Р°РіР° %1 С†РёРєР»РѕРіСЂР°РјРјС‹").arg(id).toLocal8Bit()
 				);
 			currentState = ss_WaitingOperaton;
 		}
 		else
 		{
-			operationResults.append(initialOp->Description() + result);
+			operationResults.append(initialOp->Description() + " - " + result);
 			return reportResult(false);
 		}
 	}
@@ -240,7 +238,7 @@ namespace BUCycle
 
 		(*currentOp)->disconnect();
 
-		QString opRes = result.isEmpty() ? " - успех" : result;
+		QString opRes = result.isEmpty() ? " - СѓСЃРїРµС…" : result;
 		operationResults.append((*currentOp)->Description() + opRes);
 
 		if (++currentOp == operations.end())
@@ -259,7 +257,7 @@ namespace BUCycle
 					)
 				)
 			{
-				operationResults.append((*currentOp)->Description() + ": ошибка установки операции");
+				operationResults.append((*currentOp)->Description() + ": РѕС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РѕРїРµСЂР°С†РёРё");
 				return reportResult(false);
 			}
 		}
@@ -297,6 +295,7 @@ namespace BUCycle
 		}
 
 		currentState = ss_WaitingStop;
+
 	}
 
 	Stage::Stage( QObject* pParent ) \
@@ -326,14 +325,14 @@ namespace BUCycle
 		stages.push_back(ptr);
 		if (!connect(ptr, SIGNAL(StageComplete(int, bool, QVariantList)),
 			this, SLOT(onStageComplete(int, bool, QVariantList))))
-			throw std::exception("Ошибка установки этапа циклограммы");
+			throw std::exception("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё СЌС‚Р°РїР° С†РёРєР»РѕРіСЂР°РјРјС‹");
 	}
 
 	void Cyclogram::onStageComplete( int id, bool result, QVariantList messages )
 	{
 		successFlag &= result;
-		QString resStr = result ? "пройден" : "ошибка";
-		allMessages << QString("   Пункт %1 - %2").arg(id).arg(resStr);
+		QString resStr = result ? "РїСЂРѕР№РґРµРЅ" : "РѕС€РёР±РєР°";
+		allMessages << QString("==== РџСѓРЅРєС‚ %1 - %2").arg(id).arg(resStr);
 		allMessages.append(messages);
 		passedStageIDs.push_back(id);
 		if (passedStageIDs.size() == stages.size())
