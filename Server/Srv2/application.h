@@ -565,6 +565,7 @@ private:
 	QVariantList startCurrents;
 	//QSettings m_config;
 	boost::shared_ptr<commonLib::MonAppl> mon;
+	QStringList startupErrors;
 
 };
 

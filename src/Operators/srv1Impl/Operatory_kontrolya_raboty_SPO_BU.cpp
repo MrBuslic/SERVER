@@ -5,6 +5,44 @@
 
 using namespace XChgMon;
 
+int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QVariantList SHAG1)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	return mon->startCyclogram(IMYA, SHAG1) ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::CIKLOGRAMMA_STOP_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	return mon->stopCyclogram() ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::CIKLOGRAMMA_OPROS_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	return mon->isRunningCyclogram() ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	QVariantList msgs;
+	bool ok = mon->getCyclogramResult(msgs);
+	for (auto it = msgs.begin(); it != msgs.end(); ++it)
+	{
+		toProtocol((*it).toString());
+	}
+	return ok ? SUCCESS : LOGIC_ERROR;
+}
+
 static QString getStateDescr(const XChgState state)
 {
 	switch(state)

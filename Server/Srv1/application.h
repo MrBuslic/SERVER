@@ -222,9 +222,9 @@ public:
 			ptr->setTestShow(_show);
 			return ptr;
 		}
-		catch(std::exception&)
+		catch(const std::exception& e)
 		{
-			//todo Куда-нибудь скинуть информацию о провалившемся устройстве
+			startupErrors.push_back(QString(e.what()));
 		}
 
 		return NULL;
@@ -583,6 +583,7 @@ public slots:
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 		const QString& arrName = "");
 
+	// Контроль массивов
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
@@ -592,6 +593,12 @@ public slots:
 	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
+
+	// Контроль циклограммы
+	int CIKLOGRAMMA_KONTROL(QString IMYA, QVariantList SHAG1);
+	int CIKLOGRAMMA_STOP();
+	int CIKLOGRAMMA_OPROS();
+	int CIKLOGRAMMA_SOOBSHHENIYA();
 
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
@@ -1010,6 +1017,7 @@ private:
 	int NPK_ai;
 	HANDLE TPOErrorEvent;
 	QVariantList startCurrents;
+	QStringList startupErrors;
 	//QSettings m_config;
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;

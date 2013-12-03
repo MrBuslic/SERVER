@@ -128,6 +128,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
 }
@@ -169,6 +170,7 @@ void MApplication::initial_state_test()
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		startupErrors.push_back(QString(err.what()));
 	}
 }
 
@@ -299,11 +301,19 @@ void MApplication::TestModules(QVariantList modules)
 		//else
 		//	emit SelfTestFailed(map_itr.key(), "Неизвестное устройство", "Модуль не найден");
 	}
+
 	if (all_tested)
 		toProtocol("Тестирование успешно завершено");
 	else
 		toProtocol("В ходе тестирования возникли ошибки");
+
 	initial_state_test();
+
+	for (auto it = startupErrors.begin(); it != startupErrors.end(); ++it)
+	{
+		toProtocol(*it);
+	}
+	startupErrors.clear();
 }
 
 void MApplication::ReconfigModules(QVariantList modules)

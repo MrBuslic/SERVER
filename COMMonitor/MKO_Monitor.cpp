@@ -613,6 +613,9 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		return false;
 
 	pRunningCyclogram->SetExternalInterface(pHelper);
+	if (!stepsToRun.empty())
+		pRunningCyclogram->FilterStages(stepsToRun);
+
 	pRunningCyclogram->Setup();
 	return true;
 }
