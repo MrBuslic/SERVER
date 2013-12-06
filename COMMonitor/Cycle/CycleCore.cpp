@@ -25,8 +25,8 @@ namespace BUCycle
 	{	}
 
 	MkoOperation::MkoOperation( QObject* parent /*= nullptr*/ )\
-		: BaseOperation(parent), timeout(OP_TIMEOUT), pListener(nullptr), 
-		startTime(-1.0)
+		: BaseOperation(parent), timeout(OP_TIMEOUT),
+		startTime(-1.0), nCompletedListeners(0)
 	{	}
 
 	bool WaitOperation::Setup()
@@ -55,22 +55,25 @@ namespace BUCycle
 		if (pExt == nullptr)
 			throw std::exception("Call to Setup() without SetExternalInterface()");
 
-		pListener = new XChgListener(-1, true);
-		pListener->setParent(this);
+		for (auto it = operations.begin(); it != operations.end(); ++it)
+		{
+			XChgListener* pListener = new XChgListener(-1, true);
+			pListener->setParent(this);
 
-		if (startTime > -1.0)
-			pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
-				startTime, startTime + 4.0, 0, buildXChgFilter(), true);
-		else
-			pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
-				0, 0, timeout, buildXChgFilter(), true);
+			if (startTime > -1.0)
+				pListener->setup(it->mkoParms.line, it->mkoParms.addr, it->mkoParms.saddr,
+				startTime, startTime + 4.0, 0, it->buildXChgFilter(), true);
+			else
+				pListener->setup(it->mkoParms.line, it->mkoParms.addr, it->mkoParms.saddr,
+				0, 0, timeout, it->buildXChgFilter(), true);
 
-		if (!connect(pListener, SIGNAL(Completed(XChgListener*)), 
-			this, SLOT(onExchangeResult(XChgListener*))))
+			if (!connect(pListener, SIGNAL(Completed(XChgListener*)), 
+				this, SLOT(onExchangeResult(XChgListener*))))
 				//throw std::exception("Ошибка установки операции мониторинга МКО");
 				return false;
 
-		pExt->setupListener(pListener, true);
+			pExt->setupListener(pListener, true);
+		}
 
 		return true;
 	}
@@ -79,18 +82,30 @@ namespace BUCycle
 	{
 		assert(pListener != nullptr);
 		pListener->disconnect();
-
 		pExt->setupListener(pListener, false);
 
 		XChgMon::XChgState state = pListener->getCurrentState();
 		if (state == XChgMon::XS_Seen)
-			emit Completed("");
+			++nCompletedListeners;
 		else
+		{
+			for(auto it = pListeners.begin(); it != pListeners.end(); ++it)
+			{
+				(*it)->disconnect();
+				pExt->setupListener((*it), false);
+			}
+
 			emit Completed(QString("Мониторинг обмена: %1")\
-			.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
+				.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
+		}
+
+		if (nCompletedListeners == pListeners.count())
+		{
+			emit Completed("");
+		}
 	}
 
-	QVariantList MkoOperation::buildXChgFilter()
+	QVariantList MkoXchg::buildXChgFilter()
 	{
 		QVariantList innerFilter, messageFilter, topmostList;
 		assert(mkoParms.wordNum == std::distance(values.begin(), values.end()));
@@ -107,15 +122,25 @@ namespace BUCycle
 		return messageFilter;
 	}
 
-	QString MkoOperation::Description()
+	QString MkoXchg::Description()
 	{
 		if (mkoParms.wordNum > 1)
-			return QString("Контроль МКО (%1/%2/%3: %4-%5 сл.)").arg(mkoParms.line)\
+			return QString(" (%1/%2/%3: %4-%5 сл.)").arg(mkoParms.line)\
 			.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart)\
 			.arg(mkoParms.wordStart + mkoParms.wordNum);
 		else
-			return QString("Контроль МКО (%1/%2/%3: %4 сл.)").arg(mkoParms.line)\
-				.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart);
+			return QString(" (%1/%2/%3: %4 сл.)").arg(mkoParms.line)\
+			.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart);
+	}
+
+	QString MkoOperation::Description()
+	{
+		QString ret = "Контроль МКО ";
+		for (auto it = operations.begin(); it != operations.end(); ++it)
+		{
+			ret += it->Description();
+		}
+		return ret;
 	}
 
 	void MkoOperation::SetTimeout( int timeoutSeconds )
@@ -125,12 +150,12 @@ namespace BUCycle
 
 	void MkoOperation::ForceStop()
 	{
-		if (pListener != nullptr)
+		for(auto it = pListeners.begin(); it != pListeners.end(); ++it)
 		{
-			pExt->setupListener(pListener, false);
-			pListener->disconnect();
-			emit Completed("Операция прервана");
+			(*it)->disconnect();
+			pExt->setupListener((*it), false);
 		}
+		emit Completed("Операция прервана");
 	}
 
 	void MkoOperation::SetStartTime( double stime )

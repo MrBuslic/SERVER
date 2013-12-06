@@ -20,9 +20,9 @@ namespace BUCycle
 			secsTo(QTime::fromString(QString::fromStdWString(bv.c_str()), "hh:mm:ss"));
 	}
 
-	static MkoXchg MkoXchg_fromXML(wptree node)
+	static MkoXchgEndpoint MkoXchgEndpoint_fromXML(wptree node)
 	{
-		MkoXchg ret;
+		MkoXchgEndpoint ret;
 		ret.line = node.get<int>(L"<xmlattr>.line");
 		ret.addr = node.get<int>(L"<xmlattr>.addr");
 		ret.saddr = node.get<int>(L"<xmlattr>.saddr");
@@ -40,15 +40,27 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoOperation* MkoOperation_fromXML(wptree node, QObject* parent = nullptr)
+	static MkoXchg MkoXchg_fromXML(wptree node)
 	{
-		MkoOperation* ret = new MkoOperation(parent);
-		ret->mkoParms = MkoXchg_fromXML(node.get_child(L"MkoXchg"));
+		MkoXchg ret;
+		ret.mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Values"))
 		{
 			if (valNode.first.compare(L"Value"))
 				continue;
-			ret->values.push_back(ValueFilter_fromXML(valNode.second));
+			ret.values.push_back(ValueFilter_fromXML(valNode.second));
+		}
+		return ret;
+	}
+
+	static MkoOperation* MkoOperation_fromXML(wptree node, QObject* parent = nullptr)
+	{
+		MkoOperation* ret = new MkoOperation(parent);
+		BOOST_FOREACH(const wptree::value_type & opNode, node/*.get_child(L"Operations")*/)
+		{
+			if (opNode.first.compare(L"Operation"))
+				continue;
+			ret->operations.push_back(MkoXchg_fromXML(opNode.second));
 		}
 		return ret;
 	}
@@ -95,8 +107,8 @@ namespace BUCycle
 		pStage->descr = node.get<std::wstring>(L"<xmlattr>.descr");
 		pStage->startTime = TimeToSeconds(node.get<std::wstring>(L"<xmlattr>.time"));
 
-		pStage->kuName = node.get<std::wstring>(L"MKO.<xmlattr>.kuName");
-		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"MKO.MkoOp"), pStage);
+		pStage->kuName = node.get<std::wstring>(L"InitialMkoEvent.<xmlattr>.kuName");
+		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"InitialMkoEvent"), pStage);
 		pStage->initialOp->SetStartTime(pStage->startTime);
 
 		BOOST_FOREACH(const wptree::value_type & opNode, node.get_child(L"Operations"))

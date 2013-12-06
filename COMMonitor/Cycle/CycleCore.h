@@ -21,7 +21,7 @@ namespace BUCycle
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
 	};
 
-	struct MkoXchg
+	struct MkoXchgEndpoint
 	{
 		int line;
 		int addr;
@@ -36,8 +36,16 @@ namespace BUCycle
 		int valueHi;
 		int mask;
 
-		//ValueFilter(int _valueLo, int _valueHi, int _mask);
 		bool Check(int value);
+	};
+
+	struct MkoXchg
+	{
+		MkoXchgEndpoint mkoParms;
+		QList<ValueFilter> values;
+
+		QVariantList buildXChgFilter();
+		QString Description();
 	};
 
 	class BaseOperation : public QObject
@@ -100,10 +108,8 @@ namespace BUCycle
 
 		void SetTimeout(int timeoutSeconds);
 		void SetStartTime(double stime);
-
-		MkoXchg mkoParms;
-		std::list<ValueFilter> values;
-
+		
+		QList<MkoXchg> operations;
 	private slots:
 		void onExchangeResult(XChgListener* pXChgList);
 
@@ -112,7 +118,8 @@ namespace BUCycle
 		double startTime;
 		QVariantList buildXChgFilter();
 
-		XChgListener* pListener;
+		QList<XChgListener*> pListeners;
+		int nCompletedListeners;
 	};
 
 	class Stage : public QObject
