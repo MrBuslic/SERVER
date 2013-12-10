@@ -1,1 +1,3 @@
 IDR_OKDATA              OKDATA                  "okdata.xml"
+IDR_M_ARRAYS             M_ARRAYS                   "../../../appdata/xml/mca_desc.xml"
+IDR_MCHI             MCHI                    "../../../appdata/xml/mchi_desc.xml"

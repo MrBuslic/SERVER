@@ -35,16 +35,26 @@ public:
 	{
 
 	}
-	bool readXML(std::string filename)
+	bool readXML()
 	{
+		ResourceLoader res_loader;
+		const char* pDataRes = static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_MCHI", L"MCHI"));
+		if (!pDataRes)
+			return false;
+
+		int size = res_loader.GetResourceSize(L"IDR_MCHI", L"MCHI") / sizeof(char);
+
+		std::stringstream dataStream;
+		dataStream.write(pDataRes, size);
+
 		using namespace boost::property_tree;
 		try
 		{
 			
-			read_xml(filename, pt);
+			read_xml(dataStream, pt);
 			auto doc = pt.get_child("document");
 
-			BOOST_FOREACH(ptree::value_type &par_inf, doc)
+			BOOST_FOREACH(const ptree::value_type& par_inf, doc)
 			{
 				if(!par_inf.first.compare("par"))
 					continue;
@@ -62,6 +72,16 @@ public:
 				mpi.abbr = par_inf.second.get<std::string>("<xmlattr>.abbr", "");
 				mpi.is_int = par_inf.second.get<bool>("<xmlattr>.is_int", false);
 				mpi.err = par_inf.second.get<double>("<xmlattr>.err", 0);
+
+				BOOST_FOREACH(const ptree::value_type& valNode, par_inf.second)
+				{
+					if(valNode.first.compare("VALUE"))
+						continue;
+
+					int def_val = valNode.second.get<int>("<xmlattr>.val", -1);
+					std::string def_val_desc = valNode.second.data();
+					mpi.def_vals.insert(def_val, QString().fromStdString(def_val_desc));
+				}
 
 				mchi_inf_map[num] = mpi;
 			}

@@ -7,6 +7,7 @@
 #include <msxml6.h>
 #include <bitset>
 #include <tuple>
+#include <ResManager.h>
 
 class BitsInf
 {
@@ -366,7 +367,17 @@ public:
 	MCA_DESC_MAP getFrameDescription(QString mode, QString& err_str)
 	{
 		cur_frames_mode = mode;
-		readFile(QCoreApplication::applicationDirPath() + "/mca_desc.xml", err_str);
+
+		ResourceLoader res_loader;
+		const wchar_t* pDataRes = static_cast<const wchar_t*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS"));
+		int size = res_loader.GetResourceSize(L"IDR_M_ARRAYS", L"M_ARRAYS") / sizeof(wchar_t);
+		err_str = "";
+
+		if (pDataRes)
+			processXmlStr(pDataRes, size, "Файл с описаниями массивов.", err_str);
+		else
+			err_str = "Ошибка чтения данных файла с описаниями массивов";
+		
 		return desc_map;
 	}
 
@@ -375,51 +386,13 @@ public:
 	{
 		return id_MArr_map;
 	}
-private:
-	/**
-	*	\brief Функция чтения XML документа
-	*	\param fileName - имя файла
-	*	\param err_str - строка ошибок
-	*	\return Результат успешности открытия документа.
-	*/
-	bool readFile(QString fileName, QString& err_str)
-	{
-		try
-		{
-			if (fileName.isEmpty())
-				throw std::exception("Имя файла незадано!");
-
-			QFile file(fileName);
-			if (!file.open(QFile::ReadOnly | QFile::Text))
-				 throw std::exception(QString("Невозможно открыть файл %1:\\n%2.")
-									  .arg(fileName).arg(file.errorString()).toStdString().c_str()
-									 );
-
-			err_str="";
-			if(!xmlValidate(fileName, err_str))
-				throw std::exception(err_str.toStdString().c_str());
-		
-			::CoUninitialize();
-
-			if (!read(&file))
-				 throw std::exception(QString("Ошибка при чтении файла %1:\n\n%2")
-										.arg(fileName).arg(errorString()).toStdString().c_str()
-									 );
-			return true;
-		}
-		catch(std::exception exp) 
-		{
-			exp.what();
-		}
-		return false;
-	}
-	/**
+		/**
 	*	\brief Проверка XML - файла на синтаксические ошибки
 	*	\param fileName - имя файла
 	*	\param err_str - строка ошибок
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
-	bool xmlValidate(QString fileName, QString& err_str)
+	static bool xmlValidate(const wchar_t* xml_str, const QString msg, QString& err_str)
 	{
 		try
 		{
@@ -434,11 +407,11 @@ private:
 			if ( FAILED(hr) || spXMLDom.p == NULL)
 				throw std::exception("Ошибка запуска процесса проверки XML");
 
-			QTextCodec* codec = QTextCodec::codecForName("UTF-8");
-			QString tmp_str = codec->toUnicode(fileName.toUtf8());
 			VARIANT_BOOL bSuccess = false;
-			std::wstring tmp = tmp_str.toStdWString();
-			spXMLDom->load(CComVariant(tmp.c_str()), &bSuccess);
+
+			BSTR bstr = SysAllocString(xml_str);
+			spXMLDom->loadXML(bstr, &bSuccess);
+			SysFreeString(bstr);
 
 			if (FAILED(hr) || bSuccess != VARIANT_TRUE)
 			{
@@ -454,7 +427,7 @@ private:
 
 				QString tmp_str = QString("Ошибка синтаксического анализа XML:\n%1Адрес: %2\nСтрока: %3, символ: %4\n%5")
 										.arg(QString((QChar*)bstrErr, ::SysStringLen(bstrErr)))
-										.arg(fileName)
+										.arg(msg)
 										.arg(line)
 										.arg(line_pos)
 										.arg(QString((QChar*)bstrSrcText, ::SysStringLen(bstrSrcText)));
@@ -468,6 +441,36 @@ private:
 			err_str = exp.what();
 		}
 
+		return false;
+	}
+private:
+
+	bool processXmlStr(const wchar_t* xml_str, const int& len, const QString& msg, QString& err_str)
+	{
+		try
+		{
+			
+			err_str="";
+			if(!xmlValidate(xml_str, msg, err_str))
+				throw std::exception(err_str.toStdString().c_str());
+		
+			::CoUninitialize();
+
+			QByteArray tmp_arr = QString::fromWCharArray(xml_str, len).toLocal8Bit();
+
+			QBuffer buf;
+			buf.setData(tmp_arr);
+
+			if (!read(&buf))
+				 throw std::exception(QString("Ошибка обработки строки XML %1:\n\n%2")
+										.arg(msg).arg(errorString()).toStdString().c_str()
+									 );
+			return true;
+		}
+		catch(std::exception exp) 
+		{
+			exp.what();
+		}
 		return false;
 	}
 	/**
