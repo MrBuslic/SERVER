@@ -57,7 +57,8 @@ bool XChgListener::fastCheckMessageMismatch( const OMNI_msg& mko_msg )
 	return ((mko_msg.receive != rxFlag) ||
 		(mko_msg.chan != line) ||
 		(mko_msg.addr != addr) || 
-		((saddr != 0) && (mko_msg.saddr != saddr)));
+		(mko_msg.saddr != saddr) ||
+		((os != OS_ANY) && (mko_msg.swd != os)));
 }
 
 void XChgListener::saveMatchedMessage( const OMNI_msg& mko_msg )
@@ -76,7 +77,8 @@ void XChgListener::reportResult()
 }
 
 void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart, 
-	double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag )
+	double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag,
+	int _os)
 {
 	line = _line;
 	rxFlag = _rxFlag;
@@ -85,6 +87,7 @@ void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart,
 	timeStart = _timeStart;
 	timeEnd = _timeEnd;
 	waitTime = _waitTime;
+	os = _os;
 
 /*[
 		[

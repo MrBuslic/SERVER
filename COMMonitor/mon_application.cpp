@@ -108,16 +108,13 @@ int MonAppl::retrieve( int& cwd )
 	}
 	mko_monitor.msg_mutex.unlock();
 	//mko_monitor.setRetrievedFlag(true);
-	cwd =  mko_monitor.getAwaitedMsg().cwd;
-	return mko_monitor.getAwaitedMsg().swd;
+	cwd =  mko_monitor.awaited_cwd;
+	return mko_monitor.awaited_swd;
 }
 
 void MonAppl::set_awaited_msg( int chan )
 {
-	OMNI_msg& tmp_msg = mko_monitor.awaited_msg;
-	tmp_msg.chan = chan;
-	tmp_msg.cwd = 0;
-	tmp_msg.swd = 0xFF;
+	mko_monitor.awaited_chan = chan;
 	mko_monitor.setRetrievedFlag(false);
 }
 

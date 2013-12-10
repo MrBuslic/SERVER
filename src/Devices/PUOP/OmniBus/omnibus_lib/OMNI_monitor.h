@@ -19,33 +19,26 @@ class OMNIBUS_INTERFACE;
 *	\struct OMNI_msg
 *	\brief Структура сообщений МКО
 */
-struct OMNI_msg
+class OMNI_msg
 {
-	///Конструктор структры OMNI_msg
-	OMNI_msg(int _cwd): chan(0), receive(false), swd(0xFF) 
+public:
+	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	{
-		setCWD(_cwd);
-	}
-
-	OMNI_msg(): chan(0), receive(false), swd(0xFF) 
-	{
-		setCWD(0);
-	}
-
-	void setCWD(int _cwd)
-	{
-		cwd = _cwd;
-		BTI1553_ValUnpackCWD(_cwd, &addr, NULL, &saddr, NULL);
+		Parse1553(pRec1553, pRecMore);
 	}
 
 	///Номер канала
 	int chan;
-	///Признак приема/передачи
-	bool receive;
-	///Командное слово
-	unsigned short cwd;
 	///Ответное слово
 	int swd;
+	///Командное слово
+	unsigned short cwd;
+	///Признак приема/передачи
+	bool receive;
+	///Признак того, что обмен формата Ф4
+	bool isF4;
+	/// Код команды в формате Ф4 (он же число СД)
+	int F4code;
 	/// Адрес
 	int addr;
 	/// Подадрес
@@ -56,6 +49,8 @@ struct OMNI_msg
 	std::string time_stamp;
 	///Слова данных
 	QVariantList words;
+private:
+	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 };
 
 /**
