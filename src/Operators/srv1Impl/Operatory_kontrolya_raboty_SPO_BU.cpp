@@ -117,7 +117,7 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
 	Mchi_Descriptor mchi_desc;
-	if(!mchi_desc.readXML((QCoreApplication::applicationDirPath() + "/mchi_desc.xml").toStdString()))
+	if(!mchi_desc.readXML())
 		throw std::logic_error("Ошибка чтения файла описателя массивов МЧИ");
 
 	auto mchi_inf_map = mchi_desc.getMCHIInf();
