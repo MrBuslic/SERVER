@@ -221,8 +221,8 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 		if((!retrieved_flag) && (i->addr != 1))
 		{
 			msg_mutex.lock();
-				awaited_msg.swd = i->swd;
-				awaited_msg.cwd = i->cwd;
+				awaited_swd = i->swd;
+				awaited_cwd = i->cwd;
 				retrieved_flag = true;
 				retrieve_wait.wakeAll();
 			msg_mutex.unlock();
@@ -348,11 +348,6 @@ void Mko_Monitor::add_client()
 void Mko_Monitor::remove_client()
 {
 	clients--;
-}
-
-OMNI_msg Mko_Monitor::getAwaitedMsg()
-{
-	return awaited_msg;
 }
 
 void Mko_Monitor::setRetrievedFlag( bool flag )

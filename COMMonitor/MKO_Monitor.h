@@ -53,12 +53,6 @@ public:
 	void setOnboardTimeTicking(bool active);
 
 	/**
-	*	\brief Получение зарегистрированного сообщения
-	*	\return Зарегистированное сообщение
-	*/
-	OMNI_msg getAwaitedMsg();
-
-	/**
 	*	\brief Изменение флага успешной регистрации сообщения
 	*	\param flag - требуемое значение флага
 	*/
@@ -117,7 +111,7 @@ public:
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;
-	OMNI_msg awaited_msg;
+	int awaited_cwd, awaited_swd, awaited_chan;
 	QWaitCondition retrieve_wait;
 	QMutex awaited_map_mutex;
 	///Флаг успешной регистрации сообщения

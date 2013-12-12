@@ -12,12 +12,13 @@ class XChgListener : public QObject, public MonitorListenerInterface
 	Q_OBJECT
 
 public:
+	static const int OS_ANY = 0xFFFF0000;
 	typedef std::vector<OMNI_msg> MSG_VECTOR;
 
 	explicit XChgListener(int xchgid, bool _singleShot = false);
 	void setup(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords, bool _rxFlag);
+		const QVariantList& _dataWords, bool _rxFlag, int _os = OS_ANY);
 
 	int getId() const { return id; };
 	XChgMon::XChgState getCurrentState() const { return currentState; };
@@ -47,6 +48,7 @@ private:
 
 	int line;
 	int addr, saddr;
+	int os;
 	double timeStart, timeEnd, waitTime;
 	bool rxFlag;
 	bool singleShot;
