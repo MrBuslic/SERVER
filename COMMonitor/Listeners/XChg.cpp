@@ -5,18 +5,18 @@
 
 using namespace XChgMon;
 
-/*
-	Используемые признаки:
-	* (bool)obeyOnboardTimeBoundaries - для обмена обе границы заданы по бортовому времени
-	* (double)timeStart, timeEnd - границы по БВ
-	* (double)waitTime - время мониторинга в секундах. 
-		Отсчитывается либо от создания листенера (при timeStart == 0)
+//*
+//	Используемые признаки:
+//	* (bool)obeyOnboardTimeBoundaries - для обмена обе границы заданы по бортовому времени
+//	* (double)timeStart, timeEnd - границы по БВ
+//	* (double)waitTime - время мониторинга в секундах. 
+//		Отсчитывается либо от создания листенера (при timeStart == 0)
+//
+//	Т.о., время жизни листенера - либо жёсткое по БВ при obeyOnboardTimeBoundaries,
+//		либо до истечения waitTime от момента создания листенера.
+//*/
 
-	Т.о., время жизни листенера - либо жёсткое по БВ при obeyOnboardTimeBoundaries,
-		либо до истечения waitTime от момента создания листенера.
-*/
-
-void XChgListener::Commit(const OMNI_msg& mko_msg)
+void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
 {	
 	if (finished)
 		return;
@@ -33,7 +33,7 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 		emit getTime(&currentTime);
 
 		if (fabs(currentTime + 1.0) < 0.01)
-			throw std::exception("XChgListener: ошибка получения метки времени при обработке сообщения");
+			throw std::exception("BaseXChgListener: ошибка получения метки времени при обработке сообщения");
 
 		// если время ещё не настало, пропускаем анализ сообщения
 		if (currentTime < timeStart)
@@ -43,7 +43,7 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 			return reportResult();
 	}
 
-	if (checkDataMatch(mko_msg.words)) // всё сошлось
+	if (checkExactMessageMatch(mko_msg)) // всё сошлось
 		saveMatchedMessage(mko_msg);
 
 	// проверка, не закончилось ли время, отведённое на проверку
@@ -51,8 +51,9 @@ void XChgListener::Commit(const OMNI_msg& mko_msg)
 	//	return reportResult();
 }
 
+
 // "быстрая" проверка по простым полям
-bool XChgListener::fastCheckMessageMismatch( const OMNI_msg& mko_msg )
+bool DataXChgListener::fastCheckMessageMismatch( const OMNI_msg& mko_msg )
 {
 	return ((mko_msg.receive != rxFlag) ||
 		(mko_msg.chan != line) ||
@@ -61,7 +62,7 @@ bool XChgListener::fastCheckMessageMismatch( const OMNI_msg& mko_msg )
 		((os != OS_ANY) && (mko_msg.swd != os)));
 }
 
-void XChgListener::saveMatchedMessage( const OMNI_msg& mko_msg )
+void BaseXChgListener::saveMatchedMessage( const OMNI_msg& mko_msg )
 {
 	currentState = XS_Seen;
 	matchedMessages.push_back(mko_msg);
@@ -70,26 +71,67 @@ void XChgListener::saveMatchedMessage( const OMNI_msg& mko_msg )
 		reportResult();
 }
 
-void XChgListener::reportResult()
+void BaseXChgListener::reportResult()
 {
 	finished = true;
 	emit Completed(this);
 }
 
-void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart, 
-	double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag,
-	int _os)
+
+void F4XChgListener::setup( int _line, int _addr, int _f4cmd )
+{
+	f4cmd = _f4cmd;
+	line = _line;
+	addr = _addr;
+}
+
+F4XChgListener::F4XChgListener( int xchgid, bool _singleShot )
+	: BaseXChgListener(xchgid, _singleShot)
+{	}
+
+bool F4XChgListener::fastCheckMessageMismatch( const OMNI_msg& mko_msg )
+{
+	return ((!mko_msg.isF4) ||
+		(mko_msg.chan != line) ||
+		(mko_msg.addr != addr));
+}
+
+bool F4XChgListener::checkExactMessageMatch( const OMNI_msg& mko_msg )
+{
+	return (mko_msg.F4code == f4cmd);
+}
+
+void BaseXChgListener::setupTimeBoundaries( double _timeStart, double _timeEnd, double _waitTime )
+{
+	timeStart = _timeStart;
+	timeEnd = _timeEnd;
+	waitTime = _waitTime;
+
+	obeyOnboardTimeBoundaries = ((timeEnd > 0) && (timeStart > 0));
+
+	//localStartTime = (waitTime > 0) ? localTimestamp() : -1;
+
+	// если нет хотя бы одной границы по БВ, форсируем остановку через waitTime мс
+	if (!obeyOnboardTimeBoundaries)
+		QTimer::singleShot(waitTime * 1000, this, SLOT(reportResult()));
+
+}
+
+BaseXChgListener::BaseXChgListener( int xchgid, bool _singleShot )
+	: id(xchgid), currentState(XS_None),
+	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot)
+{	}
+
+void DataXChgListener::setup( int _line, int _addr, int _saddr, 
+	const QVariantList& _dataWords, bool _rxFlag, int _os)
 {
 	line = _line;
 	rxFlag = _rxFlag;
 	addr = _addr;
 	saddr = _saddr;
-	timeStart = _timeStart;
-	timeEnd = _timeEnd;
-	waitTime = _waitTime;
 	os = _os;
 
-/*[
+	/*[
 		[
 			[1,0xFFAC],
 		],
@@ -149,28 +191,11 @@ void XChgListener::setup( int _line, int _addr, int _saddr, double _timeStart,
 
 		messageFilters.push_back(msgMatch);
 	}
-
-	obeyOnboardTimeBoundaries = ((timeEnd > 0) && (timeStart > 0));
-	
-	//localStartTime = (waitTime > 0) ? localTimestamp() : -1;
-
-	// если нет хотя бы одной границы по БВ, форсируем остановку через waitTime мс
-	if (!obeyOnboardTimeBoundaries)
-		QTimer::singleShot(waitTime * 1000, this, SLOT(reportResult()));
 }
 
-XChgListener::XChgListener( int xchgid, bool _singleShot )
-	: id(xchgid), currentState(XS_None), 
-	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot)
-{	}
-
-//double XChgListener::localTimestamp()
-//{
-//	return double(timeGetTime()) / 1000;
-//}
-
-bool XChgListener::checkDataMatch( const QVariantList& src )
+bool DataXChgListener::checkExactMessageMatch( const OMNI_msg& mko_msg )
 {
+	const QVariantList& src = mko_msg.words;
 	for (auto msgFilterIt = messageFilters.begin(); msgFilterIt != messageFilters.end(); ++msgFilterIt)
 	{
 		bool filterMatch = true;
@@ -204,4 +229,8 @@ bool XChgListener::checkDataMatch( const QVariantList& src )
 
 	return false;
 }
+
+DataXChgListener::DataXChgListener( int xchgid, bool _singleShot )
+	: BaseXChgListener(xchgid, _singleShot)
+{ }
 

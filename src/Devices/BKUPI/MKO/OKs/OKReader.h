@@ -63,6 +63,11 @@ public:
 
 		return &itr->second;
 	}
+
+	bool checkOkNumValid(const int okId) const
+	{
+		return (oks.find(okId) != oks.end());
+	}
 	
 	void checkOKNumsValid(const QVariantList& OKS) const
 	{

@@ -40,16 +40,24 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoXchg MkoXchg_fromXML(wptree node)
+	static MkoDataXchg* MkoDataXchg_fromXML(wptree node)
 	{
-		MkoXchg ret;
-		ret.mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
+		MkoDataXchg* ret = new MkoDataXchg();
+		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Values"))
 		{
 			if (valNode.first.compare(L"Value"))
 				continue;
-			ret.values.push_back(ValueFilter_fromXML(valNode.second));
+			ret->values.push_back(ValueFilter_fromXML(valNode.second));
 		}
+		return ret;
+	}
+
+	static MkoF4Xchg* MkoF4Xchg_fromXML(wptree node)
+	{
+		MkoF4Xchg* ret = new MkoF4Xchg();
+		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
+		ret->f4cmd = node.get<int>(L"<xmlattr>.value");
 		return ret;
 	}
 
@@ -58,9 +66,13 @@ namespace BUCycle
 		MkoOperation* ret = new MkoOperation(parent);
 		BOOST_FOREACH(const wptree::value_type & opNode, node/*.get_child(L"Operations")*/)
 		{
-			if (opNode.first.compare(L"Operation"))
-				continue;
-			ret->operations.push_back(MkoXchg_fromXML(opNode.second));
+			if (!opNode.first.compare(L"DataXchg"))
+				ret->operations.push_back(MkoDataXchg_fromXML(opNode.second));
+			else if (!opNode.first.compare(L"F4Command"))
+				ret->operations.push_back(MkoF4Xchg_fromXML(opNode.second));
+			else if (opNode.first.compare(L"<xmlattr>"))
+				throw std::invalid_argument("Unknown MkoEventType!");
+			
 		}
 		return ret;
 	}
@@ -81,7 +93,7 @@ namespace BUCycle
 				continue;
 
 			ValueFilter flt = ValueFilter_fromXML(block.second.get_child(L"Value"));
-			std::list<int> vals;
+			QList<int> vals;
 
 			BOOST_FOREACH(const wptree::value_type & value, block.second.get_child(L"OkIDs"))
 			{
@@ -104,10 +116,10 @@ namespace BUCycle
 
 		Stage* pStage = new Stage(parent);
 		pStage->id = node.get<int>(L"<xmlattr>.id");
-		pStage->descr = node.get<std::wstring>(L"<xmlattr>.descr");
+		pStage->descr = QString::fromUtf16(node.get<std::wstring>(L"<xmlattr>.descr").data());
 		pStage->startTime = TimeToSeconds(node.get<std::wstring>(L"<xmlattr>.time"));
 
-		pStage->kuName = node.get<std::wstring>(L"InitialMkoEvent.<xmlattr>.kuName");
+		pStage->kuName = QString::fromUtf16(node.get<std::wstring>(L"InitialMkoEvent.<xmlattr>.kuName").data());
 		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"InitialMkoEvent"), pStage);
 		pStage->initialOp->SetStartTime(pStage->startTime);
 

@@ -147,7 +147,7 @@ private:
 	*/
 	void read_chan(CHANNELS chan);
 
-	std::map<int /*ИД операции мониторинга*/, XChgListener* /*монитор*/> activeXChgWatchers;
+	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
 
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
@@ -206,7 +206,7 @@ signals:
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
-	void onExchangeCompleted(XChgListener* listener);
+	void onExchangeCompleted(BaseXChgListener* listener);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);

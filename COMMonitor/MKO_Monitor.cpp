@@ -15,7 +15,7 @@ public:
 	MonCyclogramInterface(Mko_Monitor* parent)
 		: pParent(parent) {	}
 
-	void setupListener(XChgListener* pListener, bool state) override
+	void setupListener(BaseXChgListener* pListener, bool state) override
 	{
 		pParent->setupListener(pListener, state);
 	}
@@ -390,12 +390,13 @@ int Mko_Monitor::setupMkoXChgWatch(int _line, int _addr, int _saddr,
 	double _timeStart, double _timeEnd, double _waitTime, 
 	const QVariantList& _dataWords, bool _rxFlag)
 {
-	XChgListener* newListener = new XChgListener(allocXChgId());
-	newListener->setup(_line, _addr, _saddr, _timeStart, _timeEnd, _waitTime, _dataWords, _rxFlag);
+	DataXChgListener* newListener = new DataXChgListener(allocXChgId(), false);
+	newListener->setup(_line, _addr, _saddr, _dataWords, _rxFlag);
+	newListener->setupTimeBoundaries(_timeStart, _timeEnd, _waitTime);
 
 	activeXChgWatchers[newListener->getId()] = newListener;
-	connect(newListener, SIGNAL(Completed(XChgListener*)),
-		this, SLOT(onExchangeCompleted(XChgListener*)));
+	connect(newListener, SIGNAL(Completed(BaseXChgListener*)),
+		this, SLOT(onExchangeCompleted(BaseXChgListener*)));
 
 	setupListener(newListener, true);
 
@@ -412,7 +413,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 		return false;
 	}
 
-	XChgListener* listener = xchgIt->second;
+	BaseXChgListener* listener = xchgIt->second;
 	setupListener(listener, false);
 
 	assert(completedXChgResults.find(xchId) == completedXChgResults.cend());
@@ -425,8 +426,8 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	completedXChgResults[xchId] = listener->getCurrentState();
 
 	QVariantList xchgResult;
-	xchgResult.append(QString("Завершен мониторинг обмена #%1. Результат: %2")\
-		.arg(xchId).arg(listener->getCurrentState()));
+	xchgResult.append( QString("Завершен мониторинг обмена #%1. Результат: %2")\
+		.arg(xchId).arg(XChgMon::XChgStateNameResolver::getStateDescr(listener->getCurrentState())) );
 	for (auto it = listener->getMatchedMessages().begin(); 
 		it != listener->getMatchedMessages().end(); ++it)
 	{
@@ -448,7 +449,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	return true;
 }
 
-void Mko_Monitor::onExchangeCompleted( XChgListener* listener )
+void Mko_Monitor::onExchangeCompleted( BaseXChgListener* listener )
 {
 	terminateMkoXChgWatch(listener->getId(), nullptr);
 }

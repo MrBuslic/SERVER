@@ -75,7 +75,7 @@ int main(int argc, char **argv)
 	if(argc > 1 && !strcmp(argv[1], "-x"))
 	{
 		//std::locale();
-		auto var = BUCycle::Cyclogram_LoadFromFile("d:\\migrate\\projects\\Ã÷¿\\parser\\cycle_gen\\cycgen\\bin\\Debug\\out.xml");
+		auto var = BUCycle::Cyclogram_LoadFromFile("d:\\migrate\\projects\\Ã÷¿\\parser\\cycle_gen\\cycgen\\test3.xml");
 		return -1;
 	}
 

@@ -9,8 +9,13 @@ set(SOURCES main.cpp
 						MKO_Monitor.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
+
 						Cycle/CycleCore.cpp
+						Cycle/CycleOperations.cpp
+						Cycle/CyclePrimitives.cpp
+
 						Cycle/CycleXMLReader.cpp
+
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
 						Listeners/XChg.cpp
@@ -24,10 +29,14 @@ set(HEADERS mon_application.h
 						MKO_Monitor.h
 						BU_DataStructs.h
 						MArrayReader.h
+
 						Cycle/CycleCore.h
-						Cycle/CycleXMLReader.h
-						../crashlib/Trace.h
-						Listeners/BaseListener.h
+						Cycle/CycleOperations.h
+						Cycle/CyclePrimitives.h
+	
+  					Cycle/CycleXMLReader.h
+	
+  					Listeners/BaseListener.h
 						Listeners/CBKNPK.h
 						Listeners/OKNPK.h
 						Listeners/XChg.h
@@ -36,6 +45,8 @@ set(HEADERS mon_application.h
 						Listeners/BU_TimeStamp.h
 						Listeners/BU_MBK04Data.h
 						Listeners/BU_MkoData.h
+	
+  					../crashlib/Trace.h
 						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
