@@ -369,15 +369,15 @@ public:
 		cur_frames_mode = mode;
 
 		ResourceLoader res_loader;
-		const wchar_t* pDataRes = static_cast<const wchar_t*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS"));
-		int size = res_loader.GetResourceSize(L"IDR_M_ARRAYS", L"M_ARRAYS") / sizeof(wchar_t);
-		err_str = "";
-
-		if (pDataRes)
-			processXmlStr(pDataRes, size, "Файл с описаниями массивов.", err_str);
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("cp1251"));
+		QString res_data_str = QString().fromAscii(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS")));
+		if (res_data_str.isEmpty())
+			err_str = "Ошибка чтения данных файла с описаниями массивов(mca_desc.xml) - нет данных";
 		else
-			err_str = "Ошибка чтения данных файла с описаниями массивов";
-		
+		{
+			err_str = "";
+			processXmlStr(res_data_str, "Файл с описаниями массивов.", err_str);
+		}
 		return desc_map;
 	}
 
@@ -392,7 +392,7 @@ public:
 	*	\param err_str - строка ошибок
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
-	static bool xmlValidate(const wchar_t* xml_str, const QString msg, QString& err_str)
+	static bool xmlValidate(QString xml_str, const QString msg, QString& err_str)
 	{
 		try
 		{
@@ -408,8 +408,7 @@ public:
 				throw std::exception("Ошибка запуска процесса проверки XML");
 
 			VARIANT_BOOL bSuccess = false;
-
-			BSTR bstr = SysAllocString(xml_str);
+			BSTR bstr = SysAllocString(xml_str.utf16());
 			spXMLDom->loadXML(bstr, &bSuccess);
 			SysFreeString(bstr);
 
@@ -445,7 +444,7 @@ public:
 	}
 private:
 
-	bool processXmlStr(const wchar_t* xml_str, const int& len, const QString& msg, QString& err_str)
+	bool processXmlStr(QString xml_str, const QString& msg, QString& err_str)
 	{
 		try
 		{
@@ -456,12 +455,7 @@ private:
 		
 			::CoUninitialize();
 
-			QByteArray tmp_arr = QString::fromWCharArray(xml_str, len).toLocal8Bit();
-
-			QBuffer buf;
-			buf.setData(tmp_arr);
-
-			if (!read(&buf))
+			if (!read(xml_str))
 				 throw std::exception(QString("Ошибка обработки строки XML %1:\n\n%2")
 										.arg(msg).arg(errorString()).toStdString().c_str()
 									 );
@@ -469,7 +463,7 @@ private:
 		}
 		catch(std::exception exp) 
 		{
-			exp.what();
+			err_str = exp.what();
 		}
 		return false;
 	}
@@ -478,11 +472,12 @@ private:
 	*	\param device - указатель на устройство ввода-вывода(файл)
 	*	\return Реультат успешности чтения документа
 	*/
-	bool read(QIODevice* device)
+	bool read(const QString& str)
 	{
 		try
 		{
-			xml.setDevice(device);
+			xml.clear();
+			xml.addData(str);//.setDevice(device);
 			if (xml.readNextStartElement())
 				readXML(cur_frames_mode);
 			else

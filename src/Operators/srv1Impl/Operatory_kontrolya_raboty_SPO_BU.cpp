@@ -118,7 +118,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 {
 	Mchi_Descriptor mchi_desc;
 	if(!mchi_desc.readXML())
-		throw std::logic_error("Ошибка чтения файла описателя массивов МЧИ");
+		throw std::logic_error(("Ошибка чтения файла описателя массивов МЧИ: " + mchi_desc.getErrStr()).toLocal8Bit().data());
 
 	auto mchi_inf_map = mchi_desc.getMCHIInf();
 
