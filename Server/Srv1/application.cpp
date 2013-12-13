@@ -262,6 +262,7 @@ bool MApplication::connect_to_monitor()
 			ukp_imitator->setMonitor(omni.get_Monitor());
 			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
 			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
 		return true;
 	}
@@ -561,4 +562,10 @@ void MApplication::receiveFrames(QStringList f_files)
 		toProtocol(QString("Обработано %1 достоверных кадров.").arg(N));
 	if(real_N < N)
 		toProtocol(QString("Ошибка, кадров обработано меньше ожидаемого: обработано %1 ожидалось %2.").arg(real_N).arg(N));
+}
+
+void MApplication::BV_OnboardTimeSlot( int bv, QDateTime UTC )
+{
+	latest_UTC = UTC;
+	latest_bv = bv;
 }

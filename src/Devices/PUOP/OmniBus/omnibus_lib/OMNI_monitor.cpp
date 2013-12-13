@@ -199,7 +199,7 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 		this->receive = (msg_rt != 0);
 		this->isF4 = (this->saddr == 0) || (this->saddr == 31);
 
-		msgDescr << (pRec1553->activity & MSGACT1553_BUS) ? " линия Р" : " линия О";
+		msgDescr << ((pRec1553->activity & MSGACT1553_BUS) ? " линия Р" : " линия О");
 
 		msgDescr << " КС 0x" << std::hex << pRec1553->cwd1 << std::dec;
 		msgDescr << (msg_rt ? " прием с терминала с адресом " : " передача на терминал с адресом ");

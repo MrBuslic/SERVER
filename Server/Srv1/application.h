@@ -476,6 +476,7 @@ public slots:
 	 */
 	void TestAllModules();
 
+	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
 
 public slots:
 
@@ -595,6 +596,7 @@ public slots:
 	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
 
 	// Контроль циклограммы
+	int OZHIDANIE_BV(QString BV, int TAJMAUT);
 	int CIKLOGRAMMA_KONTROL(QString IMYA, QVariantList SHAG1);
 	int CIKLOGRAMMA_STOP();
 	int CIKLOGRAMMA_OPROS();
@@ -1027,6 +1029,9 @@ private:
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;
+
+	int latest_bv;
+	QDateTime latest_UTC;
 };
 
 // Вывод сообщения в лог + возврат кода

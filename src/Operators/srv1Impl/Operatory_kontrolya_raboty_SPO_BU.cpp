@@ -5,6 +5,24 @@
 
 using namespace XChgMon;
 
+int MApplication::OZHIDANIE_BV_impl(QString BV, int TAJMAUT)
+{
+	int parsed_bv = get_bv_seconds(BV);
+
+	Counter counter;
+	counter.start("с");
+	while (counter.elapsed() < TAJMAUT)
+	{
+		if (latest_bv * 4 > parsed_bv)
+		{
+			return SUCCESS;
+		}
+		Sleep(20);
+		QApplication::processEvents();
+	}
+	LOG_AND_RETURN("Превышено максимальное время ожидания", LOGIC_ERROR);
+}
+
 int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QVariantList SHAG1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
