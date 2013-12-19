@@ -438,13 +438,13 @@ void OLSModuleDevice::frame_init(float _freq)
 	tmp_sost.mask[1] = 0xFFFFFFFF;
 	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения
 	throw_error(stat);
-	
+	/*
 	stat = unols_trigger(handler, GENERATOR); //подготовка
 	throw_error(stat);
 	wait_ready();
 	stat = unols_trigger_imm(handler, GENERATOR); //запуск
 	throw_error(stat);
-
+	*/
 }
 
 float OLSModuleDevice::set_ols_freq(float _freq)

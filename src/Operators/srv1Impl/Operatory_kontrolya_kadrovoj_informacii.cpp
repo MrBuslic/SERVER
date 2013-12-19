@@ -107,7 +107,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		boost::shared_array<BYTE> tmp_arr(new BYTE[size]);
 		long str_read = 0;
 		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
-			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому ").arg(str_read).arg(par_rez[0]).toLocal8Bit());
+			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(par_rez[0]).toLocal8Bit());
 
 		std::copy(tmp_arr.get(), tmp_arr.get() + size, arr1.get() + frame_count * size);
 		++frame_count;

@@ -60,7 +60,7 @@ void TPO_Imitator::run()
 						omni_handler->ReadFromAbonent(chan, 1, 1, tmp_list);
 						QVariantList com_data = omni_handler->val;
 						if (com_data.count() != 8)
-							throw std::exception("Неверное число считанных данных");
+							throw std::exception("РќРµРІРµСЂРЅРѕРµ С‡РёСЃР»Рѕ СЃС‡РёС‚Р°РЅРЅС‹С… РґР°РЅРЅС‹С…");
 						if (com_data.at(7).toInt() != 0)
 						{
 							tmp_list = QVariantList();

@@ -3,7 +3,7 @@ int MApplication::PODKLYUCHIT_IMIT_SPO_BU_impl()
 {
 	if (bu_imitator->is_on())
 	{
-		toProtocol("Èìèòàòîð óæå âêëþ÷åí");
+		toProtocol("Ð˜Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€ ÑƒÐ¶Ðµ Ð²ÐºÐ»ÑŽÑ‡ÐµÐ½");
 		return SUCCESS;
 	}
 	bu_imitator->turn_on();
@@ -16,7 +16,7 @@ int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
 	{
-		toProtocol("Èìèòàòîð óæå âûêëþ÷åí");
+		toProtocol("Ð˜Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€ ÑƒÐ¶Ðµ Ð²Ñ‹ÐºÐ»ÑŽÑ‡ÐµÐ½");
 		return SUCCESS;
 	}
 	bu_imitator->turn_off();
@@ -26,42 +26,42 @@ int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
 int MApplication::ZAPUSTIT_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
-		throw std::exception("Ñíà÷àëà âêëþ÷èòå èìèòàòîð");
+		throw std::exception("Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚Ðµ Ð¸Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€");
 	bu_imitator->start_program();
 	return SUCCESS;
 }
 int MApplication::ZADAT_CHTENIE_IMIT_SPO_BU_impl(int ADR, int PODADR, int CHISLO_SD)
 {
 	if (!bu_imitator->is_on())
-		throw std::exception("Ñíà÷àëà âêëþ÷èòå èìèòàòîð");
+		throw std::exception("Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚Ðµ Ð¸Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€");
 	bu_imitator->add_data(BU_Imit(BU_READ_DATA, ADR, PODADR, QVariantList() << CHISLO_SD));
 	return SUCCESS;
 }
 int MApplication::ZADAT_DANNYE_IMIT_SPO_BU_impl(int ADR, int PODADR, QVariantList SD1)
 {
 	if (!bu_imitator->is_on())
-		throw std::exception("Ñíà÷àëà âêëþ÷èòå èìèòàòîð");
+		throw std::exception("Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚Ðµ Ð¸Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€");
 	bu_imitator->add_data(BU_Imit(BU_WRITE_DATA, ADR, PODADR, SD1));
 	return SUCCESS;
 }
 int MApplication::ZADAT_PAUZA_IMIT_SPO_BU_impl(int PAUZA)
 {
 	if (!bu_imitator->is_on())
-		throw std::exception("Ñíà÷àëà âêëþ÷èòå èìèòàòîð");
+		throw std::exception("Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚Ðµ Ð¸Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€");
 	bu_imitator->add_data(BU_Imit(BU_PAUSE, 0, 0, QVariantList() << PAUZA));
 	return SUCCESS;
 }
 int MApplication::ZADAT_PRERYV_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
-		throw std::exception("Ñíà÷àëà âêëþ÷èòå èìèòàòîð");
+		throw std::exception("Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚Ðµ Ð¸Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€");
 	bu_imitator->add_data(BU_Imit(BU_INTERRUPT, 0, 0, QVariantList()));
 	return SUCCESS;
 }
 int MApplication::OCHISTIT_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
-		throw std::exception("Ñíà÷àëà âêëþ÷èòå èìèòàòîð");
+		throw std::exception("Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚Ðµ Ð¸Ð¼Ð¸Ñ‚Ð°Ñ‚Ð¾Ñ€");
 	bu_imitator->clear_data();
 	return SUCCESS;
 }

@@ -70,11 +70,11 @@ public:
 	public:
 		RemoveMKOControl(OMNIBUSModule& omni) : _omni(omni)
 		{
-			_omni.under_control = false;
+			_omni.stop_command_control();
 		}
 		~RemoveMKOControl()
 		{
-			_omni.under_control = true;
+			_omni.start_command_control();
 		}
 	private:
 		OMNIBUSModule& _omni;

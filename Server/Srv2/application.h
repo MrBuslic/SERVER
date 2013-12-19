@@ -1,4 +1,4 @@
-﻿#ifndef APPLICATION_H
+#ifndef APPLICATION_H
 #define APPLICATION_H
 
 #pragma warning (push, 0)
@@ -333,7 +333,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(QString message)
+	void toProtocol(const QString& message)
 	{
 		signalObj->toProtocol(time_stamp()+message);
 	}
@@ -344,7 +344,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(QString message)
+	void toLog(const QString& message)
 	{
 		signalObj->toLog(time_stamp()+message);
 	}

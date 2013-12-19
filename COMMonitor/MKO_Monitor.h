@@ -28,7 +28,7 @@ class MonCyclogramInterface;
 
 /**
 *	\class Mko_Monitor
-*	\brief Класс потока монитора
+*	\brief РљР»Р°СЃСЃ РїРѕС‚РѕРєР° РјРѕРЅРёС‚РѕСЂР°
 */
 class Mko_Monitor : public QThread
 {
@@ -37,15 +37,15 @@ class Mko_Monitor : public QThread
 public:
 	friend class MonCyclogramInterface;
 
-	///Деструктор класса Mko_Monitor
+	///Р”РµСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° Mko_Monitor
 	~Mko_Monitor();
 
-	///Останов потока
+	///РћСЃС‚Р°РЅРѕРІ РїРѕС‚РѕРєР°
 	void end_thread();
 
 	/**
-	*	\brief Получение метки времени
-	*	\return Строка, содержащая метку времени
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ РјРµС‚РєРё РІСЂРµРјРµРЅРё
+	*	\return РЎС‚СЂРѕРєР°, СЃРѕРґРµСЂР¶Р°С‰Р°СЏ РјРµС‚РєСѓ РІСЂРµРјРµРЅРё
 	*/
 	QString timeStamp();
 
@@ -53,18 +53,18 @@ public:
 	void setOnboardTimeTicking(bool active);
 
 	/**
-	*	\brief Изменение флага успешной регистрации сообщения
-	*	\param flag - требуемое значение флага
+	*	\brief РР·РјРµРЅРµРЅРёРµ С„Р»Р°РіР° СѓСЃРїРµС€РЅРѕР№ СЂРµРіРёСЃС‚СЂР°С†РёРё СЃРѕРѕР±С‰РµРЅРёСЏ
+	*	\param flag - С‚СЂРµР±СѓРµРјРѕРµ Р·РЅР°С‡РµРЅРёРµ С„Р»Р°РіР°
 	*/
 	void setRetrievedFlag(bool flag);
 
 	/**
-	*	\brief Получение флага успешной регистрации сообщения
-	*	\return Значение флага успешной регистрации сообщения
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ С„Р»Р°РіР° СѓСЃРїРµС€РЅРѕР№ СЂРµРіРёСЃС‚СЂР°С†РёРё СЃРѕРѕР±С‰РµРЅРёСЏ
+	*	\return Р—РЅР°С‡РµРЅРёРµ С„Р»Р°РіР° СѓСЃРїРµС€РЅРѕР№ СЂРµРіРёСЃС‚СЂР°С†РёРё СЃРѕРѕР±С‰РµРЅРёСЏ
 	*/
 	bool getRetrievedFlag();
 
-	/// Компоненты монитора
+	/// РљРѕРјРїРѕРЅРµРЅС‚С‹ РјРѕРЅРёС‚РѕСЂР°
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 	void setupOKsMonitor(bool activeFlag);
@@ -72,7 +72,7 @@ public:
 	void setupMKOArrayMonitor(bool activeFlag);
 	void setupMCANPK(bool activeFlag);
 
-	/// Конфигурация функций НПК
+	/// РљРѕРЅС„РёРіСѓСЂР°С†РёСЏ С„СѓРЅРєС†РёР№ РќРџРљ
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 	bool configMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
@@ -82,19 +82,19 @@ public:
 		typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
 		const int arrayID, const double timeAt);
 
-	/// Доступ к информационным массивам СПО БУ, передаваемым по МКО
+	/// Р”РѕСЃС‚СѓРї Рє РёРЅС„РѕСЂРјР°С†РёРѕРЅРЅС‹Рј РјР°СЃСЃРёРІР°Рј РЎРџРћ Р‘РЈ, РїРµСЂРµРґР°РІР°РµРјС‹Рј РїРѕ РњРљРћ
 	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
 	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
 	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
 
-	/// Управление мониторингом обменов
+	/// РЈРїСЂР°РІР»РµРЅРёРµ РјРѕРЅРёС‚РѕСЂРёРЅРіРѕРј РѕР±РјРµРЅРѕРІ
 	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag);
 	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
 	XChgMon::XChgState getXChgState(int id);
 
-	/// Управление проверкой циклограммы
+	/// РЈРїСЂР°РІР»РµРЅРёРµ РїСЂРѕРІРµСЂРєРѕР№ С†РёРєР»РѕРіСЂР°РјРјС‹
 	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
 	bool stopCyclogram();
 	bool isRunningCyclogram();
@@ -104,17 +104,17 @@ public slots:
 		void onCyclogramCompleted(bool result, QVariantList messages);
 
 public:
-	/// Счётчик подключённых клиентов
+	/// РЎС‡С‘С‚С‡РёРє РїРѕРґРєР»СЋС‡С‘РЅРЅС‹С… РєР»РёРµРЅС‚РѕРІ
 	void add_client();
 	void remove_client();
 
-	///Мьютекс на модификацию флагов регистрации сообщения
+	///РњСЊСЋС‚РµРєСЃ РЅР° РјРѕРґРёС„РёРєР°С†РёСЋ С„Р»Р°РіРѕРІ СЂРµРіРёСЃС‚СЂР°С†РёРё СЃРѕРѕР±С‰РµРЅРёСЏ
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;
 	int awaited_cwd, awaited_swd, awaited_chan;
 	QWaitCondition retrieve_wait;
 	QMutex awaited_map_mutex;
-	///Флаг успешной регистрации сообщения
+	///Р¤Р»Р°Рі СѓСЃРїРµС€РЅРѕР№ СЂРµРіРёСЃС‚СЂР°С†РёРё СЃРѕРѕР±С‰РµРЅРёСЏ
 	bool retrieved_flag;
 
 private:
@@ -123,32 +123,32 @@ private:
 	bool latestCyclogramResults;
 	QVariantList latestCyclogramMessages;
 
-	///Число слов данных в одной строке при формировании сообщения серверу
+	///Р§РёСЃР»Рѕ СЃР»РѕРІ РґР°РЅРЅС‹С… РІ РѕРґРЅРѕР№ СЃС‚СЂРѕРєРµ РїСЂРё С„РѕСЂРјРёСЂРѕРІР°РЅРёРё СЃРѕРѕР±С‰РµРЅРёСЏ СЃРµСЂРІРµСЂСѓ
 	static const int msgs_in_row = 4;
 	static int clients;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 
-	///Список сообщений от монитора
+	///РЎРїРёСЃРѕРє СЃРѕРѕР±С‰РµРЅРёР№ РѕС‚ РјРѕРЅРёС‚РѕСЂР°
 	typedef std::list<OMNI_msg> msg_list;
 	typedef MonitorListenerInterface* ListenerPtr;
 
 	/**
-	*	\brief Конструктор класса Mko_Monitor
-	*	\param parent - родительский объект
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° Mko_Monitor
+	*	\param parent - СЂРѕРґРёС‚РµР»СЊСЃРєРёР№ РѕР±СЉРµРєС‚
 	*/
 	explicit Mko_Monitor(QObject* parent = 0);
 
 	int allocXChgId();
 	void setupListener(ListenerPtr pListener, bool activeFlag);
 	/**
-	*	\brief Чтение буфера монитора с сохранением новых сообщений
-	*	\param chan - номер канала, для которого выполняется чтение
+	*	\brief Р§С‚РµРЅРёРµ Р±СѓС„РµСЂР° РјРѕРЅРёС‚РѕСЂР° СЃ СЃРѕС…СЂР°РЅРµРЅРёРµРј РЅРѕРІС‹С… СЃРѕРѕР±С‰РµРЅРёР№
+	*	\param chan - РЅРѕРјРµСЂ РєР°РЅР°Р»Р°, РґР»СЏ РєРѕС‚РѕСЂРѕРіРѕ РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ С‡С‚РµРЅРёРµ
 	*/
 	void read_chan(CHANNELS chan);
 
-	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
-	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
+	std::map<int /*РР” РѕРїРµСЂР°С†РёРё РјРѕРЅРёС‚РѕСЂРёРЅРіР°*/, BaseXChgListener* /*РјРѕРЅРёС‚РѕСЂ*/> activeXChgWatchers;
+	std::map<int /*РР” РѕРїРµСЂР°С†РёРё РјРѕРЅРёС‚РѕСЂРёРЅРіР°*/, XChgMon::XChgState> completedXChgResults;
 
 	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
 	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
@@ -167,7 +167,7 @@ private:
 	int latestXChgId;
 	LARGE_INTEGER referenceFreq, latestOnboardTimestamp;
 
-	///Признак окончания ожидания регистрации сообщения
+	///РџСЂРёР·РЅР°Рє РѕРєРѕРЅС‡Р°РЅРёСЏ РѕР¶РёРґР°РЅРёСЏ СЂРµРіРёСЃС‚СЂР°С†РёРё СЃРѕРѕР±С‰РµРЅРёСЏ
 	bool ended;
 	bool onboardTimeTicking;
 
@@ -177,11 +177,11 @@ private:
 	BU_Data::MkoArraysHolder mkoArrayStates;
 	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
 
-	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
+	///РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РѕР±СЉРµРєС‚, РїРѕР·РІРѕР»СЏСЋС‰РёР№ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРѕРІР°С‚СЊ СЃ СѓСЃС‚СЂРѕР№СЃС‚РІРѕРј OmniBusBox
 	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
 	QList<ListenerPtr> listeners;
 
-	///Временный список сообщений
+	///Р’СЂРµРјРµРЅРЅС‹Р№ СЃРїРёСЃРѕРє СЃРѕРѕР±С‰РµРЅРёР№
 	QVariantList timer_msg_list;
 
 	typedef std::pair<int, int> OK_KVPAIR;
@@ -190,12 +190,12 @@ private:
 	OK_WATCHLIST buOkNPKList;
 
 protected:
-	///Переопределение основной функции потока
+	///РџРµСЂРµРѕРїСЂРµРґРµР»РµРЅРёРµ РѕСЃРЅРѕРІРЅРѕР№ С„СѓРЅРєС†РёРё РїРѕС‚РѕРєР°
 	void run();
 signals:
 	/**
-	*	\brief Сигнал для выдачи пакета сообщений клиенту
-	*	\param message_list - пакет сообщений
+	*	\brief РЎРёРіРЅР°Р» РґР»СЏ РІС‹РґР°С‡Рё РїР°РєРµС‚Р° СЃРѕРѕР±С‰РµРЅРёР№ РєР»РёРµРЅС‚Сѓ
+	*	\param message_list - РїР°РєРµС‚ СЃРѕРѕР±С‰РµРЅРёР№
 	*/
 	void toLogList(QVariantList message_list);
 	void NPKError(int code, QString msg);
@@ -207,7 +207,7 @@ signals:
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
 	void onExchangeCompleted(BaseXChgListener* listener);
-	///Обработка срабатывания пакетного таймера
+	///РћР±СЂР°Р±РѕС‚РєР° СЃСЂР°Р±Р°С‚С‹РІР°РЅРёСЏ РїР°РєРµС‚РЅРѕРіРѕ С‚Р°Р№РјРµСЂР°
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);
 };
@@ -219,7 +219,7 @@ QVariantList Mko_Monitor::getMArray(
 {
 	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
 	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::DATA_MAX))
-		throw std::invalid_argument("Неверный идентификатор массива");
+		throw std::invalid_argument("РќРµРІРµСЂРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РјР°СЃСЃРёРІР°");
 
 
 	typename StateStorage::Ptr sshot = (timeAt < 0) ? 
@@ -227,7 +227,7 @@ QVariantList Mko_Monitor::getMArray(
 		(*pHolder)[arrBUID]->Get(timeAt);
 
 	if (sshot == nullptr)
-		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
+		throw std::exception("РњР°СЃСЃРёРІ СЃ Р·Р°РґР°РЅРЅРѕР№ РѕС‚РјРµС‚РєРѕР№ РІСЂРµРјРµРЅРё РЅРµ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅ");
 
 	assert(sshot->getId() == arrBUID);
 

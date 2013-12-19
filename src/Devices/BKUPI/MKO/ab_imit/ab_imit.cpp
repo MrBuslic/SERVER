@@ -47,7 +47,7 @@ void AB_Imitator::run()
 						OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
 						int cnt = imit_data[i].data.count();
 						if(cnt > 32)
-							throw std::exception("Превышение числа СД");
+							throw std::exception("РџСЂРµРІС‹С€РµРЅРёРµ С‡РёСЃР»Р° РЎР”");
 		
 						boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
 						for (int j = 0; j < cnt; j++)

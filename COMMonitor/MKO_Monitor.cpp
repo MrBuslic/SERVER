@@ -105,6 +105,8 @@ Mko_Monitor::~Mko_Monitor()
 	setupListener(pBU_OKCollector_Listener.get(), false);
 	setupListener(pMCANPKListener.get(), false);
 
+	disconnect(this);
+
 	end_thread();
 	omnibus->removeMonitor(CHANNEL_1);
 	omnibus->removeMonitor(CHANNEL_2);
@@ -113,6 +115,15 @@ Mko_Monitor::~Mko_Monitor()
 	{
 		delete it->second;
 	}
+}
+
+static QString tickToTime( int tickId )
+{
+	int fullSeconds = tickId * 4;
+	int seconds = fullSeconds % 60;
+	int minutes = (fullSeconds % 3600) / 60;
+	int hours = fullSeconds / 3600;
+	return QString("%1:%2:%3").arg(hours, 2).arg(minutes, 2).arg(seconds, 2); 
 }
 
 void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
@@ -129,8 +140,10 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 
 	double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
 		/(referenceFreq.QuadPart);
-	toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс), UTC %3")\
-		.arg(newTime).arg(step * 1000.0).arg(newUTCTime.toString("dd.MM.yyyy hh:mm:ss")));
+	//toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс), UTC %3")\
+	//	.arg(newTime).arg(step * 1000.0).arg(newUTCTime.toString("dd.MM.yyyy hh:mm:ss")));
+	toLogList(QVariantList() << QString("Шаг БВ = %1 (№%2, +%3 мс)")\
+		.arg(tickToTime(newTime)).arg(newTime).arg(step * 1000.0));
 
 	emit OnboardTimeTick(newTime, newUTCTime);
 

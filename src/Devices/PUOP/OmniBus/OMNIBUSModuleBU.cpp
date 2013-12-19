@@ -43,17 +43,18 @@ void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int recei
 
 void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
 {
+	//SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));
+
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if (itr != awaited_msgs.end())
+	{
 		if (itr->chan == chan)
 		{
 			itr->flag++;
 			itr->data << QVariant(data);
 			//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
 		}
-		/*else
-			SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));*/
-		
+	}
 }
 
 void OMNIBUSModuleBU::set_awaited_ks(int KS, int chan)

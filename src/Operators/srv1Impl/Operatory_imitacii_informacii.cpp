@@ -30,7 +30,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
 		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
 						ARGUMENT_ERROR);
-	bool imitator = getModuleReference<FRAMEModule>().is_running();
+	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 	bool PI8 = true;
 
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();

@@ -113,7 +113,9 @@ private:
 	Pkmt pkmt_;
 	Ikns ikns_;
 
-	E4440A e4440a_;
+	// Анализаторы спектра для МТ и АТ
+	E4440A e4440a_m_;
+	E4440A e4440a_a_;
 
 	// Вывод сообщений стойки КПА-МЧ
 	void showKsusRackMessages(KsusRack &rack);
@@ -121,6 +123,8 @@ private:
 	// Проверка подключеня стойки КПА-МЧ
 	int checkKsusRackConnection(const KsusRack &rack);
 
+	// Получение указателя для управления анализатором спектра МТ или АТ
+	//E4440A * getSaPointer(const QString & trakt) { return (trakt == "МТ" ? &e4440a_m_ : &e4440a_a_); }
 
 public slots:
 	void stopWorking()
@@ -148,7 +152,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(QString message)
+	void toProtocol(const QString& message)
 	{
 		signalObj->toProtocol(time_stamp()+message);
 	}
@@ -159,7 +163,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(QString message)
+	void toLog(const QString& message)
 	{
 		signalObj->toLog(time_stamp()+message);
 	}
@@ -168,8 +172,8 @@ public slots:
 	// Операторы управления ПК-МТ
 	int PODKLYUCHIT_PK_MT();
 	int OTKLYUCHIT_PK_MT();
-	int NACHALO_RABOTY_PK_MT();
-	int ZAVERSHENIE_RABOTY_PK_MT();
+	int NACHAT_RABOTU_PK_MT();
+	int ZAVERSHIT_RABOTU_PK_MT();
 	int ZAGRUZIT_REZHIMY_IMSS_PR(int NOMER_IMSS, double CHASTOTA_PRD, double SKOROST_GS_PRD, double CHASTOTA_PRM, double SKOROST_GS_PRM, QString DEKODER);
 	int ZAGRUZIT_REZHIMY_IMSS_OSB(int NOMER_IMSS, int NOMER_LIN, int SKOROST_GS, QString REZHIM_PR, double CHASTOTA_SHPS, int KLYUCH_SHPS, QString STRUKTURA_SHPS);
 	int ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1);
@@ -184,13 +188,13 @@ public slots:
 	// Операторы управления ИКНС
 	int PODKLYUCHIT_IKNS();
 	int OTKLYUCHIT_IKNS();
-	int NACHALO_RABOTY_IKNS();
-	int ZAVERSHENIE_RABOTY_IKNS();
+	int NACHAT_RABOTU_IKNS();
+	int ZAVERSHIT_RABOTU_IKNS();
 	int ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA);
 	int NACHAT_SEANS_IKNS();
 	int ZAVERSHIT_SEANS_IKNS();
-	int ZAPUSTIT_SCENARIJ_IKNS(int NOMER_SCENARIYA);
 	int KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA);
+	int VYPOLNIT_SCENARIJ_IKNS(int NOMER_SCENARIYA, int VREMYA_OZHIDANIYA);
 	int PEREDAT_MASSIV_MDI(QVariantList SD1);
 	int PEREDAT_MASSIV_MKI(QVariantList SD1);
 	int PEREDAT_IOK_BALOI(QVariantList SD1);
