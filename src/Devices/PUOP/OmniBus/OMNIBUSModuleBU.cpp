@@ -43,7 +43,7 @@ void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int recei
 
 void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
 {
-	//SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));
+	SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));
 
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if (itr != awaited_msgs.end())
@@ -52,7 +52,7 @@ void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
 		{
 			itr->flag++;
 			itr->data << QVariant(data);
-			//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
+			SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
 		}
 	}
 }
@@ -135,7 +135,7 @@ void OMNIBUSModuleBU::send_command(BU_CODES code)
 			break;
 
 		if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
-			throw std::exception(QString("Ответ не был получен за время %1мс").arg(wait_time).toLocal8Bit().data());
+			throw std::exception(QString("Ответ не был получен за время %1мс").arg(wait_time).toStdString().c_str());
 
 	}
 
@@ -144,6 +144,8 @@ void OMNIBUSModuleBU::send_command(BU_CODES code)
 void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent(cur_dev->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
 	unsigned short tmp_type[1];
 	tmp_type[0] = BU_SK;
 	unsigned short tmp_don[1];

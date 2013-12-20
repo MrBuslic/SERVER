@@ -25,11 +25,11 @@ ADD_KPA_COMPONENTS(PUOP Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH OLS Z
 									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon)
 
 
-#Реализованы в клиенте
+#Р РµР°Р»РёР·РѕРІР°РЅС‹ РІ РєР»РёРµРЅС‚Рµ
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
 fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx__impl.cpp)
 
-#Эти пока не реализованы
+#Р­С‚Рё РїРѕРєР° РЅРµ СЂРµР°Р»РёР·РѕРІР°РЅС‹
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
@@ -108,3 +108,6 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h /Y									 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
+
+add_subdirectory(tests)
+add_dependencies(test_app comapp1)

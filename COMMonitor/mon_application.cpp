@@ -48,8 +48,8 @@ MonAppl::~MonAppl()
 		this, SIGNAL(TpoDataError(QString)));	
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),
 		this, SLOT(checkAlive()));
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),
-		this, SIGNAL(KSFound(int, QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, int, QVariantList)),
+		this, SIGNAL(KSFound(int, int, QVariantList)));
 
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(OnboardTimeTick(int, QDateTime)),
 		this, SIGNAL(OnboardTimeTick(int, QDateTime)));

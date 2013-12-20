@@ -384,6 +384,11 @@ private:
 	}
 
 public slots:
+	void TEST(int, int, QVariantList)
+	{
+		int hhhhh = 0;
+		hhhhh += 1;
+	}
 	void SetNPKError(int code, QString err)
 	{
 		NPK = code;

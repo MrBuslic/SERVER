@@ -408,7 +408,7 @@ public:
 				throw std::exception("Ошибка запуска процесса проверки XML");
 
 			VARIANT_BOOL bSuccess = false;
-			BSTR bstr = SysAllocString(xml_str.utf16());
+			BSTR bstr = SysAllocString((const OLECHAR*)xml_str.utf16());
 			spXMLDom->loadXML(bstr, &bSuccess);
 			SysFreeString(bstr);
 

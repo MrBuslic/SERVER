@@ -251,18 +251,25 @@ bool MApplication::connect_to_monitor()
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 			signalObj = &SSignalClass::Instance();
 
+			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
+			auto mon = omni.get_Monitor();
+			spo_bu.setMonitor(mon);
+
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-			QObject::connect(omni.get_Monitor(),	SIGNAL(NPKError(int, QString)),		this,			SLOT(SetNPKError (int, QString)));
-			QObject::connect(omni.get_Monitor(),	SIGNAL(TpoDataError (QString)),		this,			SLOT(WaitTPOError(QString)));
-			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
-			QObject::connect(omni.get_Monitor(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
-			getModuleReference<OMNIBUSModuleBU>().setMonitor(omni.get_Monitor());
-			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), &getModuleReference<OMNIBUSModuleBU>(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
-			ukp_imitator->setMonitor(omni.get_Monitor());
-			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
-			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
-			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(mon,	SIGNAL(NPKError(int, QString)),		this,				SLOT(SetNPKError (int, QString)));
+			QObject::connect(mon,	SIGNAL(TpoDataError (QString)),		this,				SLOT(WaitTPOError(QString)));
+			QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
+			
+			
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &spo_bu,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this,	SLOT(TEST(int, int, QVariantList)),		Qt::DirectConnection);
+			
+			ukp_imitator->setMonitor(mon);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
 		return true;
 	}

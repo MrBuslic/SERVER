@@ -232,7 +232,7 @@ int CheckLists(const QVariantList& A, const QVariantList& B)
 	keys.chop(2);
 
 
-	throw std::exception(QString("Несравнение ОК. Ожидался массив [%1], принят [%2]").arg(etalon).arg(keys).toLocal8Bit());
+	throw std::exception(QString("Несравнение ОК. Ожидался массив [%1], принят [%2]").arg(etalon).arg(keys).toStdString().c_str());
 	return A == B ? SUCCESS : LOGIC_ERROR;
 }
 
