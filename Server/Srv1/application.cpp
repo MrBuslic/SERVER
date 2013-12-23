@@ -252,7 +252,7 @@ bool MApplication::connect_to_monitor()
 			signalObj = &SSignalClass::Instance();
 
 			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
-			auto mon = omni.get_Monitor();
+			commonLib::MonAppl* mon = omni.get_Monitor();
 			spo_bu.setMonitor(mon);
 
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));

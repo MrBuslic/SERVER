@@ -1,5 +1,6 @@
 #include "application.h"
 #include <qfile.h>
+#include <qdir.h>
 
 HMODULE MApplication::MCA_LIB = NULL;
 
@@ -23,12 +24,14 @@ MApplication::MApplication(QObject *parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	
+
 	connect(&kpik_controller, SIGNAL(finishReceiveFrames(QStringList)), this, SIGNAL(finishReceiveFrames(QStringList)));
 	connect(&kpik_controller, SIGNAL(error(QString)), this, SIGNAL(toProtocols(QString)));
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
+	QString exe_str = QCoreApplication::applicationDirPath()+"\\frame_receiver.exe";
+	fr_proc = new QProcess(this);
+	fr_proc->start(exe_str, QStringList() << "-e");
 }
-
 void MApplication::sendIbepState(bool show_msg)
 {
 	if(!MCA_LIB)

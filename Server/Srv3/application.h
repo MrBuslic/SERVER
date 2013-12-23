@@ -42,7 +42,8 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
-		 FreeLibrary(MCA_LIB);
+		fr_proc->terminate();
+		FreeLibrary(MCA_LIB);
 	}
 	HANDLE EndSyncEvent;
 	HANDLE EndKpiEvent;
@@ -80,6 +81,7 @@ public:
 		last_res = res;
 	}
 private:
+	QProcess* fr_proc;
 	DWORD last_res;
 	static int swapInt(int a);
 	int func_res;
