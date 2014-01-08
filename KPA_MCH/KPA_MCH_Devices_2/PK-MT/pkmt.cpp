@@ -297,7 +297,7 @@ void Pkmt::processConnectionCheck()
 	if(report_kop_ == 0x10)
 		report_check_ = SUCCESS;
 	else
-		report_check_ = DRIVER_ERROR;
+		report_check_ = LOGIC_ERROR;
 }
 
 void Pkmt::processImssConfiguration(QDataStream &socket_stream)
@@ -360,9 +360,8 @@ void Pkmt::processTextMessage(QDataStream &socket_stream)
 
 int Pkmt::getReport(int waiting_time_max)
 {
-	int res = waitForEvent(&ready_read_event_, waiting_time_max);
-	if(res)
-		return res;
+	if(waitForEvent(&ready_read_event_, waiting_time_max))
+		return DRIVER_ERROR;
 	else
 		return report_check_;
 }
@@ -370,7 +369,7 @@ int Pkmt::getReport(int waiting_time_max)
 int Pkmt::checkImssConfiguration(bool once)
 {
 	int res = DRIVER_ERROR;
-	Sleep(10000);
+	Sleep(5000);
 	if(once) {
 		sendCommand("Передать информацию о режимах ИМСС");
 		res =  getReport();
@@ -390,10 +389,10 @@ int Pkmt::checkFrequencyBar()
 {
 	int res = DRIVER_ERROR;
 	int count = 120; // Ждем 10 минут
-	while((--count > 0) && res) {
+	while((--count > 0) && (res != DRIVER_ERROR)) {
 		Sleep(5000);
 		sendCommand("Проверить связь");
-		res =  getReport();
+		res = getReport();
 	}
 	if(res)
 		return res;
