@@ -279,15 +279,15 @@ void Pkmt::processReport(QDataStream &socket_stream)
 	switch(last_command_.kop_)
 	{
 	case 0x03: processConnectionCheck();
-			   break;
+				break;
 	case 0x04: processImssConfiguration(socket_stream);
-			   break;
+				break;
 	case 0x05: processChannelsData(socket_stream);
-			   break;
+				break;
 	case 0x09: processCommunicationQuality(socket_stream);
-			   break;
+				break;
 	case 0x0D: processTextMessage(socket_stream);
-			   break;
+				break;
 	default: break;
 	}
 }
@@ -389,7 +389,7 @@ int Pkmt::checkImssConfiguration(bool once)
 int Pkmt::checkFrequencyBar()
 {
 	int res = DRIVER_ERROR;
-	int count = 180; // Ждем 15 минут
+	int count = 120; // Ждем 10 минут
 	while((--count > 0) && res) {
 		Sleep(5000);
 		sendCommand("Проверить связь");
