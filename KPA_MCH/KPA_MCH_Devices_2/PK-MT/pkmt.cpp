@@ -387,9 +387,9 @@ int Pkmt::checkImssConfiguration(bool once)
 
 int Pkmt::checkFrequencyBar()
 {
-	int res = DRIVER_ERROR;
-	int count = 120; // Ждем 10 минут
-	while((--count > 0) && (res != DRIVER_ERROR)) {
+	int res = LOGIC_ERROR;
+	int count = 180; // Ждем 15 минут
+	while((--count > 0) && (res == LOGIC_ERROR)) {
 		Sleep(5000);
 		sendCommand("Проверить связь");
 		res = getReport();
