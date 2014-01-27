@@ -15,6 +15,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 		
 		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),
 			this, SIGNAL(toLogList(QVariantList)));
+		connect(&mko_monitor, SIGNAL(toProtocolList(QVariantList)),
+			this, SIGNAL(toProtocolList(QVariantList)));
 		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),
 			this, SIGNAL(NPKError(int, QString)));
 		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),
@@ -42,6 +44,8 @@ MonAppl::~MonAppl()
 	SMko_Monitor::Instance().remove_client();
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),
 		this, SIGNAL(toLogList(QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(toProtocolList(QVariantList)),
+		this, SIGNAL(toProtocolList(QVariantList)));
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),
 		this, SIGNAL(NPKError(int, QString)));
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),
@@ -347,3 +351,7 @@ bool MonAppl::getCyclogramResult( QVariantList& messages )
 	}
 }
 
+void MonAppl::resetOnboardTimeTracker()
+{
+	mko_monitor.resetOnboardTimeTracker();
+}

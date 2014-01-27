@@ -15,6 +15,10 @@ namespace BUCycle
 		int saddr;
 		int wordStart;
 		int wordNum;
+		int swd;
+
+		QString GetSwdDescription();
+		QString Description();
 	};
 
 	struct ValueFilter
@@ -38,6 +42,7 @@ namespace BUCycle
 	struct MkoDataXchg : public MkoBaseXchg
 	{
 		QList<ValueFilter> values;
+		bool isReadOperation;
 
 		QString Description() override;
 		BaseXChgListener* SetupListener() override;
@@ -52,6 +57,15 @@ namespace BUCycle
 		QString Description() override;
 		BaseXChgListener* SetupListener() override;
 	};
+
+	struct MkoForbiddenXchg : public MkoBaseXchg
+	{
+		bool isReadOperation;
+
+		QString Description() override;
+		BaseXChgListener* SetupListener() override;
+	};
+
 }
 
 #endif // CYCLEPRIMITIVES_H

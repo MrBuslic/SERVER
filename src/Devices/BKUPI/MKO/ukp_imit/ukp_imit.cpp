@@ -1,6 +1,8 @@
 #include "ukp_imit.h"
 #include <limits>
 
+int decode_utc(QDateTime _utc);
+
 UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 {
 	state_KK = 0;
@@ -15,6 +17,10 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 	korrMCA_KK = 0;
 	mci_KK = 0;
 	upr_KK = 0;
+
+	utc_arr[0] = 0;
+	utc_arr[1] = 0;
+
 	last_inf = UKP_FRAME::form_array(INF_SIZE);
 	last_tmci = UKP_FRAME::form_array(TMCI_SIZE);
 	last_mirpk = UKP_FRAME::form_array(MIRPK_SIZE);
@@ -56,7 +62,15 @@ void UKP_Imitator::bku_timer_slot()
 			ARRAY_DATA tmp_data;
 			cur_UTC.addSecs(1);
 			cur_BV++;
-			utc_arr = decode_utc(cur_UTC);
+			//utc_arr = (unsigned short*)decode_utc(cur_UTC); // FIXME: BUGBUG: что это за хрень вообще?
+			if ((cur_UTC.date().year() > 2000) && (cur_UTC.date().year() < 2063))
+			{
+				int tmp = decode_utc(cur_UTC);
+
+				utc_arr[0] = tmp & 0xFFFF;			// FIXME: поправил вслепую, проверить!
+				utc_arr[1] = (tmp >> 16) & 0xFFFF;
+			}
+
 			UKP_DATA::iterator ukp_itr = imit_data.find(cur_BV);
 			if (ukp_itr != imit_data.end())
 			{
@@ -153,7 +167,7 @@ UKP_Imitator::SHORT_ARRAY UKP_Imitator::UKP_FRAME::form_array(int _size)
 	return tmp_array;
 }
 
-
+/*
 UKP_Imitator::SHORT_ARRAY UKP_Imitator::decode_utc(QDateTime _utc)
 {
 	SHORT_ARRAY tmp_arr = UKP_FRAME::form_array(2);
@@ -163,7 +177,7 @@ UKP_Imitator::SHORT_ARRAY UKP_Imitator::decode_utc(QDateTime _utc)
 	tmp_arr[1] = ((tmp_time.hour() & 0x10) >> 4) + (tmp_date.day() << 1) + (tmp_date.month() << 6) + ((tmp_date.year()-2000) << 10);
 	return tmp_arr;
 }
-
+*/
 
 void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 {
@@ -176,7 +190,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 	array_itr.value().new_array = true;
 	for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
 	{
-		array_itr.value().array_data[itr->toList().at(0).toInt()] =  itr->toList().at(1).toInt();
+		array_itr.value().array_data[itr->toList().at(0).toInt()-1] =  itr->toList().at(1).toInt();
 	}
 }
 
@@ -194,6 +208,7 @@ UKP_Imitator::ARRAY_DATA UKP_Imitator::form_arrays()
 void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 {
 	cur_BV = bv*4;
+	cur_UTC = UTC;
 	if (cur_BV < start_BV)
 		return;
 	if (cur_BV > stop_BV)

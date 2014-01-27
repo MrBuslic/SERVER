@@ -1,0 +1,281 @@
+#include "cbkinf_descriptor.h"
+
+QString FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez)
+{
+	int cur_CHBN = 0;
+	for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
+	{
+		BYTE val = receive_inf[j * par_rez[1] + par_rez[16] - 1];
+		cur_CHBN += 8 - std::bitset<8>(val).count();
+		kfk.push_back(val);
+	}
+	return QString("\nЧисло бит несравнения %1").arg(cur_CHBN);
+}
+
+QString FrameInf::checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez)
+{
+	BYTE val1 = receive_inf[(par_rez[0] - 1) * par_rez[1]];
+	BYTE val2 = receive_inf[(par_rez[0] - 1) * par_rez[1] + 1];
+	dtk = (WORD(val1) << 8) | val2;
+	if(dtk != 0x0FF0)
+		return QString("\nКонтроль ДТК: НЕ НОРМА первый байт 0x%2 второй байт 0x%3")
+								.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0')).toStdString().c_str();
+	else
+		return "\nКонтроль ДТК: НОРМА";
+}
+QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte)
+{
+	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
+	QString ret_str = "";
+
+	ret_str += checkDTK(receive_inf, par_rez);
+	ret_str += checkKFK(receive_inf, par_rez);
+
+	firstStr.resize(bytes_in_str);
+	std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, firstStr.begin());
+
+	if(schbk_byte == -1)
+	{
+		schbk.resize(bytes_in_str);
+		std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, schbk.begin());
+	}
+	else
+	{
+		for(int i = 0; i < str_count; ++i)
+			schbk.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
+	}
+		
+	secondStr.resize(bytes_in_str);
+	std::copy(receive_inf.begin() + bytes_in_str, receive_inf.begin() + bytes_in_str * 2, secondStr.begin());
+
+	for(int i = 0; i < str_count; ++i)
+	{
+		kvit.push_back(receive_inf[bytes_in_str * i + par_rez[12] - 1]);
+		kvit.push_back(receive_inf[bytes_in_str * i + par_rez[13] - 1]);
+	}
+
+	return ret_str;
+}
+
+QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
+{
+	if(modes.contains(mode))
+	{
+		par_rez = params;
+		setMode(mode);
+	}
+	else
+		QString("Ошибка: неизвестный режим %1").arg(mode);
+
+	return "";
+}
+	
+QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full)
+{
+	try
+	{
+		int byteNum = par_rez[8], startStr = par_rez[6], bytesInStr = par_rez[1], endStr = par_rez[7];
+		QByteArray cbk_frame_inf;
+			
+		bool find_zero = false, is_null = false;
+		if((cur_mode == "ПИ15") || (cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
+		{
+			if(cur_mode != "ПИ15")
+				throw QString("Неверный режим.");
+			
+			QVector<BYTE> cbk_byte_inf;
+			int byte_ind = (byteNum - 1 + (startStr - 1) * bytesInStr);
+
+			bool pi8 = ((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"));
+				
+			for(int j = startStr - 1, end_j = startStr + endStr - 1; j < end_j; ++j)
+			{	
+				if(!WORD(WORD(frame_data[byte_ind] <<8) | (frame_data[byte_ind + 1])))
+				{
+					find_zero = true;
+					cbk_inf_arr.push_back(cbk_frame_inf);
+
+					if(pi8 && is_null)
+						throw QString("Ошибка : нулевая информация ЦБК в более чем одной строке(допустимо только в ПИ15)");
+
+					is_null = true;
+					cbk_frame_inf.clear();
+				}
+				else if(find_zero)
+				{
+					int tmp_ind = cbk_frame_inf.size();
+					cbk_frame_inf.resize(tmp_ind + 64);
+					std::copy(frame_data.begin() + byte_ind, frame_data.begin() + byte_ind + 64, cbk_frame_inf.begin() + tmp_ind);
+				}
+
+				byte_ind += bytesInStr;
+			}
+			
+			if(!find_zero)
+				throw QString("Не найдено строк без информации ЦБК.");
+
+			if(!cbk_frame_inf.isEmpty() && !pi8)//если информация ЦБК не закончилась
+			{
+				cbk_inf_arr.push_back(cbk_frame_inf);
+				not_full = true;
+			}
+		}
+		if(cur_mode == "ВТФ")
+		{
+			for(int j = startStr - 1, end_j = startStr + endStr - 1; j < end_j; ++j)
+				for(int k = 0; k < 8; ++k)			
+				{
+					int byte_ind = (byteNum - 1 + j * bytesInStr + 2 + k * 74);//самый первый индекс
+
+					if(!WORD((WORD(frame_data[byte_ind]) << 8) | (frame_data[byte_ind + 1])))
+					{
+						find_zero = true;
+						if(!cbk_frame_inf.isEmpty())
+							cbk_inf_arr.push_back(cbk_frame_inf);
+							
+						if(is_null)
+							throw std::logic_error("Нулевая информация ЦБК в более чем одной строке");
+							
+						is_null = true;
+						cbk_frame_inf.clear();
+					}
+					else if(find_zero)
+					{
+						int tmp_ind = cbk_frame_inf.size();
+						cbk_frame_inf.resize(tmp_ind + 64);
+						std::copy(frame_data.begin() + byte_ind, frame_data.begin() + byte_ind + 64, cbk_frame_inf.begin() + tmp_ind);
+					}
+				}
+		}
+	}
+	catch(const QString& str)
+	{
+		return str;
+	}
+	return "";
+}
+int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data)
+{
+	int tbv = 0;
+
+	for(auto arr_itr(cbk_arr_list.begin()), arr_end(cbk_arr_list.end()); arr_itr != arr_end; ++arr_itr)
+	{
+		WORD first = *arr_itr;
+		WORD cur_word = (first << 8) | WORD(*(++arr_itr));
+
+		if(cur_word && m_id_arr.contains(cur_word))
+		{
+			QPair<int, int> msg_info = m_id_arr.value(cur_word);
+
+			int m_ind = msg_info.first, msg_num = msg_info.second - 1;
+
+			QMap<WORD, WORD>* M_data = frame_data->contains(m_ind) ? frame_data->value(m_ind) : new QMap<WORD, WORD>();
+
+			if((m_ind == M1) && (msg_num == 0))//текущее бортовое время из массива М1
+				tbv = *(arr_itr + 1);
+
+			int ind = ((m_ind == M2) || (m_ind == M3)) ? (M_data->end() - 1).key() : msg_num * 32;
+					
+			M_data->insert(ind, cur_word);
+			for(int j = 0; j < 62; ++j)//первые 2 байта индентификатор
+			{
+				WORD tmp = *arr_itr;
+				M_data->insert(++ind, ((tmp << 8) | WORD(*(++arr_itr))));
+			}
+			frame_data->insert(m_ind, M_data);
+		}
+	}
+	sort_cbk_array_data.contains(tbv) ? mergeCBKInfMaps(sort_cbk_array_data.value(tbv), frame_data) : sort_cbk_array_data.insert(tbv, frame_data);
+	return tbv;
+}
+QString ProcessFrameInf::compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num)
+{
+	MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] : MArray("", "Отсутствует описание"); 
+
+	QString ret_str = m_arr_desc.compare(m_map, et_map);
+
+	return ret_str.isEmpty() ? "" : ret_str = QString("Массив M%1(%2)").arg(M_num + 1).arg(m_arr_desc.getDesc()) + ret_str;
+}
+void ProcessFrameInf::clearData()
+{
+	frames_inf.clear();
+	not_full = false;
+	prev_bv = 0;
+	for(auto itr(sort_cbk_array_data.begin()), end(sort_cbk_array_data.end()); itr != end; ++itr)
+	{
+		for(auto i_itr(itr.value()->begin()), i_end(itr.value()->end()); i_itr != i_end; ++i_itr)
+			delete i_itr.value();
+			
+		delete itr.value();
+	}
+}
+
+const ProcessFrameInf::CBK_DATA_M& ProcessFrameInf::getSortCBKData()
+{
+	return sort_cbk_array_data;
+}
+
+QString ProcessFrameInf::fetchAnotherData(const QByteArray& receive_inf)
+{
+	FrameInf fi;
+	QString ret_str = fi.fetchAndCheck(receive_inf, par_rez, (cur_mode == "ПИ15") ? par_rez[22] - 1 : -1);
+	frames_inf.push_back(fi);
+	return ret_str;
+}
+const QList<FrameInf>& ProcessFrameInf::getReceiveData()
+{
+	return frames_inf;
+}
+
+QString ProcessFrameInf::setMode(const QString& mode)
+{
+	CBK_INF_XMLParser xml_parser;
+	QString err_str = "";
+	mca_desc_map = xml_parser.getFrameDescription(mode, err_str);
+	m_id_arr = xml_parser.getIDMap();
+	cur_mode = mode;
+	return err_str;
+}
+void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map)
+{
+	for(auto itr(add_map->begin()), end(add_map->end()); itr != end; ++itr)
+	{
+		int ind = itr.key();
+		if(main_map->contains(ind))
+		{
+			QMap<WORD, WORD>* tmp_map = main_map->value(ind);
+
+			for(auto m_itr(itr.value()->begin()), m_end(itr.value()->end()); m_itr != m_end; ++m_itr)
+				tmp_map->insert(m_itr.key(), m_itr.value());
+
+			main_map->insert(ind, tmp_map);
+		}
+		else
+			main_map->insert(ind, itr.value());
+	}
+}
+
+QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf)
+{
+	QString ret_str = "";
+	QVector<QByteArray> cbk_inf_arr;
+	QString err = "\n" + getINFCBK(receive_inf, cbk_inf_arr, not_full);
+	if(!err.isEmpty())
+		return err;
+	else
+	{
+		int cbk_inf_blocks_in_frame = cbk_inf_arr.count();
+		if(cbk_inf_blocks_in_frame > 2)
+			ret_str += QString("\nОшибка: количество блоков с информацией ЦБК превышает максимально допустимое количество - 2, полученное - %1").arg(cbk_inf_arr.count());
+
+		for(auto itr(cbk_inf_arr.begin()), end(cbk_inf_arr.end()); itr != end; ++itr)
+		{
+			ProcessFrameInf::M_ARR_DATA* frame_data = (not_full && !sort_cbk_array_data.isEmpty()) 
+															? sort_cbk_array_data.value(prev_bv) 
+															: new M_ARR_DATA;
+			prev_bv = sortCBKInfToArrays(*itr, frame_data);
+		}
+		cbk_inf_arr.clear();
+	}
+	return ret_str;
+}

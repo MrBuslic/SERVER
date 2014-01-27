@@ -11,7 +11,8 @@
 #include <boost/assign/list_of.hpp>
 #pragma warning (pop)
 
-#include "BU_ArrayIDs.h"
+#include "BU_DataTypes.h"
+#include <QDateTime>
 
 class AB_BUSY : public std::exception
 {
@@ -1337,7 +1338,7 @@ int MApplication::KONTROL_SD_impl(int NOMER, int ZNACHENIE, int MASKA)
 	if (NOMER > QueryMKOBuf().count())
 		throw std::exception("Заданный номер СД превышает число СД в обмене");
 
-	if (((QueryMKOBuf().at(NOMER-1).toInt() & MASKA) >> 0) != ZNACHENIE)
+	if (((QueryMKOBuf().at(NOMER-1).toInt() & MASKA) >> 0) != (ZNACHENIE & MASKA))
 		throw std::exception("Несравнение слова данных с маской.");
 
 	return SUCCESS;
@@ -2166,7 +2167,7 @@ int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 
 	if (ret.length() != NOM1_ZNACH1.length())
 	{
-		LOG_AND_RETURN("Ошибка получения массива ОК от монитора!", LOGIC_ERROR);
+		LOG_AND_RETURN(QString("Ошибка получения массива ОК от монитора! Ожидалось %1 элементов, получено %2").arg(NOM1_ZNACH1.length()).arg(ret.length()), LOGIC_ERROR);
 	}
 
 	bool ok = true;
@@ -2197,6 +2198,23 @@ int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 	return ok ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	double rawSeconds = get_bv_seconds_double(BV);
+
+	mon->getOKs_MKO(IMYA_MASSIVA, NOMER1, rawSeconds);
+
+	if (IMYA_MASSIVA.length() != NOMER1.length())
+	{
+		LOG_AND_RETURN(QString("Ошибка получения массива ОК от монитора! Ожидалось %1 элементов, получено %2").arg(NOMER1.length()).arg(IMYA_MASSIVA.length()), LOGIC_ERROR);
+	}
+
+	return SUCCESS;
+}
+
 bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 	const QString& arrName)
 {
@@ -2212,7 +2230,7 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 	{
 		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
 	}
-	toLog(strvals);
+	toProtocol(strvals);
 
 	bool retFlag = true;
 	for (auto it = refValues.constBegin(); it != refValues.constEnd(); ++it)
@@ -2238,6 +2256,40 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 	}
 
 	return retFlag;
+}
+
+
+bool MApplication::KONTROL_MASSIVA_ZNACH(const QVariantList& refValues, const QVariantList& data,
+	const BU_Data::DataArrayId arrId)
+{
+	if (data.empty())
+	{
+		toProtocol("От монитора получен пустой массив!");
+		return false;
+	}
+
+	// DEBUG INFO!
+	QString strvals = QString("Массив:\n");
+	for (auto it = data.constBegin(); it != data.constEnd(); ++it)
+	{
+		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
+	}
+	toProtocol(strvals);
+
+	// DEBUG INFO!
+	strvals = QString("Массив (значения):\n");
+	strvals += BU_Data::ArrayDescriptionsHolder::DumpArray(arrId, data);
+	toProtocol(strvals);
+
+	strvals.clear();
+	bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, strvals);
+	if (!ok)
+	{
+		toProtocol(strvals);
+		return false;
+	}
+
+	return true;
 }
 
 int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
@@ -2324,17 +2376,25 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 	return retFlag ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_VREMYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_TM_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList mkoData;
-	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_VREMYA), rawSeconds);
-
-	return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "ВРЕМЯ") ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_MKO_impl(BV, "М7", NOM1_ZNACH1);
+}
+int MApplication::KONTROL_UKP_SM_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	return KONTROL_MASSIVA_MKO_impl(BV, "М5", NOM1_ZNACH1);
+}
+int MApplication::KONTROL_UKP_IM_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	return KONTROL_MASSIVA_MKO_impl(BV, "М8", NOM1_ZNACH1);
+}
+int MApplication::KONTROL_UKP_MIRPK_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	return KONTROL_MASSIVA_MKO_impl(BV, "М5", NOM1_ZNACH1);
+}
+int MApplication::KONTROL_UKP_TMCI_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	return KONTROL_MASSIVA_MKO_impl(BV, "М6", NOM1_ZNACH1);
 }
 
 int MApplication::KONTROL_UKP_UPR_INF_impl(QString BV, QVariantList NOM1_ZNACH1)
@@ -2360,7 +2420,7 @@ int MApplication::KONTROL_UKP_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNAC
 	QVariantList mkoData;
 	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_NAVIG), rawSeconds);
 
-	return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "НАВИГАЦИЯ") ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_ZNACH(NOM1_ZNACH1, mkoData, BU_Data::UKP_NAVIG) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_ORIENTACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
@@ -2373,7 +2433,20 @@ int MApplication::KONTROL_UKP_ORIENTACIYA_impl(QString BV, QVariantList NOM1_ZNA
 	QVariantList mkoData;
 	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_ORIENT), rawSeconds);
 
-	return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "ОРИЕНТАЦИЯ") ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_ZNACH(NOM1_ZNACH1, mkoData, BU_Data::UKP_ORIENT) ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_UKP_VREMYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	double rawSeconds = get_bv_seconds_double(BV);
+
+	QVariantList mkoData;
+	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_VREMYA), rawSeconds);
+
+	return KONTROL_MASSIVA_ZNACH(NOM1_ZNACH1, mkoData, BU_Data::UKP_VREMYA) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH1)

@@ -1,6 +1,6 @@
 #include "application.h"
 #include <qfile.h>
-#include <qdir.h>
+#include <QDateTime>
 
 HMODULE MApplication::MCA_LIB = NULL;
 
@@ -24,14 +24,12 @@ MApplication::MApplication(QObject *parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-
-	connect(&kpik_controller, SIGNAL(finishReceiveFrames(QStringList)), this, SIGNAL(finishReceiveFrames(QStringList)));
-	connect(&kpik_controller, SIGNAL(error(QString)), this, SIGNAL(toProtocols(QString)));
+	
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
-	QString exe_str = QCoreApplication::applicationDirPath()+"\\frame_receiver.exe";
-	fr_proc = new QProcess(this);
-	fr_proc->start(exe_str, QStringList() << "-e");
+
+	std::system((QCoreApplication::applicationDirPath()+"/frame_receiver.exe -e").toLocal8Bit().data());
 }
+
 void MApplication::sendIbepState(bool show_msg)
 {
 	if(!MCA_LIB)
@@ -99,6 +97,9 @@ DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
 												<< swapInt(int(kp[1])) 
 												<< swapInt(int(kp[2])) 
 												<< swapInt(int(kp[3]))));
+
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,						QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " запрос КПИ")); 
+
 	return 0;
 }
 void MApplication::kpiRes(int res)
@@ -106,6 +107,7 @@ void MApplication::kpiRes(int res)
 	typedef DWORD (_stdcall*finSendKPI)(BYTE);
 	finSendKPI fin_send_kpi = (finSendKPI)GetProcAddress(MCA_LIB, "FinSendKPI");
 	fin_send_kpi(res);
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " Донесение - " + QString::number(res));
 }
 
 int MApplication::swapInt(int a)
@@ -131,62 +133,3 @@ DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 	return 0;
 }
 
-
-void MApplication::startReceiveFrames(int need_frames, QString mode, QString path)//не оператор
-{
-	try
-	{
-		if(!kpik_controller.SetConnection())
-			throw std::logic_error(QString("Ошибка подключения к КПИК: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
-		if(!kpik_controller.SetMode(mode))
-			throw std::logic_error(QString("Ошибка выставления режима: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
-		
-		kpik_controller.setMaxReceiveFrames(need_frames);
-		kpik_controller.setInternalPath(path);
-		
-		kpik_controller.start();
-		QString err_str = kpik_controller.getLastError();
-		if(!err_str.isEmpty())
-			throw std::logic_error(QString("Ошибка приема кадровой информации: %1").arg(err_str).toLocal8Bit().data());
-	}
-	catch(std::logic_error& err)
-	{
-		toProtocol(err.what());
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в функции startReceiveFrames. %1:%2").arg(__FILE__).arg(__LINE__));
-	}
-}
-
-void MApplication::stopReceiveFrames(int& res)//не оператор
-{
-	res = SUCCESS;
-	try
-	{
-		if(!kpik_controller.CloseConnection())
-			throw std::logic_error(QString("Ошибка отключения от КПИК: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
-		
-		if(!kpik_controller.FinishWork())
-			throw std::logic_error(QString("Ошибка завершения работы с КПИК: %1").arg(kpik_controller.getLastError()).toLocal8Bit().data());
-	}
-	catch(std::logic_error& err)
-	{
-		toProtocol(err.what());
-		res = LOGIC_ERROR;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		res = DRIVER_ERROR;
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в операторе stopReceiveFrames. %1:%2").arg(__FILE__).arg(__LINE__));
-		res = DRIVER_ERROR;
-	}
-}

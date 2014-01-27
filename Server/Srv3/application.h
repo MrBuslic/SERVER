@@ -7,7 +7,6 @@
 #include <QAxFactory>
 #include <qthread.h>
 #include <qtimer.h>
-#include "KPIKController.h"
 #pragma pack(push, 1)
 #include "MCAPUOP.h"
 #pragma pack(pop)
@@ -42,7 +41,7 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
-		fr_proc->terminate();
+		std::system("taskkill /f /im frame_receiver");
 		FreeLibrary(MCA_LIB);
 	}
 	HANDLE EndSyncEvent;
@@ -81,7 +80,6 @@ public:
 		last_res = res;
 	}
 private:
-	QProcess* fr_proc;
 	DWORD last_res;
 	static int swapInt(int a);
 	int func_res;
@@ -103,10 +101,7 @@ private:
 	bool npk_izol_armed;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
-	KPIKController kpik_controller;
 public slots:
-	void startReceiveFrames(int need_frames, QString mode, QString path);
-	void stopReceiveFrames(int& res);
 	void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
@@ -135,11 +130,11 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(const QString& message)
+	void toProtocol(QString message)
 	{
 		emit toProtocols(message);
 	}
-	void toLog(const QString& message)
+	void toLog(QString message)
 	{
 		emit toLogs(message);
 	}

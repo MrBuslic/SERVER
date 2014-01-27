@@ -2,11 +2,14 @@
 #define CYCLEOPERATIONS_H
 
 #include "CyclePrimitives.h"
+#include "BU_ArrayIDs.h"
 
 #include <QObject>
 #include <QVariantList>
 
 class BaseXChgListener;
+class DataXChgListener;
+class DummyXChgListener;
 
 namespace BUCycle
 {
@@ -35,7 +38,7 @@ namespace BUCycle
 	{
 		Q_OBJECT
 	public:
-		WaitOperation(QObject* parent = nullptr);
+		explicit WaitOperation(QObject* parent = nullptr);
 		bool Setup() override;
 		void ForceStop() override;
 		QString Description() override;
@@ -61,7 +64,22 @@ namespace BUCycle
 		void VerifyOKNumbers();
 	};
 
-	class MkoOperation : public BaseOperation
+	class BasicMkoOperation : public BaseOperation
+	{
+		Q_OBJECT
+	public:
+		explicit BasicMkoOperation(QObject* parent = nullptr);
+
+		void SetTimeout(double tout);
+		void SetStartTime(double stime);
+		void SetEndTime(double etime);
+
+	protected:
+		static const int OP_TIMEOUT = 4;
+		double startTime, endTime, timeout;
+	};
+
+	class MkoOperation : public BasicMkoOperation
 	{
 		Q_OBJECT
 	public:
@@ -72,23 +90,76 @@ namespace BUCycle
 		void ForceStop() override;
 		QString Description() override;
 
-		void SetTimeout(int timeoutSeconds);
-		void SetStartTime(double stime);
-
 		QList<MkoBaseXchg*> operations;
 
 	protected slots:
-		void onExchangeResult(BaseXChgListener* pXChgList);
+		void onExchangeResult(BaseXChgListener* pXChgListener);
 
 	protected:
-		static const int OP_TIMEOUT = 4;
-
 		BaseXChgListener* SetupOperation(MkoBaseXchg* op);
 
 		QList<BaseXChgListener*> pListeners;
-		double startTime;
-		int timeout;
 		int nCompletedListeners;
+	};
+
+	class ForbiddenMkoOperation : public BasicMkoOperation
+	{
+		Q_OBJECT
+	public:
+		explicit ForbiddenMkoOperation(QObject* parent = nullptr);
+		~ForbiddenMkoOperation();
+
+		bool Setup() override;
+		void ForceStop() override;
+		QString Description() override;
+
+		MkoForbiddenXchg* opDescr;
+
+	protected slots:
+		void onExchangeResult(BaseXChgListener* pXChgListener);
+
+	protected:
+		DataXChgListener* pListener;
+	};
+
+	class OnboardTimeWaitOperation : public BasicMkoOperation
+	{
+		Q_OBJECT
+	public:
+		explicit OnboardTimeWaitOperation(QObject* parent = nullptr);
+
+		bool Setup() override;
+		void ForceStop() override;
+		QString Description() override;
+
+	protected slots:
+		void onExchangeResult(BaseXChgListener* pXChgListener);
+
+	protected:
+		DummyXChgListener* pListener;
+	};
+
+	class DataArrayVerification : public BaseOperation
+	{
+		Q_OBJECT
+	public:
+		explicit DataArrayVerification(QObject* parent = nullptr);
+
+		bool Setup() override;
+		void ForceStop() override;
+		QString Description() override;
+
+		void SetArrayType(QString sType1);
+		void AddOption(int elemId, QString refValue);
+
+	private slots:
+		void onTimer();
+
+	private:
+		static const int DATA_DELAY = 5;
+		QVariantList refValues;
+		BU_Data::DataArrayId arrId;
+		QString mName;
 	};
 }
 

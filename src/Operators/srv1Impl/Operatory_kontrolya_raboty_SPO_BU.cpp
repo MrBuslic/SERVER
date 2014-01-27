@@ -5,6 +5,15 @@
 
 using namespace XChgMon;
 
+int MApplication::CIKLOGRAMMA_SBROS_BV_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	mon->resetOnboardTimeTracker();
+	return SUCCESS;
+};
+
 int MApplication::OZHIDANIE_BV_impl(QString BV, int TAJMAUT)
 {
 	int parsed_bv = get_bv_seconds(BV);
@@ -23,12 +32,51 @@ int MApplication::OZHIDANIE_BV_impl(QString BV, int TAJMAUT)
 	LOG_AND_RETURN("Превышено максимальное время ожидания", LOGIC_ERROR);
 }
 
-int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QVariantList SHAG1)
+static QVariantList stepsFromDescr(const QString& src)
+{
+	QVariantList ret;
+	QStringList parts = src.split(",");
+	for (auto it = parts.constBegin(); it != parts.constEnd(); ++it)
+	{
+		QString part = *it;
+		if (part.contains("-"))
+		{
+			QStringList range = part.split("-");
+			if (range.length() != 2)
+				return QVariantList();
+
+			int start = range[0].toInt();
+			int end   = range[1].toInt();
+
+			if ((start == 0) || (end == 0))
+				return QVariantList();
+
+			for (int num = start; num <= end; ++num)
+				ret << num;
+		}
+		else
+		{
+			int num = part.toInt();
+
+			if (num == 0)
+				return QVariantList();
+
+			ret << num;
+		}
+	}
+	return ret;
+}
+
+int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QString SHAG1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 
-	return mon->startCyclogram(IMYA, SHAG1) ? SUCCESS : LOGIC_ERROR;
+	QVariantList steps = stepsFromDescr(SHAG1);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+	return mon->startCyclogram(IMYA, steps) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::CIKLOGRAMMA_STOP_impl()
@@ -170,7 +218,6 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 		if(!bv_cbk_data->contains(ProcessFrameInf::M23))
 			throw std::logic_error("Отсутствует информация МЧИ кадре");
-
 
 		QMap<WORD, WORD>* mchi_inf = bv_cbk_data->value(ProcessFrameInf::M23);
 		
@@ -333,7 +380,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	}
 
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
-	QString compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);;
+	QString compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -351,7 +398,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 		}
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
-		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &et_map, arrID);
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &et_map, arrID);
 
 		if(!compare_res.isEmpty())
 		{
@@ -360,7 +407,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 		}
 
 		toProtocol("Сравнение массива УФК c массивом эталонов");
-		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(&ufk_map, &et_map, arrID);
+		compare_res = pfi.compareData(&ufk_map, &et_map, arrID);
 
 		if(!compare_res.isEmpty())
 		{

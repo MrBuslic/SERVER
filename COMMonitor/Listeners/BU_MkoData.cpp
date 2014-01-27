@@ -1,4 +1,4 @@
-#include "BU_MkoData.h"
+﻿#include "BU_MkoData.h"
 #include <boost/assign.hpp>
 
 using namespace BU_Data;
@@ -14,6 +14,8 @@ BU_MkoData_Listener::BlocksDescrMap BU_MkoData_Listener::s_msgMap = boost::assig
 	(BuildAddr(0, 27, 5),  BU_MkoData_Listener::BlockDescr(M6, true, 20, 32, 0))
 	(BuildAddr(0, 27, 6),  BU_MkoData_Listener::BlockDescr(M7, true, 1,  14, 0))
 	(BuildAddr(0, 27, 3),  BU_MkoData_Listener::BlockDescr(M8, true, 7,  32, 28))
+	
+	(BuildAddr(0, 27, 7),  BU_MkoData_Listener::BlockDescr(UKP_MIRPK, true, 1,  27, 0))
 
 	// Чтение из БАО-В
 	(BuildAddr(0, 10, 5),  BU_MkoData_Listener::BlockDescr(M14, true, 3,  28, 0))
@@ -81,10 +83,10 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 	// use currentBlockType + currentData
 	auto snapshotStorage = (*pDataSrc)[currentBlockType];
 
-	double currTime = -1.0;
-	emit getTime(&currTime);
+	double currentTime = 0.0;
+	emit getTime(&currentTime);
 
-	if (fabs(currTime + 1.0) < 0.01)
+	if (currentTime < 0.01) // БВ ещё не пошло
 		throw std::exception(
 		QString("BU_MkoData_Listener: ошибка получения метки времени при сохранеии массива с ID=%1 (%2 слов)")\
 			.arg(static_cast<int>(currentBlockType))\
@@ -92,7 +94,7 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 		.toStdString().c_str());
 
 
-	auto newState = snapshotStorage->Add(currTime);
+	auto newState = snapshotStorage->Add(currentTime);
 	newState->setData(currentBlockType, currentData);
 
 	currentData.clear();

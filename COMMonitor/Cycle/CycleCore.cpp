@@ -1,12 +1,32 @@
 #include "CycleCore.h"
 
 #include <cassert>
+#include <QTime>
 
 namespace BUCycle
 {
+	Stage::Stage( QObject* pParent ) \
+		: QObject(pParent), currentState(ss_Invalid), noFailures(true)
+	{};
+
 	void Stage::Setup()
 	{
-		//currentOp = operations.begin();
+		initialOp->SetStartTime(startTime);
+		if (endTime > 0)
+		{
+			initialOp->SetEndTime(endTime);
+			timeLimits = QString("%1-%2")\
+				.arg(QTime(0,0,0).addSecs(static_cast<unsigned int>(startTime)).toString("hh:mm:ss"))\
+				.arg(QTime(0,0,0).addSecs(static_cast<unsigned int>(endTime)).toString("hh:mm:ss"));
+		}
+		else if (waitTime > 0)
+		{
+			initialOp->SetTimeout(waitTime);
+			timeLimits = QString("%1+%2c.")\
+				.arg(QTime(0,0,0).addSecs(static_cast<unsigned int>(startTime)).toString("hh:mm:ss"))\
+				.arg(static_cast<unsigned int>(waitTime));
+		}
+		
 		if (!initialOp->Setup() ||
 			!connect(initialOp, SIGNAL(Completed(QString)), 
 			this, SLOT(onInitialOpCompleted(QString))))
@@ -20,12 +40,13 @@ namespace BUCycle
 	void Stage::onInitialOpCompleted(QString result)
 	{
 		assert(sender() == initialOp);
+		initialOp->disconnect();
 
 		if (result.isEmpty())
 		{
-			initialOp->disconnect();
 
-			operationResults.append(initialOp->Description() + " - успех");
+			operationResults.append(QString("Начальная операция: %1, %2 - успех")\
+				.arg(initialOp->Description()).arg(timeLimits));
 
 			currentOp = operations.begin();
 			if (currentOp == operations.end())
@@ -33,16 +54,20 @@ namespace BUCycle
 				return reportResult(true);
 			}
 
-			if (!connect(*currentOp, SIGNAL(Completed(QString)), 
-				this, SLOT(onOperationCompleted(QString))))
-				throw std::exception(
-					QString("Ошибка установки первой операции шага %1 циклограммы").arg(id).toLocal8Bit()
-				);
+			if ( !(connect(*currentOp, SIGNAL(Completed(QString)), 
+						this, SLOT(onOperationCompleted(QString)))
+				  && (*currentOp)->Setup()) )
+			{
+				operationResults.append(QString("Ошибка установки первой операции шага %1 циклограммы")
+					.arg(id));
+				return reportResult(false);
+			}
 			currentState = ss_WaitingOperaton;
 		}
 		else
 		{
-			operationResults.append(initialOp->Description() + " - " + result);
+			operationResults.append(QString("Начальная операция: %1, %2 - %3")\
+				.arg(initialOp->Description()).arg(timeLimits).arg(result));
 			return reportResult(false);
 		}
 	}
@@ -53,33 +78,46 @@ namespace BUCycle
 
 		(*currentOp)->disconnect();
 
-		QString opRes = result.isEmpty() ? " - успех" : result;
-		operationResults.append((*currentOp)->Description() + opRes);
+		noFailures &= result.isEmpty();
+
+		QString opRes = result.isEmpty() ? "успех" : result;
+		operationResults.append(QString("Операция %1 - %2")\
+			.arg((*currentOp)->Description()).arg(opRes));
 
 		if (++currentOp == operations.end())
 		{
-			return reportResult(result.isEmpty());
+			return reportResult(noFailures);
 		}
 
-		if (result.isEmpty())
-		{
-			
-			if ( !( (*currentOp)->Setup() && 
-					connect(
-						*currentOp, SIGNAL(Completed(QString)), 
-						this, SLOT(onOperationCompleted(QString))
-						) 
-					)
+		if ( !( connect( *currentOp, SIGNAL(Completed(QString)), 
+					this, SLOT(onOperationCompleted(QString))
+					) 
+					&& (*currentOp)->Setup() 
 				)
-			{
-				operationResults.append((*currentOp)->Description() + ": ошибка установки операции");
-				return reportResult(false);
-			}
-		}
-		else
+			)
 		{
+			operationResults.append((*currentOp)->Description() + ": ошибка установки операции");
 			return reportResult(false);
 		}
+	}
+
+	QVariantList Stage::getCurrentOpDescr()
+	{
+		QVariantList msgs;
+
+		switch(currentState)
+		{
+		case ss_WaitingInitial:
+			msgs << QString("Ожидаемая операция (начальная команда, %1):").arg(timeLimits);
+			msgs << initialOp->Description();
+			break;
+		case ss_WaitingOperaton:
+			msgs << "Ожидаемая операция:";
+			msgs << (*currentOp)->Description();
+			break;
+		}
+		
+		return msgs;
 	}
 
 	void Stage::SetExternalInterface( ILineAccessor* ptr )
@@ -94,7 +132,16 @@ namespace BUCycle
 	void Stage::reportResult( bool successFlag )
 	{
 		currentState = ss_Completed;
-		emit StageComplete(id, successFlag, operationResults);
+		emit StageComplete(id, successFlag, 
+			QString("%1 (%2)").arg(descr).arg(kuName),
+			operationResults);
+	}
+
+	QVariantList Stage::GetCurrentMessages()
+	{
+		QVariantList msgs = operationResults;
+		msgs.append(getCurrentOpDescr());
+		return msgs;
 	}
 
 	void Stage::ForceStop()
@@ -112,10 +159,6 @@ namespace BUCycle
 		currentState = ss_WaitingStop;
 
 	}
-
-	Stage::Stage( QObject* pParent ) \
-		: QObject(pParent), currentState(ss_Invalid) 
-	{};
 
 	void Cyclogram::SetExternalInterface( ILineAccessor* ptr )
 	{
@@ -138,17 +181,26 @@ namespace BUCycle
 	{
 		ptr->setParent(this);
 		stages.push_back(ptr);
-		if (!connect(ptr, SIGNAL(StageComplete(int, bool, QVariantList)),
-			this, SLOT(onStageComplete(int, bool, QVariantList))))
-			throw std::exception("Ошибка установки этапа циклограммы");
+		if (!connect(ptr, SIGNAL(StageComplete(int, bool, QString, QVariantList)),
+			this, SLOT(onStageComplete(int, bool, QString, QVariantList))))
+				throw std::exception("Ошибка установки этапа циклограммы");
 	}
 
-	void Cyclogram::onStageComplete( int id, bool result, QVariantList messages )
+	void Cyclogram::onStageComplete( int id, bool result, QString extraInfo, QVariantList messages )
 	{
 		successFlag &= result;
+
+		QVariantList stageResult;
+		stageResult << QString("*** КОНТРОЛЬ ЦИКЛОГРАММЫ ***");
 		QString resStr = result ? "пройден" : "ошибка";
-		allMessages << QString("==== Пункт %1 - %2").arg(id).arg(resStr);
-		allMessages.append(messages);
+		stageResult << QString("==== Пункт %1 (%2) - %3").arg(id).arg(extraInfo).arg(resStr);
+		stageResult.append(messages);
+		emit EmitStageMessages(stageResult);
+
+		stageResult.pop_front();
+
+		allMessages.append(stageResult);
+
 		passedStageIDs.push_back(id);
 		if (passedStageIDs.size() == stages.size())
 		{
@@ -172,9 +224,31 @@ namespace BUCycle
 		 return successFlag;
 	}
 
-	const QVariantList& Cyclogram::getMessages()
+	QVariantList Cyclogram::getMessages()
 	{
-		return allMessages;
+		QVariantList msgs;
+		if (!passedStageIDs.empty())
+		{
+			msgs << "************** Завершённые операции **************";
+			msgs.append(allMessages);
+		}
+		else
+			msgs << "************** Нет завершённых операций **************";
+
+		msgs << "************** Выполняемые операции **************";
+
+		for (auto it = stages.constBegin(); it != stages.constEnd(); ++it)
+		{
+			if (passedStageIDs.indexOf((*it)->id) != -1)
+				continue;
+
+			msgs << QString("===== Пункт %1 (%2 (%3))").arg((*it)->id)\
+				.arg((*it)->descr).arg((*it)->kuName) ;
+			msgs.append((*it)->GetCurrentMessages());
+			msgs << "======================";
+		}
+
+		return msgs;
 	}
 
 	void Cyclogram::ForceStop()

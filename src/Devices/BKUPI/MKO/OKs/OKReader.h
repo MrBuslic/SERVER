@@ -53,8 +53,21 @@ typedef std::map<int /*А + ПА*/, int /*макс номер слова*/> ADDR
 
 class OKController
 {
+	static const int MAX_OK_UNWIND = 16;
 public:
-	const OKDesc* getDescByNom(int num) const
+	const OKDesc* getDescByNom(int num)
+	{
+		try
+		{
+			return getDescByNomStrict(num);
+		}
+		catch (const std::exception&)
+		{
+			return guessDescByNom(num);
+		}
+	}
+
+	const OKDesc* getDescByNomStrict(int num) const
 	{
 		OKS::const_iterator itr = oks.find(num);
 		if(itr == oks.end())
@@ -62,6 +75,48 @@ public:
 			.arg(num).toLocal8Bit());
 
 		return &itr->second;
+	}
+
+	const OKDesc* guessDescByNom(int num)
+	{
+		OKS::const_iterator itr = dynamic_oks.find(num);
+		if(itr != dynamic_oks.end())
+			return &itr->second;
+
+		// ищем и формируем новую запись про ОК
+		const OKDesc* desc = nullptr;
+		int tmpId = num - 1;
+		for (; tmpId > num - MAX_OK_UNWIND; --tmpId)
+		{
+			try
+			{
+				desc = getDescByNomStrict(tmpId);
+				break;
+			}
+			catch (const std::exception&)
+			{
+				// pass
+			}
+		}
+
+		if (desc == nullptr)
+			throw std::exception(QString("Обращение к несуществующему ОК %1"
+			"(попытка подобрать однобитный не удалась)").arg(num).toLocal8Bit());
+		
+		int okOffset = (tmpId - num);
+
+		OKDATA newDescData = desc->get<3>();
+		
+		int newOkBound = newDescData.bits.first - okOffset;
+		newDescData.bits = std::make_pair(newOkBound, newOkBound);
+
+		newDescData.full_comment = QString("автосгенерирован из векторного сигнала ОК %1")\
+			.arg(num);
+
+		dynamic_oks[num] = OKDesc(desc->get<0>(), desc->get<1>(), desc->get<2>(), 
+			newDescData, desc->get<4>(), desc->get<5>());
+
+		return &dynamic_oks.find(num)->second;
 	}
 
 	bool checkOkNumValid(const int okId) const
@@ -147,6 +202,7 @@ protected:
 	static OK_DEVS ok_devs;
 	static DEV_NAMES dev_names;
 	static OKS oks;
+	static OKS dynamic_oks; // для ОКов, вычисляемых в рантайме в серединах векторов
 	static OK_NAME_MAPPING ok2name;
 	static ADDR_WORDS_MAPPING addr_words;
 };

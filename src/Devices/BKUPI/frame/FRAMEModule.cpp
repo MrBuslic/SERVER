@@ -6,7 +6,7 @@
 #include <QTime>
 #pragma warning (pop)
 
-FRAMEModule::FRAMEModule() : data_includer()
+FRAMEModule::FRAMEModule() : data_includer(), running(false)
 {
 	AddDevice<FRAMEModuleDevice>("кадр", "0");
 	out_frame = BYTE_ARRAY(new BYTE[FRAMEModuleDevice::STRING_SIZE*FRAMEModuleDevice::STRING_COUNT]);
@@ -24,8 +24,7 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 	return *this;
 }
 
-FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(), 
-			frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE,		true)
+FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
 	t_width = (125*1e-6)/d_width;
@@ -38,7 +37,6 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(),
 void FRAMEModuleDevice::init()
 {
 	ols()->frame_init(t_width);
-	ols()->set_mask(frame_group.get_mask()[0]);
 }
 
 void FRAMEModuleDevice::deinit()
@@ -46,10 +44,7 @@ void FRAMEModuleDevice::deinit()
 
 }
 
-void FRAMEModuleDevice::set_channels(const Chan_group& chan_group)
-{
-	ols()->set_channels(chan_group, false, -1);
-}
+
 
 void FRAMEModule::set_schbk(int SCHBK)
 {
@@ -65,7 +60,7 @@ void FRAMEModule::set_schbk(int SCHBK)
 	}
 	data_includer.includeSCHBK(frame.get(), schbk_arr.get(), 32);
 	add_psp();
-	(**this)->modify_frame(out_frame);
+	frame_thread->modify_frame(out_frame);
 }
 void FRAMEModule::set_schbi(QVariantList SCHBI)
 {
@@ -81,31 +76,38 @@ void FRAMEModule::set_schbi(QVariantList SCHBI)
 	}
 	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 128);
 	add_psp();
-	(**this)->modify_frame(out_frame);
+	frame_thread->modify_frame(out_frame);
 }
 void FRAMEModule::set_kvit(int _kvit, int line_num)
 {
 	data_includer.includeKVIT(frame.get(), _kvit, line_num);
 	add_psp();
-	(**this)->modify_frame(out_frame);
+	frame_thread->modify_frame(out_frame);
+}
+void FRAMEModule::clear_kvit(int _kvit, int line_num)
+{
+	data_includer.clearKVIT(frame.get(), _kvit, line_num);
+	add_psp();
+	frame_thread->modify_frame(out_frame);
 }
 void FRAMEModule::set_inf(BYTE_ARRAY inf_cbk, int _len)
 {
 	data_includer.includeCBK(frame.get(), inf_cbk.get(), _len);
 	add_psp();
-	(**this)->modify_frame(out_frame);
+	frame_thread->modify_frame(out_frame);
 }
 void FRAMEModule::set_sp(BYTE_ARRAY sp, int _len)
 {
 	data_includer.includeSP(frame.get(), sp.get(), _len);
 	add_psp();
-	(**this)->modify_frame(out_frame);
+	frame_thread->modify_frame(out_frame);
 }
 void FRAMEModule::init_frame(BYTE_ARRAY _frame)
 {
 	frame = _frame;
 	add_psp();
-	(**this)->modify_frame(out_frame);
+	if (is_running())
+		frame_thread->modify_frame(out_frame);
 }
 void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 {
@@ -113,38 +115,20 @@ void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 }
 void FRAMEModule::add_psp()
 {
-	//QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
-	//frame_file.open(QIODevice::WriteOnly | QIODevice::Text);
-	//QTextStream frame_stream(&frame_file);
+	QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
+	frame_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	QTextStream frame_stream(&frame_file);
 	for (int i = 0; i < FRAMEModuleDevice::STRING_COUNT; i++)
 	{
 		for (int j = 0; j < FRAMEModuleDevice::STRING_SIZE; j++)
 		{
 			out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] = (frame[i*FRAMEModuleDevice::STRING_SIZE+j] ^ psp[j]);
-//			frame_stream << frame[i*FRAMEModuleDevice::STRING_SIZE+j] << ";";
+			frame_stream << out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] << ";";
 		}
-//		frame_stream << "\n";
+		frame_stream << "\n";
 	}
-//	frame_file.close();
+	frame_file.close();
 }
-
-
-void FRAMEModuleDevice::modify_frame(BYTE_ARRAY _frame)
-{
-	for (int i = 0; i < FRAME_SIZE/8; i++)
-	{
-		for (int j = 0; j < 8; j++)
-		{
-
-			if (_frame[i] & (1 << j))
-				frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j));
-			
-		}
-	}
-
-	set_channels(frame_group);
-}
-
 
 void FRAMEModule::setMode(QString _mode)
 {
@@ -158,11 +142,17 @@ void FRAMEModule::setModeParams(QList<int> _params)
 
 void FRAMEModule::start_imit()
 {
+	frame_thread = boost::shared_ptr<FrameThread>(new FrameThread);
+	frame_thread->set_ols((**this)->ols());
+	frame_thread->turn_on();
+	frame_thread->modify_frame(out_frame);
+	frame_thread->start();
 	running = true;
 }
 void FRAMEModule::stop_imit()
 {
-	running = false;
+  frame_thread->turn_off();
+ 	running = false;
 }
 
 bool FRAMEModule::is_running()
@@ -232,8 +222,19 @@ void FrameDataIncluder::includeKVIT(BYTE* frame_data, int kvit_num, int line_num
 	int par_num = ((kvit_num == DA_KPI) || (kvit_num == NET_KPI)) ? 13 : 12;
 	BYTE kvit = ((kvit_num == NET_SCHZK) || (kvit_num == NET_KPI)) ? 0x0f : 0xf0;
 		
-	frame_data[(line_num - 1)* bytes_in_str + (params[par_num]+PSP_SIZE)] = kvit;
+	frame_data[(line_num - 1)* bytes_in_str + (params[par_num]-1+PSP_SIZE)] = kvit;
 }
+
+void FrameDataIncluder::clearKVIT(BYTE* frame_data, int kvit_num, int line_num) const
+{
+
+	int bytes_in_str = params[1] + PSP_SIZE;
+	int par_num = ((kvit_num == DA_KPI) || (kvit_num == NET_KPI)) ? 13 : 12;
+	BYTE kvit = ((kvit_num == NET_SCHZK) || (kvit_num == NET_KPI)) ? 0x0f : 0xf0;
+
+	frame_data[(line_num - 1)* bytes_in_str + (params[par_num]-1+PSP_SIZE)] = 0;
+}
+
 void FrameDataIncluder::includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count)
 {
 	int bytes_in_str = params[1] + PSP_SIZE;
@@ -273,5 +274,56 @@ void FrameDataIncluder::includeSP(BYTE* frame_data, BYTE* SP, int len) const
 
 
 
+FrameThread::FrameThread() : QThread(), new_frame(false), on(true),
+			frame_group	 (FRAME_D_1,	    FRAME_D_2,		FRAMEModuleDevice::FRAME_SIZE,		true)
+{
+}
 
+void FrameThread::run()
+{
+  while(on)
+  {
+    if (new_frame)
+    {
+      /*OLSModuleDevice::frame_end = false;
+      while (!OLSModuleDevice::frame_end)
+        Sleep(10);*/
+    	set_channels(frame_group);        
+      ////////////////////
+      new_frame = false;
+    }
+  }
+}
 
+void FrameThread::turn_on()
+{
+	ols->set_mask(frame_group.get_mask()[0]);
+	on = true;
+	set_channels(frame_group);
+}
+
+void FrameThread::turn_off()
+{
+  on = false;
+}
+
+void FrameThread::set_channels(const Chan_group& chan_group)
+{
+	ols->set_channels(chan_group, false, -1);
+}
+
+void FrameThread::modify_frame(BYTE_ARRAY _frame)
+{
+	frame_group.clear_channels();
+	for (int i = 0; i < FRAMEModuleDevice::FRAME_SIZE/8; i++)
+	{
+		for (int j = 0; j < 8; j++)
+		{
+
+			if (_frame[i] & (1 << j))
+				frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j));
+			
+		}
+	}
+  new_frame = true;
+}

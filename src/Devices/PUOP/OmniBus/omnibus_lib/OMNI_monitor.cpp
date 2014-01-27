@@ -110,6 +110,8 @@ void SEQ_Handler::read_seq()
 {
 	//Trace T("SEQ_Handler::read_seq");
 	
+
+	// FIXME: не выделять это на стеке, а положить в пул
 	USHORT seqbuf[BUF_SIZE];
 
 	ULONG  blkcnt = 0;
@@ -121,6 +123,7 @@ void SEQ_Handler::read_seq()
 	SEQFINDINFO sfinfo;
 
 	/* Empty entire contents of sequential monitor into a buffer. */
+	// FIXME: воспользоваться SeqCommRead?
 	if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
 		return;
 
@@ -176,21 +179,50 @@ std::string SEQ_Handler::timeStamp()
 														%  tmp_time.usec).str();
 }
 
+inline static std::string formatMsgPart(const std::string& descr, const int value)
+{
+	return boost::str(boost::format(" %s 0x%04X") % descr % value);
+}
+
 void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore )
 {
 	int msg_rt = 0;
 	int msg_chan = (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 
-	this->time_stamp = (boost::format("%02i:%02i:%02i.%03i.%03i МКО %i")	%  BTICard_IRIGFieldGetHours(   pRecMore->timestamph, pRec1553->timestamp)
+	this->time_stamp = (boost::format("%02i:%02i:%02i.%03i.%03i МКО %i")	
+		%  BTICard_IRIGFieldGetHours(   pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetMin(     pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetSec(     pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetMillisec(pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetMicrosec(pRecMore->timestamph, pRec1553->timestamp)
 		%  msg_chan).str();
 
-	this->chan = msg_chan;
 	std::stringstream msgDescr;
 	msgDescr << this->time_stamp;
+
+	this->chan			= msg_chan;
+	this->swd2			= pRec1553->cwd2;
+
+	this->haveError		= (pRec1553->error & MSGERR1553_ANYERR)		? 1 : 0;
+
+	this->errProtocol   = (pRec1553->error & MSGERR1553_PROTOCOL)	? 1 : 0;
+	this->errSync		= (pRec1553->error & MSGERR1553_SYNC)		? 1 : 0; 
+	this->errDatacount  = (pRec1553->error & MSGERR1553_DATACOUNT)	? 1 : 0;
+	this->errManchester = (pRec1553->error & MSGERR1553_MANCH)		? 1 : 0;
+	this->errParity		= (pRec1553->error & MSGERR1553_PARITY)		? 1 : 0;
+	this->errWord		= (pRec1553->error & MSGERR1553_WORD)		? 1 : 0;
+	this->errRetry		= (pRec1553->error & MSGERR1553_RETRY)		? 1 : 0;
+	this->errSystem		= (pRec1553->error & MSGERR1553_SYSTEM)		? 1 : 0;
+	
+	this->noReply		= (pRec1553->error & MSGERR1553_NORESP)		? 1 : 0;
+
+	this->abMsgError		= 0;
+	this->abServiceRequest	= 0;
+	this->abBroadcast		= 0;
+	this->abBusy			= 0;
+	this->abFailure			= 0;
+	this->abBusControl		= 0;
+	this->abOuFailure		= 0;
 
 	if (pRec1553->activity & MSGACT1553_RCVCWD1) 
 	{
@@ -199,72 +231,83 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 		this->receive = (msg_rt != 0);
 		this->isF4 = (this->saddr == 0) || (this->saddr == 31);
 
-		msgDescr << ((pRec1553->activity & MSGACT1553_BUS) ? " линия Р" : " линия О");
+		msgDescr << ((pRec1553->activity & MSGACT1553_BUS) ? ".Р" : ".О");
 
 		msgDescr << " КС 0x" << std::hex << pRec1553->cwd1 << std::dec;
-		msgDescr << (msg_rt ? " прием с терминала с адресом " : " передача на терминал с адресом ");
-		msgDescr << this->addr << " подадресом " << this->saddr << " " << this->F4code << " сл.";
+		msgDescr << (msg_rt ? " прием с адреса " : " передача на адрес ");
+		msgDescr << this->addr << "/" << this->saddr << " " << this->F4code << " сл.";
 	}
 
-	boost::format fmt(" %s 0x%04X");
-
-	if (pRec1553->activity & MSGACT1553_RCVCWD2) 
-	{
-		fmt % "КС2" % pRec1553->cwd2;
-		msgDescr << fmt.str();
-	}
-	else if (pRec1553->activity & MSGACT1553_RCVSWD1)
+	if (pRec1553->activity & MSGACT1553_RCVSWD1)
 	{
 		this->swd = pRec1553->swd1;
 
-		fmt % "ОС"  % pRec1553->swd1;
-		msgDescr << fmt;
+		msgDescr << formatMsgPart("ОС", this->swd);
 
-		if (pRec1553->swd1 & SWD1553_BUSY)
-			msgDescr << " абонент занят";
-		if (pRec1553->swd1 & SWD1553_SSF)
-			msgDescr << " неисправность абонента";
-	}
-	else if (pRec1553->activity & MSGACT1553_RCVSWD2) 
-	{
-		fmt % "ОС2" % pRec1553->swd2;
-		msgDescr << fmt;
-	}
-	else if (pRec1553->error & MSGERR1553_NORESP)
-	{
-		fmt % " нет ответа" % MSGERR1553_NORESP;
-		msgDescr << fmt;
-	}
-	else if (pRec1553->error & MSGERR1553_ANYERR)
-	{
-		fmt % " ошибка" % pRec1553->error;
-		msgDescr << fmt;
+		this->abMsgError		= (this->swd & SWD1553_ME)    ? 1 : 0;
+		this->abServiceRequest	= (this->swd & SWD1553_SRQ)   ? 1 : 0;
+		this->abBroadcast		= (this->swd & SWD1553_BCAST) ? 1 : 0;
+		this->abBusy			= (this->swd & SWD1553_BUSY)  ? 1 : 0;
+		this->abFailure			= (this->swd & SWD1553_SSF)   ? 1 : 0;
+		this->abBusControl		= (this->swd & SWD1553_DBC)   ? 1 : 0;
+		this->abOuFailure		= (this->swd & SWD1553_TF)    ? 1 : 0; //???
 
-		if (pRec1553->error & MSGERR1553_PROTOCOL)
-			msgDescr << " ошибка протокола";
-		if (pRec1553->error & MSGERR1553_SYNC)
-			msgDescr << " ошибка синхронизации";
-		if (pRec1553->error & MSGERR1553_DATACOUNT)
-			msgDescr << " ошибка в числе слов";
-		if (pRec1553->error & MSGERR1553_MANCH)
-			msgDescr << " ошибка манчестера";
-		if (pRec1553->error & MSGERR1553_PARITY)
-			msgDescr << " ошибка контроля четности";
-		if (pRec1553->error & MSGERR1553_WORD)
-			msgDescr << " ошибка в словах";
-		if (pRec1553->error & MSGERR1553_RETRY)
-			msgDescr << " все попытки провалились";
-		if (pRec1553->error & MSGERR1553_SYSTEM)
-			msgDescr << " системная ошибка";
+		msgDescr << " (" << ((this->swd & SWD1553_TAMASK) >> 11) << " адр.";
+
+		if (this->abMsgError)
+			msgDescr << " 'ошибка в сообщении'";
+		if (this->abServiceRequest)
+			msgDescr << " 'запрос на обслуживание'";
+		if (this->abBroadcast)
+			msgDescr << " 'признак широковещания'";
+		if (this->abBusy)
+			msgDescr << " 'абонент занят'";
+		if (this->abFailure)
+			msgDescr << " 'неисправность абонента'";
+		if (this->abBusControl)
+			msgDescr << " 'принято управление интерфейсом'";
+		if (this->abOuFailure)
+			msgDescr << " 'неисправность ОУ'";
+		msgDescr << ")";
+	}
+	else
+		this->swd = 0xFF;
+	
+	if (pRec1553->activity & MSGACT1553_RCVSWD2) 
+	{
+		msgDescr << formatMsgPart("ОС2", pRec1553->swd2);
+	}
+	
+	else if (this->noReply)
+	{
+		msgDescr << " нет ответа";
+	}
+	else if (this->haveError)
+	{
+		msgDescr << formatMsgPart(" ошибка: ", pRec1553->error);
+
+		if (this->errProtocol)
+			msgDescr << " 'ошибка протокола'";
+		if (this->errSync)
+			msgDescr << " 'ошибка синхронизации'";
+		if (this->errDatacount)
+			msgDescr << " 'ошибка в числе слов'";
+		if (this->errManchester)
+			msgDescr << " 'ошибка манчестера'";
+		if (this->errParity)
+			msgDescr << " 'ошибка контроля четности'";
+		if (this->errWord)
+			msgDescr << " 'ошибка в словах'";
+		if (this->errRetry)
+			msgDescr << " 'все попытки провалились'";
+		if (this->errSystem)
+			msgDescr << " 'системная ошибка'";
 	}
 
 	if ( (!msg_rt) || (msg_rt && (pRec1553->activity & MSGACT1553_RCVSWD1)) )
 	{
 		msgDescr << "\n";
-		for (int i = 0; i<pRec1553->datacount; i++)
-		{
-			this->words << pRec1553->data[i];
-		}
+		std::copy(pRec1553->data, pRec1553->data + pRec1553->datacount, std::back_inserter(this->words));
 	}
 	this->msg = msgDescr.str();
 }

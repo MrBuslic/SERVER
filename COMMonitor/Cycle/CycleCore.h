@@ -3,6 +3,7 @@
 
 #include "CyclePrimitives.h"
 #include "CycleOperations.h"
+#include "BU_ArrayIDs.h"
 
 namespace BUCycle
 {
@@ -12,6 +13,7 @@ namespace BUCycle
 		virtual ~ILineAccessor() {};
 		virtual void setupListener(BaseXChgListener* pListener, bool state) = 0;
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
+		virtual QVariantList getArray(const BU_Data::DataArrayId arrId) = 0;
 	};
 
 	class Stage : public QObject
@@ -22,20 +24,25 @@ namespace BUCycle
 		typedef QList<BaseOperation*> Operations;
 
 		int id;
-		double startTime;
+		bool noFailures;
 		QString descr;
 		QString kuName;
 
-		MkoOperation* initialOp;
+		double startTime, endTime, waitTime;
+		QString timeLimits;
+
+		BasicMkoOperation* initialOp;
 		Operations operations;
 
 		void Setup();
 		void ForceStop();
 
 		void SetExternalInterface(ILineAccessor* ptr);
+		
+		QVariantList GetCurrentMessages();
 
 	signals:
-		void StageComplete(int _id, bool result, QVariantList messages);
+		void StageComplete(int _id, bool result, QString extraInfo, QVariantList messages);
 	
 	public slots:
 		void onOperationCompleted(QString result);
@@ -52,10 +59,12 @@ namespace BUCycle
 		};
 		
 		State currentState;
-		void reportResult(bool successFlag);
 		//QList<QString> operationResults;
 		QVariantList operationResults;
 		Operations::iterator currentOp;
+
+		void reportResult(bool successFlag);
+		QVariantList getCurrentOpDescr();
 	};
 
 	class Cyclogram : public QObject
@@ -70,13 +79,14 @@ namespace BUCycle
 		void ForceStop();
 
 		bool getSuccess();
-		const QVariantList& getMessages();
+		QVariantList getMessages();
 	
 	public slots:
-		void onStageComplete(int id, bool result, QVariantList messages);
+		void onStageComplete(int id, bool result, QString extraInfo, QVariantList messages);
 
 	signals:
 		void Completed(bool result, QVariantList messages);
+		void EmitStageMessages(QVariantList messages);
 
 	private:
 		bool successFlag;

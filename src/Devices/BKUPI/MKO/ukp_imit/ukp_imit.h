@@ -85,7 +85,6 @@ public:
 	typedef QMap<int, UKP_FRAME> ARRAY_DATA;
 	typedef QMap<int, ARRAY_DATA> UKP_DATA;
 	ARRAY_DATA form_arrays();
-	SHORT_ARRAY decode_utc(QDateTime _utc);
 private:
 	///”казатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
@@ -108,7 +107,7 @@ private:
 	SHORT_ARRAY last_mirpk;
 	SHORT_ARRAY last_tm;
 	SHORT_ARRAY last_state;
-	SHORT_ARRAY utc_arr;
+	unsigned short utc_arr[2];
 	int time_KK;
 	int nav_KK;
 	int orient_KK;

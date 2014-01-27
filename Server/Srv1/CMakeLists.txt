@@ -12,7 +12,7 @@ find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer qttes
 include (${QT_USE_FILE})
 
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp tools.cpp)
 SET(SERV_HEADERS application.h STUFFModule.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
@@ -22,7 +22,7 @@ SET(HEADERS common.h asn_server.h MBK07.h)
 
 ADD_KPA_COMPONENTS(PUOP Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
                    MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame  
-									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon)
+									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon bu_data)
 
 
 #Реализованы в клиенте
@@ -109,5 +109,5 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
 
-add_subdirectory(tests)
-add_dependencies(test_app comapp1)
+#add_subdirectory(tests)
+#add_dependencies(test_app comapp1)

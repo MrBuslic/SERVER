@@ -221,6 +221,22 @@ int MApplication::check_arr(QList<int> arr)
 	return slovo;
 }
 
+int MApplication::KONTROL_STYKOVKI_MCA_impl()
+{
+	int res = SUCCESS;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 15);
+	(*vvk_handler)->switch_chan_on(EI, 63);
+	double tmp = (*is4_handler)->get_value();
+	if ((tmp <0)||(tmp > 500))
+		res = LOGIC_ERROR;
+	(*vvk_handler)->switch_chan_off(SUM, 15);
+	(*vvk_handler)->switch_chan_off(EI, 63);
+	return res;
+}
 
 int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 {

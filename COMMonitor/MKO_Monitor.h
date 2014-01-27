@@ -49,9 +49,6 @@ public:
 	*/
 	QString timeStamp();
 
-	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
-	void setOnboardTimeTicking(bool active);
-
 	/**
 	*	\brief Изменение флага успешной регистрации сообщения
 	*	\param flag - требуемое значение флага
@@ -95,13 +92,19 @@ public:
 	XChgMon::XChgState getXChgState(int id);
 
 	/// Управление проверкой циклограммы
+	void resetOnboardTimeTracker();
 	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
 	bool stopCyclogram();
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
 
+	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
+	void setOnboardTimeTicking(bool active);
+
+	void processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState);
+
 public slots:
-		void onCyclogramCompleted(bool result, QVariantList messages);
+	void onCyclogramCompleted(bool result, QVariantList messages);
 
 public:
 	/// Счётчик подключённых клиентов
@@ -141,6 +144,7 @@ private:
 
 	int allocXChgId();
 	void setupListener(ListenerPtr pListener, bool activeFlag);
+	void setupXChgListener(BaseXChgListener* pListener, bool activeFlag);
 	/**
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
 	*	\param chan - номер канала, для которого выполняется чтение
@@ -198,6 +202,7 @@ signals:
 	*	\param message_list - пакет сообщений
 	*/
 	void toLogList(QVariantList message_list);
+	void toProtocolList(QVariantList message_list);
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void checkAliveSignal();

@@ -38,7 +38,7 @@ void MKPRMModuleDevice::setFrameWaitTime(int frameTime)
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-	HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false)
+HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false), frame_source(MKPRM)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
@@ -65,6 +65,9 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 		}
 	}
 	init();
+	QObject::connect(&ftr, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
+	QObject::connect(&fts, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
+	QObject::connect(&ftr, SIGNAL(KROReceived(bool)), &fts, SLOT(KROReceived(bool)));
 }
 
 
@@ -132,11 +135,7 @@ void MKPRMModuleDevice::set_mode(QString _mode)
         throw MKPRM_Err("Неверный режим", 0);
 
 	QList<int> par_rez = Get_PAR_REZH();
-	process_frame_inf.setModeParams(_mode, ProcessFrameInfModeParams(par_rez[6], par_rez[7], par_rez[8], par_rez[1]));
-
-	QString err = process_frame_inf.setMode(_mode);
-	if(!err.isEmpty())
-		throw MKPRM_Err(err.toLocal8Bit(), 0);
+	ftr.setModeParams(_mode, par_rez);
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -349,13 +348,13 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 	bool need_recurse = false;
 	do
 	{
-		for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
+		for(frame_start; frame_start < int(size) - 1; frame_start += (bytes_in_str + 2))
 		{
 			if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
 				break;
 		}
 
-		if(frame_start >= (size - 1))
+		if(unsigned int(frame_start) >= (size - 1))
 			return msg.push_back(QString("Не удалось найти начало кадра. %1")
 				.arg(receive_frames_count ? QString("Принято %1 кадров из %2").arg(receive_frames_count).arg(N) : ""));
 
@@ -397,10 +396,10 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 				++receive_frames_count;
 
 				/////////Добавление_в_массив3//////
-				QList<QList<BYTE> > n_frame;
+				QList<QByteArray> n_frame;
 				for(int j = 0; j < str_count; ++j)
 				{
-					QList<BYTE> n_str;
+					QByteArray n_str;
 					for(int k = 0; k < bytes_in_str; ++k)
 						n_str.push_back(data[frame_start++]);
 
@@ -426,22 +425,19 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 	while(need_recurse);
 }
 
-void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
+void MKPRMModuleDevice::checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
 {
 	if((par_rez_num != 12) && (par_rez_num != 13))
 		return;
 
 	unsigned short basic_val = (par_rez_num == 12) ? 2 : 0;
-	
-	int k = params_mode_map[mode][par_rez_num];
-	BYTE val = receive_frames[frame][str][k - 1];
 
 	if((val == 0x0F) || (val == 0xF0))
 	{
 		if(local_array.count() <= words)
 			local_array.push_back(0);
 
-		unsigned short tmp_val = local_array[words];
+		WORD tmp_val = local_array[words];
 		local_array[words] = (tmp_val << 2) + ((val == 0x0F) ? basic_val : ++basic_val);
 		cur_fill_bits += 2;
 
@@ -453,7 +449,7 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 	}
 	else
 		if(val != 0)
-			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1 в кадре %2 в строке %3").arg(val).arg(frame).arg(str);
+			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1"/*в кадре %2 в строке %3"*/).arg(val)/*.arg(frame).arg(str)*/;
 }
 
 bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
@@ -530,28 +526,4 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 		settings.endGroup();
 	}
 	return settings_file_exists;
-}
-
-QStringList MKPRMModuleDevice::extractAndSaveCBKInf(vectx3 receive_frames)
-{
-	QStringList msg;
-	QVector<QVector<WORD> > tmp_frames;
-	process_frame_inf.clearSortArray();
-	foreach(auto frame_data, receive_frames)
-	{
-		QVector<WORD> tmp_frame_data;
-		for(auto str_itr(frame_data.begin()), str_end(frame_data.end()); str_itr != str_end; ++str_itr)
-			for(QList<BYTE>::iterator b_itr(str_itr->begin()), b_end(str_itr->end()); b_itr != b_end; ++b_itr)
-			{
-				WORD first_word = *b_itr;
-				tmp_frame_data << ((first_word << 8) | *(++b_itr));
-			}
-		tmp_frames.push_back(tmp_frame_data);
-	}
-
-	QVector<QVector<WORD> > cbk_inf = process_frame_inf.getINFCBK(tmp_frames, mode, msg); 
-	if(msg.isEmpty())
-		process_frame_inf.saveCBKData(process_frame_inf.sortCBKInfToArrays(cbk_inf));
-
-	return msg;
 }

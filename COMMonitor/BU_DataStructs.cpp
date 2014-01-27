@@ -7,6 +7,9 @@
 
 namespace BU_Data
 {
+	const StateSnapshotBase::onboardTimeType StateSnapshotBase::TIME_EPSILON = 0.1;
+	const StateSnapshotBase::onboardTimeType StateSnapshotBase::ONBOARD_TIMESTEP = 4.0;
+
 	int MkoOKSnapshot::getOK(const int okId) const
 	{
 		const OKDesc* descr = OKController().getDescByNom(okId);
@@ -41,12 +44,13 @@ namespace BU_Data
 	void MkoOKSnapshot::storeRawData( const unsigned char addr, const unsigned char sAddr, 
 		const unsigned char wordNum, const BuMsgWord value )
 	{
+		static const unsigned char MAX_PASSES = 3;
 		unsigned char pass = -1;
 		int addrHash;
 		do 
 		{
 			addrHash = encodeAddrData(++pass, addr, sAddr, wordNum);
-		} while (values.find(addrHash) != values.end());
+		} while ((values.find(addrHash) != values.end()) && (pass < MAX_PASSES));
 		values[addrHash] = value;
 	}
 
@@ -70,7 +74,7 @@ namespace BU_Data
 		std::for_each(arrayMsgsDescr.begin(), arrayMsgsDescr.end(),
 			[&](const MArrayReader::MessageInfo* pMI)
 		{
-			assert(std::get<1>(*pMI) < dataParts.size());
+			assert(static_cast<size_t>(std::get<1>(*pMI)) < dataParts.size());
 
 			dataParts[std::get<1>(*pMI)] = \
 				BuDataArray::fromStdList(std::list<QVariant>(std::get<2>(*pMI)));
@@ -79,7 +83,7 @@ namespace BU_Data
 
 	void MBK04MArraySnapshot::setDataPart( const int partNum, const BuDataArray& partData )
 	{
-		if (partNum > (dataParts.size() - 1))
+		if (static_cast<size_t>(partNum) > (dataParts.size() - 1))
 			throw std::invalid_argument("Неверный ИД элемента массива!");
 
 		if (partData.size() != dataParts[partNum].size())

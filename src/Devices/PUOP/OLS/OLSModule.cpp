@@ -8,6 +8,7 @@
 
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::received = false;
+bool OLSModuleDevice::frame_end = false;
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -24,7 +25,10 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 
 	if (stateKF & 0xF)
 		OLSModuleDevice::sent = true;
-
+		
+  if (stateKF & 1)
+		OLSModuleDevice::frame_end = true;
+		
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
 }
@@ -398,6 +402,9 @@ void OLSModuleDevice::frame_init(float _freq)
 	freq = _freq;
 	mode = FRAME;
 	
+	stat = unols_config_inpExt(handler, 2, 1);
+	throw_error(stat);
+
 	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0); 
 
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный

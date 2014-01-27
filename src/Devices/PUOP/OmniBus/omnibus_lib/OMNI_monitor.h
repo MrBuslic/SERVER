@@ -27,23 +27,62 @@ public:
 		Parse1553(pRec1553, pRecMore);
 	}
 
-	///Номер канала
+	typedef unsigned long BITFIELD;
+
+	/// Номер канала
 	int chan;
-	///Ответное слово
-	int swd;
-	///Командное слово
+	/// Ответное слово
+	int swd, swd2;
+	/// Командное слово
 	unsigned short cwd;
-	///Признак приема/передачи
+	/// Признак приема/передачи
 	bool receive;
-	///Признак того, что обмен формата Ф4
+	/// Признак того, что обмен формата Ф4
 	bool isF4;
+	
+	/// Признак отсутствия ответа 
+	BITFIELD noReply:1;
+
+	/// ошибка в сообщении
+	BITFIELD abMsgError:1;
+	/// запрос на обслуживание
+	BITFIELD abServiceRequest:1;
+	/// признак широковещания
+	BITFIELD abBroadcast:1;
+	/// абонент занят
+	BITFIELD abBusy:1;
+	/// неисправность абонента
+	BITFIELD abFailure:1;
+	/// принято управление интерфейсом
+	BITFIELD abBusControl:1;
+	/// неисправность ОУ
+	BITFIELD abOuFailure:1;
+
+	BITFIELD haveError:1;
+	/// ошибка протокола
+	BITFIELD errProtocol:1;
+	/// ошибка синхронизации
+	BITFIELD errSync:1;
+	/// ошибка в числе слов
+	BITFIELD errDatacount:1;
+	/// ошибка манчестера
+	BITFIELD errManchester:1;
+	/// ошибка контроля четности
+	BITFIELD errParity:1;
+	/// ошибка в словах
+	BITFIELD errWord:1;
+	/// все попытки провалились
+	BITFIELD errRetry:1;
+	/// системная ошибка
+	BITFIELD errSystem:1;
+
 	/// Код команды в формате Ф4 (он же число СД)
 	int F4code;
 	/// Адрес
 	int addr;
 	/// Подадрес
 	int saddr;
-	///Текстовая интерпритация
+	///Текстовая интерпретация
 	std::string msg;
 	///Метка времени
 	std::string time_stamp;

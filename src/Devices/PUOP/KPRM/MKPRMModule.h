@@ -1,7 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include <tuple>
-#include "cbkinf_descriptor.hpp"
+#include <frameReceiver.h>
 
 #pragma warning (push, 0)
 #include <QVector>
@@ -78,8 +78,9 @@ public:
 	{
 		//deinit();
 	}
+	enum FRAME_SOURCE{MKPRM = 0, MKI};
 	///Определение типа массива кадров
-	typedef QList< QList< QList <BYTE> > > vectx3;
+	typedef QList< QList<QByteArray> > vectx3;
 	///Определение типа списка параметров
 	typedef QMap<QString, ParamStruct> MAP_KPRM_PARAMS;
 	/**
@@ -191,7 +192,7 @@ public:
 	*/	
 	int getReceiveFramesCount()
 	{
-		return receive_frames_count;
+		return (MKI == frame_source) ? ftr.getReceiveData().count() : receive_frames_count;
 	}
 	/**
 	*	\brief Выставляет флаг успешности преобразования принятой последовательности данных в массив кадров
@@ -214,7 +215,7 @@ public:
 	*	\param words - количество сформированных слов
 	*	\param local_array - массив формируемых слов
 	*/	
-	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
+	void checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
 	/**
 	*	\brief Чтение эталонов для ШИ
 	*	\param file_sub_name - флаг выбора начала имени файла(false - соответствует файлу "12_" , true - "14_")
@@ -249,22 +250,57 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
-	QStringList extractAndSaveCBKInf(MKPRMModuleDevice::vectx3 receive_frames);
-	ProcessFrameInf& getCBKInfDescriptor()
+	void setCurrentSourceDevice(FRAME_SOURCE source)
 	{
-		return process_frame_inf;
+		frame_source = source;
 	}
-	QStringList getReceiveFilesNames()
+	int getCurrentSourceDevice()
 	{
-		return receive_files_names;
+		return frame_source;
 	}
-	void setReceiveFilesNames(QStringList fnames)
+	void startMKIListen()
 	{
-		receive_files_names = fnames;
+		ftr.startListen();
+	}
+	void startMKIReceiveFrames(CONST int& N, const QString& dirName)
+	{
+		ftr.setFramesDir(dirName);
+		ftr.setReceiveFramesFlag(true);
+		ftr.setMaxReceiveFrames(N);
+	}
+	void stopMKIreceiveFrames()
+	{
+		ftr.setReceiveFramesFlag(false);
+	}
+	const QList<FrameInf>& getMKIReceiveFrames()
+	{
+		return ftr.getReceiveData();
+	}
+	void stopMKI()
+	{
+		ftr.stopListen();
+		fts.disconnectFromMKI();
+	}
+	const ProcessFrameInf& getCBKInfDescriptor()
+	{
+		return ftr.getCBKInfDescriptor();
+	}
+	QStringList getFrameFileNames()
+	{
+		return QDir(ftr.getFramesPath()).entryList(QDir::Files | QDir::NoDotAndDotDot);
+	}
+	FrameTcpReceiver& getFrameReceiver()
+	{
+		return ftr;
+	}
+	FrameTcpSender& getFrameSender()
+	{
+		return fts;
 	}
 private:
-	QStringList receive_files_names;
-	ProcessFrameInf process_frame_inf;
+	FrameTcpReceiver ftr;
+	FrameTcpSender fts;
+	int frame_source;
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
 	unsigned short cur_str_num;

@@ -34,27 +34,27 @@ OMNI_Abonent* OMNIBUSModuleBU::getDefaultAbonent(CHANNELS chan) const
 }
 
 
-void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words)
+void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words, int wait_time)
 {
-	send_word(KS, SK_KS, receive_words);
+	send_word(KS, SK_KS, receive_words, wait_time);
 	for (int i=0; i< IS.count(); i++)
 		send_word(IS.at(i), SK_IS);
 }
 
 void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
 {
-	SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));
-
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
-	if (itr != awaited_msgs.end())
+	if ( (itr != awaited_msgs.end()) && (itr->chan == chan) )
 	{
-		if (itr->chan == chan)
-		{
-			itr->flag++;
-			itr->data << QVariant(data);
-			SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
-		}
+		itr->flag++;
+		itr->data << QVariant(data);
+		//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
 	}
+	/*
+	else
+		SSignalClass::Instance().toProtocol(QString("wrong ks 0x%1 chan %2").arg(KS).arg(chan));
+	*/
+
 }
 
 void OMNIBUSModuleBU::set_awaited_ks(int KS, int chan)
@@ -89,21 +89,26 @@ int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data)
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if (itr != awaited_msgs.end())
 	{
+		if (itr->flag == 0)
+			return 0;
 		_data = itr->data[0].toList();
 		return itr->flag;
 	}
 	return 0;
 }
 
-void OMNIBUSModuleBU::send_command(BU_CODES code)
+void OMNIBUSModuleBU::send_command(BU_CODES code, int wait_time)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent(cur_dev->getSourceChannel());
+	if(!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
 	unsigned short tmp_type[1];
 	tmp_type[0] = code;
 
 	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
 
-	clear_awaited_ks(0);//сброс всех
+	clear_awaited_ks(type_ks);
+	//clear_awaited_ks(0);//сброс всех
 
 	set_awaited_ks(type_ks);
 
@@ -118,7 +123,7 @@ void OMNIBUSModuleBU::send_command(BU_CODES code)
 	/////////////////////////////////////////////
 
 	QTime begin_time = QTime::currentTime();
-	while(begin_time.msecsTo(QTime::currentTime()) < wait_time)
+	while(true)
 	{
 		QApplication::processEvents();
 		int & type_flag = awaited_msgs[type_ks].flag;
@@ -141,11 +146,14 @@ void OMNIBUSModuleBU::send_command(BU_CODES code)
 
 }
 
-void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words)
+void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words, int wait_time)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent(cur_dev->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
+
+	SSignalClass::Instance().toProtocol(QString("Отправка 0x%1").arg(_data, 4, 16, QChar('0')));
+
 	unsigned short tmp_type[1];
 	tmp_type[0] = BU_SK;
 	unsigned short tmp_don[1];
@@ -195,7 +203,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	/////////////////////////////////////////////
 
 	QTime begin_time = QTime::currentTime();
-	while(begin_time.msecsTo(QTime::currentTime()) < wait_time)
+	while(true)
 	{
 		QApplication::processEvents();
 		int & type_flag = awaited_msgs[type_ks].flag;

@@ -23,8 +23,12 @@ namespace BU_Data
 	{
 	public:
 		typedef double onboardTimeType;
+		static const onboardTimeType TIME_EPSILON;
+		static const onboardTimeType ONBOARD_TIMESTEP;
+
 		explicit StateSnapshotBase(onboardTimeType _tstamp) : onboardTime(_tstamp) {};
 		onboardTimeType getTime() { return onboardTime; };
+
 	protected:
 		StateSnapshotBase() {} ;
 		onboardTimeType onboardTime;
@@ -37,30 +41,27 @@ namespace BU_Data
 
 		typedef boost::circular_buffer<typename T::Ptr> SnapshotBuffer;
 
-		SnapshotBuffer* buffer;
+		std::unique_ptr<SnapshotBuffer> pBuffer;
 		typename T::Ptr currentSnapshot;
 	public:
-		//typedef std::shared_ptr<SnapshotStorage<T> > Ptr;
-		typedef SnapshotStorage<T>* Ptr;
+		typedef SnapshotStorage<T, states>* Ptr;
 
 		SnapshotStorage()
 		{
-			buffer = new SnapshotBuffer(NUM_STATES);
-		}
-
-		~SnapshotStorage()
-		{
-			delete buffer;
+			pBuffer = std::unique_ptr<SnapshotBuffer>(new SnapshotBuffer(NUM_STATES));
 		}
 
 		typename T::Ptr Get(typename T::onboardTimeType tStamp) const
 		{
-			auto it = std::find_if(buffer->rbegin(), buffer->rend(), [=](const T::Ptr& ptr)
+			TimestampToLowerTick(tStamp);
+			typename T::onboardTimeType epsilon = T::TIME_EPSILON;
+
+			auto it = std::find_if(pBuffer->rbegin(), pBuffer->rend(), [=](const T::Ptr& ptr) -> bool
 			{
-				return (ptr->getTime() < tStamp);
+				return (fabs(ptr->getTime() - tStamp) < epsilon);
 			});
 
-			if (it == buffer->rend())
+			if (it == pBuffer->rend())
 				return nullptr;
 
 			return *it;
@@ -75,10 +76,19 @@ namespace BU_Data
 		
 		typename T::Ptr Add(typename T::onboardTimeType tStamp)
 		{
+			TimestampToLowerTick(tStamp);
+
 			currentSnapshot = T::Ptr(new T(tStamp));
-			buffer->push_back(currentSnapshot);
+			pBuffer->push_back(currentSnapshot);
 			return currentSnapshot;
 		}
+
+	private:
+		void TimestampToLowerTick(typename T::onboardTimeType& tStamp) const
+		{
+			tStamp = std::floor(tStamp / T::ONBOARD_TIMESTEP) * T::ONBOARD_TIMESTEP; 
+		}
+
 	};
 
 	template<class Storage>

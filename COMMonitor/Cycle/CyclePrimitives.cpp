@@ -13,6 +13,34 @@ namespace BUCycle
 			(maskedValue <= (valueHi & mask)));
 	}
 
+	QString MkoXchgEndpoint::GetSwdDescription()
+	{
+		switch(swd)
+		{
+		case BaseXChgListener::SWD_ANY:
+			return "ОС: любое";
+		case BaseXChgListener::SWD_NOERROR:
+			return "ОС: корректное";
+		case BaseXChgListener::SWD_NOREPLY:
+			return "ОС: отсутствует";
+		default:
+			return QString("ОС: 0x%1").arg(swd, 0, 16);
+		}
+	};
+
+	QString MkoXchgEndpoint::Description()
+	{
+		if (wordNum > 1)
+			return QString(" (%1/%2/%3: %4+%5 сл., %6)").arg(line)\
+			.arg(addr).arg(saddr).arg(wordStart).arg(wordNum)\
+			.arg(GetSwdDescription());
+		else
+			return QString(" (%1/%2/%3: %4 сл., %5)").arg(line)\
+			.arg(addr).arg(saddr).arg(wordStart)\
+			.arg(GetSwdDescription());
+	}
+
+
 	QVariantList MkoDataXchg::buildXChgFilter()
 	{
 		QVariantList innerFilter, messageFilter, topmostList;
@@ -32,34 +60,47 @@ namespace BUCycle
 
 	QString MkoDataXchg::Description()
 	{
-		if (mkoParms.wordNum > 1)
-			return QString(" (%1/%2/%3: %4-%5 сл.)").arg(mkoParms.line)\
-			.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart)\
-			.arg(mkoParms.wordStart + mkoParms.wordNum);
-		else
-			return QString(" (%1/%2/%3: %4 сл.)").arg(mkoParms.line)\
-			.arg(mkoParms.addr).arg(mkoParms.saddr).arg(mkoParms.wordStart);
+		QString opDescr = isReadOperation ? " чтение" : " запись";
+		return opDescr + mkoParms.Description();
 	}
 
 	BaseXChgListener* MkoDataXchg::SetupListener()
 	{
 		DataXChgListener* pListener = new DataXChgListener(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
-			buildXChgFilter(), true);
+			buildXChgFilter(), isReadOperation);
+		pListener->setupAwaitedSWD(mkoParms.swd);
 		return pListener;
 	}
 
-	BaseXChgListener*  MkoF4Xchg::SetupListener()
+
+	BaseXChgListener* MkoF4Xchg::SetupListener()
 	{
 		F4XChgListener* pListener = new F4XChgListener(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, f4cmd);
+		pListener->setupAwaitedSWD(mkoParms.swd);
 		return pListener;
 	}
 
 	QString MkoF4Xchg::Description()
 	{
-		return QString(" Ф4(%1/%2: команда %3)").arg(mkoParms.line)\
-			.arg(mkoParms.addr).arg(f4cmd);
+		return QString(" Ф4(%1/%2: команда %3, %4)").arg(mkoParms.line)\
+			.arg(mkoParms.addr).arg(f4cmd).arg(mkoParms.GetSwdDescription());
 	}
 
+
+	BaseXChgListener* MkoForbiddenXchg::SetupListener()
+	{
+		DataXChgListener* pListener = new DataXChgListener(-1, true);
+		pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
+			QVariantList(), isReadOperation);
+		return pListener;
+	}
+
+	QString MkoForbiddenXchg::Description()
+	{
+		QString subaddr = (mkoParms.saddr == 0) ? QString("%1").arg(mkoParms.saddr) : "все"; 
+		return QString(" Запрещённые команды(%1/%2, %3 п/а)").arg(mkoParms.line)\
+			.arg(mkoParms.addr).arg(subaddr);
+	}
 }

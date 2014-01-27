@@ -1,0 +1,275 @@
+#ifndef SHM_H
+#define SHM_H
+
+#include <QString>
+#include <windows.h>
+#include <stdio.h>
+#include <conio.h>
+#include <vector>
+#include <QMap>
+#include <qprocess.h>
+#include <qpair.h>
+#include <qsettings.h>
+#include <qvector.h>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <qfile.h>
+#include "cbkinf_descriptor.h"
+
+class MyTimer
+{
+public:
+	MyTimer() : CounterStart(0)
+	{
+		StartCounter();
+		Sleep(1);
+		LARGE_INTEGER li;
+		QueryPerformanceCounter(&li);  
+		Freq_In_mSec = li.QuadPart-CounterStart;
+	}
+
+	bool StartCounter()
+	{
+		LARGE_INTEGER li;
+		if(!QueryPerformanceFrequency(&li))
+			return false;
+
+		QueryPerformanceCounter(&li);
+		CounterStart = li.QuadPart;
+		return true;
+	}
+	void StopCounter()
+	{
+		LARGE_INTEGER li;
+		QueryPerformanceCounter(&li);
+		CounterStop = li.QuadPart;
+	}
+	long GetSec()
+	{
+		return static_cast<long>(
+			std::ceil(double(CounterStop-CounterStart) / (Freq_In_mSec * 1000.0))
+			);
+	}
+	long GetUSec()
+	{
+		return static_cast<long>((CounterStop-CounterStart) * 1000 / Freq_In_mSec) ;
+	}
+private:
+	__int64 CounterStart;
+	__int64 CounterStop;
+	__int64 Freq_In_mSec;
+};
+class FrameTcpBasic : public QObject
+{
+	Q_OBJECT
+public:
+	FrameTcpBasic(QObject* parent = 0);
+			/*
+		SUCCESS				Код успешного приема сообщения
+		ERR_RCV_MSG			Код общей ошибки - неуспешного приема сообщения
+		ERR_PROC_MSG		Код общей ошибки – неуспешной обработки сообщения
+		ERR_RCV_HEADER		Код общей ошибки приема заголовка 
+		ERR_HEADER_CODE		Некорректный код начала заголовка 
+		ERR_SYS_ADR_RCV		Некорректный системный адрес абонента- получателя сообщения
+		ERR_SYS_ADR_SEND	Некорректный системный адрес абонента-отправителя сообщения
+		ERR_MSG_TYPE		Некорректный код типа сообщения
+		ERR_PRIOR_MSG		Некорректный код приоритета сообщения
+		ERR_REG_NUM			Некорректный регистрационный номер сообщения
+		ERR_TIME_SEND_MSG	Некорректное системное время выдачи сообщения
+		ERR_TIME_WORK_MSG	Некорректное системное время действия сообщения
+		ERR_CONNECT_CODE	Некорректный код соединения  
+		ERR_SEN_DATA_SIZE	Некорректный размер передаваемых данных сообщения
+	*/
+	enum ERRORS {	SUCCESS = 0,		ERR_RCV_MSG,		ERR_PROC_MSG,	  ERR_RCV_HEADER,	ERR_HEADER_CODE, 
+		ERR_SYS_ADR_RCV,	ERR_SYS_ADR_SEND,   ERR_MSG_TYPE,	  ERR_PRIOR_MSG,	ERR_REG_NUM, 
+		ERR_TIME_SEND_MSG,  ERR_TIME_WORK_MSG,  ERR_CONNECT_CODE, ERR_SEN_DATA_SIZE
+	};
+	QByteArray createCommandHeader(const int& command, const int& dataSize, int id = 0);
+	template <typename T>
+	void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
+	{
+		int count = sizeof(T);
+
+		if(start_ind + count > ba.size())
+			ba.resize(start_ind + count);
+
+		for(int i = 0; i < count; ++i)
+		{
+			ba[start_ind + i] = unsigned char(data);
+			data = data >> 8;
+		}
+	}
+	template <typename T>
+		T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
+	{
+		int count = bytes_count ? bytes_count : sizeof(T);
+		if(start_ind + count > ba.size())
+			return -1;
+
+		T data = 0;
+		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
+			data = (data << 8) | unsigned char(ba.at(i));
+
+		return data;
+	}
+	unsigned long sp_getCRC32(unsigned char *buf,unsigned long len);
+	MyTimer& getTimer()
+	{
+		return my_timer;
+	}
+	const int header_addr_sender_ind;
+	const int header_addr_receiver_ind;
+	const int header_MsgTypeC_ind;
+	const int header_msg_reg_n_ind;
+	const int header_sec_time_ind;
+	const int header_usec_time_ind;  
+	const int header_krp_timeout_ind;
+	const int header_kro_timeout_ind;
+	const int header_LinkID_ind;
+	const int header_linkStat_ind;
+	const int header_err_stat_ind;
+	const int header_datasize_ind; 
+	const int header_crc_header_ind;
+	const int msgHeaderLen;
+	const QString remoteHost;
+	bool checkKRP(const QByteArray& ba, const int& send_command);
+	bool checkKRO(const QByteArray& ba);
+signals :
+	void toProtocol(QString str);
+private:
+	MyTimer my_timer;
+	int MsgRegN;
+	QMap<int, QString> err_map;
+};
+
+class FrameTcpSender : public FrameTcpBasic
+{
+	Q_OBJECT
+public:
+	FrameTcpSender(QObject* parent = 0);
+	~FrameTcpSender();
+	enum RR_MODES{RR = 1, PBR = 2, BR = 3};
+	enum RU_MODES{MU = 1, TSU = 2};
+	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3};
+	bool setMKU_RU(RU_MODES mode);
+	bool setMT_UA(const QList<int>& ip_list);
+	bool setMKU_RR(RR_MODES mode);
+	bool setMZ_MVI(const QList<int>& addr_ip_list, const int& I_TYPE);
+	bool setMKU_RPIK(RPIK_MODES mode);
+	bool connectToMKI();
+	void disconnectFromMKI();
+	bool isConnectedToMKI();
+	bool waitKRO();
+private:
+	HANDLE KROReceiveEvent;
+	QTcpSocket* sendSocket;
+	const int port;
+	bool last_kro_res;
+	RPIK_MODES cur_frame_mode;
+private:
+	bool execOneByteCommand(int command, int one_byte_body);
+public slots:
+	void KROReceived(bool res)
+	{
+		last_kro_res = res;
+		SetEvent(KROReceiveEvent);
+	}
+};
+
+class FrameTcpReceiver : public FrameTcpBasic
+{
+	Q_OBJECT
+public:
+	FrameTcpReceiver(QObject* parent = 0);
+	~FrameTcpReceiver();
+	/*enum RR_MODES{RR = 1, PBR = 2, BR = 3};
+	enum RU_MODES{MU = 1, TSU = 2};
+	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3, VTF_I = 4, IK8_I = 5, IK15_I = 6};*/
+
+	bool startListen();
+	void stopListen();
+	const QList<FrameInf>& getReceiveData();
+	void setModeParams(QString mode, QList<int> mode_params)
+	{
+		cur_mode = mode;
+		pfi.setModeParams(mode, mode_params);
+	}
+	const ProcessFrameInf& getCBKInfDescriptor()
+	{
+		return pfi;
+	}
+	QString getFramesPath()
+	{
+		return frames_path;
+	}
+	void setFramesDir(const QString& dir)
+	{
+		frames_path = QCoreApplication::applicationDirPath() + "/" + dir;
+	}
+	void setReceiveFramesFlag(bool receiveFlag)
+	{
+		need_receive_frames = receiveFlag;
+	}
+	void setMaxReceiveFrames(const int& N)
+	{
+		max_frames_need_receive = N;
+	}
+private:
+	QTcpServer listenServer;
+	QTcpSocket* socket;
+	bool working;
+	QString cur_mode;//текущий режим
+	int bytes_in_str;
+	int frame_num;
+	QByteArray receive_inf;
+	QList<QByteArray> receive_frames;
+	ProcessFrameInf pfi;
+	//Отладочные
+	QString frames_path;
+	QString headers_path;
+	bool need_receive_frames;
+	int max_frames_need_receive;
+private:
+	bool saveFrame(QByteArray& receive_inf);
+	bool processingMSG(QByteArray& receive_inf);
+	const int port;
+	bool checkErrCode(int code);
+	void checkFrameAndRemoveSpecInf(QByteArray& frame_data);
+	void readData();
+	void checkPath(QString path);
+	template <typename T>
+	void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
+	{
+		int count = sizeof(T);
+
+		if(start_ind + count > ba.size())
+			ba.resize(start_ind + count);
+		
+		for(int i = 0; i < count; ++i)
+		{
+			ba[start_ind + i] = unsigned char(data);
+			data = data >> 8;
+		}
+	}
+	template <typename T>
+	T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
+	{
+		int count = bytes_count ? bytes_count : sizeof(T);
+		if(start_ind + count < ba.size())
+			return -1;
+	
+		T data = 0;
+		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
+			data = (data << 8) | unsigned char(ba.at(i));
+		
+		return data;
+	}
+	void parToFile(QFile* file, const QByteArray& header, QString name, int start_ind, int bytes_len = 4);
+	void saveHeaderToLogFile(const QString& f_name, const QByteArray& header);
+public slots:
+	void receiveSlot();
+signals:
+	void KROReceived(bool res);
+};
+
+#endif

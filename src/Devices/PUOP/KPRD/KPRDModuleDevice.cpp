@@ -55,7 +55,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	kpi.nk = 0;
 	kpi.nkl = 0;
 	kpi.nkp = 0;
-	kpi.nr = 0;
+	kpi.nr = 0xFF;
 	kpi.nvs = 0;
 	kpi.pr = 0;
 	kpi.duty = 2;

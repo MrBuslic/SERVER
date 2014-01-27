@@ -528,51 +528,18 @@ int MApplication::FormRKNKPI32( int adr, int sub_adr, unsigned short data_word )
   return 0xC4E8007F|(data_word << 7);
 }
 
-
-void MApplication::receiveFrames(QStringList f_files)
-{
-	toProtocol("Обаботка принятых кадров.");
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-
-	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
-	int size = par_rez[0] * (par_rez[1] + 2);
-	int N = f_files.count();
-	
-	QVector<BYTE> arr1;
-	foreach(QString f_name, f_files)
-	{
-		QFile file(f_name);
-		if(file.open(QIODevice::ReadOnly))
-		{
-			QByteArray arr = file.readAll();
-			file.close();
-			std::copy(arr.begin(), arr.end(), std::back_inserter(arr1));
-		}
-		else
-			toProtocol(QString("Ошибка чтения файла %1").arg(f_name));
-		
-		
-	}	
-	
-	mkprm_dev->setReceiveFilesNames(f_files);
-	QStringList msg;
-	mkprm_dev->convertDataToFrames(arr1.count(), N, par_rez[0], par_rez[1], arr1.data(), msg);
-	if(msg.isEmpty())
-		msg.append(mkprm_dev->extractAndSaveCBKInf(mkprm_dev->getReceiveFrames()));
-
-	if(!msg.isEmpty())
-		foreach(QString str, msg)
-			toProtocol(str);
-
-	int real_N = mkprm_dev->getReceiveFramesCount();
-	if(real_N == N)
-		toProtocol(QString("Обработано %1 достоверных кадров.").arg(N));
-	if(real_N < N)
-		toProtocol(QString("Ошибка, кадров обработано меньше ожидаемого: обработано %1 ожидалось %2.").arg(real_N).arg(N));
-}
-
 void MApplication::BV_OnboardTimeSlot( int bv, QDateTime UTC )
 {
 	latest_UTC = UTC;
 	latest_bv = bv;
+}
+
+QString MApplication::get_bv()
+{
+	return QTime().addSecs(latest_bv*4).toString("hh:mm:ss");
+}
+
+QString MApplication::get_utc()
+{
+	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }
