@@ -152,7 +152,7 @@ int MApplication::VKLYUCHIT_IMIT_SP_impl(int PRIZNAK_CIKLA)
 		LOG_AND_RETURN("Имитация СП включена ранее", 
 			LOGIC_ERROR);
 
-	if (!(*mbkoi_module)->StartTransmitCycle(PRIZNAK_CIKLA))
+	if (!(*mbkoi_module)->StartTransmitCycle(PRIZNAK_CIKLA != 0))
 		LOG_AND_RETURN("Ошибка запуска имитации СП", 
 			DRIVER_ERROR);
 
@@ -224,20 +224,25 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	};
 
 	static const int LIST_SZ = 8;
-
+	if (IMYA1.size() == 1)
+	{
+		if (getModuleReference<FRAMEModule>().is_running())
+			getModuleReference<FRAMEModule>().set_kvit(3-ResolveCommand(IMYA1.at(0).toString().toStdString().c_str()/*.toLocal8Bit()*/));
+		
+		return SUCCESS;
+	}
 	if (IMYA1.size() != LIST_SZ)
 	LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
 
 	int dataWord = 0;
 	for (int i=0; i<LIST_SZ; ++i)
 	{
-	dataWord |= ResolveCommand(IMYA1.at(i).toString().toLocal8Bit());
+	dataWord |= ResolveCommand(IMYA1.at(i).toString().toStdString().c_str()/*.toLocal8Bit()*/);
 	if (i != (LIST_SZ - 1))
 		dataWord = dataWord << 2;
 	};
 	
 	imit_kvit_word = dataWord;
-
  	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, QVariantList() << dataWord);
 }; 
 
@@ -309,7 +314,7 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 	return res;
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_KADR_impl()
+int MApplication::VKLYUCHIT_IMIT_KADR_impl(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
 {
 	(*getModuleReference<GSCHModule>())->generate_frame(0.5e-6, 250, 1, true);
 	REZHIM_KONTR_KADRA_impl("ПИ8");
@@ -317,6 +322,7 @@ int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
 	frame_handler.setMode("ПИ8");
 	frame_handler.setModeParams(modeData);
+	(*getModuleReference<GSCHModule>())->generate_frame(CHASTOTA, PERIODY, DLINA, (FRONT == 1)/*0.5e-6f, 250, 1, true*/);
 	OCHISTIT_IMIT_KADR_impl();
 	getModuleReference<FRAMEModule>().start_imit();
 	return SUCCESS;
@@ -325,7 +331,7 @@ int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 {
 	getModuleReference<FRAMEModule>().stop_imit();
 	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
-	return NOT_IMPLEMENTED;
+	return SUCCESS;
 }
 int MApplication::OCHISTIT_IMIT_KADR_impl()
 {

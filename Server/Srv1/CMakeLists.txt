@@ -12,7 +12,7 @@ find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer qttes
 include (${QT_USE_FILE})
 
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp tools.cpp)
 SET(SERV_HEADERS application.h STUFFModule.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
@@ -22,14 +22,14 @@ SET(HEADERS common.h asn_server.h MBK07.h)
 
 ADD_KPA_COMPONENTS(PUOP Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
                    MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame  
-									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon)
+									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon bu_data)
 
 
-#Реализованы в клиенте
+#Р РµР°Р»РёР·РѕРІР°РЅС‹ РІ РєР»РёРµРЅС‚Рµ
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
-fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx__impl.cpp)
+fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
-#Эти пока не реализованы
+#Р­С‚Рё РїРѕРєР° РЅРµ СЂРµР°Р»РёР·РѕРІР°РЅС‹
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
@@ -108,3 +108,6 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h /Y									 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
+
+#add_subdirectory(tests)
+#add_dependencies(test_app comapp1)

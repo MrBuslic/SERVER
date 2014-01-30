@@ -240,7 +240,7 @@ bool ADSModuleDevice::check_shortcuts()
 	bool res = true;
 	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
 	{
-		if((i == 14) || (i ==15) || (i == 30) || (i == 31))
+		if((i == 14) || (i ==15) || (i == 39) || (i == 40))
 			continue;
 		if (pyro_channels[i].pyro_impulses[BELOW].count() != 0)
 		{

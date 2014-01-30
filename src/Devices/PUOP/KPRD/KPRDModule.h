@@ -10,8 +10,9 @@
 class KPRDModule : public Dereferencer<KPRDModuleDevice>
 {
 private:
+	bool rezh;
 	///Конструктор класса KPRDModule
-	KPRDModule()
+	KPRDModule() : rezh(false)
 	{
 		AddDevice<KPRDModuleDevice>("КПРД", "0");
 	}
@@ -114,6 +115,11 @@ public:
 	void set_nr(unsigned char _nr)
 	{
 		(**this)->kpi.nr = _nr;
+	}
+
+	void set_mode(bool _mode)
+	{
+		rezh = _mode;
 	}
 	/**
 	*	\brief Установка НКЛ
@@ -255,7 +261,7 @@ public:
 	*	\param _si - признак специального искажения
 	*	\return  Признак успешности операции
 	*/
-	bool vch_kpi1(unsigned int _word, bool _si);
+	bool vch_kpi1(unsigned int _word, QString vid, bool _si);
 	/**
 	*	\brief Передача КПИ2
 	*	\param _word - данные КПИ
@@ -269,7 +275,7 @@ public:
 	*	\param _word - данные КПИ
 	*	\return  Признак успешности операции
 	*/
-	bool vch_rkn(unsigned int _word);
+	bool vch_rkn(unsigned int _word, int rkn_type);
 	/**
 	*	\brief Передача КПИ2 при динамическом изменении мощности
 	*	\param _incr - 

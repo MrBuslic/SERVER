@@ -1,6 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include "OLSModule.h"
+#include <QThread>
 typedef QList<int> CHAN_LIST;
 ///Класс описывающий ошибки имитатора кадра
 class FRAME_Err : public std::exception
@@ -39,6 +40,7 @@ public:
 	void includeSCHBK(BYTE* frame_data, BYTE* SCHBK, int len, int pi15_str_indent = 1) const;
 	void includeSCHBI(BYTE* frame_data, BYTE* SCHBI, int len) const;
 	void includeKVIT(BYTE* frame_data, int kvit_num, int line_num) const;
+	void clearKVIT(BYTE* frame_data, int kvit_num, int line_num) const;
 	void includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count);
 	void includeSP(BYTE* frame_data, BYTE* SP, int len) const;
 	
@@ -46,6 +48,29 @@ private:
 	QString mode;
 	QList<int> params;
 	static const int PSP_SIZE = 48;
+};
+
+
+class FrameThread : public QThread
+{
+public:
+  FrameThread();
+  void set_ols(boost::shared_ptr<OLSModuleDevice> _ols)
+  {
+    ols= _ols;
+  }
+  void run();
+  void modify_frame(BYTE_ARRAY _frame);
+  void turn_on();
+  void turn_off();
+	///Выдача группы каналов через ОЛС
+	void set_channels(const Chan_group& chan_group);  
+private:
+  boost::shared_ptr<OLSModuleDevice> ols;
+  bool new_frame;
+  bool on;
+	///Группа каналов для имитации кадра
+	Chan_group frame_group;  
 };
 
 
@@ -81,8 +106,7 @@ public:
 		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
 		throw FRAME_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
-	///Выдача группы каналов через ОЛС
-	void set_channels(const Chan_group& chan_group);
+
 	/**
 	*	\brief Получение указателя на связанный ОЛС
 	*	\return указатель на связанный ОЛС
@@ -91,15 +115,12 @@ public:
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
-	void modify_frame(BYTE_ARRAY _frame);
-private:
-	///Группа каналов для имитации кадра
-	Chan_group frame_group;
-	double t_width;
 	static const int d_width = 2;/*125мкс*/
 	static const int STRING_SIZE = 684;//todo FIX!!!
 	static const int STRING_COUNT = 6;
 	static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
+private:
+	double t_width;
 	///Связь с модулем
 	friend class FRAMEModule;
 	///Размер строки для самотестирования
@@ -165,6 +186,7 @@ public:
 	void set_schbk(int SCHBK);
 	void set_schbi(QVariantList SCHBI);
 	void set_kvit(int _kvit, int line_num = 2);
+	void clear_kvit(int _kvit, int line_num = 2);
 	void set_inf(BYTE_ARRAY inf_cbk, int _len);
 	void set_sp(BYTE_ARRAY sp, int _len);
 	void init_frame(BYTE_ARRAY _frame);
@@ -173,6 +195,8 @@ public:
 
 	void setMode(QString _mode);
 	void setModeParams(QList<int> _params);
+
+  boost::shared_ptr<FrameThread> frame_thread;
 };
 SINGLETON_DEF(FRAMEModule);
 

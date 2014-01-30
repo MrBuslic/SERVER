@@ -37,6 +37,7 @@ static std::string NarrowString(const std::wstring& str, const char* localeName 
 OK_DEVS OKController::ok_devs = OK_DEVS();
 DEV_NAMES OKController::dev_names = DEV_NAMES();
 OKS OKController::oks = OKS();
+OKS OKController::dynamic_oks = OKS();
 OK_NAME_MAPPING OKController::ok2name = OK_NAME_MAPPING();
 ADDR_WORDS_MAPPING OKController::addr_words = ADDR_WORDS_MAPPING();
 

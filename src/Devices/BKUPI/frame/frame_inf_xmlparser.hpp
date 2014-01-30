@@ -7,6 +7,7 @@
 #include <msxml6.h>
 #include <bitset>
 #include <tuple>
+#include <ResManager.h>
 
 class BitsInf
 {
@@ -366,7 +367,17 @@ public:
 	MCA_DESC_MAP getFrameDescription(QString mode, QString& err_str)
 	{
 		cur_frames_mode = mode;
-		readFile(QCoreApplication::applicationDirPath() + "/mca_desc.xml", err_str);
+
+		ResourceLoader res_loader;
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("cp1251"));
+		QString res_data_str = QString().fromAscii(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS")));
+		if (res_data_str.isEmpty())
+			err_str = "Ошибка чтения данных файла с описаниями массивов(mca_desc.xml) - нет данных";
+		else
+		{
+			err_str = "";
+			processXmlStr(res_data_str, "Файл с описаниями массивов.", err_str);
+		}
 		return desc_map;
 	}
 
@@ -375,51 +386,13 @@ public:
 	{
 		return id_MArr_map;
 	}
-private:
-	/**
-	*	\brief Функция чтения XML документа
-	*	\param fileName - имя файла
-	*	\param err_str - строка ошибок
-	*	\return Результат успешности открытия документа.
-	*/
-	bool readFile(QString fileName, QString& err_str)
-	{
-		try
-		{
-			if (fileName.isEmpty())
-				throw std::exception("Имя файла незадано!");
-
-			QFile file(fileName);
-			if (!file.open(QFile::ReadOnly | QFile::Text))
-				 throw std::exception(QString("Невозможно открыть файл %1:\\n%2.")
-									  .arg(fileName).arg(file.errorString()).toStdString().c_str()
-									 );
-
-			err_str="";
-			if(!xmlValidate(fileName, err_str))
-				throw std::exception(err_str.toStdString().c_str());
-		
-			::CoUninitialize();
-
-			if (!read(&file))
-				 throw std::exception(QString("Ошибка при чтении файла %1:\n\n%2")
-										.arg(fileName).arg(errorString()).toStdString().c_str()
-									 );
-			return true;
-		}
-		catch(std::exception exp) 
-		{
-			exp.what();
-		}
-		return false;
-	}
-	/**
+		/**
 	*	\brief Проверка XML - файла на синтаксические ошибки
 	*	\param fileName - имя файла
 	*	\param err_str - строка ошибок
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
-	bool xmlValidate(QString fileName, QString& err_str)
+	static bool xmlValidate(QString xml_str, const QString msg, QString& err_str)
 	{
 		try
 		{
@@ -434,11 +407,10 @@ private:
 			if ( FAILED(hr) || spXMLDom.p == NULL)
 				throw std::exception("Ошибка запуска процесса проверки XML");
 
-			QTextCodec* codec = QTextCodec::codecForName("UTF-8");
-			QString tmp_str = codec->toUnicode(fileName.toUtf8());
 			VARIANT_BOOL bSuccess = false;
-			std::wstring tmp = tmp_str.toStdWString();
-			spXMLDom->load(CComVariant(tmp.c_str()), &bSuccess);
+			BSTR bstr = SysAllocString(xml_str.utf16());
+			spXMLDom->loadXML(bstr, &bSuccess);
+			SysFreeString(bstr);
 
 			if (FAILED(hr) || bSuccess != VARIANT_TRUE)
 			{
@@ -454,7 +426,7 @@ private:
 
 				QString tmp_str = QString("Ошибка синтаксического анализа XML:\n%1Адрес: %2\nСтрока: %3, символ: %4\n%5")
 										.arg(QString((QChar*)bstrErr, ::SysStringLen(bstrErr)))
-										.arg(fileName)
+										.arg(msg)
 										.arg(line)
 										.arg(line_pos)
 										.arg(QString((QChar*)bstrSrcText, ::SysStringLen(bstrSrcText)));
@@ -470,16 +442,41 @@ private:
 
 		return false;
 	}
+private:
+	bool processXmlStr(QString xml_str, const QString& msg, QString& err_str)
+	{
+		try
+		{
+			
+			err_str="";
+			if(!xmlValidate(xml_str, msg, err_str))
+				throw std::exception(err_str.toStdString().c_str());
+		
+			::CoUninitialize();
+
+			if (!read(xml_str))
+				 throw std::exception(QString("Ошибка обработки строки XML %1:\n\n%2")
+										.arg(msg).arg(errorString()).toStdString().c_str()
+									 );
+			return true;
+		}
+		catch(std::exception exp) 
+		{
+			err_str = exp.what();
+		}
+		return false;
+	}
 	/**
 	*	\brief Функция чтения документа
 	*	\param device - указатель на устройство ввода-вывода(файл)
 	*	\return Реультат успешности чтения документа
 	*/
-	bool read(QIODevice* device)
+	bool read(const QString& str)
 	{
 		try
 		{
-			xml.setDevice(device);
+			xml.clear();
+			xml.addData(str);//.setDevice(device);
 			if (xml.readNextStartElement())
 				readXML(cur_frames_mode);
 			else

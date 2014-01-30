@@ -75,11 +75,13 @@ enum ERROR_CODES
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 #include "FRAMEModule.h"
+#include "MKIModule.h"
 
 #include "tpo_imit.h"
 #include "bu_imit.h"
 #include "ab_imit.h"
 #include "ukp_imit.h"
+#include "BU_ArrayIDs.h"
 
 #include "Settings.h"
 
@@ -127,6 +129,10 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(int prop_OS READ get_OS)
 	///Свойство EXCHANGE_FLAG содержит признак достоверности последнего обмена по МКО
 	Q_PROPERTY(bool prop_EXCHANGE_FLAG READ get_exchange_flag)
+	///Свойство TBV содержит значение бортового времени в формате чч:мм:сс
+	Q_PROPERTY(QString prop_TBV READ get_bv)
+	///Свойство TBV содержит значение бортового времени в формате UTC
+	Q_PROPERTY(QString prop_UTC READ get_utc)
 	#include "props.hpp"
 
 #endif //TEST_ENV
@@ -205,6 +211,9 @@ public:
 	void set_exchange_flag(bool _flag);
 	///Получение режима приема МКПА
 	QString QueryReceiveMode();
+
+	QString get_bv();
+	QString get_utc();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
 	 *
@@ -222,9 +231,9 @@ public:
 			ptr->setTestShow(_show);
 			return ptr;
 		}
-		catch(std::exception&)
+		catch(const std::exception& e)
 		{
-			//todo Куда-нибудь скинуть информацию о провалившемся устройстве
+			startupErrors.push_back(QString(e.what()));
 		}
 
 		return NULL;
@@ -269,6 +278,7 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
+	enum FrameSource {MKI = 0, MKPRM = 1};
 private:
 	struct styk_str
 	{
@@ -327,14 +337,14 @@ private:
 
 	void init_pp();
 
-	int decode_utc(const QString& utc);
+	//int decode_utc(const QString& utc);
 
 	static const int BV_MAX = 0x7FFF;
 	int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
 	int decode_bv(const QString& bv);
 	int form_vk(const QString& NOM_KOM, const QString& BV);
-	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, QString KU_Mode = "МКО");
+	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, QString KU_Mode = "МКО", int wait_time = 5000);
 
 	/*!
 	*	\brief Запись в абонент
@@ -384,6 +394,11 @@ private:
 	}
 
 public slots:
+	void TEST(int, int, QVariantList)
+	{
+		int hhhhh = 0;
+		hhhhh += 1;
+	}
 	void SetNPKError(int code, QString err)
 	{
 		NPK = code;
@@ -426,7 +441,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(QString message)
+	void toProtocol(const QString& message)
 	{
 		signalObj->toProtocol(time_stamp()+message);
 	}
@@ -437,7 +452,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(QString message)
+	void toLog(const QString& message)
 	{
 		signalObj->toLog(time_stamp()+message);
 	}
@@ -476,6 +491,7 @@ public slots:
 	 */
 	void TestAllModules();
 
+	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
 
 public slots:
 
@@ -571,7 +587,9 @@ public slots:
 	int NOMER_OK(QVariantList IMYA1, QVariantList& NOMER);
 	int IMYA_OK(QVariantList NOMER1, QVariantList& IMYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
+	int USTANOVIT_OK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1);
+	int CHTENIE_OK_MKO(QString BV, QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
 
 	int USTANOVIT_NPK_OK_MON(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_OK_MON(QVariantList NOM1_ZNACH1);
@@ -579,10 +597,13 @@ public slots:
 	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 
-	// НЕ оператор!
+	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 		const QString& arrName = "");
+	bool KONTROL_MASSIVA_ZNACH(const QVariantList& refValues, const QVariantList& data,
+		const BU_Data::DataArrayId arrId);
 
+	// Контроль массивов
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
@@ -592,6 +613,20 @@ public slots:
 	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
+
+	int KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_IM(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_MIRPK(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_TMCI(QString BV, QVariantList NOM1_ZNACH1);
+
+	// Контроль циклограммы
+	int CIKLOGRAMMA_SBROS_BV();
+	int OZHIDANIE_BV(QString BV, int TAJMAUT);
+	int CIKLOGRAMMA_KONTROL(QString IMYA, QString SHAG1);
+	int CIKLOGRAMMA_STOP();
+	int CIKLOGRAMMA_OPROS();
+	int CIKLOGRAMMA_SOOBSHHENIYA();
 
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
@@ -634,6 +669,7 @@ public slots:
 	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
 	
 
+	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);
 	int USTANOVIT_ISKAZHENIE_KPI(int NR);
@@ -648,7 +684,7 @@ public slots:
 	int USTANOVIT_PK2(int K);
 	int PEREDAT_PK1();
 	int PEREDAT_PK2();
-	int KONTROL_KPI1(int KPI, int SI);
+	int KONTROL_KPI1(QString VID, int KPI, int KOD_DONESENIA);
 	int KONTROL_KPI2(QString VS, int SLOVO);
 	int KONTROL_NET_SCHZK(QString PR, QString SOB);
 	int KONTROL_NET_KPI(QString KPI, QString SOB);
@@ -728,7 +764,7 @@ public slots:
 	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
 	int VKLYUCHIT_IMIT_INF_CBK(); 
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
-	int VKLYUCHIT_IMIT_KADR();
+	int VKLYUCHIT_IMIT_KADR(double CHASTOTA, int PERIODY, int DLINA, int FRONT);
 	int OTKLYUCHIT_IMIT_KADR();
 	int OCHISTIT_IMIT_KADR();
 
@@ -822,7 +858,7 @@ public slots:
 	int UN_CHKU(int NOMER_CHKU, int MASKA);
 	int ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX);
 	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
-	int ZAP_CHKO(int NOMER_CHKO, int SLOVO_CHKO);
+	int ZAP_CHKO(int NOMER_CHKO, double SLOVO_CHKO);
 	int ZAP_CHKD(int NOMER_CHKD, double CHISLO);
 	int MIP(int ADR_PPZU, QVariantList SLOVO1);
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
@@ -836,8 +872,8 @@ public slots:
 	int VK_ZAP(QString NOM_KOM, QString BV);
 	int VKO_ZAP(QString NOM_KOM, QString BV);
 	int VK_STIR(QString NOM_KOM, QString BV);
-	int VK_STIR(int ADR);
-	int VK_STIR(QString NOM_KOM);
+	int VK_STIR_ADR(int ADR);
+	int VK_STIR_KMD(QString NOM_KOM);
 	int VK_STIR_VSE();
 
 	int CHT_PZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
@@ -851,7 +887,7 @@ public slots:
 	int UN_CHKU_VCH(int NOMER_CHKU, int MASKA);
 	int ZAP_ABN_VCH(int ADR, int PADR, int BAJT_DANNYX);
 	int ZAP_CHIS_VCH(int NOMER_CHIS, int INFORMACIYA);
-	int ZAP_CHKO_VCH(int NOMER_CHKO, int SLOVO_CHKO);
+	int ZAP_CHKO_VCH(int NOMER_CHKO, double SLOVO_CHKO);
 	int ZAP_CHKD_VCH(int NOMER_CHKD, double CHISLO);
 	int MIP_VCH(int ADR_PPZU, QVariantList SLOVO1);
 	int ZAP_CHMP_VCH(int NOMER_CHMP, QVariantList SLOVO1);
@@ -864,14 +900,17 @@ public slots:
 	int VK_ZAP_VCH(QString NOM_KOM, QString BV);
 	int VKO_ZAP_VCH(QString NOM_KOM, QString BV);
 	int VK_STIR_VCH(QString NOM_KOM, QString BV);
-	int VK_STIR_VCH(int ADR);
-	int VK_STIR_VCH(QString NOM_KOM);
+	int VK_STIR_ADR_VCH(int ADR);
+	int VK_STIR_KMD_VCH(QString NOM_KOM);
 	int VK_STIR_VSE_VCH();
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
-
+	int PODKLYUCHIT_MKI();
+	int OTKLYUCHIT_MKI();
+	int UST_REZH_KADR_MKI(QString REZHIM);
+	int SNYAT_REZH_KADR_MKI();
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -894,7 +933,6 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
-	void receiveFrames(QStringList f_files);
 	void ExecuteASNCmd(int cmd, QString str);
 
 	void Interupt()
@@ -907,8 +945,6 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
-	void stopReceiveFrames(int& res);
-	void startReceiveFrames(int need_frames, QString mode, QString path);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */
@@ -999,7 +1035,7 @@ private:
 	{
 		return time(nullptr);
 	};
-
+	FrameSource frame_source;
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;
 	QVariantList imit_inf_schbk;
@@ -1010,6 +1046,7 @@ private:
 	int NPK_ai;
 	HANDLE TPOErrorEvent;
 	QVariantList startCurrents;
+	QStringList startupErrors;
 	//QSettings m_config;
 
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
@@ -1019,6 +1056,9 @@ private:
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;
+
+	int latest_bv;
+	QDateTime latest_UTC;
 };
 
 // Вывод сообщения в лог + возврат кода

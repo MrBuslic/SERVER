@@ -35,40 +35,60 @@ public:
 	{
 
 	}
-	bool readXML(std::string filename)
+	bool readXML()
 	{
+		ResourceLoader res_loader;
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+		QString res_data_str = static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_MCHI", L"MCHI"));
+		if (res_data_str.isEmpty())
+			return false;
+
+		int size = res_data_str.size();
+		std::wstringstream dataStream;
+		dataStream.write(res_data_str.toStdWString().c_str(), size);
+
 		using namespace boost::property_tree;
 		try
 		{
-			
-			read_xml(filename, pt);
-			auto doc = pt.get_child("document");
+			read_xml(dataStream, pt);
+			auto doc = pt.get_child(L"document");
 
-			BOOST_FOREACH(ptree::value_type &par_inf, doc)
+			BOOST_FOREACH(const wptree::value_type& par_inf, doc)
 			{
-				if(!par_inf.first.compare("par"))
+				if(!par_inf.first.compare(L"par"))
 					continue;
 			
 				MchiParInf mpi;
-				int num = par_inf.second.get<int>("<xmlattr>.num", -1);
-				mpi.name = par_inf.second.get<std::string>("<xmlattr>.name", "");
-				mpi.desc = par_inf.second.get<std::string>("<xmlattr>.desc", "");
-				mpi.msg_num = par_inf.second.get<int>("<xmlattr>.desc", -1) - 1;
-				mpi.st_word = par_inf.second.get<int>("<xmlattr>.st_word", -1) - 1;
-				mpi.end_word = par_inf.second.get<int>("<xmlattr>.end_word", -1) - 1;
-				mpi.st_bit = par_inf.second.get<int>("<xmlattr>.st_bit", -1);
-				mpi.end_bit = par_inf.second.get<int>("<xmlattr>.end_bit", -1);
-				mpi.dem = par_inf.second.get<double>("<xmlattr>.dem", 1.0);
-				mpi.abbr = par_inf.second.get<std::string>("<xmlattr>.abbr", "");
-				mpi.is_int = par_inf.second.get<bool>("<xmlattr>.is_int", false);
-				mpi.err = par_inf.second.get<double>("<xmlattr>.err", 0);
+				int num = par_inf.second.get<int>(L"<xmlattr>.num", -1);
+				mpi.name = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.name", L"")).toStdString();
+				mpi.desc = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.desc", L"")).toStdString();
+				mpi.msg_num = par_inf.second.get<int>(L"<xmlattr>.msg_num", -1) - 1;
+				mpi.st_word = par_inf.second.get<int>(L"<xmlattr>.st_word", -1) - 1;
+				mpi.end_word = par_inf.second.get<int>(L"<xmlattr>.end_word", -1) - 1;
+				mpi.st_bit = par_inf.second.get<int>(L"<xmlattr>.st_bit", -1);
+				mpi.end_bit = par_inf.second.get<int>(L"<xmlattr>.end_bit", -1);
+				mpi.dem = par_inf.second.get<double>(L"<xmlattr>.dem", 1.0);
+				mpi.abbr = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.abbr", L"")).toStdString();
+				mpi.is_int = par_inf.second.get<bool>(L"<xmlattr>.is_int", false);
+				mpi.err = par_inf.second.get<double>(L"<xmlattr>.err", 0);
+
+				BOOST_FOREACH(const wptree::value_type& valNode, par_inf.second)
+				{
+					if(valNode.first.compare(L"VALUE"))
+						continue;
+
+					int def_val = valNode.second.get<int>(L"<xmlattr>.val", -1);
+					std::wstring def_val_desc = valNode.second.data();
+					mpi.def_vals.insert(def_val, QString().fromStdWString(def_val_desc));
+				}
 
 				mchi_inf_map[num] = mpi;
 			}
 			return true;
 		}
-		catch(const std::exception&)
+		catch(const std::exception& ex)
 		{
+			errStr = ex.what();
 			return false;
 		}
 	}
@@ -95,9 +115,14 @@ public:
 		}
 		return err_str;
 	}
+	QString getErrStr() const
+	{
+		return errStr;
+	}
 private:
-	boost::property_tree::ptree pt;
+	boost::property_tree::wptree pt;
 	std::map<int, MchiParInf> mchi_inf_map;
+	QString errStr;
 };
 
 #endif

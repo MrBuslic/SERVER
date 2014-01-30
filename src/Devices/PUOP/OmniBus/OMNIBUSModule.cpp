@@ -117,9 +117,11 @@ void OMNIBUSModule::RenewDevices()
 
 bool OMNIBUSModule::Init(const QString& param)
 {
+	if (!monitor.isNull())
+		return true;
 	SErrorLog::Instance().writeln(param);
 	monitor.clear();
-	monitor.setControl(param);
+	bool test = monitor.setControl(param);
 	SErrorLog::Instance().writeln(monitor.isNull() ? "no connect" : "yes connect");
 
 	return !monitor.isNull();

@@ -1,0 +1,414 @@
+#include "CycleCore.h"
+
+#include "../Listeners/XChg.h"
+
+#include "OKReader.h"
+
+#include <QTimer>
+#include <QTime>
+#include <boost/assign.hpp>
+
+namespace BUCycle
+{
+	OkOperation::OkOperation( QObject* parent /*= nullptr*/ )\
+		: BaseOperation(parent)
+	{	}
+
+	bool OkOperation::Setup()
+	{
+		if (pExt == nullptr)
+			throw std::exception("Call to Setup() without SetExternalInterface()");
+
+		VerifyOKNumbers();
+		QString okWrongVals;
+		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
+		{
+			QVariantList request, result;
+			std::copy(valIt->first.begin(), valIt->first.end(), std::back_inserter(request));
+			result = pExt->getOkValues(request);
+
+			assert(result.length() == request.length());
+
+			for (auto resultIt = result.begin(), numIt = request.begin(); 
+				resultIt != result.end(); 
+				++resultIt, ++numIt)
+			{
+				if (!resultIt->isValid())
+				{
+					okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
+					continue;
+				}
+
+				int okValue = resultIt->toInt();
+				if (!valIt->second.Check(okValue))
+				{
+					okWrongVals += QString("%1 (=0x%2) ")\
+						.arg(numIt->toInt()).arg(okValue, 0, 16);
+				}
+			}
+		}
+
+		if (!okWrongVals.isEmpty())
+			emit Completed("Неверные значения сигналов ОК: " + okWrongVals);
+		else
+			emit Completed("");
+
+		return true;
+	}
+
+	QString OkOperation::Description()
+	{
+		return QString("Контроль ОК");
+	}
+
+	void OkOperation::ForceStop()
+	{
+		emit Completed("Операция прервана");
+	}
+
+	void OkOperation::VerifyOKNumbers()
+	{
+		OKController cntrl;
+		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
+		{
+			auto& okList = valIt->first;
+			okList.erase(std::remove_if(okList.begin(), okList.end(), [&](const int val)
+			{
+				return !cntrl.checkOkNumValid(val);
+			}), okList.end());
+		}
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
+	WaitOperation::WaitOperation( QObject* parent /*= nullptr*/ )\
+		: BaseOperation(parent)
+	{	}
+
+	bool WaitOperation::Setup()
+	{
+		QTimer::singleShot(delay * 1000, this, SLOT(onWaitCompleted()));
+		return true;
+	}
+
+	void WaitOperation::onWaitCompleted()
+	{
+		emit Completed("");
+	}
+
+	QString WaitOperation::Description()
+	{
+		return QString("Ожидание %1 с.").arg(delay);
+	}
+
+	void WaitOperation::ForceStop()
+	{
+		emit Completed("Операция прервана");
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
+	BasicMkoOperation::BasicMkoOperation( QObject* parent /*= nullptr*/ )\
+		: BaseOperation(parent), timeout(static_cast<double>(OP_TIMEOUT)),
+		startTime(-1.0)
+	{	}
+
+	void BasicMkoOperation::SetTimeout(double tout)
+	{
+		timeout = tout;
+	}
+
+	void BasicMkoOperation::SetStartTime(double stime)
+	{
+		startTime = stime;
+
+	}
+
+	void BasicMkoOperation::SetEndTime(double etime)
+	{
+		endTime = etime;
+
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
+	MkoOperation::MkoOperation( QObject* parent /*= nullptr*/ )\
+		: BasicMkoOperation(parent), nCompletedListeners(0)
+	{	}
+
+	MkoOperation::~MkoOperation()
+	{
+		for (auto it = operations.begin(); it != operations.end(); ++it)
+		{
+			delete *it;
+		}
+	}
+
+	bool MkoOperation::Setup()
+	{
+		if (pExt == nullptr)
+			throw std::exception("Call to Setup() without SetExternalInterface()");
+
+		for (auto it = operations.begin(); it != operations.end(); ++it)
+		{
+			BaseXChgListener* pListener = SetupOperation((*it));
+			if (pListener == nullptr)
+				return false;
+			pListeners.push_back(pListener);
+		}
+
+		return true;
+	}
+
+	void MkoOperation::onExchangeResult(BaseXChgListener* pListener)
+	{
+		assert(pListener != nullptr);
+		pListener->disconnect();
+		pExt->setupListener(pListener, false);
+
+		XChgMon::XChgState state = pListener->getCurrentState();
+		if (state == XChgMon::XS_Seen)
+			++nCompletedListeners;
+		else
+		{
+			for(auto it = pListeners.begin(); it != pListeners.end(); ++it)
+			{
+				(*it)->disconnect();
+				pExt->setupListener((*it), false);
+				(*it)->deleteLater();
+			}
+
+			emit Completed(QString("Контроль обмена: %1")\
+				.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
+		}
+
+		if (nCompletedListeners == pListeners.count())
+		{
+			emit Completed("");
+		}
+	}
+
+	QString MkoOperation::Description()
+	{
+		QString ret = "Контроль МКО ";
+		for (auto it = operations.begin(); it != operations.end(); ++it)
+		{
+			ret += (*it)->Description();
+		}
+		return ret;
+	}
+
+	void MkoOperation::ForceStop()
+	{
+		for(auto it = pListeners.begin(); it != pListeners.end(); ++it)
+		{
+			(*it)->disconnect();
+			pExt->setupListener((*it), false);
+			(*it)->deleteLater();
+		}
+		emit Completed("Операция прервана");
+	}
+
+	BaseXChgListener* MkoOperation::SetupOperation( MkoBaseXchg* op )
+	{
+		BaseXChgListener* pListener = op->SetupListener();
+
+		pListener->setParent(this);
+		if (startTime > -1.0)
+			pListener->setupTimeBoundaries(startTime, endTime, 0);
+		else
+			pListener->setupTimeBoundaries(0, 0, timeout);
+
+		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
+			this, SLOT(onExchangeResult(BaseXChgListener*))))
+				//throw std::exception("Ошибка установки операции мониторинга МКО");
+				return false;
+
+		pExt->setupListener(pListener, true);
+
+		return pListener;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
+	ForbiddenMkoOperation::ForbiddenMkoOperation(QObject* parent)
+		: BasicMkoOperation(parent), pListener(nullptr)
+	{	}
+
+	ForbiddenMkoOperation::~ForbiddenMkoOperation()
+	{
+		delete opDescr;
+	}
+
+	QString ForbiddenMkoOperation::Description()
+	{
+		QString subaddr = (opDescr->mkoParms.saddr == 0) ? "все" :
+			QString("%1").arg(opDescr->mkoParms.saddr); 
+		return QString("Контроль запрещённых команд (%1/%2, %3 п/а)")\
+			.arg(opDescr->mkoParms.line)\
+			.arg(opDescr->mkoParms.addr)\
+			.arg(subaddr);
+	}
+
+	void ForbiddenMkoOperation::ForceStop()
+	{
+		if (pListener != nullptr)
+		{
+			pListener->disconnect();
+			pExt->setupListener(pListener, false);
+			pListener->deleteLater();
+		}
+		emit Completed("Операция прервана");
+	}
+
+	bool ForbiddenMkoOperation::Setup()
+	{
+		BaseXChgListener* pListener = opDescr->SetupListener();
+
+		pListener->setParent(this);
+		pListener->setupTimeBoundaries(startTime, endTime, 0);
+
+		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
+			this, SLOT(onExchangeResult(BaseXChgListener*))))
+				return false;
+
+		pExt->setupListener(pListener, true);
+		return true;
+	}
+
+	void ForbiddenMkoOperation::onExchangeResult(BaseXChgListener* pXChgListener)
+	{
+		//assert(pXChgListener == pListener);
+		pXChgListener->disconnect();
+		pExt->setupListener(pXChgListener, false);
+		pListener->deleteLater();
+
+		XChgMon::XChgState state = pXChgListener->getCurrentState();
+		if (state == XChgMon::XS_Seen)
+			emit Completed(QString("Контроль запрещённых команд: %1")\
+				.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
+		else if ((state == XChgMon::XS_NotSeen) || (state == XChgMon::XS_None))
+			emit Completed("");
+		else
+			throw std::exception("Unexpected exchange state!");
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
+	OnboardTimeWaitOperation::OnboardTimeWaitOperation(QObject* parent)
+		: BasicMkoOperation(parent), pListener(nullptr)
+	{	}
+
+	bool OnboardTimeWaitOperation::Setup()
+	{
+		pListener = new DummyXChgListener();
+		if (startTime > -1.0)
+			pListener->setupTimeBoundaries(startTime, endTime, 0);
+		else
+			return false;
+
+		pListener->setParent(this);
+
+		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
+			this, SLOT(onExchangeResult(BaseXChgListener*))))
+			return false;
+
+		pExt->setupListener(pListener, true);
+
+		return true;
+	}
+
+	void OnboardTimeWaitOperation::ForceStop()
+	{
+		if (pListener != nullptr)
+		{
+			pListener->disconnect();
+			pExt->setupListener(pListener, false);
+			pListener->deleteLater();
+		}
+		emit Completed("Операция прервана");
+	}
+
+	QString OnboardTimeWaitOperation::Description()
+	{
+		return QString("Ожидание БВ");
+	}
+
+	void OnboardTimeWaitOperation::onExchangeResult(BaseXChgListener* pXChgListener)
+	{
+		pXChgListener->disconnect();
+		pExt->setupListener(pXChgListener, false);
+
+		if (pXChgListener->getCurrentState() != XChgMon::XS_Seen)
+			emit Completed("Неожиданное состояние обмена (ожидание уже прошедшего отсчёта БВ?)");
+
+		emit Completed("");
+		pXChgListener->deleteLater();
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
+	DataArrayVerification::DataArrayVerification(QObject* parent)
+		: BaseOperation(parent)
+	{	}
+
+	bool DataArrayVerification::Setup()
+	{
+		QTimer::singleShot(DATA_DELAY * 1000, this, SLOT(onTimer()));
+		return true;
+	}
+
+	void DataArrayVerification::onTimer()
+	{
+		QVariantList data;
+		try
+		{
+			data = pExt->getArray(arrId);
+			if (data.empty())
+			{
+				emit Completed("Получен пустой массив!");
+				return;
+			}
+
+			QString msgs;
+			bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, msgs);
+			if (!ok)
+			{
+				emit Completed(msgs);
+			}
+		}
+		catch (const std::exception& e)
+		{
+			emit Completed(e.what());
+			return;
+		}
+
+		emit Completed("");
+	}
+
+	void DataArrayVerification::ForceStop()
+	{
+		emit Completed("Операция прервана");
+	}
+
+	QString DataArrayVerification::Description()
+	{
+		return QString("Контроль массива %1").arg(mName);
+	}
+
+	void DataArrayVerification::SetArrayType(QString sType1)
+	{
+		mName = sType1;
+		arrId = BU_Data::NameResolver::GetId(mName);
+	}
+
+	void DataArrayVerification::AddOption(int elemId, QString refValue)
+	{
+		QVariantList tmp;
+		tmp << elemId << refValue;
+
+		refValues.push_back(tmp);
+	}
+
+
+}

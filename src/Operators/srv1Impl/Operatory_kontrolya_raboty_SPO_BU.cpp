@@ -5,21 +5,108 @@
 
 using namespace XChgMon;
 
-static QString getStateDescr(const XChgState state)
+int MApplication::CIKLOGRAMMA_SBROS_BV_impl()
 {
-	switch(state)
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	mon->resetOnboardTimeTracker();
+	return SUCCESS;
+};
+
+int MApplication::OZHIDANIE_BV_impl(QString BV, int TAJMAUT)
+{
+	int parsed_bv = get_bv_seconds(BV);
+
+	Counter counter;
+	counter.start("с");
+	while (counter.elapsed() < TAJMAUT)
 	{
-	case XS_Invalid:
-		return "Неверный идентификатор операции";
-	case XS_NotSeen:
-		return "Подходящие обмены не зафиксированы";
-	case XS_None:
-		return "Не зафиксированы обмены по МКО";
-	case XS_Seen:
-		return "Обнаружены подходящие обмены";
-	default:
-		throw std::invalid_argument("Некорректное состояние обмена");
+		if (latest_bv * 4 > parsed_bv)
+		{
+			return SUCCESS;
+		}
+		Sleep(20);
+		QApplication::processEvents();
 	}
+	LOG_AND_RETURN("Превышено максимальное время ожидания", LOGIC_ERROR);
+}
+
+static QVariantList stepsFromDescr(const QString& src)
+{
+	QVariantList ret;
+	QStringList parts = src.split(",");
+	for (auto it = parts.constBegin(); it != parts.constEnd(); ++it)
+	{
+		QString part = *it;
+		if (part.contains("-"))
+		{
+			QStringList range = part.split("-");
+			if (range.length() != 2)
+				return QVariantList();
+
+			int start = range[0].toInt();
+			int end   = range[1].toInt();
+
+			if ((start == 0) || (end == 0))
+				return QVariantList();
+
+			for (int num = start; num <= end; ++num)
+				ret << num;
+		}
+		else
+		{
+			int num = part.toInt();
+
+			if (num == 0)
+				return QVariantList();
+
+			ret << num;
+		}
+	}
+	return ret;
+}
+
+int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QString SHAG1)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	QVariantList steps = stepsFromDescr(SHAG1);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+	return mon->startCyclogram(IMYA, steps) ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::CIKLOGRAMMA_STOP_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	return mon->stopCyclogram() ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::CIKLOGRAMMA_OPROS_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	return mon->isRunningCyclogram() ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	QVariantList msgs;
+	bool ok = mon->getCyclogramResult(msgs);
+	for (auto it = msgs.begin(); it != msgs.end(); ++it)
+	{
+		toProtocol((*it).toString());
+	}
+	return ok ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA, 
@@ -56,7 +143,7 @@ int MApplication::SNYAT_NPK_MKO_impl(int ID)
 
 	XChgState xs_state = static_cast<XChgState>(state);
 	toProtocol(QString("Состояние обмена %1 на момент снятия контроля: %2")\
-		.arg(ID).arg(getStateDescr(xs_state)));
+		.arg(ID).arg(XChgStateNameResolver::getStateDescr(xs_state)));
 
 	return res ? SUCCESS : LOGIC_ERROR;
 }
@@ -72,7 +159,7 @@ int MApplication::DA_NPK_MKO_impl(int ID)
 
 	XChgState xs_state = static_cast<XChgState>(state);
 	toProtocol(QString("Состояние обмена %1: %2")\
-		.arg(ID).arg(getStateDescr(xs_state)));
+		.arg(ID).arg(XChgStateNameResolver::getStateDescr(xs_state)));
 
 	return (xs_state == XS_Seen) ? SUCCESS : LOGIC_ERROR;
 }
@@ -88,7 +175,7 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 
 	XChgState xs_state = static_cast<XChgState>(state);
 	toProtocol(QString("Состояние обмена %1: %2")\
-		.arg(ID).arg(getStateDescr(xs_state)));
+		.arg(ID).arg(XChgStateNameResolver::getStateDescr(xs_state)));
 
 	return ((xs_state == XS_NotSeen) || (xs_state == XS_None)) ? SUCCESS : LOGIC_ERROR;
 }
@@ -96,15 +183,16 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
 	Mchi_Descriptor mchi_desc;
-	if(!mchi_desc.readXML((QCoreApplication::applicationDirPath() + "/mchi_desc.xml").toStdString()))
-		throw std::logic_error("Ошибка чтения файла описателя массивов МЧИ");
+	if(!mchi_desc.readXML())
+		throw std::logic_error(("Ошибка чтения файла описателя массивов МЧИ: " + mchi_desc.getErrStr()).toLocal8Bit().data());
 
 	auto mchi_inf_map = mchi_desc.getMCHIInf();
 
 	std::map<std::string, QPair<int, float> > desc_word_num_map;
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	QString cur_mode = mki_dev->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 	
@@ -117,7 +205,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	if(cur_mode == "ПИ15")
 	{
-		ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+		ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
 		ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 			
 		int int_bv = decode_bv(BV);
@@ -131,7 +219,6 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 		if(!bv_cbk_data->contains(ProcessFrameInf::M23))
 			throw std::logic_error("Отсутствует информация МЧИ кадре");
-
 
 		QMap<WORD, WORD>* mchi_inf = bv_cbk_data->value(ProcessFrameInf::M23);
 		
@@ -204,8 +291,8 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
 		throw std::logic_error("Неверное имя массива");
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	QString cur_mode = mki_dev->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
@@ -221,7 +308,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 		et_map.insert(nom, znach);
 	}
 	
-	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+	ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
@@ -256,12 +343,12 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
 		throw std::logic_error("Неверное имя массива");
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	QString cur_mode = mki_dev->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+	ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
@@ -294,7 +381,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	}
 
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
-	QString compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);;
+	QString compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -312,7 +399,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 		}
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
-		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(bv_cbk_data->value(arrID), &et_map, arrID);
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &et_map, arrID);
 
 		if(!compare_res.isEmpty())
 		{
@@ -321,7 +408,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 		}
 
 		toProtocol("Сравнение массива УФК c массивом эталонов");
-		compare_res = mkprm_dev->getCBKInfDescriptor().compareData(&ufk_map, &et_map, arrID);
+		compare_res = pfi.compareData(&ufk_map, &et_map, arrID);
 
 		if(!compare_res.isEmpty())
 		{

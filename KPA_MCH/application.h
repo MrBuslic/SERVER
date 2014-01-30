@@ -152,7 +152,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(QString message)
+	void toProtocol(const QString& message)
 	{
 		signalObj->toProtocol(time_stamp()+message);
 	}
@@ -163,7 +163,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(QString message)
+	void toLog(const QString& message)
 	{
 		signalObj->toLog(time_stamp()+message);
 	}

@@ -230,7 +230,7 @@ bool MkoRomInterface::CommitWriteOps()
 	}
 	catch (const std::exception& ex)
 	{
-		MessageOut("Исключение: %s", ex.what());
+		MessageOut("Исключение: %s", QTextCodec::codecForName("CP1251")->fromUnicode(ex.what()));
 		return false;
 	}
 

@@ -109,13 +109,12 @@ private:
 	commonLib::MonAppl* monitor; //todo возможно перенести monitor в device??
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
-	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0);
+	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0, int wait_time = 5000);
 	friend struct Loki::CreateUsingNew<OMNIBUSModuleBU>;
 	int type_ks;
 	int code_ks;
 	int data_ks;
 	QMap<int, AWAITED_MSG> awaited_msgs;
-	static const int wait_time = 4000;
 	OMNIBUSModuleDevice* cur_dev;
 public:
 	///Перечисление подадресов используемых для взаимодействия с СПО БУ
@@ -140,8 +139,8 @@ public:
 	{
 		return cur_dev->auto_bus ? cur_dev->mko_addresses[adr] : cur_dev->getSelectedChannel();
 	}
-	void send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words = 0);
-	void send_command(BU_CODES code);
+	void send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, int wait_time = 5000);
+	void send_command(BU_CODES code, int wait_time = 5000);
 	/**
 	*	\brief Возвращает текстовое имя модуля для его идентификации
 	*	\return Имя модуля

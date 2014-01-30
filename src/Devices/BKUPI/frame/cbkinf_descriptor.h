@@ -1,0 +1,94 @@
+#ifndef CBKINF_DESCRIPTOR_H
+#define CBKINF_DESCRIPTOR_H
+
+#include "frame_inf_xmlparser.hpp"
+#include <QObject>
+class FrameInf
+{
+public:
+	FrameInf()
+	{
+	}
+	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte = -1);
+	const QByteArray& getSCHBKData()
+	{
+		return schbk;
+	}
+	const QByteArray& getSCHBIStr()
+	{
+		return firstStr;
+	}
+	const QByteArray& getSHIStr()
+	{
+		return secondStr;
+	}
+	const QByteArray& getKVITData()
+	{
+		return kvit;
+	}
+	const WORD getDTKData()
+	{
+		return dtk;
+	}
+	const QByteArray& getKFKData()
+	{
+		return kfk;
+	}
+	const QByteArray& getSPInf()
+	{
+		return sp;
+	}
+private:
+	QByteArray firstStr;//СЧБИ
+	QByteArray secondStr;//SHI
+	QByteArray kvit;//par_rez[12], par_rez[13] каждой строки
+	QByteArray schbk;//СЧБК
+	QByteArray sp;//СП
+	WORD dtk;//DTK
+	QByteArray kfk;//KFK
+	QString checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez);
+	QString checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez);
+};
+
+class ProcessFrameInf
+{
+public:
+	ProcessFrameInf(/*QObject* parent = 0*/) : /*QObject(parent),*/ prev_bv(0)
+	{
+		modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
+	}
+	~ProcessFrameInf()
+	{
+		clearData();
+	}
+	typedef QMap<int, QMap<WORD, WORD>* > M_ARR_DATA;
+	typedef QMap<int, M_ARR_DATA*> CBK_DATA_M;//бортовое время, номер массива, номер слова, слово
+	enum M_Arrays {M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28};
+
+	QString setModeParams(QString mode, QList<int> params);
+	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num);
+	void clearData();
+	QString fetchAnotherData(const QByteArray& receive_inf);
+	const QList<FrameInf>& getReceiveData();
+	QString fetchCBKInf(const QByteArray& receive_inf);
+	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);
+	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
+	const CBK_DATA_M& getSortCBKData();
+	int getFramesCount()
+	{
+		return frames_inf.count();
+	}
+private:
+	bool not_full;
+	int prev_bv;
+	QString setMode(const QString& mode);
+	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map);
+	QList<FrameInf> frames_inf;
+	CBK_DATA_M sort_cbk_array_data;
+	QList<int> par_rez;
+	MCA_DESC_MAP mca_desc_map;
+	QMap<int, QPair<int, int> > m_id_arr;//Массив связи номера массива М с типом индентификатора(ИД/ИДП) и номером слова;
+	QStringList modes;
+	QString cur_mode;
+};
+#endif

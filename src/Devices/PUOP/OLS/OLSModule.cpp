@@ -8,6 +8,7 @@
 
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::received = false;
+bool OLSModuleDevice::frame_end = false;
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -24,7 +25,10 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 
 	if (stateKF & 0xF)
 		OLSModuleDevice::sent = true;
-
+		
+  if (stateKF & 1)
+		OLSModuleDevice::frame_end = true;
+		
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
 }
@@ -127,7 +131,6 @@ void OLSModuleDevice::wait_ready()
 		if (flag == UNOLS_WAIT)
 			return;
 		n++;
-		if (n>250)
 			throw std::exception("Данные не были подготовлены");
 		Sleep(20);
 	}
@@ -398,6 +401,9 @@ void OLSModuleDevice::frame_init(float _freq)
 	freq = _freq;
 	mode = FRAME;
 	
+	stat = unols_config_inpExt(handler, 2, 1);
+	throw_error(stat);
+
 	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0); 
 
 	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
@@ -431,7 +437,17 @@ void OLSModuleDevice::frame_init(float _freq)
 	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
 
-
+	tmp_sost.mask[0] = 0xFFFFFFFF;
+	tmp_sost.mask[1] = 0xFFFFFFFF;
+	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения
+	throw_error(stat);
+	/*
+	stat = unols_trigger(handler, GENERATOR); //подготовка
+	throw_error(stat);
+	wait_ready();
+	stat = unols_trigger_imm(handler, GENERATOR); //запуск
+	throw_error(stat);
+	*/
 }
 
 float OLSModuleDevice::set_ols_freq(float _freq)

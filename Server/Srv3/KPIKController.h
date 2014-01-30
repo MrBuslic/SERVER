@@ -7,6 +7,22 @@
 #include <qobject.h>
 #include "shm.h"
 
+class FrameReceiver : public QThread
+{
+	Q_OBJECT
+public:
+	FrameReceiver();
+	bool setMode();
+	void startReceive();
+	void stopReceive();
+	void setInternalPath(QString internalPath);
+private:
+	int max_frames;
+	QString in_path;
+private:
+	void clearOldFrames();
+};
+
 class KPIKController : public QThread
 {
 	Q_OBJECT

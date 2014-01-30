@@ -1,6 +1,11 @@
 #ifndef BU_ARRAYIDS_H
 #define BU_ARRAYIDS_H
 
+#include <map>
+#include <tuple>
+#include <QString>
+#include <QVariantList>
+
 namespace BU_Data
 {
 	enum DataArrayId
@@ -13,7 +18,7 @@ namespace BU_Data
 		M21, M22, M23, M24, M25, M26, M27, M28,
 		MMAX,
 
-		/*���*/
+		/*УКП*/
 		UKP_VREMYA,
 		UKP_NAVIG,
 		UKP_ORIENT,
@@ -21,7 +26,53 @@ namespace BU_Data
 		UKP_MCI,
 		UKP_UPR_INF,
 
+		UKP_MIRPK,
+
 		DATA_MAX
+	};
+
+	
+	class ArrayDescriptionsHolder
+	{
+	public:
+		// can throw
+		static QString DumpArray(const DataArrayId arrId, const QVariantList& vals);
+
+		static bool CheckArray(const DataArrayId arrId, const QVariantList& vals, 
+			const QVariantList& refVals, QString& messages);
+
+	private:
+		enum ArrayElementType
+		{
+			et_ShortValue,
+			et_Float,
+			et_UTCTime
+		};
+
+		typedef std::tuple<ArrayElementType, 
+			int /*№ начального слова (в нумерации с 0)*/, 
+			float /*допуск*/ > ArrayElementDescription;
+		typedef std::map<int /*номер эл-та массива (не слова!)*/, ArrayElementDescription> ArrayStructure;
+		typedef std::map<DataArrayId, ArrayStructure> ArrayDescriptions;
+
+		static ArrayStructure MakeDummyArrayStructure(int elemCount);
+
+		// can throw
+		static QString DumpElement(const ArrayElementDescription& descr, const QVariantList& vals);
+		static bool CheckElement(const QString& refVal, const ArrayElementDescription& descr, 
+			const QVariantList& vals, QString& message);
+
+
+		static ArrayDescriptions ARRAYS;
+		static ArrayDescriptions MakeArrays();
+	};
+
+	class NameResolver
+	{
+	public:
+		static DataArrayId GetId(const QString& src);
+	private:
+		static const std::map<QString, BU_Data::DataArrayId> IdMap;
 	};
 }
 

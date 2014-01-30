@@ -1,6 +1,7 @@
 #include "CycleXMLReader.h"
 
 #include "CycleCore.h"
+#include "../Listeners/XChg.h"
 
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
@@ -9,25 +10,31 @@
 
 #include <QString>
 #include <QTime>
+#include <QTextCodec>
 
 namespace BUCycle
 {
 	using namespace boost::property_tree;
 
-	static double TimeToSeconds( const std::wstring& bv )
+	static MkoXchgEndpoint MkoXchgEndpoint_fromXML(wptree node)
 	{
-		return QTime::fromString("00:00:00", "hh:mm:ss").\
-			secsTo(QTime::fromString(QString::fromStdWString(bv.c_str()), "hh:mm:ss"));
-	}
-
-	static MkoXchg MkoXchg_fromXML(wptree node)
-	{
-		MkoXchg ret;
+		MkoXchgEndpoint ret;
 		ret.line = node.get<int>(L"<xmlattr>.line");
 		ret.addr = node.get<int>(L"<xmlattr>.addr");
 		ret.saddr = node.get<int>(L"<xmlattr>.saddr");
 		ret.wordStart = node.get<int>(L"<xmlattr>.wordStart");
 		ret.wordNum = node.get<int>(L"<xmlattr>.wordNum");
+		
+		std::wstring swdStr = node.get<std::wstring>(L"<xmlattr>.replyWord");
+		if (!swdStr.compare(L"VALID"))
+			ret.swd = BaseXChgListener::SWD_NOERROR;
+		else if (!swdStr.compare(L"NOREPLY"))
+			ret.swd = BaseXChgListener::SWD_NOREPLY;
+		else if (!swdStr.compare(L"ANY"))
+			ret.swd = BaseXChgListener::SWD_ANY;
+		else 
+			ret.swd = node.get<int>(L"<xmlattr>.replyWord");
+
 		return ret;
 	}
 
@@ -40,10 +47,12 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoOperation* MkoOperation_fromXML(wptree node, QObject* parent = nullptr)
+	static MkoDataXchg* MkoDataXchg_fromXML(wptree node)
 	{
-		MkoOperation* ret = new MkoOperation(parent);
-		ret->mkoParms = MkoXchg_fromXML(node.get_child(L"MkoXchg"));
+		MkoDataXchg* ret = new MkoDataXchg();
+		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
+		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
+
 		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Values"))
 		{
 			if (valNode.first.compare(L"Value"))
@@ -53,10 +62,70 @@ namespace BUCycle
 		return ret;
 	}
 
+	static MkoF4Xchg* MkoF4Xchg_fromXML(wptree node)
+	{
+		MkoF4Xchg* ret = new MkoF4Xchg();
+		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
+		ret->f4cmd = node.get<int>(L"<xmlattr>.value");
+		return ret;
+	}
+
+	static MkoForbiddenXchg* MkoForbiddenXchg_fromXML(wptree node)
+	{
+		MkoForbiddenXchg* ret = new MkoForbiddenXchg();
+		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
+		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
+		return ret;
+	}
+
+	static BasicMkoOperation* MkoOperation_fromXML(wptree node, QObject* parent = nullptr)
+	{
+		if (node.get_child_optional(L"ForbiddenExchange"))
+		{
+			ForbiddenMkoOperation* ret = new ForbiddenMkoOperation(parent);
+			ret->opDescr = MkoForbiddenXchg_fromXML(node.get_child(L"ForbiddenExchange"));
+			return ret;
+		}
+		else if (node.get_child_optional(L"OnboardAwait"))
+		{
+			return new OnboardTimeWaitOperation(parent);
+		}
+		else
+		{
+			MkoOperation* ret = new MkoOperation(parent);
+			BOOST_FOREACH(const wptree::value_type & opNode, node/*.get_child(L"Operations")*/)
+			{
+				if (!opNode.first.compare(L"DataXchg"))
+					ret->operations.push_back(MkoDataXchg_fromXML(opNode.second));
+				else if (!opNode.first.compare(L"F4Command"))
+					ret->operations.push_back(MkoF4Xchg_fromXML(opNode.second));
+				else if (opNode.first.compare(L"<xmlattr>"))
+					throw std::invalid_argument("Unknown MkoEventType!");
+			
+			}
+			return ret;
+		}
+	}
+
 	static WaitOperation* WaitOperation_fromXML(wptree node, QObject* parent = nullptr)
 	{
 		WaitOperation* ret = new WaitOperation(parent);
 		ret->delay = node.get<int>(L"<xmlattr>.delay");
+		return ret;
+	}
+
+	static DataArrayVerification* DataArrayVerification_fromXML(wptree node, 
+		QObject* parent = nullptr)
+	{
+		DataArrayVerification* ret = new DataArrayVerification(parent);
+		ret->SetArrayType(QString::fromStdWString(node.get<std::wstring>(L"<xmlattr>.id")));
+		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Entries"))
+		{
+			if (valNode.first.compare(L"Entry"))
+				continue;
+			ret->AddOption(valNode.second.get<int>(L"<xmlattr>.num"),
+				QString::fromStdWString(valNode.second.get<std::wstring>(L"<xmlattr>.value")));
+		}
 		return ret;
 	}
 
@@ -69,7 +138,7 @@ namespace BUCycle
 				continue;
 
 			ValueFilter flt = ValueFilter_fromXML(block.second.get_child(L"Value"));
-			std::list<int> vals;
+			QList<int> vals;
 
 			BOOST_FOREACH(const wptree::value_type & value, block.second.get_child(L"OkIDs"))
 			{
@@ -83,6 +152,16 @@ namespace BUCycle
 		return ret;
 	}
 
+#pragma warning(push, 0)
+#pragma warning(disable: 4244)
+	static QString fixFkenEncoding(const std::wstring& src)
+	{
+		std::string narrowstr;
+		std::copy(src.begin(), src.end(), std::back_inserter(narrowstr));
+		return QString::fromUtf8(narrowstr.c_str());
+	}
+#pragma warning(pop)
+
 	static Stage* StagePtr_fromXML(wptree node, QObject* parent = nullptr)
 	{
 		if (!node.get(L"<xmlattr>.dummy", L"").empty())
@@ -92,11 +171,16 @@ namespace BUCycle
 
 		Stage* pStage = new Stage(parent);
 		pStage->id = node.get<int>(L"<xmlattr>.id");
-		pStage->descr = node.get<std::wstring>(L"<xmlattr>.descr");
-		pStage->startTime = TimeToSeconds(node.get<std::wstring>(L"<xmlattr>.time"));
+		
+		pStage->descr = fixFkenEncoding(node.get<std::wstring>(L"<xmlattr>.descr"));
 
-		pStage->kuName = node.get<std::wstring>(L"MKO.<xmlattr>.kuName");
-		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"MKO.MkoOp"), pStage);
+		pStage->startTime = node.get<double>(L"<xmlattr>.timeStart");
+		pStage->endTime   = node.get<double>(L"<xmlattr>.timeEnd");
+		pStage->waitTime  = node.get<double>(L"<xmlattr>.timeWait");
+
+		pStage->kuName = fixFkenEncoding(node.get<std::wstring>(L"InitialMkoEvent.<xmlattr>.kuName"));
+		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"InitialMkoEvent"), pStage);
+		//pStage->initialOp->SetStartTime(pStage->startTime);
 
 		BOOST_FOREACH(const wptree::value_type & opNode, node.get_child(L"Operations"))
 		{
@@ -112,6 +196,10 @@ namespace BUCycle
 			else if (!opNode.first.compare(L"WaitOp"))
 			{
 				opPtr = WaitOperation_fromXML(opNode.second, pStage);
+			}
+			else if (!opNode.first.compare(L"ArrayOp"))
+			{
+				opPtr = DataArrayVerification_fromXML(opNode.second, pStage);
 			}
 			else
 			{

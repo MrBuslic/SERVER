@@ -1,7 +1,8 @@
 #pragma once
 #include "hwmodule.h"
 #include <tuple>
-#include "cbkinf_descriptor.hpp"
+#include <frameReceiver.h>
+#include "frameSettings.hpp"
 
 #pragma warning (push, 0)
 #include <QVector>
@@ -79,7 +80,7 @@ public:
 		//deinit();
 	}
 	///Определение типа массива кадров
-	typedef QList< QList< QList <BYTE> > > vectx3;
+	typedef QList< QList<QByteArray> > vectx3;
 	///Определение типа списка параметров
 	typedef QMap<QString, ParamStruct> MAP_KPRM_PARAMS;
 	/**
@@ -214,13 +215,13 @@ public:
 	*	\param words - количество сформированных слов
 	*	\param local_array - массив формируемых слов
 	*/	
-	void checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
+	static void checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
 	/**
 	*	\brief Чтение эталонов для ШИ
 	*	\param file_sub_name - флаг выбора начала имени файла(false - соответствует файлу "12_" , true - "14_")
 	*	\param file_index - последний индекс в имени файла
 	*/
-	QList<BYTE> readShiEtalons(bool file_sub_name, QString file_index);
+	static QList<BYTE> readShiEtalons(bool file_sub_name, QString file_index);
 	/**
 	*	\brief Возвращает параметры текущего режима работы
 	*	\return Параметры текущего режима работы
@@ -249,22 +250,8 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
-	QStringList extractAndSaveCBKInf(MKPRMModuleDevice::vectx3 receive_frames);
-	ProcessFrameInf& getCBKInfDescriptor()
-	{
-		return process_frame_inf;
-	}
-	QStringList getReceiveFilesNames()
-	{
-		return receive_files_names;
-	}
-	void setReceiveFilesNames(QStringList fnames)
-	{
-		receive_files_names = fnames;
-	}
 private:
-	QStringList receive_files_names;
-	ProcessFrameInf process_frame_inf;
+	FrameParams fp;
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
 	unsigned short cur_str_num;
@@ -305,7 +292,7 @@ private:
 	///Список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
     MAP_KPRM_PARAMS register_data;
 	///Список параметров режима
-	QMap<QString, QList<int> > params_mode_map;
+	FrameParams::frameParmsMap params_mode_map;
 	///Количество принятых кадров
 	static int receive_frames_count;
 	friend class MKPRMModule;

@@ -101,6 +101,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
+		
 
 		init_pp();
 
@@ -122,12 +123,14 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
 		addModule<FRAMEModule>(false);
+		addModule<MKIModule>(false);
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
 	}
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
 }
@@ -169,6 +172,7 @@ void MApplication::initial_state_test()
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		startupErrors.push_back(QString(err.what()));
 	}
 }
 
@@ -249,17 +253,25 @@ bool MApplication::connect_to_monitor()
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 			signalObj = &SSignalClass::Instance();
 
+			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
+			commonLib::MonAppl* mon = omni.get_Monitor();
+			spo_bu.setMonitor(mon);
+
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-			QObject::connect(omni.get_Monitor(),	SIGNAL(NPKError(int, QString)),		this,			SLOT(SetNPKError (int, QString)));
-			QObject::connect(omni.get_Monitor(),	SIGNAL(TpoDataError (QString)),		this,			SLOT(WaitTPOError(QString)));
-			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		omni.get_Monitor(), SLOT(timeStamp(QString&)));
-			QObject::connect(omni.get_Monitor(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
-			getModuleReference<OMNIBUSModuleBU>().setMonitor(omni.get_Monitor());
-			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), &getModuleReference<OMNIBUSModuleBU>(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
-			ukp_imitator->setMonitor(omni.get_Monitor());
-			QObject::connect(omni.get_Monitor(), SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
-			QObject::connect(omni.get_Monitor(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(mon,	SIGNAL(NPKError(int, QString)),		this,				SLOT(SetNPKError (int, QString)));
+			QObject::connect(mon,	SIGNAL(TpoDataError (QString)),		this,				SLOT(WaitTPOError(QString)));
+			QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
+			
+			
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &spo_bu,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this,	SLOT(TEST(int, int, QVariantList)),		Qt::DirectConnection);
+			
+			ukp_imitator->setMonitor(mon);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
 		return true;
 	}
@@ -299,11 +311,19 @@ void MApplication::TestModules(QVariantList modules)
 		//else
 		//	emit SelfTestFailed(map_itr.key(), "Неизвестное устройство", "Модуль не найден");
 	}
+
 	if (all_tested)
 		toProtocol("Тестирование успешно завершено");
 	else
 		toProtocol("В ходе тестирования возникли ошибки");
+
 	initial_state_test();
+
+	for (auto it = startupErrors.begin(); it != startupErrors.end(); ++it)
+	{
+		toProtocol(*it);
+	}
+	startupErrors.clear();
 }
 
 void MApplication::ReconfigModules(QVariantList modules)
@@ -510,45 +530,18 @@ int MApplication::FormRKNKPI32( int adr, int sub_adr, unsigned short data_word )
   return 0xC4E8007F|(data_word << 7);
 }
 
-
-void MApplication::receiveFrames(QStringList f_files)
+void MApplication::BV_OnboardTimeSlot( int bv, QDateTime UTC )
 {
-	toProtocol("Обаботка принятых кадров.");
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	latest_UTC = UTC;
+	latest_bv = bv;
+}
 
-	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
-	int size = par_rez[0] * (par_rez[1] + 2);
-	int N = f_files.count();
-	
-	QVector<BYTE> arr1;
-	foreach(QString f_name, f_files)
-	{
-		QFile file(f_name);
-		if(file.open(QIODevice::ReadOnly))
-		{
-			QByteArray arr = file.readAll();
-			file.close();
-			std::copy(arr.begin(), arr.end(), std::back_inserter(arr1));
-		}
-		else
-			toProtocol(QString("Ошибка чтения файла %1").arg(f_name));
-		
-		
-	}	
-	
-	mkprm_dev->setReceiveFilesNames(f_files);
-	QStringList msg;
-	mkprm_dev->convertDataToFrames(arr1.count(), N, par_rez[0], par_rez[1], arr1.data(), msg);
-	if(msg.isEmpty())
-		msg.append(mkprm_dev->extractAndSaveCBKInf(mkprm_dev->getReceiveFrames()));
+QString MApplication::get_bv()
+{
+	return QTime().addSecs(latest_bv*4).toString("hh:mm:ss");
+}
 
-	if(!msg.isEmpty())
-		foreach(QString str, msg)
-			toProtocol(str);
-
-	int real_N = mkprm_dev->getReceiveFramesCount();
-	if(real_N == N)
-		toProtocol(QString("Обработано %1 достоверных кадров.").arg(N));
-	if(real_N < N)
-		toProtocol(QString("Ошибка, кадров обработано меньше ожидаемого: обработано %1 ожидалось %2.").arg(real_N).arg(N));
+QString MApplication::get_utc()
+{
+	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }

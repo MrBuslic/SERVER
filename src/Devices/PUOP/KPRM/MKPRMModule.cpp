@@ -38,31 +38,18 @@ void MKPRMModuleDevice::setFrameWaitTime(int frameTime)
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-	HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false)
+HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
-	QString settings_f_name = QCoreApplication::applicationDirPath() + "/mkprm_params.txt";
-	typedef QPair<QString, QString> StrsPair;
-	QList<StrsPair> tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
+	
+	QList<FrameParams::StrsPair> tmp_modes_list = fp.getSettingsModeNamesList();
+	QString settings_f_name = fp.getFname();
 	if(updateDefaultMkprmParamsSettings(settings_f_name))
 	{
 		QSettings settings(settings_f_name, QSettings::IniFormat);
-		foreach(StrsPair tmp_mode_val, tmp_modes_list)
-		{
-			QList<int> tmp_list;
-			settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(tmp_mode_val.first));
-			QStringList keys = settings.childKeys();
-			if(keys.count() == 26)
-			{
-				foreach(QString key, keys)
-				tmp_list.insert(key.toInt(), settings.value(key).toInt());
-
-				params_mode_map.insert(tmp_mode_val.second, tmp_list);
-			}
-			settings.endGroup();
+		foreach(FrameParams::StrsPair tmp_mode_val, tmp_modes_list)
 			register_data[tmp_mode_val.second] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(tmp_mode_val.first), settings);
-		}
 	}
 	init();
 }
@@ -131,12 +118,6 @@ void MKPRMModuleDevice::set_mode(QString _mode)
     else
         throw MKPRM_Err("Неверный режим", 0);
 
-	QList<int> par_rez = Get_PAR_REZH();
-	process_frame_inf.setModeParams(_mode, ProcessFrameInfModeParams(par_rez[6], par_rez[7], par_rez[8], par_rez[1]));
-
-	QString err = process_frame_inf.setMode(_mode);
-	if(!err.isEmpty())
-		throw MKPRM_Err(err.toLocal8Bit(), 0);
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -349,13 +330,13 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 	bool need_recurse = false;
 	do
 	{
-		for(frame_start; frame_start < size - 1; frame_start += (bytes_in_str + 2))
+		for(frame_start; frame_start < int(size) - 1; frame_start += (bytes_in_str + 2))
 		{
 			if((data[frame_start] == 0xFF) && (data[frame_start + 1] == 0xFF))
 				break;
 		}
 
-		if(frame_start >= (size - 1))
+		if(unsigned int(frame_start) >= (size - 1))
 			return msg.push_back(QString("Не удалось найти начало кадра. %1")
 				.arg(receive_frames_count ? QString("Принято %1 кадров из %2").arg(receive_frames_count).arg(N) : ""));
 
@@ -397,10 +378,10 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 				++receive_frames_count;
 
 				/////////Добавление_в_массив3//////
-				QList<QList<BYTE> > n_frame;
+				QList<QByteArray> n_frame;
 				for(int j = 0; j < str_count; ++j)
 				{
-					QList<BYTE> n_str;
+					QByteArray n_str;
 					for(int k = 0; k < bytes_in_str; ++k)
 						n_str.push_back(data[frame_start++]);
 
@@ -426,22 +407,19 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 	while(need_recurse);
 }
 
-void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
+void MKPRMModuleDevice::checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
 {
 	if((par_rez_num != 12) && (par_rez_num != 13))
 		return;
 
 	unsigned short basic_val = (par_rez_num == 12) ? 2 : 0;
-	
-	int k = params_mode_map[mode][par_rez_num];
-	BYTE val = receive_frames[frame][str][k - 1];
 
 	if((val == 0x0F) || (val == 0xF0))
 	{
 		if(local_array.count() <= words)
 			local_array.push_back(0);
 
-		unsigned short tmp_val = local_array[words];
+		WORD tmp_val = local_array[words];
 		local_array[words] = (tmp_val << 2) + ((val == 0x0F) ? basic_val : ++basic_val);
 		cur_fill_bits += 2;
 
@@ -453,49 +431,18 @@ void MKPRMModuleDevice::checkForZeroBits(int frame, int str, int par_rez_num, in
 	}
 	else
 		if(val != 0)
-			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1 в кадре %2 в строке %3").arg(val).arg(frame).arg(str);
+			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1"/*в кадре %2 в строке %3"*/).arg(val)/*.arg(frame).arg(str)*/;
 }
 
 bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 {
-	QMap<QString, QList<int> > default_params_map;
-	default_params_map.insert("ПИ15", QList<int>()
-		<< 3136 << 2396 << 2	<< 3134 << 69	<< 2324	<< 2	<< 3135	<< 5  << 64
-		<< 1	<< 3135	<< 3	<< 2393	<< 1	<< 3135	<< 2394	<< 1	<< 71 << 128
-		<< 1	<< 3135	<< 4	<< 1	<< 0x40	<< 0x10);
-	default_params_map.insert("ВТФ", QList<int>()
-		<< 16	<< 592	<< 2	<< 4	<< 68	<< 565	<< 2	<< 14	<< 5  << 584 
-		<< 1	<< 15	<< 3	<< 589  << 1	<< 15	<< 590	<< 1	<< 71 << 128
-		<< 1	<< 1	<< 263	<< 32	<< 0x97 << 0xEA);
-	default_params_map.insert("ПИ8", QList<int>()
-		<< 6	<< 636  << 2	<< 4	<< 68	<< 565  << 2	<< 4	<< 4  << 64 
-		<< 1	<< 5	<< 3	<< 633	<< 1	<< 5	<< 634	<< 1	<< 71 << 128 
-		<< 1	<< 1	<< 263	<< 32	<< 0x1A << 0xAD);
-	default_params_map.insert("ПИ8_БРТК", default_params_map["ПИ8"]);
 	bool settings_file_exists = QFile::exists(fileName);
 	QSettings settings(fileName, QSettings::IniFormat);
 	if(!settings_file_exists)
-		params_mode_map = default_params_map;
+		params_mode_map = fp.getParams();
 	
-	QMap<QString, QString> name_map;
-	name_map.insert("ПИ15", "PI15");
-	name_map.insert("ПИ8", "PI8");
-	name_map.insert("ПИ8_БРТК", "PI8_BRTK");
-	name_map.insert("ВТФ", "VTF");
+	QMap<QString, QString> name_map = fp.getSettingsModeNamesMap();
 
-	for(QMap<QString, QList<int> >::const_iterator itr(default_params_map.begin()), end(default_params_map.end()); itr != end; ++itr)
-	{
-		settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(name_map.value(itr.key())));
-		QList<int> tmp_list = itr.value();
-		if(settings.childKeys().count() < 26)
-		{
-			for (int i = 0; i < tmp_list.size(); ++i) 
-				 if(!settings.contains(QString::number(i)))
-					settings.setValue(QString::number(i), tmp_list[i]);
-		}
-		settings.endGroup();
-	}
-	
     MKPRMModuleDevice::MAP_KPRM_PARAMS  default_register_data;
     //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
     default_register_data["ПИ15"] =     ParamStruct(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x00FC, 480, 3, 3);
@@ -530,28 +477,4 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 		settings.endGroup();
 	}
 	return settings_file_exists;
-}
-
-QStringList MKPRMModuleDevice::extractAndSaveCBKInf(vectx3 receive_frames)
-{
-	QStringList msg;
-	QVector<QVector<WORD> > tmp_frames;
-	process_frame_inf.clearSortArray();
-	foreach(auto frame_data, receive_frames)
-	{
-		QVector<WORD> tmp_frame_data;
-		for(auto str_itr(frame_data.begin()), str_end(frame_data.end()); str_itr != str_end; ++str_itr)
-			for(QList<BYTE>::iterator b_itr(str_itr->begin()), b_end(str_itr->end()); b_itr != b_end; ++b_itr)
-			{
-				WORD first_word = *b_itr;
-				tmp_frame_data << ((first_word << 8) | *(++b_itr));
-			}
-		tmp_frames.push_back(tmp_frame_data);
-	}
-
-	QVector<QVector<WORD> > cbk_inf = process_frame_inf.getINFCBK(tmp_frames, mode, msg); 
-	if(msg.isEmpty())
-		process_frame_inf.saveCBKData(process_frame_inf.sortCBKInfToArrays(cbk_inf));
-
-	return msg;
 }

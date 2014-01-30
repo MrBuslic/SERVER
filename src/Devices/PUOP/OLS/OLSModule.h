@@ -250,6 +250,8 @@ public:
 	static bool sent;
 	///Признак успешного окончания приема данных
 	static bool received;
+	///Признак окончания выдачи кадра
+	static bool frame_end;
 private:
 	///Ожидание готовности устройства ОЛС к выдаче или приему данных
 	void wait_ready();

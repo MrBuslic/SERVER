@@ -5,6 +5,24 @@
 #include <iterator>
 #include <qdir.h>
 
+void FrameReceiver::clearOldFrames()
+{
+	QString tmp_str = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(in_path);
+	QDir dir(tmp_str);
+	if(!dir.exists())
+		dir.mkpath(tmp_str);
+	else
+	{
+		QFileInfoList list = dir.entryInfoList(QStringList() << "*.bin", QDir::NoDotAndDotDot | QDir::Files, QDir::DirsFirst);
+		foreach(QFileInfo fi, list)
+			dir.remove(fi.fileName());
+	}
+}
+
+void FrameReceiver::setInternalPath(QString internalPath)
+{
+	in_path = QString("frames\\%1").arg(internalPath);
+}
 
 KPIKController::KPIKController() 
 	: frame_max_wait_time(4000), frame_name("frame")

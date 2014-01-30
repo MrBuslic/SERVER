@@ -216,7 +216,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(QString message)
+	void toProtocol(const QString& message)
 	{
 		emit toProtocols(message);
 	}
@@ -227,7 +227,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(QString message)
+	void toLog(const QString& message)
 	{
 		emit toLogs(message);
 	}

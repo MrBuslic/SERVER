@@ -333,7 +333,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toProtocol(QString message)
+	void toProtocol(const QString& message)
 	{
 		signalObj->toProtocol(time_stamp()+message);
 	}
@@ -344,7 +344,7 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(QString message)
+	void toLog(const QString& message)
 	{
 		signalObj->toLog(time_stamp()+message);
 	}
@@ -406,6 +406,7 @@ public slots:
 	int KONTROL_STYKOVKI_MCA();
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
+	int KONTROL_STYKOVKI_MCA();
 	int KONTROL_BS_RX120();
 	int NACHAT_KONTROL_PODRYVA(double NAPR_NIZH, double NAPR_VERX);
 	int KONTROL_PODRYVA(QString IMYA_GRUPPY, QString REZHIM);
@@ -567,6 +568,7 @@ private:
 	QVariantList startCurrents;
 	//QSettings m_config;
 	boost::shared_ptr<commonLib::MonAppl> mon;
+	QStringList startupErrors;
 
 };
 

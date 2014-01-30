@@ -105,7 +105,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		sinf.CnrlRepMKO = KD;
 		sinf.NumVxSync = NS;
 		sinf.IsRT = PKOI;
-
+	
 		res = vx_sync(sinf);
 
 		Counter counter;

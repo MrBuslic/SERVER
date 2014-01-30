@@ -7,7 +7,6 @@
 #include <QAxFactory>
 #include <qthread.h>
 #include <qtimer.h>
-#include "KPIKController.h"
 #pragma pack(push, 1)
 #include "MCAPUOP.h"
 #pragma pack(pop)
@@ -42,7 +41,8 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
-		 FreeLibrary(MCA_LIB);
+		std::system("taskkill /f /im frame_receiver");
+		FreeLibrary(MCA_LIB);
 	}
 	HANDLE EndSyncEvent;
 	HANDLE EndKpiEvent;
@@ -101,10 +101,7 @@ private:
 	bool npk_izol_armed;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
-	KPIKController kpik_controller;
 public slots:
-	void startReceiveFrames(int need_frames, QString mode, QString path);
-	void stopReceiveFrames(int& res);
 	void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)

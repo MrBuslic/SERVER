@@ -19,43 +19,77 @@ class OMNIBUS_INTERFACE;
 *	\struct OMNI_msg
 *	\brief Структура сообщений МКО
 */
-struct OMNI_msg
+class OMNI_msg
 {
-	///Конструктор структры OMNI_msg
-	OMNI_msg(int _cwd): chan(0), receive(false), swd(0xFF) 
+public:
+	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	{
-		setCWD(_cwd);
+		Parse1553(pRec1553, pRecMore);
 	}
 
-	OMNI_msg(): chan(0), receive(false), swd(0xFF) 
-	{
-		setCWD(0);
-	}
+	typedef unsigned long BITFIELD;
 
-	void setCWD(int _cwd)
-	{
-		cwd = _cwd;
-		BTI1553_ValUnpackCWD(_cwd, &addr, NULL, &saddr, NULL);
-	}
-
-	///Номер канала
+	/// Номер канала
 	int chan;
-	///Признак приема/передачи
-	bool receive;
-	///Командное слово
+	/// Ответное слово
+	int swd, swd2;
+	/// Командное слово
 	unsigned short cwd;
-	///Ответное слово
-	int swd;
+	/// Признак приема/передачи
+	bool receive;
+	/// Признак того, что обмен формата Ф4
+	bool isF4;
+	
+	/// Признак отсутствия ответа 
+	BITFIELD noReply:1;
+
+	/// ошибка в сообщении
+	BITFIELD abMsgError:1;
+	/// запрос на обслуживание
+	BITFIELD abServiceRequest:1;
+	/// признак широковещания
+	BITFIELD abBroadcast:1;
+	/// абонент занят
+	BITFIELD abBusy:1;
+	/// неисправность абонента
+	BITFIELD abFailure:1;
+	/// принято управление интерфейсом
+	BITFIELD abBusControl:1;
+	/// неисправность ОУ
+	BITFIELD abOuFailure:1;
+
+	BITFIELD haveError:1;
+	/// ошибка протокола
+	BITFIELD errProtocol:1;
+	/// ошибка синхронизации
+	BITFIELD errSync:1;
+	/// ошибка в числе слов
+	BITFIELD errDatacount:1;
+	/// ошибка манчестера
+	BITFIELD errManchester:1;
+	/// ошибка контроля четности
+	BITFIELD errParity:1;
+	/// ошибка в словах
+	BITFIELD errWord:1;
+	/// все попытки провалились
+	BITFIELD errRetry:1;
+	/// системная ошибка
+	BITFIELD errSystem:1;
+
+	/// Код команды в формате Ф4 (он же число СД)
+	int F4code;
 	/// Адрес
 	int addr;
 	/// Подадрес
 	int saddr;
-	///Текстовая интерпритация
+	///Текстовая интерпретация
 	std::string msg;
 	///Метка времени
 	std::string time_stamp;
 	///Слова данных
 	QVariantList words;
+private:
+	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 };
 
 /**

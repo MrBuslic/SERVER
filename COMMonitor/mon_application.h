@@ -50,6 +50,7 @@ signals:
 	 *	\param message - текст сообщения
 	 */
 	void toLogList(QVariantList message_list);
+	void toProtocolList(QVariantList message_list);
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
@@ -113,6 +114,7 @@ public slots:
 	void clear_awaited_ks(int KS);
 	void set_spobu_timer_active(bool flag);
 
+	void resetOnboardTimeTracker();
 	bool startCyclogram(const QString& fname, const QVariantList& stepsToRun);
 	bool stopCyclogram();
 	bool isRunningCyclogram();

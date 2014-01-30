@@ -15,6 +15,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 		
 		connect(&mko_monitor, SIGNAL(toLogList(QVariantList)),
 			this, SIGNAL(toLogList(QVariantList)));
+		connect(&mko_monitor, SIGNAL(toProtocolList(QVariantList)),
+			this, SIGNAL(toProtocolList(QVariantList)));
 		connect(&mko_monitor, SIGNAL(NPKError(int, QString)),
 			this, SIGNAL(NPKError(int, QString)));
 		connect(&mko_monitor, SIGNAL(TpoDataError(QString)),
@@ -42,14 +44,16 @@ MonAppl::~MonAppl()
 	SMko_Monitor::Instance().remove_client();
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),
 		this, SIGNAL(toLogList(QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(toProtocolList(QVariantList)),
+		this, SIGNAL(toProtocolList(QVariantList)));
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(NPKError(int, QString)),
 		this, SIGNAL(NPKError(int, QString)));
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(TpoDataError(QString)),
 		this, SIGNAL(TpoDataError(QString)));	
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(checkAliveSignal()),
 		this, SLOT(checkAlive()));
-	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, QVariantList)),
-		this, SIGNAL(KSFound(int, QVariantList)));
+	disconnect(&SMko_Monitor::Instance(), SIGNAL(KSFound(int, int, QVariantList)),
+		this, SIGNAL(KSFound(int, int, QVariantList)));
 
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(OnboardTimeTick(int, QDateTime)),
 		this, SIGNAL(OnboardTimeTick(int, QDateTime)));
@@ -108,16 +112,13 @@ int MonAppl::retrieve( int& cwd )
 	}
 	mko_monitor.msg_mutex.unlock();
 	//mko_monitor.setRetrievedFlag(true);
-	cwd =  mko_monitor.getAwaitedMsg().cwd;
-	return mko_monitor.getAwaitedMsg().swd;
+	cwd =  mko_monitor.awaited_cwd;
+	return mko_monitor.awaited_swd;
 }
 
 void MonAppl::set_awaited_msg( int chan )
 {
-	OMNI_msg& tmp_msg = mko_monitor.awaited_msg;
-	tmp_msg.chan = chan;
-	tmp_msg.cwd = 0;
-	tmp_msg.swd = 0xFF;
+	mko_monitor.awaited_chan = chan;
 	mko_monitor.setRetrievedFlag(false);
 }
 
@@ -350,3 +351,7 @@ bool MonAppl::getCyclogramResult( QVariantList& messages )
 	}
 }
 
+void MonAppl::resetOnboardTimeTracker()
+{
+	mko_monitor.resetOnboardTimeTracker();
+}
