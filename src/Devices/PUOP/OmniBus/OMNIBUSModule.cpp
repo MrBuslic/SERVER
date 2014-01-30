@@ -295,6 +295,10 @@ void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 template<typename F>
 void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 {
+	if (!test_trans)
+		SSignalClass::Instance().toLog("Контроль ОС отключен сервером");
+	if (!under_control)
+		SSignalClass::Instance().toLog("Контроль ОС отключен оператором");
 	if(test_trans && under_control)
 	{
 		tmp_cwd = -1;

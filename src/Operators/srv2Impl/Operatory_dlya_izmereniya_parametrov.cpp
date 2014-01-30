@@ -222,6 +222,24 @@ int MApplication::check_arr(QList<int> arr)
 }
 
 
+int MApplication::KONTROL_STYKOVKI_MCA_impl()
+{
+	int res = SUCCESS;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 15);
+	(*vvk_handler)->switch_chan_on(EI, 63);
+	double tmp = (*is4_handler)->get_value();
+	if ((tmp <0)||(tmp > 500))
+		res = LOGIC_ERROR;
+	(*vvk_handler)->switch_chan_off(SUM, 15);
+	(*vvk_handler)->switch_chan_off(EI, 63);
+	return res;
+}
+
+
 int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 {
 	//был бы физический смысл - сделал бы enum. а так....
@@ -465,6 +483,11 @@ int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
 		for (QStringList::iterator list_itr = tmp_list.begin(); list_itr!=tmp_list.end(); ++list_itr)
 			toProtocol(*list_itr);
 	}
+	else
+		if (REZHIM == "замыкание")
+			toProtocol(QString("При выдаче импульса подрыва %1 замыканий на шины питания НЕТ").arg(IMYA_GRUPPY));
+		else
+			toProtocol(QString("При выдаче импульса подрыва %1 длительность соответствует норме. Выходной ток БКИС в диапазоне от 1,5 до 2,5А НОРМА").arg(IMYA_GRUPPY));
 
 	return res ? SUCCESS : LOGIC_ERROR;
 }
@@ -506,10 +529,12 @@ int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1)
 
 }
 
-
-int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::KONTROL_PIROPATRONOV_4P_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
+	bool zam_res = true;
+	bool med_res = true;
+	bool pp_res = true;
 	QList <int> tmp_list;
 	for (QVariantList::iterator pp_iter = PP1.begin(); pp_iter != PP1.end(); ++pp_iter)
 	{
@@ -536,12 +561,15 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		if ((tmp > 0)&&( tmp <= SIZ*1000))
 		{
 			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2 Ом)").arg(tmp_list.at(i)).arg(tmp));
-			res = false;
+			zam_res = false;
 		}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 	}
 	(*is4_handler)->stop_process();
 	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
+
+	if (zam_res)
+		toProtocol("Замыкания нитей пиропатронов на корпус НЕТ");
 
 	Sleep(100);
 
@@ -556,20 +584,149 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		(*vvk_handler)->switch_chan_on(EI, tmp_list_med.at(i));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list_med.at(i+1));
 		double tmp = (*is4_handler)->get_value();
-		SPP_VYX << tmp;
+		//SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SPPRAZ*1000))
 		{
 			toProtocol(QString("Сопротивление разобщеных линий меньше нормы (канал %1  канал %2 %3 Ом)").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
-			res = false;
+			med_res = false;
 		}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list_med.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list_med.at(i+1));
 	}
 	(*is4_handler)->stop_process();
 
+	if (med_res)
+		toProtocol("Замыкания нитей пиропатронов между собой НЕТ");
 
+	(*is4_handler)->prepare_for_r();
+	(*vvk_handler)->config_r();
+
+	for (int i =0; i<tmp_list.count(); i+=4)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		double tmp1 = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp1));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp1));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
+
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i+2));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+3));
+		double tmp2 = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp2));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i+2)).arg(tmp_list.at(i+3)).arg(tmp2));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i+2));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+3));
+
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+2));
+		double tmp3 = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp3));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+2)).arg(tmp3));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+2));
+
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i+1));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+3));
+		double tmp4 = (*is4_handler)->get_value();
+		SErrorLog::Instance().writeln(QString::number(tmp4));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i+1)).arg(tmp_list.at(i+3)).arg(tmp4));
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i+1));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+3));
+
+		double tmp = (tmp1+tmp2-tmp3-tmp4)/2;
+
+		SPP_VYX << tmp << tmp;
+		if ((tmp < 0) || (tmp > 10000))
+		{
+			toProtocol(QString("%1: Нить ПП оборвана (канал %2)").arg(PP1.at(i/2).toString()).arg(tmp_list.at(i)));
+			pp_res = false;
+		}
+		else if ((tmp > SPP_VERX) || (tmp < SPP_NIZH))
+			{
+				toProtocol(QString("%1: Сопротивление ПП не в пределах нормы (канал %2 %3 Ом)").arg(PP1.at(i/2).toString()).arg(tmp_list.at(i)).arg(tmp));
+				pp_res = false;
+			}
+	}
+	(*is4_handler)->stop_process();
+
+	return (zam_res&&med_res&&pp_res) ? SUCCESS : LOGIC_ERROR;
+}
+
+
+int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+{
+	bool res = true;
+	bool zam_res = true;
+	bool med_res = true;
+	bool pp_res = true;
+	QList <int> tmp_list;
+	for (QVariantList::iterator pp_iter = PP1.begin(); pp_iter != PP1.end(); ++pp_iter)
+	{
+		PYRO_MAP::iterator itr = pp_chans.find((*pp_iter).toString());
+		if (itr == pp_chans.end())
+			LOG_AND_RETURN(QString("Пиропатрона %1 не существует").arg((*pp_iter).toString()), ARGUMENT_ERROR);
+		tmp_list << pp_chans[(*pp_iter).toString()];
+	}
+	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
+	VVKModule& vvk_handler = getModuleReference<VVKModule>();
+	IS4Module& is4_handler = getModuleReference<IS4Module>();
+	SIZ_VYX.clear();
+	SPP_VYX.clear();
+	(*is4_handler)->prepare_for_r(8/*100 МОм*/);
+	(*vvk_handler)->config_r();
+	(*vvk_handler)->switch_chan_on(SUM, 110/*корпус БКУПИ*/);
+	for (int i =0; i<tmp_list.count(); i+=2)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		double tmp = (*is4_handler)->get_value();
+		SIZ_VYX << tmp;
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 канал 110 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SIZ*1000))
+		{
+			toProtocol(QString("Сопротивление изоляции меньше нормы (канал %1 %2 Ом)").arg(tmp_list.at(i)).arg(tmp));
+			zam_res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
+	}
+	(*is4_handler)->stop_process();
+	(*vvk_handler)->switch_chan_off(SUM, 110/*корпус БКУПИ*/);
+
+	if (zam_res)
+		toProtocol("Замыкания нитей пиропатронов на корпус НЕТ");
+
+	Sleep(100);
+
+	QList<int> tmp_list_med = make_rek_mid_pyro(0, tmp_list);
+
+	
+	(*is4_handler)->prepare_for_r(3, 2);
+	(*vvk_handler)->config_r();
+
+	for (int i =0; i<tmp_list_med.count(); i+=2)
+	{
+		(*vvk_handler)->switch_chan_on(EI, tmp_list_med.at(i));
+		(*vvk_handler)->switch_chan_on(SUM, tmp_list_med.at(i+1));
+		double tmp = (*is4_handler)->get_value();
+		//SPP_VYX << tmp;
+		SErrorLog::Instance().writeln(QString::number(tmp));
+		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
+		if ((tmp > 0)&&( tmp <= SPPRAZ*1000))
+		{
+			toProtocol(QString("Сопротивление разобщеных линий меньше нормы (канал %1  канал %2 %3 Ом)").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
+			med_res = false;
+		}
+		(*vvk_handler)->switch_chan_off(EI, tmp_list_med.at(i));
+		(*vvk_handler)->switch_chan_off(SUM, tmp_list_med.at(i+1));
+	}
+	(*is4_handler)->stop_process();
+
+	if (med_res)
+		toProtocol("Замыкания нитей пиропатронов между собой НЕТ");
 
 	(*is4_handler)->prepare_for_r();
 	(*vvk_handler)->config_r();
@@ -585,18 +742,18 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		if ((tmp < 0) || (tmp > 10000))
 		{
 			toProtocol(QString("%1: Нить ПП оборвана (канал %2)").arg(PP1.at(i/2).toString()).arg(tmp_list.at(i)));
-			res = false;
+			pp_res = false;
 		}
 		else if ((tmp > SPP_VERX) || (tmp < SPP_NIZH))
 			{
 				toProtocol(QString("%1: Сопротивление ПП не в пределах нормы (канал %2 %3 Ом)").arg(PP1.at(i/2).toString()).arg(tmp_list.at(i)).arg(tmp));
-				res = false;
+				pp_res = false;
 			}
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
 	}
 	(*is4_handler)->stop_process();
-	return res ? SUCCESS : LOGIC_ERROR;
+	return (zam_res&&med_res&&pp_res) ? SUCCESS : LOGIC_ERROR;
 }
 
 

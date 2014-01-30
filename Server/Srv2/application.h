@@ -1,4 +1,4 @@
-﻿#ifndef APPLICATION_H
+#ifndef APPLICATION_H
 #define APPLICATION_H
 
 #pragma warning (push, 0)
@@ -403,12 +403,14 @@ public slots:
 	int KONTROL_AI_LINIYA(QString LINIYA, QVariantList NOMER1);
 	int kontrol_ai_local(QVariantList NOMER1, int line = 3/*ОР*/);
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
+	int KONTROL_STYKOVKI_MCA();
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);
 	int KONTROL_STYKOVKI_PUOP(QVariantList ETALON1);
 	int KONTROL_BS_RX120();
 	int NACHAT_KONTROL_PODRYVA(double NAPR_NIZH, double NAPR_VERX);
 	int KONTROL_PODRYVA(QString IMYA_GRUPPY, QString REZHIM);
 	int KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
 	int KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX);
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);

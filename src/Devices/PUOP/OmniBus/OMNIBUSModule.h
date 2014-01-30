@@ -70,11 +70,11 @@ public:
 	public:
 		RemoveMKOControl(OMNIBUSModule& omni) : _omni(omni)
 		{
-			_omni.under_control = false;
+			_omni.stop_command_control();
 		}
 		~RemoveMKOControl()
 		{
-			_omni.under_control = true;
+			_omni.start_command_control();
 		}
 	private:
 		OMNIBUSModule& _omni;
@@ -181,11 +181,15 @@ public:
 	{
 		++restr_counter;
 		under_control = false;
+		SSignalClass::Instance().toLog("Контроль ОС отключен");
 	}
 	void start_command_control()
 	{
 		if(--restr_counter <= 0)
+		{
 			under_control = true;
+			SSignalClass::Instance().toLog("Контроль ОС подключен");
+		}
 
 		if(restr_counter < 0)
 			restr_counter = 0;

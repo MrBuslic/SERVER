@@ -25,7 +25,7 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice(), 
-			frame_group	 (FRAME_T_1,	    FRAME_D_2,		FRAME_SIZE,		true)
+			frame_group	 (FRAME_D_1,	    FRAME_D_2,		FRAME_SIZE,		true)
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
 	t_width = (125*1e-6)/d_width;

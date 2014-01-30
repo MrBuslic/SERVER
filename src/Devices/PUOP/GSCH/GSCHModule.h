@@ -12,10 +12,10 @@ enum OLS1_CHANNELS
 	UPI_CHAN_3 = 4,
 	UPI_CHAN_4 = 5,
 
-	T_CHAN_1 = 33,
-	T_CHAN_2 = 34,
-	OSC_CHAN_1 = 35,
-	OSC_CHAN_2 = 36
+	T_CHAN_1 = 32,
+	T_CHAN_2 = 33,
+	OSC_CHAN_1 = 34,
+	OSC_CHAN_2 = 35
 };
 #define TICK_COUNT 2500608
 /**

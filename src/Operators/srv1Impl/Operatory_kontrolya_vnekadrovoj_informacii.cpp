@@ -204,9 +204,10 @@ int MApplication::CHTENIE_OK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER
 	{
 		frm.FormResultVector(&IMYA_MASSIVA);
 	}
-	catch(const AB_BUSY&)
+	catch(const AB_BUSY& err)
 	{
 		res = 99;
+		toProtocol(err.what());
 	}
 
 	return res;

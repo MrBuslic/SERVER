@@ -196,7 +196,7 @@ private:
 	static const int max_buf_size = 256;
 	///Число слов в посылке
 	static const int word_count = 16;
-	static const int pyro_ads_start_group = 14;
+	static const int pyro_ads_start_group = 12;
 	static const int pyro_ads_start_chan = pyro_ads_start_group*8;
 	///Сумированные данные
 	ADS_SHORT_FRAME ads_data;

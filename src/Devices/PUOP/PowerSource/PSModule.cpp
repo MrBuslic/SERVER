@@ -17,6 +17,7 @@ PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDe
 
 void PSModuleDevice::init()
 {
+	SErrorLog::Instance().writeln(QString("%1:%2").arg(addr).arg(port));
 	ps_socket.connectToHost(addr,port);
 	if (!ps_socket.waitForConnected(5000))
 		throw PS_Err(QString("источник питания: ошибка соединения %1").arg(ps_socket.error()).toUtf8(), ps_socket.error());
@@ -117,7 +118,7 @@ void PSModule::RenewDevices()
 {
 	try
 	{
-		SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
+		SettingsManager config("Cometa", "СПО МКПА МЦА");
 
 		ps_addr = config.GetString("ps_addr", "192.168.0.205");
 		ps_port = config.GetInt("ps_port", 10001);
