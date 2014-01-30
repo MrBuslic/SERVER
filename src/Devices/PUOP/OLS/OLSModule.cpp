@@ -437,6 +437,7 @@ void OLSModuleDevice::frame_init(float _freq)
 	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
 
+	form_sost tmp_sost;
 	tmp_sost.mask[0] = 0xFFFFFFFF;
 	tmp_sost.mask[1] = 0xFFFFFFFF;
 	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения

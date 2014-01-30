@@ -1,0 +1,79 @@
+#pragma warning (push, 0)
+#include "MKIModule.h"
+#pragma warning (pop)
+
+MKIModule::MKIModule()
+{
+	AddDevice<MKIModuleDevice>(getNamePrefix().toStdString().c_str(), "0");
+}
+
+bool MKIModule::selfTest(const QString& device)
+{
+	return true;
+}
+HWModule& MKIModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
+{
+	switchDevice(dep_name);
+	(**this)->set_Adr(dev_name, _dev);
+	(**this)->init();
+	return *this;
+}
+
+MKIModuleDevice::MKIModuleDevice(ViRsrc _addr): HWDevice()
+{
+	fpm = FrameParams().getParams();
+}
+
+void MKIModuleDevice::startMKIListen()
+{
+	ftr.startListen();
+}
+void MKIModuleDevice::startMKIReceiveFrames(const int& N, const QString& dirName)
+{
+	ftr.setFramesDir(dirName);
+	ftr.setReceiveFramesFlag(true);
+	ftr.setMaxReceiveFrames(N);
+}
+void MKIModuleDevice::stopMKIreceiveFrames()
+{
+	ftr.setReceiveFramesFlag(false);
+}
+const QList<FrameInf>& MKIModuleDevice::getMKIReceiveFrames()
+{
+	return ftr.getReceiveData();
+}
+void MKIModuleDevice::stopMKI()
+{
+	ftr.stopListen();
+	fts.disconnectFromMKI();
+}
+const ProcessFrameInf& MKIModuleDevice::getCBKInfDescriptor()
+{
+	return ftr.getCBKInfDescriptor();
+}
+QStringList MKIModuleDevice::getFrameFileNames()
+{
+	return QDir(ftr.getFramesPath()).entryList(QDir::Files | QDir::NoDotAndDotDot);
+}
+FrameTcpReceiver& MKIModuleDevice::getFrameReceiver()
+{
+	return ftr;
+}
+FrameTcpSender& MKIModuleDevice::getFrameSender()
+{
+	return fts;
+}
+void MKIModuleDevice::setMode(const QString& mode)
+{
+	frame_mode = fpm.contains(mode) ? mode : "ПИ8";
+	ftr.setModeParams(frame_mode, fpm.value(frame_mode));
+}
+int MKIModuleDevice::getReceiveFramesCount()
+{
+	return ftr.getReceiveData().count();
+}
+
+QList<int> MKIModuleDevice::Get_PAR_REZH()
+{
+	return fpm.value(frame_mode);
+};
