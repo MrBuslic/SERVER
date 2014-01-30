@@ -27,7 +27,7 @@ ADD_KPA_COMPONENTS(PUOP Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH OLS Z
 
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
-fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx__impl.cpp)
+fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
 #Эти пока не реализованы
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)

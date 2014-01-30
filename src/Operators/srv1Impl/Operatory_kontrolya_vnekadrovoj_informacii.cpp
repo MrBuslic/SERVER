@@ -2147,6 +2147,11 @@ int MApplication::REZHIM_ZAPROS6_impl(int N)
 	return NOT_IMPLEMENTED;
 }
 
+int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
+{
+	return NOT_IMPLEMENTED;
+}
+
 int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();

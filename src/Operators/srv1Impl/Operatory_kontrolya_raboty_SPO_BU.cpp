@@ -190,8 +190,9 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	std::map<std::string, QPair<int, float> > desc_word_num_map;
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	QString cur_mode = mki_dev->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 	
@@ -204,7 +205,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	if(cur_mode == "ПИ15")
 	{
-		ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+		ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
 		ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 			
 		int int_bv = decode_bv(BV);
@@ -290,8 +291,8 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
 		throw std::logic_error("Неверное имя массива");
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	QString cur_mode = mki_dev->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
@@ -307,7 +308,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVa
 		et_map.insert(nom, znach);
 	}
 	
-	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+	ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
@@ -342,12 +343,12 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
 		throw std::logic_error("Неверное имя массива");
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	QString cur_mode = mki_dev->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	ProcessFrameInf pfi = mkprm_dev->getCBKInfDescriptor();
+	ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);

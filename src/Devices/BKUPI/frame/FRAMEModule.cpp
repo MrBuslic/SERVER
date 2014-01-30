@@ -70,9 +70,9 @@ void FRAMEModule::set_schbi(QVariantList SCHBI)
 		std::bitset<16> schbi_set(SCHBI[ii].toInt());
 		for (int i = 0; i < 16; i++)
 			if (schbi_set.test(15-i))
-				schbi_arr[i] = 0xF0;
+				schbi_arr[ii*16+i] = 0xF0;
 			else
-				schbi_arr[i] = 0x0F;
+				schbi_arr[ii*16+i] = 0x0F;
 	}
 	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 128);
 	add_psp();
@@ -123,6 +123,7 @@ void FRAMEModule::add_psp()
 		for (int j = 0; j < FRAMEModuleDevice::STRING_SIZE; j++)
 		{
 			out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] = (frame[i*FRAMEModuleDevice::STRING_SIZE+j] ^ psp[j]);
+			//out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] = frame[i*FRAMEModuleDevice::STRING_SIZE+j];
 			frame_stream << out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] << ";";
 		}
 		frame_stream << "\n";

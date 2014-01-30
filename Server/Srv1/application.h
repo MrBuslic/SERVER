@@ -75,6 +75,7 @@ enum ERROR_CODES
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 #include "FRAMEModule.h"
+#include "MKIModule.h"
 
 #include "tpo_imit.h"
 #include "bu_imit.h"
@@ -277,6 +278,7 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
+	enum FrameSource {MKI = 0, MKPRM = 1};
 private:
 	struct styk_str
 	{
@@ -585,6 +587,7 @@ public slots:
 	int NOMER_OK(QVariantList IMYA1, QVariantList& NOMER);
 	int IMYA_OK(QVariantList NOMER1, QVariantList& IMYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
+	int USTANOVIT_OK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1);
 	int CHTENIE_OK_MKO(QString BV, QVariantList& IMYA_MASSIVA, QVariantList NOMER1);
 
@@ -666,6 +669,7 @@ public slots:
 	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
 	
 
+	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);
 	int USTANOVIT_ISKAZHENIE_KPI(int NR);
@@ -680,7 +684,7 @@ public slots:
 	int USTANOVIT_PK2(int K);
 	int PEREDAT_PK1();
 	int PEREDAT_PK2();
-	int KONTROL_KPI1(int KPI, int SI);
+	int KONTROL_KPI1(QString VID, int KPI, int KOD_DONESENIA);
 	int KONTROL_KPI2(QString VS, int SLOVO);
 	int KONTROL_NET_SCHZK(QString PR, QString SOB);
 	int KONTROL_NET_KPI(QString KPI, QString SOB);
@@ -1031,7 +1035,7 @@ private:
 	{
 		return time(nullptr);
 	};
-
+	FrameSource frame_source;
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;
 	QVariantList imit_inf_schbk;

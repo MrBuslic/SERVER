@@ -59,6 +59,7 @@ private:
 	__int64 CounterStop;
 	__int64 Freq_In_mSec;
 };
+
 class FrameTcpBasic : public QObject
 {
 	Q_OBJECT
@@ -193,6 +194,8 @@ public:
 	{
 		cur_mode = mode;
 		pfi.setModeParams(mode, mode_params);
+		bytes_in_str = mode_params[1];
+		psp_size = mode_params.last();
 	}
 	const ProcessFrameInf& getCBKInfDescriptor()
 	{
@@ -209,12 +212,19 @@ public:
 	void setReceiveFramesFlag(bool receiveFlag)
 	{
 		need_receive_frames = receiveFlag;
+		if(receiveFlag)
+		{
+			frame_num = 0;
+			pfi.clearData();
+		}
 	}
 	void setMaxReceiveFrames(const int& N)
 	{
 		max_frames_need_receive = N;
 	}
 private:
+	int psp_size;
+	int psp_bytes_in_str;
 	QTcpServer listenServer;
 	QTcpSocket* socket;
 	bool working;
@@ -222,17 +232,16 @@ private:
 	int bytes_in_str;
 	int frame_num;
 	QByteArray receive_inf;
-	QList<QByteArray> receive_frames;
 	ProcessFrameInf pfi;
 	//Отладочные
 	QString frames_path;
-	QString headers_path;
 	bool need_receive_frames;
 	int max_frames_need_receive;
 private:
 	bool saveFrame(QByteArray& receive_inf);
 	bool processingMSG(QByteArray& receive_inf);
 	const int port;
+	bool checkHatAndRemove(QByteArray& receive_inf);
 	bool checkErrCode(int code);
 	void checkFrameAndRemoveSpecInf(QByteArray& frame_data);
 	void readData();
@@ -255,7 +264,7 @@ private:
 	T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
 	{
 		int count = bytes_count ? bytes_count : sizeof(T);
-		if(start_ind + count < ba.size())
+		if(start_ind + count > ba.size())
 			return -1;
 	
 		T data = 0;

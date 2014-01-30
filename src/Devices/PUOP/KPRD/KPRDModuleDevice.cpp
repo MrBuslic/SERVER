@@ -48,6 +48,15 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	kpi_kpi_code["КПИ2_ДО_КПИ1"] = KPI2_B_KPI1;
 	kpi_kpi_code["НКР"] = NKR_K;
 
+	kpi_type_code["КПИ1_У"] = KPI1_U;
+	kpi_type_code["КПИ1_В"] = KPI1_W;
+	kpi_type_code["КПИ1_П"] = KPI1_P;
+	kpi_type_code["РКН1"] = RKN1;
+	kpi_type_code["РКН2"] = RKN2;
+	kpi_type_code["КПИ2_ИС"] = KPI2_IS;
+	kpi_type_code["КПИ2_КС"] = KPI2_KS;
+
+
 	kpi_din_group.set_mask(Chan_group::form_mask(KPI_P, KPI_R) | Chan_group::form_mask(ATTEN_1_1, ATTEN_2_32));
 	kpi_group.set_channels(KPI_P);
 	kpi.pause_cycles = 0;
@@ -281,6 +290,14 @@ void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
 	kpi.nvs++;
 }
 
+void KPRDModuleDevice::vch_sync_new(QString com_chan_mnem)
+{
+	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
+	CreateSync_new(kpi.schzk, kpi.pr, kpi.nkp, kpi.nkl, kpi.nvs, kpi.sync);
+	vch_message(kpi.sync);
+	kpi.nvs++;
+}
+
 void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
 {
 	int res = 0;
@@ -380,6 +397,57 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	set_channels(kpi_din_group);
 	kpi_group.set_channels(KPI_P);
 }
+
+///////////////////////////////////////////////////////////////
+
+void KPRDModuleDevice::vch_kpi1_new(unsigned int _word, QString vid)
+{
+	QMap<QString, int>::iterator itr = kpi_type_code.find(vid);
+	if (itr == kpi_type_code.end())
+		throw std::exception("Неизвестный тип КПИ1");
+	CreateZKPI_new((BYTE*)&_word, *itr, kpi.nk, kpi.sync);
+	kpi.nk++;
+	vch_message(kpi.sync);
+}
+void KPRDModuleDevice::vch_kpi2_new(unsigned int _word, int mkpi2, bool _si)
+{
+	int code = KPI2_IS;
+	if (mkpi2==1)
+		code = KPI2_KS;
+	CreateZKPI_new((BYTE*)&_word, code, kpi.nk, kpi.sync);
+	kpi.nk++;
+	vch_message(kpi.sync);
+}
+
+void KPRDModuleDevice::vch_rkn_new(unsigned int _word, int rkn_type)
+{
+	int code = RKN1;
+	if (rkn_type==1)
+		code = RKN2;
+	CreateZKPI_new((BYTE*)&_word, code, kpi.nk, kpi.sync);
+	kpi.nk++;
+	vch_message(kpi.sync);
+}
+
+void KPRDModuleDevice::vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2)
+{
+	if (_incr && (cur_kprd_power > (110-25)))
+		throw std::exception("Недостаточный запас до границы диапазона");
+
+	if ((!_incr) && (cur_kprd_power < 25))
+		throw std::exception("Недостаточный запас до границы диапазона");
+	int code = KPI2_IS;
+	if (mkpi2==1)
+		code = KPI2_KS;
+	CreateZKPI_new((BYTE*)&_word, code, kpi.nk, kpi.sync);
+	kpi.nk++;
+	form_kpi_din_channels(kpi.sync, cur_kprd_power, _incr);
+	set_channels(kpi_din_group);
+	kpi_group.set_channels(KPI_P);
+}
+
+
+//////////////////////////////////////////////////////////////
 
 void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 {

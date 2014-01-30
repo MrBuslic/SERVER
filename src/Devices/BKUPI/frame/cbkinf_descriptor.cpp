@@ -9,7 +9,7 @@ QString FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_
 		cur_CHBN += 8 - std::bitset<8>(val).count();
 		kfk.push_back(val);
 	}
-	return QString("\nЧисло бит несравнения %1").arg(cur_CHBN);
+	return QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
 }
 
 QString FrameInf::checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez)
@@ -37,7 +37,7 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 	if(schbk_byte == -1)
 	{
 		schbk.resize(bytes_in_str);
-		std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, schbk.begin());
+		std::copy(firstStr.begin(), firstStr.end(), schbk.begin());
 	}
 	else
 	{
@@ -53,6 +53,10 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 		kvit.push_back(receive_inf[bytes_in_str * i + par_rez[12] - 1]);
 		kvit.push_back(receive_inf[bytes_in_str * i + par_rez[13] - 1]);
 	}
+	
+	for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
+		for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+			sp.push_back(receive_inf[bytes_in_str * j + k]);
 
 	return ret_str;
 }
@@ -79,10 +83,7 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 			
 		bool find_zero = false, is_null = false;
 		if((cur_mode == "ПИ15") || (cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"))
-		{
-			if(cur_mode != "ПИ15")
-				throw QString("Неверный режим.");
-			
+		{	
 			QVector<BYTE> cbk_byte_inf;
 			int byte_ind = (byteNum - 1 + (startStr - 1) * bytesInStr);
 

@@ -38,36 +38,20 @@ void MKPRMModuleDevice::setFrameWaitTime(int frameTime)
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false), frame_source(MKPRM)
+HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
-	QString settings_f_name = QCoreApplication::applicationDirPath() + "/mkprm_params.txt";
-	typedef QPair<QString, QString> StrsPair;
-	QList<StrsPair> tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
+	
+	QList<FrameParams::StrsPair> tmp_modes_list = fp.getSettingsModeNamesList();
+	QString settings_f_name = fp.getFname();
 	if(updateDefaultMkprmParamsSettings(settings_f_name))
 	{
 		QSettings settings(settings_f_name, QSettings::IniFormat);
-		foreach(StrsPair tmp_mode_val, tmp_modes_list)
-		{
-			QList<int> tmp_list;
-			settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(tmp_mode_val.first));
-			QStringList keys = settings.childKeys();
-			if(keys.count() == 26)
-			{
-				foreach(QString key, keys)
-				tmp_list.insert(key.toInt(), settings.value(key).toInt());
-
-				params_mode_map.insert(tmp_mode_val.second, tmp_list);
-			}
-			settings.endGroup();
+		foreach(FrameParams::StrsPair tmp_mode_val, tmp_modes_list)
 			register_data[tmp_mode_val.second] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(tmp_mode_val.first), settings);
-		}
 	}
 	init();
-	QObject::connect(&ftr, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
-	QObject::connect(&fts, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
-	QObject::connect(&ftr, SIGNAL(KROReceived(bool)), &fts, SLOT(KROReceived(bool)));
 }
 
 
@@ -134,8 +118,6 @@ void MKPRMModuleDevice::set_mode(QString _mode)
     else
         throw MKPRM_Err("Неверный режим", 0);
 
-	QList<int> par_rez = Get_PAR_REZH();
-	ftr.setModeParams(_mode, par_rez);
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -454,44 +436,13 @@ void MKPRMModuleDevice::checkForZeroBits(const BYTE& val, int par_rez_num, int& 
 
 bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 {
-	QMap<QString, QList<int> > default_params_map;
-	default_params_map.insert("ПИ15", QList<int>()
-		<< 3136 << 2396 << 2	<< 3134 << 69	<< 2324	<< 2	<< 3135	<< 5  << 64
-		<< 1	<< 3135	<< 3	<< 2393	<< 1	<< 3135	<< 2394	<< 1	<< 71 << 128
-		<< 1	<< 3135	<< 4	<< 1	<< 0x40	<< 0x10);
-	default_params_map.insert("ВТФ", QList<int>()
-		<< 16	<< 592	<< 2	<< 4	<< 68	<< 565	<< 2	<< 14	<< 5  << 584 
-		<< 1	<< 15	<< 3	<< 589  << 1	<< 15	<< 590	<< 1	<< 71 << 128
-		<< 1	<< 1	<< 263	<< 32	<< 0x97 << 0xEA);
-	default_params_map.insert("ПИ8", QList<int>()
-		<< 6	<< 636  << 2	<< 4	<< 68	<< 565  << 2	<< 4	<< 4  << 64 
-		<< 1	<< 5	<< 3	<< 633	<< 1	<< 5	<< 634	<< 1	<< 71 << 128 
-		<< 1	<< 1	<< 263	<< 32	<< 0x1A << 0xAD);
-	default_params_map.insert("ПИ8_БРТК", default_params_map["ПИ8"]);
 	bool settings_file_exists = QFile::exists(fileName);
 	QSettings settings(fileName, QSettings::IniFormat);
 	if(!settings_file_exists)
-		params_mode_map = default_params_map;
+		params_mode_map = fp.getParams();
 	
-	QMap<QString, QString> name_map;
-	name_map.insert("ПИ15", "PI15");
-	name_map.insert("ПИ8", "PI8");
-	name_map.insert("ПИ8_БРТК", "PI8_BRTK");
-	name_map.insert("ВТФ", "VTF");
+	QMap<QString, QString> name_map = fp.getSettingsModeNamesMap();
 
-	for(QMap<QString, QList<int> >::const_iterator itr(default_params_map.begin()), end(default_params_map.end()); itr != end; ++itr)
-	{
-		settings.beginGroup(QString("PARAM_REZ_DATA/%1").arg(name_map.value(itr.key())));
-		QList<int> tmp_list = itr.value();
-		if(settings.childKeys().count() < 26)
-		{
-			for (int i = 0; i < tmp_list.size(); ++i) 
-				 if(!settings.contains(QString::number(i)))
-					settings.setValue(QString::number(i), tmp_list[i]);
-		}
-		settings.endGroup();
-	}
-	
     MKPRMModuleDevice::MAP_KPRM_PARAMS  default_register_data;
     //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
     default_register_data["ПИ15"] =     ParamStruct(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x00FC, 480, 3, 3);

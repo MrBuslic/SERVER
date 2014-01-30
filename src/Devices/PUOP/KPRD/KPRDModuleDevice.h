@@ -213,6 +213,13 @@ public:
 	*	\param com_chan_mnem - режим синхронизации
 	*/
 	void vch_sync(QString com_chan_mnem);
+
+	/**
+	*	\brief Выдача синхропосылки
+	*	\param com_chan_mnem - режим синхронизации
+	*/
+	void vch_sync_new(QString com_chan_mnem);
+
 	/**
 	*	\brief Автосинхронизация
 	*	\param com_chan_mnem - режим синхронизации
@@ -266,6 +273,35 @@ public:
 	*	\param mkpi2 - вид слова КС/ИС
 	*/
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
+
+
+
+	/**
+	*	\brief Выдача КПИ1
+	*	\param _word - сообщение
+	*	\param _si - признак специалного искажения
+	*/
+	void vch_kpi1_new(unsigned int _word, QString vid);
+	/**
+	*	\brief Выдача КПИ2
+	*	\param _word - сообщение
+	*	\param mkpi2 - вид слова КС/ИС
+	*	\param _si - признак специалного искажения
+	*/
+	void vch_kpi2_new(unsigned int _word, int mkpi2, bool _si = false);
+	/**
+	*	\brief Выдача РКН
+	*	\param _word - команда
+	*/
+	void vch_rkn_new(unsigned int _word, int rkn_type);
+	/**
+	*	\brief Выдача КПИ2 при изменениии мощности
+	*	\param _incr - направление изменения
+	*	\param _word - сообщение
+	*	\param mkpi2 - вид слова КС/ИС
+	*/
+	void vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2);
+
 	
 	/**
 	*	\brief Добавление остальных групп каналов к заданной. (Для сохранения выставленных значений)
@@ -297,6 +333,8 @@ public:
 	QMap<QString, KPI_SYNC_CODE> kpi_sync_code;
 	///Соответствие кодов КПИ их значениям
 	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
+	///Соответствие названий типа информации кодам
+	QMap<QString, int> kpi_type_code;
 
 private:
 	/**

@@ -34,11 +34,16 @@ public:
 	{
 		return kfk;
 	}
+	const QByteArray& getSPInf()
+	{
+		return sp;
+	}
 private:
 	QByteArray firstStr;//СЧБИ
 	QByteArray secondStr;//SHI
 	QByteArray kvit;//par_rez[12], par_rez[13] каждой строки
 	QByteArray schbk;//СЧБК
+	QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
 	QString checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez);
@@ -69,6 +74,10 @@ public:
 	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
 	const CBK_DATA_M& getSortCBKData();
+	int getFramesCount()
+	{
+		return frames_inf.count();
+	}
 private:
 	bool not_full;
 	int prev_bv;

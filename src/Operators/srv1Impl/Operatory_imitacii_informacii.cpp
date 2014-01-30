@@ -30,7 +30,7 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
 		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
 						ARGUMENT_ERROR);
-	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
+	bool imitator = getModuleReference<FRAMEModule>().is_running();
 	bool PI8 = true;
 
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
@@ -228,7 +228,8 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	{
 		if (getModuleReference<FRAMEModule>().is_running())
 			getModuleReference<FRAMEModule>().set_kvit(3-ResolveCommand(IMYA1.at(0).toString().toStdString().c_str()/*.toLocal8Bit()*/));
-						
+		
+		return SUCCESS;
 	}
 	if (IMYA1.size() != LIST_SZ)
 	LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);

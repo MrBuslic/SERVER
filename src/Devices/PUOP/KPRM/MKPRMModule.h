@@ -2,6 +2,7 @@
 #include "hwmodule.h"
 #include <tuple>
 #include <frameReceiver.h>
+#include "frameSettings.hpp"
 
 #pragma warning (push, 0)
 #include <QVector>
@@ -78,7 +79,6 @@ public:
 	{
 		//deinit();
 	}
-	enum FRAME_SOURCE{MKPRM = 0, MKI};
 	///Определение типа массива кадров
 	typedef QList< QList<QByteArray> > vectx3;
 	///Определение типа списка параметров
@@ -192,7 +192,7 @@ public:
 	*/	
 	int getReceiveFramesCount()
 	{
-		return (MKI == frame_source) ? ftr.getReceiveData().count() : receive_frames_count;
+		return receive_frames_count;
 	}
 	/**
 	*	\brief Выставляет флаг успешности преобразования принятой последовательности данных в массив кадров
@@ -215,13 +215,13 @@ public:
 	*	\param words - количество сформированных слов
 	*	\param local_array - массив формируемых слов
 	*/	
-	void checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
+	static void checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
 	/**
 	*	\brief Чтение эталонов для ШИ
 	*	\param file_sub_name - флаг выбора начала имени файла(false - соответствует файлу "12_" , true - "14_")
 	*	\param file_index - последний индекс в имени файла
 	*/
-	QList<BYTE> readShiEtalons(bool file_sub_name, QString file_index);
+	static QList<BYTE> readShiEtalons(bool file_sub_name, QString file_index);
 	/**
 	*	\brief Возвращает параметры текущего режима работы
 	*	\return Параметры текущего режима работы
@@ -250,57 +250,8 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
-	void setCurrentSourceDevice(FRAME_SOURCE source)
-	{
-		frame_source = source;
-	}
-	int getCurrentSourceDevice()
-	{
-		return frame_source;
-	}
-	void startMKIListen()
-	{
-		ftr.startListen();
-	}
-	void startMKIReceiveFrames(CONST int& N, const QString& dirName)
-	{
-		ftr.setFramesDir(dirName);
-		ftr.setReceiveFramesFlag(true);
-		ftr.setMaxReceiveFrames(N);
-	}
-	void stopMKIreceiveFrames()
-	{
-		ftr.setReceiveFramesFlag(false);
-	}
-	const QList<FrameInf>& getMKIReceiveFrames()
-	{
-		return ftr.getReceiveData();
-	}
-	void stopMKI()
-	{
-		ftr.stopListen();
-		fts.disconnectFromMKI();
-	}
-	const ProcessFrameInf& getCBKInfDescriptor()
-	{
-		return ftr.getCBKInfDescriptor();
-	}
-	QStringList getFrameFileNames()
-	{
-		return QDir(ftr.getFramesPath()).entryList(QDir::Files | QDir::NoDotAndDotDot);
-	}
-	FrameTcpReceiver& getFrameReceiver()
-	{
-		return ftr;
-	}
-	FrameTcpSender& getFrameSender()
-	{
-		return fts;
-	}
 private:
-	FrameTcpReceiver ftr;
-	FrameTcpSender fts;
-	int frame_source;
+	FrameParams fp;
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
 	unsigned short cur_str_num;
@@ -341,7 +292,7 @@ private:
 	///Список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
     MAP_KPRM_PARAMS register_data;
 	///Список параметров режима
-	QMap<QString, QList<int> > params_mode_map;
+	FrameParams::frameParmsMap params_mode_map;
 	///Количество принятых кадров
 	static int receive_frames_count;
 	friend class MKPRMModule;

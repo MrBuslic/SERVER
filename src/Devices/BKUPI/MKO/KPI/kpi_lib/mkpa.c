@@ -10,6 +10,78 @@ void MakeSK(void);
 void USTUP_cmd(void);
 void USTUP_inf(void);
 
+void MakeSK_new(void);
+void USTUP_cmd_new(void);
+void USTUP_inf_new(void);
+
+BYTE IIS[512] = { // ИНФОРМАЦИЯ ИСХОДНОГО СОСТОЯНИЯ
+
+0xBB,0x56,0xB0,0xCF,0xF2,0x24,0x71,0x67,
+0x4A,0x2A,0xF6,0x14,0x10,0x20,0x7A,0xA5,
+0x95,0x84,0x40,0x64,0xCE,0xF3,0x76,0xC4,
+0x2E,0x5E,0x6E,0x9E,0x91,0x3C,0x90,0x8E,
+0xBC,0xA9,0x82,0x78,0x3A,0x84,0xE6,0x11,
+0x52,0x87,0x13,0x4C,0x6A,0xC5,0x8E,0x3D,
+0xF7,0xB6,0xB9,0xC8,0x2D,0x51,0xFE,0x81,
+0xC9,0xC0,0x5D,0x3F,0xF0,0x5F,0x48,0x1B,
+0xE1,0xD4,0x08,0x3E,0x22,0xA7,0x26,0x2F,
+0x2F,0x6C,0x5B,0xD6,0xDB,0x12,0x56,0x61,
+0x91,0xE4,0x09,0x2A,0x4D,0x37,0x2E,0x69,
+0x9E,0x09,0x06,0x6F,0xCD,0x02,0x93,0xAC,
+0x08,0xB6,0xEA,0x7E,0x27,0x7D,0xDE,0x7E,
+0xFA,0xD2,0xD7,0x57,0x3E,0xCE,0x69,0x1E,
+0xB7,0x0C,0xE1,0x4F,0xB0,0xD3,0xD6,0x29,
+0xCA,0x79,0x5C,0xAF,0xBC,0x67,0x8B,0xC3,
+0x26,0x25,0x61,0xA0,0x1B,0xF9,0xFD,0x1E,
+0x13,0x2D,0x9F,0x97,0xE7,0x47,0xA9,0x5A,
+0xDC,0x7E,0xF1,0x08,0x73,0xF1,0xD7,0x93,
+0xD9,0x60,0x9E,0x78,0x78,0x10,0x9F,0xC3,
+0x86,0x3D,0xB1,0xCF,0xBC,0x80,0x9A,0x04,
+0xFA,0x78,0xE2,0xC6,0xFE,0xE1,0xD8,0x00,
+0xF5,0xEC,0xA8,0x7F,0x85,0x8E,0xCE,0xD4,
+0x72,0x35,0x7C,0xC8,0xC7,0xB4,0xB6,0xBE,
+0x65,0x61,0xC8,0xB2,0x1D,0xD8,0x4D,0xDC,
+0x00,0x59,0xBC,0xDF,0x22,0xB5,0x08,0x3C,
+0xC8,0x30,0x76,0x4F,0x64,0xCD,0x9B,0x45,
+0x14,0xCA,0xD5,0x96,0x84,0x61,0x92,0x5A,
+0x02,0x1B,0xDF,0x67,0x88,0x81,0xC9,0x91,
+0x4F,0xA1,0xAB,0xCC,0x2B,0x0E,0xB8,0x1B,
+0x59,0xC6,0x30,0x20,0xD8,0xB4,0x7C,0x4E,
+0xE3,0x83,0xFD,0xEE,0xE3,0x46,0x1E,0x88,
+0x59,0x38,0x31,0x0D,0x60,0x35,0x54,0xF1,
+0x1C,0xC0,0xBF,0x0A,0x62,0x79,0xE8,0xB1,
+0x1B,0x79,0x2D,0x9E,0x18,0x9F,0xD8,0xE6,
+0xA0,0x97,0xC4,0x14,0xE0,0x35,0x92,0x7C,
+0x82,0xC1,0x61,0xB1,0xFC,0xBF,0x28,0x29,
+0xE0,0xFD,0x32,0xC7,0x37,0x05,0x18,0x3A,
+0x24,0x78,0x4B,0xF2,0x6D,0x77,0x24,0x5B,
+0xEF,0xE6,0xD7,0xB3,0x82,0x1B,0xF6,0x7F,
+0x2C,0x2E,0xFE,0xE8,0x54,0xAC,0x65,0xE9,
+0x29,0xDB,0x9D,0xC8,0xA9,0x78,0xCF,0xB6,
+0x0F,0x05,0xEB,0x60,0x94,0x8B,0xD8,0x90,
+0x54,0xA7,0xA4,0xF1,0xCE,0x44,0x75,0x31,
+0x06,0x88,0x18,0x84,0x57,0x8C,0x6B,0x63,
+0x0C,0xFC,0x37,0x47,0x11,0x14,0xFB,0x30,
+0x00,0x93,0xC6,0x05,0x23,0x59,0x14,0x93,
+0x08,0xB1,0x8E,0xF0,0x6A,0xD8,0x8E,0x3F,
+0x30,0x37,0x46,0xAF,0x49,0x9D,0xB4,0x24,
+0xCA,0xD5,0x86,0x8A,0xD5,0x3A,0x2B,0x4C,
+0x2D,0xE4,0x95,0x5E,0x03,0xA9,0x99,0xFB,
+0x19,0xCE,0x14,0xB1,0x6E,0x5A,0xFD,0x69,
+0x89,0xD1,0x11,0xEB,0xFA,0x9F,0x49,0x2F,
+0xC9,0xC2,0xC1,0x4F,0x35,0xDE,0x47,0x3B,
+0x27,0x4B,0x3B,0x19,0xFA,0x38,0x0B,0x03,
+0x0C,0xC9,0xA6,0xB6,0xB5,0xA6,0xDC,0x09,
+0xB3,0x07,0x6B,0x3D,0xE3,0x51,0x8D,0x2E,
+0x56,0xE5,0x8D,0x45,0x6F,0x2B,0x86,0x02,
+0xDA,0x76,0xD4,0x0F,0x8F,0xC9,0x59,0x7A,
+0xDE,0xF0,0x95,0x0C,0x3E,0xA8,0x6C,0x4C,
+0xFC,0x1B,0x59,0xAA,0xFA,0x87,0x19,0x59,
+0x6F,0x8B,0xB8,0xFA,0x0F,0x58,0x29,0x1D,
+0x5B,0x24,0x52,0x1A,0xFB,0x1A,0x3F,0x78,
+0x11,0x66,0x5B,0xFC,0x51,0xB4,0x34,0x7D};
+
+
 BYTE K_cmd[512] = { // ИНФОРМАЦИЯ ИСХОДНОГО СОСТОЯНИЯ КОМАНДНОГО КАНАЛА
 
 0xBB,0x56,0xB0,0xCF,0xF2,0x24,0x71,0x67,
@@ -147,6 +219,7 @@ BYTE K_inf[512] = { // ИНФОРМАЦИЯ ИСХОДНОГО СОСТОЯНИЯ ИНФОРМАЦИОННОГО КАНАЛА
 BYTE SCHBI[16] = {0x4A,0x06,0xFE,0x95,0x87,0xDE,0x69,0x55,
                   0x43,0x13,0xD7,0x25,0x55,0x5C,0x9C,0x6E};
 
+WORD IIS_cmd[64];
 WORD KL_cmd[64];
 BYTE SP_cmd[16];
 WORD BUF_SK_cmd[32];
@@ -165,6 +238,9 @@ WORD A_2_inf;
 BYTE SessionKey1[64];
 BYTE SessionKey2[64];
 BYTE FrameKey[96];
+BYTE SessionIIS1[64];
+BYTE SessionIIS2[64];
+BYTE FrameIIS[96];
 
 // ВЫЗЫВАЕМЫЕ ФУНКЦИИ
 
@@ -220,6 +296,59 @@ WORD StatCtrl(BYTE *Noise)
 
  return OK;
 }
+
+
+WORD StatCtrl_new(BYTE *Noise)
+//
+// Статистический контроль ГСЧ
+// Шум от ГСЧ передается через указатель
+// на массив с шумом от ГСЧ.
+// Объем массива - 1249280 байт
+//
+{
+ WORD  bitg,cc,crd,ncomb,sigma,Nzp,Zd;
+ DWORD i,j,k,n1,Nzpd;
+ BYTE  B;
+
+ n1=0;
+ Nzpd=0;
+ Zd=0;
+
+ for(k=0;k<610;k++)
+ {
+  Nzp=0;
+  sigma=0;
+  ncomb=0;
+  crd=7;
+  for(i=0;i<2048;i++)
+  {
+   B=*(Noise+i+(k<<11));
+   for(j=0;j<8;j++)
+   {
+    bitg=(B>>j)&1;
+    n1+=bitg;
+    if (i|j) Nzp+=(cc^bitg);
+    if (i|j|k) Nzpd+=(cc^bitg);
+    cc=bitg;
+    crd=((crd<<1)|bitg)&0x7;
+    if (ncomb==crd)
+    {
+     if (ncomb==7) sigma++;
+     ncomb=(ncomb+1)&0x7;
+    }
+   }
+  }
+  if ((Nzp<8065)||(Nzp>8319)) Zd++;
+  if ((sigma<245)||(sigma>267)) Zd++;
+ }
+ if ((n1<4892471L)||(n1>5101769L)) return ERROR;
+ if ((Nzpd<4990407L)||(Nzpd>5001831L)) return ERROR;
+ if ((Zd<26)||(Zd>82)) return ERROR;
+
+ return OK;
+}
+
+
 
 //===== КОМАНДНЫЙ КАНАЛ =====
 
@@ -453,6 +582,157 @@ void FirstZKPI
  }
 }
 
+
+
+
+//////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+
+
+void CreateSync_new
+//
+// Формирование синхропосылки СП (128 бит) в 16 байтах (тип unsigned char)
+// Сформированная синхропосылка должна быть выдана в канал связи в порядке:
+//                          0 - младший бит
+// SYNC[0]  {   7,  6,...,  0}
+// SYNC[1]  {  15, 14,...,  8}
+// ...........................
+// SYNC[15]  {127,126,...,120}
+//            127 - старший бит
+//
+(
+ BYTE  SCHZK[], // ВХОД:   СЧЗК - от ГСЧ
+                // (10 байт типа unsigned char - биты 0..79)
+ BYTE  PR,      // ВХОД:  признак режима (0 - режим ПК1, 2 - режим ПК2)
+                // (байт типа unsigned char - биты 80..81)
+ BYTE  NKP,     // ВХОД:  номер КП
+                // (байт типа unsigned char - биты 82..85)
+ BYTE  N_IIS,   // ВХОД:  номер ИИС
+                // (байт типа unsigned char - биты 86..89)
+ DWORD NSYNC,   // ВХОД:  номер синхронизации
+                // (слово типа unsigned long - биты 90..111)
+ BYTE  SYNC[]   // ВЫХОД: синхропосылка СП
+                // (16 байт типа unsigned char - биты 0..127)
+)
+{
+ WORD I;
+
+ for (I=0;I<64;I++) IIS_cmd[I]=IIS[I+64*(N_IIS-1)];
+
+ for (I=0;I<10;I++) SYNC[I]=SCHZK[I];
+ SYNC[10]=(PR&3)|((NKP&15)<<2)|((N_IIS&3)<<6);
+ SYNC[11]=((N_IIS>>2)&3)|(BYTE)((NSYNC&0x3f)<<2);
+ SYNC[12]=(BYTE)((NSYNC>>6)&0xff);
+ SYNC[13]=(BYTE)((NSYNC>>14)&0xff);
+ SYNC[14]=SYNC[15]=0;
+ for (I=0;I<14;I++)
+ {
+  SYNC[14]+=SYNC[I];
+  SYNC[15]+=SYNC[14];
+ }
+ for (I=0;I<16;I++) SP_cmd[I]=SYNC[I];
+ if (PR) MakeSK_new();
+}
+
+void PrepareSCHBK_new
+//
+// Вызывается только в режиме ПК1 после формирования СЧБК.
+//
+(
+ BYTE* SCHBK // ВХОД: СЧЗК - 4 байта типа unsigned char
+)
+{
+ WORD I;
+ for (I=0;I<4;I++) SP_cmd[I+12]^=SCHBK[I];
+ MakeSK_new();
+}
+
+void CreateZKPI_new
+//
+// Формирование зашифрованной КПИ (128 бит) в 16 байтах (тип unsigned char)
+// Сформированная ЗКПИ должна быть выдана в канал связи в порядке:
+//                          0 - младший бит
+// ZKPI[0]  {   7,  6,...,  0}
+// ZKPI[1]  {  15, 14,...,  8}
+// ...........................
+// ZKPI[15]  {127,126,...,120}
+//            127 - старший бит
+//
+(
+ BYTE  *OKPI, // ВХОД:  ОКПИ (4 байта типа unsigned char - биты 0..31)
+ WORD  PKPI,  // ВХОД:  тип КПИ (слово типа unsigned short - биты 81..89)
+ DWORD NKPI,  // ВХОД:  номер КПИ (слово типа unsigned long - биты 90..111)
+ BYTE  *ZKPI  // ВЫХОД: ЗКПИ (16 байт типа unsigned char - биты 0..127)
+)
+{
+ WORD Proof;
+ WORD I;
+
+ // Если проверочная команда
+ Proof=0;
+ if (PKPI==KPI1_P)
+ {
+  Proof=1;
+  *OKPI=0x01;
+  *(OKPI+1)=0x01;
+  *(OKPI+2)=0xFE;
+  *(OKPI+3)=0xFE;
+  PKPI=KPI1_W;
+ }
+
+ ZKPI[10]=1|((BYTE)(PKPI<<1));
+ ZKPI[11]=((BYTE)(PKPI>>7))|((BYTE)(NKPI<<2));
+ ZKPI[12]=(BYTE)(NKPI>>6);
+ ZKPI[13]=(BYTE)(NKPI>>14);
+
+ RGI_cmd[0]=(WORD)ZKPI[10]|((WORD)ZKPI[11]<<8);
+ RGI_cmd[1]=(WORD)ZKPI[12]|((WORD)ZKPI[13]<<8);
+ RGI_cmd[2]=RGI_cmd[0];
+ RGI_cmd[3]=RGI_cmd[1];
+
+ USTUP_cmd_new();
+ USTUP_cmd_new();
+
+ ZKPI[0]=OKPI[0]^(BYTE)((RGI_cmd[0]^RGI_cmd[2])&0xff);
+ ZKPI[1]=OKPI[1]^(BYTE)((RGI_cmd[0]^RGI_cmd[2])>>8);
+ ZKPI[2]=OKPI[2]^(BYTE)((RGI_cmd[1]^RGI_cmd[3])&0xff);
+ ZKPI[3]=OKPI[3]^(BYTE)((RGI_cmd[1]^RGI_cmd[3])>>8);
+
+ RGI_cmd[0]^=(WORD)OKPI[0]|((WORD)OKPI[1]<<8);
+ RGI_cmd[1]^=(WORD)OKPI[2]|((WORD)OKPI[3]<<8);
+ RGI_cmd[2]^=(WORD)ZKPI[10]|((WORD)ZKPI[11]<<8);
+ RGI_cmd[3]^=(WORD)ZKPI[12]|((WORD)ZKPI[13]<<8);
+
+ USTUP_cmd_new();
+ USTUP_cmd_new();
+
+ ZKPI[4]=(BYTE)((RGI_cmd[0]^RGI_cmd[3])&0xff);
+ ZKPI[5]=(BYTE)((RGI_cmd[0]^RGI_cmd[3])>>8);
+ ZKPI[6]=(BYTE)(RGI_cmd[1]&0xff);
+ ZKPI[7]=(BYTE)(RGI_cmd[1]>>8);
+ ZKPI[8]=(BYTE)(RGI_cmd[2]&0xff);
+ ZKPI[9]=(BYTE)(RGI_cmd[2]>>8);
+
+ // Если проверочная команда
+ if (Proof) for (I=4;I<10;I++) ZKPI[I]^=0xff;
+
+ ZKPI[14]=ZKPI[15]=0;
+ for (I=0;I<14;I++)
+ {
+  ZKPI[14]+=ZKPI[I];
+  ZKPI[15]+=ZKPI[14];
+ }
+}
+
+
+
+
+
+
+
+
 //===== ИНФОРМАЦИОННЫЙ КАНАЛ =====
 
 void MakeSessionKey(BYTE *K,BYTE *SCHBI)
@@ -647,4 +927,193 @@ void USTUP_inf(void)
   A_2_inf+=1; if (A_2_inf==31) A_2_inf=0;
  }
 }
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void MakeSessionIIS(BYTE N_IIS,BYTE *SCHBI)
+//
+// Формирование сеансовой ИИС
+//
+{
+ WORD I,J,B,N;
+
+ // НАЧАЛЬНОЕ ЗАПОЛНЕНИЕ RGI_UPU_inf
+ for (I=0;I<8;I++) RGI_UPU_inf[I]=*(SCHBI+I);
+
+ // ВВОДИМ ИИС В ОЗУ СХЕМЫ 1
+ for (I=0;I<64;I++) OZU_inf[I]=IIS[I+64*(N_IIS-1)];
+
+ // UPU ТЕХНОЛОГИЧЕСКИЙ
+ for (I=0;I<8;I++)
+ {
+  N=RGI_UPU_inf[I+7]&63;
+  B=OZU_inf[N];
+  OZU_inf[N]=RGI_UPU_inf[I];
+  RGI_UPU_inf[I]=B;
+  RGI_UPU_inf[I+8]=B;
+ }
+
+ for (I=0;I<8;I++) RGI_UPU_inf[I]^=*(SCHBI+I+4);
+
+ for (J=0;J<64;J++)
+ for (I=0;I< 8;I++)
+ {
+  N=RGI_UPU_inf[I+7]&63;
+  B=OZU_inf[N];
+  OZU_inf[N]=RGI_UPU_inf[I];
+  RGI_UPU_inf[I]=B;
+  RGI_UPU_inf[I+8]=B;
+ }
+
+ // НАЧАЛЬНОЕ ЗАПОЛНЕНИЕ СХЕМЫ 2
+ for (I=0;I<32;I++) RGK_inf[I]=OZU_inf[2*I]^(OZU_inf[2*I+1]<<8);
+ for (I=0;I< 4;I++) RGI_inf[I]=RGI_UPU_inf[2*I]^(RGI_UPU_inf[2*I+1]<<8);
+ A_0_inf=0;
+ A_2_inf=2;
+
+ // ПРОКРУТКА
+ for (I=0;I<32;I++) USTUP_inf();
+
+ // ФОРМИРОВАНИЕ СЕАНСОВОЙ ИИС
+ for (I=0;I<16;I++)
+ {
+  USTUP_inf_new();
+  for (J=0;J<4;J++)
+  {
+	  SessionIIS1[4*I+J]=RGI_inf[J]&0xff;
+  	SessionIIS2[4*I+J]=RGI_inf[J]>>8;
+  }
+ }
+}
+
+void MakeFrameIIS(void)
+{
+ WORD I,J,B,N;
+
+ // НАЧАЛЬНОЕ ЗАПОЛНЕНИЕ RGI_UPU_inf
+ for (I=0;I<4;I++)
+ {
+  RGI_UPU_inf[I]=SCHBI[I+12];
+  RGI_UPU_inf[I+4]=SCHBI[I+12]^0xff;
+ }
+
+ // НАЧАЛЬНОЕ ЗАПОЛНЕНИЕ OZU_inf
+ for (I=0;I<64;I++) OZU_inf[I]=SessionIIS1[I]^SessionIIS2[I];
+
+ // UPU ТЕХНОЛОГИЧЕСКИЙ
+ for (J=0;J<64;J++)
+ for (I=0;I< 8;I++)
+ {
+  N=RGI_UPU_inf[I+7]&63;
+  B=OZU_inf[N];
+  OZU_inf[N]=RGI_UPU_inf[I];
+  RGI_UPU_inf[I]=B;
+  RGI_UPU_inf[I+8]=B;
+ }
+
+ // НАЧАЛЬНОЕ ЗАПОЛНЕНИЕ СХЕМЫ 2
+ for (I=0;I<32;I++) RGK_inf[I]=OZU_inf[2*I]^(OZU_inf[2*I+1]<<8);
+ for (I=0;I< 4;I++) RGI_inf[I]=RGI_UPU_inf[2*I]^(RGI_UPU_inf[2*I+1]<<8);
+
+ // ПРОКРУТКА
+ for (I=0;I<32;I++) USTUP_inf();
+
+ // ФОРМИРОВАНИЕ КАДРОВОЙ ИИС
+
+ for (I=0;I<12;I++)
+ {
+  USTUP_inf_new();
+  for (J=0;J<4;J++)
+  {
+   FrameIIS[8*I+2*J  ]=RGI_inf[J]&0xff;
+   FrameIIS[8*I+2*J+1]=RGI_inf[J]>>8;
+  }
+ }
+}
+
+// ВНУТРЕННИЕ ФУНКЦИИ
+
+void UPU_cmd_new(void)
+{
+ WORD I,J,B,N;
+ for (I=0;I<520;I++)
+ {
+  N=RGI_cmd[7]&63;
+  B=OZU_cmd[N];
+  OZU_cmd[N]=RGI_cmd[0];
+  for (J=0;J<7;J++) RGI_cmd[J]=RGI_cmd[J+1];
+  RGI_cmd[7]=B;
+  if (I==7) for (J=0;J<8;J++) RGI_cmd[J]^=SP_cmd[J+8];
+ }
+}
+
+void USTUP_cmd_new(void)
+{
+ WORD I,J,B;
+
+ for (I=0;I<8;I++)
+ for (J=0;J<4;J++)
+ {
+  RGI_cmd[J]^=RGK_cmd[A_0_cmd];
+  RGI_cmd[J+4]=RGI_cmd[J];
+  B=RGK_cmd[A_0_cmd]^RGK_cmd[A_2_cmd];
+  RGK_cmd[A_0_cmd]=B<<1;
+  if (B&0x8000) RGK_cmd[A_0_cmd]^=0x100B;
+  A_0_cmd+=1; if (A_0_cmd==31) A_0_cmd=0;
+  A_2_cmd+=1; if (A_2_cmd==31) A_2_cmd=0;
+ }
+}
+
+void MakeSK_new(void)
+//
+// Формирование сеансовой ИИС командного канала
+//
+{
+ WORD I,C;
+
+ for (I=0;I<8;I++)  RGI_cmd[I]=SP_cmd[I];
+ for (I=0;I<64;I++) OZU_cmd[I]=IIS_cmd[I];
+
+ UPU_cmd();
+
+ A_0_cmd=0;
+ A_2_cmd=2;
+
+ for (I=0;I<32;I++) RGK_cmd[I]=OZU_cmd[2*I]^(OZU_cmd[2*I+1]<<8);
+ for (I=0;I< 4;I++) RGI_cmd[I]=RGI_cmd[2*I]^(RGI_cmd[2*I+1]<<8);
+
+ for (C=0;C<32;C++) USTUP_cmd_new();
+
+ for (C=0;C<8;C++)
+ {
+  USTUP_cmd_new();
+  for (I=0;I<4;I++) BUF_SK_cmd[4*C+I]=RGI_cmd[I];
+ }
+ for (I=0;I<32;I++) RGK_cmd[I]=BUF_SK_cmd[I];
+
+ A_0_cmd=0;
+ A_2_cmd=2;
+}
+
+void USTUP_inf_new(void)
+{
+ WORD I,J,B;
+
+ for (I=0;I<8;I++)
+ for (J=0;J<4;J++)
+ {
+  RGI_inf[J]^=RGK_inf[A_0_inf];
+  RGI_inf[J+4]=RGI_inf[J];
+  B=RGK_inf[A_0_inf]^RGK_inf[A_2_inf];
+  RGK_inf[A_0_inf]=B<<1;
+  if (B&0x8000) RGK_inf[A_0_inf]^=0x100B;
+  A_0_inf+=1; if (A_0_inf==31) A_0_inf=0;
+  A_2_inf+=1; if (A_2_inf==31) A_2_inf=0;
+ }
+}
+
 

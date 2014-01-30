@@ -1,5 +1,5 @@
 #include "application.h"
-
+#include "mkpa.h"
 int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QVariantList& IMYA)
 {
 	auto &kprd_handler = getModuleReference<KPRDModule>();
@@ -10,6 +10,12 @@ int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QVariantList& IMYA)
 	toProtocol(QString("НКЛ = %1").arg(kprd_handler.get_nkl()));
 	toProtocol(QString("НКП = %1").arg(kprd_handler.get_nkp()));
 	toProtocol(QString("НВС = %1").arg(kprd_handler.get_nvs()));
+	return SUCCESS;
+}
+
+int MApplication::USTANOVIT_REZHIM_KPI_impl(QString REZH)
+{
+	getModuleReference<KPRDModule>().set_mode(REZH=="НОВЫЙ");
 	return SUCCESS;
 }
 
@@ -269,12 +275,12 @@ int MApplication::PEREDAT_PK2_impl()
 \param СИ - признак специального искажения 
 
  */
-int MApplication::KONTROL_KPI1_impl(int KPI, int SI)
+int MApplication::KONTROL_KPI1_impl(QString VID, int KPI, int KOD_DON)
 {
 	bool res = false;
 	auto& kprd_handler=getModuleReference<KPRDModule>();
-	kprd_handler.vch_kpi1(KPI, SI == 1);
-	int pups_code = (1-SI)*3+SI*0xB;///////формула указана в прил 1
+	kprd_handler.vch_kpi1(KPI, VID, KOD_DON == 1);
+	int pups_code = KOD_DON;///////формула указана в прил 1
 	res = (kprd_handler.getPUPS() == pups_code);
 	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
 
@@ -350,7 +356,7 @@ int MApplication::KONTROL_NET_KPI_impl(QString KPI, QString SOB)
 	bool res = false;
 	int test_pups = getModuleReference<KPRDModule>().getKPI_kpi_code(SOB);
 	if (KPI == "КПИ1")
-		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0);
+		getModuleReference<KPRDModule>().vch_kpi1(0x12344321, "", 0);
 	else
 		getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1, SOB == "НПР");
 	int res_pups = getModuleReference<KPRDModule>().getPUPS();
@@ -437,7 +443,11 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 			return LOGIC_ERROR;
 	}
 
-	getModuleReference<KPRDModule>().vch_rkn(_word);
+	int rkn_code = RKN1;
+	if (itr->second.get<1>() == 4)
+		rkn_code = RKN2;
+
+	getModuleReference<KPRDModule>().vch_rkn(_word, rkn_code);
 
 	if(needs_ai_control)
 		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
@@ -519,7 +529,11 @@ int MApplication::VYDAT_VX1_RKN_impl(QString IMYA, int NK, QString PR_VNUTR)
 	if(NK)//есть внутренний счетчик нк, но можно задать значение принудительно
 		USTANOVIT_NK_KPI(NK);
 
-	if (getModuleReference<KPRDModule>().vch_rkn(_word))
+	int rkn_code = RKN1;
+	if (itr->second.get<1>() == 4)
+		rkn_code = RKN2;
+
+	if (getModuleReference<KPRDModule>().vch_rkn(_word, rkn_code))
 		return SUCCESS;
 	else
 		return DRIVER_ERROR;
