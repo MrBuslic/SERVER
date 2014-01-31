@@ -1,4 +1,4 @@
-﻿#include "application.h"
+#include "application.h"
 #include "OmnibusASN.h"
 
 #pragma warning (push, 0)
