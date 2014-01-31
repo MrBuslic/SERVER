@@ -97,7 +97,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp1.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp1.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.h /Y)
 
-set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
 
 set_source_files_properties(common.h common.cpp asn_server.h asn_server.cpp MBK07.h MBK07.cpp PROPERTIES GENERATED TRUE)
 

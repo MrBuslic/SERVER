@@ -40,4 +40,4 @@ ADD_CUSTOM_COMMAND(TARGET comapp3
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp3.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp3.tlb /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp3.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp3.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp3.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp3.h /Y)
-set_target_properties(comapp3 PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(comapp3 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
