@@ -1,7 +1,7 @@
 #include "MKO_Monitor.h"
 #include "Counters.hpp"
 #include "Listeners/OKNPK.h"
-#include "../crashlib/Trace.h"
+#include "../../Vendor/crashlib/Trace.h"
 #include <QAxFactory>
 #include <QTextCodec>
 

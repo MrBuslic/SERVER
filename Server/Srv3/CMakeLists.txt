@@ -10,9 +10,9 @@ find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer REQUI
 include (${QT_USE_FILE})
 
 set_source_files_properties(../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp
-                            ../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp
+                            ../../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp
                             ../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp
-                            ../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp PROPERTIES GENERATED TRUE)
+                            ../../../../ServerSide/src/Operators/Interfaces/Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp PROPERTIES GENERATED TRUE)
 
 SET(SERV3_SOURCES main.cpp application.cpp ../../../ServerSide/src/Operators/srv3Impl/Operatory_upravleniya_BS_MCA.cpp
                                            ../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp

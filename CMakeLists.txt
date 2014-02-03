@@ -54,11 +54,11 @@ set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_table
 														PROPERTIES GENERATED TRUE) 
 
 add_custom_target(	generated_files
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\Release\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\crashlib\\Release\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\Release\\logging.dll
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
 
-										COMMAND ..\\tzgenerator\\build2.bat release
+										COMMAND ..\\..\\tzgenerator\\build2.bat release
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${Generated_tables_DIR}\\table.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${Generated_tables_DIR}\\kiak_table.cpp
 

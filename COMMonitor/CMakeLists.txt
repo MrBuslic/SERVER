@@ -46,7 +46,7 @@ set(HEADERS mon_application.h
 						Listeners/BU_MBK04Data.h
 						Listeners/BU_MkoData.h
 	
-  					../crashlib/Trace.h
+  					../../vendor/crashlib/Trace.h
 						)
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
