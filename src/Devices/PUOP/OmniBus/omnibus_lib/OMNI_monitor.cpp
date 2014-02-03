@@ -233,7 +233,8 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 
 		msgDescr << ((pRec1553->activity & MSGACT1553_BUS) ? ".Р" : ".О");
 
-		msgDescr << " КС 0x" << std::hex << pRec1553->cwd1 << std::dec;
+		msgDescr << " КС 0x" <<  std::hex << std::setfill('0')
+			<< std::setw(4) << pRec1553->cwd1 << std::setfill(' ') << std::dec;
 		msgDescr << (msg_rt ? " прием с адреса " : " передача на адрес ");
 		msgDescr << this->addr << "/" << this->saddr << " " << this->F4code << " сл.";
 	}
