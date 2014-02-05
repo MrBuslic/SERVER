@@ -8,27 +8,9 @@ class FrameParams
 public: 
 	typedef QMap<QString, QList<int> > frameParmsMap;
 	typedef QPair<QString, QString> StrsPair;
-	QString getFname()
-	{
-		return QCoreApplication::applicationDirPath() + "/mkprm_params.txt";
-		tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
-	}
-	QList<StrsPair> getSettingsModeNamesList()
-	{
-		return tmp_modes_list;
-	}
-	QMap <QString, QString> getSettingsModeNamesMap()
-	{
-		QMap<QString, QString> name_map;
-		name_map.insert("ПИ15", "PI15");
-		name_map.insert("ПИ8", "PI8");
-		name_map.insert("ПИ8_БРТК", "PI8_BRTK");
-		name_map.insert("ВТФ", "VTF");
-		return name_map;
-	}
-
 	FrameParams()
 	{
+		tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
 		QString settings_f_name = getFname();
 		if(updateDefaultParamsSettings(settings_f_name))
 		{
@@ -48,6 +30,23 @@ public:
 				settings.endGroup();
 			}
 		}
+	}
+	QString getFname()
+	{
+		return QCoreApplication::applicationDirPath() + "/mkprm_params.txt";
+	}
+	QList<StrsPair> getSettingsModeNamesList()
+	{
+		return tmp_modes_list;
+	}
+	QMap <QString, QString> getSettingsModeNamesMap()
+	{
+		QMap<QString, QString> name_map;
+		name_map.insert("ПИ15", "PI15");
+		name_map.insert("ПИ8", "PI8");
+		name_map.insert("ПИ8_БРТК", "PI8_BRTK");
+		name_map.insert("ВТФ", "VTF");
+		return name_map;
 	}
 	frameParmsMap getParams()
 	{

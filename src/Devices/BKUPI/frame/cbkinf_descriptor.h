@@ -9,7 +9,7 @@ public:
 	FrameInf()
 	{
 	}
-	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte = -1);
+	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte = -1, bool imit_inf = false);
 	const QByteArray& getSCHBKData()
 	{
 		return schbk;
@@ -38,6 +38,10 @@ public:
 	{
 		return sp;
 	}
+	const QList<WORD>& getImitCBKInf()
+	{
+		return cbk_imit_inf;
+	}
 private:
 	QByteArray firstStr;//СЧБИ
 	QByteArray secondStr;//SHI
@@ -46,6 +50,7 @@ private:
 	QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
+	QList<WORD> cbk_imit_inf;
 	QString checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez);
 	QString checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez);
 };
@@ -68,7 +73,7 @@ public:
 	QString setModeParams(QString mode, QList<int> params);
 	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num);
 	void clearData();
-	QString fetchAnotherData(const QByteArray& receive_inf);
+	QString fetchAnotherData(const QByteArray& receive_inf, bool imit_inf);
 	const QList<FrameInf>& getReceiveData();
 	QString fetchCBKInf(const QByteArray& receive_inf);
 	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);

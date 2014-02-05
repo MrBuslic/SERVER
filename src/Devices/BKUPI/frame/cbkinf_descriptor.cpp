@@ -23,7 +23,7 @@ QString FrameInf::checkDTK(const QByteArray& receive_inf, const QList<int>& par_
 	else
 		return "\nКонтроль ДТК: НОРМА";
 }
-QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte)
+QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte, bool imit_inf)
 {
 	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
 	QString ret_str = "";
@@ -57,6 +57,22 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 	for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
 		for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
 			sp.push_back(receive_inf[bytes_in_str * j + k]);
+
+	if(imit_inf)
+	{
+		for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j); ++j)
+		{
+			int start = par_rez[8] - 1;
+			int ind = (j * (bytes_in_str)) + start;
+
+			for(int k = ind, end_k = ind + 64; k < end_k; ++k)
+			{
+				WORD word = (WORD(receive_inf[bytes_in_str * j + k]) << 8) | BYTE(receive_inf[bytes_in_str * j + k]);
+				cbk_imit_inf.push_back(word);
+			}
+		}
+			
+	}
 
 	return ret_str;
 }
@@ -216,10 +232,10 @@ const ProcessFrameInf::CBK_DATA_M& ProcessFrameInf::getSortCBKData()
 	return sort_cbk_array_data;
 }
 
-QString ProcessFrameInf::fetchAnotherData(const QByteArray& receive_inf)
+QString ProcessFrameInf::fetchAnotherData(const QByteArray& receive_inf, bool imit_inf)
 {
 	FrameInf fi;
-	QString ret_str = fi.fetchAndCheck(receive_inf, par_rez, (cur_mode == "ПИ15") ? par_rez[22] - 1 : -1);
+	QString ret_str = fi.fetchAndCheck(receive_inf, par_rez, (cur_mode == "ПИ15") ? par_rez[22] - 1 : -1, imit_inf);
 	frames_inf.push_back(fi);
 	return ret_str;
 }
