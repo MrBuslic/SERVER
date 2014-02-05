@@ -438,8 +438,7 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 {
 	bool settings_file_exists = QFile::exists(fileName);
 	QSettings settings(fileName, QSettings::IniFormat);
-	if(!settings_file_exists)
-		params_mode_map = fp.getParams();
+	params_mode_map = fp.getParams();
 	
 	QMap<QString, QString> name_map = fp.getSettingsModeNamesMap();
 

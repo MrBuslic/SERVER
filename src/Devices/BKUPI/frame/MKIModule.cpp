@@ -22,6 +22,9 @@ HWModule& MKIModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 MKIModuleDevice::MKIModuleDevice(ViRsrc _addr): HWDevice()
 {
 	fpm = FrameParams().getParams();
+	QObject::connect(&ftr, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
+	QObject::connect(&fts, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
+	QObject::connect(&ftr, SIGNAL(KROReceived(bool)), &fts, SLOT(KROReceived(bool)));
 }
 
 void MKIModuleDevice::startMKIListen()

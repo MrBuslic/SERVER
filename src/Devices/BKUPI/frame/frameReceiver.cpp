@@ -392,7 +392,7 @@ bool FrameTcpSender::waitKRO()
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) :
 	FrameTcpBasic(parent), working(true),  socket(NULL), port(50164), need_receive_frames(false),
 	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
-	frame_num(0)
+	frame_num(0), imit_inf(false)
 {
 	//checkPath(frames_path);
 	checkPath(frames_path + "/RECEIVE_INFO");
@@ -505,7 +505,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	checkFrameAndRemoveSpecInf(receive_inf);
 	//receive_frames.append(receive_inf);
 	res_str += pfi.fetchCBKInf(receive_inf);
-	res_str += pfi.fetchAnotherData(receive_inf);
+	res_str += pfi.fetchAnotherData(receive_inf, imit_inf);
 	emit toProtocol(res_str);
 
 	QFile frame_file2(QString("%1/RECEIVE_INFO/frame%2.bin").arg(frames_path).arg(frame_num));
@@ -697,7 +697,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 		emit toProtocol(QString("Некорректная контрольная сумма сообщения: CRC 32 \n\tПРИНЯТАЯ: %1\n\tСГЕНЕРЕННАЯ: %2")
 			.arg(receive_crc32)
 			.arg(generate_crc32)
-			.toLocal8Bit()
+			.toStdString().c_str()
 			);
 
 		res = false;

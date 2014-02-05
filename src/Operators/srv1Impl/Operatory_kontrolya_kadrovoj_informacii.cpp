@@ -271,8 +271,6 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 	QList<unsigned short> local_array;
 	for(int frame_n = 1; frame_n <= N; ++frame_n)
 	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-
 		int counter = 0, j = 0;
 		QByteArray vals;
 		if(MKI == frame_source)
@@ -306,7 +304,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 
 			
 		int et_count = ETALON1.count();
-		if(et_count != 8)
+		if(et_count != 32)
 			throw std::logic_error(QString("Задано неверное количество элементов массива эталонов %1 вместо 32.")
 									.arg(et_count).toStdString().c_str()
 									);
@@ -479,7 +477,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	{
 		int len = 0;
 
-		for(int i(par_rez[22] - 1), end(par_rez[22] + par_rez[23] - 1); i < end; ++i)
+		for(int i((MKI == frame_source) ? 0 : par_rez[22] - 1), end((MKI == frame_source) ? vals.count() : par_rez[22] + par_rez[23] - 1); i < end; ++i)
 		{
 			BYTE val = vals[i];
 
@@ -487,10 +485,10 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				SCHBK.push_back(0);
 
 			if(!val)
-				throw std::logic_error(QString("Отсутствие символа %1").arg(++i).toStdString().c_str());
+				throw std::logic_error(QString("Отсутствие символа %1").arg((MKI == frame_source) ? par_rez[22] + i : ++i).toStdString().c_str());
 
 			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg(++i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg((MKI == frame_source) ? par_rez[22] + i : ++i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
 
 			unsigned short tmp_val = SCHBK.last().toUInt();
 			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
@@ -712,19 +710,78 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
-	int receive = mkprm_dev->getReceiveFramesCount();
-	QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
+	int receive = 0;
+	QList<int> par_rez;
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		receive = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		receive = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+	}
+
+	bool imitator = getModuleReference<FRAMEModule>().is_running();
 	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	if(MKI == frame_source)
-		throw std::logic_error("Текущий источник кадров - МКИ. Выполнение оператора невозможно.");
+	if((MKI == frame_source) && !imitator)
+		throw std::logic_error("Текущий источник кадров - МКИ. Имитатор выключен. Выполнение оператора невозможно.");
 
 	if(receive < N)
 		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
+		
+	if(imitator)
+	{
+		int i = 0, count = imit_inf_cbk.count(), CHBNT = 0;
+		if(frame_source == MKI)
+		{
+			
+			MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+			auto frames_data = mki_dev->getMKIReceiveFrames();
+			QList<WORD> receive_cbk = frames_data[N].getImitCBKInf();
+		
+			
+			for(auto itr(receive_cbk.begin()), end(receive_cbk.end()); itr != end; ++itr, ++i)
+			{
+				if(i == count)
+					i = 0;
+			
+				std::bitset<16> et = WORD(imit_inf_cbk[i].toUInt());
+				std::bitset<16> val = *itr;
+				CHBNT += (et ^= val).count();
+			}
+		}
+		else
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j); ++j)
+			{
+				int start = par_rez[8] - 1;
+				int ind = (j * (par_rez[1])) + start;
+				for(int k = ind, end_k = ind + 64; k < end_k; ++k)
+				{
+					if(i == count)
+						i = 0;
+
+					std::bitset<16> et = WORD(imit_inf_cbk[i].toUInt());
+					std::bitset<16> val = WORD(WORD(receive_frames[N][j][k] << 8) | receive_frames[N][j][++k]);
+					CHBNT += (et ^= val).count();
+				}
+			}
+		}
+		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error(QString("Число бит несравнения превышает заданное (%1 вместо %2)").arg(CHBNT).arg(CHBN).toStdString().c_str());
+		return (CHBNT >= CHBN);
+	}
 		
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 	QList<unsigned short> etalons;
@@ -1371,6 +1428,9 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
+
+	bool imitator = getModuleReference<FRAMEModule>().is_running();
+	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
 
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
 	mki_dev->setMode(REZHIM);

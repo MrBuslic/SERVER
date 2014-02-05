@@ -222,7 +222,12 @@ public:
 	{
 		max_frames_need_receive = N;
 	}
+	void setSaveImitInfCBK(bool flag)
+	{
+		imit_inf = flag;
+	}
 private:
+	bool imit_inf;
 	int psp_size;
 	int psp_bytes_in_str;
 	QTcpServer listenServer;
