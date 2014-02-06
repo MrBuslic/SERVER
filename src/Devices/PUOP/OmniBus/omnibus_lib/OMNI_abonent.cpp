@@ -70,6 +70,8 @@ bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned
 		sub_addr, 
 		cur_channel, 
 		cur_core);
+	if (newEntry == 0)
+		throw OMNI_AB_Error("Не удалось создать список для записи", -1);
 
 	for (int i = 0; i< msg_count; i++)
 	{

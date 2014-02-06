@@ -115,20 +115,20 @@ void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 }
 void FRAMEModule::add_psp()
 {
-	QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
-	frame_file.open(QIODevice::WriteOnly | QIODevice::Text);
-	QTextStream frame_stream(&frame_file);
+	//QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
+	//frame_file.open(QIODevice::WriteOnly | QIODevice::Text);
+	//QTextStream frame_stream(&frame_file);
 	for (int i = 0; i < FRAMEModuleDevice::STRING_COUNT; i++)
 	{
 		for (int j = 0; j < FRAMEModuleDevice::STRING_SIZE; j++)
 		{
 			out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] = (frame[i*FRAMEModuleDevice::STRING_SIZE+j] ^ psp[j]);
 			//out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] = frame[i*FRAMEModuleDevice::STRING_SIZE+j];
-			frame_stream << out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] << ";";
+			//frame_stream << out_frame[i*FRAMEModuleDevice::STRING_SIZE+j] << ";";
 		}
-		frame_stream << "\n";
+		//frame_stream << "\n";
 	}
-	frame_file.close();
+	//frame_file.close();
 }
 
 void FRAMEModule::setMode(QString _mode)

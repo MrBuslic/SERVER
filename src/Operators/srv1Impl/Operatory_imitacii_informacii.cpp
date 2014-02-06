@@ -316,7 +316,6 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 
 int MApplication::VKLYUCHIT_IMIT_KADR_impl(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
 {
-	(*getModuleReference<GSCHModule>())->generate_frame(0.5e-6, 250, 1, true);
 	REZHIM_KONTR_KADRA_impl("ПИ8");
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();

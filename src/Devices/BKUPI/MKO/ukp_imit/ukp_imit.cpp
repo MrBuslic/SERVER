@@ -141,11 +141,13 @@ void UKP_Imitator::bku_timer_slot()
 	}
 	catch (std::exception &e)
 	{
-		SErrorLog::Instance().writeln(e.what());
+		//SErrorLog::Instance().writeln(e.what());
+		SSignalClass::Instance().toProtocol(QString("Исключение в имитаторе УКП: %1").arg(e.what()));
 	}
 	catch(...)
 	{
-		SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
+		//SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
+		SSignalClass::Instance().toProtocol("Неизвестное исключение в имитаторе УКП");
 	}
 }
 
