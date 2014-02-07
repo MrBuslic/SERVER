@@ -47,8 +47,8 @@ int OMNI_Abonent::get_next_wait_time()
 
 bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words)
 {
-	//if(word_count > max_send_words)
-	//	throw OMNI_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
+	if(word_count > max_send_words)
+		throw OMNI_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
 
 	BTI1553_MsgDataWr(words, word_count, get_msg_addr(sub_addr), cur_core);
 
@@ -60,36 +60,30 @@ bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned
 	int tail_words = word_count % max_send_words;
 	
 	int msg_count = word_count / max_send_words;
-	unsigned short* tmp_words = new unsigned short[max_send_words];
-	LISTADDR newEntry = BTI1553_RTCreateList(LISTCRT1553_FIFO | LISTCRT1553_WRITE, 
-		LIST_SIZE, 
-		MSGCRT1553_DEFAULT, 
-		SUBADDRESS, 
-		address, 
-		XMT, 
-		sub_addr, 
-		cur_channel, 
-		cur_core);
+	boost::shared_ptr<unsigned short> tmp_words = boost::shared_ptr<unsigned short>(new unsigned short[max_send_words]);
+	LISTADDR list_addr = get_list_addr(sub_addr, msg_count+ ( (tail_words != 0) ? 1 : 0 ));
 
 	for (int i = 0; i< msg_count; i++)
 	{
-		std::copy(words+i*max_send_words, words+(i+1)*max_send_words, tmp_words);
+		std::copy(words+i*max_send_words, words+(i+1)*max_send_words, tmp_words.get());
 	
-		int tmp_count = BTI1553_ListDataWr(tmp_words, max_send_words, newEntry, cur_core);
-		if (tmp_count == 0)
-			throw OMNI_AB_Error("Не удалось осуществить запись", -1);
-		if (tmp_count != max_send_words)
-			throw OMNI_AB_Error((boost::format("Удалось записать только %i слов (должно быть %i)") % tmp_count % max_send_words).str().c_str(), -1);
+		MSGADDR msg_addr = BTI1553_ListAddr(i, list_addr, cur_core);
+		if (msg_addr == 0)
+			throw OMNI_AB_Error((boost::format("Не удалось получить адрес сообщения для записи. Подадрес %i номер сообщения %i") % sub_addr % i).str().c_str(), -1);
+
+		BTI1553_MsgDataWr(tmp_words.get(), max_send_words, msg_addr, cur_core);
+		
 	}
 	if (tail_words != 0)
 	{
-		std::copy(words+msg_count*max_send_words, words+msg_count*max_send_words+tail_words, tmp_words);
-	
-		int tmp_count = BTI1553_ListDataWr(tmp_words, tail_words, newEntry, cur_core);
-		if (tmp_count == 0)
-			throw OMNI_AB_Error("Не удалось осуществить запись", -1);
-		if (tmp_count != tail_words)
-			throw OMNI_AB_Error((boost::format("Удалось записать только %i слов (должно быть %i)") % tmp_count % tail_words).str().c_str(), -1);
+		std::copy(words+msg_count*max_send_words, words+msg_count*max_send_words+tail_words, tmp_words.get());
+		
+		MSGADDR msg_addr = BTI1553_ListAddr(msg_count, list_addr, cur_core);
+		if (msg_addr == 0)
+			throw OMNI_AB_Error((boost::format("Не удалось получить адрес сообщения для записи. Подадрес %i номер сообщения %i") % sub_addr % msg_count).str().c_str(), -1);
+
+		BTI1553_MsgDataWr(tmp_words.get(), tail_words, msg_addr, cur_core);
+		
 	}
 
 	return true;
@@ -370,7 +364,7 @@ MSGADDR OMNI_Abonent::get_msg_addr(int sub_addr)
 	return newEntry;
 }
 
-LISTADDR OMNI_Abonent::get_list_addr(int sub_addr)
+LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 {
 	
 	auto itr = addrCacheList.find(sub_addr);
@@ -378,8 +372,8 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr)
 		return itr->second;
 	
 
-	LISTADDR newEntry = BTI1553_RTCreateList(LISTCRT1553_FIFO | LISTCRT1553_WRITE, 
-		LIST_SIZE, 
+	LISTADDR newEntry = BTI1553_RTCreateList(LISTCRT1553_CIRCULAR | LISTCRT1553_WRITE, 
+		msg_count, 
 		MSGCRT1553_DEFAULT, 
 		SUBADDRESS, 
 		address, 
@@ -388,7 +382,20 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr)
 		cur_channel, 
 		cur_core);
 	
+	if (newEntry == 0)
+		throw OMNI_AB_Error("Не удалось создать список для записи", -1);
 	addrCacheList[sub_addr] = newEntry;
+
+	boost::shared_array<unsigned short> tmp_words = boost::shared_array<unsigned short>(new unsigned short[max_send_words]);
+	std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x5555);
+
+	for (int i =0; i< msg_count; i++)
+	{
+		tmp_words[0] = i;
+		int tmp_count = BTI1553_ListDataWr(tmp_words.get(), max_send_words, newEntry, cur_core);
+		if (tmp_count == 0)
+			throw OMNI_AB_Error((boost::format("Не удалось осуществить запись при создании списка. Подадрес %i") % sub_addr).str().c_str(), -1);
+	}
 
 	return newEntry;
 }
