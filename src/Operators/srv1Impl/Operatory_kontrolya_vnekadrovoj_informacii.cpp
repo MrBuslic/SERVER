@@ -2257,7 +2257,7 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 		{
 			retFlag = false;
 			toProtocol(QString("Несравнение элемента #%1: эталон = 0x%2, значение = 0x%3")\
-				.arg(idx).arg(refVal, 0, 16).arg(realVal, 0, 16));
+				.arg(idx-1).arg(refVal, 0, 16).arg(realVal, 0, 16));
 		}
 	}
 
