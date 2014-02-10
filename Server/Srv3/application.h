@@ -41,8 +41,7 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
-		std::system("taskkill /f /im frame_receiver");
-		FreeLibrary(MCA_LIB);
+		 FreeLibrary(MCA_LIB);
 	}
 	HANDLE EndSyncEvent;
 	HANDLE EndKpiEvent;
@@ -75,11 +74,15 @@ public:
 	static DWORD SendKPI(PMSG_PUOP kpi, void* par);
 	static DWORD EndSync(PMSG_PUOP kpi, void* par);
 	static DWORD EndKpi(PMSG_PUOP kpi, void* par);
+	static DWORD getKvitSCHZK(PMSG_PUOP kpi, void* par);
+	static DWORD getSCHBK(PMSG_PUOP kpi, void* par);
+	static DWORD getKvitKPI(PMSG_PUOP kpi, void* par);
 	void setRes(DWORD res)
 	{
 		last_res = res;
 	}
 private:
+	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
 	DWORD last_res;
 	static int swapInt(int a);
 	int func_res;
@@ -169,10 +172,9 @@ public slots:
 
 	void remoteCall(QString name, QVariantList args)
 	{
-		emit emitRemoteCall(name, args);
+		emit emitSendKPI(name, args);
 	}
 signals:
-	void finishReceiveFrames(QStringList f_files);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param ibep_state - состояние ИБЭП
@@ -189,7 +191,8 @@ signals:
 	 */
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
-	void emitRemoteCall(QString name, QVariantList args);
+	void emitSendKPI(QString name, QVariantList args);
+	void needFrameData(QVariant& data, QString type);
 };
 
 // Вывод сообщения в лог + возврат кода

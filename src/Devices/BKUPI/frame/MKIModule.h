@@ -66,6 +66,18 @@ public:
 		return frame_mode;
 	}
 	QList<int> Get_PAR_REZH();
+	WORD getLastFrameKPI()
+	{
+		return ftr.kvitKPI_fut.get();
+	}
+	WORD getLastFrameKvitSCHZK()
+	{
+		return ftr.kvitSCHZK_fut.get();
+	}
+	DWORD getLastFrameSCHBK()
+	{
+		return ftr.schbk_fut.get();
+	}
 private:
 	FrameParams fp;
 	FrameParams::frameParmsMap fpm;

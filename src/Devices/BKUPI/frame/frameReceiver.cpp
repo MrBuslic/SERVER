@@ -385,10 +385,6 @@ bool FrameTcpSender::waitKRO()
 }
 
 
-
-
-
-
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) :
 	FrameTcpBasic(parent), working(true),  socket(NULL), port(50164), need_receive_frames(false),
 	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
@@ -396,6 +392,9 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) :
 {
 	//checkPath(frames_path);
 	checkPath(frames_path + "/RECEIVE_INFO");
+	kvitSCHZK_fut = kvitSCHZK_prom.get_future();
+	kvitKPI_fut = kvitKPI_prom.get_future();
+	schbk_fut = schbk_prom.get_future();
 //	connect(&pfi, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocol(QString)));
 }
 
@@ -479,7 +478,7 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf)
 				emit toProtocol(QString("Ошибка отправки квитанции о принятии кадра %1").arg(socket->errorString()));
 				res = false;
 			}
-			if(max_frames_need_receive && (frame_num == max_frames_need_receive))
+			if(max_frames_need_receive && (frame_num == max_frames_need_receive) && (max_frames_need_receive != -1))
 			{
 				need_receive_frames = false;
 				emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
@@ -489,6 +488,7 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf)
 	
 	return res;
 }
+
 
 bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
@@ -505,7 +505,13 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	checkFrameAndRemoveSpecInf(receive_inf);
 	//receive_frames.append(receive_inf);
 	res_str += pfi.fetchCBKInf(receive_inf);
-	res_str += pfi.fetchAnotherData(receive_inf, imit_inf);
+	FrameInf fi;
+	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
+
+	kvitKPI_prom.set_value(fi.getFindKvit() & FrameInf::DA_KPI);
+	kvitSCHZK_prom.set_value(fi.getFindKvit() & FrameInf::DA_SCHZK);
+	schbk_prom.set_value(fi.getSCHBK());
+
 	emit toProtocol(res_str);
 
 	QFile frame_file2(QString("%1/RECEIVE_INFO/frame%2.bin").arg(frames_path).arg(frame_num));

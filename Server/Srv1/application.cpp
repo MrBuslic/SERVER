@@ -545,3 +545,41 @@ QString MApplication::get_utc()
 {
 	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }
+
+
+QVariant MApplication::getFrameData(QString data_type_str)
+{
+	try
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
+			NACHAT_PRIEM_VCH_impl(-1, "");
+
+		if(data_type_str == "КПИ")
+		{
+			return mki_dev->getLastFrameKPI();
+		}
+		if(data_type_str == "СЧБК")
+		{
+			DWORD schbk = mki_dev->getLastFrameSCHBK();
+			return QVariantList() << WORD(schbk >> 16) << WORD(schbk);
+		}
+		if(data_type_str == "СЧЗК")
+		{
+			return mki_dev->getLastFrameKvitSCHZK();
+		}
+	}
+	catch(std::logic_error& err)
+	{
+		toProtocol(err.what());
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в операторе UE_CHKU_VCH. %1:%2").arg(__FILE__).arg(__LINE__));
+	}
+	return QVariant();
+}
