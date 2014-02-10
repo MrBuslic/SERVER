@@ -499,7 +499,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	else
 	{
 		QList<QByteArray> receive_frames;
-		int ind_i = -1, ind_j = - 1;
+		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
 		bool stop_cycles = false;
 		if(MKI == frame_source)
 		{
@@ -513,7 +513,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			for(int i = N-1; (i < receive) && !stop_cycles; ++i)
 			{
 				QByteArray tmp_ba;
-				for(int j = par_rez[20] - 1, end = par_rez[21]; (j < end) && !stop_cycles; ++j)
+				for(int j = first_str, end = str_count; (j < end) && !stop_cycles; ++j)
 					tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
 				receive_frames.push_back(tmp_ba);
 			}
@@ -524,20 +524,23 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			vals = receive_frames[i];
 			for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
 			{
-				ind_i = i;
-				ind_j = std::distance(vals.begin(), itr);
-				stop_cycles = true;
+				if(!(*itr))
+				{
+					ind_i = i;
+					ind_j = std::distance(vals.begin(), itr);
+					stop_cycles = true;
+				}
 			}
 		}
 		if((ind_i == -1) || (ind_j == -1))
 			throw std::logic_error("Не найдены строки без информации СЧБК.");
 
-		int k = -1, l = - 1;
+		int k = -1, l = - 1, 
 		stop_cycles = false;
 		for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
 		{
 			vals = receive_frames[i];
-			for(int j = (i == ind_i) ? ind_j : par_rez[20] - 1, end = par_rez[21]; (j < end) && !stop_cycles; ++j)
+			for(int j = (i == ind_i) ? ind_j : first_str, end = str_count; (j < end) && !stop_cycles; ++j)
 			{
 				if(vals[j])
 				{
@@ -553,8 +556,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		int len = 0;
 		for(int i = k; i < receive; ++i)
 		{	
-			vals = receive_frames[i];
-			for(int j = (k == i) ? l : par_rez[20] - 1, end = par_rez[21]; j < end; ++j)
+			for(int j = (k == i) ? l : first_str, end = str_count; j < end; ++j)
 			{
 				BYTE val = vals[j];
 				if(!val || (len > 32))
@@ -1320,7 +1322,7 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
 int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
-	if(N <= 0)
+	if((N <= 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();

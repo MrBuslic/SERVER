@@ -26,8 +26,6 @@ MApplication::MApplication(QObject *parent)
 	}
 	
 	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
-
-	std::system((QCoreApplication::applicationDirPath()+"/frame_receiver.exe -e").toLocal8Bit().data());
 }
 
 void MApplication::sendIbepState(bool show_msg)
@@ -85,13 +83,15 @@ void MApplication::connectFunctions()
 	assign_handler(OP_KPRD_SENDKPI, (PtrToFunc)MApplication::SendKPI, this);
 	assign_handler(OP_ENDSYNC, (PtrToFunc)MApplication::EndSync, this);
 	assign_handler(OP_ENDSENDKPI, (PtrToFunc)MApplication::EndKpi, this);
-	
+	assign_handler(OP_GETKVITSCHZK, (PtrToFunc)MApplication::getKvitSCHZK, this);
+	assign_handler(OP_GETSCHBK, (PtrToFunc)MApplication::getSCHBK, this);
+	assign_handler(OP_GETKVITKPI, (PtrToFunc)MApplication::getKvitKPI, this);
 }
 
 DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
 {
 	DWORD* kp = kpi->kpi.dwKPI;
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "emitRemoteCall", Qt::DirectConnection, 
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "emitSendKPI", Qt::DirectConnection, 
 								Q_ARG(QString, "ВЫДАТЬ_КПИ"), Q_ARG(QVariantList, 
 								QVariantList()	<< swapInt(int(kp[0])) 
 												<< swapInt(int(kp[1])) 
@@ -133,3 +133,49 @@ DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 	return 0;
 }
 
+DWORD MApplication::getKvitSCHZK(PMSG_PUOP kpi, void* par)
+{
+	MApplication* m_app = static_cast<MApplication*>(par);
+	QVariant res;
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "needFrameData", Qt::DirectConnection, Q_ARG(QVariant&, res), Q_ARG(QString, "КПИ"));
+	if(kpi && kpi->yesSCHZK)
+	{
+		*(kpi->yesSCHZK) = res.toBool();
+		return 0;
+	}
+	else
+		return 1;
+}
+
+DWORD MApplication::getSCHBK(PMSG_PUOP kpi, void* par)
+{
+	MApplication* m_app = static_cast<MApplication*>(par);
+
+	QVariant res;
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "needFrameData", Qt::DirectConnection, Q_ARG(QVariant&, res), Q_ARG(QString, "СЧБК"));
+	if(kpi && kpi->SCHBK)
+	{
+		QVariantList res_list = res.toList();
+
+		*(kpi->SCHBK) = WORD(res_list[0].toInt());
+		*(kpi->SCHBK + 1) = WORD(res_list[1].toInt());
+		return 0;
+	}
+	else
+		return 1;
+}
+
+DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
+{
+	MApplication* m_app = static_cast<MApplication*>(par);
+	QVariant res;
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "needFrameData", Qt::DirectConnection, Q_ARG(QVariant&, res), Q_ARG(QString, "СЧЗК"));
+	
+	if(kpi && kpi->yesKPI)
+	{
+		*(kpi->yesKPI) = res.toBool();
+		return 0;
+	}
+	else
+		return 1;
+}

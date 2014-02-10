@@ -15,6 +15,7 @@
 #include <QTcpSocket>
 #include <qfile.h>
 #include "cbkinf_descriptor.h"
+#include <boost/thread/future.hpp>
 
 class MyTimer
 {
@@ -226,7 +227,13 @@ public:
 	{
 		imit_inf = flag;
 	}
+	boost::shared_future<WORD> kvitSCHZK_fut;
+	boost::shared_future<WORD> kvitKPI_fut;
+	boost::shared_future<DWORD> schbk_fut;
 private:
+	boost::promise<WORD> kvitSCHZK_prom;
+	boost::promise<WORD> kvitKPI_prom;
+	boost::promise<DWORD> schbk_prom;
 	bool imit_inf;
 	int psp_size;
 	int psp_bytes_in_str;

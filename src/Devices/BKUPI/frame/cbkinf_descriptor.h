@@ -12,6 +12,10 @@ public:
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte = -1, bool imit_inf = false);
 	const QByteArray& getSCHBKData()
 	{
+		return schbk_arr;
+	}
+	DWORD getSCHBK()
+	{
 		return schbk;
 	}
 	const QByteArray& getSCHBIStr()
@@ -38,21 +42,27 @@ public:
 	{
 		return sp;
 	}
+	enum KVIT_FLAGS{NET_KPI = 1, DA_KPI = 2, NET_SCHZK = 4, DA_SCHZK = 8};
+	int getFindKvit();
 	const QList<WORD>& getImitCBKInf()
 	{
 		return cbk_imit_inf;
 	}
 private:
+	DWORD schbk;//СЧБК
+	int find_kvits;
 	QByteArray firstStr;//СЧБИ
 	QByteArray secondStr;//SHI
 	QByteArray kvit;//par_rez[12], par_rez[13] каждой строки
-	QByteArray schbk;//СЧБК
+	QByteArray schbk_arr;//СЧБК массив
 	QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
 	QList<WORD> cbk_imit_inf;
 	QString checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez);
 	QString checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez);
+	void fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez);
+	QString fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte);
 };
 
 class ProcessFrameInf
@@ -73,7 +83,7 @@ public:
 	QString setModeParams(QString mode, QList<int> params);
 	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num);
 	void clearData();
-	QString fetchAnotherData(const QByteArray& receive_inf, bool imit_inf);
+	QString fetchAnotherData(const QByteArray& receive_inf,	FrameInf& fi, bool imit_inf);
 	const QList<FrameInf>& getReceiveData();
 	QString fetchCBKInf(const QByteArray& receive_inf);
 	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);

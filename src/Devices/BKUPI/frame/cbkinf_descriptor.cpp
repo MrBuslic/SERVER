@@ -33,26 +33,12 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 
 	firstStr.resize(bytes_in_str);
 	std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, firstStr.begin());
-
-	if(schbk_byte == -1)
-	{
-		schbk.resize(bytes_in_str);
-		std::copy(firstStr.begin(), firstStr.end(), schbk.begin());
-	}
-	else
-	{
-		for(int i = 0; i < str_count; ++i)
-			schbk.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
-	}
 		
 	secondStr.resize(bytes_in_str);
 	std::copy(receive_inf.begin() + bytes_in_str, receive_inf.begin() + bytes_in_str * 2, secondStr.begin());
 
-	for(int i = 0; i < str_count; ++i)
-	{
-		kvit.push_back(receive_inf[bytes_in_str * i + par_rez[12] - 1]);
-		kvit.push_back(receive_inf[bytes_in_str * i + par_rez[13] - 1]);
-	}
+	fetchDataAndFindKvit(receive_inf, par_rez);
+	ret_str += fetchDataSCHBK(receive_inf, par_rez, schbk_byte);
 	
 	for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
 		for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
@@ -73,9 +59,76 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 		}
 			
 	}
-
 	return ret_str;
 }
+
+int FrameInf::getFindKvit()
+{
+	return find_kvits;
+}
+
+void FrameInf::fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez)
+{
+	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
+
+	for(int i = 0; i < str_count; ++i)
+	{
+		BYTE schzk_val = receive_inf[bytes_in_str * i + par_rez[12] - 1];
+		if(schzk_val == 0x0f)
+			find_kvits |= NET_SCHZK; 
+		if(schzk_val == 0xf0)
+			find_kvits |= DA_SCHZK; 
+
+		BYTE kpi_val = receive_inf[bytes_in_str * i + par_rez[13] - 1];
+		if(kpi_val == 0x0f)
+			find_kvits |= NET_KPI; 
+		if(kpi_val == 0xf0)
+			find_kvits |= DA_KPI; 
+
+		kvit.push_back(schzk_val);
+		kvit.push_back(kpi_val);
+	}
+}
+
+QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte)
+{
+	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
+
+	if(schbk_byte == -1)
+	{
+		schbk_arr.resize(bytes_in_str);
+		std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, schbk_arr.begin());
+	}
+	else
+	{
+		for(int i = 0; i < str_count; ++i)
+			schbk_arr.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
+	}
+	auto zero_itr = std::find_if(schbk_arr.begin(), schbk_arr.end(), [](const BYTE& val){return val == 0;});
+	if(zero_itr != schbk_arr.end())
+		return "Не найдены строки без информации СЧБК.";
+
+	auto data_itr = std::find_if(zero_itr, schbk_arr.end(), [](const BYTE& val){return val != 0;});
+	if(data_itr != schbk_arr.end())
+		return "Не найдено начало СЧБК.";
+
+	int len = 0;
+	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
+	{
+		BYTE val = *itr;
+		if((len == 32) && val)
+			return "Превышение допустимой длины СЧБК.";
+
+		if((val != 0x0F) && (val != 0xF0))
+		{
+			schbk = 0;
+			return QString("Ошибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(val);
+		}
+		schbk  = (schbk << 1) + (val == 0xF0);
+	}
+	return "";
+}
+
 
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
 {
@@ -232,9 +285,8 @@ const ProcessFrameInf::CBK_DATA_M& ProcessFrameInf::getSortCBKData()
 	return sort_cbk_array_data;
 }
 
-QString ProcessFrameInf::fetchAnotherData(const QByteArray& receive_inf, bool imit_inf)
+QString ProcessFrameInf::fetchAnotherData(const QByteArray& receive_inf, FrameInf& fi, bool imit_inf)
 {
-	FrameInf fi;
 	QString ret_str = fi.fetchAndCheck(receive_inf, par_rez, (cur_mode == "ПИ15") ? par_rez[22] - 1 : -1, imit_inf);
 	frames_inf.push_back(fi);
 	return ret_str;
