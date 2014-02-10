@@ -123,6 +123,7 @@ namespace BU_Data
 
 		explicit MkoOKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
 
+		int getOKRawWord(const int okId) const;
 		int getOK(const int okId) const;
 		int getOKByName(const QString& name) const;
 

@@ -71,6 +71,7 @@ public slots:
 	void getMArray_MBK04(QVariantList& outValues, const int arrayID, const double timeAt);
 	void getMArray_MKO(QVariantList& outValues, const int arrayID, const double timeAt);
 	void getOKs_MKO(QVariantList& outValues, const QVariantList& okIDs, const double timeAt);
+	void getOKRawWord(int& outValue, const int& okId);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	void reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, 

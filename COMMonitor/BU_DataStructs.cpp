@@ -10,6 +10,23 @@ namespace BU_Data
 	const StateSnapshotBase::onboardTimeType StateSnapshotBase::TIME_EPSILON = 0.1;
 	const StateSnapshotBase::onboardTimeType StateSnapshotBase::ONBOARD_TIMESTEP = 4.0;
 
+	int MkoOKSnapshot::getOKRawWord(const int okId) const
+	{
+		const OKDesc* descr = OKController().getDescByNom(okId);
+		int wordNum = static_cast<unsigned char>(descr->get<2>()) - 1; // в таблице номера слов с 1
+		int okHash = encodeAddrData(
+			wordNum / 32,
+			static_cast<unsigned char>(descr->get<0>()), 
+			static_cast<unsigned char>(descr->get<1>()), 
+			wordNum % 32); 
+
+		auto it = values.find(okHash);
+		if (it == values.end())
+			throw OkSnapshotException("OK value not found");
+		BuMsgWord rawOkWord = it->second;
+		return rawOkWord;
+	}
+
 	int MkoOKSnapshot::getOK(const int okId) const
 	{
 		const OKDesc* descr = OKController().getDescByNom(okId);
