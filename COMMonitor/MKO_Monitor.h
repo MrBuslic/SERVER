@@ -83,6 +83,7 @@ public:
 	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
 	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
 	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
+	int getOKRawWord(const int okId);
 
 	/// Управление мониторингом обменов
 	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
@@ -215,6 +216,7 @@ public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);
+	
 };
 
 template <class StateStorage>

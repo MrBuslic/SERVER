@@ -299,6 +299,19 @@ void MonAppl::getOKs_MKO( QVariantList& outValues, const QVariantList& okIDs, co
 	}
 }
 
+void MonAppl::getOKRawWord( int& outValue, const int& okId)
+{
+	try
+	{
+		outValue = mko_monitor.getOKRawWord(okId);
+	}
+	catch(const std::exception& err)
+	{
+		emit toLogList(QVariantList() << QString("Ошибка getOKRawWord: %1").arg(err.what()));
+	}
+}
+
+
 bool MonAppl::startCyclogram( const QString& fname, const QVariantList& stepsToRun )
 {
 	try
