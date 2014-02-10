@@ -385,7 +385,7 @@ int MApplication::ISX_VV_VS_impl()
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_ISHVVS + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 0, "МКО", 90000);
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, "МКО", 120000);
 	return res;
 }
 

@@ -140,10 +140,10 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 
 		if (timeOffset > 4.0 + TIME_EPSILON)
 		{
-			emit toLogList(QVariantList() <<
+			/*emit toLogList(QVariantList() <<
 				QString("Mko_Monitor::onboardTimeStamp: превышено максимальное время "
 				"ожидания синхронизации. Последняя достоверная метка БВ №%1").arg(latestOnboardTick)
-				);
+				);*/
 			timeOffset = 4.0 - TIME_EPSILON;
 		}
 	}

@@ -311,7 +311,7 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 			SetHold(0); // отпускаем машины
 		}
 
-		throw std::exception(QString("Ошибка в процессе записи (шаг %1)").arg(i).toLocal8Bit());
+		throw std::exception(QString("Ошибка в процессе записи (шаг %1)").arg(i).toStdString().c_str());
 	}
 
 	if ((runFlags & rfNoHold) == 0)
