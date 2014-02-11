@@ -3,6 +3,7 @@
 
 #pragma warning (push, 0)
 #include <boost/shared_ptr.hpp>
+#include <boost/shared_array.hpp>
 #include <boost/noncopyable.hpp>
 
 #include <vector>
@@ -315,7 +316,7 @@ protected:
 	bool send_data_async(int sub_addr, int word_count, unsigned short* WORDS, MSGADDR* f2msg);
 
 	MSGADDR get_msg_addr(int sub_addr);
-	LISTADDR get_list_addr(int sub_addr);
+	LISTADDR get_list_addr(int sub_addr, int msg_count);
 private:
 	std::map<int, MSGADDR> addrCache;	// subaddr -> MSGADDR
 	std::map<int, LISTADDR> addrCacheList;

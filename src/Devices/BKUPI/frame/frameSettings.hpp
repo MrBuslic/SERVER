@@ -29,6 +29,7 @@ public:
 
 	FrameParams()
 	{
+		tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
 		QString settings_f_name = getFname();
 		if(updateDefaultParamsSettings(settings_f_name))
 		{

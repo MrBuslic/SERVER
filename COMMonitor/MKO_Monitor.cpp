@@ -140,10 +140,10 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 
 		if (timeOffset > 4.0 + TIME_EPSILON)
 		{
-			emit toLogList(QVariantList() <<
+			/*emit toLogList(QVariantList() <<
 				QString("Mko_Monitor::onboardTimeStamp: превышено максимальное время "
 				"ожидания синхронизации. Последняя достоверная метка БВ №%1").arg(latestOnboardTick)
-				);
+				);*/
 			timeOffset = 4.0 - TIME_EPSILON;
 		}
 	}
@@ -592,6 +592,21 @@ QVariantList Mko_Monitor::getMArray_MBK04( const int arrayID, const double timeA
 QVariantList Mko_Monitor::getMArray_MKO( const int arrayID, const double timeAt )
 {
 	return getMArray<BU_Data::MkoMArraySnapshot>(&mkoArrayStates, arrayID, timeAt);
+}
+
+int Mko_Monitor::getOKRawWord(const int okId)
+{
+	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Current();
+	if (sshot == nullptr)
+		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
+	try
+	{
+		return sshot->getOKRawWord(okId);
+	}
+	catch (const BU_Data::OkSnapshotException&)
+	{
+		return -1;
+	}
 }
 
 QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double timeAt )

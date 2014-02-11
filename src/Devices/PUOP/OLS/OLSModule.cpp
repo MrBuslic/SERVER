@@ -131,6 +131,7 @@ void OLSModuleDevice::wait_ready()
 		if (flag == UNOLS_WAIT)
 			return;
 		n++;
+		if (n>250)
 			throw std::exception("Данные не были подготовлены");
 		Sleep(20);
 	}
@@ -438,6 +439,8 @@ void OLSModuleDevice::frame_init(float _freq)
 	throw_error(stat);
 
 	form_sost tmp_sost;
+	tmp_sost.data[0] = 0x000000FF;
+	tmp_sost.data[1] = 0x00000000;
 	tmp_sost.mask[0] = 0xFFFFFFFF;
 	tmp_sost.mask[1] = 0xFFFFFFFF;
 	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения

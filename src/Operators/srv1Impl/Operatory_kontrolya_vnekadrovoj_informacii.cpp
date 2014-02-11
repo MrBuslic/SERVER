@@ -2150,7 +2150,36 @@ int MApplication::REZHIM_ZAPROS6_impl(int N)
 
 int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 {
-	return NOT_IMPLEMENTED;
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+	for (int i = 0; i < NOM1_ZNACH1.length(); ++i)
+	{
+		QVariantList tmp = NOM1_ZNACH1.at(i).toList();
+		int okID = tmp.at(0).toInt();
+		int okNewVal = tmp.at(1).toInt();
+		const OKDesc* descr = OKController().getDescByNom(okID);
+
+		int word_num = 32*(descr->get<4>()-1)+descr->get<5>();
+
+		int okOldVal = 0;
+		mon->getOKRawWord(okOldVal, okID);
+
+		OKDATA data = descr->get<3>();
+		std::bitset<16> okMask(0xFFFF);
+		// у однобитового ОКа начало и конец совпадают по номеру бита -> добавляем 1
+		for (int i=data.bits.first; i<data.bits.second + 1; ++i)
+		{
+			okMask.reset(i);
+		}
+		
+		okOldVal &= okMask.to_ulong();
+
+		okOldVal += (okNewVal << data.bits.first);
+
+		ZAP_M_impl("М4", word_num, QVariantList() << okOldVal);
+	}
+
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
@@ -2257,7 +2286,7 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 		{
 			retFlag = false;
 			toProtocol(QString("Несравнение элемента #%1: эталон = 0x%2, значение = 0x%3")\
-				.arg(idx).arg(refVal, 0, 16).arg(realVal, 0, 16));
+				.arg(idx-1).arg(refVal, 0, 16).arg(realVal, 0, 16));
 		}
 	}
 

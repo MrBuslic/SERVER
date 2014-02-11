@@ -72,8 +72,8 @@ void UKP_Imitator::bku_timer_slot()
 			{
 				int tmp = decode_utc(cur_UTC);
 
-				utc_arr[0] = tmp & 0xFFFF;			// FIXME: поправил вслепую, проверить!
-				utc_arr[1] = (tmp >> 16) & 0xFFFF;
+				utc_arr[0] = (tmp >> 16) & 0xFFFF;
+				utc_arr[1] = tmp & 0xFFFF;			// FIXME: поправил вслепую, проверить!
 			}
 
 			UKP_DATA::iterator ukp_itr = imit_data.find(cur_BV);
@@ -141,11 +141,13 @@ void UKP_Imitator::bku_timer_slot()
 	}
 	catch (std::exception &e)
 	{
-		SErrorLog::Instance().writeln(e.what());
+		//SErrorLog::Instance().writeln(e.what());
+		SSignalClass::Instance().toProtocol(QString("Исключение в имитаторе УКП: %1").arg(e.what()));
 	}
 	catch(...)
 	{
-		SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
+		//SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
+		SSignalClass::Instance().toProtocol("Неизвестное исключение в имитаторе УКП");
 	}
 }
 
@@ -195,7 +197,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 	array_itr.value().new_array = true;
 	for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
 	{
-		array_itr.value().array_data[itr->toList().at(0).toInt()-1] =  itr->toList().at(1).toInt();
+		array_itr.value().array_data[itr->toList().at(0).toInt()] =  itr->toList().at(1).toInt();
 	}
 }
 

@@ -385,7 +385,7 @@ int MApplication::ISX_VV_VS_impl()
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_ISHVVS + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 0, "МКО", 90000);
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, "МКО", 120000);
 	return res;
 }
 
@@ -404,7 +404,10 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 
 	int data_res = omni_bu.get_awaited_msg(read_ks, tmp_list);
 	if (data_res == 0)
-		LOG_AND_RETURN("Ожидаемое чтение не было зафиксировано", LOGIC_ERROR);
+	{
+		toProtocol("Ожидаемое чтение не было зафиксировано");
+		res = LOGIC_ERROR;
+	}
 	(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
 	tmp_list.pop_back();
 	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
