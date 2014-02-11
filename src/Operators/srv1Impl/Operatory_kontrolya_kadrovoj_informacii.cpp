@@ -535,7 +535,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		if((ind_i == -1) || (ind_j == -1))
 			throw std::logic_error("Не найдены строки без информации СЧБК.");
 
-		int k = -1, l = - 1, 
+		int k = -1, l = - 1; 
 		stop_cycles = false;
 		for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
 		{

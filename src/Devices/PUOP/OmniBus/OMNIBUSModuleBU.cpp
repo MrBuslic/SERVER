@@ -89,7 +89,7 @@ int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data)
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if (itr != awaited_msgs.end())
 	{
-		if (itr->flag == 0)
+		if (itr->flag != 1)
 			return 0;
 		_data = itr->data[0].toList();
 		return itr->flag;
