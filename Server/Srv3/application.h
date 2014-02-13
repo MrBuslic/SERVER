@@ -174,6 +174,11 @@ public slots:
 	{
 		emit emitSendKPI(name, args);
 	}
+	void getFrameData(QVariantList& res_list, QString type)
+	{
+		emit needFrameData(res_list, type);
+	}
+	void testSignalSlot();
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -192,7 +197,7 @@ signals:
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
 	void emitSendKPI(QString name, QVariantList args);
-	void needFrameData(QVariant& data, QString type);
+	void needFrameData(QVariantList& data, QString type);
 };
 
 // Вывод сообщения в лог + возврат кода
