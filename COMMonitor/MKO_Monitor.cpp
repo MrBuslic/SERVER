@@ -327,13 +327,13 @@ void Mko_Monitor::read_chan(CHANNELS chan)
 			{
 				emit toLogList(QVariantList() 
 					<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
-					<< codec->toUnicode(msg.what()));
+					<< QString::fromLocal8Bit(msg.what()));
 			}
 			catch (const std::exception& other)
 			{
 				emit toLogList(QVariantList() 
 					<< "МОНИТОР МКО: ошибка при обработке сообщений:"
-					<< codec->toUnicode(other.what()));
+					<< QString::fromLocal8Bit(other.what()));
 			}
 		}
 		
