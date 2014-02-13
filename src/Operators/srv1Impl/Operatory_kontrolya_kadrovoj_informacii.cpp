@@ -499,8 +499,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	else
 	{
 		QList<QByteArray> receive_frames;
-		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
 		bool stop_cycles = false;
+		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
+		
 		if(MKI == frame_source)
 		{
 			auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
@@ -535,7 +536,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		if((ind_i == -1) || (ind_j == -1))
 			throw std::logic_error("Не найдены строки без информации СЧБК.");
 
-		int k = -1, l = - 1; 
+		int k = -1, l = - 1;
 		stop_cycles = false;
 		for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
 		{

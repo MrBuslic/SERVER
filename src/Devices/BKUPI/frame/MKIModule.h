@@ -78,6 +78,7 @@ public:
 	{
 		return ftr.schbk_fut.get();
 	}
+	void kpiSend();
 private:
 	FrameParams fp;
 	FrameParams::frameParmsMap fpm;

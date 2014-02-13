@@ -197,7 +197,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 	array_itr.value().new_array = true;
 	for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
 	{
-		array_itr.value().array_data[itr->toList().at(0).toInt()] =  itr->toList().at(1).toInt();
+		array_itr.value().array_data[itr->toList().at(0).toInt()-1] =  itr->toList().at(1).toInt();
 	}
 }
 

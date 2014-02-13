@@ -388,7 +388,7 @@ bool FrameTcpSender::waitKRO()
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) :
 	FrameTcpBasic(parent), working(true),  socket(NULL), port(50164), need_receive_frames(false),
 	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
-	frame_num(0), imit_inf(false)
+	frame_num(0), imit_inf(false), need_frame_num(-1)
 {
 	//checkPath(frames_path);
 	checkPath(frames_path + "/RECEIVE_INFO");
@@ -478,9 +478,10 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf)
 				emit toProtocol(QString("Ошибка отправки квитанции о принятии кадра %1").arg(socket->errorString()));
 				res = false;
 			}
-			if(max_frames_need_receive && (frame_num == max_frames_need_receive) && (max_frames_need_receive != -1))
+			if(max_frames_need_receive && (frame_num == max_frames_need_receive))
 			{
 				need_receive_frames = false;
+				frame_num = 0;
 				emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
 			}
 		}
@@ -507,10 +508,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	res_str += pfi.fetchCBKInf(receive_inf);
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
+	if(frame_num == need_frame_num)
+	{
+		kvitKPI_prom.set_value(fi.getFindKvit() & FrameInf::DA_KPI);
+		kvitSCHZK_prom.set_value(fi.getFindKvit() & FrameInf::DA_SCHZK);
+		schbk_prom.set_value(fi.getSCHBK());
+		need_frame_num = -1;
+	}
 
-	kvitKPI_prom.set_value(fi.getFindKvit() & FrameInf::DA_KPI);
-	kvitSCHZK_prom.set_value(fi.getFindKvit() & FrameInf::DA_SCHZK);
-	schbk_prom.set_value(fi.getSCHBK());
 
 	emit toProtocol(res_str);
 
@@ -584,24 +589,31 @@ void FrameTcpReceiver::readData()
 void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 {
 	const int spec_inf = 8;
+	int cur_err_count = 0;
 	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
 	{		
+		receive_inf.remove(cur_ind, psp_size);
 		int end = cur_ind +  bytes_in_str;
 		if((cur_ind + bytes_in_str) >= count)
 			end = count;
 
 		///Проверка строки на наличие сбоев
-		BYTE first = receive_inf[cur_ind + end];
-		BYTE second = receive_inf[cur_ind + end + 1];
+		BYTE first = receive_inf[end];
+		BYTE second = receive_inf[end + 1];
+		receive_inf.remove(end, spec_inf);
+
 		WORD control_word = (second << 8) | first;
-		int inf_in_str = bytes_in_str;
+		int max_err_in_frame = 5, inf_in_str = bytes_in_str;
 		if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
 		{
 			inf_in_str = control_word & 0x7fff;
-			emit toProtocol(QString("Ошибка в строке номер %1: количество данных(без сбоев) %2").arg(str_num + 1).arg(inf_in_str));
+			if(cur_err_count < max_err_in_frame)
+				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));
+			if(cur_err_count == max_err_in_frame)
+				emit toProtocol("Количество ошибок превысило допустимое");
+			
+			++cur_err_count;
 		}
-		receive_inf.remove(str_num * bytes_in_str, psp_size);
-		receive_inf.remove(cur_ind + inf_in_str, spec_inf + bytes_in_str - inf_in_str);
 	}
 }
 
@@ -712,4 +724,18 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 	frame_data.chop(4);//удаляем CRC32
 	
 	return res;
+}
+
+void FrameTcpReceiver::kpiSend()
+{
+	if(kvitKPI_fut.is_ready())
+		kvitKPI_fut.get();
+
+	if(kvitSCHZK_fut.is_ready())
+		kvitSCHZK_fut.get();
+
+	if(schbk_fut.is_ready())
+		schbk_fut.get();
+
+	need_frame_num = frame_num + 1;
 }

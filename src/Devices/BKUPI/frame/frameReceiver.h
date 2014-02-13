@@ -227,10 +227,12 @@ public:
 	{
 		imit_inf = flag;
 	}
+	void kpiSend();
 	boost::shared_future<WORD> kvitSCHZK_fut;
 	boost::shared_future<WORD> kvitKPI_fut;
 	boost::shared_future<DWORD> schbk_fut;
 private:
+	int need_frame_num;
 	boost::promise<WORD> kvitSCHZK_prom;
 	boost::promise<WORD> kvitKPI_prom;
 	boost::promise<DWORD> schbk_prom;

@@ -943,7 +943,7 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
-	QVariant getFrameData(QString data_type_str);
+	void getFrameData(QVariantList& res, QString data_type_str);
 	void ExecuteASNCmd(int cmd, QString str);
 
 	void Interupt()

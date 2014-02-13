@@ -136,11 +136,12 @@ DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 DWORD MApplication::getKvitSCHZK(PMSG_PUOP kpi, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
-	QVariant res;
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "needFrameData", Qt::DirectConnection, Q_ARG(QVariant&, res), Q_ARG(QString, "КПИ"));
+	QVariantList res;
+	QMetaObject::invokeMethod(m_app, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "СЧЗК"));
 	if(kpi && kpi->yesSCHZK)
 	{
-		*(kpi->yesSCHZK) = res.toBool();
+
+		*(kpi->yesSCHZK) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
 	else
@@ -151,14 +152,13 @@ DWORD MApplication::getSCHBK(PMSG_PUOP kpi, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
 
-	QVariant res;
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "needFrameData", Qt::DirectConnection, Q_ARG(QVariant&, res), Q_ARG(QString, "СЧБК"));
+	QVariantList res;
+	QMetaObject::invokeMethod(m_app, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "СЧБК"));
+	
 	if(kpi && kpi->SCHBK)
 	{
-		QVariantList res_list = res.toList();
-
-		*(kpi->SCHBK) = WORD(res_list[0].toInt());
-		*(kpi->SCHBK + 1) = WORD(res_list[1].toInt());
+		*(kpi->SCHBK) = WORD(res.count() ? res[0].toInt() : 0);
+		*(kpi->SCHBK + 1) = WORD((res.count() > 1) ? res[1].toInt() : 0);
 		return 0;
 	}
 	else
@@ -168,14 +168,22 @@ DWORD MApplication::getSCHBK(PMSG_PUOP kpi, void* par)
 DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
-	QVariant res;
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "needFrameData", Qt::DirectConnection, Q_ARG(QVariant&, res), Q_ARG(QString, "СЧЗК"));
+	QVariantList res;
+	QMetaObject::invokeMethod(m_app, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "КПИ"));
 	
 	if(kpi && kpi->yesKPI)
 	{
-		*(kpi->yesKPI) = res.toBool();
+		*(kpi->yesKPI) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
 	else
 		return 1;
+}
+
+void MApplication::testSignalSlot()
+{
+	QVariantList res;
+	getFrameData(res, "КПИ");
+	//QMetaObject::invokeMethod(this, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "КПИ"));
+	int ff = res.count();
 }

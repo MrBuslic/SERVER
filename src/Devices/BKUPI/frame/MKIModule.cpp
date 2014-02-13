@@ -80,3 +80,8 @@ QList<int> MKIModuleDevice::Get_PAR_REZH()
 {
 	return fpm.value(frame_mode);
 };
+
+void MKIModuleDevice::kpiSend()
+{
+	ftr.kpiSend();
+}

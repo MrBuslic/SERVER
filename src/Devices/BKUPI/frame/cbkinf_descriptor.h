@@ -61,7 +61,7 @@ private:
 	QList<WORD> cbk_imit_inf;
 	QString checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez);
 	QString checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez);
-	void fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez);
+	QString fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez);
 	QString fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte);
 };
 
