@@ -184,7 +184,7 @@ private:
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
 	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
-	QList<ListenerPtr> listeners;
+	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений
 	QVariantList timer_msg_list;

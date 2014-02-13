@@ -8,6 +8,8 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/foreach.hpp>
 
+#include <boost/assign.hpp>
+
 #include <QString>
 #include <QTime>
 #include <QTextCodec>
@@ -16,7 +18,7 @@ namespace BUCycle
 {
 	using namespace boost::property_tree;
 
-	static MkoXchgEndpoint MkoXchgEndpoint_fromXML(wptree node)
+	static MkoXchgEndpoint MkoXchgEndpoint_fromXML(const wptree& node)
 	{
 		MkoXchgEndpoint ret;
 		ret.line = node.get<int>(L"<xmlattr>.line");
@@ -38,7 +40,7 @@ namespace BUCycle
 		return ret;
 	}
 
-	static ValueFilter ValueFilter_fromXML(wptree node)
+	static ValueFilter ValueFilter_fromXML(const wptree& node)
 	{
 		ValueFilter ret;
 		ret.valueLo = node.get<int>(L"<xmlattr>.valueLo");
@@ -47,7 +49,7 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoDataXchg* MkoDataXchg_fromXML(wptree node)
+	static MkoDataXchg* MkoDataXchg_fromXML(const wptree& node)
 	{
 		MkoDataXchg* ret = new MkoDataXchg();
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
@@ -62,7 +64,7 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoF4Xchg* MkoF4Xchg_fromXML(wptree node)
+	static MkoF4Xchg* MkoF4Xchg_fromXML(const wptree& node)
 	{
 		MkoF4Xchg* ret = new MkoF4Xchg();
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
@@ -70,7 +72,7 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoForbiddenXchg* MkoForbiddenXchg_fromXML(wptree node)
+	static MkoForbiddenXchg* MkoForbiddenXchg_fromXML(const wptree& node)
 	{
 		MkoForbiddenXchg* ret = new MkoForbiddenXchg();
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
@@ -78,7 +80,8 @@ namespace BUCycle
 		return ret;
 	}
 
-	static BasicMkoOperation* MkoOperation_fromXML(wptree node, QObject* parent = nullptr)
+	//////////////////////////////////////////////////////////////////////////
+	static BaseOperation* MkoOperation_fromXML(const wptree& node, QObject* parent = nullptr)
 	{
 		if (node.get_child_optional(L"ForbiddenExchange"))
 		{
@@ -107,14 +110,14 @@ namespace BUCycle
 		}
 	}
 
-	static WaitOperation* WaitOperation_fromXML(wptree node, QObject* parent = nullptr)
+	static BaseOperation* WaitOperation_fromXML(const wptree& node, QObject* parent = nullptr)
 	{
 		WaitOperation* ret = new WaitOperation(parent);
 		ret->delay = node.get<int>(L"<xmlattr>.delay");
 		return ret;
 	}
 
-	static DataArrayVerification* DataArrayVerification_fromXML(wptree node, 
+	static BaseOperation* DataArrayVerification_fromXML(const wptree& node, 
 		QObject* parent = nullptr)
 	{
 		DataArrayVerification* ret = new DataArrayVerification(parent);
@@ -129,7 +132,7 @@ namespace BUCycle
 		return ret;
 	}
 
-	static OkOperation* OkOperation_fromXML(wptree node, QObject* parent = nullptr)
+	static BaseOperation* OkOperation_fromXML(const wptree& node, QObject* parent = nullptr)
 	{
 		OkOperation* ret = new OkOperation(parent);
 		BOOST_FOREACH(const wptree::value_type & block, node)
@@ -151,6 +154,18 @@ namespace BUCycle
 		}
 		return ret;
 	}
+	
+	static BaseOperation* OnboardTimeWaitOperation_fromXML(const wptree& node, QObject* parent = nullptr)
+	{
+		int startTime = node.get<int>(L"<xmlattr>.start");
+		int endTime = node.get<int>(L"<xmlattr>.end");
+
+		OnboardTimeWaitOperation* ret = new OnboardTimeWaitOperation(parent);
+		ret->SetStartTime(startTime);
+		ret->SetEndTime((endTime <= 0) ? startTime + 4 : endTime);
+		return ret;	
+	}
+	//////////////////////////////////////////////////////////////////////////
 
 #pragma warning(push, 0)
 #pragma warning(disable: 4244)
@@ -162,7 +177,7 @@ namespace BUCycle
 	}
 #pragma warning(pop)
 
-	static Stage* StagePtr_fromXML(wptree node, QObject* parent = nullptr)
+	static Stage* StagePtr_fromXML(const wptree& node, QObject* parent = nullptr)
 	{
 		if (!node.get(L"<xmlattr>.dummy", L"").empty())
 		{
@@ -179,35 +194,28 @@ namespace BUCycle
 		pStage->waitTime  = node.get<double>(L"<xmlattr>.timeWait");
 
 		pStage->kuName = fixFkenEncoding(node.get<std::wstring>(L"InitialMkoEvent.<xmlattr>.kuName"));
-		pStage->initialOp = MkoOperation_fromXML(node.get_child(L"InitialMkoEvent"), pStage);
+		pStage->initialOp = static_cast<BUCycle::BaseMkoOperation *>\
+			(MkoOperation_fromXML(node.get_child(L"InitialMkoEvent"), pStage));
 		//pStage->initialOp->SetStartTime(pStage->startTime);
+
+		typedef BaseOperation* (*tpOpParser)(const wptree&, QObject*);
+		static const std::map<std::wstring, tpOpParser> parserMap = boost::assign::map_list_of\
+			(L"OkOp",						&OkOperation_fromXML)
+			(L"MkoOp",					&MkoOperation_fromXML)
+			(L"WaitOp",					&WaitOperation_fromXML)
+			(L"ArrayOp",				&DataArrayVerification_fromXML)
+			(L"OnboardAwaitOp", &OnboardTimeWaitOperation_fromXML);
 
 		BOOST_FOREACH(const wptree::value_type & opNode, node.get_child(L"Operations"))
 		{
-			BaseOperation* opPtr;
-			if (!opNode.first.compare(L"OkOp"))
-			{
-				opPtr = OkOperation_fromXML(opNode.second, pStage);
-			}
-			else if (!opNode.first.compare(L"MkoOp"))
-			{
-				opPtr = MkoOperation_fromXML(opNode.second, pStage);
-			}
-			else if (!opNode.first.compare(L"WaitOp"))
-			{
-				opPtr = WaitOperation_fromXML(opNode.second, pStage);
-			}
-			else if (!opNode.first.compare(L"ArrayOp"))
-			{
-				opPtr = DataArrayVerification_fromXML(opNode.second, pStage);
-			}
-			else
+			auto it = parserMap.find(opNode.first);
+			if (it == parserMap.end())
 			{
 				delete pStage;
 				throw std::invalid_argument("Unsupported operation type!");
 			}
 
-			pStage->operations.push_back(opPtr);
+			pStage->operations.push_back((*(it->second))(opNode.second, pStage));
 		}
 
 		return pStage;
