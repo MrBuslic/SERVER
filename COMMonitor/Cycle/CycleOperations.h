@@ -60,7 +60,12 @@ namespace BUCycle
 
 		typedef QPair<QList<int>, ValueFilter> OkValues;
 		QList<OkValues> values;
+	
+	private slots:
+			void onTimer();
+
 	private:
+		static const int OK_DELAY = 4;		
 		QString VerifyOKNumbers();
 	};
 

@@ -179,6 +179,22 @@ std::string SEQ_Handler::timeStamp()
 														%  tmp_time.usec).str();
 }
 
+//////////////////////////////////////////////////////////////////////////
+
+
+OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
+	: chan(-1), swd(NO_SWD), swd2(NO_SWD), cwd(INVALID_CWD), cwd2(INVALID_CWD), 
+	receive(false), isF4(false), reserveBus(false),
+	F4code(-1), addr(-1), saddr(-1),
+	noReply(0), abMsgError(0), abServiceRequest(0), abBroadcast(0), abBusy(0),
+	abFailure(0), abBusControl(0), abOuFailure(0), 
+	haveError(0), errProtocol(0), errSync(0), errDatacount(0), errManchester(0),
+	errParity(0), errWord(0), errRetry(0), errSystem(0)
+{
+	Parse1553(pRec1553, pRecMore);
+	BuildDescription();
+}
+
 inline static std::string formatMsgPart(const std::string& descr, const int value)
 {
 	return boost::str(boost::format(" %s 0x%04X") % descr % value);
@@ -186,22 +202,15 @@ inline static std::string formatMsgPart(const std::string& descr, const int valu
 
 void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore )
 {
-	int msg_rt = 0;
-	int msg_chan = (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
-
-	this->time_stamp = (boost::format("%02i:%02i:%02i.%03i.%03i МКО %i")	
+	this->time_stamp = (boost::format("%02i:%02i:%02i.%03i.%03i")	
 		%  BTICard_IRIGFieldGetHours(   pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetMin(     pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetSec(     pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetMillisec(pRecMore->timestamph, pRec1553->timestamp)
 		%  BTICard_IRIGFieldGetMicrosec(pRecMore->timestamph, pRec1553->timestamp)
-		%  msg_chan).str();
+		).str();
 
-	std::stringstream msgDescr;
-	msgDescr << this->time_stamp;
-
-	this->chan			= msg_chan;
-	this->swd2			= pRec1553->cwd2;
+	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 
 	this->haveError		= (pRec1553->error & MSGERR1553_ANYERR)		? 1 : 0;
 
@@ -216,34 +225,26 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	
 	this->noReply		= (pRec1553->error & MSGERR1553_NORESP)		? 1 : 0;
 
-	this->abMsgError		= 0;
-	this->abServiceRequest	= 0;
-	this->abBroadcast		= 0;
-	this->abBusy			= 0;
-	this->abFailure			= 0;
-	this->abBusControl		= 0;
-	this->abOuFailure		= 0;
-
 	if (pRec1553->activity & MSGACT1553_RCVCWD1) 
 	{
 		this->cwd = pRec1553->cwd1;
+
+		int msg_rt = 0;
 		BTI1553_ValUnpackCWD(this->cwd, &this->addr, &msg_rt, &this->saddr, &this->F4code);
 		this->receive = (msg_rt != 0);
+
 		this->isF4 = (this->saddr == 0) || (this->saddr == 31);
-
-		msgDescr << ((pRec1553->activity & MSGACT1553_BUS) ? ".Р" : ".О");
-
-		msgDescr << " КС 0x" <<  std::hex << std::setfill('0')
-			<< std::setw(4) << pRec1553->cwd1 << std::setfill(' ') << std::dec;
-		msgDescr << (msg_rt ? " прием с адреса " : " передача на адрес ");
-		msgDescr << this->addr << "/" << this->saddr << " " << this->F4code << " сл.";
+		this->reserveBus = (pRec1553->activity & MSGACT1553_BUS);
 	}
 
+	if (pRec1553->activity & MSGACT1553_RCVCWD2)
+	{
+		this->cwd2 = pRec1553->cwd2;
+	}
+	
 	if (pRec1553->activity & MSGACT1553_RCVSWD1)
 	{
 		this->swd = pRec1553->swd1;
-
-		msgDescr << formatMsgPart("ОС", this->swd);
 
 		this->abMsgError		= (this->swd & SWD1553_ME)    ? 1 : 0;
 		this->abServiceRequest	= (this->swd & SWD1553_SRQ)   ? 1 : 0;
@@ -252,7 +253,52 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 		this->abFailure			= (this->swd & SWD1553_SSF)   ? 1 : 0;
 		this->abBusControl		= (this->swd & SWD1553_DBC)   ? 1 : 0;
 		this->abOuFailure		= (this->swd & SWD1553_TF)    ? 1 : 0; //???
+	}
+	
+	if (pRec1553->activity & MSGACT1553_RCVSWD2) 
+	{
+		this->swd2 = pRec1553->swd2;
+	}
 
+	if ( (!this->receive) || (this->receive && (pRec1553->activity & MSGACT1553_RCVSWD1)) )
+	{
+		std::copy(pRec1553->data, pRec1553->data + pRec1553->datacount, 
+			std::back_inserter(this->words));
+	}
+}
+
+void OMNI_msg::BuildDescription()
+{
+	std::stringstream msgDescr;
+	msgDescr << this->time_stamp;
+	msgDescr << " МКО " << this->chan;
+	msgDescr << (this->reserveBus ? ".Р" : ".О");
+
+	if (this->cwd != INVALID_CWD)
+	{
+		msgDescr << " КС 0x" <<  std::hex << std::setfill('0')
+			<< std::setw(4) << this->cwd << std::setfill(' ') << std::dec;
+
+		if (this->isF4)
+		{
+			msgDescr << " адрес " << this->addr << "/" << this->saddr <<
+				" команда Ф4 = " << this->F4code;
+		}
+		else
+		{
+			msgDescr << (this->receive ? " прием с адреса " : " передача на адрес ");
+			msgDescr << this->addr << "/" << this->saddr << " " << this->F4code << " сл.";
+		}
+	}
+
+	if (this->cwd2 != INVALID_CWD)
+	{
+		msgDescr << formatMsgPart("КС2", this->cwd2);
+	}
+
+	if (this->swd != NO_SWD)
+	{
+		msgDescr << formatMsgPart("ОС", this->swd);
 		msgDescr << " (" << ((this->swd & SWD1553_TAMASK) >> 11) << " адр.";
 
 		if (this->abMsgError)
@@ -271,21 +317,20 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 			msgDescr << " 'неисправность ОУ'";
 		msgDescr << ")";
 	}
-	else
-		this->swd = 0xFF;
-	
-	if (pRec1553->activity & MSGACT1553_RCVSWD2) 
+
+	if (this->swd2 != NO_SWD)
 	{
-		msgDescr << formatMsgPart("ОС2", pRec1553->swd2);
+		msgDescr << formatMsgPart("ОС2", this->swd2);
 	}
-	
-	else if (this->noReply)
+
+	if (this->noReply)
 	{
 		msgDescr << " нет ответа";
 	}
-	else if (this->haveError)
+
+	if (this->haveError)
 	{
-		msgDescr << formatMsgPart(" ошибка: ", pRec1553->error);
+		msgDescr << " ошибка: ";
 
 		if (this->errProtocol)
 			msgDescr << " 'ошибка протокола'";
@@ -305,10 +350,5 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 			msgDescr << " 'системная ошибка'";
 	}
 
-	if ( (!msg_rt) || (msg_rt && (pRec1553->activity & MSGACT1553_RCVSWD1)) )
-	{
-		msgDescr << "\n";
-		std::copy(pRec1553->data, pRec1553->data + pRec1553->datacount, std::back_inserter(this->words));
-	}
 	this->msg = msgDescr.str();
 }

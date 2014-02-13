@@ -22,10 +22,9 @@ class OMNIBUS_INTERFACE;
 class OMNI_msg
 {
 public:
-	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
-	{
-		Parse1553(pRec1553, pRecMore);
-	}
+	static const int NO_SWD = 0xFF;
+	static const int INVALID_CWD = 0xFFFF;
+	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 
 	typedef unsigned long BITFIELD;
 
@@ -34,7 +33,9 @@ public:
 	/// Ответное слово
 	int swd, swd2;
 	/// Командное слово
-	unsigned short cwd;
+	unsigned short cwd, cwd2;
+	// Признак передачи по резервному каналу
+	bool reserveBus;
 	/// Признак приема/передачи
 	bool receive;
 	/// Признак того, что обмен формата Ф4
@@ -90,6 +91,7 @@ public:
 	QVariantList words;
 private:
 	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
+	void BuildDescription();
 };
 
 /**
