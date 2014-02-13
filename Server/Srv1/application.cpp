@@ -122,7 +122,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
-		addModule<FRAMEModule>(false);
 		addModule<MKIModule>(false);
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);

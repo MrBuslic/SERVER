@@ -175,16 +175,14 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 	return compare_flag;
 }
 
-bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
+bool ADSModuleDevice::check_data_detail(INT_VECT chans)
 {
 	bool res = true;
 
-	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
+	for (int i=0; i<( word_count* 8); i++)
 	{
-		if((i == 14) || (i ==15) || (i == 30) || (i == 31))
-			continue;
 
-		if (std::find(chans.begin(), chans.end(), i+pyro_ads_start_chan+1)!= chans.end())
+		if (std::find(chans.begin(), chans.end(), i+1)!= chans.end())
 		{
 			//найдено
 			if ( (pyro_channels[i].pyro_impulses[BELOW].count() == 1) && (pyro_channels[i].pyro_impulses[ABOVE].count() == 2) )
@@ -193,7 +191,7 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 				if ( (tmp_len < 2) || (tmp_len > 20) )
 				{
 					res = false;
-					err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+pyro_ads_start_chan+1).arg(tmp_len);
+					err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+1).arg(tmp_len);
 				}
 			}
 			else
@@ -217,7 +215,68 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 			if ( (pyro_channels[i].pyro_impulses[BETWEEN].count() != 0) || (pyro_channels[i].pyro_impulses[BELOW].count() != 0) )
 			{
 				res = false;
-				err_list << QString("Не норма на неожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
+				err_list << QString("Не норма на неожидаемом канале %1").arg(i+1);
+				err_list << "Импульсы ниже:";
+				for (int j =0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
+					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
+				err_list << "Импульсы между:";
+				for (int j =0; j < pyro_channels[i].pyro_impulses[BETWEEN].count(); j++)
+					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BETWEEN][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BETWEEN][j].end_ind);
+				err_list << "Импульсы над:";
+				for (int j =0; j < pyro_channels[i].pyro_impulses[ABOVE].count(); j++)
+					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[ABOVE][j].begin_ind).arg(pyro_channels[i].pyro_impulses[ABOVE][j].end_ind);
+			}
+
+		}
+
+	}
+	return res;
+
+}
+
+bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
+{
+	bool res = true;
+
+	for (int i=pyro_ads_start_chan; i<( word_count* 8); i++)
+	{
+		if((i == 14) || (i ==15) || (i == 30) || (i == 31))
+			continue;
+
+		if (std::find(chans.begin(), chans.end(), i+1)!= chans.end())
+		{
+			//найдено
+			if ( (pyro_channels[i].pyro_impulses[BELOW].count() == 1) && (pyro_channels[i].pyro_impulses[ABOVE].count() == 2) )
+			{
+				int tmp_len = pyro_channels[i].pyro_impulses[BELOW][0].end_ind - pyro_channels[i].pyro_impulses[BELOW][0].begin_ind;
+				if ( (tmp_len < 2) || (tmp_len > 20) )
+				{
+					res = false;
+					err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+1).arg(tmp_len);
+				}
+			}
+			else
+			{
+				res = false;
+				err_list << QString("Не норма на ожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
+				err_list << "Импульсы ниже:";
+				for (int j =0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
+					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
+				err_list << "Импульсы между:";
+				for (int j =0; j < pyro_channels[i].pyro_impulses[BETWEEN].count(); j++)
+					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BETWEEN][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BETWEEN][j].end_ind);
+				err_list << "Импульсы над:";
+				for (int j =0; j < pyro_channels[i].pyro_impulses[ABOVE].count(); j++)
+					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[ABOVE][j].begin_ind).arg(pyro_channels[i].pyro_impulses[ABOVE][j].end_ind);
+
+			}
+		}
+		else
+		{
+			if ( (pyro_channels[i].pyro_impulses[BETWEEN].count() != 0) || (pyro_channels[i].pyro_impulses[BELOW].count() != 0) )
+			{
+				res = false;
+				err_list << QString("Не норма на неожидаемом канале %1").arg(i+1);
 				err_list << "Импульсы ниже:";
 				for (int j =0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
 					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
@@ -238,18 +297,18 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 bool ADSModuleDevice::check_shortcuts()
 {
 	bool res = true;
-	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
+	for (int i=pyro_ads_start_chan; i< (word_count * 8); i++)
 	{
 		if((i == 14) || (i ==15) || (i == 30) || (i == 31))
 			continue;
 		if (pyro_channels[i].pyro_impulses[BELOW].count() != 0)
 		{
-			err_list << QString("КЗ на 0 на канале %1").arg(i+pyro_ads_start_chan+1);
+			err_list << QString("КЗ на 0 на канале %1").arg(i+1);
 			res = false;
 		}
 		if (pyro_channels[i].pyro_impulses[ABOVE].count() != 0)
 		{
-			err_list << QString("КЗ на 27 на канале %1").arg(i+pyro_ads_start_chan+1);
+			err_list << QString("КЗ на 27 на канале %1").arg(i+1);
 			res = false;
 		}
 	}
@@ -263,7 +322,7 @@ void ADSModuleDevice::read_data_pyro()
 	if (ads_vect.isEmpty())
 		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
 
-	for (int i=0; i<( (word_count-pyro_ads_start_group) * 8); i++)
+	for (int i=0; i< (word_count* 8); i++)
 		pyro_channels << PyroChannel();
 
 	SErrorLog::Instance().writeln("////////////////////////////////////");
@@ -272,12 +331,12 @@ void ADSModuleDevice::read_data_pyro()
 	{
 		++mm;
 		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
-		for (int i=pyro_ads_start_group; i<word_count; i++)
+		for (int i=0; i<word_count; i++)
 		{
 			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
 			for (int j=0; j<8; j++)//размер DWORD / 2
 			{
-				PyroChannel& tmp_channel = pyro_channels[ (i-pyro_ads_start_group)*8 + j];
+				PyroChannel& tmp_channel = pyro_channels[ i*8 + j];
 
 				int tmp_data;
 				if (!equal((*itr)[i], j) )

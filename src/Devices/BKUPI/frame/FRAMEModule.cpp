@@ -24,6 +24,11 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 	return *this;
 }
 
+void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
+{
+	dev_map[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+}
+
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
@@ -31,7 +36,6 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
-	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 }
 
 void FRAMEModuleDevice::init()
@@ -144,10 +148,11 @@ void FRAMEModule::setModeParams(QList<int> _params)
 void FRAMEModule::start_imit()
 {
 	frame_thread = boost::shared_ptr<FrameThread>(new FrameThread);
-	frame_thread->set_ols((**this)->ols());
-	frame_thread->turn_on();
+	frame_thread->set_ols(0, dev_map[0]);
+	frame_thread->set_ols(1, dev_map[1]);
 	frame_thread->modify_frame(out_frame);
 	frame_thread->start();
+	frame_thread->turn_on();
 	running = true;
 }
 void FRAMEModule::stop_imit()
@@ -276,31 +281,51 @@ void FrameDataIncluder::includeSP(BYTE* frame_data, BYTE* SP, int len) const
 
 
 FrameThread::FrameThread() : QThread(), new_frame(false), on(true),
-			frame_group	 (FRAME_D_1,	    FRAME_D_2,		FRAMEModuleDevice::FRAME_SIZE,		true)
+			frame_group0	 (FRAME_TRIG_1,	    FRAME_D_4,		FRAMEModuleDevice::STRING_SIZE_BYTE,		true),
+			frame_group1	 (FRAME_TRIG_1,	    FRAME_D_4,		FRAMEModuleDevice::STRING_SIZE_BYTE,		true),
+			trig_group		 (FRAME_TRIG_1,	    FRAME_D_4,		3,											true)
 {
 }
 
 void FrameThread::run()
 {
-  while(on)
-  {
-    if (new_frame)
-    {
-      /*OLSModuleDevice::frame_end = false;
-      while (!OLSModuleDevice::frame_end)
-        Sleep(10);*/
-    	set_channels(frame_group);        
-      ////////////////////
-      new_frame = false;
-    }
-  }
+	while(on)
+	{
+		for (int i = 0; i < 6; i++)
+		{
+			while (!OLSModuleDevice::string_end)
+				Sleep(10);
+			if ( (i%2) == 0)
+			{
+				modify_string(i, frame_group0);
+				set_channels(0, frame_group0);        
+			}
+			else
+			{
+				modify_string(i, frame_group0);
+				set_channels(1, frame_group1); 
+			}
+			OLSModuleDevice::string_end = false;
+		}
+	}
+}
+
+void FrameThread::first_trig()
+{
+	trig_group.clear_channels();
+	trig_group.set_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, 1);
+	ols_map[1]->set_channels(trig_group, false);
 }
 
 void FrameThread::turn_on()
 {
-	ols->set_mask(frame_group.get_mask()[0]);
+	ols_map[0]->set_mask(frame_group0.get_mask()[0]);
+	ols_map[1]->set_mask(frame_group1.get_mask()[0]);
 	on = true;
-	set_channels(frame_group);
+	OLSModuleDevice::string_end = true;
+	while (OLSModuleDevice::string_end)
+		Sleep(10);
+	first_trig();
 }
 
 void FrameThread::turn_off()
@@ -308,23 +333,33 @@ void FrameThread::turn_off()
   on = false;
 }
 
-void FrameThread::set_channels(const Chan_group& chan_group)
+void FrameThread::set_channels(int i, const Chan_group& chan_group)
 {
-	ols->set_channels(chan_group, false, -1);
+	ols_map[i]->set_channels(chan_group, false, -1, true);
 }
 
 void FrameThread::modify_frame(BYTE_ARRAY _frame)
 {
-	frame_group.clear_channels();
-	for (int i = 0; i < FRAMEModuleDevice::FRAME_SIZE/8; i++)
+	frame_mutex.lock();
+	frame = _frame;
+	frame_mutex.unlock();
+}
+
+void FrameThread::modify_string(int str_num, Chan_group& chan_group)
+{
+	frame_mutex.lock();
+	chan_group.clear_channels();
+	for (int i = (str_num*FRAMEModuleDevice::STRING_SIZE); i < ((str_num+1)*FRAMEModuleDevice::STRING_SIZE); i++)
 	{
 		for (int j = 0; j < 8; j++)
 		{
 
-			if (_frame[i] & (1 << j))
-				frame_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2, (i*8 + j));
+			if (frame[i] & (1 << j))
+				chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i*8 + j));
 			
 		}
 	}
-  new_frame = true;
+
+	chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, (str_num+1)*FRAMEModuleDevice::STRING_SIZE_BYTE - 1);
+	frame_mutex.unlock();
 }

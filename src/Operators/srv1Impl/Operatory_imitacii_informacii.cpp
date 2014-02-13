@@ -314,57 +314,8 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 	return res;
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_KADR_impl(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
+int MApplication::VKLYUCHIT_IMIT_KADR_TAKTY_impl(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
 {
-	REZHIM_KONTR_KADRA_impl("ПИ8");
-	auto& frame_handler = getModuleReference<FRAMEModule>();
-	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
-	frame_handler.setMode("ПИ8");
-	frame_handler.setModeParams(modeData);
 	(*getModuleReference<GSCHModule>())->generate_frame(CHASTOTA, PERIODY, DLINA, (FRONT == 1)/*0.5e-6f, 250, 1, true*/);
-	OCHISTIT_IMIT_KADR_impl();
-	getModuleReference<FRAMEModule>().start_imit();
-	return SUCCESS;
-}
-int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
-{
-	getModuleReference<FRAMEModule>().stop_imit();
-	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
-	return SUCCESS;
-}
-int MApplication::OCHISTIT_IMIT_KADR_impl()
-{
-	auto& frame_handler = getModuleReference<FRAMEModule>();
-
-	QFile psp_file(QCoreApplication::applicationDirPath() + "/pi8.psp");
-	if (!psp_file.open(QIODevice::ReadOnly | QIODevice::Text))
-		return 1;
-	
-	QTextStream in_psp(&psp_file);
-	QStringList tmp_list  = in_psp.readAll().split("\n");
-	BYTE_ARRAY tmp_psp = BYTE_ARRAY(new BYTE[tmp_list.count()]);
-	int i =0;
-	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
-	{
-		tmp_psp[i] = itr->toInt();
-	}
-	psp_file.close();
-	frame_handler.set_psp(tmp_psp);
-
-	QFile frame_file(QCoreApplication::applicationDirPath() + "/pi8.dat");
-	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
-		return 1;
-	
-	QTextStream in_frame(&frame_file);
-	tmp_list  = in_frame.readAll().split("\n");
-	BYTE_ARRAY tmp_frame = BYTE_ARRAY(new BYTE[tmp_list.count()]);
-	i =0;
-	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
-	{
-		tmp_frame[i] = itr->toInt();
-	}
-	frame_file.close();
-	frame_handler.init_frame(tmp_frame);
-
 	return SUCCESS;
 }

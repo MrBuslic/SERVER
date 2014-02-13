@@ -1,0 +1,269 @@
+#include "application.h"
+#include "frameSettings.hpp"
+
+class DataGenerator
+{
+public:
+	DataGenerator(const QVariantList& data) : srcData(data), cycle(0) 
+	{
+		assert(data.size() == BLOCK_SIZE_WORDS);
+	};
+
+	unsigned char operator()()
+	{
+	// каждое слово эталона используется на 2 итерациях генерации
+		size_t arrayidx = (cycle / 2 ) % BLOCK_SIZE_WORDS; // индекс разбиваемого слова в эталоне
+		unsigned short dataWord = static_cast<unsigned short>(srcData[arrayidx].toUInt());
+		if (cycle % 2 == 0) // первым выделяем старший байт слова
+			dataWord >>= 8;
+		cycle++;
+		return (dataWord & 0xFF);
+	};
+	static const int	BLOCK_SIZE_WORDS = 32;
+
+protected:
+	const QVariantList& srcData;
+	int				 cycle;
+};
+
+/**
+ * \page Операторы_для_имитации_кадра
+ */
+/**
+ * \brief Оператор установки имитируемой специнформации
+
+ *
+Оператор должен выполнять следующие действия
+1 ) Установить признаки ИМ_СП и ПАР_СП в 0. 
+
+
+\param ЭТАЛОН1 - массив из 32 -  х 16 -  разрядных слов,  используемых для имитации СП 
+
+ */
+int MApplication::ZADAT_IMIT_SP_impl(QVariantList ETALON1)
+{
+	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
+		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
+						ARGUMENT_ERROR);
+	bool imitator = getModuleReference<FRAMEModule>().is_running();
+
+	if (!imitator)
+		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+
+	bool PI8 = true;
+
+	auto modeData = FrameParams().getParams().value("ПИ8");
+
+// Длина строки информации
+	size_t lineSize = modeData[5];
+	
+	// Массив под одну строку информации
+	std::vector<ViInt8> data(lineSize);
+	// Заполняем строку размноженным эталоном
+	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
+
+// Количество строк
+	size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
+
+// Массив под всю информацию кадра - строки * ширина
+	std::vector<ViInt8> DTS(A * lineSize);
+// Заполнение массива строками
+	//for (auto it = DTS.begin(); it != DTS.end(); it += A)
+	//	std::copy(data.begin(), data.end(), it);
+for (size_t i = 0; i < A; ++i)
+	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
+
+// debug
+	QString dump = "Отправляемые данные: ";
+	for (int i = 0; i < 64; ++i)
+	dump += QString("%1 ").arg(data[i], 0, 16);
+	toProtocol(dump);
+
+	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	getModuleReference<FRAMEModule>().set_sp(tmp_arr, DTS.size());
+
+	return SUCCESS; 
+}
+/**
+ * \brief Оператор установки СЧБК для имитации и отработки прерывания 2
+
+ *
+Оператор должен записать в п а 8 МКПА два слова СД1 из 16 -  ти старших разрядов СЧБК,  СД2 из 16 младших разрядов СЧБК
+
+
+\param СЧБК - тридцатидвухразрядное слово,  по умолчанию сохраняется старая информация 
+
+ */
+int MApplication::ZADAT_IMIT_SCHBK_impl(int SCHBK)
+{
+	if (getModuleReference<FRAMEModule>().is_running())
+		getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	else
+		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+	return SUCCESS;
+}
+/**
+ * \brief Оператор установки СЧБИ для имитации
+
+ *
+Оператор должен записать СЧБИ
+
+
+\param СЧБИ1 - тридцатидвухразрядное слово,  по умолчанию сохраняется старая информация 
+
+ */
+int MApplication::ZADAT_IMIT_SCHBI_impl(QVariantList SCHBI1)
+{
+	if (getModuleReference<FRAMEModule>().is_running())
+		getModuleReference<FRAMEModule>().set_schbi(SCHBI1);
+	else
+		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+	return SUCCESS;
+}
+/**
+ * \brief Оператор установки порядка имитации квитанций КПИ и СЧЗК
+
+ *
+Оператор должен выполнять следующие действия
+1 ) Квитанции ДА СЧЗК поставить в соответствие биты 11,  квитанции НЕТ СЧЗК -  10,  квитанции ДА КПИ -  1,  квитанции НЕТ КПИ -  0. 
+2 ) Составить из битов –  шестнадцатиразрядное слово( начиная со старшего разряда в порядке следования параметров в операторе),  которое записать в п а 9 МКПА. 
+
+\param ИМЯ - имя квитанции 
+
+ */
+int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
+{
+	auto ResolveCommand = [](QString name) -> char
+	{
+	static const std::map<QString, int> nameMap = boost::assign::map_list_of\
+		("ДА_СЧЗК",	0x3)
+		("НЕТ_СЧЗК", 0x2)
+		("ДА_КПИ",	 0x1)
+		("НЕТ_КПИ",	0x0);
+
+	auto res = nameMap.find(name);
+	if (res == nameMap.end())
+		throw std::invalid_argument("Не найдено имя квитанции");
+
+	return res->second;
+	};
+
+	if (getModuleReference<FRAMEModule>().is_running())
+		getModuleReference<FRAMEModule>().set_kvit(3-ResolveCommand(IMYA.toStdString().c_str()/*.toLocal8Bit()*/));
+	else
+		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+
+	return SUCCESS;
+}
+/**
+ * \brief Оператор установки имитируемой информации ЦБК
+
+ *
+Оператор должен обеспечить запись слов из массива в п а 10 МКПА в порядке их следования в массиве,  начиная с нулевого индекса. 
+
+\param ИМЯ1 - массив из 32 -  х 16 -  разрядных слов,  содержащих имитируемую информацию 
+
+ */
+int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
+{
+	if (getModuleReference<FRAMEModule>().is_running())
+	{
+		auto modeData = FrameParams().getParams().value("ПИ8");
+
+		// Длина строки информации
+		size_t lineSize = modeData[5];
+	
+		// Массив под одну строку информации
+		std::vector<ViInt8> data(lineSize);
+		// Заполняем строку размноженным эталоном
+		std::generate(data.begin(), data.end(), DataGenerator(IMYA1));
+
+		// Количество строк
+		size_t A = modeData[3] - 1;//для ПИ15 modeData[3] - 800); 
+
+		// Массив под всю информацию кадра - строки * ширина
+		std::vector<ViInt8> DTS(A * lineSize);
+		// Заполнение массива строками
+		//for (auto it = DTS.begin(); it != DTS.end(); it += A)
+		//	std::copy(data.begin(), data.end(), it);
+		for (size_t i = 0; i < A; ++i)
+			std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
+
+		BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
+	
+		tmp_arr.get()[0] = DTS[0];
+		std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
+	
+		getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+	}
+	else
+		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+
+	return SUCCESS;
+
+}
+/**
+ * \brief Оператор включения имитации кадра
+
+ *
+Оператор должен обеспечить включение имитации кадра
+
+\param ЧАСТОТА - частота импульсов 
+\param ПЕРИОДЫ - периодов тактового импульса в такте 
+\param ДЛИНА - длина тактового импульса 
+\param ФРОНТ - признак фронта тактового импульса 
+
+ */
+int MApplication::VKLYUCHIT_IMIT_KADR_impl()
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	frame_handler.setMode("ПИ8");
+	frame_handler.setModeParams(FrameParams().getParams().value("ПИ8") );
+	OCHISTIT_IMIT_KADR_impl();
+	getModuleReference<FRAMEModule>().start_imit();
+	return SUCCESS;
+}
+int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
+{
+	getModuleReference<FRAMEModule>().stop_imit();
+	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
+	return SUCCESS;
+}
+int MApplication::OCHISTIT_IMIT_KADR_impl()
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+
+	QFile psp_file(QCoreApplication::applicationDirPath() + "/pi8.psp");
+	if (!psp_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in_psp(&psp_file);
+	QStringList tmp_list  = in_psp.readAll().split("\n");
+	BYTE_ARRAY tmp_psp = BYTE_ARRAY(new BYTE[tmp_list.count()]);
+	int i =0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		tmp_psp[i] = itr->toInt();
+	}
+	psp_file.close();
+	frame_handler.set_psp(tmp_psp);
+
+	QFile frame_file(QCoreApplication::applicationDirPath() + "/pi8.dat");
+	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 1;
+	
+	QTextStream in_frame(&frame_file);
+	tmp_list  = in_frame.readAll().split("\n");
+	BYTE_ARRAY tmp_frame = BYTE_ARRAY(new BYTE[tmp_list.count()]);
+	i =0;
+	for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
+	{
+		tmp_frame[i] = itr->toInt();
+	}
+	frame_file.close();
+	frame_handler.init_frame(tmp_frame);
+
+	return SUCCESS;
+}
+

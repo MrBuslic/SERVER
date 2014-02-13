@@ -400,6 +400,8 @@ public slots:
 
 	int NACHAT_KONTROL_AI();
 	int KONTROL_AI(QVariantList NOMER1);
+	int NACHAT_KONTROL_AI_ADS(int DLIT);
+	int KONTROL_AI_ADS(QVariantList NOMER1);
 	int KONTROL_AI_LINIYA(QString LINIYA, QVariantList NOMER1);
 	int kontrol_ai_local(QVariantList NOMER1, int line = 3/*ОР*/);
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
@@ -436,17 +438,30 @@ public slots:
 	/////////////////операторы имитации информации/////////////////
 	int PODAT_BS_UKP_LKA05(int KOD); 
 	int SNYAT_BS_UKP_LKA05();
-
-	
+		
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
 	
 	int KONTROL_Rvx_RM_MBK07(double& IMYA_PEREM);
 	int KONTROL_Rvyx_KPRD(double& IMYA_PEREM);
+
+
+	/////////////////операторы для имитации кадра/////////////////
+	int ZADAT_IMIT_SP(QVariantList ETALON1);
+	int ZADAT_IMIT_SCHBK(int SCHBK);
+	int ZADAT_IMIT_SCHBI(QVariantList SCHBI1);
+	int ZADAT_IMIT_KVIT(QString IMYA);
+	int ZADAT_IMIT_INF_CBK(QVariantList IMYA1);
+	int VKLYUCHIT_IMIT_KADR();
+	int OTKLYUCHIT_IMIT_KADR();
+	int OCHISTIT_IMIT_KADR();
+
+
 private:
 	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.hpp"
 	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"
+	#include "Operatory_dlya_imitacii_kadra_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:

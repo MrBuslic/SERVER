@@ -23,6 +23,119 @@ int MApplication::KONTROL_AI_impl(QVariantList NOMER1)
 	return kontrol_ai_local(NOMER1, 3);
 }
 
+
+int MApplication::NACHAT_KONTROL_AI_ADS_impl(int DLIT)
+{
+	ADSModule& tmp_ads = getModuleReference<ADSModule>();
+	tmp_ads.switch_to_device(1)->start_measuring();
+	tmp_ads.switch_to_device(2)->start_measuring();
+
+	return SUCCESS;
+}
+
+int MApplication::KONTROL_AI_ADS_impl(QVariantList NOMER1) 
+{
+	try
+	{
+		bool mn8_flag = false;
+		INT_VECT ads_vect;
+		INT_VECT kontrol_ads_vect;
+		INT_VECT mn8_vect;
+		if (NOMER1.count() == 0)
+		{
+			toProtocol("Список для контроля пуст");
+			return ARGUMENT_ERROR;
+		}
+		for (int i = 0; i< NOMER1.count(); i++)
+		{
+			KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(NOMER1[i].toString()));
+			if (itr == kiak_commands.end())
+			{
+				toProtocol(tr("Выполнение невозможно. Команда не найдена"));
+				return LOGIC_ERROR;
+			}
+
+			ads_vect.insert(ads_vect.begin(), itr->second.get<4>().begin(), itr->second.get<4>().end());
+			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
+
+		}
+		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
+		bool bs_flag = getModuleReference<STUFFModule>().MVKU_Poll();
+		bool await_flag = (itr->first<401 || itr->first>416)/*если не КУУКП*/ ||bs_flag;
+		bool await_ai = ( (itr->second.get<8>()&2/*наличие АИ*/) == 2);
+		await_flag &= await_ai;
+		int ads_num = (itr->first<1000)?2:1; // <1000 - релейные комманды, остальные - матричные
+		int tmp_empty_ads = (ads_num==1)?2:1;
+		ADSModule& tmp_ads = getModuleReference<ADSModule>();
+		boost::shared_ptr<ADSModuleDevice> empty_ads_dev = tmp_ads.switch_to_device(tmp_empty_ads);
+		boost::shared_ptr<ADSModuleDevice> ads_dev = tmp_ads.switch_to_device(ads_num);
+		empty_ads_dev->get_data();
+		bool empty_ads_flag = empty_ads_dev->get_data_changed();
+		ads_dev->get_data();
+		bool ai_flag = ads_dev->get_data_changed();
+
+		if (!await_flag)
+			if(!ai_flag)
+			{
+				if (!await_ai)
+					toProtocol("Ожидаемое отсутствие АИ");
+				else
+					toProtocol("Отсутствие АИ при отсутствии БС от УКП");
+
+				return SUCCESS;
+			}
+			else
+			{
+				if (!await_ai)
+					toProtocol("Наличие АИ при ожидаемом отсутствии");
+				else
+					toProtocol("Наличие АИ при отсутствии БС от УКП");
+
+				return LOGIC_ERROR;
+			}
+		else
+		{
+
+			if(!ai_flag)
+			{
+				toProtocol("Отсутствие АИ");
+				return LOGIC_ERROR;
+			}
+			else
+			{	
+
+				//toProtocol("Дошли до проверок");
+				bool success_flag = true;
+				bool ads_flag = ads_dev->check_data(ads_vect);
+				success_flag &= ads_flag;
+				if (!ads_flag)
+				{
+					QStringList tmp_list = ads_dev->get_err_list();
+					//toProtocol(QString("размер списка адс - %1").arg(tmp_list.count()));
+					for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+						toProtocol(*itr);
+
+					toProtocol("Неверная информация на целевом АДС");
+				}
+
+				if(empty_ads_flag)
+					toProtocol("Наличие информации на пустом АДС");
+				success_flag &= !empty_ads_flag;
+
+				return success_flag ? SUCCESS: LOGIC_ERROR;
+
+			}
+		}
+	}
+	catch(AI_Err& err)
+	{
+		toProtocol(QString("%1 код ошибки: %2").arg(err.what()).arg(err.code));
+		return LOGIC_ERROR;
+	}
+
+	return SUCCESS;
+}
+
 int MApplication::KONTROL_AI_LINIYA_impl(QString LINIYA, QVariantList NOMER1) 
 {
 	return kontrol_ai_local(NOMER1, (LINIYA == "О") ? 1 : 2);
