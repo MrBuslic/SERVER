@@ -31,7 +31,7 @@ namespace BUCycle
 		double startTime, endTime, waitTime;
 		QString timeLimits;
 
-		BasicMkoOperation* initialOp;
+		BaseMkoOperation* initialOp;
 		Operations operations;
 
 		void Setup();

@@ -109,13 +109,59 @@ int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
 	return ok ? SUCCESS : LOGIC_ERROR;
 }
 
+static QString CheckMkoMsgDescr(const QVariantList& data)
+{
+	for (auto messageIt = data.begin(); messageIt != data.end(); ++messageIt)
+	{
+		if (messageIt->type() != QVariant::List)
+			return "Аргумент не является списком!";
+
+		QVariantList rawMessageMatchData = messageIt->toList();
+
+		for (auto dataIt = rawMessageMatchData.begin(); dataIt != rawMessageMatchData.end(); ++dataIt)
+		{
+			if (dataIt->type() != QVariant::List)
+				return "Элемент корневого списка не является списком!";
+
+			QVariantList rawWordMatchData = dataIt->toList();
+			switch (rawWordMatchData.size())
+			{
+			case 4:
+				if (rawWordMatchData.at(3).type() != QVariant::Int)
+					return "Элемент №4 в описании СД не является целым числом";
+			case 3:
+				if (rawWordMatchData.at(2).type() != QVariant::Int)
+					return "Элемент №3 в описании СД не является целым числом";
+			case 2:
+				if (rawWordMatchData.at(1).type() != QVariant::Int)
+					return "Элемент №2 в описании СД не является целым числом";
+				if (rawWordMatchData.at(0).type() != QVariant::Int)
+					return "Элемент №1 в описании СД не является целым числом";
+				break;
+			default:
+				throw std::invalid_argument("Неверное описание слова данных");
+			}
+		}
+
+		return "";
+	}
+}
+
 int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA, 
 	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
 	int DLIT, QVariantList MASS1)
 {
+	QString err = CheckMkoMsgDescr(MASS1);
+	if (!err.isEmpty())
+	{
+		LOG_AND_RETURN(QString("Неверный формат массива слов: %1").arg(err), 
+			ARGUMENT_ERROR);
+	}
+
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
-
+	
+	ID = -1;
 	mon->setupMkoXChgWatch(LINIYA, ADR, PADR,
 		get_bv_seconds_double(BV_NACHALO), get_bv_seconds_double(BV_KONEC), 
 		static_cast<double>(DLIT), MASS1, NAPR, ID);
@@ -127,9 +173,6 @@ int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA,
 	
 	toProtocol(QString("Идентификатор операции контроля: %1").arg(ID));
 	return SUCCESS;
-
-	//mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_NAVIG), rawSeconds);
-	//return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "НАВИГАЦИЯ") ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::SNYAT_NPK_MKO_impl(int ID)

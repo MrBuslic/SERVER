@@ -13,10 +13,11 @@ namespace BU_Data
 {
 	typedef QVariantList BuDataArray;
 
-	class OkSnapshotException : public std::exception
+	class OkSnapshotException : public std::runtime_error
 	{
 	public:
-		explicit OkSnapshotException(const char* descr) : std::exception(descr) {};
+		explicit OkSnapshotException(const char* descr) 
+			: std::runtime_error(descr) {};
 	};
 
 	class StateSnapshotBase
