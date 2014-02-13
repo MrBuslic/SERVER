@@ -173,6 +173,7 @@ public:
 	{
 		return imit_kvit_word;
 	}
+
 	/**
 	 *	\brief Получение списка подключенных модулей
 	 *
@@ -394,6 +395,18 @@ private:
 	}
 
 public slots:
+	void set_imit_inf_schbk(QVariantList _schbk)
+	{
+		imit_inf_schbk = _schbk;
+	}
+	void set_imit_inf_cbk(QVariantList _inf)
+	{
+		imit_inf_cbk = _inf;
+	}
+	void get_imit_kvit_word(QVariantList _kvit)
+	{
+		imit_kvit_word = _kvit[0].toUInt();
+	}
 	void TEST(int, int, QVariantList)
 	{
 		int hhhhh = 0;
@@ -764,10 +777,7 @@ public slots:
 	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
 	int VKLYUCHIT_IMIT_INF_CBK(); 
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
-	int VKLYUCHIT_IMIT_KADR(double CHASTOTA, int PERIODY, int DLINA, int FRONT);
-	int OTKLYUCHIT_IMIT_KADR();
-	int OCHISTIT_IMIT_KADR();
-
+	int VKLYUCHIT_IMIT_KADR_TAKTY(double CHASTOTA, int PERIODY, int DLINA, int FRONT);
 
 	///////////////////// Операторы контроля кадровой информации
 	int PRINYAT_KADR_BRTK(int N);

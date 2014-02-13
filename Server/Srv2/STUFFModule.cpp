@@ -1,6 +1,7 @@
 #include "STUFFModule.h"
 #include "ADSModule.h"
 #include "OLSModule.h"
+#include "FRAMEModule.h"
 #include <QSettings>
 
 STUFFModule::STUFFModule()
@@ -15,6 +16,10 @@ HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 {
 	if (dep_name.contains("АДС"))
 		SADSModule::Instance().set_dev_num(dep_name.right(1).toInt(), _dev);
+
+	if (dep_name.contains("ОЛС"))
+		SFRAMEModule::Instance().set_dev_num(dep_name.right(1).toInt()-1, _dev);
+
 	switchDevice(dep_name);
 	(**this)->set_Adr(dev_name, _dev);
 	return *this;

@@ -82,6 +82,15 @@ add_custom_target(	generated_files
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
 
+add_custom_target ( clean_generated_files 
+										COMMAND nmake clean
+										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
+										COMMENT "Cleaning TZ Cache")		
+set_target_properties ( clean_generated_files PROPERTIES
+										EXCLUDE_FROM_DEFAULT_BUILD TRUE
+										EXCLUDE_FROM_ALL TRUE
+										)													
+
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
 add_subdirectory(src/qtservice)

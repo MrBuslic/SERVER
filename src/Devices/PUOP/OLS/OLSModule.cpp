@@ -8,7 +8,7 @@
 
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::received = false;
-bool OLSModuleDevice::frame_end = false;
+bool OLSModuleDevice::string_end = false;
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -24,10 +24,10 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 {
 
 	if (stateKF & 0xF)
+	{
 		OLSModuleDevice::sent = true;
-		
-  if (stateKF & 1)
-		OLSModuleDevice::frame_end = true;
+		OLSModuleDevice::string_end = true;
+	}
 		
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
@@ -166,7 +166,7 @@ void OLSModuleDevice::wait_received(int count)
 	}
 }
 
-void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles)
+void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles, bool extern_trig)
 {
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
@@ -180,7 +180,8 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	SErrorLog::Instance().writeln("=============================================================");
 	SErrorLog::Instance().writeln("ols output");
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
-	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
+	if (_cycles != -1)
+		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
 	if (tmp_periods ==1)
 		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2").arg(chan_group.get_data()[0], 32, 16, QChar('0')).arg(mask_flag?(chan_group.get_mask()[0]):(tmp_mask.get()[0]), 32, 16, QChar('0')));
 	//for (int i =0 ; i< tmp_periods; i++)
@@ -193,17 +194,32 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	throw_error(stat);
 	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
 	throw_error(stat);
-	if (_cycles == -1)
+	if ( (_cycles == -1) && (!extern_trig) )
 		stat = unols_set_mode(handler, GENERATOR, 1, 1, 0); //формирование однократный БЕсконечный
 	else
 		stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный НЕбесконечный
 	throw_error(stat);
+
+	if (extern_trig)
+	{
+		stat = unols_synhro_trigger(handler, GENERATOR, 1); // внешний
+		throw_error(stat);
+	}
+	else
+	{
+		stat = unols_synhro_trigger(handler, GENERATOR, 0); // программный
+		throw_error(stat);
+	}
+
 	stat = unols_trigger(handler, GENERATOR); //подготовка
 	throw_error(stat);
 	wait_ready();
 	sent = false;
-	stat = unols_trigger_imm(handler, GENERATOR); //запуск
-	throw_error(stat);
+	if (!extern_trig)
+	{
+		stat = unols_trigger_imm(handler, GENERATOR); //запуск
+		throw_error(stat);
+	}
 	if (_cycles != -1)
 		wait_sended(_cycles);
 }
@@ -402,7 +418,7 @@ void OLSModuleDevice::frame_init(float _freq)
 	freq = _freq;
 	mode = FRAME;
 	
-	stat = unols_config_inpExt(handler, 2, 1);
+	stat = unols_config_inpExt(handler, 3, 1);
 	throw_error(stat);
 
 	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0); 
@@ -423,7 +439,7 @@ void OLSModuleDevice::frame_init(float _freq)
 	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,0);//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,1);//формирование ... после форм-я - z сост
 	throw_error(stat);
 
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
@@ -589,7 +605,8 @@ OLSModule::OLSModule()
 	add_dep("КПРД");
 	add_dep("КПРМ");
 	add_dep("ГСЧ");
-	add_dep("кадр");
+	add_dep("кадр1");
+	add_dep("кадр2");
 }
 
 

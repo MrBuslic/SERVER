@@ -2,6 +2,7 @@
 #include "hwmodule.h"
 #include "OLSModule.h"
 #include <QThread>
+#include <QMutex>
 typedef QList<int> CHAN_LIST;
 ///Класс описывающий ошибки имитатора кадра
 class FRAME_Err : public std::exception
@@ -16,8 +17,14 @@ typedef boost::shared_array<BYTE> BYTE_ARRAY;
 
 enum OLS4_CHANNELS
 {
-	FRAME_D_1 = 32,
-	FRAME_D_2 = 33
+	FRAME_TRIG_1    = 36,
+	FRAME_TRIG_2    = 37,
+
+	FRAME_D_1 = 49,
+	FRAME_D_2 = 50,
+	FRAME_D_3 = 51,
+	FRAME_D_4 = 52
+
 };
 
 class FrameDataIncluder
@@ -54,23 +61,30 @@ private:
 class FrameThread : public QThread
 {
 public:
-  FrameThread();
-  void set_ols(boost::shared_ptr<OLSModuleDevice> _ols)
-  {
-    ols= _ols;
-  }
-  void run();
-  void modify_frame(BYTE_ARRAY _frame);
-  void turn_on();
-  void turn_off();
+	FrameThread();
+	void set_ols(int i, boost::shared_ptr<OLSModuleDevice> _ols)
+	{
+		ols_map[i] = _ols;
+	}
+	void run();
+	void modify_frame(BYTE_ARRAY _frame);
+	void modify_string(int str_num, Chan_group& chan_group);
+	void turn_on();
+	void turn_off();
 	///Выдача группы каналов через ОЛС
-	void set_channels(const Chan_group& chan_group);  
+	void set_channels(int i, const Chan_group& chan_group);  
+	void first_trig();
 private:
-  boost::shared_ptr<OLSModuleDevice> ols;
-  bool new_frame;
-  bool on;
+	///Список зависимых устройств
+	QMap<int,boost::shared_ptr<OLSModuleDevice> > ols_map;
+	bool new_frame;
+	bool on;
 	///Группа каналов для имитации кадра
-	Chan_group frame_group;  
+	Chan_group frame_group0;  
+	Chan_group frame_group1;  
+	Chan_group trig_group;
+	BYTE_ARRAY frame;
+	QMutex frame_mutex;
 };
 
 
@@ -117,9 +131,14 @@ public:
 	}
 	static const int d_width = 2;/*125мкс*/
 	static const int STRING_SIZE = 684;//todo FIX!!!
+	static const int STRING_SIZE_BYTE = STRING_SIZE*8;
 	static const int STRING_COUNT = 6;
 	static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
+
+
 private:
+
+
 	double t_width;
 	///Связь с модулем
 	friend class FRAMEModule;
@@ -153,7 +172,11 @@ private:
 	FrameDataIncluder data_includer;
 	void add_psp();
 	bool running;
+	///Список зависимых устройств
+	QMap<int,boost::shared_ptr<OLSModuleDevice> > dev_map;
 public:
+	///Установка связи между именем устройства и его номером
+	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
 	/**
 	 *  \brief Самотестирование
 	 *  

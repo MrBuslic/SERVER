@@ -76,6 +76,23 @@ public:
 	}
 };
 
+/**
+*	\class ADSSTUFFModuleDevice
+*	\brief Класс для простановки номеров АДС
+*/
+class OLSSTUFFModuleDevice : public STUFFModuleDevice
+{
+public:
+	/**
+	*	\brief Конструктор класса ADSSTUFFModuleDevice
+	*	\param _addr - заглушка для соблюдения интерфейса
+	*/
+	OLSSTUFFModuleDevice(char* addr) : STUFFModuleDevice(addr)
+	{
+		wanted_list.clear();
+		wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
+	}
+};
 
 
 /**

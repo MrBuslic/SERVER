@@ -192,7 +192,7 @@ public:
 	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
 	*	\param mask_flag - признак использования общей маски для всех каналов, или указанной в Chan_group
 	*/	
-	void set_channels(const Chan_group& chan_group, bool mask_flag=false, int _cycles=1);
+	void set_channels(const Chan_group& chan_group, bool mask_flag=false, int _cycles=1, bool extern_trig=false);
 	/**
 	*	\brief Установка сигнала на одном канале
 	*	\param _chan - номер канала
@@ -250,8 +250,8 @@ public:
 	static bool sent;
 	///Признак успешного окончания приема данных
 	static bool received;
-	///Признак окончания выдачи кадра
-	static bool frame_end;
+	///Признак окончания выдачи строки
+	static bool string_end;
 private:
 	///Ожидание готовности устройства ОЛС к выдаче или приему данных
 	void wait_ready();
