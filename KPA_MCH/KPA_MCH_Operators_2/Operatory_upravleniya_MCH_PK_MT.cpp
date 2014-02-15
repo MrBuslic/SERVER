@@ -38,110 +38,269 @@ int MApplication::ZAVERSHIT_RABOTU_PK_MT_impl()
 	return res;
 }
 
-int MApplication::ZAGRUZIT_REZHIMY_IMSS_PR_impl(int NOMER_IMSS, double CHASTOTA_PRD, double SKOROST_GS_PRD, double CHASTOTA_PRM, double SKOROST_GS_PRM, QString DEKODER) 
+int MApplication::ZAGRUZIT_REZHIMY_IMSS_PR_impl(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1) 
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 
+	QVariantList arg = NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1;
+
 	bool argument_error = false;
-	if(NOMER_IMSS < 1 || NOMER_IMSS > 3) {
-		toProtocol("Недопустимое значение аргумента Номер ИМСС");
-		argument_error = true;
+	QList<quint8> imss_numbers;
+	if(arg.size() > 3)
+	{
+		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
+		return ARGUMENT_ERROR;
 	}
-	if(CHASTOTA_PRD < 7937 || CHASTOTA_PRD > 7973) {
-		toProtocol("Недопустимое значение аргумента Частота ПРД");
-		argument_error = true;
-	}
-	if(!pkmt_.get_gs_speed_pr().contains(SKOROST_GS_PRD)) {
-		toProtocol("Недопустимое значение аргумента Скорость ГС ПРД");
-		argument_error = true;
-	}
-	if(CHASTOTA_PRM < 7497 || CHASTOTA_PRM > 7533) {
-		toProtocol("Недопустимое значение аргумента Частота ПРМ");
-		argument_error = true;
-	}
-	if(!pkmt_.get_gs_speed_pr().contains(SKOROST_GS_PRM)) {
-		toProtocol("Недопустимое значение аргумента Скорость ГС ПРМ");
-		argument_error = true;
-	}
-	if(!pkmt_.get_decoder().contains(DEKODER)) {
-		toProtocol("Недопустимое значение аргумента Декодер");
-		argument_error = true;
+	for(int i=0; i<arg.size(); i++)
+	{
+		QVariantList imss = arg[i].toList();
+
+		if(imss.size() != 6)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 6").arg(i+1));
+			argument_error = true;
+			continue;
+		}
+		if(imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+			argument_error = true;
+		}
+		else
+		{
+			if(i && imss_numbers.contains(imss[0].toUInt()))
+			{
+				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i+1));
+				argument_error = true;
+				break;
+			}
+			else
+				imss_numbers << imss[0].toUInt();
+		}
+		if(imss[1].toInt() < -18 || imss[1].toInt() > 18)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Смещение частоты ПРД").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_gs_speed_pr().contains(imss[2].toReal()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС ПРД").arg(i+1));
+			argument_error = true;
+		}
+		if(imss[3].toInt() < -18 || imss[3].toInt() > 18)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Смещение частоты ПРМ").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_gs_speed_pr().contains(imss[4].toReal()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС ПРМ").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_decoder().contains(imss[5].toString()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Декодер").arg(i+1));
+			argument_error = true;
+		}
 	}
 	if(argument_error)
 		return ARGUMENT_ERROR;
 
 	int res;
-	pkmt_.sendCommand("Загрузить режимы ИМСС", NOMER_IMSS, CHASTOTA_PRD, SKOROST_GS_PRD, CHASTOTA_PRM, SKOROST_GS_PRM, DEKODER);
-	res = pkmt_.getReport();
+	for(int i=0; i<arg.size(); i++)
+	{
+		QVariantList imss = arg[i].toList();
+		pkmt_.sendCommand("Загрузить режимы ИМСС", imss[0].toUInt(), freq_table_.value("f2") + imss[1].toUInt(), imss[2].toReal(), freq_table_.value("f1") + imss[3].toUInt(), imss[2].toReal(), imss[5].toString());
+		res = pkmt_.getReport();
+		if(res)
+			break;
+	}
 	if(!res)
+	{
 		res = pkmt_.checkImssConfiguration(true);
+		showKsusRackMessages(pkmt_);
+		if(res && (arg.size() > 1))
+		{
+			for(int i=0; i<3; i++)
+			{
+				if(!pkmt_.get_imss_config_()[i].sent_.isEmpty() && !pkmt_.get_imss_config_()[i].result)
+					toProtocol(QString("Ошибка при настройке ИМСС №%1").arg(i+1));
+			}
+		}
+	}
 	showKsusRackMessages(pkmt_);
+	pkmt_.clearImssConf();
 	return res;
 }
 
-int MApplication::ZAGRUZIT_REZHIMY_IMSS_OSB_impl(int NOMER_IMSS, int NOMER_LIN, int SKOROST_GS, QString REZHIM_PR, double CHASTOTA_SHPS, int KLYUCH_SHPS, QString STRUKTURA_SHPS)
+int MApplication::ZAGRUZIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 
+	QVariantList arg = NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1;
+
 	bool argument_error = false;
-	if(NOMER_IMSS < 1 || NOMER_IMSS > 3) {
-		toProtocol("Недопустимое значение аргумента Номер ИМСС");
-		argument_error = true;
+	QList<quint8> imss_numbers;
+	if(arg.size() > 3)
+	{
+		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
+		return ARGUMENT_ERROR;
 	}
-	if(NOMER_LIN < 1 || NOMER_LIN > 46) {
-		toProtocol("Недопустимое значение аргумента Номер линейки");
-		argument_error = true;
-	}
-	if(!pkmt_.get_gs_speed_osb().contains(SKOROST_GS)) {
-		toProtocol("Недопустимое значение аргумента Скорость ГС");
-		argument_error = true;
-	}
-	if(!pkmt_.get_receive_mode_osb().contains(REZHIM_PR)) {
-		toProtocol("Недопустимое значение аргумента Режим ПР");
-		argument_error = true;
-	}
-	if(!pkmt_.get_clock_speed_shps().contains(CHASTOTA_SHPS)) {
-		toProtocol("Недопустимое значение аргумента Частота ШПС");
-		argument_error = true;
-	}
-	if(KLYUCH_SHPS < 1 || KLYUCH_SHPS > 16) {
-		toProtocol("Недопустимое значение аргумента Ключ ШПС");
-		argument_error = true;
-	}
-	if(!pkmt_.get_shps_struct().contains(STRUKTURA_SHPS)) {
-		toProtocol("Недопустимое значение аргумента Структура ШПС");
-		argument_error = true;
+	for(int i=0; i<arg.size(); i++)
+	{
+		QVariantList imss = arg[i].toList();
+
+		if(imss.size() != 7)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i+1));
+			argument_error = true;
+			continue;
+		}
+		if(imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+			argument_error = true;
+		}
+		else
+		{
+			if(i && imss_numbers.contains(imss[0].toUInt()))
+			{
+				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i+1));
+				argument_error = true;
+				break;
+			}
+			else
+				imss_numbers << imss[0].toUInt();
+		}
+		if(imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_gs_speed_osb().contains(imss[2].toUInt()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_receive_mode_osb().contains(imss[3].toString()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Режим приема").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_clock_speed_shps().contains(imss[4].toReal()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота ШПС").arg(i+1));
+			argument_error = true;
+		}
+		if(imss[5].toUInt() < 1 || imss[5].toUInt() > 16)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ ШПС").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_shps_struct().contains(imss[6].toString()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Структура ШПС").arg(i+1));
+			argument_error = true;
+		}
 	}
 	if(argument_error)
 		return ARGUMENT_ERROR;
 
 	int res;
-	pkmt_.sendCommand("Загрузить режимы ИМСС", NOMER_IMSS, NOMER_LIN, SKOROST_GS, REZHIM_PR, CHASTOTA_SHPS, KLYUCH_SHPS, STRUKTURA_SHPS);
-	res = pkmt_.getReport();
+	for(int i=0; i<arg.size(); i++)
+	{
+		QVariantList imss = arg[i].toList();
+		pkmt_.sendCommand("Загрузить режимы ИМСС", imss[0].toUInt(), imss[1].toUInt(), imss[2].toUInt(), imss[3].toString(), imss[4].toReal(), imss[5].toUInt(), imss[6].toString());
+		res = pkmt_.getReport();
+		if(res)
+			break;
+	}
 	if(!res)
+	{
 		res = pkmt_.checkImssConfiguration(false);
+		showKsusRackMessages(pkmt_);
+		if(res && (arg.size() > 1))
+		{
+			for(int i=0; i<3; i++)
+			{
+				if(!pkmt_.get_imss_config_()[i].sent_.isEmpty() && !pkmt_.get_imss_config_()[i].result)
+					toProtocol(QString("Ошибка при настройке ИМСС №%1").arg(i+1));
+			}
+		}
+	}
 	showKsusRackMessages(pkmt_);
+	pkmt_.clearImssConf();
 	return res;
 }
 
-int MApplication::OTKLYUCHIT_IMSS_impl(int NOMER_IMSS)
+int MApplication::OTKLYUCHIT_IMSS_impl(QVariantList NOMER_IMSS1)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 
-	if(NOMER_IMSS < 1 || NOMER_IMSS > 3) {
-		toProtocol("Недопустимое значение аргумента Номер ИМСС");
+	QVariantList arg = NOMER_IMSS1;
+
+	bool argument_error = false;
+	QList<quint8> imss_numbers;
+	if(arg.size() > 3)
+	{
+		toProtocol("Максимальное кол-во отключаемых ИМСС - 3");
 		return ARGUMENT_ERROR;
 	}
+	for(int i=0; i<arg.size(); i++)
+	{
+		quint8 imss_number = arg[i].toUInt();
+
+		if(imss_number < 1 || imss_number > 3)
+		{
+			toProtocol(QString("%1 отключаемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+			argument_error = true;
+		}
+		else
+		{
+			if(i && imss_numbers.contains(imss_number))
+			{
+				toProtocol(QString("%1 отключаемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+				toProtocol(QString("%1 отключаемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i+1));
+				argument_error = true;
+				break;
+			}
+			else
+				imss_numbers << imss_number;
+		}
+	}
+	if(argument_error)
+		return ARGUMENT_ERROR;
+
 
 	int res;
-	pkmt_.sendCommand("Загрузить режимы ИМСС", NOMER_IMSS);
-	res = pkmt_.getReport();
+	for(int i=0; i<arg.size(); i++)
+	{
+		quint8 imss_number = arg[i].toUInt();
+		pkmt_.sendCommand("Загрузить режимы ИМСС", imss_number);
+		res = pkmt_.getReport();
+		if(res)
+			break;
+	}
 	if(!res)
+	{
 		res = pkmt_.checkImssConfiguration(true);
+		showKsusRackMessages(pkmt_);
+		if(res && (arg.size() > 1))
+		{
+			for(int i=0; i<3; i++)
+			{
+				if(!pkmt_.get_imss_config_()[i].sent_.isEmpty() && !pkmt_.get_imss_config_()[i].result)
+					toProtocol(QString("Ошибка при отключении ИМСС №%1").arg(i+1));
+			}
+		}
+	}
 	showKsusRackMessages(pkmt_);
+	pkmt_.clearImssConf();
 	return res;
 }
 
@@ -156,8 +315,8 @@ int MApplication::ZAGRUZIT_DANNYE_KANALOV_impl(QVariantList TIP_KANALA1_NOMER_IM
 	for(int i=0; i<arg.size(); i++) {
 		QVariantList channel = arg[i].toList();
 
-		if(channel.size() < 7) {
-			toProtocol(QString("%1 канал: недостаточно аргументов").arg(i+1));
+		if(channel.size() != 7) {
+			toProtocol(QString("%1 канал: недопустимое количество аргументов, должно быть 7").arg(i+1));
 			argument_error = true;
 			continue;
 		}

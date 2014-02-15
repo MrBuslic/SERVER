@@ -39,7 +39,9 @@ int KsusRack::connectToRack()
 		message_list_.append(QString("Соединение с %1 уже установлено").arg(objectName()));
 		return SUCCESS;
 	}
-	connectToHost(ip_, port_); 
+
+	ResetEvent(disconnection_event_);
+	connectToHost(ip_, port_);
 
 	QTime connection_time;
 	connection_time.start();
@@ -78,7 +80,6 @@ int KsusRack::disconnectFromRack()
 
 void KsusRack::connectionEstablished()
 {
-	qDebug() << "connected";
 	SetEvent(connection_events_[0]);
 }
 
@@ -104,7 +105,6 @@ void KsusRack::connectionError(QAbstractSocket::SocketError error)
 		message_list_.append(QString("%1 не подключен к локальной сети").arg(objectName()));
 		break;
 	}
-	qDebug() << "connection error";
 	SetEvent(connection_events_[1]);
 }
 
