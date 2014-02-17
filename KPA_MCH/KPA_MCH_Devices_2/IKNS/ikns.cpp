@@ -217,8 +217,8 @@ void Ikns::processIknsReport(QDataStream &socket_stream)
 	case 0x25:	if(at_message_count_)
 				{
 					at_message_received_++;
-					if(at_message_count_ > 1 && show_ikns_reports_)
-						message_list_.append(QString("Получено %1 из %2 ожидаемых сообщений АТ").arg(at_message_received_).arg(at_message_count_));
+					//if(at_message_count_ > 1 && show_ikns_reports_)
+						//message_list_.append(QString("Получено %1 из %2 ожидаемых сообщений АТ").arg(at_message_received_).arg(at_message_count_));
 				}
 				break;
 	default:	this->read(incoming_message_size_-1); // Выкидываем все пришедшие байты
