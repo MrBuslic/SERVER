@@ -2,6 +2,7 @@
 #include "hwmodule.h"
 #include "frameReceiver.h"
 #include "frameSettings.hpp"
+#include <boost/thread.hpp>
 
 class MKI_Err : public std::exception
 {
@@ -66,20 +67,10 @@ public:
 		return frame_mode;
 	}
 	QList<int> Get_PAR_REZH();
-	WORD getLastFrameKPI()
-	{
-		return ftr.kvitKPI_fut.get();
-	}
-	WORD getLastFrameKvitSCHZK()
-	{
-		return ftr.kvitSCHZK_fut.get();
-	}
-	DWORD getLastFrameSCHBK()
-	{
-		return ftr.schbk_fut.get();
-	}
+	QVariantList getFrameData();
 	void kpiSend();
 private:
+	//boost::shared_ptr<boost::thread> exec_th;
 	FrameParams fp;
 	FrameParams::frameParmsMap fpm;
 	FrameTcpReceiver ftr;

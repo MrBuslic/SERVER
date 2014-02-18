@@ -102,7 +102,7 @@ public:
 		}
 	}
 	template <typename T>
-		T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
+	T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
 	{
 		int count = bytes_count ? bytes_count : sizeof(T);
 		if(start_ind + count > ba.size())
@@ -178,7 +178,7 @@ public slots:
 	}
 };
 
-class FrameTcpReceiver : public FrameTcpBasic
+class FrameTcpReceiver : public FrameTcpBasic//, public QThread
 {
 	Q_OBJECT
 public:
@@ -228,67 +228,41 @@ public:
 		imit_inf = flag;
 	}
 	void kpiSend();
-	boost::shared_future<WORD> kvitSCHZK_fut;
-	boost::shared_future<WORD> kvitKPI_fut;
-	boost::shared_future<DWORD> schbk_fut;
+	const FrameInf& getLastFrameInfForSync()
+	{
+		//return future_fi.get();
+		return last_fi_sync;
+	}
+	HANDLE KvitFrameDataEvent;
+/*protected:
+	void run();*/
 private:
+	boost::promise<FrameInf> prom_fi;
+	boost::shared_future<FrameInf> future_fi;
+	FrameInf last_fi_sync;
 	int need_frame_num;
-	boost::promise<WORD> kvitSCHZK_prom;
-	boost::promise<WORD> kvitKPI_prom;
-	boost::promise<DWORD> schbk_prom;
 	bool imit_inf;
 	int psp_size;
 	int psp_bytes_in_str;
 	QTcpServer listenServer;
-	QTcpSocket* socket;
 	bool working;
 	QString cur_mode;//текущий режим
 	int bytes_in_str;
 	int frame_num;
 	QByteArray receive_inf;
 	ProcessFrameInf pfi;
-	//Отладочные
 	QString frames_path;
 	bool need_receive_frames;
 	int max_frames_need_receive;
+	const int port;
 private:
 	bool saveFrame(QByteArray& receive_inf);
-	bool processingMSG(QByteArray& receive_inf);
-	const int port;
+	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);
 	bool checkHatAndRemove(QByteArray& receive_inf);
 	bool checkErrCode(int code);
 	void checkFrameAndRemoveSpecInf(QByteArray& frame_data);
-	void readData();
+	void readData(QTcpSocket* tcp_socket);
 	void checkPath(QString path);
-	template <typename T>
-	void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
-	{
-		int count = sizeof(T);
-
-		if(start_ind + count > ba.size())
-			ba.resize(start_ind + count);
-		
-		for(int i = 0; i < count; ++i)
-		{
-			ba[start_ind + i] = unsigned char(data);
-			data = data >> 8;
-		}
-	}
-	template <typename T>
-	T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
-	{
-		int count = bytes_count ? bytes_count : sizeof(T);
-		if(start_ind + count > ba.size())
-			return -1;
-	
-		T data = 0;
-		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
-			data = (data << 8) | unsigned char(ba.at(i));
-		
-		return data;
-	}
-	void parToFile(QFile* file, const QByteArray& header, QString name, int start_ind, int bytes_len = 4);
-	void saveHeaderToLogFile(const QString& f_name, const QByteArray& header);
 public slots:
 	void receiveSlot();
 signals:

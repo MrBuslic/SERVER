@@ -943,7 +943,7 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
-	void getFrameData(QVariantList& res, QString data_type_str);
+	void getFrameData();
 	void ExecuteASNCmd(int cmd, QString str);
 
 	void Interupt()
@@ -956,6 +956,7 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
+	void dataFromFrame(QVariantList frame_data);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */

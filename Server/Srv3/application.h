@@ -45,6 +45,7 @@ public:
 	}
 	HANDLE EndSyncEvent;
 	HANDLE EndKpiEvent;
+	HANDLE ReceiveFrameDataEvent;
 	Q_PROPERTY(double IBEP_P READ getP);
 	Q_PROPERTY(double IBEP_I READ getI);
 	Q_PROPERTY(double IBEP_U READ getU);
@@ -74,14 +75,15 @@ public:
 	static DWORD SendKPI(PMSG_PUOP kpi, void* par);
 	static DWORD EndSync(PMSG_PUOP kpi, void* par);
 	static DWORD EndKpi(PMSG_PUOP kpi, void* par);
-	static DWORD getKvitSCHZK(PMSG_PUOP kpi, void* par);
-	static DWORD getSCHBK(PMSG_PUOP kpi, void* par);
+	static DWORD getKvitSCHZK(PMSG_PUOP schzk, void* par);
+	static DWORD getSCHBK(PMSG_PUOP schbk, void* par);
 	static DWORD getKvitKPI(PMSG_PUOP kpi, void* par);
 	void setRes(DWORD res)
 	{
 		last_res = res;
 	}
 private:
+	enum data_type{KVIT_KPI = 0, KVIT_SCHZK, SCHBK};
 	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
 	DWORD last_res;
 	static int swapInt(int a);
@@ -102,6 +104,7 @@ private:
 	double min_resistance;
 	bool npk_mosch_armed;
 	bool npk_izol_armed;
+	QVariantList last_receive_frame_data;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
 public slots:
@@ -174,11 +177,8 @@ public slots:
 	{
 		emit emitSendKPI(name, args);
 	}
-	void getFrameData(QVariantList& res_list, QString type)
-	{
-		emit needFrameData(res_list, type);
-	}
-	void testSignalSlot();
+	void getFrameData(QVariantList& res_list, data_type type, QObject* obj);
+	void frameDataSlot(QVariantList data);
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -197,7 +197,10 @@ signals:
 	void toLogs(QString message);
 	void NPKError(int code, QString msg);
 	void emitSendKPI(QString name, QVariantList args);
-	void needFrameData(QVariantList& data, QString type);
+	void emitRemoteCall(QString name, QVariantList args, int& res);
+
+
+	void needFrameData();
 };
 
 // Вывод сообщения в лог + возврат кода

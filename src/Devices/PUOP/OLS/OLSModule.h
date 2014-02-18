@@ -1,5 +1,6 @@
 #pragma once
 #include "hwmodule.h"
+#include <QMutex>
 
 typedef unsigned long long VERY_LONG;
 
@@ -252,6 +253,7 @@ public:
 	static bool received;
 	///Признак окончания выдачи строки
 	static bool string_end;
+	static QMutex string_end_mutex;
 private:
 	///Ожидание готовности устройства ОЛС к выдаче или приему данных
 	void wait_ready();

@@ -6,8 +6,9 @@
 class FrameInf
 {
 public:
-	FrameInf()
+	FrameInf() : schbk(0), find_kvits(0)
 	{
+		is_empty = true;
 	}
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte = -1, bool imit_inf = false);
 	const QByteArray& getSCHBKData()
@@ -48,7 +49,12 @@ public:
 	{
 		return cbk_imit_inf;
 	}
+	bool isEmpty()
+	{
+		return is_empty;
+	}
 private:
+	bool is_empty;
 	DWORD schbk;//СЧБК
 	int find_kvits;
 	QByteArray firstStr;//СЧБИ

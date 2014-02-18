@@ -85,7 +85,7 @@ int main(int argc, char** argv)
 	in_file.close();
 	out_file.close();
 	*/
-	/*
+	
 	QFile dat_file("pi8.dat");
 	if (!dat_file.open(QIODevice::WriteOnly | QIODevice::Text))
 		return 1;
@@ -94,6 +94,7 @@ int main(int argc, char** argv)
 	for (int i = 0; i<6; i++)
 		for (int j =0; j<684; j++)
 		{
+			/*
 			bool def = true;
 			if (i == 0)
 			{
@@ -119,8 +120,17 @@ int main(int argc, char** argv)
 			}
 			if (def)
 				out_dat << 0 << "\n";
+				*/
+
+			if ( j == 0 )
+				out_dat << 0xFF << "\n";
+			else
+				if (j==683)
+					out_dat << 0xFF <<"\n";
+				else
+					out_dat << 0x00 << "\n";
 		}
 	dat_file.close();
-	*/
+	
 	return 0;
 }

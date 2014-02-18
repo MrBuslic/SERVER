@@ -5,7 +5,7 @@
 HMODULE MApplication::MCA_LIB = NULL;
 
 MApplication::MApplication(QObject *parent)
-	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, ""))
+	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), ReceiveFrameDataEvent(CreateEventA(0, false, false, ""))
 {
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
@@ -133,32 +133,35 @@ DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 	return 0;
 }
 
-DWORD MApplication::getKvitSCHZK(PMSG_PUOP kpi, void* par)
+DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
 	QVariantList res;
-	QMetaObject::invokeMethod(m_app, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "СЧЗК"));
-	if(kpi && kpi->yesSCHZK)
-	{
 
-		*(kpi->yesSCHZK) = res.count() ? res.at(0).toBool() : false;
+	m_app->getFrameData(res, KVIT_SCHZK, m_app);
+	
+	if(schzk && schzk->yesSCHZK)
+	{
+		unsigned long tmp = res.at(0).toUInt();
+		QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________СЧЗК %1__________________").arg(tmp)));
+		*(schzk->yesSCHZK) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
 	else
 		return 1;
 }
 
-DWORD MApplication::getSCHBK(PMSG_PUOP kpi, void* par)
+DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
 
 	QVariantList res;
-	QMetaObject::invokeMethod(m_app, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "СЧБК"));
-	
-	if(kpi && kpi->SCHBK)
+	m_app->getFrameData(res, SCHBK, m_app);
+	DWORD schbk_res = res.count() ? res.at(0).toUInt() : 0;
+	if(schbk && schbk->SCHBK)
 	{
-		*(kpi->SCHBK) = WORD(res.count() ? res[0].toInt() : 0);
-		*(kpi->SCHBK + 1) = WORD((res.count() > 1) ? res[1].toInt() : 0);
+		*(schbk->SCHBK) = WORD(schbk_res >> 16);
+		*(schbk->SCHBK + 1) = WORD(schbk_res);
 		return 0;
 	}
 	else
@@ -169,10 +172,13 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
 	QVariantList res;
-	QMetaObject::invokeMethod(m_app, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "КПИ"));
+	
+	m_app->getFrameData(res, KVIT_KPI, m_app);
 	
 	if(kpi && kpi->yesKPI)
 	{
+		unsigned long tmp = res.at(0).toUInt();
+		QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________КПИ %1__________________").arg(tmp)));
 		*(kpi->yesKPI) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
@@ -180,10 +186,41 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 		return 1;
 }
 
-void MApplication::testSignalSlot()
+void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
 {
-	QVariantList res;
-	getFrameData(res, "КПИ");
-	//QMetaObject::invokeMethod(this, "needFrameData", Qt::DirectConnection, Q_ARG(QVariantList&, res), Q_ARG(QString, "КПИ"));
-	int ff = res.count();
+	emit toProtocol("___________________ПЕРЕД СИГНАЛОМ__________________");
+
+	if(last_receive_frame_data.isEmpty())
+	{
+		QTime time;
+		time.start();
+		QMetaObject::invokeMethod(obj, "needFrameData", Qt::DirectConnection);
+
+		const int wait_time = 10000;
+		while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) == 1)
+		{
+			QCoreApplication::processEvents();
+			if(time.elapsed() >= wait_time)
+			{
+				toProtocol("Ошибка получения данных: превышен заданный временной интервал исполнения");
+				break;
+			}
+		}
+	}
+	ResetEvent(ReceiveFrameDataEvent);
+	res_list.append((last_receive_frame_data.count() > type) ? last_receive_frame_data.at(type) : QVariantList());
+	emit toProtocol("___________________ПОСЛЕ СИГНАЛА__________________");
+}
+
+void MApplication::frameDataSlot(QVariantList data)
+{
+	SetEvent(ReceiveFrameDataEvent);
+	last_receive_frame_data.clear();
+	last_receive_frame_data = data;
+	QString hh = "";
+	int i = -1;
+	foreach(QVariant val, data)
+		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
+	
+	emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
 }

@@ -59,6 +59,7 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 		}
 			
 	}
+	is_empty = false;
 	return ret_str;
 }
 
@@ -69,6 +70,7 @@ int FrameInf::getFindKvit()
 
 QString FrameInf::fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez)
 {
+	find_kvits = 0;
 	QString ret_str = "";
 	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
 
@@ -100,6 +102,7 @@ QString FrameInf::fetchDataAndFindKvit(const QByteArray& receive_inf, const QLis
 		kvit.push_back(schzk_val);
 		kvit.push_back(kpi_val);
 	}
+	is_empty = false;
 	return ret_str;
 }
 
@@ -118,18 +121,18 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 			schbk_arr.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
 	}
 	auto zero_itr = std::find_if(schbk_arr.begin(), schbk_arr.end(), [](const BYTE& val){return val == 0;});
-	if(zero_itr != schbk_arr.end())
-		return "\nНе найдено начало СЧБК.";
-
-	auto data_itr = std::find_if(zero_itr, schbk_arr.end(), [](const BYTE& val){return val != 0;});
-	if(data_itr != schbk_arr.end())
+	if(zero_itr == schbk_arr.end())
 		return "\nНе найдены строки без информации СЧБК.";
 
-	int len = 0;
+	auto data_itr = std::find_if(zero_itr, schbk_arr.end(), [](const BYTE& val){return val != 0;});
+	if(data_itr == schbk_arr.end())
+		return "\nНе найдено начало СЧБК.";
+
+	int len = -1;
 	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
 	{
 		BYTE val = *itr;
-		if((len == 32) && val)
+		if((++len == 32) && val)
 			return "\nПревышение допустимой длины СЧБК.";
 
 		if((val != 0x0F) && (val != 0xF0))
@@ -138,6 +141,8 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 			return QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(val);
 		}
 		schbk  = (schbk << 1) + (val == 0xF0);
+		if(len == 31)
+			break;
 	}
 	return "";
 }

@@ -545,30 +545,16 @@ QString MApplication::get_utc()
 }
 
 
-void MApplication::getFrameData(QVariantList& res, QString data_type_str)
+void MApplication::getFrameData()
 {
 	try
 	{
+		QVariantList res;
 		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
-			NACHAT_PRIEM_VCH_impl(2, "");
+		/*if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
+			NACHAT_PRIEM_VCH_impl(2, "");*/
 
-		if(data_type_str == "КПИ")
-		{
-			res = QVariantList() << mki_dev->getLastFrameKPI();
-			return;
-		}
-		if(data_type_str == "СЧБК")
-		{
-			DWORD schbk = mki_dev->getLastFrameSCHBK();
-			res = QVariantList() << WORD(schbk >> 16) << WORD(schbk);
-			return;
-		}
-		if(data_type_str == "СЧЗК")
-		{
-			res = QVariantList() << mki_dev->getLastFrameKvitSCHZK();
-			return;
-		}
+		return emit dataFromFrame(mki_dev->getFrameData());
 	}
 	catch(std::logic_error& err)
 	{
@@ -582,5 +568,5 @@ void MApplication::getFrameData(QVariantList& res, QString data_type_str)
 	{
 		toProtocol(QString("Неизвестная ошибка в операторе UE_CHKU_VCH. %1:%2").arg(__FILE__).arg(__LINE__));
 	}
-	res = QVariantList();
+	emit dataFromFrame(QVariantList());
 }

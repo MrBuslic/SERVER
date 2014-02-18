@@ -27,6 +27,7 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
 	dev_map[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	dev_map[i]->frame_init((**this)->t_width);
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
@@ -151,6 +152,7 @@ void FRAMEModule::start_imit()
 	frame_thread->set_ols(0, dev_map[0]);
 	frame_thread->set_ols(1, dev_map[1]);
 	frame_thread->modify_frame(out_frame);
+	OLSModuleDevice::string_end = false;
 	frame_thread->start();
 	frame_thread->turn_on();
 	running = true;
@@ -159,6 +161,8 @@ void FRAMEModule::stop_imit()
 {
   frame_thread->turn_off();
  	running = false;
+	//dev_map[0]->stop_ols(GENERATOR);
+	//dev_map[1]->stop_ols(GENERATOR);
 }
 
 bool FRAMEModule::is_running()
@@ -268,12 +272,12 @@ void FrameDataIncluder::includeSP(BYTE* frame_data, BYTE* SP, int len) const
 {
 	int bytes_in_str = params[1] + PSP_SIZE , k = 0;
 	int must_miss = (mode == "ПИ15") ? 800 : 1;//для ПИ15 минус 800 строк
-	for(int i = params[2] - 1; i < params[2] + params[3] - must_miss - 1; ++i)
+	for(int i = params[2] - 1; i < params[2] + params[3] - must_miss; ++i)
 		for(int j = (params[4]+PSP_SIZE) - 1; j < (params[4]+PSP_SIZE) + params[5] - 1; ++j)
 		{
 			if(len <= k)
 				k = 0;
-
+		
 			frame_data[i * bytes_in_str + j] = SP[k++];
 		}
 }
@@ -289,24 +293,46 @@ FrameThread::FrameThread() : QThread(), new_frame(false), on(true),
 
 void FrameThread::run()
 {
-	while(on)
+	try
 	{
-		for (int i = 0; i < 6; i++)
+	
+		while(on)
 		{
-			while (!OLSModuleDevice::string_end)
-				Sleep(10);
-			if ( (i%2) == 0)
+			for (int i = 0; i < 6; i++)
 			{
-				modify_string(i, frame_group0);
-				set_channels(0, frame_group0);        
+				while (1)
+				{
+					OLSModuleDevice::string_end_mutex.lock();
+					bool tmp_bool = OLSModuleDevice::string_end;
+					OLSModuleDevice::string_end_mutex.unlock();
+					if (tmp_bool)
+						break;
+
+					Sleep(10);
+				}
+				if ( (i%2) == 0)
+				{
+					modify_string(i, frame_group0);
+					set_channels(0, frame_group0); 
+				}
+				else
+				{
+					modify_string(i, frame_group1);
+					set_channels(1, frame_group1); 
+				}
+				OLSModuleDevice::string_end_mutex.lock();
+				OLSModuleDevice::string_end = false;
+				OLSModuleDevice::string_end_mutex.unlock();
 			}
-			else
-			{
-				modify_string(i, frame_group0);
-				set_channels(1, frame_group1); 
-			}
-			OLSModuleDevice::string_end = false;
 		}
+	}
+	catch (std::exception &err)
+	{
+		SSignalClass::Instance().toLog(QString("ошибка в имитаторе кадра %1").arg(err.what()));
+	}
+	catch (...)
+	{
+		SSignalClass::Instance().toLog("неизвестная ошибка в имитаторе кадра");
 	}
 }
 
@@ -315,6 +341,7 @@ void FrameThread::first_trig()
 	trig_group.clear_channels();
 	trig_group.set_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, 1);
 	ols_map[1]->set_channels(trig_group, false);
+	SSignalClass::Instance().toLog("111");
 }
 
 void FrameThread::turn_on()
@@ -325,6 +352,7 @@ void FrameThread::turn_on()
 	OLSModuleDevice::string_end = true;
 	while (OLSModuleDevice::string_end)
 		Sleep(10);
+	Sleep(100);
 	first_trig();
 }
 
@@ -355,11 +383,11 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 		{
 
 			if (frame[i] & (1 << j))
-				chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i*8 + j));
+				chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i*8 - (str_num*FRAMEModuleDevice::STRING_SIZE)*8 + j));
 			
 		}
 	}
 
-	chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, (str_num+1)*FRAMEModuleDevice::STRING_SIZE_BYTE - 1);
+	chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, FRAMEModuleDevice::STRING_SIZE_BYTE-2);
 	frame_mutex.unlock();
 }

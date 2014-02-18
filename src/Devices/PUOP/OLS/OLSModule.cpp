@@ -9,6 +9,7 @@
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::received = false;
 bool OLSModuleDevice::string_end = false;
+QMutex OLSModuleDevice::string_end_mutex;
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -22,11 +23,13 @@ Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : 
 void _VI_FUNCH myOLSCallback(ViSession  vi, 
 	ViUInt16 stateKR, ViUInt16 stateKF, ViUInt16 stateERR)
 {
-
 	if (stateKF & 0xF)
 	{
 		OLSModuleDevice::sent = true;
+		
+		OLSModuleDevice::string_end_mutex.lock();
 		OLSModuleDevice::string_end = true;
+		OLSModuleDevice::string_end_mutex.unlock();
 	}
 		
 	if (stateKR & 0xF)
@@ -202,7 +205,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 
 	if (extern_trig)
 	{
-		stat = unols_synhro_trigger(handler, GENERATOR, 1); // внешний
+		stat = unols_synhro_trigger(handler, GENERATOR, 2); // внешний
 		throw_error(stat);
 	}
 	else
@@ -222,6 +225,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	}
 	if (_cycles != -1)
 		wait_sended(_cycles);
+
 }
 
 void OLSModuleDevice::set_channel(int _chan, int _value)
@@ -537,6 +541,9 @@ DWORD* OLSModuleDevice::read_data(int count)
 
 void Chan_group::set_channels(const QList<int>& chan_list, int n)
 {
+	if (n > cur_periods)
+		throw std::exception("out range period");
+
 	if (pos)
 		chan_data[n] = 0;
 	else

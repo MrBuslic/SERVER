@@ -24,7 +24,7 @@ HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::share
 
 GSCHModuleDevice::GSCHModuleDevice(ViRsrc _addr): HWDevice(), 
 							upi_group (UPI_CHAN_1, UPI_CHAN_4, 1, false/*активный уровень 0*/),
-							osc_group (T_CHAN_1, OSC_CHAN_2, 250, true),
+							osc_group (T_CHAN_1, OSC_CHAN_4, 250, true),
 							oscilator_running(false),
 							periods(250)
 {
@@ -166,7 +166,7 @@ void GSCHModuleDevice::generate_frame(float _freq, int _periods, int length, boo
 	periods = _periods;
 	osc_group.clear_channels();
 	for (int i = 0; i < (periods/2); i++)
-		osc_group.set_channels(CHAN_LIST() << OSC_CHAN_1 << OSC_CHAN_2, i);
+		osc_group.set_channels(CHAN_LIST() << OSC_CHAN_1 << OSC_CHAN_2 << OSC_CHAN_3 << OSC_CHAN_4, i);
 
 	if (_forward)
 		for (int j = 0; j < length; j++)
