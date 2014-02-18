@@ -82,9 +82,12 @@ public:
 	{
 		last_res = res;
 	}
+	int cur_rezh;
 private:
 	enum data_type{KVIT_KPI = 0, KVIT_SCHZK, SCHBK};
 	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
+	enum rezh_type{IMIT_SINCHR_REZH = 0, IMIT_KPI_REZH, NO_IMIT_REZH};
+	bool need_next_frame;
 	DWORD last_res;
 	static int swapInt(int a);
 	int func_res;
@@ -107,6 +110,7 @@ private:
 	QVariantList last_receive_frame_data;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
+	bool checkFrameData();
 public slots:
 	void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);

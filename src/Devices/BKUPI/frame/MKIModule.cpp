@@ -114,7 +114,7 @@ QVariantList MKIModuleDevice::getFrameData()
 	
 	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
 	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
-	res.push_back(qlonglong(fi.getSCHBK()));
+	res.push_back(/*QVariantList() <<*/ qlonglong(fi.getSCHBK())/* << fi.getSCHBKLen()*/);
 	int i = -1;
 	QString hh = 0;
 	foreach(QVariant val, res)

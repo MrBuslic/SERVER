@@ -144,6 +144,7 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 		if(len == 31)
 			break;
 	}
+	//schbk_len = len;
 	return "";
 }
 
@@ -222,7 +223,7 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 							cbk_inf_arr.push_back(cbk_frame_inf);
 							
 						if(is_null)
-							throw std::logic_error("Нулевая информация ЦБК в более чем одной строке");
+							throw QString("Нулевая информация ЦБК в более чем одной строке");
 							
 						is_null = true;
 						cbk_frame_inf.clear();
