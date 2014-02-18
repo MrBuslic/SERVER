@@ -67,6 +67,13 @@ void FRAMEModule::set_schbk(int SCHBK)
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+void FRAMEModule::clear_schbk()
+{
+	data_includer.clearSCHBK(frame.get());
+	add_psp();
+	frame_thread->modify_frame(out_frame);
+}
+
 void FRAMEModule::set_schbi(QVariantList SCHBI)
 {
 	BYTE_ARRAY schbi_arr = BYTE_ARRAY(new BYTE[128]);
@@ -89,9 +96,9 @@ void FRAMEModule::set_kvit(int _kvit, int line_num)
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
-void FRAMEModule::clear_kvit(int _kvit, int line_num)
+void FRAMEModule::clear_kvit(int line_num)
 {
-	data_includer.clearKVIT(frame.get(), _kvit, line_num);
+	data_includer.clearKVIT(frame.get(), line_num);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
@@ -212,6 +219,29 @@ void FrameDataIncluder::includeSCHBK(BYTE* frame_data, BYTE* SCHBK, int len, int
 	}
 }
 
+void FrameDataIncluder::clearSCHBK(BYTE* frame_data, int pi15_str_indent) const 
+{
+	int bytes_in_str = params[1] + PSP_SIZE;
+
+	if(mode == "ПИ15")
+	{
+		int j = 0;
+
+		for(int i = params[20] - 1, end = params[21]; i < end; ++i)//заполняем нулями всю полочу СЧБК
+			frame_data[i * bytes_in_str + params[22] - 1] = 0;
+
+	}
+	else
+	{
+		int j = 0;
+		int cur_ind = (params[20] - 1) * bytes_in_str + (params[22]+PSP_SIZE) - 1;
+		for(int i = 0; i < params[23]; ++i)
+		{
+			frame_data[cur_ind++] = 0;
+		}
+	}
+}
+
 void FrameDataIncluder::includeSCHBI(BYTE* frame_data, BYTE* SCHBI, int len) const
 {
 	int bytes_in_str = params[1] + PSP_SIZE, j = 0;
@@ -235,14 +265,12 @@ void FrameDataIncluder::includeKVIT(BYTE* frame_data, int kvit_num, int line_num
 	frame_data[(line_num - 1)* bytes_in_str + (params[par_num]-1+PSP_SIZE)] = kvit;
 }
 
-void FrameDataIncluder::clearKVIT(BYTE* frame_data, int kvit_num, int line_num) const
+void FrameDataIncluder::clearKVIT(BYTE* frame_data, int line_num) const
 {
 
 	int bytes_in_str = params[1] + PSP_SIZE;
-	int par_num = ((kvit_num == DA_KPI) || (kvit_num == NET_KPI)) ? 13 : 12;
-	BYTE kvit = ((kvit_num == NET_SCHZK) || (kvit_num == NET_KPI)) ? 0x0f : 0xf0;
-
-	frame_data[(line_num - 1)* bytes_in_str + (params[par_num]-1+PSP_SIZE)] = 0;
+	frame_data[(line_num - 1)* bytes_in_str + (params[12]-1+PSP_SIZE)] = 0;
+	frame_data[(line_num - 1)* bytes_in_str + (params[13]-1+PSP_SIZE)] = 0;
 }
 
 void FrameDataIncluder::includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count)

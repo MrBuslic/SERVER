@@ -94,7 +94,12 @@ for (size_t i = 0; i < A; ++i)
 int MApplication::ZADAT_IMIT_SCHBK_impl(int SCHBK)
 {
 	if (getModuleReference<FRAMEModule>().is_running())
-		getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	{
+		if (SCHBK == -1)
+			getModuleReference<FRAMEModule>().clear_schbk();
+		else
+			getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
 	return SUCCESS;
@@ -136,7 +141,8 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 		("ДА_СЧЗК",	0x3)
 		("НЕТ_СЧЗК", 0x2)
 		("ДА_КПИ",	 0x1)
-		("НЕТ_КПИ",	0x0);
+		("НЕТ_КПИ",	0x0)
+		("СТЕРЕТЬ",	 -1);
 
 	auto res = nameMap.find(name);
 	if (res == nameMap.end())
@@ -146,7 +152,13 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 	};
 
 	if (getModuleReference<FRAMEModule>().is_running())
-		getModuleReference<FRAMEModule>().set_kvit(3-ResolveCommand(IMYA.toStdString().c_str()/*.toLocal8Bit()*/));
+	{
+		int _code = ResolveCommand(IMYA.toStdString().c_str());
+		if (_code == -1)
+			getModuleReference<FRAMEModule>().clear_kvit();
+		else
+			getModuleReference<FRAMEModule>().set_kvit(3-_code);
+	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
 
@@ -230,6 +242,13 @@ int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 	frame_handler.stop_imit();
 	return SUCCESS;
 }
+
+int MApplication::SOSTOYANIE_IMIT_KADR_impl()
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	return frame_handler.is_running() ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
