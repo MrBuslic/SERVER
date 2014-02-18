@@ -15,9 +15,6 @@ Pkmt::Pkmt(const QString &ip, quint16 port,  QObject *parent) :
 {
 	createCommandList();
 	createParameterLists();
-
-	imss_configuration_sent_.resize(11);
-	imss_configuration_received_.resize(11);
 }
 
 void Pkmt::createCommandList()
@@ -111,15 +108,17 @@ int Pkmt::sendCommand(QString name, quint16 additional_block_1)
 	last_command_ = command_list_.value(name);
 	last_command_.message_stream_ << quint8(0x05) << quint8(0) << quint8(0x01) << last_command_.kop_;
 
-	if(last_command_.kop_ == 0x0B) {
+	if(last_command_.kop_ == 0x0B)
+	{
 		QString shos_number_str = QString::number(additional_block_1);
 		quint8 shos_number_1 = shos_number_str.mid(2, 2).toUInt();
 		quint8 shos_number_2 = shos_number_str.mid(0, 2).toUInt();
 		last_command_.message_stream_ << quint8(shos_number_1) << quint8(shos_number_2);
 	}
-	if(last_command_.kop_ == 06) {
+	if(last_command_.kop_ == 06)
+	{
 		last_command_.message_stream_ << quint8(additional_block_1) << quint8(0x02) << quint64(0x0) << quint8(0x0);
-		imss_configuration_sent_ = last_command_.message_block_.right(11);
+			imss_[additional_block_1-1].sent_ = last_command_.message_block_.right(11);
 	}
 	send();
 
@@ -150,7 +149,7 @@ int Pkmt::sendCommand(QString name, int nomer_imss, double chastota_prd, double 
 	last_command_.message_stream_ << quint8(decoder_.value(dekoder));
 
 
-	imss_configuration_sent_ = last_command_.message_block_.right(11);
+	imss_[nomer_imss-1].sent_ = last_command_.message_block_.right(11);
 
 	send();
 
@@ -173,7 +172,7 @@ int Pkmt::sendCommand(QString name, int nomer_imss, int nomer_lin, int skorost_g
 	last_command_.message_stream_ << quint8(0x00) << quint8(0x00) << quint8(0x00) << quint8(0x01);
 
 
-	imss_configuration_sent_ = last_command_.message_block_.right(11);
+	imss_[nomer_imss-1].sent_ = last_command_.message_block_.right(11);
 
 	send();
 
@@ -190,7 +189,8 @@ int Pkmt::sendCommand(QString name, QVariantList arg)
 
 	last_command_.message_stream_ << quint8(arg.size());
 	
-	for(int i=0; i<arg.size(); i++) {
+	for(int i=0; i<arg.size(); i++)
+	{
 		QVariantList channel = arg[i].toList();
 		quint8 channel_type_code = channel_type_.value(channel[0].toString()); 
 
@@ -255,8 +255,10 @@ void Pkmt::receive()
 	QDataStream socket_stream(this);
 	socket_stream.setVersion(QDataStream::Qt_4_3);
 
-	forever {
-		if(bytesAvailable() < last_command_.report_size_) {
+	forever
+	{
+		if(bytesAvailable() < last_command_.report_size_)
+		{
 			break;
 		}
 		socket_stream >> report_kop_;
@@ -267,10 +269,10 @@ void Pkmt::receive()
 
 void Pkmt::processReport(QDataStream &socket_stream)
 {
-	qDebug() << "report: " << hex << report_kop_ << "with" << dec << this->bytesAvailable() << "bytes";
 	if(report_kop_ == 0x0)
 		report_check_ = SUCCESS;
-	else {
+	else
+	{
 		if(report_kop_ == 0x03)
 			message_list_.append("СхОС с заданным номером не найдена");
 		report_check_ = DRIVER_ERROR;
@@ -302,24 +304,25 @@ void Pkmt::processConnectionCheck()
 
 void Pkmt::processImssConfiguration(QDataStream &socket_stream)
 {
-	for(int i=0; i<3; i++) {
-		if(bytesAvailable() >=11)
-			imss_configuration_received_ = this->read(11);
+	for(int i=0; i<3; i++)
+	{ 
+		if(bytesAvailable() >= 11)
+			imss_[i].received_ = this->read(11);
 		else
-			throw std::exception("Ошибка при получении донесения о режимах ИМСС");
-		if(imss_configuration_sent_[0] == imss_configuration_received_[0])
-			break;
-		if(i == 2)
-			throw std::exception("Ошибка при получении донесения о режимах ИМСС");
+			throw std::exception("Ошибка при получении донесения о режимах ИМСС - недостаточно байт");
+		if(!imss_[i].sent_.isEmpty())
+		{
+			report_check_ = (imss_[i].sent_ == imss_[i].received_ ? SUCCESS : LOGIC_ERROR);
+			imss_[i].result = !report_check_; 
+		}
+		//if(imss_configuration_sent_[0] == imss_configuration_received_[0])
+		//	break;
+		//if(i == 2)
+		//	throw std::exception("Ошибка при получении донесения о режимах ИМСС - не получена информация по заданному ИМСС");
 	}
+
 	// Выкидываем остаток донесения
-	this->readAll();
-
-
-	if(imss_configuration_sent_ == imss_configuration_received_)
-		report_check_ = SUCCESS;
-	else
-		report_check_ = DRIVER_ERROR;
+	//this->readAll();
 }
 
 void Pkmt::processChannelsData(QDataStream &socket_stream)
@@ -337,7 +340,8 @@ void Pkmt::processCommunicationQuality(QDataStream &socket_stream)
 
 	quint8 buf;
 
-	for(int i=0; i<5; i++) {
+	for(int i=0; i<5; i++)
+	{
 		socket_stream >> buf;
 		if(buf)
 			error_number_str.prepend(QString::number(buf, 16));
@@ -353,7 +357,6 @@ void Pkmt::processTextMessage(QDataStream &socket_stream)
 	quint8 message_size;
 	socket_stream >> message_size;
 	last_text_message_ = this->read(message_size);
-	qDebug() << "text_message: " << last_text_message_;
 	processFrequencyCheck();
 	report_check_ = SUCCESS;
 }
@@ -368,18 +371,21 @@ int Pkmt::getReport(int waiting_time_max)
 
 int Pkmt::checkImssConfiguration(bool once)
 {
-	int res = DRIVER_ERROR;
-	Sleep(5000);
-	if(once) {
+	int res = LOGIC_ERROR;
+	Sleep(7500);
+	if(once)
+	{
 		sendCommand("Передать информацию о режимах ИМСС");
-		res =  getReport();
+		res = getReport();
 	}
-	else {
+	else
+	{
 		int count = 60; // Ждем 5 минут
-		while((--count > 0) && res) {
+		while((--count > 0) && (res == LOGIC_ERROR))
+		{
 			Sleep(5000);
 			sendCommand("Передать информацию о режимах ИМСС");
-			res =  getReport();
+			res = getReport();
 		}
 	}
 	return res;
@@ -389,7 +395,8 @@ int Pkmt::checkFrequencyBar()
 {
 	int res = LOGIC_ERROR;
 	int count = 180; // Ждем 15 минут
-	while((--count > 0) && (res == LOGIC_ERROR)) {
+	while((--count > 0) && (res == LOGIC_ERROR))
+	{
 		Sleep(5000);
 		sendCommand("Проверить связь");
 		res = getReport();
@@ -415,4 +422,13 @@ void Pkmt::processFrequencyCheck()
 	frequency_check_result_.clear();
 	foreach(QString buf, last_text_message_.split(";", QString::SkipEmptyParts))
 		frequency_check_result_.append(buf.toUInt());
+}
+
+void Pkmt::clearImssConf()
+{
+	for(int i=0; i<3; i++)
+	{
+		imss_[i].sent_.clear();
+		imss_[i].result = false;
+	}
 }

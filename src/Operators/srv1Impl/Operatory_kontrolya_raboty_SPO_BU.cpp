@@ -142,9 +142,9 @@ static QString CheckMkoMsgDescr(const QVariantList& data)
 				throw std::invalid_argument("Неверное описание слова данных");
 			}
 		}
-
-		return "";
 	}
+	
+	return "";
 }
 
 int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA, 

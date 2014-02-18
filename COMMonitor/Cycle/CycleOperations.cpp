@@ -19,6 +19,12 @@ namespace BUCycle
 		if (pExt == nullptr)
 			throw std::exception("Call to Setup() without SetExternalInterface()");
 
+		QTimer::singleShot(OK_DELAY * 1000, this, SLOT(onTimer()));
+		return true;
+	}
+
+	void OkOperation::onTimer()
+	{
 		QString missingVals = VerifyOKNumbers();
 		QString okWrongVals;
 		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
@@ -58,8 +64,6 @@ namespace BUCycle
 			emit Completed(errors);
 		else
 			emit Completed();
-
-		return true;
 	}
 
 	QString OkOperation::Description()

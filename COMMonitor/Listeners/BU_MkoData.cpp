@@ -53,10 +53,10 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	{
 		// внезапно пришёл фрагмент до ожидаемого конца текущего блока
 		// TODO: emit warning/error
-		errMsg = QString("BU_MkoData_Listener: Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!")\
+		errMsg = QString("BU_MkoData_Listener: Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!\n")\
 			.arg(static_cast<int>(blockId))\
 			.arg(static_cast<int>(currentBlockType));
-		ProcessCollectedBlock();
+		errMsg += ProcessCollectedBlock();
 	}
 
 	currentBlockType = blockId;
@@ -70,15 +70,15 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	if (++currentBlockPartIdx >= totalMsgCount) 
 	{
 		// счётчик сообщений совпал или больше (если вывалились из предыдущей обработки)
-		ProcessCollectedBlock();
+		errMsg += ProcessCollectedBlock();
 		currentBlockType = DATA_DUMMY;
 	}
 
 	if (!errMsg.isEmpty())
-		throw std::exception(errMsg.toStdString().c_str());
+		throw ListenerMessage(errMsg.toLocal8Bit());
 }
 
-void BU_MkoData_Listener::ProcessCollectedBlock()
+QString BU_MkoData_Listener::ProcessCollectedBlock()
 {
 	// use currentBlockType + currentData
 	auto snapshotStorage = (*pDataSrc)[currentBlockType];
@@ -87,18 +87,22 @@ void BU_MkoData_Listener::ProcessCollectedBlock()
 	emit getTime(&currentTime);
 
 	if (currentTime < 0.01) // БВ ещё не пошло
-		throw std::exception(
+		throw std::runtime_error(
 		QString("BU_MkoData_Listener: ошибка получения метки времени при сохранеии массива с ID=%1 (%2 слов)")\
 			.arg(static_cast<int>(currentBlockType))\
 			.arg(currentData.length())\
-		.toStdString().c_str());
-
+		.toLocal8Bit());
 
 	auto newState = snapshotStorage->Add(currentTime);
 	newState->setData(currentBlockType, currentData);
 
+	QString msg = QString("BU_MkoData_Listener: mass = %1 (%2) @ %3")\
+		.arg(currentBlockType).arg(currentData.length()).arg(currentTime);
+
 	currentData.clear();
 	currentBlockPartIdx = 0;
+
+	return msg;
 }
 
 BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoArraysHolder* dataSrc )

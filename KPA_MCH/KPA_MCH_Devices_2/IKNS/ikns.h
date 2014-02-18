@@ -22,6 +22,8 @@ public:
 	int checkScenarioEnding();
 	const QMap<QString, quint8> get_scenario_list() const { return scenario_list_; }
 	const quint8 get_ikns_state() const { return ikns_state_; }
+	const quint8 get_at_message_count() const { return at_message_count_; }
+	void set_show_ikns_reports(bool status) { show_ikns_reports_ = status; }
 
 private:
 	void createCommandList();
@@ -37,6 +39,9 @@ private:
 	QMap<QString, quint8> scenario_list_;
 	quint8 report_kop_;
 	quint8 ikns_state_;
+	quint8 at_message_count_;
+	quint8 at_message_received_;
+	bool show_ikns_reports_;
 	ERROR_CODES report_check_;
 	IknsCommand last_command_;
 	quint8 scenario_sent_;

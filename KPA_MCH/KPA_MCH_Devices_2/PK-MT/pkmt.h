@@ -7,6 +7,19 @@
 #include "ksusrack.h"
 #include "pkmtcommand.h"
 
+struct ImssConfig
+{
+public:
+	QByteArray sent_;
+	QByteArray received_;
+	bool result;
+	ImssConfig()
+	{
+		sent_ = QByteArray();
+		received_= QByteArray();
+		result = false;
+	}
+};
 
 class Pkmt : public KsusRack
 {
@@ -38,6 +51,8 @@ public:
 	const QMap<QString, quint8> get_signal_type() const { return signal_type_; }
 	quint16 get_error_number() const { return error_number_; }
 	QVariantList get_frequency_check_result() const { return frequency_check_result_; }
+	const ImssConfig *get_imss_config_() const { return imss_; }
+	void clearImssConf();
 
 private:
 	void createCommandList();
@@ -61,10 +76,9 @@ private:
 	QMap<double, quint8> signal_speed_;
 	QMap<QString, quint8> signal_type_;
 	QMap<QString, PkmtCommand> command_list_;
-	QByteArray imss_configuration_sent_;
-	QByteArray imss_configuration_received_;
 	QByteArray channels_data_sent_;
 	QByteArray channels_data_received_;
+	ImssConfig imss_[3];
 	quint8 report_kop_;
 	quint16 error_number_;
 	QString last_text_message_;
@@ -78,6 +92,7 @@ private slots:
 	virtual void receive();
 	virtual void connectionEstablished();
 };
+
 
 
 #endif

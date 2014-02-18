@@ -22,10 +22,9 @@ class OMNIBUS_INTERFACE;
 class OMNI_msg
 {
 public:
-	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
-	{
-		Parse1553(pRec1553, pRecMore);
-	}
+	static const int NO_SWD = 0xFF;
+	static const int INVALID_CWD = 0xFFFF;
+	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 
 	typedef unsigned long BITFIELD;
 
@@ -34,7 +33,9 @@ public:
 	/// Ответное слово
 	int swd, swd2;
 	/// Командное слово
-	unsigned short cwd;
+	unsigned short cwd, cwd2;
+	// Признак передачи по резервному каналу
+	bool reserveBus;
 	/// Признак приема/передачи
 	bool receive;
 	/// Признак того, что обмен формата Ф4
@@ -90,6 +91,7 @@ public:
 	QVariantList words;
 private:
 	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
+	void BuildDescription();
 };
 
 /**
@@ -145,7 +147,7 @@ public:
 	*	\param chan - номер канала
 	*	\param msg_list - передаваемый по ссылке список сообщений для записи
 	*/
-	void read_list(CHANNELS chan, std::list<OMNI_msg>& msg_list);
+	void read_list(CHANNELS chan, MSGLIST& msg_list);
 	/**
 	*	\brief Чтение буферов устройства
 	*/
@@ -172,10 +174,13 @@ private:
 	HCORE				 cur_core;
 	///Переменная для хранения формата времени
 	BOOL				 timetagIsBCD;
-	///Размер буфера сообщений
-	static const int BUF_SIZE = 2048;
 	///Число слов данных в строке при формировании текстового сообщения
 	int msgs_in_row;
+	///Размер буфера сообщений
+	static const int BUF_SIZE = 102400; //2048;
+	/// Буфер чтения
+	USHORT seqbuf[BUF_SIZE];
+
 };
 
 /**
@@ -197,7 +202,7 @@ public:
 	*	\brief Получение списка сообщений монитора
 	*	\param msg_list - передаваемый по ссылке список сообщений для записи
 	*/
-	void read_monitor(std::list<OMNI_msg>& msg_list);
+	void read_monitor(SEQ_Handler::MSGLIST& msg_list);
 	/**
 	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
 	*	\param _msgs - число слов

@@ -1,20 +1,52 @@
 #include "application.h"
 #include "QtCore/qmath.h"
 
-int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, int CHASTOTA, int POLOSA, int ATTENYUACIYA, double& IMYA_PEREM)
+int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 {
-	/*if(TRAKT != "МТ" || TRAKT != "АТ")	
+	bool argument_error = false;
+	if(TRAKT != "МТ" && TRAKT != "АТ")	
 	{
 		toProtocol("Недопустимое значение аргумента ТРАКТ");
-		return ARGUMENT_ERROR;
-	}*/
-	E4440A * e4440a = nullptr;
-	switch(e4440a_m_.get_sa_map().value(TRAKT))
-	{
-		case 1: e4440a = &e4440a_m_; break;
-		case 2: e4440a = &e4440a_a_; break;
-		default: return ARGUMENT_ERROR;	
+		argument_error = true;
 	}
+	if(!freq_table_.contains(CHASTOTA))	
+	{
+		toProtocol("Недопустимое значение аргумента ЧАСТОТА");
+		argument_error = true;
+	}
+	if(SMESHHENIE < 0 || SMESHHENIE > 1000)	
+	{
+		toProtocol("Недопустимое значение аргумента СМЕЩЕНИЕ");
+		argument_error = true;
+	}
+	if(POLOSA < 1 || POLOSA > 400)	
+	{
+		toProtocol("Недопустимое значение аргумента ПОЛОСА");
+		argument_error = true;
+	}
+	if(ATTENYUACIYA < 0 || ATTENYUACIYA > 70)	
+	{
+		toProtocol("Недопустимое значение аргумента АТТЕНЮАЦИЯ");
+		argument_error = true;
+	}
+	if(KOL_VO_IZMERENIJ < 1 || KOL_VO_IZMERENIJ > 500)	
+	{
+		toProtocol("Недопустимое значение аргумента КОЛ_ВО_ИЗМЕРЕНИЙ");
+		argument_error = true;
+	}
+	if(!unit_list_.contains(EDINICA_IZM))	
+	{
+		toProtocol("Недопустимое значение аргумента ЕДИНИЦА_ИЗМ");
+		argument_error = true;
+	}
+	if(argument_error)
+		return ARGUMENT_ERROR;
+
+	E4440A * e4440a = nullptr;
+	if(TRAKT == "МТ")
+		e4440a = &e4440a_m_;
+	else
+		e4440a = &e4440a_a_;
 
 	toProtocol("Настройка анализатора спектра...");
 	// Блокировка клавиш управления анализатором спектра
@@ -24,8 +56,8 @@ int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, int CH
 		return DRIVER_ERROR;
 	}
 
-	// Установка единиц измерения - Вт
-	if(e4440a->sendCommand("unit:pow w", false))
+	// Установка единиц измерения
+	if(e4440a->sendCommand(QString("unit:pow %1").arg(unit_list_.value(EDINICA_IZM)), false))
 	{
 		showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
@@ -39,7 +71,7 @@ int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, int CH
 	}
 
 	// Установка количества измерений для усреднения
-	if(e4440a->sendCommand("chp:aver:count 500", false))
+	if(e4440a->sendCommand(QString("chp:aver:count %1").arg(KOL_VO_IZMERENIJ), false))
 	{
 		showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
@@ -53,7 +85,7 @@ int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, int CH
 	}
 
 	// Установка центральной частоты измерения
-	if(e4440a->sendCommand(QString("freq:cent %1 mhz").arg(CHASTOTA), false))
+	if(e4440a->sendCommand(QString("freq:cent %1 mhz").arg(freq_table_.value(CHASTOTA) + SMESHHENIE), false))
 	{
 		showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
@@ -81,7 +113,20 @@ int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, int CH
 		return DRIVER_ERROR;
 	}
 
-	double result = e4440a->get_message().toDouble() * qPow(10, (ZATUXANIE + ATTENYUACIYA)/10);
+	double result = e4440a->get_message().toDouble();
+	if(unit_list_.value(EDINICA_IZM) == "w")
+	{
+		result *= qPow(10, ZATUXANIE/10);
+		if(EDINICA_IZM == "мВт")
+			result *= 1000;
+	}
+	else if(unit_list_.value(EDINICA_IZM) == "dbm")
+	{
+		result += ZATUXANIE;
+		if(EDINICA_IZM == "дБ")
+			result -= 30;
+	}
+
 	QString result_str = QString::number(result, 'g', 4);
 
 	toProtocol("Установка анализатора спектра в исходное состояние...");
@@ -99,6 +144,155 @@ int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, int CH
 		return DRIVER_ERROR;
 	}
 
+	if(e4440a->sendCommand("sens:det:func aver", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Отключение блокировки клавиш управления анализатором спектра
+	if(e4440a->sendCommand("syst:klock 0", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	showKsusRackMessages(*e4440a);
+	IMYA_PEREM = result_str.toDouble();
+
+	return SUCCESS;
+}
+
+int MApplication::IZMERIT_UROVEN_impl(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
+{
+	bool argument_error = false;
+	if(TRAKT != "МТ" && TRAKT != "АТ")	
+	{
+		toProtocol("Недопустимое значение аргумента ТРАКТ");
+		argument_error = true;
+	}
+	if(!freq_table_.contains(CHASTOTA))	
+	{
+		toProtocol("Недопустимое значение аргумента ЧАСТОТА");
+		argument_error = true;
+	}
+	if(SMESHHENIE < 0 || SMESHHENIE > 1000)	
+	{
+		toProtocol("Недопустимое значение аргумента СМЕЩЕНИЕ");
+		argument_error = true;
+	}
+	if(ATTENYUACIYA < 0 || ATTENYUACIYA > 70)	
+	{
+		toProtocol("Недопустимое значение аргумента АТТЕНЮАЦИЯ");
+		argument_error = true;
+	}
+	if(KOL_VO_IZMERENIJ < 1 || KOL_VO_IZMERENIJ > 500)	
+	{
+		toProtocol("Недопустимое значение аргумента КОЛ_ВО_ИЗМЕРЕНИЙ");
+		argument_error = true;
+	}
+	if(!unit_list_.contains(EDINICA_IZM))	
+	{
+		toProtocol("Недопустимое значение аргумента ЕДИНИЦА_ИЗМ");
+		argument_error = true;
+	}
+	if(argument_error)
+		return ARGUMENT_ERROR;
+
+	E4440A * e4440a = nullptr;
+	if(TRAKT == "МТ")
+		e4440a = &e4440a_m_;
+	else
+		e4440a = &e4440a_a_;
+
+	toProtocol("Настройка анализатора спектра...");
+	// Блокировка клавиш управления анализатором спектра
+	if(e4440a->sendCommand("syst:klock 1", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Установка единиц измерения
+	if(e4440a->sendCommand(QString("unit:pow %1").arg(unit_list_.value(EDINICA_IZM)), false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Включение 1ого маркера
+	if(e4440a->sendCommand("calc:mark1:mode pos", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Включение режима непрерывных измерений
+	if(e4440a->sendCommand("init:cont on", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Установка центральной частоты измерения
+	if(e4440a->sendCommand(QString("calc:mark1:x %1 mhz").arg(freq_table_.value(CHASTOTA) + SMESHHENIE), false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Установка входного аттенюатора АС на указанное значение
+	if(e4440a->sendCommand(QString("pow:att %1").arg(ATTENYUACIYA), false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	toProtocol("Измерение уровня сигнала...");
+	double result = 0;
+	for(int i=0; i<KOL_VO_IZMERENIJ; i++)
+	{
+		// Снятие измеряемой величины
+		if(e4440a->sendCommand("calc:mark1:y?", true, 500000))
+		{
+			showKsusRackMessages(*e4440a);
+			return DRIVER_ERROR;
+		}
+		result += e4440a->get_message().toDouble();
+	}
+	result /= KOL_VO_IZMERENIJ;
+
+	if(unit_list_.value(EDINICA_IZM) == "w")
+	{
+		result *= qPow(10, ZATUXANIE/10);
+		if(EDINICA_IZM == "мВт")
+			result *= 1000;
+	}
+	else if(unit_list_.value(EDINICA_IZM) == "dbm")
+	{
+		result += ZATUXANIE;
+		if(EDINICA_IZM == "дБ")
+			result -= 30;
+	}
+
+	QString result_str = QString::number(result, 'g', 4);
+
+	toProtocol("Установка анализатора спектра в исходное состояние...");
+	// Отключение маркера
+	if(e4440a->sendCommand("calc:mark:aoff", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Установка ширины полосы - 400 МГц
+	if(e4440a->sendCommand("freq:span 400 mhz", false))
+	{
+		showKsusRackMessages(*e4440a);
+		return DRIVER_ERROR;
+	}
+
+	// Включение усреднения отображаемых значений
 	if(e4440a->sendCommand("sens:det:func aver", false))
 	{
 		showKsusRackMessages(*e4440a);

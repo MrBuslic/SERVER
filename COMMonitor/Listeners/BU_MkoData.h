@@ -29,7 +29,7 @@ signals:
 	void getTime(double* time);
 
 private:
-	void ProcessCollectedBlock();
+	QString ProcessCollectedBlock();
 
 	QVariantList currentData;
 	BU_Data::DataArrayId currentBlockType;

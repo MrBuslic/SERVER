@@ -126,6 +126,11 @@ private:
 	// Получение указателя для управления анализатором спектра МТ или АТ
 	//E4440A * getSaPointer(const QString & trakt) { return (trakt == "МТ" ? &e4440a_m_ : &e4440a_a_); }
 
+	QMap<QString, int> freq_table_;
+
+	// Список единиц измерения для анализаторов спектра
+	QMap<QString, QString> unit_list_;
+
 public slots:
 	void stopWorking()
 	{
@@ -174,10 +179,10 @@ public slots:
 	int OTKLYUCHIT_PK_MT();
 	int NACHAT_RABOTU_PK_MT();
 	int ZAVERSHIT_RABOTU_PK_MT();
-	int ZAGRUZIT_REZHIMY_IMSS_PR(int NOMER_IMSS, double CHASTOTA_PRD, double SKOROST_GS_PRD, double CHASTOTA_PRM, double SKOROST_GS_PRM, QString DEKODER);
-	int ZAGRUZIT_REZHIMY_IMSS_OSB(int NOMER_IMSS, int NOMER_LIN, int SKOROST_GS, QString REZHIM_PR, double CHASTOTA_SHPS, int KLYUCH_SHPS, QString STRUKTURA_SHPS);
+	int ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1);
+	int ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
 	int ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1);
-	int OTKLYUCHIT_IMSS(int NOMER_IMSS);
+	int OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1);
 	int NACHAT_SEANS_PK_MT();
 	int ZAVERSHIT_SEANS_PK_MT(int& KOL_VO_OSHIBOK);
 	int NACHAT_SEANS_SXOS(int NOMER_SXOS);
@@ -202,7 +207,8 @@ public slots:
 	int PEREDAT_MASSIV_KPI(QVariantList SD1);
 
 	// Операторы управления КИП
-	int IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, int CHASTOTA, int POLOSA, int ATTENYUACIYA, double& IMYA_PEREM);
+	int IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
+	int IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
 
 private:
 	#include "Operatory_upravleniya_MCH_PK_MT_impl.hpp"
