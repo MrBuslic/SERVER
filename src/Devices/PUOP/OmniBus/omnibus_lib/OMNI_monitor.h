@@ -147,7 +147,7 @@ public:
 	*	\param chan - номер канала
 	*	\param msg_list - передаваемый по ссылке список сообщений дл€ записи
 	*/
-	void read_list(CHANNELS chan, std::list<OMNI_msg>& msg_list);
+	void read_list(CHANNELS chan, MSGLIST& msg_list);
 	/**
 	*	\brief „тение буферов устройства
 	*/
@@ -174,10 +174,13 @@ private:
 	HCORE				 cur_core;
 	///ѕеременна€ дл€ хранени€ формата времени
 	BOOL				 timetagIsBCD;
-	///–азмер буфера сообщений
-	static const int BUF_SIZE = 2048;
 	///„исло слов данных в строке при формировании текстового сообщени€
 	int msgs_in_row;
+	///–азмер буфера сообщений
+	static const int BUF_SIZE = 102400; //2048;
+	/// Ѕуфер чтени€
+	USHORT seqbuf[BUF_SIZE];
+
 };
 
 /**
@@ -199,7 +202,7 @@ public:
 	*	\brief ѕолучение списка сообщений монитора
 	*	\param msg_list - передаваемый по ссылке список сообщений дл€ записи
 	*/
-	void read_monitor(std::list<OMNI_msg>& msg_list);
+	void read_monitor(SEQ_Handler::MSGLIST& msg_list);
 	/**
 	*	\brief ”становка числа слов данных в строке при формировании текстового сообщени€
 	*	\param _msgs - число слов

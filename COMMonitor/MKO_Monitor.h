@@ -25,7 +25,7 @@
 #include "Cycle/CycleXMLReader.h"
 
 class MonCyclogramInterface;
-
+class ListenersCommiter;
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -35,6 +35,11 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
+	//typedef std::list<OMNI_msg> msg_list;
+	typedef QLinkedList<OMNI_msg> msg_list;
+	///Список сообщений от монитора
+	typedef MonitorListenerInterface* ListenerPtr;
+
 	friend class MonCyclogramInterface;
 
 	///Деструктор класса Mko_Monitor
@@ -111,7 +116,9 @@ public:
 	/// Счётчик подключённых клиентов
 	void add_client();
 	void remove_client();
-
+	void sendNPK(const NPKException& err);
+	void sendTpoDataError(const TpoDataException& err);
+	void sendToLog(const QVariantList& err_list);
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;
@@ -133,10 +140,6 @@ private:
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 
-	///Список сообщений от монитора
-	typedef std::list<OMNI_msg> msg_list;
-	typedef MonitorListenerInterface* ListenerPtr;
-
 	/**
 	*	\brief Конструктор класса Mko_Monitor
 	*	\param parent - родительский объект
@@ -150,7 +153,7 @@ private:
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
 	*	\param chan - номер канала, для которого выполняется чтение
 	*/
-	void read_chan(CHANNELS chan);
+	void read_chan(CHANNELS chan, ListenersCommiter* commiter);
 
 	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;

@@ -47,7 +47,7 @@ OMNI_Monitor::~OMNI_Monitor()
 	BTI1553_MonConfig(MONCFG1553_DEFAULT | BCCFG1553_DISABLE, cur_channel, cur_core);
 }
 
-void OMNI_Monitor::read_monitor(std::list<OMNI_msg>& msg_list)
+void OMNI_Monitor::read_monitor(SEQ_Handler::MSGLIST& msg_list)
 {
 	//Trace T("OMNI_Monitor::read_monitor");
 	seq_handler->read_seq();
@@ -109,12 +109,6 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface) : msgs_in_row(4)
 void SEQ_Handler::read_seq()
 {
 	//Trace T("SEQ_Handler::read_seq");
-	
-
-	// FIXME: не выделять это на стеке, а положить в пул
-	USHORT seqbuf[BUF_SIZE];
-
-	ULONG  blkcnt = 0;
 	ULONG  seqcount = 0;
 
 	LPSEQRECORD1553 pRec1553 = NULL;
@@ -124,7 +118,8 @@ void SEQ_Handler::read_seq()
 
 	/* Empty entire contents of sequential monitor into a buffer. */
 	// FIXME: воспользоваться SeqCommRead?
-	if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
+	//if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
+	if(!(seqcount = BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core)))
 		return;
 
 	BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
@@ -151,7 +146,7 @@ void SEQ_Handler::read_seq()
 	}
 }
 
-void SEQ_Handler::read_list(CHANNELS chan, std::list<OMNI_msg>& msg_list)
+void SEQ_Handler::read_list(CHANNELS chan, SEQ_Handler::MSGLIST& msg_list)
 {
 	//Trace T("SEQ_Handler::read_list");
 	//T << QString("chan %1").arg(chan).toStdString() << std::endl;
