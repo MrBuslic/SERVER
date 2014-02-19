@@ -35,6 +35,8 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
+	static const int MSG_POLL_DELAY = 10; // in ms
+
 	//typedef std::list<OMNI_msg> msg_list;
 	typedef QLinkedList<OMNI_msg> msg_list;
 	///Список сообщений от монитора

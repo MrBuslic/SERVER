@@ -241,6 +241,7 @@ void Mko_Monitor::processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState)
 class ListenersCommiter : public QThread
 {
 	//Mko_Monitor::msg_list msgs_1;
+	static const int MSG_POLLING_DELAY = 50; // in ms
 	Mko_Monitor::msg_list msgs_1;
 	Mko_Monitor* mmon;
 	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
@@ -265,7 +266,9 @@ protected:
 		{
 			if(msgs_1.empty())
 			{
-				this->yieldCurrentThread();
+				Sleep(MSG_POLLING_DELAY);
+				//this->yieldCurrentThread();
+
 				continue;
 			}
 			OMNI_msg msg_1 = msgs_1.front();
@@ -324,6 +327,7 @@ void Mko_Monitor::run()
 				counter.clear();
 				counter.start("мс");
 			}
+			Sleep(MSG_POLL_DELAY);
 		}
 		catch(const std::exception& err)
 		{
