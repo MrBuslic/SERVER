@@ -308,7 +308,7 @@ public:
 	static bool hasTPOConnected_res;
 	static QVariantList test_val;
 	static int last_cwd_res;
-	static int test_exchange_os;
+	static int test_exchange_os = 0xFF;
 	class error
 	{
 	public:
