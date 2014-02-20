@@ -39,6 +39,7 @@ private:
 	QMap<QString, quint8> scenario_list_;
 	quint8 report_kop_;
 	quint8 ikns_state_;
+	quint8 rd_count_;
 	quint8 at_message_count_;
 	quint8 at_message_received_;
 	bool show_ikns_reports_;

@@ -112,7 +112,7 @@ int MApplication::ZAGRUZIT_REZHIMY_IMSS_PR_impl(QVariantList NOMER_IMSS1_SMESHHE
 	for(int i=0; i<arg.size(); i++)
 	{
 		QVariantList imss = arg[i].toList();
-		pkmt_.sendCommand("Загрузить режимы ИМСС", imss[0].toUInt(), freq_table_.value("f2") + imss[1].toUInt(), imss[2].toReal(), freq_table_.value("f1") + imss[3].toUInt(), imss[2].toReal(), imss[5].toString());
+		pkmt_.sendCommand("Загрузить режимы ИМСС", imss[0].toUInt(), freq_table_.value("f2") + imss[1].toUInt(), imss[2].toReal(), freq_table_.value("f1") + imss[3].toUInt(), imss[4].toReal(), imss[5].toString());
 		res = pkmt_.getReport();
 		if(res)
 			break;

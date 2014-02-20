@@ -14,6 +14,7 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 	scenario_received_(0),
 	incoming_message_size_(0),
 	ikns_state_(0),
+	rd_count_(0),
 	at_message_count_(0),
 	at_message_received_(0),
 	show_ikns_reports_(false)
@@ -96,6 +97,7 @@ int Ikns::sendCommand(QString name, quint8 additional_block_1)
 	// При запуске сценария сброс счетчиков сообщений АТ
 	if(last_command_.kop_ == 0x06)
 	{
+		rd_count_ = 0;
 		at_message_count_ = 0;
 		at_message_received_ = 0;
 	}
@@ -211,14 +213,25 @@ void Ikns::processIknsReport(QDataStream &socket_stream)
 	{
 	case 0x20:	{
 					QByteArray ikns_report = read(incoming_message_size_-1);
+					if(!message_list_.isEmpty() && message_list_.last().startsWith("С МЧ-ИКНС на РТР отправлена команда передачи CУ"))
+						message_list_.removeLast();
+					else
+						rd_count_ = 0;
 					at_message_count_ += (((quint8) ikns_report[0]) * ((quint8) ikns_report[1]) * ((quint8) ikns_report[33]));
+					rd_count_ += ikns_report[33];
+					message_list_.append(QString("С МЧ-ИКНС на РТР отправлена команда передачи CУ\n"
+												"Параметры выдачи:\n"
+												"КЦО - %1\n"
+												"КРО - %2\n"
+												"КРД - %3\n"
+												"Общее количество сообщений, передаваемых по АТ в текущем сценарии - %4").arg((quint8) ikns_report[0]).arg((quint8) ikns_report[1]).arg(rd_count_).arg(at_message_count_));
 					break;
 				}
 	case 0x25:	if(at_message_count_)
 				{
 					at_message_received_++;
-					//if(at_message_count_ > 1 && show_ikns_reports_)
-						//message_list_.append(QString("Получено %1 из %2 ожидаемых сообщений АТ").arg(at_message_received_).arg(at_message_count_));
+					if((at_message_count_ > 1) && show_ikns_reports_)
+						message_list_.append(QString("Получено %1 из %2 ожидаемых сообщений АТ").arg(at_message_received_).arg(at_message_count_));
 				}
 				break;
 	default:	this->read(incoming_message_size_-1); // Выкидываем все пришедшие байты
