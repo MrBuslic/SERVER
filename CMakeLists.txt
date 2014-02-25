@@ -26,6 +26,8 @@ SET (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
 
 SET (GLOBAL_INCLUDE ${PROJECT_SOURCE_DIR}/src)
 
+SET (VENDORS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/vendors)
+
 set (Boost_USE_STATIC_LIBS ON)
 set (Boost_USE_MULTITHREADED ON)
 find_package (Boost 1.47.0 REQUIRED)
@@ -120,8 +122,7 @@ add_dependencies(kpa_mch2 qtservice fast_connect)
 
 #add_dependencies(mbk02   COMMon)
 #add_dependencies(comapp2  comapp1)
-#add_dependencies(test_app comapp1 comapp2)
-
+#add_dependencies(test_srv1 comapp1 comapp2)
 
 SET_PROPERTY(TARGET ASN_Serv  PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET comapp1  PROPERTY FOLDER "Servers")
@@ -170,8 +171,8 @@ SET_PROPERTY(TARGET cbk_pkodll  PROPERTY FOLDER "Lib/CBK")
 SET_PROPERTY(TARGET CBKFlash  PROPERTY FOLDER "Lib/CBK")
 SET_PROPERTY(TARGET Common_lib  PROPERTY FOLDER "Lib/CBK")
 
-#SET_PROPERTY(TARGET gmock  PROPERTY FOLDER "Tests")
-#SET_PROPERTY(TARGET gmock_main  PROPERTY FOLDER "Tests")
-#SET_PROPERTY(TARGET gtest PROPERTY FOLDER "Tests")
-#SET_PROPERTY(TARGET gtest_main PROPERTY FOLDER "Tests")
-#SET_PROPERTY(TARGET test_app PROPERTY FOLDER "Tests")
+SET_PROPERTY(TARGET gmock  PROPERTY FOLDER "Tests")
+SET_PROPERTY(TARGET gmock_main  PROPERTY FOLDER "Tests")
+SET_PROPERTY(TARGET gtest PROPERTY FOLDER "Tests")
+SET_PROPERTY(TARGET gtest_main PROPERTY FOLDER "Tests")
+SET_PROPERTY(TARGET test_srv1 PROPERTY FOLDER "Tests")

@@ -110,5 +110,5 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
 
-#add_subdirectory(tests)
-#add_dependencies(test_app comapp1)
+add_subdirectory(tests_srv1)
+add_dependencies(test_srv1 comapp1)

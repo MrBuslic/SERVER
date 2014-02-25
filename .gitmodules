@@ -7,3 +7,6 @@
 [submodule "Server/bto_srv"]
 	path = Server/bto_srv
 	url = git@ubuntson:mkpa/bto_srv.git
+[submodule "vendors"]
+	path = vendors
+	url = git@10.44.4.1:mor/vendors.git

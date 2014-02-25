@@ -152,15 +152,11 @@ namespace BUCycle
 		return ret;
 	}
 
-#pragma warning(push, 0)
-#pragma warning(disable: 4244)
 	static QString fixFkenEncoding(const std::wstring& src)
 	{
-		std::string narrowstr;
-		std::copy(src.begin(), src.end(), std::back_inserter(narrowstr));
+		std::string narrowstr(src.cbegin(), src.cend());
 		return QString::fromUtf8(narrowstr.c_str());
 	}
-#pragma warning(pop)
 
 	static Stage* StagePtr_fromXML(wptree node, QObject* parent = nullptr)
 	{
