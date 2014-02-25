@@ -120,3 +120,6 @@ set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y)								 
+
+add_subdirectory(tests_srv2)
+add_dependencies(test_srv2 comapp2)
