@@ -63,12 +63,36 @@ using ::testing::InSequence;
 #include <algorithm>
 #include "OmniBus_interface.hpp"
 
-
 OmniDriver_interface* omni;// = new OmniDriver_mock();
 
+class FRAMEModule_mock : public FRAMEModule
+{
+public:
+	MOCK_METHOD0(is_running, bool());
+};
+
+class MAplication_test : public MApplication
+{
+public:
+	int run_ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
+	{
+		return ZADAT_IMIT_INF_CBK_impl(IMYA1);
+	}
+};
+
+/*
+ * Название теста
+ * Назначение
+ * Входные данные
+ * Ожидания
+ */
 TEST(first, try_test)
 {
-  ASSERT_TRUE(true);
+	MAplication_test app;
+	FRAMEModule_mock* frm = app.addModule<FRAMEModule_mock>(false);
+	
+	EXPECT_CALL(*frm, is_running()).WillOnce(Return(true));
+	EXPECT_THROW(app.run_ZADAT_IMIT_INF_CBK_impl(QVariantList() << 0 << 1 << 2), std::invalid_argument);
 }
 
 int main(int argc, char** argv)
