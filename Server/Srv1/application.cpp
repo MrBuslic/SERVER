@@ -81,7 +81,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 	
 	try
 	{
@@ -546,27 +545,16 @@ QString MApplication::get_utc()
 }
 
 
-QVariant MApplication::getFrameData(QString data_type_str)
+void MApplication::getFrameData()
 {
 	try
 	{
+		QVariantList res;
 		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
-			NACHAT_PRIEM_VCH_impl(-1, "");
+		/*if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
+			NACHAT_PRIEM_VCH_impl(2, "");*/
 
-		if(data_type_str == "КПИ")
-		{
-			return mki_dev->getLastFrameKPI();
-		}
-		if(data_type_str == "СЧБК")
-		{
-			DWORD schbk = mki_dev->getLastFrameSCHBK();
-			return QVariantList() << WORD(schbk >> 16) << WORD(schbk);
-		}
-		if(data_type_str == "СЧЗК")
-		{
-			return mki_dev->getLastFrameKvitSCHZK();
-		}
+		return emit dataFromFrame(mki_dev->getFrameData());
 	}
 	catch(std::logic_error& err)
 	{
@@ -580,5 +568,5 @@ QVariant MApplication::getFrameData(QString data_type_str)
 	{
 		toProtocol(QString("Неизвестная ошибка в операторе UE_CHKU_VCH. %1:%2").arg(__FILE__).arg(__LINE__));
 	}
-	return QVariant();
+	emit dataFromFrame(QVariantList());
 }

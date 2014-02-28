@@ -63,6 +63,8 @@ int MApplication::NACHAT_SEANS_IKNS_impl()
 	int res;
 	ikns_.sendCommand("Начать сеанс");
 	res = ikns_.getReport();
+	if(!res)
+		ikns_.set_show_ikns_reports(true);
 	showKsusRackMessages(ikns_);
 	return res;
 }
@@ -75,6 +77,7 @@ int MApplication::ZAVERSHIT_SEANS_IKNS_impl()
 	int res;
 	ikns_.sendCommand("Завершить сеанс");
 	res = ikns_.getReport();
+	ikns_.set_show_ikns_reports(false);
 	showKsusRackMessages(ikns_);
 	return res;
 }
@@ -100,19 +103,21 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 			if(time == VREMYA_OZHIDANIYA)
 				toProtocol("Идет выполнение проверки...");
 			Sleep(5000);
+			showKsusRackMessages(ikns_);
 			time -= 5;
 			ikns_.sendCommand("Проверить связь");
 			res = ikns_.getReport();
 			if(res)
 				return res;
 		}
-		
+
 		if(time <= 0)
 		{
 			toProtocol("Превышено время ожидания завершения сценария");		
 			return DRIVER_ERROR;
 		}
 
+		showKsusRackMessages(ikns_);
 		switch(ikns_.get_ikns_state())
 		{
 		case 02: toProtocol("Сценарий проверки завершен успешно");
@@ -150,7 +155,6 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 	if(res)
 		return res;
 
-	toProtocol("Сценарий проверки загружен");
 	res = ZAGRUZIT_SCENARIJ_IKNS(NOMER_SCENARIYA);
 	if(res)
 		return res;
@@ -161,7 +165,10 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 	if(res)
 		return res;
 	else
-		toProtocol("Проверка запущена");
+	{
+		//if(!ikns_.get_at_message_count())
+			toProtocol("Проверка запущена");
+	}
 
 	int scenario_result = KONTROL_VYP_SCENARIYA_IKNS(VREMYA_OZHIDANIYA);
 

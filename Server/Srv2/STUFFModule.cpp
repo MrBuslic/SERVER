@@ -10,6 +10,8 @@ STUFFModule::STUFFModule()
 	AddDevice<STUFFModuleDevice>("АИ", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №1", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №2", "1");
+	AddDevice<OLSSTUFFModuleDevice>("кадр1", "1");
+	AddDevice<OLSSTUFFModuleDevice>("кадр2", "1");
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
@@ -17,7 +19,7 @@ HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 	if (dep_name.contains("АДС"))
 		SADSModule::Instance().set_dev_num(dep_name.right(1).toInt(), _dev);
 
-	if (dep_name.contains("ОЛС"))
+	if (dep_name.contains("кадр"))
 		SFRAMEModule::Instance().set_dev_num(dep_name.right(1).toInt()-1, _dev);
 
 	switchDevice(dep_name);

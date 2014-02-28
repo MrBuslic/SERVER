@@ -88,6 +88,15 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 
+	freq_table_.insert("f1", 7515);
+	freq_table_.insert("f2", 7955);
+	freq_table_.insert("f3", 8200);
+	freq_table_.insert("f4", 1498);
+
+	unit_list_.insert("Вт", "w");
+	unit_list_.insert("мВт", "w");
+	unit_list_.insert("дБ", "dbm");
+	unit_list_.insert("дБм", "dbm");
 }
 
 bool MApplication::ask_user(QString message)

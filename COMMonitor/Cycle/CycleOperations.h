@@ -31,7 +31,7 @@ namespace BUCycle
 		virtual QString Description() = 0;
 
 	signals:
-		void Completed(QString message);
+		void Completed(QString message = "");
 	};
 
 	class WaitOperation : public BaseOperation
@@ -60,15 +60,20 @@ namespace BUCycle
 
 		typedef QPair<QList<int>, ValueFilter> OkValues;
 		QList<OkValues> values;
+	
+	private slots:
+			void onTimer();
+
 	private:
-		void VerifyOKNumbers();
+		static const int OK_DELAY = 4;		
+		QString VerifyOKNumbers();
 	};
 
-	class BasicMkoOperation : public BaseOperation
+	class BaseMkoOperation : public BaseOperation
 	{
 		Q_OBJECT
 	public:
-		explicit BasicMkoOperation(QObject* parent = nullptr);
+		explicit BaseMkoOperation(QObject* parent = nullptr);
 
 		void SetTimeout(double tout);
 		void SetStartTime(double stime);
@@ -79,7 +84,7 @@ namespace BUCycle
 		double startTime, endTime, timeout;
 	};
 
-	class MkoOperation : public BasicMkoOperation
+	class MkoOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
 	public:
@@ -102,7 +107,7 @@ namespace BUCycle
 		int nCompletedListeners;
 	};
 
-	class ForbiddenMkoOperation : public BasicMkoOperation
+	class ForbiddenMkoOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
 	public:
@@ -122,7 +127,7 @@ namespace BUCycle
 		DataXChgListener* pListener;
 	};
 
-	class OnboardTimeWaitOperation : public BasicMkoOperation
+	class OnboardTimeWaitOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
 	public:

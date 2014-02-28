@@ -61,14 +61,36 @@ namespace BU_Data
 	void MkoOKSnapshot::storeRawData( const unsigned char addr, const unsigned char sAddr, 
 		const unsigned char wordNum, const BuMsgWord value )
 	{
-		static const unsigned char MAX_PASSES = 3;
+		// операция сохранения значния А/ПА при итерации больше MAX_SADDR_PASSES 
+		// перезапишет уже сохранённые данные. Для всех устройств, 
+		// кроме БКОИ, это значение получается равным 1
+		// Это нужно для обновления ОКов при остановленном БВ.
+		int maxWord = -1;
+		try
+		{
+			maxWord = OKController().getMaxWordNumber(addr, sAddr);
+		}
+		catch (const std::exception&) // для а/па нету ОКов
+		{
+			return;
+		}
+		const unsigned char MAX_SADDR_PASSES = (maxWord / 32) + 1;
+
 		unsigned char pass = -1;
 		int addrHash;
 		do 
 		{
 			addrHash = encodeAddrData(++pass, addr, sAddr, wordNum);
-		} while ((values.find(addrHash) != values.end()) && (pass < MAX_PASSES));
+		} while ((values.find(addrHash) != values.end()) && (pass < MAX_SADDR_PASSES));
 		values[addrHash] = value;
+
+		// удаляем все следующие значения для этого слова в А/ПА,
+		// которые могли остаться от предыдущих итераций.
+		// Для всего, кроме БКОИ, выполняться не должно
+		for (++pass; pass < MAX_SADDR_PASSES; ++pass)
+		{
+			values.erase(encodeAddrData(pass, addr, sAddr, wordNum));
+		}
 	}
 
 	int MkoOKSnapshot::encodeAddrData( const unsigned char pass, const unsigned char addr,

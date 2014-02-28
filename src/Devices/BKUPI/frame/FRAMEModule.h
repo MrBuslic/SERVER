@@ -45,9 +45,10 @@ public:
 	//pi15_str_indent - для режима ПИ15 количество строк до начала информации. По умолчанию 1;
 	//В ПИ15 информация СЧБК лежит столбцом из 32 байт окруженных нулями
 	void includeSCHBK(BYTE* frame_data, BYTE* SCHBK, int len, int pi15_str_indent = 1) const;
+	void clearSCHBK(BYTE* frame_data, int pi15_str_indent = 1) const; 
 	void includeSCHBI(BYTE* frame_data, BYTE* SCHBI, int len) const;
 	void includeKVIT(BYTE* frame_data, int kvit_num, int line_num) const;
-	void clearKVIT(BYTE* frame_data, int kvit_num, int line_num) const;
+	void clearKVIT(BYTE* frame_data, int line_num) const;
 	void includeCBK(BYTE* frame_data, BYTE* CBK, int cbk_count);
 	void includeSP(BYTE* frame_data, BYTE* SP, int len) const;
 	
@@ -208,9 +209,10 @@ public:
 	}
 
 	void set_schbk(int SCHBK);
+	void clear_schbk();
 	void set_schbi(QVariantList SCHBI);
 	void set_kvit(int _kvit, int line_num = 2);
-	void clear_kvit(int _kvit, int line_num = 2);
+	void clear_kvit(int line_num = 2);
 	void set_inf(BYTE_ARRAY inf_cbk, int _len);
 	void set_sp(BYTE_ARRAY sp, int _len);
 	void init_frame(BYTE_ARRAY _frame);

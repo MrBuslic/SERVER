@@ -40,6 +40,7 @@ protected:
 	DRIVER_ERROR
 	};
 	int waitForEvent(HANDLE *expected_event, int waiting_time_max = 5000, bool reset_event = true);
+	// Первый элемент - флаг подключения, второй элемент - флаг ошибки подключения
 	HANDLE connection_events_[2];
 	HANDLE disconnection_event_;
 	HANDLE ready_read_event_;

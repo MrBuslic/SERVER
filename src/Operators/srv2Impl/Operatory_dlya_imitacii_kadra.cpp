@@ -42,9 +42,7 @@ protected:
  */
 int MApplication::ZADAT_IMIT_SP_impl(QVariantList ETALON1)
 {
-	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
-		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
-						ARGUMENT_ERROR);
+
 	bool imitator = getModuleReference<FRAMEModule>().is_running();
 
 	if (!imitator)
@@ -53,6 +51,10 @@ int MApplication::ZADAT_IMIT_SP_impl(QVariantList ETALON1)
 	bool PI8 = true;
 
 	auto modeData = FrameParams().getParams().value("ПИ8");
+
+	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
+		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
+		ARGUMENT_ERROR);
 
 // Длина строки информации
 	size_t lineSize = modeData[5];
@@ -63,7 +65,7 @@ int MApplication::ZADAT_IMIT_SP_impl(QVariantList ETALON1)
 	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
 
 // Количество строк
-	size_t A = (PI8 ? modeData[3] - 1 : modeData[3] - 800); 
+	size_t A = (PI8 ? modeData[3] : modeData[3] - 800); 
 
 // Массив под всю информацию кадра - строки * ширина
 	std::vector<ViInt8> DTS(A * lineSize);
@@ -72,12 +74,6 @@ int MApplication::ZADAT_IMIT_SP_impl(QVariantList ETALON1)
 	//	std::copy(data.begin(), data.end(), it);
 for (size_t i = 0; i < A; ++i)
 	std::copy(data.begin(), data.end(), DTS.begin() + i * lineSize);
-
-// debug
-	QString dump = "Отправляемые данные: ";
-	for (int i = 0; i < 64; ++i)
-	dump += QString("%1 ").arg(data[i], 0, 16);
-	toProtocol(dump);
 
 	BYTE_ARRAY tmp_arr = BYTE_ARRAY(new BYTE(DTS.size()));
 	std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
@@ -98,7 +94,12 @@ for (size_t i = 0; i < A; ++i)
 int MApplication::ZADAT_IMIT_SCHBK_impl(int SCHBK)
 {
 	if (getModuleReference<FRAMEModule>().is_running())
-		getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	{
+		if (SCHBK == -1)
+			getModuleReference<FRAMEModule>().clear_schbk();
+		else
+			getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
 	return SUCCESS;
@@ -140,7 +141,8 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 		("ДА_СЧЗК",	0x3)
 		("НЕТ_СЧЗК", 0x2)
 		("ДА_КПИ",	 0x1)
-		("НЕТ_КПИ",	0x0);
+		("НЕТ_КПИ",	0x0)
+		("СТЕРЕТЬ",	 -1);
 
 	auto res = nameMap.find(name);
 	if (res == nameMap.end())
@@ -150,7 +152,13 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 	};
 
 	if (getModuleReference<FRAMEModule>().is_running())
-		getModuleReference<FRAMEModule>().set_kvit(3-ResolveCommand(IMYA.toStdString().c_str()/*.toLocal8Bit()*/));
+	{
+		int _code = ResolveCommand(IMYA.toStdString().c_str());
+		if (_code == -1)
+			getModuleReference<FRAMEModule>().clear_kvit();
+		else
+			getModuleReference<FRAMEModule>().set_kvit(3-_code);
+	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
 
@@ -218,6 +226,8 @@ int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
 int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
+	if (frame_handler.is_running())
+		LOG_AND_RETURN("Имитатор уже запущен", SUCCESS);
 	frame_handler.setMode("ПИ8");
 	frame_handler.setModeParams(FrameParams().getParams().value("ПИ8") );
 	OCHISTIT_IMIT_KADR_impl();
@@ -226,10 +236,19 @@ int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 }
 int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 {
-	getModuleReference<FRAMEModule>().stop_imit();
-	(*getModuleReference<FRAMEModule>())->ols()->stop_ols(GENERATOR);
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	if (!frame_handler.is_running())
+		LOG_AND_RETURN("Имитатор не запущен", SUCCESS);
+	frame_handler.stop_imit();
 	return SUCCESS;
 }
+
+int MApplication::SOSTOYANIE_IMIT_KADR_impl()
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	return frame_handler.is_running() ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();

@@ -15,7 +15,9 @@ enum OLS1_CHANNELS
 	T_CHAN_1 = 32,
 	T_CHAN_2 = 33,
 	OSC_CHAN_1 = 34,
-	OSC_CHAN_2 = 35
+	OSC_CHAN_2 = 35,
+	OSC_CHAN_3 = 36,
+	OSC_CHAN_4 = 37
 };
 #define TICK_COUNT 2500608
 /**

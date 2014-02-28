@@ -19,7 +19,13 @@ namespace BUCycle
 		if (pExt == nullptr)
 			throw std::exception("Call to Setup() without SetExternalInterface()");
 
-		VerifyOKNumbers();
+		QTimer::singleShot(OK_DELAY * 1000, this, SLOT(onTimer()));
+		return true;
+	}
+
+	void OkOperation::onTimer()
+	{
+		QString missingVals = VerifyOKNumbers();
 		QString okWrongVals;
 		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
 		{
@@ -48,12 +54,16 @@ namespace BUCycle
 			}
 		}
 
+		QString errors;
+		if (!missingVals.isEmpty())
+			errors.append(QString("Неверные номера сигналов ОК: %1  ").arg(missingVals));
 		if (!okWrongVals.isEmpty())
-			emit Completed("Неверные значения сигналов ОК: " + okWrongVals);
-		else
-			emit Completed("");
+			errors.append(QString("Неверные значения сигналов ОК: %1 ").arg(okWrongVals));
 
-		return true;
+		if (!errors.isEmpty())
+			emit Completed(errors);
+		else
+			emit Completed();
 	}
 
 	QString OkOperation::Description()
@@ -66,17 +76,29 @@ namespace BUCycle
 		emit Completed("Операция прервана");
 	}
 
-	void OkOperation::VerifyOKNumbers()
+	QString OkOperation::VerifyOKNumbers()
 	{
+		QString missingOks;
 		OKController cntrl;
+
 		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
 		{
 			auto& okList = valIt->first;
-			okList.erase(std::remove_if(okList.begin(), okList.end(), [&](const int val)
+			okList.erase(std::remove_if(okList.begin(), okList.end(), [&](const int val) -> bool
 			{
-				return !cntrl.checkOkNumValid(val);
+				bool ret = !cntrl.checkOkNumValid(val);
+				if (ret)
+				{
+					if (missingOks.isEmpty())
+						missingOks = QString("%1").arg(val);
+					else
+						missingOks.append(QString(", %1").arg(val));
+				}
+				return ret;
 			}), okList.end());
 		}
+
+		return missingOks;
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -93,7 +115,7 @@ namespace BUCycle
 
 	void WaitOperation::onWaitCompleted()
 	{
-		emit Completed("");
+		emit Completed();
 	}
 
 	QString WaitOperation::Description()
@@ -108,23 +130,23 @@ namespace BUCycle
 
 	//////////////////////////////////////////////////////////////////////////
 
-	BasicMkoOperation::BasicMkoOperation( QObject* parent /*= nullptr*/ )\
+	BaseMkoOperation::BaseMkoOperation( QObject* parent /*= nullptr*/ )\
 		: BaseOperation(parent), timeout(static_cast<double>(OP_TIMEOUT)),
 		startTime(-1.0)
 	{	}
 
-	void BasicMkoOperation::SetTimeout(double tout)
+	void BaseMkoOperation::SetTimeout(double tout)
 	{
 		timeout = tout;
 	}
 
-	void BasicMkoOperation::SetStartTime(double stime)
+	void BaseMkoOperation::SetStartTime(double stime)
 	{
 		startTime = stime;
 
 	}
 
-	void BasicMkoOperation::SetEndTime(double etime)
+	void BaseMkoOperation::SetEndTime(double etime)
 	{
 		endTime = etime;
 
@@ -133,7 +155,7 @@ namespace BUCycle
 	//////////////////////////////////////////////////////////////////////////
 
 	MkoOperation::MkoOperation( QObject* parent /*= nullptr*/ )\
-		: BasicMkoOperation(parent), nCompletedListeners(0)
+		: BaseMkoOperation(parent), nCompletedListeners(0)
 	{	}
 
 	MkoOperation::~MkoOperation()
@@ -184,7 +206,7 @@ namespace BUCycle
 
 		if (nCompletedListeners == pListeners.count())
 		{
-			emit Completed("");
+			emit Completed();
 		}
 	}
 
@@ -232,7 +254,7 @@ namespace BUCycle
 	//////////////////////////////////////////////////////////////////////////
 
 	ForbiddenMkoOperation::ForbiddenMkoOperation(QObject* parent)
-		: BasicMkoOperation(parent), pListener(nullptr)
+		: BaseMkoOperation(parent), pListener(nullptr)
 	{	}
 
 	ForbiddenMkoOperation::~ForbiddenMkoOperation()
@@ -288,7 +310,7 @@ namespace BUCycle
 			emit Completed(QString("Контроль запрещённых команд: %1")\
 				.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
 		else if ((state == XChgMon::XS_NotSeen) || (state == XChgMon::XS_None))
-			emit Completed("");
+			emit Completed();
 		else
 			throw std::exception("Unexpected exchange state!");
 	}
@@ -296,17 +318,16 @@ namespace BUCycle
 	//////////////////////////////////////////////////////////////////////////
 
 	OnboardTimeWaitOperation::OnboardTimeWaitOperation(QObject* parent)
-		: BasicMkoOperation(parent), pListener(nullptr)
+		: BaseMkoOperation(parent), pListener(nullptr)
 	{	}
 
 	bool OnboardTimeWaitOperation::Setup()
 	{
-		pListener = new DummyXChgListener();
-		if (startTime > -1.0)
-			pListener->setupTimeBoundaries(startTime, endTime, 0);
-		else
+		if (startTime <= 0.0)
 			return false;
 
+		pListener = new DummyXChgListener();
+		pListener->setupTimeBoundaries(startTime, endTime, 0);
 		pListener->setParent(this);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
@@ -331,7 +352,9 @@ namespace BUCycle
 
 	QString OnboardTimeWaitOperation::Description()
 	{
-		return QString("Ожидание БВ");
+		return QString("Ожидание БВ (%1-%2)")\
+			.arg(QTime().addSecs(startTime).toString("hh:mm:ss"))
+			.arg(QTime().addSecs(endTime).toString("hh:mm:ss"));
 	}
 
 	void OnboardTimeWaitOperation::onExchangeResult(BaseXChgListener* pXChgListener)
@@ -342,7 +365,7 @@ namespace BUCycle
 		if (pXChgListener->getCurrentState() != XChgMon::XS_Seen)
 			emit Completed("Неожиданное состояние обмена (ожидание уже прошедшего отсчёта БВ?)");
 
-		emit Completed("");
+		emit Completed();
 		pXChgListener->deleteLater();
 	}
 
@@ -383,7 +406,7 @@ namespace BUCycle
 			return;
 		}
 
-		emit Completed("");
+		emit Completed();
 	}
 
 	void DataArrayVerification::ForceStop()

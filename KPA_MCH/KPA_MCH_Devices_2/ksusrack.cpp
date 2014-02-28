@@ -39,7 +39,10 @@ int KsusRack::connectToRack()
 		message_list_.append(QString("Соединение с %1 уже установлено").arg(objectName()));
 		return SUCCESS;
 	}
-	connectToHost(ip_, port_); 
+
+	// Сброс флага ошибки подключения
+	ResetEvent(connection_events_[1]);
+	connectToHost(ip_, port_);
 
 	QTime connection_time;
 	connection_time.start();
@@ -48,10 +51,6 @@ int KsusRack::connectToRack()
 	while(result == 2)
 	{	
 		QCoreApplication::processEvents();
-		//if(connection_time.elapsed() >= 30000) {
-		//	result = WAIT_TIMEOUT;
-		//	break;
-		//}
 		result = MsgWaitForMultipleObjects(2, connection_events_, FALSE, INFINITE, QS_ALLEVENTS);
 	}
 
@@ -72,22 +71,20 @@ int KsusRack::disconnectFromRack()
 	if(state() == QAbstractSocket::UnconnectedState){
 		return SUCCESS;
 	}
+	ResetEvent(disconnection_event_);
 	disconnectFromHost();
 	return waitForEvent(&disconnection_event_);
 }
 
 void KsusRack::connectionEstablished()
 {
-	qDebug() << "connected";
 	SetEvent(connection_events_[0]);
 }
 
 void KsusRack::connectionTerminated()
 {
 	if(error() == RemoteHostClosedError)
-		qDebug() << "server closed connection";
-	else
-		qDebug() << "disconnected";
+		SetEvent(connection_events_[0]);
 	SetEvent(disconnection_event_);
 }
 
@@ -104,13 +101,11 @@ void KsusRack::connectionError(QAbstractSocket::SocketError error)
 		message_list_.append(QString("%1 не подключен к локальной сети").arg(objectName()));
 		break;
 	}
-	qDebug() << "connection error";
 	SetEvent(connection_events_[1]);
 }
 
 int KsusRack::waitForEvent(HANDLE *expected_event, int waiting_time_max, bool reset_event)
 {
-	//ResetEvent(*expected_event);
 	QTime waiting_time;
 	waiting_time.start();
 

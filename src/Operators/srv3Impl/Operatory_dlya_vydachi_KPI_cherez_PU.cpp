@@ -85,6 +85,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 }
 int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI)
 {
+	last_receive_frame_data.clear();//чистим предыдущие данные
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
@@ -106,6 +107,9 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		sinf.NumVxSync = NS;
 		sinf.IsRT = PKOI;
 	
+		int flag = 0;
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", QVariantList() << "ДА_СЧЗК", flag);
+
 		res = vx_sync(sinf);
 
 		Counter counter;
@@ -149,6 +153,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 
 int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1)
 {
+	last_receive_frame_data.clear();//чистим предыдущие данные
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
@@ -175,6 +180,9 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			);
 		std::copy(kpi_buf.begin(), kpi_buf.end(), kpi->KPI);
 	
+		int flag;
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", QVariantList() << "ДА_КПИ", flag);
+
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");

@@ -499,8 +499,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	else
 	{
 		QList<QByteArray> receive_frames;
-		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
 		bool stop_cycles = false;
+		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
+		
 		if(MKI == frame_source)
 		{
 			auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
@@ -535,7 +536,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		if((ind_i == -1) || (ind_j == -1))
 			throw std::logic_error("Не найдены строки без информации СЧБК.");
 
-		int k = -1, l = - 1; 
+		int k = -1, l = - 1;
 		stop_cycles = false;
 		for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
 		{
@@ -604,7 +605,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 		throw std::logic_error(QString("Неправильный номер кадра %1; требуется больше 0").arg(N).toLocal8Bit().data());
 
 	int res = SUCCESS;
-	bool imitator = getModuleReference<FRAMEModule>().is_running();
+	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 
 	QString cur_mode = "";
 	int receive = 0;
@@ -729,7 +730,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 		par_rez = mkprm_dev->Get_PAR_REZH();
 	}
 
-	bool imitator = getModuleReference<FRAMEModule>().is_running();
+	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
@@ -1377,7 +1378,6 @@ int MApplication::PODKLYUCHIT_MKI_impl()
 	
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
-	mki_dev->startMKIListen();
 
 	if(!frameSender.setMKU_RU(FrameTcpSender::TSU))
 		throw std::logic_error("Ошибка установки  режима ЦУ МКИ");
@@ -1431,7 +1431,7 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
-	bool imitator = getModuleReference<FRAMEModule>().is_running();
+	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
 
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
