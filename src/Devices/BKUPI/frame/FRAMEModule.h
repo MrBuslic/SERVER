@@ -211,7 +211,7 @@ public:
 	void set_schbk(int SCHBK);
 	void clear_schbk();
 	void set_schbi(QVariantList SCHBI);
-	void set_kvit(int _kvit, int line_num = 2);
+	TESTABLE void set_kvit(int _kvit, int line_num = 2);
 	void clear_kvit(int line_num = 2);
 	void set_inf(BYTE_ARRAY inf_cbk, int _len);
 	void set_sp(BYTE_ARRAY sp, int _len);

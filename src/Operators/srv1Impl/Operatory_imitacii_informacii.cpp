@@ -187,24 +187,11 @@ int MApplication::OTKLYUCHIT_IMIT_SCHBK_impl()
 	
 	return  res;
 }; 
- 
+
+int ResolveCommand(QString name);
+
 int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1) 
 { 
-	auto ResolveCommand = [](QString name) -> char
-	{
-	static const std::map<QString, int> nameMap = boost::assign::map_list_of\
-		("ДА_СЧЗК",	0x3)
-		("НЕТ_СЧЗК", 0x2)
-		("ДА_КПИ",	 0x1)
-		("НЕТ_КПИ",	0x0);
-
-	auto res = nameMap.find(name);
-	if (res == nameMap.end())
-		throw std::invalid_argument("Не найдено имя квитанции");
-
-	return res->second;
-	};
-
 	static const int LIST_SZ = 8;
 	if (IMYA1.size() != LIST_SZ)
 	LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);

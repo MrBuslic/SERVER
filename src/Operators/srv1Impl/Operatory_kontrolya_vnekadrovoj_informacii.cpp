@@ -11,7 +11,7 @@
 #include <boost/assign/list_of.hpp>
 #pragma warning (pop)
 
-#include "BU_DataTypes.h"
+#include "BU_DataTypes.hpp"
 #include <QDateTime>
 
 class AB_BUSY : public std::exception

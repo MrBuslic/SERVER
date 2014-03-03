@@ -19,7 +19,7 @@ SET(KPA_COMPONENTS_SOURCES)
 SET(KPA_COMPONENTS_INCLUDE)
 SET(MOC_SOURCES)
 
-ADD_KPA_COMPONENTS(test_srv1 Server PUOP Interfaces Srv1 srv1Impl Impl bu_imit ukp_imit bu_arrays frame ResMgr Generated_tables PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 MBASE MDS MT8K4L MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit TEST_1003 RFSW OKs LKA kpi_lib CRC NRPZ RRC101 RBStd serial_port Settings OMNIBUSBOX)
+ADD_KPA_COMPONENTS(test_srv1 Tools Server PUOP Interfaces Srv1 srv1Impl Impl bu_imit ukp_imit bu_arrays frame ResMgr Generated_tables PowerSource KP50 FOI VVK IS4 KPRD KPRM GSCH OLS ADS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 MBASE MDS MT8K4L MN8 MN3 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit TEST_1003 RFSW OKs LKA kpi_lib CRC NRPZ RRC101 RBStd serial_port Settings OMNIBUSBOX)
 
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)

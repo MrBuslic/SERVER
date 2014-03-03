@@ -1,6 +1,6 @@
 #include "BU_ArrayIDs.h"
 
-#include "BU_DataTypes.h"
+#include "BU_DataTypes.hpp"
 #include <boost/assign.hpp>
 
 namespace BU_Data
