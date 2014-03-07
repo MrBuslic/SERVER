@@ -63,13 +63,9 @@ int MApplication::NACHAT_SEANS_IKNS_impl()
 	int res;
 	ikns_.sendCommand("Начать сеанс");
 	res = ikns_.getReport();
-	// Ожидание докладов о запуске сообщений АТ
-	Sleep(300);
-	QCoreApplication::processEvents();
+	if(!res)
+		ikns_.set_show_ikns_reports(true);
 	showKsusRackMessages(ikns_);
-	quint8 at_message_count = ikns_.get_at_message_count();
-	if(at_message_count)
-		toProtocol(QString("Запущена проверка выдачи %1 %2 в АТ").arg(at_message_count).arg(at_message_count > 1 ? "сообщений" : "сообщения"));
 	return res;
 }
 
@@ -81,6 +77,7 @@ int MApplication::ZAVERSHIT_SEANS_IKNS_impl()
 	int res;
 	ikns_.sendCommand("Завершить сеанс");
 	res = ikns_.getReport();
+	ikns_.set_show_ikns_reports(false);
 	showKsusRackMessages(ikns_);
 	return res;
 }
@@ -96,7 +93,6 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 		return ARGUMENT_ERROR;
 	}
 	
-	ikns_.set_show_ikns_reports(true);
 	int time = VREMYA_OZHIDANIYA;
 	ikns_.sendCommand("Проверить связь");
 	int res = ikns_.getReport();
@@ -107,7 +103,6 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 			if(time == VREMYA_OZHIDANIYA)
 				toProtocol("Идет выполнение проверки...");
 			Sleep(5000);
-			//QCoreApplication::processEvents();
 			showKsusRackMessages(ikns_);
 			time -= 5;
 			ikns_.sendCommand("Проверить связь");
@@ -115,7 +110,6 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 			if(res)
 				return res;
 		}
-		ikns_.set_show_ikns_reports(false);
 
 		if(time <= 0)
 		{
@@ -123,6 +117,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 			return DRIVER_ERROR;
 		}
 
+		showKsusRackMessages(ikns_);
 		switch(ikns_.get_ikns_state())
 		{
 		case 02: toProtocol("Сценарий проверки завершен успешно");
@@ -171,7 +166,7 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 		return res;
 	else
 	{
-		if(!ikns_.get_at_message_count())
+		//if(!ikns_.get_at_message_count())
 			toProtocol("Проверка запущена");
 	}
 

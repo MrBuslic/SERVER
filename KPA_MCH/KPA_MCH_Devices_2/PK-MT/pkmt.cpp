@@ -98,6 +98,14 @@ void Pkmt::createParameterLists()
 
 	signal_type_.insert("Непрерывный", 0x00);
 	signal_type_.insert("СБД", 0x01);
+
+	errors_list_.insert('1', "Не удалось установить соединение с ПКД-ЦН");
+	errors_list_.insert('2', "Не удалось установить соединение с коммутатором");
+	errors_list_.insert('3', "Не удалось установить соединение с ИМСС");
+	errors_list_.insert('4', "Не удалось установить режимы МШР");
+	errors_list_.insert('5', "Не получены данные ДПКР");
+	errors_list_.insert('6', "Не удалось установить синхронизм с РТР");
+	errors_list_.insert('7', "Нет приёма ГС в АВУР");
 }
 
 // 01, 02, 03, 04, 05, 06_3, 08, 09, 0A, 0B, 0D, 0E, 0F
@@ -356,8 +364,24 @@ void Pkmt::processTextMessage(QDataStream &socket_stream)
 {
 	quint8 message_size;
 	socket_stream >> message_size;
+	if(!message_size)
+		throw std::exception("Ошибка при получении текстового сообщения ПК-МТ - размер сообщения 0 байт");
+
 	last_text_message_ = this->read(message_size);
-	processFrequencyCheck();
+	frequency_check_result_.clear();
+
+	if(last_text_message_[0] != '0')
+	{
+		message_list_.append("Ошибка при проверке частотной линейки");
+		message_list_.append(errors_list_.value(last_text_message_[0].toAscii()));
+		report_check_ = DRIVER_ERROR;
+		return;
+	}
+
+	last_text_message_.remove(0, 1);
+	foreach(QString buf, last_text_message_.split(";", QString::SkipEmptyParts))
+		frequency_check_result_.append(buf.toUInt());
+
 	report_check_ = SUCCESS;
 }
 
@@ -415,13 +439,6 @@ void Pkmt::makeFrequencyValueArray(double frequency, quint8 *ar)
 	ar[0] = chastota_prd_str.mid(5, 2).toUInt(nullptr, 16);
 	ar[1] = chastota_prd_str.mid(2, 2).toUInt(nullptr, 16);
 	ar[2] = chastota_prd_str.mid(0, 2).toUInt(nullptr, 16);
-}
-
-void Pkmt::processFrequencyCheck()
-{
-	frequency_check_result_.clear();
-	foreach(QString buf, last_text_message_.split(";", QString::SkipEmptyParts))
-		frequency_check_result_.append(buf.toUInt());
 }
 
 void Pkmt::clearImssConf()

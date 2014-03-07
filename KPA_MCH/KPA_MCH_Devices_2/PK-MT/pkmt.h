@@ -64,7 +64,6 @@ private:
 	void processCommunicationQuality(QDataStream &socket_stream);
 	void processTextMessage(QDataStream &socket_stream);
 	void makeFrequencyValueArray(double frequency, quint8 *ar);
-	void processFrequencyCheck();
 	QMap<double, quint8> gs_speed_pr_;
 	QMap<int, quint8> gs_speed_osb_;
 	QMap<QString, quint8> decoder_;
@@ -76,6 +75,7 @@ private:
 	QMap<double, quint8> signal_speed_;
 	QMap<QString, quint8> signal_type_;
 	QMap<QString, PkmtCommand> command_list_;
+	QMap<char, QString> errors_list_;
 	QByteArray channels_data_sent_;
 	QByteArray channels_data_received_;
 	ImssConfig imss_[3];
