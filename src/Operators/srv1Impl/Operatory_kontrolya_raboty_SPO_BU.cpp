@@ -328,10 +328,10 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	return err_str.isEmpty() ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_MASSIVA_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
-	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
+	if(!QRegExp("^М\\d$").exactMatch(IMYA_MASSIVA))
 		throw std::logic_error("Неверное имя массива");
 
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();

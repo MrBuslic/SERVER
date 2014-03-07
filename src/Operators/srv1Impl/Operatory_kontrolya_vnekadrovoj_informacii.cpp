@@ -2161,22 +2161,37 @@ int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 
 		int word_num = 32*(descr->get<4>()-1)+descr->get<5>();
 
+		/*
 		int okOldVal = 0;
 		mon->getOKRawWord(okOldVal, okID);
+		*/
 
 		OKDATA data = descr->get<3>();
+
+		std::bitset<16> okMaskSet(0);
+		std::bitset<16> okMaskUnset(0xFFFF);
+		// у однобитового ОКа начало и конец совпадают по номеру бита -> добавляем 1
+		for (int i=data.bits.first; i<data.bits.second + 1; ++i)
+		{
+			okMaskUnset.reset(i);
+			if ( (okNewVal & (i-data.bits.first)) != 0)
+				okMaskSet.set(i);
+		}
+
+		UN_M_impl("М4", word_num, okMaskUnset.to_ulong());
+		UE_M_impl("М4", word_num, okMaskSet.to_ulong());
+
+		/*
 		std::bitset<16> okMask(0xFFFF);
 		// у однобитового ОКа начало и конец совпадают по номеру бита -> добавляем 1
 		for (int i=data.bits.first; i<data.bits.second + 1; ++i)
 		{
 			okMask.reset(i);
 		}
-		
 		okOldVal &= okMask.to_ulong();
-
 		okOldVal += (okNewVal << data.bits.first);
-
 		ZAP_M_impl("М4", word_num, QVariantList() << okOldVal);
+		*/
 	}
 
 	return SUCCESS;

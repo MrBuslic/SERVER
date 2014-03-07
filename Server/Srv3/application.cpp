@@ -169,7 +169,7 @@ DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 	if(schzk && schzk->yesSCHZK)
 	{
 		unsigned long tmp = res.at(0).toUInt();
-		QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________СЧЗК %1__________________").arg(tmp)));
+		//QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________СЧЗК %1__________________").arg(tmp)));
 		*(schzk->yesSCHZK) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
@@ -216,7 +216,7 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 	if(kpi && kpi->yesKPI)
 	{
 		unsigned long tmp = res.at(0).toUInt();
-		QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________КПИ %1__________________").arg(tmp)));
+		//QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________КПИ %1__________________").arg(tmp)));
 		*(kpi->yesKPI) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
@@ -226,7 +226,7 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 
 void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
 {
-	emit toProtocol("___________________ПЕРЕД СИГНАЛОМ__________________");
+	//emit toProtocol("___________________ПЕРЕД СИГНАЛОМ__________________");
 
 	if(last_receive_frame_data.isEmpty()/*checkFrameData()*/)
 	{
@@ -247,22 +247,22 @@ void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject*
 	}
 	ResetEvent(ReceiveFrameDataEvent);
 	res_list.append((last_receive_frame_data.count() > type) ? last_receive_frame_data.at(type) : QVariantList());
-	emit toProtocol("___________________ПОСЛЕ СИГНАЛА__________________");
+	//emit toProtocol("___________________ПОСЛЕ СИГНАЛА__________________");
 }
 
 void MApplication::frameDataSlot(QVariantList data)
 {
 	QString hh = "";
 	int i = -1;
-	foreach(QVariant val, data)
+	/*foreach(QVariant val, data)
 	{
 		/*if(i == 2)
 			hh += QString("\narg %1  = %2").arg(++i).arg(val.toList().at(0).toInt(), 4, 16, QChar('0'));
 		else*/
-			hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
-	}
+	/*		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
+	}*/
 	
-	emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
+	//emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
 	/*if(need_next_frame)
 	{
 		QVariantList schbk_list = last_receive_frame_data.at(SCHBK).toList();

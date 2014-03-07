@@ -144,7 +144,7 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 		if(len == 31)
 			break;
 	}
-	//schbk_len = len;
+	schbk_len = len;
 	return "";
 }
 
@@ -190,7 +190,7 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 					is_null = true;
 					cbk_frame_inf.clear();
 				}
-				else if(find_zero)
+				else if(find_zero || pi8)
 				{
 					int tmp_ind = cbk_frame_inf.size();
 					cbk_frame_inf.resize(tmp_ind + 64);
@@ -200,7 +200,7 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 				byte_ind += bytesInStr;
 			}
 			
-			if(!find_zero)
+			if(!find_zero && !pi8)
 				throw QString("Не найдено строк без информации ЦБК.");
 
 			if(!cbk_frame_inf.isEmpty() && !pi8)//если информация ЦБК не закончилась
@@ -228,7 +228,7 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 						is_null = true;
 						cbk_frame_inf.clear();
 					}
-					else if(find_zero)
+					else/* if(find_zero)*/
 					{
 						int tmp_ind = cbk_frame_inf.size();
 						cbk_frame_inf.resize(tmp_ind + 64);

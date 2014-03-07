@@ -730,7 +730,9 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 		par_rez = mkprm_dev->Get_PAR_REZH();
 	}
 
-	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
+	int flag = 0;
+	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+	bool imitator = (flag == 0);
 	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
@@ -783,7 +785,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 			}
 		}
 		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") : throw std::logic_error(QString("Число бит несравнения превышает заданное (%1 вместо %2)").arg(CHBNT).arg(CHBN).toStdString().c_str());
-		return (CHBNT >= CHBN);
+		return (CHBNT > CHBN);
 	}
 		
 	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
