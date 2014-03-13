@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #pragma warning (push, 0) 
 
@@ -17,6 +17,12 @@
 #include <Visa.h>
 
 #pragma warning (pop)
+
+#ifdef _TEST_FACILITY_
+  #define TESTABLE virtual
+#else
+  #define TESTABLE
+#endif
 
 #include "RMinit.h"
 

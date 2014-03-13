@@ -26,6 +26,8 @@ protected:
 	int				 cycle;
 };
 
+int ResolveCommand(QString name);
+
 /**
  * \page Операторы_для_имитации_кадра
  */
@@ -135,26 +137,10 @@ int MApplication::ZADAT_IMIT_SCHBI_impl(QVariantList SCHBI1)
  */
 int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 {
-	auto ResolveCommand = [](QString name) -> char
-	{
-	static const std::map<QString, int> nameMap = boost::assign::map_list_of\
-		("ДА_СЧЗК",	0x3)
-		("НЕТ_СЧЗК", 0x2)
-		("ДА_КПИ",	 0x1)
-		("НЕТ_КПИ",	0x0)
-		("СТЕРЕТЬ",	 -1);
-
-	auto res = nameMap.find(name);
-	if (res == nameMap.end())
-		throw std::invalid_argument("Не найдено имя квитанции");
-
-	return res->second;
-	};
-
 	if (getModuleReference<FRAMEModule>().is_running())
 	{
 		int _code = ResolveCommand(IMYA.toStdString().c_str());
-		if (_code == -1)
+		if (_code == -1) //todo fix ResolveCommand не возвращает -1 никогда
 			getModuleReference<FRAMEModule>().clear_kvit();
 		else
 			getModuleReference<FRAMEModule>().set_kvit(3-_code);
