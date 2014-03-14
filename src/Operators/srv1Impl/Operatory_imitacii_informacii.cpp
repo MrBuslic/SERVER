@@ -30,6 +30,14 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
 		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
 						ARGUMENT_ERROR);
+	int flag = 0;
+	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+	if (flag == 0)
+	{
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_СП", QVariantList() << QVariant(ETALON1), flag);
+		return flag;
+	}
+
 	bool PI8 = true;
 
 	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
@@ -159,17 +167,28 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
+	int flag = 0;
+	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+	if (flag == 0)
+	{
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_СЧБК", QVariantList() << SCHBK, flag);
+		return flag;
+	}
+
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
-	return SUCCESS;
 }; 
 
 int MApplication::USTANOVIT_SCHBI_impl(QVariantList SCHBI1)
 { 
-	if (getModuleReference<FRAMEModule>().is_running())
-		getModuleReference<FRAMEModule>().set_schbi(SCHBI1);
-	else
-		return LOGIC_ERROR;
-	return SUCCESS;
+	int flag = 0;
+	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+	if (flag == 0)
+	{
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_СЧБИ", QVariantList() << SCHBI1, flag);
+		return flag;
+	}
+
+	return LOGIC_ERROR;
 }; 
 
 
@@ -192,6 +211,15 @@ int ResolveCommand(QString name);
 
 int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1) 
 { 
+	int flag = 0;
+	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+	if (flag == 0)
+	{
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", QVariantList() << IMYA1.first().toString(), flag);
+		return flag;
+	}
+
+
 	static const int LIST_SZ = 8;
 	if (IMYA1.size() != LIST_SZ)
 	LOG_AND_RETURN("Неверная длина массива", ARGUMENT_ERROR);
@@ -228,6 +256,13 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
+	int flag = 0;
+	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+	if (flag == 0)
+	{
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_ИНФ_ЦБК", QVariantList() << QVariant(IMYA), flag);
+		return flag;
+	}
 	
 	return ZADAT_DANNYE_impl(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 

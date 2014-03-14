@@ -155,6 +155,10 @@ void FRAMEModule::setModeParams(QList<int> _params)
 
 void FRAMEModule::start_imit()
 {
+	DEV_MAP::iterator itr0 = dev_map.find(0);
+	DEV_MAP::iterator itr1 = dev_map.find(1);
+	if ((itr0==dev_map.end()) || (itr1==dev_map.end()))
+		throw std::exception("ОЛСы для имитации кадра не указаны");
 	frame_thread = boost::shared_ptr<FrameThread>(new FrameThread);
 	frame_thread->set_ols(0, dev_map[0]);
 	frame_thread->set_ols(1, dev_map[1]);
@@ -333,6 +337,8 @@ void FrameThread::run()
 					OLSModuleDevice::string_end_mutex.lock();
 					bool tmp_bool = OLSModuleDevice::string_end;
 					OLSModuleDevice::string_end_mutex.unlock();
+					if (!on)
+						return;
 					if (tmp_bool)
 						break;
 
@@ -369,7 +375,7 @@ void FrameThread::first_trig()
 	trig_group.clear_channels();
 	trig_group.set_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, 1);
 	ols_map[1]->set_channels(trig_group, false);
-	SSignalClass::Instance().toLog("111");
+	//SSignalClass::Instance().toLog("111");
 }
 
 void FrameThread::turn_on()

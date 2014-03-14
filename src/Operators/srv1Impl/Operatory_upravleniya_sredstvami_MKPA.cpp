@@ -369,6 +369,8 @@ int MApplication::MKPA_OU_impl(int NOM)//+
 					return LOGIC_ERROR;
 			}
 
+			tmp_handler.selfTest("МКО");
+
 			tmp_handler.ForceTPOAbonent(CHANNELS(NOM));
 
 			QString stat = QString("МКО/МКО-%1").arg(NOM);

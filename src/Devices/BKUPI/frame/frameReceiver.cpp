@@ -509,7 +509,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	if(frame_num == need_frame_num)
 	{
-		emit toProtocol("___________________СБОР КВИТАНЦИЙ___________________");
+		//emit toProtocol("___________________СБОР КВИТАНЦИЙ___________________");
 		//prom_fi.set_value(fi);
 		last_fi_sync = fi;
 		need_frame_num = -1;
@@ -625,11 +625,10 @@ void FrameTcpReceiver::stopListen()
 
 void FrameTcpReceiver::receiveSlot()
 {
-	std::shared_ptr<QTcpSocket> socket = std::shared_ptr<QTcpSocket>(listenServer.nextPendingConnection());
+	receiveSocket.reset();
+	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer.nextPendingConnection());
 
-	readData(socket.get());
-
-	socket->disconnectFromHost();
+	readData(receiveSocket.get());
 }
 
 void FrameTcpReceiver::checkPath(QString path)
@@ -679,7 +678,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 	
 	unsigned long receive_crc32 = numberFromBA<unsigned long>(frame_data, crc32_ind);
 	unsigned long generate_crc32 = sp_getCRC32((unsigned char*)(frame_data.data()), hat_size);
-	if(receive_crc32 != generate_crc32)
+	/*if(receive_crc32 != generate_crc32)
 	{
 		emit toProtocol(QString("Некорректная контрольная сумма сообщения: CRC 32 \n\tПРИНЯТАЯ: %1\n\tСГЕНЕРЕННАЯ: %2")
 			.arg(receive_crc32)
@@ -688,7 +687,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 			);
 
 		res = false;
-	}
+	}*/
 	frame_data.remove(0, hat_size);
 	frame_data.chop(4);//удаляем CRC32
 	
@@ -699,7 +698,7 @@ void FrameTcpReceiver::kpiSend()
 {
 	last_fi_sync = FrameInf();
 	need_frame_num = frame_num + 1;
-	emit toProtocol(QString("!____!___!____KPI_SEND__Frame need num___%1________!_____!").arg(need_frame_num));
+	//emit toProtocol(QString("!____!___!____KPI_SEND__Frame need num___%1________!_____!").arg(need_frame_num));
 }
 /*
 void FrameTcpReceiver::run()

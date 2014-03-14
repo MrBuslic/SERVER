@@ -85,6 +85,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 }
 int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI)
 {
+	need_next_frame = false;
 	last_receive_frame_data.clear();//чистим предыдущие данные
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
@@ -107,8 +108,13 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		sinf.NumVxSync = NS;
 		sinf.IsRT = PKOI;
 	
-		int flag = 0;
-		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", QVariantList() << "ДА_СЧЗК", flag);
+		/*int flag = 0;
+		emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+
+		if (flag == 0)
+			cur_rezh = IMIT_SINCHR_REZH;
+		else
+			cur_rezh = NO_IMIT_REZH;*/
 
 		res = vx_sync(sinf);
 
@@ -154,6 +160,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1)
 {
 	last_receive_frame_data.clear();//чистим предыдущие данные
+	need_next_frame = false;
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
@@ -180,14 +187,19 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			);
 		std::copy(kpi_buf.begin(), kpi_buf.end(), kpi->KPI);
 	
-		int flag;
-		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", QVariantList() << "ДА_КПИ", flag);
+		int flag = 0;
+		emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
+
+		if (flag == 0)
+			cur_rezh = IMIT_KPI_REZH;
+		else
+			cur_rezh = NO_IMIT_REZH;
 
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");
 		unsigned int timeout = KPI1.count() * 2000 + 15000;
-		while(MsgWaitForMultipleObjects(1, &EndSyncEvent, FALSE, timeout, QS_ALLEVENTS) == 1)
+		while(MsgWaitForMultipleObjects(1, &EndKpiEvent, FALSE, timeout, QS_ALLEVENTS) != 0)
 		{
 			QCoreApplication::processEvents();
 			if(counter.elapsed() >= timeout)
@@ -198,7 +210,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			}
 		}
 
-		ResetEvent(EndSyncEvent);
+		ResetEvent(EndKpiEvent);
 
 		res = last_res;
 		if(res)

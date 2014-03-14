@@ -6,7 +6,7 @@
 class FrameInf
 {
 public:
-	FrameInf() : schbk(0), find_kvits(0)
+	FrameInf() : schbk(0), find_kvits(0), schbk_len(0)
 	{
 		is_empty = true;
 	}
@@ -53,7 +53,12 @@ public:
 	{
 		return is_empty;
 	}
+	int getSCHBKLen()
+	{
+		return schbk_len;
+	}
 private:
+	int schbk_len;
 	bool is_empty;
 	DWORD schbk;//СЧБК
 	int find_kvits;

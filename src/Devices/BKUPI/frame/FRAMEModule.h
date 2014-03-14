@@ -175,7 +175,8 @@ private:
 	void add_psp();
 	bool running;
 	///Список зависимых устройств
-	QMap<int,boost::shared_ptr<OLSModuleDevice> > dev_map;
+	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
+	DEV_MAP dev_map;
 public:
 	///Установка связи между именем устройства и его номером
 	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);

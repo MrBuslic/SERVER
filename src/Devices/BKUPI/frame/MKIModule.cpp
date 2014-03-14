@@ -114,12 +114,12 @@ QVariantList MKIModuleDevice::getFrameData()
 	
 	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
 	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
-	res.push_back(qlonglong(fi.getSCHBK()));
+	res.push_back(/*QVariantList() <<*/ qlonglong(fi.getSCHBK())/* << fi.getSCHBKLen()*/);
 	int i = -1;
-	QString hh = 0;
+	/*QString hh = 0;
 	foreach(QVariant val, res)
 		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
 
-	SSignalClass::Instance().toProtocol(QString("___________________ПЕРВЫЙ СЕРВЕР ПРИНЯЛ КВИТАНЦИИ %1__________________").arg(hh));
+	SSignalClass::Instance().toProtocol(QString("___________________ПЕРВЫЙ СЕРВЕР ПРИНЯЛ КВИТАНЦИИ %1__________________").arg(hh));*/
 	return res;
 }

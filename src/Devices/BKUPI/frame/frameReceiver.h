@@ -256,6 +256,7 @@ private:
 	int max_frames_need_receive;
 	const int port;
 private:
+	std::shared_ptr<QTcpSocket> receiveSocket;
 	bool saveFrame(QByteArray& receive_inf);
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);
 	bool checkHatAndRemove(QByteArray& receive_inf);

@@ -90,7 +90,25 @@ void MApplication::connectFunctions()
 
 DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
 {
+	MApplication* m_app = static_cast<MApplication*>(par);
 	DWORD* kp = kpi->kpi.dwKPI;
+
+	/*if (m_app->cur_rezh == IMIT_SINCHR_REZH)
+	{
+		int flag = 0;
+		QMetaObject::invokeMethod(static_cast<QObject*>(par), "emitRemoteCall", Qt::DirectConnection, 
+		Q_ARG(QString, "ЗАДАТЬ_ИМИТ_КВИТ"), Q_ARG(QVariantList, 
+		QVariantList()	<< "ДА_СЧЗК"), Q_ARG(int&, flag));
+	}
+
+	if (m_app->cur_rezh == IMIT_KPI_REZH)
+	{
+		int flag = 0;
+		QMetaObject::invokeMethod(static_cast<QObject*>(par), "emitRemoteCall", Qt::DirectConnection, 
+		Q_ARG(QString, "ЗАДАТЬ_ИМИТ_КВИТ"), Q_ARG(QVariantList, 
+		QVariantList()	<< "ДА_КПИ"), Q_ARG(int&, flag));
+	}
+	*/
 	QMetaObject::invokeMethod(static_cast<QObject*>(par), "emitSendKPI", Qt::DirectConnection, 
 								Q_ARG(QString, "ВЫДАТЬ_КПИ"), Q_ARG(QVariantList, 
 								QVariantList()	<< swapInt(int(kp[0])) 
@@ -140,10 +158,18 @@ DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 
 	m_app->getFrameData(res, KVIT_SCHZK, m_app);
 	
+	/*if (m_app->cur_rezh == IMIT_SINCHR_REZH)
+	{	
+		int flag = 0;
+		QMetaObject::invokeMethod(m_app, "emitRemoteCall", Qt::DirectConnection, 
+		Q_ARG(QString, "ЗАДАТЬ_ИМИТ_КВИТ"), Q_ARG(QVariantList, 
+		QVariantList()	<< "СТЕРЕТЬ"), Q_ARG(int&, flag));
+	}
+	*/
 	if(schzk && schzk->yesSCHZK)
 	{
 		unsigned long tmp = res.at(0).toUInt();
-		QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________СЧЗК %1__________________").arg(tmp)));
+		//QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________СЧЗК %1__________________").arg(tmp)));
 		*(schzk->yesSCHZK) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
@@ -157,6 +183,9 @@ DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 
 	QVariantList res;
 	m_app->getFrameData(res, SCHBK, m_app);
+	/*QVariantList tmp_res;
+	m_app->getFrameData(tmp_res, SCHBK, m_app);
+	QVariantList res = tmp_res.count() ? tmp_res.at(0).toList() : QVariantList();*/
 	DWORD schbk_res = res.count() ? res.at(0).toUInt() : 0;
 	if(schbk && schbk->SCHBK)
 	{
@@ -174,11 +203,20 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 	QVariantList res;
 	
 	m_app->getFrameData(res, KVIT_KPI, m_app);
-	
+
+	/*if (m_app->cur_rezh == IMIT_KPI_REZH)
+	{
+		int flag = 0;
+		QMetaObject::invokeMethod(m_app, "emitRemoteCall", Qt::DirectConnection, 
+		Q_ARG(QString, "ЗАДАТЬ_ИМИТ_КВИТ"), Q_ARG(QVariantList, 
+		QVariantList()	<< "СТЕРЕТЬ"), Q_ARG(int&,flag));
+	}*/
+
+
 	if(kpi && kpi->yesKPI)
 	{
 		unsigned long tmp = res.at(0).toUInt();
-		QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________КПИ %1__________________").arg(tmp)));
+		//QMetaObject::invokeMethod(m_app, "toProtocol",  Qt::DirectConnection, Q_ARG(QString, QString("___________________КПИ %1__________________").arg(tmp)));
 		*(kpi->yesKPI) = res.count() ? res.at(0).toBool() : false;
 		return 0;
 	}
@@ -188,16 +226,16 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 
 void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
 {
-	emit toProtocol("___________________ПЕРЕД СИГНАЛОМ__________________");
+	//emit toProtocol("___________________ПЕРЕД СИГНАЛОМ__________________");
 
-	if(last_receive_frame_data.isEmpty())
+	if(last_receive_frame_data.isEmpty()/*checkFrameData()*/)
 	{
 		QTime time;
 		time.start();
 		QMetaObject::invokeMethod(obj, "needFrameData", Qt::DirectConnection);
 
 		const int wait_time = 10000;
-		while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) == 1)
+		while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) != 0)
 		{
 			QCoreApplication::processEvents();
 			if(time.elapsed() >= wait_time)
@@ -209,18 +247,65 @@ void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject*
 	}
 	ResetEvent(ReceiveFrameDataEvent);
 	res_list.append((last_receive_frame_data.count() > type) ? last_receive_frame_data.at(type) : QVariantList());
-	emit toProtocol("___________________ПОСЛЕ СИГНАЛА__________________");
+	//emit toProtocol("___________________ПОСЛЕ СИГНАЛА__________________");
 }
 
 void MApplication::frameDataSlot(QVariantList data)
 {
-	SetEvent(ReceiveFrameDataEvent);
-	last_receive_frame_data.clear();
-	last_receive_frame_data = data;
 	QString hh = "";
 	int i = -1;
-	foreach(QVariant val, data)
-		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
+	/*foreach(QVariant val, data)
+	{
+		/*if(i == 2)
+			hh += QString("\narg %1  = %2").arg(++i).arg(val.toList().at(0).toInt(), 4, 16, QChar('0'));
+		else*/
+	/*		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
+	}*/
 	
-	emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
+	//emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
+	/*if(need_next_frame)
+	{
+		QVariantList schbk_list = last_receive_frame_data.at(SCHBK).toList();
+		if(schbk_list.count() == 2)
+		{
+			QVariantList data_list = data[SCHBK].toList();
+			if(data_list.count() == 2)
+			{
+				int len = data_list.at(1).toInt();
+				DWORD schbk_old = schbk_list.at(0).toUInt();
+				schbk_old = (DWORD(schbk_old << len) | DWORD(data_list.at(0).toUInt()));
+			}
+			else
+				emit toProtocol("СЧБК в следующем кадре не найдена!");			
+		}
+		else
+			last_receive_frame_data.insert(SCHBK, QVariant(data[SCHBK])); 
+	
+
+		need_next_frame = false;
+	}
+	else*/
+		last_receive_frame_data = data;
+	
+	SetEvent(ReceiveFrameDataEvent);
+}
+
+bool MApplication::checkFrameData()
+{
+	bool res = false;
+	bool kpi_res = (last_receive_frame_data.count() > KVIT_KPI) ? (last_receive_frame_data.at(KVIT_KPI).toInt()) : 0;
+	bool schzk_res = (last_receive_frame_data.count() > KVIT_SCHZK) ? (last_receive_frame_data.at(KVIT_SCHZK).toInt()) : 0;
+	QVariantList schbk_list = (last_receive_frame_data.count() > SCHBK) ? last_receive_frame_data.at(SCHBK).toList() : QVariantList();
+	if(schzk_res)
+	{
+		if(schbk_list.count() == 2)
+		{
+			need_next_frame = (schbk_list.at(1) != 32);
+			return need_next_frame;
+		}
+		else
+			return true;
+	}
+		
+	return (!kpi_res && !schzk_res);//true if need data
 }
