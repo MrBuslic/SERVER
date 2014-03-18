@@ -527,12 +527,9 @@ bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 
 	QEventLoop loop;
 
-	while(!loop.processEvents())
+	while(true)
 	{
-		/////////////////////////
-		//wait_time += 3000;
-		//Sleep(3000);
-		/////////////////////////
+		loop.processEvents();
 		QueryPerformanceCounter(&cur);
 		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
 			return true;
