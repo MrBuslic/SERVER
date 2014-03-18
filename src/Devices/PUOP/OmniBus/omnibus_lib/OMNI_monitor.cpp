@@ -198,12 +198,20 @@ inline static std::string formatMsgPart(const std::string& descr, const int valu
 void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore )
 {
 	this->time_stamp = (boost::format("%02i:%02i:%02i.%03i.%03i")	
-		%  BTICard_IRIGFieldGetHours(   pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetMin(     pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetSec(     pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetMillisec(pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetMicrosec(pRecMore->timestamph, pRec1553->timestamp)
+		%  BTICard_IRIGFieldGetHours	(pRecMore->timestamph, pRec1553->timestamp)
+		%  BTICard_IRIGFieldGetMin		(pRecMore->timestamph, pRec1553->timestamp)
+		%  BTICard_IRIGFieldGetSec		(pRecMore->timestamph, pRec1553->timestamp)
+		%  BTICard_IRIGFieldGetMillisec	(pRecMore->timestamph, pRec1553->timestamp)
+		%  BTICard_IRIGFieldGetMicrosec	(pRecMore->timestamph, pRec1553->timestamp)
 		).str();
+
+	this->raw_time_stamp = 
+		static_cast<double>(BTICard_IRIGFieldGetDays	(pRecMore->timestamph, pRec1553->timestamp)) * 24 * 60 * 60 + 
+		static_cast<double>(BTICard_IRIGFieldGetHours	(pRecMore->timestamph, pRec1553->timestamp)) * 60 * 60 +
+		static_cast<double>(BTICard_IRIGFieldGetMin		(pRecMore->timestamph, pRec1553->timestamp)) * 60 +
+		static_cast<double>(BTICard_IRIGFieldGetSec		(pRecMore->timestamph, pRec1553->timestamp)) + 
+		static_cast<double>(BTICard_IRIGFieldGetMillisec(pRecMore->timestamph, pRec1553->timestamp)) * 1e-3 +
+		static_cast<double>(BTICard_IRIGFieldGetMicrosec(pRecMore->timestamph, pRec1553->timestamp)) * 1e-6;
 
 	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 

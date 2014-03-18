@@ -153,13 +153,18 @@ void UKP_Imitator::bku_timer_slot()
 
 unsigned short UKP_Imitator::UKP_FRAME::eval_crc(SHORT_ARRAY _array, int _size)
 {
-	int tmp = 0;
+	unsigned int tmp = 0;
 	for (int i = 0; i<_size; i++)
 	{
 		tmp += _array[i];
-		tmp += ((tmp & 0xF0000) >> 16);
+		if (tmp > 0xFFFF)
+		{
+			++tmp;
+			tmp &= 0xFFFF;
+		}
 	}
-	return tmp;
+	assert(tmp <= 0xFFFF);
+	return static_cast<unsigned short>(tmp);
 }
 
 UKP_Imitator::UKP_FRAME::UKP_FRAME(int _size) : new_array(false)

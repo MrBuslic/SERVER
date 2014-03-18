@@ -7,6 +7,7 @@
 #include <QAtomicInt>
 
 #include "Cycle/CycleCore.h"
+#include "ListenersCommiter.h"
 
 using namespace BUCycle;
 
@@ -238,74 +239,6 @@ void Mko_Monitor::processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState)
 		});
 }
 
-class ListenersCommiter : public QThread
-{
-	//Mko_Monitor::msg_list msgs_1;
-	static const int MSG_POLLING_DELAY = 50; // in ms
-	Mko_Monitor::msg_list msgs_1;
-	Mko_Monitor* mmon;
-	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
-	QAtomicInt run_it;
-public:
-	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1) 
-	{
-		msgs_1.push_back(msg_1);
-	}
-	void reset()
-	{
-		run_it = 0;
-	}
-	ListenersCommiter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners) : mmon(mon), listeners(extern_listeners)
-	{
-		run_it = 1;
-	}
-protected:
-	void run()
-	{
-		while(run_it == 1)
-		{
-			if(msgs_1.empty())
-			{
-				Sleep(MSG_POLLING_DELAY);
-				//this->yieldCurrentThread();
-
-				continue;
-			}
-			OMNI_msg msg_1 = msgs_1.front();
-			msgs_1.pop_front();
-
-			for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
-			{
-				static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-				try
-				{
-					(*itr)->Commit(msg_1);
-				}
-				catch (const NPKException& e)
-				{
-					mmon->sendNPK(e);
-				}
-				catch (const TpoDataException& e)
-				{
-					mmon->sendTpoDataError(e);
-				}
-				catch (const ListenerMessage& msg)
-				{
-					mmon->sendToLog(QVariantList() 
-						<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
-						<< QString::fromLocal8Bit(msg.what()));
-				}
-				catch (const std::exception& other)
-				{
-					mmon->sendToLog(QVariantList() 
-						<< "МОНИТОР МКО: ошибка при обработке сообщений:"
-						<< QString::fromLocal8Bit(other.what()));
-				}
-			}
-		}
-	}
-};
-
 void Mko_Monitor::run()
 {
 	alive_cycles = 0;
@@ -319,14 +252,30 @@ void Mko_Monitor::run()
 	{
 		try
 		{
-			read_chan(CHANNEL_1, &commiter);
-			read_chan(CHANNEL_2, &commiter);
-			if(counter.elapsed() >= 200)
+			SEQ_Handler::MSGLIST msgs;
+			read_chan(CHANNEL_1, msgs);
+			read_chan(CHANNEL_2, msgs);
+			
+			// упорядочиваем по реальному времени регистрации
+			msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
+				{
+					return l.raw_time_stamp > r.raw_time_stamp;	
+				});
+
+			for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
+			{
+				commiter.push_msg(*i);
+			}
+
+			CheckAwaitedKSs(msgs);
+
+			if(counter.elapsed() >= KEEP_ALIVE_DELAY)
 			{
 				timer_timeout();
 				counter.clear();
 				counter.start("мс");
 			}
+
 			Sleep(MSG_POLL_DELAY);
 		}
 		catch(const std::exception& err)
@@ -366,77 +315,13 @@ void Mko_Monitor::sendToLog(const QVariantList& err_list)
 	emit toLogList(err_list);
 };
 
-void Mko_Monitor::read_chan(CHANNELS chan, ListenersCommiter* commiter)
+void Mko_Monitor::read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs)
 {
 	Trace T("Mko_Monitor::read_chan");
 	T << QString("channel %1").arg(chan).toStdString() << std::endl;
 
-	SEQ_Handler::MSGLIST tmp_list;
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor(chan);
-	tmp_mon->read_monitor(tmp_list);
-	
-	for (SEQ_Handler::MSGLIST::iterator i=tmp_list.begin(); i!=tmp_list.end(); ++i)
-	{
-		awaited_map_mutex.lock();
-		if (awaited_msgs.contains(i->cwd))
-			emit KSFound(i->cwd, i->chan, (QVariantList() << i->words) << i->swd);
-		awaited_map_mutex.unlock();
-
-		if((!retrieved_flag) && (i->addr != 1))
-		{
-			msg_mutex.lock();
-				awaited_swd = i->swd;
-				awaited_cwd = i->cwd;
-				retrieved_flag = true;
-				retrieve_wait.wakeAll();
-			msg_mutex.unlock();
-		}
-		
-		T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
-		commiter->push_msg(*i);
-/*
-		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)
-		{
-			QString msg;
-			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-			try
-			{
-				(*itr)->Commit(*i);
-			}
-			catch (const NPKException& e)
-			{
-				emit NPKError(static_cast<int>(e.npkCode()), e.what());
-			}
-			catch (const TpoDataException& e)
-			{
-				emit TpoDataError(e.what());
-			}
-			catch (const ListenerMessage& msg)
-			{
-				emit toLogList(QVariantList() 
-					<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
-					<< QString::fromLocal8Bit(msg.what()));
-			}
-			catch (const std::exception& other)
-			{
-				emit toLogList(QVariantList() 
-					<< "МОНИТОР МКО: ошибка при обработке сообщений:"
-					<< QString::fromLocal8Bit(other.what()));
-			}
-		}
-*/		
-		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
-			.arg(i->receive ? "true" : "false")
-			.arg(i->msg.c_str())
-			.arg(i->addr)
-			.arg(i->saddr)
-			.arg(i->words.count())
-			.arg(i->time_stamp.c_str())
-			.toStdString() 
-		<< std::endl;
-		timer_msg_list.push_back(QVariantList() << i->receive << QString(i->msg.c_str()) 
-			<< i->addr << i->saddr << QVariant(i->words) << QString(i->time_stamp.c_str()));
-	}
+	tmp_mon->read_monitor(msgs);
 }
 
 void Mko_Monitor::end_thread()
@@ -836,5 +721,43 @@ bool Mko_Monitor::stopCyclogram()
 
 	pRunningCyclogram->ForceStop();
 	return true;
+}
+
+// FIXME: переделать на листенера
+void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
+{
+	Trace T("Mko_Monitor::CheckAwaitedKSs");
+
+	for (SEQ_Handler::MSGLIST::const_iterator it=msgs.begin(); it!=msgs.end(); ++it)
+	{
+		awaited_map_mutex.lock();
+		if (awaited_msgs.contains(it->cwd))
+			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words) << it->swd);
+		awaited_map_mutex.unlock();
+
+		if((!retrieved_flag) && (it->addr != 1))
+		{
+			msg_mutex.lock();
+			awaited_swd = it->swd;
+			awaited_cwd = it->cwd;
+			retrieved_flag = true;
+			retrieve_wait.wakeAll();
+			msg_mutex.unlock();
+		}
+
+		//T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
+
+		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
+			.arg(it->receive ? "true" : "false")
+			.arg(it->msg.c_str())
+			.arg(it->addr)
+			.arg(it->saddr)
+			.arg(it->words.count())
+			.arg(it->time_stamp.c_str())
+			.toStdString() 
+			<< std::endl;
+		timer_msg_list.push_back(QVariantList() << it->receive << QString(it->msg.c_str()) 
+			<< it->addr << it->saddr << QVariant(it->words) << QString(it->time_stamp.c_str()));
+	}
 }
 

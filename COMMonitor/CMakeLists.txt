@@ -7,6 +7,7 @@ set (PROJECT COMMon)
 set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp
+						ListenersCommiter.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
 
@@ -29,6 +30,7 @@ set(HEADERS mon_application.h
 						MKO_Monitor.h
 						BU_DataStructs.h
 						MArrayReader.h
+						ListenersCommiter.h
 
 						Cycle/CycleCore.h
 						Cycle/CycleOperations.h

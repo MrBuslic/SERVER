@@ -35,7 +35,8 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
-	static const int MSG_POLL_DELAY = 10; // in ms
+	static const int MSG_POLL_DELAY = 19; // in ms
+	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
 	//typedef std::list<OMNI_msg> msg_list;
 	typedef QLinkedList<OMNI_msg> msg_list;
@@ -155,7 +156,8 @@ private:
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
 	*	\param chan - номер канала, для которого выполняется чтение
 	*/
-	void read_chan(CHANNELS chan, ListenersCommiter* commiter);
+	void read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs);
+	void CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs);
 
 	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
@@ -202,6 +204,7 @@ private:
 protected:
 	///Переопределение основной функции потока
 	void run();
+
 signals:
 	/**
 	*	\brief Сигнал для выдачи пакета сообщений клиенту

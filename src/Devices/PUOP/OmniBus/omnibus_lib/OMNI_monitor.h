@@ -87,6 +87,8 @@ public:
 	std::string msg;
 	///Метка времени
 	std::string time_stamp;
+	///Метка времени для сортировки сообщений
+	double raw_time_stamp;
 	///Слова данных
 	QVariantList words;
 private:
