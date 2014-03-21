@@ -12,7 +12,8 @@ inline static unsigned short getGoodOs(const int addr)
 
 BaseXChgListener::BaseXChgListener( int xchgid, bool _singleShot )
 	: id(xchgid), currentState(XS_None), swd(SWD_NOERROR),
-	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot)
+	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot),
+	MonitorServicesConsumer(nullptr)
 {	}
 
 void BaseXChgListener::setupAwaitedSWD( const int _swd )
@@ -58,10 +59,9 @@ void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
 
 	if (obeyOnboardTimeBoundaries)
 	{
-		double currentTime = 0.0;
-		emit getTime(&currentTime);
+		double currentTime = pService->GetTime();
 
-		if (currentTime < 0) // БВ ещё не пошло
+		if (currentTime < 1.0) // БВ ещё не пошло
 			return;
 
 		// если время ещё не настало, пропускаем анализ сообщения

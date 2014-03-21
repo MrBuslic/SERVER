@@ -24,8 +24,11 @@
 
 #include "Cycle/CycleXMLReader.h"
 
-class MonCyclogramInterface;
+class MonCyclogramService;
+class MonListenerService;
 class ListenersCommiter;
+class MessageDumper;
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -35,7 +38,7 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
-	static const int MSG_POLL_DELAY = 19; // in ms
+	static const int MSG_POLL_DELAY = 5; // in ms
 	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
 	//typedef std::list<OMNI_msg> msg_list;
@@ -43,7 +46,8 @@ public:
 	///Список сообщений от монитора
 	typedef MonitorListenerInterface* ListenerPtr;
 
-	friend class MonCyclogramInterface;
+	friend class MonCyclogramService;
+	friend class MonListenerService;
 
 	///Деструктор класса Mko_Monitor
 	~Mko_Monitor();
@@ -121,7 +125,7 @@ public:
 	void remove_client();
 	void sendNPK(const NPKException& err);
 	void sendTpoDataError(const TpoDataException& err);
-	void sendToLog(const QVariantList& err_list);
+	void sendToLog(const QVariantList& msg_list);
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;
@@ -132,7 +136,8 @@ public:
 	bool retrieved_flag;
 
 private:
-	MonCyclogramInterface* pHelper;
+	std::unique_ptr<MonCyclogramService> pHelper;
+	std::unique_ptr<MonListenerService> pListenerHelper;
 	BUCycle::Cyclogram* pRunningCyclogram;
 	bool latestCyclogramResults;
 	QVariantList latestCyclogramMessages;
@@ -172,6 +177,7 @@ private:
 	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
 	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
+	std::unique_ptr<MessageDumper> pMessageDumper;
 
 	int alive_cycles;
 	int latestOnboardTick;

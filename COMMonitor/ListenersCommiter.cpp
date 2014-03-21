@@ -1,4 +1,4 @@
-#include "ListenersCommiter.h"
+ï»¿#include "ListenersCommiter.h"
 
 void ListenersCommiter::run()
 {
@@ -14,7 +14,7 @@ void ListenersCommiter::run()
 		OMNI_msg msg_1 = msgs_1.front();
 		msgs_1.pop_front();
 
-		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Ïðîâåðèòü íå íóæíà ëè çàùèòà
+		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo ÐŸÑ€Ð¾Ð²ÐµÑ€Ð¸Ñ‚ÑŒ Ð½Ðµ Ð½ÑƒÐ¶Ð½Ð° Ð»Ð¸ Ð·Ð°Ñ‰Ð¸Ñ‚Ð°
 		{
 			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 			try
@@ -32,13 +32,13 @@ void ListenersCommiter::run()
 			catch (const ListenerMessage& msg)
 			{
 				mmon->sendToLog(QVariantList() 
-					<< "ÌÎÍÈÒÎÐ ÌÊÎ: ñîîáùåíèå îò îáðàáîò÷èêà ñîîáùåíèé:"
+					<< "ÐœÐžÐÐ˜Ð¢ÐžÐ  ÐœÐšÐž: ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ Ð¾Ñ‚ Ð¾Ð±Ñ€Ð°Ð±Ð¾Ñ‚Ñ‡Ð¸ÐºÐ° ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹:"
 					<< QString::fromLocal8Bit(msg.what()));
 			}
 			catch (const std::exception& other)
 			{
 				mmon->sendToLog(QVariantList() 
-					<< "ÌÎÍÈÒÎÐ ÌÊÎ: îøèáêà ïðè îáðàáîòêå ñîîáùåíèé:"
+					<< "ÐœÐžÐÐ˜Ð¢ÐžÐ  ÐœÐšÐž: Ð¾ÑˆÐ¸Ð±ÐºÐ° Ð¿Ñ€Ð¸ Ð¾Ð±Ñ€Ð°Ð±Ð¾Ñ‚ÐºÐµ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹:"
 					<< QString::fromLocal8Bit(other.what()));
 			}
 		}

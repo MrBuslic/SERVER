@@ -7,7 +7,8 @@
 
 #include "MonXChgStates.h"
 
-class BaseXChgListener : public QObject, public MonitorListenerInterface
+class BaseXChgListener : public QObject, public MonitorListenerInterface, 
+	public MonitorServicesConsumer
 {
 	Q_OBJECT
 public:
@@ -28,6 +29,8 @@ public:
 	int getId() const { return id; };
 	XChgMon::XChgState getCurrentState() const { return currentState; };
 	const MSG_VECTOR& getMatchedMessages() const { return matchedMessages; };
+
+	void SetMonitorService(MonitorServicesInterface* _pService) { pService = _pService; };
 
 	void Commit(const OMNI_msg& mko_msg) override;
 

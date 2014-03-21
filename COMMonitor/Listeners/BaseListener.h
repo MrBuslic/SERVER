@@ -3,12 +3,30 @@
 
 #include "OMNI_monitor.h"
 
+class MonitorServicesInterface
+{
+public:
+	virtual ~MonitorServicesInterface() {};
+	virtual void SetTimeStamp(int tickId, QDateTime utc) = 0;
+	virtual double GetTime() = 0;
+	virtual void AppendToLog(const QVariantList& what) = 0;
+};
+
 class MonitorListenerInterface
 {
 public:
 	virtual ~MonitorListenerInterface() {} ;
 	virtual void Commit(const OMNI_msg& mko_msg) = 0;
 	//virtual int getID() const = 0;
+};
+
+class MonitorServicesConsumer
+{
+protected:
+	MonitorServicesInterface* pService;
+public:
+	MonitorServicesConsumer(MonitorServicesInterface* _pService)
+		: pService(_pService) {};
 };
 
 class NPKException : public std::exception

@@ -7,18 +7,16 @@
 
 #include <tuple>
 
-class BU_MBK04Data_Listener : public QObject, public MonitorListenerInterface
+class BU_MBK04Data_Listener : public MonitorListenerInterface, 
+	public MonitorServicesConsumer
 {
-	Q_OBJECT
 public:
-	explicit BU_MBK04Data_Listener(BU_Data::MBK04ArraysHolder* _ptr);
+	BU_MBK04Data_Listener(BU_Data::MBK04ArraysHolder* _ptr,
+		MonitorServicesInterface* _pService);
 
 	void loadConfig(const std::string& path);
 
 	void Commit(const OMNI_msg& mko_msg) override;
-
-signals:
-	void getTime(double* time);
 
 private:
 	static const int MBK04_Addr = 4;

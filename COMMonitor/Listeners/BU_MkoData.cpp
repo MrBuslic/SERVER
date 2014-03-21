@@ -1,4 +1,4 @@
-﻿#include "BU_MkoData.h"
+#include "BU_MkoData.h"
 #include <boost/assign.hpp>
 
 using namespace BU_Data;
@@ -83,10 +83,9 @@ QString BU_MkoData_Listener::ProcessCollectedBlock()
 	// use currentBlockType + currentData
 	auto snapshotStorage = (*pDataSrc)[currentBlockType];
 
-	double currentTime = 0.0;
-	emit getTime(&currentTime);
+	double currentTime = pService->GetTime();
 
-	if (currentTime < 0.01) // БВ ещё не пошло
+	if (currentTime < 1.0) // БВ ещё не пошло
 		throw std::runtime_error(
 		QString("BU_MkoData_Listener: ошибка получения метки времени при сохранеии массива с ID=%1 (%2 слов)")\
 			.arg(static_cast<int>(currentBlockType))\
@@ -105,7 +104,9 @@ QString BU_MkoData_Listener::ProcessCollectedBlock()
 	return msg;
 }
 
-BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoArraysHolder* dataSrc )
-	:	currentBlockType(DATA_DUMMY), currentBlockPartIdx(0), pDataSrc(dataSrc)
+BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoArraysHolder* dataSrc,
+	MonitorServicesInterface* _pService)
+	: currentBlockType(DATA_DUMMY), currentBlockPartIdx(0), pDataSrc(dataSrc),
+	MonitorServicesConsumer(_pService)
 {	}
 

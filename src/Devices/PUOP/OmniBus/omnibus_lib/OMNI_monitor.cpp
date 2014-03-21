@@ -238,6 +238,10 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 
 		this->isF4 = (this->saddr == 0) || (this->saddr == 31);
 		this->reserveBus = (pRec1553->activity & MSGACT1553_BUS);
+
+		// не 0 сд, а 32
+		if (!this->isF4 && (this->F4code == 0))
+			this->F4code = 32;
 	}
 
 	if (pRec1553->activity & MSGACT1553_RCVCWD2)

@@ -1,4 +1,4 @@
-﻿#include "BU_MBK04Data.h"
+#include "BU_MBK04Data.h"
 #include <boost/assign.hpp>
 
 using namespace BU_Data;
@@ -78,8 +78,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 
 	assert(dataPart.size() == validWords);
 
-	double currentTime = 0.0;
-	emit getTime(&currentTime);
+	double currentTime = pService->GetTime();
 
 	if (currentTime < 1.0) // БВ ещё не пошло
 		throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
@@ -102,8 +101,9 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	statePtr->setDataPart(msgNum, dataPart);
 }
 
-BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr )
-	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE)
+BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr, 
+	MonitorServicesInterface* _pService )
+	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE), MonitorServicesConsumer(_pService)
 { }
 
 void BU_MBK04Data_Listener::loadConfig( const std::string& path )

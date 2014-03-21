@@ -6,12 +6,12 @@
 
 #include <tuple>
 
-class BU_MkoData_Listener : public QObject, public MonitorListenerInterface
+class BU_MkoData_Listener : public MonitorListenerInterface, public MonitorServicesConsumer
 {
-	Q_OBJECT
 public:
-	explicit BU_MkoData_Listener(BU_Data::MkoArraysHolder* dataSrc);
-	void Commit(const OMNI_msg& mko_msg);
+	BU_MkoData_Listener(BU_Data::MkoArraysHolder* dataSrc,
+		MonitorServicesInterface* _pService);
+	void Commit(const OMNI_msg& mko_msg) override;
 
 	typedef std::tuple<
 		BU_Data::DataArrayId /*ИД массива*/, 
@@ -24,9 +24,6 @@ public:
 
 public:
 	static BlocksDescrMap s_msgMap;
-
-signals:
-	void getTime(double* time);
 
 private:
 	QString ProcessCollectedBlock();

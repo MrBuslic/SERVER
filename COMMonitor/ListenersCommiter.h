@@ -5,7 +5,7 @@
 class ListenersCommiter : public QThread
 {
 	//Mko_Monitor::msg_list msgs_1;
-	static const int MSG_POLLING_DELAY = 21; // in ms
+	static const int MSG_POLLING_DELAY = 4; // in ms
 	Mko_Monitor::msg_list msgs_1;
 	Mko_Monitor* mmon;
 	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
