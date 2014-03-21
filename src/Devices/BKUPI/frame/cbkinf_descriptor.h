@@ -92,14 +92,14 @@ public:
 	enum M_Arrays {M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28};
 
 	QString setModeParams(QString mode, QList<int> params);
-	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num);
+	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num) const;
 	void clearData();
 	QString fetchAnotherData(const QByteArray& receive_inf,	FrameInf& fi, bool imit_inf);
 	const QList<FrameInf>& getReceiveData();
 	QString fetchCBKInf(const QByteArray& receive_inf);
 	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
-	const CBK_DATA_M& getSortCBKData();
+	const CBK_DATA_M& getSortCBKData() const;
 	int getFramesCount()
 	{
 		return frames_inf.count();

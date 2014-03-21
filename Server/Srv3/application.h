@@ -25,6 +25,63 @@ enum ERROR_CODES
 	DRIVER_ERROR,
 };
 
+class IbepStateThread : public QThread
+{
+	Q_OBJECT
+public:
+	IbepStateThread(QObject* parent = 0) : QThread(parent), npk_mosch_armed(false), npk_izol_armed(false)
+	{
+
+	}
+	void stopSend()
+	{
+		working = false;
+	}
+	IBEPINFO getIbepInfo()
+	{
+		return last_ibep_info;
+	}
+	void SetNPKMoschArmed(bool flag)
+	{
+		npk_mosch_armed = flag;
+	}
+	void SetNPKIzolhArmed(bool flag)
+	{
+		npk_izol_armed = flag;
+	}
+	bool GetNPKMoschArmed()
+	{
+		return npk_mosch_armed;
+	}
+	bool GetNPKIzolhArmed()
+	{
+		return npk_izol_armed;
+	}
+	void SetMaxPower(double mp)		
+	{
+		max_power = mp;
+	}
+	void SetMinresistance(double mr)		
+	{
+		min_resistance = mr;
+	}
+protected:
+	void run();
+private:
+	bool npk_izol_armed;
+	bool npk_mosch_armed;
+	double max_power;
+	double min_resistance;
+	IBEPINFO last_ibep_info;
+	bool working;
+	void sendIbepState();
+signals:
+	void toProtocol(QString str);
+	void changeIbepStatus(double U, double I, double P, int Rmin, int Rmax);
+	void izolError();
+	void overPowerError();
+};
+
 class MApplication : public QObject, public QAxBindable
 {
     Q_OBJECT
@@ -98,21 +155,21 @@ private:
 	int ibep_rplus;
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
-	QThread mca_thread;
+	IbepStateThread ibep_thread;
 	QString mca_dll_path;
 	QString settings_fname;
-	QTimer ibep_timer;
+	//QTimer ibep_timer;
 	int NPK;
-	double max_power;
+	/*double max_power;
 	double min_resistance;
 	bool npk_mosch_armed;
-	bool npk_izol_armed;
+	bool npk_izol_armed;*/
 	QVariantList last_receive_frame_data;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
-	bool checkFrameData();
+	bool checkFrameData(int type);
 public slots:
-	void sendIbepState(bool show_msg = false);
+	//void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
 	{

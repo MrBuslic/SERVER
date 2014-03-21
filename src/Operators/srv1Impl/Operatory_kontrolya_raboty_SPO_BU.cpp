@@ -248,7 +248,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	if(cur_mode == "ПИ15")
 	{
-		ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
+		const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
 		ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 			
 		int int_bv = decode_bv(BV);
@@ -351,19 +351,20 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 		et_map.insert(nom, znach);
 	}
 	
-	ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
 	if(cbk_data.isEmpty())
 		throw std::logic_error("Отсутствуют данные массива ВЧ");
 
+	auto keys = cbk_data.keys();
 	if(!cbk_data.contains(int_bv))
 		throw std::logic_error("Отсутствуют данные для заданного БВ");
 
 	auto bv_cbk_data = cbk_data.value(int_bv);
 	
-	int m_ind = IMYA_MASSIVA.right(1).toInt();
+	int m_ind = IMYA_MASSIVA.right(1).toInt() - 1;
 
 	QString compare_res = "";
 	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
@@ -391,7 +392,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	ProcessFrameInf pfi = mki_dev->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);

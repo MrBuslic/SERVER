@@ -182,7 +182,8 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 				if(!WORD(WORD(frame_data[byte_ind] <<8) | (frame_data[byte_ind + 1])))
 				{
 					find_zero = true;
-					cbk_inf_arr.push_back(cbk_frame_inf);
+					if(!cbk_frame_inf.isEmpty())
+						cbk_inf_arr.push_back(cbk_frame_inf);
 
 					if(pi8 && is_null)
 						throw QString("Ошибка : нулевая информация ЦБК в более чем одной строке(допустимо только в ПИ15)");
@@ -241,6 +242,9 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 	{
 		return str;
 	}
+	if(cbk_inf_arr.isEmpty())
+		return QString("Отсутствует информация ЦБК в кадре");
+
 	return "";
 }
 int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data)
@@ -249,8 +253,9 @@ int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int
 
 	for(auto arr_itr(cbk_arr_list.begin()), arr_end(cbk_arr_list.end()); arr_itr != arr_end; ++arr_itr)
 	{
-		WORD first = *arr_itr;
-		WORD cur_word = (first << 8) | WORD(*(++arr_itr));
+		BYTE first = *arr_itr;
+		BYTE second = *(++arr_itr);
+		WORD cur_word = first  | (WORD(second) << 8);
 
 		if(cur_word && m_id_arr.contains(cur_word))
 		{
@@ -268,8 +273,9 @@ int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int
 			M_data->insert(ind, cur_word);
 			for(int j = 0; j < 62; ++j)//первые 2 байта индентификатор
 			{
-				WORD tmp = *arr_itr;
-				M_data->insert(++ind, ((tmp << 8) | WORD(*(++arr_itr))));
+				BYTE data_first = *arr_itr;
+				BYTE data_second = *(++arr_itr);
+				M_data->insert(++ind, WORD(data_first  | (WORD(data_second) << 8)));
 			}
 			frame_data->insert(m_ind, M_data);
 		}
@@ -277,7 +283,7 @@ int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int
 	sort_cbk_array_data.contains(tbv) ? mergeCBKInfMaps(sort_cbk_array_data.value(tbv), frame_data) : sort_cbk_array_data.insert(tbv, frame_data);
 	return tbv;
 }
-QString ProcessFrameInf::compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num)
+QString ProcessFrameInf::compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num) const
 {
 	MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] : MArray("", "Отсутствует описание"); 
 
@@ -287,19 +293,27 @@ QString ProcessFrameInf::compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* 
 }
 void ProcessFrameInf::clearData()
 {
-	frames_inf.clear();
-	not_full = false;
-	prev_bv = 0;
-	for(auto itr(sort_cbk_array_data.begin()), end(sort_cbk_array_data.end()); itr != end; ++itr)
+	try
 	{
-		for(auto i_itr(itr.value()->begin()), i_end(itr.value()->end()); i_itr != i_end; ++i_itr)
-			delete i_itr.value();
-			
-		delete itr.value();
+		frames_inf.clear();
+		not_full = false;
+		prev_bv = 0;
+		for(auto itr(sort_cbk_array_data.begin()), end(sort_cbk_array_data.end()); itr != end; ++itr)
+		{
+			for(auto i_itr(itr.value()->begin()), i_end(itr.value()->end()); i_itr != i_end; ++i_itr)
+				delete i_itr.value();
+
+			delete itr.value();
+		}
+		sort_cbk_array_data.clear();
+	}
+	catch (...)
+	{
+		int ss = 10;
 	}
 }
 
-const ProcessFrameInf::CBK_DATA_M& ProcessFrameInf::getSortCBKData()
+const ProcessFrameInf::CBK_DATA_M& ProcessFrameInf::getSortCBKData() const
 {
 	return sort_cbk_array_data;
 }
@@ -347,9 +361,9 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf)
 {
 	QString ret_str = "";
 	QVector<QByteArray> cbk_inf_arr;
-	QString err = "\n" + getINFCBK(receive_inf, cbk_inf_arr, not_full);
+	QString err = getINFCBK(receive_inf, cbk_inf_arr, not_full);
 	if(!err.isEmpty())
-		return err;
+		return "\n" + err;
 	else
 	{
 		int cbk_inf_blocks_in_frame = cbk_inf_arr.count();

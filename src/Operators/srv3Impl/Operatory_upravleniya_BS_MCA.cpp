@@ -89,8 +89,9 @@ int MApplication::PODKL_K_IBEP_impl()
 		res = con_ibep();
 		if(!res)
 		{
-			sendIbepState(true);
-			ibep_timer.start(1000);
+			//sendIbepState(true);
+			ibep_thread.start();
+			//ibep_timer.start(1000);
 		}
 	}
 	else
@@ -113,7 +114,8 @@ int MApplication::OTKL_IBEP_impl()
 	{
 		res = disc_ibep();
 		if(!res)
-			ibep_timer.stop();
+			//ibep_timer.stop();
+			ibep_thread.stopSend();
 	}
 	else
 		toProtocol("Ошибка разрыва сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
@@ -322,16 +324,20 @@ int MApplication::OTKL_CVK_impl()
 
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
-	max_power = N;
-	npk_mosch_armed = true;
+	/*max_power = N;
+	npk_mosch_armed = true;*/
+	ibep_thread.SetMaxPower(N);
+	ibep_thread.SetNPKMoschArmed(true);
 	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_MOSHH_impl()
 {
-	if (npk_mosch_armed)
+	/*if (npk_mosch_armed)
 	{
 		npk_mosch_armed = false;
-	}
+	}*/
+	if (ibep_thread.GetNPKMoschArmed())
+		ibep_thread.SetNPKMoschArmed(false);
 	else
 		LOG_AND_RETURN("Непрерывный контроль мощности не установлен", SUCCESS);
 	return SUCCESS;
@@ -340,16 +346,20 @@ int MApplication::SNYAT_NPK_MOSHH_impl()
 
 int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
 {
-	min_resistance = R * 1000;
-	npk_izol_armed = true;
+	/*min_resistance = R * 1000;
+	npk_izol_armed = true;*/
+	ibep_thread.SetMinresistance(R * 1000);
+	ibep_thread.SetNPKIzolhArmed(true);
 	return SUCCESS;
 }
 int MApplication::SNYAT_NPK_IZOLYACII_impl()
 {
-	if (npk_izol_armed)
+	/*if (npk_izol_armed)
 	{
 		npk_izol_armed = false;
-	}
+	}*/
+	if (ibep_thread.GetNPKIzolhArmed())
+		ibep_thread.SetNPKIzolhArmed(false);
 	else
 		LOG_AND_RETURN("Непрерывный контроль сопротивления изоляции не установлен", SUCCESS);
 	return SUCCESS;

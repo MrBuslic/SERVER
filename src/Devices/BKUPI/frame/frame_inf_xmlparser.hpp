@@ -27,8 +27,9 @@ public:
 	QString getValDesc(T value) const
 	{
 		const BYTE size = sizeof(T) * 8;
-		value = value <<  (size - end_bit - 1);
-		value = value >> ((start_bit == end_bit) ? size - 1 : size - end_bit + start_bit);
+		BYTE left_shift =  (size - end_bit - 1);
+		value = value <<  left_shift;
+		value = value >> start_bit + left_shift;
 
 		QMap<QString, int> time_map;
 		time_map.insert("с", 1);

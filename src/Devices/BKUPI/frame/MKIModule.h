@@ -69,6 +69,7 @@ public:
 	QList<int> Get_PAR_REZH();
 	QVariantList getFrameData();
 	void kpiSend();
+	QMutex mutex;
 private:
 	//boost::shared_ptr<boost::thread> exec_th;
 	FrameParams fp;

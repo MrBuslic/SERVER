@@ -61,11 +61,10 @@ private:
 	__int64 Freq_In_mSec;
 };
 
-class FrameTcpBasic : public QObject
+class FrameTcpBasic
 {
-	Q_OBJECT
 public:
-	FrameTcpBasic(QObject* parent = 0);
+	FrameTcpBasic();
 			/*
 		SUCCESS				Код успешного приема сообщения
 		ERR_RCV_MSG			Код общей ошибки - неуспешного приема сообщения
@@ -115,6 +114,10 @@ public:
 		return data;
 	}
 	unsigned long sp_getCRC32(unsigned char *buf,unsigned long len);
+	QString getErrDesc(int err)
+	{
+		return err_map.value(err, "");
+	}
 	MyTimer& getTimer()
 	{
 		return my_timer;
@@ -134,17 +137,13 @@ public:
 	const int header_crc_header_ind;
 	const int msgHeaderLen;
 	const QString remoteHost;
-	bool checkKRP(const QByteArray& ba, const int& send_command);
-	bool checkKRO(const QByteArray& ba);
-signals :
-	void toProtocol(QString str);
 private:
 	MyTimer my_timer;
 	int MsgRegN;
 	QMap<int, QString> err_map;
 };
 
-class FrameTcpSender : public FrameTcpBasic
+class FrameTcpSender : public QObject, public FrameTcpBasic
 {
 	Q_OBJECT
 public:
@@ -163,13 +162,16 @@ public:
 	bool isConnectedToMKI();
 	bool waitKRO();
 private:
+	bool checkKRP(const QByteArray& ba, const int& send_command);
 	HANDLE KROReceiveEvent;
 	QTcpSocket* sendSocket;
 	const int port;
 	bool last_kro_res;
 	RPIK_MODES cur_frame_mode;
 private:
-	bool execOneByteCommand(int command, int one_byte_body);
+	bool execEasyByteCommand(int command, QByteArray body);
+signals :
+	void toProtocol(QString str);
 public slots:
 	void KROReceived(bool res)
 	{
@@ -178,7 +180,7 @@ public slots:
 	}
 };
 
-class FrameTcpReceiver : public FrameTcpBasic//, public QThread
+class FrameTcpReceiver : public QThread, public FrameTcpBasic
 {
 	Q_OBJECT
 public:
@@ -187,7 +189,6 @@ public:
 	/*enum RR_MODES{RR = 1, PBR = 2, BR = 3};
 	enum RU_MODES{MU = 1, TSU = 2};
 	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3, VTF_I = 4, IK8_I = 5, IK15_I = 6};*/
-
 	bool startListen();
 	void stopListen();
 	const QList<FrameInf>& getReceiveData();
@@ -233,9 +234,9 @@ public:
 		//return future_fi.get();
 		return last_fi_sync;
 	}
-	HANDLE KvitFrameDataEvent;
-/*protected:
-	void run();*/
+	QWaitCondition condition;
+protected:
+	void run();
 private:
 	boost::promise<FrameInf> prom_fi;
 	boost::shared_future<FrameInf> future_fi;
@@ -244,7 +245,7 @@ private:
 	bool imit_inf;
 	int psp_size;
 	int psp_bytes_in_str;
-	QTcpServer listenServer;
+	std::shared_ptr<QTcpServer> listenServer;
 	bool working;
 	QString cur_mode;//текущий режим
 	int bytes_in_str;
@@ -255,8 +256,9 @@ private:
 	bool need_receive_frames;
 	int max_frames_need_receive;
 	const int port;
-private:
 	std::shared_ptr<QTcpSocket> receiveSocket;
+private:
+	bool checkKRO(const QByteArray& ba);
 	bool saveFrame(QByteArray& receive_inf);
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);
 	bool checkHatAndRemove(QByteArray& receive_inf);
@@ -268,6 +270,7 @@ public slots:
 	void receiveSlot();
 signals:
 	void KROReceived(bool res);
+	void toProtocol(QString str);
 };
 
 #endif
