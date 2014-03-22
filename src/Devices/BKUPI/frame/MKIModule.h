@@ -40,17 +40,8 @@ public:
 	void format_message(const char* msg, int err_code)
 	{
 		char tmp[max_buf_size];
-		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
 		throw MKI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
-	/*void setCurrentSourceDevice(FRAME_SOURCE source)
-	{
-		frame_source = source;
-	}
-	int getCurrentSourceDevice()
-	{
-		return frame_source;
-	}*/
 	void startMKIListen();
 	void startMKIReceiveFrames(const int& N, const QString& dirName);
 	void stopMKIreceiveFrames();

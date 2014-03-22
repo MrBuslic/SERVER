@@ -1352,25 +1352,30 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	return res;
 }
 
-int MApplication::POLUCHIT_IMENA_FAJLOV_KADROV_impl(int I, int J, QVariantList& IMENA_FAJLOV)
+int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I, int J, QVariantList& DANNYE)
 {
 	int res = SUCCESS;
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	int receive = mki_dev->getReceiveFramesCount();
 		
-	if((I < 0) && (I > receive) && (J < 0) && (J > receive))
-		throw std::logic_error(QString("Задано для обработки недопустимые номера начального кадра %1 или конечного %2. Текущее число принятых кадров %3")
-								.arg(I).arg(J).arg(receive).toStdString().c_str());
+	if((NOMER_KADRA < 1) || (NOMER_KADRA > receive))
+		throw std::logic_error(QString("Задано для обработки недопустимый номер кадра %1. Текущее число принятых кадров %2")
+								.arg(I).arg(receive).toStdString().c_str());
 	
-	QStringList files_names = mki_dev->getFrameFileNames();
-	files_names.sort();
-	
-	if(files_names.isEmpty())
-		throw std::logic_error("Список имен файлов пуст. Нет принятых кадров.");
-
-	for(int i = I; i < J; ++i)
-		IMENA_FAJLOV.push_back(files_names[i]);
-	
+	FrameTcpReceiver& ftr = mki_dev->getFrameReceiver();
+	QString read_res = "";
+	DANNYE.clear();
+	QList<QByteArray> ba_list = ftr.getFrameStrs(NOMER_KADRA, I,J, read_res);
+	if(!read_res.isEmpty())
+	{
+		toProtocol(read_res);
+		return LOGIC_ERROR;
+	}
+	foreach(QByteArray ba, ba_list)
+	{
+		QVariantList tmp_ba;
+		std::copy(ba.begin(), ba.end(), std::back_inserter(DANNYE));
+	}
 	return res;
 }
 

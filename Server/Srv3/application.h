@@ -168,6 +168,7 @@ private:
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
 	bool checkFrameData(int type);
+	QString errorMCALIBStr;
 public slots:
 	//void sendIbepState(bool show_msg = false);
 	void kpiRes(int res);

@@ -10,7 +10,7 @@ int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -30,7 +30,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -50,7 +50,7 @@ int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO, int FK)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -69,7 +69,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -90,7 +90,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -164,7 +164,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -240,7 +240,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -261,7 +261,7 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (__stdcall*EndSeans)();
@@ -281,7 +281,7 @@ int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (__stdcall*SetParam14H737)(BYTE, BYTE);
@@ -295,3 +295,4 @@ int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
 
 	return res;
 }
+

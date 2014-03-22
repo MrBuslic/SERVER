@@ -7,7 +7,7 @@ int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
@@ -40,7 +40,7 @@ int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	QVariantMap vmap;
@@ -79,7 +79,7 @@ int MApplication::PODKL_K_IBEP_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*conIBep)();
@@ -105,7 +105,7 @@ int MApplication::OTKL_IBEP_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*discIbep)();
@@ -128,7 +128,7 @@ int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*setU)(float);
@@ -149,7 +149,7 @@ int MApplication::PODKL_KOMMUT_BS_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*setCombs)();
@@ -166,7 +166,7 @@ int MApplication::OTKL_KOMMUT_BS_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*resetCom)();
@@ -183,7 +183,7 @@ int MApplication::PODKL_NEKOMMUT_BS_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*setNoCom)();
@@ -201,7 +201,7 @@ int MApplication::OTKL_NEKOMMUT_BS_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*resetNoCom)();
@@ -219,7 +219,7 @@ int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*setCntrITime)(DWORD);
@@ -237,7 +237,7 @@ int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*setCntrI)();
@@ -255,7 +255,7 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (_stdcall*resetCntrI)();

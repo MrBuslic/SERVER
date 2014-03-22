@@ -30,10 +30,10 @@ void IbepStateThread::sendIbepState()
 	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец ИБЭП - ");*/
 	if(!MApplication::MCA_LIB)
 		return;
-	//toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало ИБЭП - ");
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало ИБЭП - ");
 	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
 	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MApplication::MCA_LIB, "GetIBEPInfo");
-	//toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец ИБЭП - ");
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец ИБЭП - ");
 	IBEPINFO  info;
 	if(get_ibep_inf != NULL)
 	{
@@ -63,7 +63,8 @@ void IbepStateThread::sendIbepState()
 }
 
 MApplication::MApplication(QObject *parent)
-	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), ReceiveFrameDataEvent(CreateEventA(0, false, false, ""))
+	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), 
+	ReceiveFrameDataEvent(CreateEventA(0, false, false, "")), errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
 {
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());

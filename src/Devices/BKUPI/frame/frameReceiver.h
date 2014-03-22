@@ -189,6 +189,7 @@ public:
 	/*enum RR_MODES{RR = 1, PBR = 2, BR = 3};
 	enum RU_MODES{MU = 1, TSU = 2};
 	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3, VTF_I = 4, IK8_I = 5, IK15_I = 6};*/
+
 	bool startListen();
 	void stopListen();
 	const QList<FrameInf>& getReceiveData();
@@ -231,13 +232,14 @@ public:
 	void kpiSend();
 	const FrameInf& getLastFrameInfForSync()
 	{
-		//return future_fi.get();
 		return last_fi_sync;
 	}
 	QWaitCondition condition;
+	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 protected:
 	void run();
 private:
+	QString frame_name_templ;
 	boost::promise<FrameInf> prom_fi;
 	boost::shared_future<FrameInf> future_fi;
 	FrameInf last_fi_sync;

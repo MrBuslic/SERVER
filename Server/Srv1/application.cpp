@@ -544,6 +544,28 @@ QString MApplication::get_utc()
 	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }
 
+int MApplication::get_receive_frams_count()
+{
+	try
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		return mki_dev->getReceiveFramesCount();
+	}
+	catch(std::logic_error& err)
+	{
+		toProtocol(err.what());
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. %1:%2").arg(__FILE__).arg(__LINE__));
+	}
+	return 0;
+}
+
 
 void MApplication::getFrameData()
 {
@@ -566,7 +588,7 @@ void MApplication::getFrameData()
 	}
 	catch(...)
 	{
-		toProtocol(QString("Неизвестная ошибка в операторе UE_CHKU_VCH. %1:%2").arg(__FILE__).arg(__LINE__));
+		toProtocol(QString("Неизвестная ошибка в операторе getFrameData. %1:%2").arg(__FILE__).arg(__LINE__));
 	}
 	emit dataFromFrame(QVariantList());
 }

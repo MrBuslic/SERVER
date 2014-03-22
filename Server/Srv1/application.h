@@ -133,6 +133,8 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_TBV READ get_bv)
 	///Свойство TBV содержит значение бортового времени в формате UTC
 	Q_PROPERTY(QString prop_UTC READ get_utc)
+	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
+	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frams_count)
 	#include "props.hpp"
 
 #endif //TEST_ENV
@@ -215,6 +217,7 @@ public:
 
 	QString get_bv();
 	QString get_utc();
+	int get_receive_frams_count();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
 	 *
@@ -797,7 +800,7 @@ public slots:
 	int POKAZAT_KADR(int N, int ST, int B);
 	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
 	int STOP_PRIEM_VCH();
-	int POLUCHIT_IMENA_FAJLOV_KADROV(int I, int J, QVariantList& IMENA_FAJLOV);
+	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

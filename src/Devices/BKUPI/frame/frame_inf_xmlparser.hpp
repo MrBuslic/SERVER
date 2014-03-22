@@ -370,8 +370,8 @@ public:
 		cur_frames_mode = mode;
 
 		ResourceLoader res_loader;
-		QTextCodec::setCodecForLocale(QTextCodec::codecForName("cp1251"));
-		QString res_data_str = QString().fromAscii(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS")));
+		//QTextCodec::setCodecForLocale(QTextCodec::codecForName("cp1251"));
+		QString res_data_str = QString(/*).fromAscii(*/static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS")));
 		if (res_data_str.isEmpty())
 			err_str = "Ошибка чтения данных файла с описаниями массивов(mca_desc.xml) - нет данных";
 		else

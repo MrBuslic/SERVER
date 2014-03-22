@@ -527,7 +527,7 @@ bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 
 	QEventLoop loop;
 
-	while(true)
+	while(true)///цикл держит все время ожидания, если убрать его то работает как надо, проверяли с Вовой на операторе ждать_сообщение_цбк
 	{
 		loop.processEvents();
 		QueryPerformanceCounter(&cur);

@@ -391,11 +391,11 @@ bool FrameTcpSender::waitKRO()
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	FrameTcpBasic(), working(true),  port(50164), need_receive_frames(false),
 	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
-	frame_num(0), imit_inf(false), need_frame_num(-1)//, KvitFrameDataEvent(CreateEventA(0, false, false, ""))
+	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin")
 {
 	future_fi = prom_fi.get_future();
 	//checkPath(frames_path);
-	checkPath(frames_path + "/RECEIVE_INFO");
+	checkPath(frames_path);
 //	connect(&pfi, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocol(QString)));
 }
 
@@ -521,13 +521,15 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
 	receive_inf.remove(0, msgHeaderLen);
-	QFile frame_file(QString("%1/RECEIVE_INFO/shit_frame%2.bin").arg(frames_path).arg(frame_num));
+	///потом удалить ибо отладочное
+	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
+	QFile frame_file(QString("%1/BEFORE_CLEAN/shit_frame%2.bin").arg(frames_path).arg(frame_num));
 	if(!frame_file.open(QIODevice::WriteOnly))
 		return false;
 
 	frame_file.write(receive_inf, receive_inf.count());
 	frame_file.close();
-
+	////////////////////////////////////////////////////////////////////
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	checkHatAndRemove(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
@@ -549,7 +551,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	emit toProtocol(res_str);
 
-	QFile frame_file2(QString("%1/RECEIVE_INFO/frame%2.bin").arg(frames_path).arg(frame_num));
+	QFile frame_file2(QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num)));
 	if(!frame_file2.open(QIODevice::WriteOnly))
 		return false;
 
@@ -746,4 +748,37 @@ void FrameTcpReceiver::run()
 	}
 	while(listenServer->isListening())
 		listenServer->waitForNewConnection(INFINITE);
+}
+
+QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
+{
+	res.clear();
+	QFile file(QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum)));
+	if(!file.open(QIODevice::ReadOnly))
+	{
+		res = QString("Ошибка чтения файла %1").arg(file.fileName());
+		return QList<QByteArray>();
+	}
+
+	if(endStrNum < startStrNum)
+	{
+		int tmp = startStrNum;
+		startStrNum = endStrNum;
+		endStrNum = tmp;
+	}
+
+	if(startStrNum < 0)
+		startStrNum = 0;
+
+	if(endStrNum < 0)
+		endStrNum = 0;
+	
+	int need_strs = (endStrNum == startStrNum) ? 1 : endStrNum - startStrNum + 1;
+	QList<QByteArray> ret_list;
+	file.seek(startStrNum * bytes_in_str);
+	for(int i = 0; i < need_strs; ++i)
+		ret_list.push_back(file.read(bytes_in_str));
+	file.close();
+
+	return ret_list;
 }
