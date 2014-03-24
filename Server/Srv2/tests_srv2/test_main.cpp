@@ -60,20 +60,29 @@ using ::testing::Eq;
 using ::testing::WithArgs;
 using ::testing::InSequence;
 
+#include <locale>
 #include <algorithm>
 #include "OmniBus_interface.hpp"
 #include "mock\FRAMEModule_mock.hpp"
+#include "mock\STUFFModule_mock.hpp"
 #include "mock\MAplication_test.hpp"
+#include "mock\ADSModule_mock.hpp"
+#include "mock\ADSModuleDevice_mock.hpp"
+#include "mock\MN8Module_mock.hpp"
+#include "mock\MN8ModuleDevice_mock.hpp"
 #include "Tests\ZADAT_IMIT_INF_CBK.hpp"
 #include "Tests\ZADAT_IMIT_SP.hpp"
+#include "Tests\ZADAT_IMIT_KVIT.hpp"
+#include "Tests\ZADAT_IMIT_SCHBI.hpp"
+#include "Tests\KONTROL_AI_ADS.hpp"
+#include "Tests\KONTROL_AI_LINIYA.hpp"
 
 OmniDriver_interface* omni;// = new OmniDriver_mock();
 
-
-
-
 int main(int argc, char** argv)
 {
+	std::locale::global(std::locale(""));
+
   ::testing::InitGoogleMock(&argc, argv);
   return RUN_ALL_TESTS();
 }

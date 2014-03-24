@@ -204,9 +204,10 @@ private:
 */
 class MN8Module : public Dereferencer<MN8ModuleDevice>
 {
-private:
+protected:
 	///Конструктор класса MN8Module
 	MN8Module();
+private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  

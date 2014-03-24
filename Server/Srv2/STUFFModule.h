@@ -101,9 +101,12 @@ public:
 */
 class STUFFModule : public Dereferencer<STUFFModuleDevice>
 {
-private:
+protected:
 	///Конструктор класса STUFFModule
-	STUFFModule();
+		STUFFModule();
+private:
+	
+
 	friend struct Loki::CreateUsingNew<STUFFModule>;
 public:
 	///Обновление списка устройств (заглушка для сохранения интерфейса)
@@ -146,7 +149,7 @@ public:
 	*	\brief Опрос МВКУ
 	*	\return true, если хотя бы один канал подключен
 	*/
-	bool MVKU_Poll();
+	TESTABLE bool MVKU_Poll();
 	/**
 	*	\brief Получение указателя на устройство МФСК24, связанное с одним из устройств, входящих в состав данного модуля
 	*	\param dev_name - имя зависимого устройства

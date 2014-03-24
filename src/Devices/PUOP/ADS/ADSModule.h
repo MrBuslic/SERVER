@@ -12,9 +12,10 @@
 class ADSModule : public QObject,  public Dereferencer<ADSModuleDevice>
 {
 	Q_OBJECT
-private:
+protected:
 	///Конструктор класса ADSModule
 	ADSModule();
+private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
 	 *  
