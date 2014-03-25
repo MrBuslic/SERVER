@@ -523,20 +523,17 @@ bool OMNIBUSModule::hasTPOConnected(CHANNELS chan) const
 bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 {
 	LARGE_INTEGER cur, freq;
+
+	QEventLoop().processEvents();
+
+	QueryPerformanceCounter(&cur);
 	QueryPerformanceFrequency(&freq);
-
-	QEventLoop loop;
-
-	while(true)///цикл держит все время ожидания, если убрать его то работает как надо, проверяли с Вовой на операторе ждать_сообщение_цбк
-	{
-		loop.processEvents();
-		QueryPerformanceCounter(&cur);
-		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
-			return true;
-	}
+	if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
+		return true;
 
 	return false;
 }
+
 
 bool OMNIBUSModule::TransferCommand(boost::shared_ptr<BaseSender> sender, 
 	boost::shared_ptr<BaseSaver> sav, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[])

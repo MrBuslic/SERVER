@@ -243,6 +243,22 @@ int MApplication::ZAZHAT_CBK_impl(int MASKA)
 	return (*getModuleReference<CBKModule>())->SetHold(MASKA) ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::ZAZHAT_CBK_VM_impl(QVariantList VM1)
+{
+	int vmmask = 0;
+
+	if (VM1.indexOf(QString("ВМ1")) != -1)
+		vmmask |= 0x1;
+	if (VM1.indexOf(QString("ВМ2")) != -1)
+		vmmask |= 0x2;
+	if (VM1.indexOf(QString("ВМ3")) != -1)
+		vmmask |= 0x4;
+	if (VM1.indexOf(QString("ВМ4")) != -1)
+		vmmask |= 0x8;
+
+	return ZAZHAT_CBK_impl(vmmask);
+}
+
 /**
  * \brief Оператор сервисного выключения вычислительных модулей ЦБК
 

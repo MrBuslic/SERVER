@@ -31,14 +31,14 @@ void ListenersCommiter::run()
 			}
 			catch (const ListenerMessage& msg)
 			{
-				mmon->sendToLog(QVariantList() 
-					<< "МОНИТОР МКО: сообщение от обработчика сообщений:"
+				mmon->sendToLog(QVariantList()\
+					<< QString("МОНИТОР МКО: сообщение от обработчика сообщений:")\
 					<< QString::fromLocal8Bit(msg.what()));
 			}
 			catch (const std::exception& other)
 			{
-				mmon->sendToLog(QVariantList() 
-					<< "МОНИТОР МКО: ошибка при обработке сообщений:"
+				mmon->sendToLog(QVariantList()\
+					<< QString("МОНИТОР МКО: ошибка при обработке сообщений:")\
 					<< QString::fromLocal8Bit(other.what()));
 			}
 		}
