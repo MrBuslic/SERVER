@@ -204,10 +204,11 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 			if(!find_zero && !pi8)
 				throw QString("Не найдено строк без информации ЦБК.");
 
-			if(!cbk_frame_inf.isEmpty() && !pi8)//если информация ЦБК не закончилась
+			if(!cbk_frame_inf.isEmpty())//если информация ЦБК не закончилась
 			{
 				cbk_inf_arr.push_back(cbk_frame_inf);
-				not_full = true;
+				if(!pi8)
+					not_full = true;
 			}
 		}
 		if(cur_mode == "ВТФ")
@@ -255,7 +256,7 @@ int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int
 	{
 		BYTE first = *arr_itr;
 		BYTE second = *(++arr_itr);
-		WORD cur_word = first  | (WORD(second) << 8);
+		WORD cur_word = second | (WORD(first) << 8);//first  | (WORD(second) << 8);
 
 		if(cur_word && m_id_arr.contains(cur_word))
 		{
@@ -266,16 +267,20 @@ int ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int
 			QMap<WORD, WORD>* M_data = frame_data->contains(m_ind) ? frame_data->value(m_ind) : new QMap<WORD, WORD>();
 
 			if((m_ind == M1) && (msg_num == 0))//текущее бортовое время из массива М1
-				tbv = *(arr_itr + 1);
+			{
+				BYTE bv_first = *(arr_itr + 1);
+				BYTE bv_second = *(arr_itr + 2);
+				tbv = bv_second | (WORD(bv_first) << 8);
+			}
 
 			int ind = ((m_ind == M2) || (m_ind == M3)) ? (M_data->end() - 1).key() : msg_num * 32;
 					
 			M_data->insert(ind, cur_word);
 			for(int j = 0; j < 62; ++j)//первые 2 байта индентификатор
 			{
-				BYTE data_first = *arr_itr;
+				BYTE data_first = *(++arr_itr);
 				BYTE data_second = *(++arr_itr);
-				M_data->insert(++ind, WORD(data_first  | (WORD(data_second) << 8)));
+				M_data->insert(++ind, WORD(data_second | (WORD(data_first) << 8)));
 			}
 			frame_data->insert(m_ind, M_data);
 		}
