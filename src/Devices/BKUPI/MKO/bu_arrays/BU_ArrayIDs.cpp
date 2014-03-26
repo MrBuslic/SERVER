@@ -1,108 +1,143 @@
 #include "BU_ArrayIDs.h"
 
 #include "BU_DataTypes.h"
+
+#include "ResManager.h"
+
 #include <boost/assign.hpp>
+
+#include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/xml_parser.hpp>
+#include <boost/foreach.hpp>
+
+using boost::property_tree::ptree;
 
 namespace BU_Data
 {
 
+#pragma region IdMap
+	const std::map<QString, BU_Data::DataArrayId> NameResolver::IdMap = boost::assign::map_list_of
+		("M1",  M1)
+		("M2",  M2)
+		("M3",  M3)
+		("M4",  M4)
+		("M5",  M5)
+		("M6",  M6)
+		("M7",  M7)
+		("M8",  M8)
+		("M9",  M9)
+		("M10", M10)
+		("M11", M11)
+		("M12", M12)
+		("M13", M13)
+		("M14", M14)
+		("M15", M15)
+		("M16", M16)
+		("M17", M17)
+		("M18", M18)
+		("M19", M19)
+		("M20", M20)
+		("M21", M21)
+		("M22", M22)
+		("M23", M23)
+		("M24", M24)
+		("M25", M25)
+		("M26", M26)
+		("M27", M27)
+		("M28", M28)
+		("UKP_VREMYA", UKP_VREMYA)
+		("UKP_NAVIG",  UKP_NAVIG)
+		("UKP_ORIENT", UKP_ORIENT)
+		("UKP_KORR",   UKP_KORR)
+		("UKP_MCI",    UKP_MCI)
+		("UKP_UPR_INF",UKP_UPR_INF)
+		("UKP_MIRPK",  UKP_MIRPK);
+#pragma endregion
 
-// TODO: FIXME: hedger: move to .xml
 #pragma region DescrMap
 ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::ARRAYS =
 	ArrayDescriptionsHolder::MakeArrays();
 
 ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 {
-	ArrayDescriptionsHolder::ArrayDescriptions tmp = boost::assign::map_list_of
-		(UKP_NAVIG,
-		boost::assign::map_list_of
-			(1, ArrayElementDescription(et_Float, 1, 1e-3f))
-			(2, ArrayElementDescription(et_Float, 3, 1e-3f))
-			(3, ArrayElementDescription(et_Float, 5, 1e-3f))
-			(4, ArrayElementDescription(et_Float, 7, 1e-6f))
-			(5, ArrayElementDescription(et_Float, 9, 1e-6f))
-			(6, ArrayElementDescription(et_Float, 11, 1e-6f))
-			(7, ArrayElementDescription(et_UTCTime, 13, 0.0f))
-			(8, ArrayElementDescription(et_ShortValue, 15, 0.0f))
-			)
-		(UKP_ORIENT,
-		boost::assign::map_list_of
-			(1, ArrayElementDescription(et_Float, 1, 1e-8f))
-			(2, ArrayElementDescription(et_Float, 3, 1e-8f))
-			(3, ArrayElementDescription(et_Float, 5, 1e-8f))
-			(4, ArrayElementDescription(et_Float, 7, 1e-8f))
-			(5, ArrayElementDescription(et_Float, 9, 1e-8f))
-			(6, ArrayElementDescription(et_Float, 11, 1e-8f))
-			(7, ArrayElementDescription(et_Float, 13, 1e-8f))
-			(8, ArrayElementDescription(et_Float, 15, 1e-8f))
-			(9, ArrayElementDescription(et_Float, 17, 1e-8f))
-			(10, ArrayElementDescription(et_Float, 19, 1e-8f))
-			(11, ArrayElementDescription(et_Float, 21, 1e-8f))
-			(12, ArrayElementDescription(et_Float, 23, 1e-8f))
-			(13, ArrayElementDescription(et_UTCTime, 25, 0.0f))
-			(14, ArrayElementDescription(et_ShortValue, 27, 0.0f))
-			(15, ArrayElementDescription(et_UTCTime, 28, 0.0f))
-			(16, ArrayElementDescription(et_ShortValue, 30, 0.0f))
-			)
-		(UKP_VREMYA,
-		boost::assign::map_list_of
-			(1, ArrayElementDescription(et_UTCTime, 1, 0.0f))
-			(2, ArrayElementDescription(et_ShortValue, 3, 0.0f))
-			);
-	// пустое описание массива означает, что массив не требует интерпретации 
-	// и анализируется как массив слов
-	tmp[UKP_KORR]		= MakeDummyArrayStructure(47);
-	tmp[UKP_UPR_INF]	= MakeDummyArrayStructure(3);
-	tmp[UKP_MCI]		= MakeDummyArrayStructure(32);
-	tmp[M5]				= MakeDummyArrayStructure(31);
-	tmp[M8]				= MakeDummyArrayStructure(252);
-	tmp[M7]				= MakeDummyArrayStructure(14);
-	tmp[M6]				= MakeDummyArrayStructure(640);
-	tmp[UKP_MIRPK]		= MakeDummyArrayStructure(27);
-	
+	ArrayDescriptionsHolder::ArrayDescriptions tmp;
+
+	auto rl = ResourceLoader();
+
+	const char* pDataRes = static_cast<const char*>\
+		(rl.GetResourcePtr(L"IDR_BU_ARRAYS", L"BU_ARRAYS"));
+	if (!pDataRes)
+		throw std::runtime_error("BU_ARRAYS are missing!");
+
+	int size = rl.GetResourceSize(L"IDR_BU_ARRAYS", L"BU_ARRAYS") / sizeof(char);
+
+	std::stringstream dataStream;
+	dataStream.write(pDataRes, size);
+
+	ptree T;
+	try
+	{
+		read_xml(dataStream, T);
+
+		auto root = T.get_child("document"); // 1st node
+
+		BOOST_FOREACH(const ptree::value_type& arrayNode, root)
+		{
+			if (arrayNode.first.compare("array"))
+				continue;
+
+			auto& arrayDescr = arrayNode.second;
+			std::string arrayName = arrayDescr.get_child("<xmlattr>.name").data();
+
+			if (auto opt = arrayDescr.get_child_optional("<xmlattr>.elements"))
+			{
+				int n_elements = opt.get().get_value<int>();
+				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= MakeDummyArrayStructure(n_elements);
+			}
+			else
+			{
+				ArrayStructure tmpStruct;
+
+				BOOST_FOREACH(const ptree::value_type& elementNode, arrayDescr)
+				{
+					if (elementNode.first.compare("element"))
+						continue;
+
+					auto& elemDescr = elementNode.second;
+					int elemId = elemDescr.get_child("<xmlattr>.id").get_value<int>();
+					int elemWord = elemDescr.get_child("<xmlattr>.startWord").get_value<int>();
+
+					std::string elemTypeStr = elemDescr.get_child("<xmlattr>.type").data();
+					float elemDev = 0.0f;
+
+					ArrayElementType elemType;
+					if (!elemTypeStr.compare("Float"))
+					{
+						elemType = et_Float;
+						elemDev = elemDescr.get_child("<xmlattr>.deviation").get_value<float>();
+					}
+					else if (!elemTypeStr.compare("UTCTime"))
+						elemType = et_UTCTime;
+					else if (!elemTypeStr.compare("ShortValue"))
+						elemType = et_ShortValue;
+					else
+						throw std::runtime_error("Unknown element type!");
+
+					tmpStruct[elemId] = ArrayElementDescription(elemType, elemWord, elemDev);
+				}
+
+				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= tmpStruct;
+			}
+		}
+	}
+	catch (const std::exception& )
+	{
+		throw; //rethow
+	}
+
 	return tmp;
 }
 
-#pragma endregion
-
-#pragma region IdMap
-const std::map<QString, BU_Data::DataArrayId> NameResolver::IdMap = boost::assign::map_list_of
-	("M1",  M1)
-	("M2",  M2)
-	("M3",  M3)
-	("M4",  M4)
-	("M5",  M5)
-	("M6",  M6)
-	("M7",  M7)
-	("M8",  M8)
-	("M9",  M9)
-	("M10", M10)
-	("M11", M11)
-	("M12", M12)
-	("M13", M13)
-	("M14", M14)
-	("M15", M15)
-	("M16", M16)
-	("M17", M17)
-	("M18", M18)
-	("M19", M19)
-	("M20", M20)
-	("M21", M21)
-	("M22", M22)
-	("M23", M23)
-	("M24", M24)
-	("M25", M25)
-	("M26", M26)
-	("M27", M27)
-	("M28", M28)
-	("UKP_VREMYA", UKP_VREMYA)
-	("UKP_NAVIG",  UKP_NAVIG)
-	("UKP_ORIENT", UKP_ORIENT)
-	("UKP_KORR",   UKP_KORR)
-	("UKP_MCI",    UKP_MCI)
-	("UKP_UPR_INF",UKP_UPR_INF)
-	("UKP_MIRPK",  UKP_MIRPK);
 #pragma endregion
 
 BU_Data::DataArrayId NameResolver::GetId(const QString& src)

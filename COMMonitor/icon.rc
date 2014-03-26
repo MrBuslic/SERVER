@@ -1,2 +1,3 @@
-IDI_ICON1               ICON    DISCARDABLE     "icon.ico"
-IDR_OKDATA              OKDATA                  "okdata.xml"
+IDI_ICON1			ICON		DISCARDABLE	"icon.ico"
+IDR_OKDATA			OKDATA					"okdata.xml"
+IDR_BU_ARRAYS		BU_ARRAYS				"../../appdata/xml/bu_arrays_def.xml"
