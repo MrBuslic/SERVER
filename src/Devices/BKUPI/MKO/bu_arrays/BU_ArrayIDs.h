@@ -46,13 +46,20 @@ namespace BU_Data
 		{
 			et_ShortValue,
 			et_Float,
-			et_UTCTime
+			et_UTCTime,
+			et_BitValue
 		};
 
 		typedef std::tuple<ArrayElementType, 
 			int /*№ начального слова (в нумерации с 0)*/, 
-			float /*допуск*/ > ArrayElementDescription;
-		typedef std::map<int /*номер эл-та массива (не слова!)*/, ArrayElementDescription> ArrayStructure;
+			QVariant 
+			/*для float - допуск, 
+			для битового значения - 
+				(# начального битa в нумерации с 0 ) | (# конечного бита << 8) */ > 
+				ArrayElementDescription;
+
+		typedef std::map<int /*номер эл-та массива (не слова!)*/, 
+			ArrayElementDescription> ArrayStructure;
 		typedef std::map<DataArrayId, ArrayStructure> ArrayDescriptions;
 
 		static ArrayStructure MakeDummyArrayStructure(int elemCount);

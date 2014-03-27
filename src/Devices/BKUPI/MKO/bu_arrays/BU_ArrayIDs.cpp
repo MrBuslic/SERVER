@@ -4,6 +4,8 @@
 
 #include "ResManager.h"
 
+#include <bitset>
+
 #include <boost/assign.hpp>
 
 #include <boost/property_tree/ptree.hpp>
@@ -92,7 +94,8 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 			if (auto opt = arrayDescr.get_child_optional("<xmlattr>.elements"))
 			{
 				int n_elements = opt.get().get_value<int>();
-				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= MakeDummyArrayStructure(n_elements);
+				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= \
+					MakeDummyArrayStructure(n_elements);
 			}
 			else
 			{
@@ -108,22 +111,33 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 					int elemWord = elemDescr.get_child("<xmlattr>.startWord").get_value<int>();
 
 					std::string elemTypeStr = elemDescr.get_child("<xmlattr>.type").data();
-					float elemDev = 0.0f;
+					QVariant elemParm;
 
 					ArrayElementType elemType;
 					if (!elemTypeStr.compare("Float"))
 					{
 						elemType = et_Float;
-						elemDev = elemDescr.get_child("<xmlattr>.deviation").get_value<float>();
+						elemParm = elemDescr.get_child("<xmlattr>.deviation").get_value<float>();
 					}
 					else if (!elemTypeStr.compare("UTCTime"))
 						elemType = et_UTCTime;
 					else if (!elemTypeStr.compare("ShortValue"))
 						elemType = et_ShortValue;
+					else if (!elemTypeStr.compare("BitValue"))
+					{
+						elemType = et_BitValue;
+
+						unsigned int startBit = elemDescr.get_child("<xmlattr>.startBit").get_value<unsigned int>();
+						unsigned int endBit = elemDescr.get_child("<xmlattr>.endBit").get_value<unsigned int>();
+						if ((startBit > 16) || (endBit > 16))
+							throw std::invalid_argument("Bit number > 16!");
+
+						elemParm = startBit | (endBit << 8);
+					}
 					else
 						throw std::runtime_error("Unknown element type!");
 
-					tmpStruct[elemId] = ArrayElementDescription(elemType, elemWord, elemDev);
+					tmpStruct[elemId] = ArrayElementDescription(elemType, elemWord, elemParm);
 				}
 
 				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= tmpStruct;
@@ -149,32 +163,77 @@ BU_Data::DataArrayId NameResolver::GetId(const QString& src)
 	return it->second;
 }
 
+static QString DumpShort(const QVariantList& vals, const int wordNum)
+{
+	if (wordNum > vals.length() - 1)
+		throw std::invalid_argument("Ошибка: короткий массив");
+
+	return QString("0x%1 ").arg(
+		vals.at(wordNum).toUInt(), 4, 16, QChar('0')
+		);
+}
+
+static QString DumpFloat(const QVariantList& vals, const int wordNum)
+{
+	if (wordNum > vals.length() - 2)
+		throw std::invalid_argument("Ошибка: короткий массив");
+
+	return QString("%1 ").arg(
+		BU_Data::BUFloat(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt()).value()
+		);
+}
+
+static QString DumpUTC(const QVariantList& vals, const int wordNum)
+{
+	if (wordNum > vals.length() - 2)
+		throw std::invalid_argument("Ошибка: короткий массив");
+
+	return QString("%1 ").arg(
+		BU_Data::BUDate(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt())\
+			.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
+		);
+}
+
+static int ExtractBitValue(const QVariantList& vals, const int wordNum, 
+	const unsigned int startEndBits)
+{
+	if (wordNum > vals.length() - 1)
+		throw std::invalid_argument("Ошибка: короткий массив");
+
+	std::bitset<16> valMask;
+	int bitOffsStart = startEndBits & 0xFF;
+	int bitOffsEnd = (startEndBits & 0xFF) >> 8;
+
+	for (int i = bitOffsStart; i <= bitOffsEnd; ++i)
+	{
+		valMask.set(i);
+	}
+
+	return ((vals.at(wordNum).toUInt() & static_cast<unsigned short>(valMask.to_ulong())) \
+		>> bitOffsStart);
+}
+
+static QString DumpBitValue(const QVariantList& vals, const int wordNum, 
+	const unsigned int startEndBits)
+{
+	return QString("%1 ").arg(ExtractBitValue(vals, wordNum, startEndBits));
+}
+
 QString ArrayDescriptionsHolder::DumpElement(const ArrayElementDescription& descr, 
 	const QVariantList& vals)
 {
-	//return DumpElement<std::get<0>(descr)>(std::get<1>(descr), vals, success);
 	int wordNum = std::get<1>(descr);
-	if (wordNum > vals.length() - 1)
-		throw std::invalid_argument("Ошибка: короткий массив");
 
 	switch(std::get<0>(descr))
 	{
 	case et_ShortValue:
-		return QString("0x%1 ").arg(
-			vals.at(wordNum).toUInt(), 4, 16, QChar('0')
-			);
-		break;
+		return DumpShort(vals, wordNum);
 	case et_Float:
-		return QString("%1 ").arg(
-			BU_Data::BUFloat(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt()).value()
-			);
-		break;
+		return DumpFloat(vals, wordNum);
 	case et_UTCTime:
-		return QString("%1 ").arg(
-			BU_Data::BUDate(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt())\
-				.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
-			);
-		break;
+		return DumpUTC(vals, wordNum);
+	case et_BitValue:
+		return DumpBitValue(vals, wordNum, std::get<2>(descr).toUInt());
 	default:
 		throw std::invalid_argument("Неизвестный тип параметра!");
 	}
@@ -224,7 +283,7 @@ bool ArrayDescriptionsHolder::CheckElement(const QString& refVal,
 		BU_Data::BUFloat buFlt(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt());
 		float actualVal = buFlt.value();
 
-		float errVal = std::get<2>(descr);
+		float errVal = std::get<2>(descr).toFloat();
 		if (fabs(actualVal - refFltVal) > errVal) 
 		{
 			message = QString("выход за пределы допуска: эталон = %1, допуск = %2, значение = %3")\
@@ -249,6 +308,28 @@ bool ArrayDescriptionsHolder::CheckElement(const QString& refVal,
 		{
 			message = QString("несовпадение элемента \"время\": эталон = %1, значение = %2")\
 				.arg(refDateVal.toString("yyyy.MM.dd hh:mm:ss")).arg(actualDate.toString("yyyy.MM.dd hh:mm:ss"));
+			return false;
+		}
+
+		return true;
+	}
+	else if (valueType == et_BitValue)
+	{
+		bool transformOk;
+		unsigned int refIntVal = refVal.toUInt(&transformOk, 16);
+		if (!transformOk)
+		{
+			message = QString("входные данные не являются 16-ричным значением");
+			return false;
+		}
+
+		unsigned int actualVal = ExtractBitValue(vals, 
+			wordNum, std::get<2>(descr).toUInt());
+
+		if (refIntVal != actualVal)
+		{
+			message =  QString("несравнение, эталон = %1, значение = %2")\
+				.arg(refIntVal).arg(actualVal);
 			return false;
 		}
 
@@ -315,7 +396,7 @@ BU_Data::ArrayDescriptionsHolder::ArrayStructure ArrayDescriptionsHolder::MakeDu
 {
 	ArrayStructure ret;
 	for (int i = 1; i <= elemCount; ++i)
-		ret[i] = ArrayElementDescription(et_ShortValue, i - 1, 0.0f); // 1 элементу соответствует 0 слово в буфере
+		ret[i] = ArrayElementDescription(et_ShortValue, i - 1, QVariant()); // 1 элементу соответствует 0 слово в буфере
 	return ret;
 }
 
