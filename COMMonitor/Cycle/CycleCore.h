@@ -14,6 +14,7 @@ namespace BUCycle
 		virtual void setupListener(BaseXChgListener* pListener, bool state) = 0;
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
 		virtual QVariantList getArray(const BU_Data::DataArrayId arrId) = 0;
+		virtual void addDebugMessages(const QVariantList& msgs) = 0;
 	};
 
 	class Stage : public QObject
@@ -43,7 +44,7 @@ namespace BUCycle
 
 	signals:
 		void StageComplete(int _id, bool result, QString extraInfo, QVariantList messages);
-	
+
 	public slots:
 		void onOperationCompleted(QString result);
 		void onInitialOpCompleted(QString result);
@@ -62,6 +63,7 @@ namespace BUCycle
 		//QList<QString> operationResults;
 		QVariantList operationResults;
 		Operations::iterator currentOp;
+		ILineAccessor* pExt;
 
 		void reportResult(bool successFlag);
 		QVariantList getCurrentOpDescr();

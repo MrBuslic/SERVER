@@ -25,6 +25,7 @@ namespace BUCycle
 			: QObject(parent), pExt(nullptr) {};
 		void SetExternalInterface(ILineAccessor* ptr) 
 			{ pExt  = ptr; }
+		void DebugMessages(const QVariantList& msgs);
 
 		virtual bool Setup() = 0;
 		virtual void ForceStop() = 0;

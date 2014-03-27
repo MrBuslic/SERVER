@@ -6,7 +6,8 @@
 namespace BUCycle
 {
 	Stage::Stage( QObject* pParent ) \
-		: QObject(pParent), currentState(ss_Invalid), noFailures(true)
+		: QObject(pParent), currentState(ss_Invalid), noFailures(true), 
+		pExt(nullptr)
 	{};
 
 	void Stage::Setup()
@@ -27,6 +28,9 @@ namespace BUCycle
 				.arg(static_cast<unsigned int>(waitTime));
 		}
 		
+		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Установка начальной операции: %2")\
+			.arg(id).arg(initialOp->Description()));
+
 		if (!initialOp->Setup() ||
 			!connect(initialOp, SIGNAL(Completed(QString)), 
 			this, SLOT(onInitialOpCompleted(QString))))
@@ -42,9 +46,11 @@ namespace BUCycle
 		assert(sender() == initialOp);
 		initialOp->disconnect();
 
+		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Начальная операция завершена: %2 (%3)")\
+			.arg(id).arg(initialOp->Description()).arg(result));
+
 		if (result.isEmpty())
 		{
-
 			operationResults.append(QString("Начальная операция: %1, %2 - успех")\
 				.arg(initialOp->Description()).arg(timeLimits));
 
@@ -62,7 +68,10 @@ namespace BUCycle
 					.arg(id));
 				return reportResult(false);
 			}
+
 			currentState = ss_WaitingOperaton;
+			pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Ожидание операции: %2")\
+				.arg(id).arg((*currentOp)->Description()));
 		}
 		else
 		{
@@ -84,6 +93,9 @@ namespace BUCycle
 		operationResults.append(QString("Операция %1 - %2")\
 			.arg((*currentOp)->Description()).arg(opRes));
 
+		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Операция завершена: %2 (%3)")\
+			.arg(id).arg((*currentOp)->Description()).arg(opRes));
+
 		if (++currentOp == operations.end())
 		{
 			return reportResult(noFailures);
@@ -99,6 +111,9 @@ namespace BUCycle
 			operationResults.append((*currentOp)->Description() + ": ошибка установки операции");
 			return reportResult(false);
 		}
+
+		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Ожидание операции: %2")\
+			.arg(id).arg((*currentOp)->Description()));
 	}
 
 	QVariantList Stage::getCurrentOpDescr()
@@ -122,6 +137,8 @@ namespace BUCycle
 
 	void Stage::SetExternalInterface( ILineAccessor* ptr )
 	{
+		pExt = ptr;
+
 		initialOp->SetExternalInterface(ptr);
 		for (auto it = operations.begin(); it != operations.end(); ++it)
 		{
@@ -181,6 +198,7 @@ namespace BUCycle
 	{
 		ptr->setParent(this);
 		stages.push_back(ptr);
+
 		if (!connect(ptr, SIGNAL(StageComplete(int, bool, QString, QVariantList)),
 			this, SLOT(onStageComplete(int, bool, QString, QVariantList))))
 				throw std::exception("Ошибка установки этапа циклограммы");

@@ -52,6 +52,11 @@ public:
 			static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
 	}
 
+	void addDebugMessages(const QVariantList& msgs) override
+	{
+		pParent->sendToLog(msgs);
+	}
+
 private:
 	Mko_Monitor* pParent;
 };
@@ -794,5 +799,10 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 			.toStdString() 
 			<< std::endl;
 	}
+}
+
+void Mko_Monitor::addDebugMessages(QVariantList msgs)
+{
+	sendToLog(msgs);
 }
 

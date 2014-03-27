@@ -10,6 +10,12 @@
 
 namespace BUCycle
 {
+	void BaseOperation::DebugMessages(const QVariantList& msgs)
+	{
+		if (pExt != nullptr)
+			pExt->addDebugMessages(msgs);
+	}
+
 	OkOperation::OkOperation( QObject* parent /*= nullptr*/ )\
 		: BaseOperation(parent)
 	{	}
@@ -432,6 +438,4 @@ namespace BUCycle
 
 		refValues.push_back(tmp);
 	}
-
-
 }

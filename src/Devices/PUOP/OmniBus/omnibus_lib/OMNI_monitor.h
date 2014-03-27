@@ -78,7 +78,12 @@ public:
 	BITFIELD errSystem:1;
 
 	/// Код команды в формате Ф4 (он же число СД)
-	int F4code;
+	union
+	{
+		int F4code;
+		int nWords;
+	};
+
 	/// Адрес
 	int addr;
 	/// Подадрес

@@ -230,7 +230,7 @@ public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);
-	
+	void addDebugMessages(QVariantList msgs);	
 };
 
 template <class StateStorage>
