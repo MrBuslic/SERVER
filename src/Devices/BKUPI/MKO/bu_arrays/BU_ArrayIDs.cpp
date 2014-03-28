@@ -179,7 +179,8 @@ static QString DumpFloat(const QVariantList& vals, const int wordNum)
 		throw std::invalid_argument("Ошибка: короткий массив");
 
 	return QString("%1 ").arg(
-		BU_Data::BUFloat(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt()).value()
+		static_cast<double>(BU_Data::BUFloat(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt()).value()),
+		0, 'e', 16
 		);
 }
 

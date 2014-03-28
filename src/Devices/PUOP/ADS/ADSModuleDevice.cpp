@@ -240,7 +240,10 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 
 	for (int i=pyro_ads_start_chan; i<( word_count* 8); i++)
 	{
-		if((i == 14) || (i ==15) || (i == 30) || (i == 31))
+		if((i == (pyro_ads_start_chan+14)) || 
+			(i ==(pyro_ads_start_chan+15)) ||
+			(i == (pyro_ads_start_chan+30)) ||
+			(i == (pyro_ads_start_chan+31)))
 			continue;
 
 		if (std::find(chans.begin(), chans.end(), i+1)!= chans.end())
@@ -299,7 +302,10 @@ bool ADSModuleDevice::check_shortcuts()
 	bool res = true;
 	for (int i=pyro_ads_start_chan; i< (word_count * 8); i++)
 	{
-		if((i == 14) || (i ==15) || (i == 30) || (i == 31))
+		if((i == (pyro_ads_start_chan+14)) ||
+			(i == (pyro_ads_start_chan+15)) ||
+			(i == (pyro_ads_start_chan+30)) ||
+			(i == (pyro_ads_start_chan+31)))
 			continue;
 		if (pyro_channels[i].pyro_impulses[BELOW].count() != 0)
 		{

@@ -616,7 +616,7 @@ public slots:
 	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 		const QString& arrName = "");
-	bool KONTROL_MASSIVA_ZNACH(const QVariantList& refValues, const QVariantList& data,
+	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
 		const BU_Data::DataArrayId arrId);
 
 	// Контроль массивов
