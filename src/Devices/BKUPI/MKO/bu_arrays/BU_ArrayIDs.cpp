@@ -203,7 +203,7 @@ static int ExtractBitValue(const QVariantList& vals, const int wordNum,
 
 	std::bitset<16> valMask;
 	int bitOffsStart = startEndBits & 0xFF;
-	int bitOffsEnd = (startEndBits & 0xFF) >> 8;
+	int bitOffsEnd = (startEndBits >> 8) & 0xFF;
 
 	for (int i = bitOffsStart; i <= bitOffsEnd; ++i)
 	{
