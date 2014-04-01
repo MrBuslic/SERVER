@@ -160,14 +160,6 @@ public:
 	*/
 	void read_seq();
 	/**
-	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
-	*	\param _msgs - число слов
-	*/
-	void set_msgs_in_row(int _msgs)
-	{
-		msgs_in_row = _msgs;
-	}
-	/**
 	*	\brief Запрос метки времени
 	*	\return Строка, содержащая метку времени
 	*/
@@ -181,8 +173,6 @@ private:
 	HCORE				 cur_core;
 	///Переменная для хранения формата времени
 	BOOL				 timetagIsBCD;
-	///Число слов данных в строке при формировании текстового сообщения
-	int msgs_in_row;
 	///Размер буфера сообщений
 	static const int BUF_SIZE = 102400; //2048;
 	/// Буфер чтения
@@ -214,10 +204,6 @@ public:
 	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
 	*	\param _msgs - число слов
 	*/
-	void set_msgs_in_row(int _msgs)
-	{
-		seq_handler->set_msgs_in_row(_msgs);
-	}
 	std::string timeStamp();
 private:
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox

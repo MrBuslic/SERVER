@@ -7,42 +7,61 @@
 
 namespace BUCycle
 {
+	// Методы, предоставляемые элементам циклограммы
 	class ILineAccessor
 	{
 	public:
 		virtual ~ILineAccessor() {};
+		// Устанавливает листенер в указанное состояние
 		virtual void setupListener(BaseXChgListener* pListener, bool state) = 0;
+		// Возвращает список значений ОКов в предыдущий такт СПО-БУ
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
+		// Возвращает значения элементов массива в предыдущий такт СПО-БУ
 		virtual QVariantList getArray(const BU_Data::DataArrayId arrId) = 0;
+		// Выводит отладочные сообщения в журнал клиента
 		virtual void addDebugMessages(const QVariantList& msgs) = 0;
 	};
 
+	// Описывает шаг циклограммы
 	class Stage : public QObject
 	{
 		Q_OBJECT
 	public:
 		Stage(QObject* pParent);
+		// Список входящих в шаг операций контроля
 		typedef QList<BaseOperation*> Operations;
 
+		// Номер шага
 		int id;
+		// Флаг успешности выполненных операций
 		bool noFailures;
+		// Описание шага
 		QString descr;
+		// Название команды, выдаваемой на шаге
 		QString kuName;
 
+		// Времена начала и окончания шага
 		double startTime, endTime, waitTime;
+		// Хранит текстовое описание временных границ шага
 		QString timeLimits;
 
+		// Начальная операция шага
 		BaseMkoOperation* initialOp;
+		// Список операций шага
 		Operations operations;
 
+		// Выставляет шаг на контроль
 		void Setup();
 		void ForceStop();
 
+		// Задаёт используемый операциями интерфейс доступа к монитору
 		void SetExternalInterface(ILineAccessor* ptr);
 		
+		// Возврщает накопленные сообщения от операций
 		QVariantList GetCurrentMessages();
 
-	signals:
+signals:
+		// Сигнализирует о завершении шага
 		void StageComplete(int _id, bool result, QString extraInfo, QVariantList messages);
 
 	public slots:
@@ -50,6 +69,7 @@ namespace BUCycle
 		void onInitialOpCompleted(QString result);
 	
 	private:
+		// Возможные состояния шага
 		enum State 
 		{
 			ss_Invalid = 0,
@@ -59,41 +79,56 @@ namespace BUCycle
 			ss_Completed
 		};
 		
+		// Состояние шага
 		State currentState;
-		//QList<QString> operationResults;
+		// Результаты завершившихся операций
 		QVariantList operationResults;
+		// Указывает на операцию, обрабатываемую в настоящее время
 		Operations::iterator currentOp;
 		ILineAccessor* pExt;
 
 		void reportResult(bool successFlag);
+		// Возвращает описание текущей операции
 		QVariantList getCurrentOpDescr();
 	};
 
+	// Интерфейс верхнего уровня циклограммы 
+	// Содержит список шагов
 	class Cyclogram : public QObject
 	{
 		Q_OBJECT
 	public:
 		void SetExternalInterface(ILineAccessor* ptr);
+		// Оставляет в циклограмме только перечисленные шаги
 		void FilterStages(const QVariantList& validIDs);
+		// Добавляет в список шагов новый
 		void RegisterStage(Stage* ptr);
 
+		// Устанавливает все шаги циклограммы на контрль
 		void Setup();
 		void ForceStop();
 
 		bool getSuccess();
+		// Возвращает накопленные сообщения от шагов циклограммы
 		QVariantList getMessages();
 	
 	public slots:
 		void onStageComplete(int id, bool result, QString extraInfo, QVariantList messages);
 
-	signals:
+signals:
+		// Выдаётся при завершении всех шагов циклограммы
 		void Completed(bool result, QVariantList messages);
+		// Выдаётся при завершении каждого шага циклограммы
 		void EmitStageMessages(QVariantList messages);
 
 	private:
+		// Флаг успешного прохождения всех шагов
 		bool successFlag;
+		// Хранит сообщения от всех шагов циклограммы
 		QVariantList allMessages;
+		// Список завершившихся шагов
 		QList<int> passedStageIDs;
+		// Список всех контролируемых шагов
 		QList<Stage*> stages;
 	};
 }

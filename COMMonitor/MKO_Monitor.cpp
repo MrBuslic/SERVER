@@ -98,8 +98,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
 
 	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-	omnibus->addMonitor(CHANNEL_1)->set_msgs_in_row(8);
-	omnibus->addMonitor(CHANNEL_2)->set_msgs_in_row(8);
+	omnibus->addMonitor(CHANNEL_1);
+	omnibus->addMonitor(CHANNEL_2);
 
 	QueryPerformanceFrequency(&referenceFreq);
 

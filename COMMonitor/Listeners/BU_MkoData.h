@@ -6,6 +6,7 @@
 
 #include <tuple>
 
+// Листенер, собирающий массивы, проходящие по шине МКО
 class BU_MkoData_Listener : public MonitorListenerInterface, public MonitorServicesConsumer
 {
 public:
@@ -28,8 +29,11 @@ public:
 private:
 	QString ProcessCollectedBlock();
 
+	// Хранит неоконченый фрагмент данных
 	QVariantList currentData;
+	// Тип массива, собираемого в настоящий момент
 	BU_Data::DataArrayId currentBlockType;
+	// Счётчик фрагментов массива
 	int currentBlockPartIdx;
 
 	BU_Data::MkoArraysHolder* pDataSrc;

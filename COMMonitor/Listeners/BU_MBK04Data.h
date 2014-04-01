@@ -14,6 +14,7 @@ public:
 	BU_MBK04Data_Listener(BU_Data::MBK04ArraysHolder* _ptr,
 		MonitorServicesInterface* _pService);
 
+	// инициализация форматов массивов из файла конфигурации
 	void loadConfig(const std::string& path);
 
 	void Commit(const OMNI_msg& mko_msg) override;
@@ -34,6 +35,7 @@ private:
 		FLAG_DATA_4 = 0x0080
 	};
 
+	// Обработка собранного фрагмента данных
 	void ProcessDataBlock();
 
 	MArrayReader m_arrayDataHolder;

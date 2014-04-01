@@ -106,9 +106,24 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 					if (elementNode.first.compare("element"))
 						continue;
 
+					QString name, descr, unit;
+
 					auto& elemDescr = elementNode.second;
 					int elemId = elemDescr.get_child("<xmlattr>.id").get_value<int>();
 					int elemWord = elemDescr.get_child("<xmlattr>.startWord").get_value<int>();
+
+					if (auto opt = elemDescr.get_child_optional("<xmlattr>.name"))
+					{
+						name = QString::fromUtf8(opt.get().data().c_str());
+					}
+					if (auto opt = elemDescr.get_child_optional("<xmlattr>.descr"))
+					{
+						descr = QString::fromUtf8(opt.get().data().c_str());
+					}
+					if (auto opt = elemDescr.get_child_optional("<xmlattr>.unit"))
+					{
+						unit = QString::fromUtf8(opt.get().data().c_str());
+					}
 
 					std::string elemTypeStr = elemDescr.get_child("<xmlattr>.type").data();
 					QVariant elemParm;
@@ -137,7 +152,8 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 					else
 						throw std::runtime_error("Unknown element type!");
 
-					tmpStruct[elemId] = ArrayElementDescription(elemType, elemWord, elemParm);
+					tmpStruct[elemId] = ArrayElementDescription(elemType, elemWord, elemParm,
+						name, unit, descr);
 				}
 
 				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= tmpStruct;
@@ -225,16 +241,26 @@ QString ArrayDescriptionsHolder::DumpElement(const ArrayElementDescription& desc
 {
 	int wordNum = std::get<1>(descr);
 
+	QString detailedDescr;
+
+	QString name = std::get<3>(descr);
+	QString valDescr = std::get<4>(descr);
+	QString unit = std::get<5>(descr);
+	if (!name.isEmpty() || !valDescr.isEmpty() || !unit.isEmpty())
+	{
+		detailedDescr = QString(" (%1, %2, %3)").arg(name).arg(valDescr).arg(unit);
+	}
+	
 	switch(std::get<0>(descr))
 	{
 	case et_ShortValue:
-		return DumpShort(vals, wordNum);
+		return DumpShort(vals, wordNum) + detailedDescr;
 	case et_Float:
-		return DumpFloat(vals, wordNum);
+		return DumpFloat(vals, wordNum) + detailedDescr;
 	case et_UTCTime:
-		return DumpUTC(vals, wordNum);
+		return DumpUTC(vals, wordNum) + detailedDescr;
 	case et_BitValue:
-		return DumpBitValue(vals, wordNum, std::get<2>(descr).toUInt());
+		return DumpBitValue(vals, wordNum, std::get<2>(descr).toUInt()) + detailedDescr;
 	default:
 		throw std::invalid_argument("Неизвестный тип параметра!");
 	}
@@ -397,7 +423,8 @@ BU_Data::ArrayDescriptionsHolder::ArrayStructure ArrayDescriptionsHolder::MakeDu
 {
 	ArrayStructure ret;
 	for (int i = 1; i <= elemCount; ++i)
-		ret[i] = ArrayElementDescription(et_ShortValue, i - 1, QVariant()); // 1 элементу соответствует 0 слово в буфере
+		ret[i] = ArrayElementDescription(et_ShortValue, i - 1, 
+			QVariant(), QString(), QString(), QString()); // 1 элементу соответствует 0 слово в буфере
 	return ret;
 }
 

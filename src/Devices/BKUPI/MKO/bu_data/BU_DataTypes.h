@@ -6,6 +6,7 @@
 namespace BU_Data
 {
 
+// Используется для преобразования слов данных в float и обратно
 union BUFloat
 {
 	BUFloat()
@@ -27,6 +28,7 @@ union BUFloat
 		return _value;
 	}
 
+	// Задаёт значение по данным двух составляющих его слов
 	void SetRaw(const unsigned short word0, const unsigned short word1)
 	{
 		RAW.hi = word0;
@@ -58,6 +60,9 @@ private:
 | hour  |   minute  |   second  |
 |    year   | month |   day   |H|
 */
+
+// Используется для преобразования метки времени QDateTime
+// в слова данных и обратно
 union BUDate
 {
 	BUDate()

@@ -55,7 +55,7 @@ void OMNI_Monitor::read_monitor(SEQ_Handler::MSGLIST& msg_list)
 }
 
 
-SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface) : msgs_in_row(4)
+SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 {
 	//Trace T("SEQ_Handler::SEQ_Handler");
 

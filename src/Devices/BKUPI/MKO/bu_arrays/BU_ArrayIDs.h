@@ -8,6 +8,9 @@
 
 namespace BU_Data
 {
+
+	// Идентификаторы собираемых массивов.
+	// При передаче между процессами кастуются через int
 	enum DataArrayId
 	{
 		DATA_DUMMY,
@@ -31,7 +34,8 @@ namespace BU_Data
 		DATA_MAX
 	};
 
-	
+	// Содержит описание внутренних форматов массивов, 
+	// а также методы для их вывода и сравнения с эталоном по хранимому формату.
 	class ArrayDescriptionsHolder
 	{
 	public:
@@ -42,6 +46,7 @@ namespace BU_Data
 			const QVariantList& refVals, QString& messages);
 
 	private:
+		// Поддерживаемые типы элементов массивов
 		enum ArrayElementType
 		{
 			et_ShortValue,
@@ -50,30 +55,44 @@ namespace BU_Data
 			et_BitValue
 		};
 
-		typedef std::tuple<ArrayElementType, 
-			int /*№ начального слова (в нумерации с 0)*/, 
-			QVariant 
-			/*для float - допуск, 
-			для битового значения - 
-				(# начального битa в нумерации с 0 ) | (# конечного бита << 8) */ > 
-				ArrayElementDescription;
+		// Описатель элемента массива
+		typedef std::tuple<
+				/*0*/ ArrayElementType, 
+				/*1*/ int /*№ начального слова (в нумерации с 0)*/, 
+				/*2*/ QVariant 
+					/*для float - допуск, 
+					для битового значения - 
+					(# начального битa в нумерации с 0 ) | (# конечного бита << 8) */,
+				/*3*/ QString /*название элемента*/,
+				/*4*/ QString /*единица измерения*/,
+				/*5*/ QString /*описание элемента*/> 
+					ArrayElementDescription;
 
+		// Мап "номер элемента->описание"
 		typedef std::map<int /*номер эл-та массива (не слова!)*/, 
 			ArrayElementDescription> ArrayStructure;
+
+		// Мап "ИД массива -> структура"
 		typedef std::map<DataArrayId, ArrayStructure> ArrayDescriptions;
 
+		// Заглушка под формат массива из elemCount значений типа short
 		static ArrayStructure MakeDummyArrayStructure(int elemCount);
 
 		// can throw
+		// Выводит отформатированный элемент массива vals, описываемый descr
 		static QString DumpElement(const ArrayElementDescription& descr, const QVariantList& vals);
+
+		// can throw
+		// Проверяет на соответствие эталону refVal элемента массива vals, описываемого descr
+		// При несовпадении возвращает false и заполняет message описанием причины несоответствия
 		static bool CheckElement(const QString& refVal, const ArrayElementDescription& descr, 
 			const QVariantList& vals, QString& message);
-
 
 		static ArrayDescriptions ARRAYS;
 		static ArrayDescriptions MakeArrays();
 	};
 
+	// Преобразует строчное имя массива в его идентификатор
 	class NameResolver
 	{
 	public:

@@ -138,12 +138,13 @@ public:
 private:
 	std::unique_ptr<MonCyclogramService> pHelper;
 	std::unique_ptr<MonListenerService> pListenerHelper;
+	// Выполняемая в настоящий момент циклограмма
 	BUCycle::Cyclogram* pRunningCyclogram;
+	// Признак успешного завершения последней циклограммы
 	bool latestCyclogramResults;
+	// Сообщения от последнего запуска циклограммы
 	QVariantList latestCyclogramMessages;
 
-	///Число слов данных в одной строке при формировании сообщения серверу
-	static const int msgs_in_row = 4;
 	static int clients;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;

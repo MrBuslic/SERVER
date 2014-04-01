@@ -15,6 +15,7 @@ namespace BUCycle
 {
 	class ILineAccessor;
 	
+	// Базовый класс для всех операций в шаге циклограммы
 	class BaseOperation : public QObject
 	{
 		Q_OBJECT
@@ -25,16 +26,23 @@ namespace BUCycle
 			: QObject(parent), pExt(nullptr) {};
 		void SetExternalInterface(ILineAccessor* ptr) 
 			{ pExt  = ptr; }
+		// Выдача отладочных сообщений в журнал клиента
 		void DebugMessages(const QVariantList& msgs);
 
+		// Установка шага на контроль
 		virtual bool Setup() = 0;
+		// Принудительное завершение шага
 		virtual void ForceStop() = 0;
+		// Описание шага
 		virtual QString Description() = 0;
 
-	signals:
+signals:
+		// Выдаётся при завершении шага.
+		// Если ошибок не было, сообщение пустое; иначе содержит описание ошибки
 		void Completed(QString message = "");
 	};
 
+	// Операция ожидания в течение заданного количества секунд
 	class WaitOperation : public BaseOperation
 	{
 		Q_OBJECT
@@ -44,12 +52,17 @@ namespace BUCycle
 		void ForceStop() override;
 		QString Description() override;
 
+		// Время ожидания, секунды
 		int delay;
 
 	private slots:
 		void onWaitCompleted();
 	};
 
+	// Операция контроля значений ОК. 
+	// При установке ждёт OK_DELAY секунд, после чего запрашивает и сравнивает
+	// значения сигналов ОК из **предыдущего** дискрета БВ
+	// Считается успешной, если все значения совпали
 	class OkOperation : public BaseOperation
 	{
 		Q_OBJECT
@@ -63,28 +76,35 @@ namespace BUCycle
 		QList<OkValues> values;
 	
 	private slots:
-			void onTimer();
+		void onTimer();
 
 	private:
-		static const int OK_DELAY = 4;		
+		// Время ожидания перед запросом значений ОКов
+		static const int OK_DELAY = 5;
+		// Фильтрует и отбрасывает несуществующие номера ОКов
 		QString VerifyOKNumbers();
 	};
 
+	// Базовый класс для операций, связанных с обменами МКО
 	class BaseMkoOperation : public BaseOperation
 	{
 		Q_OBJECT
 	public:
 		explicit BaseMkoOperation(QObject* parent = nullptr);
 
+		// Задаёт время ожидания операции, в секундах
 		void SetTimeout(double tout);
 		void SetStartTime(double stime);
 		void SetEndTime(double etime);
 
 	protected:
+		// Предельное время ожидания операции, по умолчанию
 		static const int OP_TIMEOUT = 4;
 		double startTime, endTime, timeout;
 	};
 
+	// Описывает несколько операций контроля обменов МКО, выполняемых совместно
+	// Считается успешной, если будут обнаружены все контролируемые обмены
 	class MkoOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
@@ -96,18 +116,25 @@ namespace BUCycle
 		void ForceStop() override;
 		QString Description() override;
 
+		// Список контролируемых обменов
 		QList<MkoBaseXchg*> operations;
 
 	protected slots:
+		// Принимает результат завершения операции контроля
 		void onExchangeResult(BaseXChgListener* pXChgListener);
 
 	protected:
+		// Создаёт листенер для операции контроля
 		BaseXChgListener* SetupOperation(MkoBaseXchg* op);
 
+		// Список созданных листенеров
 		QList<BaseXChgListener*> pListeners;
+		// Счётчик завершившихся операций контроля
 		int nCompletedListeners;
 	};
 
+	// Описывает запрещённый обмен по МКО
+	// Считается успешной, если не обнаружит ни одного подходящего обмена
 	class ForbiddenMkoOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
@@ -119,6 +146,7 @@ namespace BUCycle
 		void ForceStop() override;
 		QString Description() override;
 
+		// Описание запрещённого обмена
 		MkoForbiddenXchg* opDescr;
 
 	protected slots:
@@ -128,6 +156,8 @@ namespace BUCycle
 		DataXChgListener* pListener;
 	};
 
+	// Операция ожидания заданного значения БВ
+	// Завершается успешно, если сообщения по МКО в заданный или больший момент БВ
 	class OnboardTimeWaitOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
@@ -145,6 +175,10 @@ namespace BUCycle
 		DummyXChgListener* pListener;
 	};
 
+	// Операция сравнения массивов МКО
+	// При установке ожидает DATA_DELAY секунд, после чего запрашивает и сравнивает
+	// данные указанного массива из **предыдущего** дискрета БВ
+	// Считается успешной, если все значения совпали	class DataArrayVerification : public BaseOperation
 	class DataArrayVerification : public BaseOperation
 	{
 		Q_OBJECT
@@ -155,7 +189,9 @@ namespace BUCycle
 		void ForceStop() override;
 		QString Description() override;
 
+		// Задаёт имя контролируемого массива
 		void SetArrayType(QString sType1);
+		// Добавляет значение в список эталонных
 		void AddOption(int elemId, QString refValue);
 
 	private slots:
@@ -163,8 +199,11 @@ namespace BUCycle
 
 	private:
 		static const int DATA_DELAY = 5;
+		// Список эталонных значений
 		QVariantList refValues;
+		// Идентификатор контролируемого массива
 		BU_Data::DataArrayId arrId;
+		// Имя массива
 		QString mName;
 	};
 }

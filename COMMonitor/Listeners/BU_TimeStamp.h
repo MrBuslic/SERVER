@@ -4,6 +4,7 @@
 #include "BaseListener.h"
 #include <QDateTime>
 
+// Листенер, отвечающий за приём метки времени СПО БУ, отправляемой в 2/30
 class BU_TimeStamp_Listener : public MonitorListenerInterface, public MonitorServicesConsumer
 {
 	static const int BU_TIMESTAMP_ADDR = 2;
@@ -13,7 +14,6 @@ class BU_TimeStamp_Listener : public MonitorListenerInterface, public MonitorSer
 public:
 	BU_TimeStamp_Listener(MonitorServicesInterface* _pService)
 		: MonitorServicesConsumer(_pService) {};
-	static QDateTime WordsToUTC(unsigned short lo/*HMS*/, unsigned short hi /*YMD+Hl*/);
 	void Commit(const OMNI_msg& mko_msg) override;
 };
 
