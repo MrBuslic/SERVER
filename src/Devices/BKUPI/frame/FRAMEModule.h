@@ -153,7 +153,7 @@ private:
 */
 class FRAMEModule : public Dereferencer<FRAMEModuleDevice>
 {
-private:
+protected:
 	///Конструктор класса FRAMEModule
 	FRAMEModule();
 	/**
@@ -165,6 +165,7 @@ private:
 	 *  \param msg - исходное сообщение
 	 *  \param err_code - код ошибки
 	 */
+private:
 	void format_message(const char* msg, int err_code);
 	friend struct Loki::CreateUsingNew<FRAMEModule>;
 	BYTE_ARRAY frame;
@@ -187,7 +188,7 @@ public:
 	bool selfTest(const QString& device);
 	void start_imit();
 	void stop_imit();
-	bool is_running();
+	TESTABLE bool is_running();
 	///Обновление списка устройств
 	void RenewDevices(){}
 	/**
@@ -211,7 +212,7 @@ public:
 	void set_schbk(int SCHBK);
 	void clear_schbk();
 	void set_schbi(QVariantList SCHBI);
-	void set_kvit(int _kvit, int line_num = 2);
+	TESTABLE void set_kvit(int _kvit, int line_num = 2);
 	void clear_kvit(int line_num = 2);
 	void set_inf(BYTE_ARRAY inf_cbk, int _len);
 	void set_sp(BYTE_ARRAY sp, int _len);
@@ -225,4 +226,3 @@ public:
   boost::shared_ptr<FrameThread> frame_thread;
 };
 SINGLETON_DEF(FRAMEModule);
-
