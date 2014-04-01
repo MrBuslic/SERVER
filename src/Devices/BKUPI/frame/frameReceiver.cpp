@@ -396,6 +396,7 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	future_fi = prom_fi.get_future();
 	//checkPath(frames_path);
 	checkPath(frames_path);
+	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
 //	connect(&pfi, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocol(QString)));
 }
 
@@ -522,7 +523,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
 	receive_inf.remove(0, msgHeaderLen);
 	///потом удалить ибо отладочное
-	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
+	
 	QFile frame_file(QString("%1/BEFORE_CLEAN/shit_frame%2.bin").arg(frames_path).arg(frame_num));
 	if(!frame_file.open(QIODevice::WriteOnly))
 		return false;
@@ -532,7 +533,18 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	////////////////////////////////////////////////////////////////////
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	checkHatAndRemove(receive_inf);
-	checkFrameAndRemoveSpecInf(receive_inf);
+	checkFrameAndRemoveSpecInfAndPSP(receive_inf);
+	/*checkFrameAndRemoveSpecInf(receive_inf);
+	//for ShamSham///////////////////////////////////////////
+	QFile frame_file3(QString("%1/BEFORE_CLEAN/with_psp_frame%2.bin").arg(frames_path).arg(frame_num));
+	if(!frame_file3.open(QIODevice::WriteOnly))
+		return false;
+
+	frame_file3.write(receive_inf, receive_inf.count());
+	frame_file3.close();
+
+	removePSP(receive_inf);*/
+	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	res_str += pfi.fetchCBKInf(receive_inf);
 	FrameInf fi;
@@ -618,7 +630,50 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 	}
 }
 
+void FrameTcpReceiver::removePSP(QByteArray& frame_data)
+{
+	const int spec_inf = 8;
+	int cur_err_count = 0;
+	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+	{		
+		receive_inf.remove(cur_ind, psp_size);
+		int end = cur_ind +  bytes_in_str;
+		if((cur_ind + bytes_in_str) >= count)
+			end = count;
+	}
+}
+
 void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
+{
+	const int spec_inf = 8;
+	int cur_err_count = 0;
+	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+	{		
+		int end = cur_ind +  bytes_in_str + psp_size;
+		if(end >= count)
+			end = count;
+
+		///Проверка строки на наличие сбоев
+		BYTE first = receive_inf[end];
+		BYTE second = receive_inf[end + 1];
+		receive_inf.remove(end, spec_inf);
+
+		WORD control_word = (second << 8) | first;
+		int max_err_in_frame = 5;
+		if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
+		{
+			int inf_in_str = control_word & 0x7fff;
+			if(cur_err_count < max_err_in_frame)
+				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));
+			if(cur_err_count == max_err_in_frame)
+				emit toProtocol("Количество ошибок превысило допустимое");
+
+			++cur_err_count;
+		}
+	}
+}
+
+void FrameTcpReceiver::checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data)
 {
 	const int spec_inf = 8;
 	int cur_err_count = 0;

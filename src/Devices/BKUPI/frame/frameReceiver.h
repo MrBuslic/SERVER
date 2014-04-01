@@ -266,6 +266,8 @@ private:
 	bool checkHatAndRemove(QByteArray& receive_inf);
 	bool checkErrCode(int code);
 	void checkFrameAndRemoveSpecInf(QByteArray& frame_data);
+	void checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data);
+	void removePSP(QByteArray& frame_data);
 	void readData(QTcpSocket* tcp_socket);
 	void checkPath(QString path);
 public slots:

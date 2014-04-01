@@ -98,7 +98,7 @@ public:
 		return bits_map;
 	}
 	template <typename T>
-	QString compare(T& left, T& right) const
+	QString compare(const T& left, const T& right) const
 	{
 		if((left == right))
 			return "";
@@ -138,9 +138,9 @@ public:
 		if(!ret_str.isEmpty())
 		{
 			if(flags & DOUBLE_WORD)
-				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(left, 8, 16, QChar('0')).arg(right, 8, 16, QChar('0')) + ret_str;
+				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(DWORD(left), 8, 16, QChar('0')).arg(DWORD(right), 8, 16, QChar('0')) + ret_str;
 			else
-				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(left, 4, 16, QChar('0')).arg(right, 4, 16, QChar('0')) + ret_str;
+				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(WORD(left), 4, 16, QChar('0')).arg(WORD(right), 4, 16, QChar('0')) + ret_str;
 		}
 		return ret_str;
 	}

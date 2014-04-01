@@ -97,7 +97,7 @@ public:
 	QString fetchAnotherData(const QByteArray& receive_inf,	FrameInf& fi, bool imit_inf);
 	const QList<FrameInf>& getReceiveData();
 	QString fetchCBKInf(const QByteArray& receive_inf);
-	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);
+	void sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data, int block_count, QString& err_str);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
 	const CBK_DATA_M& getSortCBKData() const;
 	int getFramesCount()
@@ -108,7 +108,7 @@ private:
 	bool not_full;
 	int prev_bv;
 	QString setMode(const QString& mode);
-	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map);
+	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map, QString& err_str);
 	QList<FrameInf> frames_inf;
 	CBK_DATA_M sort_cbk_array_data;
 	QList<int> par_rez;

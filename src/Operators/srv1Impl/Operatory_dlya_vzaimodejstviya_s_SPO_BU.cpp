@@ -406,7 +406,8 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 	if (data_res == 0)
 	{
 		toProtocol("Ожидаемое чтение не было зафиксировано");
-		res = LOGIC_ERROR;
+		omni_bu.clear_awaited_ks(read_ks);
+		return LOGIC_ERROR;
 	}
 	(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
 	tmp_list.pop_back();

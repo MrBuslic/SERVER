@@ -225,6 +225,7 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
+	int res = SUCCESS;
 	Mchi_Descriptor mchi_desc;
 	if(!mchi_desc.readXML())
 		throw std::logic_error(("Ошибка чтения файла описателя массивов МЧИ: " + mchi_desc.getErrStr()).toLocal8Bit().data());
@@ -246,28 +247,25 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
-	if(cur_mode == "ПИ15")
-	{
-		const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
-		ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 			
-		int int_bv = decode_bv(BV);
-		if(cbk_data.isEmpty())
-			throw std::logic_error("Отсутствуют данные массива ВЧ");
+	int int_bv = decode_bv(BV);
+	if(cbk_data.isEmpty())
+		throw std::logic_error("Отсутствуют данные массива ВЧ");
 
-		if(!cbk_data.contains(int_bv))
-			throw std::logic_error("Отсутствуют данные для заданного БВ");
+	if(!cbk_data.contains(int_bv))
+		throw std::logic_error("Отсутствуют данные для заданного БВ");
 
-		auto bv_cbk_data = cbk_data[int_bv];
+	auto bv_cbk_data = cbk_data[int_bv];
 
-		if(!bv_cbk_data->contains(ProcessFrameInf::M23))
-			throw std::logic_error("Отсутствует информация МЧИ кадре");
+	if(!bv_cbk_data->contains(ProcessFrameInf::M23))
+		throw std::logic_error("Отсутствует информация МЧИ кадре");
 
-		QMap<WORD, WORD>* mchi_inf = bv_cbk_data->value(ProcessFrameInf::M23);
+	QMap<WORD, WORD>* mchi_inf = bv_cbk_data->value(ProcessFrameInf::M23);
 		
-		std::copy(mchi_inf->begin(), mchi_inf->end(), std::back_inserter(word_list));
+	std::copy(mchi_inf->begin(), mchi_inf->end(), std::back_inserter(word_list));
 
-	}
 	foreach(QVariant nom_znach, NOM_PAR1_ZNACH1)
 	{
 		QVariantList et_val = nom_znach.toList();
@@ -275,28 +273,33 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 			throw std::logic_error("Неправильный формат входных дынных: массив эталона не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]");
 
 		WORD num = et_val[0].toUInt();
-		
+		if(mchi_inf_map.find(num) == mchi_inf_map.end())
+		{
+			toProtocol(QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size()));
+			res = ARGUMENT_ERROR;
+			continue;
+		}
 		MchiParInf mpi = mchi_inf_map[num];
 
-		if(mpi.msg_num  < 1 || mpi.msg_num  > 32)
-			throw std::logic_error(QString("Неправильный номер параметра %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1).toStdString());
-	
-		int start_ind = mpi.msg_num * 32;
-		if(cur_mode != "ПИ15")
+		if(mpi.msg_num  < 0 || mpi.msg_num  > 15)
 		{
-			
-			if(word_list.count() < start_ind)
-			{
-				word_list.reserve(start_ind + 32 + 1);
-				QVariantList tmp_msg_data;
-				CHT_M_impl("М23", mpi.msg_num, tmp_msg_data);
-				int cur_ind = start_ind;
-				std::copy(tmp_msg_data.begin(), tmp_msg_data.end(), word_list.begin() + start_ind);
-			}
+			toProtocol(QString("Неправильный номер сообщения %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1));
+			res = OTHER_ERROR;
+			continue;
 		}
-	
+		int start_ind = mpi.msg_num * 32;
+		if(word_list.count() < start_ind)
+		{
+			toProtocol(QString("Количества принятых данных для параметра %1 недостаточно. Проверка невозможна").arg(num).arg(mchi_inf_map.size()));
+			res = OTHER_ERROR;
+			continue;
+		}
 		if((mpi.st_word == -1) || (mpi.end_word == -1))
-			err_str += QString("Не заданы номер слов в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name));
+		{
+			toProtocol(QString("Не заданы номер слова в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name)));
+			res = OTHER_ERROR;
+			continue;
+		}
 
 		if((mpi.st_bit == -1) || (mpi.end_bit == -1))
 		{
@@ -314,8 +317,12 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 		}
 		else
 		{
-			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.st_bit < 0) || (mpi.end_word < 32))
-				err_str += QString("Не правильно заданы номера бит в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name));
+			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) || (mpi.st_word < 0))
+			{
+				toProtocol(QString("Не правильно заданы номера бит в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name)));
+				res = OTHER_ERROR;
+				continue;
+			}
 			else
 			{
 				WORD val = WORD(word_list[mpi.st_word + start_ind].toUInt());
@@ -325,13 +332,21 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 			}
 		}
 	}
-	return err_str.isEmpty() ? SUCCESS : LOGIC_ERROR;
+	if(!err_str.isEmpty())
+	{
+		toProtocol(err_str);
+		return LOGIC_ERROR;
+	}
+	
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
-	if(!QRegExp("^М\\d$").exactMatch(IMYA_MASSIVA))
+	QRegExp rx("^М(\\d{1,2})$");
+	int tmp_ind = rx.indexIn(IMYA_MASSIVA);
+	if(tmp_ind == -1)
 		throw std::logic_error("Неверное имя массива");
 
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
@@ -344,11 +359,16 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	{
 		QVariantList val = nom_znach.toList();
 		if(val.count() < 2)
-			throw std::logic_error("Неправильный формат входных дынных: массив эталона не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]");
-
-		WORD nom = val[0].toUInt();
-		WORD znach = val[1].toUInt();
-		et_map.insert(nom, znach);
+			toProtocol(QString("Значение пропущено. Неправильный формат входных данных: не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]"));
+		else
+		{
+			WORD nom = val[0].toUInt() - 1;
+			WORD znach = val[1].toUInt();
+			if(nom < 0)
+				toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(znach).arg(nom));
+			else
+				et_map.insert(nom, znach);
+		}
 	}
 	
 	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
@@ -364,14 +384,14 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 
 	auto bv_cbk_data = cbk_data.value(int_bv);
 	
-	int m_ind = IMYA_MASSIVA.right(1).toInt() - 1;
+	int m_ind = rx.cap(1).toInt() - 1;
 
 	QString compare_res = "";
 	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
 		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind);
 	else 
-		return LOGIC_ERROR;
-
+		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1).toStdString());
+	
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -381,10 +401,12 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	return res;
 }
 
-int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
-	if(!QRegExp("^M\\d$").exactMatch(IMYA_MASSIVA))
+	QRegExp rx("^М(\\d{1,2})$");
+	int tmp_ind = rx.indexIn(IMYA_MASSIVA);
+	if(tmp_ind == -1)
 		throw std::logic_error("Неверное имя массива");
 
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
@@ -408,10 +430,10 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 
-	int arrID = IMYA_MASSIVA.remove(0, 1).toInt();	 // отрезаем букву М
+	int arrID = rx.cap(1).toInt() - 1;
 
 	QVariantList arrData;
-	mon->getMArray_MBK04(arrData, arrID, int_bv);
+	mon->getMArray_MBK04(arrData, arrID + 1, int_bv);
 
 	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
 
@@ -425,7 +447,12 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	}
 
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
-	QString compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);
+	QString compare_res = "";
+	if(bv_cbk_data && bv_cbk_data->contains(arrID))
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);
+	else 
+		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(arrID + 1).toStdString());
+
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -437,9 +464,17 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 		foreach(QVariant nom_znach, NOM1_ZNACH1)
 		{
 			QVariantList val = nom_znach.toList();
-			WORD nom = val[0].toUInt();
-			WORD znach = val[1].toUInt();
-			et_map.insert(nom, znach);
+			if(val.count() < 2)
+				toProtocol(QString("Значение пропущено. Неправильный формат входных данных: не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]"));
+			else
+			{
+				WORD nom = val[0].toUInt() - 1;
+				WORD znach = val[1].toUInt();
+				if(nom < 0)
+					toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(znach).arg(nom));
+				else
+					et_map.insert(nom, znach);
+			}
 		}
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
