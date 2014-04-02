@@ -533,8 +533,8 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	////////////////////////////////////////////////////////////////////
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	checkHatAndRemove(receive_inf);
-	checkFrameAndRemoveSpecInfAndPSP(receive_inf);
-	/*checkFrameAndRemoveSpecInf(receive_inf);
+	//checkFrameAndRemoveSpecInfAndPSP(receive_inf);
+	checkFrameAndRemoveSpecInf(receive_inf);
 	//for ShamSham///////////////////////////////////////////
 	QFile frame_file3(QString("%1/BEFORE_CLEAN/with_psp_frame%2.bin").arg(frames_path).arg(frame_num));
 	if(!frame_file3.open(QIODevice::WriteOnly))
@@ -543,7 +543,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	frame_file3.write(receive_inf, receive_inf.count());
 	frame_file3.close();
 
-	removePSP(receive_inf);*/
+	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	res_str += pfi.fetchCBKInf(receive_inf);
@@ -647,7 +647,7 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 {
 	const int spec_inf = 8;
 	int cur_err_count = 0;
-	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += (bytes_in_str +psp_size), ++str_num)
 	{		
 		int end = cur_ind +  bytes_in_str + psp_size;
 		if(end >= count)
