@@ -306,9 +306,10 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 			quint64 val = 0;
 			bool two_msg = (mpi.st_word > mpi.end_word);
 			int tmp_end_word = two_msg ? 32 + mpi.end_word : mpi.end_word;
-			for(int i = mpi.st_word, j = 1; i <= mpi.end_word; ++i, ++j)
+			for(int i = mpi.st_word, j = 0; i <= mpi.end_word; ++i, ++j)
 			{
-				val = quint64(WORD(word_list[i +start_ind].toInt()) << (16 * j)) | val;
+				quint64 tmp = WORD(word_list[i +start_ind].toInt());
+				val = val | tmp << (16 * j);
 				if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
 					++i;
 			}
