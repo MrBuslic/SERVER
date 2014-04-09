@@ -484,15 +484,14 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 	}
 	else
 	{
-		if(need_receive_frames)
-		{
 			unsigned int receiver = numberFromBA<unsigned int>(receive_inf, header_addr_receiver_ind);//Адреса получателя 
 			unsigned int sender = numberFromBA<unsigned int>(receive_inf, header_addr_sender_ind);//Адреса отправителя
 			unsigned int MsgRegN = numberFromBA<unsigned int>(receive_inf, header_msg_reg_n_ind);//MsgRegN
-	
-			++frame_num;
-			res = saveFrame(receive_inf);
-
+			if(need_receive_frames)
+			{
+				++frame_num;
+				res = saveFrame(receive_inf);
+			}
 			//Формирование квитанции по заголовку
 			int command = numberFromBA<unsigned int>(msg_header, header_MsgTypeC_ind);
 			QByteArray new_header = createCommandHeader(command, 0/*, port*/);
@@ -512,9 +511,7 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 				frame_num = 0;
 				emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
 			}
-		}
 	}
-	
 	return res;
 }
 
