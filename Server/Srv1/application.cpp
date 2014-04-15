@@ -5,6 +5,7 @@
 #include <QDialog>
 #pragma warning (pop)
 
+
 int MApplication::get_num_by_name(QString com_name)
 {
 	bool int_flag;

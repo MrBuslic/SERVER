@@ -428,6 +428,7 @@ QString ProcessFrameInf::setMode(const QString& mode)
 }
 void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map, QString& err_str)
 {
+	int max_err = 5, i = -1;
 	for(auto itr(add_map->begin()), end(add_map->end()); itr != end; ++itr)
 	{
 		int ind = itr.key();
@@ -437,9 +438,11 @@ void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, c
 
 			for(auto m_itr(itr.value()->begin()), m_end(itr.value()->end()); m_itr != m_end; ++m_itr)
 			{
-				if(tmp_map->contains(m_itr.key()))
+				if(i == max_err)
+					err_str += QString("\nДостигнуто максимальное количество ошибок!");
+
+				if(tmp_map->contains(m_itr.key()) && (++i < max_err))
 					err_str += QString("\nОшибка слово №%1 уже присутствует в массиве %2").arg(m_itr.key()).arg(ind);
-				
 				else
 					tmp_map->insert(m_itr.key(), m_itr.value());
 			}

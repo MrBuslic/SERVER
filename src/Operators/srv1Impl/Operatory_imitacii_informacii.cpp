@@ -81,7 +81,7 @@ for (size_t i = 0; i < A; ++i)
 // debug
 	QString dump = "Отправляемые данные: ";
 	for (int i = 0; i < 64; ++i)
-	dump += QString("%1 ").arg(data[i], 0, 16);
+	dump += QString("%1 ").arg(BYTE(data[i]), 2, 16);
 	toProtocol(dump);
 
 	MBKOIModuleDevice* pMBKOI = *getModuleReference<MBKOIModule>();

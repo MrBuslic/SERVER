@@ -491,10 +491,17 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 			{
 				++frame_num;
 				res = saveFrame(receive_inf);
+				if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
+				{
+					need_receive_frames = false;
+					frame_num = 0;
+					emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
+				}
 			}
+			//ИЗ-ЗА ПОТЕРИ СВЯЗИ СО ШКАФОМ МКИ ОТКЛЮЧЕНА ОТПРАВКА ОТВЕТНЫХ СООБЩЕНИЙ
 			//Формирование квитанции по заголовку
-			int command = numberFromBA<unsigned int>(msg_header, header_MsgTypeC_ind);
-			QByteArray new_header = createCommandHeader(command, 0/*, port*/);
+			/*int command = numberFromBA<unsigned int>(msg_header, header_MsgTypeC_ind);
+			QByteArray new_header = createCommandHeader(command, 0);
 
 			//Меняем получателя и отправителя
 			numberIntoBA(new_header, receiver, header_addr_sender_ind);
@@ -505,12 +512,12 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 				emit toProtocol(QString("Ошибка отправки квитанции о принятии кадра %1").arg(socket->errorString()));
 				res = false;
 			}
-			if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
+			if(need_receive_frames && max_frames_need_receive && (frame_num >= max_frames_need_receive))
 			{
 				need_receive_frames = false;
 				frame_num = 0;
 				emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
-			}
+			}*/
 	}
 	return res;
 }

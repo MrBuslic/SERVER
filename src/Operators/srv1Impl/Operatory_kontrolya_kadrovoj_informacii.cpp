@@ -31,7 +31,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	{
 		ret_str +=QString("\nНомер строки %1: ").arg(ST + i);
 		for(int j = -1; j < 15; ++j)
-			ret_str +=QString(" %1").arg(frame_strs[ST + i][B + j], 2, 16, QChar('0'));
+			ret_str +=QString(" %1").arg(BYTE(frame_strs[ST + i][B + j]), 2, 16, QChar('0'));
 	}
 	toProtocol(ret_str);
 	return res;
@@ -505,22 +505,22 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		if(MKI == frame_source)
 		{
 			auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+			for(int i = N-1; i < receive; ++i)
 				receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
 		}
 		else
 		{
 			MKPRMModuleDevice::vectx3 tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-			for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+			for(int i = N-1; i < receive; ++i)
 			{
 				QByteArray tmp_ba;
-				for(int j = first_str, end = str_count; (j < end) && !stop_cycles; ++j)
+				for(int j = first_str, end = str_count; (j < end); ++j)
 					tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
 				receive_frames.push_back(tmp_ba);
 			}
 		}
 
-		for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+		for(int i = 0; (i < (receive - N + 1)) && !stop_cycles; ++i)
 		{
 			vals = receive_frames[i];
 			for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
@@ -962,7 +962,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 								}
 								cur_buf_mbk04 = tmp_buf_num;
 
-								WORD tmp_msg_count = (tmp_list[par_rez[8] + 1] << 8) | tmp_list[par_rez[8] + 2];
+								WORD tmp_msg_count = WORD(tmp_list[par_rez[8] + 1] << 8) | BYTE(tmp_list[par_rez[8] + 2]);
 								if(tmp_msg_count != (mbk04_msg_count + 1))
 								{
 									toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось %3, получено %4").arg(i + 1).arg(j).arg(mbk04_msg_count + 1).arg(tmp_msg_count));
