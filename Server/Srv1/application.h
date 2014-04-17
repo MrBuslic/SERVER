@@ -282,7 +282,7 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
-	enum FrameSource {MKI = 0, MKPRM = 1};
+	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 private:
 	struct styk_str
 	{
@@ -924,6 +924,7 @@ public slots:
 	int OTKLYUCHIT_MKI();
 	int UST_REZH_KADR_MKI(QString REZHIM);
 	int SNYAT_REZH_KADR_MKI();
+	int NACHAT_PRIEM_MKPRM(int N);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"

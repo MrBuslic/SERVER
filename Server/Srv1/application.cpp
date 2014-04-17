@@ -549,8 +549,8 @@ int MApplication::get_receive_frams_count()
 {
 	try
 	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		return mki_dev->getReceiveFramesCount();
+		return (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getReceiveFramesCount() 
+																 : (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
 	}
 	catch(std::logic_error& err)
 	{
@@ -572,13 +572,14 @@ void MApplication::getFrameData()
 {
 	try
 	{
+		
 		QVariantList res;
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		/*if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
-			NACHAT_PRIEM_VCH_impl(2, "");*/
-
-		return emit dataFromFrame(mki_dev->getFrameData());
+		if(frame_source == MKI) 
+			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
+		else
+			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
 	}
+
 	catch(std::logic_error& err)
 	{
 		toProtocol(err.what());

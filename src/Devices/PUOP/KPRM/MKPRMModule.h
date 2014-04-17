@@ -47,6 +47,56 @@ public:
 	///Порог подстройки строковый
     int adjust_lvl_str;
 };
+class MKPRMModuleDevice;
+
+class MKPRMReceiver : public QThread
+{
+	Q_OBJECT
+public:
+	MKPRMReceiver(QObject* parent = 0);
+	const FrameInf& getLastFrameInfForSync()
+	{
+		return last_fi_sync;
+	}
+	int receiveFramesCount()
+	{
+		return pfi.getReceiveData().count();
+	}
+	const QList<FrameInf>& getReceiveData()
+	{
+		return pfi.getReceiveData();
+	}
+	void setMode(const QString& mode)
+	{
+		cur_mode = mode;
+	}
+	void setDevice(MKPRMModuleDevice* dev)
+	{
+		mkprm_dev = dev;
+	}
+	void setMaxReceiveFrames(const int& N)
+	{
+		need_frames = N;
+	}
+	void kpiSend();
+public:
+	QWaitCondition condition;
+protected:
+	void run();
+private:
+	MKPRMModuleDevice* mkprm_dev;
+	QString frames_path;
+	ProcessFrameInf pfi;
+	int frame_num;
+	int need_frames;
+	int frame_for_sync_num;
+	QString cur_mode;
+	bool imit_inf;
+	FrameInf last_fi_sync;
+signals:
+	void finishReceive(int frames_count);
+};
+
 /**
  *!\class MKPRM_Err
  *	\brief Генератор исключений
@@ -69,6 +119,7 @@ public:
 class MKPRMModuleDevice : public HWMezonine
 {
 public:
+	enum inf_receive_type {DIRECT = 0, THREAD = 1};
 	/**
 	*	\brief Конструктор класса MKPRMModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
@@ -169,7 +220,7 @@ public:
 	*	\param data - массив данных
 	*	\param str_read - количество принятых строк
 	*/	
-	bool readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read);
+	bool readStrPacket(long need_str, long bytes_in_str, char* data, long& str_read);
 	/**
 	*	\brief Выделение памяти
 	*	\param bytes - размер памяти в байтах
@@ -190,10 +241,7 @@ public:
 	*	\brief Возвращает количество принятых кадров
 	*	\return Количество принятых кадров
 	*/	
-	int getReceiveFramesCount()
-	{
-		return receive_frames_count;
-	}
+	int getReceiveFramesCount();
 	/**
 	*	\brief Выставляет флаг успешности преобразования принятой последовательности данных в массив кадров
 	*/	
@@ -250,7 +298,18 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
+	void startReceiveFrames(const int& N);
+	QVariantList getFrameData();
+	void setCurReceiveType(inf_receive_type type)
+	{
+			cur_type = type;
+	}
+	const QList<FrameInf>& getReceiveFramesByTh();
+	bool readFrameData(char* data, long& str_read);
 private:
+	inf_receive_type cur_type;
+	QMutex mutex;
+	MKPRMReceiver mkprm_receiver;
 	FrameParams fp;
 	bool updateDefaultMkprmParamsSettings(QString fileName);
 	///Текущий номер строки
@@ -350,5 +409,7 @@ public:
 private:
 	friend class MBASEModule;
 };
+
+
 
 SINGLETON_DEF(MKPRMModule);

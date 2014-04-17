@@ -393,7 +393,7 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
 	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin")
 {
-	future_fi = prom_fi.get_future();
+
 	//checkPath(frames_path);
 	checkPath(frames_path);
 	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));

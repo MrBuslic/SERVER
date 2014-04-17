@@ -38,7 +38,7 @@ void MKPRMModuleDevice::setFrameWaitTime(int frameTime)
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false)
+HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false), cur_type(DIRECT)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
@@ -51,6 +51,7 @@ HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false)
 		foreach(FrameParams::StrsPair tmp_mode_val, tmp_modes_list)
 			register_data[tmp_mode_val.second] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(tmp_mode_val.first), settings);
 	}
+
 	init();
 }
 
@@ -118,6 +119,7 @@ void MKPRMModuleDevice::set_mode(QString _mode)
     else
         throw MKPRM_Err("Неверный режим", 0);
 
+	mkprm_receiver.setMode(_mode);
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -245,7 +247,7 @@ void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_cou
 	std::copy(tmp_mask.get(), tmp_mask.get() + size, data);
 }
 
-bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* data, long& str_read)
+bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, char* data, long& str_read)
 {
 	const int request_range = 100;
 	ViInt32 arr_size = request_range * bytes_in_str;
@@ -255,9 +257,9 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 	boost::shared_array<ViInt8> tmp_mask(new ViInt8[arr_size]);
 
 	long cur_read_strs = 0, str_count = 0;
-	DWORD wait_time = frame_time + GetTickCount();
-
 	FILE* fi = fopen("c:/kadr.txt", "wb+");
+	QTime time;
+	time.start();
 	while((cur_read_strs != need_str) && !read_interrupt)
 	{
 		int remain_strs = need_str - cur_read_strs;
@@ -265,16 +267,11 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 		if(stat)
 			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
 	
-		/*for(int i = 0, end = str_count; i < end; ++i)
-		{
-			unsigned int cur_pos = i* bytes_in_str;
-			SSignalClass::Instance().toProtocol("%1 %2").arg(tmp_data.get() + cur_pos).arg(tmp_data.get() + cur_pos + 1);
-		}*/
 		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
 		fwrite(tmp_data.get(), str_count * bytes_in_str, 1, fi);
 
 		cur_read_strs += str_count;
-		if(wait_time <= GetTickCount())
+		if(frame_time <= time.elapsed())
 		{
 			stop();
 			SSignalClass::Instance().toProtocol("Превышен интервал ожидания кадра!");
@@ -284,7 +281,7 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, BYTE* da
 	}
 	fclose(fi);
 
-	
+
 	return !read_interrupt;
 }
 
@@ -476,4 +473,158 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 		settings.endGroup();
 	}
 	return settings_file_exists;
+}
+
+QVariantList MKPRMModuleDevice::getFrameData()
+{
+	QVariantList res;
+	mutex.lock();
+	mkprm_receiver.condition.wait(&mutex, 10000);
+	mutex.unlock();
+	FrameInf fi = mkprm_receiver.getLastFrameInfForSync();
+
+	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
+	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
+	res.push_back(qlonglong(fi.getSCHBK()));
+	res.push_back(fi.getSCHBKLen());
+
+	return res;
+}
+
+void MKPRMModuleDevice::startReceiveFrames(const int& N)
+{
+	cur_type = THREAD;
+	mkprm_receiver.start();
+	mkprm_receiver.setMaxReceiveFrames(N);
+}
+
+const QList<FrameInf>& MKPRMModuleDevice::getReceiveFramesByTh()
+{
+	return mkprm_receiver.getReceiveData();
+}
+
+int MKPRMModuleDevice::getReceiveFramesCount()
+{
+	return (cur_type == THREAD) ? mkprm_receiver.receiveFramesCount() : receive_frames_count;
+}
+
+MKPRMReceiver::MKPRMReceiver(QObject* parent) : QThread(parent), imit_inf(false), frame_num(0), frame_for_sync_num(-1)
+{
+
+}
+void MKPRMReceiver::kpiSend()
+{
+	last_fi_sync = FrameInf();
+	frame_for_sync_num = frame_num + 1;
+}
+
+void MKPRMReceiver::run()
+{
+	//-----------------Настройки МКПРМ-----------------
+	const QList<int>& par_rez = mkprm_dev->Get_PAR_REZH();
+	int strs_int_frame = par_rez[0];
+	int bytes_in_str = (par_rez[1] + 2);
+	int size = strs_int_frame * bytes_in_str;
+	int full_size = size * (need_frames + 1);
+
+	mkprm_dev->allocMemory(full_size * 4);
+
+	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
+
+	int wait_time = (cur_mode == "ВТФ") ? 15300 : 7200;
+	mkprm_dev->setFrameWaitTime(wait_time);
+	//-------------------------------------------------
+	pfi.clearData();
+	frame_num = 1;
+	mkprm_dev->start();
+	
+	while(frame_num <= need_frames)
+	{
+		SSignalClass::Instance().toProtocol(QString("Прием кадра №%1").arg(frame_num));
+		
+		QFile frame_file(QString("%1/MKPRM/frame%2.bin").arg(frames_path).arg(frame_num));
+		if(!frame_file.open(QIODevice::WriteOnly))
+			return;
+
+		QByteArray receive_inf;
+		receive_inf.resize(size);
+		long str_read = 0;
+		if(!mkprm_dev->readFrameData(receive_inf.data(), str_read))//->readStrPacket(strs_int_frame, bytes_in_str, receive_inf.data(), str_read))
+			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(strs_int_frame).toStdString().c_str());
+
+		++frame_num;
+
+		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
+		res_str += pfi.fetchCBKInf(receive_inf);
+		
+		FrameInf fi;
+		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
+		if((frame_num == frame_for_sync_num) || (frame_num == (frame_for_sync_num +1)))
+		{
+			last_fi_sync = fi;
+			if(frame_num == (frame_for_sync_num + 1))
+				frame_for_sync_num = -1;
+
+			condition.wakeAll();
+		}
+
+		frame_file.write(receive_inf, receive_inf.count());
+		frame_file.close();
+	}
+	SSignalClass::Instance().toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(need_frames));
+	mkprm_dev->stop();
+}
+
+bool MKPRMModuleDevice::readFrameData(char* data, long& str_read)
+{
+	auto par_rez = Get_PAR_REZH();
+	const int request_range = 100, need_str = par_rez[0], bytes_in_str = par_rez[1] + 2;
+	ViInt32 arr_size = request_range * bytes_in_str;
+	long cur_read_strs = 0, str_count = 0;
+
+	boost::shared_array<ViInt8> tmp_data(new ViInt8[arr_size]);
+	boost::shared_array<ViInt8> tmp_mask(new ViInt8[arr_size]);
+
+	QTime time;
+	time.start();
+
+	read_interrupt = false;
+	while((cur_read_strs != need_str) && !read_interrupt)
+	{
+		int remain_strs = need_str - cur_read_strs;
+		int stat = unmkprm_read_str_packet(this->handler, ((remain_strs > request_range) ? request_range : remain_strs), tmp_data.get(), tmp_mask.get(), &str_count);
+		if(stat)
+			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
+		
+		int j = 0;
+		for(int i = 0; i < arr_size; i += bytes_in_str, ++j)
+		{
+			if((tmp_data[i] = 0xFF) && (tmp_data[i + 1] == 0xFF))
+			{
+				if(cur_read_strs)
+				{
+					SSignalClass::Instance().toProtocol(QString("Ошибка: найден очередной ККС в кадре в строке №%1 неверное количество строк кадра принято %1 требуется %2")
+						.arg(cur_read_strs + j).arg(need_str));
+					return false;
+				}
+				else if(j)
+				{
+					SSignalClass::Instance().toProtocol("Ошибка: не найден ККС в первой строке кадра");
+					return false;
+				}
+			}
+		}
+		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
+		cur_read_strs += str_count;
+
+		if(frame_time <= time.elapsed())
+		{
+			stop();
+			SSignalClass::Instance().toProtocol("Превышен интервал ожидания кадра!");
+			read_interrupt = true;
+			str_read = cur_read_strs;
+		}
+	}
+
+	return !read_interrupt;
 }

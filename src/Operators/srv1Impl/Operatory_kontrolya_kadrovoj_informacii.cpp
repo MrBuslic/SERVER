@@ -95,6 +95,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 
 	frame_source = MKPRM;
 	mkprm_dev->allocMemory(full_size * 4);
+	mkprm_dev->setCurReceiveType(MKPRMModuleDevice::DIRECT);
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
@@ -108,7 +109,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	int frame_count = 0;
 	while(frame_count < N + 1)
 	{	
-		boost::shared_array<BYTE> tmp_arr(new BYTE[size]);
+		boost::shared_array<char> tmp_arr(new char[size]);
 		long str_read = 0;
 		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
 			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(par_rez[0]).toStdString().c_str());
@@ -191,18 +192,27 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 	for(int i = 0, end = N; i < end; ++i)
 	{
 		QByteArray vals;
-		if(MKI == frame_source)
+		switch(frame_source)
 		{
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			vals = receive_frames[i].getSPInf();
-		}
-		else
-		{
-			MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-			for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
-				for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
-					vals.push_back(receive_frames[i][j - 1][k]);
+			case MKI :
+			{
+				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				vals = receive_frames[i].getSPInf();
+			}
+			case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				vals = receive_frames[i].getSPInf();
+			}
+			default :
+			{
+				MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+				MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+				for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
+					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(receive_frames[i][j - 1][k]);
+			}
+
 		}
 		int ind = 0;
 		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind)
@@ -273,15 +283,23 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 	{
 		int counter = 0, j = 0;
 		QByteArray vals;
-		if(MKI == frame_source)
+		switch(frame_source)
 		{
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			vals = receive_frames[N-1].getSCHBIStr();
-		}
-		else
-		{
-			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-			vals = receive_frames[N - 1][par_rez[17] - 1];
+			case MKI:
+			{
+				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				vals = receive_frames[N-1].getSCHBIStr();
+			}
+			case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				vals = receive_frames[N - 1].getSCHBIStr();
+			}
+			default:
+			{
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				vals = receive_frames[N - 1][par_rez[17] - 1];
+			}
 		}
 		unsigned short tmp_val = 0;
 		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
@@ -361,15 +379,23 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 								);
 
 	QByteArray vals;
-	if(MKI == frame_source)
+	switch(frame_source)
 	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-		vals = receive_frames[N-1].getSCHBIStr();
-	}
-	else
-	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-		vals = receive_frames[N - 1][par_rez[17] - 1];
+		case MKI:
+		{
+			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			vals = receive_frames[N-1].getSCHBIStr();
+		}
+		case MKPRM_TH:
+		{
+			auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+			vals = receive_frames[N - 1].getSCHBIStr();
+		}
+		default:
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+			vals = receive_frames[N - 1][par_rez[17] - 1];
+		}
 	}
 	
 	int counter = 0, j = 0;
@@ -454,6 +480,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		receive = mkprm_dev->getReceiveFramesCount();
 		par_rez = mkprm_dev->Get_PAR_REZH();
 	}
+
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен.");
 
@@ -462,19 +489,27 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 	QByteArray vals;
-	if(MKI == frame_source)
-	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-		vals = receive_frames[N-1].getSCHBKData();
-	}
-	else
-	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-		vals = receive_frames[N - 1][par_rez[20] - 1];
-	}
 	SCHBK.clear();
 	if(cur_mode != "ПИ15")
 	{
+		switch(frame_source)
+		{
+			case MKI:
+			{
+				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				vals = receive_frames[N-1].getSCHBKData();
+			}
+			case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				vals = receive_frames[N - 1].getSCHBKData();
+			}
+			default:
+			{
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				vals = receive_frames[N - 1][par_rez[20] - 1];
+			}
+		}
 		int len = 0;
 
 		for(int i((MKI == frame_source) ? 0 : par_rez[22] - 1), end((MKI == frame_source) ? vals.count() : par_rez[22] + par_rez[23] - 1); i < end; ++i)
@@ -501,22 +536,30 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		QList<QByteArray> receive_frames;
 		bool stop_cycles = false;
 		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
-		
-		if(MKI == frame_source)
+		switch(frame_source)
 		{
-			auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			for(int i = N-1; i < receive; ++i)
-				receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
-		}
-		else
-		{
-			MKPRMModuleDevice::vectx3 tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-			for(int i = N-1; i < receive; ++i)
+			case MKI:
 			{
-				QByteArray tmp_ba;
-				for(int j = first_str, end = str_count; (j < end); ++j)
-					tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
-				receive_frames.push_back(tmp_ba);
+				auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
+			}
+			case MKPRM_TH:
+			{
+				auto tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
+			}
+			default:
+			{
+				MKPRMModuleDevice::vectx3 tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+				{
+					QByteArray tmp_ba;
+					for(int j = first_str, end = str_count; (j < end) && !stop_cycles; ++j)
+						tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
+					receive_frames.push_back(tmp_ba);
+				}
 			}
 		}
 
@@ -634,9 +677,11 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 								);
 	QList<WORD> local_array;
 	int words = 0, cur_fill_bits = 0;
-	if(MKI == frame_source)
+	if((MKI == frame_source) || (MKPRM_TH == frame_source))
 	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+		auto receive_frames = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+												    : (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 		for(int i = imitator ? N - 1 : 0; i < N; ++i)
 		{
 			QByteArray ba = receive_frames[i].getKVITData();
@@ -748,14 +793,13 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	if(imitator)
 	{
 		int i = 0, count = imit_inf_cbk.count(), CHBNT = 0;
-		if(frame_source == MKI)
+		if((frame_source == MKI) || (frame_source == MKPRM_TH))
 		{
-			
-			MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-			auto frames_data = mki_dev->getMKIReceiveFrames();
+			auto frames_data = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+												     : (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 			QList<WORD> receive_cbk = frames_data[N].getImitCBKInf();
 		
-			
 			for(auto itr(receive_cbk.begin()), end(receive_cbk.end()); itr != end; ++itr, ++i)
 			{
 				if(i == count)
@@ -1056,10 +1100,12 @@ int MApplication::KONTROL_DTK_impl(int N)
 	for(int frame_n = 0; frame_n < N; ++frame_n)
 	{
 		QByteArray vals;
-		if(MKI == frame_source)
+		if((MKI == frame_source) || (MKPRM_TH == frame_source))
 		{
 			
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			auto receive_frames = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+												    : (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 			WORD val = receive_frames[N-1].getDTKData();
 			vals.push_back(BYTE(val >> 8));
 			vals.push_back(BYTE(val));
@@ -1122,9 +1168,11 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 
 	for(int i = 0; i < N; ++i)
 	{
-		if(MKI == frame_source)
+		if((MKI == frame_source) || (MKPRM_TH == frame_source))
 		{
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			auto receive_frames = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+														: (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 			QByteArray vals = receive_frames[N-1].getKFKData();
 			for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr)
 			{
@@ -1209,17 +1257,24 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 		throw std::logic_error(QString("Неверное количество эталонов(байт) %1 вместо %2.").arg(etalons.count()).arg(need_et_count).toStdString().c_str());
 
 	QByteArray vals;
-	if(MKI == frame_source)
+	switch(frame_source)
 	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-		vals = receive_frames[N-1].getSHIStr();
+		case MKI :
+		{
+			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			vals = receive_frames[N-1].getSHIStr();
+		}
+		case MKPRM_TH :
+		{
+			auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+			vals = receive_frames[N-1].getSHIStr();
+		}
+		default:
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+			vals = receive_frames[N - 1][1];
+		}
 	}
-	else
-	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-		vals = receive_frames[N - 1][1];
-	}
-
 	int CHBN = 0;
 	for(int i = par_rez[8] -1, end = par_rez[13] - 1; i < end; ++i)
 	{
@@ -1459,6 +1514,25 @@ int MApplication::SNYAT_REZH_KADR_MKI_impl()
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 	if(!frameSender.setMKU_RPIK(FrameTcpSender::VYKL))
 		throw std::logic_error("Ошибка снятия режима");
+
+	return res;
+}
+
+int MApplication::NACHAT_PRIEM_MKPRM_impl(int N)
+{
+	int res = SUCCESS;
+	if((N <= 0) && (N != -1))
+		throw std::logic_error("Неверно задано количество кадров.");
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Ошибка: не задан режим приёма информации");
+
+	frame_source = MKPRM_TH;
+	
+	mkprm_dev->startReceiveFrames(N);
 
 	return res;
 }
