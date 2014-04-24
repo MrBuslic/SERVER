@@ -1,5 +1,5 @@
 #include "BU_TimeStamp.h"
-#include "BU_DataTypes.h"
+#include "BU_DataTypes.hpp"
 
 void BU_TimeStamp_Listener::Commit(const OMNI_msg& mko_msg) 
 {

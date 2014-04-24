@@ -169,7 +169,7 @@ namespace BUCycle
 
 	static QString fixFkenEncoding(const std::wstring& src)
 	{
-		std::string narrowstr(src.begin(), src.end());
+		std::string narrowstr(src.cbegin(), src.cend());
 		return QString::fromUtf8(narrowstr.c_str());
 	}
 

@@ -458,7 +458,7 @@ public slots:
 	int OCHISTIT_IMIT_KADR();
 
 
-private:
+protected:
 	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.hpp"
 	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"

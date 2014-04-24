@@ -37,10 +37,8 @@ int MApplication::KONTROL_AI_ADS_impl(QVariantList NOMER1)
 {
 	try
 	{
-		bool mn8_flag = false;
-		INT_VECT ads_vect;
+		INT_INT_VECT ads_detail_vect;
 		INT_VECT kontrol_ads_vect;
-		INT_VECT mn8_vect;
 		if (NOMER1.count() == 0)
 		{
 			toProtocol("Список для контроля пуст");
@@ -54,10 +52,11 @@ int MApplication::KONTROL_AI_ADS_impl(QVariantList NOMER1)
 				toProtocol(tr("Выполнение невозможно. Команда не найдена"));
 				return LOGIC_ERROR;
 			}
-
+			INT_VECT ads_vect;
 			ads_vect.insert(ads_vect.begin(), itr->second.get<4>().begin(), itr->second.get<4>().end());
 			ads_vect.insert(ads_vect.begin(), itr->second.get<6>().begin(), itr->second.get<6>().end());
 
+			ads_detail_vect.push_back(ads_vect);
 		}
 		KIAK_COMMANDS::iterator itr= kiak_commands.find(get_num_by_name(NOMER1[0].toString()));
 		bool bs_flag = getModuleReference<STUFFModule>().MVKU_Poll();
@@ -106,7 +105,7 @@ int MApplication::KONTROL_AI_ADS_impl(QVariantList NOMER1)
 
 				//toProtocol("Дошли до проверок");
 				bool success_flag = true;
-				bool ads_flag = ads_dev->check_data(ads_vect);
+				bool ads_flag = tmp_ads.check_data_detail(ads_detail_vect, ads_num);
 				success_flag &= ads_flag;
 				if (!ads_flag)
 				{
