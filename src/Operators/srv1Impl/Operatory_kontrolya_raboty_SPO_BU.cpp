@@ -151,6 +151,16 @@ int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA,
 	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
 	int DLIT, QVariantList MASS1)
 {
+	static const int SWD_VALID_ZEROFLAGS = 0x0FFF0000; // из монитора
+	
+	return USTANOVIT_NPK_MKO_OS_impl(ID, LINIYA, ADR, PADR, NAPR,
+		BV_NACHALO, BV_KONEC, DLIT, MASS1, SWD_VALID_ZEROFLAGS);
+}
+
+int MApplication::USTANOVIT_NPK_MKO_OS_impl(int& ID, int LINIYA, 
+	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
+	int DLIT, QVariantList MASS1, int OS)
+{
 	QString err = CheckMkoMsgDescr(MASS1);
 	if (!err.isEmpty())
 	{
@@ -160,17 +170,17 @@ int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA,
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
-	
+
 	ID = -1;
 	mon->setupMkoXChgWatch(LINIYA, ADR, PADR,
 		get_bv_seconds_double(BV_NACHALO), get_bv_seconds_double(BV_KONEC), 
-		static_cast<double>(DLIT), MASS1, NAPR, ID);
+		static_cast<double>(DLIT), MASS1, NAPR, OS, ID);
 
 	if (ID == -1)
 	{
 		LOG_AND_RETURN("Ошибка монитора МКО при установке НПК", ARGUMENT_ERROR);
 	}
-	
+
 	toProtocol(QString("Идентификатор операции контроля: %1").arg(ID));
 	return SUCCESS;
 }

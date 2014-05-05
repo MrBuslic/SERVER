@@ -32,7 +32,7 @@ namespace BU_Data
 
 	protected:
 		StateSnapshotBase() {} ;
-		onboardTimeType onboardTime;
+		onboardTimeType onboardTime; 
 	};
 
 	template <typename T, int states = 10>

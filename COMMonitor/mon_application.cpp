@@ -169,10 +169,10 @@ void MonAppl::reconfigMCAOkNPK( const QVariantList& oksToAdd, const QVariantList
 }
 
 void MonAppl::setupMkoXChgWatch( int _line, int _addr, int _saddr, double _timeStart, double _timeEnd, 
-	double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int& xchgId )
+	double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId )
 {
 	xchgId = mko_monitor.setupMkoXChgWatch(_line, _addr, _saddr, _timeStart, 
-		_timeEnd, _waitTime, _dataWords, _rxFlag);
+		_timeEnd, _waitTime, _dataWords, _rxFlag, _swd);
 }
 
 void MonAppl::terminateMkoXChgWatch( int xchgId, bool& success, int& outState )

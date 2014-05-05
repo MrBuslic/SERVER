@@ -5,6 +5,7 @@
 #include <QAxFactory>
 #include <QTextCodec>
 #include <QAtomicInt>
+#include <QMutexLocker>
 
 #include "Cycle/CycleCore.h"
 #include "ListenersCommiter.h"
@@ -352,13 +353,15 @@ void Mko_Monitor::sendNPK(const NPKException& err)
 {
 	emit NPKError(static_cast<int>(err.npkCode()), err.what());
 };
+
 void Mko_Monitor::sendTpoDataError(const TpoDataException& err)
 {
 	emit TpoDataError(err.what());
 };
+
 void Mko_Monitor::sendToLog(const QVariantList& msg_list)
 {
-	//emit toLogList(err_list);
+	QMutexLocker locker(&log_mutex);
 	timer_msg_list.append(msg_list);
 };
 
@@ -379,8 +382,13 @@ void Mko_Monitor::end_thread()
 void Mko_Monitor::timer_timeout()
 {
 	Trace T("Mko_Monitor::timer_timeout");
-	QVariantList tmp_list = timer_msg_list;
-	timer_msg_list.clear();
+
+	QVariantList tmp_list;
+	{
+		QMutexLocker locker(&log_mutex);
+		tmp_list = timer_msg_list;
+		timer_msg_list.clear();
+	}
 
 	if (clients != 0)
 	{
@@ -479,11 +487,12 @@ bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList
 
 int Mko_Monitor::setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 	double _timeStart, double _timeEnd, double _waitTime, 
-	const QVariantList& _dataWords, bool _rxFlag)
+	const QVariantList& _dataWords, bool _rxFlag, int _swd)
 {
 	DataXChgListener* newListener = new DataXChgListener(allocXChgId(), false);
 	newListener->setup(_line, _addr, _saddr, _dataWords, _rxFlag);
 	newListener->setupTimeBoundaries(_timeStart, _timeEnd, _waitTime);
+	newListener->setupAwaitedSWD(_swd);
 
 	activeXChgWatchers[newListener->getId()] = newListener;
 	connect(newListener, SIGNAL(Completed(BaseXChgListener*)),

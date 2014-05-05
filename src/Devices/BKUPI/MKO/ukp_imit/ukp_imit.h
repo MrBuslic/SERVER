@@ -42,26 +42,26 @@ enum UKP_SIZES
 
 /**
 *	\class UKP_Imitator
-*	\brief Класс имитатора УКП
+*	\brief РљР»Р°СЃСЃ РёРјРёС‚Р°С‚РѕСЂР° РЈРљРџ
 */
 class UKP_Imitator : public QThread
 {
 	Q_OBJECT
 public:
 	/**
-	*	\brief Конструктор класса UKP_Imitator
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° UKP_Imitator
 	*/
 	UKP_Imitator();
-	///Включение имитатора
+	///Р’РєР»СЋС‡РµРЅРёРµ РёРјРёС‚Р°С‚РѕСЂР°
 	void turn_on(int _bv);
-	///Отключение имитатора
+	///РћС‚РєР»СЋС‡РµРЅРёРµ РёРјРёС‚Р°С‚РѕСЂР°
 	void turn_off(int _bv);
 	/**
-	*	\brief Установка данных
-	*	\param _imit_data - маска ошибок
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° РґР°РЅРЅС‹С…
+	*	\param _imit_data - РјР°СЃРєР° РѕС€РёР±РѕРє
 	*/
 	void add_data(int subadr, int BV, QVariantList _data);
-	///Очистка данных
+	///РћС‡РёСЃС‚РєР° РґР°РЅРЅС‹С…
 	void clear_data();
 	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
 	{
@@ -86,7 +86,7 @@ public:
 	typedef QMap<int, ARRAY_DATA> UKP_DATA;
 	ARRAY_DATA form_arrays();
 private:
-	///Указатель на OMNIBUS
+	///РЈРєР°Р·Р°С‚РµР»СЊ РЅР° OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
 	commonLib::MonAppl* monitor;
 	UKP_DATA imit_data;

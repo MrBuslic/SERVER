@@ -3,17 +3,17 @@
 
 /**
 *	\class RS422ModuleDevice
-*	\brief Класс устройств RS422
+*	\brief РљР»Р°СЃСЃ СѓСЃС‚СЂРѕР№СЃС‚РІ RS422
 */
 class RS422ModuleDevice : public HWDevice
 {
 public:
 	/**
-	*	\brief Конструктор класса RS422ModuleDevice
-	*	\param _addr - логический адрес устройства на шине VXI
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° RS422ModuleDevice
+	*	\param _addr - Р»РѕРіРёС‡РµСЃРєРёР№ Р°РґСЂРµСЃ СѓСЃС‚СЂРѕР№СЃС‚РІР° РЅР° С€РёРЅРµ VXI
 	*/
 	RS422ModuleDevice(ViRsrc _addr);
-	///Деструктор класса RS422ModuleDevice
+	///Р”РµСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° RS422ModuleDevice
 	~RS422ModuleDevice();
 
 	void init();
@@ -25,26 +25,26 @@ public:
 
 /**
 *	\class RS422Module
-*	\brief Класс модуля устройств RS422
+*	\brief РљР»Р°СЃСЃ РјРѕРґСѓР»СЏ СѓСЃС‚СЂРѕР№СЃС‚РІ RS422
 */
 class RS422Module : public Dereferencer<RS422ModuleDevice>
 {
 private:
-	///Конструктор класса RS422Module
+	///РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° RS422Module
 	RS422Module();
 	friend struct Loki::CreateUsingNew<RS422Module>;
 public:
-	///Обновление списка устройств
+	///РћР±РЅРѕРІР»РµРЅРёРµ СЃРїРёСЃРєР° СѓСЃС‚СЂРѕР№СЃС‚РІ
 	void RenewDevices();
 	/**
-	*	\brief Самотестирование
+	*	\brief РЎР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёРµ
 	*  
-	*	\param device - имя устройства
+	*	\param device - РёРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 	*/
 	bool selfTest(const QString& device);
 	/**
-	*	\brief Возвращает текстовое имя модуля для его идентификации
-	*	\return Имя модуля
+	*	\brief Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚РµРєСЃС‚РѕРІРѕРµ РёРјСЏ РјРѕРґСѓР»СЏ РґР»СЏ РµРіРѕ РёРґРµРЅС‚РёС„РёРєР°С†РёРё
+	*	\return РРјСЏ РјРѕРґСѓР»СЏ
 	*/
 	static QString getNamePrefix()
 	{
