@@ -11,8 +11,12 @@ void ListenersCommiter::run()
 
 			continue;
 		}
-		OMNI_msg msg_1 = msgs_1.front();
-		msgs_1.pop_front();
+		
+		OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
+		{
+			QMutexLocker lock(&list_mutex);
+			msgs_1.pop_front();
+		}
 
 		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
 		{
@@ -43,4 +47,10 @@ void ListenersCommiter::run()
 			}
 		}
 	}
+}
+
+void ListenersCommiter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1)
+{
+	QMutexLocker lock(&list_mutex);
+	msgs_1.push_back(msg_1);
 }
