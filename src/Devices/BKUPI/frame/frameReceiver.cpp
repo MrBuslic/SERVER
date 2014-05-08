@@ -643,7 +643,7 @@ void FrameTcpReceiver::checkPath(QString path)
 	else
 	{
 		foreach(QString dirFile, dir.entryList(QDir::NoDotAndDotDot | QDir::Files))
-		dir.remove(dirFile);
+			dir.remove(dirFile);
 	}
 }
 

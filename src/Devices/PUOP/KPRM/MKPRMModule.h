@@ -66,9 +66,10 @@ public:
 	{
 		return pfi.getReceiveData();
 	}
-	void setMode(const QString& mode)
+	void setMode(const QString& mode, QList<int> params)
 	{
 		cur_mode = mode;
+		pfi.setModeParams(mode, params);
 	}
 	void setDevice(MKPRMModuleDevice* dev)
 	{
@@ -309,13 +310,17 @@ public:
 			cur_type = type;
 	}
 	const QList<FrameInf>& getReceiveFramesByTh();
-	bool readFrameData(char* data, long& str_read);
+	bool readFrameData(QByteArray& data, long& str_read);
 	void receiveFrame(QByteArray& ba);
 	QList<QByteArray>& getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 	{
 		QList<QByteArray> ret_list;
 		res = mkprm_receiver.getFrameStrs(frameNum, startStrNum, endStrNum, ret_list);
 		return ret_list;
+	}
+	void kpiSend()
+	{
+		mkprm_receiver.kpiSend();
 	}
 private:
 	inf_receive_type cur_type;

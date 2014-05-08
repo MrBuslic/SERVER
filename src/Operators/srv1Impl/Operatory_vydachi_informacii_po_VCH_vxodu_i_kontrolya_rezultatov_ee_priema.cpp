@@ -67,8 +67,10 @@ int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
 	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
 	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
-
-	(*getModuleReference<MKIModule>())->kpiSend();
+	if(frame_source == MKI)
+		(*getModuleReference<MKIModule>())->kpiSend();
+	else
+		(*getModuleReference<MKPRMModule>())->kpiSend();
 
 	return SUCCESS;
 }
