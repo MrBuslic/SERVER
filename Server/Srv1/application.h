@@ -804,6 +804,8 @@ public slots:
 	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
 	int STOP_PRIEM_VCH();
 	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
+	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
+	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

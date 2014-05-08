@@ -188,7 +188,8 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 								);
 	int cur_CHBN = 0;
 	int five_errors_byte = 0;
-		
+	/*QVarianList dat;
+	POLUCHIT_STROKI_KADRA_impl(i, par_rez[2]; jpar_rez[2] + par_rez[3] - 1, );*/
 	for(int i = 0, end = N; i < end; ++i)
 	{
 		QByteArray vals;
@@ -199,11 +200,13 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
 				vals = receive_frames[i].getSPInf();
 			}
+			break;
 			case MKPRM_TH:
 			{
 				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
 				vals = receive_frames[i].getSPInf();
 			}
+			break;
 			default :
 			{
 				MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
@@ -290,11 +293,13 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
 				vals = receive_frames[N-1].getSCHBIStr();
 			}
+			break;
 			case MKPRM_TH:
 			{
 				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
 				vals = receive_frames[N - 1].getSCHBIStr();
 			}
+			break;
 			default:
 			{
 				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
@@ -386,11 +391,13 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
 			vals = receive_frames[N-1].getSCHBIStr();
 		}
+		break;
 		case MKPRM_TH:
 		{
 			auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
 			vals = receive_frames[N - 1].getSCHBIStr();
 		}
+		break;
 		default:
 		{
 			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
@@ -499,11 +506,13 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
 				vals = receive_frames[N-1].getSCHBKData();
 			}
+			break;
 			case MKPRM_TH:
 			{
 				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
 				vals = receive_frames[N - 1].getSCHBKData();
 			}
+			break;
 			default:
 			{
 				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
@@ -544,12 +553,14 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
 					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
 			}
+			break;
 			case MKPRM_TH:
 			{
 				auto tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
 				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
 					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
 			}
+			break;
 			default:
 			{
 				MKPRMModuleDevice::vectx3 tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
@@ -1264,11 +1275,13 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
 			vals = receive_frames[N-1].getSHIStr();
 		}
+		break;
 		case MKPRM_TH :
 		{
 			auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
 			vals = receive_frames[N-1].getSHIStr();
 		}
+		break;
 		default:
 		{
 			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
@@ -1410,17 +1423,42 @@ int MApplication::STOP_PRIEM_VCH_impl()
 int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I, int J, QVariantList& DANNYE)
 {
 	int res = SUCCESS;
-	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-	int receive = mki_dev->getReceiveFramesCount();
-		
-	if((NOMER_KADRA < 1) || (NOMER_KADRA > receive))
-		throw std::logic_error(QString("Задано для обработки недопустимый номер кадра %1. Текущее число принятых кадров %2")
-								.arg(I).arg(receive).toStdString().c_str());
-	
-	FrameTcpReceiver& ftr = mki_dev->getFrameReceiver();
 	QString read_res = "";
 	DANNYE.clear();
-	QList<QByteArray> ba_list = ftr.getFrameStrs(NOMER_KADRA, I,J, read_res);
+
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+
+	QList<QByteArray> ba_list;
+	int frame_count = (frame_source == MKI) ? mki_dev->getReceiveFramesCount() : mkprm_dev->getReceiveFramesCount();
+	QList<int> par_rez = (frame_source == MKI) ? mki_dev->Get_PAR_REZH() : mkprm_dev->Get_PAR_REZH();
+	if((NOMER_KADRA < 1) || (NOMER_KADRA > frame_count))
+		throw std::logic_error(QString("Задано для обработки недопустимый номер кадра %1. Текущее число принятых кадров %2")
+								.arg(I).arg(frame_count).toStdString().c_str());
+	
+	switch(frame_source)
+	{
+		case MKI :
+			{
+				FrameTcpReceiver& ftr = mki_dev->getFrameReceiver();
+				ba_list = ftr.getFrameStrs(NOMER_KADRA, I,J, read_res);
+			}
+		break;
+		case MKPRM_TH:
+			{
+				ba_list = mkprm_dev->getFrameStrs(NOMER_KADRA, I, J, read_res);
+			}
+		break;
+		default :
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+
+			for(int j = I; j < J + 1; ++j)
+				ba_list.push_back(receive_frames[NOMER_KADRA][j - 1]);
+		}
+
+	}
+
 	if(!read_res.isEmpty())
 	{
 		toProtocol(read_res);
@@ -1536,3 +1574,148 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N)
 
 	return res;
 }
+
+int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER, QVariant& IMYA_PARAM)
+{
+	int res = SUCCESS;
+	QList<int> par_rez;
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+	mkprm_dev->set_mode(REZHIM);
+	par_rez = mkprm_dev->Get_PAR_REZH();
+	mkprm_dev->set_mode(cur_mode);
+
+	if(par_rez.count() <= NOMER)
+		throw std::logic_error(QString("Задан недопустимый номер(%1) параметра МКПРМ, допустимо от 0 до %2")
+								.arg(NOMER).arg(par_rez.count() - 1).toStdString().c_str());
+
+	IMYA_PARAM = par_rez[NOMER];
+	return res;
+}
+
+
+int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
+{
+	int res = SUCCESS;
+	QFile frame_file(PUT);
+	if(!frame_file.exists())
+		throw std::logic_error("Неверное имя файла");
+
+	if(!frame_file.open(QIODevice::ReadOnly))
+		throw std::logic_error("Невозможно открыть файл");
+
+	if(frame_file.size() > (0x400000000 * sizeof(BYTE)))
+		throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
+
+	frame_source = MKPRM_TH;
+	QByteArray ba = frame_file.readAll();
+	frame_file.close();
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	mkprm_dev->set_mode(REZHIM);
+	mkprm_dev->receiveFrame(ba);
+
+	return res;
+}
+/*
+int MApplication::KONTROL_SP_TEST_impl(int N,int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1)
+{
+	int res = SUCCESS;
+	int must_miss = 1;
+	QString cur_mode = "";
+	int frame_count = 0;
+	QList<int> par_rez;
+
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		frame_count = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		frame_count = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
+
+	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+
+	if(frame_count < N)
+		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
+								.arg(N).arg(frame_count).toStdString().c_str()
+								);
+
+	if((STR_NACH < par_rez[2]) ||  (STR_KON >= par_rez[2] + par_rez[3]))
+		throw std::logic_error(QString("Ошибка: номера строк не соотвествуют режиму приема. Заданные - нач. %1 кон. %2 , требуемые - нач. %3 кон. %4")
+								.arg(STR_NACH)
+								.arg(STR_KON)
+								.arg(par_rez[2])
+								.arg(par_rez[2] + par_rez[3] - 1)
+								.toStdString());
+
+	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
+		
+	for(int i = 0, end = N; i < end; ++i)
+	{
+		QByteArray vals;
+		
+		switch(frame_source)
+		{
+			case MKI :
+			{
+				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				QByteArray tmp_vals = receive_frames[i].getSPInf();
+				vals.resize(STR_KON * bytes_in_str);
+				std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+			}
+			break;
+			case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				QByteArray tmp_vals = receive_frames[i].getSPInf();
+				vals.resize(STR_KON * bytes_in_str);
+				std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+			}
+			break;
+			default :
+			{
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+
+				for(int j = STR_NACH; j < STR_KON + 1; ++j)
+					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(receive_frames[i][j - 1][k]);
+			}
+
+		}
+		int ind = 0;
+		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind)
+		{
+			if(ind == par_rez[5])
+				ind = 0;
+
+			std::bitset<8> val = *itr;
+			std::bitset<8> et = (ind % 2) ? ETALON1[ind % ETALON1.count()].toInt() & 0xFF : ETALON1[ind % ETALON1.count()].toInt() >> 8;
+			int tmp = (et ^ val).count();
+			if(tmp)
+			{
+				cur_CHBN += tmp;
+
+				if(five_errors_byte++ < 5)
+					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
+					.arg(i + 1).arg(int(std::distance(vals.begin(), itr) / par_rez[1])).arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0')));
+			}
+		}
+	}
+
+	if(cur_CHBN > CHBN)
+		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)").arg(cur_CHBN).arg(CHBN).toStdString().c_str());
+
+	return res;
+}
+*/

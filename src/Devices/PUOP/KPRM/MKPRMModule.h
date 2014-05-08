@@ -79,12 +79,16 @@ public:
 		need_frames = N;
 	}
 	void kpiSend();
+	void receiveFrame(QByteArray& ba);
+	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
+	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
 public:
 	QWaitCondition condition;
 protected:
 	void run();
 private:
 	MKPRMModuleDevice* mkprm_dev;
+	QString frame_name_templ;
 	QString frames_path;
 	ProcessFrameInf pfi;
 	int frame_num;
@@ -306,6 +310,13 @@ public:
 	}
 	const QList<FrameInf>& getReceiveFramesByTh();
 	bool readFrameData(char* data, long& str_read);
+	void receiveFrame(QByteArray& ba);
+	QList<QByteArray>& getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
+	{
+		QList<QByteArray> ret_list;
+		res = mkprm_receiver.getFrameStrs(frameNum, startStrNum, endStrNum, ret_list);
+		return ret_list;
+	}
 private:
 	inf_receive_type cur_type;
 	QMutex mutex;

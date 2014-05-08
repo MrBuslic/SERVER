@@ -116,9 +116,12 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 			cur_rezh = IMIT_SINCHR_REZH;
 		else
 			cur_rezh = NO_IMIT_REZH;*/
-		ibep_thread.stopSend();
+		bool is_run = ibep_thread.isRunning();
+		if(is_run)
+			ibep_thread.stopSend();
 		res = vx_sync(sinf);
-		ibep_thread.start();
+		if(is_run)
+			ibep_thread.start();
 		Counter counter;
 		counter.start("мс");
 
@@ -168,11 +171,17 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 		toProtocol(errorMCALIBStr);
 		return res;
 	}
+	
+	bool is_run = ibep_thread.isRunning();
+	if(is_run)
+		ibep_thread.stopSend();
 
-	ibep_thread.stopSend();
 	typedef DWORD(__stdcall*SEND_KPI)(PKPIINFO);
 	SEND_KPI send_kpi = (SEND_KPI)GetProcAddress(MCA_LIB, "SendKPI");
-	ibep_thread.start();
+	
+	if(is_run)
+		ibep_thread.start();
+
 	if(send_kpi != NULL)
 	{
 		PKPIINFO kpi = (PKPIINFO)new BYTE[sizeof(KPIINFO) + KPI1.count() * sizeof(DWORD)];
