@@ -566,13 +566,15 @@ void MKPRMReceiver::run()
 		if(!mkprm_dev->readFrameData(receive_inf, str_read))//->readStrPacket(strs_int_frame, bytes_in_str, receive_inf.data(), str_read))
 		{
 			SSignalClass::Instance().toProtocol(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(strs_int_frame).toStdString().c_str());
-			return;
+			continue;
+			frame_file.close();
 		}
 		if(receive_inf.count() != size)
 		{
 			SSignalClass::Instance().toProtocol(QString("Ошибка: длина кадра %1 не соответствует требуемой %2 (кол-во строк %3)")
 				.arg(receive_inf.count()).arg(size).arg(str_read).toStdString().c_str());
-			return;
+			continue;
+			frame_file.close();
 		}
 		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 		res_str += pfi.fetchCBKInf(receive_inf);
