@@ -1,4 +1,3 @@
-#include "MKPRMModule.h"
 #include "frameReceiver.h"
 #include <iterator>     // std::back_inserter
 #include <algorithm>    // std::copy
@@ -727,6 +726,40 @@ QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, 
 	res.clear();
 	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum));
 	QList<QByteArray> ret_list;
-	res = MKPRMReceiver::readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
+	res = readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
 	return ret_list;
+}
+
+QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list)
+{
+
+	QString res = "";
+	QFile file(f_name);
+	if(!file.open(QIODevice::ReadOnly))
+	{
+		ret_list.clear();
+		return  QString("Ошибка чтения файла %1").arg(file.fileName());
+	}
+
+	if(endStrNum < startStrNum)
+	{
+		int tmp = startStrNum;
+		startStrNum = endStrNum;
+		endStrNum = tmp;
+	}
+
+	if(startStrNum < 0)
+		startStrNum = 0;
+
+	if(endStrNum < 0)
+		endStrNum = 0;
+
+	int need_strs = (endStrNum == startStrNum) ? 1 : endStrNum - startStrNum + 1;
+
+	file.seek(startStrNum * bytes_in_str);
+	for(int i = 0; i < need_strs; ++i)
+		ret_list.push_back(file.read(bytes_in_str));
+	file.close();
+
+	return res;
 }

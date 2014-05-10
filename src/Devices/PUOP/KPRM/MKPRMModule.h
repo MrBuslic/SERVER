@@ -81,7 +81,6 @@ public:
 	}
 	void kpiSend();
 	void receiveFrame(QByteArray& ba);
-	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
 public:
 	QWaitCondition condition;

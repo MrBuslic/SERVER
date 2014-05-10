@@ -13,6 +13,7 @@
 #pragma warning (pop)
 #include <fstream>
 #include <iterator>
+#include <frameReceiver.h>
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
 
@@ -692,44 +693,10 @@ void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 	frame_num = 1;
 }
 
-QString MKPRMReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list)
-{
-
-	QString res = "";
-	QFile file(f_name);
-	if(!file.open(QIODevice::ReadOnly))
-	{
-		ret_list.clear();
-		return  QString("Ошибка чтения файла %1").arg(file.fileName());
-	}
-
-	if(endStrNum < startStrNum)
-	{
-		int tmp = startStrNum;
-		startStrNum = endStrNum;
-		endStrNum = tmp;
-	}
-
-	if(startStrNum < 0)
-		startStrNum = 0;
-
-	if(endStrNum < 0)
-		endStrNum = 0;
-
-	int need_strs = (endStrNum == startStrNum) ? 1 : endStrNum - startStrNum + 1;
-	
-	file.seek(startStrNum * bytes_in_str);
-	for(int i = 0; i < need_strs; ++i)
-		ret_list.push_back(file.read(bytes_in_str));
-	file.close();
-
-	return res;
-}
-
 QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list)
 {
 	QString res = "";
 	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum));
 	int bytes_in_str = mkprm_dev->Get_PAR_REZH().value(1, 0);
-	return MKPRMReceiver::readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
+	return FrameTcpReceiver::readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
 }

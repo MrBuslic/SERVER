@@ -170,7 +170,7 @@ private:
 	bool checkFrameData(int type);
 	QString errorMCALIBStr;
 public slots:
-	//void sendIbepState(bool show_msg = false);
+	void sendIbepState(double U, double I, double P, int Rmin, int Rmax);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
 	{

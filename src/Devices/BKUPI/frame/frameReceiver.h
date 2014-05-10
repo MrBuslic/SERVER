@@ -236,6 +236,7 @@ public:
 	}
 	QWaitCondition condition;
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
+	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
 protected:
 	void run();
 private:
