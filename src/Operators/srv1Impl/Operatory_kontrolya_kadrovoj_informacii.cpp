@@ -188,25 +188,33 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 								);
 	int cur_CHBN = 0;
 	int five_errors_byte = 0;
-	/*QVarianList dat;
-	POLUCHIT_STROKI_KADRA_impl(i, par_rez[2]; jpar_rez[2] + par_rez[3] - 1, );*/
+	int bytes_in_str = par_rez[1];
+
 	for(int i = 0, end = N; i < end; ++i)
 	{
 		QByteArray vals;
 		switch(frame_source)
 		{
 			case MKI :
-			{
-				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-				vals = receive_frames[i].getSPInf();
-			}
-			break;
 			case MKPRM_TH:
 			{
-				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
-				vals = receive_frames[i].getSPInf();
+				//auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				QVariantList tmp_strs;
+				POLUCHIT_STROKI_KADRA_impl(i, par_rez[2] - 1, par_rez[2] + par_rez[3] - 2, tmp_strs);
+				
+				for(int j = 0; j < par_rez[3] - 1; ++j)
+					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(tmp_strs[(j * bytes_in_str) + k].toUInt());
+
+				//vals = receive_frames[i].getSPInf();
 			}
 			break;
+			/*case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				//vals = receive_frames[i].getSPInf();
+			}
+			break;*/
 			default :
 			{
 				MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
@@ -1618,8 +1626,8 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 
 	return res;
 }
-/*
-int MApplication::KONTROL_SP_TEST_impl(int N,int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1)
+
+int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 	int must_miss = 1;
@@ -1646,43 +1654,57 @@ int MApplication::KONTROL_SP_TEST_impl(int N,int STR_NACH, int STR_KON, int CHBN
 	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
 		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 
-	if(frame_count < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-								.arg(N).arg(frame_count).toStdString().c_str()
+
+	if((KADR_NACH > KADR_KON) || (KADR_NACH <= 0) || (frame_count < KADR_KON))
+		throw std::logic_error(QString("Задано для обработки недопустимое число кадров с %1 по %2 при числе принятых кадров %3")
+								.arg(KADR_NACH).arg(KADR_KON).arg(frame_count).toStdString().c_str()
 								);
 
-	if((STR_NACH < par_rez[2]) ||  (STR_KON >= par_rez[2] + par_rez[3]))
+	if((STR_NACH > STR_KON) || (STR_NACH < par_rez[2]) ||  (STR_KON > par_rez[2] + par_rez[3] - 1))
 		throw std::logic_error(QString("Ошибка: номера строк не соотвествуют режиму приема. Заданные - нач. %1 кон. %2 , требуемые - нач. %3 кон. %4")
 								.arg(STR_NACH)
 								.arg(STR_KON)
 								.arg(par_rez[2])
 								.arg(par_rez[2] + par_rez[3] - 1)
 								.toStdString());
+	if(ETALON1.isEmpty())
+		throw std::logic_error("Ошибка: массив эталонов пуст");
 
 	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
 		
-	for(int i = 0, end = N; i < end; ++i)
+	for(int i = KADR_NACH - 1, end = KADR_KON; i < end; ++i)
 	{
 		QByteArray vals;
 		
 		switch(frame_source)
 		{
 			case MKI :
-			{
-				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-				QByteArray tmp_vals = receive_frames[i].getSPInf();
-				vals.resize(STR_KON * bytes_in_str);
-				std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
-			}
-			break;
 			case MKPRM_TH:
 			{
-				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
-				QByteArray tmp_vals = receive_frames[i].getSPInf();
-				vals.resize(STR_KON * bytes_in_str);
-				std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+				QVariantList tmp_strs;
+				POLUCHIT_STROKI_KADRA_impl(i, STR_NACH - 1, STR_KON - 1, tmp_strs);
+				
+				for(int j = 0; j < STR_KON - STR_NACH; ++j)
+					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(tmp_strs[(j * bytes_in_str) + k].toUInt());
 			}
 			break;
+			//case MKI :
+			//{
+			//	auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			//	QByteArray tmp_vals = receive_frames[i].getSPInf();
+			//	vals.resize(STR_KON * bytes_in_str);
+			//	std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+			//}
+			//break;
+			//case MKPRM_TH:
+			//{
+			//	auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+			//	QByteArray tmp_vals = receive_frames[i].getSPInf();
+			//	vals.resize(STR_KON * bytes_in_str);
+			//	std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+			//}
+			//break;
 			default :
 			{
 				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
@@ -1706,7 +1728,7 @@ int MApplication::KONTROL_SP_TEST_impl(int N,int STR_NACH, int STR_KON, int CHBN
 			{
 				cur_CHBN += tmp;
 
-				if(five_errors_byte++ < 5)
+				if(five_errors_byte++ < 10)
 					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
 					.arg(i + 1).arg(int(std::distance(vals.begin(), itr) / par_rez[1])).arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0')));
 			}
@@ -1718,4 +1740,3 @@ int MApplication::KONTROL_SP_TEST_impl(int N,int STR_NACH, int STR_KON, int CHBN
 
 	return res;
 }
-*/

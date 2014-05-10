@@ -39,10 +39,10 @@ public:
 	{
 		return kfk;
 	}
-	const QByteArray& getSPInf()
+	/*const QByteArray& getSPInf()
 	{
 		return sp;
-	}
+	}*/
 	enum KVIT_FLAGS{NET_KPI = 1, DA_KPI = 2, NET_SCHZK = 4, DA_SCHZK = 8};
 	int getFindKvit();
 	const QList<WORD>& getImitCBKInf()
