@@ -83,7 +83,7 @@ MApplication::MApplication(QObject *parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	connect(&ibep_thread, SIGNAL(changeIbepStatus(double, double, double, int, int)), this, SIGNAL(changeIbepStatus(double, double, double, int, int)));
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(double, double, double, int, int)), this, SLOT(sendIbepState(double, double, double, int, int)));
 	connect(&ibep_thread, SIGNAL(izolError()), this, SLOT(SetIzolError()));
 	connect(&ibep_thread, SIGNAL(overPowerError()), this, SLOT(SetOverPowerError()));
 	connect(&ibep_thread, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)));
@@ -92,12 +92,12 @@ MApplication::MApplication(QObject *parent)
 
 void MApplication::sendIbepState(double U, double I, double P, int Rmin, int Rmax)
 {
-			ibep_p = P;
-			ibep_u = U;
-			ibep_i = I;
-			ibep_rmin = Rmin;
-			ibep_rplus = Rmax;
-			changeIbepStatus(U, I, P, Rmin, Rmax);
+	ibep_p = P;
+	ibep_u = U;
+	ibep_i = I;
+	ibep_rmin = Rmin;
+	ibep_rplus = Rmax;
+	emit changeIbepStatus(U, I, P, Rmin, Rmax);
 }
 
 void MApplication::makeSignals(const IBEPINFO& info, bool show_msg)
