@@ -1740,3 +1740,9 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 
 	return res;
 }
+
+int MApplication::STOP_PRIEM_MKPRM_impl()
+{
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	return !mkprm_dev->stopReceiveFrames();
+}

@@ -496,6 +496,7 @@ QVariantList MKPRMModuleDevice::getFrameData()
 void MKPRMModuleDevice::startReceiveFrames(const int& N)
 {
 	cur_type = THREAD;
+	stopReceiveFrames();
 	mkprm_receiver.start();
 	mkprm_receiver.setMaxReceiveFrames(N);
 }
@@ -538,7 +539,7 @@ void MKPRMReceiver::run()
 	int bytes_in_str = par_rez[1];
 	int size = strs_int_frame * bytes_in_str;
 	int full_size = size * 4;//выделяем память под 4 т.к. для пи 15 это максимум, но утсройство само перетрет
-
+	working = true;
 	mkprm_dev->allocMemory(full_size * 4);
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
@@ -550,7 +551,7 @@ void MKPRMReceiver::run()
 	frame_num = 0;
 	mkprm_dev->start();
 	
-	while(frame_num < need_frames)
+	while((frame_num < need_frames) && working)
 	{
 		++frame_num;
 
@@ -683,6 +684,16 @@ void  MKPRMModuleDevice::receiveFrame(QByteArray& ba)
 	mkprm_receiver.receiveFrame(ba);
 }
 
+bool MKPRMModuleDevice::stopReceiveFrames()
+{
+	if(mkprm_receiver.isRunning())
+	{
+		mkprm_receiver.stopReceiveFrames();
+		return mkprm_receiver.wait(30000);
+	}
+	return true;
+}
+
 void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 {
 	pfi.clearData();
@@ -702,3 +713,9 @@ QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum
 	int bytes_in_str = mkprm_dev->Get_PAR_REZH().value(1, 0);
 	return FrameTcpReceiver::readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
 }
+
+void MKPRMReceiver::stopReceiveFrames()
+{
+	working = false;
+}
+

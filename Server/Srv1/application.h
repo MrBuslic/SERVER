@@ -807,6 +807,7 @@ public slots:
 	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
 	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
 	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1);
+	int STOP_PRIEM_MKPRM();
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

@@ -81,6 +81,7 @@ public:
 	}
 	void kpiSend();
 	void receiveFrame(QByteArray& ba);
+	void stopReceiveFrames();
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
 public:
 	QWaitCondition condition;
@@ -97,6 +98,7 @@ private:
 	QString cur_mode;
 	bool imit_inf;
 	FrameInf last_fi_sync;
+	bool working;
 signals:
 	void finishReceive(int frames_count);
 };
@@ -303,6 +305,7 @@ public:
 	*/	
 	void setFrameWaitTime(int frameTime);
 	void startReceiveFrames(const int& N);
+	bool stopReceiveFrames();
 	QVariantList getFrameData();
 	void setCurReceiveType(inf_receive_type type)
 	{
