@@ -114,8 +114,10 @@ int MApplication::OTKL_IBEP_impl()
 	{
 		res = disc_ibep();
 		if(!res)
-			//ibep_timer.stop();
+		{
 			ibep_thread.stopSend();
+			ibep_thread.wait(3000);
+		}
 	}
 	else
 		toProtocol("Ошибка разрыва сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
