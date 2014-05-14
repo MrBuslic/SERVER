@@ -228,8 +228,7 @@ bool MApplication::connect_to_monitor()
 		int ask_code = 0;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-
-		while(!omni.Init(con_str))
+		while(!signalObj->Init(con_str))
 		{
 			ask_code = 2;
 			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
@@ -253,10 +252,12 @@ bool MApplication::connect_to_monitor()
 			signalObj = &SSignalClass::Instance();
 
 			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
-			commonLib::MonAppl* mon = omni.get_Monitor();
+			commonLib::MonAppl* mon = signalObj->get_Monitor();
+			omni.setMonitor(mon);
 			spo_bu.setMonitor(mon);
 
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
 			QObject::connect(mon,	SIGNAL(NPKError(int, QString)),		this,				SLOT(SetNPKError (int, QString)));

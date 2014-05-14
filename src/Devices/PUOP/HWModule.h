@@ -15,7 +15,7 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
 #include <Visa.h>
-
+#include "common.h"
 #pragma warning (pop)
 
 #ifdef _TEST_FACILITY_
@@ -215,6 +215,29 @@ class SignalClass : public QObject, public boost::noncopyable
 public:
 	///Конструктор класса SignalClass
 	SignalClass(){}
+	commonLib::MonAppl* get_Monitor() const
+	{
+		return const_cast<commonLib::MonAppl*>(&monitor);
+	}
+	bool Init(const QString& param)
+	{
+		if (!monitor.isNull())
+			return true;
+		SErrorLog::Instance().writeln(param);
+		monitor.clear();
+		bool test = monitor.setControl(param);
+		SErrorLog::Instance().writeln(monitor.isNull() ? "no connect" : "yes connect");
+
+		return !monitor.isNull();
+	}
+	QString time_stamp()
+	{
+		QString tmp;
+		emit timeStamp(tmp);
+		return tmp;
+	}
+private:
+	commonLib::MonAppl monitor;
 public slots:
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
@@ -224,7 +247,7 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
-		emit toProtocols(message);
+		emit toProtocols(time_stamp()+message);
 	}
 
 	/**
@@ -235,7 +258,7 @@ public slots:
 	 */
 	void toLog(const QString& message)
 	{
-		emit toLogs(message);
+		emit toLogs(time_stamp()+message);
 	}
 	
 	/**
@@ -274,6 +297,7 @@ signals:
 	 *  \param addr_list - список адресов подключенных клиентов
 	 */
 	void client_list_updated(QStringList addr_list);
+	void timeStamp(QString& tim_str);
 };
 
 SINGLETON_DEF(SignalClass);

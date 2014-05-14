@@ -335,7 +335,7 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
-		signalObj->toProtocol(time_stamp()+message);
+		signalObj->toProtocol(message);
 	}
 
 	/**
@@ -346,7 +346,7 @@ public slots:
 	 */
 	void toLog(const QString& message)
 	{
-		signalObj->toLog(time_stamp()+message);
+		signalObj->toLog(message);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту

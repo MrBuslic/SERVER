@@ -236,16 +236,8 @@ bool MApplication::connect_to_monitor()
 		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
-
-		mon.reset();
-		mon = boost::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
-
-		mon->setControl(con_str);
-
-		while (mon->isNull())
+		while(!signalObj->Init(con_str))
 		{
-			mon->setControl(con_str);
-
 			ask_code = 2;
 			emit emitAskReconnect("монитором со стороны второго сервера", ask_code);
 		
@@ -257,7 +249,6 @@ bool MApplication::connect_to_monitor()
 				toLog("Ошибка при соединении с монитором МКО");
 				break;
 			}
-
 		}
 		if(ask_code != 2)
 		{
@@ -266,9 +257,10 @@ bool MApplication::connect_to_monitor()
 	
 			toLog("Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
-			signalObj = &SSignalClass::Instance();
+
 
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
 		}
 		return true;
 
