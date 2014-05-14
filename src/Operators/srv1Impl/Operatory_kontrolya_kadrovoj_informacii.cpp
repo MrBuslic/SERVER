@@ -1616,18 +1616,22 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 	if(frame_file.size() > (0x400000000 * sizeof(BYTE)))
 		throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
 
-	frame_source = MKPRM_TH;
+	frame_source = MKPRM;
 	QByteArray ba = frame_file.readAll();
 	frame_file.close();
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	mkprm_dev->set_mode(REZHIM);
-	mkprm_dev->receiveFrame(ba);
-
+	QString ret_str = mkprm_dev->receiveFrame(ba);
+	if(ret_str.isEmpty())
+	{
+		toProtocol(ret_str);
+		return LOGIC_ERROR;
+	}
 	return res;
 }
 
-int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1)
+int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT)
 {
 	int res = SUCCESS;
 	int must_miss = 1;
@@ -1667,12 +1671,15 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 								.arg(par_rez[2])
 								.arg(par_rez[2] + par_rez[3] - 1)
 								.toStdString());
+	if((TAKT >= (par_rez[5] + par_rez[4] - 1)) || (TAKT < 0))
+		throw std::logic_error(QString("Параметр смещения %1 не соотвествует допустимому диапазону от 0 до %2 ").arg(TAKT).arg(par_rez[5] + par_rez[4] - 1).toStdString());
+
 	if(ETALON1.isEmpty())
 		throw std::logic_error("Ошибка: массив эталонов пуст");
 
 	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
 		
-	for(int i = KADR_NACH - 1, end = KADR_KON; i < end; ++i)
+	for(int i = KADR_NACH, end = KADR_KON; i <= end; ++i)
 	{
 		QByteArray vals;
 		
@@ -1685,7 +1692,7 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 				POLUCHIT_STROKI_KADRA_impl(i, STR_NACH - 1, STR_KON - 1, tmp_strs);
 				
 				for(int j = 0; j < STR_KON - STR_NACH; ++j)
-					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+					for(int k = ((j == 0) ? TAKT : par_rez[4] - 1), end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
 						vals.push_back(tmp_strs[(j * bytes_in_str) + k].toUInt());
 			}
 			break;
@@ -1711,18 +1718,21 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 
 				for(int j = STR_NACH; j < STR_KON + 1; ++j)
 					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
-						vals.push_back(receive_frames[i][j - 1][k]);
+						vals.push_back(receive_frames[i - 1][j - 1][k]);
 			}
 
 		}
-		int ind = 0;
-		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind)
+		int ind = 0, et_ind = 0;
+		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind, ++et_ind)
 		{
 			if(ind == par_rez[5])
 				ind = 0;
 
+			if(et_ind == ETALON1.count())
+				et_ind = 0;
+
 			std::bitset<8> val = *itr;
-			std::bitset<8> et = (ind % 2) ? ETALON1[ind % ETALON1.count()].toInt() & 0xFF : ETALON1[ind % ETALON1.count()].toInt() >> 8;
+			std::bitset<8> et = BYTE(ETALON1[et_ind].toUInt());
 			int tmp = (et ^ val).count();
 			if(tmp)
 			{

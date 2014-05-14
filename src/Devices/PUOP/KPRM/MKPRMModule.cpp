@@ -679,9 +679,29 @@ bool MKPRMModuleDevice::readFrameData(QByteArray& data, long& str_read)
 	return false;
 }
 
-void  MKPRMModuleDevice::receiveFrame(QByteArray& ba)
+QString  MKPRMModuleDevice::receiveFrame(QByteArray& ba)
 {
-	mkprm_receiver.receiveFrame(ba);
+	auto par_rez = Get_PAR_REZH();
+	int need_str = par_rez[0], bytes_in_str = par_rez[1];
+
+	if(ba.count() < (need_str * bytes_in_str))
+		return QString("Ошибка: размер файла %1 не соответствует требуемому %2").arg(ba.count()).arg(need_str * bytes_in_str);
+
+	receive_frames_count = 0;
+	receive_frames.clear();
+	/////////Добавление_в_массив3//////
+	QList<QByteArray> n_frame;
+	for(int j = 0; j < need_str; ++j)
+	{
+		QByteArray n_str;
+		n_str.resize(bytes_in_str);
+		std::copy(ba.begin() + j * bytes_in_str, ba.begin() + j * bytes_in_str + bytes_in_str, n_str.begin());
+
+		n_frame.push_back(n_str);
+	}
+	++receive_frames_count;
+	receive_frames.push_back(n_frame);
+	return "";
 }
 
 bool MKPRMModuleDevice::stopReceiveFrames()

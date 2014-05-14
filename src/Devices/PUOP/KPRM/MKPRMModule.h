@@ -313,7 +313,7 @@ public:
 	}
 	const QList<FrameInf>& getReceiveFramesByTh();
 	bool readFrameData(QByteArray& data, long& str_read);
-	void receiveFrame(QByteArray& ba);
+	QString receiveFrame(QByteArray& ba);
 	QList<QByteArray>& getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 	{
 		QList<QByteArray> ret_list;
