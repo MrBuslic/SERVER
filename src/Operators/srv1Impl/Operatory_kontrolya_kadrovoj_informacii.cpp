@@ -1717,7 +1717,7 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
 
 				for(int j = STR_NACH; j < STR_KON + 1; ++j)
-					for(int k = ((j == 0) ? TAKT : par_rez[4] - 1), end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+					for(int k = ((j == STR_NACH) ? TAKT : par_rez[4] - 1), end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
 						vals.push_back(receive_frames[i - 1][j - 1][k]);
 			}
 
