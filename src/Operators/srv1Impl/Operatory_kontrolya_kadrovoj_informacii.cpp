@@ -1623,7 +1623,7 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	mkprm_dev->set_mode(REZHIM);
 	QString ret_str = mkprm_dev->receiveFrame(ba);
-	if(ret_str.isEmpty())
+	if(!ret_str.isEmpty())
 	{
 		toProtocol(ret_str);
 		return LOGIC_ERROR;
@@ -1717,12 +1717,12 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
 
 				for(int j = STR_NACH; j < STR_KON + 1; ++j)
-					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+					for(int k = ((j == 0) ? TAKT : par_rez[4] - 1), end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
 						vals.push_back(receive_frames[i - 1][j - 1][k]);
 			}
 
 		}
-		int ind = 0, et_ind = 0;
+		int ind = TAKT, et_ind = 0;
 		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind, ++et_ind)
 		{
 			if(ind == par_rez[5])
@@ -1739,8 +1739,13 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 				cur_CHBN += tmp;
 
 				if(five_errors_byte++ < 10)
-					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
-					.arg(i + 1).arg(int(std::distance(vals.begin(), itr) / par_rez[1])).arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0')) .arg(et.to_ulong(), 2, 16, QChar('0')));
+					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон(№%5) 0x%6 несовпадение бит данных")
+					.arg(i)
+					.arg(int(std::distance(vals.begin(), itr) / par_rez[1]) + 2)
+					.arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0'))
+					.arg(et_ind)
+					.arg(et.to_ulong(), 2, 16, QChar('0'))
+					);
 			}
 		}
 	}
