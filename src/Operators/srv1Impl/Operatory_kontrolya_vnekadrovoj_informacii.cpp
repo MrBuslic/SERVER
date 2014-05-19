@@ -1955,7 +1955,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-	bool gsch_res = (*gsch_module)->check_gsch(NK);
+	bool gsch_res = (*gsch_module)->check_gsch(NK, TICK_COUNT*4, true, true);
 	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 	if(!gsch_res)
 		LOG_AND_RETURN("Статистический контроль ГСЧ НЕ НОРМА", LOGIC_ERROR);
