@@ -1955,7 +1955,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-	bool gsch_res = (*gsch_module)->check_gsch(NK, TICK_COUNT*4, true, true);
+	bool gsch_res = (*gsch_module)->check_gsch(NK, TICK_COUNT*4, true, getModuleReference<KPRDModule>().get_mode());
 	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 	if(!gsch_res)
 		LOG_AND_RETURN("Статистический контроль ГСЧ НЕ НОРМА", LOGIC_ERROR);
@@ -2036,7 +2036,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 		tmp_str += tmp_val.toString() + ",";
 	tmp_str.chop(1);
 	toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
-	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
+	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false, getModuleReference<KPRDModule>().get_mode());
 	toProtocol (QString("ГСЧ %1").arg(high_lvl ? "обнаружен" : "не обнаружен"));
 	if((high_lvl && !NALICHIE) || (!high_lvl && NALICHIE))
 		res = LOGIC_ERROR; 

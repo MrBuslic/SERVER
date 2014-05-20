@@ -167,11 +167,13 @@ void OLSModuleDevice::wait_received(int count)
 		QApplication::processEvents();
 		if (received)
 			return;
+		/*
 		ViUInt16 flag;
 		int stat = unols_status_Q(handler, GENERATOR, &flag, NULL, NULL);
 		throw_error(stat);
 		if (flag == UNOLS_STOP)
 			return;
+		*/
 		n++;
 		if (n>(count*1.1))
 			throw std::exception("Данные не были получены");
