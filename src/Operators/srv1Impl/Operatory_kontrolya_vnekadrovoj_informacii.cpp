@@ -2511,9 +2511,9 @@ QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool m
 
 	QVariantList data;
 	if (isMBK04)
-		mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
-	else
 		mon->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
+	else
+		mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
 
 	if (data.empty())
 	{
