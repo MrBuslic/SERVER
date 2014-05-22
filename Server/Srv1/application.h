@@ -613,13 +613,21 @@ public slots:
 	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 
+	//////////////////////////////////////////////////////////////////////////
+	// Контроль массивов
 	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 		const QString& arrName = "");
 	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
 		const BU_Data::DataArrayId arrId);
+	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
 
-	// Контроль массивов
+
+	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
+
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);

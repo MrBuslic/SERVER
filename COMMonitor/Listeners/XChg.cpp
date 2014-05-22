@@ -63,8 +63,8 @@ void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
 	{
 		double currentTime = pService->GetTime();
 
-		if (currentTime < 1.0) // БВ ещё не пошло
-			return;
+		/*if (currentTime < 1.0) // БВ ещё не пошло
+			return;*/
 
 		// если время ещё не настало, пропускаем анализ сообщения
 		if (currentTime < timeStart)

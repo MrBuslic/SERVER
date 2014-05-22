@@ -35,7 +35,7 @@ namespace BU_Data
 		onboardTimeType onboardTime; 
 	};
 
-	template <typename T, int states = 10>
+	template <typename T, int states = 100>
 	class SnapshotStorage
 	{
 		static const int NUM_STATES = states;

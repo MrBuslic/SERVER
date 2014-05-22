@@ -1,7 +1,6 @@
 #ifndef BU_ARRAYIDS_H
 #define BU_ARRAYIDS_H
 
-#include <map>
 #include <tuple>
 #include <QString>
 #include <QVariantList>
@@ -41,6 +40,7 @@ namespace BU_Data
 	public:
 		// can throw
 		static QString DumpArray(const DataArrayId arrId, const QVariantList& vals);
+		static QVariantList DumpArrayValues(const DataArrayId arrId, const QVariantList& vals);
 
 		static bool CheckArray(const DataArrayId arrId, const QVariantList& vals, 
 			const QVariantList& refVals, QString& messages);
@@ -92,13 +92,12 @@ namespace BU_Data
 		static ArrayDescriptions MakeArrays();
 	};
 
-	// Преобразует строчное имя массива в его идентификатор
+	// Преобразует строчное имя массива в его идентификатор и обратно
 	class NameResolver
 	{
 	public:
 		static DataArrayId GetId(const QString& src);
-	private:
-		static const std::map<QString, BU_Data::DataArrayId> IdMap;
+		static QString GetName(const DataArrayId& id);
 	};
 }
 

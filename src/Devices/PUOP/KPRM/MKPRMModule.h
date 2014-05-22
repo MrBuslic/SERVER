@@ -314,11 +314,11 @@ public:
 	const QList<FrameInf>& getReceiveFramesByTh();
 	bool readFrameData(QByteArray& data, long& str_read);
 	QString receiveFrame(QByteArray& ba);
-	QList<QByteArray>& getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
+	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 	{
 		QList<QByteArray> ret_list;
 		res = mkprm_receiver.getFrameStrs(frameNum, startStrNum, endStrNum, ret_list);
-		return ret_list;
+		return ret_list; 
 	}
 	void kpiSend()
 	{

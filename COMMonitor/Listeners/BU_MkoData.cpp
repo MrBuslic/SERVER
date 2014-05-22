@@ -85,18 +85,18 @@ QString BU_MkoData_Listener::ProcessCollectedBlock()
 
 	double currentTime = pService->GetTime();
 
-	if (currentTime < 1.0) // БВ ещё не пошло
+	/*if (currentTime < 1.0) // БВ ещё не пошло
 		throw std::runtime_error(
 		QString("BU_MkoData_Listener: ошибка получения метки времени при сохранеии массива с ID=%1 (%2 слов)")\
 			.arg(static_cast<int>(currentBlockType))\
 			.arg(currentData.length())\
-		.toLocal8Bit());
+		.toLocal8Bit());*/
 
 	auto newState = snapshotStorage->Add(currentTime);
 	newState->setData(currentBlockType, currentData);
 
-	QString msg = QString("BU_MkoData_Listener: mass = %1 (%2) @ %3")\
-		.arg(currentBlockType).arg(currentData.length()).arg(currentTime);
+	QString msg = QString("BU_MkoData_Listener: mass = %1 (%2 words) @ time = %3 s")\
+		.arg(NameResolver::GetName(currentBlockType)).arg(currentData.length()).arg(currentTime);
 
 	currentData.clear();
 	currentBlockPartIdx = 0;
@@ -109,4 +109,3 @@ BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoArraysHolder* dataSrc,
 	: currentBlockType(DATA_DUMMY), currentBlockPartIdx(0), pDataSrc(dataSrc),
 	MonitorServicesConsumer(_pService)
 {	}
-

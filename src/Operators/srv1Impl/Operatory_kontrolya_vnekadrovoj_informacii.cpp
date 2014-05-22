@@ -2197,6 +2197,8 @@ int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 	return SUCCESS;
 }
 
+//////////////////////////////////////////////////////////////////////////
+
 int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
@@ -2264,6 +2266,8 @@ int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QV
 
 	return SUCCESS;
 }
+
+//////////////////////////////////////////////////////////////////////////
 
 bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 	const QString& arrName)
@@ -2492,3 +2496,60 @@ int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_KORR) ? SUCCESS : LOGIC_ERROR;
 }
 
+//////////////////////////////////////////////////////////////////////////
+
+QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted)
+{
+	M.replace(QChar('М'), QChar('M')); // кириллицу на латиницу
+	
+	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(M);
+
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	double rawSeconds = get_bv_seconds_double(BV);
+
+	QVariantList data;
+	if (isMBK04)
+		mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
+	else
+		mon->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
+
+	if (data.empty())
+	{
+		throw std::runtime_error("От монитора получен пустой массив!");
+	}
+
+	if (!makeFormatted)
+		return data;
+
+	return BU_Data::ArrayDescriptionsHolder::DumpArrayValues(arrId, data);
+}
+
+int MApplication::CHTENIE_MASSIVA_MKO_SD_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, false, false);
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_MASSIVA_MKO_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, false, true);
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_MASSIVA_UFK_SD_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, true, false);
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_MASSIVA_UFK_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, true, true);
+	return SUCCESS;
+}
