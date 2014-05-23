@@ -83,52 +83,23 @@ MApplication::MApplication(QObject *parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	connect(&ibep_thread, SIGNAL(changeIbepStatus(double, double, double, int, int)), this, SIGNAL(changeIbepStatus(double, double, double, int, int)));
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(double, double, double, int, int)), this, SLOT(sendIbepState(double, double, double, int, int)));
 	connect(&ibep_thread, SIGNAL(izolError()), this, SLOT(SetIzolError()));
 	connect(&ibep_thread, SIGNAL(overPowerError()), this, SLOT(SetOverPowerError()));
 	connect(&ibep_thread, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)));
 	//connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
 
-/*void MApplication::sendIbepState(bool show_msg)
+void MApplication::sendIbepState(double U, double I, double P, int Rmin, int Rmax)
 {
-	if(!MCA_LIB)
-		return;
-
-	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
-	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
-	IBEPINFO  info;
-	if(get_ibep_inf != NULL)
-	{
-		int res = get_ibep_inf(&info);
-		if(!res)
-		{
-			if (npk_mosch_armed)
-			{
-				if ( info.P > max_power )
-				{
-					SetOverPowerError();
-					npk_mosch_armed = false;
-				}
-			}
-			if (npk_izol_armed)
-			{
-				if ( (info.Rmin < min_resistance) || (info.Rplus < min_resistance))
-				{
-					SetIzolError();
-					npk_izol_armed = false;
-				}
-			}
-			ibep_p = info.P;
-			ibep_u = info.U;
-			ibep_i = info.I;
-			ibep_rmin = info.Rmin;
-			ibep_rplus = info.Rplus;
-			makeSignals(info, show_msg);
-		}
-	}
+	ibep_p = P;
+	ibep_u = U;
+	ibep_i = I;
+	ibep_rmin = Rmin;
+	ibep_rplus = Rmax;
+	emit changeIbepStatus(U, I, P, Rmin, Rmax);
 }
-*/
+
 void MApplication::makeSignals(const IBEPINFO& info, bool show_msg)
 {
 	emit changeIbepStatus(info.U, info.I, info.P, info.Rmin, info.Rplus);

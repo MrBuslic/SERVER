@@ -66,9 +66,10 @@ public:
 	{
 		return pfi.getReceiveData();
 	}
-	void setMode(const QString& mode)
+	void setMode(const QString& mode, QList<int> params)
 	{
 		cur_mode = mode;
+		pfi.setModeParams(mode, params);
 	}
 	void setDevice(MKPRMModuleDevice* dev)
 	{
@@ -79,12 +80,16 @@ public:
 		need_frames = N;
 	}
 	void kpiSend();
+	void receiveFrame(QByteArray& ba);
+	void stopReceiveFrames();
+	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
 public:
 	QWaitCondition condition;
 protected:
 	void run();
 private:
 	MKPRMModuleDevice* mkprm_dev;
+	QString frame_name_templ;
 	QString frames_path;
 	ProcessFrameInf pfi;
 	int frame_num;
@@ -93,6 +98,7 @@ private:
 	QString cur_mode;
 	bool imit_inf;
 	FrameInf last_fi_sync;
+	bool working;
 signals:
 	void finishReceive(int frames_count);
 };
@@ -299,13 +305,25 @@ public:
 	*/	
 	void setFrameWaitTime(int frameTime);
 	void startReceiveFrames(const int& N);
+	bool stopReceiveFrames();
 	QVariantList getFrameData();
 	void setCurReceiveType(inf_receive_type type)
 	{
 			cur_type = type;
 	}
 	const QList<FrameInf>& getReceiveFramesByTh();
-	bool readFrameData(char* data, long& str_read);
+	bool readFrameData(QByteArray& data, long& str_read);
+	QString receiveFrame(QByteArray& ba);
+	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
+	{
+		QList<QByteArray> ret_list;
+		res = mkprm_receiver.getFrameStrs(frameNum, startStrNum, endStrNum, ret_list);
+		return ret_list; 
+	}
+	void kpiSend()
+	{
+		mkprm_receiver.kpiSend();
+	}
 private:
 	inf_receive_type cur_type;
 	QMutex mutex;

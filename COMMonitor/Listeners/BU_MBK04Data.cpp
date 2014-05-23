@@ -80,8 +80,8 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 
 	double currentTime = pService->GetTime();
 
-	if (currentTime < 1.0) // БВ ещё не пошло
-		throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
+	//if (currentTime < 1.0) // БВ ещё не пошло
+	//	throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
 
 	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
 
@@ -101,8 +101,8 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 
 	statePtr->setDataPart(msgNum, dataPart);
 
-	throw ListenerMessage(QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ %4")\
-		.arg(static_cast<int>(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime).toLocal8Bit());
+	throw ListenerMessage(QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ time = %4")\
+		.arg(NameResolver::GetName(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime).toLocal8Bit());
 }
 
 BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr, 
@@ -113,5 +113,4 @@ BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr,
 void BU_MBK04Data_Listener::loadConfig( const std::string& path )
 {
 	m_arrayDataHolder.load(path);
-
 }

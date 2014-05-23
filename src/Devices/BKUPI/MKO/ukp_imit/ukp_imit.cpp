@@ -69,13 +69,13 @@ void UKP_Imitator::bku_timer_slot()
 			cur_UTC.addSecs(1);
 			cur_BV++;
 			SSignalClass::Instance().toLog(QString("new second %1 pre").arg(cur_BV));
-			//utc_arr = (unsigned short*)decode_utc(cur_UTC); // FIXME: BUGBUG: что это за хрень вообще?
+			//utc_arr = (unsigned short*)decode_utc(cur_UTC); // FIXME: BUGBUG: С‡С‚Рѕ СЌС‚Рѕ Р·Р° С…СЂРµРЅСЊ РІРѕРѕР±С‰Рµ?
 			if ((cur_UTC.date().year() > 2000) && (cur_UTC.date().year() < 2063))
 			{
 				int tmp = decode_utc(cur_UTC);
 
 				utc_arr[0] = (tmp >> 16) & 0xFFFF;
-				utc_arr[1] = tmp & 0xFFFF;			// FIXME: поправил вслепую, проверить!
+				utc_arr[1] = tmp & 0xFFFF;			// FIXME: РїРѕРїСЂР°РІРёР» РІСЃР»РµРїСѓСЋ, РїСЂРѕРІРµСЂРёС‚СЊ!
 			}
 
 			UKP_DATA::iterator ukp_itr = imit_data.find(cur_BV);
@@ -131,7 +131,7 @@ void UKP_Imitator::bku_timer_slot()
 
 			SSignalClass::Instance().toLog(QString("tmci arr %1 pre").arg(inf_KK));
 			last_tmci[0] = tmci_KK;
-			last_tmci[127] = UKP_FRAME::eval_crc(last_tmci, 127);//только 1-й такт
+			last_tmci[127] = UKP_FRAME::eval_crc(last_tmci, 127);//С‚РѕР»СЊРєРѕ 1-Р№ С‚Р°РєС‚
 			ab->send_data_packet_async(TMCI_SUBADR, TMCI_SIZE, last_tmci.get());
 			SSignalClass::Instance().toLog(QString("tmci arr %1 post").arg(inf_KK));
 			SSignalClass::Instance().toLog(QString("new second %1 post").arg(cur_BV));
@@ -162,12 +162,12 @@ void UKP_Imitator::bku_timer_slot()
 	catch (std::exception &e)
 	{
 		//SErrorLog::Instance().writeln(e.what());
-		SSignalClass::Instance().toProtocol(QString("Исключение в имитаторе УКП: %1").arg(e.what()));
+		SSignalClass::Instance().toProtocol(QString("РСЃРєР»СЋС‡РµРЅРёРµ РІ РёРјРёС‚Р°С‚РѕСЂРµ РЈРљРџ: %1").arg(e.what()));
 	}
 	catch(...)
 	{
-		//SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
-		SSignalClass::Instance().toProtocol("Неизвестное исключение в имитаторе УКП");
+		//SErrorLog::Instance().writeln("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ РІ РёРјРёС‚Р°С‚РѕСЂРµ РЈРљРџ");
+		SSignalClass::Instance().toProtocol("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ РІ РёРјРёС‚Р°С‚РѕСЂРµ РЈРљРџ");
 	}
 }
 
@@ -218,7 +218,7 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 		ukp_itr = imit_data.insert(BV, form_arrays());
 	ARRAY_DATA::iterator array_itr = ukp_itr->find(subadr);
 	if (array_itr == ukp_itr->end())
-		throw std::exception("Недопустимый подадрес для имитатора УКП");
+		throw std::exception("РќРµРґРѕРїСѓСЃС‚РёРјС‹Р№ РїРѕРґР°РґСЂРµСЃ РґР»СЏ РёРјРёС‚Р°С‚РѕСЂР° РЈРљРџ");
 	array_itr.value().new_array = true;
 	for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
 	{
@@ -280,7 +280,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 		}
 		bku_timer.stop();
 		bku_timer.start(200);
-		state_KK = ( (int)(state_KK/5) + 1) * 5;//выравнивание секундной метки
+		state_KK = ( (int)(state_KK/5) + 1) * 5;//РІС‹СЂР°РІРЅРёРІР°РЅРёРµ СЃРµРєСѓРЅРґРЅРѕР№ РјРµС‚РєРё
 	}
 }
 

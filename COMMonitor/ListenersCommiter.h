@@ -19,12 +19,10 @@ class ListenersCommiter : public QThread
 	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
 	// Флаг завершения работы
 	QAtomicInt run_it;
+	QMutex list_mutex;
 public:
 	// Добавление сообщения в цепочку обработки
-	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1) 
-	{
-		msgs_1.push_back(msg_1);
-	}
+	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1);
 	// Остановка потока
 	void reset()
 	{

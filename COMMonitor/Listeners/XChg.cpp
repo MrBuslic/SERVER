@@ -31,6 +31,8 @@ bool BaseXChgListener::checkSwdMatch(const OMNI_msg& mko_msg)
 		return (mko_msg.noReply == 1);
 	case SWD_ANY:
 		return true;
+	case SWD_NOFLAGS:
+		return ((mko_msg.swd & 0xF800) == getGoodOs(addr));
 	default:
 		return (static_cast<unsigned short>(swd & 0xFFFF) == mko_msg.swd);
 	}
@@ -61,8 +63,8 @@ void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
 	{
 		double currentTime = pService->GetTime();
 
-		if (currentTime < 1.0) // БВ ещё не пошло
-			return;
+		/*if (currentTime < 1.0) // БВ ещё не пошло
+			return;*/
 
 		// если время ещё не настало, пропускаем анализ сообщения
 		if (currentTime < timeStart)

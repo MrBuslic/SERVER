@@ -11,6 +11,7 @@
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
 #include <boost/foreach.hpp>
+#include <boost/bimap.hpp>
 
 using boost::property_tree::ptree;
 
@@ -18,42 +19,65 @@ namespace BU_Data
 {
 
 #pragma region IdMap
-	const std::map<QString, BU_Data::DataArrayId> NameResolver::IdMap = boost::assign::map_list_of
-		("M1",  M1)
-		("M2",  M2)
-		("M3",  M3)
-		("M4",  M4)
-		("M5",  M5)
-		("M6",  M6)
-		("M7",  M7)
-		("M8",  M8)
-		("M9",  M9)
-		("M10", M10)
-		("M11", M11)
-		("M12", M12)
-		("M13", M13)
-		("M14", M14)
-		("M15", M15)
-		("M16", M16)
-		("M17", M17)
-		("M18", M18)
-		("M19", M19)
-		("M20", M20)
-		("M21", M21)
-		("M22", M22)
-		("M23", M23)
-		("M24", M24)
-		("M25", M25)
-		("M26", M26)
-		("M27", M27)
-		("M28", M28)
-		("UKP_VREMYA", UKP_VREMYA)
-		("UKP_NAVIG",  UKP_NAVIG)
-		("UKP_ORIENT", UKP_ORIENT)
-		("UKP_KORR",   UKP_KORR)
-		("UKP_MCI",    UKP_MCI)
-		("UKP_UPR_INF",UKP_UPR_INF)
-		("UKP_MIRPK",  UKP_MIRPK);
+	typedef boost::bimap<QString, DataArrayId> ARRAY_NAME_MAPPING;
+	//const std::map<QString, BU_Data::DataArrayId> NameResolver::IdMap = boost::assign::map_list_of
+	static const ARRAY_NAME_MAPPING IdMap = boost::assign::list_of<ARRAY_NAME_MAPPING::relation> //<QString, DataArrayId>
+		(QString("M1"),  M1)
+		(QString("M2"),  M2)
+		(QString("M3"),  M3)
+		(QString("M4"),  M4)
+		(QString("M5"),  M5)
+		(QString("M6"),  M6)
+		(QString("M7"),  M7)
+		(QString("M8"),  M8)
+		(QString("M9"),  M9)
+		(QString("M10"), M10)
+		(QString("M11"), M11)
+		(QString("M12"), M12)
+		(QString("M13"), M13)
+		(QString("M14"), M14)
+		(QString("M15"), M15)
+		(QString("M16"), M16)
+		(QString("M17"), M17)
+		(QString("M18"), M18)
+		(QString("M19"), M19)
+		(QString("M20"), M20)
+		(QString("M21"), M21)
+		(QString("M22"), M22)
+		(QString("M23"), M23)
+		(QString("M24"), M24)
+		(QString("M25"), M25)
+		(QString("M26"), M26)
+		(QString("M27"), M27)
+		(QString("M28"), M28)
+		(QString("UKP_VREMYA"), UKP_VREMYA)
+		(QString("UKP_NAVIG"),  UKP_NAVIG)
+		(QString("UKP_ORIENT"), UKP_ORIENT)
+		(QString("UKP_KORR"),   UKP_KORR)
+		(QString("UKP_MCI"),    UKP_MCI)
+		(QString("UKP_UPR_INF"),UKP_UPR_INF)
+		(QString("UKP_MIRPK"),  UKP_MIRPK);
+
+
+	QString NameResolver::GetName(const DataArrayId& id)
+	{
+		auto it = IdMap.right.find(id);
+		if (it == IdMap.right.end())
+			throw std::runtime_error("Неподдерживаемый тип массива");
+
+		return it->second;
+	}
+
+
+	BU_Data::DataArrayId NameResolver::GetId(const QString& src)
+	{
+		auto it = IdMap.left.find(src);
+		if (it == IdMap.left.end())
+			throw std::runtime_error("Неподдерживаемый тип массива");
+
+		return it->second;
+	}
+
 #pragma endregion
 
 #pragma region DescrMap
@@ -169,15 +193,6 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 }
 
 #pragma endregion
-
-BU_Data::DataArrayId NameResolver::GetId(const QString& src)
-{
-	auto it = IdMap.find(src);
-	if (it == IdMap.end())
-		throw std::exception("Неподдерживаемый тип массива");
-
-	return it->second;
-}
 
 static QString DumpShort(const QVariantList& vals, const int wordNum)
 {
@@ -366,6 +381,24 @@ bool ArrayDescriptionsHolder::CheckElement(const QString& refVal,
 		throw std::invalid_argument("Неизвестный тип параметра!");
 
 	return false;
+}
+
+QVariantList ArrayDescriptionsHolder::DumpArrayValues(const DataArrayId arrId, const QVariantList& vals)
+{
+	auto arrayDescr = BU_Data::ArrayDescriptionsHolder::ARRAYS.find(arrId);
+	if (arrayDescr == BU_Data::ArrayDescriptionsHolder::ARRAYS.end())
+		throw std::exception("Формат массива не описан!");
+
+	QVariantList ret;
+	for (auto it = arrayDescr->second.cbegin(); it != arrayDescr->second.cend(); ++it)
+	{
+		auto varDescr = it->second;
+		int wordNum = std::get<1>(varDescr);
+
+		ret.append(DumpElement(varDescr, vals));
+	}	
+
+	return ret;
 }
 
 QString ArrayDescriptionsHolder::DumpArray(const DataArrayId arrId, const QVariantList& vals)

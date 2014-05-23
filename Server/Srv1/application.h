@@ -613,13 +613,21 @@ public slots:
 	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 
+	//////////////////////////////////////////////////////////////////////////
+	// Контроль массивов
 	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 		const QString& arrName = "");
 	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
 		const BU_Data::DataArrayId arrId);
+	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
 
-	// Контроль массивов
+
+	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
+
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
@@ -742,7 +750,10 @@ public slots:
 
 /////////////////мониторинг мко//////////////////////////////////////
 
-	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
+	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR,
+		QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
+	int USTANOVIT_NPK_MKO_OS(int& ID, int LINIYA, int ADR, int PADR, int NAPR,
+		QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1, int OS);
 	int SNYAT_NPK_MKO(int ID);
 	int DA_NPK_MKO(int ID);
 	int NET_NPK_MKO(int ID);
@@ -801,6 +812,10 @@ public slots:
 	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
 	int STOP_PRIEM_VCH();
 	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
+	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
+	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
+	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
+	int STOP_PRIEM_MKPRM();
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

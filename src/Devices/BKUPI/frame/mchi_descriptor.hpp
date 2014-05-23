@@ -103,7 +103,7 @@ public:
 	{
 		QString err_str = "";
 		T real_val = val.value<T>() * T(mpi.dem);
-		T et_val =  et.value<T>();
+		T et_val =  et.value<T>() * T(mpi.dem);
 		T tmp_err = err.value<T>();
 		if((real_val < (et_val - tmp_err)) || (real_val > (et_val + tmp_err)))
 		{

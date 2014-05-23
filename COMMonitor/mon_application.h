@@ -81,7 +81,7 @@ public slots:
 
 	void setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords, bool _rxFlag, int& xchgId);
+		const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId);
 
 	void terminateMkoXChgWatch(int xchgId, bool& success, int& outState);
 

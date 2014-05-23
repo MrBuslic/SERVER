@@ -40,9 +40,9 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 	ret_str += fetchDataAndFindKvit(receive_inf, par_rez);
 	ret_str += fetchDataSCHBK(receive_inf, par_rez, schbk_byte);
 	
-	for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
+	/*for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
 		for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
-			sp.push_back(receive_inf[bytes_in_str * j + k]);
+			sp.push_back(receive_inf[bytes_in_str * j + k]);*/
 
 	if(imit_inf)
 	{

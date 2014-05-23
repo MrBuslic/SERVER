@@ -284,7 +284,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	}
 	else
 	{
-		last_t = minus_end - minus_begin;
+		last_t = (minus_end - minus_begin)*5;
 		average_u_minus = 0;
 		for (int i = minus_begin+2; i < minus_end - 1; ++i)
 			average_u_minus += received_data[i*frame_width + minus_chan.at(0)];

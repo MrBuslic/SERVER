@@ -121,6 +121,10 @@ public:
 	{
 		rezh = _mode;
 	}
+	bool get_mode()
+	{
+		return rezh;
+	}
 	/**
 	*	\brief Установка НКЛ
 	*	\param _nkl - НКЛ

@@ -100,7 +100,7 @@ public:
 	/// Управление мониторингом обменов
 	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords, bool _rxFlag);
+		const QVariantList& _dataWords, bool _rxFlag, int _swd);
 	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
 	XChgMon::XChgState getXChgState(int id);
 
@@ -132,6 +132,7 @@ public:
 	int awaited_cwd, awaited_swd, awaited_chan;
 	QWaitCondition retrieve_wait;
 	QMutex awaited_map_mutex;
+	QMutex log_mutex;
 	///Флаг успешной регистрации сообщения
 	bool retrieved_flag;
 
