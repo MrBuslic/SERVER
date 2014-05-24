@@ -544,7 +544,7 @@ void MKPRMReceiver::run()
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
-	int wait_time = (cur_mode == "ВТФ") ? 15300 : 7200;
+	int wait_time = (cur_mode == "ВТФ") ? 22000 : 10000;
 	mkprm_dev->setFrameWaitTime(wait_time);
 	//-------------------------------------------------
 	pfi.clearData();

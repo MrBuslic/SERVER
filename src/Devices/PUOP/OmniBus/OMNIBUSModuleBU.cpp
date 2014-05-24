@@ -144,6 +144,12 @@ void OMNIBUSModuleBU::send_command(BU_CODES code, int wait_time)
 
 	}
 
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+	tmp_type[0] = 0;
+
+	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+
 }
 
 void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int receive_words, int wait_time)
@@ -262,6 +268,12 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 
 	}
 
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+	tmp_type[0] = 0;
+	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+	abonent->send_data_async(CODE_OUT, 1, tmp_type);
+	abonent->send_data_async(DATA_OUT, 1, tmp_type);
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
 
 }
 

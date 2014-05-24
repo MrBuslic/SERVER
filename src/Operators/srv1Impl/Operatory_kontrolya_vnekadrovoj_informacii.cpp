@@ -414,9 +414,9 @@ int MApplication::CHTENIE_OKA_MBK07_impl(QVariantList& OKA_MBK)
 	bool tpo_flag = omni.hasTPOConnected();
 	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
 
-	int osVal = get_OS();
+	/*int osVal = get_OS();//закоментил по просьбе Вовы
 	if ((osVal & 0xFEFF) != 0x3800)
-		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
+		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);*/
 
 	QVariantList reply = QueryMKOBuf();
 	if (reply.length() < 2)

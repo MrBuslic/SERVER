@@ -456,15 +456,22 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 
 	if(imit_inf_schbk.count() != 2)
 		throw  std::logic_error("Ошибка недостаточно данных для сравнения. Сымитированные данные по эталонам отсутствуют");
-		
-	unsigned short val1 = local_array.first().toUInt(), val2 = local_array.last().toUInt(), \
-					et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
+	
+	unsigned short et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
 
-	if((val1 != et2) || (val2 != et1))
-		throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4")
-									.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
-									.arg(et2, 2, 16, QChar('0')).arg(et1, 2, 16, QChar('0'))
-								.toStdString().c_str());
+	for(int i = 0, n = local_array.count(); i < n; ++i)
+	{
+		unsigned short val1 = local_array.at(i).toUInt(), val2 = local_array.at(++i).toUInt();
+		
+		if((val1 != et2) || (val2 != et1))
+			throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4(СЧБК №%5)")
+			.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
+			.arg(et2, 2, 16, QChar('0')).arg(et1, 2, 16, QChar('0'))
+			.arg(i)
+			.toStdString().c_str());
+	}
+
+	
 	return res;
 }
 /**
@@ -552,7 +559,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	{
 		QList<QByteArray> receive_frames;
 		bool stop_cycles = false;
-		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
+		int ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
 		switch(frame_source)
 		{
 			case MKI:
@@ -582,48 +589,66 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			}
 		}
 
-		for(int i = 0; (i < (receive - N + 1)) && !stop_cycles; ++i)
+		//////////////////////////////////////Поиск нуля////////////////////////////////////
+		vals = receive_frames[0];
+		for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
 		{
-			vals = receive_frames[i];
-			for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
+			if(!(*itr))
 			{
-				if(!(*itr))
-				{
-					ind_i = i;
-					ind_j = std::distance(vals.begin(), itr);
-					stop_cycles = true;
-				}
+				ind_j = std::distance(vals.begin(), itr);
+				stop_cycles = true;
 			}
 		}
-		if((ind_i == -1) || (ind_j == -1))
-			throw std::logic_error("Не найдены строки без информации СЧБК.");
 
-		int k = -1, l = - 1;
-		stop_cycles = false;
-		for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
+		if(ind_j == -1)
+			throw std::logic_error("Не найдены строки без информации СЧБК.");
+		//////////////////////////////////////////////////////////////////////////
+
+
+		bool from_prev = false;					
+		int len = 0;
+		for(int i = 0; (i < receive- N + 1); ++i)
 		{
+			int l = - 1;
 			vals = receive_frames[i];
-			for(int j = (i == ind_i) ? ind_j : first_str, end = str_count; (j < end) && !stop_cycles; ++j)
+			//////////////////////////////////////Поиск начала СЧБК в кадре////////////////////////////////////
+			for(int j = (!i ? ind_j : first_str), end = str_count; (j < end); ++j)
 			{
 				if(vals[j])
 				{
-					k = i;
+					if(len == 32)
+						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено 33(в начале кадра №%1)").arg(i + N).toStdString());
+
 					l = j;
-					stop_cycles = true;
+					break;
 				}
+				else
+				{
+					if(len == 32)
+						len = 0;
+						
+					from_prev = false;
+				}
+				if(l == -1)
+					throw std::logic_error("Не найдено начало СЧБК.");
 			}
-		}
-		if((k == -1) || (l == -1))
-			throw std::logic_error("Не найдено начало СЧБК.");
-				
-		int len = 0;
-		for(int i = k; i < receive; ++i)
-		{	
-			for(int j = (k == i) ? l : first_str, end = str_count; j < end; ++j)
+			//////////////////////////////////////////////////////////////////////////
+
+			//////////////////////////////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////
+			for(int j = l, end = str_count; j < end; ++j)
 			{
 				BYTE val = vals[j];
-				if(!val || (len > 32))
+
+				if(len > 32)
 					break;
+
+				if(!val)
+				{
+					if(len != 32)
+						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено %1").arg(len).toStdString());
+					else
+						len = 0;
+				}
 				else
 				{
 					if((val != 0x0F) && (val != 0xF0))
@@ -631,18 +656,36 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 					if((len == 16) || !len)
 						SCHBK.push_back(0);
-						
+
 					unsigned short tmp_val = SCHBK.last().toUInt();
 					SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
-							
+
 					++len;
 				}
+				//////////////////////////////////////////////////////////////////////////
 			}
-			if(len != 32)
-				throw std::logic_error("Неправильная длина СЧБК.");
+
+			if(len > 32)//если больше 32 
+				throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено %1").arg(len).toStdString());
+
+			if(len < 32)
+				from_prev = true;
 		}
+		
+		if(len && (len < 32))
+		{
+			SCHBK.removeLast();
+			len -= 16;
+		}
+
+		if(len && (len < 16))
+			SCHBK.removeLast();
 	}
-	toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.first().toUInt(), 4, 16, QChar('0')).arg(SCHBK.last().toUInt(), 4, 16, QChar('0')));
+
+	for(int i = 0, n = SCHBK.count(); i < n; ++i)		
+		toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.at(i).toUInt(), 4, 16, QChar('0')).arg(SCHBK.at(++i).toUInt(), 4, 16, QChar('0')));
+
+
 	return res;
 }
 /**
@@ -893,7 +936,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					cur_buf_mbk04 = first;
 					WORD second = (receive_frames[i][j][par_rez[8] + 1] << 8) | receive_frames[i][j][par_rez[8] + 2];
 					if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-						toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+						toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count + 1).arg(second));
 					
 					mbk04_msg_count = second;
 					cbk_msg_count = 0;
@@ -948,7 +991,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 						cur_buf_mbk04 = first;
 						WORD second = (receive_frames[i][j][index_byte + 1] << 8) | receive_frames[i][j][index_byte + 2];
 						if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-							toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+							toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count + 1).arg(second));
 					
 						mbk04_msg_count = second;
 						cbk_msg_count = 0;
@@ -978,7 +1021,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	{
 		int SCHPI = 0, CHBNS = 0;
 		bool find_zero = false, stop_cycles = false;
-		unsigned int cur_buf_mbk04 = 0, mbk04_msg_count = 0;
+		WORD cur_buf_mbk04 = 0, mbk04_msg_count = 0;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 		{
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -1754,6 +1797,32 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)").arg(cur_CHBN).arg(CHBN).toStdString().c_str());
 
 	return res;
+}
+
+int MApplication::KONTROL_SP_TEST_FAJL_impl(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT)
+{
+	int res = SUCCESS;
+
+	if(IMYA_FAJLA.isEmpty())
+		throw std::logic_error("Ошибка: пустое имя файла");
+
+	QString path = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(IMYA_FAJLA);
+	QFile file(path);
+	if(!file.exists())
+		throw std::logic_error("Ошибка: файл не существует");
+	
+	if(!file.open(QIODevice::ReadOnly))
+		throw std::logic_error("Ошибка открытия файла");
+	
+	if(file.size() > 0x40000000)
+		throw std::logic_error("Ошибка: размер файла эталона не может превышать 10 мегабайт");
+	QByteArray ba = file.readAll();
+	file.close();
+
+	QVariantList vals;
+	std::copy(ba.begin(), ba.end(), std::back_inserter(vals));
+
+	return KONTROL_SP_TEST_impl(KADR_NACH, KADR_KON, STR_NACH, STR_KON, CHBN, vals, TAKT);
 }
 
 int MApplication::STOP_PRIEM_MKPRM_impl()
