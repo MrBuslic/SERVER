@@ -66,14 +66,16 @@ namespace BU_Data
 		// кроме БКОИ, это значение получается равным 1
 		// Это нужно для обновления ОКов при остановленном БВ.
 		int maxWord = -1;
-		try
-		{
-			maxWord = OKController().getMaxWordNumber(addr, sAddr);
-		}
-		catch (const std::exception&) // для а/па нету ОКов
-		{
+		//try
+		//{
+		maxWord = OKController().getMaxWordNumber(addr, sAddr);
+		if (maxWord <= 0)
 			return;
-		}
+		//}
+		//catch (const std::exception&) // для а/па нету ОКов
+		//{
+		//	return;
+		//}
 		const unsigned char MAX_SADDR_PASSES = (maxWord / 32) + 1;
 
 		unsigned char pass = -1;

@@ -51,11 +51,5 @@ protected:
 	ErrorCode code;
 };
 
-class ListenerMessage : public std::exception
-{
-public:
-	explicit ListenerMessage(const char* _what) 
-		: std::exception(_what) {} ;
-};
 
 #endif

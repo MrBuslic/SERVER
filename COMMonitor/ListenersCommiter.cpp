@@ -33,17 +33,11 @@ void ListenersCommiter::run()
 			{
 				mmon->sendTpoDataError(e);
 			}
-			catch (const ListenerMessage& msg)
-			{
-				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: сообщение от обработчика сообщений:")\
-					<< QString::fromLocal8Bit(msg.what()));
-			}
 			catch (const std::exception& other)
 			{
 				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: ошибка при обработке сообщений:")\
-					<< QString::fromLocal8Bit(other.what()));
+					<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %s")
+						.arg(QString::fromLocal8Bit(other.what())));
 			}
 		}
 	}

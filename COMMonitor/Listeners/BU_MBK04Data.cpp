@@ -101,8 +101,11 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 
 	statePtr->setDataPart(msgNum, dataPart);
 
-	throw ListenerMessage(QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ time = %4")\
-		.arg(NameResolver::GetName(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime).toLocal8Bit());
+	QString logMsg = QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ time = %4")\
+		.arg(NameResolver::GetName(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime);
+
+	pService->AppendToLog(QVariantList() << logMsg);
+	//throw ListenerMessage(.toLocal8Bit());
 }
 
 BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr, 
