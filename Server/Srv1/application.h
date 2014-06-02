@@ -869,6 +869,7 @@ public slots:
 	int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
 	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
+	int REZHIM_KOMAND_VCH(QString REZHIM);
 	int UST_BV(QString BV);
 	int UST_BV_VCH(QString BV);
 	int STOP_BV();
@@ -1031,6 +1032,7 @@ signals:
 	void keepAlive();
 	void NPKError(int code, QString msg);
 private:
+	bool vch_mpsh;
 	QList<int> oks_on_npk;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;

@@ -56,10 +56,14 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 	if (KU_Mode == "ВЧ") 
 	{
 		int res = LOGIC_ERROR;
-		QVariantList tmp_words = QVariantList() << KS;
-		for (int i=0; i< IS.count(); i++)
-			tmp_words << IS[i];
-		emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+		
+		if (vch_mpsh)
+		{
+			QVariantList tmp_words = QVariantList() << KS;
+			for (int i=0; i< IS.count(); i++)
+				tmp_words << IS[i];
+
+			emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
 												<<0/*ВЧ*/
 												<<1/*контроль донесения*/
 												<<4/*КПИ2*/
@@ -68,6 +72,21 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 												<<0/*признак модификации*/
 												<<QVariant(tmp_words/*информация*/)
 														, res);
+		}
+		else
+		{
+			emit emitRemoteCall("КОНТРОЛЬ_КПИ2", QVariantList()
+			<<"КС"
+			<<KS
+			, res);
+
+			for (int i=0; i< IS.count(); i++)
+				emit emitRemoteCall("КОНТРОЛЬ_КПИ2", QVariantList()
+					<<"ИС"
+					<<IS[i]
+					, res);
+
+		}
 		return res;
 	}
 	if (KU_Mode == "МКО") 
@@ -77,6 +96,12 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 		return SUCCESS;
 	}
 	return LOGIC_ERROR;
+}
+
+int MApplication::REZHIM_KOMAND_VCH_impl(QString REZHIM)
+{
+	vch_mpsh = (REZHIM == "МПШ");
+	return SUCCESS;
 }
 
 int MApplication::VYDAT_KU_impl(QString KOMANDA)
