@@ -30,37 +30,34 @@ public:
 	}
 };
 
-class MonCyclogramService : public BUCycle::ILineAccessor
+MonCyclogramService::MonCyclogramService(Mko_Monitor* parent)
+	: pParent(parent) 
 {
-public:
-	MonCyclogramService(Mko_Monitor* parent)
-		: pParent(parent) {	}
+	connect(parent, SIGNAL(OnboardTimeTick(int, QDateTime)),
+		this, SIGNAL(OnboardTimeTick(int, QDateTime)));
+}
 
-	void setupListener(BaseXChgListener* pListener, bool state) override
-	{
-		pParent->setupXChgListener(pListener, state);
-	}
+void MonCyclogramService::setupListener(BaseXChgListener* pListener, bool state)
+{
+	pParent->setupXChgListener(pListener, state);
+}
 
-	QVariantList getOkValues(const QVariantList& ids) override
-	{
-		return pParent->getOKs_MKO(ids,
-			static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
-	}
+QVariantList MonCyclogramService::getOkValues(const QVariantList& ids)
+{
+	return pParent->getOKs_MKO(ids,
+		static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
+}
 
-	QVariantList getArray(const BU_Data::DataArrayId arrId) override
-	{
-		return pParent->getMArray_MKO(static_cast<int>(arrId), 
-			static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
-	}
+QVariantList MonCyclogramService::getArray(const BU_Data::DataArrayId arrId)
+{
+	return pParent->getMArray_MKO(static_cast<int>(arrId), 
+		static_cast<double>(pParent->latestOnboardTick) * 4 - 1);
+}
 
-	void addDebugMessages(const QVariantList& msgs) override
-	{
-		pParent->sendToLog(msgs);
-	}
-
-private:
-	Mko_Monitor* pParent;
-};
+void MonCyclogramService::addDebugMessages(const QVariantList& msgs)
+{
+	pParent->sendToLog(msgs);
+}
 
 class MonListenerService : public MonitorServicesInterface
 {

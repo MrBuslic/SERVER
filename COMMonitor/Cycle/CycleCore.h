@@ -4,12 +4,14 @@
 #include "CyclePrimitives.h"
 #include "CycleOperations.h"
 #include "BU_ArrayIDs.h"
+#include <QDateTime>
 
 namespace BUCycle
 {
 	// Методы, предоставляемые элементам циклограммы
-	class ILineAccessor
+	class ILineAccessor : public QObject
 	{
+		Q_OBJECT
 	public:
 		virtual ~ILineAccessor() {};
 		// Устанавливает листенер в указанное состояние
@@ -20,6 +22,8 @@ namespace BUCycle
 		virtual QVariantList getArray(const BU_Data::DataArrayId arrId) = 0;
 		// Выводит отладочные сообщения в журнал клиента
 		virtual void addDebugMessages(const QVariantList& msgs) = 0;
+	signals:
+		void OnboardTimeTick(int newTime, QDateTime newUTCTime);
 	};
 
 	// Описывает шаг циклограммы

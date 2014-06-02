@@ -6,6 +6,7 @@
 
 #include <QObject>
 #include <QVariantList>
+#include <QdateTime>
 
 class BaseXChgListener;
 class DataXChgListener;
@@ -24,8 +25,7 @@ namespace BUCycle
 	public:
 		explicit BaseOperation(QObject* parent) \
 			: QObject(parent), pExt(nullptr) {};
-		void SetExternalInterface(ILineAccessor* ptr) 
-			{ pExt  = ptr; }
+		void SetExternalInterface(ILineAccessor* ptr);
 		// Выдача отладочных сообщений в журнал клиента
 		void DebugMessages(const QVariantList& msgs);
 
@@ -40,6 +40,9 @@ signals:
 		// Выдаётся при завершении шага.
 		// Если ошибок не было, сообщение пустое; иначе содержит описание ошибки
 		void Completed(QString message = "");
+
+protected slots:
+		virtual void OnTimeTick(int tickId, QDateTime UTC) {};
 	};
 
 	// Операция ожидания в течение заданного количества секунд
@@ -75,14 +78,13 @@ signals:
 		typedef QPair<QList<int>, ValueFilter> OkValues;
 		QList<OkValues> values;
 	
-	private slots:
-		void onTimer();
-
 	private:
-		// Время ожидания перед запросом значений ОКов
-		static const int OK_DELAY = 5;
+		bool isWaitingForTick;
 		// Фильтрует и отбрасывает несуществующие номера ОКов
 		QString VerifyOKNumbers();
+
+	protected slots:
+		virtual void OnTimeTick(int tickId, QDateTime UTC);
 	};
 
 	// Базовый класс для операций, связанных с обменами МКО
@@ -157,7 +159,8 @@ signals:
 	};
 
 	// Операция ожидания заданного значения БВ
-	// Завершается успешно, если сообщения по МКО в заданный или больший момент БВ
+	// Завершается успешно, если зафиксированы сообщения по МКО в заданный 
+	// или больший момент БВ
 	class OnboardTimeWaitOperation : public BaseMkoOperation
 	{
 		Q_OBJECT
@@ -178,7 +181,7 @@ signals:
 	// Операция сравнения массивов МКО
 	// При установке ожидает DATA_DELAY секунд, после чего запрашивает и сравнивает
 	// данные указанного массива из **предыдущего** дискрета БВ
-	// Считается успешной, если все значения совпали	class DataArrayVerification : public BaseOperation
+	// Считается успешной, если все значения совпали
 	class DataArrayVerification : public BaseOperation
 	{
 		Q_OBJECT
@@ -194,11 +197,11 @@ signals:
 		// Добавляет значение в список эталонных
 		void AddOption(int elemId, QString refValue);
 
-	private slots:
-		void onTimer();
+	protected slots:
+		virtual void OnTimeTick(int tickId, QDateTime UTC);
 
 	private:
-		static const int DATA_DELAY = 5;
+		bool isWaitingForTick;
 		// Список эталонных значений
 		QVariantList refValues;
 		// Идентификатор контролируемого массива

@@ -906,7 +906,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 		SOPR_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал 140 %2 Ом").arg(probes.at(i)).arg(tmp));
-		if ((tmp < 800 )||( tmp > 1200))
+		if ((tmp < 400 )||( tmp > 1200))
 		{
 			toProtocol(QString("Сопротивление не норма (канал %1 %2 Ом)").arg(probes.at(i)).arg(tmp));
 			res = false;

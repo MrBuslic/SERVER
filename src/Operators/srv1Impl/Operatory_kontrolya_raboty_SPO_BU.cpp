@@ -102,10 +102,10 @@ int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
 
 	QVariantList msgs;
 	bool ok = mon->getCyclogramResult(msgs);
-	for (auto it = msgs.begin(); it != msgs.end(); ++it)
+	/*for (auto it = msgs.begin(); it != msgs.end(); ++it)
 	{
 		toProtocol((*it).toString());
-	}
+	}*/
 	return ok ? SUCCESS : LOGIC_ERROR;
 }
 

@@ -23,6 +23,7 @@
 #include "Listeners/BU_MkoData.h"
 
 #include "Cycle/CycleXMLReader.h"
+#include "Cycle/CycleCore.h"
 
 class MonCyclogramService;
 class MonListenerService;
@@ -258,3 +259,16 @@ QVariantList Mko_Monitor::getMArray(
 }
 
 SINGLETON_DEF(Mko_Monitor);
+
+class MonCyclogramService : public BUCycle::ILineAccessor
+{
+	Q_OBJECT
+public:
+	MonCyclogramService(Mko_Monitor* parent);
+	void setupListener(BaseXChgListener* pListener, bool state) override;
+	QVariantList getOkValues(const QVariantList& ids) override;
+	QVariantList getArray(const BU_Data::DataArrayId arrId) override;
+	void addDebugMessages(const QVariantList& msgs) override;
+private:
+	Mko_Monitor* pParent;
+};

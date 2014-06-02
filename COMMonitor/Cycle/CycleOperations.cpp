@@ -16,8 +16,18 @@ namespace BUCycle
 			pExt->addDebugMessages(msgs);
 	}
 
+	void BaseOperation::SetExternalInterface(ILineAccessor* ptr)
+	{
+		pExt  = ptr;
+		if (ptr != nullptr)
+		{
+			connect(ptr, SIGNAL(OnboardTimeTick(int, QDateTime)), 
+				this, SLOT(OnTimeTick(int, QDateTime)));
+		}
+	}
+
 	OkOperation::OkOperation( QObject* parent /*= nullptr*/ )\
-		: BaseOperation(parent)
+		: BaseOperation(parent), isWaitingForTick(false)
 	{	}
 
 	bool OkOperation::Setup()
@@ -25,12 +35,51 @@ namespace BUCycle
 		if (pExt == nullptr)
 			throw std::exception("Call to Setup() without SetExternalInterface()");
 
-		QTimer::singleShot(OK_DELAY * 1000, this, SLOT(onTimer()));
+		isWaitingForTick = true;
 		return true;
 	}
 
-	void OkOperation::onTimer()
+	QString OkOperation::Description()
 	{
+		return QString("Контроль ОК");
+	}
+
+	void OkOperation::ForceStop()
+	{
+		isWaitingForTick = false;
+		emit Completed("Операция прервана");
+	}
+
+	QString OkOperation::VerifyOKNumbers()
+	{
+		QString missingOks;
+		OKController cntrl;
+
+		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
+		{
+			auto& okList = valIt->first;
+			okList.erase(std::remove_if(okList.begin(), okList.end(), [&](const int val) -> bool
+			{
+				bool ret = !cntrl.checkOkNumValid(val);
+				if (ret)
+				{
+					if (missingOks.isEmpty())
+						missingOks = QString("%1").arg(val);
+					else
+						missingOks.append(QString(", %1").arg(val));
+				}
+				return ret;
+			}), okList.end());
+		}
+
+		return missingOks;
+	}
+
+	void OkOperation::OnTimeTick(int /*tickId*/, QDateTime /*UTC*/)
+	{
+		if (!isWaitingForTick)
+			return;
+
 		QString missingVals = VerifyOKNumbers();
 		QString okWrongVals;
 		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
@@ -70,41 +119,6 @@ namespace BUCycle
 			emit Completed(errors);
 		else
 			emit Completed();
-	}
-
-	QString OkOperation::Description()
-	{
-		return QString("Контроль ОК");
-	}
-
-	void OkOperation::ForceStop()
-	{
-		emit Completed("Операция прервана");
-	}
-
-	QString OkOperation::VerifyOKNumbers()
-	{
-		QString missingOks;
-		OKController cntrl;
-
-		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
-		{
-			auto& okList = valIt->first;
-			okList.erase(std::remove_if(okList.begin(), okList.end(), [&](const int val) -> bool
-			{
-				bool ret = !cntrl.checkOkNumValid(val);
-				if (ret)
-				{
-					if (missingOks.isEmpty())
-						missingOks = QString("%1").arg(val);
-					else
-						missingOks.append(QString(", %1").arg(val));
-				}
-				return ret;
-			}), okList.end());
-		}
-
-		return missingOks;
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -378,17 +392,20 @@ namespace BUCycle
 	//////////////////////////////////////////////////////////////////////////
 
 	DataArrayVerification::DataArrayVerification(QObject* parent)
-		: BaseOperation(parent)
+		: BaseOperation(parent), isWaitingForTick(false)
 	{	}
 
 	bool DataArrayVerification::Setup()
 	{
-		QTimer::singleShot(DATA_DELAY * 1000, this, SLOT(onTimer()));
+		isWaitingForTick = true;
 		return true;
 	}
 
-	void DataArrayVerification::onTimer()
+	void DataArrayVerification::OnTimeTick(int /*tickId*/, QDateTime /*UTC*/)
 	{
+		if (!isWaitingForTick)
+			return;
+
 		QVariantList data;
 		try
 		{
@@ -417,6 +434,7 @@ namespace BUCycle
 
 	void DataArrayVerification::ForceStop()
 	{
+		isWaitingForTick = false;
 		emit Completed("Операция прервана");
 	}
 
