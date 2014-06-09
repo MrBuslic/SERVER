@@ -211,9 +211,7 @@ int CBKModuleDevice::CheckImageType(QString romname)
 	try
 	{
 		DummyRomInterface dummyIf;
-		//bool needs_init = (rom->IsInit() == FALSE);
-		//if (needs_init)
-			rom->Init(&dummyIf);
+		rom->Init(&dummyIf);
 
 		OpenRom(romname);
 
@@ -225,18 +223,11 @@ int CBKModuleDevice::CheckImageType(QString romname)
 			retval |= romBOS;
 
 		retval |= (std::find_if(Sectors + 2, Sectors + 7, std::bind2nd(std::not_equal_to<int>(), 0)) != (Sectors + 7)) ? romSPO : 0;
-		/*
-		for (int i=2; i<7; i++)
-			if (Sectors[i])
-				retval |= romSPO;
-				*/
 
 		if (Sectors[7])
 			retval |= romBCU;
 
-//		if (needs_init)
-			rom->DeInit();
-
+		rom->DeInit();
 	}
 	catch (...)
 	{
@@ -651,6 +642,17 @@ bool CBKModuleDevice::SetHold(UINT mask)
 	}
 	return success;
 };
+
+void CBKModuleDevice::ValidateImateTypeWithString(const QString& romname, const QString& romType)
+{
+	int imgType = CheckImageType(romname);
+	if (imgType & romInvalid)
+		throw std::runtime_error("Неверный образ ROM");
+
+	if ((!romType.compare("ОПО") && !(imgType & romBOS)) ||
+		(!romType.compare("СПО") && !(imgType & romSPO)))
+			throw std::runtime_error("Образ ROM не соответствует указанному типу!");
+}
 
 CBKModule::CBKModule()
 {

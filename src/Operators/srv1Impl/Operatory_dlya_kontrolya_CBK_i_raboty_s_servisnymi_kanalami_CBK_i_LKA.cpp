@@ -14,6 +14,8 @@ int MApplication::KONTROL_CBK_impl()
 
 int MApplication::VVOD_CBK_MKO_VM_impl(QString IMYA, QVariantList VM1)
 {
+	(*getModuleReference<CBKModule>())->ValidateImateTypeWithString(GetAbsPath(IMYA), "СПО");
+
 	auto pOmni = &getModuleReference<OMNIBUSModule>();
 	OMNI_Abonent* abonent = pOmni->getDefaultAbonent((**pOmni)->getSourceChannel());
 	if(!abonent)

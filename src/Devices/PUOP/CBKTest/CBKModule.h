@@ -102,6 +102,7 @@ public:
 	ULONG  CheckErrstate(); 
 	void EraseSector(RomInteractionInterface* pRom, unsigned int sector); // vmId in [0,3]
 	int CheckImageType(QString romname);
+	void ValidateImateTypeWithString(const QString& romname, const QString& romType);
 
 	// Железные методы
 	unsigned int getTele();

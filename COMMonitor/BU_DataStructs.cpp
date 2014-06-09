@@ -65,34 +65,40 @@ namespace BU_Data
 		// перезапишет уже сохранённые данные. Для всех устройств, 
 		// кроме БКОИ, это значение получается равным 1
 		// Это нужно для обновления ОКов при остановленном БВ.
+
 		int maxWord = -1;
-		//try
-		//{
 		maxWord = OKController().getMaxWordNumber(addr, sAddr);
-		if (maxWord <= 0)
+		if (maxWord <= 0) // для а/па нету ОКов
 			return;
-		//}
-		//catch (const std::exception&) // для а/па нету ОКов
-		//{
-		//	return;
-		//}
-		const unsigned char MAX_SADDR_PASSES = (maxWord / 32) + 1;
 
-		unsigned char pass = -1;
-		int addrHash;
-		do 
+		// число сохраняемых чтений для данного сочетания а/па
+		const unsigned char MAX_SADDR_PASSES_COUNT = (maxWord / 32) + 1;
+		// хэш максимального прохода
+		const int MAX_PASS_HASH = encodeAddrData(MAX_SADDR_PASSES_COUNT - 1, addr, sAddr, wordNum);
+		
+		if (values.find(MAX_PASS_HASH) != values.end())
 		{
-			addrHash = encodeAddrData(++pass, addr, sAddr, wordNum);
-		} while ((values.find(addrHash) != values.end()) && (pass < MAX_SADDR_PASSES));
-		values[addrHash] = value;
-
-		// удаляем все следующие значения для этого слова в А/ПА,
-		// которые могли остаться от предыдущих итераций.
-		// Для всего, кроме БКОИ, выполняться не должно
-		for (++pass; pass < MAX_SADDR_PASSES; ++pass)
-		{
-			values.erase(encodeAddrData(pass, addr, sAddr, wordNum));
+			// у нас уже полностью заполнены значения для всех проходов по подадресу
+			// чистим всё, чтобы потом заполнять с самого начала
+			for (unsigned char clearPass = 0; clearPass < MAX_SADDR_PASSES_COUNT; ++clearPass)
+			{
+				values.erase(encodeAddrData(clearPass, addr, sAddr, wordNum));
+			}
 		}
+
+		unsigned char pass = 0;
+		int addrHash = 0;
+		do
+		{
+			// пробуем следующий хеш, пока индексы заняты
+			// но не более MAX_SADDR_PASSES
+			addrHash = encodeAddrData(pass++, addr, sAddr, wordNum);
+		}
+		while ((values.find(addrHash) != values.end()) && (pass < MAX_SADDR_PASSES_COUNT));
+
+		// не должно быть зарегистрированного значения для этого индекса
+		assert(values.find(addrHash) == values.end());
+		values[addrHash] = value;
 	}
 
 	int MkoOKSnapshot::encodeAddrData( const unsigned char pass, const unsigned char addr,

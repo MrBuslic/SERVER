@@ -1,4 +1,4 @@
-﻿#include "ListenersCommiter.h"
+#include "ListenersCommiter.h"
 
 void ListenersCommiter::run()
 {
@@ -36,7 +36,7 @@ void ListenersCommiter::run()
 			catch (const std::exception& other)
 			{
 				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %s")
+					<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
 						.arg(QString::fromLocal8Bit(other.what())));
 			}
 		}

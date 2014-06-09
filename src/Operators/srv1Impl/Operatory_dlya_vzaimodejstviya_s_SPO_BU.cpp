@@ -659,7 +659,7 @@ int MApplication::ZAP_CHKO_VCH_impl(int NOMER_CHKO, double SLOVO_CHKO)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_ZAP_CHKO + (NOMER_CHKO << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&SLOVO_CHKO);
-	res = send_command(tmp_KS, QList<unsigned int>() << tmp_arr[0] << tmp_arr[1], 0, "ВЧ");
+	res = send_command(tmp_KS, QList<unsigned int>() << *tmp_arr, 0, "ВЧ");
 	return res;
 }
 
