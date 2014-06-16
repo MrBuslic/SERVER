@@ -129,7 +129,7 @@ signals:
 
 	signals:
 		// Выдаётся при завершении всех шагов циклограммы
-		void Completed(bool result, QVariantList messages, STEP_TO_RESULT cyclogramResults);
+		void Completed(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT cyclogramResults);
 		// Выдаётся при завершении каждого шага циклограммы
 		void EmitStageMessages(QVariantList messages);
 

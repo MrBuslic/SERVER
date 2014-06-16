@@ -731,8 +731,8 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		this, SIGNAL(toProtocolList(QVariantList))))
 			return false;
 
-	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, Cyclogram::STEP_TO_RESULT)),
-		this, SLOT(onCyclogramCompleted(bool, QVariantList, Cyclogram::STEP_TO_RESULT))))
+	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
+		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT))))
 			return false;
 
 	// Сброс результатов предыдушего запуска
@@ -741,6 +741,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	latestCyclogramStepResults = Cyclogram::STEP_TO_RESULT();
 
 	pRunningCyclogram->Setup();
+	return true;
 }
 
 bool Mko_Monitor::isRunningCyclogram()
