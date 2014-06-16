@@ -204,7 +204,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 				{	return val.toInt(); }
 			);
 		std::copy(kpi_buf.begin(), kpi_buf.end(), kpi->KPI);
-	
+	/*
 		int flag = 0;
 		emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
 
@@ -212,7 +212,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			cur_rezh = IMIT_KPI_REZH;
 		else
 			cur_rezh = NO_IMIT_REZH;
-
+*/
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");

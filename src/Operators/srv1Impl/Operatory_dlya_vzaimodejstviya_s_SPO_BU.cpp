@@ -666,8 +666,9 @@ int MApplication::ZAP_CHIS_VCH_impl(int NOMER_CHIS, int INFORMACIYA)
 int MApplication::ZAP_CHKO_VCH_impl(int NOMER_CHKO, double SLOVO_CHKO)
 {
 	int res = LOGIC_ERROR;
+	float tmp_val = SLOVO_CHKO;
 	unsigned int tmp_KS = SK_ZAP_CHKO + (NOMER_CHKO << 7) + (PREFIX_SK << 30);
-	int* tmp_arr = (int*)(&SLOVO_CHKO);
+	int* tmp_arr = (int*)(&tmp_val);
 	res = send_command(tmp_KS, QList<unsigned int>() << *tmp_arr, 0, "ВЧ");
 	return res;
 }
