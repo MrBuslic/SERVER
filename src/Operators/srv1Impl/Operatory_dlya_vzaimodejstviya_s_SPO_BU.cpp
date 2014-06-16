@@ -452,10 +452,19 @@ int MApplication::ZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_ZAP_AB + (ADR << 25) + (PADR << 19) + (SLOVO1.count() << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
+
+	unsigned int tmp_KS = \
+		(SK_ZAP_AB & 0x7F) | 
+		((omni_bu.getLine(ADR) & 0x1) << 13) | 
+		((SLOVO1.count() & 0x1F) << 14) | 
+		((PADR & 0x1F) << 19) | 
+		((ADR & 0x1F) << 25) | 
+		((PREFIX_SK & 0x3) << 30);
+
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
 		SLOVO1 << 0;
+
 	for (int i = 0; i < SLOVO1.count()/2; i++)
 	{
 		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
@@ -747,10 +756,18 @@ int MApplication::ZAP_AB_VCH_impl(int ADR, int PADR, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_ZAP_AB + (ADR << 25) + (PADR << 19) + (SLOVO1.count() << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = \
+		(SK_ZAP_AB & 0x7F) | 
+		((omni_bu.getLine(ADR) & 0x1) << 13) | 
+		((SLOVO1.count() & 0x1F) << 14) | 
+		((PADR & 0x1F) << 19) | 
+		((ADR & 0x1F) << 25) | 
+		((PREFIX_SK & 0x3) << 30);
+
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
 		SLOVO1 << 0;
+
 	for (int i = 0; i < SLOVO1.count()/2; i++)
 	{
 		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
