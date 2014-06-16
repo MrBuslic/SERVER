@@ -7,10 +7,7 @@ using namespace XChgMon;
 
 int MApplication::CIKLOGRAMMA_SBROS_BV_impl()
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	mon->resetOnboardTimeTracker();
+	getMonitor()->resetOnboardTimeTracker();
 	return SUCCESS;
 };
 
@@ -67,41 +64,38 @@ static QVariantList stepsFromDescr(const QString& src)
 	return ret;
 }
 
-int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QString SHAG1)
+int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QString SHAGI)
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	QVariantList steps = stepsFromDescr(SHAG1);
+	QVariantList steps = stepsFromDescr(SHAGI);
 	if (steps.empty())
 		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
 
-	return mon->startCyclogram(IMYA, steps) ? SUCCESS : LOGIC_ERROR;
+	return getMonitor()->startCyclogram(IMYA, steps) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::CIKLOGRAMMA_STOP_impl()
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	return mon->stopCyclogram() ? SUCCESS : LOGIC_ERROR;
+	return getMonitor()->stopCyclogram() ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::CIKLOGRAMMA_OPROS_impl()
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
+	return getMonitor()->isRunningCyclogram() ? SUCCESS : LOGIC_ERROR;
+}
 
-	return mon->isRunningCyclogram() ? SUCCESS : LOGIC_ERROR;
+int MApplication::CIKLOGRAMMA_SHAGI_OPROS_impl(QString SHAGI)
+{
+	QVariantList steps = stepsFromDescr(SHAGI);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+	return getMonitor()->getCyclogramStepsState(steps) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	QVariantList msgs;
-	bool ok = mon->getCyclogramResult(msgs);
+	bool ok = getMonitor()->getCyclogramResult(msgs);
 	/*for (auto it = msgs.begin(); it != msgs.end(); ++it)
 	{
 		toProtocol((*it).toString());

@@ -120,6 +120,7 @@ public slots:
 	bool stopCyclogram();
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
+	bool getCyclogramStepsState(const QVariantList& steps);
 };
 
 #endif

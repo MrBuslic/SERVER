@@ -207,7 +207,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	//controller->send_data(1, DATA_IN, 32, cc);
 
 	/////////////////////////////////////////////
-
+	try {
 	QTime begin_time = QTime::currentTime();
 	while(true)
 	{
@@ -266,6 +266,18 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 		if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
 			throw std::exception(QString("Все необходимые ответы не были получены за время %1мс").arg(wait_time).toLocal8Bit().data());
 
+	}
+	}
+	catch(std::exception& e)
+	{
+
+		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+		tmp_type[0] = 0;
+		abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+		abonent->send_data_async(CODE_OUT, 1, tmp_type);
+		abonent->send_data_async(DATA_OUT, 1, tmp_type);
+		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+		throw e;
 	}
 
 	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////

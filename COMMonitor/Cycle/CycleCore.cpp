@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <QTime>
+#include <QMap>
 
 namespace BUCycle
 {
@@ -206,6 +207,9 @@ namespace BUCycle
 
 	void Cyclogram::onStageComplete( int id, bool result, QString extraInfo, QVariantList messages )
 	{
+		assert(stageResults.find(id) == stageResults.end());
+		stageResults[id] = result;
+
 		successFlag &= result;
 
 		QVariantList stageResult;
@@ -222,7 +226,7 @@ namespace BUCycle
 		passedStageIDs.push_back(id);
 		if (passedStageIDs.size() == stages.size())
 		{
-			emit Completed(successFlag, allMessages);
+			emit Completed(successFlag, allMessages, stageResults);
 		}
 	}
 
@@ -237,7 +241,7 @@ namespace BUCycle
 			});
 	}
 
-	bool Cyclogram::getSuccess()
+	bool Cyclogram::GetSuccess()
 	{
 		 return successFlag;
 	}
@@ -276,4 +280,28 @@ namespace BUCycle
 			pStage->ForceStop();
 		});
 	}
+
+	bool Cyclogram::GetStagesSuccess(const STEP_TO_RESULT& source, const QVariantList& stepIDs)
+	{
+		for (auto it=stepIDs.begin(); it!=stepIDs.end(); ++it)
+		{
+			if (it->type() != QMetaType::Int)
+				return false;
+
+			int stepId = it->toInt();
+			auto res = source.find(stepId);
+			if (res == source.end())
+				return false;
+
+			if (!*res)
+				return false;
+		}
+		return true;
+	}
+
+	bool Cyclogram::GetStagesSuccess(const QVariantList& stepIDs)
+	{
+		return GetStagesSuccess(stageResults, stepIDs);
+	}
+
 }

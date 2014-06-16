@@ -102,6 +102,8 @@ signals:
 	{
 		Q_OBJECT
 	public:
+		typedef QMap<int, bool> STEP_TO_RESULT;
+
 		void SetExternalInterface(ILineAccessor* ptr);
 		// Оставляет в циклограмме только перечисленные шаги
 		void FilterStages(const QVariantList& validIDs);
@@ -110,18 +112,24 @@ signals:
 
 		// Устанавливает все шаги циклограммы на контрль
 		void Setup();
+		// Принудительная остановка выполняющихся шагов и снятие циклограммы с контроля
 		void ForceStop();
 
-		bool getSuccess();
+		// Возвращает признак беспроблемного выполнения шагов
+		bool GetSuccess();
 		// Возвращает накопленные сообщения от шагов циклограммы
 		QVariantList getMessages();
+		// Возвращает признак успешного завершения всех перечисленных операций
+		static bool GetStagesSuccess(const STEP_TO_RESULT& source, const QVariantList& stepIDs);
+		bool GetStagesSuccess(const QVariantList& stepIDs);
 	
 	public slots:
+		// Регистрируется при завершении каждого шага циклограммы
 		void onStageComplete(int id, bool result, QString extraInfo, QVariantList messages);
 
-signals:
+	signals:
 		// Выдаётся при завершении всех шагов циклограммы
-		void Completed(bool result, QVariantList messages);
+		void Completed(bool result, QVariantList messages, STEP_TO_RESULT cyclogramResults);
 		// Выдаётся при завершении каждого шага циклограммы
 		void EmitStageMessages(QVariantList messages);
 
@@ -134,6 +142,8 @@ signals:
 		QList<int> passedStageIDs;
 		// Список всех контролируемых шагов
 		QList<Stage*> stages;
+		// Результаты проверки завершившихся шагов
+		STEP_TO_RESULT stageResults;
 	};
 }
 

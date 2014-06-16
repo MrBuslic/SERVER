@@ -651,6 +651,7 @@ public slots:
 	int CIKLOGRAMMA_STOP();
 	int CIKLOGRAMMA_OPROS();
 	int CIKLOGRAMMA_SOOBSHHENIYA();
+	int CIKLOGRAMMA_SHAGI_OPROS(QString SHAGI);
 
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
@@ -1069,6 +1070,12 @@ private:
 	{
 		return time(nullptr);
 	};
+
+	inline commonLib::MonAppl* getMonitor()
+	{
+		return getModuleReference<OMNIBUSModule>().get_Monitor();
+	}
+
 	FrameSource frame_source;
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;

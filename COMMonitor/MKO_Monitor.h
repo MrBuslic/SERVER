@@ -111,6 +111,7 @@ public:
 	bool stopCyclogram();
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
+	bool getCyclogramStepsState(const QVariantList& steps);
 
 	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
 	void setOnboardTimeTicking(bool active);
@@ -118,7 +119,7 @@ public:
 	void processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState);
 
 public slots:
-	void onCyclogramCompleted(bool result, QVariantList messages);
+	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
 
 public:
 	/// Счётчик подключённых клиентов
@@ -146,6 +147,7 @@ private:
 	bool latestCyclogramResults;
 	// Сообщения от последнего запуска циклограммы
 	QVariantList latestCyclogramMessages;
+	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
 
 	static int clients;
 

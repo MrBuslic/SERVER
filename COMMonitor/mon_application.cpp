@@ -368,3 +368,8 @@ void MonAppl::resetOnboardTimeTracker()
 {
 	mko_monitor.resetOnboardTimeTracker();
 }
+
+bool MonAppl::getCyclogramStepsState(const QVariantList& steps)
+{
+	return mko_monitor.getCyclogramStepsState(steps);
+}

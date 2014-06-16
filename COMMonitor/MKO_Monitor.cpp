@@ -727,13 +727,20 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	if (!stepsToRun.empty())
 		pRunningCyclogram->FilterStages(stepsToRun);
 
-	pRunningCyclogram->Setup();
 	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
 		this, SIGNAL(toProtocolList(QVariantList))))
 			return false;
 
-	return (connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList)),
-		this, SLOT(onCyclogramCompleted(bool, QVariantList))));
+	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, Cyclogram::STEP_TO_RESULT)),
+		this, SLOT(onCyclogramCompleted(bool, QVariantList, Cyclogram::STEP_TO_RESULT))))
+			return false;
+
+	// Сброс результатов предыдушего запуска
+	latestCyclogramResults = false;
+	latestCyclogramMessages = QVariantList();
+	latestCyclogramStepResults = Cyclogram::STEP_TO_RESULT();
+
+	pRunningCyclogram->Setup();
 }
 
 bool Mko_Monitor::isRunningCyclogram()
@@ -746,17 +753,19 @@ bool Mko_Monitor::getCyclogramResult(QVariantList& messages)
 	if (isRunningCyclogram())
 	{
 		messages = pRunningCyclogram->getMessages();
-		return pRunningCyclogram->getSuccess();
+		return pRunningCyclogram->GetSuccess();
 	}
 
 	messages = latestCyclogramMessages;
 	return latestCyclogramResults;
 }
 
-void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages )
+void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages, 
+	Cyclogram::STEP_TO_RESULT stepResults )
 {
 	latestCyclogramResults = result;
 	latestCyclogramMessages = messages;
+	latestCyclogramStepResults = stepResults;
 
 	pRunningCyclogram->deleteLater();
 	pRunningCyclogram = nullptr;
@@ -810,5 +819,15 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 void Mko_Monitor::addDebugMessages(QVariantList msgs)
 {
 	sendToLog(msgs);
+}
+
+bool Mko_Monitor::getCyclogramStepsState(const QVariantList& steps)
+{
+	if (isRunningCyclogram())
+	{
+		return pRunningCyclogram->GetStagesSuccess(steps);
+	}
+
+	return Cyclogram::GetStagesSuccess(latestCyclogramStepResults, steps);
 }
 
