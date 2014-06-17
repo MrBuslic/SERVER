@@ -7,11 +7,11 @@
 #pragma warning (pop)
 
 
-int MApplication::NACHAT_KONTROL_AI_impl()
+int MApplication::NACHAT_KONTROL_AI_impl(int DLIT)
 {
 	ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
-	(*tmp_mn8)->start_measuring();
+	(*tmp_mn8)->start_measuring(DLIT);
 	tmp_ads.switch_to_device(1)->start_measuring();
 	tmp_ads.switch_to_device(2)->start_measuring();
 
@@ -1147,7 +1147,7 @@ int MApplication::KONTROL_Rvx_RM_MBK07_impl(double& IMYA_PEREM)
 int MApplication::KONTROL_Rvyx_KPRD_impl(double& IMYA_PEREM)
 {
 	auto& dev = getModuleReference<MN8Module>();
-	(*dev)->start_measuring(true);
+	(*dev)->start_measuring(0);
 	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
 	{
 		Sleep(100);

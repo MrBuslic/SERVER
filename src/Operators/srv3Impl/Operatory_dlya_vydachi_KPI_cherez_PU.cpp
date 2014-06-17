@@ -83,7 +83,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 
 	return res;
 }
-int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI)
+int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK)
 {
 	
 	need_next_frame = false;
@@ -108,6 +108,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		sinf.CnrlRepMKO = KD;
 		sinf.NumVxSync = NS;
 		sinf.IsRT = PKOI;
+		sinf.CntrKadr = KKK;
 	
 		/*int flag = 0;
 		emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);

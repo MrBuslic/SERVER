@@ -232,6 +232,7 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 					}
 					else/* if(find_zero)*/
 					{
+						is_null = false;
 						int tmp_ind = cbk_frame_inf.size();
 						cbk_frame_inf.resize(tmp_ind + 64);
 						std::copy(frame_data.begin() + byte_ind, frame_data.begin() + byte_ind + 64, cbk_frame_inf.begin() + tmp_ind);
@@ -324,7 +325,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 					BYTE bv_first = *(arr_itr + 1);
 					BYTE bv_second = *(arr_itr + 2);
 					int tbv = bv_second | (WORD(bv_first) << 8);
-					if(M1_count > 1 && block_count)
+					/*if(M1_count > 1 && block_count)
 					{
 						err_str += "\nОшибка: недопустимо более 1 массива спец информации в одной порции информации ЦБК";
 						break;
@@ -333,7 +334,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 					{
 						err_str += "\nОшибка: недопустимо одинаковое ТБВ в разных порциях инф";
 						break;
-					}
+					}*/
 					if(!frame_data->isEmpty() && (block_count == 1))
 					{
 						sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);
@@ -438,12 +439,12 @@ void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, c
 
 			for(auto m_itr(itr.value()->begin()), m_end(itr.value()->end()); m_itr != m_end; ++m_itr)
 			{
-				if(i == max_err)
+				/*if(i == max_err)
 					err_str += QString("\nДостигнуто максимальное количество ошибок!");
 
 				if(tmp_map->contains(m_itr.key()) && (++i < max_err))
 					err_str += QString("\nОшибка слово №%1 уже присутствует в массиве %2").arg(m_itr.key()).arg(ind);
-				else
+				else*/
 					tmp_map->insert(m_itr.key(), m_itr.value());
 			}
 			main_map->insert(ind, tmp_map);
@@ -463,9 +464,9 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf)
 	else
 	{
 		int cbk_inf_blocks_in_frame = cbk_inf_arr.count();
-		if(cbk_inf_blocks_in_frame > 2)
+		/*if(cbk_inf_blocks_in_frame > 2)
 			ret_str += QString("\nОшибка: количество блоков с информацией ЦБК превышает максимально допустимое количество - 2, полученное - %1").arg(cbk_inf_arr.count());
-
+			*/
 		for(auto itr(cbk_inf_arr.begin()), end(cbk_inf_arr.end()); itr != end; ++itr)
 		{
 			ProcessFrameInf::M_ARR_DATA* frame_data = (not_full && !sort_cbk_array_data.isEmpty()) 

@@ -140,6 +140,7 @@ public:
 		last_res = res;
 	}
 	int cur_rezh;
+	static DWORD sendIbepErrMSg(PMSG_PUOP kpi, void* par);
 private:
 	enum data_type{KVIT_KPI = 0, KVIT_SCHZK, SCHBK};
 	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
@@ -229,7 +230,7 @@ public slots:
 	int OTKLYUCHIT_MPSH();
 	int PODKLYUCHIT_MPR(int KR, int MKO, int FK);
 	int OTKLYUCHIT_MPR();
-	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI);
+	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
 	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
 	int REZHIM_PRIEMA_MCA(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
@@ -260,7 +261,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void emitSendKPI(QString name, QVariantList args);
 	void emitRemoteCall(QString name, QVariantList args, int& res);
-
+	void ibepErrMsg(QString err_msg);
 
 	void needFrameData();
 };

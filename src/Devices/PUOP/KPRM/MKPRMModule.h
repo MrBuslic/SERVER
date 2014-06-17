@@ -83,6 +83,10 @@ public:
 	void receiveFrame(QByteArray& ba);
 	void stopReceiveFrames();
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
+	const ProcessFrameInf& getCBKInfDescriptor()
+	{
+		return pfi;
+	}
 public:
 	QWaitCondition condition;
 protected:
@@ -324,6 +328,7 @@ public:
 	{
 		mkprm_receiver.kpiSend();
 	}
+	const ProcessFrameInf& getCBKInfDescriptor();
 private:
 	inf_receive_type cur_type;
 	QMutex mutex;

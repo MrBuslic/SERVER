@@ -17,12 +17,14 @@ namespace BUCycle
 	{
 		switch(swd)
 		{
-		case BaseXChgListener::SWD_ANY:
-			return "ОС: любое";
-		case BaseXChgListener::SWD_NOERROR:
-			return "ОС: корректное";
+		case BaseXChgListener::SWD_IGNORE:
+			return "ОС: не контролиуется";
+		case BaseXChgListener::SWD_NOFLAGS:
+			return "ОС: без признаков";
 		case BaseXChgListener::SWD_NOREPLY:
 			return "ОС: отсутствует";
+		case BaseXChgListener::SWD_IGNOREFLAGS:
+			return "ОС: признаки не контролируются";
 		default:
 			return QString("ОС: 0x%1").arg(swd, 0, 16);
 		}

@@ -398,7 +398,7 @@ public slots:
 	int USTANOVIT_NPK_AI(QVariantList UN1);
 	int SNYAT_NPK_AI(QVariantList UN1);
 
-	int NACHAT_KONTROL_AI();
+	int NACHAT_KONTROL_AI(int DLIT);
 	int KONTROL_AI(QVariantList NOMER1);
 	int NACHAT_KONTROL_AI_ADS(int DLIT);
 	int KONTROL_AI_ADS(QVariantList NOMER1);

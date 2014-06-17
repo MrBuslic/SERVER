@@ -83,7 +83,7 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 	return 1;
 }
 
-void MN8ModuleDevice::reset(bool one_period)
+void MN8ModuleDevice::reset(int seconds)
 {
 	int stat = unmn8i_reset(handler);
 	if(stat)
@@ -92,7 +92,8 @@ void MN8ModuleDevice::reset(bool one_period)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка задания периода 0x%X (%s)", stat);
 
-	stat = unmn8i_mode_cycle(handler, one_period ? 1 : sample_count);//дискретизация - 5мс,  получится 10 секунд
+	sample_count = ((double)seconds)/0.0005;
+	stat = unmn8i_mode_cycle(handler, (seconds == 0) ? 1 : sample_count);//дискретизация - 5мс,  получится 10 секунд
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
 
@@ -126,12 +127,12 @@ void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка соединения с носителем 0x%X (%s)", stat);
 
-	reset();
+	reset(3);
 	received_data = boost::shared_array<ViReal64>(new ViReal64[sample_count*frame_width]);
 }
-void MN8ModuleDevice::start_measuring(bool one_peroid)
+void MN8ModuleDevice::start_measuring(int seconds)
 {
-	reset(one_peroid);
+	reset(seconds);
 	received_flag = false;
 	time_ended = false;
 	int stat = unmn8i_input_trigger(handler, true);

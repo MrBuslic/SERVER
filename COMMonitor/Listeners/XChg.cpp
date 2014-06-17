@@ -11,7 +11,7 @@ inline static unsigned short getGoodOs(const int addr)
 }
 
 BaseXChgListener::BaseXChgListener( int xchgid, bool _singleShot )
-	: id(xchgid), currentState(XS_None), swd(SWD_NOERROR),
+	: id(xchgid), currentState(XS_None), swd(SWD_NOFLAGS),
 	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot),
 	MonitorServicesConsumer(nullptr)
 {	}
@@ -25,13 +25,13 @@ bool BaseXChgListener::checkSwdMatch(const OMNI_msg& mko_msg)
 {
 	switch(swd)
 	{
-	case SWD_NOERROR:
+	case SWD_NOFLAGS:
 		return (mko_msg.swd == getGoodOs(addr));
 	case SWD_NOREPLY:
 		return (mko_msg.noReply == 1);
-	case SWD_ANY:
+	case SWD_IGNORE:
 		return true;
-	case SWD_NOFLAGS:
+	case SWD_IGNOREFLAGS:
 		return ((mko_msg.swd & 0xF800) == getGoodOs(addr));
 	default:
 		return (static_cast<unsigned short>(swd & 0xFFFF) == mko_msg.swd);

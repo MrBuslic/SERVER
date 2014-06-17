@@ -536,7 +536,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		}
 		int len = 0;
 
-		for(int i((MKI == frame_source) ? 0 : par_rez[22] - 1), end((MKI == frame_source) ? vals.count() : par_rez[22] + par_rez[23] - 1); i < end; ++i)
+		for(int i((MKPRM == frame_source) ? par_rez[22] - 1 : 0), end((MKPRM == frame_source) ? par_rez[22] + par_rez[23] - 1 : vals.count()); i < end; ++i)
 		{
 			BYTE val = vals[i];
 
@@ -544,10 +544,10 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				SCHBK.push_back(0);
 
 			if(!val)
-				throw std::logic_error(QString("Отсутствие символа %1").arg((MKI == frame_source) ? par_rez[22] + i : ++i).toStdString().c_str());
+				throw std::logic_error(QString("Отсутствие символа %1").arg((MKPRM == frame_source) ? ++i : par_rez[22] + i).toStdString().c_str());
 
 			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg((MKI == frame_source) ? par_rez[22] + i : ++i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg((MKPRM == frame_source) ? ++i : par_rez[22] + i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
 
 			unsigned short tmp_val = SCHBK.last().toUInt();
 			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
@@ -629,9 +629,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 						
 					from_prev = false;
 				}
-				if(l == -1)
-					throw std::logic_error("Не найдено начало СЧБК.");
 			}
+			if(l == -1)
+				throw std::logic_error("Не найдено начало СЧБК.");
 			//////////////////////////////////////////////////////////////////////////
 
 			//////////////////////////////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////

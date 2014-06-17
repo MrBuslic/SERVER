@@ -75,17 +75,23 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 		}
 		else
 		{
-			emit emitRemoteCall("КОНТРОЛЬ_КПИ2", QVariantList()
-			<<"КС"
-			<<KS
-			, res);
+			auto& kprd_handler=getModuleReference<KPRDModule>();
+			if (kprd_handler.getRezh())
+				(*kprd_handler)->vch_kpi2_new(KS, 1/*КС*/, false);
+			else
+				(*kprd_handler)->vch_kpi2(KS, 1/*КС*/, false);
+
 
 			for (int i=0; i< IS.count(); i++)
-				emit emitRemoteCall("КОНТРОЛЬ_КПИ2", QVariantList()
-					<<"ИС"
-					<<IS[i]
-					, res);
+			{
+				Sleep(100);
+				if (kprd_handler.getRezh())
+					(*kprd_handler)->vch_kpi2_new(IS[i], 0/*ИС*/, false);
+				else
+					(*kprd_handler)->vch_kpi2(IS[i], 0/*ИС*/, false);
+			}
 
+			return SUCCESS;
 		}
 		return res;
 	}
@@ -687,7 +693,6 @@ int MApplication::MIP_VCH_impl(int ADR_PPZU, QVariantList SLOVO1)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_MIP + (ADR_PPZU << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
-	tmp_IS << SLOVO1.count();
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toInt();
 	res = send_command(tmp_KS, tmp_IS, 0, "ВЧ");
@@ -699,7 +704,6 @@ int MApplication::ZAP_CHMP_VCH_impl(int NOMER_CHMP, QVariantList SLOVO1)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_ZAP_CHMP + (NOMER_CHMP << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
-	tmp_IS << SLOVO1.count();
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toInt();
 	res = send_command(tmp_KS, tmp_IS, 0, "ВЧ");

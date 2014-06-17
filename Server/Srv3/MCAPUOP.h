@@ -152,7 +152,8 @@ typedef struct _SYNCINFO
 		    IsRT:1,	      // признак РТ комплекта
         CnrlRepMKO:1, // признак необходимости контроля донесения и КПИ
                       // на МКО: 0 - не контролировать, 1 - контролировать
-        Rezerve:16;
+			CntrKadr:1,
+        Rezerve:15;
 	DWORD	NumVxSync;	  // номер вхождения в синхронизацию
 } SYNCINFO, *PSYNCINFO;
 //

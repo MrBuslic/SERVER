@@ -238,9 +238,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	std::map<std::string, QPair<int, float> > desc_word_num_map;
 
-
-	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-	QString cur_mode = mki_dev->get_mode();
+	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 	
@@ -251,7 +249,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
-	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 			
 	int int_bv = decode_bv(BV);
@@ -353,8 +351,9 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	if(tmp_ind == -1)
 		throw std::logic_error("Неверное имя массива");
 
-	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-	QString cur_mode = mki_dev->get_mode();
+	
+	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
+	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
@@ -375,7 +374,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 		}
 	}
 	
-	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
@@ -413,12 +412,11 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	if(tmp_ind == -1)
 		throw std::logic_error("Неверное имя массива");
 
-	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-	QString cur_mode = mki_dev->get_mode();
+	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	const ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);

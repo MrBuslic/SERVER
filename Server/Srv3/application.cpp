@@ -14,7 +14,7 @@ void IbepStateThread::run()
 	{
 		sendIbepState();
 		Sleep(1000);
-	}
+	}	
 }
 
 void IbepStateThread::sendIbepState()
@@ -119,6 +119,7 @@ void MApplication::connectFunctions()
 	assign_handler(OP_GETKVITSCHZK, (PtrToFunc)MApplication::getKvitSCHZK, this);
 	assign_handler(OP_GETSCHBK, (PtrToFunc)MApplication::getSCHBK, this);
 	assign_handler(OP_GETKVITKPI, (PtrToFunc)MApplication::getKvitKPI, this);
+	assign_handler(OP_SHOWMSG, (PtrToFunc)MApplication::sendIbepErrMSg, this);
 }
 
 DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
@@ -352,4 +353,17 @@ bool MApplication::checkFrameData(int type)
 		default:
 			return true;
 	};
+}
+
+DWORD MApplication::sendIbepErrMSg(PMSG_PUOP kpi, void* par)
+{
+	MSG_PUOP msg_p = *kpi;
+
+	MApplication* m_app = static_cast<MApplication*>(par);
+
+	char* c_str = (char*)msg_p.b;
+	QString str(c_str);
+	
+	m_app->toProtocol(str);
+	return 0;
 }

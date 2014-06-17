@@ -24,6 +24,10 @@ private:
 	///СЧБК
 	unsigned int schbk;
 public:
+	bool getRezh()
+	{
+		return rezh;
+	}
 	/**
 	*	\brief Передача указателя на OMNIBUSModule
 	*	\param omni - указатель на OMNIBUSModule

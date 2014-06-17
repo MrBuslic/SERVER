@@ -723,6 +723,11 @@ bool MKPRMModuleDevice::stopReceiveFrames()
 	return true;
 }
 
+const ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
+{
+	return mkprm_receiver.getCBKInfDescriptor();
+}
+
 void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 {
 	pfi.clearData();
