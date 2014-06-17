@@ -80,33 +80,41 @@ namespace BUCycle
 		if (!isWaitingForTick)
 			return;
 
-		QString missingVals = VerifyOKNumbers();
-		QString okWrongVals;
-		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
+		QString okWrongVals, missingVals;
+		try
 		{
-			QVariantList request, result;
-			std::copy(valIt->first.begin(), valIt->first.end(), std::back_inserter(request));
-			result = pExt->getOkValues(request);
-
-			assert(result.length() == request.length());
-
-			for (auto resultIt = result.begin(), numIt = request.begin(); 
-				resultIt != result.end(); 
-				++resultIt, ++numIt)
+			missingVals = VerifyOKNumbers();
+			for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
 			{
-				if (!resultIt->isValid())
+				QVariantList request, result;
+				std::copy(valIt->first.begin(), valIt->first.end(), std::back_inserter(request));
+				result = pExt->getOkValues(request);
+
+				assert(result.length() == request.length());
+
+				for (auto resultIt = result.begin(), numIt = request.begin(); 
+					resultIt != result.end(); 
+					++resultIt, ++numIt)
+				{
+									if (!resultIt->isValid())
 				{
 					okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
 					continue;
 				}
 
-				int okValue = resultIt->toInt();
-				if (!valIt->second.Check(okValue))
+					int okValue = resultIt->toInt();
+									if (!valIt->second.Check(okValue))
 				{
 					okWrongVals += QString("%1 (=0x%2) ")\
 						.arg(numIt->toInt()).arg(okValue, 0, 16);
 				}
+				}
 			}
+		}
+		catch (const std::exception& e)
+		{
+			emit Completed(QString::fromStdString(e.what()));
+			return;
 		}
 
 		QString errors;
