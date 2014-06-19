@@ -214,6 +214,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 		else
 			cur_rezh = NO_IMIT_REZH;
 */
+		ResetEvent(EndKpiEvent);
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");
