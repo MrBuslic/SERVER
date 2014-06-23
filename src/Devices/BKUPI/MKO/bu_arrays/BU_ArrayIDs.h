@@ -4,9 +4,16 @@
 #include <tuple>
 #include <QString>
 #include <QVariantList>
+#include <exception>
 
 namespace BU_Data
 {
+	class BuDataException : public std::runtime_error
+	{
+	public:
+		explicit BuDataException(const char* descr) 
+			: std::runtime_error(descr) {};
+	};
 
 	// Идентификаторы собираемых массивов.
 	// При передаче между процессами кастуются через int

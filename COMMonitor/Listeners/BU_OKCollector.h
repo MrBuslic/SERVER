@@ -12,6 +12,8 @@ public:
 	{ }
 
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
+
 	// «авершени€ заполнени€ блока, св€занного с предыдущим дискретом, и начало нового
 	void newBlock(BU_Data::StateSnapshotBase::onboardTimeType timestamp);
 private:

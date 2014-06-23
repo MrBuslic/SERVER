@@ -27,7 +27,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), mko_monitor(SMko_Monitor::I
 			this, SIGNAL(KSFound(int, int, QVariantList)));
 
 		connect(&mko_monitor, SIGNAL(OnboardTimeTick(int, QDateTime)),
-			this, SIGNAL(OnboardTimeTick(int, QDateTime)));
+			this, SIGNAL(OnboardTimeTick(int, QDateTime)), Qt::DirectConnection);
 
 		if (!mko_monitor.isRunning())
 			mko_monitor.start();

@@ -15,14 +15,14 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 		{
 		case DATA_3:
 			if (LatestTx == DATA_4)
-				throw std::exception("BU_MBK04Data_Listener: Передача на 4 п/а не покрыта квитанцией!");
+				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Передача на 4 п/а не покрыта квитанцией!");
 			LatestTx = DATA_3;
 			TxData = mko_msg.words;
 			break;
 
 		case DATA_4:
 			if (LatestTx == DATA_3)
-				throw std::exception("BU_MBK04Data_Listener: Передача на 3 п/а не покрыта квитанцией!");
+				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Передача на 3 п/а не покрыта квитанцией!");
 			LatestTx = DATA_4;
 			TxData = mko_msg.words;
 			break;
@@ -32,7 +32,7 @@ void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
 			if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
 				|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
 			{
-				throw std::exception("BU_MBK04Data_Listener: Квитанция не соответствует подадресу!");
+				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Квитанция не соответствует подадресу!");
 			}
 
 			ProcessDataBlock();
@@ -56,10 +56,10 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 {
 	// use TxData
 	if (TxData.size() != 32)
-		throw std::exception("BU_MBK04Data_Listener: размер сообщения не равен 32 словам");
+		throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: размер сообщения не равен 32 словам");
 
 	if (!m_arrayDataHolder.isLoaded())
-		throw std::exception("BU_MBK04Data_Listener: не загружен файл конфигурации (mca_desc.xml)");
+		throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: не загружен файл конфигурации (mca_desc.xml)");
 
 	// 0 слово - идентификатор
 	unsigned short rawCurrentBlockID = static_cast<unsigned short>(TxData.at(0).toUInt());
@@ -68,7 +68,8 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	int arrayId = std::get<0>(blockDescr);
 	int msgNum = std::get<1>(blockDescr);
 	int validWords = std::get<2>(blockDescr);
-	assert(validWords < 32);
+	if (validWords >= 32)
+		throw std::logic_error("Больше 32 слов в описании идентификатора");
 
 	BU_Data::DataArrayId buArrayId = static_cast<BU_Data::DataArrayId>(arrayId);
 
@@ -76,12 +77,10 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	std::copy(TxData.begin() + 1, TxData.begin() + validWords + 1,
 		std::back_inserter(dataPart));
 
-	assert(dataPart.size() == validWords);
+	if (dataPart.size() != validWords)
+		throw std::logic_error("Несовпадение числа слов в блоке с ожидаемым");
 
 	double currentTime = pService->GetTime();
-
-	//if (currentTime < 1.0) // БВ ещё не пошло
-	//	throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
 
 	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
 
@@ -97,7 +96,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 		statePtr = snapshotStorage->Get(currentTime);
 
 	if (statePtr == nullptr) // печаль и огорчение
-		throw std::exception("BU_MBK04Data_Listener: Начало блока потеряно");
+		throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Начало блока потеряно");
 
 	statePtr->setDataPart(msgNum, dataPart);
 

@@ -1,5 +1,6 @@
 #include "ListenersCommiter.h"
 
+#include <algorithm>
 void ListenersCommiter::run()
 {
 	while(run_it == 1)
@@ -33,6 +34,12 @@ void ListenersCommiter::run()
 			{
 				mmon->sendTpoDataError(e);
 			}
+			catch (const ListenerError& le)
+			{
+				mmon->sendToLog(QVariantList()\
+					<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
+					.arg(QString::fromLocal8Bit(le.what())));
+			}
 			catch (const std::exception& other)
 			{
 				mmon->sendToLog(QVariantList()\
@@ -40,6 +47,13 @@ void ListenersCommiter::run()
 						.arg(QString::fromLocal8Bit(other.what())));
 			}
 		}
+
+		listeners.erase(
+			std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
+		{
+			return pList->IsFinished();
+		}), 
+			listeners.end());
 	}
 }
 

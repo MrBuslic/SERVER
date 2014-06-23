@@ -97,7 +97,8 @@ namespace BU_Data
 		while ((values.find(addrHash) != values.end()) && (pass < MAX_SADDR_PASSES_COUNT));
 
 		// не должно быть зарегистрированного значения для этого индекса
-		assert(values.find(addrHash) == values.end());
+		if (values.find(addrHash) != values.end())
+			throw std::logic_error("Переполнение блока ОКов");
 		values[addrHash] = value;
 	}
 
@@ -121,7 +122,8 @@ namespace BU_Data
 		std::for_each(arrayMsgsDescr.begin(), arrayMsgsDescr.end(),
 			[&](const MArrayReader::MessageInfo* pMI)
 		{
-			assert(static_cast<size_t>(std::get<1>(*pMI)) < dataParts.size());
+			if (static_cast<size_t>(std::get<1>(*pMI)) >= dataParts.size())
+				throw std::logic_error("Слишком большой фрагмент массива");
 
 			dataParts[std::get<1>(*pMI)] = \
 				BuDataArray::fromStdList(std::list<QVariant>(std::get<2>(*pMI)));

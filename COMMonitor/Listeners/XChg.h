@@ -42,6 +42,9 @@ public:
 
 	void Commit(const OMNI_msg& mko_msg) override;
 
+	bool IsFinished() const override { return finished; }
+	void EnforceFinalization() { finished = true; }
+
 public slots:
 	void reportResult();
 

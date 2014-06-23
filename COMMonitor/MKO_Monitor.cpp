@@ -18,6 +18,7 @@ public:
 	MessageDumper(MonitorServicesInterface* _pService) 
 		: MonitorServicesConsumer(_pService) { };
 
+	bool IsFinished() const override { return false; }
 	void Commit(const OMNI_msg& mko_msg) override
 	{
 		pService->AppendToLog(QVariantList() << QVariant(
@@ -34,7 +35,7 @@ MonCyclogramService::MonCyclogramService(Mko_Monitor* parent)
 	: pParent(parent) 
 {
 	connect(parent, SIGNAL(OnboardTimeTick(int, QDateTime)),
-		this, SIGNAL(OnboardTimeTick(int, QDateTime)));
+		this, SIGNAL(OnboardTimeTick(int, QDateTime)), Qt::DirectConnection);
 }
 
 void MonCyclogramService::setupListener(BaseXChgListener* pListener, bool state)
@@ -403,13 +404,13 @@ void Mko_Monitor::timer_timeout()
 void Mko_Monitor::setupXChgListener(BaseXChgListener* pListener, bool activeFlag)
 {
 	auto rec = std::find(listeners.begin(), listeners.end(), pListener);
-	bool watcherActive = (rec != listeners.end()); 
+	bool listenerActive = (rec != listeners.end()); 
 
-	if (!activeFlag && watcherActive)
+	if (!activeFlag && listenerActive)
 	{
-		listeners.erase(rec);
+		pListener->EnforceFinalization();
 	}
-	else if (activeFlag && !watcherActive)
+	else if (activeFlag && !listenerActive)
 	{
 		pListener->SetMonitorService(pListenerHelper.get());
 		listeners.push_back(pListener);
@@ -493,7 +494,7 @@ int Mko_Monitor::setupMkoXChgWatch(int _line, int _addr, int _saddr,
 
 	activeXChgWatchers[newListener->getId()] = newListener;
 	connect(newListener, SIGNAL(Completed(BaseXChgListener*)),
-		this, SLOT(onExchangeCompleted(BaseXChgListener*)));
+		this, SLOT(onExchangeCompleted(BaseXChgListener*)), Qt::DirectConnection);
 
 	setupXChgListener(newListener, true);
 
@@ -513,7 +514,8 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	BaseXChgListener* listener = xchgIt->second;
 	setupXChgListener(listener, false);
 
-	assert(completedXChgResults.find(xchId) == completedXChgResults.cend());
+	if (completedXChgResults.find(xchId) == completedXChgResults.cend())
+		throw std::logic_error("Дублирующийся идентификатор обмена");
 
 	activeXChgWatchers.erase(xchId);
 	
@@ -619,7 +621,7 @@ int Mko_Monitor::getOKRawWord(const int okId)
 {
 	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Current();
 	if (sshot == nullptr)
-		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
+		throw std::runtime_error("Массив ОК с заданной отметкой времени не зарегистрирован");
 	try
 	{
 		return sshot->getOKRawWord(okId);
@@ -635,7 +637,7 @@ QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double ti
 	BU_Data::MkoOKSnapshot::Ptr sshot = (timeAt < 0) ? okStates.Current() : okStates.Get(timeAt);
 
 	if (sshot == nullptr)
-		throw std::exception("Массив ОК с заданной отметкой времени не зарегистрирован");
+		throw std::runtime_error("Массив ОК с заданной отметкой времени не зарегистрирован");
 
 	QVariantList ret;
 	std::transform(okIDs.constBegin(), okIDs.constEnd(), std::back_inserter(ret),
@@ -728,11 +730,13 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		pRunningCyclogram->FilterStages(stepsToRun);
 
 	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
-		this, SIGNAL(toProtocolList(QVariantList))))
+		this, SIGNAL(toProtocolList(QVariantList)),
+		Qt::DirectConnection))
 			return false;
 
 	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
-		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT))))
+		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
+		Qt::DirectConnection))
 			return false;
 
 	// Сброс результатов предыдушего запуска

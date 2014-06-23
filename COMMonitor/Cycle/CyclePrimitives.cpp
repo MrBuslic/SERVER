@@ -62,7 +62,7 @@ namespace BUCycle
 
 	QString MkoDataXchg::Description()
 	{
-		QString opDescr = isReadOperation ? " чтение" : " запись";
+		QString opDescr = isReadOperation ? "чтение" : "запись";
 		return opDescr + mkoParms.Description();
 	}
 

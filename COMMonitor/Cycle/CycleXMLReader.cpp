@@ -209,7 +209,7 @@ namespace BUCycle
 			auto it = parserMap.find(opNode.first);
 			if (it == parserMap.end())
 			{
-				delete pStage;
+				pStage->deleteLater();
 				throw std::invalid_argument("Unsupported operation type!");
 			}
 
@@ -246,7 +246,7 @@ namespace BUCycle
 		catch( const std::exception& )
 		{
 			if (ret)
-				delete ret;
+				ret->deleteLater();
 			return nullptr;
 		}
 		return nullptr;

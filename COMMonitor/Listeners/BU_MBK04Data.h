@@ -7,6 +7,13 @@
 
 #include <tuple>
 
+class BU_MBK04Data_Exception : public std::runtime_error
+{
+public:
+	explicit BU_MBK04Data_Exception(const char* descr) 
+		: std::runtime_error(descr) {};
+};
+
 class BU_MBK04Data_Listener : public MonitorListenerInterface, 
 	public MonitorServicesConsumer
 {
@@ -18,6 +25,7 @@ public:
 	void loadConfig(const std::string& path);
 
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
 
 private:
 	static const int MBK04_Addr = 4;

@@ -2,6 +2,14 @@
 #define MONLISTENER_HPP
 
 #include "OMNI_monitor.h"
+#include <exception>
+
+class ListenerError : public std::runtime_error
+{
+public:
+	explicit ListenerError(const char* descr) 
+		: std::runtime_error(descr) {};
+};
 
 // Интерфейс к методам монитора
 class MonitorServicesInterface
@@ -23,6 +31,7 @@ public:
 	virtual ~MonitorListenerInterface() {} ;
 	// Метод, передающий на обработку полученное сообщение
 	virtual void Commit(const OMNI_msg& mko_msg) = 0;
+	virtual bool IsFinished() const = 0;
 };
 
 // Базовый класс для листенеров, пользующихся методами монитора

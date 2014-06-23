@@ -23,6 +23,7 @@ public:
 		NPKDataReciever* _dr;
 	};
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
 	Wiper* ClearOnExit()
 	{
 		return new Wiper(this);
@@ -39,12 +40,14 @@ public:
 	{	}
 
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
 
 protected:
 	const unsigned short* get_data(int& size) const
 	{
 		return _rec->get_data(size);
 	}
+
 private:
 	NPKDataReciever* _rec;
 };
@@ -52,6 +55,7 @@ private:
 class TPOAnswerListener : public MonitorListenerInterface
 {
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
 };
 
 class CBKNPKVerifyer : public NPKVerifyer
@@ -59,6 +63,8 @@ class CBKNPKVerifyer : public NPKVerifyer
 public:
 	CBKNPKVerifyer(NPKDataReciever* rec);
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
+
 private:
 	QVariantList awaited_oks;
 };

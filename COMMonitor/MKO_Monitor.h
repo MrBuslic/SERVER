@@ -255,7 +255,8 @@ QVariantList Mko_Monitor::getMArray(
 	if (sshot == nullptr)
 		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
 
-	assert(sshot->getId() == arrBUID);
+	if (sshot->getId() != arrBUID)
+		throw std::logic_error("Неверный идентификатор массива");
 
 	return sshot->getData();
 }

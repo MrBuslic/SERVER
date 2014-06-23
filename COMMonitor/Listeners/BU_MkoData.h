@@ -13,6 +13,7 @@ public:
 	BU_MkoData_Listener(BU_Data::MkoArraysHolder* dataSrc,
 		MonitorServicesInterface* _pService);
 	void Commit(const OMNI_msg& mko_msg) override;
+	bool IsFinished() const override { return false; }
 
 	typedef std::tuple<
 		BU_Data::DataArrayId /*ИД массива*/, 

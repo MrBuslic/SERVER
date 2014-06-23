@@ -34,8 +34,8 @@ namespace BUCycle
 
 		if (!initialOp->Setup() ||
 			!connect(initialOp, SIGNAL(Completed(QString)), 
-			this, SLOT(onInitialOpCompleted(QString))))
-				throw std::exception(
+			this, SLOT(onInitialOpCompleted(QString)), Qt::DirectConnection))
+				throw CyclogramException(
 					QString("Ошибка установки начальной операции шага %1 циклограммы").arg(id).toLocal8Bit()
 				);
 
@@ -44,7 +44,9 @@ namespace BUCycle
 
 	void Stage::onInitialOpCompleted(QString result)
 	{
-		assert(sender() == initialOp);
+		//if (sender() != initialOp)
+		//	throw std::logic_error("Ошибка сваязности шагов");
+
 		initialOp->disconnect();
 
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Начальная операция завершена: %2 (%3)")\
@@ -62,7 +64,7 @@ namespace BUCycle
 			}
 
 			if ( !(connect(*currentOp, SIGNAL(Completed(QString)), 
-						this, SLOT(onOperationCompleted(QString)))
+						this, SLOT(onOperationCompleted(QString)), Qt::DirectConnection)
 				  && (*currentOp)->Setup()) )
 			{
 				operationResults.append(QString("Ошибка установки первой операции шага %1 циклограммы")
@@ -84,7 +86,8 @@ namespace BUCycle
 
 	void Stage::onOperationCompleted(QString result)
 	{
-		assert(sender() == *currentOp);
+		//if (sender() != *currentOp)
+		//	throw std::logic_error("Ошибка связности шагов");
 
 		(*currentOp)->disconnect();
 
@@ -103,7 +106,7 @@ namespace BUCycle
 		}
 
 		if ( !( connect( *currentOp, SIGNAL(Completed(QString)), 
-					this, SLOT(onOperationCompleted(QString))
+					this, SLOT(onOperationCompleted(QString)), Qt::DirectConnection
 					) 
 					&& (*currentOp)->Setup() 
 				)
@@ -113,7 +116,7 @@ namespace BUCycle
 			return reportResult(false);
 		}
 
-		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Ожидание операции: %2")\
+		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Выполнение операции: %2")\
 			.arg(id).arg((*currentOp)->Description()));
 	}
 
@@ -201,13 +204,15 @@ namespace BUCycle
 		stages.push_back(ptr);
 
 		if (!connect(ptr, SIGNAL(StageComplete(int, bool, QString, QVariantList)),
-			this, SLOT(onStageComplete(int, bool, QString, QVariantList))))
-				throw std::exception("Ошибка установки этапа циклограммы");
+			this, SLOT(onStageComplete(int, bool, QString, QVariantList)), Qt::DirectConnection))
+				throw CyclogramException("Ошибка установки этапа циклограммы");
 	}
 
 	void Cyclogram::onStageComplete( int id, bool result, QString extraInfo, QVariantList messages )
 	{
-		assert(stageResults.find(id) == stageResults.end());
+		if (stageResults.find(id) != stageResults.end())
+			throw std::logic_error("Зафиксирован повторный результат шага");
+
 		stageResults[id] = result;
 
 		successFlag &= result;

@@ -22,7 +22,7 @@ namespace BUCycle
 		if (ptr != nullptr)
 		{
 			connect(ptr, SIGNAL(OnboardTimeTick(int, QDateTime)), 
-				this, SLOT(OnTimeTick(int, QDateTime)));
+				this, SLOT(OnTimeTick(int, QDateTime)), Qt::DirectConnection);
 		}
 	}
 
@@ -33,7 +33,7 @@ namespace BUCycle
 	bool OkOperation::Setup()
 	{
 		if (pExt == nullptr)
-			throw std::exception("Call to Setup() without SetExternalInterface()");
+			throw CyclogramException("Call to Setup() without SetExternalInterface()");
 
 		isWaitingForTick = true;
 		return true;
@@ -90,24 +90,25 @@ namespace BUCycle
 				std::copy(valIt->first.begin(), valIt->first.end(), std::back_inserter(request));
 				result = pExt->getOkValues(request);
 
-				assert(result.length() == request.length());
+				if (result.length() != request.length())
+					throw std::logic_error("Получены не все ОКи");
 
 				for (auto resultIt = result.begin(), numIt = request.begin(); 
 					resultIt != result.end(); 
 					++resultIt, ++numIt)
 				{
-									if (!resultIt->isValid())
-				{
-					okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
-					continue;
-				}
+					if (!resultIt->isValid())
+					{
+						okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
+						continue;
+					}
 
 					int okValue = resultIt->toInt();
-									if (!valIt->second.Check(okValue))
-				{
-					okWrongVals += QString("%1 (=0x%2) ")\
-						.arg(numIt->toInt()).arg(okValue, 0, 16);
-				}
+					if (!valIt->second.Check(okValue))
+					{
+						okWrongVals += QString("%1 (=0x%2) ")\
+							.arg(numIt->toInt()).arg(okValue, 0, 16);
+					}
 				}
 			}
 		}
@@ -197,7 +198,7 @@ namespace BUCycle
 	bool MkoOperation::Setup()
 	{
 		if (pExt == nullptr)
-			throw std::exception("Call to Setup() without SetExternalInterface()");
+			throw CyclogramException("Call to Setup() without SetExternalInterface()");
 
 		for (auto it = operations.begin(); it != operations.end(); ++it)
 		{
@@ -270,8 +271,8 @@ namespace BUCycle
 			pListener->setupTimeBoundaries(0, 0, timeout);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
-			this, SLOT(onExchangeResult(BaseXChgListener*))))
-				//throw std::exception("Ошибка установки операции мониторинга МКО");
+			this, SLOT(onExchangeResult(BaseXChgListener*)), Qt::DirectConnection))
+				//throw CyclogramException("Ошибка установки операции мониторинга МКО");
 				return false;
 
 		pExt->setupListener(pListener, true);
@@ -319,7 +320,7 @@ namespace BUCycle
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
-			this, SLOT(onExchangeResult(BaseXChgListener*))))
+			this, SLOT(onExchangeResult(BaseXChgListener*)), Qt::DirectConnection))
 				return false;
 
 		pExt->setupListener(pListener, true);
@@ -340,7 +341,7 @@ namespace BUCycle
 		else if ((state == XChgMon::XS_NotSeen) || (state == XChgMon::XS_None))
 			emit Completed();
 		else
-			throw std::exception("Unexpected exchange state!");
+			throw CyclogramException("Unexpected exchange state!");
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -359,7 +360,7 @@ namespace BUCycle
 		pListener->setParent(this);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
-			this, SLOT(onExchangeResult(BaseXChgListener*))))
+			this, SLOT(onExchangeResult(BaseXChgListener*)), Qt::DirectConnection))
 			return false;
 
 		pExt->setupListener(pListener, true);

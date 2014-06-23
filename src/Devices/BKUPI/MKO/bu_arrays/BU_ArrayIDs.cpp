@@ -387,7 +387,7 @@ QVariantList ArrayDescriptionsHolder::DumpArrayValues(const DataArrayId arrId, c
 {
 	auto arrayDescr = BU_Data::ArrayDescriptionsHolder::ARRAYS.find(arrId);
 	if (arrayDescr == BU_Data::ArrayDescriptionsHolder::ARRAYS.end())
-		throw std::exception("Формат массива не описан!");
+		throw BuDataException("Формат массива не описан!");
 
 	QVariantList ret;
 	for (auto it = arrayDescr->second.cbegin(); it != arrayDescr->second.cend(); ++it)
@@ -405,7 +405,7 @@ QString ArrayDescriptionsHolder::DumpArray(const DataArrayId arrId, const QVaria
 {
 	auto arrayDescr = BU_Data::ArrayDescriptionsHolder::ARRAYS.find(arrId);
 	if (arrayDescr == BU_Data::ArrayDescriptionsHolder::ARRAYS.end())
-		throw std::exception("Формат массива не описан!");
+		throw BuDataException("Формат массива не описан!");
 
 	QString strvals;
 	for (auto it = arrayDescr->second.cbegin(); it != arrayDescr->second.cend(); ++it)
@@ -424,7 +424,7 @@ bool ArrayDescriptionsHolder::CheckArray(const DataArrayId arrId, const QVariant
 {
 	auto arrayDescr = BU_Data::ArrayDescriptionsHolder::ARRAYS.find(arrId);
 	if (arrayDescr == BU_Data::ArrayDescriptionsHolder::ARRAYS.end())
-		throw std::exception("Формат массива не описан!");
+		throw BuDataException("Формат массива не описан!");
 
 	bool retFlag = true;
 	for (auto it = refVals.constBegin(); it != refVals.constEnd(); ++it)

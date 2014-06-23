@@ -3,9 +3,11 @@
 
 void BU_TimeStamp_Listener::Commit(const OMNI_msg& mko_msg) 
 {
+	static_assert(BU_TIMESTAMP_WORD_COUNT >= 3, "Неверное число слов в метке времени СПО-БУ");
+
 	if (((mko_msg.addr == BU_TIMESTAMP_ADDR) && 
 		(mko_msg.saddr == BU_TIMESTAMP_SADDR)) && 
-		(mko_msg.nWords == 6))
+		(mko_msg.nWords == BU_TIMESTAMP_WORD_COUNT))
 	{
 		pService->SetTimeStamp(mko_msg.words[0].toInt(),
 			BU_Data::BUDate(mko_msg.words[2].toInt(), mko_msg.words[1].toInt()).toQDateTime());
