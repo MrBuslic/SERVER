@@ -425,8 +425,9 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
-
+	
 	int read_ks = BTI1553_ValPackCWD(ADR/*adr*/, 1, PADR, CHISLO_SLOV);
+	omni_bu.clear_awaited_ks(read_ks);
 	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));
 
 	res = send_command(tmp_KS, QList<unsigned int>()/*, CHISLO_SLOV*/);
@@ -732,17 +733,24 @@ int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
+	
+	/*int read_ks = BTI1553_ValPackCWD(ADR, 1, PADR, CHISLO_SLOV);
+	omni_bu.clear_awaited_ks(read_ks);
 
-	int read_ks = BTI1553_ValPackCWD(ADR/*adr*/, 1, PADR, CHISLO_SLOV);
-	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));
+	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));*/
 
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 
-	QVariantList tmp_list;
+	/*QVariantList tmp_list;
 
 	int data_res = omni_bu.get_awaited_msg(read_ks, tmp_list);
+
 	if (data_res == 0)
-		LOG_AND_RETURN("Ожидаемое чтение не было зафиксировано", LOGIC_ERROR);
+	{
+		toProtocol("Ожидаемое чтение не было зафиксировано");
+		omni_bu.clear_awaited_ks(read_ks);
+		return LOGIC_ERROR;
+	}
 
 	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
 
@@ -753,7 +761,7 @@ int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
 	toProtocol(tmp_str);
 
-
+	*/
 	return res;
 }
 
