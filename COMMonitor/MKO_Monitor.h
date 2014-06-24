@@ -27,7 +27,7 @@
 
 class MonCyclogramService;
 class MonListenerService;
-class ListenersCommiter;
+class ListenersCommitter;
 class MessageDumper;
 
 /**
@@ -77,10 +77,6 @@ public:
 	/// Компоненты монитора
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
-	void setupOKsMonitor(bool activeFlag);
-	void setupMBK04Monitor(bool activeFlag);
-	void setupMKOArrayMonitor(bool activeFlag);
-	void setupMCANPK(bool activeFlag);
 
 	/// Конфигурация функций НПК
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
@@ -141,6 +137,7 @@ public:
 private:
 	std::unique_ptr<MonCyclogramService> pHelper;
 	std::unique_ptr<MonListenerService> pListenerHelper;
+	std::unique_ptr<ListenersCommitter> pCommitter;
 	// Выполняемая в настоящий момент циклограмма
 	BUCycle::Cyclogram* pRunningCyclogram;
 	// Признак успешного завершения последней циклограммы
@@ -160,7 +157,6 @@ private:
 	explicit Mko_Monitor(QObject* parent = 0);
 
 	int allocXChgId();
-	void setupListener(ListenerPtr pListener, bool activeFlag);
 	void setupXChgListener(BaseXChgListener* pListener, bool activeFlag);
 	/**
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
@@ -228,6 +224,11 @@ signals:
 	void checkAliveSignal();
 	void KSFound(int KS, int chan, QVariantList data);
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
+	
+	void InitCyclogramSteps();
+	void ForceCyclogramStop();
+
+	void ProcessMessages();
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);

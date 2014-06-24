@@ -66,7 +66,7 @@ namespace BUCycle
 		return opDescr + mkoParms.Description();
 	}
 
-	BaseXChgListener* MkoDataXchg::SetupListener()
+	BaseXChgListener* MkoDataXchg::MakeAndConfigureListener()
 	{
 		DataXChgListener* pListener = new DataXChgListener(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
@@ -76,7 +76,7 @@ namespace BUCycle
 	}
 
 
-	BaseXChgListener* MkoF4Xchg::SetupListener()
+	BaseXChgListener* MkoF4Xchg::MakeAndConfigureListener()
 	{
 		F4XChgListener* pListener = new F4XChgListener(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, f4cmd);
@@ -91,7 +91,7 @@ namespace BUCycle
 	}
 
 
-	BaseXChgListener* MkoForbiddenXchg::SetupListener()
+	BaseXChgListener* MkoForbiddenXchg::MakeAndConfigureListener()
 	{
 		DataXChgListener* pListener = new DataXChgListener(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,

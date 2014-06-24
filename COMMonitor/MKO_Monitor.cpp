@@ -140,23 +140,23 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 			new BU_MkoData_Listener(&mkoArrayStates, pListenerHelper.get())
 		);
 
-	setupListener(pBU_TimeStamp_Listener.get(), true);
-	setupListener(pBU_MBK04Data_Listener.get(), true);
-	setupListener(pBU_MkoData_Listener.get(), true);
+	listeners.push_back(pMessageDumper.get());
+	listeners.push_back(pBU_TimeStamp_Listener.get());
+	listeners.push_back(pBU_MBK04Data_Listener.get());
+	listeners.push_back(pBU_MkoData_Listener.get());
+	listeners.push_back(pBU_OKCollector_Listener.get());
+	listeners.push_back(pMCANPKListener.get());
 
-	setupListener(pBU_OKCollector_Listener.get(), true);
-	setupListener(pMCANPKListener.get(), true);
-	setupListener(pMessageDumper.get(), true);
+	pTpoWatcher->SetActive(true);
+	pNPKDataReciever->SetActive(true);
+	pOKNPKVerifyer->SetActive(true);
 }
 
 Mko_Monitor::~Mko_Monitor()
 {
-	setupListener(pBU_TimeStamp_Listener.get(), false);
-	setupListener(pBU_MBK04Data_Listener.get(), false);
-	setupListener(pBU_MkoData_Listener.get(), false);
-
-	setupListener(pBU_OKCollector_Listener.get(), false);
-	setupListener(pMCANPKListener.get(), false);
+	pTpoWatcher->SetActive(false);
+	pNPKDataReciever->SetActive(false);
+	pOKNPKVerifyer->SetActive(false);
 
 	disconnect(this);
 
@@ -291,8 +291,8 @@ void Mko_Monitor::run()
 	//T << "start" << std::endl;
 	Counter counter;
 	counter.start("мс");
-	ListenersCommiter commiter(this, listeners);
-	commiter.start();
+	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
+	pCommitter->start();
 	while(!ended)
 	{
 		try
@@ -309,10 +309,14 @@ void Mko_Monitor::run()
 
 			for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
 			{
-				commiter.push_msg(*i);
+				pCommitter->push_msg(*i);
 			}
 
-			CheckAwaitedKSs(msgs);
+			if (!msgs.empty())
+			{
+				CheckAwaitedKSs(msgs);
+				emit ProcessMessages();
+			}
 
 			if(counter.elapsed() >= KEEP_ALIVE_DELAY)
 			{
@@ -333,7 +337,8 @@ void Mko_Monitor::run()
 		}
 	}
 	//T << "stop" << std::endl;
-	commiter.reset();
+	//pCommitter->reset();
+	pCommitter.reset();
 }
 
 QString Mko_Monitor::timeStamp()
@@ -408,27 +413,13 @@ void Mko_Monitor::setupXChgListener(BaseXChgListener* pListener, bool activeFlag
 
 	if (!activeFlag && listenerActive)
 	{
+		// помечаем для сборки в цикле обработки сообщений
 		pListener->EnforceFinalization();
 	}
 	else if (activeFlag && !listenerActive)
 	{
 		pListener->SetMonitorService(pListenerHelper.get());
 		listeners.push_back(pListener);
-	}
-}
-
-void Mko_Monitor::setupListener(Mko_Monitor::ListenerPtr pListener, bool activeFlag)
-{
-	auto rec = std::find(listeners.begin(), listeners.end(), pListener);
-	bool watcherActive = (rec != listeners.end()); 
-
-	if (!activeFlag && watcherActive)
-	{
-			listeners.erase(rec);
-	}
-	else if (activeFlag && !watcherActive)
-	{
-			listeners.push_back(pListener);
 	}
 }
 
@@ -576,35 +567,15 @@ void Mko_Monitor::getOnboardTimeStamp( double* time )
 	*time = onboardTimeStamp();
 }
 
-void Mko_Monitor::setupMCANPK( bool activeFlag )
-{
-	setupListener(static_cast<ListenerPtr>(pMCANPKListener.get()), activeFlag);
-}
-
 void Mko_Monitor::setupTPOWatcher(bool activeFlag)
 {
-	setupListener(static_cast<ListenerPtr>(pTpoWatcher.get()), activeFlag);
+	pTpoWatcher->SetActive(activeFlag);
 }
 
 void Mko_Monitor::setupOKsWatcher(bool activeFlag)
 {
-	setupListener(static_cast<ListenerPtr>(pNPKDataReciever.get()), activeFlag);
-	setupListener(static_cast<ListenerPtr>(pOKNPKVerifyer.get()), activeFlag);
-}
-
-void Mko_Monitor::setupOKsMonitor(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pBU_OKCollector_Listener.get()), activeFlag);
-}
-
-void Mko_Monitor::setupMBK04Monitor(bool activeFlag)
-{
-	setupListener(static_cast<ListenerPtr>(pBU_MBK04Data_Listener.get()), activeFlag);
-}
-
-void Mko_Monitor::setupMKOArrayMonitor( bool activeFlag )
-{
-	setupListener(static_cast<ListenerPtr>(pBU_MkoData_Listener.get()), activeFlag);
+	pNPKDataReciever->SetActive(activeFlag);
+	pOKNPKVerifyer->SetActive(activeFlag);
 }
 
 QVariantList Mko_Monitor::getMArray_MBK04( const int arrayID, const double timeAt )
@@ -708,7 +679,7 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 	}
 }
 
-bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun )
+bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun) 
 {
 	QString xmlPath = QAxFactory::serverDirPath() + QString("/cyclogram/");
 	QString fullPath = xmlPath + fname;
@@ -720,8 +691,8 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		return false;
 
 	pRunningCyclogram = Cyclogram_LoadFromFile(
-		QTextCodec::codecForName("CP1251")->fromUnicode(fullPath).data()
-		);
+		QTextCodec::codecForName("CP1251")->fromUnicode(fullPath).data(),
+		pCommitter.get());
 	if (!pRunningCyclogram)
 		return false;
 
@@ -730,13 +701,20 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		pRunningCyclogram->FilterStages(stepsToRun);
 
 	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
-		this, SIGNAL(toProtocolList(QVariantList)),
-		Qt::DirectConnection))
+		this, SIGNAL(toProtocolList(QVariantList))/*, Qt::DirectConnection*/))
 			return false;
 
+	qRegisterMetaType<BUCycle::Cyclogram::STEP_TO_RESULT>("BUCycle::Cyclogram::STEP_TO_RESULT");
 	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
-		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
-		Qt::DirectConnection))
+		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT))/*, Qt::DirectConnection*/))
+			return false;
+
+	if (!connect(this, SIGNAL(InitCyclogramSteps()),
+		pRunningCyclogram, SLOT(Setup())))
+			return false;
+
+	if (!connect(this, SIGNAL(ForceCyclogramStop()),
+		pRunningCyclogram, SLOT(ForceStop())))
 			return false;
 
 	// Сброс результатов предыдушего запуска
@@ -744,7 +722,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	latestCyclogramMessages = QVariantList();
 	latestCyclogramStepResults = Cyclogram::STEP_TO_RESULT();
 
-	pRunningCyclogram->Setup();
+	emit InitCyclogramSteps();
 	return true;
 }
 
@@ -772,7 +750,7 @@ void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages,
 	latestCyclogramMessages = messages;
 	latestCyclogramStepResults = stepResults;
 
-	pRunningCyclogram->deleteLater();
+	QTimer::singleShot(1000, pRunningCyclogram, SLOT(SafeToDelete()));
 	pRunningCyclogram = nullptr;
 }
 
@@ -781,7 +759,8 @@ bool Mko_Monitor::stopCyclogram()
 	if (!isRunningCyclogram())
 		return false;
 
-	pRunningCyclogram->ForceStop();
+	//pRunningCyclogram->ForceStop();
+	emit ForceCyclogramStop();
 	return true;
 }
 

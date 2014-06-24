@@ -136,7 +136,7 @@ protected slots:
 
 	protected:
 		// Создаёт листенер для операции контроля
-		BaseXChgListener* SetupOperation(MkoBaseXchg* op);
+		BaseXChgListener* BuildAndSetupListener(MkoBaseXchg* op);
 
 		// Список созданных листенеров
 		QList<BaseXChgListener*> pListeners;

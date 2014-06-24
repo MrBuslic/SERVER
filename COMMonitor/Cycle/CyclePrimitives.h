@@ -41,7 +41,7 @@ namespace BUCycle
 		// Возвращает описание контролируемого обмена
 		virtual QString Description() = 0;
 		// Создаёт листенер для обмена
-		virtual BaseXChgListener* SetupListener() = 0;
+		virtual BaseXChgListener* MakeAndConfigureListener() = 0;
 	};
 
 	// Описывает операцию чтения-записи данных по шине МКО
@@ -51,7 +51,7 @@ namespace BUCycle
 		bool isReadOperation;
 
 		QString Description() override;
-		BaseXChgListener* SetupListener() override;
+		BaseXChgListener* MakeAndConfigureListener() override;
 	private:
 		QVariantList buildXChgFilter();
 	};
@@ -62,7 +62,7 @@ namespace BUCycle
 		int f4cmd;
 
 		QString Description() override;
-		BaseXChgListener* SetupListener() override;
+		BaseXChgListener* MakeAndConfigureListener() override;
 	};
 
 	// Описывает запрещённый обмен 
@@ -71,7 +71,7 @@ namespace BUCycle
 		bool isReadOperation;
 
 		QString Description() override;
-		BaseXChgListener* SetupListener() override;
+		BaseXChgListener* MakeAndConfigureListener() override;
 	};
 
 }

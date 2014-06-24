@@ -1,64 +1,82 @@
 #include "ListenersCommiter.h"
 
 #include <algorithm>
-void ListenersCommiter::run()
+
+ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners) 
+	: mmon(mon), listeners(extern_listeners)
 {
-	while(run_it == 1)
-	{
-		if(msgs_1.empty())
-		{
-			Sleep(MSG_POLLING_DELAY);
-			//this->yieldCurrentThread();
 
-			continue;
-		}
-		
-		OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
-		{
-			QMutexLocker lock(&list_mutex);
-			msgs_1.pop_front();
-		}
-
-		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
-		{
-			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-			try
-			{
-				(*itr)->Commit(msg_1);
-			}
-			catch (const NPKException& e)
-			{
-				mmon->sendNPK(e);
-			}
-			catch (const TpoDataException& e)
-			{
-				mmon->sendTpoDataError(e);
-			}
-			catch (const ListenerError& le)
-			{
-				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
-					.arg(QString::fromLocal8Bit(le.what())));
-			}
-			catch (const std::exception& other)
-			{
-				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
-						.arg(QString::fromLocal8Bit(other.what())));
-			}
-		}
-
-		listeners.erase(
-			std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
-		{
-			return pList->IsFinished();
-		}), 
-			listeners.end());
-	}
 }
 
-void ListenersCommiter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1)
+void ListenersCommitter::run()
+{
+	connect(mmon, SIGNAL(ProcessMessages()),
+		this, SLOT(ProcessMessages()));
+
+	connect(&timer, SIGNAL(timeout()),
+		this, SLOT(ProcessMessages()));
+	timer.start(TIMER_DELAY);
+
+	exec();
+}
+
+void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1)
 {
 	QMutexLocker lock(&list_mutex);
 	msgs_1.push_back(msg_1);
 }
+
+void ListenersCommitter::ProcessMessages()
+{
+	// прибиваем отработавшие листенеры
+	listeners.erase(
+		std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
+			{
+				return pList->IsFinished();
+			}), 
+		listeners.end());
+
+	if(msgs_1.empty())
+		return;
+
+	OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
+	{
+		QMutexLocker lock(&list_mutex);
+		msgs_1.pop_front();
+	}
+
+	for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
+	{
+		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+		try
+		{
+			(*itr)->Commit(msg_1);
+		}
+		catch (const NPKException& e)
+		{
+			mmon->sendNPK(e);
+		}
+		catch (const TpoDataException& e)
+		{
+			mmon->sendTpoDataError(e);
+		}
+		catch (const ListenerError& le)
+		{
+			mmon->sendToLog(QVariantList()\
+				<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
+				.arg(QString::fromLocal8Bit(le.what())));
+		}
+		catch (const std::exception& other)
+		{
+			mmon->sendToLog(QVariantList()\
+				<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
+				.arg(QString::fromLocal8Bit(other.what())));
+		}
+		catch (...)
+		{
+			mmon->sendToLog(QVariantList()\
+				<< QString("МОНИТОР МКО: всё очень плохо!"));
+		}
+	}
+}
+

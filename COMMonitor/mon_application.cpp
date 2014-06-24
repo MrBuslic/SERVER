@@ -211,58 +211,6 @@ void MonAppl::setupTPOWatcher(bool activeFlag)
 	}
 }
 
-
-void MonAppl::setupOKsMonitor(bool activeFlag)
-{
-	try
-	{
-		mko_monitor.setupOKsMonitor(activeFlag);
-	}
-	catch(const std::exception& err)
-	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка setupOKsMonitor: %1").arg(err.what()));
-	}
-}
-
-
-void MonAppl::setupMBK04Monitor(bool activeFlag)
-{
-	try
-	{
-		mko_monitor.setupMBK04Monitor(activeFlag);
-	}
-	catch(const std::exception& err)
-	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка setupMBK04Monitor: %1").arg(err.what()));
-	}
-}
-
-
-void MonAppl::setupMKOArrayMonitor(bool activeFlag)
-{
-	try
-	{
-		mko_monitor.setupMKOArrayMonitor(activeFlag);
-	}
-	catch(const std::exception& err)
-	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка setupMKOArrayMonitor: %1").arg(err.what()));
-	}
-}
-
-
-void MonAppl::setupMCANPK(bool activeFlag)
-{
-	try
-	{
-		mko_monitor.setupMCANPK(activeFlag);
-	}
-	catch(const std::exception& err)
-	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка setupMCANPK: %1").arg(err.what()));
-	}
-}
-
 void MonAppl::getMArray_MBK04( QVariantList& outValues, const int arrayID, const double timeAt )
 {
 	try

@@ -219,8 +219,8 @@ namespace BUCycle
 		return pStage;
 	}
 
-	Cyclogram* Cyclogram_LoadFromFile( const std::string& fname )
-	{
+	Cyclogram* Cyclogram_LoadFromFile(const std::string& fname, QThread* targetThread)
+{
 		Cyclogram* ret = nullptr;
 		wptree T;
 		try
@@ -228,7 +228,6 @@ namespace BUCycle
 			read_xml(fname, T);
 
 			ret = new Cyclogram();
-
 			auto cycleData = T.get_child(L"Cycle"); // root node
 
 			BOOST_FOREACH(const wptree::value_type & stageNode, cycleData)
@@ -240,6 +239,9 @@ namespace BUCycle
 				if (pStage)
 					ret->RegisterStage(pStage);
 			}
+
+			if (targetThread != nullptr)
+				ret->moveToThread(targetThread);
 
 			return ret;
 		}

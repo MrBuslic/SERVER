@@ -189,10 +189,10 @@ namespace BUCycle
 
 	MkoOperation::~MkoOperation()
 	{
-		for (auto it = operations.begin(); it != operations.end(); ++it)
-		{
-			delete *it;
-		}
+		//for (auto it = operations.begin(); it != operations.end(); ++it)
+		//{
+		//	delete *it;
+		//}
 	}
 
 	bool MkoOperation::Setup()
@@ -202,7 +202,7 @@ namespace BUCycle
 
 		for (auto it = operations.begin(); it != operations.end(); ++it)
 		{
-			BaseXChgListener* pListener = SetupOperation((*it));
+			BaseXChgListener* pListener = BuildAndSetupListener((*it));
 			if (pListener == nullptr)
 				return false;
 			pListeners.push_back(pListener);
@@ -226,7 +226,7 @@ namespace BUCycle
 			{
 				(*it)->disconnect();
 				pExt->setupListener((*it), false);
-				(*it)->deleteLater();
+				//(*it)->deleteLater();
 			}
 
 			emit Completed(QString("Контроль обмена: %1")\
@@ -255,14 +255,14 @@ namespace BUCycle
 		{
 			(*it)->disconnect();
 			pExt->setupListener((*it), false);
-			(*it)->deleteLater();
+			//(*it)->deleteLater();
 		}
 		emit Completed("Операция прервана");
 	}
 
-	BaseXChgListener* MkoOperation::SetupOperation( MkoBaseXchg* op )
+	BaseXChgListener* MkoOperation::BuildAndSetupListener( MkoBaseXchg* op )
 	{
-		BaseXChgListener* pListener = op->SetupListener();
+		BaseXChgListener* pListener = op->MakeAndConfigureListener();
 
 		pListener->setParent(this);
 		if (startTime > -1.0)
@@ -307,14 +307,13 @@ namespace BUCycle
 		{
 			pListener->disconnect();
 			pExt->setupListener(pListener, false);
-			pListener->deleteLater();
 		}
 		emit Completed("Операция прервана");
 	}
 
 	bool ForbiddenMkoOperation::Setup()
 	{
-		BaseXChgListener* pListener = opDescr->SetupListener();
+		BaseXChgListener* pListener = opDescr->MakeAndConfigureListener();
 
 		pListener->setParent(this);
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
@@ -332,7 +331,6 @@ namespace BUCycle
 		//assert(pXChgListener == pListener);
 		pXChgListener->disconnect();
 		pExt->setupListener(pXChgListener, false);
-		pListener->deleteLater();
 
 		XChgMon::XChgState state = pXChgListener->getCurrentState();
 		if (state == XChgMon::XS_Seen)
@@ -374,7 +372,6 @@ namespace BUCycle
 		{
 			pListener->disconnect();
 			pExt->setupListener(pListener, false);
-			pListener->deleteLater();
 		}
 		emit Completed("Операция прервана");
 	}
@@ -395,7 +392,7 @@ namespace BUCycle
 			emit Completed("Неожиданное состояние обмена (ожидание уже прошедшего отсчёта БВ?)");
 
 		emit Completed();
-		pXChgListener->deleteLater();
+		//pXChgListener->deleteLater();
 	}
 
 	//////////////////////////////////////////////////////////////////////////

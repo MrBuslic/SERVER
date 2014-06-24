@@ -9,6 +9,7 @@ public:
 	void Commit(const OMNI_msg& mko_msg) override;
 	bool IsFinished() const override { return false; }
 	void UpdateConfiguration(const QVariantList& add, const QVariantList& remove);
+
 protected:
 	typedef QVariantList CMD_DATA;
 

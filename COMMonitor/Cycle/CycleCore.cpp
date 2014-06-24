@@ -309,4 +309,9 @@ namespace BUCycle
 		return GetStagesSuccess(stageResults, stepIDs);
 	}
 
+	void Cyclogram::SafeToDelete()
+	{
+		this->deleteLater();
+	}
+
 }

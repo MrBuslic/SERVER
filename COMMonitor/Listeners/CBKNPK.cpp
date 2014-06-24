@@ -21,6 +21,9 @@ NPKDataReciever::Wiper::~Wiper()
 
 void NPKDataReciever::Commit(const OMNI_msg& mko_msg  )
 {
+	if (!active)
+		return;
+
 	if(mko_msg.addr != 1 || mko_msg.saddr != 5)
 		return;
 
@@ -59,6 +62,9 @@ void NPKVerifyer::Commit(const OMNI_msg& mko_msg)
 
 void TPOAnswerListener::Commit(const OMNI_msg& mko_msg)
 {
+	if (!active)
+		return;
+
 	if(mko_msg.addr != 1 || mko_msg.saddr != 4 || mko_msg.words[0].toInt() == 0x3)
 		return;
 
