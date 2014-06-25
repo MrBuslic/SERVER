@@ -53,7 +53,7 @@ void FRAMEModuleDevice::deinit()
 
 void FRAMEModule::set_schbk(int SCHBK)
 {
-	SSignalClass::Instance().toLog(QString("СЧБК %1").arg(SCHBK));
+	SSignalClass::Instance().toLog(QString("СЧБК %1").arg(SCHBK), ClientMessage::msgDebugLogging);
 	std::bitset<32> schbk_set(SCHBK);
 	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
 	for (int i = 0; i< 32; i++)
@@ -362,11 +362,13 @@ void FrameThread::run()
 	}
 	catch (std::exception &err)
 	{
-		SSignalClass::Instance().toLog(QString("ошибка в имитаторе кадра %1").arg(err.what()));
+		SSignalClass::Instance().toLog(QString("ошибка в имитаторе кадра %1").arg(err.what()),
+			ClientMessage::msgDebugLogging);
 	}
 	catch (...)
 	{
-		SSignalClass::Instance().toLog("неизвестная ошибка в имитаторе кадра");
+		SSignalClass::Instance().toLog("неизвестная ошибка в имитаторе кадра",
+			ClientMessage::msgDebugLogging);
 	}
 	OLSModuleDevice::string_end_mutex.lock();
 	OLSModuleDevice::string_end = false;

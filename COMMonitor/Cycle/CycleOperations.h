@@ -164,7 +164,7 @@ protected slots:
 		void onExchangeResult(BaseXChgListener* pXChgListener);
 
 	protected:
-		DataXChgListener* pListener;
+		BaseXChgListener* pListener;
 	};
 
 	// Операция ожидания заданного значения БВ

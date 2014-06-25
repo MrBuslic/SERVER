@@ -104,10 +104,12 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		}
 		if (symbols == 0)
 		{
-			SSignalClass::Instance().toLog("Нет регистрируемых сигналов");
+			SSignalClass::Instance().toLog("Нет регистрируемых сигналов", 
+				ClientMessage::msgDebugLogging);
 			return false;
 		}
-		SSignalClass::Instance().toLog(QString("%1%").arg(symbols*100/tick_count));
+		SSignalClass::Instance().toLog(QString("%1%").arg(symbols*100/tick_count), 
+			ClientMessage::msgDebugLogging);
 	}
 	if(full_ctrl)
 	{

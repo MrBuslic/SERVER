@@ -189,7 +189,7 @@ QString CBKModuleDevice::pkoIfAddr = "";
 
 void CBKModule::testEmit(const QString& msg)
 {
-	SSignalClass::Instance().toLog(msg);
+	SSignalClass::Instance().toLog(msg, ClientMessage::msgCBK);
 }
 
 /*!
@@ -402,7 +402,7 @@ unsigned int CBKModuleDevice::get_Chan(const QString& chan) const
 
 static void testLogger(const QString& s)
 {
-	SSignalClass::Instance().toLog(s);
+	SSignalClass::Instance().toLog(s, ClientMessage::msgCBK);
 };
 
 CBKModuleDevice::CBKModuleDevice() : HWDevice(), mem_server(&testLogger)
@@ -822,7 +822,7 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	}
 	catch (const std::exception& err)
 	{
-		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what());
+		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what(), ClientMessage::msgCBK);
 	}
 	return res;
 }

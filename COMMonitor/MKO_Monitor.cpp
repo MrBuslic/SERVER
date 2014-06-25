@@ -57,7 +57,7 @@ QVariantList MonCyclogramService::getArray(const BU_Data::DataArrayId arrId)
 
 void MonCyclogramService::addDebugMessages(const QVariantList& msgs)
 {
-	pParent->sendToLog(msgs);
+	pParent->sendToLog(msgs, ClientMessage::msgDebugLogging);
 }
 
 class MonListenerService : public MonitorServicesInterface
@@ -80,7 +80,7 @@ public:
 
 	virtual void AppendToLog(const QVariantList& what) override
 	{
-		pParent->sendToLog(what);
+		pParent->sendToLog(what, ClientMessage::msgWarning);
 	}
 
 private:
@@ -243,12 +243,14 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 		sendToLog(QVariantList() << QString("Шаг БВ = %1 (№%2, +%3 мс, UTC: %4)")\
 			.arg(tickToTime(newTime)).arg(newTime).arg(step * 1000.0)\
 			.arg(newUTCTime.isValid() ? newUTCTime.toString("yyyy.MM.dd hh:mm:ss") 
-				: QString("некорректная метка")));
+				: QString("некорректная метка")),
+				ClientMessage::msgTimestamp);
 	}
 	else
 	{
 		sendToLog(QVariantList() << QString("Первый шаг БВ = %1 (№%2)")\
-			.arg(tickToTime(newTime)).arg(newTime));
+			.arg(tickToTime(newTime)).arg(newTime),
+			ClientMessage::msgTimestamp);
 	}
 
 	emit OnboardTimeTick(newTime, newUTCTime);
@@ -329,11 +331,11 @@ void Mko_Monitor::run()
 		}
 		catch(const std::exception& err)
 		{
-			sendToLog(QVariantList() << err.what());
+			sendToLog(QVariantList() << err.what(), ClientMessage::msgWarning);
 		}
 		catch(...)
 		{
-			sendToLog(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!");
+			sendToLog(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!", ClientMessage::msgWarning);
 		}
 	}
 	//T << "stop" << std::endl;
@@ -362,10 +364,20 @@ void Mko_Monitor::sendTpoDataError(const TpoDataException& err)
 	emit TpoDataError(err.what());
 };
 
-void Mko_Monitor::sendToLog(const QVariantList& msg_list)
+void Mko_Monitor::sendToLog(const QVariantList& singleMessageContents, ClientMessage::MsgTypes type)
 {
 	QMutexLocker locker(&log_mutex);
-	timer_msg_list.append(msg_list);
+	timer_msg_list.append(QVariant(QVariantList() << static_cast<int>(type) << singleMessageContents));
+
+	//OutputDebugStringA(QString("Adding %1 lines\n").arg(msg_list.count()).toLocal8Bit());
+	//for (auto it = msg_list.begin(); it != msg_list.end(); ++it)
+	//{
+	//	if (it->type() == QVariant::String)
+	//	{
+	//		OutputDebugStringA(it->toString().toLocal8Bit());
+	//		OutputDebugStringA("\n");
+	//	}
+	//}
 };
 
 void Mko_Monitor::read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs)
@@ -469,7 +481,8 @@ bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList
 	}
 	catch(const std::exception& e)
 	{
-		sendToLog(QVariantList() << "Ошибка обновления конфигурации НПК КС" << e.what());
+		sendToProtocol(QVariantList() <<\
+			QString("Ошибка обновления конфигурации НПК КС: %1").arg(e.what()));
 		return false;
 	}
 }
@@ -531,7 +544,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 
 		xchgResult.append(tmpStr);
 	}
-	sendToLog(xchgResult);
+	sendToLog(xchgResult, ClientMessage::msgOther);
 
 	listener->disconnect();
 	listener->deleteLater();
@@ -674,7 +687,8 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 	}
 	catch (const std::exception& e)
 	{
-		sendToLog(QVariantList() << "Ошибка обновления конфигурации НПК ОК: " << e.what());
+		sendToProtocol(QVariantList() <<\
+			QString("Ошибка обновления конфигурации НПК ОК: %1").arg(e.what()));
 		return false;
 	}
 }
@@ -802,7 +816,7 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 
 void Mko_Monitor::addDebugMessages(QVariantList msgs)
 {
-	sendToLog(msgs);
+	sendToLog(msgs, ClientMessage::msgDebugLogging);
 }
 
 bool Mko_Monitor::getCyclogramStepsState(const QVariantList& steps)
@@ -813,5 +827,10 @@ bool Mko_Monitor::getCyclogramStepsState(const QVariantList& steps)
 	}
 
 	return Cyclogram::GetStagesSuccess(latestCyclogramStepResults, steps);
+}
+
+void Mko_Monitor::sendToProtocol(QVariantList messages)
+{
+	emit toProtocolList(messages);
 }
 

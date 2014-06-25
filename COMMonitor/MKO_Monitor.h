@@ -25,6 +25,8 @@
 #include "Cycle/CycleXMLReader.h"
 #include "Cycle/CycleCore.h"
 
+#include "log_message.hpp"
+
 class MonCyclogramService;
 class MonListenerService;
 class ListenersCommitter;
@@ -114,6 +116,9 @@ public:
 
 	void processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState);
 
+	/// Вывод в протокол клиента сообщений
+	void sendToProtocol(QVariantList messages);
+
 public slots:
 	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
 
@@ -123,7 +128,8 @@ public:
 	void remove_client();
 	void sendNPK(const NPKException& err);
 	void sendTpoDataError(const TpoDataException& err);
-	void sendToLog(const QVariantList& msg_list);
+	void sendToLog(const QVariantList& msg_list, 
+		ClientMessage::MsgTypes type);
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;

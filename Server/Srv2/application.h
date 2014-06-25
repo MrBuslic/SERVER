@@ -344,9 +344,9 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(const QString& message)
+	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
 	{
-		signalObj->toLog(message);
+		signalObj->toLog(message, type);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту

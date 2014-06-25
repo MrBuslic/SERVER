@@ -1,21 +1,18 @@
 #include "ListenersCommiter.h"
 
 #include <algorithm>
+#include "log_message.hpp"
 
 ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners) 
 	: mmon(mon), listeners(extern_listeners)
 {
-
+	startTimer(TIMER_DELAY);
 }
 
 void ListenersCommitter::run()
 {
 	connect(mmon, SIGNAL(ProcessMessages()),
 		this, SLOT(ProcessMessages()));
-
-	connect(&timer, SIGNAL(timeout()),
-		this, SLOT(ProcessMessages()));
-	timer.start(TIMER_DELAY);
 
 	exec();
 }
@@ -36,47 +33,52 @@ void ListenersCommitter::ProcessMessages()
 			}), 
 		listeners.end());
 
-	if(msgs_1.empty())
-		return;
-
-	OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
+	while (!msgs_1.empty())
 	{
-		QMutexLocker lock(&list_mutex);
-		msgs_1.pop_front();
-	}
+		OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
+		{
+			QMutexLocker lock(&list_mutex);
+			msgs_1.pop_front();
+		}
 
-	for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
-	{
-		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-		try
+		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
 		{
-			(*itr)->Commit(msg_1);
-		}
-		catch (const NPKException& e)
-		{
-			mmon->sendNPK(e);
-		}
-		catch (const TpoDataException& e)
-		{
-			mmon->sendTpoDataError(e);
-		}
-		catch (const ListenerError& le)
-		{
-			mmon->sendToLog(QVariantList()\
-				<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
-				.arg(QString::fromLocal8Bit(le.what())));
-		}
-		catch (const std::exception& other)
-		{
-			mmon->sendToLog(QVariantList()\
-				<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
-				.arg(QString::fromLocal8Bit(other.what())));
-		}
-		catch (...)
-		{
-			mmon->sendToLog(QVariantList()\
-				<< QString("МОНИТОР МКО: всё очень плохо!"));
+			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+			try
+			{
+				(*itr)->Commit(msg_1);
+			}
+			catch (const NPKException& e)
+			{
+				mmon->sendNPK(e);
+			}
+			catch (const TpoDataException& e)
+			{
+				mmon->sendTpoDataError(e);
+			}
+			catch (const ListenerError& le)
+			{
+				mmon->sendToLog(QVariantList()\
+					<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
+					.arg(QString::fromLocal8Bit(le.what())), ClientMessage::msgWarning);
+			}
+			catch (const std::exception& other)
+			{
+				mmon->sendToLog(QVariantList()\
+					<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
+					.arg(QString::fromLocal8Bit(other.what())), ClientMessage::msgWarning);
+			}
+			catch (...)
+			{
+				mmon->sendToLog(QVariantList()\
+					<< QString("МОНИТОР МКО: всё очень плохо!"), ClientMessage::msgWarning);
+			}
 		}
 	}
+}
+
+void ListenersCommitter::timerEvent(QTimerEvent *event)
+{
+	ProcessMessages();
 }
 

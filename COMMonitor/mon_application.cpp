@@ -77,7 +77,8 @@ void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantLis
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка установки НПК ОК: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() 
+			<< QString("Ошибка установки НПК ОК: %1").arg(err.what()));
 	}
 }
 
@@ -195,7 +196,7 @@ void MonAppl::setupOKsWatcher(bool activeFlag)
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка снятия с НПК ОК: %1").arg(err.what()));
 	}
 }
 
@@ -207,7 +208,7 @@ void MonAppl::setupTPOWatcher(bool activeFlag)
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка установки наблюдения за сообщениями ТПО: %1").arg(err.what()));
 	}
 }
 
@@ -219,7 +220,7 @@ void MonAppl::getMArray_MBK04( QVariantList& outValues, const int arrayID, const
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка getMArray_MBK04: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка getMArray_MBK04: %1").arg(err.what()));
 	}
 }
 
@@ -231,7 +232,7 @@ void MonAppl::getMArray_MKO( QVariantList& outValues, const int arrayID, const d
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка getMArray_MKO: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка getMArray_MKO: %1").arg(err.what()));
 	}
 }
 
@@ -243,7 +244,7 @@ void MonAppl::getOKs_MKO( QVariantList& outValues, const QVariantList& okIDs, co
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка getOKs_MKO: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка getOKs_MKO: %1").arg(err.what()));
 	}
 }
 
@@ -255,7 +256,7 @@ void MonAppl::getOKRawWord( int& outValue, const int& okId)
 	}
 	catch(const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка getOKRawWord: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка getOKRawWord: %1").arg(err.what()));
 	}
 }
 
@@ -268,7 +269,7 @@ bool MonAppl::startCyclogram( const QString& fname, const QVariantList& stepsToR
 	}
 	catch (const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка startCyclogram: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка startCyclogram: %1").arg(err.what()));
 		return false;
 	}
 }
@@ -281,7 +282,7 @@ bool MonAppl::stopCyclogram()
 	}
 	catch (const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка stopCyclogram: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка stopCyclogram: %1").arg(err.what()));
 		return false;
 	}
 }
@@ -294,7 +295,7 @@ bool MonAppl::isRunningCyclogram()
 	}
 	catch (const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка isRunningCyclogram: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка isRunningCyclogram: %1").arg(err.what()));
 		return false;
 	}
 }
@@ -307,7 +308,7 @@ bool MonAppl::getCyclogramResult( QVariantList& messages )
 	}
 	catch (const std::exception& err)
 	{
-		mko_monitor.sendToLog(QVariantList() << QString("Ошибка getCyclogramResult: %1").arg(err.what()));
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка getCyclogramResult: %1").arg(err.what()));
 		return false;
 	}
 }

@@ -264,6 +264,7 @@ namespace BUCycle
 	{
 		BaseXChgListener* pListener = op->MakeAndConfigureListener();
 
+		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
 		if (startTime > -1.0)
 			pListener->setupTimeBoundaries(startTime, endTime, 0);
@@ -313,8 +314,9 @@ namespace BUCycle
 
 	bool ForbiddenMkoOperation::Setup()
 	{
-		BaseXChgListener* pListener = opDescr->MakeAndConfigureListener();
+		pListener = opDescr->MakeAndConfigureListener();
 
+		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
 
@@ -355,6 +357,7 @@ namespace BUCycle
 
 		pListener = new DummyXChgListener();
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
+		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 

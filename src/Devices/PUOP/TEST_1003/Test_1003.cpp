@@ -103,7 +103,8 @@ void TEST1003ModuleDevice::RegisterStateUpdate(unsigned int state, char* message
 	QString msg = codec->toUnicode(message);
 	if (msg.compare(lastMessage)) 
 	{
-		SSignalClass::Instance().toLog(QString("%1% : %2").arg(procent).arg(msg));
+		SSignalClass::Instance().toLog(QString("%1% : %2").arg(procent).arg(msg),
+			ClientMessage::msgDebugLogging);
 		lastMessage = msg;
 	}
 	else
@@ -112,7 +113,8 @@ void TEST1003ModuleDevice::RegisterStateUpdate(unsigned int state, char* message
 		{
 			repeatedMsgCount = 0;
 			SSignalClass::Instance().toLog(QString("(%1%) Сообщение %2 повторилось %3 раз.")\
-				.arg(procent).arg(msg).arg(maxRepeatedMsgCount));
+				.arg(procent).arg(msg).arg(maxRepeatedMsgCount),
+				ClientMessage::msgDebugLogging);
 		}
 	}
 

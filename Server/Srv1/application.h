@@ -468,9 +468,9 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(const QString& message)
+	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
 	{
-		signalObj->toLog(message);
+		signalObj->toLog(message, type);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
@@ -1012,7 +1012,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства

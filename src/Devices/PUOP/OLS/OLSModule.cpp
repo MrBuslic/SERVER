@@ -84,17 +84,17 @@ bool OLSModule::selfTest(const QString& device)
 
 	switch ((**this)->mode)
 	{
-	case MODES::KPRD:
+	case KPRD:
 		{
 			(**this)->kprd_init((**this)->freq);
 			break;
 		}
-	case MODES::KPRM:
+	case KPRM:
 		{
 			(**this)->kprm_init((**this)->freq);
 			break;
 		}
-	case MODES::GSCH:
+	case GSCH:
 		{
 			(**this)->gsch_init();
 			break;
@@ -196,9 +196,13 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	SErrorLog::Instance().writeln("ols output");
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	if (_cycles != -1)
-		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
+		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods), ClientMessage::msgDebugLogging);
+
 	if (tmp_periods ==1)
-		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2").arg(chan_group.get_data()[0], 32, 16, QChar('0')).arg(mask_flag?(chan_group.get_mask()[0]):(tmp_mask.get()[0]), 32, 16, QChar('0')));
+		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2")\
+			.arg(chan_group.get_data()[0], 32, 16, QChar('0'))\
+			.arg(mask_flag ? (chan_group.get_mask()[0]) : (tmp_mask.get()[0]), 32, 16, QChar('0')),
+		ClientMessage::msgDebugLogging);
 	//for (int i =0 ; i< tmp_periods; i++)
 	//	SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 

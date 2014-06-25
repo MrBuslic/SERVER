@@ -181,14 +181,14 @@ public:
 	{
 		++restr_counter;
 		under_control = false;
-		SSignalClass::Instance().toLog("Контроль ОС отключен");
+		SSignalClass::Instance().toLog("Контроль ОС отключен", ClientMessage::msgDebugLogging);
 	}
 	void start_command_control()
 	{
 		if(--restr_counter <= 0)
 		{
 			under_control = true;
-			SSignalClass::Instance().toLog("Контроль ОС подключен");
+			SSignalClass::Instance().toLog("Контроль ОС подключен", ClientMessage::msgDebugLogging);
 		}
 
 		if(restr_counter < 0)

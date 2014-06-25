@@ -9,7 +9,7 @@
 class ListenersCommitter : public QThread
 {
 	Q_OBJECT
-	static const int TIMER_DELAY = 150; // in ms
+	static const int TIMER_DELAY = 7; // in ms
 
 	// Список сообщений
 	Mko_Monitor::msg_list msgs_1;
@@ -28,7 +28,7 @@ public:
 	// Остановка потока
 	ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners);
 protected:
-	QTimer timer;
-	void run();
+	void timerEvent(QTimerEvent *event) override;
+	void run() override;
 };
 
