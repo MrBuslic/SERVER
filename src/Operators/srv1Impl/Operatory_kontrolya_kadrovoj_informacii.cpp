@@ -81,6 +81,10 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	int res = SUCCESS;
 	if(N <= 0)
 		throw std::logic_error("Неверно задано количество кадров.");
+
+	STOP_PRIEM_VCH_impl();
+	STOP_PRIEM_MKPRM_impl();
+
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	const int kadr_size = 32; //длина кадра мезонина – 32 байта
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
@@ -1447,6 +1451,8 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	if((N <= 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
+	STOP_PRIEM_MKPRM_impl();
+
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	QString cur_mode = mki_dev->get_mode();
 	int receive = mki_dev->getReceiveFramesCount();
@@ -1456,7 +1462,8 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 		throw std::logic_error("Ошибка: не задан режим приёма информации");
 	
 	frame_source = MKI;
-
+	if(!mki_dev->setFramesPath(IMYA_PAPKI))
+		return ARGUMENT_ERROR;
 	mki_dev->startMKIReceiveFrames(N, IMYA_PAPKI);
 
 	return res;
@@ -1607,20 +1614,26 @@ int MApplication::SNYAT_REZH_KADR_MKI_impl()
 	return res;
 }
 
-int MApplication::NACHAT_PRIEM_MKPRM_impl(int N)
+int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
 	if((N <= 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
+
+	STOP_PRIEM_VCH_impl();
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	QString cur_mode = mkprm_dev->get_mode();
 
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Ошибка: не задан режим приёма информации");
+	
+	REZHIM_KONTR_KADRA_impl(cur_mode);
 
 	frame_source = MKPRM_TH;
-	
+	if(!mkprm_dev->setFramesPath(IMYA_PAPKI))
+		return ARGUMENT_ERROR;
+
 	mkprm_dev->startReceiveFrames(N);
 
 	return res;

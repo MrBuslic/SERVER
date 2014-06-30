@@ -234,12 +234,14 @@ public:
 	{
 		return last_fi_sync;
 	}
+	bool setFramesPath(const QString& new_path);
 	QWaitCondition condition;
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
 protected:
 	void run();
 private:
+	QString default_frames_path;
 	QString frame_name_templ;
 	boost::promise<FrameInf> prom_fi;
 	boost::shared_future<FrameInf> future_fi;
@@ -270,7 +272,7 @@ private:
 	void checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data);
 	void removePSP(QByteArray& frame_data);
 	void readData(QTcpSocket* tcp_socket);
-	void checkPath(QString path);
+	bool checkPath(QString path);
 public slots:
 	void receiveSlot();
 signals:

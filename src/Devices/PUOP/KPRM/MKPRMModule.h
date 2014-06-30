@@ -82,6 +82,7 @@ public:
 	void kpiSend();
 	void receiveFrame(QByteArray& ba);
 	void stopReceiveFrames();
+	bool setFramesPath(const QString& new_path);
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
 	const ProcessFrameInf& getCBKInfDescriptor()
 	{
@@ -92,6 +93,7 @@ public:
 protected:
 	void run();
 private:
+	QString default_frames_path;
 	MKPRMModuleDevice* mkprm_dev;
 	QString frame_name_templ;
 	QString frames_path;
@@ -329,6 +331,10 @@ public:
 		mkprm_receiver.kpiSend();
 	}
 	const ProcessFrameInf& getCBKInfDescriptor();
+	bool setFramesPath(const QString& new_path)
+	{
+		return mkprm_receiver.setFramesPath(new_path);
+	}
 private:
 	inf_receive_type cur_type;
 	QMutex mutex;

@@ -28,8 +28,8 @@ public:
 	{
 		const BYTE size = sizeof(T) * 8;
 		BYTE left_shift =  (size - end_bit - 1);
-		value = value <<  left_shift;
-		value = value >> start_bit + left_shift;
+		value = (value <<  left_shift);
+		value = (value >> (start_bit + left_shift));
 
 		QMap<QString, int> time_map;
 		time_map.insert("с", 1);

@@ -60,6 +60,10 @@ public:
 	QList<int> Get_PAR_REZH();
 	QVariantList getFrameData();
 	void kpiSend();
+	bool setFramesPath(const QString& new_path)
+	{
+		return ftr.setFramesPath(new_path);
+	}
 	QMutex mutex;
 private:
 	//boost::shared_ptr<boost::thread> exec_th;

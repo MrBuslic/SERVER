@@ -259,7 +259,7 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, char* da
 	boost::shared_array<ViInt8> tmp_mask(new ViInt8[arr_size]);
 
 	long cur_read_strs = 0, str_count = 0;
-	FILE* fi = fopen("c:/kadr.txt", "wb+");
+	//FILE* fi = fopen("c:/kadr.txt", "wb+");
 	QTime time;
 	time.start();
 	while((cur_read_strs != need_str) && !read_interrupt)
@@ -270,7 +270,7 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, char* da
 			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
 	
 		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
-		fwrite(tmp_data.get(), str_count * bytes_in_str, 1, fi);
+		//fwrite(tmp_data.get(), str_count * bytes_in_str, 1, fi);
 
 		cur_read_strs += str_count;
 		if(frame_time <= time.elapsed())
@@ -281,7 +281,7 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, char* da
 			str_read = cur_read_strs;
 		}
 	}
-	fclose(fi);
+	//fclose(fi);
 
 
 	return !read_interrupt;
@@ -513,9 +513,10 @@ int MKPRMModuleDevice::getReceiveFramesCount()
 
 MKPRMReceiver::MKPRMReceiver(QObject* parent) 
 	: QThread(parent), imit_inf(false), frame_num(0), frame_for_sync_num(-1),
-	frames_path(QCoreApplication::applicationDirPath() + "/MKPRM"), 
+	default_frames_path(QCoreApplication::applicationDirPath() + "/MKPRM"), 
 	frame_name_templ("frame%1.bin")
 {
+	frames_path = default_frames_path;
 	QDir dir(frames_path);
 	if(!dir.exists())
 		dir.mkdir(frames_path);
@@ -540,6 +541,7 @@ void MKPRMReceiver::run()
 	int size = strs_int_frame * bytes_in_str;
 	int full_size = size * 4;//выделяем память под 4 т.к. для пи 15 это максимум, но утсройство само перетрет
 	working = true;
+	mkprm_dev->allocMemory(full_size);//веселый мкпрм, менять постоянно число
 	mkprm_dev->allocMemory(full_size * 4);
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
@@ -594,7 +596,10 @@ void MKPRMReceiver::run()
 		frame_file.write(receive_inf, receive_inf.count());
 		frame_file.close();
 	}
-	SSignalClass::Instance().toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(need_frames));
+	if(working)
+		SSignalClass::Instance().toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(need_frames));
+	else
+		SSignalClass::Instance().toProtocol(QString("Прием кадров прерван. Количество принятых кадро: %1").arg(frame_num));
 	mkprm_dev->stop();
 }
 
@@ -605,7 +610,8 @@ bool MKPRMModuleDevice::readFrameData(QByteArray& data, long& str_read)
 		auto par_rez = Get_PAR_REZH();
 		const int request_range = 100, need_str = par_rez[0], bytes_in_str = par_rez[1];
 		ViInt32 arr_size = request_range * (bytes_in_str+ 2);
-		long cur_read_strs = 0, str_count = 0;
+		WORD cur_read_strs = 0;
+		long str_count = 0;
 		str_read = 0;
 		int str_num_err_count = -1;
 
@@ -637,11 +643,14 @@ bool MKPRMModuleDevice::readFrameData(QByteArray& data, long& str_read)
 
 				if(!cur_read_strs)
 					cur_read_strs = real_str_num;
+				
+				if(!real_str_num  && (cur_read_strs == 0xffff))//обнуление, если мкпрм тупит
+					cur_read_strs = 0;
 
 				if(real_str_num != cur_read_strs)
 				{
 					if(++str_num_err_count < max_err)
-						SSignalClass::Instance().toProtocol(QString("Ошибка номера строки кадра: текущий номер %1 ожидаемый %2 (поиск отсутствия начала кадра в строках)").arg(real_str_num).arg(cur_read_strs + 1));
+						SSignalClass::Instance().toProtocol(QString("Ошибка номера строки кадра: текущий номер %1 ожидаемый %2 (поиск отсутствия начала кадра в строках)").arg(real_str_num).arg(cur_read_strs));
 
 					if(str_num_err_count == max_err)
 						throw QString("Превышено допустимое число ошибок номера строки");
@@ -753,3 +762,31 @@ void MKPRMReceiver::stopReceiveFrames()
 	working = false;
 }
 
+bool MKPRMReceiver::setFramesPath(const QString& new_path)
+{
+	frames_path = new_path;
+
+	frames_path.trimmed();
+	if(frames_path.isEmpty())
+		frames_path = default_frames_path;
+	else
+	{
+		if(!frames_path.contains(QRegExp("^\\w\\:.*")))
+			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/"  : "") + frames_path;
+	}
+	
+	QDir dir(frames_path);
+	if(!dir.exists())
+	{
+		if(!dir.mkdir(frames_path))
+			return false;
+	}
+	else
+	{
+		bool res= true;
+		foreach(QString dirFile, dir.entryList(QDir::NoDotAndDotDot | QDir::Files))
+			res &= dir.remove(dirFile);
+	}
+
+	return true;
+}
