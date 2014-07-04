@@ -104,6 +104,10 @@ public:
 	{
 		return frames_inf.count();
 	}
+	QString getMArrayDesc(int M_num) const
+	{
+		return mca_desc_map.contains(M_num) ? mca_desc_map[M_num].getDesc()  : "Отсутствует описание";
+	}
 private:
 	bool not_full;
 	int prev_bv;
