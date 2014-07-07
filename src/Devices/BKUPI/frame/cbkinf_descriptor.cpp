@@ -295,7 +295,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 					}
 					prev_bv = tbv;
 					QTime time = QTime(0,0,0,0).addSecs(prev_bv * 4);
-					err_str += "\nБлок информации ЦБК: найдено начало массива М1";
+					err_str += "\nБлок информации ЦБК";
 					err_str += QString("\nБортовое время: %1 (0x%2).").arg(time.toString("hh:mm:ss")).arg(prev_bv, 4, 16, QChar('0'));
 				}
 				if(prev_bv == -1)

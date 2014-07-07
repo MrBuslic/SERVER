@@ -1850,7 +1850,7 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 	QString cur_mode = "";
 	int frame_count = 0;
 	QList<int> par_rez;
-
+	QString ret_str = "";
 	if(frame_source == MKI) 
 	{
 		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
@@ -1866,6 +1866,8 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 		par_rez = mkprm_dev->Get_PAR_REZH();
 
 	}
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	QString vse = "ВСЕ";
 	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val){return !vse.compare(val.toString(), Qt::CaseInsensitive);});
 	if(itr != M1.end())
@@ -1887,27 +1889,24 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 			continue;
 		}
 
-		const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-		ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
-
 		int int_bv = decode_bv(BV);
 		if(cbk_data.isEmpty())
 		{
 			toProtocol("Отсутствуют данные массива ВЧ");
 			res = LOGIC_ERROR;
-			continue;
+			break;
 		}
 		if(!cbk_data.contains(int_bv))
 		{
 			toProtocol("Отсутствуют данные для заданного БВ");
 			res = LOGIC_ERROR;
-			continue;
+			break;
 		}
 		auto bv_cbk_data = cbk_data.value(int_bv);
 
 		int m_ind = rx.cap(1).toInt() - 1;
 		QString compare_res = "";
-		if(!bv_cbk_data && bv_cbk_data->contains(m_ind))
+		if(!bv_cbk_data || !bv_cbk_data->contains(m_ind))
 		{
 			toProtocol(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1));
 			res = LOGIC_ERROR;
@@ -1915,7 +1914,7 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 		}
 		QString m_arr_desc = pfi.getMArrayDesc(m_ind);
 		auto cbk_int_map = bv_cbk_data->value(m_ind);
-		QString ret_str = QString("Массив М%1(%2)").arg(m_ind).arg(m_arr_desc);
+		ret_str = QString("Массив М%1(%2)").arg(m_ind + 1).arg(m_arr_desc);
 		int i = 0;
 		ret_str += "\n";
 		for(auto itr(cbk_int_map->begin()), end(cbk_int_map->end()); itr != end; ++itr, ++i)
