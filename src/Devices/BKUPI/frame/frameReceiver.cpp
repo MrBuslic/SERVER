@@ -301,10 +301,10 @@ bool FrameTcpSender::waitKRO()
 
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	FrameTcpBasic(), working(true),  port(50164), need_receive_frames(false),
-	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
+	default_frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
 	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin")
 {
-
+	frames_path = default_frames_path;
 	//checkPath(frames_path);
 	checkPath(frames_path);
 	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
@@ -634,16 +634,18 @@ void FrameTcpReceiver::receiveSlot()
 	readData(receiveSocket.get());
 }
 
-void FrameTcpReceiver::checkPath(QString path)
+bool FrameTcpReceiver::checkPath(QString path)
 {
 	QDir dir(path);
 	if(!dir.exists())
-		dir.mkpath(path);
+		return dir.mkpath(path);
 	else
 	{
+		bool res= true;
 		foreach(QString dirFile, dir.entryList(QDir::NoDotAndDotDot | QDir::Files))
-			dir.remove(dirFile);
+			res &= dir.remove(dirFile);
 	}
+	return true;
 }
 
 const QList<FrameInf>& FrameTcpReceiver::getReceiveData()
@@ -762,4 +764,23 @@ QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int end
 	file.close();
 
 	return res;
+}
+
+bool FrameTcpReceiver::setFramesPath(const QString& new_path)
+{
+	frames_path = new_path;
+
+	frames_path.trimmed();
+	if(frames_path.isEmpty())
+		frames_path = default_frames_path;
+	else
+	{
+		if(!frames_path.contains(QRegExp("^\\w\\:.*")))
+			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/"  : "") + frames_path;
+	}
+	if(!checkPath(frames_path) || !checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path)))
+		return false;
+
+	
+	return true;
 }

@@ -28,8 +28,8 @@ public:
 	{
 		const BYTE size = sizeof(T) * 8;
 		BYTE left_shift =  (size - end_bit - 1);
-		value = value <<  left_shift;
-		value = value >> start_bit + left_shift;
+		value = (value <<  left_shift);
+		value = (value >> (start_bit + left_shift));
 
 		QMap<QString, int> time_map;
 		time_map.insert("с", 1);
@@ -302,8 +302,8 @@ public:
 
 			if(!m_map->contains(key))
 			{
-				ret_str += QString(" Ошибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key);
-				break;
+				ret_str += QString("\nОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
+				continue;
 			}
 
 

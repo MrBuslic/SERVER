@@ -254,57 +254,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 	try
 	{
 		int M1_count = 0;
-		/*for(int i = 0, end = cbk_arr_list.count(); i < end; ++i)
-		{
-			BYTE first = cbk_arr_list[i++];
-			BYTE second = cbk_arr_list[i++];
-			WORD cur_word = second | (WORD(first) << 8);//first  | (WORD(second) << 8);
-			if(cur_word && m_id_arr.contains(cur_word))
-			{
-				QPair<int, int> msg_info = m_id_arr.value(cur_word);
-
-				int m_ind = msg_info.first, msg_num = msg_info.second - 1;
-
-				QMap<WORD, WORD>* M_data = frame_data->contains(m_ind) ? frame_data->value(m_ind) : new QMap<WORD, WORD>();
-
-				if((m_ind == M1) && (msg_num == 0))//текущее бортовое время из массива М1
-				{
-					++M1_count;
-					BYTE bv_first = cbk_arr_list[i++];
-					BYTE bv_second = cbk_arr_list[i++];
-					int tbv = bv_second | (WORD(bv_first) << 8);
-					if(prev_bv == tbv)
-					{
-						err_str += "\nОшибка: недопустимо одинаковое ТБВ в разных порциях инф";
-						break;
-					}
-					if(!frame_data->isEmpty() && (block_count == 1))
-					{
-						sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);
-						frame_data = new M_ARR_DATA;
-						err_str += "\nОшибка: нет пустой строки между порциями информации(режим ПИ8, ВТФ)";
-					}
-					if(M1_count > 1)
-						err_str += "\nОшибка: недопустимо более 1 массива спец информации в одной порции информации ЦБК";
-
-					prev_bv = tbv;
-				}
-
-				int ind = ((m_ind == M2) || (m_ind == M3)) ? (M_data->end() - 1).key() : msg_num * 32;
-					
-				M_data->insert(ind, cur_word);
-				M_data->insert(++ind, prev_bv);
-				for(int j = 0; j < 30; ++j)//первые 2 байта индентификатор
-				{
-					BYTE data_first = cbk_arr_list[i++];
-					BYTE data_second = cbk_arr_list[i++];
-					M_data->insert(++ind, WORD(data_second | (WORD(data_first) << 8)));
-				}
-				frame_data->insert(m_ind, M_data);
-			}
-		}
-		sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);*/
-		
+		prev_bv = -1;
 		for(auto arr_itr(cbk_arr_list.begin()), arr_end(cbk_arr_list.end()); arr_itr != arr_end; ++arr_itr)
 		{
 			BYTE first = *arr_itr;
@@ -313,6 +263,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 
 			if(cur_word && m_id_arr.contains(cur_word))
 			{
+
 				QPair<int, int> msg_info = m_id_arr.value(cur_word);
 
 				int m_ind = msg_info.first, msg_num = msg_info.second - 1;
@@ -327,24 +278,28 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 					int tbv = bv_second | (WORD(bv_first) << 8);
 					/*if(M1_count > 1 && block_count)
 					{
-						err_str += "\nОшибка: недопустимо более 1 массива спец информации в одной порции информации ЦБК";
+						//err_str += "\nОшибка: недопустимо более 1 массива спец информации в одной порции информации ЦБК";
 						break;
 					}
 					if(prev_bv == tbv)
 					{
-						err_str += "\nОшибка: недопустимо одинаковое ТБВ в разных порциях инф";
+						//err_str += "\nОшибка: недопустимо одинаковое ТБВ в разных порциях инф";
 						break;
 					}*/
+					
 					if(!frame_data->isEmpty() && (block_count == 1))
 					{
 						sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);
 						frame_data = new M_ARR_DATA;
 						err_str += "\nОшибка: нет пустой строки между порциями информации(режим ПИ8, ВТФ)";
 					}
-
-
 					prev_bv = tbv;
+					QTime time = QTime(0,0,0,0).addSecs(prev_bv * 4);
+					err_str += "\nБлок информации ЦБК";
+					err_str += QString("\nБортовое время: %1 (0x%2).").arg(time.toString("hh:mm:ss")).arg(prev_bv, 4, 16, QChar('0'));
 				}
+				if(prev_bv == -1)
+					continue;
 
 				int ind = ((m_ind == M2) || (m_ind == M3)) ? (M_data->end() - 1).key() : msg_num * 32;
 					
@@ -358,9 +313,11 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 				frame_data->insert(m_ind, M_data);
 			}
 			/*else
+
 				err_str += QString("неизвестный индентификатор %1").arg(cur_word);*/
 		}
-		sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);
+		if(prev_bv >= 0)
+			sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);
 	}
 	catch(std::exception& e)
 	{
@@ -445,9 +402,11 @@ void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, c
 				if(tmp_map->contains(m_itr.key()) && (++i < max_err))
 					err_str += QString("\nОшибка слово №%1 уже присутствует в массиве %2").arg(m_itr.key()).arg(ind);
 				else*/
-					tmp_map->insert(m_itr.key(), m_itr.value());
+				//if(!tmp_map->contains(m_itr.key()))
+				tmp_map->insert(m_itr.key(), m_itr.value());
 			}
 			main_map->insert(ind, tmp_map);
+			//delete itr.value();
 		}
 		else
 			main_map->insert(ind, itr.value());
