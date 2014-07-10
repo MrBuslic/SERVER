@@ -75,7 +75,7 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	}
 
 	if (!errMsg.isEmpty())
-		pService->AppendToLog(QVariantList() << errMsg);
+		pService->AppendToLog(QVariantList() << errMsg, ClientMessage::msgDebugLogging);
 }
 
 QString BU_MkoData_Listener::ProcessCollectedBlock()

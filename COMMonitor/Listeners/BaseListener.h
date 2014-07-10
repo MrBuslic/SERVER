@@ -3,6 +3,7 @@
 
 #include "OMNI_monitor.h"
 #include <exception>
+#include "log_message.hpp"
 
 class ListenerError : public std::runtime_error
 {
@@ -21,7 +22,8 @@ public:
 	// Запрашивает текущее значение БВ, в секундах
 	virtual double GetTime() = 0;
 	// Добавляет сообещине в журнал клиента
-	virtual void AppendToLog(const QVariantList& what) = 0;
+	virtual void AppendToLog(const QVariantList& what, 
+		ClientMessage::MsgTypes msgtype) = 0;
 };
 
 // Интерфейс листенеров - объектов, выполняющих обработку сообещний МКО

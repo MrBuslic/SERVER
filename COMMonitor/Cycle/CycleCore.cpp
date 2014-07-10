@@ -34,7 +34,7 @@ namespace BUCycle
 
 		if (!initialOp->Setup() ||
 			!connect(initialOp, SIGNAL(Completed(QString)), 
-			this, SLOT(onInitialOpCompleted(QString)), Qt::DirectConnection))
+			this, SLOT(onInitialOpCompleted(QString))/*, Qt::DirectConnection*/))
 				throw CyclogramException(
 					QString("Ошибка установки начальной операции шага %1 циклограммы").arg(id).toLocal8Bit()
 				);
@@ -50,7 +50,7 @@ namespace BUCycle
 		initialOp->disconnect();
 
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Начальная операция завершена: %2 (%3)")\
-			.arg(id).arg(initialOp->Description()).arg(result));
+			.arg(id).arg(initialOp->Description()).arg(result.isEmpty() ? "успех" : result));
 
 		if (result.isEmpty())
 		{
@@ -64,7 +64,7 @@ namespace BUCycle
 			}
 
 			if ( !(connect(*currentOp, SIGNAL(Completed(QString)), 
-						this, SLOT(onOperationCompleted(QString)), Qt::DirectConnection)
+						this, SLOT(onOperationCompleted(QString))/*, Qt::DirectConnection*/)
 				  && (*currentOp)->Setup()) )
 			{
 				operationResults.append(QString("Ошибка установки первой операции шага %1 циклограммы")
@@ -106,7 +106,7 @@ namespace BUCycle
 		}
 
 		if ( !( connect( *currentOp, SIGNAL(Completed(QString)), 
-					this, SLOT(onOperationCompleted(QString)), Qt::DirectConnection
+					this, SLOT(onOperationCompleted(QString))/*, Qt::DirectConnection*/
 					) 
 					&& (*currentOp)->Setup() 
 				)
@@ -204,7 +204,7 @@ namespace BUCycle
 		stages.push_back(ptr);
 
 		if (!connect(ptr, SIGNAL(StageComplete(int, bool, QString, QVariantList)),
-			this, SLOT(onStageComplete(int, bool, QString, QVariantList)), Qt::DirectConnection))
+			this, SLOT(onStageComplete(int, bool, QString, QVariantList))/*, Qt::DirectConnection*/))
 				throw CyclogramException("Ошибка установки этапа циклограммы");
 	}
 

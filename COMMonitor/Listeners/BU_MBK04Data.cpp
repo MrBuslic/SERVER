@@ -103,7 +103,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 	QString logMsg = QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ time = %4")\
 		.arg(NameResolver::GetName(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime);
 
-	pService->AppendToLog(QVariantList() << logMsg);
+	pService->AppendToLog(QVariantList() << logMsg, ClientMessage::msgDebugLogging);
 	//throw ListenerMessage(.toLocal8Bit());
 }
 

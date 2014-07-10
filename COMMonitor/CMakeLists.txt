@@ -7,7 +7,13 @@ set (PROJECT COMMon)
 set(SOURCES main.cpp
 						mon_application.cpp
 						MKO_Monitor.cpp
-						ListenersCommiter.cpp
+						MKO_Monitor_Arrays.cpp
+						MKO_Monitor_Cyclogram.cpp
+						MKO_Monitor_helpers.cpp
+						MKO_Monitor_TimeStamps.cpp
+						MKO_Monitor_XChg.cpp
+						MKO_Monitor_ModulesNpk.cpp
+						ListenersCommitter.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
 
@@ -30,15 +36,15 @@ set(HEADERS mon_application.h
 						MKO_Monitor.h
 						BU_DataStructs.h
 						MArrayReader.h
-						ListenersCommiter.h
+						ListenersCommitter.h
 
 						Cycle/CycleCore.h
 						Cycle/CycleOperations.h
 						Cycle/CyclePrimitives.h
 	
-  					Cycle/CycleXMLReader.h
-	
-  					Listeners/BaseListener.h
+	  					Cycle/CycleXMLReader.h
+
+	  					Listeners/BaseListener.h
 						Listeners/CBKNPK.h
 						Listeners/OKNPK.h
 						Listeners/XChg.h

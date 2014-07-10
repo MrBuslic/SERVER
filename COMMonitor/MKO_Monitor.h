@@ -162,6 +162,8 @@ private:
 	*/
 	explicit Mko_Monitor(QObject* parent = 0);
 
+	static QString tickToTime( int tickId );
+
 	int allocXChgId();
 	void setupXChgListener(BaseXChgListener* pListener, bool activeFlag);
 	/**
@@ -279,6 +281,19 @@ public:
 	QVariantList getOkValues(const QVariantList& ids) override;
 	QVariantList getArray(const BU_Data::DataArrayId arrId) override;
 	void addDebugMessages(const QVariantList& msgs) override;
+private:
+	Mko_Monitor* pParent;
+};
+
+class MonListenerService : public MonitorServicesInterface
+{
+public:
+	MonListenerService(Mko_Monitor* parent);
+	virtual void SetTimeStamp(int tickId, QDateTime utc) override;
+	virtual double GetTime() override;
+	virtual void AppendToLog(const QVariantList& what, 
+		ClientMessage::MsgTypes msgtype) override;
+
 private:
 	Mko_Monitor* pParent;
 };

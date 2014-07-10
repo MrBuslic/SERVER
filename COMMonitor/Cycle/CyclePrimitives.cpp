@@ -18,7 +18,7 @@ namespace BUCycle
 		switch(swd)
 		{
 		case BaseXChgListener::SWD_IGNORE:
-			return "ОС: не контролиуется";
+			return "ОС: не контролируется";
 		case BaseXChgListener::SWD_NOFLAGS:
 			return "ОС: без признаков";
 		case BaseXChgListener::SWD_NOREPLY:
