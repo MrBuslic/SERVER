@@ -7,7 +7,8 @@ namespace ClientMessage
 	// 
 	enum MsgTypes
 	{
-		msgMkoMessage = 0, // упакованное сообщение МКО
+		msgINVALID = 0,
+		msgMkoMessage, // упакованное сообщение МКО
 		msgDebugLogging, // любая отладочная информация
 		msgTimestamp,	// метки времени СПО БУ
 		msgInterrupt,	// прерывания ФОИ
