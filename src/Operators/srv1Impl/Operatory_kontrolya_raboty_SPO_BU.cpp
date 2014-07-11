@@ -470,8 +470,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	if(bv_cbk_data && bv_cbk_data->contains(arrID))
 	{
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID),
-			&ufk_map, arrID, err_t);
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID, err_t);
 	}
 	else 
 		throw std::logic_error(QString("Отсутствуют данные массива №%1"
@@ -514,7 +513,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
-
+		MArray::ERR_TYPE err_t_ufk;
 		MArray::ERR_TYPE err_t_ufk;
 		toProtocol("Сравнение массива УФК c массивом эталонов");
 		compare_res = pfi.compareData(&ufk_map, &et_map, arrID, err_t_ufk);
