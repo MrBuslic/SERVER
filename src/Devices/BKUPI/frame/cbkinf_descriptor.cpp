@@ -329,12 +329,10 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 		int ss = 10;
 	}
 }
-QString ProcessFrameInf::compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num) const
+QString ProcessFrameInf::compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num, MArray::ERR_TYPE& err_type) const
 {
 	MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] : MArray("", "Отсутствует описание"); 
-
-	QString ret_str = m_arr_desc.compare(m_map, et_map);
-
+	QString ret_str = m_arr_desc.compare(m_map, et_map, err_type);
 	return ret_str.isEmpty() ? "" : ret_str = QString("Массив M%1(%2)").arg(M_num + 1).arg(m_arr_desc.getDesc()) + ret_str;
 }
 void ProcessFrameInf::clearData()

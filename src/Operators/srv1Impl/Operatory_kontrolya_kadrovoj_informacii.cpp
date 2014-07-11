@@ -1930,3 +1930,19 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 	}
 	return res;
 }
+
+int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
+{
+	int res = SUCCESS;
+	ZNACHENIYA.clear();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	auto bv_list = cbk_data.keys();
+	QStringList bv_str_list;
+	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), [](const int& val)
+	{
+		return QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss");
+	});
+
+	return res;
+}
