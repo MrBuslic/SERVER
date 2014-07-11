@@ -343,7 +343,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
 	QRegExp rx("^М(\\d{1,2})$");
@@ -356,6 +356,9 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+
+	if(!NOM1_ZNACH1.count())
+		throw std::logic_error("Пустой эталон");
 
 	QMap<WORD, WORD> et_map;
 	foreach(QVariant nom_znach, NOM1_ZNACH1)
@@ -379,22 +382,32 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	
 	int int_bv = decode_bv(BV);
 	if(cbk_data.isEmpty())
+	{
+		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error("Отсутствуют данные массива ВЧ");
-
+	}
 	auto keys = cbk_data.keys();
 	if(!cbk_data.contains(int_bv))
+	{
+		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error("Отсутствуют данные для заданного БВ");
-
+	}
 	auto bv_cbk_data = cbk_data.value(int_bv);
 	
 	int m_ind = rx.cap(1).toInt() - 1;
 
 	QString compare_res = "";
 	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
-		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind);
-	else 
+	{
+		MArray::ERR_TYPE err_t;
+		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind, err_t);
+		TIP_OSHIBKI = static_cast<int>(err_t);
+	}
+	else
+	{
+		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1).toStdString());
-	
+	}
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -451,7 +464,10 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
 	QString compare_res = "";
 	if(bv_cbk_data && bv_cbk_data->contains(arrID))
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID);
+	{
+		MArray::ERR_TYPE err_t;
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID, err_t);
+	}
 	else 
 		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(arrID + 1).toStdString());
 
@@ -480,16 +496,17 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		}
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &et_map, arrID);
+		MArray::ERR_TYPE err_t;
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &et_map, arrID, err_t);
 
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
-
+		MArray::ERR_TYPE err_t_ufk;
 		toProtocol("Сравнение массива УФК c массивом эталонов");
-		compare_res = pfi.compareData(&ufk_map, &et_map, arrID);
+		compare_res = pfi.compareData(&ufk_map, &et_map, arrID, err_t_ufk);
 
 		if(!compare_res.isEmpty())
 		{
