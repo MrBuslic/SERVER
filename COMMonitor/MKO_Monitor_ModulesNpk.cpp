@@ -15,7 +15,7 @@ void Mko_Monitor::processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState)
 			if (pState->getOK(okID) == okVal)
 			{
 				emit NPKError(static_cast<int>(NPKException::OK), 
-					QString("НПК ОК: зафиксировано чтение ОК #%1 (%2) с значением 0x%3").\
+					QString("РќРџРљ РћРљ: Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅРѕ С‡С‚РµРЅРёРµ РћРљ #%1 (%2) СЃ Р·РЅР°С‡РµРЅРёРµРј 0x%3").\
 					arg(okID).
 					arg(OKController().getDescByNom(okID)->get<3>().full_comment).
 					arg(okVal, 0, 16));
@@ -23,7 +23,7 @@ void Mko_Monitor::processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState)
 		}
 		catch (const BU_Data::OkSnapshotException&)
 		{
-			// чтение ОКа не зафиксировано, ничего не делаем
+			// С‡С‚РµРЅРёРµ РћРљР° РЅРµ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅРѕ, РЅРёС‡РµРіРѕ РЅРµ РґРµР»Р°РµРј
 		}
 	});
 }
@@ -53,7 +53,7 @@ bool Mko_Monitor::configMCANPK( const QVariantList& cmdToAdd, const QVariantList
 	catch(const std::exception& e)
 	{
 		sendToProtocol(QVariantList() <<\
-			QString("Ошибка обновления конфигурации НПК КС: %1").arg(e.what()));
+			QString("РћС€РёР±РєР° РѕР±РЅРѕРІР»РµРЅРёСЏ РєРѕРЅС„РёРіСѓСЂР°С†РёРё РќРџРљ РљРЎ: %1").arg(e.what()));
 		return false;
 	}
 }
@@ -77,7 +77,7 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 		{
 			QVariantList elem = it->toList();
 			if (elem.length() != 2)
-				throw std::invalid_argument("Неверный формат данных (1)");
+				throw std::invalid_argument("РќРµРІРµСЂРЅС‹Р№ С„РѕСЂРјР°С‚ РґР°РЅРЅС‹С… (1)");
 
 			int okId = elem.at(0).toInt();
 			int okForbiddenValue = elem.at(1).toInt();
@@ -91,7 +91,7 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 
 		if (!oksToRemove.empty())
 		{
-			// неинициализированный QVariant() как единственное значение - флаг очистки списка
+			// РЅРµРёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅРЅС‹Р№ QVariant() РєР°Рє РµРґРёРЅСЃС‚РІРµРЅРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ - С„Р»Р°Рі РѕС‡РёСЃС‚РєРё СЃРїРёСЃРєР°
 			if (!oksToRemove.at(0).isValid())
 			{
 				buOkNPKList.clear();
@@ -102,7 +102,7 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 			{
 				QVariantList elem = it->toList();
 				if (elem.length() != 2)
-					throw std::invalid_argument("Неверный формат данных (2)");
+					throw std::invalid_argument("РќРµРІРµСЂРЅС‹Р№ С„РѕСЂРјР°С‚ РґР°РЅРЅС‹С… (2)");
 
 				int okId = elem.at(0).toInt();
 				int okForbiddenValue = elem.at(1).toInt();
@@ -117,7 +117,7 @@ bool Mko_Monitor::configMCAOkNPK( const QVariantList& oksToAdd, const QVariantLi
 	catch (const std::exception& e)
 	{
 		sendToProtocol(QVariantList() <<\
-			QString("Ошибка обновления конфигурации НПК ОК: %1").arg(e.what()));
+			QString("РћС€РёР±РєР° РѕР±РЅРѕРІР»РµРЅРёСЏ РєРѕРЅС„РёРіСѓСЂР°С†РёРё РќРџРљ РћРљ: %1").arg(e.what()));
 		return false;
 	}
 }

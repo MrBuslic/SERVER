@@ -7,7 +7,7 @@ void Mko_Monitor::setupXChgListener(BaseXChgListener* pListener, bool activeFlag
 
 	if (!activeFlag && listenerActive)
 	{
-		// ïîìå÷àåì äëÿ ñáîðêè â öèêëå îáðàáîòêè ñîîáùåíèé
+		// Ð¿Ð¾Ð¼ÐµÑ‡Ð°ÐµÐ¼ Ð´Ð»Ñ ÑÐ±Ð¾Ñ€ÐºÐ¸ Ð² Ñ†Ð¸ÐºÐ»Ðµ Ð¾Ð±Ñ€Ð°Ð±Ð¾Ñ‚ÐºÐ¸ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹
 		pListener->EnforceFinalization();
 	}
 	else if (activeFlag && !listenerActive)
@@ -49,7 +49,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	setupXChgListener(listener, false);
 
 	if (completedXChgResults.find(xchId) == completedXChgResults.cend())
-		throw std::logic_error("Äóáëèðóþùèéñÿ èäåíòèôèêàòîð îáìåíà");
+		throw std::logic_error("Ð”ÑƒÐ±Ð»Ð¸Ñ€ÑƒÑŽÑ‰Ð¸Ð¹ÑÑ Ð¸Ð´ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ‚Ð¾Ñ€ Ð¾Ð±Ð¼ÐµÐ½Ð°");
 
 	activeXChgWatchers.erase(xchId);
 
@@ -59,12 +59,12 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	completedXChgResults[xchId] = listener->getCurrentState();
 
 	QVariantList xchgResult;
-	xchgResult.append( QString("Çàâåðøåí ìîíèòîðèíã îáìåíà #%1. Ðåçóëüòàò: %2")\
+	xchgResult.append( QString("Ð—Ð°Ð²ÐµÑ€ÑˆÐµÐ½ Ð¼Ð¾Ð½Ð¸Ñ‚Ð¾Ñ€Ð¸Ð½Ð³ Ð¾Ð±Ð¼ÐµÐ½Ð° #%1. Ð ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚: %2")\
 		.arg(xchId).arg(XChgMon::XChgStateNameResolver::getStateDescr(listener->getCurrentState())) );
 	for (auto it = listener->getMatchedMessages().begin(); 
 		it != listener->getMatchedMessages().end(); ++it)
 	{
-		QString tmpStr = QString("(%1/%2/%3), ÑÄ")\
+		QString tmpStr = QString("(%1/%2/%3), Ð¡Ð”")\
 			.arg(it->time_stamp.c_str()).arg(it->addr).arg(it->saddr);
 		for (auto it2 = it->words.begin(); 
 			it2 != it->words.end(); ++it2)

@@ -14,7 +14,7 @@ int Mko_Monitor::getOKRawWord(const int okId)
 {
 	BU_Data::MkoOKSnapshot::Ptr sshot = okStates.Current();
 	if (sshot == nullptr)
-		throw std::runtime_error("Ìàññèâ ÎÊ ñ çàäàííîé îòìåòêîé âðåìåíè íå çàðåãèñòðèðîâàí");
+		throw std::runtime_error("ÐœÐ°ÑÑÐ¸Ð² ÐžÐš Ñ Ð·Ð°Ð´Ð°Ð½Ð½Ð¾Ð¹ Ð¾Ñ‚Ð¼ÐµÑ‚ÐºÐ¾Ð¹ Ð²Ñ€ÐµÐ¼ÐµÐ½Ð¸ Ð½Ðµ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½");
 	try
 	{
 		return sshot->getOKRawWord(okId);
@@ -30,7 +30,7 @@ QVariantList Mko_Monitor::getOKs_MKO( const QVariantList& okIDs, const double ti
 	BU_Data::MkoOKSnapshot::Ptr sshot = (timeAt < 0) ? okStates.Current() : okStates.Get(timeAt);
 
 	if (sshot == nullptr)
-		throw std::runtime_error("Ìàññèâ ÎÊ ñ çàäàííîé îòìåòêîé âðåìåíè íå çàðåãèñòðèðîâàí");
+		throw std::runtime_error("ÐœÐ°ÑÑÐ¸Ð² ÐžÐš Ñ Ð·Ð°Ð´Ð°Ð½Ð½Ð¾Ð¹ Ð¾Ñ‚Ð¼ÐµÑ‚ÐºÐ¾Ð¹ Ð²Ñ€ÐµÐ¼ÐµÐ½Ð¸ Ð½Ðµ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½");
 
 	QVariantList ret;
 	std::transform(okIDs.constBegin(), okIDs.constEnd(), std::back_inserter(ret),

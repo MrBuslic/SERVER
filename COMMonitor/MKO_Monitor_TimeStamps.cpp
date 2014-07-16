@@ -22,8 +22,8 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 		if (timeOffset > 4.0 + TIME_EPSILON)
 		{
 			/*emit toLogList(QVariantList() <<
-				QString("Mko_Monitor::onboardTimeStamp: ïðåâûøåíî ìàêñèìàëüíîå âðåìÿ "
-				"îæèäàíèÿ ñèíõðîíèçàöèè. Ïîñëåäíÿÿ äîñòîâåðíàÿ ìåòêà ÁÂ ¹%1").arg(latestOnboardTick)
+				QString("Mko_Monitor::onboardTimeStamp: Ð¿Ñ€ÐµÐ²Ñ‹ÑˆÐµÐ½Ð¾ Ð¼Ð°ÐºÑÐ¸Ð¼Ð°Ð»ÑŒÐ½Ð¾Ðµ Ð²Ñ€ÐµÐ¼Ñ "
+				"Ð¾Ð¶Ð¸Ð´Ð°Ð½Ð¸Ñ ÑÐ¸Ð½Ñ…Ñ€Ð¾Ð½Ð¸Ð·Ð°Ñ†Ð¸Ð¸. ÐŸÐ¾ÑÐ»ÐµÐ´Ð½ÑÑ Ð´Ð¾ÑÑ‚Ð¾Ð²ÐµÑ€Ð½Ð°Ñ Ð¼ÐµÑ‚ÐºÐ° Ð‘Ð’ â„–%1").arg(latestOnboardTick)
 				);*/
 			timeOffset = 4.0 - TIME_EPSILON;
 		}
@@ -73,17 +73,17 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	{
 		double step = (static_cast<double>(latestOnboardTimestamp.QuadPart - prevStamp.QuadPart))\
 			/(referenceFreq.QuadPart);
-		//toLogList(QVariantList() << QString("Øàã ÁÂ ¹%1 (%2 ìñ), UTC %3")\
+		//toLogList(QVariantList() << QString("Ð¨Ð°Ð³ Ð‘Ð’ â„–%1 (%2 Ð¼Ñ), UTC %3")\
 		//	.arg(newTime).arg(step * 1000.0).arg(newUTCTime.toString("dd.MM.yyyy hh:mm:ss")));
-		sendToLog(QVariantList() << QString("Øàã ÁÂ = %1 (¹%2, +%3 ìñ, UTC: %4)")\
+		sendToLog(QVariantList() << QString("Ð¨Ð°Ð³ Ð‘Ð’ = %1 (â„–%2, +%3 Ð¼Ñ, UTC: %4)")\
 			.arg(tickToTime(newTime)).arg(newTime).arg(step * 1000.0)\
 			.arg(newUTCTime.isValid() ? newUTCTime.toString("yyyy.MM.dd hh:mm:ss") 
-				: QString("íåêîððåêòíàÿ ìåòêà")),
+				: QString("Ð½ÐµÐºÐ¾Ñ€Ñ€ÐµÐºÑ‚Ð½Ð°Ñ Ð¼ÐµÑ‚ÐºÐ°")),
 				ClientMessage::msgTimestamp);
 	}
 	else
 	{
-		sendToLog(QVariantList() << QString("Ïåðâûé øàã ÁÂ = %1 (¹%2)")\
+		sendToLog(QVariantList() << QString("ÐŸÐµÑ€Ð²Ñ‹Ð¹ ÑˆÐ°Ð³ Ð‘Ð’ = %1 (â„–%2)")\
 			.arg(tickToTime(newTime)).arg(newTime),
 			ClientMessage::msgTimestamp);
 	}

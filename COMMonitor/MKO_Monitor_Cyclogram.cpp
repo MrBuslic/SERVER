@@ -43,7 +43,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		pRunningCyclogram, SLOT(ForceStop())))
 		return false;
 
-	// Сброс результатов предыдушего запуска
+	// РЎР±СЂРѕСЃ СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ РїСЂРµРґС‹РґСѓС€РµРіРѕ Р·Р°РїСѓСЃРєР°
 	latestCyclogramResults = false;
 	latestCyclogramMessages = QVariantList();
 	latestCyclogramStepResults = Cyclogram::STEP_TO_RESULT();
