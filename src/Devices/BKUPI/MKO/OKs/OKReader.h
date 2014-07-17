@@ -130,7 +130,7 @@ public:
 		QVariantList::const_iterator nums_itr = OKS.constBegin();
 		for(; nums_itr != OKS.constEnd(); ++nums_itr)
 		{
-			OKS::const_iterator itr = oks.find(nums_itr->toInt() & 0xFBFF/*Для очистки 10го бита ОКК*/);
+			OKS::const_iterator itr = oks.find(nums_itr->toInt() & 0xFBFF/*Для очистки 10го бита ОКК*/); // HACKHACK: hedger: зачем это нужно?
 			if(itr == oks.end())
 				msg += QString("Недействительный номер ОК %1\r\n")\
 				.arg(nums_itr->toInt());

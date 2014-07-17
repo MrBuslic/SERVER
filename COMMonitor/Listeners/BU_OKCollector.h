@@ -15,7 +15,7 @@ public:
 	bool IsFinished() const override { return false; }
 
 	// «авершени€ заполнени€ блока, св€занного с предыдущим дискретом, и начало нового
-	void newBlock(BU_Data::StateSnapshotBase::onboardTimeType timestamp);
+	void newBlock(BU_Data::StateSnapshotBase::tOnboardTime timestamp);
 private:
 	BU_Data::MkoOKSStorage::Ptr okData;
 };

@@ -62,12 +62,12 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		);
 
 	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
-	
-	QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	//QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
+	//QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	try
 	{
-		pBU_MBK04Data_Listener->loadConfig(std::string(codec->fromUnicode(descPath)));
+		//pBU_MBK04Data_Listener->loadConfig(std::string(codec->fromUnicode(descPath)));
+		pBU_MBK04Data_Listener->loadConfig();
 	}
 	catch (const std::exception&)
 	{

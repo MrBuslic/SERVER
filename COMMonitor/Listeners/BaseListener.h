@@ -41,6 +41,10 @@ class MonitorServicesConsumer
 {
 protected:
 	MonitorServicesInterface* pService;
+	void AddDebugLog(const QString& what)
+	{
+		pService->AppendToLog(QVariantList() << what, ClientMessage::msgDebugLogging);
+	}
 public:
 	MonitorServicesConsumer(MonitorServicesInterface* _pService)
 		: pService(_pService) {};

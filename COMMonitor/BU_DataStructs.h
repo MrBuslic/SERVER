@@ -23,16 +23,16 @@ namespace BU_Data
 	class StateSnapshotBase
 	{
 	public:
-		typedef double onboardTimeType;
-		static const onboardTimeType TIME_EPSILON;
-		static const onboardTimeType ONBOARD_TIMESTEP;
+		typedef double tOnboardTime;
+		static const tOnboardTime TIME_EPSILON;
+		static const tOnboardTime ONBOARD_TIMESTEP;
 
-		explicit StateSnapshotBase(onboardTimeType _tstamp) : onboardTime(_tstamp) {};
-		onboardTimeType getTime() { return onboardTime; };
+		explicit StateSnapshotBase(tOnboardTime _tstamp) : onboardTime(_tstamp) {};
+		tOnboardTime getTime() { return onboardTime; };
 
 	protected:
 		StateSnapshotBase() {} ;
-		onboardTimeType onboardTime; 
+		tOnboardTime onboardTime; 
 	};
 
 	template <typename T, int states = 100>
@@ -52,10 +52,10 @@ namespace BU_Data
 			pBuffer = std::unique_ptr<SnapshotBuffer>(new SnapshotBuffer(NUM_STATES));
 		}
 
-		typename T::Ptr Get(typename T::onboardTimeType tStamp) const
+		typename T::Ptr Get(typename T::tOnboardTime tStamp) const
 		{
 			TimestampToLowerTick(tStamp);
-			typename T::onboardTimeType epsilon = T::TIME_EPSILON;
+			typename T::tOnboardTime epsilon = T::TIME_EPSILON;
 
 			auto it = std::find_if(pBuffer->rbegin(), pBuffer->rend(), [=](const T::Ptr& ptr) -> bool
 			{
@@ -68,14 +68,14 @@ namespace BU_Data
 			return *it;
 		}
 
-		typename T::Ptr operator[] (typename T::onboardTimeType tStamp) const
+		typename T::Ptr operator[] (const typename T::tOnboardTime tStamp) const
 		{
 			return Get(tStamp);
 		}
 
 		typename T::Ptr Current() const { return currentSnapshot; };
 		
-		typename T::Ptr Add(typename T::onboardTimeType tStamp)
+		typename T::Ptr Add(typename T::tOnboardTime tStamp)
 		{
 			TimestampToLowerTick(tStamp);
 
@@ -85,7 +85,7 @@ namespace BU_Data
 		}
 
 	private:
-		void TimestampToLowerTick(typename T::onboardTimeType& tStamp) const
+		static void TimestampToLowerTick(typename T::tOnboardTime& tStamp)
 		{
 			tStamp = std::floor(tStamp / T::ONBOARD_TIMESTEP) * T::ONBOARD_TIMESTEP; 
 		}
@@ -122,7 +122,7 @@ namespace BU_Data
 		typedef unsigned short BuMsgWord;
 		typedef std::map<int, BuMsgWord> RawBuMsgWords;
 
-		explicit MkoOKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
+		explicit MkoOKSnapshot(tOnboardTime _tstamp) : StateSnapshotBase(_tstamp) {};
 
 		int getOKRawWord(const int okId) const;
 		int getOK(const int okId) const;
@@ -130,6 +130,8 @@ namespace BU_Data
 
 		void storeRawData(const unsigned char addr, const unsigned char sAddr,
 			const unsigned char wordNum, const BuMsgWord value);
+
+		BuDataArray rebuildM4(bool panicOnMissingValues) const;
 
 	private:
 		MkoOKSnapshot() {} ;
@@ -144,7 +146,7 @@ namespace BU_Data
 	public:
 		typedef std::shared_ptr<MkoMArraySnapshot> Ptr;
 
-		explicit MkoMArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
+		explicit MkoMArraySnapshot(tOnboardTime _tstamp) : StateSnapshotBase(_tstamp) {};
 
 		void setData(const DataArrayId arrayId, const BuDataArray& srcdata);
 
@@ -161,7 +163,7 @@ namespace BU_Data
 	public:
 		typedef std::shared_ptr<MBK04MArraySnapshot> Ptr;
 
-		explicit MBK04MArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
+		explicit MBK04MArraySnapshot(tOnboardTime _tstamp) : StateSnapshotBase(_tstamp) {};
 
 		void initialize(const MArrayReader* pReader, const DataArrayId arrayId);
 		void setDataPart(const int partNum, const BuDataArray& partData);

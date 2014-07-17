@@ -23,6 +23,8 @@ public:
 
 	// инициализация форматов массивов из файла конфигурации
 	void loadConfig(const std::string& path);
+	// инициализация форматов массивов из ресурсов
+	void loadConfig();
 
 	void Commit(const OMNI_msg& mko_msg) override;
 	bool IsFinished() const override { return false; }
@@ -43,13 +45,17 @@ private:
 		FLAG_DATA_4 = 0x0080
 	};
 
+	static const unsigned short  M1_TimeStamp_ArrayId;
 	// Обработка собранного фрагмента данных
-	void ProcessDataBlock();
+	void ProcessDataBlock(const QVariantList& TxData);
+	// выделяем из первого фрагмента сообщения М1 ТБВ для дальшейшей привязки массивов к нему
+	void extractTimestamp(const QVariantList& fullBlock);
 
 	MArrayReader m_arrayDataHolder;
 	BU_Data::MBK04ArraysHolder* m_mbk04Data;
 	SubAddr LatestTx;
-	QVariantList TxData;
+	// метка времени из последнего зафиксированного массива М1
+	int timeAnchor;
 };
 
 #endif //TMPLLISTENER_HPP

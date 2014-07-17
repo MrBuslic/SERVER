@@ -75,7 +75,7 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	}
 
 	if (!errMsg.isEmpty())
-		pService->AppendToLog(QVariantList() << errMsg, ClientMessage::msgDebugLogging);
+		AddDebugLog(errMsg);
 }
 
 QString BU_MkoData_Listener::ProcessCollectedBlock()
@@ -95,8 +95,9 @@ QString BU_MkoData_Listener::ProcessCollectedBlock()
 	auto newState = snapshotStorage->Add(currentTime);
 	newState->setData(currentBlockType, currentData);
 
-	QString msg = QString("BU_MkoData_Listener: mass = %1 (%2 words) @ time = %3 s")\
-		.arg(NameResolver::GetName(currentBlockType)).arg(currentData.length()).arg(currentTime);
+	QString msg = QString("BU_MkoData_Listener: сохранён массив %1 (%2 СД) @ время = %3 s (дискрет №%4)\n")\
+		.arg(NameResolver::GetName(currentBlockType)).arg(currentData.length()).arg(currentTime)\
+		.arg(static_cast<int>(currentTime) / 4);
 
 	currentData.clear();
 	currentBlockPartIdx = 0;

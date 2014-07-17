@@ -7,8 +7,10 @@
 
 namespace BU_Data
 {
-	const StateSnapshotBase::onboardTimeType StateSnapshotBase::TIME_EPSILON = 0.1;
-	const StateSnapshotBase::onboardTimeType StateSnapshotBase::ONBOARD_TIMESTEP = 4.0;
+	const StateSnapshotBase::tOnboardTime StateSnapshotBase::TIME_EPSILON = 0.1;
+	const StateSnapshotBase::tOnboardTime StateSnapshotBase::ONBOARD_TIMESTEP = 4.0;
+
+	//////////////////////////////////////////////////////////////////////////
 
 	int MkoOKSnapshot::getOKRawWord(const int okId) const
 	{
@@ -113,6 +115,19 @@ namespace BU_Data
 		return addrHash;
 	}
 
+	BuDataArray MkoOKSnapshot::rebuildM4(bool panicOnMissingValues) const
+	{
+		BuDataArray ret;
+		for (auto it = values.cbegin(), end = values.cend(); it != end; ++it)
+		{
+
+		}
+
+		return ret;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+
 	void MBK04MArraySnapshot::initialize( const MArrayReader* pReader, const DataArrayId arrayId )
 	{
 		id = arrayId;
@@ -153,6 +168,7 @@ namespace BU_Data
 		return ret;
 	}
 
+	//////////////////////////////////////////////////////////////////////////
 
 	void MkoMArraySnapshot::setData( const DataArrayId arrayId, const BuDataArray& srcdata )
 	{

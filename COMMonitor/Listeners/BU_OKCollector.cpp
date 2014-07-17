@@ -15,7 +15,7 @@ void BU_OKCollector_Listener::Commit(const OMNI_msg& mko_msg)
 	}
 }
 
-void BU_OKCollector_Listener::newBlock(StateSnapshotBase::onboardTimeType timestamp)
+void BU_OKCollector_Listener::newBlock(StateSnapshotBase::tOnboardTime timestamp)
 {
 	okData->Add(timestamp);
 }
