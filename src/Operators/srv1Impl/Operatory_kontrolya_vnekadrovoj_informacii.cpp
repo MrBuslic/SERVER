@@ -2275,11 +2275,14 @@ static QString DumpArrayToHexString(const QVariantList& data)
 		int idx = std::distance(data.constBegin(), it);
 
 		if ((idx % 16) == 0)
-			strvals += QString("\n @%1 | ").arg(idx, 4, 10, QChar('0')); // перенос каждые 16 СД
+			strvals += QString("\n @%1 | ").arg(idx+1, 4, 10, QChar('0')); // перенос каждые 16 СД, нумеруем с 1
 		else if ((idx % 4) == 0)
 			strvals += " "; // двойной пробел между группами в 4 СД
 
-		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
+		if (it->isValid())
+			strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
+		else
+			strvals += QString("**** ");
 	}
 	return strvals;
 }
@@ -2291,7 +2294,7 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 {
 	if (data.empty())
 	{
-		toProtocol("От монитора получен пустой массив!");
+		toProtocol(QString("%1: От монитора получен пустой массив!").arg(arrName));
 		return false;
 	}
 
@@ -2306,14 +2309,29 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 		int idx = tmp.at(0).toInt();
 		int refVal = tmp.at(1).toInt();
 
-		if ((idx - 2) > data.size()) // входная нумерация с 1!
+		if (idx < 1)
 		{
 			retFlag = false;
-			toProtocol(QString("Элемент #%1 отсутствует в полученном массиве!").arg(idx));
+			toProtocol(QString("Недопустимый номер элемента: #%1!").arg(idx));
 			continue;
 		}
 
-		int realVal = data.at(idx - 1).toInt(); // входная нумерация с 1!
+		if ((idx - 2) > data.size()) // входная нумерация с 1!
+		{
+			retFlag = false;
+			toProtocol(QString("Элемент #%1 находится за пределами полученного массива!").arg(idx));
+			continue;
+		}
+
+		const QVariant& elem = data.at(idx - 1); // входная нумерация с 1!
+		if (!elem.isValid())
+		{
+			retFlag = false;
+			toProtocol(QString("Элемент #%1 не был зарегистрирован при получении массива!").arg(idx));
+			continue;
+		}
+
+		int realVal = elem.toInt();
 		if (refVal != realVal) 
 		{
 			retFlag = false;
@@ -2426,27 +2444,47 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "МКО");
 	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, ufkData, "УФК");
 
+	if ((ufkLen == 0) || (mkoLen == 0))
+	{
+		toProtocol("Один или оба массива пустые, поэлементное сравнение не выполняется!");
+		return LOGIC_ERROR;
+	}
+
 	int maxLen = max(ufkLen, mkoLen);
 	for (int i = 0; i < maxLen; ++i)
 	{
 		if (i > ufkLen - 1)
 		{
-			toProtocol(QString("Элемент %1 отсутствует в массиве УФК").arg(i));
+			toProtocol(QString("Элемент %1 выходит за пределы массива УФК").arg(i+1));
 			continue;
 		}
 
 		if (i > mkoLen - 1)
 		{
-			toProtocol(QString("Элемент %1 отсутствует в массиве МКО").arg(i));
+			toProtocol(QString("Элемент %1 выходит за пределы массива МКО").arg(i+1));
 			continue;
 		}
 
-		int ufkVal = ufkData.at(i).toInt(), mkoVal = mkoData.at(i).toInt();
-		if (ufkVal != mkoVal) 
+		QVariant ufkVal = ufkData.at(i);
+		QVariant mkoVal = mkoData.at(i);
+		if (!ufkVal.isValid())
+		{
+			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива УФК").arg(i+1));
+			continue;
+		}
+
+		if (!mkoVal.isValid()) // это, по идее, не должно срабатывать. Т.к. если мы получили массив, то он полный
+		{
+			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива МКО").arg(i+1));
+			continue;
+		}
+
+		int ufkIntVal = ufkVal.toInt(), mkoIntVal = mkoVal.toInt();
+		if (ufkIntVal != mkoIntVal) 
 		{
 			// у юзера нумерация элементов с 1
 			toProtocol(QString("Элемент %1 различается в массивах: УФК = 0x%2, МКО = 0x%3")\
-				.arg(i+1).arg(ufkVal, 4, 16, QChar('0')).arg(mkoVal, 4, 16, QChar('0')));
+				.arg(i+1).arg(ufkIntVal, 4, 16, QChar('0')).arg(mkoIntVal, 4, 16, QChar('0')));
 
 			retFlag = false;
 		}

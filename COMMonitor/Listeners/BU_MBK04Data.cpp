@@ -117,17 +117,17 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 	MBK04MArraySnapshot::Ptr statePtr = snapshotStorage->Get(referenceTime);
 	if (statePtr == nullptr)
 	{
+		statePtr = snapshotStorage->Add(referenceTime);
+		statePtr->initialize(&m_arrayDataHolder, buArrayId);
+
 		if (msgNum == 0) // пришёл первый фрагмент массива в данном дискрете
 		{
-			statePtr = snapshotStorage->Add(referenceTime);
-			statePtr->initialize(&m_arrayDataHolder, buArrayId);
-
 			AddDebugLog(QString("BU_MBK04Data_Listener: начало массива %1 для дискрета №%2")
 				.arg(NameResolver::GetName(buArrayId)).arg(timeAnchor));
 		}
 		else // приходит "хвост" массива, начала в данном дискрете не видели - ошибка
 		{
-			AddDebugLog(QString("BU_MBK04Data_Listener: начало массива %1 пропущено в дискрете №%2")
+			AddDebugLog(QString("BU_MBK04Data_Listener: ОШИБКА: начало массива %1 пропущено в дискрете №%2!")
 				.arg(NameResolver::GetName(buArrayId)).arg(timeAnchor));
 		}
 	}
@@ -135,7 +135,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 	{
 		if (msgNum == 0) // повторно пришёл первый элемент массива в дискрете
 		{
-			AddDebugLog(QString("BU_MBK04Data_Listener: ПОВТОРНАЯ ПЕРЕДАЧА НАЧАЛА МАССИВА %1 в дискрете №%2, перезапись сохранённых данных")
+			AddDebugLog(QString("BU_MBK04Data_Listener: ОШИБКА: ПОВТОРНАЯ ПЕРЕДАЧА НАЧАЛА МАССИВА %1 в дискрете №%2, перезапись сохранённых данных")
 					.arg(NameResolver::GetName(buArrayId)).arg(timeAnchor));
 		}
 	}
