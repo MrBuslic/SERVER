@@ -2267,6 +2267,23 @@ int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QV
 	return SUCCESS;
 }
 
+static QString DumpArrayToHexString(const QVariantList& data)
+{
+	QString strvals;
+	for (auto it = data.constBegin(); it != data.constEnd(); ++it)
+	{
+		int idx = std::distance(data.constBegin(), it);
+
+		if ((idx % 16) == 0)
+			strvals += QString("\n @%1 | ").arg(idx, 4, 10, QChar('0')); // перенос каждые 16 СД
+		else if ((idx % 4) == 0)
+			strvals += " "; // двойной пробел между группами в 4 СД
+
+		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
+	}
+	return strvals;
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
@@ -2279,12 +2296,8 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 	}
 
 	// DEBUG INFO!
-	QString strvals = QString("Массив %1:\n").arg(arrName);
-	for (auto it = data.constBegin(); it != data.constEnd(); ++it)
-	{
-		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
-	}
-	toProtocol(strvals);
+	toProtocol(QString("Массив %1:%2")\
+		.arg(arrName).arg(DumpArrayToHexString(data)));
 
 	bool retFlag = true;
 	for (auto it = refValues.constBegin(); it != refValues.constEnd(); ++it)
@@ -2305,7 +2318,7 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 		{
 			retFlag = false;
 			toProtocol(QString("Несравнение элемента #%1: эталон = 0x%2, значение = 0x%3")\
-				.arg(idx-1).arg(refVal, 0, 16).arg(realVal, 0, 16));
+				.arg(idx).arg(refVal, 0, 16).arg(realVal, 0, 16));
 		}
 	}
 
@@ -2331,19 +2344,14 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 	}
 
 	// DEBUG INFO!
-	QString strvals = QString("Массив:\n");
-	for (auto it = data.constBegin(); it != data.constEnd(); ++it)
-	{
-		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
-	}
-	toProtocol(strvals);
+	toProtocol(QString("Массив:%1")\
+		.arg(DumpArrayToHexString(data)));
 
 	// DEBUG INFO!
-	strvals = QString("Массив (значения):\n");
-	strvals += BU_Data::ArrayDescriptionsHolder::DumpArray(arrId, data);
-	toProtocol(strvals);
+	toProtocol(QString("Массив (значения):\n%1")\
+		.arg(BU_Data::ArrayDescriptionsHolder::DumpArray(arrId, data)));
 
-	strvals.clear();
+	QString strvals;
 	bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, strvals);
 	if (!ok)
 	{
@@ -2407,7 +2415,7 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 
 	bool retFlag = true;
 
-	int ufkLen = mkoData.length(), mkoLen = mkoData.length();
+	int ufkLen = ufkData.length(), mkoLen = mkoData.length();
 	if (ufkLen != mkoLen)
 	{
 		retFlag = false;
@@ -2436,8 +2444,9 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 		int ufkVal = ufkData.at(i).toInt(), mkoVal = mkoData.at(i).toInt();
 		if (ufkVal != mkoVal) 
 		{
+			// у юзера нумерация элементов с 1
 			toProtocol(QString("Элемент %1 различается в массивах: УФК = 0x%2, МКО = 0x%3")\
-				.arg(i).arg(ufkVal, 4, 16, QChar('0')).arg(mkoVal, 4, 16, QChar('0')));
+				.arg(i+1).arg(ufkVal, 4, 16, QChar('0')).arg(mkoVal, 4, 16, QChar('0')));
 
 			retFlag = false;
 		}
