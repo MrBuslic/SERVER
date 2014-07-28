@@ -31,6 +31,7 @@ class MonCyclogramService;
 class MonListenerService;
 class ListenersCommitter;
 class MessageDumper;
+class MArrayReader;
 
 /**
 *	\class Mko_Monitor
@@ -85,13 +86,19 @@ public:
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 	bool configMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 
-	template <class StateStorage>
+	template <class StateStorage, typename TM>
 	QVariantList getMArray( 
 		typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
-		const int arrayID, const double timeAt);
+		const int arrayID, const double timeAt, TM meth);
 
 	/// Доступ к информационным массивам СПО БУ, передаваемым по МКО
+	// Массив на пути в УФК, без заголовков и паддинга
 	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
+
+	// Массив на пути в УФК, со всеми заголовками и паддингом
+	QVariantList getMArray_MBK04_Full(const int arrayID, const double timeAt);
+
+	// Массив при чтении его с устройства
 	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
 	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
 	int getOKRawWord(const int okId);
@@ -153,6 +160,7 @@ private:
 	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
 
 	static int clients;
+	MArrayReader* m_arrayDataHolder;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 
@@ -172,6 +180,10 @@ private:
 	*/
 	void read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs);
 	void CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs);
+
+
+	void loadArrayConfig( const std::string& path );
+	void loadArrayConfig();
 
 	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
@@ -200,9 +212,10 @@ private:
 
 	QDateTime latestOnboardUTC;
 
-	BU_Data::MkoOKSStorage okStates;
 	BU_Data::MkoArraysHolder mkoArrayStates;
 	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
+	BU_Data::MkoOKsStorage* okStates;
+	int m4MessageCount;
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
 	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
@@ -247,27 +260,27 @@ public slots:
 	void addDebugMessages(QVariantList msgs);	
 };
 
-template <class StateStorage>
+template <class StateStorage, typename TM>
 QVariantList Mko_Monitor::getMArray( 
 	typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
-	const int arrayID, const double timeAt )
+	const int arrayID, const double timeAt, 
+	TM meth)
 {
 	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
 	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::DATA_MAX))
 		throw std::invalid_argument("Неверный идентификатор массива");
-
 
 	typename StateStorage::Ptr sshot = (timeAt < 0) ? 
 		(*pHolder)[arrBUID]->Current() :
 		(*pHolder)[arrBUID]->Get(timeAt);
 
 	if (sshot == nullptr)
-		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
+		throw std::runtime_error("Массив с заданной отметкой времени не зарегистрирован");
 
 	if (sshot->getId() != arrBUID)
-		throw std::logic_error("Неверный идентификатор массива");
+		throw std::logic_error("ОШИБКА: В снимке сохранён неверный идентификатор массива");
 
-	return sshot->getData();
+	return (sshot.get()->*meth)();
 }
 
 SINGLETON_DEF(Mko_Monitor);

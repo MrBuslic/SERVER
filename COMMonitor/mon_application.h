@@ -64,6 +64,7 @@ public slots:
 	void setupTPOWatcher(bool activeFlag);
 
 	void getMArray_MBK04(QVariantList& outValues, const int arrayID, const double timeAt);
+	void getMArray_MBK04_Full(QVariantList& outValues, const int arrayID, const double timeAt);
 	void getMArray_MKO(QVariantList& outValues, const int arrayID, const double timeAt);
 	void getOKs_MKO(QVariantList& outValues, const QVariantList& okIDs, const double timeAt);
 	void getOKRawWord(int& outValue, const int& okId);

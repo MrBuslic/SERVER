@@ -224,6 +224,18 @@ void MonAppl::getMArray_MBK04( QVariantList& outValues, const int arrayID, const
 	}
 }
 
+void MonAppl::getMArray_MBK04_Full(QVariantList& outValues, const int arrayID, const double timeAt)
+{
+	try
+	{
+		outValues = mko_monitor.getMArray_MBK04_Full(arrayID, timeAt);
+	}
+	catch(const std::exception& err)
+	{
+		mko_monitor.sendToProtocol(QVariantList() << QString("Ошибка getMArray_MBK04: %1").arg(err.what()));
+	}
+}
+
 void MonAppl::getMArray_MKO( QVariantList& outValues, const int arrayID, const double timeAt )
 {
 	try

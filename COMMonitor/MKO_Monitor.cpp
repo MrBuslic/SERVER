@@ -6,6 +6,8 @@
 #include <QMutexLocker>
 #include <QAxFactory>
 #include "ListenersCommitter.h"
+#include "ResManager.h"
+#include "MArrayReader.h"
 
 int Mko_Monitor::clients = 0;
 
@@ -20,17 +22,18 @@ public:
 	{
 		pService->AppendToLog(
 			QVariantList() << mko_msg.receive \
-			<< QString(mko_msg.msg.c_str()) << mko_msg.addr \
-			<< mko_msg.saddr << QVariant(mko_msg.words) \
-			<< QString(mko_msg.time_stamp.c_str()),
-			ClientMessage::msgMkoMessage
+				<< QString(mko_msg.msg.c_str()) << mko_msg.addr \
+				<< mko_msg.saddr << QVariant(mko_msg.words) \
+				<< QString(mko_msg.time_stamp.c_str()),
+				ClientMessage::msgMkoMessage
 			);
 	}
 };
 
 Mko_Monitor::Mko_Monitor(QObject* parent) 
 	: QThread(parent), ended(false), retrieved_flag(true), 
-	latestXChgId(0), pRunningCyclogram(nullptr), latestOnboardTick(-1)
+		latestXChgId(0), pRunningCyclogram(nullptr), latestOnboardTick(-1),
+		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0)
 {
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
@@ -41,6 +44,21 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	QueryPerformanceFrequency(&referenceFreq);
 
+	try
+	{
+		//loadConfig(std::string(codec->fromUnicode(descPath)));
+		loadArrayConfig();
+		auto m4msgs = m_arrayDataHolder->getMessagesForArray(static_cast<int>(BU_Data::M4));
+		m4MessageCount = m4msgs.size();
+	}
+	catch (const std::exception&)
+	{
+		//MessageBox(0, L"mca_desc.xml not found!", L"Error!", MB_ICONINFORMATION);
+		// nothing to do; MBK04 will throw exceptions later
+	}
+
+	okStates = new BU_Data::MkoOKsStorage(m_arrayDataHolder);
+
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener(pListenerHelper.get()));
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
@@ -50,11 +68,11 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
 
 	pBU_OKCollector_Listener = std::unique_ptr<BU_OKCollector_Listener>(
-			new BU_OKCollector_Listener(&okStates)
+			new BU_OKCollector_Listener(okStates)
 		);
 
 	pBU_MBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-			new BU_MBK04Data_Listener(&mbk04ArrayStates, pListenerHelper.get())
+			new BU_MBK04Data_Listener(&mbk04ArrayStates, pListenerHelper.get(), m_arrayDataHolder)
 		);
 
 	pMessageDumper = std::unique_ptr<MessageDumper>(
@@ -64,16 +82,6 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
 	//QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
 	//QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	try
-	{
-		//pBU_MBK04Data_Listener->loadConfig(std::string(codec->fromUnicode(descPath)));
-		pBU_MBK04Data_Listener->loadConfig();
-	}
-	catch (const std::exception&)
-	{
-		//MessageBox(0, L"mca_desc.xml not found!", L"Error!", MB_ICONINFORMATION);
-		// nothing to do; MBK04 will throw exceptions later
-	}
 
 	pBU_MkoData_Listener = std::unique_ptr<BU_MkoData_Listener>(
 			new BU_MkoData_Listener(&mkoArrayStates, pListenerHelper.get())
@@ -107,6 +115,11 @@ Mko_Monitor::~Mko_Monitor()
 	{
 		delete it->second;
 	}
+
+	delete okStates;
+
+	if (m_arrayDataHolder)
+		delete m_arrayDataHolder;
 }
 
 void Mko_Monitor::run()
@@ -295,4 +308,34 @@ void Mko_Monitor::addDebugMessages(QVariantList msgs)
 void Mko_Monitor::sendToProtocol(QVariantList messages)
 {
 	emit toProtocolList(messages);
+}
+
+void Mko_Monitor::loadArrayConfig()
+{
+	if (m_arrayDataHolder)
+		delete m_arrayDataHolder;
+
+	auto rl = ResourceLoader();
+
+	const char* pDataRes = static_cast<const char*>\
+		(rl.GetResourcePtr(L"IDR_FRAME_FORMAT", L"FRAME_FORMAT"));
+	if (!pDataRes)
+		throw std::runtime_error("FRAME_FORMAT is missing!");
+
+	int size = rl.GetResourceSize(L"IDR_FRAME_FORMAT", L"FRAME_FORMAT") / sizeof(char);
+
+	std::stringstream dataStream;
+	dataStream.write(pDataRes, size);
+
+	m_arrayDataHolder = new MArrayReader();
+	m_arrayDataHolder->load(dataStream);
+}
+
+void Mko_Monitor::loadArrayConfig(const std::string& path)
+{
+	if (m_arrayDataHolder)
+		delete m_arrayDataHolder;
+
+	m_arrayDataHolder = new MArrayReader();
+	m_arrayDataHolder->load(path);
 }

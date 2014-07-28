@@ -425,11 +425,15 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	if(tmp_ind == -1)
 		throw std::logic_error("Неверное имя массива");
 
-	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
+	QString cur_mode = (frame_source == MKI) ? 
+		(*getModuleReference<MKIModule>())->get_mode() : \
+		(*getModuleReference<MKPRMModule>())->get_mode();
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
+		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
@@ -466,16 +470,20 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	if(bv_cbk_data && bv_cbk_data->contains(arrID))
 	{
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID, err_t);
+		compare_res = pfi.compareData(bv_cbk_data->value(arrID),
+			&ufk_map, arrID, err_t);
 	}
 	else 
-		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(arrID + 1).toStdString());
+		throw std::logic_error(QString("Отсутствуют данные массива №%1"
+		" в принятых данных для заданного БВ")\
+		.arg(arrID + 1).toStdString());
 
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
 		res = LOGIC_ERROR;
 	}
+
 	if(!NOM1_ZNACH1.isEmpty())//Если заданы эталоны, сравниваем каждый массив с эталонами
 	{
 		QMap<WORD, WORD> et_map;//Перегоняем эталоны
@@ -483,13 +491,15 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		{
 			QVariantList val = nom_znach.toList();
 			if(val.count() < 2)
-				toProtocol(QString("Значение пропущено. Неправильный формат входных данных: не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]"));
+				toProtocol(QString("Значение пропущено. Неправильный формат "
+				"входных данных: не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]"));
 			else
 			{
 				WORD nom = val[0].toUInt() - 1;
 				WORD znach = val[1].toUInt();
 				if(nom < 0)
-					toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(znach).arg(nom));
+					toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2."
+					" Номера слов начинаются с 1").arg(znach).arg(nom));
 				else
 					et_map.insert(nom, znach);
 			}
@@ -504,6 +514,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
+
 		MArray::ERR_TYPE err_t_ufk;
 		toProtocol("Сравнение массива УФК c массивом эталонов");
 		compare_res = pfi.compareData(&ufk_map, &et_map, arrID, err_t_ufk);

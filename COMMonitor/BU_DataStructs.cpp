@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <iterator>
 #include <bitset>
+#include <allocators>
 
 namespace BU_Data
 {
@@ -12,37 +13,16 @@ namespace BU_Data
 
 	//////////////////////////////////////////////////////////////////////////
 
+#pragma region MkoOkSnapshot
 	int MkoOKSnapshot::getOKRawWord(const int okId) const
 	{
 		const OKDesc* descr = OKController().getDescByNom(okId);
-		int wordNum = static_cast<unsigned char>(descr->get<2>()) - 1; // в таблице номера слов с 1
-		int okHash = encodeAddrData(
-			wordNum / 32,
-			static_cast<unsigned char>(descr->get<0>()), 
-			static_cast<unsigned char>(descr->get<1>()), 
-			wordNum % 32); 
-
-		auto it = values.find(okHash);
-		if (it == values.end())
-			throw OkSnapshotException("OK value not found");
-		BuMsgWord rawOkWord = it->second;
-		return rawOkWord;
+		return getOkWordByHash(OKController().getHashForDescr(descr));
 	}
 
 	int MkoOKSnapshot::getOK(const int okId) const
 	{
 		const OKDesc* descr = OKController().getDescByNom(okId);
-		int wordNum = static_cast<unsigned char>(descr->get<2>()) - 1; // в таблице номера слов с 1
-		int okHash = encodeAddrData(
-			wordNum / 32,
-			static_cast<unsigned char>(descr->get<0>()), 
-			static_cast<unsigned char>(descr->get<1>()), 
-			wordNum % 32); 
-
-		auto it = values.find(okHash);
-		if (it == values.end())
-			throw OkSnapshotException("OK value not found");
-		BuMsgWord rawOkWord = it->second;
 
 		OKDATA data = descr->get<3>();
 		std::bitset<16> okMask;
@@ -52,6 +32,7 @@ namespace BU_Data
 			okMask.set(i);
 		}
 
+		BuMsgWord rawOkWord = getOkWordByHash(OKController().getHashForDescr(descr));
 		return (rawOkWord & static_cast<BuMsgWord>(okMask.to_ulong())) >> data.bits.first;
 	}
 
@@ -76,7 +57,7 @@ namespace BU_Data
 		// число сохраняемых чтений для данного сочетания а/па
 		const unsigned char MAX_SADDR_PASSES_COUNT = (maxWord / 32) + 1;
 		// хэш максимального прохода
-		const int MAX_PASS_HASH = encodeAddrData(MAX_SADDR_PASSES_COUNT - 1, addr, sAddr, wordNum);
+		const int MAX_PASS_HASH = OKController::encodeAddrPassData(MAX_SADDR_PASSES_COUNT - 1, addr, sAddr, wordNum);
 		
 		if (values.find(MAX_PASS_HASH) != values.end())
 		{
@@ -84,7 +65,7 @@ namespace BU_Data
 			// чистим всё, чтобы потом заполнять с самого начала
 			for (unsigned char clearPass = 0; clearPass < MAX_SADDR_PASSES_COUNT; ++clearPass)
 			{
-				values.erase(encodeAddrData(clearPass, addr, sAddr, wordNum));
+				values.erase(OKController::encodeAddrPassData(clearPass, addr, sAddr, wordNum));
 			}
 		}
 
@@ -94,7 +75,7 @@ namespace BU_Data
 		{
 			// пробуем следующий хеш, пока индексы заняты
 			// но не более MAX_SADDR_PASSES
-			addrHash = encodeAddrData(pass++, addr, sAddr, wordNum);
+			addrHash = OKController::encodeAddrPassData(pass++, addr, sAddr, wordNum);
 		}
 		while ((values.find(addrHash) != values.end()) && (pass < MAX_SADDR_PASSES_COUNT));
 
@@ -104,69 +85,115 @@ namespace BU_Data
 		values[addrHash] = value;
 	}
 
-	int MkoOKSnapshot::encodeAddrData( const unsigned char pass, const unsigned char addr,
-		const unsigned char sAddr, const unsigned char wordNum ) const
-	{
-		if ((addr > 33) || (sAddr > 33) || (wordNum > 33) ||
-			(addr < 0) || (sAddr < 0) || (wordNum < 0))
-			throw std::invalid_argument("Wrong address range");
 
-		int addrHash = pass << 24 | addr << 16 | sAddr << 8 | wordNum;
-		return addrHash;
-	}
-
-	BuDataArray MkoOKSnapshot::rebuildM4(bool panicOnMissingValues) const
+	BuDataArray MkoOKSnapshot::rebuildM4(int nMessages, bool panicOnMissingValues) const
 	{
 		BuDataArray ret;
-		for (auto it = values.cbegin(), end = values.cend(); it != end; ++it)
+		ret.reserve(nMessages * 32);
+
+		for (int i = 1; i <= nMessages; ++i)
 		{
+			// формируем идентификатор
+			ret.push_back(MArrayReader::BuildMessageId(MSG_HEADER_CODE, MSG_HEADER_TYPE, i));
 
+			for (int j = 2; j < 32; ++i)
+			{
+				QVariant arrayElement;
+				try
+				{
+					int addrHash = OKController().getM4MessagePartInfo(i,j);
+					arrayElement = getOkWordByHash(addrHash);
+				}
+				catch (const std::exception&)
+				{
+					if (panicOnMissingValues)
+						throw;
+					// в массив попадёт невалидный QVariant
+				}
+				ret.push_back(arrayElement);
+			}
 		}
-
 		return ret;
 	}
 
+	MkoOKSnapshot::BuMsgWord MkoOKSnapshot::getOkWordByHash(int okHash) const
+	{
+		auto it = values.find(okHash);
+		if (it == values.end())
+			throw OkSnapshotException("OK value not found");
+		return it->second;
+	}
+#pragma endregion MkoOkSnapshot
+
 	//////////////////////////////////////////////////////////////////////////
 
+#pragma region MBK04Snapshot
 	void MBK04MArraySnapshot::initialize( const MArrayReader* pReader, const DataArrayId arrayId )
 	{
 		id = arrayId;
 		arrayMsgsDescr = pReader->getMessagesForArray(static_cast<int>(arrayId));
 
-		dataParts.resize(arrayMsgsDescr.size());
+		fullMessages.resize(arrayMsgsDescr.size());
 		std::for_each(arrayMsgsDescr.begin(), arrayMsgsDescr.end(),
 			[&](const MArrayReader::MessageInfo* pMI)
 		{
-			if (static_cast<size_t>(std::get<1>(*pMI)) >= dataParts.size())
-				throw std::logic_error("Слишком большой фрагмент массива");
+			// проверка, что все идентификаторы начинаются с 0
+			if (static_cast<size_t>(std::get<1>(*pMI)) >= fullMessages.size())
+				throw std::logic_error("Слишком большой номер фрагмент массива");
 
-			dataParts[std::get<1>(*pMI)] = \
-				BuDataArray::fromStdList(std::list<QVariant>(std::get<2>(*pMI)));
+			// иницализируем каждое сообщение пустыми вариантами
+			fullMessages[std::get<1>(*pMI)] = \
+				BuDataArray::fromStdList(std::list<QVariant>(MESSAGE_SIZE)); 
 		});
 	}
 
-	void MBK04MArraySnapshot::setDataPart( const int partNum, const BuDataArray& partData )
+	void MBK04MArraySnapshot::storeMessage(const int messageNum, const BuDataArray& message)
 	{
-		if (static_cast<size_t>(partNum) > (dataParts.size() - 1))
-			throw std::invalid_argument("Неверный ИД элемента массива!");
+		if (static_cast<size_t>(messageNum) > (fullMessages.size() - 1))
+			throw std::invalid_argument("Выход идентификатора за пределы массива!");
 
-		if (partData.size() != dataParts[partNum].size())
+		if (message.size() != MESSAGE_SIZE)
 			throw std::invalid_argument("Неверная длина фрагмента массива!");
-		
-		dataParts[partNum] = partData;
+
+		std::copy(message.constBegin(), message.constEnd(),
+			fullMessages[messageNum].begin());
 	}
 
-	BuDataArray MBK04MArraySnapshot::getData() const
+	BuDataArray MBK04MArraySnapshot::getStrippedArrayData() const
 	{
 		BuDataArray ret;
+		ret.reserve(MESSAGE_SIZE * fullMessages.size()); // с запасом
 
-		std::for_each(dataParts.begin(), dataParts.end(), [&](const QVariantList& part)
+		std::for_each(arrayMsgsDescr.begin(), arrayMsgsDescr.end(),
+			[&](const MArrayReader::MessageInfo* pMI)
 		{
-			ret.append(part);
+			const BuDataArray& msg = fullMessages[std::get<1>(*pMI)];
+			if (msg.size() != MESSAGE_SIZE)
+				throw std::logic_error("Фрагмент массива не инициализирован!");
+
+			std::copy(msg.constBegin() + 1, // отбрасываем идентификатор - 1 элемент
+				msg.constEnd() + std::get<2>(*pMI) + 1, // копируем только значащие слова
+				std::back_inserter(ret));
 		});
 
 		return ret;
 	}
+
+	BU_Data::BuDataArray MBK04MArraySnapshot::getFullMessageData() const
+	{
+		BuDataArray ret;
+		ret.reserve(MESSAGE_SIZE * fullMessages.size());
+
+		std::for_each(fullMessages.cbegin(), fullMessages.cend(),
+			[&](const BuDataArray& msg)
+		{
+			std::copy(msg.constBegin(), msg.constEnd(), std::back_inserter(ret));
+		});
+
+		return ret;
+	}
+
+#pragma endregion MBK04Snapshot
 
 	//////////////////////////////////////////////////////////////////////////
 

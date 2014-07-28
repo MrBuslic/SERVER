@@ -66,8 +66,22 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 	latestOnboardTick = newTime;
 	latestOnboardUTC = newUTCTime;
 
-	BU_Data::MkoOKSnapshot::Ptr currentState = okStates.Current();
+	BU_Data::MkoOKSnapshot::Ptr currentState = okStates->Current();
 	pBU_OKCollector_Listener->newBlock(onboardTimeStamp());
+
+	// Формируем и сохраняем массив М4 со всеми идентификаторами
+	if (m4MessageCount > 0)
+	{
+		// формируем снапшот за предыдущий дискрет 
+		// минус 2 секунды от текущего, внутри округляется до начала дискрета
+		auto prevFrameSnapshot = mkoArrayStates[BU_Data::M4]->Add(onboardTimeStamp() - 2);
+		auto m4data = currentState->rebuildM4(m4MessageCount, false);
+
+		sendToLog(QVariantList() << QString("Сформирован массив М4, %1 СД")\
+			.arg(m4data.size()), ClientMessage::msgDebugLogging);
+
+		prevFrameSnapshot->setData(BU_Data::M4, m4data);
+	}
 
 	if (prevStamp.QuadPart != 0)
 	{

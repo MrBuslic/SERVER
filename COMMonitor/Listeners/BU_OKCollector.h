@@ -8,7 +8,7 @@
 class BU_OKCollector_Listener : public MonitorListenerInterface
 {
 public:
-	explicit BU_OKCollector_Listener(BU_Data::MkoOKSStorage::Ptr _ptr) : okData(_ptr)
+	explicit BU_OKCollector_Listener(BU_Data::MkoOKsStorage::Ptr _ptr) : okData(_ptr)
 	{ }
 
 	void Commit(const OMNI_msg& mko_msg) override;
@@ -17,7 +17,7 @@ public:
 	// «авершени€ заполнени€ блока, св€занного с предыдущим дискретом, и начало нового
 	void newBlock(BU_Data::StateSnapshotBase::tOnboardTime timestamp);
 private:
-	BU_Data::MkoOKSStorage::Ptr okData;
+	BU_Data::MkoOKsStorage::Ptr okData;
 };
 
 #endif

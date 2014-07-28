@@ -28,41 +28,6 @@ void MArrayReader::load(std::istream& stream)
 	parse_ptree(T);
 }
 
-unsigned short MArrayReader::ID_nameToCode( const std::string& src )
-{
-	unsigned int addr, saddr, num;
-	std::vector<std::string> parts;
-	parts.reserve(3);
-	boost::split(parts, src, boost::is_any_of("."));
-	if (parts.size() != 3)
-		throw std::invalid_argument("Invalid XML data: malformed ID message");
-
-	addr = boost::lexical_cast<unsigned int>(parts[0]);
-	saddr = boost::lexical_cast<unsigned int>(parts[1]);
-	num = boost::lexical_cast<unsigned int>(parts[2]);
-	if ((addr > 31) || (saddr > 31) || (num > 63))
-		throw std::invalid_argument("Invalid XML data: ID message out of range");
-
-	return BuildMessageId(addr, saddr, num);
-}
-
-unsigned short MArrayReader::IDP_nameToCode(const std::string& src)
-{
-	unsigned short msgtype, num;
-	std::vector<std::string> parts;
-	parts.reserve(2);
-	boost::split(parts, src, boost::is_any_of("."));
-	if (parts.size() != 2)
-		throw std::invalid_argument("Invalid XML data: malformed IDP message");
-
-	msgtype = boost::lexical_cast<unsigned short>(parts[0]);
-	num = boost::lexical_cast<unsigned short>(parts[1]);
-	if ((msgtype > 7) || (num > 0xFF))
-		throw std::invalid_argument("Invalid XML data: IDP message out of range");
-
-	return (msgtype << 8) | num;
-}
-
 const MArrayReader::MessageInfo& MArrayReader::getInfo( const unsigned short id ) const
 {
 	MessageMap::const_iterator it = ID.find(id);
@@ -82,6 +47,10 @@ MArrayReader::MessageInfoPtrDeque MArrayReader::getMessagesForArray( const int a
 				ret.push_back(&(it.second));
 		});
 
+	std::sort(ret.begin(), ret.end(), [](const MessageInfo* a, const MessageInfo* b)
+	{
+		return (std::get<1>(*a) < std::get<1>(*b));
+	});
 	return ret;
 }
 
@@ -118,6 +87,42 @@ std::string MArrayReader::GetMessageName(const unsigned short id)
 			"." + boost::lexical_cast<std::string>(nRead);
 	}
 	return ret;
+}
+
+
+unsigned short MArrayReader::ID_nameToCode( const std::string& src )
+{
+	unsigned int addr, saddr, num;
+	std::vector<std::string> parts;
+	parts.reserve(3);
+	boost::split(parts, src, boost::is_any_of("."));
+	if (parts.size() != 3)
+		throw std::invalid_argument("Invalid XML data: malformed ID message");
+
+	addr = boost::lexical_cast<unsigned int>(parts[0]);
+	saddr = boost::lexical_cast<unsigned int>(parts[1]);
+	num = boost::lexical_cast<unsigned int>(parts[2]);
+	if ((addr > 31) || (saddr > 31) || (num > 63))
+		throw std::invalid_argument("Invalid XML data: ID message out of range");
+
+	return BuildMessageId(addr, saddr, num);
+}
+
+unsigned short MArrayReader::IDP_nameToCode(const std::string& src)
+{
+	unsigned short msgtype, num;
+	std::vector<std::string> parts;
+	parts.reserve(2);
+	boost::split(parts, src, boost::is_any_of("."));
+	if (parts.size() != 2)
+		throw std::invalid_argument("Invalid XML data: malformed IDP message");
+
+	msgtype = boost::lexical_cast<unsigned short>(parts[0]);
+	num = boost::lexical_cast<unsigned short>(parts[1]);
+	if ((msgtype > 7) || (num > 0xFF))
+		throw std::invalid_argument("Invalid XML data: IDP message out of range");
+
+	return (msgtype << 8) | num;
 }
 
 void MArrayReader::parse_ptree(ptree& data)

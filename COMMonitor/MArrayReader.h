@@ -12,18 +12,29 @@
 class MArrayReader
 {
 public:
-	typedef std::tuple<int /*arrayID*/, int /*msgNum*/, int /*validWords*/> MessageInfo;
+	// arrayID, msgNum, validWords
+	typedef std::tuple<int, int, int> MessageInfo;
 	typedef std::deque<const MessageInfo*> MessageInfoPtrDeque;
 
+	// Загрузка описаний из файлов
 	void load(const std::string& xmlPath);
+	// Загрузка описаний из потока
 	void load(std::istream& stream);
 	bool isLoaded() const;
 
+	// Возвращает описание сообщения по его идентификатору. 
+	// Если идентификатор не найден, кидает std::out_of_range
 	const MessageInfo& getInfo(const unsigned short id) const;
+
+	// Возвращает деку с описаниями всех сообщений, принадлежащих массиву
+	// Результат отсортирован по номеру сообщения в массиве
 	MessageInfoPtrDeque getMessagesForArray(const int arrayId) const;
 
 	static unsigned short BuildMessageId(const unsigned char addr, 
 		const unsigned char saddr, const unsigned char nRead);
+
+	// Формирует название сообщения по его идентификатору.
+	// Распознаёт форматы ИД и ИДП
 	static std::string GetMessageName(const unsigned short id);
 
 private:

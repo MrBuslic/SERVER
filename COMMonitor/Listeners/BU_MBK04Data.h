@@ -3,7 +3,6 @@
 
 #include "BaseListener.h"
 #include "../BU_DataStructs.h"
-#include "../MArrayReader.h"
 
 #include <tuple>
 
@@ -19,7 +18,7 @@ class BU_MBK04Data_Listener : public MonitorListenerInterface,
 {
 public:
 	BU_MBK04Data_Listener(BU_Data::MBK04ArraysHolder* _ptr,
-		MonitorServicesInterface* _pService);
+		MonitorServicesInterface* _pService, MArrayReader* _pReader);
 
 	// инициализация форматов массивов из файла конфигурации
 	void loadConfig(const std::string& path);
@@ -51,7 +50,7 @@ private:
 	// выделяем из первого фрагмента сообщения М1 ТБВ для дальшейшей привязки массивов к нему
 	void extractTimestamp(const QVariantList& fullBlock);
 
-	MArrayReader m_arrayDataHolder;
+	MArrayReader* m_arrayDataHolder;
 	BU_Data::MBK04ArraysHolder* m_mbk04Data;
 	SubAddr LatestTx;
 	// метка времени из последнего зафиксированного массива М1

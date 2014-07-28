@@ -1,15 +1,15 @@
 #include "BU_MBK04Data.h"
-#include <boost/assign.hpp>
 
-#include "ResManager.h"
+#include <boost/assign.hpp>
 
 using namespace BU_Data;
 
 const unsigned short BU_MBK04Data_Listener::M1_TimeStamp_ArrayId = MArrayReader::BuildMessageId(30, 2, 1);
 
 BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr, 
-	MonitorServicesInterface* _pService )
-	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE), MonitorServicesConsumer(_pService), timeAnchor(-1)
+	MonitorServicesInterface* _pService, MArrayReader* _pReader )
+	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE), MonitorServicesConsumer(_pService), 
+	  m_arrayDataHolder(_pReader), timeAnchor(-1)
 { }
 
 void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
@@ -72,7 +72,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 	if (TxData.size() != 32)
 		throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: размер сообщения не равен 32 словам");
 
-	if (!m_arrayDataHolder.isLoaded())
+	if (!m_arrayDataHolder || !m_arrayDataHolder->isLoaded())
 		throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: не загружен файл конфигурации (mca_desc.xml)");
 
 	// 0 слово - идентификатор
@@ -86,7 +86,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 		extractTimestamp(TxData);
 	}
 
-	const MArrayReader::MessageInfo& blockDescr = m_arrayDataHolder.getInfo(rawCurrentBlockID);
+	const MArrayReader::MessageInfo& blockDescr = m_arrayDataHolder->getInfo(rawCurrentBlockID);
 
 	int arrayId = std::get<0>(blockDescr);
 	int msgNum = std::get<1>(blockDescr);
@@ -95,10 +95,6 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 		throw std::logic_error("BU_MBK04Data_Listener: Больше 31 слова в описании идентификатора");
 
 	BU_Data::DataArrayId buArrayId = static_cast<BU_Data::DataArrayId>(arrayId);
-
-	BU_Data::BuDataArray dataPart;
-	std::copy(TxData.begin() + 1, TxData.begin() + validWords + 1,
-		std::back_inserter(dataPart));
 
 	AddDebugLog(QString("BU_MBK04Data_Listener: обработка сообщения с кодом = 0x%1 (%2), это массив %3, "\
 													 "номер сообщения = %4, число СД = %5, для дискрета БВ №%6")\
@@ -118,7 +114,7 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 	if (statePtr == nullptr)
 	{
 		statePtr = snapshotStorage->Add(referenceTime);
-		statePtr->initialize(&m_arrayDataHolder, buArrayId);
+		statePtr->initialize(m_arrayDataHolder, buArrayId);
 
 		if (msgNum == 0) // пришёл первый фрагмент массива в данном дискрете
 		{
@@ -145,31 +141,10 @@ void BU_MBK04Data_Listener::ProcessDataBlock(const QVariantList& TxData)
 
 	AddDebugLog(QString("BU_MBK04Data_Listener: добавление фрагмента в массив %1 в дискрете №%2")\
 		.arg(NameResolver::GetName(buArrayId)).arg(timeAnchor));
-	statePtr->setDataPart(msgNum, dataPart);
+	statePtr->storeMessage(msgNum, TxData);
 
 	//QString logMsg = QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ time = %4")\
 	//	.arg(NameResolver::GetName(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime);
 	//pService->AppendToLog(QVariantList() << logMsg, ClientMessage::msgDebugLogging);
 }
 
-void BU_MBK04Data_Listener::loadConfig( const std::string& path )
-{
-	m_arrayDataHolder.load(path);
-}
-
-void BU_MBK04Data_Listener::loadConfig()
-{
-	auto rl = ResourceLoader();
-
-	const char* pDataRes = static_cast<const char*>\
-		(rl.GetResourcePtr(L"IDR_FRAME_FORMAT", L"FRAME_FORMAT"));
-	if (!pDataRes)
-		throw std::runtime_error("FRAME_FORMAT is missing!");
-
-	int size = rl.GetResourceSize(L"IDR_FRAME_FORMAT", L"FRAME_FORMAT") / sizeof(char);
-
-	std::stringstream dataStream;
-	dataStream.write(pDataRes, size);
-
-	m_arrayDataHolder.load(dataStream);
-}
