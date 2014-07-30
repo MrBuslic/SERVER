@@ -640,17 +640,18 @@ private:
 				QString ind_str = xml.attributes().value("ind").toString();
 				int msg_num = xml.attributes().value("num").toString().toInt();
 				bool is_idp = (xml.attributes().value("type").toString() == "IDP");
+				int fix_num = xml.attributes().hasAttribute("fix_num") ? xml.attributes().value("fix_num").toString().toInt() : -1;
 				int	end_num =  xml.attributes().hasAttribute("end_num") ? xml.attributes().value("end_num").toString().toInt() : 1;
 
 				WORD id = strToId(ind_str, is_idp);
 				id_MArr_map.insert(id, QPair<int, int>(cur_arr_num, msg_num));
 				QVector<WordInf> read_words;
 				readWords(m_array, read_words, msg_num);
-				
+
 				for(int i = msg_num; i <= end_num; ++i)
 				{
-					int msg_pos = 32 * (i - 1);
-					id_MArr_map.insert(++id, QPair<int, int>(cur_arr_num, i));
+					int msg_pos = 32 * (((fix_num != -1) ? fix_num : i) - 1);
+					id_MArr_map.insert(++id, QPair<int, int>(cur_arr_num, (fix_num != -1) ? fix_num : i));
 					for(auto itr(read_words.begin()), end(read_words.end()); itr != end; ++itr)
 						m_array.addWordInf(msg_pos++, *itr);
 				}
