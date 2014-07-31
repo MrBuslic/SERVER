@@ -109,7 +109,7 @@ public:
 	 */
 	static int FormCmdWord(int adr, int sub_adr, int count_words, bool read_flag)
 	{
-		return BTI1553_ValPackCWD(adr, read_flag, sub_adr, count_words);//term t/r subadr word_count
+		return BTI1553_ValPackCWD(adr, static_cast<int>(read_flag), sub_adr, count_words);//term t/r subadr word_count
 	}
 	/**
 	 * \brief Инициализация устройства.

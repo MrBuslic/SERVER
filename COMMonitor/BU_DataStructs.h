@@ -158,6 +158,10 @@ namespace BU_Data
 	public:
 		typedef SnapshotStorage<T, states>* Ptr;
 
+		SnapshotStorage()
+			: buffer(SnapshotBuffer(NUM_STATES))
+		{	}
+
 		typename T::Ptr Get(typename T::tOnboardTime tStamp) const
 		{
 			TimestampToLowerTick(tStamp);
@@ -200,14 +204,14 @@ namespace BU_Data
 	};
 #pragma endregion SnapshotStorage
 	// Хранит набор ОКов с привязкой к БВ
-	//typedef SnapshotStorage<MkoOKSnapshot> MkoOKSStorage;
-	class MkoOKsStorage : public SnapshotStorage<MkoOKSnapshot>
-	{
-	protected:
-		int M4MessageNum;
-	public:
-		explicit MkoOKsStorage(MArrayReader* pReader) {};
-	};
+	typedef SnapshotStorage<MkoOKSnapshot> MkoOKsStorage;
+	//class MkoOKsStorage : public SnapshotStorage<MkoOKSnapshot>
+	//{
+	//protected:
+	//	int M4MessageNum;
+	//public:
+	//	explicit MkoOKsStorage(MArrayReader* pReader) {};
+	//};
 
 	// Обёртка над мапом для хранения в одном месте набора различных массивов 
 	// При обращении к массиву, если он не создавался, заводит и возвращает указатель на него

@@ -7,9 +7,9 @@ OMNIBUSModuleBU::OMNIBUSModuleBU(): monitor(NULL)
 {
 	RenewDevices();
 
-	type_ks = BTI1553_ValPackCWD(1/*adr*/, 0, TYPE_IN, 1);
-	code_ks = BTI1553_ValPackCWD(1/*adr*/, 0, RESP_IN, 1);
-	data_ks = BTI1553_ValPackCWD(1/*adr*/, 0, DATA_IN, 32);
+	type_ks = OMNIBUS_INTERFACE::FormCmdWord(OWN_ADDRESS, TYPE_IN, 1, false);
+	code_ks = OMNIBUS_INTERFACE::FormCmdWord(OWN_ADDRESS, RESP_IN, 1, false);
+	data_ks = OMNIBUS_INTERFACE::FormCmdWord(OWN_ADDRESS, DATA_IN, 32, false);
 }
 
 void OMNIBUSModuleBU::RenewDevices()
@@ -183,7 +183,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	set_awaited_ks(code_ks);
 	if (receive_words != 0)
 	{
-		data_ks = BTI1553_ValPackCWD(1/*adr*/, 0, DATA_IN, receive_words);
+		data_ks = OMNIBUS_INTERFACE::FormCmdWord(OWN_ADDRESS, DATA_IN, receive_words, false);
 		set_awaited_ks(data_ks);
 	}
 

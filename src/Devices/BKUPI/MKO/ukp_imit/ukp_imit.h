@@ -48,6 +48,7 @@ class UKP_Imitator : public QThread
 {
 	Q_OBJECT
 public:
+	static const int UKP_ADDRESS = 27; // адрес абонента на шине МКО
 	/**
 	*	\brief Конструктор класса UKP_Imitator
 	*/

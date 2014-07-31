@@ -572,7 +572,7 @@ bool OMNIBUSModule::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,
 {
 	//16 и 17
 	unsigned short res[8];
-	tmp_cwd = BTI1553_ValPackCWD(adr,0,sub_adr,SDN.size());
+	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, sub_adr, SDN.size(), false);
 	FormCommand(directives["WRITE_AB"].first, adr, sub_adr, SDN.size(), res);
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
 		boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
@@ -582,7 +582,7 @@ bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr
 {
 	//16 и 17
 	unsigned short res[8];
-	tmp_cwd = BTI1553_ValPackCWD(adr,1,sub_adr,SDN[0].toInt());
+	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, sub_adr, SDN[0].toInt(), true);
 	FormCommand(directives["READ_AB"].first, adr, sub_adr, SDN[0].toInt(), res);
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
 		boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, NULL, res);
@@ -593,7 +593,7 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 	//16 и 17
 	unsigned short res[8];
 	std::fill(res, res+8,0);
-	tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
+	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, 31, cmd, true);
 	res[0] = directives["SEND_MKO"].first;
 	res[1] = tmp_cwd;
 	res[2] = ((**this)->auto_bus ? (**this)->mko_addresses[adr] : (**this)->getTargetChannel() ) | ((**this)->reserve_chan << 1);

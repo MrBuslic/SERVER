@@ -274,8 +274,8 @@ int MApplication::KU_F4_impl(int ADR, QString KOMANDA)
 	F4_COMMAND f4_code;
 	(*omni)->f4_flag(KOMANDA, f4_code);
 	int res = LOGIC_ERROR;
-	int read_ks_31 = BTI1553_ValPackCWD(ADR/*adr*/, 1, 31, f4_code);
-	int read_ks_0 = BTI1553_ValPackCWD(ADR/*adr*/, 1, 0, f4_code);
+	int read_ks_31 = OMNIBUS_INTERFACE::FormCmdWord(ADR/*adr*/, 31, f4_code, true);
+	int read_ks_0 = OMNIBUS_INTERFACE::FormCmdWord(ADR/*adr*/, 0, f4_code, true);
 	omni_bu.set_awaited_ks(read_ks_31, omni_bu.getLine(ADR));
 	omni_bu.set_awaited_ks(read_ks_0, omni_bu.getLine(ADR));
 	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
@@ -284,16 +284,17 @@ int MApplication::KU_F4_impl(int ADR, QString KOMANDA)
 
 	int data_res_0 = omni_bu.get_awaited_msg(read_ks_0, tmp_list);
 	int data_res_31 = omni_bu.get_awaited_msg(read_ks_31, tmp_list);
-	if (data_res_0 != 0)
-		(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
-	if (data_res_31 != 0)
-		(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
-	if ((data_res_31 == 0) && (data_res_0 == 0))
-		LOG_AND_RETURN("Ожидаемое чтение не было зафиксировано", LOGIC_ERROR);
-	
 
 	omni_bu.clear_awaited_ks(read_ks_31);
 	omni_bu.clear_awaited_ks(read_ks_0);
+
+	if (data_res_0 != 0)
+		(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
+	else if (data_res_31 != 0)
+		(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
+	else
+		LOG_AND_RETURN("Ожидаемое чтение не было зафиксировано", LOGIC_ERROR);
+
 	return res;
 }
 
@@ -426,7 +427,7 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	
-	int read_ks = BTI1553_ValPackCWD(ADR/*adr*/, 1, PADR, CHISLO_SLOV);
+	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
 	omni_bu.clear_awaited_ks(read_ks);
 	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));
 
@@ -734,7 +735,7 @@ int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	
-	/*int read_ks = BTI1553_ValPackCWD(ADR, 1, PADR, CHISLO_SLOV);
+	/*int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
 	omni_bu.clear_awaited_ks(read_ks);
 
 	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));*/

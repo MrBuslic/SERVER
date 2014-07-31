@@ -13,6 +13,8 @@
 #include <omnibus.h>
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
+#include "Counters.hpp"
+
 #include "BU_DataStructs.h"
 #include "Listeners/OKNPK.h"
 #include "Listeners/MCANPK.h"
@@ -148,6 +150,8 @@ public:
 	bool retrieved_flag;
 
 private:
+	Counter counter;
+
 	std::unique_ptr<MonCyclogramService> pHelper;
 	std::unique_ptr<MonListenerService> pListenerHelper;
 	std::unique_ptr<ListenersCommitter> pCommitter;
@@ -231,7 +235,9 @@ private:
 
 protected:
 	///Переопределение основной функции потока
-	void run();
+	void run() override;
+	void timerEvent(QTimerEvent *event) override;
+	void ReadMKOMessages();
 
 signals:
 	/**

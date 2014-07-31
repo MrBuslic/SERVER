@@ -48,7 +48,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	BaseXChgListener* listener = xchgIt->second;
 	setupXChgListener(listener, false);
 
-	if (completedXChgResults.find(xchId) == completedXChgResults.cend())
+	if (completedXChgResults.find(xchId) != completedXChgResults.cend())
 		throw std::logic_error("Дублирующийся идентификатор обмена");
 
 	activeXChgWatchers.erase(xchId);
@@ -77,8 +77,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	sendToLog(xchgResult, ClientMessage::msgOther);
 
 	listener->disconnect();
-	listener->deleteLater();
-
+	
 	return true;
 }
 

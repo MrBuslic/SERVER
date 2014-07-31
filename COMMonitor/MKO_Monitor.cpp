@@ -1,5 +1,4 @@
 #include "MKO_Monitor.h"
-#include "Counters.hpp"
 #include "Listeners/OKNPK.h"
 #include "../../Vendor/crashlib/Trace.h"
 #include <QTextCodec>
@@ -33,7 +32,8 @@ public:
 Mko_Monitor::Mko_Monitor(QObject* parent) 
 	: QThread(parent), ended(false), retrieved_flag(true), 
 		latestXChgId(0), pRunningCyclogram(nullptr), latestOnboardTick(-1),
-		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0)
+		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0),
+		alive_cycles(0)
 {
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
@@ -57,7 +57,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		// nothing to do; MBK04 will throw exceptions later
 	}
 
-	okStates = new BU_Data::MkoOKsStorage(m_arrayDataHolder);
+	okStates = new BU_Data::MkoOKsStorage();
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener(pListenerHelper.get()));
@@ -97,6 +97,11 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pTpoWatcher->SetActive(true);
 	pNPKDataReciever->SetActive(true);
 	pOKNPKVerifyer->SetActive(true);
+
+	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
+	pCommitter->start();
+
+	startTimer(MSG_POLL_DELAY);
 }
 
 Mko_Monitor::~Mko_Monitor()
@@ -120,63 +125,17 @@ Mko_Monitor::~Mko_Monitor()
 
 	if (m_arrayDataHolder)
 		delete m_arrayDataHolder;
+
+	pCommitter->quit();
+	pCommitter.reset();
 }
 
 void Mko_Monitor::run()
 {
 	alive_cycles = 0;
-	//Trace T("Mko_Monitor::run");
-	//T << "start" << std::endl;
-	Counter counter;
 	counter.start("мс");
-	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
-	pCommitter->start();
-	while(!ended)
-	{
-		try
-		{
-			SEQ_Handler::MSGLIST msgs;
-			read_chan(CHANNEL_1, msgs);
-			read_chan(CHANNEL_2, msgs);
-			
-			// упорядочиваем по реальному времени регистрации
-			msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
-				{
-					return l.raw_time_stamp < r.raw_time_stamp;	
-				});
 
-			for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
-			{
-				pCommitter->push_msg(*i);
-			}
-
-			if (!msgs.empty())
-			{
-				CheckAwaitedKSs(msgs);
-				emit ProcessMessages();
-			}
-
-			if(counter.elapsed() >= KEEP_ALIVE_DELAY)
-			{
-				timer_timeout();
-				counter.clear();
-				counter.start("мс");
-			}
-
-			Sleep(MSG_POLL_DELAY);
-		}
-		catch(const std::exception& err)
-		{
-			sendToLog(QVariantList() << err.what(), ClientMessage::msgWarning);
-		}
-		catch(...)
-		{
-			sendToLog(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!", ClientMessage::msgWarning);
-		}
-	}
-	//T << "stop" << std::endl;
-	//pCommitter->reset();
-	pCommitter.reset();
+	exec();
 }
 
 QString Mko_Monitor::timeStamp()
@@ -338,4 +297,51 @@ void Mko_Monitor::loadArrayConfig(const std::string& path)
 
 	m_arrayDataHolder = new MArrayReader();
 	m_arrayDataHolder->load(path);
+}
+
+void Mko_Monitor::timerEvent(QTimerEvent *event)
+{
+	ReadMKOMessages();
+}
+
+void Mko_Monitor::ReadMKOMessages()
+{
+	try
+	{
+		if(counter.elapsed() >= KEEP_ALIVE_DELAY)
+		{
+			timer_timeout();
+			counter.clear();
+			counter.start("мс");
+		}
+
+		SEQ_Handler::MSGLIST msgs;
+		read_chan(CHANNEL_1, msgs);
+		read_chan(CHANNEL_2, msgs);
+
+		if (msgs.empty())
+			return;
+
+		// упорядочиваем по реальному времени регистрации
+		msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
+		{
+			return l.raw_time_stamp < r.raw_time_stamp;	
+		});
+
+		for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
+		{
+			pCommitter->push_msg(*i);
+		}
+
+		CheckAwaitedKSs(msgs);
+		emit ProcessMessages();
+	}
+	catch(const std::exception& err)
+	{
+		sendToLog(QVariantList() << err.what(), ClientMessage::msgWarning);
+	}
+	catch(...)
+	{
+		sendToLog(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!", ClientMessage::msgWarning);
+	}
 }

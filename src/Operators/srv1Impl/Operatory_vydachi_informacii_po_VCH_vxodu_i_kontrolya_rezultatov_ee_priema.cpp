@@ -399,6 +399,21 @@ int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO
  */
 int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 {
+	class TPOWatchLocker
+	{
+		OMNIBUSModule* pModule;
+	public:
+		TPOWatchLocker(OMNIBUSModule* _pModule) : pModule(_pModule)
+		{
+			pModule->WatchForTPO();
+		}
+
+		~TPOWatchLocker()
+		{
+			pModule->ResetTPOWatch();
+		}
+	};
+
 	int flag = SUCCESS;
 	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
 	if (itr == kiak_commands.end())
@@ -433,7 +448,8 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 										   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
 
 	RAZRESHIT_PRERYV(QVariantList() << 2);
-	getModuleReference<OMNIBUSModule>().WatchForTPO();//todo Посмотреть надо ли RAII
+
+	TPOWatchLocker locker(&(getModuleReference<OMNIBUSModule>()));
 
 	emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
 	if (flag != SUCCESS)
@@ -476,8 +492,6 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 		flag = LOGIC_ERROR;
 	else
 		flag = (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
-
-	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 
 	return flag;
 }

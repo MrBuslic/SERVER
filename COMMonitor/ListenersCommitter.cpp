@@ -26,12 +26,19 @@ void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1
 void ListenersCommitter::ProcessMessages()
 {
 	// прибиваем отработавшие листенеры
-	listeners.erase(
+	auto lastListener = 
 		std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
 			{
 				return pList->IsFinished();
-			}), 
-		listeners.end());
+			});
+
+	// FIXME: hedger: здесь подтекает память! 
+	// часть листенеров надо убивать тут, часть убивается владельцем. Надо унифицировать
+	//std::for_each(lastListener, listeners.end(),  [](const Mko_Monitor::ListenerPtr& pList)
+	//{
+	//	delete pList;
+	//});
+	listeners.erase(lastListener, listeners.end());
 
 	while (!msgs_1.empty())
 	{

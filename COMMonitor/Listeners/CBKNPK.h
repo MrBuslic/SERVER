@@ -28,6 +28,7 @@ public:
 	{
 		return new Wiper(this);
 	}
+	NPKDataReciever() : active(false) {};
 	const unsigned short* get_data(int& size) const;
 	bool IsActive() const { return active; }
 	void SetActive(bool val) { active = val; }
@@ -58,6 +59,8 @@ private:
 class TPOAnswerListener : public MonitorListenerInterface
 {
 public:
+	TPOAnswerListener() : active(false) {};
+
 	void Commit(const OMNI_msg& mko_msg) override;
 	bool IsFinished() const override { return false; }
 

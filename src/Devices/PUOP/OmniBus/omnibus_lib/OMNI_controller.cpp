@@ -69,7 +69,7 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	//T <<  QString("adress %1 subaddress %2 word_count %3 with_answer % 4").arg(address).arg(subaddress).arg(word_count).arg(with_answer).toStdString() << std::endl;
 
 	Msg->ctrlflags = MSGCRT1553_BCRT | BUS;
-	Msg->cwd1      = BTI1553_ValPackCWD(address, with_answer, subaddress, word_count);//term t/r subadr word_count
+	Msg->cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, with_answer);//term subadr word_count t/r
 	last_cwd = Msg->cwd1;
 	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
 	if (errval < 0)

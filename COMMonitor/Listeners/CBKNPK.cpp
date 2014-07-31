@@ -65,7 +65,7 @@ void TPOAnswerListener::Commit(const OMNI_msg& mko_msg)
 	if (!active)
 		return;
 
-	if(mko_msg.addr != 1 || mko_msg.saddr != 4 || mko_msg.words[0].toInt() == 0x3)
+	if(mko_msg.addr != 1 || mko_msg.saddr != 4 || mko_msg.words[0].toInt() == 0x0003)
 		return;
 
 	throw TpoDataException("Прием незапланированных данных на 4м и 5м подадресах.");

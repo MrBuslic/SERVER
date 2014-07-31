@@ -27,12 +27,12 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
 	last_tm = UKP_FRAME::form_array(TM_SIZE);
 	last_state = UKP_FRAME::form_array(STATE_SIZE);
 
-	time_KS = BTI1553_ValPackCWD(27/*adr*/, 0, TIME_SUBADR, TIME_SIZE);
-	nav_KS = BTI1553_ValPackCWD(27/*adr*/, 0, NAV_SUBADR, NAV_SIZE);
-	orient_KS = BTI1553_ValPackCWD(27/*adr*/, 0, ORIENT_SUBADR, ORIENT_SIZE);
-	korrMCA_KS = BTI1553_ValPackCWD(27/*adr*/, 0, KORRMCA_SUBADR, KORRMCA_SIZE);
-	mci_KS = BTI1553_ValPackCWD(27/*adr*/, 0, MCI_SUBADR, MCI_SIZE);
-	upr_KS = BTI1553_ValPackCWD(27/*adr*/, 0, UPR_SUBADR, UPR_SIZE);
+	time_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, TIME_SUBADR, TIME_SIZE, false);
+	nav_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, NAV_SUBADR, NAV_SIZE, false);
+	orient_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, ORIENT_SUBADR, ORIENT_SIZE, false);
+	korrMCA_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, KORRMCA_SUBADR, KORRMCA_SIZE, false);
+	mci_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, MCI_SUBADR, MCI_SIZE, false);
+	upr_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, UPR_SUBADR, UPR_SIZE, false);
 
 	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
 }

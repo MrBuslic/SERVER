@@ -103,6 +103,7 @@ class OMNIBUSModuleBU : public QObject, public Dereferencer<OMNIBUSModuleDeviceB
 	Q_OBJECT
 
 private:
+	static const int OWN_ADDRESS = 1; // адрес МКПА на МКО
 	///Инициализация объекта
 	OMNIBUSModuleBU();
 	///Монитор МКО
