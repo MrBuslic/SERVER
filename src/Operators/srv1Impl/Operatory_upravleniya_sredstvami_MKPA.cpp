@@ -7,6 +7,15 @@ int MApplication::VYDAT_KOMANDU_V_MBK07_impl(QString BLOK, QString KOMANDA, QStr
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::USTANOVIT_USTROJSTVO_KPI_impl(QString USTR)
+{
+	SCHWARZModuleDevice* sch = (*getModuleReference<SCHWARZModule>());
+	sch->set_power(20);
+	sch->set_freq(2800000000);
+	sch->set_chan_on();
+	return SUCCESS;
+}
+
 int MApplication::USTANOVIT_RM_MBK07_VXOD_impl(QString ANTENNA)
 {
 /*	
