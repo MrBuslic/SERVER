@@ -1,5 +1,5 @@
 #include "ab_imit.h"
-AB_Imitator::AB_Imitator(int _addr, CHANNELS _chan) : QThread(), imit_event(CreateEventA(0, false, false, "imit_ab_event")),
+AB_Imitator::AB_Imitator(CHANNELS _chan, int _addr) : QThread(), imit_event(CreateEventA(0, false, false, "imit_ab_event")),
 										  imit_start(CreateEventA(0, false, false, "imit_ab_start")),
 										  on(false),
 										  addr(_addr),

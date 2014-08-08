@@ -19,7 +19,7 @@ public:
 	/**
 	*	\brief Конструктор класса TPO_Imitator
 	*/
-	AB_Imitator(int _addr, CHANNELS _chan);
+	AB_Imitator(CHANNELS _chan, int _addr);
 	///Включение КШ
 	void turn_on();
 	///Отключение КШ

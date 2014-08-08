@@ -86,7 +86,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	try
 	{
 		SRMinit::Instance();
-		addModule<SCHWARZModule>();
+		//addModule<SCHWARZModule>();
 		addModule<FOIModule>();
 		addModule<RS422Module>();
 		addModule<OLSModule>();
@@ -246,7 +246,7 @@ bool MApplication::connect_to_monitor()
 			changeStatusFunc("МКО/МКО-0","МОН");
 			changeStatusFunc("МКО/МКО-1","МОН");
 	
-			toLog("Соединение с монитором МКО успешно установленно");
+			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 			signalObj = &SSignalClass::Instance();
 

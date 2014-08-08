@@ -391,7 +391,8 @@ private:
 		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
 		if (itr == ab_imitators[MKO].end())
 		{
-			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(MKO, CHANNELS(ADR)));
+			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
+			ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 			ab_imitators[MKO].insert(ADR, ab_imitator);
 			return ab_imitator.get();
 		}
