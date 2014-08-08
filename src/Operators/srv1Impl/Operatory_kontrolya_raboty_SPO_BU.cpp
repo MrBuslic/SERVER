@@ -360,7 +360,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	if(!NOM1_ZNACH1.count())
 		throw std::logic_error("Пустой эталон");
 
-	QMap<WORD, WORD> et_map;
+	QMap<int, QVariant> et_map;
 	foreach(QVariant nom_znach, NOM1_ZNACH1)
 	{
 		QVariantList val = nom_znach.toList();
@@ -369,11 +369,10 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 		else
 		{
 			WORD nom = val[0].toUInt() - 1;
-			WORD znach = val[1].toUInt();
 			if(nom < 0)
-				toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(znach).arg(nom));
+				toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(val[1].toULongLong()).arg(nom));
 			else
-				et_map.insert(nom, znach);
+				et_map.insert(nom, val[1]);
 		}
 	}
 	
@@ -478,7 +477,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	}
 	if(!NOM1_ZNACH1.isEmpty())//Если заданы эталоны, сравниваем каждый массив с эталонами
 	{
-		QMap<WORD, WORD> et_map;//Перегоняем эталоны
+		QMap<int, QVariant> et_map;//Перегоняем эталоны
 		foreach(QVariant nom_znach, NOM1_ZNACH1)
 		{
 			QVariantList val = nom_znach.toList();
@@ -487,11 +486,10 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 			else
 			{
 				WORD nom = val[0].toUInt() - 1;
-				WORD znach = val[1].toUInt();
 				if(nom < 0)
-					toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(znach).arg(nom));
+					toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(val[1].toULongLong()).arg(nom));
 				else
-					et_map.insert(nom, znach);
+					et_map.insert(nom, val[1]);
 			}
 		}
 
