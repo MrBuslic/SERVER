@@ -263,6 +263,7 @@ private:
 class MArray
 {
 public:
+	enum ERR_TYPE {SUC = 0, ABSENT_ARRAY, ABSENT_MSG, NOT_EQUAL};
 	MArray(QString _name = "", QString _desc="") : name(_name), desc(_desc)
 	{
 	}
@@ -286,8 +287,9 @@ public:
 	{
 		return desc;
 	}
-	QString compare(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map) const
+	QString compare(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, ERR_TYPE& err_type) const
 	{
+		err_type = SUC;
 		QString ret_str = "";
 		int err_msg_num = 0, msg_num = -1;
 
@@ -302,8 +304,9 @@ public:
 
 			if(!m_map->contains(key))
 			{
-				ret_str += QString(" Ошибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key);
-				break;
+				ret_str += QString("\nОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
+				err_type = ABSENT_MSG;
+				continue;
 			}
 
 
@@ -324,10 +327,12 @@ public:
 						d_word = (m_map->value(key+1) << 16) | word;
 						d_et = (et_map->value(key+1) << 16) | etalon;
 					}
-					
 					comp_str = word_inf.compare<long>(d_word, d_et);
-					err_msg_num = msg_num;
-					ret_str += QString("%1\n\t\tДвойное слово №%2-%3%4; %5").arg(msg_str).arg(key%32+ 1).arg(key%32+ 2).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+					if(!comp_str.isEmpty())
+					{
+						err_msg_num = msg_num;
+						ret_str += QString("%1\n\t\tДвойное слово №%2-%3%4; %5").arg(msg_str).arg(key%32+ 1).arg(key%32+ 2).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+					}
 				}
 				else
 				{
@@ -346,7 +351,9 @@ public:
 				ret_str += QString("%1\n\t\tНет описания слова №%2(действ. знач. - 0x%3, эталон - 0x%4); ").arg(msg_str).arg(key%32+ 1).arg(word, 4, 16, QChar('0')).arg(itr.value(), 4, 16, QChar('0'));
 			}
 		}
-	
+		if((err_type == SUC) && !ret_str.isEmpty())
+			err_type = NOT_EQUAL;
+		
 		return ret_str;
 	}
 private:

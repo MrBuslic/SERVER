@@ -820,6 +820,8 @@ public slots:
 	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
 	int KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
 	int STOP_PRIEM_MKPRM();
+	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
+	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
@@ -938,7 +940,7 @@ public slots:
 	int VK_STIR_VSE_VCH();
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
-	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
 	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
 	int PODKLYUCHIT_MKI();
 	int OTKLYUCHIT_MKI();

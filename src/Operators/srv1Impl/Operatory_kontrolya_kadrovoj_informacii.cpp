@@ -1843,3 +1843,106 @@ int MApplication::STOP_PRIEM_MKPRM_impl()
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	return !mkprm_dev->stopReceiveFrames();
 }
+
+int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
+{
+	int res = SUCCESS;
+	QString cur_mode = "";
+	int frame_count = 0;
+	QList<int> par_rez;
+	QString ret_str = "";
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		frame_count = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		frame_count = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	QString vse = "ВСЕ";
+	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val){return !vse.compare(val.toString(), Qt::CaseInsensitive);});
+	if(itr != M1.end())
+	{
+		M1.clear();
+		for(int i = 1; i < 29; ++i)
+			M1.push_back(QString("М%1").arg(i));
+	}
+	QRegExp rx("^М(\\d{1,2})$");
+	foreach(QVariant val, M1)
+	{
+		QString m_key = val.toString();
+		int tmp_ind = rx.indexIn(m_key);
+		if(tmp_ind == -1)
+		{
+			//throw std::logic_error("Неверное имя массива");
+			toProtocol("Ошибка неверное имя массива: " + m_key);
+			res = ARGUMENT_ERROR;
+			continue;
+		}
+
+		int int_bv = decode_bv(BV);
+		if(cbk_data.isEmpty())
+		{
+			toProtocol("Отсутствуют данные массива ВЧ");
+			res = LOGIC_ERROR;
+			break;
+		}
+		if(!cbk_data.contains(int_bv))
+		{
+			toProtocol("Отсутствуют данные для заданного БВ");
+			res = LOGIC_ERROR;
+			break;
+		}
+		auto bv_cbk_data = cbk_data.value(int_bv);
+
+		int m_ind = rx.cap(1).toInt() - 1;
+		QString compare_res = "";
+		if(!bv_cbk_data || !bv_cbk_data->contains(m_ind))
+		{
+			toProtocol(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1));
+			res = LOGIC_ERROR;
+			continue;
+		}
+		QString m_arr_desc = pfi.getMArrayDesc(m_ind);
+		auto cbk_int_map = bv_cbk_data->value(m_ind);
+		ret_str = QString("Массив М%1(%2)").arg(m_ind + 1).arg(m_arr_desc);
+		int i = 0;
+		ret_str += "\n";
+		for(auto itr(cbk_int_map->begin()), end(cbk_int_map->end()); itr != end; ++itr, ++i)
+		{
+			if(i == 32)
+			{
+				ret_str += "\n";
+				i = 0;
+			}
+			ret_str += QString("0x%1 ").arg(itr.value(), 4, 16, QChar('0'));
+		}
+		toProtocol(ret_str);
+	}
+	return res;
+}
+
+int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
+{
+	int res = SUCCESS;
+	ZNACHENIYA.clear();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	auto bv_list = cbk_data.keys();
+	QStringList bv_str_list;
+	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), [](const int& val)
+	{
+		return QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss");
+	});
+
+	return res;
+}
