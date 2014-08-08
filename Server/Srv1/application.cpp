@@ -70,7 +70,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), vch_mpsh(true)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), vch_mpsh(true), schwarz_found(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -87,6 +87,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	{
 		SRMinit::Instance();
 		addModule<SCHWARZModule>();
+		schwarz_found = SCHWARZModule::found;
 		addModule<FOIModule>();
 		addModule<RS422Module>();
 		addModule<OLSModule>();

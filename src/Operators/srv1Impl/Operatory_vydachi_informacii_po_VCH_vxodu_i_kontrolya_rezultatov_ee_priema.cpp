@@ -45,13 +45,31 @@ int MApplication::CHTENIE_PARAMETROV_KPI_impl(QVariantList& IMYA)
 
 int MApplication::VYDAT_KPRD_impl(QString znach)
 {
-	if (znach == "НОЛЬ")
-		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
-	if (znach == "ОДИН")
-		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
-	if (znach == "ПАУЗА")
-		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
+	if (ustr_kpi == "КПРД")
+	{
+		if (znach == "НОЛЬ")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
+		if (znach == "ОДИН")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
+		if (znach == "ПАУЗА")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
+		if (znach == "ВЫКЛ")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_R);
+	}
+	else
+	{
+		if (znach == "НОЛЬ")
+			getModuleReference<SCHWARZModule>().set_signal(SCHWARZ_0);
+		if (znach == "ОДИН")
+			getModuleReference<SCHWARZModule>().set_signal(SCHWARZ_1);
+		if (znach == "ПАУЗА")
+			getModuleReference<SCHWARZModule>().set_signal(SCHWARZ_P);
+		if (znach == "ВЫКЛ")
+			(*getModuleReference<SCHWARZModule>())->set_chan_off();
+		else
+			(*getModuleReference<SCHWARZModule>())->set_chan_on();
 
+	}
 	return SUCCESS;
 }
 

@@ -1103,6 +1103,8 @@ private:
 	int latest_bv;
 	QDateTime latest_UTC;
 	QString ustr_kpi;
+
+	bool schwarz_found;
 };
 
 // Вывод сообщения в лог + возврат кода

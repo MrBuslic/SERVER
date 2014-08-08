@@ -1,6 +1,8 @@
 #pragma once
 #include "hwmodule.h"
-
+#pragma warning (push, 0)
+#include <QTcpSocket>
+#pragma warning (pop)
 /**
 *	\class NRPZ_Err
 *	\brief Класс описывающий ошибки NRP-Z
@@ -19,6 +21,13 @@ public:
 };
 
 
+enum SCHWARZ_SIG
+{
+	SCHWARZ_P,
+	SCHWARZ_0,
+	SCHWARZ_1
+};
+
 /**
 *	\class NRPZModuleDevice
 *	\brief Класс устройств NRP-Z
@@ -31,6 +40,10 @@ public:
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
 	SCHWARZModuleDevice(ViRsrc _addr);
+	ViStatus rssmf_init2(ViRsrc  resourceName,
+    ViBoolean   idQuery,
+    ViBoolean   resetDevice,
+    ViSession*  instrSession);
 	///Деструктор класса SCHWARZModuleDevice
 	~SCHWARZModuleDevice();
 	/**
@@ -49,17 +62,23 @@ public:
 	*/
 	void set_power(double _power);
 	void set_chan_on();
+	void set_chan_off();
 	void set_freq(double _freq);
+	void config_list(QList<double> _freqs);
+	void start_list();
 	///Инициализация устройства
 	void init();
 	///Деинициализация устройства
 	void deinit();
+	bool selfTest();
 private:
 	///Связь с модулем
 	friend class SCHWARZModule;
-	int power;
+	double power;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
+	///Сокет связи с устройством
+	QTcpSocket rs_socket;
 };
 
 
@@ -73,6 +92,7 @@ private:
 	///Конструктор класса NRPZModule
 	SCHWARZModule();
 	friend struct Loki::CreateUsingNew<SCHWARZModule>;
+	QMap<SCHWARZ_SIG, double> freqs;
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -90,6 +110,13 @@ public:
 	{
 		return "Rohde Schwarz";
 	}
+	static bool found;
+
+	void set_freq(int _code_0, int _code_1, int _code_p);
+	void set_power(double _power);
+	void send_kpi(unsigned char* msg);
+	void set_signal(SCHWARZ_SIG _signal);
+
 };
 SINGLETON_DEF(SCHWARZModule);
 

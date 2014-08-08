@@ -1,4 +1,5 @@
 #include "KPRDModuleDevice.h"
+#include "SCHWARZModule.h"
 
 #pragma warning (push, 0)
 extern "C"
@@ -22,7 +23,9 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	mbk2_ant["МНА1_плюс_У"] = MNA1_PLUS_U;
 	mbk2_ant["МНА2_минус_У"] = MNA2_MINUS_U;
 	mbk2_ant["МНА2_плюс_У"] = MNA2_PLUS_U;
-		
+
+	kpi_device_kprd = true;
+
 	kpi_freq["ОМ"] = VERY_LOW;
 	kpi_freq["М"] = LOW;
 	kpi_freq["Н"] = MID;
@@ -317,9 +320,14 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
 
 	SSignalClass::Instance().toProtocol(tmp_str);
-	form_kpi_channels(msg);
-	set_channels(kpi_group);
-	kpi_group.set_channels(KPI_P);
+	if (kpi_device_kprd)
+	{
+		form_kpi_channels(msg);
+		set_channels(kpi_group);
+		kpi_group.set_channels(KPI_P);
+	}
+	else
+		SSCHWARZModule::Instance().send_kpi(msg);
 }
 
 void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
