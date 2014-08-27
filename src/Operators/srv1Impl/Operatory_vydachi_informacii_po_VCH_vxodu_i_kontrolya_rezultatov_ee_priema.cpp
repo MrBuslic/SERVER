@@ -400,36 +400,36 @@ int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO
 int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 {
 	int flag = SUCCESS;
-	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
-	if (itr == kiak_commands.end())
-	{
-		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
-		return ARGUMENT_ERROR;
-	}
-
-	if (!(itr->second.get<8>()	& 1/*РКН*/))
-	{
-		toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
-		return ARGUMENT_ERROR;
-	}
-
-	if (PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
-	{
-		toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
-		return ARGUMENT_ERROR;
-	}
-
-	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
+	bool in3rdpril = true;
+	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(IMYA.toStdString());
 	if (kpi_itr == kpi_commands.end())
 	{
 		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
 		return ARGUMENT_ERROR;
 	}
+
+	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+	if (itr == kiak_commands.end())
+	{
+		in3rdpril = false;
+	}
+
+	if (kpi_itr->second.get<1>() == 0)
+	{
+		toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
+		return ARGUMENT_ERROR;
+	}
+
+	if (in3rdpril&&PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
+	{
+		toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
+		return ARGUMENT_ERROR;
+	}
 	/*
 	int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
 	*/
-	int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
-										   itr->second.get<2>(), 
+	int _word = MApplication::FormRKNKPI32(kpi_itr->second.get<2>(), 
+										   kpi_itr->second.get<3>(), 
 										   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
 
 	RAZRESHIT_PRERYV(QVariantList() << 2);
@@ -439,7 +439,7 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	if (flag != SUCCESS)
 		return LOGIC_ERROR;
 	
-	bool needs_ai_control = ((itr->second.get<8>() & 2) != 0);
+	bool needs_ai_control = in3rdpril&&((itr->second.get<8>() & 2) != 0);
 	if(needs_ai_control)
 	{
 		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
@@ -448,16 +448,18 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	}
 
 	int rkn_code = RKN1;
-	if (itr->second.get<1>() == 4)
+	if (kpi_itr->second.get<2>() == 4)
 		rkn_code = RKN2;
 
 	getModuleReference<KPRDModule>().vch_rkn(_word, rkn_code);
 
 	if(needs_ai_control)
+	{
 		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
 
-	Sleep(500);
-	flag |= KONTROL_KIAK(QString::number(itr->first));
+		Sleep(500);
+		flag |= KONTROL_KIAK(QString::number(itr->first));
+	}
 
 	Counter counter;
 	counter.start("мс");
