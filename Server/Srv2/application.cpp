@@ -252,15 +252,11 @@ bool MApplication::connect_to_monitor()
 		}
 		if(ask_code != 2)
 		{
-			changeStatusFunc("МКО/МКО-0","МОН");
-			changeStatusFunc("МКО/МКО-1","МОН");
 	
-			toLog("Соединение с монитором МКО успешно установленно");
-			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
-
-
-			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
-			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+			toLog("Сервер 2: Соединение с монитором МКО успешно установленно");
+			commonLib::MonAppl* mon = signalObj->get_Monitor();
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 		}
 		return true;
 

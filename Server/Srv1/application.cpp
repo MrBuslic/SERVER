@@ -74,7 +74,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
-
+	ustr_kpi = "КПРД";
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
@@ -86,7 +86,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	try
 	{
 		SRMinit::Instance();
-
+		//addModule<SCHWARZModule>();
 		addModule<FOIModule>();
 		addModule<RS422Module>();
 		addModule<OLSModule>();
@@ -101,7 +101,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
-		
 
 		init_pp();
 
@@ -247,7 +246,7 @@ bool MApplication::connect_to_monitor()
 			changeStatusFunc("МКО/МКО-0","МОН");
 			changeStatusFunc("МКО/МКО-1","МОН");
 	
-			toLog("Соединение с монитором МКО успешно установленно");
+			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 			signalObj = &SSignalClass::Instance();
 

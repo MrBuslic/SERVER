@@ -75,6 +75,7 @@ enum ERROR_CODES
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 #include "FRAMEModule.h"
+#include "SCHWARZModule.h"
 #include "MKIModule.h"
 
 #include "tpo_imit.h"
@@ -390,7 +391,8 @@ private:
 		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
 		if (itr == ab_imitators[MKO].end())
 		{
-			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(MKO, CHANNELS(ADR)));
+			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
+			ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 			ab_imitators[MKO].insert(ADR, ab_imitator);
 			return ab_imitator.get();
 		}
@@ -523,6 +525,7 @@ public slots:
 	int USTANOVIT_KPRM_LIT(int NOMER, int REZHIM);
 	int SBROS_KOD_DEKOD_RM_MBK07();
 	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH);
+	int USTANOVIT_USTROJSTVO_KPI(QString USTR);
 	int PODKLYUCHIT_KPRD_VXOD(QString ANT);
 	int IMYA_DISKA_KPRD(QString IMYA_DISKA);
 	int SFORMIROVAT_LITERY_KPRD(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1);
@@ -1102,6 +1105,7 @@ private:
 
 	int latest_bv;
 	QDateTime latest_UTC;
+	QString ustr_kpi;
 };
 
 // Вывод сообщения в лог + возврат кода

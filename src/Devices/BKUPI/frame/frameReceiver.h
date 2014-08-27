@@ -196,7 +196,9 @@ public:
 	void setModeParams(QString mode, QList<int> mode_params)
 	{
 		cur_mode = mode;
-		pfi.setModeParams(mode, mode_params);
+		QString err_str = pfi.setModeParams(mode, mode_params);
+		if(!err_str.isEmpty())
+			toProtocol(err_str);
 		bytes_in_str = mode_params[1];
 		psp_size = mode_params.last();
 	}

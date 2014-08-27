@@ -648,7 +648,7 @@ private:
 				QVector<WordInf> read_words;
 				readWords(m_array, read_words, msg_num);
 
-				for(int i = msg_num; i <= end_num; ++i)
+				for(int i = msg_num + 1; i <= end_num; ++i)
 				{
 					int msg_pos = 32 * (((fix_num != -1) ? fix_num : i) - 1);
 					id_MArr_map.insert(++id, QPair<int, int>(cur_arr_num, (fix_num != -1) ? fix_num : i));

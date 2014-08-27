@@ -511,7 +511,6 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 			res = LOGIC_ERROR;
 		}
 		MArray::ERR_TYPE err_t_ufk;
-		MArray::ERR_TYPE err_t_ufk;
 		toProtocol("Сравнение массива УФК c массивом эталонов");
 		compare_res = pfi.compareData(&ufk_map, &et_map, arrID, err_t_ufk);
 

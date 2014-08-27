@@ -154,12 +154,10 @@ QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
 	if(modes.contains(mode))
 	{
 		par_rez = params;
-		setMode(mode);
+		return setMode(mode);
 	}
 	else
-		QString("Ошибка: неизвестный режим %1").arg(mode);
-
-	return "";
+		return QString("Ошибка: неизвестный режим %1").arg(mode);
 }
 	
 QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full)
