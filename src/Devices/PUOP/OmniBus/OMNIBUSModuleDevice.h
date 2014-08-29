@@ -260,7 +260,6 @@ private:
 	int exchange_OS;
 	///КС последней передачи
 	int omniMD_last_cwd;
-
 	///целевой канал
 	CHANNELS target_chan;
 	///канал со связью с ЦБК

@@ -96,9 +96,11 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 	{
 		exchange_flag = true;
 		omniMD_last_cwd = ctrl->get_last_cwd();
+		exchange_OS = ctrl->get_last_swd();
 		throw e;
 	}
 	omniMD_last_cwd = ctrl->get_last_cwd();
+	exchange_OS = ctrl->get_last_swd();
 	return true;
 }
 
@@ -132,13 +134,15 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 				omniMD_last_cwd = ctrl->get_last_cwd();
 		}
 	}
-	catch(const std::exception &)
+	catch(const std::exception &e)
 	{
 		exchange_flag = true;
 		omniMD_last_cwd = ctrl->get_last_cwd();
-		throw;
+		exchange_OS = ctrl->get_last_swd();
+		throw e;
 	}
 	std::copy(words, words + SDN_.at(0).toInt(), std::back_inserter(val));
+	exchange_OS = ctrl->get_last_swd();
 	return true;
 }
 bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_)
@@ -153,10 +157,21 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 	if (SDN_.count())
 		data = SDN_.front().toInt();
 	ctrl->set_bus(reserve_chan);
-	bool res = ctrl->send_command(adr, F4_COMMAND(cmd), &data);
+	try
+	{
+		bool res = ctrl->send_command(adr, F4_COMMAND(cmd), &data);
+	}
+	catch(const std::exception &e)
+	{
+		exchange_flag = true;
+		exchange_OS = ctrl->get_last_swd();
+		omniMD_last_cwd = ctrl->get_last_cwd();
+		throw e;
+	}
 	val.push_back(data);	
 	omniMD_last_cwd = ctrl->get_last_cwd();
-	return res;
+	exchange_OS = ctrl->get_last_swd();
+	return true;
 }
 
 

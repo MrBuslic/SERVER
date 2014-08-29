@@ -174,7 +174,8 @@ private:
 	///Переменная для хранения формата времени
 	BOOL				 timetagIsBCD;
 	///Размер буфера сообщений
-	static const USHORT BUF_SIZE = 0xFF00; //2048;
+	static const USHORT BUF_SIZE = \
+		sizeof(SEQRECORDMORE1553) + sizeof(SEQRECORDMORE1553) * 512; //2048;
 	/// Буфер чтения
 	USHORT seqbuf[BUF_SIZE];
 

@@ -118,8 +118,9 @@ void SEQ_Handler::read_seq()
 
 	/* Empty entire contents of sequential monitor into a buffer. */
 	// FIXME: воспользоваться SeqCommRead?
-	//if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
-	if(!(seqcount = BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core)))
+	ULONG blkcnt;
+	if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
+	//if(!(seqcount = BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core)))
 		return;
 
 	BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);

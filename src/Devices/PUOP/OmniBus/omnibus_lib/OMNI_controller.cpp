@@ -71,6 +71,7 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	Msg->ctrlflags = MSGCRT1553_BCRT | BUS;
 	Msg->cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, with_answer);//term subadr word_count t/r
 	last_cwd = Msg->cwd1;
+	last_swd = 0xFF;
 	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
 	if (errval < 0)
 		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X)") % errval).str().c_str(),errval);
@@ -81,7 +82,7 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 
 	if (Msg->errflags & (MSGERR1553_ANYERR) )
 		throw OMNI_OS_Error((boost::format("Ошибка на линии 0x%X") % Msg->errflags).str().c_str(), 1);
-
+	last_swd = Msg->swd1;
 	return true;
 }
 
@@ -186,6 +187,11 @@ bool OMNI_Controller::query_data(int address, int subaddress, int word_count, un
 int OMNI_Controller::get_last_cwd()
 {
 	return last_cwd;
+}
+
+int OMNI_Controller::get_last_swd()
+{
+	return last_swd;
 }
 
 void OMNI_Controller::set_bus(bool reserve)

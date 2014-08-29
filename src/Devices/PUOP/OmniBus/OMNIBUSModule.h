@@ -147,6 +147,7 @@ private:
 	TPO_COMMAND tpo_commands;
 	///Последнее отправленное командное слово
 	int tmp_cwd;
+	int caught_os;
 	///Директивы ТТПО
 	CBK_DIRECTIVE directives;
 	///Монитор МКО
@@ -362,6 +363,10 @@ public:
 	void ResetOKsWatch();
 	void WatchForTPO();
 	void ResetTPOWatch();
+
+public slots:
+	void KSFound(int KS, int chan, QVariantList data);
+
 
 #ifdef TEST_ENV
 	static bool selfTest_res;
