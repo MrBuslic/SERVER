@@ -103,26 +103,6 @@ void MonAppl::set_awaited_ks( int KS )
 	mko_monitor.awaited_map_mutex.unlock();
 }
 
-int MonAppl::retrieve( int& cwd )
-{
-	mko_monitor.msg_mutex.lock();
-	while(!mko_monitor.getRetrievedFlag())
-	{
-		if(!mko_monitor.retrieve_wait.wait(&mko_monitor.msg_mutex, 3000))
-			break;
-	}
-	mko_monitor.msg_mutex.unlock();
-	//mko_monitor.setRetrievedFlag(true);
-	cwd =  mko_monitor.awaited_cwd;
-	return mko_monitor.awaited_swd;
-}
-
-void MonAppl::set_awaited_msg( int chan )
-{
-	mko_monitor.awaited_chan = chan;
-	mko_monitor.setRetrievedFlag(false);
-}
-
 void MonAppl::set_spobu_timer_active( bool flag )
 {
 	mko_monitor.setOnboardTimeTicking(flag);

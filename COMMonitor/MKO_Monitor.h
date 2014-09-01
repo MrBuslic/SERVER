@@ -44,7 +44,7 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
-	static const int MSG_POLL_DELAY = 5; // in ms
+	static const int MSG_POLL_DELAY = 50; // in ms
 	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
 	//typedef std::list<OMNI_msg> msg_list;
@@ -66,18 +66,6 @@ public:
 	*	\return Строка, содержащая метку времени
 	*/
 	QString timeStamp();
-
-	/**
-	*	\brief Изменение флага успешной регистрации сообщения
-	*	\param flag - требуемое значение флага
-	*/
-	void setRetrievedFlag(bool flag);
-
-	/**
-	*	\brief Получение флага успешной регистрации сообщения
-	*	\return Значение флага успешной регистрации сообщения
-	*/
-	bool getRetrievedFlag();
 
 	/// Компоненты монитора
 	void setupOKsWatcher(bool activeFlag);
@@ -139,15 +127,9 @@ public:
 	void sendTpoDataError(const TpoDataException& err);
 	void sendToLog(const QVariantList& msg_list, 
 		ClientMessage::MsgTypes type);
-	///Мьютекс на модификацию флагов регистрации сообщения
-	QMutex msg_mutex;
 	QList<int> awaited_msgs;
-	int awaited_cwd, awaited_swd, awaited_chan;
-	QWaitCondition retrieve_wait;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
-	///Флаг успешной регистрации сообщения
-	bool retrieved_flag;
 
 private:
 	Counter counter;

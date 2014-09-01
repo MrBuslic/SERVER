@@ -265,6 +265,7 @@ bool MApplication::connect_to_monitor()
 			
 			
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &spo_bu,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &omni,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this,	SLOT(TEST(int, int, QVariantList)),		Qt::DirectConnection);
 			
 			ukp_imitator->setMonitor(mon);

@@ -95,18 +95,6 @@ public slots:
 	double getTBV();
 	QDateTime getUTC();
 
-	/**
-	*	\brief Установка признака ожидания сообщения
-	*	\param chan - номер канала, на котором ожидается сообщение
-	*/
-	void set_awaited_msg(int chan);
-
-	/**
-	*	\brief Получение зарегистрированного сообщения
-	*	\param cwd - возвращаемое по ссылке командное слово сообщения
-	*	\return Ответное слово сообщения
-	*/
-	int retrieve(int& cwd);
 	void set_awaited_ks(int KS);
 	void clear_awaited_ks(int KS);
 	void set_spobu_timer_active(bool flag);

@@ -30,7 +30,7 @@ public:
 };
 
 Mko_Monitor::Mko_Monitor(QObject* parent) 
-	: QThread(parent), ended(false), retrieved_flag(true), 
+	: QThread(parent), ended(false), 
 		latestXChgId(0), pRunningCyclogram(nullptr), latestOnboardTick(-1),
 		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0),
 		alive_cycles(0)
@@ -213,16 +213,6 @@ void Mko_Monitor::remove_client()
 	clients--;
 }
 
-void Mko_Monitor::setRetrievedFlag( bool flag )
-{
-	retrieved_flag = flag;
-}
-
-bool Mko_Monitor::getRetrievedFlag()
-{
-	return retrieved_flag;
-}
-
 // FIXME: переделать на листенера
 void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 {
@@ -234,16 +224,6 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		if (awaited_msgs.contains(it->cwd))
 			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words) << it->swd);
 		awaited_map_mutex.unlock();
-
-		if((!retrieved_flag) && (it->addr != 1))
-		{
-			msg_mutex.lock();
-			awaited_swd = it->swd;
-			awaited_cwd = it->cwd;
-			retrieved_flag = true;
-			retrieve_wait.wakeAll();
-			msg_mutex.unlock();
-		}
 
 		//T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
 

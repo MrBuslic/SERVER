@@ -259,7 +259,7 @@ public slots:
 	 *	\param message - Содержание сообщения
 	 */
 	void toLog(const QString& message, 
-		ClientMessage::MsgTypes msgType)
+		ClientMessage::MsgTypes msgType = ClientMessage::MsgTypes::msgDebugLogging)
 	{
 		emit toLogs(time_stamp()+message, static_cast<int>(msgType));
 	}

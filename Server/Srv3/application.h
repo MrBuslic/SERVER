@@ -15,6 +15,7 @@
 #pragma warning (pop)
 
 
+#include "log_message.hpp"
 enum ERROR_CODES
 {
 	SUCCESS = 0,
@@ -203,9 +204,9 @@ public slots:
 	{
 		emit toProtocols(message);
 	}
-	void toLog(QString message)
+	void toLog(QString message, ClientMessage::MsgTypes message_type = ClientMessage::MsgTypes::msgDebugLogging)
 	{
-		emit toLogs(message);
+		emit toLogs(message, message_type);
 	}
 	int SOSTOYANIE_IBEP(QVariant& IMYA);
 	int INFORMACIYA_IBEP(QVariant& IMYA);
@@ -257,7 +258,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int message_type);
 	void NPKError(int code, QString msg);
 	void emitSendKPI(QString name, QVariantList args);
 	void emitRemoteCall(QString name, QVariantList args, int& res);
