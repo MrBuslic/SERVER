@@ -6,10 +6,69 @@
 #include <unols.h>
 #pragma warning (pop)
 
+#define UNOLS_Rg5KF	    ((ViBusAddress) 0x0210)  /* (R/W)  Регистр адреса DDR_A  КФ*/
+#define UNOLS_Rg6KF	    ((ViBusAddress) 0x0214)  /* (R/W)  Регистр данных DDR_A  КФ*/
+
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::received = false;
 bool OLSModuleDevice::string_end = false;
+int OLSModuleDevice::frame_count = 0;
 QMutex OLSModuleDevice::string_end_mutex;
+
+typedef struct _sRBF_
+{
+	ViPUInt8 buf;
+	ViUInt32 offset;
+	ViUInt32 size;
+} sRBF, *psRBF;
+
+typedef struct _mTST_
+{
+	ViUInt32 interrupt[2];  
+	ViUInt32 numberInp;
+	ViUInt32 numberOut;
+	ViUInt32 nFileInp;			 // количество ожидаемых кадров на прием  
+} TST_data, *mData;
+
+typedef struct {
+	ViUInt16	la;               
+	ViUInt16	mf_la;       
+	ViUInt16	slot;           
+	ViSession	defaultRM;       
+	ViAddr  	callback;
+	ViUInt16	status;						// состояние инструмента
+	ViUInt16	diT[2];						// диапазон периода импульсов для внутреннего генератора
+	ViReal64	T[2];						// период импульсов для внутреннего генератора
+	ViUInt32 	startEvent[2][2];   		// коды синхрособытий 
+	ViUInt32 	startChanEvent[2][2];   	// маски каналов, определяющие коды синхрособытий
+	ViUInt32 	stopEvent[2][2];   			// коды синхрособытий 
+	ViUInt32 	stopChanEvent[2][2];   		// маски каналов, определяющие коды синхрособытий
+	ViUInt32 	stateChans[2][2];			// состояния каналов, формирующих/регистрирующих логические уровни
+	ViUInt32 	chans[2][2];			    // каналы, формирующие/регистрирующие логические уровни  	
+	ViUInt16 	userEvent[2];				// события, по которым разрешено прерывание  
+	ViAddr 		userCallback;			    // адрес обработчика пользователя     
+	ViUInt32	Nsr[0x400];	  				// количество циклов  пакета  
+	ViUInt32	ADR[0x400];					// НА пакетов
+	ViUInt32	Np[0x400];					// количество периодов в пакете 
+	ViUInt16	imm[2];						// признак выполнения программного запуска     
+		
+	ViAddr 		mUserCallback[2];			// адрес обработчика пользователя 
+	ViUInt32	mPacks[2];		            // количество пакетов установленное в модуле на формирование/регистрацию  
+	ViUInt32	mCurPacksKF;		        // номер последнего загруженного ПАКЕТА в DDR(режим формирования);
+	ViUInt32	mCurPacksKR;		        // количество принятых ПАКЕТОВ в DDR (режим регистрации);           
+	ViUInt32	mCurADR;		            // адрес последуюшего загружаемого ПАКЕТА в DDR(режим формирования); 
+	ViUInt16	mTypeDate[2];				// тип формата файлов на формирование/регистрацию 
+	ViInt32     buffEventHandlREG[32];		// Режим ОК отключен
+	ViInt32     buffEventHandlGEN[32];      // Режим ОК отключен
+	ViInt32     addrEventHandlREG; //=0;	// Режим ОК отключен
+	ViInt32     addrEventHandlGEN; //=0;  	// Режим ОК отключен
+
+	ViUInt32	typeInstr;				    // тип ОЛСа - новый-1/старый-0   
+	sRBF rbf[2];
+	TST_data  mTST_Data; 
+	ViInt32   NN;
+}UNOLS_data;
+
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -609,6 +668,14 @@ void OLSModuleDevice::deinit()
 
 OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(_addr), mode(NONE)
 {
+	frame_modes["ШПК"] = UNOLS_mMODE_PRSK;
+	frame_modes["УПК"] = UNOLS_mMODE_PRUK;
+	frame_modes["ФКПЧ"] = UNOLS_mMODE_FRUK;
+
+	frame_periods["ШПК"] = UNOLS_mPERIODS_RS;
+	frame_periods["УПК"] = UNOLS_mPERIODS_RU;
+	frame_periods["ФКПЧ"] = UNOLS_mPERIODS_RF;
+
 	init();
 }
 
@@ -637,5 +704,89 @@ void OLSModule::RenewDevices()
 void OLSModuleDevice::stop_ols(int _device)
 {
 	int stat = unols_stop(handler, _device);
+	throw_error(stat);
+}
+
+void OLSModuleDevice::set_frame_mode(QString _mode)
+{
+	int stat = unols_mSet_modeKF(handler, frame_modes[_mode]);
+	throw_error(stat);
+	frame_type = _mode;
+}
+
+ViStatus OLSModuleDevice::unols_mWrite_dataKF_remastered(ViSession vi, QString file_name)
+{
+	UNOLS_data *Data;
+	ViStatus stat = 0;
+	ViUInt32 ofset=0;
+	boost::shared_array<ViUInt8> data;   
+	ViUInt32 periodPacks;
+	ViUInt32 refPeriods;
+	int block_size = 10000000;
+
+	ViUInt16 value;
+	stat = viGetAttribute(vi, VI_ATTR_USER_DATA, (ViPAttrState) &Data);
+	throw_error(stat);
+
+	refPeriods = frame_periods[frame_type];
+	
+	try
+	{
+		QFile frame_file(file_name);
+		frame_file.open(QIODevice::ReadOnly);
+		if (frame_file.atEnd())
+			throw_error(UNOLS_ERROR_READ_HDL);
+		else
+			data = boost::shared_array<ViUInt8>(new ViUInt8[block_size]);
+		
+		(Data->mCurPacksKF==0)? (ofset=0):(ofset=Data->ADR[0]);
+		stat = viOut32(vi, VI_A24_SPACE, UNOLS_Rg5KF, ofset);
+		throw_error(stat);
+
+		int file_size = 0;
+		while(!frame_file.atEnd())
+		{
+			SSignalClass::Instance().toProtocol("new_part");
+			int bytes_read = frame_file.read((char*)(data.get()), block_size);
+			file_size += bytes_read;
+			SSignalClass::Instance().toProtocol("file read");
+			stat = viMoveOut32 (vi, VI_A24_SPACE, UNOLS_Rg6KF, bytes_read/4,(ViUInt32*)(data.get()));
+			throw_error(stat);
+		}
+
+		SSignalClass::Instance().toProtocol(QString("file_size %1").arg(file_size));
+		periodPacks=(file_size*8)/UNOLS_mCHAN_KF;
+		frame_file.close(); 		
+
+		frame_count++;
+		Data->mCurPacksKF++;
+		stat = unols_mConfig_mode_KF2 (vi, frame_count, frame_count, periodPacks);
+		throw_error(stat);
+		data.reset();	
+	}
+	catch(std::exception &e)
+	{
+		data.reset();
+		throw e;
+	}
+	return	0;
+
+}
+
+void OLSModuleDevice::load_frame(QString _path)
+{
+	/*
+	std::string path = _path.toStdString();
+	ViUInt32 tmp_adr = 0;
+	int stat = unols_mWrite_dataKF(handler, static_cast<ViChar*>(const_cast<char*>(path.c_str())), &tmp_adr);
+	throw_error(stat);
+*/
+	int stat = unols_mWrite_dataKF_remastered(handler, _path);
+	throw_error(stat);
+}
+
+void OLSModuleDevice::start_frames()
+{
+	int stat = unols_mStart(handler, 2);
 	throw_error(stat);
 }
