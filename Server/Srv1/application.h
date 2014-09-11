@@ -1137,6 +1137,8 @@ private:
 	QDateTime latest_UTC;
 	QString ustr_kpi;
 	bool new_bu;
+
+	bool schwarz_found;
 };
 
 // Вывод сообщения в лог + возврат кода

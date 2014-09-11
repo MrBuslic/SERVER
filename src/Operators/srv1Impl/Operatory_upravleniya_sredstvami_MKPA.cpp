@@ -9,10 +9,31 @@ int MApplication::VYDAT_KOMANDU_V_MBK07_impl(QString BLOK, QString KOMANDA, QStr
 
 int MApplication::USTANOVIT_USTROJSTVO_KPI_impl(QString USTR)
 {
+	ustr_kpi = USTR;
 	SCHWARZModuleDevice* sch = (*getModuleReference<SCHWARZModule>());
+	KPRDModuleDevice* kprd_dev = (*getModuleReference<KPRDModule>());
+	if (USTR == "КПРД")
+	{
+		kprd_dev->set_kpi_device_kprd(true);
+		if (schwarz_found)
+			sch->set_chan_off();
+	}
+	else
+	{
+		if (!schwarz_found)
+			LOG_AND_RETURN("ШВАРЦ не найден. Невозможно переключить режим", LOGIC_ERROR);
+		kprd_dev->set_kpi_device_kprd(false);
+		VYDAT_KPRD_impl("ВЫКЛ");
+	}
+	/*
 	sch->set_power(20);
 	sch->set_freq(2800000000);
 	sch->set_chan_on();
+	sch->config_list(QList<double>() << 2.8 << 2.0 << 2.5 << 2.8 << 2.4);
+	sch->start_list();
+	sch->config_list(QList<double>() << 2.8 << 3.0 << 3.5 << 3.2 << 3.5);
+	sch->start_list();
+	*/
 	return SUCCESS;
 }
 
@@ -187,6 +208,8 @@ int MApplication::SBROS_KOD_DEKOD_RM_MBK07_impl()
 int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
 {
 	bool res = false;
+	if (schwarz_found)
+		getModuleReference<SCHWARZModule>().set_power(MOSHH);
 	res = getModuleReference<KPRDModule>().set_kprd_power(MOSHH);
 
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
@@ -286,6 +309,9 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTRO
 	int code_1 = code_p + tmp_list[1].toInt(&suc_flag);
 	if (!suc_flag)
 		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+
+	if (schwarz_found)
+		getModuleReference<SCHWARZModule>().set_freq(code_0, code_1, code_p);
 
 	if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p))
 		return SUCCESS;
