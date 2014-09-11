@@ -3,7 +3,7 @@
 
 int decode_utc(QDateTime _utc);
 
-UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false)
+UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX)
 {
 	state_KK = 0;
 	inf_KK = 0;
@@ -267,15 +267,14 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			if (ab != NULL)
 				omni_handler->removeAbonent(CHANNEL_1, 27, true);
 			ab_on = false;
+			monitor->clear_awaited_ks(time_KS);
+			monitor->clear_awaited_ks(nav_KS);
+			monitor->clear_awaited_ks(orient_KS);
+			monitor->clear_awaited_ks(korrMCA_KS);
+			monitor->clear_awaited_ks(mci_KS);
+			monitor->clear_awaited_ks(upr_KS);
 		}
 		bku_timer.stop();
-
-		monitor->clear_awaited_ks(time_KS);
-		monitor->clear_awaited_ks(nav_KS);
-		monitor->clear_awaited_ks(orient_KS);
-		monitor->clear_awaited_ks(korrMCA_KS);
-		monitor->clear_awaited_ks(mci_KS);
-		monitor->clear_awaited_ks(upr_KS);
 
 	}
 	else

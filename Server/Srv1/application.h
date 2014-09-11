@@ -940,6 +940,7 @@ public slots:
 	int _VK_STIR_ADR(int _ADR, bool _VCH);
 	int _VK_STIR_KMD(QString NOM_KOM, bool _VCH);
 	int _VK_STIR_VSE(bool _VCH);
+	int _UST_BV(QString BV, bool VCH);
 
 	int CHT_PZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
 	int CHT_OZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);

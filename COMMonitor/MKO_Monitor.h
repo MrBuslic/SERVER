@@ -127,7 +127,7 @@ public:
 	void sendTpoDataError(const TpoDataException& err);
 	void sendToLog(const QVariantList& msg_list, 
 		ClientMessage::MsgTypes type);
-	QList<int> awaited_msgs;
+	QSet<int> awaited_msgs;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
 

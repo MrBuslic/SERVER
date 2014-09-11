@@ -84,23 +84,21 @@ void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantLis
 
 void MonAppl::clear_awaited_ks( int KS )
 {
-	mko_monitor.awaited_map_mutex.lock();
+	QMutexLocker lock(&(mko_monitor.awaited_map_mutex));
 	if (KS == 0)
+	{
 		mko_monitor.awaited_msgs.clear();
+	}
 	else
 	{
-		if (mko_monitor.awaited_msgs.contains(KS))
-			mko_monitor.awaited_msgs.removeAll(KS);
+		mko_monitor.awaited_msgs.remove(KS);
 	}
-	mko_monitor.awaited_map_mutex.unlock();
 }
 
 void MonAppl::set_awaited_ks( int KS )
 {
-	mko_monitor.awaited_map_mutex.lock();
-	if (!mko_monitor.awaited_msgs.contains(KS))
-		mko_monitor.awaited_msgs << KS;
-	mko_monitor.awaited_map_mutex.unlock();
+	QMutexLocker lock(&(mko_monitor.awaited_map_mutex));
+	mko_monitor.awaited_msgs << KS;
 }
 
 void MonAppl::set_spobu_timer_active( bool flag )

@@ -168,7 +168,8 @@ int OKController::getM4MessagePartInfo(int msgNum, int wordNum)
 {
 	auto it = m4_words.find(encodeCbkMsgHash(msgNum, wordNum));
 	if (it == m4_words.end())
-		throw std::invalid_argument("Указанный фрагмент сообщения ЦБК не определён!");
+		return 0; // FIXME: hedger: вернуть
+		//throw std::invalid_argument("Указанный фрагмент сообщения ЦБК не определён!");
 	
 	return it->second;
 }

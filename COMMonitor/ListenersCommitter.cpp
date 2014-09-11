@@ -25,62 +25,76 @@ void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1
 
 void ListenersCommitter::ProcessMessages()
 {
-	// прибиваем отработавшие листенеры
-	auto lastListener = 
-		std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
-			{
-				return pList->IsFinished();
-			});
-
-	// FIXME: hedger: здесь подтекает память! 
-	// часть листенеров надо убивать тут, часть убивается владельцем. Надо унифицировать
-	//std::for_each(lastListener, listeners.end(),  [](const Mko_Monitor::ListenerPtr& pList)
-	//{
-	//	delete pList;
-	//});
-	listeners.erase(lastListener, listeners.end());
-
-	while (!msgs_1.empty())
+	try
 	{
-		OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
-		{
-			QMutexLocker lock(&list_mutex);
-			msgs_1.pop_front();
-		}
+		// прибиваем отработавшие листенеры
+		auto lastListener = 
+			std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
+				{
+					return pList->IsFinished();
+				});
 
-		for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
+		// FIXME: hedger: здесь подтекает память! 
+		// часть листенеров надо убивать тут, часть убивается владельцем. Надо унифицировать
+		//std::for_each(lastListener, listeners.end(),  [](const Mko_Monitor::ListenerPtr& pList)
+		//{
+		//	delete pList;
+		//});
+		listeners.erase(lastListener, listeners.end());
+
+		while (!msgs_1.empty())
 		{
-			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-			try
+			OMNI_msg msg_1 = msgs_1.front(); // FIXME: safe?
 			{
-				(*itr)->Commit(msg_1);
+				QMutexLocker lock(&list_mutex);
+				msgs_1.pop_front();
 			}
-			catch (const NPKException& e)
+
+			for(auto itr = listeners.begin(); itr != listeners.end(); ++itr)//todo Проверить не нужна ли защита
 			{
-				mmon->sendNPK(e);
-			}
-			catch (const TpoDataException& e)
-			{
-				mmon->sendTpoDataError(e);
-			}
-			catch (const ListenerError& le)
-			{
-				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
-					.arg(QString::fromLocal8Bit(le.what())), ClientMessage::msgWarning);
-			}
-			catch (const std::exception& other)
-			{
-				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
-					.arg(QString::fromLocal8Bit(other.what())), ClientMessage::msgWarning);
-			}
-			catch (...)
-			{
-				mmon->sendToLog(QVariantList()\
-					<< QString("МОНИТОР МКО: всё очень плохо!"), ClientMessage::msgWarning);
+				static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+				try
+				{
+					(*itr)->Commit(msg_1);
+				}
+				catch (const NPKException& e)
+				{
+					mmon->sendNPK(e);
+				}
+				catch (const TpoDataException& e)
+				{
+					mmon->sendTpoDataError(e);
+				}
+				catch (const ListenerError& le)
+				{
+					mmon->sendToLog(QVariantList()\
+						<< QString("МОНИТОР МКО: исключение от обработчика сообщений: %1")
+						.arg(QString::fromLocal8Bit(le.what())), ClientMessage::msgWarning);
+				}
+				catch (const std::exception& other)
+				{
+					mmon->sendToLog(QVariantList()\
+						<< QString("МОНИТОР МКО: ошибка при обработке сообщений: %1")
+						.arg(QString::fromLocal8Bit(other.what())), ClientMessage::msgWarning);
+				}
+				catch (...)
+				{
+					mmon->sendToLog(QVariantList()\
+						<< QString("МОНИТОР МКО: всё очень плохо!"), ClientMessage::msgWarning);
+				}
 			}
 		}
+	}
+	catch (const std::exception& other)
+	{
+		mmon->sendToLog(QVariantList()\
+			<< QString("МОНИТОР МКО: ошибка вне цикла обработки сообщений: %1")
+			.arg(QString::fromLocal8Bit(other.what())), ClientMessage::msgWarning);
+	}
+	catch (...)
+	{
+		mmon->sendToLog(QVariantList()\
+			<< QString("МОНИТОР МКО: всё очень плохо (2)!"), ClientMessage::msgWarning);
 	}
 }
 

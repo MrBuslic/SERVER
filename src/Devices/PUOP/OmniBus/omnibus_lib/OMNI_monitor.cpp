@@ -62,7 +62,11 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 	HCARD hCard = omni_interface->getCardDescriptor();
 	card_interface = omni_interface;
 	cur_core = card_interface->getCurCore();
-	int errval = BTICard_SeqConfig(SEQCFG_DEFAULT, cur_core);
+	int errval = BTICard_SeqConfig(SEQCFG_DEFAULT 
+#ifdef SEQREAD_DMA
+		| SEQCFG_DMA 
+#endif
+		| SEQCFG_128K, cur_core);
 
 	if (errval < 0)
 		throw OMNI_MON_Error((boost::format("Ошибка настройки последовательных записей %i на ядре %i (%s).") % errval % cur_core % BTICard_ErrDescStr(errval,hCard)).str().c_str(), errval);
@@ -106,10 +110,26 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 		throw OMNI_MON_Error((boost::format("Ошибка синхронизации таймера %i на ядре %i (%s)") % errval % cur_core % BTICard_ErrDescStr(errval, cur_core)).str().c_str(), errval);
 }
 
+ULONG SEQ_Handler::read_avaliable_data()
+{
+#ifdef SEQREAD_DMA
+	return BTICard_SeqDMARd(seqbuf, BUF_SIZE, cur_core);
+#elif defined(SEQREAD_COMM)
+	return BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core);
+#else
+	ULONG blkcnt;
+	return BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)
+#endif
+}
+
+void SEQ_Handler::seqqueue_watchdog()
+{
+
+}
+
 void SEQ_Handler::read_seq()
 {
 	//Trace T("SEQ_Handler::read_seq");
-	ULONG  seqcount = 0;
 
 	LPSEQRECORD1553 pRec1553 = NULL;
 	LPSEQRECORDMORE1553 pRecMore = NULL;
@@ -118,32 +138,55 @@ void SEQ_Handler::read_seq()
 
 	/* Empty entire contents of sequential monitor into a buffer. */
 	// FIXME: воспользоваться SeqCommRead?
-	ULONG blkcnt;
-	if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
+	//if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
 	//if(!(seqcount = BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core)))
-		return;
-
-	BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
-
-	//T << QString("seqcount %1").arg(seqcount).toStdString() << std::endl;
-
-	while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
+	bool check_queue = true;
+	while (ULONG seqcount = read_avaliable_data())
 	{
-		/* Get extended data for this record. */
-		BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+		check_queue = false;
+		BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
 
-		if (!timetagIsBCD)
+		//T << QString("seqcount %1").arg(seqcount).toStdString() << std::endl;
+
+		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
 		{
-			//Convert binary timetag to BCD
-			BTICard_IRIGTimeBinToBCD(&(pRecMore->timestamph),
-									 &(pRec1553->timestamp),
-									 pRecMore->timestamph,
-									 pRec1553->timestamp);
+			/* Get extended data for this record. */
+			BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+
+			if (!timetagIsBCD)
+			{
+				//Convert binary timetag to BCD
+				BTICard_IRIGTimeBinToBCD(&(pRecMore->timestamph),
+										 &(pRec1553->timestamp),
+										 pRecMore->timestamph,
+										 pRec1553->timestamp);
+			}
+
+			OMNI_msg tmp_msg(pRec1553, pRecMore);
+
+			msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
 		}
+	}
 
-		OMNI_msg tmp_msg(pRec1553, pRecMore);
-
-		msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
+	if (check_queue)
+	{
+		BOOL status = BTICard_SeqStatus(cur_core);
+		switch (status)
+		{
+		case STAT_EMPTY: // всё ок
+			break;
+		case STAT_PARTIAL: // всё ок
+			break;
+		case STAT_FULL: // надо перезапустить 
+			BTICard_SeqStart(cur_core);
+			throw OMNI_MON_Error("У монитора переполнился буфер сообщений!", 0);
+			break;
+		case STAT_OFF: // не должно быть такого
+			throw OMNI_MON_Error("У монитора выключен буфер сообщений!", 0);
+			break;
+		default:
+			throw OMNI_MON_Error("Недопустимое состояние буфера монитора!!", 0);
+		}
 	}
 }
 

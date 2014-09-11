@@ -220,22 +220,28 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 
 	for (SEQ_Handler::MSGLIST::const_iterator it=msgs.begin(); it!=msgs.end(); ++it)
 	{
-		awaited_map_mutex.lock();
-		if (awaited_msgs.contains(it->cwd))
+		bool _flag = false;
+		{
+			QMutexLocker lock(&awaited_map_mutex);
+			if (!awaited_msgs.isEmpty())
+				_flag = awaited_msgs.contains(it->cwd);
+		}
+		if (_flag)
+		{
 			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words) << it->swd);
-		awaited_map_mutex.unlock();
+		}
 
 		//T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
 
-		T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
-			.arg(it->receive ? "true" : "false")
-			.arg(it->msg.c_str())
-			.arg(it->addr)
-			.arg(it->saddr)
-			.arg(it->words.count())
-			.arg(it->time_stamp.c_str())
-			.toStdString() 
-			<< std::endl;
+		//T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
+		//	.arg(it->receive ? "true" : "false")
+		//	.arg(it->msg.c_str())
+		//	.arg(it->addr)
+		//	.arg(it->saddr)
+		//	.arg(it->words.count())
+		//	.arg(it->time_stamp.c_str())
+		//	.toStdString() 
+		//	<< std::endl;
 	}
 }
 

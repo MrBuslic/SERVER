@@ -89,6 +89,8 @@ namespace BU_Data
 	BuDataArray MkoOKSnapshot::rebuildM4(int nMessages, bool panicOnMissingValues) const
 	{
 		BuDataArray ret;
+		return ret;
+
 		ret.reserve(nMessages * 32);
 
 		for (int i = 1; i <= nMessages; ++i)
