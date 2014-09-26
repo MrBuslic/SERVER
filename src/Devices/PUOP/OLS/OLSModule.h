@@ -22,7 +22,8 @@ enum MODES
 	KPRD,
 	KPRM,
 	GSCH,
-	FRAME
+	FRAME,
+	MPSHR
 };
 
 /**
@@ -170,10 +171,13 @@ public:
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
 	OLSModuleDevice(ViRsrc _addr);
+
 	///Деструктор класса OLSModuleDevice
 	~OLSModuleDevice();
+
 	///Инициализация устройства
 	void init();
+
 	///Деинициализация устройства
 	void deinit();
 	/**
@@ -210,6 +214,12 @@ public:
 	*	\param _freq - частота выдачи данных через ОЛС
 	*/
 	void kprm_init(float _freq);
+
+	/**
+	*	\brief Инициализация ОЛС для устройств 14H736/14H737
+	*/
+	void mpshr_init();
+
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
