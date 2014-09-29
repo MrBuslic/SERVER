@@ -25,6 +25,63 @@ enum ERROR_CODES
 	DRIVER_ERROR,
 };
 
+class IbepStateThread : public QThread
+{
+	Q_OBJECT
+public:
+	IbepStateThread(QObject* parent = 0) : QThread(parent), npk_mosch_armed(false), npk_izol_armed(false)
+	{
+
+	}
+	void stopSend()
+	{
+		working = false;
+	}
+	IBEPINFO getIbepInfo()
+	{
+		return last_ibep_info;
+	}
+	void SetNPKMoschArmed(bool flag)
+	{
+		npk_mosch_armed = flag;
+	}
+	void SetNPKIzolhArmed(bool flag)
+	{
+		npk_izol_armed = flag;
+	}
+	bool GetNPKMoschArmed()
+	{
+		return npk_mosch_armed;
+	}
+	bool GetNPKIzolhArmed()
+	{
+		return npk_izol_armed;
+	}
+	void SetMaxPower(double mp)		
+	{
+		max_power = mp;
+	}
+	void SetMinresistance(double mr)		
+	{
+		min_resistance = mr;
+	}
+protected:
+	void run();
+private:
+	bool npk_izol_armed;
+	bool npk_mosch_armed;
+	double max_power;
+	double min_resistance;
+	IBEPINFO last_ibep_info;
+	bool working;
+	void sendIbepState();
+signals:
+	void toProtocol(QString str);
+	void changeIbepStatus(double U, double I, double P, int Rmin, int Rmax);
+	void izolError();
+	void overPowerError();
+};
+
 class MApplication : public QObject, public QAxBindable
 {
     Q_OBJECT
@@ -83,6 +140,7 @@ public:
 		last_res = res;
 	}
 	int cur_rezh;
+	static DWORD sendIbepErrMSg(PMSG_PUOP kpi, void* par);
 private:
 	enum data_type{KVIT_KPI = 0, KVIT_SCHZK, SCHBK};
 	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
@@ -98,21 +156,22 @@ private:
 	int ibep_rplus;
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
-	QThread mca_thread;
+	IbepStateThread ibep_thread;
 	QString mca_dll_path;
 	QString settings_fname;
-	QTimer ibep_timer;
+	//QTimer ibep_timer;
 	int NPK;
-	double max_power;
+	/*double max_power;
 	double min_resistance;
 	bool npk_mosch_armed;
-	bool npk_izol_armed;
+	bool npk_izol_armed;*/
 	QVariantList last_receive_frame_data;
 	void makeSignals(const IBEPINFO& info, bool show_msg);
 	void connectFunctions();
-	bool checkFrameData();
+	bool checkFrameData(int type);
+	QString errorMCALIBStr;
 public slots:
-	void sendIbepState(bool show_msg = false);
+	void sendIbepState(double U, double I, double P, int Rmin, int Rmax);
 	void kpiRes(int res);
 	void SetNPKError(int code, QString err)
 	{
@@ -171,7 +230,7 @@ public slots:
 	int OTKLYUCHIT_MPSH();
 	int PODKLYUCHIT_MPR(int KR, int MKO, int FK);
 	int OTKLYUCHIT_MPR();
-	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI);
+	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
 	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
 	int REZHIM_PRIEMA_MCA(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
@@ -202,7 +261,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void emitSendKPI(QString name, QVariantList args);
 	void emitRemoteCall(QString name, QVariantList args, int& res);
-
+	void ibepErrMsg(QString err_msg);
 
 	void needFrameData();
 };

@@ -38,8 +38,10 @@ public:
 	bool readXML()
 	{
 		ResourceLoader res_loader;
-		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		QString res_data_str = static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_MCHI", L"MCHI"));
+		///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+		QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+		
+		QString res_data_str = codec->fromUnicode(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_MCHI", L"MCHI")));
 		if (res_data_str.isEmpty())
 			return false;
 
@@ -101,17 +103,49 @@ public:
 	{
 		QString err_str = "";
 		T real_val = val.value<T>() * T(mpi.dem);
-		T et_val =  et.value<T>();
-		T dim = err.value<T>();
-		if(!(real_val > (et_val - dim)) && (real_val < (et_val + dim)))
+		T et_val =  et.value<T>() * T(mpi.dem);
+		T tmp_err = err.value<T>();
+		if((real_val < (et_val - tmp_err)) || (real_val > (et_val + tmp_err)))
 		{
-			QString str_val = (mpi.def_vals.contains(real_val)) ? QString("%1(%2)").arg(real_val).arg(mpi.def_vals[real_val]) 
-																: QString("%1%2").arg(real_val).arg(QString::fromStdString(mpi.abbr));
-			
-			QString et_str_val = (dim) ? QString("допустимые пределы(от %1 до %2)").arg(et_val - dim).arg(et_val + dim)
-									   : "допустимый предел " + (mpi.def_vals.contains(et_val) ? QString("%1(%2)").arg(et_val).arg(mpi.def_vals[et_val]) : QString::number(et_val));
-			
-			err_str += QString("Выход параметра %1(%2) действ. знач. %3 за %4").arg(QString().fromStdString(mpi.name)).arg(QString().fromStdString(mpi.desc)).arg(str_val).arg(et_str_val);
+			QString str_val = "", et_str_val = "";
+			if(!mpi.def_vals.isEmpty())
+			{
+				et_str_val = QString("%1(%2)").arg(et_val).arg(mpi.def_vals.contains(WORD(et_val)) ? mpi.def_vals[WORD(et_val)] : "Неизвестное значение");
+				if(!mpi.def_vals.contains(WORD(real_val)))
+				{
+					str_val = QString("%1(%2)").arg(real_val).arg("Неизвестное значение");
+					et_str_val = "\nДопустимые значения:";
+					for(auto itr(mpi.def_vals.begin()), end(mpi.def_vals.end()); itr != end; ++itr)
+						et_str_val += QString("\n%1(%2)").arg(itr.key()).arg(itr.value());
+				}
+				else
+					str_val = QString("%1(%2)").arg(real_val).arg(mpi.def_vals[WORD(real_val)]);
+
+				err_str = QString("\nНесовпадение параметра %1(%2) действ. знач. %3 с эталоном %4").arg(QString().fromStdString(mpi.name)).arg(QString().fromStdString(mpi.desc)).arg(str_val).arg(et_str_val);
+			}
+			else
+			{
+				str_val = QString("%1%2").arg(real_val).arg(QString::fromStdString(mpi.abbr));
+				if(tmp_err)
+				{
+					err_str = QString("\nВыход параметра %1(%2) действ. знач. %3 за пределы при текущем эталоне(от %4 до %5)")
+						.arg(QString().fromStdString(mpi.name))
+						.arg(QString().fromStdString(mpi.desc))
+						.arg(str_val)
+						.arg(et_val - tmp_err)
+						.arg(et_val + tmp_err);
+				}
+				else
+				{
+
+					err_str = QString("\nНесовпадение параметра %1(%2) действ. знач. %3 эталон %4")
+						.arg(QString().fromStdString(mpi.name))
+						.arg(QString().fromStdString(mpi.desc))
+						.arg(str_val)
+						.arg(et_val);
+					
+				}
+			}
 		}
 		return err_str;
 	}

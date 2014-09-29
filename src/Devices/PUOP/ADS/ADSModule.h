@@ -49,6 +49,7 @@ public:
 	void RenewDevices();
 	///Установка связи между именем устройства и его номером
 	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
+	bool check_data_detail(INT_INT_VECT chans, int _ads_num);
 	///Переключение на устройство с соответствующим номером
 	boost::shared_ptr<ADSModuleDevice> switch_to_device(int num);
 	///Установка логических уровней

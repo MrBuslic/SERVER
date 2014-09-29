@@ -28,12 +28,14 @@ namespace BUCycle
 		ret.wordNum = node.get<int>(L"<xmlattr>.wordNum");
 		
 		std::wstring swdStr = node.get<std::wstring>(L"<xmlattr>.replyWord");
-		if (!swdStr.compare(L"VALID"))
-			ret.swd = BaseXChgListener::SWD_NOERROR;
+		if (!swdStr.compare(L"NOFLAGS"))
+			ret.swd = BaseXChgListener::SWD_NOFLAGS;
 		else if (!swdStr.compare(L"NOREPLY"))
 			ret.swd = BaseXChgListener::SWD_NOREPLY;
-		else if (!swdStr.compare(L"ANY"))
-			ret.swd = BaseXChgListener::SWD_ANY;
+		else if (!swdStr.compare(L"IGNOREFLAGS"))
+			ret.swd = BaseXChgListener::SWD_IGNOREFLAGS;
+		else if (!swdStr.compare(L"IGNORE"))
+			ret.swd = BaseXChgListener::SWD_IGNORE;
 		else 
 			ret.swd = node.get<int>(L"<xmlattr>.replyWord");
 

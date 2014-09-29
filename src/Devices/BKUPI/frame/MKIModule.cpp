@@ -34,11 +34,12 @@ MKIModuleDevice::MKIModuleDevice(ViRsrc _addr): HWDevice()
 
 void MKIModuleDevice::startMKIListen()
 {
-	ftr.startListen();
+	//ftr.startListen();
+	ftr.start();
 }
 void MKIModuleDevice::startMKIReceiveFrames(const int& N, const QString& dirName)
 {
-	ftr.setFramesDir(dirName);
+	//ftr.setFramesDir(dirName);
 	ftr.setReceiveFramesFlag(true);
 	ftr.setMaxReceiveFrames(N);
 }
@@ -95,7 +96,7 @@ QVariantList MKIModuleDevice::getFrameData()
 {
 	QVariantList res;
 
-	QTime time;
+	/*QTime time;
 	time.start();
 
 	const int wait_time = 10000;
@@ -108,13 +109,19 @@ QVariantList MKIModuleDevice::getFrameData()
 			break;
 		}
 	}
-	ResetEvent(ftr.KvitFrameDataEvent);
+	ResetEvent(ftr.KvitFrameDataEvent);*/
+	mutex.lock();
+	ftr.condition.wait(&mutex, 10000);
+	mutex.unlock();
+	//WaitForSingleObject(ftr.KvitFrameDataEvent, INFINITE);
+	//ResetEvent(ftr.KvitFrameDataEvent);
 
 	FrameInf fi = ftr.getLastFrameInfForSync();
 	
 	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
 	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
 	res.push_back(/*QVariantList() <<*/ qlonglong(fi.getSCHBK())/* << fi.getSCHBKLen()*/);
+	res.push_back(fi.getSCHBKLen());
 	int i = -1;
 	/*QString hh = 0;
 	foreach(QVariant val, res)

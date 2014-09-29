@@ -150,7 +150,7 @@ private:
 	///Директивы ТТПО
 	CBK_DIRECTIVE directives;
 	///Монитор МКО
-	commonLib::MonAppl monitor;
+	commonLib::MonAppl* monitor;
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	bool under_control;
@@ -234,7 +234,12 @@ public:
 	 */
 	commonLib::MonAppl* get_Monitor() const
 	{
-		return const_cast<commonLib::MonAppl*>(&monitor);
+		return const_cast<commonLib::MonAppl*>(monitor);
+	}
+	bool setMonitor(commonLib::MonAppl* _monitor)
+	{
+		monitor = _monitor;
+		return !monitor->isNull();
 	}
 	/**
 	 * Обновить информацию менеджера VISA об устройстве.

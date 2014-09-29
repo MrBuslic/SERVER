@@ -11,8 +11,9 @@ inline static unsigned short getGoodOs(const int addr)
 }
 
 BaseXChgListener::BaseXChgListener( int xchgid, bool _singleShot )
-	: id(xchgid), currentState(XS_None), swd(SWD_NOERROR),
-	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot)
+	: id(xchgid), currentState(XS_None), swd(SWD_NOFLAGS),
+	obeyOnboardTimeBoundaries(true), finished(false), singleShot(_singleShot),
+	MonitorServicesConsumer(nullptr)
 {	}
 
 void BaseXChgListener::setupAwaitedSWD( const int _swd )
@@ -24,12 +25,14 @@ bool BaseXChgListener::checkSwdMatch(const OMNI_msg& mko_msg)
 {
 	switch(swd)
 	{
-	case SWD_NOERROR:
+	case SWD_NOFLAGS:
 		return (mko_msg.swd == getGoodOs(addr));
 	case SWD_NOREPLY:
 		return (mko_msg.noReply == 1);
-	case SWD_ANY:
+	case SWD_IGNORE:
 		return true;
+	case SWD_IGNOREFLAGS:
+		return ((mko_msg.swd & 0xF800) == getGoodOs(addr));
 	default:
 		return (static_cast<unsigned short>(swd & 0xFFFF) == mko_msg.swd);
 	}
@@ -58,11 +61,10 @@ void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
 
 	if (obeyOnboardTimeBoundaries)
 	{
-		double currentTime = 0.0;
-		emit getTime(&currentTime);
+		double currentTime = pService->GetTime();
 
-		if (currentTime < 0) // БВ ещё не пошло
-			return;
+		/*if (currentTime < 1.0) // БВ ещё не пошло
+			return;*/
 
 		// если время ещё не настало, пропускаем анализ сообщения
 		if (currentTime < timeStart)

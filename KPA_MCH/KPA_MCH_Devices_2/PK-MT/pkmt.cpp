@@ -369,7 +369,7 @@ void Pkmt::processTextMessage(QDataStream &socket_stream)
 
 	last_text_message_ = this->read(message_size);
 	frequency_check_result_.clear();
-
+	/*
 	if(last_text_message_[0] != '0')
 	{
 		message_list_.append("Ошибка при проверке частотной линейки");
@@ -378,7 +378,7 @@ void Pkmt::processTextMessage(QDataStream &socket_stream)
 		return;
 	}
 
-	last_text_message_.remove(0, 1);
+	last_text_message_.remove(0, 1);*/
 	foreach(QString buf, last_text_message_.split(";", QString::SkipEmptyParts))
 		frequency_check_result_.append(buf.toUInt());
 

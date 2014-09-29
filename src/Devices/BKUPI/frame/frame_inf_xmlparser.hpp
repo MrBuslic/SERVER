@@ -27,8 +27,9 @@ public:
 	QString getValDesc(T value) const
 	{
 		const BYTE size = sizeof(T) * 8;
-		value = value <<  (size - end_bit - 1);
-		value = value >> ((start_bit == end_bit) ? size - 1 : size - end_bit + start_bit);
+		BYTE left_shift =  (size - end_bit - 1);
+		value = (value <<  left_shift);
+		value = (value >> (start_bit + left_shift));
 
 		QMap<QString, int> time_map;
 		time_map.insert("с", 1);
@@ -97,7 +98,7 @@ public:
 		return bits_map;
 	}
 	template <typename T>
-	QString compare(T& left, T& right) const
+	QString compare(const T& left, const T& right) const
 	{
 		if((left == right))
 			return "";
@@ -137,9 +138,9 @@ public:
 		if(!ret_str.isEmpty())
 		{
 			if(flags & DOUBLE_WORD)
-				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(left, 8, 16, QChar('0')).arg(right, 8, 16, QChar('0')) + ret_str;
+				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(DWORD(left), 8, 16, QChar('0')).arg(DWORD(right), 8, 16, QChar('0')) + ret_str;
 			else
-				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(left, 4, 16, QChar('0')).arg(right, 4, 16, QChar('0')) + ret_str;
+				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(WORD(left), 4, 16, QChar('0')).arg(WORD(right), 4, 16, QChar('0')) + ret_str;
 		}
 		return ret_str;
 	}
@@ -262,6 +263,7 @@ private:
 class MArray
 {
 public:
+	enum ERR_TYPE {SUC = 0, ABSENT_ARRAY, ABSENT_MSG, NOT_EQUAL};
 	MArray(QString _name = "", QString _desc="") : name(_name), desc(_desc)
 	{
 	}
@@ -285,8 +287,9 @@ public:
 	{
 		return desc;
 	}
-	QString compare(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map) const
+	QString compare(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, ERR_TYPE& err_type) const
 	{
+		err_type = SUC;
 		QString ret_str = "";
 		int err_msg_num = 0, msg_num = -1;
 
@@ -301,8 +304,9 @@ public:
 
 			if(!m_map->contains(key))
 			{
-				ret_str += QString(" Ошибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key);
-				break;
+				ret_str += QString("\nОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
+				err_type = ABSENT_MSG;
+				continue;
 			}
 
 
@@ -323,10 +327,12 @@ public:
 						d_word = (m_map->value(key+1) << 16) | word;
 						d_et = (et_map->value(key+1) << 16) | etalon;
 					}
-					
 					comp_str = word_inf.compare<long>(d_word, d_et);
-					err_msg_num = msg_num;
-					ret_str += QString("%1\n\t\tДвойное слово №%2-%3%4; %5").arg(msg_str).arg(key%32+ 1).arg(key%32+ 2).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+					if(!comp_str.isEmpty())
+					{
+						err_msg_num = msg_num;
+						ret_str += QString("%1\n\t\tДвойное слово №%2-%3%4; %5").arg(msg_str).arg(key%32+ 1).arg(key%32+ 2).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+					}
 				}
 				else
 				{
@@ -345,7 +351,9 @@ public:
 				ret_str += QString("%1\n\t\tНет описания слова №%2(действ. знач. - 0x%3, эталон - 0x%4); ").arg(msg_str).arg(key%32+ 1).arg(word, 4, 16, QChar('0')).arg(itr.value(), 4, 16, QChar('0'));
 			}
 		}
-	
+		if((err_type == SUC) && !ret_str.isEmpty())
+			err_type = NOT_EQUAL;
+		
 		return ret_str;
 	}
 private:
@@ -369,8 +377,8 @@ public:
 		cur_frames_mode = mode;
 
 		ResourceLoader res_loader;
-		QTextCodec::setCodecForLocale(QTextCodec::codecForName("cp1251"));
-		QString res_data_str = QString().fromAscii(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS")));
+		//QTextCodec::setCodecForLocale(QTextCodec::codecForName("cp1251"));
+		QString res_data_str = QString(/*).fromAscii(*/static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_M_ARRAYS", L"M_ARRAYS")));
 		if (res_data_str.isEmpty())
 			err_str = "Ошибка чтения данных файла с описаниями массивов(mca_desc.xml) - нет данных";
 		else

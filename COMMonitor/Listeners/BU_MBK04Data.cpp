@@ -1,4 +1,4 @@
-﻿#include "BU_MBK04Data.h"
+#include "BU_MBK04Data.h"
 #include <boost/assign.hpp>
 
 using namespace BU_Data;
@@ -78,18 +78,18 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 
 	assert(dataPart.size() == validWords);
 
-	double currentTime = 0.0;
-	emit getTime(&currentTime);
+	double currentTime = pService->GetTime();
 
-	if (currentTime < 1.0) // БВ ещё не пошло
-		throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
+	//if (currentTime < 1.0) // БВ ещё не пошло
+	//	throw std::exception("BU_MBK04Data_Listener: ошибка получения метки времени");
 
 	auto snapshotStorage = (*m_mbk04Data)[buArrayId];
 
 	MBK04MArraySnapshot::Ptr statePtr;
+	QString msg;
+
 	if (msgNum == 0) // мы поймали начало нового блока, заводим под него место
 	{
-
 		statePtr = snapshotStorage->Add(currentTime);
 		statePtr->initialize(&m_arrayDataHolder, buArrayId);
 	}
@@ -100,14 +100,20 @@ void BU_MBK04Data_Listener::ProcessDataBlock()
 		throw std::exception("BU_MBK04Data_Listener: Начало блока потеряно");
 
 	statePtr->setDataPart(msgNum, dataPart);
+
+	QString logMsg = QString("BU_MBK04Data_Listener: array = %1, msgNum = %2 (%3 words) @ time = %4")\
+		.arg(NameResolver::GetName(buArrayId)).arg(msgNum).arg(dataPart.length()).arg(currentTime);
+
+	pService->AppendToLog(QVariantList() << logMsg);
+	//throw ListenerMessage(.toLocal8Bit());
 }
 
-BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr )
-	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE)
+BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr, 
+	MonitorServicesInterface* _pService )
+	: m_mbk04Data(_ptr), LatestTx(ADDR_NONE), MonitorServicesConsumer(_pService)
 { }
 
 void BU_MBK04Data_Listener::loadConfig( const std::string& path )
 {
 	m_arrayDataHolder.load(path);
-
 }

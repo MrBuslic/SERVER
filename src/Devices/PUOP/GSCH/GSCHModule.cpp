@@ -49,7 +49,7 @@ void GSCHModuleDevice::format_message(const char* msg, int err_code)
 	throw GSCH_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
 
-bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_ctrl)
+bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_ctrl, bool kprd_rezh)
 {
 	ols()->stop_ols(GENERATOR);
 	ols()->gsch_init();
@@ -111,7 +111,7 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	}
 	if(full_ctrl)
 	{
-		res  = (StatCtrl(arr.get()) == 5);
+		res  = ((kprd_rezh ? StatCtrl_new(arr.get()) : StatCtrl(arr.get())) == 5);
 		FILE* fi = fopen("c:/gsch.txt", "wb+");
 		fwrite(arr.get(), tick_count/8, 1, fi);
 		fclose(fi);

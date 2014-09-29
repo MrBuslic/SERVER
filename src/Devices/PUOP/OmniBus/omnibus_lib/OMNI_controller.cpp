@@ -215,6 +215,6 @@ void OMNI_Controller::set_error(bool on)
 void OMNI_Controller::set_error_type(std::string _name, int value, int count, int wordpos, int bitpos)
 {
 	if (error_names.find(_name) == error_names.end())
-		throw std::exception("Неизвестное имя ошибки");
+		throw std::runtime_error(_name + ": неизвестное имя ошибки");
 	BTI1553_ErrorDefine(error_names[_name], value, count, wordpos, bitpos, cur_channel, cur_core);
 }

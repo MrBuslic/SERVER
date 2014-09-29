@@ -6,6 +6,7 @@
 #include <string>
 #include <deque>
 
+//  ласс, содержащий описание форматов массивов
 class MArrayReader
 {
 public:

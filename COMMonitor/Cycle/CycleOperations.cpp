@@ -10,8 +10,24 @@
 
 namespace BUCycle
 {
+	void BaseOperation::DebugMessages(const QVariantList& msgs)
+	{
+		if (pExt != nullptr)
+			pExt->addDebugMessages(msgs);
+	}
+
+	void BaseOperation::SetExternalInterface(ILineAccessor* ptr)
+	{
+		pExt  = ptr;
+		if (ptr != nullptr)
+		{
+			connect(ptr, SIGNAL(OnboardTimeTick(int, QDateTime)), 
+				this, SLOT(OnTimeTick(int, QDateTime)));
+		}
+	}
+
 	OkOperation::OkOperation( QObject* parent /*= nullptr*/ )\
-		: BaseOperation(parent)
+		: BaseOperation(parent), isWaitingForTick(false)
 	{	}
 
 	bool OkOperation::Setup()
@@ -19,51 +35,8 @@ namespace BUCycle
 		if (pExt == nullptr)
 			throw std::exception("Call to Setup() without SetExternalInterface()");
 
-		QTimer::singleShot(OK_DELAY * 1000, this, SLOT(onTimer()));
+		isWaitingForTick = true;
 		return true;
-	}
-
-	void OkOperation::onTimer()
-	{
-		QString missingVals = VerifyOKNumbers();
-		QString okWrongVals;
-		for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
-		{
-			QVariantList request, result;
-			std::copy(valIt->first.begin(), valIt->first.end(), std::back_inserter(request));
-			result = pExt->getOkValues(request);
-
-			assert(result.length() == request.length());
-
-			for (auto resultIt = result.begin(), numIt = request.begin(); 
-				resultIt != result.end(); 
-				++resultIt, ++numIt)
-			{
-				if (!resultIt->isValid())
-				{
-					okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
-					continue;
-				}
-
-				int okValue = resultIt->toInt();
-				if (!valIt->second.Check(okValue))
-				{
-					okWrongVals += QString("%1 (=0x%2) ")\
-						.arg(numIt->toInt()).arg(okValue, 0, 16);
-				}
-			}
-		}
-
-		QString errors;
-		if (!missingVals.isEmpty())
-			errors.append(QString("Неверные номера сигналов ОК: %1  ").arg(missingVals));
-		if (!okWrongVals.isEmpty())
-			errors.append(QString("Неверные значения сигналов ОК: %1 ").arg(okWrongVals));
-
-		if (!errors.isEmpty())
-			emit Completed(errors);
-		else
-			emit Completed();
 	}
 
 	QString OkOperation::Description()
@@ -73,6 +46,7 @@ namespace BUCycle
 
 	void OkOperation::ForceStop()
 	{
+		isWaitingForTick = false;
 		emit Completed("Операция прервана");
 	}
 
@@ -99,6 +73,60 @@ namespace BUCycle
 		}
 
 		return missingOks;
+	}
+
+	void OkOperation::OnTimeTick(int /*tickId*/, QDateTime /*UTC*/)
+	{
+		if (!isWaitingForTick)
+			return;
+
+		QString okWrongVals, missingVals;
+		try
+		{
+			missingVals = VerifyOKNumbers();
+			for (auto valIt = values.begin(); valIt != values.end(); ++valIt)
+			{
+				QVariantList request, result;
+				std::copy(valIt->first.begin(), valIt->first.end(), std::back_inserter(request));
+				result = pExt->getOkValues(request);
+
+				assert(result.length() == request.length());
+
+				for (auto resultIt = result.begin(), numIt = request.begin(); 
+					resultIt != result.end(); 
+					++resultIt, ++numIt)
+				{
+									if (!resultIt->isValid())
+				{
+					okWrongVals += QString("%1 (не зафиксирован) ").arg(numIt->toInt());
+					continue;
+				}
+
+					int okValue = resultIt->toInt();
+									if (!valIt->second.Check(okValue))
+				{
+					okWrongVals += QString("%1 (=0x%2) ")\
+						.arg(numIt->toInt()).arg(okValue, 0, 16);
+				}
+				}
+			}
+		}
+		catch (const std::exception& e)
+		{
+			emit Completed(QString::fromStdString(e.what()));
+			return;
+		}
+
+		QString errors;
+		if (!missingVals.isEmpty())
+			errors.append(QString("Неверные номера сигналов ОК: %1  ").arg(missingVals));
+		if (!okWrongVals.isEmpty())
+			errors.append(QString("Неверные значения сигналов ОК: %1 ").arg(okWrongVals));
+
+		if (!errors.isEmpty())
+			emit Completed(errors);
+		else
+			emit Completed();
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -372,17 +400,20 @@ namespace BUCycle
 	//////////////////////////////////////////////////////////////////////////
 
 	DataArrayVerification::DataArrayVerification(QObject* parent)
-		: BaseOperation(parent)
+		: BaseOperation(parent), isWaitingForTick(false)
 	{	}
 
 	bool DataArrayVerification::Setup()
 	{
-		QTimer::singleShot(DATA_DELAY * 1000, this, SLOT(onTimer()));
+		isWaitingForTick = true;
 		return true;
 	}
 
-	void DataArrayVerification::onTimer()
+	void DataArrayVerification::OnTimeTick(int /*tickId*/, QDateTime /*UTC*/)
 	{
+		if (!isWaitingForTick)
+			return;
+
 		QVariantList data;
 		try
 		{
@@ -411,6 +442,7 @@ namespace BUCycle
 
 	void DataArrayVerification::ForceStop()
 	{
+		isWaitingForTick = false;
 		emit Completed("Операция прервана");
 	}
 
@@ -432,6 +464,4 @@ namespace BUCycle
 
 		refValues.push_back(tmp);
 	}
-
-
 }

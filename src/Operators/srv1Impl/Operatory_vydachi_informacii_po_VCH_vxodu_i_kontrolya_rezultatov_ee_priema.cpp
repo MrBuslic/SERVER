@@ -45,13 +45,31 @@ int MApplication::CHTENIE_PARAMETROV_KPI_impl(QVariantList& IMYA)
 
 int MApplication::VYDAT_KPRD_impl(QString znach)
 {
-	if (znach == "НОЛЬ")
-		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
-	if (znach == "ОДИН")
-		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
-	if (znach == "ПАУЗА")
-		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
+	if (ustr_kpi == "КПРД")
+	{
+		if (znach == "НОЛЬ")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
+		if (znach == "ОДИН")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
+		if (znach == "ПАУЗА")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
+		if (znach == "ВЫКЛ")
+			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_R);
+	}
+	else
+	{
+		if (znach == "НОЛЬ")
+			getModuleReference<SCHWARZModule>().set_signal(SCHWARZ_0);
+		if (znach == "ОДИН")
+			getModuleReference<SCHWARZModule>().set_signal(SCHWARZ_1);
+		if (znach == "ПАУЗА")
+			getModuleReference<SCHWARZModule>().set_signal(SCHWARZ_P);
+		if (znach == "ВЫКЛ")
+			(*getModuleReference<SCHWARZModule>())->set_chan_off();
+		else
+			(*getModuleReference<SCHWARZModule>())->set_chan_on();
 
+	}
 	return SUCCESS;
 }
 
@@ -67,8 +85,10 @@ int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
 	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
 	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
-
-	(*getModuleReference<MKIModule>())->kpiSend();
+	if(frame_source == MKI)
+		(*getModuleReference<MKIModule>())->kpiSend();
+	else
+		(*getModuleReference<MKPRMModule>())->kpiSend();
 
 	return SUCCESS;
 }
@@ -282,7 +302,7 @@ int MApplication::KONTROL_KPI1_impl(QString VID, int KPI, int KOD_DON)
 	bool res = false;
 	auto& kprd_handler=getModuleReference<KPRDModule>();
 	kprd_handler.vch_kpi1(KPI, VID, KOD_DON == 1);
-	int pups_code = KOD_DON;///////формула указана в прил 1
+	int pups_code = kprd_handler.get_mode() ? KOD_DON : (1-KOD_DON)*3+KOD_DON*0xB;///////формула указана в прил 1
 	res = (kprd_handler.getPUPS() == pups_code);
 	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
 

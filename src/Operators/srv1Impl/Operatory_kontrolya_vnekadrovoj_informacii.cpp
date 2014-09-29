@@ -414,9 +414,9 @@ int MApplication::CHTENIE_OKA_MBK07_impl(QVariantList& OKA_MBK)
 	bool tpo_flag = omni.hasTPOConnected();
 	omni.ExecuteFromList("ОК2МБК07-07", QVariantList(), tpo_flag);
 
-	int osVal = get_OS();
+	/*int osVal = get_OS();//закоментил по просьбе Вовы
 	if ((osVal & 0xFEFF) != 0x3800)
-		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);
+		LOG_AND_RETURN("Неожидаемое ОС при чтении ОКА МБК07", LOGIC_ERROR);*/
 
 	QVariantList reply = QueryMKOBuf();
 	if (reply.length() < 2)
@@ -1955,7 +1955,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-	bool gsch_res = (*gsch_module)->check_gsch(NK);
+	bool gsch_res = (*gsch_module)->check_gsch(NK, TICK_COUNT*4, true, getModuleReference<KPRDModule>().get_mode());
 	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 	if(!gsch_res)
 		LOG_AND_RETURN("Статистический контроль ГСЧ НЕ НОРМА", LOGIC_ERROR);
@@ -2036,7 +2036,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList
 		tmp_str += tmp_val.toString() + ",";
 	tmp_str.chop(1);
 	toProtocol(QString("Контроль наличия ГСЧ на выходе %1 при заблокированных %2").arg(NK).arg(tmp_str));
-	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false);
+	bool high_lvl = (*gsch_module)->check_gsch(NK, 1000, false, getModuleReference<KPRDModule>().get_mode());
 	toProtocol (QString("ГСЧ %1").arg(high_lvl ? "обнаружен" : "не обнаружен"));
 	if((high_lvl && !NALICHIE) || (!high_lvl && NALICHIE))
 		res = LOGIC_ERROR; 
@@ -2197,6 +2197,8 @@ int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 	return SUCCESS;
 }
 
+//////////////////////////////////////////////////////////////////////////
+
 int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
@@ -2265,6 +2267,8 @@ int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QV
 	return SUCCESS;
 }
 
+//////////////////////////////////////////////////////////////////////////
+
 bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 	const QString& arrName)
 {
@@ -2309,9 +2313,17 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 }
 
 
-bool MApplication::KONTROL_MASSIVA_ZNACH(const QVariantList& refValues, const QVariantList& data,
+bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
 	const BU_Data::DataArrayId arrId)
 {
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	double rawSeconds = get_bv_seconds_double(BV);
+
+	QVariantList data;
+	mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
+
 	if (data.empty())
 	{
 		toProtocol("От монитора получен пустой массив!");
@@ -2436,87 +2448,108 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 
 int MApplication::KONTROL_UKP_TM_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	return KONTROL_MASSIVA_MKO_impl(BV, "М7", NOM1_ZNACH1);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M7) ? SUCCESS : LOGIC_ERROR;
 }
+
 int MApplication::KONTROL_UKP_SM_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	return KONTROL_MASSIVA_MKO_impl(BV, "М5", NOM1_ZNACH1);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M5) ? SUCCESS : LOGIC_ERROR;
 }
+
 int MApplication::KONTROL_UKP_IM_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	return KONTROL_MASSIVA_MKO_impl(BV, "М8", NOM1_ZNACH1);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M8) ? SUCCESS : LOGIC_ERROR;
 }
+
 int MApplication::KONTROL_UKP_MIRPK_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	return KONTROL_MASSIVA_MKO_impl(BV, "М5", NOM1_ZNACH1);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_MIRPK) ? SUCCESS : LOGIC_ERROR;
 }
+
 int MApplication::KONTROL_UKP_TMCI_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	return KONTROL_MASSIVA_MKO_impl(BV, "М6", NOM1_ZNACH1);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_MCI) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_UPR_INF_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList mkoData;
-	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_UPR_INF), rawSeconds);
-
-	return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "УПР ИНФ") ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_UPR_INF) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList mkoData;
-	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_NAVIG), rawSeconds);
-
-	return KONTROL_MASSIVA_ZNACH(NOM1_ZNACH1, mkoData, BU_Data::UKP_NAVIG) ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_NAVIG) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_ORIENTACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList mkoData;
-	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_ORIENT), rawSeconds);
-
-	return KONTROL_MASSIVA_ZNACH(NOM1_ZNACH1, mkoData, BU_Data::UKP_ORIENT) ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_ORIENT) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_VREMYA_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList mkoData;
-	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_VREMYA), rawSeconds);
-
-	return KONTROL_MASSIVA_ZNACH(NOM1_ZNACH1, mkoData, BU_Data::UKP_VREMYA) ? SUCCESS : LOGIC_ERROR;
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_VREMYA) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_KORR) ? SUCCESS : LOGIC_ERROR;
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted)
+{
+	M.replace(QChar('М'), QChar('M')); // кириллицу на латиницу
+	
+	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(M);
+
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	double rawSeconds = get_bv_seconds_double(BV);
 
-	QVariantList mkoData;
-	mon->getMArray_MKO(mkoData, static_cast<int>(BU_Data::UKP_KORR), rawSeconds);
+	QVariantList data;
+	if (isMBK04)
+		mon->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
+	else
+		mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
 
-	return KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "КОРРЕКЦИИ") ? SUCCESS : LOGIC_ERROR;
+	if (data.empty())
+	{
+		throw std::runtime_error("От монитора получен пустой массив!");
+	}
+
+	if (!makeFormatted)
+		return data;
+
+	return BU_Data::ArrayDescriptionsHolder::DumpArrayValues(arrId, data);
 }
 
+int MApplication::CHTENIE_MASSIVA_MKO_SD_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, false, false);
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_MASSIVA_MKO_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, false, true);
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_MASSIVA_UFK_SD_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, true, false);
+	return SUCCESS;
+}
+
+int MApplication::CHTENIE_MASSIVA_UFK_impl(QString BV, QString M, QVariantList& vals)
+{
+	vals.clear();
+	vals = GetValues(BV, M, true, true);
+	return SUCCESS;
+}

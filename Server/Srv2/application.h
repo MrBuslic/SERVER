@@ -335,7 +335,7 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
-		signalObj->toProtocol(time_stamp()+message);
+		signalObj->toProtocol(message);
 	}
 
 	/**
@@ -346,7 +346,7 @@ public slots:
 	 */
 	void toLog(const QString& message)
 	{
-		signalObj->toLog(time_stamp()+message);
+		signalObj->toLog(message);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
@@ -398,7 +398,7 @@ public slots:
 	int USTANOVIT_NPK_AI(QVariantList UN1);
 	int SNYAT_NPK_AI(QVariantList UN1);
 
-	int NACHAT_KONTROL_AI();
+	int NACHAT_KONTROL_AI(int DLIT);
 	int KONTROL_AI(QVariantList NOMER1);
 	int NACHAT_KONTROL_AI_ADS(int DLIT);
 	int KONTROL_AI_ADS(QVariantList NOMER1);

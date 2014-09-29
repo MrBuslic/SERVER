@@ -25,30 +25,30 @@ struct Imit
 
 /**
 *	\class TPO_Imitator
-*	\brief Класс имитатора ТПО
+*	\brief РљР»Р°СЃСЃ РёРјРёС‚Р°С‚РѕСЂР° РўРџРћ
 */
 class TPO_Imitator : public QThread, public FOI_Interface
 {
 	Q_OBJECT
 public:
 	/**
-	*	\brief Конструктор класса TPO_Imitator
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° TPO_Imitator
 	*/
 	TPO_Imitator();
-	///Включение КШ
+	///Р’РєР»СЋС‡РµРЅРёРµ РљРЁ
 	void turn_on();
-	///Отключение КШ
+	///РћС‚РєР»СЋС‡РµРЅРёРµ РљРЁ
 	void turn_off();
 	/**
-	*	\brief Установка данных
-	*	\param _imit_data - маска ошибок
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° РґР°РЅРЅС‹С…
+	*	\param _imit_data - РјР°СЃРєР° РѕС€РёР±РѕРє
 	*/
 	void add_data(Imit _imit_data);
-	///Очистка данных
+	///РћС‡РёСЃС‚РєР° РґР°РЅРЅС‹С…
 	void clear_data();
-	///Запуск циклограммы
+	///Р—Р°РїСѓСЃРє С†РёРєР»РѕРіСЂР°РјРјС‹
 	void start_program();
-	///Рабочий цикл потока
+	///Р Р°Р±РѕС‡РёР№ С†РёРєР» РїРѕС‚РѕРєР°
 	void run();
 	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
 	{
@@ -60,14 +60,14 @@ public:
 	}
 public slots:
 	/**
-	*	\brief Обработка перехватываемых прерываний
+	*	\brief РћР±СЂР°Р±РѕС‚РєР° РїРµСЂРµС…РІР°С‚С‹РІР°РµРјС‹С… РїСЂРµСЂС‹РІР°РЅРёР№
 	*/
 	int CBK_interupt();
 
 private:
-	///Указатель на OMNIBUS
+	///РЈРєР°Р·Р°С‚РµР»СЊ РЅР° OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
-	///Канал для имитатора (такой же как у абонента МКПА)
+	///РљР°РЅР°Р» РґР»СЏ РёРјРёС‚Р°С‚РѕСЂР° (С‚Р°РєРѕР№ Р¶Рµ РєР°Рє Сѓ Р°Р±РѕРЅРµРЅС‚Р° РњРљРџРђ)
 	CHANNELS chan;
 	QList<Imit> imit_data;
 	HANDLE imit_event;

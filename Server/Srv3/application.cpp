@@ -4,15 +4,74 @@
 
 HMODULE MApplication::MCA_LIB = NULL;
 
+void IbepStateThread::run()
+{
+	if(!MApplication::MCA_LIB)
+		return;
+	
+	working = true;
+	while(working)
+	{
+		sendIbepState();
+		Sleep(1000);
+	}	
+}
+
+void IbepStateThread::sendIbepState()
+{
+	/*if(!MCA_LIB)
+		return;
+		*/
+	/*toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало ИБЭП - ");
+	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+	IBEPINFO  info;
+	int res = get_ibep_inf(&info);
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец ИБЭП - ");*/
+	if(!MApplication::MCA_LIB)
+		return;
+	//toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало ИБЭП - ");
+	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MApplication::MCA_LIB, "GetIBEPInfo");
+	//toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец ИБЭП - ");
+	IBEPINFO  info;
+	if(get_ibep_inf != NULL)
+	{
+		int res = get_ibep_inf(&info);
+		if(!res)
+		{
+			if (npk_mosch_armed)
+			{
+				if ( info.P > max_power )
+				{
+					emit overPowerError();
+					npk_mosch_armed = false;
+				}
+			}
+			if (npk_izol_armed)
+			{
+				if ( (info.Rmin < min_resistance) || (info.Rplus < min_resistance))
+				{
+					emit izolError();
+					npk_izol_armed = false;
+				}
+			}
+			last_ibep_info = info;
+			emit changeIbepStatus(info.U, info.I, info.P, info.Rmin, info.Rplus);
+		}
+	}
+}
+
 MApplication::MApplication(QObject *parent)
-	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), ReceiveFrameDataEvent(CreateEventA(0, false, false, ""))
+	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), 
+	ReceiveFrameDataEvent(CreateEventA(0, false, false, "")), errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
 {
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
 	settings_fname= QCoreApplication::applicationDirPath() + "/cvk_settings.txt";
-	npk_mosch_armed = false;	
-	npk_izol_armed = false;	
+	/*npk_mosch_armed = false;	
+	npk_izol_armed = false;	*/
 	if(!QFile::exists(settings_fname))
 	{
 		QFile file(settings_fname);
@@ -24,47 +83,21 @@ MApplication::MApplication(QObject *parent)
 		else
 			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
 	}
-	
-	connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(double, double, double, int, int)), this, SLOT(sendIbepState(double, double, double, int, int)));
+	connect(&ibep_thread, SIGNAL(izolError()), this, SLOT(SetIzolError()));
+	connect(&ibep_thread, SIGNAL(overPowerError()), this, SLOT(SetOverPowerError()));
+	connect(&ibep_thread, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)));
+	//connect(&ibep_timer, SIGNAL(timeout()), this, SLOT(sendIbepState()));
 }
 
-void MApplication::sendIbepState(bool show_msg)
+void MApplication::sendIbepState(double U, double I, double P, int Rmin, int Rmax)
 {
-	if(!MCA_LIB)
-		return;
-
-	typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
-	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
-	IBEPINFO  info;
-	if(get_ibep_inf != NULL)
-	{
-		int res = get_ibep_inf(&info);
-		if(!res)
-		{
-			if (npk_mosch_armed)
-			{
-				if ( info.P > max_power )
-				{
-					SetOverPowerError();
-					npk_mosch_armed = false;
-				}
-			}
-			if (npk_izol_armed)
-			{
-				if ( (info.Rmin < min_resistance) || (info.Rplus < min_resistance))
-				{
-					SetIzolError();
-					npk_izol_armed = false;
-				}
-			}
-			ibep_p = info.P;
-			ibep_u = info.U;
-			ibep_i = info.I;
-			ibep_rmin = info.Rmin;
-			ibep_rplus = info.Rplus;
-			makeSignals(info, show_msg);
-		}
-	}
+	ibep_p = P;
+	ibep_u = U;
+	ibep_i = I;
+	ibep_rmin = Rmin;
+	ibep_rplus = Rmax;
+	emit changeIbepStatus(U, I, P, Rmin, Rmax);
 }
 
 void MApplication::makeSignals(const IBEPINFO& info, bool show_msg)
@@ -86,6 +119,7 @@ void MApplication::connectFunctions()
 	assign_handler(OP_GETKVITSCHZK, (PtrToFunc)MApplication::getKvitSCHZK, this);
 	assign_handler(OP_GETSCHBK, (PtrToFunc)MApplication::getSCHBK, this);
 	assign_handler(OP_GETKVITKPI, (PtrToFunc)MApplication::getKvitKPI, this);
+	assign_handler(OP_SHOWMSG, (PtrToFunc)MApplication::sendIbepErrMSg, this);
 }
 
 DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
@@ -116,16 +150,17 @@ DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
 												<< swapInt(int(kp[2])) 
 												<< swapInt(int(kp[3]))));
 
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,						QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " запрос КПИ")); 
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " запрос КПИ")); 
 
 	return 0;
 }
 void MApplication::kpiRes(int res)
 {
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало Донесение - " + QString::number(res));
 	typedef DWORD (_stdcall*finSendKPI)(BYTE);
 	finSendKPI fin_send_kpi = (finSendKPI)GetProcAddress(MCA_LIB, "FinSendKPI");
 	fin_send_kpi(res);
-	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " Донесение - " + QString::number(res));
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец Донесение - " + QString::number(res));
 }
 
 int MApplication::swapInt(int a)
@@ -144,20 +179,22 @@ DWORD MApplication::EndSync(PMSG_PUOP kpi, void* par)
 }
 DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 {
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " перед get  КПИ %1").arg(int(kpi->result))));
 	MApplication* m_app = static_cast<MApplication*>(par);
 	SetEvent(m_app->EndKpiEvent);
 	m_app->setRes(kpi->result);
-
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "после  get  КПИ %1").arg(int(kpi->result))));
 	return 0;
 }
 
 DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 {
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " перед get Квитанция СЧЗК %1").arg("")));
 	MApplication* m_app = static_cast<MApplication*>(par);
 	QVariantList res;
 
 	m_app->getFrameData(res, KVIT_SCHZK, m_app);
-	
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " после get Квитанция СЧЗК %1").arg("")));
 	/*if (m_app->cur_rezh == IMIT_SINCHR_REZH)
 	{	
 		int flag = 0;
@@ -179,6 +216,7 @@ DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 
 DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 {
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало выдать СЧБК"));
 	MApplication* m_app = static_cast<MApplication*>(par);
 
 	QVariantList res;
@@ -186,6 +224,7 @@ DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 	/*QVariantList tmp_res;
 	m_app->getFrameData(tmp_res, SCHBK, m_app);
 	QVariantList res = tmp_res.count() ? tmp_res.at(0).toList() : QVariantList();*/
+	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец выдать СЧБК"));
 	DWORD schbk_res = res.count() ? res.at(0).toUInt() : 0;
 	if(schbk && schbk->SCHBK)
 	{
@@ -226,28 +265,31 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 
 void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
 {
-	//emit toProtocol("___________________ПЕРЕД СИГНАЛОМ__________________");
-
-	if(last_receive_frame_data.isEmpty()/*checkFrameData()*/)
+	emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
+	for(int i = 0; i < 2; ++i)
 	{
-		QTime time;
-		time.start();
-		QMetaObject::invokeMethod(obj, "needFrameData", Qt::DirectConnection);
-
-		const int wait_time = 10000;
-		while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) != 0)
+		if(!checkFrameData(type))
 		{
-			QCoreApplication::processEvents();
-			if(time.elapsed() >= wait_time)
+			emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
+			QTime time;
+			time.start();
+			QMetaObject::invokeMethod(obj, "needFrameData", Qt::DirectConnection);
+
+			const int wait_time = 10000;
+			while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) != 0)
 			{
-				toProtocol("Ошибка получения данных: превышен заданный временной интервал исполнения");
-				break;
+				QCoreApplication::processEvents();
+				if(time.elapsed() >= wait_time)
+				{
+					toProtocol("Ошибка получения данных: превышен заданный временной интервал исполнения");
+					break;
+				}
 			}
 		}
+		ResetEvent(ReceiveFrameDataEvent);
 	}
-	ResetEvent(ReceiveFrameDataEvent);
 	res_list.append((last_receive_frame_data.count() > type) ? last_receive_frame_data.at(type) : QVariantList());
-	//emit toProtocol("___________________ПОСЛЕ СИГНАЛА__________________");
+	emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПОСЛЕ СИГНАЛА__________________");
 }
 
 void MApplication::frameDataSlot(QVariantList data)
@@ -261,8 +303,8 @@ void MApplication::frameDataSlot(QVariantList data)
 		else*/
 	/*		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
 	}*/
-	
-	//emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
+	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПРИШЛИ ДАННЫЕ__________________");
+	emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
 	/*if(need_next_frame)
 	{
 		QVariantList schbk_list = last_receive_frame_data.at(SCHBK).toList();
@@ -290,22 +332,38 @@ void MApplication::frameDataSlot(QVariantList data)
 	SetEvent(ReceiveFrameDataEvent);
 }
 
-bool MApplication::checkFrameData()
+bool MApplication::checkFrameData(int type)
 {
-	bool res = false;
-	bool kpi_res = (last_receive_frame_data.count() > KVIT_KPI) ? (last_receive_frame_data.at(KVIT_KPI).toInt()) : 0;
-	bool schzk_res = (last_receive_frame_data.count() > KVIT_SCHZK) ? (last_receive_frame_data.at(KVIT_SCHZK).toInt()) : 0;
-	QVariantList schbk_list = (last_receive_frame_data.count() > SCHBK) ? last_receive_frame_data.at(SCHBK).toList() : QVariantList();
-	if(schzk_res)
+	switch(type)
 	{
-		if(schbk_list.count() == 2)
-		{
-			need_next_frame = (schbk_list.at(1) != 32);
-			return need_next_frame;
-		}
-		else
+		case KVIT_KPI :
+			return (last_receive_frame_data.count() > KVIT_KPI) ? (last_receive_frame_data.at(KVIT_KPI).toInt()) : 0;
+		case KVIT_SCHZK:
+			return (last_receive_frame_data.count() > KVIT_SCHZK) ? (last_receive_frame_data.at(KVIT_SCHZK).toInt()) : 0;
+		case SCHBK:
+			{
+				if(last_receive_frame_data.count() > SCHBK)
+				{
+					DWORD schbk_res = last_receive_frame_data.at(SCHBK).toUInt();
+					int schbk_len = last_receive_frame_data.at(SCHBK + 1).toInt();
+					return (schbk_len == 31);
+				}
+				return false;
+			}
+		default:
 			return true;
-	}
-		
-	return (!kpi_res && !schzk_res);//true if need data
+	};
+}
+
+DWORD MApplication::sendIbepErrMSg(PMSG_PUOP kpi, void* par)
+{
+	MSG_PUOP msg_p = *kpi;
+
+	MApplication* m_app = static_cast<MApplication*>(par);
+
+	char* c_str = (char*)msg_p.b;
+	QString str(c_str);
+	
+	m_app->toProtocol(str);
+	return 0;
 }

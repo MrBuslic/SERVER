@@ -254,7 +254,15 @@ public:
 	///Признак окончания выдачи строки
 	static bool string_end;
 	static QMutex string_end_mutex;
+
+	void set_frame_mode(QString _mode);
+	void load_frame(QString _path);
+	void start_frames();
 private:
+	QString frame_type;
+	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);
+	QMap<QString, int> frame_modes;
+	QMap<QString, int> frame_periods;
 	///Ожидание готовности устройства ОЛС к выдаче или приему данных
 	void wait_ready();
 	///Ожидание окончания передачи данных
@@ -285,6 +293,7 @@ private:
 	friend class OLSModule;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
+	static int frame_count;
 #ifdef TEST_ENV
 public:
 	static ViReal64 pulse_period;

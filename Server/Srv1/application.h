@@ -75,6 +75,7 @@ enum ERROR_CODES
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 #include "FRAMEModule.h"
+#include "SCHWARZModule.h"
 #include "MKIModule.h"
 
 #include "tpo_imit.h"
@@ -133,6 +134,8 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_TBV READ get_bv)
 	///Свойство TBV содержит значение бортового времени в формате UTC
 	Q_PROPERTY(QString prop_UTC READ get_utc)
+	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
+	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frams_count)
 	#include "props.hpp"
 
 #endif //TEST_ENV
@@ -215,6 +218,7 @@ public:
 
 	QString get_bv();
 	QString get_utc();
+	int get_receive_frams_count();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
 	 *
@@ -279,7 +283,7 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
-	enum FrameSource {MKI = 0, MKPRM = 1};
+	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 private:
 	struct styk_str
 	{
@@ -456,7 +460,7 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
-		signalObj->toProtocol(time_stamp()+message);
+		signalObj->toProtocol(message);
 	}
 
 	/**
@@ -467,7 +471,7 @@ public slots:
 	 */
 	void toLog(const QString& message)
 	{
-		signalObj->toLog(time_stamp()+message);
+		signalObj->toLog(message);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
@@ -520,6 +524,7 @@ public slots:
 	int USTANOVIT_KPRM_LIT(int NOMER, int REZHIM);
 	int SBROS_KOD_DEKOD_RM_MBK07();
 	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH);
+	int USTANOVIT_USTROJSTVO_KPI(QString USTR);
 	int PODKLYUCHIT_KPRD_VXOD(QString ANT);
 	int IMYA_DISKA_KPRD(QString IMYA_DISKA);
 	int SFORMIROVAT_LITERY_KPRD(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1);
@@ -610,13 +615,21 @@ public slots:
 	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 
+	//////////////////////////////////////////////////////////////////////////
+	// Контроль массивов
 	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
 		const QString& arrName = "");
-	bool KONTROL_MASSIVA_ZNACH(const QVariantList& refValues, const QVariantList& data,
+	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
 		const BU_Data::DataArrayId arrId);
+	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
 
-	// Контроль массивов
+
+	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
+
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
@@ -640,6 +653,7 @@ public slots:
 	int CIKLOGRAMMA_STOP();
 	int CIKLOGRAMMA_OPROS();
 	int CIKLOGRAMMA_SOOBSHHENIYA();
+	int CIKLOGRAMMA_SHAGI_OPROS(QString SHAGI);
 
 	int KONTROL_OKK(QVariantList NOM1_ZNACH1);
 	int KONTROL_OK_CO(QVariantList NOM1_ZNACH1);
@@ -716,7 +730,6 @@ public slots:
 
 	int KONTROL_CBK();
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
-	int VVOD_CBK_MKO(QString IMYA, QString IMYA_VM);
 	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
 	int STERET_CBK(QString VM, int NOMER);
@@ -740,7 +753,10 @@ public slots:
 
 /////////////////мониторинг мко//////////////////////////////////////
 
-	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
+	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR,
+		QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
+	int USTANOVIT_NPK_MKO_OS(int& ID, int LINIYA, int ADR, int PADR, int NAPR,
+		QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1, int OS);
 	int SNYAT_NPK_MKO(int ID);
 	int DA_NPK_MKO(int ID);
 	int NET_NPK_MKO(int ID);
@@ -760,6 +776,7 @@ public slots:
 	int VKLYUCHIT_S_CBK(QVariantList VM1);
 	int OTKLYUCHIT_S_CBK(QVariantList VM1);
 	int ZAZHAT_CBK(int MASKA);
+	int ZAZHAT_CBK_VM(QVariantList VM1);
 	int VYDAT_KU_S(QString IMYA, QString VYX);
 
 	/////////////////операторы имитации информации/////////////////
@@ -797,7 +814,14 @@ public slots:
 	int POKAZAT_KADR(int N, int ST, int B);
 	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
 	int STOP_PRIEM_VCH();
-	int POLUCHIT_IMENA_FAJLOV_KADROV(int I, int J, QVariantList& IMENA_FAJLOV);
+	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
+	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
+	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
+	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
+	int KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
+	int STOP_PRIEM_MKPRM();
+	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
+	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
@@ -850,6 +874,7 @@ public slots:
 	int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
 	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
+	int REZHIM_KOMAND_VCH(QString REZHIM);
 	int UST_BV(QString BV);
 	int UST_BV_VCH(QString BV);
 	int STOP_BV();
@@ -915,12 +940,13 @@ public slots:
 	int VK_STIR_VSE_VCH();
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
-	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
 	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
 	int PODKLYUCHIT_MKI();
 	int OTKLYUCHIT_MKI();
 	int UST_REZH_KADR_MKI(QString REZHIM);
 	int SNYAT_REZH_KADR_MKI();
+	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -1011,6 +1037,7 @@ signals:
 	void keepAlive();
 	void NPKError(int code, QString msg);
 private:
+	bool vch_mpsh;
 	QList<int> oks_on_npk;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
@@ -1047,6 +1074,12 @@ private:
 	{
 		return time(nullptr);
 	};
+
+	inline commonLib::MonAppl* getMonitor()
+	{
+		return getModuleReference<OMNIBUSModule>().get_Monitor();
+	}
+
 	FrameSource frame_source;
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;
@@ -1071,6 +1104,9 @@ private:
 
 	int latest_bv;
 	QDateTime latest_UTC;
+	QString ustr_kpi;
+
+	bool schwarz_found;
 };
 
 // Вывод сообщения в лог + возврат кода

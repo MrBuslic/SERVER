@@ -68,7 +68,7 @@ public:
 	*	\brief Сброс устройства
 	*	\param one_period - признак настройки на один период
 	*/
-	void reset(bool one_peroid = false);
+	void reset(int seconds);
 	/**
 	*	\brief Деинициализация устройства
 	*	\detail Инициализация и деинициализация производятся при тестах ЦБК через ТПО ВК, 
@@ -85,7 +85,7 @@ public:
 	*	\brief Запуск измерений
 	*	\param one_period - признак настройки на один период
 	*/	
-	void start_measuring(bool one_peroid = false);
+	void start_measuring(int seconds);
 	///Останов измерений
 	void stop_measuring();
 	/**
@@ -175,7 +175,7 @@ private:
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
 	///Число периодов для исследования
-	static const int sample_count = 2000;
+	int sample_count;
 	///Нижний уровень лог. 1
 	int voltage_level;
 	///Минимальный интервал импульса

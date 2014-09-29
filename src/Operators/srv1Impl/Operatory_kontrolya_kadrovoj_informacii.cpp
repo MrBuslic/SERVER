@@ -31,7 +31,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 	{
 		ret_str +=QString("\nНомер строки %1: ").arg(ST + i);
 		for(int j = -1; j < 15; ++j)
-			ret_str +=QString(" %1").arg(frame_strs[ST + i][B + j], 2, 16, QChar('0'));
+			ret_str +=QString(" %1").arg(BYTE(frame_strs[ST + i][B + j]), 2, 16, QChar('0'));
 	}
 	toProtocol(ret_str);
 	return res;
@@ -81,6 +81,10 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	int res = SUCCESS;
 	if(N <= 0)
 		throw std::logic_error("Неверно задано количество кадров.");
+
+	STOP_PRIEM_VCH_impl();
+	STOP_PRIEM_MKPRM_impl();
+
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	const int kadr_size = 32; //длина кадра мезонина – 32 байта
 	typedef std::vector<std::vector<std::vector<BYTE> > > vextx3;
@@ -95,6 +99,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 
 	frame_source = MKPRM;
 	mkprm_dev->allocMemory(full_size * 4);
+	mkprm_dev->setCurReceiveType(MKPRMModuleDevice::DIRECT);
 
 	mkprm_dev->setWorkMode(MKPRMModuleDevice::CYCLE, size);
 
@@ -108,7 +113,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 	int frame_count = 0;
 	while(frame_count < N + 1)
 	{	
-		boost::shared_array<BYTE> tmp_arr(new BYTE[size]);
+		boost::shared_array<char> tmp_arr(new char[size]);
 		long str_read = 0;
 		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
 			throw std::logic_error(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(par_rez[0]).toStdString().c_str());
@@ -187,22 +192,42 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 								);
 	int cur_CHBN = 0;
 	int five_errors_byte = 0;
-		
+	int bytes_in_str = par_rez[1];
+
 	for(int i = 0, end = N; i < end; ++i)
 	{
 		QByteArray vals;
-		if(MKI == frame_source)
+		switch(frame_source)
 		{
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			vals = receive_frames[i].getSPInf();
-		}
-		else
-		{
-			MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
-			for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
-				for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
-					vals.push_back(receive_frames[i][j - 1][k]);
+			case MKI :
+			case MKPRM_TH:
+			{
+				//auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				QVariantList tmp_strs;
+				POLUCHIT_STROKI_KADRA_impl(i, par_rez[2] - 1, par_rez[2] + par_rez[3] - 2, tmp_strs);
+				
+				for(int j = 0; j < par_rez[3] - 1; ++j)
+					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(tmp_strs[(j * bytes_in_str) + k].toUInt());
+
+				//vals = receive_frames[i].getSPInf();
+			}
+			break;
+			/*case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				//vals = receive_frames[i].getSPInf();
+			}
+			break;*/
+			default :
+			{
+				MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+				MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+				for(int j = par_rez[2]; j < par_rez[2] + par_rez[3]; ++j)
+					for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(receive_frames[i][j - 1][k]);
+			}
+
 		}
 		int ind = 0;
 		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind)
@@ -273,15 +298,25 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 	{
 		int counter = 0, j = 0;
 		QByteArray vals;
-		if(MKI == frame_source)
+		switch(frame_source)
 		{
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			vals = receive_frames[N-1].getSCHBIStr();
-		}
-		else
-		{
-			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-			vals = receive_frames[N - 1][par_rez[17] - 1];
+			case MKI:
+			{
+				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				vals = receive_frames[N-1].getSCHBIStr();
+			}
+			break;
+			case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				vals = receive_frames[N - 1].getSCHBIStr();
+			}
+			break;
+			default:
+			{
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				vals = receive_frames[N - 1][par_rez[17] - 1];
+			}
 		}
 		unsigned short tmp_val = 0;
 		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
@@ -361,15 +396,25 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 								);
 
 	QByteArray vals;
-	if(MKI == frame_source)
+	switch(frame_source)
 	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-		vals = receive_frames[N-1].getSCHBIStr();
-	}
-	else
-	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-		vals = receive_frames[N - 1][par_rez[17] - 1];
+		case MKI:
+		{
+			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			vals = receive_frames[N-1].getSCHBIStr();
+		}
+		break;
+		case MKPRM_TH:
+		{
+			auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+			vals = receive_frames[N - 1].getSCHBIStr();
+		}
+		break;
+		default:
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+			vals = receive_frames[N - 1][par_rez[17] - 1];
+		}
 	}
 	
 	int counter = 0, j = 0;
@@ -415,15 +460,22 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 
 	if(imit_inf_schbk.count() != 2)
 		throw  std::logic_error("Ошибка недостаточно данных для сравнения. Сымитированные данные по эталонам отсутствуют");
-		
-	unsigned short val1 = local_array.first().toUInt(), val2 = local_array.last().toUInt(), \
-					et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
+	
+	unsigned short et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
 
-	if((val1 != et2) || (val2 != et1))
-		throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4")
-									.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
-									.arg(et2, 2, 16, QChar('0')).arg(et1, 2, 16, QChar('0'))
-								.toStdString().c_str());
+	for(int i = 0, n = local_array.count(); i < n; ++i)
+	{
+		unsigned short val1 = local_array.at(i).toUInt(), val2 = local_array.at(++i).toUInt();
+		
+		if((val1 != et2) || (val2 != et1))
+			throw  std::logic_error(QString("Принято 0x%1 0x%2 вместо 0x%3 0x%4(СЧБК №%5)")
+			.arg(val1, 2, 16, QChar('0')).arg(val2, 2, 16, QChar('0'))
+			.arg(et2, 2, 16, QChar('0')).arg(et1, 2, 16, QChar('0'))
+			.arg(i)
+			.toStdString().c_str());
+	}
+
+	
 	return res;
 }
 /**
@@ -454,6 +506,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		receive = mkprm_dev->getReceiveFramesCount();
 		par_rez = mkprm_dev->Get_PAR_REZH();
 	}
+
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен.");
 
@@ -462,22 +515,32 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 	QByteArray vals;
-	if(MKI == frame_source)
-	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-		vals = receive_frames[N-1].getSCHBKData();
-	}
-	else
-	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-		vals = receive_frames[N - 1][par_rez[20] - 1];
-	}
 	SCHBK.clear();
 	if(cur_mode != "ПИ15")
 	{
+		switch(frame_source)
+		{
+			case MKI:
+			{
+				auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				vals = receive_frames[N-1].getSCHBKData();
+			}
+			break;
+			case MKPRM_TH:
+			{
+				auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				vals = receive_frames[N - 1].getSCHBKData();
+			}
+			break;
+			default:
+			{
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				vals = receive_frames[N - 1][par_rez[20] - 1];
+			}
+		}
 		int len = 0;
 
-		for(int i((MKI == frame_source) ? 0 : par_rez[22] - 1), end((MKI == frame_source) ? vals.count() : par_rez[22] + par_rez[23] - 1); i < end; ++i)
+		for(int i((MKPRM == frame_source) ? par_rez[22] - 1 : 0), end((MKPRM == frame_source) ? par_rez[22] + par_rez[23] - 1 : vals.count()); i < end; ++i)
 		{
 			BYTE val = vals[i];
 
@@ -485,10 +548,10 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				SCHBK.push_back(0);
 
 			if(!val)
-				throw std::logic_error(QString("Отсутствие символа %1").arg((MKI == frame_source) ? par_rez[22] + i : ++i).toStdString().c_str());
+				throw std::logic_error(QString("Отсутствие символа %1").arg((MKPRM == frame_source) ? ++i : par_rez[22] + i).toStdString().c_str());
 
 			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg((MKI == frame_source) ? par_rez[22] + i : ++i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg((MKPRM == frame_source) ? ++i : par_rez[22] + i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
 
 			unsigned short tmp_val = SCHBK.last().toUInt();
 			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
@@ -500,68 +563,96 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	{
 		QList<QByteArray> receive_frames;
 		bool stop_cycles = false;
-		int ind_i = -1, ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
-		
-		if(MKI == frame_source)
+		int ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
+		switch(frame_source)
 		{
-			auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			for(int i = N-1; (i < receive) && !stop_cycles; ++i)
-				receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
-		}
-		else
-		{
-			MKPRMModuleDevice::vectx3 tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-			for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+			case MKI:
 			{
-				QByteArray tmp_ba;
-				for(int j = first_str, end = str_count; (j < end) && !stop_cycles; ++j)
-					tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
-				receive_frames.push_back(tmp_ba);
+				auto tmp_receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
 			}
-		}
-
-		for(int i = N-1; (i < receive) && !stop_cycles; ++i)
-		{
-			vals = receive_frames[i];
-			for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
+			break;
+			case MKPRM_TH:
 			{
-				if(!(*itr))
+				auto tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
+			}
+			break;
+			default:
+			{
+				MKPRMModuleDevice::vectx3 tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
 				{
-					ind_i = i;
-					ind_j = std::distance(vals.begin(), itr);
-					stop_cycles = true;
+					QByteArray tmp_ba;
+					for(int j = first_str, end = str_count; (j < end) && !stop_cycles; ++j)
+						tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
+					receive_frames.push_back(tmp_ba);
 				}
 			}
 		}
-		if((ind_i == -1) || (ind_j == -1))
-			throw std::logic_error("Не найдены строки без информации СЧБК.");
 
-		int k = -1, l = - 1;
-		stop_cycles = false;
-		for(int i = ind_i; (i < receive) && !stop_cycles; ++i)
+		//////////////////////////////////////Поиск нуля////////////////////////////////////
+		vals = receive_frames[0];
+		for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
 		{
+			if(!(*itr))
+			{
+				ind_j = std::distance(vals.begin(), itr);
+				stop_cycles = true;
+			}
+		}
+
+		if(ind_j == -1)
+			throw std::logic_error("Не найдены строки без информации СЧБК.");
+		//////////////////////////////////////////////////////////////////////////
+
+
+		bool from_prev = false;					
+		int len = 0;
+		for(int i = 0; (i < receive- N + 1); ++i)
+		{
+			int l = - 1;
 			vals = receive_frames[i];
-			for(int j = (i == ind_i) ? ind_j : first_str, end = str_count; (j < end) && !stop_cycles; ++j)
+			//////////////////////////////////////Поиск начала СЧБК в кадре////////////////////////////////////
+			for(int j = (!i ? ind_j : first_str), end = str_count; (j < end); ++j)
 			{
 				if(vals[j])
 				{
-					k = i;
+					if(len == 32)
+						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено 33(в начале кадра №%1)").arg(i + N).toStdString());
+
 					l = j;
-					stop_cycles = true;
+					break;
+				}
+				else
+				{
+					if(len == 32)
+						len = 0;
+						
+					from_prev = false;
 				}
 			}
-		}
-		if((k == -1) || (l == -1))
-			throw std::logic_error("Не найдено начало СЧБК.");
-				
-		int len = 0;
-		for(int i = k; i < receive; ++i)
-		{	
-			for(int j = (k == i) ? l : first_str, end = str_count; j < end; ++j)
+			if(l == -1)
+				throw std::logic_error("Не найдено начало СЧБК.");
+			//////////////////////////////////////////////////////////////////////////
+
+			//////////////////////////////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////
+			for(int j = l, end = str_count; j < end; ++j)
 			{
 				BYTE val = vals[j];
-				if(!val || (len > 32))
+
+				if(len > 32)
 					break;
+
+				if(!val)
+				{
+					if(len != 32)
+						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено %1").arg(len).toStdString());
+					else
+						len = 0;
+				}
 				else
 				{
 					if((val != 0x0F) && (val != 0xF0))
@@ -569,18 +660,36 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 					if((len == 16) || !len)
 						SCHBK.push_back(0);
-						
+
 					unsigned short tmp_val = SCHBK.last().toUInt();
 					SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
-							
+
 					++len;
 				}
+				//////////////////////////////////////////////////////////////////////////
 			}
-			if(len != 32)
-				throw std::logic_error("Неправильная длина СЧБК.");
+
+			if(len > 32)//если больше 32 
+				throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено %1").arg(len).toStdString());
+
+			if(len < 32)
+				from_prev = true;
 		}
+		
+		if(len && (len < 32))
+		{
+			SCHBK.removeLast();
+			len -= 16;
+		}
+
+		if(len && (len < 16))
+			SCHBK.removeLast();
 	}
-	toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.first().toUInt(), 4, 16, QChar('0')).arg(SCHBK.last().toUInt(), 4, 16, QChar('0')));
+
+	for(int i = 0, n = SCHBK.count(); i < n; ++i)		
+		toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.at(i).toUInt(), 4, 16, QChar('0')).arg(SCHBK.at(++i).toUInt(), 4, 16, QChar('0')));
+
+
 	return res;
 }
 /**
@@ -634,9 +743,11 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 								);
 	QList<WORD> local_array;
 	int words = 0, cur_fill_bits = 0;
-	if(MKI == frame_source)
+	if((MKI == frame_source) || (MKPRM_TH == frame_source))
 	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+		auto receive_frames = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+												    : (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 		for(int i = imitator ? N - 1 : 0; i < N; ++i)
 		{
 			QByteArray ba = receive_frames[i].getKVITData();
@@ -748,14 +859,13 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	if(imitator)
 	{
 		int i = 0, count = imit_inf_cbk.count(), CHBNT = 0;
-		if(frame_source == MKI)
+		if((frame_source == MKI) || (frame_source == MKPRM_TH))
 		{
-			
-			MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-			auto frames_data = mki_dev->getMKIReceiveFrames();
+			auto frames_data = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+												     : (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 			QList<WORD> receive_cbk = frames_data[N].getImitCBKInf();
 		
-			
 			for(auto itr(receive_cbk.begin()), end(receive_cbk.end()); itr != end; ++itr, ++i)
 			{
 				if(i == count)
@@ -830,7 +940,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					cur_buf_mbk04 = first;
 					WORD second = (receive_frames[i][j][par_rez[8] + 1] << 8) | receive_frames[i][j][par_rez[8] + 2];
 					if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-						toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+						toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count + 1).arg(second));
 					
 					mbk04_msg_count = second;
 					cbk_msg_count = 0;
@@ -885,7 +995,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 						cur_buf_mbk04 = first;
 						WORD second = (receive_frames[i][j][index_byte + 1] << 8) | receive_frames[i][j][index_byte + 2];
 						if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-							toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count).arg(second));
+							toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось (%3), получено (%4)").arg(i + 1).arg(j + 1).arg(mbk04_msg_count + 1).arg(second));
 					
 						mbk04_msg_count = second;
 						cbk_msg_count = 0;
@@ -915,7 +1025,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	{
 		int SCHPI = 0, CHBNS = 0;
 		bool find_zero = false, stop_cycles = false;
-		unsigned int cur_buf_mbk04 = 0, mbk04_msg_count = 0;
+		WORD cur_buf_mbk04 = 0, mbk04_msg_count = 0;
 		for(int i = N - 1; (i < receive) && !stop_cycles; ++i)
 		{
 			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1; (j < end) && !stop_cycles; ++j)
@@ -962,7 +1072,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 								}
 								cur_buf_mbk04 = tmp_buf_num;
 
-								WORD tmp_msg_count = (tmp_list[par_rez[8] + 1] << 8) | tmp_list[par_rez[8] + 2];
+								WORD tmp_msg_count = WORD(tmp_list[par_rez[8] + 1] << 8) | BYTE(tmp_list[par_rez[8] + 2]);
 								if(tmp_msg_count != (mbk04_msg_count + 1))
 								{
 									toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 сбился: ожидалось %3, получено %4").arg(i + 1).arg(j).arg(mbk04_msg_count + 1).arg(tmp_msg_count));
@@ -1056,10 +1166,12 @@ int MApplication::KONTROL_DTK_impl(int N)
 	for(int frame_n = 0; frame_n < N; ++frame_n)
 	{
 		QByteArray vals;
-		if(MKI == frame_source)
+		if((MKI == frame_source) || (MKPRM_TH == frame_source))
 		{
 			
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			auto receive_frames = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+												    : (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 			WORD val = receive_frames[N-1].getDTKData();
 			vals.push_back(BYTE(val >> 8));
 			vals.push_back(BYTE(val));
@@ -1122,9 +1234,11 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 
 	for(int i = 0; i < N; ++i)
 	{
-		if(MKI == frame_source)
+		if((MKI == frame_source) || (MKPRM_TH == frame_source))
 		{
-			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			auto receive_frames = (MKI == frame_source) ? (*getModuleReference<MKIModule>())->getMKIReceiveFrames()
+														: (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+
 			QByteArray vals = receive_frames[N-1].getKFKData();
 			for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr)
 			{
@@ -1209,17 +1323,26 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 		throw std::logic_error(QString("Неверное количество эталонов(байт) %1 вместо %2.").arg(etalons.count()).arg(need_et_count).toStdString().c_str());
 
 	QByteArray vals;
-	if(MKI == frame_source)
+	switch(frame_source)
 	{
-		auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-		vals = receive_frames[N-1].getSHIStr();
+		case MKI :
+		{
+			auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			vals = receive_frames[N-1].getSHIStr();
+		}
+		break;
+		case MKPRM_TH :
+		{
+			auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+			vals = receive_frames[N-1].getSHIStr();
+		}
+		break;
+		default:
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+			vals = receive_frames[N - 1][1];
+		}
 	}
-	else
-	{
-		MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-		vals = receive_frames[N - 1][1];
-	}
-
 	int CHBN = 0;
 	for(int i = par_rez[8] -1, end = par_rez[13] - 1; i < end; ++i)
 	{
@@ -1328,6 +1451,8 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	if((N <= 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
+	STOP_PRIEM_MKPRM_impl();
+
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	QString cur_mode = mki_dev->get_mode();
 	int receive = mki_dev->getReceiveFramesCount();
@@ -1337,7 +1462,8 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 		throw std::logic_error("Ошибка: не задан режим приёма информации");
 	
 	frame_source = MKI;
-
+	if(!mki_dev->setFramesPath(IMYA_PAPKI))
+		return ARGUMENT_ERROR;
 	mki_dev->startMKIReceiveFrames(N, IMYA_PAPKI);
 
 	return res;
@@ -1352,25 +1478,55 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	return res;
 }
 
-int MApplication::POLUCHIT_IMENA_FAJLOV_KADROV_impl(int I, int J, QVariantList& IMENA_FAJLOV)
+int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I, int J, QVariantList& DANNYE)
 {
 	int res = SUCCESS;
-	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-	int receive = mki_dev->getReceiveFramesCount();
-		
-	if((I < 0) && (I > receive) && (J < 0) && (J > receive))
-		throw std::logic_error(QString("Задано для обработки недопустимые номера начального кадра %1 или конечного %2. Текущее число принятых кадров %3")
-								.arg(I).arg(J).arg(receive).toStdString().c_str());
-	
-	QStringList files_names = mki_dev->getFrameFileNames();
-	files_names.sort();
-	
-	if(files_names.isEmpty())
-		throw std::logic_error("Список имен файлов пуст. Нет принятых кадров.");
+	QString read_res = "";
+	DANNYE.clear();
 
-	for(int i = I; i < J; ++i)
-		IMENA_FAJLOV.push_back(files_names[i]);
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+
+	QList<QByteArray> ba_list;
+	int frame_count = (frame_source == MKI) ? mki_dev->getReceiveFramesCount() : mkprm_dev->getReceiveFramesCount();
+	QList<int> par_rez = (frame_source == MKI) ? mki_dev->Get_PAR_REZH() : mkprm_dev->Get_PAR_REZH();
+	if((NOMER_KADRA < 1) || (NOMER_KADRA > frame_count))
+		throw std::logic_error(QString("Задано для обработки недопустимый номер кадра %1. Текущее число принятых кадров %2")
+								.arg(I).arg(frame_count).toStdString().c_str());
 	
+	switch(frame_source)
+	{
+		case MKI :
+			{
+				FrameTcpReceiver& ftr = mki_dev->getFrameReceiver();
+				ba_list = ftr.getFrameStrs(NOMER_KADRA, I,J, read_res);
+			}
+		break;
+		case MKPRM_TH:
+			{
+				ba_list = mkprm_dev->getFrameStrs(NOMER_KADRA, I, J, read_res);
+			}
+		break;
+		default :
+		{
+			MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+
+			for(int j = I; j < J + 1; ++j)
+				ba_list.push_back(receive_frames[NOMER_KADRA][j - 1]);
+		}
+
+	}
+
+	if(!read_res.isEmpty())
+	{
+		toProtocol(read_res);
+		return LOGIC_ERROR;
+	}
+	foreach(QByteArray ba, ba_list)
+	{
+		QVariantList tmp_ba;
+		std::copy(ba.begin(), ba.end(), std::back_inserter(DANNYE));
+	}
 	return res;
 }
 
@@ -1454,6 +1610,339 @@ int MApplication::SNYAT_REZH_KADR_MKI_impl()
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 	if(!frameSender.setMKU_RPIK(FrameTcpSender::VYKL))
 		throw std::logic_error("Ошибка снятия режима");
+
+	return res;
+}
+
+int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
+{
+	int res = SUCCESS;
+	if((N <= 0) && (N != -1))
+		throw std::logic_error("Неверно задано количество кадров.");
+
+	STOP_PRIEM_VCH_impl();
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Ошибка: не задан режим приёма информации");
+	
+	REZHIM_KONTR_KADRA_impl(cur_mode);
+
+	frame_source = MKPRM_TH;
+	if(!mkprm_dev->setFramesPath(IMYA_PAPKI))
+		return ARGUMENT_ERROR;
+
+	mkprm_dev->startReceiveFrames(N);
+
+	return res;
+}
+
+int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER, QVariant& IMYA_PARAM)
+{
+	int res = SUCCESS;
+	QList<int> par_rez;
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QString cur_mode = mkprm_dev->get_mode();
+	mkprm_dev->set_mode(REZHIM);
+	par_rez = mkprm_dev->Get_PAR_REZH();
+	mkprm_dev->set_mode(cur_mode);
+
+	if(par_rez.count() <= NOMER)
+		throw std::logic_error(QString("Задан недопустимый номер(%1) параметра МКПРМ, допустимо от 0 до %2")
+								.arg(NOMER).arg(par_rez.count() - 1).toStdString().c_str());
+
+	IMYA_PARAM = par_rez[NOMER];
+	return res;
+}
+
+
+int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
+{
+	int res = SUCCESS;
+	QFile frame_file(PUT);
+	if(!frame_file.exists())
+		throw std::logic_error("Неверное имя файла");
+
+	if(!frame_file.open(QIODevice::ReadOnly))
+		throw std::logic_error("Невозможно открыть файл");
+
+	if(frame_file.size() > (0x400000000 * sizeof(BYTE)))
+		throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
+
+	frame_source = MKPRM;
+	QByteArray ba = frame_file.readAll();
+	frame_file.close();
+
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	mkprm_dev->set_mode(REZHIM);
+	QString ret_str = mkprm_dev->receiveFrame(ba);
+	if(!ret_str.isEmpty())
+	{
+		toProtocol(ret_str);
+		return LOGIC_ERROR;
+	}
+	return res;
+}
+
+int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT)
+{
+	int res = SUCCESS;
+	int must_miss = 1;
+	QString cur_mode = "";
+	int frame_count = 0;
+	QList<int> par_rez;
+
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		frame_count = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		frame_count = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
+
+	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+
+
+	if((KADR_NACH > KADR_KON) || (KADR_NACH <= 0) || (frame_count < KADR_KON))
+		throw std::logic_error(QString("Задано для обработки недопустимое число кадров с %1 по %2 при числе принятых кадров %3")
+								.arg(KADR_NACH).arg(KADR_KON).arg(frame_count).toStdString().c_str()
+								);
+
+	if((STR_NACH > STR_KON) || (STR_NACH < par_rez[2]) ||  (STR_KON > par_rez[2] + par_rez[3] - 1))
+		throw std::logic_error(QString("Ошибка: номера строк не соотвествуют режиму приема. Заданные - нач. %1 кон. %2 , требуемые - нач. %3 кон. %4")
+								.arg(STR_NACH)
+								.arg(STR_KON)
+								.arg(par_rez[2])
+								.arg(par_rez[2] + par_rez[3] - 1)
+								.toStdString());
+	if((TAKT >= (par_rez[5] + par_rez[4] - 1)) || (TAKT < 0))
+		throw std::logic_error(QString("Параметр смещения %1 не соотвествует допустимому диапазону от 0 до %2 ").arg(TAKT).arg(par_rez[5] + par_rez[4] - 1).toStdString());
+
+	if(ETALON1.isEmpty())
+		throw std::logic_error("Ошибка: массив эталонов пуст");
+
+	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
+		
+	for(int i = KADR_NACH, end = KADR_KON; i <= end; ++i)
+	{
+		QByteArray vals;
+		
+		switch(frame_source)
+		{
+			case MKI :
+			case MKPRM_TH:
+			{
+				QVariantList tmp_strs;
+				POLUCHIT_STROKI_KADRA_impl(i, STR_NACH - 1, STR_KON - 1, tmp_strs);
+				
+				for(int j = 0; j < STR_KON - STR_NACH; ++j)
+					for(int k = par_rez[4] - 1 + ((j == 0) ? TAKT : 0), end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(tmp_strs[(j * bytes_in_str) + k].toUInt());
+			}
+			break;
+			//case MKI :
+			//{
+			//	auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
+			//	QByteArray tmp_vals = receive_frames[i].getSPInf();
+			//	vals.resize(STR_KON * bytes_in_str);
+			//	std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+			//}
+			//break;
+			//case MKPRM_TH:
+			//{
+			//	auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
+			//	QByteArray tmp_vals = receive_frames[i].getSPInf();
+			//	vals.resize(STR_KON * bytes_in_str);
+			//	std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
+			//}
+			//break;
+			default :
+			{
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+
+				for(int j = STR_NACH; j < STR_KON + 1; ++j)
+					for(int k = par_rez[4] - 1 + ((j == STR_NACH) ? TAKT : 0), end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+						vals.push_back(receive_frames[i - 1][j - 1][k]);
+			}
+
+		}
+		int ind = TAKT, et_ind = 0;
+		for(auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind, ++et_ind)
+		{
+			if(ind == par_rez[5])
+				ind = 0;
+
+			if(et_ind == ETALON1.count())
+				et_ind = 0;
+
+			std::bitset<8> val = *itr;
+			std::bitset<8> et = BYTE(ETALON1[et_ind].toUInt());
+			int tmp = (et ^ val).count();
+			if(tmp)
+			{
+				cur_CHBN += tmp;
+
+				if(five_errors_byte++ < 10)
+					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон(№%5) 0x%6 несовпадение бит данных")
+					.arg(i)
+					.arg(int(std::distance(vals.begin(), itr) / par_rez[1]) + 2)
+					.arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0'))
+					.arg(et_ind)
+					.arg(et.to_ulong(), 2, 16, QChar('0'))
+					);
+			}
+		}
+	}
+
+	if(cur_CHBN > CHBN)
+		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)").arg(cur_CHBN).arg(CHBN).toStdString().c_str());
+
+	return res;
+}
+
+int MApplication::KONTROL_SP_TEST_FAJL_impl(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT)
+{
+	int res = SUCCESS;
+
+	if(IMYA_FAJLA.isEmpty())
+		throw std::logic_error("Ошибка: пустое имя файла");
+
+	QString path = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(IMYA_FAJLA);
+	QFile file(path);
+	if(!file.exists())
+		throw std::logic_error("Ошибка: файл не существует");
+	
+	if(!file.open(QIODevice::ReadOnly))
+		throw std::logic_error("Ошибка открытия файла");
+	
+	if(file.size() > 0x40000000)
+		throw std::logic_error("Ошибка: размер файла эталона не может превышать 10 мегабайт");
+	QByteArray ba = file.readAll();
+	file.close();
+
+	QVariantList vals;
+	std::copy(ba.begin(), ba.end(), std::back_inserter(vals));
+
+	return KONTROL_SP_TEST_impl(KADR_NACH, KADR_KON, STR_NACH, STR_KON, CHBN, vals, TAKT);
+}
+
+int MApplication::STOP_PRIEM_MKPRM_impl()
+{
+	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	return !mkprm_dev->stopReceiveFrames();
+}
+
+int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
+{
+	int res = SUCCESS;
+	QString cur_mode = "";
+	int frame_count = 0;
+	QList<int> par_rez;
+	QString ret_str = "";
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		frame_count = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		frame_count = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	QString vse = "ВСЕ";
+	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val){return !vse.compare(val.toString(), Qt::CaseInsensitive);});
+	if(itr != M1.end())
+	{
+		M1.clear();
+		for(int i = 1; i < 29; ++i)
+			M1.push_back(QString("М%1").arg(i));
+	}
+	QRegExp rx("^М(\\d{1,2})$");
+	foreach(QVariant val, M1)
+	{
+		QString m_key = val.toString();
+		int tmp_ind = rx.indexIn(m_key);
+		if(tmp_ind == -1)
+		{
+			//throw std::logic_error("Неверное имя массива");
+			toProtocol("Ошибка неверное имя массива: " + m_key);
+			res = ARGUMENT_ERROR;
+			continue;
+		}
+
+		int int_bv = decode_bv(BV);
+		if(cbk_data.isEmpty())
+		{
+			toProtocol("Отсутствуют данные массива ВЧ");
+			res = LOGIC_ERROR;
+			break;
+		}
+		if(!cbk_data.contains(int_bv))
+		{
+			toProtocol("Отсутствуют данные для заданного БВ");
+			res = LOGIC_ERROR;
+			break;
+		}
+		auto bv_cbk_data = cbk_data.value(int_bv);
+
+		int m_ind = rx.cap(1).toInt() - 1;
+		QString compare_res = "";
+		if(!bv_cbk_data || !bv_cbk_data->contains(m_ind))
+		{
+			toProtocol(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1));
+			res = LOGIC_ERROR;
+			continue;
+		}
+		QString m_arr_desc = pfi.getMArrayDesc(m_ind);
+		auto cbk_int_map = bv_cbk_data->value(m_ind);
+		ret_str = QString("Массив М%1(%2)").arg(m_ind + 1).arg(m_arr_desc);
+		int i = 0;
+		ret_str += "\n";
+		for(auto itr(cbk_int_map->begin()), end(cbk_int_map->end()); itr != end; ++itr, ++i)
+		{
+			if(i == 32)
+			{
+				ret_str += "\n";
+				i = 0;
+			}
+			ret_str += QString("0x%1 ").arg(itr.value(), 4, 16, QChar('0'));
+		}
+		toProtocol(ret_str);
+	}
+	return res;
+}
+
+int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
+{
+	int res = SUCCESS;
+	ZNACHENIYA.clear();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	auto bv_list = cbk_data.keys();
+	QStringList bv_str_list;
+	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), [](const int& val)
+	{
+		return QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss");
+	});
 
 	return res;
 }

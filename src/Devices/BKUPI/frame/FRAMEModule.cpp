@@ -368,6 +368,9 @@ void FrameThread::run()
 	{
 		SSignalClass::Instance().toLog("неизвестная ошибка в имитаторе кадра");
 	}
+	OLSModuleDevice::string_end_mutex.lock();
+	OLSModuleDevice::string_end = false;
+	OLSModuleDevice::string_end_mutex.unlock();
 }
 
 void FrameThread::first_trig()

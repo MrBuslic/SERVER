@@ -116,19 +116,16 @@ public:
 
 					ok_devs[okId] = devIdx;
 
-					if (okName.empty())
-						ok2name.insert(
-							OK_NAME_MAPPING::value_type(okId, QString("__%1").arg(okId))
+					ok2name.insert(
+						OK_NAME_MAPPING::value_type(okId, 
+							okName.empty() ? QString("__%1").arg(okId) : QString::fromStdWString(okName))
 						);
-					else
-						ok2name.insert(
-							OK_NAME_MAPPING::value_type(okId, QString::fromStdWString(okName))
-						);
+
 
 					int addrHash = getAddrHash(static_cast<unsigned char>(okAddr), 
 						static_cast<unsigned char>(okSAddr));
-					auto it = addr_words.find(addrHash);
 
+					auto it = addr_words.find(addrHash);
 					if (it == addr_words.end())
 						addr_words[addrHash] = okWord;
 					else if (it->second < (okWord))

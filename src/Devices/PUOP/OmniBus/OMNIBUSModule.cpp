@@ -115,17 +115,7 @@ void OMNIBUSModule::RenewDevices()
 	AddDevice<OMNIBUSModuleDevice>("МКО", "0");
 }
 
-bool OMNIBUSModule::Init(const QString& param)
-{
-	if (!monitor.isNull())
-		return true;
-	SErrorLog::Instance().writeln(param);
-	monitor.clear();
-	bool test = monitor.setControl(param);
-	SErrorLog::Instance().writeln(monitor.isNull() ? "no connect" : "yes connect");
 
-	return !monitor.isNull();
-}
 
 bool OMNIBUSModule::selfTest(const QString& device)
 {
@@ -305,7 +295,7 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 	{
 		tmp_cwd = -1;
 		//задать монитору ожидание по выбранному каналу и заданному адресу
-		monitor.set_awaited_msg((int)(**this)->getSelectedChannel());
+		monitor->set_awaited_msg((int)(**this)->getSelectedChannel());
 	}
 
 	std::exception exc;
@@ -333,7 +323,7 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 	int cwd = 0;
 	if(under_control)
 	{
-		(**this)->set_os( monitor.retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
+		(**this)->set_os( monitor->retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
 	
 		int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
 		if (rec_cwd != -1 && cwd !=  rec_cwd)
@@ -523,23 +513,17 @@ bool OMNIBUSModule::hasTPOConnected(CHANNELS chan) const
 bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
 {
 	LARGE_INTEGER cur, freq;
+
+	QEventLoop().processEvents();
+
+	QueryPerformanceCounter(&cur);
 	QueryPerformanceFrequency(&freq);
-
-	QEventLoop loop;
-
-	while(!loop.processEvents())
-	{
-		/////////////////////////
-		//wait_time += 3000;
-		//Sleep(3000);
-		/////////////////////////
-		QueryPerformanceCounter(&cur);
-		if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
-			return true;
-	}
+	if(((double(cur.QuadPart - st.QuadPart))/freq.QuadPart)*1000.0 > (double)wait_time)
+		return true;
 
 	return false;
 }
+
 
 bool OMNIBUSModule::TransferCommand(boost::shared_ptr<BaseSender> sender, 
 	boost::shared_ptr<BaseSaver> sav, CHANNELS chan, const QList<QVariant>* SDN, unsigned short command[])
@@ -725,21 +709,21 @@ bool OMNIBUSModule::waitIRQ(int n, int timeout)
 
 void OMNIBUSModule::WatchForOKs(const QVariantList& oks)
 {
-	this->monitor.setupOKsWatcher(true);
-	this->monitor.reconfigOKsWatcher(oks, QVariantList());
+	this->monitor->setupOKsWatcher(true);
+	this->monitor->reconfigOKsWatcher(oks, QVariantList());
 }
 
 void OMNIBUSModule::ResetOKsWatch()
 {
-	this->monitor.setupOKsWatcher(false);
+	this->monitor->setupOKsWatcher(false);
 }
 
 void OMNIBUSModule::WatchForTPO()
 {
-	this->monitor.setupTPOWatcher(true);
+	this->monitor->setupTPOWatcher(true);
 }
 
 void OMNIBUSModule::ResetTPOWatch()
 {
-	this->monitor.setupTPOWatcher(false);
+	this->monitor->setupTPOWatcher(false);
 }

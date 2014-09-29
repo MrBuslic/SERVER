@@ -4,19 +4,16 @@
 #include "BaseListener.h"
 #include <QDateTime>
 
-class BU_TimeStamp_Listener : public QObject, public MonitorListenerInterface
+// Листенер, отвечающий за приём метки времени СПО БУ, отправляемой в 2/30
+class BU_TimeStamp_Listener : public MonitorListenerInterface, public MonitorServicesConsumer
 {
-	Q_OBJECT
-
 	static const int BU_TIMESTAMP_ADDR = 2;
 	static const int BU_TIMESTAMP_SADDR = 30;
 	static const int BU_TIMESTAMP_WORD = 0;
 
-signals:
-	void timeTick(int newTime, QDateTime newUTC);
-
 public:
-	static QDateTime WordsToUTC(unsigned short lo/*HMS*/, unsigned short hi /*YMD+Hl*/);
+	BU_TimeStamp_Listener(MonitorServicesInterface* _pService)
+		: MonitorServicesConsumer(_pService) {};
 	void Commit(const OMNI_msg& mko_msg) override;
 };
 

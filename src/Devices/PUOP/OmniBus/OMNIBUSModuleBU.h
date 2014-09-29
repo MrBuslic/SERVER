@@ -57,8 +57,11 @@ enum SK_CODES
 	SK_MIP				= 0x3E,
 	SK_ZAP_CHMP			= 0x3F,
 	SK_UST_0_BV			= 0x40,
-	SK_UST_UTC			= 0x41
+	SK_UST_UTC			= 0x41,
 
+	SK_ZAP_CHMP_NEW		= 0x38,
+	SK_UST_0_BV_NEW		= 0x39,
+	SK_UST_UTC_NEW		= 0x3A
 };
 
 enum DON_CODES

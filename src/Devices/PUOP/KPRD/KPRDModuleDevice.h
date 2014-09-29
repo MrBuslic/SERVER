@@ -335,7 +335,14 @@ public:
 	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
 	///Соответствие названий типа информации кодам
 	QMap<QString, int> kpi_type_code;
-
+	void set_kpi_device_kprd(bool _kprd)
+	{
+		kpi_device_kprd = _kprd;
+	}
+	bool get_kpi_device_kprd()
+	{
+		return kpi_device_kprd;
+	}
 private:
 	/**
 	*	\brief Обработка ошибок. Получает внутренний текст ошибки по коду
@@ -357,7 +364,7 @@ private:
 	{
 		return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
 	}
-
+	bool kpi_device_kprd;
 
 private:
 	///структура настроек КПИ

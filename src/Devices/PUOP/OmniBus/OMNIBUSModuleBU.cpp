@@ -91,7 +91,7 @@ int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data)
 	{
 		if (itr->flag != 1)
 			return 0;
-		_data = itr->data[0].toList();
+		_data = itr->data.last().toList();
 		return itr->flag;
 	}
 	return 0;
@@ -143,6 +143,12 @@ void OMNIBUSModuleBU::send_command(BU_CODES code, int wait_time)
 			throw std::exception(QString("Ответ не был получен за время %1мс").arg(wait_time).toStdString().c_str());
 
 	}
+
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+	tmp_type[0] = 0;
+
+	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
 
 }
 
@@ -201,7 +207,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	//controller->send_data(1, DATA_IN, 32, cc);
 
 	/////////////////////////////////////////////
-
+	try {
 	QTime begin_time = QTime::currentTime();
 	while(true)
 	{
@@ -261,7 +267,25 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 			throw std::exception(QString("Все необходимые ответы не были получены за время %1мс").arg(wait_time).toLocal8Bit().data());
 
 	}
+	}
+	catch(std::exception& e)
+	{
 
+		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+		tmp_type[0] = 0;
+		abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+		abonent->send_data_async(CODE_OUT, 1, tmp_type);
+		abonent->send_data_async(DATA_OUT, 1, tmp_type);
+		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+		throw e;
+	}
+
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+	tmp_type[0] = 0;
+	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+	abonent->send_data_async(CODE_OUT, 1, tmp_type);
+	abonent->send_data_async(DATA_OUT, 1, tmp_type);
+	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
 
 }
 

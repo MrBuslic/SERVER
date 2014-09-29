@@ -73,7 +73,7 @@ public:
 	*
 	*	\return Признак успешности контроля
 	*/
-	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT*4, bool full_ctrl = true);
+	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT*4, bool full_ctrl = true, bool kprd_rezh = false);
 	void generate_frame(float _freq, int _periods, int length, bool _forward);
 	/**
 	*	\brief Получение указателя на модуль ОЛС, соответствующий ГСЧ

@@ -64,14 +64,17 @@ void RMinit::fill_map()
 		if ((intf_type&0xFF) == VI_INTF_TCPIP)
 		{
 			ViChar string_buf[256];
-			stat = viQueryf(dev_handler, "*IDN?\n", "%t", string_buf);
+			stat = viQueryf(dev_handler, "*IDN?\r\n", "%t", string_buf);
 			if (strstr(string_buf, "INFORMTEST,UNMBASE"))
 			{
 				device_model = UNMBASE_MODEL_CODE;
 				device_slot = NOT_VXI_SLOT;
 			}
 			else
+			{
+				viClose(dev_handler);
 				continue;
+			}
 		}
 
 		if ((intf_type&0xFF) == VI_INTF_USB)

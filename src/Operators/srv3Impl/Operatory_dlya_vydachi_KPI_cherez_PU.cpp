@@ -4,13 +4,13 @@
 #include <boost\shared_array.hpp>
 #include <QTextCodec>
 #include "Counters.hpp"
-
+#include <QDate>
 int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 {
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -30,7 +30,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -50,7 +50,7 @@ int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO, int FK)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -69,7 +69,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -83,14 +83,15 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 
 	return res;
 }
-int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI)
+int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK)
 {
+	
 	need_next_frame = false;
 	last_receive_frame_data.clear();//чистим предыдущие данные
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -107,6 +108,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		sinf.CnrlRepMKO = KD;
 		sinf.NumVxSync = NS;
 		sinf.IsRT = PKOI;
+		sinf.CntrKadr = KKK;
 	
 		/*int flag = 0;
 		emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
@@ -115,8 +117,15 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 			cur_rezh = IMIT_SINCHR_REZH;
 		else
 			cur_rezh = NO_IMIT_REZH;*/
-
+		bool is_run = ibep_thread.isRunning();
+		if(is_run)
+		{
+			ibep_thread.stopSend();
+			ibep_thread.wait(3000);
+		}
 		res = vx_sync(sinf);
+		if(is_run)
+			ibep_thread.start();
 
 		Counter counter;
 		counter.start("мс");
@@ -164,12 +173,22 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
-
+	
+	bool is_run = ibep_thread.isRunning();
+	if(is_run)
+	{
+		ibep_thread.stopSend();
+		ibep_thread.wait(3000);
+	}
 	typedef DWORD(__stdcall*SEND_KPI)(PKPIINFO);
 	SEND_KPI send_kpi = (SEND_KPI)GetProcAddress(MCA_LIB, "SendKPI");
+	
+	if(is_run)
+		ibep_thread.start();
+
 	if(send_kpi != NULL)
 	{
 		PKPIINFO kpi = (PKPIINFO)new BYTE[sizeof(KPIINFO) + KPI1.count() * sizeof(DWORD)];
@@ -186,7 +205,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 				{	return val.toInt(); }
 			);
 		std::copy(kpi_buf.begin(), kpi_buf.end(), kpi->KPI);
-	
+	/*
 		int flag = 0;
 		emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
 
@@ -194,11 +213,13 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			cur_rezh = IMIT_KPI_REZH;
 		else
 			cur_rezh = NO_IMIT_REZH;
-
+*/
+		ResetEvent(EndKpiEvent);
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");
 		unsigned int timeout = KPI1.count() * 2000 + 15000;
+		toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "before wait KPI");
 		while(MsgWaitForMultipleObjects(1, &EndKpiEvent, FALSE, timeout, QS_ALLEVENTS) != 0)
 		{
 			QCoreApplication::processEvents();
@@ -209,7 +230,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 				break;
 			}
 		}
-
+		toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "after wait KPI");
 		ResetEvent(EndKpiEvent);
 
 		res = last_res;
@@ -239,7 +260,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 
@@ -260,7 +281,7 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (__stdcall*EndSeans)();
@@ -280,7 +301,7 @@ int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
-		toProtocol("Ошибка библиотека не проинициализирована");
+		toProtocol(errorMCALIBStr);
 		return res;
 	}
 	typedef DWORD (__stdcall*SetParam14H737)(BYTE, BYTE);
@@ -294,3 +315,4 @@ int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
 
 	return res;
 }
+

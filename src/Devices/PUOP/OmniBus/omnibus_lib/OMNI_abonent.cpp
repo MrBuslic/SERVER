@@ -303,7 +303,7 @@ void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<List
 	active_listener->setTimeOut(timeout);
 	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
 	if(itr == listeners.end())
-		throw std::exception((boost::format("На указанном подадресе - %1% нет приемников") % sub_adr).str().c_str());
+		throw std::runtime_error((boost::format("На указанном подадресе - %i нет приемников") % sub_adr).str().c_str());
 
 	active_listener->setBlocker();
 
@@ -345,7 +345,7 @@ void OMNI_Abonent::removeLastActiveListener(int sub_adr)
 
 	LISTENERS_BIND::iterator itr = listeners.find(sub_adr);
 	if(itr == listeners.end())
-		throw std::exception((boost::format("На указанном подадресе - %i нет приемников") % sub_adr).str().c_str());
+		throw std::runtime_error((boost::format("На указанном подадресе - %i нет приемников") % sub_adr).str().c_str());
 
 	itr->second.first.pop_back();
 	

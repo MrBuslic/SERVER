@@ -83,7 +83,7 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 	return 1;
 }
 
-void MN8ModuleDevice::reset(bool one_period)
+void MN8ModuleDevice::reset(int seconds)
 {
 	int stat = unmn8i_reset(handler);
 	if(stat)
@@ -92,7 +92,8 @@ void MN8ModuleDevice::reset(bool one_period)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка задания периода 0x%X (%s)", stat);
 
-	stat = unmn8i_mode_cycle(handler, one_period ? 1 : sample_count);//дискретизация - 5мс,  получится 10 секунд
+	sample_count = ((double)seconds)/0.005;
+	stat = unmn8i_mode_cycle(handler, (seconds == 0) ? 1 : sample_count);//дискретизация - 5мс,  получится 10 секунд
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
 
@@ -126,12 +127,12 @@ void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка соединения с носителем 0x%X (%s)", stat);
 
-	reset();
+	reset(3);
 	received_data = boost::shared_array<ViReal64>(new ViReal64[sample_count*frame_width]);
 }
-void MN8ModuleDevice::start_measuring(bool one_peroid)
+void MN8ModuleDevice::start_measuring(int seconds)
 {
-	reset(one_peroid);
+	reset(seconds);
 	received_flag = false;
 	time_ended = false;
 	int stat = unmn8i_input_trigger(handler, true);
@@ -144,7 +145,7 @@ void MN8ModuleDevice::start_measuring(bool one_peroid)
 	stat = unmn8i_start(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
-	timeout_timer.start(10000);
+	//timeout_timer.start(seconds*1000);
 }
 void MN8ModuleDevice::stop_measuring()
 {
@@ -168,25 +169,33 @@ double MN8ModuleDevice::get_chan_val(int ch_num)
 	return received_data[ch_num];
 }
 
+class mn8_chan_indexes
+{
+public:
+	mn8_chan_indexes() : begin_ind(-1), end_ind(-1) {}
+	int begin_ind;
+	int end_ind;
+};
+
 bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 {
 	ViUInt32 frames_read;
 	int stat = unmn8i_read_packet(handler, 1, sample_count, received_data.get(), &frames_read);
 	if (frames_read < sample_count)
 		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
-	int plus_begin = -1;
-	int plus_end = -1;
-	int minus_begin = -1;
-	int minus_end = -1;
+	
+	int begin_min = -1;
+	int begin_max = -1;
+	int end_min = -1;
+	int end_max = -1;
+	QMap<int, mn8_chan_indexes> mn8_indexes;
+	
 	bool success_flag = true;
 	err_list.clear();
-	QStringList tmp_mn_list;
 	for (int i=0; i< sample_count; i++)
 	{
-		QString tmp_mn;
 		for (int j = 0; j<frame_width; j++)
 		{
-			tmp_mn += QString::number(received_data[i*frame_width+j])+" ";
 			ViReal64& tmp_val = received_data[i*frame_width+j];
 			if ((tmp_val < -100) || (tmp_val > 100))
 			{
@@ -201,71 +210,81 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 					success_flag = false;
 				}
 
-				if ( plus_chan.contains(j+1) )
+				if ( plus_chan.contains(j+1)  || minus_chan.contains(j+1) )
 				{
-					if (plus_end != -1)
+					if (mn8_indexes[j+1].end_ind != -1)
 					{
-						err_list << QString("Повторный импульс на плюсовом канале %1 кадр %2.").arg(j+1).arg(i);
+						err_list << QString("Повторный импульс на канале %1 кадр %2.").arg(j+1).arg(i);
 						success_flag = false;
 					}
-					if (plus_begin == -1)//фиксация начала импульса
-						plus_begin = i;
-				}
-				if ( minus_chan.contains(j+1) )
-				{
-					if (minus_end != -1)
+					if (mn8_indexes[j+1].begin_ind == -1)//фиксация начала импульса
 					{
-						err_list << QString("Повторный импульс на минусовом канале %1 кадр %2.").arg(j+1).arg(i);
-						success_flag = false;
+						mn8_indexes[j+1].begin_ind = i;
+						if ( (begin_min == -1) || (i<begin_min) )
+							begin_min = i;
+						if ( (begin_max == -1) || (i>begin_max) )
+							begin_max = i;
 					}
-					if (minus_begin == -1)//фиксация начала импульса
-						minus_begin = i;
 				}
 			}
 			else
 			{
-				if ((plus_chan.contains(j+1))&&(plus_begin != -1)&&(plus_end == -1))//канал совпал и начало импульса зафиксировано
-					plus_end = i;
-
-				if ((minus_chan.contains(j+1))&&(minus_begin != -1)&&(minus_end == -1))//канал совпал и начало импульса зафиксировано
-					minus_end = i;
+				if ((plus_chan.contains(j+1)||minus_chan.contains(j+1))&&(mn8_indexes[j+1].begin_ind != -1)&&(mn8_indexes[j+1].end_ind == -1))//канал совпал и начало импульса зафиксировано
+				{
+					mn8_indexes[j+1].end_ind = i;
+					if ( (end_min == -1) || (i<end_min) )
+						end_min = i;
+					if ( (end_max == -1) || (i>end_max) )
+						end_max = i;
+				}
 			}
 		}
-		tmp_mn_list << tmp_mn;
 	}	
-	if ((!plus_chan.isEmpty())&&((plus_begin == -1) || (plus_end == -1)))
-	{
-		err_list << ("Импульс на плюсовом канале не зафиксирован.");
-		success_flag = false;
-	}
 
-	if ((!minus_chan.isEmpty())&&((minus_begin == -1) || (minus_end == -1)))
+	for (int i =0; i<plus_chan.count(); ++i)
 	{
-		err_list << ("Импульс на минусовом канале не зафиксирован.");
-		success_flag = false;
-	}
-
-	if  ((minus_begin!=-1) && ( ( (minus_end - minus_begin) < interval_min )||((minus_end - minus_begin) > interval_max)))
-	{
-		err_list << QString("Длительность АИ на минусовой шине не соответствует норме. (c %1 кадра по %2)").arg(minus_begin).arg(minus_end);
-		success_flag = false;
-	}
-
-	if (!plus_chan.isEmpty())
-	{
-
-		if ((plus_begin!=-1)&&(((plus_end - plus_begin) < interval_min)||((plus_end - plus_begin) > interval_max)))
+		int tmp_chan = plus_chan.at(i);
+		if ( (mn8_indexes[tmp_chan].begin_ind == -1) || (mn8_indexes[tmp_chan].end_ind == -1) )
 		{
-			err_list << QString("Длительность АИ на плюсовой шине не соответствует норме. (c %1 кадра по %2)").arg(plus_begin).arg(plus_end);
+			err_list << QString("Импульс на плюсовом канале %1 не зафиксирован.").arg(tmp_chan);
 			success_flag = false;
 		}
-
-		if ((plus_begin!=-1)&&(( abs(plus_begin - minus_begin) > chan_interval ) || ( abs(plus_end - minus_end) > chan_interval )))
+		else
 		{
-			err_list << QString("Несовпадение выдачи по плюсовым и минусовым шинам превышает 10 мс.");
-			success_flag = false;
+			int tmp_dlit = mn8_indexes[tmp_chan].end_ind - mn8_indexes[tmp_chan].begin_ind;
+			if ( (tmp_dlit < interval_min) || (tmp_dlit > interval_max) )
+			{
+				err_list << QString("Длительность АИ на плюсовом канале не соответствует норме. (c %1 кадра по %2)").arg(mn8_indexes[tmp_chan].begin_ind).arg(mn8_indexes[tmp_chan].end_ind);
+				success_flag = false;
+			}
 		}
 	}
+
+	for (int i =0; i<minus_chan.count(); ++i)
+	{
+		int tmp_chan = minus_chan.at(i);
+		if ( (mn8_indexes[tmp_chan].begin_ind == -1) || (mn8_indexes[tmp_chan].end_ind == -1) )
+		{
+			err_list << QString("Импульс на минусовом канале %1 не зафиксирован.").arg(tmp_chan);
+			success_flag = false;
+		}
+		else
+		{
+			int tmp_dlit = mn8_indexes[tmp_chan].end_ind - mn8_indexes[tmp_chan].begin_ind;
+			if ( (tmp_dlit < interval_min) || (tmp_dlit > interval_max) )
+			{
+				err_list << QString("Длительность АИ на минусовом канале не соответствует норме. (c %1 кадра по %2)").arg(mn8_indexes[tmp_chan].begin_ind).arg(mn8_indexes[tmp_chan].end_ind);
+				success_flag = false;
+			}
+		}
+	}
+
+	if (( (begin_max - begin_min) > chan_interval ) || ( (end_max - end_min) > chan_interval ))
+	{
+		err_list << QString("Несовпадение выдачи по шинам превышает 10 мс.");
+		success_flag = false;
+	}
+
 
 	if (!success_flag)
 	{
@@ -274,8 +293,15 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 		mn_file.open(QIODevice::WriteOnly | QIODevice::Text);
 		mn_out.setCodec("UTF-8");
 
-		for (int j = 0; j< tmp_mn_list.count(); j++)
-			mn_out << tmp_mn_list[j] << "\n";
+		for (int i=0; i< sample_count; i++)
+		{
+			QString tmp_mn;
+			for (int j = 0; j<frame_width; j++)
+			{
+				tmp_mn += QString::number(received_data[i*frame_width+j])+" ";
+			}
+			mn_out << tmp_mn << "\n";
+		}
 
 		for (int j = 0; j< err_list.count(); j++)
 			mn_out << err_list[j] << "\n";
@@ -284,22 +310,22 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	}
 	else
 	{
-		last_t = minus_end - minus_begin;
+		last_t = (end_max - begin_min)*5;
 		average_u_minus = 0;
-		for (int i = minus_begin+2; i < minus_end - 1; ++i)
+		for (int i = begin_max+2; i < end_min - 1; ++i)
 			average_u_minus += received_data[i*frame_width + minus_chan.at(0)];
-		average_u_minus /= (minus_end - 1 - (minus_begin+2));
+		average_u_minus /= (end_min - 1 - (begin_max+2));
 
 		average_u_plus = 0;
-		for (int i = plus_begin+2; i < plus_end - 1; ++i)
-			average_u_plus += received_data[i*frame_width + plus_chan.at(0)];
-		average_u_plus /= (plus_end - 1 - (plus_begin+2));
+		if (!plus_chan.isEmpty())
+		{
+			for (int i = begin_max+2; i < end_min - 1; ++i)
+				average_u_minus += received_data[i*frame_width + plus_chan.at(0)];
+			average_u_minus /= (end_min - 1 - (begin_max+2));
+		}
 	}
 
-	SErrorLog::Instance().write("\n");
-	for (int j = 0; j< err_list.count(); j++)
-		SErrorLog::Instance().writeln(err_list[j]);
-	
+
 	return success_flag;
 }
 

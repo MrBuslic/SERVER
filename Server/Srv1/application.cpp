@@ -5,6 +5,7 @@
 #include <QDialog>
 #pragma warning (pop)
 
+
 int MApplication::get_num_by_name(QString com_name)
 {
 	bool int_flag;
@@ -69,11 +70,11 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), vch_mpsh(true), schwarz_found(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
-
+	ustr_kpi = "КПРД";
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
@@ -85,7 +86,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	try
 	{
 		SRMinit::Instance();
-
+		addModule<SCHWARZModule>();
+		schwarz_found = SCHWARZModule::found;
 		addModule<FOIModule>();
 		addModule<RS422Module>();
 		addModule<OLSModule>();
@@ -100,7 +102,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
-		
 
 		init_pp();
 
@@ -227,8 +228,7 @@ bool MApplication::connect_to_monitor()
 		int ask_code = 0;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-
-		while(!omni.Init(con_str))
+		while(!signalObj->Init(con_str))
 		{
 			ask_code = 2;
 			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
@@ -252,10 +252,12 @@ bool MApplication::connect_to_monitor()
 			signalObj = &SSignalClass::Instance();
 
 			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
-			commonLib::MonAppl* mon = omni.get_Monitor();
+			commonLib::MonAppl* mon = signalObj->get_Monitor();
+			omni.setMonitor(mon);
 			spo_bu.setMonitor(mon);
 
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
 			QObject::connect(mon,	SIGNAL(NPKError(int, QString)),		this,				SLOT(SetNPKError (int, QString)));
@@ -544,17 +546,12 @@ QString MApplication::get_utc()
 	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }
 
-
-void MApplication::getFrameData()
+int MApplication::get_receive_frams_count()
 {
 	try
 	{
-		QVariantList res;
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		/*if(frame_source != MKI || !mki_dev->getReceiveFramesCount())
-			NACHAT_PRIEM_VCH_impl(2, "");*/
-
-		return emit dataFromFrame(mki_dev->getFrameData());
+		return (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getReceiveFramesCount() 
+																 : (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
 	}
 	catch(std::logic_error& err)
 	{
@@ -566,7 +563,35 @@ void MApplication::getFrameData()
 	}
 	catch(...)
 	{
-		toProtocol(QString("Неизвестная ошибка в операторе UE_CHKU_VCH. %1:%2").arg(__FILE__).arg(__LINE__));
+		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. %1:%2").arg(__FILE__).arg(__LINE__));
+	}
+	return 0;
+}
+
+
+void MApplication::getFrameData()
+{
+	try
+	{
+		
+		QVariantList res;
+		if(frame_source == MKI) 
+			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
+		else
+			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
+	}
+
+	catch(std::logic_error& err)
+	{
+		toProtocol(err.what());
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + ". " + err.what());
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в операторе getFrameData. %1:%2").arg(__FILE__).arg(__LINE__));
 	}
 	emit dataFromFrame(QVariantList());
 }

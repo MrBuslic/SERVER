@@ -24,6 +24,10 @@ private:
 	///СЧБК
 	unsigned int schbk;
 public:
+	bool getRezh()
+	{
+		return rezh;
+	}
 	/**
 	*	\brief Передача указателя на OMNIBUSModule
 	*	\param omni - указатель на OMNIBUSModule
@@ -120,6 +124,10 @@ public:
 	void set_mode(bool _mode)
 	{
 		rezh = _mode;
+	}
+	bool get_mode()
+	{
+		return rezh;
 	}
 	/**
 	*	\brief Установка НКЛ

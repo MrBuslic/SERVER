@@ -167,8 +167,9 @@ public:
 	{
 		auto it = addr_words.find(getAddrHash(addr, saddr));
 		if (it == addr_words.end())
-			throw std::exception(QString("Для А/ПА %1/%2 отсутствуют сигналы ОК")\
-			.arg(addr).arg(saddr).toLocal8Bit());
+			return -1; // FIXME
+			//throw std::exception(QString("Для А/ПА %1/%2 отсутствуют сигналы ОК")\
+			//.arg(addr).arg(saddr).toLocal8Bit());
 
 		return it->second;
 	}

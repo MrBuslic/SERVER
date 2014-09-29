@@ -23,9 +23,13 @@
 #include "Listeners/BU_MkoData.h"
 
 #include "Cycle/CycleXMLReader.h"
+#include "Cycle/CycleCore.h"
 
-class MonCyclogramInterface;
+class MonCyclogramService;
+class MonListenerService;
 class ListenersCommiter;
+class MessageDumper;
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -35,14 +39,16 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
-	static const int MSG_POLL_DELAY = 10; // in ms
+	static const int MSG_POLL_DELAY = 5; // in ms
+	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
 	//typedef std::list<OMNI_msg> msg_list;
 	typedef QLinkedList<OMNI_msg> msg_list;
 	///Список сообщений от монитора
 	typedef MonitorListenerInterface* ListenerPtr;
 
-	friend class MonCyclogramInterface;
+	friend class MonCyclogramService;
+	friend class MonListenerService;
 
 	///Деструктор класса Mko_Monitor
 	~Mko_Monitor();
@@ -95,7 +101,7 @@ public:
 	/// Управление мониторингом обменов
 	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords, bool _rxFlag);
+		const QVariantList& _dataWords, bool _rxFlag, int _swd);
 	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
 	XChgMon::XChgState getXChgState(int id);
 
@@ -105,6 +111,7 @@ public:
 	bool stopCyclogram();
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
+	bool getCyclogramStepsState(const QVariantList& steps);
 
 	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
 	void setOnboardTimeTicking(bool active);
@@ -112,7 +119,7 @@ public:
 	void processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState);
 
 public slots:
-	void onCyclogramCompleted(bool result, QVariantList messages);
+	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
 
 public:
 	/// Счётчик подключённых клиентов
@@ -120,24 +127,28 @@ public:
 	void remove_client();
 	void sendNPK(const NPKException& err);
 	void sendTpoDataError(const TpoDataException& err);
-	void sendToLog(const QVariantList& err_list);
+	void sendToLog(const QVariantList& msg_list);
 	///Мьютекс на модификацию флагов регистрации сообщения
 	QMutex msg_mutex;
 	QList<int> awaited_msgs;
 	int awaited_cwd, awaited_swd, awaited_chan;
 	QWaitCondition retrieve_wait;
 	QMutex awaited_map_mutex;
+	QMutex log_mutex;
 	///Флаг успешной регистрации сообщения
 	bool retrieved_flag;
 
 private:
-	MonCyclogramInterface* pHelper;
+	std::unique_ptr<MonCyclogramService> pHelper;
+	std::unique_ptr<MonListenerService> pListenerHelper;
+	// Выполняемая в настоящий момент циклограмма
 	BUCycle::Cyclogram* pRunningCyclogram;
+	// Признак успешного завершения последней циклограммы
 	bool latestCyclogramResults;
+	// Сообщения от последнего запуска циклограммы
 	QVariantList latestCyclogramMessages;
+	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
 
-	///Число слов данных в одной строке при формировании сообщения серверу
-	static const int msgs_in_row = 4;
 	static int clients;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
@@ -155,7 +166,8 @@ private:
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
 	*	\param chan - номер канала, для которого выполняется чтение
 	*/
-	void read_chan(CHANNELS chan, ListenersCommiter* commiter);
+	void read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs);
+	void CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs);
 
 	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
@@ -170,6 +182,7 @@ private:
 	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
 	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
+	std::unique_ptr<MessageDumper> pMessageDumper;
 
 	int alive_cycles;
 	int latestOnboardTick;
@@ -202,6 +215,7 @@ private:
 protected:
 	///Переопределение основной функции потока
 	void run();
+
 signals:
 	/**
 	*	\brief Сигнал для выдачи пакета сообщений клиенту
@@ -221,7 +235,7 @@ public slots:
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);
-	
+	void addDebugMessages(QVariantList msgs);	
 };
 
 template <class StateStorage>
@@ -247,3 +261,16 @@ QVariantList Mko_Monitor::getMArray(
 }
 
 SINGLETON_DEF(Mko_Monitor);
+
+class MonCyclogramService : public BUCycle::ILineAccessor
+{
+	Q_OBJECT
+public:
+	MonCyclogramService(Mko_Monitor* parent);
+	void setupListener(BaseXChgListener* pListener, bool state) override;
+	QVariantList getOkValues(const QVariantList& ids) override;
+	QVariantList getArray(const BU_Data::DataArrayId arrId) override;
+	void addDebugMessages(const QVariantList& msgs) override;
+private:
+	Mko_Monitor* pParent;
+};

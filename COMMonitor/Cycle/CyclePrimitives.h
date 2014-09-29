@@ -8,6 +8,7 @@ class BaseXChgListener;
 
 namespace BUCycle
 {
+	// Описывает обмен на шине МКО
 	struct MkoXchgEndpoint
 	{
 		int line;
@@ -21,6 +22,7 @@ namespace BUCycle
 		QString Description();
 	};
 
+	// Фильтр для значения
 	struct ValueFilter
 	{
 		int valueLo;
@@ -30,15 +32,19 @@ namespace BUCycle
 		bool Check(int value);
 	};
 
+	// Базовый интерфейс для формирования листенеров для различных типов обменов
 	struct MkoBaseXchg
 	{
 		MkoXchgEndpoint mkoParms;
 		
 		virtual ~MkoBaseXchg() {};
+		// Возвращает описание контролируемого обмена
 		virtual QString Description() = 0;
+		// Создаёт листенер для обмена
 		virtual BaseXChgListener* SetupListener() = 0;
 	};
 
+	// Описывает операцию чтения-записи данных по шине МКО
 	struct MkoDataXchg : public MkoBaseXchg
 	{
 		QList<ValueFilter> values;
@@ -50,6 +56,7 @@ namespace BUCycle
 		QVariantList buildXChgFilter();
 	};
 
+	// Описывает обмен в формате Ф4
 	struct MkoF4Xchg : public MkoBaseXchg
 	{
 		int f4cmd;
@@ -58,6 +65,7 @@ namespace BUCycle
 		BaseXChgListener* SetupListener() override;
 	};
 
+	// Описывает запрещённый обмен 
 	struct MkoForbiddenXchg : public MkoBaseXchg
 	{
 		bool isReadOperation;

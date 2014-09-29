@@ -39,10 +39,10 @@ public:
 	{
 		return kfk;
 	}
-	const QByteArray& getSPInf()
+	/*const QByteArray& getSPInf()
 	{
 		return sp;
-	}
+	}*/
 	enum KVIT_FLAGS{NET_KPI = 1, DA_KPI = 2, NET_SCHZK = 4, DA_SCHZK = 8};
 	int getFindKvit();
 	const QList<WORD>& getImitCBKInf()
@@ -92,23 +92,27 @@ public:
 	enum M_Arrays {M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28};
 
 	QString setModeParams(QString mode, QList<int> params);
-	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num);
+	QString compareData(QMap<WORD, WORD>* m_map, QMap<WORD, WORD>* et_map, int M_num, MArray::ERR_TYPE& err_type) const;
 	void clearData();
 	QString fetchAnotherData(const QByteArray& receive_inf,	FrameInf& fi, bool imit_inf);
 	const QList<FrameInf>& getReceiveData();
 	QString fetchCBKInf(const QByteArray& receive_inf);
-	int sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data);
+	void sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<int, QMap<WORD, WORD>* >* frame_data, int block_count, QString& err_str);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
-	const CBK_DATA_M& getSortCBKData();
+	const CBK_DATA_M& getSortCBKData() const;
 	int getFramesCount()
 	{
 		return frames_inf.count();
+	}
+	QString getMArrayDesc(int M_num) const
+	{
+		return mca_desc_map.contains(M_num) ? mca_desc_map[M_num].getDesc()  : "Отсутствует описание";
 	}
 private:
 	bool not_full;
 	int prev_bv;
 	QString setMode(const QString& mode);
-	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map);
+	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD>* >* main_map, const QMap<int, QMap<WORD, WORD>* >* add_map, QString& err_str);
 	QList<FrameInf> frames_inf;
 	CBK_DATA_M sort_cbk_array_data;
 	QList<int> par_rez;

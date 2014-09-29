@@ -12,7 +12,9 @@
 #include <qdir.h>
 #include <QMap>
 
-FrameTcpBasic::FrameTcpBasic(QObject* parent) : QObject(parent), MsgRegN(0), msgHeaderLen(96),
+
+
+FrameTcpBasic::FrameTcpBasic() : MsgRegN(0), msgHeaderLen(96),
 	header_addr_receiver_ind(4), header_addr_sender_ind(8),  header_MsgTypeC_ind(12),	
 	header_msg_reg_n_ind(16),	 header_sec_time_ind(20),	 header_usec_time_ind(24),  
 	header_krp_timeout_ind(28),	 header_kro_timeout_ind(32), header_err_stat_ind(40), 
@@ -61,66 +63,56 @@ unsigned long FrameTcpBasic::sp_getCRC32(unsigned char *buf,unsigned long len)
 QByteArray FrameTcpBasic::createCommandHeader(const int& command, const int& dataSize, int id)
 {
 	QByteArray header;
-	try
-	{
-		header.resize(msgHeaderLen);
-		header.fill('0');
 
-		//MsgTypeC
-		numberIntoBA(header, command, header_MsgTypeC_ind);
+	header.resize(msgHeaderLen);
+	header.fill('0');
 
-		//PVC
-		header[0] = BYTE(0x55); header[1] = BYTE(0xAA);	header[2] = BYTE(0x01); header[3] = BYTE(0x00);
-		header[header_addr_receiver_ind] = BYTE(0x02);//Адреса получателя 
-		header[header_addr_sender_ind] = BYTE(0x01);//Адреса отправителя
+	//MsgTypeC
+	numberIntoBA(header, command, header_MsgTypeC_ind);
 
-		numberIntoBA(header, ++MsgRegN, header_msg_reg_n_ind);//MsgRegN
+	//PVC
+	header[0] = BYTE(0x55); header[1] = BYTE(0xAA);	header[2] = BYTE(0x01); header[3] = BYTE(0x00);
+	header[header_addr_receiver_ind] = BYTE(0x02);//Адреса получателя 
+	header[header_addr_sender_ind] = BYTE(0x01);//Адреса отправителя
 
-		//Time
-		unsigned long rcv_t_sec = numberFromBA<unsigned long>(header, header_sec_time_ind, 4);
-		unsigned long rcv_t_usec = numberFromBA<unsigned long>(header, header_usec_time_ind, 4);
+	numberIntoBA(header, ++MsgRegN, header_msg_reg_n_ind);//MsgRegN
 
-		my_timer.StopCounter();
-		unsigned long send_sec = rcv_t_sec + my_timer.GetSec();
-		unsigned long send_usec = rcv_t_usec + my_timer.GetUSec();
+	//Time
+	unsigned long rcv_t_sec = numberFromBA<unsigned long>(header, header_sec_time_ind, 4);
+	unsigned long rcv_t_usec = numberFromBA<unsigned long>(header, header_usec_time_ind, 4);
 
-		numberIntoBA(header, send_sec, header_sec_time_ind);
-		numberIntoBA(header, send_usec, header_usec_time_ind);
-		//KRO_TIME_OUT
-		const int max_wait_sec = 5;
-		numberIntoBA(header, send_usec + max_wait_sec * 1000000, header_krp_timeout_ind);
-		numberIntoBA(header, send_sec + max_wait_sec, header_kro_timeout_ind);
-		//LinkId
-		numberIntoBA(header, id, header_LinkID_ind);//сокет
-		//LinkStat
-		numberIntoBA(header, 0x10, header_linkStat_ind);
-		//DataSize
-		numberIntoBA(header, dataSize, header_datasize_ind);
+	my_timer.StopCounter();
+	unsigned long send_sec = rcv_t_sec + my_timer.GetSec();
+	unsigned long send_usec = rcv_t_usec + my_timer.GetUSec();
 
-		//CRC32
-		unsigned int crc32_new = sp_getCRC32((unsigned char*)(header.data()), header.size() - 4);
-		numberIntoBA(header, crc32_new, header_crc_header_ind);
-	}
-	catch(std::exception& e)
-	{
-		emit toProtocol(e.what());
-	}
-	catch (...)
-	{
-		emit toProtocol("Неизвестная ошибка");
-	}
-	//saveHeaderToLogFile(QString("%1/command_%2_%3.txt").arg(headers_path).arg(command).arg(frame_num), header);
+	numberIntoBA(header, send_sec, header_sec_time_ind);
+	numberIntoBA(header, send_usec, header_usec_time_ind);
+	//KRO_TIME_OUT
+	const int max_wait_sec = 5;
+	numberIntoBA(header, send_usec + max_wait_sec * 1000000, header_krp_timeout_ind);
+	numberIntoBA(header, send_sec + max_wait_sec, header_kro_timeout_ind);
+	//LinkId
+	numberIntoBA(header, id, header_LinkID_ind);//сокет
+	//LinkStat
+	numberIntoBA(header, 0x10, header_linkStat_ind);
+	//DataSize
+	numberIntoBA(header, dataSize, header_datasize_ind);
+
+	//CRC32
+	unsigned int crc32_new = sp_getCRC32((unsigned char*)(header.data()), header.size() - 4);
+	numberIntoBA(header, crc32_new, header_crc_header_ind);
+
 	return header;
 }
 
-bool FrameTcpBasic::checkKRP(const QByteArray& krp, const int& send_command)
+bool FrameTcpSender::checkKRP(const QByteArray& krp, const int& send_command)
 {
 	//DataSize
 	unsigned int err  = numberFromBA<unsigned int>(krp, header_err_stat_ind);//беру только первый элемент массива ErrStat
 	if(krp.size() != msgHeaderLen)
 		emit toProtocol(QString("Размер КРП не соотвествует требуемому. Принято - 0x%1, Требуется - 0x%2").arg(krp.size()).arg(msgHeaderLen));
 	if(err)
-		emit toProtocol(QString("Результат обработки КРП: %1").arg(err_map.value(err)));
+		emit toProtocol(QString("Результат обработки КРП: %1").arg(getErrDesc(err)));
 
 	unsigned int MsgTypeC = numberFromBA<unsigned int>(krp, header_MsgTypeC_ind);
 	if((MsgTypeC - 1e9) != send_command)
@@ -129,32 +121,9 @@ bool FrameTcpBasic::checkKRP(const QByteArray& krp, const int& send_command)
 	return !err;
 }
 
-bool FrameTcpBasic::checkKRO(const QByteArray& kro)
-{
-	const int bytes_in_frame = 532;
-	if(kro.size() < msgHeaderLen)
-	{
-		emit toProtocol("Ошибка: размер сообщения меньше заголовка");
-		return false;
-	}
 
-	/*unsigned int MsgTypeC = numberFromBA<unsigned int>(kro, header_MsgTypeC_ind);
-	if((MsgTypeC - 2e9) != send_command)
-		emit toProtocol(QString("Код типа сообщения не соответствует отправленному(минус 2e9).Отправлено - 0x%1, Принято(минус 2e9) - 0x%2").arg(send_command, 4, 16, QChar('0')).arg(unsigned int(MsgTypeC - 2e9), 4, 16, QChar('0')));*/
-
-	//DataSize
-	unsigned int data_size  = numberFromBA<unsigned int>(kro, header_datasize_ind);
-	if(data_size != bytes_in_frame)
-		emit toProtocol(QString("Размер сообщения не соотвествует требуемому. Принято(в заголовке) - 0x%1, Требуется - 0x%2").arg(data_size).arg(bytes_in_frame));
-	
-	int code = numberFromBA<unsigned int>(kro, msgHeaderLen);
-	if(code)
-		emit toProtocol(QString("Результат обработки КРО: %1").arg(err_map.value(code)));
-	return !code;
-}
-
-FrameTcpSender::FrameTcpSender(QObject* parent) :
-FrameTcpBasic(parent), sendSocket(0), port(50224), KROReceiveEvent(CreateEvent(NULL, TRUE, FALSE, NULL)),
+FrameTcpSender::FrameTcpSender(QObject* parent) : QObject(parent),
+FrameTcpBasic(), sendSocket(0), port(50224), KROReceiveEvent(CreateEvent(NULL, TRUE, FALSE, NULL)),
 	cur_frame_mode(RPIK_MODES::VYKL)
 {
 
@@ -163,7 +132,10 @@ FrameTcpBasic(parent), sendSocket(0), port(50224), KROReceiveEvent(CreateEvent(N
 FrameTcpSender::~FrameTcpSender()
 {
 	if(sendSocket)
+	{
+		sendSocket->disconnectFromHost();
 		delete sendSocket;
+	}
 }
 
 bool FrameTcpSender::isConnectedToMKI()
@@ -179,8 +151,10 @@ bool FrameTcpSender::connectToMKI()
 	if(!isConnectedToMKI())
 	{
 		if(sendSocket)
+		{
+			sendSocket->disconnectFromHost();
 			delete sendSocket;
-		
+		}
 		sendSocket = new QTcpSocket;
 		sendSocket->connectToHost(remoteHost, port);
 		if(!sendSocket->waitForConnected(3000))
@@ -201,116 +175,54 @@ void FrameTcpSender::disconnectFromMKI()
 bool FrameTcpSender::setMKU_RU(FrameTcpSender::RU_MODES mode)
 {
 	const int ru_command = 10102;
-	return execOneByteCommand(ru_command, int(mode));
+	QByteArray ba;
+	numberIntoBA(ba, int(mode), 0);
+	return execEasyByteCommand(ru_command, ba);
 }
 
 bool FrameTcpSender::setMT_UA(const QList<int>& ip_list)
 {
-	if(!connectToMKI())
-		return false;
-
-	if(!sendSocket)
-	{
-		emit toProtocol("Нет подключения к МКИ");
-		return false;
-	}
 
 	const int ua_command = 1, dataSize = 808, addr_start_ind = 4, ip_start_ind = 404;
-	const int crc_body_ind = dataSize - 4;
-	QByteArray send_msg = createCommandHeader(ua_command, dataSize/*, port*/);
-	send_msg.resize(send_msg.size() + dataSize);
-	std::fill_n(send_msg.begin() + msgHeaderLen, dataSize, 0);
-
-	numberIntoBA(send_msg, ip_list.size(), msgHeaderLen);//ADDR_N
+	int crc_body_ind = dataSize - 4;
+	QByteArray ba; 
+	ba.resize(dataSize);
+	ba.fill(0, dataSize);
+	numberIntoBA(ba, ip_list.size(), 0);//ADDR_N
 	for(auto itr(ip_list.begin()), end(ip_list.end()); itr != end;  ++itr)
 	{
 		int ind = std::distance(ip_list.begin(), itr);
-		numberIntoBA(send_msg, ind + 1, msgHeaderLen + addr_start_ind + ind * 4);//ADDR[ADDR_N]
-		numberIntoBA(send_msg, *itr, msgHeaderLen + ip_start_ind + ind * 4);//IP_ADDR[ADDR_N]
+		numberIntoBA(ba, ind + 1, addr_start_ind + ind * 4);//ADDR[ADDR_N]
+		numberIntoBA(ba, *itr, ip_start_ind + ind * 4);//IP_ADDR[ADDR_N]
 	}
-	
-	///body for CRC32
-	QByteArray body;
-	body.resize(dataSize);
-	std::copy(send_msg.begin() + msgHeaderLen, send_msg.end(), body.begin());
-	numberIntoBA(send_msg, sp_getCRC32((unsigned char*)body.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
-
-	sendSocket->write(send_msg);
-
-	if(!sendSocket->waitForBytesWritten(3000))
-		toProtocol(QString("Ошибка записи сообщения %1").arg(sendSocket->errorString()));
-	else
-	{
-		if(!sendSocket->waitForReadyRead(10000))
-			toProtocol(QString("Ошибка: отсутствие КРП").arg(sendSocket->errorString()));
-		else
-		{
-			QByteArray ba = sendSocket->readAll();
-			bool res = waitKRO();
-			res &= checkKRP(ba, ua_command);
-			return res;
-		}
-	}
-	return false;
+	return execEasyByteCommand(ua_command, ba);
 }
 
 bool FrameTcpSender::setMKU_RR(FrameTcpSender::RR_MODES mode)
 {
 	const int rr_command = 10101;
-	return execOneByteCommand(rr_command, int(mode));
+	QByteArray ba;
+	numberIntoBA(ba, int(mode), 0);
+	return execEasyByteCommand(rr_command, ba);
 }
 
 bool FrameTcpSender::setMZ_MVI(const QList<int>& addr_list, const int& I_TYPE)
 {
-	if(!connectToMKI())
-		return false;
-
-	if(!sendSocket)
-	{
-		emit toProtocol("Нет подключения к МКИ");
-		return false;
-	}
 	const int mvi_command = 10110, dataSize = 248, type_arr_ind = 4, type_prd_ind = 84,  addr_start_ind = 164;
-	
-	const int crc_body_ind = dataSize - 4;
-	QByteArray send_msg = createCommandHeader(mvi_command, dataSize/*, port*/);
-	send_msg.resize(msgHeaderLen + dataSize);
-	std::fill_n(send_msg.begin() + msgHeaderLen, dataSize, 0);
-
-	numberIntoBA(send_msg, addr_list.size(), msgHeaderLen);//ADDR_N
-	numberIntoBA(send_msg, I_TYPE, msgHeaderLen + type_arr_ind);//I_TYPE
-	numberIntoBA(send_msg, 0, msgHeaderLen + type_prd_ind);//PRD
-	
+	QByteArray ba; 
+	ba.resize(dataSize);
+	ba.fill(0, dataSize);
+	numberIntoBA(ba, addr_list.size(), 0);//ADDR_N
+	numberIntoBA(ba, I_TYPE, type_arr_ind);//I_TYPE
+	numberIntoBA(ba, 0,  type_prd_ind);//PRD
 	for(auto itr(addr_list.begin()), end(addr_list.end()); itr != end;  ++itr)
 	{
 		int ind = std::distance(addr_list.begin(), itr);
-		numberIntoBA(send_msg, I_TYPE, msgHeaderLen + type_arr_ind + ind * 4);//I_TYPE
-		numberIntoBA(send_msg, 0, msgHeaderLen + type_prd_ind + ind * 4);//PRD
-		numberIntoBA(send_msg, ind + 1, msgHeaderLen + addr_start_ind + ind * 4);//ADDR[ADDR_N]
+		numberIntoBA(ba, I_TYPE, type_arr_ind + ind * 4);//I_TYPE
+		numberIntoBA(ba, 0, type_prd_ind + ind * 4);//PRD
+		numberIntoBA(ba, ind + 1, addr_start_ind + ind * 4);//ADDR[ADDR_N]
 	}
-	///body for CRC32
-	QByteArray body;
-	body.resize(dataSize);
-	std::copy(send_msg.begin() + msgHeaderLen, send_msg.end(), body.begin());
-	numberIntoBA(send_msg, sp_getCRC32((unsigned char*)body.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
-
-	sendSocket->write(send_msg);
-
-	if(!sendSocket->waitForBytesWritten(3000))
-		toProtocol(QString("Ошибка записи сообщения %1").arg(sendSocket->errorString()));
-	else
-	{
-		if(!sendSocket->waitForReadyRead(10000))
-			toProtocol(QString("Ошибка: отсутствие КРП").arg(sendSocket->errorString()));
-		else
-		{
-			QByteArray ba = sendSocket->readAll();
-			bool res = waitKRO();
-			res &=  checkKRP(ba, mvi_command);
-			return res;
-		}
-	}
-	return false;
+	return execEasyByteCommand(mvi_command, ba);
 }
 
 bool FrameTcpSender::setMKU_RPIK(FrameTcpSender::RPIK_MODES mode)
@@ -321,11 +233,14 @@ bool FrameTcpSender::setMKU_RPIK(FrameTcpSender::RPIK_MODES mode)
 		return true;
 	}*/
 	cur_frame_mode = mode;
-	const int rpik_command = 10103;
-	return execOneByteCommand(rpik_command, int(mode));
+	const int rpik_command = 10103, ka_num = 123;
+	QByteArray ba;
+	numberIntoBA(ba, int(mode), 0);
+	numberIntoBA(ba, ka_num, 4);
+	return execEasyByteCommand(rpik_command, ba);
 }
 
-bool FrameTcpSender::execOneByteCommand(int command, int one_byte_body)
+bool FrameTcpSender::execEasyByteCommand(int command, QByteArray body)
 {
 	if(!connectToMKI())
 		return false;
@@ -335,15 +250,15 @@ bool FrameTcpSender::execOneByteCommand(int command, int one_byte_body)
 		emit toProtocol("Нет подключения к МКИ");
 		return false;
 	}
-	const int dataSize = 8, crc_body_ind = 4;
+	int dataSize = body.count() + 4, crc_body_ind = body.count();
 	QByteArray send_msg = createCommandHeader(command, dataSize/*, port*/);
 	send_msg.resize(msgHeaderLen + dataSize);
 
-	numberIntoBA(send_msg, one_byte_body, msgHeaderLen);//MODE
+	std::copy(body.begin(), body.end(), send_msg.begin() + msgHeaderLen);
 	///body for CRC32
-	QByteArray body;
-	std::copy(send_msg.begin() + msgHeaderLen, send_msg.end(), std::back_inserter(body));
-	numberIntoBA(send_msg, sp_getCRC32((unsigned char*)body.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
+	QByteArray tmp;
+	std::copy(send_msg.begin() + msgHeaderLen, send_msg.end(), std::back_inserter(tmp));
+	numberIntoBA(send_msg, sp_getCRC32((unsigned char*)tmp.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
 
 	sendSocket->write(send_msg);
 
@@ -361,7 +276,6 @@ bool FrameTcpSender::execOneByteCommand(int command, int one_byte_body)
 			return res;
 		}
 	}
-	
 	return false;
 }
 
@@ -385,15 +299,41 @@ bool FrameTcpSender::waitKRO()
 }
 
 
-FrameTcpReceiver::FrameTcpReceiver(QObject* parent) :
-	FrameTcpBasic(parent), working(true),  port(50164), need_receive_frames(false),
-	frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
-	frame_num(0), imit_inf(false), need_frame_num(-1), KvitFrameDataEvent(CreateEventA(0, false, false, ""))
+FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
+	FrameTcpBasic(), working(true),  port(50164), need_receive_frames(false),
+	default_frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
+	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin")
 {
-	future_fi = prom_fi.get_future();
+	frames_path = default_frames_path;
 	//checkPath(frames_path);
-	checkPath(frames_path + "/RECEIVE_INFO");
+	checkPath(frames_path);
+	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
 //	connect(&pfi, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocol(QString)));
+}
+
+
+bool FrameTcpReceiver::checkKRO(const QByteArray& kro)
+{
+	const int bytes_in_frame = 532;
+	if(kro.size() < msgHeaderLen)
+	{
+		emit toProtocol("Ошибка: размер сообщения меньше заголовка");
+		return false;
+	}
+
+	/*unsigned int MsgTypeC = numberFromBA<unsigned int>(kro, header_MsgTypeC_ind);
+	if((MsgTypeC - 2e9) != send_command)
+		emit toProtocol(QString("Код типа сообщения не соответствует отправленному(минус 2e9).Отправлено - 0x%1, Принято(минус 2e9) - 0x%2").arg(send_command, 4, 16, QChar('0')).arg(unsigned int(MsgTypeC - 2e9), 4, 16, QChar('0')));*/
+
+	//DataSize
+	unsigned int data_size  = numberFromBA<unsigned int>(kro, header_datasize_ind);
+	if(data_size != bytes_in_frame)
+		emit toProtocol(QString("Размер сообщения не соотвествует требуемому. Принято(в заголовке) - 0x%1, Требуется - 0x%2").arg(data_size).arg(bytes_in_frame));
+	
+	int code = numberFromBA<unsigned int>(kro, msgHeaderLen);
+	if(code)
+		emit toProtocol(QString("Результат обработки КРО: %1").arg(getErrDesc(code)));
+	return !code;
 }
 
 FrameTcpReceiver::~FrameTcpReceiver()
@@ -403,16 +343,16 @@ FrameTcpReceiver::~FrameTcpReceiver()
 
 bool FrameTcpReceiver::startListen()
 {
-	if(listenServer.isListening())
+	if(listenServer->isListening())
 		return true;
 
 	pfi.clearData();
 
-	if(listenServer.listen(QHostAddress::Any, port))
-		connect(&listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot()));
+	if(listenServer->listen(QHostAddress::Any, port))
+		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot())/*, Qt::QueuedConnectionction*/);
 	else
 	{
-		emit toProtocol(QString("Ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer.errorString()));
+		emit toProtocol(QString("Ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer->errorString()));
 		return false;
 	}
 	return true;
@@ -444,11 +384,8 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 			return false;
 		}
 	}
-	unsigned int receiver = numberFromBA<unsigned int>(receive_inf, header_addr_receiver_ind);//Адреса получателя 
-	unsigned int sender = numberFromBA<unsigned int>(receive_inf, header_addr_sender_ind);//Адреса отправителя
-	unsigned int MsgRegN = numberFromBA<unsigned int>(receive_inf, header_msg_reg_n_ind);//MsgRegN
-	unsigned int MsgTypeC = numberFromBA<unsigned int>(receive_inf, header_MsgTypeC_ind);//MsgTypeC 
 	
+	unsigned int MsgTypeC = numberFromBA<unsigned int>(receive_inf, header_MsgTypeC_ind);//MsgTypeC 
 	bool res = true;
 
 	if(MsgTypeC > 2e9) 
@@ -458,14 +395,24 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 	}
 	else
 	{
-		if(need_receive_frames)
-		{
-			++frame_num;
-			res = saveFrame(receive_inf);
-
+			unsigned int receiver = numberFromBA<unsigned int>(receive_inf, header_addr_receiver_ind);//Адреса получателя 
+			unsigned int sender = numberFromBA<unsigned int>(receive_inf, header_addr_sender_ind);//Адреса отправителя
+			unsigned int MsgRegN = numberFromBA<unsigned int>(receive_inf, header_msg_reg_n_ind);//MsgRegN
+			if(need_receive_frames)
+			{
+				++frame_num;
+				res = saveFrame(receive_inf);
+				if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
+				{
+					need_receive_frames = false;
+					frame_num = 0;
+					emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
+				}
+			}
+			//ИЗ-ЗА ПОТЕРИ СВЯЗИ СО ШКАФОМ МКИ ОТКЛЮЧЕНА ОТПРАВКА ОТВЕТНЫХ СООБЩЕНИЙ
 			//Формирование квитанции по заголовку
 			int command = numberFromBA<unsigned int>(msg_header, header_MsgTypeC_ind);
-			QByteArray new_header = createCommandHeader(command, 0/*, port*/);
+			QByteArray new_header = createCommandHeader(command, 0);
 
 			//Меняем получателя и отправителя
 			numberIntoBA(new_header, receiver, header_addr_sender_ind);
@@ -476,15 +423,13 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 				emit toProtocol(QString("Ошибка отправки квитанции о принятии кадра %1").arg(socket->errorString()));
 				res = false;
 			}
-			if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
+			if(need_receive_frames && max_frames_need_receive && (frame_num >= max_frames_need_receive))
 			{
 				need_receive_frames = false;
 				frame_num = 0;
 				emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
 			}
-		}
 	}
-	
 	return res;
 }
 
@@ -492,34 +437,48 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
 	receive_inf.remove(0, msgHeaderLen);
-	QFile frame_file(QString("%1/RECEIVE_INFO/shit_frame%2.bin").arg(frames_path).arg(frame_num));
+	///потом удалить ибо отладочное
+	
+	QFile frame_file(QString("%1/BEFORE_CLEAN/shit_frame%2.bin").arg(frames_path).arg(frame_num));
 	if(!frame_file.open(QIODevice::WriteOnly))
 		return false;
 
 	frame_file.write(receive_inf, receive_inf.count());
 	frame_file.close();
-
+	////////////////////////////////////////////////////////////////////
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	checkHatAndRemove(receive_inf);
+	//checkFrameAndRemoveSpecInfAndPSP(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
+	//for ShamSham///////////////////////////////////////////
+	QFile frame_file3(QString("%1/BEFORE_CLEAN/with_psp_frame%2.bin").arg(frames_path).arg(frame_num));
+	if(!frame_file3.open(QIODevice::WriteOnly))
+		return false;
+
+	frame_file3.write(receive_inf, receive_inf.count());
+	frame_file3.close();
+
+	removePSP(receive_inf);
+	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	res_str += pfi.fetchCBKInf(receive_inf);
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
 
-	if(frame_num == need_frame_num)
+	if((frame_num == need_frame_num) || (frame_num == (need_frame_num +1)))
 	{
-		//emit toProtocol("___________________СБОР КВИТАНЦИЙ___________________");
+		emit toProtocol(QString("___________________СБОР КВИТАНЦИЙ______need_frame_num_______ %1").arg(frame_num));
 		//prom_fi.set_value(fi);
 		last_fi_sync = fi;
-		need_frame_num = -1;
-		SetEvent(KvitFrameDataEvent);
+		if(frame_num == (need_frame_num +1))
+			need_frame_num = -1;
+		condition.wakeAll();
 	}
 
 
 	emit toProtocol(res_str);
 
-	QFile frame_file2(QString("%1/RECEIVE_INFO/frame%2.bin").arg(frames_path).arg(frame_num));
+	QFile frame_file2(QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num)));
 	if(!frame_file2.open(QIODevice::WriteOnly))
 		return false;
 
@@ -586,7 +545,50 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 	}
 }
 
+void FrameTcpReceiver::removePSP(QByteArray& frame_data)
+{
+	const int spec_inf = 8;
+	int cur_err_count = 0;
+	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+	{		
+		receive_inf.remove(cur_ind, psp_size);
+		int end = cur_ind +  bytes_in_str;
+		if((cur_ind + bytes_in_str) >= count)
+			end = count;
+	}
+}
+
 void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
+{
+	const int spec_inf = 8;
+	int cur_err_count = 0;
+	for(int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += (bytes_in_str +psp_size), ++str_num)
+	{		
+		int end = cur_ind +  bytes_in_str + psp_size;
+		if(end >= count)
+			end = count;
+
+		///Проверка строки на наличие сбоев
+		BYTE first = receive_inf[end];
+		BYTE second = receive_inf[end + 1];
+		receive_inf.remove(end, spec_inf);
+
+		WORD control_word = (second << 8) | first;
+		int max_err_in_frame = 5;
+		if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
+		{
+			int inf_in_str = control_word & 0x7fff;
+			if(cur_err_count < max_err_in_frame)
+				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));
+			if(cur_err_count == max_err_in_frame)
+				emit toProtocol("Количество ошибок превысило допустимое");
+
+			++cur_err_count;
+		}
+	}
+}
+
+void FrameTcpReceiver::checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data)
 {
 	const int spec_inf = 8;
 	int cur_err_count = 0;
@@ -619,28 +621,31 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 
 void FrameTcpReceiver::stopListen()
 {
-	disconnect(&listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot()));
-	listenServer.close();
+	disconnect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()));
+	listenServer->close();
+	quit();
 }
 
 void FrameTcpReceiver::receiveSlot()
 {
 	receiveSocket.reset();
-	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer.nextPendingConnection());
-
+	receiveSocket->disconnectFromHost();
+	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
 	readData(receiveSocket.get());
 }
 
-void FrameTcpReceiver::checkPath(QString path)
+bool FrameTcpReceiver::checkPath(QString path)
 {
 	QDir dir(path);
 	if(!dir.exists())
-		dir.mkpath(path);
+		return dir.mkpath(path);
 	else
 	{
+		bool res= true;
 		foreach(QString dirFile, dir.entryList(QDir::NoDotAndDotDot | QDir::Files))
-		dir.remove(dirFile);
+			res &= dir.remove(dirFile);
 	}
+	return true;
 }
 
 const QList<FrameInf>& FrameTcpReceiver::getReceiveData()
@@ -660,7 +665,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 			  tWork_ind = 20,	nF_ind = 28,	pIm_ind = 32, 
 			  pSb_ind = 36,		kSb_ind = 40,	errSev_ind = 44, 
 			  errStr_ind = 48,		strSize_ind = 52,	numStr_ind = 56,
-			  hat_size = 60, crc32_ind = frame_data.size() - 5;
+			  ka_num = 60, hat_size = 64, crc32_ind = frame_data.size() - 5;
 
 	int pSb = numberFromBA<int>(frame_data, pSb_ind);
 	res &= (pSb != 1);//1 норма, 2 - err
@@ -698,24 +703,84 @@ void FrameTcpReceiver::kpiSend()
 {
 	last_fi_sync = FrameInf();
 	need_frame_num = frame_num + 1;
-	//emit toProtocol(QString("!____!___!____KPI_SEND__Frame need num___%1________!_____!").arg(need_frame_num));
+	emit toProtocol(QString("!____!___!____KPI_SEND__Frame need num___%1________!_____!").arg(need_frame_num));
 }
-/*
+
 void FrameTcpReceiver::run()
 {
 	pfi.clearData();
 
 	listenServer = std::shared_ptr<QTcpServer>(new QTcpServer());
+	
 	if(listenServer->listen(QHostAddress::Any, port))
-		connect(listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot()));
+		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()), Qt::DirectConnection);
 	else
 	{
-		emit toProtocol(QString("Ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer.errorString()));
+		emit toProtocol(QString("Ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer->errorString()));
 		return;
 	}
 	while(listenServer->isListening())
+		listenServer->waitForNewConnection(INFINITE);
+}
+
+QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
+{
+	res.clear();
+	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum));
+	QList<QByteArray> ret_list;
+	res = readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
+	return ret_list;
+}
+
+QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list)
+{
+
+	QString res = "";
+	QFile file(f_name);
+	if(!file.open(QIODevice::ReadOnly))
 	{
-		Sleep(100);
-		QCoreApplication::processEvents();
+		ret_list.clear();
+		return  QString("Ошибка чтения файла %1").arg(file.fileName());
 	}
-}*/
+
+	if(endStrNum < startStrNum)
+	{
+		int tmp = startStrNum;
+		startStrNum = endStrNum;
+		endStrNum = tmp;
+	}
+
+	if(startStrNum < 0)
+		startStrNum = 0;
+
+	if(endStrNum < 0)
+		endStrNum = 0;
+
+	int need_strs = (endStrNum == startStrNum) ? 1 : endStrNum - startStrNum + 1;
+
+	file.seek(startStrNum * bytes_in_str);
+	for(int i = 0; i < need_strs; ++i)
+		ret_list.push_back(file.read(bytes_in_str));
+	file.close();
+
+	return res;
+}
+
+bool FrameTcpReceiver::setFramesPath(const QString& new_path)
+{
+	frames_path = new_path;
+
+	frames_path.trimmed();
+	if(frames_path.isEmpty())
+		frames_path = default_frames_path;
+	else
+	{
+		if(!frames_path.contains(QRegExp("^\\w\\:.*")))
+			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/"  : "") + frames_path;
+	}
+	if(!checkPath(frames_path) || !checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path)))
+		return false;
+
+	
+	return true;
+}

@@ -71,22 +71,22 @@ MemShareClass::MemShareClass(MemShareClass::pfnLogger p_Logger) : pLogger(p_Logg
 
 /*!
  * \brief
- * Обработчик установки соединения
+ * РћР±СЂР°Р±РѕС‚С‡РёРє СѓСЃС‚Р°РЅРѕРІРєРё СЃРѕРµРґРёРЅРµРЅРёСЏ
  * 
  * \param server
- * Указатель на объект соединения с отладчиком.
+ * РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РѕР±СЉРµРєС‚ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ РѕС‚Р»Р°РґС‡РёРєРѕРј.
  * 
  * \returns
- * Код нового состояния сервера.
+ * РљРѕРґ РЅРѕРІРѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ СЃРµСЂРІРµСЂР°.
  * 
- * Выполняется отправка текущей конфигурации крейта, относящейся к ЦБК, отладчику.
+ * Р’С‹РїРѕР»РЅСЏРµС‚СЃСЏ РѕС‚РїСЂР°РІРєР° С‚РµРєСѓС‰РµР№ РєРѕРЅС„РёРіСѓСЂР°С†РёРё РєСЂРµР№С‚Р°, РѕС‚РЅРѕСЃСЏС‰РµР№СЃСЏ Рє Р¦Р‘Рљ, РѕС‚Р»Р°РґС‡РёРєСѓ.
  * 
  */
 MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 {
 	if (server->RxMsg()->bStart)
 	{
-		pLogger("Установка нового соединения.");
+		pLogger("РЈСЃС‚Р°РЅРѕРІРєР° РЅРѕРІРѕРіРѕ СЃРѕРµРґРёРЅРµРЅРёСЏ.");
 		server->TxMsg()->Clear();
 		server->TxMsg()->bStart = true;
 		memcpy(server->TxMsg()->data, &pko_addr, 4);
@@ -102,19 +102,19 @@ MemShareClass::servstate MemShareClass::cbConnecting(MemMapServer* server)
 
 /*!
  * \brief
- * Обработчик этапа авторизации
+ * РћР±СЂР°Р±РѕС‚С‡РёРє СЌС‚Р°РїР° Р°РІС‚РѕСЂРёР·Р°С†РёРё
  * 
  * \param server
- * Указатель на объект соединения с отладчиком.
+ * РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РѕР±СЉРµРєС‚ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ РѕС‚Р»Р°РґС‡РёРєРѕРј.
  * 
  * \returns
- * Код нового состояния сервера.
+ * РљРѕРґ РЅРѕРІРѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ СЃРµСЂРІРµСЂР°.
  */
 MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
 {
 	if (server->RxMsg()->bSuccess)
 	{
-		pLogger("Соединение успешно.");
+		pLogger("РЎРѕРµРґРёРЅРµРЅРёРµ СѓСЃРїРµС€РЅРѕ.");
 		return eRead;
 	}
 	return eError;
@@ -122,20 +122,20 @@ MemShareClass::servstate MemShareClass::cbHandshake(MemMapServer* server)
 
 /*!
  * \brief
- * Обработчик операции чтения
+ * РћР±СЂР°Р±РѕС‚С‡РёРє РѕРїРµСЂР°С†РёРё С‡С‚РµРЅРёСЏ
  * 
  * \param server
- * Указатель на объект соединения с отладчиком.
+ * РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РѕР±СЉРµРєС‚ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ РѕС‚Р»Р°РґС‡РёРєРѕРј.
  * 
  * \returns
- * Код нового состояния сервера.
+ * РљРѕРґ РЅРѕРІРѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ СЃРµСЂРІРµСЂР°.
  */
 MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 {
 	if (server->RxMsg()->bFinal)
 	{
 		testSucceeded = server->RxMsg()->bSuccess;
-		pLogger(QString("Вывод: %1\nУспех: %2\nЗакрытие соединения...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
+		pLogger(QString("Р’С‹РІРѕРґ: %1\nРЈСЃРїРµС…: %2\nР—Р°РєСЂС‹С‚РёРµ СЃРѕРµРґРёРЅРµРЅРёСЏ...").arg(QString(server->RxMsg()->data)).arg(server->RxMsg()->bSuccess));
 		return eFin;
 	}
 	else
@@ -149,7 +149,7 @@ MemShareClass::servstate MemShareClass::cbRead(MemMapServer* server)
 
 /*!
  * \brief
- * Инициализация внутренних состояний
+ * РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РІРЅСѓС‚СЂРµРЅРЅРёС… СЃРѕСЃС‚РѕСЏРЅРёР№
  * 
  */
 void MemShareClass::InitStates()
@@ -161,13 +161,13 @@ void MemShareClass::InitStates()
 
 /*!
  * \brief
- * Запуск тестирования ЦБК
+ * Р—Р°РїСѓСЃРє С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ Р¦Р‘Рљ
  * 
  * \param testName
- * Путь до скрипта тестирования.
+ * РџСѓС‚СЊ РґРѕ СЃРєСЂРёРїС‚Р° С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ.
  * 
  * \returns
- * Результат тестирования.
+ * Р РµР·СѓР»СЊС‚Р°С‚ С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ.
  * 
  */
 bool MemShareClass::RunTests(const QString& testName)
@@ -176,7 +176,7 @@ bool MemShareClass::RunTests(const QString& testName)
 	if (!info.exists())
 	{
 		if (system("subst S: D:\\SM") != 0)
-			throw std::exception(QString("Не удалось смонтировать диск S: (%1)").arg(GetLastError()).toLocal8Bit(), -1);
+			throw std::exception(QString("РќРµ СѓРґР°Р»РѕСЃСЊ СЃРјРѕРЅС‚РёСЂРѕРІР°С‚СЊ РґРёСЃРє S: (%1)").arg(GetLastError()).toLocal8Bit(), -1);
 	};
 
 	testSucceeded = false;
@@ -191,7 +191,7 @@ bool MemShareClass::RunTests(const QString& testName)
 	proc.start(testName);
 	
 	if(!proc.waitForStarted(3000))
-		throw std::exception(QString("Не удалось запустить '%1'.").arg(testName).toLocal8Bit(), -1);
+		throw std::exception(QString("РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РїСѓСЃС‚РёС‚СЊ '%1'.").arg(testName).toLocal8Bit(), -1);
 
 	int nTries = 0;
 	const int MAX_TRIES = 5;
@@ -202,7 +202,7 @@ bool MemShareClass::RunTests(const QString& testName)
 			//if (state == eConnecting) //connection timeout processing
 			{
 				if (++nTries == MAX_TRIES)
-					throw std::exception("Разрыв соединения", -1);
+					throw std::exception("Р Р°Р·СЂС‹РІ СЃРѕРµРґРёРЅРµРЅРёСЏ", -1);
 			}
 			continue;
 		}
@@ -214,7 +214,7 @@ bool MemShareClass::RunTests(const QString& testName)
 		state = (this->*func)(&server);
 		
 		if (state == eError)
-			throw std::exception("Ошибка протокола. Выход.", -1);
+			throw std::exception("РћС€РёР±РєР° РїСЂРѕС‚РѕРєРѕР»Р°. Р’С‹С…РѕРґ.", -1);
 	}
 	
 	return testSucceeded;
