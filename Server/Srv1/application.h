@@ -93,6 +93,17 @@ enum ERROR_CODES
 
 #include <windows.h>
 
+#include <iostream>
+#include <fstream>
+#include <boost/spirit/home/qi/operator/alternative.hpp>
+#include <boost/spirit/home/qi/operator/kleene.hpp>
+#include <boost/spirit/home/qi/operator/sequence.hpp>
+#include <boost/spirit/home/qi/string/lit.hpp>
+#include <boost/spirit/include/qi_list.hpp>
+#include <boost/spirit/include/qi_char_class.hpp>
+#include <boost/spirit/include/qi_omit.hpp>
+#include <boost/spirit/include/qi_raw.hpp>
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -176,6 +187,92 @@ public:
 	{
 		return imit_kvit_word;
 	}
+
+	/**
+	*	\brief Разбор массива имитации обмена с ЦБК
+	*	Лист пар. В паре first - формат сообщ., second - 32 слова данных
+	*	\param FName - адрес фала
+	*/
+	QList<std::pair<QString, QString>> pmiosCBK(QString FName) 
+	{
+		std::pair<QString, QString> S;
+		QList<std::pair<QString, QString>> mylist;
+		std::string str;
+		std::string output;
+		std::string output2;
+		std::string SFName = FName.toStdString(); 
+		using namespace boost::spirit::qi;
+
+		std::ifstream f;
+		f.open(SFName, std::ios::in);
+		if (f)
+		{
+			while (f.good())
+			{
+				getline(f, str);
+				output ="";
+				output2 = "";
+
+				parse(str.begin(), str.end(),
+					omit[*alnum % lit(":")]
+				>> omit[lit(".")]
+				>> omit[*alnum]
+				>> omit[lit("	") >> (alnum)]
+				>> omit[lit("	") >> (char_ >> char_)]
+				>> omit[lit("	")]
+				//"Формат 1"
+				>> omit[char_ >> char_ >> char_ >> char_ >> char_ >> char_] 
+				>> omit[char_ >> char_ >> char_ >> char_ >> char_ >> char_]
+				>> omit[lit(" ") >> *alnum]
+				>> omit[lit("	")]
+				//"БОКИ И"
+				>> omit[char_ >> char_ >>char_ >> char_ >> char_ >> char_ >> char_ >> char_] 
+				>> omit[(lit(" ")) >> char_ >> char_]
+				>> raw[*alnum]
+				, output);
+				
+				parse(str.begin(), str.end(),
+					omit[*alnum % lit(":")]
+				>> omit[lit(".")]
+				>> omit[*alnum]
+				>> omit[lit("	") >> (alnum)]
+				>> omit[lit("	") >> (char_ >> char_)]
+				>> omit[lit("	")]
+				//"Формат 1"
+				>> omit[char_ >> char_ >> char_ >> char_ >> char_ >> char_] 
+				>> omit[char_ >> char_ >> char_ >> char_ >> char_ >> char_]
+				>> omit[lit(" ") >> *alnum]
+				>> omit[lit("	")]
+				//"БОКИ И"
+				>> omit[char_ >> char_ >>char_ >> char_ >> char_ >> char_ >> char_ >> char_] 
+				>> omit[(lit(" ")) >> char_ >> char_]
+				>> omit[*alnum]
+				>> omit[(lit(" ") >> char_ >> char_ >> lit(" "))|(*lit(" "))]
+
+				>> omit[lit("	")]
+				>> omit[*alnum]
+				>> omit[lit(" ")]
+				>> omit[char_ >> char_ >>char_ >> char_ >> char_ >> char_]
+				>> omit[lit(" ")]
+				>> omit[*alnum]
+				>> omit[lit(" ")]
+				>> omit[*alnum]
+				>> omit[lit("	")]
+				>> raw[*alnum % lit(" ")]
+				>> raw[lit(" ") >> *alnum]
+				, output2);
+
+				if ((output != "")&&(output2 != ""))
+				{
+					S.first = QString::fromStdString(output);
+					S.second = QString::fromStdString(output2);
+					mylist.push_back(S);
+				}
+			}
+		}
+		return mylist;
+	}
+
 
 	/**
 	 *	\brief Получение списка подключенных модулей
