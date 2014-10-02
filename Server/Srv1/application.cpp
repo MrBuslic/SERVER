@@ -595,3 +595,19 @@ void MApplication::getFrameData()
 	}
 	emit dataFromFrame(QVariantList());
 }
+
+
+AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
+{
+	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
+	if (itr == ab_imitators[MKO].end())
+	{
+		boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
+		ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+		commonLib::MonAppl* mon = signalObj->get_Monitor();
+		QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ab_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+		ab_imitators[MKO].insert(ADR, ab_imitator);
+		return ab_imitator.get();
+	}
+	return itr->get();
+}

@@ -456,6 +456,8 @@ public slots:
 	int SOSTOYANIE_IMIT_KADR();
 	int OTKLYUCHIT_IMIT_KADR();
 	int OCHISTIT_IMIT_KADR();
+	int REZHIM_IMIT_KADR(QString REZH);
+	int FAJL_IMIT_KADR(QString IMYA);
 
 
 protected:
