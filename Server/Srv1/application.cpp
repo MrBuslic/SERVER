@@ -74,6 +74,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
+	ab_imitators[0] = AB_MAP();
+	ab_imitators[1] = AB_MAP();
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	

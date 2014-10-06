@@ -953,7 +953,7 @@ public slots:
 	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA);
 	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
 	int OCHISTIT_IMIT_AB(int MKO, int ADR);
-	int OBNARUZHIT_AB(int MKO, int ADR);
+	int OBNARUZHIT_AB(int MKO, int ADR, int& REZ);
 	int IMITACIYA_UKP(int VKL, QString BV);
 	int ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1);
 

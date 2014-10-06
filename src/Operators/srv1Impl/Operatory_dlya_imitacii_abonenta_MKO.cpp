@@ -80,10 +80,10 @@ int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVarian
 	return SUCCESS;
 }
 
-int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR)
+int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
 {
 	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
-	if (itr == ab_imitators[MKO].end())
+	if (itr != ab_imitators[MKO].end())
 	{
 		toProtocol("Существует имитатор абонента");
 		return 1;
@@ -97,7 +97,7 @@ int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR)
 		KU_F4_impl(ADR, "ПОС");
 		(*tmp_handler)->setSelectedChannel(CHANNELS(old_chan));
 		(*tmp_handler)->set_auto_bus(old_auto);
-		if ((*tmp_handler)->get_os() == 0x0800)
+		if ((*tmp_handler)->get_os() == 0xFF)
 		{
 			toProtocol("Абонент не обнаружен");
 			return 0;
