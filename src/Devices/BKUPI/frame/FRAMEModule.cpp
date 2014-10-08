@@ -1,5 +1,6 @@
 #pragma warning (push, 0)
 #include "FRAMEModule.h"
+#include "frameSettings.hpp"
 #include "OLSModule.h"
 #include <bitset>
 #include <QCoreApplication>
@@ -10,6 +11,8 @@ FRAMEModule::FRAMEModule() : data_includer(), running(false)
 {
 	AddDevice<FRAMEModuleDevice>("кадр", "0");
 	out_frame = BYTE_ARRAY(new BYTE[FRAMEModuleDevice::STRING_SIZE*FRAMEModuleDevice::STRING_COUNT]);
+	setMode("ПИ8");
+	setModeParams(FrameParams().getParams().value("ПИ8") );
 }
 
 bool FRAMEModule::selfTest(const QString& device)
@@ -145,6 +148,7 @@ void FRAMEModule::add_psp()
 
 void FRAMEModule::setMode(QString _mode)
 {
+	rezh = _mode;
 	data_includer.setMode(_mode);
 }
 

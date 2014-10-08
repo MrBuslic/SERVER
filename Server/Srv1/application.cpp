@@ -23,6 +23,28 @@ int MApplication::get_num_by_name(QString com_name)
 	}
 }
 
+QVariantList MApplication::getAbImitatorsList()
+{
+	QVariantList ab_list;
+	for(AB_FULL_MAP::iterator full_itr = ab_imitators.begin(); full_itr != ab_imitators.end(); ++full_itr)
+		for (AB_MAP::iterator itr = full_itr->begin(); itr != full_itr->end(); ++itr)
+		{
+			QVariantList tmp_list;
+			tmp_list << itr.key();
+			int tmp_state;
+			if (itr.value()->is_empty())
+				tmp_state = 0;
+			else
+				tmp_state = 2;
+			if (itr.value()->is_working())
+				tmp_state = 1;
+			tmp_list << tmp_state;
+			ab_list << QVariant(tmp_list);
+		}
+
+	return ab_list;
+}
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
 {
 	for (int i = 0; i < m_list.count(); ++i)
@@ -74,6 +96,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
+	ab_imitators[0] = AB_MAP();
+	ab_imitators[1] = AB_MAP();
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
@@ -651,4 +675,19 @@ QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)
 		}
 	}
 	return mylist;
+}
+
+AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
+{
+	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
+	if (itr == ab_imitators[MKO].end())
+	{
+		boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
+		ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+		commonLib::MonAppl* mon = signalObj->get_Monitor();
+		QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ab_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+		ab_imitators[MKO].insert(ADR, ab_imitator);
+		return ab_imitator.get();
+	}
+	return itr->get();
 }

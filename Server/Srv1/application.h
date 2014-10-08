@@ -148,6 +148,7 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_UTC READ get_utc)
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frams_count)
+	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 
 #endif //TEST_ENV
@@ -201,6 +202,7 @@ public:
 		return (std::wstring((wchar_t*)str.unicode(), str.length()));
 	}
 
+	QVariantList getAbImitatorsList();
 	/**
 	*	\brief Разбор массива имитации обмена с ЦБК
 	*	Лист пар. В паре first - формат сообщ., second - 32 слова данных
@@ -417,17 +419,8 @@ private:
 	template<class T>
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 
-	AB_Imitator* get_ab_imitator(int MKO, int ADR)
-	{
-		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
-		if (itr == ab_imitators[MKO].end())
-		{
-			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(MKO, CHANNELS(ADR)));
-			ab_imitators[MKO].insert(ADR, ab_imitator);
-			return ab_imitator.get();
-		}
-		return itr->get();
-	}
+	AB_Imitator* get_ab_imitator(int MKO, int ADR);
+
 
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
@@ -893,9 +886,10 @@ public slots:
 	int PODKLYUCHIT_IMIT_AB(int MKO, int ADR);
 	int OTKLYUCHIT_IMIT_AB(int MKO, int ADR);
 	int ZAPUSTIT_IMIT_AB(int MKO, int ADR);
-	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1);
+	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA);
 	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
 	int OCHISTIT_IMIT_AB(int MKO, int ADR);
+	int OBNARUZHIT_AB(int MKO, int ADR, int& REZ);
 	int IMITACIYA_UKP(int VKL, QString BV);
 	int ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1);
 

@@ -104,6 +104,7 @@ void MonAppl::set_awaited_ks( int KS )
 void MonAppl::set_spobu_timer_active( bool flag )
 {
 	mko_monitor.setOnboardTimeTicking(flag);
+	emit BvStateChanged(flag ? 1 : 0);
 }
 
 void MonAppl::onboardTimeBW( QVariant& time)
