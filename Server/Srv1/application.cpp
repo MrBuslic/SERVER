@@ -595,3 +595,60 @@ void MApplication::getFrameData()
 	}
 	emit dataFromFrame(QVariantList());
 }
+
+QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)
+{
+	std::pair<QString, QString> S;
+	QList<std::pair<QString, QString>> mylist;
+
+	std::string str;
+	std::wstring wstr;
+	QString qstr;
+	std::wstring output;
+	std::wstring output2;
+	std::string SFName = "C:\\CBK2.fmc";
+	using namespace boost::spirit::qi;
+
+
+	std::ifstream f;
+	f.open(SFName, std::ios::in);
+	if (f)
+	{
+		while (f.good())
+		{
+			getline(f, str);
+			output =L"";
+			output2 = L"";
+			qstr = QTextCodec::codecForName("UTF-8")->toUnicode(str.c_str());
+			wstr = qs2ws(qstr);
+
+			parse(wstr.begin(), wstr.end(), omit[*(int_ | "." | ":")
+				>> "	" >> int_ 
+				>> "	" >> standard_wide::alpha 
+				>> "	" >> *(standard_wide::alnum | " ")
+				>> "	" >> *(standard_wide::alpha | " ")]
+			>> raw[*standard_wide::alnum]
+			, output);
+
+			parse(wstr.begin(), wstr.end(), omit[*(int_ | "." | ":")
+				>> "	" >> int_ 
+				>> "	" >> standard_wide::alpha 
+				>> "	" >> *(standard_wide::alnum | " ")
+				>> "	" >> *(standard_wide::alpha | " ")
+			]
+			>> omit[*standard_wide::alnum]
+			>> omit[*(standard_wide::alpha | " ")
+				>> "	" >> *(standard_wide::alnum | " ")]
+			>> "	" >> raw[* standard_wide::alnum % lit(" ")]
+			, output2);
+
+			if ((output != L"")&&(output2 != L""))
+			{
+				S.first = QString::fromStdWString(output);
+				S.second = QString::fromStdWString(output2);
+				mylist.push_back(S);
+			}
+		}
+	}
+	return mylist;
+}

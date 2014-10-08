@@ -93,6 +93,18 @@ enum ERROR_CODES
 
 #include <windows.h>
 
+#include <iostream>
+#include <fstream>
+#include <boost/spirit/home/qi/operator/alternative.hpp>
+#include <boost/spirit/home/qi/operator/kleene.hpp>
+#include <boost/spirit/home/qi/operator/sequence.hpp>
+#include <boost/spirit/home/qi/string/lit.hpp>
+#include <boost/spirit/include/qi_list.hpp>
+#include <boost/spirit/include/qi_char_class.hpp>
+#include <boost/spirit/include/qi_omit.hpp>
+#include <boost/spirit/include/qi_raw.hpp>
+#include <boost/spirit/include/qi_int.hpp>
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -176,6 +188,25 @@ public:
 	{
 		return imit_kvit_word;
 	}
+
+
+// wstring -> QString
+	QString ws2qs(const std::wstring& str)
+	{
+		return (QString((const QChar*)str.c_str(), str.length()));
+	}
+// QString -> wstring
+	std::wstring qs2ws(const QString& str)
+	{
+		return (std::wstring((wchar_t*)str.unicode(), str.length()));
+	}
+
+	/**
+	*	\brief Разбор массива имитации обмена с ЦБК
+	*	Лист пар. В паре first - формат сообщ., second - 32 слова данных
+	*	\param FName - адрес фала
+	*/
+	QList<std::pair<QString, QString>> pmiosCBK(QString FName);
 
 	/**
 	 *	\brief Получение списка подключенных модулей
@@ -391,8 +422,7 @@ private:
 		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
 		if (itr == ab_imitators[MKO].end())
 		{
-			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
-			ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(MKO, CHANNELS(ADR)));
 			ab_imitators[MKO].insert(ADR, ab_imitator);
 			return ab_imitator.get();
 		}
@@ -470,9 +500,9 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
+	void toLog(const QString& message)
 	{
-		signalObj->toLog(message, type);
+		signalObj->toLog(message);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
@@ -876,7 +906,6 @@ public slots:
 	int VYDAT_KU_VCH(QString KOMANDA);
 	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
 	int REZHIM_KOMAND_VCH(QString REZHIM);
-	int USTANOVIT_FORMAT_KOMAND(QString FORMAT);
 	int UST_BV(QString BV);
 	int UST_BV_VCH(QString BV);
 	int STOP_BV();
@@ -912,35 +941,6 @@ public slots:
 	int VK_STIR_ADR(int ADR);
 	int VK_STIR_KMD(QString NOM_KOM);
 	int VK_STIR_VSE();
-
-	int _CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA, bool _VCH);
-	int _CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA, bool _VCH);
-	int _CHT_M(QString M, int _NOMER, QVariantList& SOOBSHHENIE, bool _VCH);
-	int _KU_F4(int _ADR, QString KOMANDA, bool _VCH);
-	int _VS_MCA(bool _VCH);
-	int _REAL_MIP(bool _VCH);
-	int _ZAP_CHKU(int _NOMER_CHKU, int _UPR_SLOVO, bool _VCH);
-	int _UE_CHKU(int _NOMER_CHKU, int _MASKA, bool _VCH);
-	int _UN_CHKU(int _NOMER_CHKU, int _MASKA, bool _VCH);
-	int _ZAP_ABN(int _ADR, int _PADR, int _BAJT_DANNYX, bool _VCH);
-	int _ZAP_CHIS(int _NOMER_CHIS, int _INFORMACIYA, bool _VCH);
-	int _ZAP_CHKO(int _NOMER_CHKO, double SLOVO_CHKO, bool _VCH);
-	int _ZAP_CHKD(int _NOMER_CHKD, double CHISLO, bool _VCH);
-	int _MIP(int _ADR_PPZU, QVariantList SLOVO1, bool _VCH);
-	int _ZAP_CHMP(int _NOMER_CHMP, QVariantList SLOVO1, bool _VCH);
-	int _UST_0_BV(QString VREMYA_UTC, bool _VCH);
-	int _UST_UTC(QString VREMYA_UTC, bool _VCH);
-	int _CHT_AB(int _ADR, int _PADR, int _CHISLO_SLOV, bool _VCH);
-	int _ZAP_AB(int _ADR, int _PADR, QVariantList SLOVO1, bool _VCH);
-	int _ZAP_CHMBO(int _NOMER, QVariantList SLOVO1, bool _VCH);
-	int _ZAP_CHMBR(int _NOMER, QVariantList SLOVO1, bool _VCH);
-	int _VK_ZAP(QString NOM_KOM, QString BV, bool _VCH);
-	int _VKO_ZAP(QString NOM_KOM, QString BV, bool _VCH);
-	int _VK_STIR(QString NOM_KOM, QString BV, bool _VCH);
-	int _VK_STIR_ADR(int _ADR, bool _VCH);
-	int _VK_STIR_KMD(QString NOM_KOM, bool _VCH);
-	int _VK_STIR_VSE(bool _VCH);
-	int _UST_BV(QString BV, bool VCH);
 
 	int CHT_PZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
 	int CHT_OZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
@@ -1047,7 +1047,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message, int msgType);
+	void toLogs(QString message);
 	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -1136,7 +1136,6 @@ private:
 	int latest_bv;
 	QDateTime latest_UTC;
 	QString ustr_kpi;
-	bool new_bu;
 
 	bool schwarz_found;
 };
