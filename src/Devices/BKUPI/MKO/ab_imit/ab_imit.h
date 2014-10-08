@@ -41,6 +41,14 @@ public:
 	{
 		return on;
 	}
+	bool is_working()
+	{
+		return working;
+	}
+	bool is_empty()
+	{
+		return imit_data.isEmpty();
+	}
 public slots:
 	void BV_Slot(int bv, QDateTime UTC);
 private:

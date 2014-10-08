@@ -147,6 +147,7 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_UTC READ get_utc)
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frams_count)
+	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 
 #endif //TEST_ENV
@@ -188,6 +189,7 @@ public:
 		return imit_kvit_word;
 	}
 
+	QVariantList getAbImitatorsList();
 	/**
 	*	\brief Разбор массива имитации обмена с ЦБК
 	*	Лист пар. В паре first - формат сообщ., second - 32 слова данных

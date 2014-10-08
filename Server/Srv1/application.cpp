@@ -23,6 +23,28 @@ int MApplication::get_num_by_name(QString com_name)
 	}
 }
 
+QVariantList MApplication::getAbImitatorsList()
+{
+	QVariantList ab_list;
+	for(AB_FULL_MAP::iterator full_itr = ab_imitators.begin(); full_itr != ab_imitators.end(); ++full_itr)
+		for (AB_MAP::iterator itr = full_itr->begin(); itr != full_itr->end(); ++itr)
+		{
+			QVariantList tmp_list;
+			tmp_list << itr.key();
+			int tmp_state;
+			if (itr.value()->is_empty())
+				tmp_state = 0;
+			else
+				tmp_state = 2;
+			if (itr.value()->is_working())
+				tmp_state = 1;
+			tmp_list << tmp_state;
+			ab_list << QVariant(tmp_list);
+		}
+
+	return ab_list;
+}
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
 {
 	for (int i = 0; i < m_list.count(); ++i)
