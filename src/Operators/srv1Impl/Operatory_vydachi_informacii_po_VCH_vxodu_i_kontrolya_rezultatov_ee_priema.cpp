@@ -284,7 +284,7 @@ int MApplication::PEREDAT_PK1_impl()
 int MApplication::PEREDAT_PK2_impl()
 {
 	bool res = false;
-	getModuleReference<KPRDModule>().vch_sync("ПК2");
+	getModuleReference<KPRDModule>().vch_sync("ПК2", vch_mpsh);
 	res = (SKPRDModule::Instance().getPUPS() == 2);
 	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
 
@@ -320,7 +320,9 @@ int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 {
 	bool res = false;
 	auto& kprd_handler=getModuleReference<KPRDModule>();
-	kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
+	kprd_handler.vch_kpi2(SLOVO, (VS.contains("КС"))?1:0, vch_mpsh);
+	if (!vch_mpsh)
+		return SUCCESS;
 	int pups_code = (VS=="КС")?4:0xF;
 	res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
 	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));

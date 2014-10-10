@@ -651,6 +651,7 @@ public slots:
 
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
 
