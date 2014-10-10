@@ -25,7 +25,7 @@ int MApplication::get_num_by_name(QString com_name)
 
 QVariantList MApplication::getAbImitatorsList()
 {
-	QVariantList ab_list;
+	ab_imitators_state.clear();
 	for(AB_FULL_MAP::iterator full_itr = ab_imitators.begin(); full_itr != ab_imitators.end(); ++full_itr)
 		for (AB_MAP::iterator itr = full_itr->begin(); itr != full_itr->end(); ++itr)
 		{
@@ -39,10 +39,17 @@ QVariantList MApplication::getAbImitatorsList()
 			if (itr.value()->is_working())
 				tmp_state = 1;
 			tmp_list << tmp_state;
-			ab_list << QVariant(tmp_list);
+			toProtocol(QString("Имитатор для адреса %1 находится в состоянии %2").arg(itr.key()).arg(tmp_state));
+			ab_imitators_state << QVariant(tmp_list);
 		}
+		/*
+		for (QVariantList::iterator ab_itr = ab_imitators_state.begin(); ab_itr != ab_imitators_state.end(); ++ab_itr)
+		{
+			toProtocol(QString("send imit adr %1 state %2").arg(ab_itr->toList().at(0).toInt()).arg(ab_itr->toList().at(1).toInt()));
+		}
+		*/
 
-	return ab_list;
+	return ab_imitators_state;
 }
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)

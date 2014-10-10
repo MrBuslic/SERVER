@@ -896,10 +896,11 @@ public slots:
 
 	///////////////////// Операторы для СПО-БУ
 
-	int VYDAT_KU(QString KOMANDA);
+		int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
 	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
 	int REZHIM_KOMAND_VCH(QString REZHIM);
+	int USTANOVIT_FORMAT_KOMAND(QString FORMAT);
 	int UST_BV(QString BV);
 	int UST_BV_VCH(QString BV);
 	int STOP_BV();
@@ -935,6 +936,35 @@ public slots:
 	int VK_STIR_ADR(int ADR);
 	int VK_STIR_KMD(QString NOM_KOM);
 	int VK_STIR_VSE();
+
+	int _CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA, bool _VCH);
+	int _CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA, bool _VCH);
+	int _CHT_M(QString M, int _NOMER, QVariantList& SOOBSHHENIE, bool _VCH);
+	int _KU_F4(int _ADR, QString KOMANDA, bool _VCH);
+	int _VS_MCA(bool _VCH);
+	int _REAL_MIP(bool _VCH);
+	int _ZAP_CHKU(int _NOMER_CHKU, int _UPR_SLOVO, bool _VCH);
+	int _UE_CHKU(int _NOMER_CHKU, int _MASKA, bool _VCH);
+	int _UN_CHKU(int _NOMER_CHKU, int _MASKA, bool _VCH);
+	int _ZAP_ABN(int _ADR, int _PADR, int _BAJT_DANNYX, bool _VCH);
+	int _ZAP_CHIS(int _NOMER_CHIS, int _INFORMACIYA, bool _VCH);
+	int _ZAP_CHKO(int _NOMER_CHKO, double SLOVO_CHKO, bool _VCH);
+	int _ZAP_CHKD(int _NOMER_CHKD, double CHISLO, bool _VCH);
+	int _MIP(int _ADR_PPZU, QVariantList SLOVO1, bool _VCH);
+	int _ZAP_CHMP(int _NOMER_CHMP, QVariantList SLOVO1, bool _VCH);
+	int _UST_0_BV(QString VREMYA_UTC, bool _VCH);
+	int _UST_UTC(QString VREMYA_UTC, bool _VCH);
+	int _CHT_AB(int _ADR, int _PADR, int _CHISLO_SLOV, bool _VCH);
+	int _ZAP_AB(int _ADR, int _PADR, QVariantList SLOVO1, bool _VCH);
+	int _ZAP_CHMBO(int _NOMER, QVariantList SLOVO1, bool _VCH);
+	int _ZAP_CHMBR(int _NOMER, QVariantList SLOVO1, bool _VCH);
+	int _VK_ZAP(QString NOM_KOM, QString BV, bool _VCH);
+	int _VKO_ZAP(QString NOM_KOM, QString BV, bool _VCH);
+	int _VK_STIR(QString NOM_KOM, QString BV, bool _VCH);
+	int _VK_STIR_ADR(int _ADR, bool _VCH);
+	int _VK_STIR_KMD(QString NOM_KOM, bool _VCH);
+	int _VK_STIR_VSE(bool _VCH);
+	int _UST_BV(QString BV, bool VCH);
 
 	int CHT_PZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
 	int CHT_OZU_VCH(int ADR, QVariantList& IMYA_MASSIVA);
@@ -1041,7 +1071,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -1126,10 +1156,11 @@ private:
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;
-
+	QVariantList ab_imitators_state;
 	int latest_bv;
 	QDateTime latest_UTC;
 	QString ustr_kpi;
+	bool new_bu;
 
 	bool schwarz_found;
 };
