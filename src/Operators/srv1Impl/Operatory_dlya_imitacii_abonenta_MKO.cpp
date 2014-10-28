@@ -9,6 +9,8 @@ int MApplication::PODKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 		return SUCCESS;
 	}
 	ab_imitator->turn_on();
+	if (!ab_imitator->isRunning())
+		ab_imitator->start();
 	return SUCCESS;
 }
 
@@ -34,23 +36,31 @@ int MApplication::ZAPUSTIT_IMIT_AB_impl(int MKO, int ADR)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_AB_impl(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA)
+int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
-	ab_imitator->add_data(VREMYA.contains(":") ? decode_bv(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
+	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
+	return SUCCESS;
+}
+
+int MApplication::ZADAT_DANNYE_IMIT_AB_impl(int MKO, int ADR, int PODADR, QVariantList SD1)
+{
+	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
+	if (!ab_imitator->is_on())
+		throw std::exception("Сначала включите имитатор");
+	ab_imitator->add_data(Imit(1, PODADR, SD1));
 	return SUCCESS;
 }
 
 int MApplication::ZADAT_PAUZA_IMIT_AB_impl(int MKO, int ADR, int PAUZA)
 {
-	toProtocol("Оператор больше не поддерживается");
-	//AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
-	//if (!ab_imitator->is_on())
-	//	throw std::exception("Сначала включите имитатор");
-	//ab_imitator->add_data(Imit(0, 0, QVariantList() << PAUZA));
-	return NOT_IMPLEMENTED;
+	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
+	if (!ab_imitator->is_on())
+		throw std::exception("Сначала включите имитатор");
+	ab_imitator->add_data(Imit(0, 0, QVariantList() << PAUZA));
+	return SUCCESS;
 }
 
 int MApplication::OCHISTIT_IMIT_AB_impl(int MKO, int ADR)

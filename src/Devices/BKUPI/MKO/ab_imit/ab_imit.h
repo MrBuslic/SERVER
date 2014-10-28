@@ -12,7 +12,7 @@
 *	\class TPO_Imitator
 *	\brief Класс имитатора ТПО
 */
-class AB_Imitator : public QObject
+class AB_Imitator : public QThread
 {
 	Q_OBJECT
 public:
@@ -26,13 +26,16 @@ public:
 	void turn_off();
 	/**
 	*	\brief Установка данных
-	*	\param _imit_data - маска ошибок
+	*	\param _imit_data - данные
 	*/
-	void add_data(int bv, Imit& _imit_data);
+	void add_data_bv(int bv, Imit& _imit_data);
+	void add_data(Imit _imit_data);
 	///Очистка данных
 	void clear_data();
 	///Запуск циклограммы
 	void start_program();
+	///Рабочий цикл потока
+	void run();
 	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
 	{
 		omni_handler = _omni_handler;
@@ -56,7 +59,10 @@ private:
 	OMNIBUSModuleDevice* omni_handler;
 	///Канал для имитатора (такой же как у абонента МКПА)
 	CHANNELS chan;
-	QMap<int, Imit> imit_data;
+	QMap<int, Imit> imit_data_bv;
+	QList<Imit> imit_data;
+	HANDLE imit_event;
+	HANDLE imit_start;
 	bool on;
 	bool working;
 	int addr;

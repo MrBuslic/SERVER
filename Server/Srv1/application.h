@@ -887,7 +887,8 @@ public slots:
 	int PODKLYUCHIT_IMIT_AB(int MKO, int ADR);
 	int OTKLYUCHIT_IMIT_AB(int MKO, int ADR);
 	int ZAPUSTIT_IMIT_AB(int MKO, int ADR);
-	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA);
+	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1);
+	int ZADAT_DANNYE_IMIT_AB_BV(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA);
 	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
 	int OCHISTIT_IMIT_AB(int MKO, int ADR);
 	int OBNARUZHIT_AB(int MKO, int ADR, int& REZ);
