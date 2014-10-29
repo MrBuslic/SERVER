@@ -320,7 +320,7 @@ int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 {
 	bool res = false;
 	auto& kprd_handler=getModuleReference<KPRDModule>();
-	kprd_handler.vch_kpi2(SLOVO, (VS.contains("КС"))?1:0, vch_mpsh);
+	kprd_handler.vch_kpi2(SLOVO, (VS.contains("КС"))?1:0, false, vch_mpsh);
 	if (!vch_mpsh)
 		return SUCCESS;
 	int pups_code = (VS=="КС")?4:0xF;

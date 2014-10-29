@@ -96,7 +96,8 @@ int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
 	if (itr != ab_imitators[MKO].end())
 	{
 		toProtocol("Существует имитатор абонента");
-		return 1;
+		REZ = 1;
+		return SUCCESS;
 	}
 	else
 	{
@@ -110,12 +111,14 @@ int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
 		if ((*tmp_handler)->get_os() == 0xFF)
 		{
 			toProtocol("Абонент не обнаружен");
-			return 0;
+			REZ = 0;
+			return SUCCESS;
 		}
 		else
 		{
 			toProtocol("Существует реальный абонент");
-			return 2;
+			REZ = 2;
+			return SUCCESS;
 		}
 	}
 	
