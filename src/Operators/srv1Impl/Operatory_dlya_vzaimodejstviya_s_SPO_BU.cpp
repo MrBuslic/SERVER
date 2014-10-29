@@ -432,6 +432,70 @@ int MApplication::ZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
 	return res;
 }
 
+int MApplication::MCHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV, int CIKL)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	auto& omni = getModuleReference<OMNIBUSModule>();
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_MCHT_AB + ((*omni)->getReserveChan() << 7) + ( (CIKL == 1) ? (1 << 8) : 0) + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
+	
+	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
+	omni_bu.clear_awaited_ks(read_ks);
+	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));
+
+	res = send_command(tmp_KS, QList<unsigned int>()/*, CHISLO_SLOV*/);
+
+	QVariantList tmp_list;
+
+	int data_res = omni_bu.get_awaited_msg(read_ks, tmp_list);
+	if (data_res == 0)
+	{
+		toProtocol("Ожидаемое чтение не было зафиксировано");
+		omni_bu.clear_awaited_ks(read_ks);
+		return LOGIC_ERROR;
+	}
+	(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
+	tmp_list.pop_back();
+	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
+
+	omni_bu.clear_awaited_ks(read_ks);
+
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< CHISLO_SLOV; i++)
+		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
+
+	return res;
+}
+
+int MApplication::MZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
+{
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	auto& omni = getModuleReference<OMNIBUSModule>();
+	int res = LOGIC_ERROR;
+
+	unsigned int tmp_KS = \
+		(SK_MZAP_AB & 0x7F) | 
+		((*omni)->getReserveChan() << 7) |
+		((omni_bu.getLine(ADR) & 0x1) << 13) | 
+		((SLOVO1.count() & 0x1F) << 14) | 
+		((PADR & 0x1F) << 19) | 
+		((ADR & 0x1F) << 25) | 
+		((PREFIX_SK & 0x3) << 30);
+
+	QList<unsigned int> tmp_IS;
+	if ((SLOVO1.count() % 2) != 0)
+		SLOVO1 << 0;
+
+	for (int i = 0; i < SLOVO1.count()/2; i++)
+	{
+		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
+	}
+	res = send_command(tmp_KS, tmp_IS);
+	return res;
+}
+
+
 int MApplication::ZAP_CHMBR_impl(int NOMER, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();

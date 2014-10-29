@@ -160,7 +160,7 @@ public:
 	bool connectToMKI();
 	void disconnectFromMKI();
 	bool isConnectedToMKI();
-	bool waitKRO();
+	bool waitKRO(bool with_show_err = true);
 private:
 	bool checkKRP(const QByteArray& ba, const int& send_command);
 	HANDLE KROReceiveEvent;
@@ -169,7 +169,7 @@ private:
 	bool last_kro_res;
 	RPIK_MODES cur_frame_mode;
 private:
-	bool execEasyByteCommand(int command, QByteArray body);
+	bool execEasyByteCommand(int command, QByteArray body, bool with_show_err = true);
 signals :
 	void toProtocol(QString str);
 public slots:
@@ -196,9 +196,7 @@ public:
 	void setModeParams(QString mode, QList<int> mode_params)
 	{
 		cur_mode = mode;
-		QString err_str = pfi.setModeParams(mode, mode_params);
-		if(!err_str.isEmpty())
-			toProtocol(err_str);
+		pfi.setModeParams(mode, mode_params);
 		bytes_in_str = mode_params[1];
 		psp_size = mode_params.last();
 	}
@@ -243,6 +241,7 @@ public:
 protected:
 	void run();
 private:
+	QHostAddress serv_adr;
 	QString default_frames_path;
 	QString frame_name_templ;
 	boost::promise<FrameInf> prom_fi;
