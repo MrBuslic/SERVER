@@ -334,7 +334,7 @@ void Mko_Monitor::ReadMKOMessages()
 		}
 
 		CheckAwaitedKSs(msgs);
-		emit ProcessMessages();
+		//emit ProcessMessages();
 	}
 	catch(const std::exception& err)
 	{

@@ -930,6 +930,8 @@ public slots:
 	int ISX_VV_VS();
 	int CHT_AB(int ADR, int PADR, int CHISLO_SLOV);
 	int ZAP_AB(int ADR, int PADR, QVariantList SLOVO1);
+	int MCHT_AB(int ADR, int PADR, int CHISLO_SLOV, int CIKL);
+	int MZAP_AB(int ADR, int PADR, QVariantList SLOVO1);
 	int ZAP_CHMBO(int NOMER, QVariantList SLOVO1);
 	int ZAP_CHMBR(int NOMER, QVariantList SLOVO1);
 	int VK_ZAP(QString NOM_KOM, QString BV);

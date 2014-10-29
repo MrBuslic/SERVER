@@ -44,7 +44,7 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
-	static const int MSG_POLL_DELAY = 50; // in ms
+	static const int MSG_POLL_DELAY = 75; // in ms
 	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
 	//typedef std::list<OMNI_msg> msg_list;
