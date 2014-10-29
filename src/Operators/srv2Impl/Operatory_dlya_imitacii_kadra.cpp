@@ -214,8 +214,6 @@ int MApplication::VKLYUCHIT_IMIT_KADR_impl()
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	if (frame_handler.is_running())
 		LOG_AND_RETURN("Имитатор уже запущен", SUCCESS);
-	frame_handler.setMode("ПИ8");
-	frame_handler.setModeParams(FrameParams().getParams().value("ПИ8") );
 	OCHISTIT_IMIT_KADR_impl();
 	getModuleReference<FRAMEModule>().start_imit();
 	return SUCCESS;
@@ -239,7 +237,7 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 
-	QFile psp_file(QCoreApplication::applicationDirPath() + "/pi8.psp");
+	QFile psp_file(QCoreApplication::applicationDirPath() + "/"+frame_handler.rezh+".psp");
 	if (!psp_file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return 1;
 	
@@ -254,7 +252,7 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 	psp_file.close();
 	frame_handler.set_psp(tmp_psp);
 
-	QFile frame_file(QCoreApplication::applicationDirPath() + "/pi8.dat");
+	QFile frame_file(QCoreApplication::applicationDirPath() + "/"+frame_handler.rezh+".dat");
 	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return 1;
 	
@@ -272,3 +270,16 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 	return SUCCESS;
 }
 
+
+int MApplication::REZHIM_IMIT_KADR_impl(QString REZH)
+{
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	frame_handler.setMode(REZH);
+	frame_handler.setModeParams(FrameParams().getParams().value(REZH) );
+	return SUCCESS;
+}
+
+int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
+{
+	return SUCCESS;
+}

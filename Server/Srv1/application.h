@@ -93,6 +93,18 @@ enum ERROR_CODES
 
 #include <windows.h>
 
+#include <iostream>
+#include <fstream>
+#include <boost/spirit/home/qi/operator/alternative.hpp>
+#include <boost/spirit/home/qi/operator/kleene.hpp>
+#include <boost/spirit/home/qi/operator/sequence.hpp>
+#include <boost/spirit/home/qi/string/lit.hpp>
+#include <boost/spirit/include/qi_list.hpp>
+#include <boost/spirit/include/qi_char_class.hpp>
+#include <boost/spirit/include/qi_omit.hpp>
+#include <boost/spirit/include/qi_raw.hpp>
+#include <boost/spirit/include/qi_int.hpp>
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -136,6 +148,7 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_UTC READ get_utc)
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frams_count)
+	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 
 #endif //TEST_ENV
@@ -176,6 +189,26 @@ public:
 	{
 		return imit_kvit_word;
 	}
+
+
+// wstring -> QString
+	QString ws2qs(const std::wstring& str)
+	{
+		return (QString((const QChar*)str.c_str(), str.length()));
+	}
+// QString -> wstring
+	std::wstring qs2ws(const QString& str)
+	{
+		return (std::wstring((wchar_t*)str.unicode(), str.length()));
+	}
+
+	QVariantList getAbImitatorsList();
+	/**
+	*	\brief Разбор массива имитации обмена с ЦБК
+	*	Лист пар. В паре first - формат сообщ., second - 32 слова данных
+	*	\param FName - адрес фала
+	*/
+	QList<std::pair<QString, QString>> pmiosCBK(QString FName);
 
 	/**
 	 *	\brief Получение списка подключенных модулей
@@ -386,18 +419,8 @@ private:
 	template<class T>
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 
-	AB_Imitator* get_ab_imitator(int MKO, int ADR)
-	{
-		AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
-		if (itr == ab_imitators[MKO].end())
-		{
-			boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
-			ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
-			ab_imitators[MKO].insert(ADR, ab_imitator);
-			return ab_imitator.get();
-		}
-		return itr->get();
-	}
+	AB_Imitator* get_ab_imitator(int MKO, int ADR);
+
 
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
@@ -470,9 +493,9 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
+	void toLog(const QString& message)
 	{
-		signalObj->toLog(message, type);
+		signalObj->toLog(message);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
@@ -628,6 +651,7 @@ public slots:
 
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
 
@@ -864,15 +888,17 @@ public slots:
 	int OTKLYUCHIT_IMIT_AB(int MKO, int ADR);
 	int ZAPUSTIT_IMIT_AB(int MKO, int ADR);
 	int ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1);
+	int ZADAT_DANNYE_IMIT_AB_BV(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA);
 	int ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA);
 	int OCHISTIT_IMIT_AB(int MKO, int ADR);
+	int OBNARUZHIT_AB(int MKO, int ADR, int& REZ);
 	int IMITACIYA_UKP(int VKL, QString BV);
 	int ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1);
 
 
 	///////////////////// Операторы для СПО-БУ
 
-	int VYDAT_KU(QString KOMANDA);
+		int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
 	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
 	int REZHIM_KOMAND_VCH(QString REZHIM);
@@ -1132,7 +1158,7 @@ private:
 	typedef QMap<int, boost::shared_ptr<AB_Imitator> > AB_MAP;
 	typedef QMap<int, AB_MAP> AB_FULL_MAP;
 	AB_FULL_MAP ab_imitators;
-
+	QVariantList ab_imitators_state;
 	int latest_bv;
 	QDateTime latest_UTC;
 	QString ustr_kpi;

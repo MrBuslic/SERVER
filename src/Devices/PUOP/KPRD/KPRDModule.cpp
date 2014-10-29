@@ -80,18 +80,22 @@ bool KPRDModule::make_schbk(const QString& com_chan_mnem)
 	return true;
 }
 
-bool KPRDModule::vch_sync(QString com_chan_mnem)
+bool KPRDModule::vch_sync(QString com_chan_mnem, bool kontrol_mko)
 {
-	omnibusKPI->clearMsgsKpi();
+	if (kontrol_mko)
+		omnibusKPI->clearMsgsKpi();
 
 	if (rezh)
 		(**this)->vch_sync_new(com_chan_mnem);
 	else
 		(**this)->vch_sync(com_chan_mnem);
 
-	omnibusKPI->waitKPI();
-	
-	return make_schbk(com_chan_mnem);
+	if (kontrol_mko)
+	{
+		return make_schbk(com_chan_mnem);
+		omnibusKPI->waitKPI();
+	}
+	return true;
 }
 
 bool KPRDModule::vch_sync_without_KPI(QString com_chan_mnem)
@@ -115,28 +119,32 @@ bool KPRDModule::vch_autosync(QString com_chan_mnem, int k)
 	return true;
 }
 
-bool KPRDModule::vch_kpi1(unsigned int _word, QString vid, bool _si)
+bool KPRDModule::vch_kpi1(unsigned int _word, QString vid, bool _si, bool kontrol_mko)
 {
-	omnibusKPI->clearMsgsKpi();
+	if (kontrol_mko)
+		omnibusKPI->clearMsgsKpi();
 	if (rezh)
 		(**this)->vch_kpi1_new(_word, vid);
 	else
 		(**this)->vch_kpi1(_word, _si);
 
-	omnibusKPI->waitKPI();
+	if (kontrol_mko)
+		omnibusKPI->waitKPI();
 
 	return true;
 }
-bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
+bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si, bool kontrol_mko)
 {
-	omnibusKPI->clearMsgsKpi();
+	if (kontrol_mko)
+		omnibusKPI->clearMsgsKpi();
 
 	if (rezh)
 		(**this)->vch_kpi2_new(_word, mkpi2, _si);
 	else
 		(**this)->vch_kpi2(_word, mkpi2, _si);
 
-	omnibusKPI->waitKPI();
+	if (kontrol_mko)
+		omnibusKPI->waitKPI();
 
 	return true;
 }

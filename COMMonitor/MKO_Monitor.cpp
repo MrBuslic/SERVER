@@ -21,9 +21,23 @@ public:
 	{
 		pService->AppendToLog(
 			QVariantList() << mko_msg.receive \
-				<< QString(mko_msg.msg.c_str()) << mko_msg.addr \
-				<< mko_msg.saddr << QVariant(mko_msg.words) \
-				<< QString(mko_msg.time_stamp.c_str()),
+				<< QString(mko_msg.msg.c_str()) \
+				<< mko_msg.addr \
+				<< mko_msg.saddr \
+				<< QVariant(mko_msg.words) \
+				<< QString(mko_msg.time_stamp.c_str()) \
+				<< mko_msg.chan \
+				<< (mko_msg.reserveBus ? 1 : 0) \
+				<< mko_msg.cwd \
+				<< mko_msg.swd \
+				<<( ((mko_msg.errProtocol==1) ? (1 << 0) : 0) \
+					+ ((mko_msg.errSync==1) ? (1 << 1) : 0) \
+					+ ((mko_msg.errDatacount==1) ? (1 << 2) : 0) \
+					+ ((mko_msg.errManchester==1) ? (1 << 3) : 0) \
+					+ ((mko_msg.errParity==1) ? (1 << 4) : 0) \
+					+ ((mko_msg.errWord==1) ? (1 << 5) : 0) \
+					+ ((mko_msg.errRetry==1) ? (1 << 6) : 0) \
+					+ ((mko_msg.errSystem==1) ? (1 << 7) : 0) ),
 				ClientMessage::msgMkoMessage
 			);
 	}
