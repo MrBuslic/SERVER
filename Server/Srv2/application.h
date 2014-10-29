@@ -78,6 +78,27 @@ enum ERROR_CODES
 
 #include <windows.h>
 
+class KP100_thread : public QThread
+{
+	Q_OBJECT
+public:
+	KP100_thread() : QThread(), running(false){}
+	void set_kp50_handler(KP50ModuleDevice* _kp50_handler) 
+	{
+		kp50_handler = _kp50_handler;
+	}
+	void stop_thread()
+	{
+		running = false;
+	}
+	void run();
+private:
+	bool running;
+	KP50ModuleDevice* kp50_handler;
+signals:
+	void kp100_u(double u);
+};
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -430,6 +451,8 @@ public slots:
 	int KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA);
+	int VKL_OPROS_KP100();
+	int VYKL_OPROS_KP100();
 	
 
 	int PODKLYUCHIT_NAGRUZKI_KU(QString TIP);
@@ -529,6 +552,7 @@ signals:
 
 	void keepAlive();
 	void NPKError(int code, QString msg);
+	void kp100_u(double u);
 private:
 	QList<int> oks_on_npk;
 	QMap<int, int> kontrol_ads_chans;
@@ -583,6 +607,7 @@ private:
 	QVariantList startCurrents;
 	//QSettings m_config;
 	QStringList startupErrors;
+	KP100_thread kp100_thread;
 
 };
 

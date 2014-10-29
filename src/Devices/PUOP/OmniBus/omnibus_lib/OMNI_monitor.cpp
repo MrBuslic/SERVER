@@ -66,7 +66,7 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 #ifdef SEQREAD_DMA
 		| SEQCFG_DMA 
 #endif
-		| SEQCFG_128K, cur_core);
+		| SEQCFG_128K, cur_core); //Что если воткнуть SEQCFG_ALLAVAIL?
 
 	if (errval < 0)
 		throw OMNI_MON_Error((boost::format("Ошибка настройки последовательных записей %i на ядре %i (%s).") % errval % cur_core % BTICard_ErrDescStr(errval,hCard)).str().c_str(), errval);
@@ -146,7 +146,7 @@ void SEQ_Handler::read_seq()
 		check_queue = false;
 		BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
 
-		//T << QString("seqcount %1").arg(seqcount).toStdString() << std::endl;
+		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
 		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
 		{
@@ -182,6 +182,12 @@ void SEQ_Handler::read_seq()
 			throw OMNI_MON_Error("У монитора переполнился буфер сообщений!", 0);
 			break;
 		case STAT_OFF: // не должно быть такого
+			BTICard_SeqConfig(SEQCFG_DEFAULT 
+#ifdef SEQREAD_DMA
+				| SEQCFG_DMA 
+#endif
+				| SEQCFG_128K, cur_core); //Что если воткнуть SEQCFG_ALLAVAIL?
+			BTICard_SeqStart(cur_core); //Воткни сюда вывод результата. Просто функция выполняется несколько раз подряд. Так мы определим, удавалось ли ей запускать ебуффер раньше
 			throw OMNI_MON_Error("У монитора выключен буфер сообщений!", 0);
 			break;
 		default:

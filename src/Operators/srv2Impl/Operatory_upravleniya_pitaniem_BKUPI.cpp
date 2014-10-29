@@ -351,3 +351,29 @@ int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA)
 
 	return SUCCESS;
 }
+
+
+int MApplication::VKL_OPROS_KP100_impl()
+{
+	kp100_thread.start();
+	return SUCCESS;
+}
+
+
+int MApplication::VYKL_OPROS_KP100_impl()
+{
+	kp100_thread.stop_thread();
+	return SUCCESS;
+}
+
+void KP100_thread::run()
+{
+	running = true;
+	while(running)
+	{
+		double u = kp50_handler->get_uin(KP50_CHANNELS::KPCHANNEL_1);
+		emit kp100_u(u);
+		Sleep(2000);
+	}
+}
+

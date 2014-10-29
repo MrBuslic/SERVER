@@ -1537,17 +1537,22 @@ int MApplication::PODKLYUCHIT_MKI_impl()
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
+	toProtocol("Установка режима ЦУ");
 	if(!frameSender.setMKU_RU(FrameTcpSender::TSU))
 		throw std::logic_error("Ошибка установки  режима ЦУ МКИ");
 
+	toProtocol("Установка режима БР");
 	if(!frameSender.setMKU_RR(FrameTcpSender::BR))
 		throw std::logic_error("Ошибка установки боевого режима работы МКИ");
 	QList<int> ip_list;
 	ip_list << int(0xC0A80165);/*192.168.1.101*/
+
+	toProtocol("Установка адреса абонента");
 	if(!frameSender.setMT_UA(ip_list))
 		throw std::logic_error("Ошибка установки абонентов");
 	
 	const int i_type = 2;//МИК
+	toProtocol("Установка МВИ");
 	if(!frameSender.setMZ_MVI(ip_list, i_type))
 		throw std::logic_error("Ошибка установки МВИ");
 	
@@ -1560,8 +1565,10 @@ int MApplication::OTKLYUCHIT_MKI_impl()
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
+	toProtocol("Сброс режима кадра");
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
 	
+	toProtocol("Установка режима МУ");
 	if(!frameSender.setMKU_RU(FrameTcpSender::MU))
 		throw std::logic_error("Ошибка установки режима МУ МКИ");
 
@@ -1591,9 +1598,10 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 
 	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
-
+	toProtocol("Сброс режима кадра");
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
 	mki_dev->setMode(REZHIM);
+	toProtocol("Установка режима кадра "+REZHIM);
 	if(!frameSender.setMKU_RPIK(mode))
 		throw std::logic_error(QString("Ошибка установки режима " + REZHIM).toUtf8().data());
 		
@@ -1608,6 +1616,7 @@ int MApplication::SNYAT_REZH_KADR_MKI_impl()
 
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
+	toProtocol("Сброс режима кадра");
 	if(!frameSender.setMKU_RPIK(FrameTcpSender::VYKL))
 		throw std::logic_error("Ошибка снятия режима");
 
