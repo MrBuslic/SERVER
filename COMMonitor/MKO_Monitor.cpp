@@ -314,7 +314,7 @@ void Mko_Monitor::ReadMKOMessages()
 			counter.clear();
 			counter.start("мс");
 		}
-
+		qDebug() << "read_mko";
 		SEQ_Handler::MSGLIST msgs;
 		read_chan(CHANNEL_1, msgs);
 		read_chan(CHANNEL_2, msgs);

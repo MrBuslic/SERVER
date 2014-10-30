@@ -71,6 +71,7 @@ public:
 	 * \param WORDS - слова данных
 	 */
 	bool send_data(int address, int subaddress, int word_count, unsigned short* WORDS);
+	bool send_data_cycle(int address, int subaddress, int word_count, unsigned short* WORDS, int mcsecs_timeout);
 	/*!
 	 * \brief Отправка сообщения по уже сформированному командному слову
 	 * \param ks - заранее сформированное командное слово
@@ -127,6 +128,7 @@ public:
 	*	\param bitpos - номер бита
 	*/
 	void set_error_type(std::string _name, int value, int count, int wordpos, int bitpos);
+
 private:
 	/**
 	*	\brief Обобщающая функция отправки сообщений

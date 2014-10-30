@@ -112,6 +112,8 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 
 ULONG SEQ_Handler::read_avaliable_data()
 {
+	seq_counter.clear();
+	seq_counter.start("мс");
 #ifdef SEQREAD_DMA
 	return BTICard_SeqDMARd(seqbuf, BUF_SIZE, cur_core);
 #elif defined(SEQREAD_COMM)
@@ -143,31 +145,44 @@ void SEQ_Handler::read_seq()
 	bool check_queue = true;
 	while (ULONG seqcount = read_avaliable_data())
 	{
+		int tt = seq_counter.elapsed();
 		check_queue = false;
 		BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
 
 		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
+		static int i = 0;
 		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
 		{
 			/* Get extended data for this record. */
-			BTICard_SeqFindMore1553(&pRecMore,pRec1553);
-
-			if (!timetagIsBCD)
 			{
-				//Convert binary timetag to BCD
-				BTICard_IRIGTimeBinToBCD(&(pRecMore->timestamph),
-										 &(pRec1553->timestamp),
-										 pRecMore->timestamph,
-										 pRec1553->timestamp);
+				Counter cnstr_cnt;
+				cnstr_cnt.start("мкс"); 
+
+				BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+
+				if (!timetagIsBCD)
+				{
+					//Convert binary timetag to BCD
+					BTICard_IRIGTimeBinToBCD(&(pRecMore->timestamph),
+											 &(pRec1553->timestamp),
+											 pRecMore->timestamph,
+											 pRec1553->timestamp);
+				}
+				qDebug() << "find more: " << cnstr_cnt.elapsed();
 			}
 
 			OMNI_msg tmp_msg(pRec1553, pRecMore);
-
 			msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
-		}
-	}
 
+			if (i++ % 1000 == 0)
+			{
+				qDebug() << "1000 msgs: " << seq_counter.elapsed();
+			}
+		}
+		qDebug() << seqcount << " " << tt << " " << seq_counter.elapsed() - tt;
+	}
+	seq_counter.stop();
 	if (check_queue)
 	{
 		BOOL status = BTICard_SeqStatus(cur_core);
@@ -226,6 +241,7 @@ std::string SEQ_Handler::timeStamp()
 
 //////////////////////////////////////////////////////////////////////////
 
+#include "Counters.hpp"
 
 OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	: chan(-1), swd(NO_SWD), swd2(NO_SWD), cwd(INVALID_CWD), cwd2(INVALID_CWD), 
@@ -236,8 +252,12 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	haveError(0), errProtocol(0), errSync(0), errDatacount(0), errManchester(0),
 	errParity(0), errWord(0), errRetry(0), errSystem(0)
 {
+	Counter cnstr_cnt;
+	cnstr_cnt.start("мкс"); 
 	Parse1553(pRec1553, pRecMore);
+	auto firstMark = cnstr_cnt.elapsed();
 	BuildDescription();
+	qDebug() << "msg construct: 1: " << firstMark << " 2 : " << cnstr_cnt.elapsed();
 }
 
 inline static std::string formatMsgPart(const std::string& descr, const int value)

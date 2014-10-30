@@ -11,6 +11,7 @@
 #include <string>
 #include <QVariant>
 #include <QList>
+#include "Counters.hpp"
 #pragma warning (pop)
 
 class OMNIBUS_INTERFACE;
@@ -176,6 +177,7 @@ public:
 	ULONG read_avaliable_data();
 	void seqqueue_watchdog();
 private:
+	Counter seq_counter;
 	///Список сообщений монитора
 	MSGMAP               msg_map;
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
@@ -186,7 +188,7 @@ private:
 	BOOL				 timetagIsBCD;
 	///Размер буфера сообщений
 	static const USHORT BUF_SIZE = \
-		sizeof(SEQRECORDMORE1553) + sizeof(SEQRECORDMORE1553) * 2048; //2048;
+		50 * 1024; //2048;
 	/// Буфер чтения
 	USHORT seqbuf[BUF_SIZE];
 

@@ -59,6 +59,7 @@ public:
 	 * \remark В случае ошибок формируются соответствующие исключительные ситуации.
 	 */ 
 	bool WriteToAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN);
+	bool WriteToAbonentCycle(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout);
 	
 	/**
 	 * \brief Непосредственное чтение из абонента

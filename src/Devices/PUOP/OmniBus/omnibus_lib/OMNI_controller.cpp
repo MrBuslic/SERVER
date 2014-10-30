@@ -85,7 +85,21 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	last_swd = Msg->swd1;
 	return true;
 }
+bool OMNI_Controller::send_data_cycle(int address, int subaddress, int word_count, unsigned short* WORDS, int mcsecs_timeout)
+{
+	XMITFIELDS1553 Msg;
+	std::copy(WORDS, WORDS + word_count, Msg.data);
+	Msg.ctrlflags = MSGCRT1553_BCRT | MSGCRT1553_BUSA;
+	Msg.cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, false);//term subadr word_count t/r
+	BTICard_CardStop(cur_core);
+	BTI1553_BCSchedFrame(mcsecs_timeout, cur_channel, cur_core);
 
+	BTI1553_BCSchedMsg(BTI1553_BCCreateMsg(MSGCRT1553_BCRT | BUS, OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, false), 0, WORDS, cur_core), cur_channel, cur_core);
+
+	BTICard_CardStart(cur_core);
+
+	return true;
+}
 bool OMNI_Controller::send_data(int address, int subaddress, int word_count, unsigned short* words)
 {
 	//Trace T("OMNI_Controller::send_data");
