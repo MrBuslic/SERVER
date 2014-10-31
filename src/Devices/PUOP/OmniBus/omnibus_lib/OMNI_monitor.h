@@ -11,7 +11,6 @@
 #include <string>
 #include <QVariant>
 #include <QList>
-#include "Counters.hpp"
 #pragma warning (pop)
 
 class OMNIBUS_INTERFACE;
@@ -177,7 +176,6 @@ public:
 	ULONG read_avaliable_data();
 	void seqqueue_watchdog();
 private:
-	Counter seq_counter;
 	///Список сообщений монитора
 	MSGMAP               msg_map;
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox

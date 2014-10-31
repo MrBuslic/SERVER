@@ -1,6 +1,7 @@
 #include "omnibus.h"
 #include "OMNI_monitor.h"
 
+#include "Counters.hpp"
 #include <sstream>
 #include <iomanip>
 #pragma warning (push, 0)
@@ -112,8 +113,6 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 
 ULONG SEQ_Handler::read_avaliable_data()
 {
-	seq_counter.clear();
-	seq_counter.start("мс");
 #ifdef SEQREAD_DMA
 	return BTICard_SeqDMARd(seqbuf, BUF_SIZE, cur_core);
 #elif defined(SEQREAD_COMM)
@@ -143,44 +142,47 @@ void SEQ_Handler::read_seq()
 	//if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
 	//if(!(seqcount = BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core)))
 	bool check_queue = true;
+	static Counter seq_counter;
 	while (ULONG seqcount = read_avaliable_data())
 	{
-		int tt = seq_counter.elapsed();
+		seq_counter.clear();
+		seq_counter.start("мс");
 		check_queue = false;
 		BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
 
 		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
-		static int i = 0;
+		int i = 0;
+		Counter cnstr_cnt;
+		float ii = 0;
 		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
 		{
 			/* Get extended data for this record. */
-			{
-				Counter cnstr_cnt;
+			if (i ==0)
 				cnstr_cnt.start("мкс"); 
 
-				BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+			BTICard_SeqFindMore1553(&pRecMore,pRec1553);
 
-				if (!timetagIsBCD)
-				{
-					//Convert binary timetag to BCD
-					BTICard_IRIGTimeBinToBCD(&(pRecMore->timestamph),
-											 &(pRec1553->timestamp),
-											 pRecMore->timestamph,
-											 pRec1553->timestamp);
-				}
-				qDebug() << "find more: " << cnstr_cnt.elapsed();
+			if (!timetagIsBCD)
+			{
+				//Convert binary timetag to BCD
+				BTICard_IRIGTimeBinToBCD(&(pRecMore->timestamph),
+											&(pRec1553->timestamp),
+											pRecMore->timestamph,
+											pRec1553->timestamp);
 			}
 
 			OMNI_msg tmp_msg(pRec1553, pRecMore);
 			msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
-
-			if (i++ % 1000 == 0)
+			if (i==0)
 			{
-				qDebug() << "1000 msgs: " << seq_counter.elapsed();
+				ii = cnstr_cnt.elapsed();
+				cnstr_cnt.stop();
+				cnstr_cnt.clear();
 			}
+			i++;
 		}
-		qDebug() << seqcount << " " << tt << " " << seq_counter.elapsed() - tt;
+		qDebug() << seqcount << " " << i << " " << seq_counter.elapsed() << " " << ii;
 	}
 	seq_counter.stop();
 	if (check_queue)
@@ -252,12 +254,8 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	haveError(0), errProtocol(0), errSync(0), errDatacount(0), errManchester(0),
 	errParity(0), errWord(0), errRetry(0), errSystem(0)
 {
-	Counter cnstr_cnt;
-	cnstr_cnt.start("мкс"); 
 	Parse1553(pRec1553, pRecMore);
-	auto firstMark = cnstr_cnt.elapsed();
 	BuildDescription();
-	qDebug() << "msg construct: 1: " << firstMark << " 2 : " << cnstr_cnt.elapsed();
 }
 
 inline static std::string formatMsgPart(const std::string& descr, const int value)
