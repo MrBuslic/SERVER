@@ -31,7 +31,7 @@ OMNI_Monitor::OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel)
 
 	try
 	{
-		seq_handler = &SEQ_Handler::Instance(omni_interface);
+		seq_handler = SEQ_Handler::Factory(omni_interface);
 	}
 	catch(...)
 	{
@@ -138,9 +138,6 @@ void SEQ_Handler::read_seq()
 	SEQFINDINFO sfinfo;
 
 	/* Empty entire contents of sequential monitor into a buffer. */
-	// FIXME: воспользоваться SeqCommRead?
-	//if(!(seqcount = BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)))
-	//if(!(seqcount = BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core)))
 	bool check_queue = true;
 	static Counter seq_counter;
 	while (ULONG seqcount = read_avaliable_data())
@@ -209,8 +206,9 @@ void SEQ_Handler::read_list(CHANNELS chan, SEQ_Handler::MSGLIST& msg_list)
 	//Trace T("SEQ_Handler::read_list");
 	//T << QString("chan %1").arg(chan).toStdString() << std::endl;
 
-	std::copy(msg_map[chan].begin(), msg_map[chan].end(), std::back_inserter(msg_list));
-	msg_map[chan].clear();
+	auto& chanMsgs = msg_map[chan];
+	std::copy(chanMsgs.cbegin(), chanMsgs.cend(), std::back_inserter(msg_list));
+	chanMsgs.clear();
 }
 
 std::string OMNI_Monitor::timeStamp()
@@ -271,12 +269,12 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
 
 	this->raw_time_stamp = 
-		static_cast<double>(days) * 24 * 60 * 60 + 
-		static_cast<double>(hours) * 60 * 60 +
-		static_cast<double>(minutes) * 60 +
-		static_cast<double>(seconds) + 
-		static_cast<double>(millisec) * 1e-3 +
-		static_cast<double>(microsec) * 1e-6;
+		static_cast<double>(days) * 24 * 60 * 60 * 1e6 + 
+		static_cast<double>(hours) * 60 * 60 * 1e6 +
+		static_cast<double>(minutes) * 60 * 1e6 +
+		static_cast<double>(seconds) * 1e6 + 
+		static_cast<double>(millisec) * 1e3 +
+		static_cast<double>(microsec);
 
 	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 
