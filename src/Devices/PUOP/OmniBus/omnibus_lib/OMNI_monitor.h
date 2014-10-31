@@ -12,6 +12,7 @@
 #include <string>
 #include <QVariant>
 #include <QList>
+#include <cstdint>
 #include "Counters.hpp"
 #pragma warning (pop)
 
@@ -100,7 +101,7 @@ public:
 	///Метка времени
 	std::string time_stamp;
 	///Метка времени для сортировки сообщений
-	double raw_time_stamp;
+	uint64_t raw_time_stamp;
 	///Слова данных
 	QVariantList words;
 private:
@@ -147,10 +148,23 @@ public:
 	*	\brief Получение экземпляра класса SEQ_Handler. Обеспечивает наличие единственного экземпляра ланного класса
 	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
 	*/
-	static SEQ_Handler& Instance(OMNIBUS_INTERFACE* omni_interface)
+	static SEQ_Handler* Factory(OMNIBUS_INTERFACE* omni_interface)
 	{
-		static SEQ_Handler a(omni_interface);
-		return a;
+		SEQ_Handler* ret = nullptr;
+
+		static std::map<OMNIBUS_INTERFACE*, SEQ_Handler*> cache;
+		auto it = cache.find(omni_interface);
+		if (it == cache.end())
+		{
+			ret = new SEQ_Handler(omni_interface);
+			cache[omni_interface] = ret;
+		}
+		else
+		{
+			ret = it->second;
+		}
+
+		return ret;
 	}
 	/**
 	*	\brief Получение списка сообщений с определенного канала
@@ -184,8 +198,8 @@ private:
 	///Переменная для хранения формата времени
 	BOOL				 timetagIsBCD;
 	///Размер буфера сообщений
-	static const USHORT BUF_SIZE = \
-		50 * 1024; //2048;
+	static const ULONG BUF_SIZE = \
+		80 * 1024; //2048;
 	/// Буфер чтения
 	USHORT seqbuf[BUF_SIZE];
 
