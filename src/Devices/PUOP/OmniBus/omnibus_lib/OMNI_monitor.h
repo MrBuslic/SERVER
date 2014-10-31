@@ -5,6 +5,7 @@
 
 #pragma warning (push, 0)
 #include <boost/noncopyable.hpp>
+#include <boost/format.hpp>
 
 #include <exception>
 #include <list>
@@ -141,11 +142,7 @@ public:
 	typedef std::list<OMNI_msg> MSGLIST;
 	///Тип данных для списка сообщений по обоим каналам
 	typedef std::map<CHANNELS, MSGLIST> MSGMAP;
-	///Деструктор класса SEQ_Handler
-	~SEQ_Handler()
-	{
 
-	}
 	/**
 	*	\brief Получение экземпляра класса SEQ_Handler. Обеспечивает наличие единственного экземпляра ланного класса
 	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
@@ -191,6 +188,8 @@ private:
 		50 * 1024; //2048;
 	/// Буфер чтения
 	USHORT seqbuf[BUF_SIZE];
+
+	boost::format timeformat;
 
 };
 
