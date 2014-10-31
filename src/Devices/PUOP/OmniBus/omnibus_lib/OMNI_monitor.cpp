@@ -145,17 +145,17 @@ void SEQ_Handler::read_seq()
 
 	/* Empty entire contents of sequential monitor into a buffer. */
 	bool check_queue = true;
-	static Counter seq_counter;
+	//static Counter seq_counter;
 	while (ULONG seqcount = read_avaliable_data())
 	{
-		seq_counter.clear();
-		seq_counter.start("мс");
+		//seq_counter.clear();
+		//seq_counter.start("мс");
 		check_queue = false;
 		BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
 
 		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
-		int i = 0;
+		//int i = 0;
 		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
 		{
 			/* Get extended data for this record. */
@@ -174,12 +174,12 @@ void SEQ_Handler::read_seq()
 			//OMNI_msg tmp_msg(pRec1553, pRecMore);
 			//msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
 			msgs.push_back(OMNI_msg(pRec1553, pRecMore));
-			i++;
+			//i++;
 		}
-		double seq_el = seq_counter.elapsed();
-		qDebug() << seqcount << " " << i << " " << seq_el << " " << seq_el/i;
+		//double seq_el = seq_counter.elapsed();
+		//qDebug() << seqcount << " " << i << " " << seq_el << " " << seq_el/i;
 	}
-	seq_counter.stop();
+//	seq_counter.stop();
 	if (check_queue)
 	{
 		BOOL status = BTICard_SeqStatus(cur_core);
