@@ -59,7 +59,7 @@ void OMNI_Monitor::read_monitor(SEQ_Handler::MSGLIST& msg_list)
 SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 {
 	//Trace T("SEQ_Handler::SEQ_Handler");
-
+	timeformat = boost::format("%02i:%02i:%02i.%03i.%03i ");
 	HCARD hCard = omni_interface->getCardDescriptor();
 	card_interface = omni_interface;
 	cur_core = card_interface->getCurCore();
@@ -234,7 +234,8 @@ std::string SEQ_Handler::timeStamp()
 	//T << QString("cur_core %1").arg(cur_core).toStdString() << std::endl;
 	BTIIRIGTIME tmp_time;
 	BTICard_IRIGRd(&tmp_time, cur_core);
-	return (boost::format("%02i:%02i:%02i.%03i.%03i ")	%  tmp_time.hours
+	timeformat.clear();
+	return (timeformat	%  tmp_time.hours
 														%  tmp_time.min
 														%  tmp_time.sec
 														%  tmp_time.msec
@@ -260,26 +261,31 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 
 inline static std::string formatMsgPart(const std::string& descr, const int value)
 {
-	return boost::str(boost::format(" %s 0x%04X") % descr % value);
+	static boost::format fmt(" %s 0x%04X");
+	fmt.clear();
+	return boost::str(fmt % descr % value);
 }
 
 void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore )
 {
-	this->time_stamp = (boost::format("%02i:%02i:%02i.%03i.%03i")	
-		%  BTICard_IRIGFieldGetHours	(pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetMin		(pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetSec		(pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetMillisec	(pRecMore->timestamph, pRec1553->timestamp)
-		%  BTICard_IRIGFieldGetMicrosec	(pRecMore->timestamph, pRec1553->timestamp)
-		).str();
+	static boost::format timeformat("%02i:%02i:%02i.%03i.%03i");
+	timeformat.clear();
+
+	int days = BTICard_IRIGFieldGetDays	(pRecMore->timestamph, pRec1553->timestamp);
+	int hours = BTICard_IRIGFieldGetHours	(pRecMore->timestamph, pRec1553->timestamp);
+	int minutes = BTICard_IRIGFieldGetMin		(pRecMore->timestamph, pRec1553->timestamp);
+	int seconds = BTICard_IRIGFieldGetSec		(pRecMore->timestamph, pRec1553->timestamp);
+	int millisec = BTICard_IRIGFieldGetMillisec	(pRecMore->timestamph, pRec1553->timestamp);
+	int microsec = BTICard_IRIGFieldGetMicrosec	(pRecMore->timestamph, pRec1553->timestamp);
+	this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
 
 	this->raw_time_stamp = 
-		static_cast<double>(BTICard_IRIGFieldGetDays	(pRecMore->timestamph, pRec1553->timestamp)) * 24 * 60 * 60 + 
-		static_cast<double>(BTICard_IRIGFieldGetHours	(pRecMore->timestamph, pRec1553->timestamp)) * 60 * 60 +
-		static_cast<double>(BTICard_IRIGFieldGetMin		(pRecMore->timestamph, pRec1553->timestamp)) * 60 +
-		static_cast<double>(BTICard_IRIGFieldGetSec		(pRecMore->timestamph, pRec1553->timestamp)) + 
-		static_cast<double>(BTICard_IRIGFieldGetMillisec(pRecMore->timestamph, pRec1553->timestamp)) * 1e-3 +
-		static_cast<double>(BTICard_IRIGFieldGetMicrosec(pRecMore->timestamph, pRec1553->timestamp)) * 1e-6;
+		static_cast<double>(days) * 24 * 60 * 60 + 
+		static_cast<double>(hours) * 60 * 60 +
+		static_cast<double>(minutes) * 60 +
+		static_cast<double>(seconds) + 
+		static_cast<double>(millisec) * 1e-3 +
+		static_cast<double>(microsec) * 1e-6;
 
 	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 
@@ -335,6 +341,7 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 		this->swd2 = pRec1553->swd2;
 	}
 
+	this->words.reserve(pRec1553->datacount);
 	if ( (!this->receive) || (this->receive && (pRec1553->activity & MSGACT1553_RCVSWD1)) )
 	{
 		std::copy(pRec1553->data, pRec1553->data + pRec1553->datacount, 
