@@ -343,6 +343,7 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 		this->swd2 = pRec1553->swd2;
 	}
 
+	this->words.reserve(pRec1553->datacount);
 	if ( (!this->receive) || (this->receive && (pRec1553->activity & MSGACT1553_RCVSWD1)) )
 	{
 		std::copy(pRec1553->data, pRec1553->data + pRec1553->datacount, 
