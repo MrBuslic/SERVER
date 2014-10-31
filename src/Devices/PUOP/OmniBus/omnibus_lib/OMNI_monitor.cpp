@@ -238,6 +238,25 @@ std::string SEQ_Handler::timeStamp()
 														%  tmp_time.usec).str();
 }
 
+SEQ_Handler* SEQ_Handler::Factory(OMNIBUS_INTERFACE* omni_interface)
+{
+	SEQ_Handler* ret = nullptr;
+
+	static std::map<OMNIBUS_INTERFACE*, SEQ_Handler*> cache;
+	auto it = cache.find(omni_interface);
+	if (it == cache.end())
+	{
+		ret = new SEQ_Handler(omni_interface);
+		cache[omni_interface] = ret;
+	}
+	else
+	{
+		ret = it->second;
+	}
+
+	return ret;
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 #include "Counters.hpp"
@@ -280,12 +299,12 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
 
 	this->raw_time_stamp = 
-		static_cast<double>(days) * 24 * 60 * 60 * 1e6 + 
-		static_cast<double>(hours) * 60 * 60 * 1e6 +
-		static_cast<double>(minutes) * 60 * 1e6 +
-		static_cast<double>(seconds) * 1e6 + 
-		static_cast<double>(millisec) * 1e3 +
-		static_cast<double>(microsec);
+		static_cast<uint64_t>(days) * 24 * 60 * 60 * 1e6 + 
+		static_cast<uint64_t>(hours) * 60 * 60 * 1e6 +
+		static_cast<uint64_t>(minutes) * 60 * 1e6 +
+		static_cast<uint64_t>(seconds) * 1e6 + 
+		static_cast<uint64_t>(millisec) * 1e3 +
+		static_cast<uint64_t>(microsec);
 
 	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 
