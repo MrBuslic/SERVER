@@ -4,6 +4,7 @@
 #include <QTextCodec>
 #include <QMutexLocker>
 #include <QAxFactory>
+#include <exception>
 #include "ListenersCommitter.h"
 #include "ResManager.h"
 #include "MArrayReader.h"
@@ -181,11 +182,18 @@ void Mko_Monitor::sendToLog(const QVariantList& singleMessageContents, ClientMes
 
 void Mko_Monitor::read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs)
 {
-	Trace T("Mko_Monitor::read_chan");
-	T << QString("channel %1").arg(chan).toStdString() << std::endl;
+	throw std::runtime_error("not supported!");
+	//Trace T("Mko_Monitor::read_chan");
+	//T << QString("channel %1").arg(chan).toStdString() << std::endl;
 
-	OMNI_Monitor* tmp_mon = omnibus->getMonitor(chan);
-	tmp_mon->read_monitor(msgs);
+	//OMNI_Monitor* tmp_mon = omnibus->getMonitor(chan);
+	//tmp_mon->read_monitor(msgs);
+}
+
+void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
+{
+	OMNI_Monitor* tmp_mon = omnibus->getMonitor(CHANNEL_1);
+	tmp_mon->fetch_all_chans(msgs);
 }
 
 void Mko_Monitor::end_thread()
@@ -316,17 +324,18 @@ void Mko_Monitor::ReadMKOMessages()
 		}
 		qDebug() << "read_mko";
 		SEQ_Handler::MSGLIST msgs;
-		read_chan(CHANNEL_1, msgs);
-		read_chan(CHANNEL_2, msgs);
+		get_messages(msgs);
+		//read_chan(CHANNEL_1, msgs);
+		//read_chan(CHANNEL_2, msgs);
 
 		if (msgs.empty())
 			return;
 
 		// упорядочиваем по реальному времени регистрации
-		msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
-		{
-			return l.raw_time_stamp < r.raw_time_stamp;	
-		});
+		//msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
+		//{
+		//	return l.raw_time_stamp < r.raw_time_stamp;	
+		//});
 
 		for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
 		{

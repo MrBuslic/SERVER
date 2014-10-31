@@ -165,6 +165,7 @@ private:
 	*	\param chan - номер канала, для которого выполняется чтение
 	*/
 	void read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs);
+	void get_messages(SEQ_Handler::MSGLIST& msgs);
 	void CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs);
 
 
