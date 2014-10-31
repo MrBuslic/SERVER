@@ -51,10 +51,16 @@ OMNI_Monitor::~OMNI_Monitor()
 void OMNI_Monitor::read_monitor(SEQ_Handler::MSGLIST& msg_list)
 {
 	//Trace T("OMNI_Monitor::read_monitor");
-	seq_handler->read_seq();
-	seq_handler->read_list(cur_channel, msg_list);
+	//seq_handler->read_seq();
+	//seq_handler->read_list(cur_channel, msg_list);
+	throw std::runtime_error("not implemented");
 }
 
+void OMNI_Monitor::fetch_all_chans(SEQ_Handler::MSGLIST& msg_list)
+{
+	seq_handler->read_seq();
+	seq_handler->fetch_all(msg_list);
+}
 
 SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 {
@@ -165,8 +171,9 @@ void SEQ_Handler::read_seq()
 											pRec1553->timestamp);
 			}
 
-			OMNI_msg tmp_msg(pRec1553, pRecMore);
-			msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
+			//OMNI_msg tmp_msg(pRec1553, pRecMore);
+			//msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
+			msgs.push_back(OMNI_msg(pRec1553, pRecMore));
 			i++;
 		}
 		double seq_el = seq_counter.elapsed();
@@ -206,10 +213,19 @@ void SEQ_Handler::read_list(CHANNELS chan, SEQ_Handler::MSGLIST& msg_list)
 	//Trace T("SEQ_Handler::read_list");
 	//T << QString("chan %1").arg(chan).toStdString() << std::endl;
 
-	auto& chanMsgs = msg_map[chan];
-	std::copy(chanMsgs.cbegin(), chanMsgs.cend(), std::back_inserter(msg_list));
-	chanMsgs.clear();
+	//auto& chanMsgs = msg_map[chan];
+	//std::copy(chanMsgs.cbegin(), chanMsgs.cend(), std::back_inserter(msg_list));
+	//chanMsgs.clear();
+	throw std::runtime_error("not supported!");
 }
+
+
+void SEQ_Handler::fetch_all(MSGLIST& msg_list)
+{
+	std::copy(msgs.cbegin(), msgs.cend(), std::back_inserter(msg_list));
+	msgs.clear();
+}
+
 
 std::string OMNI_Monitor::timeStamp()
 {
@@ -287,13 +303,13 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	int microsec = BTICard_IRIGFieldGetMicrosec	(pRecMore->timestamph, pRec1553->timestamp);
 	this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
 
-	this->raw_time_stamp = 
-		static_cast<uint64_t>(days) * 24 * 60 * 60 * 1e6 + 
-		static_cast<uint64_t>(hours) * 60 * 60 * 1e6 +
-		static_cast<uint64_t>(minutes) * 60 * 1e6 +
-		static_cast<uint64_t>(seconds) * 1e6 + 
-		static_cast<uint64_t>(millisec) * 1e3 +
-		static_cast<uint64_t>(microsec);
+	this->raw_time_stamp = 0;
+		//static_cast<uint64_t>(days) * 24 * 60 * 60 * 1e6 + 
+		//static_cast<uint64_t>(hours) * 60 * 60 * 1e6 +
+		//static_cast<uint64_t>(minutes) * 60 * 1e6 +
+		//static_cast<uint64_t>(seconds) * 1e6 + 
+		//static_cast<uint64_t>(millisec) * 1e3 +
+		//static_cast<uint64_t>(microsec);
 
 	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
 

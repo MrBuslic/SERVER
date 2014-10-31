@@ -147,30 +147,14 @@ public:
 	*	\brief Получение экземпляра класса SEQ_Handler. Обеспечивает наличие единственного экземпляра ланного класса
 	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
 	*/
-	static SEQ_Handler* Factory(OMNIBUS_INTERFACE* omni_interface)
-	{
-		SEQ_Handler* ret = nullptr;
-
-		static std::map<OMNIBUS_INTERFACE*, SEQ_Handler*> cache;
-		auto it = cache.find(omni_interface);
-		if (it == cache.end())
-		{
-			ret = new SEQ_Handler(omni_interface);
-			cache[omni_interface] = ret;
-		}
-		else
-		{
-			ret = it->second;
-		}
-
-		return ret;
-	}
+	static SEQ_Handler* Factory(OMNIBUS_INTERFACE* omni_interface);
 	/**
 	*	\brief Получение списка сообщений с определенного канала
 	*	\param chan - номер канала
 	*	\param msg_list - передаваемый по ссылке список сообщений для записи
 	*/
 	void read_list(CHANNELS chan, MSGLIST& msg_list);
+	void fetch_all(MSGLIST& msg_list);
 	/**
 	*	\brief Чтение буферов устройства
 	*/
@@ -188,7 +172,8 @@ public:
 	void seqqueue_watchdog();
 private:
 	///Список сообщений монитора
-	MSGMAP               msg_map;
+	//MSGMAP               msg_map;
+	MSGLIST msgs;
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	OMNIBUS_INTERFACE  *card_interface;
 	///Текущее ядро
@@ -225,6 +210,8 @@ public:
 	*	\param msg_list - передаваемый по ссылке список сообщений для записи
 	*/
 	void read_monitor(SEQ_Handler::MSGLIST& msg_list);
+
+	void fetch_all_chans(SEQ_Handler::MSGLIST& msg_list);
 	/**
 	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
 	*	\param _msgs - число слов
