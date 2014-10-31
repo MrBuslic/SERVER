@@ -206,9 +206,9 @@ int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR, int chan)
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	//(*tmp_handler)->setAmplitude(NAPR, static_cast<CHANNELS>(chan));
 
-	(*tmp_handler)->WriteToAbonentCycle(CHANNEL_1, 3, 8, QVariantList() << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3, 750);
+	(*tmp_handler)->WriteToAbonentCycle(CHANNEL_1, 3, 8, QVariantList() << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3, NAPR);
 	
-	(*tmp_handler)->WriteToAbonentCycle(CHANNEL_2, 4, 9, QVariantList() << 4 << 5 << 6 << 4 << 5 << 6 << 4 << 5 << 6, 1000);
+	(*tmp_handler)->WriteToAbonentCycle(CHANNEL_2, 4, 9, QVariantList() << 4 << 5 << 6 << 4 << 5 << 6 << 4 << 5 << 6, chan);
 
 	return SUCCESS;
 }

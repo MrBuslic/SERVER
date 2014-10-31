@@ -153,13 +153,9 @@ void SEQ_Handler::read_seq()
 		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
 		int i = 0;
-		Counter cnstr_cnt;
-		float ii = 0;
 		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
 		{
 			/* Get extended data for this record. */
-			if (i ==0)
-				cnstr_cnt.start("мкс"); 
 
 			BTICard_SeqFindMore1553(&pRecMore,pRec1553);
 
@@ -174,15 +170,10 @@ void SEQ_Handler::read_seq()
 
 			OMNI_msg tmp_msg(pRec1553, pRecMore);
 			msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
-			if (i==0)
-			{
-				ii = cnstr_cnt.elapsed();
-				cnstr_cnt.stop();
-				cnstr_cnt.clear();
-			}
 			i++;
 		}
-		qDebug() << seqcount << " " << i << " " << seq_counter.elapsed() << " " << ii;
+		double seq_el = seq_counter.elapsed();
+		qDebug() << seqcount << " " << i << " " << seq_el << " " << seq_el/i;
 	}
 	seq_counter.stop();
 	if (check_queue)
