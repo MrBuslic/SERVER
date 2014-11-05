@@ -3,8 +3,17 @@
 
 #include "BaseListener.h"
 #include "../BU_DataStructs.h"
+#include "../UKP/ukp_receiver.h"
 
 #include <tuple>
+
+class BU_MkoData_ArrayReceiver 
+{
+public:
+	virtual ~BU_MkoData_ArrayReceiver() {};
+	virtual void ProcessArray(BU_Data::DataArrayId arrType, const double& arrTime,
+		const QVariantList& msgData) = 0;
+};
 
 // Листенер, собирающий массивы, проходящие по шине МКО
 class BU_MkoData_Listener : public MonitorListenerInterface, public MonitorServicesConsumer
@@ -14,6 +23,7 @@ public:
 		MonitorServicesInterface* _pService);
 	void Commit(const OMNI_msg& mko_msg) override;
 	bool IsFinished() const override { return false; }
+	void RegisterListener(BU_MkoData_ArrayReceiver* pReceiver);
 
 	typedef std::tuple<
 		BU_Data::DataArrayId /*ИД массива*/, 
@@ -24,10 +34,10 @@ public:
 	> BlockDescr;
 	typedef std::map<int /*А + ПА*/, BlockDescr> BlocksDescrMap;
 
-public:
 	static BlocksDescrMap s_msgMap;
 
 private:
+	QList<BU_MkoData_ArrayReceiver*> receivers;
 	QString ProcessCollectedBlock();
 
 	// Хранит неоконченый фрагмент данных

@@ -92,6 +92,24 @@ QString BU_MkoData_Listener::ProcessCollectedBlock()
 			.arg(currentData.length())\
 		.toLocal8Bit());*/
 
+	for (auto it = receivers.constBegin(), listEnd = receivers.constEnd(); it != listEnd; ++it)
+	{
+		try
+		{
+			(*it)->ProcessArray(currentBlockType, currentTime, currentData);
+		}
+		catch (const std::exception& e)
+		{
+			AddDebugLog(QString("BU_MkoData_Listener: ошибка в обработчике массива: %1")\
+				.arg(e.what()).toLocal8Bit());
+		}
+		catch (...)
+		{
+			AddDebugLog(QString("BU_MkoData_Listener: неизвестная ошибка в обработчике массива!")\
+				.toLocal8Bit());
+		}
+	}
+
 	auto newState = snapshotStorage->Add(currentTime);
 	newState->setData(currentBlockType, currentData);
 
@@ -110,3 +128,8 @@ BU_MkoData_Listener::BU_MkoData_Listener( BU_Data::MkoArraysHolder* dataSrc,
 	: currentBlockType(DATA_DUMMY), currentBlockPartIdx(0), pDataSrc(dataSrc),
 	MonitorServicesConsumer(_pService)
 {	}
+
+void BU_MkoData_Listener::RegisterListener(BU_MkoData_ArrayReceiver* pReceiver)
+{
+	receivers.append(pReceiver);
+}
