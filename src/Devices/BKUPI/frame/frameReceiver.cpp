@@ -339,7 +339,7 @@ bool FrameTcpSender::waitKRO(bool with_show_err)
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	FrameTcpBasic(), working(true),  port(50164), need_receive_frames(false),
 	default_frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
-	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin")
+	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin"), hat_size(64)
 {
 	frames_path = default_frames_path;
 	//checkPath(frames_path);
@@ -704,7 +704,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 			  tWork_ind = 20,	nF_ind = 28,	pIm_ind = 32, 
 			  pSb_ind = 36,		kSb_ind = 40,	errSev_ind = 44, 
 			  errStr_ind = 48,		strSize_ind = 52,	numStr_ind = 56,
-			  ka_num = 60, pss_num = 64, hat_size = 68, crc32_ind = frame_data.size() - 5;
+			  ka_num = 60, pss_num = 64, crc32_ind = frame_data.size() - 5;
 
 	int pSb = numberFromBA<int>(frame_data, pSb_ind);
 	res &= (pSb != 1);//1 норма, 2 - err

@@ -238,9 +238,14 @@ public:
 	QWaitCondition condition;
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
+	void setFrameHatSize(int frame_hat_size)
+	{
+		 hat_size = frame_hat_size;
+	}
 protected:
 	void run();
 private:
+	int hat_size;
 	QHostAddress serv_adr;
 	QString default_frames_path;
 	QString frame_name_templ;

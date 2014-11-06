@@ -42,6 +42,10 @@ public:
 		char tmp[max_buf_size];
 		throw MKI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
+	int getFrameMKIHat()
+	{
+		return fp.getFrameMKIHat();
+	}
 	void startMKIListen();
 	void startMKIReceiveFrames(const int& N, const QString& dirName);
 	void stopMKIreceiveFrames();

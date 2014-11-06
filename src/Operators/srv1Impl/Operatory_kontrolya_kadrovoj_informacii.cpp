@@ -1597,6 +1597,7 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
 	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
+	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
 	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
 	toProtocol("Сброс режима кадра");
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);

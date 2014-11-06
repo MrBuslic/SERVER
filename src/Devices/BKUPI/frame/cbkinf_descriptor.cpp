@@ -310,6 +310,40 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 				}
 				frame_data->insert(m_ind, M_data);
 			}
+			if(!frame_data->isEmpty())
+			{
+				err_str += "\nМассивы блока данных: ";
+				for(auto itr(frame_data->begin()), end(frame_data->end()); itr != end; ++itr)
+				{
+					int ind = itr.key();
+					auto tmp_msgs = itr.value();
+					int need_msgs = getArrayNeedMsgs(ind);
+					QString m_arr_str = "";
+					if(!tmp_msgs->isEmpty())
+					{
+						QList<WORD> keys = tmp_msgs->keys();
+						int n = keys.count();
+						if((ind == M2) || (ind == M3))
+							m_arr_str += QString("(принято %1 сообщ.)").arg(n / 32);
+						else
+						{
+							if(n != need_msgs)
+							{
+								m_arr_str += "(отсутствуют ";
+								for(int i = 0; i < need_msgs; ++i)
+								{
+									if(!keys.contains(i * 32))
+										m_arr_str += QString("%1,").arg(i + 1);
+
+								}
+								m_arr_str.chop(1);
+								m_arr_str += " сообщ.)";
+							}
+						}
+					}
+					err_str += QString("М%1%2 ").arg(itr.key() + 1).arg(m_arr_str);
+				}
+			}
 			/*else
 
 				err_str += QString("неизвестный индентификатор %1").arg(cur_word);*/
@@ -391,6 +425,7 @@ QString ProcessFrameInf::setMode(const QString& mode)
 	QString err_str = "";
 	mca_desc_map = xml_parser.getFrameDescription(mode, err_str);
 	m_id_arr = xml_parser.getIDMap();
+	m_msg_count = xml_parser.getMsgsCountMap();
 	cur_mode = mode;
 	return err_str;
 }

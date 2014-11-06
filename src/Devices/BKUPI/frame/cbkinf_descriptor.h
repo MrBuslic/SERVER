@@ -109,6 +109,10 @@ public:
 	{
 		return mca_desc_map.contains(M_num) ? mca_desc_map[M_num].getDesc()  : "Отсутствует описание";
 	}
+	int getArrayNeedMsgs(int M_num)
+	{
+		return m_msg_count.value(M_num, 0);
+	}
 private:
 	bool not_full;
 	int prev_bv;
@@ -119,6 +123,7 @@ private:
 	QList<int> par_rez;
 	MCA_DESC_MAP mca_desc_map;
 	QMap<int, QPair<int, int> > m_id_arr;//Массив связи номера массива М с типом индентификатора(ИД/ИДП) и номером слова;
+	QMap<int, int> m_msg_count;
 	QStringList modes;
 	QString cur_mode;
 };

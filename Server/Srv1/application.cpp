@@ -166,6 +166,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 void MApplication::init_pp()
 {
+	ukp_map.insert("СМ", STATE_SUBADR);
 	ukp_map.insert("ИМ", INF_SUBADR);
 	ukp_map.insert("ТМ", TM_SUBADR);
 	ukp_map.insert("ТМЦИ", TMCI_SUBADR);

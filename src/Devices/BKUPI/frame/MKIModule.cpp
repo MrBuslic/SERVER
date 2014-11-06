@@ -26,7 +26,6 @@ MKIModuleDevice::MKIModuleDevice(ViRsrc _addr): HWDevice()
 	fpm = FrameParams().getParams();
 	startMKIListen();
 	//exec_th = boost::shared_ptr<boost::thread>(new boost::thread(&MKIModuleDevice::startMKIListen, this));
-
 	QObject::connect(&ftr, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
 	QObject::connect(&fts, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
 	QObject::connect(&ftr, SIGNAL(KROReceived(bool)), &fts, SLOT(KROReceived(bool)));

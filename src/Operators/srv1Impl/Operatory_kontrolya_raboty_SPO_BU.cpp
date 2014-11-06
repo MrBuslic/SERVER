@@ -416,7 +416,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	return res;
 }
 
-int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
 	QRegExp rx("^М(\\d{1,2})$");
@@ -448,10 +448,12 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 
-	int arrID = rx.cap(1).toInt() - 1;
-
+	
+	int arrID = rx.cap(1).toInt();
 	QVariantList arrData;
-	mon->getMArray_MBK04(arrData, arrID + 1, int_bv);
+	double rawSeconds = get_bv_seconds_double(BV);
+	mon->getMArray_MBK04(arrData, arrID, rawSeconds);
+	arrID -= 1;
 
 	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
 

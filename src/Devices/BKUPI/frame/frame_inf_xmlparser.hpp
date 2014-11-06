@@ -366,6 +366,10 @@ public:
 	{
 		return id_MArr_map;
 	}
+	QMap<int , int> getMsgsCountMap()
+	{
+		return m_msg_count;
+	}
 		/**
 	*	\brief Проверка XML - файла на синтаксические ошибки
 	*	\param fileName - имя файла
@@ -645,6 +649,7 @@ private:
 
 				WORD id = strToId(ind_str, is_idp);
 				id_MArr_map.insert(id, QPair<int, int>(cur_arr_num, msg_num));
+				m_msg_count.insert(cur_arr_num, m_msg_count.value(cur_arr_num, 0) + 1);
 				QVector<WordInf> read_words;
 				readWords(m_array, read_words, msg_num);
 
@@ -652,6 +657,7 @@ private:
 				{
 					int msg_pos = 32 * (((fix_num != -1) ? fix_num : i) - 1);
 					id_MArr_map.insert(++id, QPair<int, int>(cur_arr_num, (fix_num != -1) ? fix_num : i));
+					m_msg_count.insert(cur_arr_num, ((fix_num != -1) ? fix_num : m_msg_count.value(cur_arr_num, 0) + 1) );
 					for(auto itr(read_words.begin()), end(read_words.end()); itr != end; ++itr)
 						m_array.addWordInf(msg_pos++, *itr);
 				}
@@ -689,6 +695,7 @@ private:
 	QString cur_frames_mode;
 	MCA_DESC_MAP desc_map;
 	QMap<int, QPair<int, int> > id_MArr_map;
+	QMap<int, int> m_msg_count;
 	WordInf last_word_inf;
 };
 

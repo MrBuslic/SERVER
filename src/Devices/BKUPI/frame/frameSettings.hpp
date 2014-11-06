@@ -29,6 +29,7 @@ public:
 
 	FrameParams()
 	{
+		frame_hat_size = "MKI_FRAME_HAT";
 		tmp_modes_list = QList<StrsPair>() << StrsPair("PI15", "ПИ15") << StrsPair("PI8", "ПИ8") << StrsPair("PI8_BRTK", "ПИ8_БРТК") << StrsPair("VTF", "ВТФ");
 		QString settings_f_name = getFname();
 		if(updateDefaultParamsSettings(settings_f_name))
@@ -50,11 +51,17 @@ public:
 			}
 		}
 	}
+	int getFrameMKIHat()
+	{
+		QSettings settings(getFname(), QSettings::IniFormat);
+		return settings.value(frame_hat_size).toInt();
+	}
 	frameParmsMap getParams()
 	{
 		return params_mode_map;
 	}
 private:
+	QString frame_hat_size;
 	QList<StrsPair> tmp_modes_list; 
 	frameParmsMap params_mode_map;
 	bool updateDefaultParamsSettings(const QString& fileName)
@@ -92,6 +99,8 @@ private:
 			}
 			settings.endGroup();
 		}
+		if(!settings.contains(frame_hat_size))
+			settings.setValue(frame_hat_size, 64);
 
 		settings.sync();
 		return settings_file_exists;
