@@ -133,7 +133,7 @@ public:
 
 private:
 	Counter counter;
-
+	QTimer log_timer;
 	std::unique_ptr<MonCyclogramService> pHelper;
 	std::unique_ptr<MonListenerService> pListenerHelper;
 	std::unique_ptr<ListenersCommitter> pCommitter;

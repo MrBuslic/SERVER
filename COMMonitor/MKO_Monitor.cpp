@@ -116,7 +116,9 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
 	pCommitter->start();
 
-	startTimer(MSG_POLL_DELAY);
+//	startTimer(MSG_POLL_DELAY);
+	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+	log_timer.start(KEEP_ALIVE_DELAY);
 }
 
 Mko_Monitor::~Mko_Monitor()
@@ -149,8 +151,12 @@ void Mko_Monitor::run()
 {
 	alive_cycles = 0;
 	counter.start("мс");
-
-	exec();
+	while(!ended)
+	{
+		ReadMKOMessages();
+		Sleep(75);
+	}
+	//exec();
 }
 
 QString Mko_Monitor::timeStamp()
@@ -167,7 +173,12 @@ QString Mko_Monitor::timeStamp()
 void Mko_Monitor::sendToLog(const QVariantList& singleMessageContents, ClientMessage::MsgTypes type)
 {
 	QMutexLocker locker(&log_mutex);
-	timer_msg_list.append(QVariant(QVariantList() << static_cast<int>(type) << singleMessageContents));
+	QVariantList tmp;
+	tmp << static_cast<int>(type) << singleMessageContents;
+	//while(tmp.count() < 11)
+	//	tmp << 0;
+
+	timer_msg_list.append(QVariant(tmp));
 
 	//OutputDebugStringA(QString("Adding %1 lines\n").arg(msg_list.count()).toLocal8Bit());
 	//for (auto it = msg_list.begin(); it != msg_list.end(); ++it)
@@ -316,13 +327,12 @@ void Mko_Monitor::ReadMKOMessages()
 {
 	try
 	{
-		if(counter.elapsed() >= KEEP_ALIVE_DELAY)
-		{
-			timer_timeout();
-			counter.clear();
-			counter.start("мс");
-		}
-		qDebug() << "read_mko";
+		//if(counter.elapsed() >= KEEP_ALIVE_DELAY)
+		//{
+		//	timer_timeout();
+		//	counter.clear();
+		//	counter.start("мс");
+		//}
 		SEQ_Handler::MSGLIST msgs;
 		get_messages(msgs);
 		//read_chan(CHANNEL_1, msgs);
@@ -343,6 +353,7 @@ void Mko_Monitor::ReadMKOMessages()
 		}
 
 		CheckAwaitedKSs(msgs);
+		//addDebugMessages(QVariantList() << QVariant(QString("read_mko %1").arg(msgs.size())));
 		//emit ProcessMessages();
 	}
 	catch(const std::exception& err)
