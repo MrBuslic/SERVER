@@ -1892,6 +1892,35 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
+int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1) 
+{
+	static std::map<QString, int> ONA_TMChans = boost::assign::map_list_of\
+		("РБ_ТМ", 1)
+		("РЗ_ТМ", 2)
+		("ФБ_ТМ", 3);
+
+	QMap<QString, int> argmap;
+	QVariantListToQMapStringToInt(IMYA1_ZNACHENIE1, &argmap);
+		
+	LKAModule& lka = getModuleReference<LKAModule>();
+	lka.switchDevice("ЛКА 14Р732");  // этот ЛКА находится на том же МДС, что и ОНА
+	std::bitset<32> tele = (int)((*lka)->mds()->GetTelemetry());
+
+	bool teleOK = true;
+	for (auto it = argmap.begin(); it != argmap.end(); ++it)
+	{
+		auto chanInfo = ONA_TMChans.find(it.key());
+		if (chanInfo == ONA_TMChans.end())
+			throw std::invalid_argument("Недопустимое имя канала");
+		bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
+		if (teleChanFail)
+			toLog(QString("ТМ ОНА %s НЕ НОРМA").arg(chanInfo->first));
+		teleOK |= teleChanFail;
+	};
+
+	return teleOK ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 {
 	int res = SUCCESS;

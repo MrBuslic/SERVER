@@ -154,7 +154,7 @@ void Mko_Monitor::run()
 	while(!ended)
 	{
 		ReadMKOMessages();
-		Sleep(75);
+		Sleep(MSG_POLL_DELAY);
 	}
 	//exec();
 }

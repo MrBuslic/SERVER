@@ -11,6 +11,7 @@ int MApplication::PODKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 	ab_imitator->turn_on();
 	if (!ab_imitator->isRunning())
 		ab_imitator->start();
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
@@ -24,6 +25,7 @@ int MApplication::OTKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 	}
 	ab_imitator->turn_off();
 	ab_imitators[MKO].remove(ADR);
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
@@ -33,15 +35,20 @@ int MApplication::ZAPUSTIT_IMIT_AB_impl(int MKO, int ADR)
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
 	ab_imitator->start_program();
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
 int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
+	QVariantList before_list = getAbImitatorsList();
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
 	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
+	QVariantList after_list = getAbImitatorsList();
+	if (after_list != before_list)
+		emit AbImitatorsListUpdate(after_list);
 	return SUCCESS;
 }
 
