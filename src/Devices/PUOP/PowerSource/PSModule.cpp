@@ -10,7 +10,8 @@ QString PSModule::ps_addr = "";
 int PSModule::ag_port = 0;
 int PSModule::ps_port = 0;
 
-PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) : HWDevice(), addr(_addr), port(_port), add_str(_add_str)
+PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) 
+	: HWDevice(), addr(_addr), port(_port), add_str(_add_str)
 {
 	init();
 }
@@ -20,7 +21,8 @@ void PSModuleDevice::init()
 	SErrorLog::Instance().writeln(QString("%1:%2").arg(addr).arg(port));
 	ps_socket.connectToHost(addr,port);
 	if (!ps_socket.waitForConnected(5000))
-		throw PS_Err(QString("источник питания: ошибка соединения %1").arg(ps_socket.error()).toUtf8(), ps_socket.error());
+		throw PS_Err(QString("источник питания: ошибка соединения %1").\
+		arg(ps_socket.error()).toUtf8(), ps_socket.error());
 }
 void PSModuleDevice::deinit()
 {
@@ -29,34 +31,42 @@ void PSModuleDevice::deinit()
 
 void PSModuleDevice::PS_ON()
 {
-	int a = ps_socket.write(QString("OUTP ON%1\r\n").arg(add_str).toLatin1());
+	int a = ps_socket.write(QString("OUTP ON%1\r\n").\
+		arg(add_str).toLatin1());
 	if (!ps_socket.waitForBytesWritten(3000))
-		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
 }
 
 void PSModuleDevice::PS_OFF()
 {
 
-	ps_socket.write(QString("OUTP OFF%1\r\n").arg(add_str).toLatin1());
+	ps_socket.write(QString("OUTP OFF%1\r\n").\
+		arg(add_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
-		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
 }
 
 void PSModuleDevice::PS_SET_VOLT(double _volt)
 {
-	ps_socket.write(QString(":VOLT %1%2\r\n").arg(_volt).arg(add_str).toLatin1());
+	ps_socket.write(QString(":VOLT %1%2\r\n").arg(_volt).\
+		arg(add_str).toLatin1());
 	if (!ps_socket.waitForBytesWritten(3000))
-		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(100);
 }
 
 void PSModuleDevice::PS_SET_CURR(double _curr)
 {
-	ps_socket.write(QString(":CURR %1%2\r\n").arg(_curr).arg(add_str).toLatin1());
+	ps_socket.write(QString(":CURR %1%2\r\n").arg(_curr).\
+		arg(add_str).toLatin1());
 	if (!ps_socket.waitForBytesWritten(3000))
-		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(100);
 }
 
@@ -80,6 +90,7 @@ bool PSModuleDevice::PS_IS_ON()
 	return (PS_GET_VOLT()>0.5);
 }
 
+// FIXME: Oleg: переделать на один метод с аргументом-запросом 
 double PSModuleDevice::PS_GET_VOLT()
 {
 	if(ps_socket.bytesAvailable() != 0)
@@ -87,12 +98,15 @@ double PSModuleDevice::PS_GET_VOLT()
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
-	ps_socket.write(QString("MEAS:VOLT?%1\r\n").arg(tmp_str).toLatin1());
+	ps_socket.write(QString("MEAS:VOLT?%1\r\n").\
+		arg(tmp_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
-		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
 	if(!ps_socket.waitForReadyRead(3000))
-		throw PS_Err(QString("Ошибка приема данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка приема данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	return QString(ps_socket.readAll()).toDouble();
 }
 
@@ -103,12 +117,15 @@ double PSModuleDevice::PS_GET_CURR()
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
-	ps_socket.write(QString("MEAS:CURR?%1\r\n").arg(tmp_str).toLatin1());
+	ps_socket.write(QString("MEAS:CURR?%1\r\n").\
+		arg(tmp_str).toLatin1());
 	if(!ps_socket.waitForBytesWritten(3000))
-		throw PS_Err(QString("Ошибка передачи данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
 	if(!ps_socket.waitForReadyRead(3000))
-		throw PS_Err(QString("Ошибка приема данных %1 %2").arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+		throw PS_Err(QString("Ошибка приема данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
 	return QString(ps_socket.readAll()).toDouble();
 }
 
@@ -171,12 +188,14 @@ bool PSModule::selfTest(const QString& device)
 	}
 }
 
-SorensenDevice::SorensenDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ps_addr, PSModule::ps_port)
+SorensenDevice::SorensenDevice(char* _addr) \
+	: PSModuleDevice(_addr, PSModule::ps_addr, PSModule::ps_port)
 {
 	int a = getSocket()->write("*ADR 31\r\n");
 	getSocket()->waitForBytesWritten(3000);
 }
 
-AgilentDevice::AgilentDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ag_addr, PSModule::ag_port)
+AgilentDevice::AgilentDevice(char* _addr) \
+	: PSModuleDevice(_addr, PSModule::ag_addr, PSModule::ag_port)
 {
 }

@@ -215,7 +215,8 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
 	if (flag == 0)
 	{
-		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", QVariantList() << IMYA1.first().toString(), flag);
+		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_КВИТ", 
+			QVariantList() << IMYA1.first().toString(), flag);
 		return flag;
 	}
 
@@ -233,7 +234,8 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	};
 	
 	imit_kvit_word = dataWord;
- 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, QVariantList() << dataWord);
+ 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, 
+		QVariantList() << dataWord);
 }; 
 
 int MApplication::VKLYUCHIT_IMIT_KVIT_impl() 
@@ -252,7 +254,7 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 	return  res;
 }; 
 
-// TODO: fix in TZ
+// TODO: fix in TZ (???)
 int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
@@ -282,6 +284,8 @@ int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
 
 int MApplication::VKLYUCHIT_IMIT_KADR_TAKTY_impl(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
 {
-	(*getModuleReference<GSCHModule>())->generate_frame(CHASTOTA, PERIODY, DLINA, (FRONT == 1)/*0.5e-6f, 250, 1, true*/);
+	(*getModuleReference<GSCHModule>())->generate_frame(
+		CHASTOTA, PERIODY, DLINA, (FRONT == 1)/*0.5e-6f, 250, 1, true*/
+		);
 	return SUCCESS;
 }

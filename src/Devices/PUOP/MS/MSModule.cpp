@@ -51,10 +51,12 @@ bool MSModule::selfTest(const QString& device)
 	return res;
 }
 
-MSModuleDevice::MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr), def_osc5_opt(5e-9, 6e-6, 2.0, 20e-6, 10.0, 5e-7,1e-6, 6e-6)
+MSModuleDevice::MSModuleDevice(ViRsrc _addr) : HWMezonine(_addr), 
+	def_osc5_opt(5e-9, 6e-6, 2.0, 20e-6, 10.0, 5e-7,1e-6, 6e-6)
 {
 	init();
-	defaultSMOSCOptionsToFile(QCoreApplication::applicationDirPath() + "/osc5_options.ini");
+	defaultSMOSCOptionsToFile(QCoreApplication::applicationDirPath() + 
+		"/osc5_options.ini");
 }
 
 void MSModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -68,16 +70,18 @@ void MSModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void MSModuleDevice::format_message(const char* msg, int err_code)
 {
-	char fmt_buffer[max_buf_size];
+	char fmt_buffer[max_buf_size] = {0};
 	unms_error_message (handler, err_code, fmt_buffer);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	throw MS_Err((boost::format(msg) % err_code % codec->toUnicode(fmt_buffer).toLocal8Bit().data()).str().c_str(), err_code);
+	throw MS_Err((boost::format(msg) % err_code % 
+		codec->toUnicode(fmt_buffer).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MSModuleDevice::init()
 {
 	hWaitSignal = NULL;
-	if(int stat = unms_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler))
+	if(int stat = unms_init(get_rsrc_addr(), 1/*производить идентификацию*/,
+		1/*сбрасывать настройки при инициализации*/, &handler))
 		format_message("МС: Ошибка инициализации %i (%s)", stat);
 
 	// unnamed non-signaled manual trigger event
@@ -132,7 +136,7 @@ bool MSModuleDevice::is_ready(channel chan)
 
 	size_t chan_idx = static_cast<size_t>(chan) - 1;
 
-	QString tmp = QString("Chan states: %1 %2 %3 %4 %5\n").arg(chanStateBuf[0]).arg(chanStateBuf[1]).arg(chanStateBuf[2]).arg(chanStateBuf[3]).arg(chanStateBuf[4]);
+	//QString tmp = QString("Chan states: %1 %2 %3 %4 %5\n").arg(chanStateBuf[0]).arg(chanStateBuf[1]).arg(chanStateBuf[2]).arg(chanStateBuf[3]).arg(chanStateBuf[4]);
 	//OutputDebugStringA(tmp.toStdString().c_str());
 	return (chanStateBuf[chan_idx] != 0); // УЗНАТЬ У ВОЛОШАНОВСКОГО КАКОЙ ЖЕ НОМЕР КАНАЛА
 	//return false;

@@ -117,7 +117,7 @@ public:
 	 */
 	void format_message(const char* msg, int err_code)
 	{
-		char tmp[max_buf_size];
+		char tmp[max_buf_size] = {0};
 		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
 		throw FRAME_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}

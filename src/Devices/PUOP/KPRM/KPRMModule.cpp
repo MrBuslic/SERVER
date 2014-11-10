@@ -3,9 +3,12 @@
 #include "OLSModule.h"
 #pragma warning (pop)
 
+#include <bitset>
+
 KPRMModule::KPRMModule()
 {
 	AddDevice<KPRMModuleDevice>("КПРМ", "0");
+	// FIXME: Oleg: boost::assign
 	vhod_ant["МНА_минус_У"] = MNA_MINUS_U;
 	vhod_ant["МНА_плюс_У"] = MNA_PLUS_U;
 	vhod_ant["ОНА"] = ONA;
@@ -40,7 +43,7 @@ KPRMModuleDevice::KPRMModuleDevice(ViRsrc _addr): HWDevice(),
 										freq_group	 (FREQ_CLOCK,	    FREQ_ENABLE,	50,		true),
 										rezh_group	 (PI15,				RES_REZH,		1,		false)
 {
-	int err = 0;//В каркасе ошибок нету unkprm_init(_addr, 1, 1, &handler);
+	int err = 0;// FIXME: Oleg: В каркасе ошибок нету unkprm_init(_addr, 1, 1, &handler);
 	if(err)
 		throw KPRM_Err("модуль КПРМ: Ошибка инициализации", err);
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
@@ -76,7 +79,6 @@ bool KPRMModule::set_kprm_freq(int code_0)
 	return true;
 }
 
-#include <bitset>
 void KPRMModuleDevice::set_kprm_freq(int code_0)
 {
 	int n = 0;
@@ -107,6 +109,7 @@ void KPRMModuleDevice::set_kprm_freq(int code_0)
 	
 	set_channels(freq_group);
 }
+
 bool KPRMModuleDevice::toggle_ant(const CHAN_LIST& channels)
 {
 	ant_group.set_channels(channels);
@@ -115,6 +118,7 @@ bool KPRMModuleDevice::toggle_ant(const CHAN_LIST& channels)
 
 	return true;
 }
+
 bool KPRMModuleDevice::toggle_rezh(const CHAN_LIST& channels)
 {
 	rezh_group.set_channels(channels);
@@ -123,13 +127,23 @@ bool KPRMModuleDevice::toggle_rezh(const CHAN_LIST& channels)
 
 	return true;
 }
+
 void KPRMModuleDevice::add_channels(Chan_group& _group, int n)
 {
 	_group.set_channels_mask(_group.get_data()[n]&_group.get_mask()[n], n);
 	_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
 	_group.add_channels_mask(rezh_group.get_data()[0]&rezh_group.get_mask()[0], n);
 }
+
 void KPRMModuleDevice::set_channels(const Chan_group& chan_group)
 {
 	ols()->set_channels(chan_group);
+}
+
+void KPRMModuleDevice::format_message(const char* msg, int err_code)
+{
+	// FIXME: Oleg: get error descr
+	char tmp[max_buf_size] = {0};
+	//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
+	throw KPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }

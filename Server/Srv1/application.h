@@ -380,7 +380,7 @@ private:
 	static const int BV_MAX = 0x7FFF;
 	int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
-	int decode_bv(const QString& bv);
+	int decode_bv_to_tick(const QString& bv);
 	int form_vk(const QString& NOM_KOM, const QString& BV);
 	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, QString KU_Mode = "МКО", int wait_time = 5000);
 

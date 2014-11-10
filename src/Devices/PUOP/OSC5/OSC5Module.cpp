@@ -53,56 +53,69 @@ OSC5ModuleDevice::OSC5ModuleDevice(ViRsrc _addr) : HWMezonine(_addr),
 	init();
 }
 
-void OSC5ModuleDevice::setConfig(channels ch, state ch_stat, ViReal64 range, ViReal64 dt, ViReal64 time, ViReal64 delay)
+void OSC5ModuleDevice::setConfig(channels ch, state ch_stat, ViReal64 range, 
+	ViReal64 dt, ViReal64 time, ViReal64 delay)
 {
 	int stat = unmosc5_ConfigInput(handler, ch, ch_stat, 0, 0, 0);
 	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка подключения (отключения) и задания параметров измерительного канала %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка подключения (отключения) и "
+		"задания параметров измерительного канала %i (%s)", stat);
 	stat = unmosc5_ConfigAnalog(handler, ch, 0, range, 0);
 	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка задания аналоговых параметров измерительного канала: диапазона измерения и смещения уровня нуля%i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка задания аналоговых параметров "
+		"измерительного канала: диапазона измерения и смещения уровня нуля %i (%s)", stat);
 	/*if( (delay < (16*dt)) ||(delay > (time - 16*dt)) )
-		format_message("Мезонин ОСЦ5: недопустимое время измерения, предшествующее приходу синхрособытия в секундах ", stat);*/
+		format_message("Мезонин ОСЦ5: недопустимое время измерения, предшествующее 
+		приходу синхрособытия в секундах ", stat);*/
 	stat = unmosc5_ConfigTime(handler, &dt, &time, &delay);
 	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка задания временных параметров измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка задания временных "
+		"параметров измерения %i (%s)", stat);
 	stat = unmosc5_ConfigGenerOC(handler, 0);
 	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка при установке источника опорной частоты (ОЧ) мезонина %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при установке источника "
+		"опорной частоты (ОЧ) мезонина %i (%s)", stat);
 }
 
-void OSC5ModuleDevice::setConfigTrigger(bool master, sources source,events ev,ViReal64 lvl)
+void OSC5ModuleDevice::setConfigTrigger(bool master, sources source,
+	events ev,ViReal64 lvl)
 {
 	ViReal64 tmp = 0.0;
 	int stat = unmosc5_ConfigTrigger(handler,master,source,ev,&lvl,&tmp);
 	if(stat)
-		format_message("Мезонин ОСЦ5: Ошибка при установке параметров синхронизации запуска измерения мезонина %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при установке параметров "
+		"синхронизации запуска измерения мезонина %i (%s)", stat);
 }
 
-void OSC5ModuleDevice::readWaveform(ViInt16 ch,ViPReal64 t0,ViPReal64 dt,ViInt32 size,ViPReal64 buff)
+void OSC5ModuleDevice::readWaveform(ViInt16 ch,ViPReal64 t0,
+	ViPReal64 dt, ViInt32 size, ViPReal64 buff)
 {
 	int stat = unmosc5_ReadWaveform_Real(handler,ch,t0,dt,&size,buff);
 	if(stat)
-		format_message("Мезонин ОСЦ5:  Ошибка при чтении результата измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5:  Ошибка при чтении результата "
+		"измерения %i (%s)", stat);
 }
 
 void OSC5ModuleDevice::startMeasure()
 {
 	if(int stat = unmosc5_trigger(handler))
-		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при запуске процесса "
+		"измерения %i (%s)", stat);
 }
 
 void OSC5ModuleDevice::stopMeasure()
 {
 	if(int stat = unmosc5_stop(handler))
-		format_message("Мезонин ОСЦ5: Ошибка при остановке процесса измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при остановке процесса "
+		"измерения %i (%s)", stat);
 }
 
 bool OSC5ModuleDevice::statusReady(int chs)
 {
 	ViUInt16 ready;
 	if(int stat = unmosc5_ready_Q(handler,&ready))
-		format_message("Мезонин ОСЦ5: Ошибка при опросе состояния процесса измерения %i (%s)", stat);
+		format_message("Мезонин ОСЦ5: Ошибка при опросе состояния процесса"
+		" измерения %i (%s)", stat);
 	
 	if(chs == CH_1)
 		return ( (ready == BOTH_READY) || (ready == CH1_READY) );
@@ -125,15 +138,17 @@ void OSC5ModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void OSC5ModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmosc5_error_message (handler, err_code, tmp);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	throw OSC5_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+	throw OSC5_Err((boost::format(msg) % err_code % 
+		codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void OSC5ModuleDevice::init()
 {
-	int stat = unmosc5_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmosc5_init(get_rsrc_addr(), \
+		1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации ОСЦ5 %i (%s)", stat);
 }
@@ -153,28 +168,38 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, bool
 	par_map values;
 	try
 	{
-		int wait_pulse = (int)(cur_options.delay/cur_options.dt);//количество дискретов предшествующее синхрособытию
-		int min_dr = (int)(cur_options.min_time/cur_options.dt); //Минимальная длительность импульса выбрано для удобства
+		//количество дискретов предшествующее синхрособытию
+		int wait_pulse = (int)(cur_options.delay/cur_options.dt);
+		//Минимальная длительность импульса выбрано для удобства
+		int min_dr = (int)(cur_options.min_time/cur_options.dt); 
 
 		double div = cur_options.div;//osc_settings.value("DIVERGENCE/"+controller_mode, 30e-9).toDouble();
-		int proc_dr = (int)(div/cur_options.dt); /*считается, что при уходе на 0,5 мкс от точки синхронизации или \
-										от вычисленной точки середины спада все переходные процессы закончились.
-										До уточнения берем удвоенную (Не берем))!*/
-		int max_dr = (int)(cur_options.max_time/cur_options.dt); //для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
+		int proc_dr = (int)(div/cur_options.dt); 
+		/*считается, что при уходе на 0,5 мкс от точки синхронизации или \
+		от вычисленной точки середины спада все переходные процессы закончились.
+		До уточнения берем удвоенную (Не берем))!*/
+		//для 7,5 мкс при максимальной длительности по ТЗ, равной 6 мкс
+		int max_dr = (int)(cur_options.max_time/cur_options.dt); 
 		
-		int start_ind = getIndexForLvl((wait_pulse - (proc_dr * 2)), 0, buff[wait_pulse], buff, false) + (proc_dr * 2);//Ищем начало логического нуля
+		int start_ind = getIndexForLvl((wait_pulse - (proc_dr * 2)), 0,
+			buff[wait_pulse], buff, false) + (proc_dr * 2);//Ищем начало логического нуля
 
-		double u0 = meanValue(start_ind, (wait_pulse - proc_dr), buff);//1)	Определение уровня логического нуля
+		double u0 = meanValue(start_ind, (wait_pulse - proc_dr), 
+			buff);//1)	Определение уровня логического нуля
 		values.insert(ZERO_LEVEL, u0);
 
-		double u1_vln = meanValue((wait_pulse + proc_dr), (wait_pulse + proc_dr + min_dr), buff);//2)Оценка уровня логической единицы
+		double u1_vln = meanValue((wait_pulse + proc_dr), 
+			(wait_pulse + proc_dr + min_dr), buff);//2)Оценка уровня логической единицы
 
 		double first_lvl_vln = u1_vln/2 + u0/2;	//4)	Начальная оценка длительности
 
-		int n0 = getIndexForLvl((wait_pulse - proc_dr), (wait_pulse + proc_dr), first_lvl_vln, buff, false);
-		int n1 = getIndexForLvl((n0 + proc_dr), (n0 + max_dr), first_lvl_vln, buff);//беру с запасом
+		int n0 = getIndexForLvl((wait_pulse - proc_dr), 
+			(wait_pulse + proc_dr), first_lvl_vln, buff, false);
+		int n1 = getIndexForLvl((n0 + proc_dr), 
+			(n0 + max_dr), first_lvl_vln, buff);//беру с запасом
 
-		double u1 = meanValue((n0 + proc_dr), (n1 - proc_dr),buff);//5) Уточнение уровня логической единицы и уточнение амплитуды
+		double u1 = meanValue((n0 + proc_dr), 
+			(n1 - proc_dr),buff);//5) Уточнение уровня логической единицы и уточнение амплитуды
 		values.insert(HIGH_LEVEL, u1);
 
 		double middle_lvl = fix_middle_lvl, low_lvl = fix_low_lvl, high_lvl = fix_high_lvl;
@@ -188,33 +213,44 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, bool
 			high_lvl = middle_lvl + 0.4 * amp;//Уровень_0,9
 		}
 		//6)	Уточнение длительности, определение фронта и среза
-		int middle_lvl_front = getIndexForLvl((n0 - proc_dr), (n0 + proc_dr), middle_lvl, buff, false);
+		int middle_lvl_front = getIndexForLvl((n0 - proc_dr), 
+			(n0 + proc_dr), middle_lvl, buff, false);
 		//int middle_lvl_tail = getIndexForLvl((middle_lvl_front + proc_dr), (middle_lvl_front + max_dr), middle_lvl, buff);//криво и не логично так по алгоритму
-	    int middle_lvl_tail = getIndexForLvl((n1 - proc_dr), (n1 + proc_dr), middle_lvl, buff);//так логичней и быстрее, пока рискну
+	    int middle_lvl_tail = getIndexForLvl((n1 - proc_dr), 
+				(n1 + proc_dr), middle_lvl, buff);//так логичней и быстрее, пока рискну
 
 		int low_lvl_front = getIndexForLvl(middle_lvl_front - proc_dr, (middle_lvl_front), low_lvl, buff, false);
-		int low_lvl_tail = getIndexForLvl(middle_lvl_tail, (middle_lvl_tail + proc_dr), low_lvl, buff);
+		int low_lvl_tail = getIndexForLvl(middle_lvl_tail, 
+			(middle_lvl_tail + proc_dr), low_lvl, buff);
 
-		int high_lvl_front = getIndexForLvl(middle_lvl_front, (middle_lvl_front + proc_dr), high_lvl, buff, false);
+		int high_lvl_front = getIndexForLvl(middle_lvl_front, 
+			(middle_lvl_front + proc_dr), high_lvl, buff, false);
 		int high_lvl_tail = getIndexForLvl(middle_lvl_tail - proc_dr, middle_lvl_tail, high_lvl, buff);
 
-		double dur = (middle_lvl_tail - middle_lvl_front) * cur_options.dt; //длительность в микросекундах
+		//длительность в микросекундах
+		double dur = (middle_lvl_tail - middle_lvl_front) * cur_options.dt; 
 		values.insert(PULSE_WIDTH, dur);
 
-		double dur_fr = (high_lvl_front - low_lvl_front) * cur_options.dt; //длительность фронта в микросекундах
+		//длительность фронта в микросекундах
+		double dur_fr = (high_lvl_front - low_lvl_front) * cur_options.dt; 
 		values.insert(PULSE_RT, dur_fr);
 
-		int fr_start = low_lvl_front + (high_lvl_front - low_lvl_front) / 2;//Дискрет начала фронта ??
+		//Дискрет начала фронта ??
+		int fr_start = low_lvl_front + (high_lvl_front - low_lvl_front) / 2;
 		values.insert(N_RT, fr_start);
 
-		double dur_sr = (low_lvl_tail - high_lvl_tail) * cur_options.dt;	//длительность среза в микросекундах
+		//длительность среза в микросекундах
+		double dur_sr = (low_lvl_tail - high_lvl_tail) * cur_options.dt;	
 		values.insert(PULSE_FT, dur_sr);
 
-		int sr_start = high_lvl_tail + (low_lvl_tail - high_lvl_tail) / 2;//Дискрет начала среза ??
+		//Дискрет начала среза ??
+		int sr_start = high_lvl_tail + (low_lvl_tail - high_lvl_tail) / 2;
 		values.insert(N_FT, sr_start);
 
-		int new_middle_lvl_front = getIndexForLvl(low_lvl_tail, max_dr, middle_lvl, buff, false);//для длительности
-		double clock_width = (new_middle_lvl_front - middle_lvl_front) * cur_options.dt;//длительность
+		int new_middle_lvl_front = getIndexForLvl(low_lvl_tail, max_dr,
+			middle_lvl, buff, false);//для длительности
+		double clock_width = (new_middle_lvl_front - middle_lvl_front) \
+			* cur_options.dt;//длительность
 		values.insert(CLOCK_WIDTH, clock_width);
 	}
 	catch(std::exception& err)
@@ -224,7 +260,8 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, bool
 	return values;
 }	
 	
-int OSC5ModuleDevice::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal64 buff, bool greater)
+int OSC5ModuleDevice::getIndexForLvl(int bg_ind, int en_ind, 
+	double lvl, ViPReal64 buff, bool greater)
 {
 	int i = bg_ind;
 	if(greater)
@@ -244,8 +281,9 @@ int OSC5ModuleDevice::getIndexForLvl(int bg_ind, int en_ind, double lvl, ViPReal
 
 double OSC5ModuleDevice::meanValue(int bg_ind, int en_ind, ViPReal64 buff)
 {
-	return (en_ind >= bg_ind) ? std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind)
-							  : std::accumulate(buff + en_ind, buff + bg_ind, 0.0)/(bg_ind - en_ind);
+	return (en_ind >= bg_ind) ? 
+		std::accumulate(buff + bg_ind, buff + en_ind, 0.0)/(en_ind - bg_ind)
+	: std::accumulate(buff + en_ind, buff + bg_ind, 0.0)/(bg_ind - en_ind);
 }
 
 int OSC5Module::getModelCode()
@@ -253,9 +291,12 @@ int OSC5Module::getModelCode()
 	return UNMOSC5_MODEL_CODE;
 }
 
-QString OSC5ModuleDevice::calcDelay(par_map pulse_values, int ti_n, double ti_clock_width, double dt, /*ViInt32 size, double lvl, */int vx, QString table_name, QString sub_name, bool rise)
+QString OSC5ModuleDevice::calcDelay(par_map pulse_values, 
+	int ti_n, double ti_clock_width, double dt, /*ViInt32 size, double lvl, */
+	int vx, QString table_name, QString sub_name, bool rise)
 {
-	int pulse_n = pulse_values.value(rise ? OSC5ModuleDevice::N_RT : OSC5ModuleDevice::N_FT).toInt();
+	int pulse_n = pulse_values.value(
+		rise ? OSC5ModuleDevice::N_RT : OSC5ModuleDevice::N_FT).toInt();
 
 	/*ViReal64 t0 = 0;
 	boost::shared_array<ViReal64> buff(new ViReal64[size]);
@@ -271,26 +312,39 @@ QString OSC5ModuleDevice::calcDelay(par_map pulse_values, int ti_n, double ti_cl
 		delay -= ti_clock_width;
 
 	EtalonsReader::etalon_map tmp_values;
-	tmp_values.insert(rise ? EtalonsReader::RT_CLOCK_DEL : EtalonsReader::FT_CLOCK_DEL, delay);
+	tmp_values.insert(
+		rise ? EtalonsReader::RT_CLOCK_DEL : EtalonsReader::FT_CLOCK_DEL, 
+		delay
+		);
 
-	return EtalonsReader(path_to_etalons).compareValuesList(table_name, tmp_values, sub_name, vx);
+	return EtalonsReader(path_to_etalons).\
+		compareValuesList(table_name, tmp_values, sub_name, vx);
 }
 
-QString OSC5ModuleDevice::compareGeneralEtalons(par_map calc_values, QString table_name, QString sub_name, int vx, bool need_pulse_width, double dt, bool need_clock_time)
+QString OSC5ModuleDevice::compareGeneralEtalons(par_map calc_values, 
+	QString table_name, QString sub_name, int vx, bool need_pulse_width, 
+	double dt, bool need_clock_time)
 {
 
 	EtalonsReader::etalon_map values;
 	if(need_pulse_width)
-		values.insert(EtalonsReader::PULSE_WIDTH, calc_values.value(OSC5ModuleDevice::PULSE_WIDTH));//длительность на уровне
+		values.insert(EtalonsReader::PULSE_WIDTH, 
+		calc_values.value(OSC5ModuleDevice::PULSE_WIDTH));//длительность на уровне
 	if(need_clock_time)
-		values.insert(EtalonsReader::CLOCK_WIDTH, calc_values.value(OSC5ModuleDevice::CLOCK_WIDTH)); //Период повторения
+		values.insert(EtalonsReader::CLOCK_WIDTH, 
+		calc_values.value(OSC5ModuleDevice::CLOCK_WIDTH)); //Период повторения
 
-	values.insert(EtalonsReader::ZERO_LEVEL, calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
-	values.insert(EtalonsReader::HIGH_LEVEL, calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
-	values.insert(EtalonsReader::PULSE_RT, calc_values.value(OSC5ModuleDevice::PULSE_RT)); //Длительность фронта
-	values.insert(EtalonsReader::PULSE_FT, calc_values.value(OSC5ModuleDevice::PULSE_FT)); //Длительность среза
+	values.insert(EtalonsReader::ZERO_LEVEL, 
+		calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
+	values.insert(EtalonsReader::HIGH_LEVEL, 
+		calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
+	values.insert(EtalonsReader::PULSE_RT, 
+		calc_values.value(OSC5ModuleDevice::PULSE_RT)); //Длительность фронта
+	values.insert(EtalonsReader::PULSE_FT, 
+		calc_values.value(OSC5ModuleDevice::PULSE_FT)); //Длительность среза
 	
-	return EtalonsReader(path_to_etalons).compareValuesList(table_name, values, sub_name, vx);
+	return EtalonsReader(path_to_etalons).compareValuesList(table_name, 
+		values, sub_name, vx);
 }
 
 void OSC5ModuleDevice::setCalcParams(OSC5Options osc_opt)
@@ -298,7 +352,8 @@ void OSC5ModuleDevice::setCalcParams(OSC5Options osc_opt)
 	cur_options = osc_opt;
 }
 
-void OSC5ModuleDevice::setFixLvl(double middle_lvl, double low_lvl, double high_lvl)
+void OSC5ModuleDevice::setFixLvl(double middle_lvl, double low_lvl, 
+	double high_lvl)
 {
 	fix_middle_lvl = middle_lvl;
 	fix_low_lvl = low_lvl;

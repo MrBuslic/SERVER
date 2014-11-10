@@ -22,7 +22,8 @@ public:
 
 class OKFormer
 {
-	typedef QMap<int/*Подадр*/, QPair<int/*макс слово*/, QVariantList/*Полученный ответ*/> > SUBADR_DESC;
+	typedef QMap<int/*Подадр*/, QPair<int/*макс слово*/, 
+		QVariantList/*Полученный ответ*/> > SUBADR_DESC;
 	typedef QMap<int/*Адр*/,  SUBADR_DESC> ADR_DESC;
 
 public:
@@ -49,8 +50,9 @@ public:
 			for(; sadrs != (*adrs).constEnd(); ++sadrs)
 			{
 				//Сформировать команду для чтения заданного ОК
-				if(mapp->CHTENIE_AB(adrs.key(), sadrs.key(), sadrs.value().first, dev_mko.hasTPOConnected()) > 0)
-					throw std::exception("Ошибка чтения ОК");
+				if(mapp->CHTENIE_AB(adrs.key(), sadrs.key(), sadrs.value().first,
+					dev_mko.hasTPOConnected()) > 0)
+						throw std::exception("Ошибка чтения ОК");
 
 				//Дождаться прихода ответа
 				groups[adrs.key()][sadrs.key()].second = (*dev_mko)->Data_Received();
@@ -63,14 +65,19 @@ public:
 		{
 			//Если слов пришло меньше чем ожидали
 			if(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size() < oks[i]->get<2>())
-				throw std::exception(QString("Получено %1 слов, ожидалось %2. Адрес %3 подадрес %4").arg(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size()).
-																									 arg(oks[i]->get<2>()).
-																									 arg(oks[i]->get<0>()).
-																									 arg(oks[i]->get<1>()).toLocal8Bit());
+				throw std::exception(
+				QString("Получено %1 слов, ожидалось %2. Адрес %3 подадрес %4").\
+					arg(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size()).
+					arg(oks[i]->get<2>()).
+					arg(oks[i]->get<0>()).
+					arg(oks[i]->get<1>()).toLocal8Bit());
 			
-			unsigned short val = groups[oks[i]->get<0>()/*адр*/][oks[i]->get<1>()/*подадр*/].second[oks[i]->get<2>() - 1/*индекс слова*/].toInt();
+			unsigned short val = groups[oks[i]->get<0>()/*адр*/]\
+				[oks[i]->get<1>()/*подадр*/].\
+				second[oks[i]->get<2>() - 1/*индекс слова*/].toInt();
 			if(val == 0xFFFF)
-				throw AB_BUSY(QString("Устройство с адресом %1 выключено").arg(oks[i]->get<0>()).toLocal8Bit());
+				throw AB_BUSY(QString("Устройство с адресом %1 выключено")\
+				.arg(oks[i]->get<0>()).toLocal8Bit());
 
 			std::pair<unsigned short, unsigned short> bits = oks[i]->get<3>().bits;
 
@@ -80,10 +87,15 @@ public:
 			//Проверяем на допустимые значения
 			if(!oks[i]->get<3>().conts.empty())
 			{
-				if(std::find_if(oks[i]->get<3>().conts.begin(), oks[i]->get<3>().conts.end(), (&bl::_1)->*&OK_CONSTANT::m_const == val) == oks[i]->get<3>().conts.end())
-					throw std::exception(QString("Получена запрещенная комбинация %1 по адресу %2/%3 в битах %4-%5 %6 слова").
-													arg(val).arg(oks[i]->get<0>()).arg(oks[i]->get<1>()).
-													arg(oks[i]->get<3>().bits.first).arg(oks[i]->get<3>().bits.second).arg(oks[i]->get<2>()).toLocal8Bit());
+				if(std::find_if(oks[i]->get<3>().conts.begin(),
+					oks[i]->get<3>().conts.end(), 
+					(&bl::_1)->*&OK_CONSTANT::m_const == val) == oks[i]->get<3>().conts.end())
+
+					throw std::exception(QString("Получена запрещенная комбинация %1 "
+					"по адресу %2/%3 в битах %4-%5 %6 слова").
+							arg(val).arg(oks[i]->get<0>()).arg(oks[i]->get<1>()).
+							arg(oks[i]->get<3>().bits.first).arg(oks[i]->get<3>().bits.second)\
+							.arg(oks[i]->get<2>()).toLocal8Bit());
 			}
 
 			IMYA_MASSIVA->push_back(val);
@@ -95,12 +107,15 @@ public:
 		{
 			//Если слов пришло меньше чем ожидали
 			if(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size() < oks[i]->get<2>())
-				throw std::exception(QString("Получено %1 слов, ожидалось %2. Адрес %3 подадрес %4").arg(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size()).
-																									 arg(oks[i]->get<2>()).
-																									 arg(oks[i]->get<0>()).
-																									 arg(oks[i]->get<1>()).toLocal8Bit());
+				throw std::exception(
+					QString("Получено %1 слов, ожидалось %2. Адрес %3 подадрес %4").\
+						arg(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size()).
+						arg(oks[i]->get<2>()).
+						arg(oks[i]->get<0>()).
+						arg(oks[i]->get<1>()).toLocal8Bit());
 			
-			res << groups[oks[i]->get<0>()/*адр*/][oks[i]->get<1>()/*подадр*/].second[oks[i]->get<2>() - 1/*индекс слова*/];
+			res << groups[oks[i]->get<0>()/*адр*/]
+			[oks[i]->get<1>()/*подадр*/].second[oks[i]->get<2>() - 1/*индекс слова*/];
 		}
 	}
 	bool checkOKK(const QVariantList& znach)
@@ -113,18 +128,24 @@ public:
 		{
 			//Если слов пришло меньше чем ожидали
 			if(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size() < oks[i]->get<2>())
-				throw std::exception(QString("Получено %1 слов, ожидалось %2. Адрес %3 подадрес %4").arg(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size()).
-																									 arg(oks[i]->get<2>()).
-																									 arg(oks[i]->get<0>()).
-																									 arg(oks[i]->get<1>()).toLocal8Bit());
+				throw std::exception(
+					QString("Получено %1 слов, ожидалось %2. Адрес %3 подадрес %4").\
+						arg(groups[oks[i]->get<0>()][oks[i]->get<1>()].second.size()).
+						arg(oks[i]->get<2>()).
+						arg(oks[i]->get<0>()).
+						arg(oks[i]->get<1>()).toLocal8Bit());
 			
-			unsigned short val = groups[oks[i]->get<0>()/*адр*/][oks[i]->get<1>()/*подадр*/].second[oks[i]->get<2>() - 1/*индекс слова*/].toInt();
+			unsigned short val = groups[oks[i]->get<0>()/*адр*/]\
+				[oks[i]->get<1>()/*подадр*/].\
+				second[oks[i]->get<2>() - 1/*индекс слова*/].toInt();
 			if(val != itr->toInt())
 			{
-				msg += QString("Ошибка сранения ОКК. Адрес %1 подадрес %2. Ожидалось %3, получено %4\r\n").	arg(oks[i]->get<0>()).
-																											arg(oks[i]->get<1>()).
-																											arg(itr->toInt()).
-																											arg(val);
+				msg += QString("Ошибка сранения ОКК. Адрес %1 подадрес %2. "
+					"Ожидалось %3, получено %4\r\n").\
+					arg(oks[i]->get<0>()).
+					arg(oks[i]->get<1>()).
+					arg(itr->toInt()).
+					arg(val);
 				res = false;
 			}
 			++itr;
@@ -234,7 +255,8 @@ int CheckLists(const QVariantList& A, const QVariantList& B)
 	keys.chop(2);
 
 
-	throw std::exception(QString("Несравнение ОК. Ожидался массив [%1], принят [%2]").arg(etalon).arg(keys).toStdString().c_str());
+	throw std::exception(QString("Несравнение ОК. Ожидался массив [%1],"
+		" принят [%2]").arg(etalon).arg(keys).toStdString().c_str());
 	return A == B ? SUCCESS : LOGIC_ERROR;
 }
 
@@ -263,9 +285,10 @@ QVariantList MApplication::getOKKData(const QVariantList& NOMER1)
 	return (*omnibus_handler)->Data_Received();
 }
 
-int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
-														   int  (MApplication::*Executer)(QVariantList&, QVariantList),
-														   int (*Comp)(const QVariantList&, const QVariantList&))
+int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, 
+	int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
+	int  (MApplication::*Executer)(QVariantList&, QVariantList),
+	int (*Comp)(const QVariantList&, const QVariantList&))
 {
 	QVariantList keys;
 	QVariantList vals;
@@ -290,6 +313,7 @@ int MApplication::KONTROL_OK_impl(QVariantList NOM1_ZNACH1)//+
 
 	return res;
 }
+
 int MApplication::CHTENIE_OKK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
 {
 	int res = 0;
@@ -325,6 +349,7 @@ int MApplication::KONTROL_OKK_impl(QVariantList NOM1_ZNACH1)//+
 
 	return res;
 }
+
 int MApplication::CHTENIE_OK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+
 {
 	int res = 0;
@@ -336,10 +361,13 @@ int MApplication::CHTENIE_OK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList NO
 
 	return res;
 }
+
 int MApplication::KONTROL_OK_CO_impl(QVariantList NOM1_ZNACH1)//+
 {
-	return KONTROL(NOM1_ZNACH1, &MApplication::FormKeyVal, &MApplication::CHTENIE_OK_CO, &CheckLists);
+	return KONTROL(NOM1_ZNACH1, &MApplication::FormKeyVal, 
+		&MApplication::CHTENIE_OK_CO, &CheckLists);
 }
+
 int MApplication::CHTENIE_OKK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
 {
 	int res = 0;
@@ -353,7 +381,8 @@ int MApplication::CHTENIE_OKK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList N
 
 int MApplication::KONTROL_OKK_CO_impl(QVariantList NOM1_ZNACH1)
 {
-	return KONTROL(NOM1_ZNACH1, &MApplication::FormKeyVal, &MApplication::CHTENIE_OKK_CO, &CheckLists);
+	return KONTROL(NOM1_ZNACH1, &MApplication::FormKeyVal, 
+		&MApplication::CHTENIE_OKK_CO, &CheckLists);
 }
 
 int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
@@ -523,7 +552,8 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		if ((U2w > 247.33) || (U2w < 12.36))
 		{
 			okFlag = false;
-			toProtocol(QString("Напряжение второй гармоники не входит в рабочий диапазон: %1 мВ").arg(U2w));
+			toProtocol(QString("Напряжение второй гармоники не входит в "
+				"рабочий диапазон: %1 мВ").arg(U2w));
 		}
 		else
 			toProtocol("Напряжение второй гармоники НОРМА");
@@ -545,7 +575,8 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		if ((Ust > 9.770625) || (Ust < 2.24109375))
 		{
 			okFlag = false;
-			toProtocol(QString("Управляющее напряжение генератора не входит в рабочий диапазон: %1 В").arg(Ust));
+			toProtocol(QString("Управляющее напряжение генератора не входит"
+				" в рабочий диапазон: %1 В").arg(Ust));
 		}
 		else
 			toProtocol("Управляющее напряжение генератора НОРМА");
@@ -558,14 +589,17 @@ int MApplication::KONTROL_OKA_BECH_E_impl()
 		if ((Uft > 6.9970703125) || (Uft < 2.055546875))
 		{
 			okFlag = false;
-			toProtocol(QString("Ток фотопреобразователя не входит в рабочий диапазон: %1 В").arg(Uft));
+			toProtocol(QString("Ток фотопреобразователя не входит в рабочий"
+				" диапазон: %1 В").arg(Uft));
 		}
 		else
 			toProtocol("Ток фотопреобразователя НОРМА");
 	}
 
 	if (!okFlag)
-		LOG_AND_RETURN(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4").arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16).arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
+		LOG_AND_RETURN(QString("СД 4-7: 0x%1, 0x%2, 0x%3, 0x%4")\
+		.arg(reply[4].toInt(), 0, 16).arg(reply[5].toInt(), 0, 16)\
+		.arg(reply[6].toInt(), 0, 16).arg(reply[7].toInt(), 0, 16), LOGIC_ERROR);
 
 	return SUCCESS;
 }
@@ -586,8 +620,10 @@ int MApplication::check_kiak(QString IMYA, bool tpo_flag)
 
 	if(itr->second.get<2>() == 29)//если матричная команда (подадрес = 29)
 	{
-		ZAPIS_AB(itr->second.get<1>(), 17, QVariantList() << 0x200D << 0x210D << 0x220D, tpo_flag);
-		ZAPIS_AB(itr->second.get<1>(), 17, QVariantList() << 0x200E << 0x210E << 0x220E, tpo_flag);
+		ZAPIS_AB(itr->second.get<1>(), 17, 
+			QVariantList() << 0x200D << 0x210D << 0x220D, tpo_flag);
+		ZAPIS_AB(itr->second.get<1>(), 17, 
+			QVariantList() << 0x200E << 0x210E << 0x220E, tpo_flag);
 	}
 	else
 	{
@@ -623,14 +659,18 @@ bool MApplication::check_kiak_words(int nom, int mask)
 	{
 		if(sd.at(2*i).toInt() != sd.at(2*i+1).toInt())
 		{
-			toProtocol(QString("Несравнение ответов основного и резервного выходов МВКУ: \n   0x%1 0x%2").arg(sd.at(2*i).toInt(),4,16,QChar('0')).arg(sd.at(2*i+1).toInt(),4,16,QChar('0')));
+			toProtocol(QString("Несравнение ответов основного и резервного "
+				"выходов МВКУ: \n   0x%1 0x%2").arg(sd.at(2*i).toInt(),4,16,QChar('0')).\
+				arg(sd.at(2*i+1).toInt(),4,16,QChar('0')));
 			res = false;
 		}
 		else
 		{
 			if(sd.at(2*i).toInt()!=(tmp_vect[i]&mask))
 			{
-				toProtocol(QString("Несравнение ответов МВКУ с эталоном: \n   0x%1 0x%2").arg(sd.at(2*i).toInt(),4,16,QChar('0')).arg(tmp_vect[i]&mask,4,16,QChar('0')));
+				toProtocol(QString("Несравнение ответов МВКУ с эталоном: \n  "
+					" 0x%1 0x%2").arg(sd.at(2*i).toInt(),4,16,QChar('0'))\
+					.arg(tmp_vect[i]&mask,4,16,QChar('0')));
 				res = false;
 			}
 		}
@@ -704,7 +744,9 @@ int MApplication::KONTROL_KIAK_NEP_impl(QString IMYA)
 int MApplication::KONTROL_ZAPROS_impl(int N) 
 {
 	RAZRESHIT_PRERYV_impl(QVariantList() << N);
-	getModuleReference<OMNIBUSModule>().SendDir(QVariantList() << 0x33 << 1 << (1 << N), QVariantList(), 3000);//todo timeout fix
+	getModuleReference<OMNIBUSModule>().SendDir(
+		QVariantList() << 0x33 << 1 << (1 << N), QVariantList(), 3000
+		);//TODO: Oleg: timeout fix
 	bool tmp_flag = getModuleReference<FOIModule>().kont_zapros(N);
 	RAZRESHIT_PRERYV_impl(QVariantList());
 
@@ -764,8 +806,10 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 	ViInt32 pulse	= ViInt32(op.time/op.dt); //Количество регистрируемых отсчетов
 	////////////////////////////////////////////////////////////////////////////////////////
 
-	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, op.input_range, op.dt, op.time, op.delay);
-	osc_handler->setConfigTrigger(false, osc_sync_offline, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
+	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, 
+		OSC5ModuleDevice::ON, op.input_range, op.dt, op.time, op.delay);
+	osc_handler->setConfigTrigger(false, 
+		osc_sync_offline, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
 	osc_handler->setCalcParams(op);
 	/////////////////////////////4) Установить инструмент МС/////////////////////////////////
 	
@@ -793,12 +837,14 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		err_flag1 = true;
 	}
 	else
-		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").arg(offline_line).arg(IMYA_SM));
+		toProtocol(QString("Ожидаемое отсутствие сигнала на %1 линии %2").\
+		arg(offline_line).arg(IMYA_SM));
 	/////////////////////////////////////////////////////////////////////////////////////////
 	osc_handler->stopMeasure();	//6
 	osc_handler->reset();
 	//////////////////7)Установить в ОСЦ5 те же параметры что и в п. 3///////////////////////
-	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, op.input_range, op.dt, op.time, op.delay);
+	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON,
+		op.input_range, op.dt, op.time, op.delay);
 	osc_handler->setConfigTrigger(false, osc_sync, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
 	osc_handler->setCalcParams(op);
 
@@ -857,13 +903,16 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 
 	//13)
 	if (oscMeasurements.empty() && msTimeStamps.empty())
-		LOG_AND_RETURN(QString("Отсутствие %1 на %2 линии. Контроль НЕ НОРМА").arg(IMYA_SM).arg(L), DRIVER_ERROR);
+		LOG_AND_RETURN(QString("Отсутствие %1 на %2 линии. Контроль НЕ НОРМА")\
+		.arg(IMYA_SM).arg(L), DRIVER_ERROR);
 
 	if (oscMeasurements.empty())
-		LOG_AND_RETURN("Ошибка МКПА, ОСЦ5 неисправен или неверно настроен.", DRIVER_ERROR);
+		LOG_AND_RETURN("Ошибка МКПА, ОСЦ5 неисправен или неверно настроен.",
+		DRIVER_ERROR);
 
 	if (msTimeStamps.empty())
-		LOG_AND_RETURN("Ошибка МКПА, МС неисправен или неверно настроен.", DRIVER_ERROR);
+		LOG_AND_RETURN("Ошибка МКПА, МС неисправен или неверно настроен.",
+		DRIVER_ERROR);
 
 	//14)
 	for (auto it = msTimeStamps.begin(); it != msTimeStamps.end() - 1; ++it)
@@ -890,25 +939,29 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
 		if ((high_lvl  < MIN) && (high_lvl > 5))
 		{
-			toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(high_lvl));
+			toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА == %3").\
+				arg(num).arg(IMYA_SM).arg(high_lvl));
 			err_flag2 = true;
 		}
 		double front_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble();
 		if (front_width > 150e-9)
 		{
-			toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(front_width));
+			toProtocol(QString("Измерение %1: Фронт %2 НЕ НОРМА == %3").\
+				arg(num).arg(IMYA_SM).arg(front_width));
 			err_flag2 = true;
 		}
 		double tail_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble();
 		if (tail_width > 500e-9)
 		{
-			toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(tail_width));
+			toProtocol(QString("Измерение %1: Срез %2 НЕ НОРМА == %3").\
+				arg(num).arg(IMYA_SM).arg(tail_width));
 			err_flag2 = true;
 		}
 		double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
 		if ((pulse_width > 5e-6) || (pulse_width < 3e-6))
 		{
-			toProtocol(QString("Измерение %1: Длительность %2 НЕ НОРМА == %3").arg(num).arg(IMYA_SM).arg(pulse_width));
+			toProtocol(QString("Измерение %1: Длительность %2 НЕ НОРМА == %3").\
+				arg(num).arg(IMYA_SM).arg(pulse_width));
 			err_flag2 = true;
 		}
 	}
@@ -921,7 +974,8 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 
 
 
-int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const QVariantList& intSet2) 
+int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1,
+	const QVariantList& intSet2) 
 {
  	if ((T<=10) || (T>36000))
 	{
@@ -947,7 +1001,8 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1, const Q
 	return SUCCESS;
 };
 
-int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK, int KONTROL_VREMENI_MKO) 
+int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK,
+	int KONTROL_VREMENI_MKO) 
 {
 	if ((T<=10) || (T>36000))
 	{
@@ -965,7 +1020,8 @@ int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK, int KONT
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_ZAPROS5_impl(int T, int DOPUSK, QString PRIZNAK_FSHV, QString PRIZNAK_FINIK)
+int MApplication::KONTROL_ZAPROS5_impl(int T, int DOPUSK, 
+	QString PRIZNAK_FSHV, QString PRIZNAK_FINIK)
 {
 	//enum ControlMode
 	//{
@@ -1181,7 +1237,8 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 	double deltaToCompare = (*minmax.second - *minmax.first) / 2;
 	assert(deltaToCompare > 0);
 	if (deltaToCompare > (DOP * 1E-6)) 
-		LOG_AND_RETURN(QString("Расхождение шкал: доп=%1 мкс, полуразность=%2").arg(DOP * 1E-6).arg(deltaToCompare), LOGIC_ERROR);
+		LOG_AND_RETURN(QString("Расхождение шкал: доп=%1 мкс, полуразность=%2")\
+		.arg(DOP * 1E-6).arg(deltaToCompare), LOGIC_ERROR);
 
 	return SUCCESS;
 }
@@ -1216,7 +1273,8 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	typedef std::pair<DWORD, int> measureRes;	// храним время по точному таймеру, код расхождения
 	QList<measureRes> measureHistory;
 
-	for (time_t currTime = getTimeStamp(), endTime = getTimeStamp() + T; currTime < endTime; currTime = getTimeStamp())
+	for (time_t currTime = getTimeStamp(), endTime = getTimeStamp() + T; 
+		currTime < endTime; currTime = getTimeStamp())
 	{
 		static const int internalLoopTime = 6 * 2; //период для ЭРТИ = 2 периода
 		bool no_zpr = true;
@@ -1322,7 +1380,8 @@ int MApplication::KONTROL_OS_impl(int ZNACHENIE)
 	}
 	if (get_OS() != ZNACHENIE)
 	{
-		toProtocol(QString("Несравнение ответного слова: ожидалось 0x%1, пришло 0x%2").arg(ZNACHENIE, 4, 16, QChar('0')).arg(get_OS(), 4, 16, QChar('0')));
+		toProtocol(QString("Несравнение ответного слова: ожидалось 0x%1, пришло 0x%2").\
+			arg(ZNACHENIE, 4, 16, QChar('0')).arg(get_OS(), 4, 16, QChar('0')));
 		return LOGIC_ERROR;
 	}
 
@@ -1384,7 +1443,8 @@ int MApplication::PODKLYUCHIT_VYX_BRTK_impl(int VYX, QString SREDSTVO)
 
 	RFSWModule& tmp_handler = getModuleReference<RFSWModule>();
 	if((SREDSTVO != "ОСЦ") && (SREDSTVO != "КПРМ"))
-		throw std::logic_error(QString("Неверный параметр %1 ожидаются ОСЦ, КПРМ").arg(SREDSTVO).toLocal8Bit().data());
+		throw std::logic_error(QString("Неверный параметр %1 ожидаются ОСЦ, КПРМ").\
+		arg(SREDSTVO).toLocal8Bit().data());
 
 	if(SREDSTVO == "ОСЦ")
 	{
@@ -1403,7 +1463,8 @@ int MApplication::PODKLYUCHIT_VYX_BRTK_impl(int VYX, QString SREDSTVO)
 
 	return res;
 }
-int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1)
+int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
+	QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1)
 {
 	int res = SUCCESS;
 
@@ -1418,15 +1479,18 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("СМ");
 	osc_handler->reset();
 	/////////////////////////////////Начальные параметры//////////////////////////////////////////
-	OSC5Options op = (static_cast<OSCSTUFFModuleDevice*>(*getModuleReference<STUFFModule>()))->getBRTKOSC5OptionsByFile("osc5_options.ini");
+	OSC5Options op = (static_cast<OSCSTUFFModuleDevice*>(*getModuleReference<STUFFModule>()))\
+		->getBRTKOSC5OptionsByFile("osc5_options.ini");
 	const ViInt32 pulse	= ViInt32(op.time/op.dt); //Количество регистрируемых отсчетов
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	osc_handler->setCalcParams(op);
 	const QString table_name = "table0";//имя таблицы с эталонами
-	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, op.input_range, op.dt, op.time, op.delay);//Настройки
+	osc_handler->setConfig(OSC5ModuleDevice::CH_BOTH, OSC5ModuleDevice::ON, 
+		op.input_range, op.dt, op.time, op.delay);//Настройки
 	
 	//////////////////////////////////////////////////////////ИЗМЕРЕНИЯ ДЛЯ ФРОНТА//////////////////////////////////////////////////////////
-	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
+	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, 
+		OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
 	osc_handler->startMeasure();
 
 	int i = 0;
@@ -1436,7 +1500,8 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, QVari
 		Sleep(interval);
 		i += interval;
 		if(i == max_interval)
-			throw std::logic_error(QString("Ошибка готовности данных ОСЦ5 : превышен интервал ожидания (%1 мс) готовности данных (запускающее событие фронт)")
+			throw std::logic_error(QString("Ошибка готовности данных ОСЦ5 : превышен "
+			"интервал ожидания (%1 мс) готовности данных (запускающее событие фронт)")
 				   .arg(max_interval).toLocal8Bit().data());
 	}
 
@@ -1595,7 +1660,9 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	class
 	{
 	public:
-		OSC5ModuleDevice::par_map operator()(QString f_name, OSC5ModuleDevice* osc_handler, MBKOIModuleDevice* mbkoi_handler, int channel, unsigned int measure_delay, const ViInt32 pulse,  QString signal_type, QString osc_mode)
+		OSC5ModuleDevice::par_map operator()(QString f_name, OSC5ModuleDevice* osc_handler, 
+			MBKOIModuleDevice* mbkoi_handler, int channel, unsigned int measure_delay, 
+			const ViInt32 pulse,  QString signal_type, QString osc_mode)
 		{
 			osc_handler->startMeasure();
 			Sleep(measure_delay);
@@ -1655,7 +1722,8 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	
 	////////////////////////////////////////////////НТИ////////////////////////////////////////////////
 
-	OSC5ModuleDevice::par_map nti_calc_values = readOSC5Vals(osc_options_fname, osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_1, 100, size, "TI", regime);
+	OSC5ModuleDevice::par_map nti_calc_values = readOSC5Vals(osc_options_fname, 
+		osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_1, 100, size, "TI", regime);
 	
 	bool nti = !nti_calc_values.isEmpty();
 
@@ -1663,7 +1731,8 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	double ti_clock_width = 0.0;
 	if(nti)
 	{	
-		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, table_name, regime+"/TI", VX, true, op.dt, true);
+		QString compare_res = osc_handler->compareGeneralEtalons(nti_calc_values, 
+			table_name, regime+"/TI", VX, true, op.dt, true);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1683,12 +1752,14 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	////////////////////////////////////////////////НСИ////////////////////////////////////////////////
 	osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_FRONT, op.ev_lvl);
 	
-	OSC5ModuleDevice::par_map nsi_calc_values = readOSC5Vals(osc_options_fname, osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_2, 1000, size, "SI", regime);
+	OSC5ModuleDevice::par_map nsi_calc_values = readOSC5Vals(osc_options_fname, 
+		osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_2, 1000, size, "SI", regime);
 	
 	bool nsi = !nsi_calc_values.isEmpty();
 	if(nsi)
 	{
-		 QString compare_res = osc_handler->compareGeneralEtalons(nsi_calc_values, table_name, regime+"/SI", VX);
+		 QString compare_res = osc_handler->compareGeneralEtalons(nsi_calc_values, 
+			 table_name, regime+"/SI", VX);
 		 if(!compare_res.isEmpty())
 		 {
 			 toProtocol(compare_res);
@@ -1704,22 +1775,26 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 
 	if(nti && nsi)
 	{
-		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SI");
+		QString compare_res = osc_handler->calcDelay(nsi_calc_values, ti_n_rt, 
+			ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
 	}
-	mbkoi_handler->connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
+	//Подключение КИ(кадровый импульс) заданного входа к каналу 2 ОСЦ5
+	mbkoi_handler->connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_KS + VX);
 
 	////////////////////////////////////////////////НКИ////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nki_calc_values = readOSC5Vals(osc_options_fname, osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_2, 5000, size, "KI", regime);
+	OSC5ModuleDevice::par_map nki_calc_values = readOSC5Vals(osc_options_fname,
+		osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_2, 5000, size, "KI", regime);
 	
 	bool nki = !nki_calc_values.isEmpty();
 	if(nki)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, table_name, regime + "/KI", VX);
+		QString compare_res = osc_handler->compareGeneralEtalons(nki_calc_values, 
+			table_name, regime + "/KI", VX);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1731,26 +1806,30 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		res = LOGIC_ERROR;
 		toProtocol("Отсутствие КИ");
 	}
-	///////////////////////////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////
 	
 	if(nti && nki)
 	{
-		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl, */VX, table_name, regime + "/KI");
+		QString compare_res = osc_handler->calcDelay(nki_calc_values, ti_n_rt, 
+			ti_clock_width, op.dt, /*size, op.ev_lvl, */VX, table_name, regime + "/KI");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
 	}
-	mbkoi_handler->connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
+	//Подключение СР заданного входа импульсов синхронизации к входу второго канала ОСЦ5.
+	mbkoi_handler->connectExits(UNMBKOI_SIGNAL_TI + VX, UNMBKOI_SIGNAL_SR + VX);
 
-	////////////////////////////////////////////////НСР////////////////////////////////////////////////
-	OSC5ModuleDevice::par_map nsr_calc_values = readOSC5Vals(osc_options_fname, osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_2, 5000, size, "SR", regime);
+	/////////////////////////НСР////////////////////////////////////////////////
+	OSC5ModuleDevice::par_map nsr_calc_values = readOSC5Vals(osc_options_fname, 
+		osc_handler, mbkoi_handler, OSC5ModuleDevice::CH_2, 5000, size, "SR", regime);
 	
 	bool nsr = !nsr_calc_values.isEmpty();
 	if(nsr)
 	{
-		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, table_name, regime + "/SR", VX, false);
+		QString compare_res = osc_handler->compareGeneralEtalons(nsr_calc_values, 
+			table_name, regime + "/SR", VX, false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1762,11 +1841,12 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		res = LOGIC_ERROR;
 		toProtocol("Отсутствие СР");
 	}
-	///////////////////////////////////////////////////////////////////////////////////////////////////
+	///////////////////////////////////////////////////////////////////
 	
 	if(nti && nsr)
 	{	
-		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR");
+		QString compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_rt, 
+			ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR");
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1776,7 +1856,8 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 		osc_handler->setConfigTrigger(false, OSC5ModuleDevice::CHAN_2, OSC5ModuleDevice::PULSE_TAIL, op.ev_lvl);
 		osc_handler->startMeasure();
 
-		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR", false);
+		compare_res = osc_handler->calcDelay(nsr_calc_values, ti_n_ft, 
+			ti_clock_width, op.dt, /*size, op.ev_lvl,*/ VX, table_name, regime + "/SR", false);
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
@@ -1831,13 +1912,15 @@ int MApplication::KONTROL_TM_CBK_impl(QVariantList IMYA1_ZNACHENIE1)
 		//res |= (tele.test(chan) != item.at(1).toBool());
 		if (tele.test(chan) != chanState)
 		{
-			toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+			toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, "
+				"ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
 			res =  LOGIC_ERROR;
 		};
 		/*
 		if (tele.test(chan) == chanState)
 		{
-			toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(!tele.test(chan)).arg(chanState));
+			toProtocol(QString("ТМ ЦБК %1 НЕ НОРМА: полученное значение - %2,"
+			" ожидаемое зачение - %3").arg(chanName).arg(!tele.test(chan)).arg(chanState));
 			res =  LOGIC_ERROR;
 		};*/
 	}
@@ -1861,7 +1944,8 @@ int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 		if (tele.test(chan-1) != chanState)
 		{
 			res = LOGIC_ERROR;
-			toProtocol(QString("ТМ 14Р732 %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+			toProtocol(QString("ТМ 14Р732 %1 НЕ НОРМА: полученное значение - %2,"
+				" ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
 		}
 	}
 
@@ -1885,7 +1969,8 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 		if (tele.test(chan-1) != item.at(1).toBool())
 		{
 			res = LOGIC_ERROR;
-			toProtocol(QString("ТМ 14Р733 %1 НЕ НОРМА: полученное значение - %2, ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+			toProtocol(QString("ТМ 14Р733 %1 НЕ НОРМА: полученное значение - %2,"
+				"ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
 		}
 	}
 
@@ -1927,7 +2012,8 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	channels_str.chop(1);
 	_word = _word << 4;
 
-	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() << 0 << (_word + (_word << 8) ) ) ) != SUCCESS)
+	if(VYDAT_TPO_SP("БЛКГСЧ1-06", QVariantList() << QVariant(QVariantList() \
+		<< 0 << (_word + (_word << 8) ) ) ) != SUCCESS)
 		LOG_AND_RETURN("Ошибка выдачи команды блокировки ГСЧ.", LOGIC_ERROR);
 
 	toProtocol(QString("Каналы ГСЧ %1 заблокированы").arg(channels_str));
@@ -1955,20 +2041,23 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//Подключение выхода ГСЧ с канала УПИ с номером НК к модулю контроля ПУОП принятие информации и контроль принятой информации//
 	GSCHModule& gsch_module = getModuleReference<GSCHModule>();
-	bool gsch_res = (*gsch_module)->check_gsch(NK, TICK_COUNT*4, true, getModuleReference<KPRDModule>().get_mode());
+	bool gsch_res = (*gsch_module)->check_gsch(NK, TICK_COUNT*4, true, 
+		getModuleReference<KPRDModule>().get_mode());
 	toProtocol(QString("Подключен выход %1 канала ГСЧ").arg(NK));
 	if(!gsch_res)
 		LOG_AND_RETURN("Статистический контроль ГСЧ НЕ НОРМА", LOGIC_ERROR);
 	//////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////Снятие блокировку каналов ГСЧ///////////////////////////////////
-	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() << QVariant(QVariantList() << 0 << 0 ) ) != SUCCESS)
+	if(VYDAT_TPO_SP("БЛКГСЧ1-06",QVariantList() <<
+		QVariant(QVariantList() << 0 << 0 ) ) != SUCCESS)
 		throw std::logic_error("Ошибка отмены блокировки");
 
 	toProtocol("Разблокировка каналов ГСЧ НОРМА");
 
 	return res;
 }
-int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, QVariantList K1)
+int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, 
+	QVariantList K1)
 {
 	int res = SUCCESS;
 //////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
@@ -2219,7 +2308,8 @@ int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 
 	if (ret.length() != NOM1_ZNACH1.length())
 	{
-		LOG_AND_RETURN(QString("Ошибка получения массива ОК от монитора! Ожидалось %1 элементов, получено %2").arg(NOM1_ZNACH1.length()).arg(ret.length()), LOGIC_ERROR);
+		LOG_AND_RETURN(QString("Ошибка получения массива ОК от монитора! "
+			"Ожидалось %1 элементов, получено %2").arg(NOM1_ZNACH1.length()).arg(ret.length()), LOGIC_ERROR);
 	}
 
 	bool ok = true;
@@ -2234,7 +2324,8 @@ int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 		if (!mkoVal.isValid())
 		{
 			ok = false;
-			toProtocol(QString("Ошибка получения ОК #%1: чтение не зафиксировано").arg(okID));
+			toProtocol(QString("Ошибка получения ОК #%1: чтение не зафиксировано")\
+				.arg(okID));
 			continue;
 		}
 		
@@ -2250,7 +2341,8 @@ int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 	return ok ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
+int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, 
+	QVariantList NOMER1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
@@ -2261,7 +2353,9 @@ int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QV
 
 	if (IMYA_MASSIVA.length() != NOMER1.length())
 	{
-		LOG_AND_RETURN(QString("Ошибка получения массива ОК от монитора! Ожидалось %1 элементов, получено %2").arg(NOMER1.length()).arg(IMYA_MASSIVA.length()), LOGIC_ERROR);
+		LOG_AND_RETURN(QString("Ошибка получения массива ОК от монитора! "
+			"Ожидалось %1 элементов, получено %2").arg(NOMER1.length())\
+			.arg(IMYA_MASSIVA.length()), LOGIC_ERROR);
 	}
 
 	return SUCCESS;
@@ -2289,8 +2383,8 @@ static QString DumpArrayToHexString(const QVariantList& data)
 
 //////////////////////////////////////////////////////////////////////////
 
-bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
-	const QString& arrName)
+bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, 
+	const QVariantList& data,	const QString& arrName)
 {
 	if (data.empty())
 	{
@@ -2344,8 +2438,8 @@ bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariant
 }
 
 
-bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
-	const BU_Data::DataArrayId arrId)
+bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, 
+	const QVariantList& refValues,	const BU_Data::DataArrayId arrId)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
@@ -2380,7 +2474,8 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 	return true;
 }
 
-int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, 
+	QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
@@ -2418,7 +2513,8 @@ int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList N
 	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " УФК") ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
+int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, 
+	QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();

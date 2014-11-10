@@ -69,6 +69,10 @@ typedef struct {
 	ViInt32   NN;
 }UNOLS_data;
 
+static ViReal64 CalcT(double freq, double _MIN, double _STEP )
+{
+	return ( (int)((freq - _MIN)/ _STEP) ) * _STEP + _MIN;
+}
 
 Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : chan_mask(new VERY_LONG[n_max]), chan_data(new VERY_LONG[n_max]),
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
@@ -123,7 +127,7 @@ bool OLSModule::selfTest(const QString& device)
 	if(!switchDevice(device))
 		return false;
 
-	char tmp_str[OLSModuleDevice::max_buf_size];
+	char tmp_str[OLSModuleDevice::max_buf_size] = {0};
 
 	ViInt16 test_res;
 	err_msg = device;
@@ -168,20 +172,24 @@ bool OLSModule::selfTest(const QString& device)
 	(**this)->tested = true;
 	return true;
 }
+
 void OLSModuleDevice::format_message(const char* msg, int err_code) const
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unols_error_message (handler, err_code, tmp);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	if ( (err_code & _VI_ERROR) != 0 )
-		throw OLS_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+		throw OLS_Err((boost::format(msg) % err_code % 
+		codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
+
 void OLSModuleDevice::throw_error(int stat)
 {
 	//if ( (stat & _VI_ERROR) != 0 )
 	if (stat)
 		format_message("Ошибка ОЛС 0x%X (%s)", stat);
 }
+
 void OLSModuleDevice::wait_ready()
 {
 	int n =0;
@@ -198,6 +206,7 @@ void OLSModuleDevice::wait_ready()
 		Sleep(20);
 	}
 }
+
 void OLSModuleDevice::wait_sended(int _cycles)
 {
 	int n =0;
@@ -211,8 +220,7 @@ void OLSModuleDevice::wait_sended(int _cycles)
 		throw_error(stat);
 		if (flag == UNOLS_STOP)
 			return;
-		n++;
-		if (n>(250*_cycles))
+		if (n++ > (250*_cycles))
 			throw std::exception("Данные не были отправлены");
 		Sleep(20);
 	}
@@ -220,7 +228,7 @@ void OLSModuleDevice::wait_sended(int _cycles)
 
 void OLSModuleDevice::wait_received(int count)
 {
-	int n =0;
+	int n = 0;
 	while (1)
 	{
 		QApplication::processEvents();
@@ -233,14 +241,14 @@ void OLSModuleDevice::wait_received(int count)
 		if (flag == UNOLS_STOP)
 			return;
 		*/
-		n++;
-		if (n>(count*1.1))
+		if (n++ > count)
 			throw std::exception("Данные не были получены");
 		Sleep(30);
 	}
 }
 
-void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles, bool extern_trig)
+void OLSModuleDevice::set_channels(const Chan_group& chan_group,
+	bool mask_flag, int _cycles, bool extern_trig)
 {
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
@@ -255,7 +263,8 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	SErrorLog::Instance().writeln("ols output");
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	if (_cycles != -1)
-		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods), ClientMessage::msgDebugLogging);
+		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").\
+		arg(tmp_periods), ClientMessage::msgDebugLogging);
 
 	if (tmp_periods ==1)
 		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2")\
@@ -270,7 +279,8 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	throw_error(stat);
 	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
-	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
+	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()),
+		(void*)(mask_flag ? chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
 	throw_error(stat);
 	if ( (_cycles == -1) && (!extern_trig) )
 		stat = unols_set_mode(handler, GENERATOR, 1, 1, 0); //формирование однократный БЕсконечный
@@ -336,13 +346,13 @@ void OLSModuleDevice::kprd_init(float _freq)
 
 	ViUInt32 reg_mask[2] = {0x00000000,0x00000000};
 	ViUInt32 form_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, reg_mask, form_mask,0);//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, reg_mask, form_mask, 0);//регистрация ... после форм-я - тек сост
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, form_mask,0);//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, form_mask, form_mask, 0);//формирование ... после форм-я - тек сост
 	throw_error(stat);
 
-	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
+	ViReal64 u[4] = {5.0, 5.0, 5.0, 5.0};
 	stat = unols_config_Uout(handler,u);
 	throw_error(stat);
 
@@ -359,7 +369,8 @@ void OLSModuleDevice::kprd_init(float _freq)
 
 	tmp_sost.mask[0] = 0xFFFFFFFF;
 	tmp_sost.mask[1] = 0xFFFFFFFF;
-	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения
+	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data),
+		(void*)(&tmp_sost.mask));//формирование 1период без смещения
 	throw_error(stat);
 	
 	stat = unols_trigger(handler, GENERATOR); //подготовка
@@ -373,14 +384,17 @@ void OLSModuleDevice::kprd_init(float _freq)
 void OLSModuleDevice::set_gen_state(ViUInt32* _mask, int _on)
 {
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	int stat = unols_config_channel(handler, GENERATOR, _mask, both_mask, _on);//формирование ... после форм-я - тек сост
+	int stat = unols_config_channel(handler, GENERATOR, _mask, 
+		both_mask, _on);//формирование ... после форм-я - тек сост
 	throw_error(stat);
 }
 
 void OLSModuleDevice::gsch_init()
 {
 	mode = GSCH;
-	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((5*1e-6/*200кГц*/)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN); //регистрация внешний фронт авто ...
+	//регистрация внешний фронт авто ...
+	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, 
+		UNOLS_FRONT, UNOLS_DI_1, CalcT((5*1e-6/*200кГц*/), UNOLS_T1_MIN, UNOLS_T1_STEP)); 
 	throw_error(stat);
 
 	//stat = unols_config_inpExt(handler, 2, 1);
@@ -393,18 +407,22 @@ void OLSModuleDevice::gsch_init()
 
 	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
 	throw_error(stat);
-	//stat = unols_set_mode(handler, 1, 1, 1, 0); //регистрация однократный +бесконечный
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0); 
 
-	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
+	//формирование однократный 
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); 
 	throw_error(stat);
 
 	ViUInt32 reg_mask[2] = {0x000000FF,0x00000000};
 	ViUInt32 form_mask[2] = {0xFFFFFFFC,0xFFFFFFFF};
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,1);//формирование ... после форм-я - тек сост
+	//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,1);
 	throw_error(stat);
 
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
@@ -413,7 +431,8 @@ void OLSModuleDevice::gsch_init()
 
 	ViUInt32 periods_form[1]={1};
 	ViUInt32 cycles_form[1]={1};
-	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	//форм 1пакет 1период 1цикл
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);
 	throw_error(stat);
 	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
@@ -421,8 +440,8 @@ void OLSModuleDevice::gsch_init()
 
 void OLSModuleDevice::mbk02_init(float _freq)
 {
-
-	int stat = unols_synhro_gener(handler, REGISTER, 0, 1, 0, 30e-3); //регистрация внешний фронт авто ...
+	//регистрация внешний фронт авто ...
+	int stat = unols_synhro_gener(handler, REGISTER, 0, 1, 0, 30e-3); 
 	throw_error(stat);
 
 	set_ols_freq(_freq);
@@ -430,21 +449,27 @@ void OLSModuleDevice::mbk02_init(float _freq)
 	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
 	throw_error(stat);
 
-	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
+	// оба программный
+	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); 
 	throw_error(stat);
 
-	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
+	//оба не код
+	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); 
 	throw_error(stat);
-	//stat = unols_set_mode(handler, 1, 1, 1, 0); //регистрация однократный +бесконечный
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0);
 
-	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
+	 //формирование однократный 
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
 	throw_error(stat);
 
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, both_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, both_mask, both_mask,0);
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,0);//формирование ... после форм-я - тек сост
+	//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,0);
 	throw_error(stat);
 
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
@@ -460,32 +485,39 @@ void OLSModuleDevice::oscilator_init(float _freq)
 
 	set_ols_freq(_freq);
 
-	int stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
+	// оба программный
+	int stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); 
 	throw_error(stat);
 
-	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
+	//оба не код
+	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); 
 	throw_error(stat);
-	stat = unols_set_mode(handler, GENERATOR, 1, 1, 0); //регистрация однократный +бесконечный
+	//регистрация однократный +бесконечный
+	stat = unols_set_mode(handler, GENERATOR, 1, 1, 0); 
 
-	//stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
+	//формирование однократный 
+	//stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
 	throw_error(stat);
 
 	ViUInt32 reg_mask[2] = {0x00000000,0x00000000};
 	ViUInt32 form_mask[2] = {0x00000000,0xFFFFFFFF};
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,1);//формирование ... после форм-я - тек сост
+	//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,1);
 	throw_error(stat);
 
-	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
+	ViReal64 u[4] = {5.0, 5.0, 5.0, 5.0};
 	stat = unols_config_Uout(handler,u);
 	throw_error(stat);
 
 	ViUInt32 periods_form[1]={1};
 	ViUInt32 cycles_form[1]={1};
-	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	//форм 1пакет 1период 1цикл
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);
 	throw_error(stat);
 	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
@@ -502,32 +534,39 @@ void OLSModuleDevice::frame_init(float _freq)
 
 	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0); 
 
-	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
+	// оба программный
+	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); 
 	throw_error(stat);
 
-	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
+	 //оба не код
+	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0);
 	throw_error(stat);
-	//stat = unols_set_mode(handler, 1, 1, 1, 0); //регистрация однократный +бесконечный
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0); 
 
-	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный +бесконечный
+	//формирование однократный +бесконечный
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); 
 	throw_error(stat);
 
 	ViUInt32 reg_mask[2] = {0x00000000,0x00000000};
 	ViUInt32 form_mask[2] = {0x0000000F,0x00000000};
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask, 0);
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,1);//формирование ... после форм-я - z сост
+	//формирование ... после форм-я - z сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 1);
 	throw_error(stat);
 
-	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
+	ViReal64 u[4] = {5.0, 5.0, 5.0, 5.0};
 	stat = unols_config_Uout(handler,u);
 	throw_error(stat);
 
 	ViUInt32 periods_form[1]={1};
 	ViUInt32 cycles_form[1]={1};
-	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	//форм 1пакет 1период 1цикл
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);
 	throw_error(stat);
 
 	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
@@ -538,7 +577,8 @@ void OLSModuleDevice::frame_init(float _freq)
 	tmp_sost.data[1] = 0x00000000;
 	tmp_sost.mask[0] = 0xFFFFFFFF;
 	tmp_sost.mask[1] = 0xFFFFFFFF;
-	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));//формирование 1период без смещения
+	//формирование 1период без смещения
+	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data), (void*)(&tmp_sost.mask));
 	throw_error(stat);
 	/*
 	stat = unols_trigger(handler, GENERATOR); //подготовка
@@ -552,15 +592,26 @@ void OLSModuleDevice::frame_init(float _freq)
 float OLSModuleDevice::set_ols_freq(float _freq)
 {
 	int stat = 0;
+	ViReal64 freq = CalcT(_freq, UNOLS_T1_MIN, UNOLS_T1_STEP);
+
 	if ((_freq > (50*1e-6 - 1e-7))&&( _freq < (50*1e-6 + 1e-7)))
-		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
+	{
+		//генератор внутренний фронт авто ...
+		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, 
+		UNOLS_FRONT, UNOLS_DI_1,  freq); 
+	}
 	if ((_freq) < UNOLS_T2_MIN)
 	{
-//		SSignalClass::Instance().toProtocol("не должно быть такого");
-		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
+		//генератор внутренний фронт авто ...
+		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, 
+			UNOLS_FRONT, UNOLS_DI_1, freq ); 
 	}
 	else
-		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_2, ( (int)(((_freq)-UNOLS_T2_MIN)/UNOLS_T2_STEP) )*UNOLS_T2_STEP + UNOLS_T2_MIN ); //генератор внутренний фронт авто ...
+	{
+		//генератор внутренний фронт авто ...
+		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, 
+		UNOLS_FRONT, UNOLS_DI_2,  CalcT (_freq, UNOLS_T2_MIN, UNOLS_T2_STEP)); 
+	}
 	throw_error(stat);
 
 	ViUInt16 source;
@@ -584,6 +635,7 @@ float OLSModuleDevice::get_ols_freq()
 	throw_error(stat);
 	return static_cast<float>(T);
 }
+
 void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 {
 	ViUInt32 periods_form[1];
@@ -623,6 +675,7 @@ void Chan_group::set_channels(const QList<int>& chan_list, int n)
 		chan_data[n] = 0;
 	else
 		chan_data[n] = mask;
+
 	add_channels(chan_list, n);
 }
 
@@ -672,6 +725,7 @@ void OLSModuleDevice::deinit()
 
 OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(_addr), mode(NONE)
 {
+	// FIXME: boost::assign
 	frame_modes["ШПК"] = UNOLS_mMODE_PRSK;
 	frame_modes["УПК"] = UNOLS_mMODE_PRUK;
 	frame_modes["ФКПЧ"] = UNOLS_mMODE_FRUK;
@@ -722,7 +776,7 @@ ViStatus OLSModuleDevice::unols_mWrite_dataKF_remastered(ViSession vi, QString f
 {
 	UNOLS_data *Data;
 	ViStatus stat = 0;
-	ViUInt32 ofset=0;
+	ViUInt32 ofset = 0;
 	boost::shared_array<ViUInt8> data;   
 	ViUInt32 periodPacks;
 	ViUInt32 refPeriods;

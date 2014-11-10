@@ -1,4 +1,5 @@
 #include "application.h"
+
 int MApplication::PODKLYUCHIT_IMIT_SPO_BU_impl()
 {
 	if (bu_imitator->is_on())
@@ -12,6 +13,7 @@ int MApplication::PODKLYUCHIT_IMIT_SPO_BU_impl()
 	getModuleReference<OMNIBUSModuleBU>().setInterrupter(bu_imitator.get());
 	return SUCCESS;
 }
+
 int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
@@ -23,6 +25,7 @@ int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
 	getModuleReference<OMNIBUSModuleBU>().setInterrupter(&getModuleReference<FOIModule>());
 	return SUCCESS;
 }
+
 int MApplication::ZAPUSTIT_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
@@ -30,6 +33,7 @@ int MApplication::ZAPUSTIT_IMIT_SPO_BU_impl()
 	bu_imitator->start_program();
 	return SUCCESS;
 }
+
 int MApplication::ZADAT_CHTENIE_IMIT_SPO_BU_impl(int ADR, int PODADR, int CHISLO_SD)
 {
 	if (!bu_imitator->is_on())
@@ -37,6 +41,7 @@ int MApplication::ZADAT_CHTENIE_IMIT_SPO_BU_impl(int ADR, int PODADR, int CHISLO
 	bu_imitator->add_data(BU_Imit(BU_READ_DATA, ADR, PODADR, QVariantList() << CHISLO_SD));
 	return SUCCESS;
 }
+
 int MApplication::ZADAT_DANNYE_IMIT_SPO_BU_impl(int ADR, int PODADR, QVariantList SD1)
 {
 	if (!bu_imitator->is_on())
@@ -44,6 +49,7 @@ int MApplication::ZADAT_DANNYE_IMIT_SPO_BU_impl(int ADR, int PODADR, QVariantLis
 	bu_imitator->add_data(BU_Imit(BU_WRITE_DATA, ADR, PODADR, SD1));
 	return SUCCESS;
 }
+
 int MApplication::ZADAT_PAUZA_IMIT_SPO_BU_impl(int PAUZA)
 {
 	if (!bu_imitator->is_on())
@@ -51,6 +57,7 @@ int MApplication::ZADAT_PAUZA_IMIT_SPO_BU_impl(int PAUZA)
 	bu_imitator->add_data(BU_Imit(BU_PAUSE, 0, 0, QVariantList() << PAUZA));
 	return SUCCESS;
 }
+
 int MApplication::ZADAT_PRERYV_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())
@@ -58,6 +65,7 @@ int MApplication::ZADAT_PRERYV_IMIT_SPO_BU_impl()
 	bu_imitator->add_data(BU_Imit(BU_INTERRUPT, 0, 0, QVariantList()));
 	return SUCCESS;
 }
+
 int MApplication::OCHISTIT_IMIT_SPO_BU_impl()
 {
 	if (!bu_imitator->is_on())

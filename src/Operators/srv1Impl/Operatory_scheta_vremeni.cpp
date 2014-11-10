@@ -1,14 +1,16 @@
 #include "application.h"
 #include "Counters.hpp"
 
-void MApplication::ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(), bool check_names)
+void MApplication::ApplyCounterFunction(const QVariantList& counters_names, 
+	void (Counter::*func)(), bool check_names)
 {
 	QList<std::shared_ptr<Counter> > tmp_map = FormCountersList<Counter>(counters_names, check_names);
 	//Для каждого счетчика выполняем функцию
 	std::for_each(tmp_map.begin(), tmp_map.end(), std::bind(func, std::placeholders::_1));
 }
 
-void MApplication::ApplyCounterFunction(const QVariantList& counters_names, void (Counter::*func)(const std::string& msg), const std::string& msg, bool check_names)
+void MApplication::ApplyCounterFunction(const QVariantList& counters_names, 
+	void (Counter::*func)(const std::string& msg), const std::string& msg, bool check_names)
 {
 	QList<std::shared_ptr<Counter> > tmp_map = FormCountersList<Counter>(counters_names, check_names);
 	//Для каждого счетчика выполняем функцию
@@ -91,7 +93,8 @@ int MApplication::PUSK_impl(QString IMYA, QString EI)
  */
 int MApplication::PUSK_TAJMER_impl(QString IMYA, int T, QString EI)
 {
-	QList<std::shared_ptr<BackCounter> > tmp_map = FormCountersList<BackCounter>(QVariantList() << IMYA);
+	QList<std::shared_ptr<BackCounter> > tmp_map = \
+		FormCountersList<BackCounter>(QVariantList() << IMYA);
 	//Запустить счетчик
 	tmp_map.at(0)->start(T, EI.toLocal8Bit().data());
 

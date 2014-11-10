@@ -169,22 +169,23 @@ int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpM
 		}
 	}
 
-	if (!okFlag)
-		return LOGIC_ERROR;
-	return SUCCESS;
+	return okFlag ? SUCCESS : LOGIC_ERROR;
 };
 
 int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
-	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
+	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, 
+		&CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
 };
 
 int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 {
 #ifdef OLD_CRATE
-	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::WriteTPPNoHold, TIP, IMYA, VM1);
+	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, 
+		&CBKModuleDevice::WriteTPPNoHold, TIP, IMYA, VM1);
 #else
-	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, &CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
+	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, 
+		&CBKModuleDevice::WriteTPP, TIP, IMYA, VM1);
 #endif
 }
 

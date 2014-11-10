@@ -182,8 +182,8 @@ void CBKModuleDevice::newLog(LPCSTR logStr)
 	SCBKModule::Instance().testEmit(codec->toUnicode(logStr));
 }
 
-CPko* CBKModuleDevice::pkoIf = NULL;
-CRom* CBKModuleDevice::rom = NULL;
+CPko* CBKModuleDevice::pkoIf = nullptr;
+CRom* CBKModuleDevice::rom = nullptr;
 bool CBKModuleDevice::was_init = false;
 QString CBKModuleDevice::pkoIfAddr = "";
 
@@ -203,6 +203,7 @@ void CBKModule::testEmit(const QString& msg)
  * Набор флагов, описывающих файл.
  * 
  */
+// FIXME: hedger: возвращает "неверный образ" при отсутствии зависимостей
 int CBKModuleDevice::CheckImageType(QString romname)
 {
 	int Sectors[8];
@@ -222,7 +223,8 @@ int CBKModuleDevice::CheckImageType(QString romname)
 		if (Sectors[0] | Sectors[1])
 			retval |= romBOS;
 
-		retval |= (std::find_if(Sectors + 2, Sectors + 7, std::bind2nd(std::not_equal_to<int>(), 0)) != (Sectors + 7)) ? romSPO : 0;
+		retval |= (std::find_if(Sectors + 2, Sectors + 7, 
+			std::bind2nd(std::not_equal_to<int>(), 0)) != (Sectors + 7)) ? romSPO : 0;
 
 		if (Sectors[7])
 			retval |= romBCU;
@@ -257,7 +259,8 @@ int CBKModuleDevice::CheckImageType(QString romname)
 	* 
 	*/
 
-bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runMode, unsigned short runFlags, QString romname)
+bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, 
+	unsigned short runMode, unsigned short runFlags, QString romname)
 {
 	bool retval = true;
 
@@ -302,7 +305,8 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 			SetHold(0); // отпускаем машины
 		}
 
-		throw std::exception(QString("Ошибка в процессе записи (шаг %1)").arg(i).toStdString().c_str());
+		throw std::exception(QString("Ошибка в процессе записи (шаг %1)")\
+			.arg(i).toStdString().c_str());
 	}
 
 	if ((runFlags & rfNoHold) == 0)
@@ -314,12 +318,14 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf, unsigned short runM
 	return retval;
 }
 
-CBKModuleDevice::RomInteractionInterfacePtr CBKModuleDevice::GetPkoRomInterface(int vmnumber, bool restricted)
+CBKModuleDevice::RomInteractionInterfacePtr CBKModuleDevice::GetPkoRomInterface(int vmnumber, 
+	bool restricted)
 {
-	if (restricted)
-		return RomInteractionInterfacePtr(new RestrictedPkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog));
-	else
-		return RomInteractionInterfacePtr(new PkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog));
+	RomInteractionInterface* pInt = (restricted) ?
+		new RestrictedPkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog) : 
+		new PkoRomInterface(pkoIf, vmnumber, true, &CBKModuleDevice::newLog);
+
+		return RomInteractionInterfacePtr(pInt);
 }
 
 /*!
@@ -337,7 +343,8 @@ bool CBKModuleDevice::CompareTPP(RomInteractionInterface* pRom, QString romname)
 {
 	QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
-		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").\
+		arg(fullname).toLocal8Bit(), 1);
 
 	return RomOp(pRom, runCompare, rfCheckFast | rfNoHold, fullname);
 }
@@ -346,7 +353,8 @@ bool CBKModuleDevice::CompareTPPFull(RomInteractionInterface* pRom, QString romn
 {
 	QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
-		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").\
+		arg(fullname).toLocal8Bit(), 1);
 
 	return RomOp(pRom, runCompare, rfNoHold, fullname);
 }
@@ -366,7 +374,8 @@ bool CBKModuleDevice::WriteTPP(RomInteractionInterface* pRom, QString romname)
 {
   QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
-		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").\
+		arg(fullname).toLocal8Bit(), 1);
 
 	return RomOp(pRom, runWrite, rfEraseBusy, fullname);
 }
@@ -375,7 +384,8 @@ bool CBKModuleDevice::WriteTPPNoHold(RomInteractionInterface* pRom, QString romn
 {
   QString fullname = GetAbsPath(romname);
 	if (!IsFilePresent(fullname))
-		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").arg(fullname).toLocal8Bit(), 1);
+		throw CBK_Err(QString("Не найден указанный ROM-файл, путь поиска %1").\
+		arg(fullname).toLocal8Bit(), 1);
 
 	return RomOp(pRom, runWrite, rfEraseBusy | rfNoHold, fullname);
 }
@@ -395,7 +405,8 @@ unsigned int CBKModuleDevice::get_Chan(const QString& chan) const
 
 	auto itr = tele_chan_map.find(chan);
 	if(itr == tele_chan_map.end())
-		throw std::exception(QString("Обращение к неизвестному индексу %1 в массиве tele_chan_map").arg(chan).toLocal8Bit());
+		throw std::exception(QString("Обращение к неизвестному индексу %1 в "
+		"массиве tele_chan_map").arg(chan).toLocal8Bit());
 
 	return itr->second - 1;
 }
@@ -430,7 +441,7 @@ void CBKModuleDevice::initPKO()
 	}
 	else
 	{
-		OutputDebugString(L"CBKModuleDevice::initPKO(): was_init==true!");
+		qDebug() << "CBKModuleDevice::initPKO(): was_init==true!";
 	}
 }
 
@@ -442,13 +453,13 @@ void CBKModuleDevice::deinitPKO()
 		pkoIf->DeInit();
 		FreePkoInstance(pkoIf);
 		FreeRomInstance(rom);
-		rom = NULL;
-		pkoIf = NULL;
+		rom = nullptr;
+		pkoIf = nullptr;
 		was_init = false;
 	}
 	else
 	{
-		OutputDebugString(L"CBKModuleDevice::deinitPKO(): was_init==false!");
+		qDebug() << "CBKModuleDevice::deinitPKO(): was_init==false!";
 	}
 }
 
@@ -487,7 +498,8 @@ void CBKModuleDevice::deinit()
  * Номер стираемого сектора, в диапазоне 0-7.
  * 
   */
-void CBKModuleDevice::EraseSector(RomInteractionInterface* pRomIf, unsigned int sector) // vmId in [0,3]
+void CBKModuleDevice::EraseSector(RomInteractionInterface* pRomIf, 
+	unsigned int sector) // vmId in [0,3]
 {
 	if ((sector > 7))
 		throw std::invalid_argument("Номер сектора должен быть в диапазоне (0..7)");
@@ -532,7 +544,8 @@ unsigned int CBKModuleDevice::getTele()
  */
 bool CBKModuleDevice::VMState(eCBK_VM vm)
 {
-	return ((wanted_device<MDSModuleDevice>("МДС32")->GetTelemetry() & (1 << ChannelResolver::TelemetryChan(vm))) != 0);
+	return ((wanted_device<MDSModuleDevice>("МДС32")->GetTelemetry() \
+		& (1 << ChannelResolver::TelemetryChan(vm))) != 0);
 };
 
 /*!
@@ -545,9 +558,10 @@ bool CBKModuleDevice::VMState(eCBK_VM vm)
  * \returns
  * true в случае успеха, иначе false.
  */
-bool CBKModuleDevice::VMMaskOn(UINT mask)
+void CBKModuleDevice::VMMaskOn(UINT mask)
 {
-	return VMMaskSwitch(mask, reinterpret_cast<intResolustionFunc>(&ChannelResolver::ControlOnChan));
+	VMMaskSwitch(mask, 
+		reinterpret_cast<intResolustionFunc>(&ChannelResolver::ControlOnChan));
 };
 
 /*!
@@ -560,9 +574,10 @@ bool CBKModuleDevice::VMMaskOn(UINT mask)
  * \returns
  * true в случае успеха, иначе false.
  */
-bool CBKModuleDevice::VMMaskOff(UINT mask)
+void CBKModuleDevice::VMMaskOff(UINT mask)
 {
-	return VMMaskSwitch(mask, reinterpret_cast<intResolustionFunc>(&ChannelResolver::ControlOffChan));
+	VMMaskSwitch(mask, 
+		reinterpret_cast<intResolustionFunc>(&ChannelResolver::ControlOffChan));
 };
 
 /*!
@@ -571,12 +586,9 @@ bool CBKModuleDevice::VMMaskOff(UINT mask)
  * \param mask
  * Битовая маска с номерами машин
  * 
- * \returns
- * true в случае успеха, иначе false.
- * 
  * Обеспечивает формирование битовой маски для управления питанием ВМ.
  */
-bool CBKModuleDevice::VMMaskSwitch(UINT mask, int (*func)(int))
+void CBKModuleDevice::VMMaskSwitch(UINT mask, int (*func)(int))
 {
 	typedef eControlChan (*pFunc)(eCBK_VM);
 	pFunc pControl = reinterpret_cast<pFunc>(func);
@@ -590,7 +602,7 @@ bool CBKModuleDevice::VMMaskSwitch(UINT mask, int (*func)(int))
 	if (controlMask != 0)
 		controlMask |= (1 << (*pControl)(VM_Fake));
 
-	return power_mfsk()->PulseChannels(controlMask, ControlDelay);
+	power_mfsk()->PulseChannels(controlMask, ControlDelay);
 }
 
 /*!
@@ -601,9 +613,9 @@ bool CBKModuleDevice::VMMaskSwitch(UINT mask, int (*func)(int))
  * true в случае успеха, иначе false.
  * 
  */
-bool CBKModuleDevice::CBKOn()
+void CBKModuleDevice::CBKOn()
 {
-	return VMMaskOn(VM_ALL);
+	VMMaskOn(VM_ALL);
 };
 
 /*!
@@ -614,9 +626,9 @@ bool CBKModuleDevice::CBKOn()
  * true в случае успеха, иначе false.
  * 
  */
-bool CBKModuleDevice::CBKOff()
+void CBKModuleDevice::CBKOff()
 {
-	return VMMaskOff(VM_ALL);
+	VMMaskOff(VM_ALL);
 };
 
 /*!
@@ -630,20 +642,19 @@ bool CBKModuleDevice::CBKOff()
  * true в случае успеха, иначе false.
  * 
  */
-bool CBKModuleDevice::SetHold(UINT mask)
+void CBKModuleDevice::SetHold(UINT mask)
 {
-	bool success = true;
 	for (int i=0; i<CBK_VM_COUNT; i++)
 	{
 		if (mask & VMs[i])
-			success &= hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
+			hold_mfsk()->SetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
 		else
-			success &= hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
+			hold_mfsk()->UnsetChannel(ChannelResolver::ControlHoldChan(VMs[i]));
 	}
-	return success;
 };
 
-void CBKModuleDevice::ValidateImateTypeWithString(const QString& romname, const QString& romType)
+void CBKModuleDevice::ValidateImateTypeWithString(const QString& romname,
+	const QString& romType)
 {
 	int imgType = CheckImageType(romname);
 	if (imgType & romInvalid)
@@ -660,11 +671,12 @@ CBKModule::CBKModule()
 	AddDevice<TPOVKModuleDevice>("ТПО ВК", "1");
 }
 
-HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
+HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, 
+	boost::shared_ptr<HWDevice> _dev)
 {
 	switchDevice("ТПО ВК");
 	(**this)->set_Adr(dev_name, _dev);
-	if(!dev_name.compare("RS-422"))
+	if(!dev_name.compare(RS422Module::getNamePrefix()))
 	{
 		(**this)->pkoIfAddr = _dev->get_rsrc_addr();
 		(**this)->initPKO();
@@ -724,15 +736,15 @@ bool BTPOModuleDevice::selfTest(QString& err_msg)
 
 			for (int j=0;j<4;j++)
 				if(mko_buf.at(j*6).toInt())
-					throw CBK_Err((boost::format("В ходе теста № %d для ВМ%d возникли ошибки. Битовая карта - 0x%04X") % (i+1) % j % mko_buf.at(j*6).toInt()).str().c_str(), 3);
+					throw CBK_Err((boost::format("В ходе теста № %d для ВМ%d возникли "
+					"ошибки. Битовая карта - 0x%04X") % (i+1) % j % mko_buf.at(j*6).toInt()).str().c_str(), 3);
 		}
 		err_msg = "ЦБК: БТПО успешно";
 		return success_flag;
 	}
 	catch(const std::exception& err)
 	{
-		err_msg = "ЦБК: ошибка БТПО: ";
-		err_msg += QString(err.what());
+		err_msg = QString("ЦБК: ошибка БТПО: %1").arg(err.what());
 	}
 	return false;
 } 
@@ -783,20 +795,26 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		mem_server.pko_addr  = QString(rs422->get_rsrc_addr())\
             .split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
 		mem_server.mfsk_addr = (QString(power_mfsk()->get_rsrc_addr())\
-            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | (power_mfsk()->get_slot()<<16);
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | 
+						(power_mfsk()->get_slot()<<16);
 		mem_server.mfsk_z_addr = (QString(hold_mfsk()->get_rsrc_addr())\
-            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | (hold_mfsk()->get_slot()<<16);
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | 
+						(hold_mfsk()->get_slot()<<16);
 		mem_server.mds_addr  = (QString(mds()->get_rsrc_addr())\
-            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | (mds()->get_slot()<<16);
+            .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | 
+						(mds()->get_slot()<<16);
 
-		SCBKModule::Instance().testEmit(QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5")\
+		SCBKModule::Instance().testEmit(
+			QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5")\
             .arg(mem_server.foi_addr, 0, 16)\
             .arg(mem_server.pko_addr, 0, 16)\
             .arg(mem_server.mfsk_addr, 0, 16)\
             .arg(mem_server.mfsk_z_addr, 0, 16)\
-            .arg(mem_server.mds_addr, 0, 16));
+            .arg(mem_server.mds_addr, 0, 16)
+						);
 
-		if (!mem_server.RunTests(SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("cbk_test", "S:\\SC\\TPOVK\\CBK\\_testDbg.bat")))
+		if (!mem_server.RunTests(SettingsManager("Cometa", "СПО МКПА для БКУПИ").\
+			GetString("cbk_test", "S:\\SC\\TPOVK\\CBK\\_testDbg.bat")))
 		{
 			err_msg = "ТПО ВК ЦБК: ошибка тестирования";
 			res = false;
@@ -817,12 +835,14 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 			(*SMBASEModule::Instance())->init_mez();
 
 		SMBASEModule::Instance().switchDevice(hold_mfsk_base_name);
-		if ((mds_base_name != hold_mfsk_base_name) && (power_mfsk_base_name != hold_mfsk_base_name))
+		if ((mds_base_name != hold_mfsk_base_name) && 
+			(power_mfsk_base_name != hold_mfsk_base_name))
 			(*SMBASEModule::Instance())->init_mez();
 	}
 	catch (const std::exception& err)
 	{
-		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what(), ClientMessage::msgCBK);
+		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what(), 
+			ClientMessage::msgCBK);
 	}
 	return res;
 }

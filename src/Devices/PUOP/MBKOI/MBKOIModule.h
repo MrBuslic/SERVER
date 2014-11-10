@@ -200,7 +200,8 @@ public:
 	void ReapplyLatestConfig();
 	void connectExits(int exit1, int exit2);
 	void setFrameMode(bool isPI8);
-	OSC5Options getOSC5OptionsByFile(QString fname, QString signal_type = "", QString osc_mode = "");
+	OSC5Options getOSC5OptionsByFile(QString fname, 
+		QString signal_type = "", QString osc_mode = "");
 private:
 
 	/**

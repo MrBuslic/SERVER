@@ -23,7 +23,7 @@ public:
 	/**
 	*	\brief Конструктор класса ParamStruct
 	*/
-    ParamStruct(int _inputs = 0,int _mask_len = 0, int _feedback = 0,
+    ParamStruct(int _inputs = 0, int _mask_len = 0, int _feedback = 0,
                 int _inv_state = 0, int _sync_state = 0, int _sync_lvl = 0,
                 int _adjust_lvl_start = 0, int _adjust_lvl_str = 0)
                 : inputs(_inputs), mask_len(_mask_len), feedback(_feedback),
@@ -83,7 +83,8 @@ public:
 	void receiveFrame(QByteArray& ba);
 	void stopReceiveFrames();
 	bool setFramesPath(const QString& new_path);
-	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
+	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, 
+		QList<QByteArray> & ret_list);
 	const ProcessFrameInf& getCBKInfDescriptor()
 	{
 		return pfi;
@@ -248,14 +249,16 @@ public:
 	*	\param data - массив данных
 	*	\param msg - список ообщений об ошибках
 	*/
-	void convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg);
+	void convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, 
+		BYTE* data, QStringList& msg);
 	/**
 	*	\brief Возвращает количество принятых кадров
 	*	\return Количество принятых кадров
 	*/	
 	int getReceiveFramesCount();
 	/**
-	*	\brief Выставляет флаг успешности преобразования принятой последовательности данных в массив кадров
+	*	\brief Выставляет флаг успешности преобразования принятой последовательности 
+	* данных в массив кадров
 	*/	
 	void read_is_successful()
 	{
@@ -275,10 +278,12 @@ public:
 	*	\param words - количество сформированных слов
 	*	\param local_array - массив формируемых слов
 	*/	
-	static void checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array);
+	static void checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, 
+		int& words, QList<unsigned short>& local_array);
 	/**
 	*	\brief Чтение эталонов для ШИ
-	*	\param file_sub_name - флаг выбора начала имени файла(false - соответствует файлу "12_" , true - "14_")
+	*	\param file_sub_name - флаг выбора начала имени файла
+	* (false - соответствует файлу "12_" , true - "14_")
 	*	\param file_index - последний индекс в имени файла
 	*/
 	static QList<BYTE> readShiEtalons(bool file_sub_name, QString file_index);
@@ -301,7 +306,8 @@ public:
         return mode;
     }
 	/**
-	*	\brief Возвращает список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
+	*	\brief Возвращает список данных записанных в регистры(тип входов, 
+	* параметры конфигурации ПСП и значения порогов)
 	*	\return Список данных записанных в регистры
 	*/	
 	ParamStruct getKPRMParams();
@@ -320,12 +326,7 @@ public:
 	const QList<FrameInf>& getReceiveFramesByTh();
 	bool readFrameData(QByteArray& data, long& str_read);
 	QString receiveFrame(QByteArray& ba);
-	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
-	{
-		QList<QByteArray> ret_list;
-		res = mkprm_receiver.getFrameStrs(frameNum, startStrNum, endStrNum, ret_list);
-		return ret_list; 
-	}
+	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 	void kpiSend()
 	{
 		mkprm_receiver.kpiSend();
@@ -368,7 +369,8 @@ private:
 	*	\param data - массив данных
 	*	\param msg - строка с сообщениями об ошибках
 	*/
-	void readFrames(unsigned int size, int N, int str_count, int bytes_in_str, int frame_start, const BYTE* data, QStringList& msg);
+	void readFrames(unsigned int size, int N, int str_count, int bytes_in_str, 
+		int frame_start, const BYTE* data, QStringList& msg);
 	///Массив принятых кадров
 	vectx3 receive_frames;
 	///Флаг успешности преобразования принятой последовательности данных в массив кадров
@@ -377,7 +379,8 @@ private:
 	static const int max_buf_size = 256;
 	///Текущий режим работы
     static QString mode;
-	///Список данных записанных в регистры(тип входов, параметры конфигурации ПСП и значения порогов)
+	///Список данных записанных в регистры(тип входов, параметры конфигурации ПСП
+	/// и значения порогов)
     MAP_KPRM_PARAMS register_data;
 	///Список параметров режима
 	FrameParams::frameParmsMap params_mode_map;
@@ -386,9 +389,12 @@ private:
 	friend class MKPRMModule;
 #ifdef TEST_ENV
 public:
-	enum read_err {NO_FRAME_ERROR = 100, NO_START_FRAME, NO_NEXT_FRAME, UNXPECTED_FRAME_START, UNXPECTED_ARRAY_END};
-	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY, SCHBK_NO_PI15, SCHBK_PI15, CBK, FULL, CBK_VTF, SHI};
-	enum special_err {NO_SPECIAL_ERROR = 200, LOST_SYMBOL, SYMBOL_ERR, SHORT_LENGTH, OVERLENGTH, NO_STR_WITH_SCHBK,NO_START_SYMBOL};
+	enum read_err {NO_FRAME_ERROR = 100, NO_START_FRAME, NO_NEXT_FRAME, UNXPECTED_FRAME_START, 
+		UNXPECTED_ARRAY_END};
+	enum control_name {NO_FRAMES = 0, SHOW, KFK, DTK, SPEC_INF, SCHBI, SCHZK, EMPTY, 
+		SCHBK_NO_PI15, SCHBK_PI15, CBK, FULL, CBK_VTF, SHI};
+	enum special_err {NO_SPECIAL_ERROR = 200, LOST_SYMBOL, SYMBOL_ERR, SHORT_LENGTH, 
+		OVERLENGTH, NO_STR_WITH_SCHBK,NO_START_SYMBOL};
 	static int cur_ready_state;
 	static std::bitset<4> data_ready_bs; 
 	static control_name receive_frames_test;

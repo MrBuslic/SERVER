@@ -39,7 +39,7 @@ public:
 	 */
 	void format_message(const char* msg, int err_code)
 	{
-		char tmp[max_buf_size];
+		char tmp[max_buf_size] = {0};
 		throw MKI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
 	void startMKIListen();

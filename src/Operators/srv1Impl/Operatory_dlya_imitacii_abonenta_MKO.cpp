@@ -41,7 +41,7 @@ int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVa
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
-	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
+	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv_to_tick(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
 	return SUCCESS;
 }
 

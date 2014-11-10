@@ -180,7 +180,8 @@ int MApplication::SNYAT_NPK_OK_impl(QVariantList N1)
 	omni.ResetOKsWatch();
 	
 	QList<int> oks_left;
-	std::set_difference(oks_on_npk.begin(), oks_on_npk.end(), N1.begin(), N1.end(), std::back_inserter(oks_left), [](const QVariant& val1, const QVariant& val2)
+	std::set_difference(oks_on_npk.begin(), oks_on_npk.end(), N1.begin(), N1.end(), 
+		std::back_inserter(oks_left), [](const QVariant& val1, const QVariant& val2)
 	{
 		return val1.toInt() < val2.toInt();
 	});
@@ -213,22 +214,27 @@ int MApplication::USTANOVIT_NPK_PR_impl(QVariantList N1)
 {
 	return NOT_IMPLEMENTED;
 }
+
 int MApplication::SNYAT_NPK_PR_impl(QVariantList N1)
 {
 	return NOT_IMPLEMENTED;
 }
+
 int MApplication::USTANOVIT_NPK_ZAMYK_impl()
 {
 	return NOT_IMPLEMENTED;
 }
+
 int MApplication::SNYAT_NPK_ZAMYK_impl()
 {
 	return NOT_IMPLEMENTED;
 }
+
 int MApplication::USTANOVIT_NPK_MKO1_impl(QVariantList ADR1)
 {
 	return NOT_IMPLEMENTED;
 }
+
 int MApplication::SNYAT_NPK_MKO1_impl(QVariantList ADR1)
 {
 	return NOT_IMPLEMENTED;

@@ -1,7 +1,9 @@
 #pragma once
 #include "hwmodule.h"
 #include <QMutex>
+#include <cstdint>
 
+// FIXME: Олег: stdint / uint64_t
 typedef unsigned long long VERY_LONG;
 
 struct form_sost
