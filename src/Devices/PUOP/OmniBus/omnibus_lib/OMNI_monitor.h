@@ -204,6 +204,14 @@ class OMNI_Monitor : public boost::noncopyable
 	*/
 	OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel);
 public:	
+	enum MonFailureReason
+	{
+		Mon_Other = 0,
+		Mon_BufferFull,
+		Mon_BufferHalted,
+		MON_MAX
+	};
+
 	~OMNI_Monitor();
 	/**
 	*	\brief Получение списка сообщений монитора

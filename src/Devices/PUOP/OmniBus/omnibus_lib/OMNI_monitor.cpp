@@ -191,7 +191,8 @@ void SEQ_Handler::read_seq()
 			break;
 		case STAT_FULL: // надо перезапустить 
 			BTICard_SeqStart(cur_core);
-			throw OMNI_MON_Error("У монитора переполнился буфер сообщений!", 0);
+			throw OMNI_MON_Error("У монитора переполнился буфер сообщений!", 
+				OMNI_Monitor::Mon_BufferFull);
 			break;
 		case STAT_OFF: // не должно быть такого
 			BTICard_SeqConfig(SEQCFG_DEFAULT 
@@ -200,10 +201,12 @@ void SEQ_Handler::read_seq()
 #endif
 				| SEQCFG_128K, cur_core); //Что если воткнуть SEQCFG_ALLAVAIL?
 			BTICard_SeqStart(cur_core); //Воткни сюда вывод результата. Просто функция выполняется несколько раз подряд. Так мы определим, удавалось ли ей запускать ебуффер раньше
-			throw OMNI_MON_Error("У монитора выключен буфер сообщений!", 0);
+			throw OMNI_MON_Error("У монитора выключен буфер сообщений!",
+				OMNI_Monitor::Mon_BufferHalted);
 			break;
 		default:
-			throw OMNI_MON_Error("Недопустимое состояние буфера монитора!!", 0);
+			throw OMNI_MON_Error("Недопустимое состояние буфера монитора!",
+				OMNI_Monitor::Mon_BufferHalted);
 		}
 	}
 }
