@@ -161,7 +161,7 @@ QString Mko_Monitor::timeStamp()
 	if (!omnibus)
 		return "<нет подкл.> ";
 
-	OMNI_Monitor* tmp_mon = omnibus->getMonitor(CHANNEL_1);
+	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	QString tmp_str = QString(tmp_mon->timeStamp().c_str());
 	if (latestOnboardTick > -1)
 		tmp_str += tickToTime(latestOnboardTick);
@@ -193,10 +193,6 @@ void Mko_Monitor::sendToLog(const QVariantList& singleMessageContents, ClientMes
 void Mko_Monitor::read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs)
 {
 	throw std::runtime_error("not supported!");
-	//Trace T("Mko_Monitor::read_chan");
-	//T << QString("channel %1").arg(chan).toStdString() << std::endl;
-	//OMNI_Monitor* tmp_mon = omnibus->getMonitor(chan);
-	//tmp_mon->read_monitor(msgs);
 }
 
 void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
@@ -207,7 +203,7 @@ void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 		return;
 	}
 
-	OMNI_Monitor* tmp_mon = omnibus->getMonitor(CHANNEL_1);
+	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
 }
 

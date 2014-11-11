@@ -12,30 +12,27 @@ using std::string;
 
 //#include "../crashlib/Trace.h"
 
-OMNI_Monitor::OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel)
+OMNI_Monitor::OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface)
 {
 	//Trace T("OMNI_Monitor::OMNI_Monitor");
 
 	HCARD hCard = omni_interface->getCardDescriptor();
 	card_interface = omni_interface;
-	cur_channel = channel;
 	cur_core = card_interface->getCurCore();
 
 	//T << QString("cur_core %1 cur_channel %2").arg(cur_core).arg(channel).toStdString() << std::endl;
 
-	int errval = BTI1553_MonConfig(MONCFG1553_DEFAULT, cur_channel, cur_core);
-
-	if (errval < 0)
-		throw OMNI_MON_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме монитора (код ошибки %i)") 
-																		% cur_channel % cur_core % errval).str().c_str(), errval);
+	StartChannel(CHANNEL_1);
+	StartChannel(CHANNEL_2);
 
 	try
 	{
-		seq_handler = SEQ_Handler::Factory(omni_interface);
+		seq_handler = std::unique_ptr<SEQ_Handler>(new SEQ_Handler(omni_interface));
 	}
 	catch(...)
 	{
-		BTI1553_MonConfig(MONCFG1553_DEFAULT | BCCFG1553_DISABLE, cur_channel, cur_core);
+		StopChannel(CHANNEL_1);
+		StopChannel(CHANNEL_2);
 		throw;
 	}
 }
@@ -45,15 +42,8 @@ OMNI_Monitor::~OMNI_Monitor()
 	//Trace T("OMNI_Monitor::~OMNI_Monitor");
 	//T << QString("cur_core %1 cur_channel %2").arg(cur_core).arg(cur_channel).toStdString() << std::endl;
 
-	BTI1553_MonConfig(MONCFG1553_DEFAULT | BCCFG1553_DISABLE, cur_channel, cur_core);
-}
-
-void OMNI_Monitor::read_monitor(SEQ_Handler::MSGLIST& msg_list)
-{
-	//Trace T("OMNI_Monitor::read_monitor");
-	//seq_handler->read_seq();
-	//seq_handler->read_list(cur_channel, msg_list);
-	throw std::runtime_error("not implemented");
+	StopChannel(CHANNEL_1);
+	StopChannel(CHANNEL_2);
 }
 
 void OMNI_Monitor::fetch_all_chans(SEQ_Handler::MSGLIST& msg_list)
@@ -235,6 +225,20 @@ std::string OMNI_Monitor::timeStamp()
 	return seq_handler->timeStamp();
 }
 
+void OMNI_Monitor::StopChannel(CHANNELS chan)
+{
+	BTI1553_MonConfig(MONCFG1553_DEFAULT | BCCFG1553_DISABLE, chan, cur_core);
+}
+
+void OMNI_Monitor::StartChannel(CHANNELS chan)
+{
+	int errval = BTI1553_MonConfig(MONCFG1553_DEFAULT, chan, cur_core);
+
+	if (errval < 0)
+		throw OMNI_MON_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме монитора (код ошибки %i)") 
+		% chan % cur_core % errval).str().c_str(), errval);
+}
+
 
 std::string SEQ_Handler::timeStamp()
 {
@@ -248,25 +252,6 @@ std::string SEQ_Handler::timeStamp()
 														%  tmp_time.sec
 														%  tmp_time.msec
 														%  tmp_time.usec).str();
-}
-
-SEQ_Handler* SEQ_Handler::Factory(OMNIBUS_INTERFACE* omni_interface)
-{
-	SEQ_Handler* ret = nullptr;
-
-	static std::map<OMNIBUS_INTERFACE*, SEQ_Handler*> cache;
-	auto it = cache.find(omni_interface);
-	if (it == cache.end())
-	{
-		ret = new SEQ_Handler(omni_interface);
-		cache[omni_interface] = ret;
-	}
-	else
-	{
-		ret = it->second;
-	}
-
-	return ret;
 }
 
 //////////////////////////////////////////////////////////////////////////
