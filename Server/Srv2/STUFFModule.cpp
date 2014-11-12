@@ -16,14 +16,31 @@ STUFFModule::STUFFModule()
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
-	if (dep_name.contains("АДС"))
-		SADSModule::Instance().set_dev_num(dep_name.right(1).toInt(), _dev);
+	try
+	{
 
-	if (dep_name.contains("кадр"))
-		SFRAMEModule::Instance().set_dev_num(dep_name.right(1).toInt()-1, _dev);
-
-	switchDevice(dep_name);
-	(**this)->set_Adr(dev_name, _dev);
+		if (dep_name.contains("АДС"))
+		{
+			SADSModule::Instance().set_dev_num(dep_name.right(1).toInt(), _dev);
+			SSignalClass::Instance().toLog(QString("Установлена зависимость для АДС %1 %2").arg(dep_name).arg(dev_name));
+		}
+		else
+		if (dep_name.contains("кадр"))
+		{
+			SFRAMEModule::Instance().set_dev_num(dep_name.right(1).toInt()-1, _dev);
+		SSignalClass::Instance().toLog(QString("Установлена зависимость для кадра %1 %2").arg(dep_name).arg(dev_name));
+		}
+		else
+		{
+			switchDevice(dep_name);
+			(**this)->set_Adr(dev_name, _dev);
+			SSignalClass::Instance().toLog(QString("Установлена зависимость %1 %2").arg(dep_name).arg(dev_name));
+		}
+	}
+	catch (std::exception& err)
+	{
+		SSignalClass::Instance().toLog(err.what()); 
+	}
 	return *this;
 }
 

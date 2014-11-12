@@ -24,11 +24,12 @@ HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::share
 	try
 	{
 		(**this)->set_Adr(dev_name, _dev);
+		SSignalClass::Instance().toLog(QString("Установлена зависимость %1 %2").arg(dep_name).arg(dev_name));
 		(**this)->init();
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(err.what()); 
+		SSignalClass::Instance().toLog(err.what()); 
 	}
 	return *this;
 }

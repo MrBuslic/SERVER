@@ -662,12 +662,21 @@ CBKModule::CBKModule()
 
 HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
-	switchDevice("ТПО ВК");
-	(**this)->set_Adr(dev_name, _dev);
-	if(!dev_name.compare("RS-422"))
+	try
 	{
-		(**this)->pkoIfAddr = _dev->get_rsrc_addr();
-		(**this)->initPKO();
+
+		switchDevice("ТПО ВК");
+		(**this)->set_Adr(dev_name, _dev);
+		if(!dev_name.compare("RS-422"))
+		{
+			(**this)->pkoIfAddr = _dev->get_rsrc_addr();
+			(**this)->initPKO();
+		}
+		SSignalClass::Instance().toLog(QString("Установлена зависимость %1 %2").arg(dep_name).arg(dev_name));
+	}
+	catch (std::exception& err)
+	{
+		SSignalClass::Instance().toLog(err.what()); 
 	}
 	return *this;
 }
