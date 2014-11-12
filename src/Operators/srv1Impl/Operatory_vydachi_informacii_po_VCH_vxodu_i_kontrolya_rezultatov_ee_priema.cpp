@@ -15,7 +15,14 @@ int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QVariantList& IMYA)
 
 int MApplication::USTANOVIT_REZHIM_KPI_impl(QString REZH)
 {
-	getModuleReference<KPRDModule>().set_mode(REZH=="НОВЫЙ");
+	if (REZH == "НОВЫЙ")
+		getModuleReference<KPRDModule>().set_mode(true);
+	else
+		if (REZH == "СТАРЫЙ")
+			getModuleReference<KPRDModule>().set_mode(false);
+		else
+			LOG_AND_RETURN("Несуществующий режим выдачи.", ARGUMENT_ERROR);
+
 	return SUCCESS;
 }
 

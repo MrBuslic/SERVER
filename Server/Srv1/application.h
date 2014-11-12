@@ -712,6 +712,7 @@ public slots:
 	int KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1);
+	int KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_GSCH_14R733(int NK, QVariantList K1);
 	int KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, QVariantList K1);
 	int REZHIM_ZAPROS6(int N);
@@ -898,7 +899,8 @@ public slots:
 
 	///////////////////// Операторы для СПО-БУ
 
-		int VYDAT_KU(QString KOMANDA);
+	int VYDAT_SK(QVariantList SLOVO1, QString KANAL);
+	int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
 	int VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1);
 	int REZHIM_KOMAND_VCH(QString REZHIM);
@@ -1095,6 +1097,7 @@ signals:
 
 	void keepAlive();
 	void NPKError(int code, QString msg);
+	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
 	bool vch_mpsh;
 	QList<int> oks_on_npk;

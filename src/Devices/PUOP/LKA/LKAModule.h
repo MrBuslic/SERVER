@@ -83,8 +83,9 @@ protected:
 	static const int s_iLKA5NumModules = 6; // TODO: check
 	static const int tele_mask = 0x1F0000;
 	boost::shared_ptr<MFSKModuleDevice> mfsk();
-	boost::shared_ptr<MDSModuleDevice> mds();
+	
 public:
+	boost::shared_ptr<MDSModuleDevice> mds();
 	QMap<QString, e732TelemetryChan> tele_chan_map;
 	LKAModuleDevice(char* mko_addr) : m_iAddr (mko_addr[0]) 
 	{

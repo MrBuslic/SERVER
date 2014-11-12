@@ -101,7 +101,19 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 		omni_bu.send_SK(KS, IS, receive_words, wait_time);
 		return SUCCESS;
 	}
-	return LOGIC_ERROR;
+	LOG_AND_RETURN("Передан недопустимый режим выдачи", ARGUMENT_ERROR);
+}
+
+int MApplication::VYDAT_SK_impl(QVariantList SLOVO1, QString KANAL)
+{
+	if (SLOVO1.count() == 0)
+		LOG_AND_RETURN("Передан пустой массив слов", ARGUMENT_ERROR);
+	unsigned int tmp_KS = SLOVO1.front().toUInt();
+	SLOVO1.pop_front();
+	QList<unsigned int> tmp_IS;
+	for (QVariantList::iterator itr = SLOVO1.begin(); itr != SLOVO1.end(); ++itr)
+		tmp_IS << itr->toUInt();
+	return send_command(tmp_KS, tmp_IS, 0, KANAL);
 }
 
 int MApplication::REZHIM_KOMAND_VCH_impl(QString REZHIM)
