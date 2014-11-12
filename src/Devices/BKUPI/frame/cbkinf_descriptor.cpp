@@ -310,43 +310,40 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 				}
 				frame_data->insert(m_ind, M_data);
 			}
-			if(!frame_data->isEmpty())
+		}
+		if(!frame_data->isEmpty())
+		{
+			err_str += "\nМассивы блока данных: ";
+			for(auto itr(frame_data->begin()), end(frame_data->end()); itr != end; ++itr)
 			{
-				err_str += "\nМассивы блока данных: ";
-				for(auto itr(frame_data->begin()), end(frame_data->end()); itr != end; ++itr)
+				int ind = itr.key();
+				auto tmp_msgs = itr.value();
+				int need_msgs = getArrayNeedMsgs(ind);
+				QString m_arr_str = "";
+				if(!tmp_msgs->isEmpty())
 				{
-					int ind = itr.key();
-					auto tmp_msgs = itr.value();
-					int need_msgs = getArrayNeedMsgs(ind);
-					QString m_arr_str = "";
-					if(!tmp_msgs->isEmpty())
+					QList<WORD> keys = tmp_msgs->keys();
+					int n = keys.count() / 32;
+					if((ind == M2) || (ind == M3))
+						m_arr_str += QString("(принято %1 сообщ.)").arg(n);
+					else
 					{
-						QList<WORD> keys = tmp_msgs->keys();
-						int n = keys.count();
-						if((ind == M2) || (ind == M3))
-							m_arr_str += QString("(принято %1 сообщ.)").arg(n / 32);
-						else
+						if(n != need_msgs)
 						{
-							if(n != need_msgs)
+							m_arr_str += "(отсутствуют ";
+							for(int i = 0; i < need_msgs; ++i)
 							{
-								m_arr_str += "(отсутствуют ";
-								for(int i = 0; i < need_msgs; ++i)
-								{
-									if(!keys.contains(i * 32))
-										m_arr_str += QString("%1,").arg(i + 1);
+								if(!keys.contains(i * 32))
+									m_arr_str += QString("%1,").arg(i + 1);
 
-								}
-								m_arr_str.chop(1);
-								m_arr_str += " сообщ.)";
 							}
+							m_arr_str.chop(1);
+							m_arr_str += " сообщ.)";
 						}
 					}
-					err_str += QString("М%1%2 ").arg(itr.key() + 1).arg(m_arr_str);
 				}
+				err_str += QString("М%1%2 ").arg(itr.key() + 1).arg(m_arr_str);
 			}
-			/*else
-
-				err_str += QString("неизвестный индентификатор %1").arg(cur_word);*/
 		}
 		if(prev_bv >= 0)
 			sort_cbk_array_data.contains(prev_bv) ? mergeCBKInfMaps(sort_cbk_array_data.value(prev_bv), frame_data, err_str) : sort_cbk_array_data.insert(prev_bv, frame_data);
