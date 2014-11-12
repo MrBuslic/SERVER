@@ -109,6 +109,8 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 
 ULONG SEQ_Handler::read_avaliable_data()
 {
+	//std::fill(&seqbuf[0], &seqbuf[0] + BUF_SIZE, 0);
+	ZeroMemory(&seqbuf[0], BUF_SIZE * sizeof(USHORT));
 #ifdef SEQREAD_DMA
 	return BTICard_SeqDMARd(seqbuf, BUF_SIZE, cur_core);
 #elif defined(SEQREAD_COMM)
@@ -141,7 +143,9 @@ void SEQ_Handler::read_seq()
 		//seq_counter.clear();
 		//seq_counter.start("мс");
 		check_queue = false;
-		BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
+		int errval = BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
+		if (errval < 0)
+			throw OMNI_MON_Error("Ошибка инициализации BTICard_SeqFindInit!", errval);
 
 		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
@@ -150,7 +154,9 @@ void SEQ_Handler::read_seq()
 		{
 			/* Get extended data for this record. */
 
-			BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+			errval = BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+			if (errval < 0)
+				throw OMNI_MON_Error("Ошибка BTICard_SeqFindMore1553!", errval);
 
 			if (!timetagIsBCD)
 			{
@@ -180,17 +186,10 @@ void SEQ_Handler::read_seq()
 		case STAT_PARTIAL: // всё ок
 			break;
 		case STAT_FULL: // надо перезапустить 
-			BTICard_SeqStart(cur_core);
 			throw OMNI_MON_Error("У монитора переполнился буфер сообщений!", 
 				OMNI_Monitor::Mon_BufferFull);
 			break;
 		case STAT_OFF: // не должно быть такого
-			BTICard_SeqConfig(SEQCFG_DEFAULT 
-#ifdef SEQREAD_DMA
-				| SEQCFG_DMA 
-#endif
-				| SEQCFG_128K, cur_core); //Что если воткнуть SEQCFG_ALLAVAIL?
-			BTICard_SeqStart(cur_core); //Воткни сюда вывод результата. Просто функция выполняется несколько раз подряд. Так мы определим, удавалось ли ей запускать ебуффер раньше
 			throw OMNI_MON_Error("У монитора выключен буфер сообщений!",
 				OMNI_Monitor::Mon_BufferHalted);
 			break;

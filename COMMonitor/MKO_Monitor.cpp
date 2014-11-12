@@ -380,13 +380,11 @@ void Mko_Monitor::ReadMKOMessages()
 void Mko_Monitor::InitOmniInterface()
 {
 	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-	omnibus->addMonitor(CHANNEL_1);
-	omnibus->addMonitor(CHANNEL_2);
+	omnibus->addMonitor();
 }
 
 void Mko_Monitor::DeinitOmniInterface()
 {
-	omnibus->removeMonitor(CHANNEL_1);
-	omnibus->removeMonitor(CHANNEL_2);
+	omnibus->removeMonitor();
 	omnibus.reset();
 }

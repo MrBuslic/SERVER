@@ -96,6 +96,10 @@ void OMNIBUS_INTERFACE::removeController(CHANNELS channel, bool refresh_state)
 
 OMNI_Monitor* OMNIBUS_INTERFACE::addMonitor(bool refresh_state)
 {
+	boost::shared_ptr<CardReseter> refresh;
+	if(refresh_state)
+		refresh = boost::shared_ptr<CardReseter>(new CardReseter(this));
+
 	monitor = MONITOR(new OMNI_Monitor(this));
 	return getMonitor();
 }

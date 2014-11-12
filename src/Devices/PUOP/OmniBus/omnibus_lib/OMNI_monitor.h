@@ -234,8 +234,6 @@ private:
 	OMNIBUS_INTERFACE  *card_interface;
 	///Текущее ядро
 	HCORE				cur_core;
-	///Переменная для хранения формата времени
-	BOOL				timetagIsBCD;
 	///Указатель на объект чтения буферов OmniBusBox
 	std::unique_ptr<SEQ_Handler> seq_handler;
 	///Линия основная/резервная
