@@ -388,3 +388,9 @@ void Mko_Monitor::DeinitOmniInterface()
 	omnibus->removeMonitor();
 	omnibus.reset();
 }
+
+void Mko_Monitor::reset_monitor()
+{
+	DeinitOmniInterface();
+	InitOmniInterface();
+}

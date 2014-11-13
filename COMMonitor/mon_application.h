@@ -106,6 +106,7 @@ public slots:
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
 	bool getCyclogramStepsState(const QVariantList& steps);
+	void reset_monitor();
 };
 
 #endif
