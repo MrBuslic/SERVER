@@ -36,7 +36,8 @@ enum romFlag
 	romInvalid = 0x10,
 	romBOS = 0x1,
 	romSPO = 0x2,
-	romBCU = 0x4
+	romBCU = 0x4,
+	romNotInit = 0x5
 };
 
 class CBKModuleDevice : public HWDevice
