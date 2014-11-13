@@ -174,7 +174,7 @@ namespace BU_Data
 				throw std::logic_error("Фрагмент массива не инициализирован!");
 
 			std::copy(msg.constBegin() + 1, // отбрасываем идентификатор - 1 элемент
-				msg.constEnd() + std::get<2>(*pMI) + 1, // копируем только значащие слова
+				msg.constBegin() + std::get<2>(*pMI) + 1, // копируем только значащие слова
 				std::back_inserter(ret));
 		});
 
