@@ -53,10 +53,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
 
-	omnibus = boost::shared_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-	omnibus->addMonitor(CHANNEL_1);
-	omnibus->addMonitor(CHANNEL_2);
-
+	InitOmniInterface();
 	QueryPerformanceFrequency(&referenceFreq);
 
 	try
@@ -130,8 +127,7 @@ Mko_Monitor::~Mko_Monitor()
 	disconnect(this);
 
 	end_thread();
-	omnibus->removeMonitor(CHANNEL_1);
-	omnibus->removeMonitor(CHANNEL_2);
+	DeinitOmniInterface();
 
 	for (auto it = activeXChgWatchers.begin(); it != activeXChgWatchers.end(); ++it)
 	{
@@ -162,7 +158,10 @@ void Mko_Monitor::run()
 QString Mko_Monitor::timeStamp()
 {
 	Trace T("Mko_Monitor::timeStamp");
-	OMNI_Monitor* tmp_mon = omnibus->getMonitor(CHANNEL_1);
+	if (!omnibus)
+		return "<нет подкл.> ";
+
+	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	QString tmp_str = QString(tmp_mon->timeStamp().c_str());
 	if (latestOnboardTick > -1)
 		tmp_str += tickToTime(latestOnboardTick);
@@ -194,16 +193,17 @@ void Mko_Monitor::sendToLog(const QVariantList& singleMessageContents, ClientMes
 void Mko_Monitor::read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs)
 {
 	throw std::runtime_error("not supported!");
-	//Trace T("Mko_Monitor::read_chan");
-	//T << QString("channel %1").arg(chan).toStdString() << std::endl;
-
-	//OMNI_Monitor* tmp_mon = omnibus->getMonitor(chan);
-	//tmp_mon->read_monitor(msgs);
 }
 
 void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 {
-	OMNI_Monitor* tmp_mon = omnibus->getMonitor(CHANNEL_1);
+	if (!omnibus)
+	{
+		sendToLog(QVariantList() << "Монитор не инициализирован!", ClientMessage::msgWarning);
+		return;
+	}
+
+	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
 }
 
@@ -334,6 +334,7 @@ void Mko_Monitor::ReadMKOMessages()
 		//	counter.start("мс");
 		//}
 		SEQ_Handler::MSGLIST msgs;
+
 		get_messages(msgs);
 		//read_chan(CHANNEL_1, msgs);
 		//read_chan(CHANNEL_2, msgs);
@@ -356,6 +357,16 @@ void Mko_Monitor::ReadMKOMessages()
 		//addDebugMessages(QVariantList() << QVariant(QString("read_mko %1").arg(msgs.size())));
 		//emit ProcessMessages();
 	}
+	catch(const OMNI_MON_Error& mon_err)
+	{
+		switch (mon_err.code)
+		{
+		case OMNI_Monitor::Mon_BufferFull:
+		case OMNI_Monitor::Mon_BufferHalted:
+			DeinitOmniInterface();
+			InitOmniInterface();
+		}
+	}
 	catch(const std::exception& err)
 	{
 		sendToLog(QVariantList() << err.what(), ClientMessage::msgWarning);
@@ -364,4 +375,22 @@ void Mko_Monitor::ReadMKOMessages()
 	{
 		sendToLog(QVariantList() << "НЕИЗВЕСТНОЕ ИСКЛЮЧЕНИЕ!", ClientMessage::msgWarning);
 	}
+}
+
+void Mko_Monitor::InitOmniInterface()
+{
+	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+	omnibus->addMonitor();
+}
+
+void Mko_Monitor::DeinitOmniInterface()
+{
+	omnibus->removeMonitor();
+	omnibus.reset();
+}
+
+void Mko_Monitor::reset_monitor()
+{
+	DeinitOmniInterface();
+	InitOmniInterface();
 }

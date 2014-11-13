@@ -13,6 +13,7 @@
 #include <QVariant>
 #include <QList>
 #include <cstdint>
+#include <memory>
 #pragma warning (pop)
 
 class OMNIBUS_INTERFACE;
@@ -136,8 +137,8 @@ class SEQ_Handler : public boost::noncopyable
 	*	\brief Конструктор класса SEQ_Handler
 	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
 	*/
-	SEQ_Handler(OMNIBUS_INTERFACE* omni_interface);
 public:
+	SEQ_Handler(OMNIBUS_INTERFACE* omni_interface);
 	///Тип данных для списка сообщений для одного канала
 	typedef std::list<OMNI_msg> MSGLIST;
 	///Тип данных для списка сообщений по обоим каналам
@@ -202,15 +203,23 @@ class OMNI_Monitor : public boost::noncopyable
 	*	\param omni_interface - ссылка на низкоуровневый объект взаимодействия с устройством OmniBusBox, обеспечивающим работу по МКО
 	*	\param channel - канал, на котором создается монитор
 	*/
-	OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel);
+	OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface);
+
 public:	
+	enum MonFailureReason
+	{
+		Mon_Other = 0,
+		Mon_BufferFull,
+		Mon_BufferHalted,
+		MON_MAX
+	};
+
 	~OMNI_Monitor();
+
 	/**
 	*	\brief Получение списка сообщений монитора
 	*	\param msg_list - передаваемый по ссылке список сообщений для записи
 	*/
-	void read_monitor(SEQ_Handler::MSGLIST& msg_list);
-
 	void fetch_all_chans(SEQ_Handler::MSGLIST& msg_list);
 	/**
 	*	\brief Установка числа слов данных в строке при формировании текстового сообщения
@@ -218,16 +227,15 @@ public:
 	*/
 	std::string timeStamp();
 private:
+	void StartChannel(CHANNELS chan);
+	void StopChannel(CHANNELS chan);
+
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	OMNIBUS_INTERFACE  *card_interface;
-	///Текущий канал
-	CHANNELS			cur_channel;
 	///Текущее ядро
 	HCORE				cur_core;
-	///Переменная для хранения формата времени
-	BOOL				timetagIsBCD;
 	///Указатель на объект чтения буферов OmniBusBox
-	SEQ_Handler* seq_handler;
+	std::unique_ptr<SEQ_Handler> seq_handler;
 	///Линия основная/резервная
 	mutable int BUS;
 };

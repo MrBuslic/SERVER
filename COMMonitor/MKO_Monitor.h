@@ -130,7 +130,7 @@ public:
 	QSet<int> awaited_msgs;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
-
+	void reset_monitor();
 private:
 	Counter counter;
 	QTimer log_timer;
@@ -155,6 +155,9 @@ private:
 	*	\param parent - родительский объект
 	*/
 	explicit Mko_Monitor(QObject* parent = 0);
+
+	void InitOmniInterface();
+	void DeinitOmniInterface();
 
 	static QString tickToTime( int tickId );
 
@@ -205,7 +208,7 @@ private:
 	int m4MessageCount;
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
-	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
+	std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
 	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений
