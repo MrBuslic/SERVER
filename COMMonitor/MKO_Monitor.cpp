@@ -359,10 +359,11 @@ void Mko_Monitor::ReadMKOMessages()
 	}
 	catch(const OMNI_MON_Error& mon_err)
 	{
-		switch (mon_err.code)
+		switch (mon_err.reason)
 		{
-		case OMNI_Monitor::Mon_BufferFull:
-		case OMNI_Monitor::Mon_BufferHalted:
+		case OMNI_MON_Error::Mon_BufferFull:
+		case OMNI_MON_Error::Mon_BufferHalted:
+		case OMNI_MON_Error::Mon_OtherHardFailure:
 			DeinitOmniInterface();
 			InitOmniInterface();
 		}

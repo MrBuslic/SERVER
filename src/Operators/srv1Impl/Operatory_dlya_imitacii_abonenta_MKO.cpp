@@ -76,6 +76,7 @@ int MApplication::OCHISTIT_IMIT_AB_impl(int MKO, int ADR)
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
 	ab_imitator->clear_data();
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
