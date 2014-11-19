@@ -273,8 +273,11 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 int MApplication::PODKL_K_CVK_impl()
 {
 	if(MCA_LIB)
+	{
+		ibep_thread.stopSend();
+		ibep_thread.wait(3000);
 		FreeLibrary(MCA_LIB);
-
+	}
 	MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
 	
 	connectFunctions();
