@@ -30,6 +30,7 @@ fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
 fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
 #Эти пока не реализованы
+fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.cpp)
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)

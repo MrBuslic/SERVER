@@ -70,13 +70,11 @@ enum ERROR_CODES
 #include "RFSWModule.h"
 #include "STUFFModule.h"
 #include "MSModule.h"
-#include "MKPRMModule.h"
 #include "MBKUPIModule.h"
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
 #include "FRAMEModule.h"
 #include "SCHWARZModule.h"
-#include "MKIModule.h"
 
 #include "tpo_imit.h"
 #include "bu_imit.h"
@@ -146,8 +144,6 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_TBV READ get_bv)
 	///Свойство TBV содержит значение бортового времени в формате UTC
 	Q_PROPERTY(QString prop_UTC READ get_utc)
-	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
-	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frams_count)
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 
@@ -246,12 +242,9 @@ public:
 	void write_OS(int _os);
 	///Запись признака достоверности последнего обмена по МКО
 	void set_exchange_flag(bool _flag);
-	///Получение режима приема МКПА
-	QString QueryReceiveMode();
 
 	QString get_bv();
 	QString get_utc();
-	int get_receive_frams_count();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
 	 *
@@ -434,11 +427,6 @@ public slots:
 	void get_imit_kvit_word(QVariantList _kvit)
 	{
 		imit_kvit_word = _kvit[0].toUInt();
-	}
-	void TEST(int, int, QVariantList)
-	{
-		int hhhhh = 0;
-		hhhhh += 1;
 	}
 	void SetNPKError(int code, QString err)
 	{
@@ -640,38 +628,6 @@ public slots:
 	int USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 	int SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1);
 
-	//////////////////////////////////////////////////////////////////////////
-	// Контроль массивов
-	// НЕ операторы!
-	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
-		const QString& arrName = "");
-	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
-		const BU_Data::DataArrayId arrId);
-	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
-
-
-	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
-	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
-	int CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals);
-	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
-	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
-
-	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
-	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
-	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
-
-	int KONTROL_UKP_VREMYA(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_UPR_INF(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
-
-	int KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_IM(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_MIRPK(QString BV, QVariantList NOM1_ZNACH1);
-	int KONTROL_UKP_TMCI(QString BV, QVariantList NOM1_ZNACH1);
-
 	// Контроль циклограммы
 	int CIKLOGRAMMA_SBROS_BV();
 	int OZHIDANIE_BV(QString BV, int TAJMAUT);
@@ -805,50 +761,6 @@ public slots:
 	int ZAZHAT_CBK(int MASKA);
 	int ZAZHAT_CBK_VM(QVariantList VM1);
 	int VYDAT_KU_S(QString IMYA, QString VYX);
-
-	/////////////////операторы имитации информации/////////////////
-	int USTANOVIT_IMIT_SP(QVariantList ETALON1);
-	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1);
-	int VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA); 
-	int OTKLYUCHIT_IMIT_SP(); 
-	int USTANOVIT_SCHBK(int SCHBK); 
-	int USTANOVIT_SCHBI(QVariantList SCHBI1); 
-	int VKLYUCHIT_IMIT_SCHBK(); 
-	int OTKLYUCHIT_IMIT_SCHBK(); 
-	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1); 
-	int VKLYUCHIT_IMIT_KVIT(); 
-	int OTKLYUCHIT_IMIT_KVIT(); 
-	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
-	int VKLYUCHIT_IMIT_INF_CBK(); 
-	int OTKLYUCHIT_IMIT_INF_CBK(); 
-	int VKLYUCHIT_IMIT_KADR_TAKTY(double CHASTOTA, int PERIODY, int DLINA, int FRONT);
-
-	///////////////////// Операторы контроля кадровой информации
-	int PRINYAT_KADR_BRTK(int N);
-	int REZHIM_KONTR_KADRA(QString REZHIM);
-	int PRINYAT_VCH(int N);
-	int KONTROL_SP(int N, int CHBN, QVariantList ETALON1);
-	int KONTROL_SCHBI(int N, QVariantList ETALON1);
-	int CHTENIE_SCHBI(QVariantList& SCHBI, int N);
-	int KONTROL_SCHBK(int N);
-	int CHT_SCHBK(QVariantList& SCHBK, int N);
-	int KONTROL_KADR_KVIT(int N);
-	int KONTROL_INF_CBK(int N, int M, int CHBN);
-	int KONTROL_DTK(int N);
-	int KONTROL_KFK(int N, int M);
-	int KONTROL_SHI(int N, int NOMER);
-	int KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, int TAKT3, int DANNYE);
-	int POKAZAT_KADR(int N, int ST, int B);
-	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
-	int STOP_PRIEM_VCH();
-	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
-	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
-	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
-	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
-	int KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
-	int STOP_PRIEM_MKPRM();
-	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
-	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
@@ -1000,24 +912,13 @@ public slots:
 	int VK_STIR_ADR_VCH(int ADR);
 	int VK_STIR_KMD_VCH(QString NOM_KOM);
 	int VK_STIR_VSE_VCH();
-
-	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
-	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
-	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
-	int PODKLYUCHIT_MKI();
-	int OTKLYUCHIT_MKI();
-	int UST_REZH_KADR_MKI(QString REZHIM);
-	int SNYAT_REZH_KADR_MKI();
-	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
 	#include "Operatory_upravleniya_nepreryvnym_kontrolem_impl.hpp"
 	#include "Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.hpp"
-	#include "Operatory_imitacii_informacii_impl.hpp"
 	#include "Operatory_scheta_vremeni_impl.hpp"
 	#include "Operatory_kontrolya_vnekadrovoj_informacii_impl.hpp"
-	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.hpp"
 	#include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema_impl.hpp"
 	#include "Operatory_vydachi_komand_po_MKO_impl.hpp"
@@ -1031,7 +932,6 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
-	void getFrameData();
 	void ExecuteASNCmd(int cmd, QString str);
 
 	void Interupt()
@@ -1044,6 +944,7 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
+  void kpiSend();
 	void dataFromFrame(QVariantList frame_data);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени

@@ -128,7 +128,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<OSC5Module>();
 		addModule<RFSWModule>();
 		addModule<PSModule>();
-		addModule<MKPRMModule>();
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
@@ -152,7 +151,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
-		addModule<MKIModule>(false);
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
 	}
@@ -525,12 +523,6 @@ void MApplication::set_exchange_flag(bool _flag)
 	(*tmp_handler)->set_exchange_flag(_flag);
 }
 
-QString MApplication::QueryReceiveMode()
-{
-	MKPRMModule& tmp_handler = getModuleReference<MKPRMModule>();
-	return (*tmp_handler)->get_mode();
-}
-
 void MApplication::getStatus()
 {
 	MODULE_LIST::iterator itr = lst_modules.begin();
@@ -575,56 +567,6 @@ QString MApplication::get_bv()
 QString MApplication::get_utc()
 {
 	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
-}
-
-int MApplication::get_receive_frams_count()
-{
-	try
-	{
-		return (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getReceiveFramesCount() 
-																 : (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
-	}
-	catch(std::logic_error& err)
-	{
-		toProtocol(err.what());
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. %1:%2").arg(__FILE__).arg(__LINE__));
-	}
-	return 0;
-}
-
-
-void MApplication::getFrameData()
-{
-	try
-	{
-		
-		QVariantList res;
-		if(frame_source == MKI) 
-			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
-		else
-			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
-	}
-
-	catch(std::logic_error& err)
-	{
-		toProtocol(err.what());
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в операторе getFrameData. %1:%2").arg(__FILE__).arg(__LINE__));
-	}
-	emit dataFromFrame(QVariantList());
 }
 
 QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)

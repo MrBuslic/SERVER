@@ -1,0 +1,423 @@
+#ifndef APPLICATION_H
+#define APPLICATION_H
+
+#pragma warning (push, 0)
+#include <bitset>
+#include <map>
+#include <winsock2.h>
+#include <boost/shared_ptr.hpp>
+#include <boost/scoped_array.hpp>
+#include <boost/format/exceptions.hpp>
+#include <boost/unordered_map.hpp>
+#include <boost/tuple/tuple.hpp>
+#include <QApplication>
+#include <QAXBindable>
+#include <QAxFactory>
+#include <QTimer>
+#include <QTime>
+#pragma warning (pop)
+
+#include "Counters.hpp"
+
+
+#if (_MSC_VER == 1600) // Studio 2010
+	#ifdef _DEBUG
+	#pragma comment(lib, "libboost_system-vc100-mt-gd-1_47.lib")
+	#pragma comment(lib, "libboost_thread-vc100-mt-gd-1_47.lib")
+	#else
+	#pragma comment(lib, "libboost_system-vc100-mt-1_47.lib")
+	#pragma comment(lib, "libboost_thread-vc100-mt-1_47.lib")
+	#endif
+#else
+	#ifdef _DEBUG
+	#pragma comment(lib, "libboost_system-vc90-mt-gd.lib")
+	#pragma comment(lib, "libboost_thread-vc90-mt-gd.lib")
+	#else
+	#pragma comment(lib, "libboost_system-vc90-mt.lib")
+	#pragma comment(lib, "libboost_thread-vc90-mt.lib")
+	#endif
+#endif
+
+enum ERROR_CODES
+{
+	SUCCESS = 0,
+	OTHER_ERROR,
+	NOT_IMPLEMENTED,
+	LOGIC_ERROR,
+	ARGUMENT_ERROR,
+	DRIVER_ERROR,
+};
+
+#include "HWModule.h"
+
+#include "MBASEModule.h"
+#include "MBKUPIModule.h"
+#include "MKPRMModule.h"
+#include "MKIModule.h"
+#include "MBKOIModule.h"
+
+#include "BU_ArrayIDs.h"
+
+#include "Settings.h"
+
+#include <windows.h>
+
+void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
+void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
+void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
+void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
+
+	/**
+ *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
+ *
+ *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
+ *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
+ */
+class MApplication : public QObject, public QAxBindable
+{
+    Q_OBJECT
+
+	///Тип списка подключенных модулей
+	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
+#ifndef TEST_ENV
+		///Опеределение глобального идентификатора класса
+    Q_CLASSINFO("ClassID",     "{1E6AF7F7-A03B-44CC-91E4-1D454B599D82}")
+		///Опеределение глобального идентификатора интерфейса
+    Q_CLASSINFO("InterfaceID", "{981A9A34-B656-4DEE-8550-21FCBC151BA0}")
+	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
+	Q_CLASSINFO("EventsID",    "{9C67B6C7-CB28-4B1D-9B11-A6DA3D2A25E9}")
+
+	///Указание о необходимости регистрации объекта
+    Q_CLASSINFO("RegisterObject", "yes")
+
+	///Свойство Modules содержит список подключенных модулей
+	Q_PROPERTY(QVariantList Modules READ QueryTestList)
+	///Свойство TBV содержит значение бортового времени в формате чч:мм:сс
+	Q_PROPERTY(QString prop_TBV READ get_bv)
+	///Свойство TBV содержит значение бортового времени в формате UTC
+	Q_PROPERTY(QString prop_UTC READ get_utc)
+	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
+	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frames_count)
+
+#endif //TEST_ENV
+
+public:
+	MApplication(QObject *parent = 0);
+	~MApplication()
+	{
+		//CloseHandle(TPOErrorEvent);
+	}
+
+	/**
+	 *	\brief Получение списка подключенных модулей
+	 *
+	 *	Формат списка: QVariantList<QVariantList<QString(имя модуля),QVariant(QStringList(Список подключенных устройств))>>
+	 */
+	QVariantList QueryTestList();
+
+	/**
+	 *	\brief Получение текущего буфера МКО
+	 *
+	 */
+	///Получение режима приема МКПА
+	QString QueryReceiveMode();
+
+	QString get_bv();
+	QString get_utc();
+	int get_receive_frames_count();
+	/**
+	 *	\brief Добавление модуля к списку подключенных модулей
+	 *
+	 *	Каждый подлючаемый модуль является синглтоном, поэтому в списке модулей хранится укзатель но глобальный объект
+	 *	\param str - Описатель модуля
+	 */
+	template <class T>
+	T* addModule(bool _show = true)
+	{
+		try
+		{
+			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
+			T* ptr = &Obj::Instance();
+			lst_modules[T::getNamePrefix().toStdString()] = ptr;
+			ptr->setTestShow(_show);
+			return ptr;
+		}
+		catch(const std::exception& e)
+		{
+			startupErrors.push_back(QString(e.what()));
+		}
+
+		return NULL;
+	}
+	void ClearModules()
+	{
+		lst_modules.clear();
+	}
+	/**
+	*	\brief Получение указателя на модуль с именем obj
+	*	
+	*	При отсутствии искомого модуля выдается соответствующее исключение
+	*	\param obj имя модуля
+	*/
+	template <class T>
+	T& getModuleReference() const
+	{
+		MODULE_LIST::const_iterator itr = lst_modules.find(T::getNamePrefix().toStdString());
+		if(itr == lst_modules.end())
+			throw std::exception(QString("Модуль %1 не присоединен").arg(T::getNamePrefix()).toLocal8Bit());
+		if (itr->second->lst_device.isEmpty())
+			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
+		return *static_cast<T*>(itr->second);
+	}
+	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
+private:
+	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
+	/**
+	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
+	 *
+	 *	Результатом вызова функции является одно из двух возможных событий:
+	 *	- #SelfTestPassed - тест прошел
+	 *	- #SelfTestFailed - тест не прошел
+	 *	\param module - указатель на тестируемых модуль
+	 *	\param devices - список устройств подлежащих тестированию
+	 */
+	void FireTestEvent(HWModule* module, const QStringList& devices);
+	/**
+	 *	\brief Вызов тестов для всех устройств заданного модуля
+	 *
+	 *	Опрошивает модуль на наличие устройств и вызывает тест для каждого зарегистрированного устройства
+	 *	\param module - указатель на тестируемых модуль
+	 */
+	void FireTestEvent(HWModule* module);
+
+	//int decode_utc(const QString& utc);
+
+	static const int BV_MAX = 0x7FFF;
+	int get_bv_seconds(const QString& bv);
+	double get_bv_seconds_double(const QString& bv);
+	int decode_bv(const QString& bv);
+public slots:
+	bool is_alive()
+	{
+		return true;
+	}
+	void keepClientAlive(int& _code);
+	/**
+	 *	\brief Вывод сообщения клиенту в протокол
+	 *
+	 *	В начале сообщения добавляется временная метка
+	 *	\param message - Содержание сообщения
+	 */
+	void toProtocol(const QString& message)
+	{
+		signalObj->toProtocol(message);
+	}
+
+	/**
+	 *	\brief Вывод сообщения клиенту в журнал
+	 *
+	 *	В начале сообщения добавляется временная метка
+	 *	\param message - Содержание сообщения
+	 */
+	void toLog(const QString& message/*, ClientMessage::MsgTypes type = ClientMessage::msgOther*/)
+	{
+		signalObj->toLog(message/*, type*/);
+	}
+
+	/**
+	 *	\brief Интерфейсная функция, осуществляющая тестирование модулей
+	 *
+	 *	\param modules - список модулей и устройств подлежащих тестированию
+	 *	\remark Формат modules - QVariantList<QString(модуль),QVariantList<QString(Устройства)>>
+	 *	\see #FireTestEvent
+	 */
+	void TestModules(QVariantList modules);
+
+	/**
+	 *	\brief Интерфейсная функция, осуществляющая зависимости между модулями
+	 *
+	 *	\param modules - список зависимостей
+	 *	\remark Формат modules - QVariantList<QVariantList<QString>(исходный_модуль зависимый_модуль) >
+	 */
+	void SetDepModules(QVariantList modules);
+	void ReconfigModules(QVariantList modules);
+
+	/**
+	 *	\brief Интерфейсная функция, осуществляющая тестирование всех утсройств всех модулей
+	 *	\see #FireTestEvent
+	 */
+	void TestAllModules();
+
+	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
+
+public slots:
+	//////////////////////////////////////////////////////////////////////////
+	// Контроль массивов
+	// НЕ операторы!
+	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
+		const QString& arrName = "");
+	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
+		const BU_Data::DataArrayId arrId);
+	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
+
+
+	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
+
+	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
+	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
+
+	int KONTROL_UKP_VREMYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_UPR_INF(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
+
+	int KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_IM(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_MIRPK(QString BV, QVariantList NOM1_ZNACH1);
+	int KONTROL_UKP_TMCI(QString BV, QVariantList NOM1_ZNACH1);
+
+	///////////////////// Операторы контроля кадровой информации
+	int PRINYAT_KADR_BRTK(int N);
+	int REZHIM_KONTR_KADRA(QString REZHIM);
+	int PRINYAT_VCH(int N);
+	int KONTROL_SP(int N, int CHBN, QVariantList ETALON1);
+	int KONTROL_SCHBI(int N, QVariantList ETALON1);
+	int CHTENIE_SCHBI(QVariantList& SCHBI, int N);
+	int KONTROL_SCHBK(int N);
+	int CHT_SCHBK(QVariantList& SCHBK, int N);
+	int KONTROL_KADR_KVIT(int N);
+	int KONTROL_INF_CBK(int N, int M, int CHBN);
+	int KONTROL_DTK(int N);
+	int KONTROL_KFK(int N, int M);
+	int KONTROL_SHI(int N, int NOMER);
+	int KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, int TAKT3, int DANNYE);
+	int POKAZAT_KADR(int N, int ST, int B);
+	int NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI);
+	int STOP_PRIEM_VCH();
+	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
+	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
+	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
+	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
+	int KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
+	int STOP_PRIEM_MKPRM();
+	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
+	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
+
+	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
+	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
+	int KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1);
+	int PODKLYUCHIT_MKI();
+	int OTKLYUCHIT_MKI();
+	int UST_REZH_KADR_MKI(QString REZHIM);
+	int SNYAT_REZH_KADR_MKI();
+	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
+
+	/////////////////операторы имитации информации/////////////////
+	int USTANOVIT_IMIT_SP(QVariantList ETALON1);
+	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1);
+	int VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA); 
+	int OTKLYUCHIT_IMIT_SP(); 
+	int USTANOVIT_SCHBK(int SCHBK); 
+	int USTANOVIT_SCHBI(QVariantList SCHBI1); 
+	int VKLYUCHIT_IMIT_SCHBK(); 
+	int OTKLYUCHIT_IMIT_SCHBK(); 
+	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1); 
+	int VKLYUCHIT_IMIT_KVIT(); 
+	int OTKLYUCHIT_IMIT_KVIT(); 
+	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
+	int VKLYUCHIT_IMIT_INF_CBK(); 
+	int OTKLYUCHIT_IMIT_INF_CBK(); 
+private:
+	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
+	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
+	#include "Operatory_imitacii_informacii_impl.hpp"
+
+/////////////////////////////////////////////////////////
+public slots:
+	void kpiSended();
+	void fullKontrolInf(FrameInf fi);
+	void getFrameData();
+	///Соединение с монитором
+	bool connect_to_monitor();
+	/**
+	 *	\brief Получение временной метки
+	 *
+	 *	Получение текущего времени в строковом формате
+	 */
+	QString time_stamp()
+	{
+		QString tmp;
+		emit timeStamp(tmp);
+		return tmp;
+	}
+signals:
+		/**
+	 *	\brief Cигнал, запрашивающий метку времени
+	 */
+	void timeStamp(QString& tim_str);
+	/**
+	 *	\brief Асинхронный сигнал, информирующий клиента об окончании обмена по МКО
+	 */
+	void dataFromFrame(QVariantList frame_data);
+	/**
+	 *	\brief Асинхронный сигнал, информирующий клиента о начале тестирования данного устройства указанного модуля
+	 *	\param msg - сообщение о начале тестирования устройства
+	 */
+	void SelfTestStart(QString msg);
+	/**
+	 *	\brief Асинхронный сигнал, информирующий клиента о пройденном тесте данного устройства указанного модуля
+	 *	\param msg - обозначение установленного режима функционирования устройства
+	 */
+	void SelfTestComplete(QString msg);
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
+	 *	\param message - текст сообщения
+	 */
+	void toProtocols(QString message);
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
+	 *	\param message - текст сообщения
+	 */
+	void toLogs(QString message, int msgType);
+	/**
+	 *	\brief Асинхронный сигнал, , передающий клиенту запрос на переподключение к сервису (монитор МКО)
+	 *	\param return_code - результат запроса; передается по ссылке
+	 *	\param service_name - имя сервиса
+	 */
+	void emitAskReconnect(QString service_name, int& return_code);
+
+	void emitRemoteCall(QString name, QVariantList args, int& res);
+
+	void keepAlive();
+private:
+	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
+	COUNTER_MAP m_counters;*/
+	///переменная для хранения общего результата тестирования
+	bool all_tested;
+	///Список модулей
+	MODULE_LIST lst_modules;
+	///Объект для передачи сигналов всем подключенным клиентам
+	SignalClass *signalObj;
+	FrameSource frame_source;
+	SettingsManager m_config;
+	QVariantList imit_inf_cbk;
+	QVariantList imit_inf_schbk;
+	unsigned int imit_kvit_word;
+	bool is_working;
+	QVariantList startCurrents;
+	QStringList startupErrors;
+	int latest_bv;
+	QDateTime latest_UTC;
+	boost::shared_ptr<commonLib::MonAppl> mon;
+};
+
+// Вывод сообщения в лог + возврат кода
+#define LOG_AND_RETURN(msg, code) { toProtocol(msg); return code; }
+
+#endif

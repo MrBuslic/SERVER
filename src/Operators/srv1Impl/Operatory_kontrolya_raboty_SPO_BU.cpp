@@ -455,14 +455,14 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 
 	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
 
-	if(ufk_map.isEmpty())
-		throw std::logic_error("Отсутствуют данные УФК");
-
 	for(auto itr(arrData.begin()), end(arrData.end()); itr != end; ++itr)
 	{
 		int nom = std::distance(arrData.begin(), itr);
 		ufk_map.insert(nom, itr->toInt());
 	}
+  
+  if(ufk_map.isEmpty())
+		throw std::logic_error("Отсутствуют данные УФК");
 
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
 	QString compare_res = "";

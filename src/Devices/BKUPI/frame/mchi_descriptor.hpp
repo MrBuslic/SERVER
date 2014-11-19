@@ -6,6 +6,7 @@
 #include <boost/foreach.hpp>
 #include <string>
 #include <map>
+#include <ResManager.h>
 
 struct MchiParInf
 {
