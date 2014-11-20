@@ -130,10 +130,10 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 		Counter counter;
 		counter.start("мс");
 
-		while(MsgWaitForMultipleObjects(1, &EndSyncEvent, FALSE, 40000, QS_ALLEVENTS) == 1)
+		while(MsgWaitForMultipleObjects(1, &EndSyncEvent, FALSE, 60000, QS_ALLEVENTS) == 1)
 		{
 			QCoreApplication::processEvents();
-			if(counter.elapsed() >= 40000)
+			if(counter.elapsed() >= 60000)
 			{
 				last_res = 1;
 				toProtocol("Ошибка вхождения в синхронизацию: превышен заданный временной интервал исполнения");
@@ -257,8 +257,9 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 }
 int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 {
-	int res = LOGIC_ERROR;
-	if(!MCA_LIB)
+	int res = SUCCESS;
+	cur_mode = static_cast<FRAME_MODS>(REZHIM);
+	/*if(!MCA_LIB)
 	{
 		toProtocol(errorMCALIBStr);
 		return res;
@@ -272,7 +273,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 		res =  set_rez(REZHIM);
 	else
 		toProtocol("Ошибка установки режима приема: нулевой указатель на функцию подключения из библиотеки");
-
+		*/
 	return res;
 }
 

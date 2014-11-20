@@ -64,7 +64,8 @@ void IbepStateThread::sendIbepState()
 
 MApplication::MApplication(QObject *parent)
 	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), 
-	ReceiveFrameDataEvent(CreateEventA(0, false, false, "")), errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
+	ReceiveFrameDataEvent(CreateEventA(0, false, false, "")), errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
+	cur_mode(VTF)
 {
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
@@ -275,7 +276,7 @@ void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject*
 			time.start();
 			QMetaObject::invokeMethod(obj, "needFrameData", Qt::DirectConnection);
 
-			const int wait_time = 10000;
+			int wait_time = (cur_mode == VTF) ? 25000 : 10000;
 			while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) != 0)
 			{
 				QCoreApplication::processEvents();
