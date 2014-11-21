@@ -269,7 +269,8 @@ std::string SEQ_Handler::timeStamp()
 #include "Counters.hpp"
 
 OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
-	: chan(-1), swd(NO_SWD), swd2(NO_SWD), cwd(INVALID_CWD), cwd2(INVALID_CWD), 
+	: chan(-1), swd(OMNIBUS_INTERFACE::NO_SWD), swd2(OMNIBUS_INTERFACE::NO_SWD), 
+	cwd(INVALID_CWD), cwd2(INVALID_CWD), 
 	receive(false), isF4(false), reserveBus(false),
 	F4code(-1), addr(-1), saddr(-1),
 	noReply(0), abMsgError(0), abServiceRequest(0), abBroadcast(0), abBusy(0),
@@ -403,7 +404,7 @@ void OMNI_msg::BuildDescription()
 		msgDescr << formatMsgPart("КС2", this->cwd2);
 	}
 
-	if (this->swd != NO_SWD)
+	if (this->swd != OMNIBUS_INTERFACE::NO_SWD)
 	{
 		msgDescr << formatMsgPart("ОС", this->swd);
 		msgDescr << " (" << ((this->swd & SWD1553_TAMASK) >> 11) << " адр.";
@@ -425,7 +426,7 @@ void OMNI_msg::BuildDescription()
 		msgDescr << ")";
 	}
 
-	if (this->swd2 != NO_SWD)
+	if (this->swd2 != OMNIBUS_INTERFACE::NO_SWD)
 	{
 		msgDescr << formatMsgPart("ОС2", this->swd2);
 	}

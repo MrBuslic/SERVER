@@ -29,7 +29,6 @@ class OMNIBUS_INTERFACE;
 class OMNI_msg
 {
 public:
-	static const int NO_SWD = 0xFF;
 	static const int INVALID_CWD = 0xFFFF;
 	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 
