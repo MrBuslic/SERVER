@@ -218,7 +218,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");
-		unsigned int timeout = KPI1.count() * 2000 + 15000;
+		unsigned int timeout = KPI1.count() * 25000 + 15000;
 		toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "before wait KPI");
 		while(MsgWaitForMultipleObjects(1, &EndKpiEvent, FALSE, timeout, QS_ALLEVENTS) != 0)
 		{
