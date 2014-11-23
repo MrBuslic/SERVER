@@ -499,9 +499,8 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
-	res_str += pfi.fetchCBKInf(receive_inf);
 	FrameInf fi;
-	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
+	res_str += pfi.fetchInf(receive_inf, fi, imit_inf);
 
 	if((frame_num == need_frame_num) || (frame_num == (need_frame_num +1)))
 	{

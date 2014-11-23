@@ -226,13 +226,13 @@ public:
 	{
 		return desc;
 	}
-	QString compare(QMap<WORD, WORD>* m_map, QMap<int, QVariant>* et_map, ERR_TYPE& err_type, bool only_words = false) const
+	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, ERR_TYPE& err_type, bool only_words = false) const
 	{
 		err_type = SUC;
 		QString ret_str = "";
 		int err_msg_num = 0, msg_num = -1;
 
-		for(auto itr(et_map->begin()), end(et_map->end()); itr != end; ++itr)
+		for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
 		{
 			int key = itr.key();
 
@@ -249,7 +249,7 @@ public:
 			}
 
 
-			WORD word = m_map->value(key);
+			WORD word = m_map.value(key);
 			if(words_map.contains(key))
 			{		
 				QString comp_str = "";

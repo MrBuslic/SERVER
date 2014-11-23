@@ -69,13 +69,12 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		SRMinit::Instance();
 
 		auto mki_module = addModule<MKIModule>(false);
-		//connect(&(**mki_module)->getFrameReceiver(), SIGNAL(FrameReceived(FrameInf)), this, SLOT(fullKontrolInf(FrameInf)));
+		connect(&(**mki_module)->getFrameReceiver(), SIGNAL(FrameReceived(FrameInf)), this, SLOT(fullKontrolInf(FrameInf)));
 		
 		addModule<MBASEModule>();
 		auto mkprm_module = addModule<MKPRMModule>();
 		addModule<MBKUPIModule>();
-		addModule<MBKOIModule>();
-		//connect(&(**mkprm_module)->getThFrameReceiver(), SIGNAL(FrameReceived(FrameInf)), this, SLOT(fullKontrolInf(FrameInf)));
+		connect(&(**mkprm_module)->getFrameReceiver(), SIGNAL(FrameReceived(FrameInf)), this, SLOT(fullKontrolInf(FrameInf)));
 	}
 	catch (std::exception& err)
 	{
@@ -306,13 +305,6 @@ QVariantList MApplication::QueryTestList()
 	return v_list;
 }
 
-QString MApplication::QueryReceiveMode()
-{
-	MKPRMModule& tmp_handler = getModuleReference<MKPRMModule>();
-	return (*tmp_handler)->get_mode();
-}
-
-
 // TODO: remove?
 #define ASK_FOR_PROCEED \
 	bool proceed = ask_user(QString("Ошибка %1. Продолжить?").arg(err.what())); \
@@ -385,7 +377,6 @@ void MApplication::getFrameData()
 {
 	try
 	{
-		
 		QVariantList res;
 		if(frame_source == MKI) 
 			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
@@ -410,7 +401,42 @@ void MApplication::getFrameData()
 
 void MApplication::fullKontrolInf(FrameInf fi)
 {
+	const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
+		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
+	for(auto itr(cbk_data.begin()), end(cbk_data.end()); itr != end; ++itr)
+	{
+		const FrameInf::M_ARR_DATA& tbv_arrays = itr.value();
+		for(auto in_itr(tbv_arrays.begin()), in_end(tbv_arrays.end()); in_itr != in_end; ++in_itr)
+		{
+			int arrID = in_itr.key() + 1;
+			double rawSeconds = static_cast<double>(itr.key());
+
+			QVariantList mkoData, ufkData, mkoData_full;
+			mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
+			mon->getMArray_MBK04_Full(mkoData_full, arrID, rawSeconds);
+			mon->getMArray_MKO(mkoData, arrID, rawSeconds);
+
+			bool retFlag = true;
+			/*QVariantList et_list;
+			retFlag &= KONTROL_MASSIVA(et_list, mkoData, "МКО");
+			retFlag &= KONTROL_MASSIVA(et_list, ufkData, "УФК");*/
+	
+			QStringList compare_list;
+			toProtocol("Сравнение массива МКО c массивом УФК");
+			retFlag &= compare_MKO_UFK(mkoData, ufkData);
+			foreach(QString msg, compare_list)
+				toProtocol(msg);
+
+			toProtocol("Сравнение массива ВЧ c массивом УФК");
+			retFlag &= compare_UFK_VCH(mkoData_full,in_itr.value(), pfi, arrID);
+
+			toProtocol(QString("Результат контроля информации массивов ЦБК %1НОРМА")
+						.arg(retFlag ? "" : "НЕ "));
+		}
+	}
 }
 
 void MApplication::kpiSended()
@@ -419,4 +445,98 @@ void MApplication::kpiSended()
 		(*getModuleReference<MKIModule>())->kpiSend();
 	else
 		(*getModuleReference<MKPRMModule>())->kpiSend();
+}
+
+bool MApplication::compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
+									const ProcessFrameInf& pfi, int arrID)
+{
+	bool retFlag = true;
+
+	int mkoLen = mkoData_full.count(), vchLen = vchData.count();
+
+	if ((mkoLen == 0) || (vchLen == 0))
+	{
+		toProtocol("Один или оба массива пустые, поэлементное сравнение не выполняется!");
+		return false;
+	}
+
+	if (mkoLen != vchLen)
+	{
+		retFlag = false;
+		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, МКО = %2 слов")\
+					.arg(ufkLen).arg(mkoLen));
+	}
+
+	QMap<int, QVariant> ufk_map;//Перегоняем данные УФК для сравнения с ВЧ
+	int i = -1;
+	foreach(const QVariant& val, mkoData_full)
+		ufk_map.insert(++i, val);
+
+	MArray::ERR_TYPE err_t;
+	QString compare_res = pfi.compareData(vchData, ufk_map, arrID - 1, err_t);
+
+	if(!compare_res.isEmpty())
+		toProtocol(compare_res);
+
+	return (retFlag &= compare_res.isEmpty());
+}
+
+bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData)
+{
+	bool retFlag = true;
+	int ufkLen = ufkData.length(), mkoLen = mkoData.length();
+	
+	if ((ufkLen == 0) || (mkoLen == 0))
+	{
+		toProtocol("Один или оба массива пустые, поэлементное сравнение не выполняется!");
+		return false;
+	}
+
+	if (ufkLen != mkoLen)
+	{
+		retFlag = false;
+		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, МКО = %2 слов")\
+					.arg(ufkLen).arg(mkoLen));
+	}
+
+	int maxLen = max(ufkLen, mkoLen);
+	for (int i = 0; i < maxLen; ++i)
+	{
+		if (i > ufkLen - 1)
+		{
+			toProtocol(QString("Элемент %1 выходит за пределы массива УФК").arg(i+1));
+			continue;
+		}
+
+		if (i > mkoLen - 1)
+		{
+			toProtocol(QString("Элемент %1 выходит за пределы массива МКО").arg(i+1));
+			continue;
+		}
+
+		QVariant ufkVal = ufkData.at(i);
+		QVariant mkoVal = mkoData.at(i);
+		if (!ufkVal.isValid())
+		{
+			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива УФК").arg(i+1));
+			continue;
+		}
+
+		if (!mkoVal.isValid()) // это, по идее, не должно срабатывать. Т.к. если мы получили массив, то он полный
+		{
+			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива МКО").arg(i+1));
+			continue;
+		}
+
+		int ufkIntVal = ufkVal.toInt(), mkoIntVal = mkoVal.toInt();
+		if (ufkIntVal != mkoIntVal) 
+		{
+			// у юзера нумерация элементов с 1
+			toProtocol(QString("Элемент %1 различается в массивах: УФК = 0x%2, МКО = 0x%3")\
+				.arg(i+1).arg(ufkIntVal, 4, 16, QChar('0')).arg(mkoIntVal, 4, 16, QChar('0')));
+
+			retFlag = false;
+		}
+	}
+	return retFlag;
 }

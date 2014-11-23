@@ -54,7 +54,6 @@ enum ERROR_CODES
 #include "MBKUPIModule.h"
 #include "MKPRMModule.h"
 #include "MKIModule.h"
-#include "MBKOIModule.h"
 
 #include "BU_ArrayIDs.h"
 
@@ -114,16 +113,9 @@ public:
 	 *	Формат списка: QVariantList<QVariantList<QString(имя модуля),QVariant(QStringList(Список подключенных устройств))>>
 	 */
 	QVariantList QueryTestList();
-
-	/**
-	 *	\brief Получение текущего буфера МКО
-	 *
-	 */
-	///Получение режима приема МКПА
-	QString QueryReceiveMode();
-
 	QString get_bv();
 	QString get_utc();
+
 	int get_receive_frames_count();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
@@ -263,6 +255,7 @@ public slots:
 
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
+	int CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
 
@@ -308,6 +301,7 @@ public slots:
 	int STOP_PRIEM_MKPRM();
 	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
+	int TEK_REZHIM_PRIEMA_INF(QString& REZHIM);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
@@ -317,22 +311,6 @@ public slots:
 	int UST_REZH_KADR_MKI(QString REZHIM);
 	int SNYAT_REZH_KADR_MKI();
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
-
-	/////////////////операторы имитации информации/////////////////
-	int USTANOVIT_IMIT_SP(QVariantList ETALON1);
-	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1);
-	int VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA); 
-	int OTKLYUCHIT_IMIT_SP(); 
-	int USTANOVIT_SCHBK(int SCHBK); 
-	int USTANOVIT_SCHBI(QVariantList SCHBI1); 
-	int VKLYUCHIT_IMIT_SCHBK(); 
-	int OTKLYUCHIT_IMIT_SCHBK(); 
-	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1); 
-	int VKLYUCHIT_IMIT_KVIT(); 
-	int OTKLYUCHIT_IMIT_KVIT(); 
-	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
-	int VKLYUCHIT_IMIT_INF_CBK(); 
-	int OTKLYUCHIT_IMIT_INF_CBK(); 
 private:
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
@@ -396,6 +374,9 @@ signals:
 
 	void keepAlive();
 private:
+	bool compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData);
+	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
+									const ProcessFrameInf& pfi, int arrID);
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/
 	///переменная для хранения общего результата тестирования

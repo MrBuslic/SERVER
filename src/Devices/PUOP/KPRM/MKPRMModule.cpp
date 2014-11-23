@@ -580,10 +580,9 @@ void MKPRMReceiver::run()
 			frame_file.close();
 		}
 		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
-		res_str += pfi.fetchCBKInf(receive_inf);
 		
 		FrameInf fi;
-		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
+		res_str += pfi.fetchInf(receive_inf, fi, imit_inf);
 		if((frame_num == frame_for_sync_num) || (frame_num == (frame_for_sync_num +1)))
 		{
 			last_fi_sync = fi;
@@ -741,10 +740,8 @@ void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 {
 	pfi.clearData();
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
-	res_str += pfi.fetchCBKInf(ba);
-
 	FrameInf fi;
-	res_str += pfi.fetchAnotherData(ba, fi, imit_inf);
+	res_str += pfi.fetchInf(ba, fi, imit_inf);
 
 	frame_num = 1;
 }
@@ -789,4 +786,9 @@ bool MKPRMReceiver::setFramesPath(const QString& new_path)
 	}
 
 	return true;
+}
+
+FrameTcpReceiver& MKIModuleDevice::getFrameReceiver()
+{
+	return ftr;
 }

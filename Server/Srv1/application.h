@@ -762,6 +762,23 @@ public slots:
 	int ZAZHAT_CBK_VM(QVariantList VM1);
 	int VYDAT_KU_S(QString IMYA, QString VYX);
 
+	/////////////////операторы имитации информации/////////////////
+	int USTANOVIT_IMIT_SP(QVariantList ETALON1);
+	int PARAMETRY_IMIT_SP(int VX, QVariantList VYX1);
+	int VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA); 
+	int OTKLYUCHIT_IMIT_SP(); 
+	int USTANOVIT_SCHBK(int SCHBK); 
+	int USTANOVIT_SCHBI(QVariantList SCHBI1); 
+	int VKLYUCHIT_IMIT_SCHBK(); 
+	int OTKLYUCHIT_IMIT_SCHBK(); 
+	int USTANOVIT_IMIT_KVIT(QVariantList IMYA1); 
+	int VKLYUCHIT_IMIT_KVIT(); 
+	int OTKLYUCHIT_IMIT_KVIT(); 
+	int USTANOVIT_IMIT_INF_CBK(QVariantList IMYA); 
+	int VKLYUCHIT_IMIT_INF_CBK(); 
+	int OTKLYUCHIT_IMIT_INF_CBK(); 
+	int VKLYUCHIT_IMIT_KADR_TAKTY(double CHASTOTA, int PERIODY, int DLINA, int FRONT);
+
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
 	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
@@ -917,6 +934,7 @@ private:
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
 	#include "Operatory_upravleniya_nepreryvnym_kontrolem_impl.hpp"
 	#include "Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.hpp"
+	#include "Operatory_imitacii_informacii_impl.hpp"
 	#include "Operatory_scheta_vremeni_impl.hpp"
 	#include "Operatory_kontrolya_vnekadrovoj_informacii_impl.hpp"
 	#include "Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.hpp"
@@ -995,7 +1013,7 @@ signals:
 	 */
 	void emitAskReconnect(QString service_name, int& return_code);
 
-	void emitRemoteCall(QString name, QVariantList args, int& res);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 	void keepAlive();
 	void NPKError(int code, QString msg);

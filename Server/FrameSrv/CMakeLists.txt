@@ -21,7 +21,7 @@ SET(SOURCES common.cpp )
 SET(HEADERS common.h)
 
 ADD_KPA_COMPONENTS(PUOP Operators Interfaces frameSrvImpl KPRM Generated_tables CRC
-MBASE frame Settings bu_arrays ResMgr Tools MBKUPI MBKOI)
+MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
@@ -59,6 +59,7 @@ fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
+fullyremove_impl(Interfaces Operatory_imitacii_informacii_impl.cpp)
 fullyremove_impl(KPRM KPRMModule.cpp)
 fullyremove_impl(frame FRAMEModule.cpp)
 fullyremove_impl(Generated_tables kiak_table.cpp)

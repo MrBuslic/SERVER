@@ -24,23 +24,20 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	QVariantList word_list;
 
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
+	
 			
 	int int_bv = decode_bv(BV);
-	if(cbk_data.isEmpty())
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
+	FrameInf::M_ARR_DATA bv_cbk_data = pfi.getSortCBKData(int_bv);
 
-	if(!cbk_data.contains(int_bv))
+	if(!bv_cbk_data.isEmpty())
 		throw std::logic_error("Отсутствуют данные для заданного БВ");
 
-	auto bv_cbk_data = cbk_data[int_bv];
-
-	if(!bv_cbk_data->contains(ProcessFrameInf::M23))
+	if(!bv_cbk_data.contains(ProcessFrameInf::M23))
 		throw std::logic_error("Отсутствует информация МЧИ кадре");
 
-	QMap<WORD, WORD>* mchi_inf = bv_cbk_data->value(ProcessFrameInf::M23);
+	QMap<WORD, WORD> mchi_inf = bv_cbk_data.value(ProcessFrameInf::M23);
 		
-	std::copy(mchi_inf->begin(), mchi_inf->end(), std::back_inserter(word_list));
+	std::copy(mchi_inf.begin(), mchi_inf.end(), std::back_inserter(word_list));
 
 	foreach(QVariant nom_znach, NOM_PAR1_ZNACH1)
 	{
@@ -151,29 +148,21 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	}
 	
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
-	if(cbk_data.isEmpty())
-	{
-		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
-	}
-	auto keys = cbk_data.keys();
-	if(!cbk_data.contains(int_bv))
+	FrameInf::M_ARR_DATA bv_cbk_data = pfi.getSortCBKData(int_bv);
+	if(!bv_cbk_data.isEmpty())
 	{
 		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error("Отсутствуют данные для заданного БВ");
 	}
-	auto bv_cbk_data = cbk_data.value(int_bv);
 	
 	int m_ind = rx.cap(1).toInt() - 1;
-
 	QString compare_res = "";
-	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
+	if(bv_cbk_data.contains(m_ind))
 	{
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind, err_t);
+		compare_res = pfi.compareData(bv_cbk_data.value(m_ind), et_map, m_ind, err_t);
 		TIP_OSHIBKI = static_cast<int>(err_t);
 	}
 	else
@@ -181,6 +170,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1).toStdString());
 	}
+
 	if(!compare_res.isEmpty())
 	{
 		toProtocol(compare_res);
@@ -207,20 +197,14 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
 	
 	int int_bv = decode_bv(BV);
-
-	if(cbk_data.isEmpty())
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
-
-	if(!cbk_data.contains(int_bv))
+	FrameInf::M_ARR_DATA bv_cbk_data = pfi.getSortCBKData(int_bv);
+	if(!bv_cbk_data.isEmpty())
 		throw std::logic_error("Отсутствуют данные для заданного БВ");
 
-	auto bv_cbk_data = cbk_data.value(int_bv);
 
 	int arrID = rx.cap(1).toInt() - 1;
-
 	QVariantList arrData;
 	mon->getMArray_MBK04_Full(arrData, arrID + 1, int_bv);
 
@@ -237,10 +221,10 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
 	QString compare_res = "";
-	if(bv_cbk_data && bv_cbk_data->contains(arrID))
+	if(bv_cbk_data.contains(arrID))
 	{
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID, err_t);
+		compare_res = pfi.compareData(bv_cbk_data.value(arrID), ufk_map, arrID, err_t);
 	}
 	else 
 		throw std::logic_error(QString("Отсутствуют данные массива №%1"
@@ -274,7 +258,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &et_map, arrID, err_t);
+		compare_res = pfi.compareData(bv_cbk_data.value(arrID), et_map, arrID, err_t);
 
 		if(!compare_res.isEmpty())
 		{
@@ -283,7 +267,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		}
 		MArray::ERR_TYPE err_t_ufk;
 		toProtocol("Сравнение массива УФК c массивом эталонов");
-		compare_res = pfi.compareData(&ufk_map, &et_map, arrID, err_t_ufk);
+		compare_res = pfi.compareData(ufk_map, et_map, arrID, err_t_ufk);
 
 		if(!compare_res.isEmpty())
 		{
@@ -449,62 +433,15 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 
 	bool retFlag = true;
 
-	int ufkLen = ufkData.length(), mkoLen = mkoData.length();
-	if (ufkLen != mkoLen)
-	{
-		retFlag = false;
-		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, МКО = %2 слов")\
-			.arg(ufkLen).arg(mkoLen));
-	}
-
 	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "МКО");
 	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, ufkData, "УФК");
-
-	if ((ufkLen == 0) || (mkoLen == 0))
-	{
-		toProtocol("Один или оба массива пустые, поэлементное сравнение не выполняется!");
-		return LOGIC_ERROR;
-	}
-
-	int maxLen = max(ufkLen, mkoLen);
-	for (int i = 0; i < maxLen; ++i)
-	{
-		if (i > ufkLen - 1)
-		{
-			toProtocol(QString("Элемент %1 выходит за пределы массива УФК").arg(i+1));
-			continue;
-		}
-
-		if (i > mkoLen - 1)
-		{
-			toProtocol(QString("Элемент %1 выходит за пределы массива МКО").arg(i+1));
-			continue;
-		}
-
-		QVariant ufkVal = ufkData.at(i);
-		QVariant mkoVal = mkoData.at(i);
-		if (!ufkVal.isValid())
-		{
-			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива УФК").arg(i+1));
-			continue;
-		}
-
-		if (!mkoVal.isValid()) // это, по идее, не должно срабатывать. Т.к. если мы получили массив, то он полный
-		{
-			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива МКО").arg(i+1));
-			continue;
-		}
-
-		int ufkIntVal = ufkVal.toInt(), mkoIntVal = mkoVal.toInt();
-		if (ufkIntVal != mkoIntVal) 
-		{
-			// у юзера нумерация элементов с 1
-			toProtocol(QString("Элемент %1 различается в массивах: УФК = 0x%2, МКО = 0x%3")\
-				.arg(i+1).arg(ufkIntVal, 4, 16, QChar('0')).arg(mkoIntVal, 4, 16, QChar('0')));
-
-			retFlag = false;
-		}
-	}
+	
+	QStringList compare_list;
+	
+	retFlag &= compare_MKO_UFK(mkoData, ufkData, compare_list);
+	
+	foreach(QString msg, compare_list)
+		toProtocol(msg);
 
 	return retFlag ? SUCCESS : LOGIC_ERROR;
 }

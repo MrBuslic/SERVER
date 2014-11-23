@@ -335,6 +335,7 @@ public:
 	{
 		return mkprm_receiver.setFramesPath(new_path);
 	}
+	FrameTcpReceiver& MKIModuleDevice::getFrameReceiver()
 private:
 	inf_receive_type cur_type;
 	QMutex mutex;
