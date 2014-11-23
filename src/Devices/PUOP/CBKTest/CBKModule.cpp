@@ -207,7 +207,11 @@ int CBKModuleDevice::CheckImageType(QString romname)
 {
 	int Sectors[8];
 	int retval = 0;
-
+	if (rom == NULL)	//rom инициализируется в зависимостях. Если нул, значит зависимости нет.
+	{
+		retval = romNotInit;
+		return retval;
+	}
 	try
 	{
 		DummyRomInterface dummyIf;

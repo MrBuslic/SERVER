@@ -313,3 +313,9 @@ bool MonAppl::getCyclogramStepsState(const QVariantList& steps)
 {
 	return mko_monitor.getCyclogramStepsState(steps);
 }
+
+void MonAppl::reset_monitor()
+{
+	mko_monitor.reset_monitor();
+}
+

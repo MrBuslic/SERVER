@@ -50,7 +50,7 @@ public:
 	}
 	bool is_empty()
 	{
-		return imit_data.isEmpty();
+		return imit_data_bv.isEmpty();
 	}
 public slots:
 	void BV_Slot(int bv, QDateTime UTC);

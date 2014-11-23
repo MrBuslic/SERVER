@@ -130,7 +130,7 @@ public:
 	QSet<int> awaited_msgs;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
-
+	void reset_monitor();
 private:
 	Counter counter;
 	QTimer log_timer;
