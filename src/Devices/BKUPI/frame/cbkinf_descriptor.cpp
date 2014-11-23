@@ -183,8 +183,8 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 					if(!cbk_frame_inf.isEmpty())
 						cbk_inf_arr.push_back(cbk_frame_inf);
 
-					if(pi8 && is_null)
-						throw QString("Ошибка : нулевая информация ЦБК в более чем одной строке(допустимо только в ПИ15)");
+					/*if(pi8 && is_null)
+						throw QString("Ошибка : нулевая информация ЦБК в более чем одной строке(допустимо только в ПИ15)");*/
 
 					is_null = true;
 					cbk_frame_inf.clear();
@@ -222,8 +222,8 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, QVector<QByteAr
 						if(!cbk_frame_inf.isEmpty())
 							cbk_inf_arr.push_back(cbk_frame_inf);
 							
-						if(is_null)
-							throw QString("Нулевая информация ЦБК в более чем одной строке");
+						/*if(is_null)
+							throw QString("Нулевая информация ЦБК в более чем одной строке");*/
 							
 						is_null = true;
 						cbk_frame_inf.clear();
@@ -478,4 +478,40 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf)
 		cbk_inf_arr.clear();
 	}
 	return ret_str;
+}
+
+const QMap<WORD, WORD>& ProcessFrameInf::getMArrayForBV(int tbv, int m_num) const
+{
+
+	QMap<WORD, WORD> ret_map;
+
+	auto cbk_inf = sort_cbk_array_data;
+	
+	while(cbk_inf.contains(tbv))
+	{
+		M_ARR_DATA* bv_inf = cbk_inf[tbv];
+
+		if(!bv_inf->contains(m_num))
+			return ret_map;
+
+		QMap<WORD, WORD>* m_map = bv_inf->value(m_num);
+
+		if(ret_map.isEmpty())
+			ret_map = *m_map;
+		else
+		{
+			for(auto itr(m_map->begin()), end(m_map->end()); itr != end; ++itr)
+			{
+				if(ret_map.contains(itr.key()))
+					return ret_map;
+				
+				for(int i = 0; i < 32; ++i, ++itr)
+					ret_map.insert(itr.key(), itr.value());
+			}
+		}
+		
+		tbv +=4;
+	}
+	
+	return ret_map;
 }

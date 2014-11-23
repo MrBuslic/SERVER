@@ -113,6 +113,7 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
+	const QMap<WORD, WORD>& getMArrayForBV(int tbv, int m_num) const;
 private:
 	bool not_full;
 	int prev_bv;

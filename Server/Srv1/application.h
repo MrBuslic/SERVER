@@ -1009,6 +1009,7 @@ public slots:
 	int UST_REZH_KADR_MKI(QString REZHIM);
 	int SNYAT_REZH_KADR_MKI();
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
+	int SOBYTIYA_KB_VCH(QString BV, QString VID);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
