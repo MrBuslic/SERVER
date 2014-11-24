@@ -212,6 +212,7 @@ int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR, int chan)
 
 	return SUCCESS;
 }
+
 int MApplication::PEREZAGRUZIT_MONITOR_impl()
 {
 	SSignalClass::Instance().get_Monitor()->reset_monitor();

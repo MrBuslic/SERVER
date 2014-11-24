@@ -227,6 +227,19 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 	return ((xs_state == XS_NotSeen) || (xs_state == XS_None)) ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::POLUCHIT_SD_NPK_MKO_impl(int ID, QVariant& DANNYE)
+{
+	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	commonLib::MonAppl* mon = omni.get_Monitor();
+
+	bool res;
+
+	DANNYE.clear();
+
+	mon->getMkoXChgMatchedMessages(ID, res, DANNYE);
+	return res ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
 	int res = SUCCESS;
