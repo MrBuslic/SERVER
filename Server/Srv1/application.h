@@ -586,6 +586,7 @@ public slots:
 	int NOMER_KU(QVariantList IMYA1, QVariantList& NOMER);
 	int IMYA_KU(QVariantList NOMER1, QVariantList& IMYA);
 	int ZADAT_NAPRYAZHENIE(int voltage, int chan);
+	int PEREZAGRUZIT_MONITOR();
 
 	int PODKL_KPA_ASN();
 	int VYPOLNIT_KPA_ASN(QString);
@@ -786,6 +787,7 @@ public slots:
 	int SNYAT_NPK_MKO(int ID);
 	int DA_NPK_MKO(int ID);
 	int NET_NPK_MKO(int ID);
+	int POLUCHIT_SD_NPK_MKO(int ID, QVariant& DANNYE);
 
 /////////////////сервисные и технологические команды/////////////////
 

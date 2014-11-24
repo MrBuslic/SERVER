@@ -66,7 +66,10 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 		| SEQCFG_128K, cur_core); //Что если воткнуть SEQCFG_ALLAVAIL?
 
 	if (errval < 0)
-		throw OMNI_MON_Error((boost::format("Ошибка настройки последовательных записей %i на ядре %i (%s).") % errval % cur_core % BTICard_ErrDescStr(errval,hCard)).str().c_str(), errval);
+		throw OMNI_MON_Error(
+			(boost::format("Ошибка настройки последовательных записей %i на ядре %i (%s).")\
+			% errval % cur_core % BTICard_ErrDescStr(errval,hCard)).str().c_str(), 
+			OMNI_MON_Error::Mon_OtherHardFailure);
 
 /**
 *
@@ -78,7 +81,10 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 	errval = BTICard_IRIGConfig(IRIGCFG_DEFAULT, cur_core);
 
 	if (errval < 0)
-		throw OMNI_MON_Error((boost::format("Ошибка настройки таймера для режима монитора %i на ядре %i (%s).") % errval % cur_core % BTICard_ErrDescStr(errval,cur_core)).str().c_str(), errval);
+		throw OMNI_MON_Error(
+		(boost::format("Ошибка настройки таймера для режима монитора %i на ядре %i (%s).")\
+		% errval % cur_core % BTICard_ErrDescStr(errval,cur_core)).str().c_str(), 
+		OMNI_MON_Error::Mon_OtherHardFailure);
 
 	timetagIsBCD = (TIMETAG_FORMAT_BCD == BTICard_TimerStatus(cur_core));
 	//T << QString("timetagIsBCD %1").arg(timetagIsBCD ? "true" : "false").toStdString() << std::endl;
@@ -104,7 +110,10 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 
 	errval = BTICard_IRIGWr(&irigtime, cur_core);
 	if (errval < 0)
-		throw OMNI_MON_Error((boost::format("Ошибка синхронизации таймера %i на ядре %i (%s)") % errval % cur_core % BTICard_ErrDescStr(errval, cur_core)).str().c_str(), errval);
+		throw OMNI_MON_Error(
+		(boost::format("Ошибка синхронизации таймера %i на ядре %i (%s)")\
+		% errval % cur_core % BTICard_ErrDescStr(errval, cur_core)).str().c_str(), 
+		OMNI_MON_Error::Mon_OtherHardFailure);
 }
 
 ULONG SEQ_Handler::read_avaliable_data()
@@ -119,11 +128,6 @@ ULONG SEQ_Handler::read_avaliable_data()
 	ULONG blkcnt;
 	return BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)
 #endif
-}
-
-void SEQ_Handler::seqqueue_watchdog()
-{
-
 }
 
 void SEQ_Handler::read_seq()
@@ -144,19 +148,26 @@ void SEQ_Handler::read_seq()
 		//seq_counter.start("мс");
 		check_queue = false;
 		int errval = BTICard_SeqFindInit(seqbuf, seqcount, &sfinfo);
-		if (errval < 0)
-			throw OMNI_MON_Error("Ошибка инициализации BTICard_SeqFindInit!", errval);
 
+		if (errval < 0)
+			throw OMNI_MON_Error(
+				(boost::format("Ошибка инициализации BTICard_SeqFindInit! (%s).")\
+				% BTICard_ErrDescStr(errval, cur_core)).str().c_str(), 
+				OMNI_MON_Error::Mon_OtherHardFailure);
 		//T << QString("seqcount %1").arg(`).toStdString() << std::endl;
 
 		//int i = 0;
-		while(!BTICard_SeqFindNext1553(&pRec1553,&sfinfo))
+		while(BTICard_SeqFindNext1553(&pRec1553,&sfinfo) == 0)
 		{
 			/* Get extended data for this record. */
 
 			errval = BTICard_SeqFindMore1553(&pRecMore,pRec1553);
+
 			if (errval < 0)
-				throw OMNI_MON_Error("Ошибка BTICard_SeqFindMore1553!", errval);
+				throw OMNI_MON_Error(
+					(boost::format("Ошибка BTICard_SeqFindMore1553! (%s).")\
+					% BTICard_ErrDescStr(errval, cur_core)).str().c_str(), 
+					OMNI_MON_Error::Mon_OtherHardFailure);
 
 			if (!timetagIsBCD)
 			{
@@ -187,15 +198,15 @@ void SEQ_Handler::read_seq()
 			break;
 		case STAT_FULL: // надо перезапустить 
 			throw OMNI_MON_Error("У монитора переполнился буфер сообщений!", 
-				OMNI_Monitor::Mon_BufferFull);
+				OMNI_MON_Error::Mon_BufferFull);
 			break;
 		case STAT_OFF: // не должно быть такого
 			throw OMNI_MON_Error("У монитора выключен буфер сообщений!",
-				OMNI_Monitor::Mon_BufferHalted);
+				OMNI_MON_Error::Mon_BufferHalted);
 			break;
 		default:
 			throw OMNI_MON_Error("Недопустимое состояние буфера монитора!",
-				OMNI_Monitor::Mon_BufferHalted);
+				OMNI_MON_Error::Mon_BufferHalted);
 		}
 	}
 }
@@ -235,7 +246,7 @@ void OMNI_Monitor::StartChannel(CHANNELS chan)
 
 	if (errval < 0)
 		throw OMNI_MON_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме монитора (код ошибки %i)") 
-		% chan % cur_core % errval).str().c_str(), errval);
+		% chan % cur_core % errval).str().c_str(), OMNI_MON_Error::Mon_OtherHardFailure);
 }
 
 
@@ -258,7 +269,8 @@ std::string SEQ_Handler::timeStamp()
 #include "Counters.hpp"
 
 OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
-	: chan(-1), swd(NO_SWD), swd2(NO_SWD), cwd(INVALID_CWD), cwd2(INVALID_CWD), 
+	: chan(-1), swd(OMNIBUS_INTERFACE::NO_SWD), swd2(OMNIBUS_INTERFACE::NO_SWD), 
+	cwd(INVALID_CWD), cwd2(INVALID_CWD), 
 	receive(false), isF4(false), reserveBus(false),
 	F4code(-1), addr(-1), saddr(-1),
 	noReply(0), abMsgError(0), abServiceRequest(0), abBroadcast(0), abBusy(0),
@@ -299,6 +311,9 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 		//static_cast<uint64_t>(microsec);
 
 	this->chan			= (pRec1553->activity & MSGACT1553_CHMASK) >> MSGACT1553_CHSHIFT;
+	if (this->chan >= CH_COL)
+		throw OMNI_MON_Error("Получено сообщение с некорректным номером МКО!", 
+			OMNI_MON_Error::Mon_OtherHardFailure);
 
 	this->haveError		= (pRec1553->error & MSGERR1553_ANYERR)		? 1 : 0;
 
@@ -389,7 +404,7 @@ void OMNI_msg::BuildDescription()
 		msgDescr << formatMsgPart("КС2", this->cwd2);
 	}
 
-	if (this->swd != NO_SWD)
+	if (this->swd != OMNIBUS_INTERFACE::NO_SWD)
 	{
 		msgDescr << formatMsgPart("ОС", this->swd);
 		msgDescr << " (" << ((this->swd & SWD1553_TAMASK) >> 11) << " адр.";
@@ -411,7 +426,7 @@ void OMNI_msg::BuildDescription()
 		msgDescr << ")";
 	}
 
-	if (this->swd2 != NO_SWD)
+	if (this->swd2 != OMNIBUS_INTERFACE::NO_SWD)
 	{
 		msgDescr << formatMsgPart("ОС2", this->swd2);
 	}

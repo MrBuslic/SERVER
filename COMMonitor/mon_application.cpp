@@ -167,6 +167,14 @@ void MonAppl::getXChgState( int id, int& state )
 	state = mko_monitor.getXChgState(id);
 }
 
+void MonAppl::getMkoXChgMatchedMessages(int xchgId, bool& success, QVariant& result)
+{
+	QVariantList tmp;
+
+	success = mko_monitor.getMkoXChgMessages(xchgId, tmp);
+	result = QVariant(tmp);
+}
+
 void MonAppl::setupOKsWatcher(bool activeFlag)
 {
 	try
@@ -313,3 +321,9 @@ bool MonAppl::getCyclogramStepsState(const QVariantList& steps)
 {
 	return mko_monitor.getCyclogramStepsState(steps);
 }
+
+void MonAppl::reset_monitor()
+{
+	mko_monitor.reset_monitor();
+}
+

@@ -80,6 +80,8 @@ public slots:
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId);
 
+	void getMkoXChgMatchedMessages(int xchgId, bool& success, QVariant& result);
+
 	void terminateMkoXChgWatch(int xchgId, bool& success, int& outState);
 
 	void getXChgState(int id, int& state);
@@ -106,6 +108,7 @@ public slots:
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
 	bool getCyclogramStepsState(const QVariantList& steps);
+	void reset_monitor();
 };
 
 #endif

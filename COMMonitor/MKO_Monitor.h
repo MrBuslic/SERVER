@@ -97,8 +97,9 @@ public:
 	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int _swd);
-	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
+	bool terminateMkoXChgWatch(int xchgId, XChgMon::XChgState* outState);
 	XChgMon::XChgState getXChgState(int id);
+	bool getMkoXChgMessages(int xchgId, QVariantList& outMsgs);
 
 	/// Управление проверкой циклограммы
 	void resetOnboardTimeTracker();
@@ -130,7 +131,7 @@ public:
 	QSet<int> awaited_msgs;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
-
+	void reset_monitor();
 private:
 	Counter counter;
 	QTimer log_timer;

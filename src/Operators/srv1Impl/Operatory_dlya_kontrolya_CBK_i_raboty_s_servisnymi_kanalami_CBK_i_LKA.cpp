@@ -129,6 +129,11 @@ int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpM
 	CBK.switchDevice("ТПО ВК");
 	auto CBKdev = (*CBK);
 	int imgtype = CBKdev->CheckImageType(GetAbsPath(IMYA));
+	if (imgtype & romNotInit)
+	{
+		toProtocol("Не найдена зависимость RS-422 - ЦБК");
+		return ARGUMENT_ERROR;
+	}
 	if (imgtype & romInvalid)
 	{
 		toProtocol("Неверный образ ROM");

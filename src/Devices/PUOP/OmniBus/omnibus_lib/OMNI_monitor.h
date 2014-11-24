@@ -22,7 +22,6 @@ class OMNIBUS_INTERFACE;
 //#define SEQREAD_COMM // чтение из драйвера через BTICard_SeqCommRd
 // если ничего не указано - используется BTICard_SeqBlkRd
 
-
 /**
 *	\struct OMNI_msg
 *	\brief Структура сообщений МКО
@@ -30,7 +29,6 @@ class OMNIBUS_INTERFACE;
 class OMNI_msg
 {
 public:
-	static const int NO_SWD = 0xFF;
 	static const int INVALID_CWD = 0xFFFF;
 	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 
@@ -116,15 +114,25 @@ private:
 class OMNI_MON_Error : public std::exception
 {
 public:
+	enum MonFailureReason
+	{
+		Mon_Other = 0,
+		Mon_BufferFull,
+		Mon_BufferHalted,
+		Mon_OtherHardFailure,
+		MON_MAX
+	};
 	/**
 	*	\brief Конструктор класса OMNI_MON_Error
 	*	\param msg - текст сообщения
 	*	\param err_code - код ошибки
 	*/
-	OMNI_MON_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	OMNI_MON_Error(const char* msg, MonFailureReason _reason) 
+		: std::exception(msg), reason(_reason)
+	{ }
 public:
 	///Код ошибки
-	int code;
+	MonFailureReason reason;
 };
 
 /**
@@ -170,7 +178,6 @@ public:
 	*	\return Число прочитанных слов данных
 	*/
 	ULONG read_avaliable_data();
-	void seqqueue_watchdog();
 private:
 	///Список сообщений монитора
 	//MSGMAP               msg_map;
@@ -188,7 +195,6 @@ private:
 	USHORT seqbuf[BUF_SIZE];
 
 	boost::format timeformat;
-
 };
 
 /**
@@ -206,14 +212,6 @@ class OMNI_Monitor : public boost::noncopyable
 	OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface);
 
 public:	
-	enum MonFailureReason
-	{
-		Mon_Other = 0,
-		Mon_BufferFull,
-		Mon_BufferHalted,
-		MON_MAX
-	};
-
 	~OMNI_Monitor();
 
 	/**

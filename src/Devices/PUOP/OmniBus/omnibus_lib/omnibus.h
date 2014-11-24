@@ -99,6 +99,7 @@ private:
 	};
 
 public:
+	static const int NO_SWD = 0xFF;
 	/**
 	 * \brief Функция формирования командного слова
 	 * \param adr - адрес целевого устройства МКО
