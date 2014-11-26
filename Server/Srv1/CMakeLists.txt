@@ -1,4 +1,4 @@
-project(Server1)
+﻿project(Server1)
 cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
@@ -20,9 +20,9 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
 SET(HEADERS common.h asn_server.h MBK07.h)
 
-ADD_KPA_COMPONENTS(PUOP Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
+ADD_KPA_COMPONENTS(PUOP Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
                    MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame  
-									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
+						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
 
 #Реализованы в клиенте
@@ -32,7 +32,7 @@ fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremen
 #Эти пока не реализованы
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
+#fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)

@@ -15,6 +15,10 @@
 #include <QAxFactory>
 #include <QTimer>
 #include <QTime>
+#pragma pack(push, 1)
+#include "MCAPUOP.h"
+#include "SHRFunc/MPSHMPR.h"
+#pragma pack(pop)
 #pragma warning (pop)
 
 #include "Counters.hpp"
@@ -158,6 +162,24 @@ public:
 		imit_inf_cbk = inf;
 	}
 #endif
+
+/*
+public:
+	bool  GetKvitSCHZK();	// Функция получения квитанции ДА/НЕТ СЧЗК
+	bool  GetKvitKPI();		// Функция получения квитанции на выдачу КПИ
+	bool  GetSCHBK(WORD * SCHBK);		// Функция получения СЧБК из кадра
+*/
+private:
+
+//-------------------------------------------------------------
+	
+	QString errorMCALIBStr;
+	HMODULE MCA_LIB;
+
+	bool isCVK;
+	#include "SHRFunc/MSHRFNC.h"
+//-------------------------------------------------------------
+	
 public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
@@ -947,6 +969,35 @@ public slots:
 	int UST_REZH_KADR_MKI(QString REZHIM);
 	int SNYAT_REZH_KADR_MKI();
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
+
+	int SOSTOYANIE_IBEP(QVariant& IMYA);
+	int INFORMACIYA_IBEP(QVariant& IMYA);
+	int PODKL_K_IBEP();
+	int OTKL_IBEP();
+	int USTANOVKA_NAPR_IBEP(double NAPR);
+	int PODKL_KOMMUT_BS();
+	int OTKL_KOMMUT_BS();
+	int PODKL_NEKOMMUT_BS();
+	int OTKL_NEKOMMUT_BS();
+	int PERIOD_TOKA_UTECHKI(int VREMYA);
+	int VKL_KONTROL_TOKA_UTECHKI();
+	int OTKL_KONTROL_TOKA_UTECHKI();
+	int PODKL_K_CVK();
+	int OTKL_CVK();
+	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_IZOLYACII(int R, QString PR);
+	int SNYAT_NPK_IZOLYACII();
+
+	int PODKLYUCHIT_MPSH(int KR, int MKO);
+	int OTKLYUCHIT_MPSH();
+	int PODKLYUCHIT_MPR(int KR, int MKO, int FK);
+	int OTKLYUCHIT_MPR();
+	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
+	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
+	int REZHIM_PRIEMA_MCA(int REZHIM);
+	int ZAVERSHENIE_SEANSA_MPSH();
+	int ZADANIE_RAB_KA(int KA, int SI);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -966,9 +1017,18 @@ private:
 	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
 	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
+	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
+	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
+/////////////////////////////////////////////////////////
+	// слот получения сообщения МКО
+//	void slotWaitMsg(int KS, int chan, QVariantList data);
+
+	// слот получения информации о подаче питания
+//	void slotIBEPIncl();
+/////////////////////////////////////////////////////////
 	void getFrameData();
 	void ExecuteASNCmd(int cmd, QString str);
 

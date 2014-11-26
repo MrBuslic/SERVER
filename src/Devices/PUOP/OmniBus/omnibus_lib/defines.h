@@ -11,7 +11,8 @@ const int max_subaddress_data_size = 64;
 
 enum CARD_NUM
 {
-	CARD_1
+	CARD_1,
+	CARD_2
 };
 enum CORE_NUM
 {

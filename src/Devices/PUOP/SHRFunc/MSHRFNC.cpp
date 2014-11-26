@@ -9,11 +9,13 @@ int MApplication::Init14H736(int KR, int MKO)
 {
 BYTE nStep = 0;
 bool IsRezerve = false;
+OMNI_Controller *cntr = shri.cntr;
 //==================
 if (MKO) IsRezerve =  true;
 
 // зануление старой информации
 memset(&shri, 0, sizeof(STRMPSHR));
+shri.cntr = cntr;
 //shri.PrMPSHin = 0;		// признак подключения МПШ
 //shri.PrMPRin  = 0;		// признак подключения МПР
 //shri.PrVxSync = 0;		// признак вхождения в синхронизацию
@@ -99,8 +101,8 @@ int MApplication::DeInit14H737()
 //БЛОКИРОВКА РАБОТЫ С КАНАЛОМ МКО
 
 // запись в линии выключения 14H736 и проверка подстверждения включения
-shri.module->InOutDevice(true, shri.NumKR_R, false);			// запись в линии 
-if (shri.module->CntrInOutDevice(true, shri.NumKR_R, false))	// чтение состояния линий
+shri.module->InOutDevice(false, shri.NumKR_R, false);			// запись в линии 
+if (shri.module->CntrInOutDevice(false, shri.NumKR_R, false))	// чтение состояния линий
 	{
 	// зачистка информации
 	shri.NumKR_R    = 0;
