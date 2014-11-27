@@ -156,31 +156,6 @@ private:
 	int ibep_rplus;
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
-
-//-------------------------------------------------------------
-	bool isCVK;
-//	#include "Vydachi_KPI.h"
-	int PODKLYUCHIT_MPSH_impl_CVK(int KR, int MKO);
-	int PODKLYUCHIT_MPSH_impl_PUOP(int KR, int MKO);
-	int OTKLYUCHIT_MPSH_impl_CVK();
-	int OTKLYUCHIT_MPSH_impl_PUOP();
-	int PODKLYUCHIT_MPR_impl_CVK(int KR, int MKO, int FK);
-	int PODKLYUCHIT_MPR_impl_PUOP(int KR, int MKO, int FK);
-	int OTKLYUCHIT_MPR_impl_CVK();
-	int OTKLYUCHIT_MPR_impl_PUOP();
-	int VOJTI_SINXR_impl_CVK (int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
-	int VOJTI_SINXR_impl_PUOP(int KA,int  KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);	
-	int VYDAT_KPI_MCA_impl_CVK (int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
-	int VYDAT_KPI_MCA_impl_PUOP(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
-	int REZHIM_PRIEMA_MCA_impl_CVK(int REZHIM);
-	int REZHIM_PRIEMA_MCA_impl_PUOP(int REZHIM);
-	int ZAVERSHENIE_SEANSA_MPSH_impl_CVK();
-	int ZAVERSHENIE_SEANSA_MPSH_impl_PUOP();
-	int ZADANIE_RAB_KA_impl_CVK (int KA, int SI);
-	int ZADANIE_RAB_KA_impl_PUOP(int KA, int SI);
-//-------------------------------------------------------------
-
-
 	IbepStateThread ibep_thread;
 	QString mca_dll_path;
 	QString settings_fname;
