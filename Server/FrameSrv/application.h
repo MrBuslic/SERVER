@@ -5,6 +5,7 @@
 #include <bitset>
 #include <map>
 #include <winsock2.h>
+//#define _WINSOCKAPI_ 
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_array.hpp>
 #include <boost/format/exceptions.hpp>
@@ -59,7 +60,7 @@ enum ERROR_CODES
 
 #include "Settings.h"
 
-#include <windows.h>
+//#include <windows.h>
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -104,6 +105,7 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
+		frame_log_file.close();
 		//CloseHandle(TPOErrorEvent);
 	}
 
@@ -162,6 +164,7 @@ public:
 		return *static_cast<T*>(itr->second);
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
+	static int maxFrames();
 private:
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
 	/**
@@ -188,6 +191,7 @@ private:
 	int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
 	int decode_bv(const QString& bv);
+	static QString logFilePath();
 public slots:
 	bool is_alive()
 	{
@@ -311,6 +315,7 @@ public slots:
 	int UST_REZH_KADR_MKI(QString REZHIM);
 	int SNYAT_REZH_KADR_MKI();
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
+	int SOBYTIYA_KB_VCH(QString BV, QString VID);
 private:
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
@@ -319,10 +324,10 @@ private:
 /////////////////////////////////////////////////////////
 public slots:
 	void kpiSended();
-	void fullKontrolInf(FrameInf fi);
-	void getFrameData();
+	void fullKontrolInf(FrameInf fi, bool sync_frame);
 	///Соединение с монитором
 	bool connect_to_monitor();
+	void infToFile(const QString& str);
 	/**
 	 *	\brief Получение временной метки
 	 *
@@ -374,6 +379,7 @@ signals:
 
 	void keepAlive();
 private:
+	void frameDataForSync(const FrameInf& fi);
 	bool compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData);
 	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
 									const ProcessFrameInf& pfi, int arrID);
@@ -396,6 +402,8 @@ private:
 	int latest_bv;
 	QDateTime latest_UTC;
 	boost::shared_ptr<commonLib::MonAppl> mon;
+	QFile frame_log_file;
+	static QString settings_fname;
 };
 
 // Вывод сообщения в лог + возврат кода

@@ -6,7 +6,7 @@
 
 #pragma warning (push, 0)
 #include <QVector>
-#include <qtimer.h>
+#include <qmutex.h>
 #pragma warning (pop)
 
 #ifdef TEST_ENV
@@ -54,17 +54,9 @@ class MKPRMReceiver : public QThread
 	Q_OBJECT
 public:
 	MKPRMReceiver(QObject* parent = 0);
-	const FrameInf& getLastFrameInfForSync()
-	{
-		return last_fi_sync;
-	}
 	int receiveFramesCount()
 	{
-		return pfi.getReceiveData().count();
-	}
-	const QList<FrameInf>& getReceiveData()
-	{
-		return pfi.getReceiveData();
+		return pfi.getFramesCount();
 	}
 	void setMode(const QString& mode, QList<int> params)
 	{
@@ -75,12 +67,8 @@ public:
 	{
 		mkprm_dev = dev;
 	}
-	void setMaxReceiveFrames(const int& N)
-	{
-		need_frames = N;
-	}
 	void kpiSend();
-	void receiveFrame(QByteArray& ba);
+	//void receiveFrame(QByteArray& ba);
 	void stopReceiveFrames();
 	bool setFramesPath(const QString& new_path);
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
@@ -88,8 +76,6 @@ public:
 	{
 		return pfi;
 	}
-public:
-	QWaitCondition condition;
 protected:
 	void run();
 private:
@@ -99,14 +85,15 @@ private:
 	QString frames_path;
 	ProcessFrameInf pfi;
 	int frame_num;
-	int need_frames;
 	int frame_for_sync_num;
 	QString cur_mode;
 	bool imit_inf;
-	FrameInf last_fi_sync;
 	bool working;
 signals:
 	void finishReceive(int frames_count);
+	void frameInfToFile(const QString& str);
+	void frameReceived(FrameInf fi, bool sync_frame);
+	void frameForSyncReceived(FrameInf fi);
 };
 
 /**
@@ -310,14 +297,14 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
-	void startReceiveFrames(const int& N);
+	void startReceiveFrames();
 	bool stopReceiveFrames();
 	QVariantList getFrameData();
 	void setCurReceiveType(inf_receive_type type)
 	{
 			cur_type = type;
 	}
-	const QList<FrameInf>& getReceiveFramesByTh();
+	void getReceiveFramesByTh(QList<FrameInf>& list);
 	bool readFrameData(QByteArray& data, long& str_read);
 	QString receiveFrame(QByteArray& ba);
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
@@ -335,7 +322,7 @@ public:
 	{
 		return mkprm_receiver.setFramesPath(new_path);
 	}
-	FrameTcpReceiver& MKIModuleDevice::getFrameReceiver()
+	MKPRMReceiver& getFrameReceiver();
 private:
 	inf_receive_type cur_type;
 	QMutex mutex;

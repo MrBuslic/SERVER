@@ -105,6 +105,15 @@ void UKP_Imitator::bku_timer_slot()
 						ClientMessage::msgDebugLogging);
 				}
 			
+				ARRAY_DATA::iterator sm_itr = tmp_data.find(STATE_SUBADR);
+				if (sm_itr->new_array)
+				{
+					SSignalClass::Instance().toLog("new sm arr pre",
+						ClientMessage::msgDebugLogging);
+					last_state = sm_itr->array_data;
+					SSignalClass::Instance().toLog("new sm arr post",
+						ClientMessage::msgDebugLogging);
+				}
 
 				ARRAY_DATA::iterator tmci_itr = tmp_data.find(TMCI_SUBADR);
 				if (tmci_itr->new_array)

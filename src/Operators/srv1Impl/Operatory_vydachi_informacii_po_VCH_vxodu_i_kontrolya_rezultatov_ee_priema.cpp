@@ -92,11 +92,8 @@ int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
 	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
 	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
-	if(frame_source == MKI)
-		(*getModuleReference<MKIModule>())->kpiSend();
-	else
-		(*getModuleReference<MKPRMModule>())->kpiSend();
 
+	emit kpiSend();
 	return SUCCESS;
 }
 
@@ -276,9 +273,14 @@ int MApplication::USTANOVIT_PK2_impl(int K)
 int MApplication::PEREDAT_PK1_impl()
 {
 	bool res = false;
-	getModuleReference<KPRDModule>().vch_sync("ПК1");
-	res = (SKPRDModule::Instance().getPUPS() == 1);
-	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	getModuleReference<KPRDModule>().vch_sync("ПК1", vch_mpsh);
+	if (vch_mpsh)
+	{
+		res = (SKPRDModule::Instance().getPUPS() == 1);
+		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	}
+	else
+		res = true;
 
 	return res?SUCCESS:LOGIC_ERROR;
 }
@@ -292,8 +294,13 @@ int MApplication::PEREDAT_PK2_impl()
 {
 	bool res = false;
 	getModuleReference<KPRDModule>().vch_sync("ПК2", vch_mpsh);
-	res = (SKPRDModule::Instance().getPUPS() == 2);
-	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	if (vch_mpsh)
+	{
+		res = (SKPRDModule::Instance().getPUPS() == 2);
+		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	}
+	else
+		res = true;
 
 	return res?SUCCESS:LOGIC_ERROR;
 }

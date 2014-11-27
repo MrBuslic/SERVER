@@ -153,6 +153,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
+		
+		connect(this, SIGNAL(dataFromFrame(QVariantList)), &sync_frames, SLOT(receiveNewInf(QVariantList)));
 	}
 	catch (std::exception& err)
 	{
@@ -164,6 +166,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 void MApplication::init_pp()
 {
+	ukp_map.insert("СМ", STATE_SUBADR);
 	ukp_map.insert("ИМ", INF_SUBADR);
 	ukp_map.insert("ТМ", TM_SUBADR);
 	ukp_map.insert("ТМЦИ", TMCI_SUBADR);
@@ -640,3 +643,4 @@ AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
 	}
 	return itr->get();
 }
+

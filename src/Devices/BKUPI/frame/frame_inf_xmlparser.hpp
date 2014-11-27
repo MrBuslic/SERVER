@@ -1,14 +1,19 @@
 #ifndef FRAME_INF_PARSER_HPP
 #define FRAME_INF_PARSER_HPP
 
-#include <QtCore>
-#include <Windows.h>
 #include <atlbase.h> // Includes CComVariant and CComBSTR.
-#include <msxml6.h>
 #include <bitset>
 #include <tuple>
 #include <ResManager.h>
+
+#pragma warning (push, 0)
 #include <QVariant>
+#include <QString>
+#include <QMap>
+#include <QXmlStreamReader>
+#include "qstringlist.h"
+#include <qdatetime.h>
+#pragma warning (pop)
 
 class BitsInf
 {
@@ -241,7 +246,7 @@ public:
 			if(err_msg_num == msg_num)
 				msg_str.clear();
 
-			if(!m_map->contains(key))
+			if(!m_map.contains(key))
 			{
 				ret_str += QString("\nОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
 				err_type = ABSENT_MSG;
@@ -264,7 +269,7 @@ public:
 					QVariantList real_words;
 					const int word_count = is_f ? 2 : 4;
 					for(int i = 0; i < word_count; ++i)
-						real_words << m_map->value(key + i);
+						real_words << m_map.value(key + i);
 					
 					quint64 real_val = is_f ? WordInf::convert_ints<float>(real_words).b32
 											: WordInf::convert_ints<double>(real_words).b64;
@@ -289,15 +294,15 @@ public:
 				{
 					WORD etalon = itr.value().toUInt();
 					int flags = word_inf.getFlags();
-					if((flags & WordInf::DOUBLE_WORD) && (m_map->contains(key+1)) && et_map->contains(key+1))
+					if((flags & WordInf::DOUBLE_WORD) && (m_map.contains(key+1)) && et_map.contains(key+1))
 					{
-						long d_word = (word << 16) | m_map->value(key+1);
+						long d_word = (word << 16) | m_map.value(key+1);
 						long prev_et_word = itr.value().toUInt();
 						long d_et = (long((++itr).value().toUInt()) << 16) | prev_et_word;
 						if((flags & WordInf::SHIFT_WORDS))
 						{
-							d_word = (m_map->value(key+1) << 16) | word;
-							d_et = (long(et_map->value(key+1).toUInt()) << 16) | etalon;
+							d_word = (m_map.value(key+1) << 16) | word;
+							d_et = (long(et_map.value(key+1).toUInt()) << 16) | etalon;
 						}
 						comp_str = word_inf.compare<long>(d_word, d_et);
 						if(!comp_str.isEmpty())
@@ -365,6 +370,10 @@ public:
 	QMap<int, QPair<int, int> > getIDMap()
 	{
 		return id_MArr_map;
+	}
+	QMap<int , int> getMsgsCountMap()
+	{
+		return m_msg_count;
 	}
 		/**
 	*	\brief Проверка XML - файла на синтаксические ошибки
@@ -645,6 +654,7 @@ private:
 
 				WORD id = strToId(ind_str, is_idp);
 				id_MArr_map.insert(id, QPair<int, int>(cur_arr_num, msg_num));
+				m_msg_count.insert(cur_arr_num, m_msg_count.value(cur_arr_num, 0) + 1);
 				QVector<WordInf> read_words;
 				readWords(m_array, read_words, msg_num);
 
@@ -652,6 +662,7 @@ private:
 				{
 					int msg_pos = 32 * (((fix_num != -1) ? fix_num : i) - 1);
 					id_MArr_map.insert(++id, QPair<int, int>(cur_arr_num, (fix_num != -1) ? fix_num : i));
+					m_msg_count.insert(cur_arr_num, ((fix_num != -1) ? fix_num : m_msg_count.value(cur_arr_num, 0) + 1) );
 					for(auto itr(read_words.begin()), end(read_words.end()); itr != end; ++itr)
 						m_array.addWordInf(msg_pos++, *itr);
 				}
@@ -689,6 +700,7 @@ private:
 	QString cur_frames_mode;
 	MCA_DESC_MAP desc_map;
 	QMap<int, QPair<int, int> > id_MArr_map;
+	QMap<int, int> m_msg_count;
 	WordInf last_word_inf;
 };
 

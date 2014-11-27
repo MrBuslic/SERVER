@@ -1,6 +1,4 @@
-﻿#include <winsock2.h>
-#include <windows.h>
-
+﻿
 #include "application.h"
 
 #include <QTextCodec>
@@ -41,11 +39,12 @@ QAXFACTORY_BEGIN("{B4A4D8E5-C485-48A1-8D79-024C044435A9}", "{0495F7F0-DDA6-4A1D-
 QAXFACTORY_END()
 
 Q_DECLARE_METATYPE(FrameInf);
-
+#include <QMessageBox>
 int main(int argc, char **argv)
 {
 	try
 	{
+		QMessageBox::critical(0, "ddd", "dddddd");
 		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));

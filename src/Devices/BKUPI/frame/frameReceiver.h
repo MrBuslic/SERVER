@@ -1,20 +1,15 @@
 #ifndef SHM_H
 #define SHM_H
-
+#pragma warning (push, 0)
 #include <QString>
-#include <windows.h>
-#include <stdio.h>
-#include <conio.h>
-#include <vector>
 #include <QMap>
-#include <qprocess.h>
-#include <qpair.h>
-#include <qsettings.h>
-#include <qvector.h>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <qfile.h>
+#include <QThread>
+#include <QCoreApplication>
+#pragma warning (pop)
 #include "cbkinf_descriptor.h"
+
 #include <boost/thread/future.hpp>
 
 class MyTimer
@@ -192,7 +187,6 @@ public:
 
 	bool startListen();
 	void stopListen();
-	const QList<FrameInf>& getReceiveData();
 	void setModeParams(QString mode, QList<int> mode_params)
 	{
 		cur_mode = mode;
@@ -215,38 +209,29 @@ public:
 	void setReceiveFramesFlag(bool receiveFlag)
 	{
 		need_receive_frames = receiveFlag;
+		frame_num = 0;
 		if(receiveFlag)
-		{
-			frame_num = 0;
 			pfi.clearData();
-		}
-	}
-	void setMaxReceiveFrames(const int& N)
-	{
-		max_frames_need_receive = N;
 	}
 	void setSaveImitInfCBK(bool flag)
 	{
 		imit_inf = flag;
 	}
 	void kpiSend();
-	const FrameInf& getLastFrameInfForSync()
-	{
-		return last_fi_sync;
-	}
 	bool setFramesPath(const QString& new_path);
-	QWaitCondition condition;
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
+	void setFrameHatSize(int frame_hat_size)
+	{
+		 hat_size = frame_hat_size;
+	}
 protected:
 	void run();
 private:
+	int hat_size;
 	QHostAddress serv_adr;
 	QString default_frames_path;
 	QString frame_name_templ;
-	boost::promise<FrameInf> prom_fi;
-	boost::shared_future<FrameInf> future_fi;
-	FrameInf last_fi_sync;
 	int need_frame_num;
 	bool imit_inf;
 	int psp_size;
@@ -260,7 +245,6 @@ private:
 	ProcessFrameInf pfi;
 	QString frames_path;
 	bool need_receive_frames;
-	int max_frames_need_receive;
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
 private:
@@ -277,8 +261,10 @@ private:
 public slots:
 	void receiveSlot();
 signals:
+	void frameReceived(FrameInf fi, bool sync_frame);
 	void KROReceived(bool res);
 	void toProtocol(QString str);
+	void frameInfToFile(const QString& str);
 };
 
 #endif

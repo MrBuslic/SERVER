@@ -3,6 +3,7 @@
 #include "frameReceiver.h"
 #include "frameSettings.hpp"
 #include <boost/thread.hpp>
+#include <QMutex>
 
 class MKI_Err : public std::exception
 {
@@ -42,10 +43,14 @@ public:
 		char tmp[max_buf_size];
 		throw MKI_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 	}
+	int getFrameMKIHat()
+	{
+		return fp.getFrameMKIHat();
+	}
 	void startMKIListen();
-	void startMKIReceiveFrames(const int& N, const QString& dirName);
+	void startMKIReceiveFrames(const QString& dirName);
 	void stopMKIreceiveFrames();
-	const QList<FrameInf>& getMKIReceiveFrames();
+	void getMKIReceiveFrames(QList<FrameInf>& list);
 	void stopMKI();
 	const ProcessFrameInf& getCBKInfDescriptor();
 	QStringList getFrameFileNames();
@@ -58,7 +63,6 @@ public:
 		return frame_mode;
 	}
 	QList<int> Get_PAR_REZH();
-	QVariantList getFrameData();
 	void kpiSend();
 	bool setFramesPath(const QString& new_path)
 	{

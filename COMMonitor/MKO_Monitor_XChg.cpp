@@ -104,3 +104,27 @@ XChgMon::XChgState Mko_Monitor::getXChgState( int id )
 	return XChgMon::XS_Invalid;
 }
 
+bool Mko_Monitor::getMkoXChgMessages(int xchgId, QVariantList& outMsgs)
+{
+	auto it = activeXChgWatchers.find(xchgId);
+	if (it == activeXChgWatchers.end())
+		return false;
+
+	BaseXChgListener* pList = it->second;
+	auto& msgs = pList->getMatchedMessages();
+
+	for (auto it = msgs.cbegin(); it != msgs.cend(); ++it)
+	{
+		const OMNI_msg& msg = *it;
+
+		QVariantList msgInfo;
+		if (msg.noReply)
+			msgInfo << OMNIBUS_INTERFACE::NO_SWD << QVariant(QVariantList());
+		else
+			msgInfo << msg.swd << QVariant(msg.words);
+
+		outMsgs << QVariant(msgInfo);
+	}
+
+	return true;
+}

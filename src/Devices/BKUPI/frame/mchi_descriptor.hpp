@@ -6,7 +6,11 @@
 #include <boost/foreach.hpp>
 #include <string>
 #include <map>
+#pragma warning (push, 0)
+#include <qmap.h>
 #include <ResManager.h>
+#include <qtextcodec.h>
+#pragma warning (pop)
 
 struct MchiParInf
 {

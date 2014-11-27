@@ -3,6 +3,7 @@
 
 #pragma warning (push, 0)
 #include <QDialog>
+#include <QDir>
 #pragma warning (pop)
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
@@ -52,6 +53,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
+
+QString MApplication::settings_fname = QCoreApplication::applicationDirPath() + "/settings.txt";
+
 MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА")
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
@@ -59,22 +63,46 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
-	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
+	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), \
+			Qt::DirectConnection);
+
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
+	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
+			Qt::DirectConnection);
+
+	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
+			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	
 	try
 	{
 		SRMinit::Instance();
 
-		auto mki_module = addModule<MKIModule>(false);
-		connect(&(**mki_module)->getFrameReceiver(), SIGNAL(FrameReceived(FrameInf)), this, SLOT(fullKontrolInf(FrameInf)));
-		
 		addModule<MBASEModule>();
-		auto mkprm_module = addModule<MKPRMModule>();
 		addModule<MBKUPIModule>();
-		connect(&(**mkprm_module)->getFrameReceiver(), SIGNAL(FrameReceived(FrameInf)), this, SLOT(fullKontrolInf(FrameInf)));
+
+		auto mki_module = addModule<MKIModule>(false);
+		const auto& mki_receiver = (**mki_module)->getFrameReceiver();
+
+		connect(&mki_receiver, SIGNAL(FrameReceived(FrameInf, bool)), this, 
+								SLOT(fullKontrolInf(FrameInf, bool)));
+
+		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
+								SLOT(infToFile(QString)));
+		
+		auto mkprm_module = addModule<MKPRMModule>();
+		const auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+
+		connect(&mkprm_receiver, SIGNAL(FrameReceived(FrameInf, bool)), this, 
+								SLOT(fullKontrolInf(FrameInf, bool)));
+
+		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
+								SLOT(infToFile(QString)));
+
+		QString fname = QString("%1/кадр_инф_%2.txt")
+						.arg(logFilePath())
+						.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
+		frame_log_file.setFileName(fname);
+		frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	}
 	catch (std::exception& err)
 	{
@@ -355,7 +383,7 @@ int MApplication::get_receive_frames_count()
 	try
 	{
 		return (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getReceiveFramesCount() 
-																 : (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
+									 : (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
 	}
 	catch(std::logic_error& err)
 	{
@@ -367,40 +395,30 @@ int MApplication::get_receive_frames_count()
 	}
 	catch(...)
 	{
-		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. %1:%2").arg(__FILE__).arg(__LINE__));
+		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. \%1:%2")
+							.arg(__FILE__)
+							.arg(__LINE__)
+				  );
 	}
 	return 0;
 }
 
-
-void MApplication::getFrameData()
+void MApplication::frameDataForSync(const FrameInf& fi)
 {
-	try
-	{
-		QVariantList res;
-		if(frame_source == MKI) 
-			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
-		else
-			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
-	}
+	QVariantList res;
+	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
+	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
+	res.push_back(qlonglong(fi.getSCHBK()));
+	res.push_back(fi.getSCHBKLen());
 
-	catch(std::logic_error& err)
-	{
-		toProtocol(err.what());
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в операторе getFrameData. %1:%2").arg(__FILE__).arg(__LINE__));
-	}
-	emit dataFromFrame(QVariantList());
+	emit dataFromFrame(res);
 }
 
-void MApplication::fullKontrolInf(FrameInf fi)
+void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
 {
+	if(sync_frame)
+		frameDataForSync(fi);
+
 	const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
@@ -424,11 +442,8 @@ void MApplication::fullKontrolInf(FrameInf fi)
 			retFlag &= KONTROL_MASSIVA(et_list, mkoData, "МКО");
 			retFlag &= KONTROL_MASSIVA(et_list, ufkData, "УФК");*/
 	
-			QStringList compare_list;
 			toProtocol("Сравнение массива МКО c массивом УФК");
 			retFlag &= compare_MKO_UFK(mkoData, ufkData);
-			foreach(QString msg, compare_list)
-				toProtocol(msg);
 
 			toProtocol("Сравнение массива ВЧ c массивом УФК");
 			retFlag &= compare_UFK_VCH(mkoData_full,in_itr.value(), pfi, arrID);
@@ -447,29 +462,29 @@ void MApplication::kpiSended()
 		(*getModuleReference<MKPRMModule>())->kpiSend();
 }
 
-bool MApplication::compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
+bool MApplication::compare_UFK_VCH(const QVariantList& ufkData, const QMap<WORD, WORD>& vchData, \
 									const ProcessFrameInf& pfi, int arrID)
 {
 	bool retFlag = true;
 
-	int mkoLen = mkoData_full.count(), vchLen = vchData.count();
+	int ufkLen = ufkData.count(), vchLen = vchData.count();
 
-	if ((mkoLen == 0) || (vchLen == 0))
+	if ((ufkLen == 0) || (vchLen == 0))
 	{
 		toProtocol("Один или оба массива пустые, поэлементное сравнение не выполняется!");
 		return false;
 	}
 
-	if (mkoLen != vchLen)
+	if (ufkLen != vchLen)
 	{
 		retFlag = false;
-		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, МКО = %2 слов")\
-					.arg(ufkLen).arg(mkoLen));
+		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, ВЧ = %2 слов")\
+					.arg(ufkLen).arg(vchLen));
 	}
 
 	QMap<int, QVariant> ufk_map;//Перегоняем данные УФК для сравнения с ВЧ
 	int i = -1;
-	foreach(const QVariant& val, mkoData_full)
+	foreach(const QVariant& val, ufkData)
 		ufk_map.insert(++i, val);
 
 	MArray::ERR_TYPE err_t;
@@ -539,4 +554,52 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 		}
 	}
 	return retFlag;
+}
+
+void MApplication::infToFile(const QString& str)
+{
+	frame_log_file.write(str.toUtf8());
+	frame_log_file.flush();
+}
+
+QString MApplication::logFilePath()
+{
+	QString default_path = QString("%1/frames_inf").arg(QCoreApplication::applicationDirPath());
+
+	QSettings settings(settings_fname, QSettings::IniFormat);
+	QString key = "log_path";
+	if(!settings.contains(key))
+	{
+		settings.setValue(key, default_path);
+		settings.sync();
+	}
+	QString path = settings.value(key, default_path).toString();
+	QDir dir(path);
+	if(!dir.exists())
+	{
+		if(!dir.mkpath(path))
+		{
+			path = default_path;
+			dir.mkpath(path);
+		}
+	}
+	return path;
+}
+
+int MApplication::maxFrames()
+{
+	int default_val = 250;
+
+	QSettings settings(settings_fname, QSettings::IniFormat);
+	QString key = "max_frames";
+	if(!settings.contains(key))
+	{
+		settings.setValue(key, default_val);
+		settings.sync();
+	}
+	int val = settings.value(key, default_val).toInt();
+	if(val <= 0 )
+		val = default_val;
+
+	return val;
 }

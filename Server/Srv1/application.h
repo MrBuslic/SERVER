@@ -107,6 +107,7 @@ void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map)
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
 void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
+#include <syncframes.h>
 
 	/**
  *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
@@ -146,7 +147,7 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_UTC READ get_utc)
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
-
+	enum FRAME_MODS {VTF = 0, PI15, PI8};
 #endif //TEST_ENV
 #ifdef TEST_ENV
 public:
@@ -311,6 +312,10 @@ public:
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 private:
+	QVariant getFrameDataForSync(int type)
+	{
+		return sync_frames.getData(static_cast<SyncFramesClass::DATA_TYPE>(type));
+	}
 	struct styk_str
 	{
 		styk_str() : in1(0), in2(0), msg("") {}
@@ -743,6 +748,7 @@ public slots:
 	int SNYAT_NPK_MKO(int ID);
 	int DA_NPK_MKO(int ID);
 	int NET_NPK_MKO(int ID);
+	int POLUCHIT_SD_NPK_MKO(int ID, QVariant& DANNYE);
 
 /////////////////сервисные и технологические команды/////////////////
 
@@ -962,7 +968,7 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
-  void kpiSend();
+	void kpiSend();
 	void dataFromFrame(QVariantList frame_data);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
@@ -1014,11 +1020,12 @@ signals:
 	void emitAskReconnect(QString service_name, int& return_code);
 
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
-
 	void keepAlive();
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
+	FRAME_MODS cur_mode;
+	SyncFramesClass sync_frames;
 	bool vch_mpsh;
 	QList<int> oks_on_npk;
 	///переменная для хранения общего результата тестирования
@@ -1088,7 +1095,8 @@ private:
 	QDateTime latest_UTC;
 	QString ustr_kpi;
 	bool new_bu;
-
+	QVariantList frames_data_for_mode;
+	bool checkFrameData(int type);
 	bool schwarz_found;
 };
 

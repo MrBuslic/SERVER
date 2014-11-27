@@ -364,6 +364,7 @@ void Mko_Monitor::ReadMKOMessages()
 		case OMNI_MON_Error::Mon_BufferFull:
 		case OMNI_MON_Error::Mon_BufferHalted:
 		case OMNI_MON_Error::Mon_OtherHardFailure:
+			sendToLog(QVariantList() << mon_err.what(), ClientMessage::msgWarning);
 			DeinitOmniInterface();
 			InitOmniInterface();
 		}
