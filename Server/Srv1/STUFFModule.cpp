@@ -13,6 +13,7 @@ STUFFModule::STUFFModule()
 	AddDevice<OSCSTUFFModuleDevice>("СМ", "1");
 	AddDevice<MDSSTUFFModuleDevice>("ОНА", "1");
 	AddDevice<MT8K4LSTUFFModuleDevice>("Термодатчики БСДК", "1");
+	AddDevice<MT8K4LSTUFFModuleDevice>("Нагреватели", "1");
 	AddDevice<MT8K4LSTUFFModuleDevice>("Термодатчики УКП", "1");
 }
 

@@ -248,7 +248,16 @@ int MApplication::CHT_PZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
 
 int MApplication::CHT_OZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
 {
-	return _CHT_OZU(ADR, IMYA_MASSIVA, false);
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
+	res = send_command(tmp_KS, QList<unsigned int>(), 32, "МКО");
+	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	IMYA_MASSIVA = (*getModuleReference<OMNIBUSModule>())->Data_Received();
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< 32; i++)
+		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
+	return res;
 }
 
 int MApplication::CHT_M_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
@@ -592,7 +601,10 @@ int MApplication::CHT_PZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 
 int MApplication::CHT_OZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 {
-	return _CHT_OZU(ADR, IMYA_MASSIVA, true);
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
+	res = send_command(tmp_KS, QList<unsigned int>(), 32, "ВЧ");
+	return res;
 }
 
 int MApplication::CHT_M_VCH_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
@@ -602,12 +614,6 @@ int MApplication::CHT_M_VCH_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	unsigned int tmp_KS = SK_CHT_M + (NOMER << 13) + (M.remove("М").toInt() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32, "ВЧ");
-	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	SOOBSHHENIE = (*getModuleReference<OMNIBUSModule>())->Data_Received();
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< 32; i++)
-		tmp_str += QString(" 0x%1").arg(SOOBSHHENIE[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
 	return res;
 }
 
@@ -889,16 +895,7 @@ int MApplication::_CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA, bool VCH)
 
 int MApplication::_CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA, bool VCH)
 {
-	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 32, VCH ? "ВЧ" : "МКО");
-	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	IMYA_MASSIVA = (*getModuleReference<OMNIBUSModule>())->Data_Received();
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< 32; i++)
-		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
-	return res;
+	return NOT_IMPLEMENTED;
 }
 
 int MApplication::_CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE, bool VCH)

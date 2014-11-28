@@ -2083,7 +2083,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 {
 	bool res = true;
 	STD_VYX.clear();
-	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики ОНА");
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики БСДК");
 	ViReal64* tmp_data = mt8_handler->GetData();
 	for (int i = 0; i<6; ++i)
 	{
