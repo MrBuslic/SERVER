@@ -17,6 +17,8 @@ MT8K4LModule::MT8K4LModule()
 	RenewDevices();
 	add_dep("Термодатчики БСДК");
 	add_dep("Термодатчики УКП");
+	add_dep("Термодатчики ОНА");
+	add_dep("Нагреватели");
 }
 
 void MT8K4LModule::RenewDevices()

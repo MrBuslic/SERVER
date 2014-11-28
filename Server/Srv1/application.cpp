@@ -643,7 +643,7 @@ QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)
 
 
 	std::ifstream f;
-	f.open(SFName, std::ios::in);
+	f.open(FName.toStdString(), std::ios::in);
 	if (f)
 	{
 		while (f.good())
