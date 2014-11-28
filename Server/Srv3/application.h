@@ -97,6 +97,7 @@ class MApplication : public QObject, public QAxBindable
     Q_CLASSINFO("RegisterObject", "yes")
 public:
 	MApplication(QObject *parent = 0);
+	enum FRAME_MODS {VTF = 0, PI15, PI8};
 	~MApplication()
 	{
 		 FreeLibrary(MCA_LIB);
@@ -143,6 +144,7 @@ public:
 	int cur_rezh;
 	static DWORD sendIbepErrMSg(PMSG_PUOP kpi, void* par);
 private:
+	FRAME_MODS cur_mode;
 	enum data_type{KVIT_KPI = 0, KVIT_SCHZK, SCHBK};
 	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
 	enum rezh_type{IMIT_SINCHR_REZH = 0, IMIT_KPI_REZH, NO_IMIT_REZH};

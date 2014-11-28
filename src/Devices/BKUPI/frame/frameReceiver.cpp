@@ -505,7 +505,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	if((frame_num == need_frame_num) || (frame_num == (need_frame_num +1)))
 	{
-		emit toProtocol(QString("___________________СБОР КВИТАНЦИЙ______need_frame_num_______ %1").arg(frame_num));
+		//emit toProtocol(QString("___________________СБОР КВИТАНЦИЙ______need_frame_num_______ %1").arg(frame_num));
 		//prom_fi.set_value(fi);
 		last_fi_sync = fi;
 		if(frame_num == (need_frame_num +1))
@@ -742,7 +742,7 @@ void FrameTcpReceiver::kpiSend()
 {
 	last_fi_sync = FrameInf();
 	need_frame_num = frame_num + 1;
-	emit toProtocol(QString("!____!___!____KPI_SEND__Frame need num___%1________!_____!").arg(need_frame_num));
+	//emit toProtocol(QString("!____!___!____KPI_SEND__Frame need num___%1________!_____!").arg(need_frame_num));
 }
 
 void FrameTcpReceiver::run()

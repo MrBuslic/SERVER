@@ -390,29 +390,15 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	}
 	
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
-	
-	int int_bv = decode_bv(BV);
-	if(cbk_data.isEmpty())
-	{
-		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
-	}
-	auto keys = cbk_data.keys();
-	if(!cbk_data.contains(int_bv))
-	{
-		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
-		throw std::logic_error("Отсутствуют данные для заданного БВ");
-	}
-	auto bv_cbk_data = cbk_data.value(int_bv);
-	
-	int m_ind = rx.cap(1).toInt() - 1;
 
+	int m_ind = rx.cap(1).toUInt() - 1;
+	int int_bv = decode_bv(BV);
+	QMap<WORD, WORD> m_arr_data = pfi.getMArrayForBV(int_bv, m_ind);
 	QString compare_res = "";
-	if(bv_cbk_data && bv_cbk_data->contains(m_ind))
+	if(!m_arr_data.isEmpty())
 	{
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(m_ind), &et_map, m_ind, err_t);
+		compare_res = pfi.compareData(&m_arr_data, &et_map, m_ind, err_t);
 		TIP_OSHIBKI = static_cast<int>(err_t);
 	}
 	else
@@ -446,45 +432,38 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	ProcessFrameInf::CBK_DATA_M cbk_data = pfi.getSortCBKData();
-	
-	int int_bv = decode_bv(BV);
-
-	if(cbk_data.isEmpty())
-		throw std::logic_error("Отсутствуют данные массива ВЧ");
-
-	if(!cbk_data.contains(int_bv))
-		throw std::logic_error("Отсутствуют данные для заданного БВ");
-
-	auto bv_cbk_data = cbk_data.value(int_bv);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	
-	int arrID = rx.cap(1).toInt();
+	int arrID = rx.cap(1).toUInt() - 1;
+
 	QVariantList arrData;
 	double rawSeconds = get_bv_seconds_double(BV);
-	mon->getMArray_MBK04(arrData, arrID, rawSeconds);
-	arrID -= 1;
+	mon->getMArray_MBK04_Full(arrData, arrID + 1, rawSeconds);
 
 	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
 
-	if(ufk_map.isEmpty())
-		throw std::logic_error("Отсутствуют данные УФК");
-
+	
 	for(auto itr(arrData.begin()), end(arrData.end()); itr != end; ++itr)
 	{
 		int nom = std::distance(arrData.begin(), itr);
 		ufk_map.insert(nom, itr->toInt());
 	}
 
+	if(ufk_map.isEmpty())
+		throw std::logic_error("Отсутствуют данные УФК");
+
+	
+	int int_bv = decode_bv(BV);
+	QMap<WORD, WORD> m_arr_data = pfi.getMArrayForBV(int_bv, arrID);
+
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
 	QString compare_res = "";
-	if(bv_cbk_data && bv_cbk_data->contains(arrID))
+	if(!m_arr_data.isEmpty())
 	{
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &ufk_map, arrID, err_t);
+		compare_res = pfi.compareData(&m_arr_data, &ufk_map, arrID, err_t);
 	}
 	else 
 		throw std::logic_error(QString("Отсутствуют данные массива №%1"
@@ -518,7 +497,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
 		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(bv_cbk_data->value(arrID), &et_map, arrID, err_t);
+		compare_res = pfi.compareData(&m_arr_data, &et_map, arrID, err_t);
 
 		if(!compare_res.isEmpty())
 		{
@@ -535,5 +514,116 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 			res = LOGIC_ERROR;
 		}
 	}
+	return res;
+}
+
+int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
+{
+	int res = SUCCESS;
+	const int start_pos = 1;
+	int int_bv = decode_bv(BV);
+	enum KB_NUM_EVENTS {OK = 0, KU = 1, NSHS_CHIS = 2, MIRPK = 3};
+
+	QString cur_mode = (frame_source == MKI) ? 
+		(*getModuleReference<MKIModule>())->get_mode() : \
+		(*getModuleReference<MKPRMModule>())->get_mode();
+
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
+		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	QMap<WORD, WORD> m_arr_data;
+	if(cur_mode == "ПИ8")
+	{
+		QMap<WORD, WORD> tmp_map = pfi.getMArrayForBV(int_bv,  ProcessFrameInf::M1);
+		WORD key = tmp_map.key(0xF880, 0);
+		if(key)
+		{
+			for(auto itr(tmp_map.find(key)), end(itr + 32); itr != end && itr != tmp_map.end(); ++itr)
+				m_arr_data.insert(itr.key(), itr.value());
+		}
+	}
+	else
+		m_arr_data = pfi.getMArrayForBV(int_bv, ProcessFrameInf::M2);
+
+	if(m_arr_data.isEmpty())
+		throw std::logic_error("Отсутствуют данные КБ в принятых данных для заданного БВ");
+
+	QString ok_data = "", ku_data = "", chis_data = "", nshs_data = "", mirpk_data = "";
+
+	QMap<WORD, QString> nshs_map;
+	nshs_map.insert(16, "Принят недостоверный ИМ БКУ УКП");
+	nshs_map.insert(17, "Принят недостоверный МИРПК БКУ УКП");
+	nshs_map.insert(18, "Отказ БУП ОНА БКУПИ");
+	nshs_map.insert(19, "Отказ АСН");
+	nshs_map.insert(20, "Отказ БАО-В");
+	nshs_map.insert(21, "Отказ БКОИ");
+	nshs_map.insert(22, "Отказ БАО");
+	nshs_map.insert(23, "Отказ БРТК");
+	nshs_map.insert(24, "Отказ СОТР");
+	nshs_map.insert(25, "Повторное включение ЦБК (после тяжелого сбоя)");
+
+	int ok_count = 0;
+	for(auto itr(m_arr_data.begin() + start_pos), end(m_arr_data.end()); itr != end; ++itr)
+	{
+		
+		WORD ind = itr.value();
+		if(!ind)//если нулевое слово то конец сообщения
+		{
+			++itr;//пропускаем после индентификатор КБ
+			continue;
+		}
+		BYTE ev_num = ind >> 13;
+		switch(ev_num)
+		{
+			case OK:
+			{
+				ok_data += QString("ОК №%1(%2)").arg(ind & 0x1FFF).arg(ind & 0x2000);
+				if(++ok_count % 10)
+					ok_data += "\n";
+			}
+			break;
+			case KU:
+				ku_data += QString("КУ №%1(№мод. %2)\n").arg(ind & 0x3E).arg(ind & 0x1FF);
+			break;
+			case MIRPK:
+			{
+				if(!(ind >> 13))
+				{
+					mirpk_data += "МИРПК БКУ УКП";
+					itr += 27;
+				}
+				else
+					mirpk_data += "Неизвестный формат индентификатора МИРПК";
+			}
+			break;
+			default:
+			{
+				if(ind & 0x2000)//если 1 то ЧИС иначе НШС
+					chis_data += QString("ЧИС №%1(факт. зн. разр. %2, номер разр. %3").arg(ind & 0xFF).arg(ind & 0x1000).arg(ind & 0x0F00);
+				else
+					nshs_data += nshs_map.value(ind & 0x1FFF, "Неизвестный НШС");
+			}
+			break;
+		}
+	}
+	
+	if(!ok_data.isEmpty())
+		toProtocol("Изменения ОК: " + ok_data);
+
+	if(!chis_data.isEmpty())
+		toProtocol("Изменения ЧИС: " + chis_data);
+	
+	if(!nshs_data.isEmpty())
+		toProtocol("Изменения НШС: " + nshs_data);
+	
+	if(!mirpk_data.isEmpty())
+		toProtocol("Изменения МИРПК: " + mirpk_data);
+	
+	if(!ku_data.isEmpty())
+		toProtocol("Изменения КУ: " + ku_data);
+
 	return res;
 }

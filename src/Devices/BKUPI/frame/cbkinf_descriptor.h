@@ -10,7 +10,7 @@ public:
 	{
 		is_empty = true;
 	}
-	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte = -1, bool imit_inf = false);
+	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15 = false, bool imit_inf = false);
 	const QByteArray& getSCHBKData()
 	{
 		return schbk_arr;
@@ -73,7 +73,7 @@ private:
 	QString checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez);
 	QString checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez);
 	QString fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez);
-	QString fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, int schbk_byte);
+	QString fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15);
 };
 
 class ProcessFrameInf
@@ -113,6 +113,7 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
+	const QMap<WORD, WORD>& getMArrayForBV(int tbv, int m_num) const;
 private:
 	bool not_full;
 	int prev_bv;

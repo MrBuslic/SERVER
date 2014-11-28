@@ -64,7 +64,8 @@ void IbepStateThread::sendIbepState()
 
 MApplication::MApplication(QObject *parent)
 	: QObject(parent), EndSyncEvent(CreateEventA(0, false, false, "")), EndKpiEvent(CreateEventA(0, false, false, "")), 
-	ReceiveFrameDataEvent(CreateEventA(0, false, false, "")), errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
+	ReceiveFrameDataEvent(CreateEventA(0, false, false, "")), errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
+	cur_mode(VTF)
 {
 	MCA_LIB = NULL;
 	//MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
@@ -265,17 +266,17 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 
 void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
 {
-	emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
+	//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
 	for(int i = 0; i < 2; ++i)
 	{
 		if(!checkFrameData(type))
 		{
-			emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
+			//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
 			QTime time;
 			time.start();
 			QMetaObject::invokeMethod(obj, "needFrameData", Qt::DirectConnection);
 
-			const int wait_time = 10000;
+			int wait_time = (cur_mode == VTF) ? 25000 : 10000;
 			while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) != 0)
 			{
 				QCoreApplication::processEvents();
@@ -289,7 +290,7 @@ void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject*
 		ResetEvent(ReceiveFrameDataEvent);
 	}
 	res_list.append((last_receive_frame_data.count() > type) ? last_receive_frame_data.at(type) : QVariantList());
-	emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПОСЛЕ СИГНАЛА__________________");
+	//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПОСЛЕ СИГНАЛА__________________");
 }
 
 void MApplication::frameDataSlot(QVariantList data)
@@ -303,8 +304,8 @@ void MApplication::frameDataSlot(QVariantList data)
 		else*/
 	/*		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
 	}*/
-	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПРИШЛИ ДАННЫЕ__________________");
-	emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
+	//toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПРИШЛИ ДАННЫЕ__________________");
+	//emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
 	/*if(need_next_frame)
 	{
 		QVariantList schbk_list = last_receive_frame_data.at(SCHBK).toList();

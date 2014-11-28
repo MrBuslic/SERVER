@@ -54,6 +54,15 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	mki_dev->setMode(REZHIM);
 
+	int cur_mode_for_srv3 = 0;//втф
+	if(REZHIM == "ПИ15")
+		cur_mode_for_srv3 = 1;
+
+	if(REZHIM == "ПИ8" || (REZHIM == "ПИ8_БРТК"))
+		cur_mode_for_srv3 = 2;
+
+	int tmp_res = 0;
+	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv3, tmp_res);
 	mkprm_dev->set_mode(REZHIM);
 	mkprm_dev->stop();
 	mkprm_dev->reset();
@@ -1583,18 +1592,25 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	int res = SUCCESS;
 
 	FrameTcpSender::RPIK_MODES mode = FrameTcpSender::VYKL;
-
+	int cur_mode_for_srv3 = 0;//втф
 	if(REZHIM == "ПИ15")
+	{
+		cur_mode_for_srv3 = 1;
 		mode = FrameTcpSender::IK15;
-
+	}
 	if(REZHIM == "ПИ8")
+	{
+		cur_mode_for_srv3 = 2;
 		mode = FrameTcpSender::IK8;
-
+	}
 	if(REZHIM == "ВТФ")
 		mode = FrameTcpSender::VTF;
 	
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
+
+	int tmp_res = 0;
+	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv3, tmp_res);
 
 	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
