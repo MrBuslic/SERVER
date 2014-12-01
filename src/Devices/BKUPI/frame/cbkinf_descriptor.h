@@ -107,20 +107,26 @@ class ProcessFrameInf : public QObject
 {
 	Q_OBJECT
 public:
-	ProcessFrameInf(QObject* parent = 0) : QObject(parent), prev_bv(0)
+	ProcessFrameInf(QObject* parent = 0) : QObject(parent), prev_bv(0), frames_max(250)
 	{
 		modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
 		frames_inf = boost::circular_buffer<FrameInf>(frames_max);
-		mutex = new QMutex;
 	}
 	~ProcessFrameInf()
 	{
-		delete mutex;
+		//delete mutex;
 		clearData();
 	}
 	enum M_Arrays {	M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, \
 					M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28 };
-	static const int frames_max;
+	void setMaxFrames(int max)
+	{
+		frames_max = max;
+	}
+	int getMaxFrames() const
+	{
+		return frames_max;
+	}
 	QString setModeParams(QString mode, QList<int> params);
 	QString compareData(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, int M_num, \
 						MArray::ERR_TYPE& err_type) const;
@@ -128,28 +134,29 @@ public:
 						MArray::ERR_TYPE& err_type) const;
 	void clearData();
 	QString fetchInf(const QByteArray& receive_inf,	FrameInf& fi, bool imit_inf);
-	void getReceiveData(QList<FrameInf>& list) const;
+	void getReceiveData(QList<FrameInf>& list);
 	void sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameInf::CBK_DATA_M& cbk_data, \
 							int block_count, QString& err_str);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
-	void getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf) const;
-	int getFramesCount() const
+	void getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf);
+	int getFramesCount()
 	{
-		QMutexLocker lock(mutex);
+		QMutexLocker lock(&mutex);
 		return frames_inf.size();
 	}
 	QString getMArrayDesc(int M_num) const
 	{
 		return mca_desc_map.contains(M_num) ? mca_desc_map[M_num].getDesc()  : "Отсутствует описание";
 	}
-	QList<int> getBVList() const;
+	QList<int> getBVList();
 	int getArrayNeedMsgs(int M_num)
 	{
 		return m_msg_count.value(M_num, 0);
 	}
-	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const;
+	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 private:
-	QMutex* mutex;
+	int frames_max;
+	QMutex mutex;
 	QString fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi);
 	bool not_full;
 	int prev_bv;

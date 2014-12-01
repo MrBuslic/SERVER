@@ -346,16 +346,20 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 		unsigned short tmp_val = 0;
 		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 		{
-			if((BYTE(vals[k - 1]) != 0x0F) && (BYTE(vals[k - 1]) != 0xF0))
+			BYTE val = BYTE(vals[k - 1]), val2 = BYTE(vals[++k - 1]);
+			bool res1 = (val != 0x0F) && (val != 0xF0);
+			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
+			if(res1 || res2)
 				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 \
 											   номер строки %2 номер байта %3 - 0x%4")
 										.arg(N)
 										.arg(par_rez[17])
-										.arg(++k)
-										.arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str()
+										.arg(k + 1 + BYTE(!res1))
+										.arg(res1 ? val : val2, 0, 16, QChar('0')).toStdString().c_str()
 										);
 
-			tmp_val = (tmp_val << 1) + (BYTE(vals[k - 1]) != 0x0F);
+			tmp_val = (tmp_val << 1) + (val2 == 0xF0);
+			tmp_val = (tmp_val << 1) + (val == 0xF0);
 			if(!(++counter % 16))
 			{
 				++j;
@@ -1796,15 +1800,15 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	int res = SUCCESS;
 
 	FrameTcpSender::RPIK_MODES mode = FrameTcpSender::VYKL;
-	int cur_mode_for_srv3 = 0;//втф
+	int cur_mode_for_srv1 = 0;//втф
 	if(REZHIM == "ПИ15")
 	{
-		cur_mode_for_srv3 = 1;
+		cur_mode_for_srv1 = 1;
 		mode = FrameTcpSender::IK15;
 	}
 	if(REZHIM == "ПИ8")
 	{
-		cur_mode_for_srv3 = 2;
+		cur_mode_for_srv1 = 2;
 		mode = FrameTcpSender::IK8;
 	}
 	if(REZHIM == "ВТФ")
@@ -1814,7 +1818,7 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
 	int tmp_res = 0;
-	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv3, tmp_res);
+	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);
 
 	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
 	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
@@ -2091,7 +2095,7 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M, QVariantLis
 	if(rx.indexIn(M) == -1)
 		throw std::logic_error("Неверное имя массива");
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
 	int int_bv = decode_bv(BV);
 	FrameInf::M_ARR_DATA bv_cbk_data;
@@ -2151,7 +2155,7 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 			res = ARGUMENT_ERROR;
 			continue;
 		}
-		const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+		ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 		int int_bv = decode_bv(BV);
 		FrameInf::M_ARR_DATA bv_cbk_data;
 		pfi.getSortCBKData(int_bv, bv_cbk_data);
@@ -2193,7 +2197,7 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 {
 	int res = SUCCESS;
 	ZNACHENIYA.clear();
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	auto bv_list = pfi.getBVList();
 	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), [](const int& val)
 	{

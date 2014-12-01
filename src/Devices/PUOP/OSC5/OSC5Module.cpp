@@ -219,6 +219,7 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, bool
 	}
 	catch(std::exception& err)
 	{
+		SSignalClass::Instance().toProtocol(err.what());
 		return par_map();
 	}
 	return values;

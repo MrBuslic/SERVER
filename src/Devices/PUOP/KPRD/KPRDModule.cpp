@@ -20,7 +20,6 @@ bool KPRDModule::selfTest(const QString& device)
 
 HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
-
 	try
 	{
 		(**this)->set_Adr(dev_name, _dev);

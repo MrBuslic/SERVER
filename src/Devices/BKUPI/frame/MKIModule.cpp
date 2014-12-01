@@ -54,7 +54,7 @@ void MKIModuleDevice::stopMKI()
 	ftr.stopListen();
 	fts.disconnectFromMKI();
 }
-const ProcessFrameInf& MKIModuleDevice::getCBKInfDescriptor()
+ProcessFrameInf& MKIModuleDevice::getCBKInfDescriptor()
 {
 	return ftr.getCBKInfDescriptor();
 }

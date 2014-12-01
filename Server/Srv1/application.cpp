@@ -5,6 +5,8 @@
 #include <QDialog>
 #pragma warning (pop)
 
+HMODULE MApplication::MCA_LIB = NULL;
+
 
 int MApplication::get_num_by_name(QString com_name)
 {
@@ -99,7 +101,15 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), vch_mpsh(true), schwarz_found(false), new_bu(false){
+MApplication::MApplication(QObject *parent) 
+	: QObject(parent), 
+	m_config("Cometa", "СПО МКПА МЦА"), 
+	NPK(0), 
+	NPK_power(0), 
+	vch_mpsh(true), 
+	schwarz_found(false), 
+	new_bu(false)
+{
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
@@ -112,6 +122,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
+
+	/*MCA_LIB = NULL;
+	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
+	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");*/
 	
 	try
 	{
@@ -155,6 +169,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<STUFFModule>(false);
 		
 		connect(this, SIGNAL(dataFromFrame(QVariantList)), &sync_frames, SLOT(receiveNewInf(QVariantList)));
+		/*connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
+
+		connectToIbep();*/
 	}
 	catch (std::exception& err)
 	{
@@ -302,6 +319,10 @@ bool MApplication::connect_to_monitor()
 			
 			ukp_imitator->setMonitor(mon);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
+
+			/*// слоты перехвата ПУПСов, КПИ и СЧБК на МКО1
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
+*/
 			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
@@ -644,3 +665,41 @@ AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
 	return itr->get();
 }
 
+
+void MApplication::connectToIbep()
+{
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(QString)), this, SLOT(sendIbepState(QString)));
+	connect(&ibep_thread, SIGNAL(izolError()),				 this, SLOT(SetIzolError()));
+	connect(&ibep_thread, SIGNAL(overPowerError()),			 this, SLOT(SetOverPowerError()));
+	connect(&ibep_thread, SIGNAL(toProtocol(QString)),		 this, SIGNAL(toProtocols(QString)));
+
+	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SLOT(toProtocols(QString)));
+	connect(&ibep_cl,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
+	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
+
+	emit changeIbepStatus("Нет Соединения");//до подключения к ИБЭП
+}
+
+QString MApplication::strByParams(double U, double I, double P, int Rmin, int Rmax)
+{
+	QString ibep_state = "";
+	QString err_color = "<font color=\"red\">";
+	QString normal_color = "<font color=\"green\">";
+
+	ibep_state += QString("Напр:%1 %2В</font>; ").arg(((U <= 25) || (U > 30)) ? err_color : normal_color).arg(U, 0, 'g', 5);
+	ibep_state += QString("Ток:%1 %2А</font>; ").arg(((I <= 0) || (I > 100)) ? err_color : normal_color).arg(I, 0, 'g', 5);
+	ibep_state += QString("Мощ:%1 %2Вт</font>; ").arg((P <= 0) ? err_color : normal_color).arg(P, 0, 'g',5);
+	ibep_state += QString("<br>R-:%1 %2КОм</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(Rmin/1000);
+	ibep_state += QString("R+:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
+		
+	return ibep_state;
+}
+
+void MApplication::sendIbepData()
+{
+	float U = 0.0, I = 0.0, P = 0.0;
+	ibep_cl.getCurrentData(U, I, P);
+	ibep_cl.checkLimits();
+
+	emit changeIbepStatus(strByParams(U, I, P, 0, 0));
+}

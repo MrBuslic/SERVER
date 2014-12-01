@@ -512,7 +512,12 @@ MKPRMReceiver::MKPRMReceiver(QObject* parent)
 }
 void MKPRMReceiver::kpiSend()
 {
-	frame_for_sync_num = frame_num + 1;
+	frame_for_sync_num = (frame_num + 1 > pfi.getMaxFrames()) ? 1 : frame_num + 1;
+}
+
+void MKPRMReceiver::stopSendFrameInf()
+{
+	frame_for_sync_num = -1;
 }
 
 void MKPRMReceiver::run()
@@ -539,7 +544,7 @@ void MKPRMReceiver::run()
 	while(working)
 	{
 		++frame_num;
-		if(frame_num > ProcessFrameInf::frames_max)
+		if(frame_num > pfi.getMaxFrames())
 			frame_num = 1;
 
 		SSignalClass::Instance().toProtocol(QString("Прием кадра №%1").arg(frame_num));
@@ -568,7 +573,7 @@ void MKPRMReceiver::run()
 		FrameInf fi;
 		emit frameInfToFile(pfi.fetchInf(receive_inf, fi, imit_inf));
 		
-		int need_next_frame_num = (frame_for_sync_num + 1 > ProcessFrameInf::frames_max) 
+		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
 									? 1 : frame_for_sync_num +1;
 		bool need_sync = (frame_num == frame_for_sync_num) || (frame_num == need_next_frame_num);
 		if(need_sync)
@@ -719,7 +724,7 @@ MKPRMReceiver& MKPRMModuleDevice::getFrameReceiver()
 	return mkprm_receiver;
 }
 
-const ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
+ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
 {
 	return mkprm_receiver.getCBKInfDescriptor();
 }

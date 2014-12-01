@@ -2,8 +2,6 @@
 #include <algorithm>
 #include <application.h>
 
-const int ProcessFrameInf::frames_max = MApplication::maxFrames();
-
 bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString ret_str)
 {
 	int cur_CHBN = 0;
@@ -136,7 +134,6 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 	}
 	else
 	{
-
 		for(int i = 0; i < str_count; ++i)
 			schbk_arr.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
 	}
@@ -150,15 +147,21 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
 	{
 		BYTE val = *itr;
-		if((++len == 32) && val)
+		BYTE val2 = *(++itr);
+		if(((len+=2) == 32) && val && val2)
 			return "\nПревышение допустимой длины СЧБК.";
 
-		if((val != 0x0F) && (val != 0xF0))
+		bool res1 = (val != 0x0F) && (val != 0xF0);
+		bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
+		if(res1 || res2)
 		{
 			schbk = 0;
-			return QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(val);
+			return QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(res1 ? val : val2);
 		}
-		schbk  = (schbk << 1) + (val == 0xF0);
+
+		schbk = (schbk << 1) + (val2 == 0xF0);
+		schbk = (schbk << 1) + (val == 0xF0);
+
 		if(len == 31)
 			break;
 	}
@@ -424,14 +427,14 @@ QString ProcessFrameInf::compareData(const QMap<WORD, WORD>& m_map, const QMap<W
 
 void ProcessFrameInf::clearData()
 {
-	QMutexLocker lock(mutex);
+	QMutexLocker lock(&mutex);
 	frames_inf.clear();
 	prev_bv = 0;
 }
 
-void ProcessFrameInf::getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf) const
+void ProcessFrameInf::getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf)
 {
-	QMutexLocker lock(mutex);
+	QMutexLocker lock(&mutex);
 	auto end = frames_inf.end();
 	auto itr = std::find_if(frames_inf.begin(), end, 
 								[tbv](const FrameInf& fi){return fi.containsTBV(tbv);}
@@ -445,10 +448,10 @@ void ProcessFrameInf::getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf) con
 	}
 }
 
-void ProcessFrameInf::getReceiveData(QList<FrameInf>& list) const
+void ProcessFrameInf::getReceiveData(QList<FrameInf>& list)
 {
 	list.clear();
-	QMutexLocker lock(mutex);
+	QMutexLocker lock(&mutex);
 	std::copy(frames_inf.begin(), frames_inf.end(), std::back_inserter(list));
 }
 
@@ -519,14 +522,14 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 	if(!err_str.isEmpty())
 		emit toProtocol(err_str);
 
-	QMutexLocker lock(mutex);
+	QMutexLocker lock(&mutex);
 	frames_inf.push_back(fi);
 	return ret_str;
 }
 
-QList<int> ProcessFrameInf::getBVList() const
+QList<int> ProcessFrameInf::getBVList()
 {
-	QMutexLocker lock(mutex);
+	QMutexLocker lock(&mutex);
 	QSet<int> bv_set;
 	std::for_each(frames_inf.begin(), frames_inf.end(), 
 						[&bv_set](FrameInf fi){bv_set.intersect(fi.getBVList().toSet());}
@@ -535,9 +538,9 @@ QList<int> ProcessFrameInf::getBVList() const
 	return bv_set.toList();
 }
 
-void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const
+void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 {
-	QMutexLocker lock(mutex);
+	QMutexLocker lock(&mutex);
 	auto itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
 							[tbv](FrameInf fi) {return fi.getBVList().contains(tbv);}
 							);

@@ -68,11 +68,12 @@ public:
 		mkprm_dev = dev;
 	}
 	void kpiSend();
+	void stopSendFrameInf();
 	//void receiveFrame(QByteArray& ba);
 	void stopReceiveFrames();
 	bool setFramesPath(const QString& new_path);
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list);
-	const ProcessFrameInf& getCBKInfDescriptor()
+	ProcessFrameInf& getCBKInfDescriptor()
 	{
 		return pfi;
 	}
@@ -317,7 +318,7 @@ public:
 	{
 		mkprm_receiver.kpiSend();
 	}
-	const ProcessFrameInf& getCBKInfDescriptor();
+	ProcessFrameInf& getCBKInfDescriptor();
 	bool setFramesPath(const QString& new_path)
 	{
 		return mkprm_receiver.setFramesPath(new_path);

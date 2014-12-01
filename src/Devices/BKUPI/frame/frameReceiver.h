@@ -194,7 +194,7 @@ public:
 		bytes_in_str = mode_params[1];
 		psp_size = mode_params.last();
 	}
-	const ProcessFrameInf& getCBKInfDescriptor()
+	ProcessFrameInf& getCBKInfDescriptor()
 	{
 		return pfi;
 	}
@@ -218,6 +218,7 @@ public:
 		imit_inf = flag;
 	}
 	void kpiSend();
+	void stopSendFrameInf();
 	bool setFramesPath(const QString& new_path);
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);

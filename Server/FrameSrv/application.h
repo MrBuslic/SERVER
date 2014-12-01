@@ -323,6 +323,7 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
+	void stopSendFrameInf();
 	void kpiSended();
 	void fullKontrolInf(FrameInf fi, bool sync_frame);
 	///Соединение с монитором

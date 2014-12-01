@@ -23,7 +23,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
 	int int_bv = decode_bv(BV);
 	QMap<WORD, WORD> mchi_inf;
@@ -142,7 +142,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 		}
 	}
 	
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	int m_ind = rx.cap(1).toUInt() - 1;
 	int int_bv = decode_bv(BV);
@@ -183,7 +183,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
@@ -542,7 +542,6 @@ int MApplication::CHTENIE_MASSIVA_UFK_impl(QString BV, QString M, QVariantList& 
 	return SUCCESS;
 }
 
-
 int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 {
 	int res = SUCCESS;
@@ -556,7 +555,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 

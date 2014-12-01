@@ -18,6 +18,9 @@ bool SyncFramesClass::checkData(DATA_TYPE type)
 
 void SyncFramesClass::receiveNewInf(QVariantList inf)
 {
+	if(!receive_frame_inf)
+		return;
+
 	while(inf.count() != MAX_IND)
 		inf << QVariant();
 
@@ -38,6 +41,7 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 
 QVariant SyncFramesClass::getData(DATA_TYPE type)
 {
+	receive_frame_inf = true;
 	waitNewFrame(type);
 
 	QVariant ret_val;
@@ -47,20 +51,17 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 	if(frames_inf.count() > type)
 	{
 		if(type == SCHBK)
-		{
-			ret_val = QVariantList() << frames_inf[type].toULongLong() 
-									 << frames_inf[SCHBK_LEN].toUInt();
-		}
+			ret_val = frames_inf[type].toULongLong();
 		else
 		{
 			quint32 tmp = frames_inf[type].toUInt();
 			if(tmp > 0)
 			{
 				frames_inf[type] = --tmp;
-				ret_val = 1;
+				ret_val = true;
 			}
 			else
-				ret_val = 0;
+				ret_val = false;
 		}
 	}
 	return ret_val;
@@ -68,6 +69,8 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 
 void SyncFramesClass::clearData()
 {
+	receive_frame_inf = false;
+	emit stopSendFrameInf();
 	frames_inf.clear();
 }
 

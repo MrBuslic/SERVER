@@ -15,6 +15,9 @@
 #include <QAxFactory>
 #include <QTimer>
 #include <QTime>
+#include "MCAPUOP.h"
+#include "SHRFunc/MPSHMPR.h"
+#include "Ibep\IbepClass.h"
 #pragma warning (pop)
 
 #include "Counters.hpp"
@@ -103,11 +106,13 @@ enum ERROR_CODES
 #include <boost/spirit/include/qi_raw.hpp>
 #include <boost/spirit/include/qi_int.hpp>
 
+#include <syncframes.h>
+#include "IbepThread.h"
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
 void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
-#include <syncframes.h>
 
 	/**
  *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
@@ -168,6 +173,16 @@ public:
 		imit_inf_cbk = inf;
 	}
 #endif
+
+#include "upravlenie_ibep.h"
+private:
+
+//-------------------------------------------------------------
+	
+	QString errorMCALIBStr;
+
+	bool isCVK;
+	
 public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
@@ -186,8 +201,6 @@ public:
 	{
 		return imit_kvit_word;
 	}
-
-
 // wstring -> QString
 	QString ws2qs(const std::wstring& str)
 	{
@@ -243,7 +256,10 @@ public:
 	void write_OS(int _os);
 	///Запись признака достоверности последнего обмена по МКО
 	void set_exchange_flag(bool _flag);
-
+	SyncFramesClass& getSyncFramesClass()
+	{
+		return sync_frames;
+	}
 	QString get_bv();
 	QString get_utc();
 	/**
@@ -311,11 +327,8 @@ public:
 		return *static_cast<T*>(itr->second);
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
+	static HMODULE MCA_LIB;
 private:
-	QVariant getFrameDataForSync(int type)
-	{
-		return sync_frames.getData(static_cast<SyncFramesClass::DATA_TYPE>(type));
-	}
 	struct styk_str
 	{
 		styk_str() : in1(0), in2(0), msg("") {}
@@ -418,8 +431,6 @@ private:
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 
 	AB_Imitator* get_ab_imitator(int MKO, int ADR);
-
-
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
 	{
@@ -935,6 +946,36 @@ public slots:
 	int VK_STIR_ADR_VCH(int ADR);
 	int VK_STIR_KMD_VCH(QString NOM_KOM);
 	int VK_STIR_VSE_VCH();
+
+	int SOSTOYANIE_IBEP(QVariant& IMYA);
+	int INFORMACIYA_IBEP(QVariant& IMYA);
+	int PODKL_K_IBEP();
+	int OTKL_IBEP();
+	int USTANOVKA_NAPR_IBEP(double NAPR);
+	int PODKL_KOMMUT_BS();
+	int OTKL_KOMMUT_BS();
+	int PODKL_NEKOMMUT_BS();
+	int OTKL_NEKOMMUT_BS();
+	int PERIOD_TOKA_UTECHKI(int VREMYA);
+	int VKL_KONTROL_TOKA_UTECHKI();
+	int OTKL_KONTROL_TOKA_UTECHKI();
+	int PODKL_K_CVK();
+	int OTKL_CVK();
+	int USTANOVIT_NPK_MOSHH(int N, QString PR);
+	int SNYAT_NPK_MOSHH();
+	int USTANOVIT_NPK_IZOLYACII(int R, QString PR);
+	int SNYAT_NPK_IZOLYACII();
+
+	int PODKLYUCHIT_MPSH(int KR, int MKO);
+	int OTKLYUCHIT_MPSH();
+	int PODKLYUCHIT_MPR(int KR, int MKO, int FK);
+	int OTKLYUCHIT_MPR();
+	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
+	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
+	int REZHIM_PRIEMA_MCA(int REZHIM);
+	int ZAVERSHENIE_SEANSA_MPSH();
+	int ZADANIE_RAB_KA(int KA, int SI);
+	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -953,9 +994,19 @@ private:
 	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
 	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
+	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
+	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
+	void sendIbepData();
+/////////////////////////////////////////////////////////
+	// слот получения сообщения МКО
+	void slotWaitMsg(int KS, int chan, QVariantList data);
+
+	// слот получения информации о подаче питания
+	void slotIBEPIncl();
+/////////////////////////////////////////////////////////
 	void ExecuteASNCmd(int cmd, QString str);
 
 	void Interupt()
@@ -968,6 +1019,12 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
+	void needSendFrameInf();
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
+	 *	\param ibep_state - состояние ИБЭП
+	 */
+	void changeIbepStatus(QString state_str);
 	void kpiSend();
 	void dataFromFrame(QVariantList frame_data);
 	/**
@@ -1024,6 +1081,12 @@ signals:
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
+	QString settings_fname;
+	QString mca_dll_path;
+	QString strByParams(double U, double I, double P, int Rmin, int Rmax);
+	IbepStateThread ibep_thread;
+	QTimer ibep_timer;
+	IBEPClass ibep_cl;
 	FRAME_MODS cur_mode;
 	SyncFramesClass sync_frames;
 	bool vch_mpsh;
@@ -1036,12 +1099,11 @@ private:
 	COUNTER_MAP m_counters;
 	static NARABOTKI narabs;
 	QList<int> make_rek_mid_pyro(int i_1, QList<int>& source);
-
 	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
 	template<int modeCode>
 	int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
-
+	void connectToIbep();
 	int SET_DIRECTIVE(int Code, QVariantList data = QVariantList(), int timeout = 60);
 
 	typedef bool (CBKModuleDevice::*tpMethod)(RomInteractionInterface* pRom, QString romname);
@@ -1098,6 +1160,7 @@ private:
 	QVariantList frames_data_for_mode;
 	bool checkFrameData(int type);
 	bool schwarz_found;
+	#include "MSHRFNC.h"
 };
 
 // Вывод сообщения в лог + возврат кода

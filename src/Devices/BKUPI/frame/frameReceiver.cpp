@@ -439,8 +439,8 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 			if(need_receive_frames)
 			{
 				++frame_num;
-				if(frame_num > ProcessFrameInf::frames_max)
-					frame_num = 1;
+				if(frame_num > pfi.getMaxFrames())
+					pfi.setMaxFrames(1);
 
 				res = saveFrame(receive_inf);
 			}
@@ -498,7 +498,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	emit frameInfToFile(inf_str);
 	emit frameInfToFile(pfi.fetchInf(receive_inf, fi, imit_inf));
 	
-	int need_next_frame_num = (need_frame_num +1 > ProcessFrameInf::frames_max) 
+	int need_next_frame_num = (need_frame_num +1 > pfi.getMaxFrames()) 
 								? 1 : need_frame_num +1;
 	bool need_sync = (frame_num == need_frame_num) || (frame_num == need_next_frame_num);
 	if(need_sync)
@@ -727,7 +727,12 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 
 void FrameTcpReceiver::kpiSend()
 {
-	need_frame_num = (frame_num + 1 > ProcessFrameInf::frames_max) ? 1 : frame_num + 1;
+	need_frame_num = (frame_num + 1 > pfi.getMaxFrames()) ? 1 : frame_num + 1;
+}
+
+void FrameTcpReceiver::stopSendFrameInf()
+{
+	need_frame_num = -1;
 }
 
 void FrameTcpReceiver::run()

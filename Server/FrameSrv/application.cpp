@@ -80,7 +80,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MBASEModule>();
 		addModule<MBKUPIModule>();
 
-		auto mki_module = addModule<MKIModule>(false);
+		MKIModule* mki_module = addModule<MKIModule>(false);
 		const auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
 		connect(&mki_receiver, SIGNAL(FrameReceived(FrameInf, bool)), this, 
@@ -89,7 +89,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 		
-		auto mkprm_module = addModule<MKPRMModule>();
+		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
 		const auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
 
 		connect(&mkprm_receiver, SIGNAL(FrameReceived(FrameInf, bool)), this, 
@@ -602,4 +602,11 @@ int MApplication::maxFrames()
 		val = default_val;
 
 	return val;
+}
+void MApplication::stopSendFrameInf()
+{
+	if(frame_source == MKI)
+		(*getModuleReference<MKIModule>())->getFrameReceiver().stopSendFrameInf();
+	else
+		(*getModuleReference<MKPRMModule>())->getFrameReceiver().stopSendFrameInf();
 }

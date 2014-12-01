@@ -52,7 +52,7 @@ public:
 	void stopMKIreceiveFrames();
 	void getMKIReceiveFrames(QList<FrameInf>& list);
 	void stopMKI();
-	const ProcessFrameInf& getCBKInfDescriptor();
+	ProcessFrameInf& getCBKInfDescriptor();
 	QStringList getFrameFileNames();
 	FrameTcpReceiver& getFrameReceiver();
 	FrameTcpSender& getFrameSender();
