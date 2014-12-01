@@ -299,4 +299,5 @@ int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 	//frame_handler.init_frame(tmp_frame);
 
 	//return SUCCESS;
+	return NOT_IMPLEMENTED;
 }
