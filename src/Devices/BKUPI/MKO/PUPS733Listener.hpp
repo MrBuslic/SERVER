@@ -71,7 +71,8 @@ public:
 				throw std::exception("Не передан ПУПС");
 
 			pups = words[1];
-			SSignalClass::Instance().toLog(QString("Получен ПУПС 14Р733 %1").arg(pups));
+			SSignalClass::Instance().toLog(QString("Получен ПУПС 14Р733 %1").arg(pups),
+				ClientMessage::msgDebugLogging);
 		}
 	}
 	/**

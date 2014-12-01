@@ -15,6 +15,7 @@
 #pragma warning (pop)
 
 
+#include "log_message.hpp"
 enum ERROR_CODES
 {
 	SUCCESS = 0,
@@ -96,6 +97,7 @@ class MApplication : public QObject, public QAxBindable
     Q_CLASSINFO("RegisterObject", "yes")
 public:
 	MApplication(QObject *parent = 0);
+	enum FRAME_MODS {VTF = 0, PI15, PI8};
 	~MApplication()
 	{
 		 FreeLibrary(MCA_LIB);
@@ -142,6 +144,7 @@ public:
 	int cur_rezh;
 	static DWORD sendIbepErrMSg(PMSG_PUOP kpi, void* par);
 private:
+	FRAME_MODS cur_mode;
 	enum data_type{KVIT_KPI = 0, KVIT_SCHZK, SCHBK};
 	enum kvit_enum{DA_SCHZK_PK1= 0x1, DA_SCHZK_PK2 = 0x2, DA_KPI1 = 0x3, DA_KPI2_KS = 0x4, DA_KPI2_IS = 0xf};
 	enum rezh_type{IMIT_SINCHR_REZH = 0, IMIT_KPI_REZH, NO_IMIT_REZH};
@@ -203,9 +206,9 @@ public slots:
 	{
 		emit toProtocols(message);
 	}
-	void toLog(QString message)
+	void toLog(QString message, ClientMessage::MsgTypes message_type = ClientMessage::MsgTypes::msgDebugLogging)
 	{
-		emit toLogs(message);
+		emit toLogs(message, message_type);
 	}
 	int SOSTOYANIE_IBEP(QVariant& IMYA);
 	int INFORMACIYA_IBEP(QVariant& IMYA);
@@ -241,7 +244,6 @@ public slots:
 		emit emitSendKPI(name, args);
 	}
 	void getFrameData(QVariantList& res_list, data_type type, QObject* obj);
-	void frameDataSlot(QVariantList data);
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -257,7 +259,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int message_type);
 	void NPKError(int code, QString msg);
 	void emitSendKPI(QString name, QVariantList args);
 	void emitRemoteCall(QString name, QVariantList args, int& res);

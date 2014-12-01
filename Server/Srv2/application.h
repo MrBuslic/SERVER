@@ -78,6 +78,27 @@ enum ERROR_CODES
 
 #include <windows.h>
 
+class KP100_thread : public QThread
+{
+	Q_OBJECT
+public:
+	KP100_thread() : QThread(), running(false){}
+	void set_kp50_handler(KP50ModuleDevice* _kp50_handler) 
+	{
+		kp50_handler = _kp50_handler;
+	}
+	void stop_thread()
+	{
+		running = false;
+	}
+	void run();
+private:
+	bool running;
+	KP50ModuleDevice* kp50_handler;
+signals:
+	void kp100_u(double u);
+};
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -344,9 +365,9 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(const QString& message)
+	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
 	{
-		signalObj->toLog(message);
+		signalObj->toLog(message, type);
 	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
@@ -430,6 +451,8 @@ public slots:
 	int KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM);
 	int KONTROL_ZAMYKANIYA_BS();
 	int CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA);
+	int VKL_OPROS_KP100();
+	int VYKL_OPROS_KP100();
 	
 
 	int PODKLYUCHIT_NAGRUZKI_KU(QString TIP);
@@ -456,6 +479,8 @@ public slots:
 	int SOSTOYANIE_IMIT_KADR();
 	int OTKLYUCHIT_IMIT_KADR();
 	int OCHISTIT_IMIT_KADR();
+	int REZHIM_IMIT_KADR(QString REZH);
+	int FAJL_IMIT_KADR(QString IMYA);
 
 
 protected:
@@ -503,7 +528,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int message_type);
 	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -529,6 +554,7 @@ signals:
 
 	void keepAlive();
 	void NPKError(int code, QString msg);
+	void kp100_u(double u);
 private:
 	QList<int> oks_on_npk;
 	QMap<int, int> kontrol_ads_chans;
@@ -582,8 +608,8 @@ private:
 	HANDLE TPOErrorEvent;
 	QVariantList startCurrents;
 	//QSettings m_config;
-	boost::shared_ptr<commonLib::MonAppl> mon;
 	QStringList startupErrors;
+	KP100_thread kp100_thread;
 
 };
 

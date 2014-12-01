@@ -30,6 +30,8 @@ enum BU_PREFIXES
 ///Перечисление кодов СК СПО_БУ
 enum SK_CODES
 {
+	SK_MCHT_AB			= 0x01,
+	SK_MZAP_AB			= 0x02,
 	SK_UST_BV			= 0x03,
 	SK_ISHVVS			= 0x04,
 	SK_ZAP_M			= 0x06,
@@ -106,6 +108,7 @@ class OMNIBUSModuleBU : public QObject, public Dereferencer<OMNIBUSModuleDeviceB
 	Q_OBJECT
 
 private:
+	static const int OWN_ADDRESS = 1; // адрес МКПА на МКО
 	///Инициализация объекта
 	OMNIBUSModuleBU();
 	///Монитор МКО

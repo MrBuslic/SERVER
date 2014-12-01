@@ -189,7 +189,7 @@ QString CBKModuleDevice::pkoIfAddr = "";
 
 void CBKModule::testEmit(const QString& msg)
 {
-	SSignalClass::Instance().toLog(msg);
+	SSignalClass::Instance().toLog(msg, ClientMessage::msgCBK);
 }
 
 /*!
@@ -207,7 +207,11 @@ int CBKModuleDevice::CheckImageType(QString romname)
 {
 	int Sectors[8];
 	int retval = 0;
-
+	if (rom == NULL)	//rom инициализируется в зависимостях. Если нул, значит зависимости нет.
+	{
+		retval = romNotInit;
+		return retval;
+	}
 	try
 	{
 		DummyRomInterface dummyIf;
@@ -402,7 +406,7 @@ unsigned int CBKModuleDevice::get_Chan(const QString& chan) const
 
 static void testLogger(const QString& s)
 {
-	SSignalClass::Instance().toLog(s);
+	SSignalClass::Instance().toLog(s, ClientMessage::msgCBK);
 };
 
 CBKModuleDevice::CBKModuleDevice() : HWDevice(), mem_server(&testLogger)
@@ -662,12 +666,21 @@ CBKModule::CBKModule()
 
 HWModule& CBKModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
-	switchDevice("ТПО ВК");
-	(**this)->set_Adr(dev_name, _dev);
-	if(!dev_name.compare("RS-422"))
+	try
 	{
-		(**this)->pkoIfAddr = _dev->get_rsrc_addr();
-		(**this)->initPKO();
+
+		switchDevice("ТПО ВК");
+		(**this)->set_Adr(dev_name, _dev);
+		if(!dev_name.compare("RS-422"))
+		{
+			(**this)->pkoIfAddr = _dev->get_rsrc_addr();
+			(**this)->initPKO();
+		}
+		SSignalClass::Instance().toLog(QString("Установлена зависимость %1 %2").arg(dep_name).arg(dev_name));
+	}
+	catch (std::exception& err)
+	{
+		SSignalClass::Instance().toLog(err.what()); 
 	}
 	return *this;
 }
@@ -822,7 +835,7 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 	}
 	catch (const std::exception& err)
 	{
-		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what());
+		SSignalClass::Instance().toLog(QString(typeid(err).name()) + ". " + err.what(), ClientMessage::msgCBK);
 	}
 	return res;
 }

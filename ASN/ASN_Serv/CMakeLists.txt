@@ -12,7 +12,7 @@ set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer QAxContainer REQUIRED)
 include (${QT_USE_FILE})
 
-ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC ZAPROS KPI PUPS733 kpi_lib KPRD OLS Settings Generated_tables)
+ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC ZAPROS KPI PUPS733 Settings Generated_tables)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 include(ComponentModify.txt)

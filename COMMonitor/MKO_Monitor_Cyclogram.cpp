@@ -1,0 +1,102 @@
+#include "MKO_Monitor.h"
+#include "ListenersCommitter.h"
+#include "Cycle/CycleCore.h"
+#include <QAxFactory>
+
+using namespace BUCycle;
+
+bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun) 
+{
+	QString xmlPath = QAxFactory::serverDirPath() + QString("/cyclogram/");
+	QString fullPath = xmlPath + fname;
+
+	if (!QFile::exists(fullPath))
+		return false;
+
+	if (isRunningCyclogram())
+		return false;
+
+	pRunningCyclogram = Cyclogram_LoadFromFile(
+		QTextCodec::codecForName("CP1251")->fromUnicode(fullPath).data(),
+		pCommitter.get());
+	if (!pRunningCyclogram)
+		return false;
+
+	pRunningCyclogram->SetExternalInterface(pHelper.get());
+	if (!stepsToRun.empty())
+		pRunningCyclogram->FilterStages(stepsToRun);
+
+	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
+		this, SIGNAL(toProtocolList(QVariantList))/*, Qt::DirectConnection*/))
+		return false;
+
+	qRegisterMetaType<BUCycle::Cyclogram::STEP_TO_RESULT>("BUCycle::Cyclogram::STEP_TO_RESULT");
+	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
+		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT))/*, Qt::DirectConnection*/))
+		return false;
+
+	if (!connect(this, SIGNAL(InitCyclogramSteps()),
+		pRunningCyclogram, SLOT(Setup())))
+		return false;
+
+	if (!connect(this, SIGNAL(ForceCyclogramStop()),
+		pRunningCyclogram, SLOT(ForceStop())))
+		return false;
+
+	// Сброс результатов предыдушего запуска
+	latestCyclogramResults = false;
+	latestCyclogramMessages = QVariantList();
+	latestCyclogramStepResults = Cyclogram::STEP_TO_RESULT();
+
+	emit InitCyclogramSteps();
+	return true;
+}
+
+bool Mko_Monitor::isRunningCyclogram()
+{
+	return (pRunningCyclogram != nullptr);
+}
+
+bool Mko_Monitor::getCyclogramResult(QVariantList& messages)
+{
+	if (isRunningCyclogram())
+	{
+		messages = pRunningCyclogram->getMessages();
+		return pRunningCyclogram->GetSuccess();
+	}
+
+	messages = latestCyclogramMessages;
+	return latestCyclogramResults;
+}
+
+void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages, 
+	Cyclogram::STEP_TO_RESULT stepResults )
+{
+	latestCyclogramResults = result;
+	latestCyclogramMessages = messages;
+	latestCyclogramStepResults = stepResults;
+
+	QTimer::singleShot(1000, pRunningCyclogram, SLOT(SafeToDelete()));
+	pRunningCyclogram = nullptr;
+}
+
+bool Mko_Monitor::stopCyclogram()
+{
+	if (!isRunningCyclogram())
+		return false;
+
+	//pRunningCyclogram->ForceStop();
+	emit ForceCyclogramStop();
+	return true;
+}
+
+bool Mko_Monitor::getCyclogramStepsState(const QVariantList& steps)
+{
+	if (isRunningCyclogram())
+	{
+		return pRunningCyclogram->GetStagesSuccess(steps);
+	}
+
+	return Cyclogram::GetStagesSuccess(latestCyclogramStepResults, steps);
+}
+

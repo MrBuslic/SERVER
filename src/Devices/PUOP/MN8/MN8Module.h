@@ -85,7 +85,7 @@ public:
 	*	\brief Запуск измерений
 	*	\param one_period - признак настройки на один период
 	*/	
-	void start_measuring(int seconds);
+	void start_measuring(int seconds = 3);
 	///Останов измерений
 	void stop_measuring();
 	/**

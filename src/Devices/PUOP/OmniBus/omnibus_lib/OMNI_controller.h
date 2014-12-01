@@ -71,6 +71,7 @@ public:
 	 * \param WORDS - слова данных
 	 */
 	bool send_data(int address, int subaddress, int word_count, unsigned short* WORDS);
+	bool send_data_cycle(int address, int subaddress, int word_count, unsigned short* WORDS, int mcsecs_timeout);
 	/*!
 	 * \brief Отправка сообщения по уже сформированному командному слову
 	 * \param ks - заранее сформированное командное слово
@@ -99,6 +100,11 @@ public:
 	*/
 	int get_last_cwd();
 	/**
+	*	\brief Запрос ответного слова последнего сообщения, отправленного контроллером
+	*	\return Ответное слово последнего сообщения, отправленного контроллером
+	*/
+	int get_last_swd();
+	/**
 	*	\brief Установка линии основная/резервная
 	*	\param reserve - если true - основная, иначе - резервная
 	*/
@@ -122,6 +128,7 @@ public:
 	*	\param bitpos - номер бита
 	*/
 	void set_error_type(std::string _name, int value, int count, int wordpos, int bitpos);
+
 private:
 	/**
 	*	\brief Обобщающая функция отправки сообщений
@@ -148,9 +155,10 @@ private:
 	COMMANDS commands;
 	///Линия основная/резервная
 	mutable int BUS;
-	///Командное слово посднего сообщения
+	///Командное слово последнего сообщения
 	int last_cwd;
-
+	///Ответное слово последнего сообщения
+	int last_swd;
 #ifdef TEST_ENV
 public:
 	static int last_cwd_res;

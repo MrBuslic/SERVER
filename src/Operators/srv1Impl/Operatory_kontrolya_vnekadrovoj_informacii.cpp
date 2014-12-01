@@ -1892,6 +1892,35 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
+int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1) 
+{
+	static std::map<QString, int> ONA_TMChans = boost::assign::map_list_of\
+		("РБ_ТМ", 1)
+		("РЗ_ТМ", 2)
+		("ФБ_ТМ", 3);
+
+	QMap<QString, int> argmap;
+	QVariantListToQMapStringToInt(IMYA1_ZNACHENIE1, &argmap);
+		
+	LKAModule& lka = getModuleReference<LKAModule>();
+	lka.switchDevice("ЛКА 14Р732");  // этот ЛКА находится на том же МДС, что и ОНА
+	std::bitset<32> tele = (int)((*lka)->mds()->GetTelemetry());
+
+	bool teleOK = true;
+	for (auto it = argmap.begin(); it != argmap.end(); ++it)
+	{
+		auto chanInfo = ONA_TMChans.find(it.key());
+		if (chanInfo == ONA_TMChans.end())
+			throw std::invalid_argument("Недопустимое имя канала");
+		bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
+		if (teleChanFail)
+			toLog(QString("ТМ ОНА %s НЕ НОРМA").arg(chanInfo->first));
+		teleOK |= teleChanFail;
+	};
+
+	return teleOK ? SUCCESS : LOGIC_ERROR;
+}
+
 int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 {
 	int res = SUCCESS;
@@ -2054,7 +2083,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 {
 	bool res = true;
 	STD_VYX.clear();
-	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики ОНА");
+	MT8K4LModuleDevice* mt8_handler = getModuleReference<STUFFModule>().getMT8K4L("Термодатчики БСДК");
 	ViReal64* tmp_data = mt8_handler->GetData();
 	for (int i = 0; i<6; ++i)
 	{
@@ -2267,289 +2296,24 @@ int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, QV
 	return SUCCESS;
 }
 
-//////////////////////////////////////////////////////////////////////////
-
-bool MApplication::KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
-	const QString& arrName)
+static QString DumpArrayToHexString(const QVariantList& data)
 {
-	if (data.empty())
-	{
-		toProtocol("От монитора получен пустой массив!");
-		return false;
-	}
-
-	// DEBUG INFO!
-	QString strvals = QString("Массив %1:\n").arg(arrName);
+	QString strvals;
 	for (auto it = data.constBegin(); it != data.constEnd(); ++it)
 	{
-		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
+		int idx = std::distance(data.constBegin(), it);
+
+		if ((idx % 16) == 0)
+			strvals += QString("\n @%1 | ").arg(idx+1, 4, 10, QChar('0')); // перенос каждые 16 СД, нумеруем с 1
+		else if ((idx % 4) == 0)
+			strvals += " "; // двойной пробел между группами в 4 СД
+
+		if (it->isValid())
+			strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
+		else
+			strvals += QString("**** ");
 	}
-	toProtocol(strvals);
-
-	bool retFlag = true;
-	for (auto it = refValues.constBegin(); it != refValues.constEnd(); ++it)
-	{
-		QVariantList tmp = it->toList();
-		int idx = tmp.at(0).toInt();
-		int refVal = tmp.at(1).toInt();
-
-		if ((idx - 2) > data.size()) // входная нумерация с 1!
-		{
-			retFlag = false;
-			toProtocol(QString("Элемент #%1 отсутствует в полученном массиве!").arg(idx));
-			continue;
-		}
-
-		int realVal = data.at(idx - 1).toInt(); // входная нумерация с 1!
-		if (refVal != realVal) 
-		{
-			retFlag = false;
-			toProtocol(QString("Несравнение элемента #%1: эталон = 0x%2, значение = 0x%3")\
-				.arg(idx-1).arg(refVal, 0, 16).arg(realVal, 0, 16));
-		}
-	}
-
-	return retFlag;
+	return strvals;
 }
 
 
-bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
-	const BU_Data::DataArrayId arrId)
-{
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList data;
-	mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
-
-	if (data.empty())
-	{
-		toProtocol("От монитора получен пустой массив!");
-		return false;
-	}
-
-	// DEBUG INFO!
-	QString strvals = QString("Массив:\n");
-	for (auto it = data.constBegin(); it != data.constEnd(); ++it)
-	{
-		strvals += QString("%1 ").arg(it->toInt(), 4, 16, QChar('0'));
-	}
-	toProtocol(strvals);
-
-	// DEBUG INFO!
-	strvals = QString("Массив (значения):\n");
-	strvals += BU_Data::ArrayDescriptionsHolder::DumpArray(arrId, data);
-	toProtocol(strvals);
-
-	strvals.clear();
-	bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, strvals);
-	if (!ok)
-	{
-		toProtocol(strvals);
-		return false;
-	}
-
-	return true;
-}
-
-int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
-{
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	int arrID = M.remove(0, 1).toInt();	 // отрезаем букву М
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList arrData;
-	mon->getMArray_MKO(arrData, arrID, rawSeconds);
-
-	QVariantList NOM_ZNACH_inc;
-	for (auto it = NOM1_ZNACH1.begin(); it != NOM1_ZNACH1.end(); ++it)
-	{
-		QVariantList tmp = it->toList();
-		tmp[0].setValue(tmp.at(0).toInt() + 1);
-		NOM_ZNACH_inc.push_back(tmp);
-	}
-
-	return KONTROL_MASSIVA(NOM_ZNACH_inc, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
-{
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	int arrID = M.remove(0, 1).toInt();	 // отрезаем букву М
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList arrData;
-	mon->getMArray_MBK04(arrData, arrID, rawSeconds);
-
-	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " УФК") ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
-{
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	int arrID = M.remove(0, 1).toInt();	 // отрезаем букву М
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList mkoData, ufkData;
-	mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
-	mon->getMArray_MKO(mkoData, arrID, rawSeconds);
-
-	bool retFlag = true;
-
-	int ufkLen = mkoData.length(), mkoLen = mkoData.length();
-	if (ufkLen != mkoLen)
-	{
-		retFlag = false;
-		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, МКО = %2 слов")\
-			.arg(ufkLen).arg(mkoLen));
-	}
-
-	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "МКО");
-	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, ufkData, "УФК");
-
-	int maxLen = max(ufkLen, mkoLen);
-	for (int i = 0; i < maxLen; ++i)
-	{
-		if (i > ufkLen - 1)
-		{
-			toProtocol(QString("Элемент %1 отсутствует в массиве УФК").arg(i));
-			continue;
-		}
-
-		if (i > mkoLen - 1)
-		{
-			toProtocol(QString("Элемент %1 отсутствует в массиве МКО").arg(i));
-			continue;
-		}
-
-		int ufkVal = ufkData.at(i).toInt(), mkoVal = mkoData.at(i).toInt();
-		if (ufkVal != mkoVal) 
-		{
-			toProtocol(QString("Элемент %1 различается в массивах: УФК = 0x%2, МКО = 0x%3")\
-				.arg(i).arg(ufkVal, 4, 16, QChar('0')).arg(mkoVal, 4, 16, QChar('0')));
-
-			retFlag = false;
-		}
-	}
-
-	return retFlag ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_TM_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M7) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_SM_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M5) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_IM_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M8) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_MIRPK_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_MIRPK) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_TMCI_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_MCI) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_UPR_INF_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_UPR_INF) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_NAVIG) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_ORIENTACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_ORIENT) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_VREMYA_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_VREMYA) ? SUCCESS : LOGIC_ERROR;
-}
-
-int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH1)
-{
-	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_KORR) ? SUCCESS : LOGIC_ERROR;
-}
-
-//////////////////////////////////////////////////////////////////////////
-
-QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted)
-{
-	M.replace(QChar('М'), QChar('M')); // кириллицу на латиницу
-	
-	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(M);
-
-	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
-	double rawSeconds = get_bv_seconds_double(BV);
-
-	QVariantList data;
-	if (isMBK04)
-		mon->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
-	else
-		mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
-
-	if (data.empty())
-	{
-		throw std::runtime_error("От монитора получен пустой массив!");
-	}
-
-	if (!makeFormatted)
-		return data;
-
-	return BU_Data::ArrayDescriptionsHolder::DumpArrayValues(arrId, data);
-}
-
-int MApplication::CHTENIE_MASSIVA_MKO_SD_impl(QString BV, QString M, QVariantList& vals)
-{
-	vals.clear();
-	vals = GetValues(BV, M, false, false);
-	return SUCCESS;
-}
-
-int MApplication::CHTENIE_MASSIVA_MKO_impl(QString BV, QString M, QVariantList& vals)
-{
-	vals.clear();
-	vals = GetValues(BV, M, false, true);
-	return SUCCESS;
-}
-
-int MApplication::CHTENIE_MASSIVA_UFK_SD_impl(QString BV, QString M, QVariantList& vals)
-{
-	vals.clear();
-	vals = GetValues(BV, M, true, false);
-	return SUCCESS;
-}
-
-int MApplication::CHTENIE_MASSIVA_UFK_impl(QString BV, QString M, QVariantList& vals)
-{
-	vals.clear();
-	vals = GetValues(BV, M, true, true);
-	return SUCCESS;
-}

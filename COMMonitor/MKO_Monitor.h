@@ -13,6 +13,8 @@
 #include <omnibus.h>
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
+#include "Counters.hpp"
+
 #include "BU_DataStructs.h"
 #include "Listeners/OKNPK.h"
 #include "Listeners/MCANPK.h"
@@ -25,10 +27,13 @@
 #include "Cycle/CycleXMLReader.h"
 #include "Cycle/CycleCore.h"
 
+#include "log_message.hpp"
+
 class MonCyclogramService;
 class MonListenerService;
-class ListenersCommiter;
+class ListenersCommitter;
 class MessageDumper;
+class MArrayReader;
 
 /**
 *	\class Mko_Monitor
@@ -39,7 +44,7 @@ class Mko_Monitor : public QThread
 	Q_OBJECT
 
 public:
-	static const int MSG_POLL_DELAY = 5; // in ms
+	static const int MSG_POLL_DELAY = 75; // in ms
 	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
 	//typedef std::list<OMNI_msg> msg_list;
@@ -62,38 +67,28 @@ public:
 	*/
 	QString timeStamp();
 
-	/**
-	*	\brief Изменение флага успешной регистрации сообщения
-	*	\param flag - требуемое значение флага
-	*/
-	void setRetrievedFlag(bool flag);
-
-	/**
-	*	\brief Получение флага успешной регистрации сообщения
-	*	\return Значение флага успешной регистрации сообщения
-	*/
-	bool getRetrievedFlag();
-
 	/// Компоненты монитора
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
-	void setupOKsMonitor(bool activeFlag);
-	void setupMBK04Monitor(bool activeFlag);
-	void setupMKOArrayMonitor(bool activeFlag);
-	void setupMCANPK(bool activeFlag);
 
 	/// Конфигурация функций НПК
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 	bool configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove);
 	bool configMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 
-	template <class StateStorage>
+	template <class StateStorage, typename TM>
 	QVariantList getMArray( 
 		typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
-		const int arrayID, const double timeAt);
+		const int arrayID, const double timeAt, TM meth);
 
 	/// Доступ к информационным массивам СПО БУ, передаваемым по МКО
+	// Массив на пути в УФК, без заголовков и паддинга
 	QVariantList getMArray_MBK04(const int arrayID, const double timeAt);
+
+	// Массив на пути в УФК, со всеми заголовками и паддингом
+	QVariantList getMArray_MBK04_Full(const int arrayID, const double timeAt);
+
+	// Массив при чтении его с устройства
 	QVariantList getMArray_MKO(const int arrayID, const double timeAt);
 	QVariantList getOKs_MKO(const QVariantList& okIDs, const double timeAt);
 	int getOKRawWord(const int okId);
@@ -102,8 +97,9 @@ public:
 	int setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int _swd);
-	bool terminateMkoXChgWatch(int xchId, XChgMon::XChgState* outState);
+	bool terminateMkoXChgWatch(int xchgId, XChgMon::XChgState* outState);
 	XChgMon::XChgState getXChgState(int id);
+	bool getMkoXChgMessages(int xchgId, QVariantList& outMsgs);
 
 	/// Управление проверкой циклограммы
 	void resetOnboardTimeTracker();
@@ -118,6 +114,9 @@ public:
 
 	void processMcaOkNKPSnapshot(BU_Data::MkoOKSnapshot::Ptr pState);
 
+	/// Вывод в протокол клиента сообщений
+	void sendToProtocol(QVariantList messages);
+
 public slots:
 	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
 
@@ -127,20 +126,18 @@ public:
 	void remove_client();
 	void sendNPK(const NPKException& err);
 	void sendTpoDataError(const TpoDataException& err);
-	void sendToLog(const QVariantList& msg_list);
-	///Мьютекс на модификацию флагов регистрации сообщения
-	QMutex msg_mutex;
-	QList<int> awaited_msgs;
-	int awaited_cwd, awaited_swd, awaited_chan;
-	QWaitCondition retrieve_wait;
+	void sendToLog(const QVariantList& msg_list, 
+		ClientMessage::MsgTypes type);
+	QSet<int> awaited_msgs;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
-	///Флаг успешной регистрации сообщения
-	bool retrieved_flag;
-
+	void reset_monitor();
 private:
+	Counter counter;
+	QTimer log_timer;
 	std::unique_ptr<MonCyclogramService> pHelper;
 	std::unique_ptr<MonListenerService> pListenerHelper;
+	std::unique_ptr<ListenersCommitter> pCommitter;
 	// Выполняемая в настоящий момент циклограмма
 	BUCycle::Cyclogram* pRunningCyclogram;
 	// Признак успешного завершения последней циклограммы
@@ -150,6 +147,7 @@ private:
 	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
 
 	static int clients;
+	MArrayReader* m_arrayDataHolder;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 
@@ -159,15 +157,24 @@ private:
 	*/
 	explicit Mko_Monitor(QObject* parent = 0);
 
+	void InitOmniInterface();
+	void DeinitOmniInterface();
+
+	static QString tickToTime( int tickId );
+
 	int allocXChgId();
-	void setupListener(ListenerPtr pListener, bool activeFlag);
 	void setupXChgListener(BaseXChgListener* pListener, bool activeFlag);
 	/**
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
 	*	\param chan - номер канала, для которого выполняется чтение
 	*/
 	void read_chan(CHANNELS chan, SEQ_Handler::MSGLIST& msgs);
+	void get_messages(SEQ_Handler::MSGLIST& msgs);
 	void CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs);
+
+
+	void loadArrayConfig( const std::string& path );
+	void loadArrayConfig();
 
 	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
@@ -196,12 +203,13 @@ private:
 
 	QDateTime latestOnboardUTC;
 
-	BU_Data::MkoOKSStorage okStates;
 	BU_Data::MkoArraysHolder mkoArrayStates;
 	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
+	BU_Data::MkoOKsStorage* okStates;
+	int m4MessageCount;
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
-	boost::shared_ptr<OMNIBUS_INTERFACE> omnibus;
+	std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
 	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений
@@ -214,7 +222,9 @@ private:
 
 protected:
 	///Переопределение основной функции потока
-	void run();
+	void run() override;
+	void timerEvent(QTimerEvent *event) override;
+	void ReadMKOMessages();
 
 signals:
 	/**
@@ -228,6 +238,11 @@ signals:
 	void checkAliveSignal();
 	void KSFound(int KS, int chan, QVariantList data);
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
+	
+	void InitCyclogramSteps();
+	void ForceCyclogramStop();
+
+	void ProcessMessages();
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
@@ -238,26 +253,27 @@ public slots:
 	void addDebugMessages(QVariantList msgs);	
 };
 
-template <class StateStorage>
+template <class StateStorage, typename TM>
 QVariantList Mko_Monitor::getMArray( 
 	typename BU_Data::MArrayHolder<BU_Data::SnapshotStorage<StateStorage> >* pHolder,
-	const int arrayID, const double timeAt )
+	const int arrayID, const double timeAt, 
+	TM meth)
 {
 	BU_Data::DataArrayId arrBUID = static_cast<BU_Data::DataArrayId>(arrayID);
 	if ((arrBUID < BU_Data::M1) || (arrBUID >= BU_Data::DATA_MAX))
 		throw std::invalid_argument("Неверный идентификатор массива");
-
 
 	typename StateStorage::Ptr sshot = (timeAt < 0) ? 
 		(*pHolder)[arrBUID]->Current() :
 		(*pHolder)[arrBUID]->Get(timeAt);
 
 	if (sshot == nullptr)
-		throw std::exception("Массив с заданной отметкой времени не зарегистрирован");
+		throw std::runtime_error("Массив с заданной отметкой времени не зарегистрирован");
 
-	assert(sshot->getId() == arrBUID);
+	if (sshot->getId() != arrBUID)
+		throw std::logic_error("ОШИБКА: В снимке сохранён неверный идентификатор массива");
 
-	return sshot->getData();
+	return (sshot.get()->*meth)();
 }
 
 SINGLETON_DEF(Mko_Monitor);
@@ -271,6 +287,19 @@ public:
 	QVariantList getOkValues(const QVariantList& ids) override;
 	QVariantList getArray(const BU_Data::DataArrayId arrId) override;
 	void addDebugMessages(const QVariantList& msgs) override;
+private:
+	Mko_Monitor* pParent;
+};
+
+class MonListenerService : public MonitorServicesInterface
+{
+public:
+	MonListenerService(Mko_Monitor* parent);
+	virtual void SetTimeStamp(int tickId, QDateTime utc) override;
+	virtual double GetTime() override;
+	virtual void AppendToLog(const QVariantList& what, 
+		ClientMessage::MsgTypes msgtype) override;
+
 private:
 	Mko_Monitor* pParent;
 };

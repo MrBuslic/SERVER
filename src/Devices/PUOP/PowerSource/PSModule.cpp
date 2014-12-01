@@ -62,7 +62,8 @@ void PSModuleDevice::PS_SET_CURR(double _curr)
 
 bool PSModuleDevice::selfTest()
 {
-	ps_socket.readAll();
+	if(ps_socket.bytesAvailable() != 0)
+		ps_socket.readAll();
 	ps_socket.write("*TST?\r\n");
 	ps_socket.waitForBytesWritten(3000);
 	Sleep(100);
@@ -81,7 +82,8 @@ bool PSModuleDevice::PS_IS_ON()
 
 double PSModuleDevice::PS_GET_VOLT()
 {
-	ps_socket.readAll();
+	if(ps_socket.bytesAvailable() != 0)
+		ps_socket.readAll();
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
@@ -96,7 +98,8 @@ double PSModuleDevice::PS_GET_VOLT()
 
 double PSModuleDevice::PS_GET_CURR()
 {
-	ps_socket.readAll();
+	if(ps_socket.bytesAvailable() != 0)
+		ps_socket.readAll();
 	QString tmp_str = add_str;
 	if (add_str != "")
 		tmp_str.remove(0,1);
@@ -120,9 +123,9 @@ void PSModule::RenewDevices()
 	{
 		SettingsManager config("Cometa", "СПО МКПА МЦА");
 
-		ps_addr = config.GetString("ps_addr", "192.168.0.205");
-		ps_port = config.GetInt("ps_port", 10001);
-		ag_addr = config.GetString("ag_addr", "192.168.0.105");
+		ps_addr = config.GetString("ps_addr", "192.168.1.205");
+		ps_port = config.GetInt("ps_port", 5025);
+		ag_addr = config.GetString("ag_addr", "192.168.1.105");
 		ag_port = config.GetInt("ag_port", 5025);
 
 #ifdef SECOND_SERVER
@@ -170,7 +173,7 @@ bool PSModule::selfTest(const QString& device)
 
 SorensenDevice::SorensenDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ps_addr, PSModule::ps_port)
 {
-	int a = getSocket()->write("*ADR 1\r\n");
+	int a = getSocket()->write("*ADR 31\r\n");
 	getSocket()->waitForBytesWritten(3000);
 }
 

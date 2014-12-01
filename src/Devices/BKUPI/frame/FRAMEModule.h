@@ -188,6 +188,7 @@ public:
 	bool selfTest(const QString& device);
 	void start_imit();
 	void stop_imit();
+	QString rezh;
 	TESTABLE bool is_running();
 	///Обновление списка устройств
 	void RenewDevices(){}

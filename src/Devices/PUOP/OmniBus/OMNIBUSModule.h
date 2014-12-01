@@ -80,6 +80,7 @@ public:
 		OMNIBUSModule& _omni;
 	};
 protected:
+	int geAwaitedOS();
 	///Инициализация объекта
 	OMNIBUSModule();
 	virtual ~OMNIBUSModule(){}
@@ -147,6 +148,7 @@ private:
 	TPO_COMMAND tpo_commands;
 	///Последнее отправленное командное слово
 	int tmp_cwd;
+	int caught_os;
 	///Директивы ТТПО
 	CBK_DIRECTIVE directives;
 	///Монитор МКО
@@ -181,14 +183,14 @@ public:
 	{
 		++restr_counter;
 		under_control = false;
-		SSignalClass::Instance().toLog("Контроль ОС отключен");
+		SSignalClass::Instance().toLog("Контроль ОС отключен", ClientMessage::msgDebugLogging);
 	}
 	void start_command_control()
 	{
 		if(--restr_counter <= 0)
 		{
 			under_control = true;
-			SSignalClass::Instance().toLog("Контроль ОС подключен");
+			SSignalClass::Instance().toLog("Контроль ОС подключен", ClientMessage::msgDebugLogging);
 		}
 
 		if(restr_counter < 0)
@@ -362,6 +364,10 @@ public:
 	void ResetOKsWatch();
 	void WatchForTPO();
 	void ResetTPOWatch();
+
+public slots:
+	void KSFound(int KS, int chan, QVariantList data);
+
 
 #ifdef TEST_ENV
 	static bool selfTest_res;

@@ -1,5 +1,6 @@
 #include "ResManager.h"
 
+EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 
 ResourceLoader::ResourceLoader( HMODULE hMod /*= NULL*/ ) : m_hModule(hMod)
 {

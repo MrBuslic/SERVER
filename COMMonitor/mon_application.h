@@ -56,6 +56,7 @@ signals:
 	void keepClientAlive(int& code);
 	void KSFound(int KS, int chan, QVariantList data);
 	void OnboardTimeTick(int tickId, QDateTime utcStamp);
+	void BvStateChanged(int state);
 
 public slots:
 	void checkAlive();
@@ -63,12 +64,8 @@ public slots:
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
 
-	void setupOKsMonitor(bool activeFlag);
-	void setupMBK04Monitor(bool activeFlag);
-	void setupMKOArrayMonitor(bool activeFlag);
-	void setupMCANPK(bool activeFlag);
-
 	void getMArray_MBK04(QVariantList& outValues, const int arrayID, const double timeAt);
+	void getMArray_MBK04_Full(QVariantList& outValues, const int arrayID, const double timeAt);
 	void getMArray_MKO(QVariantList& outValues, const int arrayID, const double timeAt);
 	void getOKs_MKO(QVariantList& outValues, const QVariantList& okIDs, const double timeAt);
 	void getOKRawWord(int& outValue, const int& okId);
@@ -82,6 +79,8 @@ public slots:
 	void setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId);
+
+	void getMkoXChgMatchedMessages(int xchgId, bool& success, QVariant& result);
 
 	void terminateMkoXChgWatch(int xchgId, bool& success, int& outState);
 
@@ -99,18 +98,6 @@ public slots:
 	double getTBV();
 	QDateTime getUTC();
 
-	/**
-	*	\brief Установка признака ожидания сообщения
-	*	\param chan - номер канала, на котором ожидается сообщение
-	*/
-	void set_awaited_msg(int chan);
-
-	/**
-	*	\brief Получение зарегистрированного сообщения
-	*	\param cwd - возвращаемое по ссылке командное слово сообщения
-	*	\return Ответное слово сообщения
-	*/
-	int retrieve(int& cwd);
 	void set_awaited_ks(int KS);
 	void clear_awaited_ks(int KS);
 	void set_spobu_timer_active(bool flag);
@@ -121,6 +108,7 @@ public slots:
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
 	bool getCyclogramStepsState(const QVariantList& steps);
+	void reset_monitor();
 };
 
 #endif

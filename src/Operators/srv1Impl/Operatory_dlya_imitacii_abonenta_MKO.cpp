@@ -11,6 +11,7 @@ int MApplication::PODKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 	ab_imitator->turn_on();
 	if (!ab_imitator->isRunning())
 		ab_imitator->start();
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
@@ -23,6 +24,8 @@ int MApplication::OTKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 		return SUCCESS;
 	}
 	ab_imitator->turn_off();
+	ab_imitators[MKO].remove(ADR);
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
@@ -32,6 +35,20 @@ int MApplication::ZAPUSTIT_IMIT_AB_impl(int MKO, int ADR)
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
 	ab_imitator->start_program();
+	emit AbImitatorsListUpdate(getAbImitatorsList());
+	return SUCCESS;
+}
+
+int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA)
+{
+	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
+	QVariantList before_list = getAbImitatorsList();
+	if (!ab_imitator->is_on())
+		throw std::exception("Сначала включите имитатор");
+	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
+	QVariantList after_list = getAbImitatorsList();
+	if (after_list != before_list)
+		emit AbImitatorsListUpdate(after_list);
 	return SUCCESS;
 }
 
@@ -59,6 +76,7 @@ int MApplication::OCHISTIT_IMIT_AB_impl(int MKO, int ADR)
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
 	ab_imitator->clear_data();
+	emit AbImitatorsListUpdate(getAbImitatorsList());
 	return SUCCESS;
 }
 
@@ -78,4 +96,38 @@ int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVarian
 		LOG_AND_RETURN("Передано имя несуществующего массива", ARGUMENT_ERROR);
 	ukp_imitator->add_data(itr.value(), get_bv_seconds(BV), NOM1_ZNACH1);
 	return SUCCESS;
+}
+
+int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
+{
+	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
+	if (itr != ab_imitators[MKO].end())
+	{
+		toProtocol("Существует имитатор абонента");
+		REZ = 1;
+		return SUCCESS;
+	}
+	else
+	{
+		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+		int old_chan = (*tmp_handler)->getSelectedChannel();
+		bool old_auto = (old_chan == 2);
+		(*tmp_handler)->setSelectedChannel(CHANNELS(MKO));
+		KU_F4_impl(ADR, "ПОС");
+		(*tmp_handler)->setSelectedChannel(CHANNELS(old_chan));
+		(*tmp_handler)->set_auto_bus(old_auto);
+		if ((*tmp_handler)->get_os() == 0xFF)
+		{
+			toProtocol("Абонент не обнаружен");
+			REZ = 0;
+			return SUCCESS;
+		}
+		else
+		{
+			toProtocol("Существует реальный абонент");
+			REZ = 2;
+			return SUCCESS;
+		}
+	}
+	
 }

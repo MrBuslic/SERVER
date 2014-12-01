@@ -7,6 +7,8 @@
 OmnibusKPI::OmnibusKPI(OMNIBUSModule* omniModule) : got_schbk(false)
 {
 	omnibus_handler = omniModule;
+	//пупс 2/17/15 10 слово 0xc08 + пупс
+	//счбк  запись 2/21/2
 }
 void OmnibusKPI::clearMsgsKpi()
 {

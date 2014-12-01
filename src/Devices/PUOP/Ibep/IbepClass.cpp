@@ -1,0 +1,308 @@
+#include "IbepClass.h"
+#include <qdatetime.h>
+
+#include <Windows.h>
+
+IBEPClass::IBEPClass(QObject* parent) 
+	:	QObject(parent), curCtrlType(OLD), ui_con(0), ibep_con(0)
+		
+{
+	setController(curCtrlType);
+}
+
+bool IBEPClass::isConnected()
+{
+	return (ibep_con->isConnected() && ui_con->isConnected());
+}
+
+bool IBEPClass::connectToIbep()
+{
+	if(ibep_con->isConnected() && ui_con->isConnected())
+	{
+		emit toLog("Соединение уже установлено, повторное соединение не требуется.");
+		return true;
+	}
+	
+	bool ibep_res = true, ui_res = true;
+
+	if(!ibep_con->isConnected())
+	{
+		QTime time;
+		ibep_con->start();
+		time.start();
+		while(time.elapsed() < 15000 && !ibep_con->isConnected())
+		{
+			Sleep(50);
+			QCoreApplication::processEvents();
+		}
+
+		ibep_res = ibep_con->isConnected();
+		
+		if(ibep_res)
+		{
+			QString fname = QString("%1/logs/%2_%3.txt")
+				.arg(QCoreApplication::applicationDirPath())
+				.arg("ibep_log")
+				.arg(QDateTime::currentDateTime().toString("hh.mm.ss.dd.MM.yyyy"));
+
+			ibep_con->startLog(fname);
+		}
+
+		if(curCtrlType == NEW)
+			ibep_res &= static_cast<NewIBEPController*>(ibep_con)->passVerify();
+
+		if(ibep_res)//ТМ после пароля
+			ibep_con->startTM();//запуск опроса ТМ
+	}
+
+	if(!ui_con->isConnected())
+	{
+		QTime time;
+		ui_con->start();
+		time.start();
+		while(time.elapsed() < 15000 && !ui_con->isConnected())
+		{
+			Sleep(50);
+			QCoreApplication::processEvents();
+		}
+		ui_res = ui_con->isConnected();
+	}
+	
+	bool total_res =  ibep_res && ui_res;
+	if(!total_res)
+	{
+		toLog(QString("Соединение c ИБЭП %1").arg(IBEPController::getrStrByRes(ibep_res)));
+		toLog(QString("Соединение c Вольтметр/Амперметр %1").arg(IBEPController::getrStrByRes(ui_res)));
+	}
+	else
+		toLog(QString("Подключение к ИБЭП %1").arg(IBEPController::getrStrByRes(ibep_res)));
+
+	return total_res;
+}
+
+bool IBEPClass::disconnectFromIbep()
+{
+	if(!ibep_con->isConnected() && !ui_con->isConnected())
+		return true;
+
+	float U = 0, I = 0, P = 0;
+	ui_con->getCurrentData(U, I, P);
+	ibep_con->stopTM();
+	ibep_con->setUWithWrite(U);//сохраняем напряжение перед выключением
+
+	 
+	bool ibep_res = ibep_con->stopThread();
+	ibep_res &= !ibep_con->isConnected();
+	ibep_con->stopLog();
+
+	bool ui_res = ui_con->stopThread();
+	ui_res &= !ui_con->isConnected();
+
+	bool total_res =  ibep_res && ui_res;
+	toLog(QString("Разрыв соединения %1").arg(IBEPController::getrStrByRes(total_res)));
+	return total_res;
+}
+
+bool IBEPClass::setU(float Unew)
+{
+	ibep_con->stopTM();
+	bool res =  ibep_con->setU(Unew);
+	ibep_con->startTM();
+	return res;
+}
+
+char IBEPClass::getBSStates()
+{
+	ibep_con->stopTM();
+	unsigned char state_byte = 0;
+	char res = ibep_con->allContactorStates(state_byte) ? char(state_byte) : -1;
+	ibep_con->startTM();
+	return res;
+}
+
+bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
+{
+	bool res = false;
+	unsigned char state_byte = 0;
+	QTime wait_time;
+	
+	
+	if(curCtrlType == OLD)
+		static_cast<OldIBEPController*>(ibep_con)->setSilence();
+
+	if(ibep_con->allContactorStates(state_byte))
+	{
+		if(on)
+		{
+			if(state_byte & mask)
+				return true;
+
+			if(curCtrlType == OLD)
+				static_cast<OldIBEPController*>(ibep_con)->setSilence();
+
+			bool tmp_res = true;
+			wait_time.start();
+			if((num == 1) && (curCtrlType == NEW))
+			{
+				ui_con->setMonitorFlag(false);
+
+				tmp_res = ibep_con->contactorON(num); 
+
+				if((num == 1) && (curCtrlType == NEW))
+					waitStableU();//ожидание стабилизации напряжения
+
+				ui_con->setMonitorFlag(true);
+			}
+			else
+				tmp_res = ibep_con->contactorON(num); 
+
+			if(!tmp_res)
+				return false;
+		}
+		else
+		{
+			if(!(state_byte & mask))
+				return true;
+
+			if(curCtrlType == OLD)
+				static_cast<OldIBEPController*>(ibep_con)->setSilence();
+
+			bool tmp_res = true;
+			wait_time.start();
+			if((num == 1) && (curCtrlType == NEW))
+			{
+				ui_con->setMonitorFlag(false);
+
+				tmp_res = ibep_con->contactorOFF(num); 
+
+				if((num == 1) && (curCtrlType == NEW))
+					waitStableU();//ожидание стабилизации напряжения
+
+				ui_con->setMonitorFlag(true);
+			}
+			else
+				tmp_res = ibep_con->contactorOFF(num); 
+
+			if(!tmp_res)
+				return false;
+		}
+
+		while(wait_time.elapsed() < 30000)//30 сек ждем выставления состояния
+		{
+			if(curCtrlType == OLD)
+				static_cast<OldIBEPController*>(ibep_con)->setSilence();
+
+			if(!ibep_con->allContactorStates(state_byte))
+			{
+				res = false;
+				break;
+			}
+			res = on ? (state_byte & mask) : !(state_byte & mask);
+
+			if(res)
+				break;
+
+			Sleep(1000);
+		}
+
+		toLog(QString("%1 %2 сети %3")
+			.arg(on ? "Включение" : "Отключение")
+			.arg((num == 1) ? "коммутируемой" : "некоммутируемой")
+			.arg(IBEPController::getrStrByRes(res)));
+
+		return res;
+	}
+	else
+		return false;
+}
+
+bool IBEPClass::setCommBS(bool on)
+{
+	ibep_con->stopTM();
+	bool res = setBS(on, 0x1, 0x1);
+	ibep_con->startTM();
+	return res;
+}
+
+bool IBEPClass::setNoCommBS(bool on)
+{
+	ibep_con->stopTM();
+	bool res = setBS(on, 0x2, 0x2);
+	ibep_con->startTM();
+	return res;
+}
+
+void IBEPClass::getIbepData(IbepInfo& ibep_inf)
+{
+	float U = 0, I = 0, P = 0;
+
+	ui_con->getCurrentData(U, I, P);
+
+	ibep_inf.U = U;
+	ibep_inf.I = I;
+	ibep_inf.P = P;
+}
+
+
+void IBEPClass::catchCriticalError(const QString& err)
+{
+	setCommBS(false);
+	setNoCommBS(false);
+	
+	toLog(err);
+}
+
+bool IBEPClass::setController(CTRL_TYPE type)
+{
+	if(ui_con && ibep_con && (type == curCtrlType))
+	{
+		emit toLog("Требуемый интерфейс уже установлен.");
+		return true;
+	}
+	if(ui_con && ui_con->isConnected())
+	{
+		emit toLog("Ошибка: переключение интерфейса невозможно пока сеанс с ИБЭП не завершен.");
+		return false;
+	}
+	if(ui_con)
+		delete ui_con;
+
+	ui_con = (type == OLD) ? static_cast<UIController*>(new OldUIController) 
+						   : static_cast<UIController*>(new NewUIController);
+	if(ibep_con)
+		delete ibep_con;
+	ibep_con = (type == OLD) ? static_cast<IBEPController*>(new OldIBEPController) 
+							 : static_cast<IBEPController*>(new NewIBEPController);
+
+	curCtrlType = type;
+
+	connect(ibep_con, SIGNAL(avar(QString)),		this, SLOT(catchCriticalError(QString)));
+	connect(ibep_con, SIGNAL(toJournal(QString)),	this, SIGNAL(toLog(QString)));
+	connect(ibep_con, SIGNAL(connectionLost()),		this, SIGNAL(connectionLost()));
+	connect(ui_con, SIGNAL(avar(QString)),			this, SLOT(catchCriticalError(QString)));
+	connect(ui_con, SIGNAL(toJournal(QString)),		this, SIGNAL(toLog(QString)));
+	connect(ui_con, SIGNAL(connectionLost()),		this, SIGNAL(connectionLost()));
+	
+	return true;
+}
+
+void IBEPClass::setTM(bool tm)
+{
+	ibep_con->setTM(tm);
+}
+
+void IBEPClass::waitStableU()
+{
+	QTime time;
+	time.start();
+	while(time.elapsed() < 5000)
+	{
+		Sleep(10);
+		QCoreApplication::processEvents();
+	}
+}
+
+void IBEPClass::getCurrentData(float& U, float& I, float& P)
+{
+	ui_con->getCurrentData(U, I, P);
+}

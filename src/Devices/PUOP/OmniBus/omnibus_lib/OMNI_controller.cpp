@@ -69,8 +69,9 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	//T <<  QString("adress %1 subaddress %2 word_count %3 with_answer % 4").arg(address).arg(subaddress).arg(word_count).arg(with_answer).toStdString() << std::endl;
 
 	Msg->ctrlflags = MSGCRT1553_BCRT | BUS;
-	Msg->cwd1      = BTI1553_ValPackCWD(address, with_answer, subaddress, word_count);//term t/r subadr word_count
+	Msg->cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, with_answer);//term subadr word_count t/r
 	last_cwd = Msg->cwd1;
+	last_swd = OMNIBUS_INTERFACE::NO_SWD;
 	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
 	if (errval < 0)
 		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X)") % errval).str().c_str(),errval);
@@ -81,10 +82,24 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 
 	if (Msg->errflags & (MSGERR1553_ANYERR) )
 		throw OMNI_OS_Error((boost::format("Ошибка на линии 0x%X") % Msg->errflags).str().c_str(), 1);
+	last_swd = Msg->swd1;
+	return true;
+}
+bool OMNI_Controller::send_data_cycle(int address, int subaddress, int word_count, unsigned short* WORDS, int mcsecs_timeout)
+{
+	XMITFIELDS1553 Msg;
+	std::copy(WORDS, WORDS + word_count, Msg.data);
+	Msg.ctrlflags = MSGCRT1553_BCRT | MSGCRT1553_BUSA;
+	Msg.cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, false);//term subadr word_count t/r
+	BTICard_CardStop(cur_core);
+	BTI1553_BCSchedFrame(mcsecs_timeout, cur_channel, cur_core);
+
+	BTI1553_BCSchedMsg(BTI1553_BCCreateMsg(MSGCRT1553_BCRT | BUS, OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, false), 0, WORDS, cur_core), cur_channel, cur_core);
+
+	BTICard_CardStart(cur_core);
 
 	return true;
 }
-
 bool OMNI_Controller::send_data(int address, int subaddress, int word_count, unsigned short* words)
 {
 	//Trace T("OMNI_Controller::send_data");
@@ -186,6 +201,11 @@ bool OMNI_Controller::query_data(int address, int subaddress, int word_count, un
 int OMNI_Controller::get_last_cwd()
 {
 	return last_cwd;
+}
+
+int OMNI_Controller::get_last_swd()
+{
+	return last_swd;
 }
 
 void OMNI_Controller::set_bus(bool reserve)

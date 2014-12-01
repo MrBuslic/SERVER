@@ -477,33 +477,17 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 	return settings_file_exists;
 }
 
-QVariantList MKPRMModuleDevice::getFrameData()
-{
-	QVariantList res;
-	mutex.lock();
-	mkprm_receiver.condition.wait(&mutex, 10000);
-	mutex.unlock();
-	FrameInf fi = mkprm_receiver.getLastFrameInfForSync();
-
-	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
-	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
-	res.push_back(qlonglong(fi.getSCHBK()));
-	res.push_back(fi.getSCHBKLen());
-
-	return res;
-}
-
-void MKPRMModuleDevice::startReceiveFrames(const int& N)
+void MKPRMModuleDevice::startReceiveFrames()
 {
 	cur_type = THREAD;
-	stopReceiveFrames();
-	mkprm_receiver.start();
-	mkprm_receiver.setMaxReceiveFrames(N);
+	//stopReceiveFrames();
+	if(!mkprm_receiver.isRunning())
+		mkprm_receiver.start();
 }
 
-const QList<FrameInf>& MKPRMModuleDevice::getReceiveFramesByTh()
+void MKPRMModuleDevice::getReceiveFramesByTh(QList<FrameInf>& list)
 {
-	return mkprm_receiver.getReceiveData();
+	mkprm_receiver.getCBKInfDescriptor().getReceiveData(list);
 }
 
 int MKPRMModuleDevice::getReceiveFramesCount()
@@ -528,8 +512,12 @@ MKPRMReceiver::MKPRMReceiver(QObject* parent)
 }
 void MKPRMReceiver::kpiSend()
 {
-	last_fi_sync = FrameInf();
-	frame_for_sync_num = frame_num + 1;
+	frame_for_sync_num = (frame_num + 1 > pfi.getMaxFrames()) ? 1 : frame_num + 1;
+}
+
+void MKPRMReceiver::stopSendFrameInf()
+{
+	frame_for_sync_num = -1;
 }
 
 void MKPRMReceiver::run()
@@ -553,9 +541,11 @@ void MKPRMReceiver::run()
 	frame_num = 0;
 	mkprm_dev->start();
 	
-	while((frame_num < need_frames) && working)
+	while(working)
 	{
 		++frame_num;
+		if(frame_num > pfi.getMaxFrames())
+			frame_num = 1;
 
 		SSignalClass::Instance().toProtocol(QString("Прием кадра №%1").arg(frame_num));
 		
@@ -566,7 +556,7 @@ void MKPRMReceiver::run()
 		QByteArray receive_inf;
 	
 		long str_read = 0;
-		if(!mkprm_dev->readFrameData(receive_inf, str_read))//->readStrPacket(strs_int_frame, bytes_in_str, receive_inf.data(), str_read))
+		if(!mkprm_dev->readFrameData(receive_inf, str_read))
 		{
 			SSignalClass::Instance().toProtocol(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(strs_int_frame).toStdString().c_str());
 			continue;
@@ -579,27 +569,24 @@ void MKPRMReceiver::run()
 			continue;
 			frame_file.close();
 		}
-		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
-		res_str += pfi.fetchCBKInf(receive_inf);
 		
 		FrameInf fi;
-		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
-		if((frame_num == frame_for_sync_num) || (frame_num == (frame_for_sync_num +1)))
+		emit frameInfToFile(pfi.fetchInf(receive_inf, fi, imit_inf));
+		
+		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
+									? 1 : frame_for_sync_num +1;
+		bool need_sync = (frame_num == frame_for_sync_num) || (frame_num == need_next_frame_num);
+		if(need_sync)
 		{
-			last_fi_sync = fi;
+			emit frameForSyncReceived(fi);
 			if(frame_num == (frame_for_sync_num + 1))
 				frame_for_sync_num = -1;
-
-			condition.wakeAll();
 		}
-		SSignalClass::Instance().toProtocol(res_str);
+		emit frameReceived(fi, need_sync);
 		frame_file.write(receive_inf, receive_inf.count());
 		frame_file.close();
 	}
-	if(working)
-		SSignalClass::Instance().toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(need_frames));
-	else
-		SSignalClass::Instance().toProtocol(QString("Прием кадров прерван. Количество принятых кадро: %1").arg(frame_num));
+	SSignalClass::Instance().toProtocol("Прием кадров остановлен.");
 	mkprm_dev->stop();
 }
 
@@ -732,22 +719,25 @@ bool MKPRMModuleDevice::stopReceiveFrames()
 	return true;
 }
 
-const ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
+MKPRMReceiver& MKPRMModuleDevice::getFrameReceiver()
+{
+	return mkprm_receiver;
+}
+
+ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
 {
 	return mkprm_receiver.getCBKInfDescriptor();
 }
-
+/*
 void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 {
 	pfi.clearData();
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
-	res_str += pfi.fetchCBKInf(ba);
-
 	FrameInf fi;
-	res_str += pfi.fetchAnotherData(ba, fi, imit_inf);
+	res_str += pfi.fetchInf(ba, fi, imit_inf);
 
 	frame_num = 1;
-}
+}*/
 
 QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list)
 {

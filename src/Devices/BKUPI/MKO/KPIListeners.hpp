@@ -72,7 +72,7 @@ public:
 				throw std::exception("Не передан ПУПС");
 
 			pups = words[1];
-			SSignalClass::Instance().toLog(QString("Получен ПУПС %1").arg(pups));
+			SSignalClass::Instance().toLog(QString("Получен ПУПС %1").arg(pups), ClientMessage::msgDebugLogging);
 		}
 		
 		if(words[0] == SCHBK)

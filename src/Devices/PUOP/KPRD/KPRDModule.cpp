@@ -20,15 +20,15 @@ bool KPRDModule::selfTest(const QString& device)
 
 HWModule& KPRDModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
-
 	try
 	{
 		(**this)->set_Adr(dev_name, _dev);
+		SSignalClass::Instance().toLog(QString("Установлена зависимость %1 %2").arg(dep_name).arg(dev_name));
 		(**this)->init();
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(err.what()); 
+		SSignalClass::Instance().toLog(err.what()); 
 	}
 	return *this;
 }
@@ -74,31 +74,41 @@ bool KPRDModule::make_schbk(const QString& com_chan_mnem)
 	if ((com_chan_mnem == "ПК1") && (omnibusKPI->getSCHBKReceived()))
 	{
 		BYTE* tmp_arr = (BYTE*)(&schbk);
-		PrepareSCHBK((BYTE*)(&schbk));
+		if (rezh)
+			PrepareSCHBK_new((BYTE*)(&schbk));
+		else
+			PrepareSCHBK((BYTE*)(&schbk));
 	}
 
 	return true;
 }
 
-bool KPRDModule::vch_sync(QString com_chan_mnem)
+bool KPRDModule::vch_sync(QString com_chan_mnem, bool kontrol_mko)
 {
-	omnibusKPI->clearMsgsKpi();
+	if (kontrol_mko)
+		omnibusKPI->clearMsgsKpi();
 
 	if (rezh)
 		(**this)->vch_sync_new(com_chan_mnem);
 	else
 		(**this)->vch_sync(com_chan_mnem);
 
-	omnibusKPI->waitKPI();
-	
-	return make_schbk(com_chan_mnem);
+	if (kontrol_mko)
+	{
+		omnibusKPI->waitKPI();
+		return make_schbk(com_chan_mnem);
+	}
+	return true;
 }
 
 bool KPRDModule::vch_sync_without_KPI(QString com_chan_mnem)
 {
 	omnibusKPI->setNoWaitListener(3000);
 
-	(**this)->vch_sync(com_chan_mnem);
+	if (rezh)
+		(**this)->vch_sync_new(com_chan_mnem);
+	else
+		(**this)->vch_sync(com_chan_mnem);
 
 	omnibusKPI->waitKPI();
 	
@@ -115,19 +125,21 @@ bool KPRDModule::vch_autosync(QString com_chan_mnem, int k)
 	return true;
 }
 
-bool KPRDModule::vch_kpi1(unsigned int _word, QString vid, bool _si)
+bool KPRDModule::vch_kpi1(unsigned int _word, QString vid, bool _si, bool kontrol_mko)
 {
-	omnibusKPI->clearMsgsKpi();
+	if (kontrol_mko)
+		omnibusKPI->clearMsgsKpi();
 	if (rezh)
 		(**this)->vch_kpi1_new(_word, vid);
 	else
 		(**this)->vch_kpi1(_word, _si);
 
-	omnibusKPI->waitKPI();
+	if (kontrol_mko)
+		omnibusKPI->waitKPI();
 
 	return true;
 }
-bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
+bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si, bool kontrol_mko)
 {
 	omnibusKPI->clearMsgsKpi();
 

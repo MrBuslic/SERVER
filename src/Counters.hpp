@@ -42,7 +42,7 @@ public:
 private:
 	void setMesure(const std::string& msr)
 	{
-		static std::map<std::string, double> measures = boost::assign::map_list_of("мин", 0.01666666666666666666666666666667)("с", 1.0)("мс", 1000.0);
+		static std::map<std::string, double> measures = boost::assign::map_list_of("мин", 0.01666666666666666666666666666667)("с", 1.0)("мс", 1000.0)("мкс", 1e6f);
 		std::map<std::string, double>::const_iterator itr = measures.find(msr);
 		if(itr == measures.end())
 			throw std::exception((std::string("Неизвестная размерность счетчика ") + msr).c_str());

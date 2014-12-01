@@ -40,6 +40,7 @@ OKS OKController::oks = OKS();
 OKS OKController::dynamic_oks = OKS();
 OK_NAME_MAPPING OKController::ok2name = OK_NAME_MAPPING();
 ADDR_WORDS_MAPPING OKController::addr_words = ADDR_WORDS_MAPPING();
+M4_WORD_MAPPING OKController::m4_words = M4_WORD_MAPPING();
 
 class OkDataInitializer : public OKController
 {
@@ -49,104 +50,178 @@ public:
 		Init();
 	}
 
-	bool Init()
+protected:
+	bool Init();
+
+	void ProcessOkTree(boost::property_tree::wptree &T);
+	void ExtractOKData(const wptree::value_type &messageNode, const int devIdx);
+	void ExtractOkDescription(const wptree::value_type &stateNode, 
+		std::vector<OK_CONSTANT> &fields);
+
+	void UpdateMaxWordCount(const int okAddr, const int okSAddr, const int okWord);
+	void UpdateM4Format(const int okAddr, const int okSAddr, const int okWord, 
+		const int okCbkMsg, const int okCbkWord);
+};
+
+void OkDataInitializer::ExtractOKData(const wptree::value_type &messageNode, 
+	const int devIdx)
+{
+	if (messageNode.first.compare(L"ok"))
+		return;
+
+	int okId = messageNode.second.get_child(L"<xmlattr>.id").get_value<int>();
+	std::wstring okName = messageNode.second.get_child(L"<xmlattr>.name").data();
+	std::wstring okDesc = messageNode.second.get_child(L"<xmlattr>.descr").data();
+
+	int okAddr = messageNode.second.get_child(L"<xmlattr>.mkoAddr").get_value<int>();
+	int okSAddr = messageNode.second.get_child(L"<xmlattr>.mkoSAddr")\
+		.get_value<int>();
+	int okWord = messageNode.second.get_child(L"<xmlattr>.mkoWord")\
+		.get_value<int>();
+
+	int okBitStart = messageNode.second.get_child(L"<xmlattr>.mkoBitStart")\
+		.get_value<int>();
+	int okBitCount = messageNode.second.get_child(L"<xmlattr>.mkoBitCount")\
+		.get_value<int>();
+
+	int okCbkMsg = messageNode.second.get_child(L"<xmlattr>.cbkMsg")\
+		.get_value<int>();
+	int okCbkWord = messageNode.second.get_child(L"<xmlattr>.cbkWordNum")\
+		.get_value<int>();
+
+	// проверка а/па на разумность
+	if ((okAddr <= 0) || (okAddr > 31) || (okSAddr <= 0) || (okSAddr >= 31)\
+		|| (okWord <= 0) || (okBitStart < 0) || (okBitStart > 15) \
+		// ОК не длиннее одного слова, но и не пустой
+		|| (okBitCount < 1) || (okBitCount > 16) \
+		// подразумеваем, что в М4 меньше 32 сообщений (их 7)	
+		|| (okCbkMsg < 0) || (okCbkMsg > 32) \
+		|| (okCbkWord < 0) || (okCbkWord > 32))
+			throw std::invalid_argument("Некорректные данные в таблице сигналов ОК!");
+
+	std::vector<OK_CONSTANT> fields;
+	BOOST_FOREACH(const wptree::value_type &stateNode, messageNode.second)
 	{
-		const wchar_t* pDataRes = static_cast<const wchar_t*>(ResourceLoader().GetResourcePtr(L"IDR_OKDATA", L"OKDATA"));
-		if (!pDataRes)
-			return false;
+		ExtractOkDescription(stateNode, fields);
+	}
 
-		int size = ResourceLoader().GetResourceSize(L"IDR_OKDATA", L"OKDATA") / sizeof(wchar_t);
+	OKDATA okData = OKDATA(okBitStart, okBitStart + okBitCount - 1,
+		QString::fromStdWString(okDesc), fields);
 
-		std::wstringstream dataStream;
-		dataStream.write(pDataRes, size);
+	oks[okId] = OKDesc(okAddr, okSAddr, okWord,
+		okData, okCbkMsg, okCbkWord);
 
-		boost::property_tree::wptree T;
-		try
+	ok_devs[okId] = devIdx;
+
+	ok2name.insert(
+		OK_NAME_MAPPING::value_type(okId, 
+		okName.empty() ? QString("__%1").arg(okId) : QString::fromStdWString(okName))
+		);
+
+	UpdateMaxWordCount(okAddr, okSAddr, okWord);
+	UpdateM4Format(okAddr, okSAddr, okWord, okCbkMsg, okCbkWord);
+}
+
+void OkDataInitializer::UpdateM4Format(const int okAddr, const int okSAddr, 
+	const int okWord, const int okCbkMsg, const int okCbkWord)
+{
+	if ((okCbkWord == 0) || (okCbkMsg == 0)) // этот ОК не входит в М4
+		return;
+
+	int addrHash = encodeAddrData(static_cast<unsigned char>(okAddr), 
+		static_cast<unsigned char>(okSAddr), okWord);
+	int cbkHash = encodeCbkMsgHash(okCbkMsg, okCbkWord);
+
+	auto it = m4_words.find(cbkHash);
+	if (it == m4_words.end())
+		m4_words[cbkHash] = addrHash;
+	else if (it->second != addrHash)
+	{
+		std::cerr << (QString("CONFLICT: %1/%2/%3: cbk %4/%5")\
+			.arg(okAddr).arg(okSAddr).arg(okWord).arg(okCbkMsg).arg(okCbkWord)\
+			.toStdString()) << std::endl;
+		// FIXME: hedger: после приведения таблицы в норму вернуть эксепшен, ибо нех
+		//throw std::logic_error("Конфликт сигналов ОК в СД ЦБК!");
+	}
+}
+
+void OkDataInitializer::UpdateMaxWordCount(const int okAddr, 
+	const int okSAddr, const int okWord)
+{
+	int addrHash = encodeAddrData(static_cast<unsigned char>(okAddr), 
+		static_cast<unsigned char>(okSAddr), 0);
+
+	auto it = addr_words.find(addrHash);
+	if (it == addr_words.end())
+		addr_words[addrHash] = okWord;
+	else if (it->second < (okWord))
+		it->second = okWord;
+}
+
+bool OkDataInitializer::Init()
+{
+	const wchar_t* pDataRes = static_cast<const wchar_t*>(ResourceLoader().GetResourcePtr(L"IDR_OKDATA", L"OKDATA"));
+	if (!pDataRes)
+		return false;
+
+	int size = ResourceLoader().GetResourceSize(L"IDR_OKDATA", L"OKDATA") / sizeof(wchar_t);
+
+	std::wstringstream dataStream;
+	dataStream.write(pDataRes, size);
+
+	boost::property_tree::wptree T;
+	try
+	{
+		read_xml(dataStream, T);
+		ProcessOkTree(T);
+
+		//MessageBox(0, QString("Entries: %1/%2/%3/%4/%5")\
+		//	.arg(OKController::ok_devs.size())
+		//	.arg(OKController::dev_names.size())
+		//	.arg(OKController::m4_words.size())
+		//	.arg(OKController::oks.size())
+		//	.arg(OKController::ok2name.size()).toStdWString().c_str()
+		//	, L"", 32);
+		return true;
+	}
+	catch (const std::exception& /*e*/)
+	{
+		return false;
+	}
+}
+
+void OkDataInitializer::ExtractOkDescription(const wptree::value_type &stateNode, 
+	std::vector<OK_CONSTANT> &fields)
+{
+	if (stateNode.first.compare(L"state"))
+		return;
+
+	std::wstring stateName = stateNode.second.get_child(L"<xmlattr>.descr").data();
+	unsigned int stateValue = stateNode.second.get_child(L"<xmlattr>.value")\
+		.get_value<unsigned int>();
+	fields.push_back(OK_CONSTANT(stateValue, QString::fromStdWString(stateName)));
+}
+
+void OkDataInitializer::ProcessOkTree(boost::property_tree::wptree &T)
+{
+	auto okdata = T.get_child(L"OKData"); // 1st node
+	int devIdx = 0;
+
+	BOOST_FOREACH(const boost::property_tree::wptree::value_type & devNode, okdata)
+	{
+		if (devNode.first.compare(L"device"))
+			continue;
+
+		std::wstring devName = devNode.second.get_child(L"<xmlattr>.name").data();
+		dev_names[QString::fromStdWString(devName)] = devIdx;
+
+		BOOST_FOREACH(const wptree::value_type &messageNode, devNode.second)
 		{
-			read_xml(dataStream, T);
-			//std::wstring fcont = dataStream.str();
-
-			auto okdata = T.get_child(L"OKData"); // 1st node
-			int devIdx = 0;
-
-			BOOST_FOREACH(const boost::property_tree::wptree::value_type & devNode, okdata)
-			{
-				if (devNode.first.compare(L"device"))
-					continue;
-
-				std::wstring devName = devNode.second.get_child(L"<xmlattr>.name").data();
-				dev_names[QString::fromStdWString(devName)] = devIdx;
-
-				BOOST_FOREACH(const wptree::value_type &messageNode, devNode.second)
-				{
-					if (messageNode.first.compare(L"ok"))
-						continue;
-
-					int okId = messageNode.second.get_child(L"<xmlattr>.id").get_value<int>();
-					std::wstring okName = messageNode.second.get_child(L"<xmlattr>.name").data();
-					std::wstring okDesc = messageNode.second.get_child(L"<xmlattr>.descr").data();
-
-					int okAddr = messageNode.second.get_child(L"<xmlattr>.mkoAddr").get_value<int>();
-					int okSAddr = messageNode.second.get_child(L"<xmlattr>.mkoSAddr").get_value<int>();
-					int okWord = messageNode.second.get_child(L"<xmlattr>.mkoWord").get_value<int>();
-
-					int okBitStart = messageNode.second.get_child(L"<xmlattr>.mkoBitStart").get_value<int>();
-					int okBitCount = messageNode.second.get_child(L"<xmlattr>.mkoBitCount").get_value<int>();
-
-					int okCbkMsg = messageNode.second.get_child(L"<xmlattr>.cbkMsg").get_value<int>();
-					int okCbkWord = messageNode.second.get_child(L"<xmlattr>.cbkWordNum").get_value<int>();
-
-					std::vector<OK_CONSTANT> fields;
-					BOOST_FOREACH(const wptree::value_type &stateNode, messageNode.second)
-					{
-						if (stateNode.first.compare(L"state"))
-							continue;
-
-						std::wstring stateName = stateNode.second.get_child(L"<xmlattr>.descr").data();
-						unsigned int stateValue = stateNode.second.get_child(L"<xmlattr>.value")\
-							.get_value<unsigned int>();
-						fields.push_back(OK_CONSTANT(stateValue, QString::fromStdWString(stateName)));
-					}
-
-					OKDATA okData = OKDATA(okBitStart, okBitStart + okBitCount - 1,
-						QString::fromStdWString(okDesc), fields);
-
-					oks[okId] = OKDesc(okAddr, okSAddr, okWord,
-						okData, okCbkMsg, okCbkWord);
-
-					ok_devs[okId] = devIdx;
-
-					ok2name.insert(
-						OK_NAME_MAPPING::value_type(okId, 
-							okName.empty() ? QString("__%1").arg(okId) : QString::fromStdWString(okName))
-						);
-
-
-					int addrHash = getAddrHash(static_cast<unsigned char>(okAddr), 
-						static_cast<unsigned char>(okSAddr));
-
-					auto it = addr_words.find(addrHash);
-					if (it == addr_words.end())
-						addr_words[addrHash] = okWord;
-					else if (it->second < (okWord))
-						it->second = okWord;
-				}
-
-				devIdx++;
-			}
-
-			//MessageBox(0, QString("Entries: %1/%2/%3/%4")\
-			//	.arg(OKController::ok_devs.size())
-			//	.arg(OKController::dev_names.size())
-			//	.arg(OKController::oks.size())
-			//	.arg(OKController::ok2name.size()).toStdWString().c_str()
-			//	, L"", 32);
-			return true;
+			ExtractOKData(messageNode, devIdx);
 		}
-		catch (const std::exception&)
-		{
-			return false;
-		}
-	}};
+
+		devIdx++;
+	}
+}
 
 static OkDataInitializer okInit;

@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <QdateTime>
+#include <exception>
 
 class BaseXChgListener;
 class DataXChgListener;
@@ -15,6 +16,14 @@ class DummyXChgListener;
 namespace BUCycle
 {
 	class ILineAccessor;
+
+	class CyclogramException : public std::runtime_error
+	{
+	public:
+		explicit CyclogramException(const char* descr) 
+			: std::runtime_error(descr) {};
+	};
+
 	
 	// Базовый класс для всех операций в шаге циклограммы
 	class BaseOperation : public QObject
@@ -127,7 +136,7 @@ protected slots:
 
 	protected:
 		// Создаёт листенер для операции контроля
-		BaseXChgListener* SetupOperation(MkoBaseXchg* op);
+		BaseXChgListener* BuildAndSetupListener(MkoBaseXchg* op);
 
 		// Список созданных листенеров
 		QList<BaseXChgListener*> pListeners;
@@ -155,7 +164,7 @@ protected slots:
 		void onExchangeResult(BaseXChgListener* pXChgListener);
 
 	protected:
-		DataXChgListener* pListener;
+		BaseXChgListener* pListener;
 	};
 
 	// Операция ожидания заданного значения БВ

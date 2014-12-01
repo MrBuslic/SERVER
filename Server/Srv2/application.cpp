@@ -110,7 +110,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<TEST1003Module>();
 		addModule<STUFFModule>(false);
 		addModule<FRAMEModule>(false);
-
+		kp100_thread.set_kp50_handler((*getModuleReference<KP50Module>()));
+		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
 
 		init_pp();
@@ -252,15 +253,11 @@ bool MApplication::connect_to_monitor()
 		}
 		if(ask_code != 2)
 		{
-			changeStatusFunc("МКО/МКО-0","МОН");
-			changeStatusFunc("МКО/МКО-1","МОН");
 	
-			toLog("Соединение с монитором МКО успешно установленно");
-			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
-
-
-			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
-			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+			toLog("Сервер 2: Соединение с монитором МКО успешно установленно");
+			commonLib::MonAppl* mon = signalObj->get_Monitor();
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 		}
 		return true;
 

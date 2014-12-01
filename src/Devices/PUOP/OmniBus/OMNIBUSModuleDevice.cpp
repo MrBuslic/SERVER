@@ -96,9 +96,38 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 	{
 		exchange_flag = true;
 		omniMD_last_cwd = ctrl->get_last_cwd();
+		exchange_OS = ctrl->get_last_swd();
 		throw e;
 	}
 	omniMD_last_cwd = ctrl->get_last_cwd();
+	exchange_OS = ctrl->get_last_swd();
+	return true;
+}
+
+bool OMNIBUSModuleDevice::WriteToAbonentCycle(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout)
+{
+	OMNI_Controller* ctrl = getController(chan);
+	if (ctrl == NULL)
+		throw std::exception("Выполнение невозможно. МКПА - не КШ");
+
+	int cnt = SDN.count();
+	if(cnt > OMNIBUSModule::SUBADDR_DATA_SIZE)
+		throw std::exception("Превышение числа СД");
+	if(adr > OMNIBUSModule::SUBADDR_MAX)
+		throw std::exception("Недопустимый адрес команды");
+
+	boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
+	for (int i = 0; i < cnt; i++)
+		words[i] = SDN[i].toInt();
+	ctrl->set_bus(reserve_chan);
+	try
+	{
+		ctrl->send_data_cycle(adr, sub_adr, cnt, words.get(), mcsecs_timeout);
+	}
+	catch( std::exception &e)
+	{
+		throw e;
+	}
 	return true;
 }
 
@@ -132,13 +161,15 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 				omniMD_last_cwd = ctrl->get_last_cwd();
 		}
 	}
-	catch(const std::exception &)
+	catch(const std::exception &e)
 	{
 		exchange_flag = true;
 		omniMD_last_cwd = ctrl->get_last_cwd();
-		throw;
+		exchange_OS = ctrl->get_last_swd();
+		throw e;
 	}
 	std::copy(words, words + SDN_.at(0).toInt(), std::back_inserter(val));
+	exchange_OS = ctrl->get_last_swd();
 	return true;
 }
 bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList<QVariant>& SDN_)
@@ -153,10 +184,21 @@ bool OMNIBUSModuleDevice::F4Command(CHANNELS chan, int adr, int cmd, const QList
 	if (SDN_.count())
 		data = SDN_.front().toInt();
 	ctrl->set_bus(reserve_chan);
-	bool res = ctrl->send_command(adr, F4_COMMAND(cmd), &data);
+	try
+	{
+		bool res = ctrl->send_command(adr, F4_COMMAND(cmd), &data);
+	}
+	catch(const std::exception &e)
+	{
+		exchange_flag = true;
+		exchange_OS = ctrl->get_last_swd();
+		omniMD_last_cwd = ctrl->get_last_cwd();
+		throw e;
+	}
 	val.push_back(data);	
 	omniMD_last_cwd = ctrl->get_last_cwd();
-	return res;
+	exchange_OS = ctrl->get_last_swd();
+	return true;
 }
 
 

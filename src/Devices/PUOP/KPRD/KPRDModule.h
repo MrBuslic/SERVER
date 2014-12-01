@@ -247,7 +247,7 @@ public:
 	*	\param com_chan_mnem - имя режима синхронизации
 	*	\return  Признак успешности операции
 	*/
-	bool vch_sync(QString com_chan_mnem);
+	bool vch_sync(QString com_chan_mnem, bool kontrol_mko = true);
 	bool vch_sync_without_KPI(QString com_chan_mnem);
 	/**
 	*	\brief Запуск автосинхронизации
@@ -269,7 +269,7 @@ public:
 	*	\param _si - признак специального искажения
 	*	\return  Признак успешности операции
 	*/
-	bool vch_kpi1(unsigned int _word, QString vid, bool _si);
+	bool vch_kpi1(unsigned int _word, QString vid, bool _si, bool kontrol_mko = true);
 	/**
 	*	\brief Передача КПИ2
 	*	\param _word - данные КПИ
@@ -277,7 +277,7 @@ public:
 	*	\param mkpi2 - признак слова КПИ
 	*	\return  Признак успешности операции
 	*/
-	bool vch_kpi2(unsigned int _word, int mkpi2, bool _si = false);
+	bool vch_kpi2(unsigned int _word, int mkpi2, bool _si = false, bool kontrol_mko = true);
 	/**
 	*	\brief Передача РКН
 	*	\param _word - данные КПИ

@@ -15,7 +15,14 @@ int MApplication::CHTENIE_PARAMETROV_SINXR_impl(QVariantList& IMYA)
 
 int MApplication::USTANOVIT_REZHIM_KPI_impl(QString REZH)
 {
-	getModuleReference<KPRDModule>().set_mode(REZH=="НОВЫЙ");
+	if (REZH == "НОВЫЙ")
+		getModuleReference<KPRDModule>().set_mode(true);
+	else
+		if (REZH == "СТАРЫЙ")
+			getModuleReference<KPRDModule>().set_mode(false);
+		else
+			LOG_AND_RETURN("Несуществующий режим выдачи.", ARGUMENT_ERROR);
+
 	return SUCCESS;
 }
 
@@ -85,11 +92,8 @@ int MApplication::VYDAT_KPI_impl(int p1, int p2, int p3, int p4)
 	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
 	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
 	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
-	if(frame_source == MKI)
-		(*getModuleReference<MKIModule>())->kpiSend();
-	else
-		(*getModuleReference<MKPRMModule>())->kpiSend();
 
+	emit kpiSend();
 	return SUCCESS;
 }
 
@@ -269,9 +273,14 @@ int MApplication::USTANOVIT_PK2_impl(int K)
 int MApplication::PEREDAT_PK1_impl()
 {
 	bool res = false;
-	getModuleReference<KPRDModule>().vch_sync("ПК1");
-	res = (SKPRDModule::Instance().getPUPS() == 1);
-	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	getModuleReference<KPRDModule>().vch_sync("ПК1", vch_mpsh);
+	if (vch_mpsh)
+	{
+		res = (SKPRDModule::Instance().getPUPS() == 1);
+		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	}
+	else
+		res = true;
 
 	return res?SUCCESS:LOGIC_ERROR;
 }
@@ -284,9 +293,14 @@ int MApplication::PEREDAT_PK1_impl()
 int MApplication::PEREDAT_PK2_impl()
 {
 	bool res = false;
-	getModuleReference<KPRDModule>().vch_sync("ПК2");
-	res = (SKPRDModule::Instance().getPUPS() == 2);
-	toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	getModuleReference<KPRDModule>().vch_sync("ПК2", vch_mpsh);
+	if (vch_mpsh)
+	{
+		res = (SKPRDModule::Instance().getPUPS() == 2);
+		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+	}
+	else
+		res = true;
 
 	return res?SUCCESS:LOGIC_ERROR;
 }
@@ -320,7 +334,9 @@ int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 {
 	bool res = false;
 	auto& kprd_handler=getModuleReference<KPRDModule>();
-	kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
+	kprd_handler.vch_kpi2(SLOVO, (VS.contains("КС"))?1:0, false, vch_mpsh);
+	if (!vch_mpsh)
+		return SUCCESS;
 	int pups_code = (VS=="КС")?4:0xF;
 	res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
 	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
@@ -417,47 +433,63 @@ int MApplication::KONTROL_KPI2_DINAMIKA_impl(QString NAPR, QString VS, int SLOVO
  */
 int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 {
+	class TPOWatchLocker
+	{
+		OMNIBUSModule* pModule;
+	public:
+		TPOWatchLocker(OMNIBUSModule* _pModule) : pModule(_pModule)
+		{
+			pModule->WatchForTPO();
+		}
+
+		~TPOWatchLocker()
+		{
+			pModule->ResetTPOWatch();
+		}
+	};
+
 	int flag = SUCCESS;
-	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
-	if (itr == kiak_commands.end())
-	{
-		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
-		return ARGUMENT_ERROR;
-	}
-
-	if (!(itr->second.get<8>()	& 1/*РКН*/))
-	{
-		toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
-		return ARGUMENT_ERROR;
-	}
-
-	if (PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
-	{
-		toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
-		return ARGUMENT_ERROR;
-	}
-
-	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(itr->second.get<0>());
+	bool in3rdpril = true;
+	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(IMYA.toStdString());
 	if (kpi_itr == kpi_commands.end())
 	{
 		toProtocol(tr("Выполнение невозможно. Команда не найдена"));
 		return ARGUMENT_ERROR;
 	}
+
+	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+	if (itr == kiak_commands.end())
+	{
+		in3rdpril = false;
+	}
+
+	if (kpi_itr->second.get<1>() == 0)
+	{
+		toProtocol(tr("Выполнение невозможно. Команда не может быть выдана в режиме РКН"));
+		return ARGUMENT_ERROR;
+	}
+
+	if (in3rdpril&&PR.contains("не") && (itr->second.get<8>()	& 4/*внутр*/))
+	{
+		toProtocol(tr("Выполнение невозможно. Внутренняя команда БКУПИ, выдача запрещена"));
+		return ARGUMENT_ERROR;
+	}
 	/*
 	int _word = 7 + (QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3) + (itr->second.get<2>() << 19) + (itr->second.get<1>() << 24) + (7 << 29);
 	*/
-	int _word = MApplication::FormRKNKPI32(itr->second.get<1>(), 
-										   itr->second.get<2>(), 
+	int _word = MApplication::FormRKNKPI32(kpi_itr->second.get<2>(), 
+										   kpi_itr->second.get<3>(), 
 										   (QString(kpi_itr->second.get<4>()[0].c_str()/*СЛОВО ДАННЫХ*/).toInt(NULL, 16)));
 
 	RAZRESHIT_PRERYV(QVariantList() << 2);
-	getModuleReference<OMNIBUSModule>().WatchForTPO();//todo Посмотреть надо ли RAII
+
+	TPOWatchLocker locker(&(getModuleReference<OMNIBUSModule>()));
 
 	emit emitRemoteCall("ПОДКЛЮЧИТЬ_НАГРУЗКИ_КУ", QVariantList() << QVariant("К"), flag);
 	if (flag != SUCCESS)
 		return LOGIC_ERROR;
 	
-	bool needs_ai_control = ((itr->second.get<8>() & 2) != 0);
+	bool needs_ai_control = in3rdpril&&((itr->second.get<8>() & 2) != 0);
 	if(needs_ai_control)
 	{
 		emit emitRemoteCall("НАЧАТЬ_КОНТРОЛЬ_АИ", QVariantList(), flag);
@@ -466,16 +498,18 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 	}
 
 	int rkn_code = RKN1;
-	if (itr->second.get<1>() == 4)
+	if (kpi_itr->second.get<2>() == 4)
 		rkn_code = RKN2;
 
 	getModuleReference<KPRDModule>().vch_rkn(_word, rkn_code);
 
 	if(needs_ai_control)
+	{
 		emit emitRemoteCall("КОНТРОЛЬ_АИ", QVariantList() << QVariant(QVariantList() << itr->first), flag);
 
-	Sleep(500);
-	flag |= KONTROL_KIAK(QString::number(itr->first));
+		Sleep(500);
+		flag |= KONTROL_KIAK(QString::number(itr->first));
+	}
 
 	Counter counter;
 	counter.start("мс");
@@ -494,8 +528,6 @@ int MApplication::KONTROL_RKN_impl(QString IMYA, QString PR)
 		flag = LOGIC_ERROR;
 	else
 		flag = (res == WAIT_TIMEOUT ? SUCCESS : DRIVER_ERROR);
-
-	getModuleReference<OMNIBUSModule>().ResetTPOWatch();
 
 	return flag;
 }

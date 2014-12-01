@@ -288,15 +288,8 @@ template<typename F>
 void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 {
 	if (!test_trans)
-		SSignalClass::Instance().toLog("Контроль ОС отключен сервером");
-	if (!under_control)
-		SSignalClass::Instance().toLog("Контроль ОС отключен оператором");
-	if(test_trans && under_control)
-	{
-		tmp_cwd = -1;
-		//задать монитору ожидание по выбранному каналу и заданному адресу
-		monitor->set_awaited_msg((int)(**this)->getSelectedChannel());
-	}
+		SSignalClass::Instance().toLog("Контроль ОС отключен сервером", 
+			ClientMessage::msgDebugLogging);
 
 	std::exception exc;
 	bool has_error = false;
@@ -320,26 +313,41 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 		return;
 	}
 
-	int cwd = 0;
-	if(under_control)
+	if(tpo)
 	{
-		(**this)->set_os( monitor->retrieve(cwd) );//Ждем обмена по МКО и сверяем командное слово
-	
-		int rec_cwd = tpo ? this->tmp_cwd : (**this)->get_cwd();
-		if (rec_cwd != -1 && cwd !=  rec_cwd)
-			throw std::exception(QString("Командное слово (0x%1) не совпадает с ожидаемым (0x%2).")\
-			.arg(cwd, 4, 16, QChar('0')).arg(rec_cwd, 4, 16, QChar('0')).toLocal8Bit());
+		(**this)->set_os( geAwaitedOS() );
+		if (caught_os==OMNIBUS_INTERFACE::NO_SWD)
+			throw std::exception("Обмен не зафиксирован");
+		monitor->clear_awaited_ks(this->tmp_cwd);
 	}
 	(**this)->set_exchange_flag(true);
 
 	if(has_error)
 		throw exc;
 
-	if ((**this)->get_os() == SWD1553_BUSY)
+	if ((**this)->get_os() & SWD1553_BUSY)
 		throw std::exception("Абонент занят");
 
-	if ((**this)->get_os() == SWD1553_SSF)
+	if ((**this)->get_os() & SWD1553_SSF)
 		throw std::exception("Неисправность абонента");
+}
+
+void OMNIBUSModule::KSFound(int KS, int chan, QVariantList data)
+{
+	if ((KS==tmp_cwd)&&(!data.isEmpty()))
+		caught_os = data.last().toInt();
+}
+
+int OMNIBUSModule::geAwaitedOS()
+{
+	for (int i=0;i<20;++i)
+	{
+		if(caught_os != OMNIBUS_INTERFACE::NO_SWD)
+			break;
+		Sleep(20);
+		QApplication::processEvents();
+	}
+	return caught_os;
 }
 
 void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_)
@@ -570,7 +578,9 @@ bool OMNIBUSModule::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,
 {
 	//16 и 17
 	unsigned short res[8];
-	tmp_cwd = BTI1553_ValPackCWD(adr,0,sub_adr,SDN.size());
+	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, sub_adr, SDN.size(), false);
+	caught_os = OMNIBUS_INTERFACE::NO_SWD;
+	monitor->set_awaited_ks(tmp_cwd);
 	FormCommand(directives["WRITE_AB"].first, adr, sub_adr, SDN.size(), res);
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
 		boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, &SDN, res);
@@ -580,7 +590,9 @@ bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr
 {
 	//16 и 17
 	unsigned short res[8];
-	tmp_cwd = BTI1553_ValPackCWD(adr,1,sub_adr,SDN[0].toInt());
+	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, sub_adr, SDN[0].toInt(), true);
+	caught_os = OMNIBUS_INTERFACE::NO_SWD;
+	monitor->set_awaited_ks(tmp_cwd);
 	FormCommand(directives["READ_AB"].first, adr, sub_adr, SDN[0].toInt(), res);
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
 		boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)), chan, NULL, res);
@@ -591,7 +603,9 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 	//16 и 17
 	unsigned short res[8];
 	std::fill(res, res+8,0);
-	tmp_cwd = BTI1553_ValPackCWD(adr,1,31,cmd);
+	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, 31, cmd, true);
+	caught_os = OMNIBUS_INTERFACE::NO_SWD;
+	monitor->set_awaited_ks(tmp_cwd);
 	res[0] = directives["SEND_MKO"].first;
 	res[1] = tmp_cwd;
 	res[2] = ((**this)->auto_bus ? (**this)->mko_addresses[adr] : (**this)->getTargetChannel() ) | ((**this)->reserve_chan << 1);

@@ -94,25 +94,24 @@ void OMNIBUS_INTERFACE::removeController(CHANNELS channel, bool refresh_state)
 }
 
 
-OMNI_Monitor* OMNIBUS_INTERFACE::addMonitor(CHANNELS channel, bool refresh_state)
-{
-	return add<OMNI_Monitor, CHANNELS>(channel, refresh_state);
-}
-
-OMNI_Monitor* OMNIBUS_INTERFACE::getMonitor(CHANNELS channel) const
-{
-	return get<OMNI_Monitor, CHANNELS>(channel);
-}
-
-void OMNIBUS_INTERFACE::removeMonitor(CHANNELS channel, bool refresh_state)
+OMNI_Monitor* OMNIBUS_INTERFACE::addMonitor(bool refresh_state)
 {
 	boost::shared_ptr<CardReseter> refresh;
 	if(refresh_state)
 		refresh = boost::shared_ptr<CardReseter>(new CardReseter(this));
 
-	MONITORS::iterator itr = monitors.find(channel);
-	if(itr != monitors.end())
-		monitors.erase(itr);
+	monitor = MONITOR(new OMNI_Monitor(this));
+	return getMonitor();
+}
+
+OMNI_Monitor* OMNIBUS_INTERFACE::getMonitor() const
+{
+	return monitor.get();
+}
+
+void OMNIBUS_INTERFACE::removeMonitor(bool refresh_state)
+{
+	monitor.reset();
 }
 
 
@@ -176,12 +175,6 @@ boost::shared_ptr<OMNI_Controller>& OMNIBUS_INTERFACE::insert_objects(const CHAN
 }
 
 template <>
-boost::shared_ptr<OMNI_Monitor>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
-{
-	return monitors[params] =  boost::shared_ptr<OMNI_Monitor>(new OMNI_Monitor(this, params));
-}
-
-template <>
 OMNI_Abonent* OMNIBUS_INTERFACE::get<OMNI_Abonent, AB_PARAMS, bool>(const AB_PARAMS& params) const
 {
 	ABONENTS::const_iterator itr = abonents.find(params.channel);
@@ -199,15 +192,6 @@ OMNI_Controller* OMNIBUS_INTERFACE::get<OMNI_Controller, CHANNELS, bool>(const C
 {
 	CONTROLLERS::const_iterator itr = controllers.find(params);
 	if(itr != controllers.end())
-		return itr->second.get();
-
-	return NULL;
-}
-template <>
-OMNI_Monitor* OMNIBUS_INTERFACE::get<OMNI_Monitor, CHANNELS, bool>(const CHANNELS& params) const
-{
-	MONITORS::const_iterator itr = monitors.find(params);
-	if(itr != monitors.end())
 		return itr->second.get();
 
 	return NULL;

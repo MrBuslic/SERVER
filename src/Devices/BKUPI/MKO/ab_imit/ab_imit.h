@@ -19,15 +19,16 @@ public:
 	/**
 	*	\brief Конструктор класса TPO_Imitator
 	*/
-	AB_Imitator(int _addr, CHANNELS _chan);
-	///Включение КШ
+	AB_Imitator(CHANNELS _chan, int _addr);
+	///Включение имитатора
 	void turn_on();
-	///Отключение КШ
+	///Отключение имитатора
 	void turn_off();
 	/**
 	*	\brief Установка данных
-	*	\param _imit_data - маска ошибок
+	*	\param _imit_data - данные
 	*/
+	void add_data_bv(int bv, Imit& _imit_data);
 	void add_data(Imit _imit_data);
 	///Очистка данных
 	void clear_data();
@@ -43,16 +44,27 @@ public:
 	{
 		return on;
 	}
-
+	bool is_working()
+	{
+		return working;
+	}
+	bool is_empty()
+	{
+		return imit_data_bv.isEmpty();
+	}
+public slots:
+	void BV_Slot(int bv, QDateTime UTC);
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
 	///Канал для имитатора (такой же как у абонента МКПА)
 	CHANNELS chan;
+	QMap<int, Imit> imit_data_bv;
 	QList<Imit> imit_data;
 	HANDLE imit_event;
 	HANDLE imit_start;
 	bool on;
+	bool working;
 	int addr;
 };
 

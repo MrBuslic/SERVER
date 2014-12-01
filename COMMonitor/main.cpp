@@ -76,7 +76,7 @@ int main(int argc, char **argv)
 	{
 		//std::locale();
 		//auto var = BUCycle::Cyclogram_LoadFromFile("d:\\migrate\\projects\\Ã÷¿\\parser\\cycle_gen\\cycgen\\test3.xml");
-		auto var = BUCycle::Cyclogram_LoadFromFile("d:\\tmp\\00-047.xml");
+		auto var = BUCycle::Cyclogram_LoadFromFile("d:\\tmp\\00-047.xml", nullptr);
 		return -1;
 	}
 

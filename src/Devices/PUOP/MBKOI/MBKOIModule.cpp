@@ -292,14 +292,16 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 			stop();				//9.2
 			//Sleep(100);
 			//if (IsBusy()) //NB: без контроля останова!
-			SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)");
+			SSignalClass::Instance().toLog("Имитация СП закончена (без сброса контроллера БКОИ)",
+				ClientMessage::msgDebugLogging);
 			return true;
 		}
 		Sleep(500);
 	}
 	if (i == 11) // 10)
 	{
-		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске");
+		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается при начальном запуске",
+			ClientMessage::msgDebugLogging);
 		reset();
 		return false;
 	}
@@ -307,7 +309,8 @@ bool MBKOIModuleDevice::StartTransmitCycle(bool cycleFlag)
 	Sleep(3300); //11)
 	if (IsBusy()) //12)
 	{
-		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время");
+		SSignalClass::Instance().toLog("Контроллер БКОИ не освобождается за ожидаемое время",
+			ClientMessage::msgDebugLogging);
 		reset();
 		return false;
 	}
@@ -381,7 +384,8 @@ void BKOI_Sender::stop()
 
 void BKOI_Sender::toLog(const QString& str)
 {
-	SSignalClass::Instance().toLog(str);
+	SSignalClass::Instance().toLog(str,
+		ClientMessage::msgDebugLogging);
 }
 
 //////////////////////////////////////////////////////////////////////////////////

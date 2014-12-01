@@ -16,9 +16,19 @@ bool GSCHModule::selfTest(const QString& device)
 }
 HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
-	switchDevice(dep_name);
-	(**this)->set_Adr(dev_name, _dev);
-	(**this)->init();
+	try
+	{
+		switchDevice(dep_name);
+		(**this)->set_Adr(dev_name, _dev);
+		SSignalClass::Instance().toLog(QString("Установлена зависимость %1 %2").arg(dep_name).arg(dev_name));
+
+		(**this)->init();
+	}
+	catch (std::exception& err)
+	{
+		SSignalClass::Instance().toLog(err.what()); 
+	}
+
 	return *this;
 }
 
@@ -104,10 +114,12 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		}
 		if (symbols == 0)
 		{
-			SSignalClass::Instance().toLog("Нет регистрируемых сигналов");
+			SSignalClass::Instance().toLog("Нет регистрируемых сигналов", 
+				ClientMessage::msgDebugLogging);
 			return false;
 		}
-		SSignalClass::Instance().toLog(QString("%1%").arg(symbols*100/tick_count));
+		SSignalClass::Instance().toLog(QString("%1%").arg(symbols*100/tick_count), 
+			ClientMessage::msgDebugLogging);
 	}
 	if(full_ctrl)
 	{

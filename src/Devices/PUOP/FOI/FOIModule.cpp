@@ -34,7 +34,8 @@ int FOIModule::CBK_interupt()
 {
 	// FIXME: HACKHACK: REMOVEME: временное логирование прерываний для Быкова, убрать!
 	static unsigned int intCount = 0;
-	SSignalClass::Instance().toLog(QString("ФОИ: выдача прерывания ЦБК (%1)").arg(intCount));
+	SSignalClass::Instance().toLog(QString("ФОИ: выдача прерывания ЦБК (%1)").arg(intCount),
+		ClientMessage::msgInterrupt);
 	SSignalClass::Instance().toProtocol(QString("ФОИ: выдача прерывания ЦБК (%1)").arg(intCount++));
 
 	return (**this)->run_interrupt(default_chan, default_line, default_voltage, default_duration);

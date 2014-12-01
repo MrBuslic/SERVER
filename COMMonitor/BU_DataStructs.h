@@ -13,6 +13,66 @@ namespace BU_Data
 {
 	typedef QVariantList BuDataArray;
 
+#pragma region Snapshots
+	// Базовый класс для всех хранилищ массивов
+	class StateSnapshotBase
+	{
+	public:
+		typedef double tOnboardTime;
+		static const tOnboardTime TIME_EPSILON;
+		static const tOnboardTime ONBOARD_TIMESTEP;
+
+		explicit StateSnapshotBase(tOnboardTime _tstamp) : onboardTime(_tstamp) {};
+		tOnboardTime getTime() { return onboardTime; };
+
+	protected:
+		StateSnapshotBase() {} ;
+		tOnboardTime onboardTime; 
+	};
+
+	//////////////////////////////////////////////////////////////////////////
+
+	// Хранит слова данных из массивов ОК, собираемых с устройств по МКО
+	// Сохраняет СД в мап, в котором ключ - хэш 
+	// из (адрес, подадрес, номер СД, номер чтения СД в дискрете)
+	// Также восстанавливает по ним содержимое массива М4, используя данные 
+	// из списка сигналов ОК
+	class MkoOKSnapshot : public StateSnapshotBase
+	{
+	public:
+		static const int MSG_HEADER_CODE = 30;
+		static const int MSG_HEADER_TYPE = 1;
+
+		typedef std::shared_ptr<MkoOKSnapshot> Ptr;
+
+		typedef unsigned short BuMsgWord;
+		typedef std::map<int, BuMsgWord> RawBuMsgWords;
+
+		explicit MkoOKSnapshot(tOnboardTime _tstamp) : StateSnapshotBase(_tstamp) {};
+		// Запрос слова, содержащего указанный сигнал ОК
+		int getOKRawWord(const int okId) const;
+		// Выделение из собранных данных отдельного сигнала ОК. 
+		// При отсутствии информации кинет OkSnapshotException
+		int getOK(const int okId) const;
+
+		// Аналогично, но по названию сигнала ОК
+		int getOKByName(const QString& name) const;
+
+		// Сохраняет слово данных в снимок. 
+		// Учитывает номер чтения для ОКов, которые читаются в несколько проходов
+		void storeRawData(const unsigned char addr, const unsigned char sAddr,
+			const unsigned char wordNum, const BuMsgWord value);
+
+		BuDataArray rebuildM4(int nMessages, bool panicOnMissingValues) const;
+
+	private:
+		MkoOKSnapshot() {} ;
+		BuMsgWord getOkWordByHash(int okHash) const;
+
+		RawBuMsgWords values;
+	};
+
+	// Класс исключения для запросов отсутствующих значений сигналов ОК
 	class OkSnapshotException : public std::runtime_error
 	{
 	public:
@@ -20,21 +80,72 @@ namespace BU_Data
 			: std::runtime_error(descr) {};
 	};
 
-	class StateSnapshotBase
+	/////////////////////////////////////////////////////////////////////////
+	
+	// Хранит снимок массива, передаваемого по МКО.
+	class MkoMArraySnapshot : public StateSnapshotBase
 	{
 	public:
-		typedef double onboardTimeType;
-		static const onboardTimeType TIME_EPSILON;
-		static const onboardTimeType ONBOARD_TIMESTEP;
+		typedef std::shared_ptr<MkoMArraySnapshot> Ptr;
 
-		explicit StateSnapshotBase(onboardTimeType _tstamp) : onboardTime(_tstamp) {};
-		onboardTimeType getTime() { return onboardTime; };
+		explicit MkoMArraySnapshot(tOnboardTime _tstamp) : StateSnapshotBase(_tstamp) {};
 
-	protected:
-		StateSnapshotBase() {} ;
-		onboardTimeType onboardTime; 
+		void setData(const DataArrayId arrayId, const BuDataArray& srcdata);
+
+		const BuDataArray& getData() const { return data; };
+		DataArrayId getId() const { return id; };
+
+	private:
+		MkoMArraySnapshot() {};
+		DataArrayId id;
+		BuDataArray data;
 	};
 
+	// Хранит снимок массива, обработанного ЦБК и передаваемого в УФК
+	// с добавленными идентификаторами и паддингом
+	class MBK04MArraySnapshot : public StateSnapshotBase
+	{
+	public:
+		// полный размер сообщения УФК
+		static const unsigned int MESSAGE_SIZE = 32;
+		// индекс идентификатора массива
+		static const unsigned int MESSAGE_ID_IDX = 0;
+
+		typedef std::shared_ptr<MBK04MArraySnapshot> Ptr;
+
+		explicit MBK04MArraySnapshot(tOnboardTime _tstamp) : StateSnapshotBase(_tstamp) {};
+
+		// Инициализация описаний сообщений, принадлежащих этому массиву
+		void initialize(const MArrayReader* pReader, const DataArrayId arrayId);
+
+		// Сохранение сообщения целиком
+		void storeMessage(const int messageNum, const BuDataArray& message);
+
+		// Возвращает содержимое массива с обрезанными идентификаторами и без паддинга
+		// т.е. в таком виде, в каком он собирался по МКО
+		BuDataArray getStrippedArrayData() const;
+		// Возвращает массив в полном виде, со всеми идентификаторами и паддингом
+		BuDataArray getFullMessageData() const;
+
+		DataArrayId getId() const { return id; };
+
+	private:
+		MBK04MArraySnapshot() {};
+
+		DataArrayId id;
+		// Дека с описаниями сообщений из массива
+		MArrayReader::MessageInfoPtrDeque arrayMsgsDescr;
+		// Буфер под сообщения из массива
+		std::vector<BuDataArray> fullMessages;
+	};
+#pragma endregion Snapshots
+
+//////////////////////////////////////////////////////////////////////////
+
+#pragma region SnapshotStorage
+	// Обёртка над циркулярным буфером, позволяющая хранить заданное число массивов
+	// с привязкой каждого к значению бортового времени. 
+	// Привязка ведётся к началу дискрета.
 	template <typename T, int states = 100>
 	class SnapshotStorage
 	{
@@ -42,56 +153,68 @@ namespace BU_Data
 
 		typedef boost::circular_buffer<typename T::Ptr> SnapshotBuffer;
 
-		std::unique_ptr<SnapshotBuffer> pBuffer;
+		SnapshotBuffer buffer;
 		typename T::Ptr currentSnapshot;
 	public:
 		typedef SnapshotStorage<T, states>* Ptr;
 
 		SnapshotStorage()
-		{
-			pBuffer = std::unique_ptr<SnapshotBuffer>(new SnapshotBuffer(NUM_STATES));
-		}
+			: buffer(SnapshotBuffer(NUM_STATES))
+		{	}
 
-		typename T::Ptr Get(typename T::onboardTimeType tStamp) const
+		typename T::Ptr Get(typename T::tOnboardTime tStamp) const
 		{
 			TimestampToLowerTick(tStamp);
-			typename T::onboardTimeType epsilon = T::TIME_EPSILON;
+			typename T::tOnboardTime epsilon = T::TIME_EPSILON;
 
-			auto it = std::find_if(pBuffer->rbegin(), pBuffer->rend(), [=](const T::Ptr& ptr) -> bool
+			auto it = std::find_if(buffer.rbegin(), buffer.rend(), [=](const T::Ptr& ptr) -> bool
 			{
 				return (fabs(ptr->getTime() - tStamp) < epsilon);
 			});
 
-			if (it == pBuffer->rend())
+			if (it == buffer.rend())
 				return nullptr;
 
 			return *it;
 		}
 
-		typename T::Ptr operator[] (typename T::onboardTimeType tStamp) const
+		typename T::Ptr operator[] (const typename T::tOnboardTime tStamp) const
 		{
 			return Get(tStamp);
 		}
 
 		typename T::Ptr Current() const { return currentSnapshot; };
-		
-		typename T::Ptr Add(typename T::onboardTimeType tStamp)
+
+		typename T::Ptr Add(typename T::tOnboardTime tStamp)
 		{
 			TimestampToLowerTick(tStamp);
 
 			currentSnapshot = T::Ptr(new T(tStamp));
-			pBuffer->push_back(currentSnapshot);
+			buffer.push_back(currentSnapshot);
 			return currentSnapshot;
 		}
 
 	private:
-		void TimestampToLowerTick(typename T::onboardTimeType& tStamp) const
+		// Приводит заданное значение БВ к началу его дискрета
+		static void TimestampToLowerTick(typename T::tOnboardTime& tStamp)
 		{
 			tStamp = std::floor(tStamp / T::ONBOARD_TIMESTEP) * T::ONBOARD_TIMESTEP; 
 		}
 
 	};
+#pragma endregion SnapshotStorage
+	// Хранит набор ОКов с привязкой к БВ
+	typedef SnapshotStorage<MkoOKSnapshot> MkoOKsStorage;
+	//class MkoOKsStorage : public SnapshotStorage<MkoOKSnapshot>
+	//{
+	//protected:
+	//	int M4MessageNum;
+	//public:
+	//	explicit MkoOKsStorage(MArrayReader* pReader) {};
+	//};
 
+	// Обёртка над мапом для хранения в одном месте набора различных массивов 
+	// При обращении к массиву, если он не создавался, заводит и возвращает указатель на него
 	template<class Storage>
 	class MArrayHolder
 	{
@@ -112,74 +235,14 @@ namespace BU_Data
 		ArrayMap data;
 	};
 
-	//////////////////////////////////////////////////////////////////////////
-
-	class MkoOKSnapshot : public StateSnapshotBase
-	{
-	public:
-		typedef std::shared_ptr<MkoOKSnapshot> Ptr;
-
-		typedef unsigned short BuMsgWord;
-		typedef std::map<int, BuMsgWord> RawBuMsgWords;
-
-		explicit MkoOKSnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
-
-		int getOKRawWord(const int okId) const;
-		int getOK(const int okId) const;
-		int getOKByName(const QString& name) const;
-
-		void storeRawData(const unsigned char addr, const unsigned char sAddr,
-			const unsigned char wordNum, const BuMsgWord value);
-
-	private:
-		MkoOKSnapshot() {} ;
-		int encodeAddrData(const unsigned char pass, const unsigned char addr, 
-			const unsigned char sAddr, const unsigned char wordNum) const;
-
-		RawBuMsgWords values;
-	};
-
-	class MkoMArraySnapshot : public StateSnapshotBase
-	{
-	public:
-		typedef std::shared_ptr<MkoMArraySnapshot> Ptr;
-
-		explicit MkoMArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
-
-		void setData(const DataArrayId arrayId, const BuDataArray& srcdata);
-
-		const BuDataArray& getData() const { return data; };
-		DataArrayId getId() const { return id; };
-	private:
-		MkoMArraySnapshot() {};
-		DataArrayId id;
-		BuDataArray data;
-	};
-
-	class MBK04MArraySnapshot : public StateSnapshotBase
-	{
-	public:
-		typedef std::shared_ptr<MBK04MArraySnapshot> Ptr;
-
-		explicit MBK04MArraySnapshot(onboardTimeType _tstamp) : StateSnapshotBase(_tstamp) {};
-
-		void initialize(const MArrayReader* pReader, const DataArrayId arrayId);
-		void setDataPart(const int partNum, const BuDataArray& partData);
-
-		BuDataArray getData() const;
-		DataArrayId getId() const { return id; };
-	private:
-		MBK04MArraySnapshot() {};
-
-		DataArrayId id;
-		MArrayReader::MessageInfoPtrDeque arrayMsgsDescr;
-		std::vector<BuDataArray> dataParts;
-	};
-
-
-	typedef SnapshotStorage<MkoOKSnapshot> MkoOKSStorage;
-
+	// TODO: hedger: отнаследоваться от мапа и переопределить []
+	//template<class Storage>
+	//class MArrayHolder : public std::map<DataArrayId, typename Storage::Ptr>
+	//{};
+	
+	// Хранит массивы, собираемые с устройств по МКО
 	typedef MArrayHolder<SnapshotStorage<MkoMArraySnapshot> > MkoArraysHolder;
+	// Хранит массивы, обработанные ЦБК и отправляемые в УФК
 	typedef MArrayHolder<SnapshotStorage<MBK04MArraySnapshot> > MBK04ArraysHolder;
 }
 

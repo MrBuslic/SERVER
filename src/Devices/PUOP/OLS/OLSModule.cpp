@@ -143,14 +143,19 @@ bool OLSModule::selfTest(const QString& device)
 
 	switch ((**this)->mode)
 	{
-	case MODES::KPRD:
+	case KPRD:
 		{
 			(**this)->kprd_init((**this)->freq);
 			break;
 		}
-	case MODES::KPRM:
+	case KPRM:
 		{
 			(**this)->kprm_init((**this)->freq);
+			break;
+		}
+	case MODES::MPSHR:
+		{
+			(**this)->mpshr_init();
 			break;
 		}
 	case MODES::GSCH:
@@ -255,9 +260,13 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	SErrorLog::Instance().writeln("ols output");
 	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	if (_cycles != -1)
-		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
+		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods), ClientMessage::msgDebugLogging);
+
 	if (tmp_periods ==1)
-		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2").arg(chan_group.get_data()[0], 32, 16, QChar('0')).arg(mask_flag?(chan_group.get_mask()[0]):(tmp_mask.get()[0]), 32, 16, QChar('0')));
+		SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2")\
+			.arg(chan_group.get_data()[0], 32, 16, QChar('0'))\
+			.arg(mask_flag ? (chan_group.get_mask()[0]) : (tmp_mask.get()[0]), 32, 16, QChar('0')),
+		ClientMessage::msgDebugLogging);
 	//for (int i =0 ; i< tmp_periods; i++)
 	//	SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
@@ -312,7 +321,49 @@ void OLSModuleDevice::kprm_init(float _freq)
 	kprd_init(_freq);
 	mode = KPRM;
 }
+//------------------------------------------------------------------------------------------
+void OLSModuleDevice::mpshr_init()
+{
+	mode = MPSHR;
+	
+	// задания источника и параметра частоты устройствам регистрации:
+	// внутренний генератор, фронт, 1-ый диапазон
+	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, 
+								( (int)(((5*1e-6/*200кГц*/)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN); 
+	throw_error(stat);
 
+	// задание источника и параметра частоты устройству формирования:
+	// внутренний генератор, фронт, 1-ый диапазон
+	set_ols_freq(50*1e-6f);
+
+	// программный запуск чтения/записи данных
+	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); 
+	throw_error(stat);
+
+	// завершающее событие - не код
+	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); 
+	throw_error(stat);
+	
+	// режим выдачи - однократный, бесконечный, пошаговый режим отключен
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); 
+	throw_error(stat);
+
+	// обнуление входных/выходных сигналов
+	ViUInt32 form_mask[2] = {0x0003FFFF, 0x00000000};
+	ViUInt32 reg_mask[2]  = {0xFFFC0000, 0x00000006};
+	
+	stat = unols_config_channel(handler, GENERATOR, form_mask, form_mask, 0); 
+	throw_error(stat);
+
+	stat = unols_config_channel(handler, REGISTER, reg_mask, reg_mask, 1); 
+	throw_error(stat);
+	
+	// задание уровней формирования сигналов
+	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
+	stat = unols_config_Uout(handler,u);
+	throw_error(stat);	
+}
+//------------------------------------------------------------------------------------------
 void OLSModuleDevice::kprd_init(float _freq)
 {
 	int stat;
@@ -394,7 +445,7 @@ void OLSModuleDevice::gsch_init()
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный 
 	throw_error(stat);
 
-	ViUInt32 reg_mask[2] = {0x000000FF,0x00000000};
+	ViUInt32 reg_mask[2]  = {0x000000FF,0x00000000};
 	ViUInt32 form_mask[2] = {0xFFFFFFFC,0xFFFFFFFF};
 	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
 	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
@@ -691,6 +742,7 @@ OLSModule::OLSModule()
 	add_dep("КПРД");
 	add_dep("КПРМ");
 	add_dep("ГСЧ");
+	add_dep("МПШ МПР");
 	add_dep("кадр1");
 	add_dep("кадр2");
 }

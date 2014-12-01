@@ -2,6 +2,15 @@
 #define MONLISTENER_HPP
 
 #include "OMNI_monitor.h"
+#include <exception>
+#include "log_message.hpp"
+
+class ListenerError : public std::runtime_error
+{
+public:
+	explicit ListenerError(const char* descr) 
+		: std::runtime_error(descr) {};
+};
 
 // Интерфейс к методам монитора
 class MonitorServicesInterface
@@ -13,7 +22,8 @@ public:
 	// Запрашивает текущее значение БВ, в секундах
 	virtual double GetTime() = 0;
 	// Добавляет сообещине в журнал клиента
-	virtual void AppendToLog(const QVariantList& what) = 0;
+	virtual void AppendToLog(const QVariantList& what, 
+		ClientMessage::MsgTypes msgtype) = 0;
 };
 
 // Интерфейс листенеров - объектов, выполняющих обработку сообещний МКО
@@ -23,6 +33,7 @@ public:
 	virtual ~MonitorListenerInterface() {} ;
 	// Метод, передающий на обработку полученное сообщение
 	virtual void Commit(const OMNI_msg& mko_msg) = 0;
+	virtual bool IsFinished() const = 0;
 };
 
 // Базовый класс для листенеров, пользующихся методами монитора
@@ -30,6 +41,10 @@ class MonitorServicesConsumer
 {
 protected:
 	MonitorServicesInterface* pService;
+	void AddDebugLog(const QString& what)
+	{
+		pService->AppendToLog(QVariantList() << what, ClientMessage::msgDebugLogging);
+	}
 public:
 	MonitorServicesConsumer(MonitorServicesInterface* _pService)
 		: pService(_pService) {};

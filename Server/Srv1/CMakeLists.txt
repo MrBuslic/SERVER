@@ -20,9 +20,9 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
 SET(HEADERS common.h asn_server.h MBK07.h)
 
-ADD_KPA_COMPONENTS(PUOP Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
+ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
                    MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame  
-									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
+						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
 
 #Реализованы в клиенте
@@ -30,12 +30,26 @@ fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
 fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
 #Эти пока не реализованы
+fullyremove_impl(frame cbkinf_descriptor.cpp)
+fullyremove_impl(frame cbkinf_descriptor.h)
+fullyremove_impl(frame frame_inf_xmlparser.hpp)
+fullyremove_impl(frame mchi_descriptor.hpp)
+fullyremove_impl(frame frameReceiver.cpp)
+fullyremove_impl(frame frameReceiver.h)
+fullyremove_impl(frame MKIModule.cpp)
+fullyremove_impl(frame MKIModule.h)
+fullyremove_impl(KPRM MKPRMModule.cpp)
+fullyremove_impl(KPRM MKPRMModule.h)
+
+fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.cpp)
+fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.cpp)
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
+#fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
-fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
+#fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)
+
 
 fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)

@@ -1,5 +1,5 @@
 #include "application.h"
-
+#include <frameSettings.hpp>
 class DataGenerator
 {
 public:
@@ -40,16 +40,6 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 
 	bool PI8 = true;
 
-	auto modeData = (*getModuleReference<MKPRMModule>())->Get_PAR_REZH();
-
-// Длина строки информации
-	size_t lineSize = modeData[5];
-	
-	// Массив под одну строку информации
-	std::vector<ViInt8> data(lineSize);
-	// Заполняем строку размноженным эталоном
-	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
-
 	QVariantList ok_list;
 	ok_list << QVariant(QVariantList() << 179 << 1);
 	ok_list << QVariant(QVariantList() << 180 << 0);
@@ -65,6 +55,25 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 	if (!PI8 && !PI15)
 		LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
 			LOGIC_ERROR);
+
+	QList<int> modeData;
+	if(VTF)
+		modeData = FrameParams().getParams().value("ВТФ");
+	if(PI8)
+		modeData = FrameParams().getParams().value("ПИ8");
+	if(PI15)
+		modeData = FrameParams().getParams().value("ПИ15");
+
+	// Длина строки информации
+	size_t lineSize = modeData.value(5, 0);
+	if(!lineSize)
+		LOG_AND_RETURN("Ошибка: получены неверные данные ", 
+			LOGIC_ERROR);
+	// Массив под одну строку информации
+	std::vector<ViInt8> data(lineSize);
+	// Заполняем строку размноженным эталоном
+	std::generate(data.begin(), data.end(), DataGenerator(ETALON1));
+
 	toProtocol(QString("Текущий режим: ") + (PI8 ? "ПИ8" : "ПИ15"));
 
 // Количество строк
@@ -92,10 +101,13 @@ for (size_t i = 0; i < A; ++i)
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
 	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
+	QVariantList vals;
+	emit emitRemoteCall("ТЕК_РЕЖИМ_ПРИЕМА_ИНФ", vals << QString(""), flag);
 	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
-	if (!((!MKPRMModuleDevice::get_mode().compare("ПИ15") && PI15) ||
-		(!MKPRMModuleDevice::get_mode().compare("ПИ8") && PI8) ||
-		(!MKPRMModuleDevice::get_mode().compare("ПИ8_БРТК") && PI8)
+	QString cur_mode = vals.first().toString();
+	if (!((!cur_mode.compare("ПИ15") && PI15) ||
+		(!cur_mode.compare("ПИ8") && PI8) ||
+		(!cur_mode.compare("ПИ8_БРТК") && PI8)
 			)
 		)
 		toProtocol("НЕСООТВЕТСТВИЕ РЕЖИМОВ РАБОТЫ МБК04 И ПРИЁМНОГО ТРАКТА МКПА!!!");

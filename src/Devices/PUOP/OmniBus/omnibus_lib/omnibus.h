@@ -64,14 +64,14 @@ private:
 	///Тип записи о контроллерах на адресе
 	typedef std::map<int, boost::shared_ptr<OMNI_Controller> > CONTROLLERS;
 	///Тип записи о мониторах на адресе
-	typedef std::map<int, boost::shared_ptr<OMNI_Monitor> > MONITORS;
+	typedef std::unique_ptr<OMNI_Monitor> MONITOR;
 
 	///Список абонентов
 	ABONENTS abonents;
 	///Список контролеров
 	CONTROLLERS controllers;
 	///Список мониторов
-	MONITORS monitors;
+	MONITOR monitor;
 
 	/**
 	 * \class CardReseter
@@ -99,6 +99,7 @@ private:
 	};
 
 public:
+	static const int NO_SWD = 0xFF;
 	/**
 	 * \brief Функция формирования командного слова
 	 * \param adr - адрес целевого устройства МКО
@@ -109,7 +110,7 @@ public:
 	 */
 	static int FormCmdWord(int adr, int sub_adr, int count_words, bool read_flag)
 	{
-		return BTI1553_ValPackCWD(adr, read_flag, sub_adr, count_words);//term t/r subadr word_count
+		return BTI1553_ValPackCWD(adr, static_cast<int>(read_flag), sub_adr, count_words);//term t/r subadr word_count
 	}
 	/**
 	 * \brief Инициализация устройства.
@@ -155,7 +156,7 @@ public:
 	{
 		abonents.clear();
 		controllers.clear();
-		monitors.clear();
+		monitor.reset();
 	}
 	/**
 	 * \brief Получение сообщения об ошибке
@@ -208,25 +209,20 @@ public:
 	OMNI_Controller* getController(CHANNELS channel) const;
 	/**
 	 * \brief Добавление монитора в список мониторов на адресе
-	 * \param channel - канал МКО, на котором размещается монитор
-	 * \param addr - адрес МКО, на котором размещается монитор
 	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
 	 * \return Указатель на созданного монитора
 	 */
-	OMNI_Monitor* addMonitor(CHANNELS channel, bool refresh_state = true);
+	OMNI_Monitor* addMonitor(bool refresh_state = true);
 	/**
 	 * \brief Удаление монитора из списка мониторов
-	 * \param channel - канал МКО, на котором размещается монитор
-	 * \param addr - адрес МКО, на котором размещается монитор
 	 * \param refresh_state - признак автоматического осовбождения ресурса при возникновении ошибки
 	 */
-	void removeMonitor(CHANNELS channel, bool refresh_state = true);
+	void removeMonitor(bool refresh_state = true);
 	/**
 	 * \brief Получение установленного монитора
-	 * \param channel - канал МКО, на котором размещается монитор
 	 * \param addr - адрес МКО, на котором размещается монитор
 	 */
-	OMNI_Monitor* getMonitor(CHANNELS channel) const;
+	OMNI_Monitor* getMonitor() const;
 	/**
 	 * \brief Установить амплитуду сигнала
 	 * \param ampl - уровень сигнала в Вольтах

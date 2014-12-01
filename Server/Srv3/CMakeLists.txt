@@ -9,7 +9,7 @@ add_definitions(-D__WIN32__)
 find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer REQUIRED)
 include (${QT_USE_FILE})
 
-ADD_KPA_COMPONENTS(Interfaces srv3Impl Settings)
+ADD_KPA_COMPONENTS(Interfaces srv3Impl Settings Tools)
 
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)

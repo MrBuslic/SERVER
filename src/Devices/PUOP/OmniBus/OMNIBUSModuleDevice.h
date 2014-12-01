@@ -59,6 +59,7 @@ public:
 	 * \remark В случае ошибок формируются соответствующие исключительные ситуации.
 	 */ 
 	bool WriteToAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN);
+	bool WriteToAbonentCycle(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout);
 	
 	/**
 	 * \brief Непосредственное чтение из абонента
@@ -260,7 +261,6 @@ private:
 	int exchange_OS;
 	///КС последней передачи
 	int omniMD_last_cwd;
-
 	///целевой канал
 	CHANNELS target_chan;
 	///канал со связью с ЦБК

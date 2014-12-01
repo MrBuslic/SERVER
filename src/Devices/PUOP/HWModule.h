@@ -16,6 +16,8 @@
 #include <boost/shared_array.hpp>
 #include <Visa.h>
 #include "common.h"
+#include "../../tools/log_message.hpp"
+
 #pragma warning (pop)
 
 #ifdef _TEST_FACILITY_
@@ -256,9 +258,10 @@ public slots:
 	 *	В начале сообщения добавляется временная метка
 	 *	\param message - Содержание сообщения
 	 */
-	void toLog(const QString& message)
+	void toLog(const QString& message, 
+		ClientMessage::MsgTypes msgType = ClientMessage::msgDebugLogging)
 	{
-		emit toLogs(time_stamp()+message);
+		emit toLogs(time_stamp()+message, static_cast<int>(msgType));
 	}
 	
 	/**
@@ -282,7 +285,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param key - имя устройства

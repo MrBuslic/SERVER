@@ -5,6 +5,8 @@
 #include <QDialog>
 #pragma warning (pop)
 
+HMODULE MApplication::MCA_LIB = NULL;
+
 
 int MApplication::get_num_by_name(QString com_name)
 {
@@ -21,6 +23,35 @@ int MApplication::get_num_by_name(QString com_name)
 			return 0;
 		return itr->first;
 	}
+}
+
+QVariantList MApplication::getAbImitatorsList()
+{
+	ab_imitators_state.clear();
+	for(AB_FULL_MAP::iterator full_itr = ab_imitators.begin(); full_itr != ab_imitators.end(); ++full_itr)
+		for (AB_MAP::iterator itr = full_itr->begin(); itr != full_itr->end(); ++itr)
+		{
+			QVariantList tmp_list;
+			tmp_list << itr.key();
+			int tmp_state;
+			if (itr.value()->is_empty())
+				tmp_state = 0;
+			else
+				tmp_state = 2;
+			if (itr.value()->is_working())
+				tmp_state = 1;
+			tmp_list << tmp_state;
+			toProtocol(QString("Имитатор для адреса %1 находится в состоянии %2").arg(itr.key()).arg(tmp_state));
+			ab_imitators_state << QVariant(tmp_list);
+		}
+		/*
+		for (QVariantList::iterator ab_itr = ab_imitators_state.begin(); ab_itr != ab_imitators_state.end(); ++ab_itr)
+		{
+			toProtocol(QString("send imit adr %1 state %2").arg(ab_itr->toList().at(0).toInt()).arg(ab_itr->toList().at(1).toInt()));
+		}
+		*/
+
+	return ab_imitators_state;
 }
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
@@ -70,23 +101,36 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), vch_mpsh(true), schwarz_found(false)
+MApplication::MApplication(QObject *parent) 
+	: QObject(parent), 
+	m_config("Cometa", "СПО МКПА МЦА"), 
+	NPK(0), 
+	NPK_power(0), 
+	vch_mpsh(true), 
+	schwarz_found(false), 
+	new_bu(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
+	ab_imitators[0] = AB_MAP();
+	ab_imitators[1] = AB_MAP();
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
-	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
+	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
+
+	/*MCA_LIB = NULL;
+	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
+	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");*/
 	
 	try
 	{
 		SRMinit::Instance();
-		addModule<SCHWARZModule>();
+		//addModule<SCHWARZModule>();
 		schwarz_found = SCHWARZModule::found;
 		addModule<FOIModule>();
 		addModule<RS422Module>();
@@ -98,7 +142,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<OSC5Module>();
 		addModule<RFSWModule>();
 		addModule<PSModule>();
-		addModule<MKPRMModule>();
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
@@ -122,9 +165,13 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
-		addModule<MKIModule>(false);
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
+		
+		connect(this, SIGNAL(dataFromFrame(QVariantList)), &sync_frames, SLOT(receiveNewInf(QVariantList)));
+		/*connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
+
+		connectToIbep();*/
 	}
 	catch (std::exception& err)
 	{
@@ -136,6 +183,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 void MApplication::init_pp()
 {
+	ukp_map.insert("СМ", STATE_SUBADR);
 	ukp_map.insert("ИМ", INF_SUBADR);
 	ukp_map.insert("ТМ", TM_SUBADR);
 	ukp_map.insert("ТМЦИ", TMCI_SUBADR);
@@ -202,7 +250,7 @@ bool MApplication::connect_mbk07()
 	}
 	if(ask_code != 2)
 	{
-		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString)));
+		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString, int)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
 		if (mbk07_obj->connect_kpa())
 		{
@@ -247,7 +295,7 @@ bool MApplication::connect_to_monitor()
 			changeStatusFunc("МКО/МКО-0","МОН");
 			changeStatusFunc("МКО/МКО-1","МОН");
 	
-			toLog("Соединение с монитором МКО успешно установленно");
+			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 			signalObj = &SSignalClass::Instance();
 
@@ -266,10 +314,15 @@ bool MApplication::connect_to_monitor()
 			
 			
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &spo_bu,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &omni,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this,	SLOT(TEST(int, int, QVariantList)),		Qt::DirectConnection);
 			
 			ukp_imitator->setMonitor(mon);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
+
+			/*// слоты перехвата ПУПСов, КПИ и СЧБК на МКО1
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
+*/
 			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
@@ -494,12 +547,6 @@ void MApplication::set_exchange_flag(bool _flag)
 	(*tmp_handler)->set_exchange_flag(_flag);
 }
 
-QString MApplication::QueryReceiveMode()
-{
-	MKPRMModule& tmp_handler = getModuleReference<MKPRMModule>();
-	return (*tmp_handler)->get_mode();
-}
-
 void MApplication::getStatus()
 {
 	MODULE_LIST::iterator itr = lst_modules.begin();
@@ -546,52 +593,113 @@ QString MApplication::get_utc()
 	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }
 
-int MApplication::get_receive_frams_count()
+QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)
 {
-	try
+	std::pair<QString, QString> S;
+	QList<std::pair<QString, QString>> mylist;
+
+	std::string str;
+	std::wstring wstr;
+	QString qstr;
+	std::wstring output;
+	std::wstring output2;
+	std::string SFName = "C:\\CBK2.fmc";
+	using namespace boost::spirit::qi;
+
+
+	std::ifstream f;
+	f.open(FName.toStdString(), std::ios::in);
+	if (f)
 	{
-		return (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getReceiveFramesCount() 
-																 : (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
+		while (f.good())
+		{
+			getline(f, str);
+			output =L"";
+			output2 = L"";
+			qstr = QTextCodec::codecForName("UTF-8")->toUnicode(str.c_str());
+			wstr = qs2ws(qstr);
+
+			parse(wstr.begin(), wstr.end(), omit[*(int_ | "." | ":")
+				>> "	" >> int_ 
+				>> "	" >> standard_wide::alpha 
+				>> "	" >> *(standard_wide::alnum | " ")
+				>> "	" >> *(standard_wide::alpha | " ")]
+			>> raw[*standard_wide::alnum]
+			, output);
+
+			parse(wstr.begin(), wstr.end(), omit[*(int_ | "." | ":")
+				>> "	" >> int_ 
+				>> "	" >> standard_wide::alpha 
+				>> "	" >> *(standard_wide::alnum | " ")
+				>> "	" >> *(standard_wide::alpha | " ")
+			]
+			>> omit[*standard_wide::alnum]
+			>> omit[*(standard_wide::alpha | " ")
+				>> "	" >> *(standard_wide::alnum | " ")]
+			>> "	" >> raw[* standard_wide::alnum % lit(" ")]
+			, output2);
+
+			if ((output != L"")&&(output2 != L""))
+			{
+				S.first = QString::fromStdWString(output);
+				S.second = QString::fromStdWString(output2);
+				mylist.push_back(S);
+			}
+		}
 	}
-	catch(std::logic_error& err)
+	return mylist;
+}
+
+AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
+{
+	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
+	if (itr == ab_imitators[MKO].end())
 	{
-		toProtocol(err.what());
+		boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
+		ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+		commonLib::MonAppl* mon = signalObj->get_Monitor();
+		QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ab_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+		ab_imitators[MKO].insert(ADR, ab_imitator);
+		return ab_imitator.get();
 	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. %1:%2").arg(__FILE__).arg(__LINE__));
-	}
-	return 0;
+	return itr->get();
 }
 
 
-void MApplication::getFrameData()
+void MApplication::connectToIbep()
 {
-	try
-	{
-		
-		QVariantList res;
-		if(frame_source == MKI) 
-			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
-		else
-			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
-	}
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(QString)), this, SLOT(sendIbepState(QString)));
+	connect(&ibep_thread, SIGNAL(izolError()),				 this, SLOT(SetIzolError()));
+	connect(&ibep_thread, SIGNAL(overPowerError()),			 this, SLOT(SetOverPowerError()));
+	connect(&ibep_thread, SIGNAL(toProtocol(QString)),		 this, SIGNAL(toProtocols(QString)));
 
-	catch(std::logic_error& err)
-	{
-		toProtocol(err.what());
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-	}
-	catch(...)
-	{
-		toProtocol(QString("Неизвестная ошибка в операторе getFrameData. %1:%2").arg(__FILE__).arg(__LINE__));
-	}
-	emit dataFromFrame(QVariantList());
+	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SLOT(toProtocols(QString)));
+	connect(&ibep_cl,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
+	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
+
+	emit changeIbepStatus("Нет Соединения");//до подключения к ИБЭП
+}
+
+QString MApplication::strByParams(double U, double I, double P, int Rmin, int Rmax)
+{
+	QString ibep_state = "";
+	QString err_color = "<font color=\"red\">";
+	QString normal_color = "<font color=\"green\">";
+
+	ibep_state += QString("Напр:%1 %2В</font>; ").arg(((U <= 25) || (U > 30)) ? err_color : normal_color).arg(U, 0, 'g', 5);
+	ibep_state += QString("Ток:%1 %2А</font>; ").arg(((I <= 0) || (I > 100)) ? err_color : normal_color).arg(I, 0, 'g', 5);
+	ibep_state += QString("Мощ:%1 %2Вт</font>; ").arg((P <= 0) ? err_color : normal_color).arg(P, 0, 'g',5);
+	ibep_state += QString("<br>R-:%1 %2КОм</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(Rmin/1000);
+	ibep_state += QString("R+:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
+		
+	return ibep_state;
+}
+
+void MApplication::sendIbepData()
+{
+	float U = 0.0, I = 0.0, P = 0.0;
+	ibep_cl.getCurrentData(U, I, P);
+	ibep_cl.checkLimits();
+
+	emit changeIbepStatus(strByParams(U, I, P, 0, 0));
 }
