@@ -142,13 +142,13 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 
 			bool tmp_res = true;
 			wait_time.start();
-			if((num == 1) && (curCtrlType == NEW))
+			if((num == 2) && (curCtrlType == NEW))
 			{
 				ui_con->setMonitorFlag(false);
 
 				tmp_res = ibep_con->contactorON(num); 
 
-				if((num == 1) && (curCtrlType == NEW))
+				if((num == 2) && (curCtrlType == NEW))
 					waitStableU();//ожидание стабилизации напряжения
 
 				ui_con->setMonitorFlag(true);
@@ -169,13 +169,13 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 
 			bool tmp_res = true;
 			wait_time.start();
-			if((num == 1) && (curCtrlType == NEW))
+			if((num == 2) && (curCtrlType == NEW))
 			{
 				ui_con->setMonitorFlag(false);
 
 				tmp_res = ibep_con->contactorOFF(num); 
 
-				if((num == 1) && (curCtrlType == NEW))
+				if((num == 2) && (curCtrlType == NEW))
 					waitStableU();//ожидание стабилизации напряжения
 
 				ui_con->setMonitorFlag(true);
@@ -204,10 +204,13 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 
 			Sleep(1000);
 		}
+		QString bus_name = ( ((num == 1) && (curCtrlType == OLD)) || 
+							 ((num == 2) && (curCtrlType == NEW)) ) 
+							 ? "коммутируемой" : "некоммутируемой";
 
 		toLog(QString("%1 %2 сети %3")
 			.arg(on ? "Включение" : "Отключение")
-			.arg((num == 1) ? "коммутируемой" : "некоммутируемой")
+			.arg(bus_name)
 			.arg(IBEPController::getrStrByRes(res)));
 
 		return res;
@@ -219,7 +222,8 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 bool IBEPClass::setCommBS(bool on)
 {
 	ibep_con->stopTM();
-	bool res = setBS(on, 0x1, 0x1);
+	int num = (curCtrlType == OLD) ? 1 : 2;
+	bool res = setBS(on, num, num);
 	ibep_con->startTM();
 	return res;
 }
@@ -227,7 +231,8 @@ bool IBEPClass::setCommBS(bool on)
 bool IBEPClass::setNoCommBS(bool on)
 {
 	ibep_con->stopTM();
-	bool res = setBS(on, 0x2, 0x2);
+	int num = (curCtrlType == OLD) ? 2 : 1;
+	bool res = setBS(on, num, num);
 	ibep_con->startTM();
 	return res;
 }

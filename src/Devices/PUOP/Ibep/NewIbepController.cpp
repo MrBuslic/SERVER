@@ -150,12 +150,12 @@ bool NewIBEPController::readTM()
 	return false;
 }
 
-bool NewIBEPController::contactorON(const unsigned char num)//num 1 - коммутир, 2 - некоммутир, 7 - обе
+bool NewIBEPController::contactorON(const unsigned char num)//num 1 - не коммутир, 2 - коммутир, 7 - обе
 {
 	try
 	{
 		if((num != 1) && (num != 2) && (num != 7))
-			throw QString("Неправильный номер контактора %1 вместо: 1 - ком. БС, 2 - неком. БС, 7 - Обе БС").arg(num);
+			throw QString("Неправильный номер контактора %1 вместо: 1 - неком. БС, 2 - ком. БС, 7 - Обе БС").arg(num);
 		
 		QByteArray ba, answer;
 		ba.push_back(0x31);
