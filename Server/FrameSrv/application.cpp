@@ -139,7 +139,6 @@ bool MApplication::connect_to_monitor()
 		{
 	
 			toLog("Сервер обработки кадровой информации: Соединение с монитором МКО успешно установленно");
-			mon = boost::shared_ptr<commonLib::MonAppl>(signalObj->get_Monitor());
 			/*QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));*/
 		}
@@ -395,7 +394,7 @@ int MApplication::get_receive_frames_count()
 	}
 	catch(...)
 	{
-		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. \%1:%2")
+		toProtocol(QString("Неизвестная ошибка в операторе get_receive_frams_count. %1:%2")
 							.arg(__FILE__)
 							.arg(__LINE__)
 				  );
@@ -433,6 +432,8 @@ void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
 			double rawSeconds = static_cast<double>(itr.key());
 
 			QVariantList mkoData, ufkData, mkoData_full;
+			commonLib::MonAppl* mon = signalObj->get_Monitor();
+
 			mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
 			mon->getMArray_MBK04_Full(mkoData_full, arrID, rawSeconds);
 			mon->getMArray_MKO(mkoData, arrID, rawSeconds);

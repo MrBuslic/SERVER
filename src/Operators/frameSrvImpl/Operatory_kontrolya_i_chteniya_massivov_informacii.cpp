@@ -191,6 +191,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 
 	QVariantList arrData;
 	double rawSeconds = get_bv_seconds_double(BV);
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->getMArray_MBK04_Full(arrData, arrID + 1, rawSeconds);
 
 	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
@@ -353,6 +354,7 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList data;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
 
 	if (data.empty())
@@ -387,6 +389,7 @@ int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList N
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList arrData;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->getMArray_MKO(arrData, arrID, rawSeconds);
 
 	QVariantList NOM_ZNACH_inc;
@@ -407,6 +410,7 @@ int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList N
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList arrData;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->getMArray_MBK04(arrData, arrID, rawSeconds);
 
 	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " УФК") ? SUCCESS : LOGIC_ERROR;
@@ -419,6 +423,7 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList mkoData, ufkData;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
 	mon->getMArray_MKO(mkoData, arrID, rawSeconds);
 
@@ -498,6 +503,7 @@ QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool m
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList data;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	if (isMBK04)
 		mon->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
 	else
