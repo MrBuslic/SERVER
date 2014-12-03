@@ -14,8 +14,8 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 
 	int frame_count = mkprm_dev->getReceiveFramesCount();
 	if(frame_count < N)
-		throw std::logic_error(QString("Задано для отображения недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для отображения недопустимое число кадров %1 при числе принятых кадров %2")
 							.arg(N).arg(frame_count).toStdString().c_str()
 						);
 		
@@ -75,8 +75,8 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 									   cur_vals.sync_state); 
 	QList<int> par_rez = mkprm_dev->Get_PAR_REZH();
 	if(psp_len != (par_rez[1] * 8))
-		throw std::exception(QString("Ошибка входных данных(длина ПСП расчетная %1 \
-									 по эталону %2)")
+		throw std::exception(
+			QString("Ошибка входных данных(длина ПСП расчетная %1 по эталону %2)")
 									 .arg(psp_len)
 									 .arg(par_rez[1] * 8).toLocal8Bit()
 						    );
@@ -131,8 +131,8 @@ int MApplication::PRINYAT_VCH_impl(int N)
 		boost::shared_array<char> tmp_arr(new char[size]);
 		long str_read = 0;
 		if(!mkprm_dev->readStrPacket(par_rez[0], (par_rez[1] + 2) , tmp_arr.get(), str_read))
-			throw std::logic_error(QString("Количество принятых строк %1 не соответствует \
-										   ожидаемому %2")
+			throw std::logic_error(
+				QString("Количество принятых строк %1 не соответствует ожидаемому %2")
 										   .arg(str_read)
 										   .arg(par_rez[0]).toStdString().c_str()
 								  );
@@ -200,15 +200,15 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 		must_miss = 800; //минус 800 строк в режиме ПИ15 для СП*/
 
 	if(frame_count < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(frame_count).toStdString().c_str()
 								);
 		
 	int et_count = ETALON1.count();
 	if(et_count != 32)
-		throw std::logic_error(QString("Задано неверное количество элементов массива эталонов\
-									   %1 вместо 32.")
+		throw std::logic_error(
+			QString("Задано неверное количество элементов массива эталонов %1 вместо 32.")
 								.arg(et_count).toStdString().c_str()
 								);
 	int cur_CHBN = 0;
@@ -256,8 +256,8 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 				cur_CHBN += tmp;
 
 				if(five_errors_byte++ < 5)
-					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 \
-									   эталон 0x%5 несовпадение бит данных")
+					toProtocol(
+						QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 эталон 0x%5 несовпадение бит данных")
 								.arg(i + 1)
 								.arg(int(std::distance(vals.begin(), itr) / par_rez[1]))
 								.arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0'))
@@ -310,8 +310,8 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 		
@@ -350,8 +350,8 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 			bool res1 = (val != 0x0F) && (val != 0xF0);
 			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
 			if(res1 || res2)
-				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 \
-											   номер строки %2 номер байта %3 - 0x%4")
+				throw std::logic_error(
+					QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
 										.arg(N)
 										.arg(par_rez[17])
 										.arg(k + 1 + BYTE(!res1))
@@ -373,8 +373,8 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 			
 		int et_count = ETALON1.count();
 		if(et_count != 32)
-			throw std::logic_error(QString("Задано неверное количество элементов массива \
-										   эталонов %1 вместо 32.")
+			throw std::logic_error(
+				QString("Задано неверное количество элементов массива эталонов %1 вместо 32.")
 									.arg(et_count).toStdString().c_str()
 									);
 			
@@ -383,8 +383,8 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 			int num = itr - local_array.begin();
 			unsigned short et = ETALON1[num].toUInt();
 			if(et != *itr)
-				throw std::logic_error(QString("Несравнение СЧБИ с эталоном в кадре %1 \
-											   \nв слове %2 - 0x%3 с эталоном - 0x%4")
+				throw std::logic_error(
+					QString("Несравнение СЧБИ с эталоном в кадре %1 в слове %2 - 0x%3 с эталоном - 0x%4")
 										.arg(frame_n )
 										.arg(num)
 										.arg(*itr, 0, 16, QChar('0'))
@@ -429,8 +429,8 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 		throw std::logic_error("Режим приема МКПА не установлен.");
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 									.arg(N).arg(receive).toStdString().c_str()
 								);
 
@@ -465,8 +465,8 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 	for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 	{
 		if((BYTE(vals[k - 1]) != 0x0F) && (BYTE(vals[k - 1]) != 0xF0))
-			throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер \
-										   строки %2 номер байта %3 - 0x%4")
+			throw std::logic_error(
+				QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
 									.arg(N).arg(par_rez[17])
 									.arg(k + 1)
 									.arg(vals[k - 1], 2, 16, QChar('0')).toStdString().c_str()
@@ -504,8 +504,8 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 	CHT_SCHBK_impl(local_array, N);
 
 	if(imit_inf_schbk.count() != 2)
-		throw  std::logic_error("Ошибка недостаточно данных для сравнения. \
-								Сымитированные данные по эталонам отсутствуют");
+		throw  std::logic_error(std::string("Ошибка недостаточно данных для сравнения. ") +
+				"Сымитированные данные по эталонам отсутствуют");
 	
 	unsigned short et1 = imit_inf_schbk.first().toUInt(), et2 = imit_inf_schbk.last().toUInt();
 
@@ -560,8 +560,8 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		throw std::logic_error("Режим приема МКПА не установлен.");
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 	QByteArray vals;
@@ -686,8 +686,8 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				if(vals[j])
 				{
 					if(len == 32)
-						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, \
-													   получено 33(в начале кадра №%1)")
+						throw std::logic_error(
+							QString("Неправильная длина СЧБК ожидается 32, получено 33(в начале кадра №%1)")
 													   .arg(i + N).toStdString());
 
 					l = j;
@@ -716,8 +716,8 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				if(!val)
 				{
 					if(len != 32)
-						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, \
-													   получено %1")
+						throw std::logic_error(
+							QString("Неправильная длина СЧБК ожидается 32, получено %1")
 													   .arg(len).toStdString()
 											  );
 					else
@@ -740,8 +740,8 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			}
 
 			if(len > 32)//если больше 32 
-				throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, \
-											   получено %1")
+				throw std::logic_error(
+					QString("Неправильная длина СЧБК ожидается 32, получено %1")
 											   .arg(len).toStdString()
 									  );
 
@@ -815,8 +815,8 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 	QList<WORD> local_array;
@@ -880,8 +880,8 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 		etalon = (etalon >> 2) | (etalon << 14);
 		--fill_bits;
 		if(!fill_bits)
-			throw std::logic_error(QString("Нет захвата эталона квитанций: значение 0x%1 \
-										   эталон 0x%2")
+			throw std::logic_error(
+				QString("Нет захвата эталона квитанций: значение 0x%1 эталон 0x%2")
 										   .arg(first_val, 0, 16)
 										   .arg(etalon, 0, 16).toStdString().c_str()
 								  );
@@ -895,8 +895,8 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 			etalon  = (etalon >> j) << j;
 		}
 		if(val != etalon)
-			throw std::logic_error(QString("Контроль не пройден в %1 группе: значение 0x%2 \
-										   эталон 0x%3")
+			throw std::logic_error(
+				QString("Контроль не пройден в %1 группе: значение 0x%2 эталон 0x%3")
 									  .arg(i)
 									  .arg(val, 4, 16, QChar('0'))
 									  .arg(etalon, 4, 16, QChar('0')).toStdString().c_str()
@@ -943,12 +943,11 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
 	if((MKI == frame_source) && !imitator)
-		throw std::logic_error("Текущий источник кадров - МКИ. Имитатор выключен. \
-							   Выполнение оператора невозможно.");
+		throw std::logic_error("Текущий источник кадров - МКИ. Имитатор выключен. Выполнение оператора невозможно.");
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 		
@@ -994,8 +993,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 			}
 		}
 		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") 
-						: throw std::logic_error(QString("Число бит несравнения превышает \
-														заданное (%1 вместо %2)")
+						: throw std::logic_error(
+							QString("Число бит несравнения превышает заданное (%1 вместо %2)")
 														.arg(CHBNT)
 														.arg(CHBN).toStdString().c_str()
 												);
@@ -1038,8 +1037,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					is_null = false;
 					start += 4;
 					if((cbk_msg_count != 32) && cbk_msg_count && cur_buf_mbk04)
-						toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. \
-										   Ожидалось полных пакетов: 32, получено пакетов: (%1)")
+						toProtocol( (QString("Ошибка количества пакетов сообщений от ЦБК. ") + 
+									"Ожидалось полных пакетов: 32, получено пакетов: (%1)")
 										   .arg(cbk_msg_count)
 								  );
 
@@ -1051,8 +1050,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					WORD second = (receive_frames[i][j][par_rez[8] + 1] << 8) | 
 								   receive_frames[i][j][par_rez[8] + 2];
 					if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-						toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 \
-										   сбился: ожидалось (%3), получено (%4)")
+						toProtocol( (QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 ") +
+										   "сбился: ожидалось (%3), получено (%4)")
 										   .arg(i + 1)
 										   .arg(j + 1)
 										   .arg(mbk04_msg_count + 1)
@@ -1063,8 +1062,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					cbk_msg_count = 0;
 				}
 				if(cbk_msg_count > 32)
-					throw std::logic_error("В 32-х пакетах сообщений ЦБК не найден номер буфера \
-										   МБК04 в первом слове");
+					throw std::logic_error(std::string("В 32-х пакетах сообщений ЦБК не найден номер буфера ") +
+										   "МБК04 в первом слове");
 
 				int m = (start == par_rez[8] - 1)?0:4;
 				for(int k = start, end_k = par_rez[8] + 63; (k < end_k) && !stop_cycles; ++k)
@@ -1079,8 +1078,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					stop_cycles = true;
 			}
 		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") 
-						: throw std::logic_error(QString("Число бит несравнения превышает \
-														 заданное (%1 вместо %2)")
+						: throw std::logic_error(
+							QString("Число бит несравнения превышает заданное (%1 вместо %2)")
 														 .arg(CHBNT)
 														 .arg(CHBN).toStdString().c_str());	
 	}
@@ -1110,8 +1109,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 						is_null = false;
 						start = 4;
 						if((cbk_msg_count != 32) && cbk_msg_count && cur_buf_mbk04)
-							toProtocol(QString("Ошибка количества пакетов сообщений от ЦБК. \
-											   Ожидалось полных пакетов: 32, получено пакетов: (%1)")
+							toProtocol( (QString("Ошибка количества пакетов сообщений от ЦБК. ") + 
+										"Ожидалось полных пакетов: 32, получено пакетов: (%1)")
 											   .arg(cbk_msg_count));
 
 						if(cur_buf_mbk04 && cur_buf_mbk04 == first)
@@ -1125,8 +1124,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 						WORD second = (receive_frames[i][j][index_byte + 1] << 8) | 
 									   receive_frames[i][j][index_byte + 2];
 						if(mbk04_msg_count && ((second - mbk04_msg_count) != 1))
-							toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 \
-											   сбился: ожидалось (%3), получено (%4)")
+							toProtocol( (QString("Счётчик сообщений МБК04 в кадре %1 в строке %2 ") +
+											   "сбился: ожидалось (%3), получено (%4)")
 											   .arg(i + 1)
 											   .arg(j + 1)
 											   .arg(mbk04_msg_count + 1).arg(second)
@@ -1137,8 +1136,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					}
 					
 					if(cbk_msg_count > 32)
-						throw std::logic_error("В 32-х пакетах сообщений ЦБК не найден номер \
-											   буфера МБК04 в первом слове");
+						throw std::logic_error(std::string("В 32-х пакетах сообщений ЦБК не найден номер ") +
+											   "буфера МБК04 в первом слове");
 
 					for(int m = start; (m < 64) && !stop_cycles; ++m)
 					{
@@ -1154,8 +1153,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				}
 		
 		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") 
-						: throw std::logic_error(QString("Число бит несравнения превышает\
-														 заданное (%1 вместо %2)")
+						: throw std::logic_error( (QString("Число бит несравнения превышает ") +
+														 "заданное (%1 вместо %2)")
 														 .arg(CHBNT)
 														 .arg(CHBN).toStdString().c_str());	
 		if(CHST < M)
@@ -1180,8 +1179,9 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					if(SCHPI == 32)
 						SCHPI = 0;
 					else if(SCHPI &&  (j != par_rez[6] + par_rez[7] - 2))
-							throw std::logic_error(QString("Неправильное число строк \
-								с информацией ЦБК. Вместо 32 ЧСПИ получено %1 в кадре %2 в строке %3")
+							throw std::logic_error(
+								(QString("Неправильное число строк с информацией ЦБК. ") +
+									"Вместо 32 ЧСПИ получено %1 в кадре %2 в строке %3")
 								.arg(SCHPI)
 								.arg(i + 1).arg(j).toLocal8Bit()
 								);
@@ -1189,8 +1189,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				else 
 				{
 					if(SCHPI > 32)
-						throw std::logic_error(QString("Неправильное число строк \
-							с информацией ЦБК. Вместо 0x0000 в кадре %1 в строке %2 получено 0x%3%4")
+						throw std::logic_error( (QString("Неправильное число строк ")+
+							"с информацией ЦБК. Вместо 0x0000 в кадре %1 в строке %2 получено 0x%3%4")
 							.arg(i + 1)
 							.arg(j)
 							.arg(first, 2, 16, QChar('0'))
@@ -1219,8 +1219,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 							
 								if(tmp_buf_num == cur_buf_mbk04)
 								{
-									toProtocol(QString("Повтор в кадре %1 в строке %2 номера\
-													   буфера мбк04 %3")
+									toProtocol(QString("Повтор в кадре %1 в строке %2 номера буфера мбк04 %3")
 													   .arg(i + 1)
 													   .arg(j)
 													   .arg(tmp_buf_num)
@@ -1233,8 +1232,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 														 BYTE(tmp_list[par_rez[8] + 2]);
 								if(tmp_msg_count != (mbk04_msg_count + 1))
 								{
-									toProtocol(QString("Счётчик сообщений МБК04 в кадре %1 в\
-													   строке %2 сбился: ожидалось %3, получено %4")
+									toProtocol((QString("Счётчик сообщений МБК04 в кадре %1 в") +
+													   "строке %2 сбился: ожидалось %3, получено %4")
 													   .arg(i + 1)
 													   .arg(j)
 													   .arg(mbk04_msg_count + 1)
@@ -1264,8 +1263,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 			throw std::logic_error("Не найдено строк без информации ЦБК.");
 
 		if(CHBNS > CHBN)
-			throw  std::logic_error(QString("Превышено допустимое число бит \
-											несравнения: %1 вместо %2.")
+			throw  std::logic_error((QString("Превышено допустимое число бит ") +
+											"несравнения: %1 вместо %2.")
 											.arg(CHBNS)
 											.arg(CHBN).toLocal8Bit()
 								   );
@@ -1288,15 +1287,15 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 				}
 		
 		(CHBNT <= CHBN) ? toProtocol("Число бит несравнения не превышает заданное") 
-						: throw std::logic_error(QString("Число бит несравнения превышает\
-														 заданное (%1 вместо %2)")
+						: throw std::logic_error(
+							QString("Число бит несравнения превышает заданное (%1 вместо %2)")
 														 .arg(CHBNT)
 														 .arg(CHBN).toStdString().c_str()
 												 );	
 	}
 	if(CHST < M)
-		throw std::logic_error(QString("Число сообщений в принятой информации менее \
-									   заданного: %1 вместо %2.")
+		throw std::logic_error(
+			QString("Число сообщений в принятой информации менее заданного: %1 вместо %2.")
 									   .arg(CHST)
 									   .arg(M).toLocal8Bit()
 							  );
@@ -1338,8 +1337,8 @@ int MApplication::KONTROL_DTK_impl(int N)
 		throw std::logic_error("Текущий источник кадров - МКИ. Проверка на ДТК уже была проведена.");*/
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров %1 \
-									   при числе принятых кадров %2")
+		throw std::logic_error((QString("Задано для обработки недопустимое число кадров %1 ") +
+									   "при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 		
@@ -1364,8 +1363,8 @@ int MApplication::KONTROL_DTK_impl(int N)
 			vals = receive_frames[frame_n][par_rez[0] - 1];
 		}
 		if(!((BYTE(vals[0]) == 0x0F) &&  (BYTE(vals[1]) == 0xF0)))
-			throw std::logic_error(QString("Контроль ДТК: номер кадра %1, \
-										   первый байт 0x%2 второй байт 0x%3")
+			throw std::logic_error((QString("Контроль ДТК: номер кадра %1, ") +
+										   "первый байт 0x%2 второй байт 0x%3")
 										.arg(frame_n + 1)
 										.arg(vals[0], 2, 16, QChar('0'))
 										.arg(vals[1], 2, 16, QChar('0')).toStdString().c_str()
@@ -1409,8 +1408,8 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 		throw std::logic_error("Текущий источник кадров - МКИ. Проверка на КФК уже была проведена.");*/
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров \
-									   %1 при числе принятых кадров %2")
+		throw std::logic_error((QString("Задано для обработки недопустимое число кадров ") +
+									   "%1 при числе принятых кадров %2")
 									.arg(N)
 									.arg(receive).toStdString().c_str()
 							  );
@@ -1435,8 +1434,8 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 				if(first_msg && (cur_CHBN > M))
 				{
 					first_msg = false;
-					throw std::logic_error(QString("Превышено допустимое число бит несравнения \
-						 в кадре %1, строке %2")
+					throw std::logic_error((QString("Превышено допустимое число бит несравнения ") +
+						 "в кадре %1, строке %2")
 						.arg(i + 1)
 						.arg(std::distance(vals.begin(), itr) + par_rez[14]).toStdString().c_str()
 						);
@@ -1454,8 +1453,8 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 				if(first_msg && (cur_CHBN > M))
 				{
 					first_msg = false;
-					throw std::logic_error(QString("Превышено допустимое число бит несравнения \
-												   в кадре %1, строке %2")
+					throw std::logic_error((QString("Превышено допустимое число бит несравнения ") +
+												   "в кадре %1, строке %2")
 											.arg(i + 1)
 											.arg(j).toStdString().c_str()
 										  );
@@ -1475,8 +1474,8 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 	QList<int> par_rez;
 
 	if((NOMER < 1) || (NOMER > 18))
-		throw std::logic_error("Неправильный значение входного параметра 2 - %1.\
-							   Значение должно быть в пределах 01 - 18.");
+		throw std::logic_error(std::string("Неправильный значение входного параметра 2 - %1.") + 
+							   "Значение должно быть в пределах 01 - 18.");
 
 	if(frame_source == MKI) 
 	{
@@ -1497,8 +1496,8 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен.");
 
 	if(receive < N)
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров \
-									   %1 при числе принятых кадров %2")
+		throw std::logic_error((QString("Задано для обработки недопустимое число кадров ") +
+									   "%1 при числе принятых кадров %2")
 								.arg(N)
 								.arg(receive).toStdString().c_str()
 							  );
@@ -1556,8 +1555,8 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 		{
 			res = LOGIC_ERROR;
 			if(++CHBN < 6)
-				toProtocol(QString("Несравнение байта с эталоном в кадре %1 в байте %2. \
-								   Принято 0x%3 вместо 0x%4")
+				toProtocol((QString("Несравнение байта с эталоном в кадре %1 в байте %2. ") +
+								   "Принято 0x%3 вместо 0x%4")
 								   .arg(N)
 								   .arg(cur_byte + 1)
 								   .arg(vals[i], 2, 16, QChar('0'))
@@ -1705,10 +1704,13 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I, int J, QVar
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 
 	QList<QByteArray> ba_list;
-	int frame_count = (frame_source == MKI) ? mki_dev->getReceiveFramesCount() : mkprm_dev->getReceiveFramesCount();
-	QList<int> par_rez = (frame_source == MKI) ? mki_dev->Get_PAR_REZH() : mkprm_dev->Get_PAR_REZH();
+	int frame_count = (frame_source == MKI) ? mki_dev->getReceiveFramesCount() 
+											: mkprm_dev->getReceiveFramesCount();
+	QList<int> par_rez = (frame_source == MKI) ? mki_dev->Get_PAR_REZH() 
+											   : mkprm_dev->Get_PAR_REZH();
 	if((NOMER_KADRA < 1) || (NOMER_KADRA > frame_count))
-		throw std::logic_error(QString("Задано для обработки недопустимый номер кадра %1. Текущее число принятых кадров %2")
+		throw std::logic_error((QString("Задано для обработки недопустимый номер кадра %1.") +
+								"Текущее число принятых кадров %2")
 								.arg(I).arg(frame_count).toStdString().c_str());
 	
 	switch(frame_source)
@@ -1954,19 +1956,22 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 
 
 	if((KADR_NACH > KADR_KON) || (KADR_NACH <= 0) || (frame_count < KADR_KON))
-		throw std::logic_error(QString("Задано для обработки недопустимое число кадров с %1 по %2 при числе принятых кадров %3")
+		throw std::logic_error((QString("Задано для обработки недопустимое число кадров с %1 по %2 ") + 
+								"при числе принятых кадров %3")
 								.arg(KADR_NACH).arg(KADR_KON).arg(frame_count).toStdString().c_str()
 								);
 
 	if((STR_NACH > STR_KON) || (STR_NACH < par_rez[2]) ||  (STR_KON > par_rez[2] + par_rez[3] - 1))
-		throw std::logic_error(QString("Ошибка: номера строк не соотвествуют режиму приема. Заданные - нач. %1 кон. %2 , требуемые - нач. %3 кон. %4")
+		throw std::logic_error((QString("Ошибка: номера строк не соотвествуют режиму приема. ") +
+								"Заданные - нач. %1 кон. %2 , требуемые - нач. %3 кон. %4")
 								.arg(STR_NACH)
 								.arg(STR_KON)
 								.arg(par_rez[2])
 								.arg(par_rez[2] + par_rez[3] - 1)
 								.toStdString());
 	if((TAKT >= (par_rez[5] + par_rez[4] - 1)) || (TAKT < 0))
-		throw std::logic_error(QString("Параметр смещения %1 не соотвествует допустимому диапазону от 0 до %2 ").arg(TAKT).arg(par_rez[5] + par_rez[4] - 1).toStdString());
+		throw std::logic_error((QString("Параметр смещения %1 не соотвествует допустимому ") +
+					"диапазону от 0 до %2 ").arg(TAKT).arg(par_rez[5] + par_rez[4] - 1).toStdString());
 
 	if(ETALON1.isEmpty())
 		throw std::logic_error("Ошибка: массив эталонов пуст");
@@ -2045,7 +2050,9 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, int STR_NACH
 	}
 
 	if(cur_CHBN > CHBN)
-		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)").arg(cur_CHBN).arg(CHBN).toStdString().c_str());
+		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)")
+			.arg(cur_CHBN)
+			.arg(CHBN).toStdString().c_str());
 
 	return res;
 }
@@ -2105,7 +2112,8 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M, QVariantLis
 	
 	int m_ind = rx.cap(1).toInt() - 1;
 	if(bv_cbk_data.isEmpty() || !bv_cbk_data.contains(m_ind))
-		throw std::logic_error(QString("Отсутствуют данные массива М%1 для заданного БВ").arg(m_ind).toStdString());
+		throw std::logic_error(QString("Отсутствуют данные массива М%1 для заданного БВ")
+			.arg(m_ind).toStdString());
 	
 	auto tmp_arr = bv_cbk_data.value(m_ind);
 	std::copy(tmp_arr.begin(), tmp_arr.end(), std::back_inserter(vals));
@@ -2136,7 +2144,9 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 
 	}
 	QString vse = "ВСЕ";
-	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val){return !vse.compare(val.toString(), Qt::CaseInsensitive);});
+	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val)
+			{return !vse.compare(val.toString(), Qt::CaseInsensitive);}
+	);
 	if(itr != M1.end())
 	{
 		M1.clear();
@@ -2155,7 +2165,8 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 			res = ARGUMENT_ERROR;
 			continue;
 		}
-		ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+		ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+													 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 		int int_bv = decode_bv(BV);
 		FrameInf::M_ARR_DATA bv_cbk_data;
 		pfi.getSortCBKData(int_bv, bv_cbk_data);
@@ -2197,7 +2208,8 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 {
 	int res = SUCCESS;
 	ZNACHENIYA.clear();
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	auto bv_list = pfi.getBVList();
 	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), [](const int& val)
 	{
