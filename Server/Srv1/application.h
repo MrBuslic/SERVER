@@ -18,6 +18,7 @@
 #include "MCAPUOP.h"
 #include "SHRFunc/MPSHMPR.h"
 #include "Ibep\IbepClass.h"
+#include "bkoi_imit.h"
 #pragma warning (pop)
 
 #include "Counters.hpp"
@@ -213,12 +214,14 @@ public:
 	}
 
 	QVariantList getAbImitatorsList();
+	typedef std::pair<int, QVariantList> BKOI_PAIR;
+	typedef QList< BKOI_PAIR > BKOI_LIST;
 	/**
 	*	\brief Разбор массива имитации обмена с ЦБК
 	*	Лист пар. В паре first - формат сообщ., second - 32 слова данных
 	*	\param FName - адрес фала
 	*/
-	QList<std::pair<QString, QString>> pmiosCBK(QString FName);
+	BKOI_LIST pmiosCBK(QString FName);
 
 	/**
 	 *	\brief Получение списка подключенных модулей
@@ -795,6 +798,11 @@ public slots:
 	int VKLYUCHIT_IMIT_INF_CBK(); 
 	int OTKLYUCHIT_IMIT_INF_CBK(); 
 	int VKLYUCHIT_IMIT_KADR_TAKTY(double CHASTOTA, int PERIODY, int DLINA, int FRONT);
+	int PEREDAT_MASSIVY_BKOI(QString IMYA_FAJLA);
+	int OCHISTIT_MASSIVY_BKOI();
+	int SOSTOYANIE_IMIT_BKOI(QVariant& SOST);
+	int VKLYUCHIT_IMIT_BKOI();
+	int VYKLYUCHIT_IMIT_BKOI();
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
@@ -1160,6 +1168,8 @@ private:
 	QVariantList frames_data_for_mode;
 	bool checkFrameData(int type);
 	bool schwarz_found;
+	QList<int> bkoi_numbers;
+	BKOI_Imitator bkoi_imitator;
 	#include "MSHRFNC.h"
 };
 
