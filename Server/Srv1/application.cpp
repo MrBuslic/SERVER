@@ -189,6 +189,8 @@ void MApplication::init_pp()
 	ukp_map.insert("ТМ", TM_SUBADR);
 	ukp_map.insert("ТМЦИ", TMCI_SUBADR);
 	ukp_map.insert("МИРПК", MIRPK_SUBADR);
+	bkoi_numbers.clear();
+	bkoi_numbers << 1 << 3 << 4 << 5 << 6 << 10 << 12;
 }
 
 QList<int> MApplication::make_rek_mid_pyro(int i_1, QList<int>& source)
@@ -593,10 +595,10 @@ QString MApplication::get_utc()
 	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
 }
 
-QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)
+MApplication::BKOI_LIST MApplication::pmiosCBK(QString FName)
 {
-	std::pair<QString, QString> S;
-	QList<std::pair<QString, QString>> mylist;
+	BKOI_PAIR S;
+	BKOI_LIST mylist;
 
 	std::string str;
 	std::wstring wstr;
@@ -641,8 +643,13 @@ QList<std::pair<QString, QString>> MApplication::pmiosCBK(QString FName)
 
 			if ((output != L"")&&(output2 != L""))
 			{
-				S.first = QString::fromStdWString(output);
-				S.second = QString::fromStdWString(output2);
+				S.first = QString::fromStdWString(output).toInt();
+				QStringList tmp_words = QString::fromStdWString(output2).split(" ");
+				QVariantList tmp_words_variant;
+				bool tmp_bool;
+				for (QStringList::iterator itr = tmp_words.begin(); itr != tmp_words.end(); ++itr)
+					tmp_words_variant << itr->toInt(&tmp_bool, 16);
+				S.second = tmp_words_variant;
 				mylist.push_back(S);
 			}
 		}

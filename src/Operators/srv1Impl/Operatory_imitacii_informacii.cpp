@@ -297,3 +297,65 @@ int MApplication::VKLYUCHIT_IMIT_KADR_TAKTY_impl(double CHASTOTA, int PERIODY, i
 	(*getModuleReference<GSCHModule>())->generate_frame(CHASTOTA, PERIODY, DLINA, (FRONT == 1)/*0.5e-6f, 250, 1, true*/);
 	return SUCCESS;
 }
+
+int MApplication::PEREDAT_MASSIVY_BKOI_impl(QString IMYA_FAJLA)
+{
+	BKOI_LIST tmp_list = pmiosCBK(IMYA_FAJLA);
+	for (BKOI_LIST::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
+		if (bkoi_numbers.contains(itr->first))
+		{
+			int tmp_command = bkoi_imitator.command_map[itr->first] + 0x0266;
+			if ( (itr->first == 6) && (bkoi_imitator.ind_map[itr->first] == 7) )
+			{
+				itr->second.pop_back();
+				itr->second.pop_back();
+				itr->second.pop_back();
+				itr->second.pop_back();
+				
+			}
+			if (VYDAT_DIR_impl(QVariantList() << tmp_command << bkoi_imitator.ind_map[itr->first], itr->second, 3000) != 0)
+				LOG_AND_RETURN("Ошибки при записи массива", LOGIC_ERROR);
+			bkoi_imitator.ind_map[itr->first]++;
+			if (bkoi_imitator.ind_map[itr->first] == bkoi_imitator.msgs_map[itr->first])
+				bkoi_imitator.ind_map[itr->first] = 0;
+		}
+
+	return SUCCESS;
+}
+
+int MApplication::VKLYUCHIT_IMIT_BKOI_impl()
+{
+	for (int i = 0; i < bkoi_numbers.count(); ++i)
+		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0366) << bkoi_imitator.ind_map[bkoi_numbers[i]], QVariantList(), 3000) != 0)
+			LOG_AND_RETURN("Ошибки при запуске имитации", LOGIC_ERROR);
+	return SUCCESS;
+}
+
+int MApplication::OCHISTIT_MASSIVY_BKOI_impl()
+{
+	for (int i = 0; i < bkoi_numbers.count(); ++i)
+		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0166), QVariantList(), 3000) != 0)
+			LOG_AND_RETURN("Ошибки при очистке массива", LOGIC_ERROR);
+	return SUCCESS;
+}
+
+int MApplication::SOSTOYANIE_IMIT_BKOI_impl(QVariant& SOST)
+{
+	QVariantList tmp_list;
+	for (int i = 0; i < bkoi_numbers.count(); ++i)
+	{
+		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0566), QVariantList(), 3000) != 0)
+			LOG_AND_RETURN("Ошибки при записи массива", LOGIC_ERROR);
+		tmp_list << QVariant(QueryMKOBuf());
+	}
+	SOST = QVariant(tmp_list);
+	return SUCCESS;
+}
+
+int MApplication::VYKLYUCHIT_IMIT_BKOI_impl()
+{
+	for (int i = 0; i < bkoi_numbers.count(); ++i)
+		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0466), QVariantList(), 3000) != 0)
+			LOG_AND_RETURN("Ошибки при остановке имитации", LOGIC_ERROR);
+	return SUCCESS;
+}

@@ -402,7 +402,6 @@ private:
 	QStringList startupErrors;
 	int latest_bv;
 	QDateTime latest_UTC;
-	boost::shared_ptr<commonLib::MonAppl> mon;
 	QFile frame_log_file;
 	static QString settings_fname;
 };
