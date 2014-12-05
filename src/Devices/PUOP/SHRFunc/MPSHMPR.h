@@ -443,7 +443,7 @@ typedef struct _STRMPSHR
 
 			 reserve:22;		// резерв
 
-			STATEMPSH	State;			// слово состояния
+			STATEMPSH	State;			// слово состояния МПШ
 			BYTE		Step;			// номер текущего подшага 
 	
 			// исходные данные для вхождения в синхронизацию

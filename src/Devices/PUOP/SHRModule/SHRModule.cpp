@@ -112,7 +112,7 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 //	KR - комплект резервирования
 //	in - признак включения/отключения канала
 //
-bool SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
+DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 {
 	int lines_sh_1[5] = {CHAN_SET_BLOCK_1,	 CHAN_SET_INCLUDE_1,   CHAN_SET_CONNECT_1, CHAN_SET_WORK_1,		 CHAN_SET_WORK_FK_1};
 	int lines_sh_2[5] = {CHAN_SET_BLOCK_2,	 CHAN_SET_INCLUDE_2,   CHAN_SET_CONNECT_2, CHAN_SET_WORK_2,		 CHAN_SET_WORK_FK_2};
@@ -146,8 +146,8 @@ bool SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 	ols()->read_channels(1, arr);
 	
 	if ((wait_data[0] == dw[0]) && (wait_data[1] == dw[1]))
-		return true;
+		return 0;
 	
-return false;
+return 1;
 }
 //------------------------------------------------------------------------------------------

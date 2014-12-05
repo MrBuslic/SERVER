@@ -127,7 +127,7 @@ public:
 	*	\param KR - комплект резервирования
 	*	\param in - признак включения/отключения канала
 	*/	
-	bool CntrInOutDevice(bool sh, int KR, bool in);
+	DWORD CntrInOutDevice(bool sh, int KR, bool in);
 
 	/**
 	*	\brief Получение указателя на модуль ОЛС, выполняющий функции включения/отключения 14Н736/14Н737
@@ -217,7 +217,7 @@ public:
 	*   \param 	KR - комплект резервирования
 	*   \param 	in - признак включения/отключения канала
 	*/	
-	bool CntrInOutDevice(bool sh, int KR, bool in)
+	DWORD CntrInOutDevice(bool sh, int KR, bool in)
 		{
 		return (**this)->CntrInOutDevice(sh, KR, in);
 		}

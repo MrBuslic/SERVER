@@ -14,7 +14,7 @@ private:
 	int ZADANIE_RAB_KA_impl_CVK(int KA, int SI);
 
 //==============================================================//
-//		 Объявления функций для синхронизации	    //
+//		 Объявления функций для синхронизации					//
 //==============================================================//
 	static DWORD SendKPI(PMSG_PUOP kpi, void* par);
 	static DWORD EndSync(PMSG_PUOP kpi, void* par);
@@ -24,7 +24,6 @@ private:
 	static DWORD getKvitKPI(PMSG_PUOP kpi, void* par);
 	static DWORD sendIbepErrMSg(PMSG_PUOP kpi, void* par);
 	void kpiRes(int res);
-
 
 //==============================================================//
 //			 Объявления функций выдачи через ПУОП				//
@@ -39,30 +38,16 @@ private:
 	/*
 	* \brief Функция получения квитанции на выдачу КПИ
 	* возвращает: true  - квитанция "ДА КПИ"
-	*			   false - квитанция "НЕТ КПИ"
+	*			  false - квитанция "НЕТ КПИ"
 	*/
 	bool GetKvitKPI();
 
 	/// Функция получения СЧБК из кадра
 	bool GetSCHBK();
 
-//	bool  GetSCHBK(WORD * SCHBK);		// Функция получения СЧБК из кадра
-
 private:
 
 	STRMPSHR shri;
-
-	/// Функция выдачи команды управления устройством
-	int Cntr14H736(BYTE NumKR, BYTE IndCmd, BYTE Set);
-
-	/// чтение состояния линий
-	int RdAllCntr14H736();
-
-	/// Функция выдачи команды управления устройством
-	int Cntr14H737(BYTE NumKR, BYTE IndCmd, BYTE Set);
-
-	/// чтение состояния линий
-	int RdAllCntr14H737();
 
 	/// Функция чтения слова состояния 14Н736
 	DWORD ReadWState();
@@ -92,7 +77,7 @@ private:
 	DWORD SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * w);
 
 	/// Функция проверки слова состояния и отправки сообщения
-	DWORD CheckStateAndSendMsg(bool priznak, BYTE subadr, BYTE count);
+	DWORD CheckStateAndSendMsg(WORD priznak, BYTE subadr, BYTE count);
 
 	/// Функция зачистки битов слова состояния 14Н736
 	DWORD ClearWState(WORD * w);
@@ -104,19 +89,16 @@ private:
 	bool CheckKS(WORD * wd, WORD Len, WORD * KS);
 
 	/// слот получения ПУПСа
-	void slotWaitPUPS(int KS, int chan, QVariantList data);
+	//void slotWaitPUPS(int KS, int chan, QVariantList data);
 
 	/// слот получения КПИ
-	void slotGetKPI(int KS, int chan, QVariantList data);
+	//void slotGetKPI(int KS, int chan, QVariantList data);
 
 	/// слот получения СЧБК
-	void slotGetSCHBK(int KS, int chan, QVariantList data);
+	//void slotGetSCHBK(int KS, int chan, QVariantList data);
 
 	/// Сравнение полученной КПИ и исходной
 	DWORD CompareKPI();
-
-	/// функция освобождения от работы канала МКО2
-	DWORD FreeMKO2();
 
 	// шаги алготритма вхождения в синхронизацию
 	DWORD SyncStep0(); /// Отправка запроса на синхронизацию
