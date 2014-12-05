@@ -117,6 +117,7 @@ MApplication::MApplication(QObject *parent)
 	ab_imitators[1] = AB_MAP();
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	memset(&shri, 0, sizeof(STRMPSHR));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -311,8 +312,7 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(mon,	SIGNAL(NPKError(int, QString)),		this,				SLOT(SetNPKError (int, QString)));
 			QObject::connect(mon,	SIGNAL(TpoDataError (QString)),		this,				SLOT(WaitTPOError(QString)));
 			QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
-			
-			
+				
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &spo_bu,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &omni,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this,	SLOT(TEST(int, int, QVariantList)),		Qt::DirectConnection);
@@ -320,9 +320,9 @@ bool MApplication::connect_to_monitor()
 			ukp_imitator->setMonitor(mon);
 			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
 
-			/*// слоты перехвата ПУПСов, КПИ и СЧБК на МКО1
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
-*/
+			// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
+			//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
+			
 			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
 			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
