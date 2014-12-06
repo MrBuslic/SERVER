@@ -1027,7 +1027,7 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
-	void needSendFrameInf();
+	void stopSendFrameInf();
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param ibep_state - состояние ИБЭП

@@ -1,4 +1,4 @@
-#include "application.h"
+#include <application.h>
 #include <mchi_descriptor.hpp>
 
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)

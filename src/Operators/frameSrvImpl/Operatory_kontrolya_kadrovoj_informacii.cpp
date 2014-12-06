@@ -1,4 +1,4 @@
-#include "application.h"
+#include <application.h>
 #include <tuple>
 
 int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
@@ -1764,7 +1764,7 @@ int MApplication::PODKLYUCHIT_MKI_impl()
 	if(!frameSender.setMKU_RR(FrameTcpSender::BR))
 		throw std::logic_error("Ошибка установки боевого режима работы МКИ");
 	QList<int> ip_list;
-	ip_list << int(0xC0A80165);/*192.168.1.101*/
+	ip_list << int(0xC0A8010D);/*192.168.1.13*/
 
 	toProtocol("Установка адреса абонента");
 	if(!frameSender.setMT_UA(ip_list))

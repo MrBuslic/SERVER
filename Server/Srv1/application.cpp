@@ -124,9 +124,9 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
-	/*MCA_LIB = NULL;
+	MCA_LIB = NULL;
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
-	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");*/
+	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");
 	
 	try
 	{
@@ -170,9 +170,9 @@ MApplication::MApplication(QObject *parent)
 		addModule<STUFFModule>(false);
 		
 		connect(this, SIGNAL(dataFromFrame(QVariantList)), &sync_frames, SLOT(receiveNewInf(QVariantList)));
-		/*connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
+		connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
 
-		connectToIbep();*/
+		connectToIbep();
 	}
 	catch (std::exception& err)
 	{
@@ -675,7 +675,7 @@ AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
 
 void MApplication::connectToIbep()
 {
-	connect(&ibep_thread, SIGNAL(changeIbepStatus(QString)), this, SLOT(sendIbepState(QString)));
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(QString)), this, SIGNAL(changeIbepStatus(QString)));
 	connect(&ibep_thread, SIGNAL(izolError()),				 this, SLOT(SetIzolError()));
 	connect(&ibep_thread, SIGNAL(overPowerError()),			 this, SLOT(SetOverPowerError()));
 	connect(&ibep_thread, SIGNAL(toProtocol(QString)),		 this, SIGNAL(toProtocols(QString)));

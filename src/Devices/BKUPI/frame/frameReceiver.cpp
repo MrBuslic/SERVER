@@ -741,7 +741,7 @@ void FrameTcpReceiver::run()
 
 	listenServer = std::shared_ptr<QTcpServer>(new QTcpServer());
 	
-	serv_adr = QHostAddress("192.168.1.101");
+	serv_adr = QHostAddress("192.168.1.13");
 	if(listenServer->listen(/*QHostAddress::Any*/serv_adr, port))
 		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()), Qt::DirectConnection);
 	else
