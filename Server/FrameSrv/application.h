@@ -376,7 +376,7 @@ signals:
 	 */
 	void emitAskReconnect(QString service_name, int& return_code);
 
-	void emitRemoteCall(QString name, QVariantList args, int& res);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 	void keepAlive();
 private:

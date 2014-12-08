@@ -4,7 +4,7 @@
 #include <Windows.h>
 
 IBEPClass::IBEPClass(QObject* parent) 
-	:	QObject(parent), curCtrlType(OLD), ui_con(0), ibep_con(0)
+	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
 		
 {
 	setController(curCtrlType);

@@ -239,7 +239,7 @@ signals:
 	void toLogs(QString message);
 	void toLogsList(QVariantList message_list);
 	
-	void emitRemoteCall(QString name, QVariantList args, int& res);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 	void keepAlive();
 };
