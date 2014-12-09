@@ -25,7 +25,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
 	pfi.getMArrayForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
 
@@ -145,7 +145,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	int m_ind = rx.cap(1).toUInt() - 1;
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> m_arr_data;
 	pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
 	QString compare_res = "";
@@ -207,7 +207,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		throw std::logic_error("Отсутствуют данные УФК");
 
 	
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> m_arr_data;
 	pfi.getMArrayForBV(int_bv, arrID, m_arr_data);
 
@@ -552,7 +552,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 {
 	int res = SUCCESS;
 	const int start_pos = 1;
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	enum KB_NUM_EVENTS {OK = 0, KU = 1, NSHS_CHIS = 2, MIRPK = 3};
 
 	QString cur_mode = (frame_source == MKI) ? 

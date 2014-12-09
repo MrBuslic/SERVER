@@ -357,7 +357,7 @@ double MApplication::get_bv_seconds_double( const QString& bv )
 	return (rawSeconds == BV_MAX) ? -1.0 : static_cast<double>(rawSeconds);
 }
 
-int MApplication::decode_bv(const QString& bv)
+int MApplication::decode_bv_to_tick(const QString& bv)
 {
 	int timeRes = get_bv_seconds(bv);
 	if (timeRes == BV_MAX)

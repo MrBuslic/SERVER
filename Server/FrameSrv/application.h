@@ -190,7 +190,7 @@ private:
 	static const int BV_MAX = 0x7FFF;
 	int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
-	int decode_bv(const QString& bv);
+	int decode_bv_to_tick(const QString& bv);
 	static QString logFilePath();
 public slots:
 	bool is_alive()

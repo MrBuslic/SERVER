@@ -807,7 +807,7 @@ ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
 {
 	return mkprm_receiver.getCBKInfDescriptor();
 }
-/*
+
 QList<QByteArray> MKPRMModuleDevice::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 {
 	QList<QByteArray> ret_list;
@@ -815,6 +815,7 @@ QList<QByteArray> MKPRMModuleDevice::getFrameStrs(int frameNum, int startStrNum,
 	return ret_list;
 }
 
+/*
 void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 {
 	pfi.clearData();
@@ -824,8 +825,8 @@ void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 	res_str += pfi.fetchInf(ba, fi, imit_inf);
 
 	frame_num = 1;
-}*/
-
+}
+*/
 QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum, 
 	int endStrNum, QList<QByteArray> & ret_list)
 {

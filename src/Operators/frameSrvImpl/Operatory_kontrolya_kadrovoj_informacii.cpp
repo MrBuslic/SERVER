@@ -2143,7 +2143,7 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M,
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	FrameInf::M_ARR_DATA bv_cbk_data;
 	pfi.getSortCBKData(int_bv, bv_cbk_data);
 	if(!bv_cbk_data.isEmpty())
