@@ -352,11 +352,10 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 		unsigned short tmp_val = 0;
 		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 		{
-<<<<<<< HEAD
 			if((BYTE(vals[k - 1]) != 0x0F) && (BYTE(vals[k - 1]) != 0xF0))
 				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str()
-=======
+										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str());
+
 			BYTE val = BYTE(vals[k - 1]), val2 = BYTE(vals[++k - 1]);
 			bool res1 = (val != 0x0F) && (val != 0xF0);
 			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
@@ -367,7 +366,6 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 										.arg(par_rez[17])
 										.arg(k + 1 + BYTE(!res1))
 										.arg(res1 ? val : val2, 0, 16, QChar('0')).toStdString().c_str()
->>>>>>> 33850d95e52f99470d55f34f73a4d72162f77314
 										);
 
 			tmp_val = (tmp_val << 1) + (BYTE(vals[k - 1]) != 0x0F);
@@ -814,7 +812,10 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 							  );
 
 	int res = SUCCESS;
-	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
+
+	int imit_res = 0;
+	emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), imit_res);	
+	bool imitator = !imit_res;
 
 	QString cur_mode = "";
 	int receive = 0;
@@ -1861,7 +1862,10 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	int tmp_res = 0;
 	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);
 
-	bool imitator = false;//getModuleReference<FRAMEModule>().is_running();
+	int imit_res = 0;
+	emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), imit_res);	
+	bool imitator = !imit_res;
+
 	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
 	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
 	toProtocol("Сброс режима кадра");
@@ -1951,7 +1955,7 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 	if(!frame_file.open(QIODevice::ReadOnly))
 		throw std::logic_error("Невозможно открыть файл");
 
-	if(frame_file.size() > (0x400000000 * sizeof(BYTE))) // FIXME: Artem: это не 10 мб
+	if(frame_file.size() > 0xA00000)
 		throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
 
 	frame_source = MKPRM;
@@ -2122,7 +2126,7 @@ int MApplication::KONTROL_SP_TEST_FAJL_impl(int KADR_NACH, int KADR_KON,
 	if(!file.open(QIODevice::ReadOnly))
 		throw std::logic_error("Ошибка открытия файла");
 	
-	if(file.size() > 0x40000000) // FIXME: Artem: eto ne 10 mb
+	if(file.size() > 0xA00000)
 		throw std::logic_error("Ошибка: размер файла эталона не может превышать"
 		" 10 мегабайт");
 	QByteArray ba = file.readAll();
@@ -2206,18 +2210,10 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 		for(int i = 1; i < 29; ++i)
 			M1.push_back(QString("М%1").arg(i));
 	}
-	QRegExp rx("^М(\\d{1,2})$"); // FIXME: Artem: убери регулярку
 	foreach(QVariant val, M1)
 	{
-		QString m_key = val.toString();
-		int tmp_ind = rx.indexIn(m_key);
-		if(tmp_ind == -1)
-		{
-			//throw std::logic_error("Неверное имя массива");
-			toProtocol("Ошибка неверное имя массива: " + m_key);
-			res = ARGUMENT_ERROR;
-			continue;
-		}
+		int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(val.toString())) - 1;
+
 		ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 													 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 		int int_bv = decode_bv_to_tick(BV);
@@ -2230,7 +2226,6 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 			break;
 		}
 
-		int m_ind = rx.cap(1).toInt() - 1;
 		QString compare_res = "";
 		if(!bv_cbk_data.contains(m_ind))
 		{

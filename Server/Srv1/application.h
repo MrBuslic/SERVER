@@ -1089,7 +1089,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
-	QString settings_fname;
+	QSettings cvk_settings;
 	QString mca_dll_path;
 	QString strByParams(double U, double I, double P, int Rmin, int Rmax);
 	IbepStateThread ibep_thread;

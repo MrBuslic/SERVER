@@ -588,7 +588,7 @@ void MKPRMReceiver::run()
 	int strs_int_frame = par_rez[0];
 	int bytes_in_str = par_rez[1];
 	int size = strs_int_frame * bytes_in_str;
-	int full_size = size * 4;//выделяем память под 4 т.к. для пи 15 это максимум, но утсройство само перетрет
+	int full_size = size * 4;//выделяем память под 4 т.к. для пи 15 это максимум, но устройство само перетрет
 	working = true;
 	// FIXME: Artem: разобраться, можно ли за один раз 
 	mkprm_dev->allocMemory(full_size);//веселый мкпрм, менять постоянно число
@@ -627,7 +627,6 @@ void MKPRMReceiver::run()
 				arg(str_read).arg(strs_int_frame).toStdString().c_str()
 				);
 			continue;
-			frame_file.close(); // FIXME: BUGBUG: Artem: ???
 		}
 		if(receive_inf.count() != size)
 		{
@@ -636,7 +635,6 @@ void MKPRMReceiver::run()
 				.arg(receive_inf.count()).arg(size).arg(str_read).toStdString().c_str()
 				);
 			continue;
-			frame_file.close(); // FIXME: BUGBUG: Artem: ???
 		}
 		
 		FrameInf fi;

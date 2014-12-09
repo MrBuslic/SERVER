@@ -112,11 +112,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
-	QRegExp rx("^М(\\d{1,2})$");
-	int tmp_ind = rx.indexIn(IMYA_MASSIVA);
-	if(tmp_ind == -1)
-		throw std::logic_error("Неверное имя массива");
-
+	int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 	
 	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
 	
@@ -144,7 +140,6 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	int m_ind = rx.cap(1).toUInt() - 1;
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> m_arr_data;
 	pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
@@ -172,10 +167,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
-	QRegExp rx("^М(\\d{1,2})$");
-	int tmp_ind = rx.indexIn(IMYA_MASSIVA);
-	if(tmp_ind == -1)
-		throw std::logic_error("Неверное имя массива");
+	int arrID = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 
 	QString cur_mode = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->get_mode() : \
@@ -186,8 +178,6 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	
-	int arrID = rx.cap(1).toUInt() - 1;
 
 	QVariantList arrData;
 	double rawSeconds = get_bv_seconds_double(BV);

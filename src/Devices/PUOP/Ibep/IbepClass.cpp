@@ -7,7 +7,6 @@ IBEPClass::IBEPClass(QObject* parent)
 	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
 		
 {
-	setController(curCtrlType);
 }
 
 bool IBEPClass::isConnected()
