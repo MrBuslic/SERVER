@@ -338,28 +338,19 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 			break;
 			default:
 			{
-				MKPRMModuleDevice::vectx3 receive_frames;
-				receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+				MKPRMModuleDevice::vectx3 receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
 				vals = receive_frames[N - 1][par_rez[17] - 1];
 			}
 		}
 		unsigned short tmp_val = 0;
 		for(int k = par_rez[18]; k < par_rez[18] + par_rez[19]; ++k)
 		{
-			BYTE val = BYTE(vals[k - 1]), val2 = BYTE(vals[++k - 1]);
-			bool res1 = (val != 0x0F) && (val != 0xF0);
-			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
-			if(res1 || res2)
-				throw std::logic_error(
-					QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-										.arg(N)
-										.arg(par_rez[17])
-										.arg(k + 1 + BYTE(!res1))
-										.arg(res1 ? val : val2, 0, 16, QChar('0')).toStdString().c_str()
+			if((BYTE(vals[k - 1]) != 0x0F) && (BYTE(vals[k - 1]) != 0xF0))
+				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
+										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str()
 										);
 
-			tmp_val = (tmp_val << 1) + (val2 == 0xF0);
-			tmp_val = (tmp_val << 1) + (val == 0xF0);
+			tmp_val = (tmp_val << 1) + (BYTE(vals[k - 1]) != 0x0F);
 			if(!(++counter % 16))
 			{
 				++j;
@@ -538,6 +529,29 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 {
 	int res = SUCCESS;
+
+	struct{
+		void operator() (QVariantList& SCHBK, const BYTE& val, const BYTE& val2, FrameSource fs, const int& ind, int& i)
+		{
+			bool res1 = (val != 0x0F) && (val != 0xF0);
+			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
+
+			if(res1 || res2)
+			{
+				int symbol_num = ind + i - res1;
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2")
+										.arg((MKPRM == fs) ? (++i - res1): symbol_num)
+										.arg(res1 ? val : val2, 2, 16, QChar('0')).toStdString().c_str()
+									  );
+			}
+			
+			unsigned short tmp_val = SCHBK.last().toUInt();
+			tmp_val = (tmp_val << 1) + (val2 == 0xF0);
+			tmp_val = (tmp_val << 1) + (val == 0xF0);
+			SCHBK.last() = tmp_val;
+		}
+	} addValsToSCHBK;
+
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
@@ -564,6 +578,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
+
 	QByteArray vals;
 	SCHBK.clear();
 	if(cur_mode != "ПИ15")
@@ -598,27 +613,20 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			i < end; 
 			++i)
 		{
-			BYTE val = vals[i];
-
+			BYTE val = vals[i], val2 = vals[++i];
+			
 			if((len == 16) || !len)
 				SCHBK.push_back(0);
 
-			if(!val)
+			if(!val || !val2)
 				throw std::logic_error(QString("Отсутствие символа %1")
-										.arg((MKPRM == frame_source) ? ++i : par_rez[22] + i)
+										.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val))
 										.toStdString().c_str()
 									  );
+			
+			addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], i);
 
-			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2")
-										.arg((MKPRM == frame_source) ? ++i : par_rez[22] + i)
-										.arg(val, 2, 16, QChar('0')).toStdString().c_str()
-									  );
-
-			unsigned short tmp_val = SCHBK.last().toUInt();
-			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
-
-			++len;
+			len += 2;
 		}
 	}
 	else
@@ -708,12 +716,12 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			//////////////////////////////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////
 			for(int j = l, end = str_count; j < end; ++j)
 			{
-				BYTE val = vals[j];
+				BYTE val = vals[j], val2 = vals[++j];
 
 				if(len > 32)
 					break;
 
-				if(!val)
+				if(!val || !val2)
 				{
 					if(len != 32)
 						throw std::logic_error(
@@ -725,16 +733,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				}
 				else
 				{
-					if((val != 0x0F) && (val != 0xF0))
-						throw std::logic_error("Ошибка символа СЧБК.");
+					addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], j);
 
-					if((len == 16) || !len)
-						SCHBK.push_back(0);
-
-					unsigned short tmp_val = SCHBK.last().toUInt();
-					SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
-
-					++len;
+					len += 2;
 				}
 				//////////////////////////////////////////////////////////////////////////
 			}
