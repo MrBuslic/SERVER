@@ -18,9 +18,9 @@ bool FOIModule::selfTest(const QString& device)
 	{	
 		(**this)->selfTest();
 	}
-	catch(FOI_Err& err)
+	catch(const FOI_Err& err)
 	{
-		QTextCodec* codec = QTextCodec::codecForName("CP1251");
+		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 		err_msg += QString(" %1").arg(codec->toUnicode(err.what()));
 		return false;
 	}
@@ -32,7 +32,7 @@ bool FOIModule::selfTest(const QString& device)
 
 int FOIModule::CBK_interupt()
 {
-	// FIXME: HACKHACK: REMOVEME: временное логирование прерываний для Быкова, убрать!
+	// FIXME: hedger: HACKHACK: REMOVEME: временное логирование прерываний для Быкова, убрать!
 	static unsigned int intCount = 0;
 	SSignalClass::Instance().toLog(QString("ФОИ: выдача прерывания ЦБК (%1)").arg(intCount),
 		ClientMessage::msgInterrupt);
@@ -45,7 +45,8 @@ bool FOIModuleDevice::check_interrupt(int n, int line, double u, double t)
 {
 	run_interrupt(InterruptChans[n], line, u, t);//выдача заданного прерывания
 	bool tmp_flag = SOMNIBUSModule::Instance().waitIRQ(n);
-	SSignalClass::Instance().toProtocol(QString("Прерывание %1 линия %2 напряжение %3 время %4  %5").arg(n).arg(line).arg(u).arg(t).arg(tmp_flag?"НОРМА":"НЕ НОРМА"));
+	SSignalClass::Instance().toProtocol(QString("Прерывание %1 линия %2 напряжение %3 время %4  %5")\
+		.arg(n).arg(line).arg(u).arg(t).arg(tmp_flag ? "НОРМА" : "НЕ НОРМА"));
 	return tmp_flag;
 }
 
@@ -53,24 +54,23 @@ bool FOIModule::kont_zapros(int n)
 {
 	bool res = true;
 	for(std::vector<float>::iterator u_itr = uImpulse.begin(); u_itr!=uImpulse.end(); u_itr++)//цикл по напряжениям
-		for(int l =1; l<=3; l++)//цикл по линиям (основная резервная обе)
+		for(int l = 1; l <= 3; ++l)//цикл по линиям (основная резервная обе)
 			for(std::vector<float>::iterator t_itr = tImpulse.begin(); t_itr!=tImpulse.end(); t_itr++)//цикл по интервалам
 				res &= (**this)->check_interrupt(n, l, *u_itr, *t_itr);
 	return res;
 }
 
-eInterruptChan FOIModuleDevice::InterruptChans[] = {cbkint0, cbkint1, cbkint2,  cbkint3,  cbkint4,  cbkint5,  cbkint6,  cbkint7,
-										  cbkint8, cbkint9, cbkint10, cbkint11, cbkint12, cbkint13, cbkint14, cbkint15};
+eInterruptChan FOIModuleDevice::InterruptChans[] = 
+	{cbkint0,  cbkint1,  cbkint2,  cbkint3,  
+	 cbkint4,  cbkint5,  cbkint6,  cbkint7,
+	 cbkint8,  cbkint9,  cbkint10, cbkint11, 
+	 cbkint12, cbkint13, cbkint14, cbkint15};
 
 FOIModule::FOIModule() : default_duration(4.5e-6f)
 {
 	RenewDevices();
-	uImpulse.push_back(3.5);
-	uImpulse.push_back(4);
-	uImpulse.push_back(5);
-
-	tImpulse.push_back(4.0e-6f);
-	tImpulse.push_back(6.0e-6f);
+	uImpulse = boost::assign::list_of(3.5f)(4.0f)(5.0f);
+	tImpulse = boost::assign::list_of(4.0e-6f)(6.0e-6f);
 }
 
 void FOIModule::RenewDevices()

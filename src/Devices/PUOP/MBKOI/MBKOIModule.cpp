@@ -221,7 +221,7 @@ void MBKOIModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void MBKOIModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmbkoi_error_message (handler, err_code, tmp);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	throw MBKOI_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
@@ -248,7 +248,8 @@ bool MBKOIModuleDevice::IsBusy()
 
 
 MBKOIModuleDevice::MBKOIModuleDevice(ViRsrc _addr) 
-	: HWMezonine(_addr), imSP(false), parSP(false), def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
+	: HWMezonine(_addr), imSP(false), parSP(false), 
+	def_osc5_opt(5e-9, 1e-6, 1.5, 2e-3, 10.0, 5e-7,1e-6, 6e-6)
 {
 	init();
 	defaultOSCOptionsToFile(QCoreApplication::applicationDirPath() + "/osc5_options.ini");
@@ -389,7 +390,7 @@ void BKOI_Sender::toLog(const QString& str)
 }
 
 //////////////////////////////////////////////////////////////////////////////////
-
+// TODO: FIXME: Artem: move out of here to a separate file/class
 //OSC stuff
 ////////////////////////////////////////////////////////////////////////////////
 

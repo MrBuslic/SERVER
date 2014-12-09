@@ -33,23 +33,20 @@ void FOIModuleDevice::deinit()
 
 int FOIModuleDevice::run_interrupt(short n, short line, double u, double t)
 {
-	int err = unfoi_off(handler);
-		if(err)
+	if(int err = unfoi_off(handler))
 			throw VISA_Err("Ошибка сброса состояния ФОИ 0x%X", err);
 
-	err = unfoi_chan_setup(handler, n, line, u, t); //N канала, основа+резерв, V, dt
-	if(err)
+	if(int err = unfoi_chan_setup(handler, n, line, u, t)) //N канала, основа+резерв, V, dt
 		format_message("Ошибка формирования прерывания ФОИ 0x%X (%s)", err);
 
-	err = unfoi_run(handler);
-	if(err)
+	if(int err = unfoi_run(handler))
 		format_message("Ошибка выдачи прерывания ФОИ 0x%X (%s)", err);
 	return 0;
 }
 
 void FOIModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unfoi_error_message (handler, err_code, tmp);
   static QTextCodec* codec = QTextCodec::codecForName("CP1251");
   throw FOI_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);

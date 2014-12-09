@@ -170,7 +170,8 @@ int MApplication::USTANOVIT_ISKAZHENIE_KPI_impl(int NR)
  */
 int MApplication::USTANOVIT_NORMA_KPI_impl()
 {
-	return USTANOVIT_SKOROST_KPI("Н")||USTANOVIT_DLINA_KPI("Н")||USTANOVIT_ISKAZHENIE_KPI(0xFF); // FIXME - проверить итоговое значение 
+	return USTANOVIT_SKOROST_KPI("Н")||USTANOVIT_DLINA_KPI("Н")||\
+		USTANOVIT_ISKAZHENIE_KPI(0xFF); // FIXME - проверить итоговое значение 
 }
 /**
  * \brief Оператор установки НКЛ синхропосылки КПИ
@@ -338,10 +339,12 @@ int MApplication::KONTROL_KPI2_impl(QString VS, int SLOVO)
 	if (!vch_mpsh)
 		return SUCCESS;
 	int pups_code = (VS=="КС")?4:0xF;
-	res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
+	res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + \
+		(kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
 	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
 	if (!kprd_handler.getKPI().isEmpty())
-		toProtocols(QString("Получено КПИ 0x%1").arg((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)), 4, 16, QChar('0')));
+		toProtocols(QString("Получено КПИ 0x%1").arg((kprd_handler.getKPI()[0].toInt() + \
+		(kprd_handler.getKPI()[1].toInt() << 16)), 4, 16, QChar('0')));
 
 	return res?SUCCESS:LOGIC_ERROR;
 }

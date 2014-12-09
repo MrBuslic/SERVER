@@ -9,6 +9,8 @@
 #include "ResManager.h"
 #include "MArrayReader.h"
 
+#include "UKP/ukp_receiver.h"
+
 int Mko_Monitor::clients = 0;
 
 class MessageDumper : public MonitorListenerInterface, public MonitorServicesConsumer
@@ -42,6 +44,82 @@ public:
 				ClientMessage::msgMkoMessage
 			);
 	}
+};
+
+class TMCI_Listener : public BU_MkoData_ArrayReceiver, public MonitorServicesConsumer
+{
+
+	class CurrentReceiver : public ukp_data::TMCI_Array_Receiver
+	{
+		static const int FRAME_ID = 0x84;
+		static const int FRAME_LEN = 0x31;
+		static const int FRAME_TYPE = 0x1;
+
+		static const int CURRENT_WORDS = 2;
+		static const int CURRENT_ARRAY_OFFSET = 28;
+
+		union CurrentInfo
+		{
+			float	 currentVal;
+			uint16_t raw_data[CURRENT_WORDS];
+		};
+		static_assert(sizeof(CurrentInfo) == sizeof(uint16_t) * CURRENT_WORDS, 
+			"Failed on CurrentInfo!");
+
+		TMCI_Listener* parent;
+	public:
+		CurrentReceiver(TMCI_Listener* _parent) : parent(_parent)
+		{
+
+		}
+		void Process(const ukp_data::TMCI_Array* arr) override 
+		{ }
+
+		void ProcessFrame(const ukp_data::TMCI_Frame_base* frame) override
+		{
+			const auto& descr = frame->GetDescr();
+
+			if ((descr.flag != FRAME_TYPE) || (descr.NM != FRAME_ID) ||
+				(descr.Dl != FRAME_LEN))
+				return;
+
+			FindCurrent(frame->GetData());
+		}
+
+		void FindCurrent(const ukp_data::UKP_WORDS& data)
+		{
+			//assert(data.length() == FRAME_LEN - 1);
+			if (data.length() != FRAME_LEN - 1)
+				throw std::out_of_range("Неверная длина кадра с током!");
+
+			CurrentInfo curr;
+			auto it = data.begin();
+			std::advance(it, CURRENT_ARRAY_OFFSET);
+			std::copy(it, it + CURRENT_WORDS, &curr.raw_data[0]);
+
+			//std::cout << "FOUND CURRENT: " << curr.currentVal << " amps! " << std::endl;
+			parent->AddDebugLog(QString("Ток потребления от УКП: %1 А").arg(curr.currentVal));
+		}
+	};
+
+	std::unique_ptr<CurrentReceiver> currReceiver;
+	ukp_data::Ukp_Dispatcher disp;
+public:
+	TMCI_Listener(MonitorServicesInterface* _pService) 
+		: currReceiver(std::unique_ptr<CurrentReceiver>(new CurrentReceiver(this))),
+		  MonitorServicesConsumer(_pService)
+	{
+		disp.RegisterReceiver(currReceiver.get());
+	};
+
+	void ProcessArray(BU_Data::DataArrayId arrType, const double& arrTime,
+		const QVariantList& msgData)
+	{
+		if (arrType != BU_Data::M6)
+			return;
+
+		disp.AddDataBlock(msgData);
+	};
 };
 
 Mko_Monitor::Mko_Monitor(QObject* parent) 
@@ -97,6 +175,10 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	pBU_MkoData_Listener = std::unique_ptr<BU_MkoData_Listener>(
 			new BU_MkoData_Listener(&mkoArrayStates, pListenerHelper.get())
+		);
+
+	pTMCI_CurrentParser = std::unique_ptr<BU_MkoData_ArrayReceiver>(
+		new TMCI_Listener(pListenerHelper.get())
 		);
 
 	listeners.push_back(pMessageDumper.get());

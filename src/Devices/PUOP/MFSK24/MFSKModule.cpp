@@ -80,27 +80,28 @@ void MFSKModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void MFSKModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmfsk24_error_message (handler, err_code, tmp);
   static QTextCodec* codec = QTextCodec::codecForName("CP1251");
   throw MFSK_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 // Замкнуть/разомкнуть указанный канал на время time ms
-bool MFSKModuleDevice::PulseChannel(int channel, int time) //каналы нумеруются с 1
+void MFSKModuleDevice::PulseChannel(int channel, int time) //каналы нумеруются с 1
 {
 	SetChannel(channel);
 	Sleep(time);
 	UnsetChannel(channel);
-	return true; //todo FIXME
 }
 
-bool MFSKModuleDevice::PulseChannels(int channelMask, int time)
+void MFSKModuleDevice::PulseChannels(int channelMask, int time)
 {
 	ViInt16 channelBuf[24];
 	ZeroMemory(channelBuf, sizeof(channelBuf));
 	// последний бит должен быть всегда 0, т.к. в битовой маске мы их храним в нумерации каналов, т.е.  начиная с 1.
-	assert((channelMask & 1) == 0); 
+	if ((channelMask & 1) != 0)
+		throw std::logic_error("Последний бит в маске должен быть 0 (нумерация с 1!)");
+
 	for (int i=1; i<=24; i++)
 	{
 		if (channelMask & (1<<i))
@@ -114,8 +115,6 @@ bool MFSKModuleDevice::PulseChannels(int channelMask, int time)
 	stat = unmfsk24_manual_group_cmd (handler, 0, channelBuf);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка размыкания группы каналов", stat);
-
-	return true;
 }
 
 bool MFSKModuleDevice::PollChannel(int channel) //каналы нумеруются с 1
@@ -157,15 +156,14 @@ bool MFSKModuleDevice::PollChannels2(int channelMask) //каналы нумер�
 	return flag;
 }
 
-bool MFSKModuleDevice::SetChannel(int channel) //каналы нумеруются с 1
+void MFSKModuleDevice::SetChannel(int channel) //каналы нумеруются с 1
 {
 	stat = unmfsk24_manual_cmd (handler, channel, 1);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка замыкания канала", stat);
-	return true;
 }
 
-bool MFSKModuleDevice::PulseChannelsAsync(int channelMask, int time) //каналы нумеруются с 1
+void MFSKModuleDevice::PulseChannelsAsync(int channelMask, int time) //каналы нумеруются с 1
 {
 	ViInt16 channelBuf[24];
 	ZeroMemory(channelBuf, sizeof(channelBuf));
@@ -183,10 +181,9 @@ bool MFSKModuleDevice::PulseChannelsAsync(int channelMask, int time) //кана�
 	stat = unmfsk24_start(handler, channelBuf);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка старта замыкания", stat);
-	return true;
 }
 
-bool MFSKModuleDevice::SetChannels(int channelMask) //каналы нумеруются с 1
+void MFSKModuleDevice::SetChannels(int channelMask) //каналы нумеруются с 1
 {
 	ViInt16 channelBuf[24];
 	ZeroMemory(channelBuf, sizeof(channelBuf));
@@ -199,18 +196,16 @@ bool MFSKModuleDevice::SetChannels(int channelMask) //каналы нумеру�
 	stat = unmfsk24_manual_group_cmd (handler, 1, channelBuf);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка замыкания группы каналов", stat);
-	return true;
 }
 
-bool MFSKModuleDevice::UnsetChannel(int channel) //каналы нумеруются с 1
+void MFSKModuleDevice::UnsetChannel(int channel) //каналы нумеруются с 1
 {
 	stat = unmfsk24_manual_cmd (handler, channel, 0);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка размыкания канала", stat);
-	return true;
 }
 
-bool MFSKModuleDevice::UnsetChannels(int channelMask) //каналы нумеруются с 1
+void MFSKModuleDevice::UnsetChannels(int channelMask) //каналы нумеруются с 1
 {
 	ViInt16 channelBuf[24];
 	ZeroMemory(channelBuf, sizeof(channelBuf));
@@ -223,5 +218,4 @@ bool MFSKModuleDevice::UnsetChannels(int channelMask) //каналы нумер�
 	stat = unmfsk24_manual_group_cmd (handler, 0, channelBuf);
 	if(stat)
 		throw VISA_Err("Мезонин МФСК24: Ошибка размыкания группы каналов", stat);
-	return true;
 }

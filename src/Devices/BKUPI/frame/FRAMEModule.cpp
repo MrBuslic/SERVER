@@ -19,6 +19,7 @@ bool FRAMEModule::selfTest(const QString& device)
 {
 	return true;
 }
+
 HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
 	switchDevice(dep_name);
@@ -37,6 +38,7 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
 	t_width = (125*1e-6)/d_width;
+	// FIXME: Артём: чзх?
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -52,14 +54,12 @@ void FRAMEModuleDevice::deinit()
 
 }
 
-
-
 void FRAMEModule::set_schbk(int SCHBK)
 {
 	SSignalClass::Instance().toLog(QString("СЧБК %1").arg(SCHBK), ClientMessage::msgDebugLogging);
 	std::bitset<32> schbk_set(SCHBK);
 	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
-	for (int i = 0; i< 32; i++)
+	for (int i = 0; i < 32; i++)
 	{
 		if (schbk_set.test(31-i))
 			schbk_arr[i] = 0xF0;
@@ -70,6 +70,7 @@ void FRAMEModule::set_schbk(int SCHBK)
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::clear_schbk()
 {
 	data_includer.clearSCHBK(frame.get());
@@ -93,30 +94,35 @@ void FRAMEModule::set_schbi(QVariantList SCHBI)
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::set_kvit(int _kvit, int line_num)
 {
 	data_includer.includeKVIT(frame.get(), _kvit, line_num);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::clear_kvit(int line_num)
 {
 	data_includer.clearKVIT(frame.get(), line_num);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::set_inf(BYTE_ARRAY inf_cbk, int _len)
 {
 	data_includer.includeCBK(frame.get(), inf_cbk.get(), _len);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::set_sp(BYTE_ARRAY sp, int _len)
 {
 	data_includer.includeSP(frame.get(), sp.get(), _len);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::init_frame(BYTE_ARRAY _frame)
 {
 	frame = _frame;
@@ -124,10 +130,12 @@ void FRAMEModule::init_frame(BYTE_ARRAY _frame)
 	if (is_running())
 		frame_thread->modify_frame(out_frame);
 }
+
 void FRAMEModule::set_psp(BYTE_ARRAY _psp)
 {
 	psp = _psp;
 }
+
 void FRAMEModule::add_psp()
 {
 	//QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
@@ -161,8 +169,9 @@ void FRAMEModule::start_imit()
 {
 	DEV_MAP::iterator itr0 = dev_map.find(0);
 	DEV_MAP::iterator itr1 = dev_map.find(1);
-	if ((itr0==dev_map.end()) || (itr1==dev_map.end()))
+	if ((itr0 == dev_map.end()) || (itr1 == dev_map.end()))
 		throw std::exception("ОЛСы для имитации кадра не указаны");
+
 	frame_thread = boost::shared_ptr<FrameThread>(new FrameThread);
 	frame_thread->set_ols(0, dev_map[0]);
 	frame_thread->set_ols(1, dev_map[1]);
@@ -184,9 +193,6 @@ bool FRAMEModule::is_running()
 {
 	return running;
 }
-
-
-
 
 
 //pi15_str_indent - для режима ПИ15 количество строк до начала информации. По умолчанию 1;
@@ -338,6 +344,7 @@ void FrameThread::run()
 			{
 				while (1)
 				{
+					// TODO: QMutexLocker
 					OLSModuleDevice::string_end_mutex.lock();
 					bool tmp_bool = OLSModuleDevice::string_end;
 					OLSModuleDevice::string_end_mutex.unlock();
@@ -358,6 +365,7 @@ void FrameThread::run()
 					modify_string(i, frame_group1);
 					set_channels(1, frame_group1); 
 				}
+				// TODO: QMutexLocker
 				OLSModuleDevice::string_end_mutex.lock();
 				OLSModuleDevice::string_end = false;
 				OLSModuleDevice::string_end_mutex.unlock();
@@ -374,6 +382,7 @@ void FrameThread::run()
 		SSignalClass::Instance().toLog("неизвестная ошибка в имитаторе кадра",
 			ClientMessage::msgDebugLogging);
 	}
+	// TODO: QMutexLocker
 	OLSModuleDevice::string_end_mutex.lock();
 	OLSModuleDevice::string_end = false;
 	OLSModuleDevice::string_end_mutex.unlock();
@@ -393,6 +402,7 @@ void FrameThread::turn_on()
 	ols_map[1]->set_mask(frame_group1.get_mask()[0]);
 	on = true;
 	OLSModuleDevice::string_end = true;
+	// TODO: использовать QWaitCondition 
 	while (OLSModuleDevice::string_end)
 		Sleep(10);
 	Sleep(100);
@@ -411,13 +421,16 @@ void FrameThread::set_channels(int i, const Chan_group& chan_group)
 
 void FrameThread::modify_frame(BYTE_ARRAY _frame)
 {
+	// TODO: QMutexLocker
 	frame_mutex.lock();
+	// TODO: frame.swap() ?
 	frame = _frame;
 	frame_mutex.unlock();
 }
 
 void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 {
+	// TODO: QMutexLocker
 	frame_mutex.lock();
 	chan_group.clear_channels();
 	for (int i = (str_num*FRAMEModuleDevice::STRING_SIZE); i < ((str_num+1)*FRAMEModuleDevice::STRING_SIZE); i++)

@@ -276,7 +276,7 @@ bool MApplication::connect_to_monitor()
 		QString param_str;
 		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-		int ask_code = 0;
+		int ask_code = 0; // FIXME: Артём: переделать на enum
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 		while(!signalObj->Init(con_str))
@@ -298,9 +298,9 @@ bool MApplication::connect_to_monitor()
 			changeStatusFunc("МКО/МКО-0","МОН");
 			changeStatusFunc("МКО/МКО-1","МОН");
 	
+			signalObj = &SSignalClass::Instance();
 			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
-			signalObj = &SSignalClass::Instance();
 
 			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
 			commonLib::MonAppl* mon = signalObj->get_Monitor();

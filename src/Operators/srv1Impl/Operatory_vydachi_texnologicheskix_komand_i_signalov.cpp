@@ -240,7 +240,8 @@ int MApplication::ZAZHAT_CBK_impl(int MASKA)
 	if ((MASKA < 0) || (MASKA > 0xF))
 		LOG_AND_RETURN("Неверная маска ВМ ЦБК", ARGUMENT_ERROR)
 
-	return (*getModuleReference<CBKModule>())->SetHold(MASKA) ? SUCCESS : LOGIC_ERROR;
+	(*getModuleReference<CBKModule>())->SetHold(MASKA);
+	return SUCCESS;
 }
 
 int MApplication::ZAZHAT_CBK_VM_impl(QVariantList VM1)
@@ -440,11 +441,10 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
       };
 
 	
-	if (!MFSKdev->PulseChannelsAsync(chanMask, 240))
-        LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи команды", DRIVER_ERROR);
+	MFSKdev->PulseChannelsAsync(chanMask, 240);
 
 	int sleepDelay = 5;
-      Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
+	Sleep(sleepDelay); // TODO: уточнить, необходимо ли это
 	QTime old_time = QTime::currentTime();
 	if (SUCCESS != VYDAT_TPO_KOM(data.m_iPoll_KS, data.m_vPollData))
         LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
@@ -465,17 +465,23 @@ int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
 	    LOG_AND_RETURN("Выдать_КУ_С: Ошибки выдачи директивы ТПО ЦБК", DRIVER_ERROR);
 
 	bool compareRes = false;
-      auto cmpFunc = [](QVariant arg1, QVariant arg2){return arg2.toInt() == arg1.toInt();}; //INCOMPATIBLE: vs2008 
+      auto cmpFunc = [](QVariant arg1, QVariant arg2)
+			{ 
+				return arg2.toInt() == arg1.toInt(); 
+			}; //INCOMPATIBLE: vs2008 
       switch(chan)
       {
       case chanO:
-          compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutO.begin(), cmpFunc); 
+          compareRes = std::equal(reply.begin(), reply.end(), 
+						data.m_vReply_OutO.begin(), cmpFunc); 
           break;
       case chanP:
-          compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutP.begin(), cmpFunc);
+          compareRes = std::equal(reply.begin(), reply.end(), 
+						data.m_vReply_OutP.begin(), cmpFunc);
           break;
       case chanOP:
-          compareRes = std::equal(reply.begin(), reply.end(), data.m_vReply_OutOP.begin(), cmpFunc);
+          compareRes = std::equal(reply.begin(), reply.end(), 
+						data.m_vReply_OutOP.begin(), cmpFunc);
           break;
       default:
           LOG_AND_RETURN("Выдать_КУ_С: Unexpected switch case", LOGIC_ERROR);

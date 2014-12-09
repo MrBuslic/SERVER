@@ -66,7 +66,7 @@ int MASNServ::Run(const char* scenario)
 		if(isOn)
 			GetMKO();
 
-		OutputDebugString(L"Reading message\r\n");
+		qDebug() << "Reading message";
 
 		asnGetFromDLLMKO(word);
 		Parse(word);
@@ -164,5 +164,5 @@ void MASNServ::GetMKO()
 		vec[1] = v_list.size();
 		asn_PutToDLLMKO(vec);
 	}
-	OutputDebugString(L"Wite to DLL \r\n");
+	qDebug() << "Wite to DLL";
 }

@@ -120,9 +120,12 @@ int MApplication::VYKLYUCHIT_BUP_AFS_impl()
 
 int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)
 {
+	// FIXME: проверять номер литеры!
 	USTANOVIT_OBMEN_MKO(1);
-	VYDAT_TPO_SP_impl(QString("ВЛт")+QString::number(NOMER_LITERY)+QString("-02"), QVariantList());
-	std::string sd_string = kpi_commands[(QString("ВЛт")+QString::number(NOMER_LITERY)+QString("-02")).toLocal8Bit().data()].get<4>()[0];
+	VYDAT_TPO_SP_impl(QString("ВЛт")+\
+		QString::number(NOMER_LITERY)+QString("-02"), QVariantList());
+	std::string sd_string = kpi_commands[(QString("ВЛт")+\
+		QString::number(NOMER_LITERY)+QString("-02")).toLocal8Bit().data()].get<4>()[0];
 	int sd_int = QString(sd_string.c_str()).toInt(NULL, 16);
 	VYDAT_TPO_SP_impl("ОК2Р732-02", QVariantList());
 	if (sd_int != (*getModuleReference<OMNIBUSModule>())->val.at(0).toInt())
@@ -183,7 +186,8 @@ int MApplication::USTANOVIT_MBK04_VTF_impl()
 }
 
 template<int modeCode>
-int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, 
+	int V4, int PKV, int NSCHBI, int NK, int PI)
 {
     if (SUCCESS != VYDAT_TPO_SP("СБР733-06", QVariantList()))
         LOG_AND_RETURN("Ошибка ВЫДАТЬ_ТПО_СП(\"СБР733-06\")", LOGIC_ERROR);
@@ -295,17 +299,20 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV,
     return SUCCESS;
 }
 
-int MApplication::USTANOVIT_14R733_PI15_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_PI15_impl(int V1, int V2, int V3, int V4, 
+	int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<1>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
-int MApplication::USTANOVIT_14R733_PI8_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_PI8_impl(int V1, int V2, int V3, int V4, 
+	int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<2>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
-int MApplication::USTANOVIT_14R733_VTF_impl(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI)
+int MApplication::USTANOVIT_14R733_VTF_impl(int V1, int V2, int V3, int V4, 
+	int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<4>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
