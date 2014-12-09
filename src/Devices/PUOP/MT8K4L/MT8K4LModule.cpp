@@ -36,7 +36,8 @@ bool MT8K4LModule::selfTest(const QString& device)
 	{
 		char tmp_str[MT8K4LModuleDevice::max_buf_size];
 		ViInt16 test_res;
-		ViStatus self_status = unmt8k4l_self_test((**this)->handler, &test_res, tmp_str);
+		ViStatus self_status = unmt8k4l_self_test((**this)->handler, 
+			&test_res, tmp_str);
 		if(self_status)
 			(**this)->format_message("Ошибка тестирования МТ8-4Л %1 (%s)", self_status);
 		
@@ -60,6 +61,7 @@ ViReal64* MT8K4LModuleDevice::GetData()
 	ViUInt16 frame_width;
 	ViUInt16 width_in_bytes;
 	err = unmt8k4l_sample_width_q(handler, &frame_width, &width_in_bytes);
+	// FIXME: Oleg: потенциальная утечка
 	ViReal64* buff = new ViReal64[frame_width];
 	ViUInt32 begin_time;
 	ViUInt32 duration;
@@ -112,15 +114,17 @@ void MT8K4LModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void MT8K4LModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmt8k4l_error_message (handler, err_code, tmp);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	throw MT8K4L_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+	throw MT8K4L_Err((boost::format(msg) % err_code % 
+		codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MT8K4LModuleDevice::init()
 {
-	int stat = unmt8k4l_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmt8k4l_init(get_rsrc_addr(), 1/*производить идентификацию*/, 
+		1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации МТ8-4Л %i (%s)", stat);
 }

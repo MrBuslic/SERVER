@@ -72,9 +72,8 @@ public:
 	*	\brief Выдача импульса на канал
 	*	\param channel - номер канала
 	*	\param time - длительность импульса
-	*	\return Признак успешности операции
 	*/
-	bool PulseChannel(int channel, int time=500);
+	void PulseChannel(int channel, int time=500);
 	/**
 	*	\brief Опрос канала
 	*	\param channel - номер канала
@@ -99,38 +98,33 @@ public:
 	*	\param time - длительность импульса
 	*	\return Признак успешности операции
 	*/
-	bool PulseChannels(int channelMask, int time=500);		
+	void PulseChannels(int channelMask, int time=500);		
 	/**
 	*	\brief Подключение канала
 	*	\param channel - номер канала
-	*	\return Признак успешности операции
 	*/
-	bool SetChannel(int channel);
+	void SetChannel(int channel);
 	/**
 	*	\brief Подключение маски каналов
 	*	\param channelMask - маска машин в виде битов, соответствующих парам контактов - до 24
-	*	\return Признак успешности операции
 	*/
-	bool SetChannels(int channelMask);
+	void SetChannels(int channelMask);
 	/**
 	*	\brief Выдача импульса на маску каналов
 	*	\param channelMask - маска машин в виде битов, соответствующих парам контактов - до 24
 	*	\param time - длительность импульса
-	*	\return Признак успешности операции
 	*/
-	bool PulseChannelsAsync(int channelMask, int time=500);
+	void PulseChannelsAsync(int channelMask, int time=500);
 	/**
 	*	\brief Отключение канала
 	*	\param channel - номер канала
-	*	\return Признак успешности операции
 	*/
-	bool UnsetChannel(int channel);
+	void UnsetChannel(int channel);
 	/**
 	*	\brief Отключение маски каналов
 	*	\param channelMask - маска машин в виде битов, соответствующих парам контактов - до 24
-	*	\return Признак успешности операции
 	*/
-	bool UnsetChannels(int channelMask);
+	void UnsetChannels(int channelMask);
 private:
 	///Статус последней операции с драйвером
 	ViStatus stat;

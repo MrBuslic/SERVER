@@ -42,10 +42,11 @@ bool KPRDModule::set_kprd_power(int _power)
 
 bool KPRDModule::toggle_ant(QString ANT)
 {
-	if ((**this)->mbk2_ant.find(ANT) == (**this)->mbk2_ant.end())
+	auto& ant = (**this)->mbk2_ant;
+	if (ant.find(ANT) == ant.end())
 		throw std::exception("Неверное наименование антенны");
 	switchDevice("КПРД");
-	return (**this)->toggle_ant(CHAN_LIST() << (**this)->mbk2_ant[ANT]);
+	return (**this)->toggle_ant(CHAN_LIST() << ant[ANT]);
 }
 
 bool KPRDModule::set_kprd_freq(int code_0, int code_1, int code_p)
@@ -53,6 +54,7 @@ bool KPRDModule::set_kprd_freq(int code_0, int code_1, int code_p)
 	(**this)->set_kprd_freq(code_0, code_1, code_p);
 	return true;
 }
+
 bool KPRDModule::set_kpi_length(QString _length)
 {
 	if ((**this)->kpi_length.find(_length) == (**this)->kpi_length.end())
@@ -61,6 +63,7 @@ bool KPRDModule::set_kpi_length(QString _length)
 	(**this)->kpi_group.set_periods((**this)->kpi_length[_length]);
 	return true;
 }
+
 bool KPRDModule::set_kpi_freq(QString _freq)
 {
 	if ((**this)->kpi_freq.find(_freq) == (**this)->kpi_freq.end())
@@ -103,6 +106,7 @@ bool KPRDModule::vch_sync(QString com_chan_mnem, bool kontrol_mko)
 
 bool KPRDModule::vch_sync_without_KPI(QString com_chan_mnem)
 {
+	// FIXME: убрать magic -> static const
 	omnibusKPI->setNoWaitListener(3000);
 
 	if (rezh)
@@ -139,6 +143,7 @@ bool KPRDModule::vch_kpi1(unsigned int _word, QString vid, bool _si, bool kontro
 
 	return true;
 }
+
 bool KPRDModule::vch_kpi2(unsigned int _word, int mkpi2, bool _si, bool kontrol_mko)
 {
 	omnibusKPI->clearMsgsKpi();
@@ -195,6 +200,7 @@ void KPRDModule::setSCHBK(unsigned int _schbk)
 {
 	schbk = _schbk;
 }
+
 void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK)
 {
 	omnibusKPI->clearMsgsKpi();
@@ -212,6 +218,134 @@ void KPRDModule::send_message(BYTE *MESSAGE, BYTE *Kvit, BYTE **SCHBK)
 		*SCHBK = (BYTE*)(&schbk);
 	}
 }
+
+QString KPRDModule::get_speed()
+{
+	return (**this)->kpi.speed;
+}
+
+QString KPRDModule::get_len()
+{
+	return (**this)->kpi.len;
+}
+
+int KPRDModule::get_nk()
+{
+	return (**this)->kpi.nk;
+}
+
+unsigned char KPRDModule::get_nvs()
+{
+	return (**this)->kpi.nvs;
+}
+
+unsigned char KPRDModule::get_nkp()
+{
+	return (**this)->kpi.nkp;
+}
+
+unsigned char KPRDModule::get_nkl()
+{
+	return (**this)->kpi.nkl;
+}
+
+unsigned char KPRDModule::get_nr()
+{
+	return (**this)->kpi.nr;
+}
+
+void KPRDModule::set_nk(int _nk)
+{
+	(**this)->kpi.nk = _nk;
+}
+
+void KPRDModule::set_schzk(unsigned short s1, unsigned short s2, unsigned short s3, unsigned short s4, unsigned short s5)
+{
+	unsigned short tmp_arr[5];
+	tmp_arr[0] = s1;
+	tmp_arr[1] = s2;
+	tmp_arr[2] = s3;
+	tmp_arr[3] = s4;
+	tmp_arr[4] = s5;
+	memcpy((**this)->kpi.schzk, tmp_arr, 10);
+}
+
+void KPRDModule::set_nvs(unsigned char _nvs)
+{
+	(**this)->kpi.nvs = _nvs;
+}
+
+void KPRDModule::set_pause_cycles(int _pause_cycles)
+{
+	(**this)->kpi.pause_cycles = _pause_cycles;
+}
+
+void KPRDModule::set_nkp(unsigned char _nkp)
+{
+	(**this)->kpi.nkp = _nkp;
+}
+
+void KPRDModule::set_nkl(unsigned char _nkl)
+{
+	(**this)->kpi.nkl = _nkl;
+}
+
+bool KPRDModule::get_mode()
+{
+	return rezh;
+}
+
+void KPRDModule::set_mode(bool _mode)
+{
+	rezh = _mode;
+}
+
+void KPRDModule::set_nr(unsigned char _nr)
+{
+	(**this)->kpi.nr = _nr;
+}
+
+void KPRDModule::RenewDevices()
+{
+
+}
+
+QString KPRDModule::getNamePrefix()
+{
+	return "КПРД";
+}
+
+KPI_KPI_CODE KPRDModule::getKPI_kpi_code(const QString& SOM) const
+{
+	QMap<QString, KPI_KPI_CODE>::const_iterator itr = (**this)->kpi_kpi_code.constFind(SOM);
+	if(itr == (**this)->kpi_kpi_code.constEnd())
+		throw std::exception("Неверное наименование режима");
+	return *itr;
+}
+
+KPI_SYNC_CODE KPRDModule::getKPI_SYNC_code(const QString& SOM) const
+{
+	QMap<QString, KPI_SYNC_CODE>::const_iterator itr = (**this)->kpi_sync_code.constFind(SOM);
+	if(itr == (**this)->kpi_sync_code.constEnd())
+		throw std::exception("Неверное наименование режима");
+	return *itr;
+}
+
+void KPRDModule::setTransport(OMNIBUSModule* omni)
+{
+	omnibusKPI = boost::shared_ptr<OmnibusKPI>(new OmnibusKPI(omni));
+}
+
+bool KPRDModule::getRezh()
+{
+	return rezh;
+}
+
+KPRDModule::KPRDModule() : rezh(false)
+{
+	AddDevice<KPRDModuleDevice>("КПРД", "0");
+}
+
 WORD SendMessageKPI
 //
 // Передача сообщения на борт и прием с борта квитанции,

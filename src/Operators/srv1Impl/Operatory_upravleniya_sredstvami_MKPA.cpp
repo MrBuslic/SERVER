@@ -302,13 +302,16 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTRO
 		code_p -= 6;
 
 	if (!suc_flag)
-		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. "
+		"Повторите генерацию файла.", LOGIC_ERROR);
 	int code_0 = code_p + tmp_list[0].toInt(&suc_flag);
 	if (!suc_flag)
-		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. "
+		"Повторите генерацию файла.", LOGIC_ERROR);
 	int code_1 = code_p + tmp_list[1].toInt(&suc_flag);
 	if (!suc_flag)
-		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. Повторите генерацию файла.", LOGIC_ERROR);
+		LOG_AND_RETURN("Ошибка при преобразовании данных файла в число. "
+		"Повторите генерацию файла.", LOGIC_ERROR);
 
 	if (schwarz_found)
 		getModuleReference<SCHWARZModule>().set_freq(code_0, code_1, code_p);
@@ -358,13 +361,15 @@ int MApplication::MKPA_KSH_impl(int NOM)//+
 	}
 	catch(std::exception& err)
 	{
-		toProtocol(QString("Ошибка установки режима КШ. %1").arg(QString(typeid(err).name()) + ". " + err.what()));
+		toProtocol(QString("Ошибка установки режима КШ. %1").\
+			arg(QString(typeid(err).name()) + ". " + err.what()));
 		changeStatusFunc("МКО-"+QString::number(NOM), "ОШИБКА");
 		return DRIVER_ERROR;
 	}
 	catch(...)
 	{
-		toProtocol(QString("Неизвестная ошибка установки режима КШ. %1:%2").arg(__FILE__).arg(__LINE__));
+		toProtocol(QString("Неизвестная ошибка установки режима КШ. %1:%2")\
+			.arg(__FILE__).arg(__LINE__));
 		changeStatusFunc("МКО-"+QString::number(NOM), "ОШИБКА");
 		return DRIVER_ERROR;
 	}
@@ -475,7 +480,8 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;
 		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
-		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << line_char << QVariant(QVariantList() << (ads1_shift + i)), flag);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << line_char\
+			<< QVariant(QVariantList() << (ads1_shift + i)), flag);
 		all_flag &= (flag == SUCCESS);
 		//if (flag != SUCCESS)
 		//	return LOGIC_ERROR;
@@ -488,7 +494,8 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 			return LOGIC_ERROR;		
 		(*getModuleReference<CBKModule>())->power_mfsk()->PulseChannelsAsync(1 << mfsk3_chans[j], 200);
 		//(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
-		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << line_char << QVariant(QVariantList() << (ads2_shift + j)), flag);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << line_char\
+			<< QVariant(QVariantList() << (ads2_shift + j)), flag);
 		all_flag &= (flag == SUCCESS);
 		//if (flag != SUCCESS)
 		//	return LOGIC_ERROR;
@@ -520,7 +527,8 @@ int MApplication::SAMOKONTROL_MKPA_RK2_impl()
 		if (flag != SUCCESS)
 			return LOGIC_ERROR;
 		MFSKdev->PulseChannelsAsync(1 << mfsk1_chans[i], 200);
-		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "Р" << QVariant(QVariantList() << (ads1_shift + i)), flag);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "Р" \
+			<< QVariant(QVariantList() << (ads1_shift + i)), flag);
 		all_flag &= (flag == SUCCESS);
 		//if (flag != SUCCESS)
 		//	return LOGIC_ERROR;
@@ -532,7 +540,8 @@ int MApplication::SAMOKONTROL_MKPA_RK2_impl()
 			return LOGIC_ERROR;		
 		(*getModuleReference<CBKModule>())->power_mfsk()->PulseChannelsAsync(1 << mfsk3_chans[j], 200);
 		//(*getModuleReference<CBKModule>())->VMMaskOn(1 << mfsk3_chans[j]);
-		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "Р" << QVariant(QVariantList() << (ads2_shift + j)), flag);
+		emit emitRemoteCall("КОНТРОЛЬ_АИ_ЛИНИЯ", QVariantList() << "Р" \
+			<< QVariant(QVariantList() << (ads2_shift + j)), flag);
 		all_flag &= (flag == SUCCESS);
 		//if (flag != SUCCESS)
 		//	return LOGIC_ERROR;

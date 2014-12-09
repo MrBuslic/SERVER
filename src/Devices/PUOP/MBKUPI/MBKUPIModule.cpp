@@ -154,7 +154,7 @@ void MBKUPIModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void MBKUPIModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmbkupi_error_message (handler, err_code, tmp);
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	throw MBKUPI_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);

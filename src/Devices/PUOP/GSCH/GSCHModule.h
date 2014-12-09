@@ -19,6 +19,7 @@ enum OLS1_CHANNELS
 	OSC_CHAN_3 = 36,
 	OSC_CHAN_4 = 37
 };
+// FIXME: Oleg: static const int 
 #define TICK_COUNT 2500608
 /**
 *	\class GSCH_Err
@@ -73,7 +74,8 @@ public:
 	*
 	*	\return Признак успешности контроля
 	*/
-	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT*4, bool full_ctrl = true, bool kprd_rezh = false);
+	bool check_gsch(int chan, unsigned int tick_count = TICK_COUNT*4, 
+		bool full_ctrl = true, bool kprd_rezh = false);
 	void generate_frame(float _freq, int _periods, int length, bool _forward);
 	/**
 	*	\brief Получение указателя на модуль ОЛС, соответствующий ГСЧ
@@ -81,6 +83,7 @@ public:
 	*/
 	boost::shared_ptr<OLSModuleDevice> ols()
 	{
+		// TODO: Oleg: закешировать результат, т.к. каждый раз ищет заново
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
 private:

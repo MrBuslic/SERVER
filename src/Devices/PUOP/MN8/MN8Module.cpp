@@ -331,7 +331,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 
 void MN8ModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmn8i_error_message (handler, err_code, tmp);
   static QTextCodec* codec = QTextCodec::codecForName("CP1251");
   throw MN8_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);

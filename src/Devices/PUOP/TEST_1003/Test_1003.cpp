@@ -176,7 +176,7 @@ void TEST1003ModuleDevice::deinit()
  */
 void TEST1003ModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	test1003_error_message(handler, err_code, tmp);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	throw TEST1003_Err((boost::format(msg) 

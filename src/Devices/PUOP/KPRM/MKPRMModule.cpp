@@ -21,7 +21,10 @@ static ParamStruct getParamFromSettingsFile(QString group_name, QSettings& setti
 {
 	settings.beginGroup(group_name);
     //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
-    ParamStruct ps(settings.value("inputs").toInt(), settings.value("mask_len").toInt(), settings.value("feedback").toInt(), settings.value("inv_state").toInt(), settings.value("sync_state").toInt(), settings.value("sync_lvl").toInt(), settings.value("adjust_lvl_start").toInt(), settings.value("adjust_lvl_str").toInt());
+    ParamStruct ps(settings.value("inputs").toInt(), settings.value("mask_len").toInt(), 
+			settings.value("feedback").toInt(), settings.value("inv_state").toInt(), 
+			settings.value("sync_state").toInt(), settings.value("sync_lvl").toInt(), 
+			settings.value("adjust_lvl_start").toInt(), settings.value("adjust_lvl_str").toInt());
 	settings.endGroup();
 	return ps;
 }
@@ -39,7 +42,8 @@ void MKPRMModuleDevice::setFrameWaitTime(int frameTime)
 }
 
 MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) : 
-HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false), cur_type(DIRECT)
+	HWMezonine(_addr), success_convert(false), frame_time(0), 
+	read_interrupt(false), cur_type(DIRECT)
 {	
 	SetCodecs();
 	SErrorLog::Instance().writeln(QDir::currentPath());
@@ -50,7 +54,10 @@ HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false),
 	{
 		QSettings settings(settings_f_name, QSettings::IniFormat);
 		foreach(FrameParams::StrsPair tmp_mode_val, tmp_modes_list)
-			register_data[tmp_mode_val.second] = getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(tmp_mode_val.first), settings);
+			register_data[tmp_mode_val.second] = \
+			getParamFromSettingsFile(QString("KEY_VALUES_INTO_REGISTERS/%1").\
+			arg(tmp_mode_val.first), 
+			settings);
 	}
 
 	init();
@@ -60,7 +67,9 @@ HWMezonine(_addr), success_convert(false), frame_time(0), read_interrupt(false),
 
 QList<BYTE> MKPRMModuleDevice::readShiEtalons(bool file_sub_name, QString file_index)
 {
-	QString fileName = QString("%1/shi_etalons/%2%3.HEX").arg(QCoreApplication::applicationDirPath()).arg(file_sub_name ? "14_" : "12_").arg(file_index);
+	QString fileName = QString("%1/shi_etalons/%2%3.HEX").\
+		arg(QCoreApplication::applicationDirPath()).arg(file_sub_name ? "14_" : "12_").\
+		arg(file_index);
 	QFile file(fileName);
 	QList<BYTE> ret_list;
 	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -103,7 +112,8 @@ int MKPRMModule::getModelCode()
 
 void MKPRMModuleDevice::init()
 {
-	int stat = unmkprm_init(get_rsrc_addr(), 1/*производить идентификацию*/, 1/*сбрасывать настройки при инициализации*/, &handler);
+	int stat = unmkprm_init(get_rsrc_addr(), 1/*производить идентификацию*/, 
+		1/*сбрасывать настройки при инициализации*/, &handler);
 	if(stat)
 		format_message("Ошибка инициализации мезонина КПРМ %i (%s)", stat);
 }
@@ -153,7 +163,9 @@ bool MKPRMModule::selfTest(const QString& device)
 MKPRMModuleDevice::vectx3& MKPRMModuleDevice::getReceiveFrames()
 {
 	if(!success_convert)
-		throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров. \nКадры отсутствуют или произошел сбой при их чтении. \nВыполните оператор ПРИНЯТЬ_ВЧ.", 0);
+		throw MKPRM_Err("Мезонин КПРМ: Ошибка запроса принятых кадров.\n"
+		"Кадры отсутствуют или произошел сбой при их чтении. \n"
+		"Выполните оператор ПРИНЯТЬ_ВЧ.", 0);
 
 	return receive_frames;
 }
@@ -173,28 +185,35 @@ void MKPRMModuleDevice::inputeType(int type)
 		format_message("Мезонин КПРМ: Ошибка задания типа входа %i (%s)", stat);
 }
 
-int MKPRMModuleDevice::configPSP(int mask_len, int feedback, int inv_state, int sync_state)
+int MKPRMModuleDevice::configPSP(int mask_len, int feedback, 
+	int inv_state, int sync_state)
 {
 	ViInt32 strlen = 0;
-	int stat = unmkprm_config_psp(this->handler, mask_len, feedback, inv_state, sync_state, &strlen);
+	int stat = unmkprm_config_psp(this->handler, mask_len, feedback,
+		inv_state, sync_state, &strlen);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка конфигурации ПСП %i (%s)", stat);
 
 	return  strlen;
 }
-void MKPRMModuleDevice::configLevels(int sync_lvl, int adjust_lvl_start, int adjust_lvl_str)
+
+void MKPRMModuleDevice::configLevels(int sync_lvl, int adjust_lvl_start,
+	int adjust_lvl_str)
 {
 	int stat = unmkprm_config_sync_level(this->handler, sync_lvl);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка конфигурации порога синхронизации %i (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка конфигурации порога "
+		"синхронизации %i (%s)", stat);
 
 	stat = unmkprm_config_adjust_level(this->handler, adjust_lvl_start);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка конфигурации порога подстройки начального %i (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка конфигурации порога "
+		"подстройки начального %i (%s)", stat);
 	
 	stat = unmkprm_config_adjust_level2(this->handler, adjust_lvl_str);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка конфигурации порога подстройки строкового %i (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка конфигурации порога "
+		"подстройки строкового %i (%s)", stat);
 }
 
 void MKPRMModuleDevice::start()
@@ -209,39 +228,48 @@ void MKPRMModuleDevice::stop()
 {
 	int stat = unmkprm_stop(this->handler);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка остановки запущенного процесса приема %i (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка остановки запущенного"
+		" процесса приема %i (%s)", stat);
 }
 
 void MKPRMModuleDevice::setWorkMode(int _mode, int size)
 {
-	int stat = _mode ? unmkprm_mode_cycle(this->handler,size) : unmkprm_mode_block(this->handler,size);
+	int stat = _mode ? unmkprm_mode_cycle(this->handler,size) 
+		: unmkprm_mode_block(this->handler,size);
 	if(stat)
-		format_message(QString("Мезонин КПРМ: Ошибка установки %1 режима %i (%s)").arg(_mode ? "непрерывного" : "блочного").toStdString().c_str(), stat);
+		format_message(QString("Мезонин КПРМ: Ошибка установки %1 "
+		"режима %i (%s)").arg(_mode ? "непрерывного" : "блочного").\
+		toStdString().c_str(), stat);
 }
 
 void MKPRMModuleDevice::reset()
 {
 	int stat = unmkprm_reset(this->handler);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка установки сброса в состояние по умолчанию  %1 (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка установки сброса в "
+		"состояние по умолчанию  %1 (%s)", stat);
 }
 
 bool MKPRMModuleDevice::readyData(int need_data)
 {
 	ViInt32 ready_data_count = 0;
 	ViInt32 str_count = 0;
-	int stat = unmkprm_num_ready_data (this->handler, &ready_data_count, &str_count);
+	int stat = unmkprm_num_ready_data (this->handler, 
+		&ready_data_count, &str_count);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка остановки запущенного процесса приема %i (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка остановки запущенного "
+		"процесса приема %i (%s)", stat);
 	return (need_data <= ready_data_count);
 }
 
-void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_count, unsigned char* data, unsigned char* mask)
+void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, 
+	int str_count, unsigned char* data, unsigned char* mask)
 {
 	boost::shared_array<ViInt8> tmp_data(new ViInt8[size]);
 	boost::shared_array<ViInt8> tmp_mask(new ViInt8[size]);
 
-	int stat = unmkprm_read_str_block(this->handler, start_str, str_count, tmp_data.get(), tmp_mask.get(), VI_NULL);
+	int stat = unmkprm_read_str_block(this->handler, start_str, 
+		str_count, tmp_data.get(), tmp_mask.get(), VI_NULL);
 	if(stat)
 		format_message("Мезонин КПРМ: Ошибка чтения блока строк %i (%s)", stat);
 	
@@ -249,7 +277,8 @@ void MKPRMModuleDevice::readStrBlock(const int& size, int start_str, int str_cou
 	std::copy(tmp_mask.get(), tmp_mask.get() + size, data);
 }
 
-bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, char* data, long& str_read)
+bool MKPRMModuleDevice::readStrPacket(long need_str, 
+	long bytes_in_str, char* data, long& str_read)
 {
 	const int request_range = 100;
 	ViInt32 arr_size = request_range * bytes_in_str;
@@ -265,11 +294,16 @@ bool MKPRMModuleDevice::readStrPacket(long need_str, long bytes_in_str, char* da
 	while((cur_read_strs != need_str) && !read_interrupt)
 	{
 		int remain_strs = need_str - cur_read_strs;
-		int stat = unmkprm_read_str_packet(this->handler, ((remain_strs > request_range) ? request_range : remain_strs), tmp_data.get(), tmp_mask.get(), &str_count);
+		int stat = unmkprm_read_str_packet(this->handler, 
+			((remain_strs > request_range) ? request_range : remain_strs), 
+			tmp_data.get(), tmp_mask.get(), &str_count);
 		if(stat)
-			format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
+			format_message("Мезонин КПРМ: Ошибка чтения пакета "
+			"данных %i (%s)", stat);
 	
-		std::copy(tmp_data.get(), tmp_data.get() + (str_count * bytes_in_str), data + (cur_read_strs * bytes_in_str));
+		std::copy(tmp_data.get(), 
+			tmp_data.get() + (str_count * bytes_in_str), 
+			data + (cur_read_strs * bytes_in_str));
 		//fwrite(tmp_data.get(), str_count * bytes_in_str, 1, fi);
 
 		cur_read_strs += str_count;
@@ -300,20 +334,23 @@ void MKPRMModuleDevice::set_host(ViSession handle, QString _base_name)
 
 void MKPRMModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unmkprm_error_message (handler, err_code, tmp);
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	throw MKPRM_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+	throw MKPRM_Err((boost::format(msg) % err_code % 
+		codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 void MKPRMModuleDevice::allocMemory(long bytes)
 {
 	int stat = unmkprm_alloc(handler, bytes);
 	if(stat)
-		format_message("Мезонин КПРМ: Ошибка выделения памяти носителю %i (%s)", stat);
+		format_message("Мезонин КПРМ: Ошибка выделения памяти "
+		"носителю %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg)
+void MKPRMModuleDevice::convertDataToFrames(unsigned int size, 
+	int N, int str_count, int bytes_in_str, BYTE* data, QStringList& msg)
 {
 	cur_str_num = (data[1] << 8) | data[0];
 
@@ -324,7 +361,9 @@ void MKPRMModuleDevice::convertDataToFrames(unsigned int size, int N, int str_co
 }
 
 
-void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int bytes_in_str, int frame_start, const BYTE* data, QStringList& msg)
+void MKPRMModuleDevice::readFrames(unsigned int size, int N, 
+	int str_count, int bytes_in_str, int frame_start, const BYTE* data, 
+	QStringList& msg)
 {	
 	bool need_recurse = false;
 	do
@@ -337,7 +376,8 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 
 		if(unsigned int(frame_start) >= (size - 1))
 			return msg.push_back(QString("Не удалось найти начало кадра. %1")
-				.arg(receive_frames_count ? QString("Принято %1 кадров из %2").arg(receive_frames_count).arg(N) : ""));
+				.arg(receive_frames_count ? QString("Принято %1 кадров из %2")\
+				.arg(receive_frames_count).arg(N) : ""));
 
 		need_recurse = false;
 		bool stop = false;
@@ -348,18 +388,26 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 
 			for(int str_n = 0; str_n < str_count - 1; ++str_n)
 			{
-				WORD real_str_num = (data[str_start + bytes_in_str + 1] << 8) | data[str_start + bytes_in_str];
+				WORD real_str_num = (data[str_start + bytes_in_str + 1] << 8) |\
+					data[str_start + bytes_in_str];
 				if(real_str_num != cur_str_num)
 				{
-					msg.push_back(QString("Ошибка номера строки кадра %1 текущий номер %2 ожидаемый %3 (поиск отсутствия начала кадра в строках)").arg(receive_frames_count + 1).arg(real_str_num).arg(cur_str_num));
+					msg.push_back(QString("Ошибка номера строки кадра %1 "
+						"текущий номер %2 ожидаемый %3 (поиск отсутствия начала "
+						"кадра в строках)").arg(receive_frames_count + 1).\
+						arg(real_str_num).arg(cur_str_num));
+
 					frame_start = str_start + bytes_in_str + 2; 
 					need_recurse = true;
 					stop = true;
 					break;
 				}
-				if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
+				if((data[str_start + bytes_in_str + 2] == 0xFF) && \
+					(data[str_start + bytes_in_str + 3] == 0xFF))
 				{
-					msg.push_back(QString("Неожиданное начало кадра %1 на %2 строке(принято кадров %3)").arg(frame_n).arg(str_n + 2).arg(receive_frames_count));
+					msg.push_back(QString("Неожиданное начало кадра %1 "
+						"на %2 строке(принято кадров %3)")\
+						.arg(frame_n).arg(str_n + 2).arg(receive_frames_count));
 					frame_start += bytes_in_str + 2;
 					need_recurse = true;
 					stop = true;
@@ -372,7 +420,8 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 			if(stop)
 				break;
 
-			if((data[str_start + bytes_in_str + 2] == 0xFF) && (data[str_start + bytes_in_str + 3] == 0xFF))
+			if((data[str_start + bytes_in_str + 2] == 0xFF) && \
+				 (data[str_start + bytes_in_str + 3] == 0xFF))
 			{
 				++receive_frames_count;
 
@@ -394,7 +443,10 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 			}
 			else
 			{
-				msg.push_back(QString("Не найден импульс начала нового кадра!(номер кадра %1, принято кадров %2)").arg(frame_n).arg(receive_frames_count));
+				msg.push_back(QString("Не найден импульс начала нового кадра!"
+					"(номер кадра %1, принято кадров %2)")\
+					.arg(frame_n).arg(receive_frames_count));
+
 				frame_start = str_start + bytes_in_str + 2;
 			
 				need_recurse = true;
@@ -406,7 +458,8 @@ void MKPRMModuleDevice::readFrames(unsigned int size, int N, int str_count, int 
 	while(need_recurse);
 }
 
-void MKPRMModuleDevice::checkForZeroBits(const BYTE& val, int par_rez_num, int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
+void MKPRMModuleDevice::checkForZeroBits(const BYTE& val, int par_rez_num, 
+	int& cur_fill_bits, int& words, QList<unsigned short>& local_array)
 {
 	if((par_rez_num != 12) && (par_rez_num != 13))
 		return;
@@ -430,7 +483,8 @@ void MKPRMModuleDevice::checkForZeroBits(const BYTE& val, int par_rez_num, int& 
 	}
 	else
 		if(val != 0)
-			throw QString("Неидентифицируемый код в поле квитанций СЧЗК %1"/*в кадре %2 в строке %3"*/).arg(val)/*.arg(frame).arg(str)*/;
+			throw QString("Неидентифицируемый код в поле квитанций "
+			"СЧЗК %1"/*в кадре %2 в строке %3"*/).arg(val)/*.arg(frame).arg(str)*/;
 }
 
 bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
@@ -441,19 +495,26 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 	
 	QMap<QString, QString> name_map = fp.getSettingsModeNamesMap();
 
-    MKPRMModuleDevice::MAP_KPRM_PARAMS  default_register_data;
-    //Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
-    default_register_data["ПИ15"] =     ParamStruct(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x00FC, 480, 3, 3);
-	default_register_data["ПИ8"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
-    default_register_data["ПИ8_БРТК"] = ParamStruct(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
-    default_register_data["ВТФ"] =      ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x01AD, 0x086E, 360, 2, 2);
+	MKPRMModuleDevice::MAP_KPRM_PARAMS  default_register_data;
+	//Заполнение magic таблицы значений параметров мезонина КПРМ для заданных режимов
+	default_register_data["ПИ15"] = \
+		ParamStruct(UNMKPRM_INP_75, 0x0F, 0x6000, 0x0AD3, 0x00FC, 480, 3, 3);
+	default_register_data["ПИ8"] = \
+	ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
+	default_register_data["ПИ8_БРТК"] = \
+		ParamStruct(UNMKPRM_INP_50, 0x0D, 0x1b00, 0x19B1, 0x1CB7, 360, 2, 2);
+	default_register_data["ВТФ"] =  \
+		ParamStruct(UNMKPRM_INP_75, 0x0D, 0x1b00, 0x01AD, 0x086E, 360, 2, 2);
+
 	if(!settings_file_exists)
 		register_data = default_register_data;
 
-	for(QMap<QString, ParamStruct>::const_iterator itr(default_register_data.begin()), end(default_register_data.end()); itr != end; ++itr)
+	for(QMap<QString, ParamStruct>::const_iterator itr(default_register_data.begin()), 
+		end(default_register_data.end()); itr != end; ++itr)
 	{
 
-		settings.beginGroup(QString("KEY_VALUES_INTO_REGISTERS/%1").arg(name_map.value(itr.key())));
+		settings.beginGroup(QString("KEY_VALUES_INTO_REGISTERS/%1").\
+			arg(name_map.value(itr.key())));
 		ParamStruct param_struct = itr.value();
 		if(!settings.contains("inputs"))
 			settings.setValue("inputs", param_struct.inputs);
@@ -529,6 +590,7 @@ void MKPRMReceiver::run()
 	int size = strs_int_frame * bytes_in_str;
 	int full_size = size * 4;//выделяем память под 4 т.к. для пи 15 это максимум, но утсройство само перетрет
 	working = true;
+	// FIXME: Artem: разобраться, можно ли за один раз 
 	mkprm_dev->allocMemory(full_size);//веселый мкпрм, менять постоянно число
 	mkprm_dev->allocMemory(full_size * 4);
 
@@ -547,9 +609,11 @@ void MKPRMReceiver::run()
 		if(frame_num > pfi.getMaxFrames())
 			frame_num = 1;
 
-		SSignalClass::Instance().toProtocol(QString("Прием кадра №%1").arg(frame_num));
+		SSignalClass::Instance().toProtocol(QString("Прием кадра №%1").\
+			arg(frame_num));
 		
-		QFile frame_file(QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num)));
+		QFile frame_file(QString("%1/%2").arg(frames_path).\
+			arg(frame_name_templ.arg(frame_num)));
 		if(!frame_file.open(QIODevice::WriteOnly))
 			return;
 
@@ -558,16 +622,21 @@ void MKPRMReceiver::run()
 		long str_read = 0;
 		if(!mkprm_dev->readFrameData(receive_inf, str_read))
 		{
-			SSignalClass::Instance().toProtocol(QString("Количество принятых строк %1 не соответствует ожидаемому %2").arg(str_read).arg(strs_int_frame).toStdString().c_str());
+			SSignalClass::Instance().toProtocol(\
+				QString("Количество принятых строк %1 не соответствует ожидаемому %2").\
+				arg(str_read).arg(strs_int_frame).toStdString().c_str()
+				);
 			continue;
-			frame_file.close();
+			frame_file.close(); // FIXME: BUGBUG: Artem: ???
 		}
 		if(receive_inf.count() != size)
 		{
-			SSignalClass::Instance().toProtocol(QString("Ошибка: длина кадра %1 не соответствует требуемой %2 (кол-во строк %3)")
-				.arg(receive_inf.count()).arg(size).arg(str_read).toStdString().c_str());
+			SSignalClass::Instance().toProtocol(\
+				QString("Ошибка: длина кадра %1 не соответствует требуемой %2 (кол-во строк %3)")\
+				.arg(receive_inf.count()).arg(size).arg(str_read).toStdString().c_str()
+				);
 			continue;
-			frame_file.close();
+			frame_file.close(); // FIXME: BUGBUG: Artem: ???
 		}
 		
 		FrameInf fi;
@@ -616,7 +685,9 @@ bool MKPRMModuleDevice::readFrameData(QByteArray& data, long& str_read)
 		while((str_read != need_str) && !read_interrupt)
 		{
 			int remain_strs = need_str - str_read;
-			int stat = unmkprm_read_str_packet(this->handler, ((remain_strs > request_range) ? request_range : remain_strs), tmp_data.get(), tmp_mask.get(), &str_count);
+			int stat = unmkprm_read_str_packet(this->handler, 
+				((remain_strs > request_range) ? request_range : remain_strs), 
+				tmp_data.get(), tmp_mask.get(), &str_count);
 			if(stat)
 				format_message("Мезонин КПРМ: Ошибка чтения пакета данных %i (%s)", stat);
 		
@@ -637,24 +708,30 @@ bool MKPRMModuleDevice::readFrameData(QByteArray& data, long& str_read)
 				if(real_str_num != cur_read_strs)
 				{
 					if(++str_num_err_count < max_err)
-						SSignalClass::Instance().toProtocol(QString("Ошибка номера строки кадра: текущий номер %1 ожидаемый %2 (поиск отсутствия начала кадра в строках)").arg(real_str_num).arg(cur_read_strs));
+						SSignalClass::Instance().toProtocol(\
+						QString("Ошибка номера строки кадра: текущий номер %1 "
+						"ожидаемый %2 (поиск отсутствия начала кадра в строках)")\
+						.arg(real_str_num).arg(cur_read_strs));
 
 					if(str_num_err_count == max_err)
 						throw QString("Превышено допустимое число ошибок номера строки");
 
 				}
+
 				i += 2;
 				if((BYTE(tmp_data[i]) == 0xFF) && (BYTE(tmp_data[i + 1]) == 0xFF))
 				{
 					if(find_kks)
-						throw QString("Ошибка: найден очередной ККС в кадре в строке №%1 неверное количество строк кадра принято %1 требуется %2")
+						throw QString("Ошибка: найден очередной ККС в кадре "
+						"в строке №%1 неверное количество строк кадра принято %1 требуется %2")
 							.arg(str_read).arg(need_str);
 
 					find_kks = true;
 				}
 				if(find_kks)
 				{
-					std::copy(tmp_data.get() + i, tmp_data.get() + i + bytes_in_str, std::back_inserter(data));
+					std::copy(tmp_data.get() + i, tmp_data.get() + i + bytes_in_str, 
+						std::back_inserter(data));
 					++str_read;
 				}
 				if(cur_read_strs != 0xffff) 
@@ -675,7 +752,7 @@ bool MKPRMModuleDevice::readFrameData(QByteArray& data, long& str_read)
 	return false;
 }
 
-QString  MKPRMModuleDevice::receiveFrame(QByteArray& ba)
+QString MKPRMModuleDevice::receiveFrame(QByteArray& ba)
 {
 	try
 	{
@@ -684,7 +761,8 @@ QString  MKPRMModuleDevice::receiveFrame(QByteArray& ba)
 		int need_str = par_rez[0], bytes_in_str = par_rez[1];
 
 		if(ba.count() < (need_str * bytes_in_str))
-			return QString("Ошибка: размер файла %1 не соответствует требуемому %2").arg(ba.count()).arg(need_str * bytes_in_str);
+			return QString("Ошибка: размер файла %1 не соответствует "
+			"требуемому %2").arg(ba.count()).arg(need_str * bytes_in_str);
 
 		receive_frames_count = 0;
 		receive_frames.clear();
@@ -694,7 +772,8 @@ QString  MKPRMModuleDevice::receiveFrame(QByteArray& ba)
 		{
 			QByteArray n_str;
 			n_str.resize(bytes_in_str);
-			std::copy(ba.begin() + j * bytes_in_str, ba.begin() + j * bytes_in_str + bytes_in_str, n_str.begin());
+			std::copy(ba.begin() + j * bytes_in_str, 
+				ba.begin() + j * bytes_in_str + bytes_in_str, n_str.begin());
 
 			n_frame.push_back(n_str);
 		}
@@ -729,17 +808,26 @@ ProcessFrameInf& MKPRMModuleDevice::getCBKInfDescriptor()
 	return mkprm_receiver.getCBKInfDescriptor();
 }
 /*
+QList<QByteArray> MKPRMModuleDevice::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
+{
+	QList<QByteArray> ret_list;
+	res = mkprm_receiver.getFrameStrs(frameNum, startStrNum, endStrNum, ret_list);
+	return ret_list;
+}
+
 void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 {
 	pfi.clearData();
-	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
+	QString res_str = QString("Обработка информации принятого кадра №%1").\
+		arg(frame_num);
 	FrameInf fi;
 	res_str += pfi.fetchInf(ba, fi, imit_inf);
 
 	frame_num = 1;
 }*/
 
-QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QList<QByteArray> & ret_list)
+QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum, 
+	int endStrNum, QList<QByteArray> & ret_list)
 {
 	QString res = "";
 	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum));
@@ -773,7 +861,7 @@ bool MKPRMReceiver::setFramesPath(const QString& new_path)
 	}
 	else
 	{
-		bool res= true;
+		bool res = true;
 		foreach(QString dirFile, dir.entryList(QDir::NoDotAndDotDot | QDir::Files))
 			res &= dir.remove(dirFile);
 	}

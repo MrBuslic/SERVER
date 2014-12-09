@@ -191,6 +191,8 @@ private:
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
 	std::unique_ptr<MessageDumper> pMessageDumper;
 
+	std::unique_ptr<BU_MkoData_ArrayReceiver> pTMCI_CurrentParser;
+
 	int alive_cycles;
 	int latestOnboardTick;
 

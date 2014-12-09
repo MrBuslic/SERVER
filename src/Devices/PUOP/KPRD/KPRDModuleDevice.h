@@ -175,15 +175,7 @@ public:
 	*	\param stop_chan - номер последнего канала
 	*	\param chan_list - выходной массив каналов
 	*/
-	void form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list)
-	{
-		int st_chan = start_chan; 
-		for (int i = 0; i <= stop_chan - st_chan; i++)
-		{
-			if(num & (1 << i))
-				chan_list.push_back(OLS2_CHANNELS(i+st_chan));
-		}
-	}
+	void form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list);
 
 	///Список зависимых устройств
 	QMap<QString, QString> addr_map;
@@ -360,10 +352,7 @@ private:
 	*	\byte_num - номер байта
 	*	\bit_num - номер бита
 	*/
-	OLS2_CHANNELS make_isk(bool val, int byte_num, int bit_num) const
-	{
-		return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
-	}
+	OLS2_CHANNELS make_isk(bool val, int byte_num, int bit_num) const;
 	bool kpi_device_kprd;
 
 private:

@@ -1,7 +1,5 @@
 #include "LKAModule.h"
 
-#define PULSE_DELAY 200
-
 boost::shared_ptr<MFSKModuleDevice> LKAModuleDevice::mfsk()
 {
 	return wanted_device<MFSKModuleDevice>("МФСК24");
@@ -77,12 +75,12 @@ void LKAModuleDevice::deinit()
 bool LKAModuleDevice::switch_on(QString chan)
 {
 	int mask = (chan == "О")?chan1:chan2;
-	mfsk()->PulseChannels((1<<mask)+(1<<comchan), PULSE_DELAY);
+	mfsk()->PulseChannels((1<<mask)+(1<<comchan), pulse_len);
 	return true;
 }
 bool LKAModuleDevice::switch_off()
 {
-	mfsk()->PulseChannels((1<<offchan)+(1<<comchan), PULSE_DELAY);
+	mfsk()->PulseChannels((1<<offchan)+(1<<comchan), pulse_len);
 	return true;
 }
 bool LKAModuleDevice::power_on()
@@ -96,6 +94,19 @@ bool LKAModuleDevice::power_off()
 	mfsk()->UnsetChannel(powm);
 	mfsk()->UnsetChannel(powp);
 	return true;
+}
+
+LKAModuleDevice::LKAModuleDevice(char* mko_addr) : m_iAddr (mko_addr[0])
+{
+	wanted_list.insert("МДС32", boost::shared_ptr<HWDevice>());
+	wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
+
+	// FIXME: Oleg: boost::assign
+	tele_chan_map["ПП"] = telePP;
+	tele_chan_map["Г_О"] = teleGO;
+	tele_chan_map["ВП_О"] = teleVPO;
+	tele_chan_map["ВП_Р"] = teleVPR;
+	tele_chan_map["Г_Р"] = teleGR;
 }
 
 LKAModule::LKAModule()

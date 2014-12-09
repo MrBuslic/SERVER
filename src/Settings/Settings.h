@@ -5,6 +5,8 @@
 #include <QSettings>
 #pragma warning (pop)
 
+// FIXME: hedger: отнаследоваться от этого класса, вхардкодив в одном месте 
+// параметры конструктора
 class SettingsManager
 {
 public:

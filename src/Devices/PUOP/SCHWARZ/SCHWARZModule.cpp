@@ -64,6 +64,7 @@ bool SCHWARZModuleDevice::selfTest()
 		throw SCHWARZ_Err(tmp.toStdString().c_str(), 1);
 	return true;
 }
+
 SCHWARZModule::SCHWARZModule()
 {
 	RenewDevices();
@@ -182,7 +183,7 @@ ViStatus SCHWARZModuleDevice::rssmf_init2(ViRsrc  resourceName,
 
 void SCHWARZModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	rssmf_error_message (handler, err_code, tmp);
   static QTextCodec* codec = QTextCodec::codecForName("CP1251");
   throw SCHWARZ_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
@@ -204,7 +205,7 @@ void SCHWARZModuleDevice::init()
 	///todo INIT
 	*/
 	
-	rs_socket.connectToHost("10.44.4.22",5025);
+	rs_socket.connectToHost("10.44.4.22",5025); //FIXME: Oleg: hardcoded addr?
 	if (!rs_socket.waitForConnected(5000))
 		throw SCHWARZ_Err(QString("ШВАРЦ: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		
@@ -232,7 +233,8 @@ void SCHWARZModuleDevice::set_power(double _power)
 	
 	rs_socket.write(QString("SOUR:POW:ATT %1\r\n").arg(_power).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при задании мощности %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при"
+		" задании мощности %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 	
 
@@ -248,7 +250,9 @@ void SCHWARZModuleDevice::set_chan_on()
 	
 	rs_socket.write("OUTP ON\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при включении выхода %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при"
+		" включении выхода %1 %2").arg(rs_socket.error())\
+		.arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 	
 }
@@ -263,7 +267,9 @@ void SCHWARZModuleDevice::set_chan_off()
 	
 	rs_socket.write("OUTP OFF\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при выключении выхода %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи "
+		"данных при выключении выхода %1 %2")\
+		.arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 	
 }
@@ -277,11 +283,15 @@ void SCHWARZModuleDevice::set_freq(double _freq)
 	*/
 	rs_socket.write("SOUR:FREQ:MODE FIX\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при активации постоянной частоты %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи "
+		"данных при активации постоянной частоты %1 %2")\
+		.arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 	rs_socket.write(QString("SOUR:FREQ:FIX %1\r\n").arg(_freq).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при конфигурации мощности %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи "
+		"данных при конфигурации мощности %1 %2")\
+		.arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 	
 }
@@ -296,23 +306,30 @@ void SCHWARZModuleDevice::config_list(QList<double> _freqs)
 	/*
 	rs_socket.write("SOUR:LIST:SEL 'var//Lists/Listmode/list_kpi'\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при выборе списка %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных "
+		"при выборе списка %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(100);
 	*/
 	rs_socket.write("SOUR:FREQ:MODE LIST\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при активации списка %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных "
+		"при активации списка %1 %2").arg(rs_socket.error())\
+		.arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 
 
 	rs_socket.write("SOUR:LIST:TRIG:SOUR SING\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при конфигурации однократного запуска списка %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных "
+		"при конфигурации однократного запуска списка %1 %2")\
+		.arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 
 	rs_socket.write(QString("SOUR:LIST:DWEL %1\r\n").arg(/*1e-3*/0.2).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при конфигурации частоты выдачи %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных "
+		"при конфигурации частоты выдачи %1 %2")\
+		.arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 	
 	QString freq_str = "SOUR:LIST:FREQ ";
@@ -331,11 +348,15 @@ void SCHWARZModuleDevice::config_list(QList<double> _freqs)
 
 	rs_socket.write(freq_str.toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при конфигурации списка частот %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при "
+		"конфигурации списка частот %1 %2").arg(rs_socket.error())\
+		.arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(50);
 	rs_socket.write(pow_str.toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при конфигурации списка мощности %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при "
+		"конфигурации списка мощности %1 %2").arg(rs_socket.error())\
+		.arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(50);
 
 
@@ -350,7 +371,9 @@ void SCHWARZModuleDevice::start_list()
 	*/
 	rs_socket.write("SOUR:LIST:TRIG:EXEC\r\n");
 	if (!rs_socket.waitForBytesWritten(3000))
-		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при запуске списка %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		throw SCHWARZ_Err(QString("ШВАРЦ: Ошибка передачи данных при "
+		"запуске списка %1 %2").arg(rs_socket.error()).\
+		arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	//Sleep(100);
 }
 ///////////////////////////////////////////////////////////////////
@@ -361,14 +384,16 @@ void SCHWARZModuleDevice::start_list()
 void SCHWARZModule::set_freq(int _code_0, int _code_1, int _code_p)
 {
 	freqs.clear();
-	freqs.insert(SCHWARZ_P, _code_p*50.0+2e+9);
-	freqs.insert(SCHWARZ_0, _code_0*50.0+2e+9);
-	freqs.insert(SCHWARZ_1, _code_1*50.0+2e+9);
+	freqs.insert(SCHWARZ_P, _code_p * 50.0 + 2e+9);
+	freqs.insert(SCHWARZ_0, _code_0 * 50.0 + 2e+9);
+	freqs.insert(SCHWARZ_1, _code_1 * 50.0 + 2e+9);
 }
+
 void SCHWARZModule::set_power(double _power)
 {
 	(**this)->set_power(_power);
 }
+
 void SCHWARZModule::send_kpi(unsigned char* msg)
 {
 	QList <double> kpi_freqs;
@@ -389,6 +414,7 @@ void SCHWARZModule::send_kpi(unsigned char* msg)
 	(**this)->config_list(kpi_freqs);
 	(**this)->start_list();
 }
+
 void SCHWARZModule::set_signal(SCHWARZ_SIG _signal)
 {
 	(**this)->set_freq(freqs[_signal]);

@@ -102,8 +102,7 @@ void OMNIBUSModuleBU::send_command(BU_CODES code, int wait_time)
 	OMNI_Abonent* abonent = getDefaultAbonent(cur_dev->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
-	unsigned short tmp_type[1];
-	tmp_type[0] = code;
+	unsigned short tmp_type[1] = { code } ;
 
 	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
 

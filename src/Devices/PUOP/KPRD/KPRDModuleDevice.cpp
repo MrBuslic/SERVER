@@ -19,6 +19,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true),
 										kpi_tech_group(KPI_P,			KPI_R,		    2500, true)
 {
+	// FIXME: Oleg: use boost::assign
 	mbk2_ant["МНА1_минус_У"] = MNA1_MINUS_U;
 	mbk2_ant["МНА1_плюс_У"] = MNA1_PLUS_U;
 	mbk2_ant["МНА2_минус_У"] = MNA2_MINUS_U;
@@ -89,6 +90,7 @@ void KPRDModuleDevice::set_channels(const Chan_group& chan_group, int _cycles)
 {
 	ols()->set_channels(chan_group, false, _cycles);
 }
+
 void KPRDModuleDevice::init()
 {
 	ols()->kprd_init(MID*1e-6f);
@@ -98,15 +100,16 @@ void KPRDModuleDevice::init()
 	add_channels(ant_group);
 	set_channels(ant_group);
 }
+
 void KPRDModuleDevice::deinit()
 {
 }
 
 void KPRDModuleDevice::format_message(const char* msg, int err_code) const
 {
-	char tmp[max_buf_size];
-//	unols_error_message (handler, err_code, tmp);   // FIXME
-	throw KPRD_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
+	char tmp[max_buf_size] = {0};
+//	unols_error_message (handler, err_code, tmp);   // FIXME: Oleg
+	throw KPRD_Err((boost::format(msg) % err_code % "").str().c_str(), err_code);
 }
 bool KPRDModuleDevice::set_input_freq(float _freq)
 {
@@ -129,6 +132,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	CHAN_LIST chan_list;
 	kpi_group.clear_channels();
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	// FIXME: Oleg: magic -> static const 
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
 		if (!(k%100))//на каждом 100-м такте
@@ -150,6 +154,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 		}
 		kpi_din_group.set_channels(chan_list, k);
 		kpi_din_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], k);
+		// FIXME: Oleg: magic -> static const 
 		if (k < 2244)
 			kpi_din_group.add_channels_mask(kpi_group.get_data()[0]&kpi_group.get_mask()[0], k);
 	}
@@ -212,6 +217,7 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 void KPRDModuleDevice::form_freq_chan_groups(int code_0, int code_1, int code_p)
 {
 	int n = 0;
+	// FIXME: Oleg: magic -> static const 
 	for (int i=0; i<26; i++)
 	{
 		CHAN_LIST chan_list;
@@ -269,6 +275,7 @@ void KPRDModuleDevice::set_kprd_freq(int code_0, int code_1, int code_p)
 void KPRDModuleDevice::set_kprd_power(int _power)
 {
 	CHAN_LIST chan_list;
+	// FIXME: Oleg: magic -> static const 
 	int first_atten = 45; //было = 60
 	int second_atten=0;
 	if (_power<45) //было < 60
@@ -393,9 +400,11 @@ void KPRDModuleDevice::vch_rkn(unsigned int _word)
 
 void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 {
+	// FIXME: Oleg: magic -> static const 
 	if (_incr && (cur_kprd_power > (110-25)))
 		throw std::exception("Недостаточный запас до границы диапазона");
 
+	// FIXME: Oleg: magic -> static const 
 	if ((!_incr) && (cur_kprd_power < 25))
 		throw std::exception("Недостаточный запас до границы диапазона");
 
@@ -439,13 +448,14 @@ void KPRDModuleDevice::vch_rkn_new(unsigned int _word, int rkn_type)
 
 void KPRDModuleDevice::vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2)
 {
+	// FIXME: Oleg: move to separate method
 	if (_incr && (cur_kprd_power > (110-25)))
 		throw std::exception("Недостаточный запас до границы диапазона");
 
 	if ((!_incr) && (cur_kprd_power < 25))
 		throw std::exception("Недостаточный запас до границы диапазона");
 	int code = KPI2_IS;
-	if (mkpi2==1)
+	if (mkpi2 == 1)
 		code = KPI2_KS;
 	CreateZKPI_new((BYTE*)&_word, code, kpi.nk, kpi.sync);
 	kpi.nk++;
@@ -459,6 +469,7 @@ void KPRDModuleDevice::vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi
 
 void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 {
+	// FIXME: Oleg: закешировать результаты вызова функций
 	_group.set_channels_mask(_group.get_data()[n]&_group.get_mask()[n], n);
 	_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
 	_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
@@ -475,4 +486,19 @@ bool KPRDModuleDevice::toggle_ant(const CHAN_LIST& channels)
 	set_channels(ant_group);
 
 	return true;
+}
+
+void KPRDModuleDevice::form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list)
+{
+	int st_chan = start_chan; 
+	for (int i = 0; i <= stop_chan - st_chan; i++)
+	{
+		if(num & (1 << i))
+			chan_list.push_back(OLS2_CHANNELS(i+st_chan));
+	}
+}
+
+OLS2_CHANNELS KPRDModuleDevice::make_isk(bool val, int byte_num, int bit_num) const
+{
+	return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
 }

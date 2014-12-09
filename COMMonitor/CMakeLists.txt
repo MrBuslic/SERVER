@@ -31,6 +31,9 @@ set(SOURCES main.cpp
 						Listeners/BU_TimeStamp.cpp
 						Listeners/BU_MBK04Data.cpp
 						Listeners/BU_MkoData.cpp
+
+						UKP/ukp_data.cpp
+						UKP/ukp_receiver.cpp
 						)
 set(HEADERS mon_application.h
 						MKO_Monitor.h
@@ -53,7 +56,10 @@ set(HEADERS mon_application.h
 						Listeners/BU_TimeStamp.h
 						Listeners/BU_MBK04Data.h
 						Listeners/BU_MkoData.h
-	
+
+						UKP/ukp_data.h
+						UKP/ukp_receiver.h
+
   					../../vendor/crashlib/Trace.h
 						)
 
