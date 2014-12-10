@@ -354,18 +354,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 		{
 			if((BYTE(vals[k - 1]) != 0x0F) && (BYTE(vals[k - 1]) != 0xF0))
 				throw std::logic_error(QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str());
-
-			BYTE val = BYTE(vals[k - 1]), val2 = BYTE(vals[++k - 1]);
-			bool res1 = (val != 0x0F) && (val != 0xF0);
-			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
-			if(res1 || res2)
-				throw std::logic_error(
-					QString("Ошибка символа СЧБИ: номер кадра %1 номер строки %2 номер байта %3 - 0x%4")
-										.arg(N)
-										.arg(par_rez[17])
-										.arg(k + 1 + BYTE(!res1))
-										.arg(res1 ? val : val2, 0, 16, QChar('0')).toStdString().c_str()
+										.arg(N).arg(par_rez[17]).arg(++k).arg(vals[k - 1], 0, 16, QChar('0')).toStdString().c_str()
 										);
 
 			tmp_val = (tmp_val << 1) + (BYTE(vals[k - 1]) != 0x0F);
