@@ -110,7 +110,7 @@ QVariantList MKIModuleDevice::getFrameData()
 	}
 	ResetEvent(ftr.KvitFrameDataEvent);*/
 	mutex.lock();
-	ftr.condition.wait(&mutex, 10000);
+	ftr.condition.wait(&mutex, (this->frame_mode == "ВТФ") ? 25000 : 10000);
 	mutex.unlock();
 	//WaitForSingleObject(ftr.KvitFrameDataEvent, INFINITE);
 	//ResetEvent(ftr.KvitFrameDataEvent);

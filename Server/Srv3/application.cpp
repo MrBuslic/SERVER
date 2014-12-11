@@ -267,7 +267,8 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
 {
 	//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
-	for(int i = 0; i < 2; ++i)
+	int i_end = (type == SCHBK) ? 3 : 2;//Для СЧБК надо 3 кадра максимум
+	for(int i = 0; i < i_end; ++i)
 	{
 		if(!checkFrameData(type))
 		{
@@ -328,8 +329,34 @@ void MApplication::frameDataSlot(QVariantList data)
 		need_next_frame = false;
 	}
 	else*/
+	if(last_receive_frame_data.contains(SCHBK))
+	{
+		if(data.contains(SCHBK))
+		{
+			QVariantList schbk_list = last_receive_frame_data.at(SCHBK).toList();
+			QVariantList data_list = data[SCHBK].toList();
+			if(schbk_list.count() == 2)
+			{
+				if(data_list.count() == 2)
+				{
+					int len = data_list.at(1).toInt();
+					DWORD schbk_old = schbk_list.at(0).toUInt();
+					schbk_old = (DWORD(schbk_old << len) | DWORD(data_list.at(0).toUInt()));
+					data_list.clear();
+					data_list.push_back(quint32(schbk_old));
+					data_list.push_back(len + schbk_list.at(1).toInt());
+					last_receive_frame_data.insert(SCHBK, QVariant(data[SCHBK])); 
+				}
+				//else ничего не делаем 
+			}
+			else
+				last_receive_frame_data = data;
+		}
+		//else ничего не делаем 
+	}
+	else
 		last_receive_frame_data = data;
-	
+
 	SetEvent(ReceiveFrameDataEvent);
 }
 

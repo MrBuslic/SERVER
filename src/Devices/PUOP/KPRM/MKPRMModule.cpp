@@ -481,7 +481,7 @@ QVariantList MKPRMModuleDevice::getFrameData()
 {
 	QVariantList res;
 	mutex.lock();
-	mkprm_receiver.condition.wait(&mutex, 10000);
+	mkprm_receiver.condition.wait(&mutex, (mode == "ВТФ") ? 25000 : 10000);
 	mutex.unlock();
 	FrameInf fi = mkprm_receiver.getLastFrameInfForSync();
 
@@ -584,10 +584,10 @@ void MKPRMReceiver::run()
 		
 		FrameInf fi;
 		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
-		if((frame_num == frame_for_sync_num) || (frame_num == (frame_for_sync_num +1)))
+		if((frame_num >= frame_for_sync_num) || (frame_num <= (frame_for_sync_num + 2)))
 		{
 			last_fi_sync = fi;
-			if(frame_num == (frame_for_sync_num + 1))
+			if(frame_num == (frame_for_sync_num + 2))
 				frame_for_sync_num = -1;
 
 			condition.wakeAll();

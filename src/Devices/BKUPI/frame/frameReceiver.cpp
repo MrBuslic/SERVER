@@ -503,13 +503,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
 
-	if((frame_num == need_frame_num) || (frame_num == (need_frame_num +1)))
+	if((frame_num >= need_frame_num) || (frame_num <= (need_frame_num + 2)))
 	{
 		//emit toProtocol(QString("___________________СБОР КВИТАНЦИЙ______need_frame_num_______ %1").arg(frame_num));
 		//prom_fi.set_value(fi);
 		last_fi_sync = fi;
-		if(frame_num == (need_frame_num +1))
+		if(frame_num == (need_frame_num + 2))
 			need_frame_num = -1;
+
 		condition.wakeAll();
 	}
 

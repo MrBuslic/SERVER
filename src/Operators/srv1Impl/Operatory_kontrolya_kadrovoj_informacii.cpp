@@ -498,6 +498,29 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 {
 	int res = SUCCESS;
+
+	struct{
+		void operator() (QVariantList& SCHBK, const BYTE& val, const BYTE& val2, FrameSource fs, const int& ind, int& i)
+		{
+			bool res1 = (val != 0x0F) && (val != 0xF0);
+			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
+
+			if(res1 || res2)
+			{
+				int symbol_num = ind + i - res1;
+				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2")
+					.arg((MKPRM == fs) ? (++i - res1): symbol_num)
+					.arg(res1 ? val : val2, 2, 16, QChar('0')).toStdString().c_str()
+					);
+			}
+
+			unsigned short tmp_val = SCHBK.last().toUInt();
+			tmp_val = (tmp_val << 1) + (val2 == 0xF0);
+			tmp_val = (tmp_val << 1) + (val == 0xF0);
+			SCHBK.last() = tmp_val;
+		}
+	} addValsToSCHBK;
+
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
@@ -549,23 +572,25 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		}
 		int len = 0;
 
-		for(int i((MKPRM == frame_source) ? par_rez[22] - 1 : 0), end((MKPRM == frame_source) ? par_rez[22] + par_rez[23] - 1 : vals.count()); i < end; ++i)
+		for(int i((MKPRM == frame_source) ? par_rez[22] - 1 : 0), 
+			end((MKPRM == frame_source) ? par_rez[22] + par_rez[23] - 1 : vals.count()); 
+			i < end; 
+			++i)
 		{
-			BYTE val = vals[i];
+			BYTE val = vals[i], val2 = vals[++i];
 
 			if((len == 16) || !len)
 				SCHBK.push_back(0);
 
-			if(!val)
-				throw std::logic_error(QString("Отсутствие символа %1").arg((MKPRM == frame_source) ? ++i : par_rez[22] + i).toStdString().c_str());
+			if(!val || !val2)
+				throw std::logic_error(QString("Отсутствие символа %1")
+				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val))
+				.toStdString().c_str()
+				);
 
-			if((val != 0x0F) && (val != 0xF0))
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2").arg((MKPRM == frame_source) ? ++i : par_rez[22] + i).arg(val, 2, 16, QChar('0')).toStdString().c_str());
+			addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], i);
 
-			unsigned short tmp_val = SCHBK.last().toUInt();
-			SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
-
-			++len;
+			len += 2;
 		}
 	}
 	else
@@ -650,30 +675,27 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			//////////////////////////////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////
 			for(int j = l, end = str_count; j < end; ++j)
 			{
-				BYTE val = vals[j];
+
+				BYTE val = vals[j], val2 = vals[++j];
 
 				if(len > 32)
 					break;
 
-				if(!val)
+				if(!val || !val2)
 				{
 					if(len != 32)
-						throw std::logic_error(QString("Неправильная длина СЧБК ожидается 32, получено %1").arg(len).toStdString());
+						throw std::logic_error(
+						QString("Неправильная длина СЧБК ожидается 32, получено %1")
+						.arg(len).toStdString()
+						);
 					else
 						len = 0;
 				}
 				else
 				{
-					if((val != 0x0F) && (val != 0xF0))
-						throw std::logic_error("Ошибка символа СЧБК.");
+					addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], j);
 
-					if((len == 16) || !len)
-						SCHBK.push_back(0);
-
-					unsigned short tmp_val = SCHBK.last().toUInt();
-					SCHBK.last() = (tmp_val << 1) + (val == 0xF0);
-
-					++len;
+					len += 2;
 				}
 				//////////////////////////////////////////////////////////////////////////
 			}
