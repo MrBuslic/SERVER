@@ -154,6 +154,7 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 	enum FRAME_MODS {VTF = 0, PI15, PI8};
+	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
 #endif //TEST_ENV
 #ifdef TEST_ENV
 public:

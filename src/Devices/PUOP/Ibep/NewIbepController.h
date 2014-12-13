@@ -9,7 +9,7 @@ class NewIBEPController : public IBEPController
 public:
 	NewIBEPController(QObject* parent = 0) : IBEPController(parent)
 	{
-		setHost(/*"127.0.0.1"*/"192.168.0.18", 10001);
+		setHost(/*"127.0.0.1"*/"192.168.0.19", 10001);
 	}
 	enum CrashFlags {ONE_DC = 0x1, MORE_DC=0x2, U_VX_MIN=0x8, U_VX_MAX=0x10, CONTACTOR1=0x20, CONTACTOR2 = 0x80, // первый байт
 					 EM_SHUTDOW=0x4000,//второй байт

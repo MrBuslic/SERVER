@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
 
+add_definitions(-DTHIRD_SERVER)
 add_definitions(-D__WIN32__)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)

@@ -397,6 +397,8 @@ public:
 			const RMinit::DEVS& devices = SRMinit::Instance().GetDeviceDesc(model_num);
 #ifdef SECOND_SERVER
 			QString crate_str = " крейт 2";
+#elif THIRD_SERVER
+			QString crate_str = " крейт 3";
 #else
 			QString crate_str = " крейт 1";
 #endif //SECOND_SERVER

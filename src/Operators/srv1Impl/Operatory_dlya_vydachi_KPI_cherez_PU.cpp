@@ -64,6 +64,9 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 //
 int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 {
+	cur_mode = static_cast<FRAME_MODS>(REZHIM);//0 - ВТФ
+	sync_frames.setMaxWaitFrameTime((REZHIM == VTF) ? 25000 : 10000);
+
 	if (isCVK)  return REZHIM_PRIEMA_MCA_impl_CVK(REZHIM);
 	else		return REZHIM_PRIEMA_MCA_PUOP(REZHIM);
 }
@@ -354,12 +357,10 @@ int MApplication::REZHIM_PRIEMA_MCA_impl_CVK(int REZHIM)
 //---------------------------------------------------------------------------------------
 // Функция "Режим приема МЦА"
 	int res = SUCCESS;
-	cur_mode = static_cast<FRAME_MODS>(REZHIM);//0 - ВТФ
-	sync_frames.setMaxWaitFrameTime((REZHIM == VTF) ? 25000 : 10000);
-	if(!MCA_LIB)
+	/*if(!MCA_LIB)//Наталья вроде это не использует, но код на всяк случай оставлю
 	{
 		toProtocol(errorMCALIBStr);
-		return res;
+		return LOGIC_ERROR;
 	}
 
 	typedef DWORD (__stdcall*SETREZHIM)(BYTE);
@@ -370,7 +371,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl_CVK(int REZHIM)
 		res =  set_rez(REZHIM);
 	else
 		toProtocol("Ошибка установки режима приема: нулевой указатель на функцию подключения из библиотеки");
-		
+		*/
 	return res;
 }
 //---------------------------------------------------------------------------------------

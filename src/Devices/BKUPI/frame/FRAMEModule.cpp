@@ -38,7 +38,7 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
 	t_width = (125*1e-6)/d_width;
-	// FIXME: Артём: чзх?
+	// FIXME: это Олега)
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -338,6 +338,7 @@ void FrameThread::run()
 	try
 	{
 	
+		SSignalClass::Instance().toLog("FrameThread started");
 		while(on)
 		{
 			for (int i = 0; i < 6; i++)
@@ -351,7 +352,10 @@ void FrameThread::run()
 					if (!on)
 						return;
 					if (tmp_bool)
+					{
+						SSignalClass::Instance().toLog("String end detected");
 						break;
+					}
 
 					Sleep(10);
 				}
@@ -359,11 +363,13 @@ void FrameThread::run()
 				{
 					modify_string(i, frame_group0);
 					set_channels(0, frame_group0); 
+					SSignalClass::Instance().toLog("OLS 1 ready");
 				}
 				else
 				{
 					modify_string(i, frame_group1);
 					set_channels(1, frame_group1); 
+					SSignalClass::Instance().toLog("OLS 2 ready");
 				}
 				// TODO: QMutexLocker
 				OLSModuleDevice::string_end_mutex.lock();
@@ -393,7 +399,6 @@ void FrameThread::first_trig()
 	trig_group.clear_channels();
 	trig_group.set_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, 1);
 	ols_map[1]->set_channels(trig_group, false);
-	//SSignalClass::Instance().toLog("111");
 }
 
 void FrameThread::turn_on()

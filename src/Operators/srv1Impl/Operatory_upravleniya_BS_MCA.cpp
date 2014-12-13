@@ -65,13 +65,9 @@ int MApplication::PODKL_K_IBEP_impl()
 		int res = LOGIC_ERROR;
 		if(ibep_cl.connectToIbep())
 		{
-			if(!MCA_LIB)
-				toProtocol(errorMCALIBStr);
-			else
-			{
-				ibep_thread.start();
-				res = SUCCESS;
-			}
+			ibep_timer.start(1000);
+			ibep_thread.start();
+			res = SUCCESS;
 		}
 		return res;
 	}
@@ -86,16 +82,11 @@ int MApplication::OTKL_IBEP_impl()
 		int res = LOGIC_ERROR;
 		if(ibep_cl.disconnectFromIbep())
 		{
-			if(!MCA_LIB)
-				toProtocol(errorMCALIBStr);
-			else
-			{
-				ibep_thread.stopSend();
-				ibep_thread.wait(3000);
-			}
-		
+			ibep_timer.stop();
+			ibep_thread.stopSend();
+			ibep_thread.wait(3000);
 			res = SUCCESS;
-			emit changeIbepStatus("Нет Соединения");
+			emit changeIbepStatus("<font color=\"red\">Нет Соединения</font>");
 		}
 		return res;
 	}

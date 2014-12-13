@@ -108,7 +108,8 @@ MApplication::MApplication(QObject *parent)
 	NPK_power(0), 
 	vch_mpsh(true), 
 	schwarz_found(false), 
-	new_bu(false)
+	new_bu(false),
+	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -234,24 +235,24 @@ bool MApplication::connect_mbk07()
 	param_str = m_config.GetString("IP_mbk07", "mkpa:mkpa@192.168.1.13/");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
-	int ask_code = 0;
+	int ask_code = CON_CANCEL;
 	changeStatusFunc("РМ МБК07/Соединение","разорвано");
 	while(mbk07_obj->isNull())
 	{
-		ask_code = 2;
+		ask_code = CON_NEXT;
 		emit emitAskReconnect("РМ МБК07", ask_code);
 		
-		if(ask_code == QDialog::Rejected)//кнопка "отмена"
+		if(ask_code == CON_CANCEL)//кнопка "отмена"
 			return false;
 
-		if(ask_code == 2)//кнопка "продолжить"
+		if(ask_code == CON_NEXT)//кнопка "продолжить"
 		{
 			toLog("Ошибка при соединении с службой РМ МБК07");
 			break;
 		}
 		mbk07_obj->setControl(con_str);
 	}
-	if(ask_code != 2)
+	if(ask_code == CON_SUCCESS)
 	{
 		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString, int)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
@@ -276,24 +277,24 @@ bool MApplication::connect_to_monitor()
 		QString param_str;
 		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-		int ask_code = 0; // FIXME: Артём: переделать на enum
+		int ask_code = CON_CANCEL;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 		while(!signalObj->Init(con_str))
 		{
-			ask_code = 2;
+			ask_code = CON_NEXT;
 			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
 		
-			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+			if(ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
 
-			if(ask_code == 2)//кнопка "продолжить"
+			if(ask_code == CON_NEXT)//кнопка "продолжить"
 			{
 				toLog("Ошибка при соединении с монитором МКО");
 				break;
 			}
 		}
-		if(ask_code != 2)
+		if(ask_code == CON_SUCCESS)
 		{
 			changeStatusFunc("МКО/МКО-0","МОН");
 			changeStatusFunc("МКО/МКО-1","МОН");
@@ -680,11 +681,11 @@ void MApplication::connectToIbep()
 	connect(&ibep_thread, SIGNAL(overPowerError()),			 this, SLOT(SetOverPowerError()));
 	connect(&ibep_thread, SIGNAL(toProtocol(QString)),		 this, SIGNAL(toProtocols(QString)));
 
-	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SLOT(toProtocols(QString)));
+	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SIGNAL(toProtocols(QString)));
 	connect(&ibep_cl,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
 
-	emit changeIbepStatus("Нет Соединения");//до подключения к ИБЭП
+	emit changeIbepStatus("<font color=\"red\">Нет Соединения</font>");//до подключения к ИБЭП
 }
 
 QString MApplication::strByParams(double U, double I, double P, int Rmin, int Rmax)

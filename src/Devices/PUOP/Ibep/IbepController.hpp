@@ -126,7 +126,7 @@ public:
 	}
 	static QString getrStrByRes(bool res)
 	{
-		return QString("%1").arg(res ? "<font color='green'>успешно</font>" : "<font color='red'>с ошибками</font>");
+		return QString("%1").arg(res ? "успешно" : "с ошибками");
 	}
 	bool execCommand(const QByteArray& com_for_exec, Command::TYPE type, QByteArray& answer = QByteArray(), const int answer_count = 0)
 	{
