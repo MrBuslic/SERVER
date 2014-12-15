@@ -22,6 +22,9 @@ BU_MkoData_Listener::BlocksDescrMap BU_MkoData_Listener::s_msgMap = boost::assig
 	(BuildAddr(0, 10, 6),  BU_MkoData_Listener::BlockDescr(M15, true, 15, 22, 0))
 	(BuildAddr(0, 10, 7),  BU_MkoData_Listener::BlockDescr(M16, true, 2,  29, 0))
 	
+	// Чтение из АСН
+	(BuildAddr(1, 3, 9),   BU_MkoData_Listener::BlockDescr(ASN_NAVIG, true, 1,  30, 0))
+
 	// Запись в УКП
 	(BuildAddr(0, 27, 8),  BU_MkoData_Listener::BlockDescr(UKP_NAVIG,   false, 1, 17, 0))
 	(BuildAddr(0, 27, 9),  BU_MkoData_Listener::BlockDescr(UKP_ORIENT,  false, 1, 32, 0))
