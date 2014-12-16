@@ -1,39 +1,14 @@
 #include "BU_MkoData.h"
 #include <boost/assign.hpp>
 
+#include "../generated/BUArray_lineparms.hpp"
+
 using namespace BU_Data;
 
 static int BuildAddr(const unsigned char line, const unsigned char addr, const unsigned char saddr)
 {
 	return (line << 16) | (addr << 8) | (saddr);
 }
-
-BU_MkoData_Listener::BlocksDescrMap BU_MkoData_Listener::s_msgMap = boost::assign::map_list_of
-	// Чтение из УКП
-	(BuildAddr(0, 27, 2),  BU_MkoData_Listener::BlockDescr(M5, true, 1,  31, 0))
-	(BuildAddr(0, 27, 5),  BU_MkoData_Listener::BlockDescr(M6, true, 20, 32, 0))
-	(BuildAddr(0, 27, 6),  BU_MkoData_Listener::BlockDescr(M7, true, 1,  14, 0))
-	(BuildAddr(0, 27, 3),  BU_MkoData_Listener::BlockDescr(M8, true, 7,  32, 28))
-	
-	(BuildAddr(0, 27, 7),  BU_MkoData_Listener::BlockDescr(UKP_MIRPK, true, 1,  27, 0))
-
-	// Чтение из БАО-В
-	(BuildAddr(0, 10, 5),  BU_MkoData_Listener::BlockDescr(M14, true, 3,  28, 0))
-	(BuildAddr(0, 10, 6),  BU_MkoData_Listener::BlockDescr(M15, true, 15, 22, 0))
-	(BuildAddr(0, 10, 7),  BU_MkoData_Listener::BlockDescr(M16, true, 2,  29, 0))
-	
-	// Чтение из АСН
-	(BuildAddr(1, 3, 9),   BU_MkoData_Listener::BlockDescr(ASN_NAVIG, true, 1,  30, 0))
-
-	// Запись в УКП
-	(BuildAddr(0, 27, 8),  BU_MkoData_Listener::BlockDescr(UKP_NAVIG,   false, 1, 17, 0))
-	(BuildAddr(0, 27, 9),  BU_MkoData_Listener::BlockDescr(UKP_ORIENT,  false, 1, 32, 0))
-	(BuildAddr(0, 27, 11), BU_MkoData_Listener::BlockDescr(UKP_VREMYA,  false, 1, 5, 0))
-	(BuildAddr(0, 27, 12), BU_MkoData_Listener::BlockDescr(UKP_UPR_INF, false, 1, 3, 0))
-	(BuildAddr(0, 27, 13), BU_MkoData_Listener::BlockDescr(UKP_MCI,     false, 1, 32, 0))
-	// Массив приходит в 2 сообщениях по 2 п/а, по одному в каждый
-	(BuildAddr(0, 27, 14), BU_MkoData_Listener::BlockDescr(UKP_KORR,    false, 2, 32, 0))
-	(BuildAddr(0, 27, 15), BU_MkoData_Listener::BlockDescr(UKP_KORR,    false, 2, 15, 0));
 
 void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 {

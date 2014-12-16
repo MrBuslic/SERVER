@@ -20,48 +20,7 @@ namespace BU_Data
 
 #pragma region IdMap
 	typedef boost::bimap<QString, DataArrayId> ARRAY_NAME_MAPPING;
-
-	static const ARRAY_NAME_MAPPING IdMap = boost::assign::list_of<ARRAY_NAME_MAPPING::relation> //<QString, DataArrayId>
-		(QString("M1"),  M1)
-		(QString("M2"),  M2)
-		(QString("M3"),  M3)
-		(QString("M4"),  M4)
-		(QString("M5"),  M5)
-		(QString("M6"),  M6)
-		(QString("M7"),  M7)
-		(QString("M8"),  M8)
-		(QString("M9"),  M9)
-		(QString("M10"), M10)
-		(QString("M11"), M11)
-		(QString("M12"), M12)
-		(QString("M13"), M13)
-		(QString("M14"), M14)
-		(QString("M15"), M15)
-		(QString("M16"), M16)
-		(QString("M17"), M17)
-		(QString("M18"), M18)
-		(QString("M19"), M19)
-		(QString("M20"), M20)
-		(QString("M21"), M21)
-		(QString("M22"), M22)
-		(QString("M23"), M23)
-		(QString("M24"), M24)
-		(QString("M25"), M25)
-		(QString("M26"), M26)
-		(QString("M27"), M27)
-		(QString("M28"), M28)
-
-		(QString("UKP_VREMYA"), UKP_VREMYA)
-		(QString("UKP_NAVIG"),  UKP_NAVIG)
-		(QString("UKP_ORIENT"), UKP_ORIENT)
-		(QString("UKP_KORR"),   UKP_KORR)
-		(QString("UKP_MCI"),    UKP_MCI)
-		(QString("UKP_UPR_INF"),UKP_UPR_INF)
-		(QString("UKP_MIRPK"),  UKP_MIRPK)
-
-		(QString("ASN_NAVIG"),  ASN_NAVIG)
-		;
-
+#include "generated/BUArray_names.hpp"
 
 	QString NameResolver::GetName(const DataArrayId& id)
 	{
@@ -71,7 +30,6 @@ namespace BU_Data
 
 		return it->second;
 	}
-
 
 	BU_Data::DataArrayId NameResolver::GetId(const QString& src)
 	{

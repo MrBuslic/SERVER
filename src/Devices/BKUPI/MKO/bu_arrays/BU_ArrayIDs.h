@@ -6,6 +6,10 @@
 #include <QVariantList>
 #include <exception>
 
+// Идентификаторы собираемых массивов.
+// При передаче между процессами кастуются через int
+#include "generated\BUArray_types.hpp"
+
 namespace BU_Data
 {
 	class BuDataException : public std::runtime_error
@@ -13,35 +17,6 @@ namespace BU_Data
 	public:
 		explicit BuDataException(const char* descr) 
 			: std::runtime_error(descr) {};
-	};
-
-	// Идентификаторы собираемых массивов.
-	// При передаче между процессами кастуются через int
-	// NB: при добавлении сюда идентификатора его обязательно надо добавить
-	// в ARRAY_NAME_MAPPING (.срр файл)
-	enum DataArrayId
-	{
-		DATA_DUMMY,
-
-		M1 = 1,
-		M2, M3, M4, M5, M6, M7, M8, M9, M10, 
-		M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, 
-		M21, M22, M23, M24, M25, M26, M27, M28,
-		MMAX,
-
-		/*УКП*/
-		UKP_VREMYA,
-		UKP_NAVIG,
-		UKP_ORIENT,
-		UKP_KORR,
-		UKP_MCI,
-		UKP_UPR_INF,
-
-		UKP_MIRPK,
-
-		ASN_NAVIG,
-
-		DATA_MAX
 	};
 
 	// Содержит описание внутренних форматов массивов, 

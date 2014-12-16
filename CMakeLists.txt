@@ -66,7 +66,14 @@ add_custom_target(	generated_files
 
 										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${Srv1_DIR}\\okdata.xml
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${COMMonitor_DIR}\\okdata.xml
+
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${COMMonitor_DIR}\\generated\\okdata.xml
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\bu_arrays.xml ${COMMonitor_DIR}\\generated\\bu_arrays.xml
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\BUArray_lineparms.hpp ${COMMonitor_DIR}\\generated\\BUArray_lineparms.hpp
+
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\BUArray_types.hpp ${PROJECT_SOURCE_DIR}\\src\\Devices\\BKUPI\\MKO\\bu_arrays\\generated\\BUArray_types.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\BUArray_names.hpp ${PROJECT_SOURCE_DIR}\\src\\Devices\\BKUPI\\MKO\\bu_arrays\\generated\\BUArray_names.hpp
+
 										COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_BINARY_DIR}\\result\\cpp\\Interfaces  ${Operators_DIR}\\Interfaces
 
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
