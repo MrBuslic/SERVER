@@ -1,14 +1,14 @@
 #include "BU_MkoData.h"
 #include <boost/assign.hpp>
 
-#include "../generated/BUArray_lineparms.hpp"
-
 using namespace BU_Data;
 
 static int BuildAddr(const unsigned char line, const unsigned char addr, const unsigned char saddr)
 {
 	return (line << 16) | (addr << 8) | (saddr);
 }
+
+#include "../generated/BUArray_lineparms.hpp"
 
 void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 {
