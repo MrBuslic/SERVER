@@ -13,7 +13,7 @@
 #include <boost/foreach.hpp>
 #include <boost/bimap.hpp>
 
-using boost::property_tree::ptree;
+using boost::property_tree::wptree;
 
 namespace BU_Data
 {
@@ -52,89 +52,89 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 
 	auto rl = ResourceLoader();
 
-	const char* pDataRes = static_cast<const char*>\
+	const wchar_t* pDataRes = static_cast<const wchar_t*>\
 		(rl.GetResourcePtr(L"IDR_BU_ARRAYS", L"BU_ARRAYS"));
 	if (!pDataRes)
 		throw std::runtime_error("BU_ARRAYS are missing!");
 
-	int size = rl.GetResourceSize(L"IDR_BU_ARRAYS", L"BU_ARRAYS") / sizeof(char);
+	int size = rl.GetResourceSize(L"IDR_BU_ARRAYS", L"BU_ARRAYS") / sizeof(wchar_t);
 
-	std::stringstream dataStream;
+	std::wstringstream dataStream;
 	dataStream.write(pDataRes, size);
 
-	ptree T;
+	wptree T;
 	try
 	{
 		read_xml(dataStream, T);
 
-		auto root = T.get_child("document"); // 1st node
+		auto root = T.get_child(L"document"); // 1st node
 
-		BOOST_FOREACH(const ptree::value_type& arrayNode, root)
+		BOOST_FOREACH(const wptree::value_type& arrayNode, root)
 		{
-			if (arrayNode.first.compare("array"))
+			if (arrayNode.first.compare(L"array"))
 				continue;
 
 			auto& arrayDescr = arrayNode.second;
-			std::string arrayName = arrayDescr.get_child("<xmlattr>.name").data();
+			std::wstring arrayName = arrayDescr.get_child(L"<xmlattr>.name").data();
 
-			if (auto opt = arrayDescr.get_child_optional("<xmlattr>.elements"))
+			if (auto opt = arrayDescr.get_child_optional(L"<xmlattr>.elements"))
 			{
 				int n_elements = opt.get().get_value<int>();
-				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= \
+				tmp[NameResolver::GetId(QString::fromStdWString(arrayName))]	= \
 					MakeDummyArrayStructure(n_elements);
 			}
 			else
 			{
 				ArrayStructure tmpStruct;
 
-				BOOST_FOREACH(const ptree::value_type& elementNode, arrayDescr)
+				BOOST_FOREACH(const wptree::value_type& elementNode, arrayDescr)
 				{
-					if (elementNode.first.compare("element"))
+					if (elementNode.first.compare(L"element"))
 						continue;
 
 					QString name, descr, unit;
 
 					auto& elemDescr = elementNode.second;
-					int elemId = elemDescr.get_child("<xmlattr>.id").get_value<int>();
-					int elemWord = elemDescr.get_child("<xmlattr>.startWord").get_value<int>();
+					int elemId = elemDescr.get_child(L"<xmlattr>.id").get_value<int>();
+					int elemWord = elemDescr.get_child(L"<xmlattr>.startWord").get_value<int>();
 
-					if (auto opt = elemDescr.get_child_optional("<xmlattr>.name"))
+					if (auto opt = elemDescr.get_child_optional(L"<xmlattr>.name"))
 					{
-						name = QString::fromUtf8(opt.get().data().c_str());
+						name = QString::fromStdWString(opt.get().data().c_str());
 					}
-					if (auto opt = elemDescr.get_child_optional("<xmlattr>.descr"))
+					if (auto opt = elemDescr.get_child_optional(L"<xmlattr>.descr"))
 					{
-						descr = QString::fromUtf8(opt.get().data().c_str());
+						descr = QString::fromStdWString(opt.get().data().c_str());
 					}
-					if (auto opt = elemDescr.get_child_optional("<xmlattr>.unit"))
+					if (auto opt = elemDescr.get_child_optional(L"<xmlattr>.unit"))
 					{
-						unit = QString::fromUtf8(opt.get().data().c_str());
+						unit = QString::fromStdWString(opt.get().data().c_str());
 					}
 
-					std::string elemTypeStr = elemDescr.get_child("<xmlattr>.type").data();
+					std::wstring elemTypeStr = elemDescr.get_child(L"<xmlattr>.type").data();
 					QVariant elemParm;
 
 					ArrayElementType elemType;
-					if (!elemTypeStr.compare("Float"))
+					if (!elemTypeStr.compare(L"Float"))
 					{
 						elemType = et_Float;
-						elemParm = elemDescr.get_child("<xmlattr>.deviation").get_value<float>();
+						elemParm = elemDescr.get_child(L"<xmlattr>.deviation").get_value<float>();
 					}	
-					else if (!elemTypeStr.compare("Double"))
+					else if (!elemTypeStr.compare(L"Double"))
 					{
 						elemType = et_Double;
-						elemParm = elemDescr.get_child("<xmlattr>.deviation").get_value<double>();
+						elemParm = elemDescr.get_child(L"<xmlattr>.deviation").get_value<double>();
 					}
-					else if (!elemTypeStr.compare("UTCTime"))
+					else if (!elemTypeStr.compare(L"UTCTime"))
 						elemType = et_UTCTime;
-					else if (!elemTypeStr.compare("ShortValue"))
+					else if (!elemTypeStr.compare(L"ShortValue"))
 						elemType = et_ShortValue;
-					else if (!elemTypeStr.compare("BitValue"))
+					else if (!elemTypeStr.compare(L"BitValue"))
 					{
 						elemType = et_BitValue;
 
-						unsigned int startBit = elemDescr.get_child("<xmlattr>.startBit").get_value<unsigned int>();
-						unsigned int endBit = elemDescr.get_child("<xmlattr>.endBit").get_value<unsigned int>();
+						unsigned int startBit = elemDescr.get_child(L"<xmlattr>.startBit").get_value<unsigned int>();
+						unsigned int endBit = elemDescr.get_child(L"<xmlattr>.endBit").get_value<unsigned int>();
 						if ((startBit > 16) || (endBit > 16))
 							throw std::invalid_argument("Bit number > 16!");
 
@@ -147,13 +147,13 @@ ArrayDescriptionsHolder::ArrayDescriptions ArrayDescriptionsHolder::MakeArrays()
 						name, unit, descr);
 				}
 
-				tmp[NameResolver::GetId(QString::fromStdString(arrayName))]	= tmpStruct;
+				tmp[NameResolver::GetId(QString::fromStdWString(arrayName))]	= tmpStruct;
 			}
 		}
 	}
 	catch (const std::exception& )
 	{
-		throw; //rethow
+		//throw; //rethow
 	}
 
 	return tmp;
