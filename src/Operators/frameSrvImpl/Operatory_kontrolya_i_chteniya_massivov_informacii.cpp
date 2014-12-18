@@ -362,7 +362,7 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 		.arg(BU_Data::ArrayDescriptionsHolder::DumpArray(arrId, data)));
 
 	QString strvals;
-	bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, strvals);
+	bool ok = BU_Data::ArrayDescriptionsHolder::VerifyValues(arrId, data, refValues, strvals);
 	if (!ok)
 	{
 		toProtocol(strvals);
@@ -391,6 +391,12 @@ int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList N
 	}
 
 	return KONTROL_MASSIVA(NOM_ZNACH_inc, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_MASSIVA_MKO_ZNACH_impl(QString BV, QString IMYA, QVariantList NOM1_ZNACH1)
+{
+	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(IMYA);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, arrId) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
@@ -480,6 +486,11 @@ int MApplication::KONTROL_UKP_VREMYA_impl(QString BV, QVariantList NOM1_ZNACH1)
 int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_KORR) ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_ASN_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::ASN_NAVIG) ? SUCCESS : LOGIC_ERROR;
 }
 
 //////////////////////////////////////////////////////////////////////////

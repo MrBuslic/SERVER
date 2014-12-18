@@ -426,7 +426,7 @@ namespace BUCycle
 			}
 
 			QString msgs;
-			bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, msgs);
+			bool ok = BU_Data::ArrayDescriptionsHolder::VerifyValues(arrId, data, refValues, msgs);
 			if (!ok)
 			{
 				emit Completed(msgs);
