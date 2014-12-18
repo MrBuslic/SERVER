@@ -322,7 +322,7 @@ void OLSModuleDevice::set_channel(int _chan, int _value)
 {
 	Chan_group chan_group(_chan, _chan, 1, true);
 	chan_group.set_channels(QList<int>() << _value);
-
+	SSignalClass::Instance().toProtocol(QString("Устанавливается канал %1 в состояние %2").arg(_chan).arg(_value));
 	set_channels(chan_group);
 }
 

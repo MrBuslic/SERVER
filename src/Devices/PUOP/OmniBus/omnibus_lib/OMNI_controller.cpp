@@ -238,3 +238,8 @@ void OMNI_Controller::set_error_type(std::string _name, int value, int count, in
 		throw std::runtime_error(_name + ": неизвестное имя ошибки");
 	BTI1553_ErrorDefine(error_names[_name], value, count, wordpos, bitpos, cur_channel, cur_core);
 }
+
+void OMNI_Controller::set_timeout(int _value)
+{
+	BTI1553_BCSetTimeout(_value, cur_channel, cur_core);
+}
