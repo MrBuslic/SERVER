@@ -133,11 +133,10 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 	}
 	auto data_itr = std::find_if(schbk_arr.begin(), schbk_arr.end(), 
 									[&find_zero_vect](const BYTE& val)
-										{return !find_zero_vect.contains(val);}
+										{return !find_zero_vect.contains(quint8(val));}
 								);
 	if(data_itr == schbk_arr.end())
 		return "\nНе найдено начало СЧБК.";
-
 	int len = -1;
 	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
 	{

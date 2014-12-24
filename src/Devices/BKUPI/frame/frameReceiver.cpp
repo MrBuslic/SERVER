@@ -403,7 +403,6 @@ bool FrameTcpReceiver::startListen()
 /////////////////////////////////////////////////////////////////////////////////////////////
 bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket)
 {
-	SSignalClass::Instance().toLog("Принята информация от МКИ");
 	QByteArray msg_header;
 	std::copy(receive_inf.begin(), receive_inf.begin() + msgHeaderLen, std::back_inserter(msg_header));
 	//saveHeaderToLogFile(QString("%1/receive_header%2.txt").arg(headers_path).arg(++frame_num), msg_header);
@@ -667,7 +666,6 @@ void FrameTcpReceiver::stopListen()
 
 void FrameTcpReceiver::receiveSlot()
 {
-	SSignalClass::Instance().toLog("Новое соединение от МКИ");
 	receiveSocket.reset();
 	receiveSocket->disconnectFromHost();
 	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
