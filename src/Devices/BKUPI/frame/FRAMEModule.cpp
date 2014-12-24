@@ -31,14 +31,12 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
 	dev_map[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
-	dev_map[i]->frame_init((**this)->t_width);
+	dev_map[i]->frame_init();
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
-	t_width = (125*1e-6)/d_width;
-	// FIXME: это Олега)
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -46,7 +44,7 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 
 void FRAMEModuleDevice::init()
 {
-	ols()->frame_init(t_width);
+	ols()->frame_init();
 }
 
 void FRAMEModuleDevice::deinit()

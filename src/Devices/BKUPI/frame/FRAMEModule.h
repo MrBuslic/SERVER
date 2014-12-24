@@ -138,9 +138,6 @@ public:
 
 
 private:
-
-
-	double t_width;
 	///Связь с модулем
 	friend class FRAMEModule;
 	///Размер строки для самотестирования

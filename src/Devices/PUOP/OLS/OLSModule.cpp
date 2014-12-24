@@ -570,10 +570,9 @@ void OLSModuleDevice::oscilator_init(float _freq)
 	throw_error(stat);
 }
 
-void OLSModuleDevice::frame_init(float _freq)
+void OLSModuleDevice::frame_init()
 {
 	int stat;
-	freq = _freq;
 	mode = FRAME;
 	
 	stat = unols_config_inpExt(handler, 3, 1);
