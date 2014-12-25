@@ -611,6 +611,8 @@ void MApplication::getFrameData()
 			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
 		else
 			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
+		
+		return;
 	}
 
 	catch(std::logic_error& err)

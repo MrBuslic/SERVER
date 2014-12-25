@@ -305,7 +305,7 @@ void MApplication::frameDataSlot(QVariantList data)
 		else*/
 	/*		hh += QString("\narg %1  = %2").arg(++i).arg(val.toInt(), 4, 16, QChar('0'));
 	}*/
-	toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПРИШЛИ ДАННЫЕ__________________");
+	//toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПРИШЛИ ДАННЫЕ__________________");
 	//emit toProtocol(QString("___________________ПРИШЛИ ДАННЫЕ %1__________________").arg(hh));
 	/*if(need_next_frame)
 	{
@@ -333,12 +333,12 @@ void MApplication::frameDataSlot(QVariantList data)
 	{
 		if(last_receive_frame_data.count() > 3)
 		{
-			int len = data.at(4).toInt();
-			DWORD schbk_old = last_receive_frame_data.at(3).toUInt();
-			schbk_old = (DWORD(schbk_old << len) | DWORD(data.at(3).toUInt()));
+			int len = data.at(SCHBK + 1).toInt();
+			DWORD schbk_old = last_receive_frame_data.at(SCHBK).toUInt();
+			schbk_old = (DWORD(schbk_old << len) | DWORD(data.at(SCHBK).toUInt()));
 			last_receive_frame_data.insert(SCHBK, quint32(schbk_old));
 			last_receive_frame_data.insert(SCHBK + 1, len + 
-											last_receive_frame_data.at(4).toInt()
+											last_receive_frame_data.at(SCHBK + 1).toInt()
 										);
 		}
 		else
