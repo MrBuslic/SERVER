@@ -340,6 +340,8 @@ void MApplication::frameDataSlot(QVariantList data)
 			last_receive_frame_data.insert(SCHBK + 1, len + 
 											last_receive_frame_data.at(SCHBK + 1).toInt()
 										);
+			last_receive_frame_data.insert(KVIT_KPI, data.at(KVIT_KPI));
+			last_receive_frame_data.insert(KVIT_SCHZK, data.at(KVIT_SCHZK));
 		}
 		else
 			last_receive_frame_data = data;
