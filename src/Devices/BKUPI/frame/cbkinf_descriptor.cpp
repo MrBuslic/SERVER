@@ -135,8 +135,10 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 									[&find_zero_vect](const BYTE& val)
 										{return !find_zero_vect.contains(quint8(val));}
 								);
+
 	if(data_itr == schbk_arr.end())
 		return "\nНе найдено начало СЧБК.";
+
 	int len = -1;
 	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
 	{
@@ -150,7 +152,8 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 		if(res1 || res2)
 		{
 			schbk = 0;
-			return QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(res1 ? val : val2);
+			return QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0")
+						.arg(res1 ? val : val2);
 		}
 
 		schbk = (schbk << 1) + one_vals_vect.contains(val2);
@@ -160,7 +163,8 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 			break;
 	}
 	schbk_len = len;
-	return "";
+
+	return QString("\nНайдено СЧБК: 0x%1").arg(schbk, 8, 16, QChar('0'));
 }
 
 
