@@ -31,6 +31,8 @@ QVariantList MApplication::getAbImitatorsList()
 	for(AB_FULL_MAP::iterator full_itr = ab_imitators.begin(); full_itr != ab_imitators.end(); ++full_itr)
 		for (AB_MAP::iterator itr = full_itr->begin(); itr != full_itr->end(); ++itr)
 		{
+			if (!itr.value()->is_on())
+				continue;
 			QVariantList tmp_list;
 			tmp_list << itr.key();
 			int tmp_state;
