@@ -519,6 +519,8 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 										imit_inf, 
 										err_str
 									  );
+	QByteArray bkoi_inf_ba = bkoi_inf_desc.fetchFullInf(receive_inf, par_rez);
+	ret_str += "\n" + bkoi_inf_desc.checkKSCRC(bkoi_inf_ba, par_rez);
 	if(!err_str.isEmpty())
 		emit toProtocol(err_str);
 

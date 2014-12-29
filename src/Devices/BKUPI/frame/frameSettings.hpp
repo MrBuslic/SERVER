@@ -4,6 +4,7 @@
 #include <QStringList>
 #include <QMap>
 #include <qcoreapplication.h>
+#include <qfile.h>
 
 class FrameParams
 {
