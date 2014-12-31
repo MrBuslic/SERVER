@@ -88,4 +88,5 @@ bool FrameConverter::setMode(QString _mode)
 
 		kadr_struct = KadrStruct(res_data_str);
 	}
+	return true;
 }
