@@ -499,7 +499,12 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
+	QString bkoi_str;
+	if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+		res_str += "\n" + bkoi_str;
+
 	res_str += pfi.fetchCBKInf(receive_inf);
+
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
 

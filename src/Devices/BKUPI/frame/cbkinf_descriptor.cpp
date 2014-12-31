@@ -1,5 +1,6 @@
 #include "cbkinf_descriptor.h"
 
+
 QString FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez)
 {
 	int cur_CHBN = 0;
@@ -150,6 +151,7 @@ QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
 {
 	if(modes.contains(mode))
 	{
+		bkoi_desc.setMode(mode);
 		par_rez = params;
 		return setMode(mode);
 	}
@@ -477,19 +479,16 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf)
 	return ret_str;
 }
 
-const QMap<WORD, WORD>& ProcessFrameInf::getMArrayForBV(int tbv, int m_num) const
+void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const
 {
-
-	QMap<WORD, WORD> ret_map;
-
 	auto cbk_inf = sort_cbk_array_data;
-	
+	ret_map.clear();
 	while(cbk_inf.contains(tbv))
 	{
 		M_ARR_DATA* bv_inf = cbk_inf[tbv];
 
 		if(!bv_inf->contains(m_num))
-			return ret_map;
+			break;
 
 		QMap<WORD, WORD>* m_map = bv_inf->value(m_num);
 
@@ -500,7 +499,7 @@ const QMap<WORD, WORD>& ProcessFrameInf::getMArrayForBV(int tbv, int m_num) cons
 			for(auto itr(m_map->begin()), end(m_map->end()); itr != end; ++itr)
 			{
 				if(ret_map.contains(itr.key()))
-					return ret_map;
+					return;
 				
 				for(int i = 0; i < 32; ++i, ++itr)
 					ret_map.insert(itr.key(), itr.value());
@@ -509,6 +508,9 @@ const QMap<WORD, WORD>& ProcessFrameInf::getMArrayForBV(int tbv, int m_num) cons
 		
 		tbv +=4;
 	}
-	
-	return ret_map;
+}
+
+BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
+{
+	return bkoi_desc;
 }
