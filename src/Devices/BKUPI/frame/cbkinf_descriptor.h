@@ -2,6 +2,7 @@
 #define CBKINF_DESCRIPTOR_H
 
 #include "frame_inf_xmlparser.hpp"
+#include "BKOI/bkoi_inf_descriptor.h"
 #include <QObject>
 class FrameInf
 {
@@ -113,8 +114,10 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
-	const QMap<WORD, WORD>& getMArrayForBV(int tbv, int m_num) const;
+	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const;
+	BKOIInfDescriptor& getBKOIDesc();
 private:
+	BKOIInfDescriptor bkoi_desc;
 	bool not_full;
 	int prev_bv;
 	QString setMode(const QString& mode);

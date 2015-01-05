@@ -850,6 +850,7 @@ public slots:
 	int STOP_PRIEM_MKPRM();
 	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
+	int KONTROL_SI_BAO(QString IMYA_DIR_OM, QString IMYA_DIR_ZM);
 
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

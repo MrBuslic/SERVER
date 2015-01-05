@@ -7,6 +7,7 @@
 
 QString PSModule::ag_addr = "";
 QString PSModule::ps_addr = "";
+int PSModule::ps_num = 0;
 int PSModule::ag_port = 0;
 int PSModule::ps_port = 0;
 
@@ -124,6 +125,7 @@ void PSModule::RenewDevices()
 		SettingsManager config("Cometa", "СПО МКПА МЦА");
 
 		ps_addr = config.GetString("ps_addr", "192.168.1.205");
+		ps_num = config.GetInt("ps_num", 31);
 		ps_port = config.GetInt("ps_port", 5025);
 		ag_addr = config.GetString("ag_addr", "192.168.1.105");
 		ag_port = config.GetInt("ag_port", 5025);
@@ -173,7 +175,7 @@ bool PSModule::selfTest(const QString& device)
 
 SorensenDevice::SorensenDevice(char* _addr) : PSModuleDevice(_addr, PSModule::ps_addr, PSModule::ps_port)
 {
-	int a = getSocket()->write("*ADR 31\r\n");
+	int a = getSocket()->write(QString("*ADR %1\r\n").arg(PSModule::ps_num).toLatin1());
 	getSocket()->waitForBytesWritten(3000);
 }
 

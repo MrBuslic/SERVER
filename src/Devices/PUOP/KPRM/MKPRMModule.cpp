@@ -10,10 +10,9 @@
 #include <qiodevice.h>
 #include <qsettings.h>
 #include <qdir.h>
-#pragma warning (pop)
 #include <fstream>
 #include <iterator>
-#include <frameReceiver.h>
+#pragma warning (pop)
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
 
@@ -581,6 +580,10 @@ void MKPRMReceiver::run()
 		}
 		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 		res_str += pfi.fetchCBKInf(receive_inf);
+
+		QString bkoi_str;
+		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+			res_str += "\n" + bkoi_str;
 		
 		FrameInf fi;
 		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
@@ -742,6 +745,10 @@ void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 	pfi.clearData();
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	res_str += pfi.fetchCBKInf(ba);
+	
+	QString bkoi_str;
+	if(!pfi.getBKOIDesc().checkTextInf(ba, bkoi_str))
+		res_str += "\n" + bkoi_str;
 
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(ba, fi, imit_inf);
