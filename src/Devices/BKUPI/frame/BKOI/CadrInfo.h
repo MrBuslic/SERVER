@@ -286,7 +286,7 @@ class KadrStruct
 {
 public:
 	//Конструктор класса из файла xml
-	KadrStruct(const QString& file_name);
+	KadrStruct(const QString& file_data);
 	~KadrStruct()
 	{
 		clear();

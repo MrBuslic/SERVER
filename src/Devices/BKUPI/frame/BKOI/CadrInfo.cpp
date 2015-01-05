@@ -110,6 +110,7 @@
 #define KOEF_H_TO_V_PIXEL "KoefVtoH" //Отношение вертикали к горизонтали пикселя
 
 #include "CadrInfo.h"
+#include <HWModule.h>
 #include <qbytearray.h>
 
 //Процедура чтения информации о структуре сообщения (возвращает истину при отсутствии ошибок)
@@ -121,7 +122,7 @@ bool Message::ReadMessageInfo(QXmlStreamReader& xml_reader)
 	element_array.resize(10);
 	int element_count = 0;
 	//Читаем в цикле содержимое
-	while (!((xml_reader.name() == MESSAGE_TEG) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == MESSAGE_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -143,7 +144,8 @@ bool Message::ReadMessageInfo(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					BitLength = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BIT_LENGTH_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + BIT_LENGTH_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -190,7 +192,7 @@ bool BM::ReadBMInfo(QXmlStreamReader& xml_reader)
 	int element_count = 0;
 	int bm_count = 0;
 	//Читаем в цикле содержимое
-	while (!((xml_reader.name() == BM_TEG) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == BM_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -203,7 +205,8 @@ bool BM::ReadBMInfo(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					BeginByte = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BEGIN_BYTE_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + BEGIN_BYTE_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -217,7 +220,8 @@ bool BM::ReadBMInfo(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					BeginBit = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BEGIN_BIT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + BEGIN_BIT_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -231,7 +235,8 @@ bool BM::ReadBMInfo(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					BitLength = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BM_BIT_LENGTH_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + BM_BIT_LENGTH_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -273,7 +278,7 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 { //Структура xml с параметрами текстовой информации
 	//Читаем в цикле содержимое
 	name = cur_text;
-	while (!((xml_reader.name() == KS_TEG) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == KS_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -286,7 +291,8 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 				if (integer < 0)
 				{
 					BeginByte = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KS_BEGIN_BYTE_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + KS_BEGIN_BYTE_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -299,7 +305,8 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 				if (integer < 0)
 				{
 					BeginBit = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KS_BEGIN_BIT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + KS_BEGIN_BIT_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -312,7 +319,8 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 				if (integer < 0)
 				{
 					BitLength = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KS_BIT_LENGTH_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + KS_BIT_LENGTH_TEG + 
+						" должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -328,8 +336,11 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 				else if (string == KS_REVERSE_TYPE)
 					Type = Reverse;
 				else
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KS_TYPE_TEG + " должен содержать либо " + KS_DIRECT_TYPE + " либо "+ KS_REVERSE_TYPE);
+				{
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + KS_TYPE_TEG +
+						" должен содержать либо " + KS_DIRECT_TYPE + " либо "+ KS_REVERSE_TYPE);
 					continue;
+				}
 			}
 			//Если считали тег полинома контрольной суммы
 			else if (xml_reader.name() == KS_CRC_POLYNOME_HEX)
@@ -359,7 +370,8 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 				if (integer < 0)
 				{
 					CRCBeginByte = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KS_CRC_BEGIN_BYTE_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+									KS_CRC_BEGIN_BYTE_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -372,7 +384,8 @@ bool KS::ReadKSInfo(QXmlStreamReader& xml_reader, const QString& cur_text)
 				if (integer < 0)
 				{
 					CRCBeginBit = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KS_CRC_BEGIN_BIT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						KS_CRC_BEGIN_BIT_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -392,7 +405,7 @@ bool IsNull::ReadIsNullInfo(QXmlStreamReader& xml_reader, const QString& cur_tex
 { //Структура xml с параметрами текстовой информации
 	//Читаем в цикле содержимое
 	name = cur_text;
-	while (!((xml_reader.name() == ISNULL_TEG) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == ISNULL_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -405,7 +418,8 @@ bool IsNull::ReadIsNullInfo(QXmlStreamReader& xml_reader, const QString& cur_tex
 					if (integer < 0)
 					{
 						BeginByte = 0;
-						QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + ISNULL_BEGIN_BYTE_TEG + " должен содержать целое положительное число");
+						SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+							ISNULL_BEGIN_BYTE_TEG + " должен содержать целое положительное число");
 						continue;
 					}
 					else
@@ -418,7 +432,8 @@ bool IsNull::ReadIsNullInfo(QXmlStreamReader& xml_reader, const QString& cur_tex
 					if (integer < 0)
 					{
 						BeginBit = 0;
-						QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + ISNULL_BEGIN_BIT_TEG + " должен содержать целое положительное число");
+						SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+							ISNULL_BEGIN_BIT_TEG + " должен содержать целое положительное число");
 						continue;
 					}
 					else
@@ -432,7 +447,8 @@ bool IsNull::ReadIsNullInfo(QXmlStreamReader& xml_reader, const QString& cur_tex
 					if (integer < 0)
 					{
 						BitLength = 0;
-						QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + ISNULL_BIT_LENGTH_TEG + " должен содержать целое положительное число");
+						SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+							ISNULL_BIT_LENGTH_TEG + " должен содержать целое положительное число");
 						continue;
 					}
 					else
@@ -473,7 +489,7 @@ bool IsNull::ArrayIsNull(const QVector<quint8>& stream) const
 bool ParamDependFromFKPCH::ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader) 
 { //Структура xml с параметрами текстовой информации
 	//Читаем в цикле содержимое
-	while (!((xml_reader.name() == FKPCH_DEPEND) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == FKPCH_DEPEND) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -508,7 +524,8 @@ bool ParamDependFromFKPCH::ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader
 				if (integer < 0)
 				{
 					begin_string_video = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + FKPCH_BEGIN_STRING_VIDEO_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						FKPCH_BEGIN_STRING_VIDEO_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -521,7 +538,8 @@ bool ParamDependFromFKPCH::ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader
 				if (integer < 0)
 				{
 					end_string_video = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + FKPCH_END_STRING_VIDEO_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						FKPCH_END_STRING_VIDEO_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -535,7 +553,8 @@ bool ParamDependFromFKPCH::ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader
 				if (integer < 0)
 				{
 					begin_video_character = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + FKPCH_BEGIN_CHARACTER_VIDEO_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						FKPCH_BEGIN_CHARACTER_VIDEO_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -549,7 +568,8 @@ bool ParamDependFromFKPCH::ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader
 				if (integer < 0)
 				{
 					end_video_character = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + FKPCH_END_CHARACTER_VIDEO_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						FKPCH_END_CHARACTER_VIDEO_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -566,7 +586,7 @@ bool ParamDependFromFKPCH::ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader
 bool VideoParams::ReadVideoParamsInfo(QXmlStreamReader& xml_reader) 
 { //Структура xml с параметрами текстовой информации
 		
-	while (!((xml_reader.name() == MODE_PARAMS) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == MODE_PARAMS) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -641,7 +661,7 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 
 	QString element_teg_name = ElementPositionSet::GetElementTegName();
 	//Читаем в цикле содержимое
-	while (!((xml_reader.name() == TEXT_INFO_KADR_TEG) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == TEXT_INFO_KADR_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -655,7 +675,8 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 				if (integer < 0)
 				{
 					begin_string_text = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BEGIN_STRING_TEXT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						BEGIN_STRING_TEXT_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -668,7 +689,8 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 				if (integer < 0)
 				{
 					end_string_text = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + END_STRING_TEXT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						END_STRING_TEXT_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -681,7 +703,8 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 				if (integer < 0)
 				{
 					begin_text_character = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BEGIN_CHARACTER_TEXT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						BEGIN_CHARACTER_TEXT_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -694,7 +717,8 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 				if (integer < 0)
 				{
 					end_text_character = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + END_CHARACTER_TEXT_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						END_CHARACTER_TEXT_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1505,7 +1529,9 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					string_length = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + STRING_LENGTH + " должен содержать целое положительное число");
+
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						STRING_LENGTH + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1518,7 +1544,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					string_count = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + STRING_COUNT + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						STRING_LENGTH + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1531,7 +1558,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					kadr_count = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KADR_COUNT + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						KADR_COUNT + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1545,7 +1573,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					zone_count_number = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + ZONE_COUNT_NUMBER + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						ZONE_COUNT_NUMBER + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1559,7 +1588,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					max_zone_number = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + MAX_ZONE_NUMBER + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						MAX_ZONE_NUMBER + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1572,7 +1602,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					string_strip_number = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + STRING_STRIP_NUMBER + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						STRING_STRIP_NUMBER + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1585,7 +1616,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					koef_string_number = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KOEF_STRING_NUMBER + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						KOEF_STRING_NUMBER + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1598,7 +1630,8 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (float_var < 0)
 				{
 					koef_v_to_h_pixel = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + KOEF_H_TO_V_PIXEL + " должен содержать положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						KOEF_H_TO_V_PIXEL + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1611,7 +1644,7 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 
 
 //Конструктор класса из файла xml
-KadrStruct::KadrStruct(const QString& file_name) //Имя файла с данными
+KadrStruct::KadrStruct(const QString& file_data) //Имя файла с данными
 {
 	//Инициализируем переменные значениями по умолчанию
 	string_length = 0;
@@ -1621,18 +1654,11 @@ KadrStruct::KadrStruct(const QString& file_name) //Имя файла с данн
 	CRC_polynome = 0x4C11DB7;
 
 	//Открываем файл с параметрами расположения информации в исходном кадре
-	QFile file(file_name);
-	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
-	{
-		QMessageBox::critical(0, "", "Ошибка в открытия файла xml с параметрами исходного кадра. ");
-		//Выходим из процедуры
-		return;
-	}
 	//Анализируем структуру файла
 	QXmlStreamReader xml_reader;
-	xml_reader.setDevice(&file);
-	//Читаем в цикле содержимое
-	while (!((xml_reader.name() == ROOT_KADR_TEG) && xml_reader.isEndElement()))
+	xml_reader.addData(file_data);
+	//Читаем в цикле( содержимое
+	while (!((xml_reader.name() == ROOT_KADR_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -1650,7 +1676,7 @@ KadrStruct::KadrStruct(const QString& file_name) //Имя файла с данн
 				if (integer < 0)
 				{
 					string_length = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + STRING_LENGTH_KADR_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + STRING_LENGTH_KADR_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1663,7 +1689,7 @@ KadrStruct::KadrStruct(const QString& file_name) //Имя файла с данн
 				if (integer < 0)
 				{
 					string_count = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + STRING_COUNT_KADR_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" +  QString( "Тег") + STRING_COUNT_KADR_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1680,7 +1706,7 @@ KadrStruct::KadrStruct(const QString& file_name) //Имя файла с данн
 				if (integer < 0)
 				{
 					PSP_string = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + PSP_STRING + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" +  QString( "Тег") + PSP_STRING + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1716,8 +1742,6 @@ KadrStruct::KadrStruct(const QString& file_name) //Имя файла с данн
 			}
 		}
 	}
-	//Закрытие файла
-	file.close();
 }
 
 
@@ -1729,7 +1753,7 @@ bool KadrStruct::ReadVideoInfo(QXmlStreamReader& xml_reader)
 	//Флажок чтения правильного корневого тега
 	bool root_good = false;
 	//Читаем в цикле содержимое
-	while (!((xml_reader.name() == VIDEO_INFO_KADR_TEG) && xml_reader.isEndElement()))
+	while (!((xml_reader.name() == VIDEO_INFO_KADR_TEG) && xml_reader.isEndElement()) && !xml_reader.atEnd())
 	{
 		xml_reader.readNext();
 		//Если считали открывающий тег
@@ -1742,7 +1766,8 @@ bool KadrStruct::ReadVideoInfo(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					string_param_video = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + PARAM_STRING_NUMBER_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						PARAM_STRING_NUMBER_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1755,7 +1780,8 @@ bool KadrStruct::ReadVideoInfo(QXmlStreamReader& xml_reader)
 				if (integer < 0)
 				{
 					begin_param_video_character = 0;
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + BEGIN_PARAM_CHAR_NUMBER_TEG + " должен содержать целое положительное число");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+						BEGIN_PARAM_CHAR_NUMBER_TEG + " должен содержать целое положительное число");
 					continue;
 				}
 				else
@@ -1790,7 +1816,10 @@ bool KadrStruct::ReadVideoInfo(QXmlStreamReader& xml_reader)
 						upk_border = element_position_set;
 					//Если имя ни с чем не совпадает, то сообщае об ошибке
 					else
-						QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + element_teg_name + " имеет неправильное имя. " + element_position_set.element_name);
+					{
+						SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString( "Тег %1 имеет неправильное имя. %2")
+							.arg(element_teg_name).arg(element_position_set.element_name));
+					}
 				}
 			}
 			//Если считали тег элемента с параметрами упаковки видеоинформации
@@ -1806,7 +1835,7 @@ bool KadrStruct::ReadVideoInfo(QXmlStreamReader& xml_reader)
 				else
 				{
 					//Вывод сообщения об ошибке
-					QMessageBox::critical(0, "", QString("Ошибка в содержании тега ") + MODE_PARAMS + ".");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString("Ошибка в содержании тега ") + MODE_PARAMS + ".");
 					continue;
 				}
 			}
@@ -1821,7 +1850,8 @@ bool KadrStruct::ReadVideoInfo(QXmlStreamReader& xml_reader)
 				if(!ok)
 				{
 					//Вывод сообщения об ошибке
-					QMessageBox::critical(0, "Ошибка в содержании файла xml.", QString( "Тег") + CRC_POLYNOME_HEX + " должен содержать целое положительное шестнадцатиричное число. ");
+					SSignalClass::Instance().toProtocol("Ошибка в содержании файла xml.\n" + QString("Ошибка в содержании тега ") + 
+						CRC_POLYNOME_HEX + " должен содержать целое положительное шестнадцатиричное число. ");
 					continue;
 				}
 				CRC_polynome = integer;

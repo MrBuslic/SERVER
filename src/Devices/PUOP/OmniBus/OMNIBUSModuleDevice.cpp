@@ -213,7 +213,21 @@ bool OMNIBUSModuleDevice::SendKsSd(CHANNELS chan, int KS, int stub, const QList<
 	boost::scoped_array<unsigned short> words_d(new unsigned short[cnt_d]);
 	for (int i = 0; i < cnt_d; i++)
 		words_d[i] = SDN_[i].toInt();
-	return controller->send_nep(KS, cnt_d, words_d.get());
+	bool res = false;
+	try
+	{
+		res = controller->send_nep(KS, cnt_d, words_d.get());
+	}
+	catch(const std::exception &e)
+	{
+		exchange_flag = true;
+		exchange_OS = controller->get_last_swd();
+		omniMD_last_cwd = controller->get_last_cwd();
+		throw e;
+	}
+	omniMD_last_cwd = controller->get_last_cwd();
+	exchange_OS = controller->get_last_swd();
+	return true;
 }
 
 bool OMNIBUSModuleDevice::f4_flag(const QString& cmd, F4_COMMAND& f4_code)

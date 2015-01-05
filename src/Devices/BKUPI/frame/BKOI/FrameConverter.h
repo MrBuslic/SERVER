@@ -8,7 +8,7 @@
 class FrameConverter
 {
 public:
-	FrameConverter() : kadr_struct("ikadr15.xml"), mode("ПИ15")
+	FrameConverter() : kadr_struct(""), mode("ПИ15")
 	{}
 	//Устанавливаем значение флага снятия ПСП
 	void setPSPRemoveFlag(bool flag);
