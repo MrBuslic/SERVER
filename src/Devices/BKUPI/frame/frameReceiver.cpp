@@ -495,12 +495,16 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	frame_file3.write(receive_inf, receive_inf.count());
 	frame_file3.close();
 
+	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	{
+		QString bkoi_str;
+		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+			res_str += "\n" + bkoi_str;
+	}
+	
 	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
-	QString bkoi_str;
-	if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-		res_str += "\n" + bkoi_str;
 
 	res_str += pfi.fetchCBKInf(receive_inf);
 
@@ -671,8 +675,8 @@ void FrameTcpReceiver::stopListen()
 
 void FrameTcpReceiver::receiveSlot()
 {
-	receiveSocket.reset();
 	receiveSocket->disconnectFromHost();
+	receiveSocket.reset();
 	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
 	readData(receiveSocket.get());
 }

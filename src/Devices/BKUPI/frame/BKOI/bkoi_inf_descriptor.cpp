@@ -15,11 +15,13 @@ bool BKOIInfDescriptor::setMode(QString mode)
 
 bool BKOIInfDescriptor::checkVideoInf(const QByteArray& ba, QString& str)
 {
+	frame_converter.setPSPRemoveFlag(false);
 	return frame_converter.CadrAnalysis(ba, str, KadrStruct::VIDEO_INF);
 }
 
 bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str)
 {
+	frame_converter.setPSPRemoveFlag(false);
 	return frame_converter.CadrAnalysis(ba, str, KadrStruct::TEXT_INF,  
 		TextInfo::KS_INF | TextInfo::IS_NULL_INF);
 }
@@ -27,6 +29,7 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 											QString& str, 
 											QVector<VideoCadrInfo*>& video_inf)
 {
+	frame_converter.setPSPRemoveFlag(false);
 	bool res = frame_converter.CadrAnalysis(ba, str, 
 		KadrStruct::TEXT_INF | KadrStruct::VIDEO_INF, TextInfo::ALL_INF);
 

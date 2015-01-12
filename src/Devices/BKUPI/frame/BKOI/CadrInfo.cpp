@@ -1644,7 +1644,7 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 
 
 //Конструктор класса из файла xml
-KadrStruct::KadrStruct(const QString& file_data) //Имя файла с данными
+KadrStruct::KadrStruct(const QString& file_data) : flag_remove_PSP(false) //Имя файла с данными
 {
 	//Инициализируем переменные значениями по умолчанию
 	string_length = 0;
@@ -1652,7 +1652,8 @@ KadrStruct::KadrStruct(const QString& file_data) //Имя файла с данн
 	string_param_video = 0;
 	begin_param_video_character = 0;
 	CRC_polynome = 0x4C11DB7;
-
+	if(file_data.isEmpty())
+		return;
 	//Открываем файл с параметрами расположения информации в исходном кадре
 	//Анализируем структуру файла
 	QXmlStreamReader xml_reader;
@@ -2395,6 +2396,12 @@ bool KadrStruct::GetAnalysisResult (const QByteArray& ba,								//Имя кад
 	bool res = true;
 	//Получаем поток со снятым ПСП
 	QVector<quint8> stream_without_psp;
+	if(ba.size() < string_length * string_count)
+	{
+		result = QString("Ошибка обработки текстовой информации размер кадра меньше допустимого.\r\n");
+		error_message = QString("Ошибка обработки текстовой информации размер кадра меньше допустимого");
+		return false;
+	}
 	if (GetStreamWithoutPSP(ba, stream_without_psp) == false)
 	{
 		result = "Ошибка чтения из файла (снятия ПСП)\r\n";
@@ -2479,18 +2486,25 @@ bool KadrStruct::GetStreamWithoutPSP (const QByteArray& ba,
 	psp.resize(string_length);
 	std::copy_n(ba.begin() + PSP_string * string_length, string_length, psp.begin());
 
-
-	//Читаем строки из файла и снимаем ПСП
-	quint64 ind = 0;
-	while (ind < ba.size())
+	//Снимаем ПСП только если установлен флажок
+	if (flag_remove_PSP == true)
 	{
-		//Снимаем ПСП только если установлен флажок
-		if (flag_remove_PSP == true)
+		//Читаем строки из файла и снимаем ПСП
+		quint64 ind = 0;
+		while (ind < ba.size())
+		{
+		
 			for(int i = 0; i < string_length; ++i, ++ind)
 			{
 				unsigned char val = ba.at(ind) ^ psp[i];
 				output_stream.push_back(val);
 			}
+		}
+	}
+	else
+	{
+		output_stream.resize(ba.count());
+		std::copy(ba.begin(), ba.end(), output_stream.begin());
 	}
 
 	//Возвращаем результат преобразования

@@ -434,6 +434,7 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
 	toProtocol(tmp_str);
 
+	(*getModuleReference<OMNIBUSModule>())->set_exchange_flag(true);
 	return res;
 }
 
@@ -781,6 +782,7 @@ int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
 	toProtocol(tmp_str);
 	
+	(*getModuleReference<OMNIBUSModule>())->set_exchange_flag(true);
 	return res;
 }
 

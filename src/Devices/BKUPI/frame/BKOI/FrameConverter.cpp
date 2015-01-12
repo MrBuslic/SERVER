@@ -60,7 +60,7 @@ void FrameConverter::setPSPRemoveFlag(bool flag)
 
 bool FrameConverter::setMode(QString _mode)
 {
-	if((mode != "ПИ8") && (mode != "ПИ15")) 
+	if((_mode != "ПИ8") && (_mode != "ПИ15")) 
 		return false;
 
 	if(_mode == mode)
@@ -70,7 +70,7 @@ bool FrameConverter::setMode(QString _mode)
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
 		
-	_mode = mode;
+	mode = _mode;
 
 	if(mode == "ПИ15")
 	{
