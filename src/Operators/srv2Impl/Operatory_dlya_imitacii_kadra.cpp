@@ -274,8 +274,8 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 int MApplication::REZHIM_IMIT_KADR_impl(QString REZH)
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
-	frame_handler.setMode(REZH);
 	frame_handler.setModeParams(FrameParams().getParams().value(REZH) );
+	frame_handler.setMode(REZH);
 	return SUCCESS;
 }
 

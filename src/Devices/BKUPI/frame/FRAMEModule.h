@@ -55,7 +55,6 @@ public:
 private:
 	QString mode;
 	QList<int> params;
-	static const int PSP_SIZE = 48;
 };
 
 
@@ -75,14 +74,26 @@ public:
 	///Выдача группы каналов через ОЛС
 	void set_channels(int i, const Chan_group& chan_group);  
 	void first_trig();
+	void setModeParams(QList<int> _params)
+	{
+		params = _params;
+		frame_group0 = boost::shared_ptr<Chan_group>(new Chan_group(FRAME_TRIG_1,	    FRAME_D_4,		(params[1]+params[26])*8*params[27],		true));
+		frame_group1 = boost::shared_ptr<Chan_group>(new Chan_group(FRAME_TRIG_1,	    FRAME_D_4,		(params[1]+params[26])*8*params[27],		true));
+	}
+	void setMode(QString _mode)
+	{
+		mode = _mode;
+	}
 private:
 	///Список зависимых устройств
 	QMap<int,boost::shared_ptr<OLSModuleDevice> > ols_map;
+	QList<int> params;
 	bool new_frame;
 	bool on;
+	QString mode;
 	///Группа каналов для имитации кадра
-	Chan_group frame_group0;  
-	Chan_group frame_group1;  
+	boost::shared_ptr<Chan_group> frame_group0;  
+	boost::shared_ptr<Chan_group> frame_group1; 
 	Chan_group trig_group;
 	BYTE_ARRAY frame;
 	QMutex frame_mutex;
@@ -131,10 +142,10 @@ public:
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
 	static const int d_width = 2;/*125мкс*/
-	static const int STRING_SIZE = 684;//todo FIX!!!
-	static const int STRING_SIZE_BYTE = STRING_SIZE*8;
-	static const int STRING_COUNT = 6;
-	static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
+	//static const int STRING_SIZE = 684;//todo FIX!!!
+	//static const int STRING_SIZE_BYTE = STRING_SIZE*8;
+	//static const int STRING_COUNT = 6;
+	//static const int FRAME_SIZE = STRING_SIZE*STRING_COUNT*8;
 
 
 private:
@@ -174,6 +185,7 @@ private:
 	///Список зависимых устройств
 	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
 	DEV_MAP dev_map;
+	QList<int> params;
 public:
 	///Установка связи между именем устройства и его номером
 	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
