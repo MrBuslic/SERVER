@@ -212,7 +212,7 @@ void BKOIMath::dropMaskCalc(const QByteArray& Mask, QByteArray& MaskK) const
 	for(auto itr(MaskK.begin()), end(MaskK.end()); 
 		mask_itr != mask_end; ++itr, ++mask_itr)
 	{
-		auto cur_val = *mask_itr;
+		quint8 cur_val = *mask_itr;
 		if(++i == word_in_str)
 		{
 			i = 0;
@@ -270,17 +270,22 @@ void BKOIMath::calcMask(const QStringList& str_list, QByteArray& Mask, qint64 si
 
 void BKOIMath::calcMask(const QList<QByteArray>& mask_list, QByteArray& Mask)
 {
+
 	foreach(const QByteArray& ba, mask_list)
 	{
-		if(Mask.size() < ba.size())
-			Mask.resize(ba.size());
-		auto mask_itr(Mask.begin());
-		for(auto itr(ba.begin()), end(ba.end()); itr != end; ++itr, ++mask_itr)
+		if(Mask.isEmpty())
+			Mask = ba;
+		else
 		{
-			quint8 val1 = *itr;
-			quint8 val2 = *(++itr);
-			if(val1 || val2)
-				*mask_itr = 1;
+			if(Mask.size() < ba.size())
+				Mask.resize(ba.size());
+		
+			auto mask_itr(Mask.begin());
+			for(auto itr(ba.begin()), end(ba.end()); itr != end; ++itr, ++mask_itr)
+			{
+				if(*itr)
+					*mask_itr = 1;
+			}
 		}
 	}
 }

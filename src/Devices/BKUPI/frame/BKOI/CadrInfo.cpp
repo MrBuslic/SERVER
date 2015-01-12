@@ -2345,7 +2345,8 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 			//Create mask
 			output->mask.resize(output->array_video.size());
-			std::fill(output->mask.begin(), output->mask.end() , 0);
+			std::fill(output->mask.begin(), output->mask.end() , 1);
+
 			int cur_str = 0;
 			for(int l = 0; l < output->border_array.size(); ++l)
 			{
@@ -2357,9 +2358,24 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 						break;
 
 					int  m_str_count = border.right_border - border.left_border;
-					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 1);
+					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
 				}
 			}
+
+			//Окончание кадра соотвествует 0xFF 0xFF
+			quint32 frame_stop_byte = output->array_video.size();
+			auto f_itr = std::find_if(output->array_video.begin(), output->array_video.end(), 
+										[](const unsigned short& val){ return (val == 0xffff);}
+									 );
+			
+			if(f_itr != output->array_video.end())
+				frame_stop_byte = std::distance(output->array_video.begin(), f_itr);
+			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
+			/*for(int i = 0; i < output->array_video.size(); ++i)
+			{
+				if(output->array_video[i] == 0x0)
+					output->mask[i] = 1;
+			}*/
 			output->type = type;
 			vci_vect.push_back(output);
 

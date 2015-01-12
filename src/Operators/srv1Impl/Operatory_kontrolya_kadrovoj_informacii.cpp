@@ -584,7 +584,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 			if(!val || !val2)
 				throw std::logic_error(QString("Отсутствие символа %1")
-				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val))
+				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val != 0))
 				.toStdString().c_str()
 				);
 
@@ -2155,6 +2155,8 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 						upk_data.mask_list.push_back(vci->mask);	
 					}
 					QByteArray mtmp;
+					for(int l = 0; l < 48; ++l)
+						mtmp.push_back(char(0x0));
 					for(int j = 0; j < vci->mask.size(); ++j)
 					{
 						mtmp.push_back(vci->mask[j]);
@@ -2167,10 +2169,12 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 
 
 					QByteArray vtmp;
+					for(int l = 0; l < 48; ++l)
+						vtmp.push_back(char(0x0));
 					for(int j = 0; j < vci->array_video.size(); ++j)
 					{
-						mtmp.push_back(char(vci->array_video[j]));
-						mtmp.push_back(char(vci->array_video[j] >> 8));
+						vtmp.push_back(char(vci->array_video[j]));
+						vtmp.push_back(char(vci->array_video[j] >> 8));
 					}
 					QFile tmpf2(QString("%1/video_file%2.q10").arg(path).arg(++i));
 					tmpf2.open(QIODevice::WriteOnly);
@@ -2185,23 +2189,40 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 
 	struct  
 	{
-		bool operator() (QString str_type, DataForMath& om_data, DataForMath& zm_data, BKOIInfDescriptor& bkoi_desc, QStringList& msgs)
+		bool operator() (QString str_type, DataForMath& om_data, DataForMath& zm_data, const QByteArray& def_mask, BKOIInfDescriptor& bkoi_desc, QStringList& msgs)
 		{
 			msgs.clear();
 			msgs.push_back(QString("Для серии кадров ") + str_type);
 			msgs.push_back("----------------------------------------------------------------");
 
-			QByteArray mask_ba;
+			QByteArray mask_ba;// = def_mask;
 			QList<QByteArray> mask_list;
+
 			std::copy(om_data.mask_list.begin(), om_data.mask_list.end(), std::back_inserter(mask_list));
 			om_data.mask_list.clear();
 
 			std::copy(zm_data.mask_list.begin(), zm_data.mask_list.end(), std::back_inserter(mask_list));
 			zm_data.mask_list.clear();
 
+			mask_list.push_back(def_mask);
+
 			BKOIMath::calcMask(mask_list, mask_ba);
 			mask_list.clear();
 			BKOICalcData bkoi_calc;
+
+			/*QByteArray tmp_val;
+			for(int i = 0; i < 48; ++i)
+				tmp_val.push_back(char(0));
+
+			for(int i = 0; i < mask_ba.size(); ++i)
+			{
+				tmp_val.push_back((quint8(mask_ba[i]) > 0) ? 0xFF : char(0));
+				tmp_val.push_back(char(0));
+			}
+			QFile g_file44(QCoreApplication::applicationDirPath() + "/g_frame44.q10");
+			if(g_file44.open(QIODevice::WriteOnly))
+				g_file44.write(tmp_val);
+			g_file44.close();*/
 
 			bkoi_desc.setFrameParams(om_data.count_in_str, om_data.frame_size);
 			return bkoi_desc.mathFrames(om_data.frames_vect, zm_data.frames_vect, mask_ba, bkoi_calc, msgs);
@@ -2224,6 +2245,8 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 	}
 	g_file.close();
 
+
+	
 	bool only_extinguish = IMYA_DIR_ZM.trimmed().isEmpty();
 
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
@@ -2293,7 +2316,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 		foreach(const QString& str, zm_ext_list)
 			toProtocol(str);
 	}
-	
+
 	if(!only_extinguish)
 	{
 		toProtocol("Определение состояния канала ШПК/УПК БАО и тракта передачи информации "\
@@ -2303,7 +2326,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 		if(!om_spk_data.frames_vect.isEmpty())
 		{
 			QStringList msgs;
-			if(!calcFrameVideoParams("ШПК", om_spk_data, zm_spk_data, bkoi_desc, msgs))
+			if(!calcFrameVideoParams("ШПК", om_spk_data, zm_spk_data, g_ba, bkoi_desc, msgs))
 				res = LOGIC_ERROR;
 
 			foreach(const QString& str, msgs)
@@ -2313,7 +2336,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 		if(!om_upk_data.frames_vect.isEmpty())
 		{
 			QStringList msgs;
-			if(calcFrameVideoParams("УПК", om_upk_data, zm_upk_data, bkoi_desc, msgs))
+			if(calcFrameVideoParams("УПК", om_upk_data, zm_upk_data, g_ba, bkoi_desc, msgs))
 				res = LOGIC_ERROR;
 
 			foreach(const QString& str, msgs)

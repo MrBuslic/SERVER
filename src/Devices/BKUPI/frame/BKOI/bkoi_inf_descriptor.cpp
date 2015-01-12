@@ -42,21 +42,6 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 	return res;
 }
 
-bool BKOIInfDescriptor::mathOneFrame(VideoCadrInfo* vci, 
-									bool modulator_on, 
-									QStringList& msgs)
-{
-	QList<QVector<quint16> > s_list, s2_list;
-	if(modulator_on)
-		s_list.push_back(vci->array_video);
-	else
-		s_list.push_back(vci->array_video);
-
-	BKOICalcData bkoi_math_data;
-	msgs = bkoi_math.implCalc(s_list, s2_list, vci->mask, bkoi_math_data);
-
-	return bkoi_math_data.F;
-}
 
 bool BKOIInfDescriptor::mathFrames( const QList<QVector<quint16> >& S_list, 
 									const QList<QVector<quint16> >& S2_list, 
