@@ -56,9 +56,9 @@ int main(int argc, char** argv)
 			change_to_fast("kpa_mch2.h", "{064c00c3-4c62-434d-887d-654dbc3e5e93}", "#define FAST_CONNECT_SERVER");
 
 	}
-	/*
-	QFile in_file("pi8.csv");
-	QFile out_file("pi8.psp");
+	
+	QFile in_file("pi15.csv");
+	QFile out_file("pi15.psp");
 	if (!in_file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return 1;
 
@@ -84,51 +84,58 @@ int main(int argc, char** argv)
 	}
 	in_file.close();
 	out_file.close();
-	*/
 	
-	QFile dat_file("pi8.dat");
+	
+	QFile dat_file("pi15.dat");
 	if (!dat_file.open(QIODevice::WriteOnly | QIODevice::Text))
 		return 1;
 	
 	QTextStream out_dat(&dat_file);
-	for (int i = 0; i<6; i++)
-		for (int j =0; j<684; j++)
+	for (int i = 0; i<3136; i++)
+		for (int j =0; j<2460; j++)
 		{
-			/*
+
 			bool def = true;
 			if (i == 0)
 			{
-				if ((j == 48) || (j == 49))
+				if ((j == 64) || (j == 65))
 				{
 					out_dat << 0xFF << "\n";
 					def= false;
 				}
 			}
 
-			if (i == 5)
+			if (i == 3135)
 			{
-				if (j == 48)
+				if (j == 64)
 				{
 					out_dat << 0x0F << "\n";
 					def = false;
 				}
-				if (j == 49)
+				if (j == 65)
 				{
 					out_dat << 0xF0 << "\n";
 					def = false;
 				}
 			}
+
+			if (i != 3135)
+			{
+				if (j == 2457)
+				{
+					out_dat << 0xFF << "\n";
+					def = false;
+				}
+				if (j == 2458)
+				{
+					out_dat << 0xFF << "\n";
+					def = false;
+				}
+			}
 			if (def)
 				out_dat << 0 << "\n";
-				*/
+				
 
-			if ( j == 0 )
-				out_dat << 0xFF << "\n";
-			else
-				if (j==683)
-					out_dat << 0xFF <<"\n";
-				else
-					out_dat << 0x00 << "\n";
 		}
 	dat_file.close();
 	
