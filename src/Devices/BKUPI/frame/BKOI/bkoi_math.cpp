@@ -10,10 +10,10 @@
 #include <qfile.h>
 
 
-bool BKOIMath::extinguishCalc(const std::vector<quint16>& S, 
+bool BKOIMath::extinguishCalc(const QVector<quint16>& S, 
 								 const QByteArray& M, 
 								 const QByteArray& G,
-								 std::vector<quint16>& R, 
+								 QVector<quint16>& R, 
 								 quint32& count_mark, 
 								 QString& msg) const
 {
@@ -57,14 +57,14 @@ void BKOIMath::minMaskCalc(const QByteArray& w_vect, QByteArray& Mask) const
 	}
 }
 
-void BKOIMath::averageMatrixCalc(const std::list<std::vector<quint16> >& S_list, std::vector<double>& D) const
+void BKOIMath::averageMatrixCalc(const QVector<QVector<quint16> >& S_list, std::vector<double>& D) const
 {
 	quint32 n = S_list.size();
 	int count = S_list.front().size();
 	D.resize(count);
 	std::fill(D.begin(), D.end(), 0.0);
 			
-	foreach(const std::vector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>& w_vect, S_list)
 	{
 		std::transform(D.begin(), D.end(), w_vect.begin(), D.begin(),
 						[n](double& val1, const quint16& val2){return val1 + double(val2) / n;}
@@ -72,13 +72,13 @@ void BKOIMath::averageMatrixCalc(const std::list<std::vector<quint16> >& S_list,
 	}
 }
 
-double BKOIMath::implParamFramesCalc(const std::list<std::vector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::implParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
 	BKOICalcData& retData, const quint32 count_work, bool modulator_on) const
 {
 	QVector<double> M_s_vect, sigma_s_vect;
 	double M_S = 0.0, sigma_S = 0.0;
 	//Пункт 5
-	foreach(const std::vector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>& w_vect, S_list)
 	{
 		double tmp_M = 0.0, tmp_sigma = 0.0;
 		sigmaMCalc(w_vect, Mask, count_work, tmp_M, tmp_sigma);
@@ -111,7 +111,7 @@ double BKOIMath::implParamFramesCalc(const std::list<std::vector<quint16> >& S_l
 	double P = m * sigma_S;
 
 	double A = 0.0;
-	foreach(const std::vector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>& w_vect, S_list)
 	{
 		quint32 N = 0.0;
 		double Z = 0.0;
@@ -135,11 +135,11 @@ double BKOIMath::implParamFramesCalc(const std::list<std::vector<quint16> >& S_l
 	return A;
 }
 
-double BKOIMath::dropParamFramesCalc(const std::list<std::vector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::dropParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
 	const quint32 count_work) const
 {
 	double K = 0.0;
-	foreach(const std::vector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>& w_vect, S_list)
 	{
 		int i = 0;
 		double X = 0.0;
@@ -181,7 +181,7 @@ void BKOIMath::dropMaskCalc(const QByteArray& Mask, QByteArray& MaskK) const
 	}
 }
 
-void BKOIMath::implDeterminateVals(const std::list<std::vector<quint16> >& S1_list, const QByteArray& Mask, 
+void BKOIMath::implDeterminateVals(const QVector<QVector<quint16> >& S1_list, const QByteArray& Mask, 
 		BKOICalcData& retData) const
 {
 	std::vector<double> D1;
@@ -216,7 +216,7 @@ void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 	}
 }
 
-QStringList BKOIMath::implCalc(const std::list<std::vector<quint16> >& S_list, const std::list<std::vector<quint16> >& S2_list, 
+QStringList BKOIMath::implCalc(const QVector<QVector<quint16> >& S_list, const QVector<QVector<quint16> >& S2_list, 
 								const QByteArray& def_mask, BKOICalcData& retData) const
 {
 	//формирование единой маски

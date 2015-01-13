@@ -31,7 +31,7 @@ public:
 	//Массив признаков ошибки контрольной суммы
 	QVector<short> array_CRC_error;
 	//Массив с отсчетами (с результатом)
-	std::vector<unsigned short> array_video;
+	QVector<unsigned short> array_video;
 	//Количество строк, размещенных в исходном кадре
 	unsigned int string_number_extract;
 	//Массив с правыми и левыми границами для каждой полосы (в пикселях)

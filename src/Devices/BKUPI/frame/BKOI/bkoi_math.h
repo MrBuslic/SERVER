@@ -93,22 +93,22 @@ public:
 	*	\param msg - сообщение
 	*	\return Флаг успеха выполнения функции
 	*/
-	bool extinguishCalc( const std::vector<quint16>& S, 
+	bool extinguishCalc( const QVector<quint16>& S, 
 							const QByteArray& M, 
 							const QByteArray& G,
-							std::vector<quint16>& R, 
+							QVector<quint16>& R, 
 							quint32& count_mark, 
 							QString& msg) const;
 
 
-	QStringList BKOIMath::implCalc( const std::list<std::vector<quint16> >& S_list, 
-									const std::list<std::vector<quint16> >& S2_list, 
+	QStringList BKOIMath::implCalc( const QVector<QVector<quint16> >& S_list, 
+									const QVector<QVector<quint16> >& S2_list, 
 									const QByteArray& def_mask, 
 									BKOICalcData& retData) const;
 	static void calcMask(const QByteArray& ba, QByteArray& Mask);
 private:
 	QList<QVector<quint16>> readFrame(qint64 size, QString fname) const;
-	void implDeterminateVals(const std::list<std::vector<quint16> >& S1_list, const QByteArray& Mask, 
+	void implDeterminateVals(const QVector<QVector<quint16> >& S1_list, const QByteArray& Mask, 
 			BKOICalcData& retData) const;
 	/**
 	*	\brief Функция расчета параметра перепада сигнала для серии кадров
@@ -118,7 +118,7 @@ private:
 	*	\param count_work - количество рабочих отсчетов
 	*	\return Параметр перепада сигнала для серии кадров
 	*/
-	double dropParamFramesCalc(const std::list<std::vector<quint16> >& S_list, const QByteArray& Mask, 
+	double dropParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
 		const quint32 count_work) const;
 	/**
 	*	\brief Функция расчета амплитудного параметра сигнала для серии кадров
@@ -128,7 +128,7 @@ private:
 	*	\param count_work - количество рабочих отсчетов
 	*	\return Параметр амплитудный параметр сигнала для серии кадров
 	*/
-	double implParamFramesCalc(const std::list<std::vector<quint16> >& S_list, const QByteArray& Mask, 
+	double implParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
 		BKOICalcData& retData, const quint32 count_work, bool modulator_on) const;
 	/**
 	*	\brief Функция вычисления минимального размера маски
@@ -144,7 +144,7 @@ private:
 		ШПК/УПК БАО в теплом состояни
 	*	\param D - средняя амплитуда в каждом отсчете для серии кадров темнового тока
 	*/
-	void averageMatrixCalc(const std::list<std::vector<quint16> >& S_list, std::vector<double>& D) const;
+	void averageMatrixCalc(const QVector<QVector<quint16> >& S_list, std::vector<double>& D) const;
 	/**
 	*	\brief Функция вычисления минимального размера маски для параметра перепада сигнала
 	*	\param Mask - маска серии кадров с закрытым и открытым модулятором

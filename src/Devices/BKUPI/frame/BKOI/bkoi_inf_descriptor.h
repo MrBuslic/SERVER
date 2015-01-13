@@ -12,17 +12,17 @@ public :
 	BKOIInfDescriptor();
 	bool setMode(QString mode);
 	void setFrameParams(int b_str, quint32 frame_size);
-	bool extinguishCalc(const std::vector<quint16>& S, 
+	bool extinguishCalc(const QVector<quint16>& S, 
 						const QByteArray& M, 
 						const QByteArray& G,
-						std::vector<quint16>& R, 
+						QVector<quint16>& R, 
 						quint32& count_mark, 
 						QString& msg) const;
 	bool checkTextInf(const QByteArray& ba, QString& str);
 	bool checkVideoInf(const QByteArray& ba, QString& str);
 	bool checkAllAndConvert(const QByteArray& ba, QString& str, QVector<VideoCadrInfo*>& video_inf);
-	bool mathFrames(const std::list<std::vector<quint16> >& S_list, 
-					const std::list<std::vector<quint16> >& S2_list, 
+	bool mathFrames(const QVector<QVector<quint16> >& S_list, 
+					const QVector<QVector<quint16> >& S2_list, 
 					const QByteArray& def_mask, 
 					BKOICalcData& retData,
 					QStringList& msgs);

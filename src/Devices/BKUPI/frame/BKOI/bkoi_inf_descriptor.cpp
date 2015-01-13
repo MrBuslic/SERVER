@@ -43,8 +43,8 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 }
 
 
-bool BKOIInfDescriptor::mathFrames( const std::list<std::vector<quint16> >& S_list, 
-									const std::list<std::vector<quint16> >& S2_list, 
+bool BKOIInfDescriptor::mathFrames( const QVector<QVector<quint16> >& S_list, 
+									const QVector<QVector<quint16> >& S2_list, 
 									const QByteArray& def_mask, 
 									BKOICalcData& retData,
 									QStringList& msgs)
@@ -68,10 +68,10 @@ bool BKOIInfDescriptor::mathFrames( const std::list<std::vector<quint16> >& S_li
 	return retData.F;
 }
 
-bool BKOIInfDescriptor::extinguishCalc( const std::vector<quint16>& S, 
+bool BKOIInfDescriptor::extinguishCalc( const QVector<quint16>& S, 
 										const QByteArray& M, 
 										const QByteArray& G,
-										std::vector<quint16>& R, 
+										QVector<quint16>& R, 
 										quint32& count_mark, 
 										QString& msg) const
 {
