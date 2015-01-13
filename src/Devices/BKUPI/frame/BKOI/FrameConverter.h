@@ -19,6 +19,10 @@ public:
 		int inf_types, int ti_types);
 	bool CadrAnalysis(const QByteArray& ba, QString& res_str, 
 		int inf_types, int ti_types = TextInfo::ALL_INF);
+	void clearFrameVideoData()
+	{
+		kadr_struct.clear();
+	}
 	const QVector<VideoCadrInfo*>& getVideoInfVect() const;
 	bool setMode(QString _mode);
 private:

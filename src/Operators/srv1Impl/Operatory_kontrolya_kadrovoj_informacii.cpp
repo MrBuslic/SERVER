@@ -2090,10 +2090,10 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 	struct DataForMath
 	{
 		DataForMath(){};
-		QList<QByteArray> mask_list;
+		QByteArray mask;
 		quint32 frame_size;
 		int count_in_str;
-		QList<QVector<quint16> > frames_vect;
+		std::list<std::vector<quint16> > frames_vect;
 	};
 	struct
 	{
@@ -2138,23 +2138,24 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 					{
 						quint32 r_count = 0;
 						QString tmp_str = "";
-						QVector<quint16> r_arr;
+						std::vector<quint16> r_arr;
 						res &= bkoi_desc.extinguishCalc(vci->array_video, vci->mask, g_ba, r_arr, r_count, tmp_str);
-						ext_str_list.push_back(QString("Кадр %1\n%2\n").arg(fname).arg(tmp_str));
+						ext_str_list.push_back(QString("Кадр %1\n%2\n").arg(file.fileName()).arg(tmp_str));
 
 						spk_data.frame_size = vci->string_number * vci->count_number;
 						spk_data.count_in_str = vci->count_number;
 						spk_data.frames_vect.push_back(vci->array_video);
-						spk_data.mask_list.push_back(vci->mask);	
+						BKOIMath::calcMask(vci->mask, spk_data.mask);
 					}
 					else
 					{
 						upk_data.frame_size = vci->string_number * vci->count_number;
 						upk_data.count_in_str = vci->count_number;
 						upk_data.frames_vect.push_back(vci->array_video);
-						upk_data.mask_list.push_back(vci->mask);	
+						BKOIMath::calcMask(vci->mask, upk_data.mask);
 					}
-					QByteArray mtmp;
+
+					/*QByteArray mtmp;
 					for(int l = 0; l < 48; ++l)
 						mtmp.push_back(char(0x0));
 					for(int j = 0; j < vci->mask.size(); ++j)
@@ -2179,9 +2180,9 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 					QFile tmpf2(QString("%1/video_file%2.q10").arg(path).arg(++i));
 					tmpf2.open(QIODevice::WriteOnly);
 					tmpf2.write(vtmp);
-					tmpf2.close();
+					tmpf2.close();*/
 				}
-				
+				bkoi_desc.clearVideoInf();
 			}
 			return res;
 		}
@@ -2195,36 +2196,14 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 			msgs.push_back(QString("Для серии кадров ") + str_type);
 			msgs.push_back("----------------------------------------------------------------");
 
-			QByteArray mask_ba;// = def_mask;
-			QList<QByteArray> mask_list;
-
-			std::copy(om_data.mask_list.begin(), om_data.mask_list.end(), std::back_inserter(mask_list));
-			om_data.mask_list.clear();
-
-			std::copy(zm_data.mask_list.begin(), zm_data.mask_list.end(), std::back_inserter(mask_list));
-			zm_data.mask_list.clear();
-
-			mask_list.push_back(def_mask);
-
-			BKOIMath::calcMask(mask_list, mask_ba);
-			mask_list.clear();
-			BKOICalcData bkoi_calc;
-
-			/*QByteArray tmp_val;
-			for(int i = 0; i < 48; ++i)
-				tmp_val.push_back(char(0));
-
-			for(int i = 0; i < mask_ba.size(); ++i)
-			{
-				tmp_val.push_back((quint8(mask_ba[i]) > 0) ? 0xFF : char(0));
-				tmp_val.push_back(char(0));
-			}
-			QFile g_file44(QCoreApplication::applicationDirPath() + "/g_frame44.q10");
-			if(g_file44.open(QIODevice::WriteOnly))
-				g_file44.write(tmp_val);
-			g_file44.close();*/
-
+			QByteArray mask_ba = def_mask;
+			BKOIMath::calcMask(om_data.mask, mask_ba);
+			om_data.mask.clear();
+			BKOIMath::calcMask(zm_data.mask, mask_ba);
+			zm_data.mask.clear();
 			bkoi_desc.setFrameParams(om_data.count_in_str, om_data.frame_size);
+
+			BKOICalcData bkoi_calc;
 			return bkoi_desc.mathFrames(om_data.frames_vect, zm_data.frames_vect, mask_ba, bkoi_calc, msgs);
 		}
 	} calcFrameVideoParams;
@@ -2292,8 +2271,8 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 	foreach(const QString& err_str, err_list)
 		toProtocol(err_str);
 
-	if(om_spk_data.frames_vect.isEmpty() && om_upk_data.frames_vect.isEmpty() && 
-		zm_spk_data.frames_vect.isEmpty() && zm_upk_data.frames_vect.isEmpty() )
+	if(om_spk_data.frames_vect.empty() && om_upk_data.frames_vect.empty() && 
+		zm_spk_data.frames_vect.empty() && zm_upk_data.frames_vect.empty() )
 	{
 		toProtocol("Ошибка: массивы с информацей пусты");
 		return LOGIC_ERROR;
@@ -2311,7 +2290,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 	if(!zm_ext_list.isEmpty())
 	{
 		toProtocol("Определение состояния БАО и тракта передачи информации "\
-			"по \"Гасящему\" импульсу в кадре ШПК БАО с открытым модулятором");
+			"по \"Гасящему\" импульсу в кадре ШПК БАО с закрытым модулятором");
 
 		foreach(const QString& str, zm_ext_list)
 			toProtocol(str);
@@ -2323,7 +2302,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 			"по амплитудному параметру и параметру перепада сигнала");
 		toProtocol("----------------------------------------------------------------");
 
-		if(!om_spk_data.frames_vect.isEmpty())
+		if(!om_spk_data.frames_vect.empty())
 		{
 			QStringList msgs;
 			if(!calcFrameVideoParams("ШПК", om_spk_data, zm_spk_data, g_ba, bkoi_desc, msgs))
@@ -2333,10 +2312,11 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 				toProtocol(str);
 		}
 
-		if(!om_upk_data.frames_vect.isEmpty())
+		if(!om_upk_data.frames_vect.empty())
 		{
 			QStringList msgs;
-			if(calcFrameVideoParams("УПК", om_upk_data, zm_upk_data, g_ba, bkoi_desc, msgs))
+			g_ba.clear();
+			if(!calcFrameVideoParams("УПК", om_upk_data, zm_upk_data, g_ba, bkoi_desc, msgs))
 				res = LOGIC_ERROR;
 
 			foreach(const QString& str, msgs)

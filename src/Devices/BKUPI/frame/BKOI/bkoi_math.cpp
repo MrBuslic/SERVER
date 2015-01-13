@@ -10,10 +10,10 @@
 #include <qfile.h>
 
 
-bool BKOIMath::extinguishCalc(const QVector<quint16>& S, 
+bool BKOIMath::extinguishCalc(const std::vector<quint16>& S, 
 								 const QByteArray& M, 
 								 const QByteArray& G,
-								 QVector<quint16>& R, 
+								 std::vector<quint16>& R, 
 								 quint32& count_mark, 
 								 QString& msg) const
 {
@@ -41,50 +41,9 @@ bool BKOIMath::extinguishCalc(const QVector<quint16>& S,
 			++Res;
 		}
 	}
-
-	msg = QString("Проверка ШПК БАО и тракта передачи информации по \"гасящему\" %1 пройдена " \
-					"(кол-во ошибок: %2) при количестве маркированных элементов %3")
-					.arg((Res == 0) ? "успешно" : "с ошибками")
-					.arg(Res)
-					.arg(count_mark);
-
-	return (Res == 0);
-}
-
-bool BKOIMath::extinguishCalc(const QString& S_fname, const QString& M_fname, const QString& G_fname,
-	QVector<quint16>& R, quint32& count_mark, QString& msg) const
-{
-	QVector<quint16> S = readFrame(frame_size, S_fname).first();
-	QVector<quint16> M = readFrame(frame_size, M_fname).first();
-	QVector<quint16> G = readFrame(frame_size, G_fname).first();
-	quint32 Res = 0;
-	quint32 s_size = S.size();
-	if( (s_size != M.size()) || (s_size != G.size()) )
-	{
-		msg = QString("Ошибка: размеры входных кадров не совпадают: кадр канала ШПК БАО");
-		return false;
-	}
-	R.clear();\
-	R.resize(s_size);
-	std::fill(R.begin(), R.end(), 0);
-	//кол-во маркированных элементов
-	count_mark = std::count(M.begin(), M.end(), 1);
-	auto r_itr(R.begin());
-	for(auto m_itr(M.begin()), g_itr(G.begin()), s_itr(S.begin()); 
-		m_itr != M.end();  ++m_itr, ++s_itr, ++g_itr, ++r_itr)
-	{
-		if((*m_itr == 0) && (*g_itr == 1) && (*s_itr > 0))
-		{
-			*r_itr = 1;
-			++Res;
-		}
-	}
-
-	msg = QString("Проверка ШПК БАО и тракта передачи информации по \"гасящему\" %1" \
-					"при количестве маркированных элементов %2")
-					.arg((Res == 0) ? "выполнена" : "не выполнена")
-					.arg(count_mark);
-
+	QString tmp_str = (Res == 0) ? "НОРМА" : QString("НЕ НОРМА (кол-во ошибок: %1)").arg(Res);
+	msg = QString("Проверка ШПК БАО и тракта передачи информации по \"гасящему\" %1").arg(tmp_str);
+	msg += QString("\nКоличество маркированных элементов %1").arg(count_mark);
 	return (Res == 0);
 }
 
@@ -98,14 +57,14 @@ void BKOIMath::minMaskCalc(const QByteArray& w_vect, QByteArray& Mask) const
 	}
 }
 
-void BKOIMath::averageMatrixCalc(const QList<QVector<quint16> >& S_list, QVector<double>& D) const
+void BKOIMath::averageMatrixCalc(const std::list<std::vector<quint16> >& S_list, std::vector<double>& D) const
 {
-	quint32 n = S_list.count();
-	int count = S_list.first().count();
+	quint32 n = S_list.size();
+	int count = S_list.front().size();
 	D.resize(count);
 	std::fill(D.begin(), D.end(), 0.0);
 			
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const std::vector<quint16>& w_vect, S_list)
 	{
 		std::transform(D.begin(), D.end(), w_vect.begin(), D.begin(),
 						[n](double& val1, const quint16& val2){return val1 + double(val2) / n;}
@@ -113,13 +72,13 @@ void BKOIMath::averageMatrixCalc(const QList<QVector<quint16> >& S_list, QVector
 	}
 }
 
-double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::implParamFramesCalc(const std::list<std::vector<quint16> >& S_list, const QByteArray& Mask, 
 	BKOICalcData& retData, const quint32 count_work, bool modulator_on) const
 {
 	QVector<double> M_s_vect, sigma_s_vect;
 	double M_S = 0.0, sigma_S = 0.0;
 	//Пункт 5
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const std::vector<quint16>& w_vect, S_list)
 	{
 		double tmp_M = 0.0, tmp_sigma = 0.0;
 		sigmaMCalc(w_vect, Mask, count_work, tmp_M, tmp_sigma);
@@ -130,7 +89,7 @@ double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 		M_S += tmp_M;
 		sigma_S += tmp_sigma * tmp_sigma;
 	}
-	int s_size = S_list.count();
+	int s_size = S_list.size();
 	M_S /= s_size;
 	sigma_S = std::sqrt(sigma_S/s_size);
 
@@ -152,7 +111,7 @@ double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 	double P = m * sigma_S;
 
 	double A = 0.0;
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const std::vector<quint16>& w_vect, S_list)
 	{
 		quint32 N = 0.0;
 		double Z = 0.0;
@@ -176,11 +135,11 @@ double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 	return A;
 }
 
-double BKOIMath::dropParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::dropParamFramesCalc(const std::list<std::vector<quint16> >& S_list, const QByteArray& Mask, 
 	const quint32 count_work) const
 {
 	double K = 0.0;
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const std::vector<quint16>& w_vect, S_list)
 	{
 		int i = 0;
 		double X = 0.0;
@@ -220,16 +179,12 @@ void BKOIMath::dropMaskCalc(const QByteArray& Mask, QByteArray& MaskK) const
 		}
 		*itr = 1 - (1 - cur_val) * (1 - *(mask_itr + 1));
 	}
-	/*int h = 2038, w = word_in_str;
-	for (int i = 0; i < h; i++)
-		for (int j = 0; j < (w-1); j++)
-			MaskK[i*w+j] = 1 - (1 - Mask[i*w+j]) * (1 - Mask[i*w+j+1]); */
 }
 
-void BKOIMath::implDeterminateVals(const QList<QVector<quint16> >& S1_list, const QByteArray& Mask, 
+void BKOIMath::implDeterminateVals(const std::list<std::vector<quint16> >& S1_list, const QByteArray& Mask, 
 		BKOICalcData& retData) const
 {
-	QVector<double> D1;
+	std::vector<double> D1;
 	averageMatrixCalc(S1_list, D1);
 
 	retData.count_work = std::count(Mask.begin(), Mask.end(), 0);
@@ -243,55 +198,26 @@ void BKOIMath::implDeterminateVals(const QList<QVector<quint16> >& S1_list, cons
 	retData.sigma1_d= sigma1_d;
 }
 
-void BKOIMath::calcMask(const QStringList& str_list, QByteArray& Mask, qint64 size) const
+void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 {
-	qint64 cur_pos = 0;
-	foreach(const QString& fname, str_list)
+	if(Mask.isEmpty())
+		Mask = ba;
+	else
 	{
-		QFile f(fname);
-		f.open(QIODevice::ReadOnly);
-		while(cur_pos + size <= f.size())
-		{
-			f.seek(cur_pos);
-			QByteArray tmp = f.read(size);
-			auto mask_itr(Mask.begin());
-			for(auto itr(tmp.begin()), end(tmp.end()); itr != end; ++itr, ++mask_itr)
-			{
-				quint8 val1 = *itr;
-				quint8 val2 = *(++itr);
-				if(val1 || val2)
-					*mask_itr = 1;
-			}
-			cur_pos += size;
-		}
-		f.close();
-	}
-}
-
-void BKOIMath::calcMask(const QList<QByteArray>& mask_list, QByteArray& Mask)
-{
-
-	foreach(const QByteArray& ba, mask_list)
-	{
-		if(Mask.isEmpty())
-			Mask = ba;
-		else
-		{
-			if(Mask.size() < ba.size())
-				Mask.resize(ba.size());
+		if(Mask.size() < ba.size())
+			Mask.resize(ba.size());
 		
-			auto mask_itr(Mask.begin());
-			for(auto itr(ba.begin()), end(ba.end()); itr != end; ++itr, ++mask_itr)
-			{
-				if(*itr)
-					*mask_itr = 1;
-			}
+		auto mask_itr(Mask.begin());
+		for(auto itr(ba.begin()), end(ba.end()); itr != end; ++itr, ++mask_itr)
+		{
+			if(*itr)
+				*mask_itr = 1;
 		}
 	}
 }
 
-QStringList BKOIMath::implCalc(const QList<QVector<quint16> >& S_list, const QList<QVector<quint16> >& S2_list, 
-		/*const QList<QByteArray>& mask_arr, */const QByteArray& def_mask, BKOICalcData& retData) const
+QStringList BKOIMath::implCalc(const std::list<std::vector<quint16> >& S_list, const std::list<std::vector<quint16> >& S2_list, 
+								const QByteArray& def_mask, BKOICalcData& retData) const
 {
 	//формирование единой маски
 	QByteArray Mask;
@@ -302,22 +228,13 @@ QStringList BKOIMath::implCalc(const QList<QVector<quint16> >& S_list, const QLi
 		Mask.resize(frame_size / 2);
 		std::fill(Mask.begin(), Mask.end(), 0);
 	}
-	/*auto mask_itr(Mask.begin());
-	for(auto itr(mask_arr.begin()), end(mask_arr.end()); itr != end; ++itr, ++mask_itr)
-	{
-		quint8 val1 = *itr;
-		quint8 val2 = *(++itr);
-		if(val1 || val2)
-			*mask_itr = 1;
-	}*/
 
 	//формирование единой маски перепада
 	QByteArray MaskK;
 	dropMaskCalc(Mask, MaskK);
 	retData.count_k_work = std::count(MaskK.begin(), MaskK.end(), 0);//т.к. (1- MaskK), то считаем нули
-
 	//Вычисление СКО и МО детерминированной составляющей суммарной помехи
-	implDeterminateVals(S_list.isEmpty() ? S2_list : S_list, Mask, retData);
+	implDeterminateVals(S_list.empty() ? S2_list : S_list, Mask, retData);
 	//вычисление амплитудного параметра для серии кадров с открытым модулятором
 	retData.A1 = implParamFramesCalc(S_list, Mask, retData, retData.count_work, true);
 	//вычисление параметра перепада для серии кадров с открытым модулятором
@@ -336,93 +253,20 @@ QStringList BKOIMath::implCalc(const QList<QVector<quint16> >& S_list, const QLi
 
 	bool res_A = ( retData.A1 - (diff / 100 * retData.A1) ) > retData.A2;
 	all_data_str += QString("Канал БАО и тракт передачи информации по А %1\n")
-				.arg(res_A ? "в норме" : "не в норме");
+				.arg(res_A ? "НОРМА" : "НЕ НОРМА");
 
 	bool res_K = ( retData.K1 - (diff / 100 * retData.K1) ) > retData.K2;
 	all_data_str += QString("Канал БАО и тракт передачи информации по K %1\n")
-				.arg(res_K ? "в норме" : "не в норме");
+				.arg(res_K ? "НОРМА" : "НЕ НОРМА");
 
 	retData.F = (res_A && res_K);
 
-	all_data_str += QString("Канал БАО и тракт передачи информации")
-						.arg(retData.F ? "в норме" : "не в норме");
+	all_data_str += QString("Канал БАО и тракт передачи информации %1")
+						.arg(retData.F ? "НОРМА" : "НЕ НОРМА");
 	
-	all_data_str += "Общие данные";
+	all_data_str += "\nОбщие данные";
 	all_data_str +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(retData.count_work);
-	all_data_str +=  QString("\nКол-во РО для аналога параметра сохранностиразрешающей способности: %1")
-				.arg(retData.count_k_work);
-	all_data_str +=  QString("\nМО и СКО детерминированные: \nМО = %1;\tСКО = %2")
-			.arg(retData.M1_d, 12, 'f').arg(retData.sigma1_d, 12, 'f');
-
-
-	QString s1_data_str = sArrayDataToStr(retData, true);
-	QString s2_data_str = sArrayDataToStr(retData, false);
-
-	return QStringList() << all_data_str << s1_data_str << s2_data_str;
-}
-
-QStringList BKOIMath::implCalc(const QStringList& S1_f_list, const QStringList& S2_f_list, 
-			const QStringList& Mask_f_list, BKOICalcData& retData) const
-{
-	//формирование единой маски
-	QByteArray Mask;
-	Mask.resize(frame_size / 2);
-	std::fill(Mask.begin(), Mask.end(), 0);
-	calcMask(Mask_f_list, Mask, frame_size);
-
-	//формирование единой маски перепада
-	QByteArray MaskK;
-	dropMaskCalc(Mask, MaskK);
-	retData.count_k_work = std::count(MaskK.begin(), MaskK.end(), 0);//т.к. (1- MaskK), то считаем нули
-
-	//Чтение файлов с кадрами темнового тока с открытым модулятором
-	QList<QVector<quint16> > S_list;
-	foreach(const QString& fname, S1_f_list)
-		S_list.append(readFrame(frame_size, fname));
-
-	//Вычисление СКО и МО детерминированной составляющей суммарной помехи
-	implDeterminateVals(S_list, Mask, retData);
-	//вычисление амплитудного параметра для серии кадров с открытым модулятором
-	retData.A1 = implParamFramesCalc(S_list, Mask, retData, retData.count_work, true);
-	//вычисление параметра перепада для серии кадров с открытым модулятором
-	retData.K1 = dropParamFramesCalc(S_list, MaskK, retData.count_k_work);
-
-	int s1_count = S_list.count();
-	S_list.clear();//чистим память
-
-	//Чтение файлов с кадрами темнового тока с закрытым модулятором
-	foreach(const QString& fname, S2_f_list)
-		S_list.append(readFrame(frame_size, fname));
-
-	//вычисление амплитудного параметра для серии кадров с открытым модулятором
-	retData.A2 = implParamFramesCalc(S_list, Mask, retData, retData.count_work, false);
-	//вычисление параметра перепада для серии кадров с открытым модулятором
-	retData.K2 = dropParamFramesCalc(S_list, MaskK, retData.count_k_work);
-
-	int s2_count = S_list.count();
-	//чистим память
-	S_list.clear();
-	Mask.clear();
-	MaskK.clear();
-
-	QString all_data_str = "";
-
-	bool res_A = ( retData.A1 - (diff / 100 * retData.A1) ) > retData.A2;
-	all_data_str += QString("Канал БАО и тракт передачи информации по А %1\n")
-				.arg(res_A ? "в норме" : "не в норме");
-
-	bool res_K = ( retData.K1 - (diff / 100 * retData.K1) ) > retData.K2;
-	all_data_str += QString("Канал БАО и тракт передачи информации по K %1\n")
-				.arg(res_K ? "в норме" : "не в норме");
-
-	retData.F = (res_A && res_K);
-
-	all_data_str += QString("Канал БАО и тракт передачи информации")
-						.arg(retData.F ? "в норме" : "не в норме");
-	
-	all_data_str += "Общие данные";
-	all_data_str +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(retData.count_work);
-	all_data_str +=  QString("\nКол-во РО для аналога параметра сохранностиразрешающей способности: %1")
+	all_data_str +=  QString("\nКол-во РО для аналога параметра сохранности разрешающей способности: %1")
 				.arg(retData.count_k_work);
 	all_data_str +=  QString("\nМО и СКО детерминированные: \nМО = %1;\tСКО = %2")
 			.arg(retData.M1_d, 12, 'f').arg(retData.sigma1_d, 12, 'f');
@@ -474,7 +318,7 @@ QString BKOIMath::sArrayDataToStr(BKOICalcData bkoi_data, bool modulator_on) con
 	double K = modulator_on ? bkoi_data.K1 : bkoi_data.K2;
 	int A_K_ind = modulator_on ? 1 : 2;
 
-	QString s_data_str = QString("\nДанные по кадрам с %1 модулятором")
+	QString s_data_str = QString("Данные по кадрам с %1 модулятором")
 							.arg(modulator_on ? "открытым" : "закрытым");
 
 	s_data_str += QString("\nКоличество кадров: %1").arg(m_vect.count());

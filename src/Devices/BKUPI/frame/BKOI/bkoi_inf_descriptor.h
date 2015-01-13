@@ -12,20 +12,24 @@ public :
 	BKOIInfDescriptor();
 	bool setMode(QString mode);
 	void setFrameParams(int b_str, quint32 frame_size);
-	bool extinguishCalc(const QVector<quint16>& S, 
+	bool extinguishCalc(const std::vector<quint16>& S, 
 						const QByteArray& M, 
 						const QByteArray& G,
-						QVector<quint16>& R, 
+						std::vector<quint16>& R, 
 						quint32& count_mark, 
 						QString& msg) const;
 	bool checkTextInf(const QByteArray& ba, QString& str);
 	bool checkVideoInf(const QByteArray& ba, QString& str);
 	bool checkAllAndConvert(const QByteArray& ba, QString& str, QVector<VideoCadrInfo*>& video_inf);
-	bool mathFrames(const QList<QVector<quint16> >& S_list, 
-					const QList<QVector<quint16> >& S2_list, 
+	bool mathFrames(const std::list<std::vector<quint16> >& S_list, 
+					const std::list<std::vector<quint16> >& S2_list, 
 					const QByteArray& def_mask, 
 					BKOICalcData& retData,
 					QStringList& msgs);
+	void clearVideoInf()
+	{
+		frame_converter.clearFrameVideoData();
+	}
 private:
 	//BKOIXMLParser xml_parser;
 	BKOIMath bkoi_math;
