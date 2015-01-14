@@ -2084,7 +2084,7 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 }
 
 
-int MApplication::KONTROL_SI_SPO_BO_impl(int N, QVariantList ETALON1)
+int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 
@@ -2096,28 +2096,44 @@ int MApplication::KONTROL_SI_SPO_BO_impl(int N, QVariantList ETALON1)
 		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 	
 	QString fname = "";
-	QByteArray ba = (*getModuleReference<MKIModule>())->getFrameReceiver().getFrameWithPSPFullName(N, fname);
-
-	if(ba.isEmpty())
-		throw std::logic_error(QString("Ошибка: открытия файла %1").arg(fname).toLocal8Bit());
 	
-	
+	if(!FrameConverter::checkDirPath(IMYA_DIR))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
-							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
-							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-
-	BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
-
-	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	QDir dir(IMYA_DIR);
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"), 
+							QDir::NoDotAndDotDot | QDir::Files)
+		   )
 	{
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(fname));
+		if(!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if(ba.isEmpty())
+			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(fname).toLocal8Bit());
+
+		const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+		BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+
 		QString bkoi_str;
 		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
 		{
 			toProtocol("\n" + bkoi_str);
 			res = LOGIC_ERROR;
 		}
+
 	}
+	
+
 
 	return res;
 }

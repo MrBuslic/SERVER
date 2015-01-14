@@ -198,7 +198,7 @@ public:
 		cur_mode = mode;
 		pfi.setModeParams(mode, mode_params);
 		bytes_in_str = mode_params[1];
-		psp_size = mode_params.last();
+		psp_size = mode_params[26];
 	}
 	const ProcessFrameInf& getCBKInfDescriptor()
 	{

@@ -101,9 +101,6 @@ bool FrameConverter::setMode(QString _mode)
 	if((_mode != "ПИ8") && (_mode != "ПИ15")) 
 		return false;
 
-	if(_mode == mode)
-		return true;
-
 	ResourceLoader res_loader;
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	

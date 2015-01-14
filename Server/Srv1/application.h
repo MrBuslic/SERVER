@@ -851,7 +851,7 @@ public slots:
 	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
 	int KONTROL_SI_BAO(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS);
-	int KONTROL_SI_SPO_BO(int N, QVariantList ETALON1);
+	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
 	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

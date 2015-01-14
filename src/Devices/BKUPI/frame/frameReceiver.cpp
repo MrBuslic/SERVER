@@ -476,12 +476,12 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	receive_inf.remove(0, msgHeaderLen);
 	///потом удалить ибо отладочное
 	
-	QFile frame_file(QString("%1/shit_frame%2.bin").arg(getFramesPathWithPSP()).arg(frame_num));
+	/*QFile frame_file(QString("%1/shit_frame%2.bin").arg(getFramesPathWithPSP()).arg(frame_num));
 	if(!frame_file.open(QIODevice::WriteOnly))
 		return false;
 
 	frame_file.write(receive_inf, receive_inf.count());
-	frame_file.close();
+	frame_file.close();*/
 	////////////////////////////////////////////////////////////////////
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	checkHatAndRemove(receive_inf);
@@ -838,7 +838,7 @@ bool FrameTcpReceiver::setFramesPath(const QString& new_path)
 
 QString FrameTcpReceiver::getFramesPathWithPSP() const 
 {
-	return QString("%1/BEFORE_CLEAN").arg(frames_path);
+	return QString("%1/PSP").arg(frames_path);
 }
 
 QString FrameTcpReceiver::pspFramesCommonName() const
