@@ -88,6 +88,9 @@ private:
 	/// функция проверки КС
 	bool CheckKS(WORD * wd, WORD Len, WORD * KS);
 
+	/// Печать сообщения контроллера МКО
+	void PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * w);
+
 	/// слот получения ПУПСа
 	//void slotWaitPUPS(int KS, int chan, QVariantList data);
 
