@@ -18,7 +18,7 @@ public :
 						QVector<quint16>& R, 
 						quint32& count_mark, 
 						QString& msg) const;
-	bool checkTextInf(const QByteArray& ba, QString& str);
+	bool checkTextInf(const QByteArray& ba, QString& str, int flags = 0);
 	bool checkVideoInf(const QByteArray& ba, QString& str);
 	bool checkAllAndConvert(const QByteArray& ba, QString& str, QVector<VideoCadrInfo*>& video_inf);
 	bool mathFrames(const QVector<QVector<quint16> >& S_list, 
@@ -30,6 +30,7 @@ public :
 	{
 		frame_converter.clearFrameVideoData();
 	}
+	void setMathPrams(double mu, double delta);
 private:
 	//BKOIXMLParser xml_parser;
 	BKOIMath bkoi_math;

@@ -72,9 +72,9 @@ public:
 	*	\param _dif - необходимая минимальная разность аналогов параметров сохранности для канала 
 		с открытым и закрытым модулятором
 	*/
-	void setDiff(double _dif)
+	void setDelta(double _delta)
 	{
-		diff = _dif;
+		delta = _delta;
 	}
 	void setFrameSize(quint32 size)
 	{
@@ -184,7 +184,7 @@ private:
 	quint32 frame_size;
 	int word_in_str;
 	double m;
-	double diff;
+	double delta;
 };
 
 #endif

@@ -2083,7 +2083,46 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 	return res;
 }
 
-int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
+
+int MApplication::KONTROL_SI_SPO_BO_impl(int N, QVariantList ETALON1)
+{
+	int res = SUCCESS;
+
+	QString cur_mode = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->get_mode() 
+							: (*getModuleReference<MKPRMModule>())->get_mode();
+
+	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+	
+	QString fname = "";
+	QByteArray ba = (*getModuleReference<MKIModule>())->getFrameReceiver().getFrameWithPSPFullName(N, fname);
+
+	if(ba.isEmpty())
+		throw std::logic_error(QString("Ошибка: открытия файла %1").arg(fname).toLocal8Bit());
+	
+	
+
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+
+	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	{
+		QString bkoi_str;
+		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
+		{
+			toProtocol("\n" + bkoi_str);
+			res = LOGIC_ERROR;
+		}
+	}
+
+	return res;
+}
+
+int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
 
@@ -2095,20 +2134,6 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 		int count_in_str;
 		QVector<QVector<quint16> > frames_vect;
 	};
-	struct
-	{
-		bool operator() (QString& path)
-		{
-			path.trimmed();
-			if(path.isEmpty())
-				path = QCoreApplication::applicationDirPath();
-			
-			if(!path.contains(QRegExp("^\\w\\:.*")))
-				path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
-			
-			return true;
-		}
-	} checkDirPath;
 	
 	struct
 	{
@@ -2209,23 +2234,30 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 	} calcFrameVideoParams;
 
 	QByteArray g_ba;
-	QFile g_file(QCoreApplication::applicationDirPath() + "/g_frame.bin");
-	if(g_file.open(QIODevice::ReadOnly))
+	if(!IMYA_FAJLA_GAS.isEmpty() && !FrameConverter::checkDirPath(IMYA_FAJLA_GAS))
 	{
-		const int q10_header_size = 48;
-		QByteArray tmp_g_ba = g_file.readAll();
-		tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
-		for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
-		{
-			g_ba.push_back(*itr);
-			if(++itr == end)
-				break;
-		}
+		toProtocol(QString("Ошибка при чтнеии файла с кадром \"Гасящего\": директория  %1" 
+							"не существует").arg(IMYA_FAJLA_GAS));
+		res = LOGIC_ERROR;
 	}
-	g_file.close();
+	else
+	{
+		QFile g_file(IMYA_FAJLA_GAS);
+		if(g_file.open(QIODevice::ReadOnly))
+		{
+			const int q10_header_size = 48;
+			QByteArray tmp_g_ba = g_file.readAll();
+			tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
+			for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
+			{
+				g_ba.push_back(*itr);
+				if(++itr == end)
+					break;
+			}
+		}
+		g_file.close();
+	}
 
-
-	
 	bool only_extinguish = IMYA_DIR_ZM.trimmed().isEmpty();
 
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
@@ -2233,15 +2265,15 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
-
+	bkoi_desc.setMathPrams(POROG_KOEF, MIN_RAZN);
 	
-	if(!checkDirPath(IMYA_DIR_OM))
+	if(!FrameConverter::checkDirPath(IMYA_DIR_OM))
 	{
 		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR_OM));
 		res = LOGIC_ERROR;
 	}
 	
-	if(!checkDirPath(IMYA_DIR_ZM))
+	if(!FrameConverter::checkDirPath(IMYA_DIR_ZM))
 	{
 		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR_ZM));
 		res = LOGIC_ERROR;

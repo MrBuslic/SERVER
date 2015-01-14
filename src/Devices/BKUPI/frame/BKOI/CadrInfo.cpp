@@ -1424,10 +1424,14 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 			}
 		}
 
-		if(inf_types & KS_INF)
+		if( (inf_types & KS_ALL_INF) || (inf_types & R1_INF) )
 		{
 			foreach(const KS& ks, ks_list)
 			{
+				//Если проверяем только R1
+				if(!(inf_types & KS_ALL_INF) && (inf_types & R1_INF) && !ks.name.contains("R1"))
+					continue;
+
 				//Определяем длину массива для контрольной суммы
 				int length = (ks.BitLength + 7)/8;
 				if (length < 0)

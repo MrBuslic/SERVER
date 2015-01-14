@@ -242,6 +242,7 @@ public:
 	{
 		 hat_size = frame_hat_size;
 	}
+	QByteArray getFrameWithPSPFullName(int i, QString& fname) const;
 protected:
 	void run();
 private:
@@ -269,6 +270,8 @@ private:
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
 private:
+	QString getFramesPathWithPSP() const;
+	QString pspFramesCommonName() const;
 	bool checkKRO(const QByteArray& ba);
 	bool saveFrame(QByteArray& receive_inf);
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);

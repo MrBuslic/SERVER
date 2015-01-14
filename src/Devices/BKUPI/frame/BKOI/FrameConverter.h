@@ -25,6 +25,8 @@ public:
 	}
 	const QVector<VideoCadrInfo*>& getVideoInfVect() const;
 	bool setMode(QString _mode);
+
+	static bool checkDirPath(QString& path);
 private:
 	QString mode;
 	//Флажок снятия ПСП

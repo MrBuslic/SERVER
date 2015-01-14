@@ -251,11 +251,11 @@ QStringList BKOIMath::implCalc(const QVector<QVector<quint16> >& S_list, const Q
 
 	QString all_data_str = "";
 
-	bool res_A = ( retData.A1 - (diff / 100 * retData.A1) ) > retData.A2;
+	bool res_A = ( retData.A1 - (delta / 100 * retData.A1) ) > retData.A2;
 	all_data_str += QString("Канал БАО и тракт передачи информации по А %1\n")
 				.arg(res_A ? "НОРМА" : "НЕ НОРМА");
 
-	bool res_K = ( retData.K1 - (diff / 100 * retData.K1) ) > retData.K2;
+	bool res_K = ( retData.K1 - (delta / 100 * retData.K1) ) > retData.K2;
 	all_data_str += QString("Канал БАО и тракт передачи информации по K %1\n")
 				.arg(res_K ? "НОРМА" : "НЕ НОРМА");
 
