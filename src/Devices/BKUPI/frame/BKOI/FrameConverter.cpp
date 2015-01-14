@@ -58,9 +58,47 @@ void FrameConverter::setPSPRemoveFlag(bool flag)
 	kadr_struct.setRemovePSP(flag);
 }
 
+bool FrameConverter::checkDirPath(QString& path)
+{
+	path.trimmed();
+	if(path.isEmpty())
+		path = QCoreApplication::applicationDirPath();
+			
+	if(!path.contains(QRegExp("^\\w\\:.*")))
+		path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
+			
+	return QFileInfo(path).exists();
+}
+
 bool FrameConverter::setMode(QString _mode)
 {
-	if((mode != "ПИ8") && (mode != "ПИ15")) 
+	struct  
+	{
+		QString operator() (QString mode, ResourceLoader& res_loader)
+		{
+			QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+			int mode_num = (mode == "ПИ15") ? 15 : 8;
+			QString path = QString("ikadr%1.xml").arg(mode_num);
+			QString res_data_str = "";
+			if(checkDirPath(path))
+			{
+				QFile file(path);
+				file.open(QIODevice::ReadOnly | QIODevice::Text);
+				res_data_str = file.readAll();
+				file.close();
+			}
+			else
+				res_data_str = codec->fromUnicode(static_cast<const char*>(
+				res_loader.GetResourcePtr(QString("IDR_BKOI_IK%1").arg(mode_num).toStdWString().c_str(), 
+										  QString("BKOI_IK%1").arg(mode_num).toStdWString().c_str())
+				));
+			return res_data_str;
+		}
+	} readParams;
+
+
+
+	if((_mode != "ПИ8") && (_mode != "ПИ15")) 
 		return false;
 
 	if(_mode == mode)
@@ -68,25 +106,11 @@ bool FrameConverter::setMode(QString _mode)
 
 	ResourceLoader res_loader;
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+	
 		
-	_mode = mode;
+	mode = _mode;
 
-	if(mode == "ПИ15")
-	{
-		QString res_data_str = codec->fromUnicode(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_BKOI_IK15", L"BKOI_IK15")));
-		if (res_data_str.isEmpty())
-			return false;
+	kadr_struct = KadrStruct(readParams(mode, res_loader));
 
-		kadr_struct = KadrStruct(res_data_str);
-	}
-	else
-	{
-		QString res_data_str = codec->fromUnicode(static_cast<const char*>(res_loader.GetResourcePtr(L"IDR_BKOI_IK8", L"BKOI_IK8")));
-		if (res_data_str.isEmpty())
-			return false;
-
-		kadr_struct = KadrStruct(res_data_str);
-	}
 	return true;
 }

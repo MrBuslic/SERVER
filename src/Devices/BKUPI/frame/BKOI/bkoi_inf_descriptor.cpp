@@ -15,18 +15,23 @@ bool BKOIInfDescriptor::setMode(QString mode)
 
 bool BKOIInfDescriptor::checkVideoInf(const QByteArray& ba, QString& str)
 {
+	frame_converter.setPSPRemoveFlag(false);
 	return frame_converter.CadrAnalysis(ba, str, KadrStruct::VIDEO_INF);
 }
 
-bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str)
+bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str, int flags)
 {
-	return frame_converter.CadrAnalysis(ba, str, KadrStruct::TEXT_INF,  
-		TextInfo::KS_INF | TextInfo::IS_NULL_INF);
+	frame_converter.setPSPRemoveFlag(false);
+	if(flags == 0)
+		flags = TextInfo::KS_ALL_INF | TextInfo::IS_NULL_INF;
+
+	return frame_converter.CadrAnalysis(ba, str, KadrStruct::TEXT_INF, flags);
 }
 bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba, 
 											QString& str, 
 											QVector<VideoCadrInfo*>& video_inf)
 {
+	frame_converter.setPSPRemoveFlag(false);
 	bool res = frame_converter.CadrAnalysis(ba, str, 
 		KadrStruct::TEXT_INF | KadrStruct::VIDEO_INF, TextInfo::ALL_INF);
 
@@ -39,30 +44,15 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 	return res;
 }
 
-bool BKOIInfDescriptor::mathOneFrame(VideoCadrInfo* vci, 
-									bool modulator_on, 
-									QStringList& msgs)
-{
-	QList<QVector<quint16> > s_list, s2_list;
-	if(modulator_on)
-		s_list.push_back(vci->array_video);
-	else
-		s_list.push_back(vci->array_video);
 
-	BKOICalcData bkoi_math_data;
-	msgs = bkoi_math.implCalc(s_list, s2_list, vci->mask, bkoi_math_data);
-
-	return bkoi_math_data.F;
-}
-
-bool BKOIInfDescriptor::mathFrames( const QList<QVector<quint16> >& S_list, 
-									const QList<QVector<quint16> >& S2_list, 
+bool BKOIInfDescriptor::mathFrames( const QVector<QVector<quint16> >& S_list, 
+									const QVector<QVector<quint16> >& S2_list, 
 									const QByteArray& def_mask, 
 									BKOICalcData& retData,
 									QStringList& msgs)
 {
 
-	QSettings settings(QCoreApplication::applicationDirPath() + "/bkoi_math.ini");
+	/*QSettings settings(QCoreApplication::applicationDirPath() + "/bkoi_math.ini");
 	if(!settings.contains("mu"))
 		settings.setValue("mu", 0.0);
 
@@ -74,7 +64,7 @@ bool BKOIInfDescriptor::mathFrames( const QList<QVector<quint16> >& S_list,
 	settings.sync();
 
 	bkoi_math.setDiff(dif);
-	bkoi_math.setMu(mu);
+	bkoi_math.setMu(mu);*/
 	msgs = bkoi_math.implCalc(S_list, S2_list, def_mask, retData);
 
 	return retData.F;
@@ -93,4 +83,10 @@ void BKOIInfDescriptor::setFrameParams(int b_str, quint32 frame_size)
 {
 	bkoi_math.setFrameSize(frame_size);
 	bkoi_math.setWordsInStr(b_str);
+}
+
+void BKOIInfDescriptor::setMathPrams(double mu, double delta)
+{
+	bkoi_math.setMu(mu);
+	bkoi_math.setDelta(delta);
 }

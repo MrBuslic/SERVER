@@ -243,7 +243,7 @@ public:
 	unsigned short end_text_character;
 	//Признак прямого порядка байт в текстовом поле
 	bool direct_byte_order;
-	enum INF_TYPES{EL_INF = 1, BM_INF = 2, KS_INF = 4, IS_NULL_INF = 8, ALL_INF = 0xF};
+	enum INF_TYPES{EL_INF = 1, BM_INF = 2, KS_ALL_INF = 4, IS_NULL_INF = 8, R1_INF = 16, ALL_INF = 0xFF};
 	//Массив для отобображения текстовых элементов в исходном кадре
 	QString cur_text;
 	QList<ElementPositionSet> element_array_list;

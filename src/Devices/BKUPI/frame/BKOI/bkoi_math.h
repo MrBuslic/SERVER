@@ -72,9 +72,9 @@ public:
 	*	\param _dif - необходимая минимальная разность аналогов параметров сохранности для канала 
 		с открытым и закрытым модулятором
 	*/
-	void setDiff(double _dif)
+	void setDelta(double _delta)
 	{
-		diff = _dif;
+		delta = _delta;
 	}
 	void setFrameSize(quint32 size)
 	{
@@ -100,28 +100,15 @@ public:
 							quint32& count_mark, 
 							QString& msg) const;
 
-	bool extinguishCalc( const QString& S_fname, 
-							const QString& M_fname, 
-							const QString& G_fname, 
-							QVector<quint16>& R, 
-							quint32& count_mark, 
-							QString& msg) const;
 
-	QStringList BKOIMath::implCalc( const QStringList& S1_f_list, 
-									const QStringList& S2_f_list, 
-									const QStringList& Mask_f_list, 
-									BKOICalcData& retData) const;
-
-	QStringList BKOIMath::implCalc( const QList<QVector<quint16> >& S_list, 
-									const QList<QVector<quint16> >& S2_list, 
-									/*const QList<QByteArray>& Mask_f_list,*/
+	QStringList BKOIMath::implCalc( const QVector<QVector<quint16> >& S_list, 
+									const QVector<QVector<quint16> >& S2_list, 
 									const QByteArray& def_mask, 
 									BKOICalcData& retData) const;
-	static void calcMask(const QList<QByteArray>& mask_list, QByteArray& Mask);
+	static void calcMask(const QByteArray& ba, QByteArray& Mask);
 private:
 	QList<QVector<quint16>> readFrame(qint64 size, QString fname) const;
-	void calcMask(const QStringList& str_list, QByteArray& Mask, qint64 size) const;
-	void implDeterminateVals(const QList<QVector<quint16> >& S1_list, const QByteArray& Mask, 
+	void implDeterminateVals(const QVector<QVector<quint16> >& S1_list, const QByteArray& Mask, 
 			BKOICalcData& retData) const;
 	/**
 	*	\brief Функция расчета параметра перепада сигнала для серии кадров
@@ -131,7 +118,7 @@ private:
 	*	\param count_work - количество рабочих отсчетов
 	*	\return Параметр перепада сигнала для серии кадров
 	*/
-	double dropParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
+	double dropParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
 		const quint32 count_work) const;
 	/**
 	*	\brief Функция расчета амплитудного параметра сигнала для серии кадров
@@ -141,7 +128,7 @@ private:
 	*	\param count_work - количество рабочих отсчетов
 	*	\return Параметр амплитудный параметр сигнала для серии кадров
 	*/
-	double implParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
+	double implParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
 		BKOICalcData& retData, const quint32 count_work, bool modulator_on) const;
 	/**
 	*	\brief Функция вычисления минимального размера маски
@@ -157,7 +144,7 @@ private:
 		ШПК/УПК БАО в теплом состояни
 	*	\param D - средняя амплитуда в каждом отсчете для серии кадров темнового тока
 	*/
-	void averageMatrixCalc(const QList<QVector<quint16> >& S_list, QVector<double>& D) const;
+	void averageMatrixCalc(const QVector<QVector<quint16> >& S_list, std::vector<double>& D) const;
 	/**
 	*	\brief Функция вычисления минимального размера маски для параметра перепада сигнала
 	*	\param Mask - маска серии кадров с закрытым и открытым модулятором
@@ -197,7 +184,7 @@ private:
 	quint32 frame_size;
 	int word_in_str;
 	double m;
-	double diff;
+	double delta;
 };
 
 #endif

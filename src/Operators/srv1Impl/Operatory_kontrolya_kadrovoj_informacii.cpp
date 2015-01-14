@@ -584,7 +584,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 			if(!val || !val2)
 				throw std::logic_error(QString("Отсутствие символа %1")
-				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val))
+				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val != 0))
 				.toStdString().c_str()
 				);
 
@@ -1603,7 +1603,7 @@ int MApplication::OTKLYUCHIT_MKI_impl()
 	if(!frameSender.setMKU_RU(FrameTcpSender::MU))
 		throw std::logic_error("Ошибка установки режима МУ МКИ");
 
-	mki_dev->stopMKI();
+	//mki_dev->stopMKI();
 
 	toProtocol("Для возобновления работы со шкафом МКИ необходимо выключить режим МУ");
 	
@@ -2083,43 +2083,70 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 	return res;
 }
 
-int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
+
+int MApplication::KONTROL_SI_SPO_BO_impl(int N, QVariantList ETALON1)
+{
+	int res = SUCCESS;
+
+	QString cur_mode = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->get_mode() 
+							: (*getModuleReference<MKPRMModule>())->get_mode();
+
+	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+	
+	QString fname = "";
+	QByteArray ba = (*getModuleReference<MKIModule>())->getFrameReceiver().getFrameWithPSPFullName(N, fname);
+
+	if(ba.isEmpty())
+		throw std::logic_error(QString("Ошибка: открытия файла %1").arg(fname).toLocal8Bit());
+	
+	
+
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+
+	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	{
+		QString bkoi_str;
+		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
+		{
+			toProtocol("\n" + bkoi_str);
+			res = LOGIC_ERROR;
+		}
+	}
+
+	return res;
+}
+
+int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
 
 	struct DataForMath
 	{
 		DataForMath(){};
-		QList<QByteArray> mask_list;
+		QByteArray mask;
 		quint32 frame_size;
 		int count_in_str;
-		QList<QVector<quint16> > frames_vect;
+		QVector<QVector<quint16> > frames_vect;
 	};
-	struct
-	{
-		bool operator() (QString& path)
-		{
-			path.trimmed();
-			if(path.isEmpty() || !QFileInfo(path).exists())
-				return false;
-			
-			if(!path.contains(QRegExp("^\\w\\:.*")))
-				path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
-			
-			return true;
-		}
-	} checkDirPath;
 	
 	struct
 	{
-		bool operator() (BKOIInfDescriptor& bkoi_desc, const QStringList& str_list, DataForMath spk_data, 
-				DataForMath upk_data, const QByteArray& g_ba, 
+		bool operator() (BKOIInfDescriptor& bkoi_desc, const QString path, 
+				const QStringList& str_list, DataForMath& spk_data, 
+				DataForMath& upk_data, const QByteArray& g_ba, 
 				QStringList& ext_str_list, QStringList& err_list)
 		{
 			bool res = true;
+			int i = 0;
 			foreach(const QString& fname, str_list)
 			{
-				QFile file(fname);
+				QFile file(QString("%1/%2").arg(path).arg(fname));
 				if(!file.open(QIODevice::ReadOnly))
 				{
 					err_list.push_back(QString("Ошибка чтения файла %1").arg(fname));
@@ -2138,145 +2165,197 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM)
 						QString tmp_str = "";
 						QVector<quint16> r_arr;
 						res &= bkoi_desc.extinguishCalc(vci->array_video, vci->mask, g_ba, r_arr, r_count, tmp_str);
-						ext_str_list.push_back(QString("Кадр %1\n%2\n").arg(fname).arg(tmp_str));
+						ext_str_list.push_back(QString("Кадр %1\n%2\n").arg(file.fileName()).arg(tmp_str));
 
 						spk_data.frame_size = vci->string_number * vci->count_number;
 						spk_data.count_in_str = vci->count_number;
 						spk_data.frames_vect.push_back(vci->array_video);
-						spk_data.mask_list.push_back(vci->mask);	
+						BKOIMath::calcMask(vci->mask, spk_data.mask);
 					}
 					else
 					{
 						upk_data.frame_size = vci->string_number * vci->count_number;
 						upk_data.count_in_str = vci->count_number;
 						upk_data.frames_vect.push_back(vci->array_video);
-						upk_data.mask_list.push_back(vci->mask);	
+						BKOIMath::calcMask(vci->mask, upk_data.mask);
 					}
+
+					/*QByteArray mtmp;
+					for(int l = 0; l < 48; ++l)
+						mtmp.push_back(char(0x0));
+					for(int j = 0; j < vci->mask.size(); ++j)
+					{
+						mtmp.push_back(vci->mask[j]);
+						mtmp.push_back(char(0x0));
+					}
+					QFile tmpf(QString("%1/mask_file%2.q10").arg(path).arg(++i));
+					tmpf.open(QIODevice::WriteOnly);
+					tmpf.write(mtmp);
+					tmpf.close();
+
+
+					QByteArray vtmp;
+					for(int l = 0; l < 48; ++l)
+						vtmp.push_back(char(0x0));
+					for(int j = 0; j < vci->array_video.size(); ++j)
+					{
+						vtmp.push_back(char(vci->array_video[j]));
+						vtmp.push_back(char(vci->array_video[j] >> 8));
+					}
+					QFile tmpf2(QString("%1/video_file%2.q10").arg(path).arg(++i));
+					tmpf2.open(QIODevice::WriteOnly);
+					tmpf2.write(vtmp);
+					tmpf2.close();*/
 				}
-				file.close();
+				bkoi_desc.clearVideoInf();
 			}
 			return res;
 		}
 	} getQ10Files;
 
-	QByteArray g_ba;
-	QFile g_file(QCoreApplication::applicationDirPath() + "/g_frame.bin");
-	if(g_file.open(QIODevice::ReadOnly))
-		g_ba = g_file.readAll();
-	
-	g_file.close();
+	struct  
+	{
+		bool operator() (QString str_type, DataForMath& om_data, DataForMath& zm_data, const QByteArray& def_mask, BKOIInfDescriptor& bkoi_desc, QStringList& msgs)
+		{
+			msgs.clear();
+			msgs.push_back(QString("Для серии кадров ") + str_type);
+			msgs.push_back("----------------------------------------------------------------");
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+			QByteArray mask_ba = def_mask;
+			BKOIMath::calcMask(om_data.mask, mask_ba);
+			om_data.mask.clear();
+			BKOIMath::calcMask(zm_data.mask, mask_ba);
+			zm_data.mask.clear();
+			bkoi_desc.setFrameParams(om_data.count_in_str, om_data.frame_size);
+
+			BKOICalcData bkoi_calc;
+			return bkoi_desc.mathFrames(om_data.frames_vect, zm_data.frames_vect, mask_ba, bkoi_calc, msgs);
+		}
+	} calcFrameVideoParams;
+
+	QByteArray g_ba;
+	if(!IMYA_FAJLA_GAS.isEmpty() && !FrameConverter::checkDirPath(IMYA_FAJLA_GAS))
+	{
+		toProtocol(QString("Ошибка при чтнеии файла с кадром \"Гасящего\": директория  %1" 
+							"не существует").arg(IMYA_FAJLA_GAS));
+		res = LOGIC_ERROR;
+	}
+	else
+	{
+		QFile g_file(IMYA_FAJLA_GAS);
+		if(g_file.open(QIODevice::ReadOnly))
+		{
+			const int q10_header_size = 48;
+			QByteArray tmp_g_ba = g_file.readAll();
+			tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
+			for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
+			{
+				g_ba.push_back(*itr);
+				if(++itr == end)
+					break;
+			}
+		}
+		g_file.close();
+	}
+
+	bool only_extinguish = IMYA_DIR_ZM.trimmed().isEmpty();
+
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
-
-	QDir om_dir(IMYA_DIR_OM), zm_dir(IMYA_DIR_ZM);
-
-	if(!checkDirPath(IMYA_DIR_OM))
+	bkoi_desc.setMathPrams(POROG_KOEF, MIN_RAZN);
+	
+	if(!FrameConverter::checkDirPath(IMYA_DIR_OM))
 	{
 		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR_OM));
-		return LOGIC_ERROR;
-	}
-
-	if(!checkDirPath(IMYA_DIR_ZM))
-	{
-		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR_ZM));
-		return LOGIC_ERROR;
+		res = LOGIC_ERROR;
 	}
 	
-	toProtocol("Определение состояния канала ШПК/УПК БАО и тракта передачи информации "\
-				"по амплитудному параметру и параметру перепада сигнала");
-	toProtocol("----------------------------------------------------------------");
+	if(!FrameConverter::checkDirPath(IMYA_DIR_ZM))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR_ZM));
+		res = LOGIC_ERROR;
+	}
 
+	QDir om_dir(IMYA_DIR_OM), zm_dir(IMYA_DIR_ZM);
+	
 	QString res_str = "";
 	DataForMath om_spk_data, zm_spk_data, om_upk_data, zm_upk_data;
 	QStringList om_ext_list, zm_ext_list, err_list;
-	if(!getQ10Files(bkoi_desc, om_dir.entryList(QDir::NoDotAndDotDot | QDir::Files),
-				om_spk_data, om_upk_data, g_ba, om_ext_list, err_list))
+	if(!getQ10Files(bkoi_desc, om_dir.absolutePath(),
+			om_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files),
+			om_spk_data, om_upk_data, g_ba, om_ext_list, err_list))
 	{
 		res = LOGIC_ERROR;
 	}
 
-	if(!getQ10Files(bkoi_desc, zm_dir.entryList(QDir::NoDotAndDotDot | QDir::Files), 
+	if(!only_extinguish)
+	{
+		if(!getQ10Files(bkoi_desc, zm_dir.absolutePath(),
+				zm_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files), 
 				zm_spk_data, zm_upk_data, g_ba, zm_ext_list, err_list))
-	{
-		res = LOGIC_ERROR;
+		{
+			res = LOGIC_ERROR;
+		}
 	}
-
 	foreach(const QString& err_str, err_list)
 		toProtocol(err_str);
 
-	if(om_spk_data.frames_vect.isEmpty() && om_upk_data.frames_vect.isEmpty() && 
-		zm_spk_data.frames_vect.isEmpty() && zm_upk_data.frames_vect.isEmpty() )
+	if(om_spk_data.frames_vect.empty() && om_upk_data.frames_vect.empty() && 
+		zm_spk_data.frames_vect.empty() && zm_upk_data.frames_vect.empty() )
 	{
-		toProtocol("Ошибка массивы с информацей пусты");
+		toProtocol("Ошибка: массивы с информацей пусты");
 		return LOGIC_ERROR;
 	}
 
-	if(!om_spk_data.frames_vect.isEmpty())
+	if(!om_ext_list.isEmpty())
 	{
-		toProtocol("Для серии кадров ШПК");
-		toProtocol("----------------------------------------------------------------");
-
-		QByteArray mask_ba;
-		QList<QByteArray> mask_list;
-		std::copy(om_spk_data.mask_list.begin(), om_spk_data.mask_list.end(), std::back_inserter(mask_list));
-		om_spk_data.mask_list.clear();
-
-		std::copy(zm_spk_data.mask_list.begin(), zm_spk_data.mask_list.end(), std::back_inserter(mask_list));
-		zm_spk_data.mask_list.clear();
-
-		BKOIMath::calcMask(mask_list, mask_ba);
-		mask_list.clear();
-		BKOICalcData bkoi_calc;
-
-		QStringList msgs;
-
-		bkoi_desc.setFrameParams(om_spk_data.count_in_str, om_spk_data.frame_size);
-		if(!bkoi_desc.mathFrames(om_spk_data.frames_vect, zm_spk_data.frames_vect, mask_ba, bkoi_calc, msgs))
-			res = LOGIC_ERROR;
-
-		foreach(const QString& str, msgs)
-			toProtocol(str);
-
 		toProtocol("Определение состояния БАО и тракта передачи информации "\
-					"по \"Гасящему\" импульсу в кадре ШПК БАО с открытым модулятором");
+			"по \"Гасящему\" импульсу в кадре ШПК БАО с открытым модулятором");
 
 		foreach(const QString& str, om_ext_list)
 			toProtocol(str);
+	}
 
+	if(!zm_ext_list.isEmpty())
+	{
 		toProtocol("Определение состояния БАО и тракта передачи информации "\
-					"по \"Гасящему\" импульсу в кадре ШПК БАО с открытым модулятором");
+			"по \"Гасящему\" импульсу в кадре ШПК БАО с закрытым модулятором");
 
 		foreach(const QString& str, zm_ext_list)
 			toProtocol(str);
 	}
 
-	if(!om_upk_data.frames_vect.isEmpty())
+	if(!only_extinguish)
 	{
-		toProtocol("Для серии кадров УПК");
+		toProtocol("Определение состояния канала ШПК/УПК БАО и тракта передачи информации "\
+			"по амплитудному параметру и параметру перепада сигнала");
 		toProtocol("----------------------------------------------------------------");
 
-		QByteArray mask_ba;
-		QList<QByteArray> mask_list;
-		std::copy(om_upk_data.mask_list.begin(), om_upk_data.mask_list.end(), std::back_inserter(mask_list));
-		om_upk_data.mask_list.clear();
+		if(!om_spk_data.frames_vect.empty())
+		{
+			QStringList msgs;
+			if(!calcFrameVideoParams("ШПК", om_spk_data, zm_spk_data, g_ba, bkoi_desc, msgs))
+				res = LOGIC_ERROR;
 
-		std::copy(zm_upk_data.mask_list.begin(), zm_upk_data.mask_list.end(), std::back_inserter(mask_list));
-		zm_upk_data.mask_list.clear();
+			foreach(const QString& str, msgs)
+				toProtocol(str);
+		}
 
-		BKOIMath::calcMask(mask_list, mask_ba);
-		mask_list.clear();
+		if(!om_upk_data.frames_vect.empty())
+		{
+			QStringList msgs;
+			g_ba.clear();
+			if(!calcFrameVideoParams("УПК", om_upk_data, zm_upk_data, g_ba, bkoi_desc, msgs))
+				res = LOGIC_ERROR;
 
-		BKOICalcData bkoi_calc;
-		QStringList msgs;
-		bkoi_desc.setFrameParams(om_upk_data.count_in_str, om_upk_data.frame_size);
-		if(!bkoi_desc.mathFrames(om_upk_data.frames_vect, zm_upk_data.frames_vect, mask_ba, bkoi_calc, msgs))
-			res = LOGIC_ERROR;
+			foreach(const QString& str, msgs)
+				toProtocol(str);
+		}
 
-		foreach(const QString& str, msgs)
-			toProtocol(str);
 	}
-
+	
 	return res;
 }

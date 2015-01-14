@@ -581,10 +581,13 @@ void MKPRMReceiver::run()
 		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 		res_str += pfi.fetchCBKInf(receive_inf);
 
-		QString bkoi_str;
-		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-			res_str += "\n" + bkoi_str;
-		
+		/*if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		{
+			QString bkoi_str;
+			if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+				res_str += "\n" + bkoi_str;
+		}*/
+
 		FrameInf fi;
 		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
 		if((frame_num >= frame_for_sync_num) || (frame_num <= (frame_for_sync_num + 2)))
@@ -746,9 +749,12 @@ void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	res_str += pfi.fetchCBKInf(ba);
 	
-	QString bkoi_str;
-	if(!pfi.getBKOIDesc().checkTextInf(ba, bkoi_str))
-		res_str += "\n" + bkoi_str;
+	/*if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		{
+			QString bkoi_str;
+			if(!pfi.getBKOIDesc().checkTextInf(ba, bkoi_str))
+				res_str += "\n" + bkoi_str;
+	}*/
 
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(ba, fi, imit_inf);

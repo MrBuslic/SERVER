@@ -523,15 +523,10 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 			
 			
 	//Переносим информацию в результирующий массив
-	output_data->array_video.resize(output_data->kadr_number * output_data->string_number * output_data->count_number);
-	for (unsigned int i = 0; i < output_data->kadr_number * output_data->string_number; i++)
-	{
-		for (unsigned int j = 0; j < output_data->count_number; j++)
-		{
-			output_data->array_video[i*output_data->count_number + j] = Kadr[i*output_data->count_number + j];
-		}
-	}
-
+	quint32 frame_size = output_data->kadr_number * output_data->string_number * output_data->count_number;
+	output_data->array_video.resize(frame_size);
+	std::copy(Kadr, Kadr + frame_size, output_data->array_video.begin());
+	
 	//Заполняем массив с левыми и правыми границами
 	output_data->border_array.resize(n_pol);
 	for (unsigned int i = 0; i < output_data->border_array.size(); i++)

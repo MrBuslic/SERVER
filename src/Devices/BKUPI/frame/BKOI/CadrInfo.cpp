@@ -1424,10 +1424,14 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 			}
 		}
 
-		if(inf_types & KS_INF)
+		if( (inf_types & KS_ALL_INF) || (inf_types & R1_INF) )
 		{
 			foreach(const KS& ks, ks_list)
 			{
+				//Если проверяем только R1
+				if(!(inf_types & KS_ALL_INF) && (inf_types & R1_INF) && !ks.name.contains("R1"))
+					continue;
+
 				//Определяем длину массива для контрольной суммы
 				int length = (ks.BitLength + 7)/8;
 				if (length < 0)
@@ -1644,7 +1648,7 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 
 
 //Конструктор класса из файла xml
-KadrStruct::KadrStruct(const QString& file_data) //Имя файла с данными
+KadrStruct::KadrStruct(const QString& file_data) : flag_remove_PSP(false) //Имя файла с данными
 {
 	//Инициализируем переменные значениями по умолчанию
 	string_length = 0;
@@ -1652,7 +1656,8 @@ KadrStruct::KadrStruct(const QString& file_data) //Имя файла с данн
 	string_param_video = 0;
 	begin_param_video_character = 0;
 	CRC_polynome = 0x4C11DB7;
-
+	if(file_data.isEmpty())
+		return;
 	//Открываем файл с параметрами расположения информации в исходном кадре
 	//Анализируем структуру файла
 	QXmlStreamReader xml_reader;
@@ -2344,7 +2349,8 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 			//Create mask
 			output->mask.resize(output->array_video.size());
-			std::fill(output->mask.begin(), output->mask.end() , 0);
+			std::fill(output->mask.begin(), output->mask.end() , 1);
+
 			int cur_str = 0;
 			for(int l = 0; l < output->border_array.size(); ++l)
 			{
@@ -2356,9 +2362,24 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 						break;
 
 					int  m_str_count = border.right_border - border.left_border;
-					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 1);
+					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
 				}
 			}
+
+			//Окончание кадра соотвествует 0xFF 0xFF
+			quint32 frame_stop_byte = output->array_video.size();
+			auto f_itr = std::find_if(output->array_video.begin(), output->array_video.end(), 
+										[](const unsigned short& val){ return (val == 0xffff);}
+									 );
+			
+			if(f_itr != output->array_video.end())
+				frame_stop_byte = std::distance(output->array_video.begin(), f_itr);
+			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
+			/*for(int i = 0; i < output->array_video.size(); ++i)
+			{
+				if(output->array_video[i] == 0x0)
+					output->mask[i] = 1;
+			}*/
 			output->type = type;
 			vci_vect.push_back(output);
 
@@ -2395,6 +2416,12 @@ bool KadrStruct::GetAnalysisResult (const QByteArray& ba,								//Имя кад
 	bool res = true;
 	//Получаем поток со снятым ПСП
 	QVector<quint8> stream_without_psp;
+	if(ba.size() < string_length * string_count)
+	{
+		result = QString("Ошибка обработки текстовой информации размер кадра меньше допустимого.\r\n");
+		error_message = QString("Ошибка обработки текстовой информации размер кадра меньше допустимого");
+		return false;
+	}
 	if (GetStreamWithoutPSP(ba, stream_without_psp) == false)
 	{
 		result = "Ошибка чтения из файла (снятия ПСП)\r\n";
@@ -2479,18 +2506,25 @@ bool KadrStruct::GetStreamWithoutPSP (const QByteArray& ba,
 	psp.resize(string_length);
 	std::copy_n(ba.begin() + PSP_string * string_length, string_length, psp.begin());
 
-
-	//Читаем строки из файла и снимаем ПСП
-	quint64 ind = 0;
-	while (ind < ba.size())
+	//Снимаем ПСП только если установлен флажок
+	if (flag_remove_PSP == true)
 	{
-		//Снимаем ПСП только если установлен флажок
-		if (flag_remove_PSP == true)
+		//Читаем строки из файла и снимаем ПСП
+		quint64 ind = 0;
+		while (ind < ba.size())
+		{
+		
 			for(int i = 0; i < string_length; ++i, ++ind)
 			{
 				unsigned char val = ba.at(ind) ^ psp[i];
 				output_stream.push_back(val);
 			}
+		}
+	}
+	else
+	{
+		output_stream.resize(ba.count());
+		std::copy(ba.begin(), ba.end(), output_stream.begin());
 	}
 
 	//Возвращаем результат преобразования
