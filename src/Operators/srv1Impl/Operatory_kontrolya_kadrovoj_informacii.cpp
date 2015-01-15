@@ -2095,13 +2095,12 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
 		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 	
-	QString fname = "";
 	
 	if(!FrameConverter::checkDirPath(IMYA_DIR))
 		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
 
 	QDir dir(IMYA_DIR);
-	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"), 
+	foreach(QString fname, dir.entryList(QStringList() << QString("*frame*.bin"), 
 							QDir::NoDotAndDotDot | QDir::Files)
 		   )
 	{
