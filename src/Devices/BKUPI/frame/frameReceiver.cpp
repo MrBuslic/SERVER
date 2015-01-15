@@ -344,7 +344,7 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	frames_path = default_frames_path;
 	//checkPath(frames_path);
 	checkPath(frames_path);
-	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
+	checkPath(getFramesPathWithPSP());
 //	connect(&pfi, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocol(QString)));
 }
 

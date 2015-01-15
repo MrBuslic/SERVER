@@ -121,7 +121,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	{
 		SRMinit::Instance();
 		//addModule<SCHWARZModule>();
-		schwarz_found = SCHWARZModule::found;
+		/*schwarz_found = SCHWARZModule::found;
 		addModule<FOIModule>();
 		addModule<RS422Module>();
 		addModule<OLSModule>();
@@ -155,10 +155,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		tmp_omni_bu->setDevice(*getModuleReference<OMNIBUSModule>());
 
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
-		addModule<KPRMModule>(false);
+		addModule<KPRMModule>(false);*/
 		addModule<MKIModule>(false);
-		addModule<GSCHModule>(false);
-		addModule<STUFFModule>(false);
+		/*addModule<GSCHModule>(false);
+		addModule<STUFFModule>(false);*/
 	}
 	catch (std::exception& err)
 	{

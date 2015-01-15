@@ -524,7 +524,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	int res = SUCCESS;
 	const int start_pos = 1;
 	int int_bv = decode_bv(BV);
-	enum KB_NUM_EVENTS {OK = 0, KU = 1, NSHS_CHIS = 2, MIRPK = 3};
+	enum KB_NUM_EVENTS {OK = 0,  KU = 2, NSHS = 4, CHIS = 5, MIRPK = 6};
 
 	QString cur_mode = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->get_mode() : \
@@ -556,7 +556,29 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 
 	QString ok_data = "", ku_data = "", chis_data = "", nshs_data = "", mirpk_data = "";
 
+
+	QMap<WORD, QString> mirpk_map;
+	mirpk_map.insert(1, "Контрольный код");
+	mirpk_map.insert(2, "Значение расчетного текущего ускорения в ССК (проекция на ось Х, км/с2)");
+	mirpk_map.insert(4, "Значение расчетного текущего ускорения в ССК (проекция на ось Y, км/с2)»");
+	mirpk_map.insert(6, "Значение расчетного текущего ускорения в ССК (проекция на ось Z, км/с2)");
+	mirpk_map.insert(8, "Слово состояния ТМ ОДУ");
+	mirpk_map.insert(9, "Время последнего включения/выключения ТМ ОДУ по шкале UTC+3h (мл. слово)");
+	mirpk_map.insert(11, "Время последнего включения/выключения ТМ ОДУ по шкале UTC+3h (ст. слово)");
+	mirpk_map.insert(13, "Время последнего выключения ДДУ по шкале UTC+3h(мл. слово)");
+	mirpk_map.insert(15, "Время последнего выключения ДДУ по шкале UTC+3h(мл. слово)");
+	mirpk_map.insert(20, "Значение расчетного среднего ускорения в J2000 (проекция на ось Х, км/с2)");
+	mirpk_map.insert(17, "Значение расчетного среднего ускорения в J2000 (проекция на ось Y, км/с2)");
+	mirpk_map.insert(19, "Значение расчетного среднего ускорения в J2000 (проекция на ось Z, км/с2)");
+	mirpk_map.insert(21, "Значение реализованного приращения скорости в ССК (проекция на ось Х, км/с)");
+	mirpk_map.insert(23, "Значение реализованного приращения скорости в ССК (проекция на ось Y, км/с)");
+	mirpk_map.insert(25, "Значение реализованного приращения скорости в ССК (проекция на ось Z, км/с)");
+	mirpk_map.insert(27, "Контрольная сумма");
+
 	QMap<WORD, QString> nshs_map;
+	nshs_map.insert(2, "Признак режима стартового кода");
+	nshs_map.insert(13, "Отсутствие \«Рабочей ориентации\»");
+	nshs_map.insert(15, "Признак максимальной минимизации электропотребления МЦА");
 	nshs_map.insert(16, "Принят недостоверный ИМ БКУ УКП");
 	nshs_map.insert(17, "Принят недостоверный МИРПК БКУ УКП");
 	nshs_map.insert(18, "Отказ БУП ОНА БКУПИ");
@@ -567,6 +589,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	nshs_map.insert(23, "Отказ БРТК");
 	nshs_map.insert(24, "Отказ СОТР");
 	nshs_map.insert(25, "Повторное включение ЦБК (после тяжелого сбоя)");
+	nshs_map.insert(27, "Отсутствие обмена с БКУ УКП");
 
 	int ok_count = 0;
 	for(auto itr(m_arr_data.begin() + start_pos), end(m_arr_data.end()); itr != end; ++itr)
@@ -578,36 +601,70 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 			++itr;//пропускаем после индентификатор КБ
 			continue;
 		}
-		BYTE ev_num = ind >> 13;
+		BYTE ev_num = ind >> 12;
 		switch(ev_num)
 		{
 			case OK:
 			{
-				ok_data += QString("ОК №%1(%2)").arg(ind & 0x1FFF).arg(ind & 0x2000);
+				ok_data += QString("ОК №%1(%2)").arg(ind & 0x0FFF).arg(ind & 0x1000);
 				if(++ok_count % 10)
 					ok_data += "\n";
 			}
 			break;
 			case KU:
-				ku_data += QString("КУ №%1(№мод. %2)\n").arg(ind & 0x3E).arg(ind & 0x1FF);
+			{
+				ku_data += QString("КУ №%1-%2\n")
+					.arg((ind & 0x1F00) >> 8)
+					.arg(ind & 0xFF);
+			}
+			break;
+			case NSHS:
+			{
+				int nshs_num = ind & 0x1FFF;
+				QString tmp_str = (nshs_num < 16) ? "УКП" : "МЦА";
+				if(nshs_num > 32)
+					nshs_data +=  QString("НШС №%1(неизвестный НШС)").arg(nshs_num);
+
+				nshs_data += QString("НШС №%1(%2) ").arg(nshs_map.value(ind & 0x0FFF, "Резерв"));
+			}
 			break;
 			case MIRPK:
 			{
 				if(!(ind >> 13))
 				{
 					mirpk_data += "МИРПК БКУ УКП";
-					itr += 27;
+					auto keys = mirpk_map.keys();
+					++itr;//на следующее слово
+					for(int i = 0, n = keys.count(); i < n; ++i)
+					{	
+						quint32 val = 0;
+						int hex_count = 2;
+						if((i + 1) < n && ((keys[i + 1] - keys[i]) > 1))
+						{
+							val = (quint32((itr + i + 1).value()) << 16) | quint32((itr + i + 1).value());
+							hex_count = 4;
+						}
+						else
+							val = (itr + i + 1).value();
+
+						mirpk_data += QString("0x%1 - %2").arg(val, hex_count, 16, QChar('0'))
+															.arg(mirpk_map[i]);
+					}
+					itr += 26;//и потом 26 слов
 				}
 				else
 					mirpk_data += "Неизвестный формат индентификатора МИРПК";
 			}
 			break;
+			
+			case CHIS:
+				{
+					chis_data += QString("ЧИС №%1(факт. зн. разр. %2, номер разр. %3").arg(ind & 0xFF).arg(ind & 0x1000).arg(ind & 0x0F00);
+				}
+				break;
 			default:
 			{
-				if(ind & 0x2000)//если 1 то ЧИС иначе НШС
-					chis_data += QString("ЧИС №%1(факт. зн. разр. %2, номер разр. %3").arg(ind & 0xFF).arg(ind & 0x1000).arg(ind & 0x0F00);
-				else
-					nshs_data += nshs_map.value(ind & 0x1FFF, "Неизвестный НШС");
+				toProtocol("Неверный признак события ");
 			}
 			break;
 		}

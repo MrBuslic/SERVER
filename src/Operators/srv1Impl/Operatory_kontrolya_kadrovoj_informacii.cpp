@@ -717,9 +717,11 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			SCHBK.removeLast();
 	}
 
-	for(int i = 0, n = SCHBK.count(); i < n; ++i)		
-		toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.at(i).toUInt(), 4, 16, QChar('0')).arg(SCHBK.at(++i).toUInt(), 4, 16, QChar('0')));
-
+	QString ret_str = "СЧБК = 0x";
+	for(int i = 0, n = SCHBK.count(); i < n; ++i)	
+		ret_str += QString("%1").arg(SCHBK.at(i).toUInt(), 4, 16, QChar('0'));
+	
+	toProtocol(ret_str);
 
 	return res;
 }
@@ -2095,16 +2097,15 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
 		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 	
-	
 	if(!FrameConverter::checkDirPath(IMYA_DIR))
 		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
 
 	QDir dir(IMYA_DIR);
-	foreach(QString fname, dir.entryList(QStringList() << QString("*frame*.bin"), 
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"), 
 							QDir::NoDotAndDotDot | QDir::Files)
 		   )
 	{
-		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(fname));
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
 		if(!file.open(QIODevice::ReadOnly))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
@@ -2115,7 +2116,7 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 		file.close();
 
 		if(ba.isEmpty())
-			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(fname).toLocal8Bit());
+			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
 
 		const ProcessFrameInf& pfi = (frame_source == MKI) ? 
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
