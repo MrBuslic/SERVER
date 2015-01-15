@@ -239,7 +239,7 @@ void OLSModuleDevice::wait_received(int count)
 			return;
 		*/
 		n++;
-		if (n>(count*1.1))
+		if (n>((float)count*1.1))
 			throw std::exception("Данные не были получены");
 		Sleep(30);
 	}

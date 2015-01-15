@@ -6,28 +6,28 @@ extern "C"
 #include "mkpa.h"
 }
 //==========================================================================================
-//  ===================  РЕАЛИЗАЦИЯ ЧЛЕН-ФУНКЦИЙ КЛАССА SHRModule =======================
+//  ===================  Р Р•РђР›РР—РђР¦РРЇ Р§Р›Р•Рќ-Р¤РЈРќРљР¦РР™ РљР›РђРЎРЎРђ SHRModule =======================
 //==========================================================================================
-// конструктор класса
+// РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР°
 //
 SHRModule::SHRModule()
 {
-	AddDevice<SHRModuleDevice>("МПШ МПР", "0");
+	AddDevice<SHRModuleDevice>("РњРџРЁ РњРџР ", "0");
 }
 //------------------------------------------------------------------------------------------
-// функция самотестирования
-// параметры: device - имя устройства
+// С„СѓРЅРєС†РёСЏ СЃР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ
+// РїР°СЂР°РјРµС‚СЂС‹: device - РёРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 //
 bool SHRModule::selfTest(const QString& device)
 {
 	return true;
 }
 //------------------------------------------------------------------------------------------
-// функция создания зависимости
-// параметры:			  dep_name - имя зависимого модуля
-//						  dev_name - имя устройства в модуле для проставления зависимости
-//						  _dev - указатель на зависимое устройство
-// возвращаемое значение: Ссылка на текущий модуль
+// С„СѓРЅРєС†РёСЏ СЃРѕР·РґР°РЅРёСЏ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё
+// РїР°СЂР°РјРµС‚СЂС‹:			  dep_name - РёРјСЏ Р·Р°РІРёСЃРёРјРѕРіРѕ РјРѕРґСѓР»СЏ
+//						  dev_name - РёРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР° РІ РјРѕРґСѓР»Рµ РґР»СЏ РїСЂРѕСЃС‚Р°РІР»РµРЅРёСЏ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё
+//						  _dev - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° Р·Р°РІРёСЃРёРјРѕРµ СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
+// РІРѕР·РІСЂР°С‰Р°РµРјРѕРµ Р·РЅР°С‡РµРЅРёРµ: РЎСЃС‹Р»РєР° РЅР° С‚РµРєСѓС‰РёР№ РјРѕРґСѓР»СЊ
 //
 HWModule& SHRModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
@@ -37,56 +37,55 @@ HWModule& SHRModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 	return *this;
 }
 //==========================================================================================
-//  ================  РЕАЛИЗАЦИЯ ЧЛЕН-ФУНКЦИЙ КЛАССА SHRModuleDevice ====================
+//  ================  Р Р•РђР›РР—РђР¦РРЇ Р§Р›Р•Рќ-Р¤РЈРќРљР¦РР™ РљР›РђРЎРЎРђ SHRModuleDevice ====================
 //==========================================================================================
-// конструктор класса
+// РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР°
 //
 SHRModuleDevice::SHRModuleDevice(ViRsrc _addr): HWDevice()
 {
-	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
+	wanted_list.insert("РћР›РЎ", boost::shared_ptr<HWDevice>());
 }
 //------------------------------------------------------------------------------------------
-// функция инициализации 
+// С„СѓРЅРєС†РёСЏ РёРЅРёС†РёР°Р»РёР·Р°С†РёРё 
 //
 void SHRModuleDevice::init()
 {
 	ols()->mpshr_init();
 }
 //------------------------------------------------------------------------------------------
-// функция деинициализации 
+// С„СѓРЅРєС†РёСЏ РґРµРёРЅРёС†РёР°Р»РёР·Р°С†РёРё 
 //
 void SHRModuleDevice::deinit()
 {
 }
 //------------------------------------------------------------------------------------------
-// функция включения/отключения комплектов резервирования устройств 14Н736/14Н737
-//	sh - признак устройства 14Н736(true) или 14Н737(false)
-//	KR - комплект резервирования
-//	in - признак включения/отключения канала
+// С„СѓРЅРєС†РёСЏ РІРєР»СЋС‡РµРЅРёСЏ/РѕС‚РєР»СЋС‡РµРЅРёСЏ РєРѕРјРїР»РµРєС‚РѕРІ СЂРµР·РµСЂРІРёСЂРѕРІР°РЅРёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІ 14Рќ736/14Рќ737
+//	sh - РїСЂРёР·РЅР°Рє СѓСЃС‚СЂРѕР№СЃС‚РІР° 14Рќ736(true) РёР»Рё 14Рќ737(false)
+//	KR - РєРѕРјРїР»РµРєС‚ СЂРµР·РµСЂРІРёСЂРѕРІР°РЅРёСЏ
+//	in - РїСЂРёР·РЅР°Рє РІРєР»СЋС‡РµРЅРёСЏ/РѕС‚РєР»СЋС‡РµРЅРёСЏ РєР°РЅР°Р»Р°
 //
 void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 {
-	int lines_sh_1[5] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_FK_1, CHAN_WORK_1};
-	int lines_sh_2[5] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_FK_2, CHAN_WORK_2};
-	int lines_r_1[4]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_1};
-	int lines_r_2[4]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_2};
+	int lines_sh_1[4] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_1};
+	int lines_sh_2[4] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_2};
+	int lines_r_1[5]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_FK_1, CHAN_R_WORK_1};
+	int lines_r_2[5]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_FK_2, CHAN_R_WORK_2};
 	int CntStep;
 	int * lines;
 	int i;
 	int tm[5] = {0, 40000, 100, 100, 0};
 	//=====================
-	
 	if (sh)
 		{
 		if (KR) lines = &lines_sh_2[0];
 		else	lines = &lines_sh_1[0];
-		CntStep = 5;
+		CntStep = 4;
 		}
 	else
 		{
 		if (KR) lines = &lines_r_2[0];
 		else	lines = &lines_r_1[0];
-		CntStep = 4;
+		CntStep = 5;
 		}
 
 	if (in)
@@ -107,47 +106,104 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 		}
 }
 //------------------------------------------------------------------------------------------
-//	функция контроля включения/отключения комплектов резервирования устройств 14Н736/14Н737
-//	sh - признак устройства 14Н736(true) или 14Н737(false)
-//	KR - комплект резервирования
-//	in - признак включения/отключения канала
+//	С„СѓРЅРєС†РёСЏ РєРѕРЅС‚СЂРѕР»СЏ РІРєР»СЋС‡РµРЅРёСЏ/РѕС‚РєР»СЋС‡РµРЅРёСЏ РєРѕРјРїР»РµРєС‚РѕРІ СЂРµР·РµСЂРІРёСЂРѕРІР°РЅРёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІ 14Рќ736/14Рќ737
+//	sh - РїСЂРёР·РЅР°Рє СѓСЃС‚СЂРѕР№СЃС‚РІР° 14Рќ736(true) РёР»Рё 14Рќ737(false)
+//	KR - РєРѕРјРїР»РµРєС‚ СЂРµР·РµСЂРІРёСЂРѕРІР°РЅРёСЏ
+//	in - РїСЂРёР·РЅР°Рє РІРєР»СЋС‡РµРЅРёСЏ/РѕС‚РєР»СЋС‡РµРЅРёСЏ РєР°РЅР°Р»Р°
 //
 DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 {
-	int lines_sh_1[5] = {CHAN_SET_BLOCK_1,	 CHAN_SET_INCLUDE_1,   CHAN_SET_CONNECT_1, CHAN_SET_WORK_1,		 CHAN_SET_WORK_FK_1};
-	int lines_sh_2[5] = {CHAN_SET_BLOCK_2,	 CHAN_SET_INCLUDE_2,   CHAN_SET_CONNECT_2, CHAN_SET_WORK_2,		 CHAN_SET_WORK_FK_2};
-	int lines_r_1[5]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,    CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_1};
-	int lines_r_2[5]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2,    CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_2};
-	DWORD dw[2];
+	int lines_sh_1[5] = {CHAN_SET_BLOCK_1, CHAN_SET_INCLUDE_1, CHAN_SET_OK_1, CHAN_SET_CONNECT_1, CHAN_SET_WORK_1};
+	int lines_sh_2[5] = {CHAN_SET_BLOCK_2, CHAN_SET_INCLUDE_2, CHAN_SET_OK_2, CHAN_SET_CONNECT_2, CHAN_SET_WORK_2};
+	int lines_r_1[6]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,	CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_FK_1, CHAN_R_SET_WORK_1};
+	int lines_r_2[6]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2, CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_FK_2, CHAN_R_SET_WORK_2};
+	DWORD dw[2] = {0,0};
 	VERY_LONG * arr = (VERY_LONG*) &dw[0];
 	int * lines;
 	int i, CntLine = 5;
 	DWORD  wait_data[2] = {0,0};
 	//=======================================
-	// формирование массива эталонных значений каналов
+	// С„РѕСЂРјРёСЂРѕРІР°РЅРёРµ РјР°СЃСЃРёРІР° СЌС‚Р°Р»РѕРЅРЅС‹С… Р·РЅР°С‡РµРЅРёР№ РєР°РЅР°Р»РѕРІ
 	if (sh) 
 		{
 		if (KR)	 lines = &lines_sh_2[0];
-		else	 lines = &lines_sh_1[0];
+		else		 lines = &lines_sh_1[0];
 		}
 	else
 		{
+		CntLine = 6;
 		if (KR)	 lines = &lines_r_2[0];
-		else	 lines = &lines_r_1[0];	
+		else		 lines = &lines_r_1[0];	
 		}
 
 	for (i = 0; i < CntLine; i++)
 		{
-		if (lines[i] >= 32) wait_data[1] = 1 << (lines[i] - 32);
-		else				wait_data[0] = 1 <<  lines[i];
+		if (lines[i] >= 32) wait_data[1] |= 1 << (lines[i] - 33);
+		else								wait_data[0] |= 1 << (lines[i] - 1);
 		}
 
-	// чтение данных канала
-	ols()->read_channels(1, arr);
+	try
+	{
+		// С‡С‚РµРЅРёРµ РґР°РЅРЅС‹С… РєР°РЅР°Р»Р°
+		ols()->read_channels(1, arr);
+	}
+	catch (...)
+	{
+		SSignalClass::Instance().toProtocol("Р”Р°РЅРЅС‹Рµ Рѕ СЃРѕСЃС‚РѕСЏРЅРёРё РІС…РѕРґРЅС‹С… СЃРёРіРЅР°Р»РѕРІ РњРџРЁ/РњРџР  РЅРµ Р±С‹Р»Рё РїРѕР»СѓС‡РµРЅС‹. РџСЂРѕРІРµСЂСЊС‚Рµ РїРѕРґРєР»СЋС‡РµРЅРёРµ РєР°Р±РµР»РµР№");
+		return 1;
+	}
 	
-	if ((wait_data[0] == dw[0]) && (wait_data[1] == dw[1]))
-		return 0;
-	
-return 1;
+	if ((wait_data[0] != dw[0]) || (wait_data[1] != dw[1]))
+		{
+		if (KR) GetErrorsTxt(sh, dw[1]);
+		else		GetErrorsTxt(sh, dw[0]);
+		return 1;
+		}
+
+return 0;
+}
+//------------------------------------------------------------------------------------------
+// С„СѓРЅРєС†РёСЏ Р¶СѓСЂРЅР°Р»РёСЂРѕРІР°РЅРёСЏ РїРµСЂРµС‡РЅСЏ РЅРµРїРѕР»СѓС‡РµРЅРЅС‹С… СЃРёРіРЅР°Р»РѕРІ 14Рќ736/14Рќ737
+// sh - РїСЂРёР·РЅР°Рє СѓСЃС‚СЂРѕР№СЃС‚РІР° 14Рќ736(true) РёР»Рё 14Рќ737(false)
+// dw - РїРѕР»СѓС‡РµРЅРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ Р»РёРЅРёР№
+//
+void SHRModuleDevice::GetErrorsTxt(bool sh, DWORD dw)
+{
+	std::map<int, QString> ErrTxt;
+	ErrTxt[9]  = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р“РћРўРћР’ Рљ Р¦РЈ\"";
+	ErrTxt[14] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р‘Р›РћРљРР РћР’РљРђ РЈРЎРўРђРќРћР’Р›Р•РќРђ\"";
+	ErrTxt[12] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р’РљР›Р®Р§Р•РќРћ\"";
+	ErrTxt[11] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"РРЎРџР РђР’РќРћ\"";
+	ErrTxt[13] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"РџРћР”РљР›Р®Р§Р•РќРћ\"";
+	ErrTxt[10] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р РђР‘РћРўРђ РЈРЎРўРђРќРћР’Р›Р•РќРђ\"";
+	ErrTxt[26] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р“РћРўРћР’ Рљ Р¦РЈ\"";
+	ErrTxt[32] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р‘Р›РћРљРР РћР’РљРђ РЈРЎРўРђРќРћР’Р›Р•РќРђ\"";
+	ErrTxt[30] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р’РљР›Р®Р§Р•РќРћ\"";
+	ErrTxt[28] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"РРЎРџР РђР’РќРћ\"";
+	ErrTxt[31] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"РџРћР”РљР›Р®Р§Р•РќРћ\"";
+	ErrTxt[25] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р РђР‘РћРўРђ Р¤Рљ РЈРЎРўРђРќРћР’Р›Р•РќРђ\"";
+	ErrTxt[27] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р РђР‘РћРўРђ РЈРЎРўРђРќРћР’Р›Р•РќРђ\"";
+	ErrTxt[29] = "РќРµС‚ СЃРёРіРЅР°Р»Р° \"Р—РђРҐР’РђРў РџРЎРџ\"";
+
+	int lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
+	int lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
+	int i;
+	//==========================================
+	if (sh)
+		{
+		for (i = 0; i < 5; i++)
+			{
+			if (!(dw & (1 << (lines_sh[i]-1)))) 
+				SSignalClass::Instance().toProtocol(ErrTxt[lines_sh[i]]);
+			}
+		}
+	else
+		{
+		for (i = 0; i < 6; i++)
+			{
+			if (!(dw & (1 << (lines_r[i]-1)))) 
+				SSignalClass::Instance().toProtocol(ErrTxt[lines_r[i]]);
+			}
+		}
 }
 //------------------------------------------------------------------------------------------
