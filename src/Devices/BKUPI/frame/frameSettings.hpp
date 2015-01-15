@@ -3,6 +3,7 @@
 #include <QSettings>
 #include <QStringList>
 #include <QMap>
+#include <QFile>
 #include <qcoreapplication.h>
 
 class FrameParams
