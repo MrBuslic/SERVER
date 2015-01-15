@@ -4,10 +4,9 @@
 #include <Windows.h>
 
 IBEPClass::IBEPClass(QObject* parent) 
-	:	QObject(parent), curCtrlType(OLD), ui_con(0), ibep_con(0)
+	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
 		
 {
-	setController(curCtrlType);
 }
 
 bool IBEPClass::isConnected()
@@ -122,6 +121,8 @@ char IBEPClass::getBSStates()
 
 bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 {
+	ui_con->setMonitorFlag(false);
+
 	bool res = false;
 	unsigned char state_byte = 0;
 	QTime wait_time;
@@ -144,26 +145,29 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			wait_time.start();
 			if((num == 2) && (curCtrlType == NEW))
 			{
-				ui_con->setMonitorFlag(false);
+			
 
 				tmp_res = ibep_con->contactorON(num); 
 
 				if((num == 2) && (curCtrlType == NEW))
 					waitStableU();//ожидание стабилизации напряжения
-
-				ui_con->setMonitorFlag(true);
 			}
 			else
 				tmp_res = ibep_con->contactorON(num); 
 
 			if(!tmp_res)
+			{
+				ui_con->setMonitorFlag(true);
 				return false;
+			}
 		}
 		else
 		{
 			if(!(state_byte & mask))
+			{
+				ui_con->setMonitorFlag(true);
 				return true;
-
+			}
 			if(curCtrlType == OLD)
 				static_cast<OldIBEPController*>(ibep_con)->setSilence();
 
@@ -171,20 +175,19 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			wait_time.start();
 			if((num == 2) && (curCtrlType == NEW))
 			{
-				ui_con->setMonitorFlag(false);
-
 				tmp_res = ibep_con->contactorOFF(num); 
 
-				if((num == 2) && (curCtrlType == NEW))
-					waitStableU();//ожидание стабилизации напряжения
-
-				ui_con->setMonitorFlag(true);
+				/*if((num == 2) && (curCtrlType == NEW))
+					waitStableU();//ожидание стабилизации напряжения*/
 			}
 			else
 				tmp_res = ibep_con->contactorOFF(num); 
 
 			if(!tmp_res)
+			{
+				ui_con->setMonitorFlag(true);
 				return false;
+			}
 		}
 
 		while(wait_time.elapsed() < 30000)//30 сек ждем выставления состояния
@@ -212,11 +215,17 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			.arg(on ? "Включение" : "Отключение")
 			.arg(bus_name)
 			.arg(IBEPController::getrStrByRes(res)));
-
+		
+		if((num == 2) && (curCtrlType == NEW))
+			waitStableU();
+		ui_con->setMonitorFlag(true);
 		return res;
 	}
 	else
+	{
+		ui_con->setMonitorFlag(true);
 		return false;
+	}
 }
 
 bool IBEPClass::setCommBS(bool on)
@@ -251,9 +260,9 @@ void IBEPClass::getIbepData(IbepInfo& ibep_inf)
 
 void IBEPClass::catchCriticalError(const QString& err)
 {
-	setCommBS(false);
+	/*setCommBS(false);
 	setNoCommBS(false);
-	
+	*/
 	toLog(err);
 }
 
@@ -300,7 +309,7 @@ void IBEPClass::waitStableU()
 {
 	QTime time;
 	time.start();
-	while(time.elapsed() < 5000)
+	while(time.elapsed() < 15000)
 	{
 		Sleep(10);
 		QCoreApplication::processEvents();

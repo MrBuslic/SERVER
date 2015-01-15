@@ -1,4 +1,4 @@
-#include "application.h"
+#include <application.h>
 #include <mchi_descriptor.hpp>
 
 int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
@@ -25,7 +25,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
 	pfi.getMArrayForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
 
@@ -112,11 +112,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
-	QRegExp rx("^М(\\d{1,2})$");
-	int tmp_ind = rx.indexIn(IMYA_MASSIVA);
-	if(tmp_ind == -1)
-		throw std::logic_error("Неверное имя массива");
-
+	int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 	
 	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
 	
@@ -144,8 +140,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	int m_ind = rx.cap(1).toUInt() - 1;
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> m_arr_data;
 	pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
 	QString compare_res = "";
@@ -172,10 +167,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
-	QRegExp rx("^М(\\d{1,2})$");
-	int tmp_ind = rx.indexIn(IMYA_MASSIVA);
-	if(tmp_ind == -1)
-		throw std::logic_error("Неверное имя массива");
+	int arrID = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 
 	QString cur_mode = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->get_mode() : \
@@ -186,8 +178,6 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	
-	int arrID = rx.cap(1).toUInt() - 1;
 
 	QVariantList arrData;
 	double rawSeconds = get_bv_seconds_double(BV);
@@ -207,7 +197,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		throw std::logic_error("Отсутствуют данные УФК");
 
 	
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> m_arr_data;
 	pfi.getMArrayForBV(int_bv, arrID, m_arr_data);
 
@@ -372,7 +362,7 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 		.arg(BU_Data::ArrayDescriptionsHolder::DumpArray(arrId, data)));
 
 	QString strvals;
-	bool ok = BU_Data::ArrayDescriptionsHolder::CheckArray(arrId, data, refValues, strvals);
+	bool ok = BU_Data::ArrayDescriptionsHolder::VerifyValues(arrId, data, refValues, strvals);
 	if (!ok)
 	{
 		toProtocol(strvals);
@@ -401,6 +391,12 @@ int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList N
 	}
 
 	return KONTROL_MASSIVA(NOM_ZNACH_inc, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::KONTROL_MASSIVA_MKO_ZNACH_impl(QString BV, QString IMYA, QVariantList NOM1_ZNACH1)
+{
+	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(IMYA);
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, arrId) ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
@@ -492,6 +488,11 @@ int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_KORR) ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::KONTROL_ASN_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+{
+	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::ASN_NAVIG) ? SUCCESS : LOGIC_ERROR;
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted)
@@ -552,7 +553,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 {
 	int res = SUCCESS;
 	const int start_pos = 1;
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	enum KB_NUM_EVENTS {OK = 0, KU = 1, NSHS_CHIS = 2, MIRPK = 3};
 
 	QString cur_mode = (frame_source == MKI) ? 

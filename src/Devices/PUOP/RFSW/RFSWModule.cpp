@@ -31,10 +31,11 @@ void RFSWModuleDevice::deinit()
 
 void RFSWModuleDevice::format_message(const char* msg, int err_code)
 {
-	char tmp[max_buf_size];
+	char tmp[max_buf_size] = {0};
 	unrfsw_error_message (handler, err_code, tmp);
   static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-  throw RFSW_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
+  throw RFSW_Err((boost::format(msg) % err_code % \
+		codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
 RFSWModule::RFSWModule()
@@ -49,13 +50,16 @@ void RFSWModule::RenewDevices()
 
 void RFSWModule::switchPort(int chan, int output)
 {
-	if((chan < 0) || (chan >6))
-		(**this)->format_message("Коммутатор RF SWITCH: Ошибка конфигурации соединения - неверно задан номер входа. %i (%s)", 0);
-	if((output < 1) || (output >4))
-		(**this)->format_message("Коммутатор RF SWITCH: Ошибка конфигурации соединения - неверно задан номер выхода. %i (%s)", 0);
-	int stat = unrfsw_switch((**this)->handler,chan,output);
+	if((chan < 0) || (chan > 6))
+		(**this)->format_message("Коммутатор RF SWITCH: "
+		"Ошибка конфигурации соединения - неверно задан номер входа. %i (%s)", 0);
+	if((output < 1) || (output >4 ))
+		(**this)->format_message("Коммутатор RF SWITCH: "
+		"Ошибка конфигурации соединения - неверно задан номер выхода. %i (%s)", 0);
+	int stat = unrfsw_switch((**this)->handler, chan, output);
 	if(stat)
-		(**this)->format_message("Коммутатор RF SWITCH: Ошибка соединения %i (%s)", stat);
+		(**this)->format_message("Коммутатор RF SWITCH: "
+		"Ошибка соединения %i (%s)", stat);
 }
 
 bool RFSWModule::selfTest(const QString& device)

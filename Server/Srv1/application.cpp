@@ -31,6 +31,8 @@ QVariantList MApplication::getAbImitatorsList()
 	for(AB_FULL_MAP::iterator full_itr = ab_imitators.begin(); full_itr != ab_imitators.end(); ++full_itr)
 		for (AB_MAP::iterator itr = full_itr->begin(); itr != full_itr->end(); ++itr)
 		{
+			if (!itr.value()->is_on())
+				continue;
 			QVariantList tmp_list;
 			tmp_list << itr.key();
 			int tmp_state;
@@ -108,7 +110,8 @@ MApplication::MApplication(QObject *parent)
 	NPK_power(0), 
 	vch_mpsh(true), 
 	schwarz_found(false), 
-	new_bu(false)
+	new_bu(false),
+	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -124,9 +127,9 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
-	/*MCA_LIB = NULL;
+	MCA_LIB = NULL;
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
-	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");*/
+	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");
 	
 	try
 	{
@@ -151,6 +154,7 @@ MApplication::MApplication(QObject *parent)
 
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
+		addModule<SHRModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
@@ -170,9 +174,9 @@ MApplication::MApplication(QObject *parent)
 		addModule<STUFFModule>(false);
 		
 		connect(this, SIGNAL(dataFromFrame(QVariantList)), &sync_frames, SLOT(receiveNewInf(QVariantList)));
-		/*connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
+		connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
 
-		connectToIbep();*/
+		connectToIbep();
 	}
 	catch (std::exception& err)
 	{
@@ -234,24 +238,24 @@ bool MApplication::connect_mbk07()
 	param_str = m_config.GetString("IP_mbk07", "mkpa:mkpa@192.168.1.13/");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
-	int ask_code = 0;
+	int ask_code = CON_CANCEL;
 	changeStatusFunc("РМ МБК07/Соединение","разорвано");
 	while(mbk07_obj->isNull())
 	{
-		ask_code = 2;
+		ask_code = CON_NEXT;
 		emit emitAskReconnect("РМ МБК07", ask_code);
 		
-		if(ask_code == QDialog::Rejected)//кнопка "отмена"
+		if(ask_code == CON_CANCEL)//кнопка "отмена"
 			return false;
 
-		if(ask_code == 2)//кнопка "продолжить"
+		if(ask_code == CON_NEXT)//кнопка "продолжить"
 		{
 			toLog("Ошибка при соединении с службой РМ МБК07");
 			break;
 		}
 		mbk07_obj->setControl(con_str);
 	}
-	if(ask_code != 2)
+	if(ask_code == CON_SUCCESS)
 	{
 		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString, int)));
 		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
@@ -276,31 +280,31 @@ bool MApplication::connect_to_monitor()
 		QString param_str;
 		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-		int ask_code = 0;
+		int ask_code = CON_CANCEL;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 		while(!signalObj->Init(con_str))
 		{
-			ask_code = 2;
+			ask_code = CON_NEXT;
 			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
 		
-			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+			if(ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
 
-			if(ask_code == 2)//кнопка "продолжить"
+			if(ask_code == CON_NEXT)//кнопка "продолжить"
 			{
 				toLog("Ошибка при соединении с монитором МКО");
 				break;
 			}
 		}
-		if(ask_code != 2)
+		if(ask_code == CON_SUCCESS)
 		{
 			changeStatusFunc("МКО/МКО-0","МОН");
 			changeStatusFunc("МКО/МКО-1","МОН");
 	
+			signalObj = &SSignalClass::Instance();
 			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
-			signalObj = &SSignalClass::Instance();
 
 			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
 			commonLib::MonAppl* mon = signalObj->get_Monitor();
@@ -675,16 +679,16 @@ AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
 
 void MApplication::connectToIbep()
 {
-	connect(&ibep_thread, SIGNAL(changeIbepStatus(QString)), this, SLOT(sendIbepState(QString)));
+	connect(&ibep_thread, SIGNAL(changeIbepStatus(QString)), this, SIGNAL(changeIbepStatus(QString)));
 	connect(&ibep_thread, SIGNAL(izolError()),				 this, SLOT(SetIzolError()));
 	connect(&ibep_thread, SIGNAL(overPowerError()),			 this, SLOT(SetOverPowerError()));
 	connect(&ibep_thread, SIGNAL(toProtocol(QString)),		 this, SIGNAL(toProtocols(QString)));
 
-	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SLOT(toProtocols(QString)));
+	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SIGNAL(toProtocols(QString)));
 	connect(&ibep_cl,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
 
-	emit changeIbepStatus("Нет Соединения");//до подключения к ИБЭП
+	emit changeIbepStatus("<font color=\"red\">Нет Соединения</font>");//до подключения к ИБЭП
 }
 
 QString MApplication::strByParams(double U, double I, double P, int Rmin, int Rmax)

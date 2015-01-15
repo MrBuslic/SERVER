@@ -190,7 +190,7 @@ private:
 	static const int BV_MAX = 0x7FFF;
 	int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
-	int decode_bv(const QString& bv);
+	int decode_bv_to_tick(const QString& bv);
 	static QString logFilePath();
 public slots:
 	bool is_alive()
@@ -264,6 +264,7 @@ public slots:
 	int CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals);
 
 	int KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1);
+	int KONTROL_MASSIVA_MKO_ZNACH(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 	int SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1);
 
@@ -272,6 +273,8 @@ public slots:
 	int KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1);
+
+	int KONTROL_ASN_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1);
 
 	int KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZNACH1);
 	int KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZNACH1);
@@ -376,7 +379,7 @@ signals:
 	 */
 	void emitAskReconnect(QString service_name, int& return_code);
 
-	void emitRemoteCall(QString name, QVariantList args, int& res);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 	void keepAlive();
 private:

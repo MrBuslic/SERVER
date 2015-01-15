@@ -550,7 +550,7 @@ signals:
 	 */
 	void client_list_updated(QStringList addr_list);
 
-	void emitRemoteCall(QString name, QVariantList args, int& res);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 	void keepAlive();
 	void NPKError(int code, QString msg);

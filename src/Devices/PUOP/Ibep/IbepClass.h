@@ -109,7 +109,7 @@ private:
 public slots:
 	void catchCriticalError(const QString& err);
 signals:
-	void toLog(const QString& str);
+	void toLog(QString str);
 	void overPowerError();
 	void izolError();
 	void connectionLost();

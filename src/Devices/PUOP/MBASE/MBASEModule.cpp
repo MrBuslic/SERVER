@@ -23,3 +23,47 @@ bool MBASEModule::selfTest(const QString& device)
 	(**this)->tested = true;
 	return true;
 }
+
+void MBASEModule::RenewDevices()
+{
+	SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
+	SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
+}
+
+MBASEModuleDevice::MBASEModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+{
+	mezonines.clear();
+	init();
+	for (ViInt16 i = 1; i<= MAX_MEZONINS; i++)
+	{
+		ViInt16 model_type;
+		ViInt16 present;
+		int stat = unmbase_m_type_q (handler, i, &present, &model_type);
+		if (!stat && present)
+			mezonines[model_type & 0x0FFF].push_back(i);
+	}
+}
+
+void MBASEModuleDevice::init()
+{
+	int err = unmbase_init(get_rsrc_addr(), 1, 1, &handler);
+	if(err&_VI_ERROR)
+		throw MBASE_Err(QString("модуль Носитель Мезонинов: инициализация завершилась с ошибкой %1").arg(err, 10, 16).toLocal8Bit(), err);
+}
+
+void MBASEModuleDevice::deinit()
+{
+	for (MEZONINE_POINTERS::iterator itr = mez_pointers.begin(); itr != mez_pointers.end(); itr++)
+		itr->get()->deinit();
+	unmbase_close(handler);
+}
+
+void MBASEModuleDevice::init_mez()
+{
+	init();
+	for (MEZONINE_POINTERS::iterator itr = mez_pointers.begin(); itr != mez_pointers.end(); itr++)
+	{
+		itr->get()->init();
+		itr->get()->set_host(handler, get_rsrc_addr());
+	}
+}

@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
 
+add_definitions(-DTHIRD_SERVER)
 add_definitions(-D__WIN32__)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
@@ -76,7 +77,6 @@ fullyremove_impl(Interfaces Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp)
-fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.hpp)
 fullyremove_impl(Interfaces Operatory_kontrolya_raboty_SPO_BU_impl.hpp)
 fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp)
 fullyremove_impl(Interfaces Operatory_kontrolya_vnekadrovoj_informacii_impl.hpp)
@@ -96,6 +96,7 @@ fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.hpp)
+fullyremove_impl(Interfaces Operatory_imitacii_informacii_impl.hpp)
 fullyremove_impl(KPRM KPRMModule.h)
 fullyremove_impl(frame FRAMEModule.h)
 fullyremove_impl(Generated_tables kiak_table.h)

@@ -54,6 +54,61 @@ private:
 
 	float _value;
 };
+static_assert(sizeof(BUFloat) == sizeof(float), "Compiler failed on BUFloat!");
+
+
+// Используется для преобразования слов данных в double и обратно
+union BUDouble
+{
+	BUDouble()
+	{
+		SetRaw(0, 0, 0, 0);
+	}
+
+	BUDouble(const unsigned short word0, unsigned short word1, unsigned short word2,\
+		unsigned short word3)
+	{
+		SetRaw(word0, word1, word2, word3);
+	}
+
+	explicit BUDouble(const double val)
+		: _value(val)
+	{	}
+
+	double value() 
+	{
+		return _value;
+	}
+
+	// Задаёт значение по данным двух составляющих его слов
+	void SetRaw(const unsigned short w0, const unsigned short w1, 
+		const unsigned short w2, const unsigned short w3)
+	{
+		RAW.data[0] = w0;
+		RAW.data[1] = w1;
+		RAW.data[2] = w2;
+		RAW.data[3] = w3;
+	}
+
+	unsigned short getWord(int wordNum)
+	{
+		if ((wordNum > 3) || (wordNum < 0))
+			throw std::invalid_argument("Invalid wordNum value!");
+
+		return RAW.data[wordNum];
+	}
+
+private:
+	struct 
+	{
+		unsigned short data[4];
+	} RAW;
+
+	double _value;
+};
+static_assert(sizeof(BUDouble) == sizeof(double), "Compiler failed on BUDouble!");
+
+
 
 /*
  F E D C B A 9 8 7 6 5 4 3 2 1 0

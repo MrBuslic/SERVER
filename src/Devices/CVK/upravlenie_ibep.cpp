@@ -275,23 +275,9 @@ int MApplication::PODKL_K_CVK_impl_CVK()
 	
 	connectFunctions();
 
-	QString addr = "";
-	int port = 0;
+	QString addr = cvk_settings.value("addr").toString();
+	int port = cvk_settings.value("port").toInt();
 
-	if(QFile::exists(settings_fname))
-	{
-		QFile file(settings_fname);
-		
-		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-		{
-			QTextStream in(&file);
-			addr = in.readLine();
-			port = in.readLine().toInt();
-			file.close();
-		}
-		else
-			toProtocol("Ошибка на сервере №3: не удалось открыть файл настроек " + settings_fname);
-	}
 	int res = LOGIC_ERROR;
 	typedef DWORD (__stdcall*MCAConnect)(char*, WORD);
 	MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
@@ -368,18 +354,23 @@ int MApplication::SNYAT_NPK_IZOLYACII_impl_CVK()
 
 void MApplication::createCVKSettings(QString settings_name)
 {
-	settings_fname = settings_name;
-	if(!QFile::exists(settings_fname))
-	{
-		QFile file(settings_fname);
-		if(file.open(QIODevice::WriteOnly | QIODevice::Text))
-		{
-			file.write("192.168.1.20\n10003");
-			file.close();
-		}
-		else
-			toProtocol("Ошибка на сервере №3: не удалось создать файл настроек " + settings_fname);
-	}
+	if(!cvk_settings.contains("addr"))
+		cvk_settings.setValue("addr", "192.168.1.20");
+	
+	if(!cvk_settings.contains("port"))
+		cvk_settings.setValue("port", 10003);
+
+	const QString ibep_type = "ibep_type";
+	if(!cvk_settings.contains(ibep_type))
+		cvk_settings.setValue(ibep_type, "NEW");
+	
+	IBEPClass::CTRL_TYPE type = IBEPClass::NEW;
+	if(cvk_settings.value(ibep_type).toString().toUpper() == "OLD")
+		type = IBEPClass::OLD;
+
+	ibep_cl.setController(type);
+
+	cvk_settings.sync();
 }
 
 void MApplication::connectFunctions()

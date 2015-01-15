@@ -1,7 +1,9 @@
 #pragma once
 #include "hwmodule.h"
 #include <QMutex>
+#include <cstdint>
 
+// FIXME: Олег: stdint / uint64_t
 typedef unsigned long long VERY_LONG;
 
 struct form_sost
@@ -232,9 +234,8 @@ public:
 	void mbk02_init(float _freq);
 	/**
 	*	\brief Инициализация ОЛС для формирования кадра
-	*	\param _freq - частота выдачи данных через ОЛС
 	*/
-	void frame_init(float _freq);
+	void frame_init();
 	/**
 	*	\brief Установка частоты выдачи данных через ОЛС
 	*	\param _freq - частота выдачи данных через ОЛС

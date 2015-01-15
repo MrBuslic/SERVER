@@ -154,6 +154,7 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 	enum FRAME_MODS {VTF = 0, PI15, PI8};
+	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
 #endif //TEST_ENV
 #ifdef TEST_ENV
 public:
@@ -394,7 +395,7 @@ private:
 	static const int BV_MAX = 0x7FFF;
 	int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
-	int decode_bv(const QString& bv);
+	int decode_bv_to_tick(const QString& bv);
 	int form_vk(const QString& NOM_KOM, const QString& BV);
 	int send_command(unsigned int KS, QList<unsigned int> IS, int receive_words = 0, QString KU_Mode = "МКО", int wait_time = 5000);
 
@@ -1027,7 +1028,7 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 signals:
-	void needSendFrameInf();
+	void stopSendFrameInf();
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param ibep_state - состояние ИБЭП
@@ -1089,7 +1090,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
-	QString settings_fname;
+	QSettings cvk_settings;
 	QString mca_dll_path;
 	QString strByParams(double U, double I, double P, int Rmin, int Rmax);
 	IbepStateThread ibep_thread;

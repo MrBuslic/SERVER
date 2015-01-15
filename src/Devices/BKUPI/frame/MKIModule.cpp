@@ -12,6 +12,7 @@ bool MKIModule::selfTest(const QString& device)
 {
 	return true;
 }
+
 HWModule& MKIModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
 	switchDevice(dep_name);
@@ -40,6 +41,7 @@ void MKIModuleDevice::startMKIReceiveFrames(const QString&/* dirName*/)
 	//ftr.setFramesDir(dirName);
 	ftr.setReceiveFramesFlag(true);
 }
+
 void MKIModuleDevice::stopMKIreceiveFrames()
 {
 	ftr.setReceiveFramesFlag(false);
@@ -58,18 +60,22 @@ ProcessFrameInf& MKIModuleDevice::getCBKInfDescriptor()
 {
 	return ftr.getCBKInfDescriptor();
 }
+
 QStringList MKIModuleDevice::getFrameFileNames()
 {
 	return QDir(ftr.getFramesPath()).entryList(QDir::Files | QDir::NoDotAndDotDot);
 }
+
 FrameTcpReceiver& MKIModuleDevice::getFrameReceiver()
 {
 	return ftr;
 }
+
 FrameTcpSender& MKIModuleDevice::getFrameSender()
 {
 	return fts;
 }
+
 void MKIModuleDevice::setMode(const QString& mode)
 {
 	frame_mode = fpm.contains(mode) ? mode : "ПИ8";

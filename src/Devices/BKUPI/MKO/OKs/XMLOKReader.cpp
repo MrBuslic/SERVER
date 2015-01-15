@@ -21,19 +21,6 @@ static const wptree& empty_ptree()
 	return t;
 }
 
-static std::string NarrowString(const std::wstring& str, const char* localeName = "")
-{
-	std::string result;
-	result.resize(str.size());
-
-	std::locale loc(localeName);
-
-	std::use_facet<std::ctype<wchar_t> >(loc).narrow(
-		str.c_str(), str.c_str() + str.size(), '?',  &*result.begin());
-
-	return result;
-}
-
 OK_DEVS OKController::ok_devs = OK_DEVS();
 DEV_NAMES OKController::dev_names = DEV_NAMES();
 OKS OKController::oks = OKS();

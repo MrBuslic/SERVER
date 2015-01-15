@@ -25,7 +25,7 @@ double MApplication::get_bv_seconds_double( const QString& bv )
 	return (rawSeconds == BV_MAX) ? -1.0 : static_cast<double>(rawSeconds);
 }
 
-int MApplication::decode_bv(const QString& bv)
+int MApplication::decode_bv_to_tick(const QString& bv)
 {
 	int timeRes = get_bv_seconds(bv);
 	if (timeRes == BV_MAX)
@@ -37,7 +37,7 @@ int MApplication::decode_bv(const QString& bv)
 int MApplication::form_vk(const QString& NOM_KOM, const QString& BV)
 {
 	QStringList& tmp_list = NOM_KOM.split("-");
-	int tmp = (decode_bv(BV) << 10);
+	int tmp = (decode_bv_to_tick(BV) << 10);
 	if (tmp_list[1] == "xx")
 		tmp += 0x1FF;
 	else
@@ -209,12 +209,14 @@ int MApplication::ZAP_M_impl(QString M, int NOMER, QVariantList SD1)
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_M + (NOMER << 7) + (SD1.count() << 16) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SD1.count() % 2) != 0)
 		SD1 << 0;
 	for (int i = 0; i < SD1.count()/2; i++)
 	{
+		// FIXME: BUGBUG: Oleg: сложение побитовое!
 		tmp_IS.push_back( SD1[2*i].toInt() + (SD1[2*i+1].toInt() << 8) );
 	}
 	res = send_command(tmp_KS, tmp_IS);
@@ -226,6 +228,7 @@ int MApplication::UE_M_impl(QString M, int NOMER, int MASKA)
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_UE_M + (NOMER << 7) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << MASKA);
 	return res;
@@ -236,6 +239,7 @@ int MApplication::UN_M_impl(QString M, int NOMER, int MASKA)
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_UN_M + (NOMER << 7) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << MASKA);
 	return res;
@@ -277,6 +281,7 @@ int MApplication::KU_F4_impl(int ADR, QString KOMANDA)
 	int read_ks_0 = OMNIBUS_INTERFACE::FormCmdWord(ADR/*adr*/, 0, f4_code, true);
 	omni_bu.set_awaited_ks(read_ks_31, omni_bu.getLine(ADR));
 	omni_bu.set_awaited_ks(read_ks_0, omni_bu.getLine(ADR));
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	QVariantList tmp_list;
@@ -326,6 +331,7 @@ int MApplication::ZAP_ABN_impl(int ADR, int PADR, int BAJT_DANNYX)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_ABN + (ADR << 25) + (PADR << 19) + (omni_bu.getLine(ADR) << 18) + (BAJT_DANNYX << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -334,6 +340,7 @@ int MApplication::ZAP_ABN_impl(int ADR, int PADR, int BAJT_DANNYX)
 int MApplication::ZAP_CHIS_impl(int NOMER_CHIS, int INFORMACIYA)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHIS + (NOMER_CHIS << 7) + (INFORMACIYA << 12) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -343,6 +350,7 @@ int MApplication::ZAP_CHKO_impl(int NOMER_CHKO, double SLOVO_CHKO)
 {
 	int res = LOGIC_ERROR;
 	float tmp_val = SLOVO_CHKO;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHKO + (NOMER_CHKO << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&tmp_val);
 	res = send_command(tmp_KS, QList<unsigned int>() << *tmp_arr);
@@ -352,6 +360,7 @@ int MApplication::ZAP_CHKO_impl(int NOMER_CHKO, double SLOVO_CHKO)
 int MApplication::ZAP_CHKD_impl(int NOMER_CHKD, double CHISLO)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHKD + (NOMER_CHKD << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&CHISLO);
 	res = send_command(tmp_KS, QList<unsigned int>() << tmp_arr[0] << tmp_arr[1]);
@@ -397,6 +406,7 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	
 	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
@@ -414,7 +424,16 @@ int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
 		omni_bu.clear_awaited_ks(read_ks);
 		return LOGIC_ERROR;
 	}
-	(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
+	(*getModuleReference<OMNIBUSModule>())->set_exchange_flag(false);
+	(*getModuleReference<OMNIBUSModule>())->set_os(OMNIBUS_INTERFACE::NO_SWD);
+	int tmp_os = tmp_list.last().toInt();
+	if (tmp_os & SWD1553_BUSY)
+		throw std::exception("Абонент занят");
+
+	if (tmp_os & SWD1553_SSF)
+		throw std::exception("Неисправность абонента");
+	(*getModuleReference<OMNIBUSModule>())->set_exchange_flag(false);
+	(*getModuleReference<OMNIBUSModule>())->set_os(tmp_os);
 	tmp_list.pop_back();
 	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
 
@@ -458,6 +477,7 @@ int MApplication::MCHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV, int CIKL)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	auto& omni = getModuleReference<OMNIBUSModule>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_MCHT_AB + ((*omni)->getReserveChan() << 7) + ( (CIKL == 1) ? (1 << 8) : 0) + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	
 	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
@@ -510,6 +530,7 @@ int MApplication::MZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
 
 	for (int i = 0; i < SLOVO1.count()/2; i++)
 	{
+		// FIXME: BUGBUG: Oleg: сложение побитовое!
 		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
 	}
 	res = send_command(tmp_KS, tmp_IS);
@@ -521,6 +542,7 @@ int MApplication::ZAP_CHMBR_impl(int NOMER, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHMBR + (NOMER << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
@@ -533,6 +555,7 @@ int MApplication::ZAP_CHMBO_impl(int NOMER, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
@@ -545,6 +568,7 @@ int MApplication::ZAP_CHMBO_impl(int NOMER, QVariantList SLOVO1)
 int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_ZAP << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -553,6 +577,7 @@ int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
 int MApplication::VKO_ZAP_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VKO_ZAP << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -561,6 +586,7 @@ int MApplication::VKO_ZAP_impl(QString NOM_KOM, QString BV)
 int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -570,6 +596,7 @@ int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV)
 int MApplication::VK_STIR_ADR_impl(int ADR)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(QString::number(ADR)+"-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -578,6 +605,7 @@ int MApplication::VK_STIR_ADR_impl(int ADR)
 int MApplication::VK_STIR_KMD_impl(QString NOM_KOM)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -586,6 +614,7 @@ int MApplication::VK_STIR_KMD_impl(QString NOM_KOM)
 int MApplication::VK_STIR_VSE_impl()
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk("xx-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>());
 	return res;
@@ -612,6 +641,7 @@ int MApplication::CHT_M_VCH_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_M + (NOMER << 13) + (M.remove("М").toInt() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32, "ВЧ");
 	return res;
@@ -624,6 +654,7 @@ int MApplication::KU_F4_VCH_impl(int ADR, QString KOMANDA)
 	F4_COMMAND f4_code;
 	(*omni)->f4_flag(KOMANDA, f4_code);
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -664,6 +695,7 @@ int MApplication::ZAP_ABN_VCH_impl(int ADR, int PADR, int BAJT_DANNYX)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_ABN + (ADR << 25) + (PADR << 19) + (omni_bu.getLine(ADR) << 18) + (BAJT_DANNYX << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -672,6 +704,7 @@ int MApplication::ZAP_ABN_VCH_impl(int ADR, int PADR, int BAJT_DANNYX)
 int MApplication::ZAP_CHIS_VCH_impl(int NOMER_CHIS, int INFORMACIYA)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHIS + (NOMER_CHIS << 7) + (INFORMACIYA << 12) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -681,6 +714,7 @@ int MApplication::ZAP_CHKO_VCH_impl(int NOMER_CHKO, double SLOVO_CHKO)
 {
 	int res = LOGIC_ERROR;
 	float tmp_val = SLOVO_CHKO;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHKO + (NOMER_CHKO << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&tmp_val);
 	res = send_command(tmp_KS, QList<unsigned int>() << *tmp_arr, 0, "ВЧ");
@@ -690,6 +724,7 @@ int MApplication::ZAP_CHKO_VCH_impl(int NOMER_CHKO, double SLOVO_CHKO)
 int MApplication::ZAP_CHKD_VCH_impl(int NOMER_CHKD, double CHISLO)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHKD + (NOMER_CHKD << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&CHISLO);
 	res = send_command(tmp_KS, QList<unsigned int>() << tmp_arr[0] << tmp_arr[1], 0, "ВЧ");
@@ -727,26 +762,43 @@ int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	
-	/*int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
+	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
 	omni_bu.clear_awaited_ks(read_ks);
 
-	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));*/
+	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));
 
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 
-	/*QVariantList tmp_list;
+	QVariantList tmp_list;
 
-	int data_res = omni_bu.get_awaited_msg(read_ks, tmp_list);
-
+	int data_res;
+	for (int i = 0; i< 10; ++i)
+	{
+		data_res = omni_bu.get_awaited_msg(read_ks, tmp_list);
+		if (data_res != 0)
+			break;
+		Sleep(500);
+	}
 	if (data_res == 0)
 	{
 		toProtocol("Ожидаемое чтение не было зафиксировано");
 		omni_bu.clear_awaited_ks(read_ks);
 		return LOGIC_ERROR;
 	}
+	(*getModuleReference<OMNIBUSModule>())->set_exchange_flag(false);
+	(*getModuleReference<OMNIBUSModule>())->set_os(OMNIBUS_INTERFACE::NO_SWD);
+	int tmp_os = tmp_list.last().toInt();
+	if (tmp_os & SWD1553_BUSY)
+		throw std::exception("Абонент занят");
 
+	if (tmp_os & SWD1553_SSF)
+		throw std::exception("Неисправность абонента");
+	(*getModuleReference<OMNIBUSModule>())->set_exchange_flag(false);
+	(*getModuleReference<OMNIBUSModule>())->set_os(tmp_os);
+	tmp_list.pop_back();
 	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
 
 	omni_bu.clear_awaited_ks(read_ks);
@@ -755,8 +807,7 @@ int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
 	for (int i = 0; i< CHISLO_SLOV; i++)
 		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
 	toProtocol(tmp_str);
-
-	*/
+	
 	return res;
 }
 
@@ -788,6 +839,7 @@ int MApplication::ZAP_CHMBR_VCH_impl(int NOMER, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHMBR + (NOMER << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
@@ -804,6 +856,7 @@ int MApplication::ZAP_CHMBO_VCH_impl(int NOMER, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
@@ -819,6 +872,7 @@ int MApplication::ZAP_CHMBO_VCH_impl(int NOMER, QVariantList SLOVO1)
 int MApplication::VK_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_ZAP << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -827,6 +881,7 @@ int MApplication::VK_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 int MApplication::VKO_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VKO_ZAP << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -835,6 +890,7 @@ int MApplication::VKO_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 int MApplication::VK_STIR_VCH_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -844,6 +900,7 @@ int MApplication::VK_STIR_VCH_impl(QString NOM_KOM, QString BV)
 int MApplication::VK_STIR_ADR_VCH_impl(int ADR)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(QString::number(ADR)+"-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -852,6 +909,7 @@ int MApplication::VK_STIR_ADR_VCH_impl(int ADR)
 int MApplication::VK_STIR_KMD_VCH_impl(QString NOM_KOM)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -860,6 +918,7 @@ int MApplication::VK_STIR_KMD_VCH_impl(QString NOM_KOM)
 int MApplication::VK_STIR_VSE_VCH_impl()
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk("xx-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
@@ -874,7 +933,8 @@ int MApplication::VK_STIR_VSE_VCH_impl()
 int MApplication::_UST_BV(QString BV, bool VCH)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_UST_BV + (decode_bv(BV) <<  7) + (PREFIX_SK << 30);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
+	unsigned int tmp_KS = SK_UST_BV + (decode_bv_to_tick(BV) <<  7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -882,6 +942,7 @@ int MApplication::_UST_BV(QString BV, bool VCH)
 int MApplication::_CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_PZU + (ADR << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32, VCH ? "ВЧ" : "МКО");
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
@@ -903,6 +964,7 @@ int MApplication::_CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE, bool V
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_M + (NOMER << 13) + (M.remove("М").toInt() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 32, VCH ? "ВЧ" : "МКО");
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
@@ -921,6 +983,7 @@ int MApplication::_KU_F4(int ADR, QString KOMANDA, bool VCH)
 	F4_COMMAND f4_code;
 	(*omni)->f4_flag(KOMANDA, f4_code);
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -929,6 +992,7 @@ int MApplication::_KU_F4(int ADR, QString KOMANDA, bool VCH)
 int MApplication::_VS_MCA(bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_VS_MCA + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО", 90000);
 	return res;
@@ -945,6 +1009,7 @@ int MApplication::_REAL_MIP(bool VCH)
 int MApplication::_ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS  = SK_ZAP_CHKU + (NOMER_CHKU <<(new_bu ? 6 : 7)) + (UPR_SLOVO << 14) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -953,6 +1018,7 @@ int MApplication::_ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO, bool VCH)
 int MApplication::_UE_CHKU(int NOMER_CHKU, int MASKA, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_UE_CHKU + (NOMER_CHKU <<(new_bu ? 6 : 7)) + (MASKA << 14) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -961,6 +1027,7 @@ int MApplication::_UE_CHKU(int NOMER_CHKU, int MASKA, bool VCH)
 int MApplication::_UN_CHKU(int NOMER_CHKU, int MASKA, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS	= SK_UN_CHKU + (NOMER_CHKU << (new_bu ? 6 : 7)) + (MASKA << 14) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -970,6 +1037,7 @@ int MApplication::_ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX, bool VCH)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_ABN + (ADR << 25) + (PADR << 19) + (omni_bu.getLine(ADR) << 18) + (BAJT_DANNYX << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -978,6 +1046,7 @@ int MApplication::_ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX, bool VCH)
 int MApplication::_ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHIS + (NOMER_CHIS << 7) + (INFORMACIYA << 12) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -987,6 +1056,7 @@ int MApplication::_ZAP_CHKO(int NOMER_CHKO, double SLOVO_CHKO, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	float tmp_val = SLOVO_CHKO;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHKO + (NOMER_CHKO << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&tmp_val);
 	res = send_command(tmp_KS, QList<unsigned int>() << *tmp_arr, 0, VCH ? "ВЧ" : "МКО");
@@ -996,7 +1066,8 @@ int MApplication::_ZAP_CHKO(int NOMER_CHKO, double SLOVO_CHKO, bool VCH)
 int MApplication::_ZAP_CHKD(int NOMER_CHKD, double CHISLO, bool VCH)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_ZAP_CHKD + (NOMER_CHKD << 7) + (PREFIX_SK << 30);
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
+unsigned int tmp_KS = SK_ZAP_CHKD + (NOMER_CHKD << 7) + (PREFIX_SK << 30);
 	int* tmp_arr = (int*)(&CHISLO);
 	res = send_command(tmp_KS, QList<unsigned int>() << tmp_arr[0] << tmp_arr[1], 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -1005,6 +1076,7 @@ int MApplication::_ZAP_CHKD(int NOMER_CHKD, double CHISLO, bool VCH)
 int MApplication::_MIP(int ADR_PPZU, QVariantList SLOVO1, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_MIP + (ADR_PPZU << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
@@ -1017,6 +1089,7 @@ int MApplication::_ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	if (new_bu)
 		tmp_KS = SK_ZAP_CHMP_NEW + (NOMER_CHMP << 7) + (PREFIX_SK << 30);
 	else
@@ -1032,6 +1105,7 @@ int MApplication::_UST_0_BV(QString VREMYA_UTC, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	if (new_bu)
 		tmp_KS = SK_UST_0_BV_NEW + (PREFIX_SK << 30);
 	else
@@ -1044,6 +1118,7 @@ int MApplication::_UST_UTC(QString VREMYA_UTC, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	if (new_bu)
 		tmp_KS = SK_UST_UTC_NEW + (PREFIX_SK << 30);
 	else
@@ -1057,6 +1132,7 @@ int MApplication::_CHT_AB(int ADR, int PADR, int CHISLO_SLOV, bool VCH)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
 	
 	/*int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
@@ -1118,6 +1194,7 @@ int MApplication::_ZAP_CHMBR(int NOMER, QVariantList SLOVO1, bool VCH)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHMBR + (NOMER << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
@@ -1134,6 +1211,7 @@ int MApplication::_ZAP_CHMBO(int NOMER, QVariantList SLOVO1, bool VCH)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SLOVO1.count() % 2) != 0)
@@ -1149,6 +1227,7 @@ int MApplication::_ZAP_CHMBO(int NOMER, QVariantList SLOVO1, bool VCH)
 int MApplication::_VK_ZAP(QString NOM_KOM, QString BV, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_ZAP << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -1157,6 +1236,7 @@ int MApplication::_VK_ZAP(QString NOM_KOM, QString BV, bool VCH)
 int MApplication::_VKO_ZAP(QString NOM_KOM, QString BV, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VKO_ZAP << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -1165,6 +1245,7 @@ int MApplication::_VKO_ZAP(QString NOM_KOM, QString BV, bool VCH)
 int MApplication::_VK_STIR(QString NOM_KOM, QString BV, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, BV) + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -1174,6 +1255,7 @@ int MApplication::_VK_STIR(QString NOM_KOM, QString BV, bool VCH)
 int MApplication::_VK_STIR_ADR(int ADR, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(QString::number(ADR)+"-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -1182,6 +1264,7 @@ int MApplication::_VK_STIR_ADR(int ADR, bool VCH)
 int MApplication::_VK_STIR_KMD(QString NOM_KOM, bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk(NOM_KOM, "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
@@ -1190,6 +1273,7 @@ int MApplication::_VK_STIR_KMD(QString NOM_KOM, bool VCH)
 int MApplication::_VK_STIR_VSE(bool VCH)
 {
 	int res = LOGIC_ERROR;
+	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = form_vk("xx-xx", "сейчас") + (PREFIX_VK_STIR << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;

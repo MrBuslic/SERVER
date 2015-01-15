@@ -14,7 +14,7 @@ void RMinit::fill_map()
 	dev_map.clear();
 	ViStatus stat;
 	unsigned long dev_count;
-	ViChar first_dev[50];
+	ViChar dev_name[50];
 	//сеанс связи с менеджером ресурсов
 	ViSession man_handler;
 	//список устройств, получаемый от менеджера
@@ -25,16 +25,18 @@ void RMinit::fill_map()
 		throw VISA_Err("Ошибка VISA: ошибка при установлении соединения с менеджером ресурсов", stat);
 		
 	//получение списка устройств
-	stat = viFindRsrc(man_handler, "?*INSTR", &dev_list, &dev_count, first_dev);
+	stat = viFindRsrc(man_handler, "?*INSTR{(VI_ATTR_VXI_LA > 0)}", &dev_list, &dev_count, dev_name);
 	if(stat)
 		throw VISA_Err("Ошибка VISA: ошибка при получении списка устройств", stat);
 
-	for (unsigned long i=1;i<dev_count;i++)
+	for (unsigned long i=0;i<dev_count;i++)
 	{
-		ViChar dev_name[50];
-		stat = viFindNext(dev_list, dev_name);
-		if(stat)
-			throw VISA_Err("Ошибка VISA: ошибка при поиске очередного устройства", stat);
+		if (i!=0)
+		{
+			stat = viFindNext(dev_list, dev_name);
+			if(stat)
+				throw VISA_Err("Ошибка VISA: ошибка при поиске очередного устройства", stat);
+		}
 		/*if (strstr(dev_name, ".105") || strstr(dev_name, ".205"))
 			continue;*/
 		int stat;

@@ -70,8 +70,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
 			Qt::DirectConnection);
 
-	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
-			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
+	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
+			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
 	
 	try
 	{
@@ -83,7 +83,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		MKIModule* mki_module = addModule<MKIModule>(false);
 		const auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
-		connect(&mki_receiver, SIGNAL(FrameReceived(FrameInf, bool)), this, 
+		connect(&mki_receiver, SIGNAL(frameReceived(FrameInf, bool)), this, 
 								SLOT(fullKontrolInf(FrameInf, bool)));
 
 		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
@@ -92,7 +92,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
 		const auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
 
-		connect(&mkprm_receiver, SIGNAL(FrameReceived(FrameInf, bool)), this, 
+		connect(&mkprm_receiver, SIGNAL(frameReceived(FrameInf, bool)), this, 
 								SLOT(fullKontrolInf(FrameInf, bool)));
 
 		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
@@ -357,7 +357,7 @@ double MApplication::get_bv_seconds_double( const QString& bv )
 	return (rawSeconds == BV_MAX) ? -1.0 : static_cast<double>(rawSeconds);
 }
 
-int MApplication::decode_bv(const QString& bv)
+int MApplication::decode_bv_to_tick(const QString& bv)
 {
 	int timeRes = get_bv_seconds(bv);
 	if (timeRes == BV_MAX)

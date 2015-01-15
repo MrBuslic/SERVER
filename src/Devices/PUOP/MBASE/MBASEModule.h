@@ -48,19 +48,7 @@ public:
 	 * 
 	 * Выполнят поиск и опрос типа дочерних мезонинов.
 	 */
-	MBASEModuleDevice(ViRsrc _addr) : HWDevice(_addr)
-	{
-		mezonines.clear();
-		init();
-		for (ViInt16 i = 1; i<= MAX_MEZONINS; i++)
-		{
-			ViInt16 model_type;
-			ViInt16 present;
-			int stat = unmbase_m_type_q (handler, i, &present, &model_type);
-			if (!stat&&present)
-				mezonines[model_type&0x0FFF].push_back(i);
-		}
-	}
+	MBASEModuleDevice(ViRsrc _addr);
 	///Деструктор класса MBASEModuleDevice
 	~MBASEModuleDevice()
 	{
@@ -74,23 +62,13 @@ public:
 	 * Создаётся при ошибке инициализации
 	 * 
 	 */
-	void init()
-	{
-		int err = unmbase_init(get_rsrc_addr(), 1, 1, &handler);
-		if(err&_VI_ERROR)
-			throw MBASE_Err(QString("модуль Носитель Мезонинов: инициализация завершилась с ошибкой %1").arg(err, 10, 16).toLocal8Bit(), err);
-	}
+	void init();
 	/*!
 	 * \brief
 	 * Деинициализация мезонинов
 	 * 
 	 */
-	void deinit()
-	{
-		for (MEZONINE_POINTERS::iterator itr = mez_pointers.begin(); itr != mez_pointers.end(); itr++)
-			itr->get()->deinit();
-		unmbase_close(handler);
-	}	
+	void deinit();	
 	/**
 	*	\brief Получение сеанса связи с носителем
 	*	\return Сеанс связи с носителем
@@ -104,15 +82,7 @@ public:
 	 * Инициализация мезонинов
 	 * 
 	 */
-	void init_mez()
-	{
-		init();
-		for (MEZONINE_POINTERS::iterator itr = mez_pointers.begin(); itr != mez_pointers.end(); itr++)
-		{
-			itr->get()->init();
-			itr->get()->set_host(handler, get_rsrc_addr());
-		}
-	}
+	void init_mez();
 	///Список мезонинов в носителе
 	QMap<int, QList<int> > mezonines;
 	///Список сеансов связи с мезонинами в носителе
@@ -150,11 +120,7 @@ public:
 	 * Выполняет поиск и инициализацию доступных носителей мезонинов.
 	 * 
 	 */
-	void RenewDevices()
-	{
-		SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
-		SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
-	}
+	void RenewDevices();
 	/**
 	*	\brief Возвращает текстовое имя модуля для его идентификации
 	*	\return Имя модуля
@@ -172,15 +138,18 @@ public:
 	{
 		int n_dev = 0;
 		QStringList names_list = queryModules();
-		for (int i =0; i<names_list.count(); i++)//по всем найденным носителям
+		for (int i = 0; i<names_list.count(); i++)//по всем найденным носителям
 		{
 			switchDevice(names_list[i]);
 			//поиск мезонинов с соотвествующим кодом модели
-			for (QList<int>::Iterator itr = (**this)->mezonines[module.getModelCode()].begin(); itr!= (**this)->mezonines[module.getModelCode()].end(); itr++)
+			for (QList<int>::Iterator itr = (**this)->mezonines[module.getModelCode()].begin(); 
+				itr!= (**this)->mezonines[module.getModelCode()].end(); itr++)
 			{
 				n_dev++;
-				QString tmp_name = QString("%1 слот %3 носитель %2").arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr);
-				(**this)->mez_pointers[tmp_name] = boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(tmp_name, (**this)->get_rsrc_addr()));
+				QString tmp_name = QString("%1 слот %3 носитель %2")\
+					.arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr);
+				(**this)->mez_pointers[tmp_name] = \
+					boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(tmp_name, (**this)->get_rsrc_addr()));
 				if (!(*module)->connected_to_host)
 				{
 					(*module)->set_slot(*itr);

@@ -14,6 +14,7 @@ bool GSCHModule::selfTest(const QString& device)
 {
 	return true;
 }
+
 HWModule& GSCHModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
 {
 	try
@@ -55,7 +56,7 @@ void GSCHModuleDevice::deinit()
 void GSCHModuleDevice::format_message(const char* msg, int err_code)
 {
 	char tmp[max_buf_size];
-	//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам  // FIXME
+	//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам  // FIXME: Oleg
 	throw GSCH_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
 }
 
@@ -65,18 +66,21 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	ols()->gsch_init();
 	ols()->set_mask(upi_group.get_mask()[0]);
 	bool res = true;
-	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1+ (chan-1) ) );//включение только одного канала в группе
+	upi_group.set_channels(CHAN_LIST() << (UPI_CHAN_1 + (chan-1) ) );//включение только одного канала в группе
 	ViUInt32 form_mask[2] = {0xFFFFFFFC,0xFFFFFFFF};
 	ols()->set_gen_state(form_mask, 0);
 	ols()->set_channels(upi_group);
+	// TODO: Oleg: закешировать tick_count / 8
 	boost::shared_array<BYTE> arr(new BYTE[tick_count/8]);
 	int symbols = 0;
+	// FIXME: Oleg: std::fill
 	for (int i = 0; i < (tick_count/8); i++)
 	{
 		arr[i] = 0;
 	}
 	while (symbols < tick_count)
 	{
+		// FIXME: magic -> static const
 		boost::shared_array<VERY_LONG> tmp_arr(new VERY_LONG[1000000]);
 		ols()->read_channels(1000000, tmp_arr.get());
 		bool first_one = false;
@@ -124,6 +128,8 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	if(full_ctrl)
 	{
 		res  = ((kprd_rezh ? StatCtrl_new(arr.get()) : StatCtrl(arr.get())) == 5);
+
+		// FIXME: Oleg: std::ofstream
 		FILE* fi = fopen("c:/gsch.txt", "wb+");
 		fwrite(arr.get(), tick_count/8, 1, fi);
 		fclose(fi);
@@ -153,7 +159,12 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	else
 	{
 		//std::for_each(arr.get()+1, arr.get() + (tick_count/8), [](BYTE val){SSignalClass::Instance().toLog(QString::number(val, 16));});
-		res = (std::find_if(arr.get()+1, arr.get() + (tick_count/8), [](BYTE val){return (val != 0xFF);}) != (arr.get() + (tick_count/8)));
+		res = (std::find_if(arr.get()+1, arr.get() + (tick_count/8), 
+			[](BYTE val)
+			{
+				return (val != 0xFF);
+			}
+		) != (arr.get() + (tick_count/8)));
 	}
 
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы

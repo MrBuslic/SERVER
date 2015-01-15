@@ -63,12 +63,7 @@ public:
 	 *  \param msg - исходное сообщение
 	 *  \param err_code - код ошибки
 	 */
-	void format_message(const char* msg, int err_code)
-	{
-		char tmp[max_buf_size];
-		//unkprm_error_message (handler, err_code, tmp); В каркасе нет места ошибкам
-		throw KPRM_Err((boost::format(msg) % err_code % tmp).str().c_str(), err_code);
-	}
+	void format_message(const char* msg, int err_code);
 	///Выдача группы каналов через ОЛС
 	void set_channels(const Chan_group& chan_group);
 	///Суммирование групп каналов для сохранения установленных значений

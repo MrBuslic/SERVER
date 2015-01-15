@@ -55,7 +55,7 @@ char crcTable_L[] = {
 NewUIController::NewUIController(QObject* parent) : UIController(parent)
 {
 	
-	setHost("192.168.0.19", 10001);
+	setHost("192.168.0.18", 10001);
 	//setHost("127.0.0.1", 10002);
 }
 

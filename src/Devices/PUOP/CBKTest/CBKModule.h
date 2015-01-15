@@ -25,7 +25,8 @@
 class CBK_Err : public std::exception
 {
 public:
-	CBK_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	CBK_Err(const char* msg, int err_code) 
+		: std::exception(msg), code(err_code) { }
 	int code;
 };
 
@@ -68,8 +69,8 @@ protected:
 	typedef boost::shared_ptr<RomInteractionInterface> RomInteractionInterfacePtr;
 
 private:
-	bool RomOp(RomInteractionInterface*  pRomIf, unsigned short runMode, unsigned short runFlags, QString romname);
-	//int usePKO(unsigned short runMode, unsigned short runFlags, int vmnumber, QString romname);
+	bool RomOp(RomInteractionInterface*  pRomIf, unsigned short runMode, 
+		unsigned short runFlags, QString romname);
 
 public:
 	enum RomInterfaceType
@@ -107,12 +108,12 @@ public:
 
 	// Железные методы
 	unsigned int getTele();
-	bool VMMaskOn(UINT mask);
-	bool VMMaskOff(UINT mask);
+	void VMMaskOn(UINT mask);
+	void VMMaskOff(UINT mask);
 	bool VMState(eCBK_VM vm);
-	bool CBKOn();
-	bool CBKOff();
-	bool SetHold(UINT mask);
+	void CBKOn();
+	void CBKOff();
+	void SetHold(UINT mask);
 
 protected:
 	typedef int (*intResolustionFunc)(int);
@@ -121,7 +122,7 @@ public:
 protected:
 	boost::shared_ptr<MFSKModuleDevice> hold_mfsk();
 	boost::shared_ptr<MDSModuleDevice> mds();
-	bool VMMaskSwitch(UINT mask, intResolustionFunc pfn);
+	void VMMaskSwitch(UINT mask, intResolustionFunc pfn);
 	void OpenRom(const QString& romname);
 
 protected:	
@@ -133,10 +134,12 @@ protected:
 	static QString pkoIfAddr;
 	static const int tele_mask = 0x1FF;
 	static const int CBK_VM_COUNT = 4;
-	static const int ControlDelay = 2000; // задержка в мс при замыкании управляющих цепей ЦБК
+	// задержка в мс при замыкании управляющих цепей ЦБК
+	static const int ControlDelay = 2000; 
 };
 
-/*Класс для чтения результатов БТПО после включения ЦБК (понадобится включать ЦБК и контролировать телеметрию)*/
+/* Класс для чтения результатов БТПО после включения ЦБК 
+(понадобится включать ЦБК и контролировать телеметрию) */
 class BTPOModuleDevice : public CBKModuleDevice
 {
 public:
@@ -147,7 +150,7 @@ private:
 	static const int NTEST = 6;
 };
 
-/*Класс для загрузки и оценки результатов ТПО ВК*/
+/* Класс для загрузки и оценки результатов ТПО ВК */
 class TPOVKModuleDevice : public CBKModuleDevice
 {
 public:

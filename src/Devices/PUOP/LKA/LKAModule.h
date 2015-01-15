@@ -82,22 +82,13 @@ protected:
 	static const int s_iLKA6NumModules = 6 + 3; // стр. 30 ч.2 РЭ ЛКА-6
 	static const int s_iLKA5NumModules = 6; // TODO: check
 	static const int tele_mask = 0x1F0000;
+	static const int pulse_len = 200; // ms
 	boost::shared_ptr<MFSKModuleDevice> mfsk();
 	
 public:
 	boost::shared_ptr<MDSModuleDevice> mds();
 	QMap<QString, e732TelemetryChan> tele_chan_map;
-	LKAModuleDevice(char* mko_addr) : m_iAddr (mko_addr[0]) 
-	{
-		wanted_list.insert("МДС32", boost::shared_ptr<HWDevice>());
-		wanted_list.insert("МФСК24", boost::shared_ptr<HWDevice>());
-
-		tele_chan_map["ПП"] = telePP;
-		tele_chan_map["Г_О"] = teleGO;
-		tele_chan_map["ВП_О"] = teleVPO;
-		tele_chan_map["ВП_Р"] = teleVPR;
-		tele_chan_map["Г_Р"] = teleGR;
-	}
+	LKAModuleDevice(char* mko_addr);
 	bool switch_on(QString chan);
 	bool switch_off();
 	bool power_on();

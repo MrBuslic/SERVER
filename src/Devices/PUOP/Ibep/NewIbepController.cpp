@@ -249,10 +249,10 @@ bool NewIBEPController::allContactorStates(unsigned char& states_byte)
 			if(states_byte & mask)
 			{
 				tmp_str += QString("№%1 ").arg(i + 1);
-				if(i == 0)
+				if(i == 1)
 					tmp_str += "(Коммутируемая БС) ";
 
-				if(i == 1)
+				if(i == 0)
 					tmp_str += "(Некоммутируемая БС) ";
 			}
 		}
