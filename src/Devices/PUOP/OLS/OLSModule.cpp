@@ -246,7 +246,8 @@ void OLSModuleDevice::wait_received(int count)
 		if (flag == UNOLS_STOP)
 			return;
 		*/
-		if (n++ > count)
+		n++;
+		if (n>((float)count*1.1))
 			throw std::exception("Данные не были получены");
 		Sleep(30);
 	}

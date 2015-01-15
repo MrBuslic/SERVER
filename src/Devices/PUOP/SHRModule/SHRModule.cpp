@@ -66,27 +66,26 @@ void SHRModuleDevice::deinit()
 //
 void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 {
-	int lines_sh_1[5] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_FK_1, CHAN_WORK_1};
-	int lines_sh_2[5] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_FK_2, CHAN_WORK_2};
-	int lines_r_1[4]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_1};
-	int lines_r_2[4]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_2};
+	int lines_sh_1[4] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_1};
+	int lines_sh_2[4] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_2};
+	int lines_r_1[5]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_FK_1, CHAN_R_WORK_1};
+	int lines_r_2[5]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_FK_2, CHAN_R_WORK_2};
 	int CntStep;
 	int * lines;
 	int i;
 	int tm[5] = {0, 40000, 100, 100, 0};
 	//=====================
-	
 	if (sh)
 		{
 		if (KR) lines = &lines_sh_2[0];
 		else	lines = &lines_sh_1[0];
-		CntStep = 5;
+		CntStep = 4;
 		}
 	else
 		{
 		if (KR) lines = &lines_r_2[0];
 		else	lines = &lines_r_1[0];
-		CntStep = 4;
+		CntStep = 5;
 		}
 
 	if (in)
@@ -114,11 +113,11 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 //
 DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 {
-	int lines_sh_1[5] = {CHAN_SET_BLOCK_1,	 CHAN_SET_INCLUDE_1,   CHAN_SET_CONNECT_1, CHAN_SET_WORK_1,		 CHAN_SET_WORK_FK_1};
-	int lines_sh_2[5] = {CHAN_SET_BLOCK_2,	 CHAN_SET_INCLUDE_2,   CHAN_SET_CONNECT_2, CHAN_SET_WORK_2,		 CHAN_SET_WORK_FK_2};
-	int lines_r_1[5]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,    CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_1};
-	int lines_r_2[5]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2,    CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_2};
-	DWORD dw[2];
+	int lines_sh_1[5] = {CHAN_SET_BLOCK_1, CHAN_SET_INCLUDE_1, CHAN_SET_OK_1, CHAN_SET_CONNECT_1, CHAN_SET_WORK_1};
+	int lines_sh_2[5] = {CHAN_SET_BLOCK_2, CHAN_SET_INCLUDE_2, CHAN_SET_OK_2, CHAN_SET_CONNECT_2, CHAN_SET_WORK_2};
+	int lines_r_1[6]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,	CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_FK_1, CHAN_R_SET_WORK_1};
+	int lines_r_2[6]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2, CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_FK_2, CHAN_R_SET_WORK_2};
+	DWORD dw[2] = {0,0};
 	VERY_LONG * arr = (VERY_LONG*) &dw[0];
 	int * lines;
 	int i, CntLine = 5;
@@ -128,26 +127,83 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 	if (sh) 
 		{
 		if (KR)	 lines = &lines_sh_2[0];
-		else	 lines = &lines_sh_1[0];
+		else		 lines = &lines_sh_1[0];
 		}
 	else
 		{
+		CntLine = 6;
 		if (KR)	 lines = &lines_r_2[0];
-		else	 lines = &lines_r_1[0];	
+		else		 lines = &lines_r_1[0];	
 		}
 
 	for (i = 0; i < CntLine; i++)
 		{
-		if (lines[i] >= 32) wait_data[1] = 1 << (lines[i] - 32);
-		else				wait_data[0] = 1 <<  lines[i];
+		if (lines[i] >= 32) wait_data[1] |= 1 << (lines[i] - 33);
+		else								wait_data[0] |= 1 << (lines[i] - 1);
 		}
 
-	// чтение данных канала
-	ols()->read_channels(1, arr);
+	try
+	{
+		// чтение данных канала
+		ols()->read_channels(1, arr);
+	}
+	catch (...)
+	{
+		SSignalClass::Instance().toProtocol("Данные о состоянии входных сигналов МПШ/МПР не были получены. Проверьте подключение кабелей");
+		return 1;
+	}
 	
-	if ((wait_data[0] == dw[0]) && (wait_data[1] == dw[1]))
-		return 0;
-	
-return 1;
+	if ((wait_data[0] != dw[0]) || (wait_data[1] != dw[1]))
+		{
+		if (KR) GetErrorsTxt(sh, dw[1]);
+		else		GetErrorsTxt(sh, dw[0]);
+		return 1;
+		}
+
+return 0;
+}
+//------------------------------------------------------------------------------------------
+// функция журналирования перечня неполученных сигналов 14Н736/14Н737
+// sh - признак устройства 14Н736(true) или 14Н737(false)
+// dw - полученное значение линий
+//
+void SHRModuleDevice::GetErrorsTxt(bool sh, DWORD dw)
+{
+	std::map<int, QString> ErrTxt;
+	ErrTxt[9]  = "Нет сигнала \"ГОТОВ К ЦУ\"";
+	ErrTxt[14] = "Нет сигнала \"БЛОКИРОВКА УСТАНОВЛЕНА\"";
+	ErrTxt[12] = "Нет сигнала \"ВКЛЮЧЕНО\"";
+	ErrTxt[11] = "Нет сигнала \"ИСПРАВНО\"";
+	ErrTxt[13] = "Нет сигнала \"ПОДКЛЮЧЕНО\"";
+	ErrTxt[10] = "Нет сигнала \"РАБОТА УСТАНОВЛЕНА\"";
+	ErrTxt[26] = "Нет сигнала \"ГОТОВ К ЦУ\"";
+	ErrTxt[32] = "Нет сигнала \"БЛОКИРОВКА УСТАНОВЛЕНА\"";
+	ErrTxt[30] = "Нет сигнала \"ВКЛЮЧЕНО\"";
+	ErrTxt[28] = "Нет сигнала \"ИСПРАВНО\"";
+	ErrTxt[31] = "Нет сигнала \"ПОДКЛЮЧЕНО\"";
+	ErrTxt[25] = "Нет сигнала \"РАБОТА ФК УСТАНОВЛЕНА\"";
+	ErrTxt[27] = "Нет сигнала \"РАБОТА УСТАНОВЛЕНА\"";
+	ErrTxt[29] = "Нет сигнала \"ЗАХВАТ ПСП\"";
+
+	int lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
+	int lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
+	int i;
+	//==========================================
+	if (sh)
+		{
+		for (i = 0; i < 5; i++)
+			{
+			if (!(dw & (1 << (lines_sh[i]-1)))) 
+				SSignalClass::Instance().toProtocol(ErrTxt[lines_sh[i]]);
+			}
+		}
+	else
+		{
+		for (i = 0; i < 6; i++)
+			{
+			if (!(dw & (1 << (lines_r[i]-1)))) 
+				SSignalClass::Instance().toProtocol(ErrTxt[lines_r[i]]);
+			}
+		}
 }
 //------------------------------------------------------------------------------------------
