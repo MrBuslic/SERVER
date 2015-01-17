@@ -89,5 +89,5 @@ public:
 	static bool Proc_vosst_procedure (	ConversionData input_data,	//Структура с данными для преобразовани
 										VideoCadrInfo* output_data);	//Структура с данными для отображения
 		
-	static unsigned int _CRC32(unsigned int init, unsigned long polynome, QVector<quint8> byte_array);
+	static unsigned int _CRC32(unsigned int init, unsigned long polynome, const QVector<quint8>& byte_array);
 };

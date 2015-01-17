@@ -3,6 +3,7 @@
 #include "MsgStructInfo.h"
 #include "Proc_vosst_adapter.h"
 #include <qxmlstream.h>
+#include <qlinkedlist.h>
 //Класс с описанием структуры одного сообщения
 class Message
 {
@@ -329,7 +330,7 @@ private:
 						const QVector<quint8>& stream,				//Массив байт, из которого читается элемент
 						QVector<quint8> &result);
 public:
-	const QVector<VideoCadrInfo*>& getVideoInf() const 
+	const QLinkedList<VideoCadrInfo*>& getVideoInf() const 
 	{
 		return vci_vect;
 	}
@@ -348,7 +349,7 @@ public:
 	bool GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//Поток байт из кадрового файла (без ПСП)
 							QString &result,									//Строка с результатом анализа
 							QString &error_message,
-							QVector<VideoCadrInfo*>& vci_vect);
+							QLinkedList<VideoCadrInfo*>& vci_vect);
 	void clear();
 	unsigned short getStringLength()
 	{
@@ -405,7 +406,7 @@ private:
 	//Массив с параметрами упаковки информации в исходном кадре
 	QVector<VideoParams> video_params_array;
 	//Массив видео информации
-	QVector<VideoCadrInfo*> vci_vect;
+	QLinkedList<VideoCadrInfo*> vci_vect;
 
 	PictStruct SPK;
 	PictStruct UPK;

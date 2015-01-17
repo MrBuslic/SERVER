@@ -48,7 +48,7 @@ bool FrameConverter::CadrAnalysis(const QString& fileName, QString& res_str,
 	return res;
 }
 
-const QVector<VideoCadrInfo*>& FrameConverter::getVideoInfVect() const
+const QLinkedList<VideoCadrInfo*>& FrameConverter::getVideoInfVect() const
 {
 	return kadr_struct.getVideoInf();
 }

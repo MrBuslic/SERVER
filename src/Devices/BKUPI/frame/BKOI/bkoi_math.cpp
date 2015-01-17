@@ -5,7 +5,6 @@
 #include <qstring.h>
 #include <qlist.h>
 #include <math.h>
-#include <qvector.h>
 #include "bkoi_math.h"
 #include <qfile.h>
 
@@ -57,7 +56,7 @@ void BKOIMath::minMaskCalc(const QByteArray& w_vect, QByteArray& Mask) const
 	}
 }
 
-void BKOIMath::averageMatrixCalc(const QVector<QVector<quint16> >& S_list, std::vector<double>& D) const
+void BKOIMath::averageMatrixCalc(const QList<QVector<quint16> >& S_list, QVector<double>& D) const
 {
 	quint32 n = S_list.size();
 	int count = S_list.front().size();
@@ -72,7 +71,7 @@ void BKOIMath::averageMatrixCalc(const QVector<QVector<quint16> >& S_list, std::
 	}
 }
 
-double BKOIMath::implParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
 	BKOICalcData& retData, const quint32 count_work, bool modulator_on) const
 {
 	QVector<double> M_s_vect, sigma_s_vect;
@@ -135,7 +134,7 @@ double BKOIMath::implParamFramesCalc(const QVector<QVector<quint16> >& S_list, c
 	return A;
 }
 
-double BKOIMath::dropParamFramesCalc(const QVector<QVector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::dropParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
 	const quint32 count_work) const
 {
 	double K = 0.0;
@@ -181,10 +180,10 @@ void BKOIMath::dropMaskCalc(const QByteArray& Mask, QByteArray& MaskK) const
 	}
 }
 
-void BKOIMath::implDeterminateVals(const QVector<QVector<quint16> >& S1_list, const QByteArray& Mask, 
+void BKOIMath::implDeterminateVals(const QList<QVector<quint16> >& S1_list, const QByteArray& Mask, 
 		BKOICalcData& retData) const
 {
-	std::vector<double> D1;
+	QVector<double> D1;
 	averageMatrixCalc(S1_list, D1);
 
 	retData.count_work = std::count(Mask.begin(), Mask.end(), 0);
@@ -216,7 +215,7 @@ void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 	}
 }
 
-QStringList BKOIMath::implCalc(const QVector<QVector<quint16> >& S_list, const QVector<QVector<quint16> >& S2_list, 
+QStringList BKOIMath::implCalc(const QList<QVector<quint16> >& S_list, const QList<QVector<quint16> >& S2_list, 
 								const QByteArray& def_mask, BKOICalcData& retData) const
 {
 	//формирование единой маски
@@ -321,12 +320,12 @@ QString BKOIMath::sArrayDataToStr(BKOICalcData bkoi_data, bool modulator_on) con
 	QString s_data_str = QString("Данные по кадрам с %1 модулятором")
 							.arg(modulator_on ? "открытым" : "закрытым");
 
-	s_data_str += QString("\nКоличество кадров: %1").arg(m_vect.count());
+	s_data_str += QString("\nКоличество кадров: %1").arg(m_vect.size());
 	s_data_str += QString("\nСреднее МО и СКО по кадрам:\nМО = %1;\tСКО = %2")
 					.arg(M_s, 12, 'f').arg(sigma_s, 12, 'f');
 	s_data_str += "\n----------------------------------------------------";
 	s_data_str += "\nМО и СКО по кадрам:";
-	for(int i = 0; i < m_vect.count(); ++i)
+	for(int i = 0; i < m_vect.size(); ++i)
 		s_data_str += QString("\n%1й кадр. МО = %2;\tСКО = %3;")
 						.arg(i + 1).arg(m_vect[i], 12, 'f').arg(sigma_vect[i], 12, 'f');
 	s_data_str += "\n----------------------------------------------------";

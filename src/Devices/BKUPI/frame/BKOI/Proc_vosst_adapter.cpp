@@ -175,7 +175,7 @@ unsigned _crc32(	unsigned crc,      /*исходное значение конт
 }
 
 //Расчет контрольной суммы для служебной информации из исходного кадра
-unsigned int Proc_vosst_adapter::_CRC32(unsigned int  init, unsigned long polynome, QVector<quint8> byte_array)
+unsigned int Proc_vosst_adapter::_CRC32(unsigned int  init, unsigned long polynome, const QVector<quint8>& byte_array)
 {
 	//Выделяем память под массив байт
 	int length = byte_array.size();
