@@ -33,6 +33,7 @@ QVariantList MApplication::getAbImitatorsList()
 				continue;
 			QVariantList tmp_list;
 			tmp_list << itr.key();
+			tmp_list << itr.value()->get_channel();
 			int tmp_state;
 			if (itr.value()->is_empty())
 				tmp_state = 0;
