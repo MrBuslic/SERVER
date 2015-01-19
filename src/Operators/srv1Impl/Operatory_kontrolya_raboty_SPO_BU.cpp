@@ -393,7 +393,8 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 
 	int m_ind = rx.cap(1).toUInt() - 1;
 	int int_bv = decode_bv(BV);
-	QMap<WORD, WORD> m_arr_data = pfi.getMArrayForBV(int_bv, m_ind);
+	QMap<WORD, WORD> m_arr_data;
+	pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{
@@ -456,7 +457,8 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString IMYA_MASSIVA, QString BV,
 
 	
 	int int_bv = decode_bv(BV);
-	QMap<WORD, WORD> m_arr_data = pfi.getMArrayForBV(int_bv, arrID);
+	QMap<WORD, WORD> m_arr_data;
+	pfi.getMArrayForBV(int_bv, arrID, m_arr_data);
 
 	toProtocol("Сравнение массива ВЧ c массивом УФК");
 	QString compare_res = "";
@@ -537,7 +539,8 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	QMap<WORD, WORD> m_arr_data;
 	if(cur_mode == "ПИ8")
 	{
-		QMap<WORD, WORD> tmp_map = pfi.getMArrayForBV(int_bv,  ProcessFrameInf::M1);
+		QMap<WORD, WORD> tmp_map; 
+		pfi.getMArrayForBV(int_bv,  ProcessFrameInf::M1, tmp_map);
 		WORD key = tmp_map.key(0xF880, 0);
 		if(key)
 		{
@@ -546,7 +549,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 		}
 	}
 	else
-		m_arr_data = pfi.getMArrayForBV(int_bv, ProcessFrameInf::M2);
+		pfi.getMArrayForBV(int_bv, ProcessFrameInf::M2, m_arr_data);
 
 	if(m_arr_data.isEmpty())
 		throw std::logic_error("Отсутствуют данные КБ в принятых данных для заданного БВ");

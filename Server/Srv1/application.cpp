@@ -102,7 +102,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), vch_mpsh(true), schwarz_found(false), new_bu(false){
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), 
+	NPK(0), NPK_power(0), vch_mpsh(true), schwarz_found(false), new_bu(false), frame_source(MKI)
+{
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
@@ -614,6 +616,8 @@ void MApplication::getFrameData()
 			emit dataFromFrame((*getModuleReference<MKIModule>())->getFrameData());
 		else
 			emit dataFromFrame((*getModuleReference<MKPRMModule>())->getFrameData());
+		
+		return;
 	}
 
 	catch(std::logic_error& err)

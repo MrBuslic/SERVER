@@ -10,10 +10,9 @@
 #include <qiodevice.h>
 #include <qsettings.h>
 #include <qdir.h>
-#pragma warning (pop)
 #include <fstream>
 #include <iterator>
-#include <frameReceiver.h>
+#pragma warning (pop)
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
 
@@ -481,7 +480,7 @@ QVariantList MKPRMModuleDevice::getFrameData()
 {
 	QVariantList res;
 	mutex.lock();
-	mkprm_receiver.condition.wait(&mutex, 10000);
+	mkprm_receiver.condition.wait(&mutex, (mode == "ВТФ") ? 25000 : 10000);
 	mutex.unlock();
 	FrameInf fi = mkprm_receiver.getLastFrameInfForSync();
 
@@ -581,13 +580,20 @@ void MKPRMReceiver::run()
 		}
 		QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 		res_str += pfi.fetchCBKInf(receive_inf);
-		
+
+		/*if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		{
+			QString bkoi_str;
+			if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+				res_str += "\n" + bkoi_str;
+		}*/
+
 		FrameInf fi;
 		res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
-		if((frame_num == frame_for_sync_num) || (frame_num == (frame_for_sync_num +1)))
+		if((frame_num >= frame_for_sync_num) || (frame_num <= (frame_for_sync_num + 2)))
 		{
 			last_fi_sync = fi;
-			if(frame_num == (frame_for_sync_num + 1))
+			if(frame_num == (frame_for_sync_num + 2))
 				frame_for_sync_num = -1;
 
 			condition.wakeAll();
@@ -742,6 +748,13 @@ void  MKPRMReceiver::receiveFrame(QByteArray& ba)
 	pfi.clearData();
 	QString res_str = QString("Обработка информации принятого кадра №%1").arg(frame_num);
 	res_str += pfi.fetchCBKInf(ba);
+	
+	/*if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		{
+			QString bkoi_str;
+			if(!pfi.getBKOIDesc().checkTextInf(ba, bkoi_str))
+				res_str += "\n" + bkoi_str;
+	}*/
 
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(ba, fi, imit_inf);

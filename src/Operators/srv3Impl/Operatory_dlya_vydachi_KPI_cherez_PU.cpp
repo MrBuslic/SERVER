@@ -86,6 +86,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK)
 {
 	
+	bool is_run = true;
 	need_next_frame = false;
 	last_receive_frame_data.clear();//чистим предыдущие данные
 	int res = LOGIC_ERROR;
@@ -117,16 +118,14 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 			cur_rezh = IMIT_SINCHR_REZH;
 		else
 			cur_rezh = NO_IMIT_REZH;*/
-		bool is_run = ibep_thread.isRunning();
+		is_run = ibep_thread.isRunning();
 		if(is_run)
 		{
 			ibep_thread.stopSend();
 			ibep_thread.wait(3000);
 		}
 		res = vx_sync(sinf);
-		if(is_run)
-			ibep_thread.start();
-
+	
 		Counter counter;
 		counter.start("мс");
 
@@ -159,9 +158,13 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 			else
 				toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
 		}
+		if(is_run)
+			ibep_thread.start();
 	}
 	else
 		toProtocol("Ошибка вхождения в синхронизацию: нулевой указатель на функцию подключения из библиотеки");
+
+	
 
 	return res;
 }
@@ -185,9 +188,6 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 	}
 	typedef DWORD(__stdcall*SEND_KPI)(PKPIINFO);
 	SEND_KPI send_kpi = (SEND_KPI)GetProcAddress(MCA_LIB, "SendKPI");
-	
-	if(is_run)
-		ibep_thread.start();
 
 	if(send_kpi != NULL)
 	{
@@ -249,6 +249,8 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 			else
 				toProtocol("Ошибка расшифровки сообщения об ошибке: нулевой указатель на функцию подключения из библиотеки");
 		}
+		if(is_run)
+			ibep_thread.start();
 	}
 	else
 		toProtocol("Ошибка выдачи КПИ: нулевой указатель на функцию подключения из библиотеки");

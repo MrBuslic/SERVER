@@ -1,0 +1,33 @@
+#ifndef FRAMECONVERTER_H
+#define FRAMECONVERTER_H
+#include "CadrInfo.h"
+#include <qfileinfo.h>
+#include <qdir.h>
+#include <qcoreapplication.h>
+
+class FrameConverter
+{
+public:
+	FrameConverter() : kadr_struct("")
+	{
+		setMode("ПИ15");
+	}
+	//Устанавливаем значение флага снятия ПСП
+	void setPSPRemoveFlag(bool flag);
+	//Процедура анализа файлов
+	bool CadrAnalysis(const QString& fileName, QString& res_str, 
+		int inf_types, int ti_types);
+	bool CadrAnalysis(const QByteArray& ba, QString& res_str, 
+		int inf_types, int ti_types = TextInfo::ALL_INF);
+	const QVector<VideoCadrInfo*>& getVideoInfVect() const;
+	bool setMode(QString _mode);
+private:
+	QString mode;
+	//Флажок снятия ПСП
+	bool flag_remove_PSP;
+	//Массив со структурами кадровых файлов
+	KadrStruct kadr_struct;
+};
+
+
+#endif

@@ -667,17 +667,17 @@ private:
 	WORD strToId(QString id, bool idp, int* msg_num = 0)
 	{
 		QStringList tmp_list = id.split(".");
-		if(idp && (tmp_list.count() > 1))
-		{
+		//if(idp && (tmp_list.count() > 1))
+		//{
 			unsigned short i = unsigned short(tmp_list[0].toInt());
 			unsigned short sd = unsigned short(tmp_list[1].toInt());
 		
 			if(msg_num)
 				*msg_num = sd;
 
-			return ((i > 2) && (i < 8)) ? ((i << 8) | sd) & 0x7FF : (i << 8) & 0x7FF;
-		}
-		else if(tmp_list.count() > 2)
+			return ((i << 8) | sd);//((i > 2) && (i < 8)) ? ((i << 8) | sd) & 0x7FF : (i << 8) & 0x7FF;
+		//}
+		/*else if(tmp_list.count() > 2)
 		{
 			unsigned short a = unsigned short(tmp_list[0].toInt());
 			unsigned short sa = unsigned short(tmp_list[1].toInt());
@@ -688,7 +688,7 @@ private:
 
 			return (a << 11) | (sa << 6) | wn;
 		}
-		return 0;	
+		return 0;	*/
 	}
 	///Синтаксический анализатор
 	QXmlStreamReader xml;

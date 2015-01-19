@@ -403,7 +403,6 @@ bool FrameTcpReceiver::startListen()
 /////////////////////////////////////////////////////////////////////////////////////////////
 bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket)
 {
-	SSignalClass::Instance().toLog("Принята информация от МКИ");
 	QByteArray msg_header;
 	std::copy(receive_inf.begin(), receive_inf.begin() + msgHeaderLen, std::back_inserter(msg_header));
 	//saveHeaderToLogFile(QString("%1/receive_header%2.txt").arg(headers_path).arg(++frame_num), msg_header);
@@ -496,20 +495,30 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	frame_file3.write(receive_inf, receive_inf.count());
 	frame_file3.close();
 
+	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	{
+		QString bkoi_str;
+		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+			res_str += "\n" + bkoi_str;
+	}
+	
 	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
+
 	res_str += pfi.fetchCBKInf(receive_inf);
+
 	FrameInf fi;
 	res_str += pfi.fetchAnotherData(receive_inf, fi, imit_inf);
 
-	if((frame_num == need_frame_num) || (frame_num == (need_frame_num +1)))
+	if((frame_num >= need_frame_num) || (frame_num <= (need_frame_num + 2)))
 	{
 		//emit toProtocol(QString("___________________СБОР КВИТАНЦИЙ______need_frame_num_______ %1").arg(frame_num));
 		//prom_fi.set_value(fi);
 		last_fi_sync = fi;
-		if(frame_num == (need_frame_num +1))
+		if(frame_num == (need_frame_num + 2))
 			need_frame_num = -1;
+
 		condition.wakeAll();
 	}
 
@@ -666,9 +675,8 @@ void FrameTcpReceiver::stopListen()
 
 void FrameTcpReceiver::receiveSlot()
 {
-	SSignalClass::Instance().toLog("Новое соединение от МКИ");
-	receiveSocket.reset();
 	receiveSocket->disconnectFromHost();
+	receiveSocket.reset();
 	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
 	readData(receiveSocket.get());
 }

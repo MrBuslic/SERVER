@@ -2,6 +2,7 @@
 #define CBKINF_DESCRIPTOR_H
 
 #include "frame_inf_xmlparser.hpp"
+#include "BKOI/bkoi_inf_descriptor.h"
 #include <QObject>
 class FrameInf
 {
@@ -89,7 +90,7 @@ public:
 	}
 	typedef QMap<int, QMap<WORD, WORD>* > M_ARR_DATA;
 	typedef QMap<int, M_ARR_DATA*> CBK_DATA_M;//бортовое время, номер массива, номер слова, слово
-	enum M_Arrays {M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28};
+	enum M_Arrays {M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34};
 
 	QString setModeParams(QString mode, QList<int> params);
 	QString compareData(QMap<WORD, WORD>* m_map, QMap<int, QVariant>* et_map, int M_num, MArray::ERR_TYPE& err_type) const;
@@ -113,8 +114,10 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
-	const QMap<WORD, WORD>& getMArrayForBV(int tbv, int m_num) const;
+	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const;
+	BKOIInfDescriptor& getBKOIDesc();
 private:
+	BKOIInfDescriptor bkoi_desc;
 	bool not_full;
 	int prev_bv;
 	QString setMode(const QString& mode);
