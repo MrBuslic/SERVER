@@ -342,7 +342,7 @@ void FrameThread::run()
 		SSignalClass::Instance().toLog("FrameThread started");
 		while(on)
 		{
-			for (int i = 0; i < 6; i++)
+			for (int i = 0; i < params[0]; i++)
 			{
 				while (1)
 				{
