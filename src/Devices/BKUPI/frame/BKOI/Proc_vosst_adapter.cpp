@@ -459,8 +459,8 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 				(Par_vos + i_pol)->n_ots = off_pol;
 				
 				quint32 start_val = i_str * Xkadr->Nots + off_pol;
-				//std::copy(Buf_s.begin(), Buf_s.end(), Kadr.begin() + start_val);//а так вычисления другие О_о
-				memcpy(Kadr.data() + start_val, Buf_s.data(), sBuf);
+				std::copy(Buf_s.begin(), Buf_s.end(), Kadr.begin() + start_val);
+				//memcpy(Kadr.data() + start_val, Buf_s.data(), sBuf);
 			}
 		}
 	}
