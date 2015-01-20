@@ -1,7 +1,7 @@
 #include "bkoi_inf_descriptor.h"
-#include "qvector.h"
 #include <string>
 #include <qtextcodec.h>
+#include <qlinkedlist.h>
 
 BKOIInfDescriptor::BKOIInfDescriptor()
 {
@@ -29,7 +29,7 @@ bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str, int fla
 }
 bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba, 
 											QString& str, 
-											QVector<VideoCadrInfo*>& video_inf)
+											QLinkedList<VideoCadrInfo*>& video_inf)
 {
 	frame_converter.setPSPRemoveFlag(false);
 	bool res = frame_converter.CadrAnalysis(ba, str, 
@@ -45,8 +45,8 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 }
 
 
-bool BKOIInfDescriptor::mathFrames( const QVector<QVector<quint16> >& S_list, 
-									const QVector<QVector<quint16> >& S2_list, 
+bool BKOIInfDescriptor::mathFrames( const QList<QVector<quint16> >& S_list, 
+									const QList<QVector<quint16> >& S2_list, 
 									const QByteArray& def_mask, 
 									BKOICalcData& retData,
 									QStringList& msgs)

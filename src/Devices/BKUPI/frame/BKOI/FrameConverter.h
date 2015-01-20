@@ -23,7 +23,7 @@ public:
 	{
 		kadr_struct.clear();
 	}
-	const QVector<VideoCadrInfo*>& getVideoInfVect() const;
+	const QLinkedList<VideoCadrInfo*>& getVideoInfVect() const;
 	bool setMode(QString _mode);
 
 	static bool checkDirPath(QString& path);

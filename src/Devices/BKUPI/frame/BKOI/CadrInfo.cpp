@@ -2016,7 +2016,7 @@ bool KadrStruct::GetVideoParam(	ElementPositionSet element,	//Преобразу
 //Процедура анализа видеоинформации
 bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//Поток байт из кадрового файла (без ПСП)
 						QString &result,									//Строка с результатом анализа
-						QString &error_message, QVector<VideoCadrInfo*>& vci_vect) 
+						QString &error_message, QLinkedList<VideoCadrInfo*>& vci_vect) 
 {							//Сообщение об ошибке
 	//Сбрасываем сообщение об ошибке
 	error_message = "";
@@ -2362,6 +2362,11 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 						break;
 
 					int  m_str_count = border.right_border - border.left_border;
+
+					quint32 tmp_val =  start + border.left_border + m_str_count;
+					if(tmp_val > output->mask.size())
+						m_str_count = output->mask.size() - start - border.left_border;
+
 					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
 				}
 			}

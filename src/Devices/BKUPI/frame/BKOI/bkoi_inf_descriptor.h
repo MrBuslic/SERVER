@@ -20,9 +20,9 @@ public :
 						QString& msg) const;
 	bool checkTextInf(const QByteArray& ba, QString& str, int flags = 0);
 	bool checkVideoInf(const QByteArray& ba, QString& str);
-	bool checkAllAndConvert(const QByteArray& ba, QString& str, QVector<VideoCadrInfo*>& video_inf);
-	bool mathFrames(const QVector<QVector<quint16> >& S_list, 
-					const QVector<QVector<quint16> >& S2_list, 
+	bool checkAllAndConvert(const QByteArray& ba, QString& str, QLinkedList<VideoCadrInfo*>& video_inf);
+	bool mathFrames(const QList<QVector<quint16> >& S_list, 
+					const QList<QVector<quint16> >& S2_list, 
 					const QByteArray& def_mask, 
 					BKOICalcData& retData,
 					QStringList& msgs);

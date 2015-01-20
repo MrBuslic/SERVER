@@ -2148,7 +2148,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 		QByteArray mask;
 		quint32 frame_size;
 		int count_in_str;
-		QVector<QVector<quint16> > frames_vect;
+		QList<QVector<quint16> > frames_vect;
 	};
 	
 	struct
@@ -2169,7 +2169,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 					continue;
 				}
 				QString tmp_str = "";
-				QVector<VideoCadrInfo* > tmp_vect;
+				QLinkedList<VideoCadrInfo*> tmp_vect;
 				QByteArray ba = file.readAll();
 				file.close();
 				bkoi_desc.checkAllAndConvert(ba, tmp_str, tmp_vect);
@@ -2280,7 +2280,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
 	bkoi_desc.setMathPrams(POROG_KOEF, MIN_RAZN);
 	
 	if(!FrameConverter::checkDirPath(IMYA_DIR_OM))
@@ -2372,6 +2372,6 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 		}
 
 	}
-	
+
 	return res;
 }
