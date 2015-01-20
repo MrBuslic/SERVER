@@ -89,7 +89,7 @@ int unsigned CRC32(int unsigned magic, const QVector<unsigned char>& STR, int L)
 }
 
 
-int unsigned CRC32(int unsigned polynome, QVector<quint8> byte_array)
+int unsigned CRC32(int unsigned polynome, const QVector<quint8>& byte_array)
 {
 	//Выделяем память под массив байт
 	int length = byte_array.size();
