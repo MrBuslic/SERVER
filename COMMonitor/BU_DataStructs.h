@@ -40,8 +40,7 @@ namespace BU_Data
 	class MkoOKSnapshot : public StateSnapshotBase
 	{
 	public:
-		static const int MSG_HEADER_CODE = 30;
-		static const int MSG_HEADER_TYPE = 1;
+		static const int MSG_HEADER_CODE = 4;
 
 		typedef std::shared_ptr<MkoOKSnapshot> Ptr;
 

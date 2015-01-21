@@ -147,7 +147,7 @@ private:
 	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
 
 	static int clients;
-	MArrayReader* m_arrayDataHolder;
+	std::unique_ptr<MArrayReader> m_arrayDataHolder;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 
