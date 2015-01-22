@@ -4,7 +4,7 @@
 
 using namespace BU_Data;
 
-const unsigned short BU_MBK04Data_Listener::M1_TimeStamp_ArrayId = MArrayReader::BuildMessageId(30, 2, 1);
+const unsigned short BU_MBK04Data_Listener::M1_TimeStamp_ArrayId = MArrayReader::BuildMessageId(1, 1);
 
 BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr, 
 	MonitorServicesInterface* _pService, MArrayReader* _pReader )
