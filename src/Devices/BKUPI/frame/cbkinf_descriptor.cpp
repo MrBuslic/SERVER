@@ -508,7 +508,6 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 	while(cbk_inf.contains(tbv))
 	{
 		M_ARR_DATA* bv_inf = cbk_inf[tbv];
-
 		if(!bv_inf->contains(m_num))
 			break;
 
@@ -522,13 +521,12 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 			{
 				if(ret_map.contains(itr.key()))
 					return;
-				
-				for(int i = 0; i < 32; ++i, ++itr)
-					ret_map.insert(itr.key(), itr.value());
+
+				ret_map.insert(itr.key(), itr.value());
 			}
 		}
 		
-		tbv +=4;
+		++tbv;
 	}
 }
 
