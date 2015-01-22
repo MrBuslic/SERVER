@@ -331,6 +331,11 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 				}
 				frame_data->insert(m_ind, M_data);
 			}
+			else
+			{
+				err_str += QString("\nОшибка: неизвестный индентификатор 0x%1").arg(cur_word, 4, 16, QChar('0'));
+				arr_itr += 31;
+			}
 		}
 		if(!frame_data->isEmpty())
 		{

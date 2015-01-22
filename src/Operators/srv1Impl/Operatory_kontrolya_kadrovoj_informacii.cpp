@@ -678,6 +678,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 				BYTE val = vals[j], val2 = vals[++j];
 
+				if((len == 16) || !len)
+					SCHBK.push_back(0);
+
 				if(len > 32)
 					break;
 
