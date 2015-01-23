@@ -280,7 +280,7 @@ void OMNIBUSModule::SendKsSdTPO(int cmd, const QList<QVariant>& SDN)
 	return ExecuteCmd(boost::bind(	&OMNIBUSModule::SendDirImpl, this, 
 									QVariantList() << directives["SEND_MKO"].first << cmd 
 										<< ((**this)->getTargetChannel() | ((**this)->isOnReserveLine() << 1)), 
-									SDN, directives["SEND_MKO"].second), true, false);
+									SDN, directives["SEND_MKO"].second), true, true);
 
 }
 
