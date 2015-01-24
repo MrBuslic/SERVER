@@ -650,7 +650,9 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 						mirpk_data += QString("0x%1 - %2").arg(val, hex_count, 16, QChar('0'))
 															.arg(mirpk_map[i]);
 					}
-					itr += 26;//и потом 26 слов
+					
+					for(int tmp_i = 0; (tmp_i < 26) && (itr != end); ++tmp_i)
+						++itr;//и потом 26 слов
 				}
 				else
 					mirpk_data += "Неизвестный формат индентификатора МИРПК";
