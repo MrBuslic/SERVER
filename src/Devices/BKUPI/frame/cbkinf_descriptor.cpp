@@ -320,7 +320,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 				if(prev_bv == -1)
 					continue;
 
-				int ind = ((first == 2) || (first == 3)) ? (M_data->end() - 1).key() : msg_num * 32;
+				int ind = ((first == 2) || (first == 3)) ? M_data->count() : msg_num * 32;
 					
 				M_data->insert(ind, cur_word);
 				for(int j = 0; j < 31; ++j)//первые 2 байта индентификатор
