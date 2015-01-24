@@ -282,7 +282,6 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 
 			if(cur_word && m_id_arr.contains(cur_word))
 			{
-
 				QPair<int, int> msg_info = m_id_arr.value(cur_word);
 
 				int m_ind = msg_info.first, msg_num = msg_info.second - 1;
@@ -312,6 +311,9 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 						frame_data = new M_ARR_DATA;
 						err_str += "\nОшибка: нет пустой строки между порциями информации(режим ПИ8, ВТФ)";
 					}
+					if((prev_bv != -1) && (prev_bv != tbv) &&  ((prev_bv + 1) != tbv))
+						continue;
+
 					prev_bv = tbv;
 					QTime time = QTime(0,0,0,0).addSecs(prev_bv * 4);
 					err_str += "\nБлок информации ЦБК";
@@ -333,8 +335,18 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, QMap<in
 			}
 			else
 			{
-				err_str += QString("\nОшибка: неизвестный индентификатор 0x%1").arg(cur_word, 4, 16, QChar('0'));
-				arr_itr += 31;
+				//arr_itr += 62;//31 слово пропускаем
+				//if(cur_word != 0)
+				//{
+				//	int i = 0;
+				//	while((i < 62) && (arr_itr != arr_end))
+				//	{
+				//		++arr_itr;
+				//		++i;
+				//	}
+				//	//err_str += QString("\nОшибка: неизвестный индентификатор 0x%1").arg(cur_word, 4, 16, QChar('0'));
+				//	arr_itr += 62;//31 слово пропускаем
+				//}
 			}
 		}
 		if(!frame_data->isEmpty())
@@ -510,9 +522,13 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 {
 	auto cbk_inf = sort_cbk_array_data;
 	ret_map.clear();
-	while(cbk_inf.contains(tbv))
+	auto itr = cbk_inf.find(tbv), end(cbk_inf.end());
+	if(itr == end)
+		return;
+
+	for(; itr != end; ++itr)
 	{
-		M_ARR_DATA* bv_inf = cbk_inf[tbv];
+		M_ARR_DATA*  bv_inf = itr.value();
 		if(!bv_inf->contains(m_num))
 			break;
 
@@ -530,9 +546,8 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 				ret_map.insert(itr.key(), itr.value());
 			}
 		}
-		
-		++tbv;
 	}
+	
 }
 
 BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
