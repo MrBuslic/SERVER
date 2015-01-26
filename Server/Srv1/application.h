@@ -61,6 +61,7 @@ enum ERROR_CODES
 #include "MDSModule.h"
 #include "MT8K4LModule.h"
 #include "MFSKModule.h"
+#include "MVI102Module.h"
 #include "RS422Module.h"
 #include "OMNIBUSModule.h"
 #include "OMNIBUSModuleBU.h"

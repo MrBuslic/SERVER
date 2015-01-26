@@ -21,7 +21,7 @@ SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
 SET(HEADERS common.h asn_server.h MBK07.h)
 
 ADD_KPA_COMPONENTS(PUOP Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24 
-                   MBASE MDS MT8K4L RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame BKOI  
+                   MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame BKOI  
 									 RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
 
@@ -82,7 +82,7 @@ source_group(MOC FILES ${MOC_SOURCES})
 add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
 target_link_libraries (comapp1 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib 
 											 unmosc5_32.lib unfoi_32.lib 
-											 unols_32.lib unmbase_32.lib unmds32_32.lib unmn8i_32.lib unmt8k4l_32.lib
+											 unols_32.lib unmbase_32.lib unmds32_32.lib unmvi102_32.lib unmn8i_32.lib unmt8k4l_32.lib
 											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unms_32.lib rssmf.lib
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
 											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib LKALib.lib)
