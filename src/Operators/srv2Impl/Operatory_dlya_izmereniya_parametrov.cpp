@@ -317,19 +317,19 @@ int MApplication::check_arr(QList<int> arr)
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	int tmp_size = arr.count();
-	SErrorLog::Instance().writeln("///////Стыковка////////");
+	//SErrorLog::Instance().writeln("///////Стыковка////////");
 	for (int i = 0; i< tmp_size; i++)
 	{
 		(*vvk_handler)->switch_chan_on(EI, arr.at(i));
 		double tmp = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		//SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
 		slovo = slovo << 1;
 		if ((tmp > 0) && (tmp <= 500))
 			slovo += 1;
 		(*vvk_handler)->switch_chan_off(EI, arr.at(i));
 	}
-	SErrorLog::Instance().writeln("///////////////////////");
+	//SErrorLog::Instance().writeln("///////////////////////");
 	return slovo;
 }
 

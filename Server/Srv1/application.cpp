@@ -129,6 +129,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<MBASEModule>();
 		addModule<MDSModule>();
 		addModule<MFSKModule>();
+		addModule<MVI102Module>();
 		addModule<MT8K4LModule>();
 		addModule<OSC5Module>();
 		addModule<RFSWModule>();
