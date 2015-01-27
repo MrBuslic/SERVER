@@ -30,7 +30,7 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 	}
 	else
 	{
-		timeOffset = static_cast<double>(latestOnboardTimestamp.QuadPart)/referenceFreq.QuadPart;
+		timeOffset = 1.0; //static_cast<double>(latestOnboardTimestamp.QuadPart)/referenceFreq.QuadPart;
 	}
 
 	if (utcStamp != nullptr)

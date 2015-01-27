@@ -231,6 +231,7 @@ namespace BUCycle
 
 			emit Completed(QString("Контроль обмена: %1")\
 				.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
+			return;
 		}
 
 		if (nCompletedListeners == pListeners.count())
@@ -331,10 +332,11 @@ namespace BUCycle
 	void ForbiddenMkoOperation::onExchangeResult(BaseXChgListener* pXChgListener)
 	{
 		//assert(pXChgListener == pListener);
+		XChgMon::XChgState state = pXChgListener->getCurrentState();
+
 		pXChgListener->disconnect();
 		pExt->setupListener(pXChgListener, false);
 
-		XChgMon::XChgState state = pXChgListener->getCurrentState();
 		if (state == XChgMon::XS_Seen)
 			emit Completed(QString("Контроль запрещённых команд: %1")\
 				.arg(XChgMon::XChgStateNameResolver::getStateDescr(state)));
@@ -388,11 +390,16 @@ namespace BUCycle
 
 	void OnboardTimeWaitOperation::onExchangeResult(BaseXChgListener* pXChgListener)
 	{
+		XChgMon::XChgState state = pXChgListener->getCurrentState();
+
 		pXChgListener->disconnect();
 		pExt->setupListener(pXChgListener, false);
 
-		if (pXChgListener->getCurrentState() != XChgMon::XS_Seen)
+		if (state != XChgMon::XS_Seen)
+		{
 			emit Completed("Неожиданное состояние обмена (ожидание уже прошедшего отсчёта БВ?)");
+			return;
+		}
 
 		emit Completed();
 		//pXChgListener->deleteLater();
@@ -430,6 +437,7 @@ namespace BUCycle
 			if (!ok)
 			{
 				emit Completed(msgs);
+				return;
 			}
 		}
 		catch (const std::exception& e)

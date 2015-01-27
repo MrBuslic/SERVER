@@ -2043,22 +2043,22 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 			res = LOGIC_ERROR;
 			break;
 		}
-		auto bv_cbk_data = cbk_data.value(int_bv);
 
+		QMap<WORD, WORD> m_arr_data;
 		int m_ind = rx.cap(1).toInt() - 1;
-		QString compare_res = "";
-		if(!bv_cbk_data || !bv_cbk_data->contains(m_ind))
+		pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
+		if(m_arr_data.isEmpty())
 		{
 			toProtocol(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1));
 			res = LOGIC_ERROR;
 			continue;
 		}
+
 		QString m_arr_desc = pfi.getMArrayDesc(m_ind);
-		auto cbk_int_map = bv_cbk_data->value(m_ind);
 		ret_str = QString("Массив М%1(%2)").arg(m_ind + 1).arg(m_arr_desc);
 		int i = 0;
 		ret_str += "\n";
-		for(auto itr(cbk_int_map->begin()), end(cbk_int_map->end()); itr != end; ++itr, ++i)
+		for(auto itr(m_arr_data.begin()), end(m_arr_data.end()); itr != end; ++itr, ++i)
 		{
 			if(i == 32)
 			{

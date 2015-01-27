@@ -120,6 +120,9 @@ public:
 public slots:
 	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
 
+private slots:
+	void CyclogramCleanedUp();
+
 public:
 	/// Счётчик подключённых клиентов
 	void add_client();

@@ -560,7 +560,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	QMap<WORD, QString> mirpk_map;
 	mirpk_map.insert(1, "Контрольный код");
 	mirpk_map.insert(2, "Значение расчетного текущего ускорения в ССК (проекция на ось Х, км/с2)");
-	mirpk_map.insert(4, "Значение расчетного текущего ускорения в ССК (проекция на ось Y, км/с2)»");
+	mirpk_map.insert(4, "Значение расчетного текущего ускорения в ССК (проекция на ось Y, км/с2)");
 	mirpk_map.insert(6, "Значение расчетного текущего ускорения в ССК (проекция на ось Z, км/с2)");
 	mirpk_map.insert(8, "Слово состояния ТМ ОДУ");
 	mirpk_map.insert(9, "Время последнего включения/выключения ТМ ОДУ по шкале UTC+3h (мл. слово)");
@@ -592,22 +592,22 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	nshs_map.insert(27, "Отсутствие обмена с БКУ УКП");
 
 	int ok_count = 0;
-	for(auto itr(m_arr_data.begin() + start_pos), end(m_arr_data.end()); itr != end; ++itr)
+	auto key_list = m_arr_data.keys();
+	for(int key_ind = 1, n(key_list.count()); key_ind < n; ++key_ind)
 	{
-		
-		WORD ind = itr.value();
-		if(!ind)//если нулевое слово то конец сообщения
+		WORD ind = m_arr_data.value(key_list[key_ind]);
+		if(!(key_ind % 31))//пропускаме индентификатор
 		{
-			++itr;//пропускаем после индентификатор КБ
+			++key_ind;//пропускаем после индентификатор КБ
 			continue;
 		}
-		BYTE ev_num = ind >> 12;
+		BYTE ev_num = ind >> 13;
 		switch(ev_num)
 		{
 			case OK:
 			{
-				ok_data += QString("ОК №%1(%2)").arg(ind & 0x0FFF).arg(ind & 0x1000);
-				if(++ok_count % 10)
+				ok_data += QString("ОК №%1(%2) ").arg(ind & 0x0FFF).arg((ind & 0x1000) != 0);
+				if(!(++ok_count % 16))
 					ok_data += "\n";
 			}
 			break;
@@ -623,43 +623,48 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 				int nshs_num = ind & 0x1FFF;
 				QString tmp_str = (nshs_num < 16) ? "УКП" : "МЦА";
 				if(nshs_num > 32)
-					nshs_data +=  QString("НШС №%1(неизвестный НШС)").arg(nshs_num);
+					nshs_data +=  QString("НШС №%1(неизвестный НШС)\n").arg(nshs_num);
 
-				nshs_data += QString("НШС №%1(%2) ").arg(nshs_map.value(ind & 0x0FFF, "Резерв"));
+				nshs_data += QString("НШС №%1(%2)\n").arg(nshs_num).arg(nshs_map.value(ind & 0x0FFF, "Резерв"));
 			}
 			break;
 			case MIRPK:
 			{
-				if(!(ind >> 13))
+				if(!(ind & 0x1fff))
 				{
 					mirpk_data += "МИРПК БКУ УКП";
-					auto keys = mirpk_map.keys();
-					++itr;//на следующее слово
-					for(int i = 0, n = keys.count(); i < n; ++i)
-					{	
+					auto mirpk_keys = mirpk_map.keys();
+					int prev_i = 0;
+					for(auto itr(mirpk_map.begin()), end(mirpk_map.end()); itr != end; ++itr)
+					{
+						int cur_ind = key_ind + itr.key();
 						quint32 val = 0;
-						int hex_count = 2;
-						if((i + 1) < n && ((keys[i + 1] - keys[i]) > 1))
+						mirpk_data += itr.value();
+						if( ((cur_ind + 1) < n) && ((itr.key() - prev_i) > 1) )
 						{
-							val = (quint32((itr + i + 1).value()) << 16) | quint32((itr + i + 1).value());
-							hex_count = 4;
+							val = ( (quint32(m_arr_data.value(key_list[cur_ind])) << 16) 
+									| quint32(m_arr_data.value(key_list[cur_ind + 1]))
+									);
+				
+							mirpk_data += QString(" (0x%1)\n").arg(val, 4, 16, QChar('0'));
 						}
 						else
-							val = (itr + i + 1).value();
+						{
+							val = m_arr_data.value(key_list[cur_ind]);
 
-						mirpk_data += QString("0x%1 - %2").arg(val, hex_count, 16, QChar('0'))
-															.arg(mirpk_map[i]);
+							mirpk_data += QString(" (0x%1)\n").arg(val, 2, 16, QChar('0'));
+						}
 					}
-					itr += 26;//и потом 26 слов
+					key_ind += 27;
 				}
 				else
-					mirpk_data += "Неизвестный формат индентификатора МИРПК";
+					mirpk_data += "Неизвестный формат индентификатора МИРПК\n";
 			}
 			break;
 			
 			case CHIS:
 				{
-					chis_data += QString("ЧИС №%1(факт. зн. разр. %2, номер разр. %3").arg(ind & 0xFF).arg(ind & 0x1000).arg(ind & 0x0F00);
+					chis_data += QString("ЧИС №%1(%2) ном. раз. %3 \n").arg(ind & 0xFF).arg((ind & 0x1000) != 0).arg((ind & 0x0F00) >> 8);
 				}
 				break;
 			default:
@@ -671,19 +676,19 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	}
 	
 	if(!ok_data.isEmpty())
-		toProtocol("Изменения ОК: " + ok_data);
+		toProtocol("Изменения ОК:\n" + ok_data);
 
 	if(!chis_data.isEmpty())
-		toProtocol("Изменения ЧИС: " + chis_data);
+		toProtocol("Изменения ЧИС:\n" + chis_data);
 	
 	if(!nshs_data.isEmpty())
-		toProtocol("Изменения НШС: " + nshs_data);
+		toProtocol("Изменения НШС:\n" + nshs_data);
 	
 	if(!mirpk_data.isEmpty())
-		toProtocol("Изменения МИРПК: " + mirpk_data);
+		toProtocol("Изменения МИРПК:\n" + mirpk_data);
 	
 	if(!ku_data.isEmpty())
-		toProtocol("Изменения КУ: " + ku_data);
+		toProtocol("Изменения КУ:\n" + ku_data);
 
 	return res;
 }
