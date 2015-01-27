@@ -356,18 +356,19 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	static QList<int> first_arr = QList<int>() << 61 << 63 << 62 << 66 << 64 << 60 << 69 << 68 << 67 << 65 << 59 << 10;
 	static QList<int> second_arr = QList<int>() << 59 << 65 << 67 << 68 << 69 << 60 << 64 << 66 << 62 << 63 << 61 << 9;
 	static QMap<int, QString> msg_map;
-	msg_map.insert(0, "ЕК51, РХ125");
-	msg_map.insert(1, "27В некомм, РХ3");
-	msg_map.insert(2, "ЕК54, РХ6");
-	msg_map.insert(3, "ЕК46, РХ124");
-	msg_map.insert(4, "ЕК47, РХ126");
-	msg_map.insert(5, "ЕП48, РХ127");
-	msg_map.insert(6, "27В комм, РХ102");
-	msg_map.insert(7, "ЕК64, РХ128");
-	msg_map.insert(8, "ЕК44, РХ120");
-	msg_map.insert(9, "ЕК67, РХ101");
-	msg_map.insert(10, "ЕК43, РХ5");
-	msg_map.insert(11, "ЕК42, РХ7");
+	msg_map.insert(9, "ЕК51, РХ125/24");
+	msg_map.insert(10, "ЕК51, РХ125/49");
+	msg_map.insert(59, "27В некомм, РХ3");
+	msg_map.insert(65, "ЕК54, РХ6");
+	msg_map.insert(67, "ЕК46, РХ124");
+	msg_map.insert(68, "ЕК47, РХ126");
+	msg_map.insert(69, "ЕП48, РХ127");
+	msg_map.insert(60, "27В комм, РХ102");
+	msg_map.insert(64, "ЕК64, РХ128");
+	msg_map.insert(66, "ЕК44, РХ120");
+	msg_map.insert(62, "ЕК67, РХ101");
+	msg_map.insert(63, "ЕК43, РХ5");
+	msg_map.insert(61, "ЕК42, РХ7");
 		
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
@@ -381,7 +382,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 		toProtocol(QString("СЛОВО1 не равно ЭТАЛОН1: %1 %2").arg(first_res).arg(ETALON1));
 		for (int i = 0; i< 16; i++)
 			if ((first_res & (1 << i)) != (ETALON1 & (1 << i)))
-				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(i, "не используется")));
+				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(first_arr[i], "не используется")));
 		res = false;
 	}
 	(*vvk_handler)->switch_chan_off(SUM, 9);
@@ -392,10 +393,42 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 		toProtocol(QString("СЛОВО2 не равно ЭТАЛОН2: %1 %2").arg(second_res).arg(ETALON2));
 		for (int i = 0; i< 16; i++)
 			if ((second_res & (1 << i)) != (ETALON2 & (1 << i)))
-				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(11 - i, "не используется")));
+				toProtocol(QString("Разряд %1 разъем %2").arg(i).arg(msg_map.value(second_arr[i], "не используется")));
 		res = false;
 	}
 	(*vvk_handler)->switch_chan_off(SUM, 10);
+	///////////////////////////////////////////////////////////////////////
+	(*is4_handler)->stop_process();
+	(*is4_handler)->prepare_for_r(7);
+	(*vvk_handler)->switch_chan_on(EI, 110);
+	for ( QMap<int, QString>::iterator itr = msg_map.begin(); itr!=msg_map.end(); ++itr)
+	{
+		(*vvk_handler)->switch_chan_on(SUM, itr.key());
+	}
+	for (int i = 0; i< 10; ++i)
+	{
+		Sleep(1000);
+		QApplication::processEvents();
+	}
+	double tmp = (*is4_handler)->get_value();
+	if (tmp < 1e6)
+	{
+		toProtocol(QString("Сопротивление между цепями контроля стыковки и корпусом %1 Ом").arg(tmp));
+		res = false;
+		for ( QMap<int, QString>::iterator itr = msg_map.begin(); itr!=msg_map.end(); ++itr)
+		{
+			(*vvk_handler)->switch_chan_off(SUM, itr.key());
+		}
+
+		for ( QMap<int, QString>::iterator itr = msg_map.begin(); itr!=msg_map.end(); ++itr)
+		{
+			(*vvk_handler)->switch_chan_on(SUM, itr.key());
+			tmp = (*is4_handler)->get_value();
+			toProtocol(QString("   %1 %2 Ом").arg(itr.value()).arg(tmp));
+		}
+	}
+	else 
+		toProtocol("Сопротивление между цепями контроля стыковки и корпусом НОРМА");
 	(*is4_handler)->stop_process();
 	return res ? SUCCESS : LOGIC_ERROR;
 }
