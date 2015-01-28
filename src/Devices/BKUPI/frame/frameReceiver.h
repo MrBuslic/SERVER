@@ -212,6 +212,10 @@ public:
 		frame_num = 0;
 		if(receiveFlag)
 			pfi.clearData();
+		else
+		{		
+			toProtocol("Завершен прием кадровой информации.");
+		}
 	}
 	void setSaveImitInfCBK(bool flag)
 	{
@@ -265,7 +269,7 @@ signals:
 	void frameReceived(FrameInf fi, bool sync_frame);
 	void KROReceived(bool res);
 	void toProtocol(QString str);
-	void frameInfToFile(const QString& str);
+	void frameInfToFile(QString str);
 };
 
 #endif

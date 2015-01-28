@@ -98,9 +98,9 @@ private:
 	QByteArray kfk;//KFK
 	QList<WORD> cbk_imit_inf;
 	bool checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str);
-	bool checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString ret_str);
+	bool checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str);
 	QString fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez);
-	QString fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15);
+	bool fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, QString& ret_str);
 };
 
 class ProcessFrameInf : public QObject

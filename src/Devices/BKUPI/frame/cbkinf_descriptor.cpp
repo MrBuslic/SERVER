@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <application.h>
 
-bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString ret_str)
+bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str)
 {
 	int cur_CHBN = 0;
 	for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
@@ -20,9 +20,9 @@ bool FrameInf::checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez
 	BYTE val1 = receive_inf[(par_rez[0] - 1) * par_rez[1]];
 	BYTE val2 = receive_inf[(par_rez[0] - 1) * par_rez[1] + 1];
 	dtk = (WORD(val1) << 8) | val2;
-	bool res = (dtk != 0x0FF0);
+	bool res = (dtk == 0x0FF0);
 
-	ret_str = res ? QString("\nКонтроль ДТК: НЕ НОРМА первый байт 0x%2 второй байт 0x%3")
+	ret_str = !res ? QString("\nКонтроль ДТК: НЕ НОРМА первый байт 0x%2 второй байт 0x%3")
 								.arg(val1, 2, 16, QChar('0'))
 								.arg(val2, 2, 16, QChar('0')).toStdString().c_str()
 				  : "\nКонтроль ДТК: НОРМА";
@@ -52,7 +52,12 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 				bytes_in_str * 2, secondStr.begin());
 
 	ret_str += fetchDataAndFindKvit(receive_inf, par_rez);
-	tmp_str = fetchDataSCHBK(receive_inf, par_rez, is_pi15);
+	
+	if(!fetchDataSCHBK(receive_inf, par_rez, is_pi15, tmp_str))
+		err_str += tmp_str;
+
+	ret_str += tmp_str;
+
 	if(!tmp_str.isEmpty())
 	{
 		ret_str += tmp_str;
@@ -68,11 +73,13 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 		{
 			int start = par_rez[8] - 1;
 			int ind = (j * (bytes_in_str)) + start;
+			if((ind + 64) >= receive_inf.count())
+				break;
 
 			for(int k = ind, end_k = ind + 64; k < end_k; ++k)
 			{
-				WORD word = (WORD(receive_inf[bytes_in_str * j + k]) << 8) | \
-					BYTE(receive_inf[bytes_in_str * j + k]);
+				WORD first = WORD(receive_inf[k]) << 8;
+				WORD word = first | WORD(receive_inf[++k]);
 
 				cbk_imit_inf.push_back(word);
 			}
@@ -121,9 +128,10 @@ QString FrameInf::fetchDataAndFindKvit(const QByteArray& receive_inf, const QLis
 	return ret_str;
 }
 
-QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, 
-	bool is_pi15)
+bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, 
+	bool is_pi15, QString& ret_str)
 {
+	ret_str.clear();
 	int bytes_in_str = par_rez[1], str_count = par_rez[0], schbk_byte = par_rez[22] - 1; 
 
 	if(!is_pi15)
@@ -141,22 +149,27 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 									[](const BYTE& val){return val != 0;}
 								);
 	if(data_itr == schbk_arr.end())
-		return "\nНе найдено начало СЧБК.";
-
+	{
+		//ret_str = "\nНе найдено начало СЧБК.";
+		return true;
+	}
 	int len = -1;
 	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
 	{
 		BYTE val = *itr;
 		BYTE val2 = *(++itr);
 		if(((len+=2) == 32) && val && val2)
-			return "\nПревышение допустимой длины СЧБК.";
-
+		{
+			ret_str = "\nПревышение допустимой длины СЧБК.";
+			return false;
+		}
 		bool res1 = (val != 0x0F) && (val != 0xF0);
 		bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
 		if(res1 || res2)
 		{
 			schbk = 0;
-			return QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(res1 ? val : val2);
+			ret_str = QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(res1 ? val : val2);
+			return false;
 		}
 
 		schbk = (schbk << 1) + (val2 == 0xF0);
@@ -166,7 +179,7 @@ QString FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>
 			break;
 	}
 	schbk_len = len;
-	return "";
+	return true;
 }
 
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
@@ -502,8 +515,11 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi
 	}
 	else
 	{
-		emit toProtocol(err_str);
-		return QString("%1\n%2").arg(err_str).arg(ret_str);
+		QString tmp_str = err_str;
+		if(!ret_str.isEmpty())
+			tmp_str += "\n" + ret_str;
+		//emit toProtocol(err_str);
+		return tmp_str;
 	}
 
 	return ret_str;

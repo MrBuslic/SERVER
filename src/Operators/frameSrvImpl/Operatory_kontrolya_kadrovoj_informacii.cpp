@@ -769,11 +769,11 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			SCHBK.removeLast();
 	}
 
+	QString show_str = "СЧБК = 0x";
 	for(int i = 0, n = SCHBK.count(); i < n; ++i)		
-		toProtocol(QString("СЧБК = 0x%1%2").arg(SCHBK.at(i).toUInt(), 4, 16, QChar('0'))
-										   .arg(SCHBK.at(++i).toUInt(), 4, 16, QChar('0'))
-				  );
+		show_str += QString("%1").arg(SCHBK.at(i).toUInt(), 4, 16, QChar('0'));
 
+	toProtocol(show_str);
 
 	return res;
 }
@@ -1689,7 +1689,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 		throw std::logic_error("Неверно задано количество кадров.");
 
 	STOP_PRIEM_MKPRM_impl();
-	emit infToFile(QString("Начат прием кадров с МКИ %1")
+	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 
@@ -1715,7 +1715,7 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	int res = SUCCESS;
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	mki_dev->stopMKIreceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1")
+	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -1891,7 +1891,7 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 
 
 	STOP_PRIEM_VCH_impl();
-	emit infToFile(QString("Начат прием кадров с МКИ %1")
+	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 
@@ -2132,7 +2132,7 @@ int MApplication::STOP_PRIEM_MKPRM_impl()
 {
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	int res = !mkprm_dev->stopReceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1")
+	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;

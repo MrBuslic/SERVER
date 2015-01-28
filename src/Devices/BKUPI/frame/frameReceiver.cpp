@@ -338,7 +338,7 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	//checkPath(frames_path);
 	checkPath(frames_path);
 	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
-	connect(&pfi, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SIGNAL(toProtocol(QString)));
+	connect(&pfi, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
 	;
 }
 
@@ -397,7 +397,7 @@ bool FrameTcpReceiver::startListen()
 /////////////////////////////////////////////////////////////////////////////////////////////
 bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket)
 {
-	SSignalClass::Instance().toLog("Принята информация от МКИ");
+	//SSignalClass::Instance().toLog("Принята информация от МКИ");
 	QByteArray msg_header;
 	std::copy(receive_inf.begin(), receive_inf.begin() + msgHeaderLen, \
 				std::back_inserter(msg_header));
@@ -441,10 +441,9 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 				++frame_num;
 				if(frame_num > pfi.getMaxFrames())
 					pfi.setMaxFrames(1);
-
+				 
 				res = saveFrame(receive_inf);
 			}
-			//ИЗ-ЗА ПОТЕРИ СВЯЗИ СО ШКАФОМ МКИ ОТКЛЮЧЕНА ОТПРАВКА ОТВЕТНЫХ СООБЩЕНИЙ
 			//Формирование квитанции по заголовку
 			int command = numberFromBA<unsigned int>(msg_header, header_MsgTypeC_ind);
 			QByteArray new_header = createCommandHeader(command, 0);
@@ -467,23 +466,13 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
 	receive_inf.remove(0, msgHeaderLen);
-	///потом удалить ибо отладочное
-	
-	QFile frame_file(QString("%1/BEFORE_CLEAN/shit_frame%2.bin").arg(frames_path).arg(frame_num));
-	if(!frame_file.open(QIODevice::WriteOnly))
-		return false;
 
-	frame_file.write(receive_inf, receive_inf.count());
-	frame_file.close();
-	////////////////////////////////////////////////////////////////////
-	QString inf_str = QString("Обработка информации принятого кадра №%1 %2")
+	QString inf_str = QString("\nОбработка информации принятого кадра №%1 %2")
 						.arg(frame_num)
 						.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy")
 						);
 	checkHatAndRemove(receive_inf);
-	//checkFrameAndRemoveSpecInfAndPSP(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
-	//for ShamSham///////////////////////////////////////////
 	QFile frame_file3(QString("%1/BEFORE_CLEAN/with_psp_frame%2.bin").arg(frames_path).arg(frame_num));
 	if(!frame_file3.open(QIODevice::WriteOnly))
 		return false;
@@ -494,9 +483,13 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
+	if(frame_num == 1)
+		toProtocol("Начат прием кадровой информации.");
+
 	FrameInf fi;
-	emit frameInfToFile(inf_str);
-	emit frameInfToFile(pfi.fetchInf(receive_inf, fi, imit_inf));
+	QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
+	emit frameInfToFile("\n" + inf_str);
+	emit frameInfToFile("\n" + fetch_inf_str);
 	
 	int need_next_frame_num = (need_frame_num +1 > pfi.getMaxFrames()) 
 								? 1 : need_frame_num +1;
@@ -513,7 +506,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	frame_file2.write(receive_inf, receive_inf.count());
 	frame_file2.close();
-	
+	toProtocol(QString("Обработан кадр №%1").arg(frame_num));
 	return true;
 }
 
@@ -657,7 +650,7 @@ void FrameTcpReceiver::stopListen()
 
 void FrameTcpReceiver::receiveSlot()
 {
-	SSignalClass::Instance().toLog("Новое соединение от МКИ");
+	//SSignalClass::Instance().toLog("Новое соединение от МКИ");
 	receiveSocket.reset();
 	receiveSocket->disconnectFromHost();
 	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
@@ -705,7 +698,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 	}
 	int strSize = numberFromBA<int>(frame_data, pSb_ind);
 	int numStr = numberFromBA<int>(frame_data, numStr_ind);
-	emit toProtocol(QString("Количество строк: %1; размер строки в байтах: %2").arg(numStr).arg(strSize));
+	//emit toProtocol(QString("Количество строк: %1; размер строки в байтах: %2").arg(numStr).arg(strSize));
 	
 	unsigned long receive_crc32 = numberFromBA<unsigned long>(frame_data, crc32_ind);
 	unsigned long generate_crc32 = sp_getCRC32((unsigned char*)(frame_data.data()), hat_size);
