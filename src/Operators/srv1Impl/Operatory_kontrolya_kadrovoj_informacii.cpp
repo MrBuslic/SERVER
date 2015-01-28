@@ -348,8 +348,8 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 
 			
 		int et_count = ETALON1.count();
-		if(et_count != 32)
-			throw std::logic_error(QString("Задано неверное количество элементов массива эталонов %1 вместо 32.")
+		if(et_count != 8)
+			throw std::logic_error(QString("Задано неверное количество элементов массива эталонов %1 вместо 8.")
 									.arg(et_count).toStdString().c_str()
 									);
 			
