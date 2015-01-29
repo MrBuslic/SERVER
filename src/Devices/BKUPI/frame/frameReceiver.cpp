@@ -337,7 +337,7 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	frames_path = default_frames_path;
 	//checkPath(frames_path);
 	checkPath(frames_path);
-	checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path));
+	checkPath(getFramesPathWithPSP());
 	connect(&pfi, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
 	;
 }
@@ -473,13 +473,23 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 						);
 	checkHatAndRemove(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
-	QFile frame_file3(QString("%1/BEFORE_CLEAN/with_psp_frame%2.bin").arg(frames_path).arg(frame_num));
+	QFile frame_file3(QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
+											.arg(pspFramesCommonName())
+											.arg(frame_num)
+					 );
 	if(!frame_file3.open(QIODevice::WriteOnly))
 		return false;
 
 	frame_file3.write(receive_inf, receive_inf.count());
 	frame_file3.close();
 
+	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	{
+		QString bkoi_str;
+		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+			res_str += "\n" + bkoi_str;
+	}
+	
 	removePSP(receive_inf);
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
@@ -650,9 +660,8 @@ void FrameTcpReceiver::stopListen()
 
 void FrameTcpReceiver::receiveSlot()
 {
-	//SSignalClass::Instance().toLog("Новое соединение от МКИ");
-	receiveSocket.reset();
 	receiveSocket->disconnectFromHost();
+	receiveSocket.reset();
 	receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
 	readData(receiveSocket.get());
 }
@@ -806,4 +815,27 @@ bool FrameTcpReceiver::setFramesPath(const QString& new_path)
 
 	
 	return true;
+}
+
+QString FrameTcpReceiver::getFramesPathWithPSP() const 
+{
+	return QString("%1/PSP").arg(frames_path);
+}
+
+QString FrameTcpReceiver::pspFramesCommonName() const
+{
+	return "with_psp_frame";
+}
+
+QByteArray FrameTcpReceiver::getFrameWithPSPFullName(int i, QString& fname) const
+{
+	QByteArray ba;
+	fname = QString("%1/%2%3.bin").arg(getFramesPathWithPSP()).arg(pspFramesCommonName()).arg(i);
+	QFile file(fname);
+
+	if(file.open(QIODevice::ReadOnly) && (i > 0))
+		ba = file.readAll();
+
+	file.close();
+	return ba;
 }

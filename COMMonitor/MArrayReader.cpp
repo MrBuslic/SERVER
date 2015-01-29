@@ -14,19 +14,16 @@ static const ptree& empty_ptree()
 	return t;
 }
 
-void MArrayReader::load(const std::string& xmlPath)
+template <class T>
+void MArrayReader::load(T& origin)
 {
-	ptree T;
-	read_xml(xmlPath, T);
-	parse_ptree(T);
-}
+	boost::property_tree::ptree pt;
+	boost::property_tree::xml_parser::read_xml(origin, pt);
+	parse_ptree(pt);
+};
 
-void MArrayReader::load(std::istream& stream)
-{
-	ptree T;
-	read_xml(stream, T);
-	parse_ptree(T);
-}
+template void MArrayReader::load<std::string>(std::string& );
+template void MArrayReader::load<std::stringstream>(std::stringstream& );
 
 const MArrayReader::MessageInfo& MArrayReader::getInfo( const unsigned short id ) const
 {
@@ -59,10 +56,10 @@ bool MArrayReader::isLoaded() const
 	return !ID.empty();
 }
 
-unsigned short MArrayReader::BuildMessageId(const unsigned char addr, 
-	const unsigned char saddr, const unsigned char nRead) 
+unsigned short MArrayReader::BuildMessageId(const unsigned char arrNum, 
+	const unsigned char arrMsgNum) 
 {
-	return (addr << 11) | (saddr << 6) | nRead;
+	return (arrNum << 8) | arrMsgNum;
 }
 
 std::string MArrayReader::GetMessageName(const unsigned short id)
@@ -92,20 +89,19 @@ std::string MArrayReader::GetMessageName(const unsigned short id)
 
 unsigned short MArrayReader::ID_nameToCode( const std::string& src )
 {
-	unsigned int addr, saddr, num;
+	unsigned int arrNum, msgNum;
 	std::vector<std::string> parts;
-	parts.reserve(3);
+	parts.reserve(2);
 	boost::split(parts, src, boost::is_any_of("."));
-	if (parts.size() != 3)
+	if (parts.size() != 2)
 		throw std::invalid_argument("Invalid XML data: malformed ID message");
 
-	addr = boost::lexical_cast<unsigned int>(parts[0]);
-	saddr = boost::lexical_cast<unsigned int>(parts[1]);
-	num = boost::lexical_cast<unsigned int>(parts[2]);
-	if ((addr > 31) || (saddr > 31) || (num > 63))
+	arrNum = boost::lexical_cast<unsigned int>(parts[0]);
+	msgNum = boost::lexical_cast<unsigned int>(parts[1]);
+	if ((arrNum > MAX_ARRAY_ID) || (msgNum > MAX_ARRAY_MSGS))
 		throw std::invalid_argument("Invalid XML data: ID message out of range");
 
-	return BuildMessageId(addr, saddr, num);
+	return BuildMessageId(arrNum, msgNum);
 }
 
 unsigned short MArrayReader::IDP_nameToCode(const std::string& src)
@@ -119,7 +115,7 @@ unsigned short MArrayReader::IDP_nameToCode(const std::string& src)
 
 	msgtype = boost::lexical_cast<unsigned short>(parts[0]);
 	num = boost::lexical_cast<unsigned short>(parts[1]);
-	if ((msgtype > 7) || (num > 0xFF))
+	if ((msgtype > MAX_IDP_TYPE) || (num > MAX_IDP_NUM))
 		throw std::invalid_argument("Invalid XML data: IDP message out of range");
 
 	return (msgtype << 8) | num;
@@ -156,6 +152,9 @@ void MArrayReader::parse_ptree(ptree& data)
 			if (msgValueMax == 0)
 				//throw std::invalid_argument("Invalid XML data: message data length not specified");
 				msgValueMax = 31;
+
+			if (msgValueMax > 31)
+				throw std::invalid_argument(">31 words in message!");
 
 			unsigned short startId;
 			if (!msgType.compare("IDP"))

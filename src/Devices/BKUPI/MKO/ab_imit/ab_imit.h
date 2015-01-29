@@ -52,6 +52,10 @@ public:
 	{
 		return imit_data_bv.isEmpty();
 	}
+	int get_channel()
+	{
+		return chan;
+	}
 public slots:
 	void BV_Slot(int bv, QDateTime UTC);
 private:

@@ -2,6 +2,7 @@
 #define CBKINF_DESCRIPTOR_H
 
 #include "frame_inf_xmlparser.hpp"
+#include "BKOI/bkoi_inf_descriptor.h"
 #include <boost/circular_buffer.hpp>
 #pragma warning (push, 0)
 #include "qstringlist.h"
@@ -153,8 +154,10 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
-	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
+	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const;
+	BKOIInfDescriptor& getBKOIDesc();
 private:
+	BKOIInfDescriptor bkoi_desc;
 	int frames_max;
 	QMutex mutex;
 	QString fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi);

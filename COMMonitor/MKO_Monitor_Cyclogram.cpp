@@ -77,6 +77,11 @@ void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages,
 	latestCyclogramStepResults = stepResults;
 
 	QTimer::singleShot(1000, pRunningCyclogram, SLOT(SafeToDelete()));
+	QTimer::singleShot(2000, this, SLOT(CyclogramCleanedUp()));
+}
+
+void Mko_Monitor::CyclogramCleanedUp()
+{
 	pRunningCyclogram = nullptr;
 }
 
