@@ -241,5 +241,7 @@ void OMNI_Controller::set_error_type(std::string _name, int value, int count, in
 
 void OMNI_Controller::set_timeout(int _value)
 {
-	BTI1553_BCSetTimeout(_value, cur_channel, cur_core);
+	BTICard_CardStop(cur_core);
+	int res = BTI1553_BCSetTimeout(_value, cur_channel, cur_core);
+	BTICard_CardStart(cur_core);
 }

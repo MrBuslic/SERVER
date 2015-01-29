@@ -331,7 +331,7 @@ public slots:
 	void fullKontrolInf(FrameInf fi, bool sync_frame);
 	///Соединение с монитором
 	bool connect_to_monitor();
-	void infToFile(const QString& str);
+	void infToFile(QString str);
 	/**
 	 *	\brief Получение временной метки
 	 *

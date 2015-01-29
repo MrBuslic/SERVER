@@ -208,6 +208,8 @@ public:
 	}
 	///IP адрес Sorensen-а
 	static QString ps_addr;
+	///Номер Sorensen-а на виртуальной шине
+	static int ps_num;
 	///Порт Sorensen-а
 	static int ps_port;
 	///IP адрес Agilent-а

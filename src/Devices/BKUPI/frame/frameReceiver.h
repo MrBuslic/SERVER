@@ -192,7 +192,7 @@ public:
 		cur_mode = mode;
 		pfi.setModeParams(mode, mode_params);
 		bytes_in_str = mode_params[1];
-		psp_size = mode_params.last();
+		psp_size = mode_params[26];
 	}
 	ProcessFrameInf& getCBKInfDescriptor()
 	{
@@ -212,6 +212,10 @@ public:
 		frame_num = 0;
 		if(receiveFlag)
 			pfi.clearData();
+		else
+		{		
+			toProtocol("Завершен прием кадровой информации.");
+		}
 	}
 	void setSaveImitInfCBK(bool flag)
 	{
@@ -226,6 +230,7 @@ public:
 	{
 		 hat_size = frame_hat_size;
 	}
+	QByteArray getFrameWithPSPFullName(int i, QString& fname) const;
 protected:
 	void run();
 private:
@@ -249,6 +254,8 @@ private:
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
 private:
+	QString getFramesPathWithPSP() const;
+	QString pspFramesCommonName() const;
 	bool checkKRO(const QByteArray& ba);
 	bool saveFrame(QByteArray& receive_inf);
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);
@@ -265,7 +272,7 @@ signals:
 	void frameReceived(FrameInf fi, bool sync_frame);
 	void KROReceived(bool res);
 	void toProtocol(QString str);
-	void frameInfToFile(const QString& str);
+	void frameInfToFile(QString str);
 };
 
 #endif

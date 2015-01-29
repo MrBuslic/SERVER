@@ -162,7 +162,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		);
 
 	pBU_MBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-			new BU_MBK04Data_Listener(&mbk04ArrayStates, pListenerHelper.get(), m_arrayDataHolder)
+			new BU_MBK04Data_Listener(&mbk04ArrayStates, pListenerHelper.get(), m_arrayDataHolder.get())
 		);
 
 	pMessageDumper = std::unique_ptr<MessageDumper>(
@@ -217,9 +217,6 @@ Mko_Monitor::~Mko_Monitor()
 	}
 
 	delete okStates;
-
-	if (m_arrayDataHolder)
-		delete m_arrayDataHolder;
 
 	pCommitter->quit();
 	pCommitter.reset();
@@ -374,9 +371,6 @@ void Mko_Monitor::sendToProtocol(QVariantList messages)
 
 void Mko_Monitor::loadArrayConfig()
 {
-	if (m_arrayDataHolder)
-		delete m_arrayDataHolder;
-
 	auto rl = ResourceLoader();
 
 	const char* pDataRes = static_cast<const char*>\
@@ -389,17 +383,14 @@ void Mko_Monitor::loadArrayConfig()
 	std::stringstream dataStream;
 	dataStream.write(pDataRes, size);
 
-	m_arrayDataHolder = new MArrayReader();
+	m_arrayDataHolder.reset(new MArrayReader());
 	m_arrayDataHolder->load(dataStream);
 }
 
 void Mko_Monitor::loadArrayConfig(const std::string& path)
 {
-	if (m_arrayDataHolder)
-		delete m_arrayDataHolder;
-
-	m_arrayDataHolder = new MArrayReader();
-	m_arrayDataHolder->load(path);
+	m_arrayDataHolder.reset(new MArrayReader());
+	m_arrayDataHolder->load(std::string(path));
 }
 
 void Mko_Monitor::timerEvent(QTimerEvent *event)

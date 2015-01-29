@@ -2,7 +2,7 @@
 #define CBKINF_DESCRIPTOR_H
 
 #include "frame_inf_xmlparser.hpp"
-#include "bkoi_inf_descriptor.h"
+#include "BKOI/bkoi_inf_descriptor.h"
 #include <boost/circular_buffer.hpp>
 #pragma warning (push, 0)
 #include "qstringlist.h"
@@ -99,9 +99,9 @@ private:
 	QByteArray kfk;//KFK
 	QList<WORD> cbk_imit_inf;
 	bool checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str);
-	bool checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString ret_str);
+	bool checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str);
 	QString fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez);
-	QString fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15);
+	bool fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, QString& ret_str);
 };
 
 class ProcessFrameInf : public QObject
@@ -154,9 +154,10 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
-	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
+	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const;
+	BKOIInfDescriptor& getBKOIDesc();
 private:
-	BKOIInfDescriptor bkoi_inf_desc;
+	BKOIInfDescriptor bkoi_desc;
 	int frames_max;
 	QMutex mutex;
 	QString fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi);

@@ -96,7 +96,7 @@ namespace BU_Data
 		for (int i = 1; i <= nMessages; ++i)
 		{
 			// формируем идентификатор
-			ret.push_back(MArrayReader::BuildMessageId(MSG_HEADER_CODE, MSG_HEADER_TYPE, i));
+			ret.push_back(MArrayReader::BuildMessageId(MSG_HEADER_CODE, i));
 
 			for (int j = 2; j < 32; ++j)
 			{
