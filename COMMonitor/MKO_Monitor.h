@@ -212,6 +212,7 @@ private:
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
 	std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
+	std::unique_ptr<OMNIBUS_INTERFACE> omnibus2;
 	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений

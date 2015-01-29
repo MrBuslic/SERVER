@@ -152,6 +152,7 @@ MApplication::MApplication(QObject *parent)
 
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
+		addModule<SHRModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
