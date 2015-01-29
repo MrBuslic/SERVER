@@ -23,7 +23,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
@@ -419,15 +419,62 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 
 	bool retFlag = true;
 
+	int ufkLen = ufkData.length(), mkoLen = mkoData.length();
+	if (ufkLen != mkoLen)
+	{
+		retFlag = false;
+		toProtocol(QString("Несравнение длин массивов: УФК = %1 слов, МКО = %2 слов")\
+			.arg(ufkLen).arg(mkoLen));
+	}
+
 	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, mkoData, "МКО");
 	retFlag &= KONTROL_MASSIVA(NOM1_ZNACH1, ufkData, "УФК");
 	
-	QStringList compare_list;
-	
-	retFlag &= compare_MKO_UFK(mkoData, ufkData);
-	
-	foreach(QString msg, compare_list)
-		toProtocol(msg);
+	if ((ufkLen == 0) || (mkoLen == 0))
+	{
+		toProtocol("Один или оба массива пустые, поэлементное сравнение не выполняется!");
+		return LOGIC_ERROR;
+	}
+
+	int maxLen = max(ufkLen, mkoLen);
+	for (int i = 0; i < maxLen; ++i)
+	{
+		if (i > ufkLen - 1)
+		{
+			toProtocol(QString("Элемент %1 выходит за пределы массива УФК").arg(i+1));
+			continue;
+		}
+
+		if (i > mkoLen - 1)
+		{
+			toProtocol(QString("Элемент %1 выходит за пределы массива МКО").arg(i+1));
+			continue;
+		}
+
+		QVariant ufkVal = ufkData.at(i);
+		QVariant mkoVal = mkoData.at(i);
+		if (!ufkVal.isValid())
+		{
+			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива УФК").arg(i+1));
+			continue;
+		}
+
+		if (!mkoVal.isValid()) // это, по идее, не должно срабатывать. Т.к. если мы получили массив, то он полный
+		{
+			toProtocol(QString("Элемент %1 не зафиксирован при регистрации массива МКО").arg(i+1));
+			continue;
+		}
+
+		int ufkIntVal = ufkVal.toInt(), mkoIntVal = mkoVal.toInt();
+		if (ufkIntVal != mkoIntVal) 
+		{
+			// у юзера нумерация элементов с 1
+			toProtocol(QString("Элемент %1 различается в массивах: УФК = 0x%2, МКО = 0x%3")\
+				.arg(i+1).arg(ufkIntVal, 4, 16, QChar('0')).arg(mkoIntVal, 4, 16, QChar('0')));
+
+			retFlag = false;
+		}
+	}
 
 	return retFlag ? SUCCESS : LOGIC_ERROR;
 }
@@ -542,8 +589,8 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 {
 	int res = SUCCESS;
 	const int start_pos = 1;
-	int int_bv = decode_bv_to_tick(BV);
-	enum KB_NUM_EVENTS {OK = 0, KU = 1, NSHS_CHIS = 2, MIRPK = 3};
+	int int_bv = decode_bv(BV);
+	enum KB_NUM_EVENTS {OK = 0,  KU = 2, NSHS = 4, CHIS = 5, MIRPK = 6};
 
 	QString cur_mode = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->get_mode() : \
@@ -551,14 +598,14 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-	ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	QMap<WORD, WORD> m_arr_data;
 	if(cur_mode == "ПИ8")
 	{
-		QMap<WORD, WORD> tmp_map;
+		QMap<WORD, WORD> tmp_map; 
 		pfi.getMArrayForBV(int_bv,  ProcessFrameInf::M1, tmp_map);
 		WORD key = tmp_map.key(0xF880, 0);
 		if(key)
@@ -575,7 +622,29 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 
 	QString ok_data = "", ku_data = "", chis_data = "", nshs_data = "", mirpk_data = "";
 
+
+	QMap<WORD, QString> mirpk_map;
+	mirpk_map.insert(1, "Контрольный код");
+	mirpk_map.insert(2, "Значение расчетного текущего ускорения в ССК (проекция на ось Х, км/с2)");
+	mirpk_map.insert(4, "Значение расчетного текущего ускорения в ССК (проекция на ось Y, км/с2)");
+	mirpk_map.insert(6, "Значение расчетного текущего ускорения в ССК (проекция на ось Z, км/с2)");
+	mirpk_map.insert(8, "Слово состояния ТМ ОДУ");
+	mirpk_map.insert(9, "Время последнего включения/выключения ТМ ОДУ по шкале UTC+3h (мл. слово)");
+	mirpk_map.insert(11, "Время последнего включения/выключения ТМ ОДУ по шкале UTC+3h (ст. слово)");
+	mirpk_map.insert(13, "Время последнего выключения ДДУ по шкале UTC+3h(мл. слово)");
+	mirpk_map.insert(15, "Время последнего выключения ДДУ по шкале UTC+3h(мл. слово)");
+	mirpk_map.insert(20, "Значение расчетного среднего ускорения в J2000 (проекция на ось Х, км/с2)");
+	mirpk_map.insert(17, "Значение расчетного среднего ускорения в J2000 (проекция на ось Y, км/с2)");
+	mirpk_map.insert(19, "Значение расчетного среднего ускорения в J2000 (проекция на ось Z, км/с2)");
+	mirpk_map.insert(21, "Значение реализованного приращения скорости в ССК (проекция на ось Х, км/с)");
+	mirpk_map.insert(23, "Значение реализованного приращения скорости в ССК (проекция на ось Y, км/с)");
+	mirpk_map.insert(25, "Значение реализованного приращения скорости в ССК (проекция на ось Z, км/с)");
+	mirpk_map.insert(27, "Контрольная сумма");
+
 	QMap<WORD, QString> nshs_map;
+	nshs_map.insert(2, "Признак режима стартового кода");
+	nshs_map.insert(13, "Отсутствие \«Рабочей ориентации\»");
+	nshs_map.insert(15, "Признак максимальной минимизации электропотребления МЦА");
 	nshs_map.insert(16, "Принят недостоверный ИМ БКУ УКП");
 	nshs_map.insert(17, "Принят недостоверный МИРПК БКУ УКП");
 	nshs_map.insert(18, "Отказ БУП ОНА БКУПИ");
@@ -586,15 +655,16 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 	nshs_map.insert(23, "Отказ БРТК");
 	nshs_map.insert(24, "Отказ СОТР");
 	nshs_map.insert(25, "Повторное включение ЦБК (после тяжелого сбоя)");
+	nshs_map.insert(27, "Отсутствие обмена с БКУ УКП");
 
 	int ok_count = 0;
-	for(auto itr(m_arr_data.begin() + start_pos), end(m_arr_data.end()); itr != end; ++itr)
+	auto key_list = m_arr_data.keys();
+	for(int key_ind = 1, n(key_list.count()); key_ind < n; ++key_ind)
 	{
-		
-		WORD ind = itr.value();
-		if(!ind)//если нулевое слово то конец сообщения
+		WORD ind = m_arr_data.value(key_list[key_ind]);
+		if(!(key_ind % 31))//пропускаме индентификатор
 		{
-			++itr;//пропускаем после индентификатор КБ
+			++key_ind;//пропускаем после индентификатор КБ
 			continue;
 		}
 		BYTE ev_num = ind >> 13;
@@ -602,50 +672,89 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 		{
 			case OK:
 			{
-				ok_data += QString("ОК №%1(%2)").arg(ind & 0x1FFF).arg(ind & 0x2000);
-				if(++ok_count % 10)
+				ok_data += QString("ОК №%1(%2) ").arg(ind & 0x0FFF).arg((ind & 0x1000) != 0);
+				if(!(++ok_count % 16))
 					ok_data += "\n";
 			}
 			break;
 			case KU:
-				ku_data += QString("КУ №%1(№мод. %2)\n").arg(ind & 0x3E).arg(ind & 0x1FF);
+			{
+				ku_data += QString("КУ №%1-%2\n")
+					.arg((ind & 0x1F00) >> 8)
+					.arg(ind & 0xFF);
+			}
+			break;
+			case NSHS:
+			{
+				int nshs_num = ind & 0x1FFF;
+				QString tmp_str = (nshs_num < 16) ? "УКП" : "МЦА";
+				if(nshs_num > 32)
+					nshs_data +=  QString("НШС №%1(неизвестный НШС)\n").arg(nshs_num);
+
+				nshs_data += QString("НШС №%1(%2)\n").arg(nshs_num).arg(nshs_map.value(ind & 0x0FFF, "Резерв"));
+			}
 			break;
 			case MIRPK:
 			{
-				if(!(ind >> 13))
+				if(!(ind & 0x1fff))
 				{
 					mirpk_data += "МИРПК БКУ УКП";
-					itr += 27;
+					auto mirpk_keys = mirpk_map.keys();
+					int prev_i = 0;
+					for(auto itr(mirpk_map.begin()), end(mirpk_map.end()); itr != end; ++itr)
+					{
+						int cur_ind = key_ind + itr.key();
+						quint32 val = 0;
+						mirpk_data += itr.value();
+						if( ((cur_ind + 1) < n) && ((itr.key() - prev_i) > 1) )
+						{
+							val = ( (quint32(m_arr_data.value(key_list[cur_ind])) << 16) 
+									| quint32(m_arr_data.value(key_list[cur_ind + 1]))
+									);
+				
+							mirpk_data += QString(" (0x%1)\n").arg(val, 4, 16, QChar('0'));
+						}
+						else
+						{
+							val = m_arr_data.value(key_list[cur_ind]);
+
+							mirpk_data += QString(" (0x%1)\n").arg(val, 2, 16, QChar('0'));
+						}
+					}
+					key_ind += 27;
 				}
 				else
-					mirpk_data += "Неизвестный формат индентификатора МИРПК";
+					mirpk_data += "Неизвестный формат индентификатора МИРПК\n";
 			}
 			break;
+			
+			case CHIS:
+				{
+					chis_data += QString("ЧИС №%1(%2) ном. раз. %3 \n").arg(ind & 0xFF).arg((ind & 0x1000) != 0).arg((ind & 0x0F00) >> 8);
+				}
+				break;
 			default:
 			{
-				if(ind & 0x2000)//если 1 то ЧИС иначе НШС
-					chis_data += QString("ЧИС №%1(факт. зн. разр. %2, номер разр. %3").arg(ind & 0xFF).arg(ind & 0x1000).arg(ind & 0x0F00);
-				else
-					nshs_data += nshs_map.value(ind & 0x1FFF, "Неизвестный НШС");
+				toProtocol("Неверный признак события ");
 			}
 			break;
 		}
 	}
 	
 	if(!ok_data.isEmpty())
-		toProtocol("Изменения ОК: " + ok_data);
+		toProtocol("Изменения ОК:\n" + ok_data);
 
 	if(!chis_data.isEmpty())
-		toProtocol("Изменения ЧИС: " + chis_data);
+		toProtocol("Изменения ЧИС:\n" + chis_data);
 	
 	if(!nshs_data.isEmpty())
-		toProtocol("Изменения НШС: " + nshs_data);
+		toProtocol("Изменения НШС:\n" + nshs_data);
 	
 	if(!mirpk_data.isEmpty())
-		toProtocol("Изменения МИРПК: " + mirpk_data);
+		toProtocol("Изменения МИРПК:\n" + mirpk_data);
 	
 	if(!ku_data.isEmpty())
-		toProtocol("Изменения КУ: " + ku_data);
+		toProtocol("Изменения КУ:\n" + ku_data);
 
 	return res;
 }
