@@ -548,3 +548,67 @@ int MApplication::SAMOKONTROL_MKPA_RK2_impl()
 	}
 	return all_flag;
 }
+
+
+int MApplication::PODKL_ATTEN_VXOD_impl(QString NAPR, QString RAZ)
+{
+	if (NAPR == "РИУС_БКУПИ")
+	{
+		if (RAZ != "ОТКЛ")
+			(*getModuleReference<MVI102Module>())->switch_bkupi(1, RAZ.right(2).toInt());
+		else
+			(*getModuleReference<MVI102Module>())->switch_bkupi(0, 0);
+		return SUCCESS;
+	}
+	if (NAPR == "БКУПИ_РИУС")
+	{
+		if (RAZ != "ОТКЛ")
+			(*getModuleReference<MVI102Module>())->switch_rius(1, RAZ.right(2).toInt());
+		else
+			(*getModuleReference<MVI102Module>())->switch_rius(0, 0);
+		return SUCCESS;
+	}
+	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
+}
+int MApplication::UST_ATTEN_OSL_impl(QString NAPR, double OSL)
+{
+	if (NAPR == "РИУС_БКУПИ")
+	{
+		(*getModuleReference<MVI102Module>())->set_att_bkupi(OSL);
+		return SUCCESS;
+	}
+	if (NAPR == "БКУПИ_РИУС")
+	{
+		(*getModuleReference<MVI102Module>())->set_att_rius(OSL);
+		return SUCCESS;
+	}
+	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
+}
+int MApplication::UST_PRED_MOSHH_impl(QString NAPR, double NIZH, double VERX)
+{
+	if (NAPR == "РИУС_БКУПИ")
+	{
+		(*getModuleReference<MVI102Module>())->set_range_bkupi(NIZH, VERX);
+		return SUCCESS;
+	}
+	if (NAPR == "БКУПИ_РИУС")
+	{
+		(*getModuleReference<MVI102Module>())->set_range_bkupi(NIZH, VERX);
+		return SUCCESS;
+	}
+	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
+}
+int MApplication::IZMER_MOSHH_MVI_impl(QString NAPR, double& MOSHH)
+{
+	if (NAPR == "РИУС_БКУПИ")
+	{
+		(*getModuleReference<MVI102Module>())->get_power_bkupi(MOSHH);
+		return SUCCESS;
+	}
+	if (NAPR == "БКУПИ_РИУС")
+	{
+		(*getModuleReference<MVI102Module>())->get_power_rius(MOSHH);
+		return SUCCESS;
+	}
+	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
+}

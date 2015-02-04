@@ -569,6 +569,10 @@ public slots:
 	int MKPA_UDAL_AB(int ADR, int NOM);
 	int SAMOKONTROL_MKPA_RK1();
 	int SAMOKONTROL_MKPA_RK2();
+	int PODKL_ATTEN_VXOD(QString NAPR, QString RAZ);
+	int UST_ATTEN_OSL(QString NAPR, double OSL);
+	int UST_PRED_MOSHH(QString NAPR, double NIZH, double VERX);
+	int IZMER_MOSHH_MVI(QString NAPR, double& MOSHH);
 
 	//int VKL_BKUPI(QString SHINA, double MIN, double MAKS);
 	//int KONT_MOSHH(const QList<QVariant>& SHINN_ZNACHN_DN_);
