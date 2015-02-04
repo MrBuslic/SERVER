@@ -418,10 +418,10 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 
 	return res;
 }
-//---------------------------------------------------------------------------------------
 
 int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
 {
 	isCVK = (UST == "ЦВК");
 	return SUCCESS;
 }
+//---------------------------------------------------------------------------------------

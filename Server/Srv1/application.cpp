@@ -187,7 +187,7 @@ MApplication::MApplication(QObject *parent)
 		SErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
-	SErrorLog::Instance().flush();
+	SErrorLog::Instance().flush();*/
 }
 
 void MApplication::init_pp()
