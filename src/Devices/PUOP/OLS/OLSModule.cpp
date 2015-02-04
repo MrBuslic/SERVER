@@ -246,7 +246,8 @@ void OLSModuleDevice::wait_received(int count)
 		if (flag == UNOLS_STOP)
 			return;
 		*/
-		if (n++ > (float)(count * 1.1))
+		n++;
+		if (n>((float)count*1.1))
 			throw std::exception("Данные не были получены");
 		Sleep(30);
 	}
@@ -570,10 +571,9 @@ void OLSModuleDevice::oscilator_init(float _freq)
 	throw_error(stat);
 }
 
-void OLSModuleDevice::frame_init(float _freq)
+void OLSModuleDevice::frame_init()
 {
 	int stat;
-	freq = _freq;
 	mode = FRAME;
 	
 	stat = unols_config_inpExt(handler, 3, 1);

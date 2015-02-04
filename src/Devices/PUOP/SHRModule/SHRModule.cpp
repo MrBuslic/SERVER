@@ -142,8 +142,16 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 		else								wait_data[0] |= 1 << (lines[i] - 1);
 		}
 
- // чтение данных канала
- ols()->read_channels(1, arr);
+	try
+	{
+		// чтение данных канала
+		ols()->read_channels(1, arr);
+	}
+	catch (...)
+	{
+		SSignalClass::Instance().toProtocol("Данные о состоянии входных сигналов МПШ/МПР не были получены. Проверьте подключение кабелей");
+		return 1;
+	}
 	
 	if ((wait_data[0] != dw[0]) || (wait_data[1] != dw[1]))
 		{

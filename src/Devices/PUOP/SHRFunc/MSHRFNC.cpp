@@ -12,7 +12,7 @@ int MApplication::Init14H736(int KR, int MKO)
 	bool IsRezerve = false;
 	OMNI_Controller *cntr = shri.cntr;
 	//==================
-	toProtocol("Инициализация МПШ");
+//	toProtocol("Инициализация МПШ");
 	if (MKO) IsRezerve =  true;
 
 	// зануление старой информации

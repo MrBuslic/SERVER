@@ -31,13 +31,12 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
 	dev_map[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
-	dev_map[i]->frame_init(2);
+	dev_map[i]->frame_init();
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 {
 	//inf 35 36 | 1 2   ti  37 38 | 3 4
-	// FIXME: это Олега)
 	int err = 0;
 	if(err)
 		throw FRAME_Err("модуль имитации кадра: Ошибка инициализации", err);
@@ -45,7 +44,7 @@ FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
 
 void FRAMEModuleDevice::init()
 {
-	ols()->frame_init(2);
+	ols()->frame_init();
 }
 
 void FRAMEModuleDevice::deinit()
@@ -372,7 +371,6 @@ void FrameThread::run()
 				{
 					modify_string(i, *frame_group1);
 					set_channels(1, *frame_group1); 
-					SSignalClass::Instance().toLog("OLS 2 ready");
 					SSignalClass::Instance().toLog("OLS 2 ready");
 				}
 				// TODO: QMutexLocker
