@@ -82,3 +82,87 @@ void MVI102ModuleDevice::format_message(const char* msg, int err_code)
   throw MVI102_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
+void MVI102ModuleDevice::switch_bkupi(int vh1, int at)
+{
+	ViInt32 tmp_at28 = 0;
+	ViInt32 tmp_at29 = 0;
+	ViInt32 tmp_at30 = 0;
+	ViInt32 tmp_at31 = 0;
+	switch (at) 
+	{
+	case 28:
+		tmp_at28 = 1;
+		break;
+	case 29:
+		tmp_at29 = 1;
+		break;
+	case 30:
+		tmp_at30 = 1;
+		break;
+	case 31:
+		tmp_at31 = 1;
+		break;
+	case 0:
+		break;
+	default:
+		throw std::exception("Неверный номер разъема");
+	};
+	int stat = unmvi102_switching_b(handler, vh1, &tmp_at28, &tmp_at29, &tmp_at30, &tmp_at31);
+	if(stat)
+		format_message("Мезонин МВИ102: Ошибка коммутации БКУПИ %i (%s)", stat);
+}
+
+void MVI102ModuleDevice::switch_rius(int vh1, int at)
+{
+	ViInt32 tmp_at84 = 0;
+	ViInt32 tmp_at85 = 0;
+	ViInt32 tmp_at89 = 0;
+	switch (at) 
+	{
+	case 84:
+		tmp_at84 = 1;
+		break;
+	case 85:
+		tmp_at85 = 1;
+		break;
+	case 89:
+		tmp_at89 = 1;
+		break;
+	case 0:
+		break;
+	default:
+		throw std::exception("Неверный номер разъема");
+	};
+	int stat = unmvi102_switching_r(handler, vh1, &tmp_at84, &tmp_at85, &tmp_at89);
+	if(stat)
+		format_message("Мезонин МВИ102: Ошибка коммутации БКУПИ %i (%s)", stat);
+}
+
+void MVI102ModuleDevice::set_att_bkupi(double _att)
+{
+	unmvi102_attenuator_b(handler, _att);
+}
+void MVI102ModuleDevice::set_att_rius(double _att)
+{
+	unmvi102_attenuator_r(handler, _att);
+}
+void MVI102ModuleDevice::set_range_bkupi(double _low, double _high)
+{
+	unmvi102_change_limit_b(handler, _low, _high);
+}
+void MVI102ModuleDevice::set_tange_rius(double _low, double _high)
+{
+	unmvi102_change_limit_r(handler, _low, _high);
+}
+void MVI102ModuleDevice::get_power_bkupi(double& _pow)
+{
+	ViReal64 tmp_buf;
+	unmvi102_input_power(handler, UNMVI102_SYSTEM_BKUPI, &tmp_buf);
+	_pow = tmp_buf;
+}
+void MVI102ModuleDevice::get_power_rius(double& _pow)
+{
+	ViReal64 tmp_buf;
+	unmvi102_input_power(handler, UNMVI102_SYSTEM_RIUS, &tmp_buf);
+	_pow = tmp_buf;
+}
