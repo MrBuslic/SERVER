@@ -2141,6 +2141,121 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 	return res;
 }
 
+int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int STOLB, int STR, int AMP)
+{
+	struct D_val
+	{
+		D_val(int _x = 0, int _y = 0, quint16 _A = 0) 
+			: x(_x), y(_y), A(_A)
+		{}
+		int x;
+		int y;
+		quint16 A;
+	};
+	struct
+	{
+		int operator() (const QVector<D_val>& D, int d1, int d2, float d3, VideoCadrInfo* vci)
+		{
+			std::vector<quint16> tmp_vect;
+			std::copy(vci->array_video.begin(), vci->array_video.end(), std::back_inserter(tmp_vect));
+			QVector<D_val> Df;
+			int max_val = vci->array_video.count();
+			for(auto itr(D.begin()), end(D.end()); itr != end; ++itr)
+			{
+		
+				int imin = itr->x - d1, jmin = itr->y - d2;
+				float h= itr->A + d3;
+				for(int i = itr->x - d1; i <=  itr->x + d1; ++i)
+					for(int j = itr->y - d2; j <= itr->y + d2; ++j)
+					{
+						int cur_ind = vci->count_number * i + j;
+						int min_ind = vci->count_number * imin + jmin;
+						if((cur_ind < 0) || (min_ind < 0) || (cur_ind >= max_val) || (min_ind >= max_val) )
+							continue;
+						quint16 cur_val = vci->array_video[cur_ind];
+						quint16 min_val = vci->array_video[min_ind];
+						if(cur_val < min_val)
+						{
+							imin = i;
+							jmin = j;
+							if(cur_val <= h)
+								Df.push_back(D_val(imin, jmin, cur_val));
+						}
+					}
+			} 
+			return Df.count();
+		}
+	} calcDefect;
+
+	int res = SUCCESS;
+
+	QString cur_mode = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->get_mode() 
+							: (*getModuleReference<MKPRMModule>())->get_mode();
+
+	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+	
+	if(!FrameConverter::checkDirPath(IMYA_DIR))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует")
+								.arg(IMYA_DIR).toLocal8Bit());
+
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+
+	QVector<D_val> D_val_vect;
+	for(int i = 0; i < D1.count(); ++i)
+	{
+			int x = D1[i].toInt();
+			int y = (D1.count() > i + 1) ? D1[++i].toInt() : 0;
+			quint16 A = (D1.count() > i + 1) ? D1[++i].toUInt() : 0;
+			D_val_vect.push_back(D_val(x, y, A));
+	}
+
+	QDir dir(IMYA_DIR);
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"), 
+							QDir::NoDotAndDotDot | QDir::Files)
+		   )
+	{
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
+		if(!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if(ba.isEmpty())
+			throw std::logic_error(QString("Ошибка: открытия файла %1")
+									.arg(f_name).toLocal8Bit());
+		
+
+		QLinkedList<VideoCadrInfo*> tmp_vect;
+		QString tmp_str = "";
+		bkoi_desc.checkAllAndConvert(ba, tmp_str, tmp_vect);
+		foreach(VideoCadrInfo* vci, tmp_vect)
+		{
+			int defect_count = calcDefect(D_val_vect, STOLB, STR, AMP, vci);
+			if(defect_count != D1.count())
+			{
+				toProtocol(QString("Количество дефектов в кадре %1 не совпадает с эталоном:" \
+									"%2 вместо %3").arg(file.fileName()).arg(defect_count).arg(D1.count())
+						  );
+				
+				res = LOGIC_ERROR;
+			}
+		}
+	}
+	return res;
+}
+
+
+
 int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
