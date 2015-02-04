@@ -20,6 +20,7 @@ public:
     ComService(int argc, char **argv)
 	: QtService<QApplication>(argc, argv, "QCOMServer")
     {
+		MessageBoxA(0, "sss", "sss",  MB_DEFAULT_DESKTOP_ONLY);
         setServiceDescription("First server");
         setServiceFlags(NeedsStopOnShutdown);
     }
@@ -27,6 +28,7 @@ public:
 protected:
     void start()
     {
+		MessageBoxA(0, "sss", "sss",  MB_DEFAULT_DESKTOP_ONLY);
 		QAxFactory::startServer();
     }
 	void stop()

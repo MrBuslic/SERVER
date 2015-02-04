@@ -30,7 +30,9 @@ enum OLS4_CHANNELS
 class FrameDataIncluder
 {
 public:
-	FrameDataIncluder();
+	FrameDataIncluder()
+	{
+	}
 	enum KVIT {DA_SCHZK=0, NET_SCHZK, DA_KPI, NET_KPI};
 	void setMode(QString _mode)
 	{

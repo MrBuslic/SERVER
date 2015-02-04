@@ -17,8 +17,8 @@
 #include <QTime>
 #include "MCAPUOP.h"
 #include "SHRFunc/MPSHMPR.h"
-#include "Ibep\IbepClass.h"
-#include "bkoi_imit.h"
+#include <Ibep\IbepClass.h>
+#include <BKOI\bkoi_imit.h>
 #pragma warning (pop)
 
 #include "Counters.hpp"
@@ -109,7 +109,7 @@ enum ERROR_CODES
 #include <boost/spirit/include/qi_int.hpp>
 
 #include <syncframes.h>
-#include "IbepThread.h"
+#include <IbepThread.h>
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -986,6 +986,54 @@ public slots:
 	int ZAVERSHENIE_SEANSA_MPSH();
 	int ZADANIE_RAB_KA(int KA, int SI);
 	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
+
+	///////////////////// Операторы для выдачи КПИ через ПУ
+	/// подключение 14Н736
+	int Init14H736(int KR, int MKO);
+
+	/// подключение 14Н737
+	int Init14H737(int KR, int MKO, int FK);
+
+	/// отключение 14Н736
+	int DeInit14H736();
+
+	/// отключение 14Н737
+	int DeInit14H737();
+	/*
+	// войти в синхронизацию
+	// параметры:
+	//		КА - номер КА 
+	//		KP - номер КП 
+	//		SI - номер СИ 
+	//		PK - режим 
+	//		KD - признак необходимости контроля донесения на МКО
+	//		NS - номер вхождения в синхронизацию( если 0,  то приращение текущего счетчика) 
+	//		PKOI - признак комплекта КОИ (игнорируется)
+	//		ККК - признак контроля квитанций в кадре 
+	*/
+	int VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
+
+	/*
+	* \brief выдать КПИ
+	*	\param KANAL	- канал выдачи КПИ (не используется)
+	*	\param KD		- признак необходимости контроля донесения 
+	*	\param VI		- признак вида информации
+	*	\param CHSKPI	- число слов КПИ
+	*   \param RKN		- признак РКН
+	*	\param PKPI2	- признак модификации КПИ2
+	*	\param KPI1	- слова КПИ
+	*/
+	int VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI, 
+						   int RKN, int PKPI2, QVariantList KPI1);
+
+	/// Функция "Режим приема МЦА"
+	int REZHIM_PRIEMA_MCA_PUOP(int REZHIM);
+
+	/// Функция "Задание на работу КА"
+	int ZADANIE_RAB_KA_PUOP(int KA, int SI);
+	
+	/// Функция завершения сеанса связи
+	DWORD EndSeanSv_PUOP();
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -1006,7 +1054,7 @@ private:
 	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
-
+	#include <SHRFunc\MSHRFNC.h>
 /////////////////////////////////////////////////////////
 public slots:
 	void sendIbepData();
@@ -1172,7 +1220,6 @@ private:
 	bool schwarz_found;
 	QList<int> bkoi_numbers;
 	BKOI_Imitator bkoi_imitator;
-	#include "MSHRFNC.h"
 };
 
 // Вывод сообщения в лог + возврат кода
