@@ -102,7 +102,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 						.arg(logFilePath())
 						.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
 		frame_log_file.setFileName(fname);
-		frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text);
+		if(!frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text))
+			toProtocol(QString("Кадровый сервер. Ошибка открытия файла журнала %1").arg(fname));
 	}
 	catch (std::exception& err)
 	{
@@ -557,7 +558,7 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 	return retFlag;
 }
 
-void MApplication::infToFile(const QString& str)
+void MApplication::infToFile(QString str)
 {
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();

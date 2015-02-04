@@ -124,9 +124,11 @@ void OkDataInitializer::UpdateM4Format(const int okAddr, const int okSAddr,
 		m4_words[cbkHash] = addrHash;
 	else if (it->second != addrHash)
 	{
-		std::cerr << (QString("CONFLICT: %1/%2/%3: cbk %4/%5")\
+		OutputDebugStringA(
+			QString("CONFLICT: %1/%2/%3: cbk %4/%5\n")\
 			.arg(okAddr).arg(okSAddr).arg(okWord).arg(okCbkMsg).arg(okCbkWord)\
-			.toStdString()) << std::endl;
+			.toStdString().c_str()
+			);
 		// FIXME: hedger: после приведения таблицы в норму вернуть эксепшен, ибо нех
 		//throw std::logic_error("Конфликт сигналов ОК в СД ЦБК!");
 	}

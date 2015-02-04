@@ -217,7 +217,6 @@ DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 
 DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 {
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало выдать СЧБК"));
 	MApplication* m_app = static_cast<MApplication*>(par);
 
 	QVariantList res;
@@ -225,7 +224,6 @@ DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 	/*QVariantList tmp_res;
 	m_app->getFrameData(tmp_res, SCHBK, m_app);
 	QVariantList res = tmp_res.count() ? tmp_res.at(0).toList() : QVariantList();*/
-	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец выдать СЧБК"));
 	DWORD schbk_res = res.count() ? res.at(0).toUInt() : 0;
 	if(schbk && schbk->SCHBK)
 	{
@@ -264,12 +262,14 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 		return 1;
 }
 
-void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject* obj)
+void MApplication::getFrameData(QVariantList& ret_list, data_type type, QObject* obj)
 {
 	//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
-	for(int i = 0; i < 2; ++i)
+	int i_end = (type == SCHBK) ? 3 : 2;//Для СЧБК надо 3 кадра максимум
+	for(int i = 0; i < i_end; ++i)
 	{
-		if(!checkFrameData(type))
+		bool tmp_res = checkFrameData(type);
+		if(!tmp_res)
 		{
 			//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПЕРЕД СИГНАЛОМ__________________");
 			QTime time;
@@ -288,8 +288,18 @@ void MApplication::getFrameData(QVariantList& res_list, data_type type, QObject*
 			}
 		}
 		ResetEvent(ReceiveFrameDataEvent);
+		if(tmp_res)
+			break;
 	}
-	res_list.append((last_receive_frame_data.count() > type) ? last_receive_frame_data.at(type) : QVariantList());
+	ret_list.clear();
+	if(type == SCHBK)
+	{
+		
+		ret_list.push_back(last_receive_frame_data.at(SCHBK));
+		ret_list.push_back(last_receive_frame_data.at(SCHBK + 1));
+	}
+	else
+		ret_list.push_back(last_receive_frame_data.at(type));
 	//emit toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "___________________ПОСЛЕ СИГНАЛА__________________");
 }
 

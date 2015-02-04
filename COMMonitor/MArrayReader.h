@@ -11,15 +11,21 @@
 // Класс, содержащий описание форматов массивов
 class MArrayReader
 {
+	static const int MAX_ARRAY_ID = 38;
+	static const int MAX_ARRAY_MSG_LEN = 31;
+	static const int MAX_ARRAY_MSGS = 63;
+	static const int MAX_IDP_TYPE = 4;
+	static const int MAX_IDP_NUM  = 0xFF;
+
 public:
 	// arrayID, msgNum, validWords
 	typedef std::tuple<int, int, int> MessageInfo;
 	typedef std::deque<const MessageInfo*> MessageInfoPtrDeque;
 
-	// Загрузка описаний из файлов
-	void load(const std::string& xmlPath);
-	// Загрузка описаний из потока
-	void load(std::istream& stream);
+	// Загрузка описаний 
+	template <class T>
+	void load(T& origin);
+
 	bool isLoaded() const;
 
 	// Возвращает описание сообщения по его идентификатору. 
@@ -30,8 +36,8 @@ public:
 	// Результат отсортирован по номеру сообщения в массиве
 	MessageInfoPtrDeque getMessagesForArray(const int arrayId) const;
 
-	static unsigned short BuildMessageId(const unsigned char addr, 
-		const unsigned char saddr, const unsigned char nRead);
+	static unsigned short BuildMessageId(const unsigned char arrNum, 
+		const unsigned char arrMsgNum);
 
 	// Формирует название сообщения по его идентификатору.
 	// Распознаёт форматы ИД и ИДП

@@ -10,10 +10,9 @@
 #include <qiodevice.h>
 #include <qsettings.h>
 #include <qdir.h>
-#pragma warning (pop)
 #include <fstream>
 #include <iterator>
-#include <frameReceiver.h>
+#pragma warning (pop)
 int MKPRMModuleDevice::receive_frames_count = 0;
 QString MKPRMModuleDevice::mode = "";
 
@@ -636,7 +635,14 @@ void MKPRMReceiver::run()
 				);
 			continue;
 		}
-		
+
+		/*if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		{
+			QString bkoi_str;
+			if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+				res_str += "\n" + bkoi_str;
+		}*/
+
 		FrameInf fi;
 		emit frameInfToFile(pfi.fetchInf(receive_inf, fi, imit_inf));
 		
@@ -646,7 +652,7 @@ void MKPRMReceiver::run()
 		if(need_sync)
 		{
 			emit frameForSyncReceived(fi);
-			if(frame_num == (frame_for_sync_num + 1))
+			if(frame_num == (frame_for_sync_num + 2))
 				frame_for_sync_num = -1;
 		}
 		emit frameReceived(fi, need_sync);

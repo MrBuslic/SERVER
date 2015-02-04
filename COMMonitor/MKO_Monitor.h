@@ -120,6 +120,9 @@ public:
 public slots:
 	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
 
+private slots:
+	void CyclogramCleanedUp();
+
 public:
 	/// Счётчик подключённых клиентов
 	void add_client();
@@ -147,7 +150,7 @@ private:
 	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
 
 	static int clients;
-	MArrayReader* m_arrayDataHolder;
+	std::unique_ptr<MArrayReader> m_arrayDataHolder;
 
 	friend struct Loki::CreateUsingNew<Mko_Monitor>;
 

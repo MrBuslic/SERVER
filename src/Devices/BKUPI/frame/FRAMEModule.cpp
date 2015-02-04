@@ -342,7 +342,7 @@ void FrameThread::run()
 		SSignalClass::Instance().toLog("FrameThread started");
 		while(on)
 		{
-			for (int i = 0; i < 6; i++)
+			for (int i = 0; i < params[0]; i++)
 			{
 				while (1)
 				{
@@ -364,6 +364,7 @@ void FrameThread::run()
 				{
 					modify_string(i, *frame_group0);
 					set_channels(0, *frame_group0); 
+					SSignalClass::Instance().toLog("OLS 1 ready");
 					SSignalClass::Instance().toLog("OLS 1 ready");
 				}
 				else

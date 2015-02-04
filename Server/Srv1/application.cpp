@@ -35,6 +35,7 @@ QVariantList MApplication::getAbImitatorsList()
 				continue;
 			QVariantList tmp_list;
 			tmp_list << itr.key();
+			tmp_list << itr.value()->get_channel();
 			int tmp_state;
 			if (itr.value()->is_empty())
 				tmp_state = 0;
@@ -142,6 +143,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBASEModule>();
 		addModule<MDSModule>();
 		addModule<MFSKModule>();
+		addModule<MVI102Module>();
 		addModule<MT8K4LModule>();
 		addModule<OSC5Module>();
 		addModule<RFSWModule>();
@@ -149,6 +151,8 @@ MApplication::MApplication(QObject *parent)
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
+		addModule<SHRModule>();
+
 
 		init_pp();
 
@@ -238,7 +242,7 @@ bool MApplication::connect_mbk07()
 	param_str = m_config.GetString("IP_mbk07", "mkpa:mkpa@192.168.1.13/");
 	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
 	mbk07_obj->setControl(con_str);
-	int ask_code = CON_CANCEL;
+	int ask_code = CON_SUCCESS;
 	changeStatusFunc("РМ МБК07/Соединение","разорвано");
 	while(mbk07_obj->isNull())
 	{

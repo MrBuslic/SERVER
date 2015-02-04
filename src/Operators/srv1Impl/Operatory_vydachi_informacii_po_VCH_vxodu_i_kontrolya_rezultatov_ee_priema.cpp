@@ -316,7 +316,7 @@ int MApplication::KONTROL_KPI1_impl(QString VID, int KPI, int KOD_DON)
 {
 	bool res = false;
 	auto& kprd_handler=getModuleReference<KPRDModule>();
-	kprd_handler.vch_kpi1(KPI, VID, KOD_DON == 1);
+	kprd_handler.vch_kpi1(KPI, VID, KOD_DON == 1, vch_mpsh&&(!VID.contains("РКН2")));
 	int pups_code = kprd_handler.get_mode() ? KOD_DON : (1-KOD_DON)*3+KOD_DON*0xB;///////формула указана в прил 1
 	res = (kprd_handler.getPUPS() == pups_code);
 	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));

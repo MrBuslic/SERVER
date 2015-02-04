@@ -1,5 +1,6 @@
 #include "application.h"
 
+#define NOKPRD
 //---------------------------------------------------------------------------------------
 // ЧЛЕН-ФУНКЦИИ КЛАССА MApplication работы с МПШ/МПР
 //---------------------------------------------------------------------------------------
@@ -34,7 +35,7 @@ int MApplication::Init14H736(int KR, int MKO)
 			shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
 			shri.cntr    = shri.card->addController(CHANNEL_1, true);
 			shri.cntr->set_bus(IsRezerve);
-//			shri.cntr->set_timeout(500);
+			shri.cntr->set_timeout(500);
 		}
 
 		shri.NumKR	   = KR;
@@ -1015,11 +1016,9 @@ void MApplication::StopWaitSCHBK()
 //
 void MApplication::SendRV(WORD * data)
 {
-	///SKPRDModule::Instance().send_message((BYTE *)data, NULL, NULL);
-
-	MApplication* m_app = static_cast<MApplication*>(this);
-	DWORD * kpi = (DWORD *)data;
-	m_app->VYDAT_KPI((int(kpi[0])), (int(kpi[1])), (int(kpi[2])), (int(kpi[3])));
+//#ifndef NOKPRD
+	SKPRDModule::Instance().send_message((BYTE *)data, NULL, NULL);
+//#endif
 }
 //---------------------------------------------------------------------------
 // Функция получения квитанции ДА/НЕТ СЧЗК
