@@ -68,13 +68,14 @@ public:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	/**
-	*	\brief Выдача импульса на канал
-	*	\param channel - номер канала
-	*	\param time - длительность импульса
-	*	\return Признак успешности операции
-	*/
-	
+	void switch_bkupi(int vh1, int at);
+	void switch_rius(int vh1, int at);
+	void set_att_bkupi(double _att);
+	void set_att_rius(double _att);
+	void set_range_bkupi(double _low, double _high);
+	void set_tange_rius(double _low, double _high);
+	void get_power_bkupi(double& _pow);
+	void get_power_rius(double& _pow);
 private:
 	///Статус последней операции с драйвером
 	ViStatus stat;
