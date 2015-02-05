@@ -2260,6 +2260,14 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 	return res;
 }
 
+int MApplication::TEK_REZHIM_PRIEMA_INF_impl(QString& REZHIM)
+{
+	REZHIM = (frame_source == MKI)  ? (*getModuleReference<MKIModule>())->get_mode() 
+									: (*getModuleReference<MKPRMModule>())->get_mode();
+
+	return SUCCESS;
+}
+
 
 int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 {

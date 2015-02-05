@@ -810,7 +810,6 @@ public slots:
 	int VKLYUCHIT_IMIT_BKOI();
 	int VYKLYUCHIT_IMIT_BKOI();
 
-	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D1, int STOLB, int STR, int AMP);
 	/////////////////// Операторы непрерывного контроля
 	int VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);
 	int VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA);

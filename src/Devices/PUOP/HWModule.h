@@ -15,7 +15,7 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
 #include <Visa.h>
-#include "common.h"
+#include <common.h>
 #include "../../tools/log_message.hpp"
 
 #pragma warning (pop)

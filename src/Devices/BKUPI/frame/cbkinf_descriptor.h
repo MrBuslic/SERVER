@@ -154,7 +154,7 @@ public:
 	{
 		return m_msg_count.value(M_num, 0);
 	}
-	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map) const;
+	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 	BKOIInfDescriptor& getBKOIDesc();
 private:
 	BKOIInfDescriptor bkoi_desc;

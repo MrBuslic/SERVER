@@ -366,7 +366,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 				if(prev_bv == -1)
 					continue;
 
-				int ind = ((first == 2) || (first == 3)) ? M_data->count() : msg_num * 32;
+				int ind = ((first == 2) || (first == 3)) ? M_data.count() : msg_num * 32;
 					
 				M_data.insert(ind, cur_word);
 				for(int j = 0; j < 31; ++j)//первые 2 байта индентификатор
@@ -427,7 +427,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 	}
 	catch(std::exception& e)
 	{
-		err_str += e.what();
+		emit toProtocol(QString("Ошибка в sortCBKInfToArrays: %1").arg(e.what()));
 	}
 	catch (...)
 	{
@@ -561,8 +561,10 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 										imit_inf, 
 										err_str
 									  );
-	QByteArray bkoi_inf_ba = bkoi_inf_desc.fetchFullInf(receive_inf, par_rez);
-	ret_str += "\n" + bkoi_inf_desc.checkKSCRC(bkoi_inf_ba, par_rez);
+	QString bkoi_str = "";
+	bkoi_desc.checkTextInf(receive_inf, bkoi_str, TextInfo::KS_ALL_INF);
+
+	ret_str += "\n" + bkoi_str;
 	if(!err_str.isEmpty())
 		emit toProtocol(err_str);
 
@@ -592,16 +594,15 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 	while(itr != frames_inf.end())
 	{
 		auto cbk_inf = itr->getCBKInf();
-
-		auto cbk_itr = 	cbk_inf.begin();
+		auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
 		if(first)
 		{
-			cbk_itr = cbk_itr.find(tbv);
+			cbk_itr = cbk_inf.find(tbv);
 			first = false;
 		}
-		for(auto cbk_itr; cbk_itr != end; ++cbk_itr)
+		for(; cbk_itr != end; ++cbk_itr)
 		{
-			M_ARR_DATA  bv_inf = cbk_itr.value();
+			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
 
 			if(!bv_inf.contains(m_num))
 				break;

@@ -192,6 +192,12 @@ private:
 	double get_bv_seconds_double(const QString& bv);
 	int decode_bv_to_tick(const QString& bv);
 	static QString logFilePath();
+	// НЕ операторы!
+	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
+		const QString& arrName = "");
+	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
+		const BU_Data::DataArrayId arrId);
+	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
 public slots:
 	bool is_alive()
 	{
@@ -249,12 +255,7 @@ public slots:
 public slots:
 	//////////////////////////////////////////////////////////////////////////
 	// Контроль массивов
-	// НЕ операторы!
-	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
-		const QString& arrName = "");
-	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
-		const BU_Data::DataArrayId arrId);
-	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
+
 
 
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
@@ -308,6 +309,9 @@ public slots:
 	int STOP_PRIEM_MKPRM();
 	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
+	int KONTROL_SI_BAO(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS);
+	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
+	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D1, int STOLB, int STR, int AMP);
 	int TEK_REZHIM_PRIEMA_INF(QString& REZHIM);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);

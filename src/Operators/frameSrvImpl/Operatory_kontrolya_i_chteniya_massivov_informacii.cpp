@@ -23,7 +23,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
@@ -600,7 +600,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 {
 	int res = SUCCESS;
 	const int start_pos = 1;
-	int int_bv = decode_bv(BV);
+	int int_bv = decode_bv_to_tick(BV);
 	enum KB_NUM_EVENTS {OK = 0,  KU = 2, NSHS = 4, CHIS = 5, MIRPK = 6};
 
 	QString cur_mode = (frame_source == MKI) ? 
@@ -609,7 +609,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 

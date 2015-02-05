@@ -487,7 +487,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	{
 		QString bkoi_str;
 		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-			res_str += "\n" + bkoi_str;
+			inf_str += "\n" + bkoi_str;
 	}
 	
 	removePSP(receive_inf);
