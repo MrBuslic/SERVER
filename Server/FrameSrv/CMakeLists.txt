@@ -21,7 +21,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
 SET(SOURCES common.cpp )
 SET(HEADERS common.h)
 
-ADD_KPA_COMPONENTS(PUOP Operators Interfaces frameSrvImpl KPRM Generated_tables CRC
+ADD_KPA_COMPONENTS(PUOP Operators Interfaces frameSrvImpl KPRM Generated_tables CRC BKOI 
 MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 
 #Реализованы в клиенте
