@@ -87,7 +87,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
 
-	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 4200)
+	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 4800)
 	{
 		toProtocol("Недопустимое значение аргумента ВРЕМЯ_ОЖИДАНИЯ");
 		return ARGUMENT_ERROR;
@@ -120,13 +120,13 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 		showKsusRackMessages(ikns_);
 		switch(ikns_.get_ikns_state())
 		{
-		case 2: toProtocol("Сценарий проверки завершен успешно");
+		case 02: toProtocol("Сценарий проверки завершен успешно");
 				 return SUCCESS;
-		case 3: toProtocol("Ошибка завершения сценария проверки");		
+		case 03: toProtocol("Ошибка завершения сценария проверки");		
 				 return DRIVER_ERROR;
-		case 4: toProtocol("Получено донесение \"Готов к работе\"");		
+		case 04: toProtocol("Получено донесение \"Готов к работе\"");		
 				 return DRIVER_ERROR;
-		case 5: toProtocol("Получено донесение \"Не готов к работе\"");		
+		case 05: toProtocol("Получено донесение \"Не готов к работе\"");		
 				 return DRIVER_ERROR;
 		default: return DRIVER_ERROR;
 		}
@@ -145,21 +145,24 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 		toProtocol("Недопустимое значение аргумента НОМЕР_СЦЕНАРИЯ");
 		return ARGUMENT_ERROR;
 	}
-	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 4200)
+	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 1200)
 	{
 		toProtocol("Недопустимое значение аргумента ВРЕМЯ_ОЖИДАНИЯ");
 		return ARGUMENT_ERROR;
 	}
 
-	if(int res = NACHAT_RABOTU_IKNS())
+	int res = NACHAT_RABOTU_IKNS();
+	if(res)
 		return res;
 
-	if(int res = ZAGRUZIT_SCENARIJ_IKNS(NOMER_SCENARIYA))
+	res = ZAGRUZIT_SCENARIJ_IKNS(NOMER_SCENARIYA);
+	if(res)
 		return res;
 	else
 		toProtocol("Сценарий проверки загружен");
 
-	if(int res = NACHAT_SEANS_IKNS())
+	res = NACHAT_SEANS_IKNS();
+	if(res)
 		return res;
 	else
 	{
@@ -169,10 +172,12 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 
 	int scenario_result = KONTROL_VYP_SCENARIYA_IKNS(VREMYA_OZHIDANIYA);
 
-	if(int res = ZAVERSHIT_SEANS_IKNS())
+	res = ZAVERSHIT_SEANS_IKNS();
+	if(res)
 		return res;
 
-	if(int res = ZAVERSHIT_RABOTU_IKNS())
+	res = ZAVERSHIT_RABOTU_IKNS();
+	if(res)
 		return res;
 
 	return scenario_result;

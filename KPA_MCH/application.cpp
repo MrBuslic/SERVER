@@ -71,16 +71,17 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО КПА-МЧ"), 
+MApplication::MApplication(QObject *parent) : QObject(parent),
 	pkmt_("192.168.0.200", 7300, parent),
 	ikns_("192.168.0.40", 7400, parent),
 	e4440a_m_("192.168.0.250", 5025, parent),
-	e4440a_a_("192.168.0.249", 5025, parent)
+	e4440a_a_("192.168.0.249", 5025, parent),
+	server_settings_("kpa_mch2")
 {
- 	this->QObject::setObjectName("Сервер КПА-МЧ №2");
+ 	this->QObject::setObjectName("Сервер КПА-МЧ2");
 
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	SErrorLog::Instance().writeln(QString::number(6));
 	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -97,6 +98,62 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	unit_list_.insert("мВт", "w");
 	unit_list_.insert("дБ", "dbm");
 	unit_list_.insert("дБм", "dbm");
+
+	server_settings_.checkFile(makeSettingsList());
+	loadSettings();
+}
+
+bool MApplication::connect_to_monitor()
+{
+	try
+	{
+		QString con_str;
+		QString param_str;
+		param_str = QString("mkpa:mkpa@%1/").arg(server_settings_.getSetting("monitor/ip").toString());
+		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
+		int ask_code = 0;
+
+		mon.reset();
+		mon = boost::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
+
+		mon->setControl(con_str);
+
+		while (mon->isNull())
+		{
+			mon->setControl(con_str);
+
+			ask_code = 2;
+			emit emitAskReconnect(QString("монитором со стороны %1").arg(this->objectName()), ask_code);
+		
+			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+				return false;
+
+			if(ask_code == 2)//кнопка "продолжить"
+			{
+				toLog(QString("%1: Ошибка при соединении с монитором МКО").arg(this->objectName()));
+				break;
+			}
+
+		}
+		if(ask_code != 2)
+		{
+			changeStatusFunc("МКО/МКО-0","МОН");
+			changeStatusFunc("МКО/МКО-1","МОН");
+	
+			toLog(QString("%1: Соединение с монитором МКО успешно установлено").arg(this->objectName()));
+			//toProtocol("Сервер КПА-МЧ2: Установлен режим мониторинга шина МКО0 и МКО1.");
+			signalObj = &SSignalClass::Instance();
+
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+		}
+		return true;
+
+	}
+	catch(std::exception& err)
+	{
+		toLog(QString("%1: критическая ошибка при соединении с монитором МКО: %2").arg(this->objectName()).arg(err.what()).toLocal8Bit());
+		return true;
+	}
 }
 
 bool MApplication::ask_user(QString message)
@@ -127,10 +184,126 @@ void MApplication::showKsusRackMessages(KsusRack &rack)
 
 int MApplication::checkKsusRackConnection(const KsusRack &rack)
 {
-	if(rack.state() == QAbstractSocket::UnconnectedState) {
+	if(rack.state() == QAbstractSocket::UnconnectedState)
+	{
 		toProtocol(QString("Соединение с %1 не установлено").arg(rack.objectName()));
 		return LOGIC_ERROR;
 	}
 	else
 		return SUCCESS;
+}
+
+int MApplication::checkOsbArg(QVariantList arg)
+{
+	bool argument_error = false;
+	QList<quint8> imss_numbers;
+	if(arg.size() > 3)
+	{
+		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
+		return ARGUMENT_ERROR;
+	}
+	for(int i=0; i<arg.size(); i++)
+	{
+		QVariantList imss = arg[i].toList();
+
+		if(imss.size() != 7)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i+1));
+			argument_error = true;
+			continue;
+		}
+		if(imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+			argument_error = true;
+		}
+		else
+		{
+			if(i && imss_numbers.contains(imss[0].toUInt()))
+			{
+				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i+1));
+				argument_error = true;
+				break;
+			}
+			else
+				imss_numbers << imss[0].toUInt();
+		}
+		if(imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_gs_speed_osb().contains(imss[2].toUInt()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_receive_mode_osb().contains(imss[3].toString()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Режим приема").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_clock_speed_shps().contains(imss[4].toReal()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота ШПС").arg(i+1));
+			argument_error = true;
+		}
+		if(imss[5].toUInt() < 1 || imss[5].toUInt() > 16)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ ШПС").arg(i+1));
+			argument_error = true;
+		}
+		if(!pkmt_.get_shps_struct().contains(imss[6].toString()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Структура ШПС").arg(i+1));
+			argument_error = true;
+		}
+	}
+	return argument_error ? ARGUMENT_ERROR : SUCCESS;
+}
+
+int MApplication::checkFreqArg(int nomer_imss, int nomer_lin)
+{
+	bool argument_error = false;
+	if(nomer_imss < 1 || nomer_imss > 3) {
+		toProtocol("Недопустимое значение аргумента Номер ИМСС");
+		argument_error = true;
+	}
+	if(nomer_lin < 1 || nomer_lin > 46) {
+		toProtocol("Недопустимое значение аргумента Номер линейки");
+		argument_error = true;
+	}
+	return argument_error ? ARGUMENT_ERROR : SUCCESS;
+}
+
+QMap<QString, QVariant> MApplication::makeSettingsList()
+{
+	QMap<QString, QVariant> map;
+	map["monitor/ip"] = "192.168.1.13";
+	map["pk-mt/ip"] = "192.168.0.200";
+	map["pk-mt/port"] = 7300;
+	map["ikns/ip"] = "192.168.0.40";
+	map["ikns/port"] = 7400;
+	map["e4440a_m/ip"] = "192.168.0.250";
+	map["e4440a_m/port"] = 5025;
+	map["e4440a_a/ip"] = "192.168.0.249";
+	map["e4440a_a/port"] = 5025;
+	
+	return map;
+}
+
+void MApplication::loadSettings()
+{
+	pkmt_.setIp(server_settings_.getSetting("pk-mt/ip").toString());
+	pkmt_.setPort(server_settings_.getSetting("pk-mt/port").toUInt());
+
+	ikns_.setIp(server_settings_.getSetting("ikns/ip").toString());
+	ikns_.setPort(server_settings_.getSetting("ikns/port").toUInt());
+
+	e4440a_m_.setIp(server_settings_.getSetting("e4440a_m/ip").toString());
+	e4440a_m_.setPort(server_settings_.getSetting("e4440a_m/port").toUInt());
+
+	e4440a_a_.setIp(server_settings_.getSetting("e4440a_a/ip").toString());
+	e4440a_a_.setPort(server_settings_.getSetting("e4440a_a/port").toUInt());
 }

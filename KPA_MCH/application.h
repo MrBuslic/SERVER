@@ -46,13 +46,15 @@ enum ERROR_CODES
 	DRIVER_ERROR,
 };
 
+#include <common.h>
+
 #include <windows.h>
 #include "ikns.h"
 #include "pkmt.h"
 #include "e4440a.h"
 
 #include "SignalClass.h"
-#include "Settings.h"
+#include "kpa_mch_settings.h"
 
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
@@ -93,7 +95,6 @@ public:
 	 */
 	bool ask_user(QString message);
 	
-	
 private:
 	/*!
 	* \brief Получение условного номера команды по ее имени
@@ -104,10 +105,11 @@ private:
 	///Объект для передачи сигналов всем подключенным клиентам
 	SignalClass *signalObj;
 	bool is_working;
-	///Список адресов подключенных клиентов
+	//Список адресов подключенных клиентов
 	static QStringList client_addresses;
 
-	SettingsManager m_config;
+	// Настройки
+	KpaMchSettings server_settings_;
 
 	// Стойки КПА-МЧ
 	Pkmt pkmt_;
@@ -117,19 +119,32 @@ private:
 	E4440A e4440a_m_;
 	E4440A e4440a_a_;
 
+	// Монитор
+	boost::shared_ptr<commonLib::MonAppl> mon;
+
+	// Создание настроек 
+	QMap<QString, QVariant> makeSettingsList();
+
+	// Загрузка настроек из файла
+	void loadSettings();
+
 	// Вывод сообщений стойки КПА-МЧ
 	void showKsusRackMessages(KsusRack &rack);
 
 	// Проверка подключеня стойки КПА-МЧ
 	int checkKsusRackConnection(const KsusRack &rack);
 
-	// Получение указателя для управления анализатором спектра МТ или АТ
-	//E4440A * getSaPointer(const QString & trakt) { return (trakt == "МТ" ? &e4440a_m_ : &e4440a_a_); }
-
+	// Таблица частот БРТК
 	QMap<QString, int> freq_table_;
 
 	// Список единиц измерения для анализаторов спектра
 	QMap<QString, QString> unit_list_;
+
+	// Проверка аргументов для операторов ОСБ ПК-МТ
+	int checkOsbArg(QVariantList arg);
+
+	// Проверка аргументов для операторов проверки частотной линейки ПК-МТ
+	int checkFreqArg(int nomer_imss, int nomer_lin);
 
 public slots:
 	void stopWorking()
@@ -149,7 +164,7 @@ public slots:
 	{
 		QString tmp;
 		emit timeStamp(tmp);
-		return tmp;
+		return tmp.append(" ");
 	}
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
@@ -172,6 +187,20 @@ public slots:
 	{
 		signalObj->toLog(time_stamp()+message);
 	}
+
+	/**
+	 **	\brief Передача информации об изменении состояния устройства клиенту
+	 *
+	 *	\param key - имя устройства
+	 *  \param status - состояние устройства
+	 */
+	void changeStatusFunc(QString key, QString status)
+	{
+		signalObj->changeStatusFunc(key, status, time_stamp());
+	}
+
+	//Соединение с монитором
+	bool connect_to_monitor();
 	
 public slots:
 	// Операторы управления ПК-МТ
@@ -180,12 +209,16 @@ public slots:
 	int NACHAT_RABOTU_PK_MT();
 	int ZAVERSHIT_RABOTU_PK_MT();
 	int ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1);
+	int USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
+	int PROVERIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1, int VREMYA_OZHIDANIYA);
 	int ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
 	int ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1);
 	int OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1);
 	int NACHAT_SEANS_PK_MT();
 	int ZAVERSHIT_SEANS_PK_MT(int& KOL_VO_OSHIBOK);
 	int NACHAT_SEANS_SXOS(int NOMER_SXOS);
+	int ZAPUSTIT_PROVERKU_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z);
+	int POLUCHIT_REZULTATY_CHAST_LIN(QVariantList& IMYA_MASSIVA, int VREMYA_OZHIDANIYA);
 	int PROVERKA_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z, QVariantList& IMYA_MASSIVA);
 	int NACHAT_PRIEM_IK8();
 	int ZAVERSHIT_PRIEM_IK8();
@@ -238,7 +271,20 @@ signals:
 	 */
 	void toLogs(QString message);
 	void toLogsList(QVariantList message_list);
-	
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
+	 *	\param key - имя устройства
+	 *	\param status - статус
+	 *  \param time - временная метка
+	 */
+	void changeStatus(QString key, QString status, QString time);
+	/**
+	 *	\brief Асинхронный сигнал, , передающий клиенту запрос на переподключение к сервису (монитор МКО)
+	 *	\param return_code - результат запроса; передается по ссылке
+	 *	\param service_name - имя сервиса
+	 */
+	void emitAskReconnect(QString service_name, int& return_code);
+
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 	void keepAlive();
