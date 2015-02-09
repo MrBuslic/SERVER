@@ -17,7 +17,7 @@ SET(HEADERS application.h SignalClass.h kpa_mch_settings.h common.h)
 
 link_directories(${Boost_LIBRARY_DIRS})
 
-ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP KPA_MCH_settings)
+ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
