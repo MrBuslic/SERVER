@@ -12,12 +12,12 @@ find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer REQUI
 include (${QT_USE_FILE})
 include(ComponentModify.txt)
 
-SET(SOURCES main.cpp application.cpp)
-SET(HEADERS application.h SignalClass.h)
+SET(SOURCES main.cpp application.cpp kpa_mch_settings.cpp common.cpp)
+SET(HEADERS application.h SignalClass.h kpa_mch_settings.h common.h)
 
 link_directories(${Boost_LIBRARY_DIRS})
 
-ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP Settings)
+ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
@@ -36,6 +36,6 @@ ADD_CUSTOM_COMMAND(TARGET kpa_mch2
                    COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.h /Y)
 
-add_custom_command(OUTPUT ${COMMON_PR_DIR}\\kpa_mch2.cpp ${COMMON_PR_DIR}\\kpa_mch2.h
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\kpa_mch2.cpp 		${COMMON_PR_DIR}\\kpa_mch2.cpp /Y
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\kpa_mch2.h 			${COMMON_PR_DIR}\\kpa_mch2.h /Y)
+add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y)			

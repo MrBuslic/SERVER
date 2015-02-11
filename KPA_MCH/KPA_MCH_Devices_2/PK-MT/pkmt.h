@@ -10,12 +10,12 @@
 struct ImssConfig
 {
 public:
-	QByteArray sent_;
+	QByteArray etalon_;
 	QByteArray received_;
 	bool result;
 	ImssConfig()
 	{
-		sent_ = QByteArray();
+		etalon_ = QByteArray();
 		received_= QByteArray();
 		result = false;
 	}
@@ -27,19 +27,10 @@ class Pkmt : public KsusRack
 
 public:
 	Pkmt(const QString &ip, quint16 port, QObject *parent = 0);
-	// 01, 02, 03, 04, 05, 08, 09, 0A, 0B, 0D, 0E, 0F
-	int sendCommand(QString name, quint16 additional_block_1 = 0);
-	// 06_1
-	int sendCommand(QString name, int nomer_imss, double chastota_prd, double skorost_gs_prd, double chastota_prm, double skorost_gs_prm, QString dekoder);
-	// 06_2
-	int sendCommand(QString name, int nomer_imss, int nomer_lin, int skorost_gs, QString rezhim_pr, double chastota_shps, int klyuch_shps, QString struktura_shps);
-	// 07
-	int sendCommand(QString name, QVariantList arg);
-	// 0C
-	int sendCommand(QString name, int nomer_imss, int nomer_lin, int adres_x, int adres_y, int adres_z);
+	int sendCommand(QString name, QVariantList parameters = QVariantList());
 	int getReport(int waiting_time_max = 5000);
-	int checkImssConfiguration(bool once);
-	int checkFrequencyBar();
+	int checkImssConfiguration(QVariantList const &parameters, bool once, int waiting_time_max = 300);
+	int checkFrequencyBar(int waiting_time_max = 900);
 	const QMap<double, quint8> get_gs_speed_pr() const { return gs_speed_pr_; }
 	const QMap<int, quint8> get_gs_speed_osb() const { return gs_speed_osb_; }
 	const QMap<QString, quint8> get_decoder() const { return decoder_; }
@@ -63,7 +54,12 @@ private:
 	void processChannelsData(QDataStream &socket_stream);
 	void processCommunicationQuality(QDataStream &socket_stream);
 	void processTextMessage(QDataStream &socket_stream);
+	QByteArray makeDataBlock(QString name, const QVariantList &parameters);
 	void makeFrequencyValueArray(double frequency, quint8 *ar);
+	void addImssConf(QDataStream &stream, const QVariantList &parameters);
+	void addChannelsConf(QDataStream &stream, const QVariantList &parameters);
+	void addShosNumber(QDataStream &stream, const QVariantList &parameters);
+	void addFrequencyCheck(QDataStream &stream, const QVariantList &parameters);
 	QMap<double, quint8> gs_speed_pr_;
 	QMap<int, quint8> gs_speed_osb_;
 	QMap<QString, quint8> decoder_;

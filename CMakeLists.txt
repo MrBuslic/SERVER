@@ -123,7 +123,7 @@ add_dependencies(MBK07    qtservice fast_connect)
 add_dependencies(comapp1  COMMon ASN_Serv MBK07 CBKTPO-VK LKALib)
 add_dependencies(comapp2  COMMon)
 add_dependencies(comappFrame COMMon)
-add_dependencies(kpa_mch2 qtservice fast_connect)
+add_dependencies(kpa_mch2 qtservice fast_connect COMMon)
 
 #add_dependencies(mbk02   COMMon)
 #add_dependencies(comapp2  comapp1)

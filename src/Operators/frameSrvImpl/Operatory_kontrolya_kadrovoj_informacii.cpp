@@ -2342,10 +2342,11 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 			int max_val = vci->array_video.count();
 			for(auto itr(D.begin()), end(D.end()); itr != end; ++itr)
 			{
-		
+				D_val val;
 				int imin = itr->x - d1, jmin = itr->y - d2;
 				float h= itr->A + d3;
 				for(int i = itr->x - d1; i <=  itr->x + d1; ++i)
+				{
 					for(int j = itr->y - d2; j <= itr->y + d2; ++j)
 					{
 						int cur_ind = vci->count_number * i + j;
@@ -2359,9 +2360,11 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 							imin = i;
 							jmin = j;
 							if(cur_val <= h)
-								Df.push_back(D_val(imin, jmin, cur_val));
+								val = D_val(imin, jmin, cur_val);
 						}
 					}
+				}
+				Df.push_back(val);
 			} 
 			return Df.count();
 		}

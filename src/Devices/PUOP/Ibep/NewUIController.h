@@ -22,7 +22,6 @@ private: //Данные
 	float cur_I;//текущее значение тока
 	float cur_U;//текущее значение напряжения
 signals:
-	void avar(const QString& err);
 	void toJournal(const QString& str);
 };
 

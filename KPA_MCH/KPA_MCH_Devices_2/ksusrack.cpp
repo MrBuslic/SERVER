@@ -73,7 +73,11 @@ int KsusRack::disconnectFromRack()
 	}
 	ResetEvent(disconnection_event_);
 	disconnectFromHost();
-	return waitForEvent(&disconnection_event_);
+	if(int res = waitForEvent(&disconnection_event_))
+		return res;
+	// Пауза для корректной работы сервера стойки
+	Sleep(300);
+	return SUCCESS;
 }
 
 void KsusRack::connectionEstablished()

@@ -24,6 +24,8 @@ public:
 	virtual ~KsusRack();
 	const QStringList &get_message_list() const { return message_list_; }
 	void clearMessageList() { message_list_.clear(); }
+	void setIp(const QString&ip) { ip_ = ip; }
+	void setPort(quint16 port) { port_ = port; }
 	
 private:
 	QString ip_;
@@ -40,7 +42,7 @@ protected:
 	DRIVER_ERROR
 	};
 	int waitForEvent(HANDLE *expected_event, int waiting_time_max = 5000, bool reset_event = true);
-	// Первый элемент - флаг подключения, второй элемент - флаг ошибки подключения
+	// Первый элемент - флаг успешного подключения, второй элемент - флаг ошибки подключения
 	HANDLE connection_events_[2];
 	HANDLE disconnection_event_;
 	HANDLE ready_read_event_;
