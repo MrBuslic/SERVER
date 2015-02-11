@@ -10,6 +10,7 @@
 #define UNOLS_Rg6KF	    ((ViBusAddress) 0x0214)  /* (R/W)  Регистр данных DDR_A  КФ*/
 
 bool OLSModuleDevice::sent = false;
+bool OLSModuleDevice::m_sent = false;
 bool OLSModuleDevice::received = false;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
@@ -97,6 +98,16 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 		
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
+}
+
+void _VI_FUNCH myOLSCallback_m(ViSession  vi, 
+	ViUInt16 _event)
+{
+	if (_event&0x8)
+	{
+
+		OLSModuleDevice::m_sent = true;
+	}
 }
 
 

@@ -150,7 +150,7 @@ void MVI102ModuleDevice::set_range_bkupi(double _low, double _high)
 {
 	unmvi102_change_limit_b(handler, _low, _high);
 }
-void MVI102ModuleDevice::set_tange_rius(double _low, double _high)
+void MVI102ModuleDevice::set_range_rius(double _low, double _high)
 {
 	unmvi102_change_limit_r(handler, _low, _high);
 }

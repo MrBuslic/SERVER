@@ -480,6 +480,7 @@ public slots:
 	int OTKLYUCHIT_IMIT_KADR();
 	int OCHISTIT_IMIT_KADR();
 	int REZHIM_IMIT_KADR(QString REZH);
+	int PSP_IMIT_KADR(int PSP);
 	int FAJL_IMIT_KADR(QString IMYA);
 
 

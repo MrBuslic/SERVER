@@ -264,6 +264,7 @@ public:
 	static bool received;
 	///Признак окончания выдачи строки
 	static bool string_end;
+	static bool m_sent;
 	static QMutex string_end_mutex;
 
 	void set_frame_mode(QString _mode);
