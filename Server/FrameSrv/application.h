@@ -323,6 +323,7 @@ public slots:
 	int SNYAT_REZH_KADR_MKI();
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
 	int SOBYTIYA_KB_VCH(QString BV, QString VID);
+	int ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON);
 private:
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"

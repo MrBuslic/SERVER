@@ -2154,18 +2154,16 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M,
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
 	int int_bv = decode_bv_to_tick(BV);
-	FrameInf::M_ARR_DATA bv_cbk_data;
-	pfi.getSortCBKData(int_bv, bv_cbk_data);
-	if(!bv_cbk_data.isEmpty())
-		throw std::logic_error("Отсутствуют данные для заданного БВ");
+	int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(M)) - 1;
+	QMap<WORD, WORD> m_arr_data;
+	pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
+	int need_msgs = pfi.getArrayNeedMsgs(m_ind) * 32;
 	
-	int m_ind = rx.cap(1).toInt() - 1;
-	if(bv_cbk_data.isEmpty() || !bv_cbk_data.contains(m_ind))
-		throw std::logic_error(QString("Отсутствуют данные массива М%1 для заданного БВ")
-			.arg(m_ind).toStdString());
-	
-	auto tmp_arr = bv_cbk_data.value(m_ind);
-	std::copy(tmp_arr.begin(), tmp_arr.end(), std::back_inserter(vals));
+	if(need_msgs != m_arr_data.count())
+		return LOGIC_ERROR;
+
+	for(auto itr(m_arr_data.begin()), end(m_arr_data.end()); itr != end; ++itr)
+		vals.push_back(itr.value());
 	
 	return res;
 }
@@ -2199,8 +2197,8 @@ int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
 	if(itr != M1.end())
 	{
 		M1.clear();
-		for(int i = 1; i < 29; ++i)
-			M1.push_back(QString("М%1").arg(i));
+		for(int i = ProcessFrameInf::M1; i < ProcessFrameInf::M_FINISH; ++i)
+			M1.push_back(QString("М%1").arg(i+1));
 	}
 	foreach(QVariant val, M1)
 	{
@@ -2325,7 +2323,7 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 {
 	struct D_val
 	{
-		D_val(int _x = 0, int _y = 0, quint16 _A = 0) 
+		D_val(int _x = -1, int _y = -1, quint16 _A = 0) 
 			: x(_x), y(_y), A(_A)
 		{}
 		int x;
@@ -2334,11 +2332,10 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 	};
 	struct
 	{
-		int operator() (const QVector<D_val>& D, int d1, int d2, float d3, VideoCadrInfo* vci)
+		int operator() (const QVector<D_val>& D, int d1, int d2, float d3, VideoCadrInfo* vci, QVector<D_val>& Df)
 		{
 			std::vector<quint16> tmp_vect;
 			std::copy(vci->array_video.begin(), vci->array_video.end(), std::back_inserter(tmp_vect));
-			QVector<D_val> Df;
 			int max_val = vci->array_video.count();
 			for(auto itr(D.begin()), end(D.end()); itr != end; ++itr)
 			{
@@ -2364,7 +2361,8 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 						}
 					}
 				}
-				Df.push_back(val);
+				if(val.x >= 0)
+					Df.push_back(val);
 			} 
 			return Df.count();
 		}
@@ -2423,15 +2421,26 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 		bkoi_desc.checkAllAndConvert(ba, tmp_str, tmp_vect);
 		foreach(VideoCadrInfo* vci, tmp_vect)
 		{
-			int defect_count = calcDefect(D_val_vect, STOLB, STR, AMP, vci);
-			if(defect_count != D1.count())
+			QVector<D_val> Df;
+			int defect_count = calcDefect(D_val_vect, STOLB, STR, AMP, vci, Df);
+			if((defect_count > 0) && (defect_count != D_val_vect.count()))
 			{
 				toProtocol(QString("Количество дефектов в кадре %1 не совпадает с эталоном:" \
-									"%2 вместо %3").arg(file.fileName()).arg(defect_count).arg(D1.count())
+									"%2 вместо %3").arg(file.fileName()).arg(defect_count).arg(D_val_vect.count())
 						  );
 				
 				res = LOGIC_ERROR;
 			}
+			QString df_str = "";
+			if(!Df.isEmpty())
+				for(int i = 0; i < Df.count(); ++i)
+					df_str += QString("\n№%1(%3, %4) A(%2)").arg(i + 1).arg(Df[i].A).arg(Df[i].x).arg(Df[i].y);
+			else
+			{
+				df_str = "Дефектов не обнаружено!";
+				res = LOGIC_ERROR;
+			}
+			toProtocol(df_str);
 		}
 	}
 	return res;

@@ -584,6 +584,159 @@ QList<int> ProcessFrameInf::getBVList()
 	return bv_set.toList();
 }
 
+bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& ret_str_list)
+{
+	QMutexLocker lock(&mutex);
+	auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+							[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
+							);
+
+	auto start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
+							);
+	if((start_itr == frames_inf.end()) && (end_itr == frames_inf.end()))
+	{
+		ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
+		return false;
+	}
+
+
+	if(start_itr == frames_inf.end())
+	{
+		int old_tbv = tbv1;
+		QList<int> vals = (frames_inf.begin())->getBVList();
+		int start_tbv = vals.first();
+		//поиск следующего кадра с предыдущим дискретом БВ
+		if((start_tbv < tbv1) && (tbv1 < vals.last()))
+		{
+			do
+			{
+				++tbv1;
+				start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
+							);
+			}
+			while((frames_inf.end() != start_itr) && (tbv1 < tbv2));
+		}
+		else
+		{
+			start_itr = frames_inf.begin();
+			tbv1 = start_tbv;
+		}
+		ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
+					.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+					.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+	}
+
+	if(end_itr == frames_inf.end())
+	{
+		int old_tbv = tbv2;
+		QList<int> vals = (frames_inf.end() - 1)->getBVList();
+		int end_tbv = vals.last();
+		//поиск следующего кадра с предыдущим дискретом БВ
+		if(end_tbv > tbv2)
+		{
+			do
+			{
+				--tbv2;
+				end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+							[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
+							);
+			}
+			while((frames_inf.end() != end_itr) && (tbv1 < tbv2));
+			if(frames_inf.end() != end_itr)
+				++end_itr;
+		}
+		else
+			tbv2 = end_tbv;
+
+		ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль до %2")
+					.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+					.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
+	}
+
+	ret_map.clear();
+	foreach(int m_num, num_list)
+	{
+		auto itr = start_itr;
+		QMap<WORD, WORD> tmp_arr, ret_arr;
+		bool first = true;
+		while(itr != end_itr)
+		{
+			auto cbk_inf = itr->getCBKInf();
+			auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
+			if(first)
+			{
+				cbk_itr = cbk_inf.find(tbv1);
+				first = false;
+			}
+			if(itr == end_itr - 1)
+			{
+				if(end_itr != frames_inf.end())
+					end = cbk_inf.begin() + itr->getBVList().indexOf(tbv2) + 1;
+			}
+			for(; cbk_itr != end; ++cbk_itr)
+			{
+				FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+
+				if(!bv_inf.contains(m_num))
+					continue;
+
+				QMap<WORD, WORD> m_map = bv_inf.value(m_num);
+
+				if(tmp_arr.isEmpty())
+					tmp_arr = m_map;
+				else
+				{
+					for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+					{
+						//если появились данные которые уже есть
+						if(tmp_arr.contains(itr.key()))
+						{
+							//проверка что массив полностью собран
+							if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+								ret_arr = tmp_arr;
+							
+							tmp_arr.clear();//данные старой порции удаляем
+						}
+			
+						tmp_arr.insert(itr.key(), itr.value());
+					}
+				}
+			}
+			if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+			{
+				ret_arr = tmp_arr;
+				tmp_arr.clear();
+			}
+			++itr;
+		}
+		if(!ret_arr.isEmpty())
+		{
+			QString ret_str = "";
+			ret_str += QString("Массив М%1\n").arg(m_num + 1);
+			int i = 0;
+			for(auto itr(ret_arr.begin()), end(ret_arr.end()); itr != end; ++itr)
+			{
+				if((i > 0) && (i % 4))
+					ret_str += "\t";
+
+				QString tmp_str_val = QString("%1 ").arg(itr.value(), 4, 16, QChar('0'));
+				ret_str += "0x" + tmp_str_val;
+				if(++i == 32)
+				{
+					ret_str += "\n";
+					i = 0;
+				}
+			}
+			ret_str_list.push_back(ret_str);
+			ret_map.insert(m_num, ret_arr);
+		}
+	}
+	return true;
+}
+
+
 void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 {
 	QMutexLocker lock(&mutex);
@@ -605,7 +758,7 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
 
 			if(!bv_inf.contains(m_num))
-				break;
+				continue;
 
 			QMap<WORD, WORD> m_map = bv_inf.value(m_num);
 

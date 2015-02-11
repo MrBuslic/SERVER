@@ -769,3 +769,36 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 
 	return res;
 }
+
+
+int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON)
+{
+	int res = SUCCESS;
+	int start_bv = decode_bv_to_tick(TBV_NACH);
+	int end_bv = decode_bv_to_tick(TBV_KON);
+	if(start_bv > end_bv)
+	{
+		toProtocol("ТБВ начала диапазона превышает ТБВ окончания диапазона");
+		return LOGIC_ERROR;
+	}
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
+		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	QList<int> m_num_list;
+
+	for(int i = ProcessFrameInf::M1; i < ProcessFrameInf::M_FINISH; ++i)
+		m_num_list.push_back(i);
+	
+	QStringList str_list;
+	QMap<int, QMap<WORD, WORD> > vals;
+	if(!pfi.getFullMArrayBeforeBV(start_bv, end_bv, m_num_list, vals, str_list))
+		res = LOGIC_ERROR;
+	
+
+	foreach(const QString& str, str_list)
+		toProtocol(str);
+
+	return res;
+}

@@ -500,7 +500,12 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
 	emit frameInfToFile("\n" + inf_str);
 	emit frameInfToFile("\n" + fetch_inf_str);
-	
+
+	////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////
+	toProtocol("\n" + inf_str);
+	toProtocol("\n" + fetch_inf_str);
+	/////////////////////////////////////////////////////////////////////////////////////
+
 	int need_next_frame_num = (need_frame_num +1 > pfi.getMaxFrames()) 
 								? 1 : need_frame_num +1;
 	bool need_sync = (frame_num == need_frame_num) || (frame_num == need_next_frame_num);

@@ -56,7 +56,8 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 
 QString MApplication::settings_fname = QCoreApplication::applicationDirPath() + "/settings.txt";
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА")
+MApplication::MApplication(QObject *parent) 
+	: QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), frame_source(MKI)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
