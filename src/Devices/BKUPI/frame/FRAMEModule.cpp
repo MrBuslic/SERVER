@@ -7,7 +7,7 @@
 #include <QTime>
 #pragma warning (pop)
 
-FRAMEModule::FRAMEModule() : data_includer(), running(false)
+FRAMEModule::FRAMEModule() : data_includer(), running(false), add_psp_flag(true)
 {
 	AddDevice<FRAMEModuleDevice>("кадр", "0");
 	frame_thread = boost::shared_ptr<FrameThread>(new FrameThread);
@@ -139,6 +139,10 @@ void FRAMEModule::add_psp()
 	//QFile frame_file(QString("%1/imit_frames/frame_%2.csv").arg(QCoreApplication::applicationDirPath()).arg(QTime::currentTime().toString("hh_mm_ss")));
 	//frame_file.open(QIODevice::WriteOnly | QIODevice::Text);
 	//QTextStream frame_stream(&frame_file);
+
+	if (!add_psp_flag)
+		return;
+
 	int string_size = params[1]+params[26];
 	for (int i = 0; i < params[0]; i++)
 	{
@@ -452,4 +456,26 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 
 	chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, bytes_in_str*8-2);
 	frame_mutex.unlock();
+}
+
+void FRAMEModule::set_frame(QString filename)
+{
+	QFile frame_file(filename);
+	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
+		throw std::exception("Ошибка открытия файла");
+	int tmp_size = frame_file.size();
+	int tmp_string_size = params[1] + params[26];
+	if ( tmp_size != (tmp_string_size*params[0]))
+		throw std::exception("Размер файла не соответствует выбранному режиму");
+	QByteArray psp_arr;
+	psp_arr.fill(0, params[26]);
+	QByteArray tmp_frame;
+	for (int i = 0; i< params[0]; i++)
+	{
+		tmp_frame.append(psp_arr);
+		tmp_frame.append(frame_file.read(params[1]));
+	}
+	frame_file.close();
+	BYTE_ARRAY tmp_frame_byte(reinterpret_cast<BYTE*>(tmp_frame.data()));
+	init_frame(tmp_frame_byte);
 }

@@ -279,24 +279,15 @@ int MApplication::REZHIM_IMIT_KADR_impl(QString REZH)
 	return SUCCESS;
 }
 
+int MApplication::PSP_IMIT_KADR_impl(int PSP)
+{
+	getModuleReference<FRAMEModule>().set_psp_add(PSP==1);
+	return SUCCESS;
+}
+
 int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 {
-	//auto& frame_handler = getModuleReference<FRAMEModule>();
-
-	//QFile frame_file(QCoreApplication::applicationDirPath() + "/"+frame_handler.rezh+".dat");
-	//if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
-	//	return 1;
-	//
-	//QTextStream in_frame(&frame_file);
-	//tmp_list  = in_frame.readAll().split("\n");
-	//BYTE_ARRAY tmp_frame = BYTE_ARRAY(new BYTE[tmp_list.count()]);
-	//i =0;
-	//for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++, i++)
-	//{
-	//	tmp_frame[i] = itr->toInt();
-	//}
-	//frame_file.close();
-	//frame_handler.init_frame(tmp_frame);
-
+	auto& frame_handler = getModuleReference<FRAMEModule>();
+	frame_handler.set_frame(IMYA);
 	return NOT_IMPLEMENTED;
 }

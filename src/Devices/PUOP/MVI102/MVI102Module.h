@@ -73,7 +73,7 @@ public:
 	void set_att_bkupi(double _att);
 	void set_att_rius(double _att);
 	void set_range_bkupi(double _low, double _high);
-	void set_tange_rius(double _low, double _high);
+	void set_range_rius(double _low, double _high);
 	void get_power_bkupi(double& _pow);
 	void get_power_rius(double& _pow);
 private:

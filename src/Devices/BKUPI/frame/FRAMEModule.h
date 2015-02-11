@@ -186,6 +186,7 @@ private:
 	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
 	DEV_MAP dev_map;
 	QList<int> params;
+	bool add_psp_flag;
 public:
 	///Установка связи между именем устройства и его номером
 	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
@@ -197,6 +198,10 @@ public:
 	bool selfTest(const QString& device);
 	void start_imit();
 	void stop_imit();
+	void set_psp_add(bool _on)
+	{
+		add_psp_flag = _on;
+	}
 	QString rezh;
 	TESTABLE bool is_running();
 	///Обновление списка устройств
@@ -228,6 +233,7 @@ public:
 	void set_sp(BYTE_ARRAY sp, int _len);
 	void init_frame(BYTE_ARRAY _frame);
 	void set_psp(BYTE_ARRAY _psp);
+	void set_frame(QString filename);
 
 
 	void setMode(QString _mode);
