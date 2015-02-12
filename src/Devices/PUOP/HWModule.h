@@ -216,7 +216,10 @@ class SignalClass : public QObject, public boost::noncopyable
 	Q_OBJECT
 public:
 	///Конструктор класса SignalClass
-	SignalClass(){}
+	SignalClass()
+	{
+		monitor.clear();
+	}
 	commonLib::MonAppl* get_Monitor() const
 	{
 		return const_cast<commonLib::MonAppl*>(&monitor);
