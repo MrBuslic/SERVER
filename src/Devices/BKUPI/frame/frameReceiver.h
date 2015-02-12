@@ -208,13 +208,15 @@ public:
 	}
 	void setReceiveFramesFlag(bool receiveFlag)
 	{
+		bool tmp = need_receive_frames;
 		need_receive_frames = receiveFlag;
 		frame_num = 0;
 		if(receiveFlag)
 			pfi.clearData();
 		else
 		{		
-			toProtocol("Завершен прием кадровой информации.");
+			if(tmp)
+				toProtocol("Завершен прием кадровой информации.");
 		}
 	}
 	void setMaxReceiveFrames(const int& N)
