@@ -8,13 +8,15 @@ int MApplication::SOSTOYANIE_IBEP_impl_CVK(QVariant& IMYA)
 		toProtocol(errorMCALIBStr);
 		return res;
 	}
+	
 	typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
 	getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(MCA_LIB, "GetIBEPInfo");
 	IBEPSTATE state;
 	if(get_ibep_st != NULL)
 	{
+		ibep_thread.mutex.lock();
 		res = get_ibep_st(&state);
-
+		ibep_thread.mutex.unlock();
 		toProtocol(QString("Состояние ИБЭП: \n\tпризнак установки сетевого соединения с ИБЭП %1, \
 									\n\tпризнак подключение коммутируемой БС %2,\
 									\n\tпризнак подключение некоммутируемой БС %3,\
@@ -47,7 +49,9 @@ int MApplication::INFORMACIYA_IBEP_impl_CVK(QVariant& IMYA)
 	IBEPINFO  info;
 	if(get_ibep_inf != NULL)
 	{
+		ibep_thread.mutex.lock();
 		res = get_ibep_inf(&info);
+		ibep_thread.mutex.unlock();
 		if(!res)
 			emit changeIbepStatus(strByParams(info.U, info.I, info.P, info.Rmin, info.Rplus));
 
@@ -84,7 +88,9 @@ int MApplication::PODKL_K_IBEP_impl_CVK()
 	conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
 	if(con_ibep != NULL)
 	{
+		ibep_thread.mutex.lock();
 		res = con_ibep();
+		ibep_thread.mutex.unlock();
 		if(!res)
 		{
 			ibep_thread.start();
@@ -108,7 +114,10 @@ int MApplication::OTKL_IBEP_impl_CVK()
 	discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
 	if(disc_ibep != NULL)
 	{
+		ibep_thread.mutex.lock();
 		res = disc_ibep();
+		ibep_thread.mutex.unlock();
+		
 		if(!res)
 		{
 			ibep_thread.stopSend();
@@ -133,7 +142,10 @@ int MApplication::USTANOVKA_NAPR_IBEP_impl_CVK(double NAPR)
 	setU set_u = (setU)GetProcAddress(MCA_LIB, "SetU");
 	if(set_u != NULL)
 	{
+		ibep_thread.mutex.lock();
 		res = set_u(NAPR);
+		ibep_thread.mutex.unlock();
+		
 		toProtocol(QString("Установлено напряжение ИБЭП %1 В").arg(NAPR));
 	}
 	else
@@ -153,7 +165,12 @@ int MApplication::PODKL_KOMMUT_BS_impl_CVK()
 	typedef DWORD (_stdcall*setCombs)();
 	setCombs setComBS = (setCombs)GetProcAddress(MCA_LIB, "SetCommBS");
 	if(setComBS != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = setComBS();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка подключения коммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
 	return res;
@@ -170,7 +187,12 @@ int MApplication::OTKL_KOMMUT_BS_impl_CVK()
 	typedef DWORD (_stdcall*resetCom)();
 	resetCom reset_com_bs = (resetCom)GetProcAddress(MCA_LIB, "ResetCommBS");
 	if(reset_com_bs != NULL)
+	{
+		
+		ibep_thread.mutex.lock();
 		res = reset_com_bs();
+		ibep_thread.mutex.unlock();
+	}
 	else
 		toProtocol("Ошибка отключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
 	return res;
@@ -187,7 +209,12 @@ int MApplication::PODKL_NEKOMMUT_BS_impl_CVK()
 	typedef DWORD (_stdcall*setNoCom)();
 	setNoCom setNoComNs = (setNoCom)GetProcAddress(MCA_LIB, "SetNoCommNS");
 	if(setNoComNs != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = setNoComNs();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка подключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
 
@@ -205,7 +232,12 @@ int MApplication::OTKL_NEKOMMUT_BS_impl_CVK()
 	typedef DWORD (_stdcall*resetNoCom)();
 	resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(MCA_LIB, "ResetNoCommBS");
 	if(reset_no_com_bs != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = reset_no_com_bs();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка отключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
 	
@@ -223,7 +255,12 @@ int MApplication::PERIOD_TOKA_UTECHKI_impl_CVK(int VREMYA)
 	typedef DWORD (_stdcall*setCntrITime)(DWORD);
 	setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(MCA_LIB, "SetTimeCntrIut");
 	if(set_cntr_i_time != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = set_cntr_i_time(VREMYA);
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка установки периода контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
 
@@ -241,7 +278,12 @@ int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl_CVK()
 	typedef DWORD (_stdcall*setCntrI)();
 	setCntrI set_cntr_i = (setCntrI)GetProcAddress(MCA_LIB, "SetCntrIut");
 	if(set_cntr_i != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = set_cntr_i();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка начала контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
 	
@@ -259,7 +301,12 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl_CVK()
 	typedef DWORD (_stdcall*resetCntrI)();
 	resetCntrI reset_cntr_i = (resetCntrI)GetProcAddress(MCA_LIB, "ResetCntrIut");
 	if(reset_cntr_i != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = reset_cntr_i();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка прекращения контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
 
@@ -282,7 +329,12 @@ int MApplication::PODKL_K_CVK_impl_CVK()
 	typedef DWORD (__stdcall*MCAConnect)(char*, WORD);
 	MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
 	if(mca_connect != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = mca_connect(addr.toLocal8Bit().data(), unsigned int(port));
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка подключения к ЦВК: нулевой указатель на функцию подключения из библиотеки");
 
@@ -298,7 +350,12 @@ int MApplication::OTKL_CVK_impl_CVK()
 	typedef DWORD (__stdcall*MCADisconnect)();
 	MCADisconnect mca_disconnect = (MCADisconnect)GetProcAddress(MCA_LIB, "Disconnect");
 	if(mca_disconnect != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res = mca_disconnect();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка разрыва сетевого соединения с ЦВК: нулевой указатель на функцию подключения из библиотеки");
 	

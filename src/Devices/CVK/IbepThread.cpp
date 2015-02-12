@@ -27,7 +27,9 @@ void IbepStateThread::sendIbepState()
 	IBEPINFO  info;
 	if(get_ibep_inf != NULL)
 	{
+		mutex.lock();
 		int res = get_ibep_inf(&info);
+		mutex.unlock();
 		if(!res)
 		{
 			if (npk_mosch_armed)

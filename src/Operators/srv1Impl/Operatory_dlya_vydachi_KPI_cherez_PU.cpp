@@ -104,7 +104,12 @@ int MApplication::PODKLYUCHIT_MPSH_impl_CVK(int KR, int MKO)
 	PODKL14H736 inc_14h736 = (PODKL14H736)GetProcAddress(MCA_LIB, "Include14H736");
 
 	if(inc_14h736 != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res =  inc_14h736(KR, MKO);
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка включения МПШ: нулевой указатель на функцию подключения из библиотеки");
 
@@ -126,7 +131,12 @@ int MApplication::OTKLYUCHIT_MPSH_impl_CVK()
 
 	OTKL14H736 close_14h736 = (OTKL14H736)GetProcAddress(MCA_LIB, "Close14H736");
 	if(close_14h736 != NULL)
+	{
+		
+		ibep_thread.mutex.lock();
 		res =  close_14h736();
+		ibep_thread.mutex.unlock();
+	}
 	else
 		toProtocol("Ошибка выключения МПШ: нулевой указатель на функцию подключения из библиотеки");
 
@@ -147,7 +157,12 @@ int MApplication::PODKLYUCHIT_MPR_impl_CVK(int KR, int MKO, int FK)
 	typedef DWORD (__stdcall*PODKL14H737)(BYTE, BYTE, BYTE);
 	PODKL14H737 inc_14h737 = (PODKL14H737)GetProcAddress(MCA_LIB, "Include14H737");
 	if(inc_14h737 != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res =  inc_14h737(KR, MKO, FK);
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка включения МПР: нулевой указатель на функцию подключения из библиотеки");
 
@@ -169,7 +184,12 @@ int MApplication::OTKLYUCHIT_MPR_impl_CVK()
 	OTKL14H737 close_14h737 = (OTKL14H737)GetProcAddress(MCA_LIB, "Close14H737");
 
 	if(close_14h737 != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res =  close_14h737();
+		ibep_thread.mutex.unlock();
+
+	}
 	else
 		toProtocol("Ошибка выключения МПР: нулевой указатель на функцию подключения из библиотеки");
 
@@ -390,7 +410,12 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl_CVK()
 	EndSeans end_seans = (EndSeans)GetProcAddress(MCA_LIB, "EndSeanceSv");
 
 	if(end_seans != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res =  end_seans();
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка завершения сеанса: нулевой указатель на функцию подключения из библиотеки");
 
@@ -412,7 +437,12 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 	SetParam14H737 set_param = (SetParam14H737)GetProcAddress(MCA_LIB, "SetParam14H737");
 
 	if(set_param != NULL)
+	{
+		ibep_thread.mutex.lock();
 		res =  set_param(KA, SI);
+		ibep_thread.mutex.unlock();
+		
+	}
 	else
 		toProtocol("Ошибка задания работы КА: нулевой указатель на функцию подключения из библиотеки");
 

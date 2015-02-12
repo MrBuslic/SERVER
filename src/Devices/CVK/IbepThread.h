@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QThread>
-
+#include <QMutex>
 class IbepStateThread : public QThread
 {
 	Q_OBJECT
@@ -55,6 +55,7 @@ public:
 		
 		return ibep_state;
 	}
+	QMutex mutex;
 protected:
 	void run();
 private:
