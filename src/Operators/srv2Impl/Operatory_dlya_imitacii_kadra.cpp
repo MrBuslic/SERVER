@@ -289,5 +289,5 @@ int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	frame_handler.set_frame(IMYA);
-	return NOT_IMPLEMENTED;
+	return SUCCESS;
 }

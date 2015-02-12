@@ -56,7 +56,7 @@ int main(int argc, char** argv)
 			change_to_fast("kpa_mch2.h", "{064c00c3-4c62-434d-887d-654dbc3e5e93}", "#define FAST_CONNECT_SERVER");
 
 	}
-	
+	/*
 	QFile in_file("pi15.csv");
 	QFile out_file("pi15.psp");
 	if (!in_file.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -138,6 +138,6 @@ int main(int argc, char** argv)
 
 		}
 	dat_file.close();
-	
+	*/
 	return 0;
 }
