@@ -537,8 +537,9 @@ bool MKPRMModuleDevice::updateDefaultMkprmParamsSettings(QString fileName)
 	return settings_file_exists;
 }
 
-void MKPRMModuleDevice::startReceiveFrames()
+void MKPRMModuleDevice::startReceiveFrames(quint32 N)
 {
+	mkprm_receiver.setMaxReceiveFrames(N);
 	cur_type = THREAD;
 	//stopReceiveFrames();
 	if(!mkprm_receiver.isRunning())
@@ -577,7 +578,7 @@ void MKPRMReceiver::kpiSend()
 
 void MKPRMReceiver::stopSendFrameInf()
 {
-	frame_for_sync_num = -1;
+	frame_for_sync_num = 0;
 }
 
 void MKPRMReceiver::run()
@@ -602,12 +603,14 @@ void MKPRMReceiver::run()
 	frame_num = 0;
 	mkprm_dev->start();
 	
-	while(working)
+	while((frame_num < need_frames) && working)
 	{
 		++frame_num;
 		if(frame_num > pfi.getMaxFrames())
+		{
 			frame_num = 1;
-
+			need_frames -= pfi.getMaxFrames();
+		}
 		SSignalClass::Instance().toProtocol(QString("Прием кадра №%1").\
 			arg(frame_num));
 		
@@ -653,7 +656,7 @@ void MKPRMReceiver::run()
 		{
 			emit frameForSyncReceived(fi);
 			if(frame_num == (frame_for_sync_num + 2))
-				frame_for_sync_num = -1;
+				frame_for_sync_num = 0;
 		}
 		emit frameReceived(fi, need_sync);
 		frame_file.write(receive_inf, receive_inf.count());

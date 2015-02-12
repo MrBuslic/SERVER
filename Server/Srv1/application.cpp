@@ -112,7 +112,8 @@ MApplication::MApplication(QObject *parent)
 	vch_mpsh(true), 
 	schwarz_found(false), 
 	new_bu(false),
-	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)")
+	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
+	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -130,7 +131,7 @@ MApplication::MApplication(QObject *parent)
 
 	MCA_LIB = NULL;
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
-	createCVKSettings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt");
+	createCVKSettings();
 	
 	try
 	{

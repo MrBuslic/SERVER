@@ -352,7 +352,7 @@ int MApplication::SNYAT_NPK_IZOLYACII_impl_CVK()
 }
 
 
-void MApplication::createCVKSettings(QString settings_name)
+void MApplication::createCVKSettings()
 {
 	if(!cvk_settings.contains("addr"))
 		cvk_settings.setValue("addr", "192.168.1.20");

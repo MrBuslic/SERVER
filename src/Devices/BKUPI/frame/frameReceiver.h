@@ -217,6 +217,10 @@ public:
 			toProtocol("Завершен прием кадровой информации.");
 		}
 	}
+	void setMaxReceiveFrames(const int& N)
+	{
+		max_frames_need_receive = (N == 0) ? INFINITE : N;
+	}
 	void setSaveImitInfCBK(bool flag)
 	{
 		imit_inf = flag;
@@ -238,7 +242,7 @@ private:
 	QHostAddress serv_adr;
 	QString default_frames_path;
 	QString frame_name_templ;
-	int need_frame_num;
+	quint32 need_frame_num;
 	bool imit_inf;
 	int psp_size;
 	int psp_bytes_in_str;
@@ -246,11 +250,12 @@ private:
 	bool working;
 	QString cur_mode;//текущий режим
 	int bytes_in_str;
-	int frame_num;
+	quint32 frame_num;
 	QByteArray receive_inf;
 	ProcessFrameInf pfi;
 	QString frames_path;
 	bool need_receive_frames;
+	quint32 max_frames_need_receive;
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
 private:

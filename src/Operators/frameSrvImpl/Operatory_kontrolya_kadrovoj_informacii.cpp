@@ -1688,7 +1688,7 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
 int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
-	if((N <= 0) && (N != -1))
+	if((N < 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
 	STOP_PRIEM_MKPRM_impl();
@@ -1707,7 +1707,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	frame_source = MKI;
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
-	mki_dev->startMKIReceiveFrames(IMYA_PAPKI);
+	mki_dev->startMKIReceiveFrames(N, IMYA_PAPKI);
 
 	return res;
 }
@@ -1889,7 +1889,7 @@ int MApplication::SNYAT_REZH_KADR_MKI_impl()
 int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
-	if((N <= 0) && (N != -1))
+	if((N < 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
 
@@ -1910,7 +1910,7 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 	if(!mkprm_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
 
-	mkprm_dev->startReceiveFrames();
+	mkprm_dev->startReceiveFrames(N);
 
 	return res;
 }

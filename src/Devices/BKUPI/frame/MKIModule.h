@@ -48,7 +48,7 @@ public:
 		return fp.getFrameMKIHat();
 	}
 	void startMKIListen();
-	void startMKIReceiveFrames(const QString& dirName);
+	void startMKIReceiveFrames(const quint32& N, const QString& dirName);
 	void stopMKIreceiveFrames();
 	void getMKIReceiveFrames(QList<FrameInf>& list);
 	void stopMKI();

@@ -440,9 +440,16 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 			{
 				++frame_num;
 				if(frame_num > pfi.getMaxFrames())
-					pfi.setMaxFrames(1);
-				 
+				{
+					frame_num = 1;
+					max_frames_need_receive -= pfi.getMaxFrames();
+				} 
 				res = saveFrame(receive_inf);
+				if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
+				{
+					need_receive_frames = false;
+					emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
+				}
 			}
 			//Формирование квитанции по заголовку
 			int command = numberFromBA<unsigned int>(msg_header, header_MsgTypeC_ind);
@@ -512,7 +519,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	if(need_sync)
 	{
 		if(frame_num == need_next_frame_num)
-			need_frame_num = -1;
+			need_frame_num = 0;
 	}
 	emit frameReceived(fi, need_sync);
 	QFile frame_file2(QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num)));
@@ -739,7 +746,7 @@ void FrameTcpReceiver::kpiSend()
 
 void FrameTcpReceiver::stopSendFrameInf()
 {
-	need_frame_num = -1;
+	need_frame_num = 0;
 }
 
 void FrameTcpReceiver::run()

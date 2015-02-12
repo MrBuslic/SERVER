@@ -65,7 +65,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 int MApplication::REZHIM_PRIEMA_MCA_impl(int REZHIM)
 {
 	cur_mode = static_cast<FRAME_MODS>(REZHIM);//0 - ВТФ
-	sync_frames.setMaxWaitFrameTime((REZHIM == VTF) ? 25000 : 10000);
+	sync_frames.setMaxWaitFrameTime((REZHIM == VTF) ? 50000 : 20000);
 
 	if (isCVK)  return REZHIM_PRIEMA_MCA_impl_CVK(REZHIM);
 	else		return REZHIM_PRIEMA_MCA_PUOP(REZHIM);
@@ -314,7 +314,7 @@ int MApplication::VYDAT_KPI_MCA_impl_CVK(int KANAL, int KD, int VI, int CHSKPI, 
 		res = send_kpi(kpi);
 		Counter counter;
 		counter.start("мс");
-		unsigned int timeout = KPI1.count() * 25000 + 15000;
+		unsigned int timeout = KPI1.count() * 50000 + 15000;
 		toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "before wait KPI");
 		while(MsgWaitForMultipleObjects(1, &sync_frames.EndKpiEvent, FALSE, timeout, QS_ALLEVENTS) != 0)
 		{

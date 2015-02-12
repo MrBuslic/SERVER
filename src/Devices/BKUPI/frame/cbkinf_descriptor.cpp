@@ -739,10 +739,24 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 
 void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 {
+
 	QMutexLocker lock(&mutex);
 	auto itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv](FrameInf fi) {return fi.getBVList().contains(tbv);}
-							);
+							[tbv](const FrameInf& fi) {return fi.getBVList().contains(tbv);}
+	
+					);
+
+	/*if(m_num == M23)
+	{
+		auto itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+			[tbv](const FrameInf& fi) 
+		{
+			fi.
+			return fi.getBVList().contains(tbv);
+		}
+
+		);
+	}*/
 	bool first = true;
 	while(itr != frames_inf.end())
 	{

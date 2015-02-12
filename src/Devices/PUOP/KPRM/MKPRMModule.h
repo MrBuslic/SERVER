@@ -67,6 +67,10 @@ public:
 	{
 		mkprm_dev = dev;
 	}
+	void setMaxReceiveFrames(const int& N)
+	{
+		need_frames = (N == 0) ? INFINITE : N;
+	}
 	void kpiSend();
 	void stopSendFrameInf();
 	//void receiveFrame(QByteArray& ba);
@@ -81,13 +85,14 @@ public:
 protected:
 	void run();
 private:
+	quint32 need_frames;
 	QString default_frames_path;
 	MKPRMModuleDevice* mkprm_dev;
 	QString frame_name_templ;
 	QString frames_path;
 	ProcessFrameInf pfi;
-	int frame_num;
-	int frame_for_sync_num;
+	quint32 frame_num;
+	quint32 frame_for_sync_num;
 	QString cur_mode;
 	bool imit_inf;
 	bool working;
@@ -304,12 +309,12 @@ public:
 	*	\param frameTime - максимальное время ожидания данных кадра при чтении
 	*/	
 	void setFrameWaitTime(int frameTime);
-	void startReceiveFrames();
+	void startReceiveFrames(quint32 N);
 	bool stopReceiveFrames();
 	QVariantList getFrameData();
 	void setCurReceiveType(inf_receive_type type)
 	{
-			cur_type = type;
+		cur_type = type;
 	}
 	void getReceiveFramesByTh(QList<FrameInf>& list);
 	bool readFrameData(QByteArray& data, long& str_read);

@@ -18,5 +18,5 @@ private:
 	int SNYAT_NPK_MOSHH_impl_CVK();
 	int USTANOVIT_NPK_IZOLYACII_impl_CVK(int R, QString PR);
 	int SNYAT_NPK_IZOLYACII_impl_CVK();
-	void createCVKSettings(QString settings_name);
+	void createCVKSettings();
 	void connectFunctions();
