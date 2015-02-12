@@ -464,16 +464,23 @@ void FRAMEModule::set_frame(QString filename)
 	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
 		throw std::exception("Ошибка открытия файла");
 	int tmp_size = frame_file.size();
+	bool with_psp = false;
 	int tmp_string_size = params[1] + params[26];
-	if ( tmp_size != (tmp_string_size*params[0]))
-		throw std::exception("Размер файла не соответствует выбранному режиму");
+	if ( tmp_size == (tmp_string_size*params[0]))
+		with_psp = true;
+	else
+		if (tmp_size == (params[1]*params[0]))
+			tmp_string_size = params[1];
+		else
+			throw std::exception("Размер файла не соответствует выбранному режиму");
 	QByteArray psp_arr;
 	psp_arr.fill(0, params[26]);
 	QByteArray tmp_frame;
 	for (int i = 0; i< params[0]; i++)
 	{
-		tmp_frame.append(psp_arr);
-		tmp_frame.append(frame_file.read(params[1]));
+		if (!with_psp)
+			tmp_frame.append(psp_arr);
+		tmp_frame.append(frame_file.read(tmp_string_size));
 	}
 	frame_file.close();
 	BYTE_ARRAY tmp_frame_byte(reinterpret_cast<BYTE*>(tmp_frame.data()));
