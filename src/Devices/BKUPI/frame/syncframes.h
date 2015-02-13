@@ -33,6 +33,7 @@ public:
 public slots:
 	void receiveNewInf(QVariantList inf);
 private:
+	QMutex mutex;
 	bool receive_frame_inf;
 	DWORD sync_res;
 	int wait_time;

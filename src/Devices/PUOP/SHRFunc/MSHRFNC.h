@@ -21,7 +21,7 @@
 	static DWORD getSCHBK(PMSG_PUOP schbk, void* par);
 	static DWORD getKvitKPI(PMSG_PUOP kpi, void* par);
 	static DWORD sendIbepErrMSg(PMSG_PUOP kpi, void* par);
-	void kpiRes(int res);
+	static void kpiRes(int res);
 
 //==============================================================//
 //			 Объявления функций выдачи через ПУОП				//

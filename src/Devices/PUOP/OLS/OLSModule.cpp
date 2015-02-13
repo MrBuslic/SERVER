@@ -863,15 +863,15 @@ ViStatus OLSModuleDevice::unols_mWrite_dataKF_remastered(ViSession vi, QString f
 		int file_size = 0;
 		while(!frame_file.atEnd())
 		{
-			SSignalClass::Instance().toProtocol("new_part");
+			//SSignalClass::Instance().toProtocol("new_part");
 			int bytes_read = frame_file.read((char*)(data.get()), block_size);
 			file_size += bytes_read;
-			SSignalClass::Instance().toProtocol("file read");
+			//SSignalClass::Instance().toProtocol("file read");
 			stat = viMoveOut32 (vi, VI_A24_SPACE, UNOLS_Rg6KF, bytes_read/4,(ViUInt32*)(data.get()));
 			throw_error(stat);
 		}
 
-		SSignalClass::Instance().toProtocol(QString("file_size %1").arg(file_size));
+		//SSignalClass::Instance().toProtocol(QString("file_size %1").arg(file_size));
 		periodPacks=(file_size*8)/UNOLS_mCHAN_KF;
 		frame_file.close(); 		
 
@@ -898,8 +898,7 @@ void OLSModuleDevice::load_frame(QString _path)
 	int stat = unols_mWrite_dataKF(handler, static_cast<ViChar*>(const_cast<char*>(path.c_str())), &tmp_adr);
 	throw_error(stat);
 */
-	int stat = unols_mWrite_dataKF_remastered(handler, _path);
-	throw_error(stat);
+	unols_mWrite_dataKF_remastered(handler, _path);
 }
 
 void OLSModuleDevice::start_frames()

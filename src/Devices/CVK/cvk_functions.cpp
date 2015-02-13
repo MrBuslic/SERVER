@@ -29,10 +29,9 @@ DWORD MApplication::SendKPI(PMSG_PUOP kpi, void* par)
 		QVariantList()	<< "ДА_КПИ"), Q_ARG(int&, flag));
 	}
 	*/
-	m_app->VYDAT_KPI(swapInt(int(kp[0])), swapInt(int(kp[1])), swapInt(int(kp[2])), swapInt(int(kp[3])));
+	kpiRes(m_app->VYDAT_KPI(swapInt(int(kp[0])), swapInt(int(kp[1])), swapInt(int(kp[2])), swapInt(int(kp[3]))));
 
 	QMetaObject::invokeMethod(static_cast<QObject*>(par), "toProtocols", Q_ARG(QString,	QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " запрос КПИ")); 
-
 	return 0;
 }
 void MApplication::kpiRes(int res)
