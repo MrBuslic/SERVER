@@ -280,7 +280,7 @@ int MApplication::checkFreqArg(int nomer_imss, int nomer_lin)
 QMap<QString, QVariant> MApplication::makeSettingsList()
 {
 	QMap<QString, QVariant> map;
-	map["monitor/ip"] = "192.168.1.13";
+	map["monitor/ip"] = "192.168.1.11";
 	map["pk-mt/ip"] = "192.168.0.200";
 	map["pk-mt/port"] = 7300;
 	map["ikns/ip"] = "192.168.0.40";
