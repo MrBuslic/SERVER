@@ -221,7 +221,7 @@ public:
 	*	\brief Инициализация ОЛС для устройств 14H736/14H737
 	*/
 	void mpshr_init();
-
+	void bkoi_init(int rezh);
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
@@ -268,7 +268,7 @@ public:
 	static QMutex string_end_mutex;
 
 	void set_frame_mode(QString _mode);
-	void load_frame(QString _path);
+	void load_frame(QString _path, bool remastered = true);
 	void start_frames();
 private:
 	QString frame_type;

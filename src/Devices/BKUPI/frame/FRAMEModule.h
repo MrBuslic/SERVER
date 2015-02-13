@@ -155,6 +155,33 @@ private:
 	static const int max_buf_size = 256;
 };
 
+enum BKOI_FRAME_IMIT_REZH
+{
+	SHPK_REZH = 0,
+	UPK_REZH = 1,
+	FKPCH_REZH = 2
+};
+
+class BKOI_FrameModule
+{
+protected:
+	BKOI_FrameModule() {}
+private:
+	///Список зависимых устройств
+	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
+	DEV_MAP dev_map_shpk;
+	DEV_MAP dev_map_upk;
+	friend struct Loki::CreateUsingNew<BKOI_FrameModule>;
+public:
+	///Установка связи между именем устройства и его номером
+	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
+	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
+	void load_frame_shpk(QString filename);
+	void load_frame_upk(QString filename);
+	void start_imit();
+};
+
+SINGLETON_DEF(BKOI_FrameModule);
 /**
 *	\class FRAMEModule
 *	\brief Класс модуля кадра

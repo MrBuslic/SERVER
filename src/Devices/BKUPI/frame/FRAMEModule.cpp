@@ -486,3 +486,31 @@ void FRAMEModule::set_frame(QString filename)
 	BYTE_ARRAY tmp_frame_byte(reinterpret_cast<BYTE*>(tmp_frame.data()));
 	init_frame(tmp_frame_byte);
 }
+
+void BKOI_FrameModule::set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev)
+{
+	dev_map_shpk[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	dev_map_shpk[i]->bkoi_init(SHPK_REZH);
+}
+
+void BKOI_FrameModule::set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev)
+{
+	dev_map_upk[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	dev_map_upk[i]->bkoi_init(UPK_REZH);
+}
+
+void BKOI_FrameModule::load_frame_shpk(QString filename)
+{
+	dev_map_shpk[0]->load_frame(filename, true);
+}
+
+void BKOI_FrameModule::load_frame_upk(QString filename)
+{
+	dev_map_upk[0]->load_frame(filename, false);
+}
+
+void BKOI_FrameModule::start_imit()
+{
+	dev_map_shpk[0]->start_frames();
+	dev_map_upk[0]->start_frames();
+}

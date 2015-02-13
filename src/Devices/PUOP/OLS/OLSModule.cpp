@@ -582,6 +582,26 @@ void OLSModuleDevice::oscilator_init(float _freq)
 	throw_error(stat);
 }
 
+void OLSModuleDevice::bkoi_init(int rezh)
+{
+	int stat;
+
+	ViUInt32 tmp_buf;
+	stat = unols_mModuleType_Q(handler, &tmp_buf);
+	throw_error(stat);
+	if (tmp_buf==0)
+	{
+		stat = unols_mPrgPLD(handler,1);
+		throw_error(stat);
+	}
+
+	stat = unols_mSet_modeKF(handler, rezh);
+	throw_error(stat);
+
+	stat = unols_mConfig_handlerKF(handler, &myOLSCallback_m, 0xF);
+	throw_error(stat);
+}
+
 void OLSModuleDevice::frame_init()
 {
 	int stat;
@@ -810,6 +830,15 @@ OLSModule::OLSModule()
 	add_dep("МПШ МПР");
 	add_dep("кадр1");
 	add_dep("кадр2");
+	add_dep("ШПК1");
+	add_dep("ШПК2");
+	add_dep("ШПК3");
+	add_dep("ШПК4");
+	add_dep("УПК1");
+	add_dep("УПК2");
+	add_dep("УПК3");
+	add_dep("УПК4");
+
 }
 
 
@@ -890,15 +919,17 @@ ViStatus OLSModuleDevice::unols_mWrite_dataKF_remastered(ViSession vi, QString f
 
 }
 
-void OLSModuleDevice::load_frame(QString _path)
+void OLSModuleDevice::load_frame(QString _path, bool remastered)
 {
-	/*
-	std::string path = _path.toStdString();
-	ViUInt32 tmp_adr = 0;
-	int stat = unols_mWrite_dataKF(handler, static_cast<ViChar*>(const_cast<char*>(path.c_str())), &tmp_adr);
-	throw_error(stat);
-*/
-	unols_mWrite_dataKF_remastered(handler, _path);
+	if (remastered)
+		unols_mWrite_dataKF_remastered(handler, _path);
+	else
+	{
+		std::string path = _path.toStdString();
+		ViUInt32 tmp_adr = 0;
+		int stat = unols_mWrite_dataKF(handler, static_cast<ViChar*>(const_cast<char*>(path.c_str())), &tmp_adr);
+		throw_error(stat);
+	}
 }
 
 void OLSModuleDevice::start_frames()

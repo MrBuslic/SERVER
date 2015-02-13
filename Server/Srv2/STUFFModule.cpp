@@ -12,6 +12,15 @@ STUFFModule::STUFFModule()
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №2", "1");
 	AddDevice<OLSSTUFFModuleDevice>("кадр1", "1");
 	AddDevice<OLSSTUFFModuleDevice>("кадр2", "1");
+	AddDevice<OLSSTUFFModuleDevice>("ШПК1", "1");
+	AddDevice<OLSSTUFFModuleDevice>("ШПК2", "1");
+	AddDevice<OLSSTUFFModuleDevice>("ШПК3", "1");
+	AddDevice<OLSSTUFFModuleDevice>("ШПК4", "1");
+	AddDevice<OLSSTUFFModuleDevice>("УПК1", "1");
+	AddDevice<OLSSTUFFModuleDevice>("УПК2", "1");
+	AddDevice<OLSSTUFFModuleDevice>("УПК3", "1");
+	AddDevice<OLSSTUFFModuleDevice>("УПК4", "1");
+
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
@@ -29,6 +38,18 @@ HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 		{
 			SFRAMEModule::Instance().set_dev_num(dep_name.right(1).toInt()-1, _dev);
 		SSignalClass::Instance().toLog(QString("Установлена зависимость для кадра %1 %2").arg(dep_name).arg(dev_name));
+		}
+		else
+		if (dep_name.contains("ШПК"))
+		{
+			SBKOI_FrameModule::Instance().set_dev_num_shpk(dep_name.right(1).toInt()-1, _dev);
+			SSignalClass::Instance().toLog(QString("Установлена зависимость для имитации ШПК %1 %2").arg(dep_name).arg(dev_name));
+		}
+		else
+		if (dep_name.contains("УПК"))
+		{
+			SBKOI_FrameModule::Instance().set_dev_num_upk(dep_name.right(1).toInt()-1, _dev);
+			SSignalClass::Instance().toLog(QString("Установлена зависимость для имитации УПК %1 %2").arg(dep_name).arg(dev_name));
 		}
 		else
 		{
