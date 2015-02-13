@@ -1,4 +1,4 @@
-﻿#include "application.h"
+#include "application.h"
 #include <qfile.h>
 #include <qtextstream.h>
 #include <boost\shared_array.hpp>
