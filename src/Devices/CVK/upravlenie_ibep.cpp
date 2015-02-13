@@ -315,11 +315,12 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl_CVK()
 
 int MApplication::PODKL_K_CVK_impl_CVK()
 {
-	if(MCA_LIB)
-		FreeLibrary(MCA_LIB);
+	if(!MCA_LIB)
+	{
+		//FreeLibrary(MCA_LIB);
 
-	MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
-	
+		MCA_LIB = LoadLibrary((wchar_t*)mca_dll_path.utf16());
+	}
 	connectFunctions();
 
 	QString addr = cvk_settings.value("addr").toString();

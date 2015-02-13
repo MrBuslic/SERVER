@@ -44,6 +44,7 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 
 	ret_str += tmp_str;
 
+	tmp_str.clear();
 	firstStr.resize(bytes_in_str);
 	std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, firstStr.begin());
 		
@@ -58,11 +59,6 @@ QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>&
 
 	ret_str += tmp_str;
 
-	if(!tmp_str.isEmpty())
-	{
-		ret_str += tmp_str;
-		err_str += tmp_str;
-	}
 	/*for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
 		for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
 			sp.push_back(receive_inf[bytes_in_str * j + k]);*/

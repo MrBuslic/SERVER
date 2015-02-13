@@ -480,13 +480,15 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 						);
 	checkHatAndRemove(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
-	QFile frame_file3(QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
-											.arg(pspFramesCommonName())
-											.arg(frame_num)
-					 );
+	QString f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
+		.arg(pspFramesCommonName())
+		.arg(frame_num);
+	QFile frame_file3(f_name);
 	if(!frame_file3.open(QIODevice::WriteOnly))
+	{
+		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(f_name));
 		return false;
-
+	}
 	frame_file3.write(receive_inf, receive_inf.count());
 	frame_file3.close();
 
@@ -522,10 +524,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 			need_frame_num = 0;
 	}
 	emit frameReceived(fi, need_sync);
-	QFile frame_file2(QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num)));
+	
+	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num));
+	QFile frame_file2(f_name);
 	if(!frame_file2.open(QIODevice::WriteOnly))
+	{
+		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(f_name));
 		return false;
-
+	}
 	frame_file2.write(receive_inf, receive_inf.count());
 	frame_file2.close();
 	toProtocol(QString("Обработан кадр №%1").arg(frame_num));
@@ -814,7 +820,7 @@ bool FrameTcpReceiver::setFramesPath(const QString& new_path)
 {
 	frames_path = new_path;
 
-	frames_path.trimmed();
+	frames_path = frames_path.trimmed();
 	if(frames_path.isEmpty())
 		frames_path = default_frames_path;
 	else
@@ -822,16 +828,17 @@ bool FrameTcpReceiver::setFramesPath(const QString& new_path)
 		if(!frames_path.contains(QRegExp("^\\w\\:.*")))
 			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/"  : "") + frames_path;
 	}
-	if(!checkPath(frames_path) || !checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path)))
+	if(!checkPath(getFramesPathWithPSP()) || !checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path)))
 		return false;
-
 	
 	return true;
 }
 
 QString FrameTcpReceiver::getFramesPathWithPSP() const 
 {
-	return QString("%1/PSP").arg(frames_path);
+	QString tmp_path = QString("%1/PSP").arg(frames_path);
+	tmp_path = tmp_path.replace("//", "/");
+	return tmp_path;
 }
 
 QString FrameTcpReceiver::pspFramesCommonName() const

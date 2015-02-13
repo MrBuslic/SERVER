@@ -1080,6 +1080,7 @@ public slots:
 	bool connect_to_monitor();
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
+	void dataFromFrame(QVariantList frame_data);
 signals:
 	void stopSendFrameInf();
 	/**
@@ -1088,7 +1089,6 @@ signals:
 	 */
 	void changeIbepStatus(QString state_str);
 	void kpiSend();
-	void dataFromFrame(QVariantList frame_data);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */

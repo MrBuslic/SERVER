@@ -120,11 +120,11 @@ public:
 	}
 	enum M_Arrays {	M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, \
 					M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M_FINISH};
-	void setMaxFrames(int max)
+	void setMaxFrames(quint32 max)
 	{
 		frames_max = max;
 	}
-	int getMaxFrames() const
+	quint32 getMaxFrames() const
 	{
 		return frames_max;
 	}
@@ -160,7 +160,7 @@ public:
 	BKOIInfDescriptor& getBKOIDesc();
 private:
 	BKOIInfDescriptor bkoi_desc;
-	int frames_max;
+	quint32 frames_max;
 	QMutex mutex;
 	QString fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi);
 	bool not_full;

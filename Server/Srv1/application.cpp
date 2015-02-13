@@ -178,7 +178,6 @@ MApplication::MApplication(QObject *parent)
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
 		
-		connect(this, SIGNAL(dataFromFrame(QVariantList)), &sync_frames, SLOT(receiveNewInf(QVariantList)));
 		connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
 
 		connectToIbep();
@@ -718,4 +717,9 @@ void MApplication::sendIbepData()
 	ibep_cl.checkLimits();
 
 	emit changeIbepStatus(strByParams(U, I, P, 0, 0));
+}
+
+void MApplication::dataFromFrame(QVariantList frame_data)
+{
+	sync_frames.receiveNewInf(frame_data);
 }
