@@ -291,3 +291,23 @@ int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 	frame_handler.set_frame(IMYA);
 	return SUCCESS;
 }
+
+int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
+{
+	if (REZHIM == "ШПК")
+	{
+		toProtocol("Запись кадра ШПК");
+		SBKOI_FrameModule::Instance().load_frame_shpk(IMYA);
+	}
+	if (REZHIM == "УПК")
+	{
+		toProtocol("Запись кадра УПК");
+		SBKOI_FrameModule::Instance().load_frame_upk(IMYA);
+	}
+	return SUCCESS;
+}
+int MApplication::ZAPUSK_IMIT_BKOI_impl()
+{
+	SBKOI_FrameModule::Instance().start_imit();
+	return SUCCESS;
+}
