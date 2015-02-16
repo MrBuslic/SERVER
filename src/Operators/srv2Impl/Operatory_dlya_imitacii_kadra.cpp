@@ -1,5 +1,6 @@
 #include "application.h"
 #include "frameSettings.hpp"
+#include <QDir>
 
 class DataGenerator
 {
@@ -296,14 +297,39 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 {
 	if (REZHIM == "ШПК")
 	{
-		toProtocol("Запись кадра ШПК");
-		SBKOI_FrameModule::Instance().load_frame_shpk(IMYA);
+		if (IMYA.contains(".q10"))
+		{
+			toProtocol("Запись кадра ШПК");
+			SBKOI_FrameModule::Instance().load_frame_shpk(IMYA);
+		}
+		else
+		{
+			QDir tmp_dir(IMYA);
+			QStringList tmp_list = tmp_dir.entryList(QStringList()<<".q10");
+			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+			{
+				toProtocol("Запись кадра ШПК "+*itr);
+				SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"/"+*itr);
+			}
+		}
 	}
 	if (REZHIM == "УПК")
 	{
-		toProtocol("Запись кадра УПК");
-		SBKOI_FrameModule::Instance().load_frame_upk(IMYA);
-	}
+		if (IMYA.contains(".q10"))
+		{
+			toProtocol("Запись кадра УПК");
+			SBKOI_FrameModule::Instance().load_frame_upk(IMYA);
+		}
+		else
+		{
+			QDir tmp_dir(IMYA);
+			QStringList tmp_list = tmp_dir.entryList(QStringList()<<".q10");
+			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
+			{
+				toProtocol("Запись кадра УПК "+*itr);
+				SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"/"+*itr);
+			}
+		}	}
 	return SUCCESS;
 }
 int MApplication::ZAPUSK_IMIT_BKOI_impl()

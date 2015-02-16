@@ -343,7 +343,6 @@ void FrameThread::run()
 	try
 	{
 	
-		SSignalClass::Instance().toLog("FrameThread started");
 		while(on)
 		{
 			for (int i = 0; i < params[0]; i++)
@@ -358,7 +357,6 @@ void FrameThread::run()
 						return;
 					if (tmp_bool)
 					{
-						SSignalClass::Instance().toLog("String end detected");
 						break;
 					}
 
@@ -368,14 +366,11 @@ void FrameThread::run()
 				{
 					modify_string(i, *frame_group0);
 					set_channels(0, *frame_group0); 
-					SSignalClass::Instance().toLog("OLS 1 ready");
-					SSignalClass::Instance().toLog("OLS 1 ready");
 				}
 				else
 				{
 					modify_string(i, *frame_group1);
 					set_channels(1, *frame_group1); 
-					SSignalClass::Instance().toLog("OLS 2 ready");
 				}
 				// TODO: QMutexLocker
 				OLSModuleDevice::string_end_mutex.lock();
@@ -461,7 +456,7 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 void FRAMEModule::set_frame(QString filename)
 {
 	QFile frame_file(filename);
-	if (!frame_file.open(QIODevice::ReadOnly | QIODevice::Text))
+	if (!frame_file.open(QIODevice::ReadOnly))
 		throw std::exception("Ошибка открытия файла");
 	int tmp_size = frame_file.size();
 	bool with_psp = false;
@@ -501,16 +496,71 @@ void BKOI_FrameModule::set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev)
 
 void BKOI_FrameModule::load_frame_shpk(QString filename)
 {
-	dev_map_shpk[0]->load_frame(filename, true);
+	dev_map_shpk[shpk_frames_count/FRAMES_BY_OLS]->load_frame(filename, false);
+	shpk_frames_count++;
 }
 
 void BKOI_FrameModule::load_frame_upk(QString filename)
 {
-	dev_map_upk[0]->load_frame(filename, false);
+	dev_map_upk[upk_frames_count/FRAMES_BY_OLS]->load_frame(filename, false);
+	upk_frames_count++;
 }
 
 void BKOI_FrameModule::start_imit()
 {
-	dev_map_shpk[0]->start_frames();
-	dev_map_upk[0]->start_frames();
+	if ( (shpk_frames_count>0) && (upk_frames_count>0) && (shpk_frames_count!=upk_frames_count) )
+		throw std::exception("Число кадров в режимах ШПК и УПК не совпадает");
+	bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread());
+	bkoi_thr->dev_map_shpk = dev_map_shpk;
+	bkoi_thr->dev_map_upk = dev_map_upk;
+	bkoi_thr->shpk_frames_count = shpk_frames_count;
+	bkoi_thr->upk_frames_count = upk_frames_count;
+	bkoi_thr->start();
+}
+
+void BKOI_FrameModule::reset_imitator()
+{
+	for (int i = 0; i<(shpk_frames_count/FRAMES_BY_OLS+1*(shpk_frames_count%FRAMES_BY_OLS)); i++)
+		dev_map_shpk[i]->reset_frames();
+	for (int i = 0; i<(upk_frames_count/FRAMES_BY_OLS+1*(upk_frames_count%FRAMES_BY_OLS)); i++)
+		dev_map_upk[i]->reset_frames();
+	shpk_frames_count = 0;
+	upk_frames_count = 0;
+}
+
+void BKOI_FrameModule::BKOI_Frame_Thread::run()
+{
+	try
+	{
+
+		for (int i = 0; i<(shpk_frames_count/FRAMES_BY_OLS+1*(shpk_frames_count%FRAMES_BY_OLS)); i++)
+		{
+			if (shpk_frames_count)
+				dev_map_shpk[i]->start_frames();
+			if (upk_frames_count)
+				dev_map_upk[i]->start_frames();
+			OLSModuleDevice::m_sent = false;
+			int j = 0;
+			for (; j<=(FRAMES_BY_OLS*4*11); j++ )
+			{
+				Sleep(100);
+				QCoreApplication::processEvents();
+				if (OLSModuleDevice::m_sent)
+				break;
+			}
+			if (shpk_frames_count)
+				dev_map_shpk[i]->stop_frames();
+			if (upk_frames_count)
+				dev_map_upk[i]->stop_frames();
+			if (j==(FRAMES_BY_OLS*4*11))
+			{
+				SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
+				return;
+			}
+		}
+	}
+	catch (std::exception &err)
+	{
+		SSignalClass::Instance().toProtocol(QString("Ошибка в имитаторе кадров для БКОИ %1").arg(err.what()));
+	}
 }
