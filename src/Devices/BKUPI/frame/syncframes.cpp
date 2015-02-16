@@ -3,10 +3,12 @@
 
 bool SyncFramesClass::checkData(DATA_TYPE type)
 {
-	if(!frames_inf.isEmpty()) 
-		return false;
+	QMutexLocker locker(&mutex);
+
 	bool res = false;
-	mutex.lock();
+	if(frames_inf.count() <= type)
+		return false;
+
 	switch(type)
 	{
 		case KVIT_KPI : res = (frames_inf.at(KVIT_KPI).toUInt() > 0); break;
@@ -15,7 +17,7 @@ bool SyncFramesClass::checkData(DATA_TYPE type)
 		default:
 			res = false;
 	};
-	mutex.unlock();
+
 	return res;
 }
 
@@ -24,15 +26,16 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 	if(!receive_frame_inf)
 		return;
 
-	while(inf.count() != MAX_IND)
+	while(inf.count() <= MAX_IND)
 		inf << QVariant();
 
-	mutex.lock();
+	QMutexLocker locker(&mutex);
+
 	if(frames_inf.isEmpty())
 		frames_inf = inf;
 	else
 	{
-		while(frames_inf.count() != MAX_IND)
+		while(frames_inf.count() <= MAX_IND)
 			frames_inf << QVariant();
 
 		frames_inf[KVIT_KPI] = frames_inf[KVIT_KPI].toUInt() + inf[KVIT_KPI].toUInt();
@@ -40,7 +43,7 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 		frames_inf[SCHBK] = (frames_inf[SCHBK].toULongLong()  << inf[SCHBK_LEN].toUInt()) | inf[SCHBK].toULongLong();
 		frames_inf[SCHBK_LEN] = frames_inf[SCHBK_LEN].toUInt() + inf[SCHBK_LEN].toUInt();
 	}
-	mutex.unlock();
+
 	SetEvent(ReceiveFrameDataEvent);
 }
 
@@ -49,10 +52,9 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 	receive_frame_inf = true;
 	waitNewFrame(type);
 	
-	mutex.lock();
+	QMutexLocker locker(&mutex);
+
 	QVariant ret_val;
-	if(!frames_inf.isEmpty())
-		return ret_val;
 
 	if(frames_inf.count() > type)
 	{
@@ -70,7 +72,7 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 				ret_val = false;
 		}
 	}
-	mutex.unlock();
+
 	return ret_val;
 }
 
@@ -106,4 +108,5 @@ void SyncFramesClass::waitNewFrame(DATA_TYPE type)
 		}
 		ResetEvent(ReceiveFrameDataEvent);
 	}
+
 }

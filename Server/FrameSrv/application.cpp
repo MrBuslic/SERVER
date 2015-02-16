@@ -419,8 +419,8 @@ void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
 {
 	if(sync_frame)
 		frameDataForSync(fi);
-
-	const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
+	///временно отключил
+	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
@@ -441,10 +441,10 @@ void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
 			mon->getMArray_MKO(mkoData, arrID, rawSeconds);
 
 			bool retFlag = true;
-			/*QVariantList et_list;
-			retFlag &= KONTROL_MASSIVA(et_list, mkoData, "МКО");
-			retFlag &= KONTROL_MASSIVA(et_list, ufkData, "УФК");*/
-	
+			//QVariantList et_list;
+			//retFlag &= KONTROL_MASSIVA(et_list, mkoData, "МКО");
+			//retFlag &= KONTROL_MASSIVA(et_list, ufkData, "УФК");
+
 			toProtocol("Сравнение массива МКО c массивом УФК");
 			retFlag &= compare_MKO_UFK(mkoData, ufkData);
 
@@ -454,7 +454,7 @@ void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
 			toProtocol(QString("Результат контроля информации массивов ЦБК %1НОРМА")
 						.arg(retFlag ? "" : "НЕ "));
 		}
-	}
+	}*/
 }
 
 void MApplication::kpiSended()
