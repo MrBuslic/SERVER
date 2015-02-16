@@ -936,4 +936,20 @@ void OLSModuleDevice::start_frames()
 {
 	int stat = unols_mStart(handler, 2);
 	throw_error(stat);
+	//////////////////////DEBUG/////////////////////////////
+	stat = unols_trigger_ext(handler);
+	throw_error(stat);
+	//////////////////////DEBUG/////////////////////////////
+}
+
+void OLSModuleDevice::stop_frames()
+{
+	int stat = unols_mStop(handler, 2);
+	throw_error(stat);
+}
+
+void OLSModuleDevice::reset_frames()
+{
+	int stat = unols_mReset_DDR(handler, 2);
+	throw_error(stat);
 }

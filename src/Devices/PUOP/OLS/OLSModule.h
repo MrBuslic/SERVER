@@ -270,6 +270,8 @@ public:
 	void set_frame_mode(QString _mode);
 	void load_frame(QString _path, bool remastered = true);
 	void start_frames();
+	void reset_frames();
+	void stop_frames();
 private:
 	QString frame_type;
 	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);

@@ -162,16 +162,32 @@ enum BKOI_FRAME_IMIT_REZH
 	FKPCH_REZH = 2
 };
 
+
 class BKOI_FrameModule
 {
 protected:
-	BKOI_FrameModule() {}
+	BKOI_FrameModule(): shpk_frames_count(0), upk_frames_count(0) {}
 private:
 	///Список зависимых устройств
 	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
 	DEV_MAP dev_map_shpk;
 	DEV_MAP dev_map_upk;
 	friend struct Loki::CreateUsingNew<BKOI_FrameModule>;
+	int shpk_frames_count;
+	int upk_frames_count;
+	static const int FRAMES_BY_OLS = 1;
+	class BKOI_Frame_Thread : public QThread
+	{
+	public:
+		BKOI_Frame_Thread() : QThread() {}
+		DEV_MAP dev_map_shpk;
+		DEV_MAP dev_map_upk;
+		int shpk_frames_count;
+		int upk_frames_count;
+	protected:
+		void run();
+	};
+	boost::shared_ptr<BKOI_Frame_Thread> bkoi_thr;
 public:
 	///Установка связи между именем устройства и его номером
 	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
@@ -179,6 +195,7 @@ public:
 	void load_frame_shpk(QString filename);
 	void load_frame_upk(QString filename);
 	void start_imit();
+	void reset_imitator();
 };
 
 SINGLETON_DEF(BKOI_FrameModule);
