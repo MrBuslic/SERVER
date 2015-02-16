@@ -12,6 +12,38 @@ int MApplication::KONTROL_CBK_impl()
 	return SUCCESS;
 }
 
+int MApplication::CHT_CBK_impl(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE)
+{
+	if (!VM.startsWith("ВМ"))
+		LOG_AND_RETURN("Недопустимое имя ВМ!", ARGUMENT_ERROR);
+
+	int vmIdx = VM.right(1).toInt() - 1;
+	if ((vmIdx < 0) || (vmIdx > 3))
+		LOG_AND_RETURN("Недопустимый номер ВМ!", ARGUMENT_ERROR);
+
+	auto& dev = getModuleReference<CBKModule>();
+	auto intf = (*dev)->GetPkoRomInterface(vmIdx, false);
+
+	int bufLen = (DLINA / 4) * 4;
+	std::vector<ULONG> buf(bufLen);
+	
+	ULONG addr = (PROGR != 0) ? intf->PtoF(ADRES) : ADRES;
+
+	if (!intf->BlockRead(&buf[0], addr, bufLen))
+		throw std::logic_error("Ошибка чтения!");
+
+	DANNYE.clear();
+	foreach(ULONG val, buf)
+	{
+		DANNYE << static_cast<unsigned char>(val & 0xFF) \
+			<< static_cast<unsigned char>((val & 0xFF00) >> 8) \
+			<< static_cast<unsigned char>((val & 0xFF0000) >> 16) \
+			<< static_cast<unsigned char>((val & 0xFF000000) >> 24);
+	};
+
+	return SUCCESS;
+}
+
 int MApplication::VVOD_CBK_MKO_VM_impl(QString IMYA, QVariantList VM1)
 {
 	(*getModuleReference<CBKModule>())->ValidateImateTypeWithString(GetAbsPath(IMYA), "СПО");
