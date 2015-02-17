@@ -517,7 +517,9 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	int need_next_frame_num = (need_frame_num +1 > pfi.getMaxFrames()) 
 								? 1 : need_frame_num +1;
-	bool need_sync = (frame_num == need_frame_num) || (frame_num == need_next_frame_num);
+
+	bool need_sync = (need_frame_num != 0) && ((frame_num == need_frame_num) 
+																							|| (frame_num == need_next_frame_num));
 	if(need_sync)
 	{
 		if(frame_num == need_next_frame_num)

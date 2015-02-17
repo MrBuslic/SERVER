@@ -75,21 +75,22 @@ int MApplication::PODKL_K_IBEP_impl()
 
 int MApplication::OTKL_IBEP_impl()
 {
+	int res = SUCCESS;
 	if(isCVK)
-		return OTKL_IBEP_impl_CVK();
+		res = OTKL_IBEP_impl_CVK();
 	else 
 	{
-		int res = LOGIC_ERROR;
 		if(ibep_cl.disconnectFromIbep())
 		{
 			ibep_timer.stop();
 			ibep_thread.stopSend();
 			ibep_thread.wait(3000);
-			res = SUCCESS;
-			emit changeIbepStatus("<font color=\"red\">Нет Соединения</font>");
 		}
-		return res;
+		else
+			res = LOGIC_ERROR;
 	}
+	emit changeIbepStatus("<font color=\"red\">Нет соединения c ИБЭП</font>");
+	return res;
 }
 
 int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)

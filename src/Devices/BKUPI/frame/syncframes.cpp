@@ -47,7 +47,6 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 
 QVariant SyncFramesClass::getData(DATA_TYPE type)
 {
-	receive_frame_inf = true;
 	waitNewFrame(type);
 	
 	QMutexLocker locker(&mutex);
@@ -70,7 +69,7 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 				ret_val = false;
 		}
 	}
-
+	clearData();
 	return ret_val;
 }
 

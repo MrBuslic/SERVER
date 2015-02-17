@@ -28,6 +28,10 @@ public:
 	{
 		return sync_res;
 	}
+	void startReceiveFrame()
+	{
+			receive_frame_inf = true;
+	}
 public slots:
 	void receiveNewInf(QVariantList inf);
 private:
