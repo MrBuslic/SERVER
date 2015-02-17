@@ -9,12 +9,10 @@ class SyncFramesClass : public QObject
 public:
 	SyncFramesClass(QObject* parent = 0) 
 		: QObject(parent),
-		ReceiveFrameDataEvent(CreateEventA(0, false, false, "")),
 		EndSyncEvent(CreateEventA(0, false, false, "")), 
 		EndKpiEvent(CreateEventA(0, false, false, "")),
 		receive_frame_inf(false)
 	{}
-	HANDLE ReceiveFrameDataEvent;
 	HANDLE EndSyncEvent;
 	HANDLE EndKpiEvent;
 	enum DATA_TYPE{KVIT_KPI = 0, KVIT_SCHZK = 1, SCHBK = 2, SCHBK_LEN = 3, MAX_IND = 4};

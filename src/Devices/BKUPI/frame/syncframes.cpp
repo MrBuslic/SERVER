@@ -43,8 +43,6 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 		frames_inf[SCHBK] = (frames_inf[SCHBK].toULongLong()  << inf[SCHBK_LEN].toUInt()) | inf[SCHBK].toULongLong();
 		frames_inf[SCHBK_LEN] = frames_inf[SCHBK_LEN].toUInt() + inf[SCHBK_LEN].toUInt();
 	}
-
-	SetEvent(ReceiveFrameDataEvent);
 }
 
 QVariant SyncFramesClass::getData(DATA_TYPE type)
@@ -90,23 +88,12 @@ void SyncFramesClass::setMaxWaitFrameTime(int max_wait)
 
 void SyncFramesClass::waitNewFrame(DATA_TYPE type)
 {
-	for(int i = 0; i < 2; ++i)
+	QTime time;
+	time.start();
+	int tmp_time = wait_time  * 2.5;
+	while(!checkData(type) && (time.elapsed() <= tmp_time))
 	{
-		if(checkData(type))
-			break;
-
-		QTime time;
-		time.start();
-		while(MsgWaitForMultipleObjects(1, &ReceiveFrameDataEvent, FALSE, wait_time, QS_ALLEVENTS) != 0)
-		{
-			QCoreApplication::processEvents();
-			if(time.elapsed() >= wait_time)
-			{
-				toProtocol("Ошибка получения данных: превышен заданный временной интервал исполнения");
-				break;
-			}
-		}
-		ResetEvent(ReceiveFrameDataEvent);
+		Sleep(500);
+		QCoreApplication::processEvents();
 	}
-
 }

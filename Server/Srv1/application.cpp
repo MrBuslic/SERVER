@@ -719,7 +719,7 @@ void MApplication::sendIbepData()
 	emit changeIbepStatus(strByParams(U, I, P, 0, 0));
 }
 
-void MApplication::dataFromFrame(QVariantList frame_data)
+void MApplication::dataFromFrameSlot(QVariantList frame_data)
 {
 	sync_frames.receiveNewInf(frame_data);
 }
