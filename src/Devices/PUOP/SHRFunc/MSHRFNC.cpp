@@ -1,6 +1,7 @@
 #include "application.h"
 
-#define NOKPRD
+#define NoWorkMPR
+
 //---------------------------------------------------------------------------------------
 // ЧЛЕН-ФУНКЦИИ КЛАССА MApplication работы с МПШ/МПР
 //---------------------------------------------------------------------------------------
@@ -12,8 +13,7 @@ int MApplication::Init14H736(int KR, int MKO)
 	bool IsRezerve = false;
 	OMNI_Controller *cntr = shri.cntr;
 	//==================
-//	toProtocol("Инициализация МПШ");
-	if (MKO) IsRezerve =  true;
+		if (MKO) IsRezerve =  true;
 
 	// зануление старой информации
 	memset(&shri, 0, sizeof(STRMPSHR));
@@ -22,8 +22,6 @@ int MApplication::Init14H736(int KR, int MKO)
 	// сохранение адреса подключенного шкафа
 	if (KR)  shri.adr = Adr14H736_KR2;
 	else     shri.adr = Adr14H736_KR1;
-
-//	 SendRV(&shri.SP[1]);
 
 	// запись в линии включения 14H736 и проверка подтверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true);
@@ -38,7 +36,7 @@ int MApplication::Init14H736(int KR, int MKO)
 			shri.cntr->set_timeout(500);
 		}
 
-		shri.NumKR	   = KR;
+		shri.NumKR	    = KR;
 		shri.PrMPSHin   = 1;
 		return 0;
 	}	
@@ -50,13 +48,30 @@ int MApplication::Init14H736(int KR, int MKO)
 //
 int MApplication::Init14H737(int KR, int MKO, int FK)
 {
+	#ifndef NoMWorkPR
+	bool IsRezerve = false;
+	//==================
+	if (MKO) IsRezerve =  true;
+	#endif
+
 	if (KR)	shri.adr_r = Adr14H737_KR2;
-	else		shri.adr_r = Adr14H737_KR1;
+	else	shri.adr_r = Adr14H737_KR1;
 
 	// запись в линии включения 14H737 и проверка подтверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(false, KR, true);						// запись в линии 
+	(*getModuleReference<SHRModule>())->InOutDevice(false, KR, true);			// запись в линии 
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, KR, true))  // чтение состояния линий
 		{
+		#ifndef NoMWorkPR
+		// подготовка контроллера МКО к работе (на случай задания параметров МПР до подключения МПШ)
+		if (!shri.cntr)
+		{
+			shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
+			shri.cntr    = shri.card->addController(CHANNEL_1, true);
+			shri.cntr->set_bus(IsRezerve);
+			shri.cntr->set_timeout(500);
+		}
+		#endif
+
 		shri.NumKR_R   = KR;
 		shri.PrMPRin   = 1;
 		return 0;
@@ -75,14 +90,21 @@ int MApplication::DeInit14H736()
 	// завершение сеанса связи
 	EndSeanSv_PUOP(); 
 
+	#ifndef NoWorkMKO
+	if (!shri.PrMPRin)
+	{
+    #endif
 	// освобождение объекта контроллера
 	if (shri.card)
-	{
+		{
 		if (shri.cntr) shri.card->removeController(CHANNEL_1, true);
 		delete shri.card;
 		shri.cntr = NULL;
 		shri.card = NULL;
+		}
+	#ifndef NoWorkMKO
 	}
+    #endif
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false);						// запись в линии 
@@ -108,6 +130,22 @@ int MApplication::DeInit14H737()
 	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false);						// запись в линии 
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false))   // чтение состояния линий
 	{
+		#ifndef NoWorkMKO
+		if (!shri.PrMPSHin)
+		{
+		#endif
+		// освобождение объекта контроллера
+		if (shri.card)
+			{
+			if (shri.cntr) shri.card->removeController(CHANNEL_1, true);
+			delete shri.card;
+			shri.cntr = NULL;
+			shri.card = NULL;
+			}
+		#ifndef NoWorkMKO
+		}
+		#endif
+
 		// зачистка информации
 		shri.NumKR_R    = 0;
 		shri.PrMPRin	= 0;
@@ -146,22 +184,15 @@ int MApplication::VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int N
 
 	shri.PrVxSync  = 0;
 
-//	toProtocol("Синхронизация Шаг0");
 	if (SyncStep0()) return 1;
-//	toProtocol("Синхронизация Шаг1");
 	if (SyncStep1()) return 1;
-//	toProtocol("Синхронизация Шаг2");
 	if (SyncStep2()) return 1;
-//	toProtocol("Синхронизация Шаг3");
 	if (SyncStep3()) return 1;
 	if (shri.pRegim != 2) // Если режим 1
 	{
-//		toProtocol("Синхронизация Шаг4");
 		if (SyncStep4()) return 1;
-//		toProtocol("Синхронизация Шаг5");
 		if (SyncStep5()) return 1;
 	}
-//	toProtocol("Синхронизация Шаг6");
 	if (SyncStep6()) return 1;
 
 	shri.PrVxSync  = 1; // установка признака вхождения в синхронизацию
@@ -221,15 +252,10 @@ int MApplication::VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI,
 	for (shri.CurWKPI = 0; (int)shri.CurWKPI < CHSKPI; shri.CurWKPI++)
 	{
 		if (shri.CurWKPI) shri.PVI = KPI2_IS;
-//		toProtocol("Выдача КПИ Шаг0");
 		if (KPIStep0()) return 1;	// Запрос на выдачу КПИ	
-//		toProtocol("Выдача КПИ Шаг1");
 		if (KPIStep1())	return 1;	// Чтение ШКПИ 
-//		toProtocol("Выдача КПИ Шаг2");
 		if (KPIStep2())	return 1;	// Выдача ШКПИ
-//		toProtocol("Выдача КПИ Шаг3");
 		if (KPIStep3()) return 1;	// Чтение состояния передачи ШКПИ
-//		toProtocol("Выдача КПИ Шаг4");
 		KPIStep4();					// Чтение состояния преобразования КПИ
 		if (shri.PrError) return 1;
 	}
@@ -244,6 +270,12 @@ DWORD MApplication::EndSeanSv_PUOP()
 	WORD w[4];
 	DWORD res;
 	//===============
+	if (!shri.PrMPSHin)
+	{
+		toProtocol("Попытка завершить сеанс связи при отключенном МПШ");
+		return 1;
+	}
+
 	// Запрос  завершения сеанса связи
 	//---------------------------------
 	w[0] = 0xF5F5;          // заполнение 1-го слова данных
@@ -288,6 +320,12 @@ int MApplication::REZHIM_PRIEMA_MCA_PUOP(int REZHIM)
 
 	PREGWSTR regimi = (PREGWSTR)&w[0];
 	//==============
+	if (!shri.PrMPRin)
+	{
+		toProtocol("Попытка задать режим приема МЦА при отключенном МПР");
+		return 1;
+	}
+		
 	memset(&w[0], 0, 2);
 
 	switch (REZHIM)
@@ -312,12 +350,18 @@ int MApplication::ZADANIE_RAB_KA_PUOP(int KA, int SI)
 	typedef struct _KAINFO
 	{
 		WORD NumKA:4,		// номер КА
-		SIKA:4,		// СИ КА
-		rezerve:8;	// резерв
+		SIKA:4,				// СИ КА
+		rezerve:8;			// резерв
 	} KAINFO, * PKAINFO;
 
 	PKAINFO kai = (PKAINFO)&w[0];
 	//==============
+	if (!shri.PrMPRin)
+	{
+		toProtocol("Попытка задать задание на работу КА при отключенном МПР");
+		return 1;
+	}
+
 	memset(&w[0], 0, 2);
 
 	kai->NumKA	= KA;
@@ -380,10 +424,10 @@ DWORD MApplication::SyncStep1()
 	STATEMPSH state;
 	WORD 	  CntRep = 300;
 	//==============
-	//if (!shri.pRegim)   Sleep(1);   // Если режим ПК1
-	//else			          Sleep(70);  // Если режим ПК2	  
-	if (!shri.pRegim)   Sleep(10);     // Если режим ПК1
-	else			          Sleep(1400);   // Если режим ПК2	 
+	// if (!shri.pRegim)	Sleep(1);   // Если режим ПК1
+	// else			        Sleep(70);  // Если режим ПК2	  
+	if (!shri.pRegim)		Sleep(10);     // Если режим ПК1
+	else			        Sleep(1400);   // Если режим ПК2	 
 	
 	// проверка состояния и отправка сообщения чтения синхропосылки
 	res = CheckStateAndSendMsg(PR_PSP, 0x01, 10);
@@ -451,7 +495,12 @@ DWORD MApplication::SyncStep1()
 
 	if (shri.CntrKadr)	    // если требуется контроль квитанции в кадре
     {
-		YesSCHZK = GetKvitSCHZK();     // отправка запроса о полученной квитанции
+		#ifdef NoWorkMPR
+		YesSCHZK = GetKvitSCHZK();		    // запрос полученной квитанции из кадра
+		#else
+		YesSCHZK = GetKvitSCHZK_MPR();     // запрос полученной квитанции к 14H737
+		#endif
+
 		if (!YesSCHZK)
 		{
 			toProtocol("Кадр: Нет СЧЗК");
@@ -463,7 +512,13 @@ DWORD MApplication::SyncStep1()
 	if (shri.pRegim != 2)
 	{
 		if (shri.CntrKadr)     // если требуется контроль квитанции в кадре
-			GetSCHBK();			// отправка запроса о полученном СЧБК
+		{
+		#ifdef NoWorkMPR
+			GetSCHBK();	 			// запрос получения СЧБК из кадра
+		#else
+			GetSCHBK_MPR();			// запрос получения СЧБК к 14H737
+		#endif
+		}
 		else if (shri.CntrMKO)
 		{
 			while (!shri.PrGetSCHBK && CntRep)
@@ -627,8 +682,8 @@ DWORD MApplication::KPIStep1()
 	bool YesKPI;
 	WORD CntRep = 300;
 	//===============
-//	Sleep(1); // истечение времени ожидания
-		Sleep(10); // истечение времени ожидания
+	//	Sleep(1); // истечение времени ожидания
+	Sleep(10); // истечение времени ожидания
 
 	// проверка состояния и отправка сообщения 
 	res = CheckStateAndSendMsg(PR_RSendSHKPI, 0x04, 10);
@@ -637,8 +692,8 @@ DWORD MApplication::KPIStep1()
 	// проверка признаков в слове состояния ШКПИ
 	if (!shri.ShKPI.W1.pReadySHKPI) // проверка признака готовности ШКПИ
 	{
-		  toProtocol("МПШ: В битах пол.ШКПИ содержится информация об ошибке формирования ШКПИ");
-		  return 1;
+		toProtocol("МПШ: В битах пол.ШКПИ содержится информация об ошибке формирования ШКПИ");
+		return 1;
 	}
 
 	// зануление признаков получения квитанции и получения информации о выданной КПИ
@@ -725,10 +780,15 @@ DWORD MApplication::KPIStep1()
 		}
 	}
 
-	  // запрос квитанции из Кадра
+	// запрос квитанции из Кадра
 	if (!shri.PrError && shri.CntrKadr)
 	{
+		#ifdef NoWorkMPR
 		YesKPI = GetKvitKPI();
+		#else
+		YesKPI = GetKvitKPI_MPR();
+		#endif
+
 		if (!YesKPI)
 		{
 			shri.PrError = 1;
@@ -801,13 +861,13 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 {
 	bool res;
 	BYTE NoOS = 2;
-	int os;
+//	int os;
 	QString txt;
 	//=================
 	Sleep(20);
 
-//	try
-//		{
+	try
+		{
 		if (!tr)    
 			{
 			res =  shri.cntr->send_data(adr, sadr, count, w);
@@ -826,23 +886,20 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 				PrintMsgMKO2(-1, adr, sadr, tr, count, &shri.MKODATA[0]);
 				}
 			}
-/*
+
 		// проверка получения ОС
-		os = shri.cntr->get_last_swd();
-		if (os != OMNIBUS_INTERFACE::NO_SWD)			
-			return res_controller ? 0 : 1;
-		NoOS--;
-*/
+//		os = shri.cntr->get_last_swd();
+//		if (os != OMNIBUS_INTERFACE::NO_SWD)			
+//			return res_controller ? 0 : 1;
+
 		if (res) return 0;
 		else     return 1;
-/*
 		}
 	catch (std::exception &err)
 	{
-		toProtocol(QString("ошибка %1").arg(err.what());
+		toProtocol(QString("Ошибка %1").arg(err.what()));
 		return 1;
 	}
-*/
 }
 //---------------------------------------------------------------------------
 // Печать сообщения контроллера МКО
@@ -853,7 +910,7 @@ QString txt = "";
 int os;
 //==============
 os = shri.cntr->get_last_swd();
-if (tr) txt = QString("МКО2 %1/%2чт%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
+if (tr)	  txt = QString("МКО2 %1/%2чт%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
 else	  txt = QString("МКО2 %1/%2зп%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
 if (Err<0) 
 	{
@@ -1016,9 +1073,11 @@ void MApplication::StopWaitSCHBK()
 //
 void MApplication::SendRV(WORD * data)
 {
-//#ifndef NOKPRD
-	SKPRDModule::Instance().send_message((BYTE *)data, NULL, NULL);
-//#endif
+//	SKPRDModule::Instance().send_message((BYTE *)data, NULL, NULL);
+
+	MApplication* m_app = static_cast<MApplication*>(this);
+	DWORD * kpi = (DWORD *)data;
+	m_app->VYDAT_KPI((int(kpi[0])), (int(kpi[1])), (int(kpi[2])), (int(kpi[3])));
 }
 //---------------------------------------------------------------------------
 // Функция получения квитанции ДА/НЕТ СЧЗК
@@ -1047,6 +1106,196 @@ bool  MApplication::GetSCHBK()
 	shri.SCHBK[0] = (WORD)(dwSCHBK >> 16);  // SCHBK & 0xFFFF;
 	shri.SCHBK[1] = dwSCHBK & 0xFFFF;       // SCHBK >> 16;
 	return true;
+}
+//---------------------------------------------------------------------------------------
+// Функция получения квитанции ДА/НЕТ СЧЗК от МПР
+//	 возвращает:  true  - квитанция "ДА СЧЗК"
+//				  false - квитанция "НЕТ СЧЗК"
+//
+bool MApplication::GetKvitSCHZK_MPR()
+{
+	WORD		wd[3];
+	PSTATEMPR	stateMPR =  (PSTATEMPR)&wd[0];
+	bool		GetKvit = false;
+	int			CntRep = 200;
+	DWORD		res;
+	KVITINF *	kvit;
+	BYTE SubAdrs[3] = {0x09, 0x0A, 0x0B};
+	BYTE SubAdr = SubAdrs[shri.RegimKadr];
+	//====================
+	// Отправка запроса чтения Слова Состояния
+	while (CntRep &&  !GetKvit)
+		{
+		res = SendMsgMKO(shri.adr_r, 0x15, 1, 3, &wd[0]);
+		if (!res)
+			{
+			switch(shri.RegimKadr)
+				{
+				case 0: // ВТФ	
+					if (shri.stMPR.WState.pReadyKvitVTF)
+						GetKvit = true;
+					break;
+
+				case 1: // ПИ15	
+					if (shri.stMPR.WState.pReadyKvitPI15)
+						GetKvit = true;
+					break;
+
+				case 2: // ПИ8	
+					if (shri.stMPR.WState.pReadyKvitPI8)
+						GetKvit = true;
+					break;
+				}
+			}
+		else 
+			{
+			throw std::exception("Ошибка получения Слова Состояния МПР");
+			return false;
+			}
+
+		if (GetKvit)
+			{
+			res = SendMsgMKO(shri.adr_r, SubAdr, 1, 3, &wd[0]);
+			if (res)
+				{
+				throw std::exception("Ошибка чтения квитанции от МПР");
+				return false;
+				}
+			kvit = (KVITINF *)&wd[0];
+			if		(kvit->YesSCHZK) return true;
+			else if (kvit->NoSCHZK)  return false;
+			}
+
+		Sleep(10);
+		}
+
+	throw std::exception("Ошибка получения квитанции от МПР за установленное время");
+	return false;
+}
+//---------------------------------------------------------------------------------------
+//	Функция получения квитанции на выдачу КПИ от МПР
+//	 возвращает: true  - квитанция "ДА КПИ"
+//				 false - квитанция "НЕТ КПИ"
+//
+bool MApplication::GetKvitKPI_MPR()
+{
+	WORD		wd[3];
+	PSTATEMPR	stateMPR =  (PSTATEMPR)&wd[0];
+	bool		GetKvit	 = false;
+	int			CntRep	 = 200;
+	DWORD		res;
+	KVITINF *	kvit;
+	BYTE SubAdrs[3] = {0x0B, 0x0A, 0x09};
+	BYTE SubAdr = SubAdrs[shri.RegimKadr];
+	//====================
+	// Отправка запроса чтения Слова Состояния
+	while (CntRep &&  !GetKvit)
+		{
+		res = SendMsgMKO(shri.adr_r, 0x15, 1, 3, &wd[0]);
+		if (!res)
+			{
+			switch(shri.RegimKadr)
+				{
+				case 0: // ВТФ	
+					if (shri.stMPR.WState.pReadyKvitVTF)
+						GetKvit = true;
+					break;
+
+				case 1: // ПИ15	
+					if (shri.stMPR.WState.pReadyKvitPI15)
+						GetKvit = true;
+					break;
+
+				case 2: // ПИ8	
+					if (shri.stMPR.WState.pReadyKvitPI8)
+						GetKvit = true;
+					break;
+				}
+			}
+		else 
+			{
+			throw std::exception("Ошибка получения Слова Состояния МПР");
+			return false;
+			}
+
+		if (GetKvit)
+			{
+			res = SendMsgMKO(shri.adr_r, SubAdr, 1, 3, &wd[0]);
+			if (res)
+				{
+				throw std::exception("Ошибка чтения квитанции от МПР");
+				return false;
+				}
+			kvit = (KVITINF *)&wd[0];
+			if		(kvit->YesKPI) return true;
+			else if (kvit->NoKPI)  return false;
+			}
+
+		Sleep(10);
+		}
+
+	throw std::exception("Ошибка получения квитанции от МПР за установленное время");
+	return false;
+}
+//---------------------------------------------------------------------------------------
+// Функция получения СЧБК от МПР
+//
+bool MApplication::GetSCHBK_MPR()
+{
+	WORD wd[3];
+	PSTATEMPR stateMPR =  (PSTATEMPR)&wd[0];
+	bool GetSCHBK = false;
+	int CntRep = 200;
+	DWORD res;
+	BYTE SubAdrs[3] = {0x08, 0x07, 0x06};
+	BYTE SubAdr = SubAdrs[shri.RegimKadr];
+	//====================
+	// Отправка запроса чтения Слова Состояния
+	while (CntRep && !GetSCHBK)
+		{
+		res = SendMsgMKO(shri.adr_r, 0x15, 1, 3, &wd[0]);
+		if (!res)
+			{
+			switch(shri.RegimKadr)
+				{
+				case 0: // ВТФ	
+					if (shri.stMPR.WState.pReadySCHBKVTF)
+						GetSCHBK = true;
+					break;
+
+				case 1: // ПИ15	
+					if (shri.stMPR.WState.pReadySCHBKPI15)
+						GetSCHBK = true;
+					break;
+
+				case 2: // ПИ8	
+					if (shri.stMPR.WState.pReadyKvitPI8)
+						GetSCHBK = true;
+					break;
+				}
+			}
+		else 
+			{
+			throw std::exception("Ошибка получения Слова Состояния МПР");
+			return false;
+			}
+
+		if (GetSCHBK)
+			{
+			res = SendMsgMKO(shri.adr_r, SubAdr, 1, 3, &shri.SCHBK[0]);
+			if (res)
+				{
+				throw std::exception("Ошибка получения СЧБК от МПР");
+				return false;
+				}
+			return true;
+			}
+
+		Sleep(10);
+		}
+
+	throw std::exception("Ошибка получения квитанции от МПР за установленное время");
+	return false;
 }
 //---------------------------------------------------------------------------------------
 // событие получения ПУПСа
