@@ -380,6 +380,9 @@ void OLSModuleDevice::mpshr_init()
 	stat = unols_config_channel(handler, REGISTER, reg_mask, reg_mask, 1); 
 	throw_error(stat);
 	
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
+
 	// задание уровней формирования сигналов
 	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
 	stat = unols_config_Uout(handler,u);
