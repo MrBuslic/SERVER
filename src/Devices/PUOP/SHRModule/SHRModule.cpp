@@ -149,7 +149,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 	}
 	catch (...)
 	{
-		SSignalClass::Instance().toProtocol("Данные о состоянии входных сигналов МПШ/МПР не были получены. Проверьте подключение кабелей");
+		SSignalClass::Instance().toProtocol("Данные о состоянии входных сигналов МПШ/МПР не были получены.");
 		return 1;
 	}
 	
