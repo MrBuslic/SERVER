@@ -103,9 +103,11 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 void _VI_FUNCH myOLSCallback_m(ViSession  vi, 
 	ViUInt16 _event)
 {
+	if (_event&0x2)
+		SSignalClass::Instance().toProtocol("Выдан очередной кадр");
 	if (_event&0x8)
 	{
-
+		SSignalClass::Instance().toProtocol("Выдан последний кадр");
 		OLSModuleDevice::m_sent = true;
 	}
 }
@@ -601,6 +603,14 @@ void OLSModuleDevice::bkoi_init(int rezh)
 	stat = unols_mSet_modeKF(handler, rezh);
 	throw_error(stat);
 
+	ViReal64 U[4];
+	U[0] = 3.3;
+	U[1] = 3.3;
+	U[2] = 3.3;
+	U[3] = 3.3;
+	stat = unols_mConfig_Uout(handler, &U[0]);
+	throw_error(stat);
+
 	stat = unols_mConfig_handlerKF(handler, &myOLSCallback_m, 0xF);
 	throw_error(stat);
 }
@@ -935,14 +945,12 @@ void OLSModuleDevice::load_frame(QString _path, bool remastered)
 	}
 }
 
-void OLSModuleDevice::start_frames()
+void OLSModuleDevice::start_frames(int _frame_count)
 {
-	int stat = unols_mStart(handler, 2);
+	int stat = unols_mConfig_modeKF(handler, _frame_count);
 	throw_error(stat);
-	//////////////////////DEBUG/////////////////////////////
-	stat = unols_trigger_ext(handler);
+	stat = unols_mStart(handler, 2);
 	throw_error(stat);
-	//////////////////////DEBUG/////////////////////////////
 }
 
 void OLSModuleDevice::stop_frames()

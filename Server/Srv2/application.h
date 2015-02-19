@@ -484,6 +484,7 @@ public slots:
 	int FAJL_IMIT_KADR(QString IMYA);
 	int ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM);
 	int ZAPUSK_IMIT_BKOI();
+	int SBROS_IMIT_BKOI();
 
 protected:
 	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
