@@ -269,7 +269,7 @@ public:
 
 	void set_frame_mode(QString _mode);
 	void load_frame(QString _path, bool remastered = true);
-	void start_frames();
+	void start_frames(int _frame_count);
 	void reset_frames();
 	void stop_frames();
 private:

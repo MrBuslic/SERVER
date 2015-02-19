@@ -295,39 +295,39 @@ int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 
 int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 {
-	if (REZHIM == "ШПК")
+	if (REZHIM.contains("ШПК"))
 	{
 		if (IMYA.contains(".q10"))
 		{
 			toProtocol("Запись кадра ШПК");
-			SBKOI_FrameModule::Instance().load_frame_shpk(IMYA);
+			SBKOI_FrameModule::Instance().load_frame_shpk(IMYA, REZHIM.contains("Р"));
 		}
 		else
 		{
 			QDir tmp_dir(IMYA);
-			QStringList tmp_list = tmp_dir.entryList(QStringList()<<".q10");
+			QStringList tmp_list = tmp_dir.entryList(QStringList()<<"*.q10");
 			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 			{
 				toProtocol("Запись кадра ШПК "+*itr);
-				SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"/"+*itr);
+				SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"/"+*itr, REZHIM.contains("Р"));
 			}
 		}
 	}
-	if (REZHIM == "УПК")
+	if (REZHIM.contains("УПК"))
 	{
 		if (IMYA.contains(".q10"))
 		{
 			toProtocol("Запись кадра УПК");
-			SBKOI_FrameModule::Instance().load_frame_upk(IMYA);
+			SBKOI_FrameModule::Instance().load_frame_upk(IMYA, REZHIM.contains("Р"));
 		}
 		else
 		{
 			QDir tmp_dir(IMYA);
-			QStringList tmp_list = tmp_dir.entryList(QStringList()<<".q10");
+			QStringList tmp_list = tmp_dir.entryList(QStringList()<<"*.q10");
 			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 			{
 				toProtocol("Запись кадра УПК "+*itr);
-				SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"/"+*itr);
+				SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"/"+*itr, REZHIM.contains("Р"));
 			}
 		}	}
 	return SUCCESS;
@@ -335,5 +335,11 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 int MApplication::ZAPUSK_IMIT_BKOI_impl()
 {
 	SBKOI_FrameModule::Instance().start_imit();
+	return SUCCESS;
+}
+
+int MApplication::SBROS_IMIT_BKOI_impl()
+{
+	SBKOI_FrameModule::Instance().reset_imitator();
 	return SUCCESS;
 }

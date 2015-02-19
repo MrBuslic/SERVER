@@ -494,16 +494,18 @@ void BKOI_FrameModule::set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev)
 	dev_map_upk[i]->bkoi_init(UPK_REZH);
 }
 
-void BKOI_FrameModule::load_frame_shpk(QString filename)
+void BKOI_FrameModule::load_frame_shpk(QString filename, bool _r)
 {
-	dev_map_shpk[shpk_frames_count/FRAMES_BY_OLS]->load_frame(filename, false);
+	dev_map_shpk[shpk_frames_count/FRAMES_BY_OLS]->load_frame(filename, _r);
 	shpk_frames_count++;
+	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(shpk_frames_count/FRAMES_BY_OLS).arg(shpk_frames_count));
 }
 
-void BKOI_FrameModule::load_frame_upk(QString filename)
+void BKOI_FrameModule::load_frame_upk(QString filename, bool _r)
 {
-	dev_map_upk[upk_frames_count/FRAMES_BY_OLS]->load_frame(filename, false);
+	dev_map_upk[upk_frames_count/FRAMES_BY_OLS]->load_frame(filename, _r);
 	upk_frames_count++;
+	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(upk_frames_count/FRAMES_BY_OLS).arg(upk_frames_count));
 }
 
 void BKOI_FrameModule::start_imit()
@@ -520,9 +522,9 @@ void BKOI_FrameModule::start_imit()
 
 void BKOI_FrameModule::reset_imitator()
 {
-	for (int i = 0; i<(shpk_frames_count/FRAMES_BY_OLS+1*(shpk_frames_count%FRAMES_BY_OLS)); i++)
+	for (int i = 0; i<(shpk_frames_count/FRAMES_BY_OLS+(((shpk_frames_count%FRAMES_BY_OLS)==0)?0:1)); i++)
 		dev_map_shpk[i]->reset_frames();
-	for (int i = 0; i<(upk_frames_count/FRAMES_BY_OLS+1*(upk_frames_count%FRAMES_BY_OLS)); i++)
+	for (int i = 0; i<(upk_frames_count/FRAMES_BY_OLS+(((upk_frames_count%FRAMES_BY_OLS)==0)?0:1)); i++)
 		dev_map_upk[i]->reset_frames();
 	shpk_frames_count = 0;
 	upk_frames_count = 0;
@@ -532,16 +534,19 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 {
 	try
 	{
-
-		for (int i = 0; i<(shpk_frames_count/FRAMES_BY_OLS+1*(shpk_frames_count%FRAMES_BY_OLS)); i++)
+		int all_frames;
+		all_frames = (shpk_frames_count==0)?upk_frames_count:shpk_frames_count;
+		int ols_to_write = all_frames/FRAMES_BY_OLS+(((all_frames%FRAMES_BY_OLS)==0)?0:1);
+		for (int i = 0; i<ols_to_write; i++)
 		{
+			int current_frames = (i==(ols_to_write-1)?(all_frames - i*FRAMES_BY_OLS) : FRAMES_BY_OLS);
 			if (shpk_frames_count)
-				dev_map_shpk[i]->start_frames();
+				dev_map_shpk[i]->start_frames(current_frames);
 			if (upk_frames_count)
-				dev_map_upk[i]->start_frames();
+				dev_map_upk[i]->start_frames(current_frames);
 			OLSModuleDevice::m_sent = false;
 			int j = 0;
-			for (; j<=(FRAMES_BY_OLS*4*11); j++ )
+			for (; j<=(current_frames*4*11); j++ )
 			{
 				Sleep(100);
 				QCoreApplication::processEvents();
@@ -552,12 +557,13 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 				dev_map_shpk[i]->stop_frames();
 			if (upk_frames_count)
 				dev_map_upk[i]->stop_frames();
-			if (j==(FRAMES_BY_OLS*4*11))
+			if (j==(current_frames*4*11))
 			{
 				SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
 				return;
 			}
 		}
+		SSignalClass::Instance().toProtocol("Все кадры выданы.");
 	}
 	catch (std::exception &err)
 	{
