@@ -241,14 +241,18 @@ int MApplication::VOJTI_SINXR_impl_CVK(int KA, int KP, int SI, int PK, int KD, i
 		res = vx_sync(sinf);
 		if(is_run)
 			ibep_thread.start();
-
-		Counter counter;
+	/*bool yes_schzk = true;
+	MSG_PUOP pp;
+	pp.yesSCHZK = &yes_schzk;
+	SendKPI(&pp, this);
+	getKvitSCHZK(&pp, this);*/
+	Counter counter;
 		counter.start("мс");
 
 		while(MsgWaitForMultipleObjects(1, &sync_frames.EndSyncEvent, FALSE, 60000, QS_ALLEVENTS) == 1)
 		{
 			QCoreApplication::processEvents();
-			if(counter.elapsed() >= 60000)
+			if(counter.elapsed() >= 120000)
 			{
 				res = 1;
 				toProtocol("Ошибка вхождения в синхронизацию: превышен заданный временной интервал исполнения");

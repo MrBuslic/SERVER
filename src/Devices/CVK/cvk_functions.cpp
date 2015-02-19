@@ -54,18 +54,15 @@ DWORD MApplication::EndSync(PMSG_PUOP kpi, void* par)
 DWORD MApplication::EndKpi(PMSG_PUOP kpi, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
-	//m_app->toProtocol(QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " перед get  КПИ %1").arg(int(kpi->result)));
 	SetEvent(m_app->getSyncFramesClass().EndKpiEvent);
 	m_app->getSyncFramesClass().setSyncRes(kpi->result);
-	//m_app->toProtocol(QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "после  get  КПИ %1").arg(int(kpi->result)));
+
 	return 0;
 }
 
 DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
-	//m_app->toProtocol(QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " перед get Квитанция СЧЗК %1").arg(""));
-	
 	QVariant res = m_app->getSyncFramesClass().getData(SyncFramesClass::KVIT_SCHZK);
 	//m_app->toProtocol(QString(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + " после get Квитанция СЧЗК %1").arg(""));
 	/*if (m_app->cur_rezh == IMIT_SINCHR_REZH)
@@ -76,25 +73,24 @@ DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 		QVariantList()	<< "СТЕРЕТЬ"), Q_ARG(int&, flag));
 	}
 	*/
-	if(schzk && schzk->yesSCHZK)
+	if(schzk)
 	{
-		*(schzk->yesSCHZK) = res.toBool();
+		schzk->yesSCHZK = res.toBool();
 		return 0;
 	}
+
 	return 1;
 }
 
 DWORD MApplication::getSCHBK(PMSG_PUOP schbk, void* par)
 {
 	MApplication* m_app = static_cast<MApplication*>(par);
-	//m_app->toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Начало выдачи СЧБК");
-
 	DWORD schbk_res = m_app->getSyncFramesClass().getData(SyncFramesClass::SCHBK).toULongLong();
-	//m_app->toProtocol(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss:zzz") + "Конец выдачи СЧБК");
-	if(schbk && schbk->SCHBK)
+
+	if(schbk)
 	{
-		*(schbk->SCHBK) = WORD(schbk_res >> 16);
-		*(schbk->SCHBK + 1) = WORD(schbk_res);
+		schbk->SCHBK[0] = WORD(schbk_res >> 16);
+		schbk->SCHBK[1] = WORD(schbk_res);
 		return 0;
 	}
 	return 1;
@@ -105,16 +101,9 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 	MApplication* m_app = static_cast<MApplication*>(par);
 	QVariant res = m_app->getSyncFramesClass().getData(SyncFramesClass::KVIT_KPI);
 
-	/*if (m_app->cur_rezh == IMIT_KPI_REZH)
+	if(kpi)
 	{
-		int flag = 0;
-		QMetaObject::invokeMethod(m_app, "emitRemoteCall", Qt::DirectConnection, 
-		Q_ARG(QString, "ЗАДАТЬ_ИМИТ_КВИТ"), Q_ARG(QVariantList, 
-		QVariantList()	<< "СТЕРЕТЬ"), Q_ARG(int&,flag));
-	}*/
-	if(kpi && kpi->yesKPI)
-	{
-		*(kpi->yesKPI) = res.toBool();
+		kpi->yesKPI = res.toBool();
 		return 0;
 	}
 	return 1;

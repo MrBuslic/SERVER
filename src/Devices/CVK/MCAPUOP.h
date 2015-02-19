@@ -215,9 +215,9 @@ typedef struct _MSG_PUOP
         DWORD     result;
 
         // параметры функций получения информации из кадра
-        bool *    yesSCHZK;   // адрес буфера признака "Да СЧЗК"
-        bool *    yesKPI;     // адрес буфера признака "Да КПИ"
-        WORD *    SCHBK;      // адрес буфера с СЧБК
+        BYTE    yesSCHZK;   // адрес буфера признака "Да СЧЗК"
+        BYTE    yesKPI;     // адрес буфера признака "Да КПИ"
+        WORD    SCHBK[2];      // адрес буфера с СЧБК
         };
   }MSG_PUOP,*PMSG_PUOP;
 //
