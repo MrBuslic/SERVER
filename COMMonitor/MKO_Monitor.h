@@ -125,8 +125,8 @@ private slots:
 
 public:
 	/// Счётчик подключённых клиентов
-	void add_client();
-	void remove_client();
+	int add_client();
+	int remove_client();
 	void sendNPK(const NPKException& err);
 	void sendTpoDataError(const TpoDataException& err);
 	void sendToLog(const QVariantList& msg_list, 
@@ -215,7 +215,6 @@ private:
 
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
 	std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
-	std::unique_ptr<OMNIBUS_INTERFACE> omnibus2;
 	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений
