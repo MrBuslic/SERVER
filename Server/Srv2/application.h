@@ -487,6 +487,7 @@ public slots:
 	int SBROS_IMIT_BKOI();
 
 protected:
+	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
 	#include "Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.hpp"
 	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"
@@ -498,6 +499,7 @@ public slots:
 	///Соединение с монитором
 	bool connect_to_monitor();
 signals:
+	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */
