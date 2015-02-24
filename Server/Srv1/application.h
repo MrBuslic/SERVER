@@ -737,6 +737,7 @@ public slots:
 	int CHTENIE_NK(int& IMYA);
 
 	int KONTROL_CBK();
+	int CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE);
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
