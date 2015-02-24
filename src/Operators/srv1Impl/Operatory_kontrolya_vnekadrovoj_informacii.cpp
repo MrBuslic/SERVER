@@ -1468,11 +1468,24 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
 {
 	int res = SUCCESS;
 
-	QVariantList ok_values;
-	CHTENIE_OK_impl(ok_values, QVariantList() << 225 << 226 << 228);
-	if ((ok_values[0].toInt() + ok_values[1].toInt()) != 1)
+	bool tpo_flag = getModuleReference<OMNIBUSModule>().hasTPOConnected();
+
+	if(!CHTENIE_AB(4, 1, 1, tpo_flag))
+		throw std::exception("Ошибка чтения ОК");
+	
+	QVariantList ok_values = QueryMKOBuf();
+
+	quint16 val = ok_values[0].toUInt();
+	quint16 tmp_val = (val & 0x3);//комплект УФК
+	
+	if(!tmp_val)
+		throw std::logic_error("Контроль отменен, включены оба комплекта УФК.");
+	
+	if(tmp_val == 0x3)
 		throw std::logic_error("Контроль отменен, МБК04 выключен.");
-	if (ok_values[2] != 1)
+	
+	tmp_val = (val & 0x1C);//режимы
+	if(tmp_val != 0x8)
 		throw std::logic_error("Контроль отменен, несоответствие режима МБК04.");
 
 	//-------------------------------------------------------> Контроль ОК

@@ -373,8 +373,8 @@ void OLSModuleDevice::mpshr_init()
 	throw_error(stat);
 
 	// обнуление входных/выходных сигналов
-	ViUInt32 form_mask[2] = {0x0003FFFF, 0x00000000};
-	ViUInt32 reg_mask[2]  = {0xFFFC0000, 0x00000006};
+	ViUInt32 form_mask[2] = {0x001F000F, 0x001F000F};
+	ViUInt32 reg_mask[2]  = {0xFF003F00, 0xFF003F00};
 	
 	stat = unols_config_channel(handler, GENERATOR, form_mask, form_mask, 0); 
 	throw_error(stat);
@@ -386,9 +386,26 @@ void OLSModuleDevice::mpshr_init()
 	throw_error(stat);
 
 	// задание уровней формирования сигналов
-	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
-	stat = unols_config_Uout(handler,u);
+	ViReal64 u[4] = {5.0, 5.0, 5.0, 5.0};
+	stat = unols_config_Uout(handler, u);
 	throw_error(stat);	
+
+
+	form_sost tmp_sost;
+	tmp_sost.data[0] = 0x00000000;
+	tmp_sost.data[1] = 0x00000000;
+
+	tmp_sost.mask[0] = 0xFFFFFFFF;
+	tmp_sost.mask[1] = 0xFFFFFFFF;
+	stat = unols_write_dataKF(handler, 1, 0, (void*)(&tmp_sost.data),
+		(void*)(&tmp_sost.mask));//формирование 1период без смещения
+	throw_error(stat);
+
+	stat = unols_trigger(handler, GENERATOR); //подготовка
+	throw_error(stat);
+	wait_ready();
+	stat = unols_trigger_imm(handler, GENERATOR); //запуск
+	throw_error(stat);
 }
 //------------------------------------------------------------------------------------------
 void OLSModuleDevice::kprd_init(float _freq)

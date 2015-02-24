@@ -25,7 +25,7 @@ int MApplication::Init14H736(int KR, int MKO)
 
 	// запись в линии включения 14H736 и проверка подтверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true);
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true))
+//	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true))
 	{
 		// подготовка контроллера МКО к работе
 		if (!shri.cntr)
@@ -86,7 +86,7 @@ int MApplication::DeInit14H736()
 {
 	if (!shri.PrMPSHin)
 		return 0;
-
+/*
 	// завершение сеанса связи
 	EndSeanSv_PUOP(); 
 
@@ -105,10 +105,10 @@ int MApplication::DeInit14H736()
 	#ifndef NoWorkMKO
 	}
     #endif
-
+*/
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false);						// запись в линии 
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false))  // чтение состояния линий
+//	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false))  // чтение состояния линий
 	{
 		// зачистка информации
 		shri.PrVxSync = 0;	

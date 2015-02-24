@@ -13,7 +13,7 @@ bool SyncFramesClass::checkData(DATA_TYPE type)
 	{
 		case KVIT_KPI : res = (frames_inf.at(KVIT_KPI).toUInt() > 0); break;
 		case KVIT_SCHZK: res = (frames_inf.at(KVIT_SCHZK).toUInt() > 0); break;
-		case SCHBK: res = (frames_inf.at(SCHBK).toUInt() == 31); break;
+		case SCHBK: res = (frames_inf.at(SCHBK_LEN).toUInt() == 31); break;
 		default:
 			res = false;
 	};
@@ -40,8 +40,16 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 
 		frames_inf[KVIT_KPI] = frames_inf[KVIT_KPI].toUInt() + inf[KVIT_KPI].toUInt();
 		frames_inf[KVIT_SCHZK] = frames_inf[KVIT_SCHZK].toUInt() + inf[KVIT_SCHZK].toUInt();
-		frames_inf[SCHBK] = (frames_inf[SCHBK].toULongLong()  << inf[SCHBK_LEN].toUInt()) | inf[SCHBK].toULongLong();
-		frames_inf[SCHBK_LEN] = frames_inf[SCHBK_LEN].toUInt() + inf[SCHBK_LEN].toUInt();
+		if(frames_inf[SCHBK_LEN].toUInt() >= 31)
+		{
+			frames_inf[SCHBK] = inf[SCHBK].toULongLong();
+			frames_inf[SCHBK_LEN] = frames_inf[SCHBK_LEN].toUInt();
+		}
+		else
+		{
+			frames_inf[SCHBK] = (frames_inf[SCHBK].toULongLong()  << inf[SCHBK_LEN].toUInt()) | inf[SCHBK].toULongLong();
+			frames_inf[SCHBK_LEN] = frames_inf[SCHBK_LEN].toUInt() + inf[SCHBK_LEN].toUInt();
+		}
 	}
 }
 
@@ -69,7 +77,6 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 				ret_val = false;
 		}
 	}
-	clearData();
 	return ret_val;
 }
 

@@ -74,11 +74,14 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 	int * lines;
 	int i;
 	int tm[5] = {0, 40000, 100, 100, 0};
+	int chan;
+	int value = 1;
 	//=====================
+
 	if (sh)
 		{
 		if (KR) lines = &lines_sh_2[0];
-		else	lines = &lines_sh_1[0];
+		else	  lines = &lines_sh_1[0];
 		CntStep = 4;
 		}
 	else
@@ -90,20 +93,35 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 
 	if (in)
 		{
+		value = 1;
 		for ( i = 0;  i < CntStep; i++)
 			{
-			ols()->set_channel( lines[i], 1);
+			//ols()->set_channel( lines[i], 1);
+			//ols()->set_channel( lines[i], 0);
+			chan = lines[i];
+			Chan_group chan_group(chan, chan, 1, true);
+			chan_group.set_channels(QList<int>() << value);
+			ols()->set_channels(chan_group);
 			if (tm[i]) Sleep(tm[i]);
 			}
 		}
 	else
 		{
+		value = 0;
 		for ( i = CntStep-1; i >= 0; i--)
 			{
 			ols()->set_channel( lines[i], 0);
+			//ols()->set_channel( lines[i], 1);
+			/*
+			chan = lines[i];
+			Chan_group chan_group(chan, chan, 1, true);
+			chan_group.set_channels(QList<int>() << value);
+			ols()->set_channels(chan_group);
+			*/
 			if (tm[i]) Sleep(tm[i]);
 			}
 		}
+		
 }
 //------------------------------------------------------------------------------------------
 //	функция контроля включения/отключения комплектов резервирования устройств 14Н736/14Н737

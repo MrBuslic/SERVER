@@ -201,7 +201,6 @@ int MApplication::OTKLYUCHIT_MPR_impl_CVK()
 int MApplication::VOJTI_SINXR_impl_CVK(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI,
 									int KKK)
 {	
-	sync_frames.clearData();///чистим предыдущие данные
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
@@ -281,7 +280,7 @@ int MApplication::VOJTI_SINXR_impl_CVK(int KA, int KP, int SI, int PK, int KD, i
 	}
 	else
 		toProtocol("Ошибка вхождения в синхронизацию: нулевой указатель на функцию подключения из библиотеки");
-
+	sync_frames.clearData();///чистим данные
 	return res;
 }
 //---------------------------------------------------------------------------------------
@@ -289,7 +288,6 @@ int MApplication::VOJTI_SINXR_impl_CVK(int KA, int KP, int SI, int PK, int KD, i
 //
 int MApplication::VYDAT_KPI_MCA_impl_CVK(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1)
 {
-	sync_frames.clearData();//чистим предыдущие данные
 	int res = LOGIC_ERROR;
 	if(!MCA_LIB)
 	{
@@ -373,6 +371,7 @@ int MApplication::VYDAT_KPI_MCA_impl_CVK(int KANAL, int KD, int VI, int CHSKPI, 
 	else
 		toProtocol("Ошибка выдачи КПИ: нулевой указатель на функцию подключения из библиотеки");
 
+	sync_frames.clearData();///чистим данные
 	return res;
 }
 
