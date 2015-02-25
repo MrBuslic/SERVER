@@ -19,6 +19,7 @@ bool IBEPClass::connectToIbep()
 	if(ibep_con->isConnected() && ui_con->isConnected())
 	{
 		emit toLog("Соединение уже установлено, повторное соединение не требуется.");
+		getBSStates();
 		return true;
 	}
 	
@@ -76,6 +77,8 @@ bool IBEPClass::connectToIbep()
 	else
 		toLog(QString("Подключение к ИБЭП %1").arg(IBEPController::getrStrByRes(ibep_res)));
 
+	getBSStates();
+
 	return total_res;
 }
 
@@ -115,6 +118,7 @@ char IBEPClass::getBSStates()
 	ibep_con->stopTM();
 	unsigned char state_byte = 0;
 	char res = ibep_con->allContactorStates(state_byte) ? char(state_byte) : -1;
+	showContactorsState(state_byte);
 	ibep_con->startTM();
 	return res;
 }
@@ -136,20 +140,20 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 		if(on)
 		{
 			if(state_byte & mask)
+			{
+				showContactorsState(state_byte);
 				return true;
-
+			}
 			if(curCtrlType == OLD)
 				static_cast<OldIBEPController*>(ibep_con)->setSilence();
 
 			bool tmp_res = true;
 			wait_time.start();
-			if((num == 2) && (curCtrlType == NEW))
+			if((num == 1) && (curCtrlType == NEW))
 			{
-			
-
 				tmp_res = ibep_con->contactorON(num); 
 
-				if((num == 2) && (curCtrlType == NEW))
+				if((num == 1) && (curCtrlType == NEW))
 					waitStableU();//ожидание стабилизации напряжения
 			}
 			else
@@ -158,6 +162,7 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			if(!tmp_res)
 			{
 				ui_con->setMonitorFlag(true);
+				showContactorsState(state_byte);
 				return false;
 			}
 		}
@@ -166,6 +171,7 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			if(!(state_byte & mask))
 			{
 				ui_con->setMonitorFlag(true);
+				showContactorsState(state_byte);
 				return true;
 			}
 			if(curCtrlType == OLD)
@@ -173,7 +179,7 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 
 			bool tmp_res = true;
 			wait_time.start();
-			if((num == 2) && (curCtrlType == NEW))
+			if((num == 1) && (curCtrlType == NEW))
 			{
 				tmp_res = ibep_con->contactorOFF(num); 
 
@@ -186,6 +192,7 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			if(!tmp_res)
 			{
 				ui_con->setMonitorFlag(true);
+				showContactorsState(state_byte);
 				return false;
 			}
 		}
@@ -207,6 +214,7 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 
 			Sleep(1000);
 		}
+
 		QString bus_name = ( ((num == 1) && (curCtrlType == OLD)) || 
 							 ((num == 2) && (curCtrlType == NEW)) ) 
 							 ? "коммутируемой" : "некоммутируемой";
@@ -216,16 +224,18 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			.arg(bus_name)
 			.arg(IBEPController::getrStrByRes(res)));
 		
-		if((num == 2) && (curCtrlType == NEW))
+		if((num == 1) && (curCtrlType == NEW))
 			waitStableU();
 		ui_con->setMonitorFlag(true);
-		return res;
 	}
 	else
 	{
 		ui_con->setMonitorFlag(true);
-		return false;
+		res = false;
 	}
+	showContactorsState(state_byte);
+	
+	return res;
 }
 
 bool IBEPClass::setCommBS(bool on)
@@ -309,10 +319,14 @@ void IBEPClass::waitStableU()
 {
 	QTime time;
 	time.start();
-	while(time.elapsed() < 15000)
+	bool stable_U = false;
+	while((time.elapsed() < 15000) && !stable_U)
 	{
 		Sleep(10);
 		QCoreApplication::processEvents();
+		IbepInfo ibep_inf;
+		getIbepData(ibep_inf);
+		stable_U = (ibep_inf.U >= 22) && (ibep_inf.U < 32);
 	}
 }
 
@@ -320,3 +334,26 @@ void IBEPClass::getCurrentData(float& U, float& I, float& P)
 {
 	ui_con->getCurrentData(U, I, P);
 }
+
+void IBEPClass::showContactorsState(unsigned char state_byte)
+{
+	unsigned char tmp_mask = 0x01;
+	QString tmp_str = "";
+	for(int i  = 0; i < 8; ++i, tmp_mask <<= 1)
+	{
+		if(state_byte & tmp_mask)
+		{
+			tmp_str += QString("№%1 ").arg(i + 1);
+			if(i == 1)
+				tmp_str += "(Коммутируемая БС) ";
+
+			if(i == 0)
+				tmp_str += "(Некоммутируемая БС) ";
+		}
+	}
+	if(state_byte)
+		toLog(QString("Опрос состояний контакторов.\nВключены контакторы: %1").arg(tmp_str));
+	else
+		toLog("Все контакторы выключены");
+}
+

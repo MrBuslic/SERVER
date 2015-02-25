@@ -455,6 +455,13 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
 {
 	isCVK = (UST == "ЦВК");
+	if(!isCVK && MCA_LIB)
+	{
+		if(MCA_LIB)
+			OTKL_IBEP_impl_CVK();
+		else
+			ibep_thread.stopSend();
+	}
 	return SUCCESS;
 }
 //---------------------------------------------------------------------------------------

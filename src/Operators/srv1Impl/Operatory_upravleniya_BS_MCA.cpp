@@ -65,8 +65,8 @@ int MApplication::PODKL_K_IBEP_impl()
 		int res = LOGIC_ERROR;
 		if(ibep_cl.connectToIbep())
 		{
-			ibep_timer.start(1000);
-			ibep_thread.start();
+			ibep_thread.stopSend();
+			ibep_timer.start(300);
 			res = SUCCESS;
 		}
 		return res;

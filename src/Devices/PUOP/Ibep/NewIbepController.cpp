@@ -242,23 +242,6 @@ bool NewIBEPController::allContactorStates(unsigned char& states_byte)
 
 		states_byte = answer[3];
 
-		unsigned char mask = 0x01;
-		QString tmp_str = "";
-		for(int i  = 0; i < 8; ++i, mask <<= 1)
-		{
-			if(states_byte & mask)
-			{
-				tmp_str += QString("№%1 ").arg(i + 1);
-				if(i == 1)
-					tmp_str += "(Коммутируемая БС) ";
-
-				if(i == 0)
-					tmp_str += "(Некоммутируемая БС) ";
-			}
-		}
-		if(states_byte)
-			toJournal(QString("Опрос состояний контакторов.\nВключены контакторы: %1").arg(tmp_str));
-
 		return true;
 	}
 	catch(const QString err)
