@@ -41,9 +41,17 @@ HWModule& SHRModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 //==========================================================================================
 // конструктор класса
 //
-SHRModuleDevice::SHRModuleDevice(ViRsrc _addr): HWDevice()
+SHRModuleDevice::SHRModuleDevice(ViRsrc _addr): HWDevice()/*,
+											   mpsh1_group (1, 4, 1, true),
+											   mpsh2_group (1, 4, 1, true),
+											   mpr1_group  (1, 4, 1, true),
+											   mpr2_group  (1, 4, 1, true)*/
 {
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
+	mpsh1 = 0;
+	mpsh2 = 0;
+	mpr1  = 0;
+	mpr2  = 0;
 }
 //------------------------------------------------------------------------------------------
 // функция инициализации 
@@ -70,54 +78,50 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 	int lines_sh_2[4] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_2};
 	int lines_r_1[5]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_FK_1, CHAN_R_WORK_1};
 	int lines_r_2[5]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_FK_2, CHAN_R_WORK_2};
-	int CntStep;
 	int * lines;
+	int CntStep;
 	int i;
 	int tm[5] = {0, 40000, 100, 100, 0};
-	int chan;
-	int value = 1;
+	Chan_group chan_group(1, 64, 1, true);
+	__int64 maska = 0;
+	__int64 * curdev;
 	//=====================
+	chan_group.clear_channels();
 
 	if (sh)
 		{
-		if (KR) lines = &lines_sh_2[0];
-		else	  lines = &lines_sh_1[0];
+		maska = mpr1|mpr2;
+		if (KR) {lines = &lines_sh_2[0]; maska |= mpsh1; curdev = &mpsh2;}
+		else	{lines = &lines_sh_1[0]; maska |= mpsh2; curdev = &mpsh1;}
 		CntStep = 4;
 		}
 	else
 		{
-		if (KR) lines = &lines_r_2[0];
-		else	lines = &lines_r_1[0];
+		if (KR) {lines = &lines_r_2[0]; curdev = &mpr2;}
+		else	{lines = &lines_r_1[0]; curdev = &mpr1;}
 		CntStep = 5;
 		}
-
+	
 	if (in)
 		{
-		value = 1;
+		chan_group.set_channels_mask(maska);
+		curdev[0] = 0;
 		for ( i = 0;  i < CntStep; i++)
 			{
-			//ols()->set_channel( lines[i], 1);
-			//ols()->set_channel( lines[i], 0);
-			chan = lines[i];
-			Chan_group chan_group(chan, chan, 1, true);
-			chan_group.set_channels(QList<int>() << value);
-			ols()->set_channels(chan_group);
+			curdev[0] |= (1 << lines[i]-1);
+			chan_group.add_channels_mask(1 << lines[i]-1);
+			ols()->set_channels(chan_group, true);
 			if (tm[i]) Sleep(tm[i]);
 			}
 		}
 	else
 		{
-		value = 0;
 		for ( i = CntStep-1; i >= 0; i--)
 			{
-			ols()->set_channel( lines[i], 0);
-			//ols()->set_channel( lines[i], 1);
-			/*
-			chan = lines[i];
-			Chan_group chan_group(chan, chan, 1, true);
-			chan_group.set_channels(QList<int>() << value);
-			ols()->set_channels(chan_group);
-			*/
+			curdev[0] &= ~(1 << (lines[i]-1));
+			maska = mpr1|mpr2|mpsh1|mpsh2;
+			chan_group.set_channels_mask(maska);
+			ols()->set_channels(chan_group, true);
 			if (tm[i]) Sleep(tm[i]);
 			}
 		}
@@ -145,7 +149,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 	if (sh) 
 		{
 		if (KR)	 lines = &lines_sh_2[0];
-		else		 lines = &lines_sh_1[0];
+		else	 lines = &lines_sh_1[0];
 		}
 	else
 		{
@@ -157,7 +161,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 	for (i = 0; i < CntLine; i++)
 		{
 		if (lines[i] >= 32) wait_data[1] |= 1 << (lines[i] - 33);
-		else								wait_data[0] |= 1 << (lines[i] - 1);
+		else				wait_data[0] |= 1 << (lines[i] - 1);
 		}
 
 	try
