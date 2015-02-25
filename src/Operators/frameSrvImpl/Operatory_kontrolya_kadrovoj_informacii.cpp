@@ -2685,3 +2685,86 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 
 	return res;
 }
+
+
+bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname, 
+		const QString& out_path, QStringList& q10Files)
+{
+	q10Files.clear();
+
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	QFile file(fname);
+	QFileInfo fi(file);
+	QLinkedList<VideoCadrInfo*> tmp_vect;
+	QString tmp_str = "";
+	if(!bkoi_desc.checkAllAndConvert(ba, tmp_str, tmp_vect))
+	{
+		toProtocol(tmp_str);
+		return false;
+	}
+	foreach(VideoCadrInfo* vci, tmp_vect)
+	{
+		QString tmp_name = QString("%1/%2_%3").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
+		q10Files.push_back(tmp_name);
+		QFile file(tmp_name);
+		file.open(QIODevice::WriteOnly);
+			
+		QByteArray ret_ba;
+		ret_ba.resize(vci->array_video.count() * 2);
+		int i = -1;
+		foreach(quint16 val, vci->array_video)
+		{
+			ret_ba[++i] = char(val);
+			ret_ba[++i] = char(val >> 8);
+		}
+
+		file.close();
+	}
+	bkoi_desc.clearVideoInf();
+	
+	return true;
+}
+
+int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
+{
+	int res = SUCCESS;
+	if(!FrameConverter::checkDirPath(IMYA_VX_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_VX_DIR));
+		res = LOGIC_ERROR;
+	}
+	
+	if(!FrameConverter::checkDirPath(IMYA_VYX_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_VYX_DIR));
+		res = LOGIC_ERROR;
+	}
+
+	QDir vx_dir(IMYA_VX_DIR), vyx_dir(IMYA_VYX_DIR);
+	
+	QString in_path = vx_dir.absolutePath();
+	
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
+	QStringList q10Files;
+	foreach(const QString& fname, files)
+	{
+		QFile file(QString("%1/%2").arg(in_path).arg(fname));
+		if(!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(fname));
+			res = LOGIC_ERROR;
+			continue;
+		}
+		if(!convertFrameToQ10(file.readAll(), file.fileName(), IMYA_VYX_DIR, q10Files))
+		{
+			toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
+			res = LOGIC_ERROR;
+		}
+	}
+	
+	return res;
+}

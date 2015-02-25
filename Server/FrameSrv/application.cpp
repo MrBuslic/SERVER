@@ -613,3 +613,15 @@ void MApplication::stopSendFrameInf()
 	else
 		(*getModuleReference<MKPRMModule>())->getFrameReceiver().stopSendFrameInf();
 }
+
+void MApplication::imitInfUpdate(QVariantList new_inf, int type)
+{
+	if(type == II_CBK)
+		imit_inf_cbk = new_inf;
+
+	if(type == II_SCHBK)
+		imit_inf_schbk = new_inf;
+	
+	if(type == II_KVIT)
+		imit_kvit_word = new_inf.first().toUInt();
+}

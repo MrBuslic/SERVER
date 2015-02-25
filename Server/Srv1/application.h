@@ -334,6 +334,7 @@ public:
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 	static HMODULE MCA_LIB;
 private:
+	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	struct styk_str
 	{
 		styk_str() : in1(0), in2(0), msg("") {}
@@ -737,6 +738,7 @@ public slots:
 	int CHTENIE_NK(int& IMYA);
 
 	int KONTROL_CBK();
+	int CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE);
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1); //;
@@ -1082,6 +1084,7 @@ public slots:
 	bool connect_mbk07();
 	void dataFromFrameSlot(QVariantList frame_data);
 signals:
+	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	void stopSendFrameInf();
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства

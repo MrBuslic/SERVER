@@ -284,8 +284,6 @@ void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
-	tmp_mon = omnibus2->getMonitor();
-	tmp_mon->fetch_all_chans(msgs);
 }
 
 void Mko_Monitor::end_thread()
@@ -317,14 +315,14 @@ void Mko_Monitor::timer_timeout()
 	}
 }	
 
-void Mko_Monitor::add_client()
+int Mko_Monitor::add_client()
 {
-	clients++;
+	return clients++;
 }
 
-void Mko_Monitor::remove_client()
+int Mko_Monitor::remove_client()
 {
-	clients--;
+	return clients--;
 }
 
 // FIXME: переделать на листенера
@@ -458,16 +456,12 @@ void Mko_Monitor::InitOmniInterface()
 {
 	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor();
-	omnibus2 = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_2, CORE_2));
-	omnibus2->addMonitor();
 }
 
 void Mko_Monitor::DeinitOmniInterface()
 {
 	omnibus->removeMonitor();
 	omnibus.reset();
-	omnibus2->removeMonitor();
-	omnibus2.reset();
 }
 
 void Mko_Monitor::reset_monitor()

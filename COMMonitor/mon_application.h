@@ -41,7 +41,9 @@ public:
 
 private:
 	///Экземпяр монитора
-	Mko_Monitor& mko_monitor;
+	Mko_Monitor* mko_monitor;
+	/// Описание ошибок на этапе инициализации монитора
+	QString err_descr;
 	bool client_answered;
 
 signals:
@@ -59,6 +61,8 @@ signals:
 	void BvStateChanged(int state);
 
 public slots:
+	void getLastError(QString& errstr);
+
 	void checkAlive();
 
 	void setupOKsWatcher(bool activeFlag);
