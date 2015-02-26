@@ -143,3 +143,57 @@
 
 	
 	
+	///////////////////// Операторы для выдачи КПИ через ПУ
+	/// подключение 14Н736
+	int Init14H736(int KR, int MKO);
+
+	/// подключение 14Н737
+	int Init14H737(int KR, int MKO, int FK);
+
+	/// отключение 14Н736
+	int DeInit14H736();
+
+	/// отключение 14Н737
+	int DeInit14H737();
+
+	int UST_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL);
+	int SNYAT_SIGNAL_MPSH_MPR_PUOP(QString UST, QString KR, QString SIGNAL);
+	int SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(QString UST, QString KR);
+	int VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, QVariantList SD1);
+
+
+	/*
+	// войти в синхронизацию
+	// параметры:
+	//		КА - номер КА 
+	//		KP - номер КП 
+	//		SI - номер СИ 
+	//		PK - режим 
+	//		KD - признак необходимости контроля донесения на МКО
+	//		NS - номер вхождения в синхронизацию( если 0,  то приращение текущего счетчика) 
+	//		PKOI - признак комплекта КОИ (игнорируется)
+	//		ККК - признак контроля квитанций в кадре 
+	*/
+	int VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
+
+	/*
+	* \brief выдать КПИ
+	*	\param KANAL	- канал выдачи КПИ (не используется)
+	*	\param KD		- признак необходимости контроля донесения 
+	*	\param VI		- признак вида информации
+	*	\param CHSKPI	- число слов КПИ
+	*   \param RKN		- признак РКН
+	*	\param PKPI2	- признак модификации КПИ2
+	*	\param KPI1	- слова КПИ
+	*/
+	int VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI, 
+						   int RKN, int PKPI2, QVariantList KPI1);
+
+	/// Функция "Режим приема МЦА"
+	int REZHIM_PRIEMA_MCA_PUOP(int REZHIM);
+
+	/// Функция "Задание на работу КА"
+	int ZADANIE_RAB_KA_PUOP(int KA, int SI);
+	
+	/// Функция завершения сеанса связи
+	DWORD EndSeanSv_PUOP();

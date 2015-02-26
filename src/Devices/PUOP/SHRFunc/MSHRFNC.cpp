@@ -155,6 +155,26 @@ int MApplication::DeInit14H737()
 	return 1;
 }
 //---------------------------------------------------------------------------------------
+int MApplication::UST_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL)
+{
+	return NOT_IMPLEMENTED;
+}
+//---------------------------------------------------------------------------
+int MApplication::SNYAT_SIGNAL_MPSH_MPR_PUOP(QString UST, QString KR, QString SIGNAL)
+{
+	return NOT_IMPLEMENTED;
+}
+//---------------------------------------------------------------------------
+int MApplication::SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(QString UST, QString KR)
+{
+	return NOT_IMPLEMENTED;
+}
+//---------------------------------------------------------------------------
+int MApplication::VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, QVariantList SD1)
+{
+	return NOT_IMPLEMENTED;
+}
+//---------------------------------------------------------------------------
 // Функция "Войти в синхронизацию"
 // параметры:
 //		КА - номер КА 
