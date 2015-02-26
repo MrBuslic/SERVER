@@ -58,6 +58,7 @@ signals:
 	void keepClientAlive(int& code);
 	void KSFound(int KS, int chan, QVariantList data);
 	void OnboardTimeTick(int tickId, QDateTime utcStamp);
+	void newPUPS(int pups);
 	void BvStateChanged(int state);
 
 public slots:

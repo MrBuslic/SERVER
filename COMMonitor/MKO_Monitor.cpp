@@ -151,6 +151,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener(pListenerHelper.get()));
+	pPUPS_732_Listener = std::unique_ptr<PUPS_732_Listener>(new PUPS_732_Listener(pListenerHelper.get()));
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 
 	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
@@ -183,6 +184,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 	listeners.push_back(pMessageDumper.get());
 	listeners.push_back(pBU_TimeStamp_Listener.get());
+	listeners.push_back(pPUPS_732_Listener.get());
 	listeners.push_back(pBU_MBK04Data_Listener.get());
 	listeners.push_back(pBU_MkoData_Listener.get());
 	listeners.push_back(pBU_OKCollector_Listener.get());
@@ -468,4 +470,10 @@ void Mko_Monitor::reset_monitor()
 {
 	DeinitOmniInterface();
 	InitOmniInterface();
+}
+
+
+void Mko_Monitor::onNewPUPS(int pups)
+{
+	emit newPUPS(pups);
 }

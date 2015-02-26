@@ -23,6 +23,7 @@
 #include "Listeners/BU_OKCollector.h"
 #include "Listeners/BU_MBK04Data.h"
 #include "Listeners/BU_MkoData.h"
+#include "Listeners/PUPS_732.h"
 
 #include "Cycle/CycleXMLReader.h"
 #include "Cycle/CycleCore.h"
@@ -192,6 +193,7 @@ private:
 	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
 	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
+	std::unique_ptr<PUPS_732_Listener> pPUPS_732_Listener;
 	std::unique_ptr<MessageDumper> pMessageDumper;
 
 	std::unique_ptr<BU_MkoData_ArrayReceiver> pTMCI_CurrentParser;
@@ -243,7 +245,8 @@ signals:
 	void checkAliveSignal();
 	void KSFound(int KS, int chan, QVariantList data);
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
-	
+	void newPUPS(int pups);
+
 	void InitCyclogramSteps();
 	void ForceCyclogramStop();
 
@@ -252,6 +255,7 @@ signals:
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
 	void onExchangeCompleted(BaseXChgListener* listener);
+	void onNewPUPS(int pups);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);
@@ -301,6 +305,7 @@ class MonListenerService : public MonitorServicesInterface
 public:
 	MonListenerService(Mko_Monitor* parent);
 	virtual void SetTimeStamp(int tickId, QDateTime utc) override;
+	virtual void SetNewPUPS(int pups) override;
 	virtual double GetTime() override;
 	virtual void AppendToLog(const QVariantList& what, 
 		ClientMessage::MsgTypes msgtype) override;

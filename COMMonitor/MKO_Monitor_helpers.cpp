@@ -47,6 +47,11 @@ void MonListenerService::SetTimeStamp(int tickId, QDateTime utc)
 	pParent->onTimeTick(tickId, utc);
 }
 
+void MonListenerService::SetNewPUPS(int pups)
+{
+	pParent->onNewPUPS(pups);
+}
+
 MonListenerService::MonListenerService(Mko_Monitor* parent) : pParent(parent)
 {
 
