@@ -451,10 +451,30 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 
 	return res;
 }
-
+//---------------------------------------------------------------------------------------
 int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
 {
 	isCVK = (UST == "ЦВК");
 	return SUCCESS;
+}
+//---------------------------------------------------------------------------------------
+int MApplication::UST_SIGNAL_MPSH_MPR_impl(QString UST, int KR, QString SIGNAL)
+{
+	return UST_SIGNAL_MPSH_MPR_PUOP(UST,KR,SIGNAL);
+}
+//---------------------------------------------------------------------------------------
+int MApplication::SNYAT_SIGNAL_MPSH_MPR_impl(QString UST, QString KR, QString SIGNAL)
+{
+	return SNYAT_SIGNAL_MPSH_MPR_PUOP(UST,KR,SIGNAL);
+}
+//---------------------------------------------------------------------------------------
+int MApplication::SCHIT_SOST_LINIJ_MPSH_MPR_impl(QString UST, QString KR)
+{
+	return SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(UST, KR);
+}
+//---------------------------------------------------------------------------------------
+int MApplication::VYDAT_KMD_MPSH_MPR_impl(int ADR, int PODADR, QString NAPR, QVariantList SD1)
+{
+	return VYDAT_KMD_MPSH_MPR_PUOP(ADR, PODADR, NAPR, SD1);
 }
 //---------------------------------------------------------------------------------------

@@ -992,7 +992,11 @@ public slots:
 	int ZAVERSHENIE_SEANSA_MPSH();
 	int ZADANIE_RAB_KA(int KA, int SI);
 	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
-
+	int UST_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL);
+	int SNYAT_SIGNAL_MPSH_MPR(QString UST, QString KR, QString SIGNAL);
+	int SCHIT_SOST_LINIJ_MPSH_MPR(QString UST, QString KR);
+	int VYDAT_KMD_MPSH_MPR(int ADR, int PODADR, QString NAPR, QVariantList SD1);
+	
 	///////////////////// Операторы для выдачи КПИ через ПУ
 	/// подключение 14Н736
 	int Init14H736(int KR, int MKO);
@@ -1005,6 +1009,13 @@ public slots:
 
 	/// отключение 14Н737
 	int DeInit14H737();
+
+	int UST_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL);
+	int SNYAT_SIGNAL_MPSH_MPR_PUOP(QString UST, QString KR, QString SIGNAL);
+	int SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(QString UST, QString KR);
+	int VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, QVariantList SD1);
+
+
 	/*
 	// войти в синхронизацию
 	// параметры:
