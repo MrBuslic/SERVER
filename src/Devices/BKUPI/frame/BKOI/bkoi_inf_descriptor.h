@@ -19,7 +19,9 @@ public :
 						quint32& count_mark, 
 						QString& msg) const;
 	bool checkTextInf(const QByteArray& ba, QString& str, int flags = 0);
-	bool checkVideoInf(const QByteArray& ba, QString& str);
+	bool checkVideoInfAndConvert(const QByteArray& ba, 
+									QString& str, 
+									QLinkedList<VideoCadrInfo*>& video_inf);
 	bool checkAllAndConvert(const QByteArray& ba, QString& str, QLinkedList<VideoCadrInfo*>& video_inf);
 	bool mathFrames(const QList<QVector<quint16> >& S_list, 
 					const QList<QVector<quint16> >& S2_list, 
@@ -31,7 +33,12 @@ public :
 		frame_converter.clearFrameVideoData();
 	}
 	void setMathPrams(double mu, double delta);
+	int getQ10HeaderSize() const 
+	{
+		return q10_header_size;
+	}
 private:
+	int q10_header_size;
 	//BKOIXMLParser xml_parser;
 	BKOIMath bkoi_math;
 	FrameConverter frame_converter;

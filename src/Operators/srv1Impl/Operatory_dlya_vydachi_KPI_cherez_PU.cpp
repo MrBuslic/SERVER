@@ -457,4 +457,10 @@ int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
 	isCVK = (UST == "ЦВК");
 	return SUCCESS;
 }
+
+int MApplication::VYBOR_UST_UPR_IBEP_impl(QString UST)
+{
+	isCVK_IBEP = (UST == "ЦВК");
+	return SUCCESS;
+}
 //---------------------------------------------------------------------------------------

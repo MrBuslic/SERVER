@@ -185,7 +185,7 @@ private:
 	QString errorMCALIBStr;
 
 	bool isCVK;
-	
+	bool isCVK_IBEP;
 public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
@@ -992,7 +992,7 @@ public slots:
 	int ZAVERSHENIE_SEANSA_MPSH();
 	int ZADANIE_RAB_KA(int KA, int SI);
 	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
-
+	int VYBOR_UST_UPR_IBEP(QString UST);
 	///////////////////// Операторы для выдачи КПИ через ПУ
 	/// подключение 14Н736
 	int Init14H736(int KR, int MKO);
