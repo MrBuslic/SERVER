@@ -13,7 +13,7 @@ int MApplication::Init14H736(int KR, int MKO)
 	bool IsRezerve = false;
 	OMNI_Controller *cntr = shri.cntr;
 	//==================
-		if (MKO) IsRezerve =  true;
+	if (MKO) IsRezerve =  true;
 
 	// зануление старой информации
 	memset(&shri, 0, sizeof(STRMPSHR));
@@ -24,7 +24,7 @@ int MApplication::Init14H736(int KR, int MKO)
 	else     shri.adr = Adr14H736_KR1;
 
 	// запись в линии включения 14H736 и проверка подтверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true);
+//	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true);
 //	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true))
 	{
 		// подготовка контроллера МКО к работе
@@ -107,7 +107,7 @@ int MApplication::DeInit14H736()
     #endif
 */
 	// запись в линии выключения 14H736 и проверка подстверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false);						// запись в линии 
+//	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false);						// запись в линии 
 //	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false))  // чтение состояния линий
 	{
 		// зачистка информации
@@ -181,6 +181,8 @@ int MApplication::VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int N
 	shri.NumSIKP	= SI;		// номер СИ КП
 	shri.CntrKadr	= KKK;      // признак контроля донесения в кадре
 	shri.CntrMKO	= KD;       // признак контроля донесения на МКО
+	if (NS)	shri.NumVx = NS;
+	else	shri.NumVx++;
 
 	shri.PrVxSync  = 0;
 
@@ -302,6 +304,8 @@ DWORD MApplication::EndSeanSv_PUOP()
 		SendMsgMKO(shri.adr, 0x07, 1, 2, &w[0]);
 	ClearWState((WORD *)&shri.State.state);
 
+	shri.PrVxSync  = 0;
+
 	return 0;
 }
 //---------------------------------------------------------------------------------------
@@ -422,7 +426,7 @@ DWORD MApplication::SyncStep1()
 	DWORD	 res = 0;
 	bool	 YesSCHZK;
 	STATEMPSH state;
-	WORD 	  CntRep = 300;
+	WORD 	  CntRep = 500;
 	//==============
 	// if (!shri.pRegim)	Sleep(1);   // Если режим ПК1
 	// else			        Sleep(70);  // Если режим ПК2	  
@@ -452,6 +456,7 @@ DWORD MApplication::SyncStep1()
 		// ожидание получения донесения в ЦБК
 		while (!shri.PrGetwState && CntRep)
 		{
+			QCoreApplication::processEvents();
 			CntRep--;
 			Sleep(10);	
 		}		
@@ -480,6 +485,8 @@ DWORD MApplication::SyncStep1()
 				}
 				return 1;
 			}
+			else	
+				toProtocol("ЦБК: Получена квитанция \"Да СЧЗК\"");					
 		}
 		else				// Если режим 2
 		{
@@ -490,6 +497,8 @@ DWORD MApplication::SyncStep1()
 				toProtocol(str);
 				return 1;
 			}
+			else	
+				toProtocol("ЦБК: Получена квитанция \"Да СЧЗК\"");	
 		}
 	}
 
@@ -503,9 +512,12 @@ DWORD MApplication::SyncStep1()
 
 		if (!YesSCHZK)
 		{
-			toProtocol("Кадр: Нет СЧЗК");
+			toProtocol("Кадр: Получена квитанция \"Нет СЧЗК\"");
 			return 1;
 		}
+		else	
+			toProtocol("Кадр: Получена квитанция \"Да СЧЗК\"");					
+
     }
 
 	// Если режим ПК1 - получение СЧБК 
@@ -523,6 +535,7 @@ DWORD MApplication::SyncStep1()
 		{
 			while (!shri.PrGetSCHBK && CntRep)
 			{
+				QCoreApplication::processEvents();
 				CntRep--;
 				Sleep(10);	
 			}		
@@ -538,6 +551,8 @@ DWORD MApplication::SyncStep1()
 			toProtocol("В запросе на синхронизацию в режиме ПК1 не указано откуда брать информацию о СЧБК");
 			res = 1;
 		}
+
+		//toProtocol"Получена СЧБК");
 	}
 
 	// зачистка битов слова состояния
@@ -680,7 +695,7 @@ DWORD MApplication::KPIStep1()
 	STATEMPSH state;
 	DWORD res;
 	bool YesKPI;
-	WORD CntRep = 300;
+	WORD CntRep = 1500;
 	//===============
 	//	Sleep(1); // истечение времени ожидания
 	Sleep(10); // истечение времени ожидания
@@ -716,6 +731,7 @@ DWORD MApplication::KPIStep1()
 	{
 		while (!shri.PrGetwState && CntRep)
 		{
+			QCoreApplication::processEvents();
 			CntRep--;
 			Sleep(10);
 		}
@@ -736,17 +752,20 @@ DWORD MApplication::KPIStep1()
 			 (shri.wState  == 22)  && (shri.PVI == RKN2))
 		{
 
+			toProtocol("ЦБК: Получена квитанция \"Да КПИ\"");
+
 			// если была выдача КПИ2 - проверка совпадения выданного слова КПИ и полученного ЦБК
 			if ((shri.PVI == KPI2_KS) || (shri.PVI == KPI2_IS))
 			{
 				while (!shri.PrGetKPI_MKO && CntRep)
 				{
+					QCoreApplication::processEvents();
 					CntRep--;
 					Sleep(10);	
 				}		
 				if (!shri.PrGetKPI_MKO)
 				{
-					StopWaitKPI();  // снятие ожидания СЧБК
+					StopWaitKPI();  // снятие ожидания КПИ
 					toProtocol("ЦБК: Ошибка получения информации о выданной КПИ");
 					shri.PrError = 1;
 				}
@@ -754,6 +773,7 @@ DWORD MApplication::KPIStep1()
 				{
 					shri.PrError = CompareKPI();
 					if (shri.PrError) toProtocol("ЦБК: Несовпадение принятой КПИ и исходной");
+					else			  toProtocol("ЦБК: Cовпадение принятой КПИ и исходной");	
 				}
 			}		
 		}
@@ -792,8 +812,10 @@ DWORD MApplication::KPIStep1()
 		if (!YesKPI)
 		{
 			shri.PrError = 1;
-			toProtocol("Кадр: Нет КПИ");
-		}		
+			toProtocol("Кадр: Получена квитанция \"Нет КПИ\"");
+		}
+		else
+			toProtocol("Кадр: Получена квитанция \"Да КПИ\"");
 	}
 
 	if (!shri.CntrMKO && !shri.CntrKadr)
@@ -1102,7 +1124,7 @@ bool MApplication::GetKvitKPI()
 //
 bool  MApplication::GetSCHBK()
 {
-	DWORD dwSCHBK = (DWORD)(sync_frames.getData(SyncFramesClass::KVIT_SCHZK).toULongLong());
+	DWORD dwSCHBK = (DWORD)(sync_frames.getData(SyncFramesClass::SCHBK).toULongLong());
 	shri.SCHBK[0] = (WORD)(dwSCHBK >> 16);  // SCHBK & 0xFFFF;
 	shri.SCHBK[1] = dwSCHBK & 0xFFFF;       // SCHBK >> 16;
 	return true;
