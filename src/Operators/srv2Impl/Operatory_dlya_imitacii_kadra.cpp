@@ -102,9 +102,15 @@ int MApplication::ZADAT_IMIT_SCHBK_impl(int SCHBK)
 			getModuleReference<FRAMEModule>().clear_schbk();
 		else
 			getModuleReference<FRAMEModule>().set_schbk(SCHBK);
+
+		QVariantList imit_vals = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
+		emit imitInfUpdated(imit_vals, II_SCHBK);
 	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+	
+	
+
 	return SUCCESS;
 }
 /**
@@ -145,6 +151,8 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 			getModuleReference<FRAMEModule>().clear_kvit();
 		else
 			getModuleReference<FRAMEModule>().set_kvit(3-_code);
+		
+		emit imitInfUpdated(QVariantList() << _code, II_KVIT);
 	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
@@ -191,9 +199,13 @@ int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
 		std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
 	
 		getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+
+		emit imitInfUpdated(IMYA1, II_CBK);
 	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);
+
+	
 
 	return SUCCESS;
 

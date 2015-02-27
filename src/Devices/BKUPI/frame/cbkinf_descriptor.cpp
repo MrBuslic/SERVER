@@ -596,34 +596,40 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 		return false;
 	}
 
-
-	if(start_itr == frames_inf.end())
+	if(tbv1 == 0)
 	{
-		int old_tbv = tbv1;
 		QList<int> vals = (frames_inf.begin())->getBVList();
-		int start_tbv = vals.first();
-		//поиск следующего кадра с предыдущим дискретом БВ
-		if((start_tbv < tbv1) && (tbv1 < vals.last()))
-		{
-			do
-			{
-				++tbv1;
-				start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
-							);
-			}
-			while((frames_inf.end() != start_itr) && (tbv1 < tbv2));
-		}
-		else
-		{
-			start_itr = frames_inf.begin();
-			tbv1 = start_tbv;
-		}
-		ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
-					.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
-					.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+		tbv1 = vals.first();
 	}
-
+	else
+	{
+		if(start_itr == frames_inf.end())
+		{
+			int old_tbv = tbv1;
+			QList<int> vals = (frames_inf.begin())->getBVList();
+			int start_tbv = vals.first();
+			//поиск следующего кадра с предыдущим дискретом БВ
+			if((start_tbv < tbv1) && (tbv1 < vals.last()))
+			{
+				do
+				{
+					++tbv1;
+					start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+								[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
+								);
+				}
+				while((frames_inf.end() != start_itr) && (tbv1 < tbv2));
+			}
+			else
+			{
+				start_itr = frames_inf.begin();
+				tbv1 = start_tbv;
+			}
+			ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
+						.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+		}
+	}
 	if(end_itr == frames_inf.end())
 	{
 		int old_tbv = tbv2;

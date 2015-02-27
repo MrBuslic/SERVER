@@ -3,7 +3,7 @@
 #include <qtextcodec.h>
 #include <qlinkedlist.h>
 
-BKOIInfDescriptor::BKOIInfDescriptor()
+BKOIInfDescriptor::BKOIInfDescriptor() : q10_header_size(48)
 {
 
 }
@@ -13,10 +13,19 @@ bool BKOIInfDescriptor::setMode(QString mode)
 	return frame_converter.setMode(mode);
 }
 
-bool BKOIInfDescriptor::checkVideoInf(const QByteArray& ba, QString& str)
+bool BKOIInfDescriptor::checkVideoInfAndConvert(const QByteArray& ba, 
+												QString& str, 
+												QLinkedList<VideoCadrInfo*>& video_inf)
 {
 	frame_converter.setPSPRemoveFlag(false);
-	return frame_converter.CadrAnalysis(ba, str, KadrStruct::VIDEO_INF);
+	bool res = frame_converter.CadrAnalysis(ba, str, KadrStruct::VIDEO_INF);
+	foreach(auto val, video_inf)
+		delete val;
+
+	video_inf.clear();
+
+	video_inf = frame_converter.getVideoInfVect();
+	return res;
 }
 
 bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str, int flags)

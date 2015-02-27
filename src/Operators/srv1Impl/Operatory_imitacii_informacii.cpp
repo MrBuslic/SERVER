@@ -187,6 +187,8 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 		return flag;
 	}
 
+	emit imitInfUpdated(imit_inf_schbk, II_SCHBK);
+
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
@@ -246,6 +248,9 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 	};
 	
 	imit_kvit_word = dataWord;
+
+	emit imitInfUpdated(QVariantList() << dataWord, II_KVIT);
+
  	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 9, 
 		QVariantList() << dataWord);
 }; 
@@ -277,7 +282,9 @@ int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA)
 		emit emitRemoteCall("ЗАДАТЬ_ИМИТ_ИНФ_ЦБК", QVariantList() << QVariant(IMYA), flag);
 		return flag;
 	}
-	
+
+	emit imitInfUpdated(imit_inf_cbk, II_CBK);
+
 	return ZADAT_DANNYE_impl(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 

@@ -1,6 +1,7 @@
 //==============================================================//
 //			 Объявления функций выдачи через ЦБК				//
 //==============================================================//
+
 	int PODKLYUCHIT_MPSH_impl_CVK(int KR, int MKO);
 	int OTKLYUCHIT_MPSH_impl_CVK();
 	int PODKLYUCHIT_MPR_impl_CVK(int KR, int MKO, int FK);
@@ -10,6 +11,64 @@
 	int REZHIM_PRIEMA_MCA_impl_CVK(int REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH_impl_CVK();
 	int ZADANIE_RAB_KA_impl_CVK(int KA, int SI);
+
+//==============================================================//
+//			 Объявления функций выдачи через ПУОП				//
+//==============================================================//
+
+	/// подключение 14Н736
+	int Init14H736(int KR, int MKO);
+
+	/// подключение 14Н737
+	int Init14H737(int KR, int MKO, int FK);
+
+	/// отключение 14Н736
+	int DeInit14H736();
+
+	/// отключение 14Н737
+	int DeInit14H737();
+
+	int UST_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL);
+	int SNYAT_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL);
+	int SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(QString UST, int KR);
+	int VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1);
+
+	/*
+	// войти в синхронизацию
+	// параметры:
+	//		КА - номер КА 
+	//		KP - номер КП 
+	//		SI - номер СИ 
+	//		PK - режим 
+	//		KD - признак необходимости контроля донесения на МКО
+	//		NS - номер вхождения в синхронизацию( если 0,  то приращение текущего счетчика) 
+	//		PKOI - признак комплекта КОИ (игнорируется)
+	//		ККК - признак контроля квитанций в кадре 
+	*/
+	int VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
+
+	/*
+	* \brief выдать КПИ
+	*	\param KANAL	- канал выдачи КПИ (не используется)
+	*	\param KD		- признак необходимости контроля донесения 
+	*	\param VI		- признак вида информации
+	*	\param CHSKPI	- число слов КПИ
+	*   \param RKN		- признак РКН
+	*	\param PKPI2	- признак модификации КПИ2
+	*	\param KPI1	- слова КПИ
+	*/
+	int VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI, 
+						   int RKN, int PKPI2, QVariantList KPI1);
+
+	/// Функция "Режим приема МЦА"
+	int REZHIM_PRIEMA_MCA_PUOP(int REZHIM);
+
+	/// Функция "Задание на работу КА"
+	int ZADANIE_RAB_KA_PUOP(int KA, int SI);
+	
+	/// Функция завершения сеанса связи
+	DWORD EndSeanSv_PUOP();
+
 
 //==============================================================//
 //		 Объявления функций для синхронизации					//
@@ -103,15 +162,6 @@
 
 	/// Печать сообщения контроллера МКО
 	void PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * w);
-
-	/// слот получения ПУПСа
-	//void slotWaitPUPS(int KS, int chan, QVariantList data);
-
-	/// слот получения КПИ
-	//void slotGetKPI(int KS, int chan, QVariantList data);
-
-	/// слот получения СЧБК
-	//void slotGetSCHBK(int KS, int chan, QVariantList data);
 
 	/// Сравнение полученной КПИ и исходной
 	DWORD CompareKPI();

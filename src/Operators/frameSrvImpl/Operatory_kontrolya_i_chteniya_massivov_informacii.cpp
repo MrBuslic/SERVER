@@ -141,8 +141,17 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	int int_bv = decode_bv_to_tick(BV);
-	QMap<WORD, WORD> m_arr_data;
-	pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
+
+	QList<int> m_num_list = QList<int>() << m_ind;
+	QStringList str_list;
+	QMap<int, QMap<WORD, WORD> > vals;
+	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, str_list))
+		res = LOGIC_ERROR;
+
+	foreach(const QString& str, str_list)
+		toProtocol(str);
+
+	QMap<WORD, WORD> m_arr_data = vals.value(int_bv);
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{

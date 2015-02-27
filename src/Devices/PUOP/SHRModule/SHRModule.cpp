@@ -13,6 +13,23 @@ extern "C"
 SHRModule::SHRModule()
 {
 	AddDevice<SHRModuleDevice>("МПШ МПР", "0");
+/*
+	// Формирование карты наименований ответных сигналов
+	SignTxt[9]  = "\"ГОТОВ К ЦУ\"";
+	SignTxt[14] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
+	SignTxt[12] = "\"ВКЛЮЧЕНО\"";
+	SignTxt[11] = "\"ИСПРАВНО\"";
+	SignTxt[13] = "\"ПОДКЛЮЧЕНО\"";
+	SignTxt[10] = "\"РАБОТА УСТАНОВЛЕНА\"";
+	SignTxt[26] = "\"ГОТОВ К ЦУ\"";
+	SignTxt[32] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
+	SignTxt[30] = "\"ВКЛЮЧЕНО\"";
+	SignTxt[28] = "\"ИСПРАВНО\"";
+	SignTxt[31] = "\"ПОДКЛЮЧЕНО\"";
+	SignTxt[25] = "\"РАБОТА ФК УСТАНОВЛЕНА\"";
+	SignTxt[27] = "\"РАБОТА УСТАНОВЛЕНА\"";
+	SignTxt[29] = "\"ЗАХВАТ ПСП\"";
+*/
 }
 //------------------------------------------------------------------------------------------
 // функция самотестирования
@@ -70,18 +87,18 @@ void SHRModuleDevice::deinit()
 //
 void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 {
-	int lines_sh_1[4] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_1};
-	int lines_sh_2[4] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_2};
-	int lines_r_1[5]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_FK_1, CHAN_R_WORK_1};
-	int lines_r_2[5]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_FK_2, CHAN_R_WORK_2};
-	int * lines;
-	int CntStep;
-	int i;
-	int tm[5] = {0, 40000, 100, 100, 0};
-	Chan_group chan_group(1, 64, 1, true);
-	VERY_LONG maska = 0;
-	VERY_LONG * curdev;
-	QList<QString> Name_Signals;
+	int				lines_sh_1[4] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_1};
+	int				lines_sh_2[4] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_2};
+	int				lines_r_1[5]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_FK_1, CHAN_R_WORK_1};
+	int				lines_r_2[5]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_FK_2, CHAN_R_WORK_2};
+	int *			lines;
+	int				CntStep;
+	int				i;
+	int				tm[5]		  = {0, 40000, 100, 100, 0};
+	Chan_group		chan_group(1, 64, 1, true);
+	VERY_LONG		maska		 = 0;
+	VERY_LONG *		curdev;
+	QList<QString>	Name_Signals;
 	//=====================
 	chan_group.clear_channels();
 
@@ -180,7 +197,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 if (wait_data != arr)
 	{	
 	if (KR) dw = (DWORD)arr>>32;
-	else		dw = (DWORD)arr&0x00000000FFFFFFFF;
+	else	dw = (DWORD)arr&0x00000000FFFFFFFF;
 	if (in)
 		GetErrorsTxt(sh, in, dw);
 	}
@@ -196,42 +213,86 @@ if (wait_data != arr)
 return 0;
 }
 //------------------------------------------------------------------------------------------
+//	Функция установки отдельного сигнала
+//  параметры:
+//		chan - номер канала значение которого мы хотим изменить
+//		val  - значение которое мы хотим установить в канале
+//		
+void SHRModuleDevice::SetSignal(int chan, int val)
+{
+	VERY_LONG data  = 1 << (chan-1);
+	VERY_LONG maska = 1 << (chan-1);
+	//=====================
+	Chan_group chan_group(chan, chan, 1, true);
+	chan_group.set_channels_mask(data);
+	chan_group.set_mask(maska);
+	ols()->set_channels(chan_group, true);
+}
+//------------------------------------------------------------------------------------------
+// Функция получения установленных сигналов для устройства
+//  параметры:
+//		sh - признак устройства 14Н736(true) или 14Н737(false)
+//		KR - комплект резервирования
+//	
+void SHRModuleDevice::GetSignals(bool sh, int KR)
+{
+	VERY_LONG	arr;
+	DWORD		dw;
+	int			lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
+	int			lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
+	int			i;
+	//==========================================
+	// чтение данных каналов модуля
+	ols()->read_channels(1, &arr);
+
+	if (KR) dw = (DWORD)arr >> 16;
+	else    dw = (DWORD)arr & 0x00000000FFFFFFFF;
+
+	if (sh)
+		{
+		SSignalClass::Instance().toProtocol(QString("МПШ%1:").arg(KR));
+		for (i = 0; i < 5; i++)
+			{
+			if (!(dw & (1 << (lines_sh[i]-1)))) 
+				SSignalClass::Instance().toProtocol(QString("Установлен сигнал - %1").arg(SignTxt[lines_sh[i]]));
+			else
+				SSignalClass::Instance().toProtocol(QString("Отсуствует сигнал - %1").arg(SignTxt[lines_sh[i]]));
+			}
+		}
+	else
+		{
+		SSignalClass::Instance().toProtocol(QString("МПР%1:").arg(KR));
+		for (i = 0; i < 6; i++)
+			{
+			if (!(dw & (1 << (lines_r[i]-1)))) 
+				SSignalClass::Instance().toProtocol(QString("Установлен сигнал - %1").arg(SignTxt[lines_r[i]]));
+			else
+				SSignalClass::Instance().toProtocol(QString("Отсуствует сигнал - %1").arg(SignTxt[lines_r[i]]));
+			}
+		}
+}
+//------------------------------------------------------------------------------------------
 // функция журналирования перечня неполученных сигналов 14Н736/14Н737
 // sh - признак устройства 14Н736(true) или 14Н737(false)
+// in - признак включения(1) / отключения(0)
 // dw - полученное значение линий
 //
 void SHRModuleDevice::GetErrorsTxt(bool sh, bool in, DWORD dw)
 {
 	QString Text;
-	std::map<int, QString> ErrTxt;
-	ErrTxt[9]  = "\"ГОТОВ К ЦУ\"";
-	ErrTxt[14] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
-	ErrTxt[12] = "\"ВКЛЮЧЕНО\"";
-	ErrTxt[11] = "\"ИСПРАВНО\"";
-	ErrTxt[13] = "\"ПОДКЛЮЧЕНО\"";
-	ErrTxt[10] = "\"РАБОТА УСТАНОВЛЕНА\"";
-	ErrTxt[26] = "\"ГОТОВ К ЦУ\"";
-	ErrTxt[32] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
-	ErrTxt[30] = "\"ВКЛЮЧЕНО\"";
-	ErrTxt[28] = "\"ИСПРАВНО\"";
-	ErrTxt[31] = "\"ПОДКЛЮЧЕНО\"";
-	ErrTxt[25] = "\"РАБОТА ФК УСТАНОВЛЕНА\"";
-	ErrTxt[27] = "\"РАБОТА УСТАНОВЛЕНА\"";
-	ErrTxt[29] = "\"ЗАХВАТ ПСП\"";
-
 	int lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
 	int lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
 	int i;
 	//==========================================
 	if (in) Text = "Нет сигнала ";
-	else		Text = "Висит сигнал ";
+	else	Text = "Висит сигнал ";
 
 	if (sh)
 		{
 		for (i = 0; i < 5; i++)
 			{
 			if (!(dw & (1 << (lines_sh[i]-1)))) 
-				SSignalClass::Instance().toProtocol(QString("%1%2").arg(Text).arg(ErrTxt[lines_sh[i]]));
+				SSignalClass::Instance().toProtocol(QString("%1%2").arg(Text).arg(SignTxt[lines_sh[i]]));
 			}
 		}
 	else
@@ -239,7 +300,7 @@ void SHRModuleDevice::GetErrorsTxt(bool sh, bool in, DWORD dw)
 		for (i = 0; i < 6; i++)
 			{
 			if (!(dw & (1 << (lines_r[i]-1)))) 
-				SSignalClass::Instance().toProtocol(QString("%1%2").arg(Text).arg(ErrTxt[lines_r[i]]));
+				SSignalClass::Instance().toProtocol(QString("%1%2").arg(Text).arg(SignTxt[lines_r[i]]));
 			}
 		}
 }
