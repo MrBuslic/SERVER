@@ -2324,6 +2324,15 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			std::copy(cadr_stream.begin() + start, cadr_stream.begin() + start + this->string_length, std::back_inserter(input_data_IK15.input_cadr));
 		}
 
+		if(input_data_IK15.mode == ConversionData::A1)
+			output->conversion_mode = "А1";
+
+		if(input_data_IK15.mode == ConversionData::A2)
+			output->conversion_mode = "А2";
+
+		if(input_data_IK15.mode == ConversionData::A4)
+			output->conversion_mode = "А4";
+
 		//Преобразуем видеоинформацию
 		Proc_vosst_adapter::Proc_vosst_procedure(input_data_IK15, output);
 		//Анализируем массив ошибок контрольной суммы, выводим информацию

@@ -325,6 +325,7 @@ public slots:
 	int SOBYTIYA_KB_VCH(QString BV, QString VID);
 	int ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON);
 	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
+	int POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON);
 private:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"

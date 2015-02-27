@@ -21,7 +21,7 @@ public:
 protected:
 	quint8 getCRC(const QByteArray& ba);
 	void controlI(const QByteArray& ba);
-	void controlU(const QByteArray& ba);
+	void controlU(const QByteArray& ba, bool need_show_err);
 	QByteArray request(quint8 adr, bool& ok);//adr: 0- напряжение, 1 - ток
 	bool addCRC(QByteArray& ba);
 private:

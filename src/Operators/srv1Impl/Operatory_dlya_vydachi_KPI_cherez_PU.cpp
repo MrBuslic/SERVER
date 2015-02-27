@@ -106,7 +106,7 @@ int MApplication::PODKLYUCHIT_MPSH_impl_CVK(int KR, int MKO)
 	if(inc_14h736 != NULL)
 	{
 		ibep_thread.mutex.lock();
-		res =  inc_14h736(KR, MKO);
+		res =  inc_14h736(KR, MKO) & 0xffff;
 		ibep_thread.mutex.unlock();
 		
 	}
@@ -134,7 +134,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl_CVK()
 	{
 		
 		ibep_thread.mutex.lock();
-		res =  close_14h736();
+		res =  close_14h736() & 0xffff;
 		ibep_thread.mutex.unlock();
 	}
 	else
@@ -159,7 +159,7 @@ int MApplication::PODKLYUCHIT_MPR_impl_CVK(int KR, int MKO, int FK)
 	if(inc_14h737 != NULL)
 	{
 		ibep_thread.mutex.lock();
-		res =  inc_14h737(KR, MKO, FK);
+		res =  inc_14h737(KR, MKO, FK) & 0xffff;
 		ibep_thread.mutex.unlock();
 		
 	}
@@ -186,7 +186,7 @@ int MApplication::OTKLYUCHIT_MPR_impl_CVK()
 	if(close_14h737 != NULL)
 	{
 		ibep_thread.mutex.lock();
-		res =  close_14h737();
+		res =  close_14h737() & 0xffff;
 		ibep_thread.mutex.unlock();
 
 	}
@@ -415,7 +415,7 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl_CVK()
 	if(end_seans != NULL)
 	{
 		ibep_thread.mutex.lock();
-		res =  end_seans();
+		res =  end_seans() & 0xffff;
 		ibep_thread.mutex.unlock();
 		
 	}
@@ -442,7 +442,7 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 	if(set_param != NULL)
 	{
 		ibep_thread.mutex.lock();
-		res =  set_param(KA, SI);
+		res =  set_param(KA, SI) & 0xffff;
 		ibep_thread.mutex.unlock();
 		
 	}
@@ -451,10 +451,43 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 
 	return res;
 }
-
+//---------------------------------------------------------------------------------------
 int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
 {
 	isCVK = (UST == "ЦВК");
+	if(!isCVK && MCA_LIB)
+	{
+		if(MCA_LIB)
+			OTKL_IBEP_impl_CVK();
+		else
+			ibep_thread.stopSend();
+	}
 	return SUCCESS;
+}
+
+int MApplication::VYBOR_UST_UPR_IBEP_impl(QString UST)
+{
+	isCVK_IBEP = (UST == "ЦВК");
+	return SUCCESS;
+}
+//---------------------------------------------------------------------------------------
+int MApplication::UST_SIGNAL_MPSH_MPR_impl(QString UST, int KR, QString SIGNAL)
+{
+	return UST_SIGNAL_MPSH_MPR_PUOP(UST,KR,SIGNAL);
+}
+//---------------------------------------------------------------------------------------
+int MApplication::SNYAT_SIGNAL_MPSH_MPR_impl(QString UST, int KR, QString SIGNAL)
+{
+	return SNYAT_SIGNAL_MPSH_MPR_PUOP(UST,KR,SIGNAL);
+}
+//---------------------------------------------------------------------------------------
+int MApplication::SCHIT_SOST_LINIJ_MPSH_MPR_impl(QString UST, int KR)
+{
+	return SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(UST, KR);
+}
+//---------------------------------------------------------------------------------------
+int MApplication::VYDAT_KMD_MPSH_MPR_impl(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1)
+{
+	return VYDAT_KMD_MPSH_MPR_PUOP(ADR, PODADR, NAPR, CHSD, SD1);
 }
 //---------------------------------------------------------------------------------------

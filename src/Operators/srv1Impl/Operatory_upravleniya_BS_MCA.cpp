@@ -4,7 +4,7 @@
 
 int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 {
-	if (isCVK)
+	if(isCVK_IBEP)
 		return SOSTOYANIE_IBEP_impl_CVK(IMYA);
 	else
 	{
@@ -28,7 +28,7 @@ int MApplication::SOSTOYANIE_IBEP_impl(QVariant& IMYA)
 
 int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return INFORMACIYA_IBEP_impl_CVK(IMYA);
 	else
 	{
@@ -58,15 +58,15 @@ int MApplication::INFORMACIYA_IBEP_impl(QVariant& IMYA)
 
 int MApplication::PODKL_K_IBEP_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return PODKL_K_IBEP_impl_CVK();
 	else
 	{
 		int res = LOGIC_ERROR;
 		if(ibep_cl.connectToIbep())
 		{
-			ibep_timer.start(1000);
-			ibep_thread.start();
+			ibep_thread.stopSend();
+			ibep_timer.start(300);
 			res = SUCCESS;
 		}
 		return res;
@@ -76,7 +76,7 @@ int MApplication::PODKL_K_IBEP_impl()
 int MApplication::OTKL_IBEP_impl()
 {
 	int res = SUCCESS;
-	if(isCVK)
+	if(isCVK_IBEP)
 		res = OTKL_IBEP_impl_CVK();
 	else 
 	{
@@ -95,7 +95,7 @@ int MApplication::OTKL_IBEP_impl()
 
 int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return USTANOVKA_NAPR_IBEP_impl_CVK(NAPR);
 	else 
 	{
@@ -109,7 +109,7 @@ int MApplication::USTANOVKA_NAPR_IBEP_impl(double NAPR)
 
 int MApplication::PODKL_KOMMUT_BS_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return PODKL_KOMMUT_BS_impl_CVK();
 	else
 	{
@@ -123,7 +123,7 @@ int MApplication::PODKL_KOMMUT_BS_impl()
 
 int MApplication::OTKL_KOMMUT_BS_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return OTKL_KOMMUT_BS_impl_CVK();
 	else
 	{
@@ -137,7 +137,7 @@ int MApplication::OTKL_KOMMUT_BS_impl()
 
 int MApplication::PODKL_NEKOMMUT_BS_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return PODKL_NEKOMMUT_BS_impl_CVK();
 	else 
 	{
@@ -151,7 +151,7 @@ int MApplication::PODKL_NEKOMMUT_BS_impl()
 
 int MApplication::OTKL_NEKOMMUT_BS_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return OTKL_NEKOMMUT_BS_impl_CVK();
 	else 
 	{
@@ -165,47 +165,62 @@ int MApplication::OTKL_NEKOMMUT_BS_impl()
 
 int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return PERIOD_TOKA_UTECHKI_impl_CVK(VREMYA);
-	else 
+	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
 
 int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return VKL_KONTROL_TOKA_UTECHKI_impl_CVK();
 	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
 
 int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return OTKL_KONTROL_TOKA_UTECHKI_impl_CVK();
 	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
 
 int MApplication::PODKL_K_CVK_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return PODKL_K_CVK_impl_CVK();
 	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
 
 int MApplication::OTKL_CVK_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return OTKL_CVK_impl_CVK();
 	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
 
 int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return USTANOVIT_NPK_MOSHH_impl_CVK(N, PR);
 	else
 	{
@@ -217,15 +232,18 @@ int MApplication::USTANOVIT_NPK_MOSHH_impl(int N, QString PR)
 
 int MApplication::SNYAT_NPK_MOSHH_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return SNYAT_NPK_MOSHH_impl_CVK();
 	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
 
 int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return USTANOVIT_NPK_IZOLYACII_impl_CVK(R, PR);
 	else
 		return NOT_IMPLEMENTED;
@@ -233,8 +251,11 @@ int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
 
 int MApplication::SNYAT_NPK_IZOLYACII_impl()
 {
-	if(isCVK)
+	if(isCVK_IBEP)
 		return SNYAT_NPK_IZOLYACII_impl_CVK();
 	else
+	{
+		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
 		return NOT_IMPLEMENTED;
+	}
 }
