@@ -178,6 +178,7 @@ public:
 #endif
 
 #include "upravlenie_ibep.h"
+
 private:
 
 //-------------------------------------------------------------
@@ -994,9 +995,12 @@ public slots:
 	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
 	int VYBOR_UST_UPR_IBEP(QString UST);
 	int UST_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL);
-	int SNYAT_SIGNAL_MPSH_MPR(QString UST, QString KR, QString SIGNAL);
-	int SCHIT_SOST_LINIJ_MPSH_MPR(QString UST, QString KR);
-	int VYDAT_KMD_MPSH_MPR(int ADR, int PODADR, QString NAPR, QVariantList SD1);
+	int SNYAT_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL);
+	int SCHIT_SOST_LINIJ_MPSH_MPR(QString UST, int KR);
+	int VYDAT_KMD_MPSH_MPR(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1);
+
+public:
+	#include <SHRFunc\MSHRFNC.h>
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -1017,7 +1021,6 @@ private:
 	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
-	#include <SHRFunc\MSHRFNC.h>
 /////////////////////////////////////////////////////////
 public slots:
 	void sendIbepData();
