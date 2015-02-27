@@ -2352,7 +2352,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 			QString type = "";
 			if(val_spk_mode == 3)
-				type = QString("fkpch%1").arg(i ? "spk" : "upk");
+				type = QString("fkpch%1").arg((tepm_video_params_array[i].picture_type == PictureType::SPK) ? "spk" : "upk");
 			else
 				type = QString("%1").arg(val_spk_mode ? "upk" : "spk");
 
@@ -2374,7 +2374,8 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 					quint32 tmp_val =  start + border.left_border + m_str_count;
 					if(tmp_val > output->mask.size())
-						m_str_count = output->mask.size() - start - border.left_border;
+						m_str_count = output->
+						mask.size() - start - border.left_border;
 
 					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
 				}
@@ -2385,15 +2386,11 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			auto f_itr = std::find_if(output->array_video.begin(), output->array_video.end(), 
 										[](const unsigned short& val){ return (val == 0xffff);}
 									 );
-			
 			if(f_itr != output->array_video.end())
 				frame_stop_byte = std::distance(output->array_video.begin(), f_itr);
+			frame_stop_byte -= output->count_number;//маскируем последнюю строку после получения символа окончания кадра
 			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
-			/*for(int i = 0; i < output->array_video.size(); ++i)
-			{
-				if(output->array_video[i] == 0x0)
-					output->mask[i] = 1;
-			}*/
+
 			output->type = type;
 			vci_vect.push_back(output);
 

@@ -13,23 +13,6 @@ extern "C"
 SHRModule::SHRModule()
 {
 	AddDevice<SHRModuleDevice>("МПШ МПР", "0");
-/*
-	// Формирование карты наименований ответных сигналов
-	SignTxt[9]  = "\"ГОТОВ К ЦУ\"";
-	SignTxt[14] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
-	SignTxt[12] = "\"ВКЛЮЧЕНО\"";
-	SignTxt[11] = "\"ИСПРАВНО\"";
-	SignTxt[13] = "\"ПОДКЛЮЧЕНО\"";
-	SignTxt[10] = "\"РАБОТА УСТАНОВЛЕНА\"";
-	SignTxt[26] = "\"ГОТОВ К ЦУ\"";
-	SignTxt[32] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
-	SignTxt[30] = "\"ВКЛЮЧЕНО\"";
-	SignTxt[28] = "\"ИСПРАВНО\"";
-	SignTxt[31] = "\"ПОДКЛЮЧЕНО\"";
-	SignTxt[25] = "\"РАБОТА ФК УСТАНОВЛЕНА\"";
-	SignTxt[27] = "\"РАБОТА УСТАНОВЛЕНА\"";
-	SignTxt[29] = "\"ЗАХВАТ ПСП\"";
-*/
 }
 //------------------------------------------------------------------------------------------
 // функция самотестирования
@@ -65,6 +48,24 @@ SHRModuleDevice::SHRModuleDevice(ViRsrc _addr): HWDevice()
 	mpsh2 = 0;
 	mpr1  = 0;
 	mpr2  = 0;
+
+	// Формирование карты наименований ответных сигналов
+	SignTxt[9]  = "\"ГОТОВ К ЦУ\"";
+	SignTxt[14] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
+	SignTxt[12] = "\"ВКЛЮЧЕНО\"";
+	SignTxt[11] = "\"ИСПРАВНО\"";
+	SignTxt[13] = "\"ПОДКЛЮЧЕНО\"";
+	SignTxt[10] = "\"РАБОТА УСТАНОВЛЕНА\"";
+	SignTxt[26] = "\"ГОТОВ К ЦУ\"";
+	SignTxt[32] = "\"БЛОКИРОВКА УСТАНОВЛЕНА\"";
+	SignTxt[30] = "\"ВКЛЮЧЕНО\"";
+	SignTxt[28] = "\"ИСПРАВНО\"";
+	SignTxt[31] = "\"ПОДКЛЮЧЕНО\"";
+	SignTxt[25] = "\"РАБОТА ФК УСТАНОВЛЕНА\"";
+	SignTxt[27] = "\"РАБОТА УСТАНОВЛЕНА\"";
+	SignTxt[29] = "\"ЗАХВАТ ПСП\"";
+
+	mask = 0x001F000F001F000F;
 }
 //------------------------------------------------------------------------------------------
 // функция инициализации 
@@ -279,29 +280,27 @@ void SHRModuleDevice::GetSignals(bool sh, int KR)
 //
 void SHRModuleDevice::GetErrorsTxt(bool sh, bool in, DWORD dw)
 {
-	QString Text;
-	int lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
-	int lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
-	int i;
+	int		lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
+	int		lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
+	int *	lines;
+	int		count = 5;
+	int		i;
 	//==========================================
-	if (in) Text = "Нет сигнала ";
-	else	Text = "Висит сигнал ";
+	if (sh) {lines = &lines_sh[0]; count = 5;}
+	else	{lines = &lines_r[0];  count = 6;}
 
-	if (sh)
+	for (i = 0; i < count; i++)
+	{
+		if (in)
 		{
-		for (i = 0; i < 5; i++)
-			{
-			if (!(dw & (1 << (lines_sh[i]-1)))) 
-				SSignalClass::Instance().toProtocol(QString("%1%2").arg(Text).arg(SignTxt[lines_sh[i]]));
-			}
+			if (!(dw & (1 << (lines_sh[i]-1))))
+				SSignalClass::Instance().toProtocol(QString("Нет сигнала %1").arg(SignTxt[lines[i]]));
 		}
-	else
+		else
 		{
-		for (i = 0; i < 6; i++)
-			{
-			if (!(dw & (1 << (lines_r[i]-1)))) 
-				SSignalClass::Instance().toProtocol(QString("%1%2").arg(Text).arg(SignTxt[lines_r[i]]));
-			}
+			if (dw & (1 << (lines_sh[i]-1)))
+				SSignalClass::Instance().toProtocol(QString("Висист сигнал %1").arg(SignTxt[lines[i]]));
 		}
+	}
 }
 //------------------------------------------------------------------------------------------

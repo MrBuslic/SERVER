@@ -173,6 +173,8 @@ int MApplication::UST_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL)
 		toProtocol("У устройства МПШ нет сигнала \"РАБОТА_ФК\"");
 		return 1;
 	}
+
+
 	toProtocol("Оператор пока не реализован");
 	return 0;
 }
