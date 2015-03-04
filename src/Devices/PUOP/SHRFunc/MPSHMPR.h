@@ -560,7 +560,8 @@ typedef struct _STRMPSHR
                 
 			 NumChan:1,					// номер канала МКО (основной/резервный)
 
-			 reserve:22;				// резерв
+			 PrWorkFK,					// признак работы ФК
+			 reserve:21;				// резерв
 
 	STATEMPSH	State;				// слово состояния МПШ
 	BYTE		Step;				// номер текущего подшага 

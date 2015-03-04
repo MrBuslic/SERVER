@@ -24,8 +24,8 @@ int MApplication::Init14H736(int KR, int MKO)
 	else     shri.adr = Adr14H736_KR1;
 
 	// запись в линии включения 14H736 и проверка подтверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true);
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true))
+	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true, false);
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true, false))
 	{
 		// подготовка контроллера МКО к работе
 		if (!shri.cntr)
@@ -50,7 +50,12 @@ int MApplication::Init14H737(int KR, int MKO, int FK)
 {
 	#ifndef NoMWorkPR
 	bool IsRezerve = false;
+	bool IsFK;
 	//==================
+	if (FK) IsFK = true;
+	else	IsFK = false;
+	shri.PrWorkFK = FK;
+
 	if (MKO) IsRezerve =  true;
 	#endif
 
@@ -58,8 +63,8 @@ int MApplication::Init14H737(int KR, int MKO, int FK)
 	else	shri.adr_r = Adr14H737_KR1;
 
 	// запись в линии включения 14H737 и проверка подтверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(false, KR, true);			// запись в линии 
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, KR, true))  // чтение состояния линий
+	(*getModuleReference<SHRModule>())->InOutDevice(false, KR, true, IsFK);			// запись в линии 
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, KR, true, IsFK))  // чтение состояния линий
 		{
 		#ifndef NoMWorkPR
 		// подготовка контроллера МКО к работе (на случай задания параметров МПР до подключения МПШ)
@@ -107,8 +112,8 @@ int MApplication::DeInit14H736()
     #endif
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false);			// запись в линии 
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false))  // чтение состояния линий
+	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false, false);			// запись в линии 
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false, false))   // чтение состояния линий
 	{
 		// зачистка информации
 		shri.PrVxSync = 0;	
@@ -127,8 +132,8 @@ int MApplication::DeInit14H737()
 		return 0;
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false);			// запись в линии 
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false))   // чтение состояния линий
+	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK);				// запись в линии 
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK))    // чтение состояния линий
 	{
 		#ifndef NoWorkMKO
 		if (!shri.PrMPSHin)
@@ -386,8 +391,12 @@ int MApplication::VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI,
 	std::transform(KPI1.begin(), KPI1.end(), kpi_buf.begin(), [](const QVariant& val) {	return val.toInt(); });
 	std::copy(kpi_buf.begin(), kpi_buf.end(), shri.KPI);
 
-	shri.PrRCN     = RKN;			// признак РКН
-	shri.PrKPI     = PKPI2;			// признак КПИ2	
+	//shri.PrRCN     = RKN;			// признак РКН
+	if ((VI == 3)||(VI == 5))	shri.PrRCN = 1;
+	else						shri.PrRCN = 0;
+	if (VI == 4)				shri.PrKPI     = 1;
+	else						shri.PrKPI     = 0;
+	//shri.PrKPI     = PKPI2;			// признак КПИ2	
 	shri.PVI       = mPVI[PVI];		// признак вида информации
 	shri.CntrMKO   = KD;			// признак необходимости контроля донесения на МКО 
 
