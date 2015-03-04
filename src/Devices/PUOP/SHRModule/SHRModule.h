@@ -37,14 +37,14 @@
 #define CHAN_SET_INCLUDE_1		12	// канал приема сигнала "ВКЛЮЧЕНО"						1КР
 #define CHAN_SET_OK_1			11	// канал приема сигнала "ИСПРАВНО"						1КР
 #define CHAN_SET_CONNECT_1		13	// канал приема сигнала "ПОДКЛЮЧЕНО"					1КР
-#define CHAN_SET_WORK_1			10	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"	1КР
+#define CHAN_SET_WORK_1			10	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"			1КР
 
 #define CHAN_READY_CU_2			41	// канал приема сигнала "ГОТОВ К ЦУ"					2КР
 #define CHAN_SET_BLOCK_2		46	// канал приема сигнала "БЛОКИРОВКА УСТАНОВЛЕНА"		2КР
 #define CHAN_SET_INCLUDE_2		44	// канал приема сигнала "ВКЛЮЧЕНО"						2КР
 #define CHAN_SET_OK_2			43	// канал приема сигнала "ИСПРАВНО"						2КР
 #define CHAN_SET_CONNECT_2		45	// канал приема сигнала "ПОДКЛЮЧЕНО"					2КР
-#define CHAN_SET_WORK_2			42	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"	2КР
+#define CHAN_SET_WORK_2			42	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"			2КР
 //-----------------------------------------------------------------------------------
 // сигналы подтверждения включения 14Н737
 #define CHAN_R_READY_CU_1		26	// канал приема сигнала "ГОТОВ К ЦУ"					1КР
@@ -53,7 +53,7 @@
 #define CHAN_R_SET_OK_1			28	// канал приема сигнала "ИСПРАВНО"						1КР
 #define CHAN_R_SET_CONNECT_1	31	// канал приема сигнала "ПОДКЛЮЧЕНО"					1КР
 #define CHAN_R_SET_WORK_FK_1	25	// канал приема сигнала "РАБОТА ФК УСТАНОВЛЕНА"			1КР
-#define CHAN_R_SET_WORK_1		27	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"	1КР
+#define CHAN_R_SET_WORK_1		27	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"			1КР
 #define CHAN_R_PSP_1			29	// канал приема сигнала "ЗАХВАТ ПСП"					1КР
 
 #define CHAN_R_READY_CU_2		58	// канал приема сигнала "ГОТОВ К ЦУ"					2КР
@@ -136,7 +136,7 @@ public:
 	*	sh - признак устройства 14Н736(true) или 14Н737(false)
 	*	KR - комплект резервирования
 	*/
-	void GetSignals(bool sh, int KR);
+	int GetSignals(bool sh, int KR);
 
 	/**
 	*	\brief функция журналирования перечня неполученных сигналов 14Н736/14Н737
@@ -161,11 +161,6 @@ private:
 
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-
-	VERY_LONG mpsh1;
-	VERY_LONG mpsh2;
-	VERY_LONG mpr1;
-	VERY_LONG mpr2;
 
 	std::map<int, QString> SignTxt;
 	VERY_LONG mask;
@@ -261,7 +256,7 @@ public:
 	*	sh - признак устройства 14Н736(true) или 14Н737(false)
 	*	KR - комплект резервирования
 	*/
-	void GetSignals(bool sh, int KR)
+	int GetSignals(bool sh, int KR)
 		{
 		return (**this)->GetSignals(sh, KR);
 		}
