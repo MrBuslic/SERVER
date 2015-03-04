@@ -56,7 +56,7 @@ public:
 	*	\brief Подготовка к измерению сопротивления изоляции
 	*/
 	void prepare_for_r_is();
-	void prepare_for_u();
+	void prepare_for_u(int predel = 1);
 	/**
 	*	\brief Останов выдачи напряжения
 	*/

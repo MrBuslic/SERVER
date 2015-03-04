@@ -120,12 +120,12 @@ void IS4ModuleDevice::prepare_for_r(int predel, int integr)
 }
 
 
-void IS4ModuleDevice::prepare_for_u()
+void IS4ModuleDevice::prepare_for_u(int predel)
 {
 	int err = unis4_SetTypeProcess(handler, IS4_MeasVoltDC);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки режима измерения напряжения 0x%X (%s)", err);
-	err = unis4_RangeMeas(handler, 1/*10 В*/);
+	err = unis4_RangeMeas(handler, predel/*10 по дефолту В*/);
 	if(err)
 		format_message("модуль ИС4: Ошибка установки предела измерения напряжения 0x%X (%s)", err);
 	err = unis4_Aper(handler, 3/*200 мс*/);

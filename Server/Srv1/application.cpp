@@ -114,8 +114,8 @@ MApplication::MApplication(QObject *parent)
 	new_bu(false),
 	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
 	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this),
-	isCVK_IBEP(true),
-	isCVK(true)
+	isCVK_IBEP(false),
+	isCVK(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
