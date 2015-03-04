@@ -44,10 +44,6 @@ HWModule& SHRModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 SHRModuleDevice::SHRModuleDevice(ViRsrc _addr): HWDevice()
 {
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
-	mpsh1 = 0;
-	mpsh2 = 0;
-	mpr1  = 0;
-	mpr2  = 0;
 
 	// Формирование карты наименований ответных сигналов
 	SignTxt[9]  = "\"ГОТОВ К ЦУ\"";
@@ -96,38 +92,28 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 	int				CntStep;
 	int				i;
 	int				tm[5]		  = {0, 40000, 100, 100, 0};
-	Chan_group		chan_group(1, 64, 1, true);
-	VERY_LONG		maska		 = 0;
-	VERY_LONG *		curdev;
 	QList<QString>	Name_Signals;
 	//=====================
-	chan_group.clear_channels();
-
 	if (sh)
 		{
 		Name_Signals << "\"БЛОКИРОВКА\"" << "\"ВКЛЮЧИТЬ\"" << "\"ПОДКЛЮЧИТЬ\"" << "\"РАБОТА\"";
-		maska = mpr1|mpr2;
-		if (KR) {lines = &lines_sh_2[0]; maska |= mpsh1; curdev = &mpsh2;}
-		else	{lines = &lines_sh_1[0]; maska |= mpsh2; curdev = &mpsh1;}
+		if (KR) lines = &lines_sh_2[0];
+		else	lines = &lines_sh_1[0]; 
 		CntStep = 4;
 		}
 	else
 		{
 		Name_Signals << "\"БЛОКИРОВКА\"" << "\"ВКЛЮЧИТЬ\"" << "\"ПОДКЛЮЧИТЬ\"" << "\"РАБОТА\"" << "\"РАБОТА ФК\""<< "\"РАБОТА\"";
-		if (KR) {lines = &lines_r_2[0]; curdev = &mpr2;}
-		else	{lines = &lines_r_1[0]; curdev = &mpr1;}
+		if (KR) lines = &lines_r_2[0];
+		else	lines = &lines_r_1[0];
 		CntStep = 5;
 		}
-	
+
 	if (in)
 		{
-		chan_group.set_channels_mask(maska);
-		curdev[0] = 0;
 		for ( i = 0;  i < CntStep; i++)
 			{
-			curdev[0] |= (1 << lines[i]-1);
-			chan_group.add_channels_mask(1 << lines[i]-1);
-			ols()->set_channels(chan_group, true);
+			SetSignal(lines[i], 1);
 			SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
 			if (tm[i]) Sleep(tm[i]);
 			}
@@ -137,15 +123,10 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 		for ( i = CntStep-1; i >= 0; i--)
 			{
 			if (tm[i]) Sleep(tm[i]);
-			curdev[0] &= ~(1 << (lines[i]-1));
-			maska = mpr1|mpr2|mpsh1|mpsh2;
-			chan_group.set_mask(0x001F000F001F000F);
-			chan_group.set_channels_mask(maska);
-			ols()->set_channels(chan_group, true);
+			SetSignal(lines[i], 0);
 			SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
 			}
-		}
-		
+		}	
 }
 //------------------------------------------------------------------------------------------
 //	функция контроля включения/отключения комплектов резервирования устройств 14Н736/14Н737
@@ -163,26 +144,35 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 	VERY_LONG arr, wait_data = 0;
 	int * lines;
 	int i, CntLine = 5;
+
+	//VERY_LONG curdata = 0;
+	VERY_LONG curmaska = 0;
 	//=======================================
+	//ols()->read_channels(1, &curdata);
+
 	// формирование массива эталонных значений каналов
 	if (sh) 
 		{
-		wait_data = mpr1|mpr2;
-		if (KR)	 {lines = &lines_sh_2[0]; wait_data |= mpsh1;}
-		else	   {lines = &lines_sh_1[0]; wait_data |= mpsh2;}
+		/*wait_data = mpr1|mpr2;*/
+		if (KR)	 {lines = &lines_sh_2[0]; /*wait_data |= mpsh1;*/ }
+		else	 {lines = &lines_sh_1[0]; /*wait_data |= mpsh2;*/}
 		}
 	else
 		{
 		CntLine = 6;
-		wait_data = mpsh1|mpsh2;
-		if (KR)	 {lines = &lines_r_2[0]; wait_data |= mpr1;}
-		else		 {lines = &lines_r_1[0]; wait_data |= mpr2;}	
+		//wait_data = mpsh1|mpsh2;
+		if (KR)	 {lines = &lines_r_2[0]; /*wait_data |= mpr1;*/}
+		else	 {lines = &lines_r_1[0]; /*wait_data |= mpr2;*/}	
 		}
 
 	for (i = 0; i < CntLine; i++)
 		{
-		wait_data |= 1 << (lines[i] - 1);
+		curmaska  |= 1 << (lines[i] - 1);
+//		wait_data |= 1 << (lines[i] - 1);
 		}
+
+	if (in) wait_data = curmaska;
+	else	wait_data = 0;
 
 	try
 	{
@@ -195,13 +185,14 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 		return 1;
 	}
 
-if (wait_data != arr)
+if (wait_data != arr&curmaska)
 	{	
 	if (KR) dw = (DWORD)arr>>32;
 	else	dw = (DWORD)arr&0x00000000FFFFFFFF;
-	if (in)
-		GetErrorsTxt(sh, in, dw);
+	GetErrorsTxt(sh, in, dw);
+	return 1;
 	}
+
 /*
 	if ((wait_data[0] != dw[0]) || (wait_data[1] != dw[1]))
 		{
@@ -221,21 +212,33 @@ return 0;
 //		
 void SHRModuleDevice::SetSignal(int chan, int val)
 {
-	VERY_LONG data  = 1 << (chan-1);
-	VERY_LONG maska = 1 << (chan-1);
-	//=====================
-	Chan_group chan_group(chan, chan, 1, true);
+	VERY_LONG data  = 0;					//1 << (chan-1);
+	VERY_LONG maska = 0x001F000F001F000F;	//1 << (chan-1);
+	//=================================
+	// получение текущих значений линий OLS
+	ols()->read_channels(1, &data);
+
+	// корректировка данных с учетом затребованного значения в выбранном канале
+	if (val)
+		data |= 1 << (chan-1);
+	else
+		data &= ~(1 << (chan-1));
+
+	// подготовка вспомогательноего класса 
+	Chan_group chan_group(0, 63, 1, true);
+	chan_group.set_mask(maska, 0);
 	chan_group.set_channels_mask(data);
-	chan_group.set_mask(maska);
+
+	// установка данных в канале
 	ols()->set_channels(chan_group, true);
 }
 //------------------------------------------------------------------------------------------
 // Функция получения установленных сигналов для устройства
 //  параметры:
-//		sh - признак устройства 14Н736(true) или 14Н737(false)
+//		sh - признак устройства 14Н736(true) или 14Н737(false)64
 //		KR - комплект резервирования
 //	
-void SHRModuleDevice::GetSignals(bool sh, int KR)
+int SHRModuleDevice::GetSignals(bool sh, int KR)
 {
 	VERY_LONG	arr;
 	DWORD		dw;
@@ -244,17 +247,26 @@ void SHRModuleDevice::GetSignals(bool sh, int KR)
 	int			i;
 	//==========================================
 	// чтение данных каналов модуля
-	ols()->read_channels(1, &arr);
+	try
+	{
+		// чтение данных канала
+		ols()->read_channels(1, &arr);
+	}
+	catch (...)
+	{
+		SSignalClass::Instance().toProtocol("Данные о состоянии входных сигналов МПШ/МПР не были получены.");
+		return 1;
+	}
 
 	if (KR) dw = (DWORD)arr >> 16;
 	else    dw = (DWORD)arr & 0x00000000FFFFFFFF;
 
 	if (sh)
 		{
-		SSignalClass::Instance().toProtocol(QString("МПШ%1:").arg(KR));
+		SSignalClass::Instance().toProtocol(QString("МПШ_%1:").arg(KR));
 		for (i = 0; i < 5; i++)
 			{
-			if (!(dw & (1 << (lines_sh[i]-1)))) 
+			if (dw & (1 << (lines_sh[i]-1))) 
 				SSignalClass::Instance().toProtocol(QString("Установлен сигнал - %1").arg(SignTxt[lines_sh[i]]));
 			else
 				SSignalClass::Instance().toProtocol(QString("Отсуствует сигнал - %1").arg(SignTxt[lines_sh[i]]));
@@ -262,15 +274,17 @@ void SHRModuleDevice::GetSignals(bool sh, int KR)
 		}
 	else
 		{
-		SSignalClass::Instance().toProtocol(QString("МПР%1:").arg(KR));
+		SSignalClass::Instance().toProtocol(QString("МПР_%1:").arg(KR));
 		for (i = 0; i < 6; i++)
 			{
-			if (!(dw & (1 << (lines_r[i]-1)))) 
+			if (dw & (1 << (lines_r[i]-1))) 
 				SSignalClass::Instance().toProtocol(QString("Установлен сигнал - %1").arg(SignTxt[lines_r[i]]));
 			else
 				SSignalClass::Instance().toProtocol(QString("Отсуствует сигнал - %1").arg(SignTxt[lines_r[i]]));
 			}
 		}
+
+return 0;
 }
 //------------------------------------------------------------------------------------------
 // функция журналирования перечня неполученных сигналов 14Н736/14Н737
