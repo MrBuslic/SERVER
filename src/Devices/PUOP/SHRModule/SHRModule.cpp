@@ -82,7 +82,7 @@ void SHRModuleDevice::deinit()
 //	KR - комплект резервирования
 //	in - признак включения/отключения канала
 //
-void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
+void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 {
 	int				lines_sh_1[4] = {CHAN_BLOCK_1,   CHAN_INCLUDE_1,   CHAN_CONNECT_1,   CHAN_WORK_1};
 	int				lines_sh_2[4] = {CHAN_BLOCK_2,   CHAN_INCLUDE_2,   CHAN_CONNECT_2,   CHAN_WORK_2};
@@ -103,7 +103,7 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 		}
 	else
 		{
-		Name_Signals << "\"БЛОКИРОВКА\"" << "\"ВКЛЮЧИТЬ\"" << "\"ПОДКЛЮЧИТЬ\"" << "\"РАБОТА\"" << "\"РАБОТА ФК\""<< "\"РАБОТА\"";
+		Name_Signals << "\"БЛОКИРОВКА\"" << "\"ВКЛЮЧИТЬ\"" << "\"ПОДКЛЮЧИТЬ\"" << "\"РАБОТА ФК\""<< "\"РАБОТА\"";
 		if (KR) lines = &lines_r_2[0];
 		else	lines = &lines_r_1[0];
 		CntStep = 5;
@@ -113,6 +113,8 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 		{
 		for ( i = 0;  i < CntStep; i++)
 			{
+			if (!sh && !IsWorkFK && (i == 3))
+				continue;
 			SetSignal(lines[i], 1);
 			SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
 			if (tm[i]) Sleep(tm[i]);
@@ -122,6 +124,8 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 		{
 		for ( i = CntStep-1; i >= 0; i--)
 			{
+			if (!sh && !IsWorkFK && (i == 3))
+				continue;
 			if (tm[i]) Sleep(tm[i]);
 			SetSignal(lines[i], 0);
 			SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
@@ -134,41 +138,37 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in)
 //	KR - комплект резервирования
 //	in - признак включения/отключения канала
 //
-DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
+DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 {
 	int lines_sh_1[5] = {CHAN_SET_BLOCK_1, CHAN_SET_INCLUDE_1, CHAN_SET_OK_1, CHAN_SET_CONNECT_1, CHAN_SET_WORK_1};
 	int lines_sh_2[5] = {CHAN_SET_BLOCK_2, CHAN_SET_INCLUDE_2, CHAN_SET_OK_2, CHAN_SET_CONNECT_2, CHAN_SET_WORK_2};
 	int lines_r_1[6]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,	CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_FK_1, CHAN_R_SET_WORK_1};
 	int lines_r_2[6]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2, CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_FK_2, CHAN_R_SET_WORK_2};
 	DWORD dw;
-	VERY_LONG arr, wait_data = 0;
+	VERY_LONG arr, wait_data  = 0;
 	int * lines;
 	int i, CntLine = 5;
-
-	//VERY_LONG curdata = 0;
 	VERY_LONG curmaska = 0;
+	VERY_LONG tmp;
 	//=======================================
-	//ols()->read_channels(1, &curdata);
-
 	// формирование массива эталонных значений каналов
 	if (sh) 
 		{
-		/*wait_data = mpr1|mpr2;*/
-		if (KR)	 {lines = &lines_sh_2[0]; /*wait_data |= mpsh1;*/ }
-		else	 {lines = &lines_sh_1[0]; /*wait_data |= mpsh2;*/}
+		if (KR)	 lines = &lines_sh_2[0]; 
+		else	 lines = &lines_sh_1[0]; 
 		}
 	else
 		{
 		CntLine = 6;
-		//wait_data = mpsh1|mpsh2;
-		if (KR)	 {lines = &lines_r_2[0]; /*wait_data |= mpr1;*/}
-		else	 {lines = &lines_r_1[0]; /*wait_data |= mpr2;*/}	
+		if (KR)	 lines = &lines_r_2[0]; 
+		else	 lines = &lines_r_1[0]; 	
 		}
 
 	for (i = 0; i < CntLine; i++)
 		{
+		if (!sh && in && (i == 4) && !IsWorkFK)
+			continue;
 		curmaska  |= 1 << (lines[i] - 1);
-//		wait_data |= 1 << (lines[i] - 1);
 		}
 
 	if (in) wait_data = curmaska;
@@ -185,22 +185,14 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in)
 		return 1;
 	}
 
-if (wait_data != arr&curmaska)
+tmp = arr & curmaska;
+if (wait_data != tmp)
 	{	
 	if (KR) dw = (DWORD)arr>>32;
 	else	dw = (DWORD)arr&0x00000000FFFFFFFF;
 	GetErrorsTxt(sh, in, dw);
 	return 1;
 	}
-
-/*
-	if ((wait_data[0] != dw[0]) || (wait_data[1] != dw[1]))
-		{
-		if (KR) GetErrorsTxt(sh, dw[1]);
-		else		GetErrorsTxt(sh, dw[0]);
-		return 1;
-		}
-*/
 
 return 0;
 }

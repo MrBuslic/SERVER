@@ -114,7 +114,7 @@ public:
 	*	\param KR - комплект резервирования
 	*	\param in - признак включения/отключения канала
 	*/	
-	void InOutDevice(bool sh, int KR, bool in);
+	void InOutDevice(bool sh, int KR, bool in, bool IsWorkFK);
 
 	/**
 	*	\brief функция контроля включения/отключения комплектов резервирования устройств 14Н736/14Н737
@@ -122,7 +122,7 @@ public:
 	*	\param KR - комплект резервирования
 	*	\param in - признак включения/отключения канала
 	*/	
-	DWORD CntrInOutDevice(bool sh, int KR, bool in);
+	DWORD CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK);
 
 	/**
 	*	\brief Функция установки отдельного сигнала
@@ -225,9 +225,9 @@ public:
 	//	KR - комплект резервирования
 	//	in - признак включения/отключения канала
 	*/	
-	void InOutDevice(bool sh, int KR, bool in)
+	void InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
-		(**this)->InOutDevice(sh, KR, in);
+		(**this)->InOutDevice(sh, KR, in, IsWorkFK);
 		}
 
 	/**
@@ -236,9 +236,9 @@ public:
 	*   \param 	KR - комплект резервирования
 	*   \param 	in - признак включения/отключения канала
 	*/	
-	DWORD CntrInOutDevice(bool sh, int KR, bool in)
+	DWORD CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
-		return (**this)->CntrInOutDevice(sh, KR, in);
+		return (**this)->CntrInOutDevice(sh, KR, in, IsWorkFK);
 		}
 
 	/**
