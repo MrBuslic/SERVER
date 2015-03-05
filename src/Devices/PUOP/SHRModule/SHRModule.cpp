@@ -91,7 +91,7 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	int *			lines;
 	int				CntStep;
 	int				i;
-	int				tm[5]		  = {0, 40000, 100, 100, 0};
+	int				tm[5]		  = {0, 40000, 100, 100, 100};
 	QList<QString>	Name_Signals;
 	//=====================
 	if (sh)
@@ -188,8 +188,8 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 tmp = arr & curmaska;
 if (wait_data != tmp)
 	{	
-	if (KR) dw = (DWORD)arr>>32;
-	else	dw = (DWORD)arr&0x00000000FFFFFFFF;
+	if (KR) dw = (DWORD)(arr>>32);
+	else	  dw = (DWORD)(arr&0x00000000FFFFFFFF);
 	GetErrorsTxt(sh, in, dw);
 	return 1;
 	}
@@ -204,17 +204,18 @@ return 0;
 //		
 void SHRModuleDevice::SetSignal(int chan, int val)
 {
-	VERY_LONG data  = 0;					//1 << (chan-1);
+	VERY_LONG data  = 0;									//1 << (chan-1);
 	VERY_LONG maska = 0x001F000F001F000F;	//1 << (chan-1);
+	VERY_LONG sign  = 0x0000000000000001;
 	//=================================
 	// получение текущих значений линий OLS
 	ols()->read_channels(1, &data);
 
 	// корректировка данных с учетом затребованного значения в выбранном канале
 	if (val)
-		data |= 1 << (chan-1);
+		data |=  (sign << (chan-1));
 	else
-		data &= ~(1 << (chan-1));
+		data &= ~(sign << (chan-1));
 
 	// подготовка вспомогательноего класса 
 	Chan_group chan_group(0, 63, 1, true);
@@ -250,8 +251,8 @@ int SHRModuleDevice::GetSignals(bool sh, int KR)
 		return 1;
 	}
 
-	if (KR) dw = (DWORD)arr >> 16;
-	else    dw = (DWORD)arr & 0x00000000FFFFFFFF;
+	if (KR) dw = (DWORD)(arr >> 32);
+	else    dw = (DWORD)(arr & 0x00000000FFFFFFFF);
 
 	if (sh)
 		{
@@ -293,7 +294,7 @@ void SHRModuleDevice::GetErrorsTxt(bool sh, bool in, DWORD dw)
 	int		i;
 	//==========================================
 	if (sh) {lines = &lines_sh[0]; count = 5;}
-	else	{lines = &lines_r[0];  count = 6;}
+	else	  {lines = &lines_r[0];  count = 6;}
 
 	for (i = 0; i < count; i++)
 	{
