@@ -190,6 +190,7 @@ void FRAMEModule::start_imit()
 void FRAMEModule::stop_imit()
 {
   frame_thread->turn_off();
+  frame_thread->wait();
  	running = false;
 	//dev_map[0]->stop_ols(GENERATOR);
 	//dev_map[1]->stop_ols(GENERATOR);

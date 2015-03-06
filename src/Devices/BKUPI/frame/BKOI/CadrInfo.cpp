@@ -2324,6 +2324,15 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			std::copy(cadr_stream.begin() + start, cadr_stream.begin() + start + this->string_length, std::back_inserter(input_data_IK15.input_cadr));
 		}
 
+		if(input_data_IK15.mode == ConversionData::A1)
+			output->conversion_mode = "А1";
+
+		if(input_data_IK15.mode == ConversionData::A2)
+			output->conversion_mode = "А2";
+
+		if(input_data_IK15.mode == ConversionData::A4)
+			output->conversion_mode = "А4";
+
 		//Преобразуем видеоинформацию
 		Proc_vosst_adapter::Proc_vosst_procedure(input_data_IK15, output);
 		//Анализируем массив ошибок контрольной суммы, выводим информацию
@@ -2343,7 +2352,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 			QString type = "";
 			if(val_spk_mode == 3)
-				type = QString("fkpch%1").arg(i ? "spk" : "upk");
+				type = QString("fkpch%1").arg((tepm_video_params_array[i].picture_type == PictureType::SPK) ? "spk" : "upk");
 			else
 				type = QString("%1").arg(val_spk_mode ? "upk" : "spk");
 
@@ -2365,7 +2374,8 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 					quint32 tmp_val =  start + border.left_border + m_str_count;
 					if(tmp_val > output->mask.size())
-						m_str_count = output->mask.size() - start - border.left_border;
+						m_str_count = output->
+						mask.size() - start - border.left_border;
 
 					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
 				}
@@ -2376,15 +2386,11 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			auto f_itr = std::find_if(output->array_video.begin(), output->array_video.end(), 
 										[](const unsigned short& val){ return (val == 0xffff);}
 									 );
-			
 			if(f_itr != output->array_video.end())
 				frame_stop_byte = std::distance(output->array_video.begin(), f_itr);
+			frame_stop_byte -= output->count_number;//маскируем последнюю строку после получения символа окончания кадра
 			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
-			/*for(int i = 0; i < output->array_video.size(); ++i)
-			{
-				if(output->array_video[i] == 0x0)
-					output->mask[i] = 1;
-			}*/
+
 			output->type = type;
 			vci_vect.push_back(output);
 

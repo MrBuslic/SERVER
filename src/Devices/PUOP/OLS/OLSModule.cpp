@@ -374,7 +374,8 @@ void OLSModuleDevice::mpshr_init()
 
 	// обнуление входных/выходных сигналов
 	ViUInt32 form_mask[2] = {0x001F000F, 0x001F000F};
-	ViUInt32 reg_mask[2]  = {0xFF003F00, 0xFF003F00};
+//	ViUInt32 reg_mask[2]  = {0xFF003F00, 0xFF003F00};
+	ViUInt32 reg_mask[2]  = {0xFFFFFFFF, 0xFFFFFFFF};
 	
 	stat = unols_config_channel(handler, GENERATOR, form_mask, form_mask, 0); 
 	throw_error(stat);

@@ -298,16 +298,23 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 {
 	try
 	{
+		/*QString f_name = QCoreApplication::applicationDirPath() + "/CBK_ARR.bin";
+		QFile frame_file2(f_name);
+		if(frame_file2.open(QIODevice::WriteOnly))
+		{
+			frame_file2.write(cbk_arr_list);
+			frame_file2.close();
+		}*/
+
 		int M1_count = 0;
-		prev_bv = -1;
 		FrameInf::M_ARR_DATA bv_frame_data;
-		for(int i = 0, n = cbk_arr_list.count(); i < n; ++i)
+		for(int i = 0, n = cbk_arr_list.count(); i < n; i += 64)
 		{
 			BYTE first = cbk_arr_list[i];
 			if((i + 1) == n)
 				break;
 
-			BYTE second = cbk_arr_list[++i];
+			BYTE second = cbk_arr_list[i + 1];
 			WORD cur_word = second | (WORD(first) << 8);//first  | (WORD(second) << 8);
 
 			if(cur_word && m_id_arr.contains(cur_word))
@@ -324,11 +331,11 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 				{
 					++M1_count;
 					
-					if((i + 2) >= n)
+					if((i + 3) >= n)
 						break;
 
-					BYTE bv_first = cbk_arr_list[i + 1];
-					BYTE bv_second = cbk_arr_list[i + 2];
+					BYTE bv_first = cbk_arr_list[i + 2];
+					BYTE bv_second = cbk_arr_list[i + 3];
 					int tbv = bv_second | (WORD(bv_first) << 8);
 					if(!bv_frame_data.isEmpty() && (block_count == 1) && (prev_bv >= 0))
 					{
@@ -342,15 +349,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 
 						if(!M_data.isEmpty())
 							M_data = QMap<WORD, WORD>();
-						
-						/*QString err_str = "\nОшибка: нет пустой строки между порциями \
-										информации(режим ПИ8, ВТФ)";
-						
-						emit toProtocol(err_str);
-						inf_str += err_str;*/
 					}
-					if((prev_bv != -1) && (prev_bv != tbv) &&  ((prev_bv + 1) != tbv))
-						continue;
 
 					prev_bv = tbv;
 					QTime time = QTime(0,0,0,0).addSecs(prev_bv * 4);
@@ -361,23 +360,21 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 				}
 				if(prev_bv == -1)
 					continue;
-
+		
 				int ind = ((first == 2) || (first == 3)) ? M_data.count() : msg_num * 32;
 					
 				M_data.insert(ind, cur_word);
-				for(int j = 0; j < 31; ++j)//первые 2 байта индентификатор
+				for(int j = 1; j < 32; ++j)//первые 2 байта индентификатор
 				{
-					if((i + 2) >= n)
+					if((i + j + 1) >= n)
 						break;
 
-					BYTE data_first = cbk_arr_list[++i];
-					BYTE data_second = cbk_arr_list[++i];
+					BYTE data_first = cbk_arr_list[i + j];
+					BYTE data_second = cbk_arr_list[i + j + 1];
 					M_data.insert(++ind, WORD(data_second | (WORD(data_first) << 8)));
 				}
 				bv_frame_data.insert(m_ind, M_data);
 			}
-			else
-				i += 64;
 		}
 		if(!bv_frame_data.isEmpty())
 		{
@@ -464,7 +461,7 @@ void ProcessFrameInf::clearData()
 {
 	QMutexLocker lock(&mutex);
 	frames_inf.clear();
-	prev_bv = 0;
+	prev_bv = -1;
 }
 
 void ProcessFrameInf::getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf)
@@ -590,40 +587,46 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	auto start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
 							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
 							);
-	if((start_itr == frames_inf.end()) && (end_itr == frames_inf.end()))
+	/*if((start_itr == frames_inf.end()) && (end_itr == frames_inf.end()))
 	{
 		ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
 		return false;
-	}
+	}*/
 
-
-	if(start_itr == frames_inf.end())
+	if(tbv1 == 0)
 	{
-		int old_tbv = tbv1;
 		QList<int> vals = (frames_inf.begin())->getBVList();
-		int start_tbv = vals.first();
-		//поиск следующего кадра с предыдущим дискретом БВ
-		if((start_tbv < tbv1) && (tbv1 < vals.last()))
-		{
-			do
-			{
-				++tbv1;
-				start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
-							);
-			}
-			while((frames_inf.end() != start_itr) && (tbv1 < tbv2));
-		}
-		else
-		{
-			start_itr = frames_inf.begin();
-			tbv1 = start_tbv;
-		}
-		ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
-					.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
-					.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+		tbv1 = vals.first();
 	}
-
+	else
+	{
+		if(start_itr == frames_inf.end())
+		{
+			int old_tbv = tbv1;
+			QList<int> vals = (frames_inf.begin())->getBVList();
+			int start_tbv = vals.first();
+			//поиск следующего кадра с предыдущим дискретом БВ
+			if((start_tbv < tbv1) && (tbv1 < vals.last()))
+			{
+				do
+				{
+					++tbv1;
+					start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+								[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
+								);
+				}
+				while((frames_inf.end() != start_itr) && (tbv1 < tbv2));
+			}
+			else
+			{
+				start_itr = frames_inf.begin();
+				tbv1 = start_tbv;
+			}
+			ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
+						.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+		}
+	}
 	if(end_itr == frames_inf.end())
 	{
 		int old_tbv = tbv2;

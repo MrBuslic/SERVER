@@ -492,14 +492,15 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	frame_file3.write(receive_inf, receive_inf.count());
 	frame_file3.close();
 
+	removePSP(receive_inf);
+
 	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 	{
 		QString bkoi_str;
 		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
 			inf_str += "\n" + bkoi_str;
 	}
-	
-	removePSP(receive_inf);
+
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	if(frame_num == 1)

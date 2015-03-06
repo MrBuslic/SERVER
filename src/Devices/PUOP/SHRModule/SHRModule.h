@@ -62,7 +62,7 @@
 #define CHAN_R_SET_OK_2			60	// канал приема сигнала "ИСПРАВНО"						2КР
 #define CHAN_R_SET_CONNECT_2	63	// канал приема сигнала "ПОДКЛЮЧЕНО"					2КР
 #define CHAN_R_SET_WORK_FK_2	57	// канал приема сигнала "РАБОТА ФК УСТАНОВЛЕНА"			2КР
-#define CHAN_R_SET_WORK_2		59	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"			2КР
+#define CHAN_R_SET_WORK_2		59	// канал приема сигнала "РАБОТА УСТАНОВЛЕНА"	2КР
 #define CHAN_R_PSP_2			61	// канал приема сигнала "ЗАХВАТ ПСП"					2КР
 
 //==========================================================================================
@@ -114,7 +114,7 @@ public:
 	*	\param KR - комплект резервирования
 	*	\param in - признак включения/отключения канала
 	*/	
-	void InOutDevice(bool sh, int KR, bool in);
+	void InOutDevice(bool sh, int KR, bool in, bool IsWorkFK);
 
 	/**
 	*	\brief функция контроля включения/отключения комплектов резервирования устройств 14Н736/14Н737
@@ -122,14 +122,28 @@ public:
 	*	\param KR - комплект резервирования
 	*	\param in - признак включения/отключения канала
 	*/	
-	DWORD CntrInOutDevice(bool sh, int KR, bool in);
+	DWORD CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK);
+
+	/**
+	*	\brief Функция установки отдельного сигнала
+	*	\param chan - номер канала значение которого мы хотим изменить
+	*	\param val  - значение которое мы хотим установить в канале
+	*/	
+	void SetSignal(int chan, int val);
+
+	/**
+	* Функция получения установленных сигналов для устройства
+	*	sh - признак устройства 14Н736(true) или 14Н737(false)
+	*	KR - комплект резервирования
+	*/
+	int GetSignals(bool sh, int KR);
 
 	/**
 	*	\brief функция журналирования перечня неполученных сигналов 14Н736/14Н737
 	*	\param sh - признак устройства 14Н736(true) или 14Н737(false)
 	*	\param dw - полученное значение линий
 	*/	
-	void GetErrorsTxt(bool sh, DWORD dw);
+	void GetErrorsTxt(bool sh, bool in, DWORD dw);
 
 	/**
 	*	\brief Получение указателя на модуль ОЛС, выполняющий функции включения/отключения 14Н736/14Н737
@@ -147,6 +161,9 @@ private:
 
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
+
+	std::map<int, QString> SignTxt;
+	VERY_LONG mask;
 };
 //==========================================================================================
 /**
@@ -208,9 +225,9 @@ public:
 	//	KR - комплект резервирования
 	//	in - признак включения/отключения канала
 	*/	
-	void InOutDevice(bool sh, int KR, bool in)
+	void InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
-		(**this)->InOutDevice(sh, KR, in);
+		(**this)->InOutDevice(sh, KR, in, IsWorkFK);
 		}
 
 	/**
@@ -219,10 +236,31 @@ public:
 	*   \param 	KR - комплект резервирования
 	*   \param 	in - признак включения/отключения канала
 	*/	
-	DWORD CntrInOutDevice(bool sh, int KR, bool in)
+	DWORD CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
-		return (**this)->CntrInOutDevice(sh, KR, in);
+		return (**this)->CntrInOutDevice(sh, KR, in, IsWorkFK);
 		}
+
+	/**
+	*	\brief Функция установки отдельного сигнала
+	*	\param chan - номер канала значение которого мы хотим изменить
+	*	\param val  - значение которое мы хотим установить в канале
+	*/	
+	void SetSignal(int chan, int val)
+		{
+		return (**this)->SetSignal(chan, val);
+		}
+
+	/**
+	* Функция получения установленных сигналов для устройства
+	*	sh - признак устройства 14Н736(true) или 14Н737(false)
+	*	KR - комплект резервирования
+	*/
+	int GetSignals(bool sh, int KR)
+		{
+		return (**this)->GetSignals(sh, KR);
+		}
+
 };
 
 SINGLETON_DEF(SHRModule);

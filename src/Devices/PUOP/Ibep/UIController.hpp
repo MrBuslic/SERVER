@@ -29,19 +29,19 @@ public:
 
 		while(working)
 		{
-			if(need_request)
-			{
+			/*if(need_request)
+			{*/
 				bool ok = true;
 				QByteArray ba = request(1, ok);
 				if(ok)
-					controlU(ba);
+					controlU(ba, need_request);
 
 				ba = request(2, ok);
 				if(ok)
 					controlI(ba);
-			}
+		/*	}
 			else
-				magicSleep();
+				magicSleep();*/
 
 			QCoreApplication::processEvents();
 		}
@@ -61,7 +61,7 @@ public:
 	QMutex mtx;
 protected:
 	virtual void controlI(const QByteArray& ba) = 0;
-	virtual void controlU(const QByteArray& ba) = 0;
+	virtual void controlU(const QByteArray& ba, bool need_show_err) = 0;
 	virtual QByteArray request(quint8 adr, bool& ok) = 0;//adr: 0- напряжение, 1 - ток
 	virtual bool addCRC(QByteArray& ba) = 0;
 	virtual void readSettings()

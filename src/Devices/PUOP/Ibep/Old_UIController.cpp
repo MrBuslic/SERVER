@@ -74,7 +74,7 @@ void OldUIController::controlI(const QByteArray& ba)
 	}
 }
 
-void OldUIController::controlU(const QByteArray& ba)
+void OldUIController::controlU(const QByteArray& ba, bool need_show_err)
 {
 	float f_val = getValFromString(ba);
 
@@ -85,12 +85,14 @@ void OldUIController::controlU(const QByteArray& ba)
 	mtx.lock();
 	cur_U = U_Val;
 	mtx.unlock();
+	if(need_show_err)
+	{
+		if (U_Val > getUmax())
+			emit avar(QString("Значение напряжения %1В выше допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmax()).arg(cur_I));
 
-	if (U_Val > getUmax())
-		emit avar(QString("Значение напряжения %1В выше допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmax()).arg(cur_I));
-
-	if(U_Val < getUmin())
-		emit avar(QString("Значение напряжения %1В ниже допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmin()).arg(cur_I));
+		if(U_Val < getUmin())
+			emit avar(QString("Значение напряжения %1В ниже допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmin()).arg(cur_I));
+	}
 }
 
 void OldUIController::getCurrentData(float& U, float& I, float& P)

@@ -11,7 +11,7 @@ public:
 	void getCurrentData(float& U, float& I, float& P);
 protected:
 	void controlI(const QByteArray& ba);
-	void controlU(const QByteArray& ba);
+	void controlU(const QByteArray& ba, bool need_show_err);
 	QByteArray request(quint8 adr, bool& ok);//adr: 0- напряжение, 1 - ток
 private:
 	quint16 getCRC(const QByteArray& ba);

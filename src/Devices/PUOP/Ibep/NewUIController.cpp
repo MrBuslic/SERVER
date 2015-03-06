@@ -1,5 +1,6 @@
 #include "NewUIController.h"
 #include <qtcpsocket.h>
+#include "Settings.h"
 
 #pragma warning(push)
 #pragma warning (disable: 4309)
@@ -54,8 +55,8 @@ char crcTable_L[] = {
 
 NewUIController::NewUIController(QObject* parent) : UIController(parent)
 {
-	
-	setHost("192.168.0.18", 10001);
+	SettingsManager config("Cometa", "СПО МКПА МЦА");
+	setHost(config.GetString("ibep_ui_addr", "192.168.0.19"), config.GetInt("ibep_ui_port", 10001));
 	//setHost("127.0.0.1", 10002);
 }
 
@@ -143,7 +144,7 @@ void NewUIController::controlI(const QByteArray& ba)
 	}
 }
 
-void NewUIController::controlU(const QByteArray& ba)
+void NewUIController::controlU(const QByteArray& ba, bool need_show_err)
 {
 	quint16 u_val = (quint16(ba[3]) << 8) |  quint8(ba[4]);
 	quint16 devide = (quint16(ba[17]) << 8) |  quint8(ba[18]);//делитель в 17-18 байте т.к. инфа с 4 регистра запрашивается
@@ -157,11 +158,14 @@ void NewUIController::controlU(const QByteArray& ba)
 	cur_U = U_Val;
 	mtx.unlock();
 
-	if (U_Val > getUmax())
-		return emit avar(QString("Значение напряжения %1В выше допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmax()).arg(cur_I));
+	if(need_show_err)
+	{
+		if (U_Val > getUmax())
+			return emit avar(QString("Значение напряжения %1В выше допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmax()).arg(cur_I));
 
-	if(U_Val < getUmin())
-		return emit avar(QString("Значение напряжения %1В ниже допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmin()).arg(cur_I));
+		if(U_Val < getUmin())
+			return emit avar(QString("Значение напряжения %1В ниже допустимого предела %2В(Ток. %3А)").arg(U_Val).arg(getUmin()).arg(cur_I));
+	}
 }
 
 void NewUIController::getCurrentData(float& U, float& I, float& P)

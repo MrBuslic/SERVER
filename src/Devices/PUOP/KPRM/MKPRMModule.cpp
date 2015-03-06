@@ -606,6 +606,12 @@ void MKPRMReceiver::run()
 	while((frame_num < need_frames) && working)
 	{
 		++frame_num;
+		
+		QString inf_str = QString("\nОбработка информации принятого кадра №%1 %2")
+			.arg(frame_num)
+			.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy")
+			);
+
 		if(frame_num > pfi.getMaxFrames())
 		{
 			frame_num = 1;
@@ -630,6 +636,7 @@ void MKPRMReceiver::run()
 				);
 			continue;
 		}
+
 		if(receive_inf.count() != size)
 		{
 			SSignalClass::Instance().toProtocol(\
@@ -639,16 +646,23 @@ void MKPRMReceiver::run()
 			continue;
 		}
 
-		/*if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 		{
 			QString bkoi_str;
 			if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-				res_str += "\n" + bkoi_str;
-		}*/
-
-		FrameInf fi;
-		emit frameInfToFile(pfi.fetchInf(receive_inf, fi, imit_inf));
+				inf_str += "\n" + bkoi_str;
+		}
 		
+		FrameInf fi;
+		QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
+		emit frameInfToFile("\n" + inf_str);
+		emit frameInfToFile("\n" + fetch_inf_str);
+
+		////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////
+		SSignalClass::Instance().toProtocol("\n" + inf_str);
+		SSignalClass::Instance().toProtocol("\n" + fetch_inf_str);
+		/////////////////////////////////////////////////////////////////////////////////////
+
 		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
 									? 1 : frame_for_sync_num +1;
 

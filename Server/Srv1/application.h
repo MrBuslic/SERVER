@@ -153,6 +153,11 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_TBV READ get_bv)
 	///Свойство TBV содержит значение бортового времени в формате UTC
 	Q_PROPERTY(QString prop_UTC READ get_utc)
+	Q_PROPERTY(double IBEP_P READ getP);
+	Q_PROPERTY(double IBEP_I READ getI);
+	Q_PROPERTY(double IBEP_U READ getU);
+	Q_PROPERTY(int IBEP_Rmin READ getRmin);
+	Q_PROPERTY(int IBEP_Rplus READ getRplus);
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 	enum FRAME_MODS {VTF = 0, PI15, PI8};
@@ -179,6 +184,7 @@ public:
 #endif
 
 #include "upravlenie_ibep.h"
+
 private:
 
 //-------------------------------------------------------------
@@ -186,12 +192,93 @@ private:
 	QString errorMCALIBStr;
 
 	bool isCVK;
-	
+	bool isCVK_IBEP;
 public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
 		CloseHandle(TPOErrorEvent);
+	}
+	double getP()
+	{
+		if (isCVK_IBEP)
+		{
+			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+			IBEPINFO  info;
+			if(get_ibep_inf != NULL)
+			{
+				ibep_thread.mutex.lock();
+				get_ibep_inf(&info);
+				ibep_thread.mutex.unlock();
+
+				return info.P;
+			}
+			else
+				return 0;
+		}
+		else
+		{
+			float U = 0.0, I = 0.0, P = 0.0;
+			ibep_cl.getCurrentData(U, I, P);
+			return P;
+		}
+	}
+	double getI()
+	{
+		if (isCVK_IBEP)
+		{
+			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+			IBEPINFO  info;
+			if(get_ibep_inf != NULL)
+			{
+				ibep_thread.mutex.lock();
+				get_ibep_inf(&info);
+				ibep_thread.mutex.unlock();
+				return info.I;
+			}
+			else
+				return 0;
+		}
+		else
+		{
+			float U = 0.0, I = 0.0, P = 0.0;
+			ibep_cl.getCurrentData(U, I, P);
+			return I;
+		}
+	}
+	double getU()
+	{
+		if (isCVK_IBEP)
+		{
+			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+			IBEPINFO  info;
+			if(get_ibep_inf != NULL)
+			{
+				ibep_thread.mutex.lock();
+				get_ibep_inf(&info);
+				ibep_thread.mutex.unlock();
+				return info.U;
+			}
+			else
+				return 0;
+		}
+		else
+		{
+			float U = 0.0, I = 0.0, P = 0.0;
+			ibep_cl.getCurrentData(U, I, P);
+			return U;
+		}
+	}
+	int getRmin()
+	{
+		return 1e6;///TODO Не забыть!!!!!!!1111
+	}
+	int getRplus()
+	{
+		return 1e6;
 	}
 	QVariantList get_imit_inf_schbk()
 	{
@@ -994,54 +1081,14 @@ public slots:
 	int ZAVERSHENIE_SEANSA_MPSH();
 	int ZADANIE_RAB_KA(int KA, int SI);
 	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
+	int VYBOR_UST_UPR_IBEP(QString UST);
+	int UST_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL);
+	int SNYAT_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL);
+	int SCHIT_SOST_LINIJ_MPSH_MPR(QString UST, int KR);
+	int VYDAT_KMD_MPSH_MPR(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1);
 
-	///////////////////// Операторы для выдачи КПИ через ПУ
-	/// подключение 14Н736
-	int Init14H736(int KR, int MKO);
-
-	/// подключение 14Н737
-	int Init14H737(int KR, int MKO, int FK);
-
-	/// отключение 14Н736
-	int DeInit14H736();
-
-	/// отключение 14Н737
-	int DeInit14H737();
-	/*
-	// войти в синхронизацию
-	// параметры:
-	//		КА - номер КА 
-	//		KP - номер КП 
-	//		SI - номер СИ 
-	//		PK - режим 
-	//		KD - признак необходимости контроля донесения на МКО
-	//		NS - номер вхождения в синхронизацию( если 0,  то приращение текущего счетчика) 
-	//		PKOI - признак комплекта КОИ (игнорируется)
-	//		ККК - признак контроля квитанций в кадре 
-	*/
-	int VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
-
-	/*
-	* \brief выдать КПИ
-	*	\param KANAL	- канал выдачи КПИ (не используется)
-	*	\param KD		- признак необходимости контроля донесения 
-	*	\param VI		- признак вида информации
-	*	\param CHSKPI	- число слов КПИ
-	*   \param RKN		- признак РКН
-	*	\param PKPI2	- признак модификации КПИ2
-	*	\param KPI1	- слова КПИ
-	*/
-	int VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI, 
-						   int RKN, int PKPI2, QVariantList KPI1);
-
-	/// Функция "Режим приема МЦА"
-	int REZHIM_PRIEMA_MCA_PUOP(int REZHIM);
-
-	/// Функция "Задание на работу КА"
-	int ZADANIE_RAB_KA_PUOP(int KA, int SI);
-	
-	/// Функция завершения сеанса связи
-	DWORD EndSeanSv_PUOP();
+public:
+	#include <SHRFunc\MSHRFNC.h>
 private:
 	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
 	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
@@ -1062,7 +1109,6 @@ private:
 	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
 	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
-	#include <SHRFunc\MSHRFNC.h>
 /////////////////////////////////////////////////////////
 public slots:
 	void sendIbepData();

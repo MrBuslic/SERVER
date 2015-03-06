@@ -177,7 +177,7 @@ bool OldIBEPController::allContactorStates(unsigned char& states_byte)
 
 		states_byte = answer[3];
 		unsigned char mask = 0x01;
-		QString tmp_str = "";
+		/*QString tmp_str = "";
 		for(int i  = 0; i < 8; ++i, mask <<= 1)
 		{
 			if(states_byte & mask)
@@ -191,7 +191,7 @@ bool OldIBEPController::allContactorStates(unsigned char& states_byte)
 			}
 		}
 		if(states_byte)
-					toJournal(QString("Опрос состояний контакторов.\nВключены контакторы: %1").arg(tmp_str));
+					toJournal(QString("Опрос состояний контакторов.\nВключены контакторы: %1").arg(tmp_str));*/
 
 		unsigned char on_err = answer[4],  off_err = answer[5];
 		mask = 0x01;

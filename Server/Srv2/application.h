@@ -461,6 +461,7 @@ public slots:
 	/////////////////операторы имитации информации/////////////////
 	int PODAT_BS_UKP_LKA05(int KOD); 
 	int SNYAT_BS_UKP_LKA05();
+	int IZMERIT_SOPR_UT_KSOI();
 		
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();

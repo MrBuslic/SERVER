@@ -106,6 +106,7 @@ private:
 	CTRL_TYPE curCtrlType;
 	bool setBS(bool on, unsigned char num, unsigned char mask);
 	void waitStableU();
+	void showContactorsState(unsigned char state_byte);
 public slots:
 	void catchCriticalError(const QString& err);
 signals:

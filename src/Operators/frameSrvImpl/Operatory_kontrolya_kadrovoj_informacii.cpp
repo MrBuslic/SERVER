@@ -2690,6 +2690,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname, 
 		const QString& out_path, QStringList& q10Files)
 {
+	bool res = true;
 	q10Files.clear();
 
 	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
@@ -2701,32 +2702,33 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 	QFileInfo fi(file);
 	QLinkedList<VideoCadrInfo*> tmp_vect;
 	QString tmp_str = "";
-	if(!bkoi_desc.checkAllAndConvert(ba, tmp_str, tmp_vect))
+	if(!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
 	{
 		toProtocol(tmp_str);
-		return false;
+		res = false;
 	}
 	foreach(VideoCadrInfo* vci, tmp_vect)
 	{
-		QString tmp_name = QString("%1/%2_%3").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
+		QString tmp_name = QString("%1/%2_%3.q10").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
 		q10Files.push_back(tmp_name);
 		QFile file(tmp_name);
 		file.open(QIODevice::WriteOnly);
-			
+		const int q10_header_size = bkoi_desc.getQ10HeaderSize();
 		QByteArray ret_ba;
-		ret_ba.resize(vci->array_video.count() * 2);
-		int i = -1;
+		ret_ba.resize(q10_header_size + vci->array_video.count() * 2);
+		std::fill_n(ret_ba.begin(), q10_header_size, 0);
+		int i = q10_header_size - 1;
 		foreach(quint16 val, vci->array_video)
 		{
 			ret_ba[++i] = char(val);
 			ret_ba[++i] = char(val >> 8);
 		}
-
+		file.write(ret_ba);
 		file.close();
 	}
 	bkoi_desc.clearVideoInf();
 	
-	return true;
+	return res;
 }
 
 int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
@@ -2765,6 +2767,122 @@ int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VY
 			res = LOGIC_ERROR;
 		}
 	}
+
+	return res;
+}
+
+int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK)
+{
+	int res = SUCCESS;
+
+	//////////////////////////////////////////////////////////////////////////////////////////////
+
+	struct 
+	{
+		bool operator()(QString& f_name, const int& q10_header_size, QVector<quint16>& et_vect)
+		{
+			if(f_name.trimmed().isEmpty())
+				return false;
+
+			if(!f_name.contains(QRegExp("^\\w\\:.*")))
+				f_name = QCoreApplication::applicationDirPath() + "/" + f_name;
+
+			QFile file_et(f_name);
+			if(!file_et.open(QIODevice::ReadOnly))
+				return false;
+	
+			QByteArray ba_et = file_et.readAll();
+			file_et.close();
+
+			for(int i = q10_header_size; i < ba_et.size(); i += 2)
+				et_vect.push_back((quint8(ba_et[i]) | (quint16(quint8(ba_et[i + 1])) << 8 )));
+			
+			return true;
+		}
+	} checkAndCreateEtalonVect;
+
+	//////////////////////////////////////////////////////////////////////////////////////////////
+
+	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	
+	if(!IMYA_KADRA.contains(QRegExp("^\\w\\:.*")))
+		IMYA_KADRA = QCoreApplication::applicationDirPath() + "/" + IMYA_KADRA;
+
+	QFile file(IMYA_KADRA);
+	if(!file.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка чтения файла %1").arg(IMYA_KADRA));
+		return LOGIC_ERROR;
+	}
+	QByteArray ba = file.readAll();
+	file.close();
+
+	QLinkedList<VideoCadrInfo*> tmp_vect;
+	QString tmp_str = "";
+	if(!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
+	{
+		toProtocol(QString("Ошибка преобразования файла %1").arg(IMYA_KADRA));
+		return LOGIC_ERROR;
+	}
+
+	const int q10_head = bkoi_desc.getQ10HeaderSize();
+	foreach(const VideoCadrInfo* vci, tmp_vect)
+	{
+		bool is_shpk = vci->type.contains("spk");
+
+		QVector<quint16> et_vect;
+		if(!checkAndCreateEtalonVect(is_shpk ? ETALON_SHPK : ETALON_UPK, q10_head, et_vect))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
+			res = LOGIC_ERROR;
+			continue;
+		}
+
+		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
+
+		QString ret_str = "";
+		if(vci->compression)
+		{
+			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
+			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);
+			std::replace(et_vect.begin(), et_vect.end(), 1023, 1022);
+			if(count_1023)
+				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
+		}
+
+		int count_mark = std::count(vci->mask.begin(), vci->mask.end(), 0);
+		ret_str += QString("общее количество отсчетов контролируемого кадра %1\n").arg(count_mark);
+		ret_str += QString("Режим работы БКОИ %1; Признак сжатия%2\n")
+			.arg(vci->conversion_mode)
+			.arg(vci->compression ? "с сжатием" : "без сжатия");
+
+		QString left_border_arr = "Массив левых границ УПК: ";
+		for (int i = 0; i < vci->array_left_border.size(); ++i)
+			left_border_arr += QString("%1 ").arg(vci->array_left_border[i]);
+		left_border_arr += "\n";
+
+		int correct_count = 0, err_count = 0;
+		for(int i = 0, end = vci->mask.size(); i < end; ++i)
+		{
+			if(!vci->mask[i])
+			{
+				quint16 et = et_vect[i];
+				quint16 val = vci->array_video[i];
+				err_count += (et != val);
+			}
+		}
+		correct_count = count_mark - err_count;
+
+		ret_str += QString("количество совпавших отсчетов %1\n").arg(correct_count);
+		ret_str += QString("количество несовпавших отсчетов %1").arg(err_count);
+
+		toProtocol(ret_str);
+	}
+	bkoi_desc.clearVideoInf();
 	
 	return res;
 }

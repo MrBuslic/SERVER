@@ -34,10 +34,15 @@ public:
 	QVector<unsigned short> array_video;
 	//Количество строк, размещенных в исходном кадре
 	unsigned int string_number_extract;
+	//режим сжатия
+	QString conversion_mode;
 	//Массив с правыми и левыми границами для каждой полосы (в пикселях)
 	QVector<Border> border_array;
 	//Фоновый цвет
 	unsigned short background;
+	//Признак сжатия
+	bool compression;
+	//маска
 	QByteArray mask;
 	//Конструктор
 	VideoCadrInfo () 

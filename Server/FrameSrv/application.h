@@ -309,10 +309,12 @@ public slots:
 	int STOP_PRIEM_MKPRM();
 	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
+	int TEK_REZHIM_PRIEMA_INF(QString& REZHIM);
 	int KONTROL_SI_BAO(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS);
 	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
 	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D1, int STOLB, int STR, int AMP);
-	int TEK_REZHIM_PRIEMA_INF(QString& REZHIM);
+	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
+	int POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
@@ -324,7 +326,6 @@ public slots:
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
 	int SOBYTIYA_KB_VCH(QString BV, QString VID);
 	int ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON);
-	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 private:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"

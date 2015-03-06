@@ -1300,3 +1300,92 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 
 	return SUCCESS;
 }; 
+
+int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
+{	
+	static const int Rizm = 20000;
+
+	IS4ModuleDevice* is4 = (*getModuleReference<IS4Module>());
+	VVKModuleDevice* vvk = (*getModuleReference<VVKModule>());
+	
+	try
+	{
+		vvk->switch_chan_off(EI,"1-200");
+		vvk->switch_chan_off(SUM,"1-200");
+
+		vvk->config_u_is(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
+		is4->prepare_for_u(2); // ИС4 с границами -100 +100
+
+		vvk->switch_chan_off(SUM,"13,14,101,102,110");
+		vvk->switch_chan_on(EI,101);
+		vvk->switch_chan_on(SUM,102);
+		Sleep(1000);
+		double Ubs = is4->get_value();
+	
+		//восславить Олега за то, что почти все уже сделал!!!
+		if( Ubs < 20)
+			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1").arg(Ubs).toLocal8Bit());
+	
+		vvk->switch_chan_off(SUM,102);
+		vvk->switch_chan_on(SUM,"13,110");
+		vvk->switch_chan_on(EI,14);
+		for (int i =0; i<30; ++i)
+		{
+			Sleep(1000);
+			QCoreApplication::processEvents();
+		}
+	
+		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
+		double U1 = is4->get_value();
+	
+		if ( U1 < 9,9)
+		{
+			is4->prepare_for_u();
+			U1 = is4->get_value();
+			is4->prepare_for_u(2);
+		}
+		vvk->switch_chan_off(EI,101);
+		vvk->switch_chan_off(SUM,110);
+		vvk->switch_chan_on(SUM,102);
+		vvk->switch_chan_on(EI,110);
+	
+		for (int i =0; i<30; ++i)
+		{
+			Sleep(1000);
+			QCoreApplication::processEvents();
+		}
+		double U2 = is4->get_value();
+	
+		if( U2 < 9,9 )
+		{
+			is4->prepare_for_u();
+			U2 = is4->get_value();
+			is4->prepare_for_u(2);
+		}
+
+		QString Rutp = "Сопротивление утчеки шины + ";
+		if( U2 < 0,4 )
+			Rutp += "более 1 МОм"; 
+		else 
+			Rutp += QString::number(Rizm*((Ubs-U1)/U2-1));
+
+		QString Rutm = "Сопротивление утчеки шины - ";
+		if( U1 < 0,4 )
+			Rutm += "более 1 МОм"; 
+		else
+			Rutm += QString::number(Rizm*((Ubs-U2)/U1-1));
+
+		toProtocol(Rutp);
+		toProtocol(Rutm);
+	
+	}
+	catch(std::exception& err)
+	{
+		toProtocol("Срыв измерения.");
+		vvk->switch_chan_off(EI,"1-200");
+		vvk->switch_chan_off(SUM,"1-200");
+		throw err;
+	}
+
+	return SUCCESS;
+}

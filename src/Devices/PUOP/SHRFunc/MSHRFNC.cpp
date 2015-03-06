@@ -13,7 +13,7 @@ int MApplication::Init14H736(int KR, int MKO)
 	bool IsRezerve = false;
 	OMNI_Controller *cntr = shri.cntr;
 	//==================
-		if (MKO) IsRezerve =  true;
+	if (MKO) IsRezerve =  true;
 
 	// зануление старой информации
 	memset(&shri, 0, sizeof(STRMPSHR));
@@ -24,8 +24,8 @@ int MApplication::Init14H736(int KR, int MKO)
 	else     shri.adr = Adr14H736_KR1;
 
 	// запись в линии включения 14H736 и проверка подтверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true);
-//	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true))
+	(*getModuleReference<SHRModule>())->InOutDevice(true, KR, true, false);
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, KR, true, false))
 	{
 		// подготовка контроллера МКО к работе
 		if (!shri.cntr)
@@ -50,7 +50,12 @@ int MApplication::Init14H737(int KR, int MKO, int FK)
 {
 	#ifndef NoMWorkPR
 	bool IsRezerve = false;
+	bool IsFK;
 	//==================
+	if (FK) IsFK = true;
+	else	IsFK = false;
+	shri.PrWorkFK = FK;
+
 	if (MKO) IsRezerve =  true;
 	#endif
 
@@ -58,8 +63,8 @@ int MApplication::Init14H737(int KR, int MKO, int FK)
 	else	shri.adr_r = Adr14H737_KR1;
 
 	// запись в линии включения 14H737 и проверка подтверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(false, KR, true);			// запись в линии 
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, KR, true))  // чтение состояния линий
+	(*getModuleReference<SHRModule>())->InOutDevice(false, KR, true, IsFK);			// запись в линии 
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, KR, true, IsFK))  // чтение состояния линий
 		{
 		#ifndef NoMWorkPR
 		// подготовка контроллера МКО к работе (на случай задания параметров МПР до подключения МПШ)
@@ -86,7 +91,7 @@ int MApplication::DeInit14H736()
 {
 	if (!shri.PrMPSHin)
 		return 0;
-/*
+
 	// завершение сеанса связи
 	EndSeanSv_PUOP(); 
 
@@ -105,10 +110,10 @@ int MApplication::DeInit14H736()
 	#ifndef NoWorkMKO
 	}
     #endif
-*/
+
 	// запись в линии выключения 14H736 и проверка подстверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false);						// запись в линии 
-//	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false))  // чтение состояния линий
+	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false, false);			// запись в линии 
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false, false))   // чтение состояния линий
 	{
 		// зачистка информации
 		shri.PrVxSync = 0;	
@@ -127,8 +132,8 @@ int MApplication::DeInit14H737()
 		return 0;
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
-	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false);						// запись в линии 
-	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false))   // чтение состояния линий
+	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK);				// запись в линии 
+	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK))    // чтение состояния линий
 	{
 		#ifndef NoWorkMKO
 		if (!shri.PrMPSHin)
@@ -153,6 +158,147 @@ int MApplication::DeInit14H737()
 	}	
 
 	return 1;
+}
+//---------------------------------------------------------------------------------------
+//	Оператор выдачи сигнала на устройство МПШ или МПР
+// параметры:
+//		UST	   – строка, тип устройства - МПШ МПР		  (Доп.знач: МПШ, МПР)
+//		KR	   – целое, комплект резервирования			  (Доп.знач: 0, 1)
+//		SIGNAL – строка, наименование выдаваемого сигнала (Доп.знач: БЛОКИРОВКА, ВКЛЮЧИТЬ, ПОДКЛЮЧИТЬ, РАБОТА_ФК, РАБОТА)
+//
+int MApplication::UST_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL)
+{
+int chan = GetChan(UST, KR, SIGNAL);
+if (chan == -1) return 1;
+(*getModuleReference<SHRModule>())->SetSignal(chan, 1);
+return 0;
+}
+//---------------------------------------------------------------------------------------
+//	Оператор снятия сигнала с устройства МПШ или МПР
+// параметры:
+//		UST	   – строка, тип устройства - МПШ МПР		  (Доп.знач: МПШ, МПР)
+//		KR	   – целое, комплект резервирования			  (Доп.знач: 0, 1)
+//		SIGNAL – строка, наименование выдаваемого сигнала (Доп.знач: БЛОКИРОВКА, ВКЛЮЧИТЬ, ПОДКЛЮЧИТЬ, РАБОТА_ФК, РАБОТА)
+//
+int MApplication::SNYAT_SIGNAL_MPSH_MPR_PUOP(QString UST, int KR, QString SIGNAL)
+{
+int chan = GetChan(UST, KR, SIGNAL);
+if (chan == -1) return 1;
+(*getModuleReference<SHRModule>())->SetSignal(chan, 0);
+return 0;
+}
+//---------------------------------------------------------------------------------------
+// Функция получения канала
+// параметры:
+//		UST	    – строка, тип устройства - МПШ МПР	(Доп.знач: МПШ, МПР)
+//		KR	    – целое, комплект резервирования	(Доп.знач: 0, 1)
+//		SIGNAL	– строка, сигнал					(Доп.знач: БЛОКИРОВКА, ВКЛЮЧИТЬ, ПОДКЛЮЧИТЬ, РАБОТА_ФК, РАБОТА)
+//
+int MApplication::GetChan(QString UST, int KR, QString SIGNAL)
+{
+	bool sh;
+	int chan;
+//==================
+	sh =  (UST.compare("МПШ") == 0)? true: false;
+
+	if (sh && (SIGNAL.compare("РАБОТА_ФК") == 0))
+	{
+		toProtocol("У устройства МПШ нет сигнала \"РАБОТА_ФК\"");
+		return -1;
+	}
+
+	if (SIGNAL.compare("БЛОКИРОВКА") == 0)
+		{
+		if (sh)  chan = CHAN_BLOCK_1;
+		else	 chan = CHAN_R_BLOCK_1;
+		if (KR)	 chan += 32;
+		}
+	else if (SIGNAL.compare("ВКЛЮЧИТЬ") == 0)
+		{
+		if (sh)  chan = CHAN_INCLUDE_1;
+		else	 chan = CHAN_R_INCLUDE_1;
+		if (KR)	 chan += 32;
+		}
+	else if (SIGNAL.compare("ПОДКЛЮЧИТЬ") == 0)
+		{
+		if (sh)  chan = CHAN_CONNECT_1;
+		else	 chan = CHAN_R_CONNECT_1;
+		if (KR)	 chan += 32;
+		}
+	else if (SIGNAL.compare("РАБОТА_ФК") == 0)
+		{
+		chan = CHAN_R_WORK_FK_1;
+		if (KR)	 chan += 32;
+		}
+	else if (SIGNAL.compare("РАБОТА") == 0)
+		{
+		if (sh)  chan = CHAN_WORK_1;
+		else	 chan = CHAN_R_WORK_1;
+		if (KR)	 chan += 32;
+		}
+	
+return chan;
+}
+//---------------------------------------------------------------------------------------
+// Оператор чтения состояния линий МПШ МПР
+// параметры:
+//		UST	   – строка, тип устройства - МПШ МПР		  (Доп.знач: МПШ, МПР)
+//		KR	   – целое, комплект резервирования			  (Доп.знач: 0, 1)
+//
+int MApplication::SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(QString UST, int KR)
+{
+	bool sh;
+//==================
+	sh =  (UST.compare("МПШ") == 0)? true: false;
+	(*getModuleReference<SHRModule>())->GetSignals(sh, KR);
+	return 0;
+}
+//---------------------------------------------------------------------------------------
+// Оператор выдачи команды по интерфейсу МПШ МПР
+// параметры:
+//		ADR - адрес устройства МПШ МПР 
+//		PODADR - подадрес устройства МПШ МПР 
+//		NAPR - направление выдачи 
+//		CHSD - направление выдачи 
+//		SD1 - слова данных для выдачи
+//
+int MApplication::VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1)
+{
+	BYTE tr = 0;
+	WORD w[32];
+	int CntWD = CHSD;
+	//=======================
+	// подготовка контроллера МКО к работе
+	if (!shri.cntr)
+		{
+		shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
+		shri.cntr    = shri.card->addController(CHANNEL_1, true);
+		shri.cntr->set_bus(false);									// значение по умолчанию - основной канал
+		shri.cntr->set_timeout(500);
+		}
+
+	if (NAPR.compare("чтение") == 0) tr = 1;
+
+
+	// Если не запрос чтения информации - проверка числа переданных слов данных с заявленным, преобразование в массив слов
+	if (!tr) 
+		{
+		CntWD = SD1.count();
+		if (CntWD > CHSD) 
+			{
+			toProtocol("ПРЕДУПРЕЖДЕНИЕ! Массив слов для записи больше указанного числа данных для передачи");
+			CntWD = CHSD;
+			}
+		else if (CntWD < CHSD)
+			toProtocol("ПРЕДУПРЕЖДЕНИЕ! Массив слов для записи меньше указанного числа данных для передачи");		
+		
+		std::vector<WORD> kpi_buf(CntWD);
+		std::transform(SD1.begin(), SD1.begin() + CntWD, kpi_buf.begin(), [](const QVariant& val) {	return val.toInt(); });
+		std::copy(kpi_buf.begin(), kpi_buf.end(), w);
+		}
+
+	
+	return SendMsgMKO(ADR, PODADR, tr, CHSD, &w[0]);
 }
 //---------------------------------------------------------------------------------------
 // Функция "Войти в синхронизацию"
@@ -181,6 +327,8 @@ int MApplication::VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int N
 	shri.NumSIKP	= SI;		// номер СИ КП
 	shri.CntrKadr	= KKK;      // признак контроля донесения в кадре
 	shri.CntrMKO	= KD;       // признак контроля донесения на МКО
+	if (NS)	shri.NumVx = NS;
+	else	shri.NumVx++;
 
 	shri.PrVxSync  = 0;
 
@@ -243,8 +391,12 @@ int MApplication::VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI,
 	std::transform(KPI1.begin(), KPI1.end(), kpi_buf.begin(), [](const QVariant& val) {	return val.toInt(); });
 	std::copy(kpi_buf.begin(), kpi_buf.end(), shri.KPI);
 
-	shri.PrRCN     = RKN;			// признак РКН
-	shri.PrKPI     = PKPI2;			// признак КПИ2	
+	//shri.PrRCN     = RKN;			// признак РКН
+	if ((VI == 3)||(VI == 5))	shri.PrRCN = 1;
+	else						shri.PrRCN = 0;
+	if (VI == 4)				shri.PrKPI     = 1;
+	else						shri.PrKPI     = 0;
+	//shri.PrKPI     = PKPI2;			// признак КПИ2	
 	shri.PVI       = mPVI[PVI];		// признак вида информации
 	shri.CntrMKO   = KD;			// признак необходимости контроля донесения на МКО 
 
@@ -301,6 +453,8 @@ DWORD MApplication::EndSeanSv_PUOP()
 	if (shri.State.pRS14H736)
 		SendMsgMKO(shri.adr, 0x07, 1, 2, &w[0]);
 	ClearWState((WORD *)&shri.State.state);
+
+	shri.PrVxSync  = 0;
 
 	return 0;
 }
@@ -422,12 +576,10 @@ DWORD MApplication::SyncStep1()
 	DWORD	 res = 0;
 	bool	 YesSCHZK;
 	STATEMPSH state;
-	WORD 	  CntRep = 300;
+	WORD 	  CntRep = 500;
 	//==============
-	// if (!shri.pRegim)	Sleep(1);   // Если режим ПК1
-	// else			        Sleep(70);  // Если режим ПК2	  
-	if (!shri.pRegim)		Sleep(10);     // Если режим ПК1
-	else			        Sleep(1400);   // Если режим ПК2	 
+	if (!shri.pRegim)		/*Sleep(1);*/	Sleep(10);     // Если режим ПК1
+	else			        /*Sleep(70);*/	Sleep(1400);   // Если режим ПК2	 
 	
 	// проверка состояния и отправка сообщения чтения синхропосылки
 	res = CheckStateAndSendMsg(PR_PSP, 0x01, 10);
@@ -452,13 +604,14 @@ DWORD MApplication::SyncStep1()
 		// ожидание получения донесения в ЦБК
 		while (!shri.PrGetwState && CntRep)
 		{
+			QCoreApplication::processEvents();
 			CntRep--;
 			Sleep(10);	
 		}		
 		if (!CntRep)
         {
 			StopWaitPups();  // снятие ожидания квитанции
-			toProtocol("ЦБК: Нет донесения в ЦБК");
+			toProtocol("========== ЦБК: Нет донесения на выдачу синхропосылки ========== ");
 			if ((shri.pRegim != 2) && !shri.CntrKadr && shri.CntrMKO)
 				StopWaitSCHBK();
 			return 1;
@@ -470,7 +623,7 @@ DWORD MApplication::SyncStep1()
 		{
 			if (shri.wState != 0x01)
 			{
-				str = QString("Ош.%1 - Отрицательная квитанция на выдачу синхропосылки")
+				str = QString("========== ЦБК: Ош.%1 - Отрицательная квитанция на выдачу синхропосылки ========== ")
 							 .arg(shri.wState, 2, 16, QLatin1Char('0'));
 				toProtocol(str);
 				if (!shri.CntrKadr && shri.CntrMKO)
@@ -480,16 +633,20 @@ DWORD MApplication::SyncStep1()
 				}
 				return 1;
 			}
+			else	
+				toProtocol("==========  ЦБК: Получена квитанция \"Да СЧЗК\" ========== ");					
 		}
 		else				// Если режим 2
 		{
 			if (shri.wState != 0x02) // донесение "ДА СЧЗК" в режиме ПК2
 			{
-				str = QString("Ош.%1 - Отрицательная квитанция на выдачу синхропосылки")
+				str = QString("========== ЦБК: Ош.%1 - Отрицательная квитанция на выдачу синхропосылки ========== ")
 							  .arg(shri.wState, 2, 16, QLatin1Char('0'));
 				toProtocol(str);
 				return 1;
 			}
+			else	
+				toProtocol("========== ЦБК: Получена квитанция \"Да СЧЗК\" ========== ");	
 		}
 	}
 
@@ -503,9 +660,12 @@ DWORD MApplication::SyncStep1()
 
 		if (!YesSCHZK)
 		{
-			toProtocol("Кадр: Нет СЧЗК");
+			toProtocol("========== Кадр: Получена квитанция \"Нет СЧЗК\" ========== ");
 			return 1;
 		}
+		else	
+			toProtocol("========== Кадр: Получена квитанция \"Да СЧЗК\" ========== ");					
+
     }
 
 	// Если режим ПК1 - получение СЧБК 
@@ -523,13 +683,14 @@ DWORD MApplication::SyncStep1()
 		{
 			while (!shri.PrGetSCHBK && CntRep)
 			{
+				QCoreApplication::processEvents();
 				CntRep--;
 				Sleep(10);	
 			}		
 			if (!CntRep)
 			{
 				StopWaitSCHBK();  // снятие ожидания СЧБК
-				toProtocol("ЦБК: Ошибка получения СЧБК");
+				toProtocol("========== ЦБК: Ошибка получения СЧБК ========== ");
 				return 1;
 			}
 		}
@@ -538,6 +699,8 @@ DWORD MApplication::SyncStep1()
 			toProtocol("В запросе на синхронизацию в режиме ПК1 не указано откуда брать информацию о СЧБК");
 			res = 1;
 		}
+
+		//toProtocol"Получена СЧБК");
 	}
 
 	// зачистка битов слова состояния
@@ -596,8 +759,7 @@ DWORD MApplication::SyncStep5()
 	DWORD res;
 	STATEMPSH state;
 	//===============
-	//Sleep(70);   // истечение времени ожидания
-	Sleep(1400);   // истечение времени ожидания
+	/* Sleep(70); */ Sleep(1400);   // истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения слова состояния СЧБК
 	res = CheckStateAndSendMsg(PR_RSSCHBK, 0x03, 2);
@@ -617,8 +779,7 @@ DWORD MApplication::SyncStep6()
 {
 	DWORD  res;
 	//===============
-	//Sleep(70);							// истечение времени ожидания
-	Sleep(1400);							// истечение времени ожидания
+	/* Sleep(70); */ Sleep(1400);							// истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения состояния завершения синхронизации
 	res = CheckStateAndSendMsg(PR_REndSync, 0x08, 5);
@@ -680,7 +841,7 @@ DWORD MApplication::KPIStep1()
 	STATEMPSH state;
 	DWORD res;
 	bool YesKPI;
-	WORD CntRep = 300;
+	WORD CntRep = 1500;
 	//===============
 	//	Sleep(1); // истечение времени ожидания
 	Sleep(10); // истечение времени ожидания
@@ -697,8 +858,8 @@ DWORD MApplication::KPIStep1()
 	}
 
 	// зануление признаков получения квитанции и получения информации о выданной КПИ
-	shri.PrGetwState  = 0;
-	shri.PrGetKPI_MKO = 0;
+	//shri.PrGetwState  = 0;
+	//shri.PrGetKPI_MKO = 0;
 
 	// если требуется контроль на МКО
 	if (shri.CntrMKO)
@@ -716,13 +877,14 @@ DWORD MApplication::KPIStep1()
 	{
 		while (!shri.PrGetwState && CntRep)
 		{
+			QCoreApplication::processEvents();
 			CntRep--;
 			Sleep(10);
 		}
 
 		if (!CntRep) 
 		{
-			toProtocol("ЦБК: Нет донесения с квитанцией о выдаче КПИ");
+			toProtocol("========== ЦБК: Нет донесения с квитанцией о выдаче КПИ ========== ");
 			shri.PrError     = 1;
 		}
 
@@ -736,24 +898,28 @@ DWORD MApplication::KPIStep1()
 			 (shri.wState  == 22)  && (shri.PVI == RKN2))
 		{
 
+			toProtocol("========== ЦБК: Получена квитанция \"Да КПИ\" ==========");
+
 			// если была выдача КПИ2 - проверка совпадения выданного слова КПИ и полученного ЦБК
 			if ((shri.PVI == KPI2_KS) || (shri.PVI == KPI2_IS))
 			{
 				while (!shri.PrGetKPI_MKO && CntRep)
 				{
+					QCoreApplication::processEvents();
 					CntRep--;
 					Sleep(10);	
 				}		
 				if (!shri.PrGetKPI_MKO)
 				{
-					StopWaitKPI();  // снятие ожидания СЧБК
-					toProtocol("ЦБК: Ошибка получения информации о выданной КПИ");
+					StopWaitKPI();  // снятие ожидания КПИ
+					toProtocol("========== ЦБК: Ошибка получения информации о выданной КПИ ==========");
 					shri.PrError = 1;
 				}
 				else
 				{
 					shri.PrError = CompareKPI();
-					if (shri.PrError) toProtocol("ЦБК: Несовпадение принятой КПИ и исходной");
+					if (shri.PrError) toProtocol("========== ЦБК: Несовпадение принятой КПИ и исходной ==========");
+					else			  toProtocol("========== ЦБК: Cовпадение принятой КПИ и исходной ==========");	
 				}
 			}		
 		}
@@ -763,18 +929,18 @@ DWORD MApplication::KPIStep1()
 			shri.PrError = 1;
 			switch (shri.wState)
 			{
-				case 0x0C: str = QString("Ош.0x0C - нет КПИ (прием КПИ до синхронизации)");                 break;
-				case 0x0A: str = QString("Ош.0x0A - нет КПИ (ошибка поля 4)");                              break;
-				case 0x0B: str = QString("Ош.0x0B - нет КПИ (несоответствие проверочных знаков)");          break;
-				case 0x0E: str = QString("Ош.0x0E - нет КПИ (несоответствие контрольных разрядов КПИ)");    break;
-				case 0x10: str = QString("Ош.0x10 - нет КПИ (нарушение интервала следования сигналов прерывания инф.сообщения при установленной синхронизации"); break;
-				case 0x17: str = QString("Ош.0x17 - нет КПИ (некорректный вид КПИ)");            			break;
-				case 0x18: str = QString("Ош.0x18 - нет КПИ (КПИ1-В до предварительной КПИ1-В)");           break;
-				case 0x19: str = QString("Ош.0x19 - нет КПИ (запрет выдачи РКН2)");            				break;
-				case 0x1A: str = QString("Ош.0x1A - нет КПИ (некорректная команда КПИ)");            		break;
-				case 0x1B: str = QString("Ош.0x1B - нет КПИ (запрет стирания КИ)");            				break;
-				case 0x1C: str = QString("Ош.0x1С - нет КПИ (КИ не стерлась)");                             break;
-				default:   str = QString("Ош.0x%02X - в донесении пришла неожидаемая информация").arg(shri.wState, 2, 16, QLatin1Char('0'));
+				case 0x0C: str = QString("========== ЦБК: Ош.0x0C-нет КПИ (прием КПИ до синхронизации) ==========");                 break;
+				case 0x0A: str = QString("========== ЦБК: Ош.0x0A-нет КПИ (ошибка поля 4) ==========");                              break;
+				case 0x0B: str = QString("========== ЦБК: Ош.0x0B-нет КПИ (несоответствие проверочных знаков) ==========");          break;
+				case 0x0E: str = QString("========== ЦБК: Ош.0x0E-нет КПИ (несоответствие контрольных разрядов КПИ) ==========");    break;
+				case 0x10: str = QString("========== ЦБК: Ош.0x10-нет КПИ (нарушение интервала следования сигналов прерывания инф.сообщения при установл.синхронизации =========="); break;
+				case 0x17: str = QString("========== ЦБК: Ош.0x17-нет КПИ (некорректный вид КПИ) ==========");            			 break;
+				case 0x18: str = QString("========== ЦБК: Ош.0x18-нет КПИ (КПИ1-В до предварительной КПИ1-В) ==========");           break;
+				case 0x19: str = QString("========== ЦБК: Ош.0x19-нет КПИ (запрет выдачи РКН2) ==========");            			 break;
+				case 0x1A: str = QString("========== ЦБК: Ош.0x1A-нет КПИ (некорректная команда КПИ) ==========");            		 break;
+				case 0x1B: str = QString("========== ЦБК: Ош.0x1B-нет КПИ (запрет стирания КИ) ==========");            			 break;
+				case 0x1C: str = QString("========== ЦБК: Ош.0x1С-нет КПИ (КИ не стерлась) ==========");                             break;
+				default:   str = QString("========== ЦБК: Ош.0x%02X-в донесении пришла неожидаемая информация ==========").arg(shri.wState, 2, 16, QLatin1Char('0'));
 			}
 			toProtocol(str);
 		}
@@ -792,8 +958,10 @@ DWORD MApplication::KPIStep1()
 		if (!YesKPI)
 		{
 			shri.PrError = 1;
-			toProtocol("Кадр: Нет КПИ");
-		}		
+			toProtocol(" ========== Кадр: Получена квитанция \"Нет КПИ\" ========== ");
+		}
+		else
+			toProtocol(" ========== Кадр: Получена квитанция \"Да КПИ\" ========== ");
 	}
 
 	if (!shri.CntrMKO && !shri.CntrKadr)
@@ -838,8 +1006,7 @@ DWORD MApplication::KPIStep4()
 	STATEMPSH state;
 	DWORD res;
 	//===============
-	//Sleep(70); // истечение времени ожидания
-	Sleep(1400); // истечение времени ожидания
+	/* Sleep(70); */ Sleep(1400); // истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения слова состояния ШКПИ
 	res = CheckStateAndSendMsg(PR_RSPrKPI, 0x09, 7);
@@ -967,10 +1134,11 @@ void MApplication::WaitKPI()
 	Adr732.adr    = 2;
 	Adr732.subAdr = 21;
 	Adr732.tr     = 1;
-	Adr732.count  = 15;
+	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
+	//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
 	mon->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
 }
 //---------------------------------------------------------------------------
@@ -985,9 +1153,9 @@ void MApplication::WaitSCHBK()
 
 	// формирование КС
 	Adr732.adr    = 2;
-	Adr732.subAdr = 17;
-	Adr732.tr     = 1;
-	Adr732.count  = 15;
+	Adr732.subAdr = 21;
+	Adr732.tr     = 0;
+	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
@@ -1041,7 +1209,7 @@ void MApplication::StopWaitKPI()
 	Adr732.adr    = 2;
 	Adr732.subAdr = 21;
 	Adr732.tr     = 1;
-	Adr732.count  = 15;
+	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
@@ -1073,8 +1241,6 @@ void MApplication::StopWaitSCHBK()
 //
 void MApplication::SendRV(WORD * data)
 {
-//	SKPRDModule::Instance().send_message((BYTE *)data, NULL, NULL);
-
 	MApplication* m_app = static_cast<MApplication*>(this);
 	DWORD * kpi = (DWORD *)data;
 	m_app->VYDAT_KPI((int(kpi[0])), (int(kpi[1])), (int(kpi[2])), (int(kpi[3])));
@@ -1102,7 +1268,7 @@ bool MApplication::GetKvitKPI()
 //
 bool  MApplication::GetSCHBK()
 {
-	DWORD dwSCHBK = (DWORD)(sync_frames.getData(SyncFramesClass::KVIT_SCHZK).toULongLong());
+	DWORD dwSCHBK = (DWORD)(sync_frames.getData(SyncFramesClass::SCHBK).toULongLong());
 	shri.SCHBK[0] = (WORD)(dwSCHBK >> 16);  // SCHBK & 0xFFFF;
 	shri.SCHBK[1] = dwSCHBK & 0xFFFF;       // SCHBK >> 16;
 	return true;
@@ -1393,9 +1559,9 @@ DWORD MApplication::CompareKPI()
 {
 	DWORD res = 0;
 	//================
-	res = shri.KPI_MKO[0];
+	res = shri.KPI_MKO[1];
 	res = res << 16;
-	res += shri.KPI_MKO[1];
+	res += shri.KPI_MKO[0];
 
 	if (res != shri.KPI[shri.CurWKPI])
 	{
