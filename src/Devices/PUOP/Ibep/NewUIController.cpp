@@ -1,5 +1,6 @@
 #include "NewUIController.h"
 #include <qtcpsocket.h>
+#include "Settings.h"
 
 #pragma warning(push)
 #pragma warning (disable: 4309)
@@ -54,8 +55,8 @@ char crcTable_L[] = {
 
 NewUIController::NewUIController(QObject* parent) : UIController(parent)
 {
-	
-	setHost("192.168.0.18", 10001);
+	SettingsManager config("Cometa", "СПО МКПА МЦА");
+	setHost(config.GetString("ibep_ui_addr", "192.168.0.19"), config.GetInt("ibep_ui_port", 10001));
 	//setHost("127.0.0.1", 10002);
 }
 

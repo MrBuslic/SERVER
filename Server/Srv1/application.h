@@ -152,6 +152,11 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_TBV READ get_bv)
 	///Свойство TBV содержит значение бортового времени в формате UTC
 	Q_PROPERTY(QString prop_UTC READ get_utc)
+	Q_PROPERTY(double IBEP_P READ getP);
+	Q_PROPERTY(double IBEP_I READ getI);
+	Q_PROPERTY(double IBEP_U READ getU);
+	Q_PROPERTY(int IBEP_Rmin READ getRmin);
+	Q_PROPERTY(int IBEP_Rplus READ getRplus);
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 	enum FRAME_MODS {VTF = 0, PI15, PI8};
@@ -192,6 +197,87 @@ public:
 	~MApplication()
 	{
 		CloseHandle(TPOErrorEvent);
+	}
+	double getP()
+	{
+		if (isCVK_IBEP)
+		{
+			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+			IBEPINFO  info;
+			if(get_ibep_inf != NULL)
+			{
+				ibep_thread.mutex.lock();
+				get_ibep_inf(&info);
+				ibep_thread.mutex.unlock();
+
+				return info.P;
+			}
+			else
+				return 0;
+		}
+		else
+		{
+			float U = 0.0, I = 0.0, P = 0.0;
+			ibep_cl.getCurrentData(U, I, P);
+			return P;
+		}
+	}
+	double getI()
+	{
+		if (isCVK_IBEP)
+		{
+			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+			IBEPINFO  info;
+			if(get_ibep_inf != NULL)
+			{
+				ibep_thread.mutex.lock();
+				get_ibep_inf(&info);
+				ibep_thread.mutex.unlock();
+				return info.I;
+			}
+			else
+				return 0;
+		}
+		else
+		{
+			float U = 0.0, I = 0.0, P = 0.0;
+			ibep_cl.getCurrentData(U, I, P);
+			return I;
+		}
+	}
+	double getU()
+	{
+		if (isCVK_IBEP)
+		{
+			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
+			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
+			IBEPINFO  info;
+			if(get_ibep_inf != NULL)
+			{
+				ibep_thread.mutex.lock();
+				get_ibep_inf(&info);
+				ibep_thread.mutex.unlock();
+				return info.U;
+			}
+			else
+				return 0;
+		}
+		else
+		{
+			float U = 0.0, I = 0.0, P = 0.0;
+			ibep_cl.getCurrentData(U, I, P);
+			return U;
+		}
+	}
+	int getRmin()
+	{
+		return 1e6;///TODO Не забыть!!!!!!!1111
+	}
+	int getRplus()
+	{
+		return 1e6;
 	}
 	QVariantList get_imit_inf_schbk()
 	{
