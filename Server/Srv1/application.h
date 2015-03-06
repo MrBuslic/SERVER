@@ -13,6 +13,7 @@
 #include <QApplication>
 #include <QAXBindable>
 #include <QAxFactory>
+#include <QTcpServer>
 #include <QTimer>
 #include <QTime>
 #include "MCAPUOP.h"
@@ -438,6 +439,7 @@ private:
 
 	AB_Imitator* get_ab_imitator(int MKO, int ADR);
 public slots:
+	void test_tcp_slot();
 	void set_imit_inf_schbk(QVariantList _schbk)
 	{
 		imit_inf_schbk = _schbk;
@@ -1146,6 +1148,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
+	QTcpServer test_tcp_server;
 	QSettings cvk_settings;
 	QString mca_dll_path;
 	QString strByParams(double U, double I, double P, int Rmin, int Rmax);
