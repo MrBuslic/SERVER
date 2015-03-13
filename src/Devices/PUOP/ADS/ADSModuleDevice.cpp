@@ -316,8 +316,21 @@ void ADSModuleDevice::read_data_pyro()
 ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL)
 {
 	init();
+	connect(&timeout_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 }
 
+void ADSModuleDevice::timer_timeout()
+{
+	time_ended = true;
+	stop_measuring();
+}
+
+
+void ADSModuleDevice::stop_measuring()
+{
+	timeout_timer.stop();
+	ads_reader->stop();
+}
 
 bool ADSModuleDevice::selfTest(QString& err_msg)
 {

@@ -2,6 +2,7 @@
 #include "hwmodule.h"
 #include <QApplication>
 #include <QThread>
+#include <QTimer>
 #include "kiak_table.h"
 
 /**
@@ -139,6 +140,7 @@ public:
 	///Получение признака изменения (получения) информации
 	bool get_data_changed();
 	void start_measuring();
+	void stop_measuring();
 	///Чтение данных в течение 1с
 	void get_data();
 	///Проверка соответствия измененных каналов эталону
@@ -167,10 +169,7 @@ public:
 
 public slots:
 	///Обработка срабатывания таймера
-	void timer_timeout()
-	{
-		time_ended = true;
-	}
+	void timer_timeout();
 private:
 	/**
 	*	\brief Проверка на установившийся сигнал
@@ -189,6 +188,8 @@ private:
 	bool equal(WORD chan1, WORD chan2, int i);
 	///Флаг срабатывания таймера
 	bool time_ended;
+	///Таймер таймаута
+	QTimer timeout_timer;
 	///Статус последней операции с устройством
 	ViStatus stat;
 	///Связь с модулем
