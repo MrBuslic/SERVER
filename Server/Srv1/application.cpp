@@ -190,34 +190,7 @@ MApplication::MApplication(QObject *parent)
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
-	connect(&test_tcp_server, SIGNAL(newConnection()), this, SLOT(test_tcp_slot()));
-	test_tcp_server.listen(QHostAddress("10.44.4.130"), 10001);
 
-}
-
-void MApplication::test_tcp_slot()
-{
-	QTcpSocket* _sock = test_tcp_server.nextPendingConnection();
-	_sock->waitForReadyRead(3000);
-	if(_sock->bytesAvailable())
-	{
-		QByteArray tmp_arr = _sock->read(1000);
-		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
-		int a1;
-		int a2;
-		QVariant a3;
-		tmp_stream >> a1;
-		tmp_stream >> a2;
-		tmp_stream >> a3;
-		int tmp = a3.toList().at(0).toInt();
-		//toProtocol(QString::number(a1));
-		//toProtocol(QString::number(a2));
-		QByteArray tmp_arr2;
-		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-		tmp_stream2 << 1;
-		_sock->write(tmp_arr2);
-		_sock->waitForBytesWritten(3000);
-	}
 }
 
 void MApplication::init_pp()
