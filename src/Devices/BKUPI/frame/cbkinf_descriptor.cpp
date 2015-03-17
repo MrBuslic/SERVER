@@ -364,13 +364,13 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 				int ind = ((first == 2) || (first == 3)) ? M_data.count() : msg_num * 32;
 					
 				M_data.insert(ind, cur_word);
-				for(int j = 1; j < 32; ++j)//первые 2 байта индентификатор
+				for(int j = 2; j < 64; ++j)//первые 2 байта индентификатор
 				{
 					if((i + j + 1) >= n)
 						break;
 
 					BYTE data_first = cbk_arr_list[i + j];
-					BYTE data_second = cbk_arr_list[i + j + 1];
+					BYTE data_second = cbk_arr_list[i + (++j)];
 					M_data.insert(++ind, WORD(data_second | (WORD(data_first) << 8)));
 				}
 				bv_frame_data.insert(m_ind, M_data);

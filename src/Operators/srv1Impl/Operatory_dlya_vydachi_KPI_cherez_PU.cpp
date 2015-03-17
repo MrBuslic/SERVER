@@ -47,8 +47,10 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI,
 									int KKK)
 {
-	if (isCVK)  return VOJTI_SINXR_impl_CVK (KA, KP, SI, PK, KD, NS, PKOI, KKK);
-	else		return VOJTI_SINXR_PUOP(KA, KP, SI, PK, KD, NS, PKOI, KKK);	
+	int res = (isCVK)	? VOJTI_SINXR_impl_CVK (KA, KP, SI, PK, KD, NS, PKOI, KKK)
+						: VOJTI_SINXR_PUOP(KA, KP, SI, PK, KD, NS, PKOI, KKK);	
+	sync_frames.clearData();///чистим данные
+	return res;
 }
 //---------------------------------------------------------------------------------------
 // Функция "Выдать КПИ МЦА"
@@ -56,8 +58,10 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2,
 									 QVariantList KPI1)
 {
-	if (isCVK)  return VYDAT_KPI_MCA_impl_CVK (KANAL, KD, VI, CHSKPI, RKN, PKPI2, KPI1);
-	else        return VYDAT_KPI_MCA_PUOP(KANAL, KD, VI, CHSKPI, RKN, PKPI2, KPI1);
+	int res = (isCVK)	? VYDAT_KPI_MCA_impl_CVK (KANAL, KD, VI, CHSKPI, RKN, PKPI2, KPI1)
+						: VYDAT_KPI_MCA_PUOP(KANAL, KD, VI, CHSKPI, RKN, PKPI2, KPI1);
+	sync_frames.clearData();///чистим данные
+	return res;
 }
 //---------------------------------------------------------------------------------------
 // Функция "Режим приема МЦА"
@@ -280,7 +284,7 @@ int MApplication::VOJTI_SINXR_impl_CVK(int KA, int KP, int SI, int PK, int KD, i
 	}
 	else
 		toProtocol("Ошибка вхождения в синхронизацию: нулевой указатель на функцию подключения из библиотеки");
-	sync_frames.clearData();///чистим данные
+
 	return res;
 }
 //---------------------------------------------------------------------------------------
@@ -371,7 +375,6 @@ int MApplication::VYDAT_KPI_MCA_impl_CVK(int KANAL, int KD, int VI, int CHSKPI, 
 	else
 		toProtocol("Ошибка выдачи КПИ: нулевой указатель на функцию подключения из библиотеки");
 
-	sync_frames.clearData();///чистим данные
 	return res;
 }
 

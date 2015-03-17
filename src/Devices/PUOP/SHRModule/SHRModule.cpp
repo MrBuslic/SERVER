@@ -213,7 +213,7 @@ void SHRModuleDevice::SetSignal(int chan, int val)
 
 	// корректировка данных с учетом затребованного значения в выбранном канале
 	if (val)
-		data |=  (sign << (chan-1));
+		data |=  (1i64 << (chan-1));
 	else
 		data &= ~(sign << (chan-1));
 
