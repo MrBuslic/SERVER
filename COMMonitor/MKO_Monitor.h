@@ -68,6 +68,10 @@ public:
 	*/
 	QString timeStamp();
 
+	/// Обновление информации о конфигурации цбк
+	void updateCBKConfig(const QVariantList& words);
+	QVariantList getCBKConfig() const;
+
 	/// Компоненты монитора
 	void setupOKsWatcher(bool activeFlag);
 	void setupTPOWatcher(bool activeFlag);
@@ -222,6 +226,10 @@ private:
 	///Временный список сообщений
 	QVariantList timer_msg_list;
 
+	/// Текущая конфигурация ЦБК
+	QVariantList cbk_config;
+	QMutex cbk_config_lock;
+
 	typedef std::pair<int, int> OK_KVPAIR;
 	typedef std::list<OK_KVPAIR> OK_WATCHLIST;
 
@@ -309,6 +317,7 @@ public:
 	virtual double GetTime() override;
 	virtual void AppendToLog(const QVariantList& what, 
 		ClientMessage::MsgTypes msgtype) override;
+	virtual void SetCBKConfig(const QVariantList& words) override;
 
 private:
 	Mko_Monitor* pParent;

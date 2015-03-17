@@ -347,3 +347,8 @@ void MonAppl::getLastError(QString& errstr)
 	errstr = err_descr;
 }
 
+QVariantList MonAppl::getCBKConfig()
+{
+	return mko_monitor->getCBKConfig();
+}
+

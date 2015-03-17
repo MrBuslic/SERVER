@@ -52,6 +52,11 @@ void MonListenerService::SetNewPUPS(int pups)
 	pParent->onNewPUPS(pups);
 }
 
+void MonListenerService::SetCBKConfig(const QVariantList& words)
+{
+	pParent->updateCBKConfig(words);
+}
+
 MonListenerService::MonListenerService(Mko_Monitor* parent) : pParent(parent)
 {
 

@@ -472,8 +472,17 @@ void Mko_Monitor::reset_monitor()
 	InitOmniInterface();
 }
 
-
 void Mko_Monitor::onNewPUPS(int pups)
 {
 	emit newPUPS(pups);
+}
+
+void Mko_Monitor::updateCBKConfig(const QVariantList& words)
+{
+	cbk_config = words;
+}
+
+QVariantList Mko_Monitor::getCBKConfig() const
+{
+	return cbk_config;
 }
