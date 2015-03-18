@@ -521,16 +521,44 @@ void BKOI_FrameModule::start_imit()
 	bkoi_thr->start();
 }
 
-void BKOI_FrameModule::reset_imitator()
+void BKOI_FrameModule::reset_imitator(bool shpk)
 {
-	for (int i = 0; i<(shpk_frames_count/FRAMES_BY_OLS+(((shpk_frames_count%FRAMES_BY_OLS)==0)?0:1)); i++)
-		dev_map_shpk[i]->reset_frames();
-	for (int i = 0; i<(upk_frames_count/FRAMES_BY_OLS+(((upk_frames_count%FRAMES_BY_OLS)==0)?0:1)); i++)
-		dev_map_upk[i]->reset_frames();
-	shpk_frames_count = 0;
-	upk_frames_count = 0;
+	if (shpk)
+	{
+		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+		{
+			(*itr)->reset_frames();
+			(*itr)->set_frame_mode("ШПК");
+		}
+		shpk_frames_count = 0;
+	}
+	else
+	{
+		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+		{
+			(*itr)->reset_frames();
+			(*itr)->set_frame_mode("УПК");
+		}
+		upk_frames_count = 0;
+	}
 }
+void BKOI_FrameModule::set_frames_count(int _count, bool shpk)
+{
+	int full_ols_count = _count/FRAMES_BY_OLS;
+	int last_ols_count = _count%FRAMES_BY_OLS;
+	for (int i=0; i< full_ols_count; i++)
+		if (shpk)
+		{
+			dev_map_shpk[i]->set_frames_count(FRAMES_BY_OLS);
+		}
+		else
+			dev_map_upk[i]->set_frames_count(FRAMES_BY_OLS);
 
+	if (shpk)
+		dev_map_shpk[full_ols_count]->set_frames_count(last_ols_count);
+	else
+		dev_map_upk[full_ols_count]->set_frames_count(last_ols_count);
+}
 void BKOI_FrameModule::BKOI_Frame_Thread::run()
 {
 	try

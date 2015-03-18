@@ -272,6 +272,7 @@ public:
 	void start_frames(int _frame_count);
 	void reset_frames();
 	void stop_frames();
+	void set_frames_count(int _count);
 private:
 	QString frame_type;
 	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);

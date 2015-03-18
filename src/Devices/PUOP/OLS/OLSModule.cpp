@@ -963,11 +963,16 @@ void OLSModuleDevice::load_frame(QString _path, bool remastered)
 	}
 }
 
+void OLSModuleDevice::set_frames_count(int _count)
+{
+	int stat = unols_mConfig_modeKF(handler, _count);
+	throw_error(stat);
+}
 void OLSModuleDevice::start_frames(int _frame_count)
 {
-	int stat = unols_mConfig_modeKF(handler, _frame_count);
-	throw_error(stat);
-	stat = unols_mStart(handler, 2);
+	//int stat = unols_mConfig_modeKF(handler, _frame_count);
+	//throw_error(stat);
+	int stat = unols_mStart(handler, 2);
 	throw_error(stat);
 }
 

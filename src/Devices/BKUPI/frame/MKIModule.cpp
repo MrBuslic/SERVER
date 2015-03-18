@@ -97,3 +97,4 @@ void MKIModuleDevice::kpiSend()
 {
 	ftr.kpiSend();
 }
+
