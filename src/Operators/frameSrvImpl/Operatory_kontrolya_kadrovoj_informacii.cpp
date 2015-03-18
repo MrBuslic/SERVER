@@ -1937,31 +1937,46 @@ int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER,
 }
 
 
+
 int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 {
 	int res = SUCCESS;
-	QFile frame_file(PUT);
-	if(!frame_file.exists())
-		throw std::logic_error("Неверное имя файла");
 
-	if(!frame_file.open(QIODevice::ReadOnly))
-		throw std::logic_error("Невозможно открыть файл");
+	if(!FrameConverter::checkDirPath(PUT))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(PUT).toLocal8Bit());
 
-	if(frame_file.size() > 0xA00000)
-		throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	pfi.clearData();
 
-	frame_source = MKPRM;
-	QByteArray ba = frame_file.readAll();
-	frame_file.close();
+	(frame_source == MKI) ? (*getModuleReference<MKIModule>())->setMode(REZHIM)
+						  : (*getModuleReference<MKPRMModule>())->set_mode(REZHIM);
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	mkprm_dev->set_mode(REZHIM);
-	QString ret_str = mkprm_dev->receiveFrame(ba);
-	if(!ret_str.isEmpty())
+	QString ret_str = "";
+	QDir dir(PUT);
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"), 
+		QDir::NoDotAndDotDot | QDir::Files, QDir::Time | QDir::Reversed)
+		)
 	{
-		toProtocol(ret_str);
-		return LOGIC_ERROR;
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
+		if(!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+		if(file.size() > 0xA00000)
+			throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
+
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if(ba.isEmpty())
+			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
+		FrameInf fi;
+		toProtocol(pfi.fetchInf(ba, fi, false));
+		toProtocol(QString("Прочитан файл %1").arg(file.fileName()));
 	}
+
 	return res;
 }
 

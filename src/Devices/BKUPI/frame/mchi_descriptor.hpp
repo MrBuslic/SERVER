@@ -10,6 +10,8 @@
 #include <qmap.h>
 #include <ResManager.h>
 #include <qtextcodec.h>
+#include <BU_DataTypes.hpp>
+
 #pragma warning (pop)
 
 struct MchiParInf
@@ -18,6 +20,7 @@ public:
 	MchiParInf()
 	{
 	}
+	enum TYPES {INT= 0, DOUBLE = 1, UTC = 2};
 	std::string name;//имя
 	std::string desc;//описание
 	int msg_num;//номер сообщения
@@ -27,7 +30,7 @@ public:
 	int end_bit;//номер конечного бита
 	double err;//погрешность
 	double dem;//ЦМР
-	bool is_int;//признак вещественного числа
+	TYPES data_type;
 	std::string abbr;//размерность
 	QMap<WORD, QString> def_vals;
 };
@@ -38,7 +41,9 @@ class Mchi_Descriptor
 public:
 	Mchi_Descriptor()
 	{
-
+		mchi_data_types.insert("dbl", MchiParInf::DOUBLE);
+		mchi_data_types.insert("int", MchiParInf::INT);
+		mchi_data_types.insert("utc", MchiParInf::UTC);
 	}
 	bool readXML()
 	{
@@ -76,7 +81,9 @@ public:
 				mpi.end_bit = par_inf.second.get<int>(L"<xmlattr>.end_bit", -1);
 				mpi.dem = par_inf.second.get<double>(L"<xmlattr>.dem", 1.0);
 				mpi.abbr = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.abbr", L"")).toStdString();
-				mpi.is_int = par_inf.second.get<bool>(L"<xmlattr>.is_int", false);
+				std::string type = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.type", L"dbl"))
+															.toLower().toStdString();
+				mpi.data_type = mchi_data_types[type];
 				mpi.err = par_inf.second.get<double>(L"<xmlattr>.err", 0);
 
 				BOOST_FOREACH(const wptree::value_type& valNode, par_inf.second)
@@ -102,6 +109,28 @@ public:
 	std::map<int, MchiParInf> getMCHIInf()
 	{
 		return mchi_inf_map;
+	}
+	static QString compareUTC(const QVariant& val, const QString& et, const MchiParInf& mpi)
+	{
+		quint32 real_val = val.value<quint32>();
+		QString real_str = QString("%1 ").arg(
+			BU_Data::BUDate(quint16(real_val), quint16(real_val >> 16))\
+			.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
+			);
+
+		BU_Data::BUDate tmp(QDateTime::fromString("yyyy.MM.dd hh:mm:ss"));
+		quint32 et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
+		return (real_val != et_val) 
+			? QString("\nНесовпадение параметра %1(%2) действ. знач. %3(0x%4)"\
+					  "с эталоном %5(0x%6)")
+					  .arg(QString().fromStdString(mpi.name))
+					  .arg(QString().fromStdString(mpi.desc))
+					  .arg(real_str)
+					  .arg(real_val, 8, 16, QChar('0'))
+					  .arg(et)
+					  .arg(et_val, 8, 16, QChar('0'))
+			: "";
+		
 	}
 	template<typename T>
 	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const MchiParInf& mpi)
@@ -162,6 +191,7 @@ private:
 	boost::property_tree::wptree pt;
 	std::map<int, MchiParInf> mchi_inf_map;
 	QString errStr;
+	QMap<std::string, MchiParInf::TYPES> mchi_data_types;
 };
 
 #endif

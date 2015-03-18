@@ -195,7 +195,8 @@ public:
 	void load_frame_shpk(QString filename, bool _r);
 	void load_frame_upk(QString filename, bool _r);
 	void start_imit();
-	void reset_imitator();
+	void reset_imitator(bool shpk);
+	void set_frames_count(int _count, bool shpk);
 };
 
 SINGLETON_DEF(BKOI_FrameModule);

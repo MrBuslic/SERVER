@@ -27,7 +27,8 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
-	pfi.getMArrayForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
+	pfi.getM23ForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
+
 
 	if(!mchi_inf.isEmpty())
 		throw std::logic_error("Отсутствуют данные массива МЧИ для заданного БВ");
@@ -81,7 +82,14 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 				if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
 					++i;
 			}
-			err_str += (mpi.is_int) ? mchi_desc.compareWithLimit<quint64>(val, et_val[1], mpi.err, mpi) : mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
+			if(mpi.data_type == MchiParInf::INT)
+				err_str += mchi_desc.compareWithLimit<quint64>(val, et_val[1], mpi.err, mpi);
+
+			if(mpi.data_type == MchiParInf::DOUBLE)
+				err_str += mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
+
+			if(mpi.data_type == MchiParInf::UTC)
+				err_str += mchi_desc.compareUTC(val, et_val[1].toString(), mpi);
 		}
 		else
 		{

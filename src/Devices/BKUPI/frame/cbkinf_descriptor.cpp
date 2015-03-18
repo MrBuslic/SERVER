@@ -364,13 +364,13 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 				int ind = ((first == 2) || (first == 3)) ? M_data.count() : msg_num * 32;
 					
 				M_data.insert(ind, cur_word);
-				for(int j = 1; j < 32; ++j)//первые 2 байта индентификатор
+				for(int j = 2; j < 64; ++j)//первые 2 байта индентификатор
 				{
 					if((i + j + 1) >= n)
 						break;
 
 					BYTE data_first = cbk_arr_list[i + j];
-					BYTE data_second = cbk_arr_list[i + j + 1];
+					BYTE data_second = cbk_arr_list[i + (++j)];
 					M_data.insert(++ind, WORD(data_second | (WORD(data_first) << 8)));
 				}
 				bv_frame_data.insert(m_ind, M_data);
@@ -745,17 +745,6 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 	
 					);
 
-	/*if(m_num == M23)
-	{
-		auto itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-			[tbv](const FrameInf& fi) 
-		{
-			fi.
-			return fi.getBVList().contains(tbv);
-		}
-
-		);
-	}*/
 	bool first = true;
 	while(itr != frames_inf.end())
 	{
@@ -794,4 +783,45 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
 {
 	return bkoi_desc;
+}
+
+void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
+{
+
+	QMutexLocker lock(&mutex);
+	auto itr = frames_inf.begin();
+	while(itr != frames_inf.end())
+	{
+		auto cbk_inf = itr->getCBKInf();
+		auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
+
+		for(; cbk_itr != end; ++cbk_itr)
+		{
+			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+
+			if(!bv_inf.contains(m_num))
+				continue;
+
+			QMap<WORD, WORD> m_map = bv_inf.value(m_num);
+			if(m_map.contains(2) && m_map.contains(3))
+			{
+				if(!ret_map.isEmpty())
+					return;
+
+				quint32 bv = ((quint32(m_map[3]) << 16) + m_map[2]);//в секундах, а не дискретах
+				if((tbv * 4) == bv)
+					ret_map = m_map;
+			}
+			else if(!ret_map.isEmpty())
+			{
+				for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+				{
+					if(ret_map.contains(itr.key()))
+						return;
+
+					ret_map.insert(itr.key(), itr.value());
+				}
+			}
+		}
+	}
 }

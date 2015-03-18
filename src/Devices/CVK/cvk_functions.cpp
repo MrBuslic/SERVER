@@ -75,7 +75,7 @@ DWORD MApplication::getKvitSCHZK(PMSG_PUOP schzk, void* par)
 	*/
 	if(schzk)
 	{
-		schzk->yesSCHZK = res.toBool();
+		schzk->yesSCHZK =  res.toUInt();
 		return 0;
 	}
 
@@ -103,7 +103,7 @@ DWORD MApplication::getKvitKPI(PMSG_PUOP kpi, void* par)
 
 	if(kpi)
 	{
-		kpi->yesKPI = res.toBool();
+		kpi->yesKPI = res.toUInt();
 		return 0;
 	}
 	return 1;

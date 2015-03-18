@@ -666,12 +666,12 @@ void MKPRMReceiver::run()
 		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
 									? 1 : frame_for_sync_num +1;
 
-		bool need_sync = (frame_for_sync_num != 0) && ((frame_num == frame_for_sync_num) 
-																										|| (frame_num == need_next_frame_num));
+		bool need_sync = (frame_for_sync_num != 0);/* && ((frame_num == frame_for_sync_num) 
+																										|| (frame_num == need_next_frame_num));*/
 		if(need_sync)
 		{
 			emit frameForSyncReceived(fi);
-			if(frame_num == need_next_frame_num)
+			if(frame_num == (frame_for_sync_num + 10))
 				frame_for_sync_num = 0;
 		}
 		emit frameReceived(fi, need_sync);
