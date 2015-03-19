@@ -281,6 +281,9 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, \
 									cbk_frame_inf.begin() + tmp_ind);
 					}
 				}
+
+			if(!cbk_frame_inf.isEmpty())//если информация ЦБК не закончилась
+				cbk_inf_arr.push_back(cbk_frame_inf);
 		}
 	}
 	catch(const QString& str)
