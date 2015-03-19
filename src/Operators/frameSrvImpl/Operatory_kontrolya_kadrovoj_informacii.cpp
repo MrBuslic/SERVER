@@ -1973,8 +1973,8 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 		if(ba.isEmpty())
 			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
 		FrameInf fi;
-		toProtocol(pfi.fetchInf(ba, fi, false));
-		toProtocol(QString("Прочитан файл %1").arg(file.fileName()));
+		infToFile(pfi.fetchInf(ba, fi, false));
+		infToFile(QString("Прочитан файл %1").arg(file.fileName()));
 	}
 
 	return res;

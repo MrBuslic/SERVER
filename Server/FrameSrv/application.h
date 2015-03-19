@@ -355,6 +355,7 @@ public slots:
 	}
 	void imitInfUpdate(QVariantList new_inf, int type);
 signals:
+	void toFrameLog(QString str);
 		/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */

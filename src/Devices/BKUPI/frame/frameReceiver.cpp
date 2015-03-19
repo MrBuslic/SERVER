@@ -508,12 +508,12 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	FrameInf fi;
 	QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
-	emit frameInfToFile("\n" + inf_str);
-	emit frameInfToFile("\n" + fetch_inf_str);
+	emit frameInfToFile(inf_str);
+	emit frameInfToFile(fetch_inf_str);
 
 	////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////
-	toProtocol("\n" + inf_str);
-	toProtocol("\n" + fetch_inf_str);
+	//toProtocol("\n" + inf_str);
+	//toProtocol("\n" + fetch_inf_str);
 	/////////////////////////////////////////////////////////////////////////////////////
 
 	int need_next_frame_num = (need_frame_num +1 > pfi.getMaxFrames()) 
@@ -537,7 +537,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	}
 	frame_file2.write(receive_inf, receive_inf.count());
 	frame_file2.close();
-	toProtocol(QString("Обработан кадр №%1").arg(frame_num));
+	emit frameInfToFile(QString("Обработан кадр №%1").arg(frame_num));
 	return true;
 }
 

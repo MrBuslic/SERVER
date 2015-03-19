@@ -655,12 +655,12 @@ void MKPRMReceiver::run()
 		
 		FrameInf fi;
 		QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
-		emit frameInfToFile("\n" + inf_str);
-		emit frameInfToFile("\n" + fetch_inf_str);
+		emit frameInfToFile(inf_str);
+		emit frameInfToFile(fetch_inf_str);
 
 		////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////
-		SSignalClass::Instance().toProtocol("\n" + inf_str);
-		SSignalClass::Instance().toProtocol("\n" + fetch_inf_str);
+		//SSignalClass::Instance().toProtocol("\n" + inf_str);
+		//SSignalClass::Instance().toProtocol("\n" + fetch_inf_str);
 		/////////////////////////////////////////////////////////////////////////////////////
 
 		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
@@ -677,8 +677,9 @@ void MKPRMReceiver::run()
 		emit frameReceived(fi, need_sync);
 		frame_file.write(receive_inf, receive_inf.count());
 		frame_file.close();
+		emit frameInfToFile(QString("Обработан кадр №%1").arg(frame_num));
 	}
-	SSignalClass::Instance().toProtocol("Прием кадров остановлен.");
+	emit frameInfToFile("Прием кадров остановлен.");
 	mkprm_dev->stop();
 }
 

@@ -561,6 +561,8 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 
 void MApplication::infToFile(QString str)
 {
+	emit toFrameLog(str);
+	str = "\n" + str;
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();
 }
