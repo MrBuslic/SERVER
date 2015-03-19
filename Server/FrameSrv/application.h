@@ -92,10 +92,6 @@ class MApplication : public QObject, public QAxBindable
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
-	///Свойство TBV содержит значение бортового времени в формате чч:мм:сс
-	Q_PROPERTY(QString prop_TBV READ get_bv)
-	///Свойство TBV содержит значение бортового времени в формате UTC
-	Q_PROPERTY(QString prop_UTC READ get_utc)
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frames_count)
 
@@ -115,8 +111,6 @@ public:
 	 *	Формат списка: QVariantList<QVariantList<QString(имя модуля),QVariant(QStringList(Список подключенных устройств))>>
 	 */
 	QVariantList QueryTestList();
-	QString get_bv();
-	QString get_utc();
 
 	int get_receive_frames_count();
 	/**

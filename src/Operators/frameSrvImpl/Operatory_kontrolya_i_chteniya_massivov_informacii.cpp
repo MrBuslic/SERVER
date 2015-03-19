@@ -120,6 +120,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
+	IMYA_MASSIVA.replace("М", "M");//заменяем русскую на англ, если что
 	int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 	
 	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
@@ -155,11 +156,14 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	QMap<int, QMap<WORD, WORD> > vals;
 	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, str_list))
 		res = LOGIC_ERROR;
+	
+	toProtocol(QString("БВ для запрашиваемого массива %1")
+		.arg(QTime(0,0,0,0).addSecs(vals.keys().first() * 4).toString("hh:mm:ss")));
 
 	foreach(const QString& str, str_list)
 		toProtocol(str);
 
-	QMap<WORD, WORD> m_arr_data = vals.value(int_bv);
+	QMap<WORD, WORD> m_arr_data = vals.values().first();
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{

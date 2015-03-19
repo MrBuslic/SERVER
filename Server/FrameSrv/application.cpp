@@ -368,17 +368,6 @@ int MApplication::decode_bv_to_tick(const QString& bv)
 	return timeRes / 4;
 }
 
-
-QString MApplication::get_bv()
-{
-	return QTime().addSecs(latest_bv*4).toString("hh:mm:ss");
-}
-
-QString MApplication::get_utc()
-{
-	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
-}
-
 int MApplication::get_receive_frames_count()
 {
 	try
