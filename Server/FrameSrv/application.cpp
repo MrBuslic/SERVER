@@ -128,7 +128,7 @@ bool MApplication::connect_to_monitor()
 	{
 		QString con_str;
 		QString param_str;
-		//param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
+		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
 		while(!signalObj->Init(con_str))
