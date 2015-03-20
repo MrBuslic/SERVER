@@ -62,6 +62,9 @@ MApplication::MApplication(QObject *parent)
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
 	signalObj = &SSignalClass::Instance();
+
+	QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor(), SLOT(timeStamp(QString&)));
+
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), \
@@ -71,9 +74,20 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
 			Qt::DirectConnection);
 
+	connect(signalObj, SIGNAL(toFrameLogs(QString)), this, SIGNAL(toFrameLog(QString)), \
+			Qt::DirectConnection);
+
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
 			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
 	
+	
+		QString fname = QString("%1/кадр_инф_%2.txt")
+						.arg(logFilePath())
+						.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
+		frame_log_file.setFileName(fname);
+		if(!frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text))
+			toProtocol(QString("Кадровый сервер. Ошибка открытия файла журнала %1").arg(fname));
+
 	try
 	{
 		SRMinit::Instance();
@@ -99,12 +113,6 @@ MApplication::MApplication(QObject *parent)
 		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 
-		QString fname = QString("%1/кадр_инф_%2.txt")
-						.arg(logFilePath())
-						.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
-		frame_log_file.setFileName(fname);
-		if(!frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text))
-			toProtocol(QString("Кадровый сервер. Ошибка открытия файла журнала %1").arg(fname));
 	}
 	catch (std::exception& err)
 	{
@@ -120,7 +128,7 @@ bool MApplication::connect_to_monitor()
 	{
 		QString con_str;
 		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
+		//param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
 		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
 		int ask_code = 0;
 		while(!signalObj->Init(con_str))
@@ -550,7 +558,7 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 
 void MApplication::infToFile(QString str)
 {
-	emit toFrameLog(str);
+	SSignalClass::Instance().toFrameLog(str);
 	str = "\n" + str;
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();

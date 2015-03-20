@@ -572,12 +572,12 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 QList<int> ProcessFrameInf::getBVList()
 {
 	QMutexLocker lock(&mutex);
-	QList<int> bv_list;
+	QSet<int> bv_set;
 	std::for_each(frames_inf.begin(), frames_inf.end(), 
-						[&bv_list](FrameInf fi){bv_list.append(fi.getBVList());}
+						[&bv_set](FrameInf fi){bv_set.intersect(fi.getBVList().toSet());}
 				 );
 
-	return QSet<int>::fromList(bv_list).toList();
+	return bv_set.toList();
 }
 
 bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& ret_str_list)
@@ -600,7 +600,6 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	{
 		QList<int> vals = (frames_inf.begin())->getBVList();
 		tbv1 = vals.first();
-		start_itr = frames_inf.begin();
 	}
 	else
 	{
