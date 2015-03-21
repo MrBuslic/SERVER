@@ -557,10 +557,16 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 										imit_inf, 
 										err_str
 									  );
-	QString bkoi_str = "";
-	bkoi_desc.checkTextInf(receive_inf, bkoi_str, TextInfo::KS_ALL_INF);
+	QString inf_str = "";
+	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	{
+		QString bkoi_str;
+		if(!getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
+			inf_str +=  "\n-------------Результат анализа информации БКОИ-------------\n" + bkoi_str + 
+						"\n-----------------------------------------------------------\n";
+	}
 
-	ret_str += "\n" + bkoi_str;
+	ret_str += "\n" + inf_str;
 	if(!err_str.isEmpty())
 		emit toProtocol(err_str);
 

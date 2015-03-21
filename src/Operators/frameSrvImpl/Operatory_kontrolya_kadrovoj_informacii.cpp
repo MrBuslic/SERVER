@@ -1851,12 +1851,14 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
-	int tmp_res = 0;
-	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);
+	/*int tmp_res = 0;
+	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);*/
 
 	int imit_res = 0;
+	toProtocol("Проверка на включенный имитатор информации...");
 	emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), imit_res);	
 	bool imitator = !imit_res;
+	toProtocol(QString("Имитатор информации %1").arg(imitator ?  "включен!": "выключен!"));
 
 	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
 	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
@@ -1972,6 +1974,7 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 
 		if(ba.isEmpty())
 			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
+
 		FrameInf fi;
 		infToFile(pfi.fetchInf(ba, fi, false));
 		infToFile(QString("Прочитан файл %1").arg(file.fileName()));
@@ -2180,79 +2183,6 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M,
 	for(auto itr(m_arr_data.begin()), end(m_arr_data.end()); itr != end; ++itr)
 		vals.push_back(itr.value());
 	
-	return res;
-}
-
-int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
-{
-	int res = SUCCESS;
-	QString cur_mode = "";
-	int frame_count = 0;
-	QList<int> par_rez;
-	QString ret_str = "";
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		frame_count = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		frame_count = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-
-	}
-	QString vse = "ВСЕ";
-	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val)
-			{return !vse.compare(val.toString(), Qt::CaseInsensitive);}
-	);
-	if(itr != M1.end())
-	{
-		M1.clear();
-		for(int i = ProcessFrameInf::M1; i < ProcessFrameInf::M_FINISH; ++i)
-			M1.push_back(QString("М%1").arg(i+1));
-	}
-	foreach(QVariant val, M1)
-	{
-		int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(val.toString())) - 1;
-
-		ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
-													 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-		int int_bv = decode_bv_to_tick(BV);
-		{
-			toProtocol("Отсутствуют данные для заданного БВ");
-			res = LOGIC_ERROR;
-			break;
-		}
-
-		QMap<WORD, WORD> m_arr_data;
-		pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
-		if(m_arr_data.isEmpty())
-		{
-			toProtocol(QString("Отсутствуют данные массива №%1 в принятых "
-				"данных для заданного БВ").arg(m_ind + 1));
-			res = LOGIC_ERROR;
-			continue;
-		}
-
-		QString m_arr_desc = pfi.getMArrayDesc(m_ind);
-		ret_str = QString("Массив М%1(%2)").arg(m_ind + 1).arg(m_arr_desc);
-		int i = 0;
-		ret_str += "\n";
-		for(auto itr(m_arr_data.begin()), end(m_arr_data.end()); itr != end; ++itr, ++i)
-		{
-			if(i == 32)
-			{
-				ret_str += "\n";
-				i = 0;
-			}
-			ret_str += QString("0x%1 ").arg(itr.value(), 4, 16, QChar('0'));
-		}
-		toProtocol(ret_str);
-	}
 	return res;
 }
 
