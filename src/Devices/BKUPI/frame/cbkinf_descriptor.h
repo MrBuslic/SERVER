@@ -84,6 +84,8 @@ public:
 	{
 		return frame_cbk_inf.keys();
 	}
+	static bool checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par_rez, 
+		QString& ret_str, DWORD& ret_schbk, int& ret_len);
 private:
 	CBK_DATA_M frame_cbk_inf;
 	int schbk_len;

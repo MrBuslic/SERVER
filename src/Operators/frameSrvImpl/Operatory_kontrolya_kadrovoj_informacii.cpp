@@ -538,28 +538,6 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 {
 	int res = SUCCESS;
 
-	struct{
-		void operator() (QVariantList& SCHBK, const BYTE& val, const BYTE& val2, FrameSource fs, const int& ind, int& i)
-		{
-			bool res1 = (val != 0x0F) && (val != 0xF0);
-			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
-
-			if(res1 || res2)
-			{
-				int symbol_num = ind + i - res1;
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2")
-					.arg((MKPRM == fs) ? (++i - res1): symbol_num)
-					.arg(res1 ? val : val2, 2, 16, QChar('0')).toStdString().c_str()
-					);
-			}
-
-			unsigned short tmp_val = SCHBK.last().toUInt();
-			tmp_val = (tmp_val << 1) + (val2 == 0xF0);
-			tmp_val = (tmp_val << 1) + (val == 0xF0);
-			SCHBK.last() = tmp_val;
-		}
-	} addValsToSCHBK;
-
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
@@ -589,6 +567,8 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 	QByteArray vals;
 	SCHBK.clear();
+	int len = 0;
+	DWORD tmp_schbk = 0;
 	if(cur_mode != "ПИ15")
 	{
 		switch(frame_source)
@@ -611,31 +591,13 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			{
 				MKPRMModuleDevice::vectx3 receive_frames;
 				receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-				vals = receive_frames[N - 1][par_rez[20] - 1];
+				QByteArray tmp_vals = receive_frames[N - 1][par_rez[20] - 1];
+				vals = tmp_vals.mid(par_rez[22] - 1,  par_rez[23]);
 			}
 		}
-		int len = 0;
-
-		for(int i((MKPRM == frame_source) ? par_rez[22] - 1 : 0), 
-			end((MKPRM == frame_source) ? par_rez[22] + par_rez[23] - 1 : vals.count()); 
-			i < end; 
-			++i)
-		{
-			BYTE val = vals[i], val2 = vals[++i];
-
-			if((len == 16) || !len)
-				SCHBK.push_back(0);
-
-			if(!val || !val2)
-				throw std::logic_error(QString("Отсутствие символа %1")
-				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val != 0))
-				.toStdString().c_str()
-				);
-
-			addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], i);
-
-			len += 2;
-		}
+		QString tmp_str = "";
+		if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+			throw std::logic_error(tmp_str.toStdString());
 	}
 	else
 	{
@@ -674,103 +636,22 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			}
 		}
 
-		//////////////////////////////////////Поиск нуля////////////////////////////////////
-		vals = receive_frames[0];
-		for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
-		{
-			if(!(*itr))
-			{
-				ind_j = std::distance(vals.begin(), itr);
-				stop_cycles = true;
-			}
-		}
-
-		if(ind_j == -1)
-			throw std::logic_error("Не найдены строки без информации СЧБК.");
-		//////////////////////////////////////////////////////////////////////////
-
-
-		bool from_prev = false;					
-		int len = 0;
-		for(int i = 0; (i < receive- N + 1); ++i)
-		{
-			int l = - 1;
-			vals = receive_frames[i];
-			//////////////////////////////////////Поиск начала СЧБК в кадре///////////////////////////////
-			for(int j = (!i ? ind_j : first_str), end = str_count; (j < end); ++j)
-			{
-				if(vals[j])
-				{
-					if(len == 32)
-						throw std::logic_error(
-							QString("Неправильная длина СЧБК ожидается 32, получено 33(в начале кадра №%1)")
-													   .arg(i + N).toStdString());
-
-					l = j;
-					break;
-				}
-				else
-				{
-					if(len == 32)
-						len = 0;
-						
-					from_prev = false;
-				}
-			}
-			if(l == -1)
-				throw std::logic_error("Не найдено начало СЧБК.");
-			//////////////////////////////////////////////////////////////////////////
-
-			///////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////
-			for(int j = l, end = str_count; j < end; ++j)
-			{
-
-				BYTE val = vals[j], val2 = vals[++j];
-
-				if((len == 16) || !len)
-					SCHBK.push_back(0);
-
-				if(len > 32)
-					break;
-
-				if(!val || !val2)
-				{
-					if(len != 32)
-						throw std::logic_error(
-						QString("Неправильная длина СЧБК ожидается 32, получено %1")
-						.arg(len).toStdString()
-						);
-					else
-						len = 0;
-				}
-				else
-				{
-					addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], j);
-
-					len += 2;
-				}
-				//////////////////////////////////////////////////////////////////////////
-			}
-
-			if(len > 32)//если больше 32 
-				throw std::logic_error(
-					QString("Неправильная длина СЧБК ожидается 32, получено %1")
-											   .arg(len).toStdString()
-									  );
-
-			if(len < 32)
-				from_prev = true;
-		}
-		
-		if(len && (len < 32))
-		{
-			SCHBK.removeLast();
-			len -= 16;
-		}
-
-		if(len && (len < 16))
-			SCHBK.removeLast();
+		QString tmp_str = "";
+		if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+			throw std::logic_error(tmp_str.toStdString());
 	}
+	
+	SCHBK.push_back(quint16(tmp_schbk >> 16));
+	SCHBK.push_back(quint16(tmp_schbk));
+
+	if(len && (len < 32))
+	{
+		SCHBK.removeLast();
+		len -= 16;
+	}
+
+	if(len && (len < 16))
+		SCHBK.removeLast();
 
 	QString show_str = "СЧБК = 0x";
 	for(int i = 0, n = SCHBK.count(); i < n; ++i)		
