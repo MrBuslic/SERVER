@@ -635,10 +635,20 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				}
 			}
 		}
+		for(int i = 0; (i < receive- N + 1); ++i)
+		{
+			vals = receive_frames[i];
+			QString tmp_str = "";
+			if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+				throw std::logic_error(tmp_str.toStdString());
 
-		QString tmp_str = "";
-		if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
-			throw std::logic_error(tmp_str.toStdString());
+			if(len == 31)
+			{
+				++len;
+				break;
+			}
+		}
+	
 	}
 	
 	SCHBK.push_back(quint16(tmp_schbk >> 16));

@@ -124,7 +124,7 @@ QString FrameInf::fetchDataAndFindKvit(const QByteArray& receive_inf, const QLis
 	return ret_str;
 }
 
-bool FrameInf::checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par_rez, 
+bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& par_rez, 
 		QString& ret_str, DWORD& ret_schbk, int& ret_len)
 {
 	QVector<quint8> one_vals_vect;
@@ -138,12 +138,12 @@ bool FrameInf::checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par
 
 	int bytes_in_str = par_rez[1], str_count = par_rez[0], schbk_byte = par_rez[22] - 1; 
 
-	auto data_itr = std::find_if(schbk_arr.begin(), schbk_arr.end(), 
+	auto data_itr = std::find_if(in_schbk_arr.begin(), in_schbk_arr.end(), 
 		[&find_zero_vect](const BYTE& val)
 	{return !find_zero_vect.contains(quint8(val));}
 	);
 
-	if(data_itr == schbk_arr.end())
+	if(data_itr == in_schbk_arr.end())
 	{
 		//ret_str = "\nНе найдено начало СЧБК.";
 		return true;
@@ -151,7 +151,7 @@ bool FrameInf::checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par
 	ret_len = 0;
 
 	int len = -1;
-	for(auto itr = data_itr; itr != schbk_arr.end(); ++itr)
+	for(auto itr = data_itr; itr != in_schbk_arr.end(); ++itr)
 	{
 		BYTE val = *itr;
 		BYTE val2 = *(++itr);
