@@ -159,7 +159,7 @@ public:
 	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 	void getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
-								QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& ret_str_list);
+								QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list);
 	BKOIInfDescriptor& getBKOIDesc();
 private:
 	BKOIInfDescriptor bkoi_desc;

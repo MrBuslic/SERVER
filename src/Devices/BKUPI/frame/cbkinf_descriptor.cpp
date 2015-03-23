@@ -408,13 +408,10 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 					{
 						if(n != need_msgs)
 						{
-							m_arr_str += "(отсутствуют ";
-							for(int i = 0; i < need_msgs; ++i)
-							{
-								if(!keys.contains(i * 32))
-									m_arr_str += QString("%1,").arg(i + 1);
+							m_arr_str += "(принято ";
+							for(int i = 0; i < n; i+=32)
+								m_arr_str += QString("%1,").arg((i / 32) + 1);
 
-							}
 							m_arr_str.chop(1);
 							m_arr_str += " сообщ.)";
 						}
@@ -596,7 +593,7 @@ QList<int> ProcessFrameInf::getBVList()
 	return QSet<int>::fromList(bv_list).toList();
 }
 
-bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& ret_str_list)
+bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
 	QMutexLocker lock(&mutex);
 	auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
@@ -606,12 +603,13 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	auto start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
 							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
 							);
+
 	/*if((start_itr == frames_inf.end()) && (end_itr == frames_inf.end()))
 	{
 		ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
 		return false;
 	}*/
-
+	int start_bv_rec = -1, end_bv_rec = -1;
 	if(tbv1 == 0)
 	{
 		QList<int> vals = (frames_inf.begin())->getBVList();
@@ -714,8 +712,10 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 						{
 							//проверка что массив полностью собран
 							if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+							{
 								ret_arr = tmp_arr;
-							
+								end_bv_rec = cbk_itr.key();
+							}
 							tmp_arr.clear();//данные старой порции удаляем
 						}
 			
@@ -726,6 +726,7 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 			if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
 			{
 				ret_arr = tmp_arr;
+				end_bv_rec = cbk_itr.key();
 				tmp_arr.clear();
 			}
 			++itr;
@@ -751,6 +752,22 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 			ret_str_list.push_back(ret_str);
 			ret_map.insert(m_num, ret_arr);
 		}
+		if(end_bv_rec != -1)
+		{
+			QString tmp = "";
+			if(start_bv_rec != end_bv_rec)
+			{
+				tmp = QString("%1 - %2")
+				.arg(QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss"))
+				.arg(QTime(0,0,0,0).addSecs(end_bv_rec* 4).toString("hh:mm:ss"));
+			}
+			else
+				tmp = QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss");
+
+			tbv.push_back(tmp);
+		}
+		else
+			tbv.push_back("");
 	}
 	return true;
 }

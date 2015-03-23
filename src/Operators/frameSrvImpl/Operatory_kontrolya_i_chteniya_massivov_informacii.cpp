@@ -152,13 +152,13 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	int int_bv = decode_bv_to_tick(BV);
 
 	QList<int> m_num_list = QList<int>() << m_ind;
-	QStringList str_list;
+	QStringList str_list, bv_list;
 	QMap<int, QMap<WORD, WORD> > vals;
-	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, str_list))
+	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
 	toProtocol(QString("БВ для запрашиваемого массива %1")
-		.arg(QTime(0,0,0,0).addSecs(vals.keys().first() * 4).toString("hh:mm:ss")));
+		.arg(bv_list.first()));
 
 	foreach(const QString& str, str_list)
 		toProtocol(str);
@@ -812,9 +812,9 @@ int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON
 	for(int i = ProcessFrameInf::M1; i < ProcessFrameInf::M_FINISH; ++i)
 		m_num_list.push_back(i);
 	
-	QStringList str_list;
+	QStringList str_list, bv_list;
 	QMap<int, QMap<WORD, WORD> > vals;
-	if(!pfi.getFullMArrayBeforeBV(start_bv, end_bv, m_num_list, vals, str_list))
+	if(!pfi.getFullMArrayBeforeBV(start_bv, end_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
 
