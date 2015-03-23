@@ -1,7 +1,6 @@
 #include "Proc_vosst_adapter.h"
 #define _FORM_IK15
 #define _PKOOI_O1
-
 #include "fpo/structs.h"
 #include "fpo/SD.h"
 
@@ -42,18 +41,19 @@
 
 		/*Далее идут процедуры восстановления необработанной информации из исходного кадра*/
 
-int Bit_to_Str(int size, const QVector<unsigned char>& StrBit, QVector<unsigned char>& Str)
+int Bit_to_Str(int size, unsigned char *StrBit, unsigned char *Str)
 {
 	int i, j;
-	std::fill(Str.begin(), Str.end(), 0);
-	for (i = 0; i < size / 8; ++i)
-		for (j = 0; j < 8; ++j)
-			Str[i] = Str[i] | ((StrBit[j + i * 8] & 0x01) << (8 - j - 1));
 
+	//memset(Str, 0, size / 8);
+	std::fill(Str, Str + size / 8, 0);
+	for (i = 0; i < size / 8; i++)
+		for (j = 0; j < 8; j++)
+			Str[i] = Str[i] | ((StrBit[j + i * 8] & 0x01) << (8 - j - 1));
 	return i;
 }
 
-int unsigned CRC32(int unsigned magic, const QVector<unsigned char>& STR, int L)
+int unsigned CRC32(int unsigned magic, unsigned char *STR, int L)
 { 
 	int i, j;
 	const int short unsigned magicSize = 4;
@@ -93,24 +93,24 @@ int unsigned CRC32(int unsigned polynome, const QVector<quint8>& byte_array)
 {
 	//Выделяем память под массив байт
 	int length = byte_array.size();
-	QVector<unsigned char> pt_byte_array;
-	pt_byte_array.resize(length);
+	unsigned char* pt_byte_array = (unsigned char*)malloc(length);
 	//Копируем массив байт
-	std::copy(byte_array.begin(), byte_array.end(), pt_byte_array.begin());
+	for (int i = 0; i < length; ++i)
+		pt_byte_array[i] = unsigned char(byte_array[i]);
 	//Возвращаем контрольную сумму
 	return CRC32(polynome, pt_byte_array, length);
 };
 
 
-void Read_KS(int s_up, const QVector<unsigned char>& Str_up, unsigned int& KS)
+void Read_KS(int s_up, unsigned char *Str_up, unsigned int *KS)
 {
 	int i1, j1;
 
-	KS = 0;
+	*KS = 0;
 
 	for (j1 = 0; j1 < 4; ++j1)
 		for (i1 = 0; i1 < 8; ++i1)
-			KS |= Str_up[s_up + j1 * 10 + i1] << (j1 * 8 + 7 - i1);
+			*KS |= Str_up[s_up + j1 * 10 + i1] << (j1 * 8 + 7 - i1);
 
 }
 
@@ -119,10 +119,10 @@ void Read_KS(int s_up, const QVector<unsigned char>& Str_up, unsigned int& KS)
 
 
 //Процедура для табличного расчета контрольной суммы
-unsigned _crc32(unsigned crc,      /*исходное значение контрольной суммы*/
-				unsigned long polynome,	//Полином контрольной суммы
-				const void *vbuf,  /*адрес массива*/
-				unsigned size )    /*размер массива в байтах*/
+unsigned _crc32(	unsigned crc,      /*исходное значение контрольной суммы*/
+						unsigned long polynome,	//Полином контрольной суммы
+						const void *vbuf,  /*адрес массива*/
+						unsigned size )    /*размер массива в байтах*/
 {
 	//Создаем таблицу для расчета контрольной суммы
 	unsigned long crc_table[256];
@@ -158,23 +158,20 @@ unsigned _crc32(unsigned crc,      /*исходное значение конт�
 
 	crc = crc ^ 0xffffffff;  /*Init*/
 
-	while(size>0) 
-	{ /*выравниваем указатель на границу слова*/
+	while(size>0) { /*выравниваем указатель на границу слова*/
 		if( (((int)buf)&3) == 0 )
 			break;
 		_CRC1_;
 		size -= 1;
 	}/*здесь buf кратен 4*/
 
-	while(size >= 8) 
-	{ /*по 2 слова за цикл*/
+	while(size >= 8) { /*по 2 слова за цикл*/
 		_CRC4_;
 		_CRC4_;
 		size -= 8;
 	}/*здесь size=0...7 и buf кратен 4*/
 
-	while(size>0) 
-	{  /*хвост по байтам*/
+	while(size>0) {  /*хвост по байтам*/
 		_CRC1_;
 		size -= 1;
 	}
@@ -187,16 +184,17 @@ unsigned int Proc_vosst_adapter::_CRC32(unsigned int  init, unsigned long polyno
 {
 	//Выделяем память под массив байт
 	int length = byte_array.size();
-	QVector<unsigned char> pt_byte_array;
-	pt_byte_array.resize(length);
+	unsigned char* pt_byte_array = (unsigned char*)malloc(length);
 	//Копируем массив байт
-	std::copy(byte_array.begin(), byte_array.end(), pt_byte_array.begin());
-
-	//Возвращаем контрольную сумму
-	return _crc32(init, polynome, pt_byte_array.data(), length);
+	for (int i = 0; i < length; ++i)
+		pt_byte_array[i] = unsigned char(byte_array[i]);
+	//Освобождаем память и возвращаем контрольную сумму
+	unsigned int result = _crc32(init, polynome, pt_byte_array, length);
+	free(pt_byte_array);
+	return result;
 };
 
-void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char>& Str_up,
+void Vosst_str_kadr(sizeB_t *sizeB, short *Buf_s, unsigned char *Str_up,
 		int p_samp, int Nots_pol, int *sBuf)
 {
 	int i, i1, i_str, j, id, k, /*Atek,*/ Pd, Ap, l;
@@ -216,7 +214,8 @@ void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char
 
 	p_samp = (p_samp == 0) ? 10 : 8;
 
-	std::fill(Buf_s.begin(), Buf_s.end(), 0);
+	//memset(Buf_s, 0, sizeB->s/**2*/);
+	std::fill(Buf_s, Buf_s + sizeB->s, 0);
 
 	for (i1 = 0, i = 0; i < p_samp; ++i1, ++i)
 		Buf_s[k] = Buf_s[k] | (Str_up[i1] << (p_samp - i - 1));
@@ -224,20 +223,16 @@ void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char
 	Atek = Buf_s[k];
 	k++;
 
-	do 
-	{
+	do {
 		n_amp = ((sizeB->s/2 - k) >= 16) ? 16 : sizeB->s/2 - k;
-
 		if ((i1 + 3) < i_str)
-			Pd = ((Str_up[i1] & 0x01) << 2) | ((Str_up[i1 + 1] & 0x01) << 1) 
-				| (Str_up[i1 + 2] & 0x01);
+			Pd = ((Str_up[i1] & 0x01) << 2) | ((Str_up[i1 + 1] & 0x01) << 1) |
+			(Str_up[i1 + 2] & 0x01);
 		else
 			break;
-
 		i1 += 3;
 
-		if (Pd < 4) 
-		{
+		if (Pd < 4) {
 			id = Pd + 3;
 
 			c_end = i1 + id * n_amp;
@@ -246,7 +241,7 @@ void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char
 			if (c_end + n_amp + 1 > i_str)
 				break;
 
-			std::fill_n(d, 16, 0);
+			std::fill_n(d, sizeof(d), 0);
 			//memset(d, 0, sizeof(d));
 
 			for (j = 0; j < n_amp; ++j)
@@ -254,7 +249,6 @@ void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char
 				{
 					for (l = i1, i = 0; i < id; ++l, ++i)
 						d[j] = d[j] | ((Str_up[l] & 0x01) << (id - i - 1));
-
 					d[j] = ((j < 8) && (Str_up[c_end + j])) ? -1 * d[j] : d[j];
 					d[j] = ((j >= 8) && (Str_up[c_end + 2 + j])) ? -1 * d[j] : d[j];
 
@@ -266,18 +260,14 @@ void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char
 					i1 += id;
 					if (++k >= Nots_pol)
 						break;
-				} 
-				else
+				} else
 					break;
 				i1 = c_end + 2 * 10;
-		} 
-		else //информация не сжималась
+		} else //информация не сжималась
 		{
 			i1 += 7;
-			do 
-			{
-				for (j = 0; j < n_amp; ++j)
-				{
+			do {
+				for (j = 0; j < n_amp; ++j) {
 					if (i1 + p_samp > i_str)
 						break;
 					Atek = 0;
@@ -305,33 +295,27 @@ void Vosst_str_kadr(sizeB_t *sizeB, QVector<short>& Buf_s, QVector<unsigned char
 
 		//Процедура восстановления кадра (напрямую не вызывать)
 void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t *Par_IK15,*/
-		sizeB_t *sizeB, Par_vos_t *Par_vos, int Rezh, double Tk, const QVector<unsigned char>& SI,
-		Xkadr_t *Xkadr, Mvos_t *Mvos, Xszhat_t *Xszhat, /*short *PD,*/ QVector<short>& Kadr
-		/*, unsigned char *Psb_fr, char *Rab*/, unsigned int CRC_polynome)
+		sizeB_t *sizeB, Par_vos_t *Par_vos, int Rezh, double Tk, unsigned char *SI,
+		Xkadr_t *Xkadr, Mvos_t *Mvos, Xszhat_t *Xszhat, /*short *PD,*/ short *Kadr/*, unsigned char *Psb_fr, char *Rab*/, unsigned int CRC_polynome)
 {
 	int i, j, k, l, i_str, n_str, i_pol, n_pol, sBuf = 0, max_sb, off_pol, p_ks, c_up, s_up;
-	QVector<short> Buf_s;
-	QVector<unsigned char> Str_up, STR, Str_out, Str_up8;
-	unsigned char s5[8];
+	//boost::shared_array<short> Buf_s(new short[sizeB->s]); 
+	unsigned char *Str_up, *STR, *Str_out, *Str_up8;
 	unsigned int KS, KS_in;
 //			unsigned int Rab_len = 0;
-
+	unsigned char s5[8];
 	//Выделяем и обнуляем память
-	Buf_s.resize(sizeB->s);
-	std::fill(Buf_s.begin(), Buf_s.end(), 0);
-
-	Str_up.resize(sizeB->si * 8);
-	std::fill(Str_up.begin(), Str_up.end(), 0);
-
-	STR.resize(sizeB->si * 8);
-	std::fill(STR.begin(), STR.end(), 0);
-
-	Str_out.resize(sizeB->si);
-	std::fill(Str_out.begin(), Str_out.end(), 0);
-
-	Str_up8.resize(sizeB->si);
-	std::fill(Str_up8.begin(), Str_up8.end(), 0);
-
+	short* Buf_s = (short*)malloc(sizeB->s);
+	memset(Buf_s, 0, sizeB->s);
+	
+	Str_up = (unsigned char*)malloc(sizeB->si * 8);
+	std::fill_n(Str_up, sizeB->si * 8, 0);
+	STR = (unsigned char*)malloc(sizeB->si * 8);
+	std::fill_n(STR, sizeB->si * 8, 0);
+	Str_out = (unsigned char*)malloc(sizeB->si);
+	std::fill_n(Str_out,sizeB->si, 0);
+	Str_up8 = (unsigned char*)malloc(sizeB->si);
+	std::fill_n(Str_up8, sizeB->si, 0);
 //			RABALLOC_0(Buf_s, short, sizeB->s);
 //			RABALLOC_0(Str_up, unsigned char, sizeB->si * 8);
 //			RABALLOC_0(STR, unsigned char, sizeB->si * 8);
@@ -339,7 +323,10 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 //			RABALLOC_0(Str_up8, unsigned char, sizeB->si/* 4648*/);
 
 	/* Подложка кадра - априорная структурная помеха */
-	std::fill_n(Kadr.begin(),(Xkadr->Nstr_k + Xkadr->dNstr_k) * Xkadr->Nots, X0_); 
+	// memcpy(Kadr, PD, (Xkadr->Nstr_k + Xkadr->dNstr_k) * sizeB->s1);
+	//memset(Kadr, (short)X0_, (Xkadr->Nstr_k + Xkadr->dNstr_k) * sizeB->s1);
+	for(i = 0; i <(Xkadr->Nstr_k + Xkadr->dNstr_k) * Xkadr->Nots/*sizeB->s1 / 2*/; i++)
+		Kadr[i] = X0_;
 
 	j = 0;
 	p_ks = 0;
@@ -367,10 +354,11 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 		{
 			if (i_str < Xkadr->Nstr_k) 
 			{
-				std::copy_n(SI.begin() + i_str * sizeB->si, sizeB->si, Str_out.begin());
+				std::copy( SI + i_str*sizeB->si,  SI + (i_str + 1)*sizeB->si, Str_out);
+				//memcpy(Str_out, SI + i_str*sizeB->si, sizeB->si);
 				//            Str_out = SI + i_str*sizeB->si;
-				for (i = 0; i < sizeB->si; ++i)
-					for (l = 0; l < 8; ++l)
+				for (i = 0; i < sizeB->si; i++)
+					for (l = 0; l < 8; l++)
 						STR[i * 8 + l] = (Str_out[i] >> (8 - l - 1)) & 0x01;
 
 				//5x8 in 4x10
@@ -378,27 +366,23 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 				k = 0;
 				j = 0;
 
-				do 
-				{
-					std::copy_n(STR.begin() + c_up + 32, 8, s5);
+				do {
+					std::copy(STR + c_up + 32, STR + c_up + 32 + 8, s5);
+					//memcpy(s5, STR + c_up + 32, 8);
 
 					for (k = 0; k < 4; ++k) 
 					{
 						for (l = 0; l < 8; ++l)
 							Str_up[j + l] = STR[k * 8 + c_up + l];
-						
-						j += 8;
-						Str_up[j] = s5[6 - k * 2];
-						++j;
 
-						Str_up[j] = s5[6 - k * 2 + 1];
-						++j;
+						Str_up[j + 8] = s5[6 - k * 2];
+						Str_up[j + 9] = s5[6 - k * 2 + 1];
+						j += 10;
 					}
 					c_up += 40;
 				} while (c_up <= sizeB->si * 8 - 40);
 
-				if (Par_szhat->p_szhat == 1) 
-				{ //вычисление контр. суммы
+				if (Par_szhat->p_szhat == 1) { //вычисление контр. суммы
 
 					i = Bit_to_Str(sizeB->si * 8, Str_up, Str_up8);
 					s_up = sizeB->si / 5;
@@ -406,22 +390,20 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 					s_up *= 8;
 					s_up -= 40;
 					KS = CRC32(/*0x4C11DB7*/CRC_polynome, Str_up8, s_up / 8);
-					Read_KS(s_up, Str_up, KS_in);
+					Read_KS(s_up, Str_up, &KS_in);
 					//         KS = KS_in;
 
 					if (KS == KS_in)
 						Vosst_str_kadr(sizeB, Buf_s, Str_up, Par_szhat->p_samp,
 						Xkadr->Nots - off_pol, &sBuf);
-					else 
-					{
+					else {
 						Vosst_str_kadr(sizeB, Buf_s, Str_up, Par_szhat->p_samp,
 						Xkadr->Nots - off_pol, &sBuf);
 						Xszhat->s_str++;
 						Xszhat->psb_str[i_str] = 1;
 						if ((i_str != 0) && (Xszhat->psb_str[i_str - 1] == 1))
 							Xszhat->m_str++;
-						else 
-						{
+						else {
 							max_sb = max(Xszhat->m_str, max_sb);
 							Xszhat->m_str = 0;
 						}
@@ -434,11 +416,9 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 
 //								continue;
 					}
-				} 
-				else 
-				{
-					std::fill(Buf_s.begin(), Buf_s.end(), 0);
-
+				} else {
+					memset(Buf_s, 0, sizeB->s);
+					//std::fill_n(Buf_s.get(), sizeB->s, 0);
 					sBuf = 0;
 					//Определяем максимальное количество отсчетов в несжатой строке (с учетом того, что массив строки должен быть кратен 40 битам)
 //							int count = (sizeB->si*8)/10;
@@ -457,13 +437,19 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 				(Par_vos + i_pol)->nots_min = min((Par_vos + i_pol)->nots_min, sBuf / 2);
 				(Par_vos + i_pol)->nots_max = max((Par_vos + i_pol)->nots_max, sBuf / 2);
 				(Par_vos + i_pol)->n_ots = off_pol;
-				
+
 				quint32 start_val = i_str * Xkadr->Nots + off_pol;
-				std::copy(Buf_s.begin(), Buf_s.end(), Kadr.begin() + start_val);
-				//memcpy(Kadr.data() + start_val, Buf_s.data(), sBuf);
+				std::copy(Buf_s, Buf_s + sBuf, Kadr + start_val);
+				//memcpy(Kadr + i_str * Xkadr->Nots + off_pol, Buf_s, sBuf);
 			}
 		}
 	}
+	//Высвобождаем память
+	free(Buf_s);
+	free(Str_up);
+	free(STR);
+	free(Str_out);
+	free(Str_up8);
 }
 
 
@@ -494,7 +480,7 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 		Par_szhat.p_szhat = 0;
 	//Задаем массив левых границ
 	if (output_data->array_left_border.size() == Npol_max)
-		for (int i = 0; (i < Npol_max) && (i < output_data->array_left_border.size()); ++i)
+		for (int i = 0; (i < Npol_max) && (i < output_data->array_left_border.size()); i++)
 			Par_szhat.Mlev_gr[i] = output_data->array_left_border[i];
 	else 
 	{
@@ -516,13 +502,9 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 	if (Xkadr.dNstr_k < 0)
 		Xkadr.dNstr_k = 0;
 	//Выделяем массив для видеоинформации
-	quint32 frame_size = output_data->kadr_number * output_data->string_number * output_data->count_number;
-
-	QVector<short> Kadr;
-	Kadr.resize(frame_size * 2);
+	short *Kadr = (short*)malloc(output_data->kadr_number * output_data->string_number * output_data->count_number * 2);
 	//Создаем массив с информацией из исходного кадра для преобразования
-	QVector<unsigned char> SI;
-	SI.resize((input_data.end_string - input_data.begin_string + 1) * temp_byte_count);
+	unsigned char *SI = (unsigned char*)malloc((input_data.end_string - input_data.begin_string + 1)*temp_byte_count);
 	for (unsigned int i = 0; i <= input_data.end_string - input_data.begin_string; i++)
 	{
 		for (unsigned int j = 0; j < temp_byte_count; j++)
@@ -533,10 +515,7 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 	}
 	//Задаем структуру для получения информации об ошибках
 	Xszhat_t Xszhat;
-	Xszhat.m_str = 0;
-	Xszhat.s_str = 0;
-	Xszhat.tk = 0;
-	std::fill_n(Xszhat.psb_str, sizeof(Xszhat.psb_str)/sizeof(Xszhat.psb_str), 0);
+	memset(&Xszhat, 0, sizeof(Xszhat_t));
 	//Задаем структуру для получения информации о параметрах восстановления
 	Mvos_t Mvos;
 	//Задаем системное время кадра (нулевым - оно нам ни к чему)
@@ -557,13 +536,13 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 			
 			
 	//Переносим информацию в результирующий массив
-	
+	quint32 frame_size = output_data->kadr_number * output_data->string_number * output_data->count_number;
 	output_data->array_video.resize(frame_size);
-	std::copy(Kadr.begin(), Kadr.begin() + frame_size, output_data->array_video.begin());
+	std::copy(Kadr, Kadr + frame_size, output_data->array_video.begin());
 	
 	//Заполняем массив с левыми и правыми границами
 	output_data->border_array.resize(n_pol);
-	for (unsigned int i = 0; i < output_data->border_array.size(); ++i)
+	for (unsigned int i = 0; i < output_data->border_array.size(); i++)
 	{
 		output_data->border_array[i].left_border = Par_vos[i].n_ots;
 		output_data->border_array[i].right_border = Par_vos[i].n_ots + Par_vos[i].nots_min;
@@ -571,17 +550,19 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 
 	//Копируем массив признаков контрольной суммы
 	output_data->array_CRC_error.resize(output_data->kadr_number * output_data->string_number);
-	for (unsigned int i = 0; i < output_data->string_number; ++i)
+	for (unsigned int i = 0; i < output_data->string_number; i++)
 	{
-		for (unsigned int j = 0; j < output_data->koef_string_number; ++j)
+		for (unsigned int j = 0; j < output_data->koef_string_number; j++)
 		{
 			if (Xszhat.psb_str[i] == 1)
-				output_data->array_CRC_error[output_data->koef_string_number * i + j] = true;
+				output_data->array_CRC_error[output_data->koef_string_number*i + j] = true;
 			else
-				output_data->array_CRC_error[output_data->koef_string_number * i + j] = false;
+				output_data->array_CRC_error[output_data->koef_string_number*i + j] = false;
 		}
 	}
 
 	//Выходим и высвобождаем память
+	free(SI);
+	free(Kadr);
 	return false;
 };

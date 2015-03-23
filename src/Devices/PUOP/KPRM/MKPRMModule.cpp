@@ -645,17 +645,9 @@ void MKPRMReceiver::run()
 				);
 			continue;
 		}
-
-		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
-		{
-			QString bkoi_str;
-			if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-				inf_str += "\n" + bkoi_str;
-		}
 		
 		FrameInf fi;
 		QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
-		emit frameInfToFile(inf_str);
 		emit frameInfToFile(fetch_inf_str);
 
 		////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////

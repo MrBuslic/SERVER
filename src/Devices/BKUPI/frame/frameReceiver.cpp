@@ -104,13 +104,17 @@ bool FrameTcpSender::checkKRP(const QByteArray& krp, const int& send_command)
 	//DataSize
 	unsigned int err  = numberFromBA<unsigned int>(krp, header_err_stat_ind);//беру только первый элемент массива ErrStat
 	if(krp.size() != msgHeaderLen)
-		emit toProtocol(QString("Размер КРП не соотвествует требуемому. Принято - 0x%1, Требуется - 0x%2").arg(krp.size()).arg(msgHeaderLen));
+		emit toProtocol(QString("Отладочная информация: Размер КРП не соотвествует "\
+						"требуемому. Принято - 0x%1, Требуется - 0x%2").arg(krp.size()).arg(msgHeaderLen));
 	if(err)
 		emit toProtocol(QString("Результат обработки КРП: %1").arg(getErrDesc(err)));
 
 	unsigned int MsgTypeC = numberFromBA<unsigned int>(krp, header_MsgTypeC_ind);
 	if((MsgTypeC - 1e9) != send_command)
-		emit toProtocol(QString("Код типа сообщения не соответствует отправленному(минус 1e9).Отправлено - 0x%1, Принято(минус 1e9) - 0x%2").arg(send_command, 4, 16, QChar('0')).arg(unsigned int(MsgTypeC - 1e9), 4, 16, QChar('0')));
+		emit toProtocol(QString("Код типа сообщения не соответствует отправленному"
+								"(минус 1e9).Отправлено - 0x%1, Принято(минус 1e9) - 0x%2")
+								.arg(send_command, 4, 16, QChar('0'))
+								.arg(unsigned int(MsgTypeC - 1e9), 4, 16, QChar('0')));
 
 	return !err;
 }
@@ -154,7 +158,7 @@ bool FrameTcpSender::connectToMKI()
 		sendSocket->connectToHost(remoteHost, port);
 		if(!sendSocket->waitForConnected(3000))
 		{
-			emit toProtocol(QString("Ошибка при работе с портом %1 : %2").arg(port).arg(sendSocket->errorString()));
+			emit toProtocol(QString("Отладочная информация: Ошибка при работе с портом %1 : %2").arg(port).arg(sendSocket->errorString()));
 			return false;
 		}
 	}
@@ -383,7 +387,7 @@ bool FrameTcpReceiver::startListen()
 		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot())/*, Qt::QueuedConnectionction*/);
 	else
 	{
-		emit toProtocol(QString("Ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer->errorString()));
+		emit toProtocol(QString("Отладочная информация: ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer->errorString()));
 		return false;
 	}
 	return true;
@@ -494,13 +498,6 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	removePSP(receive_inf);
 
-	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
-	{
-		QString bkoi_str;
-		if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-			inf_str += "\n" + bkoi_str;
-	}
-
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	if(frame_num == 1)
@@ -560,7 +557,8 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 			do
 			{
 				if(!tcp_socket->waitForReadyRead(3000))
-					return emit toProtocol(QString("Истекло время ожидания команды. Ошибка при работе с портом %1 : %2").arg(port).arg(tcp_socket->errorString()));
+					return emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
+											"Ошибка при работе с портом %1 : %2").arg(port).arg(tcp_socket->errorString()));
 
 				QByteArray tmp_ba = tcp_socket->readAll();
 
@@ -572,7 +570,7 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 
 				work_time = rec_frame_time.elapsed();
 				if(work_time > 3000)
-					return emit toProtocol("Превышен интервал ожидания в 3 секунды");
+					return emit toProtocol("Отладочная информация: Превышен интервал ожидания в 3 секунды");
 
 			}while(receive_inf.count() < bytes_in_frame);
 		}
@@ -721,10 +719,12 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 	if(!res)
 	{
 		int kSb = numberFromBA<int>(frame_data, kSb_ind);
-		emit toProtocol("Ошибка шапки сообщения кадра: " + err_map.value(kSb, "неизвестная ошибка"));
+		emit toProtocol("Отладочная информация: Ошибка шапки сообщения кадра: " 
+						+ err_map.value(kSb, "неизвестная ошибка"));
 		int errStr = numberFromBA<int>(frame_data, errStr_ind);
 		if(errStr)
-			emit toProtocol(QString("Количество сбойных строк кадра %1").arg(errStr));
+			emit toProtocol(QString("Отладочная информация: Количество сбойных строк кадра %1")
+									.arg(errStr));
 	}
 	int strSize = numberFromBA<int>(frame_data, pSb_ind);
 	int numStr = numberFromBA<int>(frame_data, numStr_ind);
@@ -769,7 +769,9 @@ void FrameTcpReceiver::run()
 		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()), Qt::DirectConnection);
 	else
 	{
-		emit toProtocol(QString("Ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer->errorString()));
+		emit toProtocol(QString("Отладочная информация: ошибка при подключении приема. "\
+						"Ошибка при работе с портом %1 : %2")
+						.arg(port).arg(listenServer->errorString()));
 		return;
 	}
 	while(listenServer->isListening())
@@ -785,7 +787,8 @@ QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, 
 	return ret_list;
 }
 
-QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list)
+QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, 
+										int bytes_in_str, QList<QByteArray>& ret_list)
 {
 
 	QString res = "";

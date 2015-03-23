@@ -102,7 +102,7 @@ public:
 
 		bool res = (socket->state() == QAbstractSocket::UnconnectedState);
 		if(connected =!res)
-			emit toJournal(socket->errorString());
+			emit toJournal("Отладочная информация: " + socket->errorString());
 
 		return res;
 	}
@@ -126,7 +126,7 @@ public:
 		socket->connectToHost(remoteHost, remotePort);
 		bool res = socket->waitForConnected(5000);
 		if(!res)
-			emit toJournal(socket->errorString());
+			emit toJournal("Отладочная информация: " + socket->errorString());
 		
 		connected = res;
 		return res;
@@ -170,7 +170,7 @@ public:
 		{
 				if(!socket->waitForReadyRead(5000))
 				{
-					emit toJournal(socket->errorString());
+					emit toJournal("Отладочная информация: " + socket->errorString());
 					return false;
 				}
 				tmp += socket->readAll();
@@ -208,7 +208,7 @@ public:
 					clearSocketReceiveData();
 				socket->write(command);
 				if(!socket->waitForBytesWritten(5000))
-					throw socket->errorString();
+					throw "Отладочная информация: " + socket->errorString();
 				
 				magicSleep();
 				return true;

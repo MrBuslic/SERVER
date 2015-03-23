@@ -202,8 +202,8 @@ int MApplication::PODKL_K_CVK_impl()
 		return PODKL_K_CVK_impl_CVK();
 	else
 	{
-		toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
-		return NOT_IMPLEMENTED;
+		//toProtocol("Только в при управлении с ЦВК.\nДля смены устройства управления выполните оператор ВЫБОР_УСТ_УПР_МПШ_МПР");
+		return SUCCESS;
 	}
 }
 

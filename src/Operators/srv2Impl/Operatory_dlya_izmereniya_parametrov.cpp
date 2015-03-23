@@ -9,11 +9,12 @@
 
 int MApplication::NACHAT_KONTROL_AI_impl(int DLIT)
 {
-	ADSModule& tmp_ads = getModuleReference<ADSModule>();
+	/*ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
 	(*tmp_mn8)->start_measuring(DLIT);
 	tmp_ads.switch_to_device(1)->start_measuring();
-	tmp_ads.switch_to_device(2)->start_measuring();
+	tmp_ads.switch_to_device(2)->start_measuring();*/
+	toLog("ЖОПА");
 
 	return SUCCESS;
 }
