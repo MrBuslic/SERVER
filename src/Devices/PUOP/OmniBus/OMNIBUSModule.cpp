@@ -316,7 +316,7 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 	if(tpo)
 	{
 		(**this)->set_os( geAwaitedOS() );
-		if (caught_os==OMNIBUS_INTERFACE::NO_SWD)
+		if (caught_os==0)
 			throw std::exception("Обмен не зафиксирован");
 		monitor->clear_awaited_ks(this->tmp_cwd);
 	}
@@ -342,7 +342,7 @@ int OMNIBUSModule::geAwaitedOS()
 {
 	for (int i=0;i<20;++i)
 	{
-		if(caught_os != OMNIBUS_INTERFACE::NO_SWD)
+		if(caught_os != 0)
 			break;
 		Sleep(20);
 		QApplication::processEvents();
@@ -579,7 +579,7 @@ bool OMNIBUSModule::WriteToAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr,
 	//16 и 17
 	unsigned short res[8];
 	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, sub_adr, SDN.size(), false);
-	caught_os = OMNIBUS_INTERFACE::NO_SWD;
+	caught_os = 0;
 	monitor->set_awaited_ks(tmp_cwd);
 	FormCommand(directives["WRITE_AB"].first, adr, sub_adr, SDN.size(), res);
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
@@ -591,7 +591,7 @@ bool OMNIBUSModule::ReadFromAbonentAsAbonent(CHANNELS chan, int adr, int sub_adr
 	//16 и 17
 	unsigned short res[8];
 	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, sub_adr, SDN[0].toInt(), true);
-	caught_os = OMNIBUS_INTERFACE::NO_SWD;
+	caught_os = 0;
 	monitor->set_awaited_ks(tmp_cwd);
 	FormCommand(directives["READ_AB"].first, adr, sub_adr, SDN[0].toInt(), res);
 	return TransferCommand(boost::shared_ptr<BaseSender>(new MKPA_MKOSender(foi_handler)), 
@@ -604,7 +604,7 @@ bool OMNIBUSModule::F4CommandAsAbonent(CHANNELS chan, int adr, int cmd, const QL
 	unsigned short res[8];
 	std::fill(res, res+8,0);
 	tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(adr, 31, cmd, true);
-	caught_os = OMNIBUS_INTERFACE::NO_SWD;
+	caught_os = 0;
 	monitor->set_awaited_ks(tmp_cwd);
 	res[0] = directives["SEND_MKO"].first;
 	res[1] = tmp_cwd;
