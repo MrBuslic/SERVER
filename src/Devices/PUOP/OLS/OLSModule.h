@@ -304,7 +304,7 @@ private:
 	*	\brief Обертка обработчика 
 	*	\param stat - статус последней операции с драйвером
 	*/
-	void throw_error(int stat);
+	void throw_error(int stat, QString _msg="");
 	friend class OLSModule;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
