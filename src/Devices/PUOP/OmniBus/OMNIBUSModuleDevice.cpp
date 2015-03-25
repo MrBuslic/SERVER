@@ -168,7 +168,6 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 		exchange_OS = ctrl->get_last_swd();
 		throw e;
 	}
-	std::copy(words, words + SDN_.at(0).toInt(), std::back_inserter(val));
 	exchange_OS = ctrl->get_last_swd();
 	return true;
 }

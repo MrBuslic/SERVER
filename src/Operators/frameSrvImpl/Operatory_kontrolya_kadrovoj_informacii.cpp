@@ -2092,6 +2092,8 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	auto bv_list = pfi.getBVList();
+	
+	qSort(bv_list.begin(), bv_list.end());
 	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), 
 			[](const int& val)
 			{

@@ -315,7 +315,7 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 
 	if(tpo)
 	{
-		(**this)->set_os( geAwaitedOS() );
+		(**this)->set_os( getAwaitedOS() );
 		if (caught_os==0)
 			throw std::exception("Обмен не зафиксирован");
 		monitor->clear_awaited_ks(this->tmp_cwd);
@@ -338,9 +338,9 @@ void OMNIBUSModule::KSFound(int KS, int chan, QVariantList data)
 		caught_os = data.last().toInt();
 }
 
-int OMNIBUSModule::geAwaitedOS()
+int OMNIBUSModule::getAwaitedOS()
 {
-	for (int i=0;i<20;++i)
+	for (int i=0;i<150;++i)
 	{
 		if(caught_os != 0)
 			break;

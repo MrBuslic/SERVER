@@ -80,7 +80,7 @@ public:
 		OMNIBUSModule& _omni;
 	};
 protected:
-	int geAwaitedOS();
+	int getAwaitedOS();
 	///Инициализация объекта
 	OMNIBUSModule();
 	virtual ~OMNIBUSModule(){}

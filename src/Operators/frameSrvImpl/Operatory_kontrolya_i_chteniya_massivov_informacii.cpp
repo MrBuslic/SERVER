@@ -148,8 +148,11 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	}
 	
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-
-	int int_bv = decode_bv_to_tick(BV);
+	int int_bv = 0;
+	if((BV.toUpper() == "ТБВ") || (BV.toUpper() == "СЕЙЧАС"))
+		int_bv = int(signalObj->get_Monitor()->TBV()) / 4;
+	else 
+		int_bv = decode_bv_to_tick(BV);
 
 	QList<int> m_num_list = QList<int>() << m_ind;
 	QStringList str_list, bv_list;
@@ -157,11 +160,11 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
-	toProtocol(QString("БВ для запрашиваемого массива %1")
+	toFrameLog(QString("БВ для запрашиваемого массива %1")
 		.arg(bv_list.first()));
 
 	foreach(const QString& str, str_list)
-		toProtocol(str);
+		toFrameLog(str);
 
 	if(!vals.count())
 	{

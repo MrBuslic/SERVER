@@ -1470,7 +1470,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
 
 	bool tpo_flag = getModuleReference<OMNIBUSModule>().hasTPOConnected();
 
-	if(!CHTENIE_AB(4, 1, 1, tpo_flag))
+	if(CHTENIE_AB(4, 1, 1, tpo_flag))
 		throw std::exception("Ошибка чтения ОК");
 	
 	QVariantList ok_values = QueryMKOBuf();
