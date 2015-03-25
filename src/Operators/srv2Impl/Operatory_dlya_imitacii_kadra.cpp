@@ -324,7 +324,7 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 			{
 				toProtocol("Запись кадра ШПК "+*itr);
-				SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"/"+*itr, REZHIM.contains("Р"));
+				SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"\\"+*itr, REZHIM.contains("Р"));
 			}
 		}
 	}
@@ -345,7 +345,7 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 			{
 				toProtocol("Запись кадра УПК "+*itr);
-				SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"/"+*itr, REZHIM.contains("Р"));
+				SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"\\"+*itr, REZHIM.contains("Р"));
 			}
 		}	}
 	return SUCCESS;
