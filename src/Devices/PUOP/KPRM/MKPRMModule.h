@@ -58,10 +58,16 @@ public:
 	{
 		return pfi.getFramesCount();
 	}
-	void setMode(const QString& mode, QList<int> params)
+	bool setMode(const QString& mode, QList<int> params)
 	{
 		cur_mode = mode;
-		pfi.setModeParams(mode, params);
+		QString err_str = pfi.setModeParams(mode, params);
+		if(!err_str.isEmpty())
+		{
+			SSignalClass::Instance().toProtocol(err_str);
+			return false;
+		}
+		return true;
 	}
 	void setDevice(MKPRMModuleDevice* dev)
 	{
@@ -289,7 +295,7 @@ public:
 	*	\brief Устанавливает режим работы
 	*	\param _mode - режим работы
 	*/	
-    void set_mode(QString _mode);
+    bool set_mode(QString _mode);
 	/**
 	*	\brief Возвращает текущий режим работы
 	*	\return Режим работы

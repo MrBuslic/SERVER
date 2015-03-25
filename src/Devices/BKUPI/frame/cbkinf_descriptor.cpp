@@ -409,8 +409,8 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 						if(n != need_msgs)
 						{
 							m_arr_str += "(принято ";
-							for(int i = 0; i < n; i+=32)
-								m_arr_str += QString("%1,").arg((i / 32) + 1);
+							for(int i = 0; i < n; ++i)
+								m_arr_str += QString("%1,").arg((keys[i * 32] / 32) + 1);
 
 							m_arr_str.chop(1);
 							m_arr_str += " сообщ.)";

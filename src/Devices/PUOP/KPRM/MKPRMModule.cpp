@@ -123,14 +123,14 @@ void MKPRMModuleDevice::deinit()
 		format_message("Ошибка деинициализации мезонина КПРМ %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::set_mode(QString _mode)
+bool MKPRMModuleDevice::set_mode(QString _mode)
 {
 	if(register_data.contains(_mode))
 		mode = _mode;
     else
         throw MKPRM_Err("Неверный режим", 0);
 
-	mkprm_receiver.setMode(_mode, Get_PAR_REZH());
+	return mkprm_receiver.setMode(_mode, Get_PAR_REZH());
 }
 
 bool MKPRMModule::selfTest(const QString& device)

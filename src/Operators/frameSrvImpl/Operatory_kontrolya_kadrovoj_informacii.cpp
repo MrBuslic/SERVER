@@ -1842,8 +1842,11 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	pfi.clearData();
 
-	(frame_source == MKI) ? (*getModuleReference<MKIModule>())->setMode(REZHIM)
-						  : (*getModuleReference<MKPRMModule>())->set_mode(REZHIM);
+	bool set_mode_res = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->setMode(REZHIM)
+												: (*getModuleReference<MKPRMModule>())->set_mode(REZHIM);
+
+	if(!set_mode_res)
+		throw std::logic_error(QString("Ошибка: установки режима").arg(PUT).toLocal8Bit());
 
 	QString ret_str = "";
 	QDir dir(PUT);
@@ -1859,6 +1862,11 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 		}
 		if(file.size() > 0xA00000)
 			throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
+
+		if(((file.size() == 0x2500) && (REZHIM != "ВТФ")) 
+			|| ((file.size() == 0x72A700) && (REZHIM != "ПИ15"))
+			||((file.size() == 0x0EE8) && (REZHIM != "ПИ8")))
+			throw std::logic_error("Размер файла не соответствует режиму");
 
 		QByteArray ba = file.readAll();
 		file.close();

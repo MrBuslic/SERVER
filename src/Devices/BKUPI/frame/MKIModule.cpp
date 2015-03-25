@@ -77,10 +77,10 @@ FrameTcpSender& MKIModuleDevice::getFrameSender()
 	return fts;
 }
 
-void MKIModuleDevice::setMode(const QString& mode)
+bool MKIModuleDevice::setMode(const QString& mode)
 {
 	frame_mode = fpm.contains(mode) ? mode : "ПИ8";
-	ftr.setModeParams(frame_mode, fpm.value(frame_mode));
+	return ftr.setModeParams(frame_mode, fpm.value(frame_mode));
 }
 
 int MKIModuleDevice::getReceiveFramesCount()

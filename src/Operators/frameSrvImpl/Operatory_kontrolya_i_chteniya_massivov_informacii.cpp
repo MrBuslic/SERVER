@@ -163,7 +163,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	foreach(const QString& str, str_list)
 		toProtocol(str);
 
-	if(vals.count())
+	if(!vals.count())
 	{
 		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1).toStdString());

@@ -56,7 +56,7 @@ public:
 	QStringList getFrameFileNames();
 	FrameTcpReceiver& getFrameReceiver();
 	FrameTcpSender& getFrameSender();
-	void setMode(const QString& mode);
+	bool setMode(const QString& mode);
 	int getReceiveFramesCount();
 	QString get_mode()
 	{
