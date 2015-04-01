@@ -654,7 +654,7 @@ private:
 
 				WORD id = strToId(ind_str, is_idp);
 				id_MArr_map.insert(id, QPair<int, int>(cur_arr_num, msg_num));
-				m_msg_count.insert(cur_arr_num, m_msg_count.value(cur_arr_num, 0) + 1);
+				m_msg_count.insert(cur_arr_num, ((fix_num != -1) ? fix_num : m_msg_count.value(cur_arr_num, 0) + 1));
 				QVector<WordInf> read_words;
 				readWords(m_array, read_words, msg_num);
 

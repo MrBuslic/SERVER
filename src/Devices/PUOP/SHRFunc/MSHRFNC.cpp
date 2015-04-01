@@ -484,9 +484,9 @@ int MApplication::REZHIM_PRIEMA_MCA_PUOP(int REZHIM)
 
 	switch (REZHIM)
 	{
-	  case 0: regimi->VTF = 1;  break;
-	  case 1: regimi->PI15 = 1; break;
-	  case 2: regimi->PI8 = 1;  break;
+	  case 0: regimi->PI15 = 1;  break;
+	  case 1: regimi->PI8 = 1; break;
+	  case 2: regimi->VTF = 1;  break;
 	}
 
 	if (shri.NumKR_R)   shri.adr_r = Adr14H737_KR2;

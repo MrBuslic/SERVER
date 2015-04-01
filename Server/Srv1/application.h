@@ -159,7 +159,6 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(int IBEP_Rplus READ getRplus);
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
-	enum FRAME_MODS {VTF = 0, PI15, PI8};
 	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
 #endif //TEST_ENV
 #ifdef TEST_ENV
@@ -1075,7 +1074,7 @@ public slots:
 	int OTKLYUCHIT_MPR();
 	int VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI, int KKK);
 	int VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2, QVariantList KPI1);
-	int REZHIM_PRIEMA_MCA(int REZHIM);
+	int REZHIM_PRIEMA_MCA(QString REZHIM);
 	int ZAVERSHENIE_SEANSA_MPSH();
 	int ZADANIE_RAB_KA(int KA, int SI);
 	int VYBOR_UST_UPR_MPSH_MPR(QString UST);
@@ -1198,7 +1197,6 @@ private:
 	IbepStateThread ibep_thread;
 	QTimer ibep_timer;
 	IBEPClass ibep_cl;
-	FRAME_MODS cur_mode;
 	SyncFramesClass sync_frames;
 	bool vch_mpsh;
 	QList<int> oks_on_npk;

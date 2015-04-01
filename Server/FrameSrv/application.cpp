@@ -77,6 +77,18 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toFrameLogs(QString)), this, SIGNAL(toFrameLog(QString)), \
 			Qt::DirectConnection);
 
+	connect(&rf_th,  SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
+			Qt::DirectConnection);
+
+	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SIGNAL(toFrameLog(QString)), \
+			Qt::DirectConnection);
+
+	connect(&rf_th,  SIGNAL(frameReceived(FrameInf, bool)), this, 
+					 SLOT(fullKontrolInf(FrameInf, bool)));
+
+	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
+			Qt::DirectConnection);
+
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
 			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
 	
@@ -416,11 +428,20 @@ void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
 {
 	if(sync_frame)
 		frameDataForSync(fi);
-	///временно отключил
-	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	//---------------------------------Контроль ВЧ по циклограмме---------------------------------//
+	QList<int> bv_list = fi.getBVList();
+	foreach(int bv, bv_list)
+		ctrlVCH.ctrlData(pfi, bv);
+	//-------------------------------------------------------------------------------------------//
+
+
+	///временно отключил
+	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
 
 	for(auto itr(cbk_data.begin()), end(cbk_data.end()); itr != end; ++itr)
 	{
