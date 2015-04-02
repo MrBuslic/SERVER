@@ -832,3 +832,60 @@ int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON
 
 	return res;
 }
+///проконсультироваться
+static QVariantList stepsFromDescr(const QString& src)
+{
+	QVariantList ret;
+	QStringList parts = src.split(",");
+	for (auto it = parts.constBegin(); it != parts.constEnd(); ++it)
+	{
+		QString part = *it;
+		if (part.contains("-"))
+		{
+			QStringList range = part.split("-");
+			if (range.length() != 2)
+				return QVariantList();
+
+			int start = range[0].toInt();
+			int end   = range[1].toInt();
+
+			if ((start == 0) || (end == 0))
+				return QVariantList();
+
+			for (int num = start; num <= end; ++num)
+				ret << num;
+		}
+		else
+		{
+			int num = part.toInt();
+
+			if (num == 0)
+				return QVariantList();
+
+			ret << num;
+		}
+	}
+	return ret;
+}
+
+
+int MApplication::CIKLOGRAMMA_VCH_KONTROL_impl(QString IMYA, QString SHAGI)
+{
+	/*QVariantList steps = stepsFromDescr(SHAGI);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+	return !ctrlVCH.readData(IMYA, steps);*/
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::CIKLOGRAMMA_VCH_STOP_impl()
+{
+	//ctrlVCH.stopCheck();
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
+{
+	//return !ctrlVCH.isRunning();
+	return NOT_IMPLEMENTED;
+}

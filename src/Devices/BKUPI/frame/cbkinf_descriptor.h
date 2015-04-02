@@ -7,6 +7,7 @@
 #pragma warning (push, 0)
 #include "qstringlist.h"
 #include <qmutex.h>
+#include <qthread.h>
 #pragma warning (pop)
 class FrameInf
 {
@@ -181,4 +182,141 @@ private:
 signals:
 	void toProtocol(QString str);
 };
+
+class VchEventData
+{
+public:
+	VchEventData(FrameInf::M_ARR_DATA& vch_data,  int start_bv = -1, int stop_bv = 0, int ev_num = 0, QString desc = "") 
+	{
+		if((stop_bv > 10) && !start_bv)
+			start_bv = stop_bv - 10;
+
+		this->start_bv = start_bv;
+		this->stop_bv = stop_bv;
+		this->vch_data = vch_data;
+		this->desc = desc;
+		this->ev_num = ev_num;
+	}
+	const FrameInf::M_ARR_DATA& getVCHData() const
+	{
+		return vch_data;
+	}
+	int getStopBV() const
+	{
+		return stop_bv;
+	}
+	int getStartBV() const
+	{
+		return start_bv;
+	}
+	QString getDesc() const
+	{
+		return desc;
+	}
+	int getEvNum() const
+	{
+		return ev_num;
+	}
+private:
+	QString desc;
+	int start_bv;
+	int stop_bv;
+	int ev_num;
+	FrameInf::M_ARR_DATA vch_data;
+};
+
+
+
+class ReadFramesThread : public QThread
+{
+	Q_OBJECT
+public:
+	ReadFramesThread(QObject* parent = 0) 
+		: QThread(parent), wait_time(0), working(true), pfi(0)
+	{}
+	void startRead(QStringList files)
+	{
+		QMutexLocker lock(&mtx);
+		working = true;
+		this->files = files;
+		start();
+	}
+	void setPfi(ProcessFrameInf* pfi)
+	{
+		this->pfi = pfi;
+	}
+	void setDirPath(QString path)
+	{
+		QMutexLocker lock(&mtx);
+		dir_path = path;
+	}
+	void setWaitTime(int time)
+	{
+		wait_time = time;
+	}
+	void setMode(QString mode)
+	{
+		QMutexLocker lock(&mtx);
+		this->mode = mode;
+		if(mode == "ВТФ")
+			wait_time = 11000;
+		else
+			wait_time = 4000;
+	}
+	void stopThread()
+	{
+		working = false;
+		wait(30000);
+	}
+	void run();
+private:
+	QString mode;
+	QString dir_path;
+	bool working;
+	int wait_time;
+	QMutex mtx;
+	QStringList files;
+	ProcessFrameInf* pfi;
+signals:
+	void toProtocol(QString str);
+	void infToFile(QString str);
+	void frameReceived(FrameInf, bool);
+};
+
+class CtrlVchClass : public QObject
+{
+	Q_OBJECT
+public:
+	CtrlVchClass(QObject* parent = 0);
+	void stopCheck();
+	bool readData(const QString& fname, const QVariantList& steps);
+	bool setData(const QList<VchEventData>& data)
+	{
+		QMutexLocker lock(&mtx);
+		vch_ev_list = data;
+	}
+	bool isRunning()
+	{
+		QMutexLocker lock(&mtx);
+		return !vch_ev_list.isEmpty();
+	}
+private:
+	QMutex mtx;
+	QString header_str;
+	QString end_str;
+	QString name;
+	QList<VchEventData> vch_ev_list;
+	bool res;
+	bool checkFinishList();
+	bool checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str);
+public slots:
+	void ctrlData(ProcessFrameInf& pfi, int bv);
+	//Второй вариант реализации, когда список всегда полон и выполняется контроль, если подошло время
+	void ctrlDataCycle(ProcessFrameInf& pfi, int bv);
+signals:
+	void finished();
+	void toProtocol(QString msg);
+};
+
+
 #endif
