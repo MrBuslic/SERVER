@@ -1583,6 +1583,8 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 		throw std::logic_error("Неверно задано количество кадров.");
 
 	STOP_PRIEM_MKPRM_impl();
+	STOP_CHTENIE_FAJLOV_KADRA_impl();
+
 	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
@@ -1609,7 +1611,7 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	int res = SUCCESS;
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	mki_dev->stopMKIreceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1\n")
+	emit infToFile(QString("Остановлен прием кадров%1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -1787,6 +1789,8 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 
 
 	STOP_PRIEM_VCH_impl();
+	STOP_CHTENIE_FAJLOV_KADRA_impl();
+
 	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
@@ -1831,7 +1835,7 @@ int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER,
 
 
 
-int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
+int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMIT_PRIEMA)
 {
 	int res = SUCCESS;
 
@@ -1848,38 +1852,31 @@ int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
 	if(!set_mode_res)
 		throw std::logic_error(QString("Ошибка: установки режима").arg(PUT).toLocal8Bit());
 
+	(frame_source == MKI) ? STOP_PRIEM_VCH_impl() : STOP_PRIEM_MKPRM_impl();
+
 	QString ret_str = "";
 	QDir dir(PUT);
-	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"), 
+	int sleep_time = 0;
+	rf_th.setPfi(&pfi);
+	rf_th.setMode(REZHIM);
+	rf_th.setDirPath(dir.path());
+	if(!IMIT_PRIEMA)
+		rf_th.setWaitTime(0);
+
+	rf_th.startRead(dir.entryList(QStringList() << QString("*frame*.bin"), 
 		QDir::NoDotAndDotDot | QDir::Files, QDir::Time | QDir::Reversed)
-		)
-	{
-		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
-		if(!file.open(QIODevice::ReadOnly))
-		{
-			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
-			continue;
-		}
-		if(file.size() > 0xA00000)
-			throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
-
-		if(((file.size() == 0x2500) && (REZHIM != "ВТФ")) 
-			|| ((file.size() == 0x72A700) && (REZHIM != "ПИ15"))
-			||((file.size() == 0x0EE8) && (REZHIM != "ПИ8")))
-			throw std::logic_error("Размер файла не соответствует режиму");
-
-		QByteArray ba = file.readAll();
-		file.close();
-
-		if(ba.isEmpty())
-			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
-
-		FrameInf fi;
-		infToFile(pfi.fetchInf(ba, fi, false));
-		infToFile(QString("Прочитан файл %1").arg(file.fileName()));
-	}
+		);
 
 	return res;
+}
+
+int MApplication::STOP_CHTENIE_FAJLOV_KADRA_impl()
+{
+	rf_th.stopThread();
+	emit infToFile(QString("Остановлен прием кадров %1\n")
+					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
+					);
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, 
@@ -2052,7 +2049,7 @@ int MApplication::STOP_PRIEM_MKPRM_impl()
 {
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	int res = !mkprm_dev->stopReceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1\n")
+	emit infToFile(QString("Остановлен прием кадров%1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -2145,11 +2142,11 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 		if(ba.isEmpty())
 			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
 
-		const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		ProcessFrameInf& pfi = (frame_source == MKI) ? 
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-		BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+		BKOIInfDescriptor bkoi_desc =  pfi.getBKOIDesc();
 
 		QString bkoi_str;
 		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
@@ -2227,11 +2224,11 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 		throw std::logic_error(QString("Ошибка: директория %1 не существует")
 								.arg(IMYA_DIR).toLocal8Bit());
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 
 	QVector<D_val> D_val_vect;
 	for(int i = 0; i < D1.count(); ++i)
@@ -2432,11 +2429,11 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 
 	bool only_extinguish = IMYA_DIR_ZM.trimmed().isEmpty();
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 	bkoi_desc.setMathPrams(POROG_KOEF, MIN_RAZN);
 	
 	if(!FrameConverter::checkDirPath(IMYA_DIR_OM))
@@ -2539,11 +2536,11 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 	bool res = true;
 	q10Files.clear();
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
 	QFile file(fname);
 	QFileInfo fi(file);
 	QLinkedList<VideoCadrInfo*> tmp_vect;
@@ -2649,11 +2646,11 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 
 	//////////////////////////////////////////////////////////////////////////////////////////////
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
 	
 	if(!IMYA_KADRA.contains(QRegExp("^\\w\\:.*")))
 		IMYA_KADRA = QCoreApplication::applicationDirPath() + "/" + IMYA_KADRA;

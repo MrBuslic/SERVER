@@ -593,7 +593,8 @@ QList<int> ProcessFrameInf::getBVList()
 	return QSet<int>::fromList(bv_list).toList();
 }
 
-bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list)
+bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
+	QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
 	QMutexLocker lock(&mutex);
 	auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
@@ -671,6 +672,8 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 					.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
 					.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
 	}
+	else
+		++end_itr;
 
 	ret_map.clear();
 	foreach(int m_num, num_list)
@@ -678,19 +681,27 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 		auto itr = start_itr;
 		QMap<WORD, WORD> tmp_arr, ret_arr;
 		bool first = true;
+		
 		while(itr != end_itr)
 		{
+			int cur_bv_ind = 0;
+			QList<int> cur_bv_list = itr->getBVList();
 			auto cbk_inf = itr->getCBKInf();
 			auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
 			if(first)
 			{
 				cbk_itr = cbk_inf.find(tbv1);
+				cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
 				first = false;
 			}
 			if(itr == end_itr - 1)
 			{
 				if(end_itr != frames_inf.end())
-					end = cbk_inf.begin() + itr->getBVList().indexOf(tbv2) + 1;
+				{
+					int ind = itr->getBVList().indexOf(tbv2);
+					if(ind >= 0)
+						end = cbk_inf.begin() + itr->getBVList().indexOf(tbv2) + 1;
+				}
 			}
 			for(; cbk_itr != end; ++cbk_itr)
 			{
@@ -702,7 +713,10 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 				QMap<WORD, WORD> m_map = bv_inf.value(m_num);
 
 				if(tmp_arr.isEmpty())
+				{
+					start_bv_rec = cur_bv_list.at(cur_bv_ind);
 					tmp_arr = m_map;
+				}
 				else
 				{
 					for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
@@ -714,7 +728,7 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 							if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
 							{
 								ret_arr = tmp_arr;
-								end_bv_rec = cbk_itr.key();
+								end_bv_rec = cur_bv_list.at(cur_bv_ind);
 							}
 							tmp_arr.clear();//данные старой порции удаляем
 						}
@@ -723,13 +737,14 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 					}
 				}
 			}
-			if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+			if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
 			{
 				ret_arr = tmp_arr;
-				end_bv_rec = cbk_itr.key();
+				end_bv_rec = cur_bv_list.at(cur_bv_ind);
 				tmp_arr.clear();
 			}
 			++itr;
+			++cur_bv_ind;
 		}
 		if(!ret_arr.isEmpty())
 		{
@@ -860,5 +875,260 @@ void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 				}
 			}
 		}
+	}
+}
+
+CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent), res(0)
+{
+	header_str =	"\n*** ------------- *** КОНТРОЛЬ ЦИКЛОГРАММЫ ВЧ *** ------------- *** ";
+	end_str =		"*** ------------- *** ----------------------- *** ------------- *** ";
+}
+
+bool CtrlVchClass::checkFinishList()
+{
+	if(vch_ev_list.isEmpty())
+	{
+		emit finished();
+		return true;
+	}
+
+	return false;
+}
+
+bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str)
+{
+	ret_str += header_str;
+
+	bool tmp_res = true;
+	const FrameInf::M_ARR_DATA& etalon = vch_data.getVCHData();
+
+	FrameInf::M_ARR_DATA values;
+	QStringList tbv;
+	QStringList res_list;
+
+	if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), etalon.keys(), values, tbv, res_list))
+	{
+		ret_str += "\nОшибка при сборе исходных данных.";
+		res = false;
+	}
+	else
+	{
+		for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
+		{
+			int ind = et_itr.key();
+			if(!values.contains(ind))
+			{
+				ret_str += QString("\nОтсутствет массив М%1").arg(ind + 1);
+				tmp_res = false;
+				continue;
+			}
+			MArray::ERR_TYPE err;
+			QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
+			if(!compare_res.isEmpty())
+			{
+				ret_str += "\n" + compare_res;
+				tmp_res = false;
+				continue;
+			}
+			/*else
+			{
+				ret_str += QString*("\n" + "Контроль массива М%1 - успех");
+			}*/
+		}
+	}
+		
+	ret_str += QString("\n==== Пункт %1 (%2) - %3\n%4")
+						.arg(vch_data.getEvNum())
+						.arg(vch_data.getDesc())
+						.arg(tmp_res ? "УСПЕХ" : "ОШИБКА")
+						.arg(end_str);
+	return tmp_res;
+}
+
+void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
+{
+	
+	QMutexLocker lock(&mtx);
+	if(vch_ev_list.isEmpty())
+		return;
+
+
+	int first_bv = vch_ev_list.begin()->getStopBV();
+	if(bv < first_bv)
+		return;
+
+	bool last_skip = false;
+
+	///Если бортовое время ушло дальше пункта циклограммы
+	VchEventData itr = vch_ev_list.takeFirst();
+	while(bv > first_bv)
+	{
+		QString ret_str = header_str;
+		ret_str += QString("==== Пункт %1 (%2) - ПРОПУЩЕН\nБортовое время %3(кол. дискрет %4) "\
+							"превысило ожидаемое %5(кол. дискрет %6)\n%7")
+							.arg(itr.getEvNum())
+							.arg(itr.getDesc())
+							.arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
+							.arg(bv)
+							.arg(QTime(0,0,0,0).addSecs(first_bv * 4).toString("hh:mm:ss"))
+							.arg(first_bv)
+							.arg(end_str);
+		toProtocol(ret_str);
+		if(!vch_ev_list.isEmpty())
+		{
+			itr = vch_ev_list.takeFirst();
+			first_bv = itr.getStopBV();
+		}
+		else
+		{
+			last_skip = true;
+			break;
+		}
+		res = false;
+	}
+
+	QString ret_str = "";
+	if(!last_skip)
+		res &= checkData(itr, pfi, ret_str);
+
+	if(checkFinishList())
+		ret_str += QString("\n\nКонтроль циклограммы %1 - завершен. %2НОРМА").arg(name).arg(res ? "" : "НЕ ");
+
+	toProtocol(ret_str);
+}
+
+void CtrlVchClass::ctrlDataCycle(ProcessFrameInf& pfi, int bv)
+{
+	QMutexLocker lock(&mtx);
+	if(vch_ev_list.isEmpty())
+		return;
+
+	auto itr = std::find_if(vch_ev_list.begin(), vch_ev_list.end(), 
+							[bv](const VchEventData& vch){return (vch.getStopBV() == bv);}
+							);
+		
+	if(itr == vch_ev_list.end())
+		return;
+
+
+	QString ret_str = "";
+	res &= checkData(*itr, pfi, ret_str);
+	vch_ev_list.removeAt(std::distance(vch_ev_list.begin(), itr));
+
+	if(checkFinishList())
+	{
+		ret_str += QString("Контроль циклограммы %1 - завершен. %2НОРМА").arg(name).arg(res ? "" : "НЕ ");
+		res = true;
+	}
+
+	toProtocol(ret_str);
+}
+
+bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
+{
+	//для новой циклограммы выставляется снова флаг общего результата и сбрасывается счетчик пунктов
+	res = true;
+	//А парсера то пока нету :(
+	QFile file(fname);
+	file.open(QIODevice::ReadOnly | QIODevice::Text);
+	QTextStream in(&file);
+	int ev_num=0;
+	int start_bv = 0;
+	int stop_bv = 0;
+	FrameInf::M_ARR_DATA arr_data;
+	while(!in.atEnd())
+	{
+		QString str = in.readLine();
+		if(str.contains("TBV"))
+		{	
+			str.remove("TBV");
+			
+			if(!arr_data.isEmpty())
+			{
+				++ev_num;
+				if(steps.contains(ev_num))
+				{
+					vch_ev_list.push_back(VchEventData(arr_data, start_bv, stop_bv, ev_num, QString("ТЕСТ! для БВ %1 %2")
+											.arg(QTime(0,0,0,0).addSecs(start_bv * 4).toString("hh:mm:ss"))
+											.arg(QTime(0,0,0,0).addSecs(stop_bv * 4).toString("hh:mm:ss"))));
+				}	
+				arr_data.clear();
+			}
+			QStringList BV_list = str.split("|");
+			start_bv = BV_list.at(0).toInt();
+			stop_bv = BV_list.at(1).toInt();
+		}	
+		else
+		{
+			QStringList data_list = str.split("|");
+			int arr_ind = data_list.at(0).toInt();
+			QMap<WORD, WORD> map;
+			QStringList tmp_list = data_list.at(1).split(",");
+			for(int j = 0; j < tmp_list.count(); j+=2)
+				map.insert(tmp_list[j].toUInt(), tmp_list[j + 1].toUInt(0, 16));
+
+			arr_data.insert(arr_ind , map);
+		}
+	}
+	if(!arr_data.isEmpty())
+	{
+		vch_ev_list.push_back(VchEventData(arr_data, start_bv, stop_bv, ++ev_num, QString("ТЕСТ! для БВ %1 %2")
+								.arg(QTime(0,0,0,0).addSecs(start_bv * 4).toString("hh:mm:ss"))
+								.arg(QTime(0,0,0,0).addSecs(stop_bv * 4).toString("hh:mm:ss"))));
+		arr_data.clear();
+	}
+	file.close();
+	return true;
+}
+
+void CtrlVchClass::stopCheck()
+{	
+	QMutexLocker lock(&mtx);
+	if(!checkFinishList())
+	{
+		vch_ev_list.clear();
+		toProtocol(QString("Контроль циклограммы %1 - завершен. %2НОРМА").arg(name).arg(res ? "" : "НЕ "));
+	}
+}
+
+void ReadFramesThread::run()
+{
+	while(working)
+	{
+		Sleep(wait_time);
+		QMutexLocker lock(&mtx);
+		QString fname = files.takeFirst();
+		working = !files.isEmpty();
+		QFile file(QString("%1/%2").arg(dir_path).arg(fname));
+		if(!file.open(QIODevice::ReadOnly))
+		{
+			emit toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+		if(file.size() > 0xA00000)
+			toProtocol("Размер файла превышает допустимые 10 МБайт");
+
+		if(((file.size() == 0x2500) && (mode != "ВТФ")) 
+			|| ((file.size() == 0x72A700) && (mode != "ПИ15"))
+			||((file.size() == 0x0EE8) && (mode != "ПИ8")))
+		{
+			emit toProtocol(QString("Размер файла %1 не соответствует режиму").arg(file.fileName()));
+		}
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if(ba.isEmpty())
+			emit toProtocol(QString("Ошибка: открытия файла %1").arg(file.fileName()));
+
+		FrameInf fi;
+		if(pfi)
+		{
+			emit infToFile(pfi->fetchInf(ba, fi, false));
+			emit infToFile(QString("Прочитан файл %1").arg(file.fileName()));
+			emit frameReceived(fi, false);
+		}
+		else
+			toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
+						"Обработка кадра %1 невозможна.").arg(file.fileName()));
 	}
 }
