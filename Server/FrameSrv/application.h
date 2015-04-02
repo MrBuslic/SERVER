@@ -297,7 +297,8 @@ public slots:
 	int STOP_PRIEM_VCH();
 	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
 	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
-	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
+	int CHTENIE_FAJLOV_KADRA(QString REZHIM, QString PUT, int IMIT_PRIEMA);
+	int STOP_CHTENIE_FAJLOV_KADRA();
 	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
 	int KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
 	int STOP_PRIEM_MKPRM();
@@ -319,7 +320,13 @@ public slots:
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
 	int SOBYTIYA_KB_VCH(QString BV, QString VID);
 	int ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON);
+	
+	int CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString SHAGI);
+	int CIKLOGRAMMA_VCH_STOP();
+	int CIKLOGRAMMA_VCH_OPROS();
 private:
+	ReadFramesThread rf_th;
+	CtrlVchClass ctrlVCH;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
