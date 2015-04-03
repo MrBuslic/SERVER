@@ -89,11 +89,14 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 				err_str += mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
 
 			if(mpi.data_type == MchiParInf::UTC)
-				err_str += mchi_desc.compareUTC(val, et_val[1].toString(), mpi);
+				err_str += mchi_desc.compareUTC(val, et_val[1].toString(), 
+								QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
 		}
 		else
 		{
-			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) || (mpi.st_word < 0))
+			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) 
+								 || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) 
+								 || (mpi.st_word < 0))
 			{
 				toProtocol(QString("Не правильно заданы номера бит в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name)));
 				res = OTHER_ERROR;
@@ -160,17 +163,17 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
-	toFrameLog(QString("БВ для запрашиваемого массива %1")
-		.arg(bv_list.first()));
-
-	foreach(const QString& str, str_list)
-		toFrameLog(str);
-
 	if(!vals.count())
 	{
 		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
 		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1).toStdString());
 	}
+
+	toFrameLog(QString("БВ для запрашиваемого массива %1")
+		.arg(bv_list.first()));
+
+	foreach(const QString& str, str_list)
+		toFrameLog(str);
 
 	QMap<WORD, WORD> m_arr_data = vals.values().first();
 	QString compare_res = "";

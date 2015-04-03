@@ -567,10 +567,11 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 	QString inf_str = "";
 	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 	{
-		QString bkoi_str;
-		if(!getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-			inf_str +=  "\n-------------Результат анализа информации БКОИ-------------\n" + bkoi_str + 
-						"\n-----------------------------------------------------------\n";
+		QString bkoi_str = "";
+		bool bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
+		inf_str += "\n-------------Результат анализа информации БКОИ-------------\n";
+		inf_str += bkoi_res ? "\nУСПЕШНО: ошибок анализа нет." : bkoi_str;
+		inf_str += "\n-----------------------------------------------------------\n";
 	}
 
 	ret_str += "\n" + inf_str;
@@ -597,6 +598,13 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
 	QMutexLocker lock(&mutex);
+
+	if(!frames_inf.size())
+	{
+		toProtocol("Отсутствуют принятые кадры.");
+		return false;
+	}
+
 	auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
 							[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
 							);

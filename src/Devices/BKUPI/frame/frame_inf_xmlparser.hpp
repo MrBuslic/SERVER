@@ -13,6 +13,7 @@
 #include <QXmlStreamReader>
 #include "qstringlist.h"
 #include <qdatetime.h>
+#include "mchi_descriptor.hpp"
 #pragma warning (pop)
 
 class BitsInf
@@ -95,7 +96,7 @@ public:
 	{
 	}
 	enum FLAGS {DOUBLE_WORD = 1, SHIFT_WORDS= 2, IND=4};
-	enum TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE};
+	enum TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE, UTC_TYPE};
 	typedef QMap<BYTE, std::tuple<BYTE, BYTE, BYTE> > FriendInfo;
 	void addBitsInf(BYTE start_bit, BitsInf bits_inf)
 	{
@@ -260,37 +261,8 @@ public:
 				QString comp_str = "";
 				WordInf word_inf = words_map.value(key);
 
-				if((word_inf.getType() != WordInf::WORD_TYPE) && !only_words)
-				{
-					bool is_f = (word_inf.getType() == WordInf::FLOAT_TYPE);
-					quint64 et_val = is_f ? WordInf::convert_ints<float>(itr.value().toFloat()).b32
-										  : WordInf::convert_ints<double>(itr.value().toDouble()).b64;
-
-					QVariantList real_words;
-					const int word_count = is_f ? 2 : 4;
-					for(int i = 0; i < word_count; ++i)
-						real_words << m_map.value(key + i);
-					
-					quint64 real_val = is_f ? WordInf::convert_ints<float>(real_words).b32
-											: WordInf::convert_ints<double>(real_words).b64;
-					if(et_val != real_val)
-					{
-						
-						err_msg_num = msg_num;
-						ret_str += QString("%1\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)(слова №%7-№%8)")
-									.arg(msg_str)
-									.arg(word_inf.getDesc().isEmpty() ? "" : word_inf.getDesc())
-									.arg(is_f ? double(WordInf::convert_ints<float>(real_words).f)
-											  : WordInf::convert_ints<double>(real_words).f
-										)
-									.arg(real_val, word_count * 2, 16, QChar('0'))
-									.arg(is_f ? itr.value().toFloat() : itr.value().toDouble())					
-									.arg(et_val, word_count * 2, 16, QChar('0'))
-									.arg(key%32+ 1)
-									.arg(key%32+ word_count);
-					}
-				}
-				else
+				
+				if((word_inf.getType() == WordInf::WORD_TYPE) || only_words)
 				{
 					WORD etalon = itr.value().toUInt();
 					int flags = word_inf.getFlags();
@@ -321,6 +293,48 @@ public:
 						}
 					}
 				}
+				else
+				{
+					if(word_inf.getType() == WordInf::UTC_TYPE)
+					{
+						QVariantList real_words;
+						for(int i = 0; i < 2; ++i)
+							real_words << m_map.value(key + i);
+
+						quint32 real_val = WordInf::convert_ints<float>(real_words).b32;
+						Mchi_Descriptor::compareUTC(real_val, itr.value().toString(), "UTC", word_inf.getDesc());
+					}
+					else if((word_inf.getType() == WordInf::FLOAT_TYPE) || (word_inf.getType() == WordInf::DOUBLE_TYPE))
+					{
+						bool is_f = (word_inf.getType() == WordInf::FLOAT_TYPE);
+						quint64 et_val = is_f ? WordInf::convert_ints<float>(itr.value().toFloat()).b32
+							: WordInf::convert_ints<double>(itr.value().toDouble()).b64;
+
+						QVariantList real_words;
+						const int word_count = is_f ? 2 : 4;
+						for(int i = 0; i < word_count; ++i)
+							real_words << m_map.value(key + i);
+
+						quint64 real_val = is_f ? WordInf::convert_ints<float>(real_words).b32
+							: WordInf::convert_ints<double>(real_words).b64;
+						if(et_val != real_val)
+						{
+
+							err_msg_num = msg_num;
+							ret_str += QString("%1\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)(слова №%7-№%8)")
+								.arg(msg_str)
+								.arg(word_inf.getDesc().isEmpty() ? "" : word_inf.getDesc())
+								.arg(is_f ? double(WordInf::convert_ints<float>(real_words).f)
+								: WordInf::convert_ints<double>(real_words).f
+								)
+								.arg(real_val, word_count * 2, 16, QChar('0'))
+								.arg(is_f ? itr.value().toFloat() : itr.value().toDouble())					
+								.arg(et_val, word_count * 2, 16, QChar('0'))
+								.arg(key%32+ 1)
+								.arg(key%32+ word_count);
+						}
+					}
+				}
 			}
 			else if(word != WORD(itr.value().toUInt()))
 			{
@@ -348,6 +362,9 @@ class CBK_INF_XMLParser
 public:
 	CBK_INF_XMLParser()
 	{
+		mca_data_types.insert("float", WordInf::FLOAT_TYPE);
+		mca_data_types.insert("double", WordInf::DOUBLE_TYPE);
+		mca_data_types.insert("utc", WordInf::UTC_TYPE);
 	}
 	MCA_DESC_MAP getFrameDescription(QString mode, QString& err_str)
 	{
@@ -579,11 +596,7 @@ private:
 				if(xml.attributes().hasAttribute("type"))
 				{
 					QString str_type = xml.attributes().value("type").toString();
-					if(str_type == "float")
-						type = WordInf::FLOAT_TYPE;
-
-					if(str_type == "double")
-						type = WordInf::DOUBLE_TYPE;
+					type = mca_data_types.value(str_type);
 				}
 					
 				QString desc = xml.attributes().value("desc").toString();
@@ -702,6 +715,7 @@ private:
 	QMap<int, QPair<int, int> > id_MArr_map;
 	QMap<int, int> m_msg_count;
 	WordInf last_word_inf;
+	QMap<QString, WordInf::TYPES> mca_data_types;
 };
 
 

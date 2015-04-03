@@ -662,7 +662,7 @@ int MApplication::KU_F4_VCH_impl(int ADR, QString KOMANDA)
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_KU_F4 + (ADR << 25) + (1 << 24) + (f4_code << 14) + (omni_bu.getLine(ADR) << 13) + ((*omni)->getReserveChan() << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
-	QVariantList tmp_list;
+	/*QVariantList tmp_list;//Олег в get_awaited_msg дата пустая, и когда запрашивается last() вылетает неизвестная ошибка в этом операторе
 
 	int data_res_0 = omni_bu.get_awaited_msg(read_ks_0, tmp_list);
 	int data_res_31 = omni_bu.get_awaited_msg(read_ks_31, tmp_list);
@@ -676,7 +676,7 @@ int MApplication::KU_F4_VCH_impl(int ADR, QString KOMANDA)
 		(*getModuleReference<OMNIBUSModule>())->set_os(tmp_list.last().toInt());
 	else
 		LOG_AND_RETURN("Ожидаемое чтение не было зафиксировано", LOGIC_ERROR);
-
+		*/
 	return res;
 }
 

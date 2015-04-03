@@ -110,7 +110,7 @@ public:
 	{
 		return mchi_inf_map;
 	}
-	static QString compareUTC(const QVariant& val, const QString& et, const MchiParInf& mpi)
+	static QString compareUTC(const QVariant& val, const QString& et, const QString& name, const QString& desc)
 	{
 		quint32 real_val = val.value<quint32>();
 		QString real_str = QString("%1 ").arg(
@@ -123,8 +123,8 @@ public:
 		return (real_val != et_val) 
 			? QString("\nНесовпадение параметра %1(%2) действ. знач. %3(0x%4)"\
 					  "с эталоном %5(0x%6)")
-					  .arg(QString().fromStdString(mpi.name))
-					  .arg(QString().fromStdString(mpi.desc))
+					  .arg(name)
+					  .arg(desc)
 					  .arg(real_str)
 					  .arg(real_val, 8, 16, QChar('0'))
 					  .arg(et)
