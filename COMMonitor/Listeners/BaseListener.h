@@ -21,6 +21,8 @@ public:
 	virtual void SetTimeStamp(int tickId, QDateTime utc) = 0;
 	// Задает значение ПУПС
 	virtual void SetNewPUPS(int pups) = 0;
+	// Сохраняет текущую конфигурацию ЦБК
+	virtual void SetCBKConfig(const QVariantList& words) = 0;
 	// Запрашивает текущее значение БВ, в секундах
 	virtual double GetTime() = 0;
 	// Добавляет сообещине в журнал клиента

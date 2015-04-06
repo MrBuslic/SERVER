@@ -254,7 +254,10 @@ public slots:
 	{
 		emit toProtocols(time_stamp()+message);
 	}
-
+	void toFrameLog(const QString& message)
+	{
+		emit toFrameLogs(time_stamp()+message);
+	}
 	/**
 	 *	\brief Вывод сообщения клиенту в журнал
 	 *
@@ -279,6 +282,11 @@ public slots:
 		emit changeStatus(key, status, time);
 	}
 signals:
+	/**
+	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в кадровый журнал
+	 *	\param message - текст сообщения
+	 */
+	void toFrameLogs(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения

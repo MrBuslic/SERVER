@@ -130,6 +130,8 @@ MApplication::MApplication(QObject *parent)
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
+	connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
+	sync_frames.setMaxWaitFrameTime(35000);
 
 	MCA_LIB = NULL;
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
@@ -180,8 +182,6 @@ MApplication::MApplication(QObject *parent)
 		addModule<GSCHModule>(false);
 		addModule<STUFFModule>(false);
 		
-		connect(&sync_frames, SIGNAL(stopSendFrameInf()), this, SIGNAL(stopSendFrameInf()), Qt::DirectConnection);
-
 		connectToIbep();
 	}
 	catch (std::exception& err)

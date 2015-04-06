@@ -9,11 +9,12 @@
 
 int MApplication::NACHAT_KONTROL_AI_impl(int DLIT)
 {
-	ADSModule& tmp_ads = getModuleReference<ADSModule>();
+	/*ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
 	(*tmp_mn8)->start_measuring(DLIT);
 	tmp_ads.switch_to_device(1)->start_measuring();
-	tmp_ads.switch_to_device(2)->start_measuring();
+	tmp_ads.switch_to_device(2)->start_measuring();*/
+	toLog("ЖОПА");
 
 	return SUCCESS;
 }
@@ -323,7 +324,8 @@ int MApplication::check_arr(QList<int> arr)
 		(*vvk_handler)->switch_chan_on(EI, arr.at(i));
 		double tmp = (*is4_handler)->get_value();
 		//SErrorLog::Instance().writeln(QString::number(tmp));
-		toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
+		//toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
+		toProtocol(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
 		slovo = slovo << 1;
 		if ((tmp > 0) && (tmp <= 500))
 			slovo += 1;
@@ -411,20 +413,20 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 		QApplication::processEvents();
 	}
 	double tmp = (*is4_handler)->get_value();
+	for ( QMap<int, QString>::iterator itr = msg_map.begin(); itr!=msg_map.end(); ++itr)
+	{
+		(*vvk_handler)->switch_chan_off(SUM, itr.key());
+	}
 	if (tmp < 1e6)
 	{
 		toProtocol(QString("Сопротивление между цепями контроля стыковки и корпусом %1 Ом").arg(tmp));
 		res = false;
 		for ( QMap<int, QString>::iterator itr = msg_map.begin(); itr!=msg_map.end(); ++itr)
 		{
-			(*vvk_handler)->switch_chan_off(SUM, itr.key());
-		}
-
-		for ( QMap<int, QString>::iterator itr = msg_map.begin(); itr!=msg_map.end(); ++itr)
-		{
 			(*vvk_handler)->switch_chan_on(SUM, itr.key());
 			tmp = (*is4_handler)->get_value();
 			toProtocol(QString("   %1 %2 Ом").arg(itr.value()).arg(tmp));
+			(*vvk_handler)->switch_chan_off(SUM, itr.key());
 		}
 	}
 	else 

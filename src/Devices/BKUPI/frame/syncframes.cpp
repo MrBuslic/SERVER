@@ -59,7 +59,7 @@ QVariant SyncFramesClass::getData(DATA_TYPE type)
 	
 	QMutexLocker locker(&mutex);
 
-	QVariant ret_val;
+	QVariant ret_val = 0;
 
 	if(frames_inf.count() > type)
 	{

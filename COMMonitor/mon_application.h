@@ -32,6 +32,7 @@ class MonAppl : public QObject
 
 	Q_PROPERTY(double TBV READ getTBV);
 	Q_PROPERTY(QDateTime UTC READ getUTC);
+	Q_PROPERTY(QVariantList CBK_CONF READ getCBKConfig);
 
 public:
 	///Конструктор класса MonAppl
@@ -102,6 +103,7 @@ public slots:
 
 	double getTBV();
 	QDateTime getUTC();
+	QVariantList getCBKConfig();
 
 	void set_awaited_ks(int KS);
 	void clear_awaited_ks(int KS);

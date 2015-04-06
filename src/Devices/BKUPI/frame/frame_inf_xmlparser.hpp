@@ -13,6 +13,7 @@
 #include <QXmlStreamReader>
 #include "qstringlist.h"
 #include <qdatetime.h>
+#include "mchi_descriptor.hpp"
 #pragma warning (pop)
 
 class BitsInf
@@ -94,14 +95,14 @@ public:
 	: num(_num), desc(_desc), flags(word_flags), type(WordInf::WORD_TYPE) 
 	{
 	}
-	enum FLAGS {DOUBLE_WORD = 1, SHIFT_WORDS= 2, IND=4};
-	enum TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE};
+	enum FLAGS {DOUBLE_WORD = 1, SHIFT_WORDS= 2};
+	enum TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE, UTC_TYPE, BV_TYPE};
 	typedef QMap<BYTE, std::tuple<BYTE, BYTE, BYTE> > FriendInfo;
 	void addBitsInf(BYTE start_bit, BitsInf bits_inf)
 	{
 		bits_map.insert(start_bit, bits_inf);
 	}
-	QMap<BYTE, BitsInf> getBitsMap()
+	QMap<BYTE, BitsInf> getBitsMap() const
 	{
 		return bits_map;
 	}
@@ -184,15 +185,15 @@ public:
 	{
 		return desc;
 	}
-	int getFlags()
+	int getFlags() const
 	{
 		return flags;
 	}
-void setType(WordInf::TYPES par_type)
+	void setType(WordInf::TYPES par_type)
 	{
 		type = par_type;
 	}
-	WordInf::TYPES getType()
+	WordInf::TYPES getType() const 
 	{
 		return type;
 	}
@@ -231,6 +232,20 @@ public:
 	{
 		return desc;
 	}
+	WordInf::TYPES getWordType(int num) const
+	{
+		if(!words_map.contains(num))
+			return WordInf::WORD_TYPE;
+
+		return words_map.value(num).getType();
+	}
+	int getWordFlags(int num) const
+	{
+		if(!words_map.contains(num))
+			return 0;
+
+		return words_map.value(num).getFlags();
+	}
 	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, ERR_TYPE& err_type, bool only_words = false) const
 	{
 		err_type = SUC;
@@ -260,41 +275,12 @@ public:
 				QString comp_str = "";
 				WordInf word_inf = words_map.value(key);
 
-				if((word_inf.getType() != WordInf::WORD_TYPE) && !only_words)
-				{
-					bool is_f = (word_inf.getType() == WordInf::FLOAT_TYPE);
-					quint64 et_val = is_f ? WordInf::convert_ints<float>(itr.value().toFloat()).b32
-										  : WordInf::convert_ints<double>(itr.value().toDouble()).b64;
-
-					QVariantList real_words;
-					const int word_count = is_f ? 2 : 4;
-					for(int i = 0; i < word_count; ++i)
-						real_words << m_map.value(key + i);
-					
-					quint64 real_val = is_f ? WordInf::convert_ints<float>(real_words).b32
-											: WordInf::convert_ints<double>(real_words).b64;
-					if(et_val != real_val)
-					{
-						
-						err_msg_num = msg_num;
-						ret_str += QString("%1\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)(слова №%7-№%8)")
-									.arg(msg_str)
-									.arg(word_inf.getDesc().isEmpty() ? "" : word_inf.getDesc())
-									.arg(is_f ? double(WordInf::convert_ints<float>(real_words).f)
-											  : WordInf::convert_ints<double>(real_words).f
-										)
-									.arg(real_val, word_count * 2, 16, QChar('0'))
-									.arg(is_f ? itr.value().toFloat() : itr.value().toDouble())					
-									.arg(et_val, word_count * 2, 16, QChar('0'))
-									.arg(key%32+ 1)
-									.arg(key%32+ word_count);
-					}
-				}
-				else
+				
+				if((word_inf.getType() == WordInf::WORD_TYPE) || only_words)
 				{
 					WORD etalon = itr.value().toUInt();
 					int flags = word_inf.getFlags();
-					if((flags & WordInf::DOUBLE_WORD) && (m_map.contains(key+1)) && et_map.contains(key+1))
+					if((flags & WordInf::DOUBLE_WORD) && (m_map.contains(key+1)))
 					{
 						long d_word = (word << 16) | m_map.value(key+1);
 						long prev_et_word = itr.value().toUInt();
@@ -302,7 +288,7 @@ public:
 						if((flags & WordInf::SHIFT_WORDS))
 						{
 							d_word = (m_map.value(key+1) << 16) | word;
-							d_et = (long(et_map.value(key+1).toUInt()) << 16) | etalon;
+							d_et = long(et_map.value(key).toUInt());
 						}
 						comp_str = word_inf.compare<long>(d_word, d_et);
 						if(!comp_str.isEmpty())
@@ -318,6 +304,81 @@ public:
 						{
 							err_msg_num = msg_num;
 							ret_str += QString("%1\n\t\tСлово №%2%3; %4").arg(msg_str).arg(key%32+ 1).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+						}
+					}
+				}
+				else
+				{
+
+					if(word_inf.getType() == WordInf::UTC_TYPE)
+					{
+						if(!m_map.contains(key+1))
+						{
+							QString	comp_str = word_inf.compare<WORD>(word, et_map[key].toUInt());
+							if(!comp_str.isEmpty())
+							{
+								err_msg_num = msg_num;
+								ret_str += QString("%1\n\t\tСлово №%2%3; %4").arg(msg_str).arg(key%32+ 1).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+							}
+						}
+						else
+						{
+							QVariantList real_words;
+							for(int i = 0; i < 2; ++i)
+								real_words << m_map.value(key + i);
+
+							quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);//WordInf::convert_ints<float>(real_words).b32;
+							QString str = Mchi_Descriptor::compareUTC(real_val, itr.value().toString(), "UTC", word_inf.getDesc());
+							if(!str.isEmpty())
+							{
+								err_msg_num = msg_num;
+								ret_str += str;
+							}
+						}
+					}
+					else if((word_inf.getType() == WordInf::FLOAT_TYPE) || (word_inf.getType() == WordInf::DOUBLE_TYPE))
+					{
+						bool is_f = (word_inf.getType() == WordInf::FLOAT_TYPE);
+						quint64 et_val = is_f ? WordInf::convert_ints<float>(itr.value().toFloat()).b32
+							: WordInf::convert_ints<double>(itr.value().toDouble()).b64;
+
+						QVariantList real_words;
+						const int word_count = is_f ? 2 : 4;
+						for(int i = 0; i < word_count; ++i)
+							real_words << m_map.value(key + i);
+
+						quint64 real_val = is_f ? WordInf::convert_ints<float>(real_words).b32
+							: WordInf::convert_ints<double>(real_words).b64;
+						if(et_val != real_val)
+						{
+
+							err_msg_num = msg_num;
+							ret_str += QString("%1\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)(слова №%7-№%8)")
+								.arg(msg_str)
+								.arg(word_inf.getDesc().isEmpty() ? "" : word_inf.getDesc())
+								.arg(is_f ? double(WordInf::convert_ints<float>(real_words).f)
+								: WordInf::convert_ints<double>(real_words).f
+								)
+								.arg(real_val, word_count * 2, 16, QChar('0'))
+								.arg(is_f ? itr.value().toFloat() : itr.value().toDouble())					
+								.arg(et_val, word_count * 2, 16, QChar('0'))
+								.arg(key%32+ 1)
+								.arg(key%32+ word_count);
+						}
+					}
+					else if(word_inf.getType() == WordInf::BV_TYPE)
+					{
+						unsigned short bv = QTime(0,0,0,0).secsTo(QTime::fromString(itr.value().toString(), "hh:mm:ss")) / 4;
+						if(bv != word)
+						{
+							err_msg_num = msg_num;
+							ret_str += QString("%1\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)")
+											.arg(msg_str)
+											.arg(word_inf.getDesc().isEmpty() ? "" : word_inf.getDesc())
+											.arg(word * 4)
+											.arg(QTime(0,0,0,0).addSecs(word * 4).toString("hh:mm:ss"))
+											.arg(itr.value().toString())
+											.arg(bv);
 						}
 					}
 				}
@@ -348,6 +409,10 @@ class CBK_INF_XMLParser
 public:
 	CBK_INF_XMLParser()
 	{
+		mca_data_types.insert("float", WordInf::FLOAT_TYPE);
+		mca_data_types.insert("double", WordInf::DOUBLE_TYPE);
+		mca_data_types.insert("utc", WordInf::UTC_TYPE);
+		mca_data_types.insert("bv", WordInf::BV_TYPE);
 	}
 	MCA_DESC_MAP getFrameDescription(QString mode, QString& err_str)
 	{
@@ -578,12 +643,8 @@ private:
 				WordInf::TYPES type = WordInf::WORD_TYPE;
 				if(xml.attributes().hasAttribute("type"))
 				{
-					QString str_type = xml.attributes().value("type").toString();
-					if(str_type == "float")
-						type = WordInf::FLOAT_TYPE;
-
-					if(str_type == "double")
-						type = WordInf::DOUBLE_TYPE;
+					QString str_type = xml.attributes().value("type").toString().toLower();
+					type = mca_data_types.value(str_type);
 				}
 					
 				QString desc = xml.attributes().value("desc").toString();
@@ -654,7 +715,7 @@ private:
 
 				WORD id = strToId(ind_str, is_idp);
 				id_MArr_map.insert(id, QPair<int, int>(cur_arr_num, msg_num));
-				m_msg_count.insert(cur_arr_num, m_msg_count.value(cur_arr_num, 0) + 1);
+				m_msg_count.insert(cur_arr_num, ((fix_num != -1) ? fix_num : m_msg_count.value(cur_arr_num, 0) + 1));
 				QVector<WordInf> read_words;
 				readWords(m_array, read_words, msg_num);
 
@@ -702,7 +763,7 @@ private:
 	QMap<int, QPair<int, int> > id_MArr_map;
 	QMap<int, int> m_msg_count;
 	WordInf last_word_inf;
+	QMap<QString, WordInf::TYPES> mca_data_types;
 };
-
 
 #endif

@@ -140,7 +140,7 @@ void NewUIController::controlI(const QByteArray& ba)
 		cur_I = f_val;
 		mtx.unlock();
 
-		toJournal(QString("U = %1В, I = %2А, P = %3Вт").arg(cur_U).arg(cur_I).arg(cur_U * cur_I));
+		//toJournal(QString("U = %1В, I = %2А, P = %3Вт").arg(cur_U).arg(cur_I).arg(cur_U * cur_I));
 	}
 }
 

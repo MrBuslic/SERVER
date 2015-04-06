@@ -538,28 +538,6 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 {
 	int res = SUCCESS;
 
-	struct{
-		void operator() (QVariantList& SCHBK, const BYTE& val, const BYTE& val2, FrameSource fs, const int& ind, int& i)
-		{
-			bool res1 = (val != 0x0F) && (val != 0xF0);
-			bool res2 = (val2 != 0x0F) && (val2 != 0xF0);
-
-			if(res1 || res2)
-			{
-				int symbol_num = ind + i - res1;
-				throw std::logic_error(QString("Ошибка символа %1 СЧБК 0x%2")
-					.arg((MKPRM == fs) ? (++i - res1): symbol_num)
-					.arg(res1 ? val : val2, 2, 16, QChar('0')).toStdString().c_str()
-					);
-			}
-
-			unsigned short tmp_val = SCHBK.last().toUInt();
-			tmp_val = (tmp_val << 1) + (val2 == 0xF0);
-			tmp_val = (tmp_val << 1) + (val == 0xF0);
-			SCHBK.last() = tmp_val;
-		}
-	} addValsToSCHBK;
-
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
@@ -589,6 +567,8 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 
 	QByteArray vals;
 	SCHBK.clear();
+	int len = 0;
+	DWORD tmp_schbk = 0;
 	if(cur_mode != "ПИ15")
 	{
 		switch(frame_source)
@@ -611,31 +591,13 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			{
 				MKPRMModuleDevice::vectx3 receive_frames;
 				receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-				vals = receive_frames[N - 1][par_rez[20] - 1];
+				QByteArray tmp_vals = receive_frames[N - 1][par_rez[20] - 1];
+				vals = tmp_vals.mid(par_rez[22] - 1,  par_rez[23]);
 			}
 		}
-		int len = 0;
-
-		for(int i((MKPRM == frame_source) ? par_rez[22] - 1 : 0), 
-			end((MKPRM == frame_source) ? par_rez[22] + par_rez[23] - 1 : vals.count()); 
-			i < end; 
-			++i)
-		{
-			BYTE val = vals[i], val2 = vals[++i];
-
-			if((len == 16) || !len)
-				SCHBK.push_back(0);
-
-			if(!val || !val2)
-				throw std::logic_error(QString("Отсутствие символа %1")
-				.arg(((MKPRM == frame_source) ? ++i : par_rez[22] + i) - bool(val != 0))
-				.toStdString().c_str()
-				);
-
-			addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], i);
-
-			len += 2;
-		}
+		QString tmp_str = "";
+		if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+			throw std::logic_error(tmp_str.toStdString());
 	}
 	else
 	{
@@ -673,104 +635,33 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 				}
 			}
 		}
-
-		//////////////////////////////////////Поиск нуля////////////////////////////////////
-		vals = receive_frames[0];
-		for(auto itr(vals.begin()), end(vals.end()); (itr != end) && !stop_cycles; ++itr)
-		{
-			if(!(*itr))
-			{
-				ind_j = std::distance(vals.begin(), itr);
-				stop_cycles = true;
-			}
-		}
-
-		if(ind_j == -1)
-			throw std::logic_error("Не найдены строки без информации СЧБК.");
-		//////////////////////////////////////////////////////////////////////////
-
-
-		bool from_prev = false;					
-		int len = 0;
 		for(int i = 0; (i < receive- N + 1); ++i)
 		{
-			int l = - 1;
 			vals = receive_frames[i];
-			//////////////////////////////////////Поиск начала СЧБК в кадре///////////////////////////////
-			for(int j = (!i ? ind_j : first_str), end = str_count; (j < end); ++j)
+			QString tmp_str = "";
+			if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+				throw std::logic_error(tmp_str.toStdString());
+
+			if(len == 31)
 			{
-				if(vals[j])
-				{
-					if(len == 32)
-						throw std::logic_error(
-							QString("Неправильная длина СЧБК ожидается 32, получено 33(в начале кадра №%1)")
-													   .arg(i + N).toStdString());
-
-					l = j;
-					break;
-				}
-				else
-				{
-					if(len == 32)
-						len = 0;
-						
-					from_prev = false;
-				}
+				++len;
+				break;
 			}
-			if(l == -1)
-				throw std::logic_error("Не найдено начало СЧБК.");
-			//////////////////////////////////////////////////////////////////////////
-
-			///////////////ЧТЕНИЕ СЧБК в кадре////////////////////////////////////
-			for(int j = l, end = str_count; j < end; ++j)
-			{
-
-				BYTE val = vals[j], val2 = vals[++j];
-
-				if((len == 16) || !len)
-					SCHBK.push_back(0);
-
-				if(len > 32)
-					break;
-
-				if(!val || !val2)
-				{
-					if(len != 32)
-						throw std::logic_error(
-						QString("Неправильная длина СЧБК ожидается 32, получено %1")
-						.arg(len).toStdString()
-						);
-					else
-						len = 0;
-				}
-				else
-				{
-					addValsToSCHBK(SCHBK, val, val2, frame_source, par_rez[22], j);
-
-					len += 2;
-				}
-				//////////////////////////////////////////////////////////////////////////
-			}
-
-			if(len > 32)//если больше 32 
-				throw std::logic_error(
-					QString("Неправильная длина СЧБК ожидается 32, получено %1")
-											   .arg(len).toStdString()
-									  );
-
-			if(len < 32)
-				from_prev = true;
 		}
-		
-		if(len && (len < 32))
-		{
-			SCHBK.removeLast();
-			len -= 16;
-		}
-
-		if(len && (len < 16))
-			SCHBK.removeLast();
+	
 	}
+	
+	SCHBK.push_back(quint16(tmp_schbk >> 16));
+	SCHBK.push_back(quint16(tmp_schbk));
+
+	if(len && (len < 32))
+	{
+		SCHBK.removeLast();
+		len -= 16;
+	}
+
+	if(len && (len < 16))
+		SCHBK.removeLast();
 
 	QString show_str = "СЧБК = 0x";
 	for(int i = 0, n = SCHBK.count(); i < n; ++i)		
@@ -1692,6 +1583,8 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 		throw std::logic_error("Неверно задано количество кадров.");
 
 	STOP_PRIEM_MKPRM_impl();
+	STOP_CHTENIE_FAJLOV_KADRA_impl();
+
 	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
@@ -1718,7 +1611,7 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	int res = SUCCESS;
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	mki_dev->stopMKIreceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1\n")
+	emit infToFile(QString("Остановлен прием кадров%1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -1851,12 +1744,14 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
-	int tmp_res = 0;
-	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);
+	/*int tmp_res = 0;
+	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);*/
 
 	int imit_res = 0;
+	toProtocol("Проверка на включенный имитатор информации...");
 	emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), imit_res);	
 	bool imitator = !imit_res;
+	toProtocol(QString("Имитатор информации %1").arg(imitator ?  "включен!": "выключен!"));
 
 	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
 	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
@@ -1894,6 +1789,8 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 
 
 	STOP_PRIEM_VCH_impl();
+	STOP_CHTENIE_FAJLOV_KADRA_impl();
+
 	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
@@ -1937,32 +1834,49 @@ int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER,
 }
 
 
-int MApplication::CHTENIE_FAJLA_KADRA_impl(QString REZHIM, QString PUT)
+
+int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMIT_PRIEMA)
 {
 	int res = SUCCESS;
-	QFile frame_file(PUT);
-	if(!frame_file.exists())
-		throw std::logic_error("Неверное имя файла");
 
-	if(!frame_file.open(QIODevice::ReadOnly))
-		throw std::logic_error("Невозможно открыть файл");
+	if(!FrameConverter::checkDirPath(PUT))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(PUT).toLocal8Bit());
 
-	if(frame_file.size() > 0xA00000)
-		throw std::logic_error("Размер файла превышает допустимые 10 МБайт");
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	pfi.clearData();
 
-	frame_source = MKPRM;
-	QByteArray ba = frame_file.readAll();
-	frame_file.close();
+	bool set_mode_res = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->setMode(REZHIM)
+												: (*getModuleReference<MKPRMModule>())->set_mode(REZHIM);
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	mkprm_dev->set_mode(REZHIM);
-	QString ret_str = mkprm_dev->receiveFrame(ba);
-	if(!ret_str.isEmpty())
-	{
-		toProtocol(ret_str);
-		return LOGIC_ERROR;
-	}
+	if(!set_mode_res)
+		throw std::logic_error(QString("Ошибка: установки режима").arg(PUT).toLocal8Bit());
+
+	(frame_source == MKI) ? STOP_PRIEM_VCH_impl() : STOP_PRIEM_MKPRM_impl();
+
+	QString ret_str = "";
+	QDir dir(PUT);
+	int sleep_time = 0;
+	rf_th.setPfi(&pfi);
+	rf_th.setMode(REZHIM);
+	rf_th.setDirPath(dir.path());
+	if(!IMIT_PRIEMA)
+		rf_th.setWaitTime(0);
+
+	rf_th.startRead(dir.entryList(QStringList() << QString("*frame*.bin"), 
+		QDir::NoDotAndDotDot | QDir::Files, QDir::Time | QDir::Reversed)
+		);
+
 	return res;
+}
+
+int MApplication::STOP_CHTENIE_FAJLOV_KADRA_impl()
+{
+	rf_th.stopThread();
+	emit infToFile(QString("Остановлен прием кадров %1\n")
+					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
+					);
+	return SUCCESS;
 }
 
 int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, 
@@ -2135,7 +2049,7 @@ int MApplication::STOP_PRIEM_MKPRM_impl()
 {
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	int res = !mkprm_dev->stopReceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров с МКПРМ %1\n")
+	emit infToFile(QString("Остановлен прием кадров%1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -2168,79 +2082,6 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M,
 	return res;
 }
 
-int MApplication::POKAZAT_MASSIV_CBK_impl(QString BV, QVariantList M1)
-{
-	int res = SUCCESS;
-	QString cur_mode = "";
-	int frame_count = 0;
-	QList<int> par_rez;
-	QString ret_str = "";
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		frame_count = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		frame_count = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-
-	}
-	QString vse = "ВСЕ";
-	auto itr = std::find_if(M1.begin(), M1.end(), [vse](const QVariant& val)
-			{return !vse.compare(val.toString(), Qt::CaseInsensitive);}
-	);
-	if(itr != M1.end())
-	{
-		M1.clear();
-		for(int i = ProcessFrameInf::M1; i < ProcessFrameInf::M_FINISH; ++i)
-			M1.push_back(QString("М%1").arg(i+1));
-	}
-	foreach(QVariant val, M1)
-	{
-		int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(val.toString())) - 1;
-
-		ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
-													 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-		int int_bv = decode_bv_to_tick(BV);
-		{
-			toProtocol("Отсутствуют данные для заданного БВ");
-			res = LOGIC_ERROR;
-			break;
-		}
-
-		QMap<WORD, WORD> m_arr_data;
-		pfi.getMArrayForBV(int_bv, m_ind, m_arr_data);
-		if(m_arr_data.isEmpty())
-		{
-			toProtocol(QString("Отсутствуют данные массива №%1 в принятых "
-				"данных для заданного БВ").arg(m_ind + 1));
-			res = LOGIC_ERROR;
-			continue;
-		}
-
-		QString m_arr_desc = pfi.getMArrayDesc(m_ind);
-		ret_str = QString("Массив М%1(%2)").arg(m_ind + 1).arg(m_arr_desc);
-		int i = 0;
-		ret_str += "\n";
-		for(auto itr(m_arr_data.begin()), end(m_arr_data.end()); itr != end; ++itr, ++i)
-		{
-			if(i == 32)
-			{
-				ret_str += "\n";
-				i = 0;
-			}
-			ret_str += QString("0x%1 ").arg(itr.value(), 4, 16, QChar('0'));
-		}
-		toProtocol(ret_str);
-	}
-	return res;
-}
-
 int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 {
 	int res = SUCCESS;
@@ -2248,6 +2089,8 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	auto bv_list = pfi.getBVList();
+	
+	qSort(bv_list.begin(), bv_list.end());
 	std::transform(bv_list.begin(), bv_list.end(), std::back_inserter(ZNACHENIYA), 
 			[](const int& val)
 			{
@@ -2299,11 +2142,11 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 		if(ba.isEmpty())
 			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
 
-		const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		ProcessFrameInf& pfi = (frame_source == MKI) ? 
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-		BKOIInfDescriptor bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+		BKOIInfDescriptor bkoi_desc =  pfi.getBKOIDesc();
 
 		QString bkoi_str;
 		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
@@ -2381,11 +2224,11 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D1, int
 		throw std::logic_error(QString("Ошибка: директория %1 не существует")
 								.arg(IMYA_DIR).toLocal8Bit());
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 
 	QVector<D_val> D_val_vect;
 	for(int i = 0; i < D1.count(); ++i)
@@ -2586,11 +2429,11 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 
 	bool only_extinguish = IMYA_DIR_ZM.trimmed().isEmpty();
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 	bkoi_desc.setMathPrams(POROG_KOEF, MIN_RAZN);
 	
 	if(!FrameConverter::checkDirPath(IMYA_DIR_OM))
@@ -2693,11 +2536,11 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 	bool res = true;
 	q10Files.clear();
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
 	QFile file(fname);
 	QFileInfo fi(file);
 	QLinkedList<VideoCadrInfo*> tmp_vect;
@@ -2803,11 +2646,11 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 
 	//////////////////////////////////////////////////////////////////////////////////////////////
 
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-	BKOIInfDescriptor& bkoi_desc =  const_cast<ProcessFrameInf*>(&pfi)->getBKOIDesc();
+	BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
 	
 	if(!IMYA_KADRA.contains(QRegExp("^\\w\\:.*")))
 		IMYA_KADRA = QCoreApplication::applicationDirPath() + "/" + IMYA_KADRA;

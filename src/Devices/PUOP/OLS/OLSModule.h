@@ -272,6 +272,7 @@ public:
 	void start_frames(int _frame_count);
 	void reset_frames();
 	void stop_frames();
+	void set_frames_count(int _count);
 private:
 	QString frame_type;
 	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);
@@ -303,7 +304,7 @@ private:
 	*	\brief Обертка обработчика 
 	*	\param stat - статус последней операции с драйвером
 	*/
-	void throw_error(int stat);
+	void throw_error(int stat, QString _msg="");
 	friend class OLSModule;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;

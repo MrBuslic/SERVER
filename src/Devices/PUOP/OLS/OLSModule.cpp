@@ -201,11 +201,16 @@ void OLSModuleDevice::format_message(const char* msg, int err_code) const
 		codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 }
 
-void OLSModuleDevice::throw_error(int stat)
+void OLSModuleDevice::throw_error(int stat, QString _msg)
 {
 	//if ( (stat & _VI_ERROR) != 0 )
 	if (stat)
-		format_message("Ошибка ОЛС 0x%X (%s)", stat);
+	{
+		if (_msg == "")
+			format_message("Ошибка ОЛС 0x%X (%s)", stat);
+		else
+			format_message((_msg+" 0x%X (%s)").toLatin1().data(), stat);
+	}
 }
 
 void OLSModuleDevice::wait_ready()
@@ -611,7 +616,7 @@ void OLSModuleDevice::bkoi_init(int rezh)
 
 	ViUInt32 tmp_buf;
 	stat = unols_mModuleType_Q(handler, &tmp_buf);
-	throw_error(stat);
+	throw_error(stat, "Type_Q");
 	if (tmp_buf==0)
 	{
 		stat = unols_mPrgPLD(handler,1);
@@ -619,18 +624,13 @@ void OLSModuleDevice::bkoi_init(int rezh)
 	}
 
 	stat = unols_mSet_modeKF(handler, rezh);
-	throw_error(stat);
+	throw_error(stat, "Set_modeKF");
 
-	ViReal64 U[4];
-	U[0] = 3.3;
-	U[1] = 3.3;
-	U[2] = 3.3;
-	U[3] = 3.3;
-	stat = unols_mConfig_Uout(handler, &U[0]);
-	throw_error(stat);
+	stat = unols_mConfig_Uout(handler, 3.3);
+	throw_error(stat, "Config_Uout");
 
 	stat = unols_mConfig_handlerKF(handler, &myOLSCallback_m, 0xF);
-	throw_error(stat);
+	throw_error(stat, "Config_handler");
 }
 
 void OLSModuleDevice::frame_init()
@@ -963,11 +963,16 @@ void OLSModuleDevice::load_frame(QString _path, bool remastered)
 	}
 }
 
+void OLSModuleDevice::set_frames_count(int _count)
+{
+	int stat = unols_mConfig_modeKF(handler, _count);
+	throw_error(stat);
+}
 void OLSModuleDevice::start_frames(int _frame_count)
 {
-	int stat = unols_mConfig_modeKF(handler, _frame_count);
-	throw_error(stat);
-	stat = unols_mStart(handler, 2);
+	//int stat = unols_mConfig_modeKF(handler, _frame_count);
+	//throw_error(stat);
+	int stat = unols_mStart(handler, 2);
 	throw_error(stat);
 }
 

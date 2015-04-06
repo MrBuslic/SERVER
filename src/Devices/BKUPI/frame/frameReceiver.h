@@ -187,12 +187,20 @@ public:
 
 	bool startListen();
 	void stopListen();
-	void setModeParams(QString mode, QList<int> mode_params)
+	bool setModeParams(QString mode, QList<int> mode_params)
 	{
+		bool res = true;
 		cur_mode = mode;
-		pfi.setModeParams(mode, mode_params);
+		QString err_str = pfi.setModeParams(mode, mode_params);
+		if(!err_str.isEmpty())
+		{
+			emit toProtocol(err_str);
+			res = false;
+		}
 		bytes_in_str = mode_params[1];
 		psp_size = mode_params[26];
+		
+		return res;
 	}
 	ProcessFrameInf& getCBKInfDescriptor()
 	{
@@ -276,7 +284,6 @@ private:
 public slots:
 	void receiveSlot();
 signals:
-	void frameReceived(FrameInf fi, bool sync_frame);
 	void KROReceived(bool res);
 	void toProtocol(QString str);
 	void frameInfToFile(QString str);

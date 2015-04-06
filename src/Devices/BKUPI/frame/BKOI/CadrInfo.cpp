@@ -2388,7 +2388,10 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 									 );
 			if(f_itr != output->array_video.end())
 				frame_stop_byte = std::distance(output->array_video.begin(), f_itr);
-			frame_stop_byte -= output->count_number;//маскируем последнюю строку после получения символа окончания кадра
+
+			if(frame_stop_byte > output->count_number)
+				frame_stop_byte -= output->count_number;//маскируем последнюю строку после получения символа окончания кадра
+
 			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
 
 			output->type = type;

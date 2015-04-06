@@ -92,10 +92,6 @@ class MApplication : public QObject, public QAxBindable
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
-	///Свойство TBV содержит значение бортового времени в формате чч:мм:сс
-	Q_PROPERTY(QString prop_TBV READ get_bv)
-	///Свойство TBV содержит значение бортового времени в формате UTC
-	Q_PROPERTY(QString prop_UTC READ get_utc)
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frames_count)
 
@@ -115,8 +111,6 @@ public:
 	 *	Формат списка: QVariantList<QVariantList<QString(имя модуля),QVariant(QStringList(Список подключенных устройств))>>
 	 */
 	QVariantList QueryTestList();
-	QString get_bv();
-	QString get_utc();
 
 	int get_receive_frames_count();
 	/**
@@ -165,6 +159,7 @@ public:
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 	static int maxFrames();
+	static int decode_bv_to_tick(const QString& bv);
 private:
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
 	/**
@@ -188,9 +183,8 @@ private:
 	//int decode_utc(const QString& utc);
 
 	static const int BV_MAX = 0x7FFF;
-	int get_bv_seconds(const QString& bv);
+	static int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
-	int decode_bv_to_tick(const QString& bv);
 	static QString logFilePath();
 	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
@@ -303,11 +297,11 @@ public slots:
 	int STOP_PRIEM_VCH();
 	int POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE);
 	int VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM);
-	int CHTENIE_FAJLA_KADRA(QString REZHIM, QString PUT);
+	int CHTENIE_FAJLOV_KADRA(QString REZHIM, QString PUT, int IMIT_PRIEMA);
+	int STOP_CHTENIE_FAJLOV_KADRA();
 	int KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
 	int KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
 	int STOP_PRIEM_MKPRM();
-	int POKAZAT_MASSIV_CBK(QString BV, QVariantList M1);
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
 	int TEK_REZHIM_PRIEMA_INF(QString& REZHIM);
 	int KONTROL_SI_BAO(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS);
@@ -326,7 +320,14 @@ public slots:
 	int NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI);
 	int SOBYTIYA_KB_VCH(QString BV, QString VID);
 	int ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON);
+	
+	int CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString SHAGI);
+	int CIKLOGRAMMA_VCH_STOP();
+	int CIKLOGRAMMA_VCH_OPROS();
+	int CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI);
 private:
+	ReadFramesThread rf_th;
+	CtrlVchClass ctrlVCH;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
@@ -338,7 +339,7 @@ public slots:
 							const QString& out_path, QStringList& q10Files);
 	void stopSendFrameInf();
 	void kpiSended();
-	void fullKontrolInf(FrameInf fi, bool sync_frame);
+	void fullKontrolInf(FrameInf* ind, bool sync_frame);
 	///Соединение с монитором
 	bool connect_to_monitor();
 	void infToFile(QString str);
@@ -355,6 +356,7 @@ public slots:
 	}
 	void imitInfUpdate(QVariantList new_inf, int type);
 signals:
+	void toFrameLog(QString str);
 		/**
 	 *	\brief Cигнал, запрашивающий метку времени
 	 */

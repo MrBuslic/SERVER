@@ -484,9 +484,9 @@ int MApplication::REZHIM_PRIEMA_MCA_PUOP(int REZHIM)
 
 	switch (REZHIM)
 	{
-	  case 0: regimi->VTF = 1;  break;
-	  case 1: regimi->PI15 = 1; break;
-	  case 2: regimi->PI8 = 1;  break;
+	  case 0: regimi->PI15 = 1;  break;
+	  case 1: regimi->PI8 = 1; break;
+	  case 2: regimi->VTF = 1;  break;
 	}
 
 	if (shri.NumKR_R)   shri.adr_r = Adr14H737_KR2;
@@ -1073,31 +1073,34 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 //
 void MApplication::PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * w)
 {
-QString txt = "";
-int os;
-//==============
-os = shri.cntr->get_last_swd();
-if (tr)	  txt = QString("МКО2 %1/%2чт%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
-else	  txt = QString("МКО2 %1/%2зп%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
-if (Err<0) 
+	QString txt = "";
+	int os;
+	//==============
+	os = shri.cntr->get_last_swd();
+	if (tr)	  
+		txt = QString("МКО2 %1/%2чт%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
+	else	  
+		txt = QString("МКО2 %1/%2зп%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
+	
+	if (Err<0) 
 	{
-	txt += QString(" ОС%4").arg(os, 4, 16, QLatin1Char('0'));
+		txt += QString(" ОС%4").arg(os, 4, 16, QLatin1Char('0'));
 
-	for (int i = 0; i < count; i++)
+		for (int i = 0; i < count; i++)
 		{
-		txt += QString(" %1").arg(w[i], 4, 16, QLatin1Char('0'));
+			txt += QString(" %1").arg(w[i], 4, 16, QLatin1Char('0'));
 		}
 	}
-else if (!Err)
+	else if (!Err)
 	{
-	txt += QString(" нет ОС%4 - ???").arg(os, 4, 16, QLatin1Char('0'));
+		txt += QString(" нет ОС%4 - ???").arg(os, 4, 16, QLatin1Char('0'));
 	}
-else	
+	else	
 	{
-	txt = QString("ош.сообщения - %1").arg(txt);
+		txt = QString("ош.сообщения - %1").arg(txt);
 	}
 
-toProtocol(txt);
+	toLog(txt);
 }
 //---------------------------------------------------------------------------
 // Установка ожидания ПУПСов

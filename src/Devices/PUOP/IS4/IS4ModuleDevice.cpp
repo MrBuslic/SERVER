@@ -117,6 +117,13 @@ void IS4ModuleDevice::prepare_for_r(int predel, int integr)
 		format_message("модуль ИС4: Ошибка запуска автоподстройки нуля 0x%X (%s)", err);
 	if(!wait_ready(50))
 		throw std::exception("занят после автоподстройки");
+	
+	err = unis4_StartConfig(handler);
+	if(err)
+		format_message("модуль ИС4: Ошибка задания конфигурации 0x%X (%s)", err);
+
+	if(!wait_ready())
+		throw std::exception("занят после конфигурации");
 }
 
 
@@ -141,18 +148,18 @@ void IS4ModuleDevice::prepare_for_u(int predel)
 		format_message("модуль ИС4: Ошибка запуска автоподстройки нуля 0x%X (%s)", err);
 	if(!wait_ready(50))
 		throw std::exception("занят после автоподстройки");
-}
-
-double IS4ModuleDevice::get_value()
-{
-	int err = unis4_StartConfig(handler);
+	
+	err = unis4_StartConfig(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка задания конфигурации 0x%X (%s)", err);
 
 	if(!wait_ready())
 		throw std::exception("занят после конфигурации");
+}
 
-	err = unis4_StartACP(handler);
+double IS4ModuleDevice::get_value()
+{
+	int err = unis4_StartACP(handler);
 	if(err)
 		format_message("модуль ИС4: Ошибка запуска однократного измерения 0x%X (%s)", err);
 

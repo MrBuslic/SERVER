@@ -62,6 +62,9 @@ MApplication::MApplication(QObject *parent)
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
 	signalObj = &SSignalClass::Instance();
+
+	QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor(), SLOT(timeStamp(QString&)));
+
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), \
@@ -71,9 +74,29 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
 			Qt::DirectConnection);
 
+	connect(signalObj, SIGNAL(toFrameLogs(QString)), this, SIGNAL(toFrameLog(QString)), \
+			Qt::DirectConnection);
+
+	connect(&rf_th,  SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
+			Qt::DirectConnection);
+
+	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SIGNAL(toFrameLog(QString)), \
+			Qt::DirectConnection);
+
+	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
+			Qt::DirectConnection);
+
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
 			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
 	
+	
+		QString fname = QString("%1/кадр_инф_%2.txt")
+						.arg(logFilePath())
+						.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
+		frame_log_file.setFileName(fname);
+		if(!frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text))
+			toProtocol(QString("Кадровый сервер. Ошибка открытия файла журнала %1").arg(fname));
+
 	try
 	{
 		SRMinit::Instance();
@@ -82,29 +105,23 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBKUPIModule>();
 
 		MKIModule* mki_module = addModule<MKIModule>(false);
-		const auto& mki_receiver = (**mki_module)->getFrameReceiver();
+		auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
-		connect(&mki_receiver, SIGNAL(frameReceived(FrameInf, bool)), this, 
-								SLOT(fullKontrolInf(FrameInf, bool)));
+		connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
 		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
-		const auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
 
-		connect(&mkprm_receiver, SIGNAL(frameReceived(FrameInf, bool)), this, 
-								SLOT(fullKontrolInf(FrameInf, bool)));
+		connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
 		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 
-		QString fname = QString("%1/кадр_инф_%2.txt")
-						.arg(logFilePath())
-						.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss"));
-		frame_log_file.setFileName(fname);
-		if(!frame_log_file.open(QIODevice::WriteOnly | QIODevice::Text))
-			toProtocol(QString("Кадровый сервер. Ошибка открытия файла журнала %1").arg(fname));
 	}
 	catch (std::exception& err)
 	{
@@ -368,17 +385,6 @@ int MApplication::decode_bv_to_tick(const QString& bv)
 	return timeRes / 4;
 }
 
-
-QString MApplication::get_bv()
-{
-	return QTime().addSecs(latest_bv*4).toString("hh:mm:ss");
-}
-
-QString MApplication::get_utc()
-{
-	return latest_UTC.isValid() ? latest_UTC.toString("yyyy.MM.dd hh:mm:ss") : "неверная метка UTC";
-}
-
 int MApplication::get_receive_frames_count()
 {
 	try
@@ -415,15 +421,24 @@ void MApplication::frameDataForSync(const FrameInf& fi)
 	emit dataFromFrame(res);
 }
 
-void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
+void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
 {
 	if(sync_frame)
-		frameDataForSync(fi);
-	///временно отключил
-	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
-	const ProcessFrameInf& pfi = (frame_source == MKI) ? 
+		frameDataForSync(*fi);
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	//---------------------------------Контроль ВЧ по циклограмме---------------------------------//
+	QList<int> bv_list = fi->getBVList();
+	foreach(int bv, bv_list)
+		ctrlVCH.ctrlData(pfi, bv);
+	//-------------------------------------------------------------------------------------------//
+
+
+	///временно отключил
+	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
 
 	for(auto itr(cbk_data.begin()), end(cbk_data.end()); itr != end; ++itr)
 	{
@@ -561,6 +576,8 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 
 void MApplication::infToFile(QString str)
 {
+	SSignalClass::Instance().toFrameLog(str);
+	str = "\n" + str;
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();
 }

@@ -27,7 +27,8 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
-	pfi.getMArrayForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
+	pfi.getM23ForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
+
 
 	if(!mchi_inf.isEmpty())
 		throw std::logic_error("Отсутствуют данные массива МЧИ для заданного БВ");
@@ -81,11 +82,21 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 				if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
 					++i;
 			}
-			err_str += (mpi.is_int) ? mchi_desc.compareWithLimit<quint64>(val, et_val[1], mpi.err, mpi) : mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
+			if(mpi.data_type == MchiParInf::INT)
+				err_str += mchi_desc.compareWithLimit<quint64>(val, et_val[1], mpi.err, mpi);
+
+			if(mpi.data_type == MchiParInf::DOUBLE)
+				err_str += mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
+
+			if(mpi.data_type == MchiParInf::UTC)
+				err_str += mchi_desc.compareUTC(val, et_val[1].toString(), 
+								QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
 		}
 		else
 		{
-			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) || (mpi.st_word < 0))
+			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) 
+								 || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) 
+								 || (mpi.st_word < 0))
 			{
 				toProtocol(QString("Не правильно заданы номера бит в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name)));
 				res = OTHER_ERROR;
@@ -112,6 +123,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
+	IMYA_MASSIVA.replace("М", "M");//заменяем русскую на англ, если что
 	int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 	
 	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
@@ -139,19 +151,31 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	}
 	
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-
-	int int_bv = decode_bv_to_tick(BV);
+	int int_bv = 0;
+	if((BV.toUpper() == "ТБВ") || (BV.toUpper() == "СЕЙЧАС"))
+		int_bv = int(signalObj->get_Monitor()->TBV()) / 4;
+	else 
+		int_bv = decode_bv_to_tick(BV);
 
 	QList<int> m_num_list = QList<int>() << m_ind;
-	QStringList str_list;
-	QMap<int, QMap<WORD, WORD> > vals;
-	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, str_list))
+	QStringList str_list, bv_list;
+	FrameInf::M_ARR_DATA vals;
+	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
+	
+	if(!vals.count())
+	{
+		TIP_OSHIBKI = MArray::ABSENT_ARRAY;
+		throw std::logic_error(QString("Отсутствуют данные массива №%1 в принятых данных для заданного БВ").arg(m_ind + 1).toStdString());
+	}
+
+	toFrameLog(QString("БВ для запрашиваемого массива %1")
+		.arg(bv_list.first()));
 
 	foreach(const QString& str, str_list)
-		toProtocol(str);
+		toFrameLog(str);
 
-	QMap<WORD, WORD> m_arr_data = vals.value(int_bv);
+	QMap<WORD, WORD> m_arr_data = vals.values().first();
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{
@@ -800,9 +824,9 @@ int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON
 	for(int i = ProcessFrameInf::M1; i < ProcessFrameInf::M_FINISH; ++i)
 		m_num_list.push_back(i);
 	
-	QStringList str_list;
-	QMap<int, QMap<WORD, WORD> > vals;
-	if(!pfi.getFullMArrayBeforeBV(start_bv, end_bv, m_num_list, vals, str_list))
+	QStringList str_list, bv_list;
+	FrameInf::M_ARR_DATA vals;
+	if(!pfi.getFullMArrayBeforeBV(start_bv, end_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
 
@@ -810,4 +834,76 @@ int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON
 		toProtocol(str);
 
 	return res;
+}
+///проконсультироваться
+static QVariantList stepsFromDescr(const QString& src)
+{
+	QVariantList ret;
+	QStringList parts = src.split(",");
+	for (auto it = parts.constBegin(); it != parts.constEnd(); ++it)
+	{
+		QString part = *it;
+		if (part.contains("-"))
+		{
+			QStringList range = part.split("-");
+			if (range.length() != 2)
+				return QVariantList();
+
+			int start = range[0].toInt();
+			int end   = range[1].toInt();
+
+			if ((start == 0) || (end == 0))
+				return QVariantList();
+
+			for (int num = start; num <= end; ++num)
+				ret << num;
+		}
+		else
+		{
+			int num = part.toInt();
+
+			if (num == 0)
+				return QVariantList();
+
+			ret << num;
+		}
+	}
+	return ret;
+}
+
+
+int MApplication::CIKLOGRAMMA_VCH_KONTROL_impl(QString IMYA, QString SHAGI)
+{
+	QVariantList steps = stepsFromDescr(SHAGI);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+	
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ctrlVCH.setMcaDescMap(pfi.getMCADescMap());
+
+	return !ctrlVCH.readData(IMYA, steps);
+}
+
+int MApplication::CIKLOGRAMMA_VCH_STOP_impl()
+{
+	ctrlVCH.stopCheck();
+	
+	return SUCCESS;
+}
+
+int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
+{
+	return !ctrlVCH.isRunning();
+}
+
+int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
+{
+	QVariantList steps = stepsFromDescr(SHAGI);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+	//обернул чтобы количество не было равно NOT_IMPLEMENTED
+	return bool(ctrlVCH.stepsErrorCount(steps));
+	
 }

@@ -123,14 +123,14 @@ void MKPRMModuleDevice::deinit()
 		format_message("Ошибка деинициализации мезонина КПРМ %i (%s)", stat);
 }
 
-void MKPRMModuleDevice::set_mode(QString _mode)
+bool MKPRMModuleDevice::set_mode(QString _mode)
 {
 	if(register_data.contains(_mode))
 		mode = _mode;
     else
         throw MKPRM_Err("Неверный режим", 0);
 
-	mkprm_receiver.setMode(_mode, Get_PAR_REZH());
+	return mkprm_receiver.setMode(_mode, Get_PAR_REZH());
 }
 
 bool MKPRMModule::selfTest(const QString& device)
@@ -646,39 +646,25 @@ void MKPRMReceiver::run()
 			continue;
 		}
 
-		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
-		{
-			QString bkoi_str;
-			if(!pfi.getBKOIDesc().checkTextInf(receive_inf, bkoi_str))
-				inf_str += "\n" + bkoi_str;
-		}
-		
-		FrameInf fi;
-		QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
-		emit frameInfToFile("\n" + inf_str);
-		emit frameInfToFile("\n" + fetch_inf_str);
-
-		////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////
-		SSignalClass::Instance().toProtocol("\n" + inf_str);
-		SSignalClass::Instance().toProtocol("\n" + fetch_inf_str);
-		/////////////////////////////////////////////////////////////////////////////////////
-
 		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
 									? 1 : frame_for_sync_num +1;
 
-		bool need_sync = (frame_for_sync_num != 0) && ((frame_num == frame_for_sync_num) 
-																										|| (frame_num == need_next_frame_num));
+		bool need_sync = (frame_for_sync_num != 0);/* && ((frame_num == frame_for_sync_num) 
+																										|| (frame_num == need_next_frame_num));*/
 		if(need_sync)
 		{
-			emit frameForSyncReceived(fi);
-			if(frame_num == need_next_frame_num)
+			if(frame_num == (frame_for_sync_num + 10))
 				frame_for_sync_num = 0;
 		}
-		emit frameReceived(fi, need_sync);
+		
+		QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf);
+		emit frameInfToFile(fetch_inf_str);
+
 		frame_file.write(receive_inf, receive_inf.count());
 		frame_file.close();
+		emit frameInfToFile(QString("Обработан кадр №%1").arg(frame_num));
 	}
-	SSignalClass::Instance().toProtocol("Прием кадров остановлен.");
+	emit frameInfToFile("Прием кадров остановлен.");
 	mkprm_dev->stop();
 }
 
