@@ -70,6 +70,7 @@ enum ERROR_CODES
 #include "Test_1003.h"
 #include "FRAMEModule.h"
 #include "STUFFModule.h"
+#include "N9010AModule.h"
 
 #include "Settings.h"
 
@@ -462,6 +463,14 @@ public slots:
 	int PODAT_BS_UKP_LKA05(int KOD); 
 	int SNYAT_BS_UKP_LKA05();
 	int IZMERIT_SOPR_UT_KSOI();
+	int N9010A_SBROS_NASTROEK();
+	int N9010A_UST_DIAPAZON_CHASTOT(double NACH_CHASTOTA, QString ED_IZM1, double KONECH_CHASTOTA, QString ED_IZM2);
+	int N9010A_UST_POLOSY_CHASTOT(double ZNACHENIE, QString ED_IZM);
+	int N9010A_UST_REZHIM_NAKOPL_MAKSIMUMA();
+	int N9010A_SNIMOK_EKRANA(QString IMYA_FAJLA);
+	int N9010A_UST_ED_IZMER_VERT_SHKALY(QString ED_IZM);
+	int N9010A_IZMERIT_UROVEN_SIGNALA(double& UR_SIG, QString ED_IZM);
+
 		
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();

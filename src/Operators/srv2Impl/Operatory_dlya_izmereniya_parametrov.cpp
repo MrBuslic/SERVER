@@ -1389,3 +1389,58 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 
 	return SUCCESS;
 }
+
+int MApplication::N9010A_SBROS_NASTROEK_impl()
+{
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	n9010a->mode_preset();
+	return SUCCESS;
+
+}
+
+int MApplication::N9010A_UST_DIAPAZON_CHASTOT_impl(double NACH_CHASTOTA, QString ED_IZM1, double KONECH_CHASTOTA, QString ED_IZM2)
+{
+
+	
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	n9010a->set_freq(0, NACH_CHASTOTA, ED_IZM1);
+	n9010a->set_freq(1, KONECH_CHASTOTA, ED_IZM2);
+	return SUCCESS;
+}
+
+int MApplication::N9010A_UST_POLOSY_CHASTOT_impl(double ZNACHENIE, QString ED_IZM)
+{
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	n9010a->res_bw(ZNACHENIE, ED_IZM);
+	return SUCCESS;
+
+}
+
+int MApplication::N9010A_UST_REZHIM_NAKOPL_MAKSIMUMA_impl()
+{
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	n9010a->set_trace_max(1);
+	return SUCCESS;
+}
+
+int MApplication::N9010A_SNIMOK_EKRANA_impl(QString IMYA_FAJLA)
+{
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	n9010a->copy_save(IMYA_FAJLA);
+	return SUCCESS;
+}
+
+int MApplication::N9010A_UST_ED_IZMER_VERT_SHKALY_impl(QString ED_IZM)
+{
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	n9010a->set_ed_izm(ED_IZM);
+	return SUCCESS;
+}
+
+int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG, QString ED_IZM)
+{
+	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
+	UR_SIG = n9010a->pick_search();
+	toProtocol(QString("результат измерения равен %1").arg(UR_SIG));
+	return SUCCESS;
+}
