@@ -137,7 +137,7 @@ public:
 	QString compareData(const QMap<WORD, WORD>& m_map, const QMap<WORD, WORD>& et_map, int M_num, \
 						MArray::ERR_TYPE& err_type) const;
 	void clearData();
-	QString fetchInf(const QByteArray& receive_inf,	FrameInf& fi, bool imit_inf);
+	QString fetchInf(const QByteArray& receive_inf,	bool need_sync, bool imit_inf);
 	void getReceiveData(QList<FrameInf>& list);
 	void sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameInf::CBK_DATA_M& cbk_data, \
 							int block_count, QString& err_str);
@@ -160,8 +160,12 @@ public:
 	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 	void getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
-								QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list);
+								FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
 	BKOIInfDescriptor& getBKOIDesc();
+	const MCA_DESC_MAP& getMCADescMap() const
+	{
+		return mca_desc_map;
+	}
 private:
 	BKOIInfDescriptor bkoi_desc;
 	quint32 frames_max;
@@ -181,12 +185,14 @@ private:
 	QString cur_mode;
 signals:
 	void toProtocol(QString str);
+	void frameReceived(FrameInf* fi, bool sync_flag);
 };
 
 class VchEventData
 {
 public:
-	VchEventData(FrameInf::M_ARR_DATA& vch_data,  int start_bv = -1, int stop_bv = 0, int ev_num = 0, QString desc = "") 
+	typedef QMap<int, QMap<int, QVariant> > M_CI_ET;
+	VchEventData(const M_CI_ET& vch_data,  int start_bv = -1, int stop_bv = 0, int ev_num = 0, QString desc = "") 
 	{
 		if((stop_bv > 10) && !start_bv)
 			start_bv = stop_bv - 10;
@@ -197,7 +203,7 @@ public:
 		this->desc = desc;
 		this->ev_num = ev_num;
 	}
-	const FrameInf::M_ARR_DATA& getVCHData() const
+	const M_CI_ET& getVCHData() const
 	{
 		return vch_data;
 	}
@@ -222,7 +228,7 @@ private:
 	int start_bv;
 	int stop_bv;
 	int ev_num;
-	FrameInf::M_ARR_DATA vch_data;
+	M_CI_ET vch_data;
 };
 
 
@@ -280,7 +286,6 @@ private:
 signals:
 	void toProtocol(QString str);
 	void infToFile(QString str);
-	void frameReceived(FrameInf, bool);
 };
 
 class CtrlVchClass : public QObject
@@ -300,21 +305,30 @@ public:
 		QMutexLocker lock(&mtx);
 		return !vch_ev_list.isEmpty();
 	}
+	void setMcaDescMap(const MCA_DESC_MAP& desc_map)
+	{
+		this->desc_map = desc_map;
+	}
+	int stepsErrorCount(const QVariantList& steps);
 private:
+	boost::property_tree::wptree pt;
+	QMap<int, int> steps_res;
 	QMutex mtx;
 	QString header_str;
 	QString end_str;
 	QString name;
+	MCA_DESC_MAP desc_map;
 	QList<VchEventData> vch_ev_list;
-	bool res;
-	bool checkFinishList();
 	bool checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str);
+	bool readXML(QString fname);
+	void addEtValsByType(const QString& val, WordInf::TYPES type, 
+						QMap<int, QVariant>& m_arr_data, int arr_ind, int flags);
+	void addEtValsByTypeOnlyWords(const QString& val, WordInf::TYPES type, 
+						QMap<WORD, WORD>& m_arr_data, int arr_ind, int flags);
+										
 public slots:
 	void ctrlData(ProcessFrameInf& pfi, int bv);
-	//Второй вариант реализации, когда список всегда полон и выполняется контроль, если подошло время
-	void ctrlDataCycle(ProcessFrameInf& pfi, int bv);
 signals:
-	void finished();
 	void toProtocol(QString msg);
 };
 

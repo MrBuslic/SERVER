@@ -83,9 +83,6 @@ MApplication::MApplication(QObject *parent)
 	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SIGNAL(toFrameLog(QString)), \
 			Qt::DirectConnection);
 
-	connect(&rf_th,  SIGNAL(frameReceived(FrameInf, bool)), this, 
-					 SLOT(fullKontrolInf(FrameInf, bool)));
-
 	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
 			Qt::DirectConnection);
 
@@ -108,19 +105,19 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBKUPIModule>();
 
 		MKIModule* mki_module = addModule<MKIModule>(false);
-		const auto& mki_receiver = (**mki_module)->getFrameReceiver();
+		auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
-		connect(&mki_receiver, SIGNAL(frameReceived(FrameInf, bool)), this, 
-								SLOT(fullKontrolInf(FrameInf, bool)));
+		connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
 		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
-		const auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
 
-		connect(&mkprm_receiver, SIGNAL(frameReceived(FrameInf, bool)), this, 
-								SLOT(fullKontrolInf(FrameInf, bool)));
+		connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
 		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
@@ -424,17 +421,17 @@ void MApplication::frameDataForSync(const FrameInf& fi)
 	emit dataFromFrame(res);
 }
 
-void MApplication::fullKontrolInf(FrameInf fi, bool sync_frame)
+void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
 {
 	if(sync_frame)
-		frameDataForSync(fi);
+		frameDataForSync(*fi);
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	//---------------------------------Контроль ВЧ по циклограмме---------------------------------//
-	QList<int> bv_list = fi.getBVList();
+	QList<int> bv_list = fi->getBVList();
 	foreach(int bv, bv_list)
 		ctrlVCH.ctrlData(pfi, bv);
 	//-------------------------------------------------------------------------------------------//

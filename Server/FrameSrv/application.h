@@ -159,6 +159,7 @@ public:
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 	static int maxFrames();
+	static int decode_bv_to_tick(const QString& bv);
 private:
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
 	/**
@@ -182,9 +183,8 @@ private:
 	//int decode_utc(const QString& utc);
 
 	static const int BV_MAX = 0x7FFF;
-	int get_bv_seconds(const QString& bv);
+	static int get_bv_seconds(const QString& bv);
 	double get_bv_seconds_double(const QString& bv);
-	int decode_bv_to_tick(const QString& bv);
 	static QString logFilePath();
 	// НЕ операторы!
 	bool KONTROL_MASSIVA(const QVariantList& refValues, const QVariantList& data,
@@ -324,6 +324,7 @@ public slots:
 	int CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString SHAGI);
 	int CIKLOGRAMMA_VCH_STOP();
 	int CIKLOGRAMMA_VCH_OPROS();
+	int CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI);
 private:
 	ReadFramesThread rf_th;
 	CtrlVchClass ctrlVCH;
@@ -338,7 +339,7 @@ public slots:
 							const QString& out_path, QStringList& q10Files);
 	void stopSendFrameInf();
 	void kpiSended();
-	void fullKontrolInf(FrameInf fi, bool sync_frame);
+	void fullKontrolInf(FrameInf* ind, bool sync_frame);
 	///Соединение с монитором
 	bool connect_to_monitor();
 	void infToFile(QString str);
