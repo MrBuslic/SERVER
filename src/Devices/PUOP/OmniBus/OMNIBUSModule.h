@@ -366,7 +366,7 @@ public:
 	void ResetTPOWatch();
 
 public slots:
-	void KSFound(int KS, int chan, QVariantList data);
+	void KSFound(int KS, int chan, QVariantList data, int os);
 
 
 #ifdef TEST_ENV

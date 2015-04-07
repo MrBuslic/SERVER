@@ -57,7 +57,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void TpoDataError(QString msg);
 	void keepClientAlive(int& code);
-	void KSFound(int KS, int chan, QVariantList data);
+	void KSFound(int KS, int chan, QVariantList data, int os);
 	void OnboardTimeTick(int tickId, QDateTime utcStamp);
 	void newPUPS(int pups);
 	void BvStateChanged(int state);

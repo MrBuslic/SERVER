@@ -86,6 +86,7 @@ struct AWAITED_MSG
 	}
 	int flag;
 	int chan;
+	QVariantList os;
 	QVariantList data;
 };
 
@@ -137,9 +138,9 @@ public:
 	static const CHANNELS def_channel = CHANNEL_2;
 	void set_awaited_ks(int KS, int chan = -1);
 	void clear_awaited_ks(int KS);
-	int get_awaited_msg(int KS, QVariantList& _data);
+	int get_awaited_msg(int KS, QVariantList& _data, int& _os);
 public slots:
-	void KSFound(int KS, int chan, QVariantList data);
+	void KSFound(int KS, int chan, QVariantList data, int os);
 public:
 	int getLine(int adr)
 	{

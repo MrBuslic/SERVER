@@ -170,16 +170,22 @@ bool OLSModule::selfTest(const QString& device)
 			(**this)->kprm_init((**this)->freq);
 			break;
 		}
-	case MODES::MPSHR:
+	case MPSHR:
 		{
 			(**this)->mpshr_init();
 			break;
 		}
-	case MODES::GSCH:
+	case GSCH:
 		{
 			(**this)->gsch_init();
 			break;
 		}
+	case BKOI:
+		{
+			(**this)->bkoi_init((**this)->_rezh);
+			break;
+		}
+
 	};
 
 	/*
@@ -625,6 +631,7 @@ void OLSModuleDevice::bkoi_init(int rezh)
 
 	stat = unols_mSet_modeKF(handler, rezh);
 	throw_error(stat, "Set_modeKF");
+	_rezh = rezh;
 
 	stat = unols_mConfig_Uout(handler, 3.3);
 	throw_error(stat, "Config_Uout");

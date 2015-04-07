@@ -41,15 +41,16 @@ void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int recei
 		send_word(IS.at(i), SK_IS);
 }
 
-void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data)
+void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data, int os)
 {
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if ( (itr != awaited_msgs.end()) && (itr->chan == chan) )
 	{
 		itr->flag++;
 		itr->data << QVariant(data);
+		itr->os << os;
 		//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
-		SSignalClass::Instance().toLog(QString("Получена квитанция от СПО-БУ с КС 0x%1 канал %2 обнаружений %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
+		SSignalClass::Instance().toLog(QString("Зафиксировано ожидаемое КС 0x%1 канал %2 обнаружений %3. Размер данных %4, ОС %5").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag).arg(data.count()).arg(os));
 	}
 	/*
 	else
@@ -85,7 +86,7 @@ void OMNIBUSModuleBU::clear_awaited_ks(int KS)
 	}
 }
 
-int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data)
+int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data, int& _os)
 {
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if (itr != awaited_msgs.end())
@@ -93,6 +94,7 @@ int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data)
 		//if (itr->flag != 1)
 		//	return 0;
 		_data = itr->data.last().toList();
+		_os = itr->os.last().toInt();
 		return itr->flag;
 	}
 	return 0;
