@@ -284,7 +284,6 @@ private:
 public slots:
 	void receiveSlot();
 signals:
-	void frameReceived(FrameInf fi, bool sync_frame);
 	void KROReceived(bool res);
 	void toProtocol(QString str);
 	void frameInfToFile(QString str);

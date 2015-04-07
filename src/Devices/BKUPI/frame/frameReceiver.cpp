@@ -503,11 +503,6 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	if(frame_num == 1)
 		toProtocol("Начат прием кадровой информации.");
 
-	FrameInf fi;
-	QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
-	emit frameInfToFile(inf_str);
-	emit frameInfToFile(fetch_inf_str);
-
 	int need_next_frame_num = (need_frame_num +1 > pfi.getMaxFrames()) 
 								? 1 : need_frame_num +1;
 
@@ -517,7 +512,10 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 		if(frame_num == (need_next_frame_num + 10))
 			need_frame_num = 0;
 	}
-	emit frameReceived(fi, need_sync);
+
+	QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf);
+	emit frameInfToFile(inf_str);
+	emit frameInfToFile(fetch_inf_str);
 	
 	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num));
 	QFile frame_file2(f_name);
@@ -667,7 +665,8 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data)
 void FrameTcpReceiver::stopListen()
 {
 	disconnect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()));
-	listenServer->close();
+	if(listenServer.get())
+		listenServer->close();
 	quit();
 }
 

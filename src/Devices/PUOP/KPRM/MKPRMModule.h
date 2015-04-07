@@ -105,8 +105,6 @@ private:
 signals:
 	void finishReceive(int frames_count);
 	void frameInfToFile(QString str);
-	void frameReceived(FrameInf fi, bool sync_frame);
-	void frameForSyncReceived(FrameInf fi);
 };
 
 /**
