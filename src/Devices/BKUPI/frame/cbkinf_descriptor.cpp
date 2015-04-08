@@ -1011,9 +1011,13 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 	vch_ev_list.clear();
 	
 	ResourceLoader res_loader;
+	QString path = fname;
+	if(!fname.contains(QRegExp("^\\w\\:.*")))
+			path = QCoreApplication::applicationDirPath() + "/" + fname;
+
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
-	QFile file(fname);
+	QFile file(path);
 	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
 	{
 		toProtocol(QString("Ошибка открытия файла %1:\n%2").arg(file.fileName()).arg(file.errorString()));
@@ -1045,8 +1049,8 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 			if(!steps.contains(step_num))
 				continue;
 
-			QString start_bv = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.start_bv", L""));
-			QString stop_bv = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.stop_bv", L""));
+			int start_bv = par_inf.second.get<int>(L"<xmlattr>.start_bv", 0);
+			int stop_bv = par_inf.second.get<int>(L"<xmlattr>.stop_bv", 0);
 			QString desc = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.desc", L""));
 
 			VchEventData::M_CI_ET arr_data;
@@ -1084,11 +1088,14 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 				arr_data.insert(m_num, m_arr_data);
 			}
 
-			unsigned short start_bv_word = QTime(0,0,0,0).secsTo(QTime::fromString(start_bv, "hh:mm:ss")) / 4;
-			unsigned short stop_bv_word = QTime(0,0,0,0).secsTo(QTime::fromString(stop_bv, "hh:mm:ss")) / 4;
+			unsigned short start_bv_word = start_bv / 4;
+			unsigned short stop_bv_word = stop_bv/ 4;
 
 			vch_ev_list.push_back(VchEventData(arr_data, start_bv_word, stop_bv_word, step_num,  
-									QString("БВ(%1-%2) %3").arg(start_bv).arg(stop_bv).arg(desc)));
+									QString("БВ(%1-%2) %3")
+									.arg(QTime(0,0,0,0).addSecs(start_bv).toString("hh:mm:ss"))
+									.arg(QTime(0,0,0,0).addSecs(stop_bv).toString("hh:mm:ss"))
+									.arg(desc)));
 		}
 		return true;
 	}
@@ -1143,57 +1150,6 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 	return res;
 }
 
-void CtrlVchClass::addEtValsByTypeOnlyWords(const QString& val, WordInf::TYPES type, 
-						QMap<WORD, WORD>& m_arr_data, int arr_ind, int flags)
-{
-	/*{DOUBLE_WORD = 1, SHIFT_WORDS= 2, IND=4};
-	enum TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE, UTC_TYPE, };)*/
-	QMap<WORD, WORD> ret_vals;
-	switch(type)
-	{
-		case WordInf::FLOAT_TYPE :
-		case WordInf::DOUBLE_TYPE :
-		{
-			bool is_f = (type == WordInf::FLOAT_TYPE);
-			unsigned short* s = &(is_f  ? WordInf::convert_ints<float>(val.toFloat()).s[0]
-										: WordInf::convert_ints<double>(val.toDouble()).s[0]);
-			int len = is_f ? 2 : 4;
-
-			for(int i = 0; i < len; ++i)
-				m_arr_data.insert(arr_ind + i, s[i]);
-		}
-		break;
-		case WordInf::UTC_TYPE :
-		{
-			BU_Data::BUDate tmp(QDateTime::fromString(val, "yyyy.MM.dd hh:mm:ss"));
-			m_arr_data.insert(arr_ind, tmp.word0());
-			m_arr_data.insert(arr_ind + 1, tmp.word1());
-		}
-		break;
-		case WordInf::BV_TYPE :
-		{
-			unsigned short bv = QTime(0,0,0,0).secsTo(QTime::fromString(val, "hh:mm:ss")) / 4;
-			m_arr_data.insert(arr_ind, bv);
-		}
-		break;
-		case WordInf::WORD_TYPE:
-		default :
-		{
-			int base = (QRegExp("^(0x){0,1}[0-9a-fA-F]+$").exactMatch(val)) ? 16 : 10;
-			
-			quint32 u_val = val.toUInt(0, base);
-			if(flags & WordInf::SHIFT_WORDS)
-				u_val = (u_val >> 16) | (u_val << 16);
-
-			if(flags & WordInf::DOUBLE_WORD)
-				m_arr_data.insert(arr_ind++, u_val >> 16);
-
-			m_arr_data.insert(arr_ind, quint16(u_val));
-		}
-	};
-}
-
-
 void CtrlVchClass::addEtValsByType(const QString& val, WordInf::TYPES type, 
 						QMap<int, QVariant>& m_arr_data, int arr_ind, int flags)
 {
@@ -1215,10 +1171,20 @@ void CtrlVchClass::addEtValsByType(const QString& val, WordInf::TYPES type,
 		default :
 		{
 			QString tmp = val.trimmed();
-			int base = (tmp.contains(QRegExp("[(0x)A-F, a-f]"))) ? 16 : 10;		
-			tmp.remove("0x");
-			quint32 u_val = tmp.toUInt(0, base);
-			m_arr_data.insert(arr_ind, u_val);
+			if(QRegExp("(0x){0,1}[0-9a-fA-F]{1,4}[m](0x){0,1}[0-9a-fA-F]{1,4}").exactMatch(tmp))
+			{
+				QStringList tmp_list = val.split("m");
+				quint16 etalon = tmp_list.at(0).toUInt(0, 16);
+				quint16 mask = tmp_list.at(1).toUInt(0, 16);
+				m_arr_data.insert(arr_ind, QVariant(QVariantList() << etalon << mask));
+			}
+			else
+			{
+				int base = (tmp.contains(QRegExp("[(0x)A-F, a-f]"))) ? 16 : 10;		
+				tmp.remove("0x");
+				quint32 u_val = tmp.toUInt(0, base);
+				m_arr_data.insert(arr_ind, u_val);
+			}
 		}
 	};
 }

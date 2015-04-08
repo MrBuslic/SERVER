@@ -30,37 +30,40 @@ bool IBEPClass::connectToIbep()
 		QTime time;
 		ibep_con->start();
 		time.start();
-		while(time.elapsed() < 15000 && !ibep_con->isConnected())
+		while(time.elapsed() < 10000 && !ibep_con->isConnected())
 		{
 			Sleep(50);
 			QCoreApplication::processEvents();
 		}
 
 		ibep_res = ibep_con->isConnected();
-		
-		if(ibep_res)
-		{
-			QString fname = QString("%1/logs/%2_%3.txt")
-				.arg(QCoreApplication::applicationDirPath())
-				.arg("ibep_log")
-				.arg(QDateTime::currentDateTime().toString("hh.mm.ss.dd.MM.yyyy"));
-
-			ibep_con->startLog(fname);
-		}
-
-		if(curCtrlType == NEW)
-			ibep_res &= static_cast<NewIBEPController*>(ibep_con)->passVerify();
-
-		if(ibep_res)//ТМ после пароля
-			ibep_con->startTM();//запуск опроса ТМ
 	}
+	if(ibep_res)
+	{
+		QString fname = QString("%1/logs/%2_%3.txt")
+			.arg(QCoreApplication::applicationDirPath())
+			.arg("ibep_log")
+			.arg(QDateTime::currentDateTime().toString("hh.mm.ss.dd.MM.yyyy"));
+
+		ibep_con->startLog(fname);
+	}
+	if(!ibep_res)
+	{
+		toLog(QString("Соединение c ИБЭП %1").arg(IBEPController::getrStrByRes(ibep_res)));
+		return false;
+	}
+
+	if(curCtrlType == NEW)
+		ibep_res &= static_cast<NewIBEPController*>(ibep_con)->passVerify();
+
+	ibep_con->startTM();//запуск опроса ТМ
 
 	if(!ui_con->isConnected())
 	{
 		QTime time;
 		ui_con->start();
 		time.start();
-		while(time.elapsed() < 15000 && !ui_con->isConnected())
+		while(time.elapsed() < 10000 && !ui_con->isConnected())
 		{
 			Sleep(50);
 			QCoreApplication::processEvents();

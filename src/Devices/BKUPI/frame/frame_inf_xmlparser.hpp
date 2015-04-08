@@ -127,9 +127,12 @@ public:
 		T f;
 	};
 	template <typename T>
-	QString compare(const T& left, const T& right) const
+	QString compare(const T& left, const T& right, WORD mask = 0x0000) const
 	{
-		if((left == right))
+		if((sizeof(T) == sizeof(WORD)) && mask && (left & mask) == (right & mask))
+			return "";
+
+		if(left == right)
 			return "";
 
 		if(bits_map.isEmpty())
@@ -246,6 +249,23 @@ public:
 
 		return words_map.value(num).getFlags();
 	}
+	QString compareWithMask(const WordInf& word_inf, WORD word, QVariant et) const
+	{
+		WORD mask = 0, etalon = et.toUInt();
+		QVariantList tmp_list;
+		if(et.canConvert<QVariantList>())
+		{
+			tmp_list = et.toList();
+			etalon = tmp_list.at(0).toUInt();
+			mask = tmp_list.at(1).toUInt();
+		}
+		QString comp_str = word_inf.compare<WORD>(word, etalon, mask);
+		if(!comp_str.isEmpty())
+			return QString("%1; %2")
+							.arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")")
+							.arg(comp_str);
+		return "";
+	}
 	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, ERR_TYPE& err_type, bool only_words = false) const
 	{
 		err_type = SUC;
@@ -268,20 +288,18 @@ public:
 				continue;
 			}
 
-
 			WORD word = m_map.value(key);
 			if(words_map.contains(key))
 			{		
 				QString comp_str = "";
 				WordInf word_inf = words_map.value(key);
-
-				
+	
 				if((word_inf.getType() == WordInf::WORD_TYPE) || only_words)
 				{
-					WORD etalon = itr.value().toUInt();
 					int flags = word_inf.getFlags();
 					if((flags & WordInf::DOUBLE_WORD) && (m_map.contains(key+1)))
 					{
+						WORD etalon = itr.value().toUInt();
 						long d_word = (word << 16) | m_map.value(key+1);
 						long prev_et_word = itr.value().toUInt();
 						long d_et = (long((++itr).value().toUInt()) << 16) | prev_et_word;
@@ -299,11 +317,11 @@ public:
 					}
 					else
 					{
-						comp_str = word_inf.compare<WORD>(word, etalon);
+						comp_str = compareWithMask(word_inf, word, itr.value());
 						if(!comp_str.isEmpty())
 						{
 							err_msg_num = msg_num;
-							ret_str += QString("%1\n\t\tСлово №%2%3; %4").arg(msg_str).arg(key%32+ 1).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+							ret_str += QString("%1\n\t\tСлово №%2%3").arg(msg_str).arg(key%32+ 1).arg(comp_str);
 						}
 					}
 				}
@@ -314,11 +332,11 @@ public:
 					{
 						if(!m_map.contains(key+1))
 						{
-							QString	comp_str = word_inf.compare<WORD>(word, et_map[key].toUInt());
+							comp_str = compareWithMask(word_inf, word, et_map[key]);
 							if(!comp_str.isEmpty())
 							{
 								err_msg_num = msg_num;
-								ret_str += QString("%1\n\t\tСлово №%2%3; %4").arg(msg_str).arg(key%32+ 1).arg(word_inf.getDesc().isEmpty() ? "" : "(" + word_inf.getDesc()+ ")").arg(comp_str);
+								ret_str += QString("%1\n\t\tСлово №%2%3").arg(msg_str).arg(key%32+ 1).arg(comp_str);
 							}
 						}
 						else
