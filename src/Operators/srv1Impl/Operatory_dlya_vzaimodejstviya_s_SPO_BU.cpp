@@ -536,12 +536,24 @@ int MApplication::CHT_PZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	unsigned int tmp_KS = SK_CHT_PZU + (ADR << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 
-	/////////////////
-		
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< 32; i++)
-		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
+	QVariantList data;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
+	for (int i =0; i < 8; i++)
+	{
+		mon->getMArray_MBK04(data, 3, -1.0);
+		if (!data.isEmpty())
+			break;
+		Sleep(1000);
+	}
+	if (data.isEmpty())
+		LOG_AND_RETURN("Не зафиксирован М3", LOGIC_ERROR)
+	else
+	{
+		QString tmp_str = "Прочитаны данные:";
+		for (int i = 0; i< 30; i++)
+			tmp_str += QString(" 0x%1").arg(data[i].toInt(), 4, 16, QChar('0'));
+		toProtocol(tmp_str);
+	}
 	return res;
 }
 
@@ -551,12 +563,24 @@ int MApplication::CHT_OZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 
-	////////////////
-
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< 32; i++)
-		tmp_str += QString(" 0x%1").arg(IMYA_MASSIVA[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
+	QVariantList data;
+	commonLib::MonAppl* mon = signalObj->get_Monitor();
+	for (int i =0; i < 8; i++)
+	{
+		mon->getMArray_MBK04(data, 3, -1.0);
+		if (!data.isEmpty())
+			break;
+		Sleep(1000);
+	}
+	if (data.isEmpty())
+		LOG_AND_RETURN("Не зафиксирован М3", LOGIC_ERROR)
+	else
+	{
+		QString tmp_str = "Прочитаны данные:";
+		for (int i = 0; i< 30; i++)
+			tmp_str += QString(" 0x%1").arg(data[i].toInt(), 4, 16, QChar('0'));
+		toProtocol(tmp_str);
+	}
 	return res;
 }
 
