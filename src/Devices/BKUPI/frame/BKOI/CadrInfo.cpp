@@ -2432,8 +2432,8 @@ bool KadrStruct::GetAnalysisResult (const QByteArray& ba,								//Имя кад
 	QVector<quint8> stream_without_psp;
 	if(ba.size() < string_length * string_count)
 	{
-		result = QString("Ошибка обработки текстовой информации размер кадра меньше допустимого.\r\n");
-		error_message = QString("Ошибка обработки текстовой информации размер кадра меньше допустимого");
+		result = QString("Ошибка обработки текстовой информации размер кадра(%1 байт) меньше допустимого(%2 байт)").arg(ba.size()).arg(string_length * string_count);
+		error_message = result +".\r\n";
 		return false;
 	}
 	if (GetStreamWithoutPSP(ba, stream_without_psp) == false)
