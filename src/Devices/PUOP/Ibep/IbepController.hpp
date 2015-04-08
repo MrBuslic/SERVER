@@ -40,6 +40,7 @@ public:
 	{
 		working = true;
 		setSocket(new QTcpSocket);
+		disconnectFromDevice();
 		if(!connectToDevice())
 			return;
 

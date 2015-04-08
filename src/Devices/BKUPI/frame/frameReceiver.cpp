@@ -336,14 +336,13 @@ bool FrameTcpSender::waitKRO(bool with_show_err)
 FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	FrameTcpBasic(), working(true),  port(50164), need_receive_frames(false),
 	default_frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
-	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin"), hat_size(64)
+	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin"), hat_size(64), listenServer(0)
 {
 	frames_path = default_frames_path;
 	//checkPath(frames_path);
 	checkPath(frames_path);
 	checkPath(getFramesPathWithPSP());
 	connect(&pfi, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
-	;
 }
 
 
@@ -378,13 +377,16 @@ FrameTcpReceiver::~FrameTcpReceiver()
 
 bool FrameTcpReceiver::startListen()
 {
+	if(!listenServer)
+		return false;
+
 	if(listenServer->isListening())
 		return true;
 
 	pfi.clearData();
 	serv_adr = QHostAddress("192.168.1.101");
 	if(listenServer->listen(/*QHostAddress::Any*/serv_adr, port))
-		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot())/*, Qt::QueuedConnectionction*/);
+		connect(listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot())/*, Qt::QueuedConnectionction*/);
 	else
 	{
 		emit toProtocol(QString("Отладочная информация: ошибка при подключении приема. Ошибка при работе с портом %1 : %2").arg(port).arg(listenServer->errorString()));
@@ -664,9 +666,10 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data)
 
 void FrameTcpReceiver::stopListen()
 {
-	disconnect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()));
-	if(listenServer.get())
+	disconnect(listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot()));
+	if(listenServer)
 		listenServer->close();
+
 	quit();
 }
 
@@ -754,12 +757,13 @@ void FrameTcpReceiver::stopSendFrameInf()
 void FrameTcpReceiver::run()
 {
 	pfi.clearData();
-
-	listenServer = std::shared_ptr<QTcpServer>(new QTcpServer());
+	if(listenServer)
+		delete listenServer;
+	listenServer = new QTcpServer();
 	
 	serv_adr = QHostAddress("192.168.1.13");
 	if(listenServer->listen(/*QHostAddress::Any*/serv_adr, port))
-		connect(listenServer.get(), SIGNAL(newConnection()), this, SLOT(receiveSlot()), Qt::DirectConnection);
+		connect(listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot()), Qt::DirectConnection);
 	else
 	{
 		emit toProtocol(QString("Отладочная информация: ошибка при подключении приема. "\
