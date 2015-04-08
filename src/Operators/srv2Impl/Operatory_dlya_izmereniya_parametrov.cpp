@@ -1446,3 +1446,42 @@ int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG, QString ED_
 	toProtocol(QString("результат измерения равен %1").arg(UR_SIG));
 	return SUCCESS;
 }
+
+int MApplication::VYDAT_KU_S_MCA_SH_impl(int PSHM, int MSHM, QString VYX)
+{
+	auto& stuffMod = getModuleReference<STUFFModule>();
+    stuffMod.switchDevice("МШМ");
+	auto MSHMdev = (*stuffMod)->mfsk();
+    stuffMod.switchDevice("ПШМ");
+	auto PSHMdev = (*stuffMod)->mfsk();
+	  
+	if (PSHM < 12)
+	{
+		int P_Mask = 0;
+		if (VYX.contains("О"))
+		{
+			P_Mask |= 1 << (PSHM+1);
+		}
+		if (VYX.contains("Р"))
+		{
+			P_Mask |= 1 << (PSHM+13);
+		}
+		PSHMdev->PulseChannelsAsync(P_Mask, 240);
+	}
+
+	if (MSHM < 12)
+	{
+		int M_Mask = 0;
+		if (VYX.contains("О"))
+		{
+			M_Mask |= 1 << (MSHM+1);
+		}
+		if (VYX.contains("Р"))
+		{
+			M_Mask |= 1 << (MSHM+13);
+		}
+		MSHMdev->PulseChannelsAsync(M_Mask, 240);
+	}
+	
+	return SUCCESS;
+}

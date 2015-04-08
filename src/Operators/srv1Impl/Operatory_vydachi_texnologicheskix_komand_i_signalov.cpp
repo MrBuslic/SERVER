@@ -299,6 +299,12 @@ int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 
 	return res ? SUCCESS : LOGIC_ERROR;
 }
+
+int MApplication::VYDAT_KU_S_MCA_impl(QString IMYA, QString VYX)
+{
+	return NOT_IMPLEMENTED;
+}
+
 /**
  * \brief Оператор выдачи КУ и МКУ средствами МКПА( сервисные команды)
 

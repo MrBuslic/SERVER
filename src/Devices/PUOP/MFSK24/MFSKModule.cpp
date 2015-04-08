@@ -29,6 +29,9 @@ MFSKModule::MFSKModule()
 	add_dep("АИ,МВКУ,КУ и МКУ");
 	add_dep("ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ");
 	add_dep("Z сигнал");
+	add_dep("РК");
+	add_dep("МШМ");
+	add_dep("ПШМ");
 }
 
 void MFSKModule::RenewDevices()
