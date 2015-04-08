@@ -342,7 +342,7 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		}
 		if (_flag)
 		{
-			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words) << it->swd);
+			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words), it->swd);
 		}
 
 		//T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;

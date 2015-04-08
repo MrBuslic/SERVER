@@ -256,7 +256,7 @@ private:
 	bool imit_inf;
 	int psp_size;
 	int psp_bytes_in_str;
-	std::shared_ptr<QTcpServer> listenServer;
+	QTcpServer* listenServer;
 	bool working;
 	QString cur_mode;//текущий режим
 	int bytes_in_str;
@@ -284,7 +284,6 @@ private:
 public slots:
 	void receiveSlot();
 signals:
-	void frameReceived(FrameInf fi, bool sync_frame);
 	void KROReceived(bool res);
 	void toProtocol(QString str);
 	void frameInfToFile(QString str);

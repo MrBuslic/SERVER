@@ -326,12 +326,11 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(mon,	SIGNAL(TpoDataError (QString)),		this,				SLOT(WaitTPOError(QString)));
 			QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
 				
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &spo_bu,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), &omni,	SLOT(KSFound(int, int, QVariantList)),	Qt::DirectConnection);
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this,	SLOT(TEST(int, int, QVariantList)),		Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), &spo_bu,	SLOT(KSFound(int, int, QVariantList, int)),	Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), &omni,	SLOT(KSFound(int, int, QVariantList, int)),	Qt::DirectConnection);
 			
 			ukp_imitator->setMonitor(mon);
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList)), Qt::DirectConnection);
+			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
 
 			// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
 			//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);

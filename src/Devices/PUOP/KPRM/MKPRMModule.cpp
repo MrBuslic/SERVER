@@ -645,15 +645,6 @@ void MKPRMReceiver::run()
 				);
 			continue;
 		}
-		
-		FrameInf fi;
-		QString fetch_inf_str = pfi.fetchInf(receive_inf, fi, imit_inf);
-		emit frameInfToFile(fetch_inf_str);
-
-		////////////////////////////КАК СДЕЛАЮ ОКНО В КЛИЕНТЕ УБРАТЬ!/////////////////////////
-		//SSignalClass::Instance().toProtocol("\n" + inf_str);
-		//SSignalClass::Instance().toProtocol("\n" + fetch_inf_str);
-		/////////////////////////////////////////////////////////////////////////////////////
 
 		int need_next_frame_num = (frame_for_sync_num + 1 > pfi.getMaxFrames()) 
 									? 1 : frame_for_sync_num +1;
@@ -662,11 +653,13 @@ void MKPRMReceiver::run()
 																										|| (frame_num == need_next_frame_num));*/
 		if(need_sync)
 		{
-			emit frameForSyncReceived(fi);
 			if(frame_num == (frame_for_sync_num + 10))
 				frame_for_sync_num = 0;
 		}
-		emit frameReceived(fi, need_sync);
+		
+		QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf);
+		emit frameInfToFile(fetch_inf_str);
+
 		frame_file.write(receive_inf, receive_inf.count());
 		frame_file.close();
 		emit frameInfToFile(QString("Обработан кадр №%1").arg(frame_num));

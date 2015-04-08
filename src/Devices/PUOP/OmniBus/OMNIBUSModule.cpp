@@ -332,10 +332,10 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 		throw std::exception("Неисправность абонента");
 }
 
-void OMNIBUSModule::KSFound(int KS, int chan, QVariantList data)
+void OMNIBUSModule::KSFound(int KS, int chan, QVariantList data, int os)
 {
 	if ((KS==tmp_cwd)&&(!data.isEmpty()))
-		caught_os = data.last().toInt();
+		caught_os = os;
 }
 
 int OMNIBUSModule::getAwaitedOS()

@@ -874,6 +874,7 @@ public slots:
 	int OTKLYUCHIT_S_CBK(QVariantList VM1);
 	int ZAZHAT_CBK(int MASKA);
 	int ZAZHAT_CBK_VM(QVariantList VM1);
+	int VYDAT_KU_S_MCA(QString IMYA, QString VYX);
 	int VYDAT_KU_S(QString IMYA, QString VYX);
 
 	/////////////////операторы имитации информации/////////////////

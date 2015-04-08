@@ -159,7 +159,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 
 	QList<int> m_num_list = QList<int>() << m_ind;
 	QStringList str_list, bv_list;
-	QMap<int, QMap<WORD, WORD> > vals;
+	FrameInf::M_ARR_DATA vals;
 	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
@@ -825,7 +825,7 @@ int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON
 		m_num_list.push_back(i);
 	
 	QStringList str_list, bv_list;
-	QMap<int, QMap<WORD, WORD> > vals;
+	FrameInf::M_ARR_DATA vals;
 	if(!pfi.getFullMArrayBeforeBV(start_bv, end_bv, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
@@ -874,21 +874,36 @@ static QVariantList stepsFromDescr(const QString& src)
 
 int MApplication::CIKLOGRAMMA_VCH_KONTROL_impl(QString IMYA, QString SHAGI)
 {
-	/*QVariantList steps = stepsFromDescr(SHAGI);
+	QVariantList steps = stepsFromDescr(SHAGI);
 	if (steps.empty())
 		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
-	return !ctrlVCH.readData(IMYA, steps);*/
-	return NOT_IMPLEMENTED;
+	
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ctrlVCH.setMcaDescMap(pfi.getMCADescMap());
+
+	return !ctrlVCH.readData(IMYA, steps);
 }
 
 int MApplication::CIKLOGRAMMA_VCH_STOP_impl()
 {
-	//ctrlVCH.stopCheck();
-	return NOT_IMPLEMENTED;
+	ctrlVCH.stopCheck();
+	
+	return SUCCESS;
 }
 
 int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
 {
-	//return !ctrlVCH.isRunning();
-	return NOT_IMPLEMENTED;
+	return !ctrlVCH.isRunning();
+}
+
+int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
+{
+	QVariantList steps = stepsFromDescr(SHAGI);
+	if (steps.empty())
+		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+	//обернул чтобы количество не было равно NOT_IMPLEMENTED
+	return bool(ctrlVCH.stepsErrorCount(steps));
+	
 }

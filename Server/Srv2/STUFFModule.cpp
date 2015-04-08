@@ -8,6 +8,9 @@ STUFFModule::STUFFModule()
 {
 	AddDevice<STUFFModuleDevice>("КУ и МКУ", "1");
 	AddDevice<STUFFModuleDevice>("АИ", "1");
+	AddDevice<STUFFModuleDevice>("РК", "1");
+	AddDevice<STUFFModuleDevice>("МШМ", "1");
+	AddDevice<STUFFModuleDevice>("ПШМ", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №1", "1");
 	AddDevice<ADSSTUFFModuleDevice>("АДС128 №2", "1");
 	AddDevice<OLSSTUFFModuleDevice>("кадр1", "1");

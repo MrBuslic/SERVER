@@ -554,8 +554,9 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi
 	return ret_str;
 }
 
-QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, bool imit_inf)
+QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync, bool imit_inf)
 {
+	FrameInf fi;
 	QString ret_str = "", err_str = "";
 	ret_str += fetchCBKInf(receive_inf, fi);
 	ret_str += "\n" + fi.fetchAndCheck(	receive_inf, 
@@ -580,6 +581,7 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, FrameInf& fi, b
 
 	QMutexLocker lock(&mutex);
 	frames_inf.push_back(fi);
+	emit frameReceived(&frames_inf[frames_inf.size() - 1], need_sync);
 	return ret_str;
 }
 
@@ -595,7 +597,7 @@ QList<int> ProcessFrameInf::getBVList()
 }
 
 bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
-	QMap<int, QMap<WORD, WORD> >& ret_map, QStringList& tbv, QStringList& ret_str_list)
+	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
 	QMutexLocker lock(&mutex);
 
@@ -817,7 +819,7 @@ void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_m
 		}
 		for(; cbk_itr != end; ++cbk_itr)
 		{
-			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+			FrameInf::M_ARR_DATA& bv_inf = cbk_itr.value();
 
 			if(!bv_inf.contains(m_num))
 				continue;
@@ -886,21 +888,10 @@ void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 	}
 }
 
-CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent), res(0)
+CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent)
 {
 	header_str =	"\n*** ------------- *** КОНТРОЛЬ ЦИКЛОГРАММЫ ВЧ *** ------------- *** ";
 	end_str =		"*** ------------- *** ----------------------- *** ------------- *** ";
-}
-
-bool CtrlVchClass::checkFinishList()
-{
-	if(vch_ev_list.isEmpty())
-	{
-		emit finished();
-		return true;
-	}
-
-	return false;
 }
 
 bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str)
@@ -908,7 +899,7 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	ret_str += header_str;
 
 	bool tmp_res = true;
-	const FrameInf::M_ARR_DATA& etalon = vch_data.getVCHData();
+	const VchEventData::M_CI_ET& etalon = vch_data.getVCHData();
 
 	FrameInf::M_ARR_DATA values;
 	QStringList tbv;
@@ -917,7 +908,7 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), etalon.keys(), values, tbv, res_list))
 	{
 		ret_str += "\nОшибка при сборе исходных данных.";
-		res = false;
+		tmp_res = false;
 	}
 	else
 	{
@@ -981,6 +972,9 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 							.arg(QTime(0,0,0,0).addSecs(first_bv * 4).toString("hh:mm:ss"))
 							.arg(first_bv)
 							.arg(end_str);
+		
+		steps_res.insert(itr.getEvNum(), 1);
+
 		toProtocol(ret_str);
 		if(!vch_ev_list.isEmpty())
 		{
@@ -992,112 +986,209 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 			last_skip = true;
 			break;
 		}
-		res = false;
 	}
 
 	QString ret_str = "";
 	if(!last_skip)
-		res &= checkData(itr, pfi, ret_str);
+		steps_res.insert(itr.getEvNum(), !checkData(itr, pfi, ret_str));
+	
+	QList<int> vals = steps_res.values();
+	int count_err = std::accumulate(vals.begin(), vals.end(),  0);
 
-	if(checkFinishList())
-		ret_str += QString("\n\nКонтроль циклограммы %1 - завершен. %2НОРМА").arg(name).arg(res ? "" : "НЕ ");
-
-	toProtocol(ret_str);
-}
-
-void CtrlVchClass::ctrlDataCycle(ProcessFrameInf& pfi, int bv)
-{
-	QMutexLocker lock(&mtx);
 	if(vch_ev_list.isEmpty())
-		return;
-
-	auto itr = std::find_if(vch_ev_list.begin(), vch_ev_list.end(), 
-							[bv](const VchEventData& vch){return (vch.getStopBV() == bv);}
-							);
-		
-	if(itr == vch_ev_list.end())
-		return;
-
-
-	QString ret_str = "";
-	res &= checkData(*itr, pfi, ret_str);
-	vch_ev_list.removeAt(std::distance(vch_ev_list.begin(), itr));
-
-	if(checkFinishList())
-	{
-		ret_str += QString("Контроль циклограммы %1 - завершен. %2НОРМА").arg(name).arg(res ? "" : "НЕ ");
-		res = true;
-	}
+		ret_str += QString("\n\nКонтроль циклограммы %1 - завершен. %2НОРМА")
+						.arg(name).arg(count_err ? "НЕ " : "");
 
 	toProtocol(ret_str);
 }
+
 
 bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 {
-	//для новой циклограммы выставляется снова флаг общего результата и сбрасывается счетчик пунктов
-	res = true;
-	//А парсера то пока нету :(
-	QFile file(fname);
-	file.open(QIODevice::ReadOnly | QIODevice::Text);
-	QTextStream in(&file);
-	int ev_num=0;
-	int start_bv = 0;
-	int stop_bv = 0;
-	FrameInf::M_ARR_DATA arr_data;
-	while(!in.atEnd())
-	{
-		QString str = in.readLine();
-		if(str.contains("TBV"))
-		{	
-			str.remove("TBV");
-			
-			if(!arr_data.isEmpty())
-			{
-				++ev_num;
-				if(steps.contains(ev_num))
-				{
-					vch_ev_list.push_back(VchEventData(arr_data, start_bv, stop_bv, ev_num, QString("ТЕСТ! для БВ %1 %2")
-											.arg(QTime(0,0,0,0).addSecs(start_bv * 4).toString("hh:mm:ss"))
-											.arg(QTime(0,0,0,0).addSecs(stop_bv * 4).toString("hh:mm:ss"))));
-				}	
-				arr_data.clear();
-			}
-			QStringList BV_list = str.split("|");
-			start_bv = BV_list.at(0).toInt();
-			stop_bv = BV_list.at(1).toInt();
-		}	
-		else
-		{
-			QStringList data_list = str.split("|");
-			int arr_ind = data_list.at(0).toInt();
-			QMap<WORD, WORD> map;
-			QStringList tmp_list = data_list.at(1).split(",");
-			for(int j = 0; j < tmp_list.count(); j+=2)
-				map.insert(tmp_list[j].toUInt(), tmp_list[j + 1].toUInt(0, 16));
+	QMutexLocker lock(&mtx);
+	//для новой циклограммы очищаем список результатов и сбрасывается счетчик пунктов
+	steps_res.clear();
+	vch_ev_list.clear();
+	
+	ResourceLoader res_loader;
+	QString path = fname;
+	if(!fname.contains(QRegExp("^\\w\\:.*")))
+			path = QCoreApplication::applicationDirPath() + "/" + fname;
 
-			arr_data.insert(arr_ind , map);
-		}
-	}
-	if(!arr_data.isEmpty())
+	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+	QFile file(path);
+	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
 	{
-		vch_ev_list.push_back(VchEventData(arr_data, start_bv, stop_bv, ++ev_num, QString("ТЕСТ! для БВ %1 %2")
-								.arg(QTime(0,0,0,0).addSecs(start_bv * 4).toString("hh:mm:ss"))
-								.arg(QTime(0,0,0,0).addSecs(stop_bv * 4).toString("hh:mm:ss"))));
-		arr_data.clear();
+		toProtocol(QString("Ошибка открытия файла %1:\n%2").arg(file.fileName()).arg(file.errorString()));
+		return false;
 	}
+	QString res_data_str = file.readAll();
 	file.close();
+			
+	if (res_data_str.isEmpty())
+		return false;
+
+	int size = res_data_str.size();
+	std::wstringstream dataStream;
+	dataStream.write(res_data_str.toStdWString().c_str(), size);
+
+	using namespace boost::property_tree;
+	try
+	{
+		read_xml(dataStream, pt);
+		auto doc = pt.get_child(L"document");
+
+		BOOST_FOREACH(const wptree::value_type& par_inf, doc)
+		{
+			if(par_inf.first.compare(L"step"))
+				continue;
+			
+			int step_num = par_inf.second.get<int>(L"<xmlattr>.num", -1);
+
+			if(!steps.contains(step_num))
+				continue;
+
+			int start_bv = par_inf.second.get<int>(L"<xmlattr>.start_bv", 0);
+			int stop_bv = par_inf.second.get<int>(L"<xmlattr>.stop_bv", 0);
+			QString desc = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.desc", L""));
+
+			VchEventData::M_CI_ET arr_data;
+
+			BOOST_FOREACH(const wptree::value_type& mNode, par_inf.second)
+			{
+				if(mNode.first.compare(L"m"))
+					continue;
+
+				int m_num = mNode.second.get<int>(L"<xmlattr>.num", 0) - 1;
+				QMap<int, QVariant> m_arr_data;
+
+				BOOST_FOREACH(const wptree::value_type& valNode, mNode.second)
+				{
+					if(valNode.first.compare(L"etalon"))
+						continue;
+
+					int word_num = valNode.second.get<int>(L"<xmlattr>.word", 0) - 1;
+					QString value = QString().fromStdWString(valNode.second.get<std::wstring>(L"<xmlattr>.value", L""));
+
+					WordInf::TYPES et_type = WordInf::WORD_TYPE;
+					int et_flags = 0;
+					
+					if(desc_map.contains(m_num))
+					{
+						et_type = desc_map.value(m_num).getWordType(word_num);
+
+						if(et_type == WordInf::WORD_TYPE)
+							et_flags =  desc_map.value(m_num).getWordFlags(word_num);
+					}
+
+					addEtValsByType(value, et_type, m_arr_data, word_num, et_flags);
+				}
+
+				arr_data.insert(m_num, m_arr_data);
+			}
+
+			unsigned short start_bv_word = start_bv / 4;
+			unsigned short stop_bv_word = stop_bv/ 4;
+
+			vch_ev_list.push_back(VchEventData(arr_data, start_bv_word, stop_bv_word, step_num,  
+									QString("БВ(%1-%2) %3")
+									.arg(QTime(0,0,0,0).addSecs(start_bv).toString("hh:mm:ss"))
+									.arg(QTime(0,0,0,0).addSecs(stop_bv).toString("hh:mm:ss"))
+									.arg(desc)));
+		}
+		return true;
+	}
+	catch(const std::exception& ex)
+	{
+		toProtocol(ex.what());
+		return false;
+	}
 	return true;
 }
 
 void CtrlVchClass::stopCheck()
 {	
 	QMutexLocker lock(&mtx);
-	if(!checkFinishList())
+
+	if(vch_ev_list.isEmpty())
+		toProtocol(QString("Контроль циклограммы %1 - УЖЕ завершен.").arg(name));
+	else
 	{
 		vch_ev_list.clear();
-		toProtocol(QString("Контроль циклограммы %1 - завершен. %2НОРМА").arg(name).arg(res ? "" : "НЕ "));
-	}
+		QList<int> vals = steps_res.values();
+		int count_err = std::accumulate(vals.begin(), vals.end(),  0);
+		toProtocol(QString("Контроль циклограммы %1 - прерван. \nТекущий результат проверки %2НОРМА")
+						.arg(name).arg(count_err ? "НЕ " : ""));
+	}		
 }
+
+int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
+{
+	QMutexLocker lock(&mtx);
+
+	if(steps_res.isEmpty())
+	{
+		toProtocol("Результаты проверки циклограммы отсутствуют. Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался");
+		return false;
+	}
+
+	int res = 0;
+
+	foreach(const QVariant& step, steps)
+	{
+		int ind = step.toInt();
+		if(!steps_res.contains(ind))
+		{
+			toProtocol(QString("Результат проверки пункта %1 отсутствует.").arg(ind));
+			++res;
+		}
+		else
+			res += steps_res.value(ind);
+	}
+
+	return res;
+}
+
+void CtrlVchClass::addEtValsByType(const QString& val, WordInf::TYPES type, 
+						QMap<int, QVariant>& m_arr_data, int arr_ind, int flags)
+{
+	QMap<WORD, WORD> ret_vals;
+	switch(type)
+	{
+		case WordInf::FLOAT_TYPE :
+		case WordInf::DOUBLE_TYPE :
+		{
+			bool is_f = (type == WordInf::FLOAT_TYPE);
+			m_arr_data.insert(arr_ind, is_f ? val.toFloat() : val.toDouble());
+		}
+		break;
+		case WordInf::UTC_TYPE :
+		case WordInf::BV_TYPE : 
+			m_arr_data.insert(arr_ind, val);	
+		break;
+		case WordInf::WORD_TYPE:
+		default :
+		{
+			QString tmp = val.trimmed();
+			if(QRegExp("(0x){0,1}[0-9a-fA-F]{1,4}[m](0x){0,1}[0-9a-fA-F]{1,4}").exactMatch(tmp))
+			{
+				QStringList tmp_list = val.split("m");
+				quint16 etalon = tmp_list.at(0).toUInt(0, 16);
+				quint16 mask = tmp_list.at(1).toUInt(0, 16);
+				m_arr_data.insert(arr_ind, QVariant(QVariantList() << etalon << mask));
+			}
+			else
+			{
+				int base = (tmp.contains(QRegExp("[(0x)A-F, a-f]"))) ? 16 : 10;		
+				tmp.remove("0x");
+				quint32 u_val = tmp.toUInt(0, base);
+				m_arr_data.insert(arr_ind, u_val);
+			}
+		}
+	};
+}
+
 
 void ReadFramesThread::run()
 {
@@ -1128,12 +1219,10 @@ void ReadFramesThread::run()
 		if(ba.isEmpty())
 			emit toProtocol(QString("Ошибка: открытия файла %1").arg(file.fileName()));
 
-		FrameInf fi;
 		if(pfi)
 		{
-			emit infToFile(pfi->fetchInf(ba, fi, false));
+			emit infToFile(pfi->fetchInf(ba, false, false));
 			emit infToFile(QString("Прочитан файл %1").arg(file.fileName()));
-			emit frameReceived(fi, false);
 		}
 		else
 			toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
