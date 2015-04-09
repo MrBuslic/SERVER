@@ -302,7 +302,65 @@ int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 
 int MApplication::VYDAT_KU_S_MCA_impl(QString IMYA, QString VYX)
 {
-	return NOT_IMPLEMENTED;
+	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
+	if (itr == kiak_commands.end())
+	{
+		LOG_AND_RETURN("Отсутствие команды в таблице", LOGIC_ERROR);
+	}
+	INT_VECT chans = itr->second.get<4>();
+	bool matrix_command = false;
+	if (chans.size()==2)
+		matrix_command = true;
+	if (matrix_command)
+	{
+		int flag;
+		emit emitRemoteCall("ВЫДАТЬ_КУ_С_МЦА_Ш", QVariantList() << (chans[1]-1) << (chans[0]-33) << VYX, flag);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка выдачи команды.", LOGIC_ERROR);
+		flag = ZAPIS_AB_NEP(4, 17, QVariantList() << 0x3001 << 0x3101 << 0x3201);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка выдачи команды опроса состояний МВКУ/МВМК 1.", LOGIC_ERROR);
+
+		Sleep(10);
+		flag = ZAPIS_AB_NEP(4, 17, QVariantList() << 0x3002 << 0x3102 << 0x3202);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка выдачи команды опроса состояний МВКУ/МВМК 2.", LOGIC_ERROR);
+
+		Sleep(150);
+		flag = CHTENIE_AB_NEP(4, 28, 6);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка чтения контрольных слов состояний МВКУ/МВМК.", LOGIC_ERROR);
+
+		QVariantList reply = QueryMKOBuf();
+
+		INT_VECT check_words = itr->second.get<3>();
+		INT_VECT empty_words = boost::assign::list_of(0x0000)(0x0100)(0x0200);
+		for (int i = 0; i< 3; i++)
+		{
+			int check_word;
+			if (VYX.contains("О") && (check_words[i] != empty_words[i]))
+				check_word = check_words[i];
+			else
+				check_word = empty_words[i];
+			if (reply.at(2*i).toInt() != check_word)
+			{
+				flag = LOGIC_ERROR;
+				toProtocol(QString("Несоответствие выходов МВКУ/МВМК выдаваемой команде. Слово %1: ожидалось 0x%2, считано 0x%3").arg(2*i).arg(check_word).arg(reply.at(2*i).toInt()));
+			}
+			if (VYX.contains("Р") && (check_words[i] != empty_words[i]))
+				check_word = check_words[i];
+			else
+				check_word = empty_words[i];
+			if (reply.at(2*i+1).toInt() != check_word)
+			{
+				flag = LOGIC_ERROR;
+				toProtocol(QString("Несоответствие выходов МВКУ/МВМК выдаваемой команде. Слово %1: ожидалось 0x%2, считано 0x%3").arg(2*i+1).arg(check_word).arg(reply.at(2*i+1).toInt()));
+			}
+		}
+
+	}
+
+	return SUCCESS;
 }
 
 /**
