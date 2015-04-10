@@ -1,8 +1,12 @@
 #ifndef SYNCFRAMES_H
 #define SYNCFRAMES_H
-
-#include "cbkinf_descriptor.h"
+#include <Windows.h>
+#pragma warning (push, 0)
 #include <QObject>
+#include <qmutex.h>
+#include <qvariant.h>
+#pragma warning (pop)
+
 class SyncFramesClass : public QObject
 {
 	Q_OBJECT

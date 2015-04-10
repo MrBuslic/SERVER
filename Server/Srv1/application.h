@@ -78,7 +78,6 @@ enum ERROR_CODES
 #include "MBKUPIModule.h"
 #include "MBKOIModule.h"
 #include "GSCHModule.h"
-#include "FRAMEModule.h"
 #include "SCHWARZModule.h"
 
 #include "tpo_imit.h"
