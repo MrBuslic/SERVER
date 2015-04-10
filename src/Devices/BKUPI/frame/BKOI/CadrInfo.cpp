@@ -2351,10 +2351,11 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		}
 
 			QString type = "";
-			if(val_spk_mode == 3)
-				type = QString("fkpch%1").arg((tepm_video_params_array[i].picture_type == PictureType::SPK) ? "spk" : "upk");
-			else
-				type = QString("%1").arg(val_spk_mode ? "upk" : "spk");
+			if(val_upk_fkpch)
+				type = PICT_TYPE_FKPCH;
+			else 
+				if(tepm_video_params_array[i].picture_type == PictureType::SPK)
+					type = PICT_TYPE_SPK;
 
 			//Create mask
 			output->mask.resize(output->array_video.size());
@@ -2380,20 +2381,29 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
 				}
 			}
-
 			//Окончание кадра соотвествует 0xFF 0xFF
+			/*for(int i = 0; i < output->array_video.size(); ++i)
+			{
+				if(output->array_video[i] != 0xffff)
+					output->mask[i] = 1;
+			}*/
 			quint32 frame_stop_byte = output->array_video.size();
-			auto f_itr = std::find_if(output->array_video.begin(), output->array_video.end(), 
-										[](const unsigned short& val){ return (val == 0xffff);}
-									 );
-			if(f_itr != output->array_video.end())
-				frame_stop_byte = std::distance(output->array_video.begin(), f_itr);
+			frame_stop_byte = output->array_video.count() - 1;
+			for(; frame_stop_byte > 0; --frame_stop_byte)
+			{
+				if(output->array_video[frame_stop_byte] != 0xffff)
+				{
+					WORD tmp = output->array_video[i];
+					break;
+				}
+			}
 
 			if(frame_stop_byte > output->count_number)
-				frame_stop_byte -= output->count_number;//маскируем последнюю строку после получения символа окончания кадра
-
+			{
+				int need_words_close = frame_stop_byte % output->count_number;//маскируем последнюю строку после получения символа окончания кадра
+				frame_stop_byte -= need_words_close;
+			}
 			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
-
 			output->type = type;
 			vci_vect.push_back(output);
 

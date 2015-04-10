@@ -22,7 +22,7 @@ SET(SOURCES common.cpp )
 SET(HEADERS common.h)
 
 ADD_KPA_COMPONENTS(PUOP Operators Interfaces frameSrvImpl KPRM Generated_tables CRC BKOI 
-MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
+cyclogram_vch MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)

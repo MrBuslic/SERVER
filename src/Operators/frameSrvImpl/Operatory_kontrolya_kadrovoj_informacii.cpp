@@ -1864,7 +1864,7 @@ int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMI
 		rf_th.setWaitTime(0);
 
 	rf_th.startRead(dir.entryList(QStringList() << QString("*frame*.bin"), 
-		QDir::NoDotAndDotDot | QDir::Files, QDir::Time | QDir::Reversed)
+		QDir::NoDotAndDotDot | QDir::Files)
 		);
 
 	return res;
@@ -2553,6 +2553,7 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 	foreach(VideoCadrInfo* vci, tmp_vect)
 	{
 		QString tmp_name = QString("%1/%2_%3.q10").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
+		
 		q10Files.push_back(tmp_name);
 		QFile file(tmp_name);
 		file.open(QIODevice::WriteOnly);
@@ -2568,6 +2569,12 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 		}
 		file.write(ret_ba);
 		file.close();
+
+		/*QString mask_name = QString("%1/%2_%3_mask.bin").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
+		QFile M_file(mask_name);
+		M_file.open(QIODevice::WriteOnly);
+		M_file.write(vci->mask);
+		M_file.close();*/
 	}
 	bkoi_desc.clearVideoInf();
 	
@@ -2675,7 +2682,7 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 	const int q10_head = bkoi_desc.getQ10HeaderSize();
 	foreach(const VideoCadrInfo* vci, tmp_vect)
 	{
-		bool is_shpk = vci->type.contains("spk");
+		bool is_shpk = vci->type.contains("SPK");
 
 		QVector<quint16> et_vect;
 		if(!checkAndCreateEtalonVect(is_shpk ? ETALON_SHPK : ETALON_UPK, q10_head, et_vect))

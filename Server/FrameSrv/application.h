@@ -57,7 +57,7 @@ enum ERROR_CODES
 #include "MKIModule.h"
 
 #include "BU_ArrayIDs.h"
-
+#include <cyclogram_vch.h>
 #include "Settings.h"
 
 //#include <windows.h>
