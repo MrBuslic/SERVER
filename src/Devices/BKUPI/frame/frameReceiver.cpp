@@ -519,7 +519,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	emit frameInfToFile(inf_str);
 	emit frameInfToFile(fetch_inf_str);
 	
-	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num));
+	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
 	QFile frame_file2(f_name);
 	if(!frame_file2.open(QIODevice::WriteOnly))
 	{

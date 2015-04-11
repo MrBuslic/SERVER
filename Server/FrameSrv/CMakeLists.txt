@@ -22,7 +22,7 @@ SET(SOURCES common.cpp )
 SET(HEADERS common.h)
 
 ADD_KPA_COMPONENTS(PUOP Operators Interfaces frameSrvImpl KPRM Generated_tables CRC BKOI 
-MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
+cyclogram_vch MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
@@ -63,6 +63,7 @@ fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
 fullyremove_impl(Interfaces Operatory_imitacii_informacii_impl.cpp)
 fullyremove_impl(KPRM KPRMModule.cpp)
 fullyremove_impl(frame FRAMEModule.cpp)
+fullyremove_impl(frame syncframes.cpp)
 fullyremove_impl(Generated_tables kiak_table.cpp)
 
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.hpp)
@@ -100,7 +101,7 @@ fullyremove_impl(Interfaces Operatory_imitacii_informacii_impl.hpp)
 fullyremove_impl(KPRM KPRMModule.h)
 fullyremove_impl(frame FRAMEModule.h)
 fullyremove_impl(Generated_tables kiak_table.h)
-
+fullyremove_impl(frame syncframes.h)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})

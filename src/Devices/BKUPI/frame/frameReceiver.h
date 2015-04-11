@@ -56,7 +56,39 @@ private:
 	__int64 Freq_In_mSec;
 };
 
-class FrameTcpBasic
+class BA_Inserter
+{
+public:
+	template <typename T>
+	static void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
+	{
+		int count = sizeof(T);
+
+		if(start_ind + count > ba.size())
+			ba.resize(start_ind + count);
+
+		for(int i = 0; i < count; ++i)
+		{
+			ba[start_ind + i] = unsigned char(data);
+			data = data >> 8;
+	}	
+	}
+	template <typename T>
+	static T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
+	{
+		int count = bytes_count ? bytes_count : sizeof(T);
+		if(start_ind + count > ba.size())
+			return -1;
+
+		T data = 0;
+		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
+			data = (data << 8) | unsigned char(ba.at(i));
+
+		return data;
+	}
+};
+
+class FrameTcpBasic : public BA_Inserter
 {
 public:
 	FrameTcpBasic();
@@ -81,33 +113,7 @@ public:
 		ERR_TIME_SEND_MSG,  ERR_TIME_WORK_MSG,  ERR_CONNECT_CODE, ERR_SEN_DATA_SIZE
 	};
 	QByteArray createCommandHeader(const int& command, const int& dataSize, int id = 0);
-	template <typename T>
-	void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
-	{
-		int count = sizeof(T);
-
-		if(start_ind + count > ba.size())
-			ba.resize(start_ind + count);
-
-		for(int i = 0; i < count; ++i)
-		{
-			ba[start_ind + i] = unsigned char(data);
-			data = data >> 8;
-		}
-	}
-	template <typename T>
-	T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
-	{
-		int count = bytes_count ? bytes_count : sizeof(T);
-		if(start_ind + count > ba.size())
-			return -1;
-
-		T data = 0;
-		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
-			data = (data << 8) | unsigned char(ba.at(i));
-
-		return data;
-	}
+	
 	unsigned long sp_getCRC32(unsigned char *buf,unsigned long len);
 	QString getErrDesc(int err)
 	{

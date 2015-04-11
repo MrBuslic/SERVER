@@ -57,7 +57,7 @@ enum ERROR_CODES
 #include "MKIModule.h"
 
 #include "BU_ArrayIDs.h"
-
+#include <cyclogram_vch.h>
 #include "Settings.h"
 
 //#include <windows.h>
@@ -335,8 +335,6 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
-	bool convertFrameToQ10(	const QByteArray& ba, const QString& fname, 
-							const QString& out_path, QStringList& q10Files);
 	void stopSendFrameInf();
 	void kpiSended();
 	void fullKontrolInf(FrameInf* ind, bool sync_frame);
@@ -396,6 +394,8 @@ signals:
 
 	void keepAlive();
 private:
+	bool convertFrameToQ10(	const QByteArray& ba, const QString& fname, 
+							const QString& out_path);
 	void frameDataForSync(const FrameInf& fi);
 	bool compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData);
 	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \

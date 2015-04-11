@@ -621,7 +621,7 @@ void MKPRMReceiver::run()
 			arg(frame_num));
 		
 		QFile frame_file(QString("%1/%2").arg(frames_path).\
-			arg(frame_name_templ.arg(frame_num)));
+			arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0'))));
 		if(!frame_file.open(QIODevice::WriteOnly))
 			return;
 

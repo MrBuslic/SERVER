@@ -21,8 +21,8 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 SET(SOURCES common.cpp)
 SET(HEADERS common.h)
 
-ADD_KPA_COMPONENTS(PUOP Tools Operators Interfaces srv2Impl PowerSource KP50 VVK IS4 OLS ADS MFSK24 MBASE MN8 MN3 RS422 OSC5 RFSK frame BKOI TEST_1003
-								 CRC NRPZ RRC101 RBStd serial_port Settings Generated_tables ResMgr Tools N9010A)
+ADD_KPA_COMPONENTS(PUOP Tools Operators Interfaces srv2Impl PowerSource KP50 VVK IS4 OLS ADS MFSK24 MBASE MN8 MN3 RS422 OSC5 RFSK TEST_1003
+								 CRC NRPZ RRC101 RBStd serial_port Settings Generated_tables ResMgr Tools N9010A frame)
 
 
 #Реализованы в клиенте
@@ -58,8 +58,17 @@ fullyremove_impl(Interfaces Operatory_vydachi_texnologicheskix_komand_i_signalov
 fullyremove_impl(Interfaces Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_MCH_IKNS_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_MCH_PK_MT_impl.cpp)
-
-
+fullyremove_impl(frame cbkinf_descriptor.h)
+fullyremove_impl(frame cbkinf_descriptor.cpp)
+fullyremove_impl(frame frame_inf_xmlparser.hpp)
+fullyremove_impl(frame frameReceiver.cpp)
+fullyremove_impl(frame frameReceiver.h)
+fullyremove_impl(frame MKIModule.cpp)
+fullyremove_impl(frame MKIModule.h)
+fullyremove_impl(frame syncframes.cpp)
+fullyremove_impl(frame syncframes.h)
+fullyremove_impl(frame mchi_descriptor.hpp)
+fullyremove_impl(frame frameSettings.hpp)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})

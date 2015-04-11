@@ -1,5 +1,6 @@
 #include "syncframes.h"
 #include <qcoreapplication.h>
+#include <qdatetime.h>
 
 bool SyncFramesClass::checkData(DATA_TYPE type)
 {

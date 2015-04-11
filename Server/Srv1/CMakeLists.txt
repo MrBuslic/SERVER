@@ -21,7 +21,7 @@ SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
 SET(HEADERS common.h asn_server.h MBK07.h)
 
 ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
-                   MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit frame BKOI  CVK
+                   MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit CVK frame BKOI
 						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
 
@@ -29,17 +29,31 @@ ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI K
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
 fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
-#Эти пока не реализованы
-fullyremove_impl(frame cbkinf_descriptor.cpp)
 fullyremove_impl(frame cbkinf_descriptor.h)
+fullyremove_impl(frame cbkinf_descriptor.cpp)
 fullyremove_impl(frame frame_inf_xmlparser.hpp)
-fullyremove_impl(frame mchi_descriptor.hpp)
 fullyremove_impl(frame frameReceiver.cpp)
 fullyremove_impl(frame frameReceiver.h)
 fullyremove_impl(frame MKIModule.cpp)
 fullyremove_impl(frame MKIModule.h)
+fullyremove_impl(frame FRAMEModule.cpp)
+fullyremove_impl(frame FRAMEModule.h)
+fullyremove_impl(frame mchi_descriptor.hpp)
+fullyremove_impl(frame frameSettings.hpp)
 fullyremove_impl(KPRM MKPRMModule.cpp)
 fullyremove_impl(KPRM MKPRMModule.h)
+fullyremove_impl(BKOI Proc_vosst_adapter.cpp)
+fullyremove_impl(BKOI Proc_vosst_adapter.h)
+fullyremove_impl(BKOI MsgStructInfo.cpp)
+fullyremove_impl(BKOI MsgStructInfo.h)
+fullyremove_impl(BKOI FrameConverter.cpp)
+fullyremove_impl(BKOI FrameConverter.h)
+fullyremove_impl(BKOI CadrInfo.cpp)
+fullyremove_impl(BKOI CadrInfo.h)
+fullyremove_impl(BKOI bkoi_math.cpp)
+fullyremove_impl(BKOI bkoi_math.h)
+fullyremove_impl(BKOI bkoi_inf_descriptor.cpp)
+fullyremove_impl(BKOI bkoi_inf_descriptor.h)
 
 fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii.cpp)
 fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii.cpp)

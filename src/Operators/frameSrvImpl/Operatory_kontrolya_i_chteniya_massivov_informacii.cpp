@@ -904,6 +904,6 @@ int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
 		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
 
 	//обернул чтобы количество не было равно NOT_IMPLEMENTED
-	return bool(ctrlVCH.stepsErrorCount(steps));
+	return (ctrlVCH.stepsErrorCount(steps) > 0)? LOGIC_ERROR : SUCCESS;
 	
 }
