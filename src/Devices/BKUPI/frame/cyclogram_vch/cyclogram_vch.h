@@ -1,0 +1,103 @@
+#ifndef CYCLOGRAM_VCH_H
+#define CYCLOGRAM_VCH_H
+
+#pragma warning (push, 0)
+#include <QVariant>
+#include <QString>
+#include <QMap>
+#include <QMutexLocker>
+#pragma warning (pop)
+
+#include "vch_data.h"
+#include "cbkinf_descriptor.h"
+#include <boost/property_tree/ptree.hpp>
+
+
+class VchEventData
+{
+public:
+	typedef QMap<int, QMap<int, QVariant> > M_CI_ET;
+	VchEventData(const M_CI_ET& vch_data,  int start_bv = -1, int stop_bv = 0, 
+					int ev_num = 0, QString desc = "") 
+	{
+		if((stop_bv > 10) && !start_bv)
+			start_bv = stop_bv - 10;
+
+		this->start_bv = start_bv;
+		this->stop_bv = stop_bv;
+		this->vch_data = vch_data;
+		this->desc = desc;
+		this->ev_num = ev_num;
+	}
+	const M_CI_ET& getVCHData() const
+	{
+		return vch_data;
+	}
+	int getStopBV() const
+	{
+		return stop_bv;
+	}
+	int getStartBV() const
+	{
+		return start_bv;
+	}
+	QString getDesc() const
+	{
+		return desc;
+	}
+	int getEvNum() const
+	{
+		return ev_num;
+	}
+private:
+	QString desc;
+	int start_bv;
+	int stop_bv;
+	int ev_num;
+	M_CI_ET vch_data;
+};
+
+
+class CtrlVchClass : public QObject
+{
+	Q_OBJECT
+public:
+	CtrlVchClass(QObject* parent = 0);
+	void stopCheck();
+	bool readData(const QString& fname, const QVariantList& steps);
+	bool setData(const QList<VchEventData>& data)
+	{
+		QMutexLocker lock(&mtx);
+		vch_ev_list = data;
+	}
+	bool isRunning()
+	{
+		QMutexLocker lock(&mtx);
+		return !vch_ev_list.isEmpty();
+	}
+	void setMcaDescMap(const MCA_DESC_MAP& desc_map)
+	{
+		this->desc_map = desc_map;
+	}
+	int stepsErrorCount(const QVariantList& steps);
+private:
+	boost::property_tree::wptree pt;
+	QMap<int, int> steps_res;
+	QMutex mtx;
+	QString header_str;
+	QString end_str;
+	QString name;
+	MCA_DESC_MAP desc_map;
+	QList<VchEventData> vch_ev_list;
+	bool checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str);
+	bool readXML(QString fname);
+										
+public slots:
+	void ctrlData(ProcessFrameInf& pfi, int bv);
+signals:
+	void toProtocol(QString msg);
+};
+
+
+
+#endif
