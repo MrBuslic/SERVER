@@ -642,3 +642,63 @@ void MApplication::imitInfUpdate(QVariantList new_inf, int type)
 	if(type == II_KVIT)
 		imit_kvit_word = new_inf.first().toUInt();
 }
+
+void VciDataInQ10Header(const VideoCadrInfo* vci, const int q10_header_size, QByteArray& ba)
+{
+	std::fill_n(ba.begin(), q10_header_size, 0);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->count_number, 0);
+	quint32 size = vci->count_number * vci->string_number;
+	BA_Inserter::numberIntoBA<quint32>(ba, size, 4);
+
+	int i = q10_header_size - 1;
+	foreach(quint16 val, vci->array_video)
+	{
+		ba[++i] = char(val);
+		ba[++i] = char(val >> 8);
+	}
+}
+
+bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname, 
+		const QString& out_path)
+{
+	bool res = true;
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ? 
+							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
+							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
+	QFile file(fname);
+	QFileInfo fi(file);
+	QLinkedList<VideoCadrInfo*> tmp_vect;
+	QString tmp_str = "";
+	if(!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
+	{
+		toProtocol(tmp_str);
+		res = false;
+	}
+	foreach(VideoCadrInfo* vci, tmp_vect)
+	{
+		QString tmp_name = QString("%1/%2_%3.q10").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
+		
+		QFile file(tmp_name);
+		file.open(QIODevice::WriteOnly);
+		const int q10_header_size = bkoi_desc.getQ10HeaderSize();
+		QByteArray ret_ba;
+		ret_ba.resize(q10_header_size + vci->array_video.count() * 2);
+		VciDataInQ10Header(vci, q10_header_size, ret_ba);
+		
+		file.write(ret_ba);
+		file.close();
+
+		QString mask_name = QString("%1/%2_%3_mask.bin").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
+		QFile M_file(mask_name);
+		M_file.open(QIODevice::WriteOnly);
+		M_file.write(vci->mask);
+		M_file.close();
+	}
+	bkoi_desc.clearVideoInf();
+	
+	return res;
+}
+

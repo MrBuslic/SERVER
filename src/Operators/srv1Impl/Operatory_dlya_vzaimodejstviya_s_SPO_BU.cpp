@@ -1084,10 +1084,10 @@ int MApplication::_ZAP_AB(int ADR, int PADR, QVariantList SLOVO1, bool VCH)
 		SLOVO1 << 0;
 
 	for (int i = 0; i < SLOVO1.count()/2; i++)
-	{
 		tmp_IS.push_back( SLOVO1[2*i].toInt() + (SLOVO1[2*i+1].toInt() << 16) );
-	}
-	res = send_command(tmp_KS, tmp_IS, 0, "ВЧ");
+
+	res = send_command(tmp_KS, tmp_IS, 0, VCH ? "ВЧ" : "МКО");
+
 	return res;
 }
 

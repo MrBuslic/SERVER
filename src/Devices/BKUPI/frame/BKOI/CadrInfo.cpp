@@ -2350,7 +2350,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			}
 		}
 
-			QString type = "";
+			QString type = PICT_TYPE_UPK;
 			if(val_upk_fkpch)
 				type = PICT_TYPE_FKPCH;
 			else 

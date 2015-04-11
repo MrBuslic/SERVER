@@ -9,7 +9,7 @@
 #include <qfile.h>
 
 
-bool BKOIMath::extinguishCalc(const QVector<quint16>& S, 
+bool BKOIMath::extinguishCalc(const QVector<quint16>* S, 
 								 const QByteArray& M, 
 								 const QByteArray& G,
 								 QVector<quint16>& R, 
@@ -17,7 +17,7 @@ bool BKOIMath::extinguishCalc(const QVector<quint16>& S,
 								 QString& msg) const
 {
 	quint32 Res = 0;
-	quint32 s_size = S.size();
+	quint32 s_size = S->size();
 	if( (s_size != M.size()) || (s_size != G.size()) )
 	{
 		msg = QString("Проверка ШПК БАО и тракта передачи информации по \"гасящему\" с ошибками: " \
@@ -30,7 +30,7 @@ bool BKOIMath::extinguishCalc(const QVector<quint16>& S,
 	//кол-во маркированных элементов
 	count_mark = std::count(M.begin(), M.end(), 1);
 	auto r_itr(R.begin());
-	auto s_itr(S.begin());
+	auto s_itr(S->begin());
 	for(auto m_itr(M.begin()), g_itr(G.begin()); 
 		m_itr != M.end();  ++m_itr, ++s_itr, ++g_itr, ++r_itr)
 	{
@@ -56,28 +56,28 @@ void BKOIMath::minMaskCalc(const QByteArray& w_vect, QByteArray& Mask) const
 	}
 }
 
-void BKOIMath::averageMatrixCalc(const QList<QVector<quint16> >& S_list, QVector<double>& D) const
+void BKOIMath::averageMatrixCalc(const QList<QVector<quint16>* >& S_list, QVector<double>& D) const
 {
 	quint32 n = S_list.size();
-	int count = S_list.front().size();
+	int count = S_list.front()->size();
 	D.resize(count);
 	std::fill(D.begin(), D.end(), 0.0);
 			
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>* w_vect, S_list)
 	{
-		std::transform(D.begin(), D.end(), w_vect.begin(), D.begin(),
+		std::transform(D.begin(), D.end(), w_vect->begin(), D.begin(),
 						[n](double& val1, const quint16& val2){return val1 + double(val2) / n;}
 						);
 	}
 }
 
-double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::implParamFramesCalc(const QList<QVector<quint16>* >& S_list, const QByteArray& Mask, 
 	BKOICalcData& retData, const quint32 count_work, bool modulator_on) const
 {
 	QVector<double> M_s_vect, sigma_s_vect;
 	double M_S = 0.0, sigma_S = 0.0;
 	//Пункт 5
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>* w_vect, S_list)
 	{
 		double tmp_M = 0.0, tmp_sigma = 0.0;
 		sigmaMCalc(w_vect, Mask, count_work, tmp_M, tmp_sigma);
@@ -110,12 +110,12 @@ double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 	double P = m * sigma_S;
 
 	double A = 0.0;
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>* w_vect, S_list)
 	{
 		quint32 N = 0.0;
 		double Z = 0.0;
 		auto mask_itr(Mask.begin());
-		for(auto itr(w_vect.begin()), end(w_vect.end()); itr != end; ++itr, ++mask_itr)
+		for(auto itr(w_vect->begin()), end(w_vect->end()); itr != end; ++itr, ++mask_itr)
 		{
 			double tmp = (*itr) -  M_S;
 			bool tmp_delta = ((tmp > P) && !(*mask_itr));
@@ -126,7 +126,8 @@ double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 				Z += tmp;
 			}
 		}
-		A += double(Z / N);
+		if(N > 0)
+			A += double(Z / N);
 	}
 
 	A /= s_size;
@@ -134,16 +135,16 @@ double BKOIMath::implParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 	return A;
 }
 
-double BKOIMath::dropParamFramesCalc(const QList<QVector<quint16> >& S_list, const QByteArray& Mask, 
+double BKOIMath::dropParamFramesCalc(const QList<QVector<quint16>* >& S_list, const QByteArray& Mask, 
 	const quint32 count_work) const
 {
 	double K = 0.0;
-	foreach(const QVector<quint16>& w_vect, S_list)
+	foreach(const QVector<quint16>* w_vect, S_list)
 	{
 		int i = 0;
 		double X = 0.0;
 		auto mask_itr(Mask.begin());
-		for(auto itr(w_vect.begin()), end(w_vect.end()); itr != end; ++itr, ++mask_itr)
+		for(auto itr(w_vect->begin()), end(w_vect->end()); itr != end; ++itr, ++mask_itr)
 		{
 			auto cur_val = *itr;
 
@@ -154,9 +155,12 @@ double BKOIMath::dropParamFramesCalc(const QList<QVector<quint16> >& S_list, con
 			}
 			X += std::abs(cur_val - *(itr + 1)) * (1 - *mask_itr );
 		}
-		K += X/count_work;
+		if(count_work > 0)
+			K += X/count_work;
 	}
-	K /= S_list.size();
+	if(S_list.size() > 0)
+		K /= S_list.size();
+
 	return K;
 }
 
@@ -180,7 +184,7 @@ void BKOIMath::dropMaskCalc(const QByteArray& Mask, QByteArray& MaskK) const
 	}
 }
 
-void BKOIMath::implDeterminateVals(const QList<QVector<quint16> >& S1_list, const QByteArray& Mask, 
+void BKOIMath::implDeterminateVals(const QList<QVector<quint16>* >& S1_list, const QByteArray& Mask, 
 		BKOICalcData& retData) const
 {
 	QVector<double> D1;
@@ -189,7 +193,7 @@ void BKOIMath::implDeterminateVals(const QList<QVector<quint16> >& S1_list, cons
 	retData.count_work = std::count(Mask.begin(), Mask.end(), 0);
 	
 	double M1_d = 0.0, sigma1_d = 0.0;
-	sigmaMCalc(D1, Mask, retData.count_work, M1_d, sigma1_d);
+	sigmaMCalc(&D1, Mask, retData.count_work, M1_d, sigma1_d);
 	
 	D1.clear();
 
@@ -215,8 +219,10 @@ void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 	}
 }
 
-QStringList BKOIMath::implCalc(const QList<QVector<quint16> >& S_list, const QList<QVector<quint16> >& S2_list, 
-								const QByteArray& def_mask, BKOICalcData& retData) const
+QStringList BKOIMath::implCalc(	const QList<QVector<quint16>* >& S_list, 
+								const QList<QVector<quint16>* >& S2_list, 
+								const QByteArray& def_mask, 
+								BKOICalcData& retData) const
 {
 	//формирование единой маски
 	QByteArray Mask;
@@ -275,32 +281,6 @@ QStringList BKOIMath::implCalc(const QList<QVector<quint16> >& S_list, const QLi
 	QString s2_data_str = sArrayDataToStr(retData, false);
 
 	return QStringList() << all_data_str << s1_data_str << s2_data_str;
-}
-
-QList<QVector<quint16> > BKOIMath::readFrame(qint64 size, QString fname) const
-{
-	QList<QVector<quint16> > f_list;
-	qint64 cur_pos = 0;
-
-	QFile f(fname);
-	f.open(QIODevice::ReadOnly);
-	while(cur_pos + size <= f.size())
-	{
-		f.seek(cur_pos);
-		QByteArray tmp = f.read(size);
-		QVector<quint16> w_list;
-		for(auto itr(tmp.begin()), end(tmp.end()); itr != end; ++itr)
-		{
-			quint8 first = *itr;
-			quint8 second = *++itr;
-			w_list.push_back(quint16(first | (quint16(second) << 8)));
-		}
-
-		cur_pos += size;
-		f_list.push_back(w_list);
-	}
-	f.close();
-	return f_list;
 }
 
 QString BKOIMath::sArrayDataToStr(BKOICalcData bkoi_data, bool modulator_on) const
