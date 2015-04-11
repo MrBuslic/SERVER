@@ -2151,7 +2151,8 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 		QString bkoi_str;
 		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
 		{
-			toProtocol("\n" + bkoi_str);
+
+			toProtocol(file.fileName() + "\n" + bkoi_str);
 			res = LOGIC_ERROR;
 		}
 
