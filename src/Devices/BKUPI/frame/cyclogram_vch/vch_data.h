@@ -1,0 +1,460 @@
+#ifndef VCHCOMPAREFUNCTION_HPP
+#define VCHCOMPAREFUNCTION_HPP
+
+#pragma warning (push, 0)
+#include <QVariant>
+#include <QString>
+#include <QMap>
+#pragma warning (pop)
+#include <Windows.h>
+#include <tuple>
+#include "../mchi_descriptor.hpp"
+
+class BitsInf
+{
+public:
+	BitsInf(BYTE startBit=0, BYTE endBit=0, QString _desc="", double _dim = 0, QString _abbr ="")  
+		: start_bit(startBit), end_bit(endBit), desc(_desc), dim(_dim), abbr(_abbr)
+	{
+	}
+	QString getDesc() const;
+	template<typename T>
+	QString getValDesc(T value) const
+	{
+		const BYTE size = sizeof(T) * 8;
+		BYTE left_shift =  (size - end_bit - 1);
+		value = (value <<  left_shift);
+		value = (value >> (start_bit + left_shift));
+
+		QMap<QString, int> time_map;
+		time_map.insert("с", 1);
+		time_map.insert("мин", 60);
+		time_map.insert("ч", 1440);
+		/*for(auto itr(masks.begin()), end(masks.end()); itr!=end; ++itr)
+			if(!(itr.key() ^ value))
+				return itr.value();*/
+
+		if(is_time && time_map.contains(abbr))
+			return QTime(0,0,0,0).addSecs(int(value* time_map[abbr] * dim)).toString("hh:mm:ss");
+
+		if(def_vals.contains(value))
+			return def_vals.value(value);
+		
+		if(dim)
+			return QString("%1 %2").arg(value * dim).arg(abbr);
+
+		return QString("0x%1").arg(value, sizeof(T), 16, QChar('0'));
+	}
+	void addDefVal(WORD val, QString description);
+	void addBitMask(WORD mask_val, QString description);
+	BYTE getEndBit() const;
+	BYTE getStartBit() const;
+	void setTimeFlag(bool flag);
+private:
+	bool is_time;
+	QMap<WORD, QString> masks;
+	BYTE start_bit;
+	BYTE end_bit;
+	double dim;
+	QString abbr;
+	QString desc;
+	QMap<DWORD, QString> def_vals;
+};
+
+
+class WordInf
+{
+public:
+	WordInf(BYTE _num = 0, QString _desc="", int word_flags = 0) 
+	: num(_num), desc(_desc), flags(word_flags), type(WordInf::WORD_TYPE) 
+	{
+	}
+	enum FLAGS {DOUBLE_WORD = 1, SHIFT_WORDS= 2};
+	enum TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE, UTC_TYPE, BV_TYPE};
+	typedef QMap<BYTE, std::tuple<BYTE, BYTE, BYTE> > FriendInfo;
+	void addBitsInf(BYTE start_bit, BitsInf bits_inf);
+	QMap<BYTE, BitsInf> getBitsMap() const;
+	template <typename T>
+	union convert_ints
+	{
+		static const int DATA_LEN = sizeof(T) / 2;
+		explicit convert_ints(QVariantList int_vals)
+		{
+			if(int_vals.count() != DATA_LEN)
+				throw std::runtime_error("Неправильный формат входных данных");
+
+			std::transform(int_vals.begin(), int_vals.end(), s, [](const QVariant& val){return val.toUInt();});
+		}
+		explicit convert_ints(T f_val)
+		{
+			f = f_val;
+		}
+		unsigned short s[DATA_LEN];
+		quint32 b32;
+		quint64 b64;
+		T f;
+	};
+	template <typename T>
+	QString compare(const T& left, const T& right) const
+	{
+		if((left == right))
+			return "";
+
+		if(bits_map.isEmpty())
+			return QString("Нет описания битов слова (действ. знач. - 0x%1, эталон - 0x%2); ").arg(left, 4, 16, QChar('0')).arg(right, 4, 16, QChar('0'));
+
+		QString ret_str = "";
+		const BYTE size = sizeof(T) * 8;
+		std::bitset<size> word_bs = std::bitset<size>(left);
+		std::bitset<size> etalon_bs = std::bitset<size>(right);
+
+		for(int i = 0; i < size; ++i)
+			if(word_bs[i] != etalon_bs[i])
+			{
+				QString tmp_str = "";
+				auto bits_inf = std::find_if(bits_map.begin(), bits_map.end(), [i](const BitsInf& bits_inf){return (i >= bits_inf.getStartBit()) && (i <= bits_inf.getEndBit());});
+				if(bits_inf != bits_map.end())
+				{
+					if(size == 32)
+						ret_str += QString("%1 (действ. знач. - %2, эталон - %3); ").arg(bits_inf->getDesc()).arg(bits_inf->getValDesc<DWORD>(DWORD(left))).arg(bits_inf->getValDesc<DWORD>(DWORD(right)));
+					else
+						ret_str += QString("%1 (действ. знач. - %2, эталон - %3); ").arg(bits_inf->getDesc()).arg(bits_inf->getValDesc(left)).arg(bits_inf->getValDesc(right));
+
+					i = bits_inf->getEndBit();
+				}
+				else
+				{
+					ret_str += QString("Нет описания бита %1 (действ. знач. - 0x%2, эталон - 0x%3); ")
+							.arg(i)
+							.arg(word_bs[i], 4, 16, QChar('0'))
+							.arg(etalon_bs[i], 4, 16, QChar('0'));
+				}
+					
+			}
+		
+		/*if(!ret_str.isEmpty())
+		{
+			if(flags & DOUBLE_WORD)
+				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(DWORD(left), 8, 16, QChar('0')).arg(DWORD(right), 8, 16, QChar('0')) + ret_str;
+			else
+				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(WORD(left), 4, 16, QChar('0')).arg(WORD(right), 4, 16, QChar('0')) + ret_str;
+		}*/
+		return ret_str;
+	}
+	void setDesc(QString _desc);
+	void setNum(BYTE _num);
+	QString getDesc() const;
+	int getFlags() const;
+	void setType(WordInf::TYPES par_type);
+	WordInf::TYPES getType() const;
+private:
+	int flags;
+	BYTE num;
+	QString desc;
+	QMap<BYTE, BitsInf> bits_map;
+	TYPES type;
+};
+
+class MArray
+{
+public:
+	enum ERR_TYPE {SUC = 0, ABSENT_ARRAY, ABSENT_MSG, NOT_EQUAL};
+	MArray(QString _name = "", QString _desc="") : name(_name), desc(_desc)
+	{
+	}
+	void addWordInf(WORD num, WordInf word_inf);
+	QString getName() const;
+	QString getDesc() const;
+	WordInf::TYPES getWordType(int num) const;
+	int getWordFlags(int num) const;
+	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
+					ERR_TYPE& err_type, bool only_words = false) const;
+private:
+	QString name;
+	QString desc;
+	QMap<WORD, WordInf> words_map;
+};
+
+typedef QMap<int, MArray> MCA_DESC_MAP;
+
+class MDataChecker
+{
+public:
+	enum WORD_ORDER {DIRECT = 0, REVERSE};
+	static QRegExp include_val_rx;
+	template <typename T>
+	static bool convertStrToWordsVal(const QString& val, T& words_val, T& mask, int& base, 
+										bool* including = 0)
+	{
+		words_val = 0;
+		QString str = val;
+		
+		int mask_ind = str.indexOf('m');
+		bool mask_ok = true;
+		if(mask_ind > 0)
+		{
+			QString mask_str = str.mid(mask_ind + 1);
+			str.remove(mask_ind, mask_str.count() + 1);
+			mask_str.remove("0x");
+			mask = mask_str.toULong(&mask_ok, 16);
+		}
+
+		bool inc = false;
+		if(inc = str.contains(include_val_rx))
+			str.remove(include_val_rx);
+		
+		if(including)
+			*including = inc;
+
+		static QRegExp rx("[(0x)A-F, a-f]");
+
+		if(str.contains(rx))
+			base = 16;
+		
+		str.remove("0x");
+
+		bool ok = true;
+		words_val = str.toULong(&ok, base);
+		return ok & mask_ok; 
+	};
+
+	template <typename T>
+	static bool convertStrToRealVal(const QString& val, T& ret_val, const WordInf::TYPES& type, 
+							bool* including = 0)
+	{
+		ret_val = 0.0;
+		QString str = val;
+		
+		bool inc = false;
+		if(inc = str.contains(include_val_rx))
+			str.remove(include_val_rx);
+		
+		if(including)
+			*including = inc;
+
+		bool ok = true;
+		ret_val = (type == WordInf::FLOAT_TYPE) ? str.toFloat(&ok) : str.toDouble(&ok);
+		return ok; 
+	};
+	
+	static QString checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
+							const QString& desc)
+	{
+		quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);
+		return Mchi_Descriptor::compareUTC(real_val, et_val.toString(), "UTC", desc);
+	};
+	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, const QString& desc)
+	{
+		quint16 val = m_map[key];
+		unsigned short bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
+		if(bv != val)
+		{
+			return  QString("\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)")
+							.arg(desc)
+							.arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
+							.arg(val * 4)
+							.arg(et.toString())
+							.arg(bv);
+		}
+		else
+			return "";
+	};
+	template <typename T>
+	static QString checkRealVal(const QMap<WORD, WORD>& m_map, const QVariant& et, 
+		WordInf::TYPES type, const int& key, const QString& desc)
+	{
+		T real_val = 0.0;
+		QString et_str_for_msg = "";
+
+		bool compare_res = true;
+		if(et.type() == QVariant::String)
+		{
+			QString et_str = et.toString();
+
+			T left = 0.0, right = 0.0;
+			bool inc_l = false, inc_r = false;
+			int word_count = sizeof(T) / 2;
+		
+			QVariantList real_words;
+			for(int i = 0; i < word_count; ++i)
+			{
+				if(!m_map.contains(key + i))
+				return "Невозможно преобразовать в действительно число: "\
+						"недостаточное количество слов";
+
+				real_words << m_map[key + i];
+			}
+
+			real_val = WordInf::convert_ints<T>(real_words).f;
+
+			if(et_str.contains(';'))
+			{
+				QStringList str_list = et_str.split(';');
+	
+				bool ok = true;
+				ok &= convertStrToRealVal<T>(str_list.at(0), left, type, &inc_l);
+				ok &= convertStrToRealVal<T>(str_list.at(1), right, type, &inc_r);
+				if(!ok)
+					return "Невозможно преобразовать эталон в вещественное число";
+
+				compare_res &= (inc_l ? (real_val >= left) : (real_val > left));
+				compare_res &= (inc_r ? (real_val <= right) : (real_val < right));
+
+				et_str_for_msg = QString("в пределах от %1%2 до %3%4")
+										.arg(left)
+										.arg(inc_l ? "(включительно)" : "")
+										.arg(right)
+										.arg(inc_r ? "(включительно)" : "");
+			}
+			else
+			{
+				T et_val = 0.0;
+				bool ok = convertStrToRealVal<T>(et.toString(), et_val, type);
+				if(!ok)
+					return "Невозможно преобразовать эталон в вещественное число";
+
+				compare_res = (et_val != real_val);
+
+				et_str_for_msg = QString("%1").arg(et_val);
+			}
+		}
+		else
+		{
+			T et_val = et.value<T>();
+			compare_res = (et_val != real_val);
+
+			et_str_for_msg = QString("%1").arg(et_val);
+		}
+		if(!compare_res)
+		{
+			return QString("\n\t\t %1 действ знач. %2, эталон %3")
+						.arg(desc)
+						.arg(real_val)			
+						.arg(et_str_for_msg);
+		}
+		else
+			return "";
+	};
+	template <typename T>
+	static QString checkWord(const QMap<WORD, WORD>& m_map, const QVariant& et, 
+								int key, const WordInf& word_inf, WORD_ORDER order = DIRECT)
+	{
+		bool compare_res = true;
+		T real_val = 0, full_et_val = 0;
+		int word_count = sizeof(T) / 2;
+		int start_w = 0, end_w = word_count - 1;
+		if(order == REVERSE)
+		{
+			start_w = end_w;
+			end_w = 0;
+		}
+		for(int i = start_w; i <= end_w; ++i)
+		{
+			if(!m_map.contains(key + i))
+				return "Невозможно преобразовать в число: "\
+						"недостаточное количество слов";
+
+			real_val = (real_val << 16) | m_map[key + i];
+		}
+
+		QString et_str_for_msg = "";
+		int base = 10;
+		if(et.type() == QVariant::String)
+		{
+			QString et_str = et.toString();
+
+			T left = 0.0, right = 0.0;
+			bool inc_l = false, inc_r = false;
+			int word_count = sizeof(T);
+		
+			if(et_str.contains(';'))
+			{
+				QStringList str_list = et_str.split(';');
+	
+				bool ok = true;
+				T mask = 0;
+
+				if(et_str.contains("m"))
+					base = 16;
+
+				ok &= convertStrToWordsVal<T>(str_list.at(0), left, mask, base, &inc_l);
+				ok &= convertStrToWordsVal<T>(str_list.at(1), right, mask, base, &inc_r);
+				if(!ok)
+					return "Невозможно преобразовать эталон в число";
+
+				QString mask_str = "";
+				if(mask)
+				{
+					left &= mask;
+					right &= mask;
+					real_val &= mask;
+					mask_str = QString("маска 0x%1" ).arg(mask, 0, 16, QChar('0'));
+				}
+
+				compare_res &= bool(inc_l ? (real_val >= left) : (real_val > left));
+				compare_res &= bool(inc_r ? (real_val <= right) : (real_val < right));
+				
+				et_str_for_msg = QString("в пределах от %1%2%3 до %4%5%6")
+										.arg((base == 16) ? "0x" : "")
+										.arg(left, 0, base)
+										.arg(inc_l ? "(включительно)" : "")
+										.arg((base == 16) ? "0x" : "")
+										.arg(right, 0, base)
+										.arg(inc_r ? "(включительно)" : "")
+										.arg(mask_str);
+			}
+			else
+			{
+				T et_val = 0, mask = 0;
+				bool ok = convertStrToWordsVal<T>(et_str, et_val, mask, base);
+				if(!ok)
+					return "Невозможно преобразовать эталон в число";
+
+				QString mask_str = "";
+				T tmp_et_val = et_val;
+				T tmp_real_val = real_val;
+				int n = (word_count + 1) * 2;
+
+				if(mask)
+				{
+					tmp_et_val &= mask;
+					tmp_real_val &= mask;
+					mask_str = QString("маска 0x%1 значения с маской(действ знач. 0x%2, эталон 0x%3)" )
+										.arg(mask, 0, 16, QChar('0'))
+										.arg(tmp_real_val, 0, 16, QChar('0'))
+										.arg(tmp_et_val, 0, 16, QChar('0'));
+				}
+
+				QString word_internal_comp = word_inf.compare<T>(tmp_real_val, tmp_et_val);
+				compare_res = word_internal_comp.isEmpty();
+
+				et_str_for_msg = QString("%1%2, %3\n\t%4")
+									.arg((base == 16) ? "0x" : "")
+									.arg(et_val, 0, base)
+									.arg(mask_str)
+									.arg(word_internal_comp);
+			}
+		}
+		else
+		{
+			T et_val = et.value<T>();
+
+			QString word_internal_comp = word_inf.compare<T>(real_val, et_val);
+			compare_res = word_internal_comp.isEmpty();
+
+			et_str_for_msg = QString("%1").arg(et_val);
+		}
+		if(!compare_res)
+		{
+			return QString("%1(действ знач. %2%3, эталон %4")
+						.arg(word_inf.getDesc())
+						.arg((base == 16) ? "0x" : "")
+						.arg(real_val, 0, base)	
+						.arg(et_str_for_msg);
+		}
+		else
+			return "";
+	};
+};
+
+#endif
