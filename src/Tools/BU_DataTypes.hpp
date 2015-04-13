@@ -1,4 +1,4 @@
-﻿#ifndef BU_DATAFORMAT_H
+#ifndef BU_DATAFORMAT_H
 #define BU_DATAFORMAT_H
 
 #include <QDateTime>
@@ -149,7 +149,8 @@ union BUDate
 	void SetDateTime(const QDate& srcDate, const QTime& srcTime)
 	{
 		if ((srcDate.year() < 2000) || (srcDate.year() > 2063))
-			throw std::invalid_argument("Год должен быть в интервале [2000, 2063]!");
+			throw std::invalid_argument(QString("Год должен быть в интервале [2000, 2063]" \
+			" - полученное значение %1").arg(srcDate.year()).toStdString().c_str());
 
 		day   = srcDate.day();
 		month = srcDate.month();

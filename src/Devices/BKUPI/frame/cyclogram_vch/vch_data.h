@@ -313,7 +313,7 @@ public:
 				if(!ok)
 					return "Невозможно преобразовать эталон в вещественное число";
 
-				compare_res = (et_val != real_val);
+				compare_res = (et_val == real_val);
 
 				et_str_for_msg = QString("%1").arg(et_val);
 			}
@@ -321,7 +321,7 @@ public:
 		else
 		{
 			T et_val = et.value<T>();
-			compare_res = (et_val != real_val);
+			compare_res = (et_val == real_val);
 
 			et_str_for_msg = QString("%1").arg(et_val);
 		}
