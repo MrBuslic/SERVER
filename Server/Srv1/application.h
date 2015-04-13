@@ -1111,7 +1111,7 @@ public slots:
 	void sendIbepData();
 /////////////////////////////////////////////////////////
 	// слот получения сообщения МКО
-	void slotWaitMsg(int KS, int chan, QVariantList data);
+	void slotWaitMsg(int KS, int chan, QVariantList data, int os);
 
 	// слот получения информации о подаче питания
 	void slotIBEPIncl();

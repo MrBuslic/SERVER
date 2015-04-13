@@ -1120,7 +1120,7 @@ void MApplication::WaitPups()
 
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
+	QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
 	mon->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
 }
 //---------------------------------------------------------------------------
@@ -1188,13 +1188,13 @@ void MApplication::StopWaitPups()
 	{
 		// если режим ПК2 или СЧБК из кадра или СЧБК уже получено - отсоединение слота
 		if (shri.PrGetSCHBK || shri.CntrKadr || (shri.pRegim == 2))
-			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)));
+			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 	}
 	else				//  Если ожидания ПУПСов при выдаче КПИ
 	{
 		// если выдано не КПИ2 или инф.о КПИ2 получено- отсоединение слота
 		if (((shri.PVI != KPI2_KS) && (shri.PVI != KPI2_IS)) || shri.PrGetKPI_MKO)
-			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)));
+			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 	}
 
 }
@@ -1218,7 +1218,7 @@ void MApplication::StopWaitKPI()
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
 	if (shri.PrGetwState)
-		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)));
+		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 }
 //---------------------------------------------------------------------------
 // Снятие ожидания СЧБК
@@ -1237,7 +1237,7 @@ void MApplication::StopWaitSCHBK()
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->clear_awaited_ks(Adr732.cw);					 // снятие ожидания сообщения
 	if (shri.PrGetwState)
-		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)));
+		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 }
 //---------------------------------------------------------------------------
 // Функция выдачи на радиолинию
@@ -1627,7 +1627,7 @@ DWORD MApplication::CheckStateAndSendMsg(WORD priznak, BYTE subadr, BYTE count)
 //---------------------------------------------------------------------------
 // слот получения сообщения
 //
-void MApplication::slotWaitMsg(int KS, int chan, QVariantList data)
+void MApplication::slotWaitMsg(int KS, int chan, QVariantList data, int os)
 {
 	CW_MKO cw;
 	//=================

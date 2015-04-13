@@ -308,7 +308,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 	}
 }
 
-void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data)
+void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 {
 	if (chan == CHANNEL_1)
 	{
