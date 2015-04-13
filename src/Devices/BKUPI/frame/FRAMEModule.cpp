@@ -5,6 +5,8 @@
 #include <bitset>
 #include <QCoreApplication>
 #include <QTime>
+#include <QFileInfo>
+#include <QDir>
 #pragma warning (pop)
 
 FRAMEModule::FRAMEModule() : data_includer(), running(false), add_psp_flag(true)
@@ -343,9 +345,18 @@ void FrameThread::run()
 {
 	try
 	{
-	
+		int j = -1;
 		while(on)
 		{
+			if (!loop_frames.isEmpty())
+			{
+				j++;
+				j = j%loop_frames.count();
+				frame = loop_frames.at(j);
+			}
+			else
+				j = -1;
+
 			for (int i = 0; i < params[0]; i++)
 			{
 				while (1)
@@ -432,6 +443,7 @@ void FrameThread::modify_frame(BYTE_ARRAY _frame)
 	frame_mutex.lock();
 	// TODO: frame.swap() ?
 	frame = _frame;
+	loop_frames.clear();
 	frame_mutex.unlock();
 }
 
@@ -454,7 +466,7 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 	frame_mutex.unlock();
 }
 
-void FRAMEModule::set_frame(QString filename)
+BYTE_ARRAY FRAMEModule::read_frame(QString filename)
 {
 	QFile frame_file(filename);
 	if (!frame_file.open(QIODevice::ReadOnly))
@@ -479,8 +491,26 @@ void FRAMEModule::set_frame(QString filename)
 		tmp_frame.append(frame_file.read(tmp_string_size));
 	}
 	frame_file.close();
-	BYTE_ARRAY tmp_frame_byte(reinterpret_cast<BYTE*>(tmp_frame.data()));
-	init_frame(tmp_frame_byte);
+	frame = BYTE_ARRAY(reinterpret_cast<BYTE*>(tmp_frame.data()));
+	add_psp();
+	return out_frame;
+}
+
+void FRAMEModule::set_frame(QString filename)
+{
+	QFileInfo f_info(filename);
+	if (f_info.isDir())
+	{
+		QList<BYTE_ARRAY> tmp_frame_list;
+		QFileInfoList tmp_file_list = f_info.dir().entryInfoList(QStringList() << "*.bin", QDir::NoDotAndDotDot|QDir::Files);
+		for (QFileInfoList::iterator itr = tmp_file_list.begin(); itr != tmp_file_list.end(); ++itr)
+			tmp_frame_list << read_frame(itr->absoluteFilePath());
+		frame_thread->set_loop_frames(tmp_frame_list);
+	}
+	else
+	{
+		frame_thread->modify_frame(read_frame(filename));
+	}
 }
 
 void BKOI_FrameModule::set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev)

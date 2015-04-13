@@ -84,6 +84,12 @@ public:
 	{
 		mode = _mode;
 	}
+	void set_loop_frames(QList<BYTE_ARRAY> _loop_frames)
+	{
+		frame_mutex.lock();
+		loop_frames = _loop_frames;
+		frame_mutex.unlock();
+	}
 private:
 	///Список зависимых устройств
 	QMap<int,boost::shared_ptr<OLSModuleDevice> > ols_map;
@@ -97,6 +103,7 @@ private:
 	Chan_group trig_group;
 	BYTE_ARRAY frame;
 	QMutex frame_mutex;
+	QList<BYTE_ARRAY> loop_frames;
 };
 
 
@@ -175,6 +182,7 @@ private:
 	friend struct Loki::CreateUsingNew<BKOI_FrameModule>;
 	int shpk_frames_count;
 	int upk_frames_count;
+
 	static const int FRAMES_BY_OLS = 20;
 	class BKOI_Frame_Thread : public QThread
 	{
@@ -220,6 +228,7 @@ protected:
 	 */
 private:
 	void format_message(const char* msg, int err_code);
+	BYTE_ARRAY read_frame(QString filename);
 	friend struct Loki::CreateUsingNew<FRAMEModule>;
 	BYTE_ARRAY frame;
 	BYTE_ARRAY out_frame;
