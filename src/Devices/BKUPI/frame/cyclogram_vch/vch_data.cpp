@@ -128,7 +128,7 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 
 		if(!m_map.contains(key))
 		{
-			ret_str += QString("\nОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
+			ret_str += QString("\n\tОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
 			err_type = ABSENT_MSG;
 			continue;
 		}
@@ -144,10 +144,10 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 			switch(word_inf.getType())
 			{
 				case WordInf::UTC_TYPE :
-					str = MDC::checkUTC(m_map, itr.value(), key, word_inf.getDesc());
+					str = MDC::checkUTC(m_map, itr.value(), key, word_inf);
 				break;
 				case WordInf::BV_TYPE :
-					str = MDC::checkBV(m_map, itr.value(), key, word_inf.getDesc());
+					str = MDC::checkBV(m_map, itr.value(), key, word_inf);
 				break;
 				case WordInf::FLOAT_TYPE :
 					str = MDC::checkRealVal<float>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
@@ -162,8 +162,8 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 					if(flags & WordInf::DOUBLE_WORD)
 					{
 						MDC::WORD_ORDER order = (flags & WordInf::SHIFT_WORDS) ?  MDC::REVERSE : MDC::DIRECT;
-						QString tmp_str = QString("\n\t\tДвойное слово №%1-%2").arg(key).arg(key + 1);
-						str = tmp_str + MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
+						//QString tmp_str = QString("\n\t\tДвойное слово №%1-%2").arg(key).arg(key + 1);
+						str = /*tmp_str + */MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
 					}
 					else
 						str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
@@ -183,7 +183,7 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 		if(!str.isEmpty())
 		{
 			err_msg_num = msg_num;
-			ret_str += QString("Слово №%1 %2").arg(key + 1).arg(str);
+			ret_str += QString("\n\tСлово №%1 %2").arg(key + 1).arg(str);
 		}
 	}
 	if((err_type == SUC) && !ret_str.isEmpty())
