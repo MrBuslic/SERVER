@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <QString>
 #include <QMap>
+#include <qregexp.h>
 #pragma warning (pop)
 #include <Windows.h>
 #include <tuple>
@@ -101,7 +102,7 @@ public:
 			return "";
 
 		if(bits_map.isEmpty())
-			return QString("Нет описания битов слова (действ. знач. - 0x%1, эталон - 0x%2); ").arg(left, 4, 16, QChar('0')).arg(right, 4, 16, QChar('0'));
+			return "Нет описания битов слова";
 
 		QString ret_str = "";
 		const BYTE size = sizeof(T) * 8;
@@ -111,34 +112,38 @@ public:
 		for(int i = 0; i < size; ++i)
 			if(word_bs[i] != etalon_bs[i])
 			{
-				QString tmp_str = "";
-				auto bits_inf = std::find_if(bits_map.begin(), bits_map.end(), [i](const BitsInf& bits_inf){return (i >= bits_inf.getStartBit()) && (i <= bits_inf.getEndBit());});
+				if(!ret_str.isEmpty())
+					ret_str += "\n\t\t";
+
+				auto bits_inf = std::find_if(bits_map.begin(), bits_map.end(), 
+											[i](const BitsInf& bits_inf)
+											{
+												return (i >= bits_inf.getStartBit()) && (i <= bits_inf.getEndBit());
+											});
 				if(bits_inf != bits_map.end())
 				{
 					if(size == 32)
-						ret_str += QString("%1 (действ. знач. - %2, эталон - %3); ").arg(bits_inf->getDesc()).arg(bits_inf->getValDesc<DWORD>(DWORD(left))).arg(bits_inf->getValDesc<DWORD>(DWORD(right)));
+						ret_str += QString("%1 (действ. знач. - %2, эталон - %3); ")
+											.arg(bits_inf->getDesc())
+											.arg(bits_inf->getValDesc<DWORD>(DWORD(left)))
+											.arg(bits_inf->getValDesc<DWORD>(DWORD(right)));
 					else
-						ret_str += QString("%1 (действ. знач. - %2, эталон - %3); ").arg(bits_inf->getDesc()).arg(bits_inf->getValDesc(left)).arg(bits_inf->getValDesc(right));
+						ret_str += QString("%1 (действ. знач. - %2, эталон - %3); ")
+											.arg(bits_inf->getDesc())
+											.arg(bits_inf->getValDesc(left))
+											.arg(bits_inf->getValDesc(right));
 
 					i = bits_inf->getEndBit();
 				}
 				else
 				{
 					ret_str += QString("Нет описания бита %1 (действ. знач. - 0x%2, эталон - 0x%3); ")
-							.arg(i)
-							.arg(word_bs[i], 4, 16, QChar('0'))
-							.arg(etalon_bs[i], 4, 16, QChar('0'));
+										.arg(i)
+										.arg(word_bs[i], 4, 16, QChar('0'))
+										.arg(etalon_bs[i], 4, 16, QChar('0'));
 				}
 					
 			}
-		
-		/*if(!ret_str.isEmpty())
-		{
-			if(flags & DOUBLE_WORD)
-				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(DWORD(left), 8, 16, QChar('0')).arg(DWORD(right), 8, 16, QChar('0')) + ret_str;
-			else
-				ret_str = QString("(действ. знач. - 0x%1, эталон - 0x%2): ").arg(WORD(left), 4, 16, QChar('0')).arg(WORD(right), 4, 16, QChar('0')) + ret_str;
-		}*/
 		return ret_str;
 	}
 	void setDesc(QString _desc);
@@ -238,23 +243,35 @@ public:
 	};
 	
 	static QString checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
-							const QString& desc)
+							const WordInf& word_inf)
 	{
 		quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);
-		return Mchi_Descriptor::compareUTC(real_val, et_val.toString(), "UTC", desc);
+
+		static QRegExp rx("\\d+.\\d\\d.\\d\\d\\s\\d\\d:\\d\\d:\\d\\d");
+		QString tmp_str = et_val.toString();
+		if(!tmp_str.contains(rx))
+			return checkWord<quint16>(m_map, et_val, key, word_inf);
+
+		return Mchi_Descriptor::compareUTC(real_val, et_val.toString(), "UTC", word_inf.getDesc());
 	};
-	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, const QString& desc)
+	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
+							const WordInf& word_inf)
 	{
 		quint16 val = m_map[key];
-		unsigned short bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
+		static QRegExp rx("\\d\\d:\\d\\d:\\d\\d");
+		QString tmp_str = et.toString();
+		if(!tmp_str.contains(rx))
+			return checkWord<quint16>(m_map, et, key, word_inf);
+
+		quint16 bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
 		if(bv != val)
 		{
 			return  QString("\n\t\t %2 действ знач. %3(0x%4), эталон %5(0x%6)")
-							.arg(desc)
+							.arg(word_inf.getDesc())
 							.arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
-							.arg(val * 4)
-							.arg(et.toString())
-							.arg(bv);
+							.arg(val * 4, 4, 16, QChar('0'))
+							.arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
+							.arg(bv, 4, 16, QChar('0'));
 		}
 		else
 			return "";
@@ -295,7 +312,9 @@ public:
 				ok &= convertStrToRealVal<T>(str_list.at(0), left, type, &inc_l);
 				ok &= convertStrToRealVal<T>(str_list.at(1), right, type, &inc_r);
 				if(!ok)
-					return "Невозможно преобразовать эталон в вещественное число";
+					return QString("%1 Ошибка преобразования в вещественное: "\
+									"неверный формат входных данных").arg(desc);
+
 
 				compare_res &= (inc_l ? (real_val >= left) : (real_val > left));
 				compare_res &= (inc_r ? (real_val <= right) : (real_val < right));
@@ -311,9 +330,10 @@ public:
 				T et_val = 0.0;
 				bool ok = convertStrToRealVal<T>(et.toString(), et_val, type);
 				if(!ok)
-					return "Невозможно преобразовать эталон в вещественное число";
+					return QString("%1 Ошибка преобразования в вещественное: "\
+									"неверный формат входных данных").arg(desc);
 
-				compare_res = (et_val != real_val);
+				compare_res = (et_val == real_val);
 
 				et_str_for_msg = QString("%1").arg(et_val);
 			}
@@ -321,13 +341,13 @@ public:
 		else
 		{
 			T et_val = et.value<T>();
-			compare_res = (et_val != real_val);
+			compare_res = (et_val == real_val);
 
 			et_str_for_msg = QString("%1").arg(et_val);
 		}
 		if(!compare_res)
 		{
-			return QString("\n\t\t %1 действ знач. %2, эталон %3")
+			return QString("%1 действ знач. %2, эталон %3")
 						.arg(desc)
 						.arg(real_val)			
 						.arg(et_str_for_msg);
@@ -380,7 +400,8 @@ public:
 				ok &= convertStrToWordsVal<T>(str_list.at(0), left, mask, base, &inc_l);
 				ok &= convertStrToWordsVal<T>(str_list.at(1), right, mask, base, &inc_r);
 				if(!ok)
-					return "Невозможно преобразовать эталон в число";
+					return QString("%1 Ошибка: неверный формат входных данных")
+														.arg(word_inf.getDesc());
 
 				QString mask_str = "";
 				if(mask)
@@ -408,7 +429,8 @@ public:
 				T et_val = 0, mask = 0;
 				bool ok = convertStrToWordsVal<T>(et_str, et_val, mask, base);
 				if(!ok)
-					return "Невозможно преобразовать эталон в число";
+					return QString("%1 Ошибка: неверный формат входных данных")
+														.arg(word_inf.getDesc());
 
 				QString mask_str = "";
 				T tmp_et_val = et_val;
@@ -428,7 +450,7 @@ public:
 				QString word_internal_comp = word_inf.compare<T>(tmp_real_val, tmp_et_val);
 				compare_res = word_internal_comp.isEmpty();
 
-				et_str_for_msg = QString("%1%2, %3\n\t%4")
+				et_str_for_msg = QString("%1%2) %3 %4")
 									.arg((base == 16) ? "0x" : "")
 									.arg(et_val, 0, base)
 									.arg(mask_str)

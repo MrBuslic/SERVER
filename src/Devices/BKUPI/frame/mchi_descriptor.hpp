@@ -112,25 +112,32 @@ public:
 	}
 	static QString compareUTC(const QVariant& val, const QString& et, const QString& name, const QString& desc)
 	{
-		quint32 real_val = val.value<quint32>();
-		QString real_str = QString("%1 ").arg(
-			BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
-			.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
-			);
+		try
+		{
+			quint32 real_val = val.value<quint32>();
+			QString real_str = QString("%1 ").arg(
+				BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
+				.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
+				);
 
-		BU_Data::BUDate tmp(QDateTime::fromString(et, "yyyy.MM.dd hh:mm:ss"));
-		quint32 et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
-		return (real_val != et_val) 
-			? QString("\nНесовпадение параметра %1(%2) действ. знач. %3(0x%4)"\
-					  "с эталоном %5(0x%6)")
-					  .arg(name)
-					  .arg(desc)
-					  .arg(real_str)
-					  .arg(real_val, 8, 16, QChar('0'))
-					  .arg(et)
-					  .arg(et_val, 8, 16, QChar('0'))
-			: "";
-		
+
+			BU_Data::BUDate tmp(QDateTime::fromString(et, "yyyy.MM.dd hh:mm:ss"));
+			quint32 et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
+			return (real_val != et_val) 
+				? QString("\nНесовпадение параметра %1(%2) действ. знач. %3(0x%4)"\
+				"с эталоном %5(0x%6)")
+				.arg(name)
+				.arg(desc)
+				.arg(real_str)
+				.arg(real_val, 8, 16, QChar('0'))
+				.arg(et)
+				.arg(et_val, 8, 16, QChar('0'))
+				: "";
+		}
+		catch (std::exception& e)
+		{
+			return e.what();
+		}
 	}
 	template<typename T>
 	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const MchiParInf& mpi)
