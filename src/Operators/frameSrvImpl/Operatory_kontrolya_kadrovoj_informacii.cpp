@@ -2328,9 +2328,15 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 	QString app_path = QCoreApplication::applicationDirPath();
 	QString om_q10_path = app_path + "/kontrol_si_bao_q10_om";
 	QString zm_q10_path = app_path + "/kontrol_si_bao_q10_zm";
+	if(!removeDir(om_q10_path))
+		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(om_q10_path));
+
+	if(!removeDir(zm_q10_path))
+		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(zm_q10_path));
+		
 
 	toProtocol("Временное проеобразование кадров в формат q10 для кадров с открытым модулятором");
-	PREOBRAZ_KADR_V_KU10_impl(IMYA_DIR_OM, om_q10_path);
+	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR_OM, om_q10_path, 10);
 	
 	
 	QString res_str = "";
@@ -2345,7 +2351,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 	if(!only_extinguish)
 	{
 		toProtocol("Временное проеобразование кадров в формат q10 для кадров с закрытым модулятором");
-		PREOBRAZ_KADR_V_KU10_impl(IMYA_DIR_ZM, zm_q10_path);
+		PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR_ZM, zm_q10_path, 10);
 		if(bkoi_desc.calcQ10(zm_q10_path, "SPK", zm_spk_data, err_list, &g_ba, &zm_ext_list))
 			res = LOGIC_ERROR;
 	}
@@ -2454,7 +2460,8 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 	return res;
 }
 
-int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
+int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
+													  QString& IMYA_VYX_DIR, int max)
 {
 	int res = SUCCESS;
 	if(!FrameConverter::checkDirPath(IMYA_VX_DIR))
@@ -2471,8 +2478,11 @@ int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VY
 	QString in_path = vx_dir.absolutePath();
 	
 	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
-	foreach(const QString& fname, files)
+	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+
+	for(int i = 0; i < end; ++i)
 	{
+		const QString& fname = files.at(i);
 		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
 		toProtocol(QString("Преобразование файла %1 в q10...").arg(tmp_fname));
 		QFile file(tmp_fname);
@@ -2490,6 +2500,11 @@ int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VY
 	}
 
 	return res;
+}
+
+int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
+{
+	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
 
 int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK)

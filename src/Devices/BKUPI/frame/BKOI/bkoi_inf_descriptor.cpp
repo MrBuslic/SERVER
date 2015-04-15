@@ -153,8 +153,10 @@ bool BKOIInfDescriptor::calcQ10(const QString& path, const QString& type, BKOIDa
 	QDir dir(path);
 	///Формирование общей маски
 	QStringList mask_list = dir.entryList(QStringList() << QString("*frame*_%1_mask.bin").arg(type), QDir::NoDotAndDotDot | QDir::Files);
-	foreach(const QString& mask_fname, mask_list)
+	int end = (mask_list.count() > 10) ? 10 : mask_list.count();
+	for(int i = 0; i < end; ++i)
 	{
+		const QString& mask_fname = mask_list.at(i);
 		QString full_mask_name = QString("%1/%2").arg(dir.absolutePath()).arg(mask_fname);
 		if(full_mask_name.trimmed().isEmpty())
 			return false;
@@ -177,8 +179,10 @@ bool BKOIInfDescriptor::calcQ10(const QString& path, const QString& type, BKOIDa
 	const int q10_head = getQ10HeaderSize();
 	///Чтение видеоинформации
 	QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_%1.q10").arg(type), QDir::NoDotAndDotDot | QDir::Files);
-	foreach(const QString& fname, frames_list)
+	end = (frames_list.count() > 10) ? 10 : frames_list.count();
+	for(int i = 0; i < end; ++i)
 	{
+		const QString& fname = frames_list.at(i);
 		QVector<quint16>* vect = new QVector<quint16>();
 		QByteArray header;
 		QString full_fname = QString("%1/%2").arg(dir.absolutePath()).arg(fname);
