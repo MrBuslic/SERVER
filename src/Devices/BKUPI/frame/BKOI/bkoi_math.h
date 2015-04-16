@@ -8,6 +8,17 @@
 #include <math.h>
 #include <qstringlist.h>
 
+struct BKOI_D_val
+{
+	BKOI_D_val(int _x = -1, int _y = -1, quint16 _A = 0) 
+		: x(_x), y(_y), A(_A)
+	{}
+	int x;
+	int y;
+	quint16 A;
+};
+
+
 struct BKOICalcData
 {
 	///Состояние канала ШПК/УПК БАО и тракта передачи инф.
@@ -105,11 +116,42 @@ public:
 						const QList<QVector<quint16>* >& S2_list, 
 						const QByteArray& def_mask, 
 						BKOICalcData& retData) const;
+
 	static void calcMask(const QByteArray& ba, QByteArray& Mask);
+
 	bool BKOIMath::expectedValueSKO(const QList<QVector<quint16>* >& S_list, 
 								const QList<QVector<quint16>* >& S2_list, 
 								const double& delta_M2, const double& delta_sigma2,
 								const QByteArray& def_mask, QString& msg) const;
+	//Для новой методики
+	bool BKOIMath::expectedValueSKO2(const QStringList& S_list, 
+								const QStringList& S2_list, 
+								const double& delta_M2, const double& delta_sigma2,
+								const QByteArray& def_mask, QString& msg) const;
+
+	//Для новой методики
+	int calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
+		const QString& type, const QByteArray& def_mask, QString& msg, QVector<BKOI_D_val>& Df);
+
+	static int getQ10HeaderSize() 
+	{
+		return 48;
+	}
+	//Для новой методики
+	void setDefectParams(int delta_n, int delta_m, int delta_A)
+	{
+		 this->delta_n = delta_n;
+		 this->delta_m = delta_m;
+		 this->delta_A = delta_A;
+	}
+
+	static bool calcGeneralMask(const QString& path, const QString& type, 
+				QByteArray& mask, QStringList& err_list, int max_count = -1);
+
+	void implDeterminateValsFiles(const QStringList& S_list, const QByteArray& Mask, 
+		double& M_d, double& sigma_d, int& count_work) const;
+	
+	static bool fileQ10ToWordVect(const QString& fname, QByteArray& header_data, QVector<quint16>& vect);
 private:
 	void implDeterminateVals(const QList<QVector<quint16>* >& S1_list, const QByteArray& Mask, 
 			BKOICalcData& retData) const;
@@ -177,13 +219,19 @@ private:
 		}
 
 		M = sum_mask / count_work;
-		double tmp = 
 		sigma = std::sqrt( (sum_mask_squared - ((sum_mask * sum_mask) / count_work)) 
 							/ (count_work - 1)
 						);
 	}
 	QString sArrayDataToStr(BKOICalcData bkoi_data, bool modulator_on) const;
 private:
+	template <typename T> int sgn(T val) 
+	{
+		return (T(0) < val) - (val < T(0));
+	}
+	int delta_n;
+	int delta_m;
+	int delta_A;
 	quint32 frame_size;
 	int word_in_str;
 	double m;

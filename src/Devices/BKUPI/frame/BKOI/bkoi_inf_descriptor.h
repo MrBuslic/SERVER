@@ -41,16 +41,6 @@ private:
 	QList<QVector<quint16>* > frames_vect;
 };
 
-struct BKOI_D_val
-{
-	BKOI_D_val(int _x = -1, int _y = -1, quint16 _A = 0) 
-		: x(_x), y(_y), A(_A)
-	{}
-	int x;
-	int y;
-	quint16 A;
-};
-
 class BKOIInfDescriptor
 {
 public :
@@ -78,23 +68,27 @@ public :
 		frame_converter.clearFrameVideoData();
 	}
 	void setMathPrams(double mu, double delta);
-	static bool fileQ10ToWordVect(const QString& fname, const int& q10_header_size, 
-									QByteArray& header_data, QVector<quint16>& vect);
 	int getQ10HeaderSize() const 
 	{
-		return q10_header_size;
+		return bkoi_math.getQ10HeaderSize();
 	}
-
 	bool calcFrameVideoParams(QString str_type, BKOIDataForMath& om_data, BKOIDataForMath& zm_data, 
 				const QByteArray& def_mask, QStringList& msgs);
-
+	///Для старой методики
 	bool calcQ10(const QString& path, const QString& type, BKOIDataForMath& f_data, 
 			QStringList& err_list, const QByteArray* g_ba = 0, QStringList* ext_list = 0);
+	///Для новой методики
+	bool calcMath(const QString& path, const QString& et_path, const QString& type, 
+					double m_delta, double sigma_delta,	const QByteArray& g_ba, 
+					QStringList& err_list);
 
 	static int calcDefect(const QVector<BKOI_D_val>& D, int d1, int d2, int d3, VideoCadrInfo* vci, 
 							QVector<BKOI_D_val>& Df);
+	void setDefectParams(int delta_n, int delta_m, int delta_A)
+	{
+		 bkoi_math.setDefectParams(delta_n, delta_m, delta_A);
+	}
 private:
-	int q10_header_size;
 	//BKOIXMLParser xml_parser;
 	BKOIMath bkoi_math;
 	FrameConverter frame_converter;

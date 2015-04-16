@@ -2544,7 +2544,7 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 
 		QByteArray header;
 		QVector<quint16> et_vect;
-		if(!BKOIInfDescriptor::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, q10_head, header, et_vect))
+		if(!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
 			res = LOGIC_ERROR;

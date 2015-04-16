@@ -7,6 +7,8 @@
 #include <math.h>
 #include "bkoi_math.h"
 #include <qfile.h>
+#include <qcoreapplication.h>
+#include <qdir.h>
 
 
 bool BKOIMath::extinguishCalc(const QVector<quint16>* S, 
@@ -254,8 +256,8 @@ bool BKOIMath::expectedValueSKO(const QList<QVector<quint16>* >& S_list,
 	double M2_d =  s2_ret_data.M1_d;
 	double sigma2_d =  s2_ret_data.sigma1_d;
 
-	bool res = ((M2_d - delta_M2) <= M1_d <= (M2_d + delta_M2));
-	res &= ((sigma2_d - delta_sigma2) <= sigma1_d <= (sigma2_d + delta_sigma2));
+	bool res = ((M2_d - delta_M2) <= M1_d) && (M1_d <= (M2_d + delta_M2));
+	res &= ((sigma2_d - delta_sigma2) <= sigma1_d) && (sigma1_d <= (sigma2_d + delta_sigma2));
 
 	msg += "\nОбщие данные";
 	msg +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(count_work);
@@ -264,6 +266,8 @@ bool BKOIMath::expectedValueSKO(const QList<QVector<quint16>* >& S_list,
 
 	msg +=  QString("\nМО и СКО детерминированные для серии эталонов: \nМО = %1;\tСКО = %2")
 			.arg(M2_d, 12, 'f').arg(sigma2_d, 12, 'f');
+
+	msg +=  "Состояние канала ШПК/УПК БАО и тракта передачи информации для этого канала";
 
 	return res;
 }
@@ -364,6 +368,198 @@ QString BKOIMath::sArrayDataToStr(BKOICalcData bkoi_data, bool modulator_on) con
 
 }
 
+bool BKOIMath::fileQ10ToWordVect(const QString& fname, QByteArray& header_data, QVector<quint16>& vect)
+{
+	int q10_header_size = getQ10HeaderSize();
+	QString f_name = fname;
+	if(f_name.trimmed().isEmpty())
+		return false;
+
+	if(!f_name.contains(QRegExp("^\\w\\:.*")))
+		f_name = QCoreApplication::applicationDirPath() + "/" + f_name;
+
+	QFile file(f_name);
+	if(!file.open(QIODevice::ReadOnly))
+		return false;
+	
+	QByteArray ba = file.readAll();
+	file.close();
+	header_data.resize(q10_header_size);
+	std::copy_n(ba.begin(), q10_header_size, header_data.begin());
+
+	for(int i = q10_header_size; i < ba.size(); i += 2)
+		vect.push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8 )));
+			
+	return true;
+}
+
+///FILES FUNCTIONS
+void BKOIMath::implDeterminateValsFiles(const QStringList& S_list, const QByteArray& Mask, 
+		double& M_d, double& sigma_d, int& count_work) const
+{
+	QVector<double> D;
+	D.resize(frame_size);
+	std::fill(D.begin(), D.end(), 0.0);
+			
+	foreach(const QString& fname, S_list)
+	{
+		int n = S_list.count();
+		QByteArray h_ba;
+		QVector<quint16> w_vect;
+		fileQ10ToWordVect(fname, h_ba, w_vect);
+			std::transform(D.begin(), D.end(), w_vect.begin(), D.begin(),
+							[n](double& val1, const quint16& val2){return val1 + double(val2) / n;}
+							);
+	}
+	
+	double M1_d = 0.0, sigma1_d = 0.0;
+	sigmaMCalc(&D, Mask, count_work, M_d, sigma_d);
+}
+//Для новой методики
+bool BKOIMath::expectedValueSKO2(const QStringList& S_list, 
+								const QStringList& S2_list, 
+								const double& delta_M2, const double& delta_sigma2,
+								const QByteArray& def_mask, QString& msg) const
+{
+	//формирование единой маски
+	QByteArray Mask;
+	if(!def_mask.isEmpty())
+		Mask = def_mask;
+	else
+	{
+		Mask.resize(frame_size / 2);
+		std::fill(Mask.begin(), Mask.end(), 0);
+	}
+
+	//формирование единой маски перепада
+	int count_work = std::count(Mask.begin(), Mask.end(), 0);//т.к. (1- MaskK), то считаем нули
+	if(count_work <= 1)
+	{
+		msg = "Количество рабочих отсчетов меньше или равно 1";
+		return false;
+	}
+
+	//Вычисление СКО и МО детерминированной составляющей суммарной помехи
+	double M1_d = 0.0, sigma1_d = 0.0, M2_d = 0.0, sigma2_d = 0.0;
+	implDeterminateValsFiles(S_list, Mask, M1_d, sigma1_d, count_work);
+	implDeterminateValsFiles(S2_list, Mask, M2_d, sigma2_d, count_work);
+
+	bool res = ((M2_d - delta_M2) <= M1_d) && (M1_d <= (M2_d + delta_M2));
+	res &= ((sigma2_d - delta_sigma2) <= sigma1_d) && (sigma1_d <= (sigma2_d + delta_sigma2));
+
+	msg += "\nОбщие данные";
+	msg +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(count_work);
+	msg +=  QString("\nМО и СКО детерминированные для серии кадров: \nМО = %1;\tСКО = %2")
+			.arg(M1_d, 12, 'f').arg(sigma1_d, 12, 'f');
+
+	msg +=  QString("\nМО и СКО детерминированные для серии эталонов: \nМО = %1;\tСКО = %2")
+			.arg(M2_d, 12, 'f').arg(sigma2_d, 12, 'f');
+
+	msg +=  "Состояние канала ШПК/УПК БАО и тракта передачи информации для этого канала";
+
+	return res;
+}
+
+//Для новой методики
+int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
+		const QString& type, const QByteArray& def_mask, QString& msg, QVector<BKOI_D_val>& Df)
+{
+	int NO = 0;
+	
+	QStringList err_list;
+	QByteArray mask = def_mask;
+	bool res = calcGeneralMask(path, type, mask, err_list);
+
+	int count_work = std::count(mask.begin(), mask.end(), 0);//т.к. (1- MaskK), то считаем нули
+	if(count_work <= 1)
+	{
+		msg = "НЕ НОРМА: ШПУ/УПК БАО и тракт информации функционирует неисправно";
+		return D.count();
+	}
+	QDir dir(path);
+	QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_%1.q10").arg(type), 
+															QDir::NoDotAndDotDot | QDir::Files);
+	double m = 0.0, sigma = 0.0;//sigma не нуджа но новую функцию из-за ее наличия в расчетах писать не буду!
+	implDeterminateValsFiles(frames_list, mask, m, sigma, count_work);
+	
+	const int h = frame_size / word_in_str;
+	int n = frames_list.count();
+	foreach(const QString& fname, frames_list)
+	{
+		double AA_alfa = m, nn_alfa = 1, mm_alfa = 1;//сбрасываем значения
+
+		//-------------------Convert-------------------------------//
+		QByteArray h_ba;
+		QVector<quint16> w_vect;
+		fileQ10ToWordVect(fname, h_ba, w_vect);
+		//---------------------------------------------------------//
+
+		for(auto itr(D.begin()), end(D.end()); itr != end; ++itr)
+		{
+			bool stop = false;
+			int end_i_ind = std::floor(double(delta_n / 2));
+			int end_j_ind = std::floor(double(delta_m / 2));
+			for(int i = end_i_ind * -1; (i <= end_i_ind) && !stop; ++i)
+			{
+				for(int j = end_j_ind * -1; (j <= end_j_ind) && !stop; ++j)
+				{
+					int tmp_n = itr->y + i;
+					int tmp_m = itr->x + j;
+					if((tmp_n >= 1) && (tmp_n < h) && (tmp_m >= 1) && (tmp_m < word_in_str))
+					{
+						quint32 ind = tmp_n * word_in_str + tmp_m;
+						quint16 val = w_vect.at(ind);
+						if(std::abs(m - val) >= std::abs(m - AA_alfa))
+						{
+							AA_alfa = val;
+							nn_alfa = tmp_n;
+							mm_alfa = tmp_m;
+							stop = true;
+						}
+					}
+				}
+			}
+			if( ( sgn(m - itr->A) == sgn(m - AA_alfa) ) && ( std::abs(m - AA_alfa) > (delta_A * std::abs(m - itr->A)) ) )
+					BKOI_D_val(nn_alfa, mm_alfa, AA_alfa);
+			else
+				++NO;
+		}
+	}
+	return NO;
+}
+
+bool BKOIMath::calcGeneralMask(const QString& path, const QString& type, 
+						QByteArray& mask, QStringList& err_list, int max_count)
+{
+	bool res = true;
+	QDir dir(path);
+	///Формирование общей маски
+	QStringList mask_list = dir.entryList(QStringList() << QString("*frame*_%1_mask.bin").arg(type),
+																QDir::NoDotAndDotDot | QDir::Files);
+	int end = (mask_list.count() <= 10) || (max_count = -1) ? mask_list.count() : 10;
+	for(int i = 0; i < end; ++i)
+	{
+		const QString& mask_fname = mask_list.at(i);
+		QString full_mask_name = QString("%1/%2").arg(dir.absolutePath()).arg(mask_fname);
+		if(full_mask_name.trimmed().isEmpty())
+			return false;
+
+		if(!full_mask_name.contains(QRegExp("^\\w\\:.*")))
+			full_mask_name = QCoreApplication::applicationDirPath() + "/" + full_mask_name;
+
+		QFile file_et(full_mask_name);
+		if(!file_et.open(QIODevice::ReadOnly))
+		{
+			res = false;
+			err_list.push_back(QString("Ошибка чтения файла %1").arg(full_mask_name));
+		}
+		QByteArray ba = file_et.readAll();
+		file_et.close();
+
+		BKOIMath::calcMask(ba, mask);
+	}
+	return res;
+}
 
 #endif
 
