@@ -150,6 +150,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	int i, CntLine = 5;
 	VERY_LONG curmaska = 0;
 	VERY_LONG tmp;
+	VERY_LONG sign = 0x0000000000000001;
 	//=======================================
 	// формирование массива эталонных значений каналов
 	if (sh) 
@@ -168,7 +169,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
 		if (!sh && in && (i == 4) && !IsWorkFK)
 			continue;
-		curmaska  |= 1 << (lines[i] - 1);
+		curmaska  |=  sign << (lines[i] - 1);
 		}
 
 	if (in) wait_data = curmaska;
@@ -188,7 +189,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 tmp = arr & curmaska;
 if (wait_data != tmp)
 	{	
-	if (KR) dw = (DWORD)(arr>>32);
+	if (KR)   dw = (DWORD)(arr>>32);
 	else	  dw = (DWORD)(arr&0x00000000FFFFFFFF);
 	GetErrorsTxt(sh, in, dw);
 	return 1;
