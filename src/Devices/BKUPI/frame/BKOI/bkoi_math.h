@@ -101,11 +101,15 @@ public:
 							QString& msg) const;
 
 
-	QStringList BKOIMath::implCalc( const QList<QVector<quint16>* >& S_list, 
-									const QList<QVector<quint16>* >& S2_list, 
-									const QByteArray& def_mask, 
-									BKOICalcData& retData) const;
+	QStringList implCalc(const QList<QVector<quint16>* >& S_list, 
+						const QList<QVector<quint16>* >& S2_list, 
+						const QByteArray& def_mask, 
+						BKOICalcData& retData) const;
 	static void calcMask(const QByteArray& ba, QByteArray& Mask);
+	bool BKOIMath::expectedValueSKO(const QList<QVector<quint16>* >& S_list, 
+								const QList<QVector<quint16>* >& S2_list, 
+								const double& delta_M2, const double& delta_sigma2,
+								const QByteArray& def_mask, QString& msg) const;
 private:
 	void implDeterminateVals(const QList<QVector<quint16>* >& S1_list, const QByteArray& Mask, 
 			BKOICalcData& retData) const;

@@ -1,6 +1,7 @@
 #include "Proc_vosst_adapter.h"
 #define _FORM_IK15
 #define _PKOOI_O1
+
 #include "fpo/structs.h"
 #include "fpo/SD.h"
 
@@ -241,7 +242,7 @@ void Vosst_str_kadr(sizeB_t *sizeB, short *Buf_s, unsigned char *Str_up,
 			if (c_end + n_amp + 1 > i_str)
 				break;
 
-			std::fill_n(d, sizeof(d), 0);
+			std::fill_n(d, 16, 0);
 			//memset(d, 0, sizeof(d));
 
 			for (j = 0; j < n_amp; ++j)
@@ -299,22 +300,20 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 		Xkadr_t *Xkadr, Mvos_t *Mvos, Xszhat_t *Xszhat, /*short *PD,*/ short *Kadr/*, unsigned char *Psb_fr, char *Rab*/, unsigned int CRC_polynome)
 {
 	int i, j, k, l, i_str, n_str, i_pol, n_pol, sBuf = 0, max_sb, off_pol, p_ks, c_up, s_up;
-	//boost::shared_array<short> Buf_s(new short[sizeB->s]); 
 	unsigned char *Str_up, *STR, *Str_out, *Str_up8;
 	unsigned int KS, KS_in;
 //			unsigned int Rab_len = 0;
 	unsigned char s5[8];
 	//Выделяем и обнуляем память
-	short* Buf_s = (short*)malloc(sizeB->s);
-	memset(Buf_s, 0, sizeB->s);
-	
-	Str_up = (unsigned char*)malloc(sizeB->si * 8);
+	short* Buf_s = new short[sizeB->s];
+	std::fill_n(Buf_s, sizeB->s, 0);
+	Str_up = new unsigned char[sizeB->si * 8];
 	std::fill_n(Str_up, sizeB->si * 8, 0);
-	STR = (unsigned char*)malloc(sizeB->si * 8);
+	STR = new unsigned char[sizeB->si * 8];
 	std::fill_n(STR, sizeB->si * 8, 0);
-	Str_out = (unsigned char*)malloc(sizeB->si);
+	Str_out = new unsigned char[sizeB->si];
 	std::fill_n(Str_out,sizeB->si, 0);
-	Str_up8 = (unsigned char*)malloc(sizeB->si);
+	Str_up8 = new unsigned char[sizeB->si];
 	std::fill_n(Str_up8, sizeB->si, 0);
 //			RABALLOC_0(Buf_s, short, sizeB->s);
 //			RABALLOC_0(Str_up, unsigned char, sizeB->si * 8);
@@ -417,8 +416,8 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 //								continue;
 					}
 				} else {
-					memset(Buf_s, 0, sizeB->s);
-					//std::fill_n(Buf_s.get(), sizeB->s, 0);
+					//memset(Buf_s, 0, sizeB->s);
+					std::fill(Buf_s, Buf_s + sizeB->s, 0);
 					sBuf = 0;
 					//Определяем максимальное количество отсчетов в несжатой строке (с учетом того, что массив строки должен быть кратен 40 битам)
 //							int count = (sizeB->si*8)/10;
@@ -437,19 +436,20 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 				(Par_vos + i_pol)->nots_min = min((Par_vos + i_pol)->nots_min, sBuf / 2);
 				(Par_vos + i_pol)->nots_max = max((Par_vos + i_pol)->nots_max, sBuf / 2);
 				(Par_vos + i_pol)->n_ots = off_pol;
-
+				
 				quint32 start_val = i_str * Xkadr->Nots + off_pol;
-				std::copy(Buf_s, Buf_s + sBuf, Kadr + start_val);
-				//memcpy(Kadr + i_str * Xkadr->Nots + off_pol, Buf_s, sBuf);
+				//memcpy(Kadr + start_val, Buf_s, sBuf);
+				std::copy_n(Buf_s, sBuf/2, Kadr + start_val);
 			}
 		}
 	}
+
 	//Высвобождаем память
-	free(Buf_s);
-	free(Str_up);
-	free(STR);
-	free(Str_out);
-	free(Str_up8);
+	delete[] Buf_s;
+	delete[] Str_up;
+	delete[] STR;
+	delete[] Str_out;
+	delete[] Str_up8;
 }
 
 
