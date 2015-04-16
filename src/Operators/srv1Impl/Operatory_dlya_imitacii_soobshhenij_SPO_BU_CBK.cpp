@@ -11,6 +11,7 @@ int MApplication::PODKLYUCHIT_IMIT_SPO_BU_impl()
 	if (!bu_imitator->isRunning())
 		bu_imitator->start();
 	getModuleReference<OMNIBUSModuleBU>().setInterrupter(bu_imitator.get());
+	getModuleReference<OMNIBUSModule>().setInterrupter(bu_imitator.get());
 	return SUCCESS;
 }
 
@@ -23,6 +24,7 @@ int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
 	}
 	bu_imitator->turn_off();
 	getModuleReference<OMNIBUSModuleBU>().setInterrupter(&getModuleReference<FOIModule>());
+	getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 	return SUCCESS;
 }
 

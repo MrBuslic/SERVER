@@ -325,6 +325,9 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 	if(has_error)
 		throw exc;
 
+	if ((**this)->get_os() == OMNIBUSModuleDevice::NO_SWD)
+		throw std::exception("Нет ответа");
+
 	if ((**this)->get_os() & SWD1553_BUSY)
 		throw std::exception("Абонент занят");
 
@@ -334,8 +337,11 @@ void OMNIBUSModule::ExecuteCmd(F func, bool tpo, bool test_trans)//+
 
 void OMNIBUSModule::KSFound(int KS, int chan, QVariantList data, int os)
 {
-	if ((KS==tmp_cwd)&&(!data.isEmpty()))
+	if (KS==tmp_cwd)
+	{
+		SSignalClass::Instance().toLog(QString("Зафиксирован ожидаемый обмен с КС %1 ОС %2").arg(KS).arg(os));
 		caught_os = os;
+	}
 }
 
 int OMNIBUSModule::getAwaitedOS()

@@ -394,6 +394,8 @@ signals:
 
 	void keepAlive();
 private:
+	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
+											QString&  IMYA_VYX_DIR, int max = -1);
 	bool convertFrameToQ10(	const QByteArray& ba, const QString& fname, 
 							const QString& out_path);
 	void frameDataForSync(const FrameInf& fi);

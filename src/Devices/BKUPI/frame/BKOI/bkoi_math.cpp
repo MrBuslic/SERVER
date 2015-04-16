@@ -219,6 +219,55 @@ void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 	}
 }
 
+bool BKOIMath::expectedValueSKO(const QList<QVector<quint16>* >& S_list, 
+								const QList<QVector<quint16>* >& S2_list, 
+								const double& delta_M2, const double& delta_sigma2,
+								const QByteArray& def_mask, QString& msg) const
+{
+	//формирование единой маски
+	QByteArray Mask;
+	if(!def_mask.isEmpty())
+		Mask = def_mask;
+	else
+	{
+		Mask.resize(frame_size / 2);
+		std::fill(Mask.begin(), Mask.end(), 0);
+	}
+
+	//формирование единой маски перепада
+	QByteArray MaskK;
+	dropMaskCalc(Mask, MaskK);
+	int count_work = std::count(MaskK.begin(), MaskK.end(), 0);//т.к. (1- MaskK), то считаем нули
+	if(count_work <= 1)
+	{
+		msg = "Количество рабочих отсчетов меньше или равно 1";
+		return false;
+	}
+
+	//Вычисление СКО и МО детерминированной составляющей суммарной помехи
+	BKOICalcData s1_ret_data;
+	implDeterminateVals(S_list, Mask, s1_ret_data);
+	double M1_d =  s1_ret_data.M1_d;
+	double sigma1_d =  s1_ret_data.sigma1_d;
+	BKOICalcData s2_ret_data;
+	implDeterminateVals(S2_list, Mask, s2_ret_data);
+	double M2_d =  s2_ret_data.M1_d;
+	double sigma2_d =  s2_ret_data.sigma1_d;
+
+	bool res = ((M2_d - delta_M2) <= M1_d <= (M2_d + delta_M2));
+	res &= ((sigma2_d - delta_sigma2) <= sigma1_d <= (sigma2_d + delta_sigma2));
+
+	msg += "\nОбщие данные";
+	msg +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(count_work);
+	msg +=  QString("\nМО и СКО детерминированные для серии кадров: \nМО = %1;\tСКО = %2")
+			.arg(M1_d, 12, 'f').arg(sigma1_d, 12, 'f');
+
+	msg +=  QString("\nМО и СКО детерминированные для серии эталонов: \nМО = %1;\tСКО = %2")
+			.arg(M2_d, 12, 'f').arg(sigma2_d, 12, 'f');
+
+	return res;
+}
+
 QStringList BKOIMath::implCalc(	const QList<QVector<quint16>* >& S_list, 
 								const QList<QVector<quint16>* >& S2_list, 
 								const QByteArray& def_mask, 
