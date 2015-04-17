@@ -37,6 +37,7 @@ bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str, int fla
 
 	return frame_converter.CadrAnalysis(ba, str, KadrStruct::TEXT_INF, flags);
 }
+
 bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba, 
 											QString& str, 
 											QLinkedList<VideoCadrInfo*>& video_inf)
@@ -116,7 +117,6 @@ bool BKOIInfDescriptor::calcFrameVideoParams(QString str_type, BKOIDataForMath& 
 	om_data.mask.clear();
 	BKOIMath::calcMask(zm_data.mask, mask_ba);
 	zm_data.mask.clear();
-	setFrameParams(om_data.count_in_str, om_data.frame_size);
 
 	BKOICalcData bkoi_calc;
 	return mathFrames(om_data.getFramesVect(), zm_data.getFramesVect(), mask_ba, bkoi_calc, msgs);
@@ -207,6 +207,7 @@ bool BKOIInfDescriptor::calcMath(const QString& path, const QString& et_path, co
 {
 	QByteArray mask = g_ba;
 	bool res = BKOIMath::calcGeneralMask(path, type, mask, err_list);
+	bkoi_math.setFrameSize(mask.count());
 	QDir dir(path);
 	QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_%1.q10").arg(type), 
 															QDir::NoDotAndDotDot | QDir::Files);
@@ -214,7 +215,7 @@ bool BKOIInfDescriptor::calcMath(const QString& path, const QString& et_path, co
 	QStringList et_list = dir.entryList(QStringList() << QString("*frame*.q10"),
 															QDir::NoDotAndDotDot | QDir::Files);
 	QString msg = "";
-	res &= bkoi_math.expectedValueSKO2(frames_list, et_list, m_delta, sigma_delta, mask, msg);
+	res &= bkoi_math.expectedValueSKONew(frames_list, et_list, m_delta, sigma_delta, mask, msg);
 	err_list.push_back(msg);
 	return res;
 }

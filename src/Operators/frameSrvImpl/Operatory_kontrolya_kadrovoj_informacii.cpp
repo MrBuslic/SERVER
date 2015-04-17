@@ -2304,6 +2304,31 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 		g_file.close();
 	}
 
+	/*QVector<quint16> vect;
+	QByteArray header;
+	BKOIMath::fileQ10ToWordVect("d:/test/q10/0001mbk.ik15_frame_SPK.q10", header, vect);
+	for(int i =0; i < g_ba.count(); ++i)
+	{
+		if(g_ba[i])
+			vect[i] = 0xFFFF;
+	}
+
+	QFile tmpFile("d:/test/q10/0001mbk.ik15_frame_SPK_TEST_TEST.q10");
+	tmpFile.open(QIODevice::WriteOnly);
+	QByteArray tmp_ret_ba;
+
+	for(int i =0; i < 48; ++i)
+		tmp_ret_ba.push_back(char(0x0));
+
+	for(int i = 0; i < g_ba.count(); ++i)
+	{
+		tmp_ret_ba.push_back(quint8(vect[i]));
+		tmp_ret_ba.push_back(quint8(vect[i] >> 8));
+	}
+	//	vect.push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8 )));
+	tmpFile.write(tmp_ret_ba);
+	tmpFile.close();*/
+
 	bool only_extinguish = IMYA_DIR_ZM.trimmed().isEmpty();
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
@@ -2336,7 +2361,9 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 		
 
 	toProtocol("Временное проеобразование кадров в формат q10 для кадров с открытым модулятором");
-	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR_OM, om_q10_path, 10);
+	int words_in_str = 0, frame_size = 0;
+	ik15ToQ10Params params;
+	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR_OM, om_q10_path, params, 10);
 	
 	
 	QString res_str = "";
@@ -2351,7 +2378,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 	if(!only_extinguish)
 	{
 		toProtocol("Временное проеобразование кадров в формат q10 для кадров с закрытым модулятором");
-		PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR_ZM, zm_q10_path, 10);
+		PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR_ZM, zm_q10_path, ik15ToQ10Params(), 10);
 		if(bkoi_desc.calcQ10(zm_q10_path, "SPK", zm_spk_data, err_list, &g_ba, &zm_ext_list))
 			res = LOGIC_ERROR;
 	}
@@ -2398,6 +2425,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 		if(!om_spk_data.isEmpty())
 		{
 			QStringList msgs;
+			bkoi_desc.setFrameParams(params.spk_count_in_str, params.spk_size);
 			if(!bkoi_desc.calcFrameVideoParams("ШПК", om_spk_data, zm_spk_data, g_ba, msgs))
 				res = LOGIC_ERROR;
 
@@ -2442,6 +2470,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 		{
 			QStringList msgs;
 			g_ba.clear();
+			bkoi_desc.setFrameParams(params.upk_count_in_str, params.upk_size);
 			if(!bkoi_desc.calcFrameVideoParams("УПК", om_upk_data, zm_upk_data, g_ba, msgs))
 				res = LOGIC_ERROR;
 
@@ -2460,51 +2489,10 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, 
 	return res;
 }
 
-int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
-													  QString& IMYA_VYX_DIR, int max)
-{
-	int res = SUCCESS;
-	if(!FrameConverter::checkDirPath(IMYA_VX_DIR))
-	{
-		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_VX_DIR));
-		return LOGIC_ERROR;
-	}
-	
-	if(!FrameConverter::checkDirPath(IMYA_VYX_DIR))
-		QDir(QCoreApplication::applicationDirPath()).mkpath(IMYA_VYX_DIR);
-
-	QDir vx_dir(IMYA_VX_DIR), vyx_dir(IMYA_VYX_DIR);
-	
-	QString in_path = vx_dir.absolutePath();
-	
-	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
-	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
-
-	for(int i = 0; i < end; ++i)
-	{
-		const QString& fname = files.at(i);
-		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
-		toProtocol(QString("Преобразование файла %1 в q10...").arg(tmp_fname));
-		QFile file(tmp_fname);
-		if(!file.open(QIODevice::ReadOnly))
-		{
-			toProtocol(QString("Ошибка чтения файла %1").arg(fname));
-			res = LOGIC_ERROR;
-			continue;
-		}
-		if(!convertFrameToQ10(file.readAll(), file.fileName(), IMYA_VYX_DIR))
-		{
-			toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
-			res = LOGIC_ERROR;
-		}
-	}
-
-	return res;
-}
-
 int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
-	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
+	ik15ToQ10Params params;
+	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, params, -1);
 }
 
 int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK)

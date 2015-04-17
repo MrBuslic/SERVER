@@ -6,6 +6,18 @@
 #include <tuple>
 #include "FrameConverter.h"
 
+struct ik15ToQ10Params
+{
+	ik15ToQ10Params( )
+		: upk_count_in_str(0), upk_size(0), 
+			spk_count_in_str(0), spk_size(0)
+	{}
+	int upk_count_in_str;
+	int upk_size;
+	int spk_count_in_str;
+	int spk_size;
+};
+
 class BKOIDataForMath
 {
 public:

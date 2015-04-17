@@ -124,7 +124,7 @@ public:
 								const double& delta_M2, const double& delta_sigma2,
 								const QByteArray& def_mask, QString& msg) const;
 	//Для новой методики
-	bool BKOIMath::expectedValueSKO2(const QStringList& S_list, 
+	bool BKOIMath::expectedValueSKONew(const QStringList& S_list, 
 								const QStringList& S2_list, 
 								const double& delta_M2, const double& delta_sigma2,
 								const QByteArray& def_mask, QString& msg) const;
@@ -152,7 +152,11 @@ public:
 		double& M_d, double& sigma_d, int& count_work) const;
 	
 	static bool fileQ10ToWordVect(const QString& fname, QByteArray& header_data, QVector<quint16>& vect);
+
+	bool extinguishCalcNew(const QString& path, const QString& out_path, const QStringList& еt_files, 
+							QByteArray& mask, QString& msg) const;
 private:
+	QByteArray calcG(const QVector<quint16>& S) const;
 	void implDeterminateVals(const QList<QVector<quint16>* >& S1_list, const QByteArray& Mask, 
 			BKOICalcData& retData) const;
 	/**
@@ -175,13 +179,6 @@ private:
 	*/
 	double implParamFramesCalc(const QList<QVector<quint16>* >& S_list, const QByteArray& Mask, 
 		BKOICalcData& retData, const quint32 count_work, bool modulator_on) const;
-	/**
-	*	\brief Функция вычисления минимального размера маски
-	*	\param ba - маска одного кадра
-	*	\param Mask - маска серии кадров с закрытым и открытым модулятором
-	*	\return Параметр перепада сигнала для серии кадров
-	*/
-	void minMaskCalc(const QByteArray& ba, QByteArray& Mask) const;
 	/**
 	*	\brief Функция вычисления средней амплитуды в каждом отсчете для серии 
 			кадров темнового тока
@@ -224,11 +221,11 @@ private:
 						);
 	}
 	QString sArrayDataToStr(BKOICalcData bkoi_data, bool modulator_on) const;
-private:
 	template <typename T> int sgn(T val) 
 	{
 		return (T(0) < val) - (val < T(0));
 	}
+private:
 	int delta_n;
 	int delta_m;
 	int delta_A;
