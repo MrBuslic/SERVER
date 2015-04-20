@@ -59,36 +59,19 @@ public :
 	BKOIInfDescriptor();
 	bool setMode(QString mode);
 	void setFrameParams(int b_str, quint32 frame_size);
-	bool extinguishCalc(const QVector<quint16>* S, 
-						const QByteArray& M, 
-						const QByteArray& G,
-						QVector<quint16>& R, 
-						quint32& count_mark, 
-						QString& msg) const;
 	bool checkTextInf(const QByteArray& ba, QString& str, int flags = 0);
 	bool checkVideoInfAndConvert(const QByteArray& ba, 
 									QString& str, 
 									QLinkedList<VideoCadrInfo*>& video_inf);
 	bool checkAllAndConvert(const QByteArray& ba, QString& str, QLinkedList<VideoCadrInfo*>& video_inf);
-	bool mathFrames(const QList<QVector<quint16>* >& S_list, 
-					const QList<QVector<quint16>* >& S2_list, 
-					const QByteArray& def_mask, 
-					BKOICalcData& retData,
-					QStringList& msgs);
 	void clearVideoInf()
 	{
 		frame_converter.clearFrameVideoData();
 	}
-	void setMathPrams(double mu, double delta);
 	int getQ10HeaderSize() const 
 	{
 		return bkoi_math.getQ10HeaderSize();
 	}
-	bool calcFrameVideoParams(QString str_type, BKOIDataForMath& om_data, BKOIDataForMath& zm_data, 
-				const QByteArray& def_mask, QStringList& msgs);
-	///Для старой методики
-	bool calcQ10(const QString& path, const QString& type, BKOIDataForMath& f_data, 
-			QStringList& err_list, const QByteArray* g_ba = 0, QStringList* ext_list = 0);
 	///Для новой методики
 	bool calcMath(const QString& path, const QString& et_path, const QString& type, 
 					double m_delta, double sigma_delta,	const QByteArray& g_ba, 
@@ -96,10 +79,15 @@ public :
 
 	static int calcDefect(const QVector<BKOI_D_val>& D, int d1, int d2, int d3, VideoCadrInfo* vci, 
 							QVector<BKOI_D_val>& Df);
+
+	int calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
+							const QString& type, QStringList& msg_list);
 	void setDefectParams(int delta_n, int delta_m, int delta_A)
 	{
 		 bkoi_math.setDefectParams(delta_n, delta_m, delta_A);
 	}
+	bool extinguishCalcNew(const QString& in_path, const QString& out_path, 
+				const QString& et_path, QStringList& msg_list) const;
 private:
 	//BKOIXMLParser xml_parser;
 	BKOIMath bkoi_math;

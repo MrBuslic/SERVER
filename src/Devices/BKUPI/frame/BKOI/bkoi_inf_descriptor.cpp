@@ -55,115 +55,11 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 	return res;
 }
 
-
-bool BKOIInfDescriptor::mathFrames( const QList<QVector<quint16>* >& S_list, 
-									const QList<QVector<quint16>* >& S2_list, 
-									const QByteArray& def_mask, 
-									BKOICalcData& retData,
-									QStringList& msgs)
-{
-
-	/*QSettings settings(QCoreApplication::applicationDirPath() + "/bkoi_math.ini");
-	if(!settings.contains("mu"))
-		settings.setValue("mu", 0.0);
-
-	if(!settings.contains("dif"))
-		settings.setValue("dif", 0.0);
-
-	double mu = settings.value("mu", 0.0).toDouble();
-	double dif = settings.value("dif", 0.0).toDouble();
-	settings.sync();
-
-	bkoi_math.setDiff(dif);
-	bkoi_math.setMu(mu);*/
-	msgs = bkoi_math.implCalc(S_list, S2_list, def_mask, retData);
-
-	return retData.F;
-}
-
-bool BKOIInfDescriptor::extinguishCalc( const QVector<quint16>* S, 
-										const QByteArray& M, 
-										const QByteArray& G,
-										QVector<quint16>& R, 
-										quint32& count_mark, 
-										QString& msg) const
-{
-	return bkoi_math.extinguishCalc(S, M, G, R, count_mark, msg);
-}
-
 void BKOIInfDescriptor::setFrameParams(int b_str, quint32 frame_size)
 {
 	bkoi_math.setFrameSize(frame_size);
 	bkoi_math.setWordsInStr(b_str);
 }
-
-void BKOIInfDescriptor::setMathPrams(double mu, double delta)
-{
-	bkoi_math.setMu(mu);
-	bkoi_math.setDelta(delta);
-}
-
-
-
-bool BKOIInfDescriptor::calcFrameVideoParams(QString str_type, BKOIDataForMath& om_data, BKOIDataForMath& zm_data, 
-			const QByteArray& def_mask, QStringList& msgs)
-{
-	msgs.clear();
-	msgs.push_back(QString("Для серии кадров ") + str_type);
-	msgs.push_back("----------------------------------------------------------------");
-
-	QByteArray mask_ba = def_mask;
-	BKOIMath::calcMask(om_data.mask, mask_ba);
-	om_data.mask.clear();
-	BKOIMath::calcMask(zm_data.mask, mask_ba);
-	zm_data.mask.clear();
-
-	BKOICalcData bkoi_calc;
-	return mathFrames(om_data.getFramesVect(), zm_data.getFramesVect(), mask_ba, bkoi_calc, msgs);
-}
-///Для старой методики
-bool BKOIInfDescriptor::calcQ10(const QString& path, const QString& type, BKOIDataForMath& f_data, 
-				QStringList& err_list, const QByteArray* g_ba, QStringList* ext_list)
-{
-	QDir dir(path);
-	///Формирование общей маски
-	bool res = BKOIMath::calcGeneralMask(path, type, f_data.mask, err_list, 10);
-
-	const int q10_head = getQ10HeaderSize();
-	///Чтение видеоинформации
-	QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_%1.q10").arg(type), 
-															QDir::NoDotAndDotDot | QDir::Files);
-	int end = (frames_list.count() > 10) ? 10 : frames_list.count();
-	for(int i = 0; i < end; ++i)
-	{
-		const QString& fname = frames_list.at(i);
-		QVector<quint16>* vect = new QVector<quint16>();
-		QByteArray header;
-		QString full_fname = QString("%1/%2").arg(dir.absolutePath()).arg(fname);
-		if(BKOIMath::fileQ10ToWordVect(full_fname, header, *vect))
-		{
-			f_data.frame_size = BA_Inserter::numberFromBA<quint32>(header, 0);
-			f_data.count_in_str = BA_Inserter::numberFromBA<quint32>(header, 4);
-			f_data.addVector(vect);
-		}
-		else
-		{
-			err_list.push_back(QString("Ошибка чтения файла %1").arg(full_fname));
-			res = false;
-		}
-		quint32 r_count = 0;
-		QString tmp_str = "";
-		QVector<quint16> r_arr;
-		if(type == "SPK")
-		{
-			res &= extinguishCalc(vect, f_data.mask, *g_ba, r_arr, r_count, tmp_str);
-			if(ext_list)
-				ext_list->push_back(QString("Кадр %1\n%2\n").arg(fname).arg(tmp_str));
-		}
-	}
-	return res;
-}
-
 
 int BKOIInfDescriptor::calcDefect(const QVector<BKOI_D_val>& D, int d1, int d2, int d3, VideoCadrInfo* vci, QVector<BKOI_D_val>& Df)
 {
@@ -212,10 +108,47 @@ bool BKOIInfDescriptor::calcMath(const QString& path, const QString& et_path, co
 	QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_%1.q10").arg(type), 
 															QDir::NoDotAndDotDot | QDir::Files);
 
-	QStringList et_list = dir.entryList(QStringList() << QString("*frame*.q10"),
-															QDir::NoDotAndDotDot | QDir::Files);
+
+	std::transform(frames_list.begin(), frames_list.end(), frames_list.begin(), 
+							[path](const QString& str) 
+							{return path + "/" + str;}
+				  );
+	
+	QDir et_dir(et_path);
+	QStringList et_list = et_dir.entryList(QStringList() << QString("*frame*.q10"),
+											QDir::NoDotAndDotDot | QDir::Files);
+
+	std::transform(et_list.begin(), et_list.end(), et_list.begin(), 
+							[et_path](const QString& str) 
+							{return et_path + "/" + str;}
+					  );
+
+
+	res &= BKOIMath::calcGeneralMask(et_path, "", mask, err_list);
+
 	QString msg = "";
 	res &= bkoi_math.expectedValueSKONew(frames_list, et_list, m_delta, sigma_delta, mask, msg);
 	err_list.push_back(msg);
+
 	return res;
+}
+
+int BKOIInfDescriptor::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
+											const QString& type, QStringList& msg_list)
+{
+	return bkoi_math.calcDefectNew(D, path, type, msg_list);
+}
+
+
+bool BKOIInfDescriptor::extinguishCalcNew(const QString& in_path, const QString& out_path, 
+				const QString& et_path, QStringList& msg_list) const
+{
+	QDir et_dir(et_path);
+	QStringList et_list = et_dir.entryList(QStringList() << QString("*frame*.q10"),
+															QDir::NoDotAndDotDot | QDir::Files);
+
+	for(int i = 0; i < et_list.count(); ++i)
+		et_list[i] = et_path + "/" + et_list[i];
+
+	return bkoi_math.extinguishCalcNew(in_path, out_path, et_list, msg_list);
 }
