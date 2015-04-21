@@ -154,7 +154,7 @@ bool BKOIMath::expectedValueSKONew(const QStringList& S_list,
 
 //Дефекты
 int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
-		const QString& type, QStringList& msg_list)
+		const QString& type, QStringList& msg_list, const QByteArray& g_ba)
 {
 	int NO = 0;
 	
@@ -164,20 +164,20 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 		return 1;
 	}
 	QStringList err_list;
-	QByteArray mask;
+	QByteArray mask = g_ba;
 	bool res = calcGeneralMask(path, type, mask, err_list);
 
 	int count_work = std::count(mask.begin(), mask.end(), 0);//т.к. (1- MaskK), то считаем нули
 	if(count_work > 1)
 	{
-		msg_list.push_back(QString("Количество рабочих отсчетов меньше или равно %1").arg(count_work));
+		msg_list.push_back(QString("Количество рабочих отсчетов %1").arg(count_work));
 		QDir dir(path);
 		QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_%1.q10").arg(type), 
 																QDir::NoDotAndDotDot | QDir::Files);
 		for(int i = 0; i < frames_list.count(); ++i)
 			frames_list[i] = path + "/" + frames_list[i];
 
-		double m = 0.0, sigma = 0.0;//sigma не нужyа но новую функцию из-за ее наличия в расчетах писать не буду!
+		double m = 0.0, sigma = 0.0;//sigma не нужна но новую функцию из-за ее наличия в расчетах писать не буду!
 		QString tmp_str = implDeterminateValsFiles(frames_list, mask, m, sigma, count_work);
 		if(!tmp_str.isEmpty())
 			msg_list.push_back(tmp_str);
@@ -188,10 +188,11 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 			msg_list.push_back("Ошибка: отсуствуют кадры");
 			return D.count();
 		}
+		
 		foreach(const QString& fname, frames_list)
 		{
-			QVector<BKOI_D_val> Df;
-			int not_found = 0;
+			QVector<BKOI_D_val> Df, fake_D, external_D;
+			int num = 0, not_found = 0;
 
 			//-------------------Convert-------------------------------//
 			QByteArray h_ba;
@@ -222,27 +223,21 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 						}
 					}
 				}
-				if( ( sgn(m - itr->A) == sgn(m - AA_alfa) ) && ( std::abs(m - AA_alfa) > (delta_A * std::abs(m - itr->A) / 100) ) )
-						Df.push_back(BKOI_D_val(nn_alfa, mm_alfa, AA_alfa));
+				QString find_res = "";
+				if( (sgn(m - itr->A) == sgn(m - AA_alfa) ) && ( std::abs(m - AA_alfa) > (delta_A * std::abs(m - itr->A) / 100) ))
+						find_res = " дефект найден";
 				else
+				{
 					++not_found;
+
+					find_res =  (AA_alfa > 1024) ? " в маскируемом отсчете" : " неожидаемый дефект" ;
+				}
+				msg_list.push_back(QString("№%1(%3, %4) A(%2) - %5").arg(++num)
+						.arg(AA_alfa).arg(nn_alfa).arg(mm_alfa).arg(find_res));
 			}
 			if(not_found)
-			{
 				msg_list.push_back(QString("Количество ненайденных дефектов %1 в кадре %2")
 									.arg(not_found).arg(fname));
-		
-				if(!Df.isEmpty())
-				{
-					msg_list.push_back("Найденные дефекты: ");
-					for(int i = 0; i < Df.count(); ++i)
-						msg_list.push_back(QString("№%1(%3, %4) A(%2)").arg(i + 1).arg(Df[i].A)
-																		 .arg(Df[i].x).arg(Df[i].y)
-										  );
-				}
-				else
-					msg_list.push_back("Ошибка: дефекты не обнаружены");
-			}
 			NO += not_found;
 		}
 	}
@@ -368,6 +363,11 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		return false;
 	}
 
+	if(frames_list.isEmpty())
+	{
+		msg_list.push_back("Ошибка: отсутствуют кадры ШПК");
+		return false;
+	}
 	int n = frames_list.count();
 
 	if(n != mask_list.count())
@@ -377,20 +377,35 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		return false;
 	}
 
-	if(n != еt_files.count())
-	{
-		msg_list.push_back(QString("Ошибка: количество кадров темнового тока не совпадает " \
-				"с количеством эталонов").arg(n).arg(еt_files.count()));
-
-		return false;
-	}
-
 	QVector<quint16> et_vect;
 	fileQ10ToWordVect(еt_files[0], QByteArray(), et_vect);
 
 	QByteArray g_ba = calcG(et_vect);
+
+	int q10_header_size = getQ10HeaderSize();
+
+	//Запись гасящей в q10
+	QFile g_file(out_path + "/G.q10");
+	if(!g_file.open(QIODevice::WriteOnly))
+	{
+		msg_list.push_back(QString("Невозможно записать файл %1\n%2").arg(g_file.fileName())
+																 .arg(g_file.errorString()));
+		res = false;
+	}
+	else
+	{
+		QByteArray tmp_g_ba;
+		int m = g_ba.count();
+		tmp_g_ba.resize(m * 2 + q10_header_size);
+		std::fill(tmp_g_ba.begin(), tmp_g_ba.end(), 0);
+		for(int i = 0; i < m; ++i)
+			tmp_g_ba[i*2 + q10_header_size] = g_ba[i];
+
+		g_file.write(tmp_g_ba);
+		g_file.close();
+	}	
 	QByteArray R;
-	R.resize(g_ba.count());
+	R.resize(g_ba.count() * 2 + q10_header_size);
 	std::fill(R.begin(), R.end(), 0);
 
 	int all_r_count = 0;
@@ -419,17 +434,19 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 						.arg(mark_count);
 
 		for(int j = 0; j < s_vect.count(); ++j)
-		{
-			if((mask_ba[j] == char(0)) && (g_ba[j] == char(1)) && (s_vect[j] > 0))
+		{	
+			if(!mask_ba[j] && (g_ba[j] != char(0x0)) && (s_vect[j] > 0))
 			{
-				R[j] = 1;
+				//R[j*2 + q10_header_size] = 1;
 				++r_count;
 			}
 		}
-		QFile r_file(QString("%1/r_frame%2").arg(out_path).arg(i+1, 5, 10, QChar('0')));
+		/*QFile r_file(QString("%1/r_frame%2.q10").arg(out_path).arg(i+1, 5, 10, QChar('0')));
 		if(!r_file.open(QIODevice::WriteOnly))
 		{
-			msg_list.push_back(QString("Невозможно записать файл %1").arg(r_file.fileName()));
+			msg_list.push_back(QString("Невозможно записать файл %1\n%2").arg(r_file.fileName())
+																		.arg(r_file.errorString()));
+			
 			res = false;
 		}
 		
@@ -437,7 +454,7 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		msg_list.push_back(msg);
 
 		r_file.write(R);
-		r_file.close();
+		r_file.close();*/
 		all_r_count += r_count;
 	}
 	return !all_r_count;

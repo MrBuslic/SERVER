@@ -81,7 +81,7 @@ public :
 							QVector<BKOI_D_val>& Df);
 
 	int calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
-							const QString& type, QStringList& msg_list);
+							const QString& type, QStringList& msg_list, const QByteArray& g_ba);
 	void setDefectParams(int delta_n, int delta_m, int delta_A)
 	{
 		 bkoi_math.setDefectParams(delta_n, delta_m, delta_A);

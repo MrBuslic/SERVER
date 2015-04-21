@@ -134,9 +134,9 @@ bool BKOIInfDescriptor::calcMath(const QString& path, const QString& et_path, co
 }
 
 int BKOIInfDescriptor::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
-											const QString& type, QStringList& msg_list)
+					const QString& type, QStringList& msg_list, const QByteArray& g_ba)
 {
-	return bkoi_math.calcDefectNew(D, path, type, msg_list);
+	return bkoi_math.calcDefectNew(D, path, type, msg_list, g_ba);
 }
 
 

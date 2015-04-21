@@ -2185,7 +2185,40 @@ bool removeDir(const QString & dirName)
     return result;
 }
 
-int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP)
+bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
+{
+	err.clear();
+	if(fname.isEmpty())
+	{
+		err = "КОнтроль без учета \"гасящего\" кадра: имя файла не задано";
+		return false;
+	}
+	if(!FrameConverter::checkDirPath(fname))
+	{
+		err = QString("Ошибка при чтении файла с кадром \"Гасящего\": директория  %1" 
+							"не существует\nРасчет будет без кадра \"гасящего\".").arg(fname);
+		return false;
+	}
+	QFile g_file(fname);
+	if(g_file.open(QIODevice::ReadOnly))
+	{
+		const int q10_header_size = 48;
+		QByteArray tmp_g_ba = g_file.readAll();
+		tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
+		for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
+		{
+			g_ba.push_back(*itr);
+			if(++itr == end)
+				break;
+		}
+	}
+	g_file.close();
+	
+	return true;
+}
+
+int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, 
+											int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
 	struct
@@ -2203,16 +2236,15 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1
 			return d_vect;
 		}
 	}convertQVariantLisToBKOIVect;
-	QString cur_mode = (frame_source == MKI) ? 
-							(*getModuleReference<MKIModule>())->get_mode() 
-							: (*getModuleReference<MKPRMModule>())->get_mode();
-
-	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
-		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
 	
 	if(!FrameConverter::checkDirPath(IMYA_DIR))
 		throw std::logic_error(QString("Ошибка: директория %1 не существует")
 								.arg(IMYA_DIR).toLocal8Bit());
+
+	QByteArray g_ba;
+	QString err_str = "";
+	if(!readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str))
+		toProtocol(err_str);
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
@@ -2234,23 +2266,26 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1
 		msg_list.push_back("-------------------------------------ШПК-------------------------------------");
 		QVector<BKOI_D_val> BKOI_SHPK_vect = convertQVariantLisToBKOIVect(D_SHPK1);
 		bkoi_desc.setFrameParams(params.spk_count_in_str, params.spk_size);
-		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "SPK", msg_list);
+		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "SPK", msg_list, g_ba);
 	}
 
-
+	g_ba.clear();
 	if(D_UPK1.count() > 0)
 	{
 		msg_list.push_back("-------------------------------------УПК-------------------------------------");
 		QVector<BKOI_D_val> BKOI_SHPK_vect = convertQVariantLisToBKOIVect(D_UPK1);
 		bkoi_desc.setFrameParams(params.upk_count_in_str, params.upk_size);
-		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "UPK", msg_list);
+		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "UPK", msg_list, g_ba);
 	}
 
 	foreach(const QString& msg, msg_list)
 		toProtocol(msg);
 	
 	removeDir(q10_path);
-	
+
+	if(NO_SPK || NO_UPK)
+		res = LOGIC_ERROR;
+
 	return res;
 }
 
@@ -2275,25 +2310,37 @@ int MApplication::KONTROL_STR_GAS_impl(QString IMYA_DIR, QString ETALON)
 		toProtocol(QString("Ошибка: директория %1 не существует").arg(ETALON));
 		return LOGIC_ERROR;
 	}
+	QString q10_path = QCoreApplication::applicationDirPath() + "/kontrol_str_gas_q10";
 
-	QString r_dir = "r_matrix";
-	QDir out_dir(IMYA_DIR + "/" + r_dir);
-	out_dir.mkdir(r_dir);
+	if(!removeDir(q10_path))
+		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(q10_path));
+
+	ik15ToQ10Params params;
+	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR, q10_path, params);
+
+	QString r_dir = IMYA_DIR + "/" +"g_data";
+	QDir out_dir(r_dir);
+	out_dir.mkpath(r_dir);
 
 	QStringList msg_list;
 	msg_list.push_back("Определение состояния БАО и тракта передачи информации "\
 						"по \"Гасящему\" импульсу в кадре ШПК БАО");
 
-	res &= !bkoi_desc.extinguishCalcNew(IMYA_DIR, ETALON, out_dir.absolutePath(), msg_list);
+	bkoi_desc.setFrameParams(params.spk_count_in_str, params.spk_size);
+	res &= !bkoi_desc.extinguishCalcNew(q10_path, out_dir.absolutePath(), ETALON, msg_list);
 
 	foreach(const QString& msg, msg_list)
 		toProtocol(msg);
+
+	if(!removeDir(q10_path))
+		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(q10_path));
 
 	return res;
 }
 
 
-int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS)
+int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, 
+							double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
 
@@ -2312,30 +2359,9 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 	
 	//Формирование G матрицы для рассчета гасящей и для формирования маски
 	QByteArray g_ba;
-	if(!IMYA_FAJLA_GAS.isEmpty() && !FrameConverter::checkDirPath(IMYA_FAJLA_GAS))
-	{
-		toProtocol(QString("Ошибка при чтении файла с кадром \"Гасящего\": директория  %1" 
-							"не существует\nРасчет будет без кадра \"гасящего\".").arg(IMYA_FAJLA_GAS));
-		res = LOGIC_ERROR;
-	}
-	else
-	{
-		QFile g_file(IMYA_FAJLA_GAS);
-		if(g_file.open(QIODevice::ReadOnly))
-		{
-			const int q10_header_size = 48;
-			QByteArray tmp_g_ba = g_file.readAll();
-			tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
-			for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
-			{
-				g_ba.push_back(*itr);
-				if(++itr == end)
-					break;
-			}
-		}
-		g_file.close();
-	}
-
+	QString err_str = "";
+	if(!readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str))
+		toProtocol(err_str);
 
 	QString app_path = QCoreApplication::applicationDirPath();
 	QString q10_path = app_path + "/kontrol_si_bao_q10";

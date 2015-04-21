@@ -96,7 +96,8 @@ bool FrameConverter::setMode(QString _mode)
 		}
 	} readParams;
 
-
+	if(mode == _mode)
+		return true;
 
 	if((_mode != "ПИ8") && (_mode != "ПИ15")) 
 		return false;

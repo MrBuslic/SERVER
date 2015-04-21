@@ -45,7 +45,7 @@ public:
 
 	//Для новой методики
 	int calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
-							const QString& type, QStringList& msg_list);
+		const QString& type, QStringList& msg_list, const QByteArray& g_ba);
 
 	static int getQ10HeaderSize() 
 	{
