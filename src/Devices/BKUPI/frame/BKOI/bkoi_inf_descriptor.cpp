@@ -55,8 +55,10 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 	return res;
 }
 
-void BKOIInfDescriptor::setFrameParams(int b_str, quint32 frame_size)
+void BKOIInfDescriptor::switchFrameParams(const QString& type)
 {
+	int b_str = frame_converter.getStrLength(type);
+	int frame_size = b_str * frame_converter.getStrCount(type);
 	bkoi_math.setFrameSize(frame_size);
 	bkoi_math.setWordsInStr(b_str);
 }

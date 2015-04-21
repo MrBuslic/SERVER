@@ -395,14 +395,14 @@ signals:
 
 	void keepAlive();
 private:
+	QString getPathForQ10Files(const QString& path);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
 	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
 											QString&  IMYA_VYX_DIR, 
-											ik15ToQ10Params& params,
 											int max = -1);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
 	bool convertFrameToQ10(	const QByteArray& ba, const QString& fname, 
-							const QString& out_path, ik15ToQ10Params& params);
+							const QString& out_path);
 	void frameDataForSync(const FrameInf& fi);
 	bool compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData);
 	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \

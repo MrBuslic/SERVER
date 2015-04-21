@@ -2161,30 +2161,6 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 	return res;
 }
 
-///Для удаления временных папок в операторе КОНТРОЛЬ_СИ_БАО
-bool removeDir(const QString & dirName)
-{
-    bool result = true;
-    QDir dir(dirName);
-
-    if (dir.exists(dirName)) 
-	{
-        Q_FOREACH(QFileInfo info, dir.entryInfoList(QDir::NoDotAndDotDot | QDir::System 
-					| QDir::Hidden  | QDir::AllDirs | QDir::Files, QDir::DirsFirst)) 
-		{
-            if (info.isDir())
-                result = removeDir(info.absoluteFilePath());
-            else 
-                result = QFile::remove(info.absoluteFilePath());
-
-            if (!result)
-                return result;
-        }
-        result = dir.rmdir(dirName);
-    }
-    return result;
-}
-
 bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 {
 	err.clear();
@@ -2251,21 +2227,17 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
-	
-	QString q10_path = QCoreApplication::applicationDirPath() + "/defect_tmp_q10_dir";
-	removeDir(q10_path);
-	ik15ToQ10Params params;
-	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR, q10_path, params, 10);
 	bkoi_desc.setDefectParams(STOLB, STR, AMP);
+
+	QString q10_path = getPathForQ10Files(IMYA_DIR);
 
 	QStringList msg_list; 
 	int NO_SPK = 0, NO_UPK = 0;
-	
 	if(D_SHPK1.count() > 0)
 	{
 		msg_list.push_back("-------------------------------------ШПК-------------------------------------");
 		QVector<BKOI_D_val> BKOI_SHPK_vect = convertQVariantLisToBKOIVect(D_SHPK1);
-		bkoi_desc.setFrameParams(params.spk_count_in_str, params.spk_size);
+		bkoi_desc.switchFrameParams("SPK");
 		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "SPK", msg_list, g_ba);
 	}
 
@@ -2274,14 +2246,12 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1
 	{
 		msg_list.push_back("-------------------------------------УПК-------------------------------------");
 		QVector<BKOI_D_val> BKOI_SHPK_vect = convertQVariantLisToBKOIVect(D_UPK1);
-		bkoi_desc.setFrameParams(params.upk_count_in_str, params.upk_size);
+		bkoi_desc.switchFrameParams("UPK");
 		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "UPK", msg_list, g_ba);
 	}
 
 	foreach(const QString& msg, msg_list)
 		toProtocol(msg);
-	
-	removeDir(q10_path);
 
 	if(NO_SPK || NO_UPK)
 		res = LOGIC_ERROR;
@@ -2310,13 +2280,7 @@ int MApplication::KONTROL_STR_GAS_impl(QString IMYA_DIR, QString ETALON)
 		toProtocol(QString("Ошибка: директория %1 не существует").arg(ETALON));
 		return LOGIC_ERROR;
 	}
-	QString q10_path = QCoreApplication::applicationDirPath() + "/kontrol_str_gas_q10";
-
-	if(!removeDir(q10_path))
-		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(q10_path));
-
-	ik15ToQ10Params params;
-	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR, q10_path, params);
+	QString q10_path = getPathForQ10Files(IMYA_DIR);
 
 	QString r_dir = IMYA_DIR + "/" +"g_data";
 	QDir out_dir(r_dir);
@@ -2326,14 +2290,11 @@ int MApplication::KONTROL_STR_GAS_impl(QString IMYA_DIR, QString ETALON)
 	msg_list.push_back("Определение состояния БАО и тракта передачи информации "\
 						"по \"Гасящему\" импульсу в кадре ШПК БАО");
 
-	bkoi_desc.setFrameParams(params.spk_count_in_str, params.spk_size);
+	bkoi_desc.switchFrameParams("SPK");
 	res &= !bkoi_desc.extinguishCalcNew(q10_path, out_dir.absolutePath(), ETALON, msg_list);
 
 	foreach(const QString& msg, msg_list)
 		toProtocol(msg);
-
-	if(!removeDir(q10_path))
-		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(q10_path));
 
 	return res;
 }
@@ -2363,15 +2324,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 	if(!readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str))
 		toProtocol(err_str);
 
-	QString app_path = QCoreApplication::applicationDirPath();
-	QString q10_path = app_path + "/kontrol_si_bao_q10";
-	if(!removeDir(q10_path))
-		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(q10_path));
-
-	toProtocol("Временное проеобразование кадров в формат q10");
-	int words_in_str = 0, frame_size = 0;
-	ik15ToQ10Params params;
-	PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_DIR, q10_path, params);
+	QString q10_path = getPathForQ10Files(IMYA_DIR);
 	
 	QStringList msg_list;
 	
@@ -2401,7 +2354,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 	if(spk_count > 0)
 	{
 		msg_list.push_back("---------------------------------------------------ШПК---------------------------------------------------");
-		bkoi_desc.setFrameParams(params.spk_count_in_str, params.spk_size);
+		bkoi_desc.switchFrameParams("SPK");
 		tmp_res = bkoi_desc.calcMath(q10_path, ET_SHPK, "SPK", MO_POGRESH, SKO_POGRESH, g_ba,msg_list);
 
 	}
@@ -2419,7 +2372,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 	if(upk_count > 0)
 	{
 		msg_list.push_back("---------------------------------------------------УПК---------------------------------------------------");
-		bkoi_desc.setFrameParams(params.upk_count_in_str, params.upk_size);
+		bkoi_desc.switchFrameParams("UPK");
 		tmp_res &= bkoi_desc.calcMath(q10_path, ET_UPK, "UPK", MO_POGRESH, SKO_POGRESH, g_ba,msg_list);
 	}
 	
@@ -2433,17 +2386,13 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 
 	foreach(const QString& msg, msg_list)
 		toProtocol(msg);
-	
-	if(!removeDir(q10_path))
-		toProtocol(QString("Невозможно удалить вспомогательную директорию %1").arg(q10_path));
 
 	return res;
 }
 
 int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
-	ik15ToQ10Params params;
-	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, params, -1);
+	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
 
 int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK)

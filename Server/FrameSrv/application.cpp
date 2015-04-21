@@ -659,7 +659,7 @@ void VciDataInQ10Header(const VideoCadrInfo* vci, const int q10_header_size, QBy
 }
 
 bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
-								const QString& out_path, ik15ToQ10Params& params)
+								const QString& out_path)
 {
 	bool res = true;
 
@@ -686,17 +686,6 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 		const int q10_header_size = bkoi_desc.getQ10HeaderSize();
 		QByteArray ret_ba;
 		ret_ba.resize(q10_header_size + vci->array_video.count() * 2);
-
-		if(vci->type == "SPK")
-		{
-			params.spk_size = vci->count_number * vci->string_number;
-			params.spk_count_in_str = vci->count_number;
-		}
-		else
-		{
-			params.upk_size = vci->count_number * vci->string_number;
-			params.upk_count_in_str = vci->count_number;
-		}
 		VciDataInQ10Header(vci, q10_header_size, ret_ba);
 		
 		file.write(ret_ba);
@@ -715,7 +704,6 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 
 int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
 													  QString& IMYA_VYX_DIR, 
-													  ik15ToQ10Params& params,
 													  int max)
 {
 	int res = SUCCESS;
@@ -746,7 +734,7 @@ int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
 			res = LOGIC_ERROR;
 			continue;
 		}
-		if(!convertFrameToQ10(file.readAll(), file.fileName(), IMYA_VYX_DIR, params))
+		if(!convertFrameToQ10(file.readAll(), file.fileName(), IMYA_VYX_DIR))
 		{
 			toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
 			res = LOGIC_ERROR;
@@ -754,4 +742,43 @@ int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
 	}
 
 	return res;
+}
+
+///Для удаления временных папок в операторе КОНТРОЛЬ_СИ_БАО
+bool removeDir(const QString & dirName)
+{
+    bool result = true;
+    QDir dir(dirName);
+
+    if (dir.exists(dirName)) 
+	{
+        Q_FOREACH(QFileInfo info, dir.entryInfoList(QDir::NoDotAndDotDot | QDir::System 
+					| QDir::Hidden  | QDir::AllDirs | QDir::Files, QDir::DirsFirst)) 
+		{
+            if (info.isDir())
+                result = removeDir(info.absoluteFilePath());
+            else 
+                result = QFile::remove(info.absoluteFilePath());
+
+            if (!result)
+                return result;
+        }
+        result = dir.rmdir(dirName);
+    }
+    return result;
+}
+
+QString MApplication::getPathForQ10Files(const QString& path)
+{
+	QDir dir(path);
+	QStringList files = dir.entryList(QStringList() << QString("*frame*.q10"), QDir::NoDotAndDotDot | QDir::Files);
+	if(files.count())
+		return path;
+
+	QString q10_path = QCoreApplication::applicationDirPath() + "/tmp_dir_for_convert_Q10";
+	removeDir(q10_path);
+	QString tmp_path = path;
+	PREOBRAZ_KADR_V_KU10_With_Max_Limit(tmp_path, q10_path);
+
+	return q10_path;
 }
