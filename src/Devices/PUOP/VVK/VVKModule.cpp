@@ -132,18 +132,3 @@ void VVKModuleDevice::config_u()
 
 }
 
-void VVKModuleDevice::config_u_is() // доделать конфигурацию линии выхода и входа
-{
-	int err = unvvk4_config_MeasureLine(handler, 0/*все*/, 0/*откл*/);
-	if (err)
-		format_message("Ошибка отключения измерительных линий 0x%X (%s)", err);
-
-	err = unvvk4_config_MeasureLine(handler, 3, 1/*подкл*/);
-	if (err)
-		format_message("Ошибка подключения измерительной линии Eo/Io 0x%X (%s)", err);
-
-	err = unvvk4_config_MeasureLine(handler, 2, 1/*подкл*/);
-	if (err)
-		format_message("Ошибка подключения измерительной линии Eo/Io 0x%X (%s)", err);
-
-}
