@@ -359,6 +359,14 @@ public:
 	{
 		return string_length * string_count;
 	}
+	int getStrLength(const QString& type)
+	{
+		return (type == "SPK") ? SPK.string_length : UPK.string_length;
+	}
+	int getStrCount(const QString& type)
+	{
+		return (type == "SPK") ? SPK.string_count : UPK.string_count;
+	}
 private:
 	//Длина строки в исходном кадре
 	unsigned short string_length;

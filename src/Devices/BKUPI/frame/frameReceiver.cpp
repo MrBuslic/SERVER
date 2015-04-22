@@ -787,7 +787,6 @@ QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, 
 QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, 
 										int bytes_in_str, QList<QByteArray>& ret_list)
 {
-
 	QString res = "";
 	QFile file(f_name);
 	if(!file.open(QIODevice::ReadOnly))

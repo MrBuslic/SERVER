@@ -27,6 +27,14 @@ public:
 	bool setMode(QString _mode);
 
 	static bool checkDirPath(QString& path);
+	int getStrLength(const QString& type)
+	{
+		return kadr_struct.getStrLength(type);
+	}
+	int getStrCount(const QString& type)
+	{
+		return kadr_struct.getStrCount(type);
+	}
 private:
 	QString mode;
 	//Флажок снятия ПСП
