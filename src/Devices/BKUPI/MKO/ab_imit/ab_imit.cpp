@@ -10,25 +10,31 @@ AB_Imitator::AB_Imitator(CHANNELS _chan, int _addr) : QThread(), imit_event(Crea
 
 void AB_Imitator::turn_on()
 {
+	mutex.lock();
 	on = true;
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab == NULL)
 		omni_handler->addAbonent(chan, addr, true);
+	mutex.unlock();
 }
 
 void AB_Imitator::turn_off()
 {
+	mutex.lock();
 	on = false;
 	working = false;
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab != NULL)
 		omni_handler->removeAbonent(chan, addr, true);
+	mutex.unlock();
 }
 
 void AB_Imitator::start_program()
 {
+	mutex.lock();
 	working = true;
-	SetEvent(imit_start);
+	mutex.unlock();
+	//SetEvent(imit_start);
 }
 
 void AB_Imitator::run()
@@ -71,6 +77,7 @@ void AB_Imitator::run()
 
 void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 {
+	mutex.lock();
 	if (on && working)
 	{
 		try
@@ -98,11 +105,14 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 		}
 
 	}
+	mutex.unlock();
 }
 
 void AB_Imitator::add_data_bv(int bv, Imit& _imit_data)
 {
+	mutex.lock();
 	imit_data_bv.insert(bv, _imit_data);
+	mutex.unlock();
 }
 
 void AB_Imitator::add_data(Imit _imit_data)
@@ -112,6 +122,9 @@ void AB_Imitator::add_data(Imit _imit_data)
 
 void AB_Imitator::clear_data()
 {
+	mutex.lock();
 	working = false;
 	imit_data.clear();
+	imit_data_bv.clear();
+	mutex.unlock();
 }
