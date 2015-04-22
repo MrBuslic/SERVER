@@ -144,10 +144,10 @@ bool BKOIMath::expectedValueSKONew(const QStringList& S_list,
 	msg += "\nОбщие данные";
 	msg +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(count_work);
 	msg +=  QString("\nМО и СКО детерминированные для серии кадров: \nМО = %1;\tСКО = %2")
-			.arg(M1_d, 12, 'f').arg(sigma1_d, 12, 'f');
+			.arg(M1_d, 20, 'f', 13).arg(sigma1_d, 20, 'f', 13);
 
 	msg +=  QString("\nМО и СКО детерминированные для серии эталонов: \nМО = %1;\tСКО = %2")
-			.arg(M2_d, 12, 'f').arg(sigma2_d, 12, 'f');
+			.arg(M2_d, 20, 'f', 13).arg(sigma2_d, 20, 'f', 13);
 
 	return res;
 }
