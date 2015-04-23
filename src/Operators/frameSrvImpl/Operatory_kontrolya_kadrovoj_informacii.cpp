@@ -2344,10 +2344,10 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 			toProtocol(QString("Ошибка: директория %1 не существует").arg(ET_SHPK));
 	}
 
-	if(!FrameConverter::checkDirPath(ET_SHPK))
+	if(!FrameConverter::checkDirPath(ET_UPK))
 	{
 		if(flag_upk)
-			toProtocol(QString("Ошибка: директория %1 не существует").arg(ET_SHPK));
+			toProtocol(QString("Ошибка: директория %1 не существует").arg(ET_UPK));
 	}
 	int spk_count = QDir(ET_SHPK).entryList(QStringList() << QString("*frame*.q10"),
 							QDir::NoDotAndDotDot | QDir::Files).count();
