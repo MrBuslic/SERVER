@@ -1585,7 +1585,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	STOP_PRIEM_MKPRM_impl();
 	STOP_CHTENIE_FAJLOV_KADRA_impl();
 
-	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
+	infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 
@@ -1611,7 +1611,7 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	int res = SUCCESS;
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	mki_dev->stopMKIreceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров%1\n")
+	infToFile(QString("Остановлен прием кадров%1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -1791,7 +1791,7 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 	STOP_PRIEM_VCH_impl();
 	STOP_CHTENIE_FAJLOV_KADRA_impl();
 
-	emit infToFile(QString("Начат прием кадров с МКИ %1\n")
+	infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 
@@ -1873,7 +1873,7 @@ int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMI
 int MApplication::STOP_CHTENIE_FAJLOV_KADRA_impl()
 {
 	rf_th.stopThread();
-	emit infToFile(QString("Остановлен прием кадров %1\n")
+	infToFile(QString("Остановлен прием кадров %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return SUCCESS;
@@ -2049,7 +2049,7 @@ int MApplication::STOP_PRIEM_MKPRM_impl()
 {
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	int res = !mkprm_dev->stopReceiveFrames();
-	emit infToFile(QString("Остановлен прием кадров%1\n")
+	infToFile(QString("Остановлен прием кадров%1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 					);
 	return res;
@@ -2484,5 +2484,9 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 	return res;
 }
 
-
+int MApplication::VYVESTI_VCH_impl(QString SOOBSHHENIE)
+{
+	infToFile(SOOBSHHENIE, false);
+	return SUCCESS;
+}
 

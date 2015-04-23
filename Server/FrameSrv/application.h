@@ -310,6 +310,7 @@ public slots:
 	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
 	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK);
+	int VYVESTI_VCH(QString SOOBSHHENIE);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
@@ -341,7 +342,7 @@ public slots:
 	void fullKontrolInf(FrameInf* ind, bool sync_frame);
 	///Соединение с монитором
 	bool connect_to_monitor();
-	void infToFile(QString str);
+	void infToFile(QString str, bool with_time_mark = true);
 	/**
 	 *	\brief Получение временной метки
 	 *

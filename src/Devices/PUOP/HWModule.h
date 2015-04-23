@@ -238,7 +238,8 @@ public:
 	QString time_stamp()
 	{
 		QString tmp;
-		emit timeStamp(tmp);
+		if (!monitor.isNull())
+			emit timeStamp(tmp);
 		return tmp;
 	}
 private:
