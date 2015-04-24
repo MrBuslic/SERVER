@@ -551,7 +551,7 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 			do
 			{
 				if(!tcp_socket->waitForReadyRead(3000))
-					return emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
+					return ;//emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
 											"Ошибка при работе с портом %1 : %2").arg(port).arg(tcp_socket->errorString()));
 
 				QByteArray tmp_ba = tcp_socket->readAll();
