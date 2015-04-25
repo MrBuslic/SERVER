@@ -74,7 +74,7 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
 			Qt::DirectConnection);
 
-	connect(signalObj, SIGNAL(toFrameLogs(QString)), this, SLOT(toFrameLog(QString)), \
+	connect(signalObj, SIGNAL(toFrameLogs(QString)), this, SIGNAL(toFrameLog(QString)), \
 			Qt::DirectConnection);
 
 	connect(&rf_th,  SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
@@ -579,7 +579,7 @@ void MApplication::infToFile(QString str, bool with_time_mark)
 	if(with_time_mark)
 		SSignalClass::Instance().toFrameLog(str);
 	else
-		toFrameLog(str);
+		emit toFrameLog(str);
 	str = "\n" + str;
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();

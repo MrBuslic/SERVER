@@ -579,8 +579,8 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 	}
 
 	ret_str += "\n" + inf_str;
-	if(!err_str.isEmpty())
-		emit toProtocol(err_str);
+	/*if(!err_str.isEmpty())
+		emit toProtocol(err_str);*/
 
 	QMutexLocker lock(&mutex);
 	frames_inf.push_back(fi);
