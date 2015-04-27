@@ -551,7 +551,7 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 			do
 			{
 				if(!tcp_socket->waitForReadyRead(3000))
-					return emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
+					return ;//emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
 											"Ошибка при работе с портом %1 : %2").arg(port).arg(tcp_socket->errorString()));
 
 				QByteArray tmp_ba = tcp_socket->readAll();
@@ -778,7 +778,7 @@ void FrameTcpReceiver::run()
 QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 {
 	res.clear();
-	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum));
+	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum, 5, 10, QChar('0')));
 	QList<QByteArray> ret_list;
 	res = readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
 	return ret_list;
@@ -787,7 +787,6 @@ QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, 
 QString FrameTcpReceiver::readFrameStrs(QString f_name, int startStrNum, int endStrNum, 
 										int bytes_in_str, QList<QByteArray>& ret_list)
 {
-
 	QString res = "";
 	QFile file(f_name);
 	if(!file.open(QIODevice::ReadOnly))

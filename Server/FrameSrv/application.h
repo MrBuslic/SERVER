@@ -304,11 +304,13 @@ public slots:
 	int STOP_PRIEM_MKPRM();
 	int MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA);
 	int TEK_REZHIM_PRIEMA_INF(QString& REZHIM);
-	int KONTROL_SI_BAO(QString IMYA_DIR_OM, QString IMYA_DIR_ZM, double POROG_KOEF, double MIN_RAZN, QString IMYA_FAJLA_GAS);
+	int KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON);
+	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
 	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
-	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D1, int STOLB, int STR, int AMP);
+	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
 	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK);
+	int VYVESTI_VCH(QString SOOBSHHENIE);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI);
@@ -340,7 +342,7 @@ public slots:
 	void fullKontrolInf(FrameInf* ind, bool sync_frame);
 	///Соединение с монитором
 	bool connect_to_monitor();
-	void infToFile(QString str);
+	void infToFile(QString str, bool with_time_mark = true);
 	/**
 	 *	\brief Получение временной метки
 	 *
@@ -394,8 +396,12 @@ signals:
 
 	void keepAlive();
 private:
+	QString getPathForQ10Files(const QString& path);
+	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
 	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
-											QString&  IMYA_VYX_DIR, int max = -1);
+											QString&  IMYA_VYX_DIR, 
+											int max = -1);
+	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
 	bool convertFrameToQ10(	const QByteArray& ba, const QString& fname, 
 							const QString& out_path);
 	void frameDataForSync(const FrameInf& fi);
