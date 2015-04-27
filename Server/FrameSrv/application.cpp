@@ -83,7 +83,7 @@ MApplication::MApplication(QObject *parent)
 	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)), \
 			Qt::DirectConnection);
 
-	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
+	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SLOT(infToFile(QString)), \
 			Qt::DirectConnection);
 
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
@@ -435,41 +435,6 @@ void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
 	foreach(int bv, bv_list)
 		ctrlVCH.ctrlData(pfi, bv);
 	//-------------------------------------------------------------------------------------------//
-
-
-	///временно отключил
-	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
-
-	for(auto itr(cbk_data.begin()), end(cbk_data.end()); itr != end; ++itr)
-	{
-		const FrameInf::M_ARR_DATA& tbv_arrays = itr.value();
-		for(auto in_itr(tbv_arrays.begin()), in_end(tbv_arrays.end()); in_itr != in_end; ++in_itr)
-		{
-			int arrID = in_itr.key() + 1;
-			double rawSeconds = static_cast<double>(itr.key());
-
-			QVariantList mkoData, ufkData, mkoData_full;
-			commonLib::MonAppl* mon = signalObj->get_Monitor();
-
-			mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
-			mon->getMArray_MBK04_Full(mkoData_full, arrID, rawSeconds);
-			mon->getMArray_MKO(mkoData, arrID, rawSeconds);
-
-			bool retFlag = true;
-			//QVariantList et_list;
-			//retFlag &= KONTROL_MASSIVA(et_list, mkoData, "МКО");
-			//retFlag &= KONTROL_MASSIVA(et_list, ufkData, "УФК");
-
-			toProtocol("Сравнение массива МКО c массивом УФК");
-			retFlag &= compare_MKO_UFK(mkoData, ufkData);
-
-			toProtocol("Сравнение массива ВЧ c массивом УФК");
-			retFlag &= compare_UFK_VCH(mkoData_full,in_itr.value(), pfi, arrID);
-
-			toProtocol(QString("Результат контроля информации массивов ЦБК %1НОРМА")
-						.arg(retFlag ? "" : "НЕ "));
-		}
-	}*/
 }
 
 void MApplication::kpiSended()

@@ -216,7 +216,12 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, \
 {
 	try
 	{
+		
 		int byteNum = par_rez[8], startStr = par_rez[6], bytesInStr = par_rez[1], endStr = par_rez[7];
+		int n = (startStr + endStr) * bytesInStr;
+		if(frame_data.count() < n)
+			return  QString("Размер файла %1 не соотвествует ожидаемому %2").arg(frame_data.count()).arg(n);
+
 		QByteArray cbk_frame_inf;
 			
 		bool find_zero = false, is_null = false;
@@ -446,10 +451,15 @@ QString ProcessFrameInf::compareData(const QMap<WORD, WORD>& m_map, const QMap<i
 	QString tmp_str = m_arr_desc.compare(m_map, et_map, err_type).trimmed();
 	QString desc = m_arr_desc.getDesc().isEmpty() ? "" 
 					: QString("(%2)").arg(m_arr_desc.getDesc());
-	return tmp_str.isEmpty() ? tmp_str : QString("Массив M%1%2\n\t%3")
-														.arg(M_num + 1)
-														.arg(desc)
-														.arg(tmp_str);
+	if(!tmp_str.isEmpty())
+	{
+		QString ret_str = QString("Массив M%1%2").arg(M_num + 1).arg(desc);
+		MDataChecker::createTableHeader(ret_str);
+		ret_str += tmp_str;
+		return ret_str;
+	}
+	else
+		return  ""; 
 }
 
 QString ProcessFrameInf::compareData(const QMap<WORD, WORD>& m_map, const QMap<WORD, WORD>& et_map, \
@@ -610,6 +620,13 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 		return false;
 	}
 
+	if(tbv1 > tbv2)
+	{
+		int tmp = tbv2;
+		tbv2 = tbv1;
+		tbv1 = tmp;
+	}
+
 	auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
 							[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
 							);
@@ -632,51 +649,70 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	}
 	else
 	{
-		if(start_itr == frames_inf.end())
+		if(start_itr == frames_inf.end())//поиск правой границы
 		{
 			int old_tbv = tbv1;
-			QList<int> vals = (frames_inf.begin())->getBVList();
-			int start_tbv = vals.first();
-			//поиск следующего кадра с предыдущим дискретом БВ
-			if((start_tbv < tbv1) && (tbv1 < vals.last()))
+			start_itr = frames_inf.begin();
+			QList<int> frame_bv_list = start_itr->getBVList();
+
+			while(!frame_bv_list.count() && (start_itr != frames_inf.end()))//поиск кадра с информацией ЦБК
 			{
-				do
-				{
-					++tbv1;
-					start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-								[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
-								);
-				}
-				while((frames_inf.end() != start_itr) && (tbv1 < tbv2));
+				++start_itr;
+				frame_bv_list = start_itr->getBVList();
 			}
-			else
+
+			//поиск следующего кадра с дискретом БВ
+			if(tbv1 > frame_bv_list.last())
 			{
-				start_itr = frames_inf.begin();
-				tbv1 = start_tbv;
+				while(frames_inf.end() != (++start_itr))
+				{
+					if(tbv1 <= start_itr->getBVList().last())
+					{
+						int tmp = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+									[tbv1](const int& val) {return tbv1 >= val;}
+								));
+						
+						if(tmp != tbv1)
+							tbv1 = tmp + 1;
+					}
+				}
 			}
 			ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
 						.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
 						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
 		}
 	}
-	if(end_itr == frames_inf.end())
+
+	if(start_itr == frames_inf.end())
+	{
+		ret_str_list.push_back(QString("Нет данных в интервале БВ %1 - %2")
+						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss"))
+						.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
+		return false;
+	}
+	
+	if(end_itr == frames_inf.end())//поиск правой границы
 	{
 		int old_tbv = tbv2;
-		QList<int> vals = (frames_inf.end() - 1)->getBVList();
-		int end_tbv = vals.last();
+		QList<int> frame_bv_list = (frames_inf.end() - 1)->getBVList();
+		int end_tbv = frame_bv_list.last();
 		//поиск следующего кадра с предыдущим дискретом БВ
 		if(end_tbv > tbv2)
 		{
-			do
+			while(start_itr != (--end_itr))
 			{
-				--tbv2;
-				end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
-							);
+				if(tbv2 <= end_itr->getBVList().last())
+				{
+					int tmp = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+								[tbv2](const int& val) {return tbv2 >= val;}
+							));
+
+					if(tmp != tbv2)
+						tbv2 = tmp - 1;
+				}
 			}
-			while((frames_inf.end() != end_itr) && (tbv1 < tbv2));
-			if(frames_inf.end() != end_itr)
-				++end_itr;
+
+			++end_itr;
 		}
 		else
 			tbv2 = end_tbv;
@@ -707,14 +743,14 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 				cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
 				first = false;
 			}
-			if(itr == end_itr - 1)
+			if((itr + 1)== end_itr)
 			{
-				if(end_itr != frames_inf.end())
-				{
-					int ind = itr->getBVList().indexOf(tbv2);
-					if(ind >= 0)
-						end = cbk_inf.begin() + itr->getBVList().indexOf(tbv2) + 1;
-				}
+				auto tmp_itr = std::find_if(cur_bv_list.begin(), cur_bv_list.end(), \
+							[tbv2](const int& val) {return tbv2 <= val;}
+						);
+
+				int ind = std::distance(cur_bv_list.begin(), tmp_itr) + 1;
+				end = cbk_inf.begin() + ind;
 			}
 			for(; cbk_itr != end; ++cbk_itr)
 			{
