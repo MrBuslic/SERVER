@@ -308,28 +308,29 @@ int MApplication::VYDAT_KU_S_MCA_impl(QString IMYA, QString VYX)
 		LOG_AND_RETURN("Отсутствие команды в таблице", LOGIC_ERROR);
 	}
 	INT_VECT chans = itr->second.get<4>();
+	INT_VECT chans_mn8 = itr->second.get<5>();
 	bool matrix_command = false;
-	if (chans.size()==2)
+	if (chans_mn8.size()==2)
 		matrix_command = true;
 	if (matrix_command)
 	{
 		int flag;
 		emit emitRemoteCall("ВЫДАТЬ_КУ_С_МЦА_Ш", QVariantList() << (chans[1]-1) << (chans[0]-33) << VYX, flag);
 		if (flag != SUCCESS)
-			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка выдачи команды.", LOGIC_ERROR);
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка выдачи команды.", LOGIC_ERROR);
 		flag = ZAPIS_AB_NEP(4, 17, QVariantList() << 0x3001 << 0x3101 << 0x3201);
 		if (flag != SUCCESS)
-			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка выдачи команды опроса состояний МВКУ/МВМК 1.", LOGIC_ERROR);
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка выдачи команды опроса состояний МВКУ/МВМК 1.", LOGIC_ERROR);
 
 		Sleep(10);
 		flag = ZAPIS_AB_NEP(4, 17, QVariantList() << 0x3002 << 0x3102 << 0x3202);
 		if (flag != SUCCESS)
-			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка выдачи команды опроса состояний МВКУ/МВМК 2.", LOGIC_ERROR);
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка выдачи команды опроса состояний МВКУ/МВМК 2.", LOGIC_ERROR);
 
 		Sleep(150);
 		flag = CHTENIE_AB_NEP(4, 28, 6);
 		if (flag != SUCCESS)
-			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА_Ш: Ошибка чтения контрольных слов состояний МВКУ/МВМК.", LOGIC_ERROR);
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка чтения контрольных слов состояний МВКУ/МВМК.", LOGIC_ERROR);
 
 		QVariantList reply = QueryMKOBuf();
 
@@ -358,6 +359,48 @@ int MApplication::VYDAT_KU_S_MCA_impl(QString IMYA, QString VYX)
 			}
 		}
 
+	}
+	else
+	{
+		int flag;
+		emit emitRemoteCall("ВЫДАТЬ_РКУ_С_МЦА_Ш", QVariantList() << (chans[0]-65) << VYX, flag);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка выдачи команды.", LOGIC_ERROR);
+		flag = ZAPIS_AB_NEP(2, 17, QVariantList() << 0x2001);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка выдачи команды опроса состояний МВКУ/МВМК 1.", LOGIC_ERROR);
+
+		Sleep(10);
+		flag = ZAPIS_AB_NEP(2, 17, QVariantList() << 0x2002);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка выдачи команды опроса состояний МВКУ/МВМК 2.", LOGIC_ERROR);
+
+		Sleep(150);
+		flag = CHTENIE_AB_NEP(2, 29, 2);
+		if (flag != SUCCESS)
+			LOG_AND_RETURN("ВЫДАТЬ_КУ_С_МЦА: Ошибка чтения контрольных слов состояний МВКУ/МВМК.", LOGIC_ERROR);
+
+		QVariantList reply = QueryMKOBuf();
+
+		INT_VECT check_words = itr->second.get<3>();
+		int check_word = 0;
+		if (VYX.contains("О"))
+			check_word = check_words[0];
+
+		if (reply.at(0).toInt() != check_word)
+		{
+			flag = LOGIC_ERROR;
+			toProtocol(QString("Несоответствие выходов МВКУ/МВМК выдаваемой команде. Слово %1: ожидалось 0x%2, считано 0x%3").arg(0).arg(check_word).arg(reply.at(0).toInt()));
+		}
+
+		check_word = 0;
+		if (VYX.contains("Р"))
+			check_word = check_words[0];
+		if (reply.at(1).toInt() != check_word)
+		{
+			flag = LOGIC_ERROR;
+			toProtocol(QString("Несоответствие выходов МВКУ/МВМК выдаваемой команде. Слово %1: ожидалось 0x%2, считано 0x%3").arg(1).arg(check_word).arg(reply.at(1).toInt()));
+		}
 	}
 
 	return SUCCESS;
