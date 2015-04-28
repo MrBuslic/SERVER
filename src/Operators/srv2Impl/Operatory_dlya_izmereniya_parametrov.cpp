@@ -1493,3 +1493,26 @@ int MApplication::VYDAT_KU_S_MCA_SH_impl(int PSHM, int MSHM, QString VYX)
 	
 	return SUCCESS;
 }
+
+int MApplication::VYDAT_RKU_S_MCA_SH_impl(int RSH, QString VYX)
+{
+	auto& stuffMod = getModuleReference<STUFFModule>();
+    stuffMod.switchDevice("РК");
+	auto RKdev = (*stuffMod)->mfsk();
+	  
+	if (RSH < 12)
+	{
+		int RK_Mask = 0;
+		if (VYX.contains("О"))
+		{
+			RK_Mask |= 1 << (RSH+1);
+		}
+		if (VYX.contains("Р"))
+		{
+			RK_Mask |= 1 << (RSH+9);
+		}
+		RKdev->PulseChannelsAsync(RK_Mask, 240);
+	}
+	
+	return SUCCESS;
+}

@@ -70,6 +70,7 @@ private:
 	bool on;
 	bool working;
 	int addr;
+	QMutex mutex;
 };
 
 #endif AB_IMIT

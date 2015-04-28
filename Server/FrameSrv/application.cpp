@@ -80,10 +80,10 @@ MApplication::MApplication(QObject *parent)
 	connect(&rf_th,  SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
 			Qt::DirectConnection);
 
-	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SIGNAL(toFrameLog(QString)), \
+	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)), \
 			Qt::DirectConnection);
 
-	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)), \
+	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SLOT(infToFile(QString)), \
 			Qt::DirectConnection);
 
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
@@ -435,41 +435,6 @@ void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
 	foreach(int bv, bv_list)
 		ctrlVCH.ctrlData(pfi, bv);
 	//-------------------------------------------------------------------------------------------//
-
-
-	///временно отключил
-	/*const FrameInf::CBK_DATA_M& cbk_data =  fi.getCBKInf();
-
-	for(auto itr(cbk_data.begin()), end(cbk_data.end()); itr != end; ++itr)
-	{
-		const FrameInf::M_ARR_DATA& tbv_arrays = itr.value();
-		for(auto in_itr(tbv_arrays.begin()), in_end(tbv_arrays.end()); in_itr != in_end; ++in_itr)
-		{
-			int arrID = in_itr.key() + 1;
-			double rawSeconds = static_cast<double>(itr.key());
-
-			QVariantList mkoData, ufkData, mkoData_full;
-			commonLib::MonAppl* mon = signalObj->get_Monitor();
-
-			mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
-			mon->getMArray_MBK04_Full(mkoData_full, arrID, rawSeconds);
-			mon->getMArray_MKO(mkoData, arrID, rawSeconds);
-
-			bool retFlag = true;
-			//QVariantList et_list;
-			//retFlag &= KONTROL_MASSIVA(et_list, mkoData, "МКО");
-			//retFlag &= KONTROL_MASSIVA(et_list, ufkData, "УФК");
-
-			toProtocol("Сравнение массива МКО c массивом УФК");
-			retFlag &= compare_MKO_UFK(mkoData, ufkData);
-
-			toProtocol("Сравнение массива ВЧ c массивом УФК");
-			retFlag &= compare_UFK_VCH(mkoData_full,in_itr.value(), pfi, arrID);
-
-			toProtocol(QString("Результат контроля информации массивов ЦБК %1НОРМА")
-						.arg(retFlag ? "" : "НЕ "));
-		}
-	}*/
 }
 
 void MApplication::kpiSended()
@@ -574,9 +539,12 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 	return retFlag;
 }
 
-void MApplication::infToFile(QString str)
+void MApplication::infToFile(QString str, bool with_time_mark)
 {
-	SSignalClass::Instance().toFrameLog(str);
+	if(with_time_mark)
+		SSignalClass::Instance().toFrameLog(str);
+	else
+		emit toFrameLog(str);
 	str = "\n" + str;
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();
@@ -658,8 +626,8 @@ void VciDataInQ10Header(const VideoCadrInfo* vci, const int q10_header_size, QBy
 	}
 }
 
-bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname, 
-		const QString& out_path)
+bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
+								const QString& out_path)
 {
 	bool res = true;
 
@@ -677,10 +645,10 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 		toProtocol(tmp_str);
 		res = false;
 	}
+	
 	foreach(VideoCadrInfo* vci, tmp_vect)
 	{
 		QString tmp_name = QString("%1/%2_%3.q10").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);	
-		
 		QFile file(tmp_name);
 		file.open(QIODevice::WriteOnly);
 		const int q10_header_size = bkoi_desc.getQ10HeaderSize();
@@ -702,3 +670,83 @@ bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
 	return res;
 }
 
+int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 
+													  QString& IMYA_VYX_DIR, 
+													  int max)
+{
+	int res = SUCCESS;
+	if(!FrameConverter::checkDirPath(IMYA_VX_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_VX_DIR));
+		return LOGIC_ERROR;
+	}
+	
+	if(!FrameConverter::checkDirPath(IMYA_VYX_DIR))
+		QDir(QCoreApplication::applicationDirPath()).mkpath(IMYA_VYX_DIR);
+
+	QDir vx_dir(IMYA_VX_DIR), vyx_dir(IMYA_VYX_DIR);
+	
+	QString in_path = vx_dir.absolutePath();
+	
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
+	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	for(int i = 0; i < end; ++i)
+	{
+		const QString& fname = files.at(i);
+		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		toProtocol(QString("Преобразование файла %1 в q10...").arg(tmp_fname));
+		QFile file(tmp_fname);
+		if(!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(fname));
+			res = LOGIC_ERROR;
+			continue;
+		}
+		if(!convertFrameToQ10(file.readAll(), file.fileName(), IMYA_VYX_DIR))
+		{
+			toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
+			res = LOGIC_ERROR;
+		}
+	}
+
+	return res;
+}
+
+///Для удаления временных папок в операторе КОНТРОЛЬ_СИ_БАО
+bool removeDir(const QString & dirName)
+{
+    bool result = true;
+    QDir dir(dirName);
+
+    if (dir.exists(dirName)) 
+	{
+        Q_FOREACH(QFileInfo info, dir.entryInfoList(QDir::NoDotAndDotDot | QDir::System 
+					| QDir::Hidden  | QDir::AllDirs | QDir::Files, QDir::DirsFirst)) 
+		{
+            if (info.isDir())
+                result = removeDir(info.absoluteFilePath());
+            else 
+                result = QFile::remove(info.absoluteFilePath());
+
+            if (!result)
+                return result;
+        }
+        result = dir.rmdir(dirName);
+    }
+    return result;
+}
+
+QString MApplication::getPathForQ10Files(const QString& path)
+{
+	QDir dir(path);
+	QStringList files = dir.entryList(QStringList() << QString("*frame*.q10"), QDir::NoDotAndDotDot | QDir::Files);
+	if(files.count())
+		return path;
+
+	QString q10_path = QCoreApplication::applicationDirPath() + "/tmp_dir_for_convert_Q10";
+	removeDir(q10_path);
+	QString tmp_path = path;
+	PREOBRAZ_KADR_V_KU10_With_Max_Limit(tmp_path, q10_path);
+
+	return q10_path;
+}
