@@ -326,13 +326,13 @@ QByteArray BKOIMath::calcG(const QVector<quint16>& S) const
 			else
 				G[ind] = 0;
 		}
-		for(int j = tmp_w-1; j >= tmp_w; --j)
+		for(int j = word_in_str-1; j > tmp_w; --j)
 		{
 			int ind = word_in_str * i + j;
 			quint16 val = S[ind];
 			if(!val)
 			{
-				if((j+1) < tmp_w)
+				if((j+1) < word_in_str)
 					G[ind] = (quint16(G[ind + 1]) == 1) ? 1 : 0;
 				else
 					G[ind] = (S[ind] == 0) ? 1 : 0;

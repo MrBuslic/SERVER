@@ -228,9 +228,9 @@ public:
 		if(including)
 			*including = inc;
 
-		static QRegExp rx("[(0x)A-F, a-f]");
+		static QRegExp rx("[a-fA-F]");
 
-		if(str.contains(rx))
+		if(str.contains("0x") || str.contains(rx))
 			base = 16;
 		
 		str.remove("0x");
