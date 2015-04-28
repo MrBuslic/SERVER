@@ -286,6 +286,7 @@ public:
 			addSepTableStr(ret_str , '_');			
 			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), tmp_real_val, 
 															tmp_et_val, desc_str);
+			return ret_str;
 		}
 		else
 			return "";
@@ -310,6 +311,7 @@ public:
 																			.arg(bv, 4, 16, QChar('0'));
 			addSepTableStr(ret_str , '_');
 			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());
+			return ret_str;
 		}
 		else
 			return "";
