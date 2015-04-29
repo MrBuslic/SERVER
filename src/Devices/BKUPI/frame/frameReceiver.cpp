@@ -619,14 +619,11 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 		receive_inf.remove(end, spec_inf);
 
 		WORD control_word = (second << 8) | first;
-		int max_err_in_frame = 5;
 		if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
 		{
 			int inf_in_str = control_word & 0x7fff;
-			if(cur_err_count < max_err_in_frame)
+			if(cur_err_count < 1)
 				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));
-			if(cur_err_count == max_err_in_frame)
-				emit toProtocol("Количество ошибок превысило допустимое");
 
 			++cur_err_count;
 		}

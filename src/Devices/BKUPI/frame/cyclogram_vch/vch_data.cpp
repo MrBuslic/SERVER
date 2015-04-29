@@ -4,6 +4,9 @@
 
 QRegExp MDataChecker::include_val_rx("[\\[\\]]");
 
+int MDataChecker::first_col_size = 15;
+int MDataChecker::data_col_size = 30;
+
 QString BitsInf::getDesc() const
 {
 	if(desc.isEmpty())
@@ -108,27 +111,21 @@ int MArray::getWordFlags(int num) const
 
 	return words_map.value(num).getFlags();
 }
-	
+
 QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
 				ERR_TYPE& err_type, bool only_words) const
 {
 	typedef MDataChecker MDC;
 	err_type = SUC;
 	QString ret_str = "";
-	int err_msg_num = 0, msg_num = -1;
 
 	for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
 	{
 		int key = itr.key();
 
-		msg_num = key/32 + 1;
-		QString msg_str = QString("\n\tСообщение №%1 ").arg(msg_num);
-		if(err_msg_num == msg_num)
-			msg_str.clear();
-
 		if(!m_map.contains(key))
 		{
-			ret_str += QString("\n\tОшибка нет данных сообщения №%1 слова %2").arg(msg_num).arg(key + 1);
+			ret_str += QString("\n\tОшибка нет данных слова %1").arg(key + 1);
 			err_type = ABSENT_MSG;
 			continue;
 		}
@@ -162,8 +159,7 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 					if(flags & WordInf::DOUBLE_WORD)
 					{
 						MDC::WORD_ORDER order = (flags & WordInf::SHIFT_WORDS) ?  MDC::REVERSE : MDC::DIRECT;
-						//QString tmp_str = QString("\n\t\tДвойное слово №%1-%2").arg(key).arg(key + 1);
-						str = /*tmp_str + */MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
+						str = MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
 					}
 					else
 						str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
@@ -181,13 +177,41 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 			str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
 		}
 		if(!str.isEmpty())
-		{
-			err_msg_num = msg_num;
-			ret_str += QString("\n\tСлово №%1 %2").arg(key + 1).arg(str);
-		}
+			ret_str += str;
 	}
 	if((err_type == SUC) && !ret_str.isEmpty())
 		err_type = NOT_EQUAL;
-		
+
+	if(!ret_str.isEmpty())
+		MDataChecker::addSepTableStr(ret_str, '_');
+
 	return ret_str;
 }
+
+void MDataChecker::addSepTableStr(QString& str, QChar h_sep, QChar v_sep)
+{
+	str += QString("\n\t%1%2").arg(v_sep).arg(QString().fill(h_sep, first_col_size));
+	str +=	v_sep + QString().fill(h_sep, data_col_size);
+	str +=	v_sep + QString().fill(h_sep, data_col_size);
+	str +=	v_sep + QString().fill(h_sep, data_col_size * 2);
+}
+
+void MDataChecker::addTableStrData(QString& str, QString& num_str, QString& val, 
+										QString& et, const QString& desc)
+{
+	num_str += QString().fill(' ', first_col_size - num_str.count());
+	val += QString().fill(' ', data_col_size - val.count());
+	et += QString().fill(' ', data_col_size - et.count());
+
+	str += QString("\n\t|%1|%2|%3|%4").arg(num_str).arg(val).arg(et).arg(desc);
+}
+
+void MDataChecker::createTableHeader(QString& str)
+{
+	QString num_str = "№", val = "Действ. знач.", et = "Эталон";
+	num_str += QString().fill(' ', first_col_size - num_str.count());
+	val += QString().fill(' ', data_col_size - val.count());
+	et += QString().fill(' ', data_col_size - et.count());
+	str += QString("\n\t|%1|%2|%3|Описание\n\t").arg(num_str).arg(val).arg(et);
+}
+
