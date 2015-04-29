@@ -64,7 +64,8 @@ public:
 
 	QString implDeterminateValsFiles(const QStringList& S_list, const QByteArray& Mask, 
 									double& M_d, double& sigma_d, 
-									int& count_work) const;
+									int& count_work,
+									QVector<double>& D) const;
 	
 	static bool fileQ10ToWordVect(const QString& fname, QByteArray& header_data, 
 									QVector<quint16>& vect);

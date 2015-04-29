@@ -61,10 +61,11 @@ bool BKOIMath::fileQ10ToWordVect(const QString& fname, QByteArray& header_data, 
 //-------------------------------------------------------------------------------------------------------//
 
 QString BKOIMath::implDeterminateValsFiles(const QStringList& S_list, 
-				const QByteArray& Mask, double& M_d, double& sigma_d, int& count_work) const
+				const QByteArray& Mask, double& M_d, double& sigma_d, int& count_work,
+				QVector<double>& D) const
 {
 	QString ret_str = "";
-	QVector<double> D;
+	D.clear();
 	D.resize(frame_size);
 	std::fill(D.begin(), D.end(), 0.0);
 	if(S_list.isEmpty())
@@ -122,6 +123,12 @@ bool BKOIMath::expectedValueSKONew(const QStringList& S_list,
 
 	//формирование единой маски перепада
 	int count_work = std::count(Mask.begin(), Mask.end(), 0);//т.к. (1- MaskK), то считаем нули
+	if(Mask.isEmpty())
+	{
+		count_work = frame_size;
+		Mask.resize(frame_size);
+		std::fill(Mask.begin(), Mask.end(), 0);
+	}
 	if(count_work <= 1)
 	{
 		msg = "Количество рабочих отсчетов меньше или равно 1";
@@ -130,11 +137,12 @@ bool BKOIMath::expectedValueSKONew(const QStringList& S_list,
 
 	//Вычисление СКО и МО детерминированной составляющей суммарной помехи
 	double M1_d = 0.0, sigma1_d = 0.0, M2_d = 0.0, sigma2_d = 0.0;
-	QString tmp_str = implDeterminateValsFiles(S_list, Mask, M1_d, sigma1_d, count_work);
+	QVector<double> D;
+	QString tmp_str = implDeterminateValsFiles(S_list, Mask, M1_d, sigma1_d, count_work, D);
 	if(!tmp_str.isEmpty())
 		msg += tmp_str;
 
-	tmp_str = implDeterminateValsFiles(S2_list, Mask, M2_d, sigma2_d, count_work);
+	tmp_str = implDeterminateValsFiles(S2_list, Mask, M2_d, sigma2_d, count_work, D);
 	if(!tmp_str.isEmpty())
 		msg += tmp_str;
 
@@ -168,6 +176,13 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 	bool res = calcGeneralMask(path, type, mask, err_list);
 
 	int count_work = std::count(mask.begin(), mask.end(), 0);//т.к. (1- MaskK), то считаем нули
+	if(mask.isEmpty())
+	{
+		count_work = frame_size;
+		mask.resize(frame_size);
+		std::fill(mask.begin(), mask.end(), 0);
+	}
+
 	if(count_work > 1)
 	{
 		msg_list.push_back(QString("Количество рабочих отсчетов %1").arg(count_work));
@@ -178,7 +193,8 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 			frames_list[i] = path + "/" + frames_list[i];
 
 		double m = 0.0, sigma = 0.0;//sigma не нужна но новую функцию из-за ее наличия в расчетах писать не буду!
-		QString tmp_str = implDeterminateValsFiles(frames_list, mask, m, sigma, count_work);
+		QVector<double> D_arr;
+		QString tmp_str = implDeterminateValsFiles(frames_list, mask, m, sigma, count_work, D_arr);
 		if(!tmp_str.isEmpty())
 			msg_list.push_back(tmp_str);
 		const int h = frame_size / word_in_str;
@@ -189,18 +205,10 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 			return D.count();
 		}
 		
-		foreach(const QString& fname, frames_list)
-		{
-			msg_list.push_back(QString("Контроль дефектов для кадра %1").arg(fname));
 
 			QVector<BKOI_D_val> Df, fake_D, external_D;
 			int num = 0, not_found = 0;
 
-			//-------------------Convert-------------------------------//
-			QByteArray h_ba;
-			QVector<quint16> w_vect;
-			fileQ10ToWordVect(fname, h_ba, w_vect);
-			//---------------------------------------------------------//
 
 			for(auto itr(D.begin()), end(D.end()); itr != end; ++itr)
 			{
@@ -215,13 +223,23 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 						if((i >= 0) && (i < h) && (j >= 0) && (j < word_in_str))
 						{
 							quint32 ind = i * word_in_str + j;
-							quint16 val = w_vect.at(ind);
-							if(std::abs(m - val) >= std::abs(m - AA_alfa))
+							quint32 val = D_arr.at(ind);
+							if(m > itr->A)
 							{
-								AA_alfa = val;
-								nn_alfa = i;
-								mm_alfa = j;
+								if((m - val) >= (m - AA_alfa))
+								{
+									AA_alfa = val;
+									nn_alfa = i;
+									mm_alfa = j;
+								}
+								
 							}
+							else if((m - val) < (m - AA_alfa))
+								{
+									AA_alfa = val;
+									nn_alfa = i;
+									mm_alfa = j;
+								}
 						}
 					}
 				}
@@ -237,11 +255,10 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 				msg_list.push_back(QString("№%1(%3, %4) A(%2) - %5").arg(++num)
 						.arg(AA_alfa).arg(nn_alfa).arg(mm_alfa).arg(find_res));
 			}
-			msg_list.push_back(QString("Количество ненайденных дефектов %1 в кадре %2")
-								.arg(not_found).arg(fname));
+			msg_list.push_back(QString("Количество ненайденных дефектов %1")
+								.arg(not_found));
 
 			NO += not_found;
-		}
 	}
 	else
 	{
