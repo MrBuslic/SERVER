@@ -63,6 +63,7 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 		cur_mode_for_srv1 = 2;
 
 	int tmp_res = 0;
+	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);
 	mkprm_dev->set_mode(REZHIM);
 	mkprm_dev->stop();
 	mkprm_dev->reset();
@@ -1860,7 +1861,7 @@ int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMI
 	rf_th.setMode(REZHIM);
 	rf_th.setDirPath(dir.path());
 	if(!IMIT_PRIEMA)
-		rf_th.setWaitTime(0);
+		rf_th.setWaitTime(500);
 
 	rf_th.startRead(dir.entryList(QStringList() << QString("*frame*.bin"), 
 		QDir::NoDotAndDotDot | QDir::Files)

@@ -569,6 +569,10 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi
 
 QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync, bool imit_inf)
 {
+	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
+	if(receive_inf.count() != (bytes_in_str  *str_count))
+		return QString("Размер кадра %1 не соответствует требуемому кадр %2")
+					.arg(receive_inf.count()).arg(bytes_in_str * str_count);
 	FrameInf fi;
 	QString ret_str = "", err_str = "";
 	ret_str += fetchCBKInf(receive_inf, fi);
@@ -660,23 +664,34 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 				++start_itr;
 				frame_bv_list = start_itr->getBVList();
 			}
-
+			
 			//поиск следующего кадра с дискретом БВ
 			if(tbv1 > frame_bv_list.last())
 			{
 				while(frames_inf.end() != (++start_itr))
 				{
-					if(tbv1 <= start_itr->getBVList().last())
+					frame_bv_list = start_itr->getBVList();
+					if(tbv1 <= frame_bv_list.last())
 					{
-						int tmp = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+						auto tmp_bv_itr = std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
 									[tbv1](const int& val) {return tbv1 >= val;}
-								));
-						
+								);
+						int tmp = *tmp_bv_itr;
 						if(tmp != tbv1)
-							tbv1 = tmp + 1;
+						{
+							if(tmp != frame_bv_list.last()) 
+								tbv1 = *(tmp_bv_itr + 1);
+							else
+								tbv1 = tmp;
+							
+							break;
+						}
 					}
 				}
 			}
+			else if(!frame_bv_list.contains(tbv1))
+						tbv1 = frame_bv_list.first();
+
 			ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
 						.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
 						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));

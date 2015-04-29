@@ -113,6 +113,7 @@ int MApplication::DeInit14H736()
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false, false);			// запись в линии 
+	Sleep(2000);
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false, false))   // чтение состояния линий
 	{
 		// зачистка информации
@@ -133,6 +134,7 @@ int MApplication::DeInit14H737()
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK);				// запись в линии 
+	Sleep(2000);
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK))    // чтение состояния линий
 	{
 		#ifndef NoWorkMKO

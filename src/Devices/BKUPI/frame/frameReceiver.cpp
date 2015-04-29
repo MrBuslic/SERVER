@@ -500,6 +500,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	removePSP(receive_inf);
 
+	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+
+	if(receive_inf.count() != (bytes_in_str * str_count ))
+	{
+		emit frameInfToFile(QString("Размер кадра %1 %2 не соотвествует требуемому кадр %3")
+								.arg(f_name).arg(receive_inf.count()).arg(bytes_in_str * str_count));
+		return false;
+	}
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	if(frame_num == 1)
@@ -519,7 +527,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	emit frameInfToFile(inf_str);
 	emit frameInfToFile(fetch_inf_str);
 	
-	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+	
 	QFile frame_file2(f_name);
 	if(!frame_file2.open(QIODevice::WriteOnly))
 	{
