@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <strsafe.h>
 
+
 bool N9010AModule::found = false;
 
 bool N9010AModule::selfTest(const QString& device)
@@ -152,15 +153,28 @@ void N9010AModuleDevice::copy_save(QString fname)
 	QDir dir(qpath);
 	if(!dir.exists())
 		dir.mkpath(qpath);
+	QTime time = QTime::fromString("hh.ms");
+
+	QTime ttime = QTime::currentTime();
+	QString times = ttime.toString();
+	QString  tmptimes;
+	tmptimes.trimmed();
+	for(int i=0; i<=times.length()-1; i++)
+	{
+		if(times[i] != ':')
+		tmptimes += times[i];
+	}
+
 	qpath = dir.toNativeSeparators(qpath);
 	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname);
-	QString out_path = QString("Z:\\%1.png").arg("tempas");
-	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg("tempas").toLatin1()); 
+	QString out_path = QString("Z:\\%1.png").arg(tmptimes);
+	
+	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(tmptimes).toLatin1()); 
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	 static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	 
+	 in_path = codec->fromUnicode(in_path);
 	 CopyFile(out_path.toStdWString().c_str(), in_path.toStdWString().c_str() , FALSE);
 	
 
