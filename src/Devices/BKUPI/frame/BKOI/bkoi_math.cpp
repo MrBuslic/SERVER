@@ -191,6 +191,8 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 		
 		foreach(const QString& fname, frames_list)
 		{
+			msg_list.push_back(QString("Контроль дефектов для кадра %1").arg(fname));
+
 			QVector<BKOI_D_val> Df, fake_D, external_D;
 			int num = 0, not_found = 0;
 
@@ -235,9 +237,9 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 				msg_list.push_back(QString("№%1(%3, %4) A(%2) - %5").arg(++num)
 						.arg(AA_alfa).arg(nn_alfa).arg(mm_alfa).arg(find_res));
 			}
-			if(not_found)
-				msg_list.push_back(QString("Количество ненайденных дефектов %1 в кадре %2")
-									.arg(not_found).arg(fname));
+			msg_list.push_back(QString("Количество ненайденных дефектов %1 в кадре %2")
+								.arg(not_found).arg(fname));
+
 			NO += not_found;
 		}
 	}
