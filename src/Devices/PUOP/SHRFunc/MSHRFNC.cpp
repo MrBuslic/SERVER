@@ -363,7 +363,7 @@ int MApplication::VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int N
 int MApplication::VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI, 
                           int RKN, int PKPI2, QVariantList KPI1)
 {
-	WORD PVI = VI;  if (VI > 5)  PVI++;
+	WORD PVI = VI;  if (VI > 4)  PVI++;
 	WORD mPVI[] = {KPI1_U, KPI1_P, KPI1_V, RKN1, KPI2_KS, KPI2_IS, RKN2};
 	//==============================================================
 	if (!shri.PrMPSHin)
@@ -395,9 +395,9 @@ int MApplication::VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI,
 
 	//shri.PrRCN     = RKN;			// признак РКН
 	if ((VI == 3)||(VI == 5))	shri.PrRCN = 1;
-	else						shri.PrRCN = 0;
-	if (VI == 4)				shri.PrKPI     = 1;
-	else						shri.PrKPI     = 0;
+	else											shri.PrRCN = 0;
+	if (VI == 4)							shri.PrKPI     = 1;
+	else											shri.PrKPI     = 0;
 	//shri.PrKPI     = PKPI2;			// признак КПИ2	
 	shri.PVI       = mPVI[PVI];		// признак вида информации
 	shri.CntrMKO   = KD;			// признак необходимости контроля донесения на МКО 
@@ -545,15 +545,15 @@ DWORD MApplication::SyncStep0()
 	// заполнение 1-го слова данных
 	rec->ZaprSinch.pSP    = 1;
 	if (shri.pRegim == 1)	rec->ZaprSinch.pRegim = 0;
-	else			        rec->ZaprSinch.pRegim = shri.pRegim;
+	else									rec->ZaprSinch.pRegim = shri.pRegim;
 	rec->ZaprSinch.pSKPI  = 0;
 	rec->ZaprSinch.pKPI   = 0;
 	rec->ZaprSinch.NumKA  = shri.NumKA;
 	rec->ZaprSinch.NumSI  = shri.NumSIKA;
 
 	// заполнение 2-го слова данных
-	if (shri.pRegim == 1)  rec->ZaprSinch.pRegim2 = 0;
-	else			       rec->ZaprSinch.pRegim2 = shri.pRegim;
+	if (shri.pRegim == 1)		rec->ZaprSinch.pRegim2 = 0;
+	else										rec->ZaprSinch.pRegim2 = shri.pRegim;
 	rec->ZaprSinch.NumKP   = shri.NumKP;
 	rec->ZaprSinch.NumSI2  = shri.NumSIKP;
 	rec->ZaprSinch.NumVxW1 = shri.NumVx & 0x3F;
@@ -803,6 +803,7 @@ DWORD MApplication::KPIStep0()
 	//===============
 	// формирование и отправка по МКО пакета с запросом на выдачу КПИ
 	memset(&w[0], 0, 12);
+	shri.PrKPI = 1;
 
 	// заполнение 1-го слова данных
 	rec->ZaprNaKPI.pSP    = 0;                // признак синхронизации
@@ -1487,13 +1488,14 @@ void MApplication::evWaitPUPS(int KS, int chan, QVariantList data)
 
 	if (dt[0] || dt[1] || dt[2] || dt[3])
 	{
-		if ((dt[0] != 19) && (dt[1] != 19) && (dt[2] != 19) && (dt[3] != 19))
+		if ((dt[0] != 19) && (dt[1] != 19) && (dt[2] != 19) && (dt[3] != 19) && ((wdata[10] & 0x1F) != 0x13))
 		{
 			StopWaitPups();							// останов отслеживания ПУПСов
 			shri.wState        = wdata[10] & 0x1F;	// сохранение донесения 
 			shri.PrGetwState   = 1;					// установка признака получения донесения
 		}
-    }
+
+  }
 }
 //---------------------------------------------------------------------------
 // событие получения КПИ
