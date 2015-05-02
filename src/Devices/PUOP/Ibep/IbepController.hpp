@@ -1,6 +1,7 @@
 #ifndef IBEPCONTROLLER_H
 #define IBEPCONTROLLER_H
 
+#include "HWModule.h"
 #include "MyTcpController.hpp"
 #include <qmutex.h>
 #include <QTime>
@@ -46,55 +47,67 @@ public:
 
 		while(working)
 		{
-			while(tm_on && need_tm)
+			try
 			{
-				readTM();
-				QCoreApplication::processEvents();
+			
+				while(tm_on && need_tm)
+				{
+					readTM();
+					QCoreApplication::processEvents();
 
-				if(!working)
-					break;
-			}
-
-			mtx.lock();
-			bool tmp_exec = need_exec;
-			mtx.unlock();
-
-			if(tmp_exec)
-			{
-				bool res = false;
+					if(!working)
+						break;
+				}
 
 				mtx.lock();
-				Command tmp = cur_command;
+				bool tmp_exec = need_exec;
 				mtx.unlock();
-				if(tmp.type == Command::ONLY_COMMAND)
-					res = sendCommand(tmp.command);
 
-				if(cur_command.type == Command::COMMAND_WITH_ANSWER)
+				if(tmp_exec)
 				{
-					res = sendCommand(tmp.command);
+					bool res = false;
 
-					if(res)
-							res = readAnswer(tmp.answer, tmp.header, tmp.answer_count);
-				}
+					mtx.lock();
+					Command tmp = cur_command;
+					mtx.unlock();
+					if(tmp.type == Command::ONLY_COMMAND)
+						res = sendCommand(tmp.command);
+
+					if(cur_command.type == Command::COMMAND_WITH_ANSWER)
+					{
+						res = sendCommand(tmp.command);
+
+						if(res)
+								res = readAnswer(tmp.answer, tmp.header, tmp.answer_count);
+					}
 			
 
-				if(tmp.type == Command::COMMAND_WITH_FIX_ANSWER)
-				{
-					res = sendCommandAndCheckRes(tmp.command, tmp.header);
-					if(res)
-						tmp.answer = tmp.header;
+					if(tmp.type == Command::COMMAND_WITH_FIX_ANSWER)
+					{
+						res = sendCommandAndCheckRes(tmp.command, tmp.header);
+						if(res)
+							tmp.answer = tmp.header;
+					}
+					mtx.lock();
+					need_exec = false;
+					cur_command.answer = tmp.answer;
+					cur_command.res = res;
+					mtx.unlock();
 				}
-				mtx.lock();
-				need_exec = false;
-				cur_command.answer = tmp.answer;
-				cur_command.res = res;
-				mtx.unlock();
-			}
-			else
-				magicSleep();
+				else
+					magicSleep();
 
-			if(withClear())
-				clearSocketReceiveData();
+				if(withClear())
+					clearSocketReceiveData();
+			}
+			catch (std::exception& err)
+			{
+				SSignalClass::Instance().toLog(QString("Возникла ошибка потока ИБЭП: %1").arg(err.what()));
+			}
+			catch (...)
+			{
+				SSignalClass::Instance().toLog("Возникла неизвестная ошибка потока ИБЭП");
+			}
 		}
 		disconnectFromDevice();
 	};
