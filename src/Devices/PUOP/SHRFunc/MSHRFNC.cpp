@@ -1492,6 +1492,7 @@ void MApplication::evWaitPUPS(int KS, int chan, QVariantList data)
 			StopWaitPups();							// останов отслеживания ПУПСов
 			shri.wState        = wdata[10] & 0x1F;	// сохранение донесения 
 			shri.PrGetwState   = 1;					// установка признака получения донесения
+			toLog(QString("Зафиксирован ПУПС %1").arg(shri.wState));
 		}
     }
 }
@@ -1634,6 +1635,7 @@ void MApplication::slotWaitMsg(int KS, int chan, QVariantList data, int os)
 	CW_MKO cw;
 	//=================
 	cw.cw = KS;
+	toLog(QString("МПШ: Зафиксирован ожидаемый обмен с КС 0x%1").arg(KS, 4, 16, QChar('0')));
 	if	 ((cw.adr ==  2) && (cw.subAdr == 17) &&  cw.tr)
 		evWaitPUPS  (KS, chan, data);
 	else if  ((cw.adr == 2) &&  (cw.subAdr == 21) &&  cw.tr)
