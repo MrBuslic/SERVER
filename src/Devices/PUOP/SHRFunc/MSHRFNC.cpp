@@ -1478,25 +1478,38 @@ void MApplication::evWaitPUPS(int KS, int chan, QVariantList data)
 	WORD wdata[32]; 
 	int i, count = KS & 0x1f;
 	//========================
-	for (i = 0; i < count; i++)
-		wdata[i] = data.at(i).toUInt();
-
-	dt[0] = wdata[5] & 0x1f;
-	dt[1] = wdata[6] & 0x1f;
-	dt[2] = wdata[7] & 0x1f;
-	dt[3] = wdata[8] & 0x1f;
-
-	if (dt[0] || dt[1] || dt[2] || dt[3])
+	try
 	{
-		if ((dt[0] != 19) && (dt[1] != 19) && (dt[2] != 19) && (dt[3] != 19) && ((wdata[10] & 0x1F) != 0x13))
+		if (!data.count())
 		{
-			StopWaitPups();							// останов отслеживания ПУПСов
-			shri.wState        = wdata[10] & 0x1F;	// сохранение донесения 
-			shri.PrGetwState   = 1;					// установка признака получения донесения
-			toLog(QString("Зафиксирован ПУПС %1").arg(shri.wState));
-		}
+			toProtocol(QString("=== ОШИБКА ОЖИДАНИЯ ПУПСов! ВОЗМОЖНО НЕТ ОС ==="));
+			return;
+		}	
+		if (!count) count  = 32;
+		if (data.count() < count) count = data.count();
+		for (i = 0; i < count; i++)
+			wdata[i] = data.at(i).toUInt();
 
-  }
+		dt[0] = wdata[5] & 0x1f;
+		dt[1] = wdata[6] & 0x1f;
+		dt[2] = wdata[7] & 0x1f;
+		dt[3] = wdata[8] & 0x1f;
+
+		if (dt[0] || dt[1] || dt[2] || dt[3])
+		{
+			if ((dt[0] != 19) && (dt[1] != 19) && (dt[2] != 19) && (dt[3] != 19) && ((wdata[10] & 0x1F) != 0x13))
+			{
+				StopWaitPups();							// останов отслеживания ПУПСов
+				shri.wState        = wdata[10] & 0x1F;	// сохранение донесения 
+				shri.PrGetwState   = 1;					// установка признака получения донесения
+				toLog(QString("Зафиксирован ПУПС %1").arg(shri.wState));
+			}
+		 }
+	}
+	catch (...)
+	{
+		toProtocol(QString("=== ОШИБКА ОЖИДАНИЯ ПУПСов! ВОЗМОЖНО НЕТ ОС ==="));
+	}
 }
 //---------------------------------------------------------------------------
 // событие получения КПИ
