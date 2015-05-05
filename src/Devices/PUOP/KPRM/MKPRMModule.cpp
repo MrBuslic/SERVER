@@ -840,6 +840,9 @@ QString MKPRMReceiver::getFrameStrs(int frameNum, int startStrNum,
 	int endStrNum, QList<QByteArray> & ret_list)
 {
 	QString res = "";
+	if(frame_num > pfi.getMaxFrames())
+		frame_num %= pfi.getMaxFrames();
+
 	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum, 5, 10, QChar('0')));
 	int bytes_in_str = mkprm_dev->Get_PAR_REZH().value(1, 0);
 	return FrameTcpReceiver::readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);

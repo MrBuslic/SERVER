@@ -783,6 +783,9 @@ void FrameTcpReceiver::run()
 QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 {
 	res.clear();
+	if(frame_num > pfi.getMaxFrames())
+		frame_num %= pfi.getMaxFrames();
+
 	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum, 5, 10, QChar('0')));
 	QList<QByteArray> ret_list;
 	res = readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);

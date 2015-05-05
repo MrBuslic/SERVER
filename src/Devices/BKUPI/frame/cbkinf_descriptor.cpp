@@ -218,7 +218,9 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, \
 	{
 		
 		int byteNum = par_rez[8], startStr = par_rez[6], bytesInStr = par_rez[1], endStr = par_rez[7];
-		int n = (startStr + endStr) * bytesInStr;
+		
+		int n = par_rez[0] * bytesInStr;
+		
 		if(frame_data.count() < n)
 			return  QString("Размер файла %1 не соотвествует ожидаемому %2").arg(frame_data.count()).arg(n);
 
