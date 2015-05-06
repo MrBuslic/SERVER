@@ -210,7 +210,7 @@ int MApplication::ZAP_M_impl(QString M, int NOMER, QVariantList SD1)
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_ZAP_M + (NOMER << 7) + (SD1.count() << 16) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_ZAP_M + (NOMER << (new_bu ? 6 : 7)) + (SD1.count() << 16) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SD1.count() % 2) != 0)
 		SD1 << 0;
@@ -229,7 +229,7 @@ int MApplication::UE_M_impl(QString M, int NOMER, int MASKA)
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_UE_M + (NOMER << 7) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_UE_M + (NOMER << (new_bu ? 6 : 7)) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << MASKA);
 	return res;
 }
@@ -240,7 +240,7 @@ int MApplication::UN_M_impl(QString M, int NOMER, int MASKA)
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_UN_M + (NOMER << 7) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_UN_M + (NOMER << (new_bu ? 6 : 7)) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << MASKA);
 	return res;
 }
@@ -470,6 +470,20 @@ int MApplication::ZAP_CHMBO_impl(int NOMER, QVariantList SLOVO1)
 {
 	return _ZAP_CHMBO(NOMER, SLOVO1, false);
 }
+
+int MApplication::RAZRESH_MIP_impl(int NOMER)
+{
+	return _RAZRESH_MIP(NOMER, false);
+}
+int MApplication::ZAPRET_MIP_impl(int NOMER)
+{
+	return _ZAPRET_MIP(NOMER, false);
+}
+int MApplication::OTKL_VM_CBK_impl(QVariantList VM1)
+{
+	return _OTKL_VM_CBK(VM1, false);
+}
+
 
 int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
 {
@@ -718,6 +732,19 @@ int MApplication::ZAP_CHMBO_VCH_impl(int NOMER, QVariantList SLOVO1)
 	return _ZAP_CHMBO(NOMER, SLOVO1, true);
 }
 
+int MApplication::RAZRESH_MIP_VCH_impl(int NOMER)
+{
+	return _RAZRESH_MIP(NOMER, true);
+}
+int MApplication::ZAPRET_MIP_VCH_impl(int NOMER)
+{
+	return _ZAPRET_MIP(NOMER, true);
+}
+int MApplication::OTKL_VM_CBK_VCH_impl(QVariantList VM1)
+{
+	return _OTKL_VM_CBK(VM1, true);
+}
+
 int MApplication::VK_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
@@ -772,8 +799,6 @@ int MApplication::VK_STIR_VSE_VCH_impl()
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 	return res;
 }
-
-
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -895,7 +920,7 @@ int MApplication::_ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS  = SK_ZAP_CHKU + (NOMER_CHKU <<(new_bu ? 6 : 7)) + (UPR_SLOVO << 14) + (PREFIX_SK << 30);
+	unsigned int tmp_KS  = SK_ZAP_CHKU + (NOMER_CHKU << 6 /*(new_bu ? 6 : 7)*/) + (UPR_SLOVO << 14) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -904,7 +929,7 @@ int MApplication::_UE_CHKU(int NOMER_CHKU, int MASKA, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_UE_CHKU + (NOMER_CHKU <<(new_bu ? 6 : 7)) + (MASKA << 14) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_UE_CHKU + (NOMER_CHKU << 6 /*(new_bu ? 6 : 7)*/) + (MASKA << 14) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -913,7 +938,7 @@ int MApplication::_UN_CHKU(int NOMER_CHKU, int MASKA, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS	= SK_UN_CHKU + (NOMER_CHKU << (new_bu ? 6 : 7)) + (MASKA << 14) + (PREFIX_SK << 30);
+	unsigned int tmp_KS	= SK_UN_CHKU + (NOMER_CHKU << 6/*(new_bu ? 6 : 7)*/) + (MASKA << 14) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -975,10 +1000,10 @@ int MApplication::_ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1, bool VCH)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	if (new_bu)
+	//if (new_bu)
 		tmp_KS = SK_ZAP_CHMP_NEW + (NOMER_CHMP << 7) + (PREFIX_SK << 30);
-	else
-		tmp_KS = SK_ZAP_CHMP + (NOMER_CHMP << 7) + (PREFIX_SK << 30);
+	//else
+	//	tmp_KS = SK_ZAP_CHMP + (NOMER_CHMP << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toInt();
@@ -991,10 +1016,10 @@ int MApplication::_UST_0_BV(QString VREMYA_UTC, bool VCH)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	if (new_bu)
+	//if (new_bu)
 		tmp_KS = SK_UST_0_BV_NEW + (PREFIX_SK << 30);
-	else
-		tmp_KS = SK_UST_0_BV + (PREFIX_SK << 30);
+	//else
+	//	tmp_KS = SK_UST_0_BV + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << decode_utc(QDateTime::fromString(VREMYA_UTC, "yyyy.MM.dd hh:mm:ss")), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -1004,10 +1029,10 @@ int MApplication::_UST_UTC(QString VREMYA_UTC, bool VCH)
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	if (new_bu)
+	//if (new_bu)
 		tmp_KS = SK_UST_UTC_NEW + (PREFIX_SK << 30);
-	else
-		tmp_KS = SK_UST_UTC + (PREFIX_SK << 30);
+	//else
+	//	tmp_KS = SK_UST_UTC + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << decode_utc(QDateTime::fromString(VREMYA_UTC, "yyyy.MM.dd hh:mm:ss")), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -1117,6 +1142,29 @@ int MApplication::_ZAP_CHMBO(int NOMER, QVariantList SLOVO1, bool VCH)
 
 	return res;
 }
+
+int MApplication::_RAZRESH_MIP(int NOMER, bool VCH)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_RAZRESH_MIP + (NOMER << 6) + (PREFIX_SK << 30);
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
+	return res;
+}
+int MApplication::_ZAPRET_MIP(int NOMER, bool VCH)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_ZAPRET_MIP + (NOMER << 6) + (PREFIX_SK << 30);
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
+	return res;
+}
+int MApplication::_OTKL_VM_CBK(QVariantList VM1, bool VCH)
+{
+	int res = LOGIC_ERROR;
+	unsigned int tmp_KS = SK_UE_M + (0 << 6) + (PREFIX_SK << 30);
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
+	return res;
+}
+
 
 int MApplication::_VK_ZAP(QString NOM_KOM, QString BV, bool VCH)
 {

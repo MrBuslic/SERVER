@@ -163,7 +163,7 @@ bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 
 	try
 	{
-		res = send(address, 0/*subaddress*/, code, itr->second.first/*Прием/передача*/, &Msg);
+		res = send(address, 31/*subaddress*/, code, itr->second.first/*Прием/передача*/, &Msg);
 	}
 	catch(USHORT err)
 	{
