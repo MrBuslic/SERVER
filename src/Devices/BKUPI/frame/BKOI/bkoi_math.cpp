@@ -232,7 +232,12 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 									nn_alfa = i;
 									mm_alfa = j;
 								}
-								
+								else if(val > 1024)
+								{
+									AA_alfa = val;
+									nn_alfa = i;
+									mm_alfa = j;
+								}
 							}
 							else if((m - val) < (m - AA_alfa))
 								{
@@ -248,9 +253,13 @@ int BKOIMath::calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path,
 						find_res = " дефект найден";
 				else
 				{
-					++not_found;
-
-					find_res =  (AA_alfa > 1024) ? " в маскируемом отсчете" : " неожидаемый дефект" ;
+					if(AA_alfa > 1024)
+						find_res = " в маскируемом отсчете" ;
+					else 
+					{
+						find_res = (nn_alfa == 1) && (mm_alfa == 1) ? "дефект не найден" : " неожидаемый дефект";
+						++not_found;
+					}
 				}
 				msg_list.push_back(QString("№%1(%3, %4) A(%2) - %5").arg(++num)
 						.arg(AA_alfa).arg(nn_alfa).arg(mm_alfa).arg(find_res));

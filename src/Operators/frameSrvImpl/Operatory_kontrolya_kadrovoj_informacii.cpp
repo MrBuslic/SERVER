@@ -823,8 +823,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 {
 	int res = SUCCESS;
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
+
+	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
 	if(frame_source == MKI) 
@@ -848,10 +848,6 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-
-	if((MKI == frame_source) && !imitator)
-		throw std::logic_error("Текущий источник кадров - МКИ. Имитатор выключен. "
-		"Выполнение оператора невозможно.");
 
 	if(receive < N)
 		throw std::logic_error(
@@ -884,6 +880,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 		}
 		else
 		{
+			MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 			MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
 			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1;
 				(j < end_j); ++j)
@@ -910,8 +907,33 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 												);
 		return (CHBNT > CHBN);
 	}
-		
-	MKPRMModuleDevice::vectx3 receive_frames = mkprm_dev->getReceiveFrames();
+	
+	MKPRMModuleDevice::vectx3 receive_frames;
+
+	if((frame_source == MKI) || (frame_source == MKPRM_TH))
+	{
+		QString read_res = "";
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		FrameTcpReceiver& ftr = mki_dev->getFrameReceiver();
+		for(int i = 0; i < receive; ++i)
+		{
+			QList<QByteArray> ba_list;
+				ba_list = (frame_source == MKI) ? ftr.getFrameStrs(i, 0, par_rez[0] - 1, read_res)
+								: (*getModuleReference<MKPRMModule>())->getFrameStrs(i, 0, 
+																			par_rez[0] - 1, read_res);
+
+
+			if(!read_res.isEmpty())
+			{
+				toProtocol(read_res);
+				return LOGIC_ERROR;
+			}
+
+			receive_frames.push_back(ba_list);
+		}
+	}
+	else
+		receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
 	QList<unsigned short> etalons;
 	if(imit_inf_cbk.count() != 32)
 		throw std::logic_error("Неверное количество слов данных в подадресе 10 МКПА");
@@ -975,7 +997,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 					throw std::logic_error(std::string("В 32-х пакетах сообщений ЦБК не найден номер буфера ") +
 										   "МБК04 в первом слове");
 
-				int m = (start == par_rez[8] - 1)?0:4;
+				int m = (start == par_rez[8] - 1) ? 0 : 4;
 				for(int k = start, end_k = par_rez[8] + 63; (k < end_k) && !stop_cycles; ++k)
 				{
 					std::bitset<8> et = etalons[m++];
@@ -1950,22 +1972,6 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON,
 						vals.push_back(tmp_strs[(j * bytes_in_str) + k].toUInt());
 			}
 			break;
-			//case MKI :
-			//{
-			//	auto receive_frames = (*getModuleReference<MKIModule>())->getMKIReceiveFrames();
-			//	QByteArray tmp_vals = receive_frames[i].getSPInf();
-			//	vals.resize(STR_KON * bytes_in_str);
-			//	std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
-			//}
-			//break;
-			//case MKPRM_TH:
-			//{
-			//	auto receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh();
-			//	QByteArray tmp_vals = receive_frames[i].getSPInf();
-			//	vals.resize(STR_KON * bytes_in_str);
-			//	std::copy(tmp_vals.begin() + STR_NACH * bytes_in_str, tmp_vals.begin() + STR_KON * bytes_in_str, vals.begin());
-			//}
-			//break;
 			default :
 			{
 				MKPRMModuleDevice::vectx3 receive_frames = \
