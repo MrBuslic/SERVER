@@ -204,6 +204,7 @@ public:
 			res = false;
 		}
 		bytes_in_str = mode_params[1];
+		str_count = mode_params[0];
 		psp_size = mode_params[26];
 		
 		return res;
@@ -266,6 +267,7 @@ private:
 	bool working;
 	QString cur_mode;//текущий режим
 	int bytes_in_str;
+	int str_count;
 	quint32 frame_num;
 	QByteArray receive_inf;
 	ProcessFrameInf pfi;

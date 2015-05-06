@@ -19,6 +19,7 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 
 	if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), etalon.keys(), values, tbv, res_list))
 	{
+		ret_str += res_list.join("\n");
 		ret_str += "\nОшибка при сборе исходных данных.";
 		tmp_res = false;
 	}

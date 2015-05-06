@@ -1,6 +1,7 @@
 #ifndef UICONTROLLER_H
 #define UICONTROLLER_H
 
+#include "HWModule.h"
 #include "MyTcpController.hpp"
 #include <qmutex.h>
 #include <qcoreapplication.h>
@@ -29,21 +30,33 @@ public:
 
 		while(working)
 		{
-			/*if(need_request)
-			{*/
-				bool ok = true;
-				QByteArray ba = request(1, ok);
-				if(ok)
-					controlU(ba, need_request);
+			try
+			{
 
-				ba = request(2, ok);
-				if(ok)
-					controlI(ba);
-		/*	}
-			else
-				magicSleep();*/
+				/*if(need_request)
+				{*/
+					bool ok = true;
+					QByteArray ba = request(1, ok);
+					if(ok)
+						controlU(ba, need_request);
 
-			QCoreApplication::processEvents();
+					ba = request(2, ok);
+					if(ok)
+						controlI(ba);
+			/*	}
+				else
+					magicSleep();*/
+
+				QCoreApplication::processEvents();
+			}
+			catch (std::exception& err)
+			{
+				SSignalClass::Instance().toLog(QString("Возникла ошибка UI потока ИБЭП: %1").arg(err.what()));
+			}
+			catch (...)
+			{
+				SSignalClass::Instance().toLog("Возникла неизвестная ошибка UI потока ИБЭП");
+			}
 		}
 		disconnectFromDevice();
 	};

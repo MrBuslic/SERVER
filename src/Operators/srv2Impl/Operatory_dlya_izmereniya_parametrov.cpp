@@ -1315,7 +1315,7 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 		vvk->switch_chan_off(EI,"1-200");
 		vvk->switch_chan_off(SUM,"1-200");
 
-		vvk->config_u_is(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
+		vvk->config_u(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
 		is4->prepare_for_u(2); // ИС4 с границами -100 +100
 
 		vvk->switch_chan_off(SUM,"13,14,101,102,110");
@@ -1327,6 +1327,8 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 		//восславить Олега за то, что почти все уже сделал!!!
 		if( Ubs < 20)
 			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1").arg(Ubs).toLocal8Bit());
+		else
+			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1").arg(Ubs));
 	
 		vvk->switch_chan_off(SUM,102);
 		vvk->switch_chan_on(SUM,"13,110");
@@ -1346,6 +1348,10 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 			U1 = is4->get_value();
 			is4->prepare_for_u(2);
 		}
+
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1").arg(U1));
+
+
 		vvk->switch_chan_off(EI,101);
 		vvk->switch_chan_off(SUM,110);
 		vvk->switch_chan_on(SUM,102);
@@ -1365,13 +1371,15 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 			is4->prepare_for_u(2);
 		}
 
-		QString Rutp = "Сопротивление утчеки шины + ";
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
+
+		QString Rutp = "Сопротивление утечки шины + ";
 		if( U2 < 0,4 )
 			Rutp += "более 1 МОм"; 
 		else 
 			Rutp += QString::number(Rizm*((Ubs-U1)/U2-1));
 
-		QString Rutm = "Сопротивление утчеки шины - ";
+		QString Rutm = "Сопротивление утечки шины - ";
 		if( U1 < 0,4 )
 			Rutm += "более 1 МОм"; 
 		else

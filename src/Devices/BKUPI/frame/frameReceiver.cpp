@@ -500,6 +500,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 	removePSP(receive_inf);
 
+	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+
+	if(receive_inf.count() != (bytes_in_str * str_count ))
+	{
+		emit frameInfToFile(QString("Размер кадра %1 %2 не соотвествует требуемому кадр %3")
+								.arg(f_name).arg(receive_inf.count()).arg(bytes_in_str * str_count));
+		return false;
+	}
 	/////////////////////////////////////////////////////////////////////////////////////
 	//receive_frames.append(receive_inf);
 	if(frame_num == 1)
@@ -519,7 +527,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	emit frameInfToFile(inf_str);
 	emit frameInfToFile(fetch_inf_str);
 	
-	f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+	
 	QFile frame_file2(f_name);
 	if(!frame_file2.open(QIODevice::WriteOnly))
 	{
@@ -619,14 +627,11 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 		receive_inf.remove(end, spec_inf);
 
 		WORD control_word = (second << 8) | first;
-		int max_err_in_frame = 5;
 		if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
 		{
 			int inf_in_str = control_word & 0x7fff;
-			if(cur_err_count < max_err_in_frame)
+			if(cur_err_count < 1)
 				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));
-			if(cur_err_count == max_err_in_frame)
-				emit toProtocol("Количество ошибок превысило допустимое");
 
 			++cur_err_count;
 		}
@@ -778,6 +783,9 @@ void FrameTcpReceiver::run()
 QList<QByteArray> FrameTcpReceiver::getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res)
 {
 	res.clear();
+	if(frame_num > pfi.getMaxFrames())
+		frame_num %= pfi.getMaxFrames();
+
 	QString f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frameNum, 5, 10, QChar('0')));
 	QList<QByteArray> ret_list;
 	res = readFrameStrs(f_name, startStrNum, endStrNum, bytes_in_str, ret_list);
