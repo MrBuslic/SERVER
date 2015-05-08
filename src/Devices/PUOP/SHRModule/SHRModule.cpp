@@ -113,22 +113,40 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
 		for ( i = 0;  i < CntStep; i++)
 			{
-			if (!sh && !IsWorkFK && (i == 3))
-				continue;
-			SetSignal(lines[i], 1);
-			SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
-			if (tm[i]) Sleep(tm[i]);
+				if (!sh && !IsWorkFK && (i == 3))
+					continue;
+				SetSignal(lines[i], 1);
+				SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
+				if (tm[i])
+				{
+					if (tm[i]>1000)
+					{
+						for (int ii = 0; ii<(tm[i]/1000); ii++)
+							Sleep(1000);
+					}
+					else
+						Sleep(tm[i]);
+				}
 			}
 		}
 	else
 		{
 		for ( i = CntStep-1; i >= 0; i--)
 			{
-			if (!sh && !IsWorkFK && (i == 3))
-				continue;
-			if (tm[i]) Sleep(tm[i]);
-			SetSignal(lines[i], 0);
-			SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
+				if (!sh && !IsWorkFK && (i == 3))
+					continue;
+				if (tm[i])
+				{
+					if (tm[i]>1000)
+					{
+						for (int ii = 0; ii<(tm[i]/1000); ii++)
+							Sleep(1000);
+					}
+					else
+						Sleep(tm[i]);
+				}
+				SetSignal(lines[i], 0);
+				SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
 			}
 		}	
 }
