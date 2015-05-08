@@ -175,6 +175,8 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	if (in) wait_data = curmaska;
 	else	wait_data = 0;
 
+	Sleep(2000);
+
 	try
 	{
 		// чтение данных канала
@@ -190,7 +192,7 @@ tmp = arr & curmaska;
 if (wait_data != tmp)
 	{	
 	if (KR)   dw = (DWORD)(arr>>32);
-	else	  dw = (DWORD)(arr&0x00000000FFFFFFFF);
+	else	    dw = (DWORD)(arr&0x00000000FFFFFFFF);
 	GetErrorsTxt(sh, in, dw);
 	return 1;
 	}
@@ -301,13 +303,13 @@ void SHRModuleDevice::GetErrorsTxt(bool sh, bool in, DWORD dw)
 	{
 		if (in)
 		{
-			if (!(dw & (1 << (lines_sh[i]-1))))
+			if (!(dw & (1 << (lines[i]-1))))
 				SSignalClass::Instance().toProtocol(QString("Нет сигнала %1").arg(SignTxt[lines[i]]));
 		}
 		else
 		{
-			if (dw & (1 << (lines_sh[i]-1)))
-				SSignalClass::Instance().toProtocol(QString("Висист сигнал %1").arg(SignTxt[lines[i]]));
+			if (dw & (1 << (lines[i]-1)))
+				SSignalClass::Instance().toProtocol(QString("Висит сигнал %1").arg(SignTxt[lines[i]]));
 		}
 	}
 }
