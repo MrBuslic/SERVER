@@ -25,18 +25,17 @@ public:
 	bool IsFinished() const override { return false; }
 	void RegisterListener(BU_MkoData_ArrayReceiver* pReceiver);
 
+private:
 	typedef std::tuple<
 		BU_Data::DataArrayId /*ИД массива*/, 
 		bool /*true - чтение, false - запись*/,
-		int /*число полных сообщений*/, 
-		int /*число слов в полном сообщении*/,
-		int /*длина "хвоста"*/
+		int /*общее число сообщений*/, 
+		int /*общая длина массива в словах*/
 	> BlockDescr;
 	typedef std::map<int /*А + ПА*/, BlockDescr> BlocksDescrMap;
 
 	static BlocksDescrMap s_msgMap;
 
-private:
 	QList<BU_MkoData_ArrayReceiver*> receivers;
 	QString ProcessCollectedBlock();
 
