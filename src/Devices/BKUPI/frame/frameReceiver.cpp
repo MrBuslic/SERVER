@@ -582,7 +582,7 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 
 		//Обработка сообщения
 		if(!processingMSG(receive_inf, tcp_socket))
-			return emit toProtocol("Ошибка обработки приемной информации");
+			return; //emit toProtocol("Ошибка обработки приемной информации");
 
 		int tmp = full_read_time.elapsed();
 		if(tmp > 4000)
@@ -630,8 +630,8 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 		if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
 		{
 			int inf_in_str = control_word & 0x7fff;
-			if(cur_err_count < 1)
-				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));
+			/*if(cur_err_count < 1)
+				emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));*/
 
 			++cur_err_count;
 		}
