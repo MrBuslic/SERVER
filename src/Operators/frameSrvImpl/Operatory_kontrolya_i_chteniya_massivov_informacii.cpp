@@ -172,8 +172,8 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	toFrameLog(QString("БВ для запрашиваемого массива %1")
 		.arg(bv_list.first()));
 
-	foreach(const QString& str, str_list)
-		toFrameLog(str);
+	/*foreach(const QString& str, str_list)
+		toFrameLog(str);*/
 
 	QMap<WORD, WORD> m_arr_data = vals.values().first();
 	QString compare_res = "";

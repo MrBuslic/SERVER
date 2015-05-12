@@ -1013,6 +1013,9 @@ public slots:
 	int _ZAP_AB(int _ADR, int _PADR, QVariantList SLOVO1, bool _VCH);
 	int _ZAP_CHMBO(int _NOMER, QVariantList SLOVO1, bool _VCH);
 	int _ZAP_CHMBR(int _NOMER, QVariantList SLOVO1, bool _VCH);
+	int _RAZRESH_MIP(int NOMER, bool _VCH);
+	int _ZAPRET_MIP(int NOMER, bool _VCH);
+	int _OTKL_VM_CBK(QVariantList VM1, bool _VCH);
 	int _VK_ZAP(QString NOM_KOM, QString BV, bool _VCH);
 	int _VKO_ZAP(QString NOM_KOM, QString BV, bool _VCH);
 	int _VK_STIR(QString NOM_KOM, QString BV, bool _VCH);
@@ -1042,6 +1045,12 @@ public slots:
 	int ZAP_AB_VCH(int ADR, int PADR, QVariantList SLOVO1);
 	int ZAP_CHMBO_VCH(int NOMER, QVariantList SLOVO1);
 	int ZAP_CHMBR_VCH(int NOMER, QVariantList SLOVO1);
+	int RAZRESH_MIP(int NOMER);
+	int RAZRESH_MIP_VCH(int NOMER);	
+	int ZAPRET_MIP(int NOMER);
+	int ZAPRET_MIP_VCH(int NOMER);
+	int OTKL_VM_CBK(QVariantList VM1);
+	int OTKL_VM_CBK_VCH(QVariantList VM1);
 	int VK_ZAP_VCH(QString NOM_KOM, QString BV);
 	int VKO_ZAP_VCH(QString NOM_KOM, QString BV);
 	int VK_STIR_VCH(QString NOM_KOM, QString BV);

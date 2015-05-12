@@ -145,20 +145,25 @@ bool OMNIBUSModuleDevice::ReadFromAbonent(CHANNELS chan, int adr, int sub_adr, c
 	omniMD_last_cwd = -1;
 	try
 	{
-		for (int fullCycles = 0; fullCycles < wordsToRead / OMNIBUSModule::SUBADDR_DATA_SIZE; 
-			++fullCycles, wordsToRead -= OMNIBUSModule::SUBADDR_DATA_SIZE)
+		if ((sub_adr == 0) || (sub_adr == 31))
+			ctrl->send_command(adr, F4_COMMAND(wordsToRead), words);
+		else
 		{
-			ctrl->query_data(adr, sub_adr, OMNIBUSModule::SUBADDR_DATA_SIZE, words);
-			std::copy(words, words + OMNIBUSModule::SUBADDR_DATA_SIZE,
-				std::back_inserter(val));
-			omniMD_last_cwd = ctrl->get_last_cwd();
-		}
-		if (int readTail = wordsToRead % OMNIBUSModule::SUBADDR_DATA_SIZE)
-		{
-			ctrl->query_data(adr, sub_adr, readTail, words);
-			std::copy(words, words + readTail, std::back_inserter(val));
-			if (omniMD_last_cwd == -1)
+			for (int fullCycles = 0; fullCycles < wordsToRead / OMNIBUSModule::SUBADDR_DATA_SIZE; 
+				++fullCycles, wordsToRead -= OMNIBUSModule::SUBADDR_DATA_SIZE)
+			{
+				ctrl->query_data(adr, sub_adr, OMNIBUSModule::SUBADDR_DATA_SIZE, words);
+				std::copy(words, words + OMNIBUSModule::SUBADDR_DATA_SIZE,
+					std::back_inserter(val));
 				omniMD_last_cwd = ctrl->get_last_cwd();
+			}
+			if (int readTail = wordsToRead % OMNIBUSModule::SUBADDR_DATA_SIZE)
+			{
+				ctrl->query_data(adr, sub_adr, readTail, words);
+				std::copy(words, words + readTail, std::back_inserter(val));
+				if (omniMD_last_cwd == -1)
+					omniMD_last_cwd = ctrl->get_last_cwd();
+			}
 		}
 	}
 	catch(const std::exception &e)
