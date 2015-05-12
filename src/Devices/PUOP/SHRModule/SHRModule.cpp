@@ -1,4 +1,5 @@
 #include "SHRModule.h"
+#include <QApplication>
 
 #pragma warning (push, 0)
 extern "C"
@@ -122,7 +123,10 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 					if (tm[i]>1000)
 					{
 						for (int ii = 0; ii<(tm[i]/1000); ii++)
+						{
 							Sleep(1000);
+							QApplication::processEvents();
+						}
 					}
 					else
 						Sleep(tm[i]);
