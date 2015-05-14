@@ -690,10 +690,6 @@ void MApplication::connectToIbep()
 	connect(&ibep_thread, SIGNAL(overPowerError()),			 this, SLOT(SetOverPowerError()));
 	connect(&ibep_thread, SIGNAL(toProtocol(QString)),		 this, SIGNAL(toProtocols(QString)));
 
-	connect(&ibep_cl,	 SIGNAL(toLog(QString)),	this, SIGNAL(toProtocols(QString)));
-	connect(&ibep_cl,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
-	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
-
 	emit changeIbepStatus("<font color=\"red\">Нет Соединения</font>");//до подключения к ИБЭП
 }
 
@@ -710,15 +706,6 @@ QString MApplication::strByParams(double U, double I, double P, int Rmin, int Rm
 	ibep_state += QString("R+:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
 		
 	return ibep_state;
-}
-
-void MApplication::sendIbepData()
-{
-	float U = 0.0, I = 0.0, P = 0.0;
-	ibep_cl.getCurrentData(U, I, P);
-	ibep_cl.checkLimits();
-
-	emit changeIbepStatus(strByParams(U, I, P, 0, 0));
 }
 
 void MApplication::dataFromFrameSlot(QVariantList frame_data)

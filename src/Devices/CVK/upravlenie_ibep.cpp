@@ -418,16 +418,6 @@ void MApplication::createCVKSettings()
 	if(!cvk_settings.contains("port"))
 		cvk_settings.setValue("port", 10003);
 
-	const QString ibep_type = "ibep_type";
-	if(!cvk_settings.contains(ibep_type))
-		cvk_settings.setValue(ibep_type, "NEW");
-	
-	IBEPClass::CTRL_TYPE type = IBEPClass::NEW;
-	if(cvk_settings.value(ibep_type).toString().toUpper() == "OLD")
-		type = IBEPClass::OLD;
-
-	ibep_cl.setController(type);
-
 	cvk_settings.sync();
 }
 

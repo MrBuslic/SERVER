@@ -28,6 +28,7 @@ ADD_KPA_COMPONENTS(PUOP Tools Operators Interfaces srv2Impl PowerSource KP50 VVK
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
 fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
 
 #Эти пока не реализованы
 fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.cpp)
@@ -36,7 +37,7 @@ fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)      
 
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_abonenta_MKO_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.cpp)

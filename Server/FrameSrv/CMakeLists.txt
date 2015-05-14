@@ -27,6 +27,7 @@ cyclogram_vch MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 #Реализованы в клиенте
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
 fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
 
 #Эти пока не реализованы
 fullyremove_impl(Interfaces Operatory_kontrolya_raboty_SPO_BU_impl.cpp)
@@ -98,6 +99,7 @@ fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.hpp)
 fullyremove_impl(Interfaces Operatory_imitacii_informacii_impl.hpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.hpp)
 fullyremove_impl(KPRM KPRMModule.h)
 fullyremove_impl(frame FRAMEModule.h)
 fullyremove_impl(Generated_tables kiak_table.h)
