@@ -1160,7 +1160,10 @@ int MApplication::_ZAPRET_MIP(int NOMER, bool VCH)
 int MApplication::_OTKL_VM_CBK(QVariantList VM1, bool VCH)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_UE_M + (0 << 6) + (PREFIX_SK << 30);
+	int vm_mask = 0;
+	for (int i =0; i< VM1.count(); i++)
+		vm_mask += 1 << (VM1.at(i).toString().right(1).toInt()-1);
+	unsigned int tmp_KS = SK_OTKL_VM_CBK + (vm_mask << 6) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
