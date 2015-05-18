@@ -145,7 +145,7 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 		toProtocol("Недопустимое значение аргумента НОМЕР_СЦЕНАРИЯ");
 		return ARGUMENT_ERROR;
 	}
-	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 1200)
+	if(VREMYA_OZHIDANIYA < 0 ||  VREMYA_OZHIDANIYA > 4800)
 	{
 		toProtocol("Недопустимое значение аргумента ВРЕМЯ_ОЖИДАНИЯ");
 		return ARGUMENT_ERROR;
