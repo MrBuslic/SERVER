@@ -57,6 +57,12 @@ void UKP_Imitator::turn_off(int _bv)
 
 void UKP_Imitator::bku_timer_slot()
 {
+	//////////////////////////////////////////
+	//for breakpad debugging
+
+	//int* a = 0;
+	//*a = 5;
+	//////////////////////////////////////////
 	try
 	{
 		state_KK++;
