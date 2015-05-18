@@ -17,7 +17,6 @@
 #include <QTime>
 #include "MCAPUOP.h"
 #include "SHRFunc/MPSHMPR.h"
-#include <Ibep\IbepClass.h>
 #include <BKOI\bkoi_imit.h>
 #pragma warning (pop)
 
@@ -151,11 +150,6 @@ class MApplication : public QObject, public QAxBindable
 	Q_PROPERTY(QString prop_TBV READ get_bv)
 	///Свойство TBV содержит значение бортового времени в формате UTC
 	Q_PROPERTY(QString prop_UTC READ get_utc)
-	Q_PROPERTY(double IBEP_P READ getP);
-	Q_PROPERTY(double IBEP_I READ getI);
-	Q_PROPERTY(double IBEP_U READ getU);
-	Q_PROPERTY(int IBEP_Rmin READ getRmin);
-	Q_PROPERTY(int IBEP_Rplus READ getRplus);
 	Q_PROPERTY(QVariantList Ab_Imitators READ getAbImitatorsList)
 	#include "props.hpp"
 	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
@@ -195,87 +189,6 @@ public:
 	~MApplication()
 	{
 		CloseHandle(TPOErrorEvent);
-	}
-	double getP()
-	{
-		if (isCVK_IBEP)
-		{
-			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
-			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
-			IBEPINFO  info;
-			if(get_ibep_inf != NULL)
-			{
-				ibep_thread.mutex.lock();
-				get_ibep_inf(&info);
-				ibep_thread.mutex.unlock();
-
-				return info.P;
-			}
-			else
-				return 0;
-		}
-		else
-		{
-			float U = 0.0, I = 0.0, P = 0.0;
-			ibep_cl.getCurrentData(U, I, P);
-			return P;
-		}
-	}
-	double getI()
-	{
-		if (isCVK_IBEP)
-		{
-			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
-			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
-			IBEPINFO  info;
-			if(get_ibep_inf != NULL)
-			{
-				ibep_thread.mutex.lock();
-				get_ibep_inf(&info);
-				ibep_thread.mutex.unlock();
-				return info.I;
-			}
-			else
-				return 0;
-		}
-		else
-		{
-			float U = 0.0, I = 0.0, P = 0.0;
-			ibep_cl.getCurrentData(U, I, P);
-			return I;
-		}
-	}
-	double getU()
-	{
-		if (isCVK_IBEP)
-		{
-			typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
-			getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(MCA_LIB, "GetIBEPInfo");
-			IBEPINFO  info;
-			if(get_ibep_inf != NULL)
-			{
-				ibep_thread.mutex.lock();
-				get_ibep_inf(&info);
-				ibep_thread.mutex.unlock();
-				return info.U;
-			}
-			else
-				return 0;
-		}
-		else
-		{
-			float U = 0.0, I = 0.0, P = 0.0;
-			ibep_cl.getCurrentData(U, I, P);
-			return U;
-		}
-	}
-	int getRmin()
-	{
-		return 1e6;///TODO Не забыть!!!!!!!1111
-	}
-	int getRplus()
-	{
-		return 1e6;
 	}
 	QVariantList get_imit_inf_schbk()
 	{
@@ -1058,21 +971,11 @@ public slots:
 	int VK_STIR_KMD_VCH(QString NOM_KOM);
 	int VK_STIR_VSE_VCH();
 
-	int SOSTOYANIE_IBEP(QVariant& IMYA);
-	int INFORMACIYA_IBEP(QVariant& IMYA);
-	int PODKL_K_IBEP();
-	int OTKL_IBEP();
-	int USTANOVKA_NAPR_IBEP(double NAPR);
-	int PODKL_KOMMUT_BS();
-	int OTKL_KOMMUT_BS();
-	int PODKL_NEKOMMUT_BS();
-	int OTKL_NEKOMMUT_BS();
 	int PERIOD_TOKA_UTECHKI(int VREMYA);
 	int VKL_KONTROL_TOKA_UTECHKI();
 	int OTKL_KONTROL_TOKA_UTECHKI();
 	int PODKL_K_CVK();
 	int OTKL_CVK();
-	int USTANOVIT_NPK_MOSHH(int N, QString PR);
 	int SNYAT_NPK_MOSHH();
 	int USTANOVIT_NPK_IZOLYACII(int R, QString PR);
 	int SNYAT_NPK_IZOLYACII();
@@ -1117,7 +1020,6 @@ private:
 	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 /////////////////////////////////////////////////////////
 public slots:
-	void sendIbepData();
 /////////////////////////////////////////////////////////
 	// слот получения сообщения МКО
 	void slotWaitMsg(int KS, int chan, QVariantList data, int os);
@@ -1204,8 +1106,6 @@ private:
 	QString mca_dll_path;
 	QString strByParams(double U, double I, double P, int Rmin, int Rmax);
 	IbepStateThread ibep_thread;
-	QTimer ibep_timer;
-	IBEPClass ibep_cl;
 	SyncFramesClass sync_frames;
 	bool vch_mpsh;
 	QList<int> oks_on_npk;

@@ -42,6 +42,7 @@ fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.cpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
 
 fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.hpp)
 fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.hpp)
@@ -74,6 +75,7 @@ fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.hpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.hpp)
 fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.hpp)
+fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.hpp)
 
 set_source_files_properties(../../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.hpp
                             ../../../../ServerSide/src/Operators/Interfaces/Operatory_upravleniya_BS_MCA_impl.cpp

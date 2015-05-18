@@ -1,4 +1,5 @@
 #include "SHRModule.h"
+#include <QApplication>
 
 #pragma warning (push, 0)
 extern "C"
@@ -113,22 +114,43 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 		{
 		for ( i = 0;  i < CntStep; i++)
 			{
-			if (!sh && !IsWorkFK && (i == 3))
-				continue;
-			SetSignal(lines[i], 1);
-			SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
-			if (tm[i]) Sleep(tm[i]);
+				if (!sh && !IsWorkFK && (i == 3))
+					continue;
+				SetSignal(lines[i], 1);
+				SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
+				if (tm[i])
+				{
+					if (tm[i]>1000)
+					{
+						for (int ii = 0; ii<(tm[i]/1000); ii++)
+						{
+							Sleep(1000);
+							QApplication::processEvents();
+						}
+					}
+					else
+						Sleep(tm[i]);
+				}
 			}
 		}
 	else
 		{
 		for ( i = CntStep-1; i >= 0; i--)
 			{
-			if (!sh && !IsWorkFK && (i == 3))
-				continue;
-			if (tm[i]) Sleep(tm[i]);
-			SetSignal(lines[i], 0);
-			SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
+				if (!sh && !IsWorkFK && (i == 3))
+					continue;
+				if (tm[i])
+				{
+					if (tm[i]>1000)
+					{
+						for (int ii = 0; ii<(tm[i]/1000); ii++)
+							Sleep(1000);
+					}
+					else
+						Sleep(tm[i]);
+				}
+				SetSignal(lines[i], 0);
+				SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
 			}
 		}	
 }
@@ -175,6 +197,8 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	if (in) wait_data = curmaska;
 	else	wait_data = 0;
 
+	Sleep(2000);
+
 	try
 	{
 		// чтение данных канала
@@ -190,7 +214,7 @@ tmp = arr & curmaska;
 if (wait_data != tmp)
 	{	
 	if (KR)   dw = (DWORD)(arr>>32);
-	else	  dw = (DWORD)(arr&0x00000000FFFFFFFF);
+	else	    dw = (DWORD)(arr&0x00000000FFFFFFFF);
 	GetErrorsTxt(sh, in, dw);
 	return 1;
 	}
@@ -301,13 +325,13 @@ void SHRModuleDevice::GetErrorsTxt(bool sh, bool in, DWORD dw)
 	{
 		if (in)
 		{
-			if (!(dw & (1 << (lines_sh[i]-1))))
+			if (!(dw & (1 << (lines[i]-1))))
 				SSignalClass::Instance().toProtocol(QString("Нет сигнала %1").arg(SignTxt[lines[i]]));
 		}
 		else
 		{
-			if (dw & (1 << (lines_sh[i]-1)))
-				SSignalClass::Instance().toProtocol(QString("Висист сигнал %1").arg(SignTxt[lines[i]]));
+			if (dw & (1 << (lines[i]-1)))
+				SSignalClass::Instance().toProtocol(QString("Висит сигнал %1").arg(SignTxt[lines[i]]));
 		}
 	}
 }

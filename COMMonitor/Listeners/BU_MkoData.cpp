@@ -25,6 +25,11 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	if (std::get<1>(currentBlockDescr) != mko_msg.receive)
 		return; // запись-чтение
 
+	// если не было получено ОС, не обрабатываем это сообщение
+	// т.к. когда нет ОС, фрагменты идут по несколько раз 
+	if (mko_msg.noReply)
+		return; 
+
 	QString errMsg;
 	DataArrayId blockId = std::get<0>(currentBlockDescr);
 	if ((currentBlockType != DATA_DUMMY) && (blockId != currentBlockType))
@@ -32,8 +37,8 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 		// внезапно пришёл фрагмент до ожидаемого конца текущего блока
 		// TODO: emit warning/error
 		errMsg = QString("BU_MkoData_Listener: Зафиксирован фрагмент массива %1 до ожидаемого конца массива %2!\n")\
-			.arg(static_cast<int>(blockId))\
-			.arg(static_cast<int>(currentBlockType));
+			.arg(NameResolver::GetName(blockId))\
+			.arg(NameResolver::GetName(currentBlockType));
 		errMsg += ProcessCollectedBlock();
 	}
 
@@ -42,12 +47,19 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 		std::back_inserter(currentData)); // добавляем данные
 
 	int totalMsgCount = std::get<2>(currentBlockDescr);
-	if (std::get<4>(currentBlockDescr) != 0)
-		++totalMsgCount;
 
 	if (++currentBlockPartIdx >= totalMsgCount) 
 	{
-		// счётчик сообщений совпал или больше (если вывалились из предыдущей обработки)
+		// счётчик сообщений совпал или больше 
+		// (если вывалились из предыдущей обработки или массив УКП_КОРР из 2 частей)
+
+		int desiredArrLen = std::get<3>(currentBlockDescr);
+		if (currentData.length() != desiredArrLen)
+		{
+			errMsg += QString("BU_MkoData_Listener: неожиданная длина массива %1, ожидалось %2 СД, собрано %3 СД\n")\
+				.arg(NameResolver::GetName(currentBlockType)).arg(desiredArrLen).arg(currentData.length());
+		}
+
 		errMsg += ProcessCollectedBlock();
 		currentBlockType = DATA_DUMMY;
 	}
@@ -87,6 +99,7 @@ QString BU_MkoData_Listener::ProcessCollectedBlock()
 				.toLocal8Bit());
 		}
 	}
+
 
 	auto newState = snapshotStorage->Add(currentTime);
 	newState->setData(currentBlockType, currentData);
