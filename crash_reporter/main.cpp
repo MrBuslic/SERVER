@@ -80,7 +80,7 @@ int main(int argc, char ** argv)
 		MC::url.assign(tmp_str.begin(), tmp_str.end());
 	}
 
-	const wchar_t kPipeName[] = L"\\\\.\\pipe\\MKPABreakpad";
+	const wchar_t kPipeName[] = L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad";
 	std::wstring dump_path = L"c:\\Dumps";
 	
 	if(!exists(bfs::path(dump_path)))

@@ -358,8 +358,8 @@ bool MApplication::connect_mbk07()
 	}
 	if(ask_code == CON_SUCCESS)
 	{
-		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString, int)));
-		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
+		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString, int)),          signalObj, SIGNAL(toLogs(QString, int)));
+		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocol(QString)),          signalObj, SIGNAL(toProtocols(QString)));
 		if (mbk07_obj->connect_kpa())
 		{
 			changeStatusFunc("РМ МБК07/Соединение","установлено");

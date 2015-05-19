@@ -58,11 +58,11 @@ int main(int argc, char** argv)
 			QStringList tmp_list = tmp_itr.split(" ", QString::SkipEmptyParts);
 			for (int ii = 0; ii < tmp_list.count(); ii++, i++)
 				if (!new_arr || (ii > 2))
-					tmp_str += QString("[%1, 0x%2], ").arg(i-1).arg(tmp_list[ii]);
+					tmp_str += QString("[%1, 0x%2], ").arg(i+1).arg(tmp_list[ii]);
 			tmp_itr = in.readLine();
 			tmp_list = tmp_itr.split(" ", QString::SkipEmptyParts);
 			for (int ii = 0; ii < tmp_list.count(); ii++, i++)
-				tmp_str += QString("[%1, 0x%2], ").arg(i-1).arg(tmp_list[ii]);
+				tmp_str += QString("[%1, 0x%2], ").arg(i+1).arg(tmp_list[ii]);
 			new_arr = false;
 			if (itr.contains("/3 28 сл."))
 			{
