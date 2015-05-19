@@ -6,6 +6,13 @@
 #include "Settings.h"
 #include "serial_port/sport.h"
 
+RRC101ModuleDevice::RRC101ModuleDevice(char* addr) : m_pPort(CSerialPortPtr(new CSerialPort())), HWDevice(), m_iLastPartialRead(0)
+{
+	//m_pPort->SetPortName(const_cast<char*>(addr.toStdString().c_str()));
+	memset(m_RxBuf, 0, 255);
+	m_pPort->SetPortName(addr);
+};
+
 bool RRC101ModuleDevice::Initialize()
 {
 	if (!m_pPort->OpenPort())
@@ -33,14 +40,6 @@ void RRC101ModuleDevice::deinit()
 {
 	Deinitialize();
 }
-
-
-RRC101ModuleDevice::RRC101ModuleDevice(char* addr) : m_pPort(CSerialPortPtr(new CSerialPort())), HWDevice(), m_iLastPartialRead(0)
-{
-	//m_pPort->SetPortName(const_cast<char*>(addr.toStdString().c_str()));
-	memset(m_RxBuf, 0, 255);
-	m_pPort->SetPortName(addr);
-};
 
 void DbgLog(const wchar_t* fmt, ...)
 {
@@ -99,17 +98,17 @@ bool RRC101ModuleDevice::_ReadFromPort()
 
 	return res;
 };
+
 void RRC101ModuleDevice::Clear()
 {
-	if (!m_pPort->IsOpen())
-		//return false; 
-		throw RRC101_Err("Не установлена связь с компаратором", 0);
-	
+	EnsureConnection();	
+
 	m_pPort->ClearInputBuffer();
 
 	memset(tmp, 0, 255);
 	memset(m_RxBuf, 0, RRC001Result::RAWSTRING_LENGTH + 1);
 }
+
 RRC001Result RRC101ModuleDevice::GetMeasure()
 {
 	static const int READ_MAXWAIT = 2000;
@@ -131,9 +130,8 @@ RRC001Result RRC101ModuleDevice::GetMeasure()
 
 void RRC101ModuleDevice::SetFreqMode(RRC001_Freq mode)
 {
-	if (!m_pPort->IsOpen())
-		//return false; 
-		throw RRC101_Err("Не установлена связь с компаратором", 0);
+	EnsureConnection();
+
 
 	char cMode = char(mode);
 	u_int8_t* pMode = (u_int8_t*)&cMode;
@@ -144,9 +142,7 @@ void RRC101ModuleDevice::SetFreqMode(RRC001_Freq mode)
 
 void RRC101ModuleDevice::SetAccumMode(AccumMode_t mode)
 {
-	if (!m_pPort->IsOpen())
-		//return false; 
-		throw RRC101_Err("Не установлена связь с компаратором", 0);
+	EnsureConnection();	
 
 	u_int8_t* pMode = (u_int8_t*)&mode;
 	if (m_pPort->SyncSendToPort(pMode, 1) != 1)
@@ -169,6 +165,23 @@ bool RRC101ModuleDevice::SelfTest(QString& err_msg)
 	};
 };
 
+void RRC101ModuleDevice::EnsureConnection()
+{
+	if (!m_pPort->IsOpen())
+		//throw RRC101_Err("Не установлена связь с компаратором", 0);
+		Initialize();
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+RRC101Module::RRC101Module()
+{
+#ifdef SECOND_SERVER
+	AddDevice<RRC101ModuleDevice>("Компаратор Ч7-1014", 
+		SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("rrc_port", "COM3").toLocal8Bit());
+#endif
+}
+
 bool RRC101Module::selfTest(const QString& device)
 {
 
@@ -185,10 +198,3 @@ bool RRC101Module::selfTest(const QString& device)
 	return true;
 }
 
-RRC101Module::RRC101Module()
-{
-#ifdef SECOND_SERVER
-	AddDevice<RRC101ModuleDevice>("Компаратор Ч7-1014", 
-		SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("rrc_port", "COM3").toLocal8Bit());
-#endif
-}
