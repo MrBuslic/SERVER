@@ -193,7 +193,7 @@ int main(int argc, char ** argv)
 
 	//////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////
-	std::shared_ptr<CGS> crash_server(new CGS(kPipeName, &sa,	MC::ShowClientConnected, 0,MC::ShowClientCrashed, 0, MC::ShowClientExited, 0, 0, 0, true, &dump_path));
+	std::shared_ptr<CGS> crash_server(new CGS(kPipeName, 0/*&sa*/,	MC::ShowClientConnected, 0,MC::ShowClientCrashed, 0, MC::ShowClientExited, 0, 0, 0, true, &dump_path));
 
 	if (!crash_server->Start())
 		QMessageBox::critical(NULL, "Unable to start server", "Dumper", QMessageBox::Ok);

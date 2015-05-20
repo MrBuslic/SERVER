@@ -181,7 +181,7 @@ MApplication::MApplication(QObject *parent)
 
 		CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
 	
-		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\MKPABreakpad", MiniDumpNormal, &custom_info);
+		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
 
 		ExceptionHandler* g_handler = nullptr;
 		int i = 0;
