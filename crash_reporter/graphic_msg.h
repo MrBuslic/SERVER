@@ -19,7 +19,7 @@ class ErrorWidget : public QDialog
 public:
 	ErrorWidget(QObject* slotObj, QWidget* parent = 0);
 	void showMsg(QString program, QString msg, QString detail_inf);
-	std::wstring getComment();
+	QString getComment();
 private:
 	QString msg;
 	QLabel msg_lab;
@@ -54,6 +54,11 @@ public:
 	static void _cdecl ShowClientCrashed(void* context, const ClientInfo* client_info, const wstring* dump_path);
 	static std::wstring url;
 	static SignalDumpMsg* signal_emitter;
+	// Converts a UTF8 string to UTF16.
+	static std::wstring UTF8ToWide(const std::string &utf8);
+
+	// Converts a UTF16 string to UTF8.
+	static std::string WideToUTF8(const std::wstring &wide);
 public slots:
 	void showMsg(std::wstring dump_path, QString program, QString msg);
 	void sendDump();

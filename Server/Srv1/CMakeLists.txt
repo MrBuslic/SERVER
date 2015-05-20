@@ -79,8 +79,8 @@ fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_i
 fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.hpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.hpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src)
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
@@ -120,7 +120,7 @@ target_link_libraries (comapp1 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib
 											 unols_32.lib unmbase_32.lib unmds32_32.lib unmvi102_32.lib unmn8i_32.lib unmt8k4l_32.lib
 											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unms_32.lib rssmf.lib
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
-											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib LKALib.lib)
+											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib LKALib.lib common.lib crash_generation_client.lib exception_handler.lib)
 
 ADD_CUSTOM_COMMAND(TARGET comapp1
 									 POST_BUILD

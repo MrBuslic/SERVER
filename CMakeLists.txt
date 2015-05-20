@@ -104,6 +104,7 @@ link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME
 
 add_subdirectory(src/qtservice)
 add_subdirectory(fast_connect)
+add_subdirectory(ukp_converter)
 add_subdirectory(Stubs)
 add_subdirectory(COMMonitor)
 add_subdirectory(ASN)
@@ -171,6 +172,7 @@ SET_PROPERTY(TARGET fast_connect  PROPERTY FOLDER "Tools")
 SET_PROPERTY(TARGET RomCalc  PROPERTY FOLDER	  "Tools")
 SET_PROPERTY(TARGET LKALoader  PROPERTY FOLDER	  "Tools")
 SET_PROPERTY(TARGET crash_service  PROPERTY FOLDER	  "Tools")
+SET_PROPERTY(TARGET ukp_converter  PROPERTY FOLDER	  "Tools")
 
 SET_PROPERTY(TARGET qtservice  PROPERTY FOLDER	"Lib")
 SET_PROPERTY(TARGET LKALib  PROPERTY FOLDER		"Lib")

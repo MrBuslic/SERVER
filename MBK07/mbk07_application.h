@@ -53,7 +53,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLog(QString message);
+	void toLog(QString message, int code);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
@@ -88,7 +88,7 @@ private:
 
 	bool secured;
 	void checkCS();
-
+	bool rm_connected;
 	void CmdToSockbuf(short CmdID, short CmdLen);	// запись в буфер сокета команды, отсылаемой в БУ КПА. (длинакоманды(2)-команда(х)-КСкоманды(1))
 													// CmdID - идентификатор команды (2 байта), CmdLen - длина команды (ИД+параметры) (2 байта)
 

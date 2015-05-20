@@ -6,7 +6,7 @@
 #include <math.h>
 
 MBK07Appl::MBK07Appl(QObject *parent)
-: QObject(parent), file_seed(0), secured(false)
+: QObject(parent), file_seed(0), secured(false), rm_connected(false)
 {
 	this->QObject::setObjectName("Сервер КПА МБК07");
 	sockbuf = new char[568];
@@ -38,6 +38,8 @@ bool MBK07Appl::connect_kpa()
 	try
 	{
 		QSettings tmp_settings("Cometa", "СПО МКПА МЦА");
+		if (_sock.state() == QAbstractSocket::ConnectedState)
+			_sock.disconnect();
 		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), 10001/*Порт указан в документации.*/);
 		if (!_sock.waitForConnected(3000))
 			throw std::exception(QString("Соединение со стойкой РМ МБК07 не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
@@ -60,10 +62,12 @@ bool MBK07Appl::connect_kpa()
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на включение RF выхода не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 
+		rm_connected = true;
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toLog(err.what(), 2);
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -73,6 +77,10 @@ bool MBK07Appl::set_lit(double n)
 {
 	try
 	{
+		if (!rm_connected)
+			if (!connect_kpa())
+				return false;
+
 		if (!secured)
 		{
 			secured = true;
@@ -112,7 +120,7 @@ bool MBK07Appl::set_lit(double n)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -301,24 +309,24 @@ bool MBK07Appl::turn_on()
 {
 	try
 	{
-		toLog("Включение блока П12");
+		toLog("Включение блока П12", 2);
 		sockbuf[4] = '\xAA'; // параметр: "0xAA-вкл, 0x55-выкл"
 		CmdToSockbuf(P12_POWER, 3);	// команда Ethernet: "питание блока П12" + параметр
 		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
 
-		toLog("Включение блока П20");
+		toLog("Включение блока П20", 2);
 		sockbuf[4] = '\xAA'; // параметр: "0xAA-вкл, 0x55-выкл"
 		CmdToSockbuf(P20_POWER, 3);	// команда Ethernet: "питание блока П20" + параметр
 		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
 
-		toLog("Включение блока П21");
+		toLog("Включение блока П21", 2);
 		sockbuf[4] = '\xAA'; // параметр: "0xAA-вкл, 0x55-выкл"
 		CmdToSockbuf(P21_POWER, 3);	// команда Ethernet: "питание блока П21" + параметр
 		SendPacket (3, 6000); // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -328,14 +336,19 @@ bool MBK07Appl::set_brtk(bool _on)
 {
 	try
 	{
+		if (!rm_connected)
+			if (!connect_kpa())
+				return false;
+
+
 		if (_on)
 		{
-			toLog("Подключение входа БРТК");
+			toLog("Подключение входа БРТК", 2);
 			sockbuf[4] = '\xAA'; // параметр: "0xAA-вкл, 0x55-выкл"
 		}
 		else
 		{
-			toLog("Отключение входа БРТК");
+			toLog("Отключение входа БРТК", 2);
 			sockbuf[4] = '\x55'; // параметр: "0xAA-вкл, 0x55-выкл"
 		}
 		CmdToSockbuf(PI8MT_TOGGLE, 3);	// команда Ethernet: "питание блока П12" + параметр
@@ -343,7 +356,7 @@ bool MBK07Appl::set_brtk(bool _on)
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -368,7 +381,7 @@ bool MBK07Appl::turn_off()
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -379,6 +392,10 @@ bool MBK07Appl::send_command(QString device_name, QString command_name, bool _on
 {
 try
 	{
+		if (!rm_connected)
+			if (!connect_kpa())
+				return false;
+
 		int command_code = 0;
 		int command_data = 0;
 		if (command_name == "СБРОС")
@@ -428,7 +445,7 @@ try
 	}
 	catch(std::exception& err)
 	{
-		emit toLog(err.what());
+		emit toProtocol(err.what());
 		return false;
 	}
 	return true;
@@ -439,12 +456,17 @@ bool MBK07Appl::set_channel(QString chan_name)
 {
 	try
 	{
+		if (!rm_connected)
+			if (!connect_kpa())
+				return false;
+
+
 		DATA_MAP::iterator itr = kpa_channels.find(chan_name);
 		if(itr == kpa_channels.end())
 			throw std::exception("Недопустимое имя канала");
 
 		stop_bert();
-		emit toLog(QString("Установка канала %1").arg(chan_name));
+		emit toLog(QString("Установка канала %1").arg(chan_name), 2);
 		sockbuf[4] = *itr; // параметр: код номера канала
 		CmdToSockbuf(PRBCH_CHANNEL_SWITCH, 3);	// команда Ethernet "переключить канал ПрБЧ", "общая длина команды (ИД+параметры)".
 		SendPacket (3, 6000);  // длина команды Ethernet (ИД+параметры) = 3, таймер = 6с
@@ -462,6 +484,10 @@ bool MBK07Appl::set_mode(QString mod_name, bool im, bool fm)
 {
 	try
 	{
+		if (!rm_connected)
+			if (!connect_kpa())
+				return false;
+
 		if (mod_name == QString())
 		{
 			mod_name = cur_mode_string;
@@ -473,7 +499,7 @@ bool MBK07Appl::set_mode(QString mod_name, bool im, bool fm)
 		if(itr == kpa_modes.end())
 			throw std::exception("Недопустимое имя режима");
 		stop_bert();
-		emit toLog(QString("Установка режима %1").arg(mod_name));
+		emit toLog(QString("Установка режима %1").arg(mod_name), 2);
 		cur_mode = *itr;
 
 		int mode_to_set = 0;
@@ -519,6 +545,10 @@ bool MBK07Appl::set_psp(int n)
 {
 	try
 	{
+		if (!rm_connected)
+			if (!connect_kpa())
+				return false;
+
 		if((n<1) || (n >4))
 			throw std::exception("Недопустимый номер псп");
 		stop_bert();
@@ -561,7 +591,7 @@ bool MBK07Appl::reset_decoder()
 
 void MBK07Appl::start_bert()
 {
-	emit toLog("Запуск BERT");
+	emit toLog("Запуск BERT", 2);
 	sockbuf[4] = '\xAA'; // код запуска - "запуск"
 	sockbuf[5] = '\x11'; // код параметра "тип теста (1,2,3)"
 	sockbuf[6] = '\x22'; // тип BER-теста - всегда "2" ("1" - 0x11, "2" - 0x22, "3" - 0x33)
@@ -582,7 +612,7 @@ void MBK07Appl::start_bert()
 
 void MBK07Appl::stop_bert()
 {
-	emit toLog("Останов BERT");
+	emit toLog("Останов BERT", 2);
 	sockbuf[4] = 0x55; // код запуска - "останов"
 	CmdToSockbuf(BERT_START, 3);	// команда "запуск/останов BERT", "общая длина команды (ИД+параметры)".
 	SendPacket (3, 6000);  // длина команды (ИД+параметры) = 3, таймер = 6с

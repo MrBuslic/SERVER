@@ -5,6 +5,20 @@
 #include <QDialog>
 #pragma warning (pop)
 
+
+#include "client/windows/crash_generation/client_info.h"
+#include "client/windows/handler/exception_handler.h"
+
+#include "client/windows/common/ipc_protocol.h"
+#include "common/scoped_ptr.h"
+#include "google_breakpad/common/minidump_format.h"
+#include "client/windows/crash_generation/crash_generation_client.h"
+
+#include "common/windows/string_utils-inl.h"
+#include "common/windows/guid_string.h"
+
+using namespace google_breakpad;
+
 HMODULE MApplication::MCA_LIB = NULL;
 
 
@@ -111,13 +125,93 @@ MApplication::MApplication(QObject *parent)
 	NPK_power(0), 
 	vch_mpsh(true), 
 	schwarz_found(false), 
-	new_bu(false),
+	new_bu(true),
 	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
 	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this),
 	isCVK_IBEP(false),
 	isCVK(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
+
+				////////////////////////////////////////////////////////////////////////////////
+		////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
+		std::wstring breakpad_command(L"crash_service.exe");
+		
+		STARTUPINFOW         siStartupInfo;
+		PROCESS_INFORMATION piProcessInfo;
+		memset(&siStartupInfo, 0, sizeof(siStartupInfo));
+		siStartupInfo.cb = sizeof(siStartupInfo);
+		memset(&piProcessInfo, 0, sizeof(piProcessInfo));
+
+		/*
+		PROCESSENTRY32 entry;
+		entry.dwSize = sizeof(PROCESSENTRY32);
+
+		HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, NULL);
+
+		if (Process32First(snapshot, &entry) == TRUE)
+		{
+			while (Process32Next(snapshot, &entry) == TRUE)
+			{
+				if (strcmp(entry.szExeFile, "crash_service.exe") == 0)
+				{  
+					HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, entry.th32ProcessID);
+
+					TerminateProcess(hProcess, 1);
+
+					CloseHandle(hProcess);
+				}
+			}
+		}
+
+		CloseHandle(snapshot);
+		*/
+
+		
+		if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
+		{
+			//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
+		}
+
+		static int kCustomInfoCount = 2;
+		static CustomInfoEntry kCustomInfoEntries[] =  {
+															CustomInfoEntry(L"prod", L"Comapp1"),
+															CustomInfoEntry(L"ver", L"1.0"),
+														};
+
+		CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
+	
+		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
+
+		ExceptionHandler* g_handler = nullptr;
+		int i = 0;
+		for (; i<5; i++)
+		{
+			if (crash_generation_client->Register())
+			{
+				// Registration with the crash generation server succeeded.
+				// Out-of-process dump generation is guaranteed.
+				g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
+				//g_handler->set_handle_debug_exceptions(true);
+				break;
+			}
+			int tmp = GetLastError();
+			Sleep(500);
+		}
+	/*
+	if (i==5)
+		lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to connect to breakpad";
+	*/
+	//////////////////////////////////////////
+	//for breakpad debugging
+
+	//int* a = 0;
+	//*a = 5;
+	//////////////////////////////////////////
+		
+	////////////////////////////////////////////////////////////////////////////////
+
+
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
 	ab_imitators[0] = AB_MAP();
@@ -264,8 +358,8 @@ bool MApplication::connect_mbk07()
 	}
 	if(ask_code == CON_SUCCESS)
 	{
-		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString)),          signalObj, SIGNAL(toLogs(QString, int)));
-		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocols(QString)),          signalObj, SIGNAL(toProtocols(QString)));
+		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString, int)),          signalObj, SIGNAL(toLogs(QString, int)));
+		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocol(QString)),          signalObj, SIGNAL(toProtocols(QString)));
 		if (mbk07_obj->connect_kpa())
 		{
 			changeStatusFunc("РМ МБК07/Соединение","установлено");
