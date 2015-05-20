@@ -320,8 +320,8 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 		if (!plus_chan.isEmpty())
 		{
 			for (int i = begin_max+2; i < end_min - 1; ++i)
-				average_u_minus += received_data[i*frame_width + plus_chan.at(0)];
-			average_u_minus /= (end_min - 1 - (begin_max+2));
+				average_u_plus += received_data[i*frame_width + plus_chan.at(0)];
+			average_u_plus /= (end_min - 1 - (begin_max+2));
 		}
 	}
 

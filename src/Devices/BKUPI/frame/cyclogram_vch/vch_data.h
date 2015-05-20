@@ -307,7 +307,7 @@ public:
 			QString real_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
 																			.arg(val * 4, 4, 16, QChar('0'));
 
-			QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
+			QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
 																			.arg(bv, 4, 16, QChar('0'));
 			addSepTableStr(ret_str , '_');
 			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());

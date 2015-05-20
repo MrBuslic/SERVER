@@ -9,12 +9,12 @@
 
 int MApplication::NACHAT_KONTROL_AI_impl(int DLIT)
 {
-	/*ADSModule& tmp_ads = getModuleReference<ADSModule>();
+	ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
 	(*tmp_mn8)->start_measuring(DLIT);
 	tmp_ads.switch_to_device(1)->start_measuring();
-	tmp_ads.switch_to_device(2)->start_measuring();*/
-	toLog("ЖОПА");
+	tmp_ads.switch_to_device(2)->start_measuring();
+	//toLog("ЖОПА");
 
 	return SUCCESS;
 }
@@ -941,7 +941,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 		SOPR_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал 140 %2 Ом").arg(probes.at(i)).arg(tmp));
-		if ((tmp < 400 )||( tmp > 1200))
+		if ((tmp < 400 )||( tmp > 1500))
 		{
 			toProtocol(QString("Сопротивление не норма (канал %1 %2 Ом)").arg(probes.at(i)).arg(tmp));
 			res = false;
