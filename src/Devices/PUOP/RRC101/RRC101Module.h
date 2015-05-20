@@ -46,9 +46,9 @@ public:
 	bool Initialize();
 	bool Deinitialize();
 	///Инициализация устройства
-	void init();
+	void init() override;
 	///Деинициализация устройства
-	void deinit();
+	void deinit() override;
 	/**
 	*	\brief Запрос последнего результата измерения
 	*	
@@ -66,6 +66,8 @@ public:
 	*	
 	*/	
 	void SetFreqMode(RRC001_Freq mode);
+
+	void EnsureConnection();
 
 protected:
 	bool _ReadFromPort();
