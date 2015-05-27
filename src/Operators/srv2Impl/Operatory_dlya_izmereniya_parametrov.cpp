@@ -338,6 +338,7 @@ int MApplication::check_arr(QList<int> arr)
 int MApplication::KONTROL_STYKOVKI_MCA_impl()
 {
 	int res = SUCCESS;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -371,7 +372,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	msg_map.insert(62, "ЕК67, РХ101");
 	msg_map.insert(63, "ЕК43, РХ5");
 	msg_map.insert(61, "ЕК42, РХ7");
-		
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -441,7 +442,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 
 
 	styk_map _map;
-
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 
@@ -521,6 +522,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
 {
 	bool res = true;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -641,6 +643,7 @@ int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
 int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1) 
 {
 	bool res = true;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -689,6 +692,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P_impl(QVariantList PP1, double SPP_NIZH
 		tmp_list << pp_chans[(*pp_iter).toString()];
 	}
 	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
@@ -817,6 +821,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		tmp_list << pp_chans[(*pp_iter).toString()];
 	}
 	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
@@ -906,6 +911,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 {
 	bool res = true;
 	static QList<int> probes = QList<int>() << 137 << 138 << 139;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	NAPR_VYX.clear();
@@ -1305,97 +1311,25 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 
 int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 {	
-	static const int Rizm = 20000;
+	double U1, U2, Rplus, Rmin;
+	sUI_th.soprUTKsoi(U1, U2, Rplus, Rmin);
 
-	IS4ModuleDevice* is4 = (*getModuleReference<IS4Module>());
-	VVKModuleDevice* vvk = (*getModuleReference<VVKModule>());
-	
-	try
-	{
-		vvk->switch_chan_off(EI,"1-200");
-		vvk->switch_chan_off(SUM,"1-200");
+	toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
-		vvk->config_u(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
-		is4->prepare_for_u(2); // ИС4 с границами -100 +100
+	QString Rutp = "Сопротивление утечки шины + ";
+	if( U2 < 0,4 )
+		Rutp += "более 1 МОм"; 
+	else 
+		Rutp += QString::number(Rplus);
 
-		vvk->switch_chan_off(SUM,"13,14,101,102,110");
-		vvk->switch_chan_on(EI,101);
-		vvk->switch_chan_on(SUM,102);
-		Sleep(1000);
-		double Ubs = is4->get_value();
-	
-		//восславить Олега за то, что почти все уже сделал!!!
-		if( Ubs < 20)
-			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1").arg(Ubs).toLocal8Bit());
-		else
-			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1").arg(Ubs));
-	
-		vvk->switch_chan_off(SUM,102);
-		vvk->switch_chan_on(SUM,"13,110");
-		vvk->switch_chan_on(EI,14);
-		for (int i =0; i<30; ++i)
-		{
-			Sleep(1000);
-			QCoreApplication::processEvents();
-		}
-	
-		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
-		double U1 = is4->get_value();
-	
-		if ( U1 < 9,9)
-		{
-			is4->prepare_for_u();
-			U1 = is4->get_value();
-			is4->prepare_for_u(2);
-		}
+	QString Rutm = "Сопротивление утечки шины - ";
+	if( U1 < 0,4 )
+		Rutm += "более 1 МОм"; 
+	else
+		Rutm += QString::number(Rmin);
 
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1").arg(U1));
-
-
-		vvk->switch_chan_off(EI,101);
-		vvk->switch_chan_off(SUM,110);
-		vvk->switch_chan_on(SUM,102);
-		vvk->switch_chan_on(EI,110);
-	
-		for (int i =0; i<30; ++i)
-		{
-			Sleep(1000);
-			QCoreApplication::processEvents();
-		}
-		double U2 = is4->get_value();
-	
-		if( U2 < 9,9 )
-		{
-			is4->prepare_for_u();
-			U2 = is4->get_value();
-			is4->prepare_for_u(2);
-		}
-
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
-
-		QString Rutp = "Сопротивление утечки шины + ";
-		if( U2 < 0,4 )
-			Rutp += "более 1 МОм"; 
-		else 
-			Rutp += QString::number(Rizm*((Ubs-U1)/U2-1));
-
-		QString Rutm = "Сопротивление утечки шины - ";
-		if( U1 < 0,4 )
-			Rutm += "более 1 МОм"; 
-		else
-			Rutm += QString::number(Rizm*((Ubs-U2)/U1-1));
-
-		toProtocol(Rutp);
-		toProtocol(Rutm);
-	
-	}
-	catch(std::exception& err)
-	{
-		toProtocol("Срыв измерения.");
-		vvk->switch_chan_off(EI,"1-200");
-		vvk->switch_chan_off(SUM,"1-200");
-		throw err;
-	}
+	toProtocol(Rutp);
+	toProtocol(Rutm);
 
 	return SUCCESS;
 }

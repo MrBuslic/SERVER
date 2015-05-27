@@ -100,6 +100,37 @@ signals:
 	void kp100_u(double u);
 };
 
+
+class SoprUIKsoi_thread : public QThread
+{
+	Q_OBJECT
+public:
+	SoprUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
+	{}
+
+	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
+	{
+		this->is4 = is4;
+		this->vvk = vvk;
+	}
+	void stop_thread()
+	{
+		running = false;
+	}
+	void soprUTKsoi(double& U1, double& U2, double& Rplus, double& Rmin);
+	QMutex mtx;
+	void run();
+private:
+	IS4ModuleDevice* is4;
+	VVKModuleDevice* vvk;
+	bool running;
+signals:
+	void toProtocol(QString msg);
+	void toLog(QString msg);
+	void resistChanged(double Rp, double Rm);
+};
+
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
@@ -202,7 +233,6 @@ public:
 	{
 		return startCurrents;
 	}
-
 	double getAI_U_minus();
 	double getAI_U_plus();
 	double getAI_t();
@@ -274,7 +304,6 @@ private:
 														   int (*Comp)(const QVariantList&, const QVariantList&));
 
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
-
 	int test_var;
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
@@ -511,6 +540,7 @@ public slots:
 	///Соединение с монитором
 	bool connect_to_monitor();
 signals:
+	void resistChanged(double Rplus, double Rmin);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
@@ -627,7 +657,7 @@ private:
 	//QSettings m_config;
 	QStringList startupErrors;
 	KP100_thread kp100_thread;
-
+	SoprUIKsoi_thread sUI_th;
 };
 
 // Вывод сообщения в лог + возврат кода

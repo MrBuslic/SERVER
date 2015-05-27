@@ -115,6 +115,11 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
 
+		sUI_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
+		connect(&sUI_th, SIGNAL(resistChanged(double, double)), this, SIGNAL(resistChanged(double, double)));
+		connect(&sUI_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
+		connect(&sUI_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
+
 		init_pp();
 
 	}
@@ -522,4 +527,90 @@ double MApplication::getAI_U_plus()
 double MApplication::getAI_t()
 {
 	return (*getModuleReference<MN8Module>())->get_t();
+}
+
+void SoprUIKsoi_thread::soprUTKsoi(double& U1, double& U2, double& Rplus, double& Rmin)
+{
+	QMutexLocker lock(&mtx);
+	static const int Rizm = 20000;
+	try
+	{
+		if(!vvk || is4)
+		{
+			running = false;
+			throw std::exception("Оба устройства ИС4 и ВВК не заданы! контроль сопротивления невозможен");
+		}
+		vvk->switch_chan_off(EI,"1-200");
+		vvk->switch_chan_off(SUM,"1-200");
+
+		vvk->config_u(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
+		is4->prepare_for_u(2); // ИС4 с границами -100 +100
+
+		vvk->switch_chan_off(SUM,"13,14,101,102,110");
+		vvk->switch_chan_on(EI,101);
+		vvk->switch_chan_on(SUM,102);
+		Sleep(1000);
+		double Ubs = is4->get_value();
+	
+		//восславить Олега за то, что почти все уже сделал!!!
+		if( Ubs < 20)
+			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1").arg(Ubs).toLocal8Bit());
+		else
+			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1").arg(Ubs));
+	
+		vvk->switch_chan_off(SUM,102);
+		vvk->switch_chan_on(SUM,"13,110");
+		vvk->switch_chan_on(EI,14);
+	
+		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
+		// уже не ждём ;)
+		double U1 = is4->get_value();
+	
+		if ( U1 < 9,9)
+		{
+			is4->prepare_for_u();
+			U1 = is4->get_value();
+			is4->prepare_for_u(2);
+		}
+
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1").arg(U1));
+
+		vvk->switch_chan_off(EI,101);
+		vvk->switch_chan_off(SUM,110);
+		vvk->switch_chan_on(SUM,102);
+		vvk->switch_chan_on(EI,110);
+	
+		double U2 = is4->get_value();
+	
+		if( U2 < 9,9 )
+		{
+			is4->prepare_for_u();
+			U2 = is4->get_value();
+			is4->prepare_for_u(2);
+		}
+
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
+
+		Rplus = Rizm*((Ubs-U1)/U2-1);
+		Rmin = Rizm*((Ubs-U2)/U1-1);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol("Срыв измерения.");
+		vvk->switch_chan_off(EI,"1-200");
+		vvk->switch_chan_off(SUM,"1-200");
+	}
+}
+
+
+void SoprUIKsoi_thread::run()
+{
+	running = true;
+	while(running)
+	{
+		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
+		soprUTKsoi(U1, U2, Rplus, Rmin);
+		emit resistChanged(Rplus, Rmin);
+		Sleep(10000);
+	}
 }

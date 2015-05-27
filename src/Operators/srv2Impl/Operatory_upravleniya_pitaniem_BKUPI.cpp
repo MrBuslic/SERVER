@@ -261,6 +261,7 @@ int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI, double& IMYA_PEREM)
 		LOG_AND_RETURN("Выполнение прекращено, к БКУПИ подключены шины питания", LOGIC_ERROR);
 	bool res = true;
 	static QList <int> tmp_list = QList<int>() << 101 << 102 << 103 << 104 << 105 << 106;
+	QMutexLocker lock(&sUI_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 
