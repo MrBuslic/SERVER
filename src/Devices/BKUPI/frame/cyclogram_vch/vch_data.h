@@ -402,7 +402,6 @@ public:
 	static QString checkWord(const QMap<WORD, WORD>& m_map, const QVariant& et, 
 								int key, const WordInf& word_inf, WORD_ORDER order = DIRECT)
 	{
-		bool compare_res = true;
 		T real_val = 0, full_et_val = 0;
 		int word_count = sizeof(T) / 2;
 		int start_w = 0, end_w = word_count - 1;
@@ -422,82 +421,91 @@ public:
 
 		QString et_str_for_msg = "", real_val_str = "", desc_str = "";
 		int base = 10;
+		QVariantList compare_list;
 		if(et.type() == QVariant::String)
 		{
-			QString et_str = et.toString();
+			QString main_et_str = et.toString();
 
 			T left = 0.0, right = 0.0;
 			bool inc_l = false, inc_r = false;
 			int word_count = sizeof(T);
-		
-			if(et_str.contains(';'))
+
+			QStringList main_et_list;
+			main_et_list.append(main_et_str.contains('/') ? main_et_str.split('/') : QStringList() << main_et_str);
+			foreach(QString et_str, main_et_list)
 			{
-				QStringList str_list = et_str.split(';');
+				bool compare_res = true;
+				if(et_str.contains(';'))
+				{
+					T tmp_real_val = real_val;
+					QStringList str_list = et_str.split(';');
 	
-				bool ok = true;
-				T mask = 0;
+					bool ok = true;
+					T mask = 0;
 
-				if(et_str.contains("m"))
-					base = 16;
+					if(et_str.contains("m"))
+						base = 16;
 
-				ok &= convertStrToWordsVal<T>(str_list.at(0), left, mask, base, &inc_l);
-				ok &= convertStrToWordsVal<T>(str_list.at(1), right, mask, base, &inc_r);
-				if(!ok)
-					return QString("%1 Ошибка: неверный формат входных данных")
-														.arg(word_inf.getDesc());
-				QString mask_str = "";
-				if(mask)
-				{
-					left &= mask;
-					right &= mask;
-					real_val &= mask;
-					mask_str = QString("(маска 0x%1) " ).arg(mask, 0, 16, QChar('0'));
-				}
+					ok &= convertStrToWordsVal<T>(str_list.at(0), left, mask, base, &inc_l);
+					ok &= convertStrToWordsVal<T>(str_list.at(1), right, mask, base, &inc_r);
+					if(!ok)
+						return QString("%1 Ошибка: неверный формат входных данных")
+															.arg(word_inf.getDesc());
+					QString mask_str = "";
+					if(mask)
+					{
+						left &= mask;
+						right &= mask;
+						tmp_real_val &= mask;
+						mask_str = QString("(маска 0x%1) " ).arg(mask, 0, 16, QChar('0'));
+					}
 
-				compare_res &= bool(inc_l ? (real_val >= left) : (real_val > left));
-				compare_res &= bool(inc_r ? (real_val <= right) : (real_val < right));
+					compare_res &= bool(inc_l ? (tmp_real_val >= left) : (tmp_real_val > left));
+					compare_res &= bool(inc_r ? (tmp_real_val <= right) : (tmp_real_val < right));
 				
-				et_str_for_msg = QString("%1%2%3 - %4%5%6")
-										.arg(inc_l ? "[" : "")
-										.arg((base == 16) ? "0x" : "")
-										.arg(left, 0, base)
-										.arg((base == 16) ? "0x" : "")
-										.arg(right, 0, base)
-										.arg(inc_r ? "]" : "");
+					et_str_for_msg = QString("%1%2%3 - %4%5%6")
+											.arg(inc_l ? "[" : "")
+											.arg((base == 16) ? "0x" : "")
+											.arg(left, 0, base)
+											.arg((base == 16) ? "0x" : "")
+											.arg(right, 0, base)
+											.arg(inc_r ? "]" : "");
 
-				real_val_str = QString("%1%2").arg((base == 16) ? "0x" : "").arg(real_val, 0, base);
-				desc_str = mask_str + word_inf.getDesc();
-			}
-			else
-			{
-				T et_val = 0, mask = 0;
-				bool ok = convertStrToWordsVal<T>(et_str, et_val, mask, base);
-				if(!ok)
-					return QString("%1 Ошибка: неверный формат входных данных")
-														.arg(word_inf.getDesc());
-
-				QString mask_str = "";
-				T tmp_et_val = et_val;
-				T tmp_real_val = real_val;
-				//int n = (word_count + 1) * 2;
-
-				if(mask)
-				{
-					tmp_et_val &= mask;
-					tmp_real_val &= mask;
-					mask_str = QString("(маска 0x%1) " ).arg(mask, 0, 16, QChar('0'));
+					real_val_str = QString("%1%2").arg((base == 16) ? "0x" : "").arg(tmp_real_val, 0, base);
+					desc_str = mask_str + word_inf.getDesc();
 				}
+				else
+				{
+					T et_val = 0, mask = 0;
+					bool ok = convertStrToWordsVal<T>(et_str, et_val, mask, base);
+					if(!ok)
+						return QString("%1 Ошибка: неверный формат входных данных")
+															.arg(word_inf.getDesc());
 
-				QString word_internal_comp = word_inf.compare<T>(tmp_real_val, tmp_et_val);
-				compare_res = word_internal_comp.isEmpty();
+					QString mask_str = "";
+					T tmp_et_val = et_val;
+					T tmp_real_val = real_val;
+					//int n = (word_count + 1) * 2;
 
-				et_str_for_msg = QString("%1%2")
-									.arg((base == 16) ? "0x" : "")
-									.arg(tmp_et_val, 0, base);
+					if(mask)
+					{
+						tmp_et_val &= mask;
+						tmp_real_val &= mask;
+						mask_str = QString("(маска 0x%1) " ).arg(mask, 0, 16, QChar('0'));
+					}
+
+					QString word_internal_comp = word_inf.compare<T>(tmp_real_val, tmp_et_val);
+					compare_res = word_internal_comp.isEmpty();
+
+					et_str_for_msg = QString("%1%2")
+										.arg((base == 16) ? "0x" : "")
+										.arg(tmp_et_val, 0, base);
 
 				
-				real_val_str = QString("%1%2").arg((base == 16) ? "0x" : "").arg(tmp_real_val, 0, base);
-				desc_str = mask_str + word_inf.getDesc() + word_internal_comp;
+					real_val_str = QString("%1%2").arg((base == 16) ? "0x" : "").arg(tmp_real_val, 0, base);
+					desc_str = mask_str + word_inf.getDesc() + word_internal_comp;
+					compare_list.push_back(QVariantList() << compare_res << real_val_str << et_str_for_msg << desc_str);
+				}
 			}
 		}
 		else
@@ -505,21 +513,24 @@ public:
 			T et_val = et.value<T>();
 
 			QString word_internal_comp = word_inf.compare<T>(real_val, et_val);
-			compare_res = word_internal_comp.isEmpty();
+			bool compare_res = word_internal_comp.isEmpty();
 
 			et_str_for_msg = QString("%1").arg(et_val);
 			real_val_str = QString("%1").arg(real_val);
+			compare_list.push_back(QVariantList() << compare_res << real_val_str << et_str_for_msg << "");
 		}
-		if(!compare_res)
+		QString ret_str = "";
+		for(auto itr(compare_list.begin()), end(compare_list.end()); itr != end; ++itr)
 		{
-			QString ret_str = "";
-			MDataChecker::addSepTableStr(ret_str , '_');	
-			MDataChecker::addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val_str, 
-															et_str_for_msg, desc_str);
-			return ret_str;
+			QVariantList vals = itr->toList();
+			if((vals.count() == 4) && !vals[0].toBool())
+			{
+				MDataChecker::addSepTableStr(ret_str , '_');	
+				MDataChecker::addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), 
+								vals[1].toString(), vals[2].toString(), vals[3].toString());
+			}
 		}
-		else
-			return "";
+		return ret_str;
 	};
 };
 
