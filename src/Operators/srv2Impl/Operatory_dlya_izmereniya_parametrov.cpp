@@ -338,7 +338,7 @@ int MApplication::check_arr(QList<int> arr)
 int MApplication::KONTROL_STYKOVKI_MCA_impl()
 {
 	int res = SUCCESS;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -372,7 +372,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	msg_map.insert(62, "ЕК67, РХ101");
 	msg_map.insert(63, "ЕК43, РХ5");
 	msg_map.insert(61, "ЕК42, РХ7");
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -442,7 +442,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 
 
 	styk_map _map;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 
@@ -522,7 +522,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
 {
 	bool res = true;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -643,7 +643,7 @@ int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
 int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1) 
 {
 	bool res = true;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	(*is4_handler)->prepare_for_r();
@@ -692,7 +692,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P_impl(QVariantList PP1, double SPP_NIZH
 		tmp_list << pp_chans[(*pp_iter).toString()];
 	}
 	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
@@ -821,7 +821,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 		tmp_list << pp_chans[(*pp_iter).toString()];
 	}
 	//static  = QList<int>() << 111 << 112 << 113 << 114 /**/<<115<<116<<117<<118/**/<< 119 << 120 << 121 << 122/**/<<123<<124<<125<<126;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	SIZ_VYX.clear();
@@ -911,7 +911,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 {
 	bool res = true;
 	static QList<int> probes = QList<int>() << 137 << 138 << 139;
-	QMutexLocker lock(&sUI_th.mtx);
+	QMutexLocker lock(&resist_th.mtx);
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	NAPR_VYX.clear();
@@ -1312,7 +1312,7 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 {	
 	double U1, U2, Rplus, Rmin;
-	sUI_th.soprUTKsoi(U1, U2, Rplus, Rmin);
+	resist_th.measure(U1, U2, Rplus, Rmin);
 
 	toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 

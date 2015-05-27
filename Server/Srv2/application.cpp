@@ -115,10 +115,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
 
-		sUI_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
-		connect(&sUI_th, SIGNAL(resistChanged(double, double)), this, SIGNAL(resistChanged(double, double)));
-		connect(&sUI_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
-		connect(&sUI_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
+		resist_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
+		connect(&resist_th, SIGNAL(resistChanged(double, double)), this, SIGNAL(resistChanged(double, double)));
+		connect(&resist_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
+		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
 
 		init_pp();
 
@@ -529,16 +529,17 @@ double MApplication::getAI_t()
 	return (*getModuleReference<MN8Module>())->get_t();
 }
 
-void SoprUIKsoi_thread::soprUTKsoi(double& U1, double& U2, double& Rplus, double& Rmin)
+void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double& Rmin)
 {
 	QMutexLocker lock(&mtx);
 	static const int Rizm = 20000;
 	try
 	{
-		if(!vvk || is4)
+		if(!vvk || !is4)
 		{
 			running = false;
-			throw std::exception("Оба устройства ИС4 и ВВК не заданы! контроль сопротивления невозможен");
+			toProtocol("Оба устройства ИС4 и ВВК не заданы! контроль сопротивления невозможен");
+			return;
 		}
 		vvk->switch_chan_off(EI,"1-200");
 		vvk->switch_chan_off(SUM,"1-200");
@@ -603,14 +604,23 @@ void SoprUIKsoi_thread::soprUTKsoi(double& U1, double& U2, double& Rplus, double
 }
 
 
-void SoprUIKsoi_thread::run()
+void ResistUIKsoi_thread::run()
 {
 	running = true;
 	while(running)
 	{
 		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
-		soprUTKsoi(U1, U2, Rplus, Rmin);
+		measure(U1, U2, Rplus, Rmin);
 		emit resistChanged(Rplus, Rmin);
 		Sleep(10000);
 	}
+}
+
+void MApplication::changeResistMeasureFlag(bool flag)
+{
+	if(flag && !resist_th.isRunning())
+		resist_th.start();
+	
+	if(!flag && resist_th.isRunning())
+		resist_th.stop_thread();
 }

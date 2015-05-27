@@ -101,11 +101,11 @@ signals:
 };
 
 
-class SoprUIKsoi_thread : public QThread
+class ResistUIKsoi_thread : public QThread
 {
 	Q_OBJECT
 public:
-	SoprUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
+	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
 	{}
 
 	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
@@ -117,7 +117,7 @@ public:
 	{
 		running = false;
 	}
-	void soprUTKsoi(double& U1, double& U2, double& Rplus, double& Rmin);
+	void measure(double& U1, double& U2, double& Rplus, double& Rmin);
 	QMutex mtx;
 	void run();
 private:
@@ -433,6 +433,8 @@ public slots:
 	 *	\see #FireTestEvent
 	 */
 	void TestAllModules();
+	
+	void changeResistMeasureFlag(bool flag);
 public slots:
 
 
@@ -526,7 +528,6 @@ public slots:
 	int ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM);
 	int ZAPUSK_IMIT_BKOI();
 	int SBROS_IMIT_BKOI();
-
 protected:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
@@ -657,7 +658,7 @@ private:
 	//QSettings m_config;
 	QStringList startupErrors;
 	KP100_thread kp100_thread;
-	SoprUIKsoi_thread sUI_th;
+	ResistUIKsoi_thread resist_th;
 };
 
 // Вывод сообщения в лог + возврат кода
