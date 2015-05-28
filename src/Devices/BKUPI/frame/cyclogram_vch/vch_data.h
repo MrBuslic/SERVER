@@ -504,8 +504,8 @@ public:
 				
 					real_val_str = QString("%1%2").arg((base == 16) ? "0x" : "").arg(tmp_real_val, 0, base);
 					desc_str = mask_str + word_inf.getDesc() + word_internal_comp;
-					compare_list.push_back(QVariantList() << compare_res << real_val_str << et_str_for_msg << desc_str);
 				}
+				compare_list.push_back(QVariantList() << compare_res << real_val_str << et_str_for_msg << desc_str);
 			}
 		}
 		else
