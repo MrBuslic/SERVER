@@ -944,6 +944,36 @@ void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 	}
 }
 
+QString ProcessFrameInf::compareUkpData(const QMap<int, QVariant>& et_map, 
+										const QMap<WORD, WORD>& receive_vals)
+{
+	QString err_str = "";
+	try
+	{
+		QList<EtalonData> et_ukp_list;
+		for(auto et_itr(et_map.begin()), et_end(et_map.end()); 
+							et_itr != et_end; ++et_itr)
+		{
+			QVariantList tmp_list = et_itr.value().toList();
+			if(tmp_list.count() == 3)
+			{
+				et_ukp_list.push_back(EtalonData(tmp_list[0].toUInt(), tmp_list[1].toUInt(), 
+																		tmp_list[2].toString())
+										);
+			}
+		}
+
+		ukp_checker.setEtalon(et_ukp_list);
+		ukp_checker.ProcessArray(receive_vals);
+	}
+	catch(std::exception& exp)
+	{
+		err_str = QString("\n") + exp.what();
+	}
+
+	return ukp_checker.getMsgList().join("\n") + err_str;
+}
+
 void ReadFramesThread::run()
 {
 	while(working)
@@ -983,3 +1013,4 @@ void ReadFramesThread::run()
 						"Обработка кадра %1 невозможна.").arg(file.fileName()));
 	}
 }
+

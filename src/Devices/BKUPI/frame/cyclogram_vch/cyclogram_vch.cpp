@@ -1,4 +1,5 @@
 #include "cyclogram_vch.h"
+#include <qfile.h>
 
 CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent)
 {
@@ -34,8 +35,18 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 				tmp_res = false;
 				continue;
 			}
-			MArray::ERR_TYPE err;
-			QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
+			const QMap<WORD, WORD>& receive_vals = values.value(ind);
+			QString compare_res = "";
+			if(ind == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+			{
+				UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
+				compare_res = pfi.compareUkpData(et_itr.value(), receive_vals);
+			}
+			else
+			{
+				MArray::ERR_TYPE err;
+				compare_res = pfi.compareData(receive_vals, et_itr.value(), ind, err);
+			}
 			if(!compare_res.isEmpty())
 			{
 				ret_str += "\n" + compare_res;
@@ -183,19 +194,32 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 
 					int word_num = valNode.second.get<int>(L"<xmlattr>.word", 0) - 1;
 					QString value = QString().fromStdWString(valNode.second.get<std::wstring>(L"<xmlattr>.value", L""));
-
-					WordInf::TYPES et_type = WordInf::WORD_TYPE;
-					int et_flags = 0;
-					
-					if(desc_map.contains(m_num))
+					if(m_num != ProcessFrameInf::M6)
 					{
-						et_type = desc_map.value(m_num).getWordType(word_num);
+						WordInf::TYPES et_type = WordInf::WORD_TYPE;
+						int et_flags = 0;
+					
+						if(desc_map.contains(m_num))
+						{
+							et_type = desc_map.value(m_num).getWordType(word_num);
 
-						if(et_type == WordInf::WORD_TYPE)
-							et_flags =  desc_map.value(m_num).getWordFlags(word_num);
+							if(et_type == WordInf::WORD_TYPE)
+								et_flags =  desc_map.value(m_num).getWordFlags(word_num);
+						}
+						m_arr_data.insert(word_num, value);
 					}
-
-					m_arr_data.insert(word_num, value);
+					else
+					{
+						
+						QStringList vals = value.split(UkpDataChecker::getSeparator());
+						if(vals.count() == 3)
+						{
+							m_arr_data.insert(word_num, QVariantList()	<< vals[0].toUInt() 
+																		<< vals[1].toUInt() 
+																		<< vals[2]);
+						}
+					}
+					
 				}
 
 				arr_data.insert(m_num, m_arr_data);

@@ -3,13 +3,16 @@
 
 #pragma warning (push, 0)
 #include <QVariant>
-#include <QString>
+#include <qstringlist.h>
 #include <QMap>
 #include <qregexp.h>
 #pragma warning (pop)
 #include <Windows.h>
+#include <bitset>
 #include <tuple>
 #include "../mchi_descriptor.hpp"
+#include "../../../../../COMMonitor/UKP/ukp_data.h"
+#include "../../../../../COMMonitor/UKP/ukp_receiver.h"
 
 class BitsInf
 {
@@ -31,9 +34,6 @@ public:
 		time_map.insert("с", 1);
 		time_map.insert("мин", 60);
 		time_map.insert("ч", 1440);
-		/*for(auto itr(masks.begin()), end(masks.end()); itr!=end; ++itr)
-			if(!(itr.key() ^ value))
-				return itr.value();*/
 
 		if(is_time && time_map.contains(abbr))
 			return QTime(0,0,0,0).addSecs(int(value* time_map[abbr] * dim)).toString("hh:mm:ss");
@@ -47,13 +47,11 @@ public:
 		return QString("0x%1").arg(value, sizeof(T), 16, QChar('0'));
 	}
 	void addDefVal(WORD val, QString description);
-	void addBitMask(WORD mask_val, QString description);
 	BYTE getEndBit() const;
 	BYTE getStartBit() const;
 	void setTimeFlag(bool flag);
 private:
 	bool is_time;
-	QMap<WORD, QString> masks;
 	BYTE start_bit;
 	BYTE end_bit;
 	double dim;
@@ -204,6 +202,10 @@ public:
 								QString& et, const QString& desc);
 	static void createTableHeader(QString& str);
 	static QRegExp include_val_rx;
+	static QString checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
+							const WordInf& word_inf);
+	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
+							const WordInf& word_inf);
 	template <typename T>
 	static bool convertStrToWordsVal(const QString& val, T& words_val, T& mask, int& base, 
 										bool* including = 0)
@@ -221,8 +223,8 @@ public:
 			mask = mask_str.toULong(&mask_ok, 16);
 		}
 
-		bool inc = false;
-		if(inc = str.contains(include_val_rx))
+		bool inc = str.contains(include_val_rx);
+		if(inc)
 			str.remove(include_val_rx);
 		
 		if(including)
@@ -239,7 +241,6 @@ public:
 		words_val = str.toULong(&ok, base);
 		return ok & mask_ok; 
 	};
-
 	template <typename T>
 	static bool convertStrToRealVal(const QString& val, T& ret_val, const WordInf::TYPES& type, 
 							bool* including = 0)
@@ -257,64 +258,6 @@ public:
 		bool ok = true;
 		ret_val = (type == WordInf::FLOAT_TYPE) ? str.toFloat(&ok) : str.toDouble(&ok);
 		return ok; 
-	};
-	static QString checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
-							const WordInf& word_inf)
-	{
-		quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);
-
-		static QRegExp rx("\\d+.\\d\\d.\\d\\d\\s\\d\\d:\\d\\d:\\d\\d");
-		QString tmp_str = et_val.toString();
-		if(!tmp_str.contains(rx))
-			return checkWord<quint16>(m_map, et_val, key, word_inf);
-
-		QString real_str = QString("%1 ").arg(
-			BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
-			.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
-			);
-
-
-		BU_Data::BUDate tmp(QDateTime::fromString(tmp_str, "yyyy.MM.dd hh:mm:ss"));
-		quint32 et_val_int = (quint32(tmp.word0()) << 16) | tmp.word1();
-			
-		QString ret_str = "", desc_str = "", tmp_real_val = "", tmp_et_val = "";
-		if(real_val != et_val) 
-		{
-			tmp_real_val = QString("%1(0x%2)").arg(real_str).arg(real_val, 8, 16, QChar('0'));
-			tmp_et_val = QString("%1(0x%2)").arg(tmp_str).arg(et_val_int, 8, 16, QChar('0'));
-			desc_str = QString("UTC(%1)").arg(word_inf.getDesc());
-			addSepTableStr(ret_str , '_');			
-			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), tmp_real_val, 
-															tmp_et_val, desc_str);
-			return ret_str;
-		}
-		else
-			return "";
-	};
-	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
-							const WordInf& word_inf)
-	{
-		quint16 val = m_map[key];
-		static QRegExp rx("\\d\\d:\\d\\d:\\d\\d");
-		QString tmp_str = et.toString();
-		if(!tmp_str.contains(rx))
-			return checkWord<quint16>(m_map, et, key, word_inf);
-
-		quint16 bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
-		if(bv != val)
-		{
-			QString ret_str ="";
-			QString real_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
-																			.arg(val * 4, 4, 16, QChar('0'));
-
-			QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
-																			.arg(bv, 4, 16, QChar('0'));
-			addSepTableStr(ret_str , '_');
-			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());
-			return ret_str;
-		}
-		else
-			return "";
 	};
 	template <typename T>
 	static QString checkRealVal(const QMap<WORD, WORD>& m_map, const QVariant& et, 
@@ -364,8 +307,6 @@ public:
 										.arg(left)
 										.arg(right)
 										.arg(inc_r ? "]" : "");
-
-				
 			}
 			else
 			{
@@ -533,5 +474,153 @@ public:
 		return ret_str;
 	};
 };
+
+struct UkpFrameParamStruct
+{
+public:
+	enum TYPE {WORD_TYPE = 0, DWORD_TYPE, FLOAT_TYPE, DOUBLE_TYPE, BIT_TYPE};
+	UkpFrameParamStruct(TYPE _data_type = WORD_TYPE, int _st_word = 0, 
+		int _st_bit = 0, int _bit_len = 0, QString _desc = "")
+			: data_type(_data_type), st_word(_st_word), st_bit(_st_bit), 
+			bit_len(_bit_len), desc(_desc)
+	{}
+	const TYPE data_type;
+	const int st_word;
+	const int st_bit;
+	const int bit_len;
+	const QString desc;
+};
+
+class UkpFrameParamData
+{
+public:
+	UkpFrameParamData(const UkpFrameParamStruct& inf_data = UkpFrameParamStruct()) : ups(inf_data)
+	{}
+	static QMap<WORD, WORD> getWordMap(const UkpFrameParamStruct& data, 
+			const ukp_data::UKP_WORDS& words, const int start_key, bool& ok);
+
+	static QVariant getVal(const UkpFrameParamStruct& data, 
+				const ukp_data::UKP_WORDS& words, bool& ok);
+
+	const UkpFrameParamStruct& getData() const 
+	{
+		return ups;
+	}
+	union floatUn
+	{
+		uint16_t vals[2];
+		float f_val;
+	};
+	union doubleUn
+	{
+		uint16_t vals[4];
+		float d_val;
+	};
+private:
+	UkpFrameParamStruct ups;
+};
+
+class UkpFrameData
+{
+public:
+	typedef QList<UkpFrameParamData> ParamList;
+	UkpFrameData(const ParamList& _vals_list = ParamList(), const QString& _desc = QString())
+		: vals_list(_vals_list), desc(_desc)
+	{}
+	enum TYPE {INF = 0, ADR = 1};
+	const QList<UkpFrameParamData>& getFrameParamList() const
+	{
+		return vals_list;
+	}
+	void setDesc(const QString& desc)
+	{
+		this->desc = desc;
+	}
+	QString getDesc() const
+	{
+		return desc;
+	}
+private:
+	QString desc;
+	QList<UkpFrameParamData> vals_list;
+};
+
+//номер фрейма, номер параметра, значение
+typedef std::tuple<int, int, QVariant> EtalonData;
+
+class UkpDataChecker;
+class UKP_VCH_Receiver : public ukp_data::TMCI_Array_Receiver
+{
+public:
+	UKP_VCH_Receiver(QObject* _parent = 0) : parent(_parent)
+	{
+	}
+	void Process(const ukp_data::TMCI_Array* arr) override 
+	{ }
+	void ProcessFrame(const ukp_data::TMCI_Frame_base* frame) override;
+	void setEtalon(const QList<EtalonData>& et_list)
+	{
+		this->et_list = et_list;
+	}
+	void setFrameInfData(const QMap<int, UkpFrameData>& ukp_frames_num)
+	{
+		this->ukp_frames_num = ukp_frames_num;
+	}
+	void clearMsgList()
+	{
+		msg_list.clear();
+	}
+	const QStringList& getMsgList() const
+	{
+		return msg_list;
+	}
+private:
+	QObject* parent;
+	QMap<int, UkpFrameData> ukp_frames_num;
+	QList<EtalonData> et_list;
+	QStringList msg_list;
+};
+
+class UkpXmlParser
+{
+public:
+	UkpXmlParser();
+	void readData(const QString& data_str, QMap<int, UkpFrameData>& ukp_data);
+private:
+	boost::property_tree::wptree pt;
+	QMap<QString, int> ukp_param_types;
+};
+
+class UkpDataChecker : public QObject
+{
+	Q_OBJECT
+
+public:
+	UkpDataChecker();
+	void setFrameInfData(const QMap<int, UkpFrameData>& ukp_frames_num)
+	{
+		ukpVchReceiver->setFrameInfData(ukp_frames_num);
+	}
+	void setEtalon(const QList<EtalonData>& et_list)
+	{
+		ukpVchReceiver->setEtalon(et_list);
+	}
+	void ProcessArray(const QMap<WORD, WORD>& in_data);
+	const QStringList getMsgList()
+	{
+		return ukpVchReceiver->getMsgList();
+	}
+	static QChar getSeparator()
+	{
+		return QChar('|');
+	}
+	static void convertStrEtalons(QMap<int, QVariant>& et_map);
+private:
+	std::unique_ptr<UKP_VCH_Receiver> ukpVchReceiver;
+	ukp_data::Ukp_Dispatcher disp;
+signals:
+	void toProtocol(QString msg);
+};
+
 
 #endif

@@ -1,6 +1,11 @@
 #include "vch_data.h"
 #include "qstringlist.h"
 #include <bitset>
+#include <qcoreapplication.h>
+#include <qfile.h>
+#include "FrameConverter.h"
+#include <ResManager.h>
+
 
 QRegExp MDataChecker::include_val_rx("[\\[\\]]");
 
@@ -18,11 +23,6 @@ QString BitsInf::getDesc() const
 void BitsInf::addDefVal(WORD val, QString description)
 {
 	def_vals.insert(val, description);
-}
-
-void BitsInf::addBitMask(WORD mask_val, QString description) 
-{
-	masks.insert(mask_val, description);
 }
 
 BYTE BitsInf::getEndBit() const
@@ -215,3 +215,360 @@ void MDataChecker::createTableHeader(QString& str)
 	str += QString("\n\t|%1|%2|%3|Описание\n\t").arg(num_str).arg(val).arg(et);
 }
 
+QString MDataChecker::checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
+							const WordInf& word_inf)
+{
+	quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);
+
+	static QRegExp rx("\\d+.\\d\\d.\\d\\d\\s\\d\\d:\\d\\d:\\d\\d");
+	QString tmp_str = et_val.toString();
+	if(!tmp_str.contains(rx))
+		return checkWord<quint16>(m_map, et_val, key, word_inf);
+
+	QString real_str = QString("%1 ").arg(
+		BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
+		.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
+		);
+
+
+	BU_Data::BUDate tmp(QDateTime::fromString(tmp_str, "yyyy.MM.dd hh:mm:ss"));
+	quint32 et_val_int = (quint32(tmp.word0()) << 16) | tmp.word1();
+			
+	QString ret_str = "", desc_str = "", tmp_real_val = "", tmp_et_val = "";
+	if(real_val != et_val) 
+	{
+		tmp_real_val = QString("%1(0x%2)").arg(real_str).arg(real_val, 8, 16, QChar('0'));
+		tmp_et_val = QString("%1(0x%2)").arg(tmp_str).arg(et_val_int, 8, 16, QChar('0'));
+		desc_str = QString("UTC(%1)").arg(word_inf.getDesc());
+		addSepTableStr(ret_str , '_');			
+		addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), tmp_real_val, 
+														tmp_et_val, desc_str);
+		return ret_str;
+	}
+	else
+		return "";
+};
+
+QString MDataChecker::checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
+							const WordInf& word_inf)
+{
+	quint16 val = m_map[key];
+	static QRegExp rx("\\d\\d:\\d\\d:\\d\\d");
+	QString tmp_str = et.toString();
+	if(!tmp_str.contains(rx))
+		return checkWord<quint16>(m_map, et, key, word_inf);
+
+	quint16 bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
+	if(bv != val)
+	{
+		QString ret_str ="";
+		QString real_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
+																		.arg(val * 4, 4, 16, QChar('0'));
+
+		QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
+																		.arg(bv, 4, 16, QChar('0'));
+		addSepTableStr(ret_str , '_');
+		addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());
+		return ret_str;
+	}
+	else
+		return "";
+};
+
+QMap<WORD, WORD> UkpFrameParamData::getWordMap(const UkpFrameParamStruct& data,
+		const ukp_data::UKP_WORDS& words, const int start_key, bool& ok)
+{
+	QMap<WORD, WORD> ret_map;
+	typedef UkpFrameParamStruct UPS;
+	try
+	{
+		ok = true;
+		int n = 1;
+		switch(data.data_type)
+		{
+			
+			case UPS::WORD_TYPE : break;
+			case UPS::DOUBLE_TYPE :
+			{
+				n = 4;
+				break;
+			}
+			case UPS::DWORD_TYPE :
+			case UPS::FLOAT_TYPE :
+			{
+				n = 2;
+				break;
+			}
+			case UPS::BIT_TYPE :
+			{
+				n += (data.bit_len / sizeof(uint16_t) * 8);
+				break;
+			}
+		}
+
+		if(words.count() <= data.st_word + n)
+			throw std::exception("");
+
+		for(int i = 0; i < n; ++i)
+				ret_map.insert(start_key + i, words[data.st_word + i]);
+
+		return ret_map;
+	}
+	catch(std::exception& ex)
+	{
+		ok = false;
+		return ret_map;
+	}
+}
+
+QVariant UkpFrameParamData::getVal(const UkpFrameParamStruct& data, 
+						const ukp_data::UKP_WORDS& words, bool& ok)
+{
+	typedef UkpFrameParamStruct UPS;
+	try
+	{
+		ok = true;
+		QByteArray tmp_ba;
+			
+		switch(data.data_type)
+		{
+			case UPS::FLOAT_TYPE :
+			{
+				if(words.count() <= data.st_word + 1)
+					throw std::exception("");
+
+				floatUn tmp_f;
+				std::copy_n(words.begin() + data.st_word, sizeof(float) / 2, &tmp_f.vals[0]);
+				return 	tmp_f.f_val;
+			}
+			case UPS::DOUBLE_TYPE :
+			{
+				doubleUn tmp_d;
+				if(words.count() <= data.st_word + 3)
+					throw std::exception("");
+				std::copy_n(words.begin() + data.st_word, sizeof(double) / 2, &tmp_d.vals[0]);
+				return 	tmp_d.d_val;
+			}
+			case UPS::WORD_TYPE : return words[data.st_word];
+			case UPS::DWORD_TYPE :
+			{
+				if(words.count() <= data.st_word + 1)
+					throw std::exception("");
+
+					return quint32(quint32(words[data.st_word]) << 16) | words[data.st_word + 1];
+			}
+			case UPS::BIT_TYPE :
+			{
+				int n = (data.bit_len / sizeof(uint16_t));
+				if(words.count() <= data.st_word + n)
+					throw std::exception("");
+
+				quint32 val = 0;
+				for(int i = 0; i < n; ++i)
+				{
+					val <<= 16;
+					val += words[data.st_word + i];
+				}
+				int s = sizeof(val) * 8 - (data.st_bit + data.bit_len);
+				val = (val << s) >> s + data.st_bit;
+				return val;
+			}
+		}
+	}
+	catch(std::exception& ex)
+	{
+		ok = false;
+	}
+	return 0;
+}
+
+void UKP_VCH_Receiver::ProcessFrame(const ukp_data::TMCI_Frame_base* frame)
+{
+	const auto& descr = frame->GetDescr();
+	int frame_num = descr.NM;
+	QList<EtalonData> tmp_et_list;
+	std::copy_if(et_list.begin(), et_list.end(), std::back_inserter(tmp_et_list),
+		[frame_num](const EtalonData& et) {return (std::get<0>(et) == frame_num);});
+				
+	auto itr  = std::find_if(et_list.begin(), et_list.end(), 
+									[frame_num](const EtalonData& et) 
+									{return (std::get<0>(et) == frame_num);}
+							);
+	foreach(const EtalonData& et_val, tmp_et_list)
+	{
+		typedef UkpFrameParamData UPD;
+		typedef UkpFrameParamStruct UPS;
+		try
+		{
+			int par_num = std::get<1>(*itr) - 1;
+
+			if(!ukp_frames_num.contains(descr.NM))
+				throw QString("Нет описания кадра №%1").arg(frame_num);
+			
+			QVariant val = std::get<2>(*itr);
+				
+			const QList<UkpFrameParamData>& param_list_desc = ukp_frames_num[descr.NM].getFrameParamList();
+
+			if(param_list_desc.count() <= par_num)
+				throw QString("Нет описания параметра №%1 кадра №%2").arg(par_num).arg(frame_num);
+
+			const UkpFrameParamData& par_desc = param_list_desc[par_num];
+			auto ukp_frame_data = frame->GetData();
+			bool ok = true;
+			const UPS& par_data = par_desc.getData();
+			QMap<WORD, WORD> real_val = UPD::getWordMap(par_data, ukp_frame_data, par_num, ok);
+
+			
+			QString compare_msg = "";
+			switch(par_data.data_type)
+			{
+				case UPS::FLOAT_TYPE :
+				{
+					compare_msg = MDataChecker::checkRealVal<float>(real_val, val, 
+										WordInf::FLOAT_TYPE, par_num, par_data.desc);
+					break;
+				}
+				case UPS::DOUBLE_TYPE :
+				{
+					compare_msg = MDataChecker::checkRealVal<double>(real_val, val, 
+									WordInf::FLOAT_TYPE, par_num, par_data.desc);
+					break;
+				}
+				case UPS::BIT_TYPE :
+				{
+					bool ok = true;
+					quint16 tmp_val = UPD::getVal(par_data, frame->GetData(), ok).toUInt(); 
+					real_val.clear();
+					real_val.insert(par_num, tmp_val);
+				}
+				case UPS::WORD_TYPE :
+				{
+					WordInf w_i(0, par_data.desc);
+					compare_msg = MDataChecker::checkWord<quint16>(real_val, val, par_num, w_i);
+					break;
+				}
+				case UPS::DWORD_TYPE :
+				{
+					WordInf w_i(0, par_data.desc, WordInf::DOUBLE_WORD);
+					compare_msg = MDataChecker::checkWord<long>(real_val, val, par_num, w_i);
+					break;
+				}
+			}
+			if(!compare_msg.isEmpty())
+			{
+				int ind = compare_msg.indexOf('|', 5);
+				QString str = QString("Кадр %1 Пар.%2").arg(frame_num).arg(par_num);
+				str += QString().fill(' ', ind - str.count());
+				compare_msg.replace(QRegExp("Слово №\\d+\\s+"), str);
+				msg_list.push_back(compare_msg);
+			}
+		}
+		catch(const QString& msg)
+		{
+			QMetaObject::invokeMethod(parent, "toProtocol", Q_ARG(QString, msg));
+		}
+	}
+}
+
+UkpXmlParser::UkpXmlParser()
+{
+	ukp_param_types.insert("float", UkpFrameParamStruct::FLOAT_TYPE);
+	ukp_param_types.insert("double", UkpFrameParamStruct::DOUBLE_TYPE);
+	ukp_param_types.insert("word", UkpFrameParamStruct::WORD_TYPE);
+	ukp_param_types.insert("bits", UkpFrameParamStruct::BIT_TYPE);
+	ukp_param_types.insert("dword", UkpFrameParamStruct::DWORD_TYPE);
+}
+
+void UkpXmlParser::readData(const QString& data_str, QMap<int, UkpFrameData>& ukp_data)
+{
+	using namespace boost::property_tree;
+
+	int size = data_str.size();
+	std::wstringstream dataStream;
+	dataStream.write(data_str.toStdWString().c_str(), size);
+	read_xml(dataStream, pt);
+	auto doc = pt.get_child(L"document");
+	BOOST_FOREACH(const wptree::value_type& frame_inf, doc)
+	{
+		if(frame_inf.first.compare(L"frame"))
+			continue;
+
+		int frame_num = frame_inf.second.get<int>(L"<xmlattr>.num", -1);
+		int len = frame_inf.second.get<int>(L"<xmlattr>.len", -1);
+		QString desc = QString().fromStdWString(frame_inf.second.get<std::wstring>(L"<xmlattr>.desc", L""));
+		QList<UkpFrameParamData> frame_params_list;
+		BOOST_FOREACH(const wptree::value_type& par_inf, frame_inf.second)
+		{
+			if(par_inf.first.compare(L"param"))
+				continue;
+
+			int st_word = par_inf.second.get<int>(L"<xmlattr>.st_byte", -1) / 2;
+			int st_bit = par_inf.second.get<int>(L"<xmlattr>.st_bit", -1);
+			int bit_len = par_inf.second.get<int>(L"<xmlattr>.bit_len", -1);
+			QString desc = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.desc", L""));
+			QString type = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.type", L""));
+			UkpFrameParamStruct::TYPE real_type = UkpFrameParamStruct::TYPE(ukp_param_types[type]);
+			UkpFrameParamData ufpd(UkpFrameParamStruct(real_type, st_word, st_bit, bit_len, desc));
+			frame_params_list.push_back(ufpd);
+		}
+
+		ukp_data.insert(frame_num, UkpFrameData(frame_params_list, desc));
+	}
+}
+
+
+UkpDataChecker::UkpDataChecker() 
+	: ukpVchReceiver(std::unique_ptr<UKP_VCH_Receiver>(new UKP_VCH_Receiver(this)))
+{
+	disp.setArraySize(651);
+	disp.RegisterReceiver(ukpVchReceiver.get());
+	ResourceLoader res_loader;
+	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+	QString path = "ukp_tmci.xml";
+	QString data_str = "";
+	if(FrameConverter::checkDirPath(path))
+	{
+		QFile file(path);
+		file.open(QIODevice::ReadOnly | QIODevice::Text);
+		data_str = file.readAll();
+		file.close();
+	}
+	else
+		data_str = codec->fromUnicode(static_cast<const char*>(
+							res_loader.GetResourcePtr(L"IDR_UKP_TMCI", L"UKP_TMCI"))
+					   );
+	
+	QMap<int, UkpFrameData> ukp_frames_data;
+	UkpXmlParser().readData(data_str, ukp_frames_data);
+	ukpVchReceiver->setFrameInfData(ukp_frames_data);
+};
+
+
+void UkpDataChecker::ProcessArray(const QMap<WORD, WORD>& in_data)
+{
+	QVariantList msgData;
+	int i = 0;
+	for(auto itr(in_data.begin()), end(in_data.end()); itr != end; ++itr, ++i)
+	{
+		if(i % 32)
+			msgData.push_back(quint16(itr.value()));
+	}
+	ukpVchReceiver->clearMsgList();
+	disp.AddDataBlock(msgData);
+}
+
+
+void UkpDataChecker::convertStrEtalons(QMap<int, QVariant>& et_map)
+{
+	for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
+	{
+		QStringList tmp_list = itr.value().toString().split(getSeparator());
+		if(tmp_list.count() != 3)
+			continue;
+
+		itr.value() = QVariantList() << tmp_list[0].toUInt() << tmp_list[1].toUInt() 
+										<< tmp_list[2];
+	}
+}

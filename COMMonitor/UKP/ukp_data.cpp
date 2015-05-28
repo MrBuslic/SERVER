@@ -121,7 +121,7 @@ ukp_data::TMCI_Array::TMCI_Array(const QVariantList& src, int& currentPosition) 
 	//assert(latestOffset == header.SizePack);
 	if (latestOffset != header.SizePack)
 		throw std::out_of_range("Îøèáêà â äëèíå êàäğà!");
-
+	uint16_t ss = startIt->toUInt();
 	targetChecksum = currentIt->toUInt();
 	uint16_t myChecksum = std::accumulate(startIt, currentIt, 0, 
 		[](const uint16_t init, const QVariant& var) -> uint16_t

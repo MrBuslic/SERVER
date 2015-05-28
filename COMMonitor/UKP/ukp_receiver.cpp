@@ -4,7 +4,7 @@
 
 void ukp_data::Ukp_Dispatcher::AddDataBlock(const QVariantList& block)
 {
-	if (block.size() != ARRAY_SIZE)
+	if (block.size() != array_size)
 		throw std::exception("Invalid block size!");
 
 	ProcessBlock(block);

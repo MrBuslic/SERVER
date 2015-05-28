@@ -164,11 +164,18 @@ public:
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 								FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
 	BKOIInfDescriptor& getBKOIDesc();
+	QString compareUkpData(const QMap<int, QVariant>& et_map, const QMap<WORD, WORD>& receive_vals);
 	const MCA_DESC_MAP& getMCADescMap() const
 	{
 		return mca_desc_map;
 	}
+	UkpDataChecker& getUkpChecker()
+	{
+		return ukp_checker;
+	}
+	QString compareUkpData();
 private:
+	UkpDataChecker ukp_checker;
 	BKOIInfDescriptor bkoi_desc;
 	quint32 frames_max;
 	QMutex mutex;

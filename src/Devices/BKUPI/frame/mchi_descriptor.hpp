@@ -14,25 +14,31 @@
 
 #pragma warning (pop)
 
-struct MchiParInf
+struct ParInfBase
+{
+public:
+	ParInfBase(){}
+	std::string name;//имя
+	std::string desc;//описание
+	double dem;//ЦМР
+	std::string abbr;//размерность
+	QMap<WORD, QString> def_vals;
+};
+
+struct MchiParInf : public ParInfBase
 {
 public:
 	MchiParInf()
 	{
 	}
 	enum TYPES {INT= 0, DOUBLE = 1, UTC = 2};
-	std::string name;//имя
-	std::string desc;//описание
 	int msg_num;//номер сообщения
 	int st_word;//номер начального слова
 	int end_word;//номер конечного слова
 	int st_bit;//номер начального бита
 	int end_bit;//номер конечного бита
 	double err;//погрешность
-	double dem;//ЦМР
 	TYPES data_type;
-	std::string abbr;//размерность
-	QMap<WORD, QString> def_vals;
 };
 
 
@@ -140,7 +146,7 @@ public:
 		}
 	}
 	template<typename T>
-	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const MchiParInf& mpi)
+	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const ParInfBase& mpi)
 	{
 		QString err_str = "";
 		T real_val = val.value<T>() * T(mpi.dem);
