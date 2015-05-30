@@ -24,6 +24,7 @@
 #include "Listeners/BU_MBK04Data.h"
 #include "Listeners/BU_MkoData.h"
 #include "Listeners/PUPS_732.h"
+#include "Listeners/TMSensor.h"
 
 #include "Cycle/CycleXMLReader.h"
 #include "Cycle/CycleCore.h"
@@ -198,6 +199,7 @@ private:
 	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
 	std::unique_ptr<PUPS_732_Listener> pPUPS_732_Listener;
+	std::unique_ptr<TMS_Listener> pTMS_Listener;
 	std::unique_ptr<MessageDumper> pMessageDumper;
 
 	std::unique_ptr<BU_MkoData_ArrayReceiver> pTMCI_CurrentParser;
@@ -254,6 +256,7 @@ signals:
 	void KSFound(int KS, int chan, QVariantList data, int os);
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
 	void newPUPS(int pups);
+	void tmChanged(QVariantList tm_list);
 
 	void InitCyclogramSteps();
 	void ForceCyclogramStop();
