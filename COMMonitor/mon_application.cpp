@@ -37,6 +37,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false)
 			this, SLOT(checkAlive()));
 		connect(mko_monitor, SIGNAL(KSFound(int, int, QVariantList, int)),
 			this, SIGNAL(KSFound(int, int, QVariantList, int)));
+		connect(mko_monitor, SIGNAL(tmChanged(QVariantList)),
+			this, SIGNAL(tmChanged(QVariantList)));
 
 		connect(mko_monitor, SIGNAL(OnboardTimeTick(int, QDateTime)),
 			this, SIGNAL(OnboardTimeTick(int, QDateTime)), Qt::DirectConnection);

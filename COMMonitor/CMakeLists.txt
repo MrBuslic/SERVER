@@ -32,6 +32,7 @@ set(SOURCES main.cpp
 						Listeners/BU_MBK04Data.cpp
 						Listeners/BU_MkoData.cpp
 						Listeners/PUPS_732.cpp
+						Listeners/TMSensor.cpp
 
 						UKP/ukp_data.cpp
 						UKP/ukp_receiver.cpp
@@ -58,6 +59,7 @@ set(HEADERS mon_application.h
 						Listeners/BU_MBK04Data.h
 						Listeners/BU_MkoData.h
 						Listeners/PUPS_732.h
+						Listeners/TMSensor.h
 
 						UKP/ukp_data.h
 						UKP/ukp_receiver.h

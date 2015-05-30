@@ -61,6 +61,7 @@ signals:
 	void OnboardTimeTick(int tickId, QDateTime utcStamp);
 	void newPUPS(int pups);
 	void BvStateChanged(int state);
+	void tmChanged(QVariantList tm_list);
 
 public slots:
 	void getLastError(QString& errstr);

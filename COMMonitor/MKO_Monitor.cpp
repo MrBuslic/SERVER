@@ -166,6 +166,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 			new BU_MBK04Data_Listener(&mbk04ArrayStates, pListenerHelper.get(), m_arrayDataHolder.get())
 		);
 
+	pTMS_Listener = std::unique_ptr<TMS_Listener>(new TMS_Listener());
+
 	pMessageDumper = std::unique_ptr<MessageDumper>(
 		new MessageDumper(pListenerHelper.get())
 		);
@@ -189,6 +191,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	listeners.push_back(pBU_MkoData_Listener.get());
 	listeners.push_back(pBU_OKCollector_Listener.get());
 	listeners.push_back(pMCANPKListener.get());
+	listeners.push_back(pTMS_Listener.get());
 
 	pTpoWatcher->SetActive(true);
 	pNPKDataReciever->SetActive(true);
@@ -200,6 +203,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 	log_timer.start(KEEP_ALIVE_DELAY);
+
+	connect(pTMS_Listener.get(), SIGNAL(tmChanged(QVariantList)), this, SIGNAL(tmChanged(QVariantList)));
 }
 
 Mko_Monitor::~Mko_Monitor()
