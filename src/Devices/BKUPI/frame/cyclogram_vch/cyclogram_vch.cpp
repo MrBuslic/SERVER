@@ -2,7 +2,7 @@
 
 CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent)
 {
-	header_str =	"\n*** ------------- *** КОНТРОЛЬ ЦИКЛОГРАММЫ ВЧ *** ------------- *** ";
+	header_str =	"\n*** ------------- *** КОНТРОЛЬ ЦИКЛОГРАММЫ ВЧ *** ------------- ***";
 	end_str =		"*** ------------- *** ----------------------- *** ------------- *** ";
 }
 
@@ -49,7 +49,8 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		}
 	}
 		
-	ret_str += QString("\n==== Пункт %1 (%2) - %3\n%4")
+	ret_str += QString("\n==== |%1| Пункт %2 (%3) - %4\n%5")
+						.arg(name)
 						.arg(vch_data.getEvNum())
 						.arg(vch_data.getDesc())
 						.arg(tmp_res ? "УСПЕХ" : "ОШИБКА")
@@ -76,8 +77,9 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 	while(bv > first_bv)
 	{
 		QString ret_str = header_str;
-		ret_str += QString("==== Пункт %1 (%2) - ПРОПУЩЕН\nБортовое время %3(кол. дискрет %4) "\
-							"превысило ожидаемое %5(кол. дискрет %6)\n%7")
+		ret_str += QString("==== |%1| Пункт %2 (%3) - ПРОПУЩЕН\nБортовое время %4(кол. дискрет %5) "\
+							"превысило ожидаемое %6(кол. дискрет %7)\n%8")
+							.arg(name)
 							.arg(itr.getEvNum())
 							.arg(itr.getDesc())
 							.arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
@@ -109,8 +111,8 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 	int count_err = std::accumulate(vals.begin(), vals.end(),  0);
 
 	if(vch_ev_list.isEmpty())
-		ret_str += QString("\n\nКонтроль циклограммы %1 - завершен. %2НОРМА")
-						.arg(name).arg(count_err ? "НЕ " : "");
+		ret_str += QString("\n%3\nКонтроль циклограммы |%1| - ЗАВЕРШЕН. %2НОРМА\n%3")
+						.arg(name).arg(count_err ? "НЕ " : "").arg(end_str.replace('-', '='));
 
 	toProtocol(ret_str);
 }
@@ -136,6 +138,10 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 		toProtocol(QString("Ошибка открытия файла %1:\n%2").arg(file.fileName()).arg(file.errorString()));
 		return false;
 	}
+	name = fname;
+
+	header_str += QString("\n*** ------------- *** ЦИКЛОГРАММА |%1| *** ------------- ***").arg(name);
+
 	QString res_data_str = file.readAll();
 	file.close();
 			
@@ -225,13 +231,13 @@ void CtrlVchClass::stopCheck()
 	QMutexLocker lock(&mtx);
 
 	if(vch_ev_list.isEmpty())
-		toProtocol(QString("Контроль циклограммы %1 - УЖЕ завершен.").arg(name));
+		toProtocol(QString("Контроль циклограммы |%1| - УЖЕ завершен.").arg(name));
 	else
 	{
 		vch_ev_list.clear();
 		QList<int> vals = steps_res.values();
 		int count_err = std::accumulate(vals.begin(), vals.end(),  0);
-		toProtocol(QString("Контроль циклограммы %1 - прерван. \nТекущий результат проверки %2НОРМА")
+		toProtocol(QString("Контроль циклограммы |%1| - прерван. \nТекущий результат проверки %2НОРМА")
 						.arg(name).arg(count_err ? "НЕ " : ""));
 	}		
 }
@@ -242,7 +248,8 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 
 	if(steps_res.isEmpty())
 	{
-		toProtocol("Результаты проверки циклограммы отсутствуют. Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался");
+		toProtocol(QString("Результаты проверки циклограммы |%1| отсутствуют." \
+					"Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался").arg(name));
 		return false;
 	}
 
@@ -253,7 +260,8 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 		int ind = step.toInt();
 		if(!steps_res.contains(ind))
 		{
-			toProtocol(QString("Результат проверки пункта %1 отсутствует.").arg(ind));
+			toProtocol(QString("Результат проверки пункта %1 циклограммы |%2| отсутствует.")
+							.arg(ind).arg(name));
 			++res;
 		}
 		else

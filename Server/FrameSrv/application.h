@@ -161,7 +161,8 @@ public:
 	static int maxFrames();
 	static int decode_bv_to_tick(const QString& bv);
 private:
-	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
+	QMutex vch_mtx;
+	QVariantList getOKKData(const QVariantList& NOMER1);
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
 	 *
@@ -329,7 +330,7 @@ public slots:
 	int CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI);
 private:
 	ReadFramesThread rf_th;
-	CtrlVchClass ctrlVCH;
+	QList<CtrlVchClass*> ctrl_vch_list;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
@@ -396,6 +397,7 @@ signals:
 
 	void keepAlive();
 private:
+	void clearVchList();
 	QString getPathForQ10Files(const QString& path);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
 	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 

@@ -83,9 +83,6 @@ MApplication::MApplication(QObject *parent)
 	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)), \
 			Qt::DirectConnection);
 
-	connect(&ctrlVCH, SIGNAL(toProtocol(QString)), this, SLOT(infToFile(QString)), \
-			Qt::DirectConnection);
-
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
 			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
 	
@@ -430,10 +427,14 @@ void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
 		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
 		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
+	QMutexLocker lock(&vch_mtx);
 	//---------------------------------Контроль ВЧ по циклограмме---------------------------------//
 	QList<int> bv_list = fi->getBVList();
 	foreach(int bv, bv_list)
-		ctrlVCH.ctrlData(pfi, bv);
+	{
+		for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
+			(*itr)->ctrlData(pfi, bv);
+	}
 	//-------------------------------------------------------------------------------------------//
 }
 
@@ -749,4 +750,15 @@ QString MApplication::getPathForQ10Files(const QString& path)
 	PREOBRAZ_KADR_V_KU10_With_Max_Limit(tmp_path, q10_path);
 
 	return q10_path;
+}
+
+void MApplication::clearVchList()
+{
+	QMutexLocker lock(&vch_mtx);
+	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
+	{
+		disconnect((*itr), SIGNAL(toProtocol(QString)), this, SLOT(infToFile(QString)));
+		delete (*itr);
+	}
+	ctrl_vch_list.clear();
 }

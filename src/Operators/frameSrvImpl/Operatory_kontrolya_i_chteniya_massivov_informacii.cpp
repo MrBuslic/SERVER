@@ -874,36 +874,88 @@ static QVariantList stepsFromDescr(const QString& src)
 
 int MApplication::CIKLOGRAMMA_VCH_KONTROL_impl(QString IMYA, QString SHAGI)
 {
-	QVariantList steps = stepsFromDescr(SHAGI);
-	if (steps.empty())
-		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+	int res = SUCCESS;
 	
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
-												 : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	ctrlVCH.setMcaDescMap(pfi.getMCADescMap());
+	clearVchList();
 
-	return !ctrlVCH.readData(IMYA, steps);
+	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+													: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	if(SHAGI.isEmpty())
+		LOG_AND_RETURN("Список шагов пуст", ARGUMENT_ERROR);
+
+	QStringList steps_fname_list = SHAGI.split("|");
+
+	int i = -1;
+	foreach(const QString& fname, IMYA.split("|"))
+	{
+		QString steps_str = (steps_fname_list.count() <= (++i)) ? steps_fname_list.last() 
+																: steps_fname_list[i];
+		QVariantList steps = stepsFromDescr(steps_str);
+		if (steps.empty())
+			LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+		QMutexLocker lock(&vch_mtx);
+
+		CtrlVchClass* ctrlVCH = new CtrlVchClass;
+	
+		ctrlVCH->setMcaDescMap(pfi.getMCADescMap());
+		bool fread_res = ctrlVCH->readData(fname, steps);
+		
+		if(fread_res)
+		{
+			ctrl_vch_list.push_back(ctrlVCH);
+			connect(ctrlVCH, SIGNAL(toProtocol(QString)), this, SLOT(infToFile(QString)), \
+																	Qt::DirectConnection);
+		}
+		else
+			res = LOGIC_ERROR;
+	}
+	return res;
 }
 
 int MApplication::CIKLOGRAMMA_VCH_STOP_impl()
 {
-	ctrlVCH.stopCheck();
+	QMutexLocker lock(&vch_mtx);
+	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
+		(*itr)->stopCheck();
 	
 	return SUCCESS;
 }
 
 int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
 {
-	return !ctrlVCH.isRunning();
+	QMutexLocker lock(&vch_mtx);
+	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
+	{
+		if(!(*itr)->isRunning())
+			return LOGIC_ERROR;
+	}
+	return SUCCESS;
 }
 
 int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
 {
-	QVariantList steps = stepsFromDescr(SHAGI);
-	if (steps.empty())
-		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+	QStringList steps_fname_list = SHAGI.split("|");
 
-	//обернул чтобы количество не было равно NOT_IMPLEMENTED
-	return (ctrlVCH.stepsErrorCount(steps) > 0)? LOGIC_ERROR : SUCCESS;
-	
+	QMutexLocker lock(&vch_mtx);
+	int i = -1;
+	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
+	{
+		QString steps_str = (steps_fname_list.count() <= (++i)) ? steps_fname_list.last() 
+																: steps_fname_list[i];
+		
+		if(steps_str.isEmpty())//если шаги не заданы, пропускаем пункт
+			continue;
+
+		QVariantList steps = stepsFromDescr(steps_str);
+
+		if (steps.empty())
+			LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
+
+		//обернул чтобы количество не было равно NOT_IMPLEMENTED
+		if((*itr)->stepsErrorCount(steps) > 0)
+			return LOGIC_ERROR;
+	}
+	return SUCCESS;
 }
