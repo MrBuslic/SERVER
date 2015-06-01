@@ -33,7 +33,7 @@ int MApplication::Init14H736(int KR, int MKO)
 			shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
 			shri.cntr    = shri.card->addController(CHANNEL_1, true);
 			shri.cntr->set_bus(IsRezerve);
-			shri.cntr->set_timeout(500);
+			shri.cntr->set_timeout(700); // (500);
 		}
 
 		shri.NumKR	    = KR;
