@@ -2,6 +2,7 @@
 
 #define NoWorkMPR
 
+const 	int Zad = 100; // задержка перед чтением слова состояния чтобы МПШ прочухался
 //---------------------------------------------------------------------------------------
 // ЧЛЕН-ФУНКЦИИ КЛАССА MApplication работы с МПШ/МПР
 //---------------------------------------------------------------------------------------
@@ -1068,7 +1069,7 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 	catch (std::exception &err)
 	{
 		toProtocol(QString("Ошибка %1").arg(err.what()));
-		return 1;
+		return 2;
 	}
 }
 //---------------------------------------------------------------------------
@@ -1610,8 +1611,17 @@ DWORD MApplication::ClearWState(WORD * w)
 //
 DWORD MApplication::ReadWState()
 {
-	// вызов функции подготовки и выдачи сообщения по МКО
-	return SendMsgMKO(shri.adr, 21, 1, 1, &shri.State.state);
+	DWORD res = 2;
+	int CntRep = 5;
+	//===============
+	// чтение слова состояния (21 п/а)
+	while (CntRep && res)
+	{
+	 // вызов функции подготовки и выдачи сообщения по МКО
+		res = SendMsgMKO(shri.adr, 21, 1, 1, &shri.State.state);
+		if (res)  Sleep(Zad);
+	}
+	return res;
 }
 //---------------------------------------------------------------------------
 // Функция проверки слова состояния и отправки сообщения
