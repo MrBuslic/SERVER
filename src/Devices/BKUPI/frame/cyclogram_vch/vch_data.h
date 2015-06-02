@@ -323,6 +323,19 @@ public:
 		T real_val = 0.0;
 		QString et_str_for_msg = "";
 
+		int word_count = sizeof(T) / 2;
+		QVariantList real_words;
+		for(int i = 0; i < word_count; ++i)
+		{
+			if(!m_map.contains(key + i))
+				return "Невозможно преобразовать в действительно число: "\
+				"недостаточное количество слов";
+
+			real_words << m_map[key + i];
+		}
+
+		real_val = WordInf::convert_ints<T>(real_words).f;
+
 		bool compare_res = true;
 		if(et.type() == QVariant::String)
 		{
@@ -330,20 +343,7 @@ public:
 
 			T left = 0.0, right = 0.0;
 			bool inc_l = false, inc_r = false;
-			int word_count = sizeof(T) / 2;
-		
-			QVariantList real_words;
-			for(int i = 0; i < word_count; ++i)
-			{
-				if(!m_map.contains(key + i))
-				return "Невозможно преобразовать в действительно число: "\
-						"недостаточное количество слов";
-
-				real_words << m_map[key + i];
-			}
-
-			real_val = WordInf::convert_ints<T>(real_words).f;
-
+			
 			if(et_str.contains(';'))
 			{
 				QStringList str_list = et_str.split(';');
