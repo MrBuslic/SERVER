@@ -480,9 +480,10 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
 	receive_inf.remove(0, msgHeaderLen);
 
-	QString inf_str = QString("\nОбработка информации принятого кадра №%1 %2")
+	QString inf_str = QString("\nОбработка информации принятого кадра %3 №%1 %2")
 						.arg(frame_num)
 						.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy")
+						.arg(cur_mode)
 						);
 	checkHatAndRemove(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
@@ -536,7 +537,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	}
 	frame_file2.write(receive_inf, receive_inf.count());
 	frame_file2.close();
-	emit frameInfToFile(QString("Обработан кадр №%1").arg(frame_num));
+	emit frameInfToFile(QString("Обработан кадр %2 №%1").arg(frame_num).arg(cur_mode));
 	return true;
 }
 
