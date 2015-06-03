@@ -8,6 +8,7 @@
 #include "ListenersCommitter.h"
 #include "ResManager.h"
 #include "MArrayReader.h"
+#include <QDateTime>
 
 #include "UKP/ukp_receiver.h"
 
@@ -126,14 +127,19 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	: QThread(parent), ended(false), 
 		latestXChgId(0), pRunningCyclogram(nullptr), latestOnboardTick(-1),
 		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0),
-		alive_cycles(0)
+		alive_cycles(0), file(QString("c:/%1_mko_monitor_queue_len.txt")
+											.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy"))), 
+		file_reserv_log(QString("%1/%2_msg_res_buffer.log")
+			.arg(QCoreApplication::applicationDirPath())
+				.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy")))
 {
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
 
 	InitOmniInterface();
 	QueryPerformanceFrequency(&referenceFreq);
-
+	file.open(QIODevice::WriteOnly | QIODevice::Text);
+	file_reserv_log.open(QIODevice::WriteOnly | QIODevice::Text);
 	try
 	{
 		//loadConfig(std::string(codec->fromUnicode(descPath)));
@@ -146,7 +152,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		//MessageBox(0, L"mca_desc.xml not found!", L"Error!", MB_ICONINFORMATION);
 		// nothing to do; MBK04 will throw exceptions later
 	}
-
+	
 	okStates = new BU_Data::MkoOKsStorage();
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
@@ -204,6 +210,9 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 Mko_Monitor::~Mko_Monitor()
 {
+	file.close();
+	file_reserv_log.close();
+
 	pTpoWatcher->SetActive(false);
 	pNPKDataReciever->SetActive(false);
 	pOKNPKVerifyer->SetActive(false);
@@ -259,6 +268,33 @@ void Mko_Monitor::sendToLog(const QVariantList& singleMessageContents, ClientMes
 	//	tmp << 0;
 
 	timer_msg_list.append(QVariant(tmp));
+	if(timer_msg_list.count() > 30000)
+	{
+		for(auto itr(timer_msg_list.begin()), end(timer_msg_list.end()); itr != end; ++itr)
+		{
+				if(timer_msg_list.count() < 6)
+					continue;
+
+				QVariantList words = timer_msg_list[5].toList();
+				QString words_str = "";
+
+				for(QVariantList::const_iterator words_itr(words.begin()), \
+					words_end(words.end()); words_itr != words_end; ++words_itr)
+							words_str += QString("0x%1 ").arg(words_itr->toInt(), 4, 16,  QChar('0'));
+
+
+				file_reserv_log.write(QString("\n%1|%2|%3|%4|%5|%6")
+										.arg(timer_msg_list[0].toUInt())
+										.arg(timer_msg_list[1].toUInt())
+										.arg(timer_msg_list[2].toUInt())
+										.arg(timer_msg_list[3].toUInt())
+										.arg(timer_msg_list[4].toUInt())
+										.arg(words_str).toUtf8());
+		}
+		
+		file_reserv_log.flush();
+		timer_msg_list.clear();
+	}
 
 	//OutputDebugStringA(QString("Adding %1 lines\n").arg(msg_list.count()).toLocal8Bit());
 	//for (auto it = msg_list.begin(); it != msg_list.end(); ++it)
@@ -312,8 +348,14 @@ void Mko_Monitor::timer_timeout()
 
 		T << QString("tmp_list_count %1").arg(tmp_list.count()).toStdString() << std::endl;
 
+		file.write(QString("\n%1 before").arg(timeStamp()).toUtf8());
+		file.flush();
+		
 		if(!tmp_list.isEmpty())
 			emit toLogList(tmp_list);
+	
+		file.write(QString("\n%1 after msg_count: %2 ").arg(timeStamp()).arg(tmp_list.count()).toUtf8());
+		file.flush();
 	}
 }	
 

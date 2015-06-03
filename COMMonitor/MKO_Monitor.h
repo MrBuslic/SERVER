@@ -2,6 +2,7 @@
 
 #pragma warning (push, 0) 
 #include <QtCore>
+#include <QFile>
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
@@ -129,6 +130,8 @@ private slots:
 	void CyclogramCleanedUp();
 
 public:
+	QFile file;
+	QFile file_reserv_log;
 	/// Счётчик подключённых клиентов
 	int add_client();
 	int remove_client();
