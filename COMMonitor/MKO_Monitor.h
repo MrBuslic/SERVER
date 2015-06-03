@@ -68,6 +68,7 @@ public:
 		if (delay_usec > bound)
 			owner->write(QString("LONG CALL WARNING: %1, took %2 us (over %3 us)\n")\
 			.arg(comm).arg(delay_usec).arg(bound).toLocal8Bit());
+		owner->flush();
 	}
 };
 
