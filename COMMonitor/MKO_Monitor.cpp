@@ -12,6 +12,8 @@
 
 #include "UKP/ukp_receiver.h"
 
+LARGE_INTEGER CallProfiler::perf_freq = CallProfiler::QPF_wrapper();
+
 int Mko_Monitor::clients = 0;
 
 class MessageDumper : public MonitorListenerInterface, public MonitorServicesConsumer
@@ -129,6 +131,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0),
 		alive_cycles(0), file(QString("c:/%1_mko_monitor_queue_len.txt")
 											.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy"))), 
+											file_prof(QString("c:/%1_mko_monitor_profiler.txt")
+											.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy"))),
 		file_reserv_log(QString("%1/%2_msg_res_buffer.log")
 			.arg(QCoreApplication::applicationDirPath())
 				.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy")))
@@ -139,6 +143,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	InitOmniInterface();
 	QueryPerformanceFrequency(&referenceFreq);
 	file.open(QIODevice::WriteOnly | QIODevice::Text);
+	file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
 	file_reserv_log.open(QIODevice::WriteOnly | QIODevice::Text);
 	try
 	{
@@ -211,6 +216,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 Mko_Monitor::~Mko_Monitor()
 {
 	file.close();
+	file_prof.close();
 	file_reserv_log.close();
 
 	pTpoWatcher->SetActive(false);
@@ -247,7 +253,7 @@ void Mko_Monitor::run()
 
 QString Mko_Monitor::timeStamp()
 {
-	Trace T("Mko_Monitor::timeStamp");
+	//Trace T("Mko_Monitor::timeStamp");
 	if (!omnibus)
 		return "<нет подкл.> ";
 
@@ -255,7 +261,7 @@ QString Mko_Monitor::timeStamp()
 	QString tmp_str = QString(tmp_mon->timeStamp().c_str());
 	if (latestOnboardTick > -1)
 		tmp_str += tickToTime(latestOnboardTick);
-	T << "time stamp " << tmp_str.toStdString() << std::endl;
+	//T << "time stamp " << tmp_str.toStdString() << std::endl;
 	return tmp_str;
 }
 
@@ -331,30 +337,38 @@ void Mko_Monitor::end_thread()
 
 void Mko_Monitor::timer_timeout()
 {
-	Trace T("Mko_Monitor::timer_timeout");
+	CallProfiler pf_timer(&file_prof, "timer_timeout", 25000);
 
 	QVariantList tmp_list;
 	{
+		CallProfiler pf(&file_prof, "timeout_lock_swap");
 		QMutexLocker locker(&log_mutex);
-		tmp_list = timer_msg_list;
-		timer_msg_list.clear();
+		tmp_list.swap(timer_msg_list);
 	}
 
 	if (clients != 0)
 	{
 		alive_cycles++;
 		if ((alive_cycles % 100 ) == 0)
+		{
+			CallProfiler pf(&file_prof, "checkAliveSignal");
 			emit checkAliveSignal();
+		}
 
-		T << QString("tmp_list_count %1").arg(tmp_list.count()).toStdString() << std::endl;
-
-		file.write(QString("\n%1 before").arg(timeStamp()).toUtf8());
+		file.write(QString("\n%1 before")\
+			.arg(QDateTime::currentDateTime().toString("hh.mm.ss.zzz_dd_MM_yyyy"))\
+			.toUtf8());
 		file.flush();
 		
 		if(!tmp_list.isEmpty())
+		{
+			CallProfiler pf(&file_prof, "toLogList");
 			emit toLogList(tmp_list);
+		}
 	
-		file.write(QString("\n%1 after msg_count: %2 ").arg(timeStamp()).arg(tmp_list.count()).toUtf8());
+		file.write(QString("\n%1 after msg_count: %2 ")\
+			.arg(QDateTime::currentDateTime().toString("hh.mm.ss.zzz_dd_MM_yyyy"))\
+			.arg(tmp_list.count()).toUtf8());
 		file.flush();
 	}
 }	
@@ -372,7 +386,7 @@ int Mko_Monitor::remove_client()
 // FIXME: переделать на листенера
 void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 {
-	Trace T("Mko_Monitor::CheckAwaitedKSs");
+	//Trace T("Mko_Monitor::CheckAwaitedKSs");
 
 	for (SEQ_Handler::MSGLIST::const_iterator it=msgs.begin(); it!=msgs.end(); ++it)
 	{
@@ -384,6 +398,7 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		}
 		if (_flag)
 		{
+			CallProfiler pf(&file_prof, "KSFound");
 			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words), it->swd);
 		}
 
@@ -408,6 +423,7 @@ void Mko_Monitor::addDebugMessages(QVariantList msgs)
 
 void Mko_Monitor::sendToProtocol(QVariantList messages)
 {
+	CallProfiler pf(&file_prof, "toProtocolList");
 	emit toProtocolList(messages);
 }
 
@@ -516,6 +532,7 @@ void Mko_Monitor::reset_monitor()
 
 void Mko_Monitor::onNewPUPS(int pups)
 {
+	CallProfiler pf(&file_prof, "onNewPUPS");
 	emit newPUPS(pups);
 }
 

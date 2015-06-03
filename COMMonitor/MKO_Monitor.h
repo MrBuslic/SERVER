@@ -37,6 +37,41 @@ class ListenersCommitter;
 class MessageDumper;
 class MArrayReader;
 
+class CallProfiler
+{
+	long bound;
+	static LARGE_INTEGER QPF_wrapper()
+	{
+		LARGE_INTEGER pc;
+		QueryPerformanceFrequency(&pc);
+		return pc;
+	}
+	static LARGE_INTEGER perf_freq;
+
+	LARGE_INTEGER start;
+	QFile* owner;
+	const char* comm;
+public:
+
+	CallProfiler(QFile* parentFile, const char* comment, long longCallThreshold = 5000/*in us*/)
+		: bound(longCallThreshold), owner(parentFile), comm(comment)
+	{
+		QueryPerformanceCounter(&start);
+	}
+
+	~CallProfiler()
+	{
+		LARGE_INTEGER end;
+		QueryPerformanceCounter(&end);
+
+		LONGLONG delay_usec = (end.QuadPart - start.QuadPart) / (perf_freq.QuadPart / 1e6);
+		if (delay_usec > bound)
+			owner->write(QString("LONG CALL WARNING: %1, took %2 us (over %3 us)\n")\
+			.arg(comm).arg(delay_usec).arg(bound).toLocal8Bit());
+	}
+};
+
+
 /**
 *	\class Mko_Monitor
 *	\brief Класс потока монитора
@@ -131,6 +166,7 @@ private slots:
 
 public:
 	QFile file;
+	QFile file_prof;
 	QFile file_reserv_log;
 	/// Счётчик подключённых клиентов
 	int add_client();
