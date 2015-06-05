@@ -619,7 +619,6 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
 	QMutexLocker lock(&mutex);
-
 	if(!frames_inf.size())
 	{
 		toProtocol("Отсутствуют принятые кадры.");
@@ -903,9 +902,8 @@ BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
 	return bkoi_desc;
 }
 
-void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
+void ProcessFrameInf::getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map)
 {
-
 	QMutexLocker lock(&mutex);
 	auto itr = frames_inf.begin();
 	while(itr != frames_inf.end())
@@ -917,16 +915,16 @@ void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 		{
 			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
 
-			if(!bv_inf.contains(m_num))
+			if(!bv_inf.contains(ProcessFrameInf::M23))
 				continue;
 
-			QMap<WORD, WORD> m_map = bv_inf.value(m_num);
-			if(m_map.contains(2) && m_map.contains(3))
+			QMap<WORD, WORD> m_map = bv_inf.value(ProcessFrameInf::M23);
+			if(m_map.contains(1) && m_map.contains(2))
 			{
 				if(!ret_map.isEmpty())
 					return;
 
-				quint32 bv = ((quint32(m_map[3]) << 16) + m_map[2]);//в секундах, а не дискретах
+				quint32 bv = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
 				if((tbv * 4) == bv)
 					ret_map = m_map;
 			}
@@ -940,7 +938,10 @@ void ProcessFrameInf::getM23ForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 					ret_map.insert(itr.key(), itr.value());
 				}
 			}
+			if(ret_map.count() == (getArrayNeedMsgs(ProcessFrameInf::M23) * 32))
+				return;
 		}
+		++itr;
 	}
 }
 
