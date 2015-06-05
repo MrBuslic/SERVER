@@ -6,6 +6,45 @@ CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent)
 	end_str =		"*** ------------- *** ----------------------- *** ------------- *** ";
 }
 
+bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QVariant>& m23_et_map, 
+		ProcessFrameInf& pfi, QString& ret_str)
+{
+	bool res = true;
+	QMap<WORD, WORD> ret_map;
+	if(m23_et_map.contains(0))
+	{
+		int bv = m23_et_map.value(0).toString().toInt() / 4;
+		pfi.getM23ForBV(bv, ret_map);
+	}
+	else
+	{
+		FrameInf::M_ARR_DATA values;
+		//если не задано время в эталоне ищем просто последний массив в интервале
+		pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), 
+									QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
+		if(!values.isEmpty())
+			ret_map = values.value(ProcessFrameInf::M23);
+		/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
+		{
+			pfi.getM23ForBV(i, ret_map);
+			if(!ret_map.isEmpty())
+				break;
+		}*/
+	}
+	if(ret_map.isEmpty())
+	{
+		ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
+		res = false;
+	}
+	else
+	{
+		QString err_str = "";
+		mchi.checkM23Data(ret_map, m23_et_map, err_str);
+		ret_str += "\n" + err_str;
+	}
+	return res;
+}
+
 bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str)
 {
 	ret_str += header_str;
@@ -20,44 +59,12 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	}
 
 	FrameInf::M_ARR_DATA values;
-	QStringList tbv;
-	QStringList res_list;
+	QStringList tbv, res_list;
 	QList<int> m_list = etalon.keys();
 	if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
 	{
-		int need_bv = -1;
-		QMap<WORD, WORD> ret_map;
-		QMap<int, QVariant> m23_et_map = etalon[ProcessFrameInf::M23];
-		if(m23_et_map.contains(0))
-		{
-			need_bv = m23_et_map.value(0).toString().toInt() / 4;
-			pfi.getM23ForBV(need_bv, ret_map);
-		}
-		else
-		{
-			//если не задано время в эталоне ищем просто последний массив в интервале
-			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), 
-										QList<int>() << ProcessFrameInf::M23, values, tbv, res_list);
-			if(!values.isEmpty())
-				ret_map = values.value(ProcessFrameInf::M23);
-			/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
-			{
-				pfi.getM23ForBV(i, ret_map);
-				if(!ret_map.isEmpty())
-					break;
-			}*/
-		}
-		if(ret_map.isEmpty())
-		{
-			ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
-			tmp_res = false;
-		}
-		else
-		{
-			QString err_str = "";
-			mchi.checkM23Data(ret_map, m23_et_map, err_str);
-			ret_str += "\n" + err_str;
-		}
+		QString err_str = "";
+		checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
 		m_list.removeAll(ProcessFrameInf::M23);
 	}
 	
