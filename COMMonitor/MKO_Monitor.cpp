@@ -8,8 +8,11 @@
 #include "ListenersCommitter.h"
 #include "ResManager.h"
 #include "MArrayReader.h"
+#include <QDateTime>
 
 #include "UKP/ukp_receiver.h"
+
+LARGE_INTEGER CallProfiler::perf_freq = CallProfiler::QPF_wrapper();
 
 int Mko_Monitor::clients = 0;
 
@@ -243,7 +246,7 @@ void Mko_Monitor::run()
 
 QString Mko_Monitor::timeStamp()
 {
-	Trace T("Mko_Monitor::timeStamp");
+	//Trace T("Mko_Monitor::timeStamp");
 	if (!omnibus)
 		return "<нет подкл.> ";
 
@@ -251,7 +254,7 @@ QString Mko_Monitor::timeStamp()
 	QString tmp_str = QString(tmp_mon->timeStamp().c_str());
 	if (latestOnboardTick > -1)
 		tmp_str += tickToTime(latestOnboardTick);
-	T << "time stamp " << tmp_str.toStdString() << std::endl;
+	//T << "time stamp " << tmp_str.toStdString() << std::endl;
 	return tmp_str;
 }
 
@@ -300,13 +303,10 @@ void Mko_Monitor::end_thread()
 
 void Mko_Monitor::timer_timeout()
 {
-	Trace T("Mko_Monitor::timer_timeout");
-
 	QVariantList tmp_list;
 	{
 		QMutexLocker locker(&log_mutex);
-		tmp_list = timer_msg_list;
-		timer_msg_list.clear();
+		tmp_list.swap(timer_msg_list);
 	}
 
 	if (clients != 0)
@@ -314,8 +314,6 @@ void Mko_Monitor::timer_timeout()
 		alive_cycles++;
 		if ((alive_cycles % 100 ) == 0)
 			emit checkAliveSignal();
-
-		T << QString("tmp_list_count %1").arg(tmp_list.count()).toStdString() << std::endl;
 
 		if(!tmp_list.isEmpty())
 			emit toLogList(tmp_list);
@@ -335,7 +333,7 @@ int Mko_Monitor::remove_client()
 // FIXME: переделать на листенера
 void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 {
-	Trace T("Mko_Monitor::CheckAwaitedKSs");
+	//Trace T("Mko_Monitor::CheckAwaitedKSs");
 
 	for (SEQ_Handler::MSGLIST::const_iterator it=msgs.begin(); it!=msgs.end(); ++it)
 	{
