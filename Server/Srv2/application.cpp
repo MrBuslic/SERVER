@@ -589,7 +589,8 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 			U2 = is4->get_value();
 			is4->prepare_for_u(2);
 		}
-
+		U1 = std::abs(U1);
+		U2 = std::abs(U2);
 		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
 		Rplus = Rizm*((Ubs-U1)/U2-1);
