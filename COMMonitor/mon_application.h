@@ -62,8 +62,10 @@ signals:
 	void newPUPS(int pups);
 	void BvStateChanged(int state);
 	void tmChanged(QVariantList tm_list);
+	
 
 public slots:
+	void getPanelNames(QStringList& panel_list);
 	void getLastError(QString& errstr);
 
 	void checkAlive();

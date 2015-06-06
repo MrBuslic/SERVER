@@ -174,6 +174,7 @@ public:
 	void sendTpoDataError(const TpoDataException& err);
 	void sendToLog(const QVariantList& msg_list, 
 		ClientMessage::MsgTypes type);
+	void getPanelNames(QStringList& panel_list);
 	QSet<int> awaited_msgs;
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;

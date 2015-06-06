@@ -354,3 +354,8 @@ QVariantList MonAppl::getCBKConfig()
 	return mko_monitor->getCBKConfig();
 }
 
+
+void MonAppl::getPanelNames(QStringList& panel_list)
+{
+	mko_monitor->getPanelNames(panel_list);
+}
