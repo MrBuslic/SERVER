@@ -1,8 +1,11 @@
 #include "application.h"
 
 #define NoWorkMPR
+#define TIMEOUT_OMNI 890
 
-const 	int Zad = 100; // задержка перед чтением слова состояния чтобы МПШ прочухался
+const 	int Zad = 250; // задержка перед чтением слова состояния чтобы МПШ прочухался
+
+int NumVxSync = 0;
 //---------------------------------------------------------------------------------------
 // ЧЛЕН-ФУНКЦИИ КЛАССА MApplication работы с МПШ/МПР
 //---------------------------------------------------------------------------------------
@@ -34,7 +37,7 @@ int MApplication::Init14H736(int KR, int MKO)
 			shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
 			shri.cntr    = shri.card->addController(CHANNEL_1, true);
 			shri.cntr->set_bus(IsRezerve);
-			shri.cntr->set_timeout(700); // (500);
+			shri.cntr->set_timeout(TIMEOUT_OMNI); // (500);
 		}
 
 		shri.NumKR	    = KR;
@@ -74,7 +77,7 @@ int MApplication::Init14H737(int KR, int MKO, int FK)
 			shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
 			shri.cntr    = shri.card->addController(CHANNEL_1, true);
 			shri.cntr->set_bus(IsRezerve);
-			shri.cntr->set_timeout(500);
+			shri.cntr->set_timeout(TIMEOUT_OMNI);
 		}
 		#endif
 
@@ -277,7 +280,7 @@ int MApplication::VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, int
 		shri.card    = new OMNIBUS_INTERFACE(CARD_2, CORE_1);
 		shri.cntr    = shri.card->addController(CHANNEL_1, true);
 		shri.cntr->set_bus(false);									// значение по умолчанию - основной канал
-		shri.cntr->set_timeout(500);
+		shri.cntr->set_timeout(TIMEOUT_OMNI);
 		}
 
 	if (NAPR.compare("чтение") == 0) tr = 1;
@@ -330,8 +333,8 @@ int MApplication::VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int N
 	shri.NumSIKP	= SI;		// номер СИ КП
 	shri.CntrKadr	= KKK;      // признак контроля донесения в кадре
 	shri.CntrMKO	= KD;       // признак контроля донесения на МКО
-	if (NS)	shri.NumVx = NS;
-	else	shri.NumVx++;
+	if (NS)	NumVxSync = NS;//shri.NumVx = NS;
+	else	  NumVxSync++;//shri.NumVx++;
 
 	shri.PrVxSync  = 0;
 
@@ -557,10 +560,10 @@ DWORD MApplication::SyncStep0()
 	else										rec->ZaprSinch.pRegim2 = shri.pRegim;
 	rec->ZaprSinch.NumKP   = shri.NumKP;
 	rec->ZaprSinch.NumSI2  = shri.NumSIKP;
-	rec->ZaprSinch.NumVxW1 = shri.NumVx & 0x3F;
+	rec->ZaprSinch.NumVxW1 = NumVxSync & 0x3F; /*shri.NumVx & 0x3F;*/
 
 	// заполнение 3-го слова данных
-	rec->ZaprSinch.NumVxW2 = (shri.NumVx >> 6) & 0xFFFF;
+	rec->ZaprSinch.NumVxW2 = (NumVxSync >> 6) & 0xFFFF; //(shri.NumVx >> 6) & 0xFFFF;
 
 	// добавление слова с КС
 	w[3] = GetKS(3, &w[0]);
@@ -1035,7 +1038,7 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 //	int os;
 	QString txt;
 	//=================
-	Sleep(20);
+	Sleep(40);
 
 	try
 		{
@@ -1611,16 +1614,19 @@ DWORD MApplication::ClearWState(WORD * w)
 //
 DWORD MApplication::ReadWState()
 {
-	DWORD res = 2;
-	int CntRep = 5;
+	DWORD res = 0;
+	int CntRep = 3;
 	//===============
 	// чтение слова состояния (21 п/а)
-	while (CntRep && res)
+	while (CntRep)
 	{
+		Sleep(Zad);
+
 	 // вызов функции подготовки и выдачи сообщения по МКО
 		res = SendMsgMKO(shri.adr, 21, 1, 1, &shri.State.state);
-		if (res)  Sleep(Zad);
-	}
+		if (!res) break;
+		CntRep--;
+ 	}
 	return res;
 }
 //---------------------------------------------------------------------------
@@ -1629,10 +1635,15 @@ DWORD MApplication::ReadWState()
 DWORD MApplication::CheckStateAndSendMsg(WORD priznak, BYTE subadr, BYTE count)
 {
 	DWORD res;
+	int CntRep = 3;
 	//===============
-	// чтение слова состояния (21 п/а)
-	res = ReadWState();
-	if (res) return res;
+	while (CntRep)
+	{
+		// чтение слова состояния (21 п/а)
+		res = ReadWState();
+		if (!res) break;
+		CntRep--;
+	}
 
 	if (shri.State.pMinRezHandlerInf || !(shri.State.state & priznak))
 	{
