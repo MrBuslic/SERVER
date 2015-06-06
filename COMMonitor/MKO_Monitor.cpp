@@ -303,11 +303,8 @@ void Mko_Monitor::end_thread()
 
 void Mko_Monitor::timer_timeout()
 {
-	CallProfiler pf_timer(&file_prof, "timer_timeout", 25000);
-
 	QVariantList tmp_list;
 	{
-		CallProfiler pf(&file_prof, "timeout_lock_swap");
 		QMutexLocker locker(&log_mutex);
 		tmp_list.swap(timer_msg_list);
 	}
@@ -316,17 +313,10 @@ void Mko_Monitor::timer_timeout()
 	{
 		alive_cycles++;
 		if ((alive_cycles % 100 ) == 0)
-		{
-			CallProfiler pf(&file_prof, "checkAliveSignal");
 			emit checkAliveSignal();
-		}
-
 
 		if(!tmp_list.isEmpty())
-		{
-			CallProfiler pf(&file_prof, "toLogList");
 			emit toLogList(tmp_list);
-		}
 	}
 }	
 
@@ -355,7 +345,6 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		}
 		if (_flag)
 		{
-			CallProfiler pf(&file_prof, "KSFound");
 			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words), it->swd);
 		}
 
@@ -380,7 +369,6 @@ void Mko_Monitor::addDebugMessages(QVariantList msgs)
 
 void Mko_Monitor::sendToProtocol(QVariantList messages)
 {
-	CallProfiler pf(&file_prof, "toProtocolList");
 	emit toProtocolList(messages);
 }
 
@@ -489,7 +477,6 @@ void Mko_Monitor::reset_monitor()
 
 void Mko_Monitor::onNewPUPS(int pups)
 {
-	CallProfiler pf(&file_prof, "onNewPUPS");
 	emit newPUPS(pups);
 }
 

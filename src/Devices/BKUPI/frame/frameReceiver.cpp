@@ -483,8 +483,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 	QString inf_str = QString("\nОбработка информации принятого кадра %3 №%1 %2")
 						.arg(frame_num)
 						.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
-						.arg(cur_mode)
-						);
+						.arg(cur_mode);
 	checkHatAndRemove(receive_inf);
 	checkFrameAndRemoveSpecInf(receive_inf);
 	QString f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
