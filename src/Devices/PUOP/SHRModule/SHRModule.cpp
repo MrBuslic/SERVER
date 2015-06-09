@@ -263,8 +263,8 @@ int SHRModuleDevice::GetSignals(bool sh, int KR)
 {
 	VERY_LONG	arr;
 	DWORD		dw;
-	int			lines_sh[5] = {CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
-	int			lines_r[6]  = {CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1};
+	int			lines_sh[6] = {CHAN_READY_CU_1, CHAN_SET_BLOCK_1,  CHAN_SET_INCLUDE_1,  CHAN_SET_OK_1,  CHAN_SET_CONNECT_1,  CHAN_SET_WORK_1};
+	int			lines_r[8]  = {CHAN_R_READY_CU_1, CHAN_R_SET_BLOCK_1,CHAN_R_SET_INCLUDE_1,CHAN_R_SET_OK_1,CHAN_R_SET_CONNECT_1,CHAN_R_SET_WORK_FK_1,CHAN_R_SET_WORK_1,CHAN_R_PSP_1};
 	int			i;
 	//==========================================
 	// чтение данных каналов модуля
@@ -285,7 +285,7 @@ int SHRModuleDevice::GetSignals(bool sh, int KR)
 	if (sh)
 		{
 		SSignalClass::Instance().toProtocol(QString("МПШ_%1:").arg(KR));
-		for (i = 0; i < 5; i++)
+		for (i = 0; i < 6; i++)
 			{
 			if (dw & (1 << (lines_sh[i]-1))) 
 				SSignalClass::Instance().toProtocol(QString("Установлен сигнал - %1").arg(SignTxt[lines_sh[i]]));
@@ -296,7 +296,7 @@ int SHRModuleDevice::GetSignals(bool sh, int KR)
 	else
 		{
 		SSignalClass::Instance().toProtocol(QString("МПР_%1:").arg(KR));
-		for (i = 0; i < 6; i++)
+		for (i = 0; i < 8; i++)
 			{
 			if (dw & (1 << (lines_r[i]-1))) 
 				SSignalClass::Instance().toProtocol(QString("Установлен сигнал - %1").arg(SignTxt[lines_r[i]]));
