@@ -28,7 +28,7 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 		return;
 
 	if(vals.count() < word_num)
-		throw std::exception(QString("ÐÐµÐ²ÐµÑ€Ð½Ð°Ñ Ð´Ð»Ð¸Ð½Ð° ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ñ %1, Ñ‚Ñ€ÐµÐ±ÑƒÐµÑ‚ÑÑ %2")
+		throw std::exception(QString("Íåâåðíàÿ äëèíà ñîîáùåíèÿ %1, òðåáóåòñÿ %2")
 							.arg(vals.count()).arg(word_num).toStdString().c_str());
 
 	quint16 val = vals[word_num - 1].toUInt();
@@ -120,7 +120,7 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	int i = 0;
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
-		file.write(QString("\tÐŸ_%1: ").arg(++i).toUtf8());
+		file.write(QString("\tÏ_%1: ").arg(++i).toUtf8());
 		itr->updateTM(id, mko_msg.words);
 		tm_list.push_back(itr->getAverageTM(&file));
 	}
@@ -152,39 +152,39 @@ void TMS_Listener::createDefValues()
 	QSettings st(st_path, QSettings::IniFormat);
 	st.setIniCodec("UTF-8");
 	//5, 33, 36, 1, 3, 34, 2, 4 ,35
-	addSensorGroup(st, "B_II", "Ð‘_II", QVariantList()	<< 25650 << 25986 << 26022 
+	addSensorGroup(st, "B_II", "Á_II", QVariantList()	<< 25650 << 25986 << 26022 
 														<< 25602 << 25626 << 25998 
 														<< 25614 << 25638 << 26010);
 
-	addSensorGroup(st, "B_IV", "Ð‘_IV", QVariantList()	<< 25662 << 25674 << 25686 
+	addSensorGroup(st, "B_IV", "Á_IV", QVariantList()	<< 25662 << 25674 << 25686 
 														<< 26058 << 26070 << 26082 
 														<< 25698 << 26034 << 26046);
 
-	addSensorGroup(st, "ONA_BKUPI", "ÐžÐÐ_Ð‘ÐšÐ£ÐŸÐ˜", QVariantList() << 25926 << 25938 << 25974 
+	addSensorGroup(st, "ONA_BKUPI", "ÎÍÀ_ÁÊÓÏÈ", QVariantList() << 25926 << 25938 << 25974 
 																<< 26310 << 26322 << 26334);
 
-	addSensorGroup(st, "ONA_BRTK", "ÐžÐÐ_Ð‘Ð Ð¢Ðš", QVariantList()	<< 25710 << 25722 << 25734 
+	addSensorGroup(st, "ONA_BRTK", "ÎÍÀ_ÁÐÒÊ", QVariantList()	<< 25710 << 25722 << 25734 
 																<< 25746 << 25758 << 25770 
 																<< 26094 << 26106 << 26118 
 																<< 26130 << 26142 << 26154);
 
-	addSensorGroup(st, "AFAR", "ÐÐ¤ÐÐ ", QVariantList()	<< 25710 << 25722 << 25734 
+	addSensorGroup(st, "AFAR", "ÀÔÀÐ", QVariantList()	<< 25710 << 25722 << 25734 
 														<< 25746 << 25758 << 25770 
 														<< 26094 << 26106 << 26118 
 														<< 26130 << 26142 << 26154
 														<< 26130 << 26142 << 26154
 														<< 26130);
 
-	addSensorGroup(st, "PPII", "ÐŸÑ€Ð¸Ð±Ð¾Ñ€Ð½Ð°Ñ Ð¿Ð°Ð½ÐµÐ»ÑŒ Ð2", 
+	addSensorGroup(st, "PPII", "Ïðèáîðíàÿ ïàíåëü À2", 
 											QVariantList()	<< 17944 << 17960 << 17976 
 															<< 17989 << 17990);
 
-	addSensorGroup(st, "PPIV", "ÐŸÑ€Ð¸Ð±Ð¾Ñ€Ð½Ð°Ñ Ð¿Ð°Ð½ÐµÐ»ÑŒ Ð4", 
+	addSensorGroup(st, "PPIV", "Ïðèáîðíàÿ ïàíåëü À4", 
 											QVariantList()	<< 17832 << 17848 << 17864 
 															<< 17880 << 17896);
 
-	//( Ð¢ÐŸ Ð“ÐšÐœ, Ð¢ÐŸ Ð“ÐšÐŸ, Ð¡Ð“Ðž, ÑÐºÑ€Ð°Ð½)
-	addSensorGroup(st, "SGO", "Ð¡Ð“Ðž", QVariantList() << 17000 << 17016 << 17032 
+	//( ÒÏ ÃÊÌ, ÒÏ ÃÊÏ, ÑÃÎ, ýêðàí)
+	addSensorGroup(st, "SGO", "ÑÃÎ", QVariantList() << 17000 << 17016 << 17032 
 													<< 17048 << 17064 << 17080
 													<< 17096 << 17112 << 17128
 													<< 17144 << 17160 << 17176
@@ -199,12 +199,12 @@ void TMS_Listener::createDefValues()
 													<< 17571 << 17624 << 17640 
 													<< 17656 << 17820 << 17821
 													<< 17822);
-	//(Ð“Ð¢Ð+ÐžÐ¡)
-	addSensorGroup(st, "RadOS_GTA", "Ð Ð°Ð´Ð¸Ð°Ñ‚Ð¾Ñ€Ñ‹ ÐžÐ¡ Ð¸ Ð“Ð¢Ð", 
+	//(ÃÒÀ+ÎÑ)
+	addSensorGroup(st, "RadOS_GTA", "Ðàäèàòîðû ÎÑ è ÃÒÀ", 
 								   QVariantList()	<< 17576 << 17592 << 17608 
 													<< 17904);
-	//(ÐžÐ¡ Ð¨ÐŸÐš, ÐžÐ¡ Ð£ÐŸÐš, Ð‘Ð¢ Ð¨ÐŸÐº, Ð‘Ð¢ Ð£ÐŸÐš, Ð‘ÐÐž-Ð’, Ð¤ÐžÐŸ, ÐÐŸÐ¨)
-	addSensorGroup(st, "OS", "ÐžÐ¿Ñ‚Ð¸Ñ‡ÐµÑÐºÐ°Ñ ÑÐ¸ÑÑ‚ÐµÐ¼Ð°", 
+	//(ÎÑ ØÏÊ, ÎÑ ÓÏÊ, ÁÒ ØÏê, ÁÒ ÓÏÊ, ÁÀÎ-Â, ÔÎÏ, ÍÏØ)
+	addSensorGroup(st, "OS", "Îïòè÷åñêàÿ ñèñòåìà", 
 									QVariantList()	<< 17572 << 17573 << 17574 
 													<< 17575 << 17672 << 17688
 													<< 17704 << 17720 << 17736
@@ -214,8 +214,8 @@ void TMS_Listener::createDefValues()
 													<< 17942 << 17991 << 17992
 													<< 17993 << 17994 << 17995
 													<< 17661);
-	//(Ð‘Ð Ð‘Ð’)
-	addSensorGroup(st, "BN_BV", "ÐÐ°Ñ€ÑƒÐ¶Ð½Ð°Ñ Ð¸ Ð²Ð½ÑƒÑ‚Ñ€ÐµÐ½Ð½ÑÑ Ð±Ð»ÐµÐ½Ð´Ñ‹", 
+	//(ÁÍ ÁÂ)
+	addSensorGroup(st, "BN_BV", "Íàðóæíàÿ è âíóòðåííÿÿ áëåíäû", 
 									QVariantList()	<< 17662 << 17663 << 17664 
 													<< 17665 << 17666 << 17907
 													<< 17908 << 17909 << 17910

@@ -113,9 +113,22 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{
-		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(m_arr_data, et_map, m_ind, err_t);
-		TIP_OSHIBKI = static_cast<int>(err_t);
+		if(m_ind == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+		{
+			QList<QMap<WORD, WORD> > m6_list;
+			m6_list.push_back(m_arr_data);
+			UkpDataChecker::convertStrEtalons(et_map);
+			UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
+			compare_res += pfi.compareUkpData(et_map, m6_list);
+			if(!compare_res.isEmpty())
+				TIP_OSHIBKI = static_cast<int>(MArray::NOT_EQUAL);
+		}
+		else
+		{
+			MArray::ERR_TYPE err_t;
+			compare_res = pfi.compareData(m_arr_data, et_map, m_ind, err_t);
+			TIP_OSHIBKI = static_cast<int>(err_t);
+		}
 	}
 	else
 	{
@@ -206,18 +219,27 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		}
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
-		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(m_arr_data, et_map, arrID, err_t);
-
+		if(arrID == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+		{
+			UkpDataChecker::convertStrEtalons(et_map);
+			pfi.checkUKPData(et_map, 0, int_bv, compare_res);
+		}
+		else
+		{
+			MArray::ERR_TYPE err_t;
+			compare_res = pfi.compareData(m_arr_data, et_map, arrID, err_t);
+		}
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
-		MArray::ERR_TYPE err_t_ufk;
-		toProtocol("Сравнение массива УФК c массивом эталонов");
-		compare_res = pfi.compareData(ufk_map, et_map, arrID, err_t_ufk);
-
+		if(arrID != ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+		{
+			MArray::ERR_TYPE err_t_ufk;
+			toProtocol("Сравнение массива УФК c массивом эталонов");//УФК с УКП не сравниваю
+			compare_res = pfi.compareData(ufk_map, et_map, arrID, err_t_ufk);
+		}
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);

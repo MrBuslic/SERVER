@@ -17,7 +17,12 @@ namespace ukp_data
 	public:
 		static const int ARRAY_SIZE = 0x500; // размер блока слов с сообщениями
 		static const int ARRAY_FRAMES = 5; // число сообщений в одной пачке
-
+		Ukp_Dispatcher() : array_size(ARRAY_SIZE)
+		{}
+		void setArraySize(int array_size)
+		{
+			this->array_size = array_size;
+		}
 		void RegisterReceiver(TMCI_Array_Receiver* pReceiver)
 		{
 			receivers.append(pReceiver);
@@ -27,7 +32,7 @@ namespace ukp_data
 
 	private:
 		QList<TMCI_Array_Receiver*> receivers;
-
+		int array_size;
 		void ProcessBlock(QVariantList block);
 	};
 }

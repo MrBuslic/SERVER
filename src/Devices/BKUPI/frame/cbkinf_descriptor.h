@@ -161,14 +161,28 @@ public:
 	}
 	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
 	void getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map);
+	bool getUKPMarrayBeforeBV(int tbv1, int tbv2, QMap<WORD, WORD>& ret_map);
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
-								FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
+			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
+	bool getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, 
+							QList<QMap<WORD, WORD> >& full_arr_list);
 	BKOIInfDescriptor& getBKOIDesc();
+	bool checkUKPData(const QMap<int, QVariant>& et_map, int start_bv, 
+										int end_bv, QString& ret_str);
+	QString compareUkpData(const QMap<int, QVariant>& et_map, 
+				const QList<QMap<WORD, WORD> >& receive_vals);
 	const MCA_DESC_MAP& getMCADescMap() const
 	{
 		return mca_desc_map;
 	}
+	UkpDataChecker& getUkpChecker()
+	{
+		return ukp_checker;
+	}
 private:
+	bool getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_ind, 
+										QStringList& ret_str_list);
+	UkpDataChecker ukp_checker;
 	BKOIInfDescriptor bkoi_desc;
 	quint32 frames_max;
 	QMutex mutex;
@@ -176,7 +190,8 @@ private:
 	bool not_full;
 	int prev_bv;
 	QString setMode(const QString& mode);
-	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD> >& main_map, const QMap<int, QMap<WORD, WORD> >& add_map) const;
+	void mergeCBKInfMaps(QMap<int, QMap<WORD, WORD> >& main_map, 
+					const QMap<int, QMap<WORD, WORD> >& add_map) const;
 	boost::circular_buffer<FrameInf> frames_inf;
 	QList<int> par_rez;
 	MCA_DESC_MAP mca_desc_map;
@@ -185,6 +200,7 @@ private:
 	QMap<int, int> m_msg_count;
 	QStringList modes;
 	QString cur_mode;
+	static const int UKP_RESERVE_WORD_COUNT = 11;
 signals:
 	void toProtocol(QString str);
 	void frameReceived(FrameInf* fi, bool sync_flag);
