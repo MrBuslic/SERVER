@@ -17,8 +17,15 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	FrameInf::M_ARR_DATA values;
 	QStringList tbv;
 	QStringList res_list;
+	QList<int> keys = etalon.keys();
+	if(etalon.contains(ProcessFrameInf::M6))
+	{
+		tmp_res = pfi.checkUKPData(etalon[ProcessFrameInf::M6], vch_data.getStartBV(), 
+												vch_data.getStopBV(), ret_str);
+		keys.removeOne(ProcessFrameInf::M6);
+	}
 
-	if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), etalon.keys(), values, tbv, res_list))
+	if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), keys, values, tbv, res_list))
 	{
 		//ret_str += res_list.join("\n");
 		ret_str += "\nОшибка при сборе исходных данных.";
@@ -36,17 +43,10 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 				continue;
 			}
 			const QMap<WORD, WORD>& receive_vals = values.value(ind);
-			QString compare_res = "";
-			if(ind == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
-			{
-				UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
-				compare_res = pfi.compareUkpData(et_itr.value(), receive_vals);
-			}
-			else
-			{
-				MArray::ERR_TYPE err;
-				compare_res = pfi.compareData(receive_vals, et_itr.value(), ind, err);
-			}
+	
+			MArray::ERR_TYPE err;
+			QString compare_res = pfi.compareData(receive_vals, et_itr.value(), ind, err);
+		
 			if(!compare_res.isEmpty())
 			{
 				ret_str += "\n" + compare_res;
@@ -218,6 +218,10 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 																		<< vals[1].toUInt() 
 																		<< vals[2]);
 						}
+						else
+							toProtocol(QString("Неправильный формат эталона для УКП %1(слово %2) " \
+								", требуется : номер кадра|номер параметра|эталон")
+											.arg(value).arg(word_num));
 					}
 					
 				}

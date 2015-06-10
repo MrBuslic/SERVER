@@ -480,10 +480,11 @@ struct UkpFrameParamStruct
 public:
 	enum TYPE {WORD_TYPE = 0, DWORD_TYPE, FLOAT_TYPE, DOUBLE_TYPE, BIT_TYPE};
 	UkpFrameParamStruct(TYPE _data_type = WORD_TYPE, int _st_word = 0, 
-		int _st_bit = 0, int _bit_len = 0, QString _desc = "")
-			: data_type(_data_type), st_word(_st_word), st_bit(_st_bit), 
-			bit_len(_bit_len), desc(_desc)
-	{}
+				int _st_bit = 0, int _bit_len = 0, QString _desc = "")
+		: data_type(_data_type), st_word(_st_word), st_bit(_st_bit), bit_len(_bit_len), 
+		desc(_desc.isEmpty() ? "нет описания" : _desc)
+	{
+	}
 	const TYPE data_type;
 	const int st_word;
 	const int st_bit;
@@ -557,28 +558,21 @@ public:
 	}
 	void Process(const ukp_data::TMCI_Array* arr) override 
 	{ }
-	void ProcessFrame(const ukp_data::TMCI_Frame_base* frame) override;
-	void setEtalon(const QList<EtalonData>& et_list)
-	{
-		this->et_list = et_list;
+	void ProcessFrame(const ukp_data::TMCI_Frame_base* frame) override
+	{	
+		f_map.insert(frame->GetDescr().NM, frame->GetData());
 	}
-	void setFrameInfData(const QMap<int, UkpFrameData>& ukp_frames_num)
+	void clearFrames()
 	{
-		this->ukp_frames_num = ukp_frames_num;
+		f_map.clear();
 	}
-	void clearMsgList()
+	const QMap<int, ukp_data::UKP_WORDS>& getFramesData() const
 	{
-		msg_list.clear();
-	}
-	const QStringList& getMsgList() const
-	{
-		return msg_list;
+		return f_map;
 	}
 private:
+	QMap<int, ukp_data::UKP_WORDS> f_map;
 	QObject* parent;
-	QMap<int, UkpFrameData> ukp_frames_num;
-	QList<EtalonData> et_list;
-	QStringList msg_list;
 };
 
 class UkpXmlParser
@@ -599,25 +593,19 @@ public:
 	UkpDataChecker();
 	void setFrameInfData(const QMap<int, UkpFrameData>& ukp_frames_num)
 	{
-		ukpVchReceiver->setFrameInfData(ukp_frames_num);
+		this->ukp_frames_num = ukp_frames_num;
 	}
-	void setEtalon(const QList<EtalonData>& et_list)
-	{
-		ukpVchReceiver->setEtalon(et_list);
-	}
-	void ProcessArray(const QMap<WORD, WORD>& in_data);
-	const QStringList getMsgList()
-	{
-		return ukpVchReceiver->getMsgList();
-	}
+	void ProcessArray(const QVariantList& msgData);
 	static QChar getSeparator()
 	{
 		return QChar('|');
 	}
+	QString compareData(const QList<EtalonData>& et_list);
 	static void convertStrEtalons(QMap<int, QVariant>& et_map);
 private:
 	std::unique_ptr<UKP_VCH_Receiver> ukpVchReceiver;
 	ukp_data::Ukp_Dispatcher disp;
+	QMap<int, UkpFrameData> ukp_frames_num;
 signals:
 	void toProtocol(QString msg);
 };

@@ -120,54 +120,13 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	return SUCCESS;
 }
 
-QList<WORD> createPacketHeader(BYTE num)
-{
-	QList<WORD> ret_list;
-	WORD first = 0x0104;//пофигу что
-
-	//номер пакета | длина пакета в 16-разрядных словах, без учета стартовой последовательности , максимальная длина 127 слов.
-	WORD second = (WORD(num) << 8) | 0x6d;//109
-	
-	BYTE len = 0;
-	switch(num)
-	{
-		case 1: len = 12; break;
-		case 6: len = 32; break;
-		case 7: len = 60; break;//0x68(104) + 1 контрольная сумма
-		//case 17: len = 56; break;
-
-	}
-	first |= len;
-
-	WORD time1 = 0, time2 = 0;
-	ret_list << first << second << time1 << time2;
-	return ret_list;
-}
-
-WORD createFrameHeader(BYTE num)
-{
-	WORD first = 0x8000 | (WORD(num) << 6);
-	
-	BYTE len = 0;
-	switch(num)
-	{
-		case 1: len = 12; break;
-		case 6: len = 32; break;
-		case 7: len = 60; break;
-		case 17: len = 56; break;
-
-	}
-	first |= len;
-	return first;
-}
-
 int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, QVariant& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
 	IMYA_MASSIVA.replace("М", "M");//заменяем русскую на англ, если что
 	int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
 	
-	/*QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
+	QString cur_mode = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->get_mode() : (*getModuleReference<MKPRMModule>())->get_mode();
 	
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
@@ -190,7 +149,6 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 				et_map.insert(nom, val[1]);
 		}
 	}
-
 	
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	int int_bv = 0;
@@ -212,74 +170,24 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	}
 
 	toFrameLog(QString("БВ для запрашиваемого массива %1")
-		.arg(bv_list.first()));*/
+		.arg(bv_list.first()));
 
 	/*foreach(const QString& str, str_list)
 		toFrameLog(str);*/
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-	FrameInf::M_ARR_DATA vals;
 
-	QMap<int, QVariant> et_map;
-	foreach(QVariant nom_znach, NOM1_ZNACH1)
-	{
-		QVariantList val = nom_znach.toList();
-		if(val.count() < 2)
-			toProtocol(QString("Значение пропущено. Неправильный формат входных данных: не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]"));
-		else
-		{
-			WORD nom = val[0].toUInt() - 1;
-			if(nom < 0)
-				toProtocol(QString("Значение эталона %1 пропущено. Неверный номер слова %2. Номера слов начинаются с 1").arg(val[1].toULongLong()).arg(nom));
-			else
-				et_map.insert(nom, val[1]);
-		}
-	}
-
-	QMap<WORD, WORD> m6_arr;
-	for(int i = 0; i < 21; ++i)
-	{
-		int num = i * 32;
-		m6_arr.insert(num, 0x0600 + i + 1);
-		for(int j = num + 1; j < num + 32; ++j)
-			m6_arr.insert(j, j);
-	}
-	QList<int> ttt;
-	ttt << 1 << 6 << 7 << 17;
-	for(int i =0; i < m6_arr.count(); ++i)
-	{
-		if(i == 1)
-		{
-			m6_arr[i] = 0x9C3E;
-			QList<WORD> tmp = createPacketHeader(1);
-			for(int j = 0; j < 4; ++j)
-				m6_arr[++i] = tmp[j];
-
-			m6_arr[6] = createFrameHeader(1);//12
-			m6_arr[18] = createFrameHeader(6);//32 + ind
-			m6_arr[51] = createFrameHeader(7);//60 + ind + ind
-			WORD KS = 0;
-			for(int j = 2; j < 113; ++j)
-			{
-				if(j %32)
-					KS += m6_arr[j];
-			}
-			m6_arr[113] =KS;
-		}
-		if(i && !(i % 128))
-			m6_arr[i] = 0x9C3E;
-
-	}
-
-	vals.insert(5, m6_arr);
 	QMap<WORD, WORD> m_arr_data = vals.values().first();
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{
 		if(m_ind == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
 		{
+			QList<QMap<WORD, WORD> > m6_list;
+			m6_list.push_back(m_arr_data);
 			UkpDataChecker::convertStrEtalons(et_map);
 			UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
-			compare_res = pfi.compareUkpData(et_map, m_arr_data);
+			compare_res += pfi.compareUkpData(et_map, m6_list);
+			if(!compare_res.isEmpty())
+				TIP_OSHIBKI = static_cast<int>(MArray::NOT_EQUAL);
 		}
 		else
 		{
@@ -380,8 +288,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		if(arrID == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
 		{
 			UkpDataChecker::convertStrEtalons(et_map);
-			UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
-			compare_res = pfi.compareUkpData(et_map, m_arr_data);
+			pfi.checkUKPData(et_map, 0, int_bv, compare_res);
 		}
 		else
 		{
@@ -393,16 +300,10 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
-		if(arrID == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
-		{
-			UkpDataChecker::convertStrEtalons(et_map);
-			UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
-			compare_res = pfi.compareUkpData(et_map, ufk_map);
-		}
-		else
+		if(arrID != ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
 		{
 			MArray::ERR_TYPE err_t_ufk;
-			toProtocol("Сравнение массива УФК c массивом эталонов");
+			toProtocol("Сравнение массива УФК c массивом эталонов");//УФК с УКП не сравниваю
 			compare_res = pfi.compareData(ufk_map, et_map, arrID, err_t_ufk);
 		}
 		if(!compare_res.isEmpty())
