@@ -489,3 +489,8 @@ QVariantList Mko_Monitor::getCBKConfig() const
 {
 	return cbk_config;
 }
+
+void Mko_Monitor::getPanelNames(QStringList& panel_list)
+{
+	pTMS_Listener.get()->getPanelNames(panel_list);
+}

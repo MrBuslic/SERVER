@@ -210,18 +210,8 @@ private:
 			if(xml.name() == "DEF" && xml.isStartElement())
 			{
 				QString str_val = xml.attributes().value("val").toString();
-				if(str_val.contains("*"))
-				{
-					str_val.replace("*", "0");
-					WORD val = str_val.toInt();
-					QString desc = xml.readElementText();
-					bits_inf.addBitMask(val, desc);
-				}
-				else
-				{
-					QString desc = xml.readElementText();
-					bits_inf.addDefVal(str_val.toInt(), desc);
-				}
+				QString desc = xml.readElementText();
+				bits_inf.addDefVal(str_val.toInt(), desc);
 			}
 		}
 	}

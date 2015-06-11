@@ -2,19 +2,21 @@
 #define TMSENSOR_HPP
 
 #include "BaseListener.h"
+#include <QStringList>
+#include <qfile.h>
 
 class SensorData
 {
 public:
-	SensorData(unsigned short _num, unsigned short _sub_addr, unsigned short _word_num, 
+	SensorData(unsigned short _addr, unsigned short _sub_addr, unsigned short _word_num, 
 				unsigned short _low_bit, unsigned short _hi_bit, float _tm) 
-				:	num(_num), low_bit(_low_bit), hi_bit(_hi_bit), sub_addr(_sub_addr), 
-					word_num(_word_num), tm(_tm), dem(0.4)
+				:	low_bit(_low_bit), hi_bit(_hi_bit), word_num(_word_num), 
+					tm(_tm), dem(0.1), id((_addr << 8) | _sub_addr)
 	{}
-	void updateTM(const int&  sub, const QVariantList& vals);
-	int getSubAddr() const
+	void updateTM(const int& id, const QVariantList& vals);
+	int getId() const
 	{
-		return sub_addr;
+		return id;
 	}
 	double getTM() const
 	{
@@ -22,8 +24,7 @@ public:
 	}
 private:
 	const double dem;
-	unsigned short num;
-	unsigned short sub_addr;
+	unsigned short id;
 	unsigned short word_num;
 	unsigned short low_bit;
 	unsigned short hi_bit;
@@ -33,24 +34,28 @@ private:
 class PanelData
 {
 public:
-	PanelData(int _num, const QList<SensorData>& _sensor_list) 
-		: num(_num), sensor_list(_sensor_list)
+	PanelData(const QString& _name, const QList<SensorData>& _sensor_list) 
+		: name(_name), sensor_list(_sensor_list)
 	{
 		foreach(const SensorData& s, sensor_list)
 		{
-			if(!sub_addrs.contains(s.getSubAddr()))
-				sub_addrs.push_back(s.getSubAddr());
+			if(!id_list.contains(s.getId()))
+				id_list.push_back(s.getId());
 		}
 	}
-	double getAverageTM() const;
-	QList<int> getSubAddrs() const
+	double getAverageTM(QFile* file = 0) const;
+	QList<int> getIdList() const
 	{
-		return sub_addrs;
+		return id_list;
+	}
+	const QString& getName() const
+	{
+		return name;
 	}
 	void updateTM(const int& sub, const QVariantList& vals);
 private :
-	int num;
-	QList<int> sub_addrs;
+	QString name;
+	QList<int> id_list;
 	QList<SensorData> sensor_list;
 };
 
@@ -58,22 +63,26 @@ private :
 class TMS_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
-	static const int BU_TIMESTAMP_ADDR = 22;
 	enum Panels{B_II = 0, B_IV, ONA_BKUPI, ONA_BRTK, AFAR};
 public:
 	TMS_Listener(QObject* parent = 0);
+	~TMS_Listener()
+	{
+		file.close();
+	}
 	void Commit(const OMNI_msg& mko_msg) override;
 	bool IsFinished() const override { return false;}
-	QVariantList getAveragePanelsTM() const;
 private:
-	static QList<SensorData> getSensorListByNums(const QList<int>& s_list);
+	QList<int> id_list;
+	const QString st_path;
+	void createDefValues();
 	void updateTM();
-	QList<int> subaddrs;
-	static const int ok_start_num = 25602;
-	static const int ok_step = 12;
 	QList<PanelData> panel_list;
+	QFile file;
 signals:
 	void tmChanged(QVariantList tm_list);
+public slots:
+	void getPanelNames(QStringList& _panel_list);
 };
 
 #endif //TMSENSOR_HPP

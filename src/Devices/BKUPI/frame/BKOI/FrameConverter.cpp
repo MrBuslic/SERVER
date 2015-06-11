@@ -72,30 +72,6 @@ bool FrameConverter::checkDirPath(QString& path)
 
 bool FrameConverter::setMode(QString _mode)
 {
-	struct  
-	{
-		QString operator() (QString mode, ResourceLoader& res_loader)
-		{
-			QTextCodec* codec = QTextCodec::codecForName("UTF-8");
-			int mode_num = (mode == "ПИ15") ? 15 : 8;
-			QString path = QString("ikadr%1.xml").arg(mode_num);
-			QString res_data_str = "";
-			if(checkDirPath(path))
-			{
-				QFile file(path);
-				file.open(QIODevice::ReadOnly | QIODevice::Text);
-				res_data_str = file.readAll();
-				file.close();
-			}
-			else
-				res_data_str = codec->fromUnicode(static_cast<const char*>(
-				res_loader.GetResourcePtr(QString("IDR_BKOI_IK%1").arg(mode_num).toStdWString().c_str(), 
-										  QString("BKOI_IK%1").arg(mode_num).toStdWString().c_str())
-				));
-			return res_data_str;
-		}
-	} readParams;
-
 	if(mode == _mode)
 		return true;
 
@@ -104,11 +80,26 @@ bool FrameConverter::setMode(QString _mode)
 
 	ResourceLoader res_loader;
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	
-		
 	mode = _mode;
 
-	kadr_struct = KadrStruct(readParams(mode, res_loader));
+	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+	int mode_num = (mode == "ПИ15") ? 15 : 8;
+	QString path = QString("ikadr%1.xml").arg(mode_num);
+	QString res_data_str = "";
+	if(checkDirPath(path))
+	{
+		QFile file(path);
+		file.open(QIODevice::ReadOnly | QIODevice::Text);
+		res_data_str = file.readAll();
+		file.close();
+	}
+	else
+	{
+		const wchar_t* idr = QString("IDR_BKOI_IK%1").arg(mode_num).toStdWString().c_str();
+		const wchar_t* name = QString("BKOI_IK%1").arg(mode_num).toStdWString().c_str();
+		res_data_str = codec->fromUnicode(static_cast<const char*>(res_loader.GetResourcePtr(idr, name)));
+	}
+	kadr_struct = KadrStruct(res_data_str);
 
 	return true;
 }

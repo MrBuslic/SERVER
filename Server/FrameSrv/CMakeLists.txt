@@ -18,8 +18,8 @@ SET(SERV_HEADERS application.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
 
-SET(SOURCES common.cpp )
-SET(HEADERS common.h)
+SET(SOURCES common.cpp ../../COMMonitor/UKP/ukp_data.cpp ../../COMMonitor/UKP/ukp_receiver.cpp)
+SET(HEADERS common.h ../../COMMonitor/UKP/ukp_data.h ../../COMMonitor/UKP/ukp_receiver.h)
 
 ADD_KPA_COMPONENTS(PUOP Operators Interfaces frameSrvImpl KPRM Generated_tables CRC BKOI 
 cyclogram_vch MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)

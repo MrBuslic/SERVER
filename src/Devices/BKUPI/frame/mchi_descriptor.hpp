@@ -14,25 +14,31 @@
 
 #pragma warning (pop)
 
-struct MchiParInf
+struct ParInfBase
+{
+public:
+	ParInfBase(){}
+	std::string name;//имя
+	std::string desc;//описание
+	double dem;//ЦМР
+	std::string abbr;//размерность
+	QMap<WORD, QString> def_vals;
+};
+
+struct MchiParInf : public ParInfBase
 {
 public:
 	MchiParInf()
 	{
 	}
 	enum TYPES {INT= 0, DOUBLE = 1, UTC = 2};
-	std::string name;//имя
-	std::string desc;//описание
 	int msg_num;//номер сообщения
 	int st_word;//номер начального слова
 	int end_word;//номер конечного слова
 	int st_bit;//номер начального бита
 	int end_bit;//номер конечного бита
 	double err;//погрешность
-	double dem;//ЦМР
 	TYPES data_type;
-	std::string abbr;//размерность
-	QMap<WORD, QString> def_vals;
 };
 
 
@@ -67,7 +73,7 @@ public:
 
 			BOOST_FOREACH(const wptree::value_type& par_inf, doc)
 			{
-				if(par_inf.first.compare(L"par"))
+				if(par_inf.first.compare(L"PAR"))
 					continue;
 			
 				MchiParInf mpi;
@@ -106,9 +112,93 @@ public:
 			return false;
 		}
 	}
-	std::map<int, MchiParInf> getMCHIInf()
+	std::map<int, MchiParInf> getMCHIInf() const
 	{
 		return mchi_inf_map;
+	}
+	int checkM23Data(const QMap<WORD, WORD>& mchi_inf, const QMap<int, QVariant>& et, QString& err_str)
+	{
+		int res = 0;
+		QVariantList word_list;
+
+		err_str = "";
+		std::copy(mchi_inf.begin(), mchi_inf.end(), std::back_inserter(word_list));
+
+		for(auto et_itr(et.begin()), et_end(et.end());  et_itr != et_end; ++et_itr)
+		{
+			WORD num = et_itr.key() + 1;
+			if(mchi_inf_map.find(num) == mchi_inf_map.end())
+			{
+				err_str += QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size());
+				res = 2;
+				continue;
+			}
+			MchiParInf mpi = mchi_inf_map[num];
+
+			if(mpi.msg_num  < 0 || mpi.msg_num  > 15)
+			{
+				err_str += QString("Неправильный номер сообщения %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1);
+				res = 1;
+				continue;
+			}
+			int start_ind = mpi.msg_num * 32;
+			if(word_list.count() < start_ind)
+			{
+				err_str += QString("Количества принятых данных для параметра %1 недостаточно. Проверка невозможна")
+									.arg(num).arg(mchi_inf_map.size());
+				res = 1;
+				continue;
+			}
+			if((mpi.st_word == -1) || (mpi.end_word == -1))
+			{
+				err_str +=  QString("Не заданы номер слова в описании параметра №%1(%2)")
+									.arg(num).arg(QString().fromStdString(mpi.name));
+				res = 1;
+				continue;
+			}
+
+			if((mpi.st_bit == -1) || (mpi.end_bit == -1))
+			{
+				quint64 val = 0;
+				bool two_msg = (mpi.st_word > mpi.end_word);
+				int tmp_end_word = two_msg ? 32 + mpi.end_word : mpi.end_word;
+				for(int i = mpi.st_word, j = 0; i <= mpi.end_word; ++i, ++j)
+				{
+					quint64 tmp = WORD(word_list[i +start_ind].toInt());
+					val = val | tmp << (16 * j);
+					if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
+						++i;
+				}
+				if(mpi.data_type == MchiParInf::INT)
+					err_str += compareWithLimit<quint64>(val, et_itr.value(), mpi.err, mpi);
+
+				if(mpi.data_type == MchiParInf::DOUBLE)
+					err_str += compareWithLimit<double>(val, et_itr.value(), mpi.err, mpi);
+
+				if(mpi.data_type == MchiParInf::UTC)
+					err_str += compareUTC(val, et_itr.value().toString(), 
+								QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
+			}
+			else
+			{
+				if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) 
+									 || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) 
+									 || (mpi.st_word < 0))
+				{
+					err_str += QString("Не правильно заданы номера бит в описании параметра №%1(%2)")
+										.arg(num).arg(QString().fromStdString(mpi.name));
+				}
+				else
+				{
+					WORD val = WORD(word_list[mpi.st_word + start_ind].toUInt());
+					val = val << (15 - mpi.end_bit);
+					val = val >> (15 - mpi.end_bit + mpi.st_bit);
+					err_str += compareWithLimit<WORD>(val, et_itr.value(), mpi.err, mpi);
+				}
+			}
+		}
+
+		return res;
 	}
 	static QString compareUTC(const QVariant& val, const QString& et, const QString& name, const QString& desc)
 	{
@@ -140,7 +230,7 @@ public:
 		}
 	}
 	template<typename T>
-	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const MchiParInf& mpi)
+	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const ParInfBase& mpi)
 	{
 		QString err_str = "";
 		T real_val = val.value<T>() * T(mpi.dem);

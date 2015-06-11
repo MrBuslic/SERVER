@@ -81,6 +81,7 @@ public:
 	}
 	int stepsErrorCount(const QVariantList& steps);
 private:
+	Mchi_Descriptor mchi;
 	boost::property_tree::wptree pt;
 	QMap<int, int> steps_res;
 	QMutex mtx;
@@ -90,6 +91,8 @@ private:
 	MCA_DESC_MAP desc_map;
 	QList<VchEventData> vch_ev_list;
 	bool checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str);
+	bool checkM23Data(const VchEventData& vch_data, const QMap<int, QVariant>& m23_et_map,
+						ProcessFrameInf& pfi, QString& ret_str);
 	bool readXML(QString fname);
 										
 public slots:

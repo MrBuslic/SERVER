@@ -433,8 +433,6 @@ public slots:
 	 *	\see #FireTestEvent
 	 */
 	void TestAllModules();
-	
-	void changeResistMeasureFlag(bool flag);
 public slots:
 
 

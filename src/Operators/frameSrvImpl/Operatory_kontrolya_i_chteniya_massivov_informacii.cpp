@@ -20,97 +20,31 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 		throw std::logic_error(QString("Текущий режим приема МКПА \"%1\" не соответствует входному значению \"%2\". Контроль невозможен").arg(cur_mode).arg(REZHIM).toStdString());
 	
 	QString err_str = "";
-	QMap<WORD, WORD> et_map;
 	QVariantList word_list;
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 	
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
-	pfi.getM23ForBV(int_bv, ProcessFrameInf::M23, mchi_inf);
-
+	pfi.getM23ForBV(int_bv, mchi_inf);
+	QMap<int, QVariant> et_map;
+	for(int i = 0; i < NOM_PAR1_ZNACH1.count(); ++i)
+	{
+		QVariantList vals = NOM_PAR1_ZNACH1[i].toList();
+		if(vals.count() >= 2)
+			et_map.insert(vals[0].toInt(), vals[1]);
+	}
+	int tmp_res = mchi_desc.checkM23Data(mchi_inf, et_map, err_str);
+	
+	if(tmp_res == 1)
+		res = OTHER_ERROR;
+	
+	if(tmp_res == 2)
+		res = ARGUMENT_ERROR;
 
 	if(!mchi_inf.isEmpty())
 		throw std::logic_error("Отсутствуют данные массива МЧИ для заданного БВ");
 
-	std::copy(mchi_inf.begin(), mchi_inf.end(), std::back_inserter(word_list));
-
-	foreach(QVariant nom_znach, NOM_PAR1_ZNACH1)
-	{
-		QVariantList et_val = nom_znach.toList();
-		if(et_val.count() < 2)
-			throw std::logic_error("Неправильный формат входных дынных: массив эталона не соотвествует [КЛЮЧ, ЗНАЧЕНИЕ]");
-
-		WORD num = et_val[0].toUInt();
-		if(mchi_inf_map.find(num) == mchi_inf_map.end())
-		{
-			toProtocol(QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size()));
-			res = ARGUMENT_ERROR;
-			continue;
-		}
-		MchiParInf mpi = mchi_inf_map[num];
-
-		if(mpi.msg_num  < 0 || mpi.msg_num  > 15)
-		{
-			toProtocol(QString("Неправильный номер сообщения %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1));
-			res = OTHER_ERROR;
-			continue;
-		}
-		int start_ind = mpi.msg_num * 32;
-		if(word_list.count() < start_ind)
-		{
-			toProtocol(QString("Количества принятых данных для параметра %1 недостаточно. Проверка невозможна").arg(num).arg(mchi_inf_map.size()));
-			res = OTHER_ERROR;
-			continue;
-		}
-		if((mpi.st_word == -1) || (mpi.end_word == -1))
-		{
-			toProtocol(QString("Не заданы номер слова в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name)));
-			res = OTHER_ERROR;
-			continue;
-		}
-
-		if((mpi.st_bit == -1) || (mpi.end_bit == -1))
-		{
-			quint64 val = 0;
-			bool two_msg = (mpi.st_word > mpi.end_word);
-			int tmp_end_word = two_msg ? 32 + mpi.end_word : mpi.end_word;
-			for(int i = mpi.st_word, j = 0; i <= mpi.end_word; ++i, ++j)
-			{
-				quint64 tmp = WORD(word_list[i +start_ind].toInt());
-				val = val | tmp << (16 * j);
-				if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
-					++i;
-			}
-			if(mpi.data_type == MchiParInf::INT)
-				err_str += mchi_desc.compareWithLimit<quint64>(val, et_val[1], mpi.err, mpi);
-
-			if(mpi.data_type == MchiParInf::DOUBLE)
-				err_str += mchi_desc.compareWithLimit<double>(val, et_val[1], mpi.err, mpi);
-
-			if(mpi.data_type == MchiParInf::UTC)
-				err_str += mchi_desc.compareUTC(val, et_val[1].toString(), 
-								QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
-		}
-		else
-		{
-			if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) 
-								 || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) 
-								 || (mpi.st_word < 0))
-			{
-				toProtocol(QString("Не правильно заданы номера бит в описании параметра №%1(%2)").arg(num).arg(QString().fromStdString(mpi.name)));
-				res = OTHER_ERROR;
-				continue;
-			}
-			else
-			{
-				WORD val = WORD(word_list[mpi.st_word + start_ind].toUInt());
-				val = val << (15 - mpi.end_bit);
-				val = val >> (15 - mpi.end_bit + mpi.st_bit);
-				err_str += mchi_desc.compareWithLimit<WORD>(val, et_val[1], mpi.err, mpi);
-			}
-		}
-	}
 	if(!err_str.isEmpty())
 	{
 		toProtocol(err_str);
@@ -179,9 +113,22 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	QString compare_res = "";
 	if(!m_arr_data.isEmpty())
 	{
-		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(m_arr_data, et_map, m_ind, err_t);
-		TIP_OSHIBKI = static_cast<int>(err_t);
+		if(m_ind == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+		{
+			QList<QMap<WORD, WORD> > m6_list;
+			m6_list.push_back(m_arr_data);
+			UkpDataChecker::convertStrEtalons(et_map);
+			UkpDataChecker&  ukp_checker = pfi.getUkpChecker();
+			compare_res += pfi.compareUkpData(et_map, m6_list);
+			if(!compare_res.isEmpty())
+				TIP_OSHIBKI = static_cast<int>(MArray::NOT_EQUAL);
+		}
+		else
+		{
+			MArray::ERR_TYPE err_t;
+			compare_res = pfi.compareData(m_arr_data, et_map, m_ind, err_t);
+			TIP_OSHIBKI = static_cast<int>(err_t);
+		}
 	}
 	else
 	{
@@ -272,18 +219,27 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 		}
 
 		toProtocol("Сравнение массива ВЧ c массивом эталонов");
-		MArray::ERR_TYPE err_t;
-		compare_res = pfi.compareData(m_arr_data, et_map, arrID, err_t);
-
+		if(arrID == ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+		{
+			UkpDataChecker::convertStrEtalons(et_map);
+			pfi.checkUKPData(et_map, 0, int_bv, compare_res);
+		}
+		else
+		{
+			MArray::ERR_TYPE err_t;
+			compare_res = pfi.compareData(m_arr_data, et_map, arrID, err_t);
+		}
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);
 			res = LOGIC_ERROR;
 		}
-		MArray::ERR_TYPE err_t_ufk;
-		toProtocol("Сравнение массива УФК c массивом эталонов");
-		compare_res = pfi.compareData(ufk_map, et_map, arrID, err_t_ufk);
-
+		if(arrID != ProcessFrameInf::M6)//долбанный ТМЦИ УКП >___<
+		{
+			MArray::ERR_TYPE err_t_ufk;
+			toProtocol("Сравнение массива УФК c массивом эталонов");//УФК с УКП не сравниваю
+			compare_res = pfi.compareData(ufk_map, et_map, arrID, err_t_ufk);
+		}
 		if(!compare_res.isEmpty())
 		{
 			toProtocol(compare_res);

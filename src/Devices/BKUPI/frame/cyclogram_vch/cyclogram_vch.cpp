@@ -1,9 +1,49 @@
 #include "cyclogram_vch.h"
+#include <qfile.h>
 
 CtrlVchClass::CtrlVchClass(QObject* parent) : QObject(parent)
 {
 	header_str =	"\n*** ------------- *** КОНТРОЛЬ ЦИКЛОГРАММЫ ВЧ *** ------------- ***";
 	end_str =		"*** ------------- *** ----------------------- *** ------------- *** ";
+}
+
+bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QVariant>& m23_et_map, 
+		ProcessFrameInf& pfi, QString& ret_str)
+{
+	bool res = true;
+	QMap<WORD, WORD> ret_map;
+	if(m23_et_map.contains(0))
+	{
+		int bv = m23_et_map.value(0).toString().toInt() / 4;
+		pfi.getM23ForBV(bv, ret_map);
+	}
+	else
+	{
+		FrameInf::M_ARR_DATA values;
+		//если не задано время в эталоне ищем просто последний массив в интервале
+		pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), 
+									QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
+		if(!values.isEmpty())
+			ret_map = values.value(ProcessFrameInf::M23);
+		/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
+		{
+			pfi.getM23ForBV(i, ret_map);
+			if(!ret_map.isEmpty())
+				break;
+		}*/
+	}
+	if(ret_map.isEmpty())
+	{
+		ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
+		res = false;
+	}
+	else
+	{
+		QString err_str = "";
+		mchi.checkM23Data(ret_map, m23_et_map, err_str);
+		ret_str += "\n" + err_str;
+	}
+	return res;
 }
 
 bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str)
@@ -13,42 +53,62 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	bool tmp_res = true;
 	const VchEventData::M_CI_ET& etalon = vch_data.getVCHData();
 
-	FrameInf::M_ARR_DATA values;
-	QStringList tbv;
-	QStringList res_list;
-
-	if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), etalon.keys(), values, tbv, res_list))
+	if(etalon.isEmpty())
 	{
-		//ret_str += res_list.join("\n");
-		ret_str += "\nОшибка при сборе исходных данных.";
-		tmp_res = false;
+		toProtocol("Отсутствуют эталоны.");
+		return false;
 	}
-	else
+
+	FrameInf::M_ARR_DATA values;
+	QStringList tbv, res_list;
+	QList<int> m_list = etalon.keys();
+	if(etalon.contains(ProcessFrameInf::M6))
 	{
-		for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
+		tmp_res = pfi.checkUKPData(etalon[ProcessFrameInf::M6], vch_data.getStartBV(), 
+												vch_data.getStopBV(), ret_str);
+		m_list.removeOne(ProcessFrameInf::M6);
+	}
+	if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
+	{
+		QString err_str = "";
+		checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
+		m_list.removeAll(ProcessFrameInf::M23);
+	}
+	
+	if(!m_list.isEmpty())
+	{
+		if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list))
 		{
-			int ind = et_itr.key();
-			if(!values.contains(ind))
+			//ret_str += res_list.join("\n");
+			ret_str += "\nОшибка при сборе исходных данных.";
+			tmp_res = false;
+		}
+		else
+		{
+			for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
 			{
-				ret_str += QString("\nОтсутствет массив М%1").arg(ind + 1);
-				tmp_res = false;
-				continue;
+				int ind = et_itr.key();
+				if(!values.contains(ind))
+				{
+					ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
+					tmp_res = false;
+					continue;
+				}
+				MArray::ERR_TYPE err;
+				QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
+				if(!compare_res.isEmpty())
+				{
+					ret_str += "\n" + compare_res;
+					tmp_res = false;
+					continue;
+				}
+				/*else
+				{
+					ret_str += QString*("\n" + "Контроль массива М%1 - успех");
+				}*/
 			}
-			MArray::ERR_TYPE err;
-			QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
-			if(!compare_res.isEmpty())
-			{
-				ret_str += "\n" + compare_res;
-				tmp_res = false;
-				continue;
-			}
-			/*else
-			{
-				ret_str += QString*("\n" + "Контроль массива М%1 - успех");
-			}*/
 		}
 	}
-		
 	ret_str += QString("\n==== |%1| Пункт %2 (%3) - %4\n%5")
 						.arg(name)
 						.arg(vch_data.getEvNum())
@@ -74,7 +134,7 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 
 	///Если бортовое время ушло дальше пункта циклограммы
 	VchEventData itr = vch_ev_list.takeFirst();
-	while(bv > first_bv)
+	/*while(bv > first_bv)
 	{
 		QString ret_str = header_str;
 		ret_str += QString("==== |%1| Пункт %2 (%3) - ПРОПУЩЕН\nБортовое время %4(кол. дискрет %5) "\
@@ -101,7 +161,7 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 			last_skip = true;
 			break;
 		}
-	}
+	}*/
 
 	QString ret_str = "";
 	if(!last_skip)
@@ -124,6 +184,8 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 	//для новой циклограммы очищаем список результатов и сбрасывается счетчик пунктов
 	steps_res.clear();
 	vch_ev_list.clear();
+
+	mchi.readXML();
 	
 	ResourceLoader res_loader;
 	QString path = fname;
@@ -189,19 +251,36 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 
 					int word_num = valNode.second.get<int>(L"<xmlattr>.word", 0) - 1;
 					QString value = QString().fromStdWString(valNode.second.get<std::wstring>(L"<xmlattr>.value", L""));
-
-					WordInf::TYPES et_type = WordInf::WORD_TYPE;
-					int et_flags = 0;
-					
-					if(desc_map.contains(m_num))
+					if(m_num != ProcessFrameInf::M6)
 					{
-						et_type = desc_map.value(m_num).getWordType(word_num);
+						WordInf::TYPES et_type = WordInf::WORD_TYPE;
+						int et_flags = 0;
+					
+						if(desc_map.contains(m_num))
+						{
+							et_type = desc_map.value(m_num).getWordType(word_num);
 
-						if(et_type == WordInf::WORD_TYPE)
-							et_flags =  desc_map.value(m_num).getWordFlags(word_num);
+							if(et_type == WordInf::WORD_TYPE)
+								et_flags =  desc_map.value(m_num).getWordFlags(word_num);
+						}
+						m_arr_data.insert(word_num, value);
 					}
-
-					m_arr_data.insert(word_num, value);
+					else
+					{
+						
+						QStringList vals = value.split(UkpDataChecker::getSeparator());
+						if(vals.count() == 3)
+						{
+							m_arr_data.insert(word_num, QVariantList()	<< vals[0].toUInt() 
+																		<< vals[1].toUInt() 
+																		<< vals[2]);
+						}
+						else
+							toProtocol(QString("Неправильный формат эталона для УКП %1(слово %2) " \
+								", требуется : номер кадра|номер параметра|эталон")
+											.arg(value).arg(word_num));
+					}
+					
 				}
 
 				arr_data.insert(m_num, m_arr_data);
