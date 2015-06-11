@@ -9,7 +9,6 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false)
 	//MessageBox(0, L"Crab", L"Crab", 32);
 	this->QObject::setObjectName("Сервер монитора для OmniBusBox");
 
-
 	try
 	{
 		mko_monitor = &SMko_Monitor::Instance();

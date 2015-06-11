@@ -13,6 +13,9 @@ QList<SensorData> getSensorListByNums(const QVariantList& ok_list)
 	foreach(QVariant ok, ok_list)
 	{
 		const OKDesc* ok_desc = ctrl.getDescByNom(ok.toUInt());
+		if(!ok_desc)
+			continue;
+
 		std::pair<unsigned short, unsigned short> bits = ok_desc->get<3>().bits;
 		unsigned short adr = ok_desc->get<0>();
 		unsigned short sub = ok_desc->get<1>();
@@ -34,7 +37,12 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 	quint16 val = vals[word_num - 1].toUInt();
 
 	int s = (16 - hi_bit);
-	tm = ((val << s) >> (s + low_bit)) * dem;
+	quint16 tm_word = ((val << s) >> (s + low_bit));
+	//из процесса СОТРа взял
+	if((tm_word & 0x1FF) != 0)
+		tm_word  = ((~tm_word + 1) & 0x1FF);//переводим из доп. кода
+
+	tm = tm_word * dem;
 }
 
 double PanelData::getAverageTM(QFile* file) const
@@ -83,6 +91,10 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	if(!QFile::exists(st_path))
 		createDefValues();
 
+	QStringList p_list;
+	getPanelNames(p_list);
+	file.write(p_list.join("|\t").toUtf8());
+
 	const QStringList gr_list = st.childGroups();
 	foreach(const QString& gr_name, gr_list)
 	{
@@ -93,10 +105,6 @@ TMS_Listener::TMS_Listener(QObject* parent)
 
 		st.endGroup();
 	}
-
-	QStringList p_list;
-	getPanelNames(p_list);
-	file.write(p_list.join("|\t").toUtf8());
 
 	foreach(const PanelData& p, panel_list)
 	{
