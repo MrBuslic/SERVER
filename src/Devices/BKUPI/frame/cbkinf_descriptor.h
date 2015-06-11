@@ -113,11 +113,7 @@ class ProcessFrameInf : public QObject
 {
 	Q_OBJECT
 public:
-	ProcessFrameInf(QObject* parent = 0) : QObject(parent), prev_bv(0), frames_max(250)
-	{
-		modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
-		frames_inf = boost::circular_buffer<FrameInf>(frames_max);
-	}
+	ProcessFrameInf(QObject* parent = 0);
 	~ProcessFrameInf()
 	{
 		//delete mutex;

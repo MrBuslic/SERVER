@@ -199,6 +199,14 @@ bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& p
 	return checkDataSCHBK(schbk_arr, par_rez, ret_str, schbk, schbk_len);
 }
 
+ProcessFrameInf::ProcessFrameInf(QObject* parent) 
+	: QObject(parent), prev_bv(0), frames_max(250)
+{
+	modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
+	frames_max = MApplication::maxFrames();
+	frames_inf = boost::circular_buffer<FrameInf>(frames_max);
+}
+
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
 {
 	if(modes.contains(mode))
@@ -1145,5 +1153,3 @@ void ReadFramesThread::run()
 						"Обработка кадра %1 невозможна.").arg(file.fileName()));
 	}
 }
-
-
