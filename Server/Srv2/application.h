@@ -191,6 +191,7 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
+		resist_th.stop_thread();
 		CloseHandle(TPOErrorEvent);
 	}
 	QVariantList get_imit_inf_schbk()
