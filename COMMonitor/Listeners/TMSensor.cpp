@@ -130,10 +130,10 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	emit tmChanged(tm_list);
 }
 
-void addSensorGroup(QSettings& st, const QString& name, const QString& desc_name, 
+void addSensorGroup(QSettings& st, const QString& name, const QString& desc_name, int& i,
 					QVariantList ok_list)
 {
-	st.beginGroup(name);
+	st.beginGroup(QString("%1_%2").arg(++i, 2, 10, QChar('0')).arg(name));
 	st.setValue("ok_list", ok_list);
 	st.setValue("desc", desc_name);
 
@@ -151,60 +151,39 @@ void TMS_Listener::createDefValues()
 {
 	QSettings st(st_path, QSettings::IniFormat);
 	st.setIniCodec("UTF-8");
+	int ind = 0;
 	//5, 33, 36, 1, 3, 34, 2, 4 ,35
-	addSensorGroup(st, "B_II", "Б_II", QVariantList()	<< 25650 << 25986 << 26022 
-														<< 25602 << 25626 << 25998 
-														<< 25614 << 25638 << 26010);
+	addSensorGroup(st, "B_II", "Приборная панель БКУПИ", ind, QVariantList()<< 25650 << 25986 << 26022 
+																			<< 25602 << 25626 << 25998 
+																			<< 25614 << 25638 << 26010);
 
-	addSensorGroup(st, "B_IV", "Б_IV", QVariantList()	<< 25662 << 25674 << 25686 
-														<< 26058 << 26070 << 26082 
-														<< 25698 << 26034 << 26046);
+	addSensorGroup(st, "B_IV", "Приборная панель БРТК", ind, QVariantList()	<< 25662 << 25674 << 25686 
+																			<< 26058 << 26070 << 26082 
+																			<< 25698 << 26034 << 26046);
 
-	addSensorGroup(st, "ONA_BKUPI", "ОНА_БКУПИ", QVariantList() << 25926 << 25938 << 25974 
-																<< 26310 << 26322 << 26334);
+	addSensorGroup(st, "ONA_BKUPI", "ОНА АФС БКУПИ", ind, QVariantList() << 25926 << 25938 << 25974 
+																		 << 26310 << 26322 << 26334);
 
-	addSensorGroup(st, "ONA_BRTK", "ОНА_БРТК", QVariantList()	<< 25710 << 25722 << 25734 
-																<< 25746 << 25758 << 25770 
-																<< 26094 << 26106 << 26118 
-																<< 26130 << 26142 << 26154);
+	addSensorGroup(st, "ONA_BRTK", "ОНА АФС МТ БРТК", ind, QVariantList()	<< 25710 << 25722 << 25734 
+																			<< 25746 << 25758 << 25770 
+																			<< 26094 << 26106 << 26118 
+																			<< 26130 << 26142 << 26154);
 
-	addSensorGroup(st, "AFAR", "АФАР", QVariantList()	<< 25710 << 25722 << 25734 
-														<< 25746 << 25758 << 25770 
-														<< 26094 << 26106 << 26118 
-														<< 26130 << 26142 << 26154
-														<< 26130 << 26142 << 26154
-														<< 26130);
+	addSensorGroup(st, "AFAR", "АФАР АТ БРТК", ind, QVariantList()	<< 25710 << 25722 << 25734 
+																	<< 25746 << 25758 << 25770 
+																	<< 26094 << 26106 << 26118 
+																	<< 26130 << 26142 << 26154
+																	<< 26130 << 26142 << 26154
+																	<< 26130);
 
-	addSensorGroup(st, "PPII", "Приборная панель А2", 
+	addSensorGroup(st, "PPII", "Приборная панель БАО(АII)", ind, 
 											QVariantList()	<< 17944 << 17960 << 17976 
 															<< 17989 << 17990);
 
-	addSensorGroup(st, "PPIV", "Приборная панель А4", 
+	addSensorGroup(st, "PPIV", "Приборная панель БАО(АIV)", ind, 
 											QVariantList()	<< 17832 << 17848 << 17864 
 															<< 17880 << 17896);
-
-	//( ТП ГКМ, ТП ГКП, СГО, экран)
-	addSensorGroup(st, "SGO", "СГО", QVariantList() << 17000 << 17016 << 17032 
-													<< 17048 << 17064 << 17080
-													<< 17096 << 17112 << 17128
-													<< 17144 << 17160 << 17176
-													<< 17192 << 17208 << 17224
-													<< 17256 << 17288 << 17304 
-													<< 17320 << 17336 << 17352
-													<< 17368 << 17384 << 17400 
-													<< 17416 << 17432 << 17448 
-													<< 17464 << 17480 << 17496
-													<< 17512 << 17528 << 17567 
-													<< 17568 << 17569 << 17570
-													<< 17571 << 17624 << 17640 
-													<< 17656 << 17820 << 17821
-													<< 17822);
-	//(ГТА+ОС)
-	addSensorGroup(st, "RadOS_GTA", "Радиаторы ОС и ГТА", 
-								   QVariantList()	<< 17576 << 17592 << 17608 
-													<< 17904);
-	//(ОС ШПК, ОС УПК, БТ ШПк, БТ УПК, БАО-В, ФОП, НПШ)
-	addSensorGroup(st, "OS", "Оптическая система", 
+	addSensorGroup(st, "OS", "Оптические сети БАО", ind, 
 									QVariantList()	<< 17572 << 17573 << 17574 
 													<< 17575 << 17672 << 17688
 													<< 17704 << 17720 << 17736
@@ -214,8 +193,31 @@ void TMS_Listener::createDefValues()
 													<< 17942 << 17991 << 17992
 													<< 17993 << 17994 << 17995
 													<< 17661);
+
+	//( ТП ГКМ, ТП ГКП, СГО, экран)
+	addSensorGroup(st, "SGO", "СГО БАО", ind, QVariantList()	<< 17000 << 17016 << 17032 
+															<< 17048 << 17064 << 17080
+															<< 17096 << 17112 << 17128
+															<< 17144 << 17160 << 17176
+															<< 17192 << 17208 << 17224
+															<< 17256 << 17288 << 17304 
+															<< 17320 << 17336 << 17352
+															<< 17368 << 17384 << 17400 
+															<< 17416 << 17432 << 17448 
+															<< 17464 << 17480 << 17496
+															<< 17512 << 17528 << 17567 
+															<< 17568 << 17569 << 17570
+															<< 17571 << 17624 << 17640 
+															<< 17656 << 17820 << 17821
+															<< 17822);
+	//(ГТА+ОС)
+	addSensorGroup(st, "RadOS_GTA", "Радиаторы ОС и ГТА", ind, 
+								   QVariantList()	<< 17576 << 17592 << 17608 
+													<< 17904);
+	//(ОС ШПК, ОС УПК, БТ ШПк, БТ УПК, БАО-В, ФОП, НПШ)
+	
 	//(БН БВ)
-	addSensorGroup(st, "BN_BV", "Наружная и внутренняя бленды", 
+	addSensorGroup(st, "SZK_BAO", "СЗК БАО(бленды)", ind, 
 									QVariantList()	<< 17662 << 17663 << 17664 
 													<< 17665 << 17666 << 17907
 													<< 17908 << 17909 << 17910

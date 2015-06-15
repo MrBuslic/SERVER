@@ -11,7 +11,7 @@ public:
 	SensorData(unsigned short _addr, unsigned short _sub_addr, unsigned short _word_num, 
 				unsigned short _low_bit, unsigned short _hi_bit, float _tm) 
 				:	low_bit(_low_bit), hi_bit(_hi_bit), word_num(_word_num), 
-					tm(_tm), dem(0.4), id((_addr << 8) | _sub_addr)
+					tm(_tm), dem(0.1), id((_addr << 8) | _sub_addr)
 	{}
 	void updateTM(const int& id, const QVariantList& vals);
 	int getId() const

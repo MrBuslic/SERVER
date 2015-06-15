@@ -616,12 +616,3 @@ void ResistUIKsoi_thread::run()
 		Sleep(10000);
 	}
 }
-
-void MApplication::changeResistMeasureFlag(bool flag)
-{
-	if(flag && !resist_th.isRunning())
-		resist_th.start();
-	
-	if(!flag && resist_th.isRunning())
-		resist_th.stop_thread();
-}

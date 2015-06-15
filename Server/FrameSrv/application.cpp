@@ -54,7 +54,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 }
 
 
-QString MApplication::settings_fname = QCoreApplication::applicationDirPath() + "/settings.txt";
+QString MApplication::settings_fname = "settings.txt";
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), frame_source(MKI)
@@ -555,7 +555,8 @@ QString MApplication::logFilePath()
 {
 	QString default_path = QString("%1/frames_inf").arg(QCoreApplication::applicationDirPath());
 
-	QSettings settings(settings_fname, QSettings::IniFormat);
+	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname, 
+						QSettings::IniFormat);
 	QString key = "log_path";
 	if(!settings.contains(key))
 	{
@@ -579,7 +580,8 @@ int MApplication::maxFrames()
 {
 	int default_val = 250;
 
-	QSettings settings(settings_fname, QSettings::IniFormat);
+	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname, 
+						QSettings::IniFormat);
 	QString key = "max_frames";
 	if(!settings.contains(key))
 	{

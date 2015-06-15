@@ -199,6 +199,14 @@ bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& p
 	return checkDataSCHBK(schbk_arr, par_rez, ret_str, schbk, schbk_len);
 }
 
+ProcessFrameInf::ProcessFrameInf(QObject* parent) 
+	: QObject(parent), prev_bv(0), frames_max(250)
+{
+	modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
+	frames_max = MApplication::maxFrames();
+	frames_inf = boost::circular_buffer<FrameInf>(frames_max);
+}
+
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
 {
 	if(modes.contains(mode))
@@ -615,10 +623,8 @@ QList<int> ProcessFrameInf::getBVList()
 	return QSet<int>::fromList(bv_list).toList();
 }
 
-bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
-	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
+bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_ind, QStringList& ret_str_list)
 {
-	QMutexLocker lock(&mutex);
 	if(!frames_inf.size())
 	{
 		toProtocol("Отсутствуют принятые кадры.");
@@ -645,7 +651,6 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 		ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
 		return false;
 	}*/
-	int start_bv_rec = -1, end_bv_rec = -1;
 	if(tbv1 == 0)
 	{
 		QList<int> vals = (frames_inf.begin())->getBVList();
@@ -739,6 +744,32 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	}
 	else
 		++end_itr;
+
+	start_ind = std::distance(frames_inf.begin(), start_itr);
+	end_ind = std::distance(frames_inf.begin(), end_itr);
+
+	return true;
+}
+
+bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
+	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
+{
+	QMutexLocker lock(&mutex);
+
+	int start_ind = -1, end_ind = -1, start_bv_rec = -1, end_bv_rec = -1;
+	if(!getRealBV(tbv1, tbv2, start_ind, end_ind, ret_str_list))
+		return false;
+
+	auto start_itr = frames_inf.begin();
+	if(start_ind != -1)
+		std::advance(start_itr, start_ind);
+
+	auto end_itr = frames_inf.begin();
+
+	if((end_ind == frames_inf.size()) || (end_ind == -1))
+		end_itr = frames_inf.end();
+	else
+		std::advance(end_itr, end_ind);
 
 	ret_map.clear();
 	foreach(int m_num, num_list)
@@ -852,6 +883,89 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	return true;
 }
 
+bool ProcessFrameInf::getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, QList<QMap<WORD, WORD> >&  full_arr_list)
+{
+	QMutexLocker lock(&mutex);
+
+	int start_ind = -1, end_ind = -1;
+	if(!getRealBV(tbv1, tbv2, start_ind, end_ind, QStringList()))
+		return false;
+
+	auto start_itr = frames_inf.begin();
+	if(start_ind != -1)
+		std::advance(start_itr, start_ind);
+
+	auto end_itr = frames_inf.begin();
+
+	if((end_ind == frames_inf.size()) || (end_ind == -1))
+		end_itr = frames_inf.end();
+	else
+	std::advance(end_itr, end_ind);
+
+	auto itr = start_itr;
+	QMap<WORD, WORD> tmp_arr, ret_arr;
+	bool first = true;
+		
+	while(itr != end_itr)
+	{
+		int cur_bv_ind = 0;
+		QList<int> cur_bv_list = itr->getBVList();
+		auto cbk_inf = itr->getCBKInf();
+		auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
+		if(first)
+		{
+			cbk_itr = cbk_inf.find(tbv1);
+			cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
+			first = false;
+		}
+		if((itr + 1)== end_itr)
+		{
+			auto tmp_itr = std::find_if(cur_bv_list.begin(), cur_bv_list.end(), \
+						[tbv2](const int& val) {return tbv2 <= val;}
+					);
+
+			int ind = std::distance(cur_bv_list.begin(), tmp_itr) + 1;
+			end = cbk_inf.begin() + ind;
+		}
+		for(; cbk_itr != end; ++cbk_itr)
+		{
+			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+
+			if(!bv_inf.contains(m_num))
+				continue;
+
+			QMap<WORD, WORD> m_map = bv_inf.value(m_num);
+
+			if(tmp_arr.isEmpty())
+				tmp_arr = m_map;
+			else
+			{
+				for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+				{
+					//если появились данные которые уже есть
+					if(tmp_arr.contains(itr.key()))
+					{
+						//проверка что массив полностью собран
+						if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+							full_arr_list.push_back(tmp_arr);
+
+						tmp_arr.clear();//данные старой порции удаляем
+					}
+			
+					tmp_arr.insert(itr.key(), itr.value());
+				}
+			}
+		}
+		if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
+		{
+			full_arr_list.push_back(tmp_arr);
+			tmp_arr.clear();
+		}
+		++itr;
+		++cur_bv_ind;
+	}
+	return true;
+}
 
 void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 {
@@ -943,6 +1057,61 @@ void ProcessFrameInf::getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map)
 		}
 		++itr;
 	}
+}
+
+QString ProcessFrameInf::compareUkpData(const QMap<int, QVariant>& et_map, 
+										const QList<QMap<WORD, WORD> >& receive_vals)
+{
+	QString err_str = "";
+	try
+	{
+		QList<EtalonData> et_ukp_list;
+		for(auto et_itr(et_map.begin()), et_end(et_map.end()); 
+							et_itr != et_end; ++et_itr)
+		{
+			QVariantList tmp_list = et_itr.value().toList();
+			if(tmp_list.count() == 3)
+			{
+				et_ukp_list.push_back(EtalonData(tmp_list[0].toUInt(), tmp_list[1].toUInt(), 
+																		tmp_list[2].toString())
+										);
+			}
+		}
+
+		QVariantList msgData;
+		for(auto itr(receive_vals.begin()), end(receive_vals.end()); itr != end; ++itr)
+		{
+			int i = 0;
+			for(auto in_itr(itr->begin()), in_end(itr->end()); in_itr != in_end; ++in_itr, ++i)
+			{
+				if(i % 32)
+					msgData.push_back(quint16(in_itr.value()));
+			}
+			
+			//убираем 11 «нулевых» слова в последнем сообщении М6
+			for(int j = 0; j < UKP_RESERVE_WORD_COUNT; ++j)
+				msgData.removeLast();
+		}
+		ukp_checker.ProcessArray(msgData);
+		return ukp_checker.compareData(et_ukp_list);
+	}
+	catch(std::exception& exp)
+	{
+		return QString("\n") + exp.what();
+	}
+}
+
+bool ProcessFrameInf::checkUKPData(const QMap<int, QVariant>& et_map, int start_bv, 
+									int end_bv, QString& ret_str)
+{
+	QList<QMap<WORD, WORD> > full_data_list;
+	if(!getAllFullDataFromIntervalBV(start_bv, end_bv, M6, full_data_list))
+	{
+		ret_str += "\nОшибка при сборе исходных данных.";
+		return false;
+	}
+	ret_str = compareUkpData(et_map, full_data_list);
+	return true;
 }
 
 void ReadFramesThread::run()
