@@ -1344,8 +1344,6 @@ int MApplication::N9010A_SBROS_NASTROEK_impl()
 
 int MApplication::N9010A_UST_DIAPAZON_CHASTOT_impl(double NACH_CHASTOTA, QString ED_IZM1, double KONECH_CHASTOTA, QString ED_IZM2)
 {
-
-	
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->set_freq(0, NACH_CHASTOTA, ED_IZM1);
 	n9010a->set_freq(1, KONECH_CHASTOTA, ED_IZM2);
@@ -1381,7 +1379,7 @@ int MApplication::N9010A_UST_ED_IZMER_VERT_SHKALY_impl(QString ED_IZM)
 	return SUCCESS;
 }
 
-int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG, QString ED_IZM)
+int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG)
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	UR_SIG = n9010a->pick_search();

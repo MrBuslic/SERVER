@@ -99,18 +99,17 @@ void N9010AModuleDevice::mode_preset()
 
 void N9010AModuleDevice::set_freq(int level, double znach, QString ed_izm)
 {
-	QString ed;
-	ed = convert_map.value(ed_izm, "kHz");
+	//QString ed = convert_map.contains(ed_izm) ? convert_map[ed_izm] : "MHz";
 	if (level == 0)
 	{
-		rs_socket.write(QString("FREQ:START %1 %2\r\n").arg(znach).arg(ed).toLatin1());
+		rs_socket.write(QString("FREQ:START %1 %2\r\n").arg(znach).arg(ed_izm/*ed*/).toLatin1());
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	}
 	if (level == 1)
 	{
-		rs_socket.write(QString("FREQ:STOP %1 %2\r\n").arg(znach).arg(ed).toLatin1());
+		rs_socket.write(QString("FREQ:STOP %1 %2\r\n").arg(znach).arg(ed_izm/*ed*/).toLatin1());
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
@@ -119,9 +118,9 @@ void N9010AModuleDevice::set_freq(int level, double znach, QString ed_izm)
 
 void N9010AModuleDevice::res_bw(double znach, QString ed_izm)
 {
-	QString ed;
-	ed = convert_map.value(ed_izm, "kHz");
-	rs_socket.write(QString("BAND %1 %2\r\n").arg(znach).arg(ed).toLatin1());
+	//QString ed;
+	//ed = convert_map.value(ed_izm, "kHz");
+	rs_socket.write(QString("BAND %1 %2\r\n").arg(znach).arg(ed_izm).toLatin1());
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
@@ -137,9 +136,9 @@ void N9010AModuleDevice::set_trace_max(int way)
 
 void N9010AModuleDevice::set_ed_izm(QString ed_izm)
 {
-	QString ed;
-	ed = convert_map.value(ed_izm, "kHz");
-	rs_socket.write(QString("UNIT:POW %1\r\n").arg(ed).toLatin1());
+//	QString ed;
+//	ed = convert_map.value(ed_izm, "kHz");
+	rs_socket.write(QString("UNIT:POW %1\r\n").arg(ed_izm).toLatin1());
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
@@ -148,7 +147,7 @@ void N9010AModuleDevice::set_ed_izm(QString ed_izm)
 
 void N9010AModuleDevice::copy_save(QString fname)
 {
-	
+	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("Windows-1251"));
 	QString qpath =QString("%1\\N9010AScreenshots").arg(QCoreApplication::applicationDirPath());
 	QDir dir(qpath);
 	if(!dir.exists())
@@ -168,13 +167,19 @@ void N9010AModuleDevice::copy_save(QString fname)
 	qpath = dir.toNativeSeparators(qpath);
 	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname);
 	QString out_path = QString("Z:\\%1.png").arg(tmptimes);
-	
+	Sleep(5000);
 	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(tmptimes).toLatin1()); 
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	 static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	 in_path = dir.toNativeSeparators(in_path);
+	 in_path.toStdString();
 	 in_path = codec->fromUnicode(in_path);
+	 out_path = dir.toNativeSeparators(out_path);
+	 out_path.toStdString();
+	 out_path = codec->fromUnicode(out_path);
+	 Sleep(2000);
 	 CopyFile(out_path.toStdWString().c_str(), in_path.toStdWString().c_str() , FALSE);
 	
 
