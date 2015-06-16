@@ -95,9 +95,10 @@ bool FrameConverter::setMode(QString _mode)
 	}
 	else
 	{
-		const wchar_t* idr = QString("IDR_BKOI_IK%1").arg(mode_num).toStdWString().c_str();
-		const wchar_t* name = QString("BKOI_IK%1").arg(mode_num).toStdWString().c_str();
-		res_data_str = codec->fromUnicode(static_cast<const char*>(res_loader.GetResourcePtr(idr, name)));
+		res_data_str = codec->fromUnicode(static_cast<const char*>(
+				res_loader.GetResourcePtr(QString("IDR_BKOI_IK%1").arg(mode_num).toStdWString().c_str(), 
+										  QString("BKOI_IK%1").arg(mode_num).toStdWString().c_str())
+				));
 	}
 	kadr_struct = KadrStruct(res_data_str);
 

@@ -38,11 +38,21 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 
 	int s = (16 - hi_bit);
 	quint16 tm_word = ((val << s) >> (s + low_bit));
-	//из процесса СОТРа взял
-	if((tm_word & 0x1FF) != 0)
-		tm_word  = ((~tm_word + 1) & 0x1FF);//переводим из доп. кода
 
-	tm = tm_word * dem;
+	int tmp = ((hi_bit - low_bit) + 2);
+	switch(tmp)
+	{
+		case 10 : tm = (tm_word * 0.5) - 273; break;
+		case 11 : tm = (tm_word * 0.25) - 273; break;
+		default:
+		{
+			//из процесса СОТРа взял
+			if((tm_word & 0x1FF) != 0)
+				tm_word  = ((~tm_word + 1) & 0x1FF);//переводим из доп. кода
+
+			tm = tm_word * dem;
+		}
+	};	
 }
 
 double PanelData::getAverageTM(QFile* file) const
