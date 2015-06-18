@@ -35,8 +35,8 @@ private:
 class PanelData
 {
 public:
-	PanelData(const QString& _name, const QList<SensorData>& _sensor_list) 
-		: name(_name), sensor_list(_sensor_list)
+	PanelData(const QString& _name, const int _num, const QList<SensorData>& _sensor_list) 
+		: name(_name), sensor_list(_sensor_list), num(_num)
 	{
 		foreach(const SensorData& s, sensor_list)
 		{
@@ -53,14 +53,19 @@ public:
 	{
 		return name;
 	}
+	const int getNum() const
+	{
+		return num;
+	}
 	void updateTM(const int& sub, const QVariantList& vals);
 private :
+	int num;
 	QString name;
 	QList<int> id_list;
 	QList<SensorData> sensor_list;
 };
 
-// Листенер, отвечающий за приём сообщений с телеметрией датчиков
+// Р›РёСЃС‚РµРЅРµСЂ, РѕС‚РІРµС‡Р°СЋС‰РёР№ Р·Р° РїСЂРёС‘Рј СЃРѕРѕР±С‰РµРЅРёР№ СЃ С‚РµР»РµРјРµС‚СЂРёРµР№ РґР°С‚С‡РёРєРѕРІ
 class TMS_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT

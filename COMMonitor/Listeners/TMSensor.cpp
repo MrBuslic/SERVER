@@ -96,25 +96,34 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	file.setFileName(tm_log);
 	file.open(QIODevice::WriteOnly | QIODevice::Text);
 
+	//формирование списка панелей(групп)
 	QSettings st(st_path, QSettings::IniFormat);
 	st.setIniCodec("UTF-8");
 	if(!QFile::exists(st_path))
 		createDefValues();
-
-	QStringList p_list;
-	getPanelNames(p_list);
-	file.write(p_list.join("|\t").toUtf8());
-
+	
 	const QStringList gr_list = st.childGroups();
+	int num = 0;
 	foreach(const QString& gr_name, gr_list)
 	{
 		st.beginGroup(gr_name);
-		panel_list.push_back(PanelData(st.value("desc").toString(), 
+		panel_list.push_back(PanelData(st.value("desc").toString(), ++num,
 								getSensorListByNums(st.value("ok_list").toList()))
 							);
 
 		st.endGroup();
 	}
+
+	//запись списка панелей(групп) в файл журналирования ТМ
+	QStringList p_list;
+	getPanelNames(p_list);
+	QString tmp_str = "";
+	num = 0;
+	foreach(const QString& str, p_list)
+		tmp_str += QString("\t%1: %2").arg(++num).arg(str);
+
+	file.write(tmp_str.toUtf8());
+	file.flush();
 
 	foreach(const PanelData& p, panel_list)
 	{
@@ -135,10 +144,9 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	file.write(QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ").toUtf8());
 
 	QVariantList tm_list;
-	int i = 0;
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
-		file.write(QString("\tП_%1: ").arg(++i).toUtf8());
+		file.write(QString("\t%1: ").arg(itr->getNum()).toUtf8());
 		itr->updateTM(id, mko_msg.words);
 		tm_list.push_back(itr->getAverageTM(&file));
 	}
