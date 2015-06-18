@@ -63,7 +63,6 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 		cur_mode_for_srv1 = 2;
 
 	int tmp_res = 0;
-	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);
 	mkprm_dev->set_mode(REZHIM);
 	mkprm_dev->stop();
 	mkprm_dev->reset();
