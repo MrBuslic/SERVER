@@ -6,10 +6,10 @@
 #include <qdir.h>
 #include <qdatetime.h>
 
-QList<SensorData> getSensorListByNums(const QVariantList& ok_list)
+QMap<int, SensorData*> getSensorListByNums(const QVariantList& ok_list)
 {
 	OKController ctrl;
-	QList<SensorData> ret_list;
+	QMap<int, SensorData*> ret_map;
 	foreach(QVariant ok, ok_list)
 	{
 		const OKDesc* ok_desc = ctrl.getDescByNom(ok.toUInt());
@@ -20,10 +20,40 @@ QList<SensorData> getSensorListByNums(const QVariantList& ok_list)
 		unsigned short adr = ok_desc->get<0>();
 		unsigned short sub = ok_desc->get<1>();
 		unsigned short word = ok_desc->get<2>();
-		ret_list.push_back(SensorData(adr, sub, word, bits.first, bits.second, 0.0));
+		ret_map.insert(ok.toUInt(), new SensorData(adr, sub, word, bits.first, bits.second, 0.0));
 	}
-	return ret_list;
+	return ret_map;
 }
+
+void SKUData::setData(const int& ok, const QVariantList& ok_list)
+{
+	OKController ctrl;
+
+	const OKDesc* ok_desc = ctrl.getDescByNom(ok);
+	if(!ok_desc)
+		return;
+
+	adr = ok_desc->get<0>();
+	sub = ok_desc->get<1>();
+	word = ok_desc->get<2>() - 1;
+	mask = 0x1 << ok_desc->get<3>().bits.first;
+
+	foreach(const QVariant ok, ok_list)
+		sensors_ok_list.push_back(ok.toUInt());
+}
+
+bool SKUData::updateSkuState(const OMNI_msg& mko_msg)
+{
+	if((mko_msg.addr == adr) && (mko_msg.saddr == sub) && (mko_msg.words.count() > word))
+	{
+		quint16 val = mko_msg.words[word].toUInt();
+		cur_state = (val & mask);
+		return cur_state;
+	}
+
+	return false;
+}
+
 
 void SensorData::updateTM(const int& id, const QVariantList& vals)
 {
@@ -39,7 +69,7 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 	int s = (16 - hi_bit);
 	quint16 tm_word = ((val << s) >> (s + low_bit));
 
-	int tmp = ((hi_bit - low_bit) + 2);
+	int tmp = ((hi_bit - low_bit) + 1);
 	switch(tmp)
 	{
 		case 10 : tm = (tm_word * 0.5) - 273; break;
@@ -55,21 +85,44 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 	};	
 }
 
+PanelData::PanelData(const QString& _name, const int _num, const QMap<int, SensorData*>& _sensor_map) 
+	: name(_name), on_sensors(_sensor_map), num(_num)
+{
+	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++ itr)
+	{
+		if(!id_list.contains(itr.value()->getId()))
+			id_list.push_back(itr.value()->getId());
+	}
+}
+
+PanelData::~PanelData()
+{
+	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++ itr)
+		delete itr.value();
+		
+	on_sensors.clear();
+
+	for(auto itr(off_sensors.begin()), end(off_sensors.end()); itr != end; ++ itr)
+		delete itr.value();
+		
+	off_sensors.clear();
+}
+
 double PanelData::getAverageTM(QFile* file) const
 {
 	QString str = "";//QString("%1:\t").arg(name);
 	double val = 0.0;
-	for(auto itr(sensor_list.begin()), end(sensor_list.end()); itr != end; ++itr)
+	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++itr)
 	{
-		val += itr->getTM();
+		val += (*itr)->getTM();
 		if(file)
-			str += QString("%1|").arg(itr->getTM());
+			str += QString("%1|").arg((*itr)->getTM());
 	}
 	str.chop(2);
 	if(file)
 		file->write(str.toUtf8());
 
-	return val / sensor_list.count();
+	return val / on_sensors.count();
 }
 
 void PanelData::updateTM(const int& id, const QVariantList& vals)
@@ -77,14 +130,33 @@ void PanelData::updateTM(const int& id, const QVariantList& vals)
 	if(!id_list.contains(id))
 		return;
 
-	for(auto itr(sensor_list.begin()), end(sensor_list.end()); itr != end; ++itr)
-		itr->updateTM(id, vals);
+	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++itr)
+		(*itr)->updateTM(id, vals);
 }
 
-
+void PanelData::setSensorsStates(const QList<int>& ok_list, bool state)
+{
+	if(state)
+	{
+		for(auto itr(ok_list.begin()), end(ok_list.end()); itr != end; ++itr)
+		{
+			if(!on_sensors.contains(*itr) && off_sensors.contains(*itr))
+				on_sensors.insert(*itr, off_sensors.take(*itr));
+		}
+	}
+	else
+	{
+		for(auto itr(ok_list.begin()), end(ok_list.end()); itr != end; ++itr)
+		{
+			if(!off_sensors.contains(*itr) && on_sensors.contains(*itr))
+				off_sensors.insert(*itr, on_sensors.take(*itr));
+		}
+	}
+}
 
 TMS_Listener::TMS_Listener(QObject* parent) 
-	: st_path(QCoreApplication::applicationDirPath() + "/sensors.ini")
+	: QObject(parent), 
+	st_path(QCoreApplication::applicationDirPath() + "/sensors.ini")
 {
 	QDir dir(QCoreApplication::applicationDirPath() + "/TM_LOG");
 	if(!dir.exists())
@@ -102,12 +174,16 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	if(!QFile::exists(st_path))
 		createDefValues();
 	
-	const QStringList gr_list = st.childGroups();
+	createSKUData();
+
+	QStringList gr_list = st.childGroups();
+	gr_list.removeAll("service_data");
+
 	int num = 0;
 	foreach(const QString& gr_name, gr_list)
 	{
 		st.beginGroup(gr_name);
-		panel_list.push_back(PanelData(st.value("desc").toString(), ++num,
+		panel_list.push_back(new PanelData(st.value("desc").toString(), ++num,
 								getSensorListByNums(st.value("ok_list").toList()))
 							);
 
@@ -125,14 +201,15 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	file.write(tmp_str.toUtf8());
 	file.flush();
 
-	foreach(const PanelData& p, panel_list)
+	foreach(const PanelData* p, panel_list)
 	{
-		foreach(const int& id, p.getIdList())
+		foreach(const int& id, p->getIdList())
 		{
 			if(!id_list.contains(id))
 				id_list.push_back(id);
 		}
 	}
+	
 }
 
 void TMS_Listener::Commit(const OMNI_msg& mko_msg) 
@@ -141,14 +218,30 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	if(!id_list.contains(id))
 		return;
 
+	//проверка состояния СКУ СГО и обновления списка доступных датчиков
+	bool prev_state = sku_reserve.getState();
+	if(prev_state != sku_reserve.updateSkuState(mko_msg))
+	{
+		for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
+			(*itr)->setSensorsStates(sku_reserve.getOKList(), sku_reserve.getState());
+	}
+
+	prev_state = sku_main.getState();
+	if(prev_state != sku_main.updateSkuState(mko_msg))
+	{
+		for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
+			(*itr)->setSensorsStates(sku_main.getOKList(), sku_main.getState());
+	}
+	///////////////////////////////////////////////////////////////////////////////////////
+
 	file.write(QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ").toUtf8());
 
 	QVariantList tm_list;
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
-		file.write(QString("\t%1: ").arg(itr->getNum()).toUtf8());
-		itr->updateTM(id, mko_msg.words);
-		tm_list.push_back(itr->getAverageTM(&file));
+		file.write(QString("\t%1: ").arg((*itr)->getNum()).toUtf8());
+		(*itr)->updateTM(id, mko_msg.words);
+		tm_list.push_back((*itr)->getAverageTM(&file));
 	}
 	file.write("\n");
 
@@ -168,10 +261,9 @@ void addSensorGroup(QSettings& st, const QString& name, const QString& desc_name
 void TMS_Listener::getPanelNames(QStringList& _panel_list)
 {
 	_panel_list.clear();
-	foreach(const PanelData& p, panel_list)
-		_panel_list.push_back(p.getName());
+	foreach(const PanelData* p, panel_list)
+		_panel_list.push_back(p->getName());
 }
-
 
 void TMS_Listener::createDefValues()
 {
@@ -221,7 +313,7 @@ void TMS_Listener::createDefValues()
 													<< 17661);
 
 	//( ТП ГКМ, ТП ГКП, СГО, экран)
-	addSensorGroup(st, "SGO", "СГО БАО", ind, QVariantList()	<< 17000 << 17016 << 17032 
+	addSensorGroup(st, "SGO", "СГО БАО", ind, QVariantList()<< 17000 << 17016 << 17032 
 															<< 17048 << 17064 << 17080
 															<< 17096 << 17112 << 17128
 															<< 17144 << 17160 << 17176
@@ -248,4 +340,42 @@ void TMS_Listener::createDefValues()
 													<< 17665 << 17666 << 17907
 													<< 17908 << 17909 << 17910
 													<< 17912 << 17928);
+}
+
+void TMS_Listener::createSKUData()
+{
+	struct
+	{
+		QVariant operator() (QSettings& st, const QString& name, const QVariant& def_val)
+		{
+			if(!st.contains(name))
+				st.setValue(name, def_val);
+
+			return st.value(name);
+		}
+	}checkVal;
+
+	QSettings st(st_path, QSettings::IniFormat);
+	st.setIniCodec("UTF-8");
+
+
+	st.beginGroup("service_data");
+
+	QVariantList main_sen_ok_list = QVariantList() << 17288 << 17304 << 17320 << 17336 
+												   << 17352 << 17368 << 17384 << 17400
+												   << 17416 << 17432 << 17448 << 17464 
+												   << 17480 << 17496 << 17512 << 17528;
+
+	sku_main.setData(checkVal(st, "SKU_MAIN_ok", 2701).toUInt(), 
+			checkVal(st, "SKU_MAIN_sensors_ok_list", main_sen_ok_list).toList());
+
+	QVariantList res_sen_ok_list = QVariantList() << 17000 << 17016 << 17032 << 17048 
+												  << 17064 << 17080 << 17096 << 17112 
+												  << 17128 << 17144 << 17160 << 17176 
+												  << 17192 << 17208 << 17224 << 17256;
+
+	sku_reserve.setData(checkVal(st, "SKU_RESERVE_ok", 2700).toUInt(), 
+		checkVal(st, "SKU_RESERVE_sensors_ok_list", res_sen_ok_list).toList());	
+	
+	st.endGroup();
 }

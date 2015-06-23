@@ -597,6 +597,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		QString tmp_str = "";
 		if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
 			throw std::logic_error(tmp_str.toStdString());
+
+		if(len == 31)
+			++len;
 	}
 	else
 	{

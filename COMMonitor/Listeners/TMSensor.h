@@ -5,6 +5,31 @@
 #include <QStringList>
 #include <qfile.h>
 
+
+class SKUData
+{
+public:
+	SKUData() : cur_state(true)
+	{}
+	void setData(const int& ok, const QVariantList& ok_list);
+	bool updateSkuState(const OMNI_msg& mko_msg);
+	bool getState() const
+	{
+		return cur_state;
+	}
+	const QList<int>& getOKList() const 
+	{
+		return sensors_ok_list;
+	}
+private:
+	bool cur_state;
+	unsigned short  adr;
+	unsigned short  sub;
+	unsigned short  word;
+	unsigned short  mask;
+	QList<int> sensors_ok_list;
+};
+
 class SensorData
 {
 public:
@@ -24,6 +49,7 @@ public:
 		return tm;
 	}
 private:
+	unsigned short ok_num;
 	double dem;
 	unsigned short id;
 	unsigned short word_num;
@@ -35,15 +61,8 @@ private:
 class PanelData
 {
 public:
-	PanelData(const QString& _name, const int _num, const QList<SensorData>& _sensor_list) 
-		: name(_name), sensor_list(_sensor_list), num(_num)
-	{
-		foreach(const SensorData& s, sensor_list)
-		{
-			if(!id_list.contains(s.getId()))
-				id_list.push_back(s.getId());
-		}
-	}
+	PanelData(const QString& _name, const int _num, const QMap<int, SensorData*>& _sensor_map);
+	~PanelData();
 	double getAverageTM(QFile* file = 0) const;
 	QList<int> getIdList() const
 	{
@@ -58,32 +77,42 @@ public:
 		return num;
 	}
 	void updateTM(const int& sub, const QVariantList& vals);
+	void setSensorsStates(const QList<int>& ok_list, bool state);
 private :
 	int num;
 	QString name;
+	//номер ОК, датчик
+	QMap<int, SensorData*> on_sensors;
+	QMap<int, SensorData*> off_sensors;
 	QList<int> id_list;
-	QList<SensorData> sensor_list;
 };
 
 // Листенер, отвечающий за приём сообщений с телеметрией датчиков
 class TMS_Listener : public QObject, public MonitorListenerInterface
 {
 	Q_OBJECT
-	enum Panels{B_II = 0, B_IV, ONA_BKUPI, ONA_BRTK, AFAR};
 public:
 	TMS_Listener(QObject* parent = 0);
 	~TMS_Listener()
 	{
+		for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++ itr)
+			delete *itr;
+		
+		panel_list.clear();
+
 		file.close();
 	}
 	void Commit(const OMNI_msg& mko_msg) override;
 	bool IsFinished() const override { return false;}
 private:
+	SKUData sku_reserve;
+	SKUData sku_main;
 	QList<int> id_list;
 	const QString st_path;
 	void createDefValues();
 	void updateTM();
-	QList<PanelData> panel_list;
+	void createSKUData();
+	QList<PanelData*> panel_list;
 	QFile file;
 signals:
 	void tmChanged(QVariantList tm_list);
