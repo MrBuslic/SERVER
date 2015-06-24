@@ -21,7 +21,8 @@ QMap<int, SensorData*> getSensorListByNums(const QVariantList& ok_list)
 		unsigned short adr = ok_desc->get<0>();
 		unsigned short sub = ok_desc->get<1>();
 		unsigned short word = ok_desc->get<2>();
-		ret_map.insert(ok_num, new SensorData(adr, sub, word, bits.first, bits.second, 0.0, ok_num));
+		ret_map.insert(ok_num, new SensorData(adr, sub, word, bits.first, bits.second, 0.0, 
+						ok_num, ok_desc->get<3>().full_comment));
 	}
 	return ret_map;
 }
@@ -91,8 +92,9 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 	};	
 }
 
-PanelData::PanelData(const QString& _name, const int _num, const QMap<int, SensorData*>& _sensor_map) 
-	: name(_name), on_sensors(_sensor_map), num(_num)
+PanelData::PanelData(QObject* _parent, const QString& _name, const int _num, 
+					const QMap<int, SensorData*>& _sensor_map) 
+	: name(_name), on_sensors(_sensor_map), num(_num), parent(_parent)
 {
 	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++ itr)
 	{
@@ -124,8 +126,11 @@ double PanelData::getAverageTM(QFile* file)
 		if((*itr)->isWork())
 			val += (*itr)->getTM();
 		else
+		{
 			ok_list.push_back((*itr)->getOKNum());
-
+			QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
+				Q_ARG(QVariantList, QVariantList() << QString((*itr)->getDesc() + " неисправен")));
+		}
 		if(file)
 			str += QString("%1|").arg((*itr)->isWork() ? QString::number((*itr)->getTM()) : "n/a");
 	}
@@ -146,6 +151,13 @@ void PanelData::updateTM(const int& id, const QVariantList& vals)
 
 	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++itr)
 		(*itr)->updateTM(id, vals);
+
+	for(auto itr(off_sensors.begin()), end(off_sensors.end()); itr != end; ++itr)
+	{
+		if(!(*itr)->isWork())
+			QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
+				Q_ARG(QVariantList, QVariantList() << QString((*itr)->getDesc() + " неисправен")));
+	}
 }
 
 void PanelData::setSensorsStates(const QList<int>& ok_list, bool state)
@@ -197,7 +209,7 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	foreach(const QString& gr_name, gr_list)
 	{
 		st.beginGroup(gr_name);
-		panel_list.push_back(new PanelData(st.value("desc").toString(), ++num,
+		panel_list.push_back(new PanelData(this, st.value("desc").toString(), ++num,
 								getSensorListByNums(st.value("ok_list").toList()))
 							);
 

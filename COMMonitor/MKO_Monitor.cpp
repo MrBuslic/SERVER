@@ -208,6 +208,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	log_timer.start(KEEP_ALIVE_DELAY);
 
 	connect(pTMS_Listener.get(), SIGNAL(tmChanged(QVariantList)), this, SIGNAL(tmChanged(QVariantList)));
+	connect(pTMS_Listener.get(), SIGNAL(toProtocolList(QVariantList)), this, SIGNAL(toProtocolList(QVariantList)));
 }
 
 Mko_Monitor::~Mko_Monitor()

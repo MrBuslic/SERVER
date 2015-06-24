@@ -5,7 +5,6 @@
 #include <QStringList>
 #include <qfile.h>
 
-
 class SKUData
 {
 public:
@@ -34,10 +33,11 @@ class SensorData
 {
 public:
 	SensorData(unsigned short _addr, unsigned short _sub_addr, unsigned short _word_num, 
-				unsigned short _low_bit, unsigned short _hi_bit, float _tm, int _ok_num) 
+				unsigned short _low_bit, unsigned short _hi_bit, float _tm, int _ok_num, 
+				const QString& _desc) 
 				:	low_bit(_low_bit), hi_bit(_hi_bit), word_num(_word_num), 
 					tm(_tm), dem(0.1), id((_addr << 8) | _sub_addr), ok_num(_ok_num),
-					work(true)
+					desc(_desc), work(true)
 	{
 	}
 	void updateTM(const int& id, const QVariantList& vals);
@@ -57,6 +57,10 @@ public:
 	{
 		return ok_num;
 	}
+	const QString& getDesc() const
+	{
+		return desc;
+	}
 private:
 	bool work;
 	unsigned short ok_num;
@@ -65,13 +69,14 @@ private:
 	unsigned short word_num;
 	unsigned short low_bit;
 	unsigned short hi_bit;
+	QString desc;
 	double tm;
 };
 
 class PanelData
 {
 public:
-	PanelData(const QString& _name, const int _num, const QMap<int, SensorData*>& _sensor_map);
+	PanelData(QObject* _parent, const QString& _name, const int _num, const QMap<int, SensorData*>& _sensor_map);
 	~PanelData();
 	double getAverageTM(QFile* file = 0);
 	QList<int> getIdList() const
@@ -89,6 +94,7 @@ public:
 	void updateTM(const int& sub, const QVariantList& vals);
 	void setSensorsStates(const QList<int>& ok_list, bool state);
 private :
+	QObject* parent;
 	int num;
 	QString name;
 	//номер ОК, датчик
@@ -126,6 +132,7 @@ private:
 	QFile file;
 signals:
 	void tmChanged(QVariantList tm_list);
+	void toProtocolList(QVariantList message_list);
 public slots:
 	void getPanelNames(QStringList& _panel_list);
 };
