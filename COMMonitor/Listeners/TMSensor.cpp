@@ -12,7 +12,8 @@ QMap<int, SensorData*> getSensorListByNums(const QVariantList& ok_list)
 	QMap<int, SensorData*> ret_map;
 	foreach(QVariant ok, ok_list)
 	{
-		const OKDesc* ok_desc = ctrl.getDescByNom(ok.toUInt());
+		int ok_num = ok.toUInt();
+		const OKDesc* ok_desc = ctrl.getDescByNom(ok_num);
 		if(!ok_desc)
 			continue;
 
@@ -20,7 +21,7 @@ QMap<int, SensorData*> getSensorListByNums(const QVariantList& ok_list)
 		unsigned short adr = ok_desc->get<0>();
 		unsigned short sub = ok_desc->get<1>();
 		unsigned short word = ok_desc->get<2>();
-		ret_map.insert(ok.toUInt(), new SensorData(adr, sub, word, bits.first, bits.second, 0.0));
+		ret_map.insert(ok_num, new SensorData(adr, sub, word, bits.first, bits.second, 0.0, ok_num));
 	}
 	return ret_map;
 }
@@ -76,9 +77,14 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 		case 11 : tm = (tm_word * 0.25) - 273; break;
 		default:
 		{
+			if(tm_word == 0x7FF)//проверка на исправность
+			{
+				work = false;
+				return;
+			}
 			//из процесса СОТРа взял
-			if((tm_word & 0x1FF) != 0)
-				tm_word  = ((~tm_word + 1) & 0x1FF);//переводим из доп. кода
+			if(tm_word & 0x800)
+				tm_word  = ((~tm_word + 1) & 0x7FF);//переводим из доп. кода
 
 			tm = tm_word * dem;
 		}
@@ -108,19 +114,27 @@ PanelData::~PanelData()
 	off_sensors.clear();
 }
 
-double PanelData::getAverageTM(QFile* file) const
+double PanelData::getAverageTM(QFile* file)
 {
-	QString str = "";//QString("%1:\t").arg(name);
+	QString str = "";
 	double val = 0.0;
+	QList<int> ok_list;
 	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++itr)
 	{
-		val += (*itr)->getTM();
+		if((*itr)->isWork())
+			val += (*itr)->getTM();
+		else
+			ok_list.push_back((*itr)->getOKNum());
+
 		if(file)
-			str += QString("%1|").arg((*itr)->getTM());
+			str += QString("%1|").arg((*itr)->isWork() ? QString::number((*itr)->getTM()) : "n/a");
 	}
 	str.chop(2);
 	if(file)
 		file->write(str.toUtf8());
+	
+	if(!ok_list.isEmpty())//отключаем из расчета нерабочие датчики
+		setSensorsStates(ok_list, false);
 
 	return val / on_sensors.count();
 }
@@ -209,7 +223,6 @@ TMS_Listener::TMS_Listener(QObject* parent)
 				id_list.push_back(id);
 		}
 	}
-	
 }
 
 void TMS_Listener::Commit(const OMNI_msg& mko_msg) 

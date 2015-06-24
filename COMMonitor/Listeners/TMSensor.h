@@ -34,9 +34,10 @@ class SensorData
 {
 public:
 	SensorData(unsigned short _addr, unsigned short _sub_addr, unsigned short _word_num, 
-				unsigned short _low_bit, unsigned short _hi_bit, float _tm) 
+				unsigned short _low_bit, unsigned short _hi_bit, float _tm, int _ok_num) 
 				:	low_bit(_low_bit), hi_bit(_hi_bit), word_num(_word_num), 
-					tm(_tm), dem(0.1), id((_addr << 8) | _sub_addr)
+					tm(_tm), dem(0.1), id((_addr << 8) | _sub_addr), ok_num(_ok_num),
+					work(true)
 	{
 	}
 	void updateTM(const int& id, const QVariantList& vals);
@@ -48,7 +49,16 @@ public:
 	{
 		return tm;
 	}
+	bool isWork() const
+	{
+		return work;
+	}
+	int getOKNum() const
+	{
+		return ok_num;
+	}
 private:
+	bool work;
 	unsigned short ok_num;
 	double dem;
 	unsigned short id;
@@ -63,7 +73,7 @@ class PanelData
 public:
 	PanelData(const QString& _name, const int _num, const QMap<int, SensorData*>& _sensor_map);
 	~PanelData();
-	double getAverageTM(QFile* file = 0) const;
+	double getAverageTM(QFile* file = 0);
 	QList<int> getIdList() const
 	{
 		return id_list;
