@@ -55,14 +55,12 @@ void AB_Imitator::run()
 					case DATA:
 						OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
 						int cnt = imit_data[i].data.count();
-						if(cnt > 32)
-							throw std::exception("Превышение числа СД");
 		
 						boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
 						for (int j = 0; j < cnt; j++)
 							words[j] = static_cast<unsigned short>(imit_data[i].data[j].toUInt()); 
 
-						abonent->send_data_async(imit_data[i].subaddr, cnt, words.get());
+						abonent->send_data_packet_async(imit_data[i].subaddr, cnt, words.get());
 						break;
 
 				};
@@ -89,14 +87,12 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 				if (ab == NULL)
 					omni_handler->addAbonent(chan, addr, true);
 				int cnt = itr->data.count();
-				if(cnt > 32)
-					throw std::exception("Превышение числа СД");
 		
 				boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
 				for (int j = 0; j < cnt; j++)
 					words[j] = static_cast<unsigned short>(itr->data[j].toUInt()); 
 
-				ab->send_data_async(itr->subaddr, cnt, words.get());
+				ab->send_data_packet_async(itr->subaddr, cnt, words.get());
 			}
 		}
 		catch(std::exception& err)
