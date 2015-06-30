@@ -132,7 +132,10 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 
 	bool last_skip = false;
 
-	///Если бортовое время ушло дальше пункта циклограммы
+	///Если бортовое время ушло дальше пункта циклограммы более чем на 3 дискрета
+	if(bv > first_bv + 3)
+		return;
+
 	VchEventData itr = vch_ev_list.takeFirst();
 	/*while(bv > first_bv)
 	{

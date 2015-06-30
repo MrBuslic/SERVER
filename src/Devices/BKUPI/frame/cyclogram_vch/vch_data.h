@@ -118,9 +118,9 @@ public:
 											});
 
 				int st = bits_inf->getStartBit(), en = bits_inf->getEndBit();
-				QString num_str = QString("Разряд %1").arg(st+1);
+				QString num_str = QString("Разряд %1").arg(st);
 					if(st != en)
-						num_str = QString("Разряды %1-%2").arg(st+1).arg(en+1);
+						num_str = QString("Разряды %1-%2").arg(st).arg(en);
 
 				MDataChecker::addSepTableStr(ret_str);
 				if(bits_inf != bits_map.end())
