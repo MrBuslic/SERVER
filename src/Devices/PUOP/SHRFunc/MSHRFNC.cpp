@@ -5,6 +5,19 @@
 
 const 	int Zad = 250; // задержка перед чтением слова состояния чтобы МПШ прочухался
 
+static void SleepAndProcessEvents(const unsigned long time_msec)
+{
+	int full_cycles = time_msec/100;
+	int tale_msecs = time_msec%100;
+	for (int i=0; i<full_cycles; ++i)
+	{
+		QCoreApplication::processEvents();
+		Sleep(100);
+	}
+	QCoreApplication::processEvents();
+	Sleep(tale_msecs);
+};
+
 int NumVxSync = 0;
 //---------------------------------------------------------------------------------------
 // ЧЛЕН-ФУНКЦИИ КЛАССА MApplication работы с МПШ/МПР
@@ -117,7 +130,7 @@ int MApplication::DeInit14H736()
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false, false);			// запись в линии 
-	Sleep(2000);
+	SleepAndProcessEvents(2000);
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(true, shri.NumKR, false, false))   // чтение состояния линий
 	{
 		// зачистка информации
@@ -138,7 +151,7 @@ int MApplication::DeInit14H737()
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK);				// запись в линии 
-	Sleep(2000);
+	SleepAndProcessEvents(2000);
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK))    // чтение состояния линий
 	{
 		#ifndef NoWorkMKO
@@ -442,7 +455,7 @@ DWORD MApplication::EndSeanSv_PUOP()
 
 	// Чтение состояния завершения сеанса связи
 	//-----------------------------------------
-	Sleep(10);               // истечение времени ожидания
+	SleepAndProcessEvents(10);               // истечение времени ожидания
 
 	res = ReadWState();     // формирование сообщения на чтение 21 п/а
 	if (shri.State.pREndSeanceConn)
@@ -584,8 +597,8 @@ DWORD MApplication::SyncStep1()
 	STATEMPSH state;
 	WORD 	  CntRep = 500;
 	//==============
-	if (!shri.pRegim)		/*Sleep(1);*/	Sleep(10);     // Если режим ПК1
-	else			        /*Sleep(70);*/	Sleep(1400);   // Если режим ПК2	 
+	if (!shri.pRegim)		/*SleepAndProcessEvents(1);*/	SleepAndProcessEvents(10);     // Если режим ПК1
+	else			        /*SleepAndProcessEvents(70);*/	SleepAndProcessEvents(1400);   // Если режим ПК2	 
 	
 	// проверка состояния и отправка сообщения чтения синхропосылки
 	res = CheckStateAndSendMsg(PR_PSP, 0x01, 10);
@@ -610,9 +623,9 @@ DWORD MApplication::SyncStep1()
 		// ожидание получения донесения в ЦБК
 		while (!shri.PrGetwState && CntRep)
 		{
-			QCoreApplication::processEvents();
+			;
 			CntRep--;
-			Sleep(10);	
+			SleepAndProcessEvents(10);	
 		}		
 		if (!CntRep)
         {
@@ -689,9 +702,8 @@ DWORD MApplication::SyncStep1()
 		{
 			while (!shri.PrGetSCHBK && CntRep)
 			{
-				QCoreApplication::processEvents();
 				CntRep--;
-				Sleep(10);	
+				SleepAndProcessEvents(10);	
 			}		
 			if (!CntRep)
 			{
@@ -732,7 +744,7 @@ DWORD MApplication::SyncStep3()
 	DWORD res;
 	STATEMPSH state;
 	//===============
-	Sleep(1); 		// истечение времени ожидания
+	SleepAndProcessEvents(1); 		// истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения слова состояния синхропосылки
 	res = CheckStateAndSendMsg(PR_RSSP, 0x02, 2);
@@ -765,7 +777,7 @@ DWORD MApplication::SyncStep5()
 	DWORD res;
 	STATEMPSH state;
 	//===============
-	/* Sleep(70); */ Sleep(1400);   // истечение времени ожидания
+	/* SleepAndProcessEvents(70); */ SleepAndProcessEvents(1400);   // истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения слова состояния СЧБК
 	res = CheckStateAndSendMsg(PR_RSSCHBK, 0x03, 2);
@@ -785,7 +797,7 @@ DWORD MApplication::SyncStep6()
 {
 	DWORD  res;
 	//===============
-	/* Sleep(70); */ Sleep(1400);							// истечение времени ожидания
+	/* SleepAndProcessEvents(70); */ SleepAndProcessEvents(1400);							// истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения состояния завершения синхронизации
 	res = CheckStateAndSendMsg(PR_REndSync, 0x08, 5);
@@ -850,8 +862,8 @@ DWORD MApplication::KPIStep1()
 	bool YesKPI;
 	WORD CntRep = 1500;
 	//===============
-	//	Sleep(1); // истечение времени ожидания
-	Sleep(10); // истечение времени ожидания
+	//	SleepAndProcessEvents(1); // истечение времени ожидания
+	SleepAndProcessEvents(10); // истечение времени ожидания
 
 	// проверка состояния и отправка сообщения 
 	res = CheckStateAndSendMsg(PR_RSendSHKPI, 0x04, 10);
@@ -884,9 +896,8 @@ DWORD MApplication::KPIStep1()
 	{
 		while (!shri.PrGetwState && CntRep)
 		{
-			QCoreApplication::processEvents();
 			CntRep--;
-			Sleep(10);
+			SleepAndProcessEvents(10);
 		}
 
 		if (!CntRep) 
@@ -912,9 +923,8 @@ DWORD MApplication::KPIStep1()
 			{
 				while (!shri.PrGetKPI_MKO && CntRep)
 				{
-					QCoreApplication::processEvents();
 					CntRep--;
-					Sleep(10);	
+					SleepAndProcessEvents(10);	
 				}		
 				if (!shri.PrGetKPI_MKO)
 				{
@@ -972,7 +982,7 @@ DWORD MApplication::KPIStep1()
 	}
 
 	if (!shri.CntrMKO && !shri.CntrKadr)
-		Sleep(2000);			
+		SleepAndProcessEvents(2000);			
 
 	// зачистка битов слова состояния
 	memset(&state, 0, 2);
@@ -995,7 +1005,7 @@ DWORD MApplication::KPIStep3()
 	STATEMPSH state;
 	DWORD res;
 	//===============
-	Sleep(70);			// истечение времени ожидания
+	SleepAndProcessEvents(70);			// истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения слова состояния ШКПИ
 	res = CheckStateAndSendMsg(PR_RSSKPI, 0x05, 2);
@@ -1013,7 +1023,7 @@ DWORD MApplication::KPIStep4()
 	STATEMPSH state;
 	DWORD res;
 	//===============
-	/* Sleep(70); */ Sleep(1400); // истечение времени ожидания
+	/* SleepAndProcessEvents(70); */ SleepAndProcessEvents(1400); // истечение времени ожидания
 
 	// проверка состояния и отправка сообщения чтения слова состояния ШКПИ
 	res = CheckStateAndSendMsg(PR_RSPrKPI, 0x09, 7);
@@ -1038,7 +1048,7 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 //	int os;
 	QString txt;
 	//=================
-	Sleep(40);
+	SleepAndProcessEvents(40);
 
 	try
 		{
@@ -1071,7 +1081,12 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 		}
 	catch (std::exception &err)
 	{
-		toProtocol(QString("Ошибка %1").arg(err.what()));
+		if (w)
+			PrintMsgMKO2(-1, adr, sadr, tr, count, w);
+		else
+			PrintMsgMKO2(-1, adr, sadr, tr, count, &shri.MKODATA[0]);
+
+		toProtocol(QString("%1 - ошибка %1").arg(LastMsgMKO).arg(err.what()));
 		return 2;
 	}
 }
@@ -1085,16 +1100,19 @@ void MApplication::PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE coun
 	//==============
 	os = shri.cntr->get_last_swd();
 	if (tr)	  
-		txt = QString("МКО2 %1/%2чт%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
+		txt = QString("МКО 2 КС 0x%1 прием с адреса %2/%3 %4 сл.").arg(shri.cntr->get_last_cwd(), 4, 16, QChar('0')).arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
 	else	  
-		txt = QString("МКО2 %1/%2зп%3").arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
+		txt = QString("МКО 2 КС 0x%1 передача на адрес %2/%3 %4 сл.").arg(shri.cntr->get_last_cwd(), 4, 16, QChar('0')).arg(adr,2,10, QLatin1Char('0')).arg(sadr,2,10, QLatin1Char('0')).arg(count,2,10, QLatin1Char('0'));
 	
 	if (Err<0) 
 	{
-		txt += QString(" ОС%4").arg(os, 4, 16, QLatin1Char('0'));
-
+		txt += QString(" ОС 0x%4").arg(os, 4, 16, QLatin1Char('0'));
 		for (int i = 0; i < count; i++)
 		{
+			if (i%16 == 0)
+				txt += "\n";
+			if (i%4 == 0)
+				txt += "  ";
 			txt += QString(" %1").arg(w[i], 4, 16, QLatin1Char('0'));
 		}
 	}
@@ -1107,6 +1125,7 @@ void MApplication::PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE coun
 		txt = QString("ош.сообщения - %1").arg(txt);
 	}
 
+	LastMsgMKO = txt;
 	toLog(txt);
 }
 //---------------------------------------------------------------------------
@@ -1342,7 +1361,7 @@ bool MApplication::GetKvitSCHZK_MPR()
 			else if (kvit->NoSCHZK)  return false;
 			}
 
-		Sleep(10);
+		SleepAndProcessEvents(10);
 		}
 
 	throw std::exception("Ошибка получения квитанции от МПР за установленное время");
@@ -1407,7 +1426,7 @@ bool MApplication::GetKvitKPI_MPR()
 			else if (kvit->NoKPI)  return false;
 			}
 
-		Sleep(10);
+		SleepAndProcessEvents(10);
 		}
 
 	throw std::exception("Ошибка получения квитанции от МПР за установленное время");
@@ -1467,7 +1486,7 @@ bool MApplication::GetSCHBK_MPR()
 			return true;
 			}
 
-		Sleep(10);
+		SleepAndProcessEvents(10);
 		}
 
 	throw std::exception("Ошибка получения квитанции от МПР за установленное время");
@@ -1620,7 +1639,7 @@ DWORD MApplication::ReadWState()
 	// чтение слова состояния (21 п/а)
 	while (CntRep)
 	{
-		Sleep(Zad);
+		SleepAndProcessEvents(Zad);
 
 	 // вызов функции подготовки и выдачи сообщения по МКО
 		res = SendMsgMKO(shri.adr, 21, 1, 1, &shri.State.state);

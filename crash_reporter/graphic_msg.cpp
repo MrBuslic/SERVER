@@ -8,6 +8,7 @@
 #include <zip.h>
 #include <QProcess>
 #include <QDateTime>
+#include <QApplication>
 
 using namespace google_breakpad;
 
@@ -126,7 +127,7 @@ void MsgCatcher::sendDump()
 	std::string utf_dump_path = WideToUTF8(dump_path);
 
 
-	walk_proc.start("c:\\Dumps\\minidump_stackwalk\\minidump_stackwalk.exe", QStringList() << QString( utf_dump_path.c_str()) << "c:\\Dumps\\syms");
+	walk_proc.start("c:\\Dumps\\minidump_stackwalk\\minidump_stackwalk.exe", QStringList() << QString( utf_dump_path.c_str())/* << "c:\\Dumps\\syms"*/);
 	walk_proc.waitForFinished();
 	QByteArray tmp_arr = walk_proc.readAll();
 	QFile walk_file("c:\\Dumps\\walk.txt");
@@ -139,6 +140,8 @@ void MsgCatcher::sendDump()
 	std::wstring zip_path = std::wstring(L"c:\\Dumps\\")+zip_name + std::wstring(L".zip");
 	HZIP hz = CreateZip(zip_path.c_str(),"");
 	ZipAdd(hz,(dump_name+L".dmp").c_str(),  dump_path.c_str());
+	QString pdb_file_path = QApplication::applicationDirPath()+"/"+QString(WideToUTF8(params[std::wstring(L"prod")]).c_str())+".pdb";
+	ZipAdd(hz,L"pdb_file.pdb",  pdb_file_path.toStdWString().c_str());
 	ZipAdd(hz,L"walk.txt",  L"c:\\Dumps\\walk.txt");
 	CloseZip(hz);
 }

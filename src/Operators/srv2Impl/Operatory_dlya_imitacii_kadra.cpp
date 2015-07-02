@@ -170,6 +170,7 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
  */
 int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
 {
+	SErrorLog::Instance().writeln("imit inf cbk begin");
 	if (getModuleReference<FRAMEModule>().is_running())
 	{
 		auto modeData = FrameParams().getParams().value("ПИ8");
@@ -197,10 +198,15 @@ int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
 	
 		tmp_arr.get()[0] = DTS[0];
 		std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
-	
+		SErrorLog::Instance().writeln("imit inf cbk data formed");
+
 		getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
+		
+		SErrorLog::Instance().writeln("imit inf set_inf worked");
 
 		emit imitInfUpdated(IMYA1, II_CBK);
+		SErrorLog::Instance().writeln("imit inf cbk end");
+
 	}
 	else
 		LOG_AND_RETURN("Имитатор кадра не запущен!", LOGIC_ERROR);

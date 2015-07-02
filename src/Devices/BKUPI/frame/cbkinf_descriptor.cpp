@@ -5,198 +5,267 @@
 bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str)
 {
 	int cur_CHBN = 0;
-	for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
+	try
 	{
-		BYTE val = receive_inf[j * par_rez[1] + par_rez[16] - 1];
-		cur_CHBN += 8 - std::bitset<8>(val).count();
-		kfk.push_back(val);
+		for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
+		{
+			BYTE val = receive_inf[j * par_rez[1] + par_rez[16] - 1];
+			cur_CHBN += 8 - std::bitset<8>(val).count();
+			kfk.push_back(val);
+		}
+		ret_str = QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
 	}
-	ret_str = QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
+	catch(const std::exception& e)
+	{
+		ret_str = "Отладочная информация: исключение в FrameInf::checkKFK" + QString(e.what());
+	}
+	catch(...)
+	{
+		ret_str = "Отладочная информация: неизвестное исключение в FrameInf::checkKFK";
+	}
 	return (!cur_CHBN);
 }
 
 bool FrameInf::checkDTK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str)
 {
-	BYTE val1 = receive_inf[(par_rez[0] - 1) * par_rez[1]];
-	BYTE val2 = receive_inf[(par_rez[0] - 1) * par_rez[1] + 1];
-	dtk = (WORD(val1) << 8) | val2;
-	bool res = (dtk == 0x0FF0);
+	bool res = false;
+	try
+	{
+		BYTE val1 = receive_inf[(par_rez[0] - 1) * par_rez[1]];
+		BYTE val2 = receive_inf[(par_rez[0] - 1) * par_rez[1] + 1];
+		dtk = (WORD(val1) << 8) | val2;
+		res = (dtk == 0x0FF0);
 
-	ret_str = !res ? QString("\nКонтроль ДТК: НЕ НОРМА первый байт 0x%2 второй байт 0x%3")
-								.arg(val1, 2, 16, QChar('0'))
-								.arg(val2, 2, 16, QChar('0')).toStdString().c_str()
-				  : "\nКонтроль ДТК: НОРМА";
+		ret_str = !res ? QString("\nКонтроль ДТК: НЕ НОРМА первый байт 0x%2 второй байт 0x%3")
+									.arg(val1, 2, 16, QChar('0'))
+									.arg(val2, 2, 16, QChar('0')).toStdString().c_str()
+					  : "\nКонтроль ДТК: НОРМА";
+	}
+	catch(const std::exception& e)
+	{
+		ret_str = "Отладочная информация: исключение в FrameInf::checkDTK" + QString(e.what());
+	}
+	catch(...)
+	{
+		ret_str = "Отладочная информация: неизвестное исключение в FrameInf::checkDTK";
+	}
 	return res;
 }
 
 QString FrameInf::fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, \
 	bool is_pi15, bool imit_inf, QString& err_str)
 {
-	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
 	QString ret_str = "";
-
-	if(!checkDTK(receive_inf, par_rez, ret_str))
-		err_str += ret_str;
-
-	QString tmp_str = "";
-	if(!checkKFK(receive_inf, par_rez, tmp_str))
-		err_str += tmp_str;
-
-	ret_str += tmp_str;
-
-	tmp_str.clear();
-	firstStr.resize(bytes_in_str);
-	std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, firstStr.begin());
-		
-	secondStr.resize(bytes_in_str);
-	std::copy(receive_inf.begin() + bytes_in_str, receive_inf.begin() + \
-				bytes_in_str * 2, secondStr.begin());
-
-	ret_str += fetchDataAndFindKvit(receive_inf, par_rez);
-	
-	if(!fetchDataSCHBK(receive_inf, par_rez, is_pi15, tmp_str))
-		err_str += tmp_str;
-
-	ret_str += tmp_str;
-
-	/*for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
-		for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
-			sp.push_back(receive_inf[bytes_in_str * j + k]);*/
-
-	if(imit_inf)
+	try
 	{
-		for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j); ++j)
+		int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
+
+		if(!checkDTK(receive_inf, par_rez, ret_str))
+			err_str += ret_str;
+
+		QString tmp_str = "";
+		if(!checkKFK(receive_inf, par_rez, tmp_str))
+			err_str += tmp_str;
+
+		ret_str += tmp_str;
+
+		tmp_str.clear();
+		firstStr.resize(bytes_in_str);
+		std::copy(receive_inf.begin(), receive_inf.begin() + bytes_in_str, firstStr.begin());
+		
+		secondStr.resize(bytes_in_str);
+		std::copy(receive_inf.begin() + bytes_in_str, receive_inf.begin() + \
+					bytes_in_str * 2, secondStr.begin());
+
+		ret_str += fetchDataAndFindKvit(receive_inf, par_rez);
+	
+		if(!fetchDataSCHBK(receive_inf, par_rez, is_pi15, tmp_str))
+			err_str += tmp_str;
+
+		ret_str += tmp_str;
+
+		/*for(int j = par_rez[2] - 1; j < par_rez[2] + par_rez[3] - 1; ++j)
+			for(int k = par_rez[4] - 1, end = par_rez[5] + par_rez[4] - 1; k < end; ++k)
+				sp.push_back(receive_inf[bytes_in_str * j + k]);*/
+
+		if(imit_inf)
 		{
-			int start = par_rez[8] - 1;
-			int ind = (j * (bytes_in_str)) + start;
-			if((ind + 64) >= receive_inf.count())
-				break;
-
-			for(int k = ind, end_k = ind + 64; k < end_k; ++k)
+			for(int j = par_rez[6] - 1, end_j = par_rez[6] + par_rez[7] - 1; (j < end_j); ++j)
 			{
-				WORD first = WORD(receive_inf[k]) << 8;
-				WORD word = first | WORD(receive_inf[++k]);
+				int start = par_rez[8] - 1;
+				int ind = (j * (bytes_in_str)) + start;
+				if((ind + 64) >= receive_inf.count())
+					break;
 
-				cbk_imit_inf.push_back(word);
+				for(int k = ind, end_k = ind + 64; k < end_k; ++k)
+				{
+					WORD first = WORD(receive_inf[k]) << 8;
+					WORD word = first | WORD(receive_inf[++k]);
+
+					cbk_imit_inf.push_back(word);
+				}
 			}
-		}
 			
+		}
+		is_empty = false;
 	}
-	is_empty = false;
+	catch(const std::exception& e)
+	{
+		err_str = "Отладочная информация: исключение в FrameInf::fetchAndCheck" + QString(e.what());
+	}
+	catch(...)
+	{
+		err_str = "Отладочная информация: неизвестное исключение в FrameInf::fetchAndCheck";
+	}
 	return ret_str;
 }
 
 QString FrameInf::fetchDataAndFindKvit(const QByteArray& receive_inf, const QList<int>& par_rez)
 {
-	find_kvits = 0;
 	QString ret_str = "";
-	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
-
-	for(int i = 0; i < str_count; ++i)
+	try
 	{
-		BYTE schzk_val = receive_inf[bytes_in_str * i + par_rez[12] - 1];
-		if(schzk_val == 0x0f)
-		{
-			find_kvits |= NET_SCHZK;
-			ret_str += "\nнайдена квитация НЕТ_СЧЗК";
-		}
-		if(schzk_val == 0xf0)
-		{
-			find_kvits |= DA_SCHZK; 
-			ret_str += "\nнайдена квитация ДА_СЧЗК";
-		}
-		BYTE kpi_val = receive_inf[bytes_in_str * i + par_rez[13] - 1];
-		if(kpi_val == 0x0f)
-		{
-			find_kvits |= NET_KPI; 
-			ret_str += "\nнайдена квитация НЕТ_КПИ";
-		}
-		if(kpi_val == 0xf0)
-		{
-			find_kvits |= DA_KPI; 
-			ret_str += "\nнайдена квитация ДА_КПИ";
-		}
+		find_kvits = 0;
+		int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
 
-		kvit.push_back(schzk_val);
-		kvit.push_back(kpi_val);
+		for(int i = 0; i < str_count; ++i)
+		{
+			BYTE schzk_val = receive_inf[bytes_in_str * i + par_rez[12] - 1];
+			if(schzk_val == 0x0f)
+			{
+				find_kvits |= NET_SCHZK;
+				ret_str += "\nнайдена квитация НЕТ_СЧЗК";
+			}
+			if(schzk_val == 0xf0)
+			{
+				find_kvits |= DA_SCHZK; 
+				ret_str += "\nнайдена квитация ДА_СЧЗК";
+			}
+			BYTE kpi_val = receive_inf[bytes_in_str * i + par_rez[13] - 1];
+			if(kpi_val == 0x0f)
+			{
+				find_kvits |= NET_KPI; 
+				ret_str += "\nнайдена квитация НЕТ_КПИ";
+			}
+			if(kpi_val == 0xf0)
+			{
+				find_kvits |= DA_KPI; 
+				ret_str += "\nнайдена квитация ДА_КПИ";
+			}
+
+			kvit.push_back(schzk_val);
+			kvit.push_back(kpi_val);
+		}
+		is_empty = false;
 	}
-	is_empty = false;
+	catch(const std::exception& e)
+	{
+		ret_str += "\nОтладочная информация: исключение в FrameInf::fetchDataAndFindKvit" + QString(e.what());
+	}
+	catch(...)
+	{
+		ret_str += "\nОтладочная информация: неизвестное исключение в FrameInf::fetchDataAndFindKvit";
+	}
 	return ret_str;
 }
 
 bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& par_rez, 
 		QString& ret_str, DWORD& ret_schbk, int& ret_len)
 {
-	QVector<quint8> one_vals_vect;
-	one_vals_vect << 0xF0 << 0xE0 << 0xD0 << 0xB0 << 0x70 << 0xF1 << 0xF2 << 0xF4 << 0xF8;
-	QVector<quint8> zero_vals_vect;
-	zero_vals_vect << 0x0F << 0x0E << 0x0D << 0x0B << 0x07 << 0x1F << 0x2F << 0x4F << 0x8F;
-
-	QVector<quint8> find_zero_vect;
-	find_zero_vect << 0x00 << 0x01 << 0x02 << 0x04 << 0x08
-		<< 0x10 << 0x20 << 0x40 << 0x80;
-
-	int bytes_in_str = par_rez[1], str_count = par_rez[0], schbk_byte = par_rez[22] - 1; 
-
-	auto data_itr = std::find_if(in_schbk_arr.begin(), in_schbk_arr.end(), 
-		[&find_zero_vect](const BYTE& val)
-	{return !find_zero_vect.contains(quint8(val));}
-	);
-
-	if(data_itr == in_schbk_arr.end())
+	try
 	{
-		//ret_str = "\nНе найдено начало СЧБК.";
-		return true;
-	}
-	ret_len = 0;
+		QVector<quint8> one_vals_vect;
+		one_vals_vect << 0xF0 << 0xE0 << 0xD0 << 0xB0 << 0x70 << 0xF1 << 0xF2 << 0xF4 << 0xF8;
+		QVector<quint8> zero_vals_vect;
+		zero_vals_vect << 0x0F << 0x0E << 0x0D << 0x0B << 0x07 << 0x1F << 0x2F << 0x4F << 0x8F;
 
-	int len = -1;
-	for(auto itr = data_itr; itr != in_schbk_arr.end(); ++itr)
+		QVector<quint8> find_zero_vect;
+		find_zero_vect << 0x00 << 0x01 << 0x02 << 0x04 << 0x08
+			<< 0x10 << 0x20 << 0x40 << 0x80;
+
+		int bytes_in_str = par_rez[1], str_count = par_rez[0], schbk_byte = par_rez[22] - 1; 
+
+		auto data_itr = std::find_if(in_schbk_arr.begin(), in_schbk_arr.end(), 
+			[&find_zero_vect](const BYTE& val)
+		{return !find_zero_vect.contains(quint8(val));}
+		);
+
+		if(data_itr == in_schbk_arr.end())
+		{
+			//ret_str = "\nНе найдено начало СЧБК.";
+			return true;
+		}
+		ret_len = 0;
+
+		int len = -1;
+		for(auto itr = data_itr; itr != in_schbk_arr.end(); ++itr)
+		{
+			BYTE val = *itr;
+			BYTE val2 = *(++itr);
+			if(((len+=2) == 32) && val && val2)
+			{
+				ret_str = "\nПревышение допустимой длины СЧБК.";
+				return false;
+			}
+			bool res1 = !one_vals_vect.contains(val) && !zero_vals_vect.contains(val);
+			bool res2 = !one_vals_vect.contains(val2) && !zero_vals_vect.contains(val2);
+			if(res1 || res2)
+			{
+				ret_schbk = 0;
+				ret_str = QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(res1 ? val : val2);
+				return false;
+			}
+
+			ret_schbk = (ret_schbk << 1) + one_vals_vect.contains(val2);
+			ret_schbk = (ret_schbk << 1) + one_vals_vect.contains(val);
+
+			if(len == 31)
+				break;
+		}
+		ret_len = len;
+		ret_str = QString("\nНайдено СЧБК: 0x%1").arg(ret_schbk, 8, 16, QChar('0'));
+	}
+	catch(const std::exception& e)
 	{
-		BYTE val = *itr;
-		BYTE val2 = *(++itr);
-		if(((len+=2) == 32) && val && val2)
-		{
-			ret_str = "\nПревышение допустимой длины СЧБК.";
-			return false;
-		}
-		bool res1 = !one_vals_vect.contains(val) && !zero_vals_vect.contains(val);
-		bool res2 = !one_vals_vect.contains(val2) && !zero_vals_vect.contains(val2);
-		if(res1 || res2)
-		{
-			ret_schbk = 0;
-			ret_str = QString("\nОшибка символа СЧБК. Получен %1. Требуется 0x0f или 0xf0").arg(res1 ? val : val2);
-			return false;
-		}
-
-		ret_schbk = (ret_schbk << 1) + one_vals_vect.contains(val2);
-		ret_schbk = (ret_schbk << 1) + one_vals_vect.contains(val);
-
-		if(len == 31)
-			break;
+		ret_str += "\nОтладочная информация: исключение в FrameInf::checkDataSCHBK" + QString(e.what());
 	}
-	ret_len = len;
-	ret_str = QString("\nНайдено СЧБК: 0x%1").arg(ret_schbk, 8, 16, QChar('0'));
+	catch(...)
+	{
+		ret_str += "\nОтладочная информация: неизвестное исключение в FrameInf::checkDataSCHBK";
+	}
 	return true;
 }
 
 bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& par_rez, 
 	bool is_pi15, QString& ret_str)
 {
-	int bytes_in_str = par_rez[1], str_count = par_rez[0], schbk_byte = par_rez[22] - 1; 
-
-	if(!is_pi15)
+	bool res = false;
+	try
 	{
-		schbk_arr.resize(32);
-		std::copy(receive_inf.begin() + schbk_byte, receive_inf.begin() + schbk_byte + 32, 
-					schbk_arr.begin());
+		int bytes_in_str = par_rez[1], str_count = par_rez[0], schbk_byte = par_rez[22] - 1; 
+		if(!is_pi15)
+		{
+			schbk_arr.resize(32);
+			std::copy(receive_inf.begin() + schbk_byte, receive_inf.begin() + schbk_byte + 32, 
+						schbk_arr.begin());
+		}
+		else
+		{
+			for(int i = 0; i < str_count; ++i)
+				schbk_arr.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
+		}
+	
+		res = checkDataSCHBK(schbk_arr, par_rez, ret_str, schbk, schbk_len);
 	}
-	else
+	catch(const std::exception& e)
 	{
-		for(int i = 0; i < str_count; ++i)
-			schbk_arr.push_back(receive_inf[bytes_in_str * i + schbk_byte]);
+		ret_str += "\nОтладочная информация: исключение в FrameInf::fetchDataSCHBK" + QString(e.what());
 	}
-	return checkDataSCHBK(schbk_arr, par_rez, ret_str, schbk, schbk_len);
+	catch(...)
+	{
+		ret_str += "\nОтладочная информация: неизвестное исключение в FrameInf::fetchDataSCHBK";
+	}
+	return res;
 }
 
 ProcessFrameInf::ProcessFrameInf(QObject* parent) 
@@ -314,6 +383,14 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, \
 	catch(const QString& str)
 	{
 		return str;
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getINFCBK" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getINFCBK");
 	}
 	if(cbk_inf_arr.isEmpty())
 		return QString("Отсутствует информация ЦБК в кадре");
@@ -455,39 +532,60 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 QString ProcessFrameInf::compareData(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, \
 									 int M_num, MArray::ERR_TYPE& err_type) const
 {
-	MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] 
-													  : MArray("", "Отсутствует описание"); 
-	
-	QString tmp_str = m_arr_desc.compare(m_map, et_map, err_type).trimmed();
-	QString desc = m_arr_desc.getDesc().isEmpty() ? "" 
-					: QString("(%2)").arg(m_arr_desc.getDesc());
-	if(!tmp_str.isEmpty())
+	try
 	{
-		QString ret_str = QString("Массив M%1%2").arg(M_num + 1).arg(desc);
-		MDataChecker::createTableHeader(ret_str);
-		ret_str += tmp_str;
-		return ret_str;
+		MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] 
+														  : MArray("", "Отсутствует описание"); 
+	
+		QString tmp_str = m_arr_desc.compare(m_map, et_map, err_type).trimmed();
+		QString desc = m_arr_desc.getDesc().isEmpty() ? "" 
+						: QString("(%2)").arg(m_arr_desc.getDesc());
+		if(!tmp_str.isEmpty())
+		{
+			QString ret_str = QString("Массив M%1%2").arg(M_num + 1).arg(desc);
+			MDataChecker::createTableHeader(ret_str);
+			ret_str += tmp_str;
+			return ret_str;
+		}
 	}
-	else
-		return  ""; 
+	catch(const std::exception& e)
+	{
+		return "Отладочная информация: исключение в ProcessFrameInf::compareData" + QString(e.what());
+	}
+	catch(...)
+	{
+		return "Отладочная информация: неизвестное исключение в ProcessFrameInf::compareData";
+	}
+	return  ""; 
 }
 
 QString ProcessFrameInf::compareData(const QMap<WORD, WORD>& m_map, const QMap<WORD, WORD>& et_map, \
 									int M_num, MArray::ERR_TYPE& err_type) const
 {
-	MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] 
-													  : MArray("", "Отсутствует описание"); 
+	try
+	{
+		MArray m_arr_desc  = mca_desc_map.contains(M_num) ? mca_desc_map[M_num] 
+														  : MArray("", "Отсутствует описание"); 
 
-	QMap<int, QVariant> tmp_et_map;
-	for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
-		tmp_et_map.insert(itr.key(), QVariant(itr.value()));
+		QMap<int, QVariant> tmp_et_map;
+		for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
+			tmp_et_map.insert(itr.key(), QVariant(itr.value()));
 
-	QString ret_str = m_arr_desc.compare(m_map, tmp_et_map, err_type, true);
+		QString ret_str = m_arr_desc.compare(m_map, tmp_et_map, err_type, true);
 
-	return ret_str.isEmpty() ? ret_str : QString("Массив M%1(%2)")
-											.arg(M_num + 1)
-											.arg(m_arr_desc.getDesc()) 
-										+ ret_str;
+		return ret_str.isEmpty() ? ret_str : QString("Массив M%1(%2)")
+												.arg(M_num + 1)
+												.arg(m_arr_desc.getDesc()) 
+											+ ret_str;
+	}
+	catch(const std::exception& e)
+	{
+		return "Отладочная информация: исключение в ProcessFrameInf::compareData2" + QString(e.what());
+	}
+	catch(...)
+	{
+		return "Отладочная информация: неизвестное исключение в ProcessFrameInf::compareData2";
+	}
 }
 
 void ProcessFrameInf::clearData()
@@ -499,17 +597,28 @@ void ProcessFrameInf::clearData()
 
 void ProcessFrameInf::getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf)
 {
-	QMutexLocker lock(&mutex);
-	auto end = frames_inf.end();
-	auto itr = std::find_if(frames_inf.begin(), end, 
-								[tbv](const FrameInf& fi){return fi.containsTBV(tbv);}
-						   );
-	if(itr != end)
+	try
 	{
-		ret_inf = itr->getCBKInf().value(tbv);
-		//ищем в след кадре эту же временную метку
-		if((++itr != end) && itr->containsTBV(tbv))
-			mergeCBKInfMaps(ret_inf, itr->getCBKInf().value(tbv));
+		QMutexLocker lock(&mutex);
+		auto end = frames_inf.end();
+		auto itr = std::find_if(frames_inf.begin(), end, 
+									[tbv](const FrameInf& fi){return fi.containsTBV(tbv);}
+							   );
+		if(itr != end)
+		{
+			ret_inf = itr->getCBKInf().value(tbv);
+			//ищем в след кадре эту же временную метку
+			if((++itr != end) && itr->containsTBV(tbv))
+				mergeCBKInfMaps(ret_inf, itr->getCBKInf().value(tbv));
+		}
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getSortCBKData" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getSortCBKData");
 	}
 }
 
@@ -553,62 +662,83 @@ void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD> >& main_map, \
 QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi)
 {
 	QString ret_str = "", err_str = "";
-	QVector<QByteArray> cbk_inf_arr;
-	err_str = getINFCBK(receive_inf, cbk_inf_arr, not_full);
-
-	if(err_str.isEmpty())
+	try
 	{
-		int cbk_inf_blocks_in_frame = cbk_inf_arr.count();
-		FrameInf::CBK_DATA_M cbk_data;
-		for(auto itr(cbk_inf_arr.begin()), end(cbk_inf_arr.end()); itr != end; ++itr)
-			sortCBKInfToArrays(*itr, cbk_data, cbk_inf_blocks_in_frame, ret_str);
+		QVector<QByteArray> cbk_inf_arr;
+		err_str = getINFCBK(receive_inf, cbk_inf_arr, not_full);
+
+		if(err_str.isEmpty())
+		{
+			int cbk_inf_blocks_in_frame = cbk_inf_arr.count();
+			FrameInf::CBK_DATA_M cbk_data;
+			for(auto itr(cbk_inf_arr.begin()), end(cbk_inf_arr.end()); itr != end; ++itr)
+				sortCBKInfToArrays(*itr, cbk_data, cbk_inf_blocks_in_frame, ret_str);
 		
-		fi.setCBKInf(cbk_data);
+			fi.setCBKInf(cbk_data);
+		}
+		else
+		{
+			QString tmp_str = err_str;
+			if(!ret_str.isEmpty())
+				tmp_str += "\n" + ret_str;
+			//emit toProtocol(err_str);
+			return tmp_str;
+		}
 	}
-	else
+	catch(const std::exception& e)
 	{
-		QString tmp_str = err_str;
-		if(!ret_str.isEmpty())
-			tmp_str += "\n" + ret_str;
-		//emit toProtocol(err_str);
-		return tmp_str;
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::fetchCBKInf" + QString(e.what()));
 	}
-
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::fetchCBKInf");
+	}
 	return ret_str;
 }
 
 QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync, bool imit_inf)
 {
-	int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
-	if(receive_inf.count() != (bytes_in_str  *str_count))
-		return QString("Размер кадра %1 не соответствует требуемому кадр %2")
-					.arg(receive_inf.count()).arg(bytes_in_str * str_count);
-	FrameInf fi;
 	QString ret_str = "", err_str = "";
-	ret_str += fetchCBKInf(receive_inf, fi);
-	ret_str += "\n" + fi.fetchAndCheck(	receive_inf, 
-										par_rez, 
-										(cur_mode == "ПИ15"), 
-										imit_inf, 
-										err_str
-									  );
-	QString inf_str = "";
-	if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+	try
 	{
-		QString bkoi_str = "";
-		bool bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
-		inf_str += "\n-------------Результат анализа информации БКОИ-------------\n";
-		inf_str += bkoi_res ? "\nУСПЕШНО: ошибок анализа нет." : bkoi_str;
-		inf_str += "\n-----------------------------------------------------------\n";
+		int bytes_in_str = par_rez[1], str_count = par_rez[0]; 
+		if(receive_inf.count() != (bytes_in_str  *str_count))
+			return QString("Размер кадра %1 не соответствует требуемому кадр %2")
+						.arg(receive_inf.count()).arg(bytes_in_str * str_count);
+		FrameInf fi;
+		ret_str += fetchCBKInf(receive_inf, fi);
+		ret_str += "\n" + fi.fetchAndCheck(	receive_inf, 
+											par_rez, 
+											(cur_mode == "ПИ15"), 
+											imit_inf, 
+											err_str
+										  );
+		QString inf_str = "";
+		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
+		{
+			QString bkoi_str = "";
+			bool bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
+			inf_str += "\n-------------Результат анализа информации БКОИ-------------\n";
+			inf_str += bkoi_res ? "\nУСПЕШНО: ошибок анализа нет." : bkoi_str;
+			inf_str += "\n-----------------------------------------------------------\n";
+		}
+
+		ret_str += "\n" + inf_str;
+		/*if(!err_str.isEmpty())
+			emit toProtocol(err_str);*/
+
+		QMutexLocker lock(&mutex);
+		frames_inf.push_back(fi);
+		emit frameReceived(&frames_inf[frames_inf.size() - 1], need_sync);
 	}
-
-	ret_str += "\n" + inf_str;
-	/*if(!err_str.isEmpty())
-		emit toProtocol(err_str);*/
-
-	QMutexLocker lock(&mutex);
-	frames_inf.push_back(fi);
-	emit frameReceived(&frames_inf[frames_inf.size() - 1], need_sync);
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::fetchInf" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::fetchInf");
+	}
 	return ret_str;
 }
 
@@ -625,155 +755,309 @@ QList<int> ProcessFrameInf::getBVList()
 
 bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_ind, QStringList& ret_str_list)
 {
-	if(!frames_inf.size())
+	try
 	{
-		toProtocol("Отсутствуют принятые кадры.");
-		return false;
-	}
-
-	if(tbv1 > tbv2)
-	{
-		int tmp = tbv2;
-		tbv2 = tbv1;
-		tbv1 = tmp;
-	}
-
-	auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
-							);
-
-	auto start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
-							);
-
-	/*if((start_itr == frames_inf.end()) && (end_itr == frames_inf.end()))
-	{
-		ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
-		return false;
-	}*/
-	if(tbv1 == 0)
-	{
-		QList<int> vals = (frames_inf.begin())->getBVList();
-		tbv1 = vals.first();
-		start_itr = frames_inf.begin();
-	}
-	else
-	{
-		if(start_itr == frames_inf.end())//поиск правой границы
+		if(!frames_inf.size())
 		{
-			int old_tbv = tbv1;
-			start_itr = frames_inf.begin();
-			QList<int> frame_bv_list = start_itr->getBVList();
+			toProtocol("Отсутствуют принятые кадры.");
+			return false;
+		}
 
-			while(!frame_bv_list.count() && (start_itr != frames_inf.end()))//поиск кадра с информацией ЦБК
-			{
-				++start_itr;
-				frame_bv_list = start_itr->getBVList();
-			}
-			
-			//поиск следующего кадра с дискретом БВ
-			if(tbv1 > frame_bv_list.last())
-			{
-				while(frames_inf.end() != (++start_itr))
-				{
-					frame_bv_list = start_itr->getBVList();
-					if(tbv1 <= frame_bv_list.last())
-					{
-						auto tmp_bv_itr = std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
-									[tbv1](const int& val) {return tbv1 >= val;}
+		if(tbv1 > tbv2)
+		{
+			int tmp = tbv2;
+			tbv2 = tbv1;
+			tbv1 = tmp;
+		}
+
+		auto end_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+								[tbv2](const FrameInf& fi) {return fi.getBVList().contains(tbv2);}
 								);
-						int tmp = *tmp_bv_itr;
-						if(tmp != tbv1)
+
+		auto start_itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+								[tbv1](const FrameInf& fi) {return fi.getBVList().contains(tbv1);}
+								);
+
+		/*if((start_itr == frames_inf.end()) && (end_itr == frames_inf.end()))
+		{
+			ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
+			return false;
+		}*/
+		if(tbv1 == 0)
+		{
+			QList<int> vals = (frames_inf.begin())->getBVList();
+			tbv1 = vals.first();
+			start_itr = frames_inf.begin();
+		}
+		else
+		{
+			if(start_itr == frames_inf.end())//поиск правой границы
+			{
+				int old_tbv = tbv1;
+				start_itr = frames_inf.begin();
+				QList<int> frame_bv_list = start_itr->getBVList();
+
+				while(!frame_bv_list.count() && (start_itr != frames_inf.end()))//поиск кадра с информацией ЦБК
+				{
+					++start_itr;
+					frame_bv_list = start_itr->getBVList();
+				}
+			
+				//поиск следующего кадра с дискретом БВ
+				if(tbv1 > frame_bv_list.last())
+				{
+					while(frames_inf.end() != (++start_itr))
+					{
+						frame_bv_list = start_itr->getBVList();
+						if(tbv1 <= frame_bv_list.last())
 						{
-							if(tmp != frame_bv_list.last()) 
-								tbv1 = *(tmp_bv_itr + 1);
-							else
-								tbv1 = tmp;
+							auto tmp_bv_itr = std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+										[tbv1](const int& val) {return tbv1 >= val;}
+									);
+							int tmp = *tmp_bv_itr;
+							if(tmp != tbv1)
+							{
+								if(tmp != frame_bv_list.last()) 
+									tbv1 = *(tmp_bv_itr + 1);
+								else
+									tbv1 = tmp;
 							
-							break;
+								break;
+							}
 						}
 					}
 				}
-			}
-			else if(!frame_bv_list.contains(tbv1))
-						tbv1 = frame_bv_list.first();
+				else if(!frame_bv_list.contains(tbv1))
+							tbv1 = frame_bv_list.first();
 
-			ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
-						.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
-						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+				ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
+							.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+							.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+			}
 		}
-	}
 
-	if(start_itr == frames_inf.end())
-	{
-		ret_str_list.push_back(QString("Нет данных в интервале БВ %1 - %2")
-						.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss"))
-						.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
-		return false;
-	}
-	
-	if(end_itr == frames_inf.end())//поиск правой границы
-	{
-		int old_tbv = tbv2;
-		QList<int> frame_bv_list = (frames_inf.end() - 1)->getBVList();
-		int end_tbv = frame_bv_list.last();
-		//поиск следующего кадра с предыдущим дискретом БВ
-		if(end_tbv > tbv2)
+		if(start_itr == frames_inf.end())
 		{
-			while(start_itr != (--end_itr))
+			ret_str_list.push_back(QString("Нет данных в интервале БВ %1 - %2")
+							.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss"))
+							.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
+			return false;
+		}
+	
+		if(end_itr == frames_inf.end())//поиск правой границы
+		{
+			int old_tbv = tbv2;
+			QList<int> frame_bv_list = (frames_inf.end() - 1)->getBVList();
+			int end_tbv = frame_bv_list.last();
+			//поиск следующего кадра с предыдущим дискретом БВ
+			if(end_tbv > tbv2)
 			{
-				if(tbv2 <= end_itr->getBVList().last())
+				while(start_itr != (--end_itr))
 				{
-					int tmp = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
-								[tbv2](const int& val) {return tbv2 >= val;}
-							));
+					if(tbv2 <= end_itr->getBVList().last())
+					{
+						int tmp = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+									[tbv2](const int& val) {return tbv2 >= val;}
+								));
 
-					if(tmp != tbv2)
-						tbv2 = tmp - 1;
+						if(tmp != tbv2)
+							tbv2 = tmp - 1;
+					}
 				}
-			}
 
-			++end_itr;
+				++end_itr;
+			}
+			else
+				tbv2 = end_tbv;
+
+			ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль до %2")
+						.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+						.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
 		}
 		else
-			tbv2 = end_tbv;
+			++end_itr;
 
-		ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль до %2")
-					.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
-					.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
+		start_ind = std::distance(frames_inf.begin(), start_itr);
+		end_ind = std::distance(frames_inf.begin(), end_itr);
+
+		return true;
 	}
-	else
-		++end_itr;
-
-	start_ind = std::distance(frames_inf.begin(), start_itr);
-	end_ind = std::distance(frames_inf.begin(), end_itr);
-
-	return true;
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getRealBV" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getRealBV");
+	}
+	return false;
 }
 
 bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
-	QMutexLocker lock(&mutex);
+	try
+	{
+		QMutexLocker lock(&mutex);
 
-	int start_ind = -1, end_ind = -1, start_bv_rec = -1, end_bv_rec = -1;
-	if(!getRealBV(tbv1, tbv2, start_ind, end_ind, ret_str_list))
-		return false;
+		int start_ind = -1, end_ind = -1, start_bv_rec = -1, end_bv_rec = -1;
+		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, ret_str_list))
+			return false;
 
-	auto start_itr = frames_inf.begin();
-	if(start_ind != -1)
-		std::advance(start_itr, start_ind);
+		auto start_itr = frames_inf.begin();
+		if(start_ind != -1)
+			std::advance(start_itr, start_ind);
 
-	auto end_itr = frames_inf.begin();
+		auto end_itr = frames_inf.begin();
 
-	if((end_ind == frames_inf.size()) || (end_ind == -1))
-		end_itr = frames_inf.end();
-	else
+		if((end_ind == frames_inf.size()) || (end_ind == -1))
+			end_itr = frames_inf.end();
+		else
+			std::advance(end_itr, end_ind);
+
+		ret_map.clear();
+		foreach(int m_num, num_list)
+		{
+			auto itr = start_itr;
+			QMap<WORD, WORD> tmp_arr, ret_arr;
+			bool first = true;
+		
+			while(itr != end_itr)
+			{
+				int cur_bv_ind = 0;
+				QList<int> cur_bv_list = itr->getBVList();
+				auto cbk_inf = itr->getCBKInf();
+				auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
+				if(first)
+				{
+					cbk_itr = cbk_inf.find(tbv1);
+					cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
+					first = false;
+				}
+				if((itr + 1)== end_itr)
+				{
+					auto tmp_itr = std::find_if(cur_bv_list.begin(), cur_bv_list.end(), \
+								[tbv2](const int& val) {return tbv2 <= val;}
+							);
+
+					int ind = std::distance(cur_bv_list.begin(), tmp_itr) + 1;
+					end = cbk_inf.begin() + ind;
+				}
+				for(; cbk_itr != end; ++cbk_itr)
+				{
+					FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+
+					if(!bv_inf.contains(m_num))
+						continue;
+
+					QMap<WORD, WORD> m_map = bv_inf.value(m_num);
+
+					if(tmp_arr.isEmpty())
+					{
+						start_bv_rec = cur_bv_list.at(cur_bv_ind);
+						tmp_arr = m_map;
+					}
+					else
+					{
+						for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+						{
+							//если появились данные которые уже есть
+							if(tmp_arr.contains(itr.key()))
+							{
+								//проверка что массив полностью собран
+								if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+								{
+									ret_arr = tmp_arr;
+									end_bv_rec = cur_bv_list.at(cur_bv_ind);
+								}
+								tmp_arr.clear();//данные старой порции удаляем
+							}
+			
+							tmp_arr.insert(itr.key(), itr.value());
+						}
+					}
+				}
+				if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
+				{
+					ret_arr = tmp_arr;
+					end_bv_rec = cur_bv_list.at(cur_bv_ind);
+					tmp_arr.clear();
+				}
+				++itr;
+				++cur_bv_ind;
+			}
+			if(!ret_arr.isEmpty())
+			{
+				QString ret_str = "";
+				ret_str += QString("Массив М%1\n").arg(m_num + 1);
+				int i = 0;
+				for(auto itr(ret_arr.begin()), end(ret_arr.end()); itr != end; ++itr)
+				{
+					if((i > 0) && (i % 4))
+						ret_str += "\t";
+
+					QString tmp_str_val = QString("%1 ").arg(itr.value(), 4, 16, QChar('0'));
+					ret_str += "0x" + tmp_str_val;
+					if(++i == 32)
+					{
+						ret_str += "\n";
+						i = 0;
+					}
+				}
+				ret_str_list.push_back(ret_str);
+				ret_map.insert(m_num, ret_arr);
+			}
+			if(end_bv_rec != -1)
+			{
+				QString tmp = "";
+				if(start_bv_rec != end_bv_rec)
+				{
+					tmp = QString("%1 - %2")
+					.arg(QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss"))
+					.arg(QTime(0,0,0,0).addSecs(end_bv_rec* 4).toString("hh:mm:ss"));
+				}
+				else
+					tmp = QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss");
+
+				tbv.push_back(tmp);
+			}
+			else
+				tbv.push_back("");
+		}
+		return true;
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getFullMArrayBeforeBV" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getFullMArrayBeforeBV");
+	}
+	return false;
+}
+
+bool ProcessFrameInf::getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, QList<QMap<WORD, WORD> >&  full_arr_list)
+{
+	try
+	{
+		QMutexLocker lock(&mutex);
+
+		int start_ind = -1, end_ind = -1;
+		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, QStringList()))
+			return false;
+
+		auto start_itr = frames_inf.begin();
+		if(start_ind != -1)
+			std::advance(start_itr, start_ind);
+
+		auto end_itr = frames_inf.begin();
+
+		if((end_ind == frames_inf.size()) || (end_ind == -1))
+			end_itr = frames_inf.end();
+		else
 		std::advance(end_itr, end_ind);
 
-	ret_map.clear();
-	foreach(int m_num, num_list)
-	{
 		auto itr = start_itr;
 		QMap<WORD, WORD> tmp_arr, ret_arr;
 		bool first = true;
@@ -809,10 +1093,7 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 				QMap<WORD, WORD> m_map = bv_inf.value(m_num);
 
 				if(tmp_arr.isEmpty())
-				{
-					start_bv_rec = cur_bv_list.at(cur_bv_ind);
 					tmp_arr = m_map;
-				}
 				else
 				{
 					for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
@@ -822,10 +1103,8 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 						{
 							//проверка что массив полностью собран
 							if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
-							{
-								ret_arr = tmp_arr;
-								end_bv_rec = cur_bv_list.at(cur_bv_ind);
-							}
+								full_arr_list.push_back(tmp_arr);
+
 							tmp_arr.clear();//данные старой порции удаляем
 						}
 			
@@ -835,179 +1114,76 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 			}
 			if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
 			{
-				ret_arr = tmp_arr;
-				end_bv_rec = cur_bv_list.at(cur_bv_ind);
+				full_arr_list.push_back(tmp_arr);
 				tmp_arr.clear();
 			}
 			++itr;
 			++cur_bv_ind;
 		}
-		if(!ret_arr.isEmpty())
-		{
-			QString ret_str = "";
-			ret_str += QString("Массив М%1\n").arg(m_num + 1);
-			int i = 0;
-			for(auto itr(ret_arr.begin()), end(ret_arr.end()); itr != end; ++itr)
-			{
-				if((i > 0) && (i % 4))
-					ret_str += "\t";
-
-				QString tmp_str_val = QString("%1 ").arg(itr.value(), 4, 16, QChar('0'));
-				ret_str += "0x" + tmp_str_val;
-				if(++i == 32)
-				{
-					ret_str += "\n";
-					i = 0;
-				}
-			}
-			ret_str_list.push_back(ret_str);
-			ret_map.insert(m_num, ret_arr);
-		}
-		if(end_bv_rec != -1)
-		{
-			QString tmp = "";
-			if(start_bv_rec != end_bv_rec)
-			{
-				tmp = QString("%1 - %2")
-				.arg(QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss"))
-				.arg(QTime(0,0,0,0).addSecs(end_bv_rec* 4).toString("hh:mm:ss"));
-			}
-			else
-				tmp = QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss");
-
-			tbv.push_back(tmp);
-		}
-		else
-			tbv.push_back("");
+		return true;
 	}
-	return true;
-}
-
-bool ProcessFrameInf::getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, QList<QMap<WORD, WORD> >&  full_arr_list)
-{
-	QMutexLocker lock(&mutex);
-
-	int start_ind = -1, end_ind = -1;
-	if(!getRealBV(tbv1, tbv2, start_ind, end_ind, QStringList()))
-		return false;
-
-	auto start_itr = frames_inf.begin();
-	if(start_ind != -1)
-		std::advance(start_itr, start_ind);
-
-	auto end_itr = frames_inf.begin();
-
-	if((end_ind == frames_inf.size()) || (end_ind == -1))
-		end_itr = frames_inf.end();
-	else
-	std::advance(end_itr, end_ind);
-
-	auto itr = start_itr;
-	QMap<WORD, WORD> tmp_arr, ret_arr;
-	bool first = true;
-		
-	while(itr != end_itr)
+	catch(const std::exception& e)
 	{
-		int cur_bv_ind = 0;
-		QList<int> cur_bv_list = itr->getBVList();
-		auto cbk_inf = itr->getCBKInf();
-		auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
-		if(first)
-		{
-			cbk_itr = cbk_inf.find(tbv1);
-			cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
-			first = false;
-		}
-		if((itr + 1)== end_itr)
-		{
-			auto tmp_itr = std::find_if(cur_bv_list.begin(), cur_bv_list.end(), \
-						[tbv2](const int& val) {return tbv2 <= val;}
-					);
-
-			int ind = std::distance(cur_bv_list.begin(), tmp_itr) + 1;
-			end = cbk_inf.begin() + ind;
-		}
-		for(; cbk_itr != end; ++cbk_itr)
-		{
-			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
-
-			if(!bv_inf.contains(m_num))
-				continue;
-
-			QMap<WORD, WORD> m_map = bv_inf.value(m_num);
-
-			if(tmp_arr.isEmpty())
-				tmp_arr = m_map;
-			else
-			{
-				for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
-				{
-					//если появились данные которые уже есть
-					if(tmp_arr.contains(itr.key()))
-					{
-						//проверка что массив полностью собран
-						if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
-							full_arr_list.push_back(tmp_arr);
-
-						tmp_arr.clear();//данные старой порции удаляем
-					}
-			
-					tmp_arr.insert(itr.key(), itr.value());
-				}
-			}
-		}
-		if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
-		{
-			full_arr_list.push_back(tmp_arr);
-			tmp_arr.clear();
-		}
-		++itr;
-		++cur_bv_ind;
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getAllFullDataFromIntervalBV" + QString(e.what()));
 	}
-	return true;
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getAllFullDataFromIntervalBV");
+	}
+	return false;
 }
 
 void ProcessFrameInf::getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map)
 {
-
-	QMutexLocker lock(&mutex);
-	auto itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
-							[tbv](const FrameInf& fi) {return fi.getBVList().contains(tbv);}
-	
-					);
-
-	bool first = true;
-	while(itr != frames_inf.end())
+	try
 	{
-		auto cbk_inf = itr->getCBKInf();
-		auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
-		if(first)
+		QMutexLocker lock(&mutex);
+		auto itr = std::find_if(frames_inf.begin(), frames_inf.end(), \
+								[tbv](const FrameInf& fi) {return fi.getBVList().contains(tbv);}
+	
+						);
+
+		bool first = true;
+		while(itr != frames_inf.end())
 		{
-			cbk_itr = cbk_inf.find(tbv);
-			first = false;
-		}
-		for(; cbk_itr != end; ++cbk_itr)
-		{
-			FrameInf::M_ARR_DATA& bv_inf = cbk_itr.value();
-
-			if(!bv_inf.contains(m_num))
-				continue;
-
-			QMap<WORD, WORD> m_map = bv_inf.value(m_num);
-
-			if(ret_map.isEmpty())
-				ret_map = m_map;
-			else
+			auto cbk_inf = itr->getCBKInf();
+			auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
+			if(first)
 			{
-				for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+				cbk_itr = cbk_inf.find(tbv);
+				first = false;
+			}
+			for(; cbk_itr != end; ++cbk_itr)
+			{
+				FrameInf::M_ARR_DATA& bv_inf = cbk_itr.value();
+
+				if(!bv_inf.contains(m_num))
+					continue;
+
+				QMap<WORD, WORD> m_map = bv_inf.value(m_num);
+
+				if(ret_map.isEmpty())
+					ret_map = m_map;
+				else
 				{
-					if(ret_map.contains(itr.key()))
-						return;
+					for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+					{
+						if(ret_map.contains(itr.key()))
+							return;
 			
-					ret_map.insert(itr.key(), itr.value());
+						ret_map.insert(itr.key(), itr.value());
+					}
 				}
 			}
 		}
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getMArrayForBV" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getMArrayForBV");
 	}
 }
 
@@ -1018,51 +1194,61 @@ BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
 
 void ProcessFrameInf::getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map)
 {
-	QMutexLocker lock(&mutex);
-	auto itr = frames_inf.begin();
-	while(itr != frames_inf.end())
+	try
 	{
-		auto cbk_inf = itr->getCBKInf();
-		auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
-
-		for(; cbk_itr != end; ++cbk_itr)
+		QMutexLocker lock(&mutex);
+		auto itr = frames_inf.begin();
+		while(itr != frames_inf.end())
 		{
-			FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+			auto cbk_inf = itr->getCBKInf();
+			auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
 
-			if(!bv_inf.contains(ProcessFrameInf::M23))
-				continue;
-
-			QMap<WORD, WORD> m_map = bv_inf.value(ProcessFrameInf::M23);
-			if(m_map.contains(1) && m_map.contains(2))
+			for(; cbk_itr != end; ++cbk_itr)
 			{
-				if(!ret_map.isEmpty())
-					return;
+				FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
 
-				quint32 bv = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
-				if((tbv * 4) == bv)
-					ret_map = m_map;
-			}
-			else if(!ret_map.isEmpty())
-			{
-				for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+				if(!bv_inf.contains(ProcessFrameInf::M23))
+					continue;
+
+				QMap<WORD, WORD> m_map = bv_inf.value(ProcessFrameInf::M23);
+				if(m_map.contains(1) && m_map.contains(2))
 				{
-					if(ret_map.contains(itr.key()))
+					if(!ret_map.isEmpty())
 						return;
 
-					ret_map.insert(itr.key(), itr.value());
+					quint32 bv = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
+					if((tbv * 4) == bv)
+						ret_map = m_map;
 				}
+				else if(!ret_map.isEmpty())
+				{
+					for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+					{
+						if(ret_map.contains(itr.key()))
+							return;
+
+						ret_map.insert(itr.key(), itr.value());
+					}
+				}
+				if(ret_map.count() == (getArrayNeedMsgs(ProcessFrameInf::M23) * 32))
+					return;
 			}
-			if(ret_map.count() == (getArrayNeedMsgs(ProcessFrameInf::M23) * 32))
-				return;
+			++itr;
 		}
-		++itr;
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getM23ForBV" + QString(e.what()));
+	}
+	catch(...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getM23ForBV");
 	}
 }
 
 QString ProcessFrameInf::compareUkpData(const QMap<int, QVariant>& et_map, 
 										const QList<QMap<WORD, WORD> >& receive_vals)
 {
-	QString err_str = "";
 	try
 	{
 		QList<EtalonData> et_ukp_list;
@@ -1095,9 +1281,13 @@ QString ProcessFrameInf::compareUkpData(const QMap<int, QVariant>& et_map,
 		ukp_checker.ProcessArray(msgData);
 		return ukp_checker.compareData(et_ukp_list);
 	}
-	catch(std::exception& exp)
+	catch(const std::exception& e)
 	{
-		return QString("\n") + exp.what();
+		return "\nОтладочная информация: исключение в ProcessFrameInf::compareUkpData" + QString(e.what());
+	}
+	catch(...)
+	{
+		return "\nОтладочная информация: неизвестное исключение в ProcessFrameInf::compareUkpData";
 	}
 }
 
@@ -1118,38 +1308,49 @@ void ReadFramesThread::run()
 {
 	while(working)
 	{
-		Sleep(wait_time);
-		QMutexLocker lock(&mtx);
-		QString fname = files.takeFirst();
-		working = !files.isEmpty();
-		QFile file(QString("%1/%2").arg(dir_path).arg(fname));
-		if(!file.open(QIODevice::ReadOnly))
+		try
 		{
-			emit toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
-			continue;
-		}
-		if(file.size() > 0xA00000)
-			toProtocol("Размер файла превышает допустимые 10 МБайт");
+			Sleep(wait_time);
+			QMutexLocker lock(&mtx);
+			QString fname = files.takeFirst();
+			working = !files.isEmpty();
+			QFile file(QString("%1/%2").arg(dir_path).arg(fname));
+			if(!file.open(QIODevice::ReadOnly))
+			{
+				emit toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+				continue;
+			}
+			if(file.size() > 0xA00000)
+				toProtocol("Размер файла превышает допустимые 10 МБайт");
 
-		if(((file.size() == 0x2500) && (mode != "ВТФ")) 
-			|| ((file.size() == 0x72A700) && (mode != "ПИ15"))
-			||((file.size() == 0x0EE8) && (mode != "ПИ8")))
+			if(((file.size() == 0x2500) && (mode != "ВТФ")) 
+				|| ((file.size() == 0x72A700) && (mode != "ПИ15"))
+				||((file.size() == 0x0EE8) && (mode != "ПИ8")))
+			{
+				emit toProtocol(QString("Размер файла %1 не соответствует режиму").arg(file.fileName()));
+			}
+			QByteArray ba = file.readAll();
+			file.close();
+
+			if(ba.isEmpty())
+				emit toProtocol(QString("Ошибка: открытия файла %1").arg(file.fileName()));
+
+			if(pfi)
+			{
+				emit infToFile(pfi->fetchInf(ba, false, false));
+				emit infToFile(QString("Прочитан файл %1").arg(file.fileName()));
+			}
+			else
+				toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
+							"Обработка кадра %1 невозможна.").arg(file.fileName()));
+		}
+		catch(const std::exception& e)
 		{
-			emit toProtocol(QString("Размер файла %1 не соответствует режиму").arg(file.fileName()));
+			emit toProtocol("Отладочная информация: исключение в ReadFramesThread::run" + QString(e.what()));
 		}
-		QByteArray ba = file.readAll();
-		file.close();
-
-		if(ba.isEmpty())
-			emit toProtocol(QString("Ошибка: открытия файла %1").arg(file.fileName()));
-
-		if(pfi)
+		catch(...)
 		{
-			emit infToFile(pfi->fetchInf(ba, false, false));
-			emit infToFile(QString("Прочитан файл %1").arg(file.fileName()));
+			emit toProtocol("Отладочная информация: неизвестное исключение в ReadFramesThread::run");
 		}
-		else
-			toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
-						"Обработка кадра %1 невозможна.").arg(file.fileName()));
 	}
 }

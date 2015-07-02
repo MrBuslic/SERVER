@@ -90,10 +90,13 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 	if (stateKF & 0xF)
 	{
 		OLSModuleDevice::sent = true;
-		
+		SErrorLog::Instance().writeln("ols callback");
 		OLSModuleDevice::string_end_mutex.lock();
+		SErrorLog::Instance().writeln("string end mutex locked from ols");
 		OLSModuleDevice::string_end = true;
+		SErrorLog::Instance().writeln("string end copy ols");
 		OLSModuleDevice::string_end_mutex.unlock();
+		SErrorLog::Instance().writeln("string end mutex unlocked from ols");
 	}
 		
 	if (stateKR & 0xF)

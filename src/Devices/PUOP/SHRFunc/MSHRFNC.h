@@ -226,5 +226,8 @@
 	*/
 	int GetChan(QString UST, int KR, QString SIGNAL);
 	
+
+	private:
+		QString LastMsgMKO;
 	//============================================================//
 	

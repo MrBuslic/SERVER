@@ -106,11 +106,17 @@ public:
 			}
 			return true;
 		}
-		catch(const std::exception& ex)
+		catch(const std::exception& e)
 		{
-			errStr = ex.what();
+			errStr = "\nОтладочная информация: исключение в Mchi_Descriptor::readXML" + QString(e.what());
 			return false;
 		}
+		catch(...)
+		{
+			errStr = "\nОтладочная информация: неизвестное исключение в Mchi_Descriptor::readXML";
+			return false;
+		}
+
 	}
 	std::map<int, MchiParInf> getMCHIInf() const
 	{
@@ -119,85 +125,97 @@ public:
 	int checkM23Data(const QMap<WORD, WORD>& mchi_inf, const QMap<int, QVariant>& et, QString& err_str)
 	{
 		int res = 0;
-		QVariantList word_list;
-
-		err_str = "";
-		std::copy(mchi_inf.begin(), mchi_inf.end(), std::back_inserter(word_list));
-
-		for(auto et_itr(et.begin()), et_end(et.end());  et_itr != et_end; ++et_itr)
+		try
 		{
-			WORD num = et_itr.key() + 1;
-			if(mchi_inf_map.find(num) == mchi_inf_map.end())
-			{
-				err_str += QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size());
-				res = 2;
-				continue;
-			}
-			MchiParInf mpi = mchi_inf_map[num];
+			QVariantList word_list;
 
-			if(mpi.msg_num  < 0 || mpi.msg_num  > 15)
-			{
-				err_str += QString("Неправильный номер сообщения %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1);
-				res = 1;
-				continue;
-			}
-			int start_ind = mpi.msg_num * 32;
-			if(word_list.count() < start_ind)
-			{
-				err_str += QString("Количества принятых данных для параметра %1 недостаточно. Проверка невозможна")
-									.arg(num).arg(mchi_inf_map.size());
-				res = 1;
-				continue;
-			}
-			if((mpi.st_word == -1) || (mpi.end_word == -1))
-			{
-				err_str +=  QString("Не заданы номер слова в описании параметра №%1(%2)")
-									.arg(num).arg(QString().fromStdString(mpi.name));
-				res = 1;
-				continue;
-			}
+			err_str = "";
+			std::copy(mchi_inf.begin(), mchi_inf.end(), std::back_inserter(word_list));
 
-			if((mpi.st_bit == -1) || (mpi.end_bit == -1))
+			for(auto et_itr(et.begin()), et_end(et.end());  et_itr != et_end; ++et_itr)
 			{
-				quint64 val = 0;
-				bool two_msg = (mpi.st_word > mpi.end_word);
-				int tmp_end_word = two_msg ? 32 + mpi.end_word : mpi.end_word;
-				for(int i = mpi.st_word, j = 0; i <= mpi.end_word; ++i, ++j)
+				WORD num = et_itr.key() + 1;
+				if(mchi_inf_map.find(num) == mchi_inf_map.end())
 				{
-					quint64 tmp = WORD(word_list[i +start_ind].toInt());
-					val = val | tmp << (16 * j);
-					if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
-						++i;
+					err_str += QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size());
+					res = 2;
+					continue;
 				}
-				if(mpi.data_type == MchiParInf::INT)
-					err_str += compareWithLimit<quint64>(val, et_itr.value(), mpi.err, mpi);
+				MchiParInf mpi = mchi_inf_map[num];
 
-				if(mpi.data_type == MchiParInf::DOUBLE)
-					err_str += compareWithLimit<double>(val, et_itr.value(), mpi.err, mpi);
-
-				if(mpi.data_type == MchiParInf::UTC)
-					err_str += compareUTC(val, et_itr.value().toString(), 
-								QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
-			}
-			else
-			{
-				if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) 
-									 || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) 
-									 || (mpi.st_word < 0))
+				if(mpi.msg_num  < 0 || mpi.msg_num  > 15)
 				{
-					err_str += QString("Не правильно заданы номера бит в описании параметра №%1(%2)")
+					err_str += QString("Неправильный номер сообщения %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1);
+					res = 1;
+					continue;
+				}
+				int start_ind = mpi.msg_num * 32;
+				if(word_list.count() < start_ind)
+				{
+					err_str += QString("Количества принятых данных для параметра %1 недостаточно. Проверка невозможна")
+										.arg(num).arg(mchi_inf_map.size());
+					res = 1;
+					continue;
+				}
+				if((mpi.st_word == -1) || (mpi.end_word == -1))
+				{
+					err_str +=  QString("Не заданы номер слова в описании параметра №%1(%2)")
 										.arg(num).arg(QString().fromStdString(mpi.name));
+					res = 1;
+					continue;
+				}
+
+				if((mpi.st_bit == -1) || (mpi.end_bit == -1))
+				{
+					quint64 val = 0;
+					bool two_msg = (mpi.st_word > mpi.end_word);
+					int tmp_end_word = two_msg ? 32 + mpi.end_word : mpi.end_word;
+					for(int i = mpi.st_word, j = 0; i <= mpi.end_word; ++i, ++j)
+					{
+						quint64 tmp = WORD(word_list[i +start_ind].toInt());
+						val = val | tmp << (16 * j);
+						if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
+							++i;
+					}
+					if(mpi.data_type == MchiParInf::INT)
+						err_str += compareWithLimit<quint64>(val, et_itr.value(), mpi.err, mpi);
+
+					if(mpi.data_type == MchiParInf::DOUBLE)
+						err_str += compareWithLimit<double>(val, et_itr.value(), mpi.err, mpi);
+
+					if(mpi.data_type == MchiParInf::UTC)
+						err_str += compareUTC(val, et_itr.value().toString(), 
+									QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
 				}
 				else
 				{
-					WORD val = WORD(word_list[mpi.st_word + start_ind].toUInt());
-					val = val << (15 - mpi.end_bit);
-					val = val >> (15 - mpi.end_bit + mpi.st_bit);
-					err_str += compareWithLimit<WORD>(val, et_itr.value(), mpi.err, mpi);
+					if((mpi.st_bit > 15) || (mpi.end_word > 32) || (mpi.end_word < mpi.st_word) 
+										 || (mpi.st_word > mpi.end_word) || (mpi.st_bit < 0) 
+										 || (mpi.st_word < 0))
+					{
+						err_str += QString("Не правильно заданы номера бит в описании параметра №%1(%2)")
+											.arg(num).arg(QString().fromStdString(mpi.name));
+					}
+					else
+					{
+						WORD val = WORD(word_list[mpi.st_word + start_ind].toUInt());
+						val = val << (15 - mpi.end_bit);
+						val = val >> (15 - mpi.end_bit + mpi.st_bit);
+						err_str += compareWithLimit<WORD>(val, et_itr.value(), mpi.err, mpi);
+					}
 				}
 			}
 		}
-
+		catch(const std::exception& e)
+		{
+			err_str = "\nОтладочная информация: исключение в Mchi_Descriptor::checkM23Data" + QString(e.what());
+			return false;
+		}
+		catch(...)
+		{
+			err_str = "\nОтладочная информация: неизвестное исключение в Mchi_Descriptor::checkM23Data";
+			return false;
+		}
 		return res;
 	}
 	static QString compareUTC(const QVariant& val, const QString& et, const QString& name, const QString& desc)
@@ -224,59 +242,74 @@ public:
 				.arg(et_val, 8, 16, QChar('0'))
 				: "";
 		}
-		catch (std::exception& e)
+		catch(const std::exception& e)
 		{
-			return e.what();
+			return "Отладочная информация: исключение в Mchi_Descriptor::compareUTC" + QString(e.what());
+		}
+		catch(...)
+		{
+			return "Отладочная информация: неизвестное исключение в Mchi_Descriptor::compareUTC";
 		}
 	}
 	template<typename T>
 	static QString compareWithLimit(const QVariant& val, const QVariant& et, const QVariant& err, const ParInfBase& mpi)
 	{
 		QString err_str = "";
-		T real_val = val.value<T>() * T(mpi.dem);
-		T et_val =  et.value<T>() * T(mpi.dem);
-		T tmp_err = err.value<T>();
-		if((real_val < (et_val - tmp_err)) || (real_val > (et_val + tmp_err)))
+		try
 		{
-			QString str_val = "", et_str_val = "";
-			if(!mpi.def_vals.isEmpty())
+			T real_val = val.value<T>() * T(mpi.dem);
+			T et_val =  et.value<T>() * T(mpi.dem);
+			T tmp_err = err.value<T>();
+			if((real_val < (et_val - tmp_err)) || (real_val > (et_val + tmp_err)))
 			{
-				et_str_val = QString("%1(%2)").arg(et_val).arg(mpi.def_vals.contains(WORD(et_val)) ? mpi.def_vals[WORD(et_val)] : "Неизвестное значение");
-				if(!mpi.def_vals.contains(WORD(real_val)))
+				QString str_val = "", et_str_val = "";
+				if(!mpi.def_vals.isEmpty())
 				{
-					str_val = QString("%1(%2)").arg(real_val).arg("Неизвестное значение");
-					et_str_val = "\nДопустимые значения:";
-					for(auto itr(mpi.def_vals.begin()), end(mpi.def_vals.end()); itr != end; ++itr)
-						et_str_val += QString("\n%1(%2)").arg(itr.key()).arg(itr.value());
-				}
-				else
-					str_val = QString("%1(%2)").arg(real_val).arg(mpi.def_vals[WORD(real_val)]);
+					et_str_val = QString("%1(%2)").arg(et_val).arg(mpi.def_vals.contains(WORD(et_val)) ? mpi.def_vals[WORD(et_val)] : "Неизвестное значение");
+					if(!mpi.def_vals.contains(WORD(real_val)))
+					{
+						str_val = QString("%1(%2)").arg(real_val).arg("Неизвестное значение");
+						et_str_val = "\nДопустимые значения:";
+						for(auto itr(mpi.def_vals.begin()), end(mpi.def_vals.end()); itr != end; ++itr)
+							et_str_val += QString("\n%1(%2)").arg(itr.key()).arg(itr.value());
+					}
+					else
+						str_val = QString("%1(%2)").arg(real_val).arg(mpi.def_vals[WORD(real_val)]);
 
-				err_str = QString("\nНесовпадение параметра %1(%2) действ. знач. %3 с эталоном %4").arg(QString().fromStdString(mpi.name)).arg(QString().fromStdString(mpi.desc)).arg(str_val).arg(et_str_val);
-			}
-			else
-			{
-				str_val = QString("%1%2").arg(real_val).arg(QString::fromStdString(mpi.abbr));
-				if(tmp_err)
-				{
-					err_str = QString("\nВыход параметра %1(%2) действ. знач. %3 за пределы при текущем эталоне(от %4 до %5)")
-						.arg(QString().fromStdString(mpi.name))
-						.arg(QString().fromStdString(mpi.desc))
-						.arg(str_val)
-						.arg(et_val - tmp_err)
-						.arg(et_val + tmp_err);
+					err_str = QString("\nНесовпадение параметра %1(%2) действ. знач. %3 с эталоном %4").arg(QString().fromStdString(mpi.name)).arg(QString().fromStdString(mpi.desc)).arg(str_val).arg(et_str_val);
 				}
 				else
 				{
+					str_val = QString("%1%2").arg(real_val).arg(QString::fromStdString(mpi.abbr));
+					if(tmp_err)
+					{
+						err_str = QString("\nВыход параметра %1(%2) действ. знач. %3 за пределы при текущем эталоне(от %4 до %5)")
+							.arg(QString().fromStdString(mpi.name))
+							.arg(QString().fromStdString(mpi.desc))
+							.arg(str_val)
+							.arg(et_val - tmp_err)
+							.arg(et_val + tmp_err);
+					}
+					else
+					{
 
-					err_str = QString("\nНесовпадение параметра %1(%2) действ. знач. %3 эталон %4")
-						.arg(QString().fromStdString(mpi.name))
-						.arg(QString().fromStdString(mpi.desc))
-						.arg(str_val)
-						.arg(et_val);
+						err_str = QString("\nНесовпадение параметра %1(%2) действ. знач. %3 эталон %4")
+							.arg(QString().fromStdString(mpi.name))
+							.arg(QString().fromStdString(mpi.desc))
+							.arg(str_val)
+							.arg(et_val);
 					
+					}
 				}
 			}
+		}
+		catch(const std::exception& e)
+		{
+			err_str = "Отладочная информация: исключение в Mchi_Descriptor::compareWithLimit" + QString(e.what());
+		}
+		catch(...)
+		{
+			err_str = "Отладочная информация: неизвестное исключение в Mchi_Descriptor::compareWithLimit";
 		}
 		return err_str;
 	}

@@ -128,8 +128,8 @@ double PanelData::getAverageTM(QFile* file)
 		else
 		{
 			ok_list.push_back((*itr)->getOKNum());
-			QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
-				Q_ARG(QVariantList, QVariantList() << QString((*itr)->getDesc() + " неисправен")));
+			/*QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
+				Q_ARG(QVariantList, QVariantList() << QString((*itr)->getDesc() + " неисправен")));*/
 		}
 		if(file)
 			str += QString("%1|").arg((*itr)->isWork() ? QString::number((*itr)->getTM()) : "n/a");
@@ -152,12 +152,12 @@ void PanelData::updateTM(const int& id, const QVariantList& vals)
 	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++itr)
 		(*itr)->updateTM(id, vals);
 
-	for(auto itr(off_sensors.begin()), end(off_sensors.end()); itr != end; ++itr)
+	/*for(auto itr(off_sensors.begin()), end(off_sensors.end()); itr != end; ++itr)
 	{
 		if(!(*itr)->isWork())
 			QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
 				Q_ARG(QVariantList, QVariantList() << QString((*itr)->getDesc() + " неисправен")));
-	}
+	}*/
 }
 
 void PanelData::setSensorsStates(const QList<int>& ok_list, bool state)

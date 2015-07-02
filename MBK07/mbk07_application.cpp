@@ -33,27 +33,13 @@ MBK07Appl::~MBK07Appl()
 		turn_off();
 }
 
-bool MBK07Appl::connect_kpa()
+bool MBK07Appl::connect_gen()
 {
 	try
 	{
+		if (_ag_sock.state() == QAbstractSocket::ConnectedState)
+			_ag_sock.disconnect();
 		QSettings tmp_settings("Cometa", "СПО МКПА МЦА");
-		if (_sock.state() == QAbstractSocket::ConnectedState)
-			_sock.disconnect();
-		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), 10001/*Порт указан в документации.*/);
-		if (!_sock.waitForConnected(3000))
-			throw std::exception(QString("Соединение со стойкой РМ МБК07 не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
-
-		int kkk = _sock.socketType();
-
-		CmdToSockbuf(LINK_CONFIRM, 2);		// запись в sockbuf (с вычислением длины и КС) команды запроса подтверждения наличия связи.
-											// команда без параметров, поэтому длина команды = 2 байта (ИД команды)
-		SendPacket (2, 5000);
-
-		turn_on();
-		cur_mode = PI15;
-
-
 		_ag_sock.connectToHost(tmp_settings.value("IP_gen", "192.168.1.224").toString(), 5025/*Порт для команд формата SCPI. Указан в документации.*/);
 		if (!_ag_sock.waitForConnected(5000))
 			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
@@ -62,7 +48,39 @@ bool MBK07Appl::connect_kpa()
 		if (!_ag_sock.waitForBytesWritten(2000))
 			throw std::exception(QString("Команда на включение RF выхода не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 
-		rm_connected = true;
+	}
+	catch(std::exception& err)
+	{
+		emit toLog(err.what(), 2);
+		emit toProtocol(err.what());
+		return false;
+	}
+	return true;
+}
+
+bool MBK07Appl::connect_kpa()
+{
+	try
+	{
+		rm_connected = false;
+		QSettings tmp_settings("Cometa", "СПО МКПА МЦА");
+		if (_sock.state() == QAbstractSocket::ConnectedState)
+			_sock.disconnect();
+		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), 10001/*Порт указан в документации.*/);
+		if (!_sock.waitForConnected(3000))
+			throw std::exception(QString("Соединение со стойкой РМ МБК07 не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
+
+		CmdToSockbuf(LINK_CONFIRM, 2);		// запись в sockbuf (с вычислением длины и КС) команды запроса подтверждения наличия связи.
+											// команда без параметров, поэтому длина команды = 2 байта (ИД команды)
+		SendPacket (2, 5000);
+
+		turn_on();
+		cur_mode = PI15;
+
+		if (connect_gen())
+			rm_connected = true;
+		else
+			return false;
 	}
 	catch(std::exception& err)
 	{
@@ -79,6 +97,10 @@ bool MBK07Appl::set_lit(double n)
 	{
 		if (!rm_connected)
 			if (!connect_kpa())
+				return false;
+
+		if (_ag_sock.state() != QAbstractSocket::ConnectedState)
+			if (!connect_gen())
 				return false;
 
 		if (!secured)
