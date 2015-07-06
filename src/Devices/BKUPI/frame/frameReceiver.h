@@ -217,10 +217,6 @@ public:
 	{
 		return frames_path;
 	}
-	void setFramesDir(const QString& dir)
-	{
-		frames_path = QCoreApplication::applicationDirPath() + "/" + dir;
-	}
 	void setReceiveFramesFlag(bool receiveFlag)
 	{
 		bool tmp = need_receive_frames;
@@ -252,6 +248,14 @@ public:
 		 hat_size = frame_hat_size;
 	}
 	QByteArray getFrameWithPSPFullName(int i, QString& fname) const;
+	bool setDefaultPath(const QString& path)
+	{
+		if(!checkPath(path))
+			return false;
+	
+		default_frames_path = path;
+		return true;
+	}
 protected:
 	void run();
 private:
@@ -259,6 +263,7 @@ private:
 	QHostAddress serv_adr;
 	QString default_frames_path;
 	QString frame_name_templ;
+	QString before_clean_path;
 	quint32 need_frame_num;
 	bool imit_inf;
 	int psp_size;

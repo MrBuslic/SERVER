@@ -364,10 +364,8 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 	default_frames_path(QCoreApplication::applicationDirPath() + "/RECEIVE_INFO/frames"),
 	frame_num(0), imit_inf(false), need_frame_num(-1), frame_name_templ("frame%1.bin"), hat_size(64), listenServer(0)
 {
+	before_clean_path = "BEFORE_CLEAN";
 	frames_path = default_frames_path;
-	//checkPath(frames_path);
-	checkPath(frames_path);
-	checkPath(getFramesPathWithPSP());
 	connect(&pfi, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
 }
 
@@ -546,12 +544,28 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 {
 	try
 	{
+		//С МКИ
+		QString bf_clean_fname = QString("%1/%2/%3")
+									.arg(frames_path)
+									.arg(before_clean_path)
+									.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+
+		QFile frame_file1(bf_clean_fname);
+		if(!frame_file1.open(QIODevice::WriteOnly))
+			toProtocol(QString("Ошибка: невозможно создать файл %1").arg(bf_clean_fname));
+		else
+		{
+			frame_file1.write(receive_inf, receive_inf.count());
+			frame_file1.close();
+		}
+		//Удаляем информацию МКИ
 		receive_inf.remove(0, msgHeaderLen);
 
 		QString inf_str = QString("\nОбработка информации принятого кадра %3 №%1 %2")
 							.arg(frame_num)
 							.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 							.arg(cur_mode);
+
 		checkHatAndRemove(receive_inf);
 		checkFrameAndRemoveSpecInf(receive_inf);
 		QString f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
@@ -561,11 +575,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 		if(!frame_file3.open(QIODevice::WriteOnly))
 		{
 			toProtocol(QString("Ошибка: невозможно создать файл %1").arg(f_name));
-			return false;
+			//return false;
 		}
-		frame_file3.write(receive_inf, receive_inf.count());
-		frame_file3.close();
-
+		else
+		{
+			frame_file3.write(receive_inf, receive_inf.count());
+			frame_file3.close();
+		}
+		//Удаляем ПСП
 		removePSP(receive_inf);
 
 		f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
@@ -825,12 +842,12 @@ bool FrameTcpReceiver::checkPath(QString path)
 	QDir dir(path);
 	if(!dir.exists())
 		return dir.mkpath(path);
-	else
+	/*else
 	{
 		bool res= true;
 		foreach(QString dirFile, dir.entryList(QDir::NoDotAndDotDot | QDir::Files))
 			res &= dir.remove(dirFile);
-	}
+	}*/
 	return true;
 }
 
@@ -985,7 +1002,7 @@ bool FrameTcpReceiver::setFramesPath(const QString& new_path)
 		if(!frames_path.contains(QRegExp("^\\w\\:.*")))
 			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/"  : "") + frames_path;
 	}
-	if(!checkPath(getFramesPathWithPSP()) || !checkPath(QString("%1/BEFORE_CLEAN").arg(frames_path)))
+	if(!checkPath(getFramesPathWithPSP()) || !checkPath(QString("%1/%2").arg(frames_path).arg(before_clean_path)))
 		return false;
 	
 	return true;

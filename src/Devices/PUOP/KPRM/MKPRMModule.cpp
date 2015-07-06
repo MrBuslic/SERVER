@@ -881,3 +881,12 @@ bool MKPRMReceiver::setFramesPath(const QString& new_path)
 
 	return true;
 }
+
+bool MKPRMReceiver::checkPath(QString path)
+{
+	QDir dir(path);
+	if(!dir.exists())
+		return dir.mkpath(path);
+
+	return true;
+}

@@ -764,3 +764,28 @@ void MApplication::clearVchList()
 	}
 	ctrl_vch_list.clear();
 }
+
+void MApplication::setDefaultPath(const QString& path)
+{
+	bool res = false;
+	try
+	{
+		res = (frame_source == MKI)
+			? (*getModuleReference<MKIModule>())->getFrameReceiver().setDefaultPath(path)
+			: (*getModuleReference<MKPRMModule>())->getFrameReceiver().setDefaultPath(path);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + "(Кадровый сервер). " + err.what());
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в Кадровом сервере в setDefaultPath %1:%2").arg(__FILE__).arg(__LINE__));
+	}
+
+	if(res)
+		toProtocol(QString("Текущий путь приема кадров по умолчанию %1").arg(path)); 
+	else
+		toProtocol(QString("Ошибка смены директории приема кадров по умолчанию: невозможно создать путь %1")
+					.arg(path)); 
+}

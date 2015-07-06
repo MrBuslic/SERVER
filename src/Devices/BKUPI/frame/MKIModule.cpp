@@ -36,9 +36,8 @@ void MKIModuleDevice::startMKIListen()
 	//ftr.startListen();
 	ftr.start();
 }
-void MKIModuleDevice::startMKIReceiveFrames(const quint32& N, const QString& dirName)
+void MKIModuleDevice::startMKIReceiveFrames(const quint32& N)
 {
-	ftr.setFramesDir(dirName);
 	ftr.setReceiveFramesFlag(true);
 	ftr.setMaxReceiveFrames(N);
 }

@@ -1624,7 +1624,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	frame_source = MKI;
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
-	mki_dev->startMKIReceiveFrames(N, IMYA_PAPKI);
+	mki_dev->startMKIReceiveFrames(N);
 
 	return res;
 }

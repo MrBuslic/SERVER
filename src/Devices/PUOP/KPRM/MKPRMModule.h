@@ -88,9 +88,18 @@ public:
 	{
 		return pfi;
 	}
+	bool setDefaultPath(const QString& path)
+	{
+		if(!checkPath(path))
+			return false;
+	
+		default_frames_path = path;
+		return true;
+	}
 protected:
 	void run();
 private:
+	bool checkPath(QString path);
 	quint32 need_frames;
 	QString default_frames_path;
 	MKPRMModuleDevice* mkprm_dev;

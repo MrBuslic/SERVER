@@ -338,6 +338,7 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
+	void setDefaultPath(const QString& path);
 	void stopSendFrameInf();
 	void kpiSended();
 	void fullKontrolInf(FrameInf* ind, bool sync_frame);
