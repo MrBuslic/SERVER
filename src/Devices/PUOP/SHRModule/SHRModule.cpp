@@ -120,11 +120,12 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 				SSignalClass::Instance().toProtocol(QString("Выдан сигнал %1").arg(Name_Signals.at(i)));
 				if (tm[i])
 				{
-					if (tm[i]>1000)
+					if (tm[i]>100)
 					{
-						for (int ii = 0; ii<(tm[i]/1000); ii++)
+						int tmp_count = tm[i]/100;
+						for (int ii = 0; ii<tmp_count; ++ii)
 						{
-							Sleep(1000);
+							Sleep(100);
 							QApplication::processEvents();
 						}
 					}
@@ -141,11 +142,12 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 					continue;
 				if (tm[i])
 				{
-					if (tm[i]>1000)
+					if (tm[i]>100)
 					{
-						for (int ii = 0; ii<(tm[i]/1000); ii++)
+						int tmp_count = tm[i]/100;
+						for (int ii = 0; ii<tmp_count; ++ii)
 						{
-							Sleep(1000);
+							Sleep(100);
 							QApplication::processEvents();
 						}
 					}

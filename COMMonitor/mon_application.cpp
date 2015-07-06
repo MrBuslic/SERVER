@@ -25,7 +25,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false)
 		mko_monitor->add_client();
 
 		connect(mko_monitor, SIGNAL(toLogList(QVariantList)),
-			this, SIGNAL(toLogList(QVariantList)));
+			this, SIGNAL(toLogList(QVariantList)), Qt::DirectConnection);
 		connect(mko_monitor, SIGNAL(toProtocolList(QVariantList)),
 			this, SIGNAL(toProtocolList(QVariantList)));
 		connect(mko_monitor, SIGNAL(NPKError(int, QString)),
@@ -35,9 +35,9 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false)
 		connect(mko_monitor, SIGNAL(checkAliveSignal()),
 			this, SLOT(checkAlive()));
 		connect(mko_monitor, SIGNAL(KSFound(int, int, QVariantList, int)),
-			this, SIGNAL(KSFound(int, int, QVariantList, int)));
+			this, SIGNAL(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
 		connect(mko_monitor, SIGNAL(tmChanged(QVariantList)),
-			this, SIGNAL(tmChanged(QVariantList)));
+			this, SIGNAL(tmChanged(QVariantList)), Qt::DirectConnection);
 
 		connect(mko_monitor, SIGNAL(OnboardTimeTick(int, QDateTime)),
 			this, SIGNAL(OnboardTimeTick(int, QDateTime)), Qt::DirectConnection);

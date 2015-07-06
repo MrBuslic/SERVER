@@ -243,6 +243,16 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	if(!id_list.contains(id))
 		return;
 
+	/*if(!mko_msg.words.isEmpty())
+	{
+		QString tmp_words_str = "";
+		int i = 0;
+		foreach(QVariant val, mko_msg.words)
+			tmp_words_str += QString("№%1: 0x%2 ").arg(++i).arg(val.toUInt(), 4, 16, QChar('0'));
+	
+		//отладочный вывод слов
+		file.write(QString("\nADR: %1 SUBADR: %2 WORDS: %3\n").arg(mko_msg.addr).arg(mko_msg.saddr).arg(tmp_words_str).toUtf8());
+	}*/
 	//проверка состояния СКУ СГО и обновления списка доступных датчиков
 	bool prev_state = sku_reserve.getState();
 	if(prev_state != sku_reserve.updateSkuState(mko_msg))
@@ -386,21 +396,21 @@ void TMS_Listener::createSKUData()
 
 	st.beginGroup("service_data");
 
-	QVariantList main_sen_ok_list = QVariantList() << 17288 << 17304 << 17320 << 17336 
+	QVariantList res_sen_ok_list = QVariantList() << 17288 << 17304 << 17320 << 17336 
 												   << 17352 << 17368 << 17384 << 17400
 												   << 17416 << 17432 << 17448 << 17464 
 												   << 17480 << 17496 << 17512 << 17528;
 
-	sku_main.setData(checkVal(st, "SKU_MAIN_ok", 2701).toUInt(), 
-			checkVal(st, "SKU_MAIN_sensors_ok_list", main_sen_ok_list).toList());
+	sku_reserve.setData(checkVal(st, "SKU_RESERVE_ok", 2700).toUInt(), 
+		checkVal(st, "SKU_RESERVE_sensors_ok_list", res_sen_ok_list).toList());	
 
-	QVariantList res_sen_ok_list = QVariantList() << 17000 << 17016 << 17032 << 17048 
+	QVariantList main_sen_ok_list = QVariantList() << 17000 << 17016 << 17032 << 17048 
 												  << 17064 << 17080 << 17096 << 17112 
 												  << 17128 << 17144 << 17160 << 17176 
 												  << 17192 << 17208 << 17224 << 17256;
 
-	sku_reserve.setData(checkVal(st, "SKU_RESERVE_ok", 2700).toUInt(), 
-		checkVal(st, "SKU_RESERVE_sensors_ok_list", res_sen_ok_list).toList());	
+	sku_main.setData(checkVal(st, "SKU_MAIN_ok", 2701).toUInt(), 
+			checkVal(st, "SKU_MAIN_sensors_ok_list", main_sen_ok_list).toList());
 	
 	st.endGroup();
 }

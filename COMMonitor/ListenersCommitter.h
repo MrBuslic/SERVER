@@ -9,7 +9,7 @@
 class ListenersCommitter : public QThread
 {
 	Q_OBJECT
-	static const int TIMER_DELAY = 20; // in ms
+	static const int TIMER_DELAY = 20; // in ms // DELAYS: try 13
 
 	// Список сообщений
 	Mko_Monitor::msg_list msgs_1;

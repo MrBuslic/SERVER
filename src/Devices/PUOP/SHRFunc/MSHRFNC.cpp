@@ -1086,7 +1086,7 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 		else
 			PrintMsgMKO2(-1, adr, sadr, tr, count, &shri.MKODATA[0]);
 
-		toProtocol(QString("%1 - ошибка %1").arg(LastMsgMKO).arg(err.what()));
+		toProtocol(QString("%1 - ошибка %2").arg(LastMsgMKO).arg(err.what()));
 		return 2;
 	}
 }
