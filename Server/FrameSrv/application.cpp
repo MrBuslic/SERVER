@@ -55,7 +55,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 
 
 QString MApplication::settings_fname = "settings.txt";
-
+//Про дисконнекты - это тест
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), frame_source(MKI)
 {
@@ -66,9 +66,19 @@ MApplication::MApplication(QObject *parent)
 	QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor(), SLOT(timeStamp(QString&)));
 
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+
+	disconnect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)));
+
+	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
+	disconnect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)));
+
+	disconnect(signalObj, SIGNAL(toFrameLogs(QString)), this, SIGNAL(toFrameLog(QString)));
+
+	disconnect(&rf_th,  SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)));
+
+	disconnect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)));
 	
-	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), \
-			Qt::DirectConnection);
+	disconnect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)));
 
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
@@ -104,6 +114,12 @@ MApplication::MApplication(QObject *parent)
 		MKIModule* mki_module = addModule<MKIModule>(false);
 		auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
+		disconnect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
+
+		disconnect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
+								SLOT(infToFile(QString)));
+
 		connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
@@ -112,6 +128,12 @@ MApplication::MApplication(QObject *parent)
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
 		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+
+		disconnect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
+
+		disconnect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
+								SLOT(infToFile(QString)));
 
 		connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));

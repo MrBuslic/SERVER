@@ -141,7 +141,7 @@ public:
 							int block_count, QString& err_str);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
 	void getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf);
-	int getFramesCount()
+	int receiveFramesCount()
 	{
 		QMutexLocker lock(&mutex);
 		return frames_inf.size();
