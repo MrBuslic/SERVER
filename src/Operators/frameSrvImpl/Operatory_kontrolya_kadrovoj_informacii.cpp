@@ -564,26 +564,29 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 								.arg(N).arg(receive).toStdString().c_str()
 								);
 
-	QByteArray vals;
+	
 	SCHBK.clear();
 	int len = 0;
 	DWORD tmp_schbk = 0;
+	
 	if(cur_mode != "ПИ15")
 	{
+		QList<SCHBKData> schbk_frames_list;
+		QByteArray vals;
 		switch(frame_source)
 		{
 			case MKI:
 			{
 				QList<FrameInf> receive_frames;
 				(*getModuleReference<MKIModule>())->getMKIReceiveFrames(receive_frames);
-				vals = receive_frames[N-1].getSCHBKData();
+				vals = receive_frames[N-1].getSCHBKFullByteArray();
 			}
 			break;
 			case MKPRM_TH:
 			{
 				QList<FrameInf> receive_frames;
 				(*getModuleReference<MKPRMModule>())->getReceiveFramesByTh(receive_frames);
-				vals = receive_frames[N - 1].getSCHBKData();
+				vals = receive_frames[N - 1].getSCHBKFullByteArray();
 			}
 			break;
 			default:
@@ -595,62 +598,74 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			}
 		}
 		QString tmp_str = "";
-		if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+		if(!FrameInf::checkDataSCHBK(vals, par_rez, schbk_frames_list, tmp_str))
 			throw std::logic_error(tmp_str.toStdString());
 
-		if(len == 31)
-			++len;
+		if(schbk_frames_list.count() > 0)
+			tmp_schbk = schbk_frames_list.at(0).getWORD();
 	}
 	else
 	{
 		QList<QByteArray> receive_frames;
-		bool stop_cycles = false;
-		int ind_j = - 1, first_str = par_rez[20] - 1, str_count = par_rez[21];
+		
 		switch(frame_source)
 		{
 			case MKI:
 			{
 				QList<FrameInf> tmp_receive_frames;
 				(*getModuleReference<MKIModule>())->getMKIReceiveFrames(tmp_receive_frames);
-				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
-					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
+				for(int i = N-1; i < receive; ++i)
+					receive_frames.push_back(tmp_receive_frames[i].getSCHBKFullByteArray());
 			}
 			break;
 			case MKPRM_TH:
 			{
 				QList<FrameInf> tmp_receive_frames;
 				(*getModuleReference<MKPRMModule>())->getReceiveFramesByTh(tmp_receive_frames);
-				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
-					receive_frames.push_back(tmp_receive_frames[i].getSCHBKData());
+				for(int i = N-1; i < receive; ++i)
+					receive_frames.push_back(tmp_receive_frames[i].getSCHBKFullByteArray());
 			}
 			break;
 			default:
 			{
 				MKPRMModuleDevice::vectx3 tmp_receive_frames;
 				tmp_receive_frames = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
-				for(int i = N-1; (i < receive) && !stop_cycles; ++i)
+				for(int i = N-1; i < receive; ++i)
 				{
 					QByteArray tmp_ba;
-					for(int j = first_str, end = str_count; (j < end) && !stop_cycles; ++j)
+					for(int j = 0, end = par_rez[0]; j < end; ++j)
 						tmp_ba.push_back(tmp_receive_frames[i][j][par_rez[22] - 1]);
 					receive_frames.push_back(tmp_ba);
 				}
 			}
 		}
-		for(int i = 0; (i < receive- N + 1); ++i)
+		QByteArray vals, schbk_tmp_ba;
+		QString tmp_str = "";
+		for(int i = N-1; i < receive; ++i)
 		{
+			QList<SCHBKData> schbk_frames_list;
 			vals = receive_frames[i];
-			QString tmp_str = "";
-			if(!FrameInf::checkDataSCHBK(vals, par_rez, tmp_str, tmp_schbk, len))
+			
+			if(!FrameInf::checkDataSCHBK(vals, par_rez, schbk_frames_list, tmp_str))
 				throw std::logic_error(tmp_str.toStdString());
-
-			if(len == 31)
+			
+			foreach(const SCHBKData& tmp, schbk_frames_list)
 			{
-				++len;
-				break;
+				if(tmp.getLen() > 0)
+					schbk_tmp_ba.append(tmp.getArr());
+
+				len = schbk_tmp_ba.count();
+				if(len == 32)
+					break;
+
+				else if(len > 32)
+					throw std::logic_error(QString("\nПревышение допустимой длины СЧБК %1 вместо 32.")
+												.arg(len).toStdString());
 			}
+			if(len == 32)
+				break;
 		}
-	
+		tmp_schbk = SCHBKData::convertSCHBKArrToWORD(schbk_tmp_ba, tmp_str);
 	}
 	
 	SCHBK.push_back(quint16(tmp_schbk >> 16));
@@ -1624,7 +1639,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	frame_source = MKI;
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
-	mki_dev->startMKIReceiveFrames(N);
+	mki_dev->startMKIReceiveFrames(N, IMYA_PAPKI);
 
 	return res;
 }
