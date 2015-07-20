@@ -56,7 +56,8 @@ public:
 	MKPRMReceiver(QObject* parent = 0);
 	int receiveFramesCount()
 	{
-		return pfi.getFramesCount();
+		int val = pfi.receiveFramesCount();
+		return (val <= MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 	bool setMode(const QString& mode, QList<int> params)
 	{

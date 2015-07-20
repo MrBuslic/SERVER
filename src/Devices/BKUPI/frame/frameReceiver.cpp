@@ -550,6 +550,20 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 									.arg(before_clean_path)
 									.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
 
+		if(receive_inf.count() < msgHeaderLen)
+		{
+			emit frameInfToFile(QString("Размер кадра %1 %2 меньше заголовка %3")
+									.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0'))).arg(receive_inf.count()).arg(msgHeaderLen));
+			return false;
+		}
+
+		if(receive_inf.count() < (bytes_in_str * str_count ))
+		{
+			emit frameInfToFile(QString("Размер кадра с МКИ %1 %2 меньше размера кадра после снятия ПСП %3")
+									.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0'))).arg(receive_inf.count()).arg(bytes_in_str * str_count));
+			return false;
+		}
+
 		QFile frame_file1(bf_clean_fname);
 		if(!frame_file1.open(QIODevice::WriteOnly))
 			toProtocol(QString("Ошибка: невозможно создать файл %1").arg(bf_clean_fname));
@@ -558,6 +572,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 			frame_file1.write(receive_inf, receive_inf.count());
 			frame_file1.close();
 		}
+	
 		//Удаляем информацию МКИ
 		receive_inf.remove(0, msgHeaderLen);
 
@@ -857,7 +872,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 	bool res = true;
 	try
 	{
-		QMap<int, QString> err_map;
+		static QMap<int, QString> err_map;
 		err_map.insert(1, "Ошибка строковой синхронизации (КС)");
 		err_map.insert(2, "Ошибка кадровой синхронизации (НК)");
 		err_map.insert(3, "Недопустимый размер кадра");

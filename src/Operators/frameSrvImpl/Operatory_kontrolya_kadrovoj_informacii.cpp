@@ -1,6 +1,53 @@
 #include <application.h>
 #include <tuple>
 
+void MApplication::checkFramesCount(int& receive, int& N)
+{
+	if(receive < N)
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
+								.arg(N).arg(receive).toStdString().c_str()
+								);
+
+	if((receive - N) >= MAX_FRAMES_IN_MEMORY)
+		throw std::logic_error(
+			QString("Задано для обработки недопустимое число кадров %1 в памяти хранится не более %2 от последнего кадра %3")
+								.arg(N).arg(MAX_FRAMES_IN_MEMORY).arg(receive).toStdString().c_str()
+								);
+	//Из максимального числа в памяти вычитаем отставание от текущего номера, \
+	а это и будет до какого
+	N = MAX_FRAMES_IN_MEMORY - (receive - N);
+
+	if( ((frame_source == MKI) || (frame_source == MKPRM_TH)) 
+						&& (receive > MAX_FRAMES_IN_MEMORY) )
+		receive = MAX_FRAMES_IN_MEMORY;
+}
+
+
+void MApplication::setParamsAndCheckData(QString& cur_mode, int& receive, QList<int>& par_rez, int& N)
+{
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		receive = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		receive = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
+
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
+	
+	checkFramesCount(receive, N);
+}
+
 int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 {
 	int res = SUCCESS;
@@ -179,34 +226,15 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 	QString cur_mode = "";
 	int frame_count = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		frame_count = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		frame_count = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
 
-	}
-
-	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
-		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. "
-		"Контроль невозможен.");
+	setParamsAndCheckData(cur_mode, frame_count, par_rez, N);
 
 	/*if(cur_mode == "ПИ15")
 		must_miss = 800; //минус 800 строк в режиме ПИ15 для СП*/
 
-	if(frame_count < N)
-		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-								.arg(N).arg(frame_count).toStdString().c_str()
-								);
+	if(cur_mode == "ВТФ")
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. "
+		"Контроль невозможен.");
 		
 	int et_count = ETALON1.count();
 	if(et_count != 32)
@@ -295,32 +323,8 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
-	}
-
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-
-
-	if(receive < N)
-		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-								.arg(N).arg(receive).toStdString().c_str()
-								);
-		
 	QList<unsigned short> local_array;
 	for(int frame_n = 1; frame_n <= N; ++frame_n)
 	{
@@ -405,30 +409,7 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-
-	}
-
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен.");
-
-	if(receive < N)
-		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-									.arg(N).arg(receive).toStdString().c_str()
-								);
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
 	QByteArray vals;
 	switch(frame_source)
@@ -540,29 +521,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-	}
-
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен.");
-
-	if(receive < N)
-		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-								.arg(N).arg(receive).toStdString().c_str()
-								);
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
 	
 	SCHBK.clear();
@@ -714,6 +673,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 								.arg(N).toLocal8Bit().data()
 							  );
 
+
 	int res = SUCCESS;
 
 	int imit_res = 0;
@@ -723,29 +683,8 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-	}
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-
-	if(receive < N)
-		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-								.arg(N).arg(receive).toStdString().c_str()
-								);
 	QList<WORD> local_array;
 	int words = 0, cur_fill_bits = 0;
 	if((MKI == frame_source) || (MKPRM_TH == frame_source))
@@ -843,37 +782,14 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 {
 	int res = SUCCESS;
 
-
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-	}
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
 	int flag = 0;
 	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
 	bool imitator = (flag == 0);
-	
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-
-	if(receive < N)
-		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
-								.arg(N).arg(receive).toStdString().c_str()
-								);
 		
 	if(imitator)
 	{
@@ -1271,32 +1187,7 @@ int MApplication::KONTROL_DTK_impl(int N)
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-	}
-
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-	
-	/*if(MKPRMModuleDevice::MKI == mkprm_dev->getCurrentSourceDevice())
-		throw std::logic_error("Текущий источник кадров - МКИ. Проверка на ДТК уже была проведена.");*/
-
-	if(receive < N)
-		throw std::logic_error((QString("Задано для обработки недопустимое число кадров %1 ") +
-									   "при числе принятых кадров %2")
-								.arg(N).arg(receive).toStdString().c_str()
-								);
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 		
 	for(int frame_n = 0; frame_n < N; ++frame_n)
 	{
@@ -1342,33 +1233,7 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 	QString cur_mode = "";
 	int receive = 0;
 	QList<int> par_rez;
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-	}
-
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-
-	/*if(MKPRMModuleDevice::MKI == mkprm_dev->getCurrentSourceDevice())
-		throw std::logic_error("Текущий источник кадров - МКИ. Проверка на КФК уже была проведена.");*/
-
-	if(receive < N)
-		throw std::logic_error((QString("Задано для обработки недопустимое число кадров ") +
-									   "%1 при числе принятых кадров %2")
-									.arg(N)
-									.arg(receive).toStdString().c_str()
-							  );
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
 	int cur_CHBN = 0;
 	
@@ -1433,30 +1298,7 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 		throw std::logic_error(std::string("Неправильный значение входного параметра 2 - %1.") + 
 							   "Значение должно быть в пределах 01 - 18.");
 
-	if(frame_source == MKI) 
-	{
-		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		cur_mode = mki_dev->get_mode();
-		receive = mki_dev->getReceiveFramesCount();
-		par_rez = mki_dev->Get_PAR_REZH();
-	}
-	else
-	{
-		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		cur_mode = mkprm_dev->get_mode();
-		receive = mkprm_dev->getReceiveFramesCount();
-		par_rez = mkprm_dev->Get_PAR_REZH();
-	}
-
-	if(cur_mode.isEmpty())
-		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен.");
-
-	if(receive < N)
-		throw std::logic_error((QString("Задано для обработки недопустимое число кадров ") +
-									   "%1 при числе принятых кадров %2")
-								.arg(N)
-								.arg(receive).toStdString().c_str()
-							  );
+	setParamsAndCheckData(cur_mode, receive, par_rez, N);
 
 	QString num_pi15 = "147", num_pi8 = "258", num_vtf = "36";
 

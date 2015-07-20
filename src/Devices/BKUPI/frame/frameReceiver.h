@@ -12,6 +12,8 @@
 
 #include <boost/thread/future.hpp>
 
+static int MAX_FRAMES_IN_MEMORY = 250;
+
 class MyTimer
 {
 public:
@@ -255,6 +257,11 @@ public:
 	
 		default_frames_path = path;
 		return true;
+	}
+	int receiveFramesCount()
+	{
+		int val = pfi.receiveFramesCount();
+		return (val <= MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 protected:
 	void run();

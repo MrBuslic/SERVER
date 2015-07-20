@@ -18,13 +18,36 @@ int Mko_Monitor::clients = 0;
 
 class MessageDumper : public MonitorListenerInterface, public MonitorServicesConsumer
 {
+	QFile msg_log;
+	unsigned int msg_count;
 public:
 	MessageDumper(MonitorServicesInterface* _pService) 
-		: MonitorServicesConsumer(_pService) { };
+		: MonitorServicesConsumer(_pService), msg_count(0)
+	{
+		QDir dir(QCoreApplication::applicationDirPath() + "/mko_msgs");
+		if(!dir.exists())
+			dir.mkpath(dir.absolutePath());
+
+		QString tm_log = QString("%1/%2_debug.log").arg(dir.absolutePath())
+			.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd.MM.yyyy"));
+		msg_log.setFileName(tm_log);
+		msg_log.open(QIODevice::WriteOnly | QIODevice::Text);
+	};
+
+	~MessageDumper()
+	{
+		msg_log.close();
+	}
 
 	bool IsFinished() const override { return false; }
 	void Commit(const OMNI_msg& mko_msg) override
 	{
+		msg_log.write(QString("#%1: %2 (%3 words)\n")\
+				.arg(++msg_count).arg(mko_msg.msg.c_str()).arg(mko_msg.words.length())\
+			.toUtf8());
+		if (msg_count % 100 == 0)
+			msg_log.flush();
+
 		pService->AppendToLog(
 			QVariantList() << mko_msg.receive \
 				<< QString(mko_msg.msg.c_str()) \

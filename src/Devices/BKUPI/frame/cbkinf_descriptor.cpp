@@ -306,11 +306,11 @@ bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& p
 }
 
 ProcessFrameInf::ProcessFrameInf(QObject* parent) 
-	: QObject(parent), prev_bv(0), frames_max(250)
+	: QObject(parent), prev_bv(0), frames_max(MAX_FRAMES_IN_MEMORY)
 {
 	modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
 	frames_max = MApplication::maxFrames();
-	frames_inf = boost::circular_buffer<FrameInf>(frames_max);
+	frames_inf = boost::circular_buffer<FrameInf>(MAX_FRAMES_IN_MEMORY);
 }
 
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)

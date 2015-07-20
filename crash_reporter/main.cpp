@@ -62,7 +62,7 @@ int main(int argc, char ** argv)
 	SingleAppChecker sap(mutex_name);
 	if(sap.InstanceExists())
 	{
-		//QMessageBox::information(0, "Ошибка", "Запуск программы невозможен : программа уже запущена, удалите программу из процессов.");
+		//QMessageBox::information(0, "РћС€РёР±РєР°", "Р—Р°РїСѓСЃРє РїСЂРѕРіСЂР°РјРјС‹ РЅРµРІРѕР·РјРѕР¶РµРЅ : РїСЂРѕРіСЂР°РјРјР° СѓР¶Рµ Р·Р°РїСѓС‰РµРЅР°, СѓРґР°Р»РёС‚Рµ РїСЂРѕРіСЂР°РјРјСѓ РёР· РїСЂРѕС†РµСЃСЃРѕРІ.");
 		//Another instance of breakpad already exists
 		return 0;
 	}

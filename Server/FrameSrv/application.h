@@ -398,6 +398,8 @@ signals:
 
 	void keepAlive();
 private:
+	void setParamsAndCheckData(QString& cur_mode, int& receive, QList<int>& par_rez, int& N);
+	void checkFramesCount(int& receive, int& N);
 	void clearVchList();
 	QString getPathForQ10Files(const QString& path);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
