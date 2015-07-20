@@ -412,8 +412,13 @@ void MApplication::frameDataForSync(const FrameInf& fi)
 	QVariantList res;
 	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
 	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
-	res.push_back(qlonglong(fi.getSCHBK()));
-	res.push_back(fi.getSCHBKLen());
+	auto schbk_list = fi.getSCHBKData();
+
+	qlonglong schbk_word = (schbk_list.count() > 0) ? schbk_list.at(0).getWORD() : 0;
+	int schbk_len = (schbk_list.count() > 0) ? schbk_list.at(0).getLen() : 0;
+
+	res.push_back(schbk_word);
+	res.push_back(schbk_len);
 
 	emit dataFromFrame(res);
 }

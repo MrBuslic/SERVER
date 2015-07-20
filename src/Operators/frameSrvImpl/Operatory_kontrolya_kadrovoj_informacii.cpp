@@ -651,6 +651,9 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			
 			foreach(const SCHBKData& tmp, schbk_frames_list)
 			{
+				if(tmp.getLen() == 32)
+					schbk_tmp_ba.clear();
+
 				if(tmp.getLen() > 0)
 					schbk_tmp_ba.append(tmp.getArr());
 
@@ -1639,7 +1642,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	frame_source = MKI;
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
-	mki_dev->startMKIReceiveFrames(N, IMYA_PAPKI);
+	mki_dev->startMKIReceiveFrames(N);
 
 	return res;
 }
