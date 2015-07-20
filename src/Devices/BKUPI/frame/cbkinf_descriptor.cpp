@@ -224,19 +224,21 @@ bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& 
 			//Ищем не нулевой элемент
 			auto tmp_itr = std::find_if(cur_itr, in_schbk_arr.end(), 
 				[&find_zero_vect](const BYTE& val)
+
 			{return !find_zero_vect.contains(quint8(val));}
 			);
 
 			if(tmp_itr == in_schbk_arr.end())
 				return true;//Остались ток нули;
-
+			
 			//Ищем окончание порции информации СЧБК, т.е. нулевой элемент
-			auto cur_itr = std::find_if(tmp_itr, in_schbk_arr.end(), 
+			auto tmp_end_itr = std::find_if(tmp_itr, in_schbk_arr.end(), 
 				[&find_zero_vect](const BYTE& val)
 			{return find_zero_vect.contains(quint8(val));}
 			);
 			
-			int len = std::distance(tmp_itr, cur_itr);
+			int len = std::distance(tmp_itr, tmp_end_itr);
+			std::advance(cur_itr, len);
 			if(len > 32)
 			{
 				ret_str += QString("\nПревышение допустимой длины СЧБК %1 вместо 32.").arg(len);
@@ -247,7 +249,7 @@ bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& 
 
 			tmp_shcbk_arr.resize(len);
 
-			std::copy(tmp_itr, cur_itr, tmp_shcbk_arr.begin());
+			std::copy(tmp_itr, tmp_end_itr, tmp_shcbk_arr.begin());
 			SCHBKData schbk(tmp_shcbk_arr, ret_str);
 			ret_list.push_back(schbk);
 

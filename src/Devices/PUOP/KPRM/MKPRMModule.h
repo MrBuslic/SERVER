@@ -57,7 +57,7 @@ public:
 	int receiveFramesCount()
 	{
 		int val = pfi.receiveFramesCount();
-		return (val <= MAX_FRAMES_IN_MEMORY) ? val : frame_num;
+		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 	bool setMode(const QString& mode, QList<int> params)
 	{

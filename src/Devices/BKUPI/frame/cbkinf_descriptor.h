@@ -16,7 +16,7 @@ class SCHBKData
 public:
 	SCHBKData(const QByteArray& ba, QString& ret_str) : schbk_arr(ba)
 	{
-		convertSCHBKArrToWORD(ba, ret_str);
+		schbk = convertSCHBKArrToWORD(ba, ret_str);
 	}
 	const QByteArray& getArr() const
 	{
@@ -24,7 +24,7 @@ public:
 	}
 	int getLen() const
 	{
-		return schbk_arr.count() - 1;
+		return schbk_arr.count();
 	}
 	WORD getWORD() const
 	{

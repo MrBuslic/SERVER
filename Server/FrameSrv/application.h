@@ -398,7 +398,7 @@ signals:
 
 	void keepAlive();
 private:
-	void setParamsAndCheckData(QString& cur_mode, int& receive, QList<int>& par_rez, int& N);
+	int setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, int& N);
 	void checkFramesCount(int& receive, int& N);
 	void clearVchList();
 	QString getPathForQ10Files(const QString& path);

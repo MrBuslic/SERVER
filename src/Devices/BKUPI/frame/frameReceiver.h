@@ -261,7 +261,7 @@ public:
 	int receiveFramesCount()
 	{
 		int val = pfi.receiveFramesCount();
-		return (val <= MAX_FRAMES_IN_MEMORY) ? val : frame_num;
+		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 protected:
 	void run();

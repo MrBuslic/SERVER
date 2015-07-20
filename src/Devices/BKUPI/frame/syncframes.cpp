@@ -27,7 +27,7 @@ void SyncFramesClass::receiveNewInf(QVariantList inf)
 	if(!receive_frame_inf)
 		return;
 
-	while(inf.count() <= MAX_IND)
+	while(inf.count() < MAX_IND)
 		inf << QVariant();
 
 	QMutexLocker locker(&mutex);
