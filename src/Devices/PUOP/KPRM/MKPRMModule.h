@@ -54,9 +54,10 @@ class MKPRMReceiver : public QThread
 	Q_OBJECT
 public:
 	MKPRMReceiver(QObject* parent = 0);
-	int receiveFramesCount() const
+	int receiveFramesCount()
 	{
-		return frame_num;//pfi.getFramesCount();
+		int val = pfi.receiveFramesCount();
+		return (val <= MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 	bool setMode(const QString& mode, QList<int> params)
 	{

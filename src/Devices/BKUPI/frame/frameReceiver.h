@@ -258,9 +258,10 @@ public:
 		default_frames_path = path;
 		return true;
 	}
-	int receiveFramesCount() const
+	int receiveFramesCount()
 	{
-		return frame_num;
+		int val = pfi.receiveFramesCount();
+		return (val <= MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 protected:
 	void run();
