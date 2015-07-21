@@ -227,7 +227,6 @@ bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& 
 
 			{return !find_zero_vect.contains(quint8(val));}
 			);
-
 			if(tmp_itr == in_schbk_arr.end())
 				return true;//Остались ток нули;
 			
@@ -236,9 +235,8 @@ bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& 
 				[&find_zero_vect](const BYTE& val)
 			{return find_zero_vect.contains(quint8(val));}
 			);
-			
 			int len = std::distance(tmp_itr, tmp_end_itr);
-			std::advance(cur_itr, len);
+			cur_itr = tmp_end_itr;
 			if(len > 32)
 			{
 				ret_str += QString("\nПревышение допустимой длины СЧБК %1 вместо 32.").arg(len);
@@ -497,8 +495,8 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 
 					prev_bv = tbv;
 					QTime time = QTime(0,0,0,0).addSecs(prev_bv * 4);
-					inf_str += "\nБлок информации ЦБК";
-					inf_str += QString("\nБортовое время: %1 (0x%2).")
+					inf_str += "\nБлок информации ЦБК ";
+					inf_str += QString("БВ: %1 (0x%2).")
 						.arg(time.toString("hh:mm:ss"))
 						.arg(prev_bv, 4, 16, QChar('0'));
 				}
@@ -522,14 +520,14 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 		}
 		if(!bv_frame_data.isEmpty())
 		{
-			inf_str += "\nМассивы блока данных: ";
+			inf_str += " Массивы блока данных: ";
 			for(auto itr(bv_frame_data.begin()), end(bv_frame_data.end()); itr != end; ++itr)
 			{
 				int ind = itr.key();
 				auto tmp_msgs = itr.value();
 				int need_msgs = getArrayNeedMsgs(ind);
 				QString m_arr_str = "";
-				if(!tmp_msgs.isEmpty())
+				/*if(!tmp_msgs.isEmpty())
 				{
 					QList<WORD> keys = tmp_msgs.keys();
 					int n = keys.count() / 32;
@@ -547,7 +545,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 							m_arr_str += " сообщ.)";
 						}
 					}
-				}
+				}*/
 				inf_str += QString("М%1%2 ").arg(itr.key() + 1).arg(m_arr_str);
 			}
 		}

@@ -428,21 +428,39 @@ int MApplication::get_receive_frames_count()
 	}
 	return 0;
 }
+#include <syncframes.h>
 
 void MApplication::frameDataForSync(const FrameInf& fi)
 {
-	QVariantList res;
-	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
-	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
 	auto schbk_list = fi.getSCHBKData();
+	QVariantList res;
+
+
+	res.insert(SyncFramesClass::KVIT_KPI, fi.getFindKvit() & FrameInf::DA_KPI);
+	res.insert(SyncFramesClass::KVIT_SCHZK, fi.getFindKvit() & FrameInf::DA_SCHZK);
 
 	qlonglong schbk_word = (schbk_list.count() > 0) ? schbk_list.at(0).getWORD() : 0;
 	int schbk_len = (schbk_list.count() > 0) ? schbk_list.at(0).getLen() : 0;
 
-	res.push_back(schbk_word);
-	res.push_back(schbk_len);
-
+	res.insert(SyncFramesClass::SCHBK, schbk_word);
+	res.insert(SyncFramesClass::SCHBK_LEN, schbk_len);
 	emit dataFromFrame(res);
+	/*foreach(const SCHBKData& data, schbk_list)
+	{
+		qlonglong schbk_word = (schbk_list.count() > 0) ? data.getWORD() : 0;
+		int schbk_len = (schbk_list.count() > 0) ? data.getLen() : 0;
+		if(res.count() == SyncFramesClass::MAX_IND)
+		{
+			res.replace(SyncFramesClass::SCHBK, schbk_word);
+			res.replace(SyncFramesClass::SCHBK_LEN, schbk_len);
+		}
+		else
+		{
+			res.insert(SyncFramesClass::SCHBK, schbk_word);
+			res.insert(SyncFramesClass::SCHBK_LEN, schbk_len);
+		}
+		emit dataFromFrame(res);
+	}*/
 }
 
 void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
