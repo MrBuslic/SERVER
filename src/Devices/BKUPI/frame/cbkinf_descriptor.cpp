@@ -3,9 +3,9 @@
 #include <application.h>
 
 
-WORD SCHBKData::convertSCHBKArrToWORD(const QByteArray& ba, QString& ret_str)
+quint32 SCHBKData::convertSCHBKArrToDWORD(const QByteArray& ba, QString& ret_str)
 {
-	WORD ret_schbk = 0;
+	quint32 ret_schbk = 0;
 	static QVector<quint8> one_vals_vect;
 	one_vals_vect << 0xF0 << 0xE0 << 0xD0 << 0xB0 << 0x70 << 0xF1 << 0xF2 << 0xF4 << 0xF8;
 	
@@ -220,7 +220,7 @@ bool FrameInf::checkDataSCHBK(const QByteArray& in_schbk_arr, const QList<int>& 
 		{
 			
 			QByteArray tmp_shcbk_arr;
-			WORD tmp_word = 0;
+			quint32 tmp_word = 0;
 			//Ищем не нулевой элемент
 			auto tmp_itr = std::find_if(cur_itr, in_schbk_arr.end(), 
 				[&find_zero_vect](const BYTE& val)

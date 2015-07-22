@@ -634,7 +634,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 			if(len == 32)
 				break;
 		}
-		tmp_schbk = SCHBKData::convertSCHBKArrToWORD(schbk_tmp_ba, tmp_str);
+		tmp_schbk = SCHBKData::convertSCHBKArrToDWORD(schbk_tmp_ba, tmp_str);
 	}
 	
 	SCHBK.push_back(quint16(tmp_schbk >> 16));

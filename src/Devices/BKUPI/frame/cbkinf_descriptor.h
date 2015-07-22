@@ -16,7 +16,7 @@ class SCHBKData
 public:
 	SCHBKData(const QByteArray& ba, QString& ret_str) : schbk_arr(ba)
 	{
-		schbk = convertSCHBKArrToWORD(ba, ret_str);
+		schbk = convertSCHBKArrToDWORD(ba, ret_str);
 	}
 	const QByteArray& getArr() const
 	{
@@ -26,13 +26,13 @@ public:
 	{
 		return schbk_arr.count();
 	}
-	WORD getWORD() const
+	quint32 getWORD() const
 	{
 		return schbk;
 	}
-	static WORD convertSCHBKArrToWORD(const QByteArray& ba, QString& ret_str);
+	static quint32 convertSCHBKArrToDWORD(const QByteArray& ba, QString& ret_str);
 private:
-	WORD schbk;
+	quint32 schbk;
 	QByteArray schbk_arr;
 };
 
