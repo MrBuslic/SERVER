@@ -12,8 +12,6 @@
 
 #include "UKP/ukp_receiver.h"
 
-LARGE_INTEGER CallProfiler::perf_freq = CallProfiler::QPF_wrapper();
-
 int Mko_Monitor::clients = 0;
 
 class MessageDumper : public MonitorListenerInterface, public MonitorServicesConsumer
@@ -152,8 +150,11 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	: QThread(parent), ended(false), 
 		latestXChgId(0), pRunningCyclogram(nullptr), latestOnboardTick(-1),
 		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0),
-		alive_cycles(0)
+		alive_cycles(0),
+		file_prof(QString("c:/%1_monitor_core_profiler.txt")
+			.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy")))
 {
+	file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
 
@@ -254,6 +255,8 @@ Mko_Monitor::~Mko_Monitor()
 
 	pCommitter->quit();
 	pCommitter.reset();
+
+	file_prof.close();
 }
 
 void Mko_Monitor::run()
@@ -337,12 +340,18 @@ void Mko_Monitor::timer_timeout()
 	{
 		alive_cycles++;
 		if ((alive_cycles % 100 ) == 0)
+		{
+			CallProfiler pf_timer(&file_prof, "emit checkAliveSignal", 2000);
 			emit checkAliveSignal();
+		}
 
 		if(!tmp_list.isEmpty())
 		{
 			tmp_list.push_back(QVariant(QVariantList() << static_cast<int>(ClientMessage::msgDebugLogging) << ("===================================================== "+timeStamp())  ));
-			emit toLogList(tmp_list);
+			{
+				CallProfiler pf_timer(&file_prof, "emit toLogList", 2000);
+				emit toLogList(tmp_list);
+			}
 		}
 	}
 }	
@@ -372,6 +381,7 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		}
 		if (_flag)
 		{
+			CallProfiler pf_timer(&file_prof, "emit KSFound", 2000);
 			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words), it->swd);
 		}
 
@@ -396,6 +406,7 @@ void Mko_Monitor::addDebugMessages(QVariantList msgs)
 
 void Mko_Monitor::sendToProtocol(QVariantList messages)
 {
+	CallProfiler pf_timer(&file_prof, "emit toProtocolList", 2000);
 	emit toProtocolList(messages);
 }
 
@@ -504,6 +515,7 @@ void Mko_Monitor::reset_monitor()
 
 void Mko_Monitor::onNewPUPS(int pups)
 {
+	CallProfiler pf_timer(&file_prof, "emit newPUPS", 2000);
 	emit newPUPS(pups);
 }
 
