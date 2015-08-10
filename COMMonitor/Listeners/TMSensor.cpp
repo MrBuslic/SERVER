@@ -208,12 +208,20 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	int num = 0;
 	foreach(const QString& gr_name, gr_list)
 	{
-		st.beginGroup(gr_name);
-		panel_list.push_back(new PanelData(this, st.value("desc").toString(), ++num,
-								getSensorListByNums(st.value("ok_list").toList()))
-							);
+		try
+		{
+			st.beginGroup(gr_name);
+			panel_list.push_back(new PanelData(this, st.value("desc").toString(), ++num,
+									getSensorListByNums(st.value("ok_list").toList()))
+								);
 
-		st.endGroup();
+			st.endGroup();
+		}
+		catch(const std::exception& exp)
+		{
+			QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
+				Q_ARG(QVariantList, QVariantList() << QString(exp.what()) ) );
+		}
 	}
 
 	//запись списка панелей(групп) в файл журналирования ТМ

@@ -13,7 +13,7 @@ class MArrayReader
 {
 	static const int MAX_ARRAY_ID = 38;
 	static const int MAX_ARRAY_MSG_LEN = 31;
-	static const int MAX_ARRAY_MSGS = 63;
+	static const int MAX_ARRAY_MSGS = 136;
 	static const int MAX_IDP_TYPE = 4;
 	static const int MAX_IDP_NUM  = 0xFF;
 
