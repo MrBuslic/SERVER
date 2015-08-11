@@ -607,7 +607,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 		}
 		QByteArray vals, schbk_tmp_ba;
 		QString tmp_str = "";
-		for(int i = N-1; i < receive; ++i)
+		for(int i = 0; i < receive - N + 1; ++i)
 		{
 			QList<SCHBKData> schbk_frames_list;
 			vals = receive_frames[i];
