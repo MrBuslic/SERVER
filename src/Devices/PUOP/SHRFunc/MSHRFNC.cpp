@@ -128,7 +128,7 @@ int MApplication::DeInit14H736()
 	{
 		// зачистка информации
 		shri.PrVxSync = 0;	
-		shri.NumKR    = 0;
+//		shri.NumKR    = 0;
 		shri.PrMPSHin = 0;
 		return 0;
 	}	
@@ -158,7 +158,7 @@ int MApplication::DeInit14H737()
 			}
 		*/
 		// зачистка информации
-		shri.NumKR_R    = 0;
+//		shri.NumKR_R    = 0;
 		shri.PrMPRin	= 0;
 		return 0;
 	}	

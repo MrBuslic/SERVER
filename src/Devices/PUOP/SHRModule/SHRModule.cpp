@@ -6,6 +6,20 @@ extern "C"
 {
 #include "mkpa.h"
 }
+
+//------------------------------------------------------------------------------------------
+static void SleepAndProcessEvents(const unsigned long time_msec)
+{
+	int full_cycles = time_msec/100;
+	int tale_msecs = time_msec%100;
+	for (int i=0; i<full_cycles; ++i)
+	{
+		QCoreApplication::processEvents();
+		Sleep(100);
+	}
+	QCoreApplication::processEvents();
+	Sleep(tale_msecs);
+};
 //==========================================================================================
 //  ===================  РЕАЛИЗАЦИЯ ЧЛЕН-ФУНКЦИЙ КЛАССА SHRModule =======================
 //==========================================================================================
@@ -167,13 +181,13 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 //
 DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 {
-	int lines_sh_1[5] = {CHAN_SET_BLOCK_1, CHAN_SET_INCLUDE_1, CHAN_SET_OK_1, CHAN_SET_CONNECT_1, CHAN_SET_WORK_1};
-	int lines_sh_2[5] = {CHAN_SET_BLOCK_2, CHAN_SET_INCLUDE_2, CHAN_SET_OK_2, CHAN_SET_CONNECT_2, CHAN_SET_WORK_2};
-	int lines_r_1[6]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,	CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_FK_1, CHAN_R_SET_WORK_1};
-	int lines_r_2[6]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2, CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_FK_2, CHAN_R_SET_WORK_2};
+	VERY_LONG lines_sh_1[5] = {CHAN_SET_BLOCK_1, CHAN_SET_INCLUDE_1, CHAN_SET_OK_1, CHAN_SET_CONNECT_1, CHAN_SET_WORK_1};
+	VERY_LONG lines_sh_2[5] = {CHAN_SET_BLOCK_2, CHAN_SET_INCLUDE_2, CHAN_SET_OK_2, CHAN_SET_CONNECT_2, CHAN_SET_WORK_2};
+	VERY_LONG lines_r_1[6]  = {CHAN_R_SET_BLOCK_1, CHAN_R_SET_INCLUDE_1, CHAN_R_SET_OK_1,	CHAN_R_SET_CONNECT_1, CHAN_R_SET_WORK_FK_1, CHAN_R_SET_WORK_1};
+	VERY_LONG lines_r_2[6]  = {CHAN_R_SET_BLOCK_2, CHAN_R_SET_INCLUDE_2, CHAN_R_SET_OK_2, CHAN_R_SET_CONNECT_2, CHAN_R_SET_WORK_FK_2, CHAN_R_SET_WORK_2};
 	DWORD dw;
 	VERY_LONG arr, wait_data  = 0;
-	int * lines;
+	VERY_LONG * lines;
 	int i, CntLine = 5;
 	VERY_LONG curmaska = 0;
 	VERY_LONG tmp;
@@ -202,7 +216,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	if (in) wait_data = curmaska;
 	else	wait_data = 0;
 
-	Sleep(2000);
+	SleepAndProcessEvents(2000);
 
 	try
 	{
