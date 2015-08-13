@@ -216,7 +216,7 @@ DWORD SHRModuleDevice::CntrInOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	if (in) wait_data = curmaska;
 	else	wait_data = 0;
 
-	SleepAndProcessEvents(2000);
+	SleepAndProcessEvents(4000);
 
 	try
 	{
