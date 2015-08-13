@@ -4,8 +4,11 @@
 #include "log_message.hpp"
 
 ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners) 
-	: mmon(mon), listeners(extern_listeners)
+	: mmon(mon), listeners(extern_listeners),
+	file_prof(QString("c:/%1_committer_profiler.txt")
+	.arg(QDateTime::currentDateTime().toString("hh.mm.ss.z_dd_MM_yyyy")))
 {
+	file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
 	startTimer(TIMER_DELAY);
 }
 
@@ -19,12 +22,14 @@ void ListenersCommitter::run()
 
 void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1)
 {
+	CallProfiler pf_timer(&file_prof, "push_msg", 200);
 	QMutexLocker lock(&list_mutex);
 	msgs_1.push_back(msg_1);
 }
 
 void ListenersCommitter::ProcessMessages()
 {
+	CallProfiler pf_timer(&file_prof, "ProcessMessages", 6000);
 	try
 	{
 		// прибиваем отработавшие листенеры
@@ -101,5 +106,10 @@ void ListenersCommitter::ProcessMessages()
 void ListenersCommitter::timerEvent(QTimerEvent *event)
 {
 	ProcessMessages();
+}
+
+ListenersCommitter::~ListenersCommitter()
+{
+	file_prof.close();
 }
 

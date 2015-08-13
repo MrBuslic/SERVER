@@ -49,6 +49,7 @@ void Mko_Monitor::resetOnboardTimeTracker()
 	latestOnboardTick = -1;
 	latestOnboardUTC = QDateTime();
 
+	CallProfiler pf_timer(&file_prof, "emit OnboardTimeTick", 2000);
 	emit OnboardTimeTick(0, latestOnboardUTC);
 }
 
@@ -102,6 +103,7 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 			ClientMessage::msgTimestamp);
 	}
 
+	CallProfiler pf_timer(&file_prof, "emit OnboardTimeTick", 2000);
 	emit OnboardTimeTick(newTime, newUTCTime);
 
 	processMcaOkNKPSnapshot(currentState);
