@@ -106,27 +106,20 @@ int MApplication::Init14H737(int KR, int MKO, int FK)
 //
 int MApplication::DeInit14H736()
 {
-	if (!shri.PrMPSHin)
-		return 0;
+//	if (!shri.PrMPSHin)
+//		return 0;
 
-	// завершение сеанса связи
-	EndSeanSv_PUOP(); 
-
-	#ifndef NoWorkMKO
-	if (!shri.PrMPRin)
-	{
-    #endif
 	// освобождение объекта контроллера
-	if (shri.card)
+	if (shri.PrMPSHin && shri.card)
 		{
+		// завершение сеанса связи
+		EndSeanSv_PUOP(); 
+
 		if (shri.cntr) shri.card->removeController(CHANNEL_1, true);
 		delete shri.card;
 		shri.cntr = NULL;
 		shri.card = NULL;
 		}
-	#ifndef NoWorkMKO
-	}
-    #endif
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(true, shri.NumKR, false, false);			// запись в линии 
@@ -146,30 +139,24 @@ int MApplication::DeInit14H736()
 //
 int MApplication::DeInit14H737()
 {
-	if (!shri.PrMPRin)
-		return 0;
+//	if (!shri.PrMPRin)
+//		return 0;
 
 	// запись в линии выключения 14H736 и проверка подстверждения включения
 	(*getModuleReference<SHRModule>())->InOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK);				// запись в линии 
 	SleepAndProcessEvents(2000);
 	if (!(*getModuleReference<SHRModule>())->CntrInOutDevice(false, shri.NumKR_R, false, shri.PrWorkFK))    // чтение состояния линий
 	{
-		#ifndef NoWorkMKO
-		if (!shri.PrMPSHin)
-		{
-		#endif
+		/*
 		// освобождение объекта контроллера
-		if (shri.card)
+		if (shri.PrMPRin && shri.card)
 			{
 			if (shri.cntr) shri.card->removeController(CHANNEL_1, true);
 			delete shri.card;
 			shri.cntr = NULL;
 			shri.card = NULL;
 			}
-		#ifndef NoWorkMKO
-		}
-		#endif
-
+		*/
 		// зачистка информации
 		shri.NumKR_R    = 0;
 		shri.PrMPRin	= 0;
@@ -1047,14 +1034,20 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 	BYTE NoOS = 2;
 //	int os;
 	QString txt;
+	int max_tries = 1;
+	int num_sleep_sec = 1;
+	int flag = 0; /* флаг от Вовки */
+	int mcsec = 0;
 	//=================
-	SleepAndProcessEvents(40);
+	SleepAndProcessEvents(30/*40*/);
 
 	try
 		{
 		if (!tr)    
 			{
 			res =  shri.cntr->send_data(adr, sadr, count, w);
+			if(flag)
+				res =  shri.cntr->send_data_cycle(adr, sadr, count, w, mcsec);
 			PrintMsgMKO2(-1, adr, sadr, tr, count, w);
 			}
 		else	 
