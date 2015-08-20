@@ -1207,7 +1207,7 @@ int MApplication::KONTROL_DTK_impl(int N)
 				? (*getModuleReference<MKIModule>())->getMKIReceiveFrames(receive_frames)
 				: (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh(receive_frames);
 
-			WORD val = receive_frames[N-1].getDTKData();
+			WORD val = receive_frames[frame_n].getDTKData();
 			vals.push_back(BYTE(val >> 8));
 			vals.push_back(BYTE(val));
 		}
