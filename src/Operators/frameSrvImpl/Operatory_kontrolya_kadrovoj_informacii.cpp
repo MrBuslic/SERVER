@@ -261,7 +261,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 			case MKPRM_TH:
 			{
 				QVariantList tmp_strs;
-				POLUCHIT_STROKI_KADRA_impl(i, par_rez[2] - 1, 
+				POLUCHIT_STROKI_KADRA_impl(i + 1, par_rez[2] - 1, 
 					par_rez[2] + par_rez[3] - 2, tmp_strs);
 				
 				for(int j = 0; j < par_rez[3] - 1; ++j)
@@ -1517,14 +1517,23 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 	QString read_res = "";
 	DANNYE.clear();
 
-	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+	QList<int> par_rez;
+	int frame_count = 0;
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		frame_count = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		frame_count = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
 
 	QList<QByteArray> ba_list;
-	int frame_count = (frame_source == MKI) ? mki_dev->getReceiveFramesCount() 
-											: mkprm_dev->getReceiveFramesCount();
-	QList<int> par_rez = (frame_source == MKI) ? mki_dev->Get_PAR_REZH() 
-											   : mkprm_dev->Get_PAR_REZH();
 	if((NOMER_KADRA < 1) || (NOMER_KADRA > frame_count))
 		throw std::logic_error((QString("Задано для обработки недопустимый номер кадра %1.") +
 								"Текущее число принятых кадров %2")
@@ -1533,15 +1542,15 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 	switch(frame_source)
 	{
 		case MKI :
-			{
-				FrameTcpReceiver& ftr = mki_dev->getFrameReceiver();
-				ba_list = ftr.getFrameStrs(NOMER_KADRA, I,J, read_res);
-			}
+		{
+			FrameTcpReceiver& ftr = (*getModuleReference<MKIModule>())->getFrameReceiver();
+			ba_list = ftr.getFrameStrs(NOMER_KADRA, I,J, read_res);
+		}
 		break;
 		case MKPRM_TH:
-			{
-				ba_list = mkprm_dev->getFrameStrs(NOMER_KADRA, I, J, read_res);
-			}
+		{
+			ba_list = (*getModuleReference<MKPRMModule>())->getFrameStrs(NOMER_KADRA, I, J, read_res);
+		}
 		break;
 		default :
 		{
@@ -1551,7 +1560,6 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 			for(int j = I; j < J + 1; ++j)
 				ba_list.push_back(receive_frames[NOMER_KADRA][j - 1]);
 		}
-
 	}
 
 	if(!read_res.isEmpty())
