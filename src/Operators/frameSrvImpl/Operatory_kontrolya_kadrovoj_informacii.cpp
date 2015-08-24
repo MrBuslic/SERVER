@@ -1475,7 +1475,10 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	if((N < 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
-	STOP_PRIEM_MKPRM_impl();
+
+	if(STOP_PRIEM_MKPRM() != SUCCESS)
+		toProtocol("Отсутствует модуль МКПРМ");
+
 	STOP_CHTENIE_FAJLOV_KADRA_impl();
 
 	infToFile(QString("Начат прием кадров с МКИ %1\n")
