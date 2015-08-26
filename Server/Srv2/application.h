@@ -502,6 +502,8 @@ public slots:
 	int N9010A_SNIMOK_EKRANA(QString IMYA_FAJLA);
 	int N9010A_UST_ED_IZMER_VERT_SHKALY(QString ED_IZM);
 	int N9010A_IZMERIT_UROVEN_SIGNALA(double& UR_SIG);
+	int VKL_KONTROL_SOPR_UTECHKI();
+	int OTKL_KONTROL_SOPR_UTECHKI();
 
 		
 	int VKLYUCHIT_STANDART();
@@ -527,6 +529,7 @@ public slots:
 	int ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM);
 	int ZAPUSK_IMIT_BKOI();
 	int SBROS_IMIT_BKOI();
+
 protected:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
