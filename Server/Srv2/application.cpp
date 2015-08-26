@@ -599,9 +599,10 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 	catch(std::exception& err)
 	{
 		toProtocol("Срыв измерения.");
-		vvk->switch_chan_off(EI,"1-200");
-		vvk->switch_chan_off(SUM,"1-200");
+
 	}
+	vvk->switch_chan_off(EI,"1-200");
+	vvk->switch_chan_off(SUM,"1-200");
 }
 
 
