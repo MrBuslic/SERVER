@@ -1448,3 +1448,19 @@ int MApplication::VYDAT_RKU_S_MCA_SH_impl(int RSH, QString VYX)
 	
 	return SUCCESS;
 }
+
+int MApplication::VKL_KONTROL_SOPR_UTECHKI_impl()
+{
+	if(!resist_th.isRunning())
+		resist_th.start();
+
+	return SUCCESS;
+}
+
+int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
+{
+	if(resist_th.isRunning())
+		resist_th.stop_thread();
+
+	return SUCCESS;
+}
