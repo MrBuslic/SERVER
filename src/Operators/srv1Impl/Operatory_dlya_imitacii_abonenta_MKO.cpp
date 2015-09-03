@@ -45,7 +45,7 @@ int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVa
 	QVariantList before_list = getAbImitatorsList();
 	if (!ab_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
-	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv_to_tick(VREMYA) : VREMYA.toInt(), Imit(1, PODADR, SD1));
+	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv_to_tick(VREMYA) : VREMYA.toInt(), PODADR, SD1);
 	QVariantList after_list = getAbImitatorsList();
 	if (after_list != before_list)
 		emit AbImitatorsListUpdate(after_list);

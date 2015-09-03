@@ -558,6 +558,7 @@ int MApplication::PODKL_ATTEN_VXOD_impl(QString NAPR, QString RAZ)
 			(*getModuleReference<MVI102Module>())->switch_bkupi(1, RAZ.right(2).toInt());
 		else
 			(*getModuleReference<MVI102Module>())->switch_bkupi(0, 0);
+		changeStatusFunc("РИУС_БКУПИ/АНТ",RAZ);
 		return SUCCESS;
 	}
 	if (NAPR == "БКУПИ_РИУС")
@@ -566,6 +567,7 @@ int MApplication::PODKL_ATTEN_VXOD_impl(QString NAPR, QString RAZ)
 			(*getModuleReference<MVI102Module>())->switch_rius(1, RAZ.right(2).toInt());
 		else
 			(*getModuleReference<MVI102Module>())->switch_rius(0, 0);
+		changeStatusFunc("БКУПИ_РИУС/АНТ",RAZ);
 		return SUCCESS;
 	}
 	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
@@ -575,11 +577,13 @@ int MApplication::UST_ATTEN_OSL_impl(QString NAPR, double OSL)
 	if (NAPR == "РИУС_БКУПИ")
 	{
 		(*getModuleReference<MVI102Module>())->set_att_bkupi(OSL);
+		changeStatusFunc("РИУС_БКУПИ/ОСЛ",QString("%1").arg(OSL, 0, 'g',3));
 		return SUCCESS;
 	}
 	if (NAPR == "БКУПИ_РИУС")
 	{
 		(*getModuleReference<MVI102Module>())->set_att_rius(OSL);
+		changeStatusFunc("БКУПИ_РИУС/ОСЛ",QString("%1").arg(OSL, 0, 'g',3));
 		return SUCCESS;
 	}
 	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
@@ -603,11 +607,13 @@ int MApplication::IZMER_MOSHH_MVI_impl(QString NAPR, double& MOSHH)
 	if (NAPR == "РИУС_БКУПИ")
 	{
 		(*getModuleReference<MVI102Module>())->get_power_bkupi(MOSHH);
+		toProtocol(QString("Измеренная мощность %1").arg(MOSHH, 0, 'g',3));
 		return SUCCESS;
 	}
 	if (NAPR == "БКУПИ_РИУС")
 	{
 		(*getModuleReference<MVI102Module>())->get_power_rius(MOSHH);
+		toProtocol(QString("Измеренная мощность %1").arg(MOSHH, 0, 'g',3));
 		return SUCCESS;
 	}
 	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);

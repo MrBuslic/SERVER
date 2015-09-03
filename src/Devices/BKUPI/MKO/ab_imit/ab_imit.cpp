@@ -80,19 +80,23 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 	{
 		try
 		{
-			QMap<int, Imit>::iterator itr = imit_data_bv.find(bv);
+			QMap<int, SUBADR_MAP>::iterator itr = imit_data_bv.find(bv);
 			if (itr != imit_data_bv.end())
 			{
 				OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 				if (ab == NULL)
 					omni_handler->addAbonent(chan, addr, true);
-				int cnt = itr->data.count();
-		
-				boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
-				for (int j = 0; j < cnt; j++)
-					words[j] = static_cast<unsigned short>(itr->data[j].toUInt()); 
 
-				ab->send_data_packet_async(itr->subaddr, cnt, words.get());
+				for (SUBADR_MAP::iterator sub_itr = itr->begin(); sub_itr != itr->end(); ++sub_itr)
+				{
+					int cnt = sub_itr->count();
+		
+					boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
+					for (int j = 0; j < cnt; j++)
+						words[j] = static_cast<unsigned short>(sub_itr->at(j).toUInt()); 
+
+					ab->send_data_packet_async(sub_itr.key(), cnt, words.get());
+				}
 			}
 		}
 		catch(std::exception& err)
@@ -104,10 +108,10 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 	mutex.unlock();
 }
 
-void AB_Imitator::add_data_bv(int bv, Imit& _imit_data)
+void AB_Imitator::add_data_bv(int bv, int _subadr, QVariantList _data)
 {
 	mutex.lock();
-	imit_data_bv.insert(bv, _imit_data);
+	imit_data_bv[bv][_subadr] = _data;
 	mutex.unlock();
 }
 

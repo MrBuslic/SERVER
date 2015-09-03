@@ -28,7 +28,7 @@ public:
 	*	\brief Установка данных
 	*	\param _imit_data - данные
 	*/
-	void add_data_bv(int bv, Imit& _imit_data);
+	void add_data_bv(int bv, int _subadr, QVariantList _data);
 	void add_data(Imit _imit_data);
 	///Очистка данных
 	void clear_data();
@@ -63,7 +63,8 @@ private:
 	OMNIBUSModuleDevice* omni_handler;
 	///Канал для имитатора (такой же как у абонента МКПА)
 	CHANNELS chan;
-	QMap<int, Imit> imit_data_bv;
+	typedef QMap<int, QVariantList> SUBADR_MAP;
+	QMap<int, SUBADR_MAP> imit_data_bv;
 	QList<Imit> imit_data;
 	HANDLE imit_event;
 	HANDLE imit_start;

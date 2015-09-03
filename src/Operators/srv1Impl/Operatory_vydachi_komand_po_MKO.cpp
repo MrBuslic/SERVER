@@ -63,7 +63,10 @@ int MApplication::CHTENIE_AB_NEP_impl(int A, int P_A, int CHSD)
 
 	tmp_handler.Apply_command("ЧТАБ", A, P_A, QVariantList() << CHSD);
 	emit dataReady();
-
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< CHSD; i++)
+		tmp_str += QString(" 0x%1").arg((*tmp_handler)->val[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
 	return SUCCESS;
 }
 
@@ -109,6 +112,10 @@ int MApplication::CHTENIE_AB_TPO_impl(int A, int P_A, int CHSD)
 
 	tmp_handler.Apply_command("АБЧТАБ", A, P_A, QVariantList() << CHSD);
 	emit dataReady();
+	QString tmp_str = "Прочитаны данные:";
+	for (int i = 0; i< CHSD; i++)
+		tmp_str += QString(" 0x%1").arg((*tmp_handler)->val[i].toInt(), 4, 16, QChar('0'));
+	toProtocol(tmp_str);
 
 	return SUCCESS;
 }
