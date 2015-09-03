@@ -55,7 +55,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 
 
 QString MApplication::settings_fname = "settings.txt";
-
+//Про дисконнекты - это тест
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), frame_source(MKI)
 {
@@ -66,9 +66,19 @@ MApplication::MApplication(QObject *parent)
 	QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor(), SLOT(timeStamp(QString&)));
 
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+
+	disconnect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)));
+
+	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
+	disconnect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)));
+
+	disconnect(signalObj, SIGNAL(toFrameLogs(QString)), this, SIGNAL(toFrameLog(QString)));
+
+	disconnect(&rf_th,  SIGNAL(toProtocol(QString)), this, SIGNAL(toProtocols(QString)));
+
+	disconnect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)));
 	
-	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), \
-			Qt::DirectConnection);
+	disconnect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)));
 
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), \
@@ -104,6 +114,12 @@ MApplication::MApplication(QObject *parent)
 		MKIModule* mki_module = addModule<MKIModule>(false);
 		auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
+		disconnect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
+
+		disconnect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
+								SLOT(infToFile(QString)));
+
 		connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
@@ -112,6 +128,12 @@ MApplication::MApplication(QObject *parent)
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
 		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+
+		disconnect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+				this, SLOT(fullKontrolInf(FrameInf*, bool)));
+
+		disconnect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
+								SLOT(infToFile(QString)));
 
 		connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
@@ -406,16 +428,39 @@ int MApplication::get_receive_frames_count()
 	}
 	return 0;
 }
+#include <syncframes.h>
 
 void MApplication::frameDataForSync(const FrameInf& fi)
 {
+	auto schbk_list = fi.getSCHBKData();
 	QVariantList res;
-	res.push_back(fi.getFindKvit() & FrameInf::DA_KPI);
-	res.push_back(fi.getFindKvit() & FrameInf::DA_SCHZK);
-	res.push_back(qlonglong(fi.getSCHBK()));
-	res.push_back(fi.getSCHBKLen());
 
+
+	res.insert(SyncFramesClass::KVIT_KPI, fi.getFindKvit() & FrameInf::DA_KPI);
+	res.insert(SyncFramesClass::KVIT_SCHZK, fi.getFindKvit() & FrameInf::DA_SCHZK);
+
+	qlonglong schbk_word = (schbk_list.count() > 0) ? schbk_list.at(0).getWORD() : 0;
+	int schbk_len = (schbk_list.count() > 0) ? schbk_list.at(0).getLen() : 0;
+
+	res.insert(SyncFramesClass::SCHBK, schbk_word);
+	res.insert(SyncFramesClass::SCHBK_LEN, schbk_len);
 	emit dataFromFrame(res);
+	/*foreach(const SCHBKData& data, schbk_list)
+	{
+		qlonglong schbk_word = (schbk_list.count() > 0) ? data.getWORD() : 0;
+		int schbk_len = (schbk_list.count() > 0) ? data.getLen() : 0;
+		if(res.count() == SyncFramesClass::MAX_IND)
+		{
+			res.replace(SyncFramesClass::SCHBK, schbk_word);
+			res.replace(SyncFramesClass::SCHBK_LEN, schbk_len);
+		}
+		else
+		{
+			res.insert(SyncFramesClass::SCHBK, schbk_word);
+			res.insert(SyncFramesClass::SCHBK_LEN, schbk_len);
+		}
+		emit dataFromFrame(res);
+	}*/
 }
 
 void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
@@ -763,4 +808,29 @@ void MApplication::clearVchList()
 		delete (*itr);
 	}
 	ctrl_vch_list.clear();
+}
+
+void MApplication::setDefaultPath(const QString& path)
+{
+	bool res = false;
+	try
+	{
+		res = (frame_source == MKI)
+			? (*getModuleReference<MKIModule>())->getFrameReceiver().setDefaultPath(path)
+			: (*getModuleReference<MKPRMModule>())->getFrameReceiver().setDefaultPath(path);
+	}
+	catch(std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + "(Кадровый сервер). " + err.what());
+	}
+	catch(...)
+	{
+		toProtocol(QString("Неизвестная ошибка в Кадровом сервере в setDefaultPath %1:%2").arg(__FILE__).arg(__LINE__));
+	}
+
+	if(res)
+		toProtocol(QString("Текущий путь приема кадров по умолчанию %1").arg(path)); 
+	else
+		toProtocol(QString("Ошибка смены директории приема кадров по умолчанию: невозможно создать путь %1")
+					.arg(path)); 
 }

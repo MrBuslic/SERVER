@@ -48,7 +48,7 @@ public:
 		return fp.getFrameMKIHat();
 	}
 	void startMKIListen();
-	void startMKIReceiveFrames(const quint32& N, const QString& dirName);
+	void startMKIReceiveFrames(const quint32& N);
 	void stopMKIreceiveFrames();
 	void getMKIReceiveFrames(QList<FrameInf>& list);
 	void stopMKI();
@@ -64,7 +64,7 @@ public:
 	}
 	QList<int> Get_PAR_REZH();
 	void kpiSend();
-	bool setFramesPath(const QString& new_path)
+	bool setFramesPath(QString& new_path)
 	{
 		return ftr.setFramesPath(new_path);
 	}

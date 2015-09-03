@@ -46,6 +46,7 @@ private:
 	/// Описание ошибок на этапе инициализации монитора
 	QString err_descr;
 	bool client_answered;
+	QFile file_prof;
 
 signals:
 	/**

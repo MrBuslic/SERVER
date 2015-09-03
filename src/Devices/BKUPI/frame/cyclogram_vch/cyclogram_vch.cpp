@@ -11,173 +11,211 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 		ProcessFrameInf& pfi, QString& ret_str)
 {
 	bool res = true;
-	QMap<WORD, WORD> ret_map;
-	if(m23_et_map.contains(0))
+	try
 	{
-		int bv = m23_et_map.value(0).toString().toInt() / 4;
-		pfi.getM23ForBV(bv, ret_map);
-	}
-	else
-	{
-		FrameInf::M_ARR_DATA values;
-		//если не задано время в эталоне ищем просто последний массив в интервале
-		pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), 
-									QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
-		if(!values.isEmpty())
-			ret_map = values.value(ProcessFrameInf::M23);
-		/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
+		QMap<WORD, WORD> ret_map;
+		if(m23_et_map.contains(0))
 		{
-			pfi.getM23ForBV(i, ret_map);
-			if(!ret_map.isEmpty())
-				break;
-		}*/
+			int bv = m23_et_map.value(0).toString().toInt() / 4;
+			pfi.getM23ForBV(bv, ret_map);
+		}
+		else
+		{
+			FrameInf::M_ARR_DATA values;
+			//если не задано время в эталоне ищем просто последний массив в интервале
+			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), 
+										QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
+			if(!values.isEmpty())
+				ret_map = values.value(ProcessFrameInf::M23);
+			/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
+			{
+				pfi.getM23ForBV(i, ret_map);
+				if(!ret_map.isEmpty())
+					break;
+			}*/
+		}
+		if(ret_map.isEmpty())
+		{
+			ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
+			res = false;
+		}
+		else
+		{
+			QString err_str = "";
+			mchi.checkM23Data(ret_map, m23_et_map, err_str);
+			ret_str += "\n" + err_str;
+		}
 	}
-	if(ret_map.isEmpty())
+	catch(std::exception& e)
 	{
-		ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
-		res = false;
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::checkM23Data" + QString(e.what()));
+		return false;
 	}
-	else
+	catch(...)
 	{
-		QString err_str = "";
-		mchi.checkM23Data(ret_map, m23_et_map, err_str);
-		ret_str += "\n" + err_str;
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::checkM23Data");
+		return false;
 	}
 	return res;
 }
 
 bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi, QString& ret_str)
 {
-	ret_str += header_str;
-
 	bool tmp_res = true;
-	const VchEventData::M_CI_ET& etalon = vch_data.getVCHData();
+	try
+	{
+		ret_str += header_str;
 
-	if(etalon.isEmpty())
-	{
-		toProtocol("Отсутствуют эталоны.");
-		return false;
-	}
+		const VchEventData::M_CI_ET& etalon = vch_data.getVCHData();
 
-	FrameInf::M_ARR_DATA values;
-	QStringList tbv, res_list;
-	QList<int> m_list = etalon.keys();
-	if(etalon.contains(ProcessFrameInf::M6))
-	{
-		tmp_res = pfi.checkUKPData(etalon[ProcessFrameInf::M6], vch_data.getStartBV(), 
-												vch_data.getStopBV(), ret_str);
-		m_list.removeOne(ProcessFrameInf::M6);
-	}
-	if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
-	{
-		QString err_str = "";
-		checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
-		m_list.removeAll(ProcessFrameInf::M23);
-	}
-	
-	if(!m_list.isEmpty())
-	{
-		if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list))
+		if(etalon.isEmpty())
 		{
-			//ret_str += res_list.join("\n");
-			ret_str += "\nОшибка при сборе исходных данных.";
-			tmp_res = false;
+			toProtocol("Отсутствуют эталоны.");
+			return false;
 		}
-		else
+
+		FrameInf::M_ARR_DATA values;
+		QStringList tbv, res_list;
+		QList<int> m_list = etalon.keys();
+		if(etalon.contains(ProcessFrameInf::M6))
 		{
-			for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
+			tmp_res = pfi.checkUKPData(etalon[ProcessFrameInf::M6], vch_data.getStartBV(), 
+													vch_data.getStopBV(), ret_str);
+			m_list.removeOne(ProcessFrameInf::M6);
+		}
+		if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
+		{
+			QString err_str = "";
+			checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
+			m_list.removeAll(ProcessFrameInf::M23);
+		}
+	
+		if(!m_list.isEmpty())
+		{
+			if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list))
 			{
-				int ind = et_itr.key();
-				if(!values.contains(ind))
+				//ret_str += res_list.join("\n");
+				ret_str += "\nОшибка при сборе исходных данных.";
+				tmp_res = false;
+			}
+			else
+			{
+				for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
 				{
-					ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
-					tmp_res = false;
-					continue;
+					int ind = et_itr.key();
+					if(!values.contains(ind))
+					{
+						ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
+						tmp_res = false;
+						continue;
+					}
+					MArray::ERR_TYPE err;
+					QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
+					if(!compare_res.isEmpty())
+					{
+						ret_str += "\n" + compare_res;
+						tmp_res = false;
+						continue;
+					}
+					/*else
+					{
+						ret_str += QString*("\n" + "Контроль массива М%1 - успех");
+					}*/
 				}
-				MArray::ERR_TYPE err;
-				QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
-				if(!compare_res.isEmpty())
-				{
-					ret_str += "\n" + compare_res;
-					tmp_res = false;
-					continue;
-				}
-				/*else
-				{
-					ret_str += QString*("\n" + "Контроль массива М%1 - успех");
-				}*/
 			}
 		}
+		ret_str += QString("\n==== |%1| Пункт %2 (%3) - %4\n%5")
+							.arg(name)
+							.arg(vch_data.getEvNum())
+							.arg(vch_data.getDesc())
+							.arg(tmp_res ? "УСПЕХ" : "ОШИБКА")
+							.arg(end_str);
 	}
-	ret_str += QString("\n==== |%1| Пункт %2 (%3) - %4\n%5")
-						.arg(name)
-						.arg(vch_data.getEvNum())
-						.arg(vch_data.getDesc())
-						.arg(tmp_res ? "УСПЕХ" : "ОШИБКА")
-						.arg(end_str);
+	catch(std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::checkData" + QString(e.what()));
+		return false;
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::checkData");
+		return false;
+	}
 	return tmp_res;
 }
 
 void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 {
-	
-	QMutexLocker lock(&mtx);
-	if(vch_ev_list.isEmpty())
-		return;
-
-
-	int first_bv = vch_ev_list.begin()->getStopBV();
-	if(bv < first_bv)
-		return;
-
-	bool last_skip = false;
-
-	///Если бортовое время ушло дальше пункта циклограммы более чем на 3 дискрета
-	if(bv > first_bv + 3)
-		return;
-
-	VchEventData itr = vch_ev_list.takeFirst();
-	/*while(bv > first_bv)
+	try
 	{
-		QString ret_str = header_str;
-		ret_str += QString("==== |%1| Пункт %2 (%3) - ПРОПУЩЕН\nБортовое время %4(кол. дискрет %5) "\
-							"превысило ожидаемое %6(кол. дискрет %7)\n%8")
-							.arg(name)
-							.arg(itr.getEvNum())
-							.arg(itr.getDesc())
-							.arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
-							.arg(bv)
-							.arg(QTime(0,0,0,0).addSecs(first_bv * 4).toString("hh:mm:ss"))
-							.arg(first_bv)
-							.arg(end_str);
+		QMutexLocker lock(&mtx);
+		if(vch_ev_list.isEmpty())
+			return;
+
+
+		int first_bv = vch_ev_list.begin()->getStopBV();
+		if(bv < first_bv)
+			return;
+
+		///Если бортовое время ушло дальше пункта циклограммы больше чем на 3 дискрета
+		if(bv > (first_bv + 3))
+			return;
+
+
+		bool last_skip = false;
+
+		VchEventData itr = vch_ev_list.takeFirst();
+	
+		/*while(bv > first_bv)
+		{
+			QString ret_str = header_str;
+			ret_str += QString("==== |%1| Пункт %2 (%3) - ПРОПУЩЕН\nБортовое время %4(кол. дискрет %5) "\
+								"превысило ожидаемое %6(кол. дискрет %7)\n%8")
+								.arg(name)
+								.arg(itr.getEvNum())
+								.arg(itr.getDesc())
+								.arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
+								.arg(bv)
+								.arg(QTime(0,0,0,0).addSecs(first_bv * 4).toString("hh:mm:ss"))
+								.arg(first_bv)
+								.arg(end_str);
 		
-		steps_res.insert(itr.getEvNum(), 1);
+			steps_res.insert(itr.getEvNum(), 1);
+
+			toProtocol(ret_str);
+			if(!vch_ev_list.isEmpty())
+			{
+				itr = vch_ev_list.takeFirst();
+				first_bv = itr.getStopBV();
+			}
+			else
+			{
+				last_skip = true;
+				break;
+			}
+		}*/
+
+		QString ret_str = "";
+		if(!last_skip)
+			steps_res.insert(itr.getEvNum(), !checkData(itr, pfi, ret_str));
+	
+		QList<int> vals = steps_res.values();
+		int count_err = std::accumulate(vals.begin(), vals.end(),  0);
+
+		if(vch_ev_list.isEmpty())
+			ret_str += QString("\n%3\nКонтроль циклограммы |%1| - ЗАВЕРШЕН. %2НОРМА\n%3")
+							.arg(name).arg(count_err ? "НЕ " : "").arg(end_str.replace('-', '='));
 
 		toProtocol(ret_str);
-		if(!vch_ev_list.isEmpty())
-		{
-			itr = vch_ev_list.takeFirst();
-			first_bv = itr.getStopBV();
-		}
-		else
-		{
-			last_skip = true;
-			break;
-		}
-	}*/
-
-	QString ret_str = "";
-	if(!last_skip)
-		steps_res.insert(itr.getEvNum(), !checkData(itr, pfi, ret_str));
-	
-	QList<int> vals = steps_res.values();
-	int count_err = std::accumulate(vals.begin(), vals.end(),  0);
-
-	if(vch_ev_list.isEmpty())
-		ret_str += QString("\n%3\nКонтроль циклограммы |%1| - ЗАВЕРШЕН. %2НОРМА\n%3")
-						.arg(name).arg(count_err ? "НЕ " : "").arg(end_str.replace('-', '='));
-
-	toProtocol(ret_str);
+	}
+	catch(std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::ctrlData" + QString(e.what()));
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::ctrlData");
+	}
 }
 
 
@@ -300,55 +338,83 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 		}
 		return true;
 	}
-	catch(const std::exception& ex)
+	catch(const std::exception& e)
 	{
-		toProtocol(ex.what());
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::ctrlData" + QString(e.what()));
 		return false;
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::ctrlData");
 	}
 	return true;
 }
 
 void CtrlVchClass::stopCheck()
 {	
-	QMutexLocker lock(&mtx);
-
-	if(vch_ev_list.isEmpty())
-		toProtocol(QString("Контроль циклограммы |%1| - УЖЕ завершен.").arg(name));
-	else
+	try
 	{
-		vch_ev_list.clear();
-		QList<int> vals = steps_res.values();
-		int count_err = std::accumulate(vals.begin(), vals.end(),  0);
-		toProtocol(QString("Контроль циклограммы |%1| - прерван. \nТекущий результат проверки %2НОРМА")
-						.arg(name).arg(count_err ? "НЕ " : ""));
-	}		
+		QMutexLocker lock(&mtx);
+
+		if(vch_ev_list.isEmpty())
+			toProtocol(QString("Контроль циклограммы |%1| - УЖЕ завершен.").arg(name));
+		else
+		{
+			vch_ev_list.clear();
+			QList<int> vals = steps_res.values();
+			int count_err = std::accumulate(vals.begin(), vals.end(),  0);
+			toProtocol(QString("Контроль циклограммы |%1| - прерван. \nТекущий результат проверки %2НОРМА")
+							.arg(name).arg(count_err ? "НЕ " : ""));
+		}		
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::stopCheck" + QString(e.what()));
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::stopCheck");
+	}
 }
 
 int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 {
-	QMutexLocker lock(&mtx);
-
-	if(steps_res.isEmpty())
-	{
-		toProtocol(QString("Результаты проверки циклограммы |%1| отсутствуют." \
-					"Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался").arg(name));
-		return false;
-	}
-
 	int res = 0;
-
-	foreach(const QVariant& step, steps)
+	try
 	{
-		int ind = step.toInt();
-		if(!steps_res.contains(ind))
-		{
-			toProtocol(QString("Результат проверки пункта %1 циклограммы |%2| отсутствует.")
-							.arg(ind).arg(name));
-			++res;
-		}
-		else
-			res += steps_res.value(ind);
-	}
+		QMutexLocker lock(&mtx);
 
+		if(steps_res.isEmpty())
+		{
+			toProtocol(QString("Результаты проверки циклограммы |%1| отсутствуют." \
+						"Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался").arg(name));
+			return false;
+		}
+
+		
+
+		foreach(const QVariant& step, steps)
+		{
+			int ind = step.toInt();
+			if(!steps_res.contains(ind))
+			{
+				toProtocol(QString("Результат проверки пункта %1 циклограммы |%2| отсутствует.")
+								.arg(ind).arg(name));
+				++res;
+			}
+			else
+				res += steps_res.value(ind);
+		}
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::stepsErrorCount" + QString(e.what()));
+		res = 1;
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::stepsErrorCount");
+		res = 1;
+	}
 	return res;
 }

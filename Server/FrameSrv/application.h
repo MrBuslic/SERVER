@@ -338,6 +338,7 @@ private:
 
 /////////////////////////////////////////////////////////
 public slots:
+	void setDefaultPath(const QString& path);
 	void stopSendFrameInf();
 	void kpiSended();
 	void fullKontrolInf(FrameInf* ind, bool sync_frame);
@@ -397,6 +398,8 @@ signals:
 
 	void keepAlive();
 private:
+	int setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, int& N);
+	void checkFramesCount(int& receive, int& N);
 	void clearVchList();
 	QString getPathForQ10Files(const QString& path);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК

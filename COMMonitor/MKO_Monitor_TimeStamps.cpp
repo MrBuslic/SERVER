@@ -49,6 +49,7 @@ void Mko_Monitor::resetOnboardTimeTracker()
 	latestOnboardTick = -1;
 	latestOnboardUTC = QDateTime();
 
+	CallProfiler pf_timer(&file_prof, "emit OnboardTimeTick", 2000);
 	emit OnboardTimeTick(0, latestOnboardUTC);
 }
 
@@ -89,8 +90,8 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 			/(referenceFreq.QuadPart);
 		//toLogList(QVariantList() << QString("Шаг БВ №%1 (%2 мс), UTC %3")\
 		//	.arg(newTime).arg(step * 1000.0).arg(newUTCTime.toString("dd.MM.yyyy hh:mm:ss")));
-		sendToLog(QVariantList() << QString("Шаг БВ = %1 (№%2, +%3 мс, UTC: %4)")\
-			.arg(tickToTime(newTime)).arg(newTime).arg(step * 1000.0)\
+		sendToLog(QVariantList() << QString("%1 Шаг БВ = %2 (№%3, +%4 мс, UTC: %5)")\
+			.arg(timeStamp()).arg(tickToTime(newTime)).arg(newTime).arg(step * 1000.0)\
 			.arg(newUTCTime.isValid() ? newUTCTime.toString("yyyy.MM.dd hh:mm:ss") 
 				: QString("некорректная метка")),
 				ClientMessage::msgTimestamp);
@@ -102,6 +103,7 @@ void Mko_Monitor::onTimeTick( int newTime, QDateTime newUTCTime )
 			ClientMessage::msgTimestamp);
 	}
 
+	CallProfiler pf_timer(&file_prof, "emit OnboardTimeTick", 2000);
 	emit OnboardTimeTick(newTime, newUTCTime);
 
 	processMcaOkNKPSnapshot(currentState);

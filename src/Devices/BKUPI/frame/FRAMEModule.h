@@ -62,6 +62,7 @@ class FrameThread : public QThread
 {
 public:
 	FrameThread();
+	~FrameThread();
 	void set_ols(int i, boost::shared_ptr<OLSModuleDevice> _ols)
 	{
 		ols_map[i] = _ols;
@@ -90,6 +91,8 @@ public:
 		loop_frames = _loop_frames;
 		frame_mutex.unlock();
 	}
+public:
+	QMutex frame_mutex;
 private:
 	///Список зависимых устройств
 	QMap<int,boost::shared_ptr<OLSModuleDevice> > ols_map;
@@ -102,7 +105,6 @@ private:
 	boost::shared_ptr<Chan_group> frame_group1; 
 	Chan_group trig_group;
 	BYTE_ARRAY frame;
-	QMutex frame_mutex;
 	QList<BYTE_ARRAY> loop_frames;
 };
 

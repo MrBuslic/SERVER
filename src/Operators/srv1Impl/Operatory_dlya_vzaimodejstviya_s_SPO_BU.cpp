@@ -63,15 +63,13 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 			for (int i=0; i< IS.count(); i++)
 				tmp_words << IS[i];
 
-			emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
-												<<0/*ВЧ*/
-												<<1/*контроль донесения*/
-												<<4/*КПИ2*/
-												<<IS.count()+1/*число слов*/
-												<<0/*признак РКН*/
-												<<0/*признак модификации*/
-												<<QVariant(tmp_words/*информация*/)
-														, res);
+			res = VYDAT_KPI_MCA_impl(			0,/*ВЧ*/
+												1,/*контроль донесения*/
+												4,/*КПИ2*/
+												IS.count()+1,/*число слов*/
+												0,/*признак РКН*/
+												0,/*признак модификации*/
+												tmp_words/*информация*/);
 		}
 		else
 		{

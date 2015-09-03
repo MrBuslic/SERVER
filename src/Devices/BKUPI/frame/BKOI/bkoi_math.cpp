@@ -92,7 +92,7 @@ QString BKOIMath::implDeterminateValsFiles(const QStringList& S_list,
 	return ret_str;
 }
 
-//Мат. ожадине среднее + СКО среднее
+//Мат. ожидание среднее + СКО среднее
 bool BKOIMath::expectedValueSKONew(const QStringList& S_list, 
 								const QStringList& S2_list, 
 								const double& delta_M2, const double& delta_sigma2,

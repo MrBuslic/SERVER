@@ -11,10 +11,35 @@
 #pragma warning (pop)
 #include <Windows.h>
 
+class SCHBKData
+{
+public:
+	SCHBKData(const QByteArray& ba, QString& ret_str) : schbk_arr(ba)
+	{
+		schbk = convertSCHBKArrToDWORD(ba, ret_str);
+	}
+	const QByteArray& getArr() const
+	{
+		return schbk_arr;
+	}
+	int getLen() const
+	{
+		return schbk_arr.count();
+	}
+	quint32 getWORD() const
+	{
+		return schbk;
+	}
+	static quint32 convertSCHBKArrToDWORD(const QByteArray& ba, QString& ret_str);
+private:
+	quint32 schbk;
+	QByteArray schbk_arr;
+};
+
 class FrameInf
 {
 public:
-	FrameInf() : schbk(0), find_kvits(0), schbk_len(0)
+	FrameInf() : find_kvits(0)
 	{
 		is_empty = true;
 	}
@@ -22,13 +47,13 @@ public:
 	typedef QMap<int, M_ARR_DATA> CBK_DATA_M;//бортовое время, номер массива, номер слова, слово
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, \
 						  bool imit_inf = false, QString& err_str = QString());
-	const QByteArray& getSCHBKData() const
+	const QList<SCHBKData>& getSCHBKData() const
+	{
+		return schbk_arr_list;
+	}
+	const QByteArray getSCHBKFullByteArray() const
 	{
 		return schbk_arr;
-	}
-	DWORD getSCHBK() const
-	{
-		return schbk;
 	}
 	const QByteArray& getSCHBIStr() const
 	{
@@ -67,9 +92,9 @@ public:
 	{
 		return is_empty;
 	}
-	int getSCHBKLen()const 
+	bool getSHCBKCount()
 	{
-		return schbk_len;
+		return schbk_arr_list.count();
 	}
 	void setCBKInf(const CBK_DATA_M& cbk_inf)
 	{
@@ -88,17 +113,16 @@ public:
 		return frame_cbk_inf.keys();
 	}
 	static bool checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par_rez, 
-		QString& ret_str, DWORD& ret_schbk, int& ret_len);
+								QList<SCHBKData>& ret_list, QString& ret_str);
 private:
+	QByteArray schbk_arr;//Для операторов Широкова
 	CBK_DATA_M frame_cbk_inf;
-	int schbk_len;
 	bool is_empty;
-	DWORD schbk;//СЧБК
 	int find_kvits;
 	QByteArray firstStr;//СЧБИ
 	QByteArray secondStr;//SHI
 	QByteArray kvit;//par_rez[12], par_rez[13] каждой строки
-	QByteArray schbk_arr;//СЧБК массив
+	QList<SCHBKData> schbk_arr_list;//массив порций СЧБК
 	QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
@@ -141,7 +165,7 @@ public:
 							int block_count, QString& err_str);
 	QString getINFCBK(const QByteArray& frame_data, QVector<QByteArray>& cbk_inf_arr, bool& not_full);
 	void getSortCBKData(int tbv, FrameInf::M_ARR_DATA& ret_inf);
-	int getFramesCount()
+	int receiveFramesCount()
 	{
 		QMutexLocker lock(&mutex);
 		return frames_inf.size();

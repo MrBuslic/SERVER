@@ -175,7 +175,7 @@ MApplication::MApplication(QObject *parent)
 
 		static int kCustomInfoCount = 2;
 		static CustomInfoEntry kCustomInfoEntries[] =  {
-															CustomInfoEntry(L"prod", L"Comapp1"),
+															CustomInfoEntry(L"prod", L"comapp1"),
 															CustomInfoEntry(L"ver", L"1.0"),
 														};
 

@@ -25,6 +25,8 @@ MKIModuleDevice::MKIModuleDevice(ViRsrc _addr): HWDevice()
 {
 	fpm = FrameParams().getParams();
 	startMKIListen();
+	stopMKI();
+	startMKIListen();
 	//exec_th = boost::shared_ptr<boost::thread>(new boost::thread(&MKIModuleDevice::startMKIListen, this));
 	QObject::connect(&ftr, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
 	QObject::connect(&fts, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
@@ -36,9 +38,8 @@ void MKIModuleDevice::startMKIListen()
 	//ftr.startListen();
 	ftr.start();
 }
-void MKIModuleDevice::startMKIReceiveFrames(const quint32& N, const QString& dirName)
+void MKIModuleDevice::startMKIReceiveFrames(const quint32& N)
 {
-	ftr.setFramesDir(dirName);
 	ftr.setReceiveFramesFlag(true);
 	ftr.setMaxReceiveFrames(N);
 }
@@ -85,7 +86,7 @@ bool MKIModuleDevice::setMode(const QString& mode)
 
 int MKIModuleDevice::getReceiveFramesCount()
 {
-	return ftr.getCBKInfDescriptor().getFramesCount();
+	return ftr.receiveFramesCount();//getCBKInfDescriptor().getFramesCount();
 }
 
 QList<int> MKIModuleDevice::Get_PAR_REZH()

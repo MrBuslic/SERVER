@@ -180,6 +180,7 @@ public:
 	void write(const QString& msg)
 	{
 		err_out << msg;
+		flush();
 	}
 	///Запись буфера на диск
 	void flush()

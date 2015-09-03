@@ -61,21 +61,30 @@ void FRAMEModule::set_schbk(int SCHBK)
 	BYTE_ARRAY schbk_arr = BYTE_ARRAY(new BYTE[32]);
 	for (int i = 0; i < 32; i++)
 	{
-		if (schbk_set.test(31-i))
+		int tmp_i = 31-i;
+		if ((tmp_i % 2) == 0)
+			tmp_i++;
+		else
+			tmp_i--;
+		if (schbk_set.test(tmp_i))
 			schbk_arr[i] = 0xF0;
 		else
 			schbk_arr[i] = 0x0F;
 	}
+	frame_thread->frame_mutex.lock();
 	data_includer.includeSCHBK(frame.get(), schbk_arr.get(), 32);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::clear_schbk()
 {
+	frame_thread->frame_mutex.lock();
 	data_includer.clearSCHBK(frame.get());
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::set_schbi(QVariantList SCHBI)
@@ -90,37 +99,47 @@ void FRAMEModule::set_schbi(QVariantList SCHBI)
 			else
 				schbi_arr[ii*16+i] = 0x0F;
 	}
+	frame_thread->frame_mutex.lock();
 	data_includer.includeSCHBI(frame.get(), schbi_arr.get(), 128);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::set_kvit(int _kvit, int line_num)
 {
+	frame_thread->frame_mutex.lock();
 	data_includer.includeKVIT(frame.get(), _kvit, line_num);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::clear_kvit(int line_num)
 {
+	frame_thread->frame_mutex.lock();
 	data_includer.clearKVIT(frame.get(), line_num);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::set_inf(BYTE_ARRAY inf_cbk, int _len)
 {
+	frame_thread->frame_mutex.lock();
 	data_includer.includeCBK(frame.get(), inf_cbk.get(), _len);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::set_sp(BYTE_ARRAY sp, int _len)
 {
+	frame_thread->frame_mutex.lock();
 	data_includer.includeSP(frame.get(), sp.get(), _len);
 	add_psp();
 	frame_thread->modify_frame(out_frame);
+	frame_thread->frame_mutex.unlock();
 }
 
 void FRAMEModule::init_frame(BYTE_ARRAY _frame)
@@ -341,13 +360,20 @@ FrameThread::FrameThread() : QThread(), new_frame(false), on(true), mode("ПИ8"
 
 }
 
+FrameThread::~FrameThread()
+{
+	SSignalClass::Instance().toLog("thread destructor");
+}
+
 void FrameThread::run()
 {
 	try
 	{
 		int j = -1;
+		int string_count;
 		while(on)
 		{
+			frame_mutex.lock();
 			if (!loop_frames.isEmpty())
 			{
 				j++;
@@ -357,18 +383,29 @@ void FrameThread::run()
 			else
 				j = -1;
 
-			for (int i = 0; i < params[0]; i++)
+			string_count = params[0];
+			frame_mutex.unlock();
+
+			for (int i = 0; i < string_count; i++)
 			{
 				while (1)
 				{
+					SErrorLog::Instance().writeln("waiting for string end");
 					// TODO: QMutexLocker
 					OLSModuleDevice::string_end_mutex.lock();
+					SErrorLog::Instance().writeln("string end mutex locked from thr");
 					bool tmp_bool = OLSModuleDevice::string_end;
+					SErrorLog::Instance().writeln("string end mutex copyed from thr");
 					OLSModuleDevice::string_end_mutex.unlock();
+					SErrorLog::Instance().writeln("string end mutex unlocked from thr");
 					if (!on)
+					{
+						SErrorLog::Instance().writeln("thread ended");
 						return;
+					}
 					if (tmp_bool)
 					{
+						SErrorLog::Instance().writeln("string end found");
 						break;
 					}
 
@@ -376,30 +413,32 @@ void FrameThread::run()
 				}
 				if ( (i%2) == 0)
 				{
+					SErrorLog::Instance().writeln("working group 0");
 					modify_string(i, *frame_group0);
 					set_channels(0, *frame_group0); 
 				}
 				else
 				{
+					SErrorLog::Instance().writeln("working group 1");
 					modify_string(i, *frame_group1);
 					set_channels(1, *frame_group1); 
 				}
 				// TODO: QMutexLocker
+				SErrorLog::Instance().writeln("before string end cancel");
 				OLSModuleDevice::string_end_mutex.lock();
 				OLSModuleDevice::string_end = false;
 				OLSModuleDevice::string_end_mutex.unlock();
+				SErrorLog::Instance().writeln("after string end cancel");
 			}
 		}
 	}
 	catch (std::exception &err)
 	{
-		SSignalClass::Instance().toLog(QString("ошибка в имитаторе кадра %1").arg(err.what()),
-			ClientMessage::msgDebugLogging);
+		SErrorLog::Instance().writeln(QString("ошибка в имитаторе кадра %1").arg(err.what()));
 	}
 	catch (...)
 	{
-		SSignalClass::Instance().toLog("неизвестная ошибка в имитаторе кадра",
-			ClientMessage::msgDebugLogging);
+		SErrorLog::Instance().writeln("неизвестная ошибка в имитаторе кадра");
 	}
 	// TODO: QMutexLocker
 	OLSModuleDevice::string_end_mutex.lock();
@@ -434,36 +473,56 @@ void FrameThread::turn_off()
 
 void FrameThread::set_channels(int i, const Chan_group& chan_group)
 {
+	SErrorLog::Instance().writeln("set_channels begin");
 	ols_map[i]->set_channels(chan_group, false, -1, true);
+	SErrorLog::Instance().writeln("set_channels end");
 }
 
 void FrameThread::modify_frame(BYTE_ARRAY _frame)
 {
 	// TODO: QMutexLocker
-	frame_mutex.lock();
+	//frame_mutex.lock();
 	// TODO: frame.swap() ?
 	frame = _frame;
 	loop_frames.clear();
-	frame_mutex.unlock();
+	//frame_mutex.unlock();
 }
 
 void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 {
 	// TODO: QMutexLocker
-	frame_mutex.lock();
-	chan_group.clear_channels();
-	int bytes_in_str = params[1] + params[26];
-	for (int i = (str_num*bytes_in_str); i < ((str_num+params[27])*bytes_in_str); i++)
+	try
 	{
-		for (int j = 0; j < 8; j++)
+		SErrorLog::Instance().writeln("modify_string begin");
+		frame_mutex.lock();
+		chan_group.clear_channels();
+		int bytes_in_str = params[1] + params[26];
+		for (int i = (str_num*bytes_in_str); i < ((str_num+params[27])*bytes_in_str); i++)
 		{
-			if (frame[i] & (1 << j))
-				chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i*8 - (str_num*bytes_in_str)*8 + j));
+			for (int j = 0; j < 8; j++)
+			{
+				if (frame[i] & (1 << j))
+					chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i*8 - (str_num*bytes_in_str)*8 + j));
+			}
 		}
+		SErrorLog::Instance().writeln("modify_string before add_channels");
+		chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, bytes_in_str*8-2);
+		frame_mutex.unlock();
+		SErrorLog::Instance().writeln("modify_string end");
 	}
-
-	chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, bytes_in_str*8-2);
-	frame_mutex.unlock();
+	catch (std::exception &err)
+	{
+		SErrorLog::Instance().writeln(QString("ошибка в modify_string %1").arg(err.what()));
+		frame_mutex.unlock();
+		throw err;
+	}
+	catch (...)
+	{
+		SErrorLog::Instance().writeln("неизвестная ошибка в modify_string");
+		frame_mutex.unlock();
+		throw;
+	}
+	
 }
 
 BYTE_ARRAY FRAMEModule::read_frame(QString filename)

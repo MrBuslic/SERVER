@@ -1,6 +1,7 @@
 #pragma once
 
 #include "MKO_Monitor.h"
+#include "profiler.h"
 
 #include <QTimer>
 // Обработчик сообщений МКО
@@ -9,7 +10,7 @@
 class ListenersCommitter : public QThread
 {
 	Q_OBJECT
-	static const int TIMER_DELAY = 20; // in ms
+	static const int TIMER_DELAY = 20; // in ms // DELAYS: try 13
 
 	// Список сообщений
 	Mko_Monitor::msg_list msgs_1;
@@ -18,6 +19,7 @@ class ListenersCommitter : public QThread
 	// Ссылка на список листенеров
 	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
 	QMutex list_mutex;
+	QFile file_prof;
 
 public slots:
 	void ProcessMessages();
@@ -27,6 +29,7 @@ public:
 	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1);
 	// Остановка потока
 	ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners);
+	~ListenersCommitter();
 protected:
 	void timerEvent(QTimerEvent *event) override;
 	void run() override;

@@ -62,6 +62,7 @@ signals:
 
 public slots:
 	bool connect_kpa();
+	bool connect_gen();
 	bool turn_on();
 	bool turn_off();
 	bool set_channel(QString chan_name);

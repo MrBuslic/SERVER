@@ -56,7 +56,8 @@ public:
 	MKPRMReceiver(QObject* parent = 0);
 	int receiveFramesCount()
 	{
-		return pfi.getFramesCount();
+		int val = pfi.receiveFramesCount();
+		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 	bool setMode(const QString& mode, QList<int> params)
 	{
@@ -88,9 +89,18 @@ public:
 	{
 		return pfi;
 	}
+	bool setDefaultPath(const QString& path)
+	{
+		if(!checkPath(path))
+			return false;
+	
+		default_frames_path = path;
+		return true;
+	}
 protected:
 	void run();
 private:
+	bool checkPath(QString path);
 	quint32 need_frames;
 	QString default_frames_path;
 	MKPRMModuleDevice* mkprm_dev;

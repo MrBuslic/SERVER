@@ -115,164 +115,230 @@ int MArray::getWordFlags(int num) const
 QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
 				ERR_TYPE& err_type, bool only_words) const
 {
-	typedef MDataChecker MDC;
-	err_type = SUC;
 	QString ret_str = "";
-
-	for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
+	try
 	{
-		int key = itr.key();
-
-		if(!m_map.contains(key))
+		typedef MDataChecker MDC;
+		err_type = SUC;
+		
+		for(auto itr(et_map.begin()), end(et_map.end()); itr != end; ++itr)
 		{
-			ret_str += QString("\n\tОшибка нет данных слова %1").arg(key + 1);
-			err_type = ABSENT_MSG;
-			continue;
-		}
+			int key = itr.key();
 
-		WORD word = m_map.value(key);
-		QString str = "";
-		if(!only_words && words_map.contains(key))
-		{
-			WordInf word_inf = words_map.value(key);
-
-			auto cur_type = word_inf.getType();
-
-			switch(word_inf.getType())
+			if(!m_map.contains(key))
 			{
-				case WordInf::UTC_TYPE :
-					str = MDC::checkUTC(m_map, itr.value(), key, word_inf);
-				break;
-				case WordInf::BV_TYPE :
-					str = MDC::checkBV(m_map, itr.value(), key, word_inf);
-				break;
-				case WordInf::FLOAT_TYPE :
-					str = MDC::checkRealVal<float>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
-				break;
-				case WordInf::DOUBLE_TYPE :
-					str = MDC::checkRealVal<double>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
-				break;
-				case WordInf::WORD_TYPE :
-				default :
+				ret_str += QString("\n\tОшибка нет данных слова %1").arg(key + 1);
+				err_type = ABSENT_MSG;
+				continue;
+			}
+
+			WORD word = m_map.value(key);
+			QString str = "";
+			if(!only_words && words_map.contains(key))
+			{
+				WordInf word_inf = words_map.value(key);
+
+				auto cur_type = word_inf.getType();
+
+				switch(word_inf.getType())
 				{
-					int flags = word_inf.getFlags();
-					if(flags & WordInf::DOUBLE_WORD)
+					case WordInf::UTC_TYPE :
+						str = MDC::checkUTC(m_map, itr.value(), key, word_inf);
+					break;
+					case WordInf::BV_TYPE :
+						str = MDC::checkBV(m_map, itr.value(), key, word_inf);
+					break;
+					case WordInf::FLOAT_TYPE :
+						str = MDC::checkRealVal<float>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
+					break;
+					case WordInf::DOUBLE_TYPE :
+						str = MDC::checkRealVal<double>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
+					break;
+					case WordInf::WORD_TYPE :
+					default :
 					{
-						MDC::WORD_ORDER order = (flags & WordInf::SHIFT_WORDS) ?  MDC::REVERSE : MDC::DIRECT;
-						str = MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
+						int flags = word_inf.getFlags();
+						if(flags & WordInf::DOUBLE_WORD)
+						{
+							MDC::WORD_ORDER order = (flags & WordInf::SHIFT_WORDS) ?  MDC::REVERSE : MDC::DIRECT;
+							str = MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
+						}
+						else
+							str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
 					}
-					else
-						str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
-				}
-			};
-		}
-		else
-		{
-			WordInf word_inf;
-			if(words_map.contains(key))
-				word_inf = words_map.value(key); 
+				};
+			}
 			else
-				word_inf.setDesc("Нет описания слова");
+			{
+				WordInf word_inf;
+				if(words_map.contains(key))
+					word_inf = words_map.value(key); 
+				else
+					word_inf.setDesc("Нет описания слова");
 
-			str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
+				str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
+			}
+			if(!str.isEmpty())
+				ret_str += str;
 		}
-		if(!str.isEmpty())
-			ret_str += str;
+		if((err_type == SUC) && !ret_str.isEmpty())
+			err_type = NOT_EQUAL;
+
+		if(!ret_str.isEmpty())
+			MDataChecker::addSepTableStr(ret_str, '_');
 	}
-	if((err_type == SUC) && !ret_str.isEmpty())
-		err_type = NOT_EQUAL;
-
-	if(!ret_str.isEmpty())
-		MDataChecker::addSepTableStr(ret_str, '_');
-
+	catch(const std::exception& e)
+	{
+		return "\nОтладочная информация: исключение в MArray::compare" + QString(e.what());
+	}
+	catch(...)
+	{
+		return "\nОтладочная информация: неизвестное исключение в MArray::compare";
+	}
 	return ret_str;
 }
 
 void MDataChecker::addSepTableStr(QString& str, QChar h_sep, QChar v_sep)
 {
-	str += QString("\n\t%1%2").arg(v_sep).arg(QString().fill(h_sep, first_col_size));
-	str +=	v_sep + QString().fill(h_sep, data_col_size);
-	str +=	v_sep + QString().fill(h_sep, data_col_size);
-	str +=	v_sep + QString().fill(h_sep, data_col_size * 2);
+	try
+	{
+		str += QString("\n\t%1%2").arg(v_sep).arg(QString().fill(h_sep, first_col_size));
+		str +=	v_sep + QString().fill(h_sep, data_col_size);
+		str +=	v_sep + QString().fill(h_sep, data_col_size);
+		str +=	v_sep + QString().fill(h_sep, data_col_size * 2);
+	}
+	catch(const std::exception& e)
+	{
+		str += "\nОтладочная информация: исключение в MDataChecker::addSepTableStr" + QString(e.what());
+	}
+	catch(...)
+	{
+		str += "\nОтладочная информация: неизвестное исключение в MDataChecker::addSepTableStr";
+	}
 }
 
 void MDataChecker::addTableStrData(QString& str, QString& num_str, QString& val, 
 										QString& et, const QString& desc)
 {
-	num_str += QString().fill(' ', first_col_size - num_str.count());
-	val += QString().fill(' ', data_col_size - val.count());
-	et += QString().fill(' ', data_col_size - et.count());
+	try
+	{
+		num_str += QString().fill(' ', first_col_size - num_str.count());
+		val += QString().fill(' ', data_col_size - val.count());
+		et += QString().fill(' ', data_col_size - et.count());
 
-	str += QString("\n\t|%1|%2|%3|%4").arg(num_str).arg(val).arg(et).arg(desc);
+		str += QString("\n\t|%1|%2|%3|%4").arg(num_str).arg(val).arg(et).arg(desc);
+	}
+	catch(const std::exception& e)
+	{
+		str += "\nОтладочная информация: исключение в MDataChecker::addTableStrData" + QString(e.what());
+	}
+	catch(...)
+	{
+		str += "\nОтладочная информация: неизвестное исключение в MDataChecker::addTableStrData";
+	}
 }
 
 void MDataChecker::createTableHeader(QString& str)
 {
-	QString num_str = "№", val = "Действ. знач.", et = "Эталон";
-	num_str += QString().fill(' ', first_col_size - num_str.count());
-	val += QString().fill(' ', data_col_size - val.count());
-	et += QString().fill(' ', data_col_size - et.count());
-	str += QString("\n\t|%1|%2|%3|Описание\n\t").arg(num_str).arg(val).arg(et);
+	try
+	{
+		QString num_str = "№", val = "Действ. знач.", et = "Эталон";
+		num_str += QString().fill(' ', first_col_size - num_str.count());
+		val += QString().fill(' ', data_col_size - val.count());
+		et += QString().fill(' ', data_col_size - et.count());
+		str += QString("\n\t|%1|%2|%3|Описание\n\t").arg(num_str).arg(val).arg(et);
+	}
+	catch(const std::exception& e)
+	{
+		str += "\nОтладочная информация: исключение в MDataChecker::createTableHeader" + QString(e.what());
+	}
+	catch(...)
+	{
+		str += "\nОтладочная информация: неизвестное исключение в MDataChecker::createTableHeader";
+	}
 }
 
 QString MDataChecker::checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
 							const WordInf& word_inf)
 {
-	quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);
-
-	static QRegExp rx("\\d+.\\d\\d.\\d\\d\\s\\d\\d:\\d\\d:\\d\\d");
-	QString tmp_str = et_val.toString();
-	if(!tmp_str.contains(rx))
-		return checkWord<quint16>(m_map, et_val, key, word_inf);
-
-	QString real_str = QString("%1 ").arg(
-		BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
-		.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
-		);
-
-
-	BU_Data::BUDate tmp(QDateTime::fromString(tmp_str, "yyyy.MM.dd hh:mm:ss"));
-	quint32 et_val_int = (quint32(tmp.word0()) << 16) | tmp.word1();
-			
 	QString ret_str = "", desc_str = "", tmp_real_val = "", tmp_et_val = "";
-	if(real_val != et_val) 
+	try
 	{
-		tmp_real_val = QString("%1(0x%2)").arg(real_str).arg(real_val, 8, 16, QChar('0'));
-		tmp_et_val = QString("%1(0x%2)").arg(tmp_str).arg(et_val_int, 8, 16, QChar('0'));
-		desc_str = QString("UTC(%1)").arg(word_inf.getDesc());
-		addSepTableStr(ret_str , '_');			
-		addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), tmp_real_val, 
-														tmp_et_val, desc_str);
-		return ret_str;
+		quint32 real_val = m_map[key] | (quint32(m_map[key + 1]) << 16);
+
+		static QRegExp rx("\\d+.\\d\\d.\\d\\d\\s\\d\\d:\\d\\d:\\d\\d");
+		QString tmp_str = et_val.toString();
+		if(!tmp_str.contains(rx))
+			return checkWord<quint16>(m_map, et_val, key, word_inf);
+
+		QString real_str = QString("%1 ").arg(
+			BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
+			.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
+			);
+
+
+		BU_Data::BUDate tmp(QDateTime::fromString(tmp_str, "yyyy.MM.dd hh:mm:ss"));
+		quint32 et_val_int = (quint32(tmp.word0()) << 16) | tmp.word1();
+			
+		if(real_val != et_val) 
+		{
+			tmp_real_val = QString("%1(0x%2)").arg(real_str).arg(real_val, 8, 16, QChar('0'));
+			tmp_et_val = QString("%1(0x%2)").arg(tmp_str).arg(et_val_int, 8, 16, QChar('0'));
+			desc_str = QString("UTC(%1)").arg(word_inf.getDesc());
+			addSepTableStr(ret_str , '_');			
+			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), tmp_real_val, 
+															tmp_et_val, desc_str);
+			return ret_str;
+		}
+		else
+			return "";
 	}
-	else
-		return "";
+	catch(const std::exception& e)
+	{
+		return "\nОтладочная информация: исключение в MDataChecker::checkUTC" + QString(e.what());
+	}
+	catch(...)
+	{
+		return "\nОтладочная информация: неизвестное исключение в MDataChecker::checkUTC";
+	}
+	
 };
 
 QString MDataChecker::checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
 							const WordInf& word_inf)
 {
-	quint16 val = m_map[key];
-	static QRegExp rx("\\d\\d:\\d\\d:\\d\\d");
-	QString tmp_str = et.toString();
-	if(!tmp_str.contains(rx))
-		return checkWord<quint16>(m_map, et, key, word_inf);
-
-	quint16 bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
-	if(bv != val)
+	try
 	{
-		QString ret_str ="";
-		QString real_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
-																		.arg(val * 4, 4, 16, QChar('0'));
+		quint16 val = m_map[key];
+		static QRegExp rx("\\d\\d:\\d\\d:\\d\\d");
+		QString tmp_str = et.toString();
+		if(!tmp_str.contains(rx))
+			return checkWord<quint16>(m_map, et, key, word_inf);
 
-		QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
-																		.arg(bv, 4, 16, QChar('0'));
-		addSepTableStr(ret_str , '_');
-		addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());
-		return ret_str;
+		quint16 bv = QTime(0,0,0,0).secsTo(QTime::fromString(et.toString(), "hh:mm:ss")) / 4;
+		if(bv != val)
+		{
+			QString ret_str ="";
+			QString real_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(val * 4).toString("hh:mm:ss"))
+																			.arg(val * 4, 4, 16, QChar('0'));
+
+			QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
+																			.arg(bv, 4, 16, QChar('0'));
+			addSepTableStr(ret_str , '_');
+			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());
+			return ret_str;
+		}
+		else
+			return "";
 	}
-	else
-		return "";
+	catch(const std::exception& e)
+	{
+		return "\nОтладочная информация: исключение в MDataChecker::checkBV" + QString(e.what());
+	}
+	catch(...)
+	{
+		return "\nОтладочная информация: неизвестное исключение в MDataChecker::checkBV";
+	}
 };
 
 QMap<WORD, WORD> UkpFrameParamData::getWordMap(const UkpFrameParamStruct& data,
@@ -315,6 +381,11 @@ QMap<WORD, WORD> UkpFrameParamData::getWordMap(const UkpFrameParamStruct& data,
 		return ret_map;
 	}
 	catch(std::exception& ex)
+	{
+		ok = false;
+		return ret_map;
+	}
+	catch(...)
 	{
 		ok = false;
 		return ret_map;
@@ -376,6 +447,10 @@ QVariant UkpFrameParamData::getVal(const UkpFrameParamStruct& data,
 		}
 	}
 	catch(std::exception& ex)
+	{
+		ok = false;
+	}
+	catch(...)
 	{
 		ok = false;
 	}
@@ -582,6 +657,14 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 		catch(const QString& msg)
 		{
 			toProtocol(msg);
+		}
+		catch(const std::exception& e)
+		{
+			toProtocol("\nОтладочная информация: исключение в UkpDataChecker::compareData" + QString(e.what()));
+		}
+		catch(...)
+		{
+			toProtocol("\nОтладочная информация: неизвестное исключение в UkpDataChecker::compareData");
 		}
 	}
 	return ret_str;
