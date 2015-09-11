@@ -15,7 +15,7 @@ include(ComponentModify.txt)
 SET(SOURCES main.cpp application.cpp kpa_mch_settings.cpp common.cpp)
 SET(HEADERS application.h SignalClass.h kpa_mch_settings.h common.h)
 
-link_directories(${Boost_LIBRARY_DIRS})
+link_directories(${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})

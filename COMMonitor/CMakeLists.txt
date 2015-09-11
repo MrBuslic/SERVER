@@ -77,7 +77,7 @@ qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 source_group(MOC FILES ${MOC_SOURCES})
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/)
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib)
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib)
 
 add_executable(COMMon WIN32 ${SOURCES} 
 			  ${HEADERS} 

@@ -88,6 +88,7 @@ SET(SERV3_HEADERS application.h MCAPUOP.h)
 
 ADD_KPA_COMPONENTS(Interfaces Impl)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR})
+link_directories(${SPO_BUILD_PATH}/lib)
 qt4_wrap_cpp (MOC_SOURCES ${SERV3_HEADERS} ${KPA_COMPONENTS_SOURCES})
 
 add_executable(comapp3 WIN32 ${MOC_SOURCES} ${SERV3_SOURCES} ${SERV3_HEADERS})

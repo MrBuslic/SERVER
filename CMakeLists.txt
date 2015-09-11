@@ -20,9 +20,13 @@ check_env(LOKI_HOME)
 check_env(BOOST_HOME)
 check_env(BOOST_ROOT)
 
-SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin) 
-SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
-SET (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
+if (NOT DEFINED SPO_BUILD_PATH)
+	SET(SPO_BUILD_PATH ${PROJECT_BINARY_DIR})
+endif()
+
+SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/bin) 
+SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
+SET (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
 
 SET (GLOBAL_INCLUDE ${PROJECT_SOURCE_DIR}/src)
 
@@ -38,6 +42,8 @@ include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLU
 #include (${QT_USE_FILE})
 
 include(ComponentModify.txt)
+
+set( CMAKE_VERBOSE_MAKEFILE on )
 
 include ("recurse_source_find.txt")
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
@@ -59,8 +65,8 @@ add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
-
-										COMMAND ..\\..\\tzgenerator\\build2.bat release
+										
+										COMMAND ${PROJECT_BINARY_DIR}\\..\\..\\..\\tzgenerator\\build2.bat release
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${Generated_tables_DIR}\\table.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${Generated_tables_DIR}\\kiak_table.cpp
 
@@ -182,9 +188,11 @@ SET_PROPERTY(TARGET cbk_pkodll  PROPERTY FOLDER "Lib/CBK")
 SET_PROPERTY(TARGET CBKFlash  PROPERTY FOLDER   "Lib/CBK")
 SET_PROPERTY(TARGET Common_lib  PROPERTY FOLDER "Lib/CBK")
 
-SET_PROPERTY(TARGET gmock  PROPERTY FOLDER		"Tests/Tools")
-SET_PROPERTY(TARGET gmock_main  PROPERTY FOLDER "Tests/Tools")
-SET_PROPERTY(TARGET gtest PROPERTY FOLDER		"Tests/Tools")
-SET_PROPERTY(TARGET gtest_main PROPERTY FOLDER	"Tests/Tools")
-SET_PROPERTY(TARGET test_srv1 PROPERTY FOLDER	"Tests")
-SET_PROPERTY(TARGET test_srv2 PROPERTY FOLDER	"Tests")
+IF(DEFINED SPO_TEST)	
+	SET_PROPERTY(TARGET gmock  PROPERTY FOLDER		"Tests/Tools")
+	SET_PROPERTY(TARGET gmock_main  PROPERTY FOLDER "Tests/Tools")
+	SET_PROPERTY(TARGET gtest PROPERTY FOLDER		"Tests/Tools")
+	SET_PROPERTY(TARGET gtest_main PROPERTY FOLDER	"Tests/Tools")
+	SET_PROPERTY(TARGET test_srv1 PROPERTY FOLDER	"Tests")
+	SET_PROPERTY(TARGET test_srv2 PROPERTY FOLDER	"Tests")
+ENDIF()

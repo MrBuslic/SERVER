@@ -1720,13 +1720,24 @@ int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER,
 	QVariant& IMYA_PARAM)
 {
 	int res = SUCCESS;
-	QList<int> par_rez;
 
-	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-	QString cur_mode = mkprm_dev->get_mode();
-	mkprm_dev->set_mode(REZHIM);
-	par_rez = mkprm_dev->Get_PAR_REZH();
-	mkprm_dev->set_mode(cur_mode);
+	QList<int> par_rez;
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		QString cur_mode = mki_dev->get_mode();
+		mki_dev->setMode(REZHIM);
+		par_rez = mki_dev->Get_PAR_REZH();
+		mki_dev->setMode(cur_mode);
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		QString cur_mode = mkprm_dev->get_mode();
+		mkprm_dev->set_mode(REZHIM);
+		par_rez = mkprm_dev->Get_PAR_REZH();
+		mkprm_dev->set_mode(cur_mode);
+	}
 
 	if(par_rez.count() <= NOMER)
 		throw std::logic_error(QString("Задан недопустимый номер(%1) параметра МКПРМ, "
@@ -2378,3 +2389,208 @@ int MApplication::VYVESTI_VCH_impl(QString SOOBSHHENIE)
 	return SUCCESS;
 }
 
+int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON, 
+	QVariantList TIP_INF1, QVariantList ETALON1)
+{
+	int res = SUCCESS;
+	int must_miss = 1;
+	QString cur_mode = "";
+	int frame_count = 0;
+	QList<int> par_rez;
+
+	if(frame_source == MKI) 
+	{
+		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+		cur_mode = mki_dev->get_mode();
+		frame_count = mki_dev->getReceiveFramesCount();
+		par_rez = mki_dev->Get_PAR_REZH();
+	}
+	else
+	{
+		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
+		cur_mode = mkprm_dev->get_mode();
+		frame_count = mkprm_dev->getReceiveFramesCount();
+		par_rez = mkprm_dev->Get_PAR_REZH();
+
+	}
+
+	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. "
+		"Контроль невозможен.");
+
+
+	if((KADR_NACH > KADR_KON) || (KADR_NACH <= 0) || (frame_count < KADR_KON))
+		throw std::logic_error((QString("Задано для обработки недопустимое число кадров с %1 по %2 ") + 
+								"при числе принятых кадров %3")
+								.arg(KADR_NACH).arg(KADR_KON).arg(frame_count).toStdString().c_str()
+								);
+
+	if(ETALON1.isEmpty())
+		throw std::logic_error("Ошибка: массив эталонов пуст");
+
+	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
+		
+	checkFramesCount(frame_count, KADR_NACH);
+	checkFramesCount(frame_count, KADR_KON);
+
+	const int max_err_show = 64;
+
+	for(int i = KADR_NACH - 1, end = KADR_KON; i < end; ++i)
+	{
+		QByteArray vals;
+		int err_bytes = 0;
+		toProtocol(QString("Обрабока кадра №%1").arg(i));
+
+		for(auto itr(TIP_INF1.begin()), end(TIP_INF1.end()); itr != end; ++itr)
+		{
+			QList<FrameInf> receive_frames;
+			(frame_source == MKI) 
+						? (*getModuleReference<MKIModule>())->getMKIReceiveFrames(receive_frames)
+						: (*getModuleReference<MKPRMModule>())->getReceiveFramesByTh(receive_frames);
+
+			MKPRMModuleDevice::vectx3 receive_frames_v3;
+			if(frame_source == MKPRM)
+				receive_frames_v3 = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
+
+			QString ctrl_type = itr->toString().toUpper();
+			/******************************************************ДТК******************************************************
+			****************************************************************************************************************/
+			if(ctrl_type == "ДТК")
+			{
+				if((MKI == frame_source) || (MKPRM_TH == frame_source))
+				{
+					WORD val = receive_frames[i].getDTKData();
+					vals.push_back(BYTE(val >> 8));
+					vals.push_back(BYTE(val));
+				}
+				else
+					vals = receive_frames_v3[i][par_rez[0] - 1];
+			}
+			/******************************************************КФК******************************************************
+			****************************************************************************************************************/
+			if(ctrl_type == "КФК")
+			{
+				if((MKI == frame_source) || (MKPRM_TH == frame_source))
+					vals = receive_frames[i].getKFKData();
+				else
+				{
+					for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
+						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16] - 1]);
+				}
+			}
+			/**********************************************КВИТ_СЧЗК || КВИТ_КПИ********************************************
+			****************************************************************************************************************/
+			if((ctrl_type == "КВИТ_СЧЗК") || (ctrl_type == "КВИТ_КПИ"))
+			{
+				int par_index = (ctrl_type == "КВИТ_СЧЗК") ? 12 : 13;
+				if((MKI == frame_source) || (MKPRM_TH == frame_source))
+				{
+					FrameTcpReceiver& ftr = (*getModuleReference<MKIModule>())->getFrameReceiver();
+					QList<QByteArray> ba_list = (frame_source == MKI) 
+								? ftr.getFrameStrs(i + 1, 0, par_rez[0] - 1, QString())
+								: (*getModuleReference<MKPRMModule>())->getFrameStrs(i, 0, 
+																	par_rez[0] - 1, QString());
+					for(int j = 0; j < ba_list.count(); ++j)
+						vals.push_back(ba_list[j][par_rez[par_index] - 1]);
+				}
+				else
+				{
+					for(int j = par_rez[10] ; j < par_rez[10] + par_rez[11]; ++j)
+						vals.push_back(receive_frames_v3[i][j - 1][par_rez[par_index] - 1]);
+				}
+			}
+
+			/******************************************************СЧБК*****************************************************
+			****************************************************************************************************************/
+			if(ctrl_type == "СЧБК")
+			{
+				if((MKI == frame_source) || (MKPRM_TH == frame_source))
+					vals = receive_frames[i].getSCHBKFullByteArray();
+				else
+				{
+					if(cur_mode != "ПИ15")
+					{
+						QByteArray tmp_vals = receive_frames_v3[i][par_rez[20] - 1];
+						vals = tmp_vals.mid(par_rez[22] - 1,  par_rez[23]);
+					}
+					else
+					{
+						for(int j = 0, end = par_rez[0]; j < end; ++j)
+							vals.push_back(receive_frames_v3[i][j][par_rez[22] - 1]);
+					}
+				}
+			}
+			/******************************************************СЧБИ*****************************************************
+			****************************************************************************************************************/
+			if(ctrl_type == "СЧБИ")
+			{
+				if((MKI == frame_source) || (MKPRM_TH == frame_source))
+					vals = receive_frames[i].getSCHBIStr();
+				else
+					vals = receive_frames_v3[i][par_rez[17] - 1];
+			}
+			/******************************************************ЦБК******************************************************
+			****************************************************************************************************************/
+			if(ctrl_type == "ЦБК")
+			{
+				
+				QList<QByteArray> ba_list;
+				if((frame_source == MKI) || (frame_source == MKPRM_TH))
+				{
+					FrameTcpReceiver& ftr = (*getModuleReference<MKIModule>())->getFrameReceiver();
+					ba_list = (frame_source == MKI) 
+								? ftr.getFrameStrs(i + 1, 0, par_rez[0] - 1, QString())
+								: (*getModuleReference<MKPRMModule>())->getFrameStrs(i, 0, 
+																	par_rez[0] - 1, QString());
+				}
+				else
+					ba_list = receive_frames_v3[i];
+
+				int startStr = par_rez[6] - 1;
+				int endStr = startStr + par_rez[7];
+
+				if(cur_mode == "ВТФ")	
+				{
+					for(int j = startStr; j < endStr; ++j)
+					{
+						for(int k = 0; k < 8; ++k)
+						{
+							int byte_ind = par_rez[8] + 2 + k * 74;
+							for(int ind = 0; ind < 64; ++ind)
+								vals.push_back(ba_list[j][byte_ind - 1 + ind]);
+						}
+					}
+				}
+				else
+				{
+					for(int j = startStr; j < endStr; ++j)
+						for(int ind = 0; ind < 64; ++ind)
+								vals.push_back(ba_list[j][par_rez[8] - 1 + ind]);
+				}
+			}
+			QString compare_res = "";
+			for(int ind = 0, et_ind = -1; ind < vals.count(); ++ind)
+			{
+				if(ETALON1.count() <= (++et_ind))
+					et_ind = 0;
+				
+				if(BYTE(vals[ind]) != BYTE(ETALON1[et_ind].toUInt()))
+				{
+
+					if(++err_bytes <= max_err_show)
+					{
+						res = LOGIC_ERROR;
+						compare_res += QString("Д. зн. 0x%1, эт. 0x%2; ")
+										.arg(BYTE(vals[ind]), 2, 16, QChar('0'))
+										.arg(ETALON1[et_ind].toUInt(), 2, 16, QChar('0'));
+					}
+				}
+			}
+			if(!compare_res.isEmpty())
+				toProtocol(compare_res);
+			else
+				toProtocol("Результат проверки: Успех");
+		}
+	}
+	return res;
+}

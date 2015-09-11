@@ -16,7 +16,7 @@ include (${QT_USE_FILE})
 SET(SERV_SOURCES main.cpp application.cpp)
 SET(SERV_HEADERS application.h)
 
-link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
+link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 SET(SOURCES common.cpp ../../COMMonitor/UKP/ukp_data.cpp ../../COMMonitor/UKP/ukp_receiver.cpp)
 SET(HEADERS common.h ../../COMMonitor/UKP/ukp_data.h ../../COMMonitor/UKP/ukp_receiver.h)

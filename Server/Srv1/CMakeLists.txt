@@ -15,7 +15,7 @@ include (${QT_USE_FILE})
 SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
 SET(SERV_HEADERS application.h STUFFModule.h)
 
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
 SET(HEADERS common.h asn_server.h MBK07.h)
@@ -144,6 +144,7 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h /Y									 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
-
-add_subdirectory(tests_srv1)
-add_dependencies(test_srv1 comapp1)
+IF(DEFINED SPO_TEST)
+	add_subdirectory(tests_srv1)
+	add_dependencies(test_srv1 comapp1)
+ENDIF()

@@ -13,6 +13,7 @@ set(HEADERS mbk07_application.h
 
 find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxServer REQUIRED)
 include (${QT_USE_FILE})
+link_directories(${SPO_BUILD_PATH}/lib)
 
 qt4_wrap_cpp (MOC_SOURCES ${HEADERS})
 

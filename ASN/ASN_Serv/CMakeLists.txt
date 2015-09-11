@@ -21,7 +21,7 @@ remove_impl(FOI FOIModule.cpp)
 
 qt4_wrap_cpp (MOC_SOURCES ${HEADERS_ASN} ${KPA_COMPONENTS_SOURCES})
 
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib)
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib)
 
 add_executable(ASN_Serv WIN32 
 			  ${SOURCES_ASN} 
