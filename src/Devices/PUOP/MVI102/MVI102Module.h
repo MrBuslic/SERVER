@@ -31,7 +31,7 @@ public:
 	*	\brief Конструктор класса AttenModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
-	MVI102ModuleDevice(ViRsrc _addr) : HWMezonine(_addr)
+	MVI102ModuleDevice(ViRsrc _addr) : HWMezonine(_addr), bkupi_att(0.0), rius_att(0.0)
 	{
 		init();
 	}
@@ -81,7 +81,8 @@ private:
 	ViStatus stat;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-
+	double bkupi_att;
+	double rius_att;
 
 	friend class MVI102Module;
 };

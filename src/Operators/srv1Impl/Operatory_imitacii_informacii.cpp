@@ -38,27 +38,19 @@ int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
 		return flag;
 	}
 
-	bool PI8 = true;
+	QVariantList vals;
+	emit emitRemoteCall("ТЕК_РЕЖИМ_ПРИЕМА_ИНФ", vals << QString(""), flag);
+	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
+	QString cur_mode = vals.first().toString();
 
-	QVariantList ok_list;
-	ok_list << QVariant(QVariantList() << 179 << 1);
-	ok_list << QVariant(QVariantList() << 180 << 0);
-	ok_list << QVariant(QVariantList() << 181 << 0);
-	bool PI15 = (SUCCESS == KONTROL_OK(ok_list));
-
-	ok_list.clear();
-	ok_list << QVariant(QVariantList() << 179 << 0);
-	ok_list << QVariant(QVariantList() << 180 << 1);
-	ok_list << QVariant(QVariantList() << 181 << 0);
-	PI8 = (SUCCESS == KONTROL_OK(ok_list));
+	bool PI8 = ( (!cur_mode.compare("ПИ8_БРТК")) || (!cur_mode.compare("ПИ8")) );
+	bool PI15 = (!cur_mode.compare("ПИ15"));
 
 	if (!PI8 && !PI15)
 		LOG_AND_RETURN("Установка имитируемой СП отменяется, режим МБК04 не ПИ15 и не ПИ8", 
 			LOGIC_ERROR);
 
 	QList<int> modeData;
-	if(VTF)
-		modeData = FrameParams().getParams().value("ВТФ");
 	if(PI8)
 		modeData = FrameParams().getParams().value("ПИ8");
 	if(PI15)
@@ -101,10 +93,7 @@ for (size_t i = 0; i < A; ++i)
 	pMBKOI->setDataLength(DTS.size());
 	pMBKOI->loadData(DTS);
 	pMBKOI->setFrameMode(PI8); // передаём флаг активности ПИ8
-	QVariantList vals;
-	emit emitRemoteCall("ТЕК_РЕЖИМ_ПРИЕМА_ИНФ", vals << QString(""), flag);
-	// 7)	Проверить соответствие режима МБК04 установленному режиму приема кадровой информации
-	QString cur_mode = vals.first().toString();
+
 	if (!((!cur_mode.compare("ПИ15") && PI15) ||
 		(!cur_mode.compare("ПИ8") && PI8) ||
 		(!cur_mode.compare("ПИ8_БРТК") && PI8)

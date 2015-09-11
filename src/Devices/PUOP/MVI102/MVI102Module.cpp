@@ -140,11 +140,17 @@ void MVI102ModuleDevice::switch_rius(int vh1, int at)
 
 void MVI102ModuleDevice::set_att_bkupi(double _att)
 {
-	unmvi102_attenuator_b(handler, _att);
+	int stat = unmvi102_attenuator_b(handler, _att);
+	if(stat)
+		format_message("Мезонин МВИ102: Ошибка установки ослабления БКУПИ %i (%s)", stat);
+	bkupi_att = _att;
 }
 void MVI102ModuleDevice::set_att_rius(double _att)
 {
-	unmvi102_attenuator_r(handler, _att);
+	int stat = unmvi102_attenuator_r(handler, _att);
+	if(stat)
+		format_message("Мезонин МВИ102: Ошибка установки ослабления РИУС %i (%s)", stat);
+	rius_att = _att;
 }
 void MVI102ModuleDevice::set_range_bkupi(double _low, double _high)
 {
@@ -157,12 +163,20 @@ void MVI102ModuleDevice::set_range_rius(double _low, double _high)
 void MVI102ModuleDevice::get_power_bkupi(double& _pow)
 {
 	ViReal64 tmp_buf;
-	unmvi102_input_power(handler, UNMVI102_SYSTEM_BKUPI, &tmp_buf);
+	int stat = unmvi102_input_power(handler, 1, &tmp_buf);
+	if(stat)
+		format_message("Мезонин МВИ102: Ошибка измерения мощности БКУПИ %i (%s)", stat);
+
 	_pow = tmp_buf;
+	_pow -= bkupi_att;
 }
 void MVI102ModuleDevice::get_power_rius(double& _pow)
 {
 	ViReal64 tmp_buf;
-	unmvi102_input_power(handler, UNMVI102_SYSTEM_RIUS, &tmp_buf);
+	int stat = unmvi102_input_power(handler, 2, &tmp_buf);
+	if(stat)
+		format_message("Мезонин МВИ102: Ошибка измерения мощности РИУС %i (%s)", stat);
+
 	_pow = tmp_buf;
+	_pow -= rius_att;
 }
