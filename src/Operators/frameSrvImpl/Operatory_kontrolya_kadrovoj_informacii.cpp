@@ -2390,7 +2390,7 @@ int MApplication::VYVESTI_VCH_impl(QString SOOBSHHENIE)
 }
 
 int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON, 
-	QVariantList TIP_INF1, QVariantList ETALON1)
+	QVariantList TIP_INF1, QVariantList ETALON1, int CHBN)
 {
 	int res = SUCCESS;
 	int must_miss = 1;
@@ -2428,17 +2428,19 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 	if(ETALON1.isEmpty())
 		throw std::logic_error("Ошибка: массив эталонов пуст");
 
-	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
+	int five_errors_byte = 0, bytes_in_str = par_rez[1];
 		
 	checkFramesCount(frame_count, KADR_NACH);
 	checkFramesCount(frame_count, KADR_KON);
 
 	const int max_err_show = 64;
+	QMap<QString, int> chbn_map;
+	for(auto itr(TIP_INF1.begin()), end(TIP_INF1.end()); itr != end; ++itr)
+		chbn_map.insert(itr->toString().toUpper(), 0);
 
 	for(int i = KADR_NACH - 1, end = KADR_KON; i < end; ++i)
 	{
 		QByteArray vals;
-		int err_bytes = 0;
 		toProtocol(QString("Обрабока кадра №%1").arg(i));
 
 		for(auto itr(TIP_INF1.begin()), end(TIP_INF1.end()); itr != end; ++itr)
@@ -2453,6 +2455,7 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 				receive_frames_v3 = (*getModuleReference<MKPRMModule>())->getReceiveFrames();
 
 			QString ctrl_type = itr->toString().toUpper();
+			toProtocol(QString("Контроль %1: ").arg(ctrl_type));
 			/******************************************************ДТК******************************************************
 			****************************************************************************************************************/
 			if(ctrl_type == "ДТК")
@@ -2476,6 +2479,27 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 				{
 					for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
 						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16] - 1]);
+				}
+			}
+			/******************************************************ПСП******************************************************
+			****************************************************************************************************************/
+			if(ctrl_type == "ПСП")//следующий байт за КФК
+			{
+				int end_str = par_rez[14] + par_rez[15] - 1;
+				if((MKI == frame_source) || (MKPRM_TH == frame_source))
+				{
+					FrameTcpReceiver& ftr = (*getModuleReference<MKIModule>())->getFrameReceiver();
+					QList<QByteArray> ba_list = (frame_source == MKI) 
+								? ftr.getFrameStrs(i + 1, par_rez[14], end_str, QString())
+								: (*getModuleReference<MKPRMModule>())->getFrameStrs(i, 0, 
+																		end_str, QString());
+					for(int j = 0; j < ba_list.count(); ++j)
+						vals.push_back(ba_list[j][par_rez[16]]);
+				}
+				else
+				{
+					for(int j = par_rez[14]; j < end_str; ++j)
+						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16]]);
 				}
 			}
 			/**********************************************КВИТ_СЧЗК || КВИТ_КПИ********************************************
@@ -2568,15 +2592,17 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 								vals.push_back(ba_list[j][par_rez[8] - 1 + ind]);
 				}
 			}
+			int cur_CHBN = 0, err_bytes = 0;
 			QString compare_res = "";
 			for(int ind = 0, et_ind = -1; ind < vals.count(); ++ind)
 			{
 				if(ETALON1.count() <= (++et_ind))
 					et_ind = 0;
-				
-				if(BYTE(vals[ind]) != BYTE(ETALON1[et_ind].toUInt()))
+				BYTE val = BYTE(vals[ind]);
+				BYTE et = BYTE(ETALON1[et_ind].toUInt());
+				if(val != et)
 				{
-
+					cur_CHBN += (std::bitset<8>(et) ^ std::bitset<8>(val)).count();
 					if(++err_bytes <= max_err_show)
 					{
 						res = LOGIC_ERROR;
@@ -2586,11 +2612,25 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 					}
 				}
 			}
+			int tmp_chbn = chbn_map.value(ctrl_type) + cur_CHBN;
+			chbn_map.insert(ctrl_type, tmp_chbn);
+
 			if(!compare_res.isEmpty())
 				toProtocol(compare_res);
 			else
 				toProtocol("Результат проверки: Успех");
 		}
 	}
+	for(auto itr(chbn_map.begin()), end(chbn_map.end()); itr != end; ++itr)
+	{
+		if(itr.value() > CHBN)
+			throw std::logic_error(QString("Превышено допустимое ЧБН %1 (%2 вместо %3)")
+			.arg(itr.key())
+			.arg(itr.value())
+			.arg(CHBN).toStdString().c_str()
+			);
+	}
+	
+
 	return res;
 }
