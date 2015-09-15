@@ -89,9 +89,15 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 	///////////////////////////////////
 
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
-	if (kp50_handler.check_Uin_on_channel(KPCHANNEL_1, MIN_U, MAKS_U))
+	double _u_in = (*kp50_handler)->get_uin(KPCHANNEL_1);
+	if (_u_in < 2)
 	{
 		toProtocol("На входе КП100-30 не обнаружено напряжение. Возможно выключен ИБЭП");
+		return LOGIC_ERROR;
+	}
+	if ((_u_in < MIN_U) || (_u_in > MAKS_U))
+	{
+		toProtocol(QString("На входе КП100-30 обнаружено напряжение, не соответствующее пределам нормы. Норма %1В - %2В. Реальное значение %3В").arg(MIN_U).arg(MAKS_U).arg(_u_in));
 		return LOGIC_ERROR;
 	}
 
