@@ -43,8 +43,11 @@ bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez
 		for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
 		{
 			BYTE val = receive_inf[j * par_rez[1] + par_rez[16] - 1];
+			BYTE val2 = receive_inf[j * par_rez[1] + par_rez[16]];
 			cur_CHBN += 8 - std::bitset<8>(val).count();
+			cur_CHBN += 8 - std::bitset<8>(val2).count();
 			kfk.push_back(val);
+			kfk.push_back(val2);
 		}
 		ret_str = QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
 	}

@@ -1278,6 +1278,7 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 			for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
 			{
 				cur_CHBN += 8 - std::bitset<8>(receive_frames[i][j - 1][par_rez[16] - 1]).count();
+				cur_CHBN += 8 - std::bitset<8>(receive_frames[i][j - 1][par_rez[16]]).count();
 
 				if(first_msg && (cur_CHBN > M))
 				{
@@ -2433,7 +2434,7 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 	checkFramesCount(frame_count, KADR_NACH);
 	checkFramesCount(frame_count, KADR_KON);
 
-	const int max_err_show = 64;
+	const int max_err_show = 10;
 	QMap<QString, int> chbn_map;
 	for(auto itr(TIP_INF1.begin()), end(TIP_INF1.end()); itr != end; ++itr)
 		chbn_map.insert(itr->toString().toUpper(), 0);
@@ -2441,7 +2442,7 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 	for(int i = KADR_NACH - 1, end = KADR_KON; i < end; ++i)
 	{
 		QByteArray vals;
-		toProtocol(QString("Обрабока кадра №%1").arg(i));
+		toProtocol(QString("Обработка кадра №%1").arg(i + 1));
 
 		for(auto itr(TIP_INF1.begin()), end(TIP_INF1.end()); itr != end; ++itr)
 		{
@@ -2478,7 +2479,10 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 				else
 				{
 					for(int j = par_rez[14]; j < par_rez[14] + par_rez[15]; ++j)
+					{
 						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16] - 1]);
+						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16]]);
+					}
 				}
 			}
 			/******************************************************ПСП******************************************************
@@ -2494,12 +2498,12 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 								: (*getModuleReference<MKPRMModule>())->getFrameStrs(i, 0, 
 																		end_str, QString());
 					for(int j = 0; j < ba_list.count(); ++j)
-						vals.push_back(ba_list[j][par_rez[16]]);
+						vals.push_back(ba_list[j][par_rez[16] + 1]);
 				}
 				else
 				{
 					for(int j = par_rez[14]; j < end_str; ++j)
-						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16]]);
+						vals.push_back(receive_frames_v3[i][j - 1][par_rez[16] + 1]);
 				}
 			}
 			/**********************************************КВИТ_СЧЗК || КВИТ_КПИ********************************************
@@ -2606,7 +2610,8 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 					if(++err_bytes <= max_err_show)
 					{
 						res = LOGIC_ERROR;
-						compare_res += QString("Д. зн. 0x%1, эт. 0x%2; ")
+						compare_res += QString("\nБайт №%1 зн. 0x%2, эт. 0x%3")
+										.arg(ind + 1)
 										.arg(BYTE(vals[ind]), 2, 16, QChar('0'))
 										.arg(ETALON1[et_ind].toUInt(), 2, 16, QChar('0'));
 					}
@@ -2616,9 +2621,12 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 			chbn_map.insert(ctrl_type, tmp_chbn);
 
 			if(!compare_res.isEmpty())
+			{
 				toProtocol(compare_res);
+				toProtocol(QString("Результат проверки %1: Ошибка").arg(ctrl_type));
+			}
 			else
-				toProtocol("Результат проверки: Успех");
+				toProtocol(QString("Результат проверки %1: Успех").arg(ctrl_type));
 		}
 	}
 	for(auto itr(chbn_map.begin()), end(chbn_map.end()); itr != end; ++itr)
