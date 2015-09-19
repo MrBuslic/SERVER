@@ -2415,9 +2415,8 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 
 	}
 
-	if(cur_mode.isEmpty() || (cur_mode == "ВТФ"))
-		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. "
-		"Контроль невозможен.");
+	if(cur_mode.isEmpty())
+		throw std::logic_error("Не задан режим приема МКПА. Контроль невозможен.");
 
 
 	if((KADR_NACH > KADR_KON) || (KADR_NACH <= 0) || (frame_count < KADR_KON))
