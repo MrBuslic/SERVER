@@ -2441,11 +2441,12 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 
 	for(int i = KADR_NACH - 1, end = KADR_KON; i < end; ++i)
 	{
-		QByteArray vals;
+		
 		toProtocol(QString("Обработка кадра №%1").arg(i + 1));
 
 		for(auto itr(TIP_INF1.begin()), end(TIP_INF1.end()); itr != end; ++itr)
 		{
+			QByteArray vals;
 			QList<FrameInf> receive_frames;
 			(frame_source == MKI) 
 						? (*getModuleReference<MKIModule>())->getMKIReceiveFrames(receive_frames)
