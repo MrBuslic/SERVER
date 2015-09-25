@@ -1046,7 +1046,8 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 		WORD cur_buf_mbk04 = 0, mbk04_msg_count = 0;
 		for(int i = 0; (i < finish) && !stop_cycles; ++i)
 		{
-			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 1;
+			//а тут плин "-2", дружно скажем спасибо Сан Санычу!!!
+			for(int j = par_rez[6] - 1, end = par_rez[6] + par_rez[7] - 2;
 				(j < end) && !stop_cycles; ++j)
 			{	
 				BYTE first = receive_frames[i][j][par_rez[8] - 1];
@@ -2575,7 +2576,7 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 					ba_list = receive_frames_v3[i];
 
 				int startStr = par_rez[6] - 1;
-				int endStr = startStr + par_rez[7];
+				int endStr = startStr + par_rez[7] - 1;
 
 				if(cur_mode == "ВТФ")	
 				{

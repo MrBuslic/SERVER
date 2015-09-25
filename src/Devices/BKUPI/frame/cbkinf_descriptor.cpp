@@ -350,8 +350,8 @@ QString ProcessFrameInf::getINFCBK(const QByteArray& frame_data, \
 			int byte_ind = (byteNum - 1 + (startStr - 1) * bytesInStr);
 
 			bool pi8 = ((cur_mode == "ПИ8") || (cur_mode == "ПИ8_БРТК"));
-				
-			for(int j = startStr - 1, end_j = startStr + endStr - 1; j < end_j; ++j)
+			//Если ПИ15 то на одну строку меньше, спасибо Сан Санычу!!!
+			for(int j = startStr - 1, end_j = startStr + endStr - 1 - !pi8; j < end_j; ++j)
 			{	
 				if(!WORD(WORD(frame_data[byte_ind] <<8) | (frame_data[byte_ind + 1])))
 				{
