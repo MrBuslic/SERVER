@@ -1993,9 +1993,9 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1) 
 {
 	static std::map<QString, int> ONA_TMChans = boost::assign::map_list_of\
-		("РБ_ТМ", 1)
-		("РЗ_ТМ", 2)
-		("ФБ_ТМ", 3);
+		("РБ_ТМ", 0)
+		("РЗ_ТМ", 1)
+		("ФБ_ТМ", 2);
 
 	QMap<QString, int> argmap;
 	QVariantListToQMapStringToInt(IMYA1_ZNACHENIE1, &argmap);
@@ -2013,7 +2013,7 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 		bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
 		if (teleChanFail)
 			toLog(QString("ТМ ОНА %s НЕ НОРМA").arg(chanInfo->first));
-		teleOK |= teleChanFail;
+		teleOK &= (!teleChanFail);
 	};
 
 	return teleOK ? SUCCESS : LOGIC_ERROR;
