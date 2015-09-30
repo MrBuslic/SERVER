@@ -279,6 +279,7 @@ void MKPRMModuleDevice::readStrBlock(const int& size, int start_str,
 bool MKPRMModuleDevice::readStrPacket(long need_str, 
 	long bytes_in_str, char* data, long& str_read)
 {
+	receive_frames.clear();
 	const int request_range = 100;
 	ViInt32 arr_size = request_range * bytes_in_str;
 	read_interrupt = false;

@@ -120,6 +120,9 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		{
 			SSignalClass::Instance().toLog("Нет регистрируемых сигналов", 
 				ClientMessage::msgDebugLogging);
+			ols()->set_gen_state(form_mask, 1);
+			upi_group.set_channels(CHAN_LIST());//обнуление всей группы
+			ols()->set_channels(upi_group);
 			return false;
 		}
 		SSignalClass::Instance().toLog(QString("%1%").arg(symbols*100/tick_count), 
@@ -167,9 +170,10 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		) != (arr.get() + (tick_count/8)));
 	}
 
+	ols()->set_gen_state(form_mask, 1);
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
 	ols()->set_channels(upi_group);
-	ols()->set_gen_state(form_mask, 1);
+
 	if (oscilator_running)
 	{
 		ols()->oscilator_init(osc_freq);
