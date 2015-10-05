@@ -1525,27 +1525,19 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 	DANNYE.clear();
 
 	QList<int> par_rez;
-	int frame_count = 0;
 	if(frame_source == MKI) 
 	{
 		MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
-		frame_count = mki_dev->getReceiveFramesCount();
 		par_rez = mki_dev->Get_PAR_REZH();
 	}
 	else
 	{
 		MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
-		frame_count = mkprm_dev->getReceiveFramesCount();
 		par_rez = mkprm_dev->Get_PAR_REZH();
-
 	}
 
 	QList<QByteArray> ba_list;
-	if((NOMER_KADRA < 1) || (NOMER_KADRA > frame_count))
-		throw std::logic_error((QString("Задано для обработки недопустимый номер кадра %1.") +
-								"Текущее число принятых кадров %2")
-								.arg(I).arg(frame_count).toStdString().c_str());
-	
+
 	switch(frame_source)
 	{
 		case MKI :
@@ -1561,6 +1553,13 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 		break;
 		default :
 		{
+			int frame_count = (*getModuleReference<MKPRMModule>())->getReceiveFramesCount();
+
+			if((NOMER_KADRA < 1) || (NOMER_KADRA > frame_count))
+				throw std::logic_error((QString("Задано для обработки недопустимый номер кадра %1.") +
+								"Текущее число принятых кадров %2")
+								.arg(I).arg(frame_count).toStdString().c_str());
+
 			MKPRMModuleDevice::vectx3 receive_frames = \
 				(*getModuleReference<MKPRMModule>())->getReceiveFrames();
 
@@ -1779,6 +1778,12 @@ int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMI
 	rf_th.setPfi(&pfi);
 	rf_th.setMode(REZHIM);
 	rf_th.setDirPath(dir.path());
+	if(dir.exists())
+	{
+		(frame_source == MKI) ? (*getModuleReference<MKIModule>())->setFramesPath(dir.path())
+							: (*getModuleReference<MKPRMModule>())->setFramesPath(dir.path());
+	}
+
 	if(!IMIT_PRIEMA)
 		rf_th.setWaitTime(500);
 
