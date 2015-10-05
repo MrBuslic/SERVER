@@ -1573,10 +1573,10 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 		toProtocol(read_res);
 		return LOGIC_ERROR;
 	}
-	foreach(QByteArray ba, ba_list)
+	foreach(const QByteArray& ba, ba_list)
 	{
-		QVariantList tmp_ba;
-		std::copy(ba.begin(), ba.end(), std::back_inserter(DANNYE));
+		for(int i = 0; i < ba.count(); ++i)
+			DANNYE.push_back(quint8(ba[i]));
 	}
 	return res;
 }
