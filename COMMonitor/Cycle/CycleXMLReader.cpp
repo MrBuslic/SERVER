@@ -190,7 +190,8 @@ namespace BUCycle
 		pStage->startTime = node.get<double>(L"<xmlattr>.timeStart");
 		pStage->endTime   = node.get<double>(L"<xmlattr>.timeEnd");
 		pStage->waitTime  = node.get<double>(L"<xmlattr>.timeWait");
-
+		
+		pStage->deviceGroup = fixFkenEncoding(node.get<std::wstring>(L"<xmlattr>.group"));
 		pStage->kuName = fixFkenEncoding(node.get<std::wstring>(L"InitialMkoEvent.<xmlattr>.kuName"));
 		pStage->initialOp = static_cast<BUCycle::BaseMkoOperation *>\
 			(MkoOperation_fromXML(node.get_child(L"InitialMkoEvent"), pStage));

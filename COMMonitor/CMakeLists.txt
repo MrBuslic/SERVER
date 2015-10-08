@@ -4,25 +4,7 @@ cmake_minimum_required(VERSION 2.8)
 enable_language(CXX)
 set (PROJECT COMMon)
 
-set(SOURCES main.cpp
-						mon_application.cpp
-						MKO_Monitor.cpp
-						MKO_Monitor_Arrays.cpp
-						MKO_Monitor_Cyclogram.cpp
-						MKO_Monitor_helpers.cpp
-						MKO_Monitor_TimeStamps.cpp
-						MKO_Monitor_XChg.cpp
-						MKO_Monitor_ModulesNpk.cpp
-						ListenersCommitter.cpp
-						BU_DataStructs.cpp
-						MArrayReader.cpp
-
-						Cycle/CycleCore.cpp
-						Cycle/CycleOperations.cpp
-						Cycle/CyclePrimitives.cpp
-
-						Cycle/CycleXMLReader.cpp
-
+set(LISTENERS 
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
 						Listeners/XChg.cpp
@@ -33,22 +15,9 @@ set(SOURCES main.cpp
 						Listeners/BU_MkoData.cpp
 						Listeners/PUPS_732.cpp
 						Listeners/TMSensor.cpp
+	)
 
-						UKP/ukp_data.cpp
-						UKP/ukp_receiver.cpp
-						)
-set(HEADERS mon_application.h
-						MKO_Monitor.h
-						BU_DataStructs.h
-						MArrayReader.h
-						ListenersCommitter.h
-
-						Cycle/CycleCore.h
-						Cycle/CycleOperations.h
-						Cycle/CyclePrimitives.h
-	
-	  					Cycle/CycleXMLReader.h
-
+set(LISTENERS_HEADERS
 	  					Listeners/BaseListener.h
 						Listeners/CBKNPK.h
 						Listeners/OKNPK.h
@@ -60,12 +29,73 @@ set(HEADERS mon_application.h
 						Listeners/BU_MkoData.h
 						Listeners/PUPS_732.h
 						Listeners/TMSensor.h
+	)
 
+set(MON_CORE
+ 						MKO_Monitor.cpp
+						MKO_Monitor_Arrays.cpp
+						MKO_Monitor_Cyclogram.cpp
+						MKO_Monitor_helpers.cpp
+						MKO_Monitor_TimeStamps.cpp
+						MKO_Monitor_XChg.cpp
+						MKO_Monitor_ModulesNpk.cpp
+	)
+
+set(UKP
+						UKP/ukp_data.cpp
+						UKP/ukp_receiver.cpp
+	)
+
+set(UKP_HEADERS
 						UKP/ukp_data.h
 						UKP/ukp_receiver.h
+	)
 
-  					../../vendor/crashlib/Trace.h
+set(CYCLOGRAM 
+						Cycle/CycleCore.cpp
+						Cycle/CycleOperations.cpp
+						Cycle/CyclePrimitives.cpp
+
+						Cycle/CycleXMLReader.cpp
+	)
+
+set(CYCLOGRAM_HEADERS
+						Cycle/CycleCore.h
+						Cycle/CycleOperations.h
+						Cycle/CyclePrimitives.h
+	
+	  					Cycle/CycleXMLReader.h
+	)
+
+set(SOURCES main.cpp
+						mon_application.cpp
+						ListenersCommitter.cpp
+						BU_DataStructs.cpp
+						MArrayReader.cpp
+
+						${CYCLOGRAM}
+						${UKP}
+						${MON_CORE}
+						${LISTENERS}
 						)
+
+set(HEADERS mon_application.h
+						MKO_Monitor.h
+						BU_DataStructs.h
+						MArrayReader.h
+						ListenersCommitter.h
+  						../../vendor/crashlib/Trace.h
+
+  						${CYCLOGRAM_HEADERS}
+  						${UKP_HEADERS}
+  						${LISTENERS_HEADERS}
+						)
+
+source_group(Cyclogram FILES ${CYCLOGRAM_HEADERS} ${CYCLOGRAM})
+source_group(Listeners FILES ${LISTENERS_HEADERS} ${LISTENERS})
+source_group(Core FILES ${MON_CORE} MKO_Monitor.h})
+source_group(UKP FILES ${UKP_HEADERS} ${UKP})
+
 
 find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
 include (${QT_USE_FILE})

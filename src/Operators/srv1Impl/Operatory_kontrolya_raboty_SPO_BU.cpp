@@ -92,6 +92,21 @@ int MApplication::CIKLOGRAMMA_SHAGI_OPROS_impl(QString SHAGI)
 	return getMonitor()->getCyclogramStepsState(steps) ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::CIKLOGRAMMA_BLOK_OPROS_impl(QVariantList SHAGI)
+{
+	auto mon = getMonitor();
+	for (auto it = SHAGI.constBegin(); it != SHAGI.constEnd(); ++it)
+	{
+		if (it->type() != QVariant::String)
+			LOG_AND_RETURN("Элементы списка блоков должны быть строками!", ARGUMENT_ERROR);
+
+		if (!mon->getCyclogramDeviceState(it->toString()))
+			return LOGIC_ERROR;
+	}
+
+	return SUCCESS;
+}
+
 int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
 {
 	QVariantList msgs;

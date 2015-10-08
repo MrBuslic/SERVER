@@ -3,6 +3,7 @@
 #include <cassert>
 #include <QTime>
 #include <QMap>
+#include <algorithm>
 
 namespace BUCycle
 {
@@ -213,6 +214,20 @@ namespace BUCycle
 		if (stageResults.find(id) != stageResults.end())
 			throw std::logic_error("Зафиксирован повторный результат шага");
 
+		Stage* pStage = *std::find_if(stages.constBegin(), stages.constEnd(), 
+			[id](Stage* pS)
+			{
+				return (pS->id == id);
+			});
+		QString devGroup = pStage->deviceGroup;
+		if (devGroup.length() != 0)
+		{
+			if (deviceResults.find(devGroup) == deviceResults.end())
+				deviceResults[devGroup] = true;
+
+			deviceResults[devGroup] &= result;
+		}
+
 		stageResults[id] = result;
 
 		successFlag &= result;
@@ -231,7 +246,7 @@ namespace BUCycle
 		passedStageIDs.push_back(id);
 		if (passedStageIDs.size() == stages.size())
 		{
-			emit Completed(successFlag, allMessages, stageResults);
+			emit Completed(successFlag, allMessages, stageResults, deviceResults);
 		}
 	}
 
@@ -307,6 +322,20 @@ namespace BUCycle
 	bool Cyclogram::GetStagesSuccess(const QVariantList& stepIDs)
 	{
 		return GetStagesSuccess(stageResults, stepIDs);
+	}
+
+	bool Cyclogram::GetDeviceSuccess(const DEVICE_TO_RESULT& source, const QString& device)
+	{
+		auto itr = source.find(device);
+		if (itr == source.end())
+			return false;
+
+		return *itr;
+	}
+
+	bool Cyclogram::GetDeviceSuccess(const QString& device)
+	{
+		return GetDeviceSuccess(deviceResults, device);
 	}
 
 	void Cyclogram::SafeToDelete()

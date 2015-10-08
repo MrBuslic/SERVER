@@ -395,3 +395,8 @@ void MonAppl::getPanelNames(QStringList& panel_list)
 	CallProfiler pf_timer(&file_prof, "getPanelNames", 2000);
 	mko_monitor->getPanelNames(panel_list);
 }
+
+bool MonAppl::getCyclogramDeviceState(const QString& device)
+{
+	return mko_monitor->getCyclogramDeviceState(device);
+}
