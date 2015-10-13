@@ -775,6 +775,8 @@ public slots:
 
 	int VKLYUCHIT_NI();
 	int VYKLYUCHIT_NI();
+	int VKLYUCHIT_NI_BKOI();
+	int VYKLYUCHIT_NI_BKOI();
 	int PODKLYUCHIT_NI(QString USTR);
 	int OTKLYUCHIT_NI();
 	int VKLYUCHIT_S_14R732(QString K);
