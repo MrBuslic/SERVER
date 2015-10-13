@@ -43,6 +43,8 @@ namespace BUCycle
 		QString descr;
 		// Название команды, выдаваемой на шаге
 		QString kuName;
+		// Название устройства или группы операций, к которой относится данный шаг
+		QString deviceGroup;
 
 		// Времена начала и окончания шага
 		double startTime, endTime, waitTime;
@@ -103,6 +105,7 @@ signals:
 		Q_OBJECT
 	public:
 		typedef QMap<int, bool> STEP_TO_RESULT;
+		typedef QMap<QString, bool> DEVICE_TO_RESULT;
 
 		void SetExternalInterface(ILineAccessor* ptr);
 		// Оставляет в циклограмме только перечисленные шаги
@@ -117,6 +120,10 @@ signals:
 		// Возвращает признак успешного завершения всех перечисленных операций
 		static bool GetStagesSuccess(const STEP_TO_RESULT& source, const QVariantList& stepIDs);
 		bool GetStagesSuccess(const QVariantList& stepIDs);
+		// Возвращает признак успешного завершения всех операций, относящихся к указанной категории
+		static bool GetDeviceSuccess(const DEVICE_TO_RESULT& source, const QString& device);
+		bool GetDeviceSuccess(const QString& device);
+		
 	
 	public slots:
 		// Регистрируется при завершении каждого шага циклограммы
@@ -130,7 +137,9 @@ signals:
 
 	signals:
 		// Выдаётся при завершении всех шагов циклограммы
-		void Completed(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT cyclogramResults);
+		void Completed(bool result, QVariantList messages, 
+			BUCycle::Cyclogram::STEP_TO_RESULT cyclogramResults,
+			BUCycle::Cyclogram::DEVICE_TO_RESULT deviceResults);
 		// Выдаётся при завершении каждого шага циклограммы
 		void EmitStageMessages(QVariantList messages);
 
@@ -145,6 +154,8 @@ signals:
 		QList<Stage*> stages;
 		// Результаты проверки завершившихся шагов
 		STEP_TO_RESULT stageResults;
+		// Статус по отдельным устройствам
+		DEVICE_TO_RESULT deviceResults;
 	};
 }
 

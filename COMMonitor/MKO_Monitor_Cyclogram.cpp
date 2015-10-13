@@ -31,8 +31,12 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		return false;
 
 	qRegisterMetaType<BUCycle::Cyclogram::STEP_TO_RESULT>("BUCycle::Cyclogram::STEP_TO_RESULT");
-	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT)),
-		this, SLOT(onCyclogramCompleted(bool, QVariantList, BUCycle::Cyclogram::STEP_TO_RESULT))/*, Qt::DirectConnection*/))
+	qRegisterMetaType<BUCycle::Cyclogram::DEVICE_TO_RESULT>("BUCycle::Cyclogram::DEVICE_TO_RESULT");
+
+	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, 
+			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)),
+		this, SLOT(onCyclogramCompleted(bool, QVariantList, 
+			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT))/*, Qt::DirectConnection*/))
 		return false;
 
 	if (!connect(this, SIGNAL(InitCyclogramSteps()),
@@ -70,11 +74,12 @@ bool Mko_Monitor::getCyclogramResult(QVariantList& messages)
 }
 
 void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages, 
-	Cyclogram::STEP_TO_RESULT stepResults )
+	Cyclogram::STEP_TO_RESULT stepResults, Cyclogram::DEVICE_TO_RESULT deviceResults)
 {
 	latestCyclogramResults = result;
 	latestCyclogramMessages = messages;
 	latestCyclogramStepResults = stepResults;
+	latestCyclogramDeviceResults = deviceResults;
 
 	QTimer::singleShot(1000, pRunningCyclogram, SLOT(SafeToDelete()));
 	QTimer::singleShot(2000, this, SLOT(CyclogramCleanedUp()));
@@ -104,4 +109,16 @@ bool Mko_Monitor::getCyclogramStepsState(const QVariantList& steps)
 
 	return Cyclogram::GetStagesSuccess(latestCyclogramStepResults, steps);
 }
+
+
+bool Mko_Monitor::getCyclogramDeviceState(const QString& device)
+{
+	if (isRunningCyclogram())
+	{
+		return pRunningCyclogram->GetDeviceSuccess(device);
+	}
+
+	return Cyclogram::GetDeviceSuccess(latestCyclogramDeviceResults, device);
+}
+
 

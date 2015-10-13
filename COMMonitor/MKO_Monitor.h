@@ -116,6 +116,7 @@ public:
 	bool isRunningCyclogram();
 	bool getCyclogramResult(QVariantList& messages);
 	bool getCyclogramStepsState(const QVariantList& steps);
+	bool getCyclogramDeviceState(const QString& device);
 
 	double onboardTimeStamp(QDateTime* utcStamp = nullptr);
 	void setOnboardTimeTicking(bool active);
@@ -126,7 +127,9 @@ public:
 	void sendToProtocol(QVariantList messages);
 
 public slots:
-	void onCyclogramCompleted(bool result, QVariantList messages, BUCycle::Cyclogram::STEP_TO_RESULT stepResults);
+	void onCyclogramCompleted(bool result, QVariantList messages, 
+		BUCycle::Cyclogram::STEP_TO_RESULT stepResults, 
+		BUCycle::Cyclogram::DEVICE_TO_RESULT deviceResults);
 
 private slots:
 	void CyclogramCleanedUp();
@@ -158,6 +161,7 @@ private:
 	// Сообщения от последнего запуска циклограммы
 	QVariantList latestCyclogramMessages;
 	BUCycle::Cyclogram::STEP_TO_RESULT latestCyclogramStepResults;
+	BUCycle::Cyclogram::DEVICE_TO_RESULT latestCyclogramDeviceResults;
 
 	static int clients;
 	std::unique_ptr<MArrayReader> m_arrayDataHolder;
