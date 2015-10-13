@@ -669,4 +669,3 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 	}
 	return ret_str;
 }
-

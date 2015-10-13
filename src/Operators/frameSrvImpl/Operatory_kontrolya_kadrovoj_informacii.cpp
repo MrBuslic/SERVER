@@ -2650,3 +2650,8 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 
 	return res;
 }
+
+int MApplication::SRAVN_SI_BKOI_impl(QString FAJL_ETALON, QString PUT_K_KADRAM)
+{
+	return 0;
+}

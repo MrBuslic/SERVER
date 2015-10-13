@@ -2,8 +2,7 @@
 #define _FORM_IK15
 #define _PKOOI_O1
 
-#include "fpo/structs.h"
-#include "fpo/SD.h"
+#include "fm_o1_dll\fpo\SD.h"
 
 	/*@
 		подсчёт контрольной суммы массива
@@ -333,14 +332,14 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 
 	Mvos->tk = Xszhat->tk = Tk;
 	Mvos->Rezh = Rezh;
-	Mvos->f_up = Par_szhat->p_samp;
+//	Mvos->f_up = Par_szhat->p_samp;
 
 	n_pol = (Xkadr->Nstr_k + Xkadr->dNstr_k + Xkadr->Nstr - 1) / Xkadr->Nstr;
 
 	for (i_pol = 0; i_pol < n_pol; ++i_pol) 
 	{
 		off_pol = Par_szhat->Mlev_gr[i_pol] * Zots;
-		(Par_vos + i_pol)->Npol = i_pol;
+		//(Par_vos + i_pol)->Npol = i_pol; FOR OLD SD
 		(Par_vos + i_pol)->n_ots = Xkadr->Nots;
 		(Par_vos + i_pol)->nots_min = 10000;
 		(Par_vos + i_pol)->nots_max = off_pol;
@@ -393,10 +392,10 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 					//         KS = KS_in;
 
 					if (KS == KS_in)
-						Vosst_str_kadr(sizeB, Buf_s, Str_up, Par_szhat->p_samp,
+						Vosst_str_kadr(sizeB, Buf_s, Str_up, 0/*Par_szhat->p_samp*/,//for OLD SD
 						Xkadr->Nots - off_pol, &sBuf);
 					else {
-						Vosst_str_kadr(sizeB, Buf_s, Str_up, Par_szhat->p_samp,
+						Vosst_str_kadr(sizeB, Buf_s, Str_up, 0/*Par_szhat->p_samp*/,//for OLD SD
 						Xkadr->Nots - off_pol, &sBuf);
 						Xszhat->s_str++;
 						Xszhat->psb_str[i_str] = 1;
@@ -472,7 +471,7 @@ bool Proc_vosst_adapter::Proc_vosst_procedure (	ConversionData input_data,	//С�
 
 	//Задаем признак семплирования
 	par_BSI_t Par_szhat;
-	Par_szhat.p_samp = input_data.sample;
+//	Par_szhat.p_samp = input_data.sample;
 	//Задаем признак сжатия
 	if (input_data.compression == true)
 		Par_szhat.p_szhat = 1;

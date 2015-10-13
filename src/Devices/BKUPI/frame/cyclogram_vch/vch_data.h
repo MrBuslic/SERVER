@@ -10,6 +10,8 @@
 #include <Windows.h>
 #include <bitset>
 #include <tuple>
+#include <map>
+#include <vector>
 #include "../mchi_descriptor.hpp"
 #include "../../../../../COMMonitor/UKP/ukp_data.h"
 #include "../../../../../COMMonitor/UKP/ukp_receiver.h"

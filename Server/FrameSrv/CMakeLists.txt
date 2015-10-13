@@ -140,9 +140,10 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 source_group(MOC FILES ${MOC_SOURCES})
 
+include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)	
 add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comappFrame.rc)
 target_link_libraries (comappFrame ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
-											  VISA32.lib unmkprm_32.lib)
+											  VISA32.lib unmkprm_32.lib fm_o1_dll.lib)
 
 ADD_CUSTOM_COMMAND(TARGET comappFrame
 									 POST_BUILD
