@@ -315,7 +315,7 @@ void MApplication::initial_state_test()
 	try
 	{
 		auto& ps_handler = getModuleReference<PSModule>();
-		ps_handler.switchDevice("ИП Agilent N6700");
+		ps_handler.switchDevice("ИП Agilent N6700 НИ");
 		if (getModuleReference<STUFFModule>().getMFSK("РБШ")->tested && (*ps_handler)->tested)
 			SSignalClass::Instance().toProtocol("НИ включен и отключен от обоих входов БКУПИ");
 		if ((*getModuleReference<FOIModule>())->tested)

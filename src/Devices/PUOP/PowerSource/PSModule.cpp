@@ -150,7 +150,8 @@ void PSModule::RenewDevices()
 #ifdef SECOND_SERVER
 		AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
 #else
-		AddDevice<AgilentDevice>("ИП Agilent N6700", ", (@2)");
+		AddDevice<AgilentDevice>("ИП Agilent N6700 НИ", ", (@2)");
+		AddDevice<AgilentDevice>("ИП Agilent N6700 БКОИ", ", (@1)");
 #endif
 	}
 	catch(std::exception& err)

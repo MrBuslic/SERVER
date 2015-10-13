@@ -6,7 +6,7 @@ int MApplication::VKLYUCHIT_NI_impl()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6700");
+	ps_handler.switchDevice("ИП Agilent N6700 НИ");
 	if (ps_handler.PS_IS_ON())
 	{
 		toProtocol("НИ включен ранее");
@@ -38,7 +38,7 @@ int MApplication::VYKLYUCHIT_NI_impl()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6700");
+	ps_handler.switchDevice("ИП Agilent N6700 НИ");
 	if (!ps_handler.PS_IS_ON())
 	{
 		toProtocol("НИ выключен ранее");
@@ -59,30 +59,25 @@ int MApplication::VYKLYUCHIT_NI_impl()
 
 int MApplication::VKLYUCHIT_NI_BKOI_impl()
 {
-	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6700");
+	ps_handler.switchDevice("ИП Agilent N6700 БКОИ");
 	if (ps_handler.PS_IS_ON())
 	{
-		toProtocol("НИ включен ранее");
+		toProtocol("НИ БКОИ включен ранее");
 	}
 	else
 	{
-		ps_handler.PS_SET_VOLT(27.0);
+		ps_handler.PS_SET_VOLT(5.0);
 		ps_handler.PS_SET_CURR(1.2);
 		ps_handler.PS_ON();
-		changeStatusFunc("НИ", "ВКЛЮЧЕН");
-		ps_handler.status["НИ"] = "ВКЛЮЧЕН";
+		changeStatusFunc("НИ БКОИ", "ВКЛЮЧЕН");
+		ps_handler.status["НИ БКОИ"] = "ВКЛЮЧЕН";
 		Sleep(1000);
 	}
 	double tmp_u = ps_handler.PS_GET_VOLT();
-	if ((tmp_u<(27-0.2))||(tmp_u>(27+0.2)))
+	if ((tmp_u<(5.0-0.2))||(tmp_u>(5.0+0.2)))
 	{
-		lka_handler.switchDevice("ЛКА 14Р732");
-		(*lka_handler)->power_off();
-		lka_handler.switchDevice("ЛКА 14Р733");
-		(*lka_handler)->power_off();
-		getModuleReference<STUFFModule>().rbsh_off();
+		ps_handler.PS_OFF();
 		throw std::exception(QString("Напряжение на выходе НИ не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
 
 	}
@@ -91,22 +86,16 @@ int MApplication::VKLYUCHIT_NI_BKOI_impl()
 }
 int MApplication::VYKLYUCHIT_NI_BKOI_impl()
 {
-	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6700");
+	ps_handler.switchDevice("ИП Agilent N6700 БКОИ");
 	if (!ps_handler.PS_IS_ON())
 	{
-		toProtocol("НИ выключен ранее");
+		toProtocol("НИ БКОИ выключен ранее");
 		return SUCCESS;
 	}
-	lka_handler.switchDevice("ЛКА 14Р732");
-	(*lka_handler)->power_off();
-	lka_handler.switchDevice("ЛКА 14Р733");
-	(*lka_handler)->power_off();
-	getModuleReference<STUFFModule>().rbsh_off();
 	ps_handler.PS_OFF();
-	changeStatusFunc("НИ", "ВЫКЛЮЧЕН");
-	ps_handler.status["НИ"] = "ВЫКЛЮЧЕН";
+	changeStatusFunc("НИ БКОИ", "ВЫКЛЮЧЕН");
+	ps_handler.status["НИ БКОИ"] = "ВЫКЛЮЧЕН";
 
 	return SUCCESS;
 }
@@ -122,7 +111,7 @@ int MApplication::PODKLYUCHIT_NI_impl(QString USTR)
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6700");
+	ps_handler.switchDevice("ИП Agilent N6700 НИ");
 	if (!ps_handler.PS_IS_ON())
 	{
 		lka_handler.switchDevice("ЛКА 14Р732");
@@ -223,7 +212,7 @@ int MApplication::VKLYUCHIT_RBSH_14R733_impl()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6700");
+	ps_handler.switchDevice("ИП Agilent N6700 НИ");
 	if (!ps_handler.PS_IS_ON())
 	{
 		lka_handler.switchDevice("ЛКА 14Р732");
