@@ -278,9 +278,9 @@ int MApplication::VS_MCA_impl()
 	return _VS_MCA(false);
 }
 
-int MApplication::REAL_MIP_impl()
+int MApplication::REAL_MIP_impl(int MIP)
 {
-	return _REAL_MIP(false);
+	return _REAL_MIP(MIP, false);
 }
 
 int MApplication::ZAP_CHKU_impl(int NOMER_CHKU, int UPR_SLOVO)
@@ -338,10 +338,10 @@ int MApplication::ZAP_CHKD_impl(int NOMER_CHKD, double CHISLO)
 	return res;
 }
 
-int MApplication::MIP_impl(int ADR_PPZU, QVariantList SLOVO1)
+int MApplication::MIP_impl(QVariantList SLOVO1)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_MIP + (ADR_PPZU << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_MIP + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	tmp_IS << SLOVO1.count();
 	for (int i = 0; i< SLOVO1.count(); i++)
@@ -469,9 +469,9 @@ int MApplication::ZAP_CHMBO_impl(int NOMER, QVariantList SLOVO1)
 	return _ZAP_CHMBO(NOMER, SLOVO1, false);
 }
 
-int MApplication::RAZRESH_MIP_impl(int NOMER)
+int MApplication::RAZRESH_MIP_impl(int ADR_PPZU, int NOMER)
 {
-	return _RAZRESH_MIP(NOMER, false);
+	return _RAZRESH_MIP(ADR_PPZU, NOMER, false);
 }
 int MApplication::ZAPRET_MIP_impl(int NOMER)
 {
@@ -620,12 +620,9 @@ int MApplication::VS_MCA_VCH_impl()
 	return res;
 }
 
-int MApplication::REAL_MIP_VCH_impl()
+int MApplication::REAL_MIP_VCH_impl(int MIP)
 {
-	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_REAL_MIP + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
-	return res;
+	return _REAL_MIP(MIP, true);
 }
 
 int MApplication::ZAP_CHKU_VCH_impl(int NOMER_CHKU, int UPR_SLOVO)
@@ -683,10 +680,10 @@ int MApplication::ZAP_CHKD_VCH_impl(int NOMER_CHKD, double CHISLO)
 	return res;
 }
 
-int MApplication::MIP_VCH_impl(int ADR_PPZU, QVariantList SLOVO1)
+int MApplication::MIP_VCH_impl( QVariantList SLOVO1)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_MIP + (ADR_PPZU << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_MIP + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toInt();
@@ -730,9 +727,9 @@ int MApplication::ZAP_CHMBO_VCH_impl(int NOMER, QVariantList SLOVO1)
 	return _ZAP_CHMBO(NOMER, SLOVO1, true);
 }
 
-int MApplication::RAZRESH_MIP_VCH_impl(int NOMER)
+int MApplication::RAZRESH_MIP_VCH_impl(int ADR_PPZU, int NOMER)
 {
-	return _RAZRESH_MIP(NOMER, true);
+	return _RAZRESH_MIP(ADR_PPZU, NOMER, true);
 }
 int MApplication::ZAPRET_MIP_VCH_impl(int NOMER)
 {
@@ -906,10 +903,10 @@ int MApplication::_VS_MCA(bool VCH)
 	return res;
 }
 
-int MApplication::_REAL_MIP(bool VCH)
+int MApplication::_REAL_MIP(int MIP, bool VCH)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_REAL_MIP + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_REAL_MIP + (MIP << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
@@ -981,11 +978,11 @@ unsigned int tmp_KS = SK_ZAP_CHKD + (NOMER_CHKD << 7) + (PREFIX_SK << 30);
 	return res;
 }
 
-int MApplication::_MIP(int ADR_PPZU, QVariantList SLOVO1, bool VCH)
+int MApplication::_MIP(QVariantList SLOVO1, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_MIP + (ADR_PPZU << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_MIP + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toInt();
@@ -1141,10 +1138,10 @@ int MApplication::_ZAP_CHMBO(int NOMER, QVariantList SLOVO1, bool VCH)
 	return res;
 }
 
-int MApplication::_RAZRESH_MIP(int NOMER, bool VCH)
+int MApplication::_RAZRESH_MIP(int ADR_PPZU, int NOMER, bool VCH)
 {
 	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_RAZRESH_MIP + (NOMER << 6) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_RAZRESH_MIP + (ADR_PPZU << 15) + (NOMER << 6) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }

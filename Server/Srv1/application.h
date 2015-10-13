@@ -879,7 +879,7 @@ public slots:
 	int CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE);
 	int KU_F4(int ADR, QString KOMANDA);
 	int VS_MCA();
-	int REAL_MIP();
+	int REAL_MIP(int MIP);
 	int ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO);
 	int UE_CHKU(int NOMER_CHKU, int MASKA);
 	int UN_CHKU(int NOMER_CHKU, int MASKA);
@@ -887,7 +887,7 @@ public slots:
 	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
 	int ZAP_CHKO(int NOMER_CHKO, double SLOVO_CHKO);
 	int ZAP_CHKD(int NOMER_CHKD, double CHISLO);
-	int MIP(int ADR_PPZU, QVariantList SLOVO1);
+	int MIP(QVariantList SLOVO1);
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV(QString VREMYA_UTC);
 	int UST_UTC(QString VREMYA_UTC);
@@ -910,7 +910,7 @@ public slots:
 	int _CHT_M(QString M, int _NOMER, QVariantList& SOOBSHHENIE, bool _VCH);
 	int _KU_F4(int _ADR, QString KOMANDA, bool _VCH);
 	int _VS_MCA(bool _VCH);
-	int _REAL_MIP(bool _VCH);
+	int _REAL_MIP(int MIP, bool _VCH);
 	int _ZAP_CHKU(int _NOMER_CHKU, int _UPR_SLOVO, bool _VCH);
 	int _UE_CHKU(int _NOMER_CHKU, int _MASKA, bool _VCH);
 	int _UN_CHKU(int _NOMER_CHKU, int _MASKA, bool _VCH);
@@ -918,7 +918,7 @@ public slots:
 	int _ZAP_CHIS(int _NOMER_CHIS, int _INFORMACIYA, bool _VCH);
 	int _ZAP_CHKO(int _NOMER_CHKO, double SLOVO_CHKO, bool _VCH);
 	int _ZAP_CHKD(int _NOMER_CHKD, double CHISLO, bool _VCH);
-	int _MIP(int _ADR_PPZU, QVariantList SLOVO1, bool _VCH);
+	int _MIP(QVariantList SLOVO1, bool _VCH);
 	int _ZAP_CHMP(int _NOMER_CHMP, QVariantList SLOVO1, bool _VCH);
 	int _UST_0_BV(QString VREMYA_UTC, bool _VCH);
 	int _UST_UTC(QString VREMYA_UTC, bool _VCH);
@@ -926,7 +926,7 @@ public slots:
 	int _ZAP_AB(int _ADR, int _PADR, QVariantList SLOVO1, bool _VCH);
 	int _ZAP_CHMBO(int _NOMER, QVariantList SLOVO1, bool _VCH);
 	int _ZAP_CHMBR(int _NOMER, QVariantList SLOVO1, bool _VCH);
-	int _RAZRESH_MIP(int NOMER, bool _VCH);
+	int _RAZRESH_MIP(int ADR_PPZU, int NOMER, bool _VCH);
 	int _ZAPRET_MIP(int NOMER, bool _VCH);
 	int _OTKL_VM_CBK(QVariantList VM1, bool _VCH);
 	int _VK_ZAP(QString NOM_KOM, QString BV, bool _VCH);
@@ -942,7 +942,7 @@ public slots:
 	int CHT_M_VCH(QString M, int NOMER, QVariantList& SOOBSHHENIE);
 	int KU_F4_VCH(int ADR, QString KOMANDA);
 	int VS_MCA_VCH();
-	int REAL_MIP_VCH();
+	int REAL_MIP_VCH(int MIP);
 	int ZAP_CHKU_VCH(int NOMER_CHKU, int UPR_SLOVO);
 	int UE_CHKU_VCH(int NOMER_CHKU, int MASKA);
 	int UN_CHKU_VCH(int NOMER_CHKU, int MASKA);
@@ -950,7 +950,7 @@ public slots:
 	int ZAP_CHIS_VCH(int NOMER_CHIS, int INFORMACIYA);
 	int ZAP_CHKO_VCH(int NOMER_CHKO, double SLOVO_CHKO);
 	int ZAP_CHKD_VCH(int NOMER_CHKD, double CHISLO);
-	int MIP_VCH(int ADR_PPZU, QVariantList SLOVO1);
+	int MIP_VCH(QVariantList SLOVO1);
 	int ZAP_CHMP_VCH(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV_VCH(QString VREMYA_UTC);
 	int UST_UTC_VCH(QString VREMYA_UTC);
@@ -958,8 +958,8 @@ public slots:
 	int ZAP_AB_VCH(int ADR, int PADR, QVariantList SLOVO1);
 	int ZAP_CHMBO_VCH(int NOMER, QVariantList SLOVO1);
 	int ZAP_CHMBR_VCH(int NOMER, QVariantList SLOVO1);
-	int RAZRESH_MIP(int NOMER);
-	int RAZRESH_MIP_VCH(int NOMER);	
+	int RAZRESH_MIP(int ADR_PPZU, int NOMER);
+	int RAZRESH_MIP_VCH(int ADR_PPZU, int NOMER);	
 	int ZAPRET_MIP(int NOMER);
 	int ZAPRET_MIP_VCH(int NOMER);
 	int OTKL_VM_CBK(QVariantList VM1);
