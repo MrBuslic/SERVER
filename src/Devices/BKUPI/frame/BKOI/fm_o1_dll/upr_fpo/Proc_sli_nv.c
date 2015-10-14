@@ -30,7 +30,6 @@
 #include "../fpo/structs.h"
 #include "../fpo/SD.h"
 #include "../fpo/par_mod.h"
-
 #ifdef _MultiCore
 
 #ifdef DBG_SPO_BO
@@ -187,6 +186,19 @@ uncompress_kadr(
 #endif
 
 #endif
+
+#include <windows.h>
+EXTERN_C IMAGE_DOS_HEADER __ImageBase;
+
+void* GetResourcePtr( LPCTSTR Resource, LPCTSTR section )
+{
+	HMODULE	m_hModule = (HMODULE)&__ImageBase;
+	HRSRC res = FindResource(m_hModule, Resource, section);
+	if (res == NULL)
+		return NULL;
+
+	return LockResource(LoadResource(m_hModule, res));
+}
 
 int unsigned CRC32(int unsigned magic, unsigned char *STR, int L);
 
@@ -3423,24 +3435,33 @@ IO_mrz(char *film_dir, MRZ_t *MRZ, int rd0_wr1)
 
     (void) snprintf(name, 256, "%s/mrz.bin", film_dir);
 
-    if ((f = fopen(name, rd0_wr1? "wb": "rb")) != NULL) {
-        if (rd0_wr1)
-            io_ret = fwrite(MRZ, sizeof (MRZ_t), 1, f);
-        else
-            io_ret = fread(MRZ, sizeof (MRZ_t), 1, f);
-        fclose(f);
-        if (io_ret != 1) {
-            ret = -1;
-            printf("IO op %d for file '%s' returned %d instead of 1\n",
-                rd0_wr1, name, (int) io_ret);
-        }
-    } else {
-        ret = -2;
-        printf("Can not fopen file '%s' for op %d\n",
-                name, rd0_wr1);
-        if (rd0_wr1 == 0)
-            memset(MRZ, 0, sizeof (MRZ_t));
-    }
+	if(!rd0_wr1)
+	{
+		const char* tmp = (const char*)(GetResourcePtr(L"IDR_MRZ_BIN", L"MRZ_BIN"));
+		if(tmp)
+			memcpy(MRZ, tmp, sizeof (MRZ_t));
+	}
+	/*else
+	{
+		if ((f = fopen(name, rd0_wr1? "wb": "rb")) != NULL) {
+			if (rd0_wr1)
+				io_ret = fwrite(MRZ, sizeof (MRZ_t), 1, f);
+			else
+				io_ret = fread(MRZ, sizeof (MRZ_t), 1, f);
+			fclose(f);
+			if (io_ret != 1) {
+				ret = -1;
+				printf("IO op %d for file '%s' returned %d instead of 1\n",
+					rd0_wr1, name, (int) io_ret);
+			}
+		} else {
+			ret = -2;
+			printf("Can not fopen file '%s' for op %d\n",
+					name, rd0_wr1);
+			if (rd0_wr1 == 0)
+				memset(MRZ, 0, sizeof (MRZ_t));
+		}
+	}*/
     return ret;
 }
 

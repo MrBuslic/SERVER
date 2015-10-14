@@ -44,6 +44,6 @@ SET(SOURCES ifunc/comp4/comp4.c
 			functions_dll.cpp
 			main.cpp)
 			
-add_library(fm_o1_dll SHARED ${HEADERS} ${SOURCES})
+add_library(fm_o1_dll SHARED ${HEADERS} ${SOURCES} functions_dll.rc)
 SET_TARGET_PROPERTIES(fm_o1_dll PROPERTIES LINK_FLAGS  "/NODEFAULTLIB:\"LIBC\" /SAFESEH:\"NO\"")
 
