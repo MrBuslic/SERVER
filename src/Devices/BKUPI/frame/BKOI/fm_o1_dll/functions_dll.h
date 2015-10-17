@@ -29,13 +29,13 @@ typedef struct
 class MsgParam
 {
 public:
-	enum TYPES {MDT_INT = 0, MDT_DOUBLE};
+	enum TYPES {MDT_INT = 0, MDT_DOUBLE, MDT_TIME};
 	MsgParam(){}
 	explicit MsgParam(int int_val, int _err = 0)
 		: i_val(int_val), d_val(int_val), err(_err), type(MDT_INT)
 	{}
-	explicit MsgParam(double dbl_val, double _err = 0.0001)
-		: i_val(dbl_val), d_val(dbl_val), err(_err), type(MDT_DOUBLE)
+	explicit MsgParam(double dbl_val, TYPES _type = MDT_DOUBLE, double _err = 0.0001)
+		: i_val(dbl_val), d_val(dbl_val), err(_err), type(_type)
 	{}
 	TYPES type;
 	int i_val;
@@ -102,19 +102,19 @@ struct MessagesData
 	ROR	–айон (int)
 	*/
 	//ѕќ–яƒќ  Ќ≈ ћ≈Ќя“№!!! иначе типы проставл€ть руками
-	enum MSG_DATA {NCEL = 0, N_K,		NOM_B,	NOM_M,	P_SOOB,	P_TR,	SHST,	 DLST,	EE,		AE, 
+	enum MSG_DATA {N_CEL = 0, N_K,		NOM_B,	NOM_M,	P_SOOB,	P_TR,	SHST,	 DLST,	EE,		AE, 
 			  BE,		 T_OBN,		T_SOPR, T1,		T2,		T3,		T4,		 AZST,	DAZST,	P_CAM, 
-			  P_CAM1,	 P_IDENT0,	P_BLAG, N_N,	N_V,	PD,		N_ST,	 X0,	Y0,		TMIN, 
-			  TMAX,		 A01,		A11,	A21,	B01,	B11,	B21,	 A02,	A12,	A22, 
+			  P_CAM1,	 P_IDENT0,	P_BLAG, N_N,	N_V,	PD,		N_ST,	 X0,	Y0,		T_MIN, 
+			  T_MAX,	 A01,		A11,	A21,	B01,	B11,	B21,	 A02,	A12,	A22, 
 			  B02,		 B12,		B22,	TIP,	KL,		GOS,	P_VOSST, P_SB,	NSBKDR, NSBFR, 
-			  NSBPO,	 NB_SLI,	N_AM32,	P_AZIM, PR, R, ROR};
+			  NSBPO,	 NB_SLI,	N_AM32,	P_AZIM, PR, R, ROR, PARAMS_COUNT};
 	MSG_service service;
-	std::vector<std::map<int, MsgParam> > data;
+	std::vector<std::vector<MsgParam> > data;
 };
 
 extern "C" __declspec(dllexport) void setMinDecimalsInFname(int min_dec);
 __declspec(dllexport) int catchMessages(char* dir, int start_num, int end_num, 
 											MessagesData* msgs_data, int need_xls = 0);
-__declspec(dllexport) int catchMessagesFromOneFrame(char* fname, MessagesData* msgs_data, int need_xls = 0);
+__declspec(dllexport) int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, int need_xls = 0);
 
 #endif

@@ -2911,7 +2911,6 @@ IniActionsO1(UVP_CTRL_t *uvp_ctrl)
 	get_eils(buf_par_ka_t, BUF_Par_KA_o1, ukils);
 #endif
 	short frame_type = 8; 
-	SD1->fout_ctrl.OUT_UVP = 0;///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if (uvp_o1_ctrl->kadrs_from_files) {
 		uvp_ctrl->tinf = CalcFCOattr(&uvp_ctrl->both_cam, uvp_ctrl->Film_dir, uvp_ctrl->Film_dir_u,
         uvp_ctrl->s1_fileinfo, &uvp_ctrl->tinf_u, &uvp_ctrl->s2, &uvp_ctrl->s2_u, &frame_type);
@@ -2920,7 +2919,7 @@ IniActionsO1(UVP_CTRL_t *uvp_ctrl)
         printf("В заданном каталоге '%s' нет кадров фильма\n", uvp_ctrl->Film_dir);
         return -1;
     }
-    if (IO_mrz(uvp_ctrl->Film_dir, &o1bufMRZ->MRZ, 0) != 0) {
+    if (IO_mrz(uvp_ctrl->Film_dir, &o1bufMRZ->MRZ, frame_type) != 0) {
         printf("В заданном фильме '%s' нет MRZ\n", uvp_ctrl->Film_dir);
         return -2;
     }
@@ -5883,6 +5882,7 @@ UVP_to_ctrl_kadr(UVP_TO_CTRL_t *uvp_to_ctrl)
 void
 UVP_o1_ctrl_fini(UVP_O1_CTRL_t **_uvp_o1_ctrl)
 {
+	int i = 0;
     UVP_O1_CTRL_t       *uvp_o1_ctrl = *_uvp_o1_ctrl;
 
     if (!uvp_o1_ctrl)
@@ -5922,7 +5922,23 @@ UVP_o1_ctrl_fini(UVP_O1_CTRL_t **_uvp_o1_ctrl)
     if (uvp_o1_ctrl->buf_o1_obz)
         free(uvp_o1_ctrl->buf_o1_obz);
 
-    if (uvp_o1_ctrl->globals) {
+    if (uvp_o1_ctrl->globals) 
+	{
+		if (uvp_o1_ctrl->globals->ifpmtst)
+		{
+			for(i = 0; i  <= uvp_o1_ctrl->globals->N_FPM; ++i)
+			{
+				
+				if (uvp_o1_ctrl->globals->ifpmtst[i].setofiel_fpm)
+					free(uvp_o1_ctrl->globals->ifpmtst[i].setofiel_fpm);
+				if (uvp_o1_ctrl->globals->ifpmtst[i].access2iel_fpm)
+					free(uvp_o1_ctrl->globals->ifpmtst[i].access2iel_fpm);
+			}
+            free(uvp_o1_ctrl->globals->ifpmtst);
+		}
+
+		freepamils(uvp_o1_ctrl->globals->ukils, uvp_o1_ctrl->globals->ils, uvp_o1_ctrl->globals->N_ILS, 
+											uvp_o1_ctrl->globals->ifpm,uvp_o1_ctrl->globals->N_FPM);
         if (uvp_o1_ctrl->globals->ukils)
             free(uvp_o1_ctrl->globals->ukils);
         if (uvp_o1_ctrl->globals->extils)
@@ -5933,8 +5949,19 @@ UVP_o1_ctrl_fini(UVP_O1_CTRL_t **_uvp_o1_ctrl)
             free(uvp_o1_ctrl->globals->ifpm);
         if (uvp_o1_ctrl->globals->ilstst)
             free(uvp_o1_ctrl->globals->ilstst);
-        if (uvp_o1_ctrl->globals->ifpmtst)
-            free(uvp_o1_ctrl->globals->ifpmtst);
+		if (uvp_o1_ctrl->globals->buf_m32)
+			free(uvp_o1_ctrl->globals->buf_m32);
+		if(uvp_o1_ctrl->globals->R1s)
+			free(uvp_o1_ctrl->globals->R1s);
+		if(uvp_o1_ctrl->globals->R1s)
+			free(uvp_o1_ctrl->globals->R1u);
+		if(uvp_o1_ctrl->globals->M32)
+			free(uvp_o1_ctrl->globals->M32);
+		if(uvp_o1_ctrl->globals->M33)
+			free(uvp_o1_ctrl->globals->M33);
+		if(uvp_o1_ctrl->globals->SD_ob)
+			free(uvp_o1_ctrl->globals->SD_ob);
+
         free(uvp_o1_ctrl->globals);
     }
 
@@ -6241,9 +6268,7 @@ UVP_o1_ctrl_kadr(
 //            print_state_stat(&buf_ctrl->iprt_stst, "send IPC", stdout);
 //            print_buf_ctrl_stat(buf_ctrl, stdout);
 #endif
-        } 
-		else 
-		{
+} else {
             get_next_ik(uvp_o1_ctrl);
             if (uvp_o1_ctrl->globals->stop)
                 break;

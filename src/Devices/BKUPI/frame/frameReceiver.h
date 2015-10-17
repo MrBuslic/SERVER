@@ -263,6 +263,7 @@ public:
 		int val = pfi.receiveFramesCount();
 		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
+	static QString pspFramesCommonName();
 protected:
 	void run();
 private:
@@ -290,7 +291,6 @@ private:
 	std::shared_ptr<QTcpSocket> receiveSocket;
 private:
 	QString getFramesPathWithPSP() const;
-	QString pspFramesCommonName() const;
 	bool checkKRO(const QByteArray& ba);
 	bool saveFrame(QByteArray& receive_inf);
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);

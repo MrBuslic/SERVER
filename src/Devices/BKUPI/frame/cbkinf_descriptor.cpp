@@ -736,8 +736,10 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi
 	return ret_str;
 }
 
-QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync, bool imit_inf)
+QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync, bool imit_inf,
+																const QString& fname_with_psp)
 {
+
 	QString ret_str = "", err_str = "";
 	try
 	{
@@ -756,9 +758,32 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 		QString inf_str = "";
 		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 		{
+			typedef MessagesData MD;
+			const QList<int> show_si_par_list = QList<int>() << MD::N_CEL << MD::SHST 
+															 << MD::DLST << MD::T_OBN 
+															 << MD::AZST << MD::DAZST;
 			QString bkoi_str = "";
 			bool bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
+
 			inf_str += "\n-------------Результат анализа информации БКОИ-------------\n";
+			
+			if(!fname_with_psp.isEmpty())//Поиск и вывод целей
+			{
+				
+				MessagesData msg_data;
+				catchMessagesFromOneFrame(fname_with_psp.toStdString(), &msg_data);
+				if(!msg_data.data.empty())
+				{
+					inf_str += "\n-------------Обнаруженные цели-------------";
+					for(auto itr(msg_data.data.begin()), end(msg_data.data.end()); itr != end; ++itr)
+					{
+						inf_str += "\n-----------------------------------------------------------\n";
+						inf_str += mdcc.msgToString(*itr, show_si_par_list);
+						inf_str += "\n-----------------------------------------------------------\n";
+					}
+				}
+			}
+
 			inf_str += bkoi_res ? "\nУСПЕШНО: ошибок анализа нет." : bkoi_str;
 			inf_str += "\n-----------------------------------------------------------\n";
 		}
@@ -1353,6 +1378,22 @@ void ReadFramesThread::run()
 			Sleep(wait_time);
 			QMutexLocker lock(&mtx);
 			QString fname = files.takeFirst();
+			static QRegExp rx("(\\d+).bin");
+			QString fname_with_psp = "";
+			if(rx.indexIn(fname) != -1)
+			{
+				QDir psp_dir(QString("%1/PSP").arg(dir_path));
+				if(psp_dir.exists())
+				{
+					QString tmpl_psp = FrameTcpReceiver::pspFramesCommonName();
+					fname_with_psp = QString("%1/%2%3.bin").arg(psp_dir.absolutePath())
+															.arg(tmpl_psp)
+															.arg(rx.cap(1));
+					if(!QFile::exists(fname_with_psp))
+						fname_with_psp.clear();
+				}
+
+			}
 			working = !files.isEmpty();
 			QFile file(QString("%1/%2").arg(dir_path).arg(fname));
 			if(!file.open(QIODevice::ReadOnly))
@@ -1377,7 +1418,7 @@ void ReadFramesThread::run()
 
 			if(pfi)
 			{
-				emit infToFile(pfi->fetchInf(ba, false, false));
+				emit infToFile(pfi->fetchInf(ba, false, false, fname_with_psp));
 				emit infToFile(QString("Прочитан файл %1").arg(file.fileName()));
 			}
 			else

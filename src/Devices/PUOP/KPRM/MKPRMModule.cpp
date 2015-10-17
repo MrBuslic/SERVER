@@ -658,7 +658,7 @@ void MKPRMReceiver::run()
 				frame_for_sync_num = 0;
 		}
 		
-		QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf);
+		QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf, "");
 		emit frameInfToFile(fetch_inf_str);
 
 		frame_file.write(receive_inf, receive_inf.count());

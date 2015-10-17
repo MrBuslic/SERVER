@@ -44,7 +44,6 @@
 
 int min_decimals = 4;
 
-
 void M32DataToMsg(const BUF_TR_vars_t& vars, std::vector<BUF_TR_attr_t>& attr, 
 							std::vector<m32_t>& par_32, MessagesData* msgs_data)
 {
@@ -63,99 +62,101 @@ void M32DataToMsg(const BUF_TR_vars_t& vars, std::vector<BUF_TR_attr_t>& attr,
 
 	//msgs_data->data.resize(msgs_data->service.count_nk_cel);
 	
+	msgs_data->data.resize(msgs_data->service.count_cel);
 	typedef MessagesData MD;
-	for(int i = 0; i < msgs_data->service.count_nk_cel; ++i)
+	for(int i = 0; i < msgs_data->service.count_cel; ++i)
 	{
-		std::map<int, MsgParam> map;
-		map[MD::NCEL] = MsgParam(attr[i].Ncel);
-		map[MD::N_K] = MsgParam(attr[i].n_k);
+		msgs_data->data[i].resize(MD::PARAMS_COUNT);
+		msgs_data->data[i][MD::N_CEL] = MsgParam(attr[i].Ncel);
+		msgs_data->data[i][MD::N_K] = MsgParam(attr[i].n_k);
 		
-		map[MD::NOM_B] = MsgParam(par_32[i].nom_b);
-		map[MD::NOM_M] = MsgParam(par_32[i].nom_M);
-		map[MD::P_SOOB] = MsgParam(par_32[i].p_soob);
-		map[MD::P_TR] = MsgParam(par_32[i].p_tr);
+		msgs_data->data[i][MD::NOM_B] = MsgParam(par_32[i].nom_b);
+		msgs_data->data[i][MD::NOM_M] = MsgParam(par_32[i].nom_M);
+		msgs_data->data[i][MD::P_SOOB] = MsgParam(par_32[i].p_soob);
+		msgs_data->data[i][MD::P_TR] = MsgParam(par_32[i].p_tr);
 
-		map[MD::SHST] = MsgParam(par_32[i].shst);
-		map[MD::DLST] = MsgParam(par_32[i].dlst);
-		map[MD::EE] = MsgParam(par_32[i].ee);
-		map[MD::AE] = MsgParam(par_32[i].ae);
-		map[MD::BE] = MsgParam(par_32[i].be);
+		msgs_data->data[i][MD::SHST] = MsgParam(par_32[i].shst * obr_GRADr);
+		msgs_data->data[i][MD::DLST] = MsgParam(par_32[i].dlst * obr_GRADr);
+		msgs_data->data[i][MD::EE] = MsgParam(par_32[i].ee);
+		msgs_data->data[i][MD::AE] = MsgParam(par_32[i].ae);
+		msgs_data->data[i][MD::BE] = MsgParam(par_32[i].be);
 
-		map[MD::T_OBN] = MsgParam(par_32[i].t_obn);
-		map[MD::T_SOPR] = MsgParam(par_32[i].t_sopr);
-		map[MD::T1] = MsgParam(par_32[i].t[0]);
-		map[MD::T2] = MsgParam(par_32[i].t[1]);
-		map[MD::T3] = MsgParam(par_32[i].t[2]);
-		map[MD::T4] = MsgParam(par_32[i].t[3]);
-		map[MD::AZST] = MsgParam(par_32[i].azst);
-		map[MD::DAZST] = MsgParam(par_32[i].dazst);
+		msgs_data->data[i][MD::T_OBN] = MsgParam(par_32[i].t_obn, MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::T_SOPR] = MsgParam(par_32[i].t_sopr, MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::T1] = MsgParam(par_32[i].t[0], MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::T2] = MsgParam(par_32[i].t[1], MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::T3] = MsgParam(par_32[i].t[2], MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::T4] = MsgParam(par_32[i].t[3], MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::AZST] = MsgParam(par_32[i].azst * obr_GRADr);
+		msgs_data->data[i][MD::DAZST] = MsgParam(par_32[i].dazst);
 
-		map[MD::P_CAM] = MsgParam(par_32[i].p_cam);
-		map[MD::P_CAM1] = MsgParam(par_32[i].p_cam1);
-		map[MD::P_IDENT0] = MsgParam(par_32[i].p_ident0);
-		map[MD::P_BLAG] = MsgParam(par_32[i].p_blag);
-		map[MD::N_N] = MsgParam(par_32[i].n_n);
-		map[MD::N_V] = MsgParam(par_32[i].n_v);
-		map[MD::PD] = MsgParam(par_32[i].Pd);
-		map[MD::N_ST] = MsgParam(par_32[i].n_st);
+		msgs_data->data[i][MD::P_CAM] = MsgParam(par_32[i].p_cam);
+		msgs_data->data[i][MD::P_CAM1] = MsgParam(par_32[i].p_cam1);
+		msgs_data->data[i][MD::P_IDENT0] = MsgParam(par_32[i].p_ident0);
+		msgs_data->data[i][MD::P_BLAG] = MsgParam(par_32[i].p_blag);
+		msgs_data->data[i][MD::N_N] = MsgParam(par_32[i].n_n);
+		msgs_data->data[i][MD::N_V] = MsgParam(par_32[i].n_v);
+		msgs_data->data[i][MD::PD] = MsgParam(par_32[i].Pd);
+		msgs_data->data[i][MD::N_ST] = MsgParam(par_32[i].n_st);
 
-		map[MD::X0] = MsgParam(par_32[i].x0);
-		map[MD::Y0] = MsgParam(par_32[i].y0);
+		msgs_data->data[i][MD::X0] = MsgParam(par_32[i].x0);
+		msgs_data->data[i][MD::Y0] = MsgParam(par_32[i].y0);
 
-		map[MD::TMIN] = MsgParam(par_32[i].tmin);
-		map[MD::TMAX] = MsgParam(par_32[i].tmax);
+		msgs_data->data[i][MD::T_MIN] = MsgParam(par_32[i].tmin, MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::T_MAX] = MsgParam(par_32[i].tmax, MsgParam::MDT_TIME);
 
-		map[MD::A01] = MsgParam(par_32[i].a01);
-		map[MD::A11] = MsgParam(par_32[i].a11);
-		map[MD::A21] = MsgParam(par_32[i].a21);
-		map[MD::B01] = MsgParam(par_32[i].b01);
-		map[MD::B11] = MsgParam(par_32[i].b11);
-		map[MD::B21] = MsgParam(par_32[i].b21);
+		msgs_data->data[i][MD::A01] = MsgParam(par_32[i].a01);
+		msgs_data->data[i][MD::A11] = MsgParam(par_32[i].a11);
+		msgs_data->data[i][MD::A21] = MsgParam(par_32[i].a21);
+		msgs_data->data[i][MD::B01] = MsgParam(par_32[i].b01);
+		msgs_data->data[i][MD::B11] = MsgParam(par_32[i].b11);
+		msgs_data->data[i][MD::B21] = MsgParam(par_32[i].b21);
 
-		map[MD::A02] = MsgParam(par_32[i].a02);
-		map[MD::A12] = MsgParam(par_32[i].a12);
-		map[MD::A22] = MsgParam(par_32[i].a22);
-		map[MD::B02] = MsgParam(par_32[i].b02);
-		map[MD::B12] = MsgParam(par_32[i].b12);
-		map[MD::B22] = MsgParam(par_32[i].b22);
+		msgs_data->data[i][MD::A02] = MsgParam(par_32[i].a02);
+		msgs_data->data[i][MD::A12] = MsgParam(par_32[i].a12);
+		msgs_data->data[i][MD::A22] = MsgParam(par_32[i].a22);
+		msgs_data->data[i][MD::B02] = MsgParam(par_32[i].b02);
+		msgs_data->data[i][MD::B12] = MsgParam(par_32[i].b12);
+		msgs_data->data[i][MD::B22] = MsgParam(par_32[i].b22);
 
-		map[MD::TIP] = MsgParam(par_32[i].tip);
-		map[MD::KL] = MsgParam(par_32[i].kl);
-		map[MD::GOS] = MsgParam(par_32[i].gos);
+		msgs_data->data[i][MD::TIP] = MsgParam(par_32[i].tip);
+		msgs_data->data[i][MD::KL] = MsgParam(par_32[i].kl);
+		msgs_data->data[i][MD::GOS] = MsgParam(par_32[i].gos);
 
-		map[MD::P_VOSST] = MsgParam(par_32[i].p_vosst);
-		map[MD::P_SB] = MsgParam(par_32[i].p_sb);
-		map[MD::NSBKDR] = MsgParam(par_32[i].Nsbkdr);
-		map[MD::NSBFR] = MsgParam(par_32[i].Nsbfr);
-		map[MD::NSBPO] = MsgParam(par_32[i].NsbPO);
-		map[MD::NB_SLI] = MsgParam(par_32[i].NB_SLI);
+		msgs_data->data[i][MD::P_VOSST] = MsgParam(par_32[i].p_vosst);
+		msgs_data->data[i][MD::P_SB] = MsgParam(par_32[i].p_sb);
+		msgs_data->data[i][MD::NSBKDR] = MsgParam(par_32[i].Nsbkdr);
+		msgs_data->data[i][MD::NSBFR] = MsgParam(par_32[i].Nsbfr);
+		msgs_data->data[i][MD::NSBPO] = MsgParam(par_32[i].NsbPO);
+		msgs_data->data[i][MD::NB_SLI] = MsgParam(par_32[i].NB_SLI);
 
-		map[MD::N_AM32] = MsgParam(par_32[i].n_aM32);
+		msgs_data->data[i][MD::N_AM32] = MsgParam(par_32[i].n_aM32);
 
 
 		#if defined _PKOOI_O1 || defined _PKOOI_O2 || defined _PKOOI_O3
-			map[MD::P_AZIM] = MsgParam(par_32[i].p_azim);
-			map[MD::PR] = MsgParam(par_32[i].Pr);
-			map[MD::R] = MsgParam(par_32[i].R);
-			map[MD::ROR] = MsgParam(par_32[i].ROR);
+			msgs_data->data[i][MD::P_AZIM] = MsgParam(par_32[i].p_azim);
+			msgs_data->data[i][MD::PR] = MsgParam(par_32[i].Pr);
+			msgs_data->data[i][MD::R] = MsgParam(par_32[i].R);
+			msgs_data->data[i][MD::ROR] = MsgParam(par_32[i].ROR);
 		#endif
 
-		msgs_data->data.push_back(map);
+		
 	}
 }
 
 
 
-int getNumByName(char* fname)
+int getNumByName(const char* fname)
 {
-	char* tmp = strrchr(fname, '_');
-	int size = strstr(tmp, ".") - tmp - 1;
-	char str_num[10];
-	strncpy(str_num, tmp + 1, size);
-	return strtoul(str_num, (char **)NULL, 10);
+	std::string fname_str(fname);
+	std::string tmp = fname_str.substr(0, fname_str.find_last_of('.'));
+	int start = tmp.find_first_of("0123456789");
+	if(start != -1)
+		return strtoul(tmp.substr(start, tmp.size()).c_str(), (char **)NULL, 10);
+	return -1;
 }
 
-int processFrame(UVP_O1_CTRL_t *uvp_o1_ctrl, char* fname)
+int processFrame(UVP_O1_CTRL_t *uvp_o1_ctrl, const char* fname)
 {
 	FILE *f;
 	uvp_glob_t          *globals = uvp_o1_ctrl->globals;
@@ -240,7 +241,7 @@ void UVP_o1_ctrl_kadr_BinVersion(
 		st_nk = 1;
 	{
 		char dir[256];
-		(void) snprintf(dir, 256, "%s/%s", uvp_o1_ctrl->uvp_ctrl->Film_dir, "/*frame*.bin");
+		(void) snprintf(dir, 256, "%s%s", uvp_o1_ctrl->uvp_ctrl->Film_dir, "/*frame*.bin");
 		hFile = _findfirst(dir, &fileinfo);
 	}
 	
@@ -325,10 +326,10 @@ int catchSP(char* Film_dir, int st_nk, int end_nk, BUF_TR_vars_t* vars,
 
 	*vars = uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->vars;
 
-	attr.resize(vars->count_nk_cel);
+	attr.resize(vars->count_cel);
 	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->attr, vars->count_nk_cel, attr.begin());
 
-	par_32.resize(vars->count_nk_cel);
+	par_32.resize(vars->count_cel);
 	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->par_32, vars->count_nk_cel, par_32.begin());
 
 	UVP_o1_ctrl_fini(&uvp_ctrl_loc.uvp_o1_ctrl);
@@ -352,47 +353,44 @@ int catchMessages(char* dir, int start_num, int end_num, MessagesData* msgs_data
 	std::vector<m32_t> par_32;
 
 	int res = catchSP(dir, start_num, end_num, &vars, attr, par_32, need_xls);
-	M32DataToMsg(vars, attr, par_32, msgs_data);
+	if(par_32.size() > 0)
+		M32DataToMsg(vars, attr, par_32, msgs_data);
 
 	return res;
 }
 
 
-int catchMessagesFromOneFrame(char* fname, MessagesData* msgs_data, int need_xls)
+int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, int need_xls)
 {
-	int num = getNumByName(fname);
-	char* tmp = strrchr(fname, '\\');
+	int num = getNumByName(fname.c_str());
+
+	int n = fname.find_last_of("\\/");
 	char dir[256];
-	int n = tmp - fname;
-	if(n > 2)
-		strncpy(dir, fname, n);
-	else
-	{
-		tmp = strrchr(fname, '/');
-		n = tmp - fname;
-		strncpy(dir, fname, tmp - fname + 1);
-	}
+	std::copy_n(fname.begin(), n, dir);
+	
 	dir[n] = '\0';
 	UVP_CTRL_t uvp_ctrl_loc;
 	if(initAll(uvp_ctrl_loc, 1, dir, need_xls))
 		return -1;
 
-	int res = processFrame(uvp_ctrl_loc.uvp_o1_ctrl, fname);
+	int res = processFrame(uvp_ctrl_loc.uvp_o1_ctrl, fname.c_str());
 
 	std::vector<BUF_TR_attr_t> attr;
 	std::vector<m32_t> par_32;
 
 	BUF_TR_vars_t vars = uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->vars;
 
-	attr.resize(vars.count_nk_cel);
+	attr.resize(vars.count_cel);
 	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->attr, vars.count_nk_cel, attr.begin());
 
-	par_32.resize(vars.count_nk_cel);
+	par_32.resize(vars.count_cel);
 	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->par_32, vars.count_nk_cel, par_32.begin());
+	if(par_32.size() > 0)
+		M32DataToMsg(vars, attr, par_32, msgs_data);
 
 	UVP_o1_ctrl_fini(&uvp_ctrl_loc.uvp_o1_ctrl);
 
-	M32DataToMsg(vars, attr, par_32, msgs_data);
+	
 
 	return 0;
 }

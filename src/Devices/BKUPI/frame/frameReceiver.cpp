@@ -583,13 +583,13 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 
 		checkHatAndRemove(receive_inf);
 		checkFrameAndRemoveSpecInf(receive_inf);
-		QString f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
+		QString with_psp_f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
 			.arg(pspFramesCommonName())
 			.arg(frame_num);
-		QFile frame_file3(f_name);
+		QFile frame_file3(with_psp_f_name);
 		if(!frame_file3.open(QIODevice::WriteOnly))
 		{
-			toProtocol(QString("Ошибка: невозможно создать файл %1").arg(f_name));
+			toProtocol(QString("Ошибка: невозможно создать файл %1").arg(with_psp_f_name));
 			//return false;
 		}
 		else
@@ -600,12 +600,15 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 		//Удаляем ПСП
 		removePSP(receive_inf);
 
-		f_name = QString("%1/%2").arg(frames_path).arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+		QString f_name = QString("%1/%2").arg(frames_path)
+			.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
 
 		if(receive_inf.count() != (bytes_in_str * str_count ))
 		{
 			emit frameInfToFile(QString("Размер кадра %1 %2 не соотвествует требуемому кадр %3")
-									.arg(f_name).arg(receive_inf.count()).arg(bytes_in_str * str_count));
+									.arg(f_name)
+									.arg(receive_inf.count())
+									.arg(bytes_in_str * str_count));
 			return false;
 		}
 		/////////////////////////////////////////////////////////////////////////////////////
@@ -623,7 +626,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 				need_frame_num = 0;
 		}
 
-		QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf);
+		QString fetch_inf_str = pfi.fetchInf(receive_inf, need_sync, imit_inf, with_psp_f_name);
 		emit frameInfToFile(inf_str);
 		emit frameInfToFile(fetch_inf_str);
 	
@@ -1030,7 +1033,7 @@ QString FrameTcpReceiver::getFramesPathWithPSP() const
 	return tmp_path;
 }
 
-QString FrameTcpReceiver::pspFramesCommonName() const
+QString FrameTcpReceiver::pspFramesCommonName()
 {
 	return "with_psp_frame";
 }

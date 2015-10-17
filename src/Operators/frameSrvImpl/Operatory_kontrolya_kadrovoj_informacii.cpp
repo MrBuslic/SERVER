@@ -1,5 +1,6 @@
 #include <application.h>
 #include <tuple>
+#include "BKOI\msg_data.h"
 
 void MApplication::checkFramesCount(int& receive, int& N)
 {
@@ -2653,5 +2654,98 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 
 int MApplication::SRAVN_SI_BKOI_impl(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
-	return 0;
+	int res = SUCCESS;
+	QFile file(FAJL_ETALON);
+
+	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
+		throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
+
+	MsgDataCompareClass mdcc;
+
+	std::vector<std::map<int, MsgParam> > et;
+	mdcc.etalonFromXml(file.readAll(), et);
+	file.close();
+
+	if(et.empty())
+		throw std::logic_error("Массив целей эталона пуст");
+	
+	if(!PUT_K_KADRAM.contains(QRegExp("^\\w\\:.*")))
+			PUT_K_KADRAM = QCoreApplication::applicationDirPath() + 
+				((PUT_K_KADRAM.at(0) != '/') ? "/"  : "") + PUT_K_KADRAM;
+
+	QDir dir(PUT_K_KADRAM);
+	if(!dir.exists())
+		throw std::logic_error(QString("Отсутствует директория %1")
+									.arg(PUT_K_KADRAM).toLocal8Bit());
+
+	
+	typedef MessagesData MD;
+	QList<int> compare_params = QList<int>() << MD::SHST << MD::DLST 
+											<< MD::AZST << MD::DAZST
+											<< MD::T_OBN;
+
+	QVector<std::map<int, MsgParam> > tmp_et;
+	tmp_et = tmp_et.fromStdVector(et);
+	QStringList files = dir.entryList(QStringList() << "*.bin", QDir::NoDotAndDotDot | QDir::Files);
+	int unknown_aims_count = 0, find_aims_count = 0;
+	foreach(const QString& fname, files)
+	{
+		MessagesData msgs_data;
+		toProtocol(QString("Обработка файла %1").arg(fname));
+		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
+		Sleep(1);
+		if(catchMessagesFromOneFrame((dir.absolutePath() + "/" + fname).toStdString(), &msgs_data))
+		{
+			toProtocol(QString("Ошибка обработки файла %1").arg(fname));
+			res = OTHER_ERROR;
+		}
+
+		for(auto itr(msgs_data.data.begin()), end(msgs_data.data.end()); itr != end; ++itr)
+		{
+			bool find = false;
+			int ind_for_remove = -1;
+			for(auto et_itr(tmp_et.begin()), et_end(tmp_et.end()); et_itr != et_end; ++et_itr)
+			{
+				QString cmp_str = mdcc.compareData(compare_params, *et_itr, *itr);
+				if(find = cmp_str.isEmpty())
+				{
+					ind_for_remove = std::distance(tmp_et.begin(), et_itr);
+					break;
+				}
+			}
+			if(!find)
+			{
+				++unknown_aims_count;
+				toProtocol(QString("Обнаружена цель №%1 отсутствующая в эталоне.\nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
+										.arg(mdcc.msgToString(*itr, compare_params)));
+				res = OTHER_ERROR;
+			}
+			else
+			{
+				++find_aims_count;
+				toProtocol(QString("Обнаружена цель №%1 \nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
+										.arg(mdcc.msgToString(*itr, compare_params)));
+				tmp_et.remove(ind_for_remove);
+			}
+		}
+	}
+
+	if(!tmp_et.isEmpty())
+	{
+		res = OTHER_ERROR;
+		toProtocol("------------------------------------------------------------------------------------");
+		toProtocol("Список целей, которые не были обнаружены:");
+		for(auto itr(tmp_et.begin()), end(tmp_et.end()); itr != end; ++itr)
+		{
+			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
+										.arg(mdcc.msgToString(*itr, compare_params)));
+		}
+	}
+
+	toProtocol(QString("Отчет по целям: всего - %1; обнаружено - %2; не обнаружено - %3;"\
+								" неожидаемых - %4").arg(find_aims_count + unknown_aims_count)
+													.arg(find_aims_count)
+													.arg(tmp_et.count())
+													.arg(unknown_aims_count));
+	return res;
 }

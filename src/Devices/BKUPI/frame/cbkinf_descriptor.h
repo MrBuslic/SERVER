@@ -3,6 +3,7 @@
 
 #include "frame_inf_xmlparser.hpp"
 #include "BKOI/bkoi_inf_descriptor.h"
+#include "msg_data.h"
 #include <boost/circular_buffer.hpp>
 #pragma warning (push, 0)
 #include "qstringlist.h"
@@ -159,7 +160,8 @@ public:
 	QString compareData(const QMap<WORD, WORD>& m_map, const QMap<WORD, WORD>& et_map, int M_num, \
 						MArray::ERR_TYPE& err_type) const;
 	void clearData();
-	QString fetchInf(const QByteArray& receive_inf,	bool need_sync, bool imit_inf);
+	QString fetchInf(const QByteArray& receive_inf,	bool need_sync, bool imit_inf, 
+													const QString& fname_with_psp);
 	void getReceiveData(QList<FrameInf>& list);
 	void sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameInf::CBK_DATA_M& cbk_data, \
 							int block_count, QString& err_str);
@@ -220,6 +222,7 @@ private:
 	QMap<int, int> m_msg_count;
 	QStringList modes;
 	QString cur_mode;
+	MsgDataCompareClass mdcc;
 	static const int UKP_RESERVE_WORD_COUNT = 11;
 signals:
 	void toProtocol(QString str);

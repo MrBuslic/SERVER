@@ -624,6 +624,8 @@ void UVP_o2_ctrl_fini(UVP_O2_CTRL_t **_uvp_o2_ctrl);
 
 void UVP_o1_ctrl_fini(UVP_O1_CTRL_t **_uvp_o1_ctrl);
 
+void UVP_cik_ctrl_fini(UVP_CIK_CTRL_t **_uvp_cik_ctrl);
+
 void UVP_Dcim_init(UVP_CTRL_t *uvp_ctrl, char *Dcim_dir, char *Dcim_dir_u);
 
 void BeforeKadrActionsO1(UVP_O1_CTRL_t *uvp_o1_ctrl);

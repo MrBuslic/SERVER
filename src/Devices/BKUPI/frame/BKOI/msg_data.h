@@ -5,36 +5,62 @@
 #include <qstringlist.h>
 #include <qmap.h>
 
-#include <boost/property_tree/ptree.hpp>
-#include <boost/property_tree/xml_parser.hpp>
-#include <boost/foreach.hpp>
-
-
 class MsgDataCompareClass
 {
 public:
 	MsgDataCompareClass();
-	bool findInEtalons(const std::map<int, MsgParam>& aim_data);
+	//bool findInEtalons(const std::map<int, MsgParam>& aim_data);
 	QString compareData(const QList<int>& compare_params, 
 						const std::map<int, MsgParam>& et,
-						const std::map<int, MsgParam>& aim_data);
+						const std::vector<MsgParam>& aim_data);
 	void setEtalon(const std::vector<std::map<int, MsgParam> >& etalon);
-	QString msgToString(const std::map<int, MsgParam>& msg, 
-							const QList<int>& compare_params);
+	template<typename T>
+	QString msgToString(const T& msg, 
+						const QList<int>& compare_params)
+	{
+		QString str = "";
+		for(auto itr(compare_params.begin()), end(compare_params.end()); 
+				itr != end; ++itr)
+		{
+			int ind = *itr;
+		
+			MsgParam par = msg.at(ind);
+			switch(par.type)
+			{
+				case MsgParam::MDT_INT : 
+				{
+					str += QString("\n %1: %2").arg(desc_map.value(ind)).arg(par.i_val);
+				}
+				break;
+				case MsgParam::MDT_DOUBLE : 
+				{
+					str += QString("\n %1: %2").arg(desc_map.value(ind)).arg(par.d_val);
+				}
+				break;
+				case MsgParam::MDT_TIME : 
+				{
+					str += QString("\n %1: %2").arg(desc_map.value(ind))
+											.arg(dblTimeToStr(par.d_val));
+				}
+				break;
+			}
+		}
+		return str;
+	}
+	void etalonFromXml(const QString& data_str, 
+			std::vector<std::map<int, MsgParam> >& et_vect);
 private:
+	double checkTime(double T);
+	QString dblTimeToStr(double T);
 	QMap<int, QString> desc_map;
+	QMap<int, MsgParam::TYPES> type_map;
+	QMap<QString, int> xml_names_map;
 	std::vector<std::map<int, MsgParam> > et_vect;
 private:
-	void createDescMap();
-};
-
-class BKOI_Etalon_XmlParser
-{
-public:
-	BKOI_Etalon_XmlParser(){};
-	void readData(const QString& data_str, std::vector<std::map<int, MsgParam> >& et_vect);
-private:
-	boost::property_tree::wptree pt;
+	void readParamsDesc(const QString& data_str);
+	void createXmlNamesMap();
+	//void createDescMap();
+	//void createTypeMap();
 };
 
 #endif
