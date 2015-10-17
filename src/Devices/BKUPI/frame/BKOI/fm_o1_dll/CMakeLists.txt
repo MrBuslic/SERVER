@@ -9,7 +9,7 @@ add_definitions(-DUNICODE -DWIN32 -D_SCL_SECURE_NO_WARNINGS -D_DEBUG -D_CONSOLE 
  			-D_RASTR -D_PKOOI_O1 -D_IMIT_SBOI_F_IK15 -D_ZLIB_ -D_COMP4_ -D_LOC_joinFon -D_FM_PKOOI_ 
  			-D_PKOOI_CIK -DRAND_MOD_FON -D_FM_O1)
  			
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 2.8)
 
 SET(HEADERS fpo/SD.h 
 			fpo/structs.h
