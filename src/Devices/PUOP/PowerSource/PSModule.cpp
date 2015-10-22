@@ -30,6 +30,30 @@ void PSModuleDevice::deinit()
 	ps_socket.close();
 }
 
+
+void PSModuleDevice::PS_SLEW(double _slew)
+{
+	ps_socket.write(QString(":VOLT:SLEW %1%2\r\n").arg(_slew).\
+		arg(add_str).toLatin1());
+	if (!ps_socket.waitForBytesWritten(3000))
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+	Sleep(100);
+
+}
+
+void PSModuleDevice::PS_SENSE(bool _sense)
+{
+	ps_socket.write(QString("SENS:FUNC:VOLT %1%2\r\n").arg(_sense ? "ON" : "OFF").\
+		arg(add_str).toLatin1());
+	if (!ps_socket.waitForBytesWritten(3000))
+		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
+		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
+	Sleep(100);
+
+}
+
+
 void PSModuleDevice::PS_ON()
 {
 	int a = ps_socket.write(QString("OUTP ON%1\r\n").\

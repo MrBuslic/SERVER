@@ -41,6 +41,8 @@ public:
 	virtual void PS_ON();
 	///Выключение
 	virtual void PS_OFF();
+	virtual void PS_SLEW(double _slew);
+	virtual void PS_SENSE(bool _sense);
 	///Инициализация устройства
 	void init();
 	///Деинициализация устройства
@@ -150,6 +152,16 @@ public:
 	{
 		return (**this)->PS_OFF();
 	}
+
+	void PS_SLEW(double _slew)
+	{
+		(**this)->PS_SLEW(_slew);
+	}
+	void PS_SENSE(bool _sense)
+	{
+		(**this)->PS_SENSE(_sense);
+	}
+
 	/**
 	*	\brief Установка напряжения
 	*	\param _volt - требуемое напряжение

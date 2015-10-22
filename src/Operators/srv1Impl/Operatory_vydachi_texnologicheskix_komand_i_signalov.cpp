@@ -57,7 +57,7 @@ int MApplication::VYKLYUCHIT_NI_impl()
 }
 
 
-int MApplication::VKLYUCHIT_NI_BKOI_impl()
+int MApplication::VKLYUCHIT_NI_BKOI_impl(double NAPR, int REG)
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Agilent N6700 БКОИ");
@@ -67,15 +67,17 @@ int MApplication::VKLYUCHIT_NI_BKOI_impl()
 	}
 	else
 	{
-		ps_handler.PS_SET_VOLT(5.0);
-		ps_handler.PS_SET_CURR(1.2);
+		ps_handler.PS_SET_VOLT(NAPR);
+		ps_handler.PS_SET_CURR(0.2);
+		ps_handler.PS_SLEW(1);
+		ps_handler.PS_SENSE(REG==1);
 		ps_handler.PS_ON();
 		changeStatusFunc("НИ БКОИ", "ВКЛЮЧЕН");
 		ps_handler.status["НИ БКОИ"] = "ВКЛЮЧЕН";
 		Sleep(1000);
 	}
 	double tmp_u = ps_handler.PS_GET_VOLT();
-	if ((tmp_u<(5.0-0.2))||(tmp_u>(5.0+0.2)))
+	if ((tmp_u<(NAPR-0.2))||(tmp_u>(NAPR+0.2)))
 	{
 		ps_handler.PS_OFF();
 		throw std::exception(QString("Напряжение на выходе НИ не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
