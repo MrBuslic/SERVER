@@ -193,16 +193,19 @@ bool PSModule::selfTest(const QString& device)
 		if (res)
 		{
 			err_msg = QString("%1 протестирован успешно").arg(device);
-			PS_SET_VOLT(27.0);
-			PS_ON();
-			if (device == "ИП Sorensen XTR 40-21")
+			if (!device.contains("БКОИ"))
 			{
-				status["ИБП"] = "ВКЛЮЧЕН";
-			}
-			else
-			{
-				PS_SET_CURR(1.2);
-				status["НИ"] = "ВКЛЮЧЕН";
+				PS_SET_VOLT(27.0);
+				PS_ON();
+				if (device == "ИП Sorensen XTR 40-21")
+				{
+					status["ИБП"] = "ВКЛЮЧЕН";
+				}
+				else
+				{
+					PS_SET_CURR(1.2);
+					status["НИ"] = "ВКЛЮЧЕН";
+				}
 			}
 			(**this)->tested = true;
 		}

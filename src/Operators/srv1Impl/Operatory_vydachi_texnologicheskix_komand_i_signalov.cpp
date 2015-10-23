@@ -61,15 +61,19 @@ int MApplication::VKLYUCHIT_NI_BKOI_impl(double NAPR, int REG)
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Agilent N6700 БКОИ");
+	if (NAPR > 5.0)
+		LOG_AND_RETURN("Заданное напряжение превышает 5В.", ARGUMENT_ERROR);
 	if (ps_handler.PS_IS_ON())
 	{
 		toProtocol("НИ БКОИ включен ранее");
+		ps_handler.PS_SET_VOLT(NAPR);
+		ps_handler.PS_SENSE(REG==1);
 	}
 	else
 	{
 		ps_handler.PS_SET_VOLT(NAPR);
 		ps_handler.PS_SET_CURR(0.2);
-		ps_handler.PS_SLEW(1);
+		ps_handler.PS_SLEW(3);
 		ps_handler.PS_SENSE(REG==1);
 		ps_handler.PS_ON();
 		changeStatusFunc("НИ БКОИ", "ВКЛЮЧЕН");
