@@ -1054,11 +1054,21 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 				{
 				res =  shri.cntr->query_data(adr,sadr, count, w);
 				PrintMsgMKO2(-1, adr, sadr, tr, count, w);
+				if (!res)
+					{
+					res =  shri.cntr->query_data(adr,sadr, count, w);
+					PrintMsgMKO2(-1, adr, sadr, tr, count, w);
+					}
 				}
 			else	
 				{
 				res =  shri.cntr->query_data(adr,sadr, count, &shri.MKODATA[0]);
 				PrintMsgMKO2(-1, adr, sadr, tr, count, &shri.MKODATA[0]);
+				if (!res)
+					{
+						res =  shri.cntr->query_data(adr,sadr, count, &shri.MKODATA[0]);
+						PrintMsgMKO2(-1, adr, sadr, tr, count, &shri.MKODATA[0]);
+					}
 				}
 			}
 
@@ -1097,7 +1107,7 @@ void MApplication::PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE coun
 	
 	if (Err<0) 
 	{
-		txt += QString(" ОС 0x%4").arg(os, 4, 16, QLatin1Char('0'));
+		txt += QString(" ОС 0x%1").arg(os, 4, 16, QLatin1Char('0'));
 		for (int i = 0; i < count; i++)
 		{
 			if (i%16 == 0)
@@ -1109,7 +1119,7 @@ void MApplication::PrintMsgMKO2(int Err, BYTE adr, BYTE sadr, BYTE tr, BYTE coun
 	}
 	else if (!Err)
 	{
-		txt += QString(" нет ОС%4 - ???").arg(os, 4, 16, QLatin1Char('0'));
+		txt += QString(" нет ОС%1 - ???").arg(os, 4, 16, QLatin1Char('0'));
 	}
 	else	
 	{
@@ -1612,8 +1622,11 @@ DWORD MApplication::CompareKPI()
 DWORD MApplication::ClearWState(WORD * w)
 {
 	DWORD res;
+	WORD data[2];
 	//===============
-	res =  SendMsgMKO(shri.adr, 21, 0, 1, w);
+	data[0] = w[0];
+	data[1] =  GetKS(1, &w[0]);
+	res =  SendMsgMKO(shri.adr, 21, 0, 2, &data[0]);
 	if (res) return res;
 
 	// проверка битов слова состояния
