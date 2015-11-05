@@ -185,7 +185,7 @@ private:
 	int shpk_frames_count;
 	int upk_frames_count;
 
-	static const int FRAMES_BY_OLS = 20;
+	static const int FRAMES_BY_OLS = 50;
 	class BKOI_Frame_Thread : public QThread
 	{
 	public:
@@ -202,11 +202,11 @@ public:
 	///Установка связи между именем устройства и его номером
 	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
 	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
-	void load_frame_shpk(QString filename, bool _r);
-	void load_frame_upk(QString filename, bool _r);
+	bool load_frame_shpk(QString filename, bool _r);
+	bool load_frame_upk(QString filename, bool _r);
 	void start_imit();
 	void reset_imitator(bool shpk);
-	void set_frames_count(int _count, bool shpk);
+	bool set_frames_count(int _count, bool shpk);
 };
 
 SINGLETON_DEF(BKOI_FrameModule);
