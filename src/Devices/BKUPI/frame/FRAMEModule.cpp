@@ -606,10 +606,7 @@ bool BKOI_FrameModule::load_frame_upk(QString filename, bool _r)
 {
 	int ind = upk_frames_count / FRAMES_BY_OLS;
 
-	if(!(upk_frames_count % FRAMES_BY_OLS))
-		--ind;
-
-	if(!dev_map_shpk.contains(ind))
+	if(!dev_map_upk.contains(ind))
 	{
 		SSignalClass::Instance().toProtocol(QString("Ошибка загрузки кадра %1. "\
 					"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
