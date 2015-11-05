@@ -313,7 +313,7 @@ int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 
 int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 {
-	if (QFileInfo(IMYA).isDir())
+	if (!QFileInfo(IMYA).isDir())
 	{
 		LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
 		//toProtocol("Запись кадра ШПК");

@@ -587,9 +587,7 @@ void BKOI_FrameModule::set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev)
 bool BKOI_FrameModule::load_frame_shpk(QString filename, bool _r)
 {
 	int ind = shpk_frames_count / FRAMES_BY_OLS;
-	if(!(shpk_frames_count % FRAMES_BY_OLS))
-		--ind;
-
+	
 	if(!dev_map_shpk.contains(ind))
 	{
 		SSignalClass::Instance().toProtocol(QString("Ошибка загрузки кадра %1. "\
@@ -600,7 +598,7 @@ bool BKOI_FrameModule::load_frame_shpk(QString filename, bool _r)
 	}
 	dev_map_shpk[ind]->load_frame(filename, _r);
 	shpk_frames_count++;
-	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(shpk_frames_count/FRAMES_BY_OLS).arg(shpk_frames_count));
+	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(ind).arg(shpk_frames_count));
 	return true;
 }
 
@@ -621,7 +619,7 @@ bool BKOI_FrameModule::load_frame_upk(QString filename, bool _r)
 	}
 	dev_map_upk[ind]->load_frame(filename, _r);
 	upk_frames_count++;
-	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(upk_frames_count/FRAMES_BY_OLS).arg(upk_frames_count));
+	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(ind).arg(upk_frames_count));
 }
 
 void BKOI_FrameModule::start_imit()

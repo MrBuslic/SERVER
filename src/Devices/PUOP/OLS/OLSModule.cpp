@@ -966,7 +966,8 @@ void OLSModuleDevice::load_frame(QString _path, bool remastered)
 		unols_mWrite_dataKF_remastered(handler, _path);
 	else
 	{
-		std::string path = _path.toStdString();
+		QTextCodec* codec = QTextCodec::codecForName("CP1251");
+		std::string path = codec->fromUnicode(_path);
 		ViUInt32 tmp_adr = 0;
 		int stat = unols_mWrite_dataKF(handler, static_cast<ViChar*>(const_cast<char*>(path.c_str())), &tmp_adr);
 		throw_error(stat);
