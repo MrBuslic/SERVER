@@ -584,16 +584,42 @@ void BKOI_FrameModule::set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev)
 	dev_map_upk[i]->bkoi_init(UPK_REZH);
 }
 
-void BKOI_FrameModule::load_frame_shpk(QString filename, bool _r)
+bool BKOI_FrameModule::load_frame_shpk(QString filename, bool _r)
 {
-	dev_map_shpk[shpk_frames_count/FRAMES_BY_OLS]->load_frame(filename, _r);
+	int ind = shpk_frames_count / FRAMES_BY_OLS;
+	if(!(shpk_frames_count % FRAMES_BY_OLS))
+		--ind;
+
+	if(!dev_map_shpk.contains(ind))
+	{
+		SSignalClass::Instance().toProtocol(QString("Ошибка загрузки кадра %1. "\
+					"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
+					"\nУстановите зависимости для большего количества ОЛС(ШПК1-...)")
+					.arg(filename).arg(FRAMES_BY_OLS));
+		return false;
+	}
+	dev_map_shpk[ind]->load_frame(filename, _r);
 	shpk_frames_count++;
 	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(shpk_frames_count/FRAMES_BY_OLS).arg(shpk_frames_count));
+	return true;
 }
 
-void BKOI_FrameModule::load_frame_upk(QString filename, bool _r)
+bool BKOI_FrameModule::load_frame_upk(QString filename, bool _r)
 {
-	dev_map_upk[upk_frames_count/FRAMES_BY_OLS]->load_frame(filename, _r);
+	int ind = upk_frames_count / FRAMES_BY_OLS;
+
+	if(!(upk_frames_count % FRAMES_BY_OLS))
+		--ind;
+
+	if(!dev_map_shpk.contains(ind))
+	{
+		SSignalClass::Instance().toProtocol(QString("Ошибка загрузки кадра %1. "\
+					"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
+					"\nУстановите зависимости для большего количества ОЛС(УПК1-...)")
+					.arg(filename).arg(FRAMES_BY_OLS));
+		return false;
+	}
+	dev_map_upk[ind]->load_frame(filename, _r);
 	upk_frames_count++;
 	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС №%2. Всего кадров записано %3").arg(filename).arg(upk_frames_count/FRAMES_BY_OLS).arg(upk_frames_count));
 }
@@ -631,23 +657,37 @@ void BKOI_FrameModule::reset_imitator(bool shpk)
 		upk_frames_count = 0;
 	}
 }
-void BKOI_FrameModule::set_frames_count(int _count, bool shpk)
+bool BKOI_FrameModule::set_frames_count(int _count, bool shpk)
 {
-	int full_ols_count = _count/FRAMES_BY_OLS;
-	int last_ols_count = _count%FRAMES_BY_OLS;
-	for (int i=0; i< full_ols_count; i++)
-		if (shpk)
+	int full_ols_count = _count / FRAMES_BY_OLS;
+	int last_ols_count = _count % FRAMES_BY_OLS;
+	for (int i = 0; i < full_ols_count; i++)
+	{
+		if(shpk ? !dev_map_shpk.contains(i) : !dev_map_upk.contains(i))
 		{
-			dev_map_shpk[i]->set_frames_count(FRAMES_BY_OLS);
+			SSignalClass::Instance().toProtocol(QString("Ошибка установки количества кадров ОЛС №%1. "\
+							"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
+							"\nУстановите зависимости для большего количества ОЛС(%3-...)")
+							.arg(i).arg(FRAMES_BY_OLS).arg(shpk ? "ШПК1" : "УПК1"));
+			return false;
 		}
+
+		if (shpk)
+			dev_map_shpk[i]->set_frames_count(FRAMES_BY_OLS);
 		else
 			dev_map_upk[i]->set_frames_count(FRAMES_BY_OLS);
+	}
 
-	if (shpk)
-		dev_map_shpk[full_ols_count]->set_frames_count(last_ols_count);
-	else
-		dev_map_upk[full_ols_count]->set_frames_count(last_ols_count);
+	if(last_ols_count > 0)// проверка на остаток кадров
+	{
+		if (shpk)
+			dev_map_shpk[full_ols_count]->set_frames_count(last_ols_count);
+		else
+			dev_map_upk[full_ols_count]->set_frames_count(last_ols_count);
+	}
+	return true;
 }
+
 void BKOI_FrameModule::BKOI_Frame_Thread::run()
 {
 	try

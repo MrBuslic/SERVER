@@ -313,47 +313,42 @@ int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
 
 int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 {
+	if (QFileInfo(IMYA).isDir())
+	{
+		LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
+		//toProtocol("Запись кадра ШПК");
+		//SBKOI_FrameModule::Instance().load_frame_shpk(IMYA, REZHIM.contains("Р"));
+	}
+
+	QDir tmp_dir(IMYA);
+	if(!tmp_dir.exists())
+		LOG_AND_RETURN(QString("Отсутствует директория %1").arg(IMYA), LOGIC_ERROR);
+
+	QStringList tmp_list = tmp_dir.entryList(QStringList()<<"*.q10");
+
+	if(tmp_list.isEmpty())
+		LOG_AND_RETURN("Не найдены файлы q10", LOGIC_ERROR);
+
 	if (REZHIM.contains("ШПК"))
 	{
-		if (IMYA.contains(".q10"))
+		SBKOI_FrameModule::Instance().reset_imitator(true);
+		SBKOI_FrameModule::Instance().set_frames_count(tmp_list.count(),true);
+		for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 		{
-			LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
-			//toProtocol("Запись кадра ШПК");
-			//SBKOI_FrameModule::Instance().load_frame_shpk(IMYA, REZHIM.contains("Р"));
-		}
-		else
-		{
-			QDir tmp_dir(IMYA);
-			QStringList tmp_list = tmp_dir.entryList(QStringList()<<"*.q10");
-			SBKOI_FrameModule::Instance().reset_imitator(true);
-			SBKOI_FrameModule::Instance().set_frames_count(tmp_list.count(),true);
-			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
-			{
-				toProtocol("Запись кадра ШПК "+*itr);
-				SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"\\"+*itr, REZHIM.contains("Р"));
-			}
+			toProtocol("Запись кадра ШПК "+*itr);
+			SBKOI_FrameModule::Instance().load_frame_shpk(IMYA+"\\"+*itr, REZHIM.contains("Р"));
 		}
 	}
 	if (REZHIM.contains("УПК"))
 	{
-		if (IMYA.contains(".q10"))
+		SBKOI_FrameModule::Instance().reset_imitator(false);
+		SBKOI_FrameModule::Instance().set_frames_count(tmp_list.count(),false);
+		for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 		{
-			LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
-			//toProtocol("Запись кадра УПК");
-			//SBKOI_FrameModule::Instance().load_frame_upk(IMYA, REZHIM.contains("Р"));
+			toProtocol("Запись кадра УПК "+*itr);
+			SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"\\"+*itr, REZHIM.contains("Р"));
 		}
-		else
-		{
-			QDir tmp_dir(IMYA);
-			QStringList tmp_list = tmp_dir.entryList(QStringList()<<"*.q10");
-			SBKOI_FrameModule::Instance().reset_imitator(false);
-			SBKOI_FrameModule::Instance().set_frames_count(tmp_list.count(),false);
-			for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
-			{
-				toProtocol("Запись кадра УПК "+*itr);
-				SBKOI_FrameModule::Instance().load_frame_upk(IMYA+"\\"+*itr, REZHIM.contains("Р"));
-			}
-		}	}
+	}
 	return SUCCESS;
 }
 int MApplication::ZAPUSK_IMIT_BKOI_impl()
