@@ -274,6 +274,7 @@ public:
 	void reset_frames();
 	void stop_frames();
 	void set_frames_count(int _count);
+	void set_ols_Uout(ViReal64 Uout);
 private:
 	int _rezh;
 	QString frame_type;

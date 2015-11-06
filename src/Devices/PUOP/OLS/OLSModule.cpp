@@ -998,3 +998,9 @@ void OLSModuleDevice::reset_frames()
 	int stat = unols_mReset_DDR(handler, 2);
 	throw_error(stat);
 }
+
+void OLSModuleDevice::set_ols_Uout(ViReal64 Uout)
+{
+	int stat = unols_mConfig_Uout(handler,Uout);
+	throw_error(stat);
+}

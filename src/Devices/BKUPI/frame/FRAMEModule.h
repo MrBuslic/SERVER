@@ -204,6 +204,7 @@ public:
 	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
 	bool load_frame_shpk(QString filename, bool _r);
 	bool load_frame_upk(QString filename, bool _r);
+	void setUout(double Uout);
 	void start_imit();
 	void reset_imitator(bool shpk);
 	bool set_frames_count(int _count, bool shpk);

@@ -103,7 +103,7 @@ private:
 			settings.endGroup();
 		}
 		if(!settings.contains(frame_hat_size))
-			settings.setValue(frame_hat_size, 64);
+			settings.setValue(frame_hat_size, 68);
 
 		settings.sync();
 		return settings_file_exists;

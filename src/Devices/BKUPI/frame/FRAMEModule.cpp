@@ -723,3 +723,12 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 		SSignalClass::Instance().toProtocol(QString("Ошибка в имитаторе кадров для БКОИ %1").arg(err.what()));
 	}
 }
+
+void BKOI_FrameModule::setUout(double Uout)
+{
+	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+		(*itr)->set_ols_Uout(Uout);
+
+	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+		(*itr)->set_ols_Uout(Uout);
+}

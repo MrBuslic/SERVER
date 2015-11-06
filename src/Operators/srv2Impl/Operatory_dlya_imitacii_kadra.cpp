@@ -351,8 +351,9 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 	}
 	return SUCCESS;
 }
-int MApplication::ZAPUSK_IMIT_BKOI_impl()
+int MApplication::ZAPUSK_IMIT_BKOI_impl(double VYX_NAPR)
 {
+	SBKOI_FrameModule::Instance().setUout(VYX_NAPR);
 	SBKOI_FrameModule::Instance().start_imit();
 	return SUCCESS;
 }
