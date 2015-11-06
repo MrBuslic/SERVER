@@ -353,6 +353,9 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 }
 int MApplication::ZAPUSK_IMIT_BKOI_impl(double VYX_NAPR)
 {
+	if((VYX_NAPR != 2.5) && (VYX_NAPR != 3.3) && (VYX_NAPR != 5.0))
+		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
+				"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR), LOGIC_ERROR);
 	SBKOI_FrameModule::Instance().setUout(VYX_NAPR);
 	SBKOI_FrameModule::Instance().start_imit();
 	return SUCCESS;
