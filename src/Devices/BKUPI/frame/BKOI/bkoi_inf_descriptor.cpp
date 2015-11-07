@@ -121,7 +121,7 @@ bool BKOIInfDescriptor::calcMath(const QString& path, const QString& et_path, co
 					  );
 	
 		QDir et_dir(et_path);
-		QStringList et_list = et_dir.entryList(QStringList() << QString("*frame*.q10"),
+		QStringList et_list = et_dir.entryList(QStringList() << QString("*.q10"),
 												QDir::NoDotAndDotDot | QDir::Files);
 
 		std::transform(et_list.begin(), et_list.end(), et_list.begin(), 
@@ -158,7 +158,7 @@ bool BKOIInfDescriptor::extinguishCalcNew(const QString& in_path, const QString&
 				const QString& et_path, QStringList& msg_list) const
 {
 	QDir et_dir(et_path);
-	QStringList et_list = et_dir.entryList(QStringList() << QString("*frame*.q10"),
+	QStringList et_list = et_dir.entryList(QStringList() << QString("*q10"),
 															QDir::NoDotAndDotDot | QDir::Files);
 
 	for(int i = 0; i < et_list.count(); ++i)

@@ -2258,7 +2258,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 		if(flag_upk)
 			toProtocol(QString("Ошибка: директория %1 не существует").arg(ET_UPK));
 	}
-	int spk_count = QDir(ET_SHPK).entryList(QStringList() << QString("*frame*.q10"),
+	int spk_count = QDir(ET_SHPK).entryList(QStringList() << QString("*.q10"),
 							QDir::NoDotAndDotDot | QDir::Files).count();
 	if(spk_count > 0)
 	{
@@ -2269,7 +2269,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 	}
 	g_ba.clear();
 	
-	int upk_count = QDir(ET_UPK).entryList(QStringList() << QString("*frame*.q10"),
+	int upk_count = QDir(ET_UPK).entryList(QStringList() << QString("*.q10"),
 							QDir::NoDotAndDotDot | QDir::Files).count();
 
 	if(!spk_count && !upk_count)

@@ -787,7 +787,7 @@ bool removeDir(const QString & dirName)
 QString MApplication::getPathForQ10Files(const QString& path)
 {
 	QDir dir(path);
-	QStringList files = dir.entryList(QStringList() << QString("*frame*.q10"), QDir::NoDotAndDotDot | QDir::Files);
+	QStringList files = dir.entryList(QStringList() << QString("*.q10"), QDir::NoDotAndDotDot | QDir::Files);
 	if(files.count())
 		return path;
 
