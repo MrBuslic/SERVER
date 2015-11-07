@@ -2216,7 +2216,7 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 
 	struct 
 	{
-		int operator() (QString path, MApplication* app)
+		int operator() (QString& path, MApplication* app)
 		{
 			if(!FrameConverter::checkDirPath(path))
 				app->toProtocol(QString("Ошибка: директория %1 не существует").arg(path));
