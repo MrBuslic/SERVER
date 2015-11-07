@@ -2214,6 +2214,17 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 {
 	int res = SUCCESS;
 
+	struct 
+	{
+		int operator() (QString path, MApplication* app)
+		{
+			if(!FrameConverter::checkDirPath(path))
+				app->toProtocol(QString("Ошибка: директория %1 не существует").arg(path));
+
+			return QDir(path).entryList(QStringList() << QString("*.q10"),
+				QDir::NoDotAndDotDot | QDir::Files).count();
+		}
+	} checkEtDir;
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
@@ -2242,47 +2253,34 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 
 	if(!flag_shpk && !flag_upk)
 	{
-		toProtocol("Ошибка: отсутствуют эталоны для ШПК и УПК - контроль невозможен");
+		toProtocol("Ошибка: директории с эталонами для ШПК и УПК не заданы");
 		return LOGIC_ERROR;
 	}
 
 	bool tmp_res = true;
-	if(!FrameConverter::checkDirPath(ET_SHPK))
-	{
-		if(flag_shpk)
-			toProtocol(QString("Ошибка: директория %1 не существует").arg(ET_SHPK));
-	}
+	int spk_count = flag_shpk ? checkEtDir(ET_SHPK, this) : 0;
+	int upk_count = flag_upk ? checkEtDir(ET_UPK, this) : 0;
 
-	if(!FrameConverter::checkDirPath(ET_UPK))
+	if(!spk_count && !upk_count)
 	{
-		if(flag_upk)
-			toProtocol(QString("Ошибка: директория %1 не существует").arg(ET_UPK));
+		toProtocol("Ошибка: отсутствуют эталоны для ШПК и УПК - контроль невозможен");
+		return LOGIC_ERROR;
 	}
-	int spk_count = QDir(ET_SHPK).entryList(QStringList() << QString("*.q10"),
-							QDir::NoDotAndDotDot | QDir::Files).count();
+	
 	if(spk_count > 0)
 	{
 		msg_list.push_back("---------------------------------------------------ШПК---------------------------------------------------");
 		bkoi_desc.switchFrameParams("SPK");
-		tmp_res = bkoi_desc.calcMath(q10_path, ET_SHPK, "SPK", MO_POGRESH, SKO_POGRESH, g_ba,msg_list);
+		tmp_res = bkoi_desc.calcMath(q10_path, ET_SHPK, "SPK", MO_POGRESH, SKO_POGRESH, g_ba, msg_list);
 
 	}
 	g_ba.clear();
 	
-	int upk_count = QDir(ET_UPK).entryList(QStringList() << QString("*.q10"),
-							QDir::NoDotAndDotDot | QDir::Files).count();
-
-	if(!spk_count && !upk_count)
-	{
-		toProtocol("Ошибка: отсутствуют эталоны для ШПК и УПК,контроль невозможен");
-		return LOGIC_ERROR;
-	}
-
 	if(upk_count > 0)
 	{
 		msg_list.push_back("---------------------------------------------------УПК---------------------------------------------------");
 		bkoi_desc.switchFrameParams("UPK");
-		tmp_res &= bkoi_desc.calcMath(q10_path, ET_UPK, "UPK", MO_POGRESH, SKO_POGRESH, g_ba,msg_list);
+		tmp_res &= bkoi_desc.calcMath(q10_path, ET_UPK, "UPK", MO_POGRESH, SKO_POGRESH, g_ba, msg_list);
 	}
 	
 	if(!tmp_res)
