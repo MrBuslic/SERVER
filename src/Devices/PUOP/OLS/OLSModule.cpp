@@ -108,9 +108,9 @@ void _VI_FUNCH myOLSCallback_m(ViSession  vi,
 {
 	if (_event&0x2)
 		SSignalClass::Instance().toProtocol("Выдан очередной кадр");
-	if (_event&0x8)
+	if (_event&0x4)
 	{
-		SSignalClass::Instance().toProtocol("Выдан последний кадр");
+		SSignalClass::Instance().toProtocol("Начало выдачи последнего кадра");
 		OLSModuleDevice::m_sent = true;
 	}
 }
