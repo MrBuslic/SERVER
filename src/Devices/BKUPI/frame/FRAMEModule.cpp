@@ -704,15 +704,15 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 				Sleep(100);
 				QCoreApplication::processEvents();
 				if (OLSModuleDevice::m_sent)
-				break;
+					break;
 			}
-			if (shpk_frames_count)
-				dev_map_shpk[i]->stop_frames();
-			if (upk_frames_count)
-				dev_map_upk[i]->stop_frames();
 			if (j==(current_frames*4*11))
 			{
 				SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
+				if (shpk_frames_count)
+					dev_map_shpk[i]->stop_frames();
+				if (upk_frames_count)
+					dev_map_upk[i]->stop_frames();
 				return;
 			}
 		}

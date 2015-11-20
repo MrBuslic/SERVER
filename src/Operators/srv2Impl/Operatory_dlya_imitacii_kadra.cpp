@@ -324,6 +324,8 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 	if(!tmp_dir.exists())
 		LOG_AND_RETURN(QString("Отсутствует директория %1").arg(IMYA), LOGIC_ERROR);
 
+	IMYA.replace(QString("/"), QString("\\"));
+
 	QStringList tmp_list = tmp_dir.entryList(QStringList()<<"*.q10");
 
 	if(tmp_list.isEmpty())
