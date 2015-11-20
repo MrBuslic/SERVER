@@ -2333,6 +2333,9 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		if(input_data_IK15.mode == ConversionData::A4)
 			output->conversion_mode = "А4";
 
+		output->compression = input_data_IK15.compression;
+
+
 		//Преобразуем видеоинформацию
 		Proc_vosst_adapter::Proc_vosst_procedure(input_data_IK15, output);
 		//Анализируем массив ошибок контрольной суммы, выводим информацию

@@ -2360,7 +2360,7 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 
 		int count_mark = std::count(vci->mask.begin(), vci->mask.end(), 0);
 		ret_str += QString("общее количество отсчетов контролируемого кадра %1\n").arg(count_mark);
-		ret_str += QString("Режим работы БКОИ %1; Признак сжатия%2\n")
+		ret_str += QString("Режим работы БКОИ %1; Признак сжатия: %2\n")
 			.arg(vci->conversion_mode)
 			.arg(vci->compression ? "с сжатием" : "без сжатия");
 
