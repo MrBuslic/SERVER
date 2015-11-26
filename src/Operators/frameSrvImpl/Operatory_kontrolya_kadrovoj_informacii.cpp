@@ -2302,9 +2302,10 @@ int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VY
 	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
 
-int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK)
+int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
 {
-	int res = SUCCESS;
+	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 2;
+	int res = COMPARE_SUCCSES;
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
@@ -2383,6 +2384,8 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 
 		ret_str += QString("количество совпавших отсчетов %1\n").arg(correct_count);
 		ret_str += QString("количество несовпавших отсчетов %1").arg(err_count);
+		if(err_count > N) 
+			res = COMPARE_FAILURE;
 
 		toProtocol(ret_str);
 	}
