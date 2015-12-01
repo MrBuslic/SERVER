@@ -2304,7 +2304,7 @@ int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VY
 
 int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
 {
-	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 2;
+	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
 
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
@@ -2320,7 +2320,7 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 	if(!file.open(QIODevice::ReadOnly))
 	{
 		toProtocol(QString("Ошибка чтения файла %1").arg(IMYA_KADRA));
-		return LOGIC_ERROR;
+		return OTHER_FAILURE;
 	}
 	QByteArray ba = file.readAll();
 	file.close();
@@ -2330,7 +2330,7 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 	if(!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
 	{
 		toProtocol(QString("Ошибка преобразования файла %1").arg(IMYA_KADRA));
-		return LOGIC_ERROR;
+		return OTHER_FAILURE;
 	}
 
 	const int q10_head = bkoi_desc.getQ10HeaderSize();
@@ -2343,7 +2343,7 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 		if(!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
-			res = LOGIC_ERROR;
+			res = OTHER_FAILURE;
 			continue;
 		}
 
