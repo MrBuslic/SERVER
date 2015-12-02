@@ -208,6 +208,7 @@ public:
 	void start_imit();
 	void reset_imitator(bool shpk);
 	bool set_frames_count(int _count, bool shpk);
+	int opr_sost();
 };
 
 SINGLETON_DEF(BKOI_FrameModule);
