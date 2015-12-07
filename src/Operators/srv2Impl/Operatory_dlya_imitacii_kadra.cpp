@@ -370,7 +370,7 @@ int MApplication::SBROS_IMIT_BKOI_impl()
 	return SUCCESS;
 }
 
-int MApplication::SOSTOYANIE_IMIT_BKOI_impl(int& SOST)
+int MApplication::OPROS_IMIT_BKOI_impl(int& SOST)
 {
 	SOST = SBKOI_FrameModule::Instance().opr_sost();
 		
