@@ -529,7 +529,7 @@ public slots:
 	int ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM);
 	int ZAPUSK_IMIT_BKOI(double VYX_NAPR);
 	int SBROS_IMIT_BKOI();
-	int SOSTOYANIE_IMIT_BKOI(int& SOST);
+	int OPROS_IMIT_BKOI(int& SOST);
 
 protected:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
