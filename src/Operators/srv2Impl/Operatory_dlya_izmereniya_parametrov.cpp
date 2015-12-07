@@ -1307,7 +1307,7 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 	toProtocol("БС от УКП с ЛКА05 снято");
 
 	return SUCCESS;
-}; lf)
+}; 
 
 int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 {	
