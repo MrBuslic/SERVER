@@ -23,7 +23,7 @@ include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
 
-include (../../Client/recurse_source_find.txt)
+include (../recurse_source_find.txt)
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
 
 add_definitions(${Qt5Core_DEFINITIONS})
@@ -40,15 +40,15 @@ SET(HEADERS application.h SignalClass.h kpa_mch_settings.h common.h)
 
 link_directories(${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
-ADD_CLIENT_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)
-include_directories(${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
+ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
-#qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${HEADERS})
+#qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
 
 #TODO DELETE ME WHEN YOU"RE READY
 add_subdirectory(qtservice)
 
-add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${CLIENT_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
+add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 
 set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
 target_link_libraries (kpa_mch2 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
