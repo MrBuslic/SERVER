@@ -96,17 +96,31 @@ source_group(Listeners FILES ${LISTENERS_HEADERS} ${LISTENERS})
 source_group(Core FILES ${MON_CORE} MKO_Monitor.h})
 source_group(UKP FILES ${UKP_HEADERS} ${UKP})
 
+SET (GLOBAL_INCLUDE ${PROJECT_SOURCE_DIR}/../src)
 
-find_package (Qt4 COMPONENTS QtCore QtGui QAxServer REQUIRED)
-include (${QT_USE_FILE})
+include (${PROJECT_SOURCE_DIR}/../recurse_source_find.txt)
+build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
+MESSAGE(${GLOBAL_INCLUDE})
+
+find_package (Qt5Core)
+find_package (Qt5Gui)
+find_package (Qt5AxServer)
+find_package (Boost)
+
+include_directories(${Qt5Core_INCLUDES})
+include_directories(${Qt5Gui_INCLUDES})
+include_directories(${Qt5Widgets_INCLUDES})
+include_directories(${Boost_INCLUDE_DIRS})
+include_directories($ENV{LOKI_HOME}/include)
 
 ADD_KPA_COMPONENTS(omnibus_lib CRC ResMgr OKs bu_arrays xch_mon Tools CallProfiler)
 
-qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
+#qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
 source_group(MOC FILES ${MOC_SOURCES})
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/)
+
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib)
 
 add_executable(COMMon WIN32 ${SOURCES} 
@@ -115,11 +129,13 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib Winmm.lib)
+#target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib Winmm.lib)
+qt5_use_modules(COMMon Core Widgets Gui Network AxServer AxContainer)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 
 set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
+target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
 
 ADD_CUSTOM_COMMAND(TARGET COMMon
 									 POST_BUILD
