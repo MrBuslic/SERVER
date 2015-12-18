@@ -165,8 +165,8 @@ void N9010AModuleDevice::copy_save(QString fname)
 	}
 
 	qpath = dir.toNativeSeparators(qpath);
-	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname);
-	QString out_path = QString("Z:\\%1.png").arg(tmptimes);
+	QString in_path = QString("\"%1\\%2.png\"").arg(qpath).arg(fname);
+	QString out_path = QString("\"Z:\\%1.png\"").arg(tmptimes);
 	Sleep(5000);
 	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(tmptimes).toLatin1()); 
 		if (!rs_socket.waitForBytesWritten(3000))
