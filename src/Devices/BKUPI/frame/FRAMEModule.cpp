@@ -736,7 +736,8 @@ void BKOI_FrameModule::setUout(double Uout)
 int BKOI_FrameModule::opr_sost()
 {
 
-	//bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread());
+	if (bkoi_thr == boost::shared_ptr<BKOI_Frame_Thread>())
+		return 0;
 	if (bkoi_thr->isRunning() == 0)
 			return 2;
 	else
