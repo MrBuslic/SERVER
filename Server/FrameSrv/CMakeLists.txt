@@ -1,4 +1,4 @@
-project(FrameServer)
+﻿project(FrameServer)
 cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
@@ -9,8 +9,16 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxContainer QAxServer qttest REQUIRED)
-include (${QT_USE_FILE})
+
+find_package (Qt5Core)
+find_package (Qt5Widgets)
+find_package (Qt5Network)
+find_package (Qt5AxContainer)
+find_package (Qt5AxServer)
+find_package (Qt5Test)
+
+
+#include (${QT_USE_FILE})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)
@@ -108,7 +116,7 @@ fullyremove_impl(frame syncframes.h)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
 
-qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
+#qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 SET(OPERATORS)
 SET(OPERATORS_GEN)

@@ -11,18 +11,24 @@ set(HEADERS mbk07_application.h
             KPAdefines.h
 						)
 
-find_package (Qt4 COMPONENTS QtCore QtGui QtNetwork QAxServer REQUIRED)
-include (${QT_USE_FILE})
+
+find_package(Qt5Core)
+find_package(Qt5Widgets)
+find_package (Qt5Network)
+find_package (Qt5AxServer)
+#include (${QT_USE_FILE})
 link_directories(${SPO_BUILD_PATH}/lib)
 
-qt4_wrap_cpp (MOC_SOURCES ${HEADERS})
+#qt4_wrap_cpp (MOC_SOURCES ${HEADERS})
 
 add_executable(MBK07 WIN32 ${SOURCES} 
 			  ${HEADERS} 
-			  ${MOC_SOURCES} 
-			  ${QT_SERVICE_CPP}
-			  )
-target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
+			  ${MOC_SOURCES} ) 
+target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES}) # qtservice.lib
+
+
+qt5_use_modules(MBK07 Core Widgets Gui Network AxServer)
+
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" MBK07_BIN_DIR)
 

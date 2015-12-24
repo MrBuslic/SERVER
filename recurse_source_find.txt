@@ -17,7 +17,7 @@
 #
 function(add_new_source_group RAW_DIRECTORY SOURCES)
 	file(TO_NATIVE_PATH ${RAW_DIRECTORY} source_group_descr)
-  source_group(${source_group_descr} FILES ${SOURCES}) # create new source group
+  #source_group(${source_group_descr} FILES ${SOURCES}) # create new source group
 
   string(FIND ${RAW_DIRECTORY} "/" ST REVERSE)
   string(SUBSTRING ${RAW_DIRECTORY} "${ST}" -1 PACKET)
@@ -63,8 +63,8 @@ macro(build_project_recursively EXTENSIONS PR_DIR)
 endmacro(build_project_recursively)
 
 macro(ADD_KPA_COMPONENTS)
-	SET(KPA_COMPONENTS_SOURCES "" PARENT_SCOPE)
-	SET(KPA_COMPONENTS_INCLUDE "" PARENT_SCOPE)
+	SET(KPA_COMPONENTS_SOURCES "" )
+	SET(KPA_COMPONENTS_INCLUDE "" )
 	foreach(component ${ARGN})
 		list(APPEND KPA_COMPONENTS_SOURCES ${${component}_Component})
 		list(APPEND KPA_COMPONENTS_INCLUDE ${${component}_Component_include})

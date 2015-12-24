@@ -115,6 +115,7 @@ include_directories($ENV{LOKI_HOME}/include)
 
 ADD_KPA_COMPONENTS(omnibus_lib CRC ResMgr OKs bu_arrays xch_mon Tools CallProfiler)
 
+
 #qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
 source_group(MOC FILES ${MOC_SOURCES})

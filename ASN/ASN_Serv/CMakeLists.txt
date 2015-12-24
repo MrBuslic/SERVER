@@ -9,8 +9,16 @@ set(HEADERS_ASN asn_application.h MASNServ.h common.h)
 
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 
-find_package (Qt4 COMPONENTS QtCore QtGui QAxServer QAxContainer REQUIRED)
-include (${QT_USE_FILE})
+
+find_package (Qt5Core)
+find_package (Qt5Widgets)
+find_package (Qt5Network)
+find_package (Qt5AxContainer)
+find_package (Qt5AxServer)
+
+
+
+#include (${QT_USE_FILE})
 
 ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC ZAPROS KPI PUPS733 Settings Generated_tables)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
@@ -19,7 +27,7 @@ include(ComponentModify.txt)
 remove_impl(FOI FOIModule.cpp)
 
 
-qt4_wrap_cpp (MOC_SOURCES ${HEADERS_ASN} ${KPA_COMPONENTS_SOURCES})
+#qt4_wrap_cpp (MOC_SOURCES ${HEADERS_ASN} ${KPA_COMPONENTS_SOURCES})
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib)
 

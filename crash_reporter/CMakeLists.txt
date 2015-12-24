@@ -12,10 +12,13 @@ set (Boost_USE_MULTITHREADED ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package (Qt4 COMPONENTS QtCore QtGui REQUIRED)
-include (${QT_USE_FILE})
 
-find_package (Boost 1.47 COMPONENTS system filesystem REQUIRED)
+find_package (Qt5Core)
+find_package (Qt5Widgets)
+
+#include (${QT_USE_FILE})
+
+find_package (Boost) # 1.47 COMPONENTS system filesystem REQUIRED
 include_directories(${Boost_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/breakpad/src)
 
 
@@ -29,6 +32,8 @@ SET(SERVICE_HEADERS graphic_msg.h zip.h)
 #SET(EXAMPLE_SOURCES test/iLib.cpp test/test_breakpad_n.rc)
 #SET(EXAMPLE_HEADERS test/resource.h)
 
+
+
 if(MSVC)
    SET(SWIN32 WIN32)
 endif(MSVC)
@@ -36,5 +41,8 @@ endif(MSVC)
 add_executable(crash_service ${SWIN32} ${SERVICE_HEADERS} ${SERVICE_SOURCES})
 target_link_libraries(crash_service ${QT_LIBRARIES} ${Boost_LIBRARIES} common.lib crash_generation_server.lib crash_report_sender.lib Wininet.lib)
 set_target_properties(crash_service PROPERTIES COMPILE_FLAGS "/Zc:wchar_t-")
+
+qt5_use_modules(crash_service Core Widgets)
+
 #add_executable(crasher WIN32 ${EXAMPLE_SOURCES} ${EXAMPLE_HEADERS})
 #target_link_libraries(crasher ${Boost_LIBRARIES} common.lib crash_generation_client.lib exception_handler.lib)

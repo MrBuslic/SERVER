@@ -10,8 +10,8 @@ SET (GLOBAL_INCLUDE ${PROJECT_SOURCE_DIR})
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-find_package (Qt5Core)
-find_package (Qt5Gui)
+find_package(Qt5Core)
+find_package(Qt5Widgets)
 find_package (Qt5Network)
 find_package (Qt5AxContainer)
 find_package (Qt5AxServer)
@@ -46,12 +46,12 @@ include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 #qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
 
 #TODO DELETE ME WHEN YOU"RE READY
-add_subdirectory(qtservice)
+#add_subdirectory(qtservice)
 
 add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 
 set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
-target_link_libraries (kpa_mch2 ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
+target_link_libraries (kpa_mch2 ${QT_LIBRARIES} ${Boost_LIBRARIES}) #qtservice.lib
 
 qt5_use_modules(kpa_mch2 Core Widgets Gui Network AxServer AxContainer)
 

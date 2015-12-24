@@ -1,7 +1,7 @@
 SET_PROPERTY(GLOBAL PROPERTY USE_FOLDERS ON)
 
 project(ServerSide)
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
 
 enable_language(CXX)
 add_definitions(-DUNICODE -D_UNICODE -DWIN32 -D_SCL_SECURE_NO_WARNINGS)
@@ -36,12 +36,21 @@ set (Boost_USE_STATIC_LIBS ON)
 set (Boost_USE_MULTITHREADED ON)
 find_package (Boost 1.47.0 REQUIRED)
 
+find_package (Qt5Core)
+find_package (Qt5Widgets)
+find_package (Qt5Network)
+find_package (Qt5AxContainer)
+find_package (Qt5AxServer)
+
+
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash ${PROJECT_SOURCE_DIR}/LKALib/Include)
 
-#find_package (Qt4 COMPONENTS QtCore QtGui QAxServer qttest REQUIRED)
+
+
+#find_package (Qt5Widgets REQUIRED)
 #include (${QT_USE_FILE})
 
-include(ComponentModify.txt)
+include("ComponentModify.txt")
 
 set( CMAKE_VERBOSE_MAKEFILE on )
 
