@@ -115,8 +115,7 @@ include_directories($ENV{LOKI_HOME}/include)
 
 ADD_KPA_COMPONENTS(omnibus_lib CRC ResMgr OKs bu_arrays xch_mon Tools CallProfiler)
 
-
-#qt4_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
+qt5_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
 
 source_group(MOC FILES ${MOC_SOURCES})
 
@@ -130,7 +129,7 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-#target_link_libraries (${PROJECT} ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib Winmm.lib)
+target_link_libraries (${PROJECT} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib Winmm.lib)
 qt5_use_modules(COMMon Core Widgets Gui Network AxServer AxContainer)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)

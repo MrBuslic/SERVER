@@ -14,14 +14,12 @@ SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/bin)
 SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
 SET (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
 
-find_package (Qt5Core)
-find_package (Qt5Gui)
-find_package (Qt5AxServer)
+find_package (Qt5 COMPONENTS REQUIRED Core Gui AxServer )
 
 include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Gui_INCLUDES})
 
-add_definitions(${Qt5Core_DEFINITIONS})
+
 
 #include (${QT_USE_FILE})
 
@@ -39,9 +37,5 @@ QT5_GENERATE_MOC(qtservice_win.cpp qtservice_win.moc)
 include_directories(${PROJECT_BINARY_DIR})
 
 add_library(qtservice STATIC ${SOURCES} ${HEADERS} qtservice.moc qtservice_win.moc)
-set_target_properties(qtservice PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
-target_link_libraries (qtservice ${QT_LIBRARIES})
-
-
-
-qt5_use_modules(qtservice Core Gui AxServer)
+#target_link_libraries (qtservice ${QT_LIBRARIES})
+qt5_use_modules (qtservice Core Widgets Gui AxServer)

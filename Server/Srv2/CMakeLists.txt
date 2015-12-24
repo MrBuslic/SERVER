@@ -9,14 +9,8 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
+find_package (Qt5 COMPONENTS REQUIRED Core Gui Network AxContainer AxServer test )
 
-find_package (Qt5Core)
-find_package (Qt5Widgets)
-find_package (Qt5Network)
-find_package (Qt5AxContainer)
-find_package (Qt5AxServer)
-find_package (Qt5Test)
-#include (${QT_USE_FILE})
 
 
 SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
@@ -80,7 +74,7 @@ fullyremove_impl(frame frameSettings.hpp)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
 
-#qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
+qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 SET(OPERATORS)
 SET(OPERATORS_GEN)
@@ -141,7 +135,7 @@ set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y)								 
-
+QT5_USE_MODULES(comapp2 Widgets Core Gui Network AxContainer AxServer test)
 IF(DEFINED SPO_TEST)	
 	add_subdirectory(tests_srv2)
 	add_dependencies(test_srv2 comapp2)

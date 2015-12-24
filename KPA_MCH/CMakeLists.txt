@@ -43,7 +43,7 @@ link_directories(${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
-#qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
+qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
 
 #TODO DELETE ME WHEN YOU"RE READY
 #add_subdirectory(qtservice)
@@ -51,22 +51,22 @@ include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 
 set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
-target_link_libraries (kpa_mch2 ${QT_LIBRARIES} ${Boost_LIBRARIES}) #qtservice.lib
+target_link_libraries (kpa_mch2 ${Boost_LIBRARIES} qtservice.lib)
 
 qt5_use_modules(kpa_mch2 Core Widgets Gui Network AxServer AxContainer)
 
-#
-#ADD_CUSTOM_COMMAND(TARGET kpa_mch2
-#									 POST_BUILD
-#									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\kpa_mch2.exe /idl ${COMMON_BIN_DIR}\\kpa_mch2.idl
-#									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\kpa_mch2.idl /tlb ${COMMON_BIN_DIR}\\kpa_mch2.tlb
-#									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\kpa_mch2.tlb -o 	${COMMON_BIN_DIR}\\kpa_mch2 -n kpa_mch2Lib
-#									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe kpa_mch2
-#									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
-#                  COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.tlb /Y
-#                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.cpp /Y
-#                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.h /Y)
-#
-#add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 
-#									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
-#									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y)			
+
+ADD_CUSTOM_COMMAND(TARGET kpa_mch2
+									 POST_BUILD
+									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\kpa_mch2.exe /idl ${COMMON_BIN_DIR}\\kpa_mch2.idl
+									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\kpa_mch2.idl /tlb ${COMMON_BIN_DIR}\\kpa_mch2.tlb
+									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\kpa_mch2.tlb -o 	${COMMON_BIN_DIR}\\kpa_mch2 -n kpa_mch2Lib
+									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe kpa_mch2
+									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
+                  COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.tlb /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.cpp /Y
+                   COMMAND copy ${COMMON_BIN_DIR}\\kpa_mch2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\kpa_mch2.h /Y)
+
+add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
+									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y)			

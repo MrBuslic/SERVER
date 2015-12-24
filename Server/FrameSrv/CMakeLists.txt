@@ -9,16 +9,8 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
+find_package (Qt5 COMPONENTS REQUIRED Core Gui Network AxContainer AxServer test )
 
-find_package (Qt5Core)
-find_package (Qt5Widgets)
-find_package (Qt5Network)
-find_package (Qt5AxContainer)
-find_package (Qt5AxServer)
-find_package (Qt5Test)
-
-
-#include (${QT_USE_FILE})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)
@@ -116,7 +108,7 @@ fullyremove_impl(frame syncframes.h)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
 
-#qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
+qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 SET(OPERATORS)
 SET(OPERATORS_GEN)
@@ -150,7 +142,7 @@ source_group(MOC FILES ${MOC_SOURCES})
 
 include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)	
 add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comappFrame.rc)
-target_link_libraries (comappFrame ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
+target_link_libraries (comappFrame ${Boost_LIBRARIES} qtservice.lib unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
 											  VISA32.lib unmkprm_32.lib fm_o1_dll.lib)
 
 ADD_CUSTOM_COMMAND(TARGET comappFrame
@@ -171,4 +163,4 @@ set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y)									 
-
+QT5_USE_MODULES(comappFrame Widgets Core Gui Network AxContainer AxServer test)

@@ -9,15 +9,6 @@ file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMM
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
 
-find_package(Qt5Core)
-find_package(Qt5Widgets)
-find_package (Qt5Network)
-find_package (Qt5AxContainer)
-find_package (Qt5AxServer)
-find_package (Qt5Test)
-
-#include (${QT_USE_FILE})
-
 
 SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
 SET(SERV_HEADERS application.h STUFFModule.h)
@@ -27,69 +18,73 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
 SET(HEADERS common.h asn_server.h MBK07.h)
 
-ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
-                   MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit CVK frame BKOI
-						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
+#ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
+#                   MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit CVK frame BKOI
+#						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
+
+
+#TODO - Возможно нужно потом убрать:
+#include(ComponentModify.txt)
 
 #Реализованы в клиенте
-fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
-fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
+# fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
-fullyremove_impl(frame cbkinf_descriptor.h)
-fullyremove_impl(frame cbkinf_descriptor.cpp)
-fullyremove_impl(frame frame_inf_xmlparser.hpp)
-fullyremove_impl(frame frameReceiver.cpp)
-fullyremove_impl(frame frameReceiver.h)
-fullyremove_impl(frame MKIModule.cpp)
-fullyremove_impl(frame MKIModule.h)
-fullyremove_impl(frame FRAMEModule.cpp)
-fullyremove_impl(frame FRAMEModule.h)
-fullyremove_impl(frame mchi_descriptor.hpp)
-fullyremove_impl(frame frameSettings.hpp)
-fullyremove_impl(KPRM MKPRMModule.cpp)
-fullyremove_impl(KPRM MKPRMModule.h)
-fullyremove_impl(BKOI Proc_vosst_adapter.cpp)
-fullyremove_impl(BKOI Proc_vosst_adapter.h)
-fullyremove_impl(BKOI MsgStructInfo.cpp)
-fullyremove_impl(BKOI MsgStructInfo.h)
-fullyremove_impl(BKOI FrameConverter.cpp)
-fullyremove_impl(BKOI FrameConverter.h)
-fullyremove_impl(BKOI CadrInfo.cpp)
-fullyremove_impl(BKOI CadrInfo.h)
-fullyremove_impl(BKOI bkoi_math.cpp)
-fullyremove_impl(BKOI bkoi_math.h)
-fullyremove_impl(BKOI bkoi_inf_descriptor.cpp)
-fullyremove_impl(BKOI bkoi_inf_descriptor.h)
+# fullyremove_impl(frame cbkinf_descriptor.h)
+# fullyremove_impl(frame cbkinf_descriptor.cpp)
+# fullyremove_impl(frame frame_inf_xmlparser.hpp)
+# fullyremove_impl(frame frameReceiver.cpp)
+# fullyremove_impl(frame frameReceiver.h)
+# fullyremove_impl(frame MKIModule.cpp)
+# fullyremove_impl(frame MKIModule.h)
+# fullyremove_impl(frame FRAMEModule.cpp)
+# fullyremove_impl(frame FRAMEModule.h)
+# fullyremove_impl(frame mchi_descriptor.hpp)
+# fullyremove_impl(frame frameSettings.hpp)
+# fullyremove_impl(KPRM MKPRMModule.cpp)
+# fullyremove_impl(KPRM MKPRMModule.h)
+# fullyremove_impl(BKOI Proc_vosst_adapter.cpp)
+# fullyremove_impl(BKOI Proc_vosst_adapter.h)
+# fullyremove_impl(BKOI MsgStructInfo.cpp)
+# fullyremove_impl(BKOI MsgStructInfo.h)
+# fullyremove_impl(BKOI FrameConverter.cpp)
+# fullyremove_impl(BKOI FrameConverter.h)
+# fullyremove_impl(BKOI CadrInfo.cpp)
+# fullyremove_impl(BKOI CadrInfo.h)
+# fullyremove_impl(BKOI bkoi_math.cpp)
+# fullyremove_impl(BKOI bkoi_math.h)
+# fullyremove_impl(BKOI bkoi_inf_descriptor.cpp)
+# fullyremove_impl(BKOI bkoi_inf_descriptor.h)
 
-fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii.cpp)
-fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii.cpp)
-fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.cpp)
-fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.cpp)
-fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
-fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
-#fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
-fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
-#fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii.cpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii.cpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
+# #fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
+# #fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
 
 
-fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
-fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)
-fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_MCH_IKNS_impl.cpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_MCH_PK_MT_impl.cpp)
-fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_upravleniya_MCH_IKNS_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_upravleniya_MCH_PK_MT_impl.cpp)
+# fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.cpp)
 
-fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp)
-fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.hpp)
-fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.hpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp)
+# fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.hpp)
+# fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.hpp)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src)
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
-#qt4_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
+qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 SET(OPERATORS)
 SET(OPERATORS_GEN)
@@ -151,6 +146,7 @@ add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h /Y									 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
+qt5_use_modules(comapp1 Core Widgets Gui Network AxServer AxContainer Sql Script ScriptTools)
 IF(DEFINED SPO_TEST)
 	add_subdirectory(tests_srv1)
 	add_dependencies(test_srv1 comapp1)

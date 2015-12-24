@@ -9,6 +9,8 @@ set(HEADERS_ASN asn_application.h MASNServ.h common.h)
 
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 
+find_package (Qt5 COMPONENTS REQUIRED Core Gui AxServer AxContainer )
+#include (${QT_USE_FILE})
 
 find_package (Qt5Core)
 find_package (Qt5Widgets)
@@ -27,7 +29,7 @@ include(ComponentModify.txt)
 remove_impl(FOI FOIModule.cpp)
 
 
-#qt4_wrap_cpp (MOC_SOURCES ${HEADERS_ASN} ${KPA_COMPONENTS_SOURCES})
+qt5_wrap_cpp (MOC_SOURCES ${HEADERS_ASN} ${KPA_COMPONENTS_SOURCES})
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib)
 
@@ -36,7 +38,7 @@ add_executable(ASN_Serv WIN32
 			  ${HEADERS_ASN}
 			  ${MOC_SOURCES}
 			  ${KPA_COMPONENTS_SOURCES})
-target_link_libraries (ASN_Serv ${QT_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB unfoi_32.lib Visa32.lib unols_32.lib)
+target_link_libraries (ASN_Serv qtservice.lib BTI1553.LIB BTICARD.LIB unfoi_32.lib Visa32.lib unols_32.lib)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" ASNSRV_BIN_DIR)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
@@ -51,4 +53,5 @@ ADD_CUSTOM_COMMAND(TARGET ASN_Serv
 add_custom_command(OUTPUT ${COMMON_PR_DIR}/common.cpp ${COMMON_PR_DIR}/common.h
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y) 
+QT5_USE_MODULES(ASN_Serv Widgets Core Gui AxServer AxContainer)
 									 
