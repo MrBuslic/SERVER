@@ -2656,6 +2656,14 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 int MApplication::SRAVN_SI_BKOI_impl(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
 	int res = SUCCESS;
+
+	if(FAJL_ETALON.trimmed().isEmpty())
+		throw std::logic_error("Пустое имя файла эталона");
+
+	if(!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
+		FAJL_ETALON = QCoreApplication::applicationDirPath() + 
+		((FAJL_ETALON.at(0) != '/') ? "/"  : "") + FAJL_ETALON;
+
 	QFile file(FAJL_ETALON);
 
 	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
