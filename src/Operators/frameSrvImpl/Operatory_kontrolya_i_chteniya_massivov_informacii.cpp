@@ -892,6 +892,7 @@ int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
 
 int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
 {
+	int res = SUCCESS;
 	QStringList steps_fname_list = SHAGI.split("|");
 
 	QMutexLocker lock(&vch_mtx);
@@ -911,7 +912,7 @@ int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
 
 		//обернул чтобы количество не было равно NOT_IMPLEMENTED
 		if((*itr)->stepsErrorCount(steps) > 0)
-			return LOGIC_ERROR;
+			res = LOGIC_ERROR;
 	}
-	return SUCCESS;
+	return res;
 }

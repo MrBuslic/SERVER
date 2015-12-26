@@ -388,10 +388,8 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 		{
 			toProtocol(QString("Результаты проверки циклограммы |%1| отсутствуют." \
 						"Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался").arg(name));
-			return false;
+			return 1;
 		}
-
-		
 
 		foreach(const QVariant& step, steps)
 		{
