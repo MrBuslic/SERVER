@@ -52,7 +52,7 @@ namespace BUCycle
 
 		QString Description() override;
 		BaseXChgListener* MakeAndConfigureListener() override;
-	private:
+	protected:
 		QVariantList buildXChgFilter();
 	};
 
@@ -66,12 +66,9 @@ namespace BUCycle
 	};
 
 	// Описывает запрещённый обмен 
-	struct MkoForbiddenXchg : public MkoBaseXchg
+	struct MkoForbiddenXchg : public MkoDataXchg
 	{
-		bool isReadOperation;
-
 		QString Description() override;
-		BaseXChgListener* MakeAndConfigureListener() override;
 	};
 
 }

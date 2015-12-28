@@ -295,12 +295,7 @@ namespace BUCycle
 
 	QString ForbiddenMkoOperation::Description()
 	{
-		QString subaddr = (opDescr->mkoParms.saddr == 0) ? "все" :
-			QString("%1").arg(opDescr->mkoParms.saddr); 
-		return QString("Контроль запрещённых команд (%1/%2, %3 п/а)")\
-			.arg(opDescr->mkoParms.line)\
-			.arg(opDescr->mkoParms.addr)\
-			.arg(subaddr);
+		return QString("Контроль: ") + opDescr->Description();
 	}
 
 	void ForbiddenMkoOperation::ForceStop()
