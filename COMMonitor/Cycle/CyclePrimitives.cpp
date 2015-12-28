@@ -45,6 +45,9 @@ namespace BUCycle
 
 	QVariantList MkoDataXchg::buildXChgFilter()
 	{
+		if (mkoParms.wordNum == 0)
+			return QVariantList();
+
 		QVariantList innerFilter, messageFilter, topmostList;
 		assert(mkoParms.wordNum == std::distance(values.begin(), values.end()));
 
@@ -90,19 +93,14 @@ namespace BUCycle
 			.arg(mkoParms.addr).arg(f4cmd).arg(mkoParms.GetSwdDescription());
 	}
 
-
-	BaseXChgListener* MkoForbiddenXchg::MakeAndConfigureListener()
-	{
-		DataXChgListener* pListener = new DataXChgListener(-1, true);
-		pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
-			QVariantList(), isReadOperation);
-		return pListener;
-	}
-
 	QString MkoForbiddenXchg::Description()
 	{
-		QString subaddr = (mkoParms.saddr == 0) ? QString("%1").arg(mkoParms.saddr) : "все"; 
-		return QString(" Запрещённые команды(%1/%2, %3 п/а)").arg(mkoParms.line)\
-			.arg(mkoParms.addr).arg(subaddr);
+		QString subaddr = (mkoParms.saddr == 0) ? "все" : 
+			QString("%1").arg(mkoParms.saddr); 
+		QString wordDescr = (mkoParms.wordNum == 0) ? "все" :
+			QString("%1").arg(mkoParms.wordNum);
+
+		return QString(" Запрещённые команды(%1/%2, %3 п/а, %4 СД)").arg(mkoParms.line)\
+			.arg(mkoParms.addr).arg(subaddr).arg(wordDescr);
 	}
 }

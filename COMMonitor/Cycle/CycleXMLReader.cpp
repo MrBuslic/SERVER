@@ -51,9 +51,10 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoDataXchg* MkoDataXchg_fromXML(const wptree& node)
+	template<typename T>
+	static T* MkoXchg_fromXML(const wptree& node)
 	{
-		MkoDataXchg* ret = new MkoDataXchg();
+		T* ret = new T();
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
 
@@ -74,21 +75,13 @@ namespace BUCycle
 		return ret;
 	}
 
-	static MkoForbiddenXchg* MkoForbiddenXchg_fromXML(const wptree& node)
-	{
-		MkoForbiddenXchg* ret = new MkoForbiddenXchg();
-		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
-		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
-		return ret;
-	}
-
 	//////////////////////////////////////////////////////////////////////////
 	static BaseOperation* MkoOperation_fromXML(const wptree& node, QObject* parent = nullptr)
 	{
 		if (node.get_child_optional(L"ForbiddenExchange"))
 		{
 			ForbiddenMkoOperation* ret = new ForbiddenMkoOperation(parent);
-			ret->opDescr = MkoForbiddenXchg_fromXML(node.get_child(L"ForbiddenExchange"));
+			ret->opDescr = MkoXchg_fromXML<MkoForbiddenXchg>(node.get_child(L"ForbiddenExchange"));
 			return ret;
 		}
 		else if (node.get_child_optional(L"OnboardAwait"))
@@ -101,7 +94,7 @@ namespace BUCycle
 			BOOST_FOREACH(const wptree::value_type & opNode, node/*.get_child(L"Operations")*/)
 			{
 				if (!opNode.first.compare(L"DataXchg"))
-					ret->operations.push_back(MkoDataXchg_fromXML(opNode.second));
+					ret->operations.push_back(MkoXchg_fromXML<MkoDataXchg>(opNode.second));
 				else if (!opNode.first.compare(L"F4Command"))
 					ret->operations.push_back(MkoF4Xchg_fromXML(opNode.second));
 				else if (opNode.first.compare(L"<xmlattr>"))
