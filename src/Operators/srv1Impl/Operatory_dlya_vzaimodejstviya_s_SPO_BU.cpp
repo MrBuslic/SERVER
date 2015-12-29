@@ -340,14 +340,7 @@ int MApplication::ZAP_CHKD_impl(int NOMER_CHKD, double CHISLO)
 
 int MApplication::MIP_impl(QVariantList SLOVO1)
 {
-	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_MIP + (PREFIX_SK << 30);
-	QList<unsigned int> tmp_IS;
-	tmp_IS << SLOVO1.count();
-	for (int i = 0; i< SLOVO1.count(); i++)
-		tmp_IS << SLOVO1[i].toInt();
-	res = send_command(tmp_KS, tmp_IS);
-	return res;
+	return _MIP(SLOVO1, false);
 }
 
 int MApplication::ZAP_CHMP_impl(int NOMER_CHMP, QVariantList SLOVO1)
@@ -682,13 +675,7 @@ int MApplication::ZAP_CHKD_VCH_impl(int NOMER_CHKD, double CHISLO)
 
 int MApplication::MIP_VCH_impl( QVariantList SLOVO1)
 {
-	int res = LOGIC_ERROR;
-	unsigned int tmp_KS = SK_MIP + (PREFIX_SK << 30);
-	QList<unsigned int> tmp_IS;
-	for (int i = 0; i< SLOVO1.count(); i++)
-		tmp_IS << SLOVO1[i].toInt();
-	res = send_command(tmp_KS, tmp_IS, 0, "ВЧ");
-	return res;
+	return _MIP(SLOVO1, true);
 }
 
 int MApplication::ZAP_CHMP_VCH_impl(int NOMER_CHMP, QVariantList SLOVO1)
@@ -907,7 +894,7 @@ int MApplication::_REAL_MIP(int MIP, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_REAL_MIP + (MIP << 7) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО", 90000);
 	return res;
 }
 
@@ -982,10 +969,10 @@ int MApplication::_MIP(QVariantList SLOVO1, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_MIP + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_MIP + (SLOVO1.count() << 7) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
-		tmp_IS << SLOVO1[i].toInt();
+		tmp_IS << SLOVO1[i].toUInt();
 	res = send_command(tmp_KS, tmp_IS, 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
