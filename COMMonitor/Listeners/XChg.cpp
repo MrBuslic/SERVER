@@ -188,7 +188,7 @@ bool DataXChgListener::checkMessageMatch( const OMNI_msg& mko_msg )
 	if ( (mko_msg.receive != rxFlag) ||
 		 (mko_msg.chan != line) ||
 		 (mko_msg.addr != addr) || 
-		 ((mko_msg.saddr != 0) && (mko_msg.saddr != saddr)) // 0 в п/а == контролируем все п/а
+		 ((saddr != 0) && (mko_msg.saddr != saddr)) // 0 в п/а == контролируем все п/а
 		 )
 			return false;
 
@@ -196,6 +196,9 @@ bool DataXChgListener::checkMessageMatch( const OMNI_msg& mko_msg )
 		return false;
 
 	const QVariantList& src = mko_msg.words;
+	if (messageFilters.empty())
+		return true;
+
 	for (auto msgFilterIt = messageFilters.begin(); msgFilterIt != messageFilters.end(); ++msgFilterIt)
 	{
 		bool filterMatch = true;
