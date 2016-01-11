@@ -104,23 +104,24 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 	int				lines_r_1[5]  = {CHAN_R_BLOCK_1, CHAN_R_INCLUDE_1, CHAN_R_CONNECT_1, CHAN_R_WORK_FK_1, CHAN_R_WORK_1};
 	int				lines_r_2[5]  = {CHAN_R_BLOCK_2, CHAN_R_INCLUDE_2, CHAN_R_CONNECT_2, CHAN_R_WORK_FK_2, CHAN_R_WORK_2};
 	int *			lines;
+	int *			lines1;
 	int				CntStep;
 	int				i;
-	int				tm[5]		  = {0, 40000, 100, 100, 100};
+	int				tm[5]		  = {0, 45000, 200, 200, 200};// {0, 40000, 100, 100, 100};
 	QList<QString>	Name_Signals;
 	//=====================
 	if (sh)
 		{
 		Name_Signals << "\"БЛОКИРОВКА\"" << "\"ВКЛЮЧИТЬ\"" << "\"ПОДКЛЮЧИТЬ\"" << "\"РАБОТА\"";
-		if (KR) lines = &lines_sh_2[0];
-		else	lines = &lines_sh_1[0]; 
+		if (KR) {lines = &lines_sh_2[0]; lines1 =  &lines_sh_1[0];}
+		else		{lines = &lines_sh_1[0]; lines1 =  &lines_sh_2[0];}
 		CntStep = 4;
 		}
 	else
 		{
 		Name_Signals << "\"БЛОКИРОВКА\"" << "\"ВКЛЮЧИТЬ\"" << "\"ПОДКЛЮЧИТЬ\"" << "\"РАБОТА ФК\""<< "\"РАБОТА\"";
-		if (KR) lines = &lines_r_2[0];
-		else	lines = &lines_r_1[0];
+		if (KR) {lines = &lines_r_2[0]; lines1 = &lines_r_1[0];}
+		else		{lines = &lines_r_1[0]; lines1 = &lines_r_2[0];}
 		CntStep = 5;
 		}
 
@@ -168,10 +169,11 @@ void SHRModuleDevice::InOutDevice(bool sh, int KR, bool in, bool IsWorkFK)
 					else
 						Sleep(tm[i]);
 				}
-				SetSignal(lines[i], 0);
+				SetSignal(lines[i],  0); // снятие сигнала с текущего КР
+				SetSignal(lines1[i], 0); // снятие сигнала с нерабочего КР
 				SSignalClass::Instance().toProtocol(QString("Снят сигнал %1").arg(Name_Signals.at(i)));
 			}
-		}	
+		}
 }
 //------------------------------------------------------------------------------------------
 //	функция контроля включения/отключения комплектов резервирования устройств 14Н736/14Н737
