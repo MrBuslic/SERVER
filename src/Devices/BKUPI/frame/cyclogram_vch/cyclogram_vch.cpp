@@ -77,12 +77,12 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		FrameInf::M_ARR_DATA values;
 		QStringList tbv, res_list;
 		QList<int> m_list = etalon.keys();
-		if(etalon.contains(ProcessFrameInf::M6))
+		/*if(etalon.contains(ProcessFrameInf::M6))
 		{
 			tmp_res = pfi.checkUKPData(etalon[ProcessFrameInf::M6], vch_data.getStartBV(), 
 													vch_data.getStopBV(), ret_str);
 			m_list.removeOne(ProcessFrameInf::M6);
-		}
+		}*/
 		if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
 		{
 			QString err_str = "";
@@ -292,8 +292,8 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 
 					int word_num = valNode.second.get<int>(L"<xmlattr>.word", 0) - 1;
 					QString value = QString().fromStdWString(valNode.second.get<std::wstring>(L"<xmlattr>.value", L""));
-					if(m_num != ProcessFrameInf::M6)
-					{
+					//if(m_num != ProcessFrameInf::M6)
+					//{
 						WordInf::TYPES et_type = WordInf::WORD_TYPE;
 						int et_flags = 0;
 					
@@ -305,7 +305,7 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 								et_flags =  desc_map.value(m_num).getWordFlags(word_num);
 						}
 						m_arr_data.insert(word_num, value);
-					}
+					/*}
 					else
 					{
 						
@@ -320,7 +320,7 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 							toProtocol(QString("Неправильный формат эталона для УКП %1(слово %2) " \
 								", требуется : номер кадра|номер параметра|эталон")
 											.arg(value).arg(word_num));
-					}
+					}*/
 					
 				}
 
