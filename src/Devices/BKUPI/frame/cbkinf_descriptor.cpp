@@ -850,9 +850,19 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 		}*/
 		if(tbv1 == 0)
 		{
-			QList<int> vals = (frames_inf.begin())->getBVList();
+			QList<int> vals;//Ищем первый кадр с данными ЦБК
+			auto tmp_itr = frames_inf.begin();
+			while(vals.isEmpty())
+			{
+				vals = tmp_itr->getBVList();
+				if(vals.isEmpty() && (++tmp_itr == frames_inf.end()))
+				{
+					toProtocol("Отсутствуют массивы ЦБК в кадрах.");
+					return false;
+				}
+			}
 			tbv1 = vals.first();
-			start_itr = frames_inf.begin();
+			start_itr = tmp_itr;
 		}
 		else
 		{
@@ -919,14 +929,20 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 			{
 				while(start_itr != (--end_itr))
 				{
+					frame_bv_list = end_itr->getBVList();
+					if(frame_bv_list.isEmpty())
+						continue;
+
 					if(tbv2 <= end_itr->getBVList().last())
 					{
-						int tmp = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
-									[tbv2](const int& val) {return tbv2 >= val;}
-								));
+						auto internal_tmp_bv_itr = std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+																[tbv2](const int& val) {return tbv2 >= val;});
 
-						if(tmp != tbv2)
-							tbv2 = tmp - 1;
+						if(frame_bv_list.end() == internal_tmp_bv_itr)
+							continue;
+
+						tbv2 = *(internal_tmp_bv_itr);
+						break;
 					}
 				}
 
@@ -1330,6 +1346,7 @@ QString ProcessFrameInf::compareUkpData(const QMap<int, QVariant>& et_map,
 		}
 
 		QVariantList msgData;
+		//int ind = 0;
 		for(auto itr(receive_vals.begin()), end(receive_vals.end()); itr != end; ++itr)
 		{
 			int i = 0;
@@ -1342,8 +1359,16 @@ QString ProcessFrameInf::compareUkpData(const QMap<int, QVariant>& et_map,
 			//убираем 11 «нулевых» слова в последнем сообщении М6
 			for(int j = 0; j < UKP_RESERVE_WORD_COUNT; ++j)
 				msgData.removeLast();
+
+			/*if(ukp_checker.block_size == ind)
+			{
+				
+			}*/
+			ukp_checker.ProcessArray(msgData);
+			//ind = 0;
+			msgData.clear();
 		}
-		ukp_checker.ProcessArray(msgData);
+		
 		return ukp_checker.compareData(et_ukp_list);
 	}
 	catch(const std::exception& e)
@@ -1366,7 +1391,7 @@ bool ProcessFrameInf::checkUKPData(const QMap<int, QVariant>& et_map, int start_
 		return false;
 	}
 	ret_str = compareUkpData(et_map, full_data_list);
-	return true;
+	return ret_str.isEmpty();
 }
 
 void ReadFramesThread::run()

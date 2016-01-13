@@ -632,13 +632,14 @@ public:
 	{
 		this->ukp_frames_num = ukp_frames_num;
 	}
-	void ProcessArray(const QVariantList& msgData);
+	void ProcessArray(const QVariantList& msgData, bool with_clear = true);
 	static QChar getSeparator()
 	{
 		return QChar('|');
 	}
 	QString compareData(const QList<EtalonData>& et_list);
 	static void convertStrEtalons(QMap<int, QVariant>& et_map);
+	static const int block_size = 0x280;//640 слов, 5 сообщений по 128
 private:
 	std::unique_ptr<UKP_VCH_Receiver> ukpVchReceiver;
 	ukp_data::Ukp_Dispatcher disp;
