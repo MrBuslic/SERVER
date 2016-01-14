@@ -10,8 +10,6 @@
 
 using std::string;
 
-//#include "../crashlib/Trace.h"
-
 OMNI_Monitor::OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface)
 {
 	//Trace T("OMNI_Monitor::OMNI_Monitor");
