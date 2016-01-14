@@ -81,6 +81,7 @@ public:
 	}
 	int stepsErrorCount(const QVariantList& steps);
 private:
+	int prev_bv;
 	Mchi_Descriptor mchi;
 	boost::property_tree::wptree pt;
 	QMap<int, int> steps_res;

@@ -92,7 +92,8 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	
 		if(!m_list.isEmpty())
 		{
-			if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list))
+			bool tmp = pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list);
+			if(!tmp && !values.isEmpty())
 			{
 				//ret_str += res_list.join("\n");
 				ret_str += "\nОшибка при сборе исходных данных.";
@@ -155,13 +156,18 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 
 		int first_bv = vch_ev_list.begin()->getStopBV();
 		if(bv < first_bv)
+		{
+			prev_bv = bv;
 			return;
+		}
 
-		///Если бортовое время ушло дальше пункта циклограммы больше чем на 3 дискрета
-		if(bv > (first_bv + 3))
+		const int bv_22_30 = 0x4f1A, bv_00_15 = 0xe1;
+		///Смотрим не было ли перехода через 0(тестовая)
+		if((bv > (first_bv + bv_00_15)) && ((bv > bv_22_30) && (first_bv < bv_22_30)))
+		{
+			prev_bv = bv;
 			return;
-
-
+		}
 		bool last_skip = false;
 
 		VchEventData itr = vch_ev_list.takeFirst();
@@ -216,6 +222,7 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 	{
 		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::ctrlData");
 	}
+	prev_bv = bv;
 }
 
 

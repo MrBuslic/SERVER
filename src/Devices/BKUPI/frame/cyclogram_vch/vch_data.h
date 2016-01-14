@@ -448,8 +448,8 @@ public:
 						T et_val = 0, mask = 0;
 						bool ok = convertStrToWordsVal<T>(et_str, et_val, mask, base);
 						if(!ok)
-							return QString("%1 Ошибка: неверный формат входных данных")
-																.arg(word_inf.getDesc());
+							return QString("\nСлово №%1 %2 Ошибка: неверный формат входных данных")
+															.arg(key + 1).arg(word_inf.getDesc());
 
 						QString mask_str = "";
 						T tmp_et_val = et_val;

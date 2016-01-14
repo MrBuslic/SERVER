@@ -506,7 +506,7 @@ void ProcessFrameInf::sortCBKInfToArrays(const QByteArray& cbk_arr_list, FrameIn
 				if(prev_bv == -1)
 					continue;
 		
-				int ind = ((first == 2) || (first == 3)) ? M_data.count() : msg_num * 32;
+				int ind = (first == 2) ? M_data.count() : msg_num * 32;
 					
 				M_data.insert(ind, cur_word);
 				for(int j = 2; j < 64; ++j)//первые 2 байта индентификатор
@@ -848,36 +848,28 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 			ret_str_list.push_back("Отсутствует БВ для обеих границ заданного интервала");
 			return false;
 		}*/
-		if(tbv1 == 0)
+		if((tbv1 == 0) || (start_itr == frames_inf.end()))
 		{
 			QList<int> vals;//Ищем первый кадр с данными ЦБК
-			auto tmp_itr = frames_inf.begin();
+			start_itr = frames_inf.begin();
 			while(vals.isEmpty())
 			{
-				vals = tmp_itr->getBVList();
-				if(vals.isEmpty() && (++tmp_itr == frames_inf.end()))
+				vals = start_itr->getBVList();
+				if(vals.isEmpty() && (++start_itr == frames_inf.end()))
 				{
 					toProtocol("Отсутствуют массивы ЦБК в кадрах.");
 					return false;
 				}
 			}
-			tbv1 = vals.first();
-			start_itr = tmp_itr;
 		}
-		else
+		
+		int old_tbv = tbv1;
+		if(tbv1 != 0)
 		{
-			if(start_itr == frames_inf.end())//поиск правой границы
+			if(start_itr != frames_inf.end())//поиск границы
 			{
-				int old_tbv = tbv1;
-				start_itr = frames_inf.begin();
 				QList<int> frame_bv_list = start_itr->getBVList();
 
-				while(!frame_bv_list.count() && (start_itr != frames_inf.end()))//поиск кадра с информацией ЦБК
-				{
-					++start_itr;
-					frame_bv_list = start_itr->getBVList();
-				}
-			
 				//поиск следующего кадра с дискретом БВ
 				if(tbv1 > frame_bv_list.last())
 				{
@@ -887,34 +879,35 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 						if(tbv1 <= frame_bv_list.last())
 						{
 							auto tmp_bv_itr = std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
-										[tbv1](const int& val) {return tbv1 >= val;}
+										[tbv1](const int& val) {return tbv1 < val;}
 									);
-							int tmp = *tmp_bv_itr;
-							if(tmp != tbv1)
-							{
-								if(tmp != frame_bv_list.last()) 
-									tbv1 = *(tmp_bv_itr + 1);
-								else
-									tbv1 = tmp;
-							
-								break;
-							}
+
+							if(tmp_bv_itr == frame_bv_list.end())
+								tbv1 = frame_bv_list.last();
+							else
+								tbv1 = *tmp_bv_itr;
 						}
 					}
 				}
 				else if(!frame_bv_list.contains(tbv1))
-							tbv1 = frame_bv_list.first();
+				{
+					tbv1 = *(std::find_if(frame_bv_list.begin(), frame_bv_list.end(), \
+										[tbv1](const int& val) {return tbv1 < val;}
+									));
+				}
 
 				ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
 							.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
 							.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
 			}
 		}
+		else
+			tbv1 = start_itr->getBVList().first();
 
-		if(start_itr == frames_inf.end())
+		if((start_itr == frames_inf.end()) || (tbv1 > tbv2))
 		{
 			ret_str_list.push_back(QString("Нет данных в интервале БВ %1 - %2")
-							.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss"))
+							.arg(QTime(0,0,0,0).addSecs( ((tbv1 > tbv2) ? old_tbv : tbv1) * 4).toString("hh:mm:ss"))
 							.arg(QTime(0,0,0,0).addSecs(tbv2 * 4).toString("hh:mm:ss")));
 			return false;
 		}
@@ -1046,12 +1039,19 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 							if(tmp_arr.contains(itr.key()))
 							{
 								//проверка что массив полностью собран
-								if(tmp_arr.count() == (getArrayNeedMsgs(m_num) * 32))
+								if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
 								{
-									ret_arr = tmp_arr;
+									if(m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
+									{
+										for(auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)
+															ret_arr[itr.key()] = tmp_arr[itr.key()];
+									}
+									else
+										ret_arr = tmp_arr;
+
 									end_bv_rec = cur_bv_list.at(cur_bv_ind);
+									tmp_arr.clear();//данные старой порции удаляем
 								}
-								tmp_arr.clear();//данные старой порции удаляем
 							}
 			
 							tmp_arr.insert(itr.key(), itr.value());
@@ -1060,7 +1060,13 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 				}
 				if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
 				{
-					ret_arr = tmp_arr;
+					if(m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
+					{
+						for(auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)
+											ret_arr[itr.key()] = tmp_arr[itr.key()];
+					}
+					else
+						ret_arr = tmp_arr;
 					end_bv_rec = cur_bv_list.at(cur_bv_ind);
 					tmp_arr.clear();
 				}
