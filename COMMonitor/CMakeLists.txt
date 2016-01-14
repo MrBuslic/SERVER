@@ -84,7 +84,6 @@ set(HEADERS mon_application.h
 						BU_DataStructs.h
 						MArrayReader.h
 						ListenersCommitter.h
-  						../../vendor/crashlib/Trace.h
 
   						${CYCLOGRAM_HEADERS}
   						${UKP_HEADERS}

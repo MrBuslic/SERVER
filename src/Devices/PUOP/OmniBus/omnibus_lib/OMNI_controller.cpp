@@ -6,8 +6,6 @@
 #include <stdexcept> 
 #pragma warning (pop)
 
-//#include "../crashlib/Trace.h"
-
 F4_COMMAND operator ++ (F4_COMMAND& V, int)
 {
 	return V = F4_COMMAND(int(V)+1);
