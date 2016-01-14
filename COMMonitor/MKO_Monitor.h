@@ -148,7 +148,7 @@ public:
 	QMutex log_mutex;
 	void reset_monitor();
 private:
-	QFile file_prof;
+	WriteLockedLogFile file_prof;
 	Counter counter;
 	QTimer log_timer;
 	std::unique_ptr<MonCyclogramService> pHelper;

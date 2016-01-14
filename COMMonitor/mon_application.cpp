@@ -10,8 +10,6 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 {
 	//MessageBox(0, L"Crab", L"Crab", 32);
 	this->QObject::setObjectName("Сервер монитора для OmniBusBox");
-	file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
-
 	try
 	{
 		mko_monitor = &SMko_Monitor::Instance();
@@ -59,7 +57,6 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 
 MonAppl::~MonAppl()
 {
-	file_prof.close();
 	//SMko_Monitor::Instance().end_thread();
 	SMko_Monitor::Instance().remove_client();
 	disconnect(&SMko_Monitor::Instance(), SIGNAL(toLogList(QVariantList)),
