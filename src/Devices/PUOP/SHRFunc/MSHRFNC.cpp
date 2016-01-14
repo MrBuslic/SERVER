@@ -1224,13 +1224,13 @@ void MApplication::StopWaitPups()
 	if (!shri.PrVxSync) //  Если ожидания ПУПСов при вхождении в синхронизацию
 	{
 		// если режим ПК2 или СЧБК из кадра или СЧБК уже получено - отсоединение слота
-		//if (/*shri.PrGetSCHBK ||*/ shri.CntrKadr || (shri.pRegim == 2))
+		if (shri.PrGetSCHBK || shri.CntrKadr || (shri.pRegim == 2))
 			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 	}
 	else				//  Если ожидания ПУПСов при выдаче КПИ
 	{
 		// если выдано не КПИ2 или инф.о КПИ2 получено- отсоединение слота
-		//if (((shri.PVI != KPI2_KS) && (shri.PVI != KPI2_IS)) || shri.PrGetKPI_MKO)
+		if (((shri.PVI != KPI2_KS) && (shri.PVI != KPI2_IS)) || shri.PrGetKPI_MKO)
 			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 	}
 
@@ -1563,7 +1563,7 @@ void MApplication::evGetKPI(int KS, int chan, QVariantList data)
 void MApplication::evGetSCHBK(int KS, int chan, QVariantList data)
 {	
 	StopWaitSCHBK();		// останов отслеживания СЧБК
-
+	
 	shri.SCHBK[0] = data.at(0).toUInt();
 	shri.SCHBK[1] = data.at(1).toUInt();
 
