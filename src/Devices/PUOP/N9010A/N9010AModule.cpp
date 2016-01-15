@@ -166,11 +166,10 @@ void N9010AModuleDevice::copy_save(QString fname)
 	}
 
 	qpath = dir.toNativeSeparators(qpath);
-	//QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname);
-	QString in_path = QString("D:\\2.png");
-	QString out_path = QString("Z:\\%1.png").arg(tmptimes);
+	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname+tmptimes);
+	QString out_path = QString("\\\\192.168.1.218\\fromhere\\%1.png").arg(tmptimes);
 	Sleep(5000);
-	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(/*fname+"_" + */tmptimes).toLatin1()); 
+	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(tmptimes).toLatin1()); 
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
@@ -182,9 +181,7 @@ void N9010AModuleDevice::copy_save(QString fname)
 	 out_path.toStdString();
 	 out_path = codec->fromUnicode(out_path);
 	 Sleep(2000);
-	  std::string command = std::string("xcopy") + std::string(" ") + out_path.toStdString() + std::string(" ") + in_path.toStdString() + " /H /C";
-		 system( command.c_str() ); 
-		  QFile::copy(out_path,"C:\\234.png");
+     QFile::copy(out_path,in_path);
 	 QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 }
 
