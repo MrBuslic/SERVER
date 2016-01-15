@@ -64,14 +64,6 @@ int main(int argc, char **argv)
 	QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
-	QString log = "temp.log";
-	code_logging = std::ofstream(log.toLocal8Bit());
-	if (code_logging.good())
-	{
-		Trace::SetOutputStream(code_logging);
-		Trace::SetOutputLevel(Trace::MSG_DEBUG);
-	};
-
 	if(argc > 1 && !strcmp(argv[1], "-x"))
 	{
 		//std::locale();

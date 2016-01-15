@@ -886,6 +886,8 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 								tbv1 = frame_bv_list.last();
 							else
 								tbv1 = *tmp_bv_itr;
+							
+							break;
 						}
 					}
 				}
@@ -896,9 +898,10 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 									));
 				}
 
-				ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
-							.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
-							.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
+				if(old_tbv != tbv1)
+					ret_str_list.push_back(QString("Отсутствует заданное БВ %1 контроль c %2")
+								.arg(QTime(0,0,0,0).addSecs(old_tbv * 4).toString("hh:mm:ss"))
+								.arg(QTime(0,0,0,0).addSecs(tbv1 * 4).toString("hh:mm:ss")));
 			}
 		}
 		else
