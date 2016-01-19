@@ -330,6 +330,7 @@ public slots:
 	int CIKLOGRAMMA_VCH_STOP();
 	int CIKLOGRAMMA_VCH_OPROS();
 	int CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI);
+	int CIKLOGRAMMA_VCH_BLOK_OPROS(QString BLOK);
 private:
 	ReadFramesThread rf_th;
 	QList<CtrlVchClass*> ctrl_vch_list;

@@ -916,3 +916,42 @@ int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
 	}
 	return res;
 }
+
+int MApplication::CIKLOGRAMMA_VCH_BLOK_OPROS_impl(QString BLOK)
+{
+	int res = SUCCESS;
+	QStringList m_fname_list = BLOK.split("|");
+
+	QMutexLocker lock(&vch_mtx);
+	int i = -1;
+	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
+	{
+		QString m_str = (m_fname_list.count() <= (++i)) ? m_fname_list.last() 
+																: m_fname_list[i];
+		
+		if(m_str.isEmpty())//если блоки не заданы, пропускаем пункт
+			continue;
+
+		m_str.replace("М", "M");//заменяем русскую на англ, если что
+		int m_ind = static_cast<int>(BU_Data::NameResolver::GetId(m_str)) - 1;
+
+		//обернул чтобы количество не было равно NOT_IMPLEMENTED
+
+		QStringList list;
+		if(!(*itr)->mArrFullCompareRes(m_ind, list))
+		{
+			res = LOGIC_ERROR;
+			toProtocol(QString("Результаты проверки массива М%1 |%2| отсутствуют.")
+											.arg(m_ind + 1).arg((*itr)->getName()));
+		}
+		else
+		{
+			foreach(const QString& msg, list)
+				toProtocol(msg);
+			
+			if(!list.isEmpty())
+				res = LOGIC_ERROR;
+		}
+	}
+	return res;
+}

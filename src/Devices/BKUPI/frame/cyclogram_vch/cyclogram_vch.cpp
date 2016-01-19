@@ -104,16 +104,29 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 				for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
 				{
 					int ind = et_itr.key();
+
 					if(!values.contains(ind))
 					{
-						ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
+						QString tmp_str = QString("\nОтсутствует массив М%1").arg(ind + 1);
+						m_res_list[ind].addRes(vch_data.getEvNum(), tmp_str, vch_data.getDesc(), name);
+
+						ret_str += tmp_str;
 						tmp_res = false;
 						continue;
 					}
+					else
+					{
+						if(!m_res_list.contains(ind))
+							m_res_list.insert(ind, VchMArrRes());
+					}
+
 					MArray::ERR_TYPE err;
 					QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
+					
 					if(!compare_res.isEmpty())
 					{
+						m_res_list[ind].addRes(vch_data.getEvNum(), compare_res, vch_data.getDesc(), name);
+
 						ret_str += "\n" + compare_res;
 						tmp_res = false;
 						continue;
@@ -423,3 +436,30 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 	}
 	return res;
 }
+
+
+bool CtrlVchClass::mArrFullCompareRes(int ind, QStringList& ret_list)
+{
+	try
+	{
+		ret_list.clear();
+
+		QMutexLocker lock(&mtx);
+
+		if(m_res_list.contains(ind))
+		{
+			ret_list = m_res_list.value(ind).getRes();
+			return true;
+		}
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::mArrFullCompareRes" + QString(e.what()));
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::mArrFullCompareRes");
+	}
+	return false;
+}
+
