@@ -181,7 +181,7 @@ void N9010AModuleDevice::copy_save(QString fname)
 	 out_path = codec->fromUnicode(out_path);
 	 Sleep(2000);
      QFile::copy(out_path,in_path);
-	 QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+//	 QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 }
 
 double N9010AModuleDevice::pick_search()
