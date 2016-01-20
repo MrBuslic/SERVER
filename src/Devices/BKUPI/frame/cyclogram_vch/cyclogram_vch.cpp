@@ -105,28 +105,22 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 				{
 					int ind = et_itr.key();
 
+					if(!m_res_list.contains(ind))
+							m_res_list.insert(ind, VchMArrRes());
+
 					if(!values.contains(ind))
 					{
-						QString tmp_str = QString("\nОтсутствует массив М%1").arg(ind + 1);
-						m_res_list[ind].addRes(vch_data.getEvNum(), tmp_str, vch_data.getDesc(), name);
-
-						ret_str += tmp_str;
+						ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
 						tmp_res = false;
 						continue;
 					}
-					else
-					{
-						if(!m_res_list.contains(ind))
-							m_res_list.insert(ind, VchMArrRes());
-					}
 
 					MArray::ERR_TYPE err;
-					QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
-					
+					QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);					
+					m_res_list[ind].addRes(vch_data.getEvNum(), compare_res, vch_data.getDesc(), name);
+
 					if(!compare_res.isEmpty())
 					{
-						m_res_list[ind].addRes(vch_data.getEvNum(), compare_res, vch_data.getDesc(), name);
-
 						ret_str += "\n" + compare_res;
 						tmp_res = false;
 						continue;
@@ -222,8 +216,36 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 		int count_err = std::accumulate(vals.begin(), vals.end(),  0);
 
 		if(vch_ev_list.isEmpty())
+		{
 			ret_str += QString("\n%3\nКонтроль циклограммы |%1| - ЗАВЕРШЕН. %2НОРМА\n%3")
 							.arg(name).arg(count_err ? "НЕ " : "").arg(end_str.replace('-', '='));
+			if(count_err)
+			{
+				ret_str += "\nОтчет по массивам: ";
+				for(auto itr(m_res_list.begin()), end(m_res_list.end()); itr != end; ++itr)
+				{
+					if(itr.value().isFound())
+					{
+						QList<int> ev_ind_list = itr.value().getEvents();
+						if(ev_ind_list.isEmpty())
+							ret_str += QString("\n\tМ%1 - НОРМА").arg(itr.key() + 1);
+						else
+						{
+							QString ev_str;
+							foreach(int ev_i, ev_ind_list)
+								ev_str += QString("%1,").arg(ev_i);
+							ev_str.chop(1);
+
+							ret_str += QString("\n\tМ%1 - НЕ НОРМА в шагах %2")
+														.arg(itr.key() + 1).arg(ev_str);
+						}
+					}
+					else
+						ret_str += QString("\n\tМ%1 - отсутствует").arg(itr.key() + 1);
+				}
+				ret_str += "\n" + end_str.replace('-', '=');
+			}
+		}
 
 		toProtocol(ret_str);
 	}
@@ -437,7 +459,6 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 	return res;
 }
 
-
 bool CtrlVchClass::mArrFullCompareRes(int ind, QStringList& ret_list)
 {
 	try
@@ -446,7 +467,7 @@ bool CtrlVchClass::mArrFullCompareRes(int ind, QStringList& ret_list)
 
 		QMutexLocker lock(&mtx);
 
-		if(m_res_list.contains(ind))
+		if(m_res_list.contains(ind) && m_res_list[ind].isFound())
 		{
 			ret_list = m_res_list.value(ind).getRes();
 			return true;

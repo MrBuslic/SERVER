@@ -15,8 +15,13 @@
 class VchMArrRes
 {
 public:
+	VchMArrRes() : found(false)
+	{}
 	void addRes(int ev_num, const QString& res, const QString& desc, const QString& fname)
 	{
+		if(!found)
+			found = true;
+
 		if(!res.isEmpty())
 			res_map.insert(ev_num, QString("\n==== |%1| Пункт %2 (%3)====\n%4")
 								.arg(fname).arg(ev_num).arg(desc).arg(res));
@@ -27,7 +32,16 @@ public:
 
 		return res_map.values(); 
 	}
+	QList<int> getEvents() const
+	{
+		return res_map.keys();
+	}
+	bool isFound() const
+	{
+		return found;
+	}
 private:
+	bool found;
 	QMap<int, QString> res_map;
 };
 
