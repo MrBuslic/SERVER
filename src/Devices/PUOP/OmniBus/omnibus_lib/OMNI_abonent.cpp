@@ -13,8 +13,6 @@ namespace bl = boost::lambda;
 #include <algorithm>
 #pragma warning (pop)
 
-//#include "../crashlib/Trace.h"
-
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {
 	//Trace T("OMNI_Abonent::OMNI_Abonent");

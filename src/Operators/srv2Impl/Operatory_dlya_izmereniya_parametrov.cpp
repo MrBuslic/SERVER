@@ -1384,6 +1384,7 @@ int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG)
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	UR_SIG = n9010a->pick_search();
 	toProtocol(QString("результат измерения равен %1").arg(UR_SIG));
+
 	return SUCCESS;
 }
 

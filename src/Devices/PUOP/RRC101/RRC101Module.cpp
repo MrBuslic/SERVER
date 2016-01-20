@@ -178,7 +178,7 @@ RRC101Module::RRC101Module()
 {
 #ifdef SECOND_SERVER
 	AddDevice<RRC101ModuleDevice>("Компаратор Ч7-1014", 
-		SettingsManager("Cometa", "СПО МКПА для БКУПИ").GetString("rrc_port", "COM3").toLocal8Bit());
+		SettingsManager("Cometa", "СПО МКПА МЦА").GetString("rrc_port", "COM3").toLocal8Bit());
 #endif
 }
 

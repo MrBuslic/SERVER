@@ -732,3 +732,19 @@ void BKOI_FrameModule::setUout(double Uout)
 	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 		(*itr)->set_ols_Uout(Uout);
 }
+
+int BKOI_FrameModule::opr_sost()
+{
+
+	if (bkoi_thr == boost::shared_ptr<BKOI_Frame_Thread>())
+		return 0;
+	if (bkoi_thr->isRunning() )
+			return 2;
+	else
+	{
+		if ((shpk_frames_count==0) && (upk_frames_count==0))
+			return 0;
+		else
+			return 1;
+	}
+}

@@ -77,12 +77,12 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		FrameInf::M_ARR_DATA values;
 		QStringList tbv, res_list;
 		QList<int> m_list = etalon.keys();
-		if(etalon.contains(ProcessFrameInf::M6))
+		/*if(etalon.contains(ProcessFrameInf::M6))
 		{
 			tmp_res = pfi.checkUKPData(etalon[ProcessFrameInf::M6], vch_data.getStartBV(), 
 													vch_data.getStopBV(), ret_str);
 			m_list.removeOne(ProcessFrameInf::M6);
-		}
+		}*/
 		if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
 		{
 			QString err_str = "";
@@ -92,7 +92,8 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 	
 		if(!m_list.isEmpty())
 		{
-			if(!pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list))
+			bool tmp = pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list);
+			if(!tmp && !values.isEmpty())
 			{
 				//ret_str += res_list.join("\n");
 				ret_str += "\nОшибка при сборе исходных данных.";
@@ -103,16 +104,29 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 				for(auto et_itr(etalon.begin()), et_end(etalon.end());  et_itr != et_end; ++et_itr)
 				{
 					int ind = et_itr.key();
+
 					if(!values.contains(ind))
 					{
-						ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
+						QString tmp_str = QString("\nОтсутствует массив М%1").arg(ind + 1);
+						m_res_list[ind].addRes(vch_data.getEvNum(), tmp_str, vch_data.getDesc(), name);
+
+						ret_str += tmp_str;
 						tmp_res = false;
 						continue;
 					}
+					else
+					{
+						if(!m_res_list.contains(ind))
+							m_res_list.insert(ind, VchMArrRes());
+					}
+
 					MArray::ERR_TYPE err;
 					QString compare_res = pfi.compareData(values.value(ind), et_itr.value(), ind, err);
+					
 					if(!compare_res.isEmpty())
 					{
+						m_res_list[ind].addRes(vch_data.getEvNum(), compare_res, vch_data.getDesc(), name);
+
 						ret_str += "\n" + compare_res;
 						tmp_res = false;
 						continue;
@@ -155,13 +169,18 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 
 		int first_bv = vch_ev_list.begin()->getStopBV();
 		if(bv < first_bv)
+		{
+			prev_bv = bv;
 			return;
+		}
 
-		///Если бортовое время ушло дальше пункта циклограммы больше чем на 3 дискрета
-		if(bv > (first_bv + 3))
+		const int bv_22_30 = 0x4f1A, bv_00_15 = 0xe1;
+		///Смотрим не было ли перехода через 0(тестовая)
+		if((bv > (first_bv + bv_00_15)) && ((bv > bv_22_30) && (first_bv < bv_22_30)))
+		{
+			prev_bv = bv;
 			return;
-
-
+		}
 		bool last_skip = false;
 
 		VchEventData itr = vch_ev_list.takeFirst();
@@ -216,6 +235,7 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 	{
 		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::ctrlData");
 	}
+	prev_bv = bv;
 }
 
 
@@ -292,8 +312,8 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 
 					int word_num = valNode.second.get<int>(L"<xmlattr>.word", 0) - 1;
 					QString value = QString().fromStdWString(valNode.second.get<std::wstring>(L"<xmlattr>.value", L""));
-					if(m_num != ProcessFrameInf::M6)
-					{
+					//if(m_num != ProcessFrameInf::M6)
+					//{
 						WordInf::TYPES et_type = WordInf::WORD_TYPE;
 						int et_flags = 0;
 					
@@ -305,7 +325,7 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 								et_flags =  desc_map.value(m_num).getWordFlags(word_num);
 						}
 						m_arr_data.insert(word_num, value);
-					}
+					/*}
 					else
 					{
 						
@@ -320,7 +340,7 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 							toProtocol(QString("Неправильный формат эталона для УКП %1(слово %2) " \
 								", требуется : номер кадра|номер параметра|эталон")
 											.arg(value).arg(word_num));
-					}
+					}*/
 					
 				}
 
@@ -388,10 +408,8 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 		{
 			toProtocol(QString("Результаты проверки циклограммы |%1| отсутствуют." \
 						"Возможно оператор ЦИКЛОГРАММА_ВЧ_КОНТРОЛЬ не запускался").arg(name));
-			return false;
+			return 1;
 		}
-
-		
 
 		foreach(const QVariant& step, steps)
 		{
@@ -418,3 +436,30 @@ int CtrlVchClass::stepsErrorCount(const QVariantList& steps)
 	}
 	return res;
 }
+
+
+bool CtrlVchClass::mArrFullCompareRes(int ind, QStringList& ret_list)
+{
+	try
+	{
+		ret_list.clear();
+
+		QMutexLocker lock(&mtx);
+
+		if(m_res_list.contains(ind))
+		{
+			ret_list = m_res_list.value(ind).getRes();
+			return true;
+		}
+	}
+	catch(const std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в CtrlVchClass::mArrFullCompareRes" + QString(e.what()));
+	}
+	catch(...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в CtrlVchClass::mArrFullCompareRes");
+	}
+	return false;
+}
+

@@ -287,8 +287,8 @@ public:
 			for(int i = 0; i < word_count; ++i)
 			{
 				if(!m_map.contains(key + i))
-					return "Невозможно преобразовать в действительно число: "\
-					"недостаточное количество слов";
+					return QString("Слово №%1 Невозможно преобразовать в действительно число: "\
+					"недостаточное количество слов").arg(key + 1);
 
 				real_words << m_map[key + i];
 			}
@@ -311,8 +311,8 @@ public:
 					ok &= convertStrToRealVal<T>(str_list.at(0), left, type, &inc_l);
 					ok &= convertStrToRealVal<T>(str_list.at(1), right, type, &inc_r);
 					if(!ok)
-						return QString("%1 Ошибка преобразования в вещественное: "\
-										"неверный формат входных данных").arg(desc);
+						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
+										"неверный формат входных данных").arg(key + 1).arg(desc);
 
 
 					compare_res &= (inc_l ? (real_val >= left) : (real_val > left));
@@ -329,8 +329,8 @@ public:
 					T et_val = 0.0;
 					bool ok = convertStrToRealVal<T>(et.toString(), et_val, type);
 					if(!ok)
-						return QString("%1 Ошибка преобразования в вещественное: "\
-										"неверный формат входных данных").arg(desc);
+						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
+										"неверный формат входных данных").arg(key + 1).arg(desc);
 
 					compare_res = (et_val == real_val);
 
@@ -382,8 +382,8 @@ public:
 			for(int i = start_w; i <= end_w; ++i)
 			{
 				if(!m_map.contains(key + i))
-					return "Невозможно преобразовать в число: "\
-							"недостаточное количество слов";
+					return QString("Слово №%1 Невозможно преобразовать в число: "\
+							"недостаточное количество слов").arg(key + 1);
 
 				real_val = (real_val << 16) | m_map[key + i];
 			}
@@ -418,8 +418,8 @@ public:
 						ok &= convertStrToWordsVal<T>(str_list.at(0), left, mask, base, &inc_l);
 						ok &= convertStrToWordsVal<T>(str_list.at(1), right, mask, base, &inc_r);
 						if(!ok)
-							return QString("%1 Ошибка: неверный формат входных данных")
-																.arg(word_inf.getDesc());
+							return QString("Слово №%1 %2; Ошибка: неверный формат входных данных")
+																.arg(key + 1).arg(word_inf.getDesc());
 						QString mask_str = "";
 						if(mask)
 						{
@@ -448,8 +448,8 @@ public:
 						T et_val = 0, mask = 0;
 						bool ok = convertStrToWordsVal<T>(et_str, et_val, mask, base);
 						if(!ok)
-							return QString("%1 Ошибка: неверный формат входных данных")
-																.arg(word_inf.getDesc());
+							return QString("\nСлово №%1 %2; Ошибка: неверный формат входных данных")
+															.arg(key + 1).arg(word_inf.getDesc());
 
 						QString mask_str = "";
 						T tmp_et_val = et_val;
@@ -632,13 +632,14 @@ public:
 	{
 		this->ukp_frames_num = ukp_frames_num;
 	}
-	void ProcessArray(const QVariantList& msgData);
+	void ProcessArray(const QVariantList& msgData, bool with_clear = true);
 	static QChar getSeparator()
 	{
 		return QChar('|');
 	}
 	QString compareData(const QList<EtalonData>& et_list);
 	static void convertStrEtalons(QMap<int, QVariant>& et_map);
+	static const int block_size = 0x280;//640 слов, 5 сообщений по 128
 private:
 	std::unique_ptr<UKP_VCH_Receiver> ukpVchReceiver;
 	ukp_data::Ukp_Dispatcher disp;

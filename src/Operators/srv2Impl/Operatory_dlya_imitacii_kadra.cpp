@@ -369,3 +369,12 @@ int MApplication::SBROS_IMIT_BKOI_impl()
 	SBKOI_FrameModule::Instance().reset_imitator(false);
 	return SUCCESS;
 }
+
+int MApplication::OPROS_IMIT_BKOI_impl(int& SOST)
+{
+	SOST = SBKOI_FrameModule::Instance().opr_sost();
+		
+	return SUCCESS;
+
+
+}

@@ -1553,7 +1553,7 @@ void MApplication::evGetKPI(int KS, int chan, QVariantList data)
 void MApplication::evGetSCHBK(int KS, int chan, QVariantList data)
 {	
 	StopWaitSCHBK();		// останов отслеживания СЧБК
-
+	
 	shri.SCHBK[0] = data.at(0).toUInt();
 	shri.SCHBK[1] = data.at(1).toUInt();
 

@@ -529,9 +529,10 @@ UkpDataChecker::UkpDataChecker()
 	UkpXmlParser().readData(data_str, ukp_frames_num);
 };
 
-void UkpDataChecker::ProcessArray(const QVariantList& msgData)
+void UkpDataChecker::ProcessArray(const QVariantList& msgData, bool with_clear)
 {
-	ukpVchReceiver->clearFrames();
+	if(with_clear)
+		ukpVchReceiver->clearFrames();
 	disp.AddDataBlock(msgData);
 }
 
