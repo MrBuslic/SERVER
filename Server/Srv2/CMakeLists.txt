@@ -128,9 +128,14 @@ ADD_CUSTOM_COMMAND(TARGET comapp2
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comapp2.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp2.h /Y)
 
-set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
+
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
+set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
+
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 
 									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y

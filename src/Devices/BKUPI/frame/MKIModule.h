@@ -2,7 +2,7 @@
 #include "hwmodule.h"
 #include "frameReceiver.h"
 #include "frameSettings.hpp"
-#include <boost/thread.hpp>
+//#include <boost/thread.hpp>
 #include <QMutex>
 
 class MKI_Err : public std::exception

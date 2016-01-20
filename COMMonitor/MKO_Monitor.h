@@ -9,7 +9,7 @@
 #include <memory>
 #pragma warning (pop)
 
-#include "../../vendor/crashlib/Trace.h"
+//#include "../../vendor/crashlib/Trace.h"
 
 #include <omnibus.h>
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;

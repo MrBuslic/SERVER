@@ -831,7 +831,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		osc_handler->readWaveform(osc_chan_offline, &t0, &op.dt, pulse, buff.get());
 		OSC5ModuleDevice::par_map ev_calc_values = osc_handler->calculateValues(buff.get()); 
 		double pulse_width = ev_calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble();
-		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
+		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL1).toDouble();
 		toProtocol(QString("Неожидаемый сигнал на %1 линии %2, длительность %3, уровень %4")\
 			.arg(offline_line).arg(IMYA_SM).arg(pulse_width).arg(high_lvl));
 		err_flag1 = true;
@@ -936,7 +936,7 @@ int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T,
 		size_t num = it - oscMeasurements.begin();
 		OSC5ModuleDevice::par_map ev_calc_values = *it;
 
-		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL).toDouble();
+		double high_lvl = ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL1).toDouble();
 		if ((high_lvl  < MIN) && (high_lvl > 5))
 		{
 			toProtocol(QString("Измерение %1: Амплитуда %2 НЕ НОРМА == %3").\
@@ -1547,7 +1547,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
 	EtalonsReader::etalon_map ti_et_values;
 	ti_et_values.insert(EtalonsReader::PULSE_WIDTH, calc_values.value(OSC5ModuleDevice::PULSE_WIDTH).toDouble() / 1e-9);//длительность на уровне
 	ti_et_values.insert(EtalonsReader::ZERO_LEVEL,calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
-	ti_et_values.insert(EtalonsReader::HIGH_LEVEL,calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
+	ti_et_values.insert(EtalonsReader::HIGH_LEVEL1,calc_values.value(OSC5ModuleDevice::HIGH_LEVEL1)); //Уровень лог. "1"
 	ti_et_values.insert(EtalonsReader::PULSE_RT,calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble() / 1e-9); //Длительность фронта
 	ti_et_values.insert(EtalonsReader::PULSE_FT,calc_values.value(OSC5ModuleDevice::PULSE_FT).toDouble() / 1e-9); //Длительность среза
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1555,7 +1555,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
 	///////////////////////////////////////////////////////ИМПУЛЬСЫ ИНФОРМАЦИИ///////////////////////////////////////////////////////////
 	EtalonsReader::etalon_map inf_et_values;
 	inf_et_values.insert(EtalonsReader::ZERO_LEVEL,ev_calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
-	inf_et_values.insert(EtalonsReader::HIGH_LEVEL,ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
+	inf_et_values.insert(EtalonsReader::HIGH_LEVEL1,ev_calc_values.value(OSC5ModuleDevice::HIGH_LEVEL1)); //Уровень лог. "1"
 	inf_et_values.insert(EtalonsReader::PULSE_RT,ev_calc_values.value(OSC5ModuleDevice::PULSE_RT).toDouble() / 1e-9); //Длительность фронта
 	inf_et_values.insert(EtalonsReader::RT_CLOCK_DEL, (abs(ev_rt_val - rt_val) / 1e-9)); //Задержка фронта относительно фронта ТИ
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1612,14 +1612,14 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
 	vals_data << et_pd("длительность фронта тактовых импульсов", "нc", ti_et_values.value(EtalonsReader::PULSE_RT).toDouble());
 	vals_data << et_pd("длительность среза тактовых импульсов", "нc", ti_et_values.value(EtalonsReader::PULSE_FT).toDouble());
 	vals_data << et_pd("уровень логического «0» тактовых импульсов", "В", ti_et_values.value(EtalonsReader::ZERO_LEVEL).toDouble());
-	vals_data << et_pd("уровень логической «1» тактовых импульсов", "В", ti_et_values.value(EtalonsReader::HIGH_LEVEL).toDouble());
+	vals_data << et_pd("уровень логической «1» тактовых импульсов", "В", ti_et_values.value(EtalonsReader::HIGH_LEVEL1).toDouble());
 
 	vals_data << et_pd("длительность фронта импульсов информации", "нc", inf_et_values.value(EtalonsReader::PULSE_RT).toDouble());
 	vals_data << et_pd("длительность среза импульсов информации", "нc", inf_et_values.value(EtalonsReader::PULSE_FT).toDouble());
 	vals_data << et_pd("задержка фронта импульсов информации относительно фронта тактовых импульсов", "нc", inf_et_values.value(EtalonsReader::RT_CLOCK_DEL).toDouble());
 	vals_data << et_pd("задержка среза импульсов информации относительно фронта тактовых импульсов ", "нc", inf_et_values.value(EtalonsReader::FT_CLOCK_DEL).toDouble());
 	vals_data << et_pd("уровень логического «0» импульсов информации", "В", inf_et_values.value(EtalonsReader::ZERO_LEVEL).toDouble());
-	vals_data << et_pd("уровень логической «1» импульсов информации", "В", inf_et_values.value(EtalonsReader::HIGH_LEVEL).toDouble());
+	vals_data << et_pd("уровень логической «1» импульсов информации", "В", inf_et_values.value(EtalonsReader::HIGH_LEVEL1).toDouble());
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

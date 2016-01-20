@@ -44,9 +44,7 @@ int main(int argc, char **argv)
 {
 	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 
-	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+//	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
 	const char* arg = "-i";
 	if(argc > 1 && !strcmp(argv[1], arg))

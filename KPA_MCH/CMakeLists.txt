@@ -16,7 +16,7 @@ find_package (Qt5Network)
 find_package (Qt5AxContainer)
 find_package (Qt5AxServer)
 
-find_package (Boost)
+#find_package (Boost)
 include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
@@ -50,11 +50,15 @@ qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
 
 add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 
-set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries (kpa_mch2 ${Boost_LIBRARIES} qtservice.lib)
 
 qt5_use_modules(kpa_mch2 Core Widgets Gui Network AxServer AxContainer)
 
+
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
+set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
 
 ADD_CUSTOM_COMMAND(TARGET kpa_mch2
 									 POST_BUILD

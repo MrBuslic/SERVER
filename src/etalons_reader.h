@@ -10,7 +10,7 @@ class EtalonsReader
 	public:
 		/*список всех эталонов
 		 * ZERO_LEVEL - Уровень лог. "0"
-		 * HIGH_LEVEL - Уровень лог. "1"
+		 * HIGH_LEVEL1 - Уровень лог. "1"
 		 * PULSE_WIDTH - Длительность импульса
 		 * PULSE_RT - Длительность фронта (RT - RISE TIME)
 		 * PULSE_FT - Длительность среза (FT - FALL TIME)
@@ -19,14 +19,14 @@ class EtalonsReader
 		 * FT_CLOCK_DEL - Задержка спада относительно фронта ТИ
 		 * PULSE_TIME  - Период повторения
 		 */
-		enum et_name{ZERO_LEVEL,HIGH_LEVEL,PULSE_WIDTH,PULSE_RT,PULSE_FT,CLOCK_WIDTH,RT_CLOCK_DEL,FT_CLOCK_DEL};
+		enum et_name{ZERO_LEVEL,HIGH_LEVEL1,PULSE_WIDTH,PULSE_RT,PULSE_FT,CLOCK_WIDTH,RT_CLOCK_DEL,FT_CLOCK_DEL};
 		typedef QMap<et_name,QVariant> etalon_map;
 		EtalonsReader(QString path): etalons(path, QSettings::IniFormat)
 		{
 			etalons.setIniCodec("UTF-8");
 
 			names_map.insert(ZERO_LEVEL, "zero_lvl");
-			names_map.insert(HIGH_LEVEL, "high_lvl");
+			names_map.insert(HIGH_LEVEL1, "high_lvl");
 			names_map.insert(PULSE_WIDTH, "pulse_width");
 			names_map.insert(PULSE_RT, "pulse_rt");
 			names_map.insert(PULSE_FT, "pulse_ft");

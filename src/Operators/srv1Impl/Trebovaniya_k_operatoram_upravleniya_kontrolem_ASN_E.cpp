@@ -11,7 +11,7 @@ protected:
 	///Переопределение основной функции потока
 	void run()
 	{
-		asn_servLib::ASNAppl asn;
+		ASN_servLib::ASNAppl asn;
 		asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
 		connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
 		connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
@@ -137,7 +137,7 @@ int MApplication::OTKLYUCHIT_KPA_ASN_impl(QString TEKST)
 
 int MApplication::PODKL_KPA_ASN_impl()
 {
-	asn_servLib::ASNAppl asn;
+	ASN_servLib::ASNAppl asn;
 	asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
 	auto res = asn.isNull();
 

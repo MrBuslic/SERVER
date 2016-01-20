@@ -200,7 +200,7 @@ OSC5ModuleDevice::par_map OSC5ModuleDevice::calculateValues(ViPReal64 buff, bool
 
 		double u1 = meanValue((n0 + proc_dr), 
 			(n1 - proc_dr),buff);//5) Уточнение уровня логической единицы и уточнение амплитуды
-		values.insert(HIGH_LEVEL, u1);
+		values.insert(HIGH_LEVEL1, u1);
 
 		double middle_lvl = fix_middle_lvl, low_lvl = fix_low_lvl, high_lvl = fix_high_lvl;
 		
@@ -337,8 +337,8 @@ QString OSC5ModuleDevice::compareGeneralEtalons(par_map calc_values,
 
 	values.insert(EtalonsReader::ZERO_LEVEL, 
 		calc_values.value(OSC5ModuleDevice::ZERO_LEVEL)); //Уровень лог. "0"
-	values.insert(EtalonsReader::HIGH_LEVEL, 
-		calc_values.value(OSC5ModuleDevice::HIGH_LEVEL)); //Уровень лог. "1"
+	values.insert(EtalonsReader::HIGH_LEVEL1, 
+		calc_values.value(OSC5ModuleDevice::HIGH_LEVEL1)); //Уровень лог. "1"
 	values.insert(EtalonsReader::PULSE_RT, 
 		calc_values.value(OSC5ModuleDevice::PULSE_RT)); //Длительность фронта
 	values.insert(EtalonsReader::PULSE_FT, 

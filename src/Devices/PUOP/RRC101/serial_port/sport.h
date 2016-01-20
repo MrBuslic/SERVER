@@ -41,7 +41,7 @@
     typedef __int16 int16_t;
   #endif
   #ifndef __MINGW32__
-  typedef __int8  int8_t;
+ // typedef __int8  int8_t;
   typedef size_t ssize_t;
   #endif
 

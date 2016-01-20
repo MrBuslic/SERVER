@@ -1,6 +1,6 @@
 #include "MKO_Monitor.h"
 #include "Listeners/OKNPK.h"
-#include "../../Vendor/crashlib/Trace.h"
+//#include "../../Vendor/crashlib/Trace.h"
 #include <QTextCodec>
 #include <QMutexLocker>
 #include <QAxFactory>

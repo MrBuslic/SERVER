@@ -10,7 +10,7 @@
 #pragma warning (pop)
 #include "cbkinf_descriptor.h"
 
-#include <boost/thread/future.hpp>
+//#include <boost/thread/future.hpp>
 
 static int MAX_FRAMES_IN_MEMORY = 250;
 

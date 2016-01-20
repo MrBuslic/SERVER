@@ -84,7 +84,7 @@ set(HEADERS mon_application.h
 						BU_DataStructs.h
 						MArrayReader.h
 						ListenersCommitter.h
-  						../../vendor/crashlib/Trace.h
+
 
   						${CYCLOGRAM_HEADERS}
   						${UKP_HEADERS}
@@ -113,11 +113,12 @@ include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
 
+
 ADD_KPA_COMPONENTS(omnibus_lib CRC ResMgr OKs bu_arrays xch_mon Tools CallProfiler)
 
-qt5_wrap_cpp (MOC_SOURCES ${HEADERS} ${KPA_COMPONENTS_SOURCES})
+set (CMAKE_AUTOMOC ON)
 
-source_group(MOC FILES ${MOC_SOURCES})
+#source_group(MOC FILES ${MOC_SOURCES})
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/)
 
@@ -129,12 +130,14 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB logging.lib Winmm.lib)
+target_link_libraries (${PROJECT} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB #logging.lib 
+							Winmm.lib)
+
 qt5_use_modules(COMMon Core Widgets Gui Network AxServer AxContainer)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 
-set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
 
 ADD_CUSTOM_COMMAND(TARGET COMMon

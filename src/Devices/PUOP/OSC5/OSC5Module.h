@@ -104,7 +104,7 @@ public:
 	enum state {OFF, ON};
 	/* Cписок названий всех параметров:
 	 * ZERO_LEVEL - уровень лог. "0"
-	 * HIGH_LEVEL - уровень лог. "1"
+	 * HIGH_LEVEL1 - уровень лог. "1"
 	 * PULSE_WIDTH - длительность импульса
 	 * PULSE_RT - длительность фронта (RT - RISE TIME)
 	 * PULSE_FT - длительность среза (FT - FALL TIME)
@@ -112,7 +112,7 @@ public:
 	 * N_FT - дискрет начала среза
 	 * CLOCK_WIDTH - период
 	 */
-	enum par_name{ZERO_LEVEL, HIGH_LEVEL, N_RT, N_FT, PULSE_WIDTH, PULSE_RT, PULSE_FT, CLOCK_WIDTH};
+	enum par_name{ZERO_LEVEL, HIGH_LEVEL1, N_RT, N_FT, PULSE_WIDTH, PULSE_RT, PULSE_FT, CLOCK_WIDTH};
 	///Список соответствия названий параметров и их значений
 	typedef QMap<par_name, QVariant> par_map;
 	/**

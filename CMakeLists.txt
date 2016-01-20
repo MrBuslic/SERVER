@@ -43,9 +43,7 @@ find_package (Qt5AxContainer)
 find_package (Qt5AxServer)
 
 
-include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash ${PROJECT_SOURCE_DIR}/LKALib/Include)
-
-
+include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash )
 
 #find_package (Qt5Widgets REQUIRED)
 #include (${QT_USE_FILE})
@@ -71,9 +69,9 @@ set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_table
 														PROPERTIES GENERATED TRUE) 
 
 add_custom_target(	generated_files
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
+										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
+										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
+										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
 										
 										COMMAND ${PROJECT_BINARY_DIR}\\..\\..\\..\\tzgenerator\\build2.bat release
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${Generated_tables_DIR}\\table.cpp
@@ -129,16 +127,15 @@ add_subdirectory(Server/Srv2)
 add_subdirectory(Server/FrameSrv)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
-add_subdirectory(LKALib)
 add_subdirectory(KPA_MCH)
 #add_subdirectory(crash_reporter)
 add_subdirectory(src/Devices/BKUPI/frame/BKOI/fm_o1_dll)
 #add_subdirectory(tests)
 
-add_dependencies(ASN_Serv qtservice COMMon crash_service)
+add_dependencies(ASN_Serv qtservice COMMon )#crash_service)
 add_dependencies(COMMon   qtservice BTICARD BTI1553 fast_connect)
 add_dependencies(MBK07    qtservice fast_connect)
-add_dependencies(comapp1  COMMon ASN_Serv MBK07 CBKTPO-VK LKALib)
+add_dependencies(comapp1  COMMon ASN_Serv MBK07 CBKTPO-VK)
 add_dependencies(comapp2  COMMon)
 add_dependencies(comappFrame COMMon)
 add_dependencies(comappFrame fm_o1_dll)
@@ -187,12 +184,12 @@ SET_PROPERTY(TARGET unmvi102_32  PROPERTY FOLDER "Stubs")
 
 SET_PROPERTY(TARGET fast_connect  PROPERTY FOLDER "Tools")
 SET_PROPERTY(TARGET RomCalc  PROPERTY FOLDER	  "Tools")
-#SET_PROPERTY(TARGET LKALoader  PROPERTY FOLDER	  "Tools")
+
 #SET_PROPERTY(TARGET crash_service  PROPERTY FOLDER	  "Tools")
 SET_PROPERTY(TARGET ukp_converter  PROPERTY FOLDER	  "Tools")
 
 SET_PROPERTY(TARGET qtservice  PROPERTY FOLDER	"Lib")
-#SET_PROPERTY(TARGET LKALib  PROPERTY FOLDER		"Lib")
+
 SET_PROPERTY(TARGET asnlibDLL  PROPERTY FOLDER  "Lib")
 SET_PROPERTY(TARGET asnlibDLL  PROPERTY FOLDER  "Lib")
 SET_PROPERTY(TARGET cbk_pkodll  PROPERTY FOLDER "Lib/CBK")

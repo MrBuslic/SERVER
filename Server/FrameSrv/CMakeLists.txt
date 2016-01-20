@@ -145,6 +145,10 @@ add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMP
 target_link_libraries (comappFrame ${Boost_LIBRARIES} qtservice.lib unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
 											  VISA32.lib unmkprm_32.lib fm_o1_dll.lib)
 
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
+set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
+
 ADD_CUSTOM_COMMAND(TARGET comappFrame
 									 POST_BUILD
 									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comappFrame.exe /idl ${COMMON_BIN_DIR}\\comappFrame.idl
@@ -156,7 +160,7 @@ ADD_CUSTOM_COMMAND(TARGET comappFrame
                    COMMAND copy ${COMMON_BIN_DIR}\\comappFrame.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comappFrame.cpp /Y
                    COMMAND copy ${COMMON_BIN_DIR}\\comappFrame.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comappFrame.h /Y)
 
-set_target_properties(comappFrame PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(comappFrame PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 

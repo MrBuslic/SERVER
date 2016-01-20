@@ -4,7 +4,7 @@
 #include <bitset>
 #include <qdir.h>
 #include "Settings.h"
-#include <boost\filesystem.hpp>
+//#include <boost\filesystem.hpp>
 #include <windows.h>
 #include <tchar.h>
 #include <stdio.h>
@@ -147,7 +147,6 @@ void N9010AModuleDevice::set_ed_izm(QString ed_izm)
 
 void N9010AModuleDevice::copy_save(QString fname)
 {
-	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("Windows-1251"));
 	QString qpath =QString("%1\\N9010AScreenshots").arg(QCoreApplication::applicationDirPath());
 	QDir dir(qpath);
 	if(!dir.exists())

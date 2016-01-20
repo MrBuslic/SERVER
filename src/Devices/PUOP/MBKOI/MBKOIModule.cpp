@@ -5,7 +5,7 @@
 #include <QTextCodec>
 #include <unmbkoi.h>
 
-#include <qt/qapplication.h>
+#include <qapplication.h>
 #pragma warning (pop)
 
 #include <boost/format.hpp>

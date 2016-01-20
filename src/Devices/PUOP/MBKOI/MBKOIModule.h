@@ -1,7 +1,8 @@
 #pragma once
 #include "hwmodule.h"
 #include <bitset>
-#include <qt/qthread.h>
+//#include <qt/qthread.h>
+#include <qthread.h>
 #include "../OSC5/OSC5Module.h"
 /*!
 * \brief
