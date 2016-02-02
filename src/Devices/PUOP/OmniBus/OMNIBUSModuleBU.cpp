@@ -97,7 +97,8 @@ int OMNIBUSModuleBU::get_awaited_msg(int KS, QVariantList& _data, int& _os)
 			_data = QVariantList();
 		else
 			_data = itr->data.last().toList();
-		_os = itr->os.last().toInt();
+		if (!itr->os.isEmpty())
+			_os = itr->os.last().toInt();
 		return itr->flag;
 	}
 	return 0;
