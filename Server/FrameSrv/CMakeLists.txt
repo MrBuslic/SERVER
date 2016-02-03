@@ -9,8 +9,20 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-find_package (Qt5 COMPONENTS REQUIRED Core Gui Network AxContainer AxServer test )
 
+find_package(Qt5Core)
+find_package(Qt5Widgets)
+find_package (Qt5Network)
+find_package (Qt5AxContainer)
+find_package (Qt5AxServer)
+find_package (Qt5Test)
+
+include (../../recurse_source_find.txt)
+include(../../ComponentModify.txt)
+
+include_directories(${Qt5Core_INCLUDES})
+include_directories(${Qt5Gui_INCLUDES})
+include_directories(${Qt5Widgets_INCLUDES})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)

@@ -18,12 +18,14 @@ find_package (Qt5Network)
 find_package (Qt5AxContainer)
 find_package (Qt5AxServer)
 
-
+include ("../../recurse_source_find.txt")
 
 #include (${QT_USE_FILE})
 
 ADD_KPA_COMPONENTS(OmniBus omnibus_lib MKO FOI PUOP FOI CRC ZAPROS KPI PUPS733 Settings Generated_tables)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
+
+
 
 include(ComponentModify.txt)
 remove_impl(FOI FOIModule.cpp)
