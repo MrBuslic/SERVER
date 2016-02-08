@@ -39,7 +39,7 @@ endif(MSVC)
 
 add_executable(crash_service ${SWIN32} ${SERVICE_HEADERS} ${SERVICE_SOURCES})
 target_link_libraries(crash_service ${Boost_LIBRARIES} common.lib crash_generation_server.lib crash_report_sender.lib Wininet.lib)
-set_target_properties(crash_service PROPERTIES COMPILE_FLAGS "/Zc:wchar_t-")
+set_target_properties(crash_service PROPERTIES COMPILE_FLAGS "/Zc:wchar_t")
 QT5_USE_MODULES(crash_service Widgets Core Gui )
 #add_executable(crasher WIN32 ${EXAMPLE_SOURCES} ${EXAMPLE_HEADERS})
 #target_link_libraries(crasher ${Boost_LIBRARIES} common.lib crash_generation_client.lib exception_handler.lib)

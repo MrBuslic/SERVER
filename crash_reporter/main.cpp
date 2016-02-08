@@ -7,12 +7,10 @@
 #include <aclapi.h>
 #include <tchar.h>
 
-#include <boost/filesystem.hpp>
-
+#include "qdir.h"
 #include "client/windows/crash_generation/crash_generation_server.h"
 #include "graphic_msg.h"
 
-namespace bfs = boost::filesystem;
 
 SignalDumpMsg* MsgCatcher::signal_emitter = new SignalDumpMsg;
 std::wstring MsgCatcher::url = L"";
@@ -82,9 +80,10 @@ int main(int argc, char ** argv)
 
 	const wchar_t kPipeName[] = L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad";
 	std::wstring dump_path = L"c:\\Dumps";
-	
-	if(!exists(bfs::path(dump_path)))
-		create_directory(bfs::path(dump_path));
+
+	QDir dir("c:\\Dumps");
+	if (!dir.exists())
+		QDir().mkdir("c:\\Dumps");
 	
 	typedef google_breakpad::CrashGenerationServer CGS;
 
