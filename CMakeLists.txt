@@ -126,7 +126,7 @@ add_subdirectory(Server/FrameSrv)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
 add_subdirectory(KPA_MCH)
-#add_subdirectory(crash_reporter)
+add_subdirectory(crash_reporter)
 add_subdirectory(src/Devices/BKUPI/frame/BKOI/fm_o1_dll)
 #add_subdirectory(tests)
 
@@ -183,7 +183,7 @@ SET_PROPERTY(TARGET unmvi102_32  PROPERTY FOLDER "Stubs")
 SET_PROPERTY(TARGET fast_connect  PROPERTY FOLDER "Tools")
 SET_PROPERTY(TARGET RomCalc  PROPERTY FOLDER	  "Tools")
 
-#SET_PROPERTY(TARGET crash_service  PROPERTY FOLDER	  "Tools")
+SET_PROPERTY(TARGET crash_service  PROPERTY FOLDER	  "Tools")
 SET_PROPERTY(TARGET ukp_converter  PROPERTY FOLDER	  "Tools")
 
 SET_PROPERTY(TARGET qtservice  PROPERTY FOLDER	"Lib")
