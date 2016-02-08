@@ -1,7 +1,7 @@
 SET_PROPERTY(GLOBAL PROPERTY USE_FOLDERS ON)
 
 project(ServerSide)
-cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 2.8)
 
 enable_language(CXX)
 add_definitions(-DUNICODE -D_UNICODE -DWIN32 -D_SCL_SECURE_NO_WARNINGS)
@@ -45,8 +45,6 @@ find_package (Qt5AxServer)
 
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash )
 
-#find_package (Qt5Widgets REQUIRED)
-#include (${QT_USE_FILE})
 
 include("ComponentModify.txt")
 
