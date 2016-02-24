@@ -738,7 +738,7 @@ int BKOI_FrameModule::opr_sost()
 
 	if (bkoi_thr == boost::shared_ptr<BKOI_Frame_Thread>())
 		return 0;
-	if (bkoi_thr->isRunning())
+	if (bkoi_thr->isRunning() )
 			return 2;
 	else
 	{

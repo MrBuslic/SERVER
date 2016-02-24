@@ -2,6 +2,7 @@
 
 #include <QFile>
 #include <QDateTime>
+#include <QMutex>
 #include <windows.h>
 
 // Declare in host scope:
@@ -15,6 +16,30 @@
 // Measuring long call times:
 //CallProfiler pf_timer(&file_prof, "timer_timeout", 25000);
 
+class WriteLockedLogFile 
+{
+private:
+	QFile f;
+	QMutex l;
+public:
+	WriteLockedLogFile(const QString& fname) : f(fname)
+	{
+		f.open(QIODevice::WriteOnly | QIODevice::Text);
+	};
+
+	~WriteLockedLogFile()
+	{
+		f.close();
+	}
+
+	void write(const QByteArray& qb)
+	{
+		QMutexLocker ml(&l);
+		f.write(qb);
+		f.flush();
+	};
+};
+
 class CallProfiler
 {
 	long bound;
@@ -27,11 +52,11 @@ class CallProfiler
 	static LARGE_INTEGER perf_freq;
 
 	LARGE_INTEGER start;
-	QFile* owner;
+	WriteLockedLogFile* owner;
 	const char* comm;
 public:
 
-	CallProfiler(QFile* parentFile, const char* comment, long longCallThreshold = 5000/*in us*/)
+	CallProfiler(WriteLockedLogFile* parentFile, const char* comment, long longCallThreshold = 5000/*in us*/)
 		: bound(longCallThreshold), owner(parentFile), comm(comment)
 	{
 		QueryPerformanceCounter(&start);
@@ -47,6 +72,5 @@ public:
 			owner->write(QString("%1 | LONG CALL WARNING: %2, took %3 us (>%4 us)\n")\
 			.arg(QDateTime::currentDateTime().toString("dd:MM:yyyy hh.mm.ss.z"))\
 			.arg(comm).arg(delay_usec).arg(bound).toLocal8Bit());
-		owner->flush();
 	}
 };

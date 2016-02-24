@@ -149,10 +149,10 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 						str = MDC::checkBV(m_map, itr.value(), key, word_inf);
 					break;
 					case WordInf::FLOAT_TYPE :
-						str = MDC::checkRealVal<float>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
+						str = MDC::checkRealVal<float>(m_map, itr.value(), cur_type, key, word_inf);
 					break;
 					case WordInf::DOUBLE_TYPE :
-						str = MDC::checkRealVal<double>(m_map, itr.value(), cur_type, key, word_inf.getDesc());
+						str = MDC::checkRealVal<double>(m_map, itr.value(), cur_type, key, word_inf);
 					break;
 					case WordInf::WORD_TYPE :
 					default :
@@ -529,9 +529,10 @@ UkpDataChecker::UkpDataChecker()
 	UkpXmlParser().readData(data_str, ukp_frames_num);
 };
 
-void UkpDataChecker::ProcessArray(const QVariantList& msgData)
+void UkpDataChecker::ProcessArray(const QVariantList& msgData, bool with_clear)
 {
-	ukpVchReceiver->clearFrames();
+	if(with_clear)
+		ukpVchReceiver->clearFrames();
 	disp.AddDataBlock(msgData);
 }
 
@@ -614,20 +615,20 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 			const UPS& par_data = par_desc.getData();
 
 			QMap<WORD, WORD> real_val = UPD::getWordMap(par_data, ukp_frame_data, par_num, ok);
-
+			WordInf w_i(0, par_data.desc);
 			QString compare_msg = "";
 			switch(par_data.data_type)
 			{
 				case UPS::FLOAT_TYPE :
 				{
 					compare_msg = MDataChecker::checkRealVal<float>(real_val, val, 
-										WordInf::FLOAT_TYPE, par_num, par_data.desc);
+										WordInf::FLOAT_TYPE, par_num, w_i);
 					break;
 				}
 				case UPS::DOUBLE_TYPE :
 				{
 					compare_msg = MDataChecker::checkRealVal<double>(real_val, val, 
-										WordInf::DOUBLE_TYPE, par_num, par_data.desc);
+										WordInf::DOUBLE_TYPE, par_num, w_i);
 					break;
 				}
 				case UPS::BIT_TYPE :
@@ -639,7 +640,6 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 				}
 				case UPS::WORD_TYPE :
 				{
-					WordInf w_i(0, par_data.desc);
 					compare_msg = MDataChecker::checkWord<quint16>(real_val, val, par_num, w_i);
 					break;
 				}

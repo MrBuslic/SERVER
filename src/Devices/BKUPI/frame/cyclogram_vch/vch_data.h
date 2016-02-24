@@ -431,13 +431,6 @@ public:
 
 			int word_count = sizeof(T) / 2;
 
-			if(et.type() == QVariant::String)
-			{
-				QString et_str = et.toString();
-				if(et_str.contains("0x"))
-					return checkWord<WORD>(m_map, et, key, word_inf);
-			}
-
 			QVariantList real_words;
 			for(int i = 0; i < word_count; ++i)
 			{
@@ -455,6 +448,13 @@ public:
 			{
 				QString et_str = et.toString();
 
+				if(et_str.contains("0x"))
+				{
+					if(type == WordInf::FLOAT_TYPE)
+						return checkWord<int>(m_map, et, key, word_inf);
+					else
+						return checkWord<quint64>(m_map, et, key, word_inf);
+				}
 				T left = 0.0, right = 0.0;
 				bool inc_l = false, inc_r = false;
 			

@@ -9,8 +9,6 @@
 #include <memory>
 #pragma warning (pop)
 
-#include "../../vendor/crashlib/Trace.h"
-
 #include <omnibus.h>
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
@@ -148,7 +146,7 @@ public:
 	QMutex log_mutex;
 	void reset_monitor();
 private:
-	QFile file_prof;
+	WriteLockedLogFile file_prof;
 	Counter counter;
 	QTimer log_timer;
 	std::unique_ptr<MonCyclogramService> pHelper;

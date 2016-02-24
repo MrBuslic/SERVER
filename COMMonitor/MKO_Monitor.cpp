@@ -1,6 +1,5 @@
 #include "MKO_Monitor.h"
 #include "Listeners/OKNPK.h"
-#include "../../Vendor/crashlib/Trace.h"
 #include <QTextCodec>
 #include <QMutexLocker>
 #include <QAxFactory>
@@ -154,7 +153,6 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		file_prof(QString("c:/%1_monitor_core_profiler.txt")
 			.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy")))
 {
-	file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
 
@@ -255,8 +253,6 @@ Mko_Monitor::~Mko_Monitor()
 
 	pCommitter->quit();
 	pCommitter.reset();
-
-	file_prof.close();
 }
 
 void Mko_Monitor::run()

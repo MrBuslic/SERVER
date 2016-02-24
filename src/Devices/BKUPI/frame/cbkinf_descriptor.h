@@ -93,7 +93,7 @@ public:
 	{
 		return is_empty;
 	}
-	bool getSHCBKCount()
+	int getSHCBKCount()
 	{
 		return schbk_arr_list.count();
 	}

@@ -8,7 +8,6 @@ ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor
 	file_prof(QString("c:/%1_committer_profiler.txt")
 	.arg(QDateTime::currentDateTime().toString("hh.mm.ss.z_dd_MM_yyyy")))
 {
-	file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
 	startTimer(TIMER_DELAY);
 }
 
@@ -107,9 +106,3 @@ void ListenersCommitter::timerEvent(QTimerEvent *event)
 {
 	ProcessMessages();
 }
-
-ListenersCommitter::~ListenersCommitter()
-{
-	file_prof.close();
-}
-

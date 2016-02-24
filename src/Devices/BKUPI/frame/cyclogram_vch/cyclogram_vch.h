@@ -12,6 +12,38 @@
 #include "cbkinf_descriptor.h"
 #include <boost/property_tree/ptree.hpp>
 
+class VchMArrRes
+{
+public:
+	VchMArrRes() : found(false)
+	{}
+	void addRes(int ev_num, const QString& res, const QString& desc, const QString& fname)
+	{
+		if(!found)
+			found = true;
+
+		if(!res.isEmpty())
+			res_map.insert(ev_num, QString("\n==== |%1| Пункт %2 (%3)====\n%4")
+								.arg(fname).arg(ev_num).arg(desc).arg(res));
+	}
+	QStringList getRes() const
+	{
+		QStringList ret_list;
+
+		return res_map.values(); 
+	}
+	QList<int> getEvents() const
+	{
+		return res_map.keys();
+	}
+	bool isFound() const
+	{
+		return found;
+	}
+private:
+	bool found;
+	QMap<int, QString> res_map;
+};
 
 class VchEventData
 {
@@ -80,10 +112,17 @@ public:
 		this->desc_map = desc_map;
 	}
 	int stepsErrorCount(const QVariantList& steps);
+	bool mArrFullCompareRes(int ind, QStringList& ret_list);
+	QString getName() const
+	{
+		return name;
+	}
 private:
+	int prev_bv;
 	Mchi_Descriptor mchi;
 	boost::property_tree::wptree pt;
 	QMap<int, int> steps_res;
+	QMap<int, VchMArrRes> m_res_list;
 	QMutex mtx;
 	QString header_str;
 	QString end_str;
