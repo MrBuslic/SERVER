@@ -4,6 +4,9 @@ using namespace BU_Data;
 
 void BU_OKCollector_Listener::Commit(const OMNI_msg& mko_msg)
 {
+	if (!mko_msg.receive)
+		return;
+
 	auto snapshot = okData->Current();
 	if (!snapshot.get())
 		return;
