@@ -234,7 +234,7 @@ public:
 			QString mask_str = str.mid(mask_ind + 1);
 			str.remove(mask_ind, mask_str.count() + 1);
 			mask_str.remove("0x");
-			mask = mask_str.toULong(&mask_ok, 16);
+			mask = mask_str.toULongLong(&mask_ok, 16);
 		}
 
 		bool inc = str.contains(include_val_rx);
@@ -252,7 +252,7 @@ public:
 		str.remove("0x");
 
 		bool ok = true;
-		words_val = str.toULong(&ok, base);
+		words_val = str.toULongLong(&ok, base);
 		return ok & mask_ok; 
 	};
 	template <typename T>
