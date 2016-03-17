@@ -131,55 +131,67 @@ QString MArray::compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>
 				err_type = ABSENT_MSG;
 				continue;
 			}
-
-			WORD word = m_map.value(key);
-			QString str = "";
-			if(!only_words && words_map.contains(key))
+			QVariantList et_vals_list;
+			if(itr.value().type() == QVariant::String)
 			{
-				WordInf word_inf = words_map.value(key);
-
-				auto cur_type = word_inf.getType();
-
-				switch(word_inf.getType())
-				{
-					case WordInf::UTC_TYPE :
-						str = MDC::checkUTC(m_map, itr.value(), key, word_inf);
-					break;
-					case WordInf::BV_TYPE :
-						str = MDC::checkBV(m_map, itr.value(), key, word_inf);
-					break;
-					case WordInf::FLOAT_TYPE :
-						str = MDC::checkRealVal<float>(m_map, itr.value(), cur_type, key, word_inf);
-					break;
-					case WordInf::DOUBLE_TYPE :
-						str = MDC::checkRealVal<double>(m_map, itr.value(), cur_type, key, word_inf);
-					break;
-					case WordInf::WORD_TYPE :
-					default :
-					{
-						int flags = word_inf.getFlags();
-						if(flags & WordInf::DOUBLE_WORD)
-						{
-							MDC::WORD_ORDER order = (flags & WordInf::SHIFT_WORDS) ?  MDC::REVERSE : MDC::DIRECT;
-							str = MDC::checkWord<int>(m_map, itr.value(), key, word_inf, order);
-						}
-						else
-							str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
-					}
-				};
+				QString sep = UkpDataChecker::getSeparator();
+				foreach(QString tmp_val, itr.value().toString().split(sep))
+					et_vals_list.push_back(tmp_val);
 			}
 			else
-			{
-				WordInf word_inf;
-				if(words_map.contains(key))
-					word_inf = words_map.value(key); 
-				else
-					word_inf.setDesc("Нет описания слова");
+				et_vals_list.push_back(itr.value());
 
-				str = MDC::checkWord<WORD>(m_map, itr.value(), key, word_inf);
+			foreach(QVariant cur_et_val, et_vals_list)
+			{
+				WORD word = m_map.value(key);
+				QString str = "";
+				if(!only_words && words_map.contains(key))
+				{
+					WordInf word_inf = words_map.value(key);
+
+					auto cur_type = word_inf.getType();
+
+					switch(word_inf.getType())
+					{
+						case WordInf::UTC_TYPE :
+							str = MDC::checkUTC(m_map, cur_et_val, key, word_inf);
+						break;
+						case WordInf::BV_TYPE :
+							str = MDC::checkBV(m_map, cur_et_val, key, word_inf);
+						break;
+						case WordInf::FLOAT_TYPE :
+							str = MDC::checkRealVal<float>(m_map, cur_et_val, cur_type, key, word_inf);
+						break;
+						case WordInf::DOUBLE_TYPE :
+							str = MDC::checkRealVal<double>(m_map, cur_et_val, cur_type, key, word_inf);
+						break;
+						case WordInf::WORD_TYPE :
+						default :
+						{
+							int flags = word_inf.getFlags();
+							if(flags & WordInf::DOUBLE_WORD)
+							{
+								MDC::WORD_ORDER order = (flags & WordInf::SHIFT_WORDS) ?  MDC::REVERSE : MDC::DIRECT;
+								str = MDC::checkWord<int>(m_map, cur_et_val, key, word_inf, order);
+							}
+							else
+								str = MDC::checkWord<WORD>(m_map, cur_et_val, key, word_inf);
+						}
+					};
+				}
+				else
+				{
+					WordInf word_inf;
+					if(words_map.contains(key))
+						word_inf = words_map.value(key); 
+					else
+						word_inf.setDesc("Нет описания слова");
+
+					str = MDC::checkWord<WORD>(m_map, cur_et_val, key, word_inf);
+				}
+				if(!str.isEmpty())
+					ret_str += str;
 			}
-			if(!str.isEmpty())
-				ret_str += str;
 		}
 		if((err_type == SUC) && !ret_str.isEmpty())
 			err_type = NOT_EQUAL;
