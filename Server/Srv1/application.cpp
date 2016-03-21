@@ -691,7 +691,8 @@ void MApplication::BV_OnboardTimeSlot( int bv, QDateTime UTC )
 
 QString MApplication::get_bv()
 {
-	return QTime().addSecs(latest_bv*4).toString("hh:mm:ss");
+	QString tmp = QTime(0,0,0,0).addSecs(latest_bv * 4).toString("hh:mm:ss");
+	return tmp;
 }
 
 QString MApplication::get_utc()

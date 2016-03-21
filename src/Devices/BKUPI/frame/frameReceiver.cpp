@@ -840,8 +840,11 @@ void FrameTcpReceiver::receiveSlot()
 {
 	try
 	{
-		receiveSocket->disconnectFromHost();
-		receiveSocket.reset();
+		if (receiveSocket != std::shared_ptr<QTcpSocket>())
+		{
+			receiveSocket->disconnectFromHost();
+			receiveSocket.reset();
+		}
 		receiveSocket = std::shared_ptr<QTcpSocket>(listenServer->nextPendingConnection());
 		readData(receiveSocket.get());
 	}
