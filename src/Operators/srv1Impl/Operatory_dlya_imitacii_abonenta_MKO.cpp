@@ -109,6 +109,18 @@ int MApplication::OPROS_IMIT_UKP_impl(int& SOST)
 
 }
 
+int MApplication::IGNOR_VREMYA_UKP_impl()
+{
+	if(ukp_imitator != boost::shared_ptr<UKP_Imitator>())
+	{
+		ukp_imitator->set_time_ignore();
+		return SUCCESS;
+	}
+	return LOGIC_ERROR;
+
+
+}
+
 int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
 {
 	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);

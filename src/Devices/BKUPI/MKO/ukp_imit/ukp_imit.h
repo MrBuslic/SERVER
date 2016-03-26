@@ -89,6 +89,7 @@ public:
 	bool isEmpty();
 	bool is_ab_on();
 	int Sost_imit_ukp();
+	void set_time_ignore();
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
@@ -125,6 +126,7 @@ private:
 	int mci_KS;
 	int upr_KS;
 
+	bool time_ignore;
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QDateTime UTC);
