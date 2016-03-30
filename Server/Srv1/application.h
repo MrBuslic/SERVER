@@ -860,7 +860,8 @@ public slots:
 	int OBNARUZHIT_AB(int MKO, int ADR, int& REZ);
 	int IMITACIYA_UKP(int VKL, QString BV);
 	int ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1);
-
+	int OPROS_IMIT_UKP(int& SOST);
+	int IGNOR_VREMYA_UKP();
 
 	///////////////////// Операторы для СПО-БУ
 

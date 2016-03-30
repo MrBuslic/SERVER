@@ -111,7 +111,7 @@ int MApplication::VYDAT_SK_impl(QVariantList SLOVO1, QString KANAL)
 	QList<unsigned int> tmp_IS;
 	for (QVariantList::iterator itr = SLOVO1.begin(); itr != SLOVO1.end(); ++itr)
 		tmp_IS << itr->toUInt();
-	return send_command(tmp_KS, tmp_IS, 0, KANAL);
+	return send_command(tmp_KS, tmp_IS, 0, KANAL, 90000);
 }
 
 int MApplication::REZHIM_KOMAND_VCH_impl(QString REZHIM)

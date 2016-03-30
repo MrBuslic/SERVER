@@ -86,6 +86,10 @@ public:
 	typedef QMap<int, UKP_FRAME> ARRAY_DATA;
 	typedef QMap<int, ARRAY_DATA> UKP_DATA;
 	ARRAY_DATA form_arrays();
+	bool isEmpty();
+	bool is_ab_on();
+	int Sost_imit_ukp();
+	void set_time_ignore();
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
@@ -122,6 +126,7 @@ private:
 	int mci_KS;
 	int upr_KS;
 
+	bool time_ignore;
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QDateTime UTC);
