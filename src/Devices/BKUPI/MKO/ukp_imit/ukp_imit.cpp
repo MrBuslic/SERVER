@@ -324,7 +324,10 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 				SSignalClass::Instance().toProtocol("Массив времени был принят, но проигнорирован по требованию оператора");
 			}
 			else
-				time_KK = _data[0].toInt();
+			{
+				tmp_time_KK = _data[0].toInt();
+				time_array_timer.start(1000);
+			}
 		}
 		if (_KS == nav_KS)
 			nav_KK = _data[0].toInt();
@@ -337,6 +340,12 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 		if (_KS == upr_KS)
 			upr_KK = _data[0].toInt();
 	}
+}
+
+void UKP_Imitator::time_array_timer_slot()
+{
+	time_KK = tmp_time_KK;
+	time_array_timer.stop();
 }
 
 bool UKP_Imitator::isEmpty()

@@ -527,9 +527,10 @@ public slots:
 	int PSP_IMIT_KADR(int PSP);
 	int FAJL_IMIT_KADR(QString IMYA);
 	int ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM);
-	int ZAPUSK_IMIT_BKOI(double VYX_NAPR);
+	int ZAPUSK_IMIT_BKOI(double VYX_NAPR, int CIKL);
 	int SBROS_IMIT_BKOI();
 	int OPROS_IMIT_BKOI(int& SOST);
+	int STOP_IMIT_BKOI();
 
 protected:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
