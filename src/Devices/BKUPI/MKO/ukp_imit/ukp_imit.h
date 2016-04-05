@@ -97,6 +97,7 @@ private:
 	UKP_DATA imit_data;
 	bool ab_on;
 	QTimer bku_timer;
+	QTimer time_array_timer;
 	int cur_BV;
 	int start_BV;
 	int stop_BV;
@@ -114,6 +115,7 @@ private:
 	SHORT_ARRAY last_state;
 	unsigned short utc_arr[2];
 	int time_KK;
+	int tmp_time_KK;
 	int nav_KK;
 	int orient_KK;
 	int korrMCA_KK;
@@ -131,6 +133,7 @@ public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QDateTime UTC);
 	void KSFound(int, int, QVariantList, int);
+	void time_array_timer_slot();
 };
 
 #endif UKP_IMIT
