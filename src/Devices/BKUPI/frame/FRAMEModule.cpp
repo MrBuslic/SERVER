@@ -641,7 +641,7 @@ void BKOI_FrameModule::stop_imit()
 {
 	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 	{
-		if (bkoi_thr->isRunning())
+		if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>())&&bkoi_thr->isRunning())
 		{
 			bkoi_thr->work = false;
 			(*itr)->stop_frames();
@@ -649,7 +649,7 @@ void BKOI_FrameModule::stop_imit()
 	}
 	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 	{
-		if (bkoi_thr->isRunning())
+		if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 		{
 			bkoi_thr->work = false;
 			(*itr)->stop_frames();
@@ -663,7 +663,7 @@ void BKOI_FrameModule::reset_imitator(bool shpk)
 	{
 		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 		{
-			if (bkoi_thr->isRunning())
+			if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 			{
 				bkoi_thr->work = false;
 				(*itr)->stop_frames();
@@ -677,7 +677,7 @@ void BKOI_FrameModule::reset_imitator(bool shpk)
 	{
 		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 		{
-			if (bkoi_thr->isRunning())
+			if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 			{
 				bkoi_thr->work = false;
 				(*itr)->stop_frames();
@@ -778,9 +778,7 @@ void BKOI_FrameModule::setUout(double Uout)
 int BKOI_FrameModule::opr_sost()
 {
 
-	if (bkoi_thr == boost::shared_ptr<BKOI_Frame_Thread>())
-		return 0;
-	if (bkoi_thr->isRunning() )
+	if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 			return 2;
 	else
 	{

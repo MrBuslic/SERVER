@@ -355,7 +355,7 @@ bool UKP_Imitator::isEmpty()
 
 bool UKP_Imitator::is_ab_on()
 {
-	return ab;
+	return ab_on;
 }
 
 int UKP_Imitator::Sost_imit_ukp()
