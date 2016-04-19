@@ -330,32 +330,3 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 			upr_KK = _data[0].toInt();
 	}
 }
-
-bool UKP_Imitator::isEmpty()
-{
-	return imit_data.empty();
-}
-
-bool UKP_Imitator::is_ab_on()
-{
-	return ab;
-}
-
-int UKP_Imitator::Sost_imit_ukp()
-
-{
-	
-	if (is_ab_on())
-	{
-		return 2;
-	}
-	else
-		if(imit_data.isEmpty())
-		{
-			return 0;
-		}
-		else
-		{
-			return 1;
-		}
-}
