@@ -71,6 +71,7 @@ enum ERROR_CODES
 #include "FRAMEModule.h"
 #include "STUFFModule.h"
 #include "N9010AModule.h"
+#include "DPO4054BModule.h"
 
 #include "Settings.h"
 
@@ -505,6 +506,13 @@ public slots:
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
 
+	int OSCIL_AVTOUSTANOVKA();
+	int OSCIL_MASHTAB_GORIZONTALNO(int ZNACHENIE, QString ED_IZM);
+	int OSCIL_MASHTAB_VERTIKALNO(int KANAL, int ZNACHENIE, QString ED_IZM);
+	int OSCIL_UROVEN(int KANAL, int ZNACHENIE, QString ED_IZM);
+	int OSCIL_ODINOCHNYJ_ZAPUSK();
+	int OSCIL_SOXRANIT_SIGNAL(int ISTOCHNIK);
+	int OSCIL_ZAXVAT_SXS(int TRIGER);
 		
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
