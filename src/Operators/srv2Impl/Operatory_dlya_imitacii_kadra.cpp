@@ -353,11 +353,12 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 	}
 	return SUCCESS;
 }
-int MApplication::ZAPUSK_IMIT_BKOI_impl(double VYX_NAPR)
+int MApplication::ZAPUSK_IMIT_BKOI_impl(double VYX_NAPR, int CIKL)
 {
 	if((VYX_NAPR != 2.5) && (VYX_NAPR != 3.3) && (VYX_NAPR != 5.0))
 		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
 				"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR), LOGIC_ERROR);
+	SBKOI_FrameModule::Instance().set_cycle(CIKL);
 	SBKOI_FrameModule::Instance().setUout(VYX_NAPR);
 	SBKOI_FrameModule::Instance().start_imit();
 	return SUCCESS;
@@ -376,5 +377,13 @@ int MApplication::OPROS_IMIT_BKOI_impl(int& SOST)
 		
 	return SUCCESS;
 
+
+}
+
+int MApplication::STOP_IMIT_BKOI_impl()
+{
+	SBKOI_FrameModule::Instance().stop_imit();
+	
+	return SUCCESS;
 
 }

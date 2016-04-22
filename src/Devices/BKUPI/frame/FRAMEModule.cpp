@@ -619,6 +619,11 @@ bool BKOI_FrameModule::load_frame_upk(QString filename, bool _r)
 	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС УПК%2. Всего кадров записано %3").arg(filename).arg(ind + 1).arg(upk_frames_count));
 }
 
+void BKOI_FrameModule::set_cycle(bool _cycle)
+{
+	cycle = _cycle;
+}
+
 void BKOI_FrameModule::start_imit()
 {
 	if ( (shpk_frames_count>0) && (upk_frames_count>0) && (shpk_frames_count!=upk_frames_count) )
@@ -628,7 +633,28 @@ void BKOI_FrameModule::start_imit()
 	bkoi_thr->dev_map_upk = dev_map_upk;
 	bkoi_thr->shpk_frames_count = shpk_frames_count;
 	bkoi_thr->upk_frames_count = upk_frames_count;
+	bkoi_thr->cycle = cycle;
 	bkoi_thr->start();
+}
+
+void BKOI_FrameModule::stop_imit()
+{
+	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+	{
+		if (bkoi_thr->isRunning())
+		{
+			bkoi_thr->work = false;
+			(*itr)->stop_frames();
+		}
+	}
+	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+	{
+		if (bkoi_thr->isRunning())
+		{
+			bkoi_thr->work = false;
+			(*itr)->stop_frames();
+		}
+	}
 }
 
 void BKOI_FrameModule::reset_imitator(bool shpk)
@@ -637,6 +663,11 @@ void BKOI_FrameModule::reset_imitator(bool shpk)
 	{
 		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 		{
+			if (bkoi_thr->isRunning())
+			{
+				bkoi_thr->work = false;
+				(*itr)->stop_frames();
+			}
 			(*itr)->reset_frames();
 			(*itr)->set_frame_mode("ШПК");
 		}
@@ -646,6 +677,11 @@ void BKOI_FrameModule::reset_imitator(bool shpk)
 	{
 		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 		{
+			if (bkoi_thr->isRunning())
+			{
+				bkoi_thr->work = false;
+				(*itr)->stop_frames();
+			}
 			(*itr)->reset_frames();
 			(*itr)->set_frame_mode("УПК");
 		}
@@ -690,31 +726,37 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 		int all_frames;
 		all_frames = (shpk_frames_count==0)?upk_frames_count:shpk_frames_count;
 		int ols_to_write = all_frames/FRAMES_BY_OLS+(((all_frames%FRAMES_BY_OLS)==0)?0:1);
-		for (int i = 0; i<ols_to_write; i++)
+		work = true;
+		while (work)
 		{
-			int current_frames = (i==(ols_to_write-1)?(all_frames - i*FRAMES_BY_OLS) : FRAMES_BY_OLS);
-			if (shpk_frames_count)
-				dev_map_shpk[i]->start_frames(current_frames);
-			if (upk_frames_count)
-				dev_map_upk[i]->start_frames(current_frames);
-			OLSModuleDevice::m_sent = false;
-			int j = 0;
-			for (; j<=(current_frames*4*11); j++ )
+			for (int i = 0; i < ols_to_write; i++)
 			{
-				Sleep(100);
-				QCoreApplication::processEvents();
-				if (OLSModuleDevice::m_sent)
-					break;
-			}
-			if (j==(current_frames*4*11))
-			{
-				SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
+				int current_frames = (i == (ols_to_write - 1) ? (all_frames - i*FRAMES_BY_OLS) : FRAMES_BY_OLS);
 				if (shpk_frames_count)
-					dev_map_shpk[i]->stop_frames();
+					dev_map_shpk[i]->start_frames(current_frames);
 				if (upk_frames_count)
-					dev_map_upk[i]->stop_frames();
-				return;
+					dev_map_upk[i]->start_frames(current_frames);
+				OLSModuleDevice::m_sent = false;
+				int j = 0;
+				for (; j <= (current_frames * 4 * 11); j++)
+				{
+					Sleep(100);
+					QCoreApplication::processEvents();
+					if (OLSModuleDevice::m_sent)
+						break;
+				}
+				if (j == (current_frames * 4 * 11))
+				{
+					SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
+					if (shpk_frames_count)
+						dev_map_shpk[i]->stop_frames();
+					if (upk_frames_count)
+						dev_map_upk[i]->stop_frames();
+					return;
+				}
 			}
+			if (!cycle)
+				work = false;
 		}
 		SSignalClass::Instance().toProtocol("Все кадры выданы.");
 	}

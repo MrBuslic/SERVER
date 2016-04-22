@@ -165,10 +165,10 @@ void N9010AModuleDevice::copy_save(QString fname)
 	}
 
 	qpath = dir.toNativeSeparators(qpath);
-	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname+tmptimes);
-	QString out_path = QString("\\\\192.168.1.218\\fromhere\\%1.png").arg(tmptimes);
+	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname+"_"+tmptimes);
+	QString out_path = QString("\\\\192.168.1.218\\fromhere\\%1.png").arg(fname+"_"+tmptimes);
 	Sleep(5000);
-	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(tmptimes).toLatin1()); 
+	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(fname+"_"+tmptimes).toLatin1()); 
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);

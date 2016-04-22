@@ -234,7 +234,7 @@ public:
 			QString mask_str = str.mid(mask_ind + 1);
 			str.remove(mask_ind, mask_str.count() + 1);
 			mask_str.remove("0x");
-			mask = mask_str.toULong(&mask_ok, 16);
+			mask = mask_str.toULongLong(&mask_ok, 16);
 		}
 
 		bool inc = str.contains(include_val_rx);
@@ -252,7 +252,7 @@ public:
 		str.remove("0x");
 
 		bool ok = true;
-		words_val = str.toULong(&ok, base);
+		words_val = str.toULongLong(&ok, base);
 		return ok & mask_ok; 
 	};
 	template <typename T>
@@ -272,97 +272,6 @@ public:
 		bool ok = true;
 		ret_val = (type == WordInf::FLOAT_TYPE) ? str.toFloat(&ok) : str.toDouble(&ok);
 		return ok; 
-	};
-	template <typename T>
-	static QString checkRealVal(const QMap<WORD, WORD>& m_map, const QVariant& et, 
-		WordInf::TYPES type, const int& key, const QString& desc)
-	{
-		try
-		{
-			T real_val = 0.0;
-			QString et_str_for_msg = "";
-
-			int word_count = sizeof(T) / 2;
-			QVariantList real_words;
-			for(int i = 0; i < word_count; ++i)
-			{
-				if(!m_map.contains(key + i))
-					return QString("Слово №%1 Невозможно преобразовать в действительно число: "\
-					"недостаточное количество слов").arg(key + 1);
-
-				real_words << m_map[key + i];
-			}
-
-			real_val = WordInf::convert_ints<T>(real_words).f;
-
-			bool compare_res = true;
-			if(et.type() == QVariant::String)
-			{
-				QString et_str = et.toString();
-
-				T left = 0.0, right = 0.0;
-				bool inc_l = false, inc_r = false;
-			
-				if(et_str.contains(';'))
-				{
-					QStringList str_list = et_str.split(';');
-	
-					bool ok = true;
-					ok &= convertStrToRealVal<T>(str_list.at(0), left, type, &inc_l);
-					ok &= convertStrToRealVal<T>(str_list.at(1), right, type, &inc_r);
-					if(!ok)
-						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
-										"неверный формат входных данных").arg(key + 1).arg(desc);
-
-
-					compare_res &= (inc_l ? (real_val >= left) : (real_val > left));
-					compare_res &= (inc_r ? (real_val <= right) : (real_val < right));
-
-					et_str_for_msg = QString("%1%2 - %3%4")
-											.arg(inc_l ? "[" : "")
-											.arg(left)
-											.arg(right)
-											.arg(inc_r ? "]" : "");
-				}
-				else
-				{
-					T et_val = 0.0;
-					bool ok = convertStrToRealVal<T>(et.toString(), et_val, type);
-					if(!ok)
-						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
-										"неверный формат входных данных").arg(key + 1).arg(desc);
-
-					compare_res = (et_val == real_val);
-
-					et_str_for_msg = QString("%1").arg(et_val);
-				}
-			}
-			else
-			{
-				T et_val = et.value<T>();
-				compare_res = (et_val == real_val);
-
-				et_str_for_msg = QString("%1").arg(et_val);
-			}
-			if(!compare_res)
-			{
-				QString ret_str = "";
-				addSepTableStr(ret_str , '_');
-				addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), QString("%1").arg(real_val), 
-																				et_str_for_msg, desc);
-				return ret_str;
-			}
-			else
-				return "";
-		}
-		catch(const std::exception& e)
-		{
-			return "Отладочная информация: исключение в MDataChecker::checkRealVal" + QString(e.what());
-		}
-		catch(...)
-		{
-			return "Отладочная информация: неизвестное исключение в MDataChecker::checkRealVal";
-		}
 	};
 	template <typename T>
 	static QString checkWord(const QMap<WORD, WORD>& m_map, const QVariant& et, 
@@ -508,6 +417,106 @@ public:
 		catch(...)
 		{
 			return (ret_str += "Отладочная информация: неизвестное исключение в MDataChecker::checkWord");
+		}
+	};
+	template <typename T>
+	static QString checkRealVal(const QMap<WORD, WORD>& m_map, const QVariant& et, 
+		WordInf::TYPES type, const int& key, const WordInf& word_inf)
+	{
+		try
+		{
+			const QString desc = word_inf.getDesc();
+			T real_val = 0.0;
+			QString et_str_for_msg = "";
+
+			int word_count = sizeof(T) / 2;
+
+			QVariantList real_words;
+			for(int i = 0; i < word_count; ++i)
+			{
+				if(!m_map.contains(key + i))
+					return QString("Слово №%1 Невозможно преобразовать в действительно число: "\
+					"недостаточное количество слов").arg(key + 1);
+
+				real_words << m_map[key + i];
+			}
+
+			real_val = WordInf::convert_ints<T>(real_words).f;
+
+			bool compare_res = true;
+			if(et.type() == QVariant::String)
+			{
+				QString et_str = et.toString();
+
+				if(et_str.contains("0x"))
+				{
+					if(type == WordInf::FLOAT_TYPE)
+						return checkWord<int>(m_map, et, key, word_inf);
+					else
+						return checkWord<quint64>(m_map, et, key, word_inf);
+				}
+				T left = 0.0, right = 0.0;
+				bool inc_l = false, inc_r = false;
+			
+				if(et_str.contains(';'))
+				{
+					QStringList str_list = et_str.split(';');
+	
+					bool ok = true;
+					ok &= convertStrToRealVal<T>(str_list.at(0), left, type, &inc_l);
+					ok &= convertStrToRealVal<T>(str_list.at(1), right, type, &inc_r);
+					if(!ok)
+						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
+										"неверный формат входных данных").arg(key + 1).arg(desc);
+
+
+					compare_res &= (inc_l ? (real_val >= left) : (real_val > left));
+					compare_res &= (inc_r ? (real_val <= right) : (real_val < right));
+
+					et_str_for_msg = QString("%1%2 - %3%4")
+											.arg(inc_l ? "[" : "")
+											.arg(left)
+											.arg(right)
+											.arg(inc_r ? "]" : "");
+				}
+				else
+				{
+					T et_val = 0.0;
+					bool ok = convertStrToRealVal<T>(et.toString(), et_val, type);
+					if(!ok)
+						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
+										"неверный формат входных данных").arg(key + 1).arg(desc);
+
+					compare_res = (et_val == real_val);
+
+					et_str_for_msg = QString("%1").arg(et_val);
+				}
+			}
+			else
+			{
+				T et_val = et.value<T>();
+				compare_res = (et_val == real_val);
+
+				et_str_for_msg = QString("%1").arg(et_val);
+			}
+			if(!compare_res)
+			{
+				QString ret_str = "";
+				addSepTableStr(ret_str , '_');
+				addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), QString("%1").arg(real_val), 
+																				et_str_for_msg, desc);
+				return ret_str;
+			}
+			else
+				return "";
+		}
+		catch(const std::exception& e)
+		{
+			return "Отладочная информация: исключение в MDataChecker::checkRealVal" + QString(e.what());
+		}
+		catch(...)
+		{
+			return "Отладочная информация: неизвестное исключение в MDataChecker::checkRealVal";
 		}
 	};
 };
