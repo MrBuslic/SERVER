@@ -1476,38 +1476,22 @@ int MApplication::OSCIL_AVTOUSTANOVKA_impl()
 int MApplication::OSCIL_MASHTAB_GORIZONTALNO_impl(int ZNACHENIE, QString ED_IZM)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
-if ((ED_IZM == "мкс") || (ED_IZM == "мс") || (ED_IZM == "с"))
-	{
-		DPO->scale_hor(ZNACHENIE, ED_IZM);
-		return SUCCESS;
-	}
-	LOG_AND_RETURN("Недопустимые единицы измерения!", ARGUMENT_ERROR);
+	DPO->scale_hor(ZNACHENIE, ED_IZM);
+	return SUCCESS;
 }
 
-int MApplication::OSCIL_MASHTAB_VERTIKALNO_impl(int KANAL, int ZNACHENIE, QString ED_IZM)
+int MApplication::OSCIL_MASHTAB_VERTIKALNO_impl(int ZNACHENIE, int KANAL, QString ED_IZM)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
-if ((ED_IZM == "мкВ") || (ED_IZM == "мВ") || (ED_IZM == "В"))
-	{
-		if ((KANAL == 1) || (KANAL == 2) || (KANAL == 3) || (KANAL == 4))
-		{
-			DPO->scale_vert(KANAL, ZNACHENIE, ED_IZM);
-			return SUCCESS;
-		}
-		LOG_AND_RETURN("Выбран несуществующий канал!", ARGUMENT_ERROR);
-	}
-	LOG_AND_RETURN("Недопустимые единицы измерения!", ARGUMENT_ERROR);
+	DPO->scale_vert(KANAL, ZNACHENIE, ED_IZM);
+	return SUCCESS;
 }
 
-int MApplication::OSCIL_UROVEN_impl(int KANAL, int ZNACHENIE, QString ED_IZM)
+int MApplication::OSCIL_UROVEN_impl(int ZNACHENIE, int KANAL, QString ED_IZM)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
-	if ((ED_IZM == "мВ") || (ED_IZM == "В"))
-	{
-		DPO->TriggerLevel(KANAL, ZNACHENIE, ED_IZM);
-		return SUCCESS;
-	}
-	LOG_AND_RETURN("Недопустимые единицы измерения!", ARGUMENT_ERROR);
+	DPO->TriggerLevel(KANAL, ZNACHENIE, ED_IZM);
+	return SUCCESS;
 }
 
 int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_impl()
@@ -1520,28 +1504,16 @@ int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_impl()
 int MApplication::OSCIL_SOXRANIT_SIGNAL_impl(int ISTOCHNIK)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
-	if ((ISTOCHNIK == 1) || (ISTOCHNIK == 2) || (ISTOCHNIK == 3) || (ISTOCHNIK == 4))
-	{
-		DPO->save_oscill(ISTOCHNIK);
-		return SUCCESS;
-	}
-	LOG_AND_RETURN("Недопустимые единицы измерения!", ARGUMENT_ERROR);
+	DPO->save_oscill(ISTOCHNIK);
+	return SUCCESS;
 }
 
 int MApplication::OSCIL_ZAXVAT_SXS_impl(int TRIGER)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
-	if ((TRIGER == 0) || (TRIGER == 1))
-	{
-		QString mode;
-		if (TRIGER == 0)
-			mode = "RISE";
-		else
-			mode = "FALL";
-		DPO->set_trigger(mode);
-		return SUCCESS;
-	}
-	LOG_AND_RETURN("Недопустимые единицы измерения!", ARGUMENT_ERROR);
-
-
+	QString mode = "RISE";
+	if (TRIGER == 1)
+		mode = "FALL";
+	DPO->set_trigger(mode);
+	return SUCCESS;
 }
