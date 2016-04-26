@@ -174,13 +174,13 @@ int processFrame(UVP_O1_CTRL_t *uvp_o1_ctrl, const char* fname)
 	if (!uvp_o1_ctrl->globals->stop)
 		uvp_o1_ctrl->p_buf_ik = 1;
 	/*
-    * Обработка кадра
+    * РћР±СЂР°Р±РѕС‚РєР° РєР°РґСЂР°
     */
 	BeforeKadrActionsO1(uvp_o1_ctrl);
 
     KadrDataProcessing(uvp_o1_ctrl->globals);
 
-    /* Подготовка выдачи результатов */
+    /* РџРѕРґРіРѕС‚РѕРІРєР° РІС‹РґР°С‡Рё СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ */
     AfterKadrActionsO1(uvp_o1_ctrl);
 
 	
