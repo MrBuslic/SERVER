@@ -64,9 +64,11 @@ bool OMNIBUSModuleDevice::self_test()
 void OMNIBUSModuleDevice::ForceController(CHANNELS chan)
 {
 	stopCore();
-
-	removeAbonent(chan, MKPA_ADDRESS, false);
-	default_listeners.clear();
+	if (getAbonent(chan, MKPA_ADDRESS) != NULL)
+	{
+		removeAbonent(chan, MKPA_ADDRESS, false);
+		default_listeners.clear();
+	}
 	addController(chan, false);
 
 	startCore();
