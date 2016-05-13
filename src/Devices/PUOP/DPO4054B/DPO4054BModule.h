@@ -75,6 +75,7 @@ public:
 	void singleSeq();
 	void save_oscill(int ch);
 	void set_trigger(QString mode);
+	void save_image(QString fname);
 
 };
 

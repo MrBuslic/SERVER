@@ -70,7 +70,7 @@ void DPO4054BModuleDevice::init()
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	
-	rs_socket.connectToHost(config.GetString("an_addr", "10.44.4.41"),4000); //FIXME: Oleg: hardcoded addr?
+	rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.41"),4000); //FIXME: Oleg: hardcoded addr?
 	if (!rs_socket.waitForConnected(5000))
 		throw DPO4054B_Err(QString("DPO4054B: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		
@@ -154,6 +154,14 @@ void DPO4054BModuleDevice::save_oscill(int ch)
 void DPO4054BModuleDevice::set_trigger(QString mode)
 {
 	rs_socket.write(QString("TRIGger:A:EDGE:SLOpe %1\r\n").arg(mode).toLatin1());
+	if (!rs_socket.waitForBytesWritten(3000))
+		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+}
+
+void DPO4054BModuleDevice::save_image(QString fname)
+{
+	rs_socket.write(QString("SAV:IMAG \"E:/%1.png\"\r\n").arg(fname).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
