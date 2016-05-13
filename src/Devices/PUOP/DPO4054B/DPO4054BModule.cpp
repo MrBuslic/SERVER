@@ -158,3 +158,11 @@ void DPO4054BModuleDevice::set_trigger(QString mode)
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 }
+
+void DPO4054BModuleDevice::save_image(QString fname)
+{
+	rs_socket.write(QString("SAV:IMAG \"E:/%1.png\"\r\n").arg(fname).toLatin1());
+	if (!rs_socket.waitForBytesWritten(3000))
+		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+}

@@ -1517,3 +1517,10 @@ int MApplication::OSCIL_ZAXVAT_SXS_impl(int TRIGER)
 	DPO->set_trigger(mode);
 	return SUCCESS;
 }
+
+int MApplication::OSCIL_SNIMOK_EKRANA_impl(QString IMYA_FAJLA)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->save_image(IMYA_FAJLA);
+	return SUCCESS;
+}
