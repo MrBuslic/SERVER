@@ -1694,17 +1694,17 @@ void MApplication::slotWaitMsg(int KS, int chan, QVariantList data, int os)
 	CW_MKO cw;
 	//=================
 	cw.cw = KS;
-	if ((cw.adr == 2) && (cw.subAdr == 17) && cw.tr)
+	if ((cw.adr == 2) && (cw.subAdr == 17) && cw.tr && (data.length() > 9))
 	{
 		toLog(QString("МПШ: Зафиксировано чтение ПУПС. КС 0x%1 ПУПС 0x%2").arg(KS, 4, 16, QChar('0')).arg(data.at(10).toUInt()&0x1F, 2, 16, QChar('0')));
 		evWaitPUPS(KS, chan, data);
 	}
-	else if ((cw.adr == 2) && (cw.subAdr == 21) && cw.tr)
+	else if ((cw.adr == 2) && (cw.subAdr == 21) && cw.tr && (data.length() > 1))
 	{
 		toLog(QString("МПШ: Зафиксировано чтение КПИ. КС 0x%1 КПИ 0x%2%3").arg(KS, 4, 16, QChar('0')).arg(data.at(0).toUInt(), 4, 16, QChar('0')).arg(data.at(1).toUInt(), 4, 16, QChar('0')));
 		evGetKPI(KS, chan, data);
 	}
-	else if ((cw.adr == 2) && (cw.subAdr == 21) && !cw.tr)
+	else if ((cw.adr == 2) && (cw.subAdr == 21) && !cw.tr && (data.length() > 1))
 	{
 		toLog(QString("МПШ: Зафиксирована запись СЧБК. КС 0x%1 СЧБК 0x%2%3").arg(KS, 4, 16, QChar('0')).arg(data.at(0).toUInt(), 4, 16, QChar('0')).arg(data.at(1).toUInt(), 4, 16, QChar('0')));
 		evGetSCHBK(KS, chan, data);
