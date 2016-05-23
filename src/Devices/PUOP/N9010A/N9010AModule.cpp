@@ -71,7 +71,7 @@ void N9010AModuleDevice::init()
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	
-	rs_socket.connectToHost(config.GetString("an_addr", "10.44.4.40"),5025); //FIXME: Oleg: hardcoded addr?
+	rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.218"),5025); //FIXME: Oleg: hardcoded addr?
 	if (!rs_socket.waitForConnected(5000))
 		throw N9010A_Err(QString("N9010A: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		

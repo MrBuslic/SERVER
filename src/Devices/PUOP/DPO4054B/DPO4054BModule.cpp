@@ -70,7 +70,7 @@ void DPO4054BModuleDevice::init()
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	
-	rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.41"),4000); //FIXME: Oleg: hardcoded addr?
+	rs_socket.connectToHost(config.GetString("osc_addr", "192.168.1.41"),4000); //FIXME: Oleg: hardcoded addr?
 	if (!rs_socket.waitForConnected(5000))
 		throw DPO4054B_Err(QString("DPO4054B: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		
