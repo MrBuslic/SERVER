@@ -145,7 +145,9 @@ void DPO4054BModuleDevice::singleSeq()
 
 void DPO4054BModuleDevice::save_oscill(int ch)
 {
-	rs_socket.write(QString("SAVE:WAVEFORM CH%1,REF1\r\n").arg(ch).toLatin1());
+	QDateTime tmptime;
+	QString strtmp = tmptime.currentDateTime().toString();
+	rs_socket.write(QString("SAVE:WAVEFORM CH%1,\"E:/Ch%2_%3\"\r\n").arg(ch).arg(ch).arg(strtmp).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
