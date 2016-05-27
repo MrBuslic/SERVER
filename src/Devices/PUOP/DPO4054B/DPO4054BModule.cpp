@@ -70,7 +70,8 @@ void DPO4054BModuleDevice::init()
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	
-	rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.41"),4000); //FIXME: Oleg: hardcoded addr?
+	//rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.41"),4000); //FIXME: Oleg: hardcoded addr?
+	rs_socket.connectToHost(config.GetString("an_addr", "10.44.4.41"), 4000);
 	if (!rs_socket.waitForConnected(5000))
 		throw DPO4054B_Err(QString("DPO4054B: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		
@@ -137,17 +138,26 @@ void DPO4054BModuleDevice::TriggerLevel(int ch, int val, QString units)
 
 void DPO4054BModuleDevice::singleSeq()
 {
+	rs_socket.write(QString("ACQuire:STOPAfter RUNSTop\r\n").toLatin1());
+	if (!rs_socket.waitForBytesWritten(3000))
+		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	rs_socket.write(QString("ACQUIRE:STATE RUN\r\n").toLatin1());
+	if (!rs_socket.waitForBytesWritten(3000))
+		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	rs_socket.write(QString("ACQUIRE:STOPAFTER SEQ\r\n").toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 }
 
-void DPO4054BModuleDevice::save_oscill(int ch)
+void DPO4054BModuleDevice::save_oscill(QString name, int ch)
 {
 	QDateTime tmptime;
-	QString strtmp = tmptime.currentDateTime().toString();
-	rs_socket.write(QString("SAVE:WAVEFORM CH%1,\"E:/Ch%2_%3\"\r\n").arg(ch).arg(ch).arg(strtmp).toLatin1());
+	
+	QString strtmp = tmptime.currentDateTime().toString("dd-MM-yyyy hh.mm.ss");
+	rs_socket.write(QString("SAVE:WAVEFORM CH%1,\"E:/%2 Ch%3 %4\"\r\n").arg(ch).arg(name).arg(ch).arg(strtmp).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
@@ -164,6 +174,50 @@ void DPO4054BModuleDevice::set_trigger(QString mode)
 void DPO4054BModuleDevice::save_image(QString fname)
 {
 	rs_socket.write(QString("SAV:IMAG \"E:/%1.png\"\r\n").arg(fname).toLatin1());
+	if (!rs_socket.waitForBytesWritten(3000))
+		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+}
+
+void DPO4054BModuleDevice::select_channel(QString sost, int ch)
+{
+	if (sost == "ВКЛ")
+	{
+		rs_socket.write(QString("SELECT:CH%1 1\r\n").arg(ch).toLatin1());
+		if (!rs_socket.waitForBytesWritten(3000))
+			throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	}
+	else
+	{
+		rs_socket.write(QString("SELECT:CH%1 0\r\n").arg(ch).toLatin1());
+		if (!rs_socket.waitForBytesWritten(3000))
+			throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	}
+}
+
+void DPO4054BModuleDevice::stop_pusk(QString SOSTOYANIE)
+{
+	if (SOSTOYANIE == "ПУСК")
+	{
+		rs_socket.write(QString("ACQUIRE:STATE RUN\r\n").toLatin1());
+		if (!rs_socket.waitForBytesWritten(3000))
+			throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	}
+	else
+	{
+		rs_socket.write(QString("ACQUIRE:STATE STOP\r\n").toLatin1());
+		if (!rs_socket.waitForBytesWritten(3000))
+			throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	}
+}
+
+void DPO4054BModuleDevice::default_setup()
+{
+	rs_socket.write(QString("FPAnel:PRESS DEFaultsetup\r\n").toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
