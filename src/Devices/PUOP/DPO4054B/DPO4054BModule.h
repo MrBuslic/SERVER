@@ -73,9 +73,12 @@ public:
 	void scale_vert(int ch, int val, QString units);
 	void TriggerLevel(int ch, int val, QString units);
 	void singleSeq();
-	void save_oscill(int ch);
+	void save_oscill(QString name, int ch);
 	void set_trigger(QString mode);
 	void save_image(QString fname);
+	void select_channel(QString sost, int ch);
+	void stop_pusk(QString SOSTOYANIE);
+	void default_setup();
 
 };
 
