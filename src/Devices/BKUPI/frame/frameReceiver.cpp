@@ -585,7 +585,7 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 		checkFrameAndRemoveSpecInf(receive_inf);
 		QString with_psp_f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
 			.arg(pspFramesCommonName())
-			.arg(frame_num);
+			.arg(frame_num, 5, 10, QChar('0'));
 		QFile frame_file3(with_psp_f_name);
 		if(!frame_file3.open(QIODevice::WriteOnly))
 		{

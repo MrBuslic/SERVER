@@ -628,6 +628,8 @@ void BKOI_FrameModule::start_imit()
 {
 	if ( (shpk_frames_count>0) && (upk_frames_count>0) && (shpk_frames_count!=upk_frames_count) )
 		throw std::exception("Число кадров в режимах ШПК и УПК не совпадает");
+	if (((shpk_frames_count<FRAMES_BY_OLS) && (shpk_frames_count != 0)) || ((upk_frames_count<FRAMES_BY_OLS) && (upk_frames_count != 0)) && (cycle))
+		throw std::exception("Выбран циклический режим при только одном загруженном ОЛС. Загрузите больше кадров для циклического режима.");
 	bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread());
 	bkoi_thr->dev_map_shpk = dev_map_shpk;
 	bkoi_thr->dev_map_upk = dev_map_upk;
@@ -639,21 +641,17 @@ void BKOI_FrameModule::start_imit()
 
 void BKOI_FrameModule::stop_imit()
 {
-	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+	if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 	{
-		if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>())&&bkoi_thr->isRunning())
+		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 		{
-			bkoi_thr->work = false;
 			(*itr)->stop_frames();
 		}
-	}
-	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
-	{
-		if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
+		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 		{
-			bkoi_thr->work = false;
 			(*itr)->stop_frames();
 		}
+		bkoi_thr->work = false;
 	}
 }
 
