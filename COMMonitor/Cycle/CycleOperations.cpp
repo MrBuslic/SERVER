@@ -379,8 +379,8 @@ namespace BUCycle
 	QString OnboardTimeWaitOperation::Description()
 	{
 		return QString("Ожидание БВ (%1-%2)")\
-			.arg(QTime().addSecs(startTime).toString("hh:mm:ss"))
-			.arg(QTime().addSecs(endTime).toString("hh:mm:ss"));
+			.arg(QTime(0,0,0,0).addSecs(startTime).toString("hh:mm:ss"))
+			.arg(QTime(0,0,0,0).addSecs(endTime).toString("hh:mm:ss"));
 	}
 
 	void OnboardTimeWaitOperation::onExchangeResult(BaseXChgListener* pXChgListener)

@@ -1180,7 +1180,7 @@ int MApplication::KONTROL_Rvx_RM_MBK07_impl(double& IMYA_PEREM)
 
 	double _pow = (*dev)->get_power();
 	IMYA_PEREM = _pow;
-	toProtocol(QString("Мощность на входе РМ МБК07 - %1 Вт").arg(_pow));
+	toProtocol(QString("P на входе РМ МБК07 - %1 Вт").arg(_pow));
 
 	return SUCCESS;
 }
@@ -1463,5 +1463,87 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
 	if(resist_th.isRunning())
 		resist_th.stop_thread();
 
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_AVTOUSTANOVKA_impl()
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->autoset();
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_MASHTAB_GORIZONTALNO_impl(int ZNACHENIE, QString ED_IZM)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->scale_hor(ZNACHENIE, ED_IZM);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_MASHTAB_VERTIKALNO_impl(int ZNACHENIE, int KANAL, QString ED_IZM)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->scale_vert(KANAL, ZNACHENIE, ED_IZM);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_UROVEN_impl(int ZNACHENIE, int KANAL, QString ED_IZM)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->TriggerLevel(KANAL, ZNACHENIE, ED_IZM);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_impl()
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->singleSeq();
+	return SUCCESS;
+}
+
+
+int MApplication::OSCIL_SOXRANIT_SIGNAL_impl(QString IMYA, int ISTOCHNIK)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+
+	DPO->save_oscill(IMYA, ISTOCHNIK);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_ZAXVAT_SXS_impl(int TRIGER)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	QString mode = "RISE";
+	if (TRIGER == 1)
+		mode = "FALL";
+	DPO->set_trigger(mode);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_SNIMOK_EKRANA_impl(QString IMYA_FAJLA)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->save_image(IMYA_FAJLA);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_VYBOR_KANALA_impl(QString SOSTOYANIE, int KANAL)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->select_channel(SOSTOYANIE, KANAL);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_STOP_PUSK_impl(QString SOSTOYANIE)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->stop_pusk(SOSTOYANIE);
+	return SUCCESS;
+}
+
+int MApplication::OSCIL_NASTR_PO_UMOLCH_impl()
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->default_setup();
 	return SUCCESS;
 }

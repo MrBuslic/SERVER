@@ -243,7 +243,7 @@ void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std
 	typedef MessagesData  MD;
 
 	et_vect.clear();
-
+	int last_aim_num = 0;
 	using namespace boost::property_tree;
 	
 	QRegExp time_re("([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2})");
@@ -268,7 +268,6 @@ void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std
 												(L"<xmlattr>.name", L"")).toUpper();
 			if(xml_names_map.contains(name))
 			{
-
 				int ind = xml_names_map.value(name);
 				switch(type_map.value(ind))
 				{
@@ -277,6 +276,8 @@ void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std
 						int val = valNode.second.get<int>(L"<xmlattr>.val", 0);
 						int err = valNode.second.get<int>(L"<xmlattr>.err", 0);
 						msg_pars[xml_names_map.value(name)] = MsgParam(val, err);
+						if(ind == MessagesData::MSG_DATA::N_CEL)
+							last_aim_num = val;
 					}
 					break;
 					case MsgParam::MDT_DOUBLE : 
@@ -308,7 +309,13 @@ void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std
 				}
 			}
 		}
-
+		if(msg_pars.end() == std::find_if(msg_pars.begin(), msg_pars.end(), 
+								[](const std::pair<const int, MsgParam>& val)
+								{return (val.first == MessagesData::MSG_DATA::N_CEL);})
+			)
+		{
+			msg_pars[MessagesData::MSG_DATA::N_CEL] = MsgParam(++last_aim_num);
+		}
 		et_vect.push_back(msg_pars);
 	}
 }

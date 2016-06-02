@@ -184,6 +184,7 @@ private:
 	friend struct Loki::CreateUsingNew<BKOI_FrameModule>;
 	int shpk_frames_count;
 	int upk_frames_count;
+	bool cycle;
 
 	static const int FRAMES_BY_OLS = 50;
 	class BKOI_Frame_Thread : public QThread
@@ -194,11 +195,14 @@ private:
 		DEV_MAP dev_map_upk;
 		int shpk_frames_count;
 		int upk_frames_count;
+		bool cycle;
+		bool work;
 	protected:
 		void run();
 	};
 	boost::shared_ptr<BKOI_Frame_Thread> bkoi_thr;
 public:
+	void set_cycle(bool _cycle);
 	///Установка связи между именем устройства и его номером
 	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
 	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
@@ -206,6 +210,7 @@ public:
 	bool load_frame_upk(QString filename, bool _r);
 	void setUout(double Uout);
 	void start_imit();
+	void stop_imit();
 	void reset_imitator(bool shpk);
 	bool set_frames_count(int _count, bool shpk);
 	int opr_sost();

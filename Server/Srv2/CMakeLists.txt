@@ -22,7 +22,7 @@ SET(SOURCES common.cpp)
 SET(HEADERS common.h)
 
 ADD_KPA_COMPONENTS(PUOP Tools Operators Interfaces srv2Impl PowerSource KP50 VVK IS4 OLS ADS MFSK24 MBASE MN8 MN3 RS422 OSC5 RFSK TEST_1003
-								 CRC NRPZ RRC101 RBStd serial_port Settings Generated_tables ResMgr Tools N9010A frame)
+								 CRC NRPZ RRC101 RBStd serial_port Settings Generated_tables ResMgr Tools N9010A DPO4054B frame)
 
 
 #Реализованы в клиенте

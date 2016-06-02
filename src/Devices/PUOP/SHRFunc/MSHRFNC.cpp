@@ -1147,7 +1147,7 @@ void MApplication::WaitPups()
 
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
+	//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
 	mon->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
 }
 //---------------------------------------------------------------------------
@@ -1211,18 +1211,18 @@ void MApplication::StopWaitPups()
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
 
-	if (!shri.PrVxSync) //  Если ожидания ПУПСов при вхождении в синхронизацию
-	{
-		// если режим ПК2 или СЧБК из кадра или СЧБК уже получено - отсоединение слота
-		if (shri.PrGetSCHBK || shri.CntrKadr || (shri.pRegim == 2))
-			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
-	}
-	else				//  Если ожидания ПУПСов при выдаче КПИ
-	{
-		// если выдано не КПИ2 или инф.о КПИ2 получено- отсоединение слота
-		if (((shri.PVI != KPI2_KS) && (shri.PVI != KPI2_IS)) || shri.PrGetKPI_MKO)
-			QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
-	}
+	//if (!shri.PrVxSync) //  Если ожидания ПУПСов при вхождении в синхронизацию
+	//{
+	//	// если режим ПК2 или СЧБК из кадра или СЧБК уже получено - отсоединение слота
+	//	if (shri.PrGetSCHBK || shri.CntrKadr || (shri.pRegim == 2))
+	//		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
+	//}
+	//else				//  Если ожидания ПУПСов при выдаче КПИ
+	//{
+	//	// если выдано не КПИ2 или инф.о КПИ2 получено- отсоединение слота
+	//	if (((shri.PVI != KPI2_KS) && (shri.PVI != KPI2_IS)) || shri.PrGetKPI_MKO)
+	//		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
+	//}
 
 }
 //---------------------------------------------------------------------------
@@ -1244,8 +1244,8 @@ void MApplication::StopWaitKPI()
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
-	if (shri.PrGetwState)
-		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
+	//if (shri.PrGetwState)
+	//	QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 }
 //---------------------------------------------------------------------------
 // Снятие ожидания СЧБК
@@ -1263,8 +1263,8 @@ void MApplication::StopWaitSCHBK()
 	SignalClass * signalObj = &SSignalClass::Instance();
 	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	mon->clear_awaited_ks(Adr732.cw);					 // снятие ожидания сообщения
-	if (shri.PrGetwState)
-		QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
+	//if (shri.PrGetwState)
+	//	QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 }
 //---------------------------------------------------------------------------
 // Функция выдачи на радиолинию
@@ -1694,13 +1694,21 @@ void MApplication::slotWaitMsg(int KS, int chan, QVariantList data, int os)
 	CW_MKO cw;
 	//=================
 	cw.cw = KS;
-	toLog(QString("МПШ: Зафиксирован ожидаемый обмен с КС 0x%1").arg(KS, 4, 16, QChar('0')));
-	if	 ((cw.adr ==  2) && (cw.subAdr == 17) &&  cw.tr)
-		evWaitPUPS  (KS, chan, data);
-	else if  ((cw.adr == 2) &&  (cw.subAdr == 21) &&  cw.tr)
-		evGetKPI	(KS, chan, data);
-	else if  ((cw.adr == 2) &&  (cw.subAdr == 21) &&  !cw.tr)
-		evGetSCHBK (KS, chan, data);
+	if ((cw.adr == 2) && (cw.subAdr == 17) && cw.tr && (data.length() > 9))
+	{
+		toLog(QString("МПШ: Зафиксировано чтение ПУПС. КС 0x%1 ПУПС 0x%2").arg(KS, 4, 16, QChar('0')).arg(data.at(10).toUInt()&0x1F, 2, 16, QChar('0')));
+		evWaitPUPS(KS, chan, data);
+	}
+	else if ((cw.adr == 2) && (cw.subAdr == 21) && cw.tr && (data.length() > 1))
+	{
+		toLog(QString("МПШ: Зафиксировано чтение КПИ. КС 0x%1 КПИ 0x%2%3").arg(KS, 4, 16, QChar('0')).arg(data.at(0).toUInt(), 4, 16, QChar('0')).arg(data.at(1).toUInt(), 4, 16, QChar('0')));
+		evGetKPI(KS, chan, data);
+	}
+	else if ((cw.adr == 2) && (cw.subAdr == 21) && !cw.tr && (data.length() > 1))
+	{
+		toLog(QString("МПШ: Зафиксирована запись СЧБК. КС 0x%1 СЧБК 0x%2%3").arg(KS, 4, 16, QChar('0')).arg(data.at(0).toUInt(), 4, 16, QChar('0')).arg(data.at(1).toUInt(), 4, 16, QChar('0')));
+		evGetSCHBK(KS, chan, data);
+	}
 }
 //---------------------------------------------------------------------------
 // слот получения информации о подаче питания

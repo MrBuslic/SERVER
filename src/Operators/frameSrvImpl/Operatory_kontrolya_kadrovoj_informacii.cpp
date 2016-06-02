@@ -2697,13 +2697,16 @@ int MApplication::SRAVN_SI_BKOI_impl(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	tmp_et = tmp_et.fromStdVector(et);
 	QStringList files = dir.entryList(QStringList() << "*.bin", QDir::NoDotAndDotDot | QDir::Files);
 	int unknown_aims_count = 0, find_aims_count = 0;
+
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	foreach(const QString& fname, files)
 	{
 		MessagesData msgs_data;
 		toProtocol(QString("Обработка файла %1").arg(fname));
 		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
 		Sleep(1);
-		if(catchMessagesFromOneFrame((dir.absolutePath() + "/" + fname).toStdString(), &msgs_data))
+		std::string str_std = codec->fromUnicode(dir.absolutePath() + "/" + fname);
+		if(catchMessagesFromOneFrame(str_std, &msgs_data))
 		{
 			toProtocol(QString("Ошибка обработки файла %1").arg(fname));
 			res = OTHER_ERROR;
@@ -2746,7 +2749,7 @@ int MApplication::SRAVN_SI_BKOI_impl(QString FAJL_ETALON, QString PUT_K_KADRAM)
 		toProtocol("Список целей, которые не были обнаружены:");
 		for(auto itr(tmp_et.begin()), end(tmp_et.end()); itr != end; ++itr)
 		{
-			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
+			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg((*itr)[MD::N_CEL].i_val)
 										.arg(mdcc.msgToString(*itr, compare_params)));
 		}
 	}

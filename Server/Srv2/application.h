@@ -71,6 +71,7 @@ enum ERROR_CODES
 #include "FRAMEModule.h"
 #include "STUFFModule.h"
 #include "N9010AModule.h"
+#include "DPO4054BModule.h"
 
 #include "Settings.h"
 
@@ -505,6 +506,17 @@ public slots:
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
 
+	int OSCIL_AVTOUSTANOVKA();
+	int OSCIL_MASHTAB_GORIZONTALNO(int ZNACHENIE, QString ED_IZM);
+	int OSCIL_MASHTAB_VERTIKALNO(int KANAL, int ZNACHENIE, QString ED_IZM);
+	int OSCIL_UROVEN(int KANAL, int ZNACHENIE, QString ED_IZM);
+	int OSCIL_ODINOCHNYJ_ZAPUSK();
+	int OSCIL_SOXRANIT_SIGNAL(QString IMYA, int ISTOCHNIK);
+	int OSCIL_ZAXVAT_SXS(int TRIGER);
+	int OSCIL_SNIMOK_EKRANA(QString IMYA_FAJLA);
+	int OSCIL_VYBOR_KANALA(QString SOSTOYANIE, int KANAL);
+	int OSCIL_STOP_PUSK(QString SOSTOYANIE);
+	int OSCIL_NASTR_PO_UMOLCH();
 		
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
@@ -527,9 +539,10 @@ public slots:
 	int PSP_IMIT_KADR(int PSP);
 	int FAJL_IMIT_KADR(QString IMYA);
 	int ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM);
-	int ZAPUSK_IMIT_BKOI(double VYX_NAPR);
+	int ZAPUSK_IMIT_BKOI(double VYX_NAPR, int CIKL);
 	int SBROS_IMIT_BKOI();
 	int OPROS_IMIT_BKOI(int& SOST);
+	int STOP_IMIT_BKOI();
 
 protected:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};

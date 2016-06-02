@@ -3,7 +3,7 @@
 
 int decode_utc(QDateTime _utc);
 
-UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX)
+UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX), time_ignore(false)
 {
 	state_KK = 0;
 	inf_KK = 0;
@@ -317,7 +317,18 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 	if (chan == CHANNEL_1)
 	{
 		if (_KS == time_KS)
-			time_KK = _data[0].toInt();
+		{
+			if (time_ignore)
+			{
+				time_ignore = false;
+				SSignalClass::Instance().toProtocol("Массив времени был принят, но проигнорирован по требованию оператора");
+			}
+			else
+			{
+				tmp_time_KK = _data[0].toInt();
+				time_array_timer.start(1000);
+			}
+		}
 		if (_KS == nav_KS)
 			nav_KK = _data[0].toInt();
 		if (_KS == orient_KS)
@@ -329,4 +340,43 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 		if (_KS == upr_KS)
 			upr_KK = _data[0].toInt();
 	}
+}
+
+void UKP_Imitator::time_array_timer_slot()
+{
+	time_KK = tmp_time_KK;
+	time_array_timer.stop();
+}
+
+bool UKP_Imitator::isEmpty()
+{
+	return imit_data.empty();
+}
+
+bool UKP_Imitator::is_ab_on()
+{
+	return ab_on;
+}
+
+int UKP_Imitator::Sost_imit_ukp()
+
+{
+	
+	if (is_ab_on())
+	{
+		return 2;
+	}
+	else
+		if(imit_data.isEmpty())
+		{
+			return 0;
+		}
+		else
+		{
+			return 1;
+		}
+}
+void UKP_Imitator::set_time_ignore()
+{
+	time_ignore = true;
 }

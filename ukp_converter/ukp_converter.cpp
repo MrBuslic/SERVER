@@ -52,7 +52,7 @@ int main(int argc, char** argv)
 		{
 			if (new_arr)
 			{
-				tmp_str = "ЗАДАТЬ_ДАННЫЕ_ИМИТ_УКП(\"ИМ\",\""+QTime().addSecs(cur_bv*4+time_add).toString("hh:mm:ss")+"\",[";
+				tmp_str = "ЗАДАТЬ_ДАННЫЕ_ИМИТ_УКП(\"ИМ\",\""+QTime(0,0,0,0).addSecs(cur_bv*4+time_add).toString("hh:mm:ss")+"\",[";
 			}
 			tmp_itr = in.readLine();
 			QStringList tmp_list = tmp_itr.split(" ", QString::SkipEmptyParts);

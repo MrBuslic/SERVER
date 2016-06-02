@@ -71,7 +71,7 @@ void N9010AModuleDevice::init()
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	
-	rs_socket.connectToHost(config.GetString("an_addr", "10.44.4.40"),5025); //FIXME: Oleg: hardcoded addr?
+	rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.218"),5025); //FIXME: Oleg: hardcoded addr?
 	if (!rs_socket.waitForConnected(5000))
 		throw N9010A_Err(QString("N9010A: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		
@@ -165,10 +165,10 @@ void N9010AModuleDevice::copy_save(QString fname)
 	}
 
 	qpath = dir.toNativeSeparators(qpath);
-	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname+tmptimes);
-	QString out_path = QString("\\\\192.168.1.218\\fromhere\\%1.png").arg(tmptimes);
+	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname+"_"+tmptimes);
+	QString out_path = QString("\\\\192.168.1.218\\fromhere\\%1.png").arg(fname+"_"+tmptimes);
 	Sleep(5000);
-	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(tmptimes).toLatin1()); 
+	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(fname+"_"+tmptimes).toLatin1()); 
 		if (!rs_socket.waitForBytesWritten(3000))
 			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
 			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);

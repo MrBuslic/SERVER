@@ -110,6 +110,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<RBStdModule>();
 		addModule<NRPZModule>();
 		addModule<N9010AModule>();
+		addModule<DPO4054BModule>();
 		addModule<TEST1003Module>();
 		addModule<STUFFModule>(false);
 		
