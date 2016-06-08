@@ -2430,85 +2430,98 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 }
 
 //Процедура получения результата анализа, возвращает код ошибки (0 при отсутствии ошибок)
-bool KadrStruct::GetAnalysisResult (const QByteArray& ba,								//Имя кадрового файла
+bool KadrStruct::GetAnalysisResult(const QByteArray& ba,								//Имя кадрового файла
 	QString &result,									//Строка с результатом анализа
 	QString &error_message,
 	int inf_types,
-	int ti_types) 
-{							//Сообщение об ошибке
-	//Очищаем строки с результатом анализа и сообщением об ошибке
-	result = "";
-	error_message = "";
-	//Переменная для получения общей информации об ошибках
-	bool res = true;
-	//Получаем поток со снятым ПСП
-	QVector<quint8> stream_without_psp;
-	if(ba.size() < string_length * string_count)
+	int ti_types)
+{
+	try
 	{
-		result = QString("Ошибка обработки текстовой информации размер кадра(%1 байт) меньше допустимого(%2 байт)").arg(ba.size()).arg(string_length * string_count);
-		error_message = result +".\r\n";
-		return false;
-	}
-	if (GetStreamWithoutPSP(ba, stream_without_psp) == false)
-	{
-		result = "Ошибка чтения из файла (снятия ПСП)\r\n";
-		error_message = "Ошибка чтения из файла (снятия ПСП) ";
-		return false;
-	}
-
-	if(inf_types & TEXT_INF)
-	{
-		//В цикле производим анализ массивов текстовой информации
-		for (int i = 0; i < text_array_list.size(); i++)
+		//Сообщение об ошибке
+		//Очищаем строки с результатом анализа и сообщением об ошибке
+		result = "";
+		error_message = "";
+		//Переменная для получения общей информации об ошибках
+		bool res = true;
+		//Получаем поток со снятым ПСП
+		QVector<quint8> stream_without_psp;
+		if (ba.size() < string_length * string_count)
 		{
-			//Создаем поток байт для текстовой информации
-			QVector<quint8> text_stream;
-			const TextInfo& ti = text_array_list.at(i);
-			if (GetStreamFromStream(stream_without_psp, string_length, 
-				ti.begin_string_text,  ti.end_string_text,  
-				ti.begin_text_character,  ti.end_text_character, text_stream) == false)
-			{
-				result = QString("Ошибка чтения из файла массива текстовой инфомации № %1.\r\n").arg(i);
-				error_message = QString("Ошибка чтения из файла массива текстовой инфомации № %1").arg(i);
-				return false;
-			}
-			//Производим анализ массива текстовой информации
-			QString text_result = "", err_str = "";
-			if (ti.GetAnalysisResult(text_stream, text_result, err_str, static_cast<TextInfo::INF_TYPES>(ti_types)) == false)
-			{
-				res = false;
-				error_message += err_str;
-			}
-			result += text_result;
+			result = QString("Ошибка обработки текстовой информации размер кадра(%1 байт) меньше допустимого(%2 байт)").arg(ba.size()).arg(string_length * string_count);
+			error_message = result + ".\r\n";
+			return false;
 		}
-	}
-	if(inf_types & VIDEO_INF)
-	{
-		//Анализируем видеоинформацию
-		if (video_params_array.size() > 0)
+		if (GetStreamWithoutPSP(ba, stream_without_psp) == false)
 		{
-			QString string;
-			QString temp_error_message;
-			bool video_res = GetVideoAnalysis(stream_without_psp, string, temp_error_message, vci_vect);
-			result += string;
-			if (video_res)
-				result += "Нет ошибок в видеоинформации.\r\n";
+			result = "Ошибка чтения из файла (снятия ПСП)\r\n";
+			error_message = "Ошибка чтения из файла (снятия ПСП) ";
+			return false;
+		}
+
+		if (inf_types & TEXT_INF)
+		{
+			//В цикле производим анализ массивов текстовой информации
+			for (int i = 0; i < text_array_list.size(); i++)
+			{
+				//Создаем поток байт для текстовой информации
+				QVector<quint8> text_stream;
+				const TextInfo& ti = text_array_list.at(i);
+				if (GetStreamFromStream(stream_without_psp, string_length,
+					ti.begin_string_text, ti.end_string_text,
+					ti.begin_text_character, ti.end_text_character, text_stream) == false)
+				{
+					result = QString("Ошибка чтения из файла массива текстовой инфомации № %1.\r\n").arg(i);
+					error_message = QString("Ошибка чтения из файла массива текстовой инфомации № %1").arg(i);
+					return false;
+				}
+				//Производим анализ массива текстовой информации
+				QString text_result = "", err_str = "";
+				if (ti.GetAnalysisResult(text_stream, text_result, err_str, static_cast<TextInfo::INF_TYPES>(ti_types)) == false)
+				{
+					res = false;
+					error_message += err_str;
+				}
+				result += text_result;
+			}
+		}
+		if (inf_types & VIDEO_INF)
+		{
+			//Анализируем видеоинформацию
+			if (video_params_array.size() > 0)
+			{
+				QString string;
+				QString temp_error_message;
+				bool video_res = GetVideoAnalysis(stream_without_psp, string, temp_error_message, vci_vect);
+				result += string;
+				if (video_res)
+					result += "Нет ошибок в видеоинформации.\r\n";
+				else
+				{
+					error_message += temp_error_message;
+					result += "Есть ошибки в видеоинформации.\r\n";
+					video_res = false;
+				}
+				res &= video_res;
+			}
+		}
+		/*if (res)
+			result += "Кадр верен.\r\n";
 			else
-			{
-				error_message += temp_error_message;
-				result += "Есть ошибки в видеоинформации.\r\n";
-				video_res = false;
-			}
-			res &= video_res;
-		}
-	}
-	/*if (res)
-		result += "Кадр верен.\r\n";
-	else
-		result += "Кадр содержит ошибки.\r\n";*/
+			result += "Кадр содержит ошибки.\r\n";*/
 
-	//Возвращаем результат преобразования
-	return res;
+		//Возвращаем результат преобразования
+		return res;
+	}
+	catch (const std::exception& e)
+	{
+		result += "Отладочная информация : исключение в KadrStruct::GetAnalysisResult" + QString(e.what());
+	}
+	catch (...)
+	{
+		result += "Отладочная информация: неизвестное исключение в KadrStruct::GetAnalysisResult";
+	}
+	return false;
 }
 
 
