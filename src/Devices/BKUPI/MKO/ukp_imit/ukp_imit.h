@@ -62,6 +62,7 @@ public:
 	*	\param _imit_data - маска ошибок
 	*/
 	void add_data(int subadr, int BV, QVariantList _data);
+	void add_data(QString file_name);
 	///Очистка данных
 	void clear_data();
 	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
