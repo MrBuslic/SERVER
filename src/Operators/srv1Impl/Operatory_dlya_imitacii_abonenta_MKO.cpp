@@ -98,6 +98,12 @@ int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVarian
 	return SUCCESS;
 }
 
+int MApplication::ZADAT_DANNYE_IMIT_UKP_FAJL_impl(QString FAJL)
+{
+	ukp_imitator->add_data(FAJL);
+	return SUCCESS;
+}
+
 int MApplication::OPROS_IMIT_UKP_impl(int& SOST)
 {
 	if(ukp_imitator != boost::shared_ptr<UKP_Imitator>())

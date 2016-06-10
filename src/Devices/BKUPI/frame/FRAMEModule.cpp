@@ -643,6 +643,7 @@ void BKOI_FrameModule::stop_imit()
 {
 	if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 	{
+		bkoi_thr->work = false;
 		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 		{
 			(*itr)->stop_frames();
@@ -651,19 +652,22 @@ void BKOI_FrameModule::stop_imit()
 		{
 			(*itr)->stop_frames();
 		}
-		bkoi_thr->work = false;
 	}
 }
 
 void BKOI_FrameModule::reset_imitator(bool shpk)
 {
+	bool thr_running = (bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning();
+	if (thr_running)
+	{
+		bkoi_thr->work = false;
+	}
 	if (shpk)
 	{
 		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 		{
-			if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
+			if (thr_running)
 			{
-				bkoi_thr->work = false;
 				(*itr)->stop_frames();
 			}
 			(*itr)->reset_frames();
@@ -677,7 +681,6 @@ void BKOI_FrameModule::reset_imitator(bool shpk)
 		{
 			if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
 			{
-				bkoi_thr->work = false;
 				(*itr)->stop_frames();
 			}
 			(*itr)->reset_frames();
@@ -727,8 +730,10 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 		work = true;
 		while (work)
 		{
+			SSignalClass::Instance().toProtocol("Начало цикла выдачи");
 			for (int i = 0; i < ols_to_write; i++)
 			{
+				SSignalClass::Instance().toProtocol(QString("Запущен ОЛС %1").arg(i));
 				int current_frames = (i == (ols_to_write - 1) ? (all_frames - i*FRAMES_BY_OLS) : FRAMES_BY_OLS);
 				if (shpk_frames_count)
 					dev_map_shpk[i]->start_frames(current_frames);
@@ -740,7 +745,7 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 				{
 					Sleep(100);
 					QCoreApplication::processEvents();
-					if (OLSModuleDevice::m_sent)
+					if (OLSModuleDevice::m_sent || (work != false))
 						break;
 				}
 				if (j == (current_frames * 4 * 11))
