@@ -860,6 +860,7 @@ public slots:
 	int OBNARUZHIT_AB(int MKO, int ADR, int& REZ);
 	int IMITACIYA_UKP(int VKL, QString BV);
 	int ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1);
+	int ZADAT_DANNYE_IMIT_UKP_FAJL(QString FAJL);
 	int OPROS_IMIT_UKP(int& SOST);
 	int IGNOR_VREMYA_UKP();
 

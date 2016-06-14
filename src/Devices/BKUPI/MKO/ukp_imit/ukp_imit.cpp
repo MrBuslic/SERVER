@@ -255,6 +255,35 @@ void UKP_Imitator::add_data(int subadr, int BV, QVariantList _data)
 	}
 }
 
+void UKP_Imitator::add_data(QString file_name)
+{
+	QFile ukp_file(file_name);
+	if (!ukp_file.exists())
+		throw std::exception("Передано имя несуществующего файла");
+	ukp_file.open(QIODevice::ReadOnly);
+	QDataStream ukp_stream(&ukp_file);
+	int BV;
+	QVariantList tmp_data_list;
+
+	while (!ukp_stream.atEnd())
+	{
+		ukp_stream >> BV;
+		ukp_stream >> tmp_data_list;
+
+		UKP_DATA::iterator ukp_itr = imit_data.find(BV);
+		if (ukp_itr == imit_data.end())
+			ukp_itr = imit_data.insert(BV, form_arrays());
+		ARRAY_DATA::iterator array_itr = ukp_itr->find(INF_SUBADR);
+		if (array_itr == ukp_itr->end())
+			throw std::exception("Недопустимый подадрес для имитатора УКП");
+		array_itr.value().new_array = true;
+		for (int i = 0; i < tmp_data_list.count(); ++ i)
+		{
+			array_itr.value().array_data[i+3] = tmp_data_list.at(i).toInt();
+		}
+	}
+}
+
 UKP_Imitator::ARRAY_DATA UKP_Imitator::form_arrays()
 {
 	ARRAY_DATA tmp_arrays;

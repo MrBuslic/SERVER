@@ -70,6 +70,7 @@ void DPO4054BModuleDevice::init()
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	
+	
 	rs_socket.connectToHost(config.GetString("osc_addr", "192.168.1.41"),4000); //FIXME: Oleg: hardcoded addr?
 	if (!rs_socket.waitForConnected(5000))
 		throw DPO4054B_Err(QString("DPO4054B: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
@@ -157,6 +158,10 @@ void DPO4054BModuleDevice::save_oscill(QString name, int ch)
 	QDateTime tmptime;
 	
 	QString strtmp = tmptime.currentDateTime().toString("dd-MM-yyyy hh.mm.ss");
+	rs_socket.write(QString("SAVE:WAVEFORM:FILEFORMAT INTERNal \r\n").arg(ch).arg(name).arg(ch).arg(strtmp).toLatin1());
+	if (!rs_socket.waitForBytesWritten(3000))
+		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	rs_socket.write(QString("SAVE:WAVEFORM CH%1,\"E:/%2 Ch%3 %4\"\r\n").arg(ch).arg(name).arg(ch).arg(strtmp).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
