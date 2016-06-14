@@ -220,5 +220,5 @@ void DPO4054BModuleDevice::default_setup()
 	rs_socket.write(QString("FPAnel:PRESS DEFaultsetup\r\n").toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
-		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);//ГДЕ РАБОТАЕТ?
 }
