@@ -175,7 +175,7 @@ enum BKOI_FRAME_IMIT_REZH
 class BKOI_FrameModule
 {
 protected:
-	BKOI_FrameModule(): shpk_frames_count(0), upk_frames_count(0) {}
+	BKOI_FrameModule() : shpk_frames_count(0), upk_frames_count(0) { bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
 private:
 	///Список зависимых устройств
 	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
