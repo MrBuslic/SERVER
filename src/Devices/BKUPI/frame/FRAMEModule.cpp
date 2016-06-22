@@ -642,18 +642,19 @@ void BKOI_FrameModule::start_imit()
 
 void BKOI_FrameModule::stop_imit()
 {
-	if ((bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>()) && bkoi_thr->isRunning())
+	if (bkoi_thr != boost::shared_ptr<BKOI_Frame_Thread>())
 	{
 		bkoi_thr->work = false;
-		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
-		{
-			(*itr)->stop_frames();
-		}
-		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
-		{
-			(*itr)->stop_frames();
-		}
 	}
+	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+	{
+		(*itr)->stop_frames();
+	}
+	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+	{
+		(*itr)->stop_frames();
+	}
+	
 }
 
 void BKOI_FrameModule::reset_imitator(bool shpk)
@@ -746,7 +747,7 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 				{
 					Sleep(100);
 					QCoreApplication::processEvents();
-					if (OLSModuleDevice::m_sent || (work != false))
+					if (OLSModuleDevice::m_sent || (work == false))
 						break;
 				}
 				if (j == (current_frames * 4 * 11))
@@ -758,6 +759,8 @@ void BKOI_FrameModule::BKOI_Frame_Thread::run()
 						dev_map_upk[i]->stop_frames();
 					return;
 				}
+				if (!work)
+					break;
 			}
 			if (!cycle)
 				work = false;

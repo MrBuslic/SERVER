@@ -190,7 +190,7 @@ private:
 	class BKOI_Frame_Thread : public QThread
 	{
 	public:
-		BKOI_Frame_Thread() : QThread() {}
+		BKOI_Frame_Thread() : QThread() { setObjectName("bkoi_thr"); }
 		DEV_MAP dev_map_shpk;
 		DEV_MAP dev_map_upk;
 		int shpk_frames_count;
