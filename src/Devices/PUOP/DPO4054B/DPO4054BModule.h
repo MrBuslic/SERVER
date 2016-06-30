@@ -3,6 +3,7 @@
 #pragma warning (push, 0)
 #include <QTcpSocket>
 #pragma warning (pop)
+#include <QTimer>
 /**
 *	\class DPO4054B_Err
 *	\brief Класс описывающий ошибки DPO4054B
@@ -24,8 +25,9 @@ public:
 *	\class NRPZModuleDevice
 *	\brief Класс устройств NRP-Z
 */
-class DPO4054BModuleDevice : public HWDevice
+class DPO4054BModuleDevice : public QObject, public HWDevice
 {
+	Q_OBJECT
 public:
 	/**
 	*	\brief Конструктор класса DPO4054BModuleDevice
@@ -79,7 +81,9 @@ public:
 	void select_channel(QString sost, int ch);
 	void stop_pusk(QString SOSTOYANIE);
 	void default_setup();
-
+	void singleSeqPause(int val);
+public slots:
+	void SlotSingleSeq();
 };
 
 
