@@ -227,3 +227,13 @@ void DPO4054BModuleDevice::default_setup()
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 }
+
+void DPO4054BModuleDevice::singleSeqPause(int val)
+{
+	QTimer::singleShot(val, this, SLOT(SlotSingleSeq()));
+}
+
+void DPO4054BModuleDevice::SlotSingleSeq()
+{
+	singleSeq();
+}

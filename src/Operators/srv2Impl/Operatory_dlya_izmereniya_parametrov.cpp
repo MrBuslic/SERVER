@@ -1547,3 +1547,10 @@ int MApplication::OSCIL_NASTR_PO_UMOLCH_impl()
 	DPO->default_setup();
 	return SUCCESS;
 }
+
+int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA_impl(int ZNACHENIE)
+{
+	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
+	DPO->singleSeqPause(ZNACHENIE);
+	return SUCCESS;
+}
