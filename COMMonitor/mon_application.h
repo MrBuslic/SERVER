@@ -90,7 +90,7 @@ public slots:
 		double _timeStart, double _timeEnd, double _waitTime, 
 		const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId);
 
-	void getMkoXChgMatchedMessages(int xchgId, bool& success, QVariant& result);
+	void getMkoXChgMatchedMessages(int xchgId, bool& success, QVariantList& result);
 
 	void terminateMkoXChgWatch(int xchgId, bool& success, int& outState);
 

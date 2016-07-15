@@ -199,14 +199,14 @@ void MonAppl::getXChgState( int id, int& state )
 	state = mko_monitor->getXChgState(id);
 }
 
-void MonAppl::getMkoXChgMatchedMessages(int xchgId, bool& success, QVariant& result)
+void MonAppl::getMkoXChgMatchedMessages(int xchgId, bool& success, QVariantList& result)
 {
 	CallProfiler pf_timer(&file_prof, "getMkoXChgMatchedMessages", 2000);
-	QVariantList tmp;
 
-	success = mko_monitor->getMkoXChgMessages(xchgId, tmp);
-	result = QVariant(tmp);
+
+	success = mko_monitor->getMkoXChgMessages(xchgId, result);
 }
+	
 
 void MonAppl::setupOKsWatcher(bool activeFlag)
 {
