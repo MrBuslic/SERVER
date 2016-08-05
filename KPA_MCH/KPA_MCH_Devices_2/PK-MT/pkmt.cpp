@@ -407,33 +407,36 @@ int Pkmt::getReport(int waiting_time_max)
 
 int Pkmt::checkImssConfiguration(const QVariantList &parameters, bool once, int waiting_time_max)
 {
-	for(int i=0; i<parameters.size(); i++)
+	for (int i = 0; i<parameters.size(); i++)
 	{
 		int imss_number = parameters[i].toList().at(0).toUInt();
-		imss_[imss_number-1].etalon_ = makeDataBlock("Загрузить режимы ИМСС", parameters[i].toList()).right(11);
+		imss_[imss_number - 1].etalon_ = makeDataBlock("Загрузить режимы ИМСС", parameters[i].toList()).right(11);
 	}
 
 	int res = LOGIC_ERROR;
 	int count = waiting_time_max / 5;
-	if(once || (!count))
+	int success_count = 0;
+
+	if (once || (!count))
 	{
 		sendCommand("Передать информацию о режимах ИМСС");
 		res = getReport();
 	}
 	else
 	{
-		while((--count >= 0) && (res == LOGIC_ERROR))
+		while ((--count >= 0) && (success_count != 3))
 		{
 			Sleep(5000);
 			sendCommand("Передать информацию о режимах ИМСС");
 			res = getReport();
+			res ? success_count = 0 : success_count++;
 		}
 	}
 
-	for(int i=0; i<3; i++)
+	for (int i = 0; i<3; i++)
 	{
-		if((!imss_[i].etalon_.isEmpty()) && (!imss_[i].result))
-			message_list_.append(QString("Ошибка при настройке ИМСС №%1").arg(i+1));
+		if ((!imss_[i].etalon_.isEmpty()) && (!imss_[i].result))
+			message_list_.append(QString("Ошибка при настройке ИМСС №%1").arg(i + 1));
 	}
 
 	clearImssConf();
