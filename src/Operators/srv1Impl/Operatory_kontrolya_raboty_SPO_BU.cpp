@@ -244,6 +244,15 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 
 int MApplication::POLUCHIT_SD_NPK_MKO_impl(int ID, QVariant& DANNYE)
 {
+	//OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
+	//commonLib::MonAppl* mon = omni.get_Monitor();
+	toProtocol("Оператор устарел. Для получения слов данных выполните оператор ПОЛУЧИТЬ_ВСЕ_СД_НПК_МКО");
+	return NOT_IMPLEMENTED;
+}
+
+
+int MApplication::POLUCHIT_VSE_SD_NPK_MKO_impl(int ID, QVariantList& DANNYE)
+{
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	commonLib::MonAppl* mon = omni.get_Monitor();
 

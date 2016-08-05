@@ -770,6 +770,7 @@ public slots:
 	int DA_NPK_MKO(int ID);
 	int NET_NPK_MKO(int ID);
 	int POLUCHIT_SD_NPK_MKO(int ID, QVariant& DANNYE);
+	int POLUCHIT_VSE_SD_NPK_MKO(int ID, QVariantList& DANNYE);
 
 /////////////////сервисные и технологические команды/////////////////
 
