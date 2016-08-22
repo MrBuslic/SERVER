@@ -158,11 +158,12 @@ void DPO4054BModuleDevice::save_oscill(QString name, int ch)
 	QDateTime tmptime;
 	
 	QString strtmp = tmptime.currentDateTime().toString("dd-MM-yyyy hh.mm.ss");
+	QString format = ".isf";
 	rs_socket.write(QString("SAVE:WAVEFORM:FILEFORMAT INTERNal \r\n").arg(ch).arg(name).arg(ch).arg(strtmp).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
-	rs_socket.write(QString("SAVE:WAVEFORM CH%1,\"E:/%2 Ch%3 %4\"\r\n").arg(ch).arg(name).arg(ch).arg(strtmp).toLatin1());
+	rs_socket.write(QString("SAVE:WAVEFORM CH%1,\"E:/%2 Ch%3 %4%5\"\r\n").arg(ch).arg(name).arg(ch).arg(strtmp).arg(format).toLatin1());
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
@@ -226,4 +227,14 @@ void DPO4054BModuleDevice::default_setup()
 	if (!rs_socket.waitForBytesWritten(3000))
 		throw DPO4054B_Err(QString("DPO4054B: Ошибка передачи данных при"
 		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+}
+
+void DPO4054BModuleDevice::singleSeqPause(int val)
+{
+	QTimer::singleShot(val, this, SLOT(SlotSingleSeq()));
+}
+
+void DPO4054BModuleDevice::SlotSingleSeq()
+{
+	singleSeq();
 }

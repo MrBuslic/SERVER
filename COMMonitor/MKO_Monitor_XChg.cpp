@@ -113,18 +113,20 @@ bool Mko_Monitor::getMkoXChgMessages(int xchgId, QVariantList& outMsgs)
 	BaseXChgListener* pList = it->second;
 	auto& msgs = pList->getMatchedMessages();
 
+
+
 	for (auto it = msgs.cbegin(); it != msgs.cend(); ++it)
 	{
-		const OMNI_msg& msg = *it;
+	const OMNI_msg& msg = *it;
 
-		QVariantList msgInfo;
-		if (msg.noReply)
-			msgInfo << OMNIBUS_INTERFACE::NO_SWD << QVariant(QVariantList());
-		else
-			msgInfo << msg.swd << QVariant(msg.words);
+	if (msg.noReply)
+		outMsgs << OMNIBUS_INTERFACE::NO_SWD << 0;
+	else
+		outMsgs << msg.swd << msg.words.length() << msg.words;
 
-		outMsgs << QVariant(msgInfo);
 	}
+
+	
 
 	return true;
 }
