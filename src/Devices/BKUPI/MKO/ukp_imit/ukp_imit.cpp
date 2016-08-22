@@ -192,11 +192,13 @@ void UKP_Imitator::bku_timer_slot()
 	{
 		//SErrorLog::Instance().writeln(e.what());
 		SSignalClass::Instance().toProtocol(QString("Исключение в имитаторе УКП: %1").arg(e.what()));
+		bku_timer.stop();
 	}
 	catch(...)
 	{
 		//SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
 		SSignalClass::Instance().toProtocol("Неизвестное исключение в имитаторе УКП");
+		bku_timer.stop();
 	}
 }
 
@@ -367,7 +369,13 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 		if (_KS == mci_KS)
 			mci_KK = _data[0].toInt();
 		if (_KS == upr_KS)
+		{
 			upr_KK = _data[0].toInt();
+			if ((_data[1].toInt() & 0x10) != 0)
+			{
+				ab->reset_list(INF_SUBADR);
+			}
+		}
 	}
 }
 

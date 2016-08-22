@@ -292,6 +292,7 @@ public:
 	{
 		return listeners.find(sub_addr) != listeners.end();
 	}
+	void reset_list(int sub_addr);
 protected:
 	/**
 	 * \brief Функция асинхронного запроса на чтение данных

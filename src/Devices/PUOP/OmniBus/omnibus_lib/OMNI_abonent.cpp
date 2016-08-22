@@ -53,6 +53,13 @@ bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short*
 	return true;
 }
 
+void OMNI_Abonent::reset_list(int sub_addr)
+{
+	auto itr = addrCacheList.find(sub_addr);
+	if (itr != addrCacheList.end())
+		addrCacheList.erase(sub_addr);
+}
+
 bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned short* words)
 {
 	int tail_words = word_count % max_send_words;
