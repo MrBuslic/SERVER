@@ -318,6 +318,13 @@ void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
+
+	//if (omnibus2 != OMNI_PTR())
+	//{
+		//tmp_mon = omnibus2->getMonitor();
+		//tmp_mon->fetch_all_chans(msgs);
+	//}
+
 }
 
 void Mko_Monitor::end_thread()
@@ -495,13 +502,32 @@ void Mko_Monitor::ReadMKOMessages()
 void Mko_Monitor::InitOmniInterface()
 {
 	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+//	omnibus = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor();
+	//try
+	//{
+	//	omnibus2 = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_2, CORE_1));
+	//}
+	//catch (std::exception)
+	//{
+	//	int bbb = 7;
+	//}
+	//omnibus2->addMonitor();
+
+
 }
 
 void Mko_Monitor::DeinitOmniInterface()
 {
 	omnibus->removeMonitor();
 	omnibus.reset();
+
+	//if (omnibus2 != OMNI_PTR())
+	//{
+	//	omnibus2->removeMonitor();
+	//	omnibus2.reset();
+
+	//}
 }
 
 void Mko_Monitor::reset_monitor()
