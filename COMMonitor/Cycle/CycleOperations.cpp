@@ -349,6 +349,9 @@ namespace BUCycle
 
 	bool OnboardTimeWaitOperation::Setup()
 	{
+
+		SBU_Logger::Instance().write("OnboardTimeWaitOperation::Setup");
+
 		if (startTime <= 0.0)
 			return false;
 
@@ -364,6 +367,7 @@ namespace BUCycle
 		pExt->setupListener(pListener, true);
 
 		return true;
+		SBU_Logger::Instance().write("OnboardTimeWaitOperation::Setup return");
 	}
 
 	void OnboardTimeWaitOperation::ForceStop()
@@ -385,6 +389,7 @@ namespace BUCycle
 
 	void OnboardTimeWaitOperation::onExchangeResult(BaseXChgListener* pXChgListener)
 	{
+		SBU_Logger::Instance().write("OnboardTimeWaitOperation::onExchangeResult");
 		XChgMon::XChgState state = pXChgListener->getCurrentState();
 
 		pXChgListener->disconnect();
@@ -392,10 +397,12 @@ namespace BUCycle
 
 		if (state != XChgMon::XS_Seen)
 		{
+			SBU_Logger::Instance().write("OnboardTimeWaitOperation::onExchangeResult fail completed");
 			emit Completed("Неожиданное состояние обмена (ожидание уже прошедшего отсчёта БВ?)");
 			return;
 		}
 
+		SBU_Logger::Instance().write("OnboardTimeWaitOperation::onExchangeResult completed");
 		emit Completed();
 		//pXChgListener->deleteLater();
 	}

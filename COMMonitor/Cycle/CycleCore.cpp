@@ -45,6 +45,7 @@ namespace BUCycle
 
 	void Stage::onInitialOpCompleted(QString result)
 	{
+		SBU_Logger::Instance().write("Stage::onInitialOpCompleted");
 		//if (sender() != initialOp)
 		//	throw std::logic_error("Ошибка сваязности шагов");
 
@@ -55,6 +56,8 @@ namespace BUCycle
 
 		if (result.isEmpty())
 		{
+			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Начальная операция: %1, %2 - успех")\
+				.arg(initialOp->Description()).arg(timeLimits));
 			operationResults.append(QString("Начальная операция: %1, %2 - успех")\
 				.arg(initialOp->Description()).arg(timeLimits));
 
@@ -74,11 +77,17 @@ namespace BUCycle
 			}
 
 			currentState = ss_WaitingOperaton;
+			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Циклограмма, шаг %1: Ожидание операции: %2")\
+				.arg(id).arg((*currentOp)->Description()));
+
 			pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Ожидание операции: %2")\
 				.arg(id).arg((*currentOp)->Description()));
 		}
 		else
 		{
+			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Начальная операция: %1, %2 - %3")\
+				.arg(initialOp->Description()).arg(timeLimits).arg(result));
+
 			operationResults.append(QString("Начальная операция: %1, %2 - %3")\
 				.arg(initialOp->Description()).arg(timeLimits).arg(result));
 			return reportResult(false);

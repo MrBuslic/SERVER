@@ -5,9 +5,40 @@
 #include "CycleOperations.h"
 #include "BU_ArrayIDs.h"
 #include <QDateTime>
+#include <QCoreApplication>
+#include <QFile>
+#include <QTextStream>
+#include <loki/Singleton.h>
+
+#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
 namespace BUCycle
 {
+	class BU_Logger
+	{
+	private:
+		BU_Logger()
+		{
+			log_file_name = QCoreApplication::applicationDirPath() + "/common.log"; 			
+			QFile log_file(log_file_name);
+			log_file.open(QIODevice::WriteOnly);
+			log_file.close();
+		}
+		QString log_file_name;
+		friend struct Loki::CreateUsingNew<BU_Logger>;
+	public:
+		void write(QString msg)
+		{
+			QFile log_file(log_file_name);
+			log_file.open(QIODevice::Append);
+			QTextStream log_stream(&log_file);
+			log_stream << msg << "\n";
+			log_file.close();
+		}
+	};
+
+	SINGLETON_DEF(BU_Logger);
+
 	// Методы, предоставляемые элементам циклограммы
 	class ILineAccessor : public QObject
 	{

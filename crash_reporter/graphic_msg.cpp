@@ -105,7 +105,34 @@ void _cdecl MsgCatcher::ShowClientCrashed(void* context, const ClientInfo* clien
 	}
 	OutputDebugString(line);
 
-	signal_emitter->emitShowMsg(params, *dump_path, "Crash detected", QString::fromWCharArray(line));
+
+	int nn = dump_path->find_last_of(L"\\");
+	std::wstring dump_name = dump_path->substr(nn + 1);
+	nn = dump_name.find_last_of(L".");
+	dump_name = dump_name.substr(0, nn);
+	QProcess walk_proc;
+	std::string utf_dump_path = WideToUTF8(*dump_path);
+
+	walk_proc.start("c:\\Dumps\\minidump_stackwalk\\minidump_stackwalk.exe", QStringList() << QString(utf_dump_path.c_str())/* << "c:\\Dumps\\syms"*/);
+	walk_proc.waitForFinished();
+	QByteArray tmp_arr = walk_proc.readAll();
+	QFile walk_file("c:\\Dumps\\walk.txt");
+	QString ttt;
+	walk_file.open(QIODevice::WriteOnly);
+	walk_file.write(tmp_arr);
+	walk_file.close();
+	std::wstring zip_name = params[std::wstring(L"prod")] + std::wstring(L"_") + dump_name;
+	std::wstring zip_path = std::wstring(L"c:\\Dumps\\") + zip_name + std::wstring(L".zip");
+	HZIP hz = CreateZip(zip_path.c_str(), "");
+	ZipAdd(hz, (dump_name + L".dmp").c_str(), dump_path->c_str());
+	QString pdb_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".pdb";
+	QString log_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".log";
+	ZipAdd(hz, L"pdb_file.pdb", pdb_file_path.toStdWString().c_str());
+	ZipAdd(hz, L"log_file.log", log_file_path.toStdWString().c_str());
+	ZipAdd(hz, L"walk.txt", L"c:\\Dumps\\walk.txt");
+	CloseZip(hz);
+
+	//signal_emitter->emitShowMsg(params, *dump_path, "Crash detected", QString::fromWCharArray(line));
 
 }
 
