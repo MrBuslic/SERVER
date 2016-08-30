@@ -29,7 +29,7 @@ OMNI_Controller::OMNI_Controller(OMNIBUS_INTERFACE* omni_interface, CHANNELS cha
 	int errval = BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
 
 	if (errval < 0)
-		throw OMNI_CTRL_Error((boost::format("Ошибка конфигурирования канала %i в режиме контроллера (код ошибки 0x%X)") % cur_channel % errval).str().c_str(),errval);
+		throw OMNI_CTRL_Error((boost::format("Ошибка конфигурирования канала %i в режиме контроллера (код ошибки 0x%X %s)") % cur_channel % errval % BTICard_ErrDescStr(errval, card_interface->getCardDescriptor())).str().c_str(), errval);
 
 	BTI1553_BCSchedFrame(FRAME_WIDTH_MKSEC, cur_channel, cur_core);
 
@@ -72,7 +72,7 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	last_swd = OMNIBUS_INTERFACE::NO_SWD;
 	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
 	if (errval < 0)
-		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X)") % errval).str().c_str(),errval);
+		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X %s)") % errval % BTICard_ErrDescStr(errval, card_interface->getCardDescriptor())).str().c_str(), errval);
 
 
 	if (Msg->errflags & (MSGERR1553_NORESP) )

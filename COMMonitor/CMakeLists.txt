@@ -120,9 +120,9 @@ set (CMAKE_AUTOMOC ON)
 
 #source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/)
+include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/  ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src)
 
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib)
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 add_executable(COMMon WIN32 ${SOURCES} 
 			  ${HEADERS} 
@@ -130,8 +130,8 @@ add_executable(COMMon WIN32 ${SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB #logging.lib 
-							Winmm.lib)
+target_link_libraries (${PROJECT} ${Boost_LIBRARIES} qtservice.lib BTI1553.LIB BTICARD.LIB #logging.lib Winmm.lib
+							 common.lib crash_generation_client.lib exception_handler.lib)
 
 qt5_use_modules(COMMon Core Widgets Gui Network AxServer AxContainer)
 

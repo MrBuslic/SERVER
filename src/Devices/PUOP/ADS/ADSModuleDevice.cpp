@@ -193,24 +193,35 @@ bool ADSModuleDevice::check_data_pyro(INT_VECT chans)
 			if ( (pyro_channels[i].pyro_impulses[BELOW].count() == 1) && (pyro_channels[i].pyro_impulses[ABOVE].count() == 2) )
 			{
 				int tmp_len = pyro_channels[i].pyro_impulses[BELOW][0].end_ind - pyro_channels[i].pyro_impulses[BELOW][0].begin_ind;
-				if ( (tmp_len < 2) || (tmp_len > 20) )
+				if ( (tmp_len < 1) || (tmp_len > 20) )
 				{
 					res = false;
 					err_list << QString("Длительность импульса не норма на канале %1 (%2 импульсов)").arg(i+1).arg(tmp_len);
+					err_list << "Импульсы ниже:";
+					for (int j = 0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
+						err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
+					err_list << "Импульсы между:";
+					for (int j = 0; j < pyro_channels[i].pyro_impulses[BETWEEN].count(); j++)
+						err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BETWEEN][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BETWEEN][j].end_ind);
+					err_list << "Импульсы над:";
+					for (int j = 0; j < pyro_channels[i].pyro_impulses[ABOVE].count(); j++)
+						err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[ABOVE][j].begin_ind).arg(pyro_channels[i].pyro_impulses[ABOVE][j].end_ind);
+
 				}
 			}
 			else
 			{
 				res = false;
 				err_list << QString("Не норма на ожидаемом канале %1").arg(i+pyro_ads_start_chan+1);
+
 				err_list << "Импульсы ниже:";
-				for (int j =0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
+				for (int j = 0; j < pyro_channels[i].pyro_impulses[BELOW].count(); j++)
 					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BELOW][j].end_ind);
 				err_list << "Импульсы между:";
-				for (int j =0; j < pyro_channels[i].pyro_impulses[BETWEEN].count(); j++)
+				for (int j = 0; j < pyro_channels[i].pyro_impulses[BETWEEN].count(); j++)
 					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[BETWEEN][j].begin_ind).arg(pyro_channels[i].pyro_impulses[BETWEEN][j].end_ind);
 				err_list << "Импульсы над:";
-				for (int j =0; j < pyro_channels[i].pyro_impulses[ABOVE].count(); j++)
+				for (int j = 0; j < pyro_channels[i].pyro_impulses[ABOVE].count(); j++)
 					err_list << QString(" Начало импульса %1 конец импульса %2").arg(pyro_channels[i].pyro_impulses[ABOVE][j].begin_ind).arg(pyro_channels[i].pyro_impulses[ABOVE][j].end_ind);
 
 			}
