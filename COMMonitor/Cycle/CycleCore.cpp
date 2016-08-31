@@ -51,12 +51,15 @@ namespace BUCycle
 
 		initialOp->disconnect();
 
+		SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Циклограмма, шаг %1: Начальная операция завершена: %2 (%3)")\
+			.arg(id).arg(initialOp->Description()).arg(result.isEmpty() ? "успех" : result));
+
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Начальная операция завершена: %2 (%3)")\
 			.arg(id).arg(initialOp->Description()).arg(result.isEmpty() ? "успех" : result));
 
 		if (result.isEmpty())
 		{
-			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Начальная операция: %1, %2 - успех")\
+			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString(" Начальная операция: %1, %2 - успех")\
 				.arg(initialOp->Description()).arg(timeLimits));
 			operationResults.append(QString("Начальная операция: %1, %2 - успех")\
 				.arg(initialOp->Description()).arg(timeLimits));
@@ -77,7 +80,7 @@ namespace BUCycle
 			}
 
 			currentState = ss_WaitingOperaton;
-			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Циклограмма, шаг %1: Ожидание операции: %2")\
+			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString(" Циклограмма, шаг %1: Ожидание операции: %2")\
 				.arg(id).arg((*currentOp)->Description()));
 
 			pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Ожидание операции: %2")\
@@ -85,7 +88,7 @@ namespace BUCycle
 		}
 		else
 		{
-			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString("Начальная операция: %1, %2 - %3")\
+			SBU_Logger::Instance().write("Stage::onInitialOpCompleted" + QString(" Начальная операция: %1, %2 - %3")\
 				.arg(initialOp->Description()).arg(timeLimits).arg(result));
 
 			operationResults.append(QString("Начальная операция: %1, %2 - %3")\
@@ -96,6 +99,7 @@ namespace BUCycle
 
 	void Stage::onOperationCompleted(QString result)
 	{
+		SBU_Logger::Instance().write("Stage::onOperationCompleted");
 		//if (sender() != *currentOp)
 		//	throw std::logic_error("Ошибка связности шагов");
 
@@ -103,10 +107,16 @@ namespace BUCycle
 
 		noFailures &= result.isEmpty();
 
+
 		QString opRes = result.isEmpty() ? "успех" : result;
+		SBU_Logger::Instance().write("Stage::onOperationCompleted " + QString("Операция %1 - %2")\
+			.arg((*currentOp)->Description()).arg(opRes));
+
 		operationResults.append(QString("Операция %1 - %2")\
 			.arg((*currentOp)->Description()).arg(opRes));
 
+		SBU_Logger::Instance().write("Stage::onOperationCompleted " + QString("Циклограмма, шаг %1: Операция завершена: %2 (%3)")\
+			.arg(id).arg((*currentOp)->Description()).arg(opRes));
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Операция завершена: %2 (%3)")\
 			.arg(id).arg((*currentOp)->Description()).arg(opRes));
 
@@ -122,10 +132,13 @@ namespace BUCycle
 				)
 			)
 		{
+			SBU_Logger::Instance().write("Stage::onOperationCompleted" + (*currentOp)->Description() + ": ошибка установки операции");
 			operationResults.append((*currentOp)->Description() + ": ошибка установки операции");
 			return reportResult(false);
 		}
 
+		SBU_Logger::Instance().write("Stage::onOperationCompleted" + QString("Циклограмма, шаг %1: Выполнение операции: %2")\
+			.arg(id).arg((*currentOp)->Description()));
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Выполнение операции: %2")\
 			.arg(id).arg((*currentOp)->Description()));
 	}
