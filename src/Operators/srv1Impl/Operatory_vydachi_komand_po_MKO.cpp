@@ -17,7 +17,14 @@ int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 	return SUCCESS;
 }
 
+int MApplication::USTANOVIT_VREMYA_OTVETA_impl(int A, int MKO, int T)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
+	(*tmp_handler)->getAbonent(CHANNELS(MKO), A)->set_resp_time(T);
+
+	return SUCCESS;
+}
 
 int MApplication::USTANOVIT_LINIYA_MKO_impl(QString LINIYA)
 {
