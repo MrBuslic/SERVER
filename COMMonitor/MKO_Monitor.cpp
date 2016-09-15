@@ -224,7 +224,9 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pOKNPKVerifyer->SetActive(true);
 
 	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
+#ifdef MULITHREADED_LISTENERS
 	pCommitter->start();
+#endif
 
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
@@ -252,7 +254,9 @@ Mko_Monitor::~Mko_Monitor()
 
 	delete okStates;
 
+#ifdef MULITHREADED_LISTENERS
 	pCommitter->quit();
+#endif
 	pCommitter.reset();
 }
 
@@ -468,11 +472,14 @@ void Mko_Monitor::ReadMKOMessages()
 		//	return l.raw_time_stamp < r.raw_time_stamp;	
 		//});
 
-		for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
-		{
-			pCommitter->push_msg(*i);
-		}
-
+		//for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
+		//{
+		//	pCommitter->push_msg(*i);
+		//}
+		pCommitter->push_msgs(msgs);
+#ifndef MULITHREADED_LISTENERS
+		pCommitter->ProcessMessages();
+#endif
 		CheckAwaitedKSs(msgs);
 		//addDebugMessages(QVariantList() << QVariant(QString("read_mko %1").arg(msgs.size())));
 		//emit ProcessMessages();

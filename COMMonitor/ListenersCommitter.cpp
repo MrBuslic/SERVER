@@ -8,7 +8,11 @@ ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor
 	file_prof(QString("c:/%1_committer_profiler.txt")
 	.arg(QDateTime::currentDateTime().toString("hh.mm.ss.z_dd_MM_yyyy")))
 {
+//#ifdef MULITHREADED_LISTENERS
+	// Таймер в однопоточном режиме нужен, чтобы прибить листенеры 
+	// до смерти объектов циклограммы.
 	startTimer(TIMER_DELAY);
+//#endif
 }
 
 void ListenersCommitter::run()
@@ -24,6 +28,13 @@ void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1
 	CallProfiler pf_timer(&file_prof, "push_msg", 200);
 	QMutexLocker lock(&list_mutex);
 	msgs_1.push_back(msg_1);
+}
+
+void ListenersCommitter::push_msgs(const SEQ_Handler::MSGLIST& msgs)
+{
+	CallProfiler pf_timer(&file_prof, "push_msgs", 400);
+	QMutexLocker lock(&list_mutex);
+	std::copy(msgs.begin(), msgs.end(), std::back_inserter(msgs_1));
 }
 
 void ListenersCommitter::ProcessMessages()

@@ -27,6 +27,8 @@ public slots:
 public:
 	// ƒобавление сообщени€ в цепочку обработки
 	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1);
+	// ƒобавление нескольких сообщений в цепочку обработки
+	void push_msgs(const SEQ_Handler::MSGLIST& msgs);
 	// ќстановка потока
 	ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners);
 protected:
