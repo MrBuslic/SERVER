@@ -13,6 +13,11 @@ namespace bl = boost::lambda;
 #include <algorithm>
 #pragma warning (pop)
 
+void OMNI_Abonent::set_resp_time(int mks)
+{
+	BTI1553_RTResponseTimeSet(mks, address, cur_channel, cur_core);
+}
+
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {
 	//Trace T("OMNI_Abonent::OMNI_Abonent");
@@ -24,7 +29,7 @@ OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, 
 
 	//T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
 
-	int errval = BTI1553_RTConfig(RTCFG1553_DEFAULT/*|RTCFG1553_TERMONAB*/, address, cur_channel, cur_core);
+	int errval = BTI1553_RTConfig(RTCFG1553_DEFAULT|RTCFG1553_RESPONSEA/*|RTCFG1553_TERMONAB*/, address, cur_channel, cur_core);
 
 	if (errval < 0)
 		throw OMNI_AB_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме абонента (код ошибки 0x%X)") % cur_channel % cur_core % errval).str().c_str(),errval);

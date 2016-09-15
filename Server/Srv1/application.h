@@ -585,6 +585,7 @@ public slots:
 	int USTANOVIT_LINIYA_MKO(QString LINIYA);
 	int USTANOVIT_ISKAZHENIYA_MKO(QString IMYA, int ZNACH, int CHISLO, int POZ, int BIT);
 	int SNYAT_ISKAZHENIYA_MKO();
+	int USTANOVIT_VREMYA_OTVETA(int A, int MKO, int T);
 	int ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1);
 	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);
 	int VYDAT_OU_NEP(QString IMYA, int A);
