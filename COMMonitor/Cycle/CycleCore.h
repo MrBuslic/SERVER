@@ -12,7 +12,9 @@
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
 
-#ifdef MON_INDIRECT_CYCLOGRAM_CONNECTIONS
+#define MON_AUTO_CYCLOGRAM_CONNECTIONS
+
+#ifdef MON_AUTO_CYCLOGRAM_CONNECTIONS
 #define CORECONNTYPE 
 #else
 #define CORECONNTYPE , Qt::DirectConnection

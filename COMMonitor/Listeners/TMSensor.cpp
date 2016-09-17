@@ -63,7 +63,7 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 		return;
 
 	if(vals.count() < word_num)
-		throw std::exception(QString("Неверная длина сообщения %1, требуется %2")
+		throw ListenerError(QString("TMSensor: Неверная длина сообщения %1, требуется %2")
 							.arg(vals.count()).arg(word_num).toStdString().c_str());
 
 	quint16 val = vals[word_num - 1].toUInt();
@@ -188,11 +188,11 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	if(!dir.exists())
 		dir.mkpath(dir.absolutePath());
 
-	QString tm_log = QString("%1/%2_tm.log").arg(dir.absolutePath())
-			.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd.MM.yyyy"));
+	//QString tm_log = QString("%1/%2_tm.log").arg(dir.absolutePath())
+	//		.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"));
 
-	file.setFileName(tm_log);
-	file.open(QIODevice::WriteOnly | QIODevice::Text);
+	//file.setFileName(tm_log);
+	//file.open(QIODevice::WriteOnly | QIODevice::Text);
 
 	//формирование списка панелей(групп)
 	QSettings st(st_path, QSettings::IniFormat);
@@ -225,15 +225,15 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	}
 
 	//запись списка панелей(групп) в файл журналирования ТМ
-	QStringList p_list;
-	getPanelNames(p_list);
-	QString tmp_str = "";
-	num = 0;
-	foreach(const QString& str, p_list)
-		tmp_str += QString("\t%1: %2").arg(++num).arg(str);
+	//QStringList p_list;
+	//getPanelNames(p_list);
+	//QString tmp_str = "";
+	//num = 0;
+	//foreach(const QString& str, p_list)
+	//	tmp_str += QString("\t%1: %2").arg(++num).arg(str);
 
-	file.write(tmp_str.toUtf8());
-	file.flush();
+	//file.write(tmp_str.toUtf8());
+	//file.flush();
 
 	foreach(const PanelData* p, panel_list)
 	{
@@ -277,18 +277,19 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	}
 	///////////////////////////////////////////////////////////////////////////////////////
 
-	file.write(QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ").toUtf8());
+	//file.write(QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ").toUtf8());
 
 	QVariantList tm_list;
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
-		file.write(QString("\t%1: ").arg((*itr)->getNum()).toUtf8());
+		//file.write(QString("\t%1: ").arg((*itr)->getNum()).toUtf8());
 		(*itr)->updateTM(id, mko_msg.words);
-		tm_list.push_back((*itr)->getAverageTM(&file));
+		//tm_list.push_back((*itr)->getAverageTM(&file));
+		tm_list.push_back((*itr)->getAverageTM(nullptr));
 	}
-	file.write("\n");
+	//file.write("\n");
 
-	file.flush();
+	//file.flush();
 	emit tmChanged(tm_list);
 }
 
