@@ -1,4 +1,5 @@
 #include "ListenersCommitter.h"
+#include <QApplication>
 
 #include <algorithm>
 #include "log_message.hpp"
@@ -87,6 +88,7 @@ void ListenersCommitter::ProcessMessages()
 				msg_1 = msgs_1.takeFirst();
 			}
 
+			QApplication::processEvents();
 			QMutexLocker listLock(&listener_mutex);
 			for (auto itr(listeners.begin()), end_itr(listeners.end()); itr != end_itr; ++itr)
 			{
