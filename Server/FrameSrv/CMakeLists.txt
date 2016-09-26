@@ -74,6 +74,8 @@ fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.cpp)
 fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
 fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
 fullyremove_impl(Interfaces Operatory_imitacii_informacii_impl.cpp)
+ fullyremove_impl(Interfaces Operatory_upravleniya_RM_MBK04_impl.cpp)
+
 fullyremove_impl(KPRM KPRMModule.cpp)
 fullyremove_impl(frame FRAMEModule.cpp)
 fullyremove_impl(frame syncframes.cpp)
