@@ -630,7 +630,7 @@ void BKOI_FrameModule::start_imit()
 		throw std::exception("Кадры имитации не загружены");
 	if ( (shpk_frames_count>0) && (upk_frames_count>0) && (shpk_frames_count!=upk_frames_count) )
 		throw std::exception("Число кадров в режимах ШПК и УПК не совпадает");
-	if (((shpk_frames_count<FRAMES_BY_OLS) && (shpk_frames_count != 0)) || ((upk_frames_count<FRAMES_BY_OLS) && (upk_frames_count != 0)) && (cycle))
+	if ((((shpk_frames_count<FRAMES_BY_OLS) && (shpk_frames_count != 0)) || ((upk_frames_count<FRAMES_BY_OLS) && (upk_frames_count != 0))) && (cycle))
 		throw std::exception("Выбран циклический режим при только одном загруженном ОЛС. Загрузите больше кадров для циклического режима.");
 	bkoi_thr->dev_map_shpk = dev_map_shpk;
 	bkoi_thr->dev_map_upk = dev_map_upk;
