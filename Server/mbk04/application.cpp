@@ -156,7 +156,7 @@ MApplication::MApplication(QObject *parent)
 	signalObj = &SSignalClass::Instance();
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(timeStamp(QString&)), this, SIGNAL(time_stamp(QString&)), Qt::DirectConnection);
+	connect(signalObj, SIGNAL(timeStamp(QString&)), this, SLOT(time_stamp(QString&)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
