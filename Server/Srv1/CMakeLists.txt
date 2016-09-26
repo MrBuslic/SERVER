@@ -71,6 +71,7 @@ ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI K
  fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)
  fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
 
+ fullyremove_impl(Interfaces Operatory_upravleniya_RM_MBK04_impl.cpp)
 
  fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
  fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)

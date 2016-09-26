@@ -1,5 +1,6 @@
 #include "ukp_imit.h"
 #include <limits>
+#include <QApplication>
 
 int decode_utc(QDateTime _utc);
 
@@ -283,6 +284,7 @@ void UKP_Imitator::add_data(QString file_name)
 		{
 			array_itr.value().array_data[i+3] = tmp_data_list.at(i).toInt();
 		}
+		QApplication::processEvents();
 	}
 }
 

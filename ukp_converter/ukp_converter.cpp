@@ -37,11 +37,11 @@ int main(int argc, char** argv)
 	while(true)
 	{
 		itr = in.readLine();
-		if (itr.startsWith("20288923:"))//20288923 4:25 || 34822050 11:59
+		if (itr.startsWith("000132:"))//20288923 4:25 || 34822050 11:59
 			file_started = true;
 		if (!file_started)
 			continue;
-		if (itr.startsWith("33141689:"))//33141689 7:15 || 36005055 19:15
+		if (itr.startsWith("36836852:"))//33141689 7:15 || 36005055 19:15 || 36836852 22:34:44
 			break;
 		if (itr.contains("Шаг БВ"))
 		{

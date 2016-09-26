@@ -591,13 +591,7 @@ int MApplication::CHT_OZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 
 int MApplication::CHT_M_VCH_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
 {
-	int res = LOGIC_ERROR;
-	if (!M.contains("М"))
-		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
-	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_CHT_M + (NOMER << 13) + (M.remove("М").toInt() << 7) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 32, "ВЧ");
-	return res;
+	return _CHT_M(M, NOMER, SOOBSHHENIE, true);
 }
 
 int MApplication::KU_F4_VCH_impl(int ADR, QString KOMANDA)
@@ -822,13 +816,7 @@ int MApplication::_CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE, bool V
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = SK_CHT_M + (NOMER << 13) + (M.remove("М").toInt() << 7) + (PREFIX_SK << 30);
-	res = send_command(tmp_KS, QList<unsigned int>(), 32, VCH ? "ВЧ" : "МКО");
-	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
-	SOOBSHHENIE = (*getModuleReference<OMNIBUSModule>())->Data_Received();
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< 32; i++)
-		tmp_str += QString(" 0x%1").arg(SOOBSHHENIE[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
+	res = send_command(tmp_KS, QList<unsigned int>(), 0, VCH ? "ВЧ" : "МКО");
 	return res;
 }
 

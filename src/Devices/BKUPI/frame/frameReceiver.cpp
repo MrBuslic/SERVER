@@ -72,8 +72,8 @@ QByteArray FrameTcpBasic::createCommandHeader(const int& command, const int& dat
 	numberIntoBA(header, ++MsgRegN, header_msg_reg_n_ind);//MsgRegN
 
 	//Time
-	unsigned long rcv_t_sec = numberFromBA<unsigned long>(header, header_sec_time_ind, 4);
-	unsigned long rcv_t_usec = numberFromBA<unsigned long>(header, header_usec_time_ind, 4);
+	unsigned long rcv_t_sec = numberFromBA<quint32>(header, header_sec_time_ind, 4);
+	unsigned long rcv_t_usec = numberFromBA<quint32>(header, header_usec_time_ind, 4);
 
 	my_timer.StopCounter();
 	unsigned long send_sec = rcv_t_sec + my_timer.GetSec();
@@ -462,7 +462,7 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 		std::copy(receive_inf.begin(), receive_inf.begin() + msgHeaderLen, \
 					std::back_inserter(msg_header));
 		{
-			unsigned long receive_crc32 = numberFromBA<unsigned long>(msg_header, \
+			unsigned long receive_crc32 = numberFromBA<quint32>(msg_header, \
 												header_crc_header_ind);
 			unsigned long generate_crc32 = sp_getCRC32((unsigned char*)(msg_header.data()), \
 												msg_header.size() - 4);
@@ -666,23 +666,30 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 		getTimer().StartCounter();
 
 		receive_inf.clear();
-		int bytes_in_frame = 0, work_time = 0;
+		int bytes_in_frame = msgHeaderLen, work_time = 0;
 		{
 			QTime rec_frame_time;
 			rec_frame_time.start();
+			QByteArray tmp_ba;
 			do
 			{
+				bool first = receive_inf.isEmpty();
 				if(!tcp_socket->waitForReadyRead(3000))
 					return ;//emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
 											"Ошибка при работе с портом %1 : %2").arg(port).arg(tcp_socket->errorString()));
 
-				QByteArray tmp_ba = tcp_socket->readAll();
+				if (first && tmp_ba.count() < msgHeaderLen)
+					tmp_ba.append(tcp_socket->readAll());
+				else
+					tmp_ba = tcp_socket->readAll();
 
-				bool first = receive_inf.isEmpty();
+				//если первый раз и данных хватает задаем требуемый размер
 				if(first && tmp_ba.count() >= msgHeaderLen)
-					bytes_in_frame = numberFromBA<unsigned int>(tmp_ba, header_datasize_ind);
+					bytes_in_frame = numberFromBA<unsigned int>(tmp_ba, header_datasize_ind) + msgHeaderLen;
 				
-				std::copy(tmp_ba.begin(), tmp_ba.end(), std::back_inserter(receive_inf));
+				//Если не первый раз, или если первый раз и данных хватает, то добавляем данные
+				if (!first || (first && tmp_ba.count() >= msgHeaderLen))
+					std::copy(tmp_ba.begin(), tmp_ba.end(), std::back_inserter(receive_inf));
 
 				work_time = rec_frame_time.elapsed();
 				if(work_time > 3000)
@@ -741,27 +748,42 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 	try
 	{
 		const int spec_inf = 8;
-		int cur_err_count = 0;
+		int cur_err_count = 0, ss_err_count = 0, sev_err_count = 0, fk_err_count = 0;
 		for(int cur_ind = 0, str_num = 0, count = frame_data.count(); cur_ind < count; cur_ind += (bytes_in_str +psp_size), ++str_num)
 		{		
 			int end = cur_ind +  bytes_in_str + psp_size;
 			if(end >= count)
 				end = count;
-
+			
+			QDataStream tmp(frame_data);
+			tmp.skipRawData(bytes_in_str + psp_size);
+			tmp.setByteOrder(QDataStream::LittleEndian);
+			quint32 v1 = 0, v2 = 0;
+			tmp >> v1;
+			tmp >> v2;
 			///Проверка строки на наличие сбоев
-			BYTE first = frame_data[end];
-			BYTE second = frame_data[end + 1];
 			frame_data.remove(end, spec_inf);
 
-			WORD control_word = (second << 8) | first;
-			if(control_word & 0x8000)//смотрим выставлен-ли бит ошибки
+			if ((v1 & 0x8000) && (ss_err_count < 6))
 			{
-				int inf_in_str = control_word & 0x7fff;
-				/*if(cur_err_count < 1)
-					emit toProtocol(QString("Выставлен флаг ошибки в строке номер %1").arg(str_num));*/
-
-				++cur_err_count;
+				++ss_err_count;
+				emit frameInfToFile(QString("Выставлен флаг ошибки СС в строке номер %1. Данные: %2").arg(str_num).arg(v1 & 0x7fff));
 			}
+				
+
+			if ((v2 & 0x04000000) && (sev_err_count < 6))
+			{
+				++sev_err_count;
+				emit frameInfToFile(QString("Выставлен флаг ошибки СЕВ в строке номер %1. Данные: %2").arg(str_num).arg(v2 & 0x00ffffff));
+			}
+				
+			 
+			if ((v2 & 0x08000000) && (fk_err_count < 6))
+			{
+				++fk_err_count;
+				emit frameInfToFile(QString("Выставлен флаг ошибки ФК в строке номер %1.").arg(str_num));
+			}
+				
 		}
 	}
 	catch(std::exception& e)
@@ -890,6 +912,8 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 				  errStr_ind = 48,		strSize_ind = 52,	numStr_ind = 56,
 				  ka_num = 60, pss_num = 64, crc32_ind = frame_data.size() - 5;
 
+		
+		int datasize = numberFromBA<int>(frame_data, 0);
 		int pSb = numberFromBA<int>(frame_data, pSb_ind);
 		res &= (pSb != 1);//1 норма, 2 - err
 		if(!res)
@@ -906,7 +930,7 @@ bool FrameTcpReceiver::checkHatAndRemove(QByteArray& frame_data)
 		int numStr = numberFromBA<int>(frame_data, numStr_ind);
 		//emit toProtocol(QString("Количество строк: %1; размер строки в байтах: %2").arg(numStr).arg(strSize));
 	
-		unsigned long receive_crc32 = numberFromBA<unsigned long>(frame_data, crc32_ind);
+		unsigned long receive_crc32 = numberFromBA<quint32>(frame_data, crc32_ind);
 		unsigned long generate_crc32 = sp_getCRC32((unsigned char*)(frame_data.data()), hat_size);
 		/*if(receive_crc32 != generate_crc32)
 		{

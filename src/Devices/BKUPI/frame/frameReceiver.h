@@ -76,16 +76,22 @@ public:
 	}	
 	}
 	template <typename T>
-	static T  numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
+	static T numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
 	{
-		int count = bytes_count ? bytes_count : sizeof(T);
+		QDataStream tmp(ba);
+		tmp.setByteOrder(QDataStream::LittleEndian);
+		tmp.skipRawData(start_ind);
+
+		T data = 0;
+		tmp >> data;
+		/*int count = bytes_count ? bytes_count : sizeof(T);
 		if(start_ind + count > ba.size())
 			return -1;
 
 		T data = 0;
 		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
 			data = (data << 8) | unsigned char(ba.at(i));
-
+			*/
 		return data;
 	}
 };
