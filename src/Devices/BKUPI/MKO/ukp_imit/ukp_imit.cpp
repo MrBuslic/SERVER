@@ -73,7 +73,7 @@ void UKP_Imitator::bku_timer_slot()
 			inf_KK++;
 			tmci_KK++;
 			ARRAY_DATA tmp_data;
-			cur_UTC.addSecs(1);
+			cur_UTC = cur_UTC.addSecs(1);
 			cur_BV++;
 			//SSignalClass::Instance().toLog(QString("new second %1 pre").arg(cur_BV),ClientMessage::msgDebugLogging);
 			//utc_arr = (unsigned short*)decode_utc(cur_UTC); // FIXME: BUGBUG: что это за хрень вообще?
