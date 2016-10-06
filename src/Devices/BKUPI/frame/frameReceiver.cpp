@@ -747,6 +747,8 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 {
 	try
 	{
+		QDataStream tmp(frame_data);
+		tmp.setByteOrder(QDataStream::LittleEndian);
 		const int spec_inf = 8;
 		int cur_err_count = 0, ss_err_count = 0, sev_err_count = 0, fk_err_count = 0;
 		for(int cur_ind = 0, str_num = 0, count = frame_data.count(); cur_ind < count; cur_ind += (bytes_in_str +psp_size), ++str_num)
@@ -755,9 +757,8 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 			if(end >= count)
 				end = count;
 			
-			QDataStream tmp(frame_data);
 			tmp.skipRawData(bytes_in_str + psp_size);
-			tmp.setByteOrder(QDataStream::LittleEndian);
+			
 			quint32 v1 = 0, v2 = 0;
 			tmp >> v1;
 			tmp >> v2;
