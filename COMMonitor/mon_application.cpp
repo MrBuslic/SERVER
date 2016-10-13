@@ -78,7 +78,7 @@ MonAppl::~MonAppl()
 
 void MonAppl::checkAlive()
 {
-	CallProfiler pf_timer(&file_prof, "checkAlive", 2000);
+	//CallProfiler pf_timer(&file_prof, "checkAlive", 2000);
 	int tmp = 0;
 	emit keepClientAlive(tmp);
 	if ( (!client_answered) && (tmp != 0))

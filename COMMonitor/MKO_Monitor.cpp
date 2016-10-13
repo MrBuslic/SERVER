@@ -349,7 +349,7 @@ void Mko_Monitor::timer_timeout()
 		alive_cycles++;
 		if ((alive_cycles % 100 ) == 0)
 		{
-			CallProfiler pf_timer(&file_prof, "emit checkAliveSignal", 80000);
+			//CallProfiler pf_timer(&file_prof, "emit checkAliveSignal", 80000);
 			emit checkAliveSignal();
 		}
 
@@ -357,7 +357,7 @@ void Mko_Monitor::timer_timeout()
 		{
 			tmp_list.push_back(QVariant(QVariantList() << static_cast<int>(ClientMessage::msgDebugLogging) << ("===================================================== "+timeStamp())  ));
 			{
-				CallProfiler pf_timer(&file_prof, "emit toLogList", 50000);
+				//CallProfiler pf_timer(&file_prof, "emit toLogList", 50000);
 				emit toLogList(tmp_list);
 			}
 		}
