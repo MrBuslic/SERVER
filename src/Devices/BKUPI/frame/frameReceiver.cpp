@@ -507,7 +507,13 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 					if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
 					{
 						need_receive_frames = false;
-						emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
+						int n = pfi.receiveFramesCount();
+						emit toProtocol(QString("Прием кадров остановлен. "
+							"Достигнуто требуемое количество кадров: %1\n"
+							"Успешно принятых %2\n С ошибками(сбойных) %3")
+							.arg(max_frames_need_receive)
+							.arg(n)
+							.arg(max_frames_need_receive - n));
 					}
 				}
 				//Формирование квитанции по заголовку
