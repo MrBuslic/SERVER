@@ -272,8 +272,11 @@ public slots:
 public slots:
 
 	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server
-	int VYDAT_RK_MBK04(int NOMER);
-	int PODAT_PITANIE_MBK04(int KANAL);
+	int MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA);
+	int MBK04_TEST_PARAMETRY(int CHASTOTA);
+	int MBK04_TEST_SOXR_REZULTAT(QString IMYA_FAJLA);
+	int MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList NOV_ZNACH1);
+	int MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T);
 private:
 	#include "Operatory_upravleniya_RM_MBK04_impl.hpp"
 	//#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
