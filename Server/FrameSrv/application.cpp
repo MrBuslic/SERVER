@@ -662,9 +662,8 @@ void MApplication::imitInfUpdate(QVariantList new_inf, int type)
 void VciDataInQ10Header(const VideoCadrInfo* vci, const int q10_header_size, QByteArray& ba)
 {
 	std::fill_n(ba.begin(), q10_header_size, 0);
-	BA_Inserter::numberIntoBA<quint32>(ba, vci->count_number, 0);
-	quint32 size = vci->count_number * vci->string_number;
-	BA_Inserter::numberIntoBA<quint32>(ba, size, 4);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->count_number, 1);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->string_number, 5);
 
 	int i = q10_header_size - 1;
 	foreach(quint16 val, vci->array_video)
