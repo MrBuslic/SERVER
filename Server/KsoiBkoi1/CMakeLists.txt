@@ -27,7 +27,6 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO OLS FOI 
 #include(ComponentModify.txt)
 
 #Реализованы в клиенте
-
 SET (INTERFACES_DIR ${PROJECT_SOURCE_DIR}/../../src/Operators/Interfaces)
 
 SET(GEN_INTERFACES ${INTERFACES_DIR}/Operatory_analiza_prinyatoj_iz_USU_kadrovoj_informacii_impl.cpp
