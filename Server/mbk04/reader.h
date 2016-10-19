@@ -30,19 +30,44 @@ QTextStream& operator<<(QTextStream& s, const Stimul_t& batch);
 class SignalBatch_t
 {
 public:
+	static const int DEVICE_CHANNELS = 64;
+
 	SignalBatch_t() : frequency(-1), nChannels(-1) {};
 protected:
 	qint32 frequency;
 	qint32 nChannels;
+	qint32 nDevices;
+
 	StimulBatch_t stimuls;
 public:
+	const StimulBatch_t& getStimuls() const
+	{
+		return stimuls;
+	}
+
+	qint32 getChannels() const
+	{
+		return nChannels;
+	}
+
+	qint32 getDevices() const
+	{
+		return nDevices;
+	}
+
+	qint32 getFrequency() const
+	{
+		return frequency;
+	}
+
 	void setChannels(qint32 n)
 	{
 		if (n < 1)
-			throw; // invalid number of channels
+			throw std::exception("Неверное число каналов"); // invalid number of channels
 		
 		if (nChannels != n) {
 			nChannels = n;
+			nDevices = (nChannels + DEVICE_CHANNELS - 1) / DEVICE_CHANNELS; // rounded up
 			stimuls.clear();
 		}
 	}
@@ -50,7 +75,7 @@ public:
 	void setFrequency(qint32 freq)
 	{
 		if (freq < 1)
-			throw; // invalid frequency value
+			throw std::exception("Неверное значение частоты"); // invalid frequency value
 
 		frequency = freq;
 	}
@@ -58,6 +83,7 @@ public:
 
 class OutputBatch_t : public SignalBatch_t
 {
+	typedef QVector<quint8> ChannelData_t;
 public:
 	OutputBatch_t() {};
 
@@ -79,7 +105,7 @@ public:
 
 				QStringList tokens = line.split("=");
 				if (tokens.size() != 2)
-					throw;
+					throw std::exception("Ошибка в формате строки");
 
 				QStringList trimmed_tokens;
 				std::transform(tokens.begin(), tokens.end(), std::back_inserter(trimmed_tokens),
@@ -101,23 +127,23 @@ public:
 					ret.addLine(trimmed_tokens[1].toUpper());
 				}
 				else
-					throw; // unknown keyword
+					throw std::exception("Неизвестный параметр в файле конфигурации"); // unknown keyword
 
 			}
 			inputFile.close();
 		}
 		else
-			throw; // unable to open file
+			throw std::exception("Ошибка открытия файла с конфигурацией"); // unable to open file
 		return ret;
 	};
 
 	void addLine(const QString& input)
 	{
 		if (nChannels < 1)
-			throw; // channels count is not configured
+			throw std::exception("Не установлено число каналов"); // channels count is not configured
 
 		if (input.length() != nChannels)
-			throw; // stimuls count does not match number of channels
+			throw std::exception("Число стимулов не равно числу каналов"); // stimuls count does not match number of channels
 
 		Stimul_t stimul;
 		stimul.reserve(nChannels);
@@ -125,7 +151,7 @@ public:
 		for (QChar chr : input)
 		{
 			if (!ALL_IMPULSE_VALS.contains(chr))
-				throw; // invalid impulse 
+				throw std::exception("Неверное значение кода воздействия"); // invalid impulse 
 			Impulse pulse = static_cast<Impulse>(static_cast<char>(chr.unicode()));
 			stimul.push_back(pulse);
 		}
