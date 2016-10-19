@@ -2,14 +2,28 @@
 
 #include "reader.h"
 
+void MApplication::updateOLSConfig()
+{
+	pVerificator = std::make_unique<Verificator_t>(*pConfig);
+	// TODO: установить параметры ОЛСов - частоту, тактирование и загрузить данные
+}
+
 int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
 {
-	return NOT_IMPLEMENTED;
+	pConfig = std::make_unique<OutputBatch_t>();
+	pConfig->loadFromFile(IMYA_FAJLA);
+	updateOLSConfig();
+	return SUCCESS;
 }
 
 int MApplication::MBK04_TEST_PARAMETRY_impl(int CHASTOTA)
 {
-	return NOT_IMPLEMENTED;
+	if (!pConfig.get())
+		LOG_AND_RETURN("Сценарий тестирования не загружен", ARGUMENT_ERROR);
+
+	pConfig->setFrequency(CHASTOTA);
+	updateOLSConfig();
+	return SUCCESS;
 }
 
 int MApplication::MBK04_TEST_SOXR_REZULTAT_impl(QString IMYA_FAJLA)

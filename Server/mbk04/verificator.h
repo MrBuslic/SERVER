@@ -48,7 +48,7 @@ public:
 			QBitArray verificationChannelsValues(nChannels);
 
 			//for (Impulse pulse : stimul)
-			for (quint32 i = 0; i < stimul.size(); ++i)
+			for (qint32 i = 0; i < stimul.size(); ++i)
 			{
 				Impulse pulse = stimul[i];
 				switch (pulse)

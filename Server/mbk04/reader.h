@@ -83,13 +83,18 @@ public:
 
 class OutputBatch_t : public SignalBatch_t
 {
-	typedef QVector<quint8> ChannelData_t;
 public:
 	OutputBatch_t() {};
 
-	static OutputBatch_t fromFile(const QString& fname)
+	void clearSettings()
 	{
-		OutputBatch_t ret;
+		frequency = nChannels = nDevices = 0;
+		stimuls.clear();
+	}
+
+	void loadFromFile(const QString& fname)
+	{
+		clearSettings();
 
 		QFile inputFile(fname);
 		if (inputFile.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -116,15 +121,15 @@ public:
 				QString& keyword = trimmed_tokens[0];
 				if (keyword.compare(QStringLiteral("ЧАСТОТА_ОТСЧЕТОВ")) == 0)
 				{
-					ret.setFrequency(trimmed_tokens[1].toInt());
+					setFrequency(trimmed_tokens[1].toInt());
 				}
 				else if (keyword.compare(QStringLiteral("ЧИСЛО_КАНАЛОВ")) == 0)
 				{
-					ret.setChannels(trimmed_tokens[1].toInt());
+					setChannels(trimmed_tokens[1].toInt());
 				}
 				else if (keyword.compare(QStringLiteral("СТИМУЛЫ")) == 0)
 				{
-					ret.addLine(trimmed_tokens[1].toUpper());
+					addLine(trimmed_tokens[1].toUpper());
 				}
 				else
 					throw std::exception("Неизвестный параметр в файле конфигурации"); // unknown keyword
@@ -134,6 +139,12 @@ public:
 		}
 		else
 			throw std::exception("Ошибка открытия файла с конфигурацией"); // unable to open file
+	}
+
+	static OutputBatch_t fromFile(const QString& fname)
+	{
+		OutputBatch_t ret;
+		ret.loadFromFile(fname);
 		return ret;
 	};
 
