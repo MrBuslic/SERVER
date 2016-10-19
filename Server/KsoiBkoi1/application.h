@@ -58,10 +58,6 @@ enum ERROR_CODES
 
 #include "Settings.h"
 
-#include "table.h"
-#include "kiak_table.h"
-
-#include "MBK07.h"
 
 #include <windows.h>
 
