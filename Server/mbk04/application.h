@@ -279,6 +279,7 @@ public slots:
 	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server
 	int MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA);
 	int MBK04_TEST_PARAMETRY(int CHASTOTA);
+	int MBK04_TEST_PUSK();
 	int MBK04_TEST_SOXR_REZULTAT(QString IMYA_FAJLA);
 	int MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList NOV_ZNACH1);
 	int MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T);
