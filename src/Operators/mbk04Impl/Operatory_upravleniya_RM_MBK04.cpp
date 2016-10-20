@@ -9,7 +9,7 @@ int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
 
 int MApplication::MBK04_TEST_PARAMETRY_impl(int CHASTOTA)
 {
-	return NOT_IMPLEMENTED;
+	return (*SMBK04Module::Instance())->set_output_freq(1.0/CHASTOTA);
 }
 
 int MApplication::MBK04_TEST_SOXR_REZULTAT_impl(QString IMYA_FAJLA)

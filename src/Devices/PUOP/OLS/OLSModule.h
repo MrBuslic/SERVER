@@ -233,6 +233,7 @@ public:
 	*	\param _freq - частота выдачи данных через ОЛС
 	*/
 	void mbk02_init(float _freq);
+	void mbk04_init();
 	/**
 	*	\brief Инициализация ОЛС для формирования кадра
 	*/
@@ -243,6 +244,7 @@ public:
 	*	\return Реально установленная частота
 	*/
 	float set_ols_freq(float _freq);
+	float set_ols_freq_ext(float _freq);
 	/**
 	*	\brief Получение частоты выдачи данных через ОЛС
 	*	\return Частота выдачи данных через ОЛС

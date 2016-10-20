@@ -169,6 +169,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<MFSKModule>();
 
 		addModule<STUFFModule>(false);
+		addModule<MBK04Module>(false);
 		
 	}
 	catch (std::exception& err)

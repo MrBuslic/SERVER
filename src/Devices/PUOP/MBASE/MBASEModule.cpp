@@ -27,6 +27,7 @@ bool MBASEModule::selfTest(const QString& device)
 void MBASEModule::RenewDevices()
 {
 	SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
+	SearchDevices<MBASEModuleDevice>("НМ-АРМ", UNMBASE_MODEL_ARMVXI);
 	SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
 }
 

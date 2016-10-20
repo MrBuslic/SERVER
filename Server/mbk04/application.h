@@ -52,6 +52,7 @@ enum ERROR_CODES
 #include "OLSModule.h"
 #include "MBASEModule.h"
 #include "MFSKModule.h"
+#include "MBK04Module.h"
 #include "STUFFModule.h"
 
 #include "Settings.h"
@@ -90,6 +91,8 @@ class MApplication : public QObject, public QAxBindable
 	///Указание о необходимости регистрации объекта
     Q_CLASSINFO("RegisterObject", "yes")
 
+	///Свойство Modules содержит список подключенных модулей
+	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
 #endif //TEST_ENV
 
@@ -206,7 +209,7 @@ public slots:
 	 */
 	QString time_stamp()
 	{
-		return QTime::currentTime().toString("hh:mm:ss.zzz");
+		return QTime::currentTime().toString("hh:mm:ss.zzz ");
 	}
 
 	void time_stamp(QString& _time_stamp)

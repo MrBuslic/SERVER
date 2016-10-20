@@ -165,5 +165,4 @@ public:
 	}
 };
 
-
 SINGLETON_DEF(MBASEModule);
