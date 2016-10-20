@@ -18,6 +18,8 @@
 #include <QTime>
 #pragma warning (pop)
 
+#include "verificator.h"
+
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -282,7 +284,7 @@ public slots:
 	int MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T);
 private:
 	#include "Operatory_upravleniya_RM_MBK04_impl.hpp"
-	//#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
+
 /////////////////////////////////////////////////////////
 public slots:
 /////////////////////////////////////////////////////////
@@ -341,6 +343,11 @@ private:
 	SettingsManager m_config;
 	bool is_working;
 	QStringList startupErrors;
+
+	// МБК04
+	void updateOLSConfig();
+	std::unique_ptr<OutputBatch_t> pConfig;
+	std::unique_ptr<Verificator_t> pVerificator;
 };
 
 // Вывод сообщения в лог + возврат кода

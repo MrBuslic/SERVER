@@ -8,3 +8,4 @@ QTextStream& operator<<(QTextStream& s, const Stimul_t& batch)
 	}
 	return s;
 }
+
