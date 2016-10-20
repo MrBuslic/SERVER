@@ -1,0 +1,40 @@
+#include "MBK04ModuleDevice.h"
+
+#include <bitset>
+#include <QTime>
+
+MBK04ModuleDevice::MBK04ModuleDevice(ViRsrc _addr) : HWDevice()
+{
+	olses.insert(0, boost::shared_ptr<OLSModuleDevice>());
+	olses.insert(1, boost::shared_ptr<OLSModuleDevice>());
+	olses.insert(2, boost::shared_ptr<OLSModuleDevice>());
+	olses.insert(3, boost::shared_ptr<OLSModuleDevice>());
+}
+
+void MBK04ModuleDevice::init()
+{
+
+}
+
+void MBK04ModuleDevice::deinit()
+{
+}
+
+void MBK04ModuleDevice::format_message(const char* msg, int err_code) const
+{
+	char tmp[max_buf_size] = {0};
+//	unols_error_message (handler, err_code, tmp);   // FIXME: Oleg
+	throw MBK4_Err((boost::format(msg) % err_code % "").str().c_str(), err_code);
+}
+bool MBK04ModuleDevice::set_output_freq(float _freq)
+{
+	//const double min_razr = 1e-6;
+	//float freq = ols()->set_ols_freq(_freq);
+	//cur_ols_freq = freq;
+	//return (((_freq*min_razr) - min_razr) <= freq) && ((_freq*min_razr) + min_razr) >= freq;
+	if (olses[0] != boost::shared_ptr<OLSModuleDevice>())
+		olses[0]->set_ols_freq_ext(_freq);
+
+	return true;
+}
+
