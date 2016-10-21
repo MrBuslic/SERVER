@@ -770,7 +770,8 @@ float OLSModuleDevice::set_ols_freq_ext(float _freq)
 	else
 	{
 		//генератор внутренний фронт авто ...
-		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_2, CalcT(_freq, UNOLS_T2_MIN, UNOLS_T2_STEP));
+		freq = CalcT(_freq, UNOLS_T2_MIN, UNOLS_T2_STEP);
+		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_2, freq);
 	}
 	throw_error(stat);
 
