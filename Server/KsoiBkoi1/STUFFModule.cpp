@@ -5,8 +5,8 @@
 
 STUFFModule::STUFFModule()
 {
-	AddDevice<STUFFModuleDevice>("УСУ 1", "1");
-	AddDevice<STUFFModuleDevice>("УСУ 2", "1");
+	AddDevice<OLSSTUFFModuleDevice>("УСУ ОЛС", "1");
+	AddDevice<STUFFModuleDevice>("РК", "1");
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)

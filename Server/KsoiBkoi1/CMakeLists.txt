@@ -27,7 +27,6 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO OLS FOI 
 #include(ComponentModify.txt)
 
 #Реализованы в клиенте
-
 SET (INTERFACES_DIR ${PROJECT_SOURCE_DIR}/../../src/Operators/Interfaces)
 
 SET(GEN_INTERFACES ${INTERFACES_DIR}/Operatory_analiza_prinyatoj_iz_USU_kadrovoj_informacii_impl.cpp
@@ -97,6 +96,7 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
 
+set_source_files_properties(${GEN_INTERFACES} PROPERTIES GENERATED TRUE)
 set_source_files_properties(common.h common.cpp PROPERTIES GENERATED TRUE)
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h 

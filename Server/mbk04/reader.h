@@ -1,0 +1,218 @@
+#pragma once
+
+#include <QFile>
+#include <QString>
+#include <QVector>
+#include <QDateTime>
+#include <QTextStream>
+
+#include <algorithm>
+
+enum class Impulse 
+{
+	DEFAULT    =  0,
+	ZSTATE     = 'Z',
+	LOW        = 'L',
+	HIGH       = 'H',
+	VAL_0      = '0',
+	VAL_1      = '1',
+	VAL_INGORE = 'N'
+};
+
+static const QString ALL_IMPULSE_VALS = QStringLiteral("ZLH01N");
+
+
+typedef QVector<Impulse> Stimul_t;
+typedef QVector<Stimul_t> StimulBatch_t;
+
+QTextStream& operator<<(QTextStream& s, const Stimul_t& batch);
+
+class SignalBatch_t
+{
+public:
+	static const int DEVICE_CHANNELS = 64;
+
+	SignalBatch_t() : frequency(-1), nChannels(-1) {};
+protected:
+	qint32 frequency;
+	qint32 nChannels;
+	qint32 nDevices;
+
+	StimulBatch_t stimuls;
+public:
+	const StimulBatch_t& getStimuls() const
+	{
+		return stimuls;
+	}
+
+	qint32 getChannels() const
+	{
+		return nChannels;
+	}
+
+	qint32 getDevices() const
+	{
+		return nDevices;
+	}
+
+	qint32 getFrequency() const
+	{
+		return frequency;
+	}
+
+	void setChannels(qint32 n)
+	{
+		if (n < 1)
+			throw std::exception("Неверное число каналов"); // invalid number of channels
+		
+		if (nChannels != n) {
+			nChannels = n;
+			nDevices = (nChannels + DEVICE_CHANNELS - 1) / DEVICE_CHANNELS; // rounded up
+			stimuls.clear();
+		}
+	}
+
+	void setFrequency(qint32 freq)
+	{
+		if (freq < 1)
+			throw std::exception("Неверное значение частоты"); // invalid frequency value
+
+		frequency = freq;
+	}
+};
+
+class OutputBatch_t : public SignalBatch_t
+{
+public:
+	OutputBatch_t() {};
+
+	void clearSettings()
+	{
+		frequency = nChannels = nDevices = 0;
+		stimuls.clear();
+	}
+
+	void loadFromFile(const QString& fname)
+	{
+		clearSettings();
+
+		QFile inputFile(fname);
+		if (inputFile.open(QIODevice::ReadOnly | QIODevice::Text))
+		{
+			QTextStream in(&inputFile);
+			in.setCodec("UTF-8");
+			while (!in.atEnd())
+			{
+				QString line = in.readLine();
+				line = line.split("//")[0].trimmed();
+				if (line.isEmpty())
+					continue;
+
+				QStringList tokens = line.split("=");
+				if (tokens.size() != 2)
+					throw std::exception("Ошибка в формате строки");
+
+				QStringList trimmed_tokens;
+				std::transform(tokens.begin(), tokens.end(), std::back_inserter(trimmed_tokens),
+					[](const QString& str) {
+					return str.trimmed().toUpper();
+				});
+
+				QString& keyword = trimmed_tokens[0];
+				if (keyword.compare(QStringLiteral("ЧАСТОТА_ОТСЧЕТОВ")) == 0)
+				{
+					setFrequency(trimmed_tokens[1].toInt());
+				}
+				else if (keyword.compare(QStringLiteral("ЧИСЛО_КАНАЛОВ")) == 0)
+				{
+					setChannels(trimmed_tokens[1].toInt());
+				}
+				else if (keyword.compare(QStringLiteral("СТИМУЛЫ")) == 0)
+				{
+					addLine(trimmed_tokens[1].toUpper());
+				}
+				else
+					throw std::exception("Неизвестный параметр в файле конфигурации"); // unknown keyword
+
+			}
+			inputFile.close();
+		}
+		else
+			throw std::exception("Ошибка открытия файла с конфигурацией"); // unable to open file
+	}
+
+	static OutputBatch_t fromFile(const QString& fname)
+	{
+		OutputBatch_t ret;
+		ret.loadFromFile(fname);
+		return ret;
+	};
+
+	void addLine(const QString& input)
+	{
+		if (nChannels < 1)
+			throw std::exception("Не установлено число каналов"); // channels count is not configured
+
+		if (input.length() != nChannels)
+			throw std::exception("Число стимулов не равно числу каналов"); // stimuls count does not match number of channels
+
+		Stimul_t stimul;
+		stimul.reserve(nChannels);
+
+		for (QChar chr : input)
+		{
+			if (!ALL_IMPULSE_VALS.contains(chr))
+				throw std::exception("Неверное значение кода воздействия"); // invalid impulse 
+			Impulse pulse = static_cast<Impulse>(static_cast<char>(chr.unicode()));
+			stimul.push_back(pulse);
+		}
+		stimuls.push_back(stimul);
+	};
+};
+
+
+class BatchResult_t : public SignalBatch_t
+{
+	QDateTime timestamp;
+	bool success;
+	QString comment;
+public:
+	void setComment(QString comm)
+	{
+		comment = comm;
+	}
+
+	void setResult(bool isOk)
+	{
+		success = isOk;
+	}
+
+	void setTimestamp(QDateTime dts)
+	{
+		timestamp = dts;
+	}
+
+	void SaveTo(const QString& fname)
+	{
+		QFile outputFile(fname);
+		if (outputFile.open(QIODevice::ReadOnly | QIODevice::Text))
+		{
+			QTextStream out(&outputFile);
+			out.setCodec("UTF-8");
+
+			if (!comment.isEmpty())
+				out << QString("// %1").arg(comment) << endl;
+
+			out << "Дата_тестирования = " << timestamp.toString() << endl;
+			out << "Результат_тестирования = ";
+			out << (success ? "НОРМА" : "НЕ НОРМА") << endl;
+			out << "Частота_отсчетов = " << frequency << endl;
+			out << "Число_каналов = " << nChannels << endl;
+			for (Stimul_t stimul : stimuls)
+			{
+				out << "Отклики = " << stimul << endl;
+			};
+
+		}
+	}
+};

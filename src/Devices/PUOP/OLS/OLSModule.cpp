@@ -574,6 +574,49 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 }
 
+void OLSModuleDevice::mbk04_init()
+{
+	int stat;
+	stat = unols_config_inpExt(handler, 3, 1);
+	throw_error(stat);
+
+	//регистрация внешний фронт авто ...
+	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0);
+	throw_error(stat);
+
+
+	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
+	throw_error(stat);
+
+	// оба программный
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
+	throw_error(stat);
+
+	//оба не код
+	stat = unols_synhro_stop(handler, REGISTER | GENERATOR, 0);
+	throw_error(stat);
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0);
+
+	//формирование однократный 
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, both_mask, both_mask, 0);
+	throw_error(stat);
+
+	//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 0);
+	throw_error(stat);
+
+	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };
+	stat = unols_config_Uout(handler, u);
+	throw_error(stat);
+
+}
+
 void OLSModuleDevice::oscilator_init(float _freq)
 {
 	//stat = unols_config_inpExt(handler, 2, 1);
@@ -706,6 +749,38 @@ void OLSModuleDevice::frame_init()
 	stat = unols_trigger_imm(handler, GENERATOR); //запуск
 	throw_error(stat);
 	*/
+}
+
+float OLSModuleDevice::set_ols_freq_ext(float _freq)
+{
+	int stat = 0;
+
+	ViReal64 freq = CalcT(_freq, UNOLS_T1_MIN, UNOLS_T1_STEP);
+
+	if ((_freq > (50 * 1e-6 - 1e-7)) && (_freq < (50 * 1e-6 + 1e-7)))
+	{
+		//генератор внутренний фронт авто ...
+		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_1, freq);
+	}
+	if ((_freq) < UNOLS_T2_MIN)
+	{
+		//генератор внутренний фронт авто ...
+		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_1, freq);
+	}
+	else
+	{
+		//генератор внутренний фронт авто ...
+		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_2, CalcT(_freq, UNOLS_T2_MIN, UNOLS_T2_STEP));
+	}
+	throw_error(stat);
+
+	ViInt16 state;
+	ViUInt16 diT;
+	ViReal64 T;
+
+	stat = unols_synhro_gener_ext_Q(handler, &state, &diT, &T);
+	throw_error(stat);
+	return static_cast<float>(T);
 }
 
 float OLSModuleDevice::set_ols_freq(float _freq)
@@ -879,6 +954,11 @@ OLSModule::OLSModule()
 	add_dep("УПК2");
 	add_dep("УПК3");
 	add_dep("УПК4");
+
+	add_dep("ОЛС 1");
+	add_dep("ОЛС 2");
+	add_dep("ОЛС 3");
+	add_dep("ОЛС 4");
 
 }
 

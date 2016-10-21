@@ -44,8 +44,8 @@
 
 int min_decimals = 4;
 
-void M32DataToMsg(const BUF_TR_vars_t& vars, std::vector<BUF_TR_attr_t>& attr, 
-							std::vector<m32_t>& par_32, MessagesData* msgs_data)
+void M32DataToMsg(const BUF_TR_vars_t& vars, int n_k, 
+				m32_t* par_32, MessagesData* msgs_data)
 {
 	//service
 	msgs_data->service.init_flag = vars.init_flag;
@@ -67,8 +67,8 @@ void M32DataToMsg(const BUF_TR_vars_t& vars, std::vector<BUF_TR_attr_t>& attr,
 	for(int i = 0; i < msgs_data->service.count_cel; ++i)
 	{
 		msgs_data->data[i].resize(MD::PARAMS_COUNT);
-		msgs_data->data[i][MD::N_CEL] = MsgParam(attr[i].Ncel);
-		msgs_data->data[i][MD::N_K] = MsgParam(attr[i].n_k);
+		msgs_data->data[i][MD::N_CEL] = MsgParam(i + 1);
+		msgs_data->data[i][MD::N_K] = MsgParam(n_k);
 		
 		msgs_data->data[i][MD::NOM_B] = MsgParam(par_32[i].nom_b);
 		msgs_data->data[i][MD::NOM_M] = MsgParam(par_32[i].nom_M);
@@ -353,9 +353,12 @@ int catchMessages(char* dir, int start_num, int end_num, MessagesData* msgs_data
 	std::vector<m32_t> par_32;
 
 	int res = catchSP(dir, start_num, end_num, &vars, attr, par_32, need_xls);
-	if(par_32.size() > 0)
-		M32DataToMsg(vars, attr, par_32, msgs_data);
-
+	if (par_32.size() > 0)
+	{
+		for (int i = 0; i < attr.size(); ++i)
+			M32DataToMsg(vars, attr[i].n_k, par_32.data(), msgs_data);
+	}
+		
 	return res;
 }
 
@@ -375,22 +378,15 @@ int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data,
 
 	int res = processFrame(uvp_ctrl_loc.uvp_o1_ctrl, fname.c_str());
 
-	std::vector<BUF_TR_attr_t> attr;
-	std::vector<m32_t> par_32;
+	buf_m32_t *buf_m32 = uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32;
+	for (int i = 0; i < buf_m32->vars.buf_nk_cel; ++i) 
+	{
+		int n_k = buf_m32->attr[0].n_k;
 
-	BUF_TR_vars_t vars = uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->vars;
-
-	attr.resize(vars.count_cel);
-	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->attr, vars.count_nk_cel, attr.begin());
-
-	par_32.resize(vars.count_cel);
-	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->par_32, vars.count_nk_cel, par_32.begin());
-	if(par_32.size() > 0)
-		M32DataToMsg(vars, attr, par_32, msgs_data);
+		M32DataToMsg(buf_m32->vars, n_k, &buf_m32->par_32[0], msgs_data);
+	}
 
 	UVP_o1_ctrl_fini(&uvp_ctrl_loc.uvp_o1_ctrl);
-
-	
 
 	return 0;
 }

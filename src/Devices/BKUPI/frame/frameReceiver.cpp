@@ -507,7 +507,13 @@ bool FrameTcpReceiver::processingMSG(QByteArray& receive_inf, QTcpSocket* socket
 					if(max_frames_need_receive && (frame_num >= max_frames_need_receive))
 					{
 						need_receive_frames = false;
-						emit toProtocol(QString("Прием кадров остановлен. Достигнуто требуемое количество кадров: %1").arg(max_frames_need_receive));
+						int n = pfi.receiveFramesCount();
+						emit toProtocol(QString("Прием кадров остановлен. "
+							"Достигнуто требуемое количество кадров: %1\n"
+							"Успешно принятых %2\n С ошибками(сбойных) %3")
+							.arg(max_frames_need_receive)
+							.arg(n)
+							.arg(max_frames_need_receive - n));
 					}
 				}
 				//Формирование квитанции по заголовку
@@ -747,6 +753,8 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 {
 	try
 	{
+		QDataStream tmp(frame_data);
+		tmp.setByteOrder(QDataStream::LittleEndian);
 		const int spec_inf = 8;
 		int cur_err_count = 0, ss_err_count = 0, sev_err_count = 0, fk_err_count = 0;
 		for(int cur_ind = 0, str_num = 0, count = frame_data.count(); cur_ind < count; cur_ind += (bytes_in_str +psp_size), ++str_num)
@@ -755,9 +763,8 @@ void FrameTcpReceiver::checkFrameAndRemoveSpecInf(QByteArray& frame_data)
 			if(end >= count)
 				end = count;
 			
-			QDataStream tmp(frame_data);
 			tmp.skipRawData(bytes_in_str + psp_size);
-			tmp.setByteOrder(QDataStream::LittleEndian);
+			
 			quint32 v1 = 0, v2 = 0;
 			tmp >> v1;
 			tmp >> v2;

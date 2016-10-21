@@ -284,15 +284,23 @@ void ADSModuleDevice::read_data_pyro()
 	for (int i=0; i< (word_count* 8); i++)
 		pyro_channels << PyroChannel();
 
-	SErrorLog::Instance().writeln("////////////////////////////////////");
+	QFile tmp_out_file("d:/pyro/pyro_" + QDateTime::currentDateTime().toString("ddMMyy_hhmmsszzz") + ".log");
+	tmp_out_file.open(QIODevice::WriteOnly);
+	QTextStream tmp_out_stream(&tmp_out_file);
+	SSignalClass::Instance().toLog(QString("АДС-128: сэмплов для контроля подрыва - %1").arg(ads_vect.count()));
+	tmp_out_stream << QString("all samples %1\n").arg(ads_vect.count());
+	//SErrorLog::Instance().writeln("////////////////////////////////////");
 	int mm = 0;
 	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
 	{
 		++mm;
-		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
+		//SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
+		tmp_out_stream << QString("/////////////ads_frame %1//////////////\n").arg(mm);
 		for (int i=0; i<word_count; i++)
 		{
-			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
+			//SErrorLog::Instance().writeln(QString::number((*itr)[i]));
+			tmp_out_stream << QString::number((*itr)[i]);
+			tmp_out_stream << "\t";
 			for (int j=0; j<8; j++)//размер DWORD / 2
 			{
 				PyroChannel& tmp_channel = pyro_channels[ i*8 + j];
@@ -319,8 +327,10 @@ void ADSModuleDevice::read_data_pyro()
 				}
 			}
 		}
+		tmp_out_stream << "\n";
 	}
-	SErrorLog::Instance().writeln("////////////////////////////////////");
+	//SErrorLog::Instance().writeln("////////////////////////////////////");
+	tmp_out_file.close();
 
 }
 
