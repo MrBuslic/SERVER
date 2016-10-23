@@ -12,6 +12,8 @@ void padToChannelsCount(QBitArray& bits, qint32 nChannels, bool value);
 
 struct OLSConfiguration_t
 {
+	typedef QVector<qint32> Mismatches_t;
+
 	static_assert(SignalBatch_t::DEVICE_CHANNELS % 8 == 0, 
 		"Invalid number of device channels");
 
@@ -22,12 +24,32 @@ struct OLSConfiguration_t
 
 	QByteArray inputMask;
 	QByteArray inputValues;
+
+	Mismatches_t compareResults(QByteArray& olsData)
+	{
+		Mismatches_t errors;
+
+		if (olsData.count() != inputMask.count())
+			throw std::exception("Полученный массив не совпадает с эталонным");
+
+		for (int idx = 0; idx < olsData.count(); ++idx)
+		{
+			char maskedInput = olsData[idx] & inputMask[idx];
+			if (maskedInput != inputValues[idx])
+			{
+				errors.append(idx);
+			}
+		}
+
+		return errors;
+	};
 };
 
 class Verificator_t
 {
 	typedef QVector<OLSConfiguration_t> ConfigList_t;
 	ConfigList_t config;
+	OutputBatch_t outBatch;
 
 public:
 	const ConfigList_t& getConfig() const
@@ -35,8 +57,21 @@ public:
 		return config;
 	}
 
+	BatchResult_t check(QList<QByteArray>& olsBatches)
+	{
+		if (olsBatches.length() != config.length())
+			throw std::exception("Количество блоков данных не совпадает с количеством ОЛС");
+
+		for (int idx = 0; idx < olsBatches.length(); ++idx)
+		{
+			auto errors = config[idx].compareResults(olsBatches[idx]);
+			// TODO: пересчитать индексы в errors в номер строки/номер значения 
+		}
+	}
+
 	Verificator_t(const OutputBatch_t& b)
 	{
+		outBatch = b;
 		qint32 nChannels = b.getChannels();
 		config.resize(b.getDevices());
 
