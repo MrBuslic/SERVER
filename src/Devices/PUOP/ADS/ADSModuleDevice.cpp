@@ -396,7 +396,6 @@ void ADSReader::run()
 		ViReal64 u0[8];
 		ViReal64 u1[8];
 		
-
 		for (int i =0; i<8;i++)
 		{
 			err = unads128_analog_q (handler, i+1, u0+i, u1+i);
@@ -428,6 +427,10 @@ void ADSReader::run()
 			}
 		}
 
+		QFile tmp_out_file("d:/pyro/ads_reader_" + QDateTime::currentDateTime().toString("ddMMyy_hhmmsszzz") + ".log");
+		tmp_out_file.open(QIODevice::WriteOnly);
+		QTextStream tmp_out_stream(&tmp_out_file);
+
 		double proctime;
 		double inpttime;
 		double pushtime;
@@ -439,14 +442,14 @@ void ADSReader::run()
 		
 			QApplication::processEvents();
 			
-			double proctime = time.elapsed(); //proc
+			proctime = time.elapsed(); //proc
 
 			if(user_halted)
 				break;
 			ADS_FRAME tmp_data(new WORD[16]);
 			err = unads128_input(handler, tmp_data.get());
 			
-			double inpttime = time.elapsed() - proctime;// input
+			inpttime = time.elapsed() - proctime;// input
 			if(err)
 			{
 				char tmp[256];
@@ -454,9 +457,10 @@ void ADSReader::run()
 				throw ADS_Err((boost::format("модуль АДС-128: Ошибка чтения зарегистрированных данных (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
 			}
 			ads_vect->push_back(tmp_data);
-			double pushtime = time.elapsed() - proctime - inpttime; //push
-			qDebug() << proctime << "/t" << inpttime << "/t" << pushtime << endl;
+			pushtime = time.elapsed() - proctime - inpttime; //push
+			tmp_out_stream << proctime << "\t" << inpttime << "\t" << pushtime << "\n";
 		}
+		tmp_out_file.close();
 	}
 	catch(std::exception& err)
 	{
