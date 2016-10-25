@@ -5,7 +5,6 @@
 
 STUFFModule::STUFFModule()
 {
-	AddDevice<OLSSTUFFModuleDevice>("УСУ ОЛС", "1");
 	AddDevice<STUFFModuleDevice>("РК", "1");
 }
 

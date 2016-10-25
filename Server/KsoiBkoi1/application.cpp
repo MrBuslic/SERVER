@@ -152,7 +152,6 @@ MApplication::MApplication(QObject *parent)
 		
 	////////////////////////////////////////////////////////////////////////////////
 
-	ustr_kpi = "КПРД";
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
@@ -170,6 +169,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<OLSModule>();
 		addModule<MBASEModule>();
 		addModule<MFSKModule>();
+		addModule<USUModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);

@@ -55,6 +55,7 @@ enum ERROR_CODES
 #include "OMNIBUSModule.h"
 #include "OMNIBUSModuleBU.h"
 #include "STUFFModule.h"
+#include "USUModule.h"
 
 #include "Settings.h"
 

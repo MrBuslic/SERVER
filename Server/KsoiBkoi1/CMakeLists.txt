@@ -19,7 +19,7 @@ SET(HEADERS common.h)
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO OLS FOI KPI PUPS733 MFSK24
+ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO USU OLS FOI KPI PUPS733 MFSK24
                    MBASE CRC Settings Generated_tables ResMgr xch_mon Tools)
 
 

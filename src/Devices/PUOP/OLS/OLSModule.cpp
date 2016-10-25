@@ -954,6 +954,7 @@ OLSModule::OLSModule()
 	add_dep("УПК2");
 	add_dep("УПК3");
 	add_dep("УПК4");
+	add_dep("УСУ");
 
 	add_dep("ОЛС 1");
 	add_dep("ОЛС 2");

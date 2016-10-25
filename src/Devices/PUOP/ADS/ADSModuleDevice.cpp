@@ -431,20 +431,26 @@ void ADSReader::run()
 		double proctime;
 		double inpttime;
 		double pushtime;
-
+		err = unads128_start(handler);
+		if (err)
+		{
+			char tmp[256];
+			unads128_error_message(handler, err, tmp);
+			throw ADS_Err((boost::format("модуль АДС-128: Ошибка запуска измерений (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
+		}
 		while(1)
 		{
 			QTime time;
 			time.start();
-		
+			
 			QApplication::processEvents();
 			
 			double proctime = time.elapsed(); //proc
-
+			QThread::msleep(20);
 			if(user_halted)
 				break;
 			ADS_FRAME tmp_data(new WORD[16]);
-			err = unads128_input(handler, tmp_data.get());
+			err = unads128_read_data(handler, tmp_data.get(), 0);
 			
 			double inpttime = time.elapsed() - proctime;// input
 			if(err)
@@ -456,6 +462,13 @@ void ADSReader::run()
 			ads_vect->push_back(tmp_data);
 			double pushtime = time.elapsed() - proctime - inpttime; //push
 			qDebug() << proctime << "/t" << inpttime << "/t" << pushtime << endl;
+		}
+		err = unads128_stop(handler);
+		if (err)
+		{
+			char tmp[256];
+			unads128_error_message(handler, err, tmp);
+			throw ADS_Err((boost::format("модуль АДС-128: Ошибка остановки измерений (контроль АИ) 0x%X (%s)") % err % tmp).str().c_str(), err);
 		}
 	}
 	catch(std::exception& err)
