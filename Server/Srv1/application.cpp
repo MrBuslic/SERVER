@@ -277,6 +277,10 @@ MApplication::MApplication(QObject *parent)
 		addModule<STUFFModule>(false);
 		
 		connectToIbep();
+
+		BUP_E_9 = 0;
+		BUP_E_19 = 0;
+		BUP_E_20 = 0;
 	}
 	catch (std::exception& err)
 	{
