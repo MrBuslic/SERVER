@@ -56,6 +56,10 @@ public:
 		olses[num] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
 		olses[num]->mbk04_init();
 	}
+	void set_ols_data(int num, int _periods, QByteArray _mask, QByteArray _values);
+	void start_gen();
+	void wait_received(int _periods);
+	QList<QByteArray> read_data(int _periods, int _devices);
 private:
 	QMap <int, boost::shared_ptr<OLSModuleDevice> > olses;
 	

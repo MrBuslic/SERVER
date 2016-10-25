@@ -280,6 +280,35 @@ void OLSModuleDevice::wait_received(int count)
 	}
 }
 
+void OLSModuleDevice::set_data(int _periods, QByteArray _mask, QByteArray _values)
+{
+	ViStatus stat;
+	ViUInt32 periods_form[1];
+	periods_form[0] = _periods;
+	ViUInt32 cycles_form[1] = { 1 };
+
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	throw_error(stat);
+
+	stat = unols_config_mode(handler, REGISTER, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	throw_error(stat);
+
+	stat = unols_write_dataKF(handler, _periods, 0, (void*)(_values.data()),
+		(void*)(_mask.data()));//формирование tmp_periods периодов без смещения
+	throw_error(stat);
+	stat = unols_trigger(handler, GENERATOR); //подготовка
+	stat = unols_trigger(handler, REGISTER); //подготовка
+	throw_error(stat);
+	wait_ready();
+}
+
+void OLSModuleDevice::start_gen()
+{
+	ViStatus stat;
+	stat = unols_trigger_ext(handler);
+	throw_error(stat);
+}
+
 void OLSModuleDevice::set_channels(const Chan_group& chan_group,
 	bool mask_flag, int _cycles, bool extern_trig)
 {
@@ -577,8 +606,8 @@ void OLSModuleDevice::mbk02_init(float _freq)
 void OLSModuleDevice::mbk04_init()
 {
 	int stat;
-	stat = unols_config_inpExt(handler, 3, 1);
-	throw_error(stat);
+	//stat = unols_config_inpExt(handler, 3, 1);
+	//throw_error(stat);
 
 	//регистрация внешний фронт авто ...
 	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0);
@@ -589,7 +618,7 @@ void OLSModuleDevice::mbk04_init()
 	throw_error(stat);
 
 	// оба программный
-	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 2);
 	throw_error(stat);
 
 	//оба не код
@@ -599,7 +628,10 @@ void OLSModuleDevice::mbk04_init()
 	//stat = unols_set_mode(handler, 1, 1, 1, 0);
 
 	//формирование однократный 
-	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
+	stat = unols_set_mode(handler, REGISTER | GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
 
 	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
@@ -856,6 +888,16 @@ DWORD* OLSModuleDevice::read_data(int count)
 	DWORD* tmp_arr = new DWORD[count];
 
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
+	throw_error(stat);
+
+	return tmp_arr;
+}
+
+QByteArray OLSModuleDevice::read_data_arr(int count)
+{
+	QByteArray tmp_arr;
+	tmp_arr.resize(count*(64 / 8));
+	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr.data());
 	throw_error(stat);
 
 	return tmp_arr;

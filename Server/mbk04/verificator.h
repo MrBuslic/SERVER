@@ -30,7 +30,7 @@ struct OLSConfiguration_t
 		Mismatches_t errors;
 
 		if (olsData.count() != inputMask.count())
-			throw std::exception("ѕолученный массив не совпадает с эталонным");
+			throw std::exception("–азмер полученного массива не совпадает с эталонным");
 
 		for (int idx = 0; idx < olsData.count(); ++idx)
 		{
