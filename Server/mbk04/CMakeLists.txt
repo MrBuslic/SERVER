@@ -10,8 +10,8 @@ file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
 
 
-SET(MBK04_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
-SET(MBK04_SERV_HEADERS application.h STUFFModule.h)
+SET(MBK04_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp reader.cpp verificator.cpp)
+SET(MBK04_SERV_HEADERS application.h STUFFModule.h reader.h verificator.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
