@@ -281,7 +281,7 @@ void ADSModuleDevice::read_data_pyro()
 	if (ads_vect.isEmpty())
 		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
 
-	for (int i=0; i< (word_count* 8); i++)
+	for (int i = 0; i< (word_count * 8); i++)
 		pyro_channels << PyroChannel();
 
 	QFile tmp_out_file("d:/pyro/pyro_" + QDateTime::currentDateTime().toString("ddMMyy_hhmmsszzz") + ".log");
@@ -291,25 +291,25 @@ void ADSModuleDevice::read_data_pyro()
 	tmp_out_stream << QString("all samples %1\n").arg(ads_vect.count());
 	//SErrorLog::Instance().writeln("////////////////////////////////////");
 	int mm = 0;
-	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
+	for (ADS_VECT::Iterator itr = (ads_vect.begin() + 1); itr != ads_vect.end(); itr++)
 	{
 		++mm;
 		//SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
 		tmp_out_stream << QString("/////////////ads_frame %1//////////////\n").arg(mm);
-		for (int i=0; i<word_count; i++)
+		for (int i = 0; i<word_count; i++)
 		{
 			//SErrorLog::Instance().writeln(QString::number((*itr)[i]));
 			tmp_out_stream << QString::number((*itr)[i]);
 			tmp_out_stream << "\t";
-			for (int j=0; j<8; j++)//размер DWORD / 2
+			for (int j = 0; j<8; j++)//размер DWORD / 2
 			{
-				PyroChannel& tmp_channel = pyro_channels[ i*8 + j];
+				PyroChannel& tmp_channel = pyro_channels[i * 8 + j];
 
 				int tmp_data;
-				if (!equal((*itr)[i], j) )
+				if (!equal((*itr)[i], j))
 					tmp_data = BETWEEN;
 				else
-					tmp_data = ( (*itr)[i] & (3 << (2*j)) ) >> (2*j);
+					tmp_data = ((*itr)[i] & (3 << (2 * j))) >> (2 * j);
 
 				if (tmp_channel.cur_state == STUB)
 				{
@@ -331,7 +331,6 @@ void ADSModuleDevice::read_data_pyro()
 	}
 	//SErrorLog::Instance().writeln("////////////////////////////////////");
 	tmp_out_file.close();
-
 }
 
 
