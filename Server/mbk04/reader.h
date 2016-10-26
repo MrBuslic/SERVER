@@ -16,7 +16,8 @@ enum class Impulse
 	HIGH       = 'H',
 	VAL_0      = '0',
 	VAL_1      = '1',
-	VAL_INGORE = 'N'
+	VAL_INGORE = 'N',
+	VAL_OK     = '.'
 };
 
 static const QString ALL_IMPULSE_VALS = QStringLiteral("ZLH01N");
@@ -63,7 +64,7 @@ public:
 	void setChannels(qint32 n)
 	{
 		if (n < 1)
-			throw std::exception("Неверное число каналов"); // invalid number of channels
+			throw std::exception("РќРµРІРµСЂРЅРѕРµ С‡РёСЃР»Рѕ РєР°РЅР°Р»РѕРІ"); // invalid number of channels
 		
 		if (nChannels != n) {
 			nChannels = n;
@@ -75,23 +76,23 @@ public:
 	void setFrequency(qint32 freq)
 	{
 		if (freq < 1)
-			throw std::exception("Неверное значение частоты"); // invalid frequency value
+			throw std::exception("РќРµРІРµСЂРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ С‡Р°СЃС‚РѕС‚С‹"); // invalid frequency value
 
 		frequency = freq;
 	}
 
 	void addEmptyLine()
 	{
-		stimuls.push_back(Stimul_t(nChannels));
+		stimuls.push_back(Stimul_t(nChannels, Impulse::VAL_OK));
 	}
 
 	Impulse getStimulBit(qint32 batchIdx, qint32 stimulIdx) const
 	{
 		if (batchIdx > stimuls.count())
-			throw std::exception("Неверный номер строки");
+			throw std::exception("РќРµРІРµСЂРЅС‹Р№ РЅРѕРјРµСЂ СЃС‚СЂРѕРєРё");
 
 		if (stimulIdx > nChannels)
-			throw std::exception("Неверный номер канала");
+			throw std::exception("РќРµРІРµСЂРЅС‹Р№ РЅРѕРјРµСЂ РєР°РЅР°Р»Р°");
 
 		return stimuls[batchIdx][stimulIdx];
 	}
@@ -99,10 +100,10 @@ public:
 	void setStimulBit(qint32 batchIdx, qint32 stimulIdx, Impulse value)
 	{
 		if (batchIdx > stimuls.count())
-			throw std::exception("Неверный номер строки");
+			throw std::exception("РќРµРІРµСЂРЅС‹Р№ РЅРѕРјРµСЂ СЃС‚СЂРѕРєРё");
 
 		if (stimulIdx > nChannels)
-			throw std::exception("Неверный номер канала");
+			throw std::exception("РќРµРІРµСЂРЅС‹Р№ РЅРѕРјРµСЂ РєР°РЅР°Р»Р°");
 
 		stimuls[batchIdx][stimulIdx] = value;
 	}
@@ -137,7 +138,7 @@ public:
 
 				QStringList tokens = line.split("=");
 				if (tokens.size() != 2)
-					throw std::exception("Ошибка в формате строки");
+					throw std::exception("РћС€РёР±РєР° РІ С„РѕСЂРјР°С‚Рµ СЃС‚СЂРѕРєРё");
 
 				QStringList trimmed_tokens;
 				std::transform(tokens.begin(), tokens.end(), std::back_inserter(trimmed_tokens),
@@ -146,26 +147,26 @@ public:
 				});
 
 				QString& keyword = trimmed_tokens[0];
-				if (keyword.compare(QStringLiteral("ЧАСТОТА_ОТСЧЕТОВ")) == 0)
+				if (keyword.compare("Р§РђРЎРўРћРўРђ_РћРўРЎР§Р•РўРћР’") == 0)
 				{
 					setFrequency(trimmed_tokens[1].toInt());
 				}
-				else if (keyword.compare(QStringLiteral("ЧИСЛО_КАНАЛОВ")) == 0)
+				else if (keyword.compare("Р§РРЎР›Рћ_РљРђРќРђР›РћР’") == 0)
 				{
 					setChannels(trimmed_tokens[1].toInt());
 				}
-				else if (keyword.compare(QStringLiteral("СТИМУЛЫ")) == 0)
+				else if (keyword.compare("РЎРўРРњРЈР›Р«") == 0)
 				{
 					addLine(trimmed_tokens[1].toUpper());
 				}
 				else
-					throw std::exception("Неизвестный параметр в файле конфигурации"); // unknown keyword
+					throw std::exception("РќРµРёР·РІРµСЃС‚РЅС‹Р№ РїР°СЂР°РјРµС‚СЂ РІ С„Р°Р№Р»Рµ РєРѕРЅС„РёРіСѓСЂР°С†РёРё"); // unknown keyword
 
 			}
 			inputFile.close();
 		}
 		else
-			throw std::exception("Ошибка открытия файла с конфигурацией"); // unable to open file
+			throw std::exception("РћС€РёР±РєР° РѕС‚РєСЂС‹С‚РёСЏ С„Р°Р№Р»Р° СЃ РєРѕРЅС„РёРіСѓСЂР°С†РёРµР№"); // unable to open file
 	}
 
 	static OutputBatch_t fromFile(const QString& fname)
@@ -178,10 +179,10 @@ public:
 	void addLine(const QString& input)
 	{
 		if (nChannels < 1)
-			throw std::exception("Не установлено число каналов"); // channels count is not configured
+			throw std::exception("РќРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅРѕ С‡РёСЃР»Рѕ РєР°РЅР°Р»РѕРІ"); // channels count is not configured
 
 		if (input.length() != nChannels)
-			throw std::exception("Число стимулов не равно числу каналов"); // stimuls count does not match number of channels
+			throw std::exception("Р§РёСЃР»Рѕ СЃС‚РёРјСѓР»РѕРІ РЅРµ СЂР°РІРЅРѕ С‡РёСЃР»Сѓ РєР°РЅР°Р»РѕРІ"); // stimuls count does not match number of channels
 
 		Stimul_t stimul;
 		stimul.reserve(nChannels);
@@ -189,7 +190,7 @@ public:
 		for (QChar chr : input)
 		{
 			if (!ALL_IMPULSE_VALS.contains(chr))
-				throw std::exception("Неверное значение кода воздействия"); // invalid impulse 
+				throw std::exception("РќРµРІРµСЂРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ РєРѕРґР° РІРѕР·РґРµР№СЃС‚РІРёСЏ"); // invalid impulse 
 			Impulse pulse = static_cast<Impulse>(static_cast<char>(chr.unicode()));
 			stimul.push_back(pulse);
 		}
@@ -204,6 +205,7 @@ class BatchResult_t : public SignalBatch_t
 	bool success;
 	QString comment;
 public:
+	BatchResult_t() {}; 
 	BatchResult_t(const OutputBatch_t& output)
 	{
 		setChannels(output.getChannels());
@@ -222,6 +224,11 @@ public:
 		success = isOk;
 	}
 
+	bool getResult() const
+	{
+		return success;
+	}
+
 	void setTimestamp(QDateTime dts)
 	{
 		timestamp = dts;
@@ -230,7 +237,7 @@ public:
 	void SaveTo(const QString& fname)
 	{
 		QFile outputFile(fname);
-		if (outputFile.open(QIODevice::ReadOnly | QIODevice::Text))
+		if (outputFile.open(QIODevice::WriteOnly | QIODevice::Text))
 		{
 			QTextStream out(&outputFile);
 			out.setCodec("UTF-8");
@@ -238,16 +245,18 @@ public:
 			if (!comment.isEmpty())
 				out << QString("// %1").arg(comment) << endl;
 
-			out << "Дата_тестирования = " << timestamp.toString() << endl;
-			out << "Результат_тестирования = ";
-			out << (success ? "НОРМА" : "НЕ НОРМА") << endl;
-			out << "Частота_отсчетов = " << frequency << endl;
-			out << "Число_каналов = " << nChannels << endl;
+			out << QString("Р”Р°С‚Р°_С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ = ") << timestamp.toString() << endl;
+			out << QString("Р РµР·СѓР»СЊС‚Р°С‚_С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ = ");
+			out << (success ? QString("РќРћР РњРђ") : QString("РќР• РќРћР РњРђ")) << endl;
+			out << QString("Р§Р°СЃС‚РѕС‚Р°_РѕС‚СЃС‡РµС‚РѕРІ = ") << frequency << endl;
+			out << QString("Р§РёСЃР»Рѕ_РєР°РЅР°Р»РѕРІ = ") << nChannels << endl;
 			for (Stimul_t stimul : stimuls)
 			{
-				out << "Отклики = " << stimul << endl;
+				out << QString("РћС‚РєР»РёРєРё = ") << stimul << endl;
 			};
-
+			outputFile.close();
 		}
+		else
+			throw std::exception("РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ С„Р°Р№Р».");
 	}
 };

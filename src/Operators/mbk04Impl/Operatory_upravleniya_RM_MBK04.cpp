@@ -6,7 +6,7 @@ void MApplication::updateOLSConfig()
 {
 	pVerificator = std::make_unique<Verificator_t>(*pConfig);
 	(*SMBK04Module::Instance())->set_output_freq(1.0 / pConfig->getFrequency());
-	// TODO: ÛÒÚ‡ÌÓ‚ËÚ¸ Ô‡‡ÏÂÚ˚ ŒÀ—Ó‚ - ˜‡ÒÚÓÚÛ, Ú‡ÍÚËÓ‚‡ÌËÂ Ë Á‡„ÛÁËÚ¸ ‰‡ÌÌ˚Â
+	// TODO: —É—Å—Ç–∞–Ω–æ–≤–∏—Ç—å –ø–∞—Ä–∞–º–µ—Ç—Ä—ã –û–õ–°–æ–≤ - —á–∞—Å—Ç–æ—Ç—É, —Ç–∞–∫—Ç–∏—Ä–æ–≤–∞–Ω–∏–µ –∏ –∑–∞–≥—Ä—É–∑–∏—Ç—å –¥–∞–Ω–Ω—ã–µ
 }
 
 int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
@@ -20,7 +20,7 @@ int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
 int MApplication::MBK04_TEST_PARAMETRY_impl(int CHASTOTA)
 {
 	if (!pConfig.get())
-		LOG_AND_RETURN("—ˆÂÌ‡ËÈ ÚÂÒÚËÓ‚‡ÌËˇ ÌÂ Á‡„ÛÊÂÌ", ARGUMENT_ERROR);
+		LOG_AND_RETURN("–°—Ü–µ–Ω–∞—Ä–∏–π —Ç–µ—Å—Ç–∏—Ä–æ–≤–∞–Ω–∏—è –Ω–µ –∑–∞–≥—Ä—É–∂–µ–Ω", ARGUMENT_ERROR);
 
 	pConfig->setFrequency(CHASTOTA);
 	updateOLSConfig();
@@ -29,13 +29,14 @@ int MApplication::MBK04_TEST_PARAMETRY_impl(int CHASTOTA)
 
 int MApplication::MBK04_TEST_SOXR_REZULTAT_impl(QString IMYA_FAJLA)
 {
-	return NOT_IMPLEMENTED;
+	result.SaveTo(IMYA_FAJLA);
+	return SUCCESS;
 }
 
 int MApplication::MBK04_TEST_PUSK_impl()
 {
 	if (!pConfig.get())
-		LOG_AND_RETURN("—ˆÂÌ‡ËÈ ÚÂÒÚËÓ‚‡ÌËˇ ÌÂ Á‡„ÛÊÂÌ", ARGUMENT_ERROR);
+		LOG_AND_RETURN("–°—Ü–µ–Ω–∞—Ä–∏–π —Ç–µ—Å—Ç–∏—Ä–æ–≤–∞–Ω–∏—è –Ω–µ –∑–∞–≥—Ä—É–∂–µ–Ω", ARGUMENT_ERROR);
 
 	(*SMBK04Module::Instance())->set_output_freq(1.0 / pConfig->getFrequency());
 
@@ -47,7 +48,26 @@ int MApplication::MBK04_TEST_PUSK_impl()
 	(*SMBK04Module::Instance())->start_gen();
 	(*SMBK04Module::Instance())->wait_received(pConfig->getStimuls().count());
 
-	pVerificator->check((*SMBK04Module::Instance())->read_data(pConfig->getStimuls().count(), pConfig->getDevices()));
+
+	int stimuls_count = pConfig->getStimuls().count();
+
+	QList<QByteArray> ols_data = (*SMBK04Module::Instance())->read_data(pConfig->getStimuls().count(), pConfig->getDevices());
+	//for (int i = 0; i < pConfig->getDevices(); i++)
+	//{
+	//	toProtocol("====================================");
+	//	for (int j = 0; j < stimuls_count; j++)
+	//	{
+	//		QString tmp_str = "";
+	//		for (int k = 0; k < 8; k++)
+	//		{
+	//			tmp_str += QString("%1").arg((unsigned char)(ols_data[i].data()[j*8+k]), 2, 16, QChar('0'));
+	//		}
+	//		toProtocol(tmp_str);
+	//	}
+	//}
+	result = pVerificator->check(ols_data);
+	result.setTimestamp(QDateTime::currentDateTime());
+	toProtocol(result.getResult() ? "–û—à–∏–±–æ–∫ –Ω–µ –æ–±–Ω–∞—Ä—É–∂–µ–Ω–æ." : "–ï—Å—Ç—å –Ω–µ—Å–æ–≤–ø–∞–¥–µ–Ω–∏—è.");
 	return SUCCESS;
 }
 

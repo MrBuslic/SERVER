@@ -1,5 +1,5 @@
 #include "MBK04ModuleDevice.h"
-
+#include "unols.h"
 #include <bitset>
 #include <QTime>
 
@@ -63,4 +63,30 @@ QList<QByteArray> MBK04ModuleDevice::read_data(int _periods, int _devices)
 		tmp_list.push_back(olses[i]->read_data_arr(_periods));
 	}
 	return tmp_list;
+}
+
+
+void MBK04ModuleDevice::get_state()
+{
+	for (int i = 0; i < 4; i++)
+	{
+		if (olses[i] != boost::shared_ptr<OLSModuleDevice>())
+		{
+			int _state = olses[i]->get_state();
+			QString tmp_str = QString("ols %1 ").arg(i);
+			switch (_state)
+			{
+				case UNOLS_STOP: 
+					tmp_str += "UNOLS_STOP";
+					break;
+				case UNOLS_WAIT:
+					tmp_str += "UNOLS_WAIT";
+					break;
+				case UNOLS_WORK:
+					tmp_str += "UNOLS_WORK";
+					break;
+			};
+			SSignalClass::Instance().toProtocol(tmp_str);
+		}
+	}
 }

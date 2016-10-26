@@ -280,7 +280,7 @@ public:
 	void stop_frames();
 	void set_frames_count(int _count);
 	void set_ols_Uout(ViReal64 Uout);
-
+	int get_state();
 	///Ожидание окончания приема данных
 	void wait_received(int count);
 private:

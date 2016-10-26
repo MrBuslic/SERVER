@@ -349,6 +349,7 @@ private:
 	void updateOLSConfig();
 	std::unique_ptr<OutputBatch_t> pConfig;
 	std::unique_ptr<Verificator_t> pVerificator;
+	BatchResult_t result;
 };
 
 // Вывод сообщения в лог + возврат кода

@@ -31,7 +31,7 @@ struct OLSConfiguration_t
 		Mismatches_t errors;
 
 		if (olsData.count() != inputMask.count())
-			throw std::exception("Размер полученного массива не совпадает с эталонным");
+			throw std::exception("Р Р°Р·РјРµСЂ РїРѕР»СѓС‡РµРЅРЅРѕРіРѕ РјР°СЃСЃРёРІР° РЅРµ СЃРѕРІРїР°РґР°РµС‚ СЃ СЌС‚Р°Р»РѕРЅРЅС‹Рј");
 
 		QByteArray maskedInputValues(inputMask.count(), 0);
 
@@ -75,7 +75,7 @@ public:
 		typedef QPair<qint32, qint32> PulsePosition_t; // signal batch + line idx
 
 		if (olsBatches.length() != config.length())
-			throw std::exception("Количество блоков данных не совпадает с количеством ОЛС");
+			throw std::exception("РљРѕР»РёС‡РµСЃС‚РІРѕ Р±Р»РѕРєРѕРІ РґР°РЅРЅС‹С… РЅРµ СЃРѕРІРїР°РґР°РµС‚ СЃ РєРѕР»РёС‡РµСЃС‚РІРѕРј РћР›РЎ");
 
 		QList<PulsePosition_t> mismatches;
 
@@ -93,6 +93,8 @@ public:
 		}
 
 		BatchResult_t result(outBatch);
+		result.setResult(mismatches.empty());
+
 		for (PulsePosition_t mismatch : mismatches)
 		{
 			result.setStimulBit(mismatch.first, mismatch.second,
