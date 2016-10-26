@@ -79,6 +79,33 @@ public:
 
 		frequency = freq;
 	}
+
+	void addEmptyLine()
+	{
+		stimuls.push_back(Stimul_t(nChannels));
+	}
+
+	Impulse getStimulBit(qint32 batchIdx, qint32 stimulIdx) const
+	{
+		if (batchIdx > stimuls.count())
+			throw std::exception("Неверный номер строки");
+
+		if (stimulIdx > nChannels)
+			throw std::exception("Неверный номер канала");
+
+		return stimuls[batchIdx][stimulIdx];
+	}
+
+	void setStimulBit(qint32 batchIdx, qint32 stimulIdx, Impulse value)
+	{
+		if (batchIdx > stimuls.count())
+			throw std::exception("Неверный номер строки");
+
+		if (stimulIdx > nChannels)
+			throw std::exception("Неверный номер канала");
+
+		stimuls[batchIdx][stimulIdx] = value;
+	}
 };
 
 class OutputBatch_t : public SignalBatch_t
@@ -177,6 +204,14 @@ class BatchResult_t : public SignalBatch_t
 	bool success;
 	QString comment;
 public:
+	BatchResult_t(const OutputBatch_t& output)
+	{
+		setChannels(output.getChannels());
+		setFrequency(output.getFrequency());
+		for (int i = 0; i < output.getStimuls().count(); ++i)
+			addEmptyLine();
+	}
+
 	void setComment(QString comm)
 	{
 		comment = comm;

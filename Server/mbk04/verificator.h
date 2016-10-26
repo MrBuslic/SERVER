@@ -4,6 +4,7 @@
 
 #include <QByteArray>
 #include <QBitArray>
+#include <QPair>
 #include <cassert>
 
 QBitArray bytesToBitArray(const QByteArray& bytes);
@@ -23,7 +24,7 @@ struct OLSConfiguration_t
 	QByteArray outputValues;
 
 	QByteArray inputMask;
-	QByteArray inputValues;
+	QByteArray referenceInputValues;
 
 	Mismatches_t compareResults(QByteArray& olsData)
 	{
@@ -32,13 +33,25 @@ struct OLSConfiguration_t
 		if (olsData.count() != inputMask.count())
 			throw std::exception("Размер полученного массива не совпадает с эталонным");
 
+		QByteArray maskedInputValues(inputMask.count(), 0);
+
 		for (int idx = 0; idx < olsData.count(); ++idx)
 		{
-			char maskedInput = olsData[idx] & inputMask[idx];
-			if (maskedInput != inputValues[idx])
-			{
-				errors.append(idx);
-			}
+			maskedInputValues[idx] = olsData[idx] & inputMask[idx];
+		}
+
+
+		QBitArray referenceInputBitValues = bytesToBitArray(referenceInputValues);
+		QBitArray inputBitValues = bytesToBitArray(maskedInputValues);
+
+		assert(referenceInputBitValues.count() == inputBitValues.count());
+
+		QBitArray mismatchedBits = referenceInputBitValues ^ inputBitValues;
+		
+		for (qint32 bitIdx = 0; bitIdx < mismatchedBits.count(); ++bitIdx)
+		{
+			if (mismatchedBits.testBit(bitIdx))
+				errors.append(bitIdx);
 		}
 
 		return errors;
@@ -59,14 +72,34 @@ public:
 
 	BatchResult_t check(QList<QByteArray>& olsBatches)
 	{
+		typedef QPair<qint32, qint32> PulsePosition_t; // signal batch + line idx
+
 		if (olsBatches.length() != config.length())
 			throw std::exception("Количество блоков данных не совпадает с количеством ОЛС");
 
-		for (int idx = 0; idx < olsBatches.length(); ++idx)
+		QList<PulsePosition_t> mismatches;
+
+		for (int deviceIdx = 0; deviceIdx < olsBatches.length(); ++deviceIdx)
 		{
-			auto errors = config[idx].compareResults(olsBatches[idx]);
-			// TODO: пересчитать индексы в errors в номер строки/номер значения 
+			auto errors = config[deviceIdx].compareResults(olsBatches[deviceIdx]);
+			for (qint32 failedBitNumber : errors)
+			{
+				qint32 nBatch = failedBitNumber / SignalBatch_t::DEVICE_CHANNELS;
+				qint32 nSample = deviceIdx * SignalBatch_t::DEVICE_CHANNELS + 
+					failedBitNumber % SignalBatch_t::DEVICE_CHANNELS;
+
+				mismatches.append(PulsePosition_t(nBatch, nSample));
+			}
 		}
+
+		BatchResult_t result(outBatch);
+		for (PulsePosition_t mismatch : mismatches)
+		{
+			result.setStimulBit(mismatch.first, mismatch.second,
+				outBatch.getStimulBit(mismatch.first, mismatch.second));
+		}
+
+		return result;
 	}
 
 	Verificator_t(const OutputBatch_t& b)
@@ -132,10 +165,10 @@ public:
 			padToChannelsCount(verificationChannelsValues,
 				SignalBatch_t::DEVICE_CHANNELS, false);
 
-			QByteArray outputMask   = bitsToBytesArray(outputChannelsMask);
-			QByteArray outputValues = bitsToBytesArray(outputChannelsValues);
-			QByteArray inputMask    = bitsToBytesArray(verificationChannelsMask);
-			QByteArray inputValues  = bitsToBytesArray(verificationChannelsValues);
+			QByteArray outputMask           = bitsToBytesArray(outputChannelsMask);
+			QByteArray outputValues         = bitsToBytesArray(outputChannelsValues);
+			QByteArray inputMask            = bitsToBytesArray(verificationChannelsMask);
+			QByteArray referenceInputValues = bitsToBytesArray(verificationChannelsValues);
 
 			assert(outputMask.size() == b.getDevices() * OLSConfiguration_t::CHUNK_BYTES);
 			for (int nDevice = 0; nDevice < b.getDevices(); ++nDevice)
@@ -155,10 +188,10 @@ public:
 				std::copy_n(it, OLSConfiguration_t::CHUNK_BYTES,
 					std::back_inserter(config[nDevice].inputMask));
 
-				it = inputValues.begin();
+				it = referenceInputValues.begin();
 				std::advance(it, nDevice * OLSConfiguration_t::CHUNK_BYTES);
 				std::copy_n(it, OLSConfiguration_t::CHUNK_BYTES,
-					std::back_inserter(config[nDevice].inputValues));
+					std::back_inserter(config[nDevice].referenceInputValues));
 			}
 		}
 		//for (int i = 0; i < input.size(); ++i)
