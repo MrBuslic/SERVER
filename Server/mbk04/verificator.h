@@ -95,26 +95,26 @@ public:
 					//verificationChannelsValues.setBit(i, false);
 					break;
 				case Impulse::LOW:
-					outputChannelsMask.setBit(i, true);
+					//outputChannelsMask.setBit(i, false);
 					//outputChannelsValues.setBit(i, false);
 					verificationChannelsMask.setBit(i, true);
 					//verificationChannelsValues.setBit(i, false);
 					break;
 				case Impulse::HIGH:
-					outputChannelsMask.setBit(i, true);
-					outputChannelsValues.setBit(i, true);
+					//outputChannelsMask.setBit(i, false);
+					//outputChannelsValues.setBit(i, false);
 					verificationChannelsMask.setBit(i, true);
 					verificationChannelsValues.setBit(i, true);
 					break;
 				case Impulse::VAL_0:
-					//outputChannelsMask.setBit(i, false);
+					outputChannelsMask.setBit(i, true);
 					//outputChannelsValues.setBit(i, false);
 					verificationChannelsMask.setBit(i, true);
 					//verificationChannelsValues.setBit(i, false);
 					break;
 				case Impulse::VAL_1:
-					//outputChannelsMask.setBit(i, false);
-					//outputChannelsValues.setBit(i, false);
+					outputChannelsMask.setBit(i, true);
+					outputChannelsValues.setBit(i, true);
 					verificationChannelsMask.setBit(i, true);
 					verificationChannelsValues.setBit(i, true);
 					break;
