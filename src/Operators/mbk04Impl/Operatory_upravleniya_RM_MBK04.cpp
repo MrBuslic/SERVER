@@ -14,6 +14,10 @@ int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
 	pConfig = std::make_unique<OutputBatch_t>();
 	pConfig->loadFromFile(IMYA_FAJLA);
 	updateOLSConfig();
+
+	toProtocol(QString("Частота выдачи: %1").arg(pConfig->getFrequency()));
+	toProtocol(QString("Стимулов для выдачи: %1").arg(pConfig->getStimuls().count()));
+
 	return SUCCESS;
 }
 
