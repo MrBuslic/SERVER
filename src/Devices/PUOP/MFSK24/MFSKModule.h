@@ -27,6 +27,9 @@ public:
 class MFSKModuleDevice : public HWMezonine
 {
 public:
+	///Физическое число каналов устройства
+	static const int CHANNELS = 24;
+
 	/**
 	*	\brief Конструктор класса MFSKModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
@@ -130,8 +133,6 @@ private:
 	ViStatus stat;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-	///Физическое число каналов устройства
-	static const int CHANNELS = 24;
 
 	friend class MFSKModule;
 };
