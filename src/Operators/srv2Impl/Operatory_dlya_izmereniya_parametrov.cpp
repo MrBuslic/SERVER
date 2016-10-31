@@ -602,7 +602,8 @@ int MApplication::NACHAT_KONTROL_PODRYVA_impl(double NAPR_NIZH, double NAPR_VERX
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
 	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
 	ads_dev_handler->conf_analog_mask(0xC0, NAPR_NIZH, NAPR_VERX);
-	(*ads_handler)->start_measuring();
+	ads_dev_handler->start_measuring();
+	//(*ads_handler)->start_measuring();
 	return SUCCESS;
 }
 int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
