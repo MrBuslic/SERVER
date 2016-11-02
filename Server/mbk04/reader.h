@@ -128,7 +128,7 @@ public:
 		if (inputFile.open(QIODevice::ReadOnly | QIODevice::Text))
 		{
 			QTextStream in(&inputFile);
-			in.setCodec("UTF-8");
+			in.setCodec("Windows-1251");
 			while (!in.atEnd())
 			{
 				QString line = in.readLine();
