@@ -36,7 +36,7 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 		}
 		if(ret_map.isEmpty())
 		{
-			ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
+			ret_str += "\nОтсутствует массив М23(МЧИ) в заданном интервале.";
 			res = false;
 		}
 		else
@@ -86,8 +86,9 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
 		{
 			QString err_str = "";
-			checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
+			tmp_res &= checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
 			m_list.removeAll(ProcessFrameInf::M23);
+			ret_str += err_str;
 		}
 	
 		if(!m_list.isEmpty())
