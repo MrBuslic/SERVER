@@ -11,6 +11,7 @@
 #include <ResManager.h>
 #include <qtextcodec.h>
 #include <BU_DataTypes.hpp>
+#include <QVector>
 
 #pragma warning (pop)
 
@@ -138,7 +139,7 @@ public:
 				num = et_itr.key() + 1;
 				if(mchi_inf_map.find(num) == mchi_inf_map.end())
 				{
-					err_str += QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size());
+					err_str += QString("\nНеправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size());
 					res = 2;
 					continue;
 				}
@@ -146,21 +147,21 @@ public:
 
 				if(mpi.msg_num  < 0 || mpi.msg_num  > 15)
 				{
-					err_str += QString("Неправильный номер сообщения %1(допустимые значение от 1 до 16)").arg(mpi.msg_num  + 1);
+					err_str += QString("\nНомер параметра %1. Неправильный номер сообщения %2(допустимые значение от 1 до 16)").arg(num).arg(mpi.msg_num + 1);
 					res = 1;
 					continue;
 				}
 				int start_ind = mpi.msg_num * 32;
 				if(word_list.count() < start_ind)
 				{
-					err_str += QString("Количества принятых данных для параметра %1 недостаточно. Проверка невозможна")
-										.arg(num).arg(mchi_inf_map.size());
+					err_str += QString("\nНомер параметра %1. Количества принятых данных недостаточно. Проверка невозможна")
+										.arg(num);
 					res = 1;
 					continue;
 				}
 				if((mpi.st_word == -1) || (mpi.end_word == -1))
 				{
-					err_str +=  QString("Не заданы номер слова в описании параметра №%1(%2)")
+					err_str +=  QString("\nНомер параметра %1. Не заданы номер слова в описании параметра №%1(%2)")
 										.arg(num).arg(QString().fromStdString(mpi.name));
 					res = 1;
 					continue;
@@ -171,21 +172,36 @@ public:
 					quint64 val = 0;
 					bool two_msg = (mpi.st_word > mpi.end_word);
 					int tmp_end_word = two_msg ? 32 + mpi.end_word : mpi.end_word;
-					for(int i = mpi.st_word, j = 0; i <= mpi.end_word; ++i, ++j)
+					QVector<quint16> b_arr(4);
+					for (int i = mpi.st_word, j = 0; i <= tmp_end_word; ++i, ++j)
 					{
-						quint64 tmp = WORD(word_list[i +start_ind].toInt());
-						val = val | tmp << (16 * j);
-						if(two_msg && (i == 32))//пропускаем первое слово следующего сообщения
+						if (two_msg && (i == 32))//пропускаем первое слово следующего сообщения
 							++i;
+
+						quint64 tmp = WORD(word_list[i + start_ind].toInt());
+						if (mpi.data_type == MchiParInf::DOUBLE)
+							b_arr[j] = tmp;
+						else
+							val = val | tmp << (16 * j);
 					}
+					
 					if(mpi.data_type == MchiParInf::INT)
 						err_str += compareWithLimit<quint64>(val, et_itr.value(), mpi.err, mpi);
 
-					if(mpi.data_type == MchiParInf::DOUBLE)
-						err_str += compareWithLimit<double>(val, et_itr.value(), mpi.err, mpi);
+
+					if (mpi.data_type == MchiParInf::DOUBLE)
+					{
+						if ((tmp_end_word - mpi.st_word) == 1)
+							err_str += compareWithLimit<float>(BU_Data::BUFloat(b_arr[0], b_arr[1]).value(),
+																				et_itr.value(), mpi.err, mpi);
+						else
+							err_str += compareWithLimit<double>(BU_Data::BUDouble(b_arr[0], b_arr[1],
+													b_arr[2], b_arr[3]).value(), et_itr.value(), mpi.err, mpi);
+					}
+						
 
 					if(mpi.data_type == MchiParInf::UTC)
-						err_str += compareUTC(val, et_itr.value().toString(), 
+						err_str += compareUTC(val, et_itr.value(), 
 									QString::fromStdString(mpi.name), QString::fromStdString(mpi.desc));
 				}
 				else
@@ -209,30 +225,31 @@ public:
 		}
 		catch(const std::exception& e)
 		{
-			err_str = QString("\nНомер параметра %1. \nОтладочная информация : исключение в Mchi_Descriptor::checkM23Data %2")
+			err_str = QString("\nНомер параметра %1. Отладочная информация : исключение в Mchi_Descriptor::checkM23Data %2")
 									.arg(num).arg(e.what());
 			return false;
 		}
 		catch(...)
 		{
-			err_str = QString("\nНомер параметра %1. \nОтладочная информация : неизвестное "\
+			err_str = QString("\nНомер параметра %1. Отладочная информация : неизвестное "\
 								"исключение в Mchi_Descriptor::checkM23Data").arg(num);
 			return false;
 		}
 		return res;
 	}
-	static QString compareUTC(const QVariant& val, const QString& et, const QString& name, const QString& desc)
+	static QString compareUTC(const QVariant& val, const QVariant& et, const QString& name, const QString& desc)
 	{
 		try
 		{
 			quint32 real_val = val.value<quint32>();
 			QString real_str = QString("%1 ").arg(
 				BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
-				.toQDateTime().toString("yyyy.MM.dd hh:mm:ss")
+				.toQDateTime().toString("dd.MM.yyyy hh:mm:ss")
 				);
 
-
-			BU_Data::BUDate tmp(QDateTime::fromString(et, "yyyy.MM.dd hh:mm:ss"));
+			QString et_str = et.toString();
+			QDateTime dt = QDateTime::fromString(et_str, "dd.MM.yyyy hh:mm:ss");
+			BU_Data::BUDate tmp(dt);
 			quint32 et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
 			return (real_val != et_val) 
 				? QString("\nНесовпадение параметра %1(%2) действ. знач. %3(0x%4)"\
@@ -241,7 +258,7 @@ public:
 				.arg(desc)
 				.arg(real_str)
 				.arg(real_val, 8, 16, QChar('0'))
-				.arg(et)
+				.arg(et_str)
 				.arg(et_val, 8, 16, QChar('0'))
 				: "";
 		}
