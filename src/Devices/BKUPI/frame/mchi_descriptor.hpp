@@ -125,6 +125,7 @@ public:
 	int checkM23Data(const QMap<WORD, WORD>& mchi_inf, const QMap<int, QVariant>& et, QString& err_str)
 	{
 		int res = 0;
+		WORD num = 0;
 		try
 		{
 			QVariantList word_list;
@@ -134,7 +135,7 @@ public:
 
 			for(auto et_itr(et.begin()), et_end(et.end());  et_itr != et_end; ++et_itr)
 			{
-				WORD num = et_itr.key() + 1;
+				num = et_itr.key() + 1;
 				if(mchi_inf_map.find(num) == mchi_inf_map.end())
 				{
 					err_str += QString("Неправильный номер параметра %1(допустимые значение от 1 до %2)").arg(num).arg(mchi_inf_map.size());
@@ -208,12 +209,14 @@ public:
 		}
 		catch(const std::exception& e)
 		{
-			err_str = "\nОтладочная информация: исключение в Mchi_Descriptor::checkM23Data" + QString(e.what());
+			err_str = QString("\nНомер параметра %1. \nОтладочная информация : исключение в Mchi_Descriptor::checkM23Data %2")
+									.arg(num).arg(e.what());
 			return false;
 		}
 		catch(...)
 		{
-			err_str = "\nОтладочная информация: неизвестное исключение в Mchi_Descriptor::checkM23Data";
+			err_str = QString("\nНомер параметра %1. \nОтладочная информация : неизвестное "\
+								"исключение в Mchi_Descriptor::checkM23Data").arg(num);
 			return false;
 		}
 		return res;
@@ -244,11 +247,13 @@ public:
 		}
 		catch(const std::exception& e)
 		{
-			return "Отладочная информация: исключение в Mchi_Descriptor::compareUTC" + QString(e.what());
+			return QString("\nПараметр %1(%2). Отладочная информация: исключение "\
+				"в Mchi_Descriptor::compareUTC %3").arg(name).arg(desc).arg(e.what());
 		}
 		catch(...)
 		{
-			return "Отладочная информация: неизвестное исключение в Mchi_Descriptor::compareUTC";
+			return QString("\nПараметр %1(%2).  Отладочная информация: неизвестное "\
+					"исключение в Mchi_Descriptor::compareUTC").arg(name).arg(desc);
 		}
 	}
 	template<typename T>
@@ -305,11 +310,15 @@ public:
 		}
 		catch(const std::exception& e)
 		{
-			err_str = "Отладочная информация: исключение в Mchi_Descriptor::compareWithLimit" + QString(e.what());
+			err_str = QString("\nПараметр %1(%2). Отладочная информация: исключение "\
+				"в Mchi_Descriptor::compareWithLimit %3").arg(QString().fromStdString(mpi.name))
+											.arg(QString().fromStdString(mpi.desc)).arg(e.what());
 		}
 		catch(...)
 		{
-			err_str = "Отладочная информация: неизвестное исключение в Mchi_Descriptor::compareWithLimit";
+			err_str = QString("\nПараметр %1(%2). Отладочная информация: неизвестное "\
+				"исключение в Mchi_Descriptor::compareWithLimit")
+						.arg(QString().fromStdString(mpi.name)).arg(QString().fromStdString(mpi.desc));
 		}
 		return err_str;
 	}
