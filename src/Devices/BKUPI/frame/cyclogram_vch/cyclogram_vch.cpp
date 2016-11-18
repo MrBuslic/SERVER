@@ -44,6 +44,8 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 			QString err_str = "";
 			mchi.checkM23Data(ret_map, m23_et_map, err_str);
 			ret_str += "\n" + err_str;
+			if (!err_str.isEmpty())
+				res = false;
 		}
 	}
 	catch(std::exception& e)
