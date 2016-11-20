@@ -182,7 +182,7 @@ public:
 		return m_msg_count.value(M_num, 0);
 	}
 	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
-	void getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map);
+	void getM23ForBV(int m23_sec, QMap<WORD, WORD>& ret_map, int stop_bv = -1);
 	bool getUKPMarrayBeforeBV(int tbv1, int tbv2, QMap<WORD, WORD>& ret_map);
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
