@@ -241,16 +241,24 @@ public:
 	{
 		try
 		{
-			quint32 real_val = val.value<quint32>();
-			QString real_str = QString("%1 ").arg(
+			QRegExp rx("^\\d{1,2}.\\d{2}.\\d{4}\\s\\d{1,2}:\\d{2}:\\d{2}$");
+			quint32 real_val = val.value<quint32>(), et_val = 0;
+			QString et_str = et.toString(), real_str = "";
+
+			real_str = (real_val == 0) ? "0" : QString("%1 ").arg(
 				BU_Data::BUDate(quint16(real_val >> 16), quint16(real_val))\
 				.toQDateTime().toString("dd.MM.yyyy hh:mm:ss")
 				);
-
-			QString et_str = et.toString();
-			QDateTime dt = QDateTime::fromString(et_str, "dd.MM.yyyy hh:mm:ss");
-			BU_Data::BUDate tmp(dt);
-			quint32 et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
+			
+			if (!rx.exactMatch(et_str.trimmed()))
+				et_val = et_str.toInt();
+			else
+			{
+				QDateTime dt = QDateTime::fromString(et_str, "dd.MM.yyyy hh:mm:ss");
+				BU_Data::BUDate tmp(dt);
+				et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
+			}
+			
 			return (real_val != et_val) 
 				? QString("\nНесовпадение параметра %1(%2) действ. знач. %3(0x%4)"\
 				"с эталоном %5(0x%6)")
