@@ -15,13 +15,13 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 	{
 		QMap<WORD, WORD> ret_map;
 		if(m23_et_map.contains(0))
-			pfi.getM23ForBV(m23_et_map.value(0).toString().toInt(), ret_map, vch_data.getStopBV() - 1);
+			pfi.getM23ForBV(m23_et_map.value(0).toString().toInt(), ret_map, vch_data.getStopBV());
 		else
 		{
 			FrameInf::M_ARR_DATA values;
 			//если не задано время в эталоне ищем просто последний массив в интервале
-			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV() - 1,
-										QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
+			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(),
+				QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
 			if(!values.isEmpty())
 				ret_map = values.value(ProcessFrameInf::M23);
 			/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
@@ -162,7 +162,7 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 
 
 		int first_bv = vch_ev_list.begin()->getStopBV();
-		if(bv < first_bv)
+		if(bv <= first_bv)
 		{
 			prev_bv = bv;
 			return;
