@@ -110,7 +110,9 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 
 					if(!values.contains(ind))
 					{
-						ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
+						QString tmp = QString("\nОтсутствует массив М%1").arg(ind + 1);
+						ret_str += tmp;
+						m_res_list[ind].addRes(vch_data.getEvNum(), tmp, vch_data.getDesc(), name);
 						tmp_res = false;
 						continue;
 					}
