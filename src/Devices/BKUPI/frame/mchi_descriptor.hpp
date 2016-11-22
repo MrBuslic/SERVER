@@ -91,6 +91,9 @@ public:
 				std::string type = QString().fromStdWString(par_inf.second.get<std::wstring>(L"<xmlattr>.type", L"dbl"))
 															.toLower().toStdString();
 				mpi.data_type = mchi_data_types[type];
+				if ((mpi.data_type == MchiParInf::DOUBLE) && (mpi.st_word == mpi.end_word))
+					mpi.data_type = MchiParInf::INT;
+
 				mpi.err = par_inf.second.get<double>(L"<xmlattr>.err", 0);
 
 				BOOST_FOREACH(const wptree::value_type& valNode, par_inf.second)
