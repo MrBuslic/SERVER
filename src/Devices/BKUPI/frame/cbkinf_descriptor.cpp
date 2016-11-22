@@ -1283,32 +1283,35 @@ BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
 	return bkoi_desc;
 }
 
-void ProcessFrameInf::getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map)
+void ProcessFrameInf::getM23ForBV(int m23_sec, QMap<WORD, WORD>& ret_map, int stop_bv)
 {
 	try
 	{
 		QMutexLocker lock(&mutex);
-		auto itr = frames_inf.begin();
+		auto itr = (stop_bv == -1) ? frames_inf.begin() 
+				: std::find_if(frames_inf.begin(), frames_inf.end(), \
+				[stop_bv](const FrameInf& fi) {return fi.getBVList().contains(stop_bv); }
+
+				);
 		while(itr != frames_inf.end())
 		{
-			auto cbk_inf = itr->getCBKInf();
+			const auto& cbk_inf = itr->getCBKInf();
 			auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
-
+			
 			for(; cbk_itr != end; ++cbk_itr)
 			{
-				FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
-
-				if(!bv_inf.contains(ProcessFrameInf::M23))
+				if (!cbk_itr.value().contains(ProcessFrameInf::M23) || (cbk_itr.key() != stop_bv))
 					continue;
 
-				QMap<WORD, WORD> m_map = bv_inf.value(ProcessFrameInf::M23);
+				QMap<WORD, WORD> m_map = cbk_itr.value().value(ProcessFrameInf::M23);
 				if(m_map.contains(1) && m_map.contains(2))
 				{
 					if(!ret_map.isEmpty())
 						return;
 
-					quint32 bv = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
-					if((tbv * 4) == bv)
+					quint32 sec = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
+					
+					if (m23_sec == sec)
 						ret_map = m_map;
 				}
 				else if(!ret_map.isEmpty())

@@ -15,16 +15,13 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 	{
 		QMap<WORD, WORD> ret_map;
 		if(m23_et_map.contains(0))
-		{
-			int bv = m23_et_map.value(0).toString().toInt() / 4;
-			pfi.getM23ForBV(bv, ret_map);
-		}
+			pfi.getM23ForBV(m23_et_map.value(0).toString().toInt(), ret_map, vch_data.getStopBV());
 		else
 		{
 			FrameInf::M_ARR_DATA values;
 			//если не задано время в эталоне ищем просто последний массив в интервале
-			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), 
-										QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
+			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(),
+				QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
 			if(!values.isEmpty())
 				ret_map = values.value(ProcessFrameInf::M23);
 			/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
@@ -36,7 +33,7 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 		}
 		if(ret_map.isEmpty())
 		{
-			ret_str += "\nОтсутствует массив МЧИ в заданном интервале.";
+			ret_str += "\nОтсутствует массив М23(МЧИ) в заданном интервале.";
 			res = false;
 		}
 		else
@@ -44,6 +41,8 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 			QString err_str = "";
 			mchi.checkM23Data(ret_map, m23_et_map, err_str);
 			ret_str += "\n" + err_str;
+			if (!err_str.isEmpty())
+				res = false;
 		}
 	}
 	catch(std::exception& e)
@@ -86,8 +85,9 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
 		{
 			QString err_str = "";
-			checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
+			tmp_res &= checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
 			m_list.removeAll(ProcessFrameInf::M23);
+			ret_str += err_str;
 		}
 	
 		if(!m_list.isEmpty())
@@ -110,7 +110,9 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 
 					if(!values.contains(ind))
 					{
-						ret_str += QString("\nОтсутствует массив М%1").arg(ind + 1);
+						QString tmp = QString("\nОтсутствует массив М%1").arg(ind + 1);
+						ret_str += tmp;
+						m_res_list[ind].addRes(vch_data.getEvNum(), tmp, vch_data.getDesc(), name);
 						tmp_res = false;
 						continue;
 					}
@@ -162,7 +164,7 @@ void CtrlVchClass::ctrlData(ProcessFrameInf& pfi, int bv)
 
 
 		int first_bv = vch_ev_list.begin()->getStopBV();
-		if(bv < first_bv)
+		if(bv <= first_bv)
 		{
 			prev_bv = bv;
 			return;
