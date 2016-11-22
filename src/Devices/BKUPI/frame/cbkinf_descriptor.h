@@ -97,10 +97,6 @@ public:
 	{
 		return schbk_arr_list.count();
 	}
-	void setCBKInf(const CBK_DATA_M& cbk_inf)
-	{
-		frame_cbk_inf = cbk_inf;
-	}
 	const CBK_DATA_M& getCBKInf() const
 	{
 		return frame_cbk_inf;
@@ -115,6 +111,11 @@ public:
 	}
 	static bool checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par_rez, 
 								QList<SCHBKData>& ret_list, QString& ret_str);
+
+	CBK_DATA_M& getCBKInfForUpdate()
+	{
+		return frame_cbk_inf;
+	}
 private:
 	QByteArray schbk_arr;//Для операторов Широкова
 	CBK_DATA_M frame_cbk_inf;

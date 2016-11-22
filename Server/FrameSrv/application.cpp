@@ -125,6 +125,7 @@ MApplication::MApplication(QObject *parent)
 
 		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
+
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
 		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
@@ -141,6 +142,7 @@ MApplication::MApplication(QObject *parent)
 		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 
+		
 	}
 	catch (std::exception& err)
 	{
@@ -621,12 +623,13 @@ QString MApplication::logFilePath()
 	return path;
 }
 
-int MApplication::maxFrames()
+int MApplication::maxFrames(const QString& mode)
 {
-	int default_val = 250;
+	int default_val = MAX_FRAMES_IN_MEMORY;
 
 	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname, 
 						QSettings::IniFormat);
+
 	QString key = "max_frames";
 	if(!settings.contains(key))
 	{
@@ -634,8 +637,21 @@ int MApplication::maxFrames()
 		settings.sync();
 	}
 	int val = settings.value(key, default_val).toInt();
-	if(val <= 0 )
+	if(val <= 0)
 		val = default_val;
+	if (mode == "ПИ15")
+	{
+		if (val > MAX_FRAMES_IN_MEMORY)
+			val = MAX_FRAMES_IN_MEMORY;
+	}
+	else
+	{
+		if ((mode == "ВТФ") && (val > 3000))
+			val = 3000;
+	}
+	if (val > 22000)
+		val = 22000;
+	
 
 	return val;
 }

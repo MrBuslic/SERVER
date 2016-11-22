@@ -309,11 +309,11 @@ bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& p
 }
 
 ProcessFrameInf::ProcessFrameInf(QObject* parent) 
-	: QObject(parent), prev_bv(0), frames_max(MAX_FRAMES_IN_MEMORY)
+	: QObject(parent), prev_bv(0),
+	frames_max(MApplication::maxFrames("ПИ8"))
 {
 	modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
-	frames_max = MApplication::maxFrames();
-	frames_inf = boost::circular_buffer<FrameInf>(MAX_FRAMES_IN_MEMORY);
+	frames_inf = boost::circular_buffer<FrameInf>(frames_max);
 }
 
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
@@ -632,6 +632,9 @@ void ProcessFrameInf::clearData()
 {
 	QMutexLocker lock(&mutex);
 	frames_inf.clear();
+	frames_max = MApplication::maxFrames(cur_mode);
+	if (frames_inf.capacity() != frames_max)
+		frames_inf.set_capacity(frames_max);
 	prev_bv = -1;
 }
 
@@ -677,6 +680,7 @@ QString ProcessFrameInf::setMode(const QString& mode)
 	m_id_arr = xml_parser.getIDMap();
 	m_msg_count = xml_parser.getMsgsCountMap();
 	cur_mode = mode;
+	
 	return err_str;
 }
 void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD> >& main_map, \
@@ -710,11 +714,8 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi
 		if(err_str.isEmpty())
 		{
 			int cbk_inf_blocks_in_frame = cbk_inf_arr.count();
-			FrameInf::CBK_DATA_M cbk_data;
 			for(auto itr(cbk_inf_arr.begin()), end(cbk_inf_arr.end()); itr != end; ++itr)
-				sortCBKInfToArrays(*itr, cbk_data, cbk_inf_blocks_in_frame, ret_str);
-		
-			fi.setCBKInf(cbk_data);
+				sortCBKInfToArrays(*itr, fi.getCBKInfForUpdate(), cbk_inf_blocks_in_frame, ret_str);
 		}
 		else
 		{
