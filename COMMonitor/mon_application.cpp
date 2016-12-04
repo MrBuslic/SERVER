@@ -6,7 +6,7 @@
 
 MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 	file_prof(QString("c:/%1_monitor_call_profiler.txt")
-		.arg(QDateTime::currentDateTime().toString("hh.mm.ss.z_dd_MM_yyyy")))
+		.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
 {
 	//MessageBox(0, L"Crab", L"Crab", 32);
 	this->QObject::setObjectName("Сервер монитора для OmniBusBox");
@@ -78,7 +78,7 @@ MonAppl::~MonAppl()
 
 void MonAppl::checkAlive()
 {
-	CallProfiler pf_timer(&file_prof, "checkAlive", 2000);
+	//CallProfiler pf_timer(&file_prof, "checkAlive", 2000);
 	int tmp = 0;
 	emit keepClientAlive(tmp);
 	if ( (!client_answered) && (tmp != 0))

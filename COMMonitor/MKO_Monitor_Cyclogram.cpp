@@ -18,7 +18,11 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 
 	pRunningCyclogram = Cyclogram_LoadFromFile(
 		QTextCodec::codecForName("CP1251")->fromUnicode(fullPath).data(),
+#ifdef MULITHREADED_LISTENERS
 		pCommitter.get());
+#else
+		nullptr);
+#endif
 	if (!pRunningCyclogram)
 		return false;
 
@@ -27,7 +31,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		pRunningCyclogram->FilterStages(stepsToRun);
 
 	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
-		this, SIGNAL(toProtocolList(QVariantList))/*, Qt::DirectConnection*/))
+		this, SIGNAL(toProtocolList(QVariantList)) CORECONNTYPE))
 		return false;
 
 	qRegisterMetaType<BUCycle::Cyclogram::STEP_TO_RESULT>("BUCycle::Cyclogram::STEP_TO_RESULT");
@@ -36,7 +40,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, 
 			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)),
 		this, SLOT(onCyclogramCompleted(bool, QVariantList, 
-			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT))/*, Qt::DirectConnection*/))
+			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)) CORECONNTYPE))
 		return false;
 
 	if (!connect(this, SIGNAL(InitCyclogramSteps()),

@@ -18,7 +18,7 @@ class ListenersCommitter : public QThread
 	Mko_Monitor* mmon;
 	// Ссылка на список листенеров
 	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
-	QMutex list_mutex;
+	QMutex list_mutex, listener_mutex;
 	WriteLockedLogFile file_prof;
 
 public slots:
@@ -27,9 +27,13 @@ public slots:
 public:
 	// Добавление сообщения в цепочку обработки
 	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1);
+	// Добавление нескольких сообщений в цепочку обработки
+	void push_msgs(const SEQ_Handler::MSGLIST& msgs);
 	// Остановка потока
 	ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners);
+
 protected:
+	void CleanupListeners();
 	void timerEvent(QTimerEvent *event) override;
 	void run() override;
 };

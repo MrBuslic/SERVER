@@ -27,7 +27,7 @@ public:
 			dir.mkpath(dir.absolutePath());
 
 		QString tm_log = QString("%1/%2_debug.log").arg(dir.absolutePath())
-			.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd.MM.yyyy"));
+			.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"));
 		msg_log.setFileName(tm_log);
 		msg_log.open(QIODevice::WriteOnly | QIODevice::Text);
 	};
@@ -152,7 +152,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		m_arrayDataHolder(nullptr), okStates(nullptr), m4MessageCount(0),
 		alive_cycles(0),
 		file_prof(QString("c:/%1_monitor_core_profiler.txt")
-			.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy")))
+			.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
 {
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
@@ -224,7 +224,9 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pOKNPKVerifyer->SetActive(true);
 
 	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
+#ifdef MULITHREADED_LISTENERS
 	pCommitter->start();
+#endif
 
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
@@ -252,7 +254,9 @@ Mko_Monitor::~Mko_Monitor()
 
 	delete okStates;
 
+#ifdef MULITHREADED_LISTENERS
 	pCommitter->quit();
+#endif
 	pCommitter.reset();
 }
 
@@ -345,7 +349,7 @@ void Mko_Monitor::timer_timeout()
 		alive_cycles++;
 		if ((alive_cycles % 100 ) == 0)
 		{
-			CallProfiler pf_timer(&file_prof, "emit checkAliveSignal", 2000);
+			//CallProfiler pf_timer(&file_prof, "emit checkAliveSignal", 80000);
 			emit checkAliveSignal();
 		}
 
@@ -353,7 +357,7 @@ void Mko_Monitor::timer_timeout()
 		{
 			tmp_list.push_back(QVariant(QVariantList() << static_cast<int>(ClientMessage::msgDebugLogging) << ("===================================================== "+timeStamp())  ));
 			{
-				CallProfiler pf_timer(&file_prof, "emit toLogList", 2000);
+				//CallProfiler pf_timer(&file_prof, "emit toLogList", 50000);
 				emit toLogList(tmp_list);
 			}
 		}
@@ -468,11 +472,14 @@ void Mko_Monitor::ReadMKOMessages()
 		//	return l.raw_time_stamp < r.raw_time_stamp;	
 		//});
 
-		for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
-		{
-			pCommitter->push_msg(*i);
-		}
-
+		//for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
+		//{
+		//	pCommitter->push_msg(*i);
+		//}
+		pCommitter->push_msgs(msgs);
+#ifndef MULITHREADED_LISTENERS
+		pCommitter->ProcessMessages();
+#endif
 		CheckAwaitedKSs(msgs);
 		//addDebugMessages(QVariantList() << QVariant(QString("read_mko %1").arg(msgs.size())));
 		//emit ProcessMessages();

@@ -22,7 +22,7 @@ namespace BUCycle
 		if (ptr != nullptr)
 		{
 			connect(ptr, SIGNAL(OnboardTimeTick(int, QDateTime)), 
-				this, SLOT(OnTimeTick(int, QDateTime)), Qt::DirectConnection);
+				this, SLOT(OnTimeTick(int, QDateTime)) CORECONNTYPE);
 		}
 	}
 
@@ -265,15 +265,17 @@ namespace BUCycle
 	{
 		BaseXChgListener* pListener = op->MakeAndConfigureListener();
 
+#ifdef MULITHREADED_LISTENERS
 		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
+#endif
 		if (startTime > -1.0)
 			pListener->setupTimeBoundaries(startTime, endTime, 0);
 		else
 			pListener->setupTimeBoundaries(0, 0, timeout);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
-			this, SLOT(onExchangeResult(BaseXChgListener*)), Qt::DirectConnection))
+			this, SLOT(onExchangeResult(BaseXChgListener*)) CORECONNTYPE))
 				//throw CyclogramException("Ошибка установки операции мониторинга МКО");
 				return false;
 
@@ -312,12 +314,14 @@ namespace BUCycle
 	{
 		pListener = opDescr->MakeAndConfigureListener();
 
+#ifdef MULITHREADED_LISTENERS
 		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
+#endif
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
-			this, SLOT(onExchangeResult(BaseXChgListener*)), Qt::DirectConnection))
+			this, SLOT(onExchangeResult(BaseXChgListener*)) CORECONNTYPE))
 				return false;
 
 		pExt->setupListener(pListener, true);
@@ -357,11 +361,13 @@ namespace BUCycle
 
 		pListener = new DummyXChgListener();
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
+#ifdef MULITHREADED_LISTENERS
 		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
+#endif
 
 		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
-			this, SLOT(onExchangeResult(BaseXChgListener*)), Qt::DirectConnection))
+			this, SLOT(onExchangeResult(BaseXChgListener*)) CORECONNTYPE))
 			return false;
 
 		pExt->setupListener(pListener, true);
