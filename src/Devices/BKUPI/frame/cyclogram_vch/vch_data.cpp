@@ -289,7 +289,7 @@ QString MDataChecker::checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et
 			);
 
 
-		BU_Data::BUDate tmp(QDateTime::fromString(tmp_str, "yyyy.MM.dd hh:mm:ss"));
+		BU_Data::BUDate tmp(QDateTime::fromString(tmp_str, "yyyy.MM.d h:mm:ss"));
 		quint32 et_val_int = (quint32(tmp.word0()) << 16) | tmp.word1();
 			
 		if(real_val != et_val) 
