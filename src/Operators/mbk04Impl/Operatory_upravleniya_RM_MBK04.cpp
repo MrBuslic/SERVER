@@ -9,7 +9,7 @@ void MApplication::updateOLSConfig()
 	// TODO: установить параметры ОЛСов - частоту, тактирование и загрузить данные
 }
 
-int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
+int MApplication::MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA)
 {
 	pConfig = std::make_unique<OutputBatch_t>();
 	pConfig->loadFromFile(IMYA_FAJLA);
@@ -21,7 +21,7 @@ int MApplication::MBK04_TEST_ZAGRUZIT_impl(QString IMYA_FAJLA)
 	return SUCCESS;
 }
 
-int MApplication::MBK04_TEST_PARAMETRY_impl(int CHASTOTA)
+int MApplication::MBK04_TEST_PARAMETRY(int CHASTOTA)
 {
 	if (!pConfig.get())
 		LOG_AND_RETURN("Сценарий тестирования не загружен", ARGUMENT_ERROR);
@@ -31,13 +31,13 @@ int MApplication::MBK04_TEST_PARAMETRY_impl(int CHASTOTA)
 	return SUCCESS;
 }
 
-int MApplication::MBK04_TEST_SOXR_REZULTAT_impl(QString IMYA_FAJLA)
+int MApplication::MBK04_TEST_SOXR_REZULTAT(QString IMYA_FAJLA)
 {
 	result.SaveTo(IMYA_FAJLA);
 	return SUCCESS;
 }
 
-int MApplication::MBK04_TEST_PUSK_impl()
+int MApplication::MBK04_TEST_PUSK()
 {
 	if (!pConfig.get())
 		LOG_AND_RETURN("Сценарий тестирования не загружен", ARGUMENT_ERROR);
@@ -94,7 +94,7 @@ static int QVariantListToMask(const QVariantList& src)
 
 }
 
-int MApplication::MBK04_KONF_MFSK24E_impl(QVariantList MASKA1, QVariantList NOV_ZNACH1)
+int MApplication::MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList NOV_ZNACH1)
 {
 	if (MASKA1.length() != MFSKModuleDevice::CHANNELS)
 		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);
@@ -128,13 +128,13 @@ int MApplication::MBK04_KONF_MFSK24E_impl(QVariantList MASKA1, QVariantList NOV_
 		}
 	}
 
-	(*SMFSKModule::Instance())->SetChannel(maskOnes);
-	(*SMFSKModule::Instance())->UnsetChannel(maskZero);
+	(*SMFSKModule::Instance())->SetChannels(maskOnes);
+	(*SMFSKModule::Instance())->UnsetChannels(maskZero);
 
 	return SUCCESS;
 }
 
-int MApplication::MBK04_IMP_KOM_MFSK24E_impl(QVariantList MASKA1, double T)
+int MApplication::MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T)
 {
 	if (MASKA1.length() != MFSKModuleDevice::CHANNELS)
 		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);

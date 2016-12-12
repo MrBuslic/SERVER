@@ -188,6 +188,11 @@ bool OLSModule::selfTest(const QString& device)
 			(**this)->bkoi_init((**this)->_rezh);
 			break;
 		}
+	case MBK04:
+		{
+			(**this)->mbk04_init();
+			break;
+		}
 
 	};
 
@@ -604,6 +609,7 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 void OLSModuleDevice::mbk04_init()
 {
+	mode = MBK04;
 	int stat;
 	//stat = unols_config_inpExt(handler, 3, 1);
 	//throw_error(stat);

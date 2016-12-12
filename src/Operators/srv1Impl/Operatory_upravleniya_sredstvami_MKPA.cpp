@@ -1,13 +1,13 @@
 #include "application.h"
 
 
-int MApplication::VYDAT_KOMANDU_V_MBK07_impl(QString BLOK, QString KOMANDA, QString REZHIM)
+int MApplication::VYDAT_KOMANDU_V_MBK07(QString BLOK, QString KOMANDA, QString REZHIM)
 {
 	bool res = mbk07_obj->send_command(BLOK, KOMANDA, REZHIM=="вкл");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_USTROJSTVO_KPI_impl(QString USTR)
+int MApplication::USTANOVIT_USTROJSTVO_KPI(QString USTR)
 {
 	ustr_kpi = USTR;
 	SCHWARZModuleDevice* sch = (*getModuleReference<SCHWARZModule>());
@@ -23,7 +23,7 @@ int MApplication::USTANOVIT_USTROJSTVO_KPI_impl(QString USTR)
 		if (!schwarz_found)
 			LOG_AND_RETURN("ШВАРЦ не найден. Невозможно переключить режим", LOGIC_ERROR);
 		kprd_dev->set_kpi_device_kprd(false);
-		VYDAT_KPRD_impl("ВЫКЛ");
+		VYDAT_KPRD("ВЫКЛ");
 	}
 	/*
 	sch->set_power(20);
@@ -37,7 +37,7 @@ int MApplication::USTANOVIT_USTROJSTVO_KPI_impl(QString USTR)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_RM_MBK07_VXOD_impl(QString ANTENNA)
+int MApplication::USTANOVIT_RM_MBK07_VXOD(QString ANTENNA)
 {
 /*	
 	bool res = false;
@@ -51,7 +51,7 @@ int MApplication::USTANOVIT_RM_MBK07_VXOD_impl(QString ANTENNA)
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_RM_MBK07_PI15_impl()
+int MApplication::USTANOVIT_RM_MBK07_PI15()
 {
 	/*
 	bool res = false;
@@ -64,7 +64,7 @@ int MApplication::USTANOVIT_RM_MBK07_PI15_impl()
 		changeStatusFunc("РМ МБК07/Режим","ПИ15");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
-int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
+int MApplication::USTANOVIT_RM_MBK07_VTF()
 {
 	/*
 	bool res = false;
@@ -77,7 +77,7 @@ int MApplication::USTANOVIT_RM_MBK07_VTF_impl()
 		changeStatusFunc("РМ МБК07/Режим","ВТФ");
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
-int MApplication::USTANOVIT_RM_MBK07_PI8BRTK_impl(int PRIZNAK)
+int MApplication::USTANOVIT_RM_MBK07_PI8BRTK(int PRIZNAK)
 {
 	bool res;
 	res = mbk07_obj->set_brtk((PRIZNAK==1) ? true : false);
@@ -86,7 +86,7 @@ int MApplication::USTANOVIT_RM_MBK07_PI8BRTK_impl(int PRIZNAK)
 	return  res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
+int MApplication::USTANOVIT_RM_MBK07_PI8(int FM, int PSP)
 {
 /*	bool res = false;
 		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
@@ -103,7 +103,7 @@ int MApplication::USTANOVIT_RM_MBK07_PI8_impl(int FM, int PSP)
 	
 
 }
-int MApplication::USTANOVIT_RM_MBK07_IM_impl()
+int MApplication::USTANOVIT_RM_MBK07_IM()
 {
 	/*
 	bool res = false;
@@ -120,7 +120,7 @@ int MApplication::USTANOVIT_RM_MBK07_IM_impl()
 \param НОМЕР - номер литеры КПРМ 
 
  */
-int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
+int MApplication::USTANOVIT_KPRM_LIT(int NOMER, int REZHIM)
 {
 
 	/////////////////////////////////
@@ -144,7 +144,7 @@ int MApplication::USTANOVIT_KPRM_LIT_impl(int NOMER, int REZHIM)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
+int MApplication::USTANOVIT_RM_MBK07_LIT(int NOMER, int REZHIM)
 {
 
 	/////////////////////////////////
@@ -191,7 +191,7 @@ int MApplication::USTANOVIT_RM_MBK07_LIT_impl(int NOMER, int REZHIM)
 }
 
 
-int MApplication::SBROS_KOD_DEKOD_RM_MBK07_impl()
+int MApplication::SBROS_KOD_DEKOD_RM_MBK07()
 {
 	return mbk07_obj->reset_decoder() ? SUCCESS : LOGIC_ERROR;
 }
@@ -205,7 +205,7 @@ int MApplication::SBROS_KOD_DEKOD_RM_MBK07_impl()
 \param МОЩ - устанавливаемая мощность в дБВт.  
 
  */
-int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
+int MApplication::USTANOVIT_MOSHHNOST_KPRD(int MOSHH)
 {
 	bool res = false;
 	if (schwarz_found)
@@ -222,13 +222,13 @@ int MApplication::USTANOVIT_MOSHHNOST_KPRD_impl(int MOSHH)
 \param АНТ - мнемоника подключаемой антенны 
 
  */
-int MApplication::PODKLYUCHIT_KPRD_VXOD_impl(QString ANT)
+int MApplication::PODKLYUCHIT_KPRD_VXOD(QString ANT)
 {
 	bool res = getModuleReference<KPRDModule>().toggle_ant(ANT);
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
-int MApplication::SFORMIROVAT_LITERY_KPRD_impl(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1)
+int MApplication::SFORMIROVAT_LITERY_KPRD(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1)
 {
 	if (lit_disc_name.isEmpty())
 		LOG_AND_RETURN("Не установлен путь к носителю", LOGIC_ERROR);
@@ -247,7 +247,7 @@ int MApplication::SFORMIROVAT_LITERY_KPRD_impl(int KOD_0, int SHAG, int SDVIG_0,
 	lit_out_file.close();
 	return SUCCESS;
 }
-int MApplication::IMYA_DISKA_KPRD_impl(QString IMYA_DISKA)
+int MApplication::IMYA_DISKA_KPRD(QString IMYA_DISKA)
 {
 	QFileInfo disc_info(IMYA_DISKA+":/");
 	if (!disc_info.exists())
@@ -264,7 +264,7 @@ int MApplication::IMYA_DISKA_KPRD_impl(QString IMYA_DISKA)
 \param РАССТРОЙКА - расстройка кпрд 
 
  */
-int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTROJKA)
+int MApplication::USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA)
 {
 	///////////////////////////////////
 	//int ZERO_LIT = 0x138CE20; ///////
@@ -322,7 +322,7 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA_impl(int NOMER_LITERY, QString RASSTRO
 	return OTHER_ERROR;
 }
 
-int MApplication::MKPA_KSH_impl(int NOM)//+
+int MApplication::MKPA_KSH(int NOM)//+
 {
 	MDSModule* mds_handler = NULL;
 	try
@@ -376,63 +376,57 @@ int MApplication::MKPA_KSH_impl(int NOM)//+
 	return SUCCESS;
 }
 
-int MApplication::MKPA_OU_impl(int NOM)//+
+int MApplication::MKPA_OU(int NOM)//+
 {
+
+	
+	MDSModule* mds_handler = NULL;
 	try
 	{
+		mds_handler = &getModuleReference<MDSModule>();
+	}
+	catch(std::exception&)
+	{
+		if (!ask_user("ЦБК включен?", 0))
+			return LOGIC_ERROR;
+	}
+	try
+	{
+		OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	
-		MDSModule* mds_handler = NULL;
-		try
+		if(tmp_handler.hasTPOConnected(CHANNELS(NOM)))
 		{
-			mds_handler = &getModuleReference<MDSModule>();
+			toProtocol(tr("Перевод не требуется"));
+			return SUCCESS;
 		}
-		catch(std::exception&)
+
+		CBKModule& cbk_handler = getModuleReference<CBKModule>();
+		if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) == 0xFE) )
 		{
-			if (!ask_user("ЦБК включен?", 0))
+			//toProtocol(QString("%1 %2").arg(mds_handler->GetTelemetry(0xFF)).arg(mds_handler->GetTelemetry(0xFE)));
+			if (!ask_user("ЦБК выключен. Продолжить переключение режима?", 0))
 				return LOGIC_ERROR;
 		}
-		try
-		{
-			OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	
-			if(tmp_handler.hasTPOConnected(CHANNELS(NOM)))
-			{
-				toProtocol(tr("Перевод не требуется"));
-				return SUCCESS;
-			}
 
-			CBKModule& cbk_handler = getModuleReference<CBKModule>();
-			if(mds_handler && ( ((*cbk_handler)->getTele() & 0xFE) == 0xFE) )
-			{
-				//toProtocol(QString("%1 %2").arg(mds_handler->GetTelemetry(0xFF)).arg(mds_handler->GetTelemetry(0xFE)));
-				if (!ask_user("ЦБК выключен. Продолжить переключение режима?", 0))
-					return LOGIC_ERROR;
-			}
+		tmp_handler.selfTest("МКО");
 
-			tmp_handler.selfTest("МКО");
+		tmp_handler.ForceTPOAbonent(CHANNELS(NOM));
 
-			tmp_handler.ForceTPOAbonent(CHANNELS(NOM));
-
-			QString stat = QString("МКО/МКО-%1").arg(NOM);
-			toProtocol(stat + " ОУ");
-			changeStatusFunc(stat, "ОУ");
-			tmp_handler.status[stat] = "ОУ";
-		}
-		catch(std::exception& err)
-		{
-			toProtocol(QString("Ошибка установки режима ОУ %1").arg(err.what()).toLocal8Bit());
-			changeStatusFunc("МКО-"+QString::number(NOM), "ОШИБКА");
-			return DRIVER_ERROR;
-		}
+		QString stat = QString("МКО/МКО-%1").arg(NOM);
+		toProtocol(stat + " ОУ");
+		changeStatusFunc(stat, "ОУ");
+		tmp_handler.status[stat] = "ОУ";
 	}
-	catch(...)
+	catch(std::exception& err)
 	{
-		this->reportError(2, "сервер1", "МКО_ОУ", "ошибка");
+		toProtocol(QString("Ошибка установки режима ОУ %1").arg(err.what()).toLocal8Bit());
+		changeStatusFunc("МКО-"+QString::number(NOM), "ОШИБКА");
+		return DRIVER_ERROR;
 	}
 	return SUCCESS;
 }
 
-int MApplication::MKPA_AB_impl(int ADR, int NOM)//+
+int MApplication::MKPA_AB(int ADR, int NOM)//+
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -443,7 +437,7 @@ int MApplication::MKPA_AB_impl(int ADR, int NOM)//+
 	return SUCCESS;
 }
 
-int MApplication::MKPA_UDAL_AB_impl(int ADR, int NOM)//+
+int MApplication::MKPA_UDAL_AB(int ADR, int NOM)//+
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -455,7 +449,7 @@ int MApplication::MKPA_UDAL_AB_impl(int ADR, int NOM)//+
 }
 
 
-int MApplication::SAMOKONTROL_MKPA_RK1_impl()
+int MApplication::SAMOKONTROL_MKPA_RK1()
 {
 	int flag;
 	bool all_flag = true;
@@ -503,7 +497,7 @@ int MApplication::SAMOKONTROL_MKPA_RK1_impl()
 	return all_flag ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::SAMOKONTROL_MKPA_RK2_impl()
+int MApplication::SAMOKONTROL_MKPA_RK2()
 {
 	int flag;
 	bool all_flag = true;
@@ -550,7 +544,7 @@ int MApplication::SAMOKONTROL_MKPA_RK2_impl()
 }
 
 
-int MApplication::PODKL_ATTEN_VXOD_impl(QString NAPR, QString RAZ)
+int MApplication::PODKL_ATTEN_VXOD(QString NAPR, QString RAZ)
 {
 	if (NAPR == "РИУС_БКУПИ")
 	{
@@ -572,7 +566,7 @@ int MApplication::PODKL_ATTEN_VXOD_impl(QString NAPR, QString RAZ)
 	}
 	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
 }
-int MApplication::UST_ATTEN_OSL_impl(QString NAPR, double OSL)
+int MApplication::UST_ATTEN_OSL(QString NAPR, double OSL)
 {
 	if (NAPR == "РИУС_БКУПИ")
 	{
@@ -588,7 +582,7 @@ int MApplication::UST_ATTEN_OSL_impl(QString NAPR, double OSL)
 	}
 	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
 }
-int MApplication::UST_PRED_MOSHH_impl(QString NAPR, double NIZH, double VERX)
+int MApplication::UST_PRED_MOSHH(QString NAPR, double NIZH, double VERX)
 {
 	if (NAPR == "РИУС_БКУПИ")
 	{
@@ -602,7 +596,7 @@ int MApplication::UST_PRED_MOSHH_impl(QString NAPR, double NIZH, double VERX)
 	}
 	LOG_AND_RETURN("Неверное имя направления. Ожидается БКУПИ_РИУС или РИУС_БКУПИ.", LOGIC_ERROR);
 }
-int MApplication::IZMER_MOSHH_MVI_impl(QString NAPR, double& MOSHH)
+int MApplication::IZMER_MOSHH_MVI(QString NAPR, double& MOSHH)
 {
 	if (NAPR == "РИУС_БКУПИ")
 	{

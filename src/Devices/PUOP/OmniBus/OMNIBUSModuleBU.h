@@ -3,7 +3,7 @@
 #include "OMNIBUSModuleDevice.h"
 
 #pragma warning (push, 0)
-#include "common.h"
+#include "../../COMMonitor/monitor_rpc.h"
 #include <QApplication>
 
 #pragma warning (pop)
@@ -116,7 +116,7 @@ private:
 	///Инициализация объекта
 	OMNIBUSModuleBU();
 	///Монитор МКО
-	commonLib::MonAppl* monitor; //todo возможно перенести monitor в device??
+	std::shared_ptr<RPC_monitor_SLOT_Object> monitor;
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0, int wait_time = 5000);
@@ -170,10 +170,10 @@ public:
 	/**
 	 * Получить указатель на монитор
 	 */
-	const commonLib::MonAppl* get_Monitor() const
-	{
-		return monitor;
-	}
+	//const commonLib::MonAppl* get_Monitor() const
+	//{
+	//	return monitor;
+	//}
 	/**
 	 * Обновить информацию менеджера VISA об устройстве.
 	 */
@@ -188,7 +188,11 @@ public:
 	 * \param device - символьное обозначение устройства
 	 */
 	bool selfTest(const QString& device);
-	bool setMonitor(commonLib::MonAppl* _monitor);
+	bool setMonitor(std::shared_ptr<RPC_monitor_SLOT_Object> _monitor)
+	{
+		monitor = _monitor;
+		return _monitor->is_connected();
+	}
 	void setDevice(OMNIBUSModuleDevice* _dev)
 	{
 		cur_dev = _dev;

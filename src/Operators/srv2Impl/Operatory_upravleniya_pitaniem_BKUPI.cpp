@@ -7,7 +7,7 @@
 \param НАПРЯЖЕНИЕ - напряжение на источнике по включению в вольтах;  
 
  */
-int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30)
+int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30)
 {
 	PSModule& ps = getModuleReference<PSModule>();
 	ps.switchDevice("ИП Sorensen XTR 40-21");
@@ -22,7 +22,7 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 		}
 	}
 	if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
-		SNYAT_BS_BKUPI_impl(QVariantList() << "ВСЕ");
+		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 	ps.PS_SET_VOLT(NAPRYAZHENIE);
 	ps.PS_ON();
 	changeStatusFunc("ИБП", "ВКЛЮЧЕН");
@@ -40,7 +40,7 @@ int MApplication::VKLYUCHIT_IBP_impl(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHEN
 	return SUCCESS;
 }
 
-int MApplication::IZMERENIE_NAPRYAZHENIYA_IBP_impl(double& NAPRYAZHENIE)
+int MApplication::IZMERENIE_NAPRYAZHENIYA_IBP(double& NAPRYAZHENIE)
 {
 //	PSModule& ps = getModuleReference<PSModule>();
 //	ps.switchDevice("ИП Sorensen XTR 40-21");
@@ -56,9 +56,9 @@ int MApplication::IZMERENIE_NAPRYAZHENIYA_IBP_impl(double& NAPRYAZHENIE)
  *
 
  */
-int MApplication::OTKL_IBP_impl()
+int MApplication::OTKL_IBP()
 {
-	SNYAT_BS_BKUPI_impl(QVariantList() << "ВСЕ");
+	SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 	PSModule& ps = getModuleReference<PSModule>();
 
 	ps.switchDevice("ИП Sorensen XTR 40-21");
@@ -81,7 +81,7 @@ int MApplication::OTKL_IBP_impl()
 \param Ш1 - мнемоническое обозначение подключаемых шин 
 
  */
-int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
+int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 {
 	/////из прил. 1 странно.. раньше даже дельта точности передавалась в оператор...
 	int MIN_U = 24;
@@ -199,7 +199,7 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 	//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
 	//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
 
-	VKL_KONTROL_SOPR_UTECHKI_impl();
+	VKL_KONTROL_SOPR_UTECHKI();
 
 	return SUCCESS;
 }
@@ -210,7 +210,7 @@ int MApplication::PODAT_BS_BKUPI_impl(QVariantList SH1)
 \param Ш1 - мнемоническое обозначение отключаемых шин 
 
  */
-int MApplication::SNYAT_BS_BKUPI_impl(QVariantList SH1)
+int MApplication::SNYAT_BS_BKUPI(QVariantList SH1)
 {
 	int res = 0;
 	if (SH1.count() == 3)
@@ -230,7 +230,7 @@ int MApplication::SNYAT_BS_BKUPI_impl(QVariantList SH1)
 		kp50_handler.status["БКУПИ"] = "ВЫКЛЮЧЕНО";
 	}
 
-	OTKL_KONTROL_SOPR_UTECHKI_impl();
+	OTKL_KONTROL_SOPR_UTECHKI();
 
 	return res;
 }
@@ -242,7 +242,7 @@ int MApplication::SNYAT_BS_BKUPI_impl(QVariantList SH1)
 \param МОЩ2 - значение мощности в ваттах 
 
  */
-int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
+int MApplication::KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2)
 {
 	PSModule& psmodule_handler = getModuleReference<PSModule>();
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
@@ -265,7 +265,7 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI_impl(int MOSHH1, int MOSHH2)
 \param МК2 - минимальное допускаемое сопротивление изоляции для плюсовой и минусовой цепей коммутируемой шины питания 2 в кОм 
 
  */
-int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI, double& IMYA_PEREM)
+int MApplication::KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM)
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	if ((*kp50_handler)->check_allchan_state(true) != 0)
@@ -322,7 +322,7 @@ int MApplication::KONTROL_IZOLYACII_BKUPI_impl(int MSI, double& IMYA_PEREM)
  *
 
  */
-int MApplication::KONTROL_ZAMYKANIYA_BS_impl(){return NOT_IMPLEMENTED;}
+int MApplication::KONTROL_ZAMYKANIYA_BS(){return NOT_IMPLEMENTED;}
 /**
  * \brief Оператор чтения состояния устройств и узлов подачи бортового питания
 
@@ -330,7 +330,7 @@ int MApplication::KONTROL_ZAMYKANIYA_BS_impl(){return NOT_IMPLEMENTED;}
 \param ИМЯ - имя массива для записи параметров 
 
  */
-int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA)
+int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA(QVariantList& IMYA)
 {
 	auto& ps_handler = getModuleReference<PSModule>();
 	IMYA.clear();
@@ -365,14 +365,14 @@ int MApplication::CHTENIE_SOSTOYANIYA_PITANIYA_impl(QVariantList& IMYA)
 }
 
 
-int MApplication::VKL_OPROS_KP100_impl()
+int MApplication::VKL_OPROS_KP100()
 {
 	kp100_thread.start();
 	return SUCCESS;
 }
 
 
-int MApplication::VYKL_OPROS_KP100_impl()
+int MApplication::VYKL_OPROS_KP100()
 {
 	kp100_thread.stop_thread();
 	return SUCCESS;

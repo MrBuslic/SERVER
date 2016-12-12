@@ -25,7 +25,7 @@ protected:
 	int				 cycle;
 };
 
-int MApplication::USTANOVIT_IMIT_SP_impl(QVariantList ETALON1)
+int MApplication::USTANOVIT_IMIT_SP(QVariantList ETALON1)
 {
 	if (ETALON1.size() != DataGenerator::BLOCK_SIZE_WORDS)
 		LOG_AND_RETURN("Неверная длина массива ЭТАЛОН (должна быть 32 слова)", 
@@ -106,7 +106,7 @@ for (size_t i = 0; i < A; ++i)
 	return SUCCESS; 
 };
 
-int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
+int MApplication::PARAMETRY_IMIT_SP(int VX, QVariantList VYX1)
 {
 	if ((VX > 3) || (VX < 0))
 		// доп. проверка для безопасного преобразования в CHANNEL_TRANS_MODE
@@ -130,7 +130,7 @@ int MApplication::PARAMETRY_IMIT_SP_impl(int VX, QVariantList VYX1)
 	return SUCCESS; 
 };
 
-int MApplication::VKLYUCHIT_IMIT_SP_impl(int PRIZNAK_CIKLA)
+int MApplication::VKLYUCHIT_IMIT_SP(int PRIZNAK_CIKLA)
 { 
 	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 
@@ -153,7 +153,7 @@ int MApplication::VKLYUCHIT_IMIT_SP_impl(int PRIZNAK_CIKLA)
 	return SUCCESS; 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_SP_impl() 
+int MApplication::OTKLYUCHIT_IMIT_SP() 
 { 
 	MBKOIModule& mbkoi_module = getModuleReference<MBKOIModule>();
 	if (!(*mbkoi_module)->StopTransmitCycle())
@@ -164,7 +164,7 @@ int MApplication::OTKLYUCHIT_IMIT_SP_impl()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
+int MApplication::USTANOVIT_SCHBK(int SCHBK) // +
 { 
 	imit_inf_schbk = QVariantList() << (SCHBK & 0xFFFF) << ((SCHBK & 0xFFFF0000) >> 16);
 	getModuleReference<KPRDModule>().setSCHBK(SCHBK);
@@ -181,7 +181,7 @@ int MApplication::USTANOVIT_SCHBK_impl(int SCHBK) // +
 	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 8, imit_inf_schbk);
 }; 
 
-int MApplication::USTANOVIT_SCHBI_impl(QVariantList SCHBI1)
+int MApplication::USTANOVIT_SCHBI(QVariantList SCHBI1)
 { 
 	int flag = 0;
 	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
@@ -195,13 +195,13 @@ int MApplication::USTANOVIT_SCHBI_impl(QVariantList SCHBI1)
 }; 
 
 
-int MApplication::VKLYUCHIT_IMIT_SCHBK_impl() // +
+int MApplication::VKLYUCHIT_IMIT_SCHBK() // +
 {
 	getModuleReference<OMNIBUSModule>().stop_command_control();
 	return VYDAT_DIR(QVariantList() << 0x0013, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_SCHBK_impl() 
+int MApplication::OTKLYUCHIT_IMIT_SCHBK() 
 {
 	auto res = VYDAT_DIR(QVariantList() << 0x0016, QVariantList());
 	
@@ -212,7 +212,7 @@ int MApplication::OTKLYUCHIT_IMIT_SCHBK_impl()
 
 int ResolveCommand(QString name);
 
-int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1) 
+int MApplication::USTANOVIT_IMIT_KVIT(QVariantList IMYA1) 
 { 
 	int flag = 0;
 	emit emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), flag);
@@ -244,14 +244,14 @@ int MApplication::USTANOVIT_IMIT_KVIT_impl(QVariantList IMYA1)
 		QVariantList() << dataWord);
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_KVIT_impl() 
+int MApplication::VKLYUCHIT_IMIT_KVIT() 
 {
 	getModuleReference<OMNIBUSModule>().stop_command_control();
 
 	return VYDAT_DIR(QVariantList() << 0x0014, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
+int MApplication::OTKLYUCHIT_IMIT_KVIT()
 {
 	auto res = VYDAT_DIR(QVariantList() << 0x0015, QVariantList());
 	
@@ -261,7 +261,7 @@ int MApplication::OTKLYUCHIT_IMIT_KVIT_impl()
 }; 
 
 // TODO: fix in TZ (???)
-int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA) 
+int MApplication::USTANOVIT_IMIT_INF_CBK(QVariantList IMYA) 
 {
 	imit_inf_cbk = IMYA;
 	int flag = 0;
@@ -274,23 +274,23 @@ int MApplication::USTANOVIT_IMIT_INF_CBK_impl(QVariantList IMYA)
 
 	emit imitInfUpdated(imit_inf_cbk, II_CBK);
 
-	return ZADAT_DANNYE_impl(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
+	return ZADAT_DANNYE(OMNIBUSModuleDevice::MKPA_ADDRESS, 10, imit_inf_cbk);
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_INF_CBK_impl()
+int MApplication::VKLYUCHIT_IMIT_INF_CBK()
 {
 	getModuleReference<OMNIBUSModule>().stop_command_control();
 	return VYDAT_DIR(QVariantList() << 0x00E, QVariantList()); 
 }; 
 
-int MApplication::OTKLYUCHIT_IMIT_INF_CBK_impl()
+int MApplication::OTKLYUCHIT_IMIT_INF_CBK()
 { 
 	auto res = VYDAT_DIR(QVariantList() << 0x0011, QVariantList());
 	getModuleReference<OMNIBUSModule>().start_command_control();
 	return res;
 }; 
 
-int MApplication::VKLYUCHIT_IMIT_KADR_TAKTY_impl(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
+int MApplication::VKLYUCHIT_IMIT_KADR_TAKTY(double CHASTOTA, int PERIODY, int DLINA, int FRONT)
 {
 	(*getModuleReference<GSCHModule>())->generate_frame(
 		CHASTOTA, PERIODY, DLINA, (FRONT == 1)/*0.5e-6f, 250, 1, true*/
@@ -298,7 +298,7 @@ int MApplication::VKLYUCHIT_IMIT_KADR_TAKTY_impl(double CHASTOTA, int PERIODY, i
 	return SUCCESS;
 }
 
-int MApplication::PEREDAT_MASSIVY_BKOI_impl(QString IMYA_FAJLA)
+int MApplication::PEREDAT_MASSIVY_BKOI(QString IMYA_FAJLA)
 {
 	BKOI_LIST tmp_list = pmiosCBK(IMYA_FAJLA);
 	for (BKOI_LIST::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
@@ -313,7 +313,7 @@ int MApplication::PEREDAT_MASSIVY_BKOI_impl(QString IMYA_FAJLA)
 				itr->second.pop_back();
 				
 			}
-			if (VYDAT_DIR_impl(QVariantList() << tmp_command << bkoi_imitator.ind_map[itr->first], itr->second, 3000) != 0)
+			if (VYDAT_DIR(QVariantList() << tmp_command << bkoi_imitator.ind_map[itr->first], itr->second, 3000) != 0)
 				LOG_AND_RETURN("Ошибки при записи массива", LOGIC_ERROR);
 			bkoi_imitator.ind_map[itr->first]++;
 			if (bkoi_imitator.ind_map[itr->first] == bkoi_imitator.msgs_map[itr->first])
@@ -323,28 +323,28 @@ int MApplication::PEREDAT_MASSIVY_BKOI_impl(QString IMYA_FAJLA)
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_IMIT_BKOI_impl()
+int MApplication::VKLYUCHIT_IMIT_BKOI()
 {
 	for (int i = 0; i < bkoi_numbers.count(); ++i)
-		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0366) << bkoi_imitator.ind_map[bkoi_numbers[i]], QVariantList(), 3000) != 0)
+		if (VYDAT_DIR(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0366) << bkoi_imitator.ind_map[bkoi_numbers[i]], QVariantList(), 3000) != 0)
 			LOG_AND_RETURN("Ошибки при запуске имитации", LOGIC_ERROR);
 	return SUCCESS;
 }
 
-int MApplication::OCHISTIT_MASSIVY_BKOI_impl()
+int MApplication::OCHISTIT_MASSIVY_BKOI()
 {
 	for (int i = 0; i < bkoi_numbers.count(); ++i)
-		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0166), QVariantList(), 3000) != 0)
+		if (VYDAT_DIR(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0166), QVariantList(), 3000) != 0)
 			LOG_AND_RETURN("Ошибки при очистке массива", LOGIC_ERROR);
 	return SUCCESS;
 }
 
-int MApplication::SOSTOYANIE_IMIT_BKOI_impl(QVariant& SOST)
+int MApplication::SOSTOYANIE_IMIT_BKOI(QVariant& SOST)
 {
 	QVariantList tmp_list;
 	for (int i = 0; i < bkoi_numbers.count(); ++i)
 	{
-		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0566), QVariantList(), 3000) != 0)
+		if (VYDAT_DIR(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0566), QVariantList(), 3000) != 0)
 			LOG_AND_RETURN("Ошибки при записи массива", LOGIC_ERROR);
 		tmp_list << QVariant(QueryMKOBuf());
 	}
@@ -352,10 +352,10 @@ int MApplication::SOSTOYANIE_IMIT_BKOI_impl(QVariant& SOST)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_IMIT_BKOI_impl()
+int MApplication::VYKLYUCHIT_IMIT_BKOI()
 {
 	for (int i = 0; i < bkoi_numbers.count(); ++i)
-		if (VYDAT_DIR_impl(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0466), QVariantList(), 3000) != 0)
+		if (VYDAT_DIR(QVariantList() << (bkoi_imitator.command_map[bkoi_numbers[i]] + 0x0466), QVariantList(), 3000) != 0)
 			LOG_AND_RETURN("Ошибки при остановке имитации", LOGIC_ERROR);
 	return SUCCESS;
 }

@@ -3,7 +3,7 @@
 #include "OMNIBUSModuleDevice.h"
 
 #pragma warning (push, 0)
-#include "common.h"
+#include "../../COMMonitor/monitor_rpc.h"
 #include <QApplication>
 
 #pragma warning (pop)
@@ -152,7 +152,7 @@ private:
 	///Директивы ТТПО
 	CBK_DIRECTIVE directives;
 	///Монитор МКО
-	commonLib::MonAppl* monitor;
+	std::shared_ptr<RPC_monitor_SLOT_Object> monitor;
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	bool under_control;
@@ -234,14 +234,14 @@ public:
 	/**
 	 * Получить указатель на монитор
 	 */
-	commonLib::MonAppl* get_Monitor() const
-	{
-		return const_cast<commonLib::MonAppl*>(monitor);
-	}
-	bool setMonitor(commonLib::MonAppl* _monitor)
+	//commonLib::MonAppl* get_Monitor() const
+	//{
+	//	return const_cast<commonLib::MonAppl*>(monitor);
+	//}
+	bool setMonitor(std::shared_ptr<RPC_monitor_SLOT_Object> _monitor)
 	{
 		monitor = _monitor;
-		return !monitor->isNull();
+		return _monitor->is_connected();
 	}
 	/**
 	 * Обновить информацию менеджера VISA об устройстве.

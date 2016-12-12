@@ -12,7 +12,7 @@ public:
 	KpaMchSettings(const QString &filename);
 	void checkFile(const QMap<QString, QVariant> &default_values);
 	void setSetting(const QString &key, const QVariant &value) { settings_.setValue(key, value); }
-	QVariant getSetting(const QString &key) { return settings_.value(key); }
+	QVariant getSetting(const QString &key, QVariant default = QVariant()) { return settings_.value(key, default); }
 
 private:
 	QSettings settings_;

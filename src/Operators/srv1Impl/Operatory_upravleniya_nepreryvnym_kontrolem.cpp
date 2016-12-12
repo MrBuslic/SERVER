@@ -50,13 +50,12 @@ static bool VALIDATE_MCA_OK_NPK_CFG(const QVariantList& values)
 	return true;
 }
 
-int MApplication::USTANOVIT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
+int MApplication::USTANOVIT_NPK_KOMAND(QVariantList NOM1_ZNACH1)
 {
 	if (!VALIDATE_MCA_CMD_NPK_CFG(NOM1_ZNACH1))
 		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	bool ret;
 	mon->configMCANPK(NOM1_ZNACH1, QVariantList(), ret);
@@ -64,13 +63,12 @@ int MApplication::USTANOVIT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
 	return ret ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::SNYAT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
+int MApplication::SNYAT_NPK_KOMAND(QVariantList NOM1_ZNACH1)
 {
 	if (!VALIDATE_MCA_CMD_NPK_CFG(NOM1_ZNACH1))
 		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	bool ret;
 	if (NOM1_ZNACH1.empty())
@@ -81,13 +79,12 @@ int MApplication::SNYAT_NPK_KOMAND_impl(QVariantList NOM1_ZNACH1)
 	return ret ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_NPK_OK_MON_impl(QVariantList NOM1_ZNACH1)
+int MApplication::USTANOVIT_NPK_OK_MON(QVariantList NOM1_ZNACH1)
 {
 	if (!VALIDATE_MCA_OK_NPK_CFG(NOM1_ZNACH1))
 		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
 	
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	bool ret;
 
@@ -96,13 +93,12 @@ int MApplication::USTANOVIT_NPK_OK_MON_impl(QVariantList NOM1_ZNACH1)
 	return ret ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::SNYAT_NPK_OK_MON_impl(QVariantList NOM1_ZNACH1)
+int MApplication::SNYAT_NPK_OK_MON(QVariantList NOM1_ZNACH1)
 {
 	if (!VALIDATE_MCA_OK_NPK_CFG(NOM1_ZNACH1))
 		LOG_AND_RETURN("Неверный формат аргументов", ARGUMENT_ERROR);
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	bool ret;
 	if (NOM1_ZNACH1.empty())
@@ -113,7 +109,7 @@ int MApplication::SNYAT_NPK_OK_MON_impl(QVariantList NOM1_ZNACH1)
 	return ret ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
+int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA)
 {
 	//OMNIBUSModule::RemoveMKOControl rmk(getModuleReference<OMNIBUSModule>()); - не так
 	IMYA = IMYA.replace("_", "-");
@@ -126,7 +122,7 @@ int MApplication::VKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
 	
 	return SUCCESS;
 }
-int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS_impl(QString IMYA)
+int MApplication::VYKLYUCHIT_CIKLICHESKIJ_OPROS(QString IMYA)
 {
 	IMYA = IMYA.replace("_", "-");
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
@@ -154,7 +150,7 @@ void prepare_devs_nums(const QList<int>& ok_nums, std::set<int>* devs)
 	}
 }
 
-int MApplication::USTANOVIT_NPK_OK_impl(QVariantList N1)
+int MApplication::USTANOVIT_NPK_OK(QVariantList N1)
 {
 	//Выставляем два неблокирующих Listener на 4 и 5й подадреса
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
@@ -174,7 +170,7 @@ int MApplication::USTANOVIT_NPK_OK_impl(QVariantList N1)
 	omni.stop_command_control();
 	return SUCCESS;
 }
-int MApplication::SNYAT_NPK_OK_impl(QVariantList N1)
+int MApplication::SNYAT_NPK_OK(QVariantList N1)
 {
 	OMNIBUSModule& omni	= getModuleReference<OMNIBUSModule>();
 	omni.ResetOKsWatch();
@@ -200,42 +196,42 @@ int MApplication::SNYAT_NPK_OK_impl(QVariantList N1)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_NPK_CBK_impl()
+int MApplication::USTANOVIT_NPK_CBK()
 {
 	return NOT_IMPLEMENTED;
 }
-int MApplication::SNYAT_NPK_CBK_impl()
+int MApplication::SNYAT_NPK_CBK()
 {
 	return NOT_IMPLEMENTED;
 }
 
 //Пока заблокированы
-int MApplication::USTANOVIT_NPK_PR_impl(QVariantList N1)
+int MApplication::USTANOVIT_NPK_PR(QVariantList N1)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::SNYAT_NPK_PR_impl(QVariantList N1)
+int MApplication::SNYAT_NPK_PR(QVariantList N1)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::USTANOVIT_NPK_ZAMYK_impl()
+int MApplication::USTANOVIT_NPK_ZAMYK()
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::SNYAT_NPK_ZAMYK_impl()
+int MApplication::SNYAT_NPK_ZAMYK()
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::USTANOVIT_NPK_MKO1_impl(QVariantList ADR1)
+int MApplication::USTANOVIT_NPK_MKO1(QVariantList ADR1)
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::SNYAT_NPK_MKO1_impl(QVariantList ADR1)
+int MApplication::SNYAT_NPK_MKO1(QVariantList ADR1)
 {
 	return NOT_IMPLEMENTED;
 }

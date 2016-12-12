@@ -1,5 +1,4 @@
 #include "application.h"
-#include "asn_server.h"
 
 #include <QThread>
 
@@ -11,14 +10,14 @@ protected:
 	///Переопределение основной функции потока
 	void run()
 	{
-		ASN_servLib::ASNAppl asn;
-		asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
-		connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
-		connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
-		connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(const QString&)), Qt::DirectConnection);
+		//ASN_servLib::ASNAppl asn;
+		//asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
+		//connect(&asn, SIGNAL(SRVExecute(int, QString)), this, SLOT(ExecuteASNCmd(int, QString)),Qt::DirectConnection);
+		//connect(&asn, SIGNAL(cbk_interupt()), this, SLOT(Interupt()), Qt::DirectConnection);
+		//connect(&asn, SIGNAL(asn_error(QString)), this, SLOT(toProtocol(const QString&)), Qt::DirectConnection);
 
 
-		asn.Run_(file_name);
+		//asn.Run_(file_name);
 	};
 public:
 	QString file_name;
@@ -105,7 +104,7 @@ void MApplication::ExecuteASNCmd(int cmd, QString str)
 	};
 };
 
-int MApplication::VYPOLNIT_KPA_ASN_impl(QString file)
+int MApplication::VYPOLNIT_KPA_ASN(QString file)
 {
 	int res = SUCCESS;
 
@@ -128,19 +127,20 @@ int MApplication::VYPOLNIT_KPA_ASN_impl(QString file)
 	return res;
 }
 
-int MApplication::OTKLYUCHIT_KPA_ASN_impl(QString TEKST)
+int MApplication::OTKLYUCHIT_KPA_ASN(QString TEKST)
 {
 	is_working = false;
 	emit changeStatus("КПА2 АСН-Е", "СОЕД. РАЗОРВАНО", time_stamp());
 	return SUCCESS;
 }
 
-int MApplication::PODKL_KPA_ASN_impl()
+int MApplication::PODKL_KPA_ASN()
 {
-	ASN_servLib::ASNAppl asn;
-	asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
-	auto res = asn.isNull();
+	//ASN_servLib::ASNAppl asn;
+	//asn.setControl("mkpa:mkpa@192.168.1.14/{78482130-8866-4efd-a4f5-4d1b7a89617d}");
+	//auto res = asn.isNull();
 
-	emit changeStatus("КПА2 АСН-Е", res ? "ОШИБКА СОЕД." : "СОЕД. УСТАНОВЛЕНО", time_stamp());
-	return res;
+	//emit changeStatus("КПА2 АСН-Е", res ? "ОШИБКА СОЕД." : "СОЕД. УСТАНОВЛЕНО", time_stamp());
+	//return res;
+	return NOT_IMPLEMENTED;
 }

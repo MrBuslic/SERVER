@@ -11,8 +11,6 @@
 #include <boost/unordered_map.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
@@ -61,8 +59,6 @@ enum ERROR_CODES
 #include "table.h"
 #include "kiak_table.h"
 
-#include "MBK07.h"
-
 #include <windows.h>
 
 #include <iostream>
@@ -88,23 +84,13 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
 
 	///Тип списка подключенных модулей
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
 #ifndef TEST_ENV
-		///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{b50a71db-c4a7-4551-8d14-49983566afee}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{4a427759-16ef-4ed8-be79-59ffe5789042}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{00F17CDA-52EB-4bf8-A40F-F31DDD5D7CD0}")
-
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
-
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 	///Свойство MKO_buf содержит текущий буфер МКО
@@ -134,7 +120,10 @@ public:
 		return (std::wstring((wchar_t*)str.unicode(), str.length()));
 	}
 
-
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
+	}
 	/**
 	 *	\brief Получение списка подключенных модулей
 	 *
@@ -352,11 +341,11 @@ public slots:
 
 
 private:
-#include "Operatory_analiza_prinyatoj_iz_USU_kadrovoj_informacii_impl.hpp"
-#include "Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.hpp"
-#include "Operatory_sverki_i_zagruzki_dannyx_programmirovaniya_PLIS_USU_impl.hpp"
-#include "Operatory_upravleniya_MFSK_24E_impl.hpp"
-#include "Operatory_organizacii_obmena_po_MKO_impl.hpp"
+//#include "Operatory_analiza_prinyatoj_iz_USU_kadrovoj_informacii_impl.hpp"
+//#include "Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.hpp"
+//#include "Operatory_sverki_i_zagruzki_dannyx_programmirovaniya_PLIS_USU_impl.hpp"
+//#include "Operatory_upravleniya_MFSK_24E_impl.hpp"
+//#include "Operatory_organizacii_obmena_po_MKO_impl.hpp"
 /////////////////////////////////////////////////////////
 public slots:
 /////////////////////////////////////////////////////////
@@ -393,6 +382,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
@@ -434,11 +424,6 @@ private:
 	{
 		return time(nullptr);
 	};
-
-	inline commonLib::MonAppl* getMonitor()
-	{
-		return getModuleReference<OMNIBUSModule>().get_Monitor();
-	}
 
 	FrameSource frame_source;
 	SettingsManager m_config;

@@ -1,0 +1,77 @@
+#ifndef MBK04_RPC_H
+#define MBK04_RPC_H
+#include <socket_rpc.h>
+
+
+class RPC_mbk04_SLOT_Object : public RPC_SLOT_Object
+{
+	Q_OBJECT
+public:
+	RPC_mbk04_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("mbk04_slot_obj");}
+	virtual void connect_to_server();
+	////////////////////////////////////
+	void stopWorking();
+	bool is_alive();
+	void keepClientAlive(int& _code);
+	QString time_stamp();
+	void toProtocol(const QString& message);
+	void toLog(const QString& message);
+	void changeStatusFunc(QString key, QString status);
+	void TestModules(QVariantList modules);
+	void SetDepModules(QVariantList modules);
+	void ReconfigModules(QVariantList modules);
+	void TestAllModules();
+	int MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA);
+	int MBK04_TEST_PARAMETRY(int CHASTOTA);
+	int MBK04_TEST_PUSK();
+	int MBK04_TEST_SOXR_REZULTAT(QString IMYA_FAJLA);
+	int MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList NOV_ZNACH1);
+	int MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T);
+	void getStatus();
+};
+
+class RPC_mbk04_SLOT_Thread : public RPC_SLOT_Thread
+{
+	Q_OBJECT
+public:
+	RPC_mbk04_SLOT_Thread() : RPC_SLOT_Thread() {this->QObject::setObjectName("mbk04_slot_thr");}
+	void run();
+	SLOT_OBJ_PTR get_obj() {return std::static_pointer_cast<RPC_SLOT_Object, RPC_mbk04_SLOT_Object>(rpc_obj);}
+	std::shared_ptr<RPC_mbk04_SLOT_Object> get_mbk04_obj() {return rpc_obj;}
+private:
+	std::shared_ptr<RPC_mbk04_SLOT_Object> rpc_obj;
+
+};
+
+class RPC_mbk04_SIGNAL_Object : public RPC_SIGNAL_Object
+{
+	Q_OBJECT
+public:
+	RPC_mbk04_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port) {this->QObject::setObjectName("mbk04_signal_obj");}
+	virtual void connect_to_server();
+public slots:
+	void read_data();
+signals:
+	void SelfTestStart(QString msg);
+	void SelfTestComplete(QString msg);
+	void QueryOption(QString message, int& accepted);
+	void toProtocols(QString message);
+	void toLogs(QString message, int msgType);
+	void toLogsList(QVariantList message_list);
+	void changeStatus(QString key, QString status, QString time);
+	void emitAskReconnect(QString service_name, int& return_code);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
+};
+
+class RPC_mbk04_SIGNAL_Thread : public RPC_SIGNAL_Thread
+{
+	Q_OBJECT
+public:
+	RPC_mbk04_SIGNAL_Thread() : RPC_SIGNAL_Thread() {this->QObject::setObjectName("mbk04_signal_thr");}
+	void run();
+	SIGNAL_OBJ_PTR get_obj() {return std::static_pointer_cast<RPC_SIGNAL_Object, RPC_mbk04_SIGNAL_Object>(rpc_obj);}
+private:
+	std::shared_ptr<RPC_mbk04_SIGNAL_Object> rpc_obj;
+};
+
+#endif

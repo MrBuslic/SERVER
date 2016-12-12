@@ -1,6 +1,6 @@
 #include <boost/scoped_array.hpp>
 #include <boost/format/exceptions.hpp>
-
+#include "monitor_socket_rpc.h"
 #include "mon_application.h"
 #include <fstream>
 
@@ -45,6 +45,21 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 
 		connect(mko_monitor, SIGNAL(newPUPS(int)),
 			this, SIGNAL(newPUPS(int)), Qt::DirectConnection);
+
+		QSettings sett("Cometa", "СПО МКПА МЦА");
+		QString ip_str = sett.value("IP_mon", "").toString();
+		int slot_port = sett.value("Slot_mon", 20001).toInt();
+		int signal_port = sett.value("Signal_mon", 20002).toInt();
+
+		Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+		rpc_slot_srv->set_app(this);
+		rpc_slot_srv->set_params(ip_str, slot_port);
+		rpc_slot_srv->start();
+		Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+		rpc_signal_srv->set_app(this);
+		rpc_signal_srv->set_params(ip_str, signal_port);
+		rpc_signal_srv->start();
+
 
 		if (!mko_monitor->isRunning())
 			mko_monitor->start();

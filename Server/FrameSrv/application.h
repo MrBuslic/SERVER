@@ -11,9 +11,6 @@
 #include <boost/format/exceptions.hpp>
 #include <boost/unordered_map.hpp>
 #include <boost/tuple/tuple.hpp>
-#include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
@@ -73,23 +70,13 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
-
+	enum SRV_CON_RES { CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2 };
 	///Тип списка подключенных модулей
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
 #ifndef TEST_ENV
-		///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{1E6AF7F7-A03B-44CC-91E4-1D454B599D82}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{981A9A34-B656-4DEE-8550-21FCBC151BA0}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{9C67B6C7-CB28-4B1D-9B11-A6DA3D2A25E9}")
-
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
-
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
@@ -111,7 +98,10 @@ public:
 	 *	Формат списка: QVariantList<QVariantList<QString(имя модуля),QVariant(QStringList(Список подключенных устройств))>>
 	 */
 	QVariantList QueryTestList();
-
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
+	}
 	int get_receive_frames_count();
 	/**
 	 *	\brief Добавление модуля к списку подключенных модулей
@@ -335,9 +325,9 @@ private:
 	ReadFramesThread rf_th;
 	QList<CtrlVchClass*> ctrl_vch_list;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
-	#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
-	#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
-	#include "Operatory_imitacii_informacii_impl.hpp"
+	//#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
+	//#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
+	//#include "Operatory_imitacii_informacii_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
@@ -384,6 +374,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал

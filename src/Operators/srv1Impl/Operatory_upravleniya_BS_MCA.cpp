@@ -2,7 +2,7 @@
 #include <qfile.h>
 #include <qtextstream.h>
 
-int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
+int MApplication::PERIOD_TOKA_UTECHKI(int VREMYA)
 {
 	if(isCVK_IBEP)
 		return PERIOD_TOKA_UTECHKI_impl_CVK(VREMYA);
@@ -13,7 +13,7 @@ int MApplication::PERIOD_TOKA_UTECHKI_impl(int VREMYA)
 	}
 }
 
-int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
+int MApplication::VKL_KONTROL_TOKA_UTECHKI()
 {
 	if(isCVK_IBEP)
 		return VKL_KONTROL_TOKA_UTECHKI_impl_CVK();
@@ -24,7 +24,7 @@ int MApplication::VKL_KONTROL_TOKA_UTECHKI_impl()
 	}
 }
 
-int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
+int MApplication::OTKL_KONTROL_TOKA_UTECHKI()
 {
 	if(isCVK_IBEP)
 		return OTKL_KONTROL_TOKA_UTECHKI_impl_CVK();
@@ -35,7 +35,7 @@ int MApplication::OTKL_KONTROL_TOKA_UTECHKI_impl()
 	}
 }
 
-int MApplication::PODKL_K_CVK_impl()
+int MApplication::PODKL_K_CVK()
 {
 	if(isCVK_IBEP)
 		return PODKL_K_CVK_impl_CVK();
@@ -46,7 +46,7 @@ int MApplication::PODKL_K_CVK_impl()
 	}
 }
 
-int MApplication::OTKL_CVK_impl()
+int MApplication::OTKL_CVK()
 {
 	if(isCVK_IBEP)
 		return OTKL_CVK_impl_CVK();
@@ -57,7 +57,7 @@ int MApplication::OTKL_CVK_impl()
 	}
 }
 
-int MApplication::SNYAT_NPK_MOSHH_impl()
+int MApplication::SNYAT_NPK_MOSHH()
 {
 	if(isCVK_IBEP)
 		return SNYAT_NPK_MOSHH_impl_CVK();
@@ -68,7 +68,7 @@ int MApplication::SNYAT_NPK_MOSHH_impl()
 	}
 }
 
-int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
+int MApplication::USTANOVIT_NPK_IZOLYACII(int R, QString PR)
 {
 	if(isCVK_IBEP)
 		return USTANOVIT_NPK_IZOLYACII_impl_CVK(R, PR);
@@ -76,7 +76,7 @@ int MApplication::USTANOVIT_NPK_IZOLYACII_impl(int R, QString PR)
 		return NOT_IMPLEMENTED;
 }
 
-int MApplication::SNYAT_NPK_IZOLYACII_impl()
+int MApplication::SNYAT_NPK_IZOLYACII()
 {
 	if(isCVK_IBEP)
 		return SNYAT_NPK_IZOLYACII_impl_CVK();

@@ -1,140 +1,140 @@
 #include "application.h"
 #include "OmnibusPUPS733.h"
 
-int MApplication::VKLYUCHIT_MBK02_impl(int KONF)
+int MApplication::VKLYUCHIT_MBK02(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_MBK02", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_MBK02_impl()
+int MApplication::VYKLYUCHIT_MBK02()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_MBK02", QList<QVariant>() << 0);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_14R732_impl(int KONF, int Tmu, int Tvchm)
+int MApplication::VKLYUCHIT_14R732(int KONF, int Tmu, int Tvchm)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_14P732", QList<QVariant>() << KONF << Tmu << Tvchm);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_FM_14R732_impl()
+int MApplication::VYKLYUCHIT_FM_14R732()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_14P732", QList<QVariant>() << 0x3C3C);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_ASN_impl(int KONF)
+int MApplication::VKLYUCHIT_ASN(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_ASN", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_ASN_impl()
+int MApplication::VYKLYUCHIT_ASN()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_ASN", QList<QVariant>() << 0);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_MBK04_impl(int KONF)
+int MApplication::VKLYUCHIT_MBK04(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_MBK04", QList<QVariant>() << KONF);
 	return SUCCESS;
 };
 
-int MApplication::VYKLYUCHIT_MBK04_impl()
+int MApplication::VYKLYUCHIT_MBK04()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_MBK04", QList<QVariant>() << 0);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_LKA05_impl(int KONF, int Tmu)
+int MApplication::VKLYUCHIT_LKA05(int KONF, int Tmu)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_LKA05", QList<QVariant>() << KONF << Tmu);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_FM_LKA05_impl()
+int MApplication::VYKLYUCHIT_FM_LKA05()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_LKA05", QList<QVariant>() << 0x3FFC);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_14R733_impl(int KONF1, int KONF2, int Tmu, int Tvchm)
+int MApplication::VKLYUCHIT_14R733(int KONF1, int KONF2, int Tmu, int Tvchm)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << KONF1 << KONF2 << Tmu << Tvchm);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_14R733_impl(int VREMYA_OZH_MU)
+int MApplication::VYKLYUCHIT_14R733(int VREMYA_OZH_MU)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_14P733", QList<QVariant>() << 0x003C << VREMYA_OZH_MU << 0 << 0);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_MBK07_impl(int KONF)
+int MApplication::VKLYUCHIT_MBK07(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_MBK07", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_MBK07_impl()
+int MApplication::VYKLYUCHIT_MBK07()
 {
 	if(int _code = VYDAT_TPO_SP("Х2-07", QVariantList()) != SUCCESS)
 		return _code;
 	return VYDAT_TPO_SP("Х1-07", QVariantList());
 }
 
-int MApplication::VKLYUCHIT_BECH_impl(int KONF)
+int MApplication::VKLYUCHIT_BECH(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_BECH", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_BUP_AFS_impl(int KONF)
+int MApplication::VKLYUCHIT_BUP_AFS(int KONF)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.send_directive("VKL_AFS", QList<QVariant>() << KONF);
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_BUP_AFS_impl()
+int MApplication::VYKLYUCHIT_BUP_AFS()
 {
 	return VYDAT_TPO_SP("Х-09", QVariantList());
 };
 
-int MApplication::USTANOVIT_MBK02_LITERA_impl(int NOMER_LITERY)
+int MApplication::USTANOVIT_MBK02_LITERA(int NOMER_LITERY)
 {
 	// FIXME: проверять номер литеры!
 	USTANOVIT_OBMEN_MKO(1);
-	VYDAT_TPO_SP_impl(QString("ВЛт")+\
+	VYDAT_TPO_SP(QString("ВЛт")+\
 		QString::number(NOMER_LITERY)+QString("-02"), QVariantList());
 	std::string sd_string = kpi_commands[(QString("ВЛт")+\
 		QString::number(NOMER_LITERY)+QString("-02")).toLocal8Bit().data()].get<4>()[0];
 	int sd_int = QString(sd_string.c_str()).toInt(NULL, 16);
-	VYDAT_TPO_SP_impl("ОК2Р732-02", QVariantList());
+	VYDAT_TPO_SP("ОК2Р732-02", QVariantList());
 	if (sd_int != (*getModuleReference<OMNIBUSModule>())->val.at(0).toInt())
 		LOG_AND_RETURN("Несравнение записанного и считанного кода литеры.", LOGIC_ERROR);
 
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK04_PI15_impl()
+int MApplication::USTANOVIT_MBK04_PI15()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ИК15-04", QVariantList()))
@@ -151,7 +151,7 @@ int MApplication::USTANOVIT_MBK04_PI15_impl()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK04_PI8_impl()
+int MApplication::USTANOVIT_MBK04_PI8()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ИК8-04", QVariantList()))
@@ -168,7 +168,7 @@ int MApplication::USTANOVIT_MBK04_PI8_impl()
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK04_VTF_impl()
+int MApplication::USTANOVIT_MBK04_VTF()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВТФ-04", QVariantList()))
@@ -299,26 +299,26 @@ int MApplication::USTANOVIT_14R733_MODE(int V1, int V2, int V3,
     return SUCCESS;
 }
 
-int MApplication::USTANOVIT_14R733_PI15_impl(int V1, int V2, int V3, int V4, 
+int MApplication::USTANOVIT_14R733_PI15(int V1, int V2, int V3, int V4, 
 	int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<1>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
-int MApplication::USTANOVIT_14R733_PI8_impl(int V1, int V2, int V3, int V4, 
+int MApplication::USTANOVIT_14R733_PI8(int V1, int V2, int V3, int V4, 
 	int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<2>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
-int MApplication::USTANOVIT_14R733_VTF_impl(int V1, int V2, int V3, int V4, 
+int MApplication::USTANOVIT_14R733_VTF(int V1, int V2, int V3, int V4, 
 	int PKV, int NSCHBI, int NK, int PI)
 {
     return USTANOVIT_14R733_MODE<4>(V1, V2, V3, V4, PKV, NSCHBI, NK, PI); 
 };
 
 
-int MApplication::USTANOVIT_MBK07_LIT_impl(int NOMER)
+int MApplication::USTANOVIT_MBK07_LIT(int NOMER)
 {
 	if ((NOMER < 1) || (NOMER > 8))
 		LOG_AND_RETURN("Неверный номер литеры", ARGUMENT_ERROR);
@@ -337,7 +337,7 @@ int MApplication::USTANOVIT_MBK07_LIT_impl(int NOMER)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_PI15_impl()
+int MApplication::USTANOVIT_MBK07_PI15()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВПИ15-07", QVariantList()))
@@ -361,7 +361,7 @@ int MApplication::USTANOVIT_MBK07_PI15_impl()
 	return ( (QueryMKOBuf()[0].toInt() & 0x3F) == test_code) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
+int MApplication::USTANOVIT_MBK07_PI8(int FM, int PSP)
 {
 	if ((FM < 1) || (FM > 2) ||
 		(PSP < 0) || (PSP > 4))
@@ -406,7 +406,7 @@ int MApplication::USTANOVIT_MBK07_PI8_impl(int FM, int PSP)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_MBK07_VTF_impl()
+int MApplication::USTANOVIT_MBK07_VTF()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВВТФ8-07", QVariantList()))
@@ -428,7 +428,7 @@ int MApplication::USTANOVIT_MBK07_VTF_impl()
 	return ( (QueryMKOBuf()[0].toInt() & 0x3F) == test_code) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_MBK07_IM_impl()
+int MApplication::USTANOVIT_MBK07_IM()
 {
 	USTANOVIT_OBMEN_MKO(1);
 	if (SUCCESS != VYDAT_TPO_SP("ВПИ15ИМ-07", QVariantList()))
@@ -452,7 +452,7 @@ int MApplication::USTANOVIT_MBK07_IM_impl()
 	return ( (QueryMKOBuf()[0].toInt() & 0x3F) == test_code) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::USTANOVIT_MBK07_VYXOD_impl(QString ANTENNA)
+int MApplication::USTANOVIT_MBK07_VYXOD(QString ANTENNA)
 {
 	int C1 = 1, C2 = 1, C3 = 1;
 	QString dirName;

@@ -11,16 +11,13 @@
 #include <boost/unordered_map.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
 
 #include "Counters.hpp"
 
-#include "common.h"
-
+#include "threads.hpp"
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
 //	#pragma comment(lib, "libboost_system-vc100-mt-gd-1_47.lib")
@@ -80,56 +77,7 @@ enum ERROR_CODES
 
 #include <windows.h>
 
-class KP100_thread : public QThread
-{
-	Q_OBJECT
-public:
-	KP100_thread() : QThread(), running(false){}
-	void set_kp50_handler(KP50ModuleDevice* _kp50_handler) 
-	{
-		kp50_handler = _kp50_handler;
-	}
-	void stop_thread()
-	{
-		running = false;
-	}
-	void run();
-private:
-	bool running;
-	KP50ModuleDevice* kp50_handler;
-signals:
-	void kp100_u(double u);
-};
 
-
-class ResistUIKsoi_thread : public QThread
-{
-	Q_OBJECT
-public:
-	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
-	{}
-
-	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
-	{
-		this->is4 = is4;
-		this->vvk = vvk;
-	}
-	void stop_thread()
-	{
-		running = false;
-	}
-	void measure(double& U1, double& U2, double& Rplus, double& Rmin);
-	QMutex mtx;
-	void run();
-private:
-	IS4ModuleDevice* is4;
-	VVKModuleDevice* vvk;
-	bool running;
-signals:
-	void toProtocol(QString msg);
-	void toLog(QString msg);
-	void resistChanged(double Rp, double Rm);
-};
 
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
@@ -143,22 +91,13 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
-
+	enum SRV_CON_RES { CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2 };
 	///Тип списка подключенных модулей
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
 #ifndef TEST_ENV
-	///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{3158DF8D-954E-407f-A6AB-AE135F387102}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{2FDB417B-BADF-444c-8713-4F502930EC26}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{4AC78242-0F31-4b0b-B3CE-6646B88590D0}")
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
-
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 	Q_PROPERTY(double AI_U_MINUS READ getAI_U_minus)
@@ -235,6 +174,10 @@ public:
 	{
 		return startCurrents;
 	}
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
+	}
 	double getAI_U_minus();
 	double getAI_U_plus();
 	double getAI_t();
@@ -290,6 +233,29 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
+
+	/**
+	*	\brief Вывод сообщения клиенту в протокол
+	*
+	*	В начале сообщения добавляется временная метка
+	*	\param message - Содержание сообщения
+	*/
+	void toProtocol(const QString& message)
+	{
+		signalObj->toProtocol(message);
+	}
+
+	/**
+	*	\brief Вывод сообщения клиенту в журнал
+	*
+	*	В начале сообщения добавляется временная метка
+	*	\param message - Содержание сообщения
+	*/
+	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
+	{
+		signalObj->toLog(message, type);
+	}
+
 private:
 	struct styk_str
 	{
@@ -301,9 +267,7 @@ private:
 	};
 	typedef QMap<QString, styk_str> styk_map;
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
-	int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), 
-														   int  (MApplication::*Executer)(QVariantList&, QVariantList),
-														   int (*Comp)(const QVariantList&, const QVariantList&));
+	int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1, int  (MApplication::*Former)  (const QVariantList&, QVariantList*, QVariantList*), int  (MApplication::*Executer)(QVariantList&, QVariantList), int (*Comp)(const QVariantList&, const QVariantList&));
 
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
 	int test_var;
@@ -380,27 +344,7 @@ public slots:
 		emit timeStamp(tmp);
 		return tmp;
 	}
-	/**
-	 *	\brief Вывод сообщения клиенту в протокол
-	 *
-	 *	В начале сообщения добавляется временная метка
-	 *	\param message - Содержание сообщения
-	 */
-	void toProtocol(const QString& message)
-	{
-		signalObj->toProtocol(message);
-	}
 
-	/**
-	 *	\brief Вывод сообщения клиенту в журнал
-	 *
-	 *	В начале сообщения добавляется временная метка
-	 *	\param message - Содержание сообщения
-	 */
-	void toLog(const QString& message, ClientMessage::MsgTypes type = ClientMessage::msgOther)
-	{
-		signalObj->toLog(message, type);
-	}
 	/**
 	 **	\brief Передача информации об изменении состояния устройства клиенту
 	 *
@@ -518,7 +462,7 @@ public slots:
 	int OSCIL_STOP_PUSK(QString SOSTOYANIE);
 	int OSCIL_NASTR_PO_UMOLCH();
 	int OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int ZNACHENIE);
-		
+	
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
 	
@@ -547,10 +491,10 @@ public slots:
 
 protected:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
-	#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
-	#include "Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.hpp"
-	#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"
-	#include "Operatory_dlya_imitacii_kadra_impl.hpp"
+	//#include "Operatory_dlya_izmereniya_parametrov_impl.hpp"
+	//#include "Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.hpp"
+	//#include "Operatory_upravleniya_pitaniem_BKUPI_impl.hpp"
+	//#include "Operatory_dlya_imitacii_kadra_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
@@ -588,6 +532,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал

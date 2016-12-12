@@ -19,6 +19,8 @@
 #include "common/windows/string_utils-inl.h"
 #include "common/windows/guid_string.h"
 
+#include "mbk04_socket_rpc.h"
+
 using namespace google_breakpad;
 
 namespace bl = boost::lambda;
@@ -161,6 +163,17 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
+	QString ip_str = m_config.GetString("mbk04_server_ip", "");
+	int slot_port = m_config.GetInt("mbk04_server_slot_port", 20001);
+	int signal_port = m_config.GetInt("mbk04_server_signal_port", 20002);
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
 	try
 	{
 		SRMinit::Instance();

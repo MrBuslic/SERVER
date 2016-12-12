@@ -177,7 +177,7 @@ bool checkVariantsInts(const QVariant& v1, const int& v2)
 	return v1.toInt() < v2;
 }
 
-int MApplication::NOMER_OK_impl(QVariantList IMYA1, QVariantList& NOMER)
+int MApplication::NOMER_OK(QVariantList IMYA1, QVariantList& NOMER)
 {
 	for (auto it = IMYA1.begin(); it != IMYA1.end(); ++it)
 	{
@@ -193,7 +193,7 @@ int MApplication::NOMER_OK_impl(QVariantList IMYA1, QVariantList& NOMER)
 	return SUCCESS;
 }
 
-int MApplication::IMYA_OK_impl(QVariantList NOMER1, QVariantList& IMYA)
+int MApplication::IMYA_OK(QVariantList NOMER1, QVariantList& IMYA)
 {
 	for (auto it = NOMER1.begin(); it != NOMER1.end(); ++it)
 	{
@@ -209,7 +209,7 @@ int MApplication::IMYA_OK_impl(QVariantList NOMER1, QVariantList& IMYA)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_OK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+
+int MApplication::CHTENIE_OK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+
 {
 	/* IMYA_MASSIVA - имя массива для записи значений ОК
 	 * NOMER1 - условные номера ОК для чтения
@@ -305,7 +305,7 @@ int MApplication::KONTROL(const QVariantList& NOM1_ZNACH1,
 	return (Comp)(res_vals, vals);
 }
 
-int MApplication::KONTROL_OK_impl(QVariantList NOM1_ZNACH1)//+
+int MApplication::KONTROL_OK(QVariantList NOM1_ZNACH1)//+
 {
 	int res = SUCCESS;
 
@@ -314,7 +314,7 @@ int MApplication::KONTROL_OK_impl(QVariantList NOM1_ZNACH1)//+
 	return res;
 }
 
-int MApplication::CHTENIE_OKK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
+int MApplication::CHTENIE_OKK(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
 {
 	int res = 0;
 	OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
@@ -329,7 +329,7 @@ int MApplication::CHTENIE_OKK_impl(QVariantList& IMYA_MASSIVA, QVariantList NOME
 	return res;
 }
 
-int MApplication::KONTROL_OKK_impl(QVariantList NOM1_ZNACH1)//+
+int MApplication::KONTROL_OKK(QVariantList NOM1_ZNACH1)//+
 {
 	int res = 0;
 
@@ -350,7 +350,7 @@ int MApplication::KONTROL_OKK_impl(QVariantList NOM1_ZNACH1)//+
 	return res;
 }
 
-int MApplication::CHTENIE_OK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+
+int MApplication::CHTENIE_OK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)//+
 {
 	int res = 0;
 
@@ -362,13 +362,13 @@ int MApplication::CHTENIE_OK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList NO
 	return res;
 }
 
-int MApplication::KONTROL_OK_CO_impl(QVariantList NOM1_ZNACH1)//+
+int MApplication::KONTROL_OK_CO(QVariantList NOM1_ZNACH1)//+
 {
 	return KONTROL(NOM1_ZNACH1, &MApplication::FormKeyVal, 
 		&MApplication::CHTENIE_OK_CO, &CheckLists);
 }
 
-int MApplication::CHTENIE_OKK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
+int MApplication::CHTENIE_OKK_CO(QVariantList& IMYA_MASSIVA, QVariantList NOMER1)
 {
 	int res = 0;
 	for(int i = 0; i < NOMER1.size(); ++i)
@@ -379,13 +379,13 @@ int MApplication::CHTENIE_OKK_CO_impl(QVariantList& IMYA_MASSIVA, QVariantList N
 	return res;
 }
 
-int MApplication::KONTROL_OKK_CO_impl(QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_OKK_CO(QVariantList NOM1_ZNACH1)
 {
 	return KONTROL(NOM1_ZNACH1, &MApplication::FormKeyVal, 
 		&MApplication::CHTENIE_OKK_CO, &CheckLists);
 }
 
-int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
+int MApplication::CHTENIE_ARU_MBK02(int NOM, QString LIN, int& IMYA)
 {
 	bool tpo_flag;
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
@@ -406,7 +406,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 	if ((KONTROL_OS(0x1000)&&KONTROL_OS(0x1100)) != SUCCESS)
 		return LOGIC_ERROR;
 
-	KONTROL_SD_impl(3, 0x5001+(LIN != "основная"), 0xFF3F);
+	KONTROL_SD(3, 0x5001+(LIN != "основная"), 0xFF3F);
 	
 	tmp_handler.ExecuteFromList("ОК3Р732-02", QVariantList(), tpo_flag);
 
@@ -437,7 +437,7 @@ int MApplication::CHTENIE_ARU_MBK02_impl(int NOM, QString LIN, int& IMYA)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_OKA_MBK07_impl(QVariantList& OKA_MBK)
+int MApplication::CHTENIE_OKA_MBK07(QVariantList& OKA_MBK)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	bool tpo_flag = omni.hasTPOConnected();
@@ -462,10 +462,10 @@ int MApplication::CHTENIE_OKA_MBK07_impl(QVariantList& OKA_MBK)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
+int MApplication::KONTROL_OKA_MBK07(QString PAR)
 {
 	QVariantList oka;
-	if (CHTENIE_OKA_MBK07_impl(oka) != SUCCESS)
+	if (CHTENIE_OKA_MBK07(oka) != SUCCESS)
 		LOG_AND_RETURN("Ошибка чтения ОКА МБК07", LOGIC_ERROR);
 
 	int reply_w0 = oka[0].toInt();
@@ -513,7 +513,7 @@ int MApplication::KONTROL_OKA_MBK07_impl(QString PAR)
 	return errFlag ? LOGIC_ERROR : SUCCESS;
 }
 
-int MApplication::KONTROL_OKA_BECH_E_impl()
+int MApplication::KONTROL_OKA_BECH_E()
 {
 	bool okFlag = true;
 
@@ -679,7 +679,7 @@ bool MApplication::check_kiak_words(int nom, int mask)
 
 	return res;
 }
-int MApplication::KONTROL_KIAK_impl(QString IMYA) 
+int MApplication::KONTROL_KIAK(QString IMYA) 
 {
 	MDSModule* mds_handler = nullptr;
 	try
@@ -710,7 +710,7 @@ int MApplication::KONTROL_KIAK_impl(QString IMYA)
 
 	return check_kiak(IMYA, tpo_flag);
 }
-int MApplication::KONTROL_KIAK_NEP_impl(QString IMYA)
+int MApplication::KONTROL_KIAK_NEP(QString IMYA)
 {
 	MDSModule* mds_handler = nullptr;
 	try
@@ -741,20 +741,20 @@ int MApplication::KONTROL_KIAK_NEP_impl(QString IMYA)
 }
 
 
-int MApplication::KONTROL_ZAPROS_impl(int N) 
+int MApplication::KONTROL_ZAPROS(int N) 
 {
-	RAZRESHIT_PRERYV_impl(QVariantList() << N);
+	RAZRESHIT_PRERYV(QVariantList() << N);
 	getModuleReference<OMNIBUSModule>().SendDir(
 		QVariantList() << 0x33 << 1 << (1 << N), QVariantList(), 3000
 		);//TODO: Oleg: timeout fix
 	bool tmp_flag = getModuleReference<FOIModule>().kont_zapros(N);
-	RAZRESHIT_PRERYV_impl(QVariantList());
+	RAZRESHIT_PRERYV(QVariantList());
 
 	return tmp_flag ? SUCCESS : LOGIC_ERROR;
 };
 
 ///В РАЗРАБОТКЕ
-int MApplication::KONTROL_SM_impl(QString IMYA_SM, QString L, double MIN, int T, int DOP)
+int MApplication::KONTROL_SM(QString IMYA_SM, QString L, double MIN, int T, int DOP)
 {
 
 	bool err_flag1 = false, err_flag2 = false;
@@ -1001,7 +1001,7 @@ int MApplication::int_KONTROL_ZAPROS(int T, const QVariantList& intSet1,
 	return SUCCESS;
 };
 
-int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK,
+int MApplication::KONTROL_ZAPROS0(int T, int VREM_OZH, int DOPUSK,
 	int KONTROL_VREMENI_MKO) 
 {
 	if ((T<=10) || (T>36000))
@@ -1020,7 +1020,7 @@ int MApplication::KONTROL_ZAPROS0_impl(int T, int VREM_OZH, int DOPUSK,
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_ZAPROS5_impl(int T, int DOPUSK, 
+int MApplication::KONTROL_ZAPROS5(int T, int DOPUSK, 
 	QString PRIZNAK_FSHV, QString PRIZNAK_FINIK)
 {
 	//enum ControlMode
@@ -1159,10 +1159,10 @@ return NOT_IMPLEMENTED;
 	//return int_KONTROL_ZAPROS(T, QVariantList() << 1 << 5,  QVariantList() << 1);
 }
 
-//int MApplication::KONTROL_OOCH_impl(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
-//int MApplication::KONTROL_SOCH_impl(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
-//int MApplication::KONTROL_DZCH_impl(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
-int MApplication::KONTROL_FSHV_impl(int T, int DOP) 
+//int MApplication::KONTROL_OOCH(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
+//int MApplication::KONTROL_SOCH(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
+//int MApplication::KONTROL_DZCH(int N, int T, int DOP, QString IMYA) {return NOT_IMPLEMENTED;}
+int MApplication::KONTROL_FSHV(int T, int DOP) 
 {
 	if ((T <= 30) || (T > 50000) || (DOP <= 0) || (DOP > 500000))
 		LOG_AND_RETURN("Неверные аргументы", ARGUMENT_ERROR);
@@ -1192,7 +1192,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 		time_t intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
-			CHTENIE_AB_TPO_impl(5, 1, 10);
+			CHTENIE_AB_TPO(5, 1, 10);
 
 			QVariantList data = QueryMKOBuf();
 			if (data.length() < 4)
@@ -1243,7 +1243,7 @@ int MApplication::KONTROL_FSHV_impl(int T, int DOP)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP) 
+int MApplication::KONTROL_FINIK(int T, QString SM, int DOP) 
 {
 	int signMod = 2;
 	if (!SM.compare("плюс"))
@@ -1281,7 +1281,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 		time_t intLoopStart = currTime;
 		while (getTimeStamp() < intLoopStart + internalLoopTime)
 		{
-			CHTENIE_AB_TPO_impl(5, 1, 10);
+			CHTENIE_AB_TPO(5, 1, 10);
 
 			QVariantList data = QueryMKOBuf();
 			if (data.length() < 2)
@@ -1366,7 +1366,7 @@ int MApplication::KONTROL_FINIK_impl(int T, QString SM, int DOP)
 	return errFlag ? LOGIC_ERROR : SUCCESS;
 }
 
-int MApplication::KONTROL_OS_impl(int ZNACHENIE)
+int MApplication::KONTROL_OS(int ZNACHENIE)
 {
 	if (!get_exchange_flag())
 	{
@@ -1387,7 +1387,7 @@ int MApplication::KONTROL_OS_impl(int ZNACHENIE)
 
 	return SUCCESS;
 }
-int MApplication::KONTROL_SD_impl(int NOMER, int ZNACHENIE, int MASKA)
+int MApplication::KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA)
 {
 	if(MASKA == 0)
 		MASKA = 0xFFFF;
@@ -1403,7 +1403,7 @@ int MApplication::KONTROL_SD_impl(int NOMER, int ZNACHENIE, int MASKA)
 
 	return SUCCESS;
 }
-int MApplication::KONTROL_NET_OS_impl()
+int MApplication::KONTROL_NET_OS()
 {
 	if (!get_exchange_flag())
 	{
@@ -1418,7 +1418,7 @@ int MApplication::KONTROL_NET_OS_impl()
 
 	return SUCCESS;
 }
-int MApplication::RAZRESHIT_PRERYV_impl(QVariantList N1) 
+int MApplication::RAZRESHIT_PRERYV(QVariantList N1) 
 {
 	bool res = SUCCESS;
 
@@ -1437,7 +1437,7 @@ int MApplication::RAZRESHIT_PRERYV_impl(QVariantList N1)
 	return res;
 
 }
-int MApplication::PODKLYUCHIT_VYX_BRTK_impl(int VYX, QString SREDSTVO) 
+int MApplication::PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO) 
 {
 	int res = SUCCESS;
 
@@ -1463,7 +1463,7 @@ int MApplication::PODKLYUCHIT_VYX_BRTK_impl(int VYX, QString SREDSTVO)
 
 	return res;
 }
-int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
+int MApplication::KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, \
 	QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1)
 {
 	int res = SUCCESS;
@@ -1666,7 +1666,7 @@ int MApplication::KONTROL_VYX_BRTK_impl(QVariantList& IMYA_MASSIVA_ZAPISI, \
 	return res;
 }
 
-int MApplication::KONTR_SINXR_BKOI_impl(int VX) 
+int MApplication::KONTR_SINXR_BKOI(int VX) 
 {
 	int res = SUCCESS;
 	
@@ -1715,7 +1715,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	QString regime;
 
 	QVariantList ok_list;
-	CHTENIE_OK_impl(ok_list, QVariantList() << 225 << 226 << 227 << 228 << 229);
+	CHTENIE_OK(ok_list, QVariantList() << 225 << 226 << 227 << 228 << 229);
 
 	if((ok_list[0].toInt() + ok_list[1].toInt()) != 1)
 		throw std::logic_error("Контроль отменен, МБК04 выключен. НЕ НОРМА");
@@ -1909,7 +1909,7 @@ int MApplication::KONTR_SINXR_BKOI_impl(int VX)
 	return res;
 }
 
-int MApplication::KONTROL_TM_CBK_impl(QVariantList IMYA1_ZNACHENIE1)	
+int MApplication::KONTROL_TM_CBK(QVariantList IMYA1_ZNACHENIE1)	
 {
 	int res = SUCCESS;
 
@@ -1941,7 +1941,7 @@ int MApplication::KONTROL_TM_CBK_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
-int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
+int MApplication::KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1)
 {
 	int res = SUCCESS;
 
@@ -1965,7 +1965,7 @@ int MApplication::KONTROL_TM_14R732_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
-int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
+int MApplication::KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1)
 {
 	int res = SUCCESS;
 
@@ -1990,7 +1990,7 @@ int MApplication::KONTROL_TM_14R733_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res;
 }
 
-int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1) 
+int MApplication::KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1) 
 {
 	static std::map<QString, int> ONA_TMChans = boost::assign::map_list_of\
 		("РБ_ТМ", 0)
@@ -2019,7 +2019,7 @@ int MApplication::KONTROL_TM_ONA_impl(QVariantList IMYA1_ZNACHENIE1)
 	return teleOK ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
+int MApplication::KONTROL_GSCH_14R733(int NK, QVariantList K1)
 {
 	int res = SUCCESS;
 	//////////////////////////////////////Контроль включения УПИ//////////////////////////////////////
@@ -2098,7 +2098,7 @@ int MApplication::KONTROL_GSCH_14R733_impl(int NK, QVariantList K1)
 
 	return res;
 }
-int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK, 
+int MApplication::KONTROL_NALICHIYA_GSCH(int NALICHIE, int NK, 
 	QVariantList K1)
 {
 	int res = SUCCESS;
@@ -2181,7 +2181,7 @@ int MApplication::KONTROL_NALICHIYA_GSCH_impl(int NALICHIE, int NK,
 	return res;
 }
 
-int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX)
+int MApplication::KONTROL_TERMODATCHIKOV(int STD_NIZH, int STD_VERX, QVariantList& STD_VYX)
 {
 	bool res = true;
 	STD_VYX.clear();
@@ -2201,7 +2201,7 @@ int MApplication::KONTROL_TERMODATCHIKOV_impl(int STD_NIZH, int STD_VERX, QVaria
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_TD_BSDK_impl(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX)
+int MApplication::KONTROL_TD_BSDK(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX)
 {
 	bool res = true;
 	STD_VYX.clear();
@@ -2221,7 +2221,7 @@ int MApplication::KONTROL_TD_BSDK_impl(double STD_NIZH, double STD_VERX, QVarian
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_TD_UKP_impl(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX)
+int MApplication::KONTROL_TD_UKP(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX)
 {
 	bool res = true;
 	STD_VYX.clear();
@@ -2253,7 +2253,7 @@ int MApplication::KONTROL_TD_UKP_impl(double STD_NIZH, double STD_VERX, QVariant
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_NAGREVATELEJ_impl(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX)
+int MApplication::KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX)
 {
 	bool res = true;
 	SNAG_VYX.clear();
@@ -2274,15 +2274,14 @@ int MApplication::KONTROL_NAGREVATELEJ_impl(int SNAG_NIZH, int SNAG_VERX, QVaria
 }
 
 
-int MApplication::REZHIM_ZAPROS6_impl(int N) 
+int MApplication::REZHIM_ZAPROS6(int N) 
 {
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
+int MApplication::USTANOVIT_OK(QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 	for (int i = 0; i < NOM1_ZNACH1.length(); ++i)
 	{
 		QVariantList tmp = NOM1_ZNACH1.at(i).toList();
@@ -2309,8 +2308,8 @@ int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 				okMaskSet.set(i);
 		}
 
-		UN_M_impl("М4", word_num, okMaskUnset.to_ulong());
-		UE_M_impl("М4", word_num, okMaskSet.to_ulong());
+		UN_M("М4", word_num, okMaskUnset.to_ulong());
+		UE_M("М4", word_num, okMaskSet.to_ulong());
 
 		/*
 		std::bitset<16> okMask(0xFFFF);
@@ -2321,7 +2320,7 @@ int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 		}
 		okOldVal &= okMask.to_ulong();
 		okOldVal += (okNewVal << data.bits.first);
-		ZAP_M_impl("М4", word_num, QVariantList() << okOldVal);
+		ZAP_M("М4", word_num, QVariantList() << okOldVal);
 		*/
 	}
 
@@ -2330,11 +2329,9 @@ int MApplication::USTANOVIT_OK_impl(QVariantList NOM1_ZNACH1)
 
 //////////////////////////////////////////////////////////////////////////
 
-int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_OK_MKO(QString BV, QVariantList NOM1_ZNACH1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	QVariantList ret, okIds;
 
 	std::transform(NOM1_ZNACH1.constBegin(), NOM1_ZNACH1.constEnd(), std::back_inserter(okIds),
@@ -2383,12 +2380,10 @@ int MApplication::KONTROL_OK_MKO_impl(QString BV, QVariantList NOM1_ZNACH1)
 	return ok ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::CHTENIE_OK_MKO_impl(QString BV, QVariantList& IMYA_MASSIVA, 
+int MApplication::CHTENIE_OK_MKO(QString BV, QVariantList& IMYA_MASSIVA, 
 	QVariantList NOMER1)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	mon->getOKs_MKO(IMYA_MASSIVA, NOMER1, rawSeconds);

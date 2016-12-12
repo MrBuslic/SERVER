@@ -1,5 +1,5 @@
 #include "application.h"
-
+#include "kpa_mch_socket_rpc.h"
 #pragma warning (push, 0)
 #include <QDialog>
 #pragma warning (pop)
@@ -89,6 +89,21 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 
+	QString ip_str;
+	int slot_port;
+	int signal_port;
+	ip_str = server_settings_.getSetting("kpa_mch_server_ip", "").toString();
+	slot_port = server_settings_.getSetting("kpa_mch_server_slot_port", 20001).toInt();
+	signal_port = server_settings_.getSetting("kpa_mch_server_signal_port", 20002).toInt();
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
+
 	freq_table_.insert("f1", 7515);
 	freq_table_.insert("f2", 7955);
 	freq_table_.insert("f3", 8200);
@@ -107,39 +122,30 @@ bool MApplication::connect_to_monitor()
 {
 	try
 	{
-		QString con_str;
-		QString param_str;
-		param_str = QString("mkpa:mkpa@%1/").arg(server_settings_.getSetting("monitor/ip").toString());
-		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-		int ask_code = 0;
+		QString ip_str;
+		int slot_port;
+		int signal_port;
+		ip_str = server_settings_.getSetting("IP_mon", "127.0.0.1").toString();
+		slot_port = server_settings_.getSetting("Slot_mon", 20001).toInt();
+		signal_port = server_settings_.getSetting("Signal_mon", 20002).toInt();
+		int ask_code = CON_SUCCESS;
 
-		mon.reset();
-		mon = boost::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
-
-		mon->setControl(con_str);
-
-		while (mon->isNull())
+		while (!signalObj->Init(ip_str, slot_port, signal_port))
 		{
-			mon->setControl(con_str);
+			ask_code = CON_NEXT;
+			emit emitAskReconnect("монитором со стороны сервера КПА-МЧ", ask_code);
 
-			ask_code = 2;
-			emit emitAskReconnect(QString("монитором со стороны %1").arg(this->objectName()), ask_code);
-		
-			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+			if (ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
 
-			if(ask_code == 2)//кнопка "продолжить"
+			if (ask_code == CON_NEXT)//кнопка "продолжить"
 			{
-				toLog(QString("%1: Ошибка при соединении с монитором МКО").arg(this->objectName()));
+				toLog("Ошибка при соединении с монитором МКО");
 				break;
 			}
-
 		}
-		if(ask_code != 2)
+		if (ask_code == CON_SUCCESS)
 		{
-			changeStatusFunc("МКО/МКО-0","МОН");
-			changeStatusFunc("МКО/МКО-1","МОН");
-	
 			toLog(QString("%1: Соединение с монитором МКО успешно установлено").arg(this->objectName()));
 			//toProtocol("Сервер КПА-МЧ2: Установлен режим мониторинга шина МКО0 и МКО1.");
 			signalObj = &SSignalClass::Instance();

@@ -11,8 +11,6 @@
 #include <boost/unordered_map.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #include "MCAPUOP.h"
@@ -21,6 +19,7 @@
 #pragma warning (pop)
 
 #include "Counters.hpp"
+#include "../../MBK07/mbk07_rpc.h"
 
 
 //#if (_MSC_VER == 1600) // Studio 2010
@@ -90,8 +89,6 @@ enum ERROR_CODES
 #include "table.h"
 #include "kiak_table.h"
 
-#include "MBK07.h"
-
 #include <windows.h>
 
 #include <iostream>
@@ -120,26 +117,17 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
 
 	///Тип списка подключенных модулей
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
 #ifndef TEST_ENV
-		///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{b50a71db-c4a7-4551-8d14-49983566afee}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{4a427759-16ef-4ed8-be79-59ffe5789042}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{00F17CDA-52EB-4bf8-A40F-F31DDD5D7CD0}")
-
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
-	Q_PROPERTY(int NORMA_NPK READ getNPK);
+	Q_PROPERTY(int NORMA_NPK READ getNPK)
 	///Свойство MKO_buf содержит текущий буфер МКО
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
@@ -212,7 +200,10 @@ public:
 	{
 		return (std::wstring((wchar_t*)str.unicode(), str.length()));
 	}
-
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
+	}
 	QVariantList getAbImitatorsList();
 	typedef std::pair<int, QVariantList> BKOI_PAIR;
 	typedef QList< BKOI_PAIR > BKOI_LIST;
@@ -229,7 +220,6 @@ public:
 	 *	Формат списка: QVariantList<QVariantList<QString(имя модуля),QVariant(QStringList(Список подключенных устройств))>>
 	 */
 	QVariantList QueryTestList();
-
 	/**
 	 *	\brief Получение текущего буфера МКО
 	 *
@@ -311,7 +301,7 @@ public:
 	*/
 	int CHTENIE_AB(int A, int P_A, int CHSD, bool tpo_flag)
 	{
-		return tpo_flag ? CHTENIE_AB_TPO_impl(A, P_A, CHSD) : CHTENIE_AB_NEP_impl(A, P_A, CHSD);
+		return tpo_flag ? CHTENIE_AB_TPO(A, P_A, CHSD) : CHTENIE_AB_NEP(A, P_A, CHSD);
 	}
 	/**
 	*	\brief Получение указателя на модуль с именем obj
@@ -410,9 +400,9 @@ private:
 	int ZAPIS_AB(int A, int P_A, QVariantList SD1, bool tpo_flag)
 	{
 		if(tpo_flag)
-			return  ZAPIS_AB_TPO_impl(A, P_A, SD1);
+			return  ZAPIS_AB_TPO(A, P_A, SD1);
 		else
-			return  ZAPIS_AB_NEP_impl(A, P_A, SD1);
+			return  ZAPIS_AB_NEP(A, P_A, SD1);
 	}
 	int VYDAT_DIR(QVariantList SK1, QVariantList SD1)
 	{
@@ -602,7 +592,7 @@ public slots:
 	int PEREZAGRUZIT_MONITOR();
 
 	int PODKL_KPA_ASN();
-	int VYPOLNIT_KPA_ASN(QString);
+	int VYPOLNIT_KPA_ASN(QString kom);
 	int OTKLYUCHIT_KPA_ASN(QString TEKST);
 
 	//int KONT_CBK();
@@ -709,7 +699,7 @@ public slots:
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);
 	int USTANOVIT_ISKAZHENIE_KPI(int NR);
- 	int USTANOVIT_NORMA_KPI();
+	int USTANOVIT_NORMA_KPI();
 	int USTANOVIT_NKL_SINXR(int NKL);
 	int USTANOVIT_NKP_SINXR(int NKP);
 	int USTANOVIT_NVS_SINXR(int NVS);
@@ -763,10 +753,8 @@ public slots:
 
 /////////////////мониторинг мко//////////////////////////////////////
 
-	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR,
-		QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
-	int USTANOVIT_NPK_MKO_OS(int& ID, int LINIYA, int ADR, int PADR, int NAPR,
-		QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1, int OS);
+	int USTANOVIT_NPK_MKO(int& ID, int LINIYA, int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1);
+	int USTANOVIT_NPK_MKO_OS(int& ID, int LINIYA, int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, int DLIT, QVariantList MASS1, int OS);
 	int SNYAT_NPK_MKO(int ID);
 	int DA_NPK_MKO(int ID);
 	int NET_NPK_MKO(int ID);
@@ -1006,25 +994,25 @@ public slots:
 public:
 	#include <SHRFunc\MSHRFNC.h>
 private:
-	#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
-	#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
-	#include "Operatory_upravleniya_nepreryvnym_kontrolem_impl.hpp"
-	#include "Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.hpp"
-	#include "Operatory_imitacii_informacii_impl.hpp"
-	#include "Operatory_scheta_vremeni_impl.hpp"
-	#include "Operatory_kontrolya_vnekadrovoj_informacii_impl.hpp"
-	#include "Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.hpp"
-	#include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema_impl.hpp"
-	#include "Operatory_vydachi_komand_po_MKO_impl.hpp"
-	#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp"
-	#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
-	#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
-	#include "Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.hpp"
-	#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
-	#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
-	#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
-	#include "Operatory_upravleniya_BS_MCA_impl.hpp"
-	#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
+	//#include "Operatory_upravleniya_sredstvami_MKPA_impl.hpp"
+	//#include "Operatory_upravleniya_ustrojstvami_BKUPI_impl.hpp"
+	//#include "Operatory_upravleniya_nepreryvnym_kontrolem_impl.hpp"
+	//#include "Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.hpp"
+	//#include "Operatory_imitacii_informacii_impl.hpp"
+	//#include "Operatory_scheta_vremeni_impl.hpp"
+	//#include "Operatory_kontrolya_vnekadrovoj_informacii_impl.hpp"
+	//#include "Trebovaniya_k_operatoram_upravleniya_kontrolem_ASN_E_impl.hpp"
+	//#include "Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema_impl.hpp"
+	//#include "Operatory_vydachi_komand_po_MKO_impl.hpp"
+	//#include "Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.hpp"
+	//#include "Operatory_kontrolya_ustrojstv_BKUPI_impl.hpp"
+	//#include "Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.hpp"
+	//#include "Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.hpp"
+	//#include "Operatory_dlya_imitacii_abonenta_MKO_impl.hpp"
+	//#include "Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.hpp"
+	//#include "Operatory_kontrolya_raboty_SPO_BU_impl.hpp"
+	//#include "Operatory_upravleniya_BS_MCA_impl.hpp"
+	//#include "Operatory_dlya_vydachi_KPI_cherez_PU_impl.hpp"
 /////////////////////////////////////////////////////////
 public slots:
 /////////////////////////////////////////////////////////
@@ -1083,6 +1071,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
@@ -1109,6 +1098,10 @@ signals:
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 private:
+	RPC_mbk07_SLOT_Thread mbk07_slot_thr;
+	RPC_mbk07_SIGNAL_Thread mbk07_signal_thr;
+	std::shared_ptr<RPC_mbk07_SLOT_Object> mbk07_obj;
+	bool mbk07_connect(const QString& _addr, int _slot_port, int _signal_port);
 	QSettings cvk_settings;
 	QString mca_dll_path;
 	QString strByParams(double U, double I, double P, int Rmin, int Rmax);
@@ -1124,7 +1117,7 @@ private:
 	COUNTER_MAP m_counters;
 	static NARABOTKI narabs;
 	QList<int> make_rek_mid_pyro(int i_1, QList<int>& source);
-	boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
+	//boost::shared_ptr<MBK07Lib::MBK07Appl> mbk07_obj;
 	static int FormRKNKPI32(int adr, int sub_adr, unsigned short data_word);
 	template<int modeCode>
 	int USTANOVIT_14R733_MODE(int V1, int V2, int V3, int V4, int PKV, int NSCHBI, int NK, int PI);
@@ -1151,11 +1144,6 @@ private:
 		return time(nullptr);
 	};
 
-	inline commonLib::MonAppl* getMonitor()
-	{
-		return getModuleReference<OMNIBUSModule>().get_Monitor();
-	}
-
 	FrameSource frame_source;
 	SettingsManager m_config;
 	QVariantList imit_inf_cbk;
@@ -1169,7 +1157,7 @@ private:
 	QVariantList startCurrents;
 	QStringList startupErrors;
 	//QSettings m_config;
-
+	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
 	boost::shared_ptr<TPO_Imitator> tpo_imitator;
 	boost::shared_ptr<BU_Imitator> bu_imitator;
 	boost::shared_ptr<UKP_Imitator> ukp_imitator;

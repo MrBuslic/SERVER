@@ -1,20 +1,20 @@
 #include "application.h"
 
-int MApplication::PODKLYUCHIT_IKNS_impl()
+int MApplication::PODKLYUCHIT_IKNS()
 {
 	int res = ikns_.connectToRack();
 	showKsusRackMessages(ikns_);
 	return res;
 }
 
-int MApplication::OTKLYUCHIT_IKNS_impl()
+int MApplication::OTKLYUCHIT_IKNS()
 {
 	int res = ikns_.disconnectFromRack();
 	showKsusRackMessages(ikns_);
 	return res;
 }
 
-int MApplication::NACHAT_RABOTU_IKNS_impl()
+int MApplication::NACHAT_RABOTU_IKNS()
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -26,7 +26,7 @@ int MApplication::NACHAT_RABOTU_IKNS_impl()
 	return res;
 }
 
-int MApplication::ZAVERSHIT_RABOTU_IKNS_impl()
+int MApplication::ZAVERSHIT_RABOTU_IKNS()
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -38,7 +38,7 @@ int MApplication::ZAVERSHIT_RABOTU_IKNS_impl()
 	return res;
 }
 
-int MApplication::ZAGRUZIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA)
+int MApplication::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -55,7 +55,7 @@ int MApplication::ZAGRUZIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA)
 	return res;
 }
 
-int MApplication::NACHAT_SEANS_IKNS_impl()
+int MApplication::NACHAT_SEANS_IKNS()
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -69,7 +69,7 @@ int MApplication::NACHAT_SEANS_IKNS_impl()
 	return res;
 }
 
-int MApplication::ZAVERSHIT_SEANS_IKNS_impl()
+int MApplication::ZAVERSHIT_SEANS_IKNS()
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -82,7 +82,7 @@ int MApplication::ZAVERSHIT_SEANS_IKNS_impl()
 	return res;
 }
 
-int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
+int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -135,7 +135,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS_impl(int VREMYA_OZHIDANIYA)
 		return res;
 }
 
-int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZHIDANIYA)
+int MApplication::VYPOLNIT_SCENARIJ_IKNS(int NOMER_SCENARIYA, int VREMYA_OZHIDANIYA)
 {
 	if(checkKsusRackConnection(ikns_))
 		return LOGIC_ERROR;
@@ -183,27 +183,27 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS_impl(int NOMER_SCENARIYA, int VREMYA_OZ
 	return scenario_result;
 }
 
-int MApplication::PEREDAT_MASSIV_MDI_impl(QVariantList SD1)
+int MApplication::PEREDAT_MASSIV_MDI(QVariantList SD1)
 {
 	return SUCCESS;
 }
 
-int MApplication::PEREDAT_MASSIV_MKI_impl(QVariantList SD1_)
+int MApplication::PEREDAT_MASSIV_MKI(QVariantList SD1_)
 {
 	return SUCCESS;
 }
 
-int MApplication::PEREDAT_IOK_BALOI_impl(QVariantList SD1)
+int MApplication::PEREDAT_IOK_BALOI(QVariantList SD1)
 {
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_BALOI_ZAVERSHEN_impl(QString REZULTAT)
+int MApplication::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
 {
 	return SUCCESS;
 }
 
-int MApplication::PEREDAT_MASSIV_KPI_impl(QVariantList SD1)
+int MApplication::PEREDAT_MASSIV_KPI(QVariantList SD1)
 {
 	return NOT_IMPLEMENTED;
 }

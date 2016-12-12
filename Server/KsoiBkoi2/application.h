@@ -12,8 +12,6 @@
 #include <boost/tuple/tuple.hpp>
 #include <boost/assign/list_of.hpp>
 #include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
@@ -72,25 +70,13 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
 
 	///Тип списка подключенных модулей
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
-#ifndef TEST_ENV
-		///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{1923782D-048B-462F-8963-C654CF6B8E71}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{B532827A-C9B0-4E20-9D67-838AFE9AF668}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{42B5E37D-9986-4B1C-9F2A-E1612A666FAE}")
-
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
-
 	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
-#endif //TEST_ENV
 
 
 
@@ -109,7 +95,10 @@ public:
 	{
 		return (std::wstring((wchar_t*)str.unicode(), str.length()));
 	}
-
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
+	}
 	/**
 	 *	\brief Получение списка подключенных модулей
 	 *
@@ -187,7 +176,6 @@ private:
 	 *	\param module - указатель на тестируемых модуль
 	 */
 	void FireTestEvent(HWModule* module);
-
 public slots:
 	void stopWorking()
 	{
@@ -208,10 +196,10 @@ public slots:
 		return QTime::currentTime().toString("hh:mm:ss.zzz");
 	}
 
-	void time_stamp(QString& _time_stamp)
-	{
-		_time_stamp = time_stamp();
-	}
+	//void time_stamp(QString& _time_stamp)
+	//{
+	//	_time_stamp = time_stamp();
+	//}
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
 	 *
@@ -292,10 +280,10 @@ public slots:
 	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
 
 private:
-	#include "Operatory_analiza_prinyatoj_iz_BKOI_kadrovoj_informacii_impl.hpp"
-	#include "Operatory_po_obespecheniyu_energosnabzheniya_impl.hpp"
-	#include "Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.hpp"
-	#include "Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.hpp"
+	//#include "Operatory_analiza_prinyatoj_iz_BKOI_kadrovoj_informacii_impl.hpp"
+	//#include "Operatory_po_obespecheniyu_energosnabzheniya_impl.hpp"
+	//#include "Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.hpp"
+	//#include "Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.hpp"
 /////////////////////////////////////////////////////////
 public slots:
 /////////////////////////////////////////////////////////
@@ -321,6 +309,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал

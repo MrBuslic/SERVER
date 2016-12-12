@@ -56,7 +56,7 @@ int MApplication::setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, 
 	return receive;
 }
 
-int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
+int MApplication::POKAZAT_KADR(int N, int ST, int B)
 {
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
@@ -103,7 +103,7 @@ int MApplication::POKAZAT_KADR_impl(int N, int ST, int B)
 \param РЕЖИМ - режим работы приемного тракта МКПА 
 
  */
-int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
+int MApplication::REZHIM_KONTR_KADRA(QString REZHIM)
 {
 	int res = SUCCESS;
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
@@ -146,14 +146,14 @@ int MApplication::REZHIM_KONTR_KADRA_impl(QString REZHIM)
 \param N - число кадров для приема информации 
 
  */
-int MApplication::PRINYAT_VCH_impl(int N)
+int MApplication::PRINYAT_VCH(int N)
 {
 	int res = SUCCESS;
 	if(N <= 0)
 		throw std::logic_error("Неверно задано количество кадров.");
 
-	STOP_PRIEM_VCH_impl();
-	STOP_PRIEM_MKPRM_impl();
+	STOP_PRIEM_VCH();
+	STOP_PRIEM_MKPRM();
 
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	const int kadr_size = 32; //длина кадра мезонина – 32 байта
@@ -229,7 +229,7 @@ int MApplication::PRINYAT_VCH_impl(int N)
 \param ЭТАЛОН - имя массива из 32 16 -  разрядных слов 
 
  */
-int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
+int MApplication::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 	int must_miss = 1;
@@ -264,7 +264,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 			case MKPRM_TH:
 			{
 				QVariantList tmp_strs;
-				POLUCHIT_STROKI_KADRA_impl(i + 1, par_rez[2] - 1, 
+				POLUCHIT_STROKI_KADRA(i + 1, par_rez[2] - 1, 
 					par_rez[2] + par_rez[3] - 2, tmp_strs);
 				
 				for(int j = 0; j < par_rez[3] - 1; ++j)
@@ -326,7 +326,7 @@ int MApplication::KONTROL_SP_impl(int N, int CHBN, QVariantList ETALON1)
 \param ЭТАЛОН - имя массива с эталоном СЧБИ,  содержащего 8 16 -  разрядных слов.  
 
  */
-int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
+int MApplication::KONTROL_SCHBI(int N, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 	QString cur_mode = "";
@@ -412,7 +412,7 @@ int MApplication::KONTROL_SCHBI_impl(int N, QVariantList ETALON1)
 \param N - номер принятого кадра 
 
  */
-int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
+int MApplication::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 {
 	int res = SUCCESS;
 	QString cur_mode = "";
@@ -483,11 +483,11 @@ int MApplication::CHTENIE_SCHBI_impl(QVariantList& SCHBI, int N)
 \param N - число кадров контроля 
 
  */
-int MApplication::KONTROL_SCHBK_impl(int N)
+int MApplication::KONTROL_SCHBK(int N)
 {
 	int res = SUCCESS;
 	QVariantList local_array;
-	CHT_SCHBK_impl(local_array, N);
+	CHT_SCHBK(local_array, N);
 
 	if(imit_inf_schbk.count() != 2)
 		throw  std::logic_error(std::string("Ошибка недостаточно данных для сравнения. ") +
@@ -523,7 +523,7 @@ int MApplication::KONTROL_SCHBK_impl(int N)
 \param N - номер принятого кадра 
 
  */
-int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
+int MApplication::CHT_SCHBK(QVariantList& SCHBK, int N)
 {
 	int res = SUCCESS;
 
@@ -667,7 +667,7 @@ int MApplication::CHT_SCHBK_impl(QVariantList& SCHBK, int N)
 \param N - число кадров контроля 
 
  */
-int MApplication::KONTROL_KADR_KVIT_impl(int N)
+int MApplication::KONTROL_KADR_KVIT(int N)
 {
 	class
 	{
@@ -786,7 +786,7 @@ int MApplication::KONTROL_KADR_KVIT_impl(int N)
 \param ЧБН - допустимое число бит несравнения 
 
  */
-int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
+int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
 {
 	int res = SUCCESS;
 
@@ -1193,7 +1193,7 @@ int MApplication::KONTROL_INF_CBK_impl(int N, int M, int CHBN)
 \param N - число анализируемых кадров информации  
 
  */
-int MApplication::KONTROL_DTK_impl(int N)
+int MApplication::KONTROL_DTK(int N)
 {
 	int res = SUCCESS;
 	QString cur_mode = "";
@@ -1239,7 +1239,7 @@ int MApplication::KONTROL_DTK_impl(int N)
 \param М - допустимое число сбоев 
 
  */
-int MApplication::KONTROL_KFK_impl(int N, int M)
+int MApplication::KONTROL_KFK(int N, int M)
 {
 	int res = SUCCESS;
 	QString cur_mode = "";
@@ -1299,7 +1299,7 @@ int MApplication::KONTROL_KFK_impl(int N, int M)
 	return res;
 }
 
-int MApplication::KONTROL_SHI_impl(int N, int NOMER)
+int MApplication::KONTROL_SHI(int N, int NOMER)
 {
 	int res = SUCCESS;
 
@@ -1383,7 +1383,7 @@ int MApplication::KONTROL_SHI_impl(int N, int NOMER)
 	return res;
 }
 
-int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2,
+int MApplication::KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2,
 	int TAKT3, int DANNYE)
 {
 	int res = SUCCESS;
@@ -1460,12 +1460,12 @@ int MApplication::KONTROL_INFORMACII_BRTK_impl(int TAKT1, int TAKT2,
 	return res;
 }
 
-int MApplication::PRINYAT_KADR_BRTK_impl(int N)
+int MApplication::PRINYAT_KADR_BRTK(int N)
 {
 	if((*getModuleReference<MKPRMModule>())->get_mode() != "ПИ8_БРТК")
 		throw std::logic_error("Несоответствие установленному режиму приема.");
 		
-	return PRINYAT_VCH_impl(N);
+	return PRINYAT_VCH(N);
 }
 /**
  * \brief Оператор приема кадровой информации по ВЧ с МПР
@@ -1474,7 +1474,7 @@ int MApplication::PRINYAT_KADR_BRTK_impl(int N)
 \param N - число кадров для приема информации 
 
  */
-int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
+int MApplication::NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
 	if((N < 0) && (N != -1))
@@ -1484,7 +1484,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 	if(STOP_PRIEM_MKPRM() != SUCCESS)
 		toProtocol("Отсутствует модуль МКПРМ");
 
-	STOP_CHTENIE_FAJLOV_KADRA_impl();
+	STOP_CHTENIE_FAJLOV_KADRA();
 
 	infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
@@ -1507,7 +1507,7 @@ int MApplication::NACHAT_PRIEM_VCH_impl(int N, QString IMYA_PAPKI)
 }
 
 
-int MApplication::STOP_PRIEM_VCH_impl()
+int MApplication::STOP_PRIEM_VCH()
 {
 	int res = SUCCESS;
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
@@ -1518,7 +1518,7 @@ int MApplication::STOP_PRIEM_VCH_impl()
 	return res;
 }
 
-int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I, 
+int MApplication::POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, 
 	int J, QVariantList& DANNYE)
 {
 	int res = SUCCESS;
@@ -1582,7 +1582,7 @@ int MApplication::POLUCHIT_STROKI_KADRA_impl(int NOMER_KADRA, int I,
 	return res;
 }
 
-int MApplication::PODKLYUCHIT_MKI_impl()
+int MApplication::PODKLYUCHIT_MKI()
 {
 	int res = SUCCESS;
 	
@@ -1610,7 +1610,7 @@ int MApplication::PODKLYUCHIT_MKI_impl()
 	
 	return res;
 }
-int MApplication::OTKLYUCHIT_MKI_impl()
+int MApplication::OTKLYUCHIT_MKI()
 {
 	int res = SUCCESS;
 
@@ -1630,7 +1630,7 @@ int MApplication::OTKLYUCHIT_MKI_impl()
 	
 	return res;
 }
-int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
+int MApplication::UST_REZH_KADR_MKI(QString REZHIM)
 {
 	int res = SUCCESS;
 
@@ -1674,7 +1674,7 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	return res;
 }
 
-int MApplication::SNYAT_REZH_KADR_MKI_impl()
+int MApplication::SNYAT_REZH_KADR_MKI()
 {
 	int res = SUCCESS;
 
@@ -1689,15 +1689,15 @@ int MApplication::SNYAT_REZH_KADR_MKI_impl()
 	return res;
 }
 
-int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
+int MApplication::NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI)
 {
 	int res = SUCCESS;
 	if((N < 0) && (N != -1))
 		throw std::logic_error("Неверно задано количество кадров.");
 
 
-	STOP_PRIEM_VCH_impl();
-	STOP_CHTENIE_FAJLOV_KADRA_impl();
+	STOP_PRIEM_VCH();
+	STOP_CHTENIE_FAJLOV_KADRA();
 
 	infToFile(QString("Начат прием кадров с МКИ %1\n")
 					.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
@@ -1709,7 +1709,7 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Ошибка: не задан режим приёма информации");
 	
-	REZHIM_KONTR_KADRA_impl(cur_mode);
+	REZHIM_KONTR_KADRA(cur_mode);
 
 	frame_source = MKPRM_TH;
 	if(!mkprm_dev->setFramesPath(IMYA_PAPKI))
@@ -1720,7 +1720,7 @@ int MApplication::NACHAT_PRIEM_MKPRM_impl(int N, QString IMYA_PAPKI)
 	return res;
 }
 
-int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER, 
+int MApplication::VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, 
 	QVariant& IMYA_PARAM)
 {
 	int res = SUCCESS;
@@ -1754,7 +1754,7 @@ int MApplication::VYDAT_PARAM_MKPRM_impl(QString REZHIM, int NOMER,
 
 
 
-int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMIT_PRIEMA)
+int MApplication::CHTENIE_FAJLOV_KADRA(QString REZHIM, QString PUT, int IMIT_PRIEMA)
 {
 	int res = SUCCESS;
 
@@ -1771,7 +1771,7 @@ int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMI
 	if(!set_mode_res)
 		throw std::logic_error(QString("Ошибка: установки режима").arg(PUT).toLocal8Bit());
 
-	(frame_source == MKI) ? STOP_PRIEM_VCH_impl() : STOP_PRIEM_MKPRM_impl();
+	(frame_source == MKI) ? STOP_PRIEM_VCH() : STOP_PRIEM_MKPRM();
 
 	QString ret_str = "";
 	QDir dir(PUT);
@@ -1795,7 +1795,7 @@ int MApplication::CHTENIE_FAJLOV_KADRA_impl(QString REZHIM, QString PUT, int IMI
 	return res;
 }
 
-int MApplication::STOP_CHTENIE_FAJLOV_KADRA_impl()
+int MApplication::STOP_CHTENIE_FAJLOV_KADRA()
 {
 	rf_th.stopThread();
 	infToFile(QString("Остановлен прием кадров %1\n")
@@ -1804,7 +1804,7 @@ int MApplication::STOP_CHTENIE_FAJLOV_KADRA_impl()
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON, 
+int MApplication::KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, 
 	int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT)
 {
 	int res = SUCCESS;
@@ -1867,7 +1867,7 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON,
 			case MKPRM_TH:
 			{
 				QVariantList tmp_strs;
-				POLUCHIT_STROKI_KADRA_impl(i, STR_NACH - 1, STR_KON - 1, tmp_strs);
+				POLUCHIT_STROKI_KADRA(i, STR_NACH - 1, STR_KON - 1, tmp_strs);
 				
 				for(int j = 0; j < STR_KON - STR_NACH; ++j)
 					for(int k = par_rez[4] - 1 + ((j == 0) ? TAKT : 0), 
@@ -1924,7 +1924,7 @@ int MApplication::KONTROL_SP_TEST_impl(int KADR_NACH, int KADR_KON,
 	return res;
 }
 
-int MApplication::KONTROL_SP_TEST_FAJL_impl(int KADR_NACH, int KADR_KON, 
+int MApplication::KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, 
 	int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT)
 {
 	int res = SUCCESS;
@@ -1950,11 +1950,11 @@ int MApplication::KONTROL_SP_TEST_FAJL_impl(int KADR_NACH, int KADR_KON,
 	QVariantList vals;
 	std::copy(ba.begin(), ba.end(), std::back_inserter(vals));
 
-	return KONTROL_SP_TEST_impl(KADR_NACH, KADR_KON, STR_NACH, 
+	return KONTROL_SP_TEST(KADR_NACH, KADR_KON, STR_NACH, 
 		STR_KON, CHBN, vals, TAKT);
 }
 
-int MApplication::STOP_PRIEM_MKPRM_impl()
+int MApplication::STOP_PRIEM_MKPRM()
 {
 	MKPRMModuleDevice* mkprm_dev = *getModuleReference<MKPRMModule>();
 	int res = !mkprm_dev->stopReceiveFrames();
@@ -1964,7 +1964,7 @@ int MApplication::STOP_PRIEM_MKPRM_impl()
 	return res;
 }
 
-int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M,
+int MApplication::CHTENIE_MASSIVA_VCH_SD(QString BV, QString M,
 	QVariantList& vals)
 {
 	int res = SUCCESS;
@@ -1991,7 +1991,7 @@ int MApplication::CHTENIE_MASSIVA_VCH_SD_impl(QString BV, QString M,
 	return res;
 }
 
-int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
+int MApplication::MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA)
 {
 	int res = SUCCESS;
 	ZNACHENIYA.clear();
@@ -2010,7 +2010,7 @@ int MApplication::MASSIV_PRINYATYX_BV_impl(QVariantList& ZNACHENIYA)
 	return res;
 }
 
-int MApplication::TEK_REZHIM_PRIEMA_INF_impl(QString& REZHIM)
+int MApplication::TEK_REZHIM_PRIEMA_INF(QString& REZHIM)
 {
 	REZHIM = (frame_source == MKI)  ? (*getModuleReference<MKIModule>())->get_mode() 
 									: (*getModuleReference<MKPRMModule>())->get_mode();
@@ -2019,7 +2019,7 @@ int MApplication::TEK_REZHIM_PRIEMA_INF_impl(QString& REZHIM)
 }
 
 
-int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
+int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 {
 	int res = SUCCESS;
 
@@ -2102,7 +2102,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	return true;
 }
 
-int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, 
+int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, 
 											int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
@@ -2168,7 +2168,7 @@ int MApplication::KONTROL_BAO_DEFEKT_impl(QString IMYA_DIR, QVariantList D_SHPK1
 	return res;
 }
 
-int MApplication::KONTROL_STR_GAS_impl(QString IMYA_DIR, QString ETALON)
+int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 {
 	int res = SUCCESS;
 	
@@ -2209,7 +2209,7 @@ int MApplication::KONTROL_STR_GAS_impl(QString IMYA_DIR, QString ETALON)
 }
 
 
-int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, 
+int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, 
 							double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
@@ -2297,12 +2297,12 @@ int MApplication::KONTROL_SI_BAO_impl(QString IMYA_DIR, QString ET_SHPK, QString
 	return res;
 }
 
-int MApplication::PREOBRAZ_KADR_V_KU10_impl(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
+int MApplication::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
 	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
 
-int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
+int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
@@ -2394,13 +2394,13 @@ int MApplication::POBIT_SRAVN_KADR_impl(QString IMYA_KADRA, QString ETALON_SHPK,
 	return res;
 }
 
-int MApplication::VYVESTI_VCH_impl(QString SOOBSHHENIE)
+int MApplication::VYVESTI_VCH(QString SOOBSHHENIE)
 {
 	infToFile(SOOBSHHENIE, false);
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON, 
+int MApplication::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, 
 	QVariantList TIP_INF1, QVariantList ETALON1, int CHBN)
 {
 	int res = SUCCESS;
@@ -2653,7 +2653,7 @@ int MApplication::KONTROL_INF_KADRA_impl(int KADR_NACH, int KADR_KON,
 	return res;
 }
 
-int MApplication::SRAVN_SI_BKOI_impl(QString FAJL_ETALON, QString PUT_K_KADRAM)
+int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
 	int res = SUCCESS;
 

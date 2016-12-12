@@ -26,7 +26,8 @@ enum MODES
 	GSCH,
 	FRAME,
 	MPSHR,
-	BKOI
+	BKOI,
+	MBK04
 };
 
 /**

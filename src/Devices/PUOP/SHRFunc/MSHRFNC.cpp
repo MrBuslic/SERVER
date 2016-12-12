@@ -1146,9 +1146,8 @@ void MApplication::WaitPups()
 	Adr732.count  = 15;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
-	mon->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
+	signalObj->get_Monitor()->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
 }
 //---------------------------------------------------------------------------
 // Установка ожидания КПИ
@@ -1167,9 +1166,8 @@ void MApplication::WaitKPI()
 	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList)), this, SLOT(slotWaitMsg(int, int, QVariantList)), Qt::DirectConnection);
-	mon->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
+	signalObj->get_Monitor()->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
 }
 //---------------------------------------------------------------------------
 // Установка ожидания СЧБК
@@ -1188,8 +1186,7 @@ void MApplication::WaitSCHBK()
 	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
+	signalObj->get_Monitor()->set_awaited_ks(Adr732.cw);   // установка ожидания сообщения
 }
 //---------------------------------------------------------------------------
 // Снятие ожидания ПУПСов
@@ -1208,8 +1205,7 @@ void MApplication::StopWaitPups()
 	Adr732.count  = 15;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
+	signalObj->get_Monitor()->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
 
 	//if (!shri.PrVxSync) //  Если ожидания ПУПСов при вхождении в синхронизацию
 	//{
@@ -1242,8 +1238,7 @@ void MApplication::StopWaitKPI()
 	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
+	signalObj->get_Monitor()->clear_awaited_ks(Adr732.cw);						// снятие ожидания сообщения
 	//if (shri.PrGetwState)
 	//	QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 }
@@ -1261,8 +1256,7 @@ void MApplication::StopWaitSCHBK()
 	Adr732.count  = 2;
 
 	SignalClass * signalObj = &SSignalClass::Instance();
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->clear_awaited_ks(Adr732.cw);					 // снятие ожидания сообщения
+	signalObj->get_Monitor()->clear_awaited_ks(Adr732.cw);					 // снятие ожидания сообщения
 	//if (shri.PrGetwState)
 	//	QObject::disconnect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)));
 }

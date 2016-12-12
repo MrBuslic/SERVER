@@ -1,6 +1,7 @@
 project(MBK07)
 cmake_minimum_required(VERSION 2.8)
 
+set(CMAKE_AUTOMOC ON)
 enable_language(CXX)
 set (PROJECT MBK07)
 
@@ -11,28 +12,33 @@ set(HEADERS mbk07_application.h
             KPAdefines.h
 						)
 
-find_package (Qt5 COMPONENTS REQUIRED Core Gui Network AxServer )
+
+include_directories(${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../rpc/socket_rpc/include)
+find_package (Qt5 COMPONENTS REQUIRED Core Gui Network)
 
 link_directories(${SPO_BUILD_PATH}/lib)
 
-qt5_wrap_cpp (MOC_SOURCES ${HEADERS})
+#qt5_wrap_cpp (MOC_SOURCES ${HEADERS})
 
-add_executable(MBK07 WIN32 ${SOURCES} 
+SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/mbk07_socket_rpc.h
+					${PROJECT_SOURCE_DIR}/mbk07_socket_rpc.cpp
+					)
+#set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)
+
+add_executable(MBK07 WIN32 ${SOURCES} ${RPC_SOURCES}
 			  ${HEADERS} 
-			  ${MOC_SOURCES} 
+
 			  ${QT_SERVICE_CPP}
 			  )
-target_link_libraries (${PROJECT} ${Boost_LIBRARIES} qtservice.lib)
+target_link_libraries (MBK07 ${Boost_LIBRARIES} socket_rpc)
 
+qt5_use_modules(MBK07 Core Widgets Gui Network)
 
-qt5_use_modules(MBK07 Core Widgets Gui Network AxServer)
+ADD_CUSTOM_COMMAND(TARGET MBK07
+	PRE_BUILD
+	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/mbk07_application.h ${PROJECT_SOURCE_DIR} mbk07
+)
 
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" MBK07_BIN_DIR)
 
-ADD_CUSTOM_COMMAND(TARGET MBK07
-									 POST_BUILD
-									 COMMAND idc.exe ARGS  		${MBK07_BIN_DIR}\\MBK07.exe /idl ${MBK07_BIN_DIR}\\MBK07.idl
-									 COMMAND midl.exe ARGS 		${MBK07_BIN_DIR}\\MBK07.idl /tlb ${MBK07_BIN_DIR}\\MBK07.tlb
-									 COMMAND dumpcpp.exe ARGS ${MBK07_BIN_DIR}\\MBK07.tlb -o 	${MBK07_BIN_DIR}\\MBK07 -n MBK07Lib
-                   COMMAND cd ${MBK07_BIN_DIR} && fast_connect.exe MBK07)

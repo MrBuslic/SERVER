@@ -2,7 +2,7 @@
 
 #include <tuple>
 
-int MApplication::VKLYUCHIT_NI_impl()
+int MApplication::VKLYUCHIT_NI()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
@@ -34,7 +34,7 @@ int MApplication::VKLYUCHIT_NI_impl()
 
 	return SUCCESS;
 }
-int MApplication::VYKLYUCHIT_NI_impl()
+int MApplication::VYKLYUCHIT_NI()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
@@ -57,7 +57,7 @@ int MApplication::VYKLYUCHIT_NI_impl()
 }
 
 
-int MApplication::VKLYUCHIT_NI_BKOI_impl(double NAPR, int REG)
+int MApplication::VKLYUCHIT_NI_BKOI(double NAPR, int REG)
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Agilent N6700 БКОИ");
@@ -90,7 +90,7 @@ int MApplication::VKLYUCHIT_NI_BKOI_impl(double NAPR, int REG)
 
 	return SUCCESS;
 }
-int MApplication::VYKLYUCHIT_NI_BKOI_impl()
+int MApplication::VYKLYUCHIT_NI_BKOI()
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Agilent N6700 БКОИ");
@@ -113,7 +113,7 @@ int MApplication::VYKLYUCHIT_NI_BKOI_impl()
 \param УСТР - индекс устройства на которое подается питание НИ 
 
  */
-int MApplication::PODKLYUCHIT_NI_impl(QString USTR)
+int MApplication::PODKLYUCHIT_NI(QString USTR)
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
@@ -140,7 +140,7 @@ int MApplication::PODKLYUCHIT_NI_impl(QString USTR)
  *
 
  */
-int MApplication::OTKLYUCHIT_NI_impl()
+int MApplication::OTKLYUCHIT_NI()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	lka_handler.switchDevice("ЛКА 14Р732");
@@ -157,7 +157,7 @@ int MApplication::OTKLYUCHIT_NI_impl()
 \param К - включаемый МУ устройства 
 
  */
-int MApplication::VKLYUCHIT_S_14R732_impl(QString K)
+int MApplication::VKLYUCHIT_S_14R732(QString K)
 {
 	LKAModule& lka = getModuleReference<LKAModule>();
 	lka.switchDevice("ЛКА 14Р732");
@@ -172,7 +172,7 @@ int MApplication::VKLYUCHIT_S_14R732_impl(QString K)
 \param К - включаемый МУ устройства.  
 
  */
-int MApplication::VKLYUCHIT_S_LKA_14R733_impl(QString K)
+int MApplication::VKLYUCHIT_S_LKA_14R733(QString K)
 {
 	LKAModule& lka = getModuleReference<LKAModule>();
 	lka.switchDevice("ЛКА 14Р733");
@@ -186,7 +186,7 @@ int MApplication::VKLYUCHIT_S_LKA_14R733_impl(QString K)
  *
 
  */
-int MApplication::OTKLYUCHIT_S_14R732_impl()
+int MApplication::OTKLYUCHIT_S_14R732()
 {
 	LKAModule& lka = getModuleReference<LKAModule>();
 	lka.switchDevice("ЛКА 14Р732");
@@ -200,7 +200,7 @@ int MApplication::OTKLYUCHIT_S_14R732_impl()
  *
 
  */
-int MApplication::OTKLYUCHIT_S_LKA_14R733_impl()
+int MApplication::OTKLYUCHIT_S_LKA_14R733()
 {
 	LKAModule& lka = getModuleReference<LKAModule>();
 	lka.switchDevice("ЛКА 14Р733");
@@ -214,7 +214,7 @@ int MApplication::OTKLYUCHIT_S_LKA_14R733_impl()
  *
 
  */
-int MApplication::VKLYUCHIT_RBSH_14R733_impl()
+int MApplication::VKLYUCHIT_RBSH_14R733()
 {
 	LKAModule& lka_handler = getModuleReference<LKAModule>();
 	PSModule& ps_handler = getModuleReference<PSModule>();
@@ -241,7 +241,7 @@ int MApplication::VKLYUCHIT_RBSH_14R733_impl()
  *
 
  */
-int MApplication::OTKLYUCHIT_RBSH_14R733_impl()
+int MApplication::OTKLYUCHIT_RBSH_14R733()
 {
 	getModuleReference<STUFFModule>().rbsh_off();
 
@@ -254,7 +254,7 @@ int MApplication::OTKLYUCHIT_RBSH_14R733_impl()
 \param ВМ1 - имя включаемого ВМ ЦБК 
 
  */
-int MApplication::VKLYUCHIT_S_CBK_impl(QVariantList VM1)
+int MApplication::VKLYUCHIT_S_CBK(QVariantList VM1)
 {
 	bool res = true;
 	tele_bitset tele_before_list = form_list_for_tele();
@@ -285,7 +285,7 @@ int MApplication::VKLYUCHIT_S_CBK_impl(QVariantList VM1)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::ZAZHAT_CBK_impl(int MASKA)
+int MApplication::ZAZHAT_CBK(int MASKA)
 {
 	if ((MASKA < 0) || (MASKA > 0xF))
 		LOG_AND_RETURN("Неверная маска ВМ ЦБК", ARGUMENT_ERROR)
@@ -294,7 +294,7 @@ int MApplication::ZAZHAT_CBK_impl(int MASKA)
 	return SUCCESS;
 }
 
-int MApplication::ZAZHAT_CBK_VM_impl(QVariantList VM1)
+int MApplication::ZAZHAT_CBK_VM(QVariantList VM1)
 {
 	int vmmask = 0;
 
@@ -307,7 +307,7 @@ int MApplication::ZAZHAT_CBK_VM_impl(QVariantList VM1)
 	if (VM1.indexOf(QString("ВМ4")) != -1)
 		vmmask |= 0x8;
 
-	return ZAZHAT_CBK_impl(vmmask);
+	return ZAZHAT_CBK(vmmask);
 }
 
 /**
@@ -317,7 +317,7 @@ int MApplication::ZAZHAT_CBK_VM_impl(QVariantList VM1)
 \param ВМ1 - имя включаемого ВМ ЦБК 
 
  */
-int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
+int MApplication::OTKLYUCHIT_S_CBK(QVariantList VM1)
 {
 	bool res = true;
 	
@@ -350,7 +350,7 @@ int MApplication::OTKLYUCHIT_S_CBK_impl(QVariantList VM1)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::VYDAT_KU_S_MCA_impl(QString IMYA, QString VYX)
+int MApplication::VYDAT_KU_S_MCA(QString IMYA, QString VYX)
 {
 	KIAK_COMMANDS::iterator itr = kiak_commands.find(get_num_by_name(IMYA));
 	if (itr == kiak_commands.end())
@@ -464,7 +464,7 @@ int MApplication::VYDAT_KU_S_MCA_impl(QString IMYA, QString VYX)
 \param ВЫХ - мнемоника выхода 
 
  */
-int MApplication::VYDAT_KU_S_impl(QString IMYA, QString VYX)
+int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 {
 	struct cmdData
 	{

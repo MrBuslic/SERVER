@@ -5,6 +5,7 @@
 #include <QDialog>
 #include <QDir>
 #pragma warning (pop)
+#include "comappFrame_socket_rpc.h"
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
 {
@@ -63,7 +64,17 @@ MApplication::MApplication(QObject *parent)
 
 	signalObj = &SSignalClass::Instance();
 
-	QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor(), SLOT(timeStamp(QString&)));
+	QString ip_str = m_config.GetString("comappFrame_server_ip", "");
+	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 20001);
+	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 20002);
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
 
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 
@@ -154,26 +165,29 @@ bool MApplication::connect_to_monitor()
 {
 	try
 	{
-		QString con_str;
-		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
-		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-		int ask_code = 0;
-		while(!signalObj->Init(con_str))
+		QString ip_str;
+		int slot_port;
+		int signal_port;
+		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
+		slot_port = m_config.GetInt("Slot_mon", 20001);
+		signal_port = m_config.GetInt("Signal_mon", 20002);
+		int ask_code = CON_SUCCESS;
+
+		while (!signalObj->Init(ip_str, slot_port, signal_port))
 		{
-			ask_code = 2;
-			emit emitAskReconnect("монитором со стороны сервера обработки кадровой информации", ask_code);
-		
-			if(ask_code == QDialog::Rejected)//кнопка "отмена"
+			ask_code = CON_NEXT;
+			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
+
+			if (ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
 
-			if(ask_code == 2)//кнопка "продолжить"
+			if (ask_code == CON_NEXT)//кнопка "продолжить"
 			{
 				toLog("Ошибка при соединении с монитором МКО");
 				break;
 			}
 		}
-		if(ask_code != 2)
+		if (ask_code == CON_SUCCESS)
 		{
 	
 			toLog("Сервер обработки кадровой информации: Соединение с монитором МКО успешно установленно");

@@ -5,13 +5,13 @@
 
 using namespace XChgMon;
 
-int MApplication::CIKLOGRAMMA_SBROS_BV_impl()
+int MApplication::CIKLOGRAMMA_SBROS_BV()
 {
-	getMonitor()->resetOnboardTimeTracker();
+	mon->resetOnboardTimeTracker();
 	return SUCCESS;
 };
 
-int MApplication::OZHIDANIE_BV_impl(QString BV, int TAJMAUT)
+int MApplication::OZHIDANIE_BV(QString BV, int TAJMAUT)
 {
 	int parsed_bv = get_bv_seconds(BV);
 
@@ -64,37 +64,36 @@ static QVariantList stepsFromDescr(const QString& src)
 	return ret;
 }
 
-int MApplication::CIKLOGRAMMA_KONTROL_impl(QString IMYA, QString SHAGI)
+int MApplication::CIKLOGRAMMA_KONTROL(QString IMYA, QString SHAGI)
 {
 	QVariantList steps = stepsFromDescr(SHAGI);
 	if (steps.empty())
 		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
 
-	return getMonitor()->startCyclogram(IMYA, steps) ? SUCCESS : LOGIC_ERROR;
+	return mon->startCyclogram(IMYA, steps) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::CIKLOGRAMMA_STOP_impl()
+int MApplication::CIKLOGRAMMA_STOP()
 {
-	return getMonitor()->stopCyclogram() ? SUCCESS : LOGIC_ERROR;
+	return mon->stopCyclogram() ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::CIKLOGRAMMA_OPROS_impl()
+int MApplication::CIKLOGRAMMA_OPROS()
 {
-	return getMonitor()->isRunningCyclogram() ? SUCCESS : LOGIC_ERROR;
+	return mon->isRunningCyclogram() ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::CIKLOGRAMMA_SHAGI_OPROS_impl(QString SHAGI)
+int MApplication::CIKLOGRAMMA_SHAGI_OPROS(QString SHAGI)
 {
 	QVariantList steps = stepsFromDescr(SHAGI);
 	if (steps.empty())
 		LOG_AND_RETURN("Неверный формат списка шагов", ARGUMENT_ERROR);
 
-	return getMonitor()->getCyclogramStepsState(steps) ? SUCCESS : LOGIC_ERROR;
+	return mon->getCyclogramStepsState(steps) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::CIKLOGRAMMA_BLOK_OPROS_impl(QVariantList SHAGI)
+int MApplication::CIKLOGRAMMA_BLOK_OPROS(QVariantList SHAGI)
 {
-	auto mon = getMonitor();
 	for (auto it = SHAGI.constBegin(); it != SHAGI.constEnd(); ++it)
 	{
 		if (it->type() != QVariant::String)
@@ -107,10 +106,10 @@ int MApplication::CIKLOGRAMMA_BLOK_OPROS_impl(QVariantList SHAGI)
 	return SUCCESS;
 }
 
-int MApplication::CIKLOGRAMMA_SOOBSHHENIYA_impl()
+int MApplication::CIKLOGRAMMA_SOOBSHHENIYA()
 {
 	QVariantList msgs;
-	bool ok = getMonitor()->getCyclogramResult(msgs);
+	bool ok = mon->getCyclogramResult(msgs);
 	/*for (auto it = msgs.begin(); it != msgs.end(); ++it)
 	{
 		toProtocol((*it).toString());
@@ -156,17 +155,17 @@ static QString CheckMkoMsgDescr(const QVariantList& data)
 	return "";
 }
 
-int MApplication::USTANOVIT_NPK_MKO_impl(int& ID, int LINIYA, 
+int MApplication::USTANOVIT_NPK_MKO(int& ID, int LINIYA, 
 	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
 	int DLIT, QVariantList MASS1)
 {
 	static const int SWD_VALID_ZEROFLAGS = 0x0FFF0000; // из монитора
 	
-	return USTANOVIT_NPK_MKO_OS_impl(ID, LINIYA, ADR, PADR, NAPR,
+	return USTANOVIT_NPK_MKO_OS(ID, LINIYA, ADR, PADR, NAPR,
 		BV_NACHALO, BV_KONEC, DLIT, MASS1, SWD_VALID_ZEROFLAGS);
 }
 
-int MApplication::USTANOVIT_NPK_MKO_OS_impl(int& ID, int LINIYA, 
+int MApplication::USTANOVIT_NPK_MKO_OS(int& ID, int LINIYA, 
 	int ADR, int PADR, int NAPR, QString BV_NACHALO, QString BV_KONEC, 
 	int DLIT, QVariantList MASS1, int OS)
 {
@@ -178,7 +177,6 @@ int MApplication::USTANOVIT_NPK_MKO_OS_impl(int& ID, int LINIYA,
 	}
 
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	ID = -1;
 	mon->setupMkoXChgWatch(LINIYA, ADR, PADR,
@@ -194,10 +192,9 @@ int MApplication::USTANOVIT_NPK_MKO_OS_impl(int& ID, int LINIYA,
 	return SUCCESS;
 }
 
-int MApplication::SNYAT_NPK_MKO_impl(int ID)
+int MApplication::SNYAT_NPK_MKO(int ID)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
 
 	bool res;
 	int state; 
@@ -210,11 +207,9 @@ int MApplication::SNYAT_NPK_MKO_impl(int ID)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::DA_NPK_MKO_impl(int ID)
+int MApplication::DA_NPK_MKO(int ID)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	int state;
 
 	mon->getXChgState(ID, state);
@@ -226,11 +221,9 @@ int MApplication::DA_NPK_MKO_impl(int ID)
 	return (xs_state == XS_Seen) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::NET_NPK_MKO_impl(int ID)
+int MApplication::NET_NPK_MKO(int ID)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	int state;
 
 	mon->getXChgState(ID, state);
@@ -242,7 +235,7 @@ int MApplication::NET_NPK_MKO_impl(int ID)
 	return ((xs_state == XS_NotSeen) || (xs_state == XS_None)) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::POLUCHIT_SD_NPK_MKO_impl(int ID, QVariant& DANNYE)
+int MApplication::POLUCHIT_SD_NPK_MKO(int ID, QVariant& DANNYE)
 {
 	//OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
 	//commonLib::MonAppl* mon = omni.get_Monitor();
@@ -251,11 +244,9 @@ int MApplication::POLUCHIT_SD_NPK_MKO_impl(int ID, QVariant& DANNYE)
 }
 
 
-int MApplication::POLUCHIT_VSE_SD_NPK_MKO_impl(int ID, QVariantList& DANNYE)
+int MApplication::POLUCHIT_VSE_SD_NPK_MKO(int ID, QVariantList& DANNYE)
 {
 	OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-	commonLib::MonAppl* mon = omni.get_Monitor();
-
 	bool res;
 
 	DANNYE.clear();

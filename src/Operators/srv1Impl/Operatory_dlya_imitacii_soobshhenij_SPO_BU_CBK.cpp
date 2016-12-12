@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::PODKLYUCHIT_IMIT_SPO_BU_impl()
+int MApplication::PODKLYUCHIT_IMIT_SPO_BU()
 {
 	if (bu_imitator->is_on())
 	{
@@ -15,7 +15,7 @@ int MApplication::PODKLYUCHIT_IMIT_SPO_BU_impl()
 	return SUCCESS;
 }
 
-int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
+int MApplication::OTKLYUCHIT_IMIT_SPO_BU()
 {
 	if (!bu_imitator->is_on())
 	{
@@ -28,7 +28,7 @@ int MApplication::OTKLYUCHIT_IMIT_SPO_BU_impl()
 	return SUCCESS;
 }
 
-int MApplication::ZAPUSTIT_IMIT_SPO_BU_impl()
+int MApplication::ZAPUSTIT_IMIT_SPO_BU()
 {
 	if (!bu_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -36,7 +36,7 @@ int MApplication::ZAPUSTIT_IMIT_SPO_BU_impl()
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_CHTENIE_IMIT_SPO_BU_impl(int ADR, int PODADR, int CHISLO_SD)
+int MApplication::ZADAT_CHTENIE_IMIT_SPO_BU(int ADR, int PODADR, int CHISLO_SD)
 {
 	if (!bu_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -44,7 +44,7 @@ int MApplication::ZADAT_CHTENIE_IMIT_SPO_BU_impl(int ADR, int PODADR, int CHISLO
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_SPO_BU_impl(int ADR, int PODADR, QVariantList SD1)
+int MApplication::ZADAT_DANNYE_IMIT_SPO_BU(int ADR, int PODADR, QVariantList SD1)
 {
 	if (!bu_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -52,7 +52,7 @@ int MApplication::ZADAT_DANNYE_IMIT_SPO_BU_impl(int ADR, int PODADR, QVariantLis
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_PAUZA_IMIT_SPO_BU_impl(int PAUZA)
+int MApplication::ZADAT_PAUZA_IMIT_SPO_BU(int PAUZA)
 {
 	if (!bu_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -60,7 +60,7 @@ int MApplication::ZADAT_PAUZA_IMIT_SPO_BU_impl(int PAUZA)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_PRERYV_IMIT_SPO_BU_impl()
+int MApplication::ZADAT_PRERYV_IMIT_SPO_BU()
 {
 	if (!bu_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -68,7 +68,7 @@ int MApplication::ZADAT_PRERYV_IMIT_SPO_BU_impl()
 	return SUCCESS;
 }
 
-int MApplication::OCHISTIT_IMIT_SPO_BU_impl()
+int MApplication::OCHISTIT_IMIT_SPO_BU()
 {
 	if (!bu_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");

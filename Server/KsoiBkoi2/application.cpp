@@ -1,4 +1,5 @@
 #include "application.h" 
+#include "bkoi2_socket_rpc.h"
 
 #pragma warning (push, 0)
 #include <QDialog>
@@ -74,7 +75,7 @@ MApplication::MApplication(QObject *parent)
 	: QObject(parent), 
 	m_config("Cometa", "СПО МКПА МЦА")
 {
- 	this->QObject::setObjectName("Сервер РМ МБК04");
+ 	this->QObject::setObjectName("Сервер КСО БКОИ 2");
 
 				////////////////////////////////////////////////////////////////////////////////
 		////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
@@ -155,6 +156,18 @@ MApplication::MApplication(QObject *parent)
 	////////////////////////////////////////////////////////////////////////////////
 	signalObj = &SSignalClass::Instance();
 	
+	QString ip_str = m_config.GetString("bkoi2_server_ip", "");
+	int slot_port = m_config.GetInt("bkoi2_server_slot_port", 20001);
+	int signal_port = m_config.GetInt("bkoi2_server_signal_port", 20002);
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
+
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(timeStamp(QString&)), this, SLOT(time_stamp(QString&)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);

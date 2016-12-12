@@ -5,60 +5,29 @@
 
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
-#include "QtService/qtservice.h"
+#include <QApplication>
+#include <socket_rpc.h>
 
-#define QAXSERVICE \
-	}\
-	bool isService() const\
-	{\
-		return true;\
+#ifdef WIN32
 
-
-class ComService : public QtService<QApplication>
+int __stdcall WinMain(HINSTANCE, HINSTANCE, LPSTR cmdLine, int)
 {
-public:
+	int argc = __argc;
+	char** argv = __argv;
 
-    ComService(int argc, char **argv)
-	: QtService<QApplication>(argc, argv, "QMBK04Server")
-    {
-        setServiceDescription("mbk04 server");
-        setServiceFlags(NeedsStopOnShutdown);
-    }
-
-protected:
-    void start()
-    {
-		QAxFactory::startServer();
-    }
-	void stop()
-	{
-		QAxFactory::stopServer();
-	}
-};
-
-QAXFACTORY_BEGIN("{326E6CD6-B236-4414-8C3B-57EE240D3B94}", "{2B98587D-B8E2-4DA4-8097-1E2A3A908419}")
-	QAXCLASS(MApplication)
-	QAXSERVICE
-QAXFACTORY_END()
-
+#else
 int main(int argc, char **argv)
 {
+#endif
 	try
 	{
-		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+		QApplication app(argc, argv);
+		LogWidget log_widget;
+		log_widget.show();
+		MApplication appobject;
 
-		const char* arg = "-i";
-		if(argc > 1 && !strcmp(argv[1], arg))
-		{
-			//todo обработка ошибок
-			MApplication appobject;
-
-			return QAxFactory::registerActiveObject(&appobject);
-		}
-		//system("ResMan.exe -o");
-		ComService service(argc, argv);
-		return service.exec();
+		return app.exec();
 	}
 	catch(const std::exception& err)
 	{

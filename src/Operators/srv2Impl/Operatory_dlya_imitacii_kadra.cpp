@@ -43,7 +43,7 @@ int ResolveCommand(QString name);
 \param ЭТАЛОН1 - массив из 32 -  х 16 -  разрядных слов,  используемых для имитации СП 
 
  */
-int MApplication::ZADAT_IMIT_SP_impl(QVariantList ETALON1)
+int MApplication::ZADAT_IMIT_SP(QVariantList ETALON1)
 {
 
 	bool imitator = getModuleReference<FRAMEModule>().is_running();
@@ -94,7 +94,7 @@ for (size_t i = 0; i < A; ++i)
 \param СЧБК - тридцатидвухразрядное слово,  по умолчанию сохраняется старая информация 
 
  */
-int MApplication::ZADAT_IMIT_SCHBK_impl(int SCHBK)
+int MApplication::ZADAT_IMIT_SCHBK(int SCHBK)
 {
 	if (getModuleReference<FRAMEModule>().is_running())
 	{
@@ -123,7 +123,7 @@ int MApplication::ZADAT_IMIT_SCHBK_impl(int SCHBK)
 \param СЧБИ1 - тридцатидвухразрядное слово,  по умолчанию сохраняется старая информация 
 
  */
-int MApplication::ZADAT_IMIT_SCHBI_impl(QVariantList SCHBI1)
+int MApplication::ZADAT_IMIT_SCHBI(QVariantList SCHBI1)
 {
 	if (getModuleReference<FRAMEModule>().is_running())
 		getModuleReference<FRAMEModule>().set_schbi(SCHBI1);
@@ -142,7 +142,7 @@ int MApplication::ZADAT_IMIT_SCHBI_impl(QVariantList SCHBI1)
 \param ИМЯ - имя квитанции 
 
  */
-int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
+int MApplication::ZADAT_IMIT_KVIT(QString IMYA)
 {
 	if (getModuleReference<FRAMEModule>().is_running())
 	{
@@ -168,7 +168,7 @@ int MApplication::ZADAT_IMIT_KVIT_impl(QString IMYA)
 \param ИМЯ1 - массив из 32 -  х 16 -  разрядных слов,  содержащих имитируемую информацию 
 
  */
-int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
+int MApplication::ZADAT_IMIT_INF_CBK(QVariantList IMYA1)
 {
 	SErrorLog::Instance().writeln("imit inf cbk begin");
 	if (getModuleReference<FRAMEModule>().is_running())
@@ -228,16 +228,16 @@ int MApplication::ZADAT_IMIT_INF_CBK_impl(QVariantList IMYA1)
 \param ФРОНТ - признак фронта тактового импульса 
 
  */
-int MApplication::VKLYUCHIT_IMIT_KADR_impl()
+int MApplication::VKLYUCHIT_IMIT_KADR()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	if (frame_handler.is_running())
 		LOG_AND_RETURN("Имитатор уже запущен", SUCCESS);
-	OCHISTIT_IMIT_KADR_impl();
+	OCHISTIT_IMIT_KADR();
 	getModuleReference<FRAMEModule>().start_imit();
 	return SUCCESS;
 }
-int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
+int MApplication::OTKLYUCHIT_IMIT_KADR()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	if (!frame_handler.is_running())
@@ -246,13 +246,13 @@ int MApplication::OTKLYUCHIT_IMIT_KADR_impl()
 	return SUCCESS;
 }
 
-int MApplication::SOSTOYANIE_IMIT_KADR_impl()
+int MApplication::SOSTOYANIE_IMIT_KADR()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	return frame_handler.is_running() ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::OCHISTIT_IMIT_KADR_impl()
+int MApplication::OCHISTIT_IMIT_KADR()
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 
@@ -290,7 +290,7 @@ int MApplication::OCHISTIT_IMIT_KADR_impl()
 }
 
 
-int MApplication::REZHIM_IMIT_KADR_impl(QString REZH)
+int MApplication::REZHIM_IMIT_KADR(QString REZH)
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	frame_handler.setModeParams(FrameParams().getParams().value(REZH) );
@@ -298,20 +298,20 @@ int MApplication::REZHIM_IMIT_KADR_impl(QString REZH)
 	return SUCCESS;
 }
 
-int MApplication::PSP_IMIT_KADR_impl(int PSP)
+int MApplication::PSP_IMIT_KADR(int PSP)
 {
 	getModuleReference<FRAMEModule>().set_psp_add(PSP==1);
 	return SUCCESS;
 }
 
-int MApplication::FAJL_IMIT_KADR_impl(QString IMYA)
+int MApplication::FAJL_IMIT_KADR(QString IMYA)
 {
 	auto& frame_handler = getModuleReference<FRAMEModule>();
 	frame_handler.set_frame(IMYA);
 	return SUCCESS;
 }
 
-int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
+int MApplication::ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM)
 {
 	if (!QFileInfo(IMYA).isDir())
 	{
@@ -353,7 +353,7 @@ int MApplication::ZAGRUZKA_IMIT_BKOI_impl(QString IMYA, QString REZHIM)
 	}
 	return SUCCESS;
 }
-int MApplication::ZAPUSK_IMIT_BKOI_impl(double VYX_NAPR, int CIKL)
+int MApplication::ZAPUSK_IMIT_BKOI(double VYX_NAPR, int CIKL)
 {
 	if((VYX_NAPR != 2.5) && (VYX_NAPR != 3.3) && (VYX_NAPR != 5.0))
 		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
@@ -364,14 +364,14 @@ int MApplication::ZAPUSK_IMIT_BKOI_impl(double VYX_NAPR, int CIKL)
 	return SUCCESS;
 }
 
-int MApplication::SBROS_IMIT_BKOI_impl()
+int MApplication::SBROS_IMIT_BKOI()
 {
 	SBKOI_FrameModule::Instance().reset_imitator(true);
 	SBKOI_FrameModule::Instance().reset_imitator(false);
 	return SUCCESS;
 }
 
-int MApplication::OPROS_IMIT_BKOI_impl(int& SOST)
+int MApplication::OPROS_IMIT_BKOI(int& SOST)
 {
 	SOST = SBKOI_FrameModule::Instance().opr_sost();
 		
@@ -380,7 +380,7 @@ int MApplication::OPROS_IMIT_BKOI_impl(int& SOST)
 
 }
 
-int MApplication::STOP_IMIT_BKOI_impl()
+int MApplication::STOP_IMIT_BKOI()
 {
 	SBKOI_FrameModule::Instance().stop_imit();
 	

@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::PODKLYUCHIT_IMIT_TPO_impl()
+int MApplication::PODKLYUCHIT_IMIT_TPO()
 {
 	if (tpo_imitator->is_on())
 	{
@@ -14,7 +14,7 @@ int MApplication::PODKLYUCHIT_IMIT_TPO_impl()
 	return SUCCESS;
 }
 
-int MApplication::OTKLYUCHIT_IMIT_TPO_impl()
+int MApplication::OTKLYUCHIT_IMIT_TPO()
 {
 	if (!tpo_imitator->is_on())
 	{
@@ -26,7 +26,7 @@ int MApplication::OTKLYUCHIT_IMIT_TPO_impl()
 	return SUCCESS;
 }
 
-int MApplication::ZAPUSTIT_IMIT_TPO_impl()
+int MApplication::ZAPUSTIT_IMIT_TPO()
 {
 	if (!tpo_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -34,7 +34,7 @@ int MApplication::ZAPUSTIT_IMIT_TPO_impl()
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_TPO_impl(int PODADR, QVariantList SD1)
+int MApplication::ZADAT_DANNYE_IMIT_TPO(int PODADR, QVariantList SD1)
 {
 	if (!tpo_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -42,7 +42,7 @@ int MApplication::ZADAT_DANNYE_IMIT_TPO_impl(int PODADR, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_PAUZA_IMIT_TPO_impl(int PAUZA)
+int MApplication::ZADAT_PAUZA_IMIT_TPO(int PAUZA)
 {
 	if (!tpo_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -50,7 +50,7 @@ int MApplication::ZADAT_PAUZA_IMIT_TPO_impl(int PAUZA)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_PRERYV_IMIT_TPO_impl()
+int MApplication::ZADAT_PRERYV_IMIT_TPO()
 {
 	if (!tpo_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");
@@ -58,7 +58,7 @@ int MApplication::ZADAT_PRERYV_IMIT_TPO_impl()
 	return SUCCESS;
 }
 
-int MApplication::OCHISTIT_IMIT_TPO_impl()
+int MApplication::OCHISTIT_IMIT_TPO()
 {
 	if (!tpo_imitator->is_on())
 		throw std::exception("Сначала включите имитатор");

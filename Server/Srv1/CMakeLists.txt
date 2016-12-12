@@ -1,6 +1,7 @@
 ﻿project(Server1)
 cmake_minimum_required(VERSION 2.8)
 
+set(CMAKE_AUTOMOC ON)
 enable_language(CXX)
 
 add_definitions(-D__WIN32__)
@@ -15,24 +16,17 @@ SET(SERV_HEADERS application.h STUFFModule.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
-SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
-SET(HEADERS common.h asn_server.h MBK07.h)
+#SET(SOURCES common.cpp asn_server.cpp MBK07.cpp)
+#SET(HEADERS common.h asn_server.h MBK07.h)
 
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
+ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
                    MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit CVK frame BKOI
 						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
 
-
-#TODO - Возможно нужно потом убрать:
-#include(ComponentModify.txt)
-
-#Реализованы в клиенте
- fullyremove_impl(Interfaces Upravlyayushhie_operatory_impl.cpp)
- fullyremove_impl(Interfaces Operatory_zapisi_i_vosstanovleniya_znachenij_peremennyx_impl.cpp)
 
  fullyremove_impl(frame cbkinf_descriptor.h)
  fullyremove_impl(frame cbkinf_descriptor.cpp)
@@ -59,35 +53,48 @@ ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators Interfaces srv1Impl PowerSource FOI K
  fullyremove_impl(BKOI bkoi_math.h)
  fullyremove_impl(BKOI bkoi_inf_descriptor.cpp)
  fullyremove_impl(BKOI bkoi_inf_descriptor.h)
- fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii.cpp)
- fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii.cpp)
- fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.cpp)
- fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.cpp)
- fullyremove_impl(Interfaces Operatory_kontrolya_ustrojstv_BKUPI_impl.cpp)
- fullyremove_impl(Interfaces Operatory_dlya_upravleniya_MBK02_impl.cpp)
-#fullyremove_impl(Interfaces Operatory_upravleniya_BS_MCA_impl.cpp)
- fullyremove_impl(Interfaces Operatory_dlya_proverki_BTO_impl.cpp)
-#fullyremove_impl(Interfaces Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp)
- fullyremove_impl(Interfaces Operatory_upravleniya_KIP_impl.cpp)
- fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.cpp)
 
- fullyremove_impl(Interfaces Operatory_upravleniya_RM_MBK04_impl.cpp)
+#TODO - Возможно нужно потом убрать:
+#include(ComponentModify.txt)
 
- fullyremove_impl(Interfaces Operatory_upravleniya_pitaniem_BKUPI_impl.cpp)
- fullyremove_impl(Interfaces Operatory_dlya_izmereniya_parametrov_impl.cpp)
- fullyremove_impl(Interfaces Operatory_dlya_vzaimodejstviya_s_TEST1003_impl.cpp)
- fullyremove_impl(Interfaces Operatory_upravleniya_MCH_IKNS_impl.cpp)
- fullyremove_impl(Interfaces Operatory_upravleniya_MCH_PK_MT_impl.cpp)
- fullyremove_impl(Interfaces Operatory_dlya_imitacii_kadra_impl.cpp)
 
- fullyremove_impl(Interfaces Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp)
- fullyremove_impl(Interfaces Operatory_kontrolya_kadrovoj_informacii_impl.hpp)
- fullyremove_impl(Interfaces Operatory_upravleniya_IBEP_impl.hpp)
+SET (INTERFACES_DIR ${PROJECT_SOURCE_DIR}/../../src/Operators/Interfaces)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src)
+
+
+#SET(GEN_INTERFACES 				
+				#${INTERFACES_DIR}/Operatory_dlya_imitacii_abonenta_MKO_impl.cpp
+#				${INTERFACES_DIR}/Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.cpp
+#				${INTERFACES_DIR}/Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.cpp
+#				${INTERFACES_DIR}/Operatory_dlya_kontrolya_CBK_i_raboty_s_servisnymi_kanalami_CBK_i_LKA_impl.cpp
+#				${INTERFACES_DIR}/Operatory_dlya_vzaimodejstviya_s_SPO_BU_impl.cpp
+#				${INTERFACES_DIR}/Operatory_imitacii_informacii_impl.cpp
+#				${INTERFACES_DIR}/Operatory_kontrolya_raboty_SPO_BU_impl.cpp
+#				${INTERFACES_DIR}/Operatory_dlya_vydachi_KPI_cherez_PU_impl.cpp
+#				${INTERFACES_DIR}/Operatory_upravleniya_BS_MCA_impl.cpp
+#				${INTERFACES_DIR}/Operatory_kontrolya_vnekadrovoj_informacii_impl.cpp
+#				${INTERFACES_DIR}/Operatory_scheta_vremeni_impl.cpp
+#				${INTERFACES_DIR}/Operatory_upravleniya_nepreryvnym_kontrolem_impl.cpp
+#				${INTERFACES_DIR}/Operatory_upravleniya_sredstvami_MKPA_impl.cpp
+#				${INTERFACES_DIR}/Operatory_upravleniya_ustrojstvami_BKUPI_impl.cpp
+#				${INTERFACES_DIR}/Operatory_vydachi_informacii_po_VCH_vxodu_i_kontrolya_rezultatov_ee_priema_impl.cpp
+#				${INTERFACES_DIR}/Operatory_vydachi_komand_po_MKO_impl.cpp
+#				${INTERFACES_DIR}/Operatory_vydachi_texnologicheskix_komand_i_signalov_impl.cpp
+#				)
+
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR} ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include)
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
-qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
+SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp1_socket_rpc.h
+					${PROJECT_SOURCE_DIR}/comapp1_socket_rpc.cpp
+					${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
+                    ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.cpp
+					${PROJECT_SOURCE_DIR}/../../MBK07/mbk07_rpc.h
+                    ${PROJECT_SOURCE_DIR}/../../MBK07/mbk07_rpc.cpp
+
+)
+
+#qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 SET(OPERATORS)
 SET(OPERATORS_GEN)
@@ -119,9 +126,8 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 source_group(MOC FILES ${MOC_SOURCES})
 
-add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
-target_link_libraries (comapp1 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
-												qtservice.lib 
+add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
+target_link_libraries (comapp1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES} 
 											 unmosc5_32.lib unfoi_32.lib 
 											 unols_32.lib unmbase_32.lib unmds32_32.lib unmvi102_32.lib unmn8i_32.lib unmt8k4l_32.lib
 											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unms_32.lib rssmf.lib
@@ -130,34 +136,18 @@ target_link_libraries (comapp1 ${QT_LIBRARIES} #${Boost_LIBRARIES}
 											 #LKALib.lib 
 											 common.lib crash_generation_client.lib exception_handler.lib)
 
-ADD_CUSTOM_COMMAND(TARGET comapp1
-									 POST_BUILD
-									 COMMAND idc.exe ARGS  		${COMMON_BIN_DIR}\\comapp1.exe /idl ${COMMON_BIN_DIR}\\comapp1.idl
-									 COMMAND midl.exe ARGS 		${COMMON_BIN_DIR}\\comapp1.idl /tlb ${COMMON_BIN_DIR}\\comapp1.tlb
-									 COMMAND dumpcpp.exe ARGS ${COMMON_BIN_DIR}\\comapp1.tlb -o 	${COMMON_BIN_DIR}\\comapp1 -n comapp1Lib
-									 COMMAND cd ${COMMON_BIN_DIR} && fast_connect.exe comapp1
-									 COMMAND dir ${COMMON_BIN_DIR}\\..\\..\\TLB || mkdir ${COMMON_BIN_DIR}\\..\\..\\TLB
-                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.tlb ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.tlb /Y
-                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.cpp ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.cpp /Y
-                   COMMAND copy ${COMMON_BIN_DIR}\\comapp1.h ${COMMON_BIN_DIR}\\..\\..\\TLB\\comapp1.h /Y)
-
 set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
 
-set_source_files_properties(common.h common.cpp asn_server.h asn_server.cpp MBK07.h MBK07.cpp PROPERTIES GENERATED TRUE)
+#set_source_files_properties(${GEN_INTERFACES} PROPERTIES GENERATED TRUE)
+#set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)
 
-add_custom_command(OUTPUT ${COMMON_PR_DIR}\\common.cpp ${COMMON_PR_DIR}\\common.h ${COMMON_PR_DIR}\\asn_server.cpp ${COMMON_PR_DIR}\\asn_server.h ${COMMON_PR_DIR}\\MBK07.cpp ${COMMON_PR_DIR}\\MBK07.h
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.cpp 		${COMMON_PR_DIR}\\common.cpp /Y
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\common.h 			${COMMON_PR_DIR}\\common.h /Y
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.cpp 		${COMMON_PR_DIR}\\asn_server.cpp /Y
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\asn_server.h 			${COMMON_PR_DIR}\\asn_server.h /Y									 
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.cpp 		${COMMON_PR_DIR}\\MBK07.cpp /Y
-									 COMMAND copy ARGS ${COMMON_BIN_DIR}\\MBK07.h 			${COMMON_PR_DIR}\\MBK07.h /Y)									 
-qt5_use_modules(comapp1 Core Widgets Gui Network AxServer AxContainer Sql Script ScriptTools)
-IF(DEFINED SPO_TEST)
-	add_subdirectory(tests_srv1)
-	add_dependencies(test_srv1 comapp1)
-ENDIF()
+ADD_CUSTOM_COMMAND(TARGET comapp1
+	PRE_BUILD
+	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} comapp1
+)
+
+qt5_use_modules(comapp1 Core Widgets Gui Network Sql)

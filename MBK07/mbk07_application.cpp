@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QSettings>
 #include <math.h>
+#include "mbk07_socket_rpc.h"
 
 MBK07Appl::MBK07Appl(QObject *parent)
 : QObject(parent), file_seed(0), secured(false), rm_connected(false)
@@ -23,6 +24,19 @@ MBK07Appl::MBK07Appl(QObject *parent)
 	psp_codes.insert(2, MKO_PSP2);
 	psp_codes.insert(3, MKO_PSP3);
 	psp_codes.insert(4, MKO_PSP4);
+
+	QSettings sett("Cometa", "СПО МКПА МЦА");
+	QString ip_str = sett.value("mbk07_server_ip", "").toString();
+	int slot_port = sett.value("mbk07_server_slot_port", 20009).toInt();
+	int signal_port = sett.value("mbk07_server_signal_port", 20010).toInt();
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
 
 	connect(&_sock, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(error_Slot(QAbstractSocket::SocketError)));
 }

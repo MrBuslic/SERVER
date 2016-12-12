@@ -14,7 +14,7 @@
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
-
+#include "../COMMonitor/monitor_rpc.h"
 #pragma warning (pop)
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
@@ -81,6 +81,29 @@ class SignalClass : public QObject, public boost::noncopyable
 public:
 	///Конструктор класса SignalClass
 	SignalClass(){}
+	std::shared_ptr<RPC_monitor_SLOT_Object> get_Monitor()
+	{
+		return monitor_slot_thr.get_monitor_obj();
+	}
+	bool Init(const QString& _addr, int _slot_port, int _signal_port)
+	{
+		if (!monitor_slot_thr.isRunning())
+		{
+			monitor_slot_thr.set_connection_params(_addr, _slot_port);
+			monitor_slot_thr.start();
+		}
+		if (!monitor_slot_thr.wait_connected(3))
+			return false;
+		if (!monitor_signal_thr.isRunning())
+		{
+			monitor_signal_thr.set_connection_params(_addr, _signal_port);
+			monitor_signal_thr.start();
+		}
+		if (!monitor_signal_thr.wait_connected(3))
+			return false;
+
+		return true;
+	}
 public slots:
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
@@ -126,6 +149,9 @@ public slots:
 	{
 		emit client_list_updated(addr_list);
 	}
+private:
+	RPC_monitor_SLOT_Thread monitor_slot_thr;
+	RPC_monitor_SIGNAL_Thread monitor_signal_thr;
 signals:
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
