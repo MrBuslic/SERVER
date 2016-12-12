@@ -1,16 +1,16 @@
 #include "application.h"
 #include <QFileInfo>
-//int MApplication::SVYAZ_TEST1003_impl(){return NOT_IMPLEMENTED;}
-//int MApplication::VKLYUCHIT_TEST1003_impl(){return NOT_IMPLEMENTED;}
+//int MApplication::SVYAZ_TEST1003(){return NOT_IMPLEMENTED;}
+//int MApplication::VKLYUCHIT_TEST1003(){return NOT_IMPLEMENTED;}
 
-int MApplication::VREMYA_TEST1003_impl()
+int MApplication::VREMYA_TEST1003()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	(*mod)->SetTime();
 	return SUCCESS;
 }
 
-int MApplication::SAMOKONTROL_TEST1003_impl()
+int MApplication::SAMOKONTROL_TEST1003()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	QString tmp;
@@ -19,14 +19,14 @@ int MApplication::SAMOKONTROL_TEST1003_impl()
 	return SUCCESS;
 }
 
-int MApplication::SBROS_TEST1003_impl()
+int MApplication::SBROS_TEST1003()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	(*mod)->Reset();
 	return SUCCESS;
 }
 
-int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA)
+int MApplication::PROGRAMMA_TEST1003(int N, QString IMYA)
 {
 	QString app_dir = QCoreApplication::applicationDirPath();
 	QString fullPath = app_dir + "/TEST1003/" + IMYA;
@@ -45,21 +45,21 @@ int MApplication::PROGRAMMA_TEST1003_impl(int N, QString IMYA)
 	return SUCCESS;
 }
 
-int MApplication::PUSK_TEST1003_impl(int NOMER, int CIKL)
+int MApplication::PUSK_TEST1003(int NOMER, int CIKL)
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	(*mod)->RunProgram(NOMER, CIKL);
 	return SUCCESS;
 }
 
-int MApplication::STOP_TEST1003_impl()
+int MApplication::STOP_TEST1003()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	(*mod)->Stop();
 	return SUCCESS;
 }
 
-int MApplication::ZAPROS_TEST1003_impl()
+int MApplication::ZAPROS_TEST1003()
 {
 	TEST1003Module& mod = getModuleReference<TEST1003Module>();
 	auto lastErrState = (*mod)->GetLastErrorState();

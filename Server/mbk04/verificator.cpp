@@ -8,7 +8,7 @@ QBitArray bytesToBitArray(const QByteArray& bytes)
 		for (int bitNum = 0; bitNum < 8; ++bitNum)
 		{
 			char val = bytes[byteNum];
-			ret.setBit(byteNum * 8 + bitNum, val & (1 << bitNum) != 0);
+			ret.setBit(byteNum * 8 + bitNum, (val & (1 << bitNum)) != 0);
 		}
 	}
 	return ret;

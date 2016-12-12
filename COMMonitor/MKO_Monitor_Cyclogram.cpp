@@ -1,13 +1,13 @@
 #include "MKO_Monitor.h"
 #include "ListenersCommitter.h"
 #include "Cycle/CycleCore.h"
-#include <QAxFactory>
+#include <QCoreApplication>
 
 using namespace BUCycle;
 
 bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& stepsToRun) 
 {
-	QString xmlPath = QAxFactory::serverDirPath() + QString("/cyclogram/");
+	QString xmlPath = QCoreApplication::applicationDirPath() + QString("/cyclogram/");
 	QString fullPath = xmlPath + fname;
 
 	if (!QFile::exists(fullPath))

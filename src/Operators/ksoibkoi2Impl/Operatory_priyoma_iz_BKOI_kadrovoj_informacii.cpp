@@ -1,9 +1,9 @@
 #include "application.h"
-int MApplication::ZAPUSK_PRIYOM_BKOI_impl(QString REZHIM, int KADROV)
+int MApplication::ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV)
 {
 	return NOT_IMPLEMENTED;
 }
-int MApplication::VYGRUZKA_PRIYOM_BKOI_impl(QString IMYA)
+int MApplication::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 {
 	return NOT_IMPLEMENTED;
 }

@@ -1,0 +1,478 @@
+	#include "mbk07_socket_rpc.h"
+
+int Socket_RPC_SLOT_Object::obj_num = 0;
+int Socket_RPC_SIGNAL_Object::obj_num = 0;
+
+	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()
+	{
+		setObjectName("Socket_RPC_SIGNAL_Thread");
+	}
+
+	void Socket_RPC_SIGNAL_Thread::run()
+	{
+		rpc_srv = new Socket_RPC_SIGNAL_Server(conn_ip, conn_port);
+		rpc_srv->set_app(app);
+		SRPCSignalClass::Instance().toLog("mbk07 signal thread started");
+		exec();
+	}
+
+	Socket_RPC_SIGNAL_Server::Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)
+	{
+		rpc_server = new QTcpServer;
+		connect(rpc_server, SIGNAL(newConnection()), this, SLOT(tcp_slot()));
+		rpc_server->listen(((_conn_ip == "") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);
+		SRPCSignalClass::Instance().toLog(QString("signal server started listen ip %1 port %2").arg(_conn_ip).arg(_conn_port));
+
+	}
+
+	void Socket_RPC_SIGNAL_Server::tcp_slot()
+	{
+		SRPCSignalClass::Instance().toLog("mbk07 signal client connected");
+		boost::shared_ptr<Socket_RPC_SIGNAL_Object> tmp_obj(new Socket_RPC_SIGNAL_Object);
+		tmp_obj->set_app(app);
+		tmp_obj->set_socket(rpc_server->nextPendingConnection());
+		rpc_objects << tmp_obj;
+	}
+
+	Socket_RPC_SLOT_Thread::Socket_RPC_SLOT_Thread() : QThread()
+	{
+		setObjectName("Socket_RPC_SLOT_Thread");
+	}
+
+	Socket_RPC_SLOT_Server::Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port) : QObject()
+	{
+		rpc_server = new QTcpServer;
+		connect(rpc_server, SIGNAL(newConnection()), this, SLOT(tcp_slot()));
+		rpc_server->listen(((_conn_ip == "") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);
+		SRPCSignalClass::Instance().toLog(QString("slot server started listen ip %1 port %2").arg(_conn_ip).arg(_conn_port));
+	}
+
+
+	void Socket_RPC_SLOT_Thread::run()
+	{
+		rpc_srv = new Socket_RPC_SLOT_Server(conn_ip, conn_port);
+		rpc_srv->set_app(app);
+		SRPCSignalClass::Instance().toLog("mbk07 slot thread started");
+		exec();
+	}
+
+	void Socket_RPC_SLOT_Server::tcp_slot()
+	{
+		SRPCSignalClass::Instance().toLog("mbk07 slot client connected");
+		boost::shared_ptr<Socket_RPC_SLOT_Object> tmp_obj(new Socket_RPC_SLOT_Object);
+		tmp_obj->set_app(app);
+		tmp_obj->set_socket(rpc_server->nextPendingConnection());
+		rpc_objects << tmp_obj;
+	}
+
+	Socket_RPC_SLOT_Object::Socket_RPC_SLOT_Object() : QObject(), with_return(false)
+	{
+	setObjectName(QString("mbk07_SLOT_Object_%1").arg(obj_num++));
+		operators_map["QuerySlots()"] = &Socket_RPC_SLOT_Object::QuerySlots;
+		///////////////////////////////////////////////////////////////////////
+		operators_map["connect_kpa()"] = &Socket_RPC_SLOT_Object::connect_kpa;
+		operators_map["connect_gen()"] = &Socket_RPC_SLOT_Object::connect_gen;
+		operators_map["turn_on()"] = &Socket_RPC_SLOT_Object::turn_on;
+		operators_map["turn_off()"] = &Socket_RPC_SLOT_Object::turn_off;
+		operators_map["set_channel(QString)"] = &Socket_RPC_SLOT_Object::set_channel;
+		operators_map["set_mode(QString, bool, bool)"] = &Socket_RPC_SLOT_Object::set_mode;
+		operators_map["set_psp(int)"] = &Socket_RPC_SLOT_Object::set_psp;
+		operators_map["set_brtk(bool)"] = &Socket_RPC_SLOT_Object::set_brtk;
+		operators_map["reset_decoder()"] = &Socket_RPC_SLOT_Object::reset_decoder;
+		operators_map["set_lit(double)"] = &Socket_RPC_SLOT_Object::set_lit;
+		operators_map["send_command(QString, QString, bool)"] = &Socket_RPC_SLOT_Object::send_command;
+		operators_map["error_Slot(QAbstractSocket::SocketError)"] = &Socket_RPC_SLOT_Object::error_Slot;
+		///////////////////////////////////////////////////////////////////////
+		///////////////////////////////////////////////////////////////////////
+	}
+
+	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
+	{
+	setObjectName(QString("mbk07_SIGNAL_Object_%1").arg(obj_num++));
+	}
+
+	void Socket_RPC_SLOT_Object::set_socket(QTcpSocket* _rpc_socket)
+	{
+		rpc_socket = _rpc_socket;
+		bool tmp = connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));
+		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
+		bool at = tmp;
+	}
+
+	void Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
+	}
+
+	void Socket_RPC_SLOT_Object::set_app(MBK07Appl* _app)
+	{
+		app = _app;
+	}
+
+	void Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)
+	{
+		rpc_socket = _rpc_socket;
+		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
+	}
+
+	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
+		disconnect(app, SIGNAL(toLog(QString, int)), this, SLOT(toLog(QString, int)));
+		disconnect(app, SIGNAL(toProtocol(QString)), this, SLOT(toProtocol(QString)));
+	}
+	void Socket_RPC_SIGNAL_Object::set_app(MBK07Appl* _app)
+	{
+		app = _app;
+		connect(app, SIGNAL(toLog(QString, int)), this, SLOT(toLog(QString, int)), Qt::BlockingQueuedConnection);
+		connect(app, SIGNAL(toProtocol(QString)), this, SLOT(toProtocol(QString)), Qt::BlockingQueuedConnection);
+
+	}
+
+	void Socket_RPC_SLOT_Object::read_data()
+	{
+		//LARGE_INTEGER _freq;
+		//LARGE_INTEGER tmp1;
+		//LARGE_INTEGER tmp2;
+		SRPCSignalClass::Instance().toLog(QString("%1 new data").arg(objectName()));
+		//QueryPerformanceFrequency(&_freq);
+		//QueryPerformanceCounter(&tmp1);
+		QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());
+		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
+		int call_n;
+		tmp_stream >> call_n;
+		QString op_name;
+		tmp_stream >> op_name;
+		SRPCSignalClass::Instance().toLog(QString("%1 op_name %2 call_n %3").arg(objectName()).arg(op_name).arg(call_n));
+		OPERATORS_MAP::iterator op_itr = operators_map.find(op_name);
+		QVariant res = 1;
+		with_return = false;
+		QVariantList var_list;
+		tmp_stream >> var_list;
+		if (op_itr != operators_map.end())
+			res = (this->*op_itr.value())(var_list);
+		//QueryPerformanceCounter(&tmp2);
+		//double tmp_time = (tmp2.QuadPart-tmp1.QuadPart)*1e6/_freq.QuadPart;
+		//qDebug() << tmp_time;
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		if (!with_return)
+		{
+			tmp_stream2 << QString("response");
+			tmp_stream2 << res;
+		}
+		else
+		{
+			tmp_stream2 << QString("response_return");
+			tmp_stream2 << res;
+			tmp_stream2 << var_list;
+		}
+		QByteArray tmp_arr3;
+		QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+		tmp_stream3 << tmp_arr2.size();
+		rpc_socket->write(tmp_arr3+tmp_arr2);
+		for (int i = 0; i<3; ++i)
+		{
+			if (rpc_socket->waitForBytesWritten(3000))
+				break; 
+			else
+				SRPCSignalClass::Instance().toLog(QString(" == == == == == == == == == == == == == = %1 response wait failed %2").arg(objectName()).arg(rpc_socket->errorString()));
+		}
+		SRPCSignalClass::Instance().toLog(QString(" %1 %2 call_n %3 response sent %4 %5 %6").arg(objectName()).arg(op_name).arg(call_n).arg(tmp_arr2.size()).arg(tmp_arr3.size()).arg(tmp_arr3.data())); 
+	}
+
+	void Socket_RPC_SIGNAL_Object::send_signal(QByteArray& _arr)
+	{
+		rpc_socket->write(_arr);
+		rpc_socket->waitForBytesWritten(3000);
+	}
+
+	QVariantList Socket_RPC_SIGNAL_Object::read_signal_data()
+	{
+		while (1)
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 begin read signal data").arg(objectName()));
+			if (rpc_socket->waitForReadyRead(500))
+			{
+				SRPCSignalClass::Instance().toLog(QString("%1 read_signal data found").arg(objectName()));
+				QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());
+				QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
+				QVariantList signal_data;
+				QString signal_name;
+				tmp_stream >> signal_name;
+				if(!tmp_stream.atEnd())
+					tmp_stream >> signal_data;
+				return signal_data;
+			}
+		}
+	}
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	void Socket_RPC_SIGNAL_Object::toLog(QString message, int code)
+	{
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("toLog(QString, int)");
+		tmp_stream << message;
+		tmp_stream << code;
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLog").arg(objectName()));
+		send_signal(tmp_arr);
+		read_signal_data();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLog finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::toProtocol(QString message)
+	{
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("toProtocol(QString)");
+		tmp_stream << message;
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocol").arg(objectName()));
+		send_signal(tmp_arr);
+		read_signal_data();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocol finished").arg(objectName()));
+	}
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+	QVariant Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
+	{
+		QString tmp_string;
+		int _count = operators_map.keys().count();
+		for (int i = 0; i < _count; ++i)
+			tmp_string += operators_map.keys().at(i);
+		return tmp_string;
+	}
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	QVariant Socket_RPC_SLOT_Object::connect_kpa(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->connect_kpa();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::connect_gen(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->connect_gen();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::turn_on(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->turn_on();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::turn_off(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->turn_off();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::set_channel(QVariantList& _values)
+	{
+		try
+		{
+			QString chan_name = _values.at(0).value<QString>();
+			bool res = app->set_channel(chan_name);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::set_mode(QVariantList& _values)
+	{
+		try
+		{
+			QString mod_name = _values.at(0).value<QString>();
+			bool im = _values.at(1).value<bool>();
+			bool fm = _values.at(2).value<bool>();
+			bool res = app->set_mode(mod_name, im, fm);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::set_psp(QVariantList& _values)
+	{
+		try
+		{
+			int n = _values.at(0).value<int>();
+			bool res = app->set_psp(n);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::set_brtk(QVariantList& _values)
+	{
+		try
+		{
+			bool _on = _values.at(0).value<bool>();
+			bool res = app->set_brtk(_on);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::reset_decoder(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->reset_decoder();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::set_lit(QVariantList& _values)
+	{
+		try
+		{
+			double n = _values.at(0).value<double>();
+			bool res = app->set_lit(n);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::send_command(QVariantList& _values)
+	{
+		try
+		{
+			QString device_name = _values.at(0).value<QString>();
+			QString command_name = _values.at(1).value<QString>();
+			bool _on = _values.at(2).value<bool>();
+			bool res = app->send_command(device_name, command_name, _on);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::error_Slot(QVariantList& _values)
+	{
+		try
+		{
+			QAbstractSocket::SocketError socketError = _values.at(0).value<QAbstractSocket::SocketError>();
+			app->error_Slot(socketError);
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return 0;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return 0;
+		}
+	}
+		///////////////////////////////////////////////////////////////////////
+		///////////////////////////////////////////////////////////////////////
+

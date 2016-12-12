@@ -1,20 +1,20 @@
 #include "application.h"
 
-int MApplication::PODKLYUCHIT_PK_MT_impl()
+int MApplication::PODKLYUCHIT_PK_MT()
 {
 	int res = pkmt_.connectToRack();
 	showKsusRackMessages(pkmt_);
 	return res;
 }
 
-int MApplication::OTKLYUCHIT_PK_MT_impl()
+int MApplication::OTKLYUCHIT_PK_MT()
 {
 	int res = pkmt_.disconnectFromRack();
 	showKsusRackMessages(pkmt_);
 	return res;
 }
 
-int MApplication::NACHAT_RABOTU_PK_MT_impl()
+int MApplication::NACHAT_RABOTU_PK_MT()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -26,7 +26,7 @@ int MApplication::NACHAT_RABOTU_PK_MT_impl()
 	return res;
 }
 
-int MApplication::ZAVERSHIT_RABOTU_PK_MT_impl()
+int MApplication::ZAVERSHIT_RABOTU_PK_MT()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -39,7 +39,7 @@ int MApplication::ZAVERSHIT_RABOTU_PK_MT_impl()
 	return res;
 }
 
-int MApplication::ZAGRUZIT_REZHIMY_IMSS_PR_impl(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1) 
+int MApplication::ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1) 
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -138,7 +138,7 @@ int MApplication::ZAGRUZIT_REZHIMY_IMSS_PR_impl(QVariantList NOMER_IMSS1_SMESHHE
 	return res;
 }
 
-int MApplication::USTANOVIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
+int MApplication::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -163,7 +163,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER
 	return res;
 }
 
-int MApplication::PROVERIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1, int VREMYA_OZHIDANIYA)
+int MApplication::PROVERIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1, int VREMYA_OZHIDANIYA)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -190,7 +190,7 @@ int MApplication::PROVERIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER_
 	return res;
 }
 
-int MApplication::ZAGRUZIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
+int MApplication::ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -203,7 +203,7 @@ int MApplication::ZAGRUZIT_REZHIMY_IMSS_OSB_impl(QVariantList NOMER_IMSS1_NOMER_
 	return PROVERIT_REZHIMY_IMSS_OSB(arg, 300);
 }
 
-int MApplication::OTKLYUCHIT_IMSS_impl(QVariantList NOMER_IMSS1)
+int MApplication::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -263,7 +263,7 @@ int MApplication::OTKLYUCHIT_IMSS_impl(QVariantList NOMER_IMSS1)
 	return res;
 }
 
-int MApplication::ZAGRUZIT_DANNYE_KANALOV_impl(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1)
+int MApplication::ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -311,7 +311,7 @@ int MApplication::ZAGRUZIT_DANNYE_KANALOV_impl(QVariantList TIP_KANALA1_NOMER_IM
 	return res;
 }
 
-int MApplication::NACHAT_SEANS_PK_MT_impl()
+int MApplication::NACHAT_SEANS_PK_MT()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -323,7 +323,7 @@ int MApplication::NACHAT_SEANS_PK_MT_impl()
 	return res;
 }
 
-int MApplication::ZAVERSHIT_SEANS_PK_MT_impl(int& KOL_VO_OSHIBOK)
+int MApplication::ZAVERSHIT_SEANS_PK_MT(int& KOL_VO_OSHIBOK)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -340,7 +340,7 @@ int MApplication::ZAVERSHIT_SEANS_PK_MT_impl(int& KOL_VO_OSHIBOK)
 	return res;
 }
 
-int MApplication::NACHAT_SEANS_SXOS_impl(int NOMER_SXOS)
+int MApplication::NACHAT_SEANS_SXOS(int NOMER_SXOS)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -354,7 +354,7 @@ int MApplication::NACHAT_SEANS_SXOS_impl(int NOMER_SXOS)
 	return res;
 }
 
-int MApplication::ZAPUSTIT_PROVERKU_CHAST_LIN_impl(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z)
+int MApplication::ZAPUSTIT_PROVERKU_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -371,7 +371,7 @@ int MApplication::ZAPUSTIT_PROVERKU_CHAST_LIN_impl(int NOMER_IMSS, int NOMER_LIN
 	return res;
 }
 
-int MApplication::POLUCHIT_REZULTATY_CHAST_LIN_impl(QVariantList& IMYA_MASSIVA, int VREMYA_OZHIDANIYA)
+int MApplication::POLUCHIT_REZULTATY_CHAST_LIN(QVariantList& IMYA_MASSIVA, int VREMYA_OZHIDANIYA)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -389,7 +389,7 @@ int MApplication::POLUCHIT_REZULTATY_CHAST_LIN_impl(QVariantList& IMYA_MASSIVA, 
 	return res;
 }
 
-int MApplication::PROVERKA_CHAST_LIN_impl(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z, QVariantList& IMYA_MASSIVA)
+int MApplication::PROVERKA_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z, QVariantList& IMYA_MASSIVA)
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -400,7 +400,7 @@ int MApplication::PROVERKA_CHAST_LIN_impl(int NOMER_IMSS, int NOMER_LIN, int ADR
 	return POLUCHIT_REZULTATY_CHAST_LIN(IMYA_MASSIVA, 900);
 }
 
-int MApplication::NACHAT_PRIEM_IK8_impl()
+int MApplication::NACHAT_PRIEM_IK8()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -408,7 +408,7 @@ int MApplication::NACHAT_PRIEM_IK8_impl()
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::ZAVERSHIT_PRIEM_IK8_impl()
+int MApplication::ZAVERSHIT_PRIEM_IK8()
 {
 	if(checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;

@@ -1,7 +1,7 @@
 #include "application.h"
 #include "QtCore/qmath.h"
 
-int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
+int MApplication::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 {
 	bool argument_error = false;
 	if(TRAKT != "МТ" && TRAKT != "АТ")	
@@ -163,7 +163,7 @@ int MApplication::IZMERIT_MOSHHNOST_impl(QString TRAKT, double ZATUXANIE, QStrin
 	return SUCCESS;
 }
 
-int MApplication::IZMERIT_UROVEN_impl(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
+int MApplication::IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 {
 	bool argument_error = false;
 	if(TRAKT != "МТ" && TRAKT != "АТ")	

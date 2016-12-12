@@ -12,8 +12,6 @@
 #include <boost/tuple/tuple.hpp>
 #include <boost/assign/list_of.hpp>
 #include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
@@ -64,6 +62,7 @@ enum ERROR_CODES
 
 #include <iostream>
 #include <fstream>
+#include <socket_rpc.h>
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -76,22 +75,13 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
 
 	///Тип списка подключенных модулей
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
 #ifndef TEST_ENV
-		///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{1923782D-048B-462F-8963-C654CF6B8E71}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{B532827A-C9B0-4E20-9D67-838AFE9AF668}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{42B5E37D-9986-4B1C-9F2A-E1612A666FAE}")
-
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
@@ -114,6 +104,11 @@ public:
 	std::wstring qs2ws(const QString& str)
 	{
 		return (std::wstring((wchar_t*)str.unicode(), str.length()));
+	}
+
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
 	}
 
 	/**
@@ -214,10 +209,6 @@ public slots:
 		return QTime::currentTime().toString("hh:mm:ss.zzz ");
 	}
 
-	void time_stamp(QString& _time_stamp)
-	{
-		_time_stamp = time_stamp();
-	}
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
 	 *
@@ -284,7 +275,7 @@ public slots:
 	int MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList NOV_ZNACH1);
 	int MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T);
 private:
-	#include "Operatory_upravleniya_RM_MBK04_impl.hpp"
+	//#include "Operatory_upravleniya_RM_MBK04_impl.hpp"
 
 /////////////////////////////////////////////////////////
 public slots:
@@ -311,6 +302,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
@@ -349,6 +341,7 @@ private:
 	void updateOLSConfig();
 	std::unique_ptr<OutputBatch_t> pConfig;
 	std::unique_ptr<Verificator_t> pVerificator;
+	BatchResult_t result;
 };
 
 // Вывод сообщения в лог + возврат кода

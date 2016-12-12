@@ -27,6 +27,9 @@ public:
 class MFSKModuleDevice : public HWMezonine
 {
 public:
+	///Физическое число каналов устройства
+	static const int CHANNELS = 24;
+
 	/**
 	*	\brief Конструктор класса MFSKModuleDevice
 	*	\param _addr - логический адрес устройства на шине VXI
@@ -58,16 +61,6 @@ public:
 	*	\param _base_name - имя носителя
 	*/
 	void set_host(ViSession handle, QString _base_name);
-	/**
-	 *  \brief Выдача сообщения об ошибке
-	 *  
-	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
-	 * к исходному сообщению msg
-	 *  
-	 *  \param msg - исходное сообщение
-	 *  \param err_code - код ошибки
-	 */
-	void format_message(const char* msg, int err_code);
 	/**
 	*	\brief Выдача импульса на канал
 	*	\param channel - номер канала
@@ -130,9 +123,16 @@ private:
 	ViStatus stat;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-	///Физическое число каналов устройства
-	static const int CHANNELS = 24;
-
+	/**
+	*  \brief Выдача сообщения об ошибке
+	*
+	*  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	* к исходному сообщению msg
+	*
+	*  \param msg - исходное сообщение
+	*  \param err_code - код ошибки
+	*/
+	void format_message(const char* msg, int err_code);
 	friend class MFSKModule;
 };
 
@@ -148,16 +148,6 @@ private:
 
 	friend struct Loki::CreateUsingNew<MFSKModule>;
 	friend class MBASEModule;
-	/**
-	 *  \brief Выдача сообщения об ошибке
-	 *  
-	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
-	 * к исходному сообщению msg
-	 *  
-	 *  \param msg - исходное сообщение
-	 *  \param err_code - код ошибки
-	 */
-	void format_message(const char* msg, int err_code);
 	
 public:
 	/**

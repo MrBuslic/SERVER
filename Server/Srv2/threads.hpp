@@ -1,0 +1,100 @@
+#ifndef THREADS_H
+#define THREADS_H
+
+#pragma warning (push, 0)
+#include <bitset>
+#include <map>
+#include <winsock2.h>
+#include <boost/shared_ptr.hpp>
+#include <boost/scoped_array.hpp>
+#include <boost/format/exceptions.hpp>
+#include <boost/unordered_map.hpp>
+#include <boost/tuple/tuple.hpp>
+#include <QApplication>
+#include <QTimer>
+#include <QTime>
+#pragma warning (pop)
+#include "HWModule.h"
+
+#include "RRC101Module.h"
+#include "RbStdModule.h"
+#include "PSModule.h"
+#include "KP50Module.h"
+#include "VVKModule.h"
+#include "IS4Module.h"
+#include "OLSModule.h"
+#include "MBASEModule.h"
+#include "MN8Module.h"
+#include "MN3Module.h"
+#include "MFSKModule.h"
+#include "RS422Module.h"
+//#include "ASN/ASNModule.h"
+#include "OSC5Module.h"
+#include "ADSModule.h"
+#include "NRPZModule.h"
+#include "Test_1003.h"
+#include "FRAMEModule.h"
+#include "STUFFModule.h"
+#include "N9010AModule.h"
+#include "DPO4054BModule.h"
+
+#include "Settings.h"
+
+#include "table.h"
+#include "kiak_table.h"
+
+#include <windows.h>
+
+
+class KP100_thread : public QThread
+{
+	Q_OBJECT
+public:
+	KP100_thread() : QThread(), running(false){}
+	void set_kp50_handler(KP50ModuleDevice* _kp50_handler)
+	{
+		kp50_handler = _kp50_handler;
+	}
+	void stop_thread()
+	{
+		running = false;
+	}
+	void run();
+private:
+	bool running;
+	KP50ModuleDevice* kp50_handler;
+signals:
+	void kp100_u(double u);
+};
+
+
+class ResistUIKsoi_thread : public QThread
+{
+	Q_OBJECT
+public:
+	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
+	{}
+
+	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
+	{
+		this->is4 = is4;
+		this->vvk = vvk;
+	}
+	void stop_thread()
+	{
+		running = false;
+	}
+	void measure(double& U1, double& U2, double& Rplus, double& Rmin);
+	QMutex mtx;
+	void run();
+private:
+	IS4ModuleDevice* is4;
+	VVKModuleDevice* vvk;
+	bool running;
+signals:
+	void toProtocol(QString msg);
+	void toLog(QString msg);
+	void resistChanged(double Rp, double Rm);
+};
+
+#endif

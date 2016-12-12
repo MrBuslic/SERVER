@@ -3,8 +3,7 @@
 
 #include <QObject>
 #include <QThread>
-#include "omnibus.h"
-#include "common.h"
+#include <socket_rpc.h>
 #include "OMNIBUSModuleDevice.h"
 
 enum UKP_SUBADRESSES
@@ -69,11 +68,14 @@ public:
 	{
 		omni_handler = _omni_handler;
 	}
-	void setMonitor(commonLib::MonAppl* _monitor)
+	void setMonitorSignal(std::shared_ptr<RPC_SIGNAL_Object> _monitor)
 	{
-		monitor = _monitor;
+		monitor_signal = _monitor;
 	}
-
+	void setMonitorSlot(std::shared_ptr<RPC_SLOT_Object> _monitor)
+	{
+		monitor_slot = _monitor;
+	}
 	typedef boost::shared_array<unsigned short> SHORT_ARRAY;
 	class UKP_FRAME
 	{
@@ -94,7 +96,8 @@ public:
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
-	commonLib::MonAppl* monitor;
+	std::shared_ptr<RPC_SIGNAL_Object> monitor_signal;
+	std::shared_ptr<RPC_SLOT_Object> monitor_slot;
 	UKP_DATA imit_data;
 	bool ab_on;
 	QTimer bku_timer;

@@ -11,8 +11,6 @@
 #include <boost/unordered_map.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <QApplication>
-#include <QAXBindable>
-#include <QAxFactory>
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
@@ -46,16 +44,12 @@ enum ERROR_CODES
 	DRIVER_ERROR,
 };
 
-#include <common.h>
-
 #include <windows.h>
 #include "ikns.h"
 #include "pkmt.h"
 #include "e4440a.h"
-
 #include "SignalClass.h"
 #include "kpa_mch_settings.h"
-
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -68,21 +62,11 @@ void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int
  *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
-class MApplication : public QObject, public QAxBindable
+class MApplication : public QObject
 {
     Q_OBJECT
 
-	///Опеределение глобального идентификатора класса
-    Q_CLASSINFO("ClassID",     "{064C00C3-4C62-434D-887D-654DBC3E5E93}")
-		///Опеределение глобального идентификатора интерфейса
-    Q_CLASSINFO("InterfaceID", "{D732F40E-AFF9-4E88-892C-511E79AC7E0E}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{D5D43485-170B-43B1-AC9A-94A725016C19}")
-
-	///Указание о необходимости регистрации объекта
-    Q_CLASSINFO("RegisterObject", "yes")
-
-	
+	enum SRV_CON_RES { CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2 };
 public:
 	MApplication(QObject *parent = 0);
 
@@ -94,7 +78,10 @@ public:
 	 *	\param message - Содержание запроса
 	 */
 	bool ask_user(QString message);
-	
+	void toProtocols_send(QString message)
+	{
+		emit toProtocols(message);
+	}
 private:
 	/*!
 	* \brief Получение условного номера команды по ее имени
@@ -120,8 +107,7 @@ private:
 	E4440A e4440a_a_;
 
 	// Монитор
-	boost::shared_ptr<commonLib::MonAppl> mon;
-
+	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
 	// Создание настроек 
 	QMap<QString, QVariant> makeSettingsList();
 
@@ -244,9 +230,9 @@ public slots:
 	int IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
 
 private:
-	#include "Operatory_upravleniya_MCH_PK_MT_impl.hpp"
-	#include "Operatory_upravleniya_MCH_IKNS_impl.hpp"
-	#include "Operatory_upravleniya_KIP_impl.hpp"
+	//#include "Operatory_upravleniya_MCH_PK_MT_impl.hpp"
+	//#include "Operatory_upravleniya_MCH_IKNS_impl.hpp"
+	//#include "Operatory_upravleniya_KIP_impl.hpp"
 
 signals:
 	/**
@@ -264,6 +250,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в протокол
 	 *	\param message - текст сообщения
 	 */
+	//exception
 	void toProtocols(QString message);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал

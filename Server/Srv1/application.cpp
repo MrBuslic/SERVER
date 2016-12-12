@@ -1,5 +1,6 @@
 #include "application.h" 
 #include "application_props.hpp"
+#include "comapp1_socket_rpc.h"
 
 #pragma warning (push, 0)
 #include <QDialog>
@@ -231,6 +232,18 @@ MApplication::MApplication(QObject *parent)
 	mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
 	createCVKSettings();
 	
+	QString ip_str = m_config.GetString("comapp1_server_ip", "");
+	int slot_port = m_config.GetInt("comapp1_server_slot_port", 20001);
+	int signal_port = m_config.GetInt("comapp1_server_signal_port", 20002);
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
+
 	try
 	{
 		SRMinit::Instance();
@@ -331,17 +344,37 @@ void MApplication::initial_state_test()
 	}
 }
 
+bool MApplication::mbk07_connect(const QString& _addr, int _slot_port, int _signal_port)
+{
+	if (!mbk07_slot_thr.isRunning())
+	{
+		mbk07_slot_thr.set_connection_params(_addr, _slot_port);
+		mbk07_slot_thr.start();
+	}
+	if (!mbk07_slot_thr.wait_connected(3))
+		return false;
+	if (!mbk07_signal_thr.isRunning())
+	{
+		mbk07_signal_thr.set_connection_params(_addr, _signal_port);
+		mbk07_signal_thr.start();
+	}
+	if (!mbk07_signal_thr.wait_connected(3))
+		return false;
+
+	return true;
+}
+
 bool MApplication::connect_mbk07()
 {
-	mbk07_obj = boost::shared_ptr<MBK07Lib::MBK07Appl>(new MBK07Lib::MBK07Appl);
-	QString con_str;
-	QString param_str;
-	param_str = m_config.GetString("IP_mbk07", "mkpa:mkpa@192.168.1.13/");
-	con_str	  = param_str + "{B50292B7-C942-4FDC-AB73-817A971A2EA0}";
-	mbk07_obj->setControl(con_str);
+	QString ip_str;
+	int slot_port;
+	int signal_port;
+	ip_str = m_config.GetString("IP_mbk07", "127.0.0.1");
+	slot_port = m_config.GetInt("Slot_mbk07", 20001);
+	signal_port = m_config.GetInt("Signal_mbk07", 20002);
 	int ask_code = CON_SUCCESS;
 	changeStatusFunc("РМ МБК07/Соединение","разорвано");
-	while(mbk07_obj->isNull())
+	while (!mbk07_connect(ip_str, slot_port, signal_port))
 	{
 		ask_code = CON_NEXT;
 		emit emitAskReconnect("РМ МБК07", ask_code);
@@ -354,12 +387,12 @@ bool MApplication::connect_mbk07()
 			toLog("Ошибка при соединении с службой РМ МБК07");
 			break;
 		}
-		mbk07_obj->setControl(con_str);
 	}
 	if(ask_code == CON_SUCCESS)
 	{
-		QObject::connect(mbk07_obj.get(), SIGNAL(toLog(QString, int)),          signalObj, SIGNAL(toLogs(QString, int)));
-		QObject::connect(mbk07_obj.get(), SIGNAL(toProtocol(QString)),          signalObj, SIGNAL(toProtocols(QString)));
+		mbk07_obj = mbk07_slot_thr.get_mbk07_obj();
+		QObject::connect(mbk07_signal_thr.get_obj().get(), SIGNAL(toLog(QString, int)), signalObj, SIGNAL(toLogs(QString, int)));
+		QObject::connect(mbk07_signal_thr.get_obj().get(), SIGNAL(toProtocol(QString)), signalObj, SIGNAL(toProtocols(QString)));
 		if (mbk07_obj->connect_kpa())
 		{
 			changeStatusFunc("РМ МБК07/Соединение","установлено");
@@ -377,14 +410,16 @@ bool MApplication::connect_to_monitor()
 {
 	try
 	{
-		QString con_str;
-		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
-		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
+		QString ip_str;
+		int slot_port;
+		int signal_port;
+		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
+		slot_port = m_config.GetInt("Slot_mon", 20001);
+		signal_port = m_config.GetInt("Signal_mon", 20002);
 		int ask_code = CON_SUCCESS;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-		while(!signalObj->Init(con_str))
+		while (!signalObj->Init(ip_str, slot_port, signal_port))
 		{
 			ask_code = CON_NEXT;
 			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
@@ -408,29 +443,31 @@ bool MApplication::connect_to_monitor()
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 
 			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
-			commonLib::MonAppl* mon = signalObj->get_Monitor();
+			mon = signalObj->get_Monitor();
+			std::shared_ptr<RPC_SIGNAL_Object> mon_signal = signalObj->get_Signal_obj();
 			omni.setMonitor(mon);
 			spo_bu.setMonitor(mon);
 
-			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
-			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
+			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-			QObject::connect(mon,	SIGNAL(NPKError(int, QString)),		this,				SLOT(SetNPKError (int, QString)));
-			QObject::connect(mon,	SIGNAL(TpoDataError (QString)),		this,				SLOT(WaitTPOError(QString)));
-			QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
+			QObject::connect(mon_signal.get(), SIGNAL(NPKError(int, QString)), this, SLOT(SetNPKError(int, QString)));
+			QObject::connect(mon_signal.get(), SIGNAL(TpoDataError(QString)), this, SLOT(WaitTPOError(QString)));
+			QObject::connect(mon_signal.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
 				
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), &spo_bu,	SLOT(KSFound(int, int, QVariantList, int)),	Qt::DirectConnection);
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), &omni,	SLOT(KSFound(int, int, QVariantList, int)),	Qt::DirectConnection);
+			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &spo_bu, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &omni, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
 			
-			ukp_imitator->setMonitor(mon);
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			ukp_imitator->setMonitorSignal(mon_signal);
+			ukp_imitator->setMonitorSlot(signalObj->get_Slot_obj());
+			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
 
 			// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
+			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
 			
-			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
-			QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+			QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
 		return true;
 	}
@@ -770,8 +807,8 @@ AB_Imitator* MApplication::get_ab_imitator(int MKO, int ADR)
 	{
 		boost::shared_ptr<AB_Imitator> ab_imitator = boost::shared_ptr<AB_Imitator>(new AB_Imitator(CHANNELS(MKO), ADR));
 		ab_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
-		commonLib::MonAppl* mon = signalObj->get_Monitor();
-		QObject::connect(mon, SIGNAL(OnboardTimeTick(int, QDateTime)), ab_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+		std::shared_ptr<RPC_SIGNAL_Object> mon_signal = signalObj->get_Signal_obj();
+		QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ab_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
 		ab_imitators[MKO].insert(ADR, ab_imitator);
 		return ab_imitator.get();
 	}

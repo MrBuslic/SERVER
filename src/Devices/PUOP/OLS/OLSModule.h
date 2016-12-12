@@ -26,7 +26,8 @@ enum MODES
 	GSCH,
 	FRAME,
 	MPSHR,
-	BKOI
+	BKOI,
+	MBK04
 };
 
 /**
@@ -195,6 +196,9 @@ public:
 	*	\return Массив принятых данных
 	*/
 	DWORD* read_data(int count);
+	QByteArray read_data_arr(int count);
+	void set_data(int _periods, QByteArray _mask, QByteArray _values);
+	void start_gen();
 	/**
 	*	\brief Выдача данных через ОЛС
 	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
@@ -277,6 +281,9 @@ public:
 	void stop_frames();
 	void set_frames_count(int _count);
 	void set_ols_Uout(ViReal64 Uout);
+	int get_state();
+	///Ожидание окончания приема данных
+	void wait_received(int count);
 private:
 	int _rezh;
 	QString frame_type;
@@ -287,8 +294,7 @@ private:
 	void wait_ready();
 	///Ожидание окончания передачи данных
 	void wait_sended(int _cycles = 1);
-	///Ожидание окончания приема данных
-	void wait_received(int count);
+
 	///Общая маска каналов
 	VERY_LONG mask;
 	///Частота выдачи

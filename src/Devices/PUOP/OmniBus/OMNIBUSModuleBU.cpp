@@ -17,12 +17,6 @@ void OMNIBUSModuleBU::RenewDevices()
 	AddDevice<OMNIBUSModuleDeviceBU>("OmniBusBoxBU", "0");
 }
 
-bool OMNIBUSModuleBU::setMonitor(commonLib::MonAppl* _monitor)
-{
-	monitor = _monitor;
-	return !monitor->isNull();
-}
-
 bool OMNIBUSModuleBU::selfTest(const QString& device)
 {
 	return true;

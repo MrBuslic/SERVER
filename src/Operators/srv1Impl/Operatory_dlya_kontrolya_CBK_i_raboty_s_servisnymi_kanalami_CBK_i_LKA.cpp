@@ -1,7 +1,7 @@
 #include "application.h"
 #include "CBK_RomInterfaces.h"
 
-int MApplication::KONTROL_CBK_impl()
+int MApplication::KONTROL_CBK()
 {
 	auto& CBK = getModuleReference<CBKModule>();
 	CBK.switchDevice("ТПО ВК");
@@ -12,7 +12,7 @@ int MApplication::KONTROL_CBK_impl()
 	return SUCCESS;
 }
 
-int MApplication::CHT_CBK_impl(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE)
+int MApplication::CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE)
 {
 	if (!VM.startsWith("ВМ"))
 		LOG_AND_RETURN("Недопустимое имя ВМ!", ARGUMENT_ERROR);
@@ -44,7 +44,7 @@ int MApplication::CHT_CBK_impl(QString VM, int PROGR, int ADRES, int DLINA, QVar
 	return SUCCESS;
 }
 
-int MApplication::VVOD_CBK_MKO_VM_impl(QString IMYA, QVariantList VM1)
+int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 {
 	(*getModuleReference<CBKModule>())->ValidateImateTypeWithString(GetAbsPath(IMYA), "СПО");
 
@@ -68,12 +68,12 @@ int MApplication::VVOD_CBK_MKO_VM_impl(QString IMYA, QVariantList VM1)
 		toProtocol(QString("Начало работы с %0, маска блокируемых ВМ: 0x%1")\
 			.arg(it->toString()).arg(hold_mask, 0, 16));
 
-		if (ZAZHAT_CBK_impl(0xF) != SUCCESS)
+		if (ZAZHAT_CBK(0xF) != SUCCESS)
 			LOG_AND_RETURN("Не удалось заблокировать все ВМ", LOGIC_ERROR)
 
 		toProtocol("Заблокированы все ВМ, включение текущего ВМ...");
 
-		if (VKLYUCHIT_S_CBK_impl(QVariantList() << *it) != SUCCESS)
+		if (VKLYUCHIT_S_CBK(QVariantList() << *it) != SUCCESS)
 			LOG_AND_RETURN("Не удалось включить ВМ для записи загрузчика", LOGIC_ERROR)
 
 		toProtocol("ВМ включён, начало записи загрузчика...");
@@ -89,22 +89,22 @@ int MApplication::VVOD_CBK_MKO_VM_impl(QString IMYA, QVariantList VM1)
 
 		toProtocol("Загрузчик записан, перезапуск ВМ...");
 
-		if (OTKLYUCHIT_S_CBK_impl(QVariantList() << *it) != SUCCESS)
+		if (OTKLYUCHIT_S_CBK(QVariantList() << *it) != SUCCESS)
 			LOG_AND_RETURN("Не удалось отключить ВМ после записи загрузчика", LOGIC_ERROR)
 
 		toProtocol("ВМ выключен, включение...");
 
-		if (VKLYUCHIT_S_CBK_impl(QVariantList() << *it) != SUCCESS)
+		if (VKLYUCHIT_S_CBK(QVariantList() << *it) != SUCCESS)
 			LOG_AND_RETURN("Не удалось включить ВМ после записи загрузчика", LOGIC_ERROR)
 
 		toProtocol("ВМ включён, разблокирование...");
 
-		if (ZAZHAT_CBK_impl(hold_mask) != SUCCESS)
+		if (ZAZHAT_CBK(hold_mask) != SUCCESS)
 			LOG_AND_RETURN("Не удалось разблокировать текущий ВМ", LOGIC_ERROR)
 
 		toProtocol("ВМ разблокирован, ожидание ответа загрузчика...");
 
-		if (ZHDAT_SOOBSHHENIE_CBK_impl(
+		if (ZHDAT_SOOBSHHENIE_CBK(
 				0x3, 
 				"", 
 				0x4, 
@@ -137,17 +137,17 @@ int MApplication::VVOD_CBK_MKO_VM_impl(QString IMYA, QVariantList VM1)
 		toProtocol("СПО по МКО записано");
 	}
 
-	if (ZAZHAT_CBK_impl(0) != SUCCESS)
+	if (ZAZHAT_CBK(0) != SUCCESS)
 		LOG_AND_RETURN("Не удалось разблокировать все ВМ", LOGIC_ERROR)
 
 	toProtocol("ВМ разблокированы, отключение питания ЦБК...");
 
-	if (OTKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+	if (OTKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR)
 
 	toProtocol("Отключение ЦБК успешно, включение ЦБК");
 
-	if (VKLYUCHIT_S_CBK_impl(AllVMs) != SUCCESS)
+	if (VKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ЦБК после ввода СПО", LOGIC_ERROR)
 
 	toProtocol("Включение ЦБК успешно");
@@ -209,13 +209,13 @@ int MApplication::OPERATE_SPO_CBK(CBKModuleDevice::RomInterfaceType channel, tpM
 	return okFlag ? SUCCESS : LOGIC_ERROR;
 };
 
-int MApplication::SRAVNIT_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
+int MApplication::SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1)
 {
 	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, 
 		&CBKModuleDevice::CompareTPP, TIP, IMYA, VM1);
 };
 
-int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
+int MApplication::VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1)
 {
 #ifdef OLD_CRATE
 	return OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, 
@@ -226,7 +226,7 @@ int MApplication::VVOD_CBK_impl(QString TIP, QString IMYA, QVariantList VM1)
 #endif
 }
 
-int MApplication::STERET_CBK_impl(QString VM, int NOMER)
+int MApplication::STERET_CBK(QString VM, int NOMER)
 {
 	getModuleReference<CBKModule>().switchDevice("ТПО ВК");
 	if (!VM.startsWith("ВМ"))
@@ -237,7 +237,7 @@ int MApplication::STERET_CBK_impl(QString VM, int NOMER)
 	return SUCCESS;
 }
 
-int MApplication::VKLYUCHIT_VM_CBK_impl(QString IMYA)
+int MApplication::VKLYUCHIT_VM_CBK(QString IMYA)
 {
 	if (!IMYA.startsWith("ВМ"))
 		throw std::exception("Неверное имя ВМ");
@@ -247,7 +247,7 @@ int MApplication::VKLYUCHIT_VM_CBK_impl(QString IMYA)
 	return SUCCESS;
 }
 
-int MApplication::VYKLYUCHIT_VM_CBK_impl(QString IMYA)
+int MApplication::VYKLYUCHIT_VM_CBK(QString IMYA)
 {
 	if (!IMYA.startsWith("ВМ"))
 		throw std::exception("Неверное имя ВМ");
@@ -256,7 +256,7 @@ int MApplication::VYKLYUCHIT_VM_CBK_impl(QString IMYA)
 
 	return SUCCESS;
 }
-int MApplication::ZAMENA_VM_MKO_impl(QString IMYA)
+int MApplication::ZAMENA_VM_MKO(QString IMYA)
 {
 	if (!IMYA.startsWith("МКО"))
 		throw std::exception("Неверное имя ВМ");
@@ -266,7 +266,7 @@ int MApplication::ZAMENA_VM_MKO_impl(QString IMYA)
 	return SUCCESS;
 }
 
-int MApplication::ZHDAT_SOOBSHHENIE_CBK_impl(int KOD, QString INFO, int PADR, int SKOLKO)
+int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO)
 {
 	bool res;
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
@@ -275,12 +275,12 @@ int MApplication::ZHDAT_SOOBSHHENIE_CBK_impl(int KOD, QString INFO, int PADR, in
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::POLUCHIT_KONFIG_CBK_impl()
+int MApplication::POLUCHIT_KONFIG_CBK()
 {
 	return VYDAT_DIR(QVariantList() << 0x0018, QVariantList());
 }
 
-int MApplication::REKONFIG_CBK_impl()
+int MApplication::REKONFIG_CBK()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.SendDir(QVariantList() << CBK_RECONFIG, QVariantList(), 5000);

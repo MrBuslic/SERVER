@@ -4,13 +4,13 @@
 #pragma warning (push, 0) 
 #include <QApplication>
 
-#include <ActiveQT/QAxFactory>
+
 #include <QTimer>
 #include <QMap>
 #include <QTime>
 #pragma warning (pop)
 #include "MKO_Monitor.h"
-class OKFormer;
+ class OKFormer;
 /**
  *	\brief Основной объект монитора, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой OmniBusBox
  *
@@ -21,18 +21,9 @@ class MonAppl : public QObject
 {
 	Q_OBJECT
 
-	///Опеределение глобального идентификатора класса
-	Q_CLASSINFO("ClassID",     "{E05BE27A-D9B9-4898-9589-5008B0CBED55}")
-	///Опеределение глобального идентификатора интерфейса
-	Q_CLASSINFO("InterfaceID", "{F30F69A2-89AD-4b46-A98C-88A68E6EBD72}")
-	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
-	Q_CLASSINFO("EventsID",    "{466C278B-F61D-4f0b-B814-DC15986432AA}")
-	///Указание о необходимости регистрации объекта
-	Q_CLASSINFO("RegisterObject", "yes")
-
-	Q_PROPERTY(double TBV READ getTBV);
-	Q_PROPERTY(QDateTime UTC READ getUTC);
-	Q_PROPERTY(QVariantList CBK_CONF READ getCBKConfig);
+	Q_PROPERTY(double TBV READ getTBV)
+	Q_PROPERTY(QDateTime UTC READ getUTC)
+	Q_PROPERTY(QVariantList CBK_CONF READ getCBKConfig)
 
 public:
 	///Конструктор класса MonAppl
@@ -81,14 +72,10 @@ public slots:
 	void getOKRawWord(int& outValue, const int& okId);
 
 	void reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
-	void reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, 
-		bool& result);
-	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, 
-		bool& result);
+	void reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, bool& result);
+	void configMCANPK(const QVariantList& cmdToAdd, const QVariantList& cmdToRemove, bool& result);
 
-	void setupMkoXChgWatch(int _line, int _addr, int _saddr, 
-		double _timeStart, double _timeEnd, double _waitTime, 
-		const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId);
+	void setupMkoXChgWatch(int _line, int _addr, int _saddr, double _timeStart, double _timeEnd, double _waitTime, const QVariantList& _dataWords, bool _rxFlag, int _swd, int& xchgId);
 
 	void getMkoXChgMatchedMessages(int xchgId, bool& success, QVariantList& result);
 

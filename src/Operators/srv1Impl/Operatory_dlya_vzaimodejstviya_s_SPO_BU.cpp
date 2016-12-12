@@ -63,7 +63,7 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 			for (int i=0; i< IS.count(); i++)
 				tmp_words << IS[i];
 
-			res = VYDAT_KPI_MCA_impl(			0,/*ВЧ*/
+			res = VYDAT_KPI_MCA(			0,/*ВЧ*/
 												1,/*контроль донесения*/
 												4,/*КПИ2*/
 												IS.count()+1,/*число слов*/
@@ -102,7 +102,7 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 	LOG_AND_RETURN("Передан недопустимый режим выдачи", ARGUMENT_ERROR);
 }
 
-int MApplication::VYDAT_SK_impl(QVariantList SLOVO1, QString KANAL)
+int MApplication::VYDAT_SK(QVariantList SLOVO1, QString KANAL)
 {
 	if (SLOVO1.count() == 0)
 		LOG_AND_RETURN("Передан пустой массив слов", ARGUMENT_ERROR);
@@ -114,26 +114,26 @@ int MApplication::VYDAT_SK_impl(QVariantList SLOVO1, QString KANAL)
 	return send_command(tmp_KS, tmp_IS, 0, KANAL, 90000);
 }
 
-int MApplication::REZHIM_KOMAND_VCH_impl(QString REZHIM)
+int MApplication::REZHIM_KOMAND_VCH(QString REZHIM)
 {
 	vch_mpsh = (REZHIM == "МПШ");
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_FORMAT_KOMAND_impl(QString FORMAT)
+int MApplication::USTANOVIT_FORMAT_KOMAND(QString FORMAT)
 {
 	new_bu = (FORMAT == "новый");
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_KU_impl(QString KOMANDA)
+int MApplication::VYDAT_KU(QString KOMANDA)
 {
 	int res = LOGIC_ERROR;
-	res = VKO_ZAP_impl(KOMANDA, "сейчас");
+	res = VKO_ZAP(KOMANDA, "сейчас");
 	return res;
 }
 
-int MApplication::VYDAT_KU_VCH_impl(QString KOMANDA)
+int MApplication::VYDAT_KU_VCH(QString KOMANDA)
 {
 	int res = LOGIC_ERROR;
 	KPI_COMMANDS::iterator kpi_itr = kpi_commands.find(KOMANDA.toStdString());
@@ -157,7 +157,7 @@ int MApplication::VYDAT_KU_VCH_impl(QString KOMANDA)
 	return res;
 }
 
-int MApplication::VYDAT_MASSIV_KU_VCH_impl(QVariantList KOMANDA1_BV1)
+int MApplication::VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1)
 {
 	int res = LOGIC_ERROR;
 	QVariantList tmp_words;
@@ -175,34 +175,34 @@ int MApplication::VYDAT_MASSIV_KU_VCH_impl(QVariantList KOMANDA1_BV1)
 	return res;
 }
 
-int MApplication::UST_BV_impl(QString BV)
+int MApplication::UST_BV(QString BV)
 {
 	return _UST_BV(BV, false);
 }
 
-int MApplication::UST_BV_VCH_impl(QString BV)
+int MApplication::UST_BV_VCH(QString BV)
 {
 	return _UST_BV(BV, true);
 }
 
 
-int MApplication::STOP_BV_impl()
+int MApplication::STOP_BV()
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	omni_bu.send_command(BU_STOP);
-	getMonitor()->set_spobu_timer_active(false);
+	mon->set_spobu_timer_active(false);
 	return SUCCESS;
 }
 
-int MApplication::PUSK_BV_impl()
+int MApplication::PUSK_BV()
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	omni_bu.send_command(BU_START);
-	getMonitor()->set_spobu_timer_active(true);
+	mon->set_spobu_timer_active(true);
 	return SUCCESS;
 }
 
-int MApplication::ZAP_M_impl(QString M, int NOMER, QVariantList SD1)
+int MApplication::ZAP_M(QString M, int NOMER, QVariantList SD1)
 {
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
@@ -221,7 +221,7 @@ int MApplication::ZAP_M_impl(QString M, int NOMER, QVariantList SD1)
 	return res;
 }
 
-int MApplication::UE_M_impl(QString M, int NOMER, int MASKA)
+int MApplication::UE_M(QString M, int NOMER, int MASKA)
 {
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
@@ -232,7 +232,7 @@ int MApplication::UE_M_impl(QString M, int NOMER, int MASKA)
 	return res;
 }
 
-int MApplication::UN_M_impl(QString M, int NOMER, int MASKA)
+int MApplication::UN_M(QString M, int NOMER, int MASKA)
 {
 	int res = LOGIC_ERROR;
 	if (!M.contains("М"))
@@ -243,12 +243,12 @@ int MApplication::UN_M_impl(QString M, int NOMER, int MASKA)
 	return res;
 }
 
-int MApplication::CHT_PZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
+int MApplication::CHT_PZU(int ADR, QVariantList& IMYA_MASSIVA)
 {
 	return _CHT_PZU(ADR, IMYA_MASSIVA, false);
 }
 
-int MApplication::CHT_OZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
+int MApplication::CHT_OZU(int ADR, QVariantList& IMYA_MASSIVA)
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
@@ -262,43 +262,43 @@ int MApplication::CHT_OZU_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	return res;
 }
 
-int MApplication::CHT_M_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
+int MApplication::CHT_M(QString M, int NOMER, QVariantList& SOOBSHHENIE)
 {
 
 	return _CHT_M(M, NOMER, SOOBSHHENIE, false);
 }
 
-int MApplication::KU_F4_impl(int ADR, QString KOMANDA)
+int MApplication::KU_F4(int ADR, QString KOMANDA)
 {
 	return _KU_F4(ADR, KOMANDA, false);
 }
 
-int MApplication::VS_MCA_impl()
+int MApplication::VS_MCA()
 {
 	return _VS_MCA(false);
 }
 
-int MApplication::REAL_MIP_impl(int MIP)
+int MApplication::REAL_MIP(int MIP)
 {
 	return _REAL_MIP(MIP, false);
 }
 
-int MApplication::ZAP_CHKU_impl(int NOMER_CHKU, int UPR_SLOVO)
+int MApplication::ZAP_CHKU(int NOMER_CHKU, int UPR_SLOVO)
 {
 	return _ZAP_CHKU(NOMER_CHKU, UPR_SLOVO, false);
 }
 
-int MApplication::UE_CHKU_impl(int NOMER_CHKU, int MASKA)
+int MApplication::UE_CHKU(int NOMER_CHKU, int MASKA)
 {
 	return _UE_CHKU(NOMER_CHKU, MASKA, false);
 }
 
-int MApplication::UN_CHKU_impl(int NOMER_CHKU, int MASKA)
+int MApplication::UN_CHKU(int NOMER_CHKU, int MASKA)
 {
 	return _UN_CHKU(NOMER_CHKU, MASKA, false);
 }
 
-int MApplication::ZAP_ABN_impl(int ADR, int PADR, int BAJT_DANNYX)
+int MApplication::ZAP_ABN(int ADR, int PADR, int BAJT_DANNYX)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
@@ -308,7 +308,7 @@ int MApplication::ZAP_ABN_impl(int ADR, int PADR, int BAJT_DANNYX)
 	return res;
 }
 
-int MApplication::ZAP_CHIS_impl(int NOMER_CHIS, int INFORMACIYA)
+int MApplication::ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -317,7 +317,7 @@ int MApplication::ZAP_CHIS_impl(int NOMER_CHIS, int INFORMACIYA)
 	return res;
 }
 
-int MApplication::ZAP_CHKO_impl(int NOMER_CHKO, double SLOVO_CHKO)
+int MApplication::ZAP_CHKO(int NOMER_CHKO, double SLOVO_CHKO)
 {
 	int res = LOGIC_ERROR;
 	float tmp_val = SLOVO_CHKO;
@@ -328,7 +328,7 @@ int MApplication::ZAP_CHKO_impl(int NOMER_CHKO, double SLOVO_CHKO)
 	return res;
 }
 
-int MApplication::ZAP_CHKD_impl(int NOMER_CHKD, double CHISLO)
+int MApplication::ZAP_CHKD(int NOMER_CHKD, double CHISLO)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -338,27 +338,27 @@ int MApplication::ZAP_CHKD_impl(int NOMER_CHKD, double CHISLO)
 	return res;
 }
 
-int MApplication::MIP_impl(QVariantList SLOVO1)
+int MApplication::MIP(QVariantList SLOVO1)
 {
 	return _MIP(SLOVO1, false);
 }
 
-int MApplication::ZAP_CHMP_impl(int NOMER_CHMP, QVariantList SLOVO1)
+int MApplication::ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1)
 {
 	return _ZAP_CHMP(NOMER_CHMP, SLOVO1, false);
 }
 
-int MApplication::UST_0_BV_impl(QString VREMYA_UTC)
+int MApplication::UST_0_BV(QString VREMYA_UTC)
 {
 	return _UST_0_BV(VREMYA_UTC, false);
 }
 
-int MApplication::UST_UTC_impl(QString VREMYA_UTC)
+int MApplication::UST_UTC(QString VREMYA_UTC)
 {
 	return _UST_UTC(VREMYA_UTC, false);
 }
 
-int MApplication::ISX_VV_VS_impl()
+int MApplication::ISX_VV_VS()
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_ISHVVS + (PREFIX_SK << 30);
@@ -366,17 +366,17 @@ int MApplication::ISX_VV_VS_impl()
 	return res;
 }
 
-int MApplication::CHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV)
+int MApplication::CHT_AB(int ADR, int PADR, int CHISLO_SLOV)
 {
 	return _CHT_AB(ADR, PADR, CHISLO_SLOV, false);
 }
 
-int MApplication::ZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
+int MApplication::ZAP_AB(int ADR, int PADR, QVariantList SLOVO1)
 {
 	return _ZAP_AB(ADR, PADR, SLOVO1, false);
 }
 
-int MApplication::MCHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV, int CIKL)
+int MApplication::MCHT_AB(int ADR, int PADR, int CHISLO_SLOV, int CIKL)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	auto& omni = getModuleReference<OMNIBUSModule>();
@@ -423,7 +423,7 @@ int MApplication::MCHT_AB_impl(int ADR, int PADR, int CHISLO_SLOV, int CIKL)
 	return res;
 }
 
-int MApplication::MZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
+int MApplication::MZAP_AB(int ADR, int PADR, QVariantList SLOVO1)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	auto& omni = getModuleReference<OMNIBUSModule>();
@@ -452,31 +452,31 @@ int MApplication::MZAP_AB_impl(int ADR, int PADR, QVariantList SLOVO1)
 }
 
 
-int MApplication::ZAP_CHMBR_impl(int NOMER, QVariantList SLOVO1)
+int MApplication::ZAP_CHMBR(int NOMER, QVariantList SLOVO1)
 {
 	return _ZAP_CHMBR(NOMER, SLOVO1, false);
 }
 
-int MApplication::ZAP_CHMBO_impl(int NOMER, QVariantList SLOVO1)
+int MApplication::ZAP_CHMBO(int NOMER, QVariantList SLOVO1)
 {
 	return _ZAP_CHMBO(NOMER, SLOVO1, false);
 }
 
-int MApplication::RAZRESH_MIP_impl(int ADR_PPZU, int NOMER)
+int MApplication::RAZRESH_MIP(int ADR_PPZU, int NOMER)
 {
 	return _RAZRESH_MIP(ADR_PPZU, NOMER, false);
 }
-int MApplication::ZAPRET_MIP_impl(int NOMER)
+int MApplication::ZAPRET_MIP(int NOMER)
 {
 	return _ZAPRET_MIP(NOMER, false);
 }
-int MApplication::OTKL_VM_CBK_impl(QVariantList VM1)
+int MApplication::OTKL_VM_CBK(QVariantList VM1)
 {
 	return _OTKL_VM_CBK(VM1, false);
 }
 
 
-int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
+int MApplication::VK_ZAP(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -485,7 +485,7 @@ int MApplication::VK_ZAP_impl(QString NOM_KOM, QString BV)
 	return res;
 }
 
-int MApplication::VKO_ZAP_impl(QString NOM_KOM, QString BV)
+int MApplication::VKO_ZAP(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -494,7 +494,7 @@ int MApplication::VKO_ZAP_impl(QString NOM_KOM, QString BV)
 	return res;
 }
 
-int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV)
+int MApplication::VK_STIR(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -504,7 +504,7 @@ int MApplication::VK_STIR_impl(QString NOM_KOM, QString BV)
 }
 
 
-int MApplication::VK_STIR_ADR_impl(int ADR)
+int MApplication::VK_STIR_ADR(int ADR)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -513,7 +513,7 @@ int MApplication::VK_STIR_ADR_impl(int ADR)
 	return res;
 }
 
-int MApplication::VK_STIR_KMD_impl(QString NOM_KOM)
+int MApplication::VK_STIR_KMD(QString NOM_KOM)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -522,7 +522,7 @@ int MApplication::VK_STIR_KMD_impl(QString NOM_KOM)
 	return res;
 }
 
-int MApplication::VK_STIR_VSE_impl()
+int MApplication::VK_STIR_VSE()
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -534,7 +534,7 @@ int MApplication::VK_STIR_VSE_impl()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-int MApplication::CHT_PZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
+int MApplication::CHT_PZU_VCH(int ADR, QVariantList& IMYA_MASSIVA)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -542,7 +542,6 @@ int MApplication::CHT_PZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 
 	QVariantList data;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	for (int i =0; i < 8; i++)
 	{
 		mon->getMArray_MBK04(data, 3, -1.0);
@@ -562,14 +561,13 @@ int MApplication::CHT_PZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	return res;
 }
 
-int MApplication::CHT_OZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
+int MApplication::CHT_OZU_VCH(int ADR, QVariantList& IMYA_MASSIVA)
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_CHT_OZU + (ADR << 7) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>(), 0, "ВЧ");
 
 	QVariantList data;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	for (int i =0; i < 8; i++)
 	{
 		mon->getMArray_MBK04(data, 3, -1.0);
@@ -589,17 +587,17 @@ int MApplication::CHT_OZU_VCH_impl(int ADR, QVariantList& IMYA_MASSIVA)
 	return res;
 }
 
-int MApplication::CHT_M_VCH_impl(QString M, int NOMER, QVariantList& SOOBSHHENIE)
+int MApplication::CHT_M_VCH(QString M, int NOMER, QVariantList& SOOBSHHENIE)
 {
 	return _CHT_M(M, NOMER, SOOBSHHENIE, true);
 }
 
-int MApplication::KU_F4_VCH_impl(int ADR, QString KOMANDA)
+int MApplication::KU_F4_VCH(int ADR, QString KOMANDA)
 {
 	return _KU_F4(ADR, KOMANDA, true);
 }
 
-int MApplication::VS_MCA_VCH_impl()
+int MApplication::VS_MCA_VCH()
 {
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = SK_VS_MCA + (PREFIX_SK << 30);
@@ -607,27 +605,27 @@ int MApplication::VS_MCA_VCH_impl()
 	return res;
 }
 
-int MApplication::REAL_MIP_VCH_impl(int MIP)
+int MApplication::REAL_MIP_VCH(int MIP)
 {
 	return _REAL_MIP(MIP, true);
 }
 
-int MApplication::ZAP_CHKU_VCH_impl(int NOMER_CHKU, int UPR_SLOVO)
+int MApplication::ZAP_CHKU_VCH(int NOMER_CHKU, int UPR_SLOVO)
 {
 	return _ZAP_CHKU(NOMER_CHKU, UPR_SLOVO, true);
 }
 
-int MApplication::UE_CHKU_VCH_impl(int NOMER_CHKU, int MASKA)
+int MApplication::UE_CHKU_VCH(int NOMER_CHKU, int MASKA)
 {
 	return _UE_CHKU(NOMER_CHKU, MASKA, true);
 }
 
-int MApplication::UN_CHKU_VCH_impl(int NOMER_CHKU, int MASKA)
+int MApplication::UN_CHKU_VCH(int NOMER_CHKU, int MASKA)
 {
 	return _UN_CHKU(NOMER_CHKU, MASKA, true);
 }
 
-int MApplication::ZAP_ABN_VCH_impl(int ADR, int PADR, int BAJT_DANNYX)
+int MApplication::ZAP_ABN_VCH(int ADR, int PADR, int BAJT_DANNYX)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
@@ -637,7 +635,7 @@ int MApplication::ZAP_ABN_VCH_impl(int ADR, int PADR, int BAJT_DANNYX)
 	return res;
 }
 
-int MApplication::ZAP_CHIS_VCH_impl(int NOMER_CHIS, int INFORMACIYA)
+int MApplication::ZAP_CHIS_VCH(int NOMER_CHIS, int INFORMACIYA)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -646,7 +644,7 @@ int MApplication::ZAP_CHIS_VCH_impl(int NOMER_CHIS, int INFORMACIYA)
 	return res;
 }
 
-int MApplication::ZAP_CHKO_VCH_impl(int NOMER_CHKO, double SLOVO_CHKO)
+int MApplication::ZAP_CHKO_VCH(int NOMER_CHKO, double SLOVO_CHKO)
 {
 	int res = LOGIC_ERROR;
 	float tmp_val = SLOVO_CHKO;
@@ -657,7 +655,7 @@ int MApplication::ZAP_CHKO_VCH_impl(int NOMER_CHKO, double SLOVO_CHKO)
 	return res;
 }
 
-int MApplication::ZAP_CHKD_VCH_impl(int NOMER_CHKD, double CHISLO)
+int MApplication::ZAP_CHKD_VCH(int NOMER_CHKD, double CHISLO)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -667,61 +665,61 @@ int MApplication::ZAP_CHKD_VCH_impl(int NOMER_CHKD, double CHISLO)
 	return res;
 }
 
-int MApplication::MIP_VCH_impl( QVariantList SLOVO1)
+int MApplication::MIP_VCH( QVariantList SLOVO1)
 {
 	return _MIP(SLOVO1, true);
 }
 
-int MApplication::ZAP_CHMP_VCH_impl(int NOMER_CHMP, QVariantList SLOVO1)
+int MApplication::ZAP_CHMP_VCH(int NOMER_CHMP, QVariantList SLOVO1)
 {
 	return _ZAP_CHMP(NOMER_CHMP, SLOVO1, true);
 }
 
-int MApplication::UST_0_BV_VCH_impl(QString VREMYA_UTC)
+int MApplication::UST_0_BV_VCH(QString VREMYA_UTC)
 {
 	return _UST_0_BV(VREMYA_UTC, true);
 }
 
-int MApplication::UST_UTC_VCH_impl(QString VREMYA_UTC)
+int MApplication::UST_UTC_VCH(QString VREMYA_UTC)
 {
 	return _UST_UTC(VREMYA_UTC, true);
 }
 
 
-int MApplication::CHT_AB_VCH_impl(int ADR, int PADR, int CHISLO_SLOV)
+int MApplication::CHT_AB_VCH(int ADR, int PADR, int CHISLO_SLOV)
 {
 	return _CHT_AB(ADR, PADR, CHISLO_SLOV, true);
 }
 
-int MApplication::ZAP_AB_VCH_impl(int ADR, int PADR, QVariantList SLOVO1)
+int MApplication::ZAP_AB_VCH(int ADR, int PADR, QVariantList SLOVO1)
 {
 	return _ZAP_AB(ADR, PADR, SLOVO1, true);
 }
 
-int MApplication::ZAP_CHMBR_VCH_impl(int NOMER, QVariantList SLOVO1)
+int MApplication::ZAP_CHMBR_VCH(int NOMER, QVariantList SLOVO1)
 {
 	return _ZAP_CHMBR(NOMER, SLOVO1, true);
 }
 
-int MApplication::ZAP_CHMBO_VCH_impl(int NOMER, QVariantList SLOVO1)
+int MApplication::ZAP_CHMBO_VCH(int NOMER, QVariantList SLOVO1)
 {
 	return _ZAP_CHMBO(NOMER, SLOVO1, true);
 }
 
-int MApplication::RAZRESH_MIP_VCH_impl(int ADR_PPZU, int NOMER)
+int MApplication::RAZRESH_MIP_VCH(int ADR_PPZU, int NOMER)
 {
 	return _RAZRESH_MIP(ADR_PPZU, NOMER, true);
 }
-int MApplication::ZAPRET_MIP_VCH_impl(int NOMER)
+int MApplication::ZAPRET_MIP_VCH(int NOMER)
 {
 	return _ZAPRET_MIP(NOMER, true);
 }
-int MApplication::OTKL_VM_CBK_VCH_impl(QVariantList VM1)
+int MApplication::OTKL_VM_CBK_VCH(QVariantList VM1)
 {
 	return _OTKL_VM_CBK(VM1, true);
 }
 
-int MApplication::VK_ZAP_VCH_impl(QString NOM_KOM, QString BV)
+int MApplication::VK_ZAP_VCH(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -730,7 +728,7 @@ int MApplication::VK_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 	return res;
 }
 
-int MApplication::VKO_ZAP_VCH_impl(QString NOM_KOM, QString BV)
+int MApplication::VKO_ZAP_VCH(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -739,7 +737,7 @@ int MApplication::VKO_ZAP_VCH_impl(QString NOM_KOM, QString BV)
 	return res;
 }
 
-int MApplication::VK_STIR_VCH_impl(QString NOM_KOM, QString BV)
+int MApplication::VK_STIR_VCH(QString NOM_KOM, QString BV)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -749,7 +747,7 @@ int MApplication::VK_STIR_VCH_impl(QString NOM_KOM, QString BV)
 }
 
 
-int MApplication::VK_STIR_ADR_VCH_impl(int ADR)
+int MApplication::VK_STIR_ADR_VCH(int ADR)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -758,7 +756,7 @@ int MApplication::VK_STIR_ADR_VCH_impl(int ADR)
 	return res;
 }
 
-int MApplication::VK_STIR_KMD_VCH_impl(QString NOM_KOM)
+int MApplication::VK_STIR_KMD_VCH(QString NOM_KOM)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
@@ -767,7 +765,7 @@ int MApplication::VK_STIR_KMD_VCH_impl(QString NOM_KOM)
 	return res;
 }
 
-int MApplication::VK_STIR_VSE_VCH_impl()
+int MApplication::VK_STIR_VSE_VCH()
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!

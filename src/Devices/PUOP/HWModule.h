@@ -15,7 +15,7 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
 #include <Visa.h>
-#include <common.h>
+#include "../../COMMonitor/monitor_rpc.h"
 #include "../../tools/log_message.hpp"
 
 #pragma warning (pop)
@@ -219,32 +219,51 @@ public:
 	///Конструктор класса SignalClass
 	SignalClass()
 	{
-		monitor.clear();
-	}
-	commonLib::MonAppl* get_Monitor() const
-	{
-		return const_cast<commonLib::MonAppl*>(&monitor);
-	}
-	bool Init(const QString& param)
-	{
-		if (!monitor.isNull())
-			return true;
-		SErrorLog::Instance().writeln(param);
-		monitor.clear();
-		bool test = monitor.setControl(param);
-		SErrorLog::Instance().writeln(monitor.isNull() ? "no connect" : "yes connect");
 
-		return !monitor.isNull();
+	}
+	std::shared_ptr<RPC_monitor_SLOT_Object> get_Monitor()
+	{
+		return monitor_slot_thr.get_monitor_obj();
+	}
+	std::shared_ptr<RPC_SLOT_Object> get_Slot_obj()
+	{
+		return monitor_slot_thr.get_obj();
+	}
+	std::shared_ptr<RPC_SIGNAL_Object> get_Signal_obj()
+	{
+		return monitor_signal_thr.get_obj();
+	}
+	bool Init(const QString& _addr, int _slot_port, int _signal_port)
+	{
+		if (!monitor_slot_thr.isRunning())
+		{
+			monitor_slot_thr.set_connection_params(_addr, _slot_port);
+			monitor_slot_thr.start();
+		}
+		if (!monitor_slot_thr.wait_connected(3))
+			return false;
+		if (!monitor_signal_thr.isRunning())
+		{
+			monitor_signal_thr.set_connection_params(_addr, _signal_port);
+			monitor_signal_thr.start();
+		}
+		if (!monitor_signal_thr.wait_connected(3))
+			return false;
+
+		return true;
 	}
 	QString time_stamp()
 	{
 		QString tmp;
-		if (!monitor.isNull())
-			emit timeStamp(tmp);
+		if (monitor_signal_thr.isRunning() && monitor_signal_thr.get_obj()->is_connected())
+			get_Monitor()->timeStamp(tmp);
+		else
+			tmp = QTime::currentTime().toString("hh:mm:ss.zzz");
 		return tmp;
 	}
 private:
-	commonLib::MonAppl monitor;
+	RPC_monitor_SLOT_Thread monitor_slot_thr;
+	RPC_monitor_SIGNAL_Thread monitor_signal_thr;
 public slots:
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол

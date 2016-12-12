@@ -3,7 +3,6 @@
 //#include "../../Vendor/crashlib/Trace.h"
 #include <QTextCodec>
 #include <QMutexLocker>
-#include <QAxFactory>
 #include <exception>
 #include "ListenersCommitter.h"
 #include "ResManager.h"

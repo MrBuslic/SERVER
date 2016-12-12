@@ -9,7 +9,6 @@
 #include <Windows.h>
 #include <fstream>
 
-
 #include "client/windows/crash_generation/client_info.h"
 #include "client/windows/handler/exception_handler.h"
 
@@ -21,58 +20,25 @@
 #include "common/windows/string_utils-inl.h"
 #include "common/windows/guid_string.h"
 
+#include <socket_rpc.h>
 using namespace google_breakpad;
 
-#define QAXSERVICE \
-	}\
-	bool isService() const\
-	{\
-		return true;\
-
-/**
-*	\class ComService
-*	\brief Класс службы
-*/
-class ComService : public QtService<QApplication>
-{
-public:
-	/**
-	*	\brief Конструктор класса ComService
-	*	\param argc - число параметров из командной строки
-	*	\param argv - параметры из командной строки
-	*/
-	ComService(int argc, char **argv)
-	: QtService<QApplication>(argc, argv, "QCOMMonitor")
-    {
-        setServiceDescription("A OmniBusBox monitor COM service");
-        setServiceFlags(NeedsStopOnShutdown);
-    }
-
-protected:
-	///Выполняется при запуске службы
-    void start()
-    {
-		QAxFactory::startServer();
-    }
-	///Выполняется при останове службы
-	void stop()
-	{
-		QAxFactory::stopServer();
-	}
-};
-
-QAXFACTORY_BEGIN("{C6BF275E-CAE6-4b61-813A-C5CD15CA339E}", "{166A651B-913C-4509-A9A4-8B9D750963FD}")
-	QAXCLASS(MonAppl)
-	QAXSERVICE
-QAXFACTORY_END()
 
 std::ofstream code_logging;
 
 #include "Cycle/CycleXMLReader.h"
 
+#ifdef WIN32
+
+int __stdcall WinMain(HINSTANCE, HINSTANCE, LPSTR cmdLine, int)
+{
+	int argc = __argc;
+	char** argv = __argv;
+
+#else
 int main(int argc, char **argv)
 {
-	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+#endif
 
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
@@ -132,15 +98,10 @@ int main(int argc, char **argv)
 		return -1;
 	}
 
-	const char* arg = "-i";
-	if(argc > 1 && !strcmp(argv[1], arg))
-	{
-		MonAppl appobject;
+	QApplication app(argc, argv);
+	LogWidget log_widget;
+	log_widget.show();
+	MonAppl appl;
 
-		return QAxFactory::registerActiveObject(&appobject);
-	}
-
-	ComService service(argc, argv);
-
-	return service.exec();
+	return app.exec();
 }

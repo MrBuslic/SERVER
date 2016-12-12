@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
+int MApplication::USTANOVIT_OBMEN_MKO(int NOMER)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	if (NOMER == 2)
@@ -17,7 +17,7 @@ int MApplication::USTANOVIT_OBMEN_MKO_impl(int NOMER)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_VREMYA_OTVETA_impl(int A, int MKO, int T)
+int MApplication::USTANOVIT_VREMYA_OTVETA(int A, int MKO, int T)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -26,7 +26,7 @@ int MApplication::USTANOVIT_VREMYA_OTVETA_impl(int A, int MKO, int T)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_LINIYA_MKO_impl(QString LINIYA)
+int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -35,7 +35,7 @@ int MApplication::USTANOVIT_LINIYA_MKO_impl(QString LINIYA)
 	return SUCCESS;
 }
 
-int MApplication::USTANOVIT_ISKAZHENIYA_MKO_impl(QString IMYA, int ZNACH, 
+int MApplication::USTANOVIT_ISKAZHENIYA_MKO(QString IMYA, int ZNACH, 
 	int CHISLO, int POZ, int BIT)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
@@ -46,7 +46,7 @@ int MApplication::USTANOVIT_ISKAZHENIYA_MKO_impl(QString IMYA, int ZNACH,
 	return SUCCESS;	
 }
 
-int MApplication::SNYAT_ISKAZHENIYA_MKO_impl()
+int MApplication::SNYAT_ISKAZHENIYA_MKO()
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -55,7 +55,7 @@ int MApplication::SNYAT_ISKAZHENIYA_MKO_impl()
 	return SUCCESS;
 }
 
-int MApplication::ZAPIS_AB_NEP_impl(int A, int P_A, QVariantList SD1)
+int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -64,7 +64,7 @@ int MApplication::ZAPIS_AB_NEP_impl(int A, int P_A, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_AB_NEP_impl(int A, int P_A, int CHSD)
+int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -77,7 +77,7 @@ int MApplication::CHTENIE_AB_NEP_impl(int A, int P_A, int CHSD)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_OU_NEP_impl(QString IMYA, int A)
+int MApplication::VYDAT_OU_NEP(QString IMYA, int A)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -86,7 +86,7 @@ int MApplication::VYDAT_OU_NEP_impl(QString IMYA, int A)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_NEP_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
+int MApplication::VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -95,7 +95,7 @@ int MApplication::VYDAT_NEP_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_NEP_KOM_impl(int KS, QVariantList SD1)
+int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -104,7 +104,7 @@ int MApplication::VYDAT_NEP_KOM_impl(int KS, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::ZAPIS_AB_TPO_impl(int A, int P_A, QVariantList SD1)
+int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -113,7 +113,7 @@ int MApplication::ZAPIS_AB_TPO_impl(int A, int P_A, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_AB_TPO_impl(int A, int P_A, int CHSD)
+int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -127,7 +127,7 @@ int MApplication::CHTENIE_AB_TPO_impl(int A, int P_A, int CHSD)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_OU_TPO_impl(QString IMYA, int A)
+int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -136,7 +136,7 @@ int MApplication::VYDAT_OU_TPO_impl(QString IMYA, int A)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_TPO_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
+int MApplication::VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
@@ -145,7 +145,7 @@ int MApplication::VYDAT_TPO_SP_impl(QString IMYA, QVariantList SD1_ZNACHENIE1)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_TPO_KOM_impl(int KS, QVariantList SD1)
+int MApplication::VYDAT_TPO_KOM(int KS, QVariantList SD1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.SendKsSdTPO(KS, SD1);
@@ -154,7 +154,7 @@ int MApplication::VYDAT_TPO_KOM_impl(int KS, QVariantList SD1)
 }
 
 
-int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
+int MApplication::ZADAT_DANNYE(int A, int P_A, QVariantList SDN_)
 {
 	if(A > 31)
 		throw std::exception("Недопустимый адрес абонента");
@@ -179,7 +179,7 @@ int MApplication::ZADAT_DANNYE_impl(int A, int P_A, QVariantList SDN_)
 }
 
 
-int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1, int VREMYA)
+int MApplication::VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA)
 {
 	if (SK1.isEmpty())
 		throw std::exception("Переданная команда пуста");
@@ -191,7 +191,7 @@ int MApplication::VYDAT_DIR_impl(QVariantList SK1, QVariantList SD1, int VREMYA)
 	return SUCCESS;
 }
 
-int MApplication::NOMER_KU_impl(QVariantList IMYA1, QVariantList& NOMER)
+int MApplication::NOMER_KU(QVariantList IMYA1, QVariantList& NOMER)
 {
 	NOMER.clear();
 	for (int i = 0; i < IMYA1.count(); i++)
@@ -203,7 +203,7 @@ int MApplication::NOMER_KU_impl(QVariantList IMYA1, QVariantList& NOMER)
 	}
 	return SUCCESS;
 }
-int MApplication::IMYA_KU_impl(QVariantList NOMER1, QVariantList& IMYA)
+int MApplication::IMYA_KU(QVariantList NOMER1, QVariantList& IMYA)
 {
 	IMYA.clear();
 	for (int i = 0; i < NOMER1.count(); i++)
@@ -216,7 +216,7 @@ int MApplication::IMYA_KU_impl(QVariantList NOMER1, QVariantList& IMYA)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR, int chan)
+int MApplication::ZADAT_NAPRYAZHENIE(int NAPR, int chan)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	//(*tmp_handler)->setAmplitude(NAPR, static_cast<CHANNELS>(chan));
@@ -230,7 +230,7 @@ int MApplication::ZADAT_NAPRYAZHENIE_impl(int NAPR, int chan)
 	return SUCCESS;
 }
 
-int MApplication::PEREZAGRUZIT_MONITOR_impl()
+int MApplication::PEREZAGRUZIT_MONITOR()
 {
 	SSignalClass::Instance().get_Monitor()->reset_monitor();
 	return SUCCESS;

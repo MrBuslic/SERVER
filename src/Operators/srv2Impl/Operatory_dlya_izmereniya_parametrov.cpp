@@ -7,7 +7,7 @@
 #pragma warning (pop)
 
 
-int MApplication::NACHAT_KONTROL_AI_impl(int DLIT)
+int MApplication::NACHAT_KONTROL_AI(int DLIT)
 {
 	ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
@@ -18,13 +18,13 @@ int MApplication::NACHAT_KONTROL_AI_impl(int DLIT)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_AI_impl(QVariantList NOMER1) 
+int MApplication::KONTROL_AI(QVariantList NOMER1) 
 {
 	return kontrol_ai_local(NOMER1, 3);
 }
 
 
-int MApplication::NACHAT_KONTROL_AI_ADS_impl(int DLIT)
+int MApplication::NACHAT_KONTROL_AI_ADS(int DLIT)
 {
 	ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	tmp_ads.switch_to_device(1)->start_measuring();
@@ -33,7 +33,7 @@ int MApplication::NACHAT_KONTROL_AI_ADS_impl(int DLIT)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_AI_ADS_impl(QVariantList NOMER1) 
+int MApplication::KONTROL_AI_ADS(QVariantList NOMER1) 
 {
 	try
 	{
@@ -135,7 +135,7 @@ int MApplication::KONTROL_AI_ADS_impl(QVariantList NOMER1)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_AI_LINIYA_impl(QString LINIYA, QVariantList NOMER1) 
+int MApplication::KONTROL_AI_LINIYA(QString LINIYA, QVariantList NOMER1) 
 {
 	return kontrol_ai_local(NOMER1, (LINIYA == "О") ? 1 : 2);
 }
@@ -334,7 +334,7 @@ int MApplication::check_arr(QList<int> arr)
 	return slovo;
 }
 
-int MApplication::KONTROL_STYKOVKI_MCA_impl()
+int MApplication::KONTROL_STYKOVKI_MCA()
 {
 	int res = SUCCESS;
 	QMutexLocker lock(&resist_th.mtx);
@@ -352,7 +352,7 @@ int MApplication::KONTROL_STYKOVKI_MCA_impl()
 	return res;
 }
 
-int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
+int MApplication::KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2)
 {
 	//был бы физический смысл - сделал бы enum. а так....
 	static QList<int> first_arr = QList<int>() << 61 << 63 << 62 << 66 << 64 << 60 << 69 << 68 << 67 << 65 << 59 << 10;
@@ -435,7 +435,7 @@ int MApplication::KONTROL_STYKOVKI_BKUPI_impl(int ETALON1, int ETALON2)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
+int MApplication::KONTROL_STYKOVKI_PUOP(QVariantList ETALON1)
 {
 	bool res = true;
 
@@ -518,7 +518,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP_impl(QVariantList ETALON1)
 }
 
 
-int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
+int MApplication::KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1)
 {
 	bool res = true;
 	QMutexLocker lock(&resist_th.mtx);
@@ -554,7 +554,7 @@ int MApplication::KONTROL_TM_BAU_impl(QVariantList IMYA1_ZNACHENIE1)
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_BS_RX120_impl() 
+int MApplication::KONTROL_BS_RX120() 
 {
 	KP50Module& kp50_handler = getModuleReference<KP50Module>();
 	//kp50_handler.check_Uout_on_channel(KPCHANNEL_2, 10, 50);
@@ -597,7 +597,7 @@ int MApplication::KONTROL_BS_RX120_impl()
 	return SUCCESS;
 }
 
-int MApplication::NACHAT_KONTROL_PODRYVA_impl(double NAPR_NIZH, double NAPR_VERX)
+int MApplication::NACHAT_KONTROL_PODRYVA(double NAPR_NIZH, double NAPR_VERX)
 {
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
 	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
@@ -605,7 +605,7 @@ int MApplication::NACHAT_KONTROL_PODRYVA_impl(double NAPR_NIZH, double NAPR_VERX
 	(*ads_handler)->start_measuring();
 	return SUCCESS;
 }
-int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
+int MApplication::KONTROL_PODRYVA(QString IMYA_GRUPPY, QString REZHIM)
 {
 	bool res = true;
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
@@ -639,7 +639,7 @@ int MApplication::KONTROL_PODRYVA_impl(QString IMYA_GRUPPY, QString REZHIM)
 }
 
 
-int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1) 
+int MApplication::KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1) 
 {
 	bool res = true;
 	QMutexLocker lock(&resist_th.mtx);
@@ -676,7 +676,7 @@ int MApplication::KONTROL_TM_AFS_impl(QVariantList IMYA1_ZNACHENIE1)
 
 }
 
-int MApplication::KONTROL_PIROPATRONOV_4P_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
 	bool zam_res = true;
@@ -805,7 +805,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P_impl(QVariantList PP1, double SPP_NIZH
 }
 
 
-int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
 	bool res = true;
 	bool zam_res = true;
@@ -906,7 +906,7 @@ int MApplication::KONTROL_PIROPATRONOV_impl(QVariantList PP1, double SPP_NIZH, d
 }
 
 
-int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX)
+int MApplication::KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVariantList& SOPR_VYX)
 {
 	bool res = true;
 	static QList<int> probes = QList<int>() << 137 << 138 << 139;
@@ -960,7 +960,7 @@ int MApplication::KONTROL_DOZ_BSDK_impl(double NAPR_VERX, QVariantList& NAPR_VYX
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::PRIZNAK_KOM_BKUPI_impl(int NOMER_KOMANDY)
+int MApplication::PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY)
 {
 	KIAK_COMMANDS::iterator itr = kiak_commands.find(NOMER_KOMANDY);
 	if (itr == kiak_commands.end())
@@ -974,7 +974,7 @@ int MApplication::PRIZNAK_KOM_BKUPI_impl(int NOMER_KOMANDY)
 		return 1;//по прил. 1
 }
 
-int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2) 
+int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2) 
 {
 	if ((N<10) || (N>100) || 
 		(!(QList<int>() << 1 << 10 << 100).contains(T)) ||
@@ -1117,9 +1117,9 @@ int MApplication::KONTROL_CHASTOTY_impl(int N, int T, int DOP1, int DOP2, double
 }
 
 
-int MApplication::SAMOKONTROL_MKPA_PIRO_impl(double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
+int MApplication::SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX)
 {
-	return KONTROL_PIROPATRONOV_impl(QVariantList() <<
+	return KONTROL_PIROPATRONOV(QVariantList() <<
 								 "ПП1_О" <<
 								 "ПП1_Р" <<
 								 "ПП2_О" <<
@@ -1152,7 +1152,7 @@ int MApplication::SAMOKONTROL_MKPA_PIRO_impl(double SPP_NIZH, double SPP_VERX, i
 								 SPP_NIZH, SPP_VERX, SIZ, SPPRAZ, SPP_VYX, SIZ_VYX);
 }
 
-int MApplication::USTANOVIT_NPK_AI_impl(QVariantList UN1)
+int MApplication::USTANOVIT_NPK_AI(QVariantList UN1)
 {
 	ADSModule& ads = getModuleReference<ADSModule>();
 	connect(&ads, SIGNAL(AIchanged()), this, SLOT(SetAIError()));
@@ -1163,7 +1163,7 @@ int MApplication::USTANOVIT_NPK_AI_impl(QVariantList UN1)
 
 	return SUCCESS;
 }
-int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
+int MApplication::SNYAT_NPK_AI(QVariantList UN1)
 {
 	ADSModule& ads = getModuleReference<ADSModule>();
 	ads.switch_to_device(1);
@@ -1173,7 +1173,7 @@ int MApplication::SNYAT_NPK_AI_impl(QVariantList UN1)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_Rvx_RM_MBK07_impl(double& IMYA_PEREM)
+int MApplication::KONTROL_Rvx_RM_MBK07(double& IMYA_PEREM)
 {
 	auto& dev = getModuleReference<NRPZModule>();
 
@@ -1184,7 +1184,7 @@ int MApplication::KONTROL_Rvx_RM_MBK07_impl(double& IMYA_PEREM)
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_Rvyx_KPRD_impl(double& IMYA_PEREM)
+int MApplication::KONTROL_Rvyx_KPRD(double& IMYA_PEREM)
 {
 	auto& dev = getModuleReference<MN8Module>();
 	(*dev)->start_measuring(0);
@@ -1201,7 +1201,7 @@ int MApplication::KONTROL_Rvyx_KPRD_impl(double& IMYA_PEREM)
 	return (tmp_p <= -1.5)?SUCCESS:LOGIC_ERROR;
 }
 
-int MApplication::VKLYUCHIT_STANDART_impl()
+int MApplication::VKLYUCHIT_STANDART()
 {
 	auto& dev = getModuleReference<RBStdModule>();
 
@@ -1222,7 +1222,7 @@ int MApplication::VKLYUCHIT_STANDART_impl()
 	LOG_AND_RETURN("Стандарт частоты включен", SUCCESS);
 }
 
-int MApplication::VYKLYUCHIT_STANDART_impl()
+int MApplication::VYKLYUCHIT_STANDART()
 {
 	auto& dev = getModuleReference<RBStdModule>();
 
@@ -1240,7 +1240,7 @@ int MApplication::VYKLYUCHIT_STANDART_impl()
 	LOG_AND_RETURN("Стандарт частоты выключен", SUCCESS);
 }
 
-int MApplication::PODKLYUCHIT_NAGRUZKI_KU_impl(QString TIP)
+int MApplication::PODKLYUCHIT_NAGRUZKI_KU(QString TIP)
 {
 	bool res = true;
 
@@ -1261,7 +1261,7 @@ int MApplication::PODKLYUCHIT_NAGRUZKI_KU_impl(QString TIP)
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
 
-int MApplication::OTKLYUCHIT_NAG_KU_impl()
+int MApplication::OTKLYUCHIT_NAG_KU()
 {
 	bool res = true;
 
@@ -1275,7 +1275,7 @@ int MApplication::OTKLYUCHIT_NAG_KU_impl()
 	return ((res) ? SUCCESS : OTHER_ERROR);	   // TODO: check
 }
 
-int MApplication::USTANOVIT_POROG_AI_impl(double L0P, double L1P, double L0M, double L1M)
+int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double L1M)
 {
 	bool res = true;
 
@@ -1286,7 +1286,7 @@ int MApplication::USTANOVIT_POROG_AI_impl(double L0P, double L1P, double L0M, do
 }
 
 
-int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD) 
+int MApplication::PODAT_BS_UKP_LKA05(int KOD) 
 { 
 	// 1)	Проверить состояние подачи питания на БКУПИ. TODO
 	if ((*getModuleReference<KP50Module>())->check_allchan_state(true) != 3/*число каналов*/)
@@ -1300,7 +1300,7 @@ int MApplication::PODAT_BS_UKP_LKA05_impl(int KOD)
 	return SUCCESS;
 }; 
 
-int MApplication::SNYAT_BS_UKP_LKA05_impl()
+int MApplication::SNYAT_BS_UKP_LKA05()
 { 
 	getModuleReference<STUFFModule>().MVKU_UKP_Off();
 	toProtocol("БС от УКП с ЛКА05 снято");
@@ -1308,7 +1308,7 @@ int MApplication::SNYAT_BS_UKP_LKA05_impl()
 	return SUCCESS;
 }; 
 
-int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
+int MApplication::IZMERIT_SOPR_UT_KSOI()
 {	
 	double U1, U2, Rplus, Rmin;
 	resist_th.measure(U1, U2, Rplus, Rmin);
@@ -1333,7 +1333,7 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 	return SUCCESS;
 }
 
-int MApplication::N9010A_SBROS_NASTROEK_impl()
+int MApplication::N9010A_SBROS_NASTROEK()
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->mode_preset();
@@ -1341,7 +1341,7 @@ int MApplication::N9010A_SBROS_NASTROEK_impl()
 
 }
 
-int MApplication::N9010A_UST_DIAPAZON_CHASTOT_impl(double NACH_CHASTOTA, QString ED_IZM1, double KONECH_CHASTOTA, QString ED_IZM2)
+int MApplication::N9010A_UST_DIAPAZON_CHASTOT(double NACH_CHASTOTA, QString ED_IZM1, double KONECH_CHASTOTA, QString ED_IZM2)
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->set_freq(0, NACH_CHASTOTA, ED_IZM1);
@@ -1349,7 +1349,7 @@ int MApplication::N9010A_UST_DIAPAZON_CHASTOT_impl(double NACH_CHASTOTA, QString
 	return SUCCESS;
 }
 
-int MApplication::N9010A_UST_POLOSY_CHASTOT_impl(double ZNACHENIE, QString ED_IZM)
+int MApplication::N9010A_UST_POLOSY_CHASTOT(double ZNACHENIE, QString ED_IZM)
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->res_bw(ZNACHENIE, ED_IZM);
@@ -1357,28 +1357,28 @@ int MApplication::N9010A_UST_POLOSY_CHASTOT_impl(double ZNACHENIE, QString ED_IZ
 
 }
 
-int MApplication::N9010A_UST_REZHIM_NAKOPL_MAKSIMUMA_impl()
+int MApplication::N9010A_UST_REZHIM_NAKOPL_MAKSIMUMA()
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->set_trace_max(1);
 	return SUCCESS;
 }
 
-int MApplication::N9010A_SNIMOK_EKRANA_impl(QString IMYA_FAJLA)
+int MApplication::N9010A_SNIMOK_EKRANA(QString IMYA_FAJLA)
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->copy_save(IMYA_FAJLA);
 	return SUCCESS;
 }
 
-int MApplication::N9010A_UST_ED_IZMER_VERT_SHKALY_impl(QString ED_IZM)
+int MApplication::N9010A_UST_ED_IZMER_VERT_SHKALY(QString ED_IZM)
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	n9010a->set_ed_izm(ED_IZM);
 	return SUCCESS;
 }
 
-int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG)
+int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA(double& UR_SIG)
 {
 	N9010AModuleDevice* n9010a = (*getModuleReference<N9010AModule>());
 	UR_SIG = n9010a->pick_search();
@@ -1387,7 +1387,7 @@ int MApplication::N9010A_IZMERIT_UROVEN_SIGNALA_impl(double& UR_SIG)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_KU_S_MCA_SH_impl(int PSHM, int MSHM, QString VYX)
+int MApplication::VYDAT_KU_S_MCA_SH(int PSHM, int MSHM, QString VYX)
 {
 	auto& stuffMod = getModuleReference<STUFFModule>();
     stuffMod.switchDevice("МШМ");
@@ -1426,7 +1426,7 @@ int MApplication::VYDAT_KU_S_MCA_SH_impl(int PSHM, int MSHM, QString VYX)
 	return SUCCESS;
 }
 
-int MApplication::VYDAT_RKU_S_MCA_SH_impl(int RSH, QString VYX)
+int MApplication::VYDAT_RKU_S_MCA_SH(int RSH, QString VYX)
 {
 	auto& stuffMod = getModuleReference<STUFFModule>();
     stuffMod.switchDevice("РК");
@@ -1449,7 +1449,7 @@ int MApplication::VYDAT_RKU_S_MCA_SH_impl(int RSH, QString VYX)
 	return SUCCESS;
 }
 
-int MApplication::VKL_KONTROL_SOPR_UTECHKI_impl()
+int MApplication::VKL_KONTROL_SOPR_UTECHKI()
 {
 	if(!resist_th.isRunning())
 		resist_th.start();
@@ -1457,7 +1457,7 @@ int MApplication::VKL_KONTROL_SOPR_UTECHKI_impl()
 	return SUCCESS;
 }
 
-int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
+int MApplication::OTKL_KONTROL_SOPR_UTECHKI()
 {
 	if(resist_th.isRunning())
 		resist_th.stop_thread();
@@ -1465,35 +1465,35 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_AVTOUSTANOVKA_impl()
+int MApplication::OSCIL_AVTOUSTANOVKA()
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->autoset();
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_MASHTAB_GORIZONTALNO_impl(int ZNACHENIE, QString ED_IZM)
+int MApplication::OSCIL_MASHTAB_GORIZONTALNO(int ZNACHENIE, QString ED_IZM)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->scale_hor(ZNACHENIE, ED_IZM);
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_MASHTAB_VERTIKALNO_impl(int ZNACHENIE, int KANAL, QString ED_IZM)
+int MApplication::OSCIL_MASHTAB_VERTIKALNO(int ZNACHENIE, int KANAL, QString ED_IZM)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->scale_vert(KANAL, ZNACHENIE, ED_IZM);
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_UROVEN_impl(int ZNACHENIE, int KANAL, QString ED_IZM)
+int MApplication::OSCIL_UROVEN(int ZNACHENIE, int KANAL, QString ED_IZM)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->TriggerLevel(KANAL, ZNACHENIE, ED_IZM);
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_impl()
+int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK()
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->singleSeq();
@@ -1501,7 +1501,7 @@ int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_impl()
 }
 
 
-int MApplication::OSCIL_SOXRANIT_SIGNAL_impl(QString IMYA, int ISTOCHNIK)
+int MApplication::OSCIL_SOXRANIT_SIGNAL(QString IMYA, int ISTOCHNIK)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 
@@ -1509,7 +1509,7 @@ int MApplication::OSCIL_SOXRANIT_SIGNAL_impl(QString IMYA, int ISTOCHNIK)
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_ZAXVAT_SXS_impl(int TRIGER)
+int MApplication::OSCIL_ZAXVAT_SXS(int TRIGER)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	QString mode = "RISE";
@@ -1519,35 +1519,35 @@ int MApplication::OSCIL_ZAXVAT_SXS_impl(int TRIGER)
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_SNIMOK_EKRANA_impl(QString IMYA_FAJLA)
+int MApplication::OSCIL_SNIMOK_EKRANA(QString IMYA_FAJLA)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->save_image(IMYA_FAJLA);
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_VYBOR_KANALA_impl(QString SOSTOYANIE, int KANAL)
+int MApplication::OSCIL_VYBOR_KANALA(QString SOSTOYANIE, int KANAL)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->select_channel(SOSTOYANIE, KANAL);
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_STOP_PUSK_impl(QString SOSTOYANIE)
+int MApplication::OSCIL_STOP_PUSK(QString SOSTOYANIE)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->stop_pusk(SOSTOYANIE);
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_NASTR_PO_UMOLCH_impl()
+int MApplication::OSCIL_NASTR_PO_UMOLCH()
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->default_setup();
 	return SUCCESS;
 }
 
-int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA_impl(int ZNACHENIE)
+int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int ZNACHENIE)
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->singleSeqPause(ZNACHENIE);

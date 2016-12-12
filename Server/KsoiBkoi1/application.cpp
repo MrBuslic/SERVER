@@ -1,4 +1,5 @@
 #include "application.h" 
+#include "bkoi1_socket_rpc.h"
 
 #pragma warning (push, 0)
 #include <QDialog>
@@ -72,7 +73,7 @@ MApplication::MApplication(QObject *parent)
 	: QObject(parent), 
 	m_config("Cometa", "СПО МКПА МЦА") 
 {
- 	this->QObject::setObjectName("Сервер МКПА для МЦА");
+ 	this->QObject::setObjectName("Сервер КСОИ БКОИ 1");
 
 				////////////////////////////////////////////////////////////////////////////////
 		////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
@@ -160,6 +161,17 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
+	QString ip_str = m_config.GetString("bkoi1_server_ip", "");
+	int slot_port = m_config.GetInt("bkoi1_server_slot_port", 20001);
+	int signal_port = m_config.GetInt("bkoi1_server_signal_port", 20002);
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
 	
 	try
 	{
@@ -191,17 +203,19 @@ bool MApplication::connect_to_monitor()
 {
 	try
 	{
-		QString con_str;
-		QString param_str;
-		param_str = m_config.GetString("IP_mon", "mkpa:mkpa@192.168.1.11/");
-		con_str	  = param_str + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
+		QString ip_str;
+		int slot_port;
+		int signal_port;
+		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
+		slot_port = m_config.GetInt("Slot_mon", 20001);
+		signal_port = m_config.GetInt("Signal_mon", 20002);
 		int ask_code = CON_SUCCESS;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();
-		while(!signalObj->Init(con_str))
+		while (!signalObj->Init(ip_str, slot_port, signal_port))
 		{
 			ask_code = CON_NEXT;
-			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
+			emit emitAskReconnect("монитором со стороны первого сервера ксои бкои", ask_code);
 		
 			if(ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
@@ -221,22 +235,21 @@ bool MApplication::connect_to_monitor()
 			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 
-			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
-			commonLib::MonAppl* mon = signalObj->get_Monitor();
+			std::shared_ptr<RPC_monitor_SLOT_Object> mon = signalObj->get_Monitor();
+			std::shared_ptr<RPC_SIGNAL_Object> mon_signal = signalObj->get_Signal_obj();
 			omni.setMonitor(mon);
-			spo_bu.setMonitor(mon);
 
-			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
-			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
+			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
+			QObject::connect(this, SIGNAL(timeStamp(QString&)), mon.get(), SLOT(timeStamp(QString&)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLog(QString)),				this,			SIGNAL(toLogs(QString)));
 			//QObject::connect(omni.get_Monitor(),	SIGNAL(toLogList(QVariantList)),	this,			SIGNAL(toLogsList(QVariantList)));
-			QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
-				
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), &omni,	SLOT(KSFound(int, int, QVariantList, int)),	Qt::DirectConnection);
-			
-			// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
-			QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
-			
+			//QObject::connect(mon,	SIGNAL(keepClientAlive(int&)),		this,				SLOT(keepClientAlive(int&)));
+			//	
+			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &omni, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			//
+			//// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
+			//QObject::connect(mon, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
+			//
 		}
 		return true;
 	}
@@ -294,7 +307,6 @@ void MApplication::ReconfigModules(QVariantList modules)
 {
 	if(modules.isEmpty())
 		return;
-
 	QHash<QString, QVariant> tmp_map;
 	QVariantListToQVariantHash(modules, &tmp_map);
 	for(QHash<QString, QVariant>::iterator map_itr = tmp_map.begin(); map_itr != tmp_map.end(); map_itr++)

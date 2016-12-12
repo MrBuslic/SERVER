@@ -1,6 +1,6 @@
 #include "application.h"
 
-int MApplication::PODKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
+int MApplication::PODKLYUCHIT_IMIT_AB(int MKO, int ADR)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (ab_imitator->is_on())
@@ -15,7 +15,7 @@ int MApplication::PODKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 	return SUCCESS;
 }
 
-int MApplication::OTKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
+int MApplication::OTKLYUCHIT_IMIT_AB(int MKO, int ADR)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
@@ -29,7 +29,7 @@ int MApplication::OTKLYUCHIT_IMIT_AB_impl(int MKO, int ADR)
 	return SUCCESS;
 }
 
-int MApplication::ZAPUSTIT_IMIT_AB_impl(int MKO, int ADR)
+int MApplication::ZAPUSTIT_IMIT_AB(int MKO, int ADR)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
@@ -39,7 +39,7 @@ int MApplication::ZAPUSTIT_IMIT_AB_impl(int MKO, int ADR)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA)
+int MApplication::ZADAT_DANNYE_IMIT_AB_BV(int MKO, int ADR, int PODADR, QVariantList SD1, QString VREMYA)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	QVariantList before_list = getAbImitatorsList();
@@ -52,7 +52,7 @@ int MApplication::ZADAT_DANNYE_IMIT_AB_BV_impl(int MKO, int ADR, int PODADR, QVa
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_AB_impl(int MKO, int ADR, int PODADR, QVariantList SD1)
+int MApplication::ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantList SD1)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
@@ -61,7 +61,7 @@ int MApplication::ZADAT_DANNYE_IMIT_AB_impl(int MKO, int ADR, int PODADR, QVaria
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_PAUZA_IMIT_AB_impl(int MKO, int ADR, int PAUZA)
+int MApplication::ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
@@ -70,7 +70,7 @@ int MApplication::ZADAT_PAUZA_IMIT_AB_impl(int MKO, int ADR, int PAUZA)
 	return SUCCESS;
 }
 
-int MApplication::OCHISTIT_IMIT_AB_impl(int MKO, int ADR)
+int MApplication::OCHISTIT_IMIT_AB(int MKO, int ADR)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
 	if (!ab_imitator->is_on())
@@ -80,7 +80,7 @@ int MApplication::OCHISTIT_IMIT_AB_impl(int MKO, int ADR)
 	return SUCCESS;
 }
 
-int MApplication::IMITACIYA_UKP_impl(int VKL, QString BV)
+int MApplication::IMITACIYA_UKP(int VKL, QString BV)
 {
 	if (VKL == 1)
 		ukp_imitator->turn_on(get_bv_seconds(BV));
@@ -89,7 +89,7 @@ int MApplication::IMITACIYA_UKP_impl(int VKL, QString BV)
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1)
 {
 	QMap<QString, int>::iterator itr = ukp_map.find(MASSIV);
 	if (itr == ukp_map.end())
@@ -98,13 +98,13 @@ int MApplication::ZADAT_DANNYE_IMIT_UKP_impl(QString MASSIV, QString BV, QVarian
 	return SUCCESS;
 }
 
-int MApplication::ZADAT_DANNYE_IMIT_UKP_FAJL_impl(QString FAJL)
+int MApplication::ZADAT_DANNYE_IMIT_UKP_FAJL(QString FAJL)
 {
 	ukp_imitator->add_data(FAJL);
 	return SUCCESS;
 }
 
-int MApplication::OPROS_IMIT_UKP_impl(int& SOST)
+int MApplication::OPROS_IMIT_UKP(int& SOST)
 {
 	if(ukp_imitator != boost::shared_ptr<UKP_Imitator>())
 	{
@@ -115,7 +115,7 @@ int MApplication::OPROS_IMIT_UKP_impl(int& SOST)
 
 }
 
-int MApplication::IGNOR_VREMYA_UKP_impl()
+int MApplication::IGNOR_VREMYA_UKP()
 {
 	if(ukp_imitator != boost::shared_ptr<UKP_Imitator>())
 	{
@@ -127,7 +127,7 @@ int MApplication::IGNOR_VREMYA_UKP_impl()
 
 }
 
-int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
+int MApplication::OBNARUZHIT_AB(int MKO, int ADR, int& REZ)
 {
 	AB_MAP::iterator itr = ab_imitators[MKO].find(ADR);
 	if (itr != ab_imitators[MKO].end())
@@ -142,7 +142,7 @@ int MApplication::OBNARUZHIT_AB_impl(int MKO, int ADR, int& REZ)
 		int old_chan = (*tmp_handler)->getSelectedChannel();
 		bool old_auto = (old_chan == 2);
 		(*tmp_handler)->setSelectedChannel(CHANNELS(MKO));
-		KU_F4_impl(ADR, "ПОС");
+		KU_F4(ADR, "ПОС");
 		(*tmp_handler)->setSelectedChannel(CHANNELS(old_chan));
 		(*tmp_handler)->set_auto_bus(old_auto);
 		if ((*tmp_handler)->get_os() == 0xFF)

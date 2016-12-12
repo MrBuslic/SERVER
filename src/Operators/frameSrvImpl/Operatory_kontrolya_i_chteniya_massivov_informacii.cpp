@@ -1,7 +1,7 @@
 #include <application.h>
 #include <mchi_descriptor.hpp>
 
-int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
+int MApplication::KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
 	int res = SUCCESS;
 	Mchi_Descriptor mchi_desc;
@@ -54,7 +54,7 @@ int MApplication::KONTROL_MCHI_impl(QString BV, QString REZHIM, QVariantList NOM
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
+int MApplication::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
 	IMYA_MASSIVA.replace("М", "M");//заменяем русскую на англ, если что
@@ -144,7 +144,7 @@ int MApplication::KONTROL_MASSIVA_VCH_impl(QString BV, QString IMYA_MASSIVA, QVa
 	return res;
 }
 
-int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_UFK_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1)
 {
 	int res = SUCCESS;
 	int arrID = static_cast<int>(BU_Data::NameResolver::GetId(IMYA_MASSIVA)) - 1;
@@ -161,8 +161,8 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH_impl(QString BV, QString IMYA_MASSIVA,
 
 	QVariantList arrData;
 	double rawSeconds = get_bv_seconds_double(BV);
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->getMArray_MBK04_Full(arrData, arrID + 1, rawSeconds);
+	
+	signalObj->get_Monitor()->getMArray_MBK04_Full(arrData, arrID + 1, rawSeconds);
 
 	QMap<WORD, WORD> ufk_map;//Перегоняем данные УФК
 
@@ -333,8 +333,7 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList data;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
+	signalObj->get_Monitor()->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
 
 	if (data.empty())
 	{
@@ -361,15 +360,14 @@ bool MApplication::KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& 
 	return true;
 }
 
-int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
 	int arrID = M.remove(0, 1).toInt();	 // отрезаем букву М
 
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList arrData;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->getMArray_MKO(arrData, arrID, rawSeconds);
+	signalObj->get_Monitor()->getMArray_MKO(arrData, arrID, rawSeconds);
 
 	QVariantList NOM_ZNACH_inc;
 	for (auto it = NOM1_ZNACH1.begin(); it != NOM1_ZNACH1.end(); ++it)
@@ -382,35 +380,33 @@ int MApplication::KONTROL_MASSIVA_MKO_impl(QString BV, QString M, QVariantList N
 	return KONTROL_MASSIVA(NOM_ZNACH_inc, arrData, M + " МКО") ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_MASSIVA_MKO_ZNACH_impl(QString BV, QString IMYA, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_MKO_ZNACH(QString BV, QString IMYA, QVariantList NOM1_ZNACH1)
 {
 	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(IMYA);
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, arrId) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_MASSIVA_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
 	int arrID = M.remove(0, 1).toInt();	 // отрезаем букву М
 
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList arrData;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->getMArray_MBK04(arrData, arrID, rawSeconds);
+	signalObj->get_Monitor()->getMArray_MBK04(arrData, arrID, rawSeconds);
 
 	return KONTROL_MASSIVA(NOM1_ZNACH1, arrData, M + " УФК") ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantList NOM1_ZNACH1)
+int MApplication::SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
 	int arrID = M.remove(0, 1).toInt();	 // отрезаем букву М
 
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList mkoData, ufkData;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
-	mon->getMArray_MBK04(ufkData, arrID, rawSeconds);
-	mon->getMArray_MKO(mkoData, arrID, rawSeconds);
+	signalObj->get_Monitor()->getMArray_MBK04(ufkData, arrID, rawSeconds);
+	signalObj->get_Monitor()->getMArray_MKO(mkoData, arrID, rawSeconds);
 
 	bool retFlag = true;
 
@@ -474,57 +470,57 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK_impl(QString BV, QString M, QVariantLis
 	return retFlag ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_TM_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M7) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_SM_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M5) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_IM_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_IM(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::M8) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_MIRPK_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_MIRPK(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_MIRPK) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_TMCI_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_TMCI(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_MCI) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_UPR_INF_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_UPR_INF(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_UPR_INF) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_NAVIG) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_ORIENTACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_ORIENT) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_VREMYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_VREMYA(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_VREMYA) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_UKP_KORREKCII_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::UKP_KORR) ? SUCCESS : LOGIC_ERROR;
 }
 
-int MApplication::KONTROL_ASN_NAVIGACIYA_impl(QString BV, QVariantList NOM1_ZNACH1)
+int MApplication::KONTROL_ASN_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1)
 {
 	return KONTROL_MASSIVA_ZNACH(BV, NOM1_ZNACH1, BU_Data::ASN_NAVIG) ? SUCCESS : LOGIC_ERROR;
 }
@@ -540,11 +536,10 @@ QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool m
 	double rawSeconds = get_bv_seconds_double(BV);
 
 	QVariantList data;
-	commonLib::MonAppl* mon = signalObj->get_Monitor();
 	if (isMBK04)
-		mon->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
+		signalObj->get_Monitor()->getMArray_MBK04(data, static_cast<int>(arrId), rawSeconds);
 	else
-		mon->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
+		signalObj->get_Monitor()->getMArray_MKO(data, static_cast<int>(arrId), rawSeconds);
 
 	if (data.empty())
 	{
@@ -557,35 +552,35 @@ QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool m
 	return BU_Data::ArrayDescriptionsHolder::DumpArrayValues(arrId, data);
 }
 
-int MApplication::CHTENIE_MASSIVA_MKO_SD_impl(QString BV, QString M, QVariantList& vals)
+int MApplication::CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals)
 {
 	vals.clear();
 	vals = GetValues(BV, M, false, false);
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_MASSIVA_MKO_impl(QString BV, QString M, QVariantList& vals)
+int MApplication::CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals)
 {
 	vals.clear();
 	vals = GetValues(BV, M, false, true);
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_MASSIVA_UFK_SD_impl(QString BV, QString M, QVariantList& vals)
+int MApplication::CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals)
 {
 	vals.clear();
 	vals = GetValues(BV, M, true, false);
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_MASSIVA_UFK_impl(QString BV, QString M, QVariantList& vals)
+int MApplication::CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals)
 {
 	vals.clear();
 	vals = GetValues(BV, M, true, true);
 	return SUCCESS;
 }
 
-int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
+int MApplication::SOBYTIYA_KB_VCH(QString BV, QString VID)
 {
 	int res = SUCCESS;
 	const int start_pos = 1;
@@ -760,7 +755,7 @@ int MApplication::SOBYTIYA_KB_VCH_impl(QString BV, QString VID)
 }
 
 
-int MApplication::ZAPROS_PRINYATYX_MD_CBK_impl(QString TBV_NACH, QString TBV_KON)
+int MApplication::ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON)
 {
 	int res = SUCCESS;
 	int start_bv = decode_bv_to_tick(TBV_NACH);
@@ -828,7 +823,7 @@ static QVariantList stepsFromDescr(const QString& src)
 }
 
 
-int MApplication::CIKLOGRAMMA_VCH_KONTROL_impl(QString IMYA, QString SHAGI)
+int MApplication::CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString SHAGI)
 {
 	int res = SUCCESS;
 	
@@ -870,7 +865,7 @@ int MApplication::CIKLOGRAMMA_VCH_KONTROL_impl(QString IMYA, QString SHAGI)
 	return res;
 }
 
-int MApplication::CIKLOGRAMMA_VCH_STOP_impl()
+int MApplication::CIKLOGRAMMA_VCH_STOP()
 {
 	QMutexLocker lock(&vch_mtx);
 	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
@@ -879,7 +874,7 @@ int MApplication::CIKLOGRAMMA_VCH_STOP_impl()
 	return SUCCESS;
 }
 
-int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
+int MApplication::CIKLOGRAMMA_VCH_OPROS()
 {
 	QMutexLocker lock(&vch_mtx);
 	for(auto itr(ctrl_vch_list.begin()), end(ctrl_vch_list.end()); itr != end; ++itr)
@@ -890,7 +885,7 @@ int MApplication::CIKLOGRAMMA_VCH_OPROS_impl()
 	return SUCCESS;
 }
 
-int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
+int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI)
 {
 	int res = SUCCESS;
 	QStringList steps_fname_list = SHAGI.split("|");
@@ -917,7 +912,7 @@ int MApplication::CIKLOGRAMMA_VCH_SHAGI_OPROS_impl(QString SHAGI)
 	return res;
 }
 
-int MApplication::CIKLOGRAMMA_VCH_BLOK_OPROS_impl(QString BLOK)
+int MApplication::CIKLOGRAMMA_VCH_BLOK_OPROS(QString BLOK)
 {
 	int res = SUCCESS;
 	QStringList m_fname_list = BLOK.split("|");

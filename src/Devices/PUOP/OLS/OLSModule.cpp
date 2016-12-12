@@ -188,6 +188,11 @@ bool OLSModule::selfTest(const QString& device)
 			(**this)->bkoi_init((**this)->_rezh);
 			break;
 		}
+	case MBK04:
+		{
+			(**this)->mbk04_init();
+			break;
+		}
 
 	};
 
@@ -278,6 +283,34 @@ void OLSModuleDevice::wait_received(int count)
 			throw std::exception("Данные не были получены");
 		Sleep(30);
 	}
+}
+
+void OLSModuleDevice::set_data(int _periods, QByteArray _mask, QByteArray _values)
+{
+	ViStatus stat;
+	ViUInt32 periods_form[1];
+	periods_form[0] = _periods;
+	ViUInt32 cycles_form[1] = { 1 };
+
+	stat = unols_config_mode(handler, GENERATOR | REGISTER, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
+	throw_error(stat, "config_mode");
+
+	stat = unols_write_dataKF(handler, _periods, 0, (void*)(_values.data()),
+		(void*)(_mask.data()));//формирование tmp_periods периодов без смещения
+	throw_error(stat, "write_data_kf");
+	stat = unols_trigger(handler, GENERATOR); //подготовка
+	throw_error(stat, "trigger_gen");
+	stat = unols_trigger(handler, REGISTER); //подготовка
+	throw_error(stat, "trigger_reg");
+	wait_ready();
+	received = false;
+}
+
+void OLSModuleDevice::start_gen()
+{
+	ViStatus stat;
+	stat = unols_trigger_ext(handler);
+	throw_error(stat, "trigger_ext");
 }
 
 void OLSModuleDevice::set_channels(const Chan_group& chan_group,
@@ -576,12 +609,13 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 void OLSModuleDevice::mbk04_init()
 {
+	mode = MBK04;
 	int stat;
-	stat = unols_config_inpExt(handler, 3, 1);
-	throw_error(stat);
+	//stat = unols_config_inpExt(handler, 3, 1);
+	//throw_error(stat);
 
 	//регистрация внешний фронт авто ...
-	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0);
+	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_SREZ, 0, 0);
 	throw_error(stat);
 
 
@@ -589,7 +623,7 @@ void OLSModuleDevice::mbk04_init()
 	throw_error(stat);
 
 	// оба программный
-	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 2);
 	throw_error(stat);
 
 	//оба не код
@@ -599,16 +633,15 @@ void OLSModuleDevice::mbk04_init()
 	//stat = unols_set_mode(handler, 1, 1, 1, 0);
 
 	//формирование однократный 
-	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
+	stat = unols_set_mode(handler, REGISTER | GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
 	throw_error(stat);
 
 	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
 	//регистрация ... после форм-я - тек сост
-	stat = unols_config_channel(handler, REGISTER, both_mask, both_mask, 0);
-	throw_error(stat);
-
-	//формирование ... после форм-я - тек сост
-	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 0);
+	stat = unols_config_channel(handler, REGISTER | GENERATOR, both_mask, both_mask, 1);
 	throw_error(stat);
 
 	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };
@@ -770,16 +803,17 @@ float OLSModuleDevice::set_ols_freq_ext(float _freq)
 	else
 	{
 		//генератор внутренний фронт авто ...
-		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_2, CalcT(_freq, UNOLS_T2_MIN, UNOLS_T2_STEP));
+		freq = CalcT(_freq, UNOLS_T2_MIN, UNOLS_T2_STEP);
+		stat = unols_synhro_gener_ext(handler, 1, UNOLS_DI_2, freq);
 	}
-	throw_error(stat);
+	throw_error(stat, "synchro_gener_ext");
 
 	ViInt16 state;
 	ViUInt16 diT;
 	ViReal64 T;
 
 	stat = unols_synhro_gener_ext_Q(handler, &state, &diT, &T);
-	throw_error(stat);
+	throw_error(stat, "synchro_gener_ext_q");
 	return static_cast<float>(T);
 }
 
@@ -856,6 +890,16 @@ DWORD* OLSModuleDevice::read_data(int count)
 
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);
+
+	return tmp_arr;
+}
+
+QByteArray OLSModuleDevice::read_data_arr(int count)
+{
+	QByteArray tmp_arr;
+	tmp_arr.resize(count*(64 / 8));
+	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr.data());
+	throw_error(stat, "read_data_arr");
 
 	return tmp_arr;
 }
@@ -1084,4 +1128,12 @@ void OLSModuleDevice::set_ols_Uout(ViReal64 Uout)
 {
 	int stat = unols_mConfig_Uout(handler,Uout);
 	throw_error(stat);
+}
+
+int OLSModuleDevice::get_state()
+{
+	ViUInt16 flag;
+	int stat = unols_status_Q(handler, GENERATOR, &flag, NULL, NULL);
+	throw_error(stat);
+	return flag;
 }

@@ -59,7 +59,7 @@ QList<std::shared_ptr<T> > MApplication::FormCountersList(const QVariantList& co
 \param ИМЯ1 - имя счетчика 
 
  */
-int MApplication::PUSK_NARABOTKI_impl(QVariantList IMYA1)
+int MApplication::PUSK_NARABOTKI(QVariantList IMYA1)
 {
 	ApplyCounterFunction(IMYA1, &Counter::start, "мин", true);
 	return SUCCESS;
@@ -72,7 +72,7 @@ int MApplication::PUSK_NARABOTKI_impl(QVariantList IMYA1)
 \param ЕИ - наименовании единицы счета времени 
 
  */
-int MApplication::PUSK_impl(QString IMYA, QString EI)
+int MApplication::PUSK(QString IMYA, QString EI)
 {
 	//Найти  счетчик
 	
@@ -91,7 +91,7 @@ int MApplication::PUSK_impl(QString IMYA, QString EI)
 \param ЕИ - наименовании единицы счета времени 
 
  */
-int MApplication::PUSK_TAJMER_impl(QString IMYA, int T, QString EI)
+int MApplication::PUSK_TAJMER(QString IMYA, int T, QString EI)
 {
 	QList<std::shared_ptr<BackCounter> > tmp_map = \
 		FormCountersList<BackCounter>(QVariantList() << IMYA);
@@ -107,7 +107,7 @@ int MApplication::PUSK_TAJMER_impl(QString IMYA, int T, QString EI)
 \param ИМЯ1 - имя счетчика( таймера),  по умолчанию –  все глобально определенные счетчики,  имя которых начинается на СЧ_ 
 
  */
-int MApplication::OSTANOV_impl(QVariantList IMYA1)
+int MApplication::OSTANOV(QVariantList IMYA1)
 {
 	ApplyCounterFunction(IMYA1, &Counter::stop);
 	
@@ -120,9 +120,9 @@ int MApplication::OSTANOV_impl(QVariantList IMYA1)
 \param ИМЯ1 - имя счетчика( таймера),  по умолчанию –  все глобально определенные счетчики,  имя которых начинается на СЧ_ 
 
  */
-int MApplication::OSTANOV_NARABOTKI_impl(QVariantList IMYA1)
+int MApplication::OSTANOV_NARABOTKI(QVariantList IMYA1)
 {
-	return OSTANOV_impl(IMYA1);
+	return OSTANOV(IMYA1);
 }
 /**
  * \brief Оператор ожидания заданного времени
@@ -132,7 +132,7 @@ int MApplication::OSTANOV_NARABOTKI_impl(QVariantList IMYA1)
 \param ЕД - единица измерения Т 
 
  */
-int MApplication::OZHIDANIE_impl(double T, QString ED)
+int MApplication::OZHIDANIE(double T, QString ED)
 {
 	Counter count;
 	count.start(ED.toStdString());
@@ -155,7 +155,7 @@ int MApplication::OZHIDANIE_impl(double T, QString ED)
 \param ИМЯ1 - имя счетчика,  по -  умолчанию -  всех счетчиков,  имя которых начинается на СЧ_ 
 
  */
-int MApplication::OBNULENIE_SCHETCHIKA_impl(QVariantList IMYA1)
+int MApplication::OBNULENIE_SCHETCHIKA(QVariantList IMYA1)
 {
 	ApplyCounterFunction(IMYA1, &Counter::clear);
 	return SUCCESS;
@@ -168,7 +168,7 @@ int MApplication::OBNULENIE_SCHETCHIKA_impl(QVariantList IMYA1)
 \param ИМЯ_ПЕР - имя переменной для записи содержимого счетчиков 
 
  */
-int MApplication::CHTENIE_SCHETCHIKA_impl(QString IMYA_SCH, int& IMYA_PER)
+int MApplication::CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER)
 {
 	auto cntr_itr = m_counters.find(IMYA_SCH);
 	if(cntr_itr == m_counters.end())

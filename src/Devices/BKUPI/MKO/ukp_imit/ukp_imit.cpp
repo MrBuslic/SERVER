@@ -1,4 +1,5 @@
 #include "ukp_imit.h"
+#include "../../../../../COMMonitor/monitor_rpc.h"
 #include <limits>
 #include <QApplication>
 
@@ -313,6 +314,8 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			if (ab != NULL)
 				omni_handler->removeAbonent(CHANNEL_1, 27, true);
 			ab_on = false;
+			
+			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
 			monitor->clear_awaited_ks(time_KS);
 			monitor->clear_awaited_ks(nav_KS);
 			monitor->clear_awaited_ks(orient_KS);
@@ -332,6 +335,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 				ab = omni_handler->addAbonent(CHANNEL_1, 27, true);
 			ab_on = true;
 	
+			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
 			monitor->set_awaited_ks(time_KS);
 			monitor->set_awaited_ks(nav_KS);
 			monitor->set_awaited_ks(orient_KS);

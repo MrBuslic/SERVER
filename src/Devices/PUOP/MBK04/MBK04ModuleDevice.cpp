@@ -1,5 +1,5 @@
 #include "MBK04ModuleDevice.h"
-
+#include "unols.h"
 #include <bitset>
 #include <QTime>
 
@@ -38,3 +38,55 @@ bool MBK04ModuleDevice::set_output_freq(float _freq)
 	return true;
 }
 
+void MBK04ModuleDevice::set_ols_data(int num, int _periods, QByteArray _mask, QByteArray _values)
+{
+	olses[num]->set_data(_periods, _mask, _values);
+}
+
+void MBK04ModuleDevice::start_gen()
+{
+	if (olses[0] != boost::shared_ptr<OLSModuleDevice>())
+		olses[0]->start_gen();
+}
+
+void MBK04ModuleDevice::wait_received(int _periods)
+{
+	if (olses[0] != boost::shared_ptr<OLSModuleDevice>())
+		olses[0]->wait_received(_periods);
+}
+
+QList<QByteArray> MBK04ModuleDevice::read_data(int _periods, int _devices)
+{
+	QList<QByteArray> tmp_list;
+	for (int i = 0; i < _devices; ++i)
+	{
+		tmp_list.push_back(olses[i]->read_data_arr(_periods));
+	}
+	return tmp_list;
+}
+
+
+void MBK04ModuleDevice::get_state()
+{
+	for (int i = 0; i < 4; i++)
+	{
+		if (olses[i] != boost::shared_ptr<OLSModuleDevice>())
+		{
+			int _state = olses[i]->get_state();
+			QString tmp_str = QString("ols %1 ").arg(i);
+			switch (_state)
+			{
+				case UNOLS_STOP: 
+					tmp_str += "UNOLS_STOP";
+					break;
+				case UNOLS_WAIT:
+					tmp_str += "UNOLS_WAIT";
+					break;
+				case UNOLS_WORK:
+					tmp_str += "UNOLS_WORK";
+					break;
+			};
+			SSignalClass::Instance().toProtocol(tmp_str);
+		}
+	}
+}

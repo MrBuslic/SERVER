@@ -1,0 +1,192 @@
+#ifndef KPA_MCH_SOCKET_RPC_H
+#define KPA_MCH_SOCKET_RPC_H
+
+#include <QObject>
+#include <QString>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include "application.h"
+#include <boost/shared_ptr.hpp>
+
+#include <QWidget>
+#include <QTextEdit>
+
+#include "rpc_loger.h"
+class Socket_RPC_SIGNAL_Object : public QObject
+{
+	Q_OBJECT
+public:
+	Socket_RPC_SIGNAL_Object();
+	~Socket_RPC_SIGNAL_Object()
+	{
+	}
+	void set_app(MApplication* _app);
+
+	void set_socket(QTcpSocket* _rpc_socket);
+public:
+	void send_signal(QByteArray& _arr);
+	QVariantList read_signal_data();
+public slots:
+	void timeStamp(QString& tim_str);
+	void QueryOption(QString message, int& accepted);
+	void toProtocols(QString message);
+	void toLogs(QString message);
+	void toLogsList(QVariantList message_list);
+	void changeStatus(QString key, QString status, QString time);
+	void emitAskReconnect(QString service_name, int& return_code);
+	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void keepAlive();
+
+	void sock_error(QAbstractSocket::SocketError _err);
+private:
+	QTcpSocket* rpc_socket;
+	MApplication* app;
+	static int obj_num;
+};
+
+
+class Socket_RPC_SIGNAL_Server : public QObject
+{
+	Q_OBJECT
+public:
+	Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port);
+	void set_app(MApplication* _app)
+	{
+		app = _app;
+	}
+public slots:
+	void tcp_slot();
+private:
+	QTcpServer* rpc_server;
+	MApplication* app;
+	QList<boost::shared_ptr<Socket_RPC_SIGNAL_Object> > rpc_objects;
+};
+
+class Socket_RPC_SIGNAL_Thread : public QThread
+{
+	Q_OBJECT
+public:
+	Socket_RPC_SIGNAL_Thread();
+	void set_app(MApplication* _app)
+	{
+		app = _app;
+	}
+	void set_params(QString _conn_ip, int _conn_port)
+	{
+		conn_ip = _conn_ip;
+		conn_port = _conn_port;
+	}
+	void run();
+private:
+	Socket_RPC_SIGNAL_Server* rpc_srv;
+	MApplication* app;
+	QString conn_ip;
+	int conn_port;
+};
+
+class Socket_RPC_SLOT_Object : public QObject
+{
+	Q_OBJECT
+public:
+	Socket_RPC_SLOT_Object();
+	~Socket_RPC_SLOT_Object()
+	{
+	}
+	void set_app(MApplication* _app);
+	void set_socket(QTcpSocket* _rpc_socket);
+	typedef QVariant (Socket_RPC_SLOT_Object::*OPERATOR_EXECUTOR)(QVariantList&);
+	typedef QMap<QString, OPERATOR_EXECUTOR> OPERATORS_MAP;
+public:
+	QVariant QuerySlots(QVariantList& _values);
+	QVariant stopWorking(QVariantList& _values);
+	QVariant is_alive(QVariantList& _values);
+	QVariant time_stamp(QVariantList& _values);
+	QVariant toProtocol(QVariantList& _values);
+	QVariant toLog(QVariantList& _values);
+	QVariant changeStatusFunc(QVariantList& _values);
+	QVariant connect_to_monitor(QVariantList& _values);
+	QVariant PODKLYUCHIT_PK_MT(QVariantList& _values);
+	QVariant OTKLYUCHIT_PK_MT(QVariantList& _values);
+	QVariant NACHAT_RABOTU_PK_MT(QVariantList& _values);
+	QVariant ZAVERSHIT_RABOTU_PK_MT(QVariantList& _values);
+	QVariant ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList& _values);
+	QVariant USTANOVIT_REZHIMY_IMSS_OSB(QVariantList& _values);
+	QVariant PROVERIT_REZHIMY_IMSS_OSB(QVariantList& _values);
+	QVariant ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList& _values);
+	QVariant ZAGRUZIT_DANNYE_KANALOV(QVariantList& _values);
+	QVariant OTKLYUCHIT_IMSS(QVariantList& _values);
+	QVariant NACHAT_SEANS_PK_MT(QVariantList& _values);
+	QVariant ZAVERSHIT_SEANS_PK_MT(QVariantList& _values);
+	QVariant NACHAT_SEANS_SXOS(QVariantList& _values);
+	QVariant ZAPUSTIT_PROVERKU_CHAST_LIN(QVariantList& _values);
+	QVariant POLUCHIT_REZULTATY_CHAST_LIN(QVariantList& _values);
+	QVariant PROVERKA_CHAST_LIN(QVariantList& _values);
+	QVariant NACHAT_PRIEM_IK8(QVariantList& _values);
+	QVariant ZAVERSHIT_PRIEM_IK8(QVariantList& _values);
+	QVariant PODKLYUCHIT_IKNS(QVariantList& _values);
+	QVariant OTKLYUCHIT_IKNS(QVariantList& _values);
+	QVariant NACHAT_RABOTU_IKNS(QVariantList& _values);
+	QVariant ZAVERSHIT_RABOTU_IKNS(QVariantList& _values);
+	QVariant ZAGRUZIT_SCENARIJ_IKNS(QVariantList& _values);
+	QVariant NACHAT_SEANS_IKNS(QVariantList& _values);
+	QVariant ZAVERSHIT_SEANS_IKNS(QVariantList& _values);
+	QVariant KONTROL_VYP_SCENARIYA_IKNS(QVariantList& _values);
+	QVariant VYPOLNIT_SCENARIJ_IKNS(QVariantList& _values);
+	QVariant PEREDAT_MASSIV_MDI(QVariantList& _values);
+	QVariant PEREDAT_MASSIV_MKI(QVariantList& _values);
+	QVariant PEREDAT_IOK_BALOI(QVariantList& _values);
+	QVariant KONTROL_BALOI_ZAVERSHEN(QVariantList& _values);
+	QVariant PEREDAT_MASSIV_KPI(QVariantList& _values);
+	QVariant IZMERIT_MOSHHNOST(QVariantList& _values);
+	QVariant IZMERIT_UROVEN(QVariantList& _values);
+public slots:
+	void read_data();
+	void sock_error(QAbstractSocket::SocketError _err);
+private:
+	OPERATORS_MAP operators_map;
+	QTcpSocket* rpc_socket;
+	MApplication* app;
+	bool with_return;
+	static int obj_num;
+};
+
+class Socket_RPC_SLOT_Server : public QObject
+{
+	Q_OBJECT
+public:
+	Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port);
+	void set_app(MApplication* _app)
+	{
+		app = _app;
+	}
+public slots:
+	void tcp_slot();
+private:
+	QTcpServer* rpc_server;
+	MApplication* app;
+	QList<boost::shared_ptr<Socket_RPC_SLOT_Object> > rpc_objects;
+};
+
+class Socket_RPC_SLOT_Thread : public QThread
+{
+	Q_OBJECT
+public:
+	Socket_RPC_SLOT_Thread();
+	void set_app(MApplication* _app)
+	{
+		app = _app;
+	}
+	void set_params(QString _conn_ip, int _conn_port)
+	{
+		conn_ip = _conn_ip;
+		conn_port = _conn_port;
+	}
+	void run();
+private:
+	Socket_RPC_SLOT_Server* rpc_srv;
+	MApplication* app;
+	QString conn_ip;
+	int conn_port;
+
+};
+#endif

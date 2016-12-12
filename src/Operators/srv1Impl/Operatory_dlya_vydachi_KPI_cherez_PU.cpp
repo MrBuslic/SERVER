@@ -12,7 +12,7 @@
 //---------------------------------------------------------------------------------------
 // Функция "Подключить МПШ"
 //
-int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
+int MApplication::PODKLYUCHIT_MPSH(int KR, int MKO)
 {
 	if (isCVK)	return PODKLYUCHIT_MPSH_impl_CVK(KR, MKO);
 	else		return Init14H736(KR, MKO);
@@ -20,7 +20,7 @@ int MApplication::PODKLYUCHIT_MPSH_impl(int KR, int MKO)
 //---------------------------------------------------------------------------------------
 // Функция "Отключить МПШ"
 //
-int MApplication::OTKLYUCHIT_MPSH_impl()
+int MApplication::OTKLYUCHIT_MPSH()
 {
 	if (isCVK)  return OTKLYUCHIT_MPSH_impl_CVK();
 	else		return DeInit14H736();		
@@ -28,7 +28,7 @@ int MApplication::OTKLYUCHIT_MPSH_impl()
 //---------------------------------------------------------------------------------------
 // Функция "Подключить МПР"
 //
-int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO, int FK)
+int MApplication::PODKLYUCHIT_MPR(int KR, int MKO, int FK)
 {
 	if (isCVK)  return PODKLYUCHIT_MPR_impl_CVK(KR, MKO, FK);
 	else		return Init14H737(KR, MKO, FK);
@@ -36,7 +36,7 @@ int MApplication::PODKLYUCHIT_MPR_impl(int KR, int MKO, int FK)
 //---------------------------------------------------------------------------------------
 // Функция "Отключить МПР"
 //
-int MApplication::OTKLYUCHIT_MPR_impl()
+int MApplication::OTKLYUCHIT_MPR()
 {
 	if (isCVK)  return OTKLYUCHIT_MPR_impl_CVK();
 	else		return DeInit14H737();
@@ -44,7 +44,7 @@ int MApplication::OTKLYUCHIT_MPR_impl()
 //---------------------------------------------------------------------------------------
 // Функция "Войти в синхронизацию"
 //
-int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI,
+int MApplication::VOJTI_SINXR(int KA, int KP, int SI, int PK, int KD, int NS, int PKOI,
 									int KKK)
 {
 	int res = (isCVK)	? VOJTI_SINXR_impl_CVK (KA, KP, SI, PK, KD, NS, PKOI, KKK)
@@ -55,7 +55,7 @@ int MApplication::VOJTI_SINXR_impl(int KA, int KP, int SI, int PK, int KD, int N
 //---------------------------------------------------------------------------------------
 // Функция "Выдать КПИ МЦА"
 //
-int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2,
+int MApplication::VYDAT_KPI_MCA(int KANAL, int KD, int VI, int CHSKPI, int RKN, int PKPI2,
 									 QVariantList KPI1)
 {
 	int res = (isCVK)	? VYDAT_KPI_MCA_impl_CVK (KANAL, KD, VI, CHSKPI, RKN, PKPI2, KPI1)
@@ -66,7 +66,7 @@ int MApplication::VYDAT_KPI_MCA_impl(int KANAL, int KD, int VI, int CHSKPI, int 
 //---------------------------------------------------------------------------------------
 // Функция "Режим приема МЦА"
 //
-int MApplication::REZHIM_PRIEMA_MCA_impl(QString REZHIM)
+int MApplication::REZHIM_PRIEMA_MCA(QString REZHIM)
 {
 	//sync_frames.setMaxWaitFrameTime((REZHIM == VTF) ? 50000 : 20000);
 	int rez = 0;
@@ -82,7 +82,7 @@ int MApplication::REZHIM_PRIEMA_MCA_impl(QString REZHIM)
 //---------------------------------------------------------------------------------------
 // Функция "Завершение сеанса связи"
 //
-int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
+int MApplication::ZAVERSHENIE_SEANSA_MPSH()
 {
 	if (isCVK)  return ZAVERSHENIE_SEANSA_MPSH_impl_CVK();
 	else	    return this->EndSeanSv_PUOP();
@@ -90,7 +90,7 @@ int MApplication::ZAVERSHENIE_SEANSA_MPSH_impl()
 //---------------------------------------------------------------------------------------
 // Функция "Задание на работу КА"
 //
-int MApplication::ZADANIE_RAB_KA_impl(int KA, int SI)
+int MApplication::ZADANIE_RAB_KA(int KA, int SI)
 {
 	if (isCVK)  return ZADANIE_RAB_KA_impl_CVK(KA, SI);
 	else		return ZADANIE_RAB_KA_PUOP(KA, SI);
@@ -461,7 +461,7 @@ int MApplication::ZADANIE_RAB_KA_impl_CVK(int KA, int SI)
 	return res;
 }
 //---------------------------------------------------------------------------------------
-int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
+int MApplication::VYBOR_UST_UPR_MPSH_MPR(QString UST)
 {
 	isCVK = (UST == "ЦВК");
 	if(!isCVK && MCA_LIB)
@@ -474,28 +474,28 @@ int MApplication::VYBOR_UST_UPR_MPSH_MPR_impl(QString UST)
 	return SUCCESS;
 }
 
-int MApplication::VYBOR_UST_UPR_IBEP_impl(QString UST)
+int MApplication::VYBOR_UST_UPR_IBEP(QString UST)
 {
 	isCVK_IBEP = (UST == "ЦВК");
 	return SUCCESS;
 }
 //---------------------------------------------------------------------------------------
-int MApplication::UST_SIGNAL_MPSH_MPR_impl(QString UST, int KR, QString SIGNAL)
+int MApplication::UST_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL)
 {
 	return UST_SIGNAL_MPSH_MPR_PUOP(UST,KR,SIGNAL);
 }
 //---------------------------------------------------------------------------------------
-int MApplication::SNYAT_SIGNAL_MPSH_MPR_impl(QString UST, int KR, QString SIGNAL)
+int MApplication::SNYAT_SIGNAL_MPSH_MPR(QString UST, int KR, QString SIGNAL)
 {
 	return SNYAT_SIGNAL_MPSH_MPR_PUOP(UST,KR,SIGNAL);
 }
 //---------------------------------------------------------------------------------------
-int MApplication::SCHIT_SOST_LINIJ_MPSH_MPR_impl(QString UST, int KR)
+int MApplication::SCHIT_SOST_LINIJ_MPSH_MPR(QString UST, int KR)
 {
 	return SCHIT_SOST_LINIJ_MPSH_MPR_PUOP(UST, KR);
 }
 //---------------------------------------------------------------------------------------
-int MApplication::VYDAT_KMD_MPSH_MPR_impl(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1)
+int MApplication::VYDAT_KMD_MPSH_MPR(int ADR, int PODADR, QString NAPR, int CHSD, QVariantList SD1)
 {
 	return VYDAT_KMD_MPSH_MPR_PUOP(ADR, PODADR, NAPR, CHSD, SD1);
 }
