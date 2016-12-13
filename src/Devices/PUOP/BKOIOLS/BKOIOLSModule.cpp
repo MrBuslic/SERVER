@@ -6,7 +6,7 @@
 #include <QTime>
 #include <QFileInfo>
 #include <QDir>
-#include "frameReceiver.h"
+//#include "frameReceiver.h"
 #pragma warning (pop)
 QString BKOIOLSModule::frametmpl = "%1.i%2";
 

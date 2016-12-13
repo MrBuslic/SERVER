@@ -38,6 +38,8 @@ fullyremove_impl(frame syncframes.cpp)
 fullyremove_impl(frame syncframes.h)
 fullyremove_impl(frame mchi_descriptor.hpp)
 fullyremove_impl(frame frameSettings.hpp)
+fullyremove_impl(BKOIOLS BKOIReceiver.h)
+fullyremove_impl(BKOIOLS BKOIReceiver.cpp)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include)
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
