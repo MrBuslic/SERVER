@@ -42,6 +42,7 @@ public:
 	void setDefaultPath(const QString& path);
 	void getStatus();
 	////////////////////////////////////
+	QVariantList Modules();
 };
 
 class RPC_bkoi2_SLOT_Thread : public RPC_SLOT_Thread

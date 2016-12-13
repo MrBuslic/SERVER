@@ -129,6 +129,7 @@ public:
 	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);
 	QVariant setDefaultPath(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
+	QVariant Modules(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

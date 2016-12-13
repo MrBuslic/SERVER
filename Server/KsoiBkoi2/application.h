@@ -85,7 +85,8 @@ class MApplication : public QObject
 	typedef boost::unordered_map<std::string, HWModule*> MODULE_LIST;
 	enum SRV_CON_RES {CON_CANCEL = 0, CON_SUCCESS = 1, CON_NEXT = 2};
 
-
+	///Свойство Modules содержит список подключенных модулей
+	Q_PROPERTY(QVariantList Modules READ QueryTestList)
 
 public:
 	MApplication(QObject *parent = 0);

@@ -181,7 +181,7 @@ MApplication::MApplication(QObject *parent)
 	{
 		SRMinit::Instance();
 		addModule<OLSModule>();
-
+		addModule<PSModule>();
 		addModule<STUFFModule>(false);
 		
 	}

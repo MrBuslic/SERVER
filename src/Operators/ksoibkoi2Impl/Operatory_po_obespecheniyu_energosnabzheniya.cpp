@@ -2,22 +2,30 @@
 int MApplication::VKL_PIT_BKOI(QString NAPR)
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 БКОИ");
+	ps_handler.switchDevice("РРџ Agilent N6705 Р‘РљРћР");
 	if (ps_handler.PS_IS_ON())
 	{
-		toProtocol("БКОИ включен ранее");
+		toProtocol("Р‘РљРћР РІРєР»СЋС‡РµРЅ СЂР°РЅРµРµ");
 		return SUCCESS;
 	}
-	ps_handler.PS_ON();
-	ps_handler.PS_SET_VOLT(NAPR.toDouble());
+	double napr = 0.0;
+	if (NAPR == "РќРћРњ")
+		napr = 27.0;
+	if (NAPR == "РњРРќ")
+		napr = 25.5;
+	if (NAPR == "РњРђРљРЎ")
+		napr = 29.0;
+
+	ps_handler.PS_SET_VOLT(napr);
 	ps_handler.PS_SET_CURR(5);
+	ps_handler.PS_ON();
 
 	return SUCCESS;
 }
 int MApplication::VKL_PIT_POMEXA_BKOI()
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 БКОИ");
+	ps_handler.switchDevice("РРџ Agilent N6705 Р‘РљРћР");
 	(*ps_handler)->PS_SET_POMEH(27, 1.5, 100);
 
 	return SUCCESS;
@@ -28,10 +36,10 @@ int MApplication::VYKL_PIT_BKOI()
 {
 
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 БКОИ");
+	ps_handler.switchDevice("РРџ Agilent N6705 Р‘РљРћР");
 	if (!ps_handler.PS_IS_ON())
 	{
-		toProtocol("БКОИ выключен ранее");
+		toProtocol("Р‘РљРћР РІС‹РєР»СЋС‡РµРЅ СЂР°РЅРµРµ");
 		return SUCCESS;
 	}
 	ps_handler.PS_OFF();
@@ -41,25 +49,25 @@ int MApplication::VKL_PIT_SERVIS()
 {
 
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 СЕРВИС");
+	ps_handler.switchDevice("РРџ Agilent N6705 РЎР•Р Р’РРЎ");
 	if (ps_handler.PS_IS_ON())
 	{
-		toProtocol("СЕРВИС включен ранее");
+		toProtocol("РЎР•Р Р’РРЎ РІРєР»СЋС‡РµРЅ СЂР°РЅРµРµ");
 		return SUCCESS;
 	}
-	ps_handler.PS_ON();
 	ps_handler.PS_SET_VOLT(9);
 	ps_handler.PS_SET_CURR(2);
+	ps_handler.PS_ON();
 
 	return SUCCESS;
 }
 int MApplication::VYKL_PIT_SERVIS()
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 СЕРВИС");
+	ps_handler.switchDevice("РРџ Agilent N6705 РЎР•Р Р’РРЎ");
 	if (!ps_handler.PS_IS_ON())
 	{
-		toProtocol("СЕРВИС выключен ранее");
+		toProtocol("РЎР•Р Р’РРЎ РІС‹РєР»СЋС‡РµРЅ СЂР°РЅРµРµ");
 		return SUCCESS;
 	}
 	ps_handler.PS_OFF();
@@ -68,23 +76,23 @@ int MApplication::VYKL_PIT_SERVIS()
 int MApplication::TOK_BKOI()
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 БКОИ");
+	ps_handler.switchDevice("РРџ Agilent N6705 Р‘РљРћР");
 	if (!ps_handler.PS_IS_ON())
 	{
-		toProtocol("БКОИ выключен");
+		toProtocol("Р‘РљРћР РІС‹РєР»СЋС‡РµРЅ");
 		return SUCCESS;
 	}
-	toProtocol(QString("Текущий ток БКОИ %1").arg(ps_handler.PS_GET_CURR()));
+	toProtocol(QString("РўРµРєСѓС‰РёР№ С‚РѕРє Р‘РљРћР %1").arg(ps_handler.PS_GET_CURR()));
 	return SUCCESS;
 }
 int MApplication::TOK_SERVIS()
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
-	ps_handler.switchDevice("ИП Agilent N6705 СЕРВИС");
+	ps_handler.switchDevice("РРџ Agilent N6705 РЎР•Р Р’РРЎ");
 	{
-		toProtocol("СЕРВИС выключен");
+		toProtocol("РЎР•Р Р’РРЎ РІС‹РєР»СЋС‡РµРЅ");
 		return SUCCESS;
 	}
-	toProtocol(QString("Текущий ток СЕРВИСА %1").arg(ps_handler.PS_GET_CURR()));
+	toProtocol(QString("РўРµРєСѓС‰РёР№ С‚РѕРє РЎР•Р Р’РРЎРђ %1").arg(ps_handler.PS_GET_CURR()));
 	return SUCCESS;
 }

@@ -7,11 +7,9 @@
 
 QString PSModule::ag_addr = "";
 QString PSModule::ps_addr = "";
-QString PSModule::ag05_addr = "";
 int PSModule::ps_num = 0;
 int PSModule::ag_port = 0;
 int PSModule::ps_port = 0;
-int PSModule::ag05_port = 0;
 
 PSModuleDevice::PSModuleDevice(char * _add_str, QString _addr, int _port) 
 	: HWDevice(), addr(_addr), port(_port), add_str(_add_str)
@@ -103,7 +101,7 @@ bool PSModuleDevice::selfTest()
 		ps_socket.readAll();
 	ps_socket.write("*TST?\r\n");
 	ps_socket.waitForBytesWritten(3000);
-	Sleep(100);
+	//Sleep(100);
 	ps_socket.waitForReadyRead(3000);
 	QString tmp = ps_socket.readAll();
 	bool tmp_ok;
@@ -130,7 +128,7 @@ double PSModuleDevice::PS_GET_VOLT()
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
 		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
-	Sleep(500);
+	//Sleep(500);
 	if(!ps_socket.waitForReadyRead(3000))
 		throw PS_Err(QString("Ошибка приема данных %1 %2").\
 		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
@@ -149,7 +147,7 @@ double PSModuleDevice::PS_GET_CURR()
 	if(!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
 		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
-	Sleep(500);
+	//Sleep(500);
 	if(!ps_socket.waitForReadyRead(3000))
 		throw PS_Err(QString("Ошибка приема данных %1 %2").\
 		arg(ps_socket.error()).arg(ps_socket.errorString()).toLocal8Bit(), 1);
@@ -158,25 +156,25 @@ double PSModuleDevice::PS_GET_CURR()
 
 void PSModuleDevice::PS_SET_POMEH(double _volt, double topstar, int freq)
 {
-	ps_socket.write(QString("ARB:FUNC:TYPE VOLT, (@1)").toLatin1());
-	ps_socket.write(QString("ARB:FUNC:SHAP PULS, (@1)").toLatin1());
-	ps_socket.write(QString("ARB:CURR:PULS:STAR 2, (@1)").toLatin1());
-	ps_socket.write(QString("ARB:VOLT:PULS:STAR %1, (@1)").arg(_volt - topstar).toLatin1());
-	ps_socket.write(QString("ARB:CURR:PULS:TOP 2, (@1)").toLatin1());
-	ps_socket.write(QString("ARB:VOLT:PULS:STAR %1, (@1)").arg(_volt + topstar).toLatin1());
-	ps_socket.write(QString("ARB:CURR:PULS:STAR:TIM %1, (@1)").arg(0.25/freq).toLatin1());
-	ps_socket.write(QString("ARB:VOLT:PULS:STAR:TIM %1, (@1)").arg(0.25 / freq).toLatin1());
-	ps_socket.write(QString("ARB:CURR:PULS:TOP:TIM %1, (@1)").arg(0.5 / freq).toLatin1());
-	ps_socket.write(QString("ARB:VOLT:PULS:TOP:TIM %1, (@1)").arg(0.5 / freq).toLatin1());
-	ps_socket.write(QString("ARB:CURR:PULS:END:TIM %1, (@1)").arg(0.25 / freq).toLatin1());
-	ps_socket.write(QString("ARB:VOLT:PULS:END:TIM %1, (@1)").arg(0.25 / freq).toLatin1());
+	ps_socket.write(QString("ARB:FUNC:TYPE VOLT, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("ARB:FUNC:SHAP PULS, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("ARB:CURR:PULS:STAR 2, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("ARB:VOLT:PULS:STAR %1, (@1)\r\n").arg(_volt - topstar).toLatin1());
+	ps_socket.write(QString("ARB:CURR:PULS:TOP 2, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("ARB:VOLT:PULS:TOP %1, (@1)\r\n").arg(_volt + topstar).toLatin1());
+	ps_socket.write(QString("ARB:CURR:PULS:STAR:TIM %1, (@1)\r\n").arg(0.25/freq).toLatin1());
+	ps_socket.write(QString("ARB:VOLT:PULS:STAR:TIM %1, (@1)\r\n").arg(0.25 / freq).toLatin1());
+	ps_socket.write(QString("ARB:CURR:PULS:TOP:TIM %1, (@1)\r\n").arg(0.5 / freq).toLatin1());
+	ps_socket.write(QString("ARB:VOLT:PULS:TOP:TIM %1, (@1)\r\n").arg(0.5 / freq).toLatin1());
+	ps_socket.write(QString("ARB:CURR:PULS:END:TIM %1, (@1)\r\n").arg(0.25 / freq).toLatin1());
+	ps_socket.write(QString("ARB:VOLT:PULS:END:TIM %1, (@1)\r\n").arg(0.25 / freq).toLatin1());
 
-	ps_socket.write(QString("ARB:COUN INF, (@1)").toLatin1());
-	ps_socket.write(QString("VOLT:MODE ARB, (@1)").toLatin1());
-	ps_socket.write(QString("TRIG:ARB:SOUR BUS").toLatin1());
-	ps_socket.write(QString("OUTP ON, (@1)").toLatin1());
-	ps_socket.write(QString("INIT:TRAN(@1)").toLatin1());
-	ps_socket.write(QString("*TRG").toLatin1());
+	ps_socket.write(QString("ARB:COUN INF, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("VOLT:MODE ARB, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("TRIG:ARB:SOUR BUS\r\n").toLatin1());
+	ps_socket.write(QString("OUTP ON, (@1)\r\n").toLatin1());
+	ps_socket.write(QString("INIT:TRAN (@1)\r\n").toLatin1());
+	ps_socket.write(QString("*TRG\r\n").toLatin1());
 
 	if (!ps_socket.waitForBytesWritten(3000))
 		throw PS_Err(QString("Ошибка передачи данных %1 %2").\
@@ -203,16 +201,21 @@ void PSModule::RenewDevices()
 		ps_port = config.GetInt("ps_port", 5025);
 		ag_addr = config.GetString("ag_addr", "192.168.1.105");
 		ag_port = config.GetInt("ag_port", 5025);
-		ag05_addr = config.GetString("ag_addr", "192.168.1.108");
-		ag05_port = config.GetInt("ag_port", 5025);
+
 #ifdef SECOND_SERVER
 		AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
+#else 
+#ifdef	BKOI2_SERVER
+		ag_addr = config.GetString("ag_addr", "192.168.1.104");
+		ag_port = config.GetInt("ag_port", 5025);
+		AddDevice<AgilentDevice>("ИП Agilent N6705 СЕРВИС", ", (@3)");
+		AddDevice<AgilentDevice>("ИП Agilent N6705 БКОИ", ", (@1)");
 #else
+		ag_addr = config.GetString("ag_addr", "192.168.1.105");
+		ag_port = config.GetInt("ag_port", 5025);
 		AddDevice<AgilentDevice>("ИП Agilent N6700 НИ", ", (@2)");
 		AddDevice<AgilentDevice>("ИП Agilent N6700 БКОИ", ", (@1)");
-		AddDevice<AgilentDevice>("ИП Agilent N6705 СЕРВИС", ", (@2)");
-		AddDevice<AgilentDevice>("ИП Agilent N6705 БКОИ", ", (@1)");
-
+#endif
 #endif
 	}
 	catch(std::exception& err)

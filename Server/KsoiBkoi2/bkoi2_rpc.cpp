@@ -516,3 +516,12 @@ void RPC_bkoi2_SLOT_Object::getStatus()
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
+QVariantList RPC_bkoi2_SLOT_Object::Modules()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call Modules");
+	dynamic_call("Modules()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished call Modules");
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished Modules");
+	return res.toList();
+}

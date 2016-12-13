@@ -237,10 +237,6 @@ public:
 	static QString ag_addr;
 	///Порт Agilent-а
 	static int ag_port;
-	//N7605 adres
-	static QString ag05_addr;
-	///Порт N7605
-	static int ag05_port;
 };
 
 

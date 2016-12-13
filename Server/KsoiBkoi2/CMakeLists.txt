@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 2.8)
 set(CMAKE_AUTOMOC ON)
 enable_language(CXX)
 
-add_definitions(-D__WIN32__)
+add_definitions(-D__WIN32__ -DBKOI2_SERVER)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
@@ -81,7 +81,7 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 
 add_executable(bkoisrv2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} 
 		${BKOI2_SERV_SOURCES} ${BKOI2_SERV_HEADERS} ${GEN_INTERFACES} 
-		${UKP_HEADERS} ${UKP_SOURCES} common.h)
+		${UKP_HEADERS} ${UKP_SOURCES} bkoi2.rc)
 target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
 												socket_rpc unols_32.lib VISA32.lib
 											 #LKALib.lib 

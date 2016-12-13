@@ -103,6 +103,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
+		operators_map["Modules()"] = &Socket_RPC_SLOT_Object::Modules;
 	}
 
 	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
@@ -973,4 +974,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	}
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
+	QVariant Socket_RPC_SLOT_Object::Modules(QVariantList& _values)
+	{
+		return app->QueryTestList();
+	}
 
