@@ -371,3 +371,17 @@ void RPC_mbk04_SLOT_Object::getStatus()
 	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call finished call getStatus");
 	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call finished getStatus");
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+
+QVariantList RPC_mbk04_SLOT_Object::Modules()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call Modules");
+	dynamic_call("Modules()", tmp_list);
+	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call finished call Modules");
+	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call finished Modules");
+	return res.toList();
+}

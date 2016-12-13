@@ -15,8 +15,8 @@
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
-
-
+#include "Counters.hpp"
+#include "cyclogram_vch\cyclogram_vch.h"
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
 //	#pragma comment(lib, "libboost_system-vc100-mt-gd-1_47.lib")
@@ -53,17 +53,24 @@ enum ERROR_CODES
 
 #include "Settings.h"
 
+///////////////to do  найи
+
+////////////////
 
 #include <windows.h>
 
 #include <iostream>
 #include <fstream>
 
+#include "HWModule.h"
+#include "BKOIReceiver.h"
+
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
-void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
+/*void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
 void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
-
+*/
 	/**
  *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
  *
@@ -84,16 +91,6 @@ public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
 	{
-	}
-// wstring -> QString
-	QString ws2qs(const std::wstring& str)
-	{
-		return (QString((const QChar*)str.c_str(), str.length()));
-	}
-// QString -> wstring
-	std::wstring qs2ws(const QString& str)
-	{
-		return (std::wstring((wchar_t*)str.unicode(), str.length()));
 	}
 	void toProtocols_send(QString message)
 	{
@@ -158,6 +155,7 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
+	static int maxFrames();
 private:
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
@@ -176,6 +174,7 @@ private:
 	 *	\param module - указатель на тестируемых модуль
 	 */
 	void FireTestEvent(HWModule* module);
+	
 public slots:
 	void stopWorking()
 	{
@@ -278,15 +277,10 @@ public slots:
 
 	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
 	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
-
-private:
-	//#include "Operatory_analiza_prinyatoj_iz_BKOI_kadrovoj_informacii_impl.hpp"
-	//#include "Operatory_po_obespecheniyu_energosnabzheniya_impl.hpp"
-	//#include "Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.hpp"
-	//#include "Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.hpp"
-/////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////
 public slots:
-/////////////////////////////////////////////////////////
+	void setDefaultPath(const QString& path);
+	/////////////////////////////////////////////////////////
 	void getStatus();	
 signals:
 	/**
@@ -333,6 +327,18 @@ signals:
 
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
 private:
+	///////////////////////////ДЛЯ АНАЛИЗА КАДРОВ !!!!!!!! Может перенести в отдельный модуль?
+	QString getPathForQ10Files(const QString& path);
+	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
+	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
+		QString&  IMYA_VYX_DIR,
+		int max = -1);
+	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
+	bool convertFrameToQ10(const QByteArray& ba, const QString& fname,
+		const QString& out_path);
+	///////////////////////////// КОНЕЦ ДЛЯ АНАЛИЗА
+private:
+	BKOIReceiver bkoi_receiver;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 
@@ -343,6 +349,10 @@ private:
 	SettingsManager m_config;
 	bool is_working;
 	QStringList startupErrors;
+	int latest_bv;
+	QFile frame_log_file;
+	static QString settings_fname;
+	int frmcount;
 };
 
 // Вывод сообщения в лог + возврат кода

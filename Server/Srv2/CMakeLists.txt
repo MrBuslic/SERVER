@@ -19,8 +19,10 @@ SET(SERV_HEADERS application.h STUFFModule.h threads.hpp)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
-ADD_KPA_COMPONENTS(PUOP Tools Operators srv2Impl PowerSource KP50 VVK IS4 OLS ADS MFSK24 MBASE MN8 MN3 RS422 OSC5 RFSK TEST_1003
-								 CRC NRPZ RRC101 RBStd serial_port Settings Generated_tables ResMgr Tools N9010A DPO4054B frame)
+
+
+ADD_KPA_COMPONENTS(PUOP Tools Operators srv2Impl BKOIOLS PowerSource KP50 VVK IS4 OLS ADS MFSK24 MBASE MN8 MN3 RS422 OSC5 RFSK TEST_1003
+                                 CRC NRPZ RRC101 RBStd serial_port Settings Generated_tables ResMgr Tools N9010A DPO4054B frame)
 
 
 #Реализованы в клиенте
@@ -41,8 +43,8 @@ include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SO
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.h
-					${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.cpp
-					${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
+                    ${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.cpp
+                    ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
                     ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.cpp
 )
 
@@ -57,8 +59,8 @@ foreach(srcFile ${KPA_COMPONENTS_SOURCES})
     string( TOLOWER "${srcFile}" tmp_fname )
     if(${srcFile} MATCHES "Operatory.*impl")
       list(APPEND OPERATORS_GEN ${srcFile})
-	elseif(${srcFile} MATCHES ".*_mock.*")
-	  list(APPEND MOCK_OBJECTS ${srcFile})
+    elseif(${srcFile} MATCHES ".*_mock.*")
+      list(APPEND MOCK_OBJECTS ${srcFile})
     elseif(${srcFile} MATCHES "Operatory.*cpp")
       list(APPEND OPERATORS ${srcFile})
     elseif(${tmp_fname} MATCHES "omnibus_lib")
@@ -82,10 +84,10 @@ source_group(MOCK FILES ${MOCK_OBJECTS})
 
 add_executable(comapp2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 target_link_libraries (comapp2 ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc
-											 unkp50_32.lib unmosc5_32.lib unvvk4.lib unis4.lib
-											 unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib 
-											 unmfsk24_32.lib Vtvm6068_32.lib unads128_32.lib
-											 VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib)
+                                             unkp50_32.lib unmosc5_32.lib unvvk4.lib unis4.lib
+                                             unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib 
+                                             unmfsk24_32.lib Vtvm6068_32.lib unads128_32.lib
+                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib)
 
 
 set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
@@ -95,12 +97,12 @@ set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
 
 ADD_CUSTOM_COMMAND(TARGET comapp2
-	PRE_BUILD
-	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} comapp2
+    PRE_BUILD
+    COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} comapp2
 )
 
 QT5_USE_MODULES(comapp2 Widgets Core Gui Network)
 IF(DEFINED SPO_TEST)	
-	add_subdirectory(tests_srv2)
-	add_dependencies(test_srv2 comapp2)
+    add_subdirectory(tests_srv2)
+    add_dependencies(test_srv2 comapp2)
 ENDIF()

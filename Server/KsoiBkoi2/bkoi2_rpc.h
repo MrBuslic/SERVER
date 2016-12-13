@@ -39,7 +39,9 @@ public:
 	int TOK_SERVIS();
 	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
 	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
+	void setDefaultPath(const QString& path);
 	void getStatus();
+	////////////////////////////////////
 };
 
 class RPC_bkoi2_SLOT_Thread : public RPC_SLOT_Thread

@@ -22,6 +22,7 @@ public:
 	bool set_lit(double n);
 	bool send_command(QString device_name, QString command_name, bool _on);
 	void error_Slot(QAbstractSocket::SocketError socketError);
+	////////////////////////////////////
 };
 
 class RPC_mbk07_SLOT_Thread : public RPC_SLOT_Thread

@@ -43,6 +43,7 @@ public:
 	virtual void PS_OFF();
 	virtual void PS_SLEW(double _slew);
 	virtual void PS_SENSE(bool _sense);
+	virtual void PS_SET_POMEH(double _volt, double topstar, int freq);
 	///Инициализация устройства
 	void init();
 	///Деинициализация устройства
@@ -81,6 +82,10 @@ public:
 	*	\brief Получение указателя на сокет связи с устройством
 	*	\returт Указателя на сокет связи с устройством
 	*/
+
+	
+
+
 	QTcpSocket* getSocket()
 	{
 		return &ps_socket;
@@ -100,6 +105,7 @@ private:
 	QString addr;
 	///Порт команд на устройстве
 	int port;
+
 };
 
 /**
@@ -214,6 +220,9 @@ public:
 	*	\brief Возвращает текстовое имя модуля для его идентификации
 	*	\return Имя модуля
 	*/
+
+
+
 	static QString getNamePrefix()
 	{
 		return "ИП";
@@ -228,6 +237,10 @@ public:
 	static QString ag_addr;
 	///Порт Agilent-а
 	static int ag_port;
+	//N7605 adres
+	static QString ag05_addr;
+	///Порт N7605
+	static int ag05_port;
 };
 
 

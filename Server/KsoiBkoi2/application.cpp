@@ -3,9 +3,10 @@
 
 #pragma warning (push, 0)
 #include <QDialog>
+#include <QDir>
 #pragma warning (pop)
 
-
+#include "BKOIOLSModule.h"
 #include "client/windows/crash_generation/client_info.h"
 #include "client/windows/handler/exception_handler.h"
 
@@ -15,10 +16,10 @@
 #include "client/windows/crash_generation/crash_generation_client.h"
 
 #include "boost/lambda/lambda.hpp"
-#include "boost/lambda/bind.hpp"
+/*#include "boost/lambda/bind.hpp"
 
 #include "common/windows/string_utils-inl.h"
-#include "common/windows/guid_string.h"
+#include "common/windows/guid_string.h"*/
 
 using namespace google_breakpad;
 
@@ -38,7 +39,7 @@ void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVari
 	}
 }
 
-void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map)
+/*void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map)
 {
 	std::for_each(m_list.begin(), m_list.end(), 
 		[m_map](const QVariant& val)
@@ -69,7 +70,9 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 		QVariantList& v_list = m_list.at(i).toList();
 		(*m_map)[v_list.at(0).toInt()] = v_list.at(1).toInt();
 	}
-}
+}*/
+
+QString MApplication::settings_fname = "settings.txt";
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), 
@@ -389,6 +392,189 @@ bool MApplication::ask_user(QString message, int _default)
 		toProtocol(tr("Прервано по запросу оператора."));
 	return (flag==0);
 }
+
+
+
+////////////////////to do GET IN THE FCKN MODULE?!
+int MApplication::maxFrames()
+{
+	int default_val = 250;
+
+	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname,
+		QSettings::IniFormat);
+	QString key = "max_frames";
+	if (!settings.contains(key))
+	{
+		settings.setValue(key, default_val);
+		settings.sync();
+	}
+	int val = settings.value(key, default_val).toInt();
+	if (val <= 0)
+		val = default_val;
+
+	return val;
+}
+
+void VciDataInQ10Header(const VideoCadrInfo* vci, const int q10_header_size, QByteArray& ba)
+{
+	std::fill_n(ba.begin(), q10_header_size, 0);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->count_number, 1);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->string_number, 5);
+
+	int i = q10_header_size - 1;
+	foreach(quint16 val, vci->array_video)
+	{
+		ba[++i] = char(val);
+		ba[++i] = char(val >> 8);
+	}
+}
+
+bool MApplication::convertFrameToQ10(const QByteArray& ba, const QString& fname,
+	const QString& out_path)
+{
+	bool res = true;
+
+	ProcessFrameInf& pfi = bkoi_receiver.getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+	QFile file(fname);
+	QFileInfo fi(file);
+	QLinkedList<VideoCadrInfo*> tmp_vect;
+	QString tmp_str = "";
+	if (!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
+	{
+		toProtocol(tmp_str);
+		res = false;
+	}
+
+	foreach(VideoCadrInfo* vci, tmp_vect)
+	{
+		QString tmp_name = QString("%1/%2_%3.q10").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);
+		QFile file(tmp_name);
+		file.open(QIODevice::WriteOnly);
+		const int q10_header_size = bkoi_desc.getQ10HeaderSize();
+		QByteArray ret_ba;
+		ret_ba.resize(q10_header_size + vci->array_video.count() * 2);
+		VciDataInQ10Header(vci, q10_header_size, ret_ba);
+
+		file.write(ret_ba);
+		file.close();
+
+		QString mask_name = QString("%1/%2_%3_mask.bin").arg(out_path).arg(fi.completeBaseName()).arg(vci->type);
+		QFile M_file(mask_name);
+		M_file.open(QIODevice::WriteOnly);
+		M_file.write(vci->mask);
+		M_file.close();
+	}
+	bkoi_desc.clearVideoInf();
+
+	return res;
+}
+
+int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
+	QString& IMYA_VYX_DIR,
+	int max)
+{
+	int res = SUCCESS;
+	if (!FrameConverter::checkDirPath(IMYA_VX_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_VX_DIR));
+		return LOGIC_ERROR;
+	}
+
+	if (!FrameConverter::checkDirPath(IMYA_VYX_DIR))
+		QDir(QCoreApplication::applicationDirPath()).mkpath(IMYA_VYX_DIR);
+
+	QDir vx_dir(IMYA_VX_DIR), vyx_dir(IMYA_VYX_DIR);
+
+	QString in_path = vx_dir.absolutePath();
+
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
+	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	for (int i = 0; i < end; ++i)
+	{
+		const QString& fname = files.at(i);
+		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		toProtocol(QString("Преобразование файла %1 в q10...").arg(tmp_fname));
+		QFile file(tmp_fname);
+		if (!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(fname));
+			res = LOGIC_ERROR;
+			continue;
+		}
+		if (!convertFrameToQ10(file.readAll(), file.fileName(), IMYA_VYX_DIR))
+		{
+			toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
+			res = LOGIC_ERROR;
+		}
+	}
+
+	return res;
+}
+
+///Для удаления временных папок в операторе КОНТРОЛЬ_СИ_БАО
+bool removeDir(const QString & dirName)
+{
+	bool result = true;
+	QDir dir(dirName);
+
+	if (dir.exists(dirName))
+	{
+		Q_FOREACH(QFileInfo info, dir.entryInfoList(QDir::NoDotAndDotDot | QDir::System
+			| QDir::Hidden | QDir::AllDirs | QDir::Files, QDir::DirsFirst))
+		{
+			if (info.isDir())
+				result = removeDir(info.absoluteFilePath());
+			else
+				result = QFile::remove(info.absoluteFilePath());
+
+			if (!result)
+				return result;
+		}
+		result = dir.rmdir(dirName);
+	}
+	return result;
+}
+
+QString MApplication::getPathForQ10Files(const QString& path)
+{
+	QDir dir(path);
+	QStringList files = dir.entryList(QStringList() << QString("*.q10"), QDir::NoDotAndDotDot | QDir::Files);
+	if (files.count())
+		return path;
+
+	QString q10_path = QCoreApplication::applicationDirPath() + "/tmp_dir_for_convert_Q10";
+	removeDir(q10_path);
+	QString tmp_path = path;
+	PREOBRAZ_KADR_V_KU10_With_Max_Limit(tmp_path, q10_path);
+
+	return q10_path;
+}
+
+void MApplication::setDefaultPath(const QString& path)
+{
+	bool res = false;
+	try
+	{
+		res = bkoi_receiver.setDefaultPath(path);
+	}
+	catch (std::exception& err)
+	{
+		toProtocol(QString(typeid(err).name()) + "(Кадровый сервер). " + err.what());
+	}
+	catch (...)
+	{
+		toProtocol(QString("Неизвестная ошибка в Кадровом сервере в setDefaultPath %1:%2").arg(__FILE__).arg(__LINE__));
+	}
+
+	if (res)
+		toProtocol(QString("Текущий путь приема кадров по умолчанию %1").arg(path));
+	else
+		toProtocol(QString("Ошибка смены директории приема кадров по умолчанию: невозможно создать путь %1")
+		.arg(path));
+}
+////////////
 
 // TODO: remove?
 #define ASK_FOR_PROCEED \

@@ -127,6 +127,7 @@ public:
 	QVariant TOK_SERVIS(QVariantList& _values);
 	QVariant ZAPUSK_PRIYOM_BKOI(QVariantList& _values);
 	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);
+	QVariant setDefaultPath(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 public slots:
 	void read_data();

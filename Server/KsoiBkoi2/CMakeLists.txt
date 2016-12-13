@@ -24,7 +24,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS Settings PowerSource Tools)
+ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS Settings PowerSource Tools BKOI frame ResMgr cyclogram_vch)
 
 
 #TODO - Возможно нужно потом убрать:
@@ -66,6 +66,12 @@ foreach(srcFile ${KPA_COMPONENTS_SOURCES})
     endif()
 endforeach(srcFile)
 
+fullyremove_impl(cyclogram_vch cyclogram_vch.h)
+fullyremove_impl(cyclogram_vch cyclogram_vch.cpp)
+
+SET(UKP_SOURCES ../../COMMonitor/UKP/ukp_data.cpp ../../COMMonitor/UKP/ukp_receiver.cpp)
+SET(UKP_HEADERS ../../COMMonitor/UKP/ukp_data.h ../../COMMonitor/UKP/ukp_receiver.h)
+
 source_group(_Operators\\Generated FILES ${OPERATORS_GEN})
 source_group(_Operators FILES ${OPERATORS})
 source_group(_Devices\\Other FILES ${DEVICES_MISC})
@@ -73,11 +79,15 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 #source_group(MOC FILES ${MOC_SOURCES})
 
-add_executable(bkoisrv2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${BKOI2_SERV_SOURCES} ${BKOI2_SERV_HEADERS} ${GEN_INTERFACES} common.h)
+add_executable(bkoisrv2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} 
+		${BKOI2_SERV_SOURCES} ${BKOI2_SERV_HEADERS} ${GEN_INTERFACES} 
+		${UKP_HEADERS} ${UKP_SOURCES} common.h)
 target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
 												socket_rpc unols_32.lib VISA32.lib
 											 #LKALib.lib 
-											 common.lib crash_generation_client.lib exception_handler.lib)
+											 common.lib crash_generation_client.lib 
+											 exception_handler.lib
+											 fm_o1_dll.lib)
 
 set_target_properties(bkoisrv2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 

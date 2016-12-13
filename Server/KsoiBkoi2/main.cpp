@@ -37,4 +37,5 @@ int main(int argc, char **argv)
 	{
 		SErrorLog::Instance().writeln("Критическая ошибка");
 	}
+	return 1;
 }

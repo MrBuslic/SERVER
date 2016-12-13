@@ -494,6 +494,15 @@ int RPC_bkoi2_SLOT_Object::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VYGRUZKA_PRIYOM_BKOI");
 	return res.toInt();
 }
+void RPC_bkoi2_SLOT_Object::setDefaultPath(const QString& path)
+{
+	QVariantList tmp_list;
+	tmp_list << path;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call setDefaultPath");
+	dynamic_call("setDefaultPath(QString&)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished call setDefaultPath");
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished setDefaultPath");
+}
 void RPC_bkoi2_SLOT_Object::getStatus()
 {
 	QVariantList tmp_list;
@@ -502,3 +511,8 @@ void RPC_bkoi2_SLOT_Object::getStatus()
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished call getStatus");
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished getStatus");
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+

@@ -1142,3 +1142,26 @@ void RPC_comappFrame_SLOT_Object::imitInfUpdate(QVariantList new_inf, int type)
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished call imitInfUpdate");
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished imitInfUpdate");
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+
+QVariantList RPC_comappFrame_SLOT_Object::Modules()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call Modules");
+	dynamic_call("Modules()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished call Modules");
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished Modules");
+	return res.toList();
+}
+int RPC_comappFrame_SLOT_Object::prop_RECEIVE_MKI_FRAMES_COUNT()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call prop_RECEIVE_MKI_FRAMES_COUNT");
+	dynamic_call("prop_RECEIVE_MKI_FRAMES_COUNT()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished call prop_RECEIVE_MKI_FRAMES_COUNT");
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished prop_RECEIVE_MKI_FRAMES_COUNT");
+	return res.toInt();
+}

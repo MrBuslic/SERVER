@@ -227,6 +227,7 @@ public:
 	*/
 	void mpshr_init();
 	void bkoi_init(int rezh);
+	void bkoi_init_read();
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
@@ -272,6 +273,7 @@ public:
 	///Признак окончания выдачи строки
 	static bool string_end;
 	static bool m_sent;
+	static bool m_read;
 	static QMutex string_end_mutex;
 
 	void set_frame_mode(QString _mode);
@@ -284,8 +286,12 @@ public:
 	int get_state();
 	///Ожидание окончания приема данных
 	void wait_received(int count);
+	void config_ols_recieve(ViInt32 freq, ViInt32 count);
+	void save_from_ols(QString path);
+	int getFrameInfo();
 private:
 	int _rezh;
+	int framenum;
 	QString frame_type;
 	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);
 	QMap<QString, int> frame_modes;

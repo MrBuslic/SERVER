@@ -1342,3 +1342,71 @@ bool RPC_comapp2_SLOT_Object::connect_to_monitor()
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished connect_to_monitor");
 	return res.toBool();
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+
+QVariantList RPC_comapp2_SLOT_Object::Modules()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call Modules");
+	dynamic_call("Modules()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call Modules");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished Modules");
+	return res.toList();
+}
+double RPC_comapp2_SLOT_Object::AI_U_MINUS()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call AI_U_MINUS");
+	dynamic_call("AI_U_MINUS()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call AI_U_MINUS");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished AI_U_MINUS");
+	return res.toDouble();
+}
+double RPC_comapp2_SLOT_Object::AI_U_PLUS()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call AI_U_PLUS");
+	dynamic_call("AI_U_PLUS()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call AI_U_PLUS");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished AI_U_PLUS");
+	return res.toDouble();
+}
+double RPC_comapp2_SLOT_Object::AI_t()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call AI_t");
+	dynamic_call("AI_t()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call AI_t");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished AI_t");
+	return res.toDouble();
+}
+int RPC_comapp2_SLOT_Object::NORMA_NPK_MOSCH()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call NORMA_NPK_MOSCH");
+	dynamic_call("NORMA_NPK_MOSCH()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call NORMA_NPK_MOSCH");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished NORMA_NPK_MOSCH");
+	return res.toInt();
+}
+int RPC_comapp2_SLOT_Object::NORMA_NPK_AI()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call NORMA_NPK_AI");
+	dynamic_call("NORMA_NPK_AI()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call NORMA_NPK_AI");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished NORMA_NPK_AI");
+	return res.toInt();
+}
+QVariantList RPC_comapp2_SLOT_Object::TOKI()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call TOKI");
+	dynamic_call("TOKI()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished call TOKI");
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished TOKI");
+	return res.toList();
+}

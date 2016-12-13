@@ -519,3 +519,44 @@ bool RPC_bkoi1_SLOT_Object::connect_to_monitor()
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished connect_to_monitor");
 	return res.toBool();
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+
+QVariantList RPC_bkoi1_SLOT_Object::Modules()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call Modules");
+	dynamic_call("Modules()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished call Modules");
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished Modules");
+	return res.toList();
+}
+QVariantList RPC_bkoi1_SLOT_Object::MKO_buf()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call MKO_buf");
+	dynamic_call("MKO_buf()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished call MKO_buf");
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished MKO_buf");
+	return res.toList();
+}
+int RPC_bkoi1_SLOT_Object::prop_OS()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call prop_OS");
+	dynamic_call("prop_OS()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished call prop_OS");
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished prop_OS");
+	return res.toInt();
+}
+bool RPC_bkoi1_SLOT_Object::prop_EXCHANGE_FLAG()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call prop_EXCHANGE_FLAG");
+	dynamic_call("prop_EXCHANGE_FLAG()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished call prop_EXCHANGE_FLAG");
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished prop_EXCHANGE_FLAG");
+	return res.toBool();
+}

@@ -2,6 +2,7 @@
 #include "ADSModule.h"
 #include "OLSModule.h"
 #include "FRAMEModule.h"
+#include "BKOIOLSModule.h"
 #include <QSettings>
 
 STUFFModule::STUFFModule()

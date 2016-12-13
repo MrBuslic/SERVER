@@ -1,6 +1,7 @@
 #include "application.h"
 #include "frameSettings.hpp"
 #include <QDir>
+#include "BKOIOLSModule.h"
 
 class DataGenerator
 {

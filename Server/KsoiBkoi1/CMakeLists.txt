@@ -18,7 +18,7 @@ include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
 ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO USU OLS FOI KPI PUPS733 MFSK24
-                   MBASE CRC Settings Generated_tables ResMgr xch_mon Tools)
+                   MBASE CRC Settings Generated_tables ResMgr xch_mon Tools BKOI)
 
 
 #TODO - Возможно нужно потом убрать:

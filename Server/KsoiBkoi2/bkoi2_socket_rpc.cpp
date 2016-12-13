@@ -99,6 +99,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["TOK_SERVIS()"] = &Socket_RPC_SLOT_Object::TOK_SERVIS;
 		operators_map["ZAPUSK_PRIYOM_BKOI(QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI;
 		operators_map["VYGRUZKA_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI;
+		operators_map["setDefaultPath(QString&)"] = &Socket_RPC_SLOT_Object::setDefaultPath;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -929,6 +930,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			app->toProtocols_send("Неизвестное исключение");
 			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::setDefaultPath(QVariantList& _values)
+	{
+		try
+		{
+			QString path = _values.at(0).value<QString>();
+			app->setDefaultPath(path);
+			_values[0] = path;
+			with_return = true;
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 0;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 0;
 		}
 	}
 	QVariant Socket_RPC_SLOT_Object::getStatus(QVariantList& _values)

@@ -38,6 +38,11 @@ public:
 	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK);
 	void getStatus();
 	bool connect_to_monitor();
+	////////////////////////////////////
+	QVariantList Modules();
+	QVariantList MKO_buf();
+	int prop_OS();
+	bool prop_EXCHANGE_FLAG();
 };
 
 class RPC_bkoi1_SLOT_Thread : public RPC_SLOT_Thread

@@ -11,6 +11,7 @@
 
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::m_sent = false;
+bool OLSModuleDevice::m_read = false;
 bool OLSModuleDevice::received = false;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
@@ -115,6 +116,17 @@ void _VI_FUNCH myOLSCallback_m(ViSession  vi,
 	}
 }
 
+void _VI_FUNCH myOLSCallback_m_read(ViSession  vi,
+	ViUInt16 _event)
+{
+	if (_event & 0x2)
+		SSignalClass::Instance().toProtocol("Принят очередной кадр");
+	if (_event & 0x4)
+	{
+		SSignalClass::Instance().toProtocol("Все кадры приняты");
+		OLSModuleDevice::m_read = true;
+	}
+}
 
 void Chan_group::set_mask(VERY_LONG _mask, int n)
 {
@@ -719,6 +731,23 @@ void OLSModuleDevice::bkoi_init(int rezh)
 	throw_error(stat, "Config_handler");
 }
 
+void OLSModuleDevice::bkoi_init_read()
+{
+	int stat;
+
+	ViUInt32 tmp_buf;
+	stat = unols_mModuleType_Q(handler, &tmp_buf);
+	throw_error(stat, "Type_Q");
+	if (tmp_buf == 0)
+	{
+		stat = unols_mPrgPLD(handler, 1);
+		throw_error(stat);
+	}
+
+	stat = unols_mConfig_handlerKR(handler, &myOLSCallback_m_read, 0xF);
+	throw_error(stat, "Config_handler");
+}
+
 void OLSModuleDevice::frame_init()
 {
 	int stat;
@@ -1137,3 +1166,41 @@ int OLSModuleDevice::get_state()
 	throw_error(stat);
 	return flag;
 }
+
+void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
+{
+	
+	int stat = unols_mSet_freqKR(handler, freq);
+	throw_error(stat);
+	stat = unols_mConfig_modeKR(handler, count);
+	frame_count = int(count);
+	throw_error(stat);
+	stat = unols_mStart(handler, 1);
+	throw_error(stat);
+}
+
+void OLSModuleDevice::save_from_ols(QString path)
+{
+	QByteArray ar = path.toLatin1();
+	char* chpath = ar.data();
+	if (m_read)
+	{
+		framenum = 1;
+		for (int i = 1; i <= frame_count; i++)
+		{
+			int stat = unols_mRead_dataKR(handler, i, chpath);
+			++framenum;
+			throw_error(stat);
+		}
+		m_read = false;
+	}
+	else
+		SSignalClass::Instance().toProtocol("Не все кадры приняты");
+
+}
+
+int OLSModuleDevice::getFrameInfo()
+{
+	return framenum;
+}
+

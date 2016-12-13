@@ -112,6 +112,14 @@ public:
 	int STOP_IMIT_BKOI();
 	void getStatus();
 	bool connect_to_monitor();
+	////////////////////////////////////
+	QVariantList Modules();
+	double AI_U_MINUS();
+	double AI_U_PLUS();
+	double AI_t();
+	int NORMA_NPK_MOSCH();
+	int NORMA_NPK_AI();
+	QVariantList TOKI();
 };
 
 class RPC_comapp2_SLOT_Thread : public RPC_SLOT_Thread

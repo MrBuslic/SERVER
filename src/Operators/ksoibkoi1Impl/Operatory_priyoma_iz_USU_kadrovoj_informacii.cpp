@@ -2,9 +2,24 @@
 
 int MApplication::VYGRUZKA_PRIYOM_USU(QString IMYA)
 {
+	USUModuleDevice* usu_dev = (*getModuleReference<USUModule>());
+	usu_dev->savetofile_data(IMYA);
+
 	return SUCCESS;
 }
 int MApplication::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)
 {
+	USUModuleDevice* usu_dev = (*getModuleReference<USUModule>());
+	usu_dev->set_code_usu(KOD);
+
+	bool danet;
+	if (RAZR == "8")
+		danet = false;
+	else if (RAZR == "16")
+		danet = true;
+	else
+	LOG_AND_RETURN("Неверная разрядность", ARGUMENT_ERROR);
+
+	usu_dev->read_data(GLUB, danet);
 	return SUCCESS;
 }
