@@ -1,0 +1,33 @@
+#pragma once
+#include "USUModuleDevice.h"
+
+
+
+/**
+*	\class KPRDModule
+*	\brief Класс модуля КПРД
+*/
+class USUModule : public Dereferencer<USUModuleDevice>
+{
+private:
+	USUModule();
+	friend struct Loki::CreateUsingNew<USUModule>;
+public:
+	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief Самотестирование
+	*
+	*  \param device - имя устройства
+	*/
+	bool selfTest(const QString& device);
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
+	static QString getNamePrefix();
+	///Заглушка обновления списка устройств
+	void RenewDevices();
+
+
+};
+SINGLETON_DEF(USUModule);
