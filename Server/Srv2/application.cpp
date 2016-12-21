@@ -565,12 +565,12 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->switch_chan_off(SUM,102);
 		vvk->switch_chan_on(SUM,"13,110");
 		vvk->switch_chan_on(EI,14);
-	
+		Sleep(3000);
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
 		double U1 = is4->get_value();
 	
-		if ( U1 < 9,9)
+		if ( U1 < 9.9)
 		{
 			is4->prepare_for_u();
 			U1 = is4->get_value();
@@ -583,18 +583,20 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->switch_chan_off(SUM,110);
 		vvk->switch_chan_on(SUM,102);
 		vvk->switch_chan_on(EI,110);
-	
+		Sleep(3000);
+
 		double U2 = is4->get_value();
 	
-		if( U2 < 9,9 )
+		if( U2 < 9.9 )
 		{
 			is4->prepare_for_u();
 			U2 = is4->get_value();
 			is4->prepare_for_u(2);
 		}
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
+
 		U1 = std::abs(U1);
 		U2 = std::abs(U2);
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
 		Rplus = Rizm*((Ubs-U1)/U2-1);
 		Rmin = Rizm*((Ubs-U2)/U1-1);
