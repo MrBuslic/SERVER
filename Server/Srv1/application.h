@@ -425,6 +425,9 @@ private:
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 
 	AB_Imitator* get_ab_imitator(int MKO, int ADR);
+	int BUP_E_9;
+	int BUP_E_19;
+	int BUP_E_20;
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
 	{

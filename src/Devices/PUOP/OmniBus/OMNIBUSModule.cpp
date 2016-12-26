@@ -108,6 +108,10 @@ OMNIBUSModule::OMNIBUSModule()
 		if (directives.find(keys.at(i))!=directives.end())
 			directives[keys.at(i)].second/*timeout*/ = timeout_settings.value(keys.at(i)).toInt();
 
+	BUP_E_9 = 0;
+	BUP_E_19 = 0;
+	BUP_E_20 = 0;
+
 }
 
 void OMNIBUSModule::RenewDevices()
@@ -359,6 +363,68 @@ int OMNIBUSModule::getAwaitedOS()
 void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const QList<QVariant>& SDN_)
 {
 	QString tmp(IMYA);
+	// Алгоритм невозможности одновременного включения  двух каналов БУП-Е
+	//short tmp_cwd = BTI1553_ValPackCWD(4, 0, 28, 1);
+	//tmp_cwd = 9089 = 0x2381
+	if (((A == 4) && (P_A == 28)) || ((IMYA == "НЕПКОМ") && (A == 0x2381)))
+	{
+		if (SDN_.size() != 1)
+			throw std::exception((QString("Команда %1 принимает 1 слово").arg(IMYA)).toLocal8Bit());
+		int SD = SDN_.at(0).toInt();
+		//БУП-Е-9
+		
+		if ((SD == 0x1020) || (SD == 0x1040) || (SD == 0x1080))
+		{
+			if (BUP_E_9 != 3 && SD != 0x1080)
+				throw std::exception((QString("Попытка включения БУП-Е-9 без его выключения заблокирована!").toLocal8Bit()));
+			if (SD == 0x1020)
+				/*сост_буп_9 = вкл1*/
+				BUP_E_9 = 1;
+			else
+			if (SD == 0x1040)
+				/*сост_буп_9 = вкл2*/
+				BUP_E_9 = 2;
+			else
+			if (SD == 0x1080)
+				/*сост_буп_9 = выкл*/
+				BUP_E_9 = 3;			
+		}
+		//БУП-Е-19
+		if ((SD == 0x5040) || (SD == 0x6040) || (SD == 0x3040))
+		{
+			if (BUP_E_19 != 3 && SD != 0x3040)
+				throw std::exception((QString("Попытка включения БУП-Е-19 без его выключения заблокирована!").toLocal8Bit()));
+			if (SD == 0x5040)
+				/*сост_буп_9 = вкл1*/
+				BUP_E_19 = 1;
+			else
+			if (SD == 0x6040)
+				/*сост_буп_9 = вкл2*/
+				BUP_E_19 = 2;
+			else
+			if (SD == 0x3040)
+				/*сост_буп_9 = выкл*/
+				BUP_E_19 = 3;
+		}
+		//БУП-Е-20
+		if ((SD == 0x5080) || (SD == 0x6080) || (SD == 0x3080))
+		{
+			if (BUP_E_20 != 3 && SD != 0x3080)
+				throw std::exception((QString("Попытка включения БУП-Е-9 без его выключения заблокирована!").toLocal8Bit()));
+			if (SD == 0x5080)
+				/*сост_буп_9 = вкл1*/
+				BUP_E_20 = 1;
+			else
+			if (SD == 0x6080)
+				/*сост_буп_9 = вкл2*/
+				BUP_E_20 = 2;
+			else
+			if (SD == 0x3080)
+				/*сост_буп_9 = выкл*/
+				BUP_E_20 = 3;
+		}
+	}
+
 	if (IMYA.startsWith("АБ"))
 	{
 		TPO_COMMAND::const_iterator cmd = tpo_commands.find(IMYA);

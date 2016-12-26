@@ -157,6 +157,11 @@ private:
 	FOI_Interface* foi_handler;
 	bool under_control;
 	int restr_counter;
+	/// Состояния БУП-Е; 0 - неопр., 1 - вкл1, 2 - вкл2, 3 - выкл.
+	int BUP_E_9;
+	int BUP_E_19;
+	int BUP_E_20;
+	///
 public:
 	///Перечисление подадресов используемых для взаимодействия с ТТПО
 	enum PORTS
