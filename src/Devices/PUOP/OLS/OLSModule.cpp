@@ -653,7 +653,7 @@ void OLSModuleDevice::mbk04_init()
 
 	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
 	//регистрация ... после форм-я - тек сост
-	stat = unols_config_channel(handler, REGISTER | GENERATOR, both_mask, both_mask, 1);
+	stat = unols_config_channel(handler, REGISTER | GENERATOR, both_mask, both_mask, 0);
 	throw_error(stat);
 
 	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };

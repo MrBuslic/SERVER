@@ -65,8 +65,8 @@ MApplication::MApplication(QObject *parent)
 	signalObj = &SSignalClass::Instance();
 
 	QString ip_str = m_config.GetString("comappFrame_server_ip", "");
-	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 20001);
-	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 20002);
+	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 0x20005);
+	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 0x20006);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
