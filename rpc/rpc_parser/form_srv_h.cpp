@@ -16,7 +16,6 @@ void RPC_PARSER::form_srv_h()
 	out << "#include <QTcpServer>\n";
 	out << "#include <QTcpSocket>\n";
 	out << QString("#include \"%1\"\n").arg(QFileInfo(source_file).fileName());
-	out << "#include <boost/shared_ptr.hpp>\n";
 	out << "\n";
 	out << "#include <QWidget>\n";
 	out << "#include <QTextEdit>\n";
@@ -98,7 +97,7 @@ void RPC_PARSER::form_srv_h()
 	out << "private:\n";
 	out << "	QTcpServer* rpc_server;\n";
 	out << QString("	%1* app;\n").arg(class_name);
-	out << "	QList<boost::shared_ptr<Socket_RPC_SIGNAL_Object> > rpc_objects;\n";
+	out << "	QList<std::shared_ptr<Socket_RPC_SIGNAL_Object> > rpc_objects;\n";
 	out << "};\n";
 	out << "\n";
 	out << "class Socket_RPC_SIGNAL_Thread : public QThread\n";
@@ -170,7 +169,7 @@ void RPC_PARSER::form_srv_h()
 	out << "private:\n";
 	out << "	QTcpServer* rpc_server;\n";
 	out << QString("	%1* app;\n").arg(class_name);;
-	out << "	QList<boost::shared_ptr<Socket_RPC_SLOT_Object> > rpc_objects;\n";
+	out << "	QList<std::shared_ptr<Socket_RPC_SLOT_Object> > rpc_objects;\n";
 	out << "};\n";
 	out << "\n";
 	out << "class Socket_RPC_SLOT_Thread : public QThread\n";
