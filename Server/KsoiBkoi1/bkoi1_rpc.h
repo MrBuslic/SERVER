@@ -10,6 +10,7 @@ public:
 	RPC_bkoi1_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("bkoi1_slot_obj");}
 	virtual void connect_to_server();
 	////////////////////////////////////
+	void setDefaultPath(const QString& path);
 	void stopWorking();
 	bool is_alive();
 	void keepClientAlive(int& _code);
@@ -35,7 +36,7 @@ public:
 	int UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH);
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);
 	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
-	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK);
+	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 	void getStatus();
 	bool connect_to_monitor();
 	////////////////////////////////////

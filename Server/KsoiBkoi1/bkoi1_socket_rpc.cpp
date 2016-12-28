@@ -70,6 +70,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	setObjectName(QString("bkoi1_SLOT_Object_%1").arg(obj_num++));
 		operators_map["QuerySlots()"] = &Socket_RPC_SLOT_Object::QuerySlots;
 		///////////////////////////////////////////////////////////////////////
+		operators_map["setDefaultPath(QString&)"] = &Socket_RPC_SLOT_Object::setDefaultPath;
 		operators_map["stopWorking()"] = &Socket_RPC_SLOT_Object::stopWorking;
 		operators_map["is_alive()"] = &Socket_RPC_SLOT_Object::is_alive;
 		operators_map["keepClientAlive(int&)"] = &Socket_RPC_SLOT_Object::keepClientAlive;
@@ -95,7 +96,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["UST_VYX_MFSK24E(QVariantList, QVariantList)"] = &Socket_RPC_SLOT_Object::UST_VYX_MFSK24E;
 		operators_map["IMP_KOM_MFSK24E(QVariantList, double)"] = &Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E;
 		operators_map["PREOBRAZ_KADR_V_KU10_USU(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_USU;
-		operators_map["POBIT_SRAVN_KADR_USU(QString, QString, QString)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_USU;
+		operators_map["POBIT_SRAVN_KADR_USU(QString, QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_USU;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		operators_map["connect_to_monitor()"] = &Socket_RPC_SLOT_Object::connect_to_monitor;
 		///////////////////////////////////////////////////////////////////////
@@ -405,6 +406,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	QVariant Socket_RPC_SLOT_Object::setDefaultPath(QVariantList& _values)
+	{
+		try
+		{
+			QString path = _values.at(0).value<QString>();
+			app->setDefaultPath(path);
+			_values[0] = path;
+			with_return = true;
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 0;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 0;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::stopWorking(QVariantList& _values)
 	{
 		try
@@ -903,7 +925,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString IMYA_KADRA = _values.at(0).value<QString>();
 			QString ETALON_SHPK = _values.at(1).value<QString>();
 			QString ETALON_UPK = _values.at(2).value<QString>();
-			int res = app->POBIT_SRAVN_KADR_USU(IMYA_KADRA, ETALON_SHPK, ETALON_UPK);
+			int N = _values.at(3).value<int>();
+			int res = app->POBIT_SRAVN_KADR_USU(IMYA_KADRA, ETALON_SHPK, ETALON_UPK, N);
 			return res;
 		}
 		catch(std::exception &err)
