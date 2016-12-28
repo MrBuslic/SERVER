@@ -83,13 +83,13 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 
 
 
-add_executable(bkoisrv1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
+add_executable(bkoisrv1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} ${UKP_HEADERS} ${UKP_SOURCES}  bkoi1.rc)
 target_link_libraries (bkoisrv1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											unfoi_32.lib
 											 unols_32.lib unmbase_32.lib 
 											 unmfsk24_32.lib 
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib 
-											 common.lib crash_generation_client.lib exception_handler.lib)
+											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib)
 
 
 set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )

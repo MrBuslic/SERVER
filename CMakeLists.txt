@@ -146,8 +146,8 @@ add_dependencies(comapp2  COMMon)
 add_dependencies(comappFrame COMMon)
 add_dependencies(comappFrame fm_o1_dll)
 add_dependencies(kpa_mch2 qtservice fast_connect COMMon)
-add_dependencies(bkoisrv1  COMMon rpc_parser)
-add_dependencies(bkoisrv2  rpc_parser)
+add_dependencies(bkoisrv1  COMMon rpc_parser fm_o1_dll)
+add_dependencies(bkoisrv2  rpc_parser fm_o1_dll)
 add_dependencies(bkoisrv3  rpc_parser)
 
 
