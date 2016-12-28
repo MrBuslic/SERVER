@@ -40,7 +40,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	void Socket_RPC_SIGNAL_Server::tcp_slot()\n";
 	out << "	{\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 signal client connected\");\n").arg(server_name);
-	out << "		boost::shared_ptr<Socket_RPC_SIGNAL_Object> tmp_obj(new Socket_RPC_SIGNAL_Object);\n";
+	out << "		std::shared_ptr<Socket_RPC_SIGNAL_Object> tmp_obj(new Socket_RPC_SIGNAL_Object);\n";
 	out << "		tmp_obj->set_app(app);\n";
 	out << "		tmp_obj->set_socket(rpc_server->nextPendingConnection());\n";
 	out << "		rpc_objects << tmp_obj;\n";
@@ -71,7 +71,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	void Socket_RPC_SLOT_Server::tcp_slot()\n";
 	out << "	{\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 slot client connected\");\n").arg(server_name);
-	out << "		boost::shared_ptr<Socket_RPC_SLOT_Object> tmp_obj(new Socket_RPC_SLOT_Object);\n";
+	out << "		std::shared_ptr<Socket_RPC_SLOT_Object> tmp_obj(new Socket_RPC_SLOT_Object);\n";
 	out << "		tmp_obj->set_app(app);\n";
 	out << "		tmp_obj->set_socket(rpc_server->nextPendingConnection());\n";
 	out << "		rpc_objects << tmp_obj;\n";
