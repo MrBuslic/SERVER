@@ -4789,3 +4789,80 @@ void RPC_comapp1_SLOT_Object::dataFromFrameSlot(QVariantList frame_data)
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call dataFromFrameSlot");
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished dataFromFrameSlot");
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+
+QVariantList RPC_comapp1_SLOT_Object::Modules()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call Modules");
+	dynamic_call("Modules()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call Modules");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished Modules");
+	return res.toList();
+}
+int RPC_comapp1_SLOT_Object::NORMA_NPK()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call NORMA_NPK");
+	dynamic_call("NORMA_NPK()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call NORMA_NPK");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished NORMA_NPK");
+	return res.toInt();
+}
+QVariantList RPC_comapp1_SLOT_Object::MKO_buf()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call MKO_buf");
+	dynamic_call("MKO_buf()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call MKO_buf");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished MKO_buf");
+	return res.toList();
+}
+int RPC_comapp1_SLOT_Object::prop_OS()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call prop_OS");
+	dynamic_call("prop_OS()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call prop_OS");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished prop_OS");
+	return res.toInt();
+}
+bool RPC_comapp1_SLOT_Object::prop_EXCHANGE_FLAG()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call prop_EXCHANGE_FLAG");
+	dynamic_call("prop_EXCHANGE_FLAG()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call prop_EXCHANGE_FLAG");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished prop_EXCHANGE_FLAG");
+	return res.toBool();
+}
+QString RPC_comapp1_SLOT_Object::prop_TBV()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call prop_TBV");
+	dynamic_call("prop_TBV()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call prop_TBV");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished prop_TBV");
+	return res.toString();
+}
+QString RPC_comapp1_SLOT_Object::prop_UTC()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call prop_UTC");
+	dynamic_call("prop_UTC()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call prop_UTC");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished prop_UTC");
+	return res.toString();
+}
+QVariantList RPC_comapp1_SLOT_Object::Ab_Imitators()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call Ab_Imitators");
+	dynamic_call("Ab_Imitators()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call Ab_Imitators");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished Ab_Imitators");
+	return res.toList();
+}

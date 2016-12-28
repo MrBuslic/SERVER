@@ -431,6 +431,15 @@ public:
 	bool connect_to_monitor();
 	bool connect_mbk07();
 	void dataFromFrameSlot(QVariantList frame_data);
+	////////////////////////////////////
+	QVariantList Modules();
+	int NORMA_NPK();
+	QVariantList MKO_buf();
+	int prop_OS();
+	bool prop_EXCHANGE_FLAG();
+	QString prop_TBV();
+	QString prop_UTC();
+	QVariantList Ab_Imitators();
 };
 
 class RPC_comapp1_SLOT_Thread : public RPC_SLOT_Thread
