@@ -1,10 +1,11 @@
 #include "application.h"
+#include "BKOIReceiver.h"
 
 int MApplication::VYGRUZKA_PRIYOM_USU(QString IMYA)
 {
 	USUModuleDevice* usu_dev = (*getModuleReference<USUModule>());
 	usu_dev->savetofile_data(IMYA);
-
+	bkoi_receiver.startReadFrames(frmcount);
 	return SUCCESS;
 }
 int MApplication::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)

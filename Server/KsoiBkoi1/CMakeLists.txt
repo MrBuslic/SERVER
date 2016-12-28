@@ -18,7 +18,7 @@ include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
 ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO USU OLS FOI KPI PUPS733 MFSK24
-                   MBASE CRC Settings Generated_tables ResMgr xch_mon Tools BKOI)
+                   MBASE CRC Settings Generated_tables ResMgr xch_mon Tools BKOI frame ResMgr cyclogram_vch BKOIOLS)
 
 
 #TODO - Возможно нужно потом убрать:
@@ -67,6 +67,11 @@ foreach(srcFile ${KPA_COMPONENTS_SOURCES})
     endif()
 endforeach(srcFile)
 
+fullyremove_impl(cyclogram_vch cyclogram_vch.h)
+fullyremove_impl(cyclogram_vch cyclogram_vch.cpp)
+
+SET(UKP_SOURCES ../../COMMonitor/UKP/ukp_data.cpp ../../COMMonitor/UKP/ukp_receiver.cpp)
+SET(UKP_HEADERS ../../COMMonitor/UKP/ukp_data.h ../../COMMonitor/UKP/ukp_receiver.h)
 
 source_group(_Operators\\Generated FILES ${OPERATORS_GEN})
 source_group(_Operators FILES ${OPERATORS})

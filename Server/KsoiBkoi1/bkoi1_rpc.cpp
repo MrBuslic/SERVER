@@ -238,6 +238,15 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
+void RPC_bkoi1_SLOT_Object::setDefaultPath(const QString& path)
+{
+	QVariantList tmp_list;
+	tmp_list << path;
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call setDefaultPath");
+	dynamic_call("setDefaultPath(QString&)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished call setDefaultPath");
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished setDefaultPath");
+}
 void RPC_bkoi1_SLOT_Object::stopWorking()
 {
 	QVariantList tmp_list;
@@ -490,14 +499,15 @@ int RPC_bkoi1_SLOT_Object::PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished PREOBRAZ_KADR_V_KU10_USU");
 	return res.toInt();
 }
-int RPC_bkoi1_SLOT_Object::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK)
+int RPC_bkoi1_SLOT_Object::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
 {
 	QVariantList tmp_list;
 	tmp_list << IMYA_KADRA;
 	tmp_list << ETALON_SHPK;
 	tmp_list << ETALON_UPK;
+	tmp_list << N;
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call POBIT_SRAVN_KADR_USU");
-	dynamic_call("POBIT_SRAVN_KADR_USU(QString, QString, QString)", tmp_list);
+	dynamic_call("POBIT_SRAVN_KADR_USU(QString, QString, QString, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished call POBIT_SRAVN_KADR_USU");
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished POBIT_SRAVN_KADR_USU");
 	return res.toInt();

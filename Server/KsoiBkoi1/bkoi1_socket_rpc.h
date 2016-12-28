@@ -101,6 +101,7 @@ public:
 	typedef QMap<QString, OPERATOR_EXECUTOR> OPERATORS_MAP;
 public:
 	QVariant QuerySlots(QVariantList& _values);
+	QVariant setDefaultPath(QVariantList& _values);
 	QVariant stopWorking(QVariantList& _values);
 	QVariant is_alive(QVariantList& _values);
 	QVariant keepClientAlive(QVariantList& _values);

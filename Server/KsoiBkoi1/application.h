@@ -14,9 +14,9 @@
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
-
+#include "BKOIReceiver.h"
 #include "Counters.hpp"
-
+#include "cyclogram_vch\cyclogram_vch.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -198,7 +198,25 @@ public:
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 	static HMODULE MCA_LIB;
+	static int maxFrames();
 private:
+	
+	///////////////////////////ДЛЯ АНАЛИЗА КАДРОВ !!!!!!!! Может перенести в отдельный модуль?
+	QString getPathForQ10Files(const QString& path);
+	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
+	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
+		QString&  IMYA_VYX_DIR,
+		int max = -1);
+	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
+	bool convertFrameToQ10(const QByteArray& ba, const QString& fname,
+		const QString& out_path);
+
+	int latest_bv;
+	QFile frame_log_file;
+	static QString settings_fname;
+	
+	BKOIReceiver bkoi_receiver;
+	int frmcount;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	struct styk_str
 	{
@@ -236,6 +254,8 @@ private:
 	void FireTestEvent(HWModule* module);
 
 public slots:
+	void setDefaultPath(const QString& path);
+
 	void stopWorking()
 	{
 		is_working = false;
@@ -336,7 +356,7 @@ public slots:
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);
 
 	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
-	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK);
+	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 
 
 private:
