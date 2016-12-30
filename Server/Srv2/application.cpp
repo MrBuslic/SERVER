@@ -119,9 +119,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		startCurrents << 0 << 0 << 0;
 
 		resist_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
-		connect(&resist_th, SIGNAL(resistChanged(double, double)), this, SIGNAL(resistChanged(double, double)));
+		connect(&resist_th, SIGNAL(resistChanged(double, double, double)), this, SIGNAL(resistChanged(double, double, double)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
+		connect(&resist_th, SIGNAL(resistMeasureErr(double, double, double)), this, SIGNAL			(resistMeasureErr(double, double, double)), Qt::DirectConnection);
 
 		init_pp();
 
@@ -602,12 +603,18 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 	catch(std::exception& err)
 	{
 		toProtocol("Срыв измерения.");
-
+		emit resistMeasureErr();
 	}
+
 	vvk->switch_chan_off(EI,"1-200");
 	vvk->switch_chan_off(SUM,"1-200");
 }
 
+void ResistUIKsoi_thread::setEtalonResist(const double& etalon_resist)
+{
+	QMutexLocker lock(&mtx);
+	this->etalon_resist = etalon_resist;
+}
 
 void ResistUIKsoi_thread::run()
 {
@@ -615,8 +622,11 @@ void ResistUIKsoi_thread::run()
 	while(running)
 	{
 		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
+
 		measure(U1, U2, Rplus, Rmin);
-		emit resistChanged(Rplus, Rmin);
+		mtx.lock();
+		emit resistChanged(Rplus, Rmin, etalon_resist);
+		mtx.unlock();
 		Sleep(10000);
 	}
 }

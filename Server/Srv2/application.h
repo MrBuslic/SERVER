@@ -106,7 +106,8 @@ class ResistUIKsoi_thread : public QThread
 {
 	Q_OBJECT
 public:
-	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
+	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0), 
+			etalon_resist(100000)
 	{}
 
 	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
@@ -121,14 +122,17 @@ public:
 	void measure(double& U1, double& U2, double& Rplus, double& Rmin);
 	QMutex mtx;
 	void run();
+	void setEtalonResist(const double& etalon_resist);
 private:
+	double etalon_resist;
 	IS4ModuleDevice* is4;
 	VVKModuleDevice* vvk;
 	bool running;
 signals:
 	void toProtocol(QString msg);
 	void toLog(QString msg);
-	void resistChanged(double Rp, double Rm);
+	void resistChanged(double Rp, double Rm, double et);
+	void resistMeasureErr();
 };
 
 
@@ -558,7 +562,8 @@ public slots:
 	///Соединение с монитором
 	bool connect_to_monitor();
 signals:
-	void resistChanged(double Rplus, double Rmin);
+	void resistMeasureErr();
+	void resistChanged(double Rp, double Rm, double et);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени
