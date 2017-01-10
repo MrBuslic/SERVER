@@ -208,7 +208,7 @@ void PSModule::RenewDevices()
 #ifdef	BKOI2_SERVER
 		ag_addr = config.GetString("ag_addr", "192.168.1.104");
 		ag_port = config.GetInt("ag_port", 5025);
-		AddDevice<AgilentDevice>("ИП Agilent N6705 СЕРВИС", ", (@3)");
+		AddDevice<AgilentDevice>("ИП Agilent N6705 СЕРВИС", ", (@2)");
 		AddDevice<AgilentDevice>("ИП Agilent N6705 БКОИ", ", (@1)");
 #else
 		ag_addr = config.GetString("ag_addr", "192.168.1.105");
