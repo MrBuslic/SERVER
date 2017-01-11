@@ -1317,13 +1317,13 @@ int MApplication::IZMERIT_SOPR_UT_KSOI_impl()
 	toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
 	QString Rutp = "Сопротивление утечки шины + ";
-	if( U2 < 0,4 )
+	if( U2 < 0.4 )
 		Rutp += "более 1 МОм"; 
 	else 
 		Rutp += QString::number(Rplus);
 
 	QString Rutm = "Сопротивление утечки шины - ";
-	if( U1 < 0,4 )
+	if( U1 < 0.4 )
 		Rutm += "более 1 МОм"; 
 	else
 		Rutm += QString::number(Rmin);
@@ -1463,6 +1463,12 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
 	if(resist_th.isRunning())
 		resist_th.stop_thread();
 
+	return SUCCESS;
+}
+
+int MApplication::PARAMETRY_SOPR_UTECHKI_impl(int ETALON, int VREMYA, double SOPR_IZM)
+{
+	resist_th.set_params(ETALON, VREMYA, SOPR_IZM);
 	return SUCCESS;
 }
 

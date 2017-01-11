@@ -1065,6 +1065,63 @@ int MApplication::_CHT_AB(int ADR, int PADR, int CHISLO_SLOV, bool VCH)
 int MApplication::_ZAP_AB(int ADR, int PADR, QVariantList SLOVO1, bool VCH)
 {
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
+	if ((ADR == 4) && (PADR == 28))
+	{
+		if (SLOVO1.size() != 1)
+			throw std::exception((QString("Команда _ZAP_AB принимает 1 слово")).toLocal8Bit());
+		int SD = SLOVO1.at(0).toInt();
+		//БУП-Е-9
+		if ((SD == 0x1020) || (SD == 0x1040) || (SD == 0x1080))
+		{
+			if (BUP_E_9 != 3 && SD != 0x1080)
+				throw std::exception((QString("Попытка включения БУП-Е-9 без его выключения заблокирована!").toLocal8Bit()));
+			if (SD == 0x1020)
+				/*сост_буп_9 = вкл1*/
+				BUP_E_9 = 1;
+			else
+			if (SD == 0x1040)
+				/*сост_буп_9 = вкл2*/
+				BUP_E_9 = 2;
+			else
+			if (SD == 0x1080)
+				/*сост_буп_9 = выкл*/
+				BUP_E_9 = 3;
+		}
+		//БУП-Е-19
+		if ((SD == 0x5040) || (SD == 0x6040) || (SD == 0x3040))
+		{
+			if (BUP_E_19 != 3 && SD != 0x3040)
+				throw std::exception((QString("Попытка включения БУП-Е-19 без его выключения заблокирована!").toLocal8Bit()));
+			if (SD == 0x5040)
+				/*сост_буп_9 = вкл1*/
+				BUP_E_19 = 1;
+			else
+			if (SD == 0x6040)
+				/*сост_буп_9 = вкл2*/
+				BUP_E_19 = 2;
+			else
+			if (SD == 0x3040)
+				/*сост_буп_9 = выкл*/
+				BUP_E_19 = 3;
+		}
+		//БУП-Е-20
+		if ((SD == 0x5080) || (SD == 0x6080) || (SD == 0x3080))
+		{
+			if (BUP_E_20 != 3 && SD != 0x3080)
+				throw std::exception((QString("Попытка включения БУП-Е-9 без его выключения заблокирована!").toLocal8Bit()));
+			if (SD == 0x5080)
+				/*сост_буп_9 = вкл1*/
+				BUP_E_20 = 1;
+			else
+			if (SD == 0x6080)
+				/*сост_буп_9 = вкл2*/
+				BUP_E_20 = 2;
+			else
+			if (SD == 0x3080)
+				/*сост_буп_9 = выкл*/
+				BUP_E_20 = 3;
+		}
+	}
 	int res = LOGIC_ERROR;
 	unsigned int tmp_KS = \
 		(SK_ZAP_AB & 0x7F) | 

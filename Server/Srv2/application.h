@@ -106,7 +106,8 @@ class ResistUIKsoi_thread : public QThread
 {
 	Q_OBJECT
 public:
-	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0)
+	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0), 
+		etalon_resist(100000), izm_delay(3000), izm_resist(14000)
 	{}
 
 	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
@@ -121,14 +122,25 @@ public:
 	void measure(double& U1, double& U2, double& Rplus, double& Rmin);
 	QMutex mtx;
 	void run();
+	void setEtalonResist(const double& etalon_resist);
+	void set_params(int etalon, int delay, double izm)
+	{
+		etalon_resist = etalon * 1000;
+		izm_delay = delay * 1000;
+		izm_resist = izm * 1000;
+	}
 private:
+	double etalon_resist;
+	double izm_delay;
+	double izm_resist;
 	IS4ModuleDevice* is4;
 	VVKModuleDevice* vvk;
 	bool running;
 signals:
 	void toProtocol(QString msg);
 	void toLog(QString msg);
-	void resistChanged(double Rp, double Rm);
+	void resistChanged(double Rp, double Rm, double et);
+	void resistMeasureErr();
 };
 
 
@@ -505,6 +517,7 @@ public slots:
 	int N9010A_IZMERIT_UROVEN_SIGNALA(double& UR_SIG);
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
+	int PARAMETRY_SOPR_UTECHKI(int ETALON, int VREMYA, double SOPR_IZM);
 
 	int OSCIL_AVTOUSTANOVKA();
 	int OSCIL_MASHTAB_GORIZONTALNO(int ZNACHENIE, QString ED_IZM);
@@ -558,7 +571,8 @@ public slots:
 	///Соединение с монитором
 	bool connect_to_monitor();
 signals:
-	void resistChanged(double Rplus, double Rmin);
+	void resistMeasureErr();
+	void resistChanged(double Rp, double Rm, double et);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени

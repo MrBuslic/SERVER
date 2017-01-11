@@ -119,9 +119,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		startCurrents << 0 << 0 << 0;
 
 		resist_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
-		connect(&resist_th, SIGNAL(resistChanged(double, double)), this, SIGNAL(resistChanged(double, double)));
+		connect(&resist_th, SIGNAL(resistChanged(double, double, double)), this, SIGNAL(resistChanged(double, double, double)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
+		connect(&resist_th, SIGNAL(resistMeasureErr(double, double, double)), this, SIGNAL			(resistMeasureErr(double, double, double)), Qt::DirectConnection);
 
 		init_pp();
 
@@ -535,7 +536,6 @@ double MApplication::getAI_t()
 void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double& Rmin)
 {
 	QMutexLocker lock(&mtx);
-	static const int Rizm = 20000;
 	try
 	{
 		if(!vvk || !is4)
@@ -568,6 +568,8 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		Sleep(3000);
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
+		// все-таки ждем ))
+		Sleep(izm_delay);
 		double U1 = is4->get_value();
 	
 		if ( U1 < 9.9)
@@ -583,8 +585,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->switch_chan_off(SUM,110);
 		vvk->switch_chan_on(SUM,102);
 		vvk->switch_chan_on(EI,110);
-		Sleep(3000);
-
+		Sleep(izm_delay);
 		double U2 = is4->get_value();
 	
 		if( U2 < 9.9 )
@@ -593,23 +594,28 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 			U2 = is4->get_value();
 			is4->prepare_for_u(2);
 		}
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 		U1 = std::abs(U1);
 		U2 = std::abs(U2);
-
-		Rplus = Rizm*((Ubs-U1)/U2-1);
-		Rmin = Rizm*((Ubs-U2)/U1-1);
+		Rplus = izm_resist*((Ubs - U1) / U2 - 1);
+		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
 	}
 	catch(std::exception& err)
 	{
 		toProtocol("Срыв измерения.");
-
+		emit resistMeasureErr();
 	}
+
 	vvk->switch_chan_off(EI,"1-200");
 	vvk->switch_chan_off(SUM,"1-200");
 }
 
+void ResistUIKsoi_thread::setEtalonResist(const double& etalon_resist)
+{
+	QMutexLocker lock(&mtx);
+	this->etalon_resist = etalon_resist;
+}
 
 void ResistUIKsoi_thread::run()
 {
@@ -617,8 +623,11 @@ void ResistUIKsoi_thread::run()
 	while(running)
 	{
 		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
+
 		measure(U1, U2, Rplus, Rmin);
-		emit resistChanged(Rplus, Rmin);
-		Sleep(10000);
+		mtx.lock();
+		emit resistChanged(Rplus, Rmin, etalon_resist);
+		mtx.unlock();
+		Sleep(20000);
 	}
 }
