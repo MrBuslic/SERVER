@@ -11,10 +11,16 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	QString fullPath = xmlPath + fname;
 
 	if (!QFile::exists(fullPath))
+	{
+		sendToProtocol(QVariantList() << "Файл циклограммы не найден");
 		return false;
+	}
 
 	if (isRunningCyclogram())
+	{
+		sendToProtocol(QVariantList() << "Другая циклограмма уже запущена");
 		return false;
+	}
 
 	pRunningCyclogram = Cyclogram_LoadFromFile(
 		QTextCodec::codecForName("CP1251")->fromUnicode(fullPath).data(),
@@ -24,7 +30,10 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 		nullptr);
 #endif
 	if (!pRunningCyclogram)
+	{
+		sendToProtocol(QVariantList() << "Не удалось загрузить файл циклограммы");
 		return false;
+	}
 
 	pRunningCyclogram->SetExternalInterface(pHelper.get());
 	if (!stepsToRun.empty())
@@ -32,24 +41,36 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 
 	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
 		this, SIGNAL(toProtocolList(QVariantList)) CORECONNTYPE))
+	{
+		sendToProtocol(QVariantList() << "Не присоединился сигнал логирования шагов");
 		return false;
+	}
 
 	qRegisterMetaType<BUCycle::Cyclogram::STEP_TO_RESULT>("BUCycle::Cyclogram::STEP_TO_RESULT");
 	qRegisterMetaType<BUCycle::Cyclogram::DEVICE_TO_RESULT>("BUCycle::Cyclogram::DEVICE_TO_RESULT");
 
-	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList, 
-			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)),
-		this, SLOT(onCyclogramCompleted(bool, QVariantList, 
-			BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)) CORECONNTYPE))
+	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList,
+		BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)),
+		this, SLOT(onCyclogramCompleted(bool, QVariantList,
+		BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)) CORECONNTYPE))
+	{
+		sendToProtocol(QVariantList() << "Не присоединился сигнал обработки шагов");
 		return false;
+	}
 
 	if (!connect(this, SIGNAL(InitCyclogramSteps()),
 		pRunningCyclogram, SLOT(Setup())))
+	{
+		sendToProtocol(QVariantList() << "Не присоединился сигнал инициализации");
 		return false;
+	}
 
 	if (!connect(this, SIGNAL(ForceCyclogramStop()),
 		pRunningCyclogram, SLOT(ForceStop())))
+	{
+		sendToProtocol(QVariantList() << "Не присоединился сигнал остановки");
 		return false;
+	}
 
 	// Сброс результатов предыдушего запуска
 	latestCyclogramResults = false;
