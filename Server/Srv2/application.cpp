@@ -600,6 +600,8 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		U2 = std::abs(U2);
 		Rplus = izm_resist*((Ubs - U1) / U2 - 1);
 		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1").arg(Rplus));
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1").arg(Rmin));
 	}
 	catch(std::exception& err)
 	{
@@ -630,4 +632,5 @@ void ResistUIKsoi_thread::run()
 		mtx.unlock();
 		Sleep(20000);
 	}
+	emit resistChanged(0, 0, 0);
 }
