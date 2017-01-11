@@ -14,16 +14,16 @@ bool KP50Module::selfTest(const QString& device)
 	ViInt16 test_res;
 	ViStatus self_status = unkp50_self_test((**this)->handler, &test_res, tmp_str);
 
-	if(!self_status)
+	if (test_res == 0)
 	{
 		err_msg = device+": протестирован успешно";
 		status["БКУПИ"] = "ВЫКЛЮЧЕНО";
+		(**this)->tested = true;
 		return true;
 	}
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	err_msg = QString("%1: Ошибка тестирования: %2").arg(device).arg(codec->toUnicode(tmp_str));
-	(**this)->tested = true;
-	return true;
+	return false;
 }
 
 /**

@@ -1465,6 +1465,12 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
 	return SUCCESS;
 }
 
+int MApplication::PARAMETRY_SOPR_UTECHKI_impl(int ETALON, int VREMYA, double SOPR_IZM)
+{
+	resist_th.set_params(ETALON, VREMYA, SOPR_IZM);
+	return SUCCESS;
+}
+
 int MApplication::OSCIL_AVTOUSTANOVKA_impl()
 {
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
