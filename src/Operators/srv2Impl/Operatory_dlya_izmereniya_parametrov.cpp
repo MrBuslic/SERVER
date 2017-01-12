@@ -1466,6 +1466,12 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI_impl()
 	return SUCCESS;
 }
 
+int MApplication::RAZRESH_KONTROL_SOPR_UTECHKI_impl(bool RAZRESH)
+{
+	need_I_ctrl = RAZRESH;
+	return SUCCESS;
+}
+
 int MApplication::PARAMETRY_SOPR_UTECHKI_impl(int ETALON, int VREMYA, double SOPR_IZM)
 {
 	resist_th.set_params(ETALON, VREMYA, SOPR_IZM);

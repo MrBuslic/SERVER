@@ -73,7 +73,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), need_I_ctrl(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	KU_Mode = "МКО";
@@ -558,9 +558,9 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 	
 		//восславить Олега за то, что почти все уже сделал!!!
 		if( Ubs < 20)
-			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1").arg(Ubs).toLocal8Bit());
+			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1В").arg(Ubs, 0, 'g', 6).toLocal8Bit());
 		else
-			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1").arg(Ubs));
+			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1В").arg(Ubs, 0, 'g', 6));
 	
 		vvk->switch_chan_off(SUM,102);
 		vvk->switch_chan_on(SUM,"13,110");
@@ -579,7 +579,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 			is4->prepare_for_u(2);
 		}
 
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1").arg(U1));
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1В").arg(U1, 0, 'g', 6));
 
 		vvk->switch_chan_off(EI,101);
 		vvk->switch_chan_off(SUM,110);
@@ -595,13 +595,13 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 			is4->prepare_for_u(2);
 		}
 
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
-		U1 = std::abs(U1);
-		U2 = std::abs(U2);
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1В").arg(U2, 0, 'g', 6));
+		if (U1 < 0.001) U1 = 0.001;
+		if (U2 < 0.001) U2 = 0.001;
 		Rplus = izm_resist*((Ubs - U1) / U2 - 1);
 		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
-		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1").arg(Rplus));
-		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1").arg(Rmin));
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus < etalon_resist) ? "НОРМА" : "НЕ НОРМА"));
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rplus < etalon_resist) ? "НОРМА" : "НЕ НОРМА"));
 	}
 	catch(std::exception& err)
 	{
