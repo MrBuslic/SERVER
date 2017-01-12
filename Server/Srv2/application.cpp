@@ -122,7 +122,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(&resist_th, SIGNAL(resistChanged(double, double, double)), this, SIGNAL(resistChanged(double, double, double)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
-		connect(&resist_th, SIGNAL(resistMeasureErr(double, double, double)), this, SIGNAL			(resistMeasureErr(double, double, double)), Qt::DirectConnection);
+		connect(&resist_th, SIGNAL(resistMeasureErr()), this, SIGNAL(resistMeasureErr()), Qt::DirectConnection);
 
 		init_pp();
 
