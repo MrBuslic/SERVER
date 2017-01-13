@@ -1472,6 +1472,13 @@ int MApplication::RAZRESH_KONTROL_SOPR_UTECHKI_impl(bool RAZRESH)
 	return SUCCESS;
 }
 
+int MApplication::SOXR_SOPR_UTECHKI_PUOP_impl(double SOPR_MINUS, double SOPR_PLYUS)
+{
+	m_config.SetFloat("puop_minus", SOPR_MINUS);
+	m_config.SetFloat("puop_plus", SOPR_PLYUS);
+	return SUCCESS;
+}
+
 int MApplication::PARAMETRY_SOPR_UTECHKI_impl(int ETALON, int VREMYA, double SOPR_IZM)
 {
 	resist_th.set_params(ETALON, VREMYA, SOPR_IZM);

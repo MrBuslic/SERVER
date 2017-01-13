@@ -119,7 +119,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		startCurrents << 0 << 0 << 0;
 
 		resist_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
-		connect(&resist_th, SIGNAL(resistChanged(double, double, double)), this, SIGNAL(resistChanged(double, double, double)), Qt::DirectConnection);
+		connect(&resist_th, SIGNAL(resistChanged(double, double, double, double)), this, SIGNAL(resistChanged(double, double, double, double)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(resistMeasureErr()), this, SIGNAL(resistMeasureErr()), Qt::DirectConnection);
@@ -600,8 +600,9 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		if (U2 < 0.001) U2 = 0.001;
 		Rplus = izm_resist*((Ubs - U1) / U2 - 1);
 		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
-		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus < etalon_resist) ? "НОРМА" : "НЕ НОРМА"));
-		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rplus < etalon_resist) ? "НОРМА" : "НЕ НОРМА"));
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus > et_plus) ? "НОРМА" : "НЕ НОРМА"));
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rmin > et_minus) ? "НОРМА" : "НЕ НОРМА"));
+		emit resistChanged(Rplus, Rmin, et_plus, et_minus);
 	}
 	catch(std::exception& err)
 	{
@@ -621,16 +622,18 @@ void ResistUIKsoi_thread::setEtalonResist(const double& etalon_resist)
 
 void ResistUIKsoi_thread::run()
 {
+	SettingsManager m_config("Cometa", "СПО МКПА МЦА");
+	puop_minus = m_config.GetFloat("puop_minus", 10e9);
+	puop_plus = m_config.GetFloat("puop_plus", 10e9);
+	et_minus = (etalon_resist*puop_minus) / (etalon_resist+puop_minus);
+	et_plus = (etalon_resist*puop_plus) / (etalon_resist + puop_plus);
 	running = true;
 	while(running)
 	{
 		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
 
 		measure(U1, U2, Rplus, Rmin);
-		mtx.lock();
-		emit resistChanged(Rplus, Rmin, etalon_resist);
-		mtx.unlock();
 		Sleep(20000);
 	}
-	emit resistChanged(0, 0, 0);
+	emit resistChanged(0, 0, 0, 0);
 }
