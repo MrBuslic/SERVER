@@ -625,11 +625,13 @@ void ResistUIKsoi_thread::run()
 	SettingsManager m_config("Cometa", "СПО МКПА МЦА");
 	puop_minus = m_config.GetFloat("puop_minus", 10e9);
 	puop_plus = m_config.GetFloat("puop_plus", 10e9);
-	et_minus = (etalon_resist*puop_minus) / (etalon_resist+puop_minus);
-	et_plus = (etalon_resist*puop_plus) / (etalon_resist + puop_plus);
+	
 	running = true;
 	while(running)
 	{
+		et_minus = (etalon_resist*puop_minus) / (etalon_resist + puop_minus);
+		et_plus = (etalon_resist*puop_plus) / (etalon_resist + puop_plus);
+
 		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
 
 		measure(U1, U2, Rplus, Rmin);
