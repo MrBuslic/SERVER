@@ -2055,7 +2055,7 @@ int MApplication::KONTROL_SI_SPO_BO_impl(QString IMYA_DIR, QVariantList ETALON1)
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-		BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
+		BKOIInfDescriptor bkoi_desc =  pfi.getBKOIDesc();
 
 		QString bkoi_str;
 		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
