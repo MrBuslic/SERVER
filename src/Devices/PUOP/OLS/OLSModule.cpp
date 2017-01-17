@@ -783,7 +783,7 @@ void OLSModuleDevice::frame_init()
 	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 1);
 	throw_error(stat);
 
-	ViReal64 u[4] = {5.0, 5.0, 5.0, 5.0};
+	ViReal64 u[4] = {3.3, 3.3, 3.3, 3.3};
 	stat = unols_config_Uout(handler,u);
 	throw_error(stat);
 
