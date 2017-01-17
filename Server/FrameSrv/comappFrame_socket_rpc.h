@@ -6,7 +6,6 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include "application.h"
-#include <boost/shared_ptr.hpp>
 
 #include <QWidget>
 #include <QTextEdit>
@@ -60,7 +59,7 @@ public slots:
 private:
 	QTcpServer* rpc_server;
 	MApplication* app;
-	QList<boost::shared_ptr<Socket_RPC_SIGNAL_Object> > rpc_objects;
+	QList<std::shared_ptr<Socket_RPC_SIGNAL_Object> > rpc_objects;
 };
 
 class Socket_RPC_SIGNAL_Thread : public QThread
@@ -211,7 +210,7 @@ public slots:
 private:
 	QTcpServer* rpc_server;
 	MApplication* app;
-	QList<boost::shared_ptr<Socket_RPC_SLOT_Object> > rpc_objects;
+	QList<std::shared_ptr<Socket_RPC_SLOT_Object> > rpc_objects;
 };
 
 class Socket_RPC_SLOT_Thread : public QThread
