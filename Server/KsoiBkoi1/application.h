@@ -270,12 +270,7 @@ public slots:
 	 *
 	 *	Получение текущего времени в строковом формате
 	 */
-	QString time_stamp()
-	{
-		QString tmp;
-		emit timeStamp(tmp);
-		return tmp;
-	}
+	QString time_stamp();
 	/**
 	 *	\brief Вывод сообщения клиенту в протокол
 	 *

@@ -193,7 +193,7 @@ public slots:
 	 */
 	QString time_stamp()
 	{
-		return QTime::currentTime().toString("hh:mm:ss.zzz");
+		return QTime::currentTime().toString("hh:mm:ss.zzz ");
 	}
 
 	//void time_stamp(QString& _time_stamp)

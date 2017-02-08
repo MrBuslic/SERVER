@@ -22,6 +22,18 @@ using namespace google_breakpad;
 HMODULE MApplication::MCA_LIB = NULL;
 
 
+QString MApplication::time_stamp()
+{
+	if (SSignalClass::Instance().get_Monitor() != std::shared_ptr<RPC_monitor_SLOT_Object>())
+	{
+		QString tmp;
+		emit timeStamp(tmp);
+		return tmp;
+	}
+	else
+		return QTime::currentTime().toString("hh:mm:ss.zzz ");
+}
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
 {
 	for (int i = 0; i < m_list.count(); ++i)

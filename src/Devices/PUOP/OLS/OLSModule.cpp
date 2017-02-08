@@ -613,8 +613,8 @@ void OLSModuleDevice::mbk02_init(float _freq)
 	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask,0);
 	throw_error(stat);
 
-	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
-	stat = unols_config_Uout(handler,u);
+	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };
+	stat = unols_config_Uout(handler, u);
 	throw_error(stat);
 
 }
@@ -656,7 +656,7 @@ void OLSModuleDevice::mbk04_init()
 	stat = unols_config_channel(handler, REGISTER | GENERATOR, both_mask, both_mask, 0);
 	throw_error(stat);
 
-	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };
+	ViReal64 u[4] = { 3.3, 3.3, 3.3, 3.3 };
 	stat = unols_config_Uout(handler, u);
 	throw_error(stat);
 
@@ -783,7 +783,7 @@ void OLSModuleDevice::frame_init()
 	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 1);
 	throw_error(stat);
 
-	ViReal64 u[4] = {3.3, 3.3, 3.3, 3.3};
+	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };
 	stat = unols_config_Uout(handler,u);
 	throw_error(stat);
 

@@ -15,7 +15,17 @@ enum BKOI_FRAME_IMIT_REZH
 };
 
 
-class BKOIOLSModule : public QObject
+class BKOIOLSModuleDevice : public HWDevice
+{
+public:
+	///Инициализация устройства
+	void init(){}
+
+	///Деинициализация устройства
+	void deinit(){}
+};
+
+class BKOIOLSModule : public QObject, public Dereferencer<BKOIOLSModuleDevice>
 {
 	Q_OBJECT
 protected:
@@ -65,6 +75,20 @@ public:
 	int opr_sost();
 	int getFrame();
 	static QString frametmpl;
+	bool selfTest(const QString& device)
+	{
+		return true;
+	}
+	///Обновление списка устройств
+	void RenewDevices(){}
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
+	static QString getNamePrefix()
+	{
+		return "БКОИ-ОЛС";
+	}
 	//ProcessFrameInf& getCBKInfDescriptor();
 	/**
 	*	\brief Устанавливает режим работы
