@@ -206,10 +206,10 @@ void PSModule::RenewDevices()
 		AddDevice<SorensenDevice>("ИП Sorensen XTR 40-21", "");
 #else 
 #ifdef	BKOI2_SERVER
-		ag_addr = config.GetString("ag_addr", "192.168.1.104");
-		ag_port = config.GetInt("ag_port", 5025);
-		AddDevice<AgilentDevice>("ИП Agilent N6705 СЕРВИС", ", (@2)");
-		AddDevice<AgilentDevice>("ИП Agilent N6705 БКОИ", ", (@1)");
+		ag_addr = config.GetString("ps_addr", "192.168.1.104");
+		ag_port = config.GetInt("ps_port", 5025);
+		AddDevice<AgilentDevice>("ИП Agilent N6705 СЕРВИС", QString(", (@%1)").arg(config.GetInt("serv_chan", 2)).toLocal8Bit().data());
+		AddDevice<AgilentDevice>("ИП Agilent N6705 БКОИ", QString(", (@%1)").arg(config.GetInt("bkoi_chan", 1)).toLocal8Bit().data());
 #else
 		ag_addr = config.GetString("ag_addr", "192.168.1.105");
 		ag_port = config.GetInt("ag_port", 5025);

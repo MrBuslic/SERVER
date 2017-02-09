@@ -1,6 +1,8 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
-
+#ifdef WIN32
+#include "winsock2.h"
+#endif
 #include <QApplication>
 
 #include <QTimer>
