@@ -7,13 +7,13 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	err.clear();
 	if (fname.isEmpty())
 	{
-		err = "КОнтроль без учета \"гасящего\" кадра: имя файла не задано";
+		err = "РљРћРЅС‚СЂРѕР»СЊ Р±РµР· СѓС‡РµС‚Р° \"РіР°СЃСЏС‰РµРіРѕ\" РєР°РґСЂР°: РёРјСЏ С„Р°Р№Р»Р° РЅРµ Р·Р°РґР°РЅРѕ";
 		return false;
 	}
 	if (!FrameConverter::checkDirPath(fname))
 	{
-		err = QString("Ошибка при чтении файла с кадром \"Гасящего\": директория  %1"
-			"не существует\nРасчет будет без кадра \"гасящего\".").arg(fname);
+		err = QString("РћС€РёР±РєР° РїСЂРё С‡С‚РµРЅРёРё С„Р°Р№Р»Р° СЃ РєР°РґСЂРѕРј \"Р“Р°СЃСЏС‰РµРіРѕ\": РґРёСЂРµРєС‚РѕСЂРёСЏ  %1"
+			"РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚\nР Р°СЃС‡РµС‚ Р±СѓРґРµС‚ Р±РµР· РєР°РґСЂР° \"РіР°СЃСЏС‰РµРіРѕ\".").arg(fname);
 		return false;
 	}
 	QFile g_file(fname);
@@ -21,7 +21,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	{
 		const int q10_header_size = 48;
 		QByteArray tmp_g_ba = g_file.readAll();
-		tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
+		tmp_g_ba.remove(0, q10_header_size);//СѓРґР°Р»СЏРµРј Р·Р°РіРѕР»РѕРІРѕРє
 		for (auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
 		{
 			g_ba.push_back(*itr);
@@ -46,7 +46,7 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 		int operator() (QString& path, MApplication* app)
 		{
 			if (!FrameConverter::checkDirPath(path))
-				app->toProtocol(QString("Ошибка: директория %1 не существует").arg(path));
+				app->toProtocol(QString("РћС€РёР±РєР°: РґРёСЂРµРєС‚РѕСЂРёСЏ %1 РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚").arg(path));
 
 			return QDir(path).entryList(QStringList() << QString("*.q10"),
 				QDir::NoDotAndDotDot | QDir::Files).count();
@@ -59,11 +59,11 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 	{
-		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR));
+		toProtocol(QString("РћС€РёР±РєР°: РґРёСЂРµРєС‚РѕСЂРёСЏ %1 РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚").arg(IMYA_DIR));
 		return LOGIC_ERROR;
 	}
 
-	//Формирование G матрицы для рассчета гасящей и для формирования маски
+	//Р¤РѕСЂРјРёСЂРѕРІР°РЅРёРµ G РјР°С‚СЂРёС†С‹ РґР»СЏ СЂР°СЃСЃС‡РµС‚Р° РіР°СЃСЏС‰РµР№ Рё РґР»СЏ С„РѕСЂРјРёСЂРѕРІР°РЅРёСЏ РјР°СЃРєРё
 	QByteArray g_ba;
 	QString err_str = "";
 	if (!readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str))
@@ -78,7 +78,7 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 
 	if (!flag_shpk && !flag_upk)
 	{
-		toProtocol("Ошибка: директории с эталонами для ШПК и УПК не заданы");
+		toProtocol("РћС€РёР±РєР°: РґРёСЂРµРєС‚РѕСЂРёРё СЃ СЌС‚Р°Р»РѕРЅР°РјРё РґР»СЏ РЁРџРљ Рё РЈРџРљ РЅРµ Р·Р°РґР°РЅС‹");
 		return LOGIC_ERROR;
 	}
 
@@ -88,13 +88,13 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 
 	if (!spk_count && !upk_count)
 	{
-		toProtocol("Ошибка: отсутствуют эталоны для ШПК и УПК - контроль невозможен");
+		toProtocol("РћС€РёР±РєР°: РѕС‚СЃСѓС‚СЃС‚РІСѓСЋС‚ СЌС‚Р°Р»РѕРЅС‹ РґР»СЏ РЁРџРљ Рё РЈРџРљ - РєРѕРЅС‚СЂРѕР»СЊ РЅРµРІРѕР·РјРѕР¶РµРЅ");
 		return LOGIC_ERROR;
 	}
 
 	if (spk_count > 0)
 	{
-		msg_list.push_back("---------------------------------------------------ШПК---------------------------------------------------");
+		msg_list.push_back("---------------------------------------------------РЁРџРљ---------------------------------------------------");
 		bkoi_desc.switchFrameParams("SPK");
 		tmp_res = bkoi_desc.calcMath(q10_path, ET_SHPK, "SPK", MO_POGRESH, SKO_POGRESH, g_ba, msg_list);
 
@@ -103,15 +103,15 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 
 	if (upk_count > 0)
 	{
-		msg_list.push_back("---------------------------------------------------УПК---------------------------------------------------");
+		msg_list.push_back("---------------------------------------------------РЈРџРљ---------------------------------------------------");
 		bkoi_desc.switchFrameParams("UPK");
 		tmp_res &= bkoi_desc.calcMath(q10_path, ET_UPK, "UPK", MO_POGRESH, SKO_POGRESH, g_ba, msg_list);
 	}
 
 	if (!tmp_res)
 	{
-		msg_list.push_back(QString("\nСостояние канала ШПК/УПК БАО и тракта передачи информации "\
-			"для этого канала %1исправно").arg(tmp_res ? "" : "не "));
+		msg_list.push_back(QString("\nРЎРѕСЃС‚РѕСЏРЅРёРµ РєР°РЅР°Р»Р° РЁРџРљ/РЈРџРљ Р‘РђРћ Рё С‚СЂР°РєС‚Р° РїРµСЂРµРґР°С‡Рё РёРЅС„РѕСЂРјР°С†РёРё "\
+			"РґР»СЏ СЌС‚РѕРіРѕ РєР°РЅР°Р»Р° %1РёСЃРїСЂР°РІРЅРѕ").arg(tmp_res ? "" : "РЅРµ "));
 
 		res = LOGIC_ERROR;
 	}
@@ -127,11 +127,11 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 
 	QString cur_mode = bkoi_receiver.getMode();
 
-	if (cur_mode.isEmpty() || (cur_mode == "ВТФ"))
-		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+	if (cur_mode.isEmpty() || (cur_mode == "Р’РўР¤"))
+		throw std::logic_error("Р РµР¶РёРј РїСЂРёРµРјР° РњРљРџРђ РЅРµ РџР15 Рё РЅРµ РџР8. РљРѕРЅС‚СЂРѕР»СЊ РЅРµРІРѕР·РјРѕР¶РµРЅ.");
 
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
-		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
+		throw std::logic_error(QString("РћС€РёР±РєР°: РґРёСЂРµРєС‚РѕСЂРёСЏ %1 РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚").arg(IMYA_DIR).toLocal8Bit());
 
 	QDir dir(IMYA_DIR);
 	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
@@ -141,7 +141,7 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
 		if (!file.open(QIODevice::ReadOnly))
 		{
-			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			toProtocol(QString("РћС€РёР±РєР° С‡С‚РµРЅРёСЏ С„Р°Р№Р»Р° %1").arg(file.fileName()));
 			continue;
 		}
 
@@ -149,7 +149,7 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 		file.close();
 
 		if (ba.isEmpty())
-			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
+			throw std::logic_error(QString("РћС€РёР±РєР°: РѕС‚РєСЂС‹С‚РёСЏ С„Р°Р№Р»Р° %1").arg(f_name).toLocal8Bit());
 
 		ProcessFrameInf& pfi = bkoi_receiver.getCBKInfDescriptor();
 
@@ -187,7 +187,7 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 	}convertQVariantLisToBKOIVect;
 
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
-		throw std::logic_error(QString("Ошибка: директория %1 не существует")
+		throw std::logic_error(QString("РћС€РёР±РєР°: РґРёСЂРµРєС‚РѕСЂРёСЏ %1 РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚")
 		.arg(IMYA_DIR).toLocal8Bit());
 
 	QByteArray g_ba;
@@ -206,7 +206,7 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 	int NO_SPK = 0, NO_UPK = 0;
 	if (D_SHPK1.count() > 0)
 	{
-		msg_list.push_back("-------------------------------------ШПК-------------------------------------");
+		msg_list.push_back("-------------------------------------РЁРџРљ-------------------------------------");
 		QVector<BKOI_D_val> BKOI_SHPK_vect = convertQVariantLisToBKOIVect(D_SHPK1);
 		bkoi_desc.switchFrameParams("SPK");
 		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "SPK", msg_list, g_ba);
@@ -215,7 +215,7 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 	g_ba.clear();
 	if (D_UPK1.count() > 0)
 	{
-		msg_list.push_back("-------------------------------------УПК-------------------------------------");
+		msg_list.push_back("-------------------------------------РЈРџРљ-------------------------------------");
 		QVector<BKOI_D_val> BKOI_SHPK_vect = convertQVariantLisToBKOIVect(D_UPK1);
 		bkoi_desc.switchFrameParams("UPK");
 		NO_SPK = bkoi_desc.calcDefectNew(BKOI_SHPK_vect, q10_path, "UPK", msg_list, g_ba);
@@ -248,7 +248,7 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 	QFile file(IMYA_KADRA);
 	if (!file.open(QIODevice::ReadOnly))
 	{
-		toProtocol(QString("Ошибка чтения файла %1").arg(IMYA_KADRA));
+		toProtocol(QString("РћС€РёР±РєР° С‡С‚РµРЅРёСЏ С„Р°Р№Р»Р° %1").arg(IMYA_KADRA));
 		return OTHER_FAILURE;
 	}
 	QByteArray ba = file.readAll();
@@ -258,7 +258,7 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 	QString tmp_str = "";
 	if (!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
 	{
-		toProtocol(QString("Ошибка преобразования файла %1").arg(IMYA_KADRA));
+		toProtocol(QString("РћС€РёР±РєР° РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёСЏ С„Р°Р№Р»Р° %1").arg(IMYA_KADRA));
 		return OTHER_FAILURE;
 	}
 
@@ -271,30 +271,30 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 		QVector<quint16> et_vect;
 		if (!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
 		{
-			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
+			toProtocol(QString("РћС€РёР±РєР° С‡С‚РµРЅРёСЏ С„Р°Р№Р»Р° %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
 			res = OTHER_FAILURE;
 			continue;
 		}
 
-		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
+		toProtocol(QString("\nРђРЅР°Р»РёР· %1\n").arg(is_shpk ? "РЁРџРљ" : "РЈРџРљ"));
 
 		QString ret_str = "";
 		if (vci->compression)
 		{
-			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
+			//РїРѕРґСЃС‡РµС‚ Рё Р·Р°РјРµРЅР° Р·Р°РїСЂРµС‰РµРЅРЅРѕРіРѕ С‡РёСЃР»Р° 1023(РїСЂРё СЃР¶Р°С‚РёРё Р·Р°РїСЂРµС‰РµРЅРѕ, С‚.Рє. РѕРєРѕРЅС‡Р°РЅРёСЏ РёРЅС„РѕСЂРјР°С†РёРё СЃС‡РёС‚Р°РµС‚СЃСЏ)
 			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);
 			std::replace(et_vect.begin(), et_vect.end(), 1023, 1022);
 			if (count_1023)
-				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
+				ret_str += QString("РєРѕР»РёС‡РµСЃС‚РІРѕ РѕС‚СЃС‡РµС‚РѕРІ СЃРѕ Р·РЅР°С‡РµРЅРёРµРј 1023 РґР»СЏ СЌС‚Р°Р»РѕРЅРЅРѕРіРѕ РєР°РґСЂР°(СЃ СЃР¶Р°С‚РёРµРј) %1\n").arg(count_1023);
 		}
 
 		int count_mark = std::count(vci->mask.begin(), vci->mask.end(), 0);
-		ret_str += QString("общее количество отсчетов контролируемого кадра %1\n").arg(count_mark);
-		ret_str += QString("Режим работы БКОИ %1; Признак сжатия: %2\n")
+		ret_str += QString("РѕР±С‰РµРµ РєРѕР»РёС‡РµСЃС‚РІРѕ РѕС‚СЃС‡РµС‚РѕРІ РєРѕРЅС‚СЂРѕР»РёСЂСѓРµРјРѕРіРѕ РєР°РґСЂР° %1\n").arg(count_mark);
+		ret_str += QString("Р РµР¶РёРј СЂР°Р±РѕС‚С‹ Р‘РљРћР %1; РџСЂРёР·РЅР°Рє СЃР¶Р°С‚РёСЏ: %2\n")
 			.arg(vci->conversion_mode)
-			.arg(vci->compression ? "с сжатием" : "без сжатия");
+			.arg(vci->compression ? "СЃ СЃР¶Р°С‚РёРµРј" : "Р±РµР· СЃР¶Р°С‚РёСЏ");
 
-		QString left_border_arr = "Массив левых границ УПК: ";
+		QString left_border_arr = "РњР°СЃСЃРёРІ Р»РµРІС‹С… РіСЂР°РЅРёС† РЈРџРљ: ";
 		for (int i = 0; i < vci->array_left_border.size(); ++i)
 			left_border_arr += QString("%1 ").arg(vci->array_left_border[i]);
 		left_border_arr += "\n";
@@ -311,8 +311,8 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 		}
 		correct_count = count_mark - err_count;
 
-		ret_str += QString("количество совпавших отсчетов %1\n").arg(correct_count);
-		ret_str += QString("количество несовпавших отсчетов %1").arg(err_count);
+		ret_str += QString("РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРѕРІРїР°РІС€РёС… РѕС‚СЃС‡РµС‚РѕРІ %1\n").arg(correct_count);
+		ret_str += QString("РєРѕР»РёС‡РµСЃС‚РІРѕ РЅРµСЃРѕРІРїР°РІС€РёС… РѕС‚СЃС‡РµС‚РѕРІ %1").arg(err_count);
 		if (err_count > N)
 			res = COMPARE_FAILURE;
 
@@ -327,7 +327,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	int res = SUCCESS;
 
 	if (FAJL_ETALON.trimmed().isEmpty())
-		throw std::logic_error("Пустое имя файла эталона");
+		throw std::logic_error("РџСѓСЃС‚РѕРµ РёРјСЏ С„Р°Р№Р»Р° СЌС‚Р°Р»РѕРЅР°");
 
 	if (!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
 		FAJL_ETALON = QCoreApplication::applicationDirPath() +
@@ -336,7 +336,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	QFile file(FAJL_ETALON);
 
 	if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-		throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
+		throw std::logic_error(QString("РќРµРІРѕР·РјРѕР¶РЅРѕ РѕС‚РєСЂС‹С‚СЊ С„Р°Р№Р» %1").arg(FAJL_ETALON).toLocal8Bit());
 
 	MsgDataCompareClass mdcc;
 
@@ -345,7 +345,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	file.close();
 
 	if (et.empty())
-		throw std::logic_error("Массив целей эталона пуст");
+		throw std::logic_error("РњР°СЃСЃРёРІ С†РµР»РµР№ СЌС‚Р°Р»РѕРЅР° РїСѓСЃС‚");
 
 	if (!PUT_K_KADRAM.contains(QRegExp("^\\w\\:.*")))
 		PUT_K_KADRAM = QCoreApplication::applicationDirPath() +
@@ -353,7 +353,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 
 	QDir dir(PUT_K_KADRAM);
 	if (!dir.exists())
-		throw std::logic_error(QString("Отсутствует директория %1")
+		throw std::logic_error(QString("РћС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РґРёСЂРµРєС‚РѕСЂРёСЏ %1")
 		.arg(PUT_K_KADRAM).toLocal8Bit());
 
 
@@ -371,13 +371,13 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	foreach(const QString& fname, files)
 	{
 		MessagesData msgs_data;
-		toProtocol(QString("Обработка файла %1").arg(fname));
+		toProtocol(QString("РћР±СЂР°Р±РѕС‚РєР° С„Р°Р№Р»Р° %1").arg(fname));
 		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
 		Sleep(1);
 		std::string str_std = codec->fromUnicode(dir.absolutePath() + "/" + fname);
 		if (catchMessagesFromOneFrame(str_std, &msgs_data))
 		{
-			toProtocol(QString("Ошибка обработки файла %1").arg(fname));
+			toProtocol(QString("РћС€РёР±РєР° РѕР±СЂР°Р±РѕС‚РєРё С„Р°Р№Р»Р° %1").arg(fname));
 			res = OTHER_ERROR;
 		}
 
@@ -397,14 +397,14 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 			if (!find)
 			{
 				++unknown_aims_count;
-				toProtocol(QString("Обнаружена цель №%1 отсутствующая в эталоне.\nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
+				toProtocol(QString("РћР±РЅР°СЂСѓР¶РµРЅР° С†РµР»СЊ в„–%1 РѕС‚СЃСѓС‚СЃС‚РІСѓСЋС‰Р°СЏ РІ СЌС‚Р°Р»РѕРЅРµ.\nР”Р°РЅРЅС‹Рµ С†РµР»Рё: %2").arg(itr->at(MD::N_CEL).i_val)
 					.arg(mdcc.msgToString(*itr, compare_params)));
 				res = OTHER_ERROR;
 			}
 			else
 			{
 				++find_aims_count;
-				toProtocol(QString("Обнаружена цель №%1 \nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
+				toProtocol(QString("РћР±РЅР°СЂСѓР¶РµРЅР° С†РµР»СЊ в„–%1 \nР”Р°РЅРЅС‹Рµ С†РµР»Рё: %2").arg(itr->at(MD::N_CEL).i_val)
 					.arg(mdcc.msgToString(*itr, compare_params)));
 				tmp_et.remove(ind_for_remove);
 			}
@@ -415,16 +415,16 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	{
 		res = OTHER_ERROR;
 		toProtocol("------------------------------------------------------------------------------------");
-		toProtocol("Список целей, которые не были обнаружены:");
+		toProtocol("РЎРїРёСЃРѕРє С†РµР»РµР№, РєРѕС‚РѕСЂС‹Рµ РЅРµ Р±С‹Р»Рё РѕР±РЅР°СЂСѓР¶РµРЅС‹:");
 		for (auto itr(tmp_et.begin()), end(tmp_et.end()); itr != end; ++itr)
 		{
-			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg((*itr)[MD::N_CEL].i_val)
+			toProtocol(QString("Р¦РµР»СЊ в„–%1. \nР”Р°РЅРЅС‹Рµ С†РµР»Рё: %2").arg((*itr)[MD::N_CEL].i_val)
 				.arg(mdcc.msgToString(*itr, compare_params)));
 		}
 	}
 
-	toProtocol(QString("Отчет по целям: всего - %1; обнаружено - %2; не обнаружено - %3;"\
-		" неожидаемых - %4").arg(find_aims_count + unknown_aims_count)
+	toProtocol(QString("РћС‚С‡РµС‚ РїРѕ С†РµР»СЏРј: РІСЃРµРіРѕ - %1; РѕР±РЅР°СЂСѓР¶РµРЅРѕ - %2; РЅРµ РѕР±РЅР°СЂСѓР¶РµРЅРѕ - %3;"\
+		" РЅРµРѕР¶РёРґР°РµРјС‹С… - %4").arg(find_aims_count + unknown_aims_count)
 		.arg(find_aims_count)
 		.arg(tmp_et.count())
 		.arg(unknown_aims_count));

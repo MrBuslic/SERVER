@@ -18,6 +18,7 @@ enum BKOI_FRAME_IMIT_REZH
 class BKOIOLSModuleDevice : public HWDevice
 {
 public:
+	BKOIOLSModuleDevice(ViRsrc _addr) {}
 	///Инициализация устройства
 	void init(){}
 
@@ -29,7 +30,7 @@ class BKOIOLSModule : public QObject, public Dereferencer<BKOIOLSModuleDevice>
 {
 	Q_OBJECT
 protected:
-	BKOIOLSModule() : shpk_frames_count(0), upk_frames_count(0) { bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
+	BKOIOLSModule() : shpk_frames_count(0), upk_frames_count(0) { AddDevice<BKOIOLSModuleDevice>("БКОИ-ОЛС", "0"); bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
 private:
 	///Список зависимых устройств
 	typedef QMap<int, boost::shared_ptr<OLSModuleDevice> > DEV_MAP;

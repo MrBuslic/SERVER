@@ -19,7 +19,7 @@ int MApplication::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)
 	else if (RAZR == "16")
 		danet = true;
 	else
-	LOG_AND_RETURN("Íåâåðíàÿ ðàçðÿäíîñòü", ARGUMENT_ERROR);
+	LOG_AND_RETURN("ÐÐµÐ²ÐµÑ€Ð½Ð°Ñ Ñ€Ð°Ð·Ñ€ÑÐ´Ð½Ð¾ÑÑ‚ÑŒ", ARGUMENT_ERROR);
 
 	usu_dev->read_data(GLUB, danet);
 	return SUCCESS;

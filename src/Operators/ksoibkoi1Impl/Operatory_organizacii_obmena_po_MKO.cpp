@@ -23,7 +23,7 @@ int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
-	(*tmp_handler)->setLineC(LINIYA == "Œ");
+	(*tmp_handler)->setLineC(LINIYA == "–û");
 
 	return SUCCESS;
 }
@@ -52,7 +52,7 @@ int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
-	tmp_handler.Apply_command("«¿œ¿¡", A, P_A, SD1);
+	tmp_handler.Apply_command("–ó–ê–ü–ê–ë", A, P_A, SD1);
 
 	return SUCCESS;
 }
@@ -61,9 +61,9 @@ int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
-	tmp_handler.Apply_command("◊“¿¡", A, P_A, QVariantList() << CHSD);
+	tmp_handler.Apply_command("–ß–¢–ê–ë", A, P_A, QVariantList() << CHSD);
 	emit dataReady();
-	QString tmp_str = "œÓ˜ËÚ‡Ì˚ ‰‡ÌÌ˚Â:";
+	QString tmp_str = "–ü—Ä–æ—á–∏—Ç–∞–Ω—ã –¥–∞–Ω–Ω—ã–µ:";
 	for (int i = 0; i< CHSD; i++)
 		tmp_str += QString(" 0x%1").arg((*tmp_handler)->val[i].toInt(), 4, 16, QChar('0'));
 	toProtocol(tmp_str);

@@ -9,7 +9,7 @@ static int QVariantListToMask(const QVariantList& src)
 		bool ok;
 		int val = src[nChan].toInt(&ok);
 		if (!ok || (val < 0) || (val > 1))
-			throw std::exception("Недопустимое значение элемента массива");
+			throw std::exception("РќРµРґРѕРїСѓСЃС‚РёРјРѕРµ Р·РЅР°С‡РµРЅРёРµ СЌР»РµРјРµРЅС‚Р° РјР°СЃСЃРёРІР°");
 
 		if (val)
 			channelMask |= 1 << (nChan + 1);
@@ -22,10 +22,10 @@ static int QVariantListToMask(const QVariantList& src)
 int MApplication::IMP_KOM_MFSK24E(QVariantList MASKA, double T)
 {
 	if (MASKA.length() != MFSKModuleDevice::CHANNELS)
-		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);
+		LOG_AND_RETURN("РћР¶РёРґР°РµС‚СЃСЏ 24 Р·РЅР°С‡РµРЅРёСЏ РІ Р°СЂРіСѓРјРµРЅС‚Рµ РњРђРЎРљРђ", ARGUMENT_ERROR);
 
 	if (T <= 0)
-		LOG_AND_RETURN("Неверное значение времени", ARGUMENT_ERROR);
+		LOG_AND_RETURN("РќРµРІРµСЂРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ РІСЂРµРјРµРЅРё", ARGUMENT_ERROR);
 
 	int channelMask = QVariantListToMask(MASKA);
 
@@ -37,10 +37,10 @@ int MApplication::IMP_KOM_MFSK24E(QVariantList MASKA, double T)
 int MApplication::UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH)
 {
 	if (MASKA.length() != MFSKModuleDevice::CHANNELS)
-		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);
+		LOG_AND_RETURN("РћР¶РёРґР°РµС‚СЃСЏ 24 Р·РЅР°С‡РµРЅРёСЏ РІ Р°СЂРіСѓРјРµРЅС‚Рµ РњРђРЎРљРђ", ARGUMENT_ERROR);
 
 	if (NOV_ZNACH.length() != MFSKModuleDevice::CHANNELS)
-		LOG_AND_RETURN("Ожидается 24 значения в аргументе НОВ_ЗНАЧ", ARGUMENT_ERROR);
+		LOG_AND_RETURN("РћР¶РёРґР°РµС‚СЃСЏ 24 Р·РЅР°С‡РµРЅРёСЏ РІ Р°СЂРіСѓРјРµРЅС‚Рµ РќРћР’_Р—РќРђР§", ARGUMENT_ERROR);
 
 	int maskZero = 0, maskOnes = 0;
 
@@ -49,14 +49,14 @@ int MApplication::UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH)
 		bool ok;
 		int maskBit = MASKA[nChan].toInt(&ok);
 		if (!ok || (maskBit < 0) || (maskBit > 1))
-			throw std::exception("Недопустимое значение элемента массива МАСКА");
+			throw std::exception("РќРµРґРѕРїСѓСЃС‚РёРјРѕРµ Р·РЅР°С‡РµРЅРёРµ СЌР»РµРјРµРЅС‚Р° РјР°СЃСЃРёРІР° РњРђРЎРљРђ");
 
 		if (maskBit == 0)
 			continue;
 
 		int valBit = NOV_ZNACH[nChan].toInt(&ok);
 		if (!ok || (valBit < 0) || (valBit > 1))
-			throw std::exception("Недопустимое значение элемента массива НОВ_ЗНАЧ");
+			throw std::exception("РќРµРґРѕРїСѓСЃС‚РёРјРѕРµ Р·РЅР°С‡РµРЅРёРµ СЌР»РµРјРµРЅС‚Р° РјР°СЃСЃРёРІР° РќРћР’_Р—РќРђР§");
 
 		if (valBit)
 		{

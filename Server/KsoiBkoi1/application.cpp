@@ -206,6 +206,12 @@ MApplication::MApplication(QObject *parent)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
+		SRPCSignalClass::Instance().toLog(QString(err.what()));
+	}
+	catch (...)
+	{
+		SErrorLog::Instance().writeln("Критическая ошибка в application");
+		SRPCSignalClass::Instance().toLog("Критическая ошибка в application");
 	}
 	SErrorLog::Instance().flush();
 

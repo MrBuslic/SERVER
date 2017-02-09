@@ -6,13 +6,13 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	err.clear();
 	if (fname.isEmpty())
 	{
-		err = "КОнтроль без учета \"гасящего\" кадра: имя файла не задано";
+		err = "РљРћРЅС‚СЂРѕР»СЊ Р±РµР· СѓС‡РµС‚Р° \"РіР°СЃСЏС‰РµРіРѕ\" РєР°РґСЂР°: РёРјСЏ С„Р°Р№Р»Р° РЅРµ Р·Р°РґР°РЅРѕ";
 		return false;
 	}
 	if (!FrameConverter::checkDirPath(fname))
 	{
-		err = QString("Ошибка при чтении файла с кадром \"Гасящего\": директория  %1"
-			"не существует\nРасчет будет без кадра \"гасящего\".").arg(fname);
+		err = QString("РћС€РёР±РєР° РїСЂРё С‡С‚РµРЅРёРё С„Р°Р№Р»Р° СЃ РєР°РґСЂРѕРј \"Р“Р°СЃСЏС‰РµРіРѕ\": РґРёСЂРµРєС‚РѕСЂРёСЏ  %1"
+			"РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚\nР Р°СЃС‡РµС‚ Р±СѓРґРµС‚ Р±РµР· РєР°РґСЂР° \"РіР°СЃСЏС‰РµРіРѕ\".").arg(fname);
 		return false;
 	}
 	QFile g_file(fname);
@@ -20,7 +20,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	{
 		const int q10_header_size = 48;
 		QByteArray tmp_g_ba = g_file.readAll();
-		tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
+		tmp_g_ba.remove(0, q10_header_size);//СѓРґР°Р»СЏРµРј Р·Р°РіРѕР»РѕРІРѕРє
 		for (auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
 		{
 			g_ba.push_back(*itr);
@@ -48,7 +48,7 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 	QFile file(IMYA_KADRA);
 	if (!file.open(QIODevice::ReadOnly))
 	{
-		toProtocol(QString("Ошибка чтения файла %1").arg(IMYA_KADRA));
+		toProtocol(QString("РћС€РёР±РєР° С‡С‚РµРЅРёСЏ С„Р°Р№Р»Р° %1").arg(IMYA_KADRA));
 		return OTHER_FAILURE;
 	}
 	QByteArray ba = file.readAll();
@@ -58,7 +58,7 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 	QString tmp_str = "";
 	if (!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
 	{
-		toProtocol(QString("Ошибка преобразования файла %1").arg(IMYA_KADRA));
+		toProtocol(QString("РћС€РёР±РєР° РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёСЏ С„Р°Р№Р»Р° %1").arg(IMYA_KADRA));
 		return OTHER_FAILURE;
 	}
 
@@ -71,30 +71,30 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 		QVector<quint16> et_vect;
 		if (!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
 		{
-			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
+			toProtocol(QString("РћС€РёР±РєР° С‡С‚РµРЅРёСЏ С„Р°Р№Р»Р° %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
 			res = OTHER_FAILURE;
 			continue;
 		}
 
-		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
+		toProtocol(QString("\nРђРЅР°Р»РёР· %1\n").arg(is_shpk ? "РЁРџРљ" : "РЈРџРљ"));
 
 		QString ret_str = "";
 		if (vci->compression)
 		{
-			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
+			//РїРѕРґСЃС‡РµС‚ Рё Р·Р°РјРµРЅР° Р·Р°РїСЂРµС‰РµРЅРЅРѕРіРѕ С‡РёСЃР»Р° 1023(РїСЂРё СЃР¶Р°С‚РёРё Р·Р°РїСЂРµС‰РµРЅРѕ, С‚.Рє. РѕРєРѕРЅС‡Р°РЅРёСЏ РёРЅС„РѕСЂРјР°С†РёРё СЃС‡РёС‚Р°РµС‚СЃСЏ)
 			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);
 			std::replace(et_vect.begin(), et_vect.end(), 1023, 1022);
 			if (count_1023)
-				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
+				ret_str += QString("РєРѕР»РёС‡РµСЃС‚РІРѕ РѕС‚СЃС‡РµС‚РѕРІ СЃРѕ Р·РЅР°С‡РµРЅРёРµРј 1023 РґР»СЏ СЌС‚Р°Р»РѕРЅРЅРѕРіРѕ РєР°РґСЂР°(СЃ СЃР¶Р°С‚РёРµРј) %1\n").arg(count_1023);
 		}
 
 		int count_mark = std::count(vci->mask.begin(), vci->mask.end(), 0);
-		ret_str += QString("общее количество отсчетов контролируемого кадра %1\n").arg(count_mark);
-		ret_str += QString("Режим работы БКОИ %1; Признак сжатия: %2\n")
+		ret_str += QString("РѕР±С‰РµРµ РєРѕР»РёС‡РµСЃС‚РІРѕ РѕС‚СЃС‡РµС‚РѕРІ РєРѕРЅС‚СЂРѕР»РёСЂСѓРµРјРѕРіРѕ РєР°РґСЂР° %1\n").arg(count_mark);
+		ret_str += QString("Р РµР¶РёРј СЂР°Р±РѕС‚С‹ Р‘РљРћР %1; РџСЂРёР·РЅР°Рє СЃР¶Р°С‚РёСЏ: %2\n")
 			.arg(vci->conversion_mode)
-			.arg(vci->compression ? "с сжатием" : "без сжатия");
+			.arg(vci->compression ? "СЃ СЃР¶Р°С‚РёРµРј" : "Р±РµР· СЃР¶Р°С‚РёСЏ");
 
-		QString left_border_arr = "Массив левых границ УПК: ";
+		QString left_border_arr = "РњР°СЃСЃРёРІ Р»РµРІС‹С… РіСЂР°РЅРёС† РЈРџРљ: ";
 		for (int i = 0; i < vci->array_left_border.size(); ++i)
 			left_border_arr += QString("%1 ").arg(vci->array_left_border[i]);
 		left_border_arr += "\n";
@@ -111,8 +111,8 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 		}
 		correct_count = count_mark - err_count;
 
-		ret_str += QString("количество совпавших отсчетов %1\n").arg(correct_count);
-		ret_str += QString("количество несовпавших отсчетов %1").arg(err_count);
+		ret_str += QString("РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРѕРІРїР°РІС€РёС… РѕС‚СЃС‡РµС‚РѕРІ %1\n").arg(correct_count);
+		ret_str += QString("РєРѕР»РёС‡РµСЃС‚РІРѕ РЅРµСЃРѕРІРїР°РІС€РёС… РѕС‚СЃС‡РµС‚РѕРІ %1").arg(err_count);
 		if (err_count > N)
 			res = COMPARE_FAILURE;
 

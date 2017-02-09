@@ -19,21 +19,26 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 
 	QFile script("tmp.tcl");
 	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
-		return;
+		return LOGIC_ERROR;
 	QTextStream writeStream(&script); 
 
-		writeStream << "open_project -project {../../../Microsemi/FlashPro_v11.6/bin/666/666.pro} -connect_programmers 1 \n";
+	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(m_config.GetString("project_path", ""));
 		writeStream << "refresh_prg_list \n";
-		writeStream << "set_programming_file -file{./maksim_prob.stp } \n";
+		writeStream << QString("set_programming_file -file{%1} \n").arg(PUT);
 		writeStream << "set_programming_action -action{VERIFY} \n";
 		writeStream << "run_selected_actions \n";
 		
 	script.close();
 
+	QProcess proc;
+	proc.execute(QString("%1 SCRIPT:%2").arg(m_config.GetString("flashpro_path", "")).arg("tmp2.tcl"));
+	while (proc.canReadLine())
+	{
+		QString str = proc.readLine();
+		SRPCSignalClass::Instance().toLog(str);
+	}
 
-
-
-	return NOT_IMPLEMENTED;
+	return SUCCESS;
 }
 /**
  * \brief Оператор программирования ПЛИС

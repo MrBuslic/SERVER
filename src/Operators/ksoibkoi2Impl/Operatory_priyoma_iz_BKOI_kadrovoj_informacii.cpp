@@ -2,7 +2,7 @@
 #include "BKOIOLSModule.h"
 int MApplication::ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV)
 {
-	SBKOIOLSModule::Instance().set_read_params(KADROV, (REZHIM == "ПИ15"));
+	SBKOIOLSModule::Instance().set_read_params(KADROV, (REZHIM == "РџР15"));
 	frmcount = KADROV;
 	
 	
@@ -13,11 +13,11 @@ int MApplication::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 	if (bkoi_receiver.isRunning())
 	{
 		return LOGIC_ERROR;
-		toProtocol("Приём кадров не окончен.");
+		toProtocol("РџСЂРёС‘Рј РєР°РґСЂРѕРІ РЅРµ РѕРєРѕРЅС‡РµРЅ.");
 	}
 	    bkoi_receiver.startReadFrames(frmcount);
 		SBKOIOLSModule::Instance().save_bkoi_from_ols(IMYA);
-	//запускать функцию старта записи кадров
+	//Р·Р°РїСѓСЃРєР°С‚СЊ С„СѓРЅРєС†РёСЋ СЃС‚Р°СЂС‚Р° Р·Р°РїРёСЃРё РєР°РґСЂРѕРІ
 
 	return SUCCESS;
 }
