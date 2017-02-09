@@ -16,6 +16,23 @@
  */
 int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
+
+	QFile script("tmp.tcl");
+	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
+		return;
+	QTextStream writeStream(&script); 
+
+		writeStream << "open_project -project {../../../Microsemi/FlashPro_v11.6/bin/666/666.pro} -connect_programmers 1 \n";
+		writeStream << "refresh_prg_list \n";
+		writeStream << "set_programming_file -file{./maksim_prob.stp } \n";
+		writeStream << "set_programming_action -action{VERIFY} \n";
+		writeStream << "run_selected_actions \n";
+		
+	script.close();
+
+
+
+
 	return NOT_IMPLEMENTED;
 }
 /**
