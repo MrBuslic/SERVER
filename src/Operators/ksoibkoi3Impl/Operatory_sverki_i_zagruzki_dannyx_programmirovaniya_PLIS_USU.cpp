@@ -16,13 +16,14 @@
  */
 int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
-
+	QSettings config("settings.ini", QSettings::IniFormat);
+	m_config.SetString("test", "test");
 	QFile script("tmp.tcl");
 	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
 		return LOGIC_ERROR;
 	QTextStream writeStream(&script); 
 
-	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(m_config.GetString("project_path", ""));
+	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString());
 		writeStream << "refresh_prg_list \n";
 		writeStream << QString("set_programming_file -file{%1} \n").arg(PUT);
 		writeStream << "set_programming_action -action{VERIFY} \n";
@@ -31,7 +32,7 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 	script.close();
 
 	QProcess proc;
-	proc.execute(QString("%1 SCRIPT:%2").arg(m_config.GetString("flashpro_path", "")).arg("tmp2.tcl"));
+	proc.execute(QString("%1 SCRIPT:%2").arg(config.value("flashpro_path").toString()).arg("tmp2.tcl"));
 	while (proc.canReadLine())
 	{
 		QString str = proc.readLine();

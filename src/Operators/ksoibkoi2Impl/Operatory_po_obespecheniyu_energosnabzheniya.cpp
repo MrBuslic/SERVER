@@ -17,7 +17,7 @@ int MApplication::VKL_PIT_BKOI(QString NAPR)
 		napr = 29.0;
 
 	ps_handler.PS_SET_VOLT(napr);
-	ps_handler.PS_SET_CURR(5);
+	ps_handler.PS_SET_CURR(3);//временный фикс. вообще 5
 	ps_handler.PS_ON();
 
 	return SUCCESS;
@@ -55,7 +55,7 @@ int MApplication::VKL_PIT_SERVIS()
 		toProtocol("СЕРВИС включен ранее");
 		return SUCCESS;
 	}
-	ps_handler.PS_SET_VOLT(9);
+	ps_handler.PS_SET_VOLT(15);//временный фикс. вообще 9
 	ps_handler.PS_SET_CURR(2);
 	ps_handler.PS_ON();
 
