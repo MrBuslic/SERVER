@@ -18,7 +18,7 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 {
 	QSettings config("settings.ini", QSettings::IniFormat);
 	m_config.SetString("test", "test");
-	QFile script("tmp.tcl");
+	QFile script("verify.tcl");
 	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
 		return LOGIC_ERROR;
 	
@@ -57,7 +57,31 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
  */
 int MApplication::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
-	return NOT_IMPLEMENTED;
+	QSettings config("settings.ini", QSettings::IniFormat);
+	m_config.SetString("test", "test");
+	QFile script("program.tcl");
+	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
+		return LOGIC_ERROR;
+
+	QTextStream writeStream(&script);
+	//пути в ини файле должны быть с двойным флешем
+	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString());
+	writeStream << "refresh_prg_list \n";
+	writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тут путь тоже с двойным флешем
+	writeStream << "set_programming_action -action {PROGRAM} \n";
+	writeStream << "run_selected_actions \n";
+
+	script.close();
+	QString tmppath = QCoreApplication::applicationDirPath();
+	QProcess proc;
+	proc.execute(QString("%1 SCRIPT:%2\\%3").arg(config.value("flashpro_path").toString()).arg(tmppath).arg(script.fileName()));
+	while (proc.canReadLine())
+	{
+		QString str = proc.readLine();
+		SRPCSignalClass::Instance().toLog(str);
+	}
+
+	return SUCCESS;
 }
 
 
