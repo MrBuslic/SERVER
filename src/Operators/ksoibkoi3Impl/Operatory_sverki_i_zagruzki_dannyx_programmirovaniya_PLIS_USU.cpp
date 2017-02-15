@@ -25,7 +25,7 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 	if (NOMER_PROGR == 1)
 		plisname = "-name {APA1000}";
 	else
-		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PROGR));
+		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PLIS));
 	// you goddamn right!
 
 
@@ -80,7 +80,7 @@ int MApplication::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, 
 	if (NOMER_PROGR == 1)
 		plisname = "-name {APA1000}";
 	else
-		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PROGR));
+		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PLIS));
 	// you goddamn right!
 
 	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
