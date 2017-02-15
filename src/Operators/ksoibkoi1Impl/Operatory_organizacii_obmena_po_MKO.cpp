@@ -14,6 +14,11 @@ int MApplication::USTANOVIT_OBMEN_MKO(int NOMER)
 
 	(*tmp_handler)->setSelectedChannel(CHANNELS(NOMER));
 
+	if ((*tmp_handler)->getController(CHANNELS(NOMER)) == NULL)
+	{
+		(*tmp_handler)->ForceController(CHANNELS(NOMER));
+	}
+
 	return SUCCESS;
 }
 
