@@ -22,7 +22,7 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 
 	//say my name
 	QString plisname;
-	if (NOMER_PROGR == 1)
+	if (NOMER_PLIS == 1)
 		plisname = "-name {APA1000}";
 	else
 		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PLIS));
@@ -77,7 +77,7 @@ int MApplication::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, 
 
 	//say my name
 	QString plisname;
-	if (NOMER_PROGR == 1)
+	if (NOMER_PLIS == 1)
 		plisname = "-name {APA1000}";
 	else
 		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PLIS));
