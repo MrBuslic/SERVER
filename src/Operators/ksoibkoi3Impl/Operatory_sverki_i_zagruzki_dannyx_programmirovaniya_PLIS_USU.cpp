@@ -19,16 +19,30 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 	QSettings config("settings.ini", QSettings::IniFormat);
 	m_config.SetString("test", "test");
 	QFile script("verify.tcl");
-	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
+
+	//say my name
+	QString plisname;
+	if (NOMER_PROGR == 1)
+		plisname = "-name {APA1000}";
+	else
+		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PROGR));
+	// you goddamn right!
+
+
+		if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
 		return LOGIC_ERROR;
-	
+
+
+
 	QTextStream writeStream(&script); 
 	//пути в ини файле должны быть с двойным флешем
-	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString());
-		writeStream << "refresh_prg_list \n";
-		writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тут путь тоже с двойным флешем
-		writeStream << "set_programming_action -action {VERIFY} \n";
-		writeStream << "run_selected_actions \n";
+		writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString()); //тянем проект в самый одинокий порт
+		writeStream << "construct_chain_automatically - name{ FPL31LPT1 }";//обновляем порт
+		writeStream << "refresh_prg_list \n";//обновляем список программаторов
+		writeStream << QString("enable_device %1 -enable 1").arg(plisname); //включаем нужное устройство
+		writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тянем файл прошивки
+		writeStream << "set_programming_action -action {VERIFY} \n";// -свет мой, флэшкапро, скажи, да всю правду доложи
+		writeStream << "run_selected_actions \n"; //(с) Гагарин
 		
 	script.close();
 	QString tmppath = QCoreApplication::applicationDirPath();
@@ -60,16 +74,27 @@ int MApplication::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, 
 	QSettings config("settings.ini", QSettings::IniFormat);
 	m_config.SetString("test", "test");
 	QFile script("program.tcl");
+
+	//say my name
+	QString plisname;
+	if (NOMER_PROGR == 1)
+		plisname = "-name {APA1000}";
+	else
+		plisname = QString("-name {APA1000 (%1)}").arg(QString(NOMER_PROGR));
+	// you goddamn right!
+
 	if (!script.open(QIODevice::WriteOnly | QIODevice::Text))
 		return LOGIC_ERROR;
 
 	QTextStream writeStream(&script);
 	//пути в ини файле должны быть с двойным флешем
-	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString());
-	writeStream << "refresh_prg_list \n";
-	writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тут путь тоже с двойным флешем
-	writeStream << "set_programming_action -action {PROGRAM} \n";
-	writeStream << "run_selected_actions \n";
+	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString()); //тянем проект в самый одинокий порт
+	writeStream << "construct_chain_automatically - name {FPL31LPT1}";//обновляем порт
+	writeStream << "refresh_prg_list \n";//обновляем список программаторов
+	writeStream << QString("enable_device %1 -enable 1").arg(plisname); //включаем нужное устройство
+	writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тянем файл прошивки
+	writeStream << "set_programming_action -action {PROGRAM} \n";// -свет мой, флэшкапро, скажи, да всю правду доложи
+	writeStream << "run_selected_actions \n"; //(с) Гагарин
 
 	script.close();
 	QString tmppath = QCoreApplication::applicationDirPath();
