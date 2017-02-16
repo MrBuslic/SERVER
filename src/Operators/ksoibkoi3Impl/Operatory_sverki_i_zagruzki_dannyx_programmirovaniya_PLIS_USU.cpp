@@ -36,13 +36,13 @@ int MApplication::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS,
 
 	QTextStream writeStream(&script); 
 	//пути в ини файле должны быть с двойным флешем
-		writeStream << QString("open_project -project {%1}\n").arg(config.value("project_path").toString()); //тянем проект в самый одинокий порт
-		writeStream << "construct_chain_automatically -name {FPL31LPT1}\n";//обновляем порт
-		writeStream << "refresh_prg_list \n";//обновляем список программаторов
-		writeStream << QString("enable_device %1 -enable 1\n").arg(plisname); //включаем нужное устройство
-		writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тянем файл прошивки
-		writeStream << "set_programming_action -action {VERIFY} \n";// -свет мой, флэшкапро, скажи, да всю правду доложи
-		writeStream << "run_selected_actions \n"; //(с) Гагарин
+	writeStream << QString("open_project -project {%1} -connect_programmers 1 \n").arg(config.value("project_path").toString()); //тянем проект в самый одинокий порт
+	writeStream << "construct_chain_automatically -name {FPL31LPT1}";//обновляем порт
+	writeStream << "refresh_prg_list \n";//обновляем список программаторов
+	writeStream << QString("enable_device %1 -enable 1").arg(plisname); //включаем нужное устройство
+	writeStream << QString("set_programming_file %1 -file {%2} \n").arg(plisname).arg(PUT); //тянем файл прошивки
+	writeStream << QString("set_programming_action %1 -action {VERIFY} \n").arg(plisname);// -свет мой, флэшкапро, скажи, да всю правду доложи
+	writeStream << "run_selected_actions \n"; //(с) Гагарин
 		
 	script.close();
 	QString tmppath = QCoreApplication::applicationDirPath();
@@ -92,8 +92,8 @@ int MApplication::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, 
 	writeStream << "construct_chain_automatically -name {FPL31LPT1}";//обновляем порт
 	writeStream << "refresh_prg_list \n";//обновляем список программаторов
 	writeStream << QString("enable_device %1 -enable 1").arg(plisname); //включаем нужное устройство
-	writeStream << QString("set_programming_file -file {%1} \n").arg(PUT); //тянем файл прошивки
-	writeStream << "set_programming_action -action {PROGRAM} \n";// -свет мой, флэшкапро, скажи, да всю правду доложи
+	writeStream << QString("set_programming_file %1 -file {%2} \n").arg(plisname).arg(PUT); //тянем файл прошивки
+	writeStream << QString("set_programming_action %1 -action {PROGRAM} \n").arg(plisname);// -свет мой, флэшкапро, скажи, да всю правду доложи
 	writeStream << "run_selected_actions \n"; //(с) Гагарин
 
 	script.close();
