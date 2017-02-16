@@ -104,6 +104,7 @@ int MApplication::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, 
 	{
 		QString str = proc.readLine();
 		SRPCSignalClass::Instance().toLog(str);
+		toLog(str);
 	}
 
 	return SUCCESS;
