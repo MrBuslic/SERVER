@@ -74,14 +74,20 @@ void SensorData::updateTM(const int& id, const QVariantList& vals)
 	int tmp = ((hi_bit - low_bit) + 1);
 	switch(tmp)
 	{
-		case 10 : tm = (tm_word * 0.5) - 273; break;
-		case 11 : tm = (tm_word * 0.25) - 273; break;
+		case 10: tm = ((tm_word & 1) * 0.5) + (tm_word >> 1) - 273; break;
+		case 11: tm = ((tm_word & 3) * 0.25) + (tm_word >> 2) - 273; break;
 		default:
 		{
 			if(tm_word == 0x7FF)//проверка на исправность
 			{
 				work = false;
+				err_count++;
 				return;
+			}
+			else if (!work)
+			{
+				work = true;
+				err_count = 0;
 			}
 			//из процесса СОТРа взял
 			if(tm_word & 0x800)
@@ -121,12 +127,17 @@ double PanelData::getAverageTM(QFile* file)
 	QString str = "";
 	double val = 0.0;
 	QList<int> ok_list;
+	int working_count = 0;
 	for(auto itr(on_sensors.begin()), end(on_sensors.end()); itr != end; ++itr)
 	{
-		if((*itr)->isWork())
+		if ((*itr)->isWork())
+		{
 			val += (*itr)->getTM();
+			working_count++;
+		}
 		else
 		{
+			if ((*itr)->getErrCount() > 2)
 			ok_list.push_back((*itr)->getOKNum());
 			/*QMetaObject::invokeMethod(parent, "toProtocolList", Qt::QueuedConnection, 
 				Q_ARG(QVariantList, QVariantList() << QString((*itr)->getDesc() + " неисправен")));*/
@@ -141,7 +152,7 @@ double PanelData::getAverageTM(QFile* file)
 	if(!ok_list.isEmpty())//отключаем из расчета нерабочие датчики
 		setSensorsStates(ok_list, false);
 
-	return val / on_sensors.count();
+	return val / working_count;
 }
 
 void PanelData::updateTM(const int& id, const QVariantList& vals)
@@ -331,12 +342,15 @@ void TMS_Listener::createDefValues()
 																			<< 26094 << 26106 << 26118 
 																			<< 26130 << 26142 << 26154);
 
-	addSensorGroup(st, "AFAR", "АФАР АТ БРТК", ind, QVariantList()	<< 25710 << 25722 << 25734 
-																	<< 25746 << 25758 << 25770 
-																	<< 26094 << 26106 << 26118 
-																	<< 26130 << 26142 << 26154
-																	<< 26130 << 26142 << 26154
-																	<< 26130);
+	addSensorGroup(st, "AFAR", "АФАР АТ БРТК", ind, QVariantList()	<< 25782 << 25794 << 25806 
+																	<< 25818 << 25830 << 25842 
+																	<< 25854 << 25866 << 25878 
+																	 << 25902 << 25914
+																	<< 26238 << 26250 << 26262
+																	<< 26274 << 26286 << 26166
+																	<< 26190 << 26226 << 26214
+																	<< 26202 << 25890 << 26178
+																	<< 26250 << 26298);
 
 	addSensorGroup(st, "PPII", "Приборная панель БАО(АII)", ind, 
 											QVariantList()	<< 17944 << 17960 << 17976 
