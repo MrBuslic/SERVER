@@ -37,7 +37,7 @@ public:
 				const QString& _desc) 
 				:	low_bit(_low_bit), hi_bit(_hi_bit), word_num(_word_num), 
 					tm(_tm), dem(0.1), id((_addr << 8) | _sub_addr), ok_num(_ok_num),
-					desc(_desc), work(true)
+					desc(_desc), work(true), err_count(0)
 	{
 	}
 	void updateTM(const int& id, const QVariantList& vals);
@@ -53,6 +53,10 @@ public:
 	{
 		return work;
 	}
+	int getErrCount() const
+	{
+		return err_count;
+	}
 	int getOKNum() const
 	{
 		return ok_num;
@@ -63,6 +67,7 @@ public:
 	}
 private:
 	bool work;
+	int err_count;
 	unsigned short ok_num;
 	double dem;
 	unsigned short id;
