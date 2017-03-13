@@ -1666,6 +1666,9 @@ int MApplication::UST_REZH_KADR_MKI_impl(QString REZHIM)
 	toProtocol("Сброс режима кадра");
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
 	mki_dev->setMode(REZHIM);
+	//Очистка блока 
+	ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+	pfi.clearData();
 	toProtocol("Установка режима кадра "+REZHIM);
 	if(!frameSender.setMKU_RPIK(mode))
 		throw std::logic_error(QString("Ошибка установки режима " + REZHIM)\
