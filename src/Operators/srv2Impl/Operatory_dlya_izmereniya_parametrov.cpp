@@ -1472,7 +1472,7 @@ int MApplication::RAZRESH_KONTROL_SOPR_UTECHKI_impl(bool RAZRESH)
 	return SUCCESS;
 }
 
-int MApplication::SOXR_SOPR_UTECHKI_PUOP_impl(double SOPR_MINUS, double SOPR_PLYUS)
+int MApplication::SOXR_SOPR_UTECHKI_PUOP_impl(int SOPR_MINUS, int SOPR_PLYUS)
 {
 	m_config.SetFloat("puop_minus", SOPR_MINUS * 1000);
 	m_config.SetFloat("puop_plus", SOPR_PLYUS * 1000);

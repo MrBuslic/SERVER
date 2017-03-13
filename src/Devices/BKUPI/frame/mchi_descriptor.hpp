@@ -257,7 +257,7 @@ public:
 				et_val = et_str.toInt();
 			else
 			{
-				QDateTime dt = QDateTime::fromString(et_str, "dd.MM.yyyy hh:mm:ss");
+				QDateTime dt = QDateTime::fromString(et_str, "d.MM.yyyy h:mm:ss");
 				BU_Data::BUDate tmp(dt);
 				et_val = (quint32(tmp.word0()) << 16) | tmp.word1();
 			}

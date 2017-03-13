@@ -40,7 +40,7 @@ void ListenersCommitter::push_msgs(const SEQ_Handler::MSGLIST& msgs)
 
 void ListenersCommitter::CleanupListeners()
 {
-	CallProfiler pf_timer(&file_prof, "CleanupListeners", 1000);
+	CallProfiler pf_timer(&file_prof, "CleanupListeners", 2000);
 	try
 	{
 		// прибиваем отработавшие листенеры
@@ -74,7 +74,7 @@ void ListenersCommitter::CleanupListeners()
 
 void ListenersCommitter::ProcessMessages()
 {
-	CallProfiler pf_timer(&file_prof, "ProcessMessages", 6000);
+	CallProfiler pf_timer(&file_prof, "ProcessMessages", 15000);
 	try
 	{
 		while (!msgs_1.empty())
