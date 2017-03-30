@@ -227,8 +227,8 @@ bool MApplication::connect_to_monitor()
 		int slot_port;
 		int signal_port;
 		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
-		slot_port = m_config.GetInt("Slot_mon", 20001);
-		signal_port = m_config.GetInt("Signal_mon", 20002);
+		slot_port = m_config.GetInt("Slot_mon", 0x20007);
+		signal_port = m_config.GetInt("Signal_mon", 0x20008);
 		int ask_code = CON_SUCCESS;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();

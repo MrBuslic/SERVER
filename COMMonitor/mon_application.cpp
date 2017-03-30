@@ -48,8 +48,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 
 		QSettings sett("Cometa", "СПО МКПА МЦА");
 		QString ip_str = sett.value("IP_mon", "").toString();
-		int slot_port = sett.value("Slot_mon", 20001).toInt();
-		int signal_port = sett.value("Signal_mon", 20002).toInt();
+		int slot_port = sett.value("Slot_mon", 0x20007).toInt();
+		int signal_port = sett.value("Signal_mon", 0x20008).toInt();
 
 		Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 		rpc_slot_srv->set_app(this);
