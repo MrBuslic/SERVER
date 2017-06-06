@@ -309,11 +309,11 @@ bool FrameInf::fetchDataSCHBK(const QByteArray& receive_inf, const QList<int>& p
 }
 
 ProcessFrameInf::ProcessFrameInf(QObject* parent) 
-	: QObject(parent), prev_bv(0), frames_max(MAX_FRAMES_IN_MEMORY)
+	: QObject(parent), prev_bv(0),
+	frames_max(MApplication::maxFrames("ПИ8"))
 {
 	modes << "ПИ8" << "ПИ15" << "ВТФ" << "ПИ8_БРТК";
-	frames_max = MApplication::maxFrames();
-	frames_inf = boost::circular_buffer<FrameInf>(MAX_FRAMES_IN_MEMORY);
+	frames_inf = boost::circular_buffer<FrameInf>(frames_max);
 }
 
 QString ProcessFrameInf::setModeParams(QString mode, QList<int> params)
@@ -632,6 +632,9 @@ void ProcessFrameInf::clearData()
 {
 	QMutexLocker lock(&mutex);
 	frames_inf.clear();
+	frames_max = MApplication::maxFrames(cur_mode);
+	if (frames_inf.capacity() != frames_max)
+		frames_inf.set_capacity(frames_max);
 	prev_bv = -1;
 }
 
@@ -677,6 +680,7 @@ QString ProcessFrameInf::setMode(const QString& mode)
 	m_id_arr = xml_parser.getIDMap();
 	m_msg_count = xml_parser.getMsgsCountMap();
 	cur_mode = mode;
+	
 	return err_str;
 }
 void ProcessFrameInf::mergeCBKInfMaps(QMap<int, QMap<WORD, WORD> >& main_map, \
@@ -710,11 +714,8 @@ QString ProcessFrameInf::fetchCBKInf(const QByteArray& receive_inf, FrameInf& fi
 		if(err_str.isEmpty())
 		{
 			int cbk_inf_blocks_in_frame = cbk_inf_arr.count();
-			FrameInf::CBK_DATA_M cbk_data;
 			for(auto itr(cbk_inf_arr.begin()), end(cbk_inf_arr.end()); itr != end; ++itr)
-				sortCBKInfToArrays(*itr, cbk_data, cbk_inf_blocks_in_frame, ret_str);
-		
-			fi.setCBKInf(cbk_data);
+				sortCBKInfToArrays(*itr, fi.getCBKInfForUpdate(), cbk_inf_blocks_in_frame, ret_str);
 		}
 		else
 		{
@@ -1282,32 +1283,35 @@ BKOIInfDescriptor& ProcessFrameInf::getBKOIDesc()
 	return bkoi_desc;
 }
 
-void ProcessFrameInf::getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map)
+void ProcessFrameInf::getM23ForBV(int m23_sec, QMap<WORD, WORD>& ret_map, int stop_bv)
 {
 	try
 	{
 		QMutexLocker lock(&mutex);
-		auto itr = frames_inf.begin();
+		auto itr = (stop_bv == -1) ? frames_inf.begin() 
+				: std::find_if(frames_inf.begin(), frames_inf.end(), \
+				[stop_bv](const FrameInf& fi) {return fi.getBVList().contains(stop_bv); }
+
+				);
 		while(itr != frames_inf.end())
 		{
-			auto cbk_inf = itr->getCBKInf();
+			const auto& cbk_inf = itr->getCBKInf();
 			auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
-
+			
 			for(; cbk_itr != end; ++cbk_itr)
 			{
-				FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
-
-				if(!bv_inf.contains(ProcessFrameInf::M23))
+				if (!cbk_itr.value().contains(ProcessFrameInf::M23) || (cbk_itr.key() != stop_bv))
 					continue;
 
-				QMap<WORD, WORD> m_map = bv_inf.value(ProcessFrameInf::M23);
+				QMap<WORD, WORD> m_map = cbk_itr.value().value(ProcessFrameInf::M23);
 				if(m_map.contains(1) && m_map.contains(2))
 				{
 					if(!ret_map.isEmpty())
 						return;
 
-					quint32 bv = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
-					if((tbv * 4) == bv)
+					quint32 sec = ((quint32(m_map[2]) << 16) + m_map[1]);//в секундах, а не дискретах
+					
+					if (m23_sec == sec)
 						ret_map = m_map;
 				}
 				else if(!ret_map.isEmpty())

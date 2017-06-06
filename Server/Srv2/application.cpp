@@ -73,7 +73,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), need_I_ctrl(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	KU_Mode = "МКО";
@@ -130,9 +130,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		startCurrents << 0 << 0 << 0;
 
 		resist_th.setHandlers((*getModuleReference<IS4Module>()), (*getModuleReference<VVKModule>()));
-		connect(&resist_th, SIGNAL(resistChanged(double, double)), this, SIGNAL(resistChanged(double, double)));
+		connect(&resist_th, SIGNAL(resistChanged(double, double, double, double)), this, SIGNAL(resistChanged(double, double, double, double)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toLog(QString)), signalObj, SLOT(toLog(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
+		connect(&resist_th, SIGNAL(resistMeasureErr()), this, SIGNAL(resistMeasureErr()), Qt::DirectConnection);
 
 		init_pp();
 
@@ -548,7 +549,6 @@ double MApplication::getAI_t()
 void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double& Rmin)
 {
 	QMutexLocker lock(&mtx);
-	static const int Rizm = 20000;
 	try
 	{
 		if(!vvk || !is4)
@@ -571,65 +571,84 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 	
 		//восславить Олега за то, что почти все уже сделал!!!
 		if( Ubs < 20)
-			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1").arg(Ubs).toLocal8Bit());
+			throw std::exception(QString("модуль ИС4: Ошибка измерения напряжения. Напряжение равно %1В").arg(Ubs, 0, 'g', 6).toLocal8Bit());
 		else
-			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1").arg(Ubs));
+			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1В").arg(Ubs, 0, 'g', 6));
 	
 		vvk->switch_chan_off(SUM,102);
 		vvk->switch_chan_on(SUM,"13,110");
 		vvk->switch_chan_on(EI,14);
-	
+		Sleep(3000);
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
+		// все-таки ждем ))
+		Sleep(izm_delay);
 		double U1 = is4->get_value();
 	
-		if ( U1 < 9,9)
+		if ( U1 < 9.9)
 		{
 			is4->prepare_for_u();
 			U1 = is4->get_value();
 			is4->prepare_for_u(2);
 		}
 
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1").arg(U1));
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U1 равно %1В").arg(U1, 0, 'g', 6));
 
 		vvk->switch_chan_off(EI,101);
 		vvk->switch_chan_off(SUM,110);
 		vvk->switch_chan_on(SUM,102);
 		vvk->switch_chan_on(EI,110);
-	
+		Sleep(izm_delay);
 		double U2 = is4->get_value();
 	
-		if( U2 < 9,9 )
+		if( U2 < 9.9 )
 		{
 			is4->prepare_for_u();
 			U2 = is4->get_value();
 			is4->prepare_for_u(2);
 		}
-		U1 = std::abs(U1);
-		U2 = std::abs(U2);
-		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
-		Rplus = Rizm*((Ubs-U1)/U2-1);
-		Rmin = Rizm*((Ubs-U2)/U1-1);
+		toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1В").arg(U2, 0, 'g', 6));
+		if (U1 < 0.001) U1 = 0.001;
+		if (U2 < 0.001) U2 = 0.001;
+		Rplus = izm_resist*((Ubs - U1) / U2 - 1);
+		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus > et_plus) ? "НОРМА" : "НЕ НОРМА"));
+		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rmin > et_minus) ? "НОРМА" : "НЕ НОРМА"));
+		emit resistChanged(Rplus, Rmin, et_plus, et_minus);
 	}
 	catch(std::exception& err)
 	{
 		toProtocol("Срыв измерения.");
-
+		emit resistMeasureErr();
 	}
+
 	vvk->switch_chan_off(EI,"1-200");
 	vvk->switch_chan_off(SUM,"1-200");
 }
 
+void ResistUIKsoi_thread::setEtalonResist(const double& etalon_resist)
+{
+	QMutexLocker lock(&mtx);
+	this->etalon_resist = etalon_resist;
+}
 
 void ResistUIKsoi_thread::run()
 {
+	SettingsManager m_config("Cometa", "СПО МКПА МЦА");
+	puop_minus = m_config.GetFloat("puop_minus", 10e9);
+	puop_plus = m_config.GetFloat("puop_plus", 10e9);
+	
 	running = true;
 	while(running)
 	{
+		et_minus = (etalon_resist*puop_minus) / (etalon_resist + puop_minus);
+		et_plus = (etalon_resist*puop_plus) / (etalon_resist + puop_plus);
+
 		double U1 = 0, U2 = 0, Rplus = 0, Rmin = 0;
+
 		measure(U1, U2, Rplus, Rmin);
-		emit resistChanged(Rplus, Rmin);
-		Sleep(10000);
+		Sleep(20000);
 	}
+	emit resistChanged(0, 0, 0, 0);
 }

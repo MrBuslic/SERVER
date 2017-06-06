@@ -271,6 +271,7 @@ private:
 
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
 	int test_var;
+	bool need_I_ctrl;
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
 	 *
@@ -308,6 +309,10 @@ private:
 	QList<std::shared_ptr<T> > FormCountersList(const QVariantList& counters_names, bool check_names = false);
 
 public slots:
+	void set_i_ctrl(bool _ctrl)
+	{
+		need_I_ctrl = _ctrl;
+	}
 	void SetNPKError(int code, QString err)
 	{
 		NPK = code;
@@ -449,6 +454,9 @@ public slots:
 	int N9010A_IZMERIT_UROVEN_SIGNALA(double& UR_SIG);
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
+	int RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH);
+	int SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS);
+	int PARAMETRY_SOPR_UTECHKI(int ETALON, int VREMYA, double SOPR_IZM);
 
 	int OSCIL_AVTOUSTANOVKA();
 	int OSCIL_MASHTAB_GORIZONTALNO(int ZNACHENIE, QString ED_IZM);
@@ -502,7 +510,8 @@ public slots:
 	///Соединение с монитором
 	bool connect_to_monitor();
 signals:
-	void resistChanged(double Rplus, double Rmin);
+	void resistMeasureErr();
+	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	/**
 	 *	\brief Cигнал, запрашивающий метку времени

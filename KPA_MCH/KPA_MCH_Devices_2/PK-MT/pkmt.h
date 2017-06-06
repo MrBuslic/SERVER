@@ -71,7 +71,7 @@ private:
 	QMap<double, quint8> signal_speed_;
 	QMap<QString, quint8> signal_type_;
 	QMap<QString, PkmtCommand> command_list_;
-	QMap<char, QString> errors_list_;
+	QMap<QChar, QString> errors_list_;
 	QByteArray channels_data_sent_;
 	QByteArray channels_data_received_;
 	ImssConfig imss_[3];

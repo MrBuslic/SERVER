@@ -9,7 +9,7 @@
 //QFile file_prof;
 // Initialize in constructor:
 //											file_prof(QString("c:/%1_mko_monitor_profiler.txt")
-//.arg(QDateTime::currentDateTime().toString("hh.mm.ss_dd_MM_yyyy"))),
+//.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"))),
 //file_prof.open(QIODevice::WriteOnly | QIODevice::Text);
 // In destructor:
 //file_prof.close();
@@ -69,8 +69,13 @@ public:
 
 		double delay_usec = (end.QuadPart - start.QuadPart) / (perf_freq.QuadPart / 1e6);
 		if (static_cast<long>(delay_usec) > bound)
-			owner->write(QString("%1 | LONG CALL WARNING: %2, took %3 us (>%4 us)\n")\
-			.arg(QDateTime::currentDateTime().toString("dd:MM:yyyy hh.mm.ss.z"))\
-			.arg(comm).arg(delay_usec).arg(bound).toLocal8Bit());
+		{
+			QString msg = QString("%1 | LONG CALL WARNING: %2, took %3 us (>%4 us)\n")\
+				.arg(QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss.z"))\
+				.arg(comm).arg(delay_usec).arg(bound).toLocal8Bit();
+			owner->write(msg.toLocal8Bit());
+			qDebug(msg.toLatin1());
+		}
+			
 	}
 };

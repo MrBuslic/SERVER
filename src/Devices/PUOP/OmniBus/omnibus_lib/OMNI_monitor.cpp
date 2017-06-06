@@ -276,6 +276,12 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	haveError(0), errProtocol(0), errSync(0), errDatacount(0), errManchester(0),
 	errParity(0), errWord(0), errRetry(0), errSystem(0)
 {
+	if ((pRec1553 == nullptr) && (pRecMore == nullptr))
+	{
+		msg = "invalid";
+		time_stamp = "<invalid>";
+		return;
+	}
 	Parse1553(pRec1553, pRecMore);
 	BuildDescription();
 }

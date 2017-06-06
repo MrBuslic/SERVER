@@ -9,6 +9,9 @@
 #include <memory>
 #include <boost/circular_buffer.hpp>
 
+#include <QMutex>
+#include <QMutexLocker>
+
 namespace BU_Data
 {
 	typedef QVariantList BuDataArray;
@@ -135,7 +138,7 @@ namespace BU_Data
 		// Дека с описаниями сообщений из массива
 		MArrayReader::MessageInfoPtrDeque arrayMsgsDescr;
 		// Буфер под сообщения из массива
-		std::vector<BuDataArray> fullMessages;
+		std::vector<std::shared_ptr<BuDataArray> > fullMessages;
 	};
 #pragma endregion Snapshots
 
@@ -153,6 +156,8 @@ namespace BU_Data
 		typedef boost::circular_buffer<typename T::Ptr> SnapshotBuffer;
 
 		SnapshotBuffer buffer;
+		QMutex accessMutex;
+
 		typename T::Ptr currentSnapshot;
 	public:
 		typedef SnapshotStorage<T, states>* Ptr;
@@ -161,8 +166,9 @@ namespace BU_Data
 			: buffer(SnapshotBuffer(NUM_STATES))
 		{	}
 
-		typename T::Ptr Get(typename T::tOnboardTime tStamp) const
+		typename T::Ptr Get(typename T::tOnboardTime tStamp)
 		{
+			QMutexLocker lock(&accessMutex);
 			TimestampToLowerTick(tStamp);
 			typename T::tOnboardTime epsilon = T::TIME_EPSILON;
 
@@ -186,6 +192,7 @@ namespace BU_Data
 
 		typename T::Ptr Add(typename T::tOnboardTime tStamp)
 		{
+			QMutexLocker lock(&accessMutex);
 			TimestampToLowerTick(tStamp);
 
 			currentSnapshot = T::Ptr(new T(tStamp));

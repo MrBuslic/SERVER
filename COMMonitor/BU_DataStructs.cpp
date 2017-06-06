@@ -144,8 +144,10 @@ namespace BU_Data
 				throw std::logic_error("Слишком большой номер фрагмент массива");
 
 			// иницализируем каждое сообщение пустыми вариантами
-			fullMessages[std::get<1>(*pMI)] = \
-				BuDataArray::fromStdList(std::list<QVariant>(MESSAGE_SIZE)); 
+			fullMessages[std::get<1>(*pMI)] = std::make_shared<BuDataArray>();
+			fullMessages[std::get<1>(*pMI)]->swap(
+				BuDataArray::fromStdList(std::list<QVariant>(MESSAGE_SIZE))
+				);
 		});
 	}
 
@@ -157,8 +159,15 @@ namespace BU_Data
 		if (message.size() != MESSAGE_SIZE)
 			throw std::invalid_argument("Неверная длина фрагмента массива!");
 
+		//fullMessages[messageNum] = message;
+
+		//std::copy(message.constBegin(), message.constEnd(),
+		//	fullMessages[messageNum].begin());
+		BuDataArray* pArray = fullMessages[messageNum].get();
+		pArray->clear();
+
 		std::copy(message.constBegin(), message.constEnd(),
-			fullMessages[messageNum].begin());
+			std::back_inserter(*pArray));
 	}
 
 	BuDataArray MBK04MArraySnapshot::getStrippedArrayData() const
@@ -169,12 +178,12 @@ namespace BU_Data
 		std::for_each(arrayMsgsDescr.begin(), arrayMsgsDescr.end(),
 			[&](const MArrayReader::MessageInfo* pMI)
 		{
-			const BuDataArray& msg = fullMessages[std::get<1>(*pMI)];
-			if (msg.size() != MESSAGE_SIZE)
+			const BuDataArray* pMsg = fullMessages[std::get<1>(*pMI)].get();
+			if (pMsg->size() != MESSAGE_SIZE)
 				throw std::logic_error("Фрагмент массива не инициализирован!");
 
-			std::copy(msg.constBegin() + 1, // отбрасываем идентификатор - 1 элемент
-				msg.constBegin() + std::get<2>(*pMI) + 1, // копируем только значащие слова
+			std::copy(pMsg->constBegin() + 1, // отбрасываем идентификатор - 1 элемент
+				pMsg->constBegin() + std::get<2>(*pMI) + 1, // копируем только значащие слова
 				std::back_inserter(ret));
 		});
 
@@ -187,9 +196,9 @@ namespace BU_Data
 		ret.reserve(MESSAGE_SIZE * fullMessages.size());
 
 		std::for_each(fullMessages.cbegin(), fullMessages.cend(),
-			[&](const BuDataArray& msg)
+			[&](std::shared_ptr<BuDataArray> pMsg)
 		{
-			std::copy(msg.constBegin(), msg.constEnd(), std::back_inserter(ret));
+			std::copy(pMsg->constBegin(), pMsg->constEnd(), std::back_inserter(ret));
 		});
 
 		return ret;

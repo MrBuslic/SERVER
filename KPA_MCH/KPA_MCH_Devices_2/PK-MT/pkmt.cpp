@@ -381,16 +381,17 @@ void Pkmt::processTextMessage(QDataStream &socket_stream)
 
 	last_text_message_ = this->read(message_size-2);
 	frequency_check_result_.clear();
-	/*
+	
 	if(last_text_message_[0] != '0')
 	{
 		message_list_.append("Ошибка при проверке частотной линейки");
-		message_list_.append(errors_list_.value(last_text_message_[0].toAscii()));
+		//QChar key = QChar(last_text_message_[0]);
+		//message_list_.append(errors_list_.value(key));
 		report_check_ = DRIVER_ERROR;
 		return;
 	}
 
-	last_text_message_.remove(0, 1);*/
+	last_text_message_.remove(0, 1);
 	foreach(QString buf, last_text_message_.split(";", QString::SkipEmptyParts))
 		frequency_check_result_.append(buf.toUInt());
 
