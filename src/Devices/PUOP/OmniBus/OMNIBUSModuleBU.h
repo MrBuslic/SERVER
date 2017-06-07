@@ -126,6 +126,7 @@ private:
 	int data_ks;
 	QMap<int, AWAITED_MSG> awaited_msgs;
 	OMNIBUSModuleDevice* cur_dev;
+	QMutex KS_found_mut;
 public:
 	///Перечисление подадресов используемых для взаимодействия с СПО БУ
 	enum PORTS

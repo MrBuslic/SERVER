@@ -373,9 +373,9 @@ bool MApplication::connect_mbk07()
 	QString ip_str;
 	int slot_port;
 	int signal_port;
-	ip_str = m_config.GetString("IP_mbk07", "127.0.0.1");
-	slot_port = m_config.GetInt("Slot_mbk07", 20001);
-	signal_port = m_config.GetInt("Signal_mbk07", 20002);
+	ip_str = m_config.GetString("IP_mbk07", "192.168.1.13");
+	slot_port = m_config.GetInt("Slot_mbk07", 20009);
+	signal_port = m_config.GetInt("Signal_mbk07", 20010);
 	int ask_code = CON_SUCCESS;
 	changeStatusFunc("РМ МБК07/Соединение","разорвано");
 	while (!mbk07_connect(ip_str, slot_port, signal_port))
@@ -417,9 +417,9 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
-		slot_port = m_config.GetInt("Slot_mon", 20001);
-		signal_port = m_config.GetInt("Signal_mon", 20002);
+		ip_str = m_config.GetString("IP_mon", "192.168.1.11");
+		slot_port = m_config.GetInt("Slot_mon", 20007);
+		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
 		OMNIBUSModule& omni = getModuleReference<OMNIBUSModule>();

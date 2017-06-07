@@ -103,13 +103,16 @@ void RPC_SLOT_Object::dynamic_call_slot(QString name)
 {
 	call_number++;
 	SRPCSignalClass::Instance().toLog("slot thr " + QThread::currentThread()->objectName());
-	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3").arg(this->objectName()).arg(name).arg(call_number));
 	QByteArray tmp_arr;
 	QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 	tmp_stream << call_number;
 	tmp_stream << name;
 	tmp_stream << resp_data;
-	_sock->write(tmp_arr);
+	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3 bytes %4").arg(this->objectName()).arg(name).arg(call_number).arg(tmp_arr.size()));
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr.size();
+	_sock->write(tmp_arr3 + tmp_arr);
 	if (!_sock->waitForBytesWritten(3000))
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 call_n %2 slot dynamic_call write error %3").arg(this->objectName()).arg(call_number).arg(_sock->errorString()));

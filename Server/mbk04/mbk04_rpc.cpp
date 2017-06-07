@@ -304,6 +304,7 @@ void RPC_mbk04_SLOT_Object::TestAllModules()
 }
 int RPC_mbk04_SLOT_Object::MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_FAJLA;
 	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call MBK04_TEST_ZAGRUZIT");
@@ -314,6 +315,7 @@ int RPC_mbk04_SLOT_Object::MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA)
 }
 int RPC_mbk04_SLOT_Object::MBK04_TEST_PARAMETRY(int CHASTOTA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << CHASTOTA;
 	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call MBK04_TEST_PARAMETRY");
@@ -324,6 +326,7 @@ int RPC_mbk04_SLOT_Object::MBK04_TEST_PARAMETRY(int CHASTOTA)
 }
 int RPC_mbk04_SLOT_Object::MBK04_TEST_PUSK()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call MBK04_TEST_PUSK");
 	dynamic_call("MBK04_TEST_PUSK()", tmp_list);
@@ -333,6 +336,7 @@ int RPC_mbk04_SLOT_Object::MBK04_TEST_PUSK()
 }
 int RPC_mbk04_SLOT_Object::MBK04_TEST_SOXR_REZULTAT(QString IMYA_FAJLA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_FAJLA;
 	SRPCSignalClass::Instance().toLog("mbk04 dynamic_call MBK04_TEST_SOXR_REZULTAT");
@@ -343,6 +347,7 @@ int RPC_mbk04_SLOT_Object::MBK04_TEST_SOXR_REZULTAT(QString IMYA_FAJLA)
 }
 int RPC_mbk04_SLOT_Object::MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList NOV_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(MASKA1);
 	tmp_list << QVariant(NOV_ZNACH1);
@@ -354,6 +359,7 @@ int RPC_mbk04_SLOT_Object::MBK04_KONF_MFSK24E(QVariantList MASKA1, QVariantList 
 }
 int RPC_mbk04_SLOT_Object::MBK04_IMP_KOM_MFSK24E(QVariantList MASKA1, double T)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(MASKA1);
 	tmp_list << T;

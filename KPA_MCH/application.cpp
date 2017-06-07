@@ -93,8 +93,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	int slot_port;
 	int signal_port;
 	ip_str = server_settings_.getSetting("kpa_mch_server_ip", "").toString();
-	slot_port = server_settings_.getSetting("kpa_mch_server_slot_port", 0x20011).toInt();
-	signal_port = server_settings_.getSetting("kpa_mch_server_signal_port", 0x20012).toInt();
+	slot_port = server_settings_.getSetting("kpa_mch_server_slot_port", 20011).toInt();
+	signal_port = server_settings_.getSetting("kpa_mch_server_signal_port", 20012).toInt();
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -125,9 +125,9 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = server_settings_.getSetting("IP_mon", "127.0.0.1").toString();
-		slot_port = server_settings_.getSetting("Slot_mon", 20001).toInt();
-		signal_port = server_settings_.getSetting("Signal_mon", 20002).toInt();
+		ip_str = server_settings_.getSetting("IP_mon", "192.168.1.11").toString();
+		slot_port = server_settings_.getSetting("Slot_mon", 20007).toInt();
+		signal_port = server_settings_.getSetting("Signal_mon", 20008).toInt();
 		int ask_code = CON_SUCCESS;
 
 		while (!signalObj->Init(ip_str, slot_port, signal_port))

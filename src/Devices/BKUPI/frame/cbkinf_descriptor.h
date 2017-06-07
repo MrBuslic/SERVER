@@ -40,7 +40,7 @@ private:
 class FrameInf
 {
 public:
-	FrameInf() : find_kvits(0)
+	FrameInf() : CHBN(0), find_kvits(0)
 	{
 		is_empty = true;
 	}
@@ -48,6 +48,7 @@ public:
 	typedef QMap<int, M_ARR_DATA> CBK_DATA_M;//бортовое время, номер массива, номер слова, слово
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, \
 						  bool imit_inf = false, QString& err_str = QString());
+	int CHBN;
 	const QList<SCHBKData>& getSCHBKData() const
 	{
 		return schbk_arr_list;
@@ -202,6 +203,14 @@ public:
 	{
 		return ukp_checker;
 	}
+	void clear_chbn()
+	{
+		CHBN_cnt = 0;
+	}
+	int get_chbn()
+	{
+		return CHBN_cnt;
+	}
 private:
 	bool getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_ind, 
 										QStringList& ret_str_list);
@@ -225,6 +234,8 @@ private:
 	QString cur_mode;
 	MsgDataCompareClass mdcc;
 	static const int UKP_RESERVE_WORD_COUNT = 11;
+	///Число бит несравнения с накоплением
+	int CHBN_cnt;
 signals:
 	void toProtocol(QString str);
 	void frameReceived(FrameInf* fi, bool sync_flag);

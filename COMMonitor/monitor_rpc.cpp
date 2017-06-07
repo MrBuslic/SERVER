@@ -51,8 +51,22 @@ void RPC_monitor_SIGNAL_Thread::run()
 
 void RPC_monitor_SIGNAL_Object::read_data()
 {
-	SRPCSignalClass::Instance().toLog("monitor signal new data");
-	QByteArray tmp_arr = _sock->read(_sock->bytesAvailable());
+	int tmp_size;
+	int tmp_bytes = _sock->bytesAvailable();
+	if (tmp_bytes < 4)
+		return;
+	QByteArray tmp_size_arr = _sock->read(4);
+	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+	tmp_size_stream >> tmp_size;
+	while (1)
+	{
+		tmp_bytes = _sock->bytesAvailable();
+		if (tmp_bytes == tmp_size)
+			break;
+		_sock->waitForReadyRead(500);
+	}
+	SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
+	QByteArray tmp_arr = _sock->read(tmp_size);
 	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
 	while(!tmp_stream.atEnd())
 	{

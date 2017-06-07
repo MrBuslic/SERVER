@@ -82,6 +82,8 @@ class MApplication : public QObject
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frames_count)
 
+	Q_PROPERTY(int CHBN READ get_CHBN)
+
 #endif //TEST_ENV
 
 public:
@@ -350,6 +352,7 @@ public slots:
 		return tmp;
 	}
 	void imitInfUpdate(QVariantList new_inf, int type);
+	int get_CHBN();
 signals:
 	void toFrameLog(QString str);
 		/**
@@ -409,6 +412,8 @@ private:
 									const ProcessFrameInf& pfi, int arrID);
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/
+	
+
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	///Список модулей

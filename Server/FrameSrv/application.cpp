@@ -65,8 +65,8 @@ MApplication::MApplication(QObject *parent)
 	signalObj = &SSignalClass::Instance();
 
 	QString ip_str = m_config.GetString("comappFrame_server_ip", "");
-	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 0x20005);
-	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 0x20006);
+	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 20005);
+	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 20006);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -170,9 +170,9 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
-		slot_port = m_config.GetInt("Slot_mon", 20001);
-		signal_port = m_config.GetInt("Signal_mon", 20002);
+		ip_str = m_config.GetString("IP_mon", "192.168.1.11");
+		slot_port = m_config.GetInt("Slot_mon", 20007);
+		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
 		while (!signalObj->Init(ip_str, slot_port, signal_port))

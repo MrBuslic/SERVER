@@ -40,6 +40,7 @@ public slots:
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
 	QTcpSocket* rpc_socket;
+	QMutex signal_mutex;
 	MApplication* app;
 	static int obj_num;
 };
@@ -183,8 +184,10 @@ public:
 	QVariant infToFile(QVariantList& _values);
 	QVariant time_stamp(QVariantList& _values);
 	QVariant imitInfUpdate(QVariantList& _values);
+	QVariant get_CHBN(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
 	QVariant prop_RECEIVE_MKI_FRAMES_COUNT(QVariantList& _values);
+	QVariant CHBN(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

@@ -1502,10 +1502,16 @@ int MApplication::NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI)
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
 	mki_dev->startMKIReceiveFrames(N);
-
+	mki_dev->getCBKInfDescriptor().clear_chbn();
 	return res;
 }
 
+
+int MApplication::get_CHBN()
+{
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	return mki_dev->getCBKInfDescriptor().get_chbn();
+}
 
 int MApplication::STOP_PRIEM_VCH()
 {

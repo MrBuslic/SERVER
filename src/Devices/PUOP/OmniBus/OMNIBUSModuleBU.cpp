@@ -40,9 +40,11 @@ void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data, int os)
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if ( (itr != awaited_msgs.end()) && (itr->chan == chan) )
 	{
+		KS_found_mut.lock();
 		itr->flag++;
 		itr->data << QVariant(data);
 		itr->os << os;
+		KS_found_mut.unlock();
 		//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
 		SSignalClass::Instance().toLog(QString("Зафиксировано ожидаемое КС 0x%1 канал %2 обнаружений %3. Размер данных %4, ОС %5").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag).arg(data.count()).arg(os));
 	}
@@ -212,10 +214,12 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	while(true)
 	{
 		QApplication::processEvents();
+		KS_found_mut.lock();
 		int & type_flag = awaited_msgs[type_ks].flag;
 		QVariantList & type_data = awaited_msgs[type_ks].data;
 		int & code_flag = awaited_msgs[code_ks].flag;
 		QVariantList & code_data = awaited_msgs[code_ks].data;
+		
 		if (type_flag == 1)
 		{
 			if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
@@ -259,7 +263,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 				cur_dev->val = data_data[0].toList();
 			}
 		}
-
+		KS_found_mut.unlock();
 		if ( (type_flag == 1) && (code_flag == 2) && ( (receive_words == 0) || (awaited_msgs[data_ks].flag == 1) ) )
 			break;
 
@@ -277,6 +281,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 		abonent->send_data_async(CODE_OUT, 1, tmp_type);
 		abonent->send_data_async(DATA_OUT, 1, tmp_type);
 		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+		KS_found_mut.unlock();
 		throw e;
 	}
 

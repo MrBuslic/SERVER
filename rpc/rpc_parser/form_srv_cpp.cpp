@@ -157,10 +157,28 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		//LARGE_INTEGER _freq;\n";
 	out << "		//LARGE_INTEGER tmp1;\n";
 	out << "		//LARGE_INTEGER tmp2;\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(QString(\"\%1 new data\").arg(objectName()));\n");
-	out << "		//QueryPerformanceFrequency(&_freq);\n";
-	out << "		//QueryPerformanceCounter(&tmp1);\n";
-	out << "		QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());\n";
+
+	out << "		int tmp_size;\n";
+	out << "		int tmp_bytes = rpc_socket->bytesAvailable();\n";
+	out << "		if (tmp_bytes < 4)\n";
+	out << "			return;\n";
+	out << "		QByteArray tmp_size_arr = rpc_socket->read(4);\n";
+	out << "		QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);\n";
+	out << "		tmp_size_stream >> tmp_size;\n";
+	out << "		while (1)\n";
+	out << "		{\n";
+	out << "			tmp_bytes = rpc_socket->bytesAvailable();\n";
+	out << "			if (tmp_bytes == tmp_size)\n";
+	out << "			break;\n";
+	out << "			rpc_socket->waitForReadyRead(500);\n";
+	out << "		}\n";
+
+	out << "		SRPCSignalClass::Instance().toLog(QString(\" \%1 new data \%2 bytes\").arg(objectName()).arg(tmp_size));\n";
+	out << "		QByteArray tmp_arr = rpc_socket->read(tmp_size);\n";
+	//out << QString("		SRPCSignalClass::Instance().toLog(QString(\"\%1 new data\").arg(objectName()));\n");
+	//out << "		//QueryPerformanceFrequency(&_freq);\n";
+	//out << "		//QueryPerformanceCounter(&tmp1);\n";
+	//out << "		QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());\n";
 	out << "		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);\n";
 	out << "		int call_n;\n";
 	out << "		tmp_stream >> call_n;\n";
@@ -254,7 +272,12 @@ void RPC_PARSER::form_srv_cpp()
 		for (int k = 0; k < signal_list.at(i)._params.length(); ++k)
 			out << QString("		tmp_stream << %1;\n").arg(signal_list.at(i)._params.at(k).param_name);
 		out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1") + QString(" send_signal %1\").arg(objectName()));\n").arg(signal_list.at(i).slot_name);	
-		out << "		send_signal(tmp_arr);\n";
+		out << "		QByteArray tmp_arr2;\n";
+		out << "		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);\n";
+		out << "		tmp_stream2 << tmp_arr.size();\n";
+		out << "		tmp_arr2 += tmp_arr;\n";
+		out << "		signal_mutex.lock();\n";
+		out << "		send_signal(tmp_arr2);\n";
 		if (need_return)
 		{
 			out << "		QVariantList tmp_list = read_signal_data();\n";
@@ -270,6 +293,7 @@ void RPC_PARSER::form_srv_cpp()
 		}
 		else
 			out << "		read_signal_data();\n";
+		out << "		signal_mutex.unlock();\n";
 		out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1") + QString(" send_signal %1 finished\").arg(objectName()));\n").arg(signal_list.at(i).slot_name);
 		out << "	}\n";
 

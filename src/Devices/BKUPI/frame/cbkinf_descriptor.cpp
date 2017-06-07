@@ -50,6 +50,7 @@ bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez
 			kfk.push_back(val2);
 		}
 		ret_str = QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
+		CHBN = cur_CHBN;
 	}
 	catch(const std::exception& e)
 	{
@@ -756,6 +757,7 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 											imit_inf, 
 											err_str
 										  );
+		CHBN_cnt += fi.CHBN;
 		QString inf_str = "";
 		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 		{

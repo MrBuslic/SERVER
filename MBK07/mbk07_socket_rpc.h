@@ -32,6 +32,7 @@ public slots:
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
 	QTcpSocket* rpc_socket;
+	QMutex signal_mutex;
 	MBK07Appl* app;
 	static int obj_num;
 };

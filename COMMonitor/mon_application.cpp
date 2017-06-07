@@ -48,8 +48,8 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 
 		QSettings sett("Cometa", "СПО МКПА МЦА");
 		QString ip_str = sett.value("IP_mon", "").toString();
-		int slot_port = sett.value("Slot_mon", 0x20007).toInt();
-		int signal_port = sett.value("Signal_mon", 0x20008).toInt();
+		int slot_port = sett.value("Slot_mon", 20007).toInt();
+		int signal_port = sett.value("Signal_mon", 20008).toInt();
 
 		Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 		rpc_slot_srv->set_app(this);
@@ -94,12 +94,12 @@ MonAppl::~MonAppl()
 void MonAppl::checkAlive()
 {
 	//CallProfiler pf_timer(&file_prof, "checkAlive", 2000);
-	int tmp = 0;
-	emit keepClientAlive(tmp);
-	if ( (!client_answered) && (tmp != 0))
-		client_answered = true;
-	if (client_answered && (tmp == 0))
-		delete this;
+	//int tmp = 0;
+	//emit keepClientAlive(tmp);
+	//if ( (!client_answered) && (tmp != 0))
+	//	client_answered = true;
+	//if (client_answered && (tmp == 0))
+	//	delete this;
 }
 
 void MonAppl::reconfigOKsWatcher(const QVariantList& oksToAdd, const QVariantList& oksToRemove)

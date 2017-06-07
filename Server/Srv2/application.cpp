@@ -88,8 +88,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 	QString ip_str = m_config.GetString("comapp2_server_ip", "");
-	int slot_port = m_config.GetInt("comapp2_server_slot_port", 20001);
-	int signal_port = m_config.GetInt("comapp2_server_signal_port", 20002);
+	int slot_port = m_config.GetInt("comapp2_server_slot_port", 20003);
+	int signal_port = m_config.GetInt("comapp2_server_signal_port", 20004);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -256,9 +256,9 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
-		slot_port = m_config.GetInt("Slot_mon", 20001);
-		signal_port = m_config.GetInt("Signal_mon", 20002);
+		ip_str = m_config.GetString("IP_mon", "192.168.1.11");
+		slot_port = m_config.GetInt("Slot_mon", 20007);
+		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
 		while (!signalObj->Init(ip_str, slot_port, signal_port))
