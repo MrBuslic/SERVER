@@ -529,7 +529,7 @@ int MApplication::KONTROL_ASN_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1)
 
 QVariantList MApplication::GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted)
 {
-	M.replace(QChar('М'), QChar('M')); // кириллицу на латиницу
+	M.replace(QString("М"), QString("M"));
 	
 	BU_Data::DataArrayId arrId = BU_Data::NameResolver::GetId(M);
 
