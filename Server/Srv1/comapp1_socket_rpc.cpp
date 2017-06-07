@@ -379,7 +379,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["ZAP_CHIS(int, int)"] = &Socket_RPC_SLOT_Object::ZAP_CHIS;
 		operators_map["ZAP_CHKO(int, double)"] = &Socket_RPC_SLOT_Object::ZAP_CHKO;
 		operators_map["ZAP_CHKD(int, double)"] = &Socket_RPC_SLOT_Object::ZAP_CHKD;
-		operators_map["MIP(QVariantList)"] = &Socket_RPC_SLOT_Object::MIP;
+		operators_map["MIP(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::MIP;
 		operators_map["ZAP_CHMP(int, QVariantList)"] = &Socket_RPC_SLOT_Object::ZAP_CHMP;
 		operators_map["UST_0_BV(QString)"] = &Socket_RPC_SLOT_Object::UST_0_BV;
 		operators_map["UST_UTC(QString)"] = &Socket_RPC_SLOT_Object::UST_UTC;
@@ -409,7 +409,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["_ZAP_CHIS(int, int, bool)"] = &Socket_RPC_SLOT_Object::_ZAP_CHIS;
 		operators_map["_ZAP_CHKO(int, double, bool)"] = &Socket_RPC_SLOT_Object::_ZAP_CHKO;
 		operators_map["_ZAP_CHKD(int, double, bool)"] = &Socket_RPC_SLOT_Object::_ZAP_CHKD;
-		operators_map["_MIP(QVariantList, bool)"] = &Socket_RPC_SLOT_Object::_MIP;
+		operators_map["_MIP(QString, QVariantList, bool)"] = &Socket_RPC_SLOT_Object::_MIP;
 		operators_map["_ZAP_CHMP(int, QVariantList, bool)"] = &Socket_RPC_SLOT_Object::_ZAP_CHMP;
 		operators_map["_UST_0_BV(QString, bool)"] = &Socket_RPC_SLOT_Object::_UST_0_BV;
 		operators_map["_UST_UTC(QString, bool)"] = &Socket_RPC_SLOT_Object::_UST_UTC;
@@ -440,7 +440,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["ZAP_CHIS_VCH(int, int)"] = &Socket_RPC_SLOT_Object::ZAP_CHIS_VCH;
 		operators_map["ZAP_CHKO_VCH(int, double)"] = &Socket_RPC_SLOT_Object::ZAP_CHKO_VCH;
 		operators_map["ZAP_CHKD_VCH(int, double)"] = &Socket_RPC_SLOT_Object::ZAP_CHKD_VCH;
-		operators_map["MIP_VCH(QVariantList)"] = &Socket_RPC_SLOT_Object::MIP_VCH;
+		operators_map["MIP_VCH(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::MIP_VCH;
 		operators_map["ZAP_CHMP_VCH(int, QVariantList)"] = &Socket_RPC_SLOT_Object::ZAP_CHMP_VCH;
 		operators_map["UST_0_BV_VCH(QString)"] = &Socket_RPC_SLOT_Object::UST_0_BV_VCH;
 		operators_map["UST_UTC_VCH(QString)"] = &Socket_RPC_SLOT_Object::UST_UTC_VCH;
@@ -6971,8 +6971,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QVariantList SLOVO1 = _values.at(0).value<QVariantList>();
-			int res = app->MIP(SLOVO1);
+			QString IZDELIE = _values.at(0).value<QString>();
+			QVariantList SLOVO1 = _values.at(1).value<QVariantList>();
+			int res = app->MIP(IZDELIE, SLOVO1);
 			return res;
 		}
 		catch(std::exception &err)
@@ -7585,9 +7586,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QVariantList SLOVO1 = _values.at(0).value<QVariantList>();
-			bool _VCH = _values.at(1).value<bool>();
-			int res = app->_MIP(SLOVO1, _VCH);
+			QString IZDELIE = _values.at(0).value<QString>();
+			QVariantList SLOVO1 = _values.at(1).value<QVariantList>();
+			bool _VCH = _values.at(2).value<bool>();
+			int res = app->_MIP(IZDELIE, SLOVO1, _VCH);
 			return res;
 		}
 		catch(std::exception &err)
@@ -8220,8 +8222,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QVariantList SLOVO1 = _values.at(0).value<QVariantList>();
-			int res = app->MIP_VCH(SLOVO1);
+			QString IZDELIE = _values.at(0).value<QString>();
+			QVariantList SLOVO1 = _values.at(1).value<QVariantList>();
+			int res = app->MIP_VCH(IZDELIE, SLOVO1);
 			return res;
 		}
 		catch(std::exception &err)
