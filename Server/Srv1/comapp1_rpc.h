@@ -293,6 +293,8 @@ public:
 	int ZADAT_DANNYE_IMIT_UKP_FAJL(QString FAJL);
 	int OPROS_IMIT_UKP(int& SOST);
 	int IGNOR_VREMYA_UKP();
+	int ZADAT_DANNYE_IMIT_AB_OS(int MKO, int ADR, int PODADR, QVariantList SD1, int OS);
+	int ZADAT_DANNYE_IMIT_AB_OS_BV(int MKO, int ADR, int PODADR, QVariantList SD1, int OS, QString VREMYA);
 	int VYDAT_SK(QVariantList SLOVO1, QString KANAL);
 	int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);

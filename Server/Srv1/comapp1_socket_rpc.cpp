@@ -353,6 +353,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["ZADAT_DANNYE_IMIT_UKP_FAJL(QString)"] = &Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_UKP_FAJL;
 		operators_map["OPROS_IMIT_UKP(int&)"] = &Socket_RPC_SLOT_Object::OPROS_IMIT_UKP;
 		operators_map["IGNOR_VREMYA_UKP()"] = &Socket_RPC_SLOT_Object::IGNOR_VREMYA_UKP;
+		operators_map["ZADAT_DANNYE_IMIT_AB_OS(int, int, int, QVariantList, int)"] = &Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS;
+		operators_map["ZADAT_DANNYE_IMIT_AB_OS_BV(int, int, int, QVariantList, int, QString)"] = &Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS_BV;
 		operators_map["VYDAT_SK(QVariantList, QString)"] = &Socket_RPC_SLOT_Object::VYDAT_SK;
 		operators_map["VYDAT_KU(QString)"] = &Socket_RPC_SLOT_Object::VYDAT_KU;
 		operators_map["VYDAT_KU_VCH(QString)"] = &Socket_RPC_SLOT_Object::VYDAT_KU_VCH;
@@ -6557,6 +6559,53 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->IGNOR_VREMYA_UKP();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS(QVariantList& _values)
+	{
+		try
+		{
+			int MKO = _values.at(0).value<int>();
+			int ADR = _values.at(1).value<int>();
+			int PODADR = _values.at(2).value<int>();
+			QVariantList SD1 = _values.at(3).value<QVariantList>();
+			int OS = _values.at(4).value<int>();
+			int res = app->ZADAT_DANNYE_IMIT_AB_OS(MKO, ADR, PODADR, SD1, OS);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS_BV(QVariantList& _values)
+	{
+		try
+		{
+			int MKO = _values.at(0).value<int>();
+			int ADR = _values.at(1).value<int>();
+			int PODADR = _values.at(2).value<int>();
+			QVariantList SD1 = _values.at(3).value<QVariantList>();
+			int OS = _values.at(4).value<int>();
+			QString VREMYA = _values.at(5).value<QString>();
+			int res = app->ZADAT_DANNYE_IMIT_AB_OS_BV(MKO, ADR, PODADR, SD1, OS, VREMYA);
 			return res;
 		}
 		catch(std::exception &err)

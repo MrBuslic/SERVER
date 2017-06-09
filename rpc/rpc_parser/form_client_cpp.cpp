@@ -128,7 +128,7 @@ void RPC_PARSER::form_client_cpp()
 		{
 			out << "			QVariantList return_list;\n";
 			for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
-				out << QString("			return_list << %1;\n").arg(signal_list.at(i)._params.at(j).param_name);
+				out << QString("			return_list << QVariant(%1);\n").arg(signal_list.at(i)._params.at(j).param_name);
 			out << "			tmp_stream2 << return_list;\n";
 		}
 		out << "			_sock->write(tmp_arr2);\n";
@@ -175,11 +175,7 @@ void RPC_PARSER::form_client_cpp()
 		out << "	QVariantList tmp_list;\n";
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
-			if (slot_list.at(i)._params.at(j).param_type == "QVariantList")
-				out << QString("	tmp_list << QVariant(%1);\n").arg(slot_list.at(i)._params.at(j).param_name);
-			else
-				out << QString("	tmp_list << %1;\n").arg(slot_list.at(i)._params.at(j).param_name);
-			
+			out << QString("	tmp_list << QVariant(%1);\n").arg(slot_list.at(i)._params.at(j).param_name);
 		}
 		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		out << QString("	dynamic_call(\"%1(%2)\", tmp_list);\n").arg(slot_list.at(i).slot_name).arg(param_str_list2.join(", "));
