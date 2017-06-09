@@ -6,9 +6,9 @@
 #include "MBASEModule.h"
 
 #include <unmn3i.h>
-//#if defined(__cplusplus) || defined(__cplusplus__)  //информтест
-//}													//не закрыл
-//#endif												//extern С
+#if defined(__cplusplus) || defined(__cplusplus__)  //информтест
+}													//не закрыл
+#endif												//extern С
 #pragma warning (pop)
 
 

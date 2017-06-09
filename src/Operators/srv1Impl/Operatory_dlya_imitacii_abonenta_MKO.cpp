@@ -61,6 +61,51 @@ int MApplication::ZADAT_DANNYE_IMIT_AB(int MKO, int ADR, int PODADR, QVariantLis
 	return SUCCESS;
 }
 
+int MApplication::ZADAT_DANNYE_IMIT_AB_OS(int MKO, int ADR, int PODADR, QVariantList SD1, int OS){
+	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
+	if (!ab_imitator->is_on())
+		throw std::exception("Сначала включите имитатор");
+	unsigned short OS_short;
+	if (OS <= 65535)
+		OS_short = static_cast<unsigned short>(OS & 0xFFFF);
+	else
+	{
+
+		if (OS == 0xFFFF00)
+			OS_short = 0;
+		else
+		{
+			throw std::exception("OS bad value");
+			return ARGUMENT_ERROR;
+		}
+	}
+	ab_imitator->add_data(Imit(1, PODADR, SD1, OS_short));
+	return SUCCESS;
+}
+
+int MApplication::ZADAT_DANNYE_IMIT_AB_OS_BV(int MKO, int ADR, int PODADR, QVariantList SD1, int OS, QString VREMYA)
+{
+	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);
+	if (!ab_imitator->is_on())
+		throw std::exception("Сначала включите имитатор");
+	unsigned short OS_short;
+	if (OS <= 65535)
+		OS_short = static_cast<unsigned short>(OS & 0xFFFF);
+	else
+	{
+
+		if (OS == 0xFFFF00)
+			OS_short = 0;
+		else
+		{
+			throw std::exception("OS bad value");
+			return ARGUMENT_ERROR;
+		}
+	}
+	ab_imitator->add_data_bv(VREMYA.contains(":") ? decode_bv_to_tick(VREMYA) : VREMYA.toInt(), PODADR, SD1, OS_short);
+	return SUCCESS;
+}
+
 int MApplication::ZADAT_PAUZA_IMIT_AB(int MKO, int ADR, int PAUZA)
 {
 	AB_Imitator* ab_imitator = get_ab_imitator(MKO, ADR);

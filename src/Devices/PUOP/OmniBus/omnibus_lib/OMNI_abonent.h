@@ -295,6 +295,9 @@ public:
 	void reset_list(int sub_addr);
 
 	void set_resp_time(int mks);
+
+	void set_rwd(unsigned short OS);
+
 protected:
 	/**
 	 * \brief Функция асинхронного запроса на чтение данных
