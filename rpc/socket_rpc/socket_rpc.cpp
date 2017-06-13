@@ -86,6 +86,7 @@ QString RPC_SLOT_Object::get_slots()
 
 QVariant RPC_SLOT_Object::dynamic_call(QString name, QVariantList& params)
 {
+	slot_mutex.lock();
 	SRPCSignalClass::Instance().toLog("call thr " +QThread::currentThread()->objectName());
 	if (!connected)
 	{
@@ -96,7 +97,9 @@ QVariant RPC_SLOT_Object::dynamic_call(QString name, QVariantList& params)
 	emit dynamic_call_signal(name);
 	if (got_res&&got_data)
 		params = resp_data;
-	return res;
+	QVariant tmp_res = res;
+	slot_mutex.unlock();
+	return tmp_res;
 }
 
 void RPC_SLOT_Object::dynamic_call_slot(QString name)
