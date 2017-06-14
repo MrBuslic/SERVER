@@ -602,7 +602,8 @@ int MApplication::NACHAT_KONTROL_PODRYVA(double NAPR_NIZH, double NAPR_VERX)
 	ADSModule& ads_handler = getModuleReference<ADSModule>();
 	boost::shared_ptr<ADSModuleDevice> ads_dev_handler = ads_handler.switch_to_device(2);
 	ads_dev_handler->conf_analog_mask(0xC0, NAPR_NIZH, NAPR_VERX);
-	(*ads_handler)->start_measuring();
+	ads_dev_handler->start_measuring();
+	//(*ads_handler)->start_measuring();
 	return SUCCESS;
 }
 int MApplication::KONTROL_PODRYVA(QString IMYA_GRUPPY, QString REZHIM)
@@ -1316,13 +1317,13 @@ int MApplication::IZMERIT_SOPR_UT_KSOI()
 	toLog(QString("Контроль сопротивлений утечки: Напряжение U2 равно %1").arg(U2));
 
 	QString Rutp = "Сопротивление утечки шины + ";
-	if( U2 < 0,4 )
+	if( U2 < 0.4 )
 		Rutp += "более 1 МОм"; 
 	else 
 		Rutp += QString::number(Rplus);
 
 	QString Rutm = "Сопротивление утечки шины - ";
-	if( U1 < 0,4 )
+	if( U1 < 0.4 )
 		Rutm += "более 1 МОм"; 
 	else
 		Rutm += QString::number(Rmin);
@@ -1464,6 +1465,26 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI()
 
 	return SUCCESS;
 }
+
+int MApplication::RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH)
+{
+	need_I_ctrl = RAZRESH;
+	return SUCCESS;
+}
+
+int MApplication::SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS)
+{
+	m_config.SetFloat("puop_minus", SOPR_MINUS * 1000);
+	m_config.SetFloat("puop_plus", SOPR_PLYUS * 1000);
+	return SUCCESS;
+}
+
+int MApplication::PARAMETRY_SOPR_UTECHKI(int ETALON, int VREMYA, double SOPR_IZM)
+{
+	resist_th.set_params(ETALON, VREMYA, SOPR_IZM);
+	return SUCCESS;
+}
+
 
 int MApplication::OSCIL_AVTOUSTANOVKA()
 {

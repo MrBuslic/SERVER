@@ -281,6 +281,7 @@ void RPC_comappFrame_SLOT_Object::BV_OnboardTimeSlot(int bv, QDateTime UTC)
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -294,6 +295,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_MKO(QString BV, QString M, QVar
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -307,6 +309,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, Q
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -320,6 +323,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, Q
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_UFK(QString BV, QString M, QVariantList& vals)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -333,6 +337,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_UFK(QString BV, QString M, QVar
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, QVariantList& vals)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -346,6 +351,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_UFK_SD(QString BV, QString M, Q
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_MKO(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -358,6 +364,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_MKO(QString BV, QString M, QVar
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_MKO_ZNACH(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -370,6 +377,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_MKO_ZNACH(QString BV, QString M
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -382,6 +390,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_UFK(QString BV, QString M, QVar
 }
 int RPC_comappFrame_SLOT_Object::SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << M;
@@ -394,6 +403,7 @@ int RPC_comappFrame_SLOT_Object::SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, Q
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_VREMYA(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -405,6 +415,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_VREMYA(QString BV, QVariantList NOM
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_UPR_INF(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -416,6 +427,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_UPR_INF(QString BV, QVariantList NO
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -427,6 +439,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_NAVIGACIYA(QString BV, QVariantList
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_ORIENTACIYA(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -438,6 +451,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_ORIENTACIYA(QString BV, QVariantLis
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_KORREKCII(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -449,6 +463,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_KORREKCII(QString BV, QVariantList 
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_ASN_NAVIGACIYA(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -460,6 +475,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_ASN_NAVIGACIYA(QString BV, QVariantList
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -471,6 +487,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_TM(QString BV, QVariantList NOM1_ZN
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -482,6 +499,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_SM(QString BV, QVariantList NOM1_ZN
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_IM(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -493,6 +511,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_IM(QString BV, QVariantList NOM1_ZN
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_MIRPK(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -504,6 +523,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_MIRPK(QString BV, QVariantList NOM1
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_UKP_TMCI(QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << QVariant(NOM1_ZNACH1);
@@ -515,6 +535,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_UKP_TMCI(QString BV, QVariantList NOM1_
 }
 int RPC_comappFrame_SLOT_Object::PRINYAT_KADR_BRTK(int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call PRINYAT_KADR_BRTK");
@@ -525,6 +546,7 @@ int RPC_comappFrame_SLOT_Object::PRINYAT_KADR_BRTK(int N)
 }
 int RPC_comappFrame_SLOT_Object::REZHIM_KONTR_KADRA(QString REZHIM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << REZHIM;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call REZHIM_KONTR_KADRA");
@@ -535,6 +557,7 @@ int RPC_comappFrame_SLOT_Object::REZHIM_KONTR_KADRA(QString REZHIM)
 }
 int RPC_comappFrame_SLOT_Object::PRINYAT_VCH(int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call PRINYAT_VCH");
@@ -545,6 +568,7 @@ int RPC_comappFrame_SLOT_Object::PRINYAT_VCH(int N)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SP(int N, int CHBN, QVariantList ETALON1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << CHBN;
@@ -557,6 +581,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SP(int N, int CHBN, QVariantList ETALON
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SCHBI(int N, QVariantList ETALON1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << QVariant(ETALON1);
@@ -568,6 +593,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SCHBI(int N, QVariantList ETALON1)
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << SCHBI;
 	tmp_list << N;
@@ -580,6 +606,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_SCHBI(QVariantList& SCHBI, int N)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SCHBK(int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call KONTROL_SCHBK");
@@ -590,6 +617,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SCHBK(int N)
 }
 int RPC_comappFrame_SLOT_Object::CHT_SCHBK(QVariantList& SCHBK, int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << SCHBK;
 	tmp_list << N;
@@ -602,6 +630,7 @@ int RPC_comappFrame_SLOT_Object::CHT_SCHBK(QVariantList& SCHBK, int N)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_KADR_KVIT(int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call KONTROL_KADR_KVIT");
@@ -612,6 +641,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_KADR_KVIT(int N)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_INF_CBK(int N, int M, int CHBN)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << M;
@@ -624,6 +654,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_INF_CBK(int N, int M, int CHBN)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_DTK(int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call KONTROL_DTK");
@@ -634,6 +665,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_DTK(int N)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_KFK(int N, int M)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << M;
@@ -645,6 +677,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_KFK(int N, int M)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SHI(int N, int NOMER)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << NOMER;
@@ -656,6 +689,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SHI(int N, int NOMER)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, int TAKT3, int DANNYE)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << TAKT1;
 	tmp_list << TAKT2;
@@ -669,6 +703,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_INFORMACII_BRTK(int TAKT1, int TAKT2, i
 }
 int RPC_comappFrame_SLOT_Object::POKAZAT_KADR(int N, int ST, int B)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << ST;
@@ -681,6 +716,7 @@ int RPC_comappFrame_SLOT_Object::POKAZAT_KADR(int N, int ST, int B)
 }
 int RPC_comappFrame_SLOT_Object::NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << IMYA_PAPKI;
@@ -692,6 +728,7 @@ int RPC_comappFrame_SLOT_Object::NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI)
 }
 int RPC_comappFrame_SLOT_Object::STOP_PRIEM_VCH()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call STOP_PRIEM_VCH");
 	dynamic_call("STOP_PRIEM_VCH()", tmp_list);
@@ -701,6 +738,7 @@ int RPC_comappFrame_SLOT_Object::STOP_PRIEM_VCH()
 }
 int RPC_comappFrame_SLOT_Object::POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, int J, QVariantList& DANNYE)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << NOMER_KADRA;
 	tmp_list << I;
@@ -715,6 +753,7 @@ int RPC_comappFrame_SLOT_Object::POLUCHIT_STROKI_KADRA(int NOMER_KADRA, int I, i
 }
 int RPC_comappFrame_SLOT_Object::VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QVariant& IMYA_PARAM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << REZHIM;
 	tmp_list << NOMER;
@@ -728,6 +767,7 @@ int RPC_comappFrame_SLOT_Object::VYDAT_PARAM_MKPRM(QString REZHIM, int NOMER, QV
 }
 int RPC_comappFrame_SLOT_Object::CHTENIE_FAJLOV_KADRA(QString REZHIM, QString PUT, int IMIT_PRIEMA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << REZHIM;
 	tmp_list << PUT;
@@ -740,6 +780,7 @@ int RPC_comappFrame_SLOT_Object::CHTENIE_FAJLOV_KADRA(QString REZHIM, QString PU
 }
 int RPC_comappFrame_SLOT_Object::STOP_CHTENIE_FAJLOV_KADRA()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call STOP_CHTENIE_FAJLOV_KADRA");
 	dynamic_call("STOP_CHTENIE_FAJLOV_KADRA()", tmp_list);
@@ -749,6 +790,7 @@ int RPC_comappFrame_SLOT_Object::STOP_CHTENIE_FAJLOV_KADRA()
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << KADR_NACH;
 	tmp_list << KADR_KON;
@@ -765,6 +807,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SP_TEST(int KADR_NACH, int KADR_KON, in
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KON, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << KADR_NACH;
 	tmp_list << KADR_KON;
@@ -781,6 +824,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SP_TEST_FAJL(int KADR_NACH, int KADR_KO
 }
 int RPC_comappFrame_SLOT_Object::STOP_PRIEM_MKPRM()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call STOP_PRIEM_MKPRM");
 	dynamic_call("STOP_PRIEM_MKPRM()", tmp_list);
@@ -790,6 +834,7 @@ int RPC_comappFrame_SLOT_Object::STOP_PRIEM_MKPRM()
 }
 int RPC_comappFrame_SLOT_Object::MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << ZNACHENIYA;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call MASSIV_PRINYATYX_BV");
@@ -801,6 +846,7 @@ int RPC_comappFrame_SLOT_Object::MASSIV_PRINYATYX_BV(QVariantList& ZNACHENIYA)
 }
 int RPC_comappFrame_SLOT_Object::TEK_REZHIM_PRIEMA_INF(QString& REZHIM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << REZHIM;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call TEK_REZHIM_PRIEMA_INF");
@@ -812,6 +858,7 @@ int RPC_comappFrame_SLOT_Object::TEK_REZHIM_PRIEMA_INF(QString& REZHIM)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_DIR;
 	tmp_list << ETALON;
@@ -823,6 +870,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALO
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_DIR;
 	tmp_list << ET_SHPK;
@@ -838,6 +886,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHP
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_DIR;
 	tmp_list << QVariant(ETALON1);
@@ -849,6 +898,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantLis
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_DIR;
 	tmp_list << QVariant(D_SHPK1);
@@ -865,6 +915,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantLi
 }
 int RPC_comappFrame_SLOT_Object::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_VX_DIR;
 	tmp_list << IMYA_VYX_DIR;
@@ -876,6 +927,7 @@ int RPC_comappFrame_SLOT_Object::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QStri
 }
 int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_KADRA;
 	tmp_list << ETALON_SHPK;
@@ -889,6 +941,7 @@ int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ET
 }
 int RPC_comappFrame_SLOT_Object::VYVESTI_VCH(QString SOOBSHHENIE)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << SOOBSHHENIE;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call VYVESTI_VCH");
@@ -899,6 +952,7 @@ int RPC_comappFrame_SLOT_Object::VYVESTI_VCH(QString SOOBSHHENIE)
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, QVariantList TIP_INF1, QVariantList ETALON1, int CHBN)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << KADR_NACH;
 	tmp_list << KADR_KON;
@@ -913,6 +967,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, 
 }
 int RPC_comappFrame_SLOT_Object::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << FAJL_ETALON;
 	tmp_list << PUT_K_KADRAM;
@@ -924,6 +979,7 @@ int RPC_comappFrame_SLOT_Object::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << REZHIM;
@@ -936,6 +992,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MCHI(QString BV, QString REZHIM, QVaria
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << IMYA_MASSIVA;
@@ -950,6 +1007,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MA
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, QString BV, QVariantList NOM1_ZNACH1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA_MASSIVA;
 	tmp_list << BV;
@@ -962,6 +1020,7 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_UFK_VCH(QString IMYA_MASSIVA, Q
 }
 int RPC_comappFrame_SLOT_Object::PODKLYUCHIT_MKI()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call PODKLYUCHIT_MKI");
 	dynamic_call("PODKLYUCHIT_MKI()", tmp_list);
@@ -971,6 +1030,7 @@ int RPC_comappFrame_SLOT_Object::PODKLYUCHIT_MKI()
 }
 int RPC_comappFrame_SLOT_Object::OTKLYUCHIT_MKI()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call OTKLYUCHIT_MKI");
 	dynamic_call("OTKLYUCHIT_MKI()", tmp_list);
@@ -980,6 +1040,7 @@ int RPC_comappFrame_SLOT_Object::OTKLYUCHIT_MKI()
 }
 int RPC_comappFrame_SLOT_Object::UST_REZH_KADR_MKI(QString REZHIM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << REZHIM;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call UST_REZH_KADR_MKI");
@@ -990,6 +1051,7 @@ int RPC_comappFrame_SLOT_Object::UST_REZH_KADR_MKI(QString REZHIM)
 }
 int RPC_comappFrame_SLOT_Object::SNYAT_REZH_KADR_MKI()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call SNYAT_REZH_KADR_MKI");
 	dynamic_call("SNYAT_REZH_KADR_MKI()", tmp_list);
@@ -999,6 +1061,7 @@ int RPC_comappFrame_SLOT_Object::SNYAT_REZH_KADR_MKI()
 }
 int RPC_comappFrame_SLOT_Object::NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << N;
 	tmp_list << IMYA_PAPKI;
@@ -1010,6 +1073,7 @@ int RPC_comappFrame_SLOT_Object::NACHAT_PRIEM_MKPRM(int N, QString IMYA_PAPKI)
 }
 int RPC_comappFrame_SLOT_Object::SOBYTIYA_KB_VCH(QString BV, QString VID)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BV;
 	tmp_list << VID;
@@ -1021,6 +1085,7 @@ int RPC_comappFrame_SLOT_Object::SOBYTIYA_KB_VCH(QString BV, QString VID)
 }
 int RPC_comappFrame_SLOT_Object::ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << TBV_NACH;
 	tmp_list << TBV_KON;
@@ -1032,6 +1097,7 @@ int RPC_comappFrame_SLOT_Object::ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QStri
 }
 int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString SHAGI)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << IMYA;
 	tmp_list << SHAGI;
@@ -1043,6 +1109,7 @@ int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString S
 }
 int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_STOP()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call CIKLOGRAMMA_VCH_STOP");
 	dynamic_call("CIKLOGRAMMA_VCH_STOP()", tmp_list);
@@ -1052,6 +1119,7 @@ int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_STOP()
 }
 int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_OPROS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call CIKLOGRAMMA_VCH_OPROS");
 	dynamic_call("CIKLOGRAMMA_VCH_OPROS()", tmp_list);
@@ -1061,6 +1129,7 @@ int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_OPROS()
 }
 int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << SHAGI;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call CIKLOGRAMMA_VCH_SHAGI_OPROS");
@@ -1071,6 +1140,7 @@ int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_SHAGI_OPROS(QString SHAGI)
 }
 int RPC_comappFrame_SLOT_Object::CIKLOGRAMMA_VCH_BLOK_OPROS(QString BLOK)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << BLOK;
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call CIKLOGRAMMA_VCH_BLOK_OPROS");

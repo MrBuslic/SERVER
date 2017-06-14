@@ -10,6 +10,7 @@ public:
 	RPC_comapp2_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("comapp2_slot_obj");}
 	virtual void connect_to_server();
 	////////////////////////////////////
+	void set_i_ctrl(bool _ctrl);
 	void SetNPKError(int code, QString err);
 	void WaitTPOError(QString msg);
 	void SetAIError();
@@ -77,6 +78,9 @@ public:
 	int N9010A_IZMERIT_UROVEN_SIGNALA(double& UR_SIG);
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
+	int RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH);
+	int SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS);
+	int PARAMETRY_SOPR_UTECHKI(int ETALON, int VREMYA, double SOPR_IZM);
 	int OSCIL_AVTOUSTANOVKA();
 	int OSCIL_MASHTAB_GORIZONTALNO(int ZNACHENIE, QString ED_IZM);
 	int OSCIL_MASHTAB_VERTIKALNO(int KANAL, int ZNACHENIE, QString ED_IZM);
@@ -144,7 +148,8 @@ public:
 public slots:
 	void read_data();
 signals:
-	void resistChanged(double Rplus, double Rmin);
+	void resistMeasureErr();
+	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	void timeStamp(QString& tim_str);
 	void dataReady();

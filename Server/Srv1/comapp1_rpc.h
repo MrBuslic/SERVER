@@ -319,7 +319,7 @@ public:
 	int ZAP_CHIS(int NOMER_CHIS, int INFORMACIYA);
 	int ZAP_CHKO(int NOMER_CHKO, double SLOVO_CHKO);
 	int ZAP_CHKD(int NOMER_CHKD, double CHISLO);
-	int MIP(QVariantList SLOVO1);
+	int MIP(QString IZDELIE, QVariantList SLOVO1);
 	int ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV(QString VREMYA_UTC);
 	int UST_UTC(QString VREMYA_UTC);
@@ -349,7 +349,7 @@ public:
 	int _ZAP_CHIS(int _NOMER_CHIS, int _INFORMACIYA, bool _VCH);
 	int _ZAP_CHKO(int _NOMER_CHKO, double SLOVO_CHKO, bool _VCH);
 	int _ZAP_CHKD(int _NOMER_CHKD, double CHISLO, bool _VCH);
-	int _MIP(QVariantList SLOVO1, bool _VCH);
+	int _MIP(QString IZDELIE, QVariantList SLOVO1, bool _VCH);
 	int _ZAP_CHMP(int _NOMER_CHMP, QVariantList SLOVO1, bool _VCH);
 	int _UST_0_BV(QString VREMYA_UTC, bool _VCH);
 	int _UST_UTC(QString VREMYA_UTC, bool _VCH);
@@ -380,7 +380,7 @@ public:
 	int ZAP_CHIS_VCH(int NOMER_CHIS, int INFORMACIYA);
 	int ZAP_CHKO_VCH(int NOMER_CHKO, double SLOVO_CHKO);
 	int ZAP_CHKD_VCH(int NOMER_CHKD, double CHISLO);
-	int MIP_VCH(QVariantList SLOVO1);
+	int MIP_VCH(QString IZDELIE, QVariantList SLOVO1);
 	int ZAP_CHMP_VCH(int NOMER_CHMP, QVariantList SLOVO1);
 	int UST_0_BV_VCH(QString VREMYA_UTC);
 	int UST_UTC_VCH(QString VREMYA_UTC);

@@ -88,7 +88,10 @@ QVariant RPC_SLOT_Object::dynamic_call(QString name, QVariantList& params)
 {
 	SRPCSignalClass::Instance().toLog("call thr " +QThread::currentThread()->objectName());
 	if (!connected)
+	{
+		SRPCSignalClass::Instance().toLog(QThread::currentThread()->objectName()+" connection lost");
 		return QVariant();
+	}
 	resp_data = params;
 	emit dynamic_call_signal(name);
 	if (got_res&&got_data)

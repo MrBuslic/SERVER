@@ -195,6 +195,11 @@ bool OLSModule::selfTest(const QString& device)
 			(**this)->gsch_init();
 			break;
 		}
+	case FRAME:
+		{
+			(**this)->frame_init();
+			break;
+		}
 	case BKOI:
 		{
 			(**this)->bkoi_init((**this)->_rezh);

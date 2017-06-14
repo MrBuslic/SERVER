@@ -198,8 +198,8 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 	//kp50_handler.status["БКУПИ/U К1"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_2));
 	//changeStatusFunc("БКУПИ/U К2", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3)));
 	//kp50_handler.status["БКУПИ/U К2"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_3));
-
-	VKL_KONTROL_SOPR_UTECHKI();
+	if (need_I_ctrl)
+		VKL_KONTROL_SOPR_UTECHKI();
 
 	return SUCCESS;
 }
