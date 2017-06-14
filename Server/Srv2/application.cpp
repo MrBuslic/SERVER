@@ -98,7 +98,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
-
+	QCoreApplication::processEvents();
 	try
 	{
 		SRMinit::Instance();
