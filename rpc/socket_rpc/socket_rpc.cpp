@@ -66,14 +66,14 @@ void RPC_SLOT_Thread::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		get_obj()->stop_thread();
-		quit();
-		emit thr_error(_err);
+		//quit();
+		//emit thr_error(_err);
 	}
 }
 
 void RPC_SLOT_Object::stop_thread()
 {
-	thread_stopped = false;
+	thread_stopped = true;
 	connected = false;
 }
 
@@ -87,6 +87,8 @@ QString RPC_SLOT_Object::get_slots()
 QVariant RPC_SLOT_Object::dynamic_call(QString name, QVariantList& params)
 {
 	SRPCSignalClass::Instance().toLog("call thr " +QThread::currentThread()->objectName());
+	if (!connected)
+		return QVariant();
 	resp_data = params;
 	emit dynamic_call_signal(name);
 	if (got_res&&got_data)
@@ -146,7 +148,7 @@ bool RPC_SLOT_Thread::wait_connected(int _timeout)
 
 void RPC_SIGNAL_Object::stop_thread()
 {
-	thread_stopped = false;
+	thread_stopped = true;
 	connected = false;
 }
 
@@ -157,8 +159,8 @@ void RPC_SIGNAL_Thread::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		get_obj()->stop_thread();
-		quit();
-		emit thr_error(_err);
+		//quit();
+		//emit thr_error(_err);
 	}
 }
 

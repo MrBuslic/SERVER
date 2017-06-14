@@ -152,10 +152,12 @@ void RPC_PARSER::form_client_cpp()
 		}
 		out << QString("%1 RPC_%2_SLOT_Object::%3(%4)\n").arg(slot_list.at(i).slot_type).arg(server_name).arg(slot_list.at(i).slot_name).arg(param_str_list.join(", "));
 		out << "{\n";
+		if (slot_list.at(i).slot_type == "int")
+			out << "	if (!connected) return 1;\n";
 		out << "	QVariantList tmp_list;\n";
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
-			if (slot_list.at(i)._params.at(j).param_type == "QVariantList")
+			if (slot_list.at(i)._params.at(j).param_type.contains("QVariantList"))
 				out << QString("	tmp_list << QVariant(%1);\n").arg(slot_list.at(i)._params.at(j).param_name);
 			else
 				out << QString("	tmp_list << %1;\n").arg(slot_list.at(i)._params.at(j).param_name);
