@@ -66,8 +66,8 @@ void RPC_SLOT_Thread::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		get_obj()->stop_thread();
-		quit();
-		emit thr_error(_err);
+		//quit();
+		//emit thr_error(_err);
 	}
 }
 
@@ -168,8 +168,8 @@ void RPC_SIGNAL_Thread::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		get_obj()->stop_thread();
-		quit();
-		emit thr_error(_err);
+		//quit();
+		//emit thr_error(_err);
 	}
 }
 
