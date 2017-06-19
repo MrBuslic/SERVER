@@ -10,6 +10,8 @@
 #include <QTextEdit>
 #include <QScrollBar>
 #include <QCheckBox>
+#include <QTimer>
+#include <QMutex>
 #include <memory>
 #include <qlayout.h>
 #include <loki/Singleton.h>
@@ -40,6 +42,7 @@ public:
 public slots:
 	void log_append(QString _msg);
 	void auto_scroll_clicked(int _state);
+	void log_timer_ontimer();
 private:
 	QTextEdit* edit;
 	QScrollBar* _scroll_bar;
@@ -47,6 +50,10 @@ private:
 	QTextCursor* _cursor;
 	QCheckBox* auto_scroll_box;
 	bool auto_scroll;
+	QString log_filename;
+	QTimer log_timer;
+	QStringList log_buffer;
+	QMutex log_mutex;
 };
 
 #endif
