@@ -33,6 +33,7 @@ LogWidget::LogWidget() : QWidget(), auto_scroll(true)
 
 void LogWidget::log_append(QString _msg)
 {
+	_msg = QTime::currentTime().toString("hh:mm:ss.zzz ") + _msg;
 	{
 		QMutexLocker lock(&log_mutex);
 		log_buffer << _msg;

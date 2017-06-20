@@ -235,7 +235,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		while (1)\n";
 	out << "		{\n";
 	out << QString("			SRPCSignalClass::Instance().toLog(QString(\"\%1 begin read signal data\").arg(objectName()));\n");	
-	out << "			if (rpc_socket->waitForReadyRead(500))\n";
+	out << "			if (rpc_socket->waitForReadyRead(500)||rpc_socket->bytesAvailable())\n";
 	out << "			{\n";
 	out << QString("				SRPCSignalClass::Instance().toLog(QString(\"\%1 read_signal data found\").arg(objectName()));\n");	
 	out << "				QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());\n";
