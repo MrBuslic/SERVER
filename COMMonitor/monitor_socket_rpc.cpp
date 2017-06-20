@@ -140,6 +140,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 
 	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
+		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
+			return;
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		disconnect(app, SIGNAL(toLogList(QVariantList)), this, SLOT(toLogList(QVariantList)));
 		disconnect(app, SIGNAL(toProtocolList(QVariantList)), this, SLOT(toProtocolList(QVariantList)));

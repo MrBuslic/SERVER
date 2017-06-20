@@ -130,6 +130,8 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)\n";
 	out << "	{\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"%1 SIGNAL SOCK ERROR!!! %2\").arg(this->objectName()).arg(_err));\n";
+	out << "		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)\n";
+	out << "			return;\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
 		QStringList param_list;

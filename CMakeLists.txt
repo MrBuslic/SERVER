@@ -111,6 +111,21 @@ set_target_properties ( clean_generated_files PROPERTIES
 										EXCLUDE_FROM_ALL TRUE
 										)													
 
+add_custom_target ( clean_hash_files 
+										COMMENT "Cleaning RPC hash"
+										COMMAND del ${PROJECT_SOURCE_DIR}\\COMMonitor\\monitor.hash
+										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\Srv1\\comapp1.hash
+										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\Srv2\\comapp2.hash
+										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash
+										COMMAND del ${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash
+										COMMAND del ${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash
+
+										COMMENT "Cleaning RPC hash done")		
+set_target_properties ( clean_hash_files PROPERTIES
+										EXCLUDE_FROM_DEFAULT_BUILD TRUE
+										EXCLUDE_FROM_ALL TRUE
+										)	
+
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
 add_subdirectory(src/qtservice)
