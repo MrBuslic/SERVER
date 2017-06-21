@@ -130,6 +130,8 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)\n";
 	out << "	{\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"%1 SIGNAL SOCK ERROR!!! %2\").arg(this->objectName()).arg(_err));\n";
+	out << "		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)\n";
+	out << "			return;\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
 		QStringList param_list;
@@ -233,7 +235,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		while (1)\n";
 	out << "		{\n";
 	out << QString("			SRPCSignalClass::Instance().toLog(QString(\"\%1 begin read signal data\").arg(objectName()));\n");	
-	out << "			if (rpc_socket->waitForReadyRead(500))\n";
+	out << "			if (rpc_socket->waitForReadyRead(500)||rpc_socket->bytesAvailable())\n";
 	out << "			{\n";
 	out << QString("				SRPCSignalClass::Instance().toLog(QString(\"\%1 read_signal data found\").arg(objectName()));\n");	
 	out << "				QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());\n";

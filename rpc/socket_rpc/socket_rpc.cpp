@@ -127,7 +127,7 @@ void RPC_SLOT_Object::dynamic_call_slot(QString name)
 	got_data = false;
 	while(!got_res)
 	{
-		if (_sock->waitForReadyRead(500))
+		if (_sock->waitForReadyRead(500)||_sock->bytesAvailable())
 		{
 			read_data();
 		}
