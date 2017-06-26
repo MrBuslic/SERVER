@@ -51,8 +51,22 @@ void RPC_bkoi3_SIGNAL_Thread::run()
 
 void RPC_bkoi3_SIGNAL_Object::read_data()
 {
-	SRPCSignalClass::Instance().toLog("bkoi3 signal new data");
-	QByteArray tmp_arr = _sock->read(_sock->bytesAvailable());
+	int tmp_size;
+	int tmp_bytes = _sock->bytesAvailable();
+	if (tmp_bytes < 4)
+		return;
+	QByteArray tmp_size_arr = _sock->read(4);
+	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+	tmp_size_stream >> tmp_size;
+	while (1)
+	{
+		tmp_bytes = _sock->bytesAvailable();
+		if (tmp_bytes == tmp_size)
+			break;
+		_sock->waitForReadyRead(500);
+	}
+	SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
+	QByteArray tmp_arr = _sock->read(tmp_size);
 	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
 	while(!tmp_stream.atEnd())
 	{
@@ -96,8 +110,8 @@ void RPC_bkoi3_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << message;
-			return_list << accepted;
+			return_list << QVariant(message);
+			return_list << QVariant(accepted);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -168,8 +182,8 @@ void RPC_bkoi3_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << service_name;
-			return_list << return_code;
+			return_list << QVariant(service_name);
+			return_list << QVariant(return_code);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -188,9 +202,9 @@ void RPC_bkoi3_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << name;
-			return_list << args;
-			return_list << res;
+			return_list << QVariant(name);
+			return_list << QVariant(args);
+			return_list << QVariant(res);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -223,7 +237,7 @@ bool RPC_bkoi3_SLOT_Object::is_alive()
 void RPC_bkoi3_SLOT_Object::keepClientAlive(int& _code)
 {
 	QVariantList tmp_list;
-	tmp_list << _code;
+	tmp_list << QVariant(_code);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call keepClientAlive");
 	dynamic_call("keepClientAlive(int&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished call keepClientAlive");
@@ -242,7 +256,7 @@ QString RPC_bkoi3_SLOT_Object::time_stamp()
 void RPC_bkoi3_SLOT_Object::toProtocol(const QString& message)
 {
 	QVariantList tmp_list;
-	tmp_list << message;
+	tmp_list << QVariant(message);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call toProtocol");
 	dynamic_call("toProtocol(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished call toProtocol");
@@ -251,7 +265,7 @@ void RPC_bkoi3_SLOT_Object::toProtocol(const QString& message)
 void RPC_bkoi3_SLOT_Object::toLog(const QString& message)
 {
 	QVariantList tmp_list;
-	tmp_list << message;
+	tmp_list << QVariant(message);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call toLog");
 	dynamic_call("toLog(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished call toLog");
@@ -260,8 +274,8 @@ void RPC_bkoi3_SLOT_Object::toLog(const QString& message)
 void RPC_bkoi3_SLOT_Object::changeStatusFunc(QString key, QString status)
 {
 	QVariantList tmp_list;
-	tmp_list << key;
-	tmp_list << status;
+	tmp_list << QVariant(key);
+	tmp_list << QVariant(status);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call changeStatusFunc");
 	dynamic_call("changeStatusFunc(QString, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished call changeStatusFunc");
@@ -304,11 +318,12 @@ void RPC_bkoi3_SLOT_Object::TestAllModules()
 }
 int RPC_bkoi3_SLOT_Object::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_PROGR;
-	tmp_list << TIP_PLIS;
-	tmp_list << NOMER_PLIS;
-	tmp_list << PUT;
+	tmp_list << QVariant(NOMER_PROGR);
+	tmp_list << QVariant(TIP_PLIS);
+	tmp_list << QVariant(NOMER_PLIS);
+	tmp_list << QVariant(PUT);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call SVERKA_PLIS");
 	dynamic_call("SVERKA_PLIS(int, QString, int, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished call SVERKA_PLIS");
@@ -317,11 +332,12 @@ int RPC_bkoi3_SLOT_Object::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NO
 }
 int RPC_bkoi3_SLOT_Object::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_PROGR;
-	tmp_list << TIP_PLIS;
-	tmp_list << NOMER_PLIS;
-	tmp_list << PUT;
+	tmp_list << QVariant(NOMER_PROGR);
+	tmp_list << QVariant(TIP_PLIS);
+	tmp_list << QVariant(NOMER_PLIS);
+	tmp_list << QVariant(PUT);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call PROGR_PLIS");
 	dynamic_call("PROGR_PLIS(int, QString, int, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished call PROGR_PLIS");
