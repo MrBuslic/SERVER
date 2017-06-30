@@ -4,6 +4,11 @@
 
 namespace ukp_data
 {
+	/**
+	* \class TMCI_Array_Receiver
+	* Приём массива ТМЦИ.
+	*
+	*/
 	class TMCI_Array_Receiver 
 	{
 	public:
@@ -12,6 +17,11 @@ namespace ukp_data
 		virtual void ProcessFrame(const TMCI_Frame_base*) = 0;
 	};
 
+	/**
+	* \class Ukp_Dispatcher
+	* Диспетчер УКП.
+	*
+	*/
 	class Ukp_Dispatcher 
 	{
 	public:

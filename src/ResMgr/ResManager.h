@@ -1,7 +1,17 @@
+/**
+*\file ResManager.h
+* мнеджер ресурсов
+*/
+
 #pragma once
 
 #include <windows.h>
 
+/**
+* \class ResourceLoader
+* Загрузчик ресурсов.
+*
+*/
 class ResourceLoader
 {
 public:

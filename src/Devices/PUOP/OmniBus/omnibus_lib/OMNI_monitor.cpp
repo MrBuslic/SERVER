@@ -453,7 +453,7 @@ void OMNI_msg::BuildDescription()
 		if (this->errRetry)
 			msgDescr << " 'все попытки провалились'";
 		if (this->errSystem)
-			msgDescr << " 'системная ошибка'";
+			msgDescr << " 'системная ошибка';"
 	}
 
 	this->msg = msgDescr.str();
