@@ -78,6 +78,7 @@ void RPC_PARSER::form_srv_h()
 	out << "	void sock_error(QAbstractSocket::SocketError _err);\n";
 	out << "private:\n";
 	out << "	QTcpSocket* rpc_socket;\n";
+	out << "	QMutex signal_mutex;\n";
 	out << QString("	%1* app;\n").arg(class_name);
 	out << "	static int obj_num;\n";
 	out << "};\n";

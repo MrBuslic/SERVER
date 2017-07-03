@@ -48,6 +48,7 @@ public slots:
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
 	QTcpSocket* rpc_socket;
+	QMutex signal_mutex;
 	MApplication* app;
 	static int obj_num;
 };
@@ -389,6 +390,8 @@ public:
 	QVariant ZADAT_DANNYE_IMIT_UKP_FAJL(QVariantList& _values);
 	QVariant OPROS_IMIT_UKP(QVariantList& _values);
 	QVariant IGNOR_VREMYA_UKP(QVariantList& _values);
+	QVariant ZADAT_DANNYE_IMIT_AB_OS(QVariantList& _values);
+	QVariant ZADAT_DANNYE_IMIT_AB_OS_BV(QVariantList& _values);
 	QVariant VYDAT_SK(QVariantList& _values);
 	QVariant VYDAT_KU(QVariantList& _values);
 	QVariant VYDAT_KU_VCH(QVariantList& _values);

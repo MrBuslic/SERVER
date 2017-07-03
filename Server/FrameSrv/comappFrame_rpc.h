@@ -95,9 +95,11 @@ public:
 	void infToFile(QString str, bool with_time_mark);
 	QString time_stamp();
 	void imitInfUpdate(QVariantList new_inf, int type);
+	int get_CHBN();
 	////////////////////////////////////
 	QVariantList Modules();
 	int prop_RECEIVE_MKI_FRAMES_COUNT();
+	int CHBN();
 };
 
 class RPC_comappFrame_SLOT_Thread : public RPC_SLOT_Thread

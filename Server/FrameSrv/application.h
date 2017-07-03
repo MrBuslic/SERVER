@@ -82,6 +82,8 @@ class MApplication : public QObject
 	///Свойство RECEIVE_MKI_FRAMES_COUNT содержит текущее количество принятых кадров c МКИ
 	Q_PROPERTY(int prop_RECEIVE_MKI_FRAMES_COUNT READ get_receive_frames_count)
 
+	Q_PROPERTY(int CHBN READ get_CHBN)
+
 #endif //TEST_ENV
 
 public:
@@ -148,7 +150,7 @@ public:
 		return *static_cast<T*>(itr->second);
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
-	static int maxFrames();
+	static int maxFrames(const QString& mode);
 	static int decode_bv_to_tick(const QString& bv);
 private:
 	QMutex vch_mtx;
@@ -350,6 +352,7 @@ public slots:
 		return tmp;
 	}
 	void imitInfUpdate(QVariantList new_inf, int type);
+	int get_CHBN();
 signals:
 	void toFrameLog(QString str);
 		/**
@@ -393,7 +396,7 @@ signals:
 	void keepAlive();
 private:
 	int setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, int& N);
-	void checkFramesCount(int& receive, int& N);
+	void checkFramesCount(const QString& cur_mode, int& receive, int& N);
 	void clearVchList();
 	QString getPathForQ10Files(const QString& path);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
@@ -409,6 +412,8 @@ private:
 									const ProcessFrameInf& pfi, int arrID);
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/
+	
+
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	///Список модулей

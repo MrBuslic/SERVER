@@ -34,7 +34,7 @@ void AB_Imitator::start_program()
 	mutex.lock();
 	working = true;
 	mutex.unlock();
-	//SetEvent(imit_start);
+	SetEvent(imit_start);
 }
 
 void AB_Imitator::run()
@@ -61,6 +61,9 @@ void AB_Imitator::run()
 							words[j] = static_cast<unsigned short>(imit_data[i].data[j].toUInt()); 
 
 						abonent->send_data_packet_async(imit_data[i].subaddr, cnt, words.get());
+
+						if (imit_data[i].rwd != 0 )
+							abonent->set_rwd(imit_data[i].rwd);
 						break;
 
 				};
@@ -89,13 +92,14 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 
 				for (SUBADR_MAP::iterator sub_itr = itr->begin(); sub_itr != itr->end(); ++sub_itr)
 				{
-					int cnt = sub_itr->count();
+					int cnt = sub_itr->first.count();
 		
 					boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
 					for (int j = 0; j < cnt; j++)
-						words[j] = static_cast<unsigned short>(sub_itr->at(j).toUInt()); 
+						words[j] = static_cast<unsigned short>(sub_itr->first.at(j).toUInt());
 
 					ab->send_data_packet_async(sub_itr.key(), cnt, words.get());
+					ab->set_rwd(sub_itr->second);
 				}
 			}
 		}
@@ -108,10 +112,10 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 	mutex.unlock();
 }
 
-void AB_Imitator::add_data_bv(int bv, int _subadr, QVariantList _data)
+void AB_Imitator::add_data_bv(int bv, int _subadr, QVariantList _data, unsigned short rwd)
 {
 	mutex.lock();
-	imit_data_bv[bv][_subadr] = _data;
+	imit_data_bv[bv][_subadr] = IMIT_DATA(_data, rwd);
 	mutex.unlock();
 }
 
@@ -126,5 +130,13 @@ void AB_Imitator::clear_data()
 	working = false;
 	imit_data.clear();
 	imit_data_bv.clear();
+	mutex.unlock();
+}
+
+void AB_Imitator::test_imit_os(unsigned short OS)
+{
+	mutex.lock();
+	OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
+	abonent->set_rwd(OS);
 	mutex.unlock();
 }

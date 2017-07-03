@@ -62,8 +62,26 @@ void RPC_PARSER::form_client_cpp()
 	out << "\n";
 	out << QString("void RPC_%1_SIGNAL_Object::read_data()\n").arg(server_name);
 	out << "{\n";
-	out << QString("	SRPCSignalClass::Instance().toLog(\"%1 signal new data\");\n").arg(server_name);
-	out << "	QByteArray tmp_arr = _sock->read(_sock->bytesAvailable());\n";
+	//out << QString("	SRPCSignalClass::Instance().toLog(\"%1 signal new data\");\n").arg(server_name);
+	//out << "	QByteArray tmp_arr = _sock->read(_sock->bytesAvailable());\n";
+
+	out << "	int tmp_size;\n";
+	out << "	int tmp_bytes = _sock->bytesAvailable();\n";
+	out << "	if (tmp_bytes < 4)\n";
+	out << "		return;\n";
+	out << "	QByteArray tmp_size_arr = _sock->read(4);\n";
+	out << "	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);\n";
+	out << "	tmp_size_stream >> tmp_size;\n";
+	out << "	while (1)\n";
+	out << "	{\n";
+	out << "		tmp_bytes = _sock->bytesAvailable();\n";
+	out << "		if (tmp_bytes == tmp_size)\n";
+	out << "			break;\n";
+	out << "		_sock->waitForReadyRead(500);\n";
+	out << "	}\n";
+	out << "	SRPCSignalClass::Instance().toLog(QString(\"\%1 signal new data \%2 bytes\").arg(objectName()).arg(tmp_size));\n";
+	out << "	QByteArray tmp_arr = _sock->read(tmp_size);\n";
+
 	out << "	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);\n";
 	out << "	while(!tmp_stream.atEnd())\n";
 	out << "	{\n";
@@ -110,7 +128,7 @@ void RPC_PARSER::form_client_cpp()
 		{
 			out << "			QVariantList return_list;\n";
 			for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
-				out << QString("			return_list << %1;\n").arg(signal_list.at(i)._params.at(j).param_name);
+				out << QString("			return_list << QVariant(%1);\n").arg(signal_list.at(i)._params.at(j).param_name);
 			out << "			tmp_stream2 << return_list;\n";
 		}
 		out << "			_sock->write(tmp_arr2);\n";
@@ -152,14 +170,12 @@ void RPC_PARSER::form_client_cpp()
 		}
 		out << QString("%1 RPC_%2_SLOT_Object::%3(%4)\n").arg(slot_list.at(i).slot_type).arg(server_name).arg(slot_list.at(i).slot_name).arg(param_str_list.join(", "));
 		out << "{\n";
+		if (slot_list.at(i).slot_type == "int")
+			out << "	if(!connected) return 1;\n";
 		out << "	QVariantList tmp_list;\n";
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
-			if (slot_list.at(i)._params.at(j).param_type == "QVariantList")
-				out << QString("	tmp_list << QVariant(%1);\n").arg(slot_list.at(i)._params.at(j).param_name);
-			else
-				out << QString("	tmp_list << %1;\n").arg(slot_list.at(i)._params.at(j).param_name);
-			
+			out << QString("	tmp_list << QVariant(%1);\n").arg(slot_list.at(i)._params.at(j).param_name);
 		}
 		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		out << QString("	dynamic_call(\"%1(%2)\", tmp_list);\n").arg(slot_list.at(i).slot_name).arg(param_str_list2.join(", "));

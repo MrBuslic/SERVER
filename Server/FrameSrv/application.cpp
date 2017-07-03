@@ -65,8 +65,8 @@ MApplication::MApplication(QObject *parent)
 	signalObj = &SSignalClass::Instance();
 
 	QString ip_str = m_config.GetString("comappFrame_server_ip", "");
-	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 0x20005);
-	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 0x20006);
+	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 20005);
+	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 20006);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -136,6 +136,7 @@ MApplication::MApplication(QObject *parent)
 
 		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
+
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
 		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
@@ -152,6 +153,7 @@ MApplication::MApplication(QObject *parent)
 		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
 								SLOT(infToFile(QString)));
 
+		
 	}
 	catch (std::exception& err)
 	{
@@ -168,9 +170,9 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = m_config.GetString("IP_mon", "127.0.0.1");
-		slot_port = m_config.GetInt("Slot_mon", 20001);
-		signal_port = m_config.GetInt("Signal_mon", 20002);
+		ip_str = m_config.GetString("IP_mon", "192.168.1.11");
+		slot_port = m_config.GetInt("Slot_mon", 20007);
+		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
 		while (!signalObj->Init(ip_str, slot_port, signal_port))
@@ -635,12 +637,13 @@ QString MApplication::logFilePath()
 	return path;
 }
 
-int MApplication::maxFrames()
+int MApplication::maxFrames(const QString& mode)
 {
-	int default_val = 250;
+	int default_val = MAX_FRAMES_IN_MEMORY;
 
 	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname, 
 						QSettings::IniFormat);
+
 	QString key = "max_frames";
 	if(!settings.contains(key))
 	{
@@ -648,8 +651,21 @@ int MApplication::maxFrames()
 		settings.sync();
 	}
 	int val = settings.value(key, default_val).toInt();
-	if(val <= 0 )
+	if(val <= 0)
 		val = default_val;
+	if (mode == "ПИ15")
+	{
+		if (val > MAX_FRAMES_IN_MEMORY)
+			val = MAX_FRAMES_IN_MEMORY;
+	}
+	else
+	{
+		if ((mode == "ВТФ") && (val > 3000))
+			val = 3000;
+	}
+	if (val > 22000)
+		val = 22000;
+	
 
 	return val;
 }

@@ -40,7 +40,7 @@ private:
 class FrameInf
 {
 public:
-	FrameInf() : find_kvits(0)
+	FrameInf() : CHBN(0), find_kvits(0)
 	{
 		is_empty = true;
 	}
@@ -48,6 +48,7 @@ public:
 	typedef QMap<int, M_ARR_DATA> CBK_DATA_M;//бортовое время, номер массива, номер слова, слово
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, \
 						  bool imit_inf = false, QString& err_str = QString());
+	int CHBN;
 	const QList<SCHBKData>& getSCHBKData() const
 	{
 		return schbk_arr_list;
@@ -97,10 +98,6 @@ public:
 	{
 		return schbk_arr_list.count();
 	}
-	void setCBKInf(const CBK_DATA_M& cbk_inf)
-	{
-		frame_cbk_inf = cbk_inf;
-	}
 	const CBK_DATA_M& getCBKInf() const
 	{
 		return frame_cbk_inf;
@@ -115,6 +112,11 @@ public:
 	}
 	static bool checkDataSCHBK(const QByteArray& schbk_arr, const QList<int>& par_rez, 
 								QList<SCHBKData>& ret_list, QString& ret_str);
+
+	CBK_DATA_M& getCBKInfForUpdate()
+	{
+		return frame_cbk_inf;
+	}
 private:
 	QByteArray schbk_arr;//Для операторов Широкова
 	CBK_DATA_M frame_cbk_inf;
@@ -182,7 +184,7 @@ public:
 		return m_msg_count.value(M_num, 0);
 	}
 	void getMArrayForBV(int tbv, int m_num, QMap<WORD, WORD>& ret_map);
-	void getM23ForBV(int tbv, QMap<WORD, WORD>& ret_map);
+	void getM23ForBV(int m23_sec, QMap<WORD, WORD>& ret_map, int stop_bv = -1);
 	bool getUKPMarrayBeforeBV(int tbv1, int tbv2, QMap<WORD, WORD>& ret_map);
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
@@ -200,6 +202,14 @@ public:
 	UkpDataChecker& getUkpChecker()
 	{
 		return ukp_checker;
+	}
+	void clear_chbn()
+	{
+		CHBN_cnt = 0;
+	}
+	int get_chbn()
+	{
+		return CHBN_cnt;
 	}
 private:
 	bool getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_ind, 
@@ -224,6 +234,8 @@ private:
 	QString cur_mode;
 	MsgDataCompareClass mdcc;
 	static const int UKP_RESERVE_WORD_COUNT = 11;
+	///Число бит несравнения с накоплением
+	int CHBN_cnt;
 signals:
 	void toProtocol(QString str);
 	void frameReceived(FrameInf* fi, bool sync_flag);

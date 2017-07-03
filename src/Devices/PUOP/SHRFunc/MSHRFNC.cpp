@@ -301,8 +301,15 @@ int MApplication::VYDAT_KMD_MPSH_MPR_PUOP(int ADR, int PODADR, QString NAPR, int
 		std::copy(kpi_buf.begin(), kpi_buf.end(), w);
 		}
 
-	
-	return SendMsgMKO(ADR, PODADR, tr, CHSD, &w[0]);
+	int res = SendMsgMKO(ADR, PODADR, tr, CHSD, &w[0]);
+	if (tr == 1)
+	{
+		QVariantList tmp_list;
+		for (int i = 0; i < CHSD; i++)
+			tmp_list << w[i];
+		(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
+	}
+	return res;
 }
 //---------------------------------------------------------------------------------------
 // Функция "Войти в синхронизацию"
@@ -1623,8 +1630,20 @@ DWORD MApplication::ClearWState(WORD * w)
 	res =  SendMsgMKO(shri.adr, 21, 0, 2, &data[0]);
 	if (res) return res;
 
+
+	int CntRep = 3;
+	//===============
+	while (CntRep)
+	{
+		// чтение слова состояния (21 п/а)
+		res = ReadWState();
+		if (res) return res;
+		if ((shri.State.state & w[0]) == 0)
+			return 0;
+		CntRep--;
+	}
 	// проверка битов слова состояния
-	return ReadWState(); // формирование сообщения на чтение 21 п/а
+	return 1; // формирование сообщения на чтение 21 п/а
 }
 //---------------------------------------------------------------------------
 // Функция чтения слова состояния 14Н736

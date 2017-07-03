@@ -2,26 +2,26 @@
 #include <tuple>
 #include "BKOI\msg_data.h"
 
-void MApplication::checkFramesCount(int& receive, int& N)
+void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {
 	if(receive < N)
 		throw std::logic_error(
 			QString("Задано для обработки недопустимое число кадров %1 при числе принятых кадров %2")
 								.arg(N).arg(receive).toStdString().c_str()
 								);
-
-	if((receive - N) >= MAX_FRAMES_IN_MEMORY)
+	quint64 max_frames = maxFrames(cur_mode);
+	if ((receive - N) >= max_frames)
 		throw std::logic_error(
 			QString("Задано для обработки недопустимое число кадров %1 в памяти хранится не более %2 от последнего кадра %3")
 								.arg(N).arg(MAX_FRAMES_IN_MEMORY).arg(receive).toStdString().c_str()
 								);
 
-	if(receive < MAX_FRAMES_IN_MEMORY)
+	if (receive < max_frames)
 		return;
 
 	//Из максимального числа в памяти вычитаем отставание от текущего номера, \
 	а это и будет до какого
-	N = MAX_FRAMES_IN_MEMORY - (receive - N);
+	N = max_frames - (receive - N);
 
 	/*if( ((frame_source == MKI) || (frame_source == MKPRM_TH)) //число принятых кадров не может превысить
 						&& (receive > MAX_FRAMES_IN_MEMORY) )
@@ -51,7 +51,7 @@ int MApplication::setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, 
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 	
-	checkFramesCount(receive, N);
+	checkFramesCount(cur_mode, receive, N);
 	
 	return receive;
 }
@@ -1502,10 +1502,16 @@ int MApplication::NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI)
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
 		return ARGUMENT_ERROR;
 	mki_dev->startMKIReceiveFrames(N);
-
+	mki_dev->getCBKInfDescriptor().clear_chbn();
 	return res;
 }
 
+
+int MApplication::get_CHBN()
+{
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	return mki_dev->getCBKInfDescriptor().get_chbn();
+}
 
 int MApplication::STOP_PRIEM_VCH()
 {
@@ -1666,6 +1672,9 @@ int MApplication::UST_REZH_KADR_MKI(QString REZHIM)
 	toProtocol("Сброс режима кадра");
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
 	mki_dev->setMode(REZHIM);
+	//Очистка блока 
+	ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+	pfi.clearData();
 	toProtocol("Установка режима кадра "+REZHIM);
 	if(!frameSender.setMKU_RPIK(mode))
 		throw std::logic_error(QString("Ошибка установки режима " + REZHIM)\
@@ -2055,7 +2064,7 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 			(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
-		BKOIInfDescriptor& bkoi_desc =  pfi.getBKOIDesc();
+		BKOIInfDescriptor bkoi_desc =  pfi.getBKOIDesc();
 
 		QString bkoi_str;
 		if(!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
@@ -2440,8 +2449,8 @@ int MApplication::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON,
 
 	int five_errors_byte = 0, bytes_in_str = par_rez[1];
 		
-	checkFramesCount(frame_count, KADR_NACH);
-	checkFramesCount(frame_count, KADR_KON);
+	checkFramesCount(cur_mode, frame_count, KADR_NACH);
+	checkFramesCount(cur_mode, frame_count, KADR_KON);
 
 	const int max_err_show = 10;
 	QMap<QString, int> chbn_map;

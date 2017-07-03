@@ -40,9 +40,12 @@ void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data, int os)
 	QMap<int, AWAITED_MSG>::iterator itr = awaited_msgs.find(KS);
 	if ( (itr != awaited_msgs.end()) && (itr->chan == chan) )
 	{
-		itr->flag++;
-		itr->data << QVariant(data);
-		itr->os << os;
+		{
+			QMutexLocker lock(&KS_found_mut);
+			itr->flag++;
+			itr->data << QVariant(data);
+			itr->os << os;
+		}
 		//SSignalClass::Instance().toProtocol(QString("right ks 0x%1 chan %2 flag %3").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag));
 		SSignalClass::Instance().toLog(QString("Зафиксировано ожидаемое КС 0x%1 канал %2 обнаружений %3. Размер данных %4, ОС %5").arg(KS, 4, 16, QChar('0')).arg(chan).arg(itr->flag).arg(data.count()).arg(os));
 	}
@@ -212,52 +215,59 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 	while(true)
 	{
 		QApplication::processEvents();
-		int & type_flag = awaited_msgs[type_ks].flag;
-		QVariantList & type_data = awaited_msgs[type_ks].data;
-		int & code_flag = awaited_msgs[code_ks].flag;
-		QVariantList & code_data = awaited_msgs[code_ks].data;
-		if (type_flag == 1)
+		int code_flag, type_flag;
 		{
-			if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
-				throw std::exception("Получен пустой массив данных для кода запроса (ошибка СПО МКПА)");
-			if ((type_data[0].toList().at(0).toInt() & 0x8000) != 0)
-				throw std::exception("СПО БУ передало отрицательную квитанцию на код запроса");
-		}
-		if (code_flag > 0)
-		{
-			if (code_data.isEmpty() || !code_data[0].canConvert(QVariant::List))
-				throw std::exception("Получен пустой массив данных для кода донесения (ошибка СПО МКПА)");
-			if (!type_flag)
-				throw std::exception("Нарушена логика работы СПО БУ: получена квитанция о коде донесения, хотя квитанция о коде запроса не получена");
-			int tmp_code = code_data[0].toList().at(0).toInt();
+			QMutexLocker lock(&KS_found_mut);
 
-			if (tmp_code == 0xFF00)
-				throw std::exception("СПО БУ передало отрицательную квитанцию на код донесения");
-			else if (tmp_code != 0x00FF)
-				throw std::exception(QString("СПО БУ передало неизвестную квитанцию на код донесения (%1)").arg(tmp_code).toLocal8Bit().data());
-			if (code_flag == 2)
-			{
-				tmp_code = code_data[1].toList().at(0).toInt();
-				if (tmp_code == 0xFF00)
-					throw std::exception("СПО БУ передало отрицательную квитанцию на прочитанные данные");
-				else if (tmp_code != 0x00FF)
-					throw std::exception(QString("СПО БУ передало неизвестную квитанцию на прочитанные данные (%1)").arg(tmp_code).toLocal8Bit().data());
-
-			}
-		}
+			type_flag = awaited_msgs[type_ks].flag;
+			QVariantList & type_data = awaited_msgs[type_ks].data;
+			code_flag = awaited_msgs[code_ks].flag;
+			QVariantList & code_data = awaited_msgs[code_ks].data;
 		
-		if (receive_words != 0)
-		{
-			int & data_flag = awaited_msgs[data_ks].flag;
-			QVariantList & data_data = awaited_msgs[data_ks].data;
-			if (data_flag == 1)
+			if (type_flag == 1)
 			{
-				if (data_data.isEmpty() || !data_data[0].canConvert(QVariant::List))
-					throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
-				//if (code_flag != 2)
-				//	throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
-				cur_dev->val = data_data[0].toList();
+				if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
+					throw std::exception("Получен пустой массив данных для кода запроса (ошибка СПО МКПА)");
+				if ((type_data[0].toList().at(0).toInt() & 0x8000) != 0)
+					throw std::exception("СПО БУ передало отрицательную квитанцию на код запроса");
 			}
+			if (code_flag > 0)
+			{
+				if (code_data.isEmpty() || !code_data[0].canConvert(QVariant::List))
+					throw std::exception("Получен пустой массив данных для кода донесения (ошибка СПО МКПА)");
+				if (!type_flag)
+					throw std::exception("Нарушена логика работы СПО БУ: получена квитанция о коде донесения, хотя квитанция о коде запроса не получена");
+				int tmp_code = code_data[0].toList().at(0).toInt();
+
+				if (tmp_code == 0xFF00)
+					throw std::exception("СПО БУ передало отрицательную квитанцию на код донесения");
+				else if (tmp_code != 0x00FF)
+					throw std::exception(QString("СПО БУ передало неизвестную квитанцию на код донесения (%1)").arg(tmp_code).toLocal8Bit().data());
+				if (code_flag == 2)
+				{
+					tmp_code = code_data[1].toList().at(0).toInt();
+					if (tmp_code == 0xFF00)
+						throw std::exception("СПО БУ передало отрицательную квитанцию на прочитанные данные");
+					else if (tmp_code != 0x00FF)
+						throw std::exception(QString("СПО БУ передало неизвестную квитанцию на прочитанные данные (%1)").arg(tmp_code).toLocal8Bit().data());
+
+				}
+			}
+		
+			if (receive_words != 0)
+			{
+				int & data_flag = awaited_msgs[data_ks].flag;
+				QVariantList & data_data = awaited_msgs[data_ks].data;
+				if (data_flag == 1)
+				{
+					if (data_data.isEmpty() || !data_data[0].canConvert(QVariant::List))
+						throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
+					//if (code_flag != 2)
+					//	throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
+					cur_dev->val = data_data[0].toList();
+				}
+			}
+
 		}
 
 		if ( (type_flag == 1) && (code_flag == 2) && ( (receive_words == 0) || (awaited_msgs[data_ks].flag == 1) ) )

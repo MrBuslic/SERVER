@@ -26,7 +26,8 @@ public:
 	void send_signal(QByteArray& _arr);
 	QVariantList read_signal_data();
 public slots:
-	void resistChanged(double Rplus, double Rmin);
+	void resistMeasureErr();
+	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	void timeStamp(QString& tim_str);
 	void dataReady();
@@ -47,6 +48,7 @@ public slots:
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
 	QTcpSocket* rpc_socket;
+	QMutex signal_mutex;
 	MApplication* app;
 	static int obj_num;
 };
@@ -105,6 +107,7 @@ public:
 	typedef QMap<QString, OPERATOR_EXECUTOR> OPERATORS_MAP;
 public:
 	QVariant QuerySlots(QVariantList& _values);
+	QVariant set_i_ctrl(QVariantList& _values);
 	QVariant SetNPKError(QVariantList& _values);
 	QVariant WaitTPOError(QVariantList& _values);
 	QVariant SetAIError(QVariantList& _values);
@@ -172,6 +175,9 @@ public:
 	QVariant N9010A_IZMERIT_UROVEN_SIGNALA(QVariantList& _values);
 	QVariant VKL_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant OTKL_KONTROL_SOPR_UTECHKI(QVariantList& _values);
+	QVariant RAZRESH_KONTROL_SOPR_UTECHKI(QVariantList& _values);
+	QVariant SOXR_SOPR_UTECHKI_PUOP(QVariantList& _values);
+	QVariant PARAMETRY_SOPR_UTECHKI(QVariantList& _values);
 	QVariant OSCIL_AVTOUSTANOVKA(QVariantList& _values);
 	QVariant OSCIL_MASHTAB_GORIZONTALNO(QVariantList& _values);
 	QVariant OSCIL_MASHTAB_VERTIKALNO(QVariantList& _values);

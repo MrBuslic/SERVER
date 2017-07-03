@@ -17,10 +17,11 @@ enum IMIT_STATES
 
 struct Imit
 {
-	Imit(int _type, int _subaddr, QVariantList _data) : type(_type), subaddr(_subaddr), data(_data) {}
+	Imit(int _type, int _subaddr, QVariantList _data, unsigned short _rwd = 0) : type(_type), subaddr(_subaddr), data(_data), rwd(_rwd) {}
 	int type;
 	int subaddr;
 	QVariantList data;
+	unsigned short rwd;
 };
 
 /**

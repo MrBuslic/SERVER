@@ -397,7 +397,7 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 	addrCacheList[sub_addr] = newEntry;
 
 	boost::shared_array<unsigned short> tmp_words = boost::shared_array<unsigned short>(new unsigned short[max_send_words]);
-	std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x5555);
+	std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x0000);
 
 	for (int i =0; i< msg_count; i++)
 	{
@@ -408,4 +408,9 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 	}
 
 	return newEntry;
+}
+
+void OMNI_Abonent::set_rwd(unsigned short OS)
+{
+	BTI1553_RTSWDWr(OS, address, cur_channel, cur_core);
 }

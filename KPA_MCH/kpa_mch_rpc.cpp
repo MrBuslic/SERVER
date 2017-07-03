@@ -51,8 +51,22 @@ void RPC_kpa_mch_SIGNAL_Thread::run()
 
 void RPC_kpa_mch_SIGNAL_Object::read_data()
 {
-	SRPCSignalClass::Instance().toLog("kpa_mch signal new data");
-	QByteArray tmp_arr = _sock->read(_sock->bytesAvailable());
+	int tmp_size;
+	int tmp_bytes = _sock->bytesAvailable();
+	if (tmp_bytes < 4)
+		return;
+	QByteArray tmp_size_arr = _sock->read(4);
+	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+	tmp_size_stream >> tmp_size;
+	while (1)
+	{
+		tmp_bytes = _sock->bytesAvailable();
+		if (tmp_bytes == tmp_size)
+			break;
+		_sock->waitForReadyRead(500);
+	}
+	SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
+	QByteArray tmp_arr = _sock->read(tmp_size);
 	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
 	while(!tmp_stream.atEnd())
 	{
@@ -70,7 +84,7 @@ void RPC_kpa_mch_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << tim_str;
+			return_list << QVariant(tim_str);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -87,8 +101,8 @@ void RPC_kpa_mch_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << message;
-			return_list << accepted;
+			return_list << QVariant(message);
+			return_list << QVariant(accepted);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -157,8 +171,8 @@ void RPC_kpa_mch_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << service_name;
-			return_list << return_code;
+			return_list << QVariant(service_name);
+			return_list << QVariant(return_code);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -177,9 +191,9 @@ void RPC_kpa_mch_SIGNAL_Object::read_data()
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
 			QVariantList return_list;
-			return_list << name;
-			return_list << args;
-			return_list << res;
+			return_list << QVariant(name);
+			return_list << QVariant(args);
+			return_list << QVariant(res);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
@@ -231,7 +245,7 @@ QString RPC_kpa_mch_SLOT_Object::time_stamp()
 void RPC_kpa_mch_SLOT_Object::toProtocol(const QString& message)
 {
 	QVariantList tmp_list;
-	tmp_list << message;
+	tmp_list << QVariant(message);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call toProtocol");
 	dynamic_call("toProtocol(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call toProtocol");
@@ -240,7 +254,7 @@ void RPC_kpa_mch_SLOT_Object::toProtocol(const QString& message)
 void RPC_kpa_mch_SLOT_Object::toLog(const QString& message)
 {
 	QVariantList tmp_list;
-	tmp_list << message;
+	tmp_list << QVariant(message);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call toLog");
 	dynamic_call("toLog(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call toLog");
@@ -249,8 +263,8 @@ void RPC_kpa_mch_SLOT_Object::toLog(const QString& message)
 void RPC_kpa_mch_SLOT_Object::changeStatusFunc(QString key, QString status)
 {
 	QVariantList tmp_list;
-	tmp_list << key;
-	tmp_list << status;
+	tmp_list << QVariant(key);
+	tmp_list << QVariant(status);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call changeStatusFunc");
 	dynamic_call("changeStatusFunc(QString, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call changeStatusFunc");
@@ -267,6 +281,7 @@ bool RPC_kpa_mch_SLOT_Object::connect_to_monitor()
 }
 int RPC_kpa_mch_SLOT_Object::PODKLYUCHIT_PK_MT()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PODKLYUCHIT_PK_MT");
 	dynamic_call("PODKLYUCHIT_PK_MT()", tmp_list);
@@ -276,6 +291,7 @@ int RPC_kpa_mch_SLOT_Object::PODKLYUCHIT_PK_MT()
 }
 int RPC_kpa_mch_SLOT_Object::OTKLYUCHIT_PK_MT()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call OTKLYUCHIT_PK_MT");
 	dynamic_call("OTKLYUCHIT_PK_MT()", tmp_list);
@@ -285,6 +301,7 @@ int RPC_kpa_mch_SLOT_Object::OTKLYUCHIT_PK_MT()
 }
 int RPC_kpa_mch_SLOT_Object::NACHAT_RABOTU_PK_MT()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call NACHAT_RABOTU_PK_MT");
 	dynamic_call("NACHAT_RABOTU_PK_MT()", tmp_list);
@@ -294,6 +311,7 @@ int RPC_kpa_mch_SLOT_Object::NACHAT_RABOTU_PK_MT()
 }
 int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_RABOTU_PK_MT()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAVERSHIT_RABOTU_PK_MT");
 	dynamic_call("ZAVERSHIT_RABOTU_PK_MT()", tmp_list);
@@ -303,6 +321,7 @@ int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_RABOTU_PK_MT()
 }
 int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAGRUZIT_REZHIMY_IMSS_PR");
@@ -313,6 +332,7 @@ int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_S
 }
 int RPC_kpa_mch_SLOT_Object::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call USTANOVIT_REZHIMY_IMSS_OSB");
@@ -323,9 +343,10 @@ int RPC_kpa_mch_SLOT_Object::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1
 }
 int RPC_kpa_mch_SLOT_Object::PROVERIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1, int VREMYA_OZHIDANIYA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
-	tmp_list << VREMYA_OZHIDANIYA;
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PROVERIT_REZHIMY_IMSS_OSB");
 	dynamic_call("PROVERIT_REZHIMY_IMSS_OSB(QVariantList, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call PROVERIT_REZHIMY_IMSS_OSB");
@@ -334,6 +355,7 @@ int RPC_kpa_mch_SLOT_Object::PROVERIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_
 }
 int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAGRUZIT_REZHIMY_IMSS_OSB");
@@ -344,6 +366,7 @@ int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_
 }
 int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAGRUZIT_DANNYE_KANALOV");
@@ -354,6 +377,7 @@ int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NO
 }
 int RPC_kpa_mch_SLOT_Object::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(NOMER_IMSS1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call OTKLYUCHIT_IMSS");
@@ -364,6 +388,7 @@ int RPC_kpa_mch_SLOT_Object::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 }
 int RPC_kpa_mch_SLOT_Object::NACHAT_SEANS_PK_MT()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call NACHAT_SEANS_PK_MT");
 	dynamic_call("NACHAT_SEANS_PK_MT()", tmp_list);
@@ -373,8 +398,9 @@ int RPC_kpa_mch_SLOT_Object::NACHAT_SEANS_PK_MT()
 }
 int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_SEANS_PK_MT(int& KOL_VO_OSHIBOK)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << KOL_VO_OSHIBOK;
+	tmp_list << QVariant(KOL_VO_OSHIBOK);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAVERSHIT_SEANS_PK_MT");
 	dynamic_call("ZAVERSHIT_SEANS_PK_MT(int&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call ZAVERSHIT_SEANS_PK_MT");
@@ -384,8 +410,9 @@ int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_SEANS_PK_MT(int& KOL_VO_OSHIBOK)
 }
 int RPC_kpa_mch_SLOT_Object::NACHAT_SEANS_SXOS(int NOMER_SXOS)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_SXOS;
+	tmp_list << QVariant(NOMER_SXOS);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call NACHAT_SEANS_SXOS");
 	dynamic_call("NACHAT_SEANS_SXOS(int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call NACHAT_SEANS_SXOS");
@@ -394,12 +421,13 @@ int RPC_kpa_mch_SLOT_Object::NACHAT_SEANS_SXOS(int NOMER_SXOS)
 }
 int RPC_kpa_mch_SLOT_Object::ZAPUSTIT_PROVERKU_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_IMSS;
-	tmp_list << NOMER_LIN;
-	tmp_list << ADRES_X;
-	tmp_list << ADRES_Y;
-	tmp_list << ADRES_Z;
+	tmp_list << QVariant(NOMER_IMSS);
+	tmp_list << QVariant(NOMER_LIN);
+	tmp_list << QVariant(ADRES_X);
+	tmp_list << QVariant(ADRES_Y);
+	tmp_list << QVariant(ADRES_Z);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAPUSTIT_PROVERKU_CHAST_LIN");
 	dynamic_call("ZAPUSTIT_PROVERKU_CHAST_LIN(int, int, int, int, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call ZAPUSTIT_PROVERKU_CHAST_LIN");
@@ -408,9 +436,10 @@ int RPC_kpa_mch_SLOT_Object::ZAPUSTIT_PROVERKU_CHAST_LIN(int NOMER_IMSS, int NOM
 }
 int RPC_kpa_mch_SLOT_Object::POLUCHIT_REZULTATY_CHAST_LIN(QVariantList& IMYA_MASSIVA, int VREMYA_OZHIDANIYA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << IMYA_MASSIVA;
-	tmp_list << VREMYA_OZHIDANIYA;
+	tmp_list << QVariant(IMYA_MASSIVA);
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call POLUCHIT_REZULTATY_CHAST_LIN");
 	dynamic_call("POLUCHIT_REZULTATY_CHAST_LIN(QVariantList&, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call POLUCHIT_REZULTATY_CHAST_LIN");
@@ -420,13 +449,14 @@ int RPC_kpa_mch_SLOT_Object::POLUCHIT_REZULTATY_CHAST_LIN(QVariantList& IMYA_MAS
 }
 int RPC_kpa_mch_SLOT_Object::PROVERKA_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z, QVariantList& IMYA_MASSIVA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_IMSS;
-	tmp_list << NOMER_LIN;
-	tmp_list << ADRES_X;
-	tmp_list << ADRES_Y;
-	tmp_list << ADRES_Z;
-	tmp_list << IMYA_MASSIVA;
+	tmp_list << QVariant(NOMER_IMSS);
+	tmp_list << QVariant(NOMER_LIN);
+	tmp_list << QVariant(ADRES_X);
+	tmp_list << QVariant(ADRES_Y);
+	tmp_list << QVariant(ADRES_Z);
+	tmp_list << QVariant(IMYA_MASSIVA);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PROVERKA_CHAST_LIN");
 	dynamic_call("PROVERKA_CHAST_LIN(int, int, int, int, int, QVariantList&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call PROVERKA_CHAST_LIN");
@@ -436,6 +466,7 @@ int RPC_kpa_mch_SLOT_Object::PROVERKA_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, i
 }
 int RPC_kpa_mch_SLOT_Object::NACHAT_PRIEM_IK8()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call NACHAT_PRIEM_IK8");
 	dynamic_call("NACHAT_PRIEM_IK8()", tmp_list);
@@ -445,6 +476,7 @@ int RPC_kpa_mch_SLOT_Object::NACHAT_PRIEM_IK8()
 }
 int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_PRIEM_IK8()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAVERSHIT_PRIEM_IK8");
 	dynamic_call("ZAVERSHIT_PRIEM_IK8()", tmp_list);
@@ -454,6 +486,7 @@ int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_PRIEM_IK8()
 }
 int RPC_kpa_mch_SLOT_Object::PODKLYUCHIT_IKNS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PODKLYUCHIT_IKNS");
 	dynamic_call("PODKLYUCHIT_IKNS()", tmp_list);
@@ -463,6 +496,7 @@ int RPC_kpa_mch_SLOT_Object::PODKLYUCHIT_IKNS()
 }
 int RPC_kpa_mch_SLOT_Object::OTKLYUCHIT_IKNS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call OTKLYUCHIT_IKNS");
 	dynamic_call("OTKLYUCHIT_IKNS()", tmp_list);
@@ -472,6 +506,7 @@ int RPC_kpa_mch_SLOT_Object::OTKLYUCHIT_IKNS()
 }
 int RPC_kpa_mch_SLOT_Object::NACHAT_RABOTU_IKNS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call NACHAT_RABOTU_IKNS");
 	dynamic_call("NACHAT_RABOTU_IKNS()", tmp_list);
@@ -481,6 +516,7 @@ int RPC_kpa_mch_SLOT_Object::NACHAT_RABOTU_IKNS()
 }
 int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_RABOTU_IKNS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAVERSHIT_RABOTU_IKNS");
 	dynamic_call("ZAVERSHIT_RABOTU_IKNS()", tmp_list);
@@ -490,8 +526,9 @@ int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_RABOTU_IKNS()
 }
 int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_SCENARIYA;
+	tmp_list << QVariant(NOMER_SCENARIYA);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAGRUZIT_SCENARIJ_IKNS");
 	dynamic_call("ZAGRUZIT_SCENARIJ_IKNS(int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call ZAGRUZIT_SCENARIJ_IKNS");
@@ -500,6 +537,7 @@ int RPC_kpa_mch_SLOT_Object::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 }
 int RPC_kpa_mch_SLOT_Object::NACHAT_SEANS_IKNS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call NACHAT_SEANS_IKNS");
 	dynamic_call("NACHAT_SEANS_IKNS()", tmp_list);
@@ -509,6 +547,7 @@ int RPC_kpa_mch_SLOT_Object::NACHAT_SEANS_IKNS()
 }
 int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_SEANS_IKNS()
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call ZAVERSHIT_SEANS_IKNS");
 	dynamic_call("ZAVERSHIT_SEANS_IKNS()", tmp_list);
@@ -518,8 +557,9 @@ int RPC_kpa_mch_SLOT_Object::ZAVERSHIT_SEANS_IKNS()
 }
 int RPC_kpa_mch_SLOT_Object::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << VREMYA_OZHIDANIYA;
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call KONTROL_VYP_SCENARIYA_IKNS");
 	dynamic_call("KONTROL_VYP_SCENARIYA_IKNS(int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call KONTROL_VYP_SCENARIYA_IKNS");
@@ -528,9 +568,10 @@ int RPC_kpa_mch_SLOT_Object::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 }
 int RPC_kpa_mch_SLOT_Object::VYPOLNIT_SCENARIJ_IKNS(int NOMER_SCENARIYA, int VREMYA_OZHIDANIYA)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << NOMER_SCENARIYA;
-	tmp_list << VREMYA_OZHIDANIYA;
+	tmp_list << QVariant(NOMER_SCENARIYA);
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call VYPOLNIT_SCENARIJ_IKNS");
 	dynamic_call("VYPOLNIT_SCENARIJ_IKNS(int, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call VYPOLNIT_SCENARIJ_IKNS");
@@ -539,6 +580,7 @@ int RPC_kpa_mch_SLOT_Object::VYPOLNIT_SCENARIJ_IKNS(int NOMER_SCENARIYA, int VRE
 }
 int RPC_kpa_mch_SLOT_Object::PEREDAT_MASSIV_MDI(QVariantList SD1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(SD1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PEREDAT_MASSIV_MDI");
@@ -549,6 +591,7 @@ int RPC_kpa_mch_SLOT_Object::PEREDAT_MASSIV_MDI(QVariantList SD1)
 }
 int RPC_kpa_mch_SLOT_Object::PEREDAT_MASSIV_MKI(QVariantList SD1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(SD1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PEREDAT_MASSIV_MKI");
@@ -559,6 +602,7 @@ int RPC_kpa_mch_SLOT_Object::PEREDAT_MASSIV_MKI(QVariantList SD1)
 }
 int RPC_kpa_mch_SLOT_Object::PEREDAT_IOK_BALOI(QVariantList SD1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(SD1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PEREDAT_IOK_BALOI");
@@ -569,8 +613,9 @@ int RPC_kpa_mch_SLOT_Object::PEREDAT_IOK_BALOI(QVariantList SD1)
 }
 int RPC_kpa_mch_SLOT_Object::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << REZULTAT;
+	tmp_list << QVariant(REZULTAT);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call KONTROL_BALOI_ZAVERSHEN");
 	dynamic_call("KONTROL_BALOI_ZAVERSHEN(QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call KONTROL_BALOI_ZAVERSHEN");
@@ -579,6 +624,7 @@ int RPC_kpa_mch_SLOT_Object::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
 }
 int RPC_kpa_mch_SLOT_Object::PEREDAT_MASSIV_KPI(QVariantList SD1)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(SD1);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call PEREDAT_MASSIV_KPI");
@@ -589,16 +635,17 @@ int RPC_kpa_mch_SLOT_Object::PEREDAT_MASSIV_KPI(QVariantList SD1)
 }
 int RPC_kpa_mch_SLOT_Object::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << TRAKT;
-	tmp_list << ZATUXANIE;
-	tmp_list << CHASTOTA;
-	tmp_list << SMESHHENIE;
-	tmp_list << POLOSA;
-	tmp_list << ATTENYUACIYA;
-	tmp_list << KOL_VO_IZMERENIJ;
-	tmp_list << EDINICA_IZM;
-	tmp_list << IMYA_PEREM;
+	tmp_list << QVariant(TRAKT);
+	tmp_list << QVariant(ZATUXANIE);
+	tmp_list << QVariant(CHASTOTA);
+	tmp_list << QVariant(SMESHHENIE);
+	tmp_list << QVariant(POLOSA);
+	tmp_list << QVariant(ATTENYUACIYA);
+	tmp_list << QVariant(KOL_VO_IZMERENIJ);
+	tmp_list << QVariant(EDINICA_IZM);
+	tmp_list << QVariant(IMYA_PEREM);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call IZMERIT_MOSHHNOST");
 	dynamic_call("IZMERIT_MOSHHNOST(QString, double, QString, int, int, int, int, QString, double&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call IZMERIT_MOSHHNOST");
@@ -608,15 +655,16 @@ int RPC_kpa_mch_SLOT_Object::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, 
 }
 int RPC_kpa_mch_SLOT_Object::IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 {
+	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << TRAKT;
-	tmp_list << ZATUXANIE;
-	tmp_list << CHASTOTA;
-	tmp_list << SMESHHENIE;
-	tmp_list << ATTENYUACIYA;
-	tmp_list << KOL_VO_IZMERENIJ;
-	tmp_list << EDINICA_IZM;
-	tmp_list << IMYA_PEREM;
+	tmp_list << QVariant(TRAKT);
+	tmp_list << QVariant(ZATUXANIE);
+	tmp_list << QVariant(CHASTOTA);
+	tmp_list << QVariant(SMESHHENIE);
+	tmp_list << QVariant(ATTENYUACIYA);
+	tmp_list << QVariant(KOL_VO_IZMERENIJ);
+	tmp_list << QVariant(EDINICA_IZM);
+	tmp_list << QVariant(IMYA_PEREM);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call IZMERIT_UROVEN");
 	dynamic_call("IZMERIT_UROVEN(QString, double, QString, int, int, int, QString, double&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch dynamic_call finished call IZMERIT_UROVEN");

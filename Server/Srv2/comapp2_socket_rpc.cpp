@@ -70,6 +70,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	setObjectName(QString("comapp2_SLOT_Object_%1").arg(obj_num++));
 		operators_map["QuerySlots()"] = &Socket_RPC_SLOT_Object::QuerySlots;
 		///////////////////////////////////////////////////////////////////////
+		operators_map["set_i_ctrl(bool)"] = &Socket_RPC_SLOT_Object::set_i_ctrl;
 		operators_map["SetNPKError(int, QString)"] = &Socket_RPC_SLOT_Object::SetNPKError;
 		operators_map["WaitTPOError(QString)"] = &Socket_RPC_SLOT_Object::WaitTPOError;
 		operators_map["SetAIError()"] = &Socket_RPC_SLOT_Object::SetAIError;
@@ -137,6 +138,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["N9010A_IZMERIT_UROVEN_SIGNALA(double&)"] = &Socket_RPC_SLOT_Object::N9010A_IZMERIT_UROVEN_SIGNALA;
 		operators_map["VKL_KONTROL_SOPR_UTECHKI()"] = &Socket_RPC_SLOT_Object::VKL_KONTROL_SOPR_UTECHKI;
 		operators_map["OTKL_KONTROL_SOPR_UTECHKI()"] = &Socket_RPC_SLOT_Object::OTKL_KONTROL_SOPR_UTECHKI;
+		operators_map["RAZRESH_KONTROL_SOPR_UTECHKI(bool)"] = &Socket_RPC_SLOT_Object::RAZRESH_KONTROL_SOPR_UTECHKI;
+		operators_map["SOXR_SOPR_UTECHKI_PUOP(int, int)"] = &Socket_RPC_SLOT_Object::SOXR_SOPR_UTECHKI_PUOP;
+		operators_map["PARAMETRY_SOPR_UTECHKI(int, int, double)"] = &Socket_RPC_SLOT_Object::PARAMETRY_SOPR_UTECHKI;
 		operators_map["OSCIL_AVTOUSTANOVKA()"] = &Socket_RPC_SLOT_Object::OSCIL_AVTOUSTANOVKA;
 		operators_map["OSCIL_MASHTAB_GORIZONTALNO(int, QString)"] = &Socket_RPC_SLOT_Object::OSCIL_MASHTAB_GORIZONTALNO;
 		operators_map["OSCIL_MASHTAB_VERTIKALNO(int, int, QString)"] = &Socket_RPC_SLOT_Object::OSCIL_MASHTAB_VERTIKALNO;
@@ -215,7 +219,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
-		disconnect(app, SIGNAL(resistChanged(double, double)), this, SLOT(resistChanged(double, double)));
+		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
+			return;
+		disconnect(app, SIGNAL(resistMeasureErr()), this, SLOT(resistMeasureErr()));
+		disconnect(app, SIGNAL(resistChanged(double, double, double, double)), this, SLOT(resistChanged(double, double, double, double)));
 		disconnect(app, SIGNAL(imitInfUpdated(QVariantList, int)), this, SLOT(imitInfUpdated(QVariantList, int)));
 		disconnect(app, SIGNAL(timeStamp(QString&)), this, SLOT(timeStamp(QString&)));
 		disconnect(app, SIGNAL(dataReady()), this, SLOT(dataReady()));
@@ -236,7 +243,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
 		app = _app;
-		connect(app, SIGNAL(resistChanged(double, double)), this, SLOT(resistChanged(double, double)), Qt::BlockingQueuedConnection);
+		connect(app, SIGNAL(resistMeasureErr()), this, SLOT(resistMeasureErr()), Qt::BlockingQueuedConnection);
+		connect(app, SIGNAL(resistChanged(double, double, double, double)), this, SLOT(resistChanged(double, double, double, double)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(imitInfUpdated(QVariantList, int)), this, SLOT(imitInfUpdated(QVariantList, int)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(timeStamp(QString&)), this, SLOT(timeStamp(QString&)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(dataReady()), this, SLOT(dataReady()), Qt::BlockingQueuedConnection);
@@ -261,10 +269,22 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		//LARGE_INTEGER _freq;
 		//LARGE_INTEGER tmp1;
 		//LARGE_INTEGER tmp2;
-		SRPCSignalClass::Instance().toLog(QString("%1 new data").arg(objectName()));
-		//QueryPerformanceFrequency(&_freq);
-		//QueryPerformanceCounter(&tmp1);
-		QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());
+		int tmp_size;
+		int tmp_bytes = rpc_socket->bytesAvailable();
+		if (tmp_bytes < 4)
+			return;
+		QByteArray tmp_size_arr = rpc_socket->read(4);
+		QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+		tmp_size_stream >> tmp_size;
+		while (1)
+		{
+			tmp_bytes = rpc_socket->bytesAvailable();
+			if (tmp_bytes == tmp_size)
+			break;
+			rpc_socket->waitForReadyRead(500);
+		}
+		SRPCSignalClass::Instance().toLog(QString(" %1 new data %2 bytes").arg(objectName()).arg(tmp_size));
+		QByteArray tmp_arr = rpc_socket->read(tmp_size);
 		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
 		int call_n;
 		tmp_stream >> call_n;
@@ -319,7 +339,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		while (1)
 		{
 			SRPCSignalClass::Instance().toLog(QString("%1 begin read signal data").arg(objectName()));
-			if (rpc_socket->waitForReadyRead(500))
+			if (rpc_socket->waitForReadyRead(500)||rpc_socket->bytesAvailable())
 			{
 				SRPCSignalClass::Instance().toLog(QString("%1 read_signal data found").arg(objectName()));
 				QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());
@@ -338,16 +358,40 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void Socket_RPC_SIGNAL_Object::resistChanged(double Rplus, double Rmin)
+	void Socket_RPC_SIGNAL_Object::resistMeasureErr()
 	{
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
-		tmp_stream << QString("resistChanged(double, double)");
-		tmp_stream << Rplus;
-		tmp_stream << Rmin;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal resistChanged").arg(objectName()));
-		send_signal(tmp_arr);
+		tmp_stream << QString("resistMeasureErr()");
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal resistMeasureErr").arg(objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal resistMeasureErr finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::resistChanged(double Rp, double Rm, double et_p, double et_m)
+	{
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("resistChanged(double, double, double, double)");
+		tmp_stream << Rp;
+		tmp_stream << Rm;
+		tmp_stream << et_p;
+		tmp_stream << et_m;
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal resistChanged").arg(objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
+		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal resistChanged finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::imitInfUpdated(QVariantList new_cbk_inf, int inf_type)
@@ -358,8 +402,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << new_cbk_inf;
 		tmp_stream << inf_type;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal imitInfUpdated").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal imitInfUpdated finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::timeStamp(QString& tim_str)
@@ -369,9 +419,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("timeStamp(QString&)");
 		tmp_stream << tim_str;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal timeStamp").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		QVariantList tmp_list = read_signal_data();
 		tim_str = tmp_list.at(0).toString();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal timeStamp finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::dataReady()
@@ -380,8 +436,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("dataReady()");
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal dataReady").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal dataReady finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::SelfTestStart(QString msg)
@@ -391,8 +453,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("SelfTestStart(QString)");
 		tmp_stream << msg;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal SelfTestStart").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal SelfTestStart finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::SelfTestComplete(QString msg)
@@ -402,8 +470,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("SelfTestComplete(QString)");
 		tmp_stream << msg;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal SelfTestComplete").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal SelfTestComplete finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::QueryOption(QString message, int& accepted)
@@ -414,9 +488,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << message;
 		tmp_stream << accepted;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal QueryOption").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		QVariantList tmp_list = read_signal_data();
 		accepted = tmp_list.at(1).toInt();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal QueryOption finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::toProtocols(QString message)
@@ -426,8 +506,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("toProtocols(QString)");
 		tmp_stream << message;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocols").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocols finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::toLogs(QString message, int message_type)
@@ -438,8 +524,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << message;
 		tmp_stream << message_type;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLogs").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLogs finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::toLogsList(QVariantList message_list)
@@ -449,8 +541,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("toLogsList(QVariantList)");
 		tmp_stream << message_list;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLogsList").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLogsList finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::changeStatus(QString key, QString status, QString time)
@@ -462,8 +560,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << status;
 		tmp_stream << time;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal changeStatus").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal changeStatus finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::emitAskReconnect(QString service_name, int& return_code)
@@ -474,9 +578,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << service_name;
 		tmp_stream << return_code;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal emitAskReconnect").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		QVariantList tmp_list = read_signal_data();
 		return_code = tmp_list.at(1).toInt();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal emitAskReconnect finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::client_list_updated(QStringList addr_list)
@@ -486,8 +596,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("client_list_updated(QStringList)");
 		tmp_stream << addr_list;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal client_list_updated").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal client_list_updated finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::emitRemoteCall(QString name, QVariantList& args, int& res)
@@ -499,10 +615,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << args;
 		tmp_stream << res;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal emitRemoteCall").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		QVariantList tmp_list = read_signal_data();
 		args = tmp_list.at(1).toList();
 		res = tmp_list.at(2).toInt();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal emitRemoteCall finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::keepAlive()
@@ -511,8 +633,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("keepAlive()");
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal keepAlive").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal keepAlive finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::NPKError(int code, QString msg)
@@ -523,8 +651,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << code;
 		tmp_stream << msg;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal NPKError").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal NPKError finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::kp100_u(double u)
@@ -534,8 +668,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << QString("kp100_u(double)");
 		tmp_stream << u;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal kp100_u").arg(objectName()));
-		send_signal(tmp_arr);
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		signal_mutex.lock();
+		send_signal(tmp_arr2);
 		read_signal_data();
+		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal kp100_u finished").arg(objectName()));
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -550,6 +690,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	QVariant Socket_RPC_SLOT_Object::set_i_ctrl(QVariantList& _values)
+	{
+		try
+		{
+			bool _ctrl = _values.at(0).value<bool>();
+			app->set_i_ctrl(_ctrl);
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 0;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 0;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::SetNPKError(QVariantList& _values)
 	{
 		try
@@ -1849,6 +2008,66 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OTKL_KONTROL_SOPR_UTECHKI();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::RAZRESH_KONTROL_SOPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			bool RAZRESH = _values.at(0).value<bool>();
+			int res = app->RAZRESH_KONTROL_SOPR_UTECHKI(RAZRESH);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SOXR_SOPR_UTECHKI_PUOP(QVariantList& _values)
+	{
+		try
+		{
+			int SOPR_MINUS = _values.at(0).value<int>();
+			int SOPR_PLYUS = _values.at(1).value<int>();
+			int res = app->SOXR_SOPR_UTECHKI_PUOP(SOPR_MINUS, SOPR_PLYUS);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::PARAMETRY_SOPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			int ETALON = _values.at(0).value<int>();
+			int VREMYA = _values.at(1).value<int>();
+			double SOPR_IZM = _values.at(2).value<double>();
+			int res = app->PARAMETRY_SOPR_UTECHKI(ETALON, VREMYA, SOPR_IZM);
 			return res;
 		}
 		catch(std::exception &err)

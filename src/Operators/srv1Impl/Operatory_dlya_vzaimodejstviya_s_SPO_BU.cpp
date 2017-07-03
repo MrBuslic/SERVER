@@ -208,14 +208,14 @@ int MApplication::ZAP_M(QString M, int NOMER, QVariantList SD1)
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_ZAP_M + (NOMER << (new_bu ? 6 : 7)) + (SD1.count() << 16) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_ZAP_M + (NOMER << (new_bu ? 6 : 7)) + (SD1.count() << (new_bu ? 15 : 16)) + (M.remove("М").toInt() << (new_bu ? 24 : 25)) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	if ((SD1.count() % 2) != 0)
 		SD1 << 0;
 	for (int i = 0; i < SD1.count()/2; i++)
 	{
 		// FIXME: BUGBUG: Oleg: сложение побитовое!
-		tmp_IS.push_back( SD1[2*i].toInt() + (SD1[2*i+1].toInt() << 8) );
+		tmp_IS.push_back( SD1[2*i].toInt() + (SD1[2*i+1].toInt() << 16) );
 	}
 	res = send_command(tmp_KS, tmp_IS);
 	return res;
@@ -227,7 +227,7 @@ int MApplication::UE_M(QString M, int NOMER, int MASKA)
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_UE_M + (NOMER << (new_bu ? 6 : 7)) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_UE_M + (NOMER << (new_bu ? 6 : 7)) + (M.remove("М").toInt() << (new_bu ? 24 : 25)) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << MASKA);
 	return res;
 }
@@ -238,7 +238,7 @@ int MApplication::UN_M(QString M, int NOMER, int MASKA)
 	if (!M.contains("М"))
 		LOG_AND_RETURN("Неверное имя массива", ARGUMENT_ERROR);
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_UN_M + (NOMER << (new_bu ? 6 : 7)) + (M.remove("М").toInt() << 25) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_UN_M + (NOMER << (new_bu ? 6 : 7)) + (M.remove("М").toInt() << (new_bu ? 24 : 25)) + (PREFIX_SK << 30);
 	res = send_command(tmp_KS, QList<unsigned int>() << MASKA);
 	return res;
 }
@@ -338,9 +338,9 @@ int MApplication::ZAP_CHKD(int NOMER_CHKD, double CHISLO)
 	return res;
 }
 
-int MApplication::MIP(QVariantList SLOVO1)
+int MApplication::MIP(QString IZDELIE, QVariantList SLOVO1)
 {
-	return _MIP(SLOVO1, false);
+	return _MIP(IZDELIE, SLOVO1, false);
 }
 
 int MApplication::ZAP_CHMP(int NOMER_CHMP, QVariantList SLOVO1)
@@ -665,9 +665,9 @@ int MApplication::ZAP_CHKD_VCH(int NOMER_CHKD, double CHISLO)
 	return res;
 }
 
-int MApplication::MIP_VCH( QVariantList SLOVO1)
+int MApplication::MIP_VCH(QString IZDELIE, QVariantList SLOVO1)
 {
-	return _MIP(SLOVO1, true);
+	return _MIP(IZDELIE, SLOVO1, true);
 }
 
 int MApplication::ZAP_CHMP_VCH(int NOMER_CHMP, QVariantList SLOVO1)
@@ -951,11 +951,12 @@ unsigned int tmp_KS = SK_ZAP_CHKD + (NOMER_CHKD << 7) + (PREFIX_SK << 30);
 	return res;
 }
 
-int MApplication::_MIP(QVariantList SLOVO1, bool VCH)
+int MApplication::_MIP(QString IZDELIE, QVariantList SLOVO1, bool VCH)
 {
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_MIP + (SLOVO1.count() << 7) + (PREFIX_SK << 30);
+	unsigned short shift = (IZDELIE == "ЛИ2") ? 6 : 7;
+	unsigned int tmp_KS = SK_MIP + (SLOVO1.count() << shift) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toUInt();
