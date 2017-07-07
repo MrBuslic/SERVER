@@ -73,6 +73,7 @@ void UKP_Imitator::bku_timer_slot()
 	//int* a = 0;
 	//*a = 5;
 	//////////////////////////////////////////
+	SRPCSignalClass::Instance().toLog("bku_timer_slot");
 	try
 	{
 		state_KK++;
@@ -331,6 +332,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->clear_awaited_ks(mci_KS);
 			monitor->clear_awaited_ks(upr_KS);
 		}
+		SRPCSignalClass::Instance().toLog("bku_timer_stop");
 		emit bku_timer_stop();
 
 	}
@@ -351,6 +353,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->set_awaited_ks(mci_KS);
 			monitor->set_awaited_ks(upr_KS);
 		}
+		SRPCSignalClass::Instance().toLog("bku_timer_start");
 		emit bku_timer_start();
 		state_KK = ((int)(state_KK / 5) + 1) * 5;//выравнивание секундной метки
 	}
