@@ -192,9 +192,9 @@ public:
 			if (!ALL_IMPULSE_VALS.contains(chr))
 				throw std::exception("Неверное значение кода воздействия"); // invalid impulse 
 			Impulse pulse = static_cast<Impulse>(static_cast<char>(chr.unicode()));
-			stimul.push_back(pulse);
+			stimul.push_back(std::move(pulse));
 		}
-		stimuls.push_back(stimul);
+		stimuls.push_back(std::move(stimul));
 	};
 };
 

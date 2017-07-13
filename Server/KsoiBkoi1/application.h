@@ -1,3 +1,7 @@
+/**
+*\file Application.h
+* Главный файл
+*/
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
@@ -341,15 +345,10 @@ public slots:
 	int VYDAT_OU_NEP(QString IMYA, int A);
 	int ZADAT_NAPRYAZHENIE(int NAPR, int KANAL);
 	int PEREZAGRUZIT_MONITOR();
-
-
-
 	int VYGRUZKA_PRIYOM_USU(QString IMYA);
 	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
-
 	int UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH);
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);
-
 	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 

@@ -1,3 +1,8 @@
+/**
+*\file BkoiOlsModule.h
+* Модуль взаимодействия БКОИ и ОЛСов
+*/
+
 #pragma once
 #include "hwmodule.h"
 #include "OLSModule.h"
@@ -14,7 +19,11 @@ enum BKOI_FRAME_IMIT_REZH
 	FKPCH_REZH = 2
 };
 
-
+/**
+* \class BKOIOLSModuleDevice
+* Класс взимодействия БКОИ и ОЛСов (устройств).
+*
+*/
 class BKOIOLSModuleDevice : public HWDevice
 {
 public:
@@ -26,33 +35,115 @@ public:
 	void deinit(){}
 };
 
+/**
+* \class BKOIOLSModule
+* Класс взимодействия программного БКОИ и ОЛСов.
+*
+*/
 class BKOIOLSModule : public QObject, public Dereferencer<BKOIOLSModuleDevice>
 {
 	Q_OBJECT
 protected:
 	BKOIOLSModule() : shpk_frames_count(0), upk_frames_count(0) { AddDevice<BKOIOLSModuleDevice>("БКОИ-ОЛС", "0"); bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
 private:
-	///Список зависимых устройств
+	/**
+	* \var DEV_MAP
+	* список зависимых устройств
+	*/
 	typedef QMap<int, boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
+	/**
+	* \var read_dev
+	* указатель на устройство
+	*/
 	boost::shared_ptr<OLSModuleDevice> read_dev;
+	/**
+	* \var dev_map_shpk
+	* устройства шпк
+	*/
 	DEV_MAP dev_map_shpk;
+	/**
+	* \var dev_map_upk
+	* устройства упк
+	*/
 	DEV_MAP dev_map_upk;
+	/**
+	* \var Loki
+	* структура для библиотек LOKI
+	*/
 	friend struct Loki::CreateUsingNew<BKOIOLSModule>;
+	/**
+	* \var shpk_frames_count
+	* для количество кадров шпк
+	*/
 	int shpk_frames_count;
+	/**
+	* \var upk_frames_count
+	* количество кадров упк
+	*/
 	int upk_frames_count;
+	/**
+	* \var cycle
+	* флаг циклического приёма кадров
+	*/
 	bool cycle;
+	/**
+	* \var mode
+	* режим
+	*/
 	QString mode;
+	/**
+	* \var FRAMES_BY_OLS
+	* стандартное количество кадров
+	*/
 	static const int FRAMES_BY_OLS = 50;
+
+	/**
+	* \class BKOI_Frame_Thread
+	* Поток для БКОИ.
+	*
+	*/
 	class BKOI_Frame_Thread : public QThread
 	{
 	public:
+		/**
+		* \var BKOI_Frame_Thread
+		* конструктор потока
+		*/
 		BKOI_Frame_Thread() : QThread() { setObjectName("bkoi_thr"); }
+		/**
+		* \var dev_map_shpk
+		* устройства шпк
+		*/
 		DEV_MAP dev_map_shpk;
+		/**
+		* \var dev_map_upk
+		* устройства упк
+		*/
 		DEV_MAP dev_map_upk;
+		/**
+		* \var shpk_frames_count
+		* количество кадров шпк
+		*/
 		int shpk_frames_count;
+		/**
+		* \var upk_frames_count
+		* количество кадров упк
+		*/
 		int upk_frames_count;
+		/**
+		* \var cycle
+		* флаг циклического приёма кадров
+		*/
 		bool cycle;
+		/**
+		* \var work
+		* флаг состояния работы
+		*/
 		bool work;
+		/**
+		* \var framecount
+		* количество кадров
+		*/
 		int framecount;
 	protected:
 		void run();

@@ -1,12 +1,16 @@
+/**
+*\file ukp_data.h
+* Файл структуры данных УКП
+*/
+
 #pragma once
 
 #include <cstdint>
-
 #include <functional>
 #include <algorithm>
 #include <iterator>
-
 #include <QVariantList>
+
 
 namespace ukp_data
 {
@@ -33,6 +37,12 @@ namespace ukp_data
 	};
 	static_assert(sizeof(FrameHeader) == sizeof(uint16_t) * FRAME_HEADER_WORDS, "Failed on FrameHeader!");
 
+
+	/**
+	* \class TMCI_Frame_base
+	* Кадр ТМЦИ.
+	*
+	*/
 	class TMCI_Frame_base
 	{
 	protected:
@@ -40,26 +50,49 @@ namespace ukp_data
 		UKP_WORDS data;
 
 	public:
+		/**
+		* \property ~TMCI_Frame_base()
+		* деструктор
+		*/
 		virtual ~TMCI_Frame_base() {};
+		/**
+		* \property const FrameHeader& GetDescr()
+		* Дескриптор
+		*/
 		const FrameHeader& GetDescr() const
 		{
 			return header;
 		}
+		/**
+		* \property const UKP_WORDS& GetData()
+		* Получить данные
+		*/
 		const UKP_WORDS& GetData() const 
 		{	
 			return data; 
 		};
 	};
 
+	/**
+	* \class TMCI_Frame_Named
+	* Имя кадра ТМЦИ.
+	*
+	*/
 	class TMCI_Frame_Named : public TMCI_Frame_base
 	{
 		static const int DATA_LEN_MIN = 2;
 		static const int DATA_LEN_MAX = 63;
 
 	public:
+
 		TMCI_Frame_Named(FrameHeader _header, QVariantList::const_iterator& dataItr);;
 	};
 
+	/**
+	* \class TMCI_Frame_Addr
+	* Адрес кадра ТМЦИ.
+	*
+	*/
 	class TMCI_Frame_Addr : public TMCI_Frame_base
 	{
 		static const int ADDR_INFO_WORDS = 1;
@@ -92,6 +125,11 @@ namespace ukp_data
 		AddrInfo addr_info;
 	};
 
+	/**
+	* \class TMCI_Array
+	* Массив ТМЦИ.
+	*
+	*/
 	class TMCI_Array
 	{
 	public:
@@ -125,11 +163,22 @@ namespace ukp_data
 		FRAME_LIST frames;
 		int latestOffset;
 		uint16_t targetChecksum;
-
-		void ReadNextFrame(QVariantList::const_iterator& srcItr);;
+		/**
+		* \property ReadNextFrame(QVariantList::const_iterator& srcItr);
+		* Читать следующий кадр
+		*/
+		void ReadNextFrame(QVariantList::const_iterator& srcItr);
 
 	public:
-		TMCI_Array(const QVariantList& src, int& currentPosition);;
+		/**
+		* Конструктор массива ТМЦИ.
+		*	\param[in] src -- Массив данных
+		*	\param[in] currentPosition -- Текущуя позицию;
+		*/
+		TMCI_Array(const QVariantList& src, int& currentPosition);
+		/**
+		* Деструктор массива ТМЦИ.
+		*/
 		~TMCI_Array();
 		static bool Peek(const QVariantList& src);
 		const FRAME_LIST& GetFrames() const;

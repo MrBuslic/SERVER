@@ -148,8 +148,8 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 			toProtocol(QString("Шины %1 запитаны, подключение недостающих шин").arg(tmp_sh1_ready.join(", ")));
 	}
 
-	MN3Module& tmp_mn3 = getModuleReference<MN3Module>();
-	(*tmp_mn3)->start_measuring();
+	//MN3Module& tmp_mn3 = getModuleReference<MN3Module>();
+	//(*tmp_mn3)->start_measuring();
 
 	for (QStringList::Iterator itr = tmp_sh1.begin(); itr != tmp_sh1.end(); itr++)
 	{
@@ -180,17 +180,17 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 		}
 	}
 
-	while(!( (*tmp_mn3)->get_received_flag() || (*tmp_mn3)->get_time_ended() ) )
-	{
-		Sleep(100);
-		QApplication::processEvents();
-	}
-	(*tmp_mn3)->stop_measuring();
-	(*tmp_mn3)->get_currents(startCurrents);
+	//while(!( (*tmp_mn3)->get_received_flag() || (*tmp_mn3)->get_time_ended() ) )
+	//{
+	//	Sleep(100);
+	//	QApplication::processEvents();
+	//}
+	//(*tmp_mn3)->stop_measuring();
+	//(*tmp_mn3)->get_currents(startCurrents);
 	changeStatusFunc("БКУПИ", "ВКЛЮЧЕНО");
 	kp50_handler.status["БКУПИ"] = "ВКЛЮЧЕНО";
 
-	toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(startCurrents.at(0).toDouble()).arg(startCurrents.at(1).toDouble()).arg(startCurrents.at(2).toDouble()));
+	//toProtocol(QString("Пусковые токи НК: %1 К1: %2 К2: %3").arg(startCurrents.at(0).toDouble()).arg(startCurrents.at(1).toDouble()).arg(startCurrents.at(2).toDouble()));
 
 	//changeStatusFunc("БКУПИ/U НК", QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1)));
 	//kp50_handler.status["БКУПИ/U НК"] = QString::number((*kp50_handler)->get_uout(KP50_CHANNELS::KPCHANNEL_1));

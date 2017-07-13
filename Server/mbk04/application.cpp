@@ -164,8 +164,8 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
 	QString ip_str = m_config.GetString("mbk04_server_ip", "");
-	int slot_port = m_config.GetInt("mbk04_server_slot_port", 0x20013);
-	int signal_port = m_config.GetInt("mbk04_server_signal_port", 0x20014);
+	int slot_port = m_config.GetInt("mbk04_server_slot_port", 20013);
+	int signal_port = m_config.GetInt("mbk04_server_signal_port", 20014);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);

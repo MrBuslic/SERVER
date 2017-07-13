@@ -27,6 +27,11 @@ enum OLS4_CHANNELS
 
 };
 
+/**
+* \class FrameThread
+* Данные кадров.
+*
+*/
 class FrameDataIncluder
 {
 public:
@@ -57,7 +62,11 @@ private:
 	QList<int> params;
 };
 
-
+/**
+* \class FrameThread
+* Поток для кадров.
+*
+*/
 class FrameThread : public QThread
 {
 public:

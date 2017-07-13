@@ -38,7 +38,7 @@ bool MBK04ModuleDevice::set_output_freq(float _freq)
 	return true;
 }
 
-void MBK04ModuleDevice::set_ols_data(int num, int _periods, QByteArray _mask, QByteArray _values)
+void MBK04ModuleDevice::set_ols_data(int num, int _periods, const QByteArray& _mask, const QByteArray& _values)
 {
 	olses[num]->set_data(_periods, _mask, _values);
 }
@@ -62,7 +62,7 @@ QList<QByteArray> MBK04ModuleDevice::read_data(int _periods, int _devices)
 	{
 		tmp_list.push_back(olses[i]->read_data_arr(_periods));
 	}
-	return tmp_list;
+	return std::move(tmp_list);
 }
 
 

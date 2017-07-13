@@ -42,20 +42,22 @@ int MApplication::MBK04_TEST_PUSK()
 	if (!pConfig.get())
 		LOG_AND_RETURN("Сценарий тестирования не загружен", ARGUMENT_ERROR);
 
-	(*SMBK04Module::Instance())->set_output_freq(static_cast<float>(1.0 / pConfig->getFrequency()));
+	auto mbk04 = (*SMBK04Module::Instance());
+
+	mbk04->set_output_freq(static_cast<float>(1.0 / pConfig->getFrequency()));
 
 	auto& configs = pVerificator->getConfig();
 	for (int n_ols = 0; n_ols < pConfig->getDevices(); n_ols++)
 	{
-		(*SMBK04Module::Instance())->set_ols_data(n_ols, pConfig->getStimuls().count(), configs.at(n_ols).outputMask, configs.at(n_ols).outputValues);
+		mbk04->set_ols_data(n_ols, pConfig->getStimuls().count(), configs.at(n_ols).outputMask, configs.at(n_ols).outputValues);
 	}
-	(*SMBK04Module::Instance())->start_gen();
-	(*SMBK04Module::Instance())->wait_received(pConfig->getStimuls().count());
+	mbk04->start_gen();
+	mbk04->wait_received(pConfig->getStimuls().count());
 
 
 	int stimuls_count = pConfig->getStimuls().count();
 
-	QList<QByteArray> ols_data = (*SMBK04Module::Instance())->read_data(pConfig->getStimuls().count(), pConfig->getDevices());
+	QList<QByteArray> ols_data = mbk04->read_data(pConfig->getStimuls().count(), pConfig->getDevices());
 	//for (int i = 0; i < pConfig->getDevices(); i++)
 	//{
 	//	toProtocol("====================================");

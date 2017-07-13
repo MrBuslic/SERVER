@@ -302,7 +302,7 @@ void OLSModuleDevice::wait_received(int count)
 	}
 }
 
-void OLSModuleDevice::set_data(int _periods, QByteArray _mask, QByteArray _values)
+void OLSModuleDevice::set_data(int _periods, const QByteArray& _mask, const QByteArray& _values)
 {
 	ViStatus stat;
 	ViUInt32 periods_form[1];
@@ -923,7 +923,7 @@ DWORD* OLSModuleDevice::read_data(int count)
 	DWORD* tmp_arr = new DWORD[count];
 
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
-	throw_error(stat);
+	throw_error(stat); // FIXME! Утечка памяти!
 
 	return tmp_arr;
 }
@@ -935,7 +935,7 @@ QByteArray OLSModuleDevice::read_data_arr(int count)
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr.data());
 	throw_error(stat, "read_data_arr");
 
-	return tmp_arr;
+	return std::move(tmp_arr);
 }
 
 void Chan_group::set_channels(const QList<int>& chan_list, int n)
