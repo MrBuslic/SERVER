@@ -90,15 +90,7 @@ add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Srv1_DIR}\\application_props.hpp
 										
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_PK_MT_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_PK_MT_impl.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_PK_MT_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_PK_MT_impl.cpp
-										
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_IKNS_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_IKNS_impl.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_IKNS_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_IKNS_impl.cpp
-										
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_KIP_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_KIP_impl.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_KIP_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_KIP_impl.cpp
-										
+									
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
 
