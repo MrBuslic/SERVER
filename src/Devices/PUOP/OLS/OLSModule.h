@@ -197,7 +197,7 @@ public:
 	*/
 	DWORD* read_data(int count);
 	QByteArray read_data_arr(int count);
-	void set_data(int _periods, QByteArray _mask, QByteArray _values);
+	void set_data(int _periods, const QByteArray& _mask, const QByteArray& _values);
 	void start_gen();
 	/**
 	*	\brief Выдача данных через ОЛС
