@@ -130,7 +130,8 @@ MApplication::MApplication(QObject *parent)
 	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
 	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this),
 	isCVK_IBEP(false),
-	isCVK(false)
+	isCVK(false),
+	modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
@@ -301,7 +302,7 @@ MApplication::MApplication(QObject *parent)
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
-
+	modules_ready = true;
 }
 
 void MApplication::init_pp()
@@ -414,6 +415,8 @@ bool MApplication::connect_to_monitor()
 {
 	try
 	{
+		while (!modules_ready)
+			Sleep(100);
 		QString ip_str;
 		int slot_port;
 		int signal_port;
@@ -641,17 +644,18 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
+	//SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
-
+	while (!modules_ready)
+		Sleep(100);
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
-	SMBASEModule::Instance().RenewDevices();
+	//SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
+		//itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());

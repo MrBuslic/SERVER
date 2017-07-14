@@ -1179,6 +1179,7 @@ private:
 	bool schwarz_found;
 	QList<int> bkoi_numbers;
 	BKOI_Imitator bkoi_imitator;
+	bool modules_ready;
 };
 
 // Вывод сообщения в лог + возврат кода

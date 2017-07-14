@@ -1,84 +1,82 @@
 #include "ab_imit.h"
-AB_Imitator::AB_Imitator(CHANNELS _chan, int _addr) : QThread(), imit_event(CreateEventA(0, false, false, "imit_ab_event")),
-										  imit_start(CreateEventA(0, false, false, "imit_ab_start")),
+AB_Imitator::AB_Imitator(CHANNELS _chan, int _addr) : QThread(),
 										  on(false),
 										  working(false),
 										  addr(_addr),
 										  chan(_chan)
 {
+	connect(this, SIGNAL(start_signal()), this, SLOT(start_slot()), Qt::QueuedConnection);
 }
 
 void AB_Imitator::turn_on()
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	on = true;
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab == NULL)
 		omni_handler->addAbonent(chan, addr, true);
-	mutex.unlock();
 }
 
 void AB_Imitator::turn_off()
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	on = false;
 	working = false;
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab != NULL)
 		omni_handler->removeAbonent(chan, addr, true);
-	mutex.unlock();
 }
 
 void AB_Imitator::start_program()
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	working = true;
-	mutex.unlock();
-	SetEvent(imit_start);
+	emit start_signal();
 }
 
-void AB_Imitator::run()
+void AB_Imitator::start_slot()
 {
-	while(true)
+	for (int i = 0; i < imit_data.count(); i++)
 	{
-		WaitForSingleObject(imit_start, INFINITE);
-		ResetEvent(imit_start);
-		for (int i = 0; i < imit_data.count(); i++)
+		try
 		{
-			try
+			switch (imit_data[i].type)
 			{
-				switch (imit_data[i].type)
-				{
-					case PAUSE: 
-						Sleep(imit_data[i].data[0].toInt());
-						break;
-					case DATA:
-						OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
-						int cnt = imit_data[i].data.count();
-		
-						boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
-						for (int j = 0; j < cnt; j++)
-							words[j] = static_cast<unsigned short>(imit_data[i].data[j].toUInt()); 
+			case PAUSE:
+				Sleep(imit_data[i].data[0].toInt());
+				break;
+			case DATA:
+				OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
+				int cnt = imit_data[i].data.count();
 
-						abonent->send_data_packet_async(imit_data[i].subaddr, cnt, words.get());
+				boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
+				for (int j = 0; j < cnt; j++)
+					words[j] = static_cast<unsigned short>(imit_data[i].data[j].toUInt());
 
-						if (imit_data[i].rwd != 0 )
-							abonent->set_rwd(imit_data[i].rwd);
-						break;
+				abonent->send_data_packet_async(imit_data[i].subaddr, cnt, words.get());
 
-				};
-			}
-			catch(std::exception& err)
-			{
-				SSignalClass::Instance().toProtocol(err.what());
-			}
+				if (imit_data[i].rwd != 0)
+					abonent->set_rwd(imit_data[i].rwd);
+				break;
+
+			};
+		}
+		catch (std::exception& err)
+		{
+			SRPCSignalClass::Instance().toLog(err.what());
+			//SSignalClass::Instance().toProtocol(err.what());
 		}
 	}
 }
 
+void AB_Imitator::run()
+{
+	exec();
+}
+
 void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	if (on && working)
 	{
 		try
@@ -105,38 +103,36 @@ void AB_Imitator::BV_Slot(int bv, QDateTime UTC)
 		}
 		catch(std::exception& err)
 		{
-			SSignalClass::Instance().toProtocol(err.what());
+			SRPCSignalClass::Instance().toLog(err.what());
+			//SSignalClass::Instance().toProtocol(err.what());
 		}
 
 	}
-	mutex.unlock();
 }
 
 void AB_Imitator::add_data_bv(int bv, int _subadr, QVariantList _data, unsigned short rwd)
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	imit_data_bv[bv][_subadr] = IMIT_DATA(_data, rwd);
-	mutex.unlock();
 }
 
 void AB_Imitator::add_data(Imit _imit_data)
 {
+	QMutexLocker locker(&mutex);
 	imit_data.push_back(_imit_data);
 }
 
 void AB_Imitator::clear_data()
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	working = false;
 	imit_data.clear();
 	imit_data_bv.clear();
-	mutex.unlock();
 }
 
 void AB_Imitator::test_imit_os(unsigned short OS)
 {
-	mutex.lock();
+	QMutexLocker locker(&mutex);
 	OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
 	abonent->set_rwd(OS);
-	mutex.unlock();
 }

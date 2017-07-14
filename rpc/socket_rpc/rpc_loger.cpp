@@ -14,6 +14,7 @@ LogWidget::LogWidget() : QWidget(), auto_scroll(true)
 	_cursor = new QTextCursor(_doc);
 	edit->setDocument(_doc);
 	edit->setReadOnly(true);
+	_doc->setMaximumBlockCount(1000);
 	connect(&SRPCSignalClass::Instance(), SIGNAL(rpc_toLog(QString)), this, SLOT(log_append(QString)));
 	setMinimumSize(490, 300);
 	auto_scroll_box = new QCheckBox(this);
