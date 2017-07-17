@@ -57,6 +57,7 @@ public:
 	int VKLYUCHIT_BECH(int KONF);
 	int VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA);
 	int ZADAT_DANNYE(int A, int P_A, QVariantList SDN_);
+	int ZADAT_DANNYE_OS(int A, int P_A, QVariantList SDN_, int OS);
 	int USTANOVIT_OBMEN_MKO(int NOMER);
 	int USTANOVIT_LINIYA_MKO(QString LINIYA);
 	int USTANOVIT_ISKAZHENIYA_MKO(QString IMYA, int ZNACH, int CHISLO, int POZ, int BIT);

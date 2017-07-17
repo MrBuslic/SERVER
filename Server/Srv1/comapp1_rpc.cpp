@@ -821,6 +821,20 @@ int RPC_comapp1_SLOT_Object::ZADAT_DANNYE(int A, int P_A, QVariantList SDN_)
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished ZADAT_DANNYE");
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::ZADAT_DANNYE_OS(int A, int P_A, QVariantList SDN_, int OS)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(A);
+	tmp_list << QVariant(P_A);
+	tmp_list << QVariant(SDN_);
+	tmp_list << QVariant(OS);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call ZADAT_DANNYE_OS");
+	dynamic_call("ZADAT_DANNYE_OS(int, int, QVariantList, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call ZADAT_DANNYE_OS");
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished ZADAT_DANNYE_OS");
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::USTANOVIT_OBMEN_MKO(int NOMER)
 {
 	if(!connected) return 1;

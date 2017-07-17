@@ -117,6 +117,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VKLYUCHIT_BECH(int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_BECH;
 		operators_map["VYDAT_DIR(QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::VYDAT_DIR;
 		operators_map["ZADAT_DANNYE(int, int, QVariantList)"] = &Socket_RPC_SLOT_Object::ZADAT_DANNYE;
+		operators_map["ZADAT_DANNYE_OS(int, int, QVariantList, int)"] = &Socket_RPC_SLOT_Object::ZADAT_DANNYE_OS;
 		operators_map["USTANOVIT_OBMEN_MKO(int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_OBMEN_MKO;
 		operators_map["USTANOVIT_LINIYA_MKO(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_LINIYA_MKO;
 		operators_map["USTANOVIT_ISKAZHENIYA_MKO(QString, int, int, int, int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_ISKAZHENIYA_MKO;
@@ -1904,6 +1905,28 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int P_A = _values.at(1).value<int>();
 			QVariantList SDN_ = _values.at(2).value<QVariantList>();
 			int res = app->ZADAT_DANNYE(A, P_A, SDN_);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZADAT_DANNYE_OS(QVariantList& _values)
+	{
+		try
+		{
+			int A = _values.at(0).value<int>();
+			int P_A = _values.at(1).value<int>();
+			QVariantList SDN_ = _values.at(2).value<QVariantList>();
+			int OS = _values.at(3).value<int>();
+			int res = app->ZADAT_DANNYE_OS(A, P_A, SDN_, OS);
 			return res;
 		}
 		catch(std::exception &err)

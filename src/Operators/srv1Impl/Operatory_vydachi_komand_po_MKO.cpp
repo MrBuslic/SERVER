@@ -160,7 +160,7 @@ int MApplication::ZADAT_DANNYE(int A, int P_A, QVariantList SDN_)
 		throw std::exception("Недопустимый адрес абонента");
 
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
-	OMNI_Abonent* abonent = (*tmp_handler)->getAbonent((*tmp_handler)->getSelectedChannel(), A);
+	OMNI_Abonent* abonent = (*tmp_handler)->getAbonent((*tmp_handler)->getSelectedChannelAb(A), A);
 		
 	if (abonent == NULL)
 		throw std::exception("Выполнение невозможно. Имитатора абонента с таким адресом не существует");
@@ -178,6 +178,31 @@ int MApplication::ZADAT_DANNYE(int A, int P_A, QVariantList SDN_)
 	return SUCCESS;
 }
 
+int MApplication::ZADAT_DANNYE_OS(int A, int P_A, QVariantList SDN_, int OS)
+{
+	if (A > 31)
+		throw std::exception("Недопустимый адрес абонента");
+
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNI_Abonent* abonent = (*tmp_handler)->getAbonent((*tmp_handler)->getSelectedChannelAb(A), A);
+
+	if (abonent == NULL)
+		throw std::exception("Выполнение невозможно. Имитатора абонента с таким адресом не существует");
+
+	int cnt = SDN_.count();
+	boost::scoped_array<unsigned short> words(new unsigned short[cnt]);
+	for (int i = 0; i < cnt; i++)
+		words[i] = static_cast<unsigned short>(SDN_[i].toUInt());
+
+	abonent->set_rwd(OS);
+
+	if (cnt > 32)
+		abonent->send_data_packet_async(P_A, cnt, words.get());
+	else
+		abonent->send_data_async(P_A, cnt, words.get());
+
+	return SUCCESS;
+}
 
 int MApplication::VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA)
 {
