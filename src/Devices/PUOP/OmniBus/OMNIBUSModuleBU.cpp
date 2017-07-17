@@ -128,6 +128,7 @@ void OMNIBUSModuleBU::send_command(BU_CODES code, int wait_time)
 	QTime begin_time = QTime::currentTime();
 	while(true)
 	{
+		QMutexLocker lock(&KS_found_mut);
 		QApplication::processEvents();
 		int & type_flag = awaited_msgs[type_ks].flag;
 		QVariantList & type_data = awaited_msgs[type_ks].data;

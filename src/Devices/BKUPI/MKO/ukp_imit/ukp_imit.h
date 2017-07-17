@@ -133,6 +133,14 @@ private:
 	int upr_KS;
 
 	bool time_ignore;
+
+signals:
+	void bku_timer_start();
+	void bku_timer_stop();
+
+	void time_timer_start();
+	void time_timer_stop();
+
 public slots:
 	void bku_timer_slot();
 	void BV_Slot(int bv, QDateTime UTC);

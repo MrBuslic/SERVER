@@ -432,6 +432,7 @@ private:
 	QDateTime latest_UTC;
 	QFile frame_log_file;
 	static QString settings_fname;
+	bool modules_ready;
 };
 
 // Вывод сообщения в лог + возврат кода

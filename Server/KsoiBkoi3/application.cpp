@@ -189,6 +189,12 @@ MApplication::MApplication(QObject *parent)
 	}
 	SErrorLog::Instance().flush();
 
+	//////////////////
+	while (true)
+	{
+		SRPCSignalClass::Instance().toLog("bla bla bla bla bla bla bla bla bla bla bla bla");
+		QApplication::processEvents();
+	}
 }
 
 
