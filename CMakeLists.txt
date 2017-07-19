@@ -105,12 +105,12 @@ set_target_properties ( clean_generated_files PROPERTIES
 
 add_custom_target ( clean_hash_files 
 										COMMENT "Cleaning RPC hash"
-										COMMAND del ${PROJECT_SOURCE_DIR}\\COMMonitor\\monitor.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\Srv1\\comapp1.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\Srv2\\comapp2.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\COMMonitor\\monitor.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\Srv1\\comapp1.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\Srv2\\comapp2.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash"
 
 										COMMENT "Cleaning RPC hash done")		
 set_target_properties ( clean_hash_files PROPERTIES

@@ -262,10 +262,10 @@ bool MApplication::connect_to_monitor()
 		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
-		while (!signalObj->Init(ip_str, slot_port, signal_port))
+		while (!signalObj->Init(ip_str, slot_port, 0/*не нужны сигналы*/))
 		{
 			ask_code = CON_NEXT;
-			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
+			emit emitAskReconnect("монитором со стороны второго сервера", ask_code);
 
 			if (ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
@@ -280,8 +280,8 @@ bool MApplication::connect_to_monitor()
 		{
 			std::shared_ptr<RPC_SIGNAL_Object> mon_signal = signalObj->get_Signal_obj();
 			toLog("Сервер 2: Соединение с монитором МКО успешно установленно");
-			QObject::connect(this, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
-			QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
+			//QObject::connect(this, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
+			//QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
 		}
 		return true;
 

@@ -242,20 +242,22 @@ public:
 		}
 		if (!monitor_slot_thr.wait_connected(3))
 			return false;
-		if (!monitor_signal_thr.isRunning())
+		if (_signal_port)///не нужны сигналы во втором сервере и кадровом.
 		{
-			monitor_signal_thr.set_connection_params(_addr, _signal_port);
-			monitor_signal_thr.start();
+			if (!monitor_signal_thr.isRunning())
+			{
+				monitor_signal_thr.set_connection_params(_addr, _signal_port);
+				monitor_signal_thr.start();
+			}
+			if (!monitor_signal_thr.wait_connected(3))
+				return false;
 		}
-		if (!monitor_signal_thr.wait_connected(3))
-			return false;
-
 		return true;
 	}
 	QString time_stamp()
 	{
 		QString tmp;
-		if (monitor_signal_thr.isRunning() && monitor_signal_thr.get_obj()->is_connected())
+		if (monitor_slot_thr.isRunning() && monitor_slot_thr.get_obj()->is_connected())
 			get_Monitor()->timeStamp(tmp);
 		else
 			tmp = QTime::currentTime().toString("hh:mm:ss.zzz");

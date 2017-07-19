@@ -179,7 +179,7 @@ void RPC_PARSER::form_client_cpp()
 		}
 		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		out << QString("	dynamic_call(\"%1(%2)\", tmp_list);\n").arg(slot_list.at(i).slot_name).arg(param_str_list2.join(", "));
-		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
+		//out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
 			QString tmp_type = slot_list.at(i)._params.at(j).param_type;
@@ -209,7 +209,6 @@ void RPC_PARSER::form_client_cpp()
 		out << "	QVariantList tmp_list;\n";
 		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call %2\");\n").arg(server_name).arg(prop_list.at(i).prop_name);
 		out << QString("	dynamic_call(\"%1()\", tmp_list);\n").arg(prop_list.at(i).prop_name);
-		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished call %2\");\n").arg(server_name).arg(prop_list.at(i).prop_name);
 		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished %2\");\n").arg(server_name).arg(prop_list.at(i).prop_name);
 		if (prop_list.at(i).prop_type != "void")
 			out << QString("	return res%1;\n").arg(type_convert_map[prop_list.at(i).prop_type]);
