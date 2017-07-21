@@ -139,6 +139,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
+		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
+			return;
 		disconnect(app, SIGNAL(timeStamp(QString&)), this, SLOT(timeStamp(QString&)));
 		disconnect(app, SIGNAL(dataReady()), this, SLOT(dataReady()));
 		disconnect(app, SIGNAL(SelfTestStart(QString)), this, SLOT(SelfTestStart(QString)));
@@ -245,7 +247,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		while (1)
 		{
 			SRPCSignalClass::Instance().toLog(QString("%1 begin read signal data").arg(objectName()));
-			if (rpc_socket->waitForReadyRead(500))
+			if (rpc_socket->waitForReadyRead(500)||rpc_socket->bytesAvailable())
 			{
 				SRPCSignalClass::Instance().toLog(QString("%1 read_signal data found").arg(objectName()));
 				QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());

@@ -51,8 +51,11 @@ int MApplication::MBK04_TEST_PUSK()
 	{
 		mbk04->set_ols_data(n_ols, pConfig->getStimuls().count(), configs.at(n_ols).outputMask, configs.at(n_ols).outputValues);
 	}
+	bool tt = OLSModuleDevice::received;
+	toProtocol(OLSModuleDevice::received ? "флаг не сброшен" : "флаг сброшен");
 	mbk04->start_gen();
-	mbk04->wait_received(pConfig->getStimuls().count());
+	Sleep(100);
+	mbk04->wait_received(pConfig->getStimuls().count(), pConfig->getDevices());
 
 
 	int stimuls_count = pConfig->getStimuls().count();

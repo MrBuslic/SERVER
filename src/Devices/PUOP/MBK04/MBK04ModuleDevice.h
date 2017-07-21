@@ -58,7 +58,7 @@ public:
 	}
 	void set_ols_data(int num, int _periods, const QByteArray& _mask, const QByteArray& _values);
 	void start_gen();
-	void wait_received(int _periods);
+	void wait_received(int _periods, int _devices);
 	void get_state();
 	QList<QByteArray> read_data(int _periods, int _devices);
 private:

@@ -38,7 +38,7 @@ void KP50ModuleDevice::deinit()
 
 void KP50ModuleDevice::init()
 {
-	int err = unkp50_init(get_rsrc_addr(), 1, 1, &handler);//проверяем id устройства, но сброс не делаем, чтобы питание БКУПИ не выключалось
+	int err = unkp50_init(get_rsrc_addr(), 1, 0, &handler);//проверяем id устройства, но сброс не делаем, чтобы питание БКУПИ не выключалось
 	if(err)
 		throw KP50_Err("модуль КП100-30: инициализация завершилась с ошибкой", err);
 }

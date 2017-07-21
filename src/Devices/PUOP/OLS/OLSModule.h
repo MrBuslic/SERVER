@@ -269,7 +269,7 @@ public:
 	///Признак успешного окончания передачи данных
 	static bool sent;
 	///Признак успешного окончания приема данных
-	static bool received;
+	static int received;
 	///Признак окончания выдачи строки
 	static bool string_end;
 	static bool m_sent;
