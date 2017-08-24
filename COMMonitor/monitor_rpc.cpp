@@ -49,6 +49,125 @@ void RPC_monitor_SIGNAL_Thread::run()
 	exec();
 }
 
+void RPC_monitor_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
+{
+	QByteArray tmp_arr2;
+	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
+	tmp_stream2 << signal_name;
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr2.size();
+	_sock->write(tmp_arr3 + tmp_arr2);
+	_sock->waitForBytesWritten(3000);
+}
+
+void RPC_monitor_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::toLogList)) {
+		SRPCSignalClass::Instance().toLog("toLogList connected");
+		emit connect_signal("toLogList(QVariantList)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::toProtocolList)) {
+		SRPCSignalClass::Instance().toLog("toProtocolList connected");
+		emit connect_signal("toProtocolList(QVariantList)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::NPKError)) {
+		SRPCSignalClass::Instance().toLog("NPKError connected");
+		emit connect_signal("NPKError(int, QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::TpoDataError)) {
+		SRPCSignalClass::Instance().toLog("TpoDataError connected");
+		emit connect_signal("TpoDataError(QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::keepClientAlive)) {
+		SRPCSignalClass::Instance().toLog("keepClientAlive connected");
+		emit connect_signal("keepClientAlive(int&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::KSFound)) {
+		SRPCSignalClass::Instance().toLog("KSFound connected");
+		emit connect_signal("KSFound(int, int, QVariantList, int)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::OnboardTimeTick)) {
+		SRPCSignalClass::Instance().toLog("OnboardTimeTick connected");
+		emit connect_signal("OnboardTimeTick(int, QDateTime)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::newPUPS)) {
+		SRPCSignalClass::Instance().toLog("newPUPS connected");
+		emit connect_signal("newPUPS(int)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::BvStateChanged)) {
+		SRPCSignalClass::Instance().toLog("BvStateChanged connected");
+		emit connect_signal("BvStateChanged(int)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::tmChanged)) {
+		SRPCSignalClass::Instance().toLog("tmChanged connected");
+		emit connect_signal("tmChanged(QVariantList)", true);
+	}
+}
+
+void RPC_monitor_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::toLogList)) {
+		SRPCSignalClass::Instance().toLog("toLogList disconnected");
+		emit connect_signal("toLogList(QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::toProtocolList)) {
+		SRPCSignalClass::Instance().toLog("toProtocolList disconnected");
+		emit connect_signal("toProtocolList(QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::NPKError)) {
+		SRPCSignalClass::Instance().toLog("NPKError disconnected");
+		emit connect_signal("NPKError(int, QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::TpoDataError)) {
+		SRPCSignalClass::Instance().toLog("TpoDataError disconnected");
+		emit connect_signal("TpoDataError(QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::keepClientAlive)) {
+		SRPCSignalClass::Instance().toLog("keepClientAlive disconnected");
+		emit connect_signal("keepClientAlive(int&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::KSFound)) {
+		SRPCSignalClass::Instance().toLog("KSFound disconnected");
+		emit connect_signal("KSFound(int, int, QVariantList, int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::OnboardTimeTick)) {
+		SRPCSignalClass::Instance().toLog("OnboardTimeTick disconnected");
+		emit connect_signal("OnboardTimeTick(int, QDateTime)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::newPUPS)) {
+		SRPCSignalClass::Instance().toLog("newPUPS disconnected");
+		emit connect_signal("newPUPS(int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::BvStateChanged)) {
+		SRPCSignalClass::Instance().toLog("BvStateChanged disconnected");
+		emit connect_signal("BvStateChanged(int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::tmChanged)) {
+		SRPCSignalClass::Instance().toLog("tmChanged disconnected");
+		emit connect_signal("tmChanged(QVariantList)", false);
+	}
+}
+
 void RPC_monitor_SIGNAL_Object::read_data()
 {
 	int tmp_size;
@@ -83,7 +202,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -95,7 +217,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -109,7 +234,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -121,7 +249,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -136,7 +267,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QVariantList return_list;
 			return_list << QVariant(code);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -154,7 +288,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -168,7 +305,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -180,7 +320,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -192,7 +335,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -204,7 +350,10 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
 		}
@@ -221,7 +370,6 @@ void RPC_monitor_SLOT_Object::getPanelNames(QStringList& panel_list)
 	tmp_list << QVariant(panel_list);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getPanelNames");
 	dynamic_call("getPanelNames(QStringList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getPanelNames");
 	panel_list = tmp_list.at(0).toStringList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getPanelNames");
 }
@@ -231,7 +379,6 @@ void RPC_monitor_SLOT_Object::getLastError(QString& errstr)
 	tmp_list << QVariant(errstr);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getLastError");
 	dynamic_call("getLastError(QString&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getLastError");
 	errstr = tmp_list.at(0).toString();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getLastError");
 }
@@ -240,7 +387,6 @@ void RPC_monitor_SLOT_Object::checkAlive()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call checkAlive");
 	dynamic_call("checkAlive()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call checkAlive");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished checkAlive");
 }
 void RPC_monitor_SLOT_Object::setupOKsWatcher(bool activeFlag)
@@ -249,7 +395,6 @@ void RPC_monitor_SLOT_Object::setupOKsWatcher(bool activeFlag)
 	tmp_list << QVariant(activeFlag);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call setupOKsWatcher");
 	dynamic_call("setupOKsWatcher(bool)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call setupOKsWatcher");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished setupOKsWatcher");
 }
 void RPC_monitor_SLOT_Object::setupTPOWatcher(bool activeFlag)
@@ -258,7 +403,6 @@ void RPC_monitor_SLOT_Object::setupTPOWatcher(bool activeFlag)
 	tmp_list << QVariant(activeFlag);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call setupTPOWatcher");
 	dynamic_call("setupTPOWatcher(bool)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call setupTPOWatcher");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished setupTPOWatcher");
 }
 void RPC_monitor_SLOT_Object::getMArray_MBK04(QVariantList& outValues, const int arrayID, const double timeAt)
@@ -269,7 +413,6 @@ void RPC_monitor_SLOT_Object::getMArray_MBK04(QVariantList& outValues, const int
 	tmp_list << QVariant(timeAt);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getMArray_MBK04");
 	dynamic_call("getMArray_MBK04(QVariantList&, int, double)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getMArray_MBK04");
 	outValues = tmp_list.at(0).toList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getMArray_MBK04");
 }
@@ -281,7 +424,6 @@ void RPC_monitor_SLOT_Object::getMArray_MBK04_Full(QVariantList& outValues, cons
 	tmp_list << QVariant(timeAt);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getMArray_MBK04_Full");
 	dynamic_call("getMArray_MBK04_Full(QVariantList&, int, double)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getMArray_MBK04_Full");
 	outValues = tmp_list.at(0).toList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getMArray_MBK04_Full");
 }
@@ -293,7 +435,6 @@ void RPC_monitor_SLOT_Object::getMArray_MKO(QVariantList& outValues, const int a
 	tmp_list << QVariant(timeAt);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getMArray_MKO");
 	dynamic_call("getMArray_MKO(QVariantList&, int, double)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getMArray_MKO");
 	outValues = tmp_list.at(0).toList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getMArray_MKO");
 }
@@ -305,7 +446,6 @@ void RPC_monitor_SLOT_Object::getOKs_MKO(QVariantList& outValues, const QVariant
 	tmp_list << QVariant(timeAt);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getOKs_MKO");
 	dynamic_call("getOKs_MKO(QVariantList&, QVariantList&, double)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getOKs_MKO");
 	outValues = tmp_list.at(0).toList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getOKs_MKO");
 }
@@ -316,7 +456,6 @@ void RPC_monitor_SLOT_Object::getOKRawWord(int& outValue, const int& okId)
 	tmp_list << QVariant(okId);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getOKRawWord");
 	dynamic_call("getOKRawWord(int&, int&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getOKRawWord");
 	outValue = tmp_list.at(0).toInt();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getOKRawWord");
 }
@@ -327,7 +466,6 @@ void RPC_monitor_SLOT_Object::reconfigOKsWatcher(const QVariantList& oksToAdd, c
 	tmp_list << QVariant(oksToRemove);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call reconfigOKsWatcher");
 	dynamic_call("reconfigOKsWatcher(QVariantList&, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call reconfigOKsWatcher");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished reconfigOKsWatcher");
 }
 void RPC_monitor_SLOT_Object::reconfigMCAOkNPK(const QVariantList& oksToAdd, const QVariantList& oksToRemove, bool& result)
@@ -338,7 +476,6 @@ void RPC_monitor_SLOT_Object::reconfigMCAOkNPK(const QVariantList& oksToAdd, con
 	tmp_list << QVariant(result);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call reconfigMCAOkNPK");
 	dynamic_call("reconfigMCAOkNPK(QVariantList&, QVariantList&, bool&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call reconfigMCAOkNPK");
 	result = tmp_list.at(2).toBool();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished reconfigMCAOkNPK");
 }
@@ -350,7 +487,6 @@ void RPC_monitor_SLOT_Object::configMCANPK(const QVariantList& cmdToAdd, const Q
 	tmp_list << QVariant(result);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call configMCANPK");
 	dynamic_call("configMCANPK(QVariantList&, QVariantList&, bool&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call configMCANPK");
 	result = tmp_list.at(2).toBool();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished configMCANPK");
 }
@@ -369,7 +505,6 @@ void RPC_monitor_SLOT_Object::setupMkoXChgWatch(int _line, int _addr, int _saddr
 	tmp_list << QVariant(xchgId);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call setupMkoXChgWatch");
 	dynamic_call("setupMkoXChgWatch(int, int, int, double, double, double, QVariantList&, bool, int, int&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call setupMkoXChgWatch");
 	xchgId = tmp_list.at(9).toInt();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished setupMkoXChgWatch");
 }
@@ -381,7 +516,6 @@ void RPC_monitor_SLOT_Object::getMkoXChgMatchedMessages(int xchgId, bool& succes
 	tmp_list << QVariant(result);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getMkoXChgMatchedMessages");
 	dynamic_call("getMkoXChgMatchedMessages(int, bool&, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getMkoXChgMatchedMessages");
 	success = tmp_list.at(1).toBool();
 	result = tmp_list.at(2).toList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getMkoXChgMatchedMessages");
@@ -394,7 +528,6 @@ void RPC_monitor_SLOT_Object::terminateMkoXChgWatch(int xchgId, bool& success, i
 	tmp_list << QVariant(outState);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call terminateMkoXChgWatch");
 	dynamic_call("terminateMkoXChgWatch(int, bool&, int&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call terminateMkoXChgWatch");
 	success = tmp_list.at(1).toBool();
 	outState = tmp_list.at(2).toInt();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished terminateMkoXChgWatch");
@@ -406,7 +539,6 @@ void RPC_monitor_SLOT_Object::getXChgState(int id, int& state)
 	tmp_list << QVariant(state);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getXChgState");
 	dynamic_call("getXChgState(int, int&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getXChgState");
 	state = tmp_list.at(1).toInt();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getXChgState");
 }
@@ -416,7 +548,6 @@ void RPC_monitor_SLOT_Object::timeStamp(QString& tim_str)
 	tmp_list << QVariant(tim_str);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call timeStamp");
 	dynamic_call("timeStamp(QString&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call timeStamp");
 	tim_str = tmp_list.at(0).toString();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished timeStamp");
 }
@@ -425,7 +556,6 @@ double RPC_monitor_SLOT_Object::getTBV()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getTBV");
 	dynamic_call("getTBV()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getTBV");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getTBV");
 	return res.toDouble();
 }
@@ -434,7 +564,6 @@ QDateTime RPC_monitor_SLOT_Object::getUTC()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getUTC");
 	dynamic_call("getUTC()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getUTC");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getUTC");
 	return res.toDateTime();
 }
@@ -443,7 +572,6 @@ QVariantList RPC_monitor_SLOT_Object::getCBKConfig()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getCBKConfig");
 	dynamic_call("getCBKConfig()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getCBKConfig");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getCBKConfig");
 	return res.toList();
 }
@@ -453,7 +581,6 @@ void RPC_monitor_SLOT_Object::set_awaited_ks(int KS)
 	tmp_list << QVariant(KS);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call set_awaited_ks");
 	dynamic_call("set_awaited_ks(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call set_awaited_ks");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished set_awaited_ks");
 }
 void RPC_monitor_SLOT_Object::clear_awaited_ks(int KS)
@@ -462,7 +589,6 @@ void RPC_monitor_SLOT_Object::clear_awaited_ks(int KS)
 	tmp_list << QVariant(KS);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call clear_awaited_ks");
 	dynamic_call("clear_awaited_ks(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call clear_awaited_ks");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished clear_awaited_ks");
 }
 void RPC_monitor_SLOT_Object::set_spobu_timer_active(bool flag)
@@ -471,7 +597,6 @@ void RPC_monitor_SLOT_Object::set_spobu_timer_active(bool flag)
 	tmp_list << QVariant(flag);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call set_spobu_timer_active");
 	dynamic_call("set_spobu_timer_active(bool)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call set_spobu_timer_active");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished set_spobu_timer_active");
 }
 void RPC_monitor_SLOT_Object::resetOnboardTimeTracker()
@@ -479,7 +604,6 @@ void RPC_monitor_SLOT_Object::resetOnboardTimeTracker()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call resetOnboardTimeTracker");
 	dynamic_call("resetOnboardTimeTracker()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call resetOnboardTimeTracker");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished resetOnboardTimeTracker");
 }
 bool RPC_monitor_SLOT_Object::startCyclogram(const QString& fname, const QVariantList& stepsToRun)
@@ -489,7 +613,6 @@ bool RPC_monitor_SLOT_Object::startCyclogram(const QString& fname, const QVarian
 	tmp_list << QVariant(stepsToRun);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call startCyclogram");
 	dynamic_call("startCyclogram(QString&, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call startCyclogram");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished startCyclogram");
 	return res.toBool();
 }
@@ -498,7 +621,6 @@ bool RPC_monitor_SLOT_Object::stopCyclogram()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call stopCyclogram");
 	dynamic_call("stopCyclogram()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call stopCyclogram");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished stopCyclogram");
 	return res.toBool();
 }
@@ -507,7 +629,6 @@ bool RPC_monitor_SLOT_Object::isRunningCyclogram()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call isRunningCyclogram");
 	dynamic_call("isRunningCyclogram()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call isRunningCyclogram");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished isRunningCyclogram");
 	return res.toBool();
 }
@@ -517,7 +638,6 @@ bool RPC_monitor_SLOT_Object::getCyclogramResult(QVariantList& messages)
 	tmp_list << QVariant(messages);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getCyclogramResult");
 	dynamic_call("getCyclogramResult(QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getCyclogramResult");
 	messages = tmp_list.at(0).toList();
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getCyclogramResult");
 	return res.toBool();
@@ -528,7 +648,6 @@ bool RPC_monitor_SLOT_Object::getCyclogramStepsState(const QVariantList& steps)
 	tmp_list << QVariant(steps);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getCyclogramStepsState");
 	dynamic_call("getCyclogramStepsState(QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getCyclogramStepsState");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getCyclogramStepsState");
 	return res.toBool();
 }
@@ -538,7 +657,6 @@ bool RPC_monitor_SLOT_Object::getCyclogramDeviceState(const QString& device)
 	tmp_list << QVariant(device);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call getCyclogramDeviceState");
 	dynamic_call("getCyclogramDeviceState(QString&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call getCyclogramDeviceState");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished getCyclogramDeviceState");
 	return res.toBool();
 }
@@ -547,7 +665,6 @@ void RPC_monitor_SLOT_Object::reset_monitor()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call reset_monitor");
 	dynamic_call("reset_monitor()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call reset_monitor");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished reset_monitor");
 }
 
@@ -560,7 +677,6 @@ double RPC_monitor_SLOT_Object::TBV()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call TBV");
 	dynamic_call("TBV()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call TBV");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished TBV");
 	return res.toDouble();
 }
@@ -569,7 +685,6 @@ QDateTime RPC_monitor_SLOT_Object::UTC()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call UTC");
 	dynamic_call("UTC()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call UTC");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished UTC");
 	return res.toDateTime();
 }
@@ -578,7 +693,6 @@ QVariantList RPC_monitor_SLOT_Object::CBK_CONF()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call CBK_CONF");
 	dynamic_call("CBK_CONF()", tmp_list);
-	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished call CBK_CONF");
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished CBK_CONF");
 	return res.toList();
 }

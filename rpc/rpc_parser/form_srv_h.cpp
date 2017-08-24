@@ -19,6 +19,7 @@ void RPC_PARSER::form_srv_h()
 	out << "\n";
 	out << "#include <QWidget>\n";
 	out << "#include <QTextEdit>\n";
+	out << "#include <QWaitCondition>\n";
 	out << "\n";
 	out << "#include \"rpc_loger.h\"\n";
 	//out << "#include <loki/Singleton.h>\n";

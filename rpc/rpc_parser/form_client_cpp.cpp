@@ -60,7 +60,7 @@ void RPC_PARSER::form_client_cpp()
 	out << "	exec();\n";
 	out << "}\n";
 	out << "\n";
-	out << "void RPC_main_server_SIGNAL_Object::send_connect(QString signal_name, bool _connect)\n";
+	out << QString("void RPC_%1_SIGNAL_Object::send_connect(QString signal_name, bool _connect)\n").arg(server_name);
 	out << "{\n";
 	out << "	QByteArray tmp_arr2;\n";
 	out << "	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);\n";
@@ -73,7 +73,7 @@ void RPC_PARSER::form_client_cpp()
 	out << "	_sock->waitForBytesWritten(3000);\n";
 	out << "}\n";
 	out << "\n";
-	out << "void RPC_main_server_SIGNAL_Object::connectNotify(const QMetaMethod & signal)\n";
+	out << QString("void RPC_%1_SIGNAL_Object::connectNotify(const QMetaMethod & signal)\n").arg(server_name);
 	out << "{\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
@@ -83,7 +83,7 @@ void RPC_PARSER::form_client_cpp()
 		for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
 			param_list << signal_list.at(i)._params.at(j).param_type;
 		QString signal_params = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
-		out << QString("	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::%1)) {\n").arg(signal_list.at(i).slot_name);
+		out << QString("	if (signal == QMetaMethod::fromSignal(&RPC_%1_SIGNAL_Object::%2)) {\n").arg(server_name).arg(signal_list.at(i).slot_name);
 		out << QString("		SRPCSignalClass::Instance().toLog(\"%1 connected\");\n").arg(signal_list.at(i).slot_name);
 			out << QString("		emit connect_signal(\"%1\", true);\n").arg(signal_params);
 			out << "	}\n";
@@ -91,7 +91,7 @@ void RPC_PARSER::form_client_cpp()
 	}
 	out << "}\n";
 	out << "\n";
-	out << "void RPC_main_server_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)\n";
+	out << QString("void RPC_%1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)\n").arg(server_name);
 	out << "{\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
@@ -101,7 +101,7 @@ void RPC_PARSER::form_client_cpp()
 		for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
 			param_list << signal_list.at(i)._params.at(j).param_type;
 		QString signal_params = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
-		out << QString("	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::%1)) {\n").arg(signal_list.at(i).slot_name);
+		out << QString("	if (signal == QMetaMethod::fromSignal(&RPC_%1_SIGNAL_Object::%2)) {\n").arg(server_name).arg(signal_list.at(i).slot_name);
 		out << QString("		SRPCSignalClass::Instance().toLog(\"%1 disconnected\");\n").arg(signal_list.at(i).slot_name);
 		out << QString("		emit connect_signal(\"%1\", false);\n").arg(signal_params);
 		out << "	}\n";

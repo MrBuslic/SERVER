@@ -9,8 +9,18 @@
 
 #include <QWidget>
 #include <QTextEdit>
+#include <QWaitCondition>
 
 #include "rpc_loger.h"
+struct SignalData
+{
+	SignalData() : signal_needed(false) {}
+	SignalData(const SignalData&) {}
+	QWaitCondition cond;
+	QMutex mutex;
+	QVariantList signal_data;
+	bool signal_needed;
+};
 class Socket_RPC_SIGNAL_Object : public QObject
 {
 	Q_OBJECT
@@ -22,19 +32,21 @@ public:
 	void set_app(MBK07Appl* _app);
 
 	void set_socket(QTcpSocket* _rpc_socket);
-public:
-	void send_signal(QByteArray& _arr);
-	QVariantList read_signal_data();
+signals:
+	void send_signal(QByteArray* _arr);
 public slots:
 	void toLog(QString message, int code);
 	void toProtocol(QString message);
 
+	void send_signal_slot(QByteArray* _arr);
+	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
 	QTcpSocket* rpc_socket;
 	QMutex signal_mutex;
 	MBK07Appl* app;
 	static int obj_num;
+	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 
 

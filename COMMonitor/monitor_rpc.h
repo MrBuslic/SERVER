@@ -69,7 +69,12 @@ public:
 	virtual void connect_to_server();
 public slots:
 	void read_data();
+	void send_connect(QString signal_name, bool _connect);
+protected:
+	void connectNotify(const QMetaMethod & signal);
+	void disconnectNotify(const QMetaMethod & signal);
 signals:
+	void connect_signal(QString signal_name, bool _connect);
 	void toLogList(QVariantList message_list);
 	void toProtocolList(QVariantList message_list);
 	void NPKError(int code, QString msg);

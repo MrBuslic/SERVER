@@ -130,7 +130,7 @@ bool MApplication::connect_to_monitor()
 		signal_port = server_settings_.getSetting("Signal_mon", 20008).toInt();
 		int ask_code = CON_SUCCESS;
 
-		while (!signalObj->Init(ip_str, slot_port, signal_port))
+		while (!signalObj->Init(ip_str, slot_port, 0/*не нужны сигналы*/))
 		{
 			ask_code = CON_NEXT;
 			emit emitAskReconnect("монитором со стороны сервера КПА-МЧ", ask_code);
