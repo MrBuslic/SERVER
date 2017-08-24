@@ -52,6 +52,17 @@ void RPC_PARSER::form_srv_h()
 	//out << "	}\n";
 	//out << "	QTextEdit* edit;\n";
 	//out << "};\n";
+
+
+	out << "struct SignalData\n";
+	out << "{\n";
+	out << "	SignalData() : signal_needed(false) {}\n";
+	out << "	SignalData(const SignalData&) {}\n";
+	out << "	QWaitCondition cond;\n";
+	out << "	QMutex mutex;\n";
+	out << "	QVariantList signal_data;\n";
+	out << "	bool signal_needed;\n";
+	out << "};\n";
 	out << "class Socket_RPC_SIGNAL_Object : public QObject\n";
 	out << "{\n";
 	out << "	Q_OBJECT\n";
@@ -63,9 +74,8 @@ void RPC_PARSER::form_srv_h()
 	out << QString("	void set_app(%1* _app);\n").arg(class_name);
 	out << "\n";
 	out << "	void set_socket(QTcpSocket* _rpc_socket);\n";
-	out << "public:\n";
-	out << "	void send_signal(QByteArray& _arr);\n";
-	out << "	QVariantList read_signal_data();\n";
+	out << "signals:\n";
+	out << "	void send_signal(QByteArray* _arr);\n";
 	out << "public slots:\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
@@ -75,12 +85,15 @@ void RPC_PARSER::form_srv_h()
 		out << QString("	%1 %2(%3);\n").arg(signal_list.at(i).slot_type).arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
 	}
 	out << "\n";
+	out << "	void send_signal_slot(QByteArray* _arr);\n";
+	out << "	void read_data();\n";
 	out << "	void sock_error(QAbstractSocket::SocketError _err);\n";
 	out << "private:\n";
 	out << "	QTcpSocket* rpc_socket;\n";
 	out << "	QMutex signal_mutex;\n";
 	out << QString("	%1* app;\n").arg(class_name);
 	out << "	static int obj_num;\n";
+	out << "	QMap<QString, std::shared_ptr<SignalData> > data_map;\n";
 	out << "};\n";
 	out << "\n";
 	out << "\n";

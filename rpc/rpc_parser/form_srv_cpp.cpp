@@ -100,6 +100,8 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()\n";
 	out << "	{\n";
 	out << QString("	setObjectName(QString(\"%1_SIGNAL_Object_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
+	out << "	connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);\n";
+
 	out << "	}\n";
 	out << "\n";
 	out << "	void Socket_RPC_SLOT_Object::set_socket(QTcpSocket* _rpc_socket)\n";
@@ -123,6 +125,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	void Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)\n";
 	out << "	{\n";
 	out << "		rpc_socket = _rpc_socket;\n";
+	out << "		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));\n";
 	out << "		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));\n";
 	out << "	}\n";
 	out << "\n";
@@ -149,7 +152,8 @@ void RPC_PARSER::form_srv_cpp()
 		QStringList param_list;
 		for (int j=0; j < signal_list.at(i)._params.length(); ++j)
 			param_list << signal_list.at(i)._params.at(j).param_type;
-		out << QString("		connect(app, SIGNAL(%1(%2)), this, SLOT(%1(%2)), Qt::BlockingQueuedConnection);\n").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
+		out << QString("		connect(app, SIGNAL(%1(%2)), this, SLOT(%1(%2)), Qt::DirectConnection);\n").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
+		out << QString("		data_map.insert(\"%1(%2)\", std::shared_ptr<SignalData>(new SignalData()));\n").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
 	}
 	out << "\n";
 	out << "	}\n";
@@ -224,30 +228,63 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		SRPCSignalClass::Instance().toLog(QString(\" %1 %2 call_n %3 response sent %4 %5 %6\").arg(objectName()).arg(op_name).arg(call_n).arg(tmp_arr2.size()).arg(tmp_arr3.size()).arg(tmp_arr3.data())); \n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Object::send_signal(QByteArray& _arr)\n";
+	out << "	void Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)\n";
 	out << "	{\n";
-	out << "		rpc_socket->write(_arr);\n";
+	out << "		rpc_socket->write(*_arr);\n";
 	out << "		rpc_socket->waitForBytesWritten(3000);\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	QVariantList Socket_RPC_SIGNAL_Object::read_signal_data()\n";
+	out << "	void Socket_RPC_SIGNAL_Object::read_data()\n";
 	out << "	{\n";
-	out << "		while (1)\n";
+	out << "		int tmp_size;\n";
+	out << "		while (rpc_socket->bytesAvailable())\n";
 	out << "		{\n";
-	out << QString("			SRPCSignalClass::Instance().toLog(QString(\"\%1 begin read signal data\").arg(objectName()));\n");	
-	out << "			if (rpc_socket->waitForReadyRead(500)||rpc_socket->bytesAvailable())\n";
+	out << "			int tmp_bytes = rpc_socket->bytesAvailable();\n";
+	out << "			while (tmp_bytes < 4)\n";
 	out << "			{\n";
-	out << QString("				SRPCSignalClass::Instance().toLog(QString(\"\%1 read_signal data found\").arg(objectName()));\n");	
-	out << "				QByteArray tmp_arr = rpc_socket->read(rpc_socket->bytesAvailable());\n";
-	out << "				QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);\n";
-	out << "				QVariantList signal_data;\n";
-	out << "				QString signal_name;\n";
+	out << "				rpc_socket->waitForReadyRead(100);\n";
+	out << "				tmp_bytes = rpc_socket->bytesAvailable();\n";
+	out << "			}\n";
+	out << "			QByteArray tmp_size_arr = rpc_socket->read(4);\n";
+	out << "			QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);\n";
+	out << "			tmp_size_stream >> tmp_size;\n";
+	out << "			while (1)\n";
+	out << "			{\n";
+	out << "				tmp_bytes = rpc_socket->bytesAvailable();\n";
+	out << "				if (tmp_bytes == tmp_size)\n";
+	out << "					break;\n";
+	out << "				rpc_socket->waitForReadyRead(100);\n";
+	out << "			}\n";
+	out << "			QByteArray tmp_arr = rpc_socket->read(tmp_size);\n";
+	out << "			QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);\n";
+	out << "			QVariantList signal_data;\n";
+	out << "			QString signal_name;\n";
+	out << "			tmp_stream >> signal_name;\n";
+		
+	
+	out << "			if (signal_name == \"connect\")\n";
+	out << "			{\n";
 	out << "				tmp_stream >> signal_name;\n";
-	out << "				if(!tmp_stream.atEnd())\n";
+	out << "				SRPCSignalClass::Instance().toLog(QString(\"%1 connect signal %2\").arg(objectName()).arg(signal_name));\n";
+	out << "				data_map[signal_name]->signal_needed = true;\n";
+	out << "			}\n";
+	out << "			else\n";
+	out << "			if (signal_name == \"disconnect\")\n";
+	out << "			{\n";
+	out << "				tmp_stream >> signal_name;\n";
+	out << "				SRPCSignalClass::Instance().toLog(QString(\"%1 disconnect signal %2\").arg(objectName()).arg(signal_name));\n";
+	out << "				data_map[signal_name]->signal_needed = false;\n";
+	out << "			}\n";
+	out << "			else\n";
+	out << "			{\n";
+	out << "				SRPCSignalClass::Instance().toLog(QString(\"%1 signal %2 received data\").arg(objectName()).arg(signal_name));\n";
+	out << "				if (signal_name.toLocal8Bit().size() != tmp_size)\n";
 	out << "					tmp_stream >> signal_data;\n";
-	out << "				return signal_data;\n";
+	out << "				data_map[signal_name]->signal_data = signal_data;\n";
+	out << "				data_map[signal_name]->cond.wakeAll();\n";
 	out << "			}\n";
 	out << "		}\n";
+
 	out << "	}\n";
 	out << "	/////////////////////////////////////////////////////////////////////////////////////////////////////////\n";
 	out << "	/////////////////////////////////////////////////////////////////////////////////////////////////////////\n";
@@ -266,11 +303,15 @@ void RPC_PARSER::form_srv_cpp()
 			if (signal_list.at(i)._params.at(j).param_type.contains("&"))
 				need_return = true;
 		}
-		out << QString("	void Socket_RPC_SIGNAL_Object::%1(%2)\n").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
+		QString signal_params = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list_type_only.join(", "));
+		QString signal_params_name = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
+		out << QString("	void Socket_RPC_SIGNAL_Object::%1\n").arg(signal_params_name);
 		out << "	{\n";
+		out << QString("		if (!data_map[\"%1\"]->signal_needed)\n").arg(signal_params);
+		out << "			return;\n";
 		out << "		QByteArray tmp_arr;\n";
 		out << "		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);\n";
-		out << QString("		tmp_stream << QString(\"%1(%2)\");\n").arg(signal_list.at(i).slot_name).arg(param_list_type_only.join(", "));
+		out << QString("		tmp_stream << QString(\"%1\");\n").arg(signal_params);
 		for (int k = 0; k < signal_list.at(i)._params.length(); ++k)
 			out << QString("		tmp_stream << %1;\n").arg(signal_list.at(i)._params.at(k).param_name);
 		out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1") + QString(" send_signal %1\").arg(objectName()));\n").arg(signal_list.at(i).slot_name);	
@@ -278,24 +319,23 @@ void RPC_PARSER::form_srv_cpp()
 		out << "		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);\n";
 		out << "		tmp_stream2 << tmp_arr.size();\n";
 		out << "		tmp_arr2 += tmp_arr;\n";
-		out << "		signal_mutex.lock();\n";
-		out << "		send_signal(tmp_arr2);\n";
+		out << "		emit send_signal(&tmp_arr2);\n";
+		out << QString("		data_map[\"%1\"]->mutex.lock();\n").arg(signal_params);
+		out << QString("		data_map[\"%1\"]->cond.wait(&data_map[\"%1\"]->mutex);\n").arg(signal_params);
+
 		if (need_return)
 		{
-			out << "		QVariantList tmp_list = read_signal_data();\n";
 			for (int k = 0; k < signal_list.at(i)._params.length(); ++k)
 			{
 				QString tmp_type_str = signal_list.at(i)._params.at(k).param_type;
 				if (tmp_type_str.contains("&"))
 				{
 					tmp_type_str.chop(1);
-					out << QString("		%1 = tmp_list.at(%2)%3;\n").arg(signal_list.at(i)._params.at(k).param_name).arg(k).arg(type_convert_map[tmp_type_str]);
+					out << QString("		%1 = data_map[\"%2\"]->signal_data.at(%3)%4;\n").arg(signal_list.at(i)._params.at(k).param_name).arg(signal_params).arg(k).arg(type_convert_map[tmp_type_str]);
 				}
 			}
 		}
-		else
-			out << "		read_signal_data();\n";
-		out << "		signal_mutex.unlock();\n";
+		out << QString("		data_map[\"%1\"]->mutex.unlock();\n").arg(signal_params);
 		out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1") + QString(" send_signal %1 finished\").arg(objectName()));\n").arg(signal_list.at(i).slot_name);
 		out << "	}\n";
 

@@ -64,7 +64,12 @@ void RPC_PARSER::form_client_h()
 	out << "	virtual void connect_to_server();\n";
 	out << "public slots:\n";
 	out << "	void read_data();\n";
+	out << "	void send_connect(QString signal_name, bool _connect);\n";
+	out << "protected:\n";
+	out << "	void connectNotify(const QMetaMethod & signal);\n";
+	out << "	void disconnectNotify(const QMetaMethod & signal);\n";
 	out << "signals:\n";
+	out << "	void connect_signal(QString signal_name, bool _connect);\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
 		
