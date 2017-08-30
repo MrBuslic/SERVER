@@ -49,6 +49,145 @@ void RPC_bkoi1_SIGNAL_Thread::run()
 	exec();
 }
 
+void RPC_bkoi1_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
+{
+	QByteArray tmp_arr2;
+	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
+	tmp_stream2 << signal_name;
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr2.size();
+	_sock->write(tmp_arr3 + tmp_arr2);
+	_sock->waitForBytesWritten(3000);
+}
+
+void RPC_bkoi1_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::timeStamp)) {
+		SRPCSignalClass::Instance().toLog("timeStamp connected");
+		emit connect_signal("timeStamp(QString&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::dataReady)) {
+		SRPCSignalClass::Instance().toLog("dataReady connected");
+		emit connect_signal("dataReady()", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::SelfTestStart)) {
+		SRPCSignalClass::Instance().toLog("SelfTestStart connected");
+		emit connect_signal("SelfTestStart(QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::SelfTestComplete)) {
+		SRPCSignalClass::Instance().toLog("SelfTestComplete connected");
+		emit connect_signal("SelfTestComplete(QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::QueryOption)) {
+		SRPCSignalClass::Instance().toLog("QueryOption connected");
+		emit connect_signal("QueryOption(QString, int&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::toProtocols)) {
+		SRPCSignalClass::Instance().toLog("toProtocols connected");
+		emit connect_signal("toProtocols(QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::toLogs)) {
+		SRPCSignalClass::Instance().toLog("toLogs connected");
+		emit connect_signal("toLogs(QString, int)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::toLogsList)) {
+		SRPCSignalClass::Instance().toLog("toLogsList connected");
+		emit connect_signal("toLogsList(QVariantList)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::changeStatus)) {
+		SRPCSignalClass::Instance().toLog("changeStatus connected");
+		emit connect_signal("changeStatus(QString, QString, QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::emitAskReconnect)) {
+		SRPCSignalClass::Instance().toLog("emitAskReconnect connected");
+		emit connect_signal("emitAskReconnect(QString, int&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::emitRemoteCall)) {
+		SRPCSignalClass::Instance().toLog("emitRemoteCall connected");
+		emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::keepAlive)) {
+		SRPCSignalClass::Instance().toLog("keepAlive connected");
+		emit connect_signal("keepAlive()", true);
+	}
+}
+
+void RPC_bkoi1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::timeStamp)) {
+		SRPCSignalClass::Instance().toLog("timeStamp disconnected");
+		emit connect_signal("timeStamp(QString&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::dataReady)) {
+		SRPCSignalClass::Instance().toLog("dataReady disconnected");
+		emit connect_signal("dataReady()", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::SelfTestStart)) {
+		SRPCSignalClass::Instance().toLog("SelfTestStart disconnected");
+		emit connect_signal("SelfTestStart(QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::SelfTestComplete)) {
+		SRPCSignalClass::Instance().toLog("SelfTestComplete disconnected");
+		emit connect_signal("SelfTestComplete(QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::QueryOption)) {
+		SRPCSignalClass::Instance().toLog("QueryOption disconnected");
+		emit connect_signal("QueryOption(QString, int&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::toProtocols)) {
+		SRPCSignalClass::Instance().toLog("toProtocols disconnected");
+		emit connect_signal("toProtocols(QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::toLogs)) {
+		SRPCSignalClass::Instance().toLog("toLogs disconnected");
+		emit connect_signal("toLogs(QString, int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::toLogsList)) {
+		SRPCSignalClass::Instance().toLog("toLogsList disconnected");
+		emit connect_signal("toLogsList(QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::changeStatus)) {
+		SRPCSignalClass::Instance().toLog("changeStatus disconnected");
+		emit connect_signal("changeStatus(QString, QString, QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::emitAskReconnect)) {
+		SRPCSignalClass::Instance().toLog("emitAskReconnect disconnected");
+		emit connect_signal("emitAskReconnect(QString, int&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::emitRemoteCall)) {
+		SRPCSignalClass::Instance().toLog("emitRemoteCall disconnected");
+		emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi1_SIGNAL_Object::keepAlive)) {
+		SRPCSignalClass::Instance().toLog("keepAlive disconnected");
+		emit connect_signal("keepAlive()", false);
+	}
+}
+
 void RPC_bkoi1_SIGNAL_Object::read_data()
 {
 	int tmp_size;
@@ -86,7 +225,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QVariantList return_list;
 			return_list << QVariant(tim_str);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -96,7 +238,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -108,7 +253,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -120,7 +268,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -138,7 +289,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			return_list << QVariant(message);
 			return_list << QVariant(accepted);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -150,7 +304,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -164,7 +321,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -176,7 +336,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -192,7 +355,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -210,7 +376,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			return_list << QVariant(service_name);
 			return_list << QVariant(return_code);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -231,7 +400,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			return_list << QVariant(args);
 			return_list << QVariant(res);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}
@@ -241,7 +413,10 @@ void RPC_bkoi1_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("bkoi1 signal finished " + op_name);
 		}

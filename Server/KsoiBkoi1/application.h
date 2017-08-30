@@ -202,7 +202,7 @@ public:
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 	static HMODULE MCA_LIB;
-	static int maxFrames();
+	static int maxFrames(const QString& mode);
 private:
 	
 	///////////////////////////ДЛЯ АНАЛИЗА КАДРОВ !!!!!!!! Может перенести в отдельный модуль?
