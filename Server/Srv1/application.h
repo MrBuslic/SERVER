@@ -573,6 +573,7 @@ public slots:
 
 	int VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA);
 	int ZADAT_DANNYE(int A, int P_A, QVariantList SDN_);
+	int ZADAT_DANNYE_OS(int A, int P_A, QVariantList SDN_, int OS);
 	///////////////
 	int USTANOVIT_OBMEN_MKO(int NOMER);
 	int USTANOVIT_LINIYA_MKO(QString LINIYA);
