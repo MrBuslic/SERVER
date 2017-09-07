@@ -20,6 +20,7 @@ void RPC_PARSER::form_client_h()
 	out << QString("	RPC_%1_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName(\"%1_slot_obj\");}\n").arg(server_name);
 	out << "	virtual void connect_to_server();\n";
 	out << "	////////////////////////////////////\n";
+	out << "public slots:\n";
 	for (int i = 0; i < slot_list.length(); ++i)
 	{
 		
