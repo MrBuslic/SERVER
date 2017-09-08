@@ -46,6 +46,7 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/kpa_mch_socket_rpc.h
                     ${PROJECT_SOURCE_DIR}/../COMMonitor/monitor_rpc.cpp
 )
 
+
 link_directories(${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 ADD_KPA_COMPONENTS(KPA_MCH_Devices_2 KPA_MCH_Operators_2 IKNS PK-MT KIP)

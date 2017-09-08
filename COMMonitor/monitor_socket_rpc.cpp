@@ -197,7 +197,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		while (1)
 		{
 			tmp_bytes = rpc_socket->bytesAvailable();
-			if (tmp_bytes == tmp_size)
+			if (tmp_bytes >= tmp_size)
 			break;
 			rpc_socket->waitForReadyRead(500);
 		}
@@ -269,7 +269,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			while (1)
 			{
 				tmp_bytes = rpc_socket->bytesAvailable();
-				if (tmp_bytes == tmp_size)
+				if (tmp_bytes >= tmp_size)
 					break;
 				rpc_socket->waitForReadyRead(100);
 			}

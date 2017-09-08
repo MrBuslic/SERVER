@@ -174,7 +174,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		while (1)\n";
 	out << "		{\n";
 	out << "			tmp_bytes = rpc_socket->bytesAvailable();\n";
-	out << "			if (tmp_bytes == tmp_size)\n";
+	out << "			if (tmp_bytes >= tmp_size)\n";
 	out << "			break;\n";
 	out << "			rpc_socket->waitForReadyRead(500);\n";
 	out << "		}\n";
@@ -251,7 +251,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "			while (1)\n";
 	out << "			{\n";
 	out << "				tmp_bytes = rpc_socket->bytesAvailable();\n";
-	out << "				if (tmp_bytes == tmp_size)\n";
+	out << "				if (tmp_bytes >= tmp_size)\n";
 	out << "					break;\n";
 	out << "				rpc_socket->waitForReadyRead(100);\n";
 	out << "			}\n";

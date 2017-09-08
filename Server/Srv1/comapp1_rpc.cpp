@@ -1037,7 +1037,6 @@ int RPC_comapp1_SLOT_Object::ZADAT_DANNYE_OS(int A, int P_A, QVariantList SDN_, 
 	tmp_list << QVariant(OS);
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call ZADAT_DANNYE_OS");
 	dynamic_call("ZADAT_DANNYE_OS(int, int, QVariantList, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished call ZADAT_DANNYE_OS");
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished ZADAT_DANNYE_OS");
 	return res.toInt();
 }
