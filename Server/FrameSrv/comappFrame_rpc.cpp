@@ -171,196 +171,202 @@ void RPC_comappFrame_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 void RPC_comappFrame_SIGNAL_Object::read_data()
 {
 	int tmp_size;
-	int tmp_bytes = _sock->bytesAvailable();
-	if (tmp_bytes < 4)
-		return;
-	QByteArray tmp_size_arr = _sock->read(4);
-	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
-	tmp_size_stream >> tmp_size;
-	while (1)
+	while (_sock->bytesAvailable())
 	{
-		tmp_bytes = _sock->bytesAvailable();
-		if (tmp_bytes == tmp_size)
-			break;
-		_sock->waitForReadyRead(500);
-	}
-	SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
-	QByteArray tmp_arr = _sock->read(tmp_size);
-	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
-	while(!tmp_stream.atEnd())
-	{
-		QString op_name;
-		tmp_stream >> op_name;
+		int tmp_bytes = _sock->bytesAvailable();
+		while (tmp_bytes < 4)
+		{
+			_sock->waitForReadyRead(100);
+			tmp_bytes = _sock->bytesAvailable();
+		}
+		QByteArray tmp_size_arr = _sock->read(4);
+		QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+		tmp_size_stream >> tmp_size;
+		while (1)
+		{
+			tmp_bytes = _sock->bytesAvailable();
+			if (tmp_bytes >= tmp_size)
+				break;
+			_sock->waitForReadyRead(500);
+		}
+		SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
+		QByteArray tmp_arr = _sock->read(tmp_size);
+		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
+		while(!tmp_stream.atEnd())
+		{
+			QString op_name;
+			tmp_stream >> op_name;
 
-		SRPCSignalClass::Instance().toLog("comappFrame new signal " + op_name);
+			SRPCSignalClass::Instance().toLog("comappFrame new signal " + op_name);
 
-		if (op_name == "toFrameLog(QString)")
-		{
-			QString str;
-			tmp_stream >> str;
-			emit toFrameLog(str);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "timeStamp(QString&)")
-		{
-			QString tim_str;
-			tmp_stream >> tim_str;
-			emit timeStamp(tim_str);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QVariantList return_list;
-			return_list << QVariant(tim_str);
-			tmp_stream2 << return_list;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "dataFromFrame(QVariantList)")
-		{
-			QVariantList frame_data;
-			tmp_stream >> frame_data;
-			emit dataFromFrame(frame_data);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "SelfTestStart(QString)")
-		{
-			QString msg;
-			tmp_stream >> msg;
-			emit SelfTestStart(msg);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "SelfTestComplete(QString)")
-		{
-			QString msg;
-			tmp_stream >> msg;
-			emit SelfTestComplete(msg);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "toProtocols(QString)")
-		{
-			QString message;
-			tmp_stream >> message;
-			emit toProtocols(message);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "toLogs(QString, int)")
-		{
-			QString message;
-			tmp_stream >> message;
-			int msgType;
-			tmp_stream >> msgType;
-			emit toLogs(message, msgType);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "emitAskReconnect(QString, int&)")
-		{
-			QString service_name;
-			tmp_stream >> service_name;
-			int return_code;
-			tmp_stream >> return_code;
-			emit emitAskReconnect(service_name, return_code);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QVariantList return_list;
-			return_list << QVariant(service_name);
-			return_list << QVariant(return_code);
-			tmp_stream2 << return_list;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "emitRemoteCall(QString, QVariantList&, int&)")
-		{
-			QString name;
-			tmp_stream >> name;
-			QVariantList args;
-			tmp_stream >> args;
-			int res;
-			tmp_stream >> res;
-			emit emitRemoteCall(name, args, res);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QVariantList return_list;
-			return_list << QVariant(name);
-			return_list << QVariant(args);
-			return_list << QVariant(res);
-			tmp_stream2 << return_list;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
-		}
-		if (op_name == "keepAlive()")
-		{
-			emit keepAlive();
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			if (op_name == "toFrameLog(QString)")
+			{
+				QString str;
+				tmp_stream >> str;
+				emit toFrameLog(str);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "timeStamp(QString&)")
+			{
+				QString tim_str;
+				tmp_stream >> tim_str;
+				emit timeStamp(tim_str);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QVariantList return_list;
+				return_list << QVariant(tim_str);
+				tmp_stream2 << return_list;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "dataFromFrame(QVariantList)")
+			{
+				QVariantList frame_data;
+				tmp_stream >> frame_data;
+				emit dataFromFrame(frame_data);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "SelfTestStart(QString)")
+			{
+				QString msg;
+				tmp_stream >> msg;
+				emit SelfTestStart(msg);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "SelfTestComplete(QString)")
+			{
+				QString msg;
+				tmp_stream >> msg;
+				emit SelfTestComplete(msg);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "toProtocols(QString)")
+			{
+				QString message;
+				tmp_stream >> message;
+				emit toProtocols(message);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "toLogs(QString, int)")
+			{
+				QString message;
+				tmp_stream >> message;
+				int msgType;
+				tmp_stream >> msgType;
+				emit toLogs(message, msgType);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "emitAskReconnect(QString, int&)")
+			{
+				QString service_name;
+				tmp_stream >> service_name;
+				int return_code;
+				tmp_stream >> return_code;
+				emit emitAskReconnect(service_name, return_code);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QVariantList return_list;
+				return_list << QVariant(service_name);
+				return_list << QVariant(return_code);
+				tmp_stream2 << return_list;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "emitRemoteCall(QString, QVariantList&, int&)")
+			{
+				QString name;
+				tmp_stream >> name;
+				QVariantList args;
+				tmp_stream >> args;
+				int res;
+				tmp_stream >> res;
+				emit emitRemoteCall(name, args, res);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QVariantList return_list;
+				return_list << QVariant(name);
+				return_list << QVariant(args);
+				return_list << QVariant(res);
+				tmp_stream2 << return_list;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
+			if (op_name == "keepAlive()")
+			{
+				emit keepAlive();
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comappFrame signal finished " + op_name);
+			}
 		}
 	}
 }

@@ -6,7 +6,7 @@
 
 #include "omnibus.h"
 
-OMNIBUS_INTERFACE::OMNIBUS_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(true)
+OMNIBUS_INTERFACE::OMNIBUS_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(true), card_num(card)
 {
 	if(core < 0 || core >= CORE_MAX)
 		throw std::invalid_argument("Неверно задан номер ядра");
@@ -29,7 +29,6 @@ OMNIBUS_INTERFACE::OMNIBUS_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(tr
 		if(errval)
 			throw OMNI_CORE_Error((boost::format("Ошибка инициализации евент лога на ядре %i (%s).") 
 															% core % BTICard_ErrDescStr(errval,hCard)).str().c_str(), errval);
-
 	}
 	catch(...)
 	{
