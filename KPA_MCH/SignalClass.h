@@ -94,14 +94,16 @@ public:
 		}
 		if (!monitor_slot_thr.wait_connected(3))
 			return false;
-		if (!monitor_signal_thr.isRunning())
+		if (_signal_port)
 		{
-			monitor_signal_thr.set_connection_params(_addr, _signal_port);
-			monitor_signal_thr.start();
+			if (!monitor_signal_thr.isRunning())
+			{
+				monitor_signal_thr.set_connection_params(_addr, _signal_port);
+				monitor_signal_thr.start();
+			}
+			if (!monitor_signal_thr.wait_connected(3))
+				return false;
 		}
-		if (!monitor_signal_thr.wait_connected(3))
-			return false;
-
 		return true;
 	}
 public slots:

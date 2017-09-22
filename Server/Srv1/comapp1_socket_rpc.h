@@ -58,6 +58,7 @@ public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
+	void send_signal_func(QByteArray* _arr);
 	QTcpSocket* rpc_socket;
 	QMutex signal_mutex;
 	MApplication* app;
@@ -166,6 +167,7 @@ public:
 	QVariant VKLYUCHIT_BECH(QVariantList& _values);
 	QVariant VYDAT_DIR(QVariantList& _values);
 	QVariant ZADAT_DANNYE(QVariantList& _values);
+	QVariant ZADAT_DANNYE_OS(QVariantList& _values);
 	QVariant USTANOVIT_OBMEN_MKO(QVariantList& _values);
 	QVariant USTANOVIT_LINIYA_MKO(QVariantList& _values);
 	QVariant USTANOVIT_ISKAZHENIYA_MKO(QVariantList& _values);

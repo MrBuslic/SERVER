@@ -115,29 +115,34 @@ void RPC_PARSER::form_client_cpp()
 	//out << "	QByteArray tmp_arr = _sock->read(_sock->bytesAvailable());\n";
 
 	out << "	int tmp_size;\n";
-	out << "	int tmp_bytes = _sock->bytesAvailable();\n";
-	out << "	if (tmp_bytes < 4)\n";
-	out << "		return;\n";
-	out << "	QByteArray tmp_size_arr = _sock->read(4);\n";
-	out << "	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);\n";
-	out << "	tmp_size_stream >> tmp_size;\n";
-	out << "	while (1)\n";
+	out << "	while (_sock->bytesAvailable())\n";
 	out << "	{\n";
-	out << "		tmp_bytes = _sock->bytesAvailable();\n";
-	out << "		if (tmp_bytes == tmp_size)\n";
-	out << "			break;\n";
-	out << "		_sock->waitForReadyRead(500);\n";
-	out << "	}\n";
-	out << "	SRPCSignalClass::Instance().toLog(QString(\"\%1 signal new data \%2 bytes\").arg(objectName()).arg(tmp_size));\n";
-	out << "	QByteArray tmp_arr = _sock->read(tmp_size);\n";
+	out << "		int tmp_bytes = _sock->bytesAvailable();\n";
+	out << "		while (tmp_bytes < 4)\n";
+	out << "		{\n";
+	out << "			_sock->waitForReadyRead(100);\n";
+	out << "			tmp_bytes = _sock->bytesAvailable();\n";
+	out << "		}\n";
+	out << "		QByteArray tmp_size_arr = _sock->read(4);\n";
+	out << "		QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);\n";
+	out << "		tmp_size_stream >> tmp_size;\n";
+	out << "		while (1)\n";
+	out << "		{\n";
+	out << "			tmp_bytes = _sock->bytesAvailable();\n";
+	out << "			if (tmp_bytes >= tmp_size)\n";
+	out << "				break;\n";
+	out << "			_sock->waitForReadyRead(500);\n";
+	out << "		}\n";
+	out << "		SRPCSignalClass::Instance().toLog(QString(\"\%1 signal new data \%2 bytes\").arg(objectName()).arg(tmp_size));\n";
+	out << "		QByteArray tmp_arr = _sock->read(tmp_size);\n";
 
-	out << "	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);\n";
-	out << "	while(!tmp_stream.atEnd())\n";
-	out << "	{\n";
-	out << "		QString op_name;\n";
-	out << "		tmp_stream >> op_name;\n";
+	out << "		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);\n";
+	out << "		while(!tmp_stream.atEnd())\n";
+	out << "		{\n";
+	out << "			QString op_name;\n";
+	out << "			tmp_stream >> op_name;\n";
 	out << "\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 new signal \" + op_name);\n").arg(server_name);
+	out << QString("			SRPCSignalClass::Instance().toLog(\"%1 new signal \" + op_name);\n").arg(server_name);
 	out << "\n";
 
 	for (int i = 0; i < signal_list.length(); ++i)
@@ -154,8 +159,8 @@ void RPC_PARSER::form_client_cpp()
 			param_str_list << tmp_param_str;
 			param_str_list2 << signal_list.at(i)._params.at(j).param_name;
 		}
-		out << QString("		if (op_name == \"%1(%2)\")\n").arg(signal_list.at(i).slot_name).arg(param_str_list.join(", "));
-		out << "		{\n";
+		out << QString("			if (op_name == \"%1(%2)\")\n").arg(signal_list.at(i).slot_name).arg(param_str_list.join(", "));
+		out << "			{\n";
 		bool need_return = false;
 		for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
 		{
@@ -165,29 +170,28 @@ void RPC_PARSER::form_client_cpp()
 				tmp_type.chop(1);
 				need_return = true;
 			}
-			out << QString("			%1 %2;\n").arg(tmp_type).arg(signal_list.at(i)._params.at(j).param_name);
-			out << QString("			tmp_stream >> %1;\n").arg(signal_list.at(i)._params.at(j).param_name);
+			out << QString("				%1 %2;\n").arg(tmp_type).arg(signal_list.at(i)._params.at(j).param_name);
+			out << QString("				tmp_stream >> %1;\n").arg(signal_list.at(i)._params.at(j).param_name);
 
 		}
-		out << QString("			emit %1(%2);\n").arg(signal_list.at(i).slot_name).arg(param_str_list2.join(", "));
-		out << "			QByteArray tmp_arr2;\n";
-		out << "			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);\n";
-		out << "			tmp_stream2 << op_name;\n";
+		out << QString("				emit %1(%2);\n").arg(signal_list.at(i).slot_name).arg(param_str_list2.join(", "));
+		out << "				QByteArray tmp_arr2;\n";
+		out << "				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);\n";
+		out << "				tmp_stream2 << op_name;\n";
 		if (need_return)
 		{
-			out << "			QVariantList return_list;\n";
+			out << "				QVariantList return_list;\n";
 			for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
-				out << QString("			return_list << QVariant(%1);\n").arg(signal_list.at(i)._params.at(j).param_name);
-			out << "			tmp_stream2 << return_list;\n";
+				out << QString("				return_list << QVariant(%1);\n").arg(signal_list.at(i)._params.at(j).param_name);
+			out << "				tmp_stream2 << return_list;\n";
 		}
-		out << "			QByteArray tmp_arr3;\n";
-		out << "			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);\n";
-		out << "			tmp_stream3 << tmp_arr2.size();\n";
-		out << "			_sock->write(tmp_arr3 + tmp_arr2);\n";
-		out << "			_sock->waitForBytesWritten(3000);\n";
-		out << QString("			SRPCSignalClass::Instance().toLog(\"%1 signal finished \" + op_name);\n").arg(server_name);
-		out << "		}\n";
-
+		out << "				QByteArray tmp_arr3;\n";
+		out << "				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);\n";
+		out << "				tmp_stream3 << tmp_arr2.size();\n";
+		out << "				_sock->write(tmp_arr3 + tmp_arr2);\n";
+		out << "				_sock->waitForBytesWritten(3000);\n";
+		out << QString("				SRPCSignalClass::Instance().toLog(\"%1 signal finished \" + op_name);\n").arg(server_name);
+		out << "			}\n";
 	}
 
 
@@ -197,6 +201,7 @@ void RPC_PARSER::form_client_cpp()
 	//out << "			tmp_stream >> message_list;\n";
 	//out << "			emit toLogList(message_list);\n";
 	//out << "		}\n";
+	out << "		}\n";
 	out << "	}\n";
 	out << "}\n";
 	out << "\n";

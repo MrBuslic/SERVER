@@ -79,7 +79,7 @@ void ListenersCommitter::ProcessMessages()
 	{
 		while (!msgs_1.empty())
 		{
-			OMNI_msg msg_1(nullptr, nullptr);
+			OMNI_msg msg_1(nullptr, nullptr, 0);
 			{
 				QMutexLocker lock(&list_mutex);
 				if (msgs_1.empty())

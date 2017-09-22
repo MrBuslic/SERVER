@@ -42,6 +42,7 @@ public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
+	void send_signal_func(QByteArray* _arr);
 	QTcpSocket* rpc_socket;
 	QMutex signal_mutex;
 	MBK07Appl* app;

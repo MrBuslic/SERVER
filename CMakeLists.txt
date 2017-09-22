@@ -111,6 +111,10 @@ add_custom_target ( clean_hash_files
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi1\\bkoi1.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi2\\bkoi2.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi3\\bkoi3.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\mbk04\\mbk04.hash"
 
 										COMMENT "Cleaning RPC hash done")		
 set_target_properties ( clean_hash_files PROPERTIES
@@ -172,6 +176,9 @@ SET_PROPERTY(TARGET mbk04   PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET MBK07	 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET kpa_mch2 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET mkpd PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET bkoisrv1 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET bkoisrv2 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET bkoisrv3 PROPERTY FOLDER "Servers")
 
 SET_PROPERTY(TARGET BTI1553  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET BTICARD  PROPERTY FOLDER	 "Stubs")

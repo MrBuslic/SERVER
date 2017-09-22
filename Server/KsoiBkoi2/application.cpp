@@ -403,12 +403,13 @@ bool MApplication::ask_user(QString message, int _default)
 
 
 ////////////////////to do GET IN THE FCKN MODULE?!
-int MApplication::maxFrames()
+int MApplication::maxFrames(const QString& mode)
 {
-	int default_val = 250;
+	int default_val = MAX_FRAMES_IN_MEMORY;
 
 	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname,
 		QSettings::IniFormat);
+
 	QString key = "max_frames";
 	if (!settings.contains(key))
 	{
@@ -418,6 +419,19 @@ int MApplication::maxFrames()
 	int val = settings.value(key, default_val).toInt();
 	if (val <= 0)
 		val = default_val;
+	if (mode == "ПИ15")
+	{
+		if (val > MAX_FRAMES_IN_MEMORY)
+			val = MAX_FRAMES_IN_MEMORY;
+	}
+	else
+	{
+		if ((mode == "ВТФ") && (val > 3000))
+			val = 3000;
+	}
+	if (val > 22000)
+		val = 22000;
+
 
 	return val;
 }

@@ -177,6 +177,9 @@ public:
 	CHANNELS getSelectedChannel();
 	///Получить канал обмена с абонентом
 	CHANNELS getTargetChannel();
+
+	///Получить канал обмена с абонентом
+	CHANNELS getSelectedChannelAb(int addr);
 	int getReserveChan()
 	{
 		return reserve_chan;
