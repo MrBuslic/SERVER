@@ -70,7 +70,7 @@ public:
 			throw std::exception("Указанное устройство не ожидается");
 		if (itr.value() == NULL)
 			throw std::exception("Зависимость не указана");
-		return boost::shared_dynamic_cast<T, HWDevice>(itr.value());
+		return boost::dynamic_pointer_cast<T, HWDevice>(itr.value());
 	}
 	///Признак протестированного устройства
 	bool tested;
@@ -390,7 +390,7 @@ public:
 	{
 		DEVICE_LIST::iterator itr = lst_device.find(device_name);
 		if (itr != lst_device.end())
-			return boost::shared_static_cast<T, HWDevice>(*itr);
+			return boost::static_pointer_cast<T, HWDevice>(*itr);
 		boost::shared_ptr<T> res = boost::shared_ptr<T>(new T(/*делается из-за странной необходимости VXI устройств потреблять неконстантный указатель на строку с адресом*/
 																const_cast<ViRsrc>(addr)));
 		lst_device[device_name] = res;

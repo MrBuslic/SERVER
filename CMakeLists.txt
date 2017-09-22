@@ -39,12 +39,12 @@ find_package (Boost 1.47.0 REQUIRED)
 find_package (Qt5Core)
 find_package (Qt5Widgets)
 find_package (Qt5Network)
+find_package (Qt5SerialPort)
 find_package (Qt5AxContainer)
 find_package (Qt5AxServer)
 
 
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash )
-
 
 include("ComponentModify.txt")
 
@@ -134,6 +134,7 @@ add_subdirectory(Server/KsoiBkoi1)
 add_subdirectory(Server/KsoiBkoi2)
 add_subdirectory(Server/KsoiBkoi3)
 add_subdirectory(Server/FrameSrv)
+add_subdirectory(Server/mkpd)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
 add_subdirectory(KPA_MCH)
@@ -170,6 +171,7 @@ SET_PROPERTY(TARGET COMMon   PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET mbk04   PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET MBK07	 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET kpa_mch2 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET mkpd PROPERTY FOLDER "Servers")
 
 SET_PROPERTY(TARGET BTI1553  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET BTICARD  PROPERTY FOLDER	 "Stubs")
