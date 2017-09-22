@@ -49,7 +49,7 @@ void RPC_bkoi3_SIGNAL_Thread::run()
 	exec();
 }
 
-void RPC_main_server_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
+void RPC_bkoi3_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
 {
 	QByteArray tmp_arr2;
 	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -62,97 +62,97 @@ void RPC_main_server_SIGNAL_Object::send_connect(QString signal_name, bool _conn
 	_sock->waitForBytesWritten(3000);
 }
 
-void RPC_main_server_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
+void RPC_bkoi3_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 {
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::SelfTestStart)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::SelfTestStart)) {
 		SRPCSignalClass::Instance().toLog("SelfTestStart connected");
 		emit connect_signal("SelfTestStart(QString)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::SelfTestComplete)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::SelfTestComplete)) {
 		SRPCSignalClass::Instance().toLog("SelfTestComplete connected");
 		emit connect_signal("SelfTestComplete(QString)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::QueryOption)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::QueryOption)) {
 		SRPCSignalClass::Instance().toLog("QueryOption connected");
 		emit connect_signal("QueryOption(QString, int&)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::toProtocols)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toProtocols)) {
 		SRPCSignalClass::Instance().toLog("toProtocols connected");
 		emit connect_signal("toProtocols(QString)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::toLogs)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toLogs)) {
 		SRPCSignalClass::Instance().toLog("toLogs connected");
 		emit connect_signal("toLogs(QString, int)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::toLogsList)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toLogsList)) {
 		SRPCSignalClass::Instance().toLog("toLogsList connected");
 		emit connect_signal("toLogsList(QVariantList)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::changeStatus)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::changeStatus)) {
 		SRPCSignalClass::Instance().toLog("changeStatus connected");
 		emit connect_signal("changeStatus(QString, QString, QString)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::emitAskReconnect)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::emitAskReconnect)) {
 		SRPCSignalClass::Instance().toLog("emitAskReconnect connected");
 		emit connect_signal("emitAskReconnect(QString, int&)", true);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::emitRemoteCall)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::emitRemoteCall)) {
 		SRPCSignalClass::Instance().toLog("emitRemoteCall connected");
 		emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", true);
 	}
 }
 
-void RPC_main_server_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
+void RPC_bkoi3_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::SelfTestStart)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::SelfTestStart)) {
 		SRPCSignalClass::Instance().toLog("SelfTestStart disconnected");
 		emit connect_signal("SelfTestStart(QString)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::SelfTestComplete)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::SelfTestComplete)) {
 		SRPCSignalClass::Instance().toLog("SelfTestComplete disconnected");
 		emit connect_signal("SelfTestComplete(QString)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::QueryOption)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::QueryOption)) {
 		SRPCSignalClass::Instance().toLog("QueryOption disconnected");
 		emit connect_signal("QueryOption(QString, int&)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::toProtocols)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toProtocols)) {
 		SRPCSignalClass::Instance().toLog("toProtocols disconnected");
 		emit connect_signal("toProtocols(QString)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::toLogs)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toLogs)) {
 		SRPCSignalClass::Instance().toLog("toLogs disconnected");
 		emit connect_signal("toLogs(QString, int)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::toLogsList)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toLogsList)) {
 		SRPCSignalClass::Instance().toLog("toLogsList disconnected");
 		emit connect_signal("toLogsList(QVariantList)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::changeStatus)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::changeStatus)) {
 		SRPCSignalClass::Instance().toLog("changeStatus disconnected");
 		emit connect_signal("changeStatus(QString, QString, QString)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::emitAskReconnect)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::emitAskReconnect)) {
 		SRPCSignalClass::Instance().toLog("emitAskReconnect disconnected");
 		emit connect_signal("emitAskReconnect(QString, int&)", false);
 	}
 	else
-	if (signal == QMetaMethod::fromSignal(&RPC_main_server_SIGNAL_Object::emitRemoteCall)) {
+	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::emitRemoteCall)) {
 		SRPCSignalClass::Instance().toLog("emitRemoteCall disconnected");
 		emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", false);
 	}

@@ -755,7 +755,7 @@ bool OMNIBUSModule::wait_for_messages(int sub_addr, int wait_time, int _code)
 
 	auto waiter = boost::shared_ptr<TPOMessageWaiter>(new TPOMessageWaiter(wait_time, _code));
 	abonent->setBlockingListener(sub_addr,
-		boost::shared_polymorphic_cast<Listener, TPOMessageWaiter>(waiter), wait_time);
+		boost::dynamic_pointer_cast<Listener, TPOMessageWaiter>(waiter), wait_time);
 	abonent->reset_listeners();
 	Listen(abonent, boost::shared_ptr<BaseSaver>(new MKPA_MKOReader(this)));
 

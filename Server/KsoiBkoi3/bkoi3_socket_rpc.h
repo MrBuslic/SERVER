@@ -9,6 +9,7 @@
 
 #include <QWidget>
 #include <QTextEdit>
+#include <QWaitCondition>
 
 #include "rpc_loger.h"
 struct SignalData

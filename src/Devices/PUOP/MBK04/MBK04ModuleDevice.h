@@ -53,7 +53,7 @@ public:
 	}
 	void set_ols_by_num(int num, boost::shared_ptr<HWDevice> _dev)
 	{
-		olses[num] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+		olses[num] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 		olses[num]->mbk04_init();
 	}
 	void set_ols_data(int num, int _periods, const QByteArray& _mask, const QByteArray& _values);
