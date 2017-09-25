@@ -20,6 +20,7 @@ void RPC_PARSER::form_client_h()
 	out << QString("	RPC_%1_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName(\"%1_slot_obj\");}\n").arg(server_name);
 	out << "	virtual void connect_to_server();\n";
 	out << "	////////////////////////////////////\n";
+	out << "public slots:\n";
 	for (int i = 0; i < slot_list.length(); ++i)
 	{
 		
@@ -60,7 +61,11 @@ void RPC_PARSER::form_client_h()
 	out << "{\n";
 	out << "	Q_OBJECT\n";
 	out << "public:\n";
-	out << QString("	RPC_%1_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port) {this->QObject::setObjectName(\"%1_signal_obj\");}\n").arg(server_name);
+	out << QString("	RPC_%1_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)\n").arg(server_name);
+	out << "	{\n";
+	out << QString("		this->QObject::setObjectName(\"%1_signal_obj\");\n").arg(server_name);
+	out << "		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); \n";
+	out << "	}\n";
 	out << "	virtual void connect_to_server();\n";
 	out << "public slots:\n";
 	out << "	void read_data();\n";

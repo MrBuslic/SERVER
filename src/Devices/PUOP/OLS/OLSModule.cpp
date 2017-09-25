@@ -99,10 +99,10 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 		//SErrorLog::Instance().writeln("string end copy ols");
 		OLSModuleDevice::string_end_mutex.unlock();
 		//SErrorLog::Instance().writeln("string end mutex unlocked from ols");
-	//}
-	//	
-	//if (stateKR & 0xF)
-	//{
+	}
+		
+	if ((stateKR & 0xF) || (stateKF & 0xF))
+	{
 		OLSModuleDevice::received++;
 		unsigned int device_slot;
 		viGetAttribute(vi, VI_ATTR_SLOT, &device_slot);//0x3FFF00E8

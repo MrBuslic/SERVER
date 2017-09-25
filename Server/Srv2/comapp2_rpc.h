@@ -10,6 +10,7 @@ public:
 	RPC_comapp2_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("comapp2_slot_obj");}
 	virtual void connect_to_server();
 	////////////////////////////////////
+public slots:
 	void set_i_ctrl(bool _ctrl);
 	void SetNPKError(int code, QString err);
 	void WaitTPOError(QString msg);
@@ -143,7 +144,11 @@ class RPC_comapp2_SIGNAL_Object : public RPC_SIGNAL_Object
 {
 	Q_OBJECT
 public:
-	RPC_comapp2_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port) {this->QObject::setObjectName("comapp2_signal_obj");}
+	RPC_comapp2_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
+	{
+		this->QObject::setObjectName("comapp2_signal_obj");
+		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
+	}
 	virtual void connect_to_server();
 public slots:
 	void read_data();

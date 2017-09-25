@@ -91,60 +91,66 @@ void RPC_mbk07_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 void RPC_mbk07_SIGNAL_Object::read_data()
 {
 	int tmp_size;
-	int tmp_bytes = _sock->bytesAvailable();
-	if (tmp_bytes < 4)
-		return;
-	QByteArray tmp_size_arr = _sock->read(4);
-	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
-	tmp_size_stream >> tmp_size;
-	while (1)
+	while (_sock->bytesAvailable())
 	{
-		tmp_bytes = _sock->bytesAvailable();
-		if (tmp_bytes == tmp_size)
-			break;
-		_sock->waitForReadyRead(500);
-	}
-	SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
-	QByteArray tmp_arr = _sock->read(tmp_size);
-	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
-	while(!tmp_stream.atEnd())
-	{
-		QString op_name;
-		tmp_stream >> op_name;
-
-		SRPCSignalClass::Instance().toLog("mbk07 new signal " + op_name);
-
-		if (op_name == "toLog(QString, int)")
+		int tmp_bytes = _sock->bytesAvailable();
+		while (tmp_bytes < 4)
 		{
-			QString message;
-			tmp_stream >> message;
-			int code;
-			tmp_stream >> code;
-			emit toLog(message, code);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			_sock->waitForReadyRead(100);
+			tmp_bytes = _sock->bytesAvailable();
 		}
-		if (op_name == "toProtocol(QString)")
+		QByteArray tmp_size_arr = _sock->read(4);
+		QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+		tmp_size_stream >> tmp_size;
+		while (1)
 		{
-			QString message;
-			tmp_stream >> message;
-			emit toProtocol(message);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			QByteArray tmp_arr3;
-			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-			tmp_stream3 << tmp_arr2.size();
-			_sock->write(tmp_arr3 + tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			tmp_bytes = _sock->bytesAvailable();
+			if (tmp_bytes >= tmp_size)
+				break;
+			_sock->waitForReadyRead(500);
+		}
+		SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
+		QByteArray tmp_arr = _sock->read(tmp_size);
+		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
+		while(!tmp_stream.atEnd())
+		{
+			QString op_name;
+			tmp_stream >> op_name;
+
+			SRPCSignalClass::Instance().toLog("mbk07 new signal " + op_name);
+
+			if (op_name == "toLog(QString, int)")
+			{
+				QString message;
+				tmp_stream >> message;
+				int code;
+				tmp_stream >> code;
+				emit toLog(message, code);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			}
+			if (op_name == "toProtocol(QString)")
+			{
+				QString message;
+				tmp_stream >> message;
+				emit toProtocol(message);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			}
 		}
 	}
 }

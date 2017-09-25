@@ -455,7 +455,7 @@ void OMNIBUSModule::Apply_commandImpl(const QString& IMYA, int A, int P_A, const
 	else
 	{
 		OMNI_COMMAND::const_iterator cmd = commands.find(IMYA);
-		CHANNELS chan = (**this)->auto_bus ? CHANNELS((**this)->mko_addresses[A]) : (**this)->getSelectedChannel();
+		CHANNELS chan = (**this)->getSelectedChannelAb(A);
 		if(cmd == commands.end())//если команда не найдена, то это скорее всего Ф4
 		{
 			F4_COMMAND f4_code;

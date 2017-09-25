@@ -22,6 +22,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 
 	try
 	{
+		QThread::currentThread()->setObjectName("main_thread");
 		mko_monitor = &SMko_Monitor::Instance();
 		mko_monitor->add_client();
 

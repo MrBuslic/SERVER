@@ -7,6 +7,11 @@
 
 SINGLETON_DEF(FOIModule);
 
+CHANNELS OMNIBUSModuleDevice::getSelectedChannelAb(int addr)
+{
+	return auto_bus ? CHANNELS(mko_addresses[addr]) : getSelectedChannel();
+}
+
 OMNIBUSModuleDevice::OMNIBUSModuleDevice(char* _corenum) : HWDevice(), auto_bus(false), OMNIBUS_INTERFACE(CARD_1, static_cast<CORE_NUM>(QString(_corenum).toInt())), reserve_chan(false)
 {
 	f4_commands["ИСХ"]			= REINIT;

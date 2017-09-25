@@ -153,6 +153,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		file_prof(QString("c:/%1_monitor_core_profiler.txt")
 			.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
 {
+	this->setObjectName("Mko_Monitor");
 	pHelper = std::unique_ptr<MonCyclogramService>(new MonCyclogramService(this));
 	pListenerHelper = std::unique_ptr<MonListenerService>(new MonListenerService(this));
 
@@ -231,8 +232,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
 	log_timer.start(KEEP_ALIVE_DELAY);
 
-	connect(pTMS_Listener.get(), SIGNAL(tmChanged(QVariantList)), this, SIGNAL(tmChanged(QVariantList)));
-	connect(pTMS_Listener.get(), SIGNAL(toProtocolList(QVariantList)), this, SIGNAL(toProtocolList(QVariantList)));
+	connect(pTMS_Listener.get(), SIGNAL(tmChanged(QVariantList)), this, SIGNAL(tmChanged(QVariantList)), Qt::DirectConnection);
+	connect(pTMS_Listener.get(), SIGNAL(toProtocolList(QVariantList)), this, SIGNAL(toProtocolList(QVariantList)), Qt::DirectConnection);
 }
 
 Mko_Monitor::~Mko_Monitor()
@@ -322,11 +323,11 @@ void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
 
-	//if (omnibus2 != OMNI_PTR())
-	//{
-		//tmp_mon = omnibus2->getMonitor();
-		//tmp_mon->fetch_all_chans(msgs);
-	//}
+	if (omnibus2 != OMNI_PTR())
+	{
+		tmp_mon = omnibus2->getMonitor();
+		tmp_mon->fetch_all_chans(msgs);
+	}
 
 }
 
@@ -513,18 +514,18 @@ void Mko_Monitor::ReadMKOMessages()
 
 void Mko_Monitor::InitOmniInterface()
 {
-	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-//	omnibus = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+//	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+	omnibus = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
 	omnibus->addMonitor();
-	//try
-	//{
-	//	omnibus2 = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_2, CORE_1));
-	//}
-	//catch (std::exception)
-	//{
-	//	int bbb = 7;
-	//}
-	//omnibus2->addMonitor();
+	try
+	{
+		omnibus2 = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_2, CORE_2));
+	}
+	catch (std::exception)
+	{
+		int bbb = 7;
+	}
+	omnibus2->addMonitor();
 
 
 }
@@ -534,12 +535,11 @@ void Mko_Monitor::DeinitOmniInterface()
 	omnibus->removeMonitor();
 	omnibus.reset();
 
-	//if (omnibus2 != OMNI_PTR())
-	//{
-	//	omnibus2->removeMonitor();
-	//	omnibus2.reset();
-
-	//}
+	if (omnibus2 != OMNI_PTR())
+	{
+		omnibus2->removeMonitor();
+		omnibus2.reset();
+	}
 }
 
 void Mko_Monitor::reset_monitor()
