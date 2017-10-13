@@ -27,6 +27,26 @@ void AB_Imitator::turn_off()
 		omni_handler->removeAbonent(chan, addr, true);
 }
 
+void AB_Imitator::reset_all_data()
+{
+	QMutexLocker locker(&mutex);
+	//if (working)
+	//	return;
+	
+	const int MAX_SUBADDR_DATA = 32;
+	boost::scoped_array<unsigned short> words(new unsigned short[MAX_SUBADDR_DATA]);
+	std::fill(words.get(), words.get() + MAX_SUBADDR_DATA, 0);
+	OMNI_Abonent* abonent = omni_handler->getAbonent(chan, addr);
+	if (!abonent)
+		return;
+
+	for (int subaddr = 1; subaddr < 31; ++subaddr)
+	{
+		abonent->send_data_packet_async(subaddr, MAX_SUBADDR_DATA, words.get());
+		abonent->set_rwd(0);
+	}
+}
+
 void AB_Imitator::start_program()
 {
 	QMutexLocker locker(&mutex);
