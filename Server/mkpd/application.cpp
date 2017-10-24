@@ -171,8 +171,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<MFSKModule>();
 		addModule<PSH3620Module>();
 
-		addModule<STUFFModule>(false);
-		
+		addModule<STUFFModule>(false);		
 	}
 	catch (std::exception& err)
 	{
@@ -381,6 +380,80 @@ bool MApplication::ask_user(QString message, int _default)
 	if (flag > 0)
 		toProtocol(tr("Прервано по запросу оператора."));
 	return (flag==0);
+}
+
+void MApplication::SetCurrent(double current)
+{
+	getModuleReference<PSH3620Module>().SetCurrent(current);
+}
+
+double MApplication::GetCurrent()
+{
+	return getModuleReference<PSH3620Module>().GetCurrent();
+}
+
+void MApplication::SetVoltage(double volt)
+{
+	getModuleReference<PSH3620Module>().SetVoltage(volt);
+}
+
+double MApplication::GetVoltage()
+{
+	return getModuleReference<PSH3620Module>().GetVoltage();
+}
+
+double MApplication::MeasureCurrent()
+{
+	return getModuleReference<PSH3620Module>().MeasureCurrent();
+}
+
+double MApplication::MeasureVoltage()
+{
+	return getModuleReference<PSH3620Module>().MeasureVoltage();
+}
+
+void MApplication::StartOutput()
+{
+	getModuleReference<PSH3620Module>().SetOutput(true);
+}
+
+void MApplication::FinishOutput()
+{
+	getModuleReference<PSH3620Module>().SetOutput(false);
+}
+
+static int QVariantListToMask(const QVariantList& src)
+{
+	int channelMask = 0;
+
+	for (int nChan = 0; nChan < MFSKModuleDevice::CHANNELS; ++nChan)
+	{
+		bool ok;
+		int val = src[nChan].toInt(&ok);
+		if (!ok || (val < 0) || (val > 1))
+			throw std::exception("Недопустимое значение элемента массива");
+
+		if (val)
+			channelMask |= 1 << (nChan + 1);
+	}
+
+	return channelMask;
+
+}
+
+int MApplication::KOM_MFSK24E(QVariantList MASKA, int T)
+{
+	if (MASKA.length() != MFSKModuleDevice::CHANNELS)
+		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);
+
+	if (T <= 0)
+		LOG_AND_RETURN("Неверное значение времени", ARGUMENT_ERROR);
+
+	int channelMask = QVariantListToMask(MASKA);
+
+	(*SMFSKModule::Instance())->PulseChannels(channelMask, T);
+
+	return SUCCESS;
 }
 
 // TODO: remove?

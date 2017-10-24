@@ -6,7 +6,7 @@
 
 /**
 *	\class PSH_Err
-*	\brief Класс описывающий ошибки источники питания
+*	\brief Класс, описывающий ошибки источники питания
 */
 class PSH_Err : public std::exception
 {

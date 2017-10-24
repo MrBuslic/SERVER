@@ -167,6 +167,34 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
+	/**
+	*	\brief Получение текущей установленной силы тока
+	*	\return Текущая установленная сила тока
+	*/
+	double GetCurrent();
+	/**
+	*	\brief Получение текущего установленного напряжения
+	*	\return Текущее установленное напряжение
+	*/
+	double GetVoltage();
+	/**
+	*	\brief Измерение силы тока
+	*	\return Измеренная сила тока
+	*/
+	double MeasureCurrent();
+	/**
+	*	\brief Измерение напряжения
+	*	\return Измереннное напряжение
+	*/
+	double MeasureVoltage();
+	/**
+	*	\brief Коммутация каналов
+	*	\param MASKA Массив каналов
+	*	\param T Время
+	*	\return Код ошибки
+	*/
+	int KOM_MFSK24E(QVariantList MASKA, int T);
+
 private:
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
@@ -261,7 +289,24 @@ public slots:
 	 *	\see #FireTestEvent
 	 */
 	void TestAllModules();
-
+	/**
+	*	\brief Установка силы тока
+	*	\param current - требуемая сила тока
+	*/
+	void SetCurrent(double current);
+	/**
+	*	\brief Установка напряжения
+	*	\param volt - требуемое напряжение
+	*/
+	void SetVoltage(double volt);
+	/**
+	*	\brief Включение выдачи напряжения
+	*/
+	void StartOutput();
+	/**
+	*	\brief Отключение выдачи напряжения
+	*/
+	void FinishOutput();
 /////////////////////////////////////////////////////////
 public slots:
 /////////////////////////////////////////////////////////
