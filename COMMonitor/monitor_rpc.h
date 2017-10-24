@@ -1,6 +1,6 @@
 #ifndef MONITOR_RPC_H
 #define MONITOR_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_monitor_SLOT_Object : public RPC_SLOT_Object

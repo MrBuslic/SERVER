@@ -1,13 +1,13 @@
-#ifndef KPA_MCH_RPC_H
-#define KPA_MCH_RPC_H
+#ifndef KPA_MCH2_RPC_H
+#define KPA_MCH2_RPC_H
 #include <socket_rpc.h>
 
 
-class RPC_kpa_mch_SLOT_Object : public RPC_SLOT_Object
+class RPC_kpa_mch2_SLOT_Object : public RPC_SLOT_Object
 {
 	Q_OBJECT
 public:
-	RPC_kpa_mch_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("kpa_mch_slot_obj");}
+	RPC_kpa_mch2_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("kpa_mch2_slot_obj");}
 	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
@@ -55,26 +55,26 @@ public slots:
 	////////////////////////////////////
 };
 
-class RPC_kpa_mch_SLOT_Thread : public RPC_SLOT_Thread
+class RPC_kpa_mch2_SLOT_Thread : public RPC_SLOT_Thread
 {
 	Q_OBJECT
 public:
-	RPC_kpa_mch_SLOT_Thread() : RPC_SLOT_Thread() {this->QObject::setObjectName("kpa_mch_slot_thr");}
+	RPC_kpa_mch2_SLOT_Thread() : RPC_SLOT_Thread() {this->QObject::setObjectName("kpa_mch2_slot_thr");}
 	void run();
-	SLOT_OBJ_PTR get_obj() {return std::static_pointer_cast<RPC_SLOT_Object, RPC_kpa_mch_SLOT_Object>(rpc_obj);}
-	std::shared_ptr<RPC_kpa_mch_SLOT_Object> get_kpa_mch_obj() {return rpc_obj;}
+	SLOT_OBJ_PTR get_obj() {return std::static_pointer_cast<RPC_SLOT_Object, RPC_kpa_mch2_SLOT_Object>(rpc_obj);}
+	std::shared_ptr<RPC_kpa_mch2_SLOT_Object> get_kpa_mch2_obj() {return rpc_obj;}
 private:
-	std::shared_ptr<RPC_kpa_mch_SLOT_Object> rpc_obj;
+	std::shared_ptr<RPC_kpa_mch2_SLOT_Object> rpc_obj;
 
 };
 
-class RPC_kpa_mch_SIGNAL_Object : public RPC_SIGNAL_Object
+class RPC_kpa_mch2_SIGNAL_Object : public RPC_SIGNAL_Object
 {
 	Q_OBJECT
 public:
-	RPC_kpa_mch_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
+	RPC_kpa_mch2_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
 	{
-		this->QObject::setObjectName("kpa_mch_signal_obj");
+		this->QObject::setObjectName("kpa_mch2_signal_obj");
 		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
 	virtual void connect_to_server();
@@ -97,15 +97,15 @@ signals:
 	void keepAlive();
 };
 
-class RPC_kpa_mch_SIGNAL_Thread : public RPC_SIGNAL_Thread
+class RPC_kpa_mch2_SIGNAL_Thread : public RPC_SIGNAL_Thread
 {
 	Q_OBJECT
 public:
-	RPC_kpa_mch_SIGNAL_Thread() : RPC_SIGNAL_Thread() {this->QObject::setObjectName("kpa_mch_signal_thr");}
+	RPC_kpa_mch2_SIGNAL_Thread() : RPC_SIGNAL_Thread() {this->QObject::setObjectName("kpa_mch2_signal_thr");}
 	void run();
-	SIGNAL_OBJ_PTR get_obj() {return std::static_pointer_cast<RPC_SIGNAL_Object, RPC_kpa_mch_SIGNAL_Object>(rpc_obj);}
+	SIGNAL_OBJ_PTR get_obj() {return std::static_pointer_cast<RPC_SIGNAL_Object, RPC_kpa_mch2_SIGNAL_Object>(rpc_obj);}
 private:
-	std::shared_ptr<RPC_kpa_mch_SIGNAL_Object> rpc_obj;
+	std::shared_ptr<RPC_kpa_mch2_SIGNAL_Object> rpc_obj;
 };
 
 #endif

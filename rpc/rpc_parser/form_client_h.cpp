@@ -10,7 +10,7 @@ void RPC_PARSER::form_client_h()
 	QTextStream out(&out_file);
 	out << QString("#ifndef %1_RPC_H\n").arg(server_name.toUpper());
 	out << QString("#define %1_RPC_H\n").arg(server_name.toUpper());
-	out << "#include <socket_rpc.h>\n";
+	out << "#include \"socket_rpc.h\"\n";
 	out << "\n";
 	out << "\n";
 	out << QString("class RPC_%1_SLOT_Object : public RPC_SLOT_Object\n").arg(server_name);
