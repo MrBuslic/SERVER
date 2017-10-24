@@ -114,47 +114,47 @@ void RPC_kpa_mch1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::timeStamp)) {
 		SRPCSignalClass::Instance().toLog("timeStamp disconnected");
-		emit connect_signal("timeStamp(QString&)", false);
+		//emit connect_signal("timeStamp(QString&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::QueryOption)) {
 		SRPCSignalClass::Instance().toLog("QueryOption disconnected");
-		emit connect_signal("QueryOption(QString, int&)", false);
+		//emit connect_signal("QueryOption(QString, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toProtocols)) {
 		SRPCSignalClass::Instance().toLog("toProtocols disconnected");
-		emit connect_signal("toProtocols(QString)", false);
+		//emit connect_signal("toProtocols(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toLogs)) {
 		SRPCSignalClass::Instance().toLog("toLogs disconnected");
-		emit connect_signal("toLogs(QString)", false);
+		//emit connect_signal("toLogs(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toLogsList)) {
 		SRPCSignalClass::Instance().toLog("toLogsList disconnected");
-		emit connect_signal("toLogsList(QVariantList)", false);
+		//emit connect_signal("toLogsList(QVariantList)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::changeStatus)) {
 		SRPCSignalClass::Instance().toLog("changeStatus disconnected");
-		emit connect_signal("changeStatus(QString, QString, QString)", false);
+		//emit connect_signal("changeStatus(QString, QString, QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::emitAskReconnect)) {
 		SRPCSignalClass::Instance().toLog("emitAskReconnect disconnected");
-		emit connect_signal("emitAskReconnect(QString, int&)", false);
+		//emit connect_signal("emitAskReconnect(QString, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::emitRemoteCall)) {
 		SRPCSignalClass::Instance().toLog("emitRemoteCall disconnected");
-		emit connect_signal("emitRemoteCall(QString, QVariantList, int&)", false);
+		//emit connect_signal("emitRemoteCall(QString, QVariantList, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::keepAlive)) {
 		SRPCSignalClass::Instance().toLog("keepAlive disconnected");
-		emit connect_signal("keepAlive()", false);
+		//emit connect_signal("keepAlive()", false);
 	}
 }
 

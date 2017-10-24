@@ -91,6 +91,7 @@ add_custom_target(	generated_files
 
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Srv1_DIR}\\application_props.hpp
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${KPA_MCH1_DIR}\\application_props.hpp
 										
 									
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
@@ -112,10 +113,12 @@ add_custom_target ( clean_hash_files
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\Srv2\\comapp2.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash"
-										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi1\\bkoi1.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi2\\bkoi2.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi3\\bkoi3.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KPA_MCH1\\kpa_mch1.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KPA_MCH2\\kpa_mch2.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\TEST1003srv\\test1003srv.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\mbk04\\mbk04.hash"
 
 										COMMENT "Cleaning RPC hash done")		

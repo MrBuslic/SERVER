@@ -1,6 +1,6 @@
 #ifndef KPA_MCH2_RPC_H
 #define KPA_MCH2_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_kpa_mch2_SLOT_Object : public RPC_SLOT_Object

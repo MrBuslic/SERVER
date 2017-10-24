@@ -69,9 +69,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 	
-	QString ip_str = m_config.GetString("comapp1_server_ip", "");
-	int slot_port = m_config.GetInt("comapp1_server_slot_port", 20001);
-	int signal_port = m_config.GetInt("comapp1_server_signal_port", 20002);
+	QString ip_str = m_config.GetString("test1003_server_ip", "");
+	int slot_port = m_config.GetInt("test1003_server_slot_port", 20023);
+	int signal_port = m_config.GetInt("test1003_server_signal_port", 20024);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);

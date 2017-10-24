@@ -1,6 +1,6 @@
 #ifndef COMAPP2_RPC_H
 #define COMAPP2_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_comapp2_SLOT_Object : public RPC_SLOT_Object

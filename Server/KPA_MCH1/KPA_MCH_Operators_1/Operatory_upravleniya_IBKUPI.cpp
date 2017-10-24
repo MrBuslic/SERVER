@@ -446,10 +446,15 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 	if (checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
 	int res;
-	DWORD sleep_time = VREMYA_OZHIDANIYA * 1000;
-	for (DWORD i = 0; i <= sleep_time; i + 5000)
+	//было
+	//DWORD sleep_time = VREMYA_OZHIDANIYA * 1000;
+	//for (DWORD i = 0; i <= sleep_time; i + 5000)
+	//{
+	//	Sleep(i);
+	//предлагаю так
+	for (DWORD i = 0; i <= VREMYA_OZHIDANIYA; i++)
 	{
-		Sleep(i);
+		Sleep(1000);
 		res = ibkupi_.getReport("Состояние передачи ПИ8");
 		if (res)
 			break;
