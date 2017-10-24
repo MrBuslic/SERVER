@@ -1015,9 +1015,16 @@ int MApplication::_CHT_AB(int ADR, int PADR, int CHISLO_SLOV, bool VCH)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
-	
-	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
+	unsigned int tmp_KS = \
+		(SK_ZAP_AB & 0x7F) |
+		((omni_bu.getLine(ADR) & 0x1) << 13) |
+		((CHISLO_SLOV & 0x1F) << 14) |
+		((PADR & 0x1F) << 19) |
+		((ADR & 0x1F) << 25) |
+		(1 << 24) |
+		((PREFIX_SK & 0x3) << 30);
+
+	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV & 0x1F, true);
 	omni_bu.clear_awaited_ks(read_ks);
 
 	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));

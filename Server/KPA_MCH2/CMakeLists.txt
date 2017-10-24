@@ -21,10 +21,10 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories(${PROJECT_SOURCE_DIR}/../rpc/socket_rpc/include)
+include_directories(${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include)
 
 
-include (../recurse_source_find.txt)
+include (../../recurse_source_find.txt)
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})
 
 add_definitions(${Qt5Core_DEFINITIONS})
@@ -40,10 +40,10 @@ set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t-")
 SET(SOURCES main.cpp application.cpp kpa_mch_settings.cpp)
 SET(HEADERS application.h SignalClass.h kpa_mch_settings.h)
 
-SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/kpa_mch_socket_rpc.h
-					${PROJECT_SOURCE_DIR}/kpa_mch_socket_rpc.cpp
-					${PROJECT_SOURCE_DIR}/../COMMonitor/monitor_rpc.h
-                    ${PROJECT_SOURCE_DIR}/../COMMonitor/monitor_rpc.cpp
+SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/kpa_mch2_socket_rpc.h
+					${PROJECT_SOURCE_DIR}/kpa_mch2_socket_rpc.cpp
+					${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
+                    ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.cpp
 )
 
 
@@ -69,5 +69,5 @@ set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
 
 ADD_CUSTOM_COMMAND(TARGET kpa_mch2
 	PRE_BUILD
-	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} kpa_mch
+	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} kpa_mch2
 )

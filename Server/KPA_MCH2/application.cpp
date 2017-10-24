@@ -1,5 +1,5 @@
 #include "application.h"
-#include "kpa_mch_socket_rpc.h"
+#include "kpa_mch2_socket_rpc.h"
 #pragma warning (push, 0)
 #include <QDialog>
 #pragma warning (pop)
@@ -92,9 +92,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	QString ip_str;
 	int slot_port;
 	int signal_port;
-	ip_str = server_settings_.getSetting("kpa_mch_server_ip", "").toString();
-	slot_port = server_settings_.getSetting("kpa_mch_server_slot_port", 20011).toInt();
-	signal_port = server_settings_.getSetting("kpa_mch_server_signal_port", 20012).toInt();
+	ip_str = server_settings_.getSetting("kpa_mch2_server_ip", "").toString();
+	slot_port = server_settings_.getSetting("kpa_mch2_server_slot_port", 20011).toInt();
+	signal_port = server_settings_.getSetting("kpa_mch2_server_signal_port", 20012).toInt();
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);

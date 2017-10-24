@@ -1,6 +1,6 @@
 #ifndef MBK04_RPC_H
 #define MBK04_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_mbk04_SLOT_Object : public RPC_SLOT_Object

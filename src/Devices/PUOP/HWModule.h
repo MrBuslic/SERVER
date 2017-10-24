@@ -260,7 +260,7 @@ public:
 		if (monitor_slot_thr.isRunning() && monitor_slot_thr.get_obj()->is_connected())
 			get_Monitor()->timeStamp(tmp);
 		else
-			tmp = QTime::currentTime().toString("hh:mm:ss.zzz");
+			tmp = QTime::currentTime().toString("hh:mm:ss.zzz ");
 		return tmp;
 	}
 private:

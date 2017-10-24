@@ -1,5 +1,5 @@
-#ifndef KPA_MCH_SOCKET_RPC_H
-#define KPA_MCH_SOCKET_RPC_H
+#ifndef KPA_MCH2_SOCKET_RPC_H
+#define KPA_MCH2_SOCKET_RPC_H
 
 #include <QObject>
 #include <QString>
