@@ -4,6 +4,8 @@
 
 #include <QByteArray>
 #include <QBitArray>
+#include <QFileInfo>
+#include <QDataStream>
 #include <QPair>
 #include <cassert>
 
@@ -13,6 +15,8 @@ void padToChannelsCount(QBitArray& bits, qint32 nChannels, bool value);
 
 struct OLSConfiguration_t
 {
+	static const int CACHE_MAGIC = 0xCAFE2806;
+
 	typedef QVector<qint32> Mismatches_t;
 
 	static_assert(SignalBatch_t::DEVICE_CHANNELS % 8 == 0, 
@@ -57,12 +61,14 @@ struct OLSConfiguration_t
 		return errors;
 	};
 };
+QDataStream& operator<<(QDataStream& s, const OLSConfiguration_t& v);
+QDataStream& operator>>(QDataStream& s, OLSConfiguration_t& v);
 
 class Verificator_t
 {
 	typedef QVector<OLSConfiguration_t> ConfigList_t;
 	ConfigList_t config;
-	OutputBatch_t outBatch;
+	const OutputBatch_t* pOutBatch;
 
 public:
 	const ConfigList_t& getConfig() const
@@ -92,23 +98,58 @@ public:
 			}
 		}
 
-		BatchResult_t result(outBatch);
+		BatchResult_t result(*pOutBatch);
 		result.setResult(mismatches.empty());
 
 		for (PulsePosition_t mismatch : mismatches)
 		{
 			result.setStimulBit(mismatch.first, mismatch.second,
-				outBatch.getStimulBit(mismatch.first, mismatch.second));
+				pOutBatch->getStimulBit(mismatch.first, mismatch.second));
 		}
 
 		return result;
 	}
 
-	Verificator_t(const OutputBatch_t& b)
+	Verificator_t(const OutputBatch_t* b, const QString& cachesrc) : pOutBatch(b)
 	{
-		outBatch = b;
-		qint32 nChannels = b.getChannels();
-		config.resize(b.getDevices());
+#ifndef MBK04_NOCACHE
+		QFileInfo srcInfo(cachesrc);
+		qint64 cacheStamp, modStamp = srcInfo.lastModified().toMSecsSinceEpoch();
+		//qint64 cacheStamp = 0, modStamp = 0;
+
+		QFile cache(cachesrc + ".olscache");
+		if (cache.exists())
+		{
+			if (cache.open(QIODevice::ReadOnly))
+			{
+				QDataStream in(&cache);
+				in >> cacheStamp;
+				if (cacheStamp == modStamp)
+				{
+					in >> this->config;
+					cache.close();
+					return;
+				}
+				cache.close();
+			}
+		}
+#endif
+		prepareConfig();
+#ifndef MBK04_NOCACHE
+		if (cache.open(QIODevice::WriteOnly | QIODevice::Truncate))
+		{
+			QDataStream out(&cache);
+			out << modStamp;
+			out << this->config;
+			cache.close();
+		}
+#endif
+	}
+
+	void prepareConfig()
+	{
+		qint32 nChannels = pOutBatch->getChannels();
+		config.resize(pOutBatch->getDevices());
 
 		QBitArray outputChannelsMask(nChannels);
 		QBitArray outputChannelsValues(nChannels);
@@ -123,7 +164,7 @@ public:
 		//padToChannelsCount(verificationChannelsValues,
 		//	SignalBatch_t::DEVICE_CHANNELS, false);
 		qint32 nBits = ((nChannels + SignalBatch_t::DEVICE_CHANNELS - 1) / SignalBatch_t::DEVICE_CHANNELS) * SignalBatch_t::DEVICE_CHANNELS; // rounding up
-		for (Stimul_t stimul : b.getStimuls())
+		for (const Stimul_t& stimul : pOutBatch->getStimuls())
 		{
 			outputChannelsMask.fill(false, nBits);
 			outputChannelsValues.fill(false, nBits);
@@ -132,7 +173,7 @@ public:
 
 			for (qint32 i = 0; i < stimul.size(); ++i)
 			{
-				Impulse pulse = stimul[i];
+				const Impulse& pulse = stimul.at(i);
 				switch (pulse)
 				{
 				case Impulse::ZSTATE:
@@ -184,9 +225,9 @@ public:
 			//QByteArray inputMask2 = bitsToBytesArray(verificationChannelsMask);
 			//QByteArray referenceInputValues2 = bitsToBytesArray(verificationChannelsValues);
 
-			assert(outputMask.size() == b.getDevices() * OLSConfiguration_t::CHUNK_BYTES);
+			assert(outputMask.size() == pOutBatch->getDevices() * OLSConfiguration_t::CHUNK_BYTES);
 
-			for (int nDevice = 0; nDevice < b.getDevices(); ++nDevice)
+			for (int nDevice = 0; nDevice < pOutBatch->getDevices(); ++nDevice)
 			{
 				auto it = outputMask.begin();
 				std::advance(it, nDevice * OLSConfiguration_t::CHUNK_BYTES);
