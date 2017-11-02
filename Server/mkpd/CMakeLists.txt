@@ -9,9 +9,8 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-
-SET(MKPD_SOURCES main.cpp application.cpp PSH3620.cpp STUFFModule.cpp)
-SET(MKPD_HEADERS application.h PSH3620.h STUFFModule.h)
+SET(MKPD_SOURCES main.cpp application.cpp STUFFModule.cpp MainWidget.cpp SearchBox.cpp)
+SET(MKPD_HEADERS application.h STUFFModule.h MainWidget.h SearchBox.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib ${PROJECT_BINARY_DIR}/lib)
 
@@ -19,8 +18,6 @@ include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
 ADD_KPA_COMPONENTS(PUOP MFSK24 PSH3620 MBASE Settings Tools)
-
-
 
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)

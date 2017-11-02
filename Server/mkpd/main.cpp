@@ -1,4 +1,5 @@
-#include "PSH3620.h"
+//#include "PSH3620.h"
+#include "MainWidget.h"
 #include <QTextCodec>
 #include <QApplication>
 
@@ -16,8 +17,12 @@ int main(int argc, char **argv)
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);	
 
-	PSH3620* main_widget = new PSH3620();
-	main_widget->show();
+	
+	//MainWidget *main_widget=new MainWidget();
+	MainWidget main_widget;
+//	main_widget.setMinimumSize(500, 500);
+	main_widget.setWindowTitle("Панель управления");
+	main_widget.showMaximized();
 
 	return app.exec();
 }
