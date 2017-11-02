@@ -32,7 +32,7 @@ HWModule& FRAMEModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 
 void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
-	dev_map[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	dev_map[i] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	dev_map[i]->frame_init();
 }
 

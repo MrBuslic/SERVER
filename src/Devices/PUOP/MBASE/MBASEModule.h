@@ -149,7 +149,7 @@ public:
 				QString tmp_name = QString("%1 слот %3 носитель %2")\
 					.arg(module.getNamePrefix()).arg(names_list[i]).arg(*itr);
 				(**this)->mez_pointers[tmp_name] = \
-					boost::shared_dynamic_cast<HWMezonine, B>(module.AddDevice<B>(tmp_name, (**this)->get_rsrc_addr()));
+					boost::dynamic_pointer_cast<HWMezonine, B>(module.AddDevice<B>(tmp_name, (**this)->get_rsrc_addr()));
 				if (!(*module)->connected_to_host)
 				{
 					(*module)->set_slot(*itr);

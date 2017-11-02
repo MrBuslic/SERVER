@@ -12,13 +12,13 @@ QString BKOIOLSModule::frametmpl = "%1.i%2";
 
 void BKOIOLSModule::set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev)
 {
-	dev_map_shpk[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	dev_map_shpk[i] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	dev_map_shpk[i]->bkoi_init(SHPK_REZH);
 }
 
 void BKOIOLSModule::set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev)
 {
-	dev_map_upk[i] = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	dev_map_upk[i] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	dev_map_upk[i]->bkoi_init(UPK_REZH);
 }
 
@@ -241,7 +241,7 @@ void BKOIOLSModule::set_read_params(int _count, bool pi15)
 
 void BKOIOLSModule::set_read_dev(boost::shared_ptr<HWDevice> _dev)
 {
-	read_dev = boost::shared_dynamic_cast<OLSModuleDevice, HWDevice>(_dev);
+	read_dev = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	read_dev->bkoi_init_read();
 
 }
