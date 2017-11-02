@@ -193,7 +193,7 @@ public:
 	*	\param T Время
 	*	\return Код ошибки
 	*/
-	int KOM_MFSK24E(QVariantList MASKA, int T);
+	int KOM_MFSK24E(QVariantList MASKA, int line, int T);
 
 private:
 	/**

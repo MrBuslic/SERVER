@@ -124,6 +124,7 @@ private:
 	QStringListModel *model;
 	bool i; //Переключатель 
 	MApplication app;
+	QTimer queryTimer;
 public slots:
 	void begin();
 	void add(const QModelIndex& index);
@@ -139,6 +140,9 @@ public slots:
 //	void savetab();
 //	void saveTABL();
 	void openTABL();
-
+	void outCmd();
+	void setBS();
+	void clearBS();
+	void querySlot();
 };
 #endif //MAINWIDGET_H

@@ -426,32 +426,46 @@ static int QVariantListToMask(const QVariantList& src)
 {
 	int channelMask = 0;
 
-	for (int nChan = 0; nChan < MFSKModuleDevice::CHANNELS; ++nChan)
+	for (int i = 0; i < src.count(); ++i)
 	{
-		bool ok;
-		int val = src[nChan].toInt(&ok);
-		if (!ok || (val < 0) || (val > 1))
+		int val = src.at(i).toInt();
+		if (val > MFSKModuleDevice::CHANNELS)
 			throw std::exception("Недопустимое значение элемента массива");
-
-		if (val)
-			channelMask |= 1 << (nChan + 1);
+		channelMask |= 1 << (val + 1);
 	}
+
+	//for (int nChan = 0; nChan < MFSKModuleDevice::CHANNELS; ++nChan)
+	//{
+	//	bool ok;
+	//	int val = src[nChan].toInt(&ok);
+	//	if (!ok || (val < 0) || (val > 1))
+	//		throw std::exception("Недопустимое значение элемента массива");
+
+	//	if (val)
+	//		channelMask |= 1 << (nChan + 1);
+	//}
 
 	return channelMask;
 
 }
 
-int MApplication::KOM_MFSK24E(QVariantList MASKA, int T)
+int MApplication::KOM_MFSK24E(QVariantList MASKA, int line, int T)
 {
-	if (MASKA.length() != MFSKModuleDevice::CHANNELS)
-		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);
-
 	if (T <= 0)
 		LOG_AND_RETURN("Неверное значение времени", ARGUMENT_ERROR);
 
 	int channelMask = QVariantListToMask(MASKA);
+	auto& stuff_module = getModuleReference<STUFFModule>();
+	stuff_module.switchDevice("МФСК основной");
+	boost::shared_ptr<MFSKModuleDevice> first = (*stuff_module)->mfsk();
+	stuff_module.switchDevice("МФСК резервный");
+	boost::shared_ptr<MFSKModuleDevice> second = (*stuff_module)->mfsk();
+	
+	if (line & 1)
+		first->PulseChannelsAsync(channelMask, T);
+	if (line & 2)
+		second->PulseChannelsAsync(channelMask, T);
 
-	(*SMFSKModule::Instance())->PulseChannels(channelMask, T);
 
 	return SUCCESS;
 }
