@@ -20,7 +20,7 @@ bool ADSModule::selfTest(const QString& device)
 
 void ADSModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
-	dev_map[i] = boost::shared_dynamic_cast<ADSModuleDevice, HWDevice>(_dev);
+	dev_map[i] = boost::dynamic_pointer_cast<ADSModuleDevice, HWDevice>(_dev);
 }
 
 bool ADSModule::set_levels(double u0_plus, double u1_plus, double u0_minus, double u1_minus)
