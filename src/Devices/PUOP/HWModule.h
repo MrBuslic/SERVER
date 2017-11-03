@@ -395,6 +395,12 @@ public:
 		cur_device = lst_device[device_name];
 		return res;
 	}
+	/**
+	*	\brief удалить устройство из списка
+	*
+	*	Требование к параметру функции - класс параметра должен быть отнаследован от #HWDevice
+	*	\param device_name - идентификатор добавляемого устройства
+	*/
 	void DeleteDevice(const QString& device_name)
 	{
 		DEVICE_LIST::iterator itr = lst_device.find(device_name);

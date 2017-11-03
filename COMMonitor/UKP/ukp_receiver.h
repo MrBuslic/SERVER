@@ -29,15 +29,29 @@ namespace ukp_data
 		static const int ARRAY_FRAMES = 5; // число сообщений в одной пачке
 		Ukp_Dispatcher() : array_size(ARRAY_SIZE)
 		{}
+		/**
+		*	\brief Установить размер массива
+		*
+		*	
+		*/
 		void setArraySize(int array_size)
 		{
 			this->array_size = array_size;
 		}
+		/**
+		*  \brief Зарегистрировать приёмник
+		*
+		*
+		*/
 		void RegisterReceiver(TMCI_Array_Receiver* pReceiver)
 		{
 			receivers.append(pReceiver);
 		}
-
+		/**
+		*  \brief Установка блок данных
+		*
+		*
+		*/
 		void AddDataBlock(const QVariantList& block);
 
 	private:

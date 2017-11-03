@@ -70,30 +70,42 @@ private:
 class FrameThread : public QThread
 {
 public:
+	//Конструктор
 	FrameThread();
+	//Деструктор
 	~FrameThread();
+	//Выбор олса
 	void set_ols(int i, boost::shared_ptr<OLSModuleDevice> _ols)
 	{
 		ols_map[i] = _ols;
 	}
+	//Запуск потока
 	void run();
+	//Изменить кадр
 	void modify_frame(BYTE_ARRAY _frame);
+	//Изменить строку
 	void modify_string(int str_num, Chan_group& chan_group);
+	//Включение приёма кадров
 	void turn_on();
+	//Выключение приёма кадров
 	void turn_off();
-	///Выдача группы каналов через ОЛС
-	void set_channels(int i, const Chan_group& chan_group);  
+	//Установка каналов
+	void set_channels(int i, const Chan_group& chan_group);
+	//Первый приём
 	void first_trig();
+	//Установка параметров режима
 	void setModeParams(QList<int> _params)
 	{
 		params = _params;
 		frame_group0 = boost::shared_ptr<Chan_group>(new Chan_group(FRAME_TRIG_1,	    FRAME_D_4,		(params[1]+params[26])*8*params[27],		true));
 		frame_group1 = boost::shared_ptr<Chan_group>(new Chan_group(FRAME_TRIG_1,	    FRAME_D_4,		(params[1]+params[26])*8*params[27],		true));
 	}
+	//Установка режима
 	void setMode(QString _mode)
 	{
 		mode = _mode;
 	}
+	//Установка петли кадров
 	void set_loop_frames(QList<BYTE_ARRAY> _loop_frames)
 	{
 		frame_mutex.lock();
@@ -101,19 +113,28 @@ public:
 		frame_mutex.unlock();
 	}
 public:
+	//Кадровый мьютекс
 	QMutex frame_mutex;
 private:
-	///Список зависимых устройств
+	//Список зависимых устройств
 	QMap<int,boost::shared_ptr<OLSModuleDevice> > ols_map;
+	//Список параметров
 	QList<int> params;
+	//Флаг новгого кадра
 	bool new_frame;
+	//Флаг включения
 	bool on;
+	//режим
 	QString mode;
-	///Группа каналов для имитации кадра
-	boost::shared_ptr<Chan_group> frame_group0;  
-	boost::shared_ptr<Chan_group> frame_group1; 
+	//Группа каналов для имитации кадра 0
+	boost::shared_ptr<Chan_group> frame_group0; 
+	//Группа каналов для имитации кадра 1
+	boost::shared_ptr<Chan_group> frame_group1;
+	//Группа каналов
 	Chan_group trig_group;
+	//Кадр
 	BYTE_ARRAY frame;
+	//Кадры в петле
 	QList<BYTE_ARRAY> loop_frames;
 };
 
@@ -134,6 +155,7 @@ public:
 	~FRAMEModuleDevice(){}
 	///Инициализация модуля кадра
 	void init();
+	///Деинициализация модуля кадра
 	void deinit();
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -192,19 +214,31 @@ protected:
 	 *  \param err_code - код ошибки
 	 */
 private:
+	//Форматирование сообщения
 	void format_message(const char* msg, int err_code);
+	//Считать кадры
 	BYTE_ARRAY read_frame(QString filename);
+	//Структура "локи" для кадров
 	friend struct Loki::CreateUsingNew<FRAMEModule>;
+	//Кадр
 	BYTE_ARRAY frame;
+	//Выходной кадр
 	BYTE_ARRAY out_frame;
+	//ПСП
 	BYTE_ARRAY psp;
+	//Дата
 	FrameDataIncluder data_includer;
+	//Добавить псп
 	void add_psp();
+	//Флаг запуска
 	bool running;
 	///Список зависимых устройств
 	typedef QMap<int,boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
+	//Список устройств
 	DEV_MAP dev_map;
+	//Список параметров
 	QList<int> params;
+	//Флаг для добавления псп
 	bool add_psp_flag;
 public:
 	///Установка связи между именем устройства и его номером
@@ -215,12 +249,28 @@ public:
 	 *  \param device - имя устройства
 	 */
 	bool selfTest(const QString& device);
+	/**
+	*  \brief Запуск имитации
+	*
+	*  
+	*/
 	void start_imit();
+	/**
+	*  \brief Остановка имитации
+	*
+	* 
+	*/
 	void stop_imit();
+	/**
+	*  \brief Установка добавления псп
+	*
+	* 
+	*/
 	void set_psp_add(bool _on)
 	{
 		add_psp_flag = _on;
 	}
+	///Режим
 	QString rezh;
 	TESTABLE bool is_running();
 	///Обновление списка устройств
@@ -242,20 +292,67 @@ public:
 	{
 		return "кадр";
 	}
-
+	/**
+	*  \brief Установка счбк
+	*
+	*  
+	*/
 	void set_schbk(int SCHBK);
+	/**
+	*  \brief Очистка счбк
+	*
+	*
+	*/
 	void clear_schbk();
 	TESTABLE void set_schbi(QVariantList SCHBI);
 	TESTABLE void set_kvit(int _kvit, int line_num = 2);
+	/**
+	*  \brief Очистка квитанции
+	*
+	*
+	*/
 	void clear_kvit(int line_num = 2);
+	/**
+	*  \brief Установка информации
+	*
+	*
+	*/
 	void set_inf(BYTE_ARRAY inf_cbk, int _len);
+	/**
+	*  \brief Установка сп
+	*
+	*
+	*/
 	void set_sp(BYTE_ARRAY sp, int _len);
+	/**
+	*  \brief Инициализация кадров
+	*
+	*
+	*/
 	void init_frame(BYTE_ARRAY _frame);
+	/**
+	*  \brief Установка псп
+	*
+	*
+	*/
 	void set_psp(BYTE_ARRAY _psp);
+	/**
+	*  \brief Установка кадра
+	*
+	*
+	*/
 	void set_frame(QString filename);
-
-
+	/**
+	*  \brief Установка режима
+	*
+	*
+	*/
 	void setMode(QString _mode);
+	/**
+	*  \brief Установка параметров режима
+	*
+	*
+	*/
 	void setModeParams(QList<int> _params);
 
   boost::shared_ptr<FrameThread> frame_thread;
