@@ -178,7 +178,7 @@ void SEQ_Handler::read_seq()
 
 			//OMNI_msg tmp_msg(pRec1553, pRecMore);
 			//msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
-			msgs.push_back(OMNI_msg(pRec1553, pRecMore));
+			msgs.push_back(OMNI_msg(pRec1553, pRecMore, card_interface->card_num));
 			//i++;
 		}
 		//double seq_el = seq_counter.elapsed();
@@ -266,7 +266,7 @@ std::string SEQ_Handler::timeStamp()
 
 #include "Counters.hpp"
 
-OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
+OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore, int _card_num)
 	: chan(-1), swd(OMNIBUS_INTERFACE::NO_SWD), swd2(OMNIBUS_INTERFACE::NO_SWD), 
 	cwd(INVALID_CWD), cwd2(INVALID_CWD), 
 	receive(false), isF4(false), reserveBus(false),
@@ -274,7 +274,7 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	noReply(0), abMsgError(0), abServiceRequest(0), abBroadcast(0), abBusy(0),
 	abFailure(0), abBusControl(0), abOuFailure(0), 
 	haveError(0), errProtocol(0), errSync(0), errDatacount(0), errManchester(0),
-	errParity(0), errWord(0), errRetry(0), errSystem(0)
+	errParity(0), errWord(0), errRetry(0), errSystem(0), card_num(_card_num)
 {
 	if ((pRec1553 == nullptr) && (pRecMore == nullptr))
 	{
@@ -383,7 +383,7 @@ void OMNI_msg::BuildDescription()
 {
 	std::stringstream msgDescr;
 	msgDescr << this->time_stamp;
-	msgDescr << " МКО " << this->chan;
+	msgDescr << " МКО " << (this->chan+this->card_num*2);
 	msgDescr << (this->reserveBus ? ".Р" : ".О");
 
 	if (this->cwd != INVALID_CWD)
@@ -459,7 +459,7 @@ void OMNI_msg::BuildDescription()
 		if (this->errRetry)
 			msgDescr << " 'все попытки провалились'";
 		if (this->errSystem)
-			msgDescr << " 'системная ошибка';"
+			msgDescr << " 'системная ошибка';";
 	}
 
 	this->msg = msgDescr.str();

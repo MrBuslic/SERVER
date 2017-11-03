@@ -177,6 +177,9 @@ public:
 	CHANNELS getSelectedChannel();
 	///Получить канал обмена с абонентом
 	CHANNELS getTargetChannel();
+
+	///Получить канал обмена с абонентом
+	CHANNELS getSelectedChannelAb(int addr);
 	int getReserveChan()
 	{
 		return reserve_chan;
@@ -200,7 +203,7 @@ public:
 		DLIST::const_iterator itr = default_listeners.find(sub_adr);
 		if(itr == default_listeners.end())
 			throw std::exception("На данном подадресе данные не ожидаются");
-		boost::shared_ptr<T> t_obj = boost::shared_dynamic_cast<T,Listener>(itr->second);
+		boost::shared_ptr<T> t_obj = boost::dynamic_pointer_cast<T,Listener>(itr->second);
 		if (t_obj == boost::shared_ptr<T>())
 			throw std::exception("Обработчик не задан");
 		return t_obj;

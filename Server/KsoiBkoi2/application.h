@@ -156,7 +156,7 @@ public:
 			throw std::exception(QString("Список устройств модуля %1 пуст").arg(T::getNamePrefix()).toLocal8Bit());
 		return *static_cast<T*>(itr->second);
 	}
-	static int maxFrames();
+	static int maxFrames(const QString& mode);
 private:
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста

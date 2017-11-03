@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-enum class Impulse 
+enum class Impulse : unsigned char
 {
 	DEFAULT    =  0,
 	ZSTATE     = 'Z',
@@ -111,13 +111,23 @@ public:
 
 class OutputBatch_t : public SignalBatch_t
 {
+protected:
+	qint64 fileSize;
+
 public:
-	OutputBatch_t() {};
+	OutputBatch_t() : fileSize(0) {};
 
 	void clearSettings()
 	{
 		frequency = nChannels = nDevices = 0;
 		stimuls.clear();
+	}
+
+	void setChannels(qint32 n)
+	{
+		if (fileSize != 0)
+			stimuls.reserve(fileSize / n); // приблизительное число строк
+		SignalBatch_t::setChannels(n);
 	}
 
 	void loadFromFile(const QString& fname)
@@ -127,6 +137,8 @@ public:
 		QFile inputFile(fname);
 		if (inputFile.open(QIODevice::ReadOnly | QIODevice::Text))
 		{
+			fileSize = inputFile.size();
+
 			QTextStream in(&inputFile);
 			in.setCodec("Windows-1251");
 			while (!in.atEnd())
@@ -192,9 +204,9 @@ public:
 			if (!ALL_IMPULSE_VALS.contains(chr))
 				throw std::exception("Неверное значение кода воздействия"); // invalid impulse 
 			Impulse pulse = static_cast<Impulse>(static_cast<char>(chr.unicode()));
-			stimul.push_back(pulse);
+			stimul.push_back(std::move(pulse));
 		}
-		stimuls.push_back(stimul);
+		stimuls.append(std::move(stimul));
 	};
 };
 

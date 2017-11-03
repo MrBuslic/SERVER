@@ -73,7 +73,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), need_I_ctrl(false)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), need_I_ctrl(false), modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	KU_Mode = "МКО";
@@ -144,6 +144,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
+	modules_ready = true;
 }
 
 void MApplication::init_pp()
@@ -261,10 +262,10 @@ bool MApplication::connect_to_monitor()
 		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
-		while (!signalObj->Init(ip_str, slot_port, signal_port))
+		while (!signalObj->Init(ip_str, slot_port, 0/*не нужны сигналы*/))
 		{
 			ask_code = CON_NEXT;
-			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
+			emit emitAskReconnect("монитором со стороны второго сервера", ask_code);
 
 			if (ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
@@ -279,8 +280,8 @@ bool MApplication::connect_to_monitor()
 		{
 			std::shared_ptr<RPC_SIGNAL_Object> mon_signal = signalObj->get_Signal_obj();
 			toLog("Сервер 2: Соединение с монитором МКО успешно установленно");
-			QObject::connect(this, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
-			QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
+			//QObject::connect(this, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
+			//QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
 		}
 		return true;
 
@@ -448,17 +449,18 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
+	//SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
-
+	while (!modules_ready)
+		Sleep(100);
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
-	SMBASEModule::Instance().RenewDevices();
+	//SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
+		//itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());

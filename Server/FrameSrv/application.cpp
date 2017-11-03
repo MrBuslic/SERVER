@@ -58,7 +58,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 QString MApplication::settings_fname = "settings.txt";
 //Про дисконнекты - это тест
 MApplication::MApplication(QObject *parent) 
-	: QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), frame_source(MKI)
+: QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), frame_source(MKI), modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
@@ -161,12 +161,15 @@ MApplication::MApplication(QObject *parent)
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
+	modules_ready = true;
 }
 
 bool MApplication::connect_to_monitor()
 {
 	try
 	{
+		while (!modules_ready)
+			Sleep(100);
 		QString ip_str;
 		int slot_port;
 		int signal_port;
@@ -175,10 +178,10 @@ bool MApplication::connect_to_monitor()
 		signal_port = m_config.GetInt("Signal_mon", 20008);
 		int ask_code = CON_SUCCESS;
 
-		while (!signalObj->Init(ip_str, slot_port, signal_port))
+		while (!signalObj->Init(ip_str, slot_port, 0/*не нужны сигналы*/))
 		{
 			ask_code = CON_NEXT;
-			emit emitAskReconnect("монитором со стороны первого сервера", ask_code);
+			emit emitAskReconnect("монитором со стороны кадрового сервера", ask_code);
 
 			if (ask_code == CON_CANCEL)//кнопка "отмена"
 				return false;
@@ -362,17 +365,18 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
+	//SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
-
+	while (!modules_ready)
+		Sleep(100);
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
 	//SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
+		//itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());

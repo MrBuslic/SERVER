@@ -10,7 +10,7 @@ void RPC_PARSER::form_client_h()
 	QTextStream out(&out_file);
 	out << QString("#ifndef %1_RPC_H\n").arg(server_name.toUpper());
 	out << QString("#define %1_RPC_H\n").arg(server_name.toUpper());
-	out << "#include <socket_rpc.h>\n";
+	out << "#include \"socket_rpc.h\"\n";
 	out << "\n";
 	out << "\n";
 	out << QString("class RPC_%1_SLOT_Object : public RPC_SLOT_Object\n").arg(server_name);
@@ -20,6 +20,7 @@ void RPC_PARSER::form_client_h()
 	out << QString("	RPC_%1_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName(\"%1_slot_obj\");}\n").arg(server_name);
 	out << "	virtual void connect_to_server();\n";
 	out << "	////////////////////////////////////\n";
+	out << "public slots:\n";
 	for (int i = 0; i < slot_list.length(); ++i)
 	{
 		
@@ -60,11 +61,20 @@ void RPC_PARSER::form_client_h()
 	out << "{\n";
 	out << "	Q_OBJECT\n";
 	out << "public:\n";
-	out << QString("	RPC_%1_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port) {this->QObject::setObjectName(\"%1_signal_obj\");}\n").arg(server_name);
+	out << QString("	RPC_%1_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)\n").arg(server_name);
+	out << "	{\n";
+	out << QString("		this->QObject::setObjectName(\"%1_signal_obj\");\n").arg(server_name);
+	out << "		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); \n";
+	out << "	}\n";
 	out << "	virtual void connect_to_server();\n";
 	out << "public slots:\n";
 	out << "	void read_data();\n";
+	out << "	void send_connect(QString signal_name, bool _connect);\n";
+	out << "protected:\n";
+	out << "	void connectNotify(const QMetaMethod & signal);\n";
+	out << "	void disconnectNotify(const QMetaMethod & signal);\n";
 	out << "signals:\n";
+	out << "	void connect_signal(QString signal_name, bool _connect);\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
 		

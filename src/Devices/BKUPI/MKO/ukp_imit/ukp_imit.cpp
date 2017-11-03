@@ -37,6 +37,14 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_
 	upr_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, UPR_SUBADR, UPR_SIZE, false);
 
 	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
+	bku_timer.setInterval(200);
+	connect(this, SIGNAL(bku_timer_start()), &bku_timer, SLOT(start()));
+	connect(this, SIGNAL(bku_timer_stop()), &bku_timer, SLOT(stop()));
+
+	time_array_timer.setInterval(1000);
+	connect(this, SIGNAL(time_timer_start()), &time_array_timer, SLOT(start()));
+	connect(this, SIGNAL(time_timer_stop()), &time_array_timer, SLOT(stop()));
+
 }
 
 void UKP_Imitator::turn_on(int _bv)
@@ -65,6 +73,7 @@ void UKP_Imitator::bku_timer_slot()
 	//int* a = 0;
 	//*a = 5;
 	//////////////////////////////////////////
+	SRPCSignalClass::Instance().toLog("bku_timer_slot");
 	try
 	{
 		state_KK++;
@@ -323,7 +332,8 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->clear_awaited_ks(mci_KS);
 			monitor->clear_awaited_ks(upr_KS);
 		}
-		bku_timer.stop();
+		SRPCSignalClass::Instance().toLog("bku_timer_stop");
+		emit bku_timer_stop();
 
 	}
 	else
@@ -343,9 +353,9 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->set_awaited_ks(mci_KS);
 			monitor->set_awaited_ks(upr_KS);
 		}
-		bku_timer.stop();
-		bku_timer.start(200);
-		state_KK = ( (int)(state_KK/5) + 1) * 5;//выравнивание секундной метки
+		SRPCSignalClass::Instance().toLog("bku_timer_start");
+		emit bku_timer_start();
+		state_KK = ((int)(state_KK / 5) + 1) * 5;//выравнивание секундной метки
 	}
 }
 
@@ -363,7 +373,7 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 			else
 			{
 				tmp_time_KK = _data[0].toInt();
-				time_array_timer.start(1000);
+				emit time_timer_start();
 			}
 		}
 		if (_KS == nav_KS)

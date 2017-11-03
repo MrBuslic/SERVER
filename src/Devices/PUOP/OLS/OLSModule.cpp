@@ -12,7 +12,7 @@
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::m_sent = false;
 bool OLSModuleDevice::m_read = false;
-bool OLSModuleDevice::received = false;
+int OLSModuleDevice::received = 0;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
 QMutex OLSModuleDevice::string_end_mutex;
@@ -88,20 +88,26 @@ Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : 
 void _VI_FUNCH myOLSCallback(ViSession  vi, 
 	ViUInt16 stateKR, ViUInt16 stateKF, ViUInt16 stateERR)
 {
+	SRPCSignalClass::Instance().toLog(QString("raw ols callback, flags kr = %1, kf = %2, state = %3").arg(stateKR).arg(stateKF).arg(stateERR));
 	if (stateKF & 0xF)
 	{
 		OLSModuleDevice::sent = true;
-		SErrorLog::Instance().writeln("ols callback");
+		//SErrorLog::Instance().writeln("ols callback");
 		OLSModuleDevice::string_end_mutex.lock();
-		SErrorLog::Instance().writeln("string end mutex locked from ols");
+		//SErrorLog::Instance().writeln("string end mutex locked from ols");
 		OLSModuleDevice::string_end = true;
-		SErrorLog::Instance().writeln("string end copy ols");
+		//SErrorLog::Instance().writeln("string end copy ols");
 		OLSModuleDevice::string_end_mutex.unlock();
-		SErrorLog::Instance().writeln("string end mutex unlocked from ols");
+		//SErrorLog::Instance().writeln("string end mutex unlocked from ols");
 	}
 		
-	if (stateKR & 0xF)
-		OLSModuleDevice::received = true;
+	if ((stateKR & 0xF) || (stateKF & 0xF))
+	{
+		OLSModuleDevice::received++;
+		unsigned int device_slot;
+		viGetAttribute(vi, VI_ATTR_SLOT, &device_slot);//0x3FFF00E8
+		SRPCSignalClass::Instance().toLog(QString("received %1 %2").arg(OLSModuleDevice::received).arg(device_slot&0xFFF));
+	}
 }
 
 void _VI_FUNCH myOLSCallback_m(ViSession  vi, 
@@ -298,11 +304,11 @@ void OLSModuleDevice::wait_received(int count)
 		n++;
 		if (n>((float)count*1.1))
 			throw std::exception("Данные не были получены");
-		Sleep(30);
+		Sleep(100);
 	}
 }
 
-void OLSModuleDevice::set_data(int _periods, QByteArray _mask, QByteArray _values)
+void OLSModuleDevice::set_data(int _periods, const QByteArray& _mask, const QByteArray& _values)
 {
 	ViStatus stat;
 	ViUInt32 periods_form[1];
@@ -320,7 +326,7 @@ void OLSModuleDevice::set_data(int _periods, QByteArray _mask, QByteArray _value
 	stat = unols_trigger(handler, REGISTER); //подготовка
 	throw_error(stat, "trigger_reg");
 	wait_ready();
-	received = false;
+	received = 0;
 }
 
 void OLSModuleDevice::start_gen()
@@ -923,7 +929,7 @@ DWORD* OLSModuleDevice::read_data(int count)
 	DWORD* tmp_arr = new DWORD[count];
 
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
-	throw_error(stat);
+	throw_error(stat); // FIXME! Утечка памяти!
 
 	return tmp_arr;
 }
@@ -935,7 +941,7 @@ QByteArray OLSModuleDevice::read_data_arr(int count)
 	int stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr.data());
 	throw_error(stat, "read_data_arr");
 
-	return tmp_arr;
+	return std::move(tmp_arr);
 }
 
 void Chan_group::set_channels(const QList<int>& chan_list, int n)

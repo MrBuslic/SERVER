@@ -102,6 +102,5 @@ int main(int argc, char **argv)
 	LogWidget log_widget;
 	log_widget.show();
 	MonAppl appl;
-
 	return app.exec();
 }

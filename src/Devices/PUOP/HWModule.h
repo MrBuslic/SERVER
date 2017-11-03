@@ -70,7 +70,7 @@ public:
 			throw std::exception("Указанное устройство не ожидается");
 		if (itr.value() == NULL)
 			throw std::exception("Зависимость не указана");
-		return boost::shared_dynamic_cast<T, HWDevice>(itr.value());
+		return boost::dynamic_pointer_cast<T, HWDevice>(itr.value());
 	}
 	///Признак протестированного устройства
 	bool tested;
@@ -242,23 +242,25 @@ public:
 		}
 		if (!monitor_slot_thr.wait_connected(3))
 			return false;
-		if (!monitor_signal_thr.isRunning())
+		if (_signal_port)///не нужны сигналы во втором сервере и кадровом.
 		{
-			monitor_signal_thr.set_connection_params(_addr, _signal_port);
-			monitor_signal_thr.start();
+			if (!monitor_signal_thr.isRunning())
+			{
+				monitor_signal_thr.set_connection_params(_addr, _signal_port);
+				monitor_signal_thr.start();
+			}
+			if (!monitor_signal_thr.wait_connected(3))
+				return false;
 		}
-		if (!monitor_signal_thr.wait_connected(3))
-			return false;
-
 		return true;
 	}
 	QString time_stamp()
 	{
 		QString tmp;
-		if (monitor_signal_thr.isRunning() && monitor_signal_thr.get_obj()->is_connected())
+		if (monitor_slot_thr.isRunning() && monitor_slot_thr.get_obj()->is_connected())
 			get_Monitor()->timeStamp(tmp);
 		else
-			tmp = QTime::currentTime().toString("hh:mm:ss.zzz");
+			tmp = QTime::currentTime().toString("hh:mm:ss.zzz ");
 		return tmp;
 	}
 private:
@@ -388,7 +390,7 @@ public:
 	{
 		DEVICE_LIST::iterator itr = lst_device.find(device_name);
 		if (itr != lst_device.end())
-			return boost::shared_static_cast<T, HWDevice>(*itr);
+			return boost::static_pointer_cast<T, HWDevice>(*itr);
 		boost::shared_ptr<T> res = boost::shared_ptr<T>(new T(/*делается из-за странной необходимости VXI устройств потреблять неконстантный указатель на строку с адресом*/
 																const_cast<ViRsrc>(addr)));
 		lst_device[device_name] = res;

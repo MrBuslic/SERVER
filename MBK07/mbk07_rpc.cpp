@@ -49,57 +49,108 @@ void RPC_mbk07_SIGNAL_Thread::run()
 	exec();
 }
 
+void RPC_mbk07_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
+{
+	QByteArray tmp_arr2;
+	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
+	tmp_stream2 << signal_name;
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr2.size();
+	_sock->write(tmp_arr3 + tmp_arr2);
+	_sock->waitForBytesWritten(3000);
+}
+
+void RPC_mbk07_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toLog)) {
+		SRPCSignalClass::Instance().toLog("toLog connected");
+		emit connect_signal("toLog(QString, int)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toProtocol)) {
+		SRPCSignalClass::Instance().toLog("toProtocol connected");
+		emit connect_signal("toProtocol(QString)", true);
+	}
+}
+
+void RPC_mbk07_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toLog)) {
+		SRPCSignalClass::Instance().toLog("toLog disconnected");
+		emit connect_signal("toLog(QString, int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toProtocol)) {
+		SRPCSignalClass::Instance().toLog("toProtocol disconnected");
+		emit connect_signal("toProtocol(QString)", false);
+	}
+}
+
 void RPC_mbk07_SIGNAL_Object::read_data()
 {
 	int tmp_size;
-	int tmp_bytes = _sock->bytesAvailable();
-	if (tmp_bytes < 4)
-		return;
-	QByteArray tmp_size_arr = _sock->read(4);
-	QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
-	tmp_size_stream >> tmp_size;
-	while (1)
+	while (_sock->bytesAvailable())
 	{
-		tmp_bytes = _sock->bytesAvailable();
-		if (tmp_bytes == tmp_size)
-			break;
-		_sock->waitForReadyRead(500);
-	}
-	SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
-	QByteArray tmp_arr = _sock->read(tmp_size);
-	QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
-	while(!tmp_stream.atEnd())
-	{
-		QString op_name;
-		tmp_stream >> op_name;
-
-		SRPCSignalClass::Instance().toLog("mbk07 new signal " + op_name);
-
-		if (op_name == "toLog(QString, int)")
+		int tmp_bytes = _sock->bytesAvailable();
+		while (tmp_bytes < 4)
 		{
-			QString message;
-			tmp_stream >> message;
-			int code;
-			tmp_stream >> code;
-			emit toLog(message, code);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			_sock->waitForReadyRead(100);
+			tmp_bytes = _sock->bytesAvailable();
 		}
-		if (op_name == "toProtocol(QString)")
+		QByteArray tmp_size_arr = _sock->read(4);
+		QDataStream tmp_size_stream(&tmp_size_arr, QIODevice::ReadOnly);
+		tmp_size_stream >> tmp_size;
+		while (1)
 		{
-			QString message;
-			tmp_stream >> message;
-			emit toProtocol(message);
-			QByteArray tmp_arr2;
-			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
-			_sock->waitForBytesWritten(3000);
-			SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			tmp_bytes = _sock->bytesAvailable();
+			if (tmp_bytes >= tmp_size)
+				break;
+			_sock->waitForReadyRead(500);
+		}
+		SRPCSignalClass::Instance().toLog(QString("%1 signal new data %2 bytes").arg(objectName()).arg(tmp_size));
+		QByteArray tmp_arr = _sock->read(tmp_size);
+		QDataStream tmp_stream(&tmp_arr, QIODevice::ReadOnly);
+		while(!tmp_stream.atEnd())
+		{
+			QString op_name;
+			tmp_stream >> op_name;
+
+			SRPCSignalClass::Instance().toLog("mbk07 new signal " + op_name);
+
+			if (op_name == "toLog(QString, int)")
+			{
+				QString message;
+				tmp_stream >> message;
+				int code;
+				tmp_stream >> code;
+				emit toLog(message, code);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			}
+			if (op_name == "toProtocol(QString)")
+			{
+				QString message;
+				tmp_stream >> message;
+				emit toProtocol(message);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+			}
 		}
 	}
 }
@@ -113,7 +164,6 @@ bool RPC_mbk07_SLOT_Object::connect_kpa()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call connect_kpa");
 	dynamic_call("connect_kpa()", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call connect_kpa");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished connect_kpa");
 	return res.toBool();
 }
@@ -122,7 +172,6 @@ bool RPC_mbk07_SLOT_Object::connect_gen()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call connect_gen");
 	dynamic_call("connect_gen()", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call connect_gen");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished connect_gen");
 	return res.toBool();
 }
@@ -131,7 +180,6 @@ bool RPC_mbk07_SLOT_Object::turn_on()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call turn_on");
 	dynamic_call("turn_on()", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call turn_on");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished turn_on");
 	return res.toBool();
 }
@@ -140,7 +188,6 @@ bool RPC_mbk07_SLOT_Object::turn_off()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call turn_off");
 	dynamic_call("turn_off()", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call turn_off");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished turn_off");
 	return res.toBool();
 }
@@ -150,7 +197,6 @@ bool RPC_mbk07_SLOT_Object::set_channel(QString chan_name)
 	tmp_list << QVariant(chan_name);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call set_channel");
 	dynamic_call("set_channel(QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call set_channel");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished set_channel");
 	return res.toBool();
 }
@@ -162,7 +208,6 @@ bool RPC_mbk07_SLOT_Object::set_mode(QString mod_name, bool im, bool fm)
 	tmp_list << QVariant(fm);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call set_mode");
 	dynamic_call("set_mode(QString, bool, bool)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call set_mode");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished set_mode");
 	return res.toBool();
 }
@@ -172,7 +217,6 @@ bool RPC_mbk07_SLOT_Object::set_psp(int n)
 	tmp_list << QVariant(n);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call set_psp");
 	dynamic_call("set_psp(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call set_psp");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished set_psp");
 	return res.toBool();
 }
@@ -182,7 +226,6 @@ bool RPC_mbk07_SLOT_Object::set_brtk(bool _on)
 	tmp_list << QVariant(_on);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call set_brtk");
 	dynamic_call("set_brtk(bool)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call set_brtk");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished set_brtk");
 	return res.toBool();
 }
@@ -191,7 +234,6 @@ bool RPC_mbk07_SLOT_Object::reset_decoder()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call reset_decoder");
 	dynamic_call("reset_decoder()", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call reset_decoder");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished reset_decoder");
 	return res.toBool();
 }
@@ -201,7 +243,6 @@ bool RPC_mbk07_SLOT_Object::set_lit(double n)
 	tmp_list << QVariant(n);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call set_lit");
 	dynamic_call("set_lit(double)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call set_lit");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished set_lit");
 	return res.toBool();
 }
@@ -213,7 +254,6 @@ bool RPC_mbk07_SLOT_Object::send_command(QString device_name, QString command_na
 	tmp_list << QVariant(_on);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call send_command");
 	dynamic_call("send_command(QString, QString, bool)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call send_command");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished send_command");
 	return res.toBool();
 }
@@ -223,7 +263,6 @@ void RPC_mbk07_SLOT_Object::error_Slot(QAbstractSocket::SocketError socketError)
 	tmp_list << QVariant(socketError);
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call error_Slot");
 	dynamic_call("error_Slot(QAbstractSocket::SocketError)", tmp_list);
-	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished call error_Slot");
 	SRPCSignalClass::Instance().toLog("mbk07 dynamic_call finished error_Slot");
 }
 

@@ -14,7 +14,7 @@
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
-#include "../COMMonitor/monitor_rpc.h"
+#include "../../COMMonitor/monitor_rpc.h"
 #pragma warning (pop)
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
@@ -94,15 +94,26 @@ public:
 		}
 		if (!monitor_slot_thr.wait_connected(3))
 			return false;
-		if (!monitor_signal_thr.isRunning())
+		if (_signal_port)
 		{
-			monitor_signal_thr.set_connection_params(_addr, _signal_port);
-			monitor_signal_thr.start();
+			if (!monitor_signal_thr.isRunning())
+			{
+				monitor_signal_thr.set_connection_params(_addr, _signal_port);
+				monitor_signal_thr.start();
+			}
+			if (!monitor_signal_thr.wait_connected(3))
+				return false;
 		}
-		if (!monitor_signal_thr.wait_connected(3))
-			return false;
-
 		return true;
+	}
+	QString time_stamp()
+	{
+		QString tmp;
+		if (monitor_slot_thr.isRunning() && monitor_slot_thr.get_obj()->is_connected())
+			get_Monitor()->timeStamp(tmp);
+		else
+			tmp = QTime::currentTime().toString("hh:mm:ss.zzz ");
+		return tmp;
 	}
 public slots:
 	/**
@@ -113,7 +124,7 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
-		emit toProtocols(message);
+		emit toProtocols(time_stamp() + message);
 	}
 
 	/**
@@ -124,7 +135,7 @@ public slots:
 	 */
 	void toLog(const QString& message)
 	{
-		emit toLogs(message);
+		emit toLogs(time_stamp() + message);
 	}
 	
 	/**

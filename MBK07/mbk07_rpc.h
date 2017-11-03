@@ -10,6 +10,7 @@ public:
 	RPC_mbk07_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("mbk07_slot_obj");}
 	virtual void connect_to_server();
 	////////////////////////////////////
+public slots:
 	bool connect_kpa();
 	bool connect_gen();
 	bool turn_on();
@@ -42,11 +43,20 @@ class RPC_mbk07_SIGNAL_Object : public RPC_SIGNAL_Object
 {
 	Q_OBJECT
 public:
-	RPC_mbk07_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port) {this->QObject::setObjectName("mbk07_signal_obj");}
+	RPC_mbk07_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
+	{
+		this->QObject::setObjectName("mbk07_signal_obj");
+		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
+	}
 	virtual void connect_to_server();
 public slots:
 	void read_data();
+	void send_connect(QString signal_name, bool _connect);
+protected:
+	void connectNotify(const QMetaMethod & signal);
+	void disconnectNotify(const QMetaMethod & signal);
 signals:
+	void connect_signal(QString signal_name, bool _connect);
 	void toLog(QString message, int code);
 	void toProtocol(QString message);
 };

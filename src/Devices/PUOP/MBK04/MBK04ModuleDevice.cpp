@@ -38,7 +38,7 @@ bool MBK04ModuleDevice::set_output_freq(float _freq)
 	return true;
 }
 
-void MBK04ModuleDevice::set_ols_data(int num, int _periods, QByteArray _mask, QByteArray _values)
+void MBK04ModuleDevice::set_ols_data(int num, int _periods, const QByteArray& _mask, const QByteArray& _values)
 {
 	olses[num]->set_data(_periods, _mask, _values);
 }
@@ -49,10 +49,18 @@ void MBK04ModuleDevice::start_gen()
 		olses[0]->start_gen();
 }
 
-void MBK04ModuleDevice::wait_received(int _periods)
+void MBK04ModuleDevice::wait_received(int _periods, int _devices)
 {
-	if (olses[0] != boost::shared_ptr<OLSModuleDevice>())
-		olses[0]->wait_received(_periods);
+	int n = 0;
+	while (true)
+	{
+		if (OLSModuleDevice::received == _devices)
+			break;
+		n++;
+		if (n > ((float)_periods*1.1))
+			throw std::exception("Данные не были получены");
+		Sleep(100);
+	}
 }
 
 QList<QByteArray> MBK04ModuleDevice::read_data(int _periods, int _devices)
@@ -62,7 +70,7 @@ QList<QByteArray> MBK04ModuleDevice::read_data(int _periods, int _devices)
 	{
 		tmp_list.push_back(olses[i]->read_data_arr(_periods));
 	}
-	return tmp_list;
+	return std::move(tmp_list);
 }
 
 

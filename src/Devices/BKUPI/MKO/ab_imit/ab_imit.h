@@ -60,6 +60,9 @@ public:
 	}
 public slots:
 	void BV_Slot(int bv, QDateTime UTC);
+	void start_slot();
+signals:
+	void start_signal();
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
@@ -69,8 +72,6 @@ private:
 	typedef QMap<int, IMIT_DATA> SUBADR_MAP;
 	QMap<int, SUBADR_MAP> imit_data_bv;
 	QList<Imit> imit_data;
-	HANDLE imit_event;
-	HANDLE imit_start;
 	bool on;
 	bool working;
 	int addr;

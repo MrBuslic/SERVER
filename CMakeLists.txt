@@ -39,12 +39,12 @@ find_package (Boost 1.47.0 REQUIRED)
 find_package (Qt5Core)
 find_package (Qt5Widgets)
 find_package (Qt5Network)
+find_package (Qt5SerialPort)
 find_package (Qt5AxContainer)
 find_package (Qt5AxServer)
 
 
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${GLOBAL_INCLUDE} $ENV{OMNIBUS_HOME}/INCLUDE $ENV{VISA_HOME}/INCLUDE ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}/CBK/CBK/CBKFlash )
-
 
 include("ComponentModify.txt")
 
@@ -59,6 +59,7 @@ file(TO_NATIVE_PATH "${Generated_tables_Component_include}" Generated_tables_DIR
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" SRC)
 file(TO_NATIVE_PATH "${OKs_Component_include}" OKs_DIR)
 file(TO_NATIVE_PATH "${Srv1_Component_include}" Srv1_DIR)
+file(TO_NATIVE_PATH "${KPA_MCH1_Component_include}" KPA_MCH1_DIR)
 file(TO_NATIVE_PATH "${COMMonitor_Component_include}" COMMonitor_DIR)
 file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
 file(TO_NATIVE_PATH "${KPA_MCH_Operators_2_Component_include}" KPA_MCH_Operators_DIR)
@@ -77,6 +78,7 @@ add_custom_target(	generated_files
 
 										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\OKReader.cpp ${OKs_DIR}\\OKReader.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${Srv1_DIR}\\okdata.xml
+										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${KPA_MCH1_DIR}\\okdata.xml
 
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\okdata.xml ${COMMonitor_DIR}\\generated\\okdata.xml
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\xml\\bu_arrays.xml ${COMMonitor_DIR}\\generated\\bu_arrays.xml
@@ -90,15 +92,7 @@ add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Srv1_DIR}\\application_props.hpp
 										
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_PK_MT_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_PK_MT_impl.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_PK_MT_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_PK_MT_impl.cpp
-										
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_IKNS_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_IKNS_impl.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_MCH_IKNS_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_MCH_IKNS_impl.cpp
-										
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_KIP_impl.hpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_KIP_impl.hpp
-										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\interfaces\\Operatory_upravleniya_KIP_impl.cpp ${KPA_MCH_Operators_DIR}\\Operatory_upravleniya_KIP_impl.cpp
-										
+									
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
 
@@ -113,12 +107,16 @@ set_target_properties ( clean_generated_files PROPERTIES
 
 add_custom_target ( clean_hash_files 
 										COMMENT "Cleaning RPC hash"
-										COMMAND del ${PROJECT_SOURCE_DIR}\\COMMonitor\\monitor.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\Srv1\\comapp1.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\Srv2\\comapp2.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash
-										COMMAND del ${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\COMMonitor\\monitor.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\Srv1\\comapp1.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\Srv2\\comapp2.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\FrameSrv\\comappFrame.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\MBK07\\mbk07.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\KPA_MCH\\kpa_mch.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi1\\bkoi1.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi2\\bkoi2.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KsoiBkoi3\\bkoi3.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\mbk04\\mbk04.hash"
 
 										COMMENT "Cleaning RPC hash done")		
 set_target_properties ( clean_hash_files PROPERTIES
@@ -142,9 +140,13 @@ add_subdirectory(Server/KsoiBkoi1)
 add_subdirectory(Server/KsoiBkoi2)
 add_subdirectory(Server/KsoiBkoi3)
 add_subdirectory(Server/FrameSrv)
+add_subdirectory(Server/KPA_MCH1)
+add_subdirectory(Server/KPA_MCH2)
+add_subdirectory(Server/TEST1003srv)
+add_subdirectory(Server/mkpd)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
-add_subdirectory(KPA_MCH)
+
 add_subdirectory(crash_reporter)
 add_subdirectory(src/Devices/BKUPI/frame/BKOI/fm_o1_dll)
 #add_subdirectory(tests)
@@ -177,7 +179,13 @@ SET_PROPERTY(TARGET comappFrame  PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET COMMon   PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET mbk04   PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET MBK07	 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET kpa_mch1 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET kpa_mch2 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET mkpd PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET bkoisrv1 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET bkoisrv2 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET bkoisrv3 PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET test1003srv PROPERTY FOLDER "Servers")
 
 SET_PROPERTY(TARGET BTI1553  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET BTICARD  PROPERTY FOLDER	 "Stubs")

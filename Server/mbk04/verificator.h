@@ -110,14 +110,26 @@ public:
 		qint32 nChannels = b.getChannels();
 		config.resize(b.getDevices());
 
+		QBitArray outputChannelsMask(nChannels);
+		QBitArray outputChannelsValues(nChannels);
+		QBitArray verificationChannelsMask(nChannels);
+		QBitArray verificationChannelsValues(nChannels);
+		//padToChannelsCount(outputChannelsMask,
+		//	SignalBatch_t::DEVICE_CHANNELS, false);
+		//padToChannelsCount(outputChannelsValues,
+		//	SignalBatch_t::DEVICE_CHANNELS, false);
+		//padToChannelsCount(verificationChannelsMask,
+		//	SignalBatch_t::DEVICE_CHANNELS, false);
+		//padToChannelsCount(verificationChannelsValues,
+		//	SignalBatch_t::DEVICE_CHANNELS, false);
+		qint32 nBits = ((nChannels + SignalBatch_t::DEVICE_CHANNELS - 1) / SignalBatch_t::DEVICE_CHANNELS) * SignalBatch_t::DEVICE_CHANNELS; // rounding up
 		for (Stimul_t stimul : b.getStimuls())
 		{
-			QBitArray outputChannelsMask(nChannels);
-			QBitArray outputChannelsValues(nChannels);
-			QBitArray verificationChannelsMask(nChannels);
-			QBitArray verificationChannelsValues(nChannels);
+			outputChannelsMask.fill(false, nBits);
+			outputChannelsValues.fill(false, nBits);
+			verificationChannelsMask.fill(false, nBits);
+			verificationChannelsValues.fill(false, nBits);
 
-			//for (Impulse pulse : stimul)
 			for (qint32 i = 0; i < stimul.size(); ++i)
 			{
 				Impulse pulse = stimul[i];
@@ -154,25 +166,26 @@ public:
 					verificationChannelsValues.setBit(i, true);
 					break;
 				case Impulse::VAL_INGORE:
+					//outputChannelsMask.setBit(i, false);
+					//outputChannelsValues.setBit(i, false);
+					//verificationChannelsMask.setBit(i, false);
+					//verificationChannelsValues.setBit(i, false);
 					break;
 				}
 			}
 
-			padToChannelsCount(outputChannelsMask,
-				SignalBatch_t::DEVICE_CHANNELS, false);
-			padToChannelsCount(outputChannelsValues,
-				SignalBatch_t::DEVICE_CHANNELS, false);
-			padToChannelsCount(verificationChannelsMask,
-				SignalBatch_t::DEVICE_CHANNELS, false);
-			padToChannelsCount(verificationChannelsValues,
-				SignalBatch_t::DEVICE_CHANNELS, false);
+			QByteArray outputMask(outputChannelsMask.data_ptr()->data() + 1, outputChannelsMask.data_ptr()->size - 1);
+			QByteArray outputValues(outputChannelsValues.data_ptr()->data() + 1, outputChannelsValues.data_ptr()->size - 1);
+			QByteArray inputMask(verificationChannelsMask.data_ptr()->data() + 1, verificationChannelsMask.data_ptr()->size - 1);
+			QByteArray referenceInputValues(verificationChannelsValues.data_ptr()->data() + 1, verificationChannelsValues.data_ptr()->size - 1);
 
-			QByteArray outputMask           = bitsToBytesArray(outputChannelsMask);
-			QByteArray outputValues         = bitsToBytesArray(outputChannelsValues);
-			QByteArray inputMask            = bitsToBytesArray(verificationChannelsMask);
-			QByteArray referenceInputValues = bitsToBytesArray(verificationChannelsValues);
+			//QByteArray outputMask2 = bitsToBytesArray(outputChannelsMask);
+			//QByteArray outputValues2 = bitsToBytesArray(outputChannelsValues);
+			//QByteArray inputMask2 = bitsToBytesArray(verificationChannelsMask);
+			//QByteArray referenceInputValues2 = bitsToBytesArray(verificationChannelsValues);
 
 			assert(outputMask.size() == b.getDevices() * OLSConfiguration_t::CHUNK_BYTES);
+
 			for (int nDevice = 0; nDevice < b.getDevices(); ++nDevice)
 			{
 				auto it = outputMask.begin();
@@ -196,12 +209,5 @@ public:
 					std::back_inserter(config[nDevice].referenceInputValues));
 			}
 		}
-		//for (int i = 0; i < input.size(); ++i)
-		//{
-		//	QChar chr = input[i];
-
-
-
-		//	stimul.push_back(pulse);
 	}
 };

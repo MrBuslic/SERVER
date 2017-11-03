@@ -229,11 +229,11 @@ private:
 	BU_Data::MkoOKsStorage* okStates;
 	int m4MessageCount;
 
-	//typedef std::unique_ptr<OMNIBUS_INTERFACE> OMNI_PTR;
+	typedef std::unique_ptr<OMNIBUS_INTERFACE> OMNI_PTR;
 	///Указатель на объект, позволяющий взаимодействовать с устройством OmniBusBox
-	std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
-	//OMNI_PTR omnibus;
-	//OMNI_PTR omnibus2;
+	//std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
+	OMNI_PTR omnibus;
+	OMNI_PTR omnibus2;
 	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений

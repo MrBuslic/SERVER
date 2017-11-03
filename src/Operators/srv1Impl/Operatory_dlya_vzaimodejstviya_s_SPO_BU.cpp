@@ -143,16 +143,16 @@ int MApplication::VYDAT_KU_VCH(QString KOMANDA)
 	tmp_KS += QString(kpi_itr->second.get<4>()[0].c_str()).toInt(NULL, 16) << 3;
 	tmp_KS += kpi_itr->second.get<3>() << 19; 
 	tmp_KS += kpi_itr->second.get<2>() << 24; 
-
-	emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
-											<<0/*ВЧ*/
-											<<1/*контроль донесения*/
-											<<3/*РКН1*/
-											<<1/*число слов*/
-											<<1/*признак РКН*/
-											<<0/*признак модификации*/
-											<<QVariant(QVariantList()<<tmp_KS/*информация*/)
-													, res);
+	res = VYDAT_KPI_MCA(0, 1, 3, 1, 1, 0, QVariantList()<< tmp_KS);
+	//emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+	//										<<0/*ВЧ*/
+	//										<<1/*контроль донесения*/
+	//										<<3/*РКН1*/
+	//										<<1/*число слов*/
+	//										<<1/*признак РКН*/
+	//										<<0/*признак модификации*/
+	//										<<QVariant(QVariantList()<<tmp_KS/*информация*/)
+	//												, res);
 
 	return res;
 }
@@ -163,15 +163,18 @@ int MApplication::VYDAT_MASSIV_KU_VCH(QVariantList KOMANDA1_BV1)
 	QVariantList tmp_words;
 	for (int i = 0; i < KOMANDA1_BV1.count(); i++)
 		tmp_words << form_vk(KOMANDA1_BV1[i].toList()[0].toString(), KOMANDA1_BV1[i].toList()[1].toString()) + (PREFIX_VKO_ZAP << 30);
-	emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
-											<<0/*ВЧ*/
-											<<1/*контроль донесения*/
-											<<4/*КПИ2*/
-											<<KOMANDA1_BV1.count()/*число слов*/
-											<<0/*признак РКН*/
-											<<0/*признак модификации*/
-											<<QVariant(tmp_words/*информация*/)
-													, res);
+
+	res = VYDAT_KPI_MCA(0, 1, 4, KOMANDA1_BV1.count(), 0, 0, tmp_words);
+
+	//emit emitRemoteCall("ВЫДАТЬ_КПИ_МЦА", QVariantList()
+	//										<<0/*ВЧ*/
+	//										<<1/*контроль донесения*/
+	//										<<4/*КПИ2*/
+	//										<<KOMANDA1_BV1.count()/*число слов*/
+	//										<<0/*признак РКН*/
+	//										<<0/*признак модификации*/
+	//										<<QVariant(tmp_words/*информация*/)
+	//												, res);
 	return res;
 }
 
@@ -1012,9 +1015,16 @@ int MApplication::_CHT_AB(int ADR, int PADR, int CHISLO_SLOV, bool VCH)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_CHT_AB + (ADR << 25) + (1 << 24) + (PADR << 19) + (CHISLO_SLOV << 14) + (omni_bu.getLine(ADR) << 13) + (PREFIX_SK << 30);
-	
-	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV, true);
+	unsigned int tmp_KS = \
+		(SK_ZAP_AB & 0x7F) |
+		((omni_bu.getLine(ADR) & 0x1) << 13) |
+		((CHISLO_SLOV & 0x1F) << 14) |
+		((PADR & 0x1F) << 19) |
+		((ADR & 0x1F) << 25) |
+		(1 << 24) |
+		((PREFIX_SK & 0x3) << 30);
+
+	int read_ks = OMNIBUS_INTERFACE::FormCmdWord(ADR, PADR, CHISLO_SLOV & 0x1F, true);
 	omni_bu.clear_awaited_ks(read_ks);
 
 	omni_bu.set_awaited_ks(read_ks, omni_bu.getLine(ADR));

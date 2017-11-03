@@ -30,7 +30,7 @@ class OMNI_msg
 {
 public:
 	static const int INVALID_CWD = 0xFFFF;
-	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
+	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore, int _card_num);
 
 	typedef unsigned long BITFIELD;
 
@@ -102,6 +102,8 @@ public:
 	uint64_t raw_time_stamp;
 	///Слова данных
 	QVariantList words;
+
+	int card_num;
 private:
 	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 	void BuildDescription();

@@ -630,6 +630,7 @@ private:
 	QStringList startupErrors;
 	KP100_thread kp100_thread;
 	ResistUIKsoi_thread resist_th;
+	bool modules_ready;
 };
 
 // Вывод сообщения в лог + возврат кода

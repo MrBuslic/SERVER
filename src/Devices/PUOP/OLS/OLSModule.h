@@ -197,7 +197,7 @@ public:
 	*/
 	DWORD* read_data(int count);
 	QByteArray read_data_arr(int count);
-	void set_data(int _periods, QByteArray _mask, QByteArray _values);
+	void set_data(int _periods, const QByteArray& _mask, const QByteArray& _values);
 	void start_gen();
 	/**
 	*	\brief Выдача данных через ОЛС
@@ -269,7 +269,7 @@ public:
 	///Признак успешного окончания передачи данных
 	static bool sent;
 	///Признак успешного окончания приема данных
-	static bool received;
+	static int received;
 	///Признак окончания выдачи строки
 	static bool string_end;
 	static bool m_sent;

@@ -25,6 +25,10 @@ void MFSKModuleDevice::deinit()
 MFSKModule::MFSKModule()
 {
 	RenewDevices();
+#ifdef MKPD_SERVER
+	add_dep("МФСК основной");
+	add_dep("МФСК резервный");
+#else
 	add_dep("РБШ");
 	add_dep("АИ,МВКУ,КУ и МКУ");
 	add_dep("ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ");
@@ -32,6 +36,7 @@ MFSKModule::MFSKModule()
 	add_dep("РК");
 	add_dep("МШМ");
 	add_dep("ПШМ");
+#endif
 }
 
 void MFSKModule::RenewDevices()
