@@ -11,7 +11,10 @@
 #include <QVector>
 
 typedef QList<int> CHAN_LIST;
-
+/**
+* Дл выбора режима.
+*
+*/
 enum BKOI_FRAME_IMIT_REZH
 {
 	SHPK_REZH = 0,
@@ -150,28 +153,107 @@ private:
 	};
 	boost::shared_ptr<BKOI_Frame_Thread> bkoi_thr;
 public:
+
 	void set_cycle(bool _cycle);
-	///Установка связи между именем устройства и его номером
+	/**
+	*  \brief Установка устройства в шпк
+	*
+	*
+	*/
 	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief Установка устройства упк
+	*
+	*
+	*/
 	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief Установка устройства на чтение
+	*
+	*
+	*/
 	void set_read_dev(boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief Загрузка кадров ШПК
+	*
+	*
+	*/
 	bool load_frame_shpk(QString filename, bool _r);
+	/**
+	*  \brief Загрузка кадров УПК
+	*
+	*
+	*/
 	bool load_frame_upk(QString filename, bool _r);
+	/**
+	*  \brief Установка выходного напряжения
+	*
+	*
+	*/
 	void setUout(double Uout);
+	/**
+	*  \brief Запуск имитации
+	*
+	*
+	*/
 	void start_imit();
+	/**
+	*  \brief остановка имитации
+	*
+	*
+	*/
 	void stop_imit();
+	/**
+	*  \brief Перезагрузка имитации
+	*
+	*
+	*/
 	void reset_imitator(bool shpk);
+	/**
+	*  \brief Установка количества кадров
+	*
+	*
+	*/
 	bool set_frames_count(int _count, bool shpk);
+	/**
+	*  \brief Установка параметров чтения
+	*
+	*
+	*/
 	void set_read_params(int _count, bool pi15);
+	/**
+	*  \brief Сохранение данных БКОИ с олса.
+	*
+	*
+	*/
 	void save_bkoi_from_ols(QString pathname);
+	/**
+	*  \brief Опрос состояния
+	*
+	*
+	*/
 	int opr_sost();
+	/**
+	*  \brief Получение кадра
+	*
+	*
+	*/
 	int getFrame();
 	static QString frametmpl;
+	/**
+	*  \brief Самотест
+	*
+	*
+	*/
 	bool selfTest(const QString& device)
 	{
 		return true;
 	}
-	///Обновление списка устройств
+	/**
+	*  \brief Обновление списка устройств
+	*
+	*
+	*/
 	void RenewDevices(){}
 	/**
 	*	\brief Возвращает текстовое имя модуля для его идентификации
@@ -198,11 +280,7 @@ public:
 };
 
 SINGLETON_DEF(BKOIOLSModule);
-///попробуем разделить
-//далее всё будет для БКОИ
-//тупоскопировано с мкпрм
 
-//вопрос к олегу: совмещать ли бкои_фрейм и ресивер или создать бкоимодуль и с него делать????
 
 
 

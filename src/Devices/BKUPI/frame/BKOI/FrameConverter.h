@@ -19,18 +19,37 @@ public:
 		int inf_types, int ti_types);
 	bool CadrAnalysis(const QByteArray& ba, QString& res_str, 
 		int inf_types, int ti_types = TextInfo::ALL_INF);
+	/**
+	*	\brief очистка видео
+	*
+	*/
 	void clearFrameVideoData()
 	{
 		kadr_struct.clear();
 	}
 	const QLinkedList<VideoCadrInfo*>& getVideoInfVect() const;
+	/**
+	*	\brief установить режим
+	*
+	*/
 	bool setMode(QString _mode);
-
+	/**
+	*	\brief проверка пути
+	*
+	*/
 	static bool checkDirPath(QString& path);
+	/**
+	*	\brief получение длины строки
+	*
+	*/
 	int getStrLength(const QString& type)
 	{
 		return kadr_struct.getStrLength(type);
 	}
+	/**
+	*	\brief получение числа строк
+	*
+	*/
 	int getStrCount(const QString& type)
 	{
 		return kadr_struct.getStrCount(type);

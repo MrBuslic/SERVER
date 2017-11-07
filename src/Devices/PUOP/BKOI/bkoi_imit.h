@@ -1,7 +1,7 @@
 #ifndef BKOI_IMIT
 #define BKOI_IMIT
 #include <QMap>
-
+//инициализация
 enum BKOI_IMIT_INTS
 {
 	I1_INT = 1,
@@ -12,7 +12,7 @@ enum BKOI_IMIT_INTS
 	I10_INT = 6,
 	I12_INT = 7
 };
-
+//команды БКОИ
 enum BKOI_IMIT_COMMANDS
 {
 	I1_COM = 0,
@@ -23,7 +23,7 @@ enum BKOI_IMIT_COMMANDS
 	I10_COM = 0x5000,
 	I12_COM = 0x6000
 };
-
+//Длина сообщений бкои
 enum BKOI_IMIT_MSG_COUNT
 {
 	I1_MSGS = 1,
@@ -35,6 +35,10 @@ enum BKOI_IMIT_MSG_COUNT
 	I12_MSGS = 1
 };
 
+/**
+*	\class BKOI_Imitator
+*	\brief имитатор БКОИ
+*/
 class BKOI_Imitator
 {
 public:

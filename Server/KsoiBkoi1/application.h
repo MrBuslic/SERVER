@@ -171,6 +171,11 @@ public:
 
 		return NULL;
 	}
+	/**
+	*  \brief Очистка списка модулей
+	*
+	*
+	*/
 	void ClearModules()
 	{
 		lst_modules.clear();
@@ -258,16 +263,35 @@ private:
 	void FireTestEvent(HWModule* module);
 
 public slots:
+	/**
+	*  \brief Установка пути
+	*
+	*
+	*/
 	void setDefaultPath(const QString& path);
-
+	/**
+	*  \brief Остановка работы
+	*
+	*
+	*/
 	void stopWorking()
 	{
 		is_working = false;
 	}
+	/**
+	*  \brief Проверка работы
+	*
+	*
+	*/
 	bool is_alive()
 	{
 		return true;
 	}
+	/**
+	*  \brief Поддержание работы клиента
+	*
+	*
+	*/
 	void keepClientAlive(int& _code);
 	/**
 	 *	\brief Получение временной метки
@@ -323,6 +347,11 @@ public slots:
 	 *	\remark Формат modules - QVariantList<QVariantList<QString>(исходный_модуль зависимый_модуль) >
 	 */
 	void SetDepModules(QVariantList modules);
+	/**
+	*  \brief Переконфигурация модулей
+	*
+	*
+	*/
 	void ReconfigModules(QVariantList modules);
 
 	/**

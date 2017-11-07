@@ -13,10 +13,17 @@ namespace XChgMon
 		XS_Seen, // листенер зафиксировал наличие подходящего обмена
 		XS_MAX
 	};
-
+	/**
+	*	\class разрешения обменов
+	*
+	*/
 	class XChgStateNameResolver
 	{
 	public:
+		/**
+		*	\brief получить дескриптор
+		*
+		*/
 		static const char* getStateDescr(const XChgState state)
 		{
 			switch(state)

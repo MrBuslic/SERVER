@@ -8,34 +8,85 @@
 typedef QList<int> CHAN_LIST;
 
 
-
+/**
+*	\class приём БКОИ
+*
+*/
 class BKOIReceiver : public QThread
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	BKOIReceiver(QObject* parent = 0);
+	/**
+	*	\brief получение количества кадров
+	*
+	*/
 	int receiveFramesCount()
 	{
 		int val = pfi.receiveFramesCount();
 		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
+	/**
+	*	\brief получить режим
+	*
+	*/
 	QString getMode() const;
+	/**
+	*	\brief установка режима
+	*
+	*/
 	bool setMode(const QString& mode);
+	/**
+	*	\brief установка максимальног очисла кадров
+	*
+	*/
 	void setMaxReceiveFrames(const int& N)
 	{
 		need_frames = (N == 0) ? INFINITE : N;
 	}
+	/**
+	*	\brief отправка кпи
+	*
+	*/
 	void kpiSend();
+	/**
+	*	\brief остановка отправки кадровой информации
+	*
+	*/
 	void stopSendFrameInf();
 	//void receiveFrame(QByteArray& ba);
+	/**
+	*	\brief остановка приёма кадров
+	*
+	*/
 	void stopReceiveFrames();
+	/**
+	*	\brief установка пути для кадров
+	*
+	*/
 	bool setFramesPath(const QString& new_path);
+	/**
+	*	\brief получение строк кадров
+	*
+	*/
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum,
 		QList<QByteArray> & ret_list);
+	/**
+	*	\brief получение информации дискриптора
+	*
+	*/
 	ProcessFrameInf& getCBKInfDescriptor()
 	{
 		return pfi;
 	}
+	/**
+	*	\brief установка стандартного пути
+	*
+	*/
 	bool setDefaultPath(const QString& path)
 	{
 		if (!checkPath(path))
@@ -44,9 +95,21 @@ public:
 		default_frames_path = path;
 		return true;
 	}
+	/**
+	*	\brief запуск чтения кадров
+	*
+	*/
 	void startReadFrames(int count);
+	/**
+	*	\brief остановка чтения кадров
+	*
+	*/
 	void stopReadFrames();
 protected:
+	/**
+	*	\brief запуск
+	*
+	*/
 	void run();
 private:
 	QMutex mtx;
@@ -64,11 +127,31 @@ private:
 	bool working;
 	int need_read_frames;
 public slots:
+/**
+*	\brief процесс кадров
+*
+*/
 	void processFrame(QString frame_name);
 signals:
+	/**
+	*	\brief занесение в журнал
+	*
+	*/
 	void toFramesLog(QString msg);
+	/**
+	*	\brief занесение в протокол
+	*
+	*/
 	void toProtocol(QString msg);
+	/**
+	*	\brief окончание получения
+	*
+	*/
 	void finishReceive(int frames_count);
+	/**
+	*	\brief сохранение в файл
+	*
+	*/
 	void frameInfToFile(QString str);
 };
 

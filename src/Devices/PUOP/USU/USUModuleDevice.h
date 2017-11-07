@@ -41,12 +41,40 @@ public:
 	*	\param _addr - адрес устройства. в данном случае заглушка
 	*/
 	USUModuleDevice(ViRsrc _addr);
-	///Инициализация
+	/**
+	*  \brief Иницализация
+	*
+	*
+	*/
 	void init();
+	/**
+	*  \brief деинициализация
+	*
+	*
+	*/
 	void deinit();
+	/**
+	*  \brief Установка каналов
+	*
+	*
+	*/
 	void set_channels(const Chan_group& chan_group);
+	/**
+	*  \brief Считывание данных
+	*
+	*/
 	void read_data(int count, bool raz);
+	/**
+	*  \brief Сохранение данных в файл
+	*
+	*
+	*/
 	void savetofile_data(QString pathname);
+	/**
+	*  \brief Установка кода усу
+	*
+	*
+	*/
 	void set_code_usu(int n);
 	/**
 	*	\brief Получение указателя на связанный ОЛС

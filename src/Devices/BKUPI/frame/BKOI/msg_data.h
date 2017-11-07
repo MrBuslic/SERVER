@@ -5,6 +5,10 @@
 #include <qstringlist.h>
 #include <qmap.h>
 
+/**
+*	\class данных сообщений
+*
+*/
 class MsgDataCompareClass
 {
 public:
@@ -13,8 +17,16 @@ public:
 	QString compareData(const QList<int>& compare_params, 
 						const std::map<int, MsgParam>& et,
 						const std::vector<MsgParam>& aim_data);
+	/**
+	*	\brief установка эталона
+	*
+	*/
 	void setEtalon(const std::vector<std::map<int, MsgParam> >& etalon);
 	template<typename T>
+	/**
+	*	\brief сообщение в строку
+	*
+	*/
 	QString msgToString(const T& msg, 
 						const QList<int>& compare_params)
 	{
@@ -47,10 +59,22 @@ public:
 		}
 		return str;
 	}
+	/**
+	*	\brief получение эталона их xml
+	*
+	*/
 	void etalonFromXml(const QString& data_str, 
 			std::vector<std::map<int, MsgParam> >& et_vect);
 private:
+	/**
+	*	\brief проверка времени
+	*
+	*/
 	double checkTime(double T);
+	/**
+	*	\brief перевод времени в строку
+	*
+	*/
 	QString dblTimeToStr(double T);
 	QMap<int, QString> desc_map;
 	QMap<int, MsgParam::TYPES> type_map;

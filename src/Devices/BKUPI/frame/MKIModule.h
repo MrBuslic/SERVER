@@ -47,23 +47,98 @@ public:
 	{
 		return fp.getFrameMKIHat();
 	}
+	/**
+	*  \brief Запуск "прослушивания" мки
+	*
+	*
+	*/
 	void startMKIListen();
+	/**
+	*  \brief Запуск приёма кадров МКИ
+	*
+	*
+	*/
 	void startMKIReceiveFrames(const quint32& N);
+	/**
+	*  \brief Остановка приёмов кадров МКИ
+	*
+	*
+	*/
 	void stopMKIreceiveFrames();
+	/**
+	*  \brief Получить кадры МКИ
+	*
+	*
+	*/
 	void getMKIReceiveFrames(QList<FrameInf>& list);
+	/**
+	*  \brief Оставнока мки
+	*
+	*
+	*/
 	void stopMKI();
+	/**
+	*  \brief Получить дискриптор ЦБК
+	*
+	*
+	*/
 	ProcessFrameInf& getCBKInfDescriptor();
+	/**
+	*  \brief Получить список кадров
+	*
+	*
+	*/
 	QStringList getFrameFileNames();
+	/**
+	*  \brief Получить кадры
+	*
+	*
+	*/
 	FrameTcpReceiver& getFrameReceiver();
+	/**
+	*  \brief Получить отправщик кадров
+	*
+	*
+	*/
 	FrameTcpSender& getFrameSender();
+	/**
+	*  \brief Установка режима
+	*
+	*
+	*/
 	bool setMode(const QString& mode);
+	/**
+	*  \brief Получить количество кадров
+	*
+	*
+	*/
 	int getReceiveFramesCount();
+	/**
+	*  \brief Получить режим
+	*
+	*
+	*/
 	QString get_mode()
 	{
 		return frame_mode;
 	}
+	/**
+	*  \brief Получение параметров режима
+	*
+	*
+	*/
 	QList<int> Get_PAR_REZH();
+	/**
+	*  \brief Отправка кпи
+	*
+	*
+	*/
 	void kpiSend();
+	/**
+	*  \brief задать папку с кадрами
+	*
+	*
+	*/
 	bool setFramesPath(QString& new_path)
 	{
 		return ftr.setFramesPath(new_path);
@@ -128,7 +203,17 @@ public:
 	{
 		return "МКИ";
 	}
+	/**
+	*  \brief Установить режим
+	*
+	*
+	*/
 	void setMode(QString _mode);
+	/**
+	*  \brief Установка параметров режима
+	*
+	*
+	*/
 	void setModeParams(QList<int> _params);
 };
 SINGLETON_DEF(MKIModule);
