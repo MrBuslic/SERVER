@@ -34,7 +34,17 @@
 //	public slots:
 //	void acceptBtnClicked();
 
+class QueryThread : public QThread
+{
+	Q_OBJECT
+public:
+	QueryThread(MApplication* _app) : app(_app){}
+private:
+	MApplication* app;
+signals:
+	void bs_update(double v, double a);
 
+};
 
 
 class MyModel : public QStandardItemModel

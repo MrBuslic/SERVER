@@ -366,6 +366,9 @@ private:
 	SettingsManager m_config;
 	bool is_working;
 	QStringList startupErrors;
+
+	boost::shared_ptr<MFSKModuleDevice> first_mfsk;
+	boost::shared_ptr<MFSKModuleDevice> second_mfsk;
 };
 
 // Вывод сообщения в лог + возврат кода

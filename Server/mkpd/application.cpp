@@ -170,7 +170,8 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBASEModule>();
 		addModule<MFSKModule>();
 		addModule<PSH3620Module>();
-
+		first_mfsk = boost::static_pointer_cast <MFSKModuleDevice, HWDevice>( getModuleReference<MFSKModule>().lst_device.begin().value());
+		second_mfsk = boost::static_pointer_cast <MFSKModuleDevice, HWDevice>((getModuleReference<MFSKModule>().lst_device.begin()+1).value());
 		addModule<STUFFModule>(false);		
 	}
 	catch (std::exception& err)
@@ -455,16 +456,11 @@ int MApplication::KOM_MFSK24E(QVariantList MASKA, int line, int T)
 		LOG_AND_RETURN("Неверное значение времени", ARGUMENT_ERROR);
 
 	int channelMask = QVariantListToMask(MASKA);
-	auto& stuff_module = getModuleReference<STUFFModule>();
-	stuff_module.switchDevice("МФСК основной");
-	boost::shared_ptr<MFSKModuleDevice> first = (*stuff_module)->mfsk();
-	stuff_module.switchDevice("МФСК резервный");
-	boost::shared_ptr<MFSKModuleDevice> second = (*stuff_module)->mfsk();
 	
 	if (line & 1)
-		first->PulseChannelsAsync(channelMask, T);
+		first_mfsk->PulseChannelsAsync(channelMask, T);
 	if (line & 2)
-		second->PulseChannelsAsync(channelMask, T);
+		second_mfsk->PulseChannelsAsync(channelMask, T);
 
 
 	return SUCCESS;
