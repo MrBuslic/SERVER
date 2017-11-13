@@ -1,10 +1,12 @@
 #pragma once
 
 #include <QFile>
+#include <QFileInfo>
 #include <QString>
 #include <QVector>
 #include <QDateTime>
 #include <QTextStream>
+#include <QDataStream>
 
 #include <algorithm>
 
@@ -20,6 +22,9 @@ enum class Impulse : unsigned char
 	VAL_OK     = '.'
 };
 
+QDataStream& operator<<(QDataStream& s, const Impulse& i);
+QDataStream& operator>>(QDataStream& s, Impulse& i);
+
 static const QString ALL_IMPULSE_VALS = QStringLiteral("ZLH01N");
 
 
@@ -32,8 +37,10 @@ class SignalBatch_t
 {
 public:
 	static const int DEVICE_CHANNELS = 64;
+	static const int CACHE_MAGIC = 0xB00B2806;
 
 	SignalBatch_t() : frequency(-1), nChannels(-1) {};
+
 protected:
 	qint32 frequency;
 	qint32 nChannels;
@@ -41,6 +48,35 @@ protected:
 
 	StimulBatch_t stimuls;
 public:
+	virtual ~SignalBatch_t()
+	{
+		stimuls.clear();
+	}
+
+	virtual void WriteHeader(QDataStream& s) const
+	{
+		s << nChannels;
+		s << nDevices;
+		s << frequency;
+	}
+
+	virtual void WriteData(QDataStream& s) const
+	{
+		s << stimuls;
+	}
+
+	virtual void ReadHeader(QDataStream& s)
+	{
+		s >> nChannels;
+		s >> nDevices;
+		s >> frequency;
+	}
+
+	virtual void ReadData(QDataStream& s)
+	{
+		s >> stimuls;
+	}
+
 	const StimulBatch_t& getStimuls() const
 	{
 		return stimuls;
@@ -109,6 +145,9 @@ public:
 	}
 };
 
+QDataStream& operator<<(QDataStream& s, const SignalBatch_t& v);
+QDataStream& operator>>(QDataStream& s, SignalBatch_t& v);
+
 class OutputBatch_t : public SignalBatch_t
 {
 protected:
@@ -169,7 +208,7 @@ public:
 				}
 				else if (keyword.compare("СТИМУЛЫ") == 0)
 				{
-					addLine(trimmed_tokens[1].toUpper());
+					addLine(trimmed_tokens[1]);
 				}
 				else
 					throw std::exception("Неизвестный параметр в файле конфигурации"); // unknown keyword
@@ -181,6 +220,42 @@ public:
 			throw std::exception("Ошибка открытия файла с конфигурацией"); // unable to open file
 	}
 
+	void loadFromFileAndCache(const QString& fname)
+	{
+#ifndef MBK04_NOCACHE
+		QFileInfo srcInfo(fname);
+		qint64 cacheStamp, modStamp = srcInfo.lastModified().toMSecsSinceEpoch();
+		//qint64 cacheStamp = 0, modStamp = 0;
+
+		QFile cache(fname + ".cache");
+		if (cache.exists())
+		{
+			if (cache.open(QIODevice::ReadOnly))
+			{
+				QDataStream in(&cache);
+				in >> cacheStamp;
+				if (cacheStamp == modStamp)
+				{
+					in >> (*this);
+					cache.close();
+					return;
+				}
+				cache.close();
+			}
+		}
+#endif
+		loadFromFile(fname);
+#ifndef MBK04_NOCACHE
+		if (cache.open(QIODevice::WriteOnly | QIODevice::Truncate))
+		{
+			QDataStream out(&cache);
+			out << modStamp;
+			out << (*this);
+			cache.close();
+		}
+#endif
+	}
+	
 	static OutputBatch_t fromFile(const QString& fname)
 	{
 		OutputBatch_t ret;
@@ -262,10 +337,13 @@ public:
 			out << (success ? QString("НОРМА") : QString("НЕ НОРМА")) << endl;
 			out << QString("Частота_отсчетов = ") << frequency << endl;
 			out << QString("Число_каналов = ") << nChannels << endl;
-			for (Stimul_t stimul : stimuls)
+			if (!success) 
 			{
-				out << QString("Отклики = ") << stimul << endl;
-			};
+				for (Stimul_t stimul : stimuls)
+				{
+					out << QString("Отклики = ") << stimul << endl;
+				};
+			}
 			outputFile.close();
 		}
 		else

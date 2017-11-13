@@ -34,3 +34,25 @@ void padToChannelsCount(QBitArray& bits, qint32 nChannels, bool value)
 	for (int i = nBits; i < bits.count(); ++i)
 		bits[i] = value;
 }
+
+QDataStream& operator<<(QDataStream& s, const OLSConfiguration_t& v)
+{
+	s << OLSConfiguration_t::CACHE_MAGIC;
+	s << v.outputMask << v.outputValues << v.inputMask << v.referenceInputValues;
+	return s;
+}
+
+QDataStream& operator>>(QDataStream& s, OLSConfiguration_t& v)
+{
+	int sig;
+	s >> sig;
+	if (sig != OLSConfiguration_t::CACHE_MAGIC)
+		throw std::invalid_argument("Invalid magic value!");
+
+	s >> v.outputMask;
+	s >> v.outputValues;
+	s >> v.inputMask;
+	s >> v.referenceInputValues;
+
+	return s;
+}
