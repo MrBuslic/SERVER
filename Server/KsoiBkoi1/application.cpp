@@ -195,7 +195,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<OLSModule>();
 		addModule<MBASEModule>();
 		addModule<MFSKModule>();
-		addModule<USUModule>(false);
+		addModule<BKOIOLSModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);

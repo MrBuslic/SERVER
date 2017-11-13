@@ -24,7 +24,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS Settings PowerSource Tools BKOI frame ResMgr cyclogram_vch)
+ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSource Tools BKOI frame ResMgr cyclogram_vch)
 
 
 #TODO - Возможно нужно потом убрать:
