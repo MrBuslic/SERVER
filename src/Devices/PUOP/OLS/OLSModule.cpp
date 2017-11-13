@@ -1039,7 +1039,7 @@ OLSModule::OLSModule()
 	add_dep("УПК3");
 	add_dep("УПК4");
 	add_dep("УСУ");
-	add_dep("прием");
+	add_dep("БКОИ прием");
 
 	add_dep("ОЛС 1");
 	add_dep("ОЛС 2");

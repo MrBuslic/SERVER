@@ -63,8 +63,8 @@ enum ERROR_CODES
 #include <fstream>
 
 #include "HWModule.h"
+#include "USUModule.h"
 #include "BKOIReceiver.h"
-
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 /*void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -257,12 +257,6 @@ public slots:
 	void TestAllModules();
 
 public slots:
-	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
-	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
-	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
-	int PREOBRAZ_KADR_V_KU10_BKOI(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
-	int POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
-	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
 
 	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM);
 	int ZAPUSK_VYDACHA_BKOI(QString VYX_NAPR);
@@ -276,8 +270,13 @@ public slots:
 	int TOK_BKOI();
 	int TOK_SERVIS();
 
-	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
-	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
+	int VYGRUZKA_PRIYOM_USU(QString IMYA);
+	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
+	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
+	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
+
+
+
 	/////////////////////////////////////////////////////////
 public slots:
 	void setDefaultPath(const QString& path);

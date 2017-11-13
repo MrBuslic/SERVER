@@ -18,7 +18,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO USU OLS FOI KPI PUPS733 MFSK24
+ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS OLS FOI KPI PUPS733 MFSK24
                    MBASE CRC Settings Generated_tables ResMgr xch_mon Tools BKOI frame ResMgr cyclogram_vch BKOIOLS)
 
 
