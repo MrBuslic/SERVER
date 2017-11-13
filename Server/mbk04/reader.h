@@ -337,10 +337,13 @@ public:
 			out << (success ? QString("НОРМА") : QString("НЕ НОРМА")) << endl;
 			out << QString("Частота_отсчетов = ") << frequency << endl;
 			out << QString("Число_каналов = ") << nChannels << endl;
-			for (Stimul_t stimul : stimuls)
+			if (!success) 
 			{
-				out << QString("Отклики = ") << stimul << endl;
-			};
+				for (Stimul_t stimul : stimuls)
+				{
+					out << QString("Отклики = ") << stimul << endl;
+				};
+			}
 			outputFile.close();
 		}
 		else
