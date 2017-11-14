@@ -176,8 +176,8 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
 	QString ip_str = m_config.GetString("bkoi1_server_ip", "");
-	int slot_port = m_config.GetInt("bkoi1_server_slot_port", 0x20015);
-	int signal_port = m_config.GetInt("bkoi1_server_signal_port", 0x20016);
+	int slot_port = m_config.GetInt("bkoi1_server_slot_port", 20015);
+	int signal_port = m_config.GetInt("bkoi1_server_signal_port", 20016);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -193,6 +193,8 @@ MApplication::MApplication(QObject *parent)
 		//addModule<SCHWARZModule>();
 		//addModule<FOIModule>();
 		addModule<OLSModule>();
+		QStringList tmp_list = getModuleReference<OLSModule>().lst_device.keys();
+		SRPCSignalClass::Instance().toLog(tmp_list.join(","));
 		addModule<MBASEModule>();
 		addModule<MFSKModule>();
 		addModule<BKOIOLSModule>(false);

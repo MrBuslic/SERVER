@@ -1062,12 +1062,15 @@ int MApplication::_CHT_AB(int ADR, int PADR, int CHISLO_SLOV, bool VCH)
 	(*getModuleReference<OMNIBUSModule>())->val = tmp_list;
 
 	omni_bu.clear_awaited_ks(read_ks);
-
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< CHISLO_SLOV; i++)
-		tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
-	toProtocol(tmp_str);
-	
+	if (tmp_list.isEmpty())
+		toProtocol("Ошибка при чтении слов данных");\
+	else
+	{
+		QString tmp_str = "Прочитаны данные:";
+		for (int i = 0; i < tmp_list.count(); i++)
+			tmp_str += QString(" 0x%1").arg(tmp_list[i].toInt(), 4, 16, QChar('0'));
+		toProtocol(tmp_str);
+	}
 	return res;
 }
 

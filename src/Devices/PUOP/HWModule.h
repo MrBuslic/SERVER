@@ -435,12 +435,19 @@ public:
 			if(SRMinit::Instance().Empty(model_num))
 				throw std::exception(QString("Не найдены устройства модуля %1").arg(name_prefix).toLocal8Bit());
 			const RMinit::DEVS& devices = SRMinit::Instance().GetDeviceDesc(model_num);
-#ifdef SECOND_SERVER
+
+#ifdef FIRST_SERVER
+			QString crate_str = " крейт 1";
+#elif SECOND_SERVER
 			QString crate_str = " крейт 2";
 #elif THIRD_SERVER
 			QString crate_str = " крейт 3";
+#elif BKOI1_SERVER
+			QString crate_str = " БЭ104";
+#elif BKOI2_SERVER
+			QString crate_str = " БЭ105";
 #else
-			QString crate_str = " крейт 1";
+			QString crate_str = "";
 #endif //SECOND_SERVER
 			for(RMinit::DEVS::const_iterator itr = devices.begin(); itr != devices.end(); ++itr)
 			{

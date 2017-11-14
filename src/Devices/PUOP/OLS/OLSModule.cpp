@@ -1024,10 +1024,12 @@ OLSModuleDevice::~OLSModuleDevice()
 OLSModule::OLSModule()
 {
 	RenewDevices();
+#ifdef FIRST_SERVER
 	add_dep("КПРД");
 	add_dep("КПРМ");
 	add_dep("ГСЧ");
 	add_dep("МПШ МПР");
+#elif SECOND_SERVER
 	add_dep("кадр1");
 	add_dep("кадр2");
 	add_dep("ШПК1");
@@ -1038,14 +1040,18 @@ OLSModule::OLSModule()
 	add_dep("УПК2");
 	add_dep("УПК3");
 	add_dep("УПК4");
-	add_dep("УСУ");
+#elif BKOI1_SERVER
 	add_dep("БКОИ прием");
-
+#elif BKOI2_SERVER
+	add_dep("УСУ");
+	add_dep("ШПК");
+	add_dep("УПК");
+#elif MBK04_SERVER
 	add_dep("ОЛС 1");
 	add_dep("ОЛС 2");
 	add_dep("ОЛС 3");
 	add_dep("ОЛС 4");
-
+#endif 
 }
 
 
