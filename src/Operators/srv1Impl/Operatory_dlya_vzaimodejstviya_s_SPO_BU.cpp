@@ -1016,7 +1016,7 @@ int MApplication::_CHT_AB(int ADR, int PADR, int CHISLO_SLOV, bool VCH)
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
 	unsigned int tmp_KS = \
-		(SK_ZAP_AB & 0x7F) |
+		(SK_CHT_AB & 0x7F) |
 		((omni_bu.getLine(ADR) & 0x1) << 13) |
 		((CHISLO_SLOV & 0x1F) << 14) |
 		((PADR & 0x1F) << 19) |
