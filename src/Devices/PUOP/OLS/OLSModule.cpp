@@ -12,6 +12,7 @@
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::m_sent = false;
 bool OLSModuleDevice::m_read = false;
+int OLSModuleDevice::m_frames_read = 0;
 int OLSModuleDevice::received = 0;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
@@ -126,11 +127,14 @@ void _VI_FUNCH myOLSCallback_m_read(ViSession  vi,
 	ViUInt16 _event)
 {
 	if (_event & 0x2)
-		SSignalClass::Instance().toProtocol("Принят очередной кадр");
-	if (_event & 0x4)
 	{
-		SSignalClass::Instance().toProtocol("Все кадры приняты");
-		OLSModuleDevice::m_read = true;
+		SSignalClass::Instance().toProtocol("Принят очередной кадр");
+		OLSModuleDevice::m_frames_read++;
+		if (OLSModuleDevice::m_frames_read == OLSModuleDevice::frame_count)
+		{
+			SSignalClass::Instance().toProtocol("Все кадры приняты");
+			OLSModuleDevice::m_read = true;
+		}
 	}
 }
 
@@ -1191,6 +1195,8 @@ void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
 	int stat = unols_mSet_freqKR(handler, freq);
 	throw_error(stat);
 	stat = unols_mConfig_modeKR(handler, count);
+	m_read = false;
+	m_frames_read = 0;
 	frame_count = int(count);
 	throw_error(stat);
 	stat = unols_mStart(handler, 1);
@@ -1199,14 +1205,12 @@ void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
 
 void OLSModuleDevice::save_from_ols(QString path)
 {
-	QByteArray ar = path.toLatin1();
-	char* chpath = ar.data();
 	if (m_read)
 	{
 		framenum = 1;
 		for (int i = 1; i <= frame_count; i++)
 		{
-			int stat = unols_mRead_dataKR(handler, i, chpath);
+			int stat = unols_mRead_dataKR(handler, i, path.toLocal8Bit().data());
 			++framenum;
 			throw_error(stat);
 		}

@@ -233,7 +233,7 @@ bool PSModule::selfTest(const QString& device)
 		if (res)
 		{
 			err_msg = QString("%1 протестирован успешно").arg(device);
-			if (!device.contains("БКОИ"))
+			if (!device.contains("БКОИ") && !device.contains("СЕРВИС"))
 			{
 				PS_SET_VOLT(27.0);
 				PS_ON();

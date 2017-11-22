@@ -182,7 +182,6 @@ MApplication::MApplication(QObject *parent)
 		SRMinit::Instance();
 		addModule<OLSModule>();
 		addModule<PSModule>();
-
 		addModule<USUModule>(false);
 		addModule<BKOIOLSModule>(false);
 		addModule<STUFFModule>(false);
@@ -361,7 +360,6 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
 
@@ -370,12 +368,14 @@ QVariantList MApplication::QueryTestList()
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());
 		//if(itr->second->queryFullList().isEmpty())
 		//	continue;
+		SRPCSignalClass::Instance().toLog(itr->first.c_str());
+		QStringList ttt = itr->second->lst_device.keys();
+		SRPCSignalClass::Instance().toLog(ttt.join(","));
 		tmp_lst.push_back(QVariant(itr->second->queryFullList()));
 		tmp_lst.push_back(QVariant(itr->second->dep_list));
 		v_list.push_back(tmp_lst);

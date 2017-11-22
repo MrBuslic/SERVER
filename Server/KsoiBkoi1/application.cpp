@@ -189,6 +189,10 @@ MApplication::MApplication(QObject *parent)
 	
 	try
 	{
+		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
+		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
+		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
+
 		SRMinit::Instance();
 		//addModule<SCHWARZModule>();
 		//addModule<FOIModule>();
@@ -198,9 +202,6 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBASEModule>();
 		addModule<MFSKModule>();
 		addModule<BKOIOLSModule>(false);
-		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
-		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
-		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
 
 		addModule<STUFFModule>(false);
 	}
@@ -438,17 +439,14 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
 
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
-	SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());
@@ -617,7 +615,7 @@ int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
 
 	QString in_path = vx_dir.absolutePath();
 
-	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
+	QStringList files = vx_dir.entryList(QStringList() << QString("*mbk*"), QDir::NoDotAndDotDot | QDir::Files);
 	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
 	for (int i = 0; i < end; ++i)
 	{

@@ -9,7 +9,7 @@ typedef QList<int> CHAN_LIST;
 
 
 /**
-*	\class приём БКОИ
+*	\class РїСЂРёС‘Рј Р‘РљРћР
 *
 */
 class BKOIReceiver : public QThread
@@ -17,12 +17,12 @@ class BKOIReceiver : public QThread
 	Q_OBJECT
 public:
 	/**
-	*	\brief конструктор
+	*	\brief РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ
 	*
 	*/
 	BKOIReceiver(QObject* parent = 0);
 	/**
-	*	\brief получение количества кадров
+	*	\brief РїРѕР»СѓС‡РµРЅРёРµ РєРѕР»РёС‡РµСЃС‚РІР° РєР°РґСЂРѕРІ
 	*
 	*/
 	int receiveFramesCount()
@@ -31,17 +31,17 @@ public:
 		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
 	}
 	/**
-	*	\brief получить режим
+	*	\brief РїРѕР»СѓС‡РёС‚СЊ СЂРµР¶РёРј
 	*
 	*/
 	QString getMode() const;
 	/**
-	*	\brief установка режима
+	*	\brief СѓСЃС‚Р°РЅРѕРІРєР° СЂРµР¶РёРјР°
 	*
 	*/
 	bool setMode(const QString& mode);
 	/**
-	*	\brief установка максимальног очисла кадров
+	*	\brief СѓСЃС‚Р°РЅРѕРІРєР° РјР°РєСЃРёРјР°Р»СЊРЅРѕРі РѕС‡РёСЃР»Р° РєР°РґСЂРѕРІ
 	*
 	*/
 	void setMaxReceiveFrames(const int& N)
@@ -49,34 +49,34 @@ public:
 		need_frames = (N == 0) ? INFINITE : N;
 	}
 	/**
-	*	\brief отправка кпи
+	*	\brief РѕС‚РїСЂР°РІРєР° РєРїРё
 	*
 	*/
 	void kpiSend();
 	/**
-	*	\brief остановка отправки кадровой информации
+	*	\brief РѕСЃС‚Р°РЅРѕРІРєР° РѕС‚РїСЂР°РІРєРё РєР°РґСЂРѕРІРѕР№ РёРЅС„РѕСЂРјР°С†РёРё
 	*
 	*/
 	void stopSendFrameInf();
 	//void receiveFrame(QByteArray& ba);
 	/**
-	*	\brief остановка приёма кадров
+	*	\brief РѕСЃС‚Р°РЅРѕРІРєР° РїСЂРёС‘РјР° РєР°РґСЂРѕРІ
 	*
 	*/
 	void stopReceiveFrames();
 	/**
-	*	\brief установка пути для кадров
+	*	\brief СѓСЃС‚Р°РЅРѕРІРєР° РїСѓС‚Рё РґР»СЏ РєР°РґСЂРѕРІ
 	*
 	*/
 	bool setFramesPath(const QString& new_path);
 	/**
-	*	\brief получение строк кадров
+	*	\brief РїРѕР»СѓС‡РµРЅРёРµ СЃС‚СЂРѕРє РєР°РґСЂРѕРІ
 	*
 	*/
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum,
 		QList<QByteArray> & ret_list);
 	/**
-	*	\brief получение информации дискриптора
+	*	\brief РїРѕР»СѓС‡РµРЅРёРµ РёРЅС„РѕСЂРјР°С†РёРё РґРёСЃРєСЂРёРїС‚РѕСЂР°
 	*
 	*/
 	ProcessFrameInf& getCBKInfDescriptor()
@@ -84,7 +84,7 @@ public:
 		return pfi;
 	}
 	/**
-	*	\brief установка стандартного пути
+	*	\brief СѓСЃС‚Р°РЅРѕРІРєР° СЃС‚Р°РЅРґР°СЂС‚РЅРѕРіРѕ РїСѓС‚Рё
 	*
 	*/
 	bool setDefaultPath(const QString& path)
@@ -96,18 +96,18 @@ public:
 		return true;
 	}
 	/**
-	*	\brief запуск чтения кадров
+	*	\brief Р·Р°РїСѓСЃРє С‡С‚РµРЅРёСЏ РєР°РґСЂРѕРІ
 	*
 	*/
 	void startReadFrames(int count);
 	/**
-	*	\brief остановка чтения кадров
+	*	\brief РѕСЃС‚Р°РЅРѕРІРєР° С‡С‚РµРЅРёСЏ РєР°РґСЂРѕРІ
 	*
 	*/
 	void stopReadFrames();
 protected:
 	/**
-	*	\brief запуск
+	*	\brief Р·Р°РїСѓСЃРє
 	*
 	*/
 	void run();
@@ -128,28 +128,28 @@ private:
 	int need_read_frames;
 public slots:
 /**
-*	\brief процесс кадров
+*	\brief РїСЂРѕС†РµСЃСЃ РєР°РґСЂРѕРІ
 *
 */
 	void processFrame(QString frame_name);
 signals:
 	/**
-	*	\brief занесение в журнал
+	*	\brief Р·Р°РЅРµСЃРµРЅРёРµ РІ Р¶СѓСЂРЅР°Р»
 	*
 	*/
 	void toFramesLog(QString msg);
 	/**
-	*	\brief занесение в протокол
+	*	\brief Р·Р°РЅРµСЃРµРЅРёРµ РІ РїСЂРѕС‚РѕРєРѕР»
 	*
 	*/
 	void toProtocol(QString msg);
 	/**
-	*	\brief окончание получения
+	*	\brief РѕРєРѕРЅС‡Р°РЅРёРµ РїРѕР»СѓС‡РµРЅРёСЏ
 	*
 	*/
 	void finishReceive(int frames_count);
 	/**
-	*	\brief сохранение в файл
+	*	\brief СЃРѕС…СЂР°РЅРµРЅРёРµ РІ С„Р°Р№Р»
 	*
 	*/
 	void frameInfToFile(QString str);

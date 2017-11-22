@@ -55,8 +55,8 @@ int MApplication::VKL_PIT_SERVIS()
 		toProtocol("СЕРВИС включен ранее");
 		return SUCCESS;
 	}
-	ps_handler.PS_SET_VOLT(15);//временный фикс. вообще 9
-	ps_handler.PS_SET_CURR(2);
+	ps_handler.PS_SET_VOLT(6.3);//временный фикс. вообще 9
+	ps_handler.PS_SET_CURR(1.5);
 	ps_handler.PS_ON();
 
 	return SUCCESS;
@@ -89,6 +89,7 @@ int MApplication::TOK_SERVIS()
 {
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Agilent N6705 СЕРВИС");
+	if (!ps_handler.PS_IS_ON())
 	{
 		toProtocol("СЕРВИС выключен");
 		return SUCCESS;

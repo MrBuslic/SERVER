@@ -28,15 +28,15 @@ bool BKOIOLSModule::load_frame_shpk(QString filename, bool _r)
 
 	if (!dev_map_shpk.contains(ind))
 	{
-		SSignalClass::Instance().toProtocol(QString("Ошибка загрузки кадра %1. "\
-			"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
-			"\nУстановите зависимости для большего количества ОЛС(ШПК1-...)")
+		SSignalClass::Instance().toProtocol(QString("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РєР°РґСЂР° %1. "\
+			"РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ РїР°РјСЏС‚Рё РћР›РЎ.(РјР°РєСЃ. РєРѕР»-РІРѕ РєР°РґСЂРѕРІ РґР»СЏ РєР°Р¶РґРѕРіРѕ РћР›РЎ %2)"\
+			"\nРЈСЃС‚Р°РЅРѕРІРёС‚Рµ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РґР»СЏ Р±РѕР»СЊС€РµРіРѕ РєРѕР»РёС‡РµСЃС‚РІР° РћР›РЎ(РЁРџРљ1-...)")
 			.arg(filename).arg(FRAMES_BY_OLS));
 		return false;
 	}
 	dev_map_shpk[ind]->load_frame(filename, _r);
 	shpk_frames_count++;
-	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС ШПК%2. Всего кадров записано %3").arg(filename).arg(ind + 1).arg(shpk_frames_count));
+	SSignalClass::Instance().toProtocol(QString("Р—Р°РїРёСЃР°РЅ РєР°РґСЂ %1 РІ РћР›РЎ РЁРџРљ%2. Р’СЃРµРіРѕ РєР°РґСЂРѕРІ Р·Р°РїРёСЃР°РЅРѕ %3").arg(filename).arg(ind + 1).arg(shpk_frames_count));
 	return true;
 }
 
@@ -46,15 +46,15 @@ bool BKOIOLSModule::load_frame_upk(QString filename, bool _r)
 
 	if (!dev_map_upk.contains(ind))
 	{
-		SSignalClass::Instance().toProtocol(QString("Ошибка загрузки кадра %1. "\
-			"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
-			"\nУстановите зависимости для большего количества ОЛС(УПК1-...)")
+		SSignalClass::Instance().toProtocol(QString("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РєР°РґСЂР° %1. "\
+			"РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ РїР°РјСЏС‚Рё РћР›РЎ.(РјР°РєСЃ. РєРѕР»-РІРѕ РєР°РґСЂРѕРІ РґР»СЏ РєР°Р¶РґРѕРіРѕ РћР›РЎ %2)"\
+			"\nРЈСЃС‚Р°РЅРѕРІРёС‚Рµ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РґР»СЏ Р±РѕР»СЊС€РµРіРѕ РєРѕР»РёС‡РµСЃС‚РІР° РћР›РЎ(РЈРџРљ1-...)")
 			.arg(filename).arg(FRAMES_BY_OLS));
 		return false;
 	}
 	dev_map_upk[ind]->load_frame(filename, _r);
 	upk_frames_count++;
-	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС УПК%2. Всего кадров записано %3").arg(filename).arg(ind + 1).arg(upk_frames_count));
+	SSignalClass::Instance().toProtocol(QString("Р—Р°РїРёСЃР°РЅ РєР°РґСЂ %1 РІ РћР›РЎ РЈРџРљ%2. Р’СЃРµРіРѕ РєР°РґСЂРѕРІ Р·Р°РїРёСЃР°РЅРѕ %3").arg(filename).arg(ind + 1).arg(upk_frames_count));
 }
 
 void BKOIOLSModule::set_cycle(bool _cycle)
@@ -65,11 +65,11 @@ void BKOIOLSModule::set_cycle(bool _cycle)
 void BKOIOLSModule::start_imit()
 {
 	if ((shpk_frames_count == 0) && (upk_frames_count == 0))
-		throw std::exception("Кадры имитации не загружены");
+		throw std::exception("РљР°РґСЂС‹ РёРјРёС‚Р°С†РёРё РЅРµ Р·Р°РіСЂСѓР¶РµРЅС‹");
 	if ((shpk_frames_count>0) && (upk_frames_count>0) && (shpk_frames_count != upk_frames_count))
-		throw std::exception("Число кадров в режимах ШПК и УПК не совпадает");
+		throw std::exception("Р§РёСЃР»Рѕ РєР°РґСЂРѕРІ РІ СЂРµР¶РёРјР°С… РЁРџРљ Рё РЈРџРљ РЅРµ СЃРѕРІРїР°РґР°РµС‚");
 	if ((((shpk_frames_count<FRAMES_BY_OLS) && (shpk_frames_count != 0)) || ((upk_frames_count<FRAMES_BY_OLS) && (upk_frames_count != 0))) && (cycle))
-		throw std::exception("Выбран циклический режим при только одном загруженном ОЛС. Загрузите больше кадров для циклического режима.");
+		throw std::exception("Р’С‹Р±СЂР°РЅ С†РёРєР»РёС‡РµСЃРєРёР№ СЂРµР¶РёРј РїСЂРё С‚РѕР»СЊРєРѕ РѕРґРЅРѕРј Р·Р°РіСЂСѓР¶РµРЅРЅРѕРј РћР›РЎ. Р—Р°РіСЂСѓР·РёС‚Рµ Р±РѕР»СЊС€Рµ РєР°РґСЂРѕРІ РґР»СЏ С†РёРєР»РёС‡РµСЃРєРѕРіРѕ СЂРµР¶РёРјР°.");
 	bkoi_thr->dev_map_shpk = dev_map_shpk;
 	bkoi_thr->dev_map_upk = dev_map_upk;
 	bkoi_thr->shpk_frames_count = shpk_frames_count;
@@ -111,7 +111,7 @@ void BKOIOLSModule::reset_imitator(bool shpk)
 				(*itr)->stop_frames();
 			}
 			(*itr)->reset_frames();
-			(*itr)->set_frame_mode("ШПК");
+			(*itr)->set_frame_mode("РЁРџРљ");
 		}
 		shpk_frames_count = 0;
 	}
@@ -124,7 +124,7 @@ void BKOIOLSModule::reset_imitator(bool shpk)
 				(*itr)->stop_frames();
 			}
 			(*itr)->reset_frames();
-			(*itr)->set_frame_mode("УПК");
+			(*itr)->set_frame_mode("РЈРџРљ");
 		}
 		upk_frames_count = 0;
 	}
@@ -137,10 +137,10 @@ bool BKOIOLSModule::set_frames_count(int _count, bool shpk)
 	{
 		if (shpk ? !dev_map_shpk.contains(i) : !dev_map_upk.contains(i))
 		{
-			SSignalClass::Instance().toProtocol(QString("Ошибка установки количества кадров ОЛС №%1. "\
-				"Недостаточно памяти ОЛС.(макс. кол-во кадров для каждого ОЛС %2)"\
-				"\nУстановите зависимости для большего количества ОЛС(%3-...)")
-				.arg(i).arg(FRAMES_BY_OLS).arg(shpk ? "ШПК1" : "УПК1"));
+			SSignalClass::Instance().toProtocol(QString("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РєРѕР»РёС‡РµСЃС‚РІР° РєР°РґСЂРѕРІ РћР›РЎ в„–%1. "\
+				"РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ РїР°РјСЏС‚Рё РћР›РЎ.(РјР°РєСЃ. РєРѕР»-РІРѕ РєР°РґСЂРѕРІ РґР»СЏ РєР°Р¶РґРѕРіРѕ РћР›РЎ %2)"\
+				"\nРЈСЃС‚Р°РЅРѕРІРёС‚Рµ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РґР»СЏ Р±РѕР»СЊС€РµРіРѕ РєРѕР»РёС‡РµСЃС‚РІР° РћР›РЎ(%3-...)")
+				.arg(i).arg(FRAMES_BY_OLS).arg(shpk ? "РЁРџРљ1" : "РЈРџРљ1"));
 			return false;
 		}
 
@@ -150,7 +150,7 @@ bool BKOIOLSModule::set_frames_count(int _count, bool shpk)
 			dev_map_upk[i]->set_frames_count(FRAMES_BY_OLS);
 	}
 
-	if (last_ols_count > 0)// проверка на остаток кадров
+	if (last_ols_count > 0)// РїСЂРѕРІРµСЂРєР° РЅР° РѕСЃС‚Р°С‚РѕРє РєР°РґСЂРѕРІ
 	{
 		if (shpk)
 			dev_map_shpk[full_ols_count]->set_frames_count(last_ols_count);
@@ -170,10 +170,10 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 		work = true;
 		while (work)
 		{
-			SSignalClass::Instance().toProtocol("Начало цикла выдачи");
+			SSignalClass::Instance().toProtocol("РќР°С‡Р°Р»Рѕ С†РёРєР»Р° РІС‹РґР°С‡Рё");
 			for (int i = 0; i < ols_to_write; i++)
 			{
-				SSignalClass::Instance().toProtocol(QString("Запущен ОЛС %1").arg(i));
+				SSignalClass::Instance().toProtocol(QString("Р—Р°РїСѓС‰РµРЅ РћР›РЎ %1").arg(i));
 				int current_frames = (i == (ols_to_write - 1) ? (all_frames - i*FRAMES_BY_OLS) : FRAMES_BY_OLS);
 				if (shpk_frames_count)
 					dev_map_shpk[i]->start_frames(current_frames);
@@ -188,9 +188,9 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 					if (OLSModuleDevice::m_sent || (work == false))
 						break;
 				}
-				if (j == (current_frames * 4 * 11))
+				if (j >= (current_frames * 4 * 11))
 				{
-					SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
+					SSignalClass::Instance().toProtocol("Р’СЂРµРјСЏ РѕР¶РёРґР°РЅРёСЏ СЃРѕР±С‹С‚РёСЏ РІС‹РґР°С‡Рё РєР°РґСЂРѕРІ РёРјРёС‚Р°С†РёРё Р‘РљРћР РїСЂРµРІС‹С€РµРЅРѕ. РџСЂРµСЂС‹РІР°РЅРёРµ РІС‹РґР°С‡Рё.");
 					if (shpk_frames_count)
 						dev_map_shpk[i]->stop_frames();
 					if (upk_frames_count)
@@ -203,11 +203,11 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 			if (!cycle)
 				work = false;
 		}
-		SSignalClass::Instance().toProtocol("Все кадры выданы.");
+		SSignalClass::Instance().toProtocol("Р’СЃРµ РєР°РґСЂС‹ РІС‹РґР°РЅС‹.");
 	}
 	catch (std::exception &err)
 	{
-		SSignalClass::Instance().toProtocol(QString("Ошибка в имитаторе кадров для БКОИ %1").arg(err.what()));
+		SSignalClass::Instance().toProtocol(QString("РћС€РёР±РєР° РІ РёРјРёС‚Р°С‚РѕСЂРµ РєР°РґСЂРѕРІ РґР»СЏ Р‘РљРћР %1").arg(err.what()));
 	}
 }
 

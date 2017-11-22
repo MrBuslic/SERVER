@@ -78,7 +78,7 @@ void BKOIReceiver::run()
 		if (cur_frame == SBKOIOLSModule::Instance().getFrame())
 		{
 			processFrame(BKOIOLSModule::frametmpl.arg(cur_frame)
-								.arg(cur_mode == "ПИ15" ? 15 : 8));
+								.arg(cur_mode == "РџР15" ? 15 : 8));
 			++cur_frame;
 		}
 		msleep(250);
@@ -90,26 +90,26 @@ void BKOIReceiver::processFrame(QString frame_name)
 	QFile file(frame_name);
 	if (!file.open(QIODevice::WriteOnly))
 	{
-		toProtocol(QString("Ошибка: невозможно открыть файл записанный ОЛС %1").arg(frame_name));
+		toProtocol(QString("РћС€РёР±РєР°: РЅРµРІРѕР·РјРѕР¶РЅРѕ РѕС‚РєСЂС‹С‚СЊ С„Р°Р№Р» Р·Р°РїРёСЃР°РЅРЅС‹Р№ РћР›РЎ %1").arg(frame_name));
 		return;
 	}
 	QByteArray receive_inf = file.readAll();
 	file.close();
 
-	//РЕШИТЬ КАКОЙ СОХРАНЯТЬ НА ДИСК, КОГДА СТАНЕТ ПОНЯТ КАКОЙ ИДЁТ С ОЛС
+	//Р Р•РЁРРўР¬ РљРђРљРћР™ РЎРћРҐР РђРќРЇРўР¬ РќРђ Р”РРЎРљ, РљРћР“Р”Рђ РЎРўРђРќР•Рў РџРћРќРЇРў РљРђРљРћР™ РР”РЃРў РЎ РћР›РЎ
 
-	//Тут выдать из БКОИ массива байт кадра
+	//РўСѓС‚ РІС‹РґР°С‚СЊ РёР· Р‘РљРћР РјР°СЃСЃРёРІР° Р±Р°Р№С‚ РєР°РґСЂР°
 	QString with_psp_file_name = "";
 	QFile frame_file_with_psp(with_psp_file_name);
 	if (!frame_file_with_psp.open(QIODevice::WriteOnly))
-		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(with_psp_file_name));
+		toProtocol(QString("РћС€РёР±РєР°: РЅРµРІРѕР·РјРѕР¶РЅРѕ СЃРѕР·РґР°С‚СЊ С„Р°Р№Р» %1").arg(with_psp_file_name));
 	else
 	{
 		frame_file_with_psp.write(receive_inf, receive_inf.count());
 		frame_file_with_psp.close();
 	}
 	QList<int> par_rez = fpm[cur_mode];
-	//Удаляем ПСП
+	//РЈРґР°Р»СЏРµРј РџРЎРџ
 	const int spec_inf = 8;
 	int cur_err_count = 0;
 	int psp_size = par_rez[26];
@@ -130,7 +130,7 @@ void BKOIReceiver::processFrame(QString frame_name)
 	QString with_psp_f_name = "";
 	QFile frame_file(with_psp_f_name);
 	if (!frame_file.open(QIODevice::WriteOnly))
-		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(with_psp_f_name));
+		toProtocol(QString("РћС€РёР±РєР°: РЅРµРІРѕР·РјРѕР¶РЅРѕ СЃРѕР·РґР°С‚СЊ С„Р°Р№Р» %1").arg(with_psp_f_name));
 	else
 	{
 		frame_file.write(receive_inf, receive_inf.count());
