@@ -447,24 +447,37 @@ void RPC_bkoi2_SLOT_Object::TestAllModules()
 	dynamic_call("TestAllModules()", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished TestAllModules");
 }
-int RPC_bkoi2_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM)
+int RPC_bkoi2_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VYX_NAPR)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(IMYA);
 	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(VYX_NAPR);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAGRUZKA_VYDACHA_BKOI");
-	dynamic_call("ZAGRUZKA_VYDACHA_BKOI(QString, QString)", tmp_list);
+	dynamic_call("ZAGRUZKA_VYDACHA_BKOI(QString, QString, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAGRUZKA_VYDACHA_BKOI");
 	return res.toInt();
 }
-int RPC_bkoi2_SLOT_Object::ZAPUSK_VYDACHA_BKOI(QString VYX_NAPR)
+int RPC_bkoi2_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << QVariant(VYX_NAPR);
+	tmp_list << QVariant(IMYA_SHPK);
+	tmp_list << QVariant(IMYA_UPK);
+	tmp_list << QVariant(VYX_NAPR_SHPK);
+	tmp_list << QVariant(VYX_NAPR_UPK);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAGRUZKA_VYDACHA_BKOI_PARAL");
+	dynamic_call("ZAGRUZKA_VYDACHA_BKOI_PARAL(QString, QString, QString, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAGRUZKA_VYDACHA_BKOI_PARAL");
+	return res.toInt();
+}
+int RPC_bkoi2_SLOT_Object::ZAPUSK_VYDACHA_BKOI()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAPUSK_VYDACHA_BKOI");
-	dynamic_call("ZAPUSK_VYDACHA_BKOI(QString)", tmp_list);
+	dynamic_call("ZAPUSK_VYDACHA_BKOI()", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAPUSK_VYDACHA_BKOI");
 	return res.toInt();
 }

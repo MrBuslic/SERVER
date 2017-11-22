@@ -190,7 +190,7 @@ public:
 	*
 	*
 	*/
-	void setUout(double Uout);
+	void setUout(double Uout, QString _rezh);
 	/**
 	*  \brief Запуск имитации
 	*

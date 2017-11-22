@@ -211,13 +211,15 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 	}
 }
 
-void BKOIOLSModule::setUout(double Uout)
+void BKOIOLSModule::setUout(double Uout, QString _rezh)
 {
-	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
-		(*itr)->set_ols_Uout(Uout);
+	if (_rezh == "ьой")
+		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+			(*itr)->set_ols_Uout(Uout);
 
-	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
-		(*itr)->set_ols_Uout(Uout);
+	if (_rezh == "сой")
+		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+			(*itr)->set_ols_Uout(Uout);
 }
 
 int BKOIOLSModule::opr_sost()

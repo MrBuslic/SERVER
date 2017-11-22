@@ -81,8 +81,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["SetDepModules(QVariantList)"] = &Socket_RPC_SLOT_Object::SetDepModules;
 		operators_map["ReconfigModules(QVariantList)"] = &Socket_RPC_SLOT_Object::ReconfigModules;
 		operators_map["TestAllModules()"] = &Socket_RPC_SLOT_Object::TestAllModules;
-		operators_map["ZAGRUZKA_VYDACHA_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI;
-		operators_map["ZAPUSK_VYDACHA_BKOI(QString)"] = &Socket_RPC_SLOT_Object::ZAPUSK_VYDACHA_BKOI;
+		operators_map["ZAGRUZKA_VYDACHA_BKOI(QString, QString, QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI;
+		operators_map["ZAGRUZKA_VYDACHA_BKOI_PARAL(QString, QString, QString, QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI_PARAL;
+		operators_map["ZAPUSK_VYDACHA_BKOI()"] = &Socket_RPC_SLOT_Object::ZAPUSK_VYDACHA_BKOI;
 		operators_map["SBROS_VYDACHA_BKOI()"] = &Socket_RPC_SLOT_Object::SBROS_VYDACHA_BKOI;
 		operators_map["VKL_PIT_BKOI(QString)"] = &Socket_RPC_SLOT_Object::VKL_PIT_BKOI;
 		operators_map["VKL_PIT_POMEXA_BKOI()"] = &Socket_RPC_SLOT_Object::VKL_PIT_POMEXA_BKOI;
@@ -734,7 +735,30 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			QString IMYA = _values.at(0).value<QString>();
 			QString REZHIM = _values.at(1).value<QString>();
-			int res = app->ZAGRUZKA_VYDACHA_BKOI(IMYA, REZHIM);
+			QString VYX_NAPR = _values.at(2).value<QString>();
+			int res = app->ZAGRUZKA_VYDACHA_BKOI(IMYA, REZHIM, VYX_NAPR);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI_PARAL(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_SHPK = _values.at(0).value<QString>();
+			QString IMYA_UPK = _values.at(1).value<QString>();
+			QString VYX_NAPR_SHPK = _values.at(2).value<QString>();
+			QString VYX_NAPR_UPK = _values.at(3).value<QString>();
+			int res = app->ZAGRUZKA_VYDACHA_BKOI_PARAL(IMYA_SHPK, IMYA_UPK, VYX_NAPR_SHPK, VYX_NAPR_UPK);
 			return res;
 		}
 		catch(std::exception &err)
@@ -752,8 +776,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QString VYX_NAPR = _values.at(0).value<QString>();
-			int res = app->ZAPUSK_VYDACHA_BKOI(VYX_NAPR);
+			int res = app->ZAPUSK_VYDACHA_BKOI();
 			return res;
 		}
 		catch(std::exception &err)

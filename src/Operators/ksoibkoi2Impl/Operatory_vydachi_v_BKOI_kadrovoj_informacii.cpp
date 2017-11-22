@@ -1,8 +1,14 @@
 #include "application.h"
 #include <QDir>
 #include "BKOIOLSModule.h"
-int MApplication::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM)
+int MApplication::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VYX_NAPR)
 {
+	double DVYX_NAPR = QString(VYX_NAPR).toDouble();
+	if ((DVYX_NAPR != 2.5) && (DVYX_NAPR != 3.3) && (DVYX_NAPR != 5.0))
+		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
+		"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR), LOGIC_ERROR);
+	SBKOIOLSModule::Instance().setUout(DVYX_NAPR, REZHIM);
+
 	if (!QFileInfo(IMYA).isDir())
 	{
 		LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
@@ -43,13 +49,13 @@ int MApplication::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM)
 	}
 	return SUCCESS;;
 }
-int MApplication::ZAPUSK_VYDACHA_BKOI(QString VYX_NAPR)
+int MApplication::ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK)
 {
-	double DVYX_NAPR = QString(VYX_NAPR).toDouble();
-	if ((DVYX_NAPR != 2.5) && (DVYX_NAPR != 3.3) && (DVYX_NAPR != 5.0))
-		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
-		"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR), LOGIC_ERROR);
-	SBKOIOLSModule::Instance().setUout(DVYX_NAPR);
+	return NOT_IMPLEMENTED;
+}
+
+int MApplication::ZAPUSK_VYDACHA_BKOI()
+{
 	SBKOIOLSModule::Instance().start_imit();
 	return SUCCESS;
 }

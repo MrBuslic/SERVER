@@ -22,8 +22,9 @@ public slots:
 	void SetDepModules(QVariantList modules);
 	void ReconfigModules(QVariantList modules);
 	void TestAllModules();
-	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM);
-	int ZAPUSK_VYDACHA_BKOI(QString VYX_NAPR);
+	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VYX_NAPR);
+	int ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK);
+	int ZAPUSK_VYDACHA_BKOI();
 	int SBROS_VYDACHA_BKOI();
 	int VKL_PIT_BKOI(QString NAPR);
 	int VKL_PIT_POMEXA_BKOI();

@@ -123,6 +123,7 @@ public:
 	QVariant ReconfigModules(QVariantList& _values);
 	QVariant TestAllModules(QVariantList& _values);
 	QVariant ZAGRUZKA_VYDACHA_BKOI(QVariantList& _values);
+	QVariant ZAGRUZKA_VYDACHA_BKOI_PARAL(QVariantList& _values);
 	QVariant ZAPUSK_VYDACHA_BKOI(QVariantList& _values);
 	QVariant SBROS_VYDACHA_BKOI(QVariantList& _values);
 	QVariant VKL_PIT_BKOI(QVariantList& _values);
