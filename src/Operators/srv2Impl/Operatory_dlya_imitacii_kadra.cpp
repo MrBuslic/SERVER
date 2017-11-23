@@ -360,7 +360,8 @@ int MApplication::ZAPUSK_IMIT_BKOI(double VYX_NAPR, int CIKL)
 		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
 				"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR), LOGIC_ERROR);
 	SBKOIOLSModule::Instance().set_cycle(CIKL);
-	SBKOIOLSModule::Instance().setUout(VYX_NAPR);
+	SBKOIOLSModule::Instance().setUout(VYX_NAPR, "ШПК");
+	SBKOIOLSModule::Instance().setUout(VYX_NAPR, "УПК");
 	SBKOIOLSModule::Instance().start_imit();
 	return SUCCESS;
 }

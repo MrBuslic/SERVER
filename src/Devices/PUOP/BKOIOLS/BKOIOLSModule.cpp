@@ -55,6 +55,7 @@ bool BKOIOLSModule::load_frame_upk(QString filename, bool _r)
 	dev_map_upk[ind]->load_frame(filename, _r);
 	upk_frames_count++;
 	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС УПК%2. Всего кадров записано %3").arg(filename).arg(ind + 1).arg(upk_frames_count));
+	return true;
 }
 
 void BKOIOLSModule::set_cycle(bool _cycle)
@@ -213,11 +214,11 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 
 void BKOIOLSModule::setUout(double Uout, QString _rezh)
 {
-	if (_rezh == "���")
+	if (_rezh == "ШПК")
 		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
 			(*itr)->set_ols_Uout(Uout);
 
-	if (_rezh == "���")
+	if (_rezh == "УПК")
 		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 			(*itr)->set_ols_Uout(Uout);
 }
