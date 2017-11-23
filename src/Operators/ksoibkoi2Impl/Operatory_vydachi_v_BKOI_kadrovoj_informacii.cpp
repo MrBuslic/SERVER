@@ -51,7 +51,75 @@ int MApplication::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VY
 }
 int MApplication::ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK)
 {
-	return NOT_IMPLEMENTED;
+	double DVYX_NAPR_SHPK = QString(VYX_NAPR_SHPK).toDouble();
+	if ((DVYX_NAPR_SHPK != 2.5) && (DVYX_NAPR_SHPK != 3.3) && (DVYX_NAPR_SHPK != 5.0))
+		LOG_AND_RETURN(QString("Недопустимое значение напряжения ШПК %1. "\
+		"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR_SHPK), LOGIC_ERROR);
+	SBKOIOLSModule::Instance().setUout(DVYX_NAPR_SHPK, "ШПК");
+
+	if (!QFileInfo(IMYA_SHPK).isDir())
+	{
+		LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
+		//toProtocol("Запись кадра ШПК");
+		//SBKOIOLSModule::Instance().load_frame_shpk(IMYA, REZHIM.contains("Р"));
+	}
+
+	QDir tmp_dir_shpk(IMYA_SHPK);
+	if (!tmp_dir_shpk.exists())
+		LOG_AND_RETURN(QString("Отсутствует директория %1").arg(IMYA_SHPK), LOGIC_ERROR);
+
+	IMYA_SHPK.replace(QString("/"), QString("\\"));
+
+	QStringList tmp_list_shpk = tmp_dir_shpk.entryList(QStringList() << "*.q10");
+
+	if (tmp_list_shpk.isEmpty())
+		LOG_AND_RETURN("Не найдены файлы q10 ШПК", LOGIC_ERROR);
+
+	double DVYX_NAPR_UPK = QString(VYX_NAPR_UPK).toDouble();
+	if ((DVYX_NAPR_UPK != 2.5) && (DVYX_NAPR_UPK != 3.3) && (DVYX_NAPR_UPK != 5.0))
+		LOG_AND_RETURN(QString("Недопустимое значение напряжения УПК %1. "\
+		"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR_UPK), LOGIC_ERROR);
+	SBKOIOLSModule::Instance().setUout(DVYX_NAPR_UPK, "УПК");
+
+	if (!QFileInfo(IMYA_UPK).isDir())
+	{
+		LOG_AND_RETURN("Теперь поддерживается только запись папки", LOGIC_ERROR);
+		//toProtocol("Запись кадра ШПК");
+		//SBKOIOLSModule::Instance().load_frame_shpk(IMYA, REZHIM.contains("Р"));
+	}
+
+	QDir tmp_dir_upk(IMYA_UPK);
+	if (!tmp_dir_upk.exists())
+		LOG_AND_RETURN(QString("Отсутствует директория %1").arg(IMYA_UPK), LOGIC_ERROR);
+
+	IMYA_UPK.replace(QString("/"), QString("\\"));
+
+	QStringList tmp_list_upk = tmp_dir_upk.entryList(QStringList() << "*.q10");
+
+	if (tmp_list_shpk.isEmpty())
+		LOG_AND_RETURN("Не найдены файлы q10 УПК", LOGIC_ERROR);
+
+	if (tmp_list_shpk.count() != tmp_list_upk.count())
+		LOG_AND_RETURN("Число кадров ШПК и УПК не совпадает", LOGIC_ERROR);
+
+	SBKOIOLSModule::Instance().reset_imitator(true);
+	SBKOIOLSModule::Instance().set_frames_count(tmp_list_shpk.count(), true);
+	SBKOIOLSModule::Instance().reset_imitator(false);
+	SBKOIOLSModule::Instance().set_frames_count(tmp_list_upk.count(), false);
+
+	QStringList shpk_full_list;
+	QStringList upk_full_list;
+
+	for (int i = 0; i < tmp_list_shpk.count(); i++)\
+	{
+		shpk_full_list << IMYA_SHPK + "\\" + tmp_list_shpk.at(i);
+		upk_full_list << IMYA_UPK + "\\" + tmp_list_upk.at(i);
+	}
+
+	SBKOIOLSModule::Instance().load_frames_shpk(shpk_full_list);
+	SBKOIOLSModule::Instance().load_frames_upk(upk_full_list);
+	SBKOIOLSModule::Instance().wait_threads();
+	return SUCCESS;
 }
 
 int MApplication::ZAPUSK_VYDACHA_BKOI()

@@ -58,6 +58,32 @@ bool BKOIOLSModule::load_frame_upk(QString filename, bool _r)
 	return true;
 }
 
+void BKOIOLSLoadThread::run()
+{
+	for (QStringList::iterator itr = filelist.begin(); itr != filelist.end(); itr++)
+		load_dev->load_frame(*itr, false);
+}
+
+void BKOIOLSModule::load_frames_shpk(QStringList filelist)
+{
+	shpk_thread.reset();
+	shpk_thread = boost::shared_ptr<BKOIOLSLoadThread>(new BKOIOLSLoadThread(filelist, dev_map_shpk[0]));
+	shpk_thread->start();
+}
+
+void BKOIOLSModule::load_frames_upk(QStringList filelist)
+{
+	upk_thread.reset();
+	upk_thread = boost::shared_ptr<BKOIOLSLoadThread>(new BKOIOLSLoadThread(filelist, dev_map_upk[0]));
+	upk_thread->start();
+}
+
+void BKOIOLSModule::wait_threads()
+{
+	shpk_thread->wait();
+	upk_thread->wait();
+}
+
 void BKOIOLSModule::set_cycle(bool _cycle)
 {
 	cycle = _cycle;
