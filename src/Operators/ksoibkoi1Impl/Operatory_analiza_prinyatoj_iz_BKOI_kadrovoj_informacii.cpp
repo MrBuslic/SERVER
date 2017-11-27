@@ -279,7 +279,7 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
 
 		QString ret_str = "";
-		if (vci->compression)
+		//if (vci->compression)   !!!!!!!
 		{
 			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
 			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);

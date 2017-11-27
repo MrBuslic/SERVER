@@ -268,6 +268,15 @@ void BKOIOLSModule::set_read_params(int _count, bool pi15)
 	read_dev->config_ols_recieve(pi15 ? 1 : 0, _count);
 }
 
+void BKOIOLSModule::wait_frames_read()
+{
+	while (!OLSModuleDevice::m_read)
+	{
+		Sleep(100);
+		QCoreApplication::processEvents();
+	}
+}
+
 void BKOIOLSModule::set_read_dev(boost::shared_ptr<HWDevice> _dev)
 {
 	read_dev = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);

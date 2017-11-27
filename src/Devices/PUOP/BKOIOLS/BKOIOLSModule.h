@@ -215,6 +215,7 @@ public:
 	void load_frames_upk(QStringList filelist);
 
 	void wait_threads();
+	void wait_frames_read();
 	/**
 	*  \brief Установка выходного напряжения
 	*

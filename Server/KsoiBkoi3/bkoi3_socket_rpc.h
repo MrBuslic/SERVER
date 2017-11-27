@@ -122,7 +122,9 @@ public:
 	QVariant SetDepModules(QVariantList& _values);
 	QVariant ReconfigModules(QVariantList& _values);
 	QVariant TestAllModules(QVariantList& _values);
+	QVariant PLIS_Action(QVariantList& _values);
 	QVariant SVERKA_PLIS(QVariantList& _values);
+	QVariant OBNAR_PLIS(QVariantList& _values);
 	QVariant PROGR_PLIS(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);

@@ -181,6 +181,9 @@ MApplication::MApplication(QObject *parent)
 	{
 		SRMinit::Instance();
 		addModule<OLSModule>();
+		QStringList tmp_list = getModuleReference<OLSModule>().lst_device.keys();
+		SRPCSignalClass::Instance().toLog(tmp_list.join(","));
+
 		addModule<PSModule>();
 		addModule<USUModule>(false);
 		addModule<BKOIOLSModule>(false);

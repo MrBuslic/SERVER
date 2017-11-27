@@ -11,11 +11,7 @@ int MApplication::ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV)
 int MApplication::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 {
 	IMYA.replace(QString("/"), QString("\\"));
-	if (bkoi_receiver.isRunning())
-	{
-		toProtocol("Приём кадров не окончен.");
-		return LOGIC_ERROR;
-	}
+	SBKOIOLSModule::Instance().wait_frames_read();
 	bkoi_receiver.startReadFrames(frmcount);
 	SBKOIOLSModule::Instance().save_bkoi_from_ols(IMYA);
 	//запускать функцию старта записи кадров

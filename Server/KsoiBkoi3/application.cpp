@@ -77,6 +77,7 @@ MApplication::MApplication(QObject *parent)
 	: QObject(parent), 
 	m_config("Cometa", "СПО МКПА МЦА")
 {
+	QDir().mkdir("c:/ksoi_bkoi_scripts");
  	this->QObject::setObjectName("Сервер КСО БКОИ 2");
 
 				////////////////////////////////////////////////////////////////////////////////

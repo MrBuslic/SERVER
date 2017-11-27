@@ -83,6 +83,7 @@ void BKOIReceiver::run()
 		}
 		msleep(250);
 	}
+	toFramesLog("Обработка кадров закончена");
 }
 
 void BKOIReceiver::processFrame(QString frame_name)
