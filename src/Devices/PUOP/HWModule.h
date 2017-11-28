@@ -33,7 +33,7 @@ class HWDevice : public boost::noncopyable
 {
 public:
 	///Конструктор класса HWDevice по умолчанию
-	HWDevice() : tested(false), addr("") {}
+	HWDevice();
 	/**
 	*	\brief Конструктор HWDevice с передачей адреса
 	*	\param _addr - логический адрес устройства на шине VXI
@@ -88,6 +88,41 @@ private:
 	std::string addr;
 };
 
+///Класс для SCPI устройств
+class SCPIDevice : public QThread, public HWDevice
+{
+	Q_OBJECT
+public:
+	SCPIDevice(const char* _addr) : HWDevice(ViRsrc(_addr))
+	{
+		QString tmp_addr(_addr);
+		QStringList tmp_addr_list = tmp_addr.split(":");
+		scpi_addr = tmp_addr_list.at(0);
+		scpi_port = tmp_addr_list.at(1).toInt();
+		add_str = tmp_addr_list.at(2);
+	}
+	///Сокет для соединения
+	QTcpSocket scpi_socket;
+	///Отправка команды с ответом
+	QString queryCommand(QString command);
+	///Отправка команды
+	void sendCommand(QString command);
+	///Адрес соединения
+	QString scpi_addr;
+	///Порт соединения
+	int scpi_port;
+	///Добавочная строка при выдаче команд (модульный Agilent требует передачи номера канала)
+	QString add_str;
+public slots:
+	void sendCommandSlot(QString command);
+	void queryCommandSlot(QString command, QString* result);
+signals:
+	void sendCommandSignal(QString command);
+	void queryCommandSignal(QString command, QString* result);
+
+protected:
+	void run();
+};
 
 /**
 *	\class HWMezonine
