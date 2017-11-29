@@ -11,9 +11,12 @@ int MApplication::ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV)
 int MApplication::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 {
 	IMYA.replace(QString("/"), QString("\\"));
+	bkoi_receiver.setFramesPath(IMYA);
+	if (!IMYA.endsWith("\\"))
+		IMYA += "\\";
 	SBKOIOLSModule::Instance().wait_frames_read();
 	bkoi_receiver.startReadFrames(frmcount);
-	SBKOIOLSModule::Instance().save_bkoi_from_ols(IMYA);
+	SBKOIOLSModule::Instance().save_bkoi_from_ols(IMYA+BKOIReceiver::ols_frames_path+"\\");
 	//запускать функцию старта записи кадров
 
 	return SUCCESS;
