@@ -58,7 +58,8 @@ public:
 	}
 	/**
 	*	\brief добавить значение
-	*
+	*\ param val - значение
+	*\ param description - обозначение
 	*/
 	void addDefVal(WORD val, QString description);
 	/**
@@ -73,7 +74,7 @@ public:
 	BYTE getStartBit() const;
 	/**
 	*	\brief установка флага времени
-	*
+	*\ param flag - флаг
 	*/
 	void setTimeFlag(bool flag);
 private:
@@ -226,7 +227,8 @@ public:
 	}
 	/**
 	*	\brief добавление данных
-	*
+	*\ param num - число данных
+	*\ param word_inf - данные
 	*/
 	void addWordInf(WORD num, WordInf word_inf);
 	/**
@@ -241,7 +243,7 @@ public:
 	QString getDesc() const;
 	/**
 	*	\brief получить тип данных
-	*
+	*\ param num - номер
 	*/
 	WordInf::TYPES getWordType(int num) const;
 	/**
@@ -251,7 +253,10 @@ public:
 	int getWordFlags(int num) const;
 	/**
 	*	\brief сравнить данные
-	*
+	*\ param m_map - данные
+	*\ param et_map - эталоны
+	*\ param err_type - код ошибки
+	*\ param only_words - флаг слов
 	*/
 	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
 					ERR_TYPE& err_type, bool only_words = false) const;
@@ -271,37 +276,53 @@ public:
 	static int data_col_size;
 	/**
 	*	\brief добавить строку
-	*
+	*\ param str - строка
+	*\ param h_sep - горизонтальный разделитель
+	*\ param v_sep - вертикальный разделитель
 	*/
 	static void addSepTableStr(QString& str, QChar h_sep = '_', QChar v_sep = '|');
 	/**
 	*	\brief добавить данные
-	*
+	*\ param str - данные
+	*\ param num_str - номер строки
+	*\ param val - значение
+	*\ param et - эталон
+	*\ param desc - описание
 	*/
 	static void addTableStrData(QString& str, QString& num_str, QString& val, 
 								QString& et, const QString& desc);
 	/**
 	*	\brief создание заголовка
-	*
+	*\ param
 	*/
 	static void createTableHeader(QString& str);
 	static QRegExp include_val_rx;
 	/**
 	*	\brief проверка UTC
-	*
+	*\ param m_map - данные
+	*\ param et_val - эталонные значения
+	*\ param key - ключ
+	*\ param word_inf - информация
 	*/
 	static QString checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
 							const WordInf& word_inf);
 	/**
 	*	\brief проверка БВ
-	*
+	*\ param m_map - данные
+	*\ param et_val - эталонные значения
+	*\ param key - ключ
+	*\ param word_inf - информация
 	*/
 	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
 							const WordInf& word_inf);
 	template <typename T>
 	/**
-	*	\briefконвертирвоание данных
-	*
+	*	\brief конвертирвоание данных
+	*\ param val - значение
+	*\ param words_val
+	*\ param mask
+	*\ param base
+	*\ param including
 	*/
 	static bool convertStrToWordsVal(const QString& val, T& words_val, T& mask, int& base, 
 										bool* including = 0)
@@ -340,7 +361,10 @@ public:
 	template <typename T>
 	/**
 	*	\brief перевод в вещественные
-	*
+	*\ param val
+	*\ param ret_val 
+	*\ param type
+	*\ param including
 	*/
 	static bool convertStrToRealVal(const QString& val, T& ret_val, const WordInf::TYPES& type, 
 							bool* including = 0)
@@ -362,7 +386,11 @@ public:
 	template <typename T>
 	/**
 	*	\brief проверка данных
-	*
+	*\ param m_map - данные
+	*\ param et - эталонные значения
+	*\ param key - ключ
+	*\ param word_inf - информация
+	*\ param order - описание
 	*/
 	static QString checkWord(const QMap<WORD, WORD>& m_map, const QVariant& et, 
 								int key, const WordInf& word_inf, WORD_ORDER order = DIRECT)
@@ -512,7 +540,11 @@ public:
 	template <typename T>
 	/**
 	*	\brief проверка вещественных
-	*
+	*\ param m_map - данные
+	*\ param et - эталонные значения
+	*\ param type - тип
+	*\ param key - ключ
+	*\ param word_inf - информация
 	*/
 	static QString checkRealVal(const QMap<WORD, WORD>& m_map, const QVariant& et, 
 		WordInf::TYPES type, const int& key, const WordInf& word_inf)
@@ -649,13 +681,19 @@ public:
 	{}
 	/**
 	*	\brief получить список слов
-	*
+	*\ param 
+	*\ param 
+	*\ param 
+	*\ param 
 	*/
 	static QMap<WORD, WORD> getWordMap(const UkpFrameParamStruct& data, 
 			const ukp_data::UKP_WORDS& words, const int start_key, bool& ok);
 	/**
 	*	\brief получить значение
-	*
+	*\ param 
+	*\ param 
+	*\ param 
+	*\ param 
 	*/
 	static QVariant getVal(const UkpFrameParamStruct& data, 
 				const ukp_data::UKP_WORDS& words, bool& ok);
@@ -706,7 +744,7 @@ public:
 	}
 	/**
 	*	\brief установить дескриптор
-	*
+	*\ param 
 	*/
 	void setDesc(const QString& desc)
 	{
@@ -748,13 +786,13 @@ public:
 	}
 	/**
 	*	\brief процесс
-	*
+	*\ param arr 
 	*/
 	void Process(const ukp_data::TMCI_Array* arr) override 
 	{ }
 	/**
 	*	\brief процесс для кадров
-	*
+	*\ param arr 
 	*/
 	void ProcessFrame(const ukp_data::TMCI_Frame_base* frame) override
 	{	
@@ -794,7 +832,8 @@ public:
 	UkpXmlParser();
 	/**
 	*	\brief чтение данных
-	*
+	*\ param 
+	*\ param 
 	*/
 	void readData(const QString& data_str, QMap<int, UkpFrameData>& ukp_data);
 private:
@@ -817,7 +856,7 @@ public:
 	UkpDataChecker();
 	/**
 	*	\brief установка данных кадра
-	*
+	*\ param 
 	*/
 	void setFrameInfData(const QMap<int, UkpFrameData>& ukp_frames_num)
 	{
@@ -825,7 +864,8 @@ public:
 	}
 	/**
 	*	\brief массив процессов
-	*
+	*\ param 
+	*\ param
 	*/
 	void ProcessArray(const QVariantList& msgData, bool with_clear = true);
 	static QChar getSeparator()
@@ -834,7 +874,7 @@ public:
 	}
 	/**
 	*	\brief сравнить данные
-	*
+	*\ param 
 	*/
 	QString compareData(const QList<EtalonData>& et_list);
 	/**
@@ -850,7 +890,7 @@ private:
 signals:
 	/**
 	*	\brief занести в протокол
-	*
+	* \param msg - сообщение 
 	*/
 	void toProtocol(QString msg);
 };

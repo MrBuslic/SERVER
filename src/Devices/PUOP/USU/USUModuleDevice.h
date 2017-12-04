@@ -55,24 +55,25 @@ public:
 	void deinit();
 	/**
 	*  \brief Установка каналов
-	*
+	*  \param chan_group - список каналов
 	*
 	*/
 	void set_channels(const Chan_group& chan_group);
 	/**
 	*  \brief Считывание данных
-	*
+	*  \param count - число данных
+	*  \param raz - флаг размера
 	*/
 	void read_data(int count, bool raz);
 	/**
 	*  \brief Сохранение данных в файл
-	*
+	*  \param pathname - путь
 	*
 	*/
 	void savetofile_data(QString pathname);
 	/**
 	*  \brief Установка кода усу
-	*
+	*  \param n - номер усу
 	*
 	*/
 	void set_code_usu(int n);
