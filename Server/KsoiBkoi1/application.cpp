@@ -204,6 +204,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<BKOIOLSModule>(false);
 
 		addModule<STUFFModule>(false);
+		connect(&bkoi_receiver, &BKOIReceiver::toFramesLog, this, &MApplication::toLog);
 	}
 	catch (std::exception& err)
 	{

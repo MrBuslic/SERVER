@@ -81,7 +81,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["SetDepModules(QVariantList)"] = &Socket_RPC_SLOT_Object::SetDepModules;
 		operators_map["ReconfigModules(QVariantList)"] = &Socket_RPC_SLOT_Object::ReconfigModules;
 		operators_map["TestAllModules()"] = &Socket_RPC_SLOT_Object::TestAllModules;
+		operators_map["PLIS_Action(QString, int, QString)"] = &Socket_RPC_SLOT_Object::PLIS_Action;
 		operators_map["SVERKA_PLIS(int, QString, int, QString)"] = &Socket_RPC_SLOT_Object::SVERKA_PLIS;
+		operators_map["OBNAR_PLIS(int, QString, int, QString)"] = &Socket_RPC_SLOT_Object::OBNAR_PLIS;
 		operators_map["PROGR_PLIS(int, QString, int, QString)"] = &Socket_RPC_SLOT_Object::PROGR_PLIS;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		///////////////////////////////////////////////////////////////////////
@@ -715,6 +717,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 0;
 		}
 	}
+	QVariant Socket_RPC_SLOT_Object::PLIS_Action(QVariantList& _values)
+	{
+		try
+		{
+			QString _action = _values.at(0).value<QString>();
+			int NOMER_PLIS = _values.at(1).value<int>();
+			QString PUT = _values.at(2).value<QString>();
+			int res = app->PLIS_Action(_action, NOMER_PLIS, PUT);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::SVERKA_PLIS(QVariantList& _values)
 	{
 		try
@@ -724,6 +747,28 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int NOMER_PLIS = _values.at(2).value<int>();
 			QString PUT = _values.at(3).value<QString>();
 			int res = app->SVERKA_PLIS(NOMER_PROGR, TIP_PLIS, NOMER_PLIS, PUT);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::OBNAR_PLIS(QVariantList& _values)
+	{
+		try
+		{
+			int NOMER_PROGR = _values.at(0).value<int>();
+			QString TIP_PLIS = _values.at(1).value<QString>();
+			int NOMER_PLIS = _values.at(2).value<int>();
+			QString PUT = _values.at(3).value<QString>();
+			int res = app->OBNAR_PLIS(NOMER_PROGR, TIP_PLIS, NOMER_PLIS, PUT);
 			return res;
 		}
 		catch(std::exception &err)

@@ -4,6 +4,8 @@
 #include <QDir>
 #pragma warning (pop)
 
+QString BKOIReceiver::ols_frames_path = "OLS_FRAMES";
+
 BKOIReceiver::BKOIReceiver(QObject* parent)
 	: QThread(parent), frame_num(0), frame_name_templ("frame%1.bin"),
 	default_frames_path(QCoreApplication::applicationDirPath() + "/Frames"), 
@@ -31,12 +33,18 @@ bool BKOIReceiver::setMode(const QString& mode)
 {
 	cur_mode = mode;
 
+	QList<int> mode_params = fpm.value(mode, QList<int>());
+
 	QString err_str = pfi.setModeParams(mode, fpm.value(mode, QList<int>()));
 	if (!err_str.isEmpty())
 	{
 		toProtocol(err_str);
 		return false;
 	}
+	bytes_in_str = mode_params[1];
+	str_count = mode_params[0];
+	psp_size = mode_params[26];
+
 	return true;
 }
 
@@ -77,66 +85,133 @@ void BKOIReceiver::run()
 	{
 		if (cur_frame == SBKOIOLSModule::Instance().getFrame())
 		{
-			processFrame(BKOIOLSModule::frametmpl.arg(cur_frame)
-								.arg(cur_mode == "ПИ15" ? 15 : 8));
+			processFrame(cur_frame);
 			++cur_frame;
 		}
 		msleep(250);
 	}
+	toFramesLog("Обработка кадров закончена");
 }
 
-void BKOIReceiver::processFrame(QString frame_name)
+bool BKOIReceiver::setFramesPath(const QString& new_path)
 {
-	QFile file(frame_name);
-	if (!file.open(QIODevice::WriteOnly))
+	frames_path = new_path;
+
+	frames_path = frames_path.trimmed();
+	if (frames_path.isEmpty())
+		frames_path = default_frames_path;
+	else
 	{
-		toProtocol(QString("Ошибка: невозможно открыть файл записанный ОЛС %1").arg(frame_name));
+		if (!frames_path.contains(QRegExp("^\\w\\:.*")))
+			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/" : "") + frames_path;
+	}
+	if (!checkPath(getFramesPathWithPSP()) || !checkPath(QString("%1\\%2").arg(frames_path).arg(ols_frames_path)))
+		return false;
+
+	return true;
+}
+
+QString BKOIReceiver::getFramesPathWithPSP() const
+{
+	QString tmp_path = QString("%1/PSP").arg(frames_path);
+	tmp_path = tmp_path.replace("//", "/");
+	return tmp_path;
+}
+
+QString BKOIReceiver::pspFramesCommonName()
+{
+	return "with_psp_frame";
+}
+
+void BKOIReceiver::processFrame(int cur_frame)
+{
+	QString inf_str = QString("\nОбработка информации принятого кадра %3 №%1 %2")
+		.arg(cur_frame)
+		.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
+		.arg(cur_mode);
+	QString ols_filename = QString("%1/%2/%3")
+		.arg(frames_path)
+		.arg(ols_frames_path)
+		.arg(BKOIOLSModule::frametmpl.arg(cur_frame, 3, 10, QChar('0'))
+		.arg(cur_mode == "ПИ15" ? 15 : 8));
+	QFile ols_file(ols_filename);
+	if (!ols_file.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка: невозможно открыть файл записанный ОЛС %1").arg(ols_filename));
 		return;
 	}
-	QByteArray receive_inf = file.readAll();
-	file.close();
+	QByteArray receive_inf = ols_file.readAll();
+	ols_file.close();
 
-	//РЕШИТЬ КАКОЙ СОХРАНЯТЬ НА ДИСК, КОГДА СТАНЕТ ПОНЯТ КАКОЙ ИДЁТ С ОЛС
-
-	//Тут выдать из БКОИ массива байт кадра
-	QString with_psp_file_name = "";
-	QFile frame_file_with_psp(with_psp_file_name);
-	if (!frame_file_with_psp.open(QIODevice::WriteOnly))
-		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(with_psp_file_name));
-	else
+	QString with_psp_f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
+		.arg(pspFramesCommonName())
+		.arg(frame_num, 5, 10, QChar('0'));
+	QFile frame_file3(with_psp_f_name);
+	if (!frame_file3.open(QIODevice::WriteOnly))
 	{
-		frame_file_with_psp.write(receive_inf, receive_inf.count());
-		frame_file_with_psp.close();
-	}
-	QList<int> par_rez = fpm[cur_mode];
-	//Удаляем ПСП
-	const int spec_inf = 8;
-	int cur_err_count = 0;
-	int psp_size = par_rez[26];
-	int bytes_in_str = par_rez[1];
-	
-	for (int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
-	{
-		receive_inf.remove(cur_ind, psp_size);
-		int end = cur_ind + bytes_in_str;
-		if ((cur_ind + bytes_in_str) >= count)
-			end = count;
-	}
-
-
-	
-	toFramesLog(pfi.fetchInf(receive_inf, false, false, with_psp_file_name));
-
-	QString with_psp_f_name = "";
-	QFile frame_file(with_psp_f_name);
-	if (!frame_file.open(QIODevice::WriteOnly))
 		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(with_psp_f_name));
+		//return false;
+	}
 	else
 	{
-		frame_file.write(receive_inf, receive_inf.count());
-		frame_file.close();
+		frame_file3.write(receive_inf, receive_inf.count());
+		frame_file3.close();
 	}
+
+	//Удаляем ПСП
+	removePSP(receive_inf);
+
+	QString f_name = QString("%1/%2").arg(frames_path)
+		.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
+
+	if (receive_inf.count() != (bytes_in_str * str_count))
+	{
+		emit toFramesLog(QString("Размер кадра %1 %2 не соотвествует требуемому кадр %3")
+			.arg(f_name)
+			.arg(receive_inf.count())
+			.arg(bytes_in_str * str_count));
+		return;
+	}
+
+	QString fetch_inf_str = pfi.fetchInf(receive_inf, false, false, with_psp_f_name);
+	emit toFramesLog(inf_str);
+	emit toFramesLog(fetch_inf_str);
+
+
+	QFile frame_file2(f_name);
+	if (!frame_file2.open(QIODevice::WriteOnly))
+	{
+		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(f_name));
+		return;
+	}
+	frame_file2.write(receive_inf, receive_inf.count());
+	frame_file2.close();
+
+	emit toFramesLog(QString("Обработан кадр %2 №%1").arg(frame_num).arg(cur_mode));
+	
 }
 
 
-
+void BKOIReceiver::removePSP(QByteArray& frame_data)
+{
+	try
+	{
+		const int spec_inf = 8;
+		int cur_err_count = 0;
+		for (int cur_ind = 0, str_num = 0, count = frame_data.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+		{
+			frame_data.remove(cur_ind, psp_size);
+			int end = cur_ind + bytes_in_str;
+			if ((cur_ind + bytes_in_str) >= count)
+				end = count;
+		}
+	}
+	catch (std::exception& e)
+	{
+		emit toProtocol("Отладочная информация: исключение в FrameTcpReceiver::removePSP " + QString(e.what()));
+	}
+	catch (...)
+	{
+		emit toProtocol("Отладочная информация: неизвестное исключение в FrameTcpReceiver::removePSP");
+	}
+}

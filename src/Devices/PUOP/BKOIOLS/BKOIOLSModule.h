@@ -38,6 +38,19 @@ public:
 	void deinit(){}
 };
 
+class BKOIOLSLoadThread : public QThread
+{
+public:
+	BKOIOLSLoadThread(QStringList _filelist, boost::shared_ptr<OLSModuleDevice> _load_dev) : filelist(_filelist), load_dev(_load_dev) {}
+protected:
+	void run();
+private:
+	BKOIOLSLoadThread(){}
+	boost::shared_ptr<OLSModuleDevice> load_dev;
+	QStringList filelist;
+
+};
+
 /**
 * \class BKOIOLSModule
 * Класс взимодействия программного БКОИ и ОЛСов.
@@ -99,6 +112,9 @@ private:
 	* стандартное количество кадров
 	*/
 	static const int FRAMES_BY_OLS = 50;
+
+	boost::shared_ptr<BKOIOLSLoadThread> shpk_thread;
+	boost::shared_ptr<BKOIOLSLoadThread> upk_thread;
 
 	/**
 	* \class BKOI_Frame_Thread
@@ -178,23 +194,38 @@ public:
 	*/
 	void set_read_dev(boost::shared_ptr<HWDevice> _dev);
 	/**
-	*  \brief Загрузка кадров ШПК
+	*  \brief Загрузка кадра ШПК
 	*	\param filename - имя файла	
 	*	\param _r - флаг перезаписи
 	*/
 	bool load_frame_shpk(QString filename, bool _r);
 	/**
-	*  \brief Загрузка кадров УПК
+	*  \brief Загрузка кадра УПК
 	*	\param filename - имя файла
 	*	\param _r - флаг перезаписи
 	*/
 	bool load_frame_upk(QString filename, bool _r);
 	/**
+	*  \brief Загрузка массива кадров ШПК
+	*
+	*
+	*/
+	void load_frames_shpk(QStringList filelist);
+	/**
+	*  \brief Загрузка массива кадров УПК
+	*
+	*
+	*/
+	void load_frames_upk(QStringList filelist);
+
+	void wait_threads();
+	void wait_frames_read();
+	/**
 	*  \brief Установка выходного напряжения
 	*	\param Uout - напряжение
 	*
 	*/
-	void setUout(double Uout);
+	void setUout(double Uout, QString _rezh);
 	/**
 	*  \brief Запуск имитации
 	*

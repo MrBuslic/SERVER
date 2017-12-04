@@ -8,7 +8,7 @@
 #include <QDir>
 //#include "frameReceiver.h"
 #pragma warning (pop)
-QString BKOIOLSModule::frametmpl = "%1.i%2";
+QString BKOIOLSModule::frametmpl = "mbk%1.ik%2";
 
 void BKOIOLSModule::set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev)
 {
@@ -55,6 +55,33 @@ bool BKOIOLSModule::load_frame_upk(QString filename, bool _r)
 	dev_map_upk[ind]->load_frame(filename, _r);
 	upk_frames_count++;
 	SSignalClass::Instance().toProtocol(QString("Записан кадр %1 в ОЛС УПК%2. Всего кадров записано %3").arg(filename).arg(ind + 1).arg(upk_frames_count));
+	return true;
+}
+
+void BKOIOLSLoadThread::run()
+{
+	for (QStringList::iterator itr = filelist.begin(); itr != filelist.end(); itr++)
+		load_dev->load_frame(*itr, false);
+}
+
+void BKOIOLSModule::load_frames_shpk(QStringList filelist)
+{
+	shpk_thread.reset();
+	shpk_thread = boost::shared_ptr<BKOIOLSLoadThread>(new BKOIOLSLoadThread(filelist, dev_map_shpk[0]));
+	shpk_thread->start();
+}
+
+void BKOIOLSModule::load_frames_upk(QStringList filelist)
+{
+	upk_thread.reset();
+	upk_thread = boost::shared_ptr<BKOIOLSLoadThread>(new BKOIOLSLoadThread(filelist, dev_map_upk[0]));
+	upk_thread->start();
+}
+
+void BKOIOLSModule::wait_threads()
+{
+	shpk_thread->wait();
+	upk_thread->wait();
 }
 
 void BKOIOLSModule::set_cycle(bool _cycle)
@@ -211,13 +238,15 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 	}
 }
 
-void BKOIOLSModule::setUout(double Uout)
+void BKOIOLSModule::setUout(double Uout, QString _rezh)
 {
-	for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
-		(*itr)->set_ols_Uout(Uout);
+	if (_rezh == "ШПК")
+		for (DEV_MAP::iterator itr = dev_map_shpk.begin(); itr != dev_map_shpk.end(); ++itr)
+			(*itr)->set_ols_Uout(Uout);
 
-	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
-		(*itr)->set_ols_Uout(Uout);
+	if (_rezh == "УПК")
+		for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+			(*itr)->set_ols_Uout(Uout);
 }
 
 int BKOIOLSModule::opr_sost()
@@ -237,6 +266,15 @@ int BKOIOLSModule::opr_sost()
 void BKOIOLSModule::set_read_params(int _count, bool pi15)
 {
 	read_dev->config_ols_recieve(pi15 ? 1 : 0, _count);
+}
+
+void BKOIOLSModule::wait_frames_read()
+{
+	while (!OLSModuleDevice::m_read)
+	{
+		Sleep(100);
+		QCoreApplication::processEvents();
+	}
 }
 
 void BKOIOLSModule::set_read_dev(boost::shared_ptr<HWDevice> _dev)

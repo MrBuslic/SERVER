@@ -108,6 +108,7 @@ public:
 	*
 	*/
 	void stopReadFrames();
+	static QString ols_frames_path;
 protected:
 	/**
 	*	\brief запуск
@@ -115,6 +116,13 @@ protected:
 	*/
 	void run();
 private:
+	QString getFramesPathWithPSP() const;
+	/**
+	*	\brief удаление псп
+	*
+	*/
+	void removePSP(QByteArray& frame_data);
+	QString pspFramesCommonName();
 	QMutex mtx;
 	FrameParams::frameParmsMap fpm;
 	bool checkPath(QString path);
@@ -122,6 +130,7 @@ private:
 	QString default_frames_path;
 	QString frame_name_templ;
 	QString frames_path;
+	
 	ProcessFrameInf pfi;
 	quint32 frame_num;
 	quint32 frame_for_sync_num;
@@ -129,12 +138,15 @@ private:
 	bool imit_inf;
 	bool working;
 	int need_read_frames;
+	int psp_size;
+	int bytes_in_str;
+	int str_count;
 public slots:
 /**
 *	\brief процесс кадров
 *
 */
-	void processFrame(QString frame_name);
+	void processFrame(int cur_frame);
 signals:
 	/**
 	*	\brief занесение в журнал

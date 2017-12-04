@@ -22,7 +22,9 @@ public slots:
 	void SetDepModules(QVariantList modules);
 	void ReconfigModules(QVariantList modules);
 	void TestAllModules();
+	int PLIS_Action(QString _action, int NOMER_PLIS, QString PUT);
 	int SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
+	int OBNAR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
 	int PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
 	void getStatus();
 	////////////////////////////////////
