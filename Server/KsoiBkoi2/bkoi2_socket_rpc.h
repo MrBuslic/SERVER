@@ -44,6 +44,7 @@ public slots:
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();

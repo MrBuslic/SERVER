@@ -86,6 +86,8 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 
 int MApplication::CHTENIE_PARAMETROV_PK_SEP(QVariantList& IMYA_MASSIVA)
 {
+	//emit changeSPStatus(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(27.2).arg(4.6));
+	//return 0;
 	IMYA_MASSIVA.clear();
 	
 	if(checkKsusRackConnection(pksep_))

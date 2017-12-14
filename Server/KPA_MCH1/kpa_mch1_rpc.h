@@ -104,6 +104,7 @@ signals:
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 	void keepAlive();
+	void changeSPStatus(QString state);
 };
 
 class RPC_kpa_mch1_SIGNAL_Thread : public RPC_SIGNAL_Thread

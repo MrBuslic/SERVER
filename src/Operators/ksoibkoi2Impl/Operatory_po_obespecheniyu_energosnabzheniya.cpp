@@ -24,6 +24,10 @@ int MApplication::VKL_PIT_BKOI(QString NAPR)
 }
 int MApplication::VKL_PIT_POMEXA_BKOI()
 {
+	//emit changeSPStatus(QString("БКОИ: <font color=\"green\">%1В</font>; <font color=\"green\">%2А</font>\nСЕРВИС: <font color=\"green\">%3В</font>; <font color=\"green\">%4А</font>").arg(27.02).arg(4.6).arg(9).arg(0.8));
+	//return 0;
+
+
 	PSModule& ps_handler = getModuleReference<PSModule>();
 	ps_handler.switchDevice("ИП Agilent N6705 БКОИ");
 	(*ps_handler)->PS_SET_POMEH(27, 1.5, 100);

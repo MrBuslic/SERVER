@@ -316,6 +316,7 @@ signals:
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 
 	void keepAlive();
+	void changeSPStatus(QString state);
 
 
 };

@@ -327,6 +327,7 @@ signals:
 	void emitAskReconnect(QString service_name, int& return_code);
 
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 private:
 	///////////////////////////ДЛЯ АНАЛИЗА КАДРОВ !!!!!!!! Может перенести в отдельный модуль?
 	QString getPathForQ10Files(const QString& path);

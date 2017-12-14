@@ -83,6 +83,9 @@ int MApplication::OTKL_IBP()
  */
 int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 {
+
+	emit kp100_u(27.2);
+	return 0;
 	/////из прил. 1 странно.. раньше даже дельта точности передавалась в оператор...
 	int MIN_U = 24;
 	int MAKS_U = 31;
