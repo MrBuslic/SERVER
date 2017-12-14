@@ -205,13 +205,13 @@ public:
 	}
 	/**
 	*  \brief Установить режим
-	*
+	*  \param _mode - режим
 	*
 	*/
 	void setMode(QString _mode);
 	/**
 	*  \brief Установка параметров режима
-	*
+	*  \param _params - список параметров
 	*
 	*/
 	void setModeParams(QList<int> _params);
