@@ -371,7 +371,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 	pi8_data_stream.setVersion(QDataStream::Qt_4_3);
 	pi8_data_stream >> pi8_data;*/
 	int pi8_data_max = pi8_data.size();
-	if (pi8_data_max > 4104)
+	if (pi8_data_max > 8208)
 	{
 		toProtocol("Ошибка, файл данных ПИ8 превышает размер 4104 байт");
 		return LOGIC_ERROR;
@@ -380,7 +380,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 	{
 		QByteArray temp = pi8_data.mid(pos, 495);
 		ibkupi_.sendCommand("Загрузить данные ПИ8", pos, temp.size(), temp);
-		Sleep(3000);
+		Sleep(2000);
 		res = ibkupi_.getReport("Состояние ИБКУПИ");
 		if (res)
 			break;
@@ -390,7 +390,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 	return res;
 }
 
-int MApplication::NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1)
+int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1)
 {
 	if (checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
@@ -400,9 +400,12 @@ int MApplication::NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KA
 	channel_mode_map["Информация"] = 0x2;
 	channel_mode_map["Инверсная_информация"] = 0x3;
 	channel_mode_map["Логическая_1"] = 0x1;
-
+	QMap<QString, quint8> transfer_mode_map;
+	transfer_mode_map["Однократная"] == 0x01;
+	transfer_mode_map["Непрерывная"] == 0x00;
 	int res;
-	quint8 transfer_mode = REZHIM_VYDACHI;
+
+	quint8 transfer_mode = transfer_mode_map.value(REZHIM_VYDACHI);
 	quint8 channel_mode = 0x0;
 	QVariantList arg_list = NOMER_KANALA1_KODY_UPRAVLENIYA1;
 	if (checkPI8Arg(transfer_mode, arg_list))
@@ -414,12 +417,12 @@ int MApplication::NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KA
 	{
 		QVariantList buf_list = arg_list[i].toList();
 		quint8 buf = channel_mode_map.value(buf_list[1].toString());
-		buf = buf << (buf_list[0].toInt()) * 2;
+		buf = buf << (buf_list[0].toUInt() - 1) * 2;
 		channel_mode = channel_mode | buf;
 	}
 
 	ibkupi_.sendCommand("Начать передачу ПИ8", transfer_mode, channel_mode);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 3000);
+	res = ibkupi_.getReport("Состояние ИБКУПИ", 5000);
 	showKsusRackMessages(ibkupi_);
 	return res;
 }

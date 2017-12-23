@@ -79,12 +79,12 @@ void RPC_mbk07_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toLog)) {
 		SRPCSignalClass::Instance().toLog("toLog disconnected");
-		emit connect_signal("toLog(QString, int)", false);
+		//emit connect_signal("toLog(QString, int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toProtocol)) {
 		SRPCSignalClass::Instance().toLog("toProtocol disconnected");
-		emit connect_signal("toProtocol(QString)", false);
+		//emit connect_signal("toProtocol(QString)", false);
 	}
 }
 

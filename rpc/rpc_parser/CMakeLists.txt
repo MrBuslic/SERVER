@@ -15,3 +15,4 @@ SET(RPC_PARSER_SOURCES rpc_parser.cpp form_srv_cpp.cpp form_srv_h.cpp form_clien
 
 add_executable(rpc_parser ${RPC_PARSER_SOURCES})
 target_link_libraries (rpc_parser ${Qt5Core_LIBRARIES})
+

@@ -12,11 +12,10 @@ struct PkmtCommand
 {
 public:
 	quint8 kop_;
-	quint8 report_size_;
 	QByteArray message_block_;
 	QDataStream message_stream_;
 	PkmtCommand();
-	PkmtCommand(quint8 kop, quint8 report_size);
+	PkmtCommand(quint8 kop);
 	PkmtCommand(const PkmtCommand & obj);
 	PkmtCommand & PkmtCommand::operator=(const PkmtCommand & obj);
 };
