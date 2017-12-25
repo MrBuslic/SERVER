@@ -1207,7 +1207,7 @@ void OLSModuleDevice::save_from_ols(QString path)
 {
 	if (m_read)
 	{
-		framenum = 1;
+		framenum = 0;
 		for (int i = 1; i <= frame_count; i++)
 		{
 			int stat = unols_mRead_dataKR(handler, i, path.toLocal8Bit().data());

@@ -248,7 +248,7 @@ public slots:
 	int PLIS_Action(QString _action, int NOMER_PLIS, QString PUT);
 public slots:
 	int SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
-	int OBNAR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
+	int INF_O_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
 	int PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
 public slots:
 	void getStatus();	

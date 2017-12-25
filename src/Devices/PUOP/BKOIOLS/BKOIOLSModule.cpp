@@ -8,7 +8,7 @@
 #include <QDir>
 //#include "frameReceiver.h"
 #pragma warning (pop)
-QString BKOIOLSModule::frametmpl = "mbk%1.ik%2";
+QString BKOIOLSModule::frametmpl = "%1mbk.ik%2";
 
 void BKOIOLSModule::set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev)
 {

@@ -59,7 +59,7 @@ int MApplication::PLIS_Action(QString _action, int NOMER_PLIS, QString PUT)
 \param ПУТЬ - путь к файлу прошивки 
 
  */
-int MApplication::OBNAR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
+int MApplication::INF_O_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
 	return PLIS_Action("DEVICE_INFO", NOMER_PLIS, PUT);
 }

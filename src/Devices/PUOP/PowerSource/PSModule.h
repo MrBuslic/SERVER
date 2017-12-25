@@ -87,10 +87,10 @@ public:
 	
 
 
-	QTcpSocket* getSocket()
-	{
-		return &scpi_socket;
-	}
+	//QTcpSocket* getSocket()
+	//{
+	//	return &scpi_socket;
+	//}
 #ifdef TEST_ENV
 	static bool ps_is_on_res;
 	static double ps_get_volt_res;

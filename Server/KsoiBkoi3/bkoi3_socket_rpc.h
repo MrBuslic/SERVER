@@ -124,7 +124,7 @@ public:
 	QVariant TestAllModules(QVariantList& _values);
 	QVariant PLIS_Action(QVariantList& _values);
 	QVariant SVERKA_PLIS(QVariantList& _values);
-	QVariant OBNAR_PLIS(QVariantList& _values);
+	QVariant INF_O_PLIS(QVariantList& _values);
 	QVariant PROGR_PLIS(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);

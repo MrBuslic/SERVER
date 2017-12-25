@@ -99,7 +99,7 @@ public:
 		QStringList tmp_addr_list = tmp_addr.split(":");
 		scpi_addr = tmp_addr_list.at(0);
 		scpi_port = tmp_addr_list.at(1).toInt();
-		add_str = tmp_addr_list.at(2);
+		add_str = QString(", (@%1)").arg(tmp_addr_list.at(2));
 	}
 	///Сокет для соединения
 	QTcpSocket scpi_socket;

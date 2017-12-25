@@ -83,7 +83,7 @@ void BKOIReceiver::run()
 	mtx.unlock();
 	while (working && (cur_frame <= max_frames))
 	{
-		if (cur_frame == SBKOIOLSModule::Instance().getFrame())
+		if (cur_frame <= SBKOIOLSModule::Instance().getFrame())
 		{
 			processFrame(cur_frame);
 			++cur_frame;
@@ -129,15 +129,17 @@ void BKOIReceiver::processFrame(int cur_frame)
 		.arg(cur_frame)
 		.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
 		.arg(cur_mode);
+	emit toFramesLog(inf_str);
 	QString ols_filename = QString("%1/%2/%3")
 		.arg(frames_path)
 		.arg(ols_frames_path)
-		.arg(BKOIOLSModule::frametmpl.arg(cur_frame, 3, 10, QChar('0'))
+		.arg(BKOIOLSModule::frametmpl.arg(cur_frame-1, 4, 10, QChar('0'))
 		.arg(cur_mode == "ПИ15" ? 15 : 8));
 	QFile ols_file(ols_filename);
+	emit toFramesLog(QString("Файл из ОЛС: %1").arg(ols_filename));
 	if (!ols_file.open(QIODevice::ReadOnly))
 	{
-		toProtocol(QString("Ошибка: невозможно открыть файл записанный ОЛС %1").arg(ols_filename));
+		emit toFramesLog(QString("Ошибка: невозможно открыть файл записанный ОЛС %1").arg(ols_filename));
 		return;
 	}
 	QByteArray receive_inf = ols_file.readAll();
@@ -145,11 +147,12 @@ void BKOIReceiver::processFrame(int cur_frame)
 
 	QString with_psp_f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
 		.arg(pspFramesCommonName())
-		.arg(frame_num, 5, 10, QChar('0'));
+		.arg(cur_frame, 5, 10, QChar('0'));
+	emit toFramesLog(QString("Файл с ПСП: %1").arg(with_psp_f_name));
 	QFile frame_file3(with_psp_f_name);
 	if (!frame_file3.open(QIODevice::WriteOnly))
 	{
-		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(with_psp_f_name));
+		emit toFramesLog(QString("Ошибка: невозможно создать файл %1").arg(with_psp_f_name));
 		//return false;
 	}
 	else
@@ -162,8 +165,8 @@ void BKOIReceiver::processFrame(int cur_frame)
 	removePSP(receive_inf);
 
 	QString f_name = QString("%1/%2").arg(frames_path)
-		.arg(frame_name_templ.arg(frame_num, 5, 10, QChar('0')));
-
+		.arg(frame_name_templ.arg(cur_frame, 5, 10, QChar('0')));
+	emit toFramesLog(QString("Файл без ПСП: %1").arg(f_name));
 	if (receive_inf.count() != (bytes_in_str * str_count))
 	{
 		emit toFramesLog(QString("Размер кадра %1 %2 не соотвествует требуемому кадр %3")
@@ -174,14 +177,14 @@ void BKOIReceiver::processFrame(int cur_frame)
 	}
 
 	QString fetch_inf_str = pfi.fetchInf(receive_inf, false, false, with_psp_f_name);
-	emit toFramesLog(inf_str);
+	
 	emit toFramesLog(fetch_inf_str);
 
 
 	QFile frame_file2(f_name);
 	if (!frame_file2.open(QIODevice::WriteOnly))
 	{
-		toProtocol(QString("Ошибка: невозможно создать файл %1").arg(f_name));
+		emit toFramesLog(QString("Ошибка: невозможно создать файл %1").arg(f_name));
 		return;
 	}
 	frame_file2.write(receive_inf, receive_inf.count());

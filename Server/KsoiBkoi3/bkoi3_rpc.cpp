@@ -472,7 +472,7 @@ int RPC_bkoi3_SLOT_Object::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NO
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished SVERKA_PLIS");
 	return res.toInt();
 }
-int RPC_bkoi3_SLOT_Object::OBNAR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
+int RPC_bkoi3_SLOT_Object::INF_O_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
@@ -480,9 +480,9 @@ int RPC_bkoi3_SLOT_Object::OBNAR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOM
 	tmp_list << QVariant(TIP_PLIS);
 	tmp_list << QVariant(NOMER_PLIS);
 	tmp_list << QVariant(PUT);
-	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call OBNAR_PLIS");
-	dynamic_call("OBNAR_PLIS(int, QString, int, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished OBNAR_PLIS");
+	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call INF_O_PLIS");
+	dynamic_call("INF_O_PLIS(int, QString, int, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished INF_O_PLIS");
 	return res.toInt();
 }
 int RPC_bkoi3_SLOT_Object::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
