@@ -76,7 +76,7 @@ QString MApplication::settings_fname = "settings.txt";
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), 
-	m_config("Cometa", "СПО МКПА МЦА")
+	m_config("Cometa", "СПО МКПА МЦА"), modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер КСО БКОИ 2");
 
@@ -188,7 +188,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<USUModule>(false);
 		addModule<BKOIOLSModule>(false);
 		addModule<STUFFModule>(false);
-		
+		modules_ready = true;
 	}
 	catch (std::exception& err)
 	{
@@ -365,7 +365,8 @@ QVariantList MApplication::QueryTestList()
 {
 	QStringList names_list;
 	QVariantList v_list;
-
+	while (!modules_ready)
+		Sleep(100);
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
 	for(; itr != lst_modules.end(); itr++)
 	{
