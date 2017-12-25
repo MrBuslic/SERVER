@@ -653,3 +653,35 @@ QVariantList RPC_bkoi2_SLOT_Object::Modules()
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished Modules");
 	return res.toList();
 }
+double RPC_bkoi2_SLOT_Object::BKOI_U()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call BKOI_U");
+	dynamic_call("BKOI_U()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished BKOI_U");
+	return res.toDouble();
+}
+double RPC_bkoi2_SLOT_Object::BKOI_I()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call BKOI_I");
+	dynamic_call("BKOI_I()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished BKOI_I");
+	return res.toDouble();
+}
+double RPC_bkoi2_SLOT_Object::SERVICE_U()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call SERVICE_U");
+	dynamic_call("SERVICE_U()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished SERVICE_U");
+	return res.toDouble();
+}
+double RPC_bkoi2_SLOT_Object::SERVICE_I()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call SERVICE_I");
+	dynamic_call("SERVICE_I()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished SERVICE_I");
+	return res.toDouble();
+}

@@ -141,6 +141,10 @@ public:
 	QVariant setDefaultPath(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
+	QVariant BKOI_U(QVariantList& _values);
+	QVariant BKOI_I(QVariantList& _values);
+	QVariant SERVICE_U(QVariantList& _values);
+	QVariant SERVICE_I(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

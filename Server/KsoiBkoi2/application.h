@@ -65,6 +65,7 @@ enum ERROR_CODES
 #include "HWModule.h"
 #include "USUModule.h"
 #include "BKOIReceiver.h"
+#include "PSThread.h"
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 /*void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -87,7 +88,10 @@ class MApplication : public QObject
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
-
+	Q_PROPERTY(double BKOI_U READ getBKOI_U)
+	Q_PROPERTY(double BKOI_I READ getBKOI_I)
+	Q_PROPERTY(double SERVICE_U READ getSERVICE_U)
+	Q_PROPERTY(double SERVICE_I READ getSERVICE_I)
 public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
@@ -157,6 +161,12 @@ public:
 		return *static_cast<T*>(itr->second);
 	}
 	static int maxFrames(const QString& mode);
+	double getBKOI_U() { return ps_thread.getBKOI_U(); }
+	double getBKOI_I() { return ps_thread.getBKOI_I(); }
+	double getSERVICE_U() { return ps_thread.getSERVICE_U(); }
+	double getSERVICE_I() { return ps_thread.getSERVICE_I(); }
+
+
 private:
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
@@ -355,6 +365,7 @@ private:
 	QFile frame_log_file;
 	static QString settings_fname;
 	int frmcount;
+	PSThread ps_thread;
 };
 
 // Вывод сообщения в лог + возврат кода

@@ -41,6 +41,10 @@ public slots:
 	void getStatus();
 	////////////////////////////////////
 	QVariantList Modules();
+	double BKOI_U();
+	double BKOI_I();
+	double SERVICE_U();
+	double SERVICE_I();
 };
 
 class RPC_bkoi2_SLOT_Thread : public RPC_SLOT_Thread

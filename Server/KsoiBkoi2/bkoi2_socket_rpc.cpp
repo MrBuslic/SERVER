@@ -101,6 +101,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		operators_map["Modules()"] = &Socket_RPC_SLOT_Object::Modules;
+		operators_map["BKOI_U()"] = &Socket_RPC_SLOT_Object::BKOI_U;
+		operators_map["BKOI_I()"] = &Socket_RPC_SLOT_Object::BKOI_I;
+		operators_map["SERVICE_U()"] = &Socket_RPC_SLOT_Object::SERVICE_U;
+		operators_map["SERVICE_I()"] = &Socket_RPC_SLOT_Object::SERVICE_I;
 	}
 
 	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
@@ -1085,5 +1089,21 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	QVariant Socket_RPC_SLOT_Object::Modules(QVariantList& _values)
 	{
 		return app->QueryTestList();
+	}
+	QVariant Socket_RPC_SLOT_Object::BKOI_U(QVariantList& _values)
+	{
+		return app->getBKOI_U();
+	}
+	QVariant Socket_RPC_SLOT_Object::BKOI_I(QVariantList& _values)
+	{
+		return app->getBKOI_I();
+	}
+	QVariant Socket_RPC_SLOT_Object::SERVICE_U(QVariantList& _values)
+	{
+		return app->getSERVICE_U();
+	}
+	QVariant Socket_RPC_SLOT_Object::SERVICE_I(QVariantList& _values)
+	{
+		return app->getSERVICE_I();
 	}
 
