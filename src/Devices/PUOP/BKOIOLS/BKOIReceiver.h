@@ -71,13 +71,16 @@ public:
 	bool setFramesPath(const QString& new_path);
 	/**
 	*	\brief получение строк кадров
-	*
+	*  \param frameNum - номер кадра
+	*  \param startStrNum - начало строки
+	*  \param endStrNum - конец строки
+	*  \param ret_list - итоговый список строк
 	*/
 	QString getFrameStrs(int frameNum, int startStrNum, int endStrNum,
 		QList<QByteArray> & ret_list);
 	/**
 	*	\brief получение информации дискриптора
-	*
+	*  
 	*/
 	ProcessFrameInf& getCBKInfDescriptor()
 	{
@@ -85,7 +88,7 @@ public:
 	}
 	/**
 	*	\brief установка стандартного пути
-	*
+	*  \param path - путь
 	*/
 	bool setDefaultPath(const QString& path)
 	{
@@ -97,7 +100,7 @@ public:
 	}
 	/**
 	*	\brief запуск чтения кадров
-	*
+	*  \param count - число кадров
 	*/
 	void startReadFrames(int count);
 	/**
@@ -147,22 +150,22 @@ public slots:
 signals:
 	/**
 	*	\brief занесение в журнал
-	*
+	*  \param msg - сообщение
 	*/
 	void toFramesLog(QString msg);
 	/**
 	*	\brief занесение в протокол
-	*
+	*  \param msg - сообщение
 	*/
 	void toProtocol(QString msg);
 	/**
 	*	\brief окончание получения
-	*
+	*  \param frames_count - количество кадров
 	*/
 	void finishReceive(int frames_count);
 	/**
 	*	\brief сохранение в файл
-	*
+	*  \param str - путь
 	*/
 	void frameInfToFile(QString str);
 };

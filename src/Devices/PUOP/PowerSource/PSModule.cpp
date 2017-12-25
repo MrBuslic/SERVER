@@ -89,24 +89,24 @@ double PSModuleDevice::PS_GET_CURR()
 
 void PSModuleDevice::PS_SET_POMEH(double _volt, double topstar, int freq)
 {
-	sendCommand(QString("ARB:FUNC:TYPE VOLT, (@1)\r\n"));
-	sendCommand(QString("ARB:FUNC:SHAP PULS, (@1)\r\n"));
-	sendCommand(QString("ARB:CURR:PULS:STAR 2, (@1)\r\n"));
-	sendCommand(QString("ARB:VOLT:PULS:STAR %1, (@1)\r\n").arg(_volt - topstar));
-	sendCommand(QString("ARB:CURR:PULS:TOP 2, (@1)\r\n"));
-	sendCommand(QString("ARB:VOLT:PULS:TOP %1, (@1)\r\n").arg(_volt + topstar));
-	sendCommand(QString("ARB:CURR:PULS:STAR:TIM %1, (@1)\r\n").arg(0.25/freq));
-	sendCommand(QString("ARB:VOLT:PULS:STAR:TIM %1, (@1)\r\n").arg(0.25 / freq));
-	sendCommand(QString("ARB:CURR:PULS:TOP:TIM %1, (@1)\r\n").arg(0.5 / freq));
-	sendCommand(QString("ARB:VOLT:PULS:TOP:TIM %1, (@1)\r\n").arg(0.5 / freq));
-	sendCommand(QString("ARB:CURR:PULS:END:TIM %1, (@1)\r\n").arg(0.25 / freq));
-	sendCommand(QString("ARB:VOLT:PULS:END:TIM %1, (@1)\r\n").arg(0.25 / freq));
+	sendCommand(QString("ARB:FUNC:TYPE VOLT\r\n"));
+	sendCommand(QString("ARB:FUNC:SHAP PULS\r\n"));
+	sendCommand(QString("ARB:CURR:PULS:STAR 2\r\n"));
+	sendCommand(QString("ARB:VOLT:PULS:STAR %1\r\n").arg(_volt - topstar));
+	sendCommand(QString("ARB:CURR:PULS:TOP 2\r\n"));
+	sendCommand(QString("ARB:VOLT:PULS:TOP %1\r\n").arg(_volt + topstar));
+	sendCommand(QString("ARB:CURR:PULS:STAR:TIM %1\r\n").arg(0.25/freq));
+	sendCommand(QString("ARB:VOLT:PULS:STAR:TIM %1\r\n").arg(0.25 / freq));
+	sendCommand(QString("ARB:CURR:PULS:TOP:TIM %1\r\n").arg(0.5 / freq));
+	sendCommand(QString("ARB:VOLT:PULS:TOP:TIM %1\r\n").arg(0.5 / freq));
+	sendCommand(QString("ARB:CURR:PULS:END:TIM %1\r\n").arg(0.25 / freq));
+	sendCommand(QString("ARB:VOLT:PULS:END:TIM %1\r\n").arg(0.25 / freq));
 
-	sendCommand(QString("ARB:COUN INF, (@1)\r\n"));
-	sendCommand(QString("VOLT:MODE ARB, (@1)\r\n"));
+	sendCommand(QString("ARB:COUN INF\r\n"));
+	sendCommand(QString("VOLT:MODE ARB\r\n"));
 	sendCommand(QString("TRIG:ARB:SOUR BUS\r\n"));
-	sendCommand(QString("OUTP ON, (@1)\r\n"));
-	sendCommand(QString("INIT:TRAN (@1)\r\n"));
+	sendCommand(QString("OUTP ON\r\n"));
+	sendCommand(QString("INIT:TRAN\r\n"));
 	sendCommand(QString("*TRG\r\n"));
 }
 

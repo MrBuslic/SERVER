@@ -92,7 +92,9 @@ public:
 	template <typename T>
 	/**
 	*	\brief целое в БА
-	*
+	* \param ba - массив БА
+	* \param data - данные
+	* \param start_ind - начальный индекс
 	*/
 	static void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
 	{
@@ -110,7 +112,9 @@ public:
 	template <typename T>
 	/**
 	*	\brief номер из БА
-	*
+	* \param ba - массив БА
+	* \param start_ind - начальный индекс
+	* \param bytes_count - количество байт
 	*/
 	static T numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
 	{
@@ -162,8 +166,11 @@ public:
 	};
 	/**
 	*	\brief создать заголовок команды
-	*
+	* \param command - команда
+	* \param dataSize - размер данных
+	* \param id - идентификатор
 	*/
+
 	QByteArray createCommandHeader(const int& command, const int& dataSize, int id = 0);
 	
 	unsigned long sp_getCRC32(unsigned char *buf,unsigned long len);
@@ -223,27 +230,28 @@ public:
 	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3};
 	/**
 	*	\brief установка МКУ_РУ
-	*
+	* \param mode - режим
 	*/
 	bool setMKU_RU(RU_MODES mode);
 	/**
 	*	\brief установка МТ_УА
-	*
+	* \param ip_list - список адресов
 	*/
 	bool setMT_UA(const QList<int>& ip_list);
 	/**
 	*	\brief установка МКУ_РР
-	*
+	* \param mode - режим
 	*/
 	bool setMKU_RR(RR_MODES mode);
 	/**
 	*	\brief установка МЗ_МВИ
-	*
+	* \param  addr_ip_list - адрес
+	* \param I_TYPE - тип
 	*/
 	bool setMZ_MVI(const QList<int>& addr_ip_list, const int& I_TYPE);
 	/**
 	*	\brief установка МКУ_РПИК
-	*
+	* \param mode - режим
 	*/
 	bool setMKU_RPIK(RPIK_MODES mode);
 	/**
@@ -263,13 +271,14 @@ public:
 	bool isConnectedToMKI();
 	/**
 	*	\brief ожидание КРО
-	*
+	* \param with_show_err - флаг ошибки
 	*/
 	bool waitKRO(bool with_show_err = true);
 private:
 	/**
 	*	\brief упроверка КРП
-	*
+	* \param ba - массив ба 
+	* \param send_command - команда
 	*/
 	bool checkKRP(const QByteArray& ba, const int& send_command);
 	HANDLE KROReceiveEvent;
@@ -288,7 +297,7 @@ signals :
 public slots:
 /**
 *	\brief принять КРО
-*
+* \param res - результат
 */
 	void KROReceived(bool res)
 	{
@@ -331,7 +340,8 @@ public:
 	void stopListen();
 	/**
 	*	\brief установка параметров режима
-	*
+	* \param mode - режим
+	* \param mode_params - парметры режима
 	*/
 	bool setModeParams(QString mode, QList<int> mode_params)
 	{
@@ -367,7 +377,7 @@ public:
 	}
 	/**
 	*	\brief установка флага приёма
-	*
+	* \param receiveFlag - флаг приёма
 	*/
 	void setReceiveFramesFlag(bool receiveFlag)
 	{
@@ -384,7 +394,7 @@ public:
 	}
 	/**
 	*	\brief установка максимума приёма
-	*
+	* \param N - максимум
 	*/
 	void setMaxReceiveFrames(const int& N)
 	{
@@ -392,7 +402,7 @@ public:
 	}
 	/**
 	*	\brief установка сохранить имитацию цбк
-	*
+	* \param flag - флаг сохранения
 	*/
 	void setSaveImitInfCBK(bool flag)
 	{
@@ -410,17 +420,24 @@ public:
 	void stopSendFrameInf();
 	/**
 	*	\brief установка пути для кадров
-	*
+	* \param new_path - путь
 	*/
 	bool setFramesPath(const QString& new_path);
 	/**
-	*	\brief получение строк кадров
-	*
+	*	\brief получение строки кадров
+	* \param frameNum - номер кадра
+	* \param startStrNum начало строки
+	* \param endStrNum - конец строки
+	* \param res - результат
 	*/
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
 	/**
 	*	\brief чтение строк кадров
-	*
+	* \param f_name - имя файла
+	* \param startStrNum начало строки
+	* \param endStrNum - конец строки
+	* \param bytes_in_str - байт в строке
+	* \param ret_list - итоговый список строк
 	*/
 	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
 	void setFrameHatSize(int frame_hat_size)
@@ -428,13 +445,14 @@ public:
 		 hat_size = frame_hat_size;
 	}
 	/**
-	*	\brief получение имени кадрос псп
-	*
+	*	\brief получение имени кадров псп
+	* \param i - номер кадра
+	* \param fname - имя файла
 	*/
 	QByteArray getFrameWithPSPFullName(int i, QString& fname) const;
 	/**
 	*	\brief установка стандартного пути
-	*
+	* \param path - путь
 	*/
 	bool setDefaultPath(const QString& path)
 	{
@@ -490,53 +508,54 @@ private:
 	*/
 	QString getFramesPathWithPSP() const;
 	/**
-	*	\briefпроверка КРО
-	*
+	*	\brief проверка КРО
+	* \param ba - массив 
 	*/
 	bool checkKRO(const QByteArray& ba);
 	/**
 	*	\brief сохранить кадр
-	*
+	* \param receive_inf - данные
 	*/
 	bool saveFrame(QByteArray& receive_inf);
 	/**
 	*	\brief сообщение
-	*
+	* \param receive_inf - данные
+	* \param socket - сокет
 	*/
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);
 	/**
 	*	\brief редактирование кадра
-	*
+	* \param receive_inf - данные
 	*/
 	bool checkHatAndRemove(QByteArray& receive_inf);
 	/**
 	*	\brief проверка ошибок
-	*
+	* \param code - код ошибки
 	*/
 	bool checkErrCode(int code);
 	/**
 	*	\brief удаление спец информации
-	*
+	* \param frame_data - данные кадров
 	*/
 	void checkFrameAndRemoveSpecInf(QByteArray& frame_data);
 	/**
 	*	\brief удаление спец информации и псп
-	*
+	* \param frame_data - данные кадров
 	*/
 	void checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data);
 	/**
 	*	\brief удаление псп
-	*
+	* \param frame_data - данные кадров
 	*/
 	void removePSP(QByteArray& frame_data);
 	/**
 	*	\brief чтение данных
-	*
+	* \param tcp_socket - сокет
 	*/
 	void readData(QTcpSocket* tcp_socket);
 	/**
 	*	\brief проверка пути
-	*
+	* \param path - путь
 	*/
 	bool checkPath(QString path);
 public slots:
@@ -548,17 +567,17 @@ public slots:
 signals:
 	/**
 	*	\brief получение КРО
-	*
+	* \param res - результат
 	*/
 	void KROReceived(bool res);
 	/**
 	*	\brief занесение в протокол
-	*
+	* \param str - строка
 	*/
 	void toProtocol(QString str);
 	/**
 	*	\brief кадр в файл
-	*
+	* \param str - строка
 	*/
 	void frameInfToFile(QString str);
 };

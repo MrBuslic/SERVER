@@ -169,36 +169,40 @@ private:
 	};
 	boost::shared_ptr<BKOI_Frame_Thread> bkoi_thr;
 public:
-
+	/**
+	*  \brief Установка флага цикличности
+	*
+	* \param _cycle - флаг цикличности
+	*/
 	void set_cycle(bool _cycle);
 	/**
 	*  \brief Установка устройства в шпк
-	*
-	*
+	* \param i - номер устройства
+	* \param _dev - указатель на устройство
 	*/
 	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
 	/**
 	*  \brief Установка устройства упк
-	*
-	*
+	*	\param i - номер устрйоства
+	*	\param _dev - указатель на устройство
 	*/
 	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
 	/**
 	*  \brief Установка устройства на чтение
-	*
-	*
+	*	\param _dev - указатель на устройство
+	*	
 	*/
 	void set_read_dev(boost::shared_ptr<HWDevice> _dev);
 	/**
 	*  \brief Загрузка кадра ШПК
-	*
-	*
+	*	\param filename - имя файла	
+	*	\param _r - флаг перезаписи
 	*/
 	bool load_frame_shpk(QString filename, bool _r);
 	/**
 	*  \brief Загрузка кадра УПК
-	*
-	*
+	*	\param filename - имя файла
+	*	\param _r - флаг перезаписи
 	*/
 	bool load_frame_upk(QString filename, bool _r);
 	/**
@@ -218,7 +222,7 @@ public:
 	void wait_frames_read();
 	/**
 	*  \brief Установка выходного напряжения
-	*
+	*	\param Uout - напряжение
 	*
 	*/
 	void setUout(double Uout, QString _rezh);
@@ -236,25 +240,25 @@ public:
 	void stop_imit();
 	/**
 	*  \brief Перезагрузка имитации
-	*
+	*	\param shpk - режим кадров
 	*
 	*/
 	void reset_imitator(bool shpk);
 	/**
 	*  \brief Установка количества кадров
-	*
-	*
+	* \param _count - количество кадров
+	* \param shpk - режим кадров
 	*/
 	bool set_frames_count(int _count, bool shpk);
 	/**
 	*  \brief Установка параметров чтения
-	*
-	*
+	* \param _count - количество параметров
+	* \param pi15 - флаг режима
 	*/
 	void set_read_params(int _count, bool pi15);
 	/**
 	*  \brief Сохранение данных БКОИ с олса.
-	*
+	*	\param pathname - путь
 	*
 	*/
 	void save_bkoi_from_ols(QString pathname);
@@ -273,7 +277,7 @@ public:
 	static QString frametmpl;
 	/**
 	*  \brief Самотест
-	*
+	* \param device - устройство
 	*
 	*/
 	bool selfTest(const QString& device)
@@ -313,14 +317,18 @@ public:
 SINGLETON_DEF(BKOIOLSModule);
 
 
-
-
-
+/**
+* \class BKOI_Err
+* Класс ошибок БКОИ
+*
+*/
 class BKOI_Err : public std::exception
 {
 public:
 	/**
-	*	\brief Конструктор классаBKOI_Err
+	*	\brief Конструктор класса BKOI_Err
+	*  \param msg - сообщение о ошибке
+	*  \param err_code 
 	*/
 	BKOI_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
 	///Код исключения

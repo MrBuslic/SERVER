@@ -44,6 +44,7 @@ public slots:
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();
@@ -140,6 +141,10 @@ public:
 	QVariant setDefaultPath(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
+	QVariant BKOI_U(QVariantList& _values);
+	QVariant BKOI_I(QVariantList& _values);
+	QVariant SERVICE_U(QVariantList& _values);
+	QVariant SERVICE_I(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

@@ -41,6 +41,10 @@ public slots:
 	void getStatus();
 	////////////////////////////////////
 	QVariantList Modules();
+	double BKOI_U();
+	double BKOI_I();
+	double SERVICE_U();
+	double SERVICE_I();
 };
 
 class RPC_bkoi2_SLOT_Thread : public RPC_SLOT_Thread
@@ -83,6 +87,7 @@ signals:
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 };
 
 class RPC_bkoi2_SIGNAL_Thread : public RPC_SIGNAL_Thread

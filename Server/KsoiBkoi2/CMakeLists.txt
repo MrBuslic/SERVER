@@ -16,8 +16,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi2_socket_rpc.h
 
 )
 
-SET(BKOI2_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
-SET(BKOI2_SERV_HEADERS application.h STUFFModule.h)
+SET(BKOI2_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp PSThread.cpp)
+SET(BKOI2_SERV_HEADERS application.h STUFFModule.h PSThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 

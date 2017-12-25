@@ -30,17 +30,17 @@ public:
 	const QLinkedList<VideoCadrInfo*>& getVideoInfVect() const;
 	/**
 	*	\brief установить режим
-	*
+	* \param _mode - режим
 	*/
 	bool setMode(QString _mode);
 	/**
 	*	\brief проверка пути
-	*
+	* \param path - путь
 	*/
 	static bool checkDirPath(QString& path);
 	/**
 	*	\brief получение длины строки
-	*
+	* \param type - длина
 	*/
 	int getStrLength(const QString& type)
 	{
@@ -48,7 +48,7 @@ public:
 	}
 	/**
 	*	\brief получение числа строк
-	*
+	* \param type - количество
 	*/
 	int getStrCount(const QString& type)
 	{

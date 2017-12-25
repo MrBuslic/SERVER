@@ -188,6 +188,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<USUModule>(false);
 		addModule<BKOIOLSModule>(false);
 		addModule<STUFFModule>(false);
+		ps_thread.start();
 		modules_ready = true;
 	}
 	catch (std::exception& err)

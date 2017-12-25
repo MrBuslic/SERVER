@@ -108,6 +108,11 @@ void RPC_kpa_mch1_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		SRPCSignalClass::Instance().toLog("keepAlive connected");
 		emit connect_signal("keepAlive()", true);
 	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::changeSPStatus)) {
+		SRPCSignalClass::Instance().toLog("changeSPStatus connected");
+		emit connect_signal("changeSPStatus(QString)", true);
+	}
 }
 
 void RPC_kpa_mch1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
@@ -155,6 +160,11 @@ void RPC_kpa_mch1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::keepAlive)) {
 		SRPCSignalClass::Instance().toLog("keepAlive disconnected");
 		//emit connect_signal("keepAlive()", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::changeSPStatus)) {
+		SRPCSignalClass::Instance().toLog("changeSPStatus disconnected");
+		//emit connect_signal("changeSPStatus(QString)", false);
 	}
 }
 
@@ -340,6 +350,21 @@ void RPC_kpa_mch1_SIGNAL_Object::read_data()
 			if (op_name == "keepAlive()")
 			{
 				emit keepAlive();
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("kpa_mch1 signal finished " + op_name);
+			}
+			if (op_name == "changeSPStatus(QString)")
+			{
+				QString state;
+				tmp_stream >> state;
+				emit changeSPStatus(state);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;

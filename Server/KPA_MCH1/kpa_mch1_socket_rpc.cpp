@@ -175,6 +175,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(emitAskReconnect(QString, int&)));
 		disconnect(app, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(emitRemoteCall(QString, QVariantList, int&)));
 		disconnect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()));
+		disconnect(app, SIGNAL(changeSPStatus(QString)), this, SLOT(changeSPStatus(QString)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
@@ -197,6 +198,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("emitRemoteCall(QString, QVariantList, int&)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()), Qt::DirectConnection);
 		data_map.insert("keepAlive()", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(changeSPStatus(QString)), this, SLOT(changeSPStatus(QString)), Qt::DirectConnection);
+		data_map.insert("changeSPStatus(QString)", std::shared_ptr<SignalData>(new SignalData()));
 
 	}
 
@@ -523,6 +526,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.lock();
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal keepAlive finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::changeSPStatus(QString state)
+	{
+		auto& descriptor = *data_map["changeSPStatus(QString)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("changeSPStatus(QString)");
+		tmp_stream << state;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal changeSPStatus").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal changeSPStatus sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal changeSPStatus finished").arg(objectName()));
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
