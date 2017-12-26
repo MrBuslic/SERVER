@@ -410,8 +410,6 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 	QVariantList arg_list = NOMER_KANALA1_KODY_UPRAVLENIYA1;
 	if (checkPI8Arg(transfer_mode, arg_list))
 		return ARGUMENT_ERROR;
-	/*if (!ibkupi_.getReport("Состояние передачи ПИ8"))
-		ibkupi_.sendCommand("Остановить передачу ПИ8");*/
 		
 	for (int i = 0; i < arg_list.size(); i++)
 	{
