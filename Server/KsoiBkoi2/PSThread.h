@@ -2,9 +2,11 @@
 #define PSTHREAD_H
 
 #include <QThread>
+#include "PSModule.h"
 
 class PSThread : public QThread
 {
+	Q_OBJECT
 public:
 	PSThread() {}
 	void run();
@@ -17,6 +19,11 @@ private:
 	double BKOI_I;
 	double SERVICE_U;
 	double SERVICE_I;
+
+	PSModuleDevice* bkoi_dev;
+	PSModuleDevice* service_dev;
+signals:
+	void changeSPStatus(QString state);
 };
 
 #endif

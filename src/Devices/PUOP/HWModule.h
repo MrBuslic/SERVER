@@ -113,6 +113,7 @@ public:
 	int scpi_port;
 	///Добавочная строка при выдаче команд (модульный Agilent требует передачи номера канала)
 	QString add_str;
+	QMutex ps_mutex;
 public slots:
 	void sendCommandSlot(QString command);
 	void queryCommandSlot(QString command, QString* result);

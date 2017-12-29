@@ -6,6 +6,7 @@ HWDevice::HWDevice() : tested(false), addr("") {}
 ///Отправка команды с ответом
 QString SCPIDevice::queryCommand(QString command)
 {
+	QMutexLocker lock(&ps_mutex);
 	QString tmp_str;
 	emit queryCommandSignal(command, &tmp_str);
 	return tmp_str;
@@ -14,6 +15,7 @@ QString SCPIDevice::queryCommand(QString command)
 ///Отправка команды
 void SCPIDevice::sendCommand(QString command)
 {
+	QMutexLocker lock(&ps_mutex);
 	emit sendCommandSignal(command);
 }
 

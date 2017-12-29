@@ -188,6 +188,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<USUModule>(false);
 		addModule<BKOIOLSModule>(false);
 		addModule<STUFFModule>(false);
+		connect(&ps_thread, &PSThread::changeSPStatus, this, &MApplication::changeSPStatus);
 		ps_thread.start();
 		modules_ready = true;
 	}

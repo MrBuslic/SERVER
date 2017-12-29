@@ -18,6 +18,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 	catch(const std::exception& err)
 	{
 		err_descr = QString("Ошибка при запуске монитора: ") + QString(err.what());
+		SRPCSignalClass::Instance().toLog(QString("Ошибка при запуске монитора: ") + QString(err.what()));
 	}
 
 	try
@@ -68,6 +69,7 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 	catch(const std::exception& err)
 	{
 		err_descr = QString("Ошибка при запуске монитора: ") + QString(err.what());
+		SRPCSignalClass::Instance().toLog(QString("Ошибка при запуске монитора: ") + QString(err.what()));
 	}
 }
 
