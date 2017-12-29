@@ -40,10 +40,10 @@ void AB_Imitator::reset_all_data()
 	if (!abonent)
 		return;
 
+	abonent->set_rwd(abonent->get_default_rwd());
 	for (int subaddr = 1; subaddr < 31; ++subaddr)
 	{
 		abonent->send_data_packet_async(subaddr, MAX_SUBADDR_DATA, words.get());
-		abonent->set_rwd(0);
 	}
 }
 

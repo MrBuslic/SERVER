@@ -412,5 +412,12 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 
 void OMNI_Abonent::set_rwd(unsigned short OS)
 {
+	if (OS == 0)
+		OS = get_default_rwd();
 	BTI1553_RTSWDWr(OS, address, cur_channel, cur_core);
+}
+
+int OMNI_Abonent::get_default_rwd()
+{
+	return address << 11;
 }
