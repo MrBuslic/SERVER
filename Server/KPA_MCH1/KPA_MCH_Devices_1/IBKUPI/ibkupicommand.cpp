@@ -4,11 +4,13 @@
 
 #include <QtCore>
 
+QMap<QString, quint16> IbkupiCommand::report_list_ = QMap<QString, quint16>();
 
 IbkupiCommand::IbkupiCommand() :
 	kop_(0),
 	message_block_(nullptr),
 	message_stream_(&message_block_, QIODevice::WriteOnly),
+	report_(0),
 	check_field1_(0),
 	check_field2_(0)
 {
@@ -16,10 +18,11 @@ IbkupiCommand::IbkupiCommand() :
 	message_stream_.setVersion(QDataStream::Qt_4_3);
 }
 
-IbkupiCommand::IbkupiCommand(quint8 kop, quint32 check_field1, quint32 check_field2)  :
+IbkupiCommand::IbkupiCommand(quint8 kop, QString report, quint32 check_field1, quint32 check_field2) :
 	kop_(kop),
 	message_block_(nullptr),
 	message_stream_(&message_block_, QIODevice::WriteOnly),
+	report_(report_list_.value(report)),
 	check_field1_(check_field1),
 	check_field2_(check_field2)
 {
@@ -39,6 +42,7 @@ IbkupiCommand::IbkupiCommand(const IbkupiCommand & obj) :
 	message_stream_.setVersion(QDataStream::Qt_4_3);
 	if(message_stream_.device() != nullptr)
 		message_stream_.device()->seek(0);
+	report_ = obj.report_;
 	check_field1_ = obj.check_field1_;
 	check_field2_ = obj.check_field2_;
 }
@@ -54,6 +58,7 @@ IbkupiCommand & IbkupiCommand::operator=(const IbkupiCommand & obj)
 		message_block_ = obj.message_block_;
 	if(message_stream_.device() != nullptr)
 		message_stream_.device()->seek(0);
+	report_ = obj.report_;
 	check_field1_ = obj.check_field1_;
 	check_field2_ = obj.check_field2_;
 	return *this;

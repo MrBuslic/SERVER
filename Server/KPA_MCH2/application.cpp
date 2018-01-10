@@ -99,6 +99,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
+	pkmt_.moveToThread(rpc_slot_srv);
+	ikns_.moveToThread(rpc_slot_srv);
 	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
@@ -203,66 +205,66 @@ int MApplication::checkOsbArg(QVariantList arg)
 {
 	bool argument_error = false;
 	QList<quint8> imss_numbers;
-	if(arg.size() > 3)
+	if (arg.size() > 3)
 	{
 		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
 		return ARGUMENT_ERROR;
 	}
-	for(int i=0; i<arg.size(); i++)
+	for (int i = 0; i<arg.size(); i++)
 	{
 		QVariantList imss = arg[i].toList();
 
-		if(imss.size() != 7)
+		if (imss.size() != 7)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i + 1));
 			argument_error = true;
 			continue;
 		}
-		if(imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
+		if (imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i + 1));
 			argument_error = true;
 		}
 		else
 		{
-			if(i && imss_numbers.contains(imss[0].toUInt()))
+			if (i && imss_numbers.contains(imss[0].toUInt()))
 			{
-				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
-				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i+1));
+				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i + 1));
+				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i + 1));
 				argument_error = true;
 				break;
 			}
 			else
 				imss_numbers << imss[0].toUInt();
 		}
-		if(imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
+		if (imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_gs_speed_osb().contains(imss[2].toUInt()))
+		if (!pkmt_.get_gs_speed_osb().contains(imss[2].toUInt()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_receive_mode_osb().contains(imss[3].toString()))
+		if (!pkmt_.get_receive_mode_osb().contains(imss[3].toString()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Режим приема").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Режим приема").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_clock_speed_shps().contains(imss[4].toReal()))
+		if (!pkmt_.get_clock_speed_shps().contains(imss[4].toString()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота ШПС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота ШПС").arg(i + 1));
 			argument_error = true;
 		}
-		if(imss[5].toUInt() < 1 || imss[5].toUInt() > 16)
+		if (imss[5].toUInt() < 1 || imss[5].toUInt() > 16)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ ШПС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ ШПС").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_shps_struct().contains(imss[6].toString()))
+		if (!pkmt_.get_shps_struct().contains(imss[6].toString()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Структура ШПС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Структура ШПС").arg(i + 1));
 			argument_error = true;
 		}
 	}
@@ -272,11 +274,11 @@ int MApplication::checkOsbArg(QVariantList arg)
 int MApplication::checkFreqArg(int nomer_imss, int nomer_lin)
 {
 	bool argument_error = false;
-	if(nomer_imss < 1 || nomer_imss > 3) {
+	if (nomer_imss < 1 || nomer_imss > 3) {
 		toProtocol("Недопустимое значение аргумента Номер ИМСС");
 		argument_error = true;
 	}
-	if(nomer_lin < 1 || nomer_lin > 46) {
+	if (nomer_lin < 1 || nomer_lin > 46) {
 		toProtocol("Недопустимое значение аргумента Номер линейки");
 		argument_error = true;
 	}

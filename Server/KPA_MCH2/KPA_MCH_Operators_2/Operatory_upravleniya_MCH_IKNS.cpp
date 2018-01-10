@@ -76,7 +76,7 @@ int MApplication::ZAVERSHIT_SEANS_IKNS()
 
 	int res;
 	ikns_.sendCommand("Завершить сеанс");
-	res = ikns_.getReport();
+	res = ikns_.getReport(3000);
 	ikns_.set_show_ikns_reports(false);
 	showKsusRackMessages(ikns_);
 	return res;

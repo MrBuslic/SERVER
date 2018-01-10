@@ -12,8 +12,6 @@ int MApplication::PODKLYUCHIT_PK_SEP()
 			OTKLYUCHIT_PK_SEP();
 			toProtocol("Соединение с ПК-СЭП разорвано");
 		}
-		else
-			pksep_.set_pinging(true);
 	}
 	showKsusRackMessages(pksep_);
 	return res;
@@ -21,8 +19,8 @@ int MApplication::PODKLYUCHIT_PK_SEP()
 
 int MApplication::OTKLYUCHIT_PK_SEP()
 {
+	pksep_.Stop_Ping_timer();
 	int res = pksep_.disconnectFromRack();
-	pksep_.set_pinging(false);
 	showKsusRackMessages(pksep_);
 	return res;
 }
@@ -31,23 +29,43 @@ int MApplication::PODAT_PIT_SHA1140()
 {
 	if(checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
-
-	pksep_.set_pinging(false);
-	int res = pksep_.sendPowerCommand(true);
+	pksep_.sendCommand("outp:stat 1");
+	int res = pksep_.getReport();
+	if (res)
+	{
+		toProtocol("Ошибка при получении состояния ПК-СЭП при подаче питания ША1140");
+		showKsusRackMessages(pksep_);
+		return res;
+	}
+	if (pksep_.get_new_state()[4].toInt() == 0)
+	{
+		toProtocol("Ошибка ПК-СЭП при подаче питания ША1140");
+		res = DRIVER_ERROR;
+	}
+	
 	showKsusRackMessages(pksep_);
-	pksep_.set_pinging(true);
 	return res;
 }
 
 int MApplication::SNYAT_PIT_SHA1140()
 {
-	if(checkKsusRackConnection(pksep_))
+	if (checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
+	pksep_.sendCommand("outp:stat 0");
+	int res = pksep_.getReport();
+	if (res)
+	{
+		toProtocol("Ошибка при получении состояния ПК-СЭП при подаче питания ША1140");
+		showKsusRackMessages(pksep_);
+		return res;
+	}
+	if (pksep_.get_new_state()[4].toInt() == 1)
+	{
+		toProtocol("Ошибка ПК-СЭП при подаче питания ША1140");
+		res = DRIVER_ERROR;
+	}
 
-	pksep_.set_pinging(false);
-	int res = pksep_.sendPowerCommand(false);
 	showKsusRackMessages(pksep_);
-	pksep_.set_pinging(true);
 	return res;
 }
 
@@ -56,7 +74,6 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 	if(checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
 
-	pksep_.set_pinging(false);
 	int res;
 	bool argument_error = false;
 	if(NAPRYAZHENIE < 24.0 || NAPRYAZHENIE > 30.0) {
@@ -80,7 +97,6 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 
 	res = pksep_.sendConfigurationCommand(NAPRYAZHENIE, TOK, ZASHHITA_PO_TOKU, PERENAPRYAZHENIE);
 	showKsusRackMessages(pksep_);
-	pksep_.set_pinging(true);
 	return res;
 }
 

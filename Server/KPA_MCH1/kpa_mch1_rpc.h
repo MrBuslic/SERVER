@@ -42,7 +42,7 @@ public slots:
 	int PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA);
 	int VKLYUCHIT_CIKL_OPROS();
 	int ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA);
-	int NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
+	int NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
 	int OSTANOVIT_PEREDACHU_PI8();
 	int OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA);
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
@@ -104,6 +104,7 @@ signals:
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 	void keepAlive();
+	void changeSPStatus(QString state);
 };
 
 class RPC_kpa_mch1_SIGNAL_Thread : public RPC_SIGNAL_Thread

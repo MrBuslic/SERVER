@@ -11,31 +11,25 @@ public:
 	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
-	void stopWorking();
-	bool is_alive();
-	QString time_stamp();
-	void toProtocol(const QString& message);
-	void toLog(const QString& message);
-	void changeStatusFunc(QString key, QString status);
-	bool connect_to_monitor();
 	int PODKLYUCHIT_PK_MT();
 	int OTKLYUCHIT_PK_MT();
-	int NACHAT_RABOTU_PK_MT();
-	int ZAVERSHIT_RABOTU_PK_MT();
-	int ZAGRUZIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1_DEKODER1);
-	int USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
-	int PROVERIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1, int VREMYA_OZHIDANIYA);
-	int ZAGRUZIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_KLYUCH_SHPS1_STRUKTURA_SHPS1);
-	int ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_SKOROST1_ADRES_X1_ADRES_Y1_ADRES_Z1_TIP_SIGNALA1);
+	int USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1);
+	int USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_STRUKTURA_SHPS1_KLYUCH_SHPS1);
 	int OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1);
-	int NACHAT_SEANS_PK_MT();
-	int ZAVERSHIT_SEANS_PK_MT(int& KOL_VO_OSHIBOK);
-	int NACHAT_SEANS_SXOS(int NOMER_SXOS);
-	int ZAPUSTIT_PROVERKU_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z);
-	int POLUCHIT_REZULTATY_CHAST_LIN(QVariantList& IMYA_MASSIVA, int VREMYA_OZHIDANIYA);
-	int PROVERKA_CHAST_LIN(int NOMER_IMSS, int NOMER_LIN, int ADRES_X, int ADRES_Y, int ADRES_Z, QVariantList& IMYA_MASSIVA);
-	int NACHAT_PRIEM_IK8();
-	int ZAVERSHIT_PRIEM_IK8();
+	int OTKLYUCHIT_PEVM_PK_MT();
+	int USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList NOMER_IMSS1);
+	int ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_ADRES_X1_ADRES_Y1_ADRES_Z1);
+	int ZAPUSTIT_KOMPLEKSNUYU_PROVERKU(QVariantList NOMER_IMSS1_ADRES_X1_ADRES_Y1_ADRES_Z1_KANALY1);
+	int OSTANOVIT_KOMPLEKSNUYU_PROVERKU(QVariantList NOMER_IMSS1);
+	int POLUCHIT_SOST_PK_MT(QVariantList& IMYA_MASSIVA);
+	int USTANOVIT_DLINU_TESTA(QVariantList NOMER_IMSS1_DLINA_TESTA1);
+	int USTANOVIT_TIP_IDCK(QVariantList NOMER_IDCK1_TIP_POSLEDOVATELNOSTI1);
+	int USTANOVIT_ZATUXANIE_VYX_IMSS(QVariantList NOMER_IMSS1_VELICHINA_ZATUXANIYA1);
+	int USTANOVIT_ZATUXANIE_VYX_BPR(QVariantList NOMER_IMSS1_VELICHINA_ZATUXANIYA1);
+	int VKLYUCHIT_OPORNYJ_SIGNAL_BPCH_PRD(QVariantList NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1);
+	int VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1);
+	int POLUCHIT_DANNYE_PI8(QString IMYA_FAJLA, QString REZHIM_ZAPISI, int PERIODICHNOST_OPROSA);
+	int OSTANOVIT_PRIYOM_DANNYX_PI8();
 	int PODKLYUCHIT_IKNS();
 	int OTKLYUCHIT_IKNS();
 	int NACHAT_RABOTU_IKNS();
@@ -87,14 +81,14 @@ protected:
 signals:
 	void connect_signal(QString signal_name, bool _connect);
 	void timeStamp(QString& tim_str);
-	void QueryOption(QString message, int& accepted);
-	void toProtocols(QString message);
-	void toLogs(QString message);
-	void toLogsList(QVariantList message_list);
-	void changeStatus(QString key, QString status, QString time);
-	void emitAskReconnect(QString service_name, int& return_code);
-	void emitRemoteCall(QString name, QVariantList& args, int& res);
-	void keepAlive();
+		void QueryOption(QString message, int& accepted);
+		void toProtocols(QString message);
+		void toLogs(QString message);
+		void toLogsList(QVariantList message_list);
+		void changeStatus(QString key, QString status, QString time);
+		void emitAskReconnect(QString service_name, int& return_code);
+		void emitRemoteCall(QString name, QVariantList& args, int& res);
+		void keepAlive();
 };
 
 class RPC_kpa_mch2_SIGNAL_Thread : public RPC_SIGNAL_Thread
