@@ -27,7 +27,10 @@ enum MODES
 	FRAME,
 	MPSHR,
 	BKOI,
-	MBK04
+	MBK04,
+	BKOI_READ,
+	USU,
+	USU_WRITE
 };
 
 /**
@@ -228,6 +231,8 @@ public:
 	void mpshr_init();
 	void bkoi_init(int rezh);
 	void bkoi_init_read();
+	void usu_init();
+	void usu_write_init();
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/

@@ -92,6 +92,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VYKL_PIT_SERVIS()"] = &Socket_RPC_SLOT_Object::VYKL_PIT_SERVIS;
 		operators_map["TOK_BKOI()"] = &Socket_RPC_SLOT_Object::TOK_BKOI;
 		operators_map["TOK_SERVIS()"] = &Socket_RPC_SLOT_Object::TOK_SERVIS;
+		operators_map["ZAPIS_KADR_USU(QString, QString)"] = &Socket_RPC_SLOT_Object::ZAPIS_KADR_USU;
 		operators_map["VYGRUZKA_PRIYOM_USU(QString)"] = &Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_USU;
 		operators_map["ZAPUSK_PRIYOM_USU(int, QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_USU;
 		operators_map["PREOBRAZ_KADR_V_KU10_USU(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_USU;
@@ -950,6 +951,26 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->TOK_SERVIS();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZAPIS_KADR_USU(QVariantList& _values)
+	{
+		try
+		{
+			QString RAZR = _values.at(0).value<QString>();
+			QString IMYA = _values.at(1).value<QString>();
+			int res = app->ZAPIS_KADR_USU(RAZR, IMYA);
 			return res;
 		}
 		catch(std::exception &err)

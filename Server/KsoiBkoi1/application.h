@@ -59,6 +59,7 @@ enum ERROR_CODES
 #include "STUFFModule.h"
 #include "BKOIReceiver.h"
 
+#include "MonitorThread.h"
 
 #include "Settings.h"
 
@@ -482,6 +483,7 @@ private:
 	QString ustr_kpi;
 	QVariantList frames_data_for_mode;
 	bool checkFrameData(int type);
+	Monitor_Thread* mon_thread;
 };
 
 // Вывод сообщения в лог + возврат кода

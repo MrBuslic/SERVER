@@ -24,3 +24,10 @@ int MApplication::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)
 	usu_dev->read_data(GLUB, danet);
 	return SUCCESS;
 }
+
+int MApplication::ZAPIS_KADR_USU(QString RAZR, QString IMYA)
+{
+	USUWRITEModuleDevice* usu_dev = (*getModuleReference<USUWRITEModule>());
+	usu_dev->set_data(RAZR == "16", IMYA);
+	return SUCCESS;
+}

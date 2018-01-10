@@ -134,6 +134,7 @@ public:
 	QVariant VYKL_PIT_SERVIS(QVariantList& _values);
 	QVariant TOK_BKOI(QVariantList& _values);
 	QVariant TOK_SERVIS(QVariantList& _values);
+	QVariant ZAPIS_KADR_USU(QVariantList& _values);
 	QVariant VYGRUZKA_PRIYOM_USU(QVariantList& _values);
 	QVariant ZAPUSK_PRIYOM_USU(QVariantList& _values);
 	QVariant PREOBRAZ_KADR_V_KU10_USU(QVariantList& _values);

@@ -82,6 +82,7 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 add_executable(bkoisrv2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} 
 		${BKOI2_SERV_SOURCES} ${BKOI2_SERV_HEADERS} ${GEN_INTERFACES} 
 		${UKP_HEADERS} ${UKP_SOURCES} bkoi2.rc)
+
 target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
 												socket_rpc unols_32.lib VISA32.lib
 											 #LKALib.lib 

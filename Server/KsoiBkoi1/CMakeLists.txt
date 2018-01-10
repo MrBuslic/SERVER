@@ -10,8 +10,8 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
-SET(SERV_HEADERS application.h STUFFModule.h)
+SET(SERV_SOURCES main.cpp application.cpp MonitorThread.cpp STUFFModule.cpp)
+SET(SERV_HEADERS application.h MonitorThread.h STUFFModule.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
@@ -98,6 +98,8 @@ set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /w
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
+
+add_definitions(-DSEQREAD_COMM)
 
 #set_source_files_properties(${GEN_INTERFACES} PROPERTIES GENERATED TRUE)
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)

@@ -579,6 +579,17 @@ int RPC_bkoi2_SLOT_Object::TOK_SERVIS()
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished TOK_SERVIS");
 	return res.toInt();
 }
+int RPC_bkoi2_SLOT_Object::ZAPIS_KADR_USU(QString RAZR, QString IMYA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(RAZR);
+	tmp_list << QVariant(IMYA);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAPIS_KADR_USU");
+	dynamic_call("ZAPIS_KADR_USU(QString, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAPIS_KADR_USU");
+	return res.toInt();
+}
 int RPC_bkoi2_SLOT_Object::VYGRUZKA_PRIYOM_USU(QString IMYA)
 {
 	if(!connected) return 1;

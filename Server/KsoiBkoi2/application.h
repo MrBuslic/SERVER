@@ -64,6 +64,7 @@ enum ERROR_CODES
 
 #include "HWModule.h"
 #include "USUModule.h"
+#include "USUWRITEModule.h"
 #include "BKOIReceiver.h"
 #include "PSThread.h"
 
@@ -281,6 +282,7 @@ public slots:
 	int TOK_BKOI();
 	int TOK_SERVIS();
 
+	int ZAPIS_KADR_USU(QString RAZR, QString IMYA);
 	int VYGRUZKA_PRIYOM_USU(QString IMYA);
 	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
 	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);

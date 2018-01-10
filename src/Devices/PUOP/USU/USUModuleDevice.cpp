@@ -17,7 +17,8 @@ code_group(USU_1, USU_2, 1, true)
 
 void USUModuleDevice::init()
 {
-
+	ols()->gsch_init();
+	ols()->set_mask(code_group.get_mask()[0]);
 }
 
 void USUModuleDevice::deinit()

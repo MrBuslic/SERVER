@@ -21,7 +21,6 @@ using namespace google_breakpad;
 
 HMODULE MApplication::MCA_LIB = NULL;
 
-
 QString MApplication::time_stamp()
 {
 	if (SSignalClass::Instance().get_Monitor() != std::shared_ptr<RPC_monitor_SLOT_Object>())
@@ -192,6 +191,10 @@ MApplication::MApplication(QObject *parent)
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
+
+		mon_thread = new Monitor_Thread();
+		connect(mon_thread, &Monitor_Thread::toLogsList, this, &MApplication::toLogsList, Qt::BlockingQueuedConnection);
+		mon_thread->start();
 
 		SRMinit::Instance();
 		//addModule<SCHWARZModule>();

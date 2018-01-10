@@ -215,6 +215,22 @@ bool OLSModule::selfTest(const QString& device)
 			(**this)->bkoi_init((**this)->_rezh);
 			break;
 		}
+	case BKOI_READ:
+		{
+			(**this)->bkoi_init_read();
+			break;
+		}
+	case USU:
+		{
+			(**this)->usu_init();
+			break;
+		}
+	case USU_WRITE:
+		{
+			(**this)->usu_write_init();
+			break;
+		}
+
 	case MBK04:
 		{
 			(**this)->mbk04_init();
@@ -725,7 +741,7 @@ void OLSModuleDevice::oscilator_init(float _freq)
 void OLSModuleDevice::bkoi_init(int rezh)
 {
 	int stat;
-
+	mode = BKOI;
 	ViUInt32 tmp_buf;
 	stat = unols_mModuleType_Q(handler, &tmp_buf);
 	throw_error(stat, "Type_Q");
@@ -749,7 +765,7 @@ void OLSModuleDevice::bkoi_init(int rezh)
 void OLSModuleDevice::bkoi_init_read()
 {
 	int stat;
-
+	mode = BKOI_READ;
 	ViUInt32 tmp_buf;
 	stat = unols_mModuleType_Q(handler, &tmp_buf);
 	throw_error(stat, "Type_Q");
@@ -761,6 +777,96 @@ void OLSModuleDevice::bkoi_init_read()
 
 	stat = unols_mConfig_handlerKR(handler, &myOLSCallback_m_read, 0xF);
 	throw_error(stat, "Config_handler");
+}
+
+void OLSModuleDevice::usu_init()
+{
+	mode = USU;
+	int stat;
+	//stat = unols_config_inpExt(handler, 3, 1);
+	//throw_error(stat);
+
+	//регистрация внешний фронт авто ...
+	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_SREZ, 0, 0);
+	throw_error(stat);
+
+
+	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
+	throw_error(stat);
+
+	// оба программный
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
+	throw_error(stat);
+
+	//оба не код
+	stat = unols_synhro_stop(handler, REGISTER | GENERATOR, 0);
+	throw_error(stat);
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0);
+
+	//формирование однократный 
+	stat = unols_set_mode(handler, REGISTER | GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
+
+
+	ViUInt32 reg_mask[2] = { 0x000000FF, 0x000000FF };
+	ViUInt32 form_mask[2] = { 0x00000300, 0x00000300 };
+	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask, 0);
+	throw_error(stat);
+
+	//формирование ... после форм-я - z сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 1);
+	throw_error(stat);
+
+	ViReal64 u[4] = { 3.3, 3.3, 3.3, 3.3 };
+	stat = unols_config_Uout(handler, u);
+	throw_error(stat);
+
+}
+
+void OLSModuleDevice::usu_write_init()
+{
+	mode = USU_WRITE;
+	int stat;
+	//stat = unols_config_inpExt(handler, 3, 1);
+	//throw_error(stat);
+
+	//регистрация внешний фронт авто ...
+	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0);
+	throw_error(stat);
+
+
+	// оба программный
+	stat = unols_synhro_trigger(handler, GENERATOR, 0);
+	throw_error(stat);
+
+	//оба не код
+	stat = unols_synhro_stop(handler, GENERATOR, 0);
+	throw_error(stat);
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0);
+
+	//формирование однократный 
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
+
+	ViUInt32 both_mask[2] = { 0x0000FFFF, 0x0000FFFF };
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 0);
+	throw_error(stat);
+
+	ViReal64 u[4] = { 3.3, 3.3, 3.3, 3.3 };
+	stat = unols_config_Uout(handler, u);
+	throw_error(stat);
+
 }
 
 void OLSModuleDevice::frame_init()
