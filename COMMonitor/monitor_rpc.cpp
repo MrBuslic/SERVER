@@ -119,52 +119,52 @@ void RPC_monitor_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::toLogList)) {
 		SRPCSignalClass::Instance().toLog("toLogList disconnected");
-		emit connect_signal("toLogList(QVariantList)", false);
+		//emit connect_signal("toLogList(QVariantList)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::toProtocolList)) {
 		SRPCSignalClass::Instance().toLog("toProtocolList disconnected");
-		emit connect_signal("toProtocolList(QVariantList)", false);
+		//emit connect_signal("toProtocolList(QVariantList)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::NPKError)) {
 		SRPCSignalClass::Instance().toLog("NPKError disconnected");
-		emit connect_signal("NPKError(int, QString)", false);
+		//emit connect_signal("NPKError(int, QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::TpoDataError)) {
 		SRPCSignalClass::Instance().toLog("TpoDataError disconnected");
-		emit connect_signal("TpoDataError(QString)", false);
+		//emit connect_signal("TpoDataError(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::keepClientAlive)) {
 		SRPCSignalClass::Instance().toLog("keepClientAlive disconnected");
-		emit connect_signal("keepClientAlive(int&)", false);
+		//emit connect_signal("keepClientAlive(int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::KSFound)) {
 		SRPCSignalClass::Instance().toLog("KSFound disconnected");
-		emit connect_signal("KSFound(int, int, QVariantList, int)", false);
+		//emit connect_signal("KSFound(int, int, QVariantList, int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::OnboardTimeTick)) {
 		SRPCSignalClass::Instance().toLog("OnboardTimeTick disconnected");
-		emit connect_signal("OnboardTimeTick(int, QDateTime)", false);
+		//emit connect_signal("OnboardTimeTick(int, QDateTime)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::newPUPS)) {
 		SRPCSignalClass::Instance().toLog("newPUPS disconnected");
-		emit connect_signal("newPUPS(int)", false);
+		//emit connect_signal("newPUPS(int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::BvStateChanged)) {
 		SRPCSignalClass::Instance().toLog("BvStateChanged disconnected");
-		emit connect_signal("BvStateChanged(int)", false);
+		//emit connect_signal("BvStateChanged(int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::tmChanged)) {
 		SRPCSignalClass::Instance().toLog("tmChanged disconnected");
-		emit connect_signal("tmChanged(QVariantList)", false);
+		//emit connect_signal("tmChanged(QVariantList)", false);
 	}
 }
 

@@ -319,7 +319,6 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 
 	if (last_command_.kop_ == 0x20 || last_command_.kop_ == 0x30 || last_command_.kop_ == 0x32 || last_command_.kop_ == 0x41 || last_command_.kop_ == 0x53 || last_command_.kop_ == 0x54)
 	{
-		message_list_.append("+++ №1 Начало отправки сообщения приём запрос 13 +++");
 		last_command_.message_stream_ << quint8(additional_block_1);
 	}
 	if(last_command_.kop_ == 0x20 || last_command_.kop_ == 0x41 || last_command_.kop_ == 0x53)
@@ -349,7 +348,6 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, char *filename
 	}
 	if (last_command_.kop_ == 0x53 && additional_block_1 == 2)
 	{
-		message_list_.append("+++ №2 Начало отправки сообщения обслуживания запрос 13 +++");
 		last_command_.message_stream_ << quint8(additional_block_1) << quint8(additional_block_2);
 	}
 	if(last_command_.kop_ == 0x56)
@@ -419,11 +417,9 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 
 int Ibkupi::send()
 {
-	message_list_.append(QString("Начало отправки сообщения 0x%1").arg(last_command_.message_block_.size(), 4, 16, QChar('0')));
 	last_command_.message_stream_.device()->seek(0);
 	last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
 	this->write(last_command_.message_block_);
-	message_list_.append("Конец отправки сообщения");
 	return 0;
 }
 
@@ -468,12 +464,14 @@ void Ibkupi::receive()
 	bool set_ready_read = false;
 
 	forever {
-		if(incoming_report_size_ == 0) {
+		if(incoming_report_size_ == 0)
+		{
 			if(bytesAvailable() < sizeof(quint16))
 				break;
 			socket_stream >> incoming_report_size_;
 		}
-		if(bytesAvailable() < incoming_report_size_) {
+		if(bytesAvailable() < incoming_report_size_)
+		{
 			break;
 		}
 

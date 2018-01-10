@@ -88,6 +88,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
+	connect(signalObj, SIGNAL(SEPdata(QString)), this, SLOT(newSEPdata(QString)), Qt::DirectConnection);
 
 	QString ip_str;
 	int slot_port;
@@ -99,6 +100,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
+	pksep_.moveToThread(rpc_slot_srv);
+	ibkupi_.moveToThread(rpc_slot_srv);
 	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);

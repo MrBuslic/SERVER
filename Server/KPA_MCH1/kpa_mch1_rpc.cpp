@@ -108,6 +108,11 @@ void RPC_kpa_mch1_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		SRPCSignalClass::Instance().toLog("keepAlive connected");
 		emit connect_signal("keepAlive()", true);
 	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::changeSPStatus)) {
+		SRPCSignalClass::Instance().toLog("changeSPStatus connected");
+		emit connect_signal("changeSPStatus(QString)", true);
+	}
 }
 
 void RPC_kpa_mch1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
@@ -155,6 +160,11 @@ void RPC_kpa_mch1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::keepAlive)) {
 		SRPCSignalClass::Instance().toLog("keepAlive disconnected");
 		//emit connect_signal("keepAlive()", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::changeSPStatus)) {
+		SRPCSignalClass::Instance().toLog("changeSPStatus disconnected");
+		//emit connect_signal("changeSPStatus(QString)", false);
 	}
 }
 
@@ -340,6 +350,21 @@ void RPC_kpa_mch1_SIGNAL_Object::read_data()
 			if (op_name == "keepAlive()")
 			{
 				emit keepAlive();
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("kpa_mch1 signal finished " + op_name);
+			}
+			if (op_name == "changeSPStatus(QString)")
+			{
+				QString state;
+				tmp_stream >> state;
+				emit changeSPStatus(state);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;
@@ -644,6 +669,18 @@ int RPC_kpa_mch1_SLOT_Object::VKLYUCHIT_CIKL_OPROS()
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VKLYUCHIT_CIKL_OPROS");
 	return res.toInt();
 }
+int RPC_kpa_mch1_SLOT_Object::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(KS1);
+	tmp_list << QVariant(SD1);
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call VYDAT_DIR");
+	dynamic_call("VYDAT_DIR(QVariantList, QVariantList, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VYDAT_DIR");
+	return res.toInt();
+}
 int RPC_kpa_mch1_SLOT_Object::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 {
 	if(!connected) return 1;
@@ -654,14 +691,14 @@ int RPC_kpa_mch1_SLOT_Object::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished ZAGRUZIT_DANNYE_PI8");
 	return res.toInt();
 }
-int RPC_kpa_mch1_SLOT_Object::NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1)
+int RPC_kpa_mch1_SLOT_Object::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(REZHIM_VYDACHI);
 	tmp_list << QVariant(NOMER_KANALA1_KODY_UPRAVLENIYA1);
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call NACHAT_PEREDACHU_PI8");
-	dynamic_call("NACHAT_PEREDACHU_PI8(int, QVariantList)", tmp_list);
+	dynamic_call("NACHAT_PEREDACHU_PI8(QString, QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished NACHAT_PEREDACHU_PI8");
 	return res.toInt();
 }
@@ -835,6 +872,14 @@ int RPC_kpa_mch1_SLOT_Object::CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER
 	IMYA_PER = tmp_list.at(1).toInt();
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished CHTENIE_SCHETCHIKA");
 	return res.toInt();
+}
+void RPC_kpa_mch1_SLOT_Object::newSEPdata(QString sep_string)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(sep_string);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call newSEPdata");
+	dynamic_call("newSEPdata(QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished newSEPdata");
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

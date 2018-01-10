@@ -64,7 +64,7 @@
 #include <ksusrack.h>
 #include <QTextStream>
 #include <QTimer>
-
+//#include <application.h>
 
 class Pksep : public KsusRack
 {
@@ -74,7 +74,7 @@ public:
 	Pksep(const QString &ip, quint16 port, QObject *parent = 0);
 	~Pksep();
 	//virtual int connectToRack();
-	void set_pinging(bool pinging) { pinging_ = pinging; }
+	
 	QStringList get_new_state() const { return new_state_; }
 
 private:
@@ -82,9 +82,7 @@ private:
 	void processReport();
 	// Проверяет выполнение команды на включение/выключение питания
 	int checkPowerCommand(bool status);
-	// Проверяет выполнение команды изменения настроек источника питания
-	int checkConfigurationCommand();
-	int waitForCanSend(int waiting_time_max);
+	
 	QString send_string_;
 	// Строка донесения ПК-СЭП
 	QString report_;
@@ -93,12 +91,12 @@ private:
 	// Список строк с полученной конфигурацией ПК-СЭП
 	QStringList new_state_;
 	// Список строк с настройками ПК-СЭП для команды изменения настроек
-	QStringList configuration_;
+	QStringList configuration;
 	QTextStream socket_textstream_;
-	bool pinging_;
 	QTimer ping_timer_;
 	bool command_sent_;
-	HANDLE(can_send_);
+	HANDLE can_send_;
+	ERROR_CODES report_check_;
 
 public slots:
 	// Проверяет подключение приборов ПК-СЭП
@@ -106,19 +104,29 @@ public slots:
 	// Посылает команду на включение/выключение питания
 	int sendPowerCommand(bool status);
 	// Посылает команду на изменение конфигурации источника питания
-	int sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage);
+	//int sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage);
 	// Посылает "stat" для получения информации о состоянии ПК-СЭП
 	int sendRequest();
+	// Останавливает таймер опроса состояния
+	void Stop_Ping_timer() { ping_timer_.stop(); }
+	// Отправляет команду ПК-СЭП
+	int sendCommand(const QString &send_string, int waiting_time_max = 5000);
+	// Получает донесение ПК-СЭП
+	int getReport(int waiting_time_max = 5000);
+	// Проверяет выполнение команды изменения настроек источника питания
+	int checkConfigurationCommand(QStringList config);
 
 private slots:
 	// Отправляет команду ПК-СЭП
 	virtual int send();
-	int sendCommand(const QString &send_string, int waiting_time_max = 5000);
 	// Принимает донесение ПК-СЭП
 	virtual void receive();
 	void ping();
 	virtual void connectionEstablished();
 	virtual void connectionTerminated();
+
+signals:
+	void SEPdata(QString new_data);
 };
 
 #endif
