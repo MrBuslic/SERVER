@@ -135,71 +135,47 @@ MApplication::MApplication(QObject *parent)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
-				////////////////////////////////////////////////////////////////////////////////
-		////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
-		std::wstring breakpad_command(L"crash_service.exe");
-		
-		STARTUPINFOW         siStartupInfo;
-		PROCESS_INFORMATION piProcessInfo;
-		memset(&siStartupInfo, 0, sizeof(siStartupInfo));
-		siStartupInfo.cb = sizeof(siStartupInfo);
-		memset(&piProcessInfo, 0, sizeof(piProcessInfo));
+	////////////////////////////////////////////////////////////////////////////////
+	////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
+	//std::wstring breakpad_command(L"crash_service.exe");
+	SRPCSignalClass::Instance().toLog("before crash start");
+	QProcess::startDetached("crash_service.exe");
+	SRPCSignalClass::Instance().toLog("after crash start");
 
-		/*
-		PROCESSENTRY32 entry;
-		entry.dwSize = sizeof(PROCESSENTRY32);
 
-		HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, NULL);
+	//if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
+	//{
+	//	//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
+	//}
 
-		if (Process32First(snapshot, &entry) == TRUE)
-		{
-			while (Process32Next(snapshot, &entry) == TRUE)
-			{
-				if (strcmp(entry.szExeFile, "crash_service.exe") == 0)
-				{  
-					HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, entry.th32ProcessID);
+	static int kCustomInfoCount = 2;
+	static CustomInfoEntry kCustomInfoEntries[] =  {
+														CustomInfoEntry(L"prod", L"comapp1.exe"),
+														CustomInfoEntry(L"full_name", QString("%1/comapp1.exe").arg(QApplication::applicationDirPath()).toStdWString().c_str()),
+														CustomInfoEntry(L"ver", L"1.0"),
+													};
 
-					TerminateProcess(hProcess, 1);
-
-					CloseHandle(hProcess);
-				}
-			}
-		}
-
-		CloseHandle(snapshot);
-		*/
-
-		
-		if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
-		{
-			//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
-		}
-
-		static int kCustomInfoCount = 2;
-		static CustomInfoEntry kCustomInfoEntries[] =  {
-															CustomInfoEntry(L"prod", L"comapp1"),
-															CustomInfoEntry(L"ver", L"1.0"),
-														};
-
-		CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
+	CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
 	
-		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
+	CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
 
-		ExceptionHandler* g_handler = nullptr;
-		int i = 0;
-		for (; i<5; i++)
+	ExceptionHandler* g_handler = nullptr;
+	int i = 0;
+	for (; i<5; i++)
+	{
+		if (crash_generation_client->Register())
 		{
-			if (crash_generation_client->Register())
-			{
-				// Registration with the crash generation server succeeded.
-				// Out-of-process dump generation is guaranteed.
-				g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
-				//g_handler->set_handle_debug_exceptions(true);
-				break;
-			}
-			int tmp = GetLastError();
-			Sleep(500);
+			SRPCSignalClass::Instance().toLog("crash connected");
+			// Registration with the crash generation server succeeded.
+			// Out-of-process dump generation is guaranteed.
+			g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
+			//g_handler->set_handle_debug_exceptions(true);
+			break;
 		}
+		int tmp = GetLastError();
+		SRPCSignalClass::Instance().toLog(QString("crash connect failed %1").arg(tmp));
+		Sleep(500);
+	}
 	/*
 	if (i==5)
 		lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to connect to breakpad";
@@ -212,8 +188,7 @@ MApplication::MApplication(QObject *parent)
 	//////////////////////////////////////////
 		
 	////////////////////////////////////////////////////////////////////////////////
-
-
+	
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
 	ab_imitators[0] = AB_MAP();
