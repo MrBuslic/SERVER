@@ -3,7 +3,6 @@
 #include "socket_rpc.h"
 
 
-
 class RPC_monitor_SLOT_Object : public RPC_SLOT_Object
 {
 	Q_OBJECT

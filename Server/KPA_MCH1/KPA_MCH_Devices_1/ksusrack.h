@@ -13,6 +13,7 @@
 #include <windows.h>
 #include <boost/assign/list_of.hpp>
 
+//#include <application.h>
 
 class KsusRack : public QTcpSocket
 {
@@ -47,6 +48,7 @@ protected:
 	HANDLE disconnection_event_;
 	HANDLE ready_read_event_;
 	QStringList message_list_;
+	typedef QAbstractSocket::SocketError KsusRackError;
 
 public slots:
 	virtual int connectToRack();
@@ -57,7 +59,8 @@ protected slots:
 	virtual void receive() { SetEvent(ready_read_event_); }
 	virtual void connectionEstablished();
 	virtual void connectionTerminated();
-	virtual void connectionError(QAbstractSocket::SocketError error);
+	virtual void connectionError(KsusRackError error);
+	//virtual void connectionError(QAbstractSocket::SocketError error);
 };
 
 #endif

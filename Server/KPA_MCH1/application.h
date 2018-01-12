@@ -247,7 +247,7 @@ public slots:
 	
 	// Новые операторы ИБКУПИ для ПИ-8
 	int ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA);
-	int NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
+	int NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
 	int OSTANOVIT_PEREDACHU_PI8();
 	int OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA);
 
@@ -269,7 +269,10 @@ public slots:
 	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1);
 	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER);
 
-
+	// Для отправки данных СЭП
+	void newSEPdata(QString sep_string) { emit changeSPStatus(sep_string); }
+	//Для вывода данных в клиент
+	//emit changeSPStatus(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(27.2).arg(4.6));
 
 private:
 	//#include "Operatory_upravleniya_PK_SEP_impl.hpp"
@@ -316,7 +319,7 @@ signals:
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 
 	void keepAlive();
-
+	void changeSPStatus(QString state);
 
 };
 

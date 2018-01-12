@@ -12,8 +12,13 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 {
 	this->setObjectName(name);
 
+	//typedef QAbstractSocket::SocketError KsusRackError;
+	qRegisterMetaType<KsusRackError>("KsusRackError");
+	//неограниченный буфер на чтение, посмотрим что выйдет
+	KsusRack::setReadBufferSize(0);
+
 	connect(this, SIGNAL(connected()), this, SLOT(connectionEstablished()));
-	connect(this, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(connectionError(QAbstractSocket::SocketError)));
+	connect(this, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(connectionError(KsusRackError)));
 	connect(this, SIGNAL(disconnected()), this, SLOT(connectionTerminated()));
 	connect(this, SIGNAL(readyRead()), this, SLOT(receive()));
 
@@ -47,11 +52,11 @@ int KsusRack::connectToRack()
 	QTime connection_time;
 	connection_time.start();
 
-	DWORD result = MsgWaitForMultipleObjects(2, connection_events_, FALSE, INFINITE, QS_ALLEVENTS);
+	DWORD result = MsgWaitForMultipleObjects(2, connection_events_, FALSE, 60000, QS_ALLEVENTS);
 	while(result == 2)
 	{	
 		QCoreApplication::processEvents();
-		result = MsgWaitForMultipleObjects(2, connection_events_, FALSE, INFINITE, QS_ALLEVENTS);
+		result = MsgWaitForMultipleObjects(2, connection_events_, FALSE, 60000, QS_ALLEVENTS);
 	}
 
 	switch(result) {
@@ -92,7 +97,7 @@ void KsusRack::connectionTerminated()
 	SetEvent(disconnection_event_);
 }
 
-void KsusRack::connectionError(QAbstractSocket::SocketError error)
+void KsusRack::connectionError(KsusRackError error)
 {
 	if(error != QAbstractSocket::RemoteHostClosedError)
 		message_list_.append(QString("Ошибка подключения к %1").arg(objectName()));

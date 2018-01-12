@@ -12,8 +12,10 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 {
 	this->setObjectName(name);
 
+	qRegisterMetaType<KsusRackError>("KsusRackError");
+
 	connect(this, SIGNAL(connected()), this, SLOT(connectionEstablished()));
-	connect(this, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(connectionError(QAbstractSocket::SocketError)));
+	connect(this, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(connectionError(KsusRackError)));
 	connect(this, SIGNAL(disconnected()), this, SLOT(connectionTerminated()));
 	connect(this, SIGNAL(readyRead()), this, SLOT(receive()));
 
@@ -92,7 +94,7 @@ void KsusRack::connectionTerminated()
 	SetEvent(disconnection_event_);
 }
 
-void KsusRack::connectionError(QAbstractSocket::SocketError error)
+void KsusRack::connectionError(KsusRackError error)
 {
 	if(error != QAbstractSocket::RemoteHostClosedError)
 		message_list_.append(QString("Ошибка подключения к %1").arg(objectName()));
@@ -114,23 +116,23 @@ int KsusRack::waitForEvent(HANDLE *expected_event, int waiting_time_max, bool re
 	waiting_time.start();
 
 	DWORD result = MsgWaitForMultipleObjects(1, expected_event, FALSE, waiting_time_max, QS_ALLEVENTS);
-	while(result == 1)
-	{	
+	while (result == 1)
+	{
 		QCoreApplication::processEvents();
-		if(waiting_time.elapsed() >= waiting_time_max) {
+		if (waiting_time.elapsed() >= waiting_time_max) {
 			result = WAIT_TIMEOUT;
 			break;
 		}
 		result = MsgWaitForMultipleObjects(1, expected_event, FALSE, waiting_time_max - waiting_time.elapsed(), QS_ALLEVENTS);
 	}
 
-	switch(result) {
-	case 0: if(reset_event)
-					ResetEvent(*expected_event);
-			return SUCCESS;
+	switch (result) {
+	case 0: if (reset_event)
+		ResetEvent(*expected_event);
+		return SUCCESS;
 	case WAIT_TIMEOUT: message_list_.append(QString("Превышено время ожидания ответного сообщения %1").arg(objectName()));
-					   return DRIVER_ERROR;
+		return DRIVER_ERROR;
 	default: message_list_.append(QString("Ошибка при получения сообщения %1").arg(objectName()));
-			 return OTHER_ERROR;
+		return OTHER_ERROR;
 	}
 }

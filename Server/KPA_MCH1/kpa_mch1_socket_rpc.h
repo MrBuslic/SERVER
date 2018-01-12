@@ -44,6 +44,7 @@ public slots:
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList args, int& res);
 	void keepAlive();
+	void changeSPStatus(QString state);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();
@@ -159,6 +160,7 @@ public:
 	QVariant OZHIDANIE(QVariantList& _values);
 	QVariant OBNULENIE_SCHETCHIKA(QVariantList& _values);
 	QVariant CHTENIE_SCHETCHIKA(QVariantList& _values);
+	QVariant newSEPdata(QVariantList& _values);
 	QVariant MKO_buf(QVariantList& _values);
 	QVariant prop_OS(QVariantList& _values);
 public slots:
