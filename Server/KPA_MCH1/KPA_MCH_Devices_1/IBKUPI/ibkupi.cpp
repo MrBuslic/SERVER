@@ -318,7 +318,7 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
 	
-	waitForCanSend();
+	//waitForCanSend();
 
 	last_command_ = command_list_.value(name);
 	last_command_.message_stream_ << quint16(0) << last_command_.kop_;
@@ -331,7 +331,9 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 		last_command_.message_stream_ << quint8(additional_block_2);
 	if(last_command_.kop_ == 0x54)
 		last_command_.message_stream_ << quint16(additional_block_2);
-	send();
+	
+	command_queue_.enqueue(last_command_);
+	checkCanSendCommand();
 	
 	return SUCCESS;
 }
@@ -343,7 +345,7 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, char *filename
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
 
-	waitForCanSend();
+	//waitForCanSend();
 
 	last_command_ = command_list_.value(name);
 	last_command_.message_stream_ << quint16(0) << last_command_.kop_;
@@ -363,7 +365,9 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, char *filename
 		last_command_.message_stream_ << quint8(additional_block_1) << quint16(additional_block_2);
 	if(filename != nullptr)
 		last_command_.message_block_.append(filename);
-	send();
+	
+	command_queue_.enqueue(last_command_);
+	checkCanSendCommand();
 
 	return SUCCESS;
 }
@@ -374,7 +378,7 @@ int Ibkupi::sendCommand(QString name, bool read_mode, quint8 address, quint8 sub
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
 
-	waitForCanSend();
+	//waitForCanSend();
 
 	last_command_ = command_list_.value(name);
 	quint16 command_word = makeMkoCommandWord(read_mode, address, subaddress, read_mode ? sd_number : data_words.size());
@@ -383,7 +387,9 @@ int Ibkupi::sendCommand(QString name, bool read_mode, quint8 address, quint8 sub
 		for(int i=0; i<data_words.size(); i++)
 			last_command_.message_stream_ << data_words[i];
 	}
-	send();
+	
+	command_queue_.enqueue(last_command_);
+	checkCanSendCommand();
 
 	return SUCCESS;
 }
@@ -394,7 +400,7 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
 
-	waitForCanSend();
+	//waitForCanSend();
 
 	last_command_ = command_list_.value(name);
 	last_command_.message_stream_ << quint16(0) << last_command_.kop_;
@@ -405,7 +411,9 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 		last_command_.message_stream_ << quint16(additional_block_1) << quint16(additional_block_2);
 	last_command_.message_block_.append(data_array);
 	//last_command_.message_stream_ << data_array;
-	send();
+	
+	command_queue_.enqueue(last_command_);
+	checkCanSendCommand();
 
 	return SUCCESS;
 }
@@ -416,7 +424,7 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");
 
-	waitForCanSend();
+	//waitForCanSend();
 
 	last_command_ = command_list_.value(name);
 	last_command_.message_stream_ << quint16(0) << last_command_.kop_;
@@ -428,9 +436,23 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 	if(additional_block_1 == 1)
 		sent_baloi_message_ = data_words[0];
 
-	send();
+	command_queue_.enqueue(last_command_);
+	checkCanSendCommand();
 
 	return SUCCESS;
+}
+
+void Ibkupi::checkCanSendCommand()
+{
+	if (command_queue_.size() == 1)
+		send();
+	else
+	{
+	waitForCanSend();
+	send();
+
+	}
+
 }
 
 void Ibkupi::waitForCanSend()
@@ -448,10 +470,13 @@ void Ibkupi::waitForCanSend()
 
 int Ibkupi::send()
 {
-	last_command_.message_stream_.device()->seek(0);
-	last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
+	IbkupiCommand temp_command;
+	temp_command = command_queue_.dequeue();
+	temp_command.message_stream_.device()->seek(0);
+	temp_command.message_stream_ << quint16(temp_command.message_block_.size() - sizeof(quint16));
 
-	this->write(last_command_.message_block_);
+	this->write(temp_command.message_block_);
+	
 	return 0;
 }
 
@@ -477,8 +502,11 @@ int Ibkupi::getReport(const QString &name, int waiting_time_max, quint16 expecte
 
 	processReport(name, expected_data);
 
-	if(last_command_.report_ == report_kop_)
-		SetEvent(can_send_command_);
+	if (!command_queue_.isEmpty())
+	{
+		if (command_queue_.head().report_ == report_kop_)
+			SetEvent(can_send_command_);
+	}
 
 	if(report_kop_ != report_list_.value(name))
 	{
@@ -831,6 +859,7 @@ void Ibkupi::connectionTerminated()
 	ignored_baloi_messages_[4] = 0x0000;
 	expected_baloi_message_ = 0x0000;
 	report_queue_.clear();
+	command_queue_.clear();
 	ResetEvent(ready_read_event_);
 	KsusRack::connectionTerminated();
 }

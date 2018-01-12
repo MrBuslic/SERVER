@@ -427,8 +427,8 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 
 int MApplication::OSTANOVIT_PEREDACHU_PI8()
 {
-	if (checkKsusRackConnection(ibkupi_))
-		return LOGIC_ERROR;
+	//if (checkKsusRackConnection(ibkupi_))
+	//	return LOGIC_ERROR;
 	
 	int res;
 	ibkupi_.sendCommand("Остановить передачу ПИ8");

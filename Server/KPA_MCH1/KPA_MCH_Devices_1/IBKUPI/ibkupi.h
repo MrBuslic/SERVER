@@ -86,7 +86,10 @@ private:
 	QMap<QString, IbkupiCommand> command_list_;
 	QMap<QString, quint16> report_list_;
 	QQueue<IbkupiReport> report_queue_;
+	//для очереди комманд
 	QQueue<IbkupiCommand> command_queue_;
+	void checkCanSendCommand();
+
 	QMap<QString, quint16> message_to_baloi_list_;
 	QMap<QString, quint16> message_from_baloi_list_;
 	quint16 ignored_baloi_messages_[5];
@@ -108,6 +111,7 @@ private:
 	//массив для последнего сообщения БАЛОИ пересланного ИБКУПИ
 	QByteArray last_baloi_msg_;
 	quint16 baloi_msg_block_size_;
+
 	HANDLE can_send_command_;
 
 private slots:
