@@ -374,4 +374,5 @@ private:
 // Вывод сообщения в лог + возврат кода
 #define LOG_AND_RETURN(msg, code) { toProtocol(msg); return code; }
 
+
 #endif

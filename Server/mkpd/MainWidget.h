@@ -43,14 +43,12 @@ class QueryThread : public QThread
 	Q_OBJECT
 public:
 	QueryThread(MApplication* _app) : app(_app){}
+	void run();
 private:
 	MApplication* app;
 signals:
 	void bs_update(double v, double a);
-
 };
-
-
 class MyModel : public QStandardItemModel
 {
 	Q_OBJECT
@@ -251,5 +249,6 @@ public slots:
 	*	\brief Запись новых мнемоник
 	*/
 	void wrXML();
+	void bs_update(double v, double a);
 };
 #endif //MAINWIDGET_H

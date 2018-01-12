@@ -17,7 +17,7 @@ int main(int argc, char **argv)
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);	
 
-	
+	//QMessageBox::critical(0, "crab", "crab");
 	//MainWidget *main_widget=new MainWidget();
 	MainWidget main_widget;
 //	main_widget.setMinimumSize(500, 500);

@@ -60,7 +60,10 @@ MainWidget::MainWidget(QWidget *parent)
 	
 	connect(mnemonica_edit, &SearchBox::finishSearch, this, &MainWidget::mnemonic_activated);
 
-	queryTimer.start(500);
+	QueryThread* query_thread = new QueryThread(&app);
+	connect(query_thread, &QueryThread::bs_update, this, &MainWidget::bs_update, Qt::BlockingQueuedConnection);
+	query_thread->start();
+	//queryTimer.start(500);
 	connect(&queryTimer, &QTimer::timeout, this, &MainWidget::querySlot);
 	connect(subrem_button, &QPushButton::clicked,this,&MainWidget::begin1); 
 	connect(submit_BS_button, &QPushButton::clicked, this, &MainWidget::setBS);
@@ -70,7 +73,7 @@ MainWidget::MainWidget(QWidget *parent)
 	connect(save_button, &QPushButton::clicked, this, &MainWidget::saveAS);
 	connect(download_button, &QPushButton::clicked, this, &MainWidget::loadAS);
 	connect(show_MK_button, &QPushButton::clicked,this, &MainWidget::outCmd);
-	openTABL();
+
 	connect(show_MK_button, &QPushButton::clicked,this, &MainWidget::TABL);
 
 	connect(add_MK_button, &QPushButton::clicked, this, &MainWidget::wrXML); //Запись новой мнемоники
@@ -442,14 +445,29 @@ MainWidget::~MainWidget()
 
 void MainWidget::setBS()
 {
-	app.SetVoltage(bortnet_edit->text().toDouble());
-	app.SetCurrent(cons_cur_edit->text().toDouble());
-	app.StartOutput();
+	try
+	{
+		app.SetVoltage(bortnet_edit->text().toDouble());
+		app.SetCurrent(cons_cur_edit->text().toDouble());
+		app.StartOutput();
+	}
+	catch (std::exception e)
+	{
+		QMessageBox::critical(0, "Ошибка связи", "Не удалось установить БС. Повторите операцию.");
+	}
 }
 
 void MainWidget::clearBS()
 {
-	app.FinishOutput();
+	try
+	{
+		app.FinishOutput();
+	}
+	catch (std::exception e)
+	{
+		QMessageBox::critical(0, "Ошибка связи", "Не удалось снять БС. Повторите операцию.");
+	}
+
 }
 
 void MainWidget::querySlot()
@@ -559,3 +577,24 @@ void MainWidget::wrXML() //writerXml()
 	}
 	
 }*/
+
+void QueryThread::run()
+{
+	while (1)
+	{
+		try
+		{
+			emit bs_update(app->MeasureVoltage(), app->MeasureCurrent());
+			Sleep(500);
+		}
+		catch (std::exception& e)
+		{
+
+		}
+	}
+}
+void MainWidget::bs_update(double v, double a)
+{
+	bortnet_label2->setText(QString::number(v));
+	limit_cur_label->setText(QString::number(a));
+}
