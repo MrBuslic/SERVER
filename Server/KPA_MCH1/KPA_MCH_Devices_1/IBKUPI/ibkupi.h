@@ -26,7 +26,6 @@ public:
 	const quint16 get_os() const { return os_; }
 	QString get_mko_bufer_str();
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
-	//const quint32 increase_baloi_rns() { return ++baloi_rns_; }
 	// 01, 02, 10, 11, 20, 30, 31, 32, 33, 41, 42, 50, 51, 52, 53_3, 54
 	int sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
 	// 13, 15, 53_1, 53_2, 56
@@ -37,6 +36,7 @@ public:
 	int sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
 	// 55
 	int sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
+	void waitForCanSend();
 	int getReport(const QString &name, int waiting_time_max = 30000, quint16 expected_data = 0);
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
@@ -86,6 +86,10 @@ private:
 	QMap<QString, IbkupiCommand> command_list_;
 	QMap<QString, quint16> report_list_;
 	QQueue<IbkupiReport> report_queue_;
+	//для очереди комманд
+	QQueue<IbkupiCommand> command_queue_;
+	void checkCanSendCommand();
+
 	QMap<QString, quint16> message_to_baloi_list_;
 	QMap<QString, quint16> message_from_baloi_list_;
 	quint16 ignored_baloi_messages_[5];
@@ -107,6 +111,8 @@ private:
 	//массив для последнего сообщения БАЛОИ пересланного ИБКУПИ
 	QByteArray last_baloi_msg_;
 	quint16 baloi_msg_block_size_;
+
+	HANDLE can_send_command_;
 
 private slots:
 	virtual int send();

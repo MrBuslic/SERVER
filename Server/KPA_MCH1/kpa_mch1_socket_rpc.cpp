@@ -100,6 +100,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["PEREDAT_SOOBSHH_BALOI(int, QVariantList)"] = &Socket_RPC_SLOT_Object::PEREDAT_SOOBSHH_BALOI;
 		operators_map["PRINYAT_SOOBSHH_BALOI(int, int)"] = &Socket_RPC_SLOT_Object::PRINYAT_SOOBSHH_BALOI;
 		operators_map["VKLYUCHIT_CIKL_OPROS()"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_CIKL_OPROS;
+		operators_map["VYDAT_DIR(QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::VYDAT_DIR;
 		operators_map["ZAGRUZIT_DANNYE_PI8(QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_DANNYE_PI8;
 		operators_map["NACHAT_PEREDACHU_PI8(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::NACHAT_PEREDACHU_PI8;
 		operators_map["OSTANOVIT_PEREDACHU_PI8()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PEREDACHU_PI8;
@@ -1058,6 +1059,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->VKLYUCHIT_CIKL_OPROS();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VYDAT_DIR(QVariantList& _values)
+	{
+		try
+		{
+			QVariantList KS1 = _values.at(0).value<QVariantList>();
+			QVariantList SD1 = _values.at(1).value<QVariantList>();
+			int VREMYA_OZHIDANIYA = _values.at(2).value<int>();
+			int res = app->VYDAT_DIR(KS1, SD1, VREMYA_OZHIDANIYA);
 			return res;
 		}
 		catch(std::exception &err)

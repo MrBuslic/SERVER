@@ -747,9 +747,9 @@ int MApplication::OSTANOVIT_KOMPLEKSNUYU_PROVERKU(QVariantList NOMER_IMSS1)
 		QVariantList param; 
 		param << imss_number;
 		pkmt_.sendCommand("Остановить комплексную проверку", param);
-		res = pkmt_.getReport(300);
-		if (res)
-			break;
+		res = pkmt_.getReport();
+		//if (res)
+		//	break;
 	}
 
 	showKsusRackMessages(pkmt_);

@@ -692,7 +692,7 @@ void Pkmt::processPKMTstate(QDataStream &socket_stream)
 		throw std::exception("Ошибка при получении состояния ПК-МТ - размер сообщения 0 байт");
 	last_PKMT_state_.clear();
 	last_PKMT_state_ = this->readAll();
-
+	/*
 	ARM_state_ = last_PKMT_state_.mid(0, 9);
 	Ref_Signal_state_ = last_PKMT_state_.mid(8, 4);
 	IMSS_1_mode_ = last_PKMT_state_.mid(12, 10);
@@ -702,7 +702,7 @@ void Pkmt::processPKMTstate(QDataStream &socket_stream)
 	IMSS_2_state_ = last_PKMT_state_.mid(64, 22);
 	IMSS_3_state_ = last_PKMT_state_.mid(86, 22);
 	Channels_state_ = last_PKMT_state_.mid(108);
-
+	*/
 	report_check_ = SUCCESS;
 }
 

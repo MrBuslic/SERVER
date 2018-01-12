@@ -669,6 +669,18 @@ int RPC_kpa_mch1_SLOT_Object::VKLYUCHIT_CIKL_OPROS()
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VKLYUCHIT_CIKL_OPROS");
 	return res.toInt();
 }
+int RPC_kpa_mch1_SLOT_Object::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(KS1);
+	tmp_list << QVariant(SD1);
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call VYDAT_DIR");
+	dynamic_call("VYDAT_DIR(QVariantList, QVariantList, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VYDAT_DIR");
+	return res.toInt();
+}
 int RPC_kpa_mch1_SLOT_Object::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 {
 	if(!connected) return 1;

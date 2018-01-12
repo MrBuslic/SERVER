@@ -410,8 +410,6 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 	QVariantList arg_list = NOMER_KANALA1_KODY_UPRAVLENIYA1;
 	if (checkPI8Arg(transfer_mode, arg_list))
 		return ARGUMENT_ERROR;
-	/*if (!ibkupi_.getReport("Состояние передачи ПИ8"))
-		ibkupi_.sendCommand("Остановить передачу ПИ8");*/
 		
 	for (int i = 0; i < arg_list.size(); i++)
 	{
@@ -429,8 +427,8 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 
 int MApplication::OSTANOVIT_PEREDACHU_PI8()
 {
-	if (checkKsusRackConnection(ibkupi_))
-		return LOGIC_ERROR;
+	//if (checkKsusRackConnection(ibkupi_))
+	//	return LOGIC_ERROR;
 	
 	int res;
 	ibkupi_.sendCommand("Остановить передачу ПИ8");
@@ -464,4 +462,9 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 	}
 	showKsusRackMessages(ibkupi_);
 	return res;
+}
+
+int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
+{
+	return 0;
 }

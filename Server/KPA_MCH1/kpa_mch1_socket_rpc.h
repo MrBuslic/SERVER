@@ -142,6 +142,7 @@ public:
 	QVariant PEREDAT_SOOBSHH_BALOI(QVariantList& _values);
 	QVariant PRINYAT_SOOBSHH_BALOI(QVariantList& _values);
 	QVariant VKLYUCHIT_CIKL_OPROS(QVariantList& _values);
+	QVariant VYDAT_DIR(QVariantList& _values);
 	QVariant ZAGRUZIT_DANNYE_PI8(QVariantList& _values);
 	QVariant NACHAT_PEREDACHU_PI8(QVariantList& _values);
 	QVariant OSTANOVIT_PEREDACHU_PI8(QVariantList& _values);
