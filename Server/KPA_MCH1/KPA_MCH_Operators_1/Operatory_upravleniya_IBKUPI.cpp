@@ -3,6 +3,7 @@
 int MApplication::PODKLYUCHIT_IBKUPI()
 {
 	int res = ibkupi_.connectToRack();
+	
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -10,6 +11,7 @@ int MApplication::PODKLYUCHIT_IBKUPI()
 int MApplication::OTKLYUCHIT_IBKUPI()
 {
 	int res = ibkupi_.disconnectFromRack();
+	ibkupi_.stop_timer();
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -198,7 +200,7 @@ int MApplication::NACHAT_VYDACHU_SEK_METOK(QString KANAL)
 {
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-
+	ibkupi_.start_timer();
 	if(!ibkupi_.get_sec_marks_channel_list().contains(KANAL)) {
 		toProtocol("Недопустимое значение аргумента КАНАЛ");
 		return ARGUMENT_ERROR;
@@ -353,8 +355,8 @@ int MApplication::VKLYUCHIT_CIKL_OPROS()
 
 int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 {
-	/*if (checkKsusRackConnection(ibkupi_))
-		return LOGIC_ERROR;*/
+	if (checkKsusRackConnection(ibkupi_))
+		return LOGIC_ERROR;
 	
 	int res = LOGIC_ERROR;
 	QByteArray pi8_data;
@@ -427,8 +429,8 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 
 int MApplication::OSTANOVIT_PEREDACHU_PI8()
 {
-	//if (checkKsusRackConnection(ibkupi_))
-	//	return LOGIC_ERROR;
+	if (checkKsusRackConnection(ibkupi_))
+		return LOGIC_ERROR;
 	
 	int res;
 	ibkupi_.sendCommand("Остановить передачу ПИ8");
@@ -466,5 +468,6 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 
 int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
 {
+	ibkupi_.start_timer();
 	return 0;
 }

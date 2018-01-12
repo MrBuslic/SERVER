@@ -7,6 +7,7 @@
 #include <QDataStream>
 #include <QVariantList>
 #include <QQueue>
+#include <QTimer>
 #include "ibkupicommand.h"
 #include "ibkupireport.h"
 #include "ksusrack.h"
@@ -114,10 +115,22 @@ private:
 
 	HANDLE can_send_command_;
 
+	QTimer msg_timer_;
+
+public slots:
+void start_timer() { emit startTimer(); }
+void stop_timer() { emit stopTimer(); }
+
 private slots:
 	virtual int send();
 	virtual void receive();
 	virtual void connectionTerminated();
+
+	void msg_ping();
+
+signals:
+	void startTimer();
+	void stopTimer();
 };
 
 

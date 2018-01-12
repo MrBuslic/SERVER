@@ -34,6 +34,11 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	ignored_baloi_messages_[4] = 0x0000;
 
 	can_send_command_ = CreateEvent(NULL, TRUE, TRUE, NULL);
+
+	msg_timer_.setInterval(2000);
+	connect(this, SIGNAL(startTimer()), &msg_timer_, SLOT(start()));
+	connect(this, SIGNAL(stopTimer()), &msg_timer_, SLOT(stop()));
+	connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
 }
 
 void Ibkupi::createCommandList()
@@ -446,13 +451,6 @@ void Ibkupi::checkCanSendCommand()
 {
 	if (command_queue_.size() == 1)
 		send();
-	else
-	{
-	waitForCanSend();
-	send();
-
-	}
-
 }
 
 void Ibkupi::waitForCanSend()
@@ -470,13 +468,12 @@ void Ibkupi::waitForCanSend()
 
 int Ibkupi::send()
 {
+	qDebug() << "time: " << QTime::currentTime().toString();
 	IbkupiCommand temp_command;
-	temp_command = command_queue_.dequeue();
+	temp_command = command_queue_.head();
 	temp_command.message_stream_.device()->seek(0);
 	temp_command.message_stream_ << quint16(temp_command.message_block_.size() - sizeof(quint16));
-
 	this->write(temp_command.message_block_);
-	
 	return 0;
 }
 
@@ -502,11 +499,13 @@ int Ibkupi::getReport(const QString &name, int waiting_time_max, quint16 expecte
 
 	processReport(name, expected_data);
 
-	if (!command_queue_.isEmpty())
-	{
-		if (command_queue_.head().report_ == report_kop_)
+	if (command_queue_.head().report_ == report_kop_)
+		{
 			SetEvent(can_send_command_);
-	}
+			command_queue_.dequeue();
+			if (command_queue_.size())
+				send();
+		}
 
 	if(report_kop_ != report_list_.value(name))
 	{
@@ -918,4 +917,13 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 	}
 	return res;
 	*/
+}
+
+void Ibkupi::msg_ping()
+{
+	sendCommand("Передать сообщение по МКО", true, 13, 1, 31);
+	qDebug() << "timer hit, queue size: " << command_queue_.size();
+	getReport("Состояние ИБКУПИ", 5000);
+	qDebug() << report_check_;
+	getReport("Выдано сообщение МКО", 5000);
 }

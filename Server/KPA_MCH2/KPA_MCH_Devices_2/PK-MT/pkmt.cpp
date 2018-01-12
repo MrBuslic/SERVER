@@ -740,7 +740,7 @@ int Pkmt::checkImssConfiguration(const QVariantList &parameters, quint8 mode, in
 		return res;
 	}
 
-	if (mode == 0x03) // режим "не сипользуется"
+	if (mode == 0x03) // режим "не ипользуется"
 	{
 		Sleep(time);
 		sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
