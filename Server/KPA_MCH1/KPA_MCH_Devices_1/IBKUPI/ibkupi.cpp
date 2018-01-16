@@ -449,6 +449,7 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 
 void Ibkupi::checkCanSendCommand()
 {
+	qDebug("added command to queue, queue size: %d", command_queue_.size());
 	if (command_queue_.size() == 1)
 		send();
 }
@@ -468,12 +469,12 @@ void Ibkupi::waitForCanSend()
 
 int Ibkupi::send()
 {
-	qDebug() << "time: " << QTime::currentTime().toString();
 	IbkupiCommand temp_command;
 	temp_command = command_queue_.head();
 	temp_command.message_stream_.device()->seek(0);
 	temp_command.message_stream_ << quint16(temp_command.message_block_.size() - sizeof(quint16));
 	this->write(temp_command.message_block_);
+	qDebug() << QString("kop sent: %1, time: ").arg(temp_command.kop_) << QTime::currentTime().toString();
 	return 0;
 }
 
@@ -503,15 +504,16 @@ int Ibkupi::getReport(const QString &name, int waiting_time_max, quint16 expecte
 		{
 			SetEvent(can_send_command_);
 			command_queue_.dequeue();
+			qDebug("can send command, queue size: %d", command_queue_.size());
 			if (command_queue_.size())
 				send();
 		}
 
 	if(report_kop_ != report_list_.value(name))
 	{
-		message_list_.append("Получено неверное донесение ИБКУПИ");
-		message_list_.append(QString("Ожидалось %1").arg(name));
-		message_list_.append(QString("Получено %1").arg(report_list_.key(report_kop_)));
+		message_list_.append("Получено неверное донесение ИБКУПИ:");
+		message_list_.append(QString("Ожидалось - %1").arg(name));
+		message_list_.append(QString("Получено - %1").arg(report_list_.key(report_kop_)));
 		return DRIVER_ERROR;
 	}
 	return report_check_;
@@ -619,20 +621,6 @@ void Ibkupi::processReport(const QString &name, quint16 expected_data)
 void Ibkupi::processIbkupiState(QDataStream &message_stream)
 {
 	message_stream >> ibkupi_state_;
-	
-	//как было
-	/*if((ibkupi_state_ & last_command_.check_field1_) && (ibkupi_state_ & last_command_.check_field2_))
-		report_check_ = SUCCESS;
-	else
-		report_check_ = DRIVER_ERROR;*/
-
-	// check_field1 - маска проверки наличия бита, check_field2 - маска проверки отсутствия бита
-
-	/*if ((last_command_.check_field1_ && check_field(last_command_.check_field1_, ibkupi_state_, true))
-		&& (last_command_.check_field2_ && check_field(last_command_.check_field2_, ibkupi_state_, false)))
-		report_check_ = SUCCESS;
-	else
-		report_check_ = DRIVER_ERROR;*/
 
 	if (last_command_.check_field1_ && check_field(last_command_.check_field1_, ibkupi_state_, true))
 		if (last_command_.check_field2_)
@@ -661,17 +649,17 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 	message_stream >> command_word_sent >> answer_word;
 	os_ = answer_word;
 
-	qDebug() << command_word_sent;
-	qDebug() << answer_word;
+	//qDebug() << command_word_sent;
+	//qDebug() << answer_word;
 	
 	if(command_word_sent != expected_command_word) {
-		message_list_.append("Отправленное КС не совпадает с заданным");
-		message_list_.append(QString("Заданное КС: 0x%1").arg(expected_command_word, 4, 16, QChar('0')));
-		message_list_.append(QString("Отправленное КС: 0x%1").arg(command_word_sent, 4, 16, QChar('0')));
+		toProtocol("Отправленное КС не совпадает с заданным");
+		toProtocol(QString("Заданное КС: 0x%1").arg(expected_command_word, 4, 16, QChar('0')));
+		toProtocol(QString("Отправленное КС: 0x%1").arg(command_word_sent, 4, 16, QChar('0')));
 		report_check_ = DRIVER_ERROR;
 	}
 	else if(answer_word == 0xFFFF || answer_word == 0x0000) {
-		message_list_.append("Нет ОС");
+		toProtocol("Нет ОС");
 		report_check_ = DRIVER_ERROR;
 	}
 	else if(answer_word >> 11 != expected_command_word >> 11) {
@@ -732,7 +720,7 @@ void Ibkupi::processBaloiMessage(QDataStream &message_stream)
 	last_baloi_msg_.clear();
 	
 	message_stream >> crc >> ticket >> message_code;
-	qDebug() << "messege_code" << hex << message_code;
+	qDebug() << "message_code" << hex << message_code;
 	message_stream.device()->seek(3);
 
 	char *temp = new char[msg_len];
@@ -891,39 +879,13 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 		}
 	}
 	return true;
-
-	/*
-	bool res;
-	quint32 count;
-	for (count = 1; count <= 0x80000000; count <<= 1)
-	{
-		quint32 mask_temp = mask & count;
-		if (mask_temp)
-		{
-			switch (mode)
-			{
-			case true:
-				if (mask_temp & state)
-					res = true;
-				else
-					res = false;
-			case false:
-				if (!(mask_temp & state))
-					res = true;
-				else
-					res = false;
-			}
-		}
-	}
-	return res;
-	*/
 }
 
 void Ibkupi::msg_ping()
 {
+	quint16 command_word = makeMkoCommandWord(true, 13, 1, 31);
 	sendCommand("Передать сообщение по МКО", true, 13, 1, 31);
 	qDebug() << "timer hit, queue size: " << command_queue_.size();
 	getReport("Состояние ИБКУПИ", 5000);
-	qDebug() << report_check_;
-	getReport("Выдано сообщение МКО", 5000);
+	getReport("Выдано сообщение МКО", 5000, command_word);
 }

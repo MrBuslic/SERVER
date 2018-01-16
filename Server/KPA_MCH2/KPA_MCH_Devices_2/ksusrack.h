@@ -26,6 +26,7 @@ public:
 	void clearMessageList() { message_list_.clear(); }
 	void setIp(const QString&ip) { ip_ = ip; }
 	void setPort(quint16 port) { port_ = port; }
+	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мсек
 	
 private:
 	QString ip_;
@@ -42,6 +43,7 @@ protected:
 	DRIVER_ERROR
 	};
 	int waitForEvent(HANDLE *expected_event, int waiting_time_max = 5000, bool reset_event = true);
+	void toProtocol(QString message) { emit toProtocols(message); }
 	// Первый элемент - флаг успешного подключения, второй элемент - флаг ошибки подключения
 	HANDLE connection_events_[2];
 	HANDLE disconnection_event_;
@@ -59,6 +61,9 @@ protected slots:
 	virtual void connectionEstablished();
 	virtual void connectionTerminated();
 	virtual void connectionError(KsusRackError error);
+
+signals:
+	void toProtocols(QString message);
 };
 
 #endif

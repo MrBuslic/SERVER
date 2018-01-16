@@ -33,6 +33,24 @@ last_text_message_("")
 	connect(this, SIGNAL(startPI8Timer()), &pi8_timer_, SLOT(start()));
 	connect(this, SIGNAL(stopPI8Timer()), &pi8_timer_, SLOT(stop()));
 	connect(&pi8_timer_, SIGNAL(timeout()), this, SLOT(getPI8Data()));
+
+	if (QDir().exists(QCoreApplication::applicationDirPath() + "/ПИ8"))
+	{
+		qDebug() << "Директория файлов ПИ8 найдена";
+	}
+	else
+	{
+		qDebug() << "Директория ПИ8 не найдена";
+		if (QDir().mkdir(QCoreApplication::applicationDirPath() + "/ПИ8"))
+		{
+			qDebug() << "Директория ПИ8 создана";
+		}
+		else
+		{
+			qDebug() << "Директория ПИ8 - ошибка создания";
+		}
+	}
+
 }
 
 void Pkmt::createCommandList()
@@ -881,24 +899,13 @@ void Pkmt::clearImssConf()
 void Pkmt::getPI8Data()
 {
 	sendCommand("Получить данные ПИ8");
-	getReport(500);
+	getReport();
 	QFile file_pi8(PI8_full_file_name_);
-	if (PI8_write_mode_)
-	{
-		if (!file_pi8.open(QIODevice::Append))
+	if (!file_pi8.open(QIODevice::Append))
 		{
 			message_list_.append("Ошибка открытия файла для данных ПИ8");
 			throw std::exception("Ошибка открытия файла для данных ПИ8");
 		}
-	}
-	else
-	{
-		if (!file_pi8.open(QIODevice::WriteOnly))
-		{
-			message_list_.append("Ошибка открытия файла для данных ПИ8");
-			throw std::exception("Ошибка открытия файла для данных ПИ8");
-		}
-	}
 	file_pi8.write(last_PI8_data_);
 	file_pi8.close();
 	

@@ -42,8 +42,8 @@ return res;
 // Done
 int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1)
 {
-	if (checkKsusRackConnection(pkmt_))
-		return LOGIC_ERROR;
+	//if (checkKsusRackConnection(pkmt_))
+	//	return LOGIC_ERROR;
 
 	QVariantList arg = NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1;
 
@@ -1080,7 +1080,7 @@ int MApplication::POLUCHIT_DANNYE_PI8(QString IMYA_FAJLA, QString REZHIM_ZAPISI,
 	pkmt_.Set_PI8_write_mode(PI8_write_mode_map.value(REZHIM_ZAPISI));
 	pkmt_.Set_PI8_timer_interval(PERIODICHNOST_OPROSA * 1000);
 		
-	pkmt_.Set_PI8_full_file_name(QCoreApplication::applicationDirPath() + QString("/%1.bin").arg(IMYA_FAJLA));
+	pkmt_.Set_PI8_full_file_name(QCoreApplication::applicationDirPath() + QString("/ПИ8/%1.bin").arg(IMYA_FAJLA));
 	pkmt_.startTimer();
 
 	/*
@@ -1118,7 +1118,7 @@ int MApplication::OSTANOVIT_PRIYOM_DANNYX_PI8()
 	return res;
 }
 
-int MApplication::OTKLYUCHIT_PEVM_PK_MT() // Done, добавить проверку откл АРМ?
+int MApplication::OTKLYUCHIT_PEVM_PK_MT()
 {
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;

@@ -43,6 +43,7 @@ protected:
 	DRIVER_ERROR
 	};
 	int waitForEvent(HANDLE *expected_event, int waiting_time_max = 30000, bool reset_event = true);
+	void toProtocol(QString message) { emit toProtocols(message); }
 	// Первый элемент - флаг успешного подключения, второй элемент - флаг ошибки подключения
 	HANDLE connection_events_[2];
 	HANDLE disconnection_event_;
@@ -61,6 +62,9 @@ protected slots:
 	virtual void connectionTerminated();
 	virtual void connectionError(KsusRackError error);
 	//virtual void connectionError(QAbstractSocket::SocketError error);
+
+signals:
+	void toProtocols(QString message);
 };
 
 #endif
