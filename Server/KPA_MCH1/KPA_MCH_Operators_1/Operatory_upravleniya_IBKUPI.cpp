@@ -11,7 +11,7 @@ int MApplication::PODKLYUCHIT_IBKUPI()
 int MApplication::OTKLYUCHIT_IBKUPI()
 {
 	int res = ibkupi_.disconnectFromRack();
-	ibkupi_.stop_timer();
+	//ibkupi_.stop_timer();
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -201,15 +201,17 @@ int MApplication::NACHAT_VYDACHU_SEK_METOK(QString KANAL)
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
 	ibkupi_.start_timer();
+	/*
 	if(!ibkupi_.get_sec_marks_channel_list().contains(KANAL)) {
 		toProtocol("Недопустимое значение аргумента КАНАЛ");
 		return ARGUMENT_ERROR;
 	}
-
-	int res;
-	ibkupi_.sendCommand("Начать выдачу секундных меток", ibkupi_.get_sec_marks_channel_list().value(KANAL));
+	*/
+	int res = 0;
+	/*ibkupi_.sendCommand("Начать выдачу секундных меток", ibkupi_.get_sec_marks_channel_list().value(KANAL));
 	res = ibkupi_.getReport("Состояние ИБКУПИ");
 	showKsusRackMessages(ibkupi_);
+	*/
 	return res;
 }
 
@@ -217,11 +219,11 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 {
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-
-	int res;
-	ibkupi_.sendCommand("Остановить выдачу секундных меток");
+	ibkupi_.stop_timer();
+	int res = 0;
+	/*ibkupi_.sendCommand("Остановить выдачу секундных меток");
 	res = ibkupi_.getReport("Состояние ИБКУПИ");
-	showKsusRackMessages(ibkupi_);
+	showKsusRackMessages(ibkupi_);*/
 	return res;
 }
 
