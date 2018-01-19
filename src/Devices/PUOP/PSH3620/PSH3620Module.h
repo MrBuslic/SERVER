@@ -84,6 +84,7 @@ public:
 	virtual bool SelfTest();
 
 private:
+	QMutex sp_mut;
 	///COM-порт
 	QSerialPort* sPort;
 	///Ошибки, возникающие в ходе работы

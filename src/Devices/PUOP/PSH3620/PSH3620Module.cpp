@@ -51,6 +51,7 @@ double PSH3620ModuleDevice::ReadData()
 
 void PSH3620ModuleDevice::SetCurrent(double current)
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -63,6 +64,7 @@ void PSH3620ModuleDevice::SetCurrent(double current)
 
 double PSH3620ModuleDevice::GetCurrent()
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -77,6 +79,7 @@ double PSH3620ModuleDevice::GetCurrent()
 
 void PSH3620ModuleDevice::SetVoltage(double volt)
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -89,6 +92,7 @@ void PSH3620ModuleDevice::SetVoltage(double volt)
 
 double PSH3620ModuleDevice::GetVoltage()
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -103,6 +107,7 @@ double PSH3620ModuleDevice::GetVoltage()
 
 void PSH3620ModuleDevice::SetOutput(bool state)
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -115,6 +120,7 @@ void PSH3620ModuleDevice::SetOutput(bool state)
 
 double PSH3620ModuleDevice::IsOutput()
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -129,6 +135,7 @@ double PSH3620ModuleDevice::IsOutput()
 
 double PSH3620ModuleDevice::MeasureCurrent()
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -143,6 +150,7 @@ double PSH3620ModuleDevice::MeasureCurrent()
 
 double PSH3620ModuleDevice::MeasureVoltage()
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();
@@ -157,6 +165,7 @@ double PSH3620ModuleDevice::MeasureVoltage()
 
 bool PSH3620ModuleDevice::SelfTest()
 {
+	QMutexLocker lock(&sp_mut);
 	if (sPort->waitForReadyRead(1000))
 		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
 	EnsureConnection();

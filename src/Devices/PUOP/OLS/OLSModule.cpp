@@ -1153,7 +1153,8 @@ OLSModule::OLSModule()
 #elif BKOI1_SERVER
 	add_dep("БКОИ прием");
 #elif BKOI2_SERVER
-	add_dep("УСУ");
+	add_dep("УСУ_прием");
+	add_dep("УСУ_запись");
 	add_dep("ШПК");
 	add_dep("УПК");
 #elif MBK04_SERVER
