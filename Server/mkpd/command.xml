@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<document>
+    <param name="В(МНА+У)-07" PSHM="ПШМ9" MSHM="МШМ3"/>
+    <param name="В(МНА-У)-07" PSHM="ПШМ10" MSHM="МШМ3"/>
+    <param name="В(ОНА)-07" PSHM="ПШМ8" MSHM="МШМ3"/>
+    <param name="В1/1-07" PSHM="ПШМ8" MSHM="МШМ0"/>
+    <param name="В1/2-07" PSHM="ПШМ9" MSHM="МШМ0"/>
+    <param name="В1/3-07" PSHM="ПШМ10" MSHM="МШМ0"/>
+    <param name="В1Л-03" PSHM="ПШМ1" MSHM="МШМ0"/>
+    <param name="В1Л-09" PSHM="ПШМ1" MSHM="МШМ5"/>
+    <param name="В2/1-07" PSHM="ПШМ8" MSHM="МШМ2"/>
+    <param name="В2/2-07" PSHM="ПШМ9" MSHM="МШМ2"/>
+    <param name="В2/3-07" PSHM="ПШМ10" MSHM="МШМ2"/>
+    <param name="В2Л-03" PSHM="ПШМ1" MSHM="МШМ1"/>
+    <param name="В2Л-09" PSHM="ПШМ1" MSHM="МШМ6"/>
+    <param name="ВВС" PSHM="ПШМ9" MSHM="МШМ1"/>
+    <param name="ВИП1Л-05" PSHM="ПШМ0" MSHM="МШМ8"/>
+    <param name="ВИП2Л-05" PSHM="ПШМ0" MSHM="МШМ9"/>
+    <param name="ВКГ1" PSHM="ПШМ10" MSHM="МШМ1"/>
+    <param name="ВКГ2" PSHM="ПШМ11" MSHM="МШМ1"/>
+    <param name="ВНС" PSHM="ПШМ8" MSHM="МШМ1"/>
+    <param name="ВОУ1Л-05" PSHM="ПШМ0" MSHM="МШМ3"/>
+    <param name="ВОУ2Л-05" PSHM="ПШМ0" MSHM="МШМ4"/>
+    <param name="ВклС1" PSHM="ПШМ0" MSHM="МШМ0"/>
+    <param name="ВклС2" PSHM="ПШМ0" MSHM="МШМ1"/>
+    <param name="ВыклС" PSHM="ПШМ0" MSHM="МШМ2"/>
+    <param name="Ньюмнем" PSHM="ПШМ10" MSHM="МШМ4"/>
+    <param name="Х-03" PSHM="ПШМ1" MSHM="МШМ2"/>
+    <param name="Х-09" PSHM="ПШМ1" MSHM="МШМ7"/>
+    <param name="Х1-07" PSHM="ПШМ11" MSHM="МШМ3"/>
+    <param name="Х2-07" PSHM="ПШМ11" MSHM="МШМ2"/>
+    <param name="Х3-07" PSHM="ПШМ11" MSHM="МШМ0"/>
+</document>

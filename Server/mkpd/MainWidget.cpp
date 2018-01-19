@@ -7,7 +7,7 @@ const QStringList MainWidget::LIST_ITEMS2 = QStringList() << "МШМ0" << "МШ�
 << "МШМ6" << "МШМ7" << "МШМ8" << "МШМ9" << "МШМ10" << "МШМ11";
 
 MainWidget::MainWidget(QWidget *parent)
-:QMainWindow(parent), table_model(0)
+:QMainWindow(parent)
 {
 	widg = new QWidget(this);
 	duration_MK_label = new QLabel("Длительность МК", widg);
@@ -44,20 +44,13 @@ MainWidget::MainWidget(QWidget *parent)
 	submit_BS_button = new QPushButton("Подать БС", widg);
 	remove_BS_button = new QPushButton("Снять БС", widg);
 	subrem_button = new QPushButton("Подать", widg); // при нажатии меняется с "подать" на "снять" 
-	i = true;
+	swi = true;
 	
-	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	parseXml();
-	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	//mnemonica_list << "ВклС1" << "ВклС2" << "ВыклС" << "В(ОНА)-07" << "В(МНА+У)-07" << "В(МНА-У)-07" << "Х1-07"<< "В2/1-07" << "В2/2-07" << "В2/3-07" << "Х2-07" << "ВНС"
-	//	<< "ВВС" << "ВКГ1" << "ВКГ2" << "В1/1-07" << "В1/2-07" << "В1/3-07" << "Х3-07" << "ВОУ1Л-05" << "ВОУ2Л-05" << "ВИП1Л-05" << "ВИП2Л-05" << "В1Л-09" << "В2Л-09" 
-	//	<< "Х-09" << "В1Л-03" << "В2Л-03" << "Х-03";
 
 	mnemonica_edit = new SearchBox;
 	mnemonica_edit->setPlaceholderText("Начните вводить мнемонику");
 	mnemonica_edit->setListData(mnemonics.keys());
-	
 	connect(mnemonica_edit, &SearchBox::finishSearch, this, &MainWidget::mnemonic_activated);
 
 	QueryThread* query_thread = new QueryThread(&app);
@@ -76,46 +69,34 @@ MainWidget::MainWidget(QWidget *parent)
 
 	connect(show_MK_button, &QPushButton::clicked,this, &MainWidget::TABL);
 
-	connect(add_MK_button, &QPushButton::clicked, this, &MainWidget::wrXML); //Запись новой мнемоники
-
+	connect(add_MK_button, &QPushButton::clicked, this, &MainWidget::WRIXML); //Запись новой мнемоники
 	line_MK = new QComboBox();
 
 	QStringList lineMK = QStringList() <<" "<< "Основная" << "Резервная" << "Основная + резервная";
 	line_MK->addItems(lineMK);
 	connect(line_MK, SIGNAL(activated(int)), this, SLOT(extradition(int)));
 
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	List_PSHM = new QListWidget();
 	List_extradition1 = new QListWidget();
 	List_MSHM = new QListWidget();
 	List_extradition2 = new QListWidget();
-
+	List_extradition3 = new QListWidget();
+	List_extradition4 = new QListWidget();
 	List_PSHM->addItems(LIST_ITEMS1);
 	List_MSHM->addItems(LIST_ITEMS2);
 
-	connect(List_PSHM, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(add(QModelIndex)));
+	connect(List_PSHM, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(add1(QModelIndex)));
 	connect(List_MSHM, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(add2(QModelIndex)));
 	connect(List_extradition1, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(del(QModelIndex)));
 	connect(List_extradition2, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(del2(QModelIndex)));
 
-	mainTable = new QTableView();
-	table_model = new MyModel();
 	table = new QTableWidget(1,6);
-	table->setAlternatingRowColors(true); //теперь строки зеброй красит
+	table->setAlternatingRowColors(true); 
 	table->setStyleSheet("alternate-background-color: rgb(149, 188, 242);background-color: rgb(204, 204, 204);");
 	table->horizontalHeader()->setStyleSheet("QHeaderView::section {background-color: rgb(204, 204, 204);};  ");
-	
 	lst << "Время UTC +3ч" << "Мнемоника" << "ПШМ" << "МШМ" << "Линия выдачи МК" << "Длительность МК";
 	table->setHorizontalHeaderLabels(lst);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-
-	mainTable->setAlternatingRowColors(true); //теперь строки зеброй красит
-	mainTable->setStyleSheet("alternate-background-color: rgb(149, 188, 242);background-color: rgb(204, 204, 204);");
-	mainTable->horizontalHeader()->setStyleSheet("QHeaderView::section {background-color: rgb(204, 204, 204);};  ");
-	mainTable->setModel(table_model);
-	table_model->setHorizontalHeaderLabels(QStringList() << "Время UTC +3ч" << "Мнемоника" << "ПШМ" << "МШМ" << "Линия выдачи МК" << "Длительность МК");
-	mainTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-//	table_model->setItem(LIST_ITEMS1);
 
 	controlGridLayout = new QGridLayout();
 	controlGridLayout->addWidget(show_MK_button, 0, 0);
@@ -167,25 +148,55 @@ MainWidget::MainWidget(QWidget *parent)
 	v_layout->addLayout(componGridLayout);
 	v_layout->addStretch();
 	setCentralWidget(widg);
-	//saveTABL();
-	//openTABL();
 }
 
+///Зажатие шин
 void MainWidget::begin1()
 {
-	if (i)
+	if (swi)
 	{
 		subrem_button->setText("Снять");
-		i = false;
+		swi = false;
+		int i = 0;
+		while (i<List_extradition1->count())
+		{
+			if (QListWidgetItem* item = List_extradition1->takeItem(i))
+			{
+				List_extradition3->addItem(item);
+			}			
+		}
+		while (i<List_extradition2->count())
+		{
+			if (QListWidgetItem* item = List_extradition2->takeItem(i))
+			{
+				List_extradition4->addItem(item);
+			}
+		}
 	}
 	else
 	{
 		subrem_button->setText("Подать");
-		i = true;
+		swi = true;
+		int i = 0;
+		while (i<List_extradition3->count())
+		{
+			if (QListWidgetItem* item = List_extradition3->takeItem(i))
+			{
+				List_extradition1->addItem(item);
+			}
+		}
+		while (i<List_extradition4->count())
+		{
+			if (QListWidgetItem* item = List_extradition4->takeItem(i))
+			{
+				List_extradition2->addItem(item);
+			}
+		}
 	}
 }	
-// Перемещение списков
-void MainWidget::add(const QModelIndex& index)
+
+///Перемещение списков
+void MainWidget::add1(const QModelIndex& index)
 {
 	if (!index.isValid()) {
 		return;
@@ -217,8 +228,8 @@ void MainWidget::del(const QModelIndex& index)
 		return;
 	}
 	if (List_extradition1 == dynamic_cast<QListWidget*>(sender())) {
-		if (QListWidgetItem* item2 = List_extradition1->takeItem(index.row())) {
-			List_PSHM->addItem(item2);
+		if (QListWidgetItem* item = List_extradition1->takeItem(index.row())) {
+			List_PSHM->addItem(item);
 			List_PSHM->sortItems();
 		}
 	}
@@ -230,13 +241,13 @@ void MainWidget::del2(const QModelIndex& index)
 		return;
 	}
 	if (List_extradition2 == dynamic_cast<QListWidget*>(sender())) {
-		if (item = List_extradition2->takeItem(index.row())) {
+		if (QListWidgetItem* item = List_extradition2->takeItem(index.row())) {
 			List_MSHM->addItem(item);
 			List_MSHM->sortItems();
 		}
 	}
 }
-
+///Сброс списков шин
 void MainWidget::reset_lists()
 {
 	List_MSHM->clear();
@@ -246,7 +257,7 @@ void MainWidget::reset_lists()
 	List_PSHM->addItems(LIST_ITEMS1);
 	List_MSHM->addItems(LIST_ITEMS2);
 }
-
+///Выбор из списка ПШМ
 void MainWidget::move_pshm(QString _name)
 {
 	for (int i = 0; i < List_PSHM->count(); i++)
@@ -262,6 +273,7 @@ void MainWidget::move_pshm(QString _name)
 		}
 	}
 }
+///Выбор из списка МШМ
 void MainWidget::move_mshm(QString _name)
 {
 	for (int i = 0; i < List_MSHM->count(); i++)
@@ -276,7 +288,7 @@ void MainWidget::move_mshm(QString _name)
 		}
 	}
 }
-
+///Выбор мнемоники
 void MainWidget::mnemonic_activated(QString _name)
 {
 	reset_lists();
@@ -288,7 +300,7 @@ void MainWidget::mnemonic_activated(QString _name)
 		move_mshm(*itr);
 }
 
-//Комбобох линии выдачи МК
+///Режимы линии выдачи МК
 void MainWidget::extradition(int index)
 {
 	switch (index) {
@@ -311,9 +323,7 @@ void MainWidget::extradition(int index)
 	
 }
 
-
-//Сохранение в файл
-// D:\work\mkpa\env\Build\build_Debug\ServerSide\Server\mkpd
+///Сохранение параметров в файл
 void MainWidget::save()
 {
 	if (list_setting.isEmpty())
@@ -326,7 +336,7 @@ void MainWidget::save()
 	settings->setValue("cons_cur", cons_cur_edit->text());
 	settings->endGroup();
 }
-
+///Загрузка параметров из файла
 void MainWidget::load()
 {
 	if (list_setting.isEmpty())
@@ -338,50 +348,50 @@ void MainWidget::load()
 	cons_cur_edit->setText(settings->value("cons_cur", "").toString());
 	settings->endGroup();
 }
-
+///Указание пути сохранения параметров
 void MainWidget::saveAS()
 {
 	list_setting = QFileDialog::getSaveFileName(this, list_setting, "list_setting.ini");
 	save();
 }
+///Указание пути загрузки параметров
 void MainWidget::loadAS()
 {
 	list_setting = QFileDialog::getOpenFileName(this, list_setting, "list_setting.ini");
 	load();
 }
 
-
+///Создание журнала
 void MainWidget::TABL()
 {
 	saveTABL();
 	openTABL();
 }
 
-
 ///Сохранение в файл
 void MainWidget::saveTABL()
 {
-	QString bufer;
-	QFile fileOut("fileOut.ini");
+	fname = "Журнал_" + QDateTime::currentDateTime().toString("yyyy-MM-dd") + ".txt"; 
+	QFile fileOut(fname);
 
 	QTime time = QTime::currentTime(); //Время
 	QString d_MK = duration_MK_edit->text(); //Длительность МК
 	//Мнемоника
 	QString mnem = mnemonica_edit->currentText();
-	//ПШМ
-	PSHM_t = "";
+	///ПШМ
+	QString PSHM_t = "";
 	for (int i = 0; i < List_extradition1->count(); i++)
 	{
-		PSHM_tab = List_extradition1->item(i)->text();
+		QString PSHM_tab = List_extradition1->item(i)->text();
 		PSHM_t += PSHM_tab + ",";
 	}
 	if (List_extradition1->count())
 		PSHM_t.chop(1);
-	//МШМ
-	MSHM_t = "";
+	///МШМ
+	QString MSHM_t = "";
 	for (int i = 0; i < List_extradition2->count(); i++)
 	{
-		MSHM_tab = List_extradition2->item(i)->text();
+		QString MSHM_tab = List_extradition2->item(i)->text();
 		MSHM_t += MSHM_tab + ",";
 	}
 	if (List_extradition2->count())
@@ -390,28 +400,26 @@ void MainWidget::saveTABL()
 	{
 		QTextStream writeStream(&fileOut);
 		writeStream << time.toString() << " " << mnem << " " << PSHM_t << " " << MSHM_t << " " << regime << " " << d_MK << "\r\n";
-		
 		fileOut.close(); 
 	}
 }
-//Загрузка из файла в таблицу
+
+///Загрузка из файла в таблицу
 void MainWidget::openTABL()
 {
-	QFile fileOut("fileOut.ini");
+	QFile fileOut(fname);
 
 	if (fileOut.open(QIODevice::ReadOnly)) 
 	{
 		QTextStream stream(&fileOut);
 		QString bufer;
 		QStringList word;
-		QTableWidgetItem* cell; // Ячейка
-		int rows = 0; // Счетчик строк
-
+		QTableWidgetItem* cell;
+		int rows = 0; 
 		while (table->rowCount() > 0) 
 		{
 			table->removeRow(0);
 		}
-
 		while (!stream.atEnd())
 		{
 			bufer = stream.readLine(); 
@@ -430,12 +438,14 @@ void MainWidget::openTABL()
 	}
 }
 
-
+///Чистка полей
 void MainWidget::clear()
 {
 	duration_MK_edit->clear();
 	bortnet_edit->clear();
 	cons_cur_edit->clear();
+	mnemonica_edit->clearText();
+	reset_lists();
 }
 
 MainWidget::~MainWidget()
@@ -488,95 +498,91 @@ void MainWidget::outCmd()
 	app.KOM_MFSK24E(out_list, line_MK->currentIndex(), duration_MK_edit->text().toInt());
 }
 
+///Загрузка мнемоник
 void MainWidget::parseXml()
 {
 	mnemonics.clear();
-	QFile file(QString("%1/command111.xml").arg(QCoreApplication::applicationDirPath()));
+	QFile file(QString("%1/command.xml").arg(QCoreApplication::applicationDirPath()));
 	if (file.open(QFile::ReadOnly | QFile::Text)) 
 		//return;
 	{
 		QXmlStreamReader xmlReader;
 		xmlReader.setDevice(&file);
 		xmlReader.readNextStartElement();
-		Mnemonic tmp_mnemonic;
 		while (!xmlReader.atEnd())
 		{
 			xmlReader.readNextStartElement();
-			if (xmlReader.isStartElement()) // Цикл убирает лишние строки
+			if (xmlReader.isStartElement())
 			{
-			//QString tmp_text = xmlReader.text().toString(); для проверки
 				QXmlStreamAttributes xmlAttributes = xmlReader.attributes();
-				QString tmp_name = xmlAttributes.value("name").toString();
+				tmp_name = xmlAttributes.value("name").toString();
 				tmp_mnemonic.PSHM = xmlAttributes.value("PSHM").toString().split(",", QString::SkipEmptyParts);
 				tmp_mnemonic.MSHM = xmlAttributes.value("MSHM").toString().split(",", QString::SkipEmptyParts);
 				mnemonics.insert(tmp_name, tmp_mnemonic);
 			}
 		}
 		file.close();
-
 	}
 }
 
-/// Запись новых мнемоник
-void MainWidget::wrXML() //writerXml() 
+///Добавление новой мнемоники к уже существующим
+void MainWidget::WRIXML()
 {
-		QFile file(QString("%1/command111.xml").arg(QCoreApplication::applicationDirPath()));
-		//if (file.open(QFile::ReadOnly));
-		//{
-		//	QXmlStreamReader xmlReader;
-			//if (xmlReader.name() == "document")
-			//if (file.open(QFile::ReadWrite | QFile::Append))
-			//{
-		if (file.open(QFile::WriteOnly | QFile::Append));
-				QXmlStreamWriter XmlWr(&file);
-
-				//XmlWr.setAutoFormatting(true); 
-				//XmlWr.writeStartDocument();
-				//XmlWr.writeStartElement("doc");
-				XmlWr.writeStartElement("param");
-				XmlWr.writeAttribute("name", (mnemonica_edit->currentText()));
-
-
-				for (int i = 0; i < List_extradition1->count(); i++)
-				{
-					PSHM_tab = List_extradition1->item(i)->text();
-					PSHM_t += PSHM_tab + ",";
-				}
-				XmlWr.writeAttribute("PSHM", (PSHM_t));
-				for (int i = 0; i < List_extradition2->count(); i++)
-				{
-					MSHM_tab = List_extradition2->item(0)->text();
-					MSHM_t +=  MSHM_tab + ",";
-				}
-				XmlWr.writeAttribute("MSHM", (MSHM_t));
-				
-				XmlWr.writeEndElement();
-			//	XmlWr.writeEndElement();
-			//}
-		//}
-	file.close();
-}
-
-
-/*void MainWidget::wrXML() //записывает, но только в конец файла 
-{
-	QFile file(QString("%1/command111.xml").arg(QCoreApplication::applicationDirPath()));
-	
-	if (file.open(QFile::ReadOnly | QFile::Text));
-	QXmlStreamReader xmlR;
-	xmlR.setDevice(&file);
-	//xmlR.readNextStartElement();
-	while (!xmlR.atEnd())
+	tmp_name = mnemonica_edit->currentText();
+	QString PSHM_add = "";
+	QString PSHM_add1 = "";
+	for (int i = 0; i < List_extradition1->count(); i++)
 	{
-		xmlR.readNextStartElement();
-		if (xmlR.name() == "param")
-		{
-			writerXml();
-			break;
-		}
+		PSHM_add1 = List_extradition1->item(i)->text();
+		PSHM_add += PSHM_add1 + ",";
 	}
-	
-}*/
+	if (List_extradition1->count())
+		PSHM_add.chop(1);
+	tmp_mnemonic.PSHM = (QStringList() << PSHM_add);
+	///МШМ
+	QString MSHM_add = "";
+	QString MSHM_add1 = "";
+	for (int i = 0; i < List_extradition2->count(); i++)
+	{
+		MSHM_add1 = List_extradition2->item(i)->text();
+		MSHM_add += MSHM_add1 + ",";
+	}
+	if (List_extradition2->count())
+		MSHM_add.chop(1);
+	tmp_mnemonic.MSHM = (QStringList() << MSHM_add);
+	mnemonics.insert(tmp_name, tmp_mnemonic);
+	XMLF();
+	parseXml();
+	mnemonica_edit->setListData(mnemonics.keys());
+}
+
+/// Запись в файл
+void MainWidget::XMLF()
+{
+	Mnemonic value;
+	QStringList val = mnemonics.keys();
+	QFile file(QString("%1/command.xml").arg(QCoreApplication::applicationDirPath()));
+	if (file.open(QFile::WriteOnly));
+	{
+		QXmlStreamWriter XmlWr(&file);
+		XmlWr.setAutoFormatting(true);
+		XmlWr.writeStartDocument();
+		XmlWr.writeStartElement("document");
+		
+		for (int i = 0; i< val.length(); i++)
+		{
+			XmlWr.writeStartElement("param");
+			XmlWr.writeAttribute("name", val[i]);
+			
+			value = mnemonics.value(val[i]);
+			XmlWr.writeAttribute("PSHM", value.PSHM[0]);
+			XmlWr.writeAttribute("MSHM", value.MSHM[0]);
+			XmlWr.writeEndElement();	
+		}	
+		XmlWr.writeEndElement();
+		XmlWr.writeEndDocument();
+	}
+}
 
 void QueryThread::run()
 {
