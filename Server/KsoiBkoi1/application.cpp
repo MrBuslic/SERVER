@@ -192,9 +192,9 @@ MApplication::MApplication(QObject *parent)
 		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
 
-		mon_thread = new Monitor_Thread();
-		connect(mon_thread, &Monitor_Thread::toLogsList, this, &MApplication::toLogsList, Qt::BlockingQueuedConnection);
-		mon_thread->start();
+		//mon_thread = new Monitor_Thread(**tmp_omni);
+		//connect(mon_thread, &Monitor_Thread::toLogsList, this, &MApplication::toLogsList, Qt::BlockingQueuedConnection);
+		//mon_thread->start();
 
 		SRMinit::Instance();
 		//addModule<SCHWARZModule>();

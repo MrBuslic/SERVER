@@ -9,7 +9,7 @@ class Monitor_Thread : public QThread
 {
 	Q_OBJECT
 public:
-	Monitor_Thread();
+	Monitor_Thread(OMNIBUS_INTERFACE* _omni_ptr);
 	void run();
 private:
 	typedef std::unique_ptr<OMNIBUS_INTERFACE> OMNI_PTR;

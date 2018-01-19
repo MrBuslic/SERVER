@@ -1,8 +1,8 @@
 #include "MonitorThread.h"
 
-Monitor_Thread::Monitor_Thread()
+Monitor_Thread::Monitor_Thread(OMNIBUS_INTERFACE* _omni_ptr)
 {
-	omnibus = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_1, CORE_1));
+	omnibus = OMNI_PTR(_omni_ptr);
 	omnibus->addMonitor();
 }
 
