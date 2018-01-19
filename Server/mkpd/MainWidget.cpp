@@ -449,7 +449,7 @@ MainWidget::~MainWidget()
 void MainWidget::parseXml()
 {
 	mnemonics.clear();
-	QFile file(QString("%1/command12.xml").arg(QCoreApplication::applicationDirPath()));
+	QFile file(QString("%1/command.xml").arg(QCoreApplication::applicationDirPath()));
 	if (file.open(QFile::ReadOnly | QFile::Text)) 
 		//return;
 	{
@@ -508,7 +508,7 @@ void MainWidget::XMLF()
 {
 	Mnemonic value;
 	QStringList val = mnemonics.keys();
-	QFile file(QString("%1/command12.xml").arg(QCoreApplication::applicationDirPath()));
+	QFile file(QString("%1/command.xml").arg(QCoreApplication::applicationDirPath()));
 	if (file.open(QFile::WriteOnly));
 	{
 		QXmlStreamWriter XmlWr(&file);
