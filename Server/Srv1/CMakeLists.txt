@@ -127,6 +127,8 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 source_group(MOC FILES ${MOC_SOURCES})
 
+add_definitions(-DSEQREAD_COMM)
+
 add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
 target_link_libraries (comapp1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES} 
 											 unmosc5_32.lib unfoi_32.lib 
