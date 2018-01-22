@@ -81,7 +81,31 @@ public:
 	
 public slots:
 	void getPI8Data();
-	void startTimer() { emit startPI8Timer(); }
+	void startTimer()
+	{ 
+		sendCommand("Получить данные ПИ8");
+		getReport();
+		QFile file_pi8(PI8_full_file_name_);
+		if (PI8_write_mode_)
+		{
+			if (!file_pi8.open(QIODevice::Append))
+			{
+				message_list_.append("Ошибка открытия файла для данных ПИ8");
+				throw std::exception("Ошибка открытия файла для данных ПИ8");
+			}
+		}
+		else
+		{
+			if (!file_pi8.open(QIODevice::WriteOnly))
+			{
+				message_list_.append("Ошибка открытия файла для данных ПИ8");
+				throw std::exception("Ошибка открытия файла для данных ПИ8");
+			}
+		}
+		file_pi8.write(last_PI8_data_);
+		file_pi8.close();
+		emit startPI8Timer();
+	}
 	void stopPTimer() { emit stopPI8Timer(); }
 
 private:

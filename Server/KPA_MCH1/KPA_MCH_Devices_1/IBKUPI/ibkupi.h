@@ -28,17 +28,17 @@ public:
 	QString get_mko_bufer_str();
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
 	// 01, 02, 10, 11, 20, 30, 31, 32, 33, 41, 42, 50, 51, 52, 53_3, 54
-	int sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
+	quint16 sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
 	// 13, 15, 53_1, 53_2, 56
-	int sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2 = 0, quint32 additional_block_3 = 0);
+	quint16 sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2 = 0, quint32 additional_block_3 = 0);
 	// 12
-	int sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words = QList<quint16>());
+	quint16 sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words = QList<quint16>());
 	// 14, 40
-	int sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
+	quint16 sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
 	// 55
-	int sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
-	void waitForCanSend();
-	int getReport(const QString &name, int waiting_time_max = 30000, quint16 expected_data = 0);
+	quint16 sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
+	
+	int getReport(const QString &name, quint16 comm_number, int waiting_time_max = 30000, quint16 expected_data = 0);
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
 	QList<quint16> makeCodeSev();
@@ -56,6 +56,7 @@ public:
 	QList<int> get_message_from_baloi();
 	const QList<int> message_to_baloi_;
 	const QList<int> message_from_baloi_;
+	void set_command_counter(quint16 new_command_counter) { command_counter_ = new_command_counter; }
 	
 private:
 	void createCommandList();
@@ -90,6 +91,8 @@ private:
 	//для очереди комманд
 	QQueue<IbkupiCommand> command_queue_;
 	void checkCanSendCommand();
+	void waitForCanSend();
+	void waitForCommand(quint16 commnum);
 
 	QMap<QString, quint16> message_to_baloi_list_;
 	QMap<QString, quint16> message_from_baloi_list_;
@@ -114,12 +117,17 @@ private:
 	quint16 baloi_msg_block_size_;
 
 	HANDLE can_send_command_;
+	HANDLE command_sent_;
 
 	QTimer msg_timer_;
+
+	quint16 command_counter_;
+	quint16 makeNewCommandNumber();
 
 public slots:
 void start_timer() { emit startTimer(); }
 void stop_timer() { emit stopTimer(); }
+
 
 private slots:
 	virtual int send();

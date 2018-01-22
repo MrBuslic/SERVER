@@ -139,3 +139,12 @@ int KsusRack::waitForEvent(HANDLE *expected_event, int waiting_time_max, bool re
 			 return OTHER_ERROR;
 	}
 }
+
+void KsusRack::smartSleep(quint16 wait_time)
+{
+	for (DWORD i = 0; i <= wait_time; i = i + 100)
+	{
+		Sleep(100);
+		QCoreApplication::processEvents();
+	}
+}

@@ -15,7 +15,8 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	incoming_report_size_(0),
 	sent_baloi_message_(0x0000),
 	expected_baloi_message_(0x0000),
-	baloi_rns_(0)
+	baloi_rns_(0),
+	command_counter_(0)
 {
 	createReportList();
 	IbkupiCommand::report_list_ = report_list_;
@@ -34,11 +35,30 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	ignored_baloi_messages_[4] = 0x0000;
 
 	can_send_command_ = CreateEvent(NULL, TRUE, TRUE, NULL);
+	command_sent_ = CreateEvent(NULL, TRUE, FALSE, NULL);
 
 	msg_timer_.setInterval(2000);
 	connect(this, SIGNAL(startTimer()), &msg_timer_, SLOT(start()));
 	connect(this, SIGNAL(stopTimer()), &msg_timer_, SLOT(stop()));
 	connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
+
+	if (QDir().exists(QCoreApplication::applicationDirPath() + "/ПИ8"))
+	{
+		qDebug() << "Директория файлов ПИ8 найдена";
+	}
+		else
+		{
+			qDebug() << "Директория ПИ8 не найдена";
+			if (QDir().mkdir(QCoreApplication::applicationDirPath() + "/ПИ8"))
+			{
+				qDebug() << "Директория ПИ8 создана";
+			}
+			else
+			{
+				qDebug() << "Директория ПИ8 - ошибка создания";
+			}
+		}
+
 }
 
 void Ibkupi::createCommandList()
@@ -318,7 +338,7 @@ void Ibkupi::createParametersLists()
 }
 
 // 01, 02, 10, 11, 20, 30, 31, 32, 33, 41, 42, 50, 51, 52, 53_3, 54
-int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2)
+quint16 Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
@@ -337,14 +357,17 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 	if(last_command_.kop_ == 0x54)
 		last_command_.message_stream_ << quint16(additional_block_2);
 	
+	quint16 commnum = makeNewCommandNumber();
+	last_command_.set_command_number(commnum);
+
 	command_queue_.enqueue(last_command_);
 	checkCanSendCommand();
 	
-	return SUCCESS;
+	return commnum;
 }
 
 // 13, 15, 53_1, 53_2, 56
-int Ibkupi::sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2, quint32 additional_block_3)
+quint16 Ibkupi::sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2, quint32 additional_block_3)
 {
 	
 	if(!command_list_.contains(name))
@@ -370,15 +393,18 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, char *filename
 		last_command_.message_stream_ << quint8(additional_block_1) << quint16(additional_block_2);
 	if(filename != nullptr)
 		last_command_.message_block_.append(filename);
+
+	quint16 commnum = makeNewCommandNumber();
+	last_command_.set_command_number(commnum);
 	
 	command_queue_.enqueue(last_command_);
 	checkCanSendCommand();
 
-	return SUCCESS;
+	return commnum;
 }
 
 // 12
-int Ibkupi::sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words)
+quint16 Ibkupi::sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
@@ -393,14 +419,17 @@ int Ibkupi::sendCommand(QString name, bool read_mode, quint8 address, quint8 sub
 			last_command_.message_stream_ << data_words[i];
 	}
 	
+	quint16 commnum = makeNewCommandNumber();
+	last_command_.set_command_number(commnum);
+
 	command_queue_.enqueue(last_command_);
 	checkCanSendCommand();
 
-	return SUCCESS;
+	return commnum;
 }
 
 // 14, 40
-int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array)
+quint16 Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИБКУПИ");
@@ -416,15 +445,18 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 		last_command_.message_stream_ << quint16(additional_block_1) << quint16(additional_block_2);
 	last_command_.message_block_.append(data_array);
 	//last_command_.message_stream_ << data_array;
+
+	quint16 commnum = makeNewCommandNumber();
+	last_command_.set_command_number(commnum);
 	
 	command_queue_.enqueue(last_command_);
 	checkCanSendCommand();
 
-	return SUCCESS;
+	return commnum;
 }
 
 // 55
-int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words)
+quint16 Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");
@@ -441,10 +473,13 @@ int Ibkupi::sendCommand(QString name, quint32 additional_block_1, quint32 additi
 	if(additional_block_1 == 1)
 		sent_baloi_message_ = data_words[0];
 
+	quint16 commnum = makeNewCommandNumber();
+	last_command_.set_command_number(commnum);
+
 	command_queue_.enqueue(last_command_);
 	checkCanSendCommand();
 
-	return SUCCESS;
+	return commnum;
 }
 
 void Ibkupi::checkCanSendCommand()
@@ -475,12 +510,33 @@ int Ibkupi::send()
 	temp_command.message_stream_ << quint16(temp_command.message_block_.size() - sizeof(quint16));
 	this->write(temp_command.message_block_);
 	qDebug() << QString("kop sent: %1, time: ").arg(temp_command.kop_) << QTime::currentTime().toString();
+	SetEvent(command_sent_);
 	return 0;
 }
 
-
-int Ibkupi::getReport(const QString &name, int waiting_time_max, quint16 expected_data)
+void Ibkupi::waitForCommand(quint16 commnum)
 {
+	int res;
+	while (res != 0)
+	{
+		if (waitForEvent(&command_sent_, 5000, false) == 0)
+		{
+			if (command_queue_.head().get_command_number() == commnum)
+			{
+				res = 0;
+				ResetEvent(command_sent_);
+			}
+		}
+		
+	}
+	
+}
+
+
+int Ibkupi::getReport(const QString &name, quint16 command_number, int waiting_time_max, quint16 expected_data)
+{
+	waitForCommand(command_number);
+	
 	if(!report_list_.contains(name))
 		throw std::exception("Недопустимое название донесения ИБКУПИ");
 
@@ -888,4 +944,14 @@ void Ibkupi::msg_ping()
 	qDebug() << "timer hit, queue size: " << command_queue_.size();
 	getReport("Состояние ИБКУПИ", 5000);
 	getReport("Выдано сообщение МКО", 5000, command_word);
+}
+
+quint16 Ibkupi::makeNewCommandNumber()
+{
+	if (command_counter_ == 0xFFFF)
+		command_counter_ = 0;
+	else
+		command_counter_++;
+
+	return command_counter_;
 }

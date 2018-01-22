@@ -27,6 +27,7 @@ public:
 	void clearMessageList() { message_list_.clear(); }
 	void setIp(const QString&ip) { ip_ = ip; }
 	void setPort(quint16 port) { port_ = port; }
+	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мсек
 	
 private:
 	QString ip_;

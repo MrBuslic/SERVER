@@ -12,7 +12,8 @@ IbkupiCommand::IbkupiCommand() :
 	message_stream_(&message_block_, QIODevice::WriteOnly),
 	report_(0),
 	check_field1_(0),
-	check_field2_(0)
+	check_field2_(0),
+	command_number_(0)
 {
 	message_stream_.setByteOrder(QDataStream::LittleEndian);
 	message_stream_.setVersion(QDataStream::Qt_4_3);
@@ -24,7 +25,8 @@ IbkupiCommand::IbkupiCommand(quint8 kop, QString report, quint32 check_field1, q
 	message_stream_(&message_block_, QIODevice::WriteOnly),
 	report_(report_list_.value(report)),
 	check_field1_(check_field1),
-	check_field2_(check_field2)
+	check_field2_(check_field2),
+	command_number_(0)
 {
 	message_stream_.setByteOrder(QDataStream::LittleEndian);
 	message_stream_.setVersion(QDataStream::Qt_4_3);
