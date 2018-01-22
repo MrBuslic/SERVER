@@ -93,7 +93,7 @@ class SCPIDevice : public QThread, public HWDevice
 {
 	Q_OBJECT
 public:
-	SCPIDevice(const char* _addr) : HWDevice(ViRsrc(_addr))
+	SCPIDevice(const char* _addr) : HWDevice(ViRsrc(_addr)), append_channel(true)
 	{
 		QString tmp_addr(_addr);
 		QStringList tmp_addr_list = tmp_addr.split(":");
@@ -114,7 +114,30 @@ public:
 	///Добавочная строка при выдаче команд (модульный Agilent требует передачи номера канала)
 	QString add_str;
 	QMutex ps_mutex;
-public slots:
+protected:
+	class ChannelSuffixDisabler
+	{
+		SCPIDevice* owner;
+	public:
+		ChannelSuffixDisabler(SCPIDevice* parent) : owner(parent)
+		{
+			owner->append_channel = false;
+		}
+
+		~ChannelSuffixDisabler()
+		{
+			owner->append_channel = true;
+		}
+	};
+
+	bool append_channel;
+public:
+	ChannelSuffixDisabler GetChanSuffixDisabler()
+	{
+		return ChannelSuffixDisabler(this);
+	}
+
+	public slots:
 	void sendCommandSlot(QString command);
 	void queryCommandSlot(QString command, QString* result);
 signals:

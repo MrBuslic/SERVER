@@ -24,9 +24,14 @@ void SCPIDevice::queryCommandSlot(QString command, QString* result)
 {
 	if (scpi_socket.bytesAvailable() != 0)
 		scpi_socket.readAll();
-	QString tmp_str = add_str;
-	if ((add_str != "") && (!command.contains(" ")))
-		tmp_str.remove(0, 1);
+
+	QString tmp_str;
+	if (append_channel && !command.startsWith("*"))
+	{
+		tmp_str = add_str;
+		if (!add_str.isEmpty() && (!command.contains(" ")))
+			tmp_str.remove(0, 1);
+	}
 
 	QString tmp_command = command + tmp_str + "\r\n";
 	scpi_socket.write(tmp_command.toLocal8Bit());
@@ -45,9 +50,13 @@ void SCPIDevice::queryCommandSlot(QString command, QString* result)
 ///Отправка команды
 void SCPIDevice::sendCommandSlot(QString command)
 {
-	QString tmp_str = add_str;
-	if ((add_str != "") && (!command.contains(" ")))
-		tmp_str.remove(0, 1);
+	QString tmp_str;
+	if (append_channel && !command.startsWith("*"))
+	{
+		tmp_str = add_str;
+		if (!add_str.isEmpty() && (!command.contains(" ")))
+			tmp_str.remove(0, 1);
+	}
 	scpi_socket.write((command + tmp_str + "\r\n").toLatin1());
 	if (!scpi_socket.waitForBytesWritten(3000))
 		throw std::exception(QString("Ошибка передачи данных %1 %2").\

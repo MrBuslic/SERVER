@@ -89,6 +89,7 @@ double PSModuleDevice::PS_GET_CURR()
 
 void PSModuleDevice::PS_SET_POMEH(double _volt, double topstar, int freq)
 {
+	sendCommand(QString("OUTP OFF"));
 	sendCommand(QString("ARB:FUNC:TYPE VOLT"));
 	sendCommand(QString("ARB:FUNC:SHAP PULS"));
 	sendCommand(QString("ARB:CURR:PULS:STAR 2"));
@@ -104,7 +105,10 @@ void PSModuleDevice::PS_SET_POMEH(double _volt, double topstar, int freq)
 
 	sendCommand(QString("ARB:COUN INF"));
 	sendCommand(QString("VOLT:MODE ARB"));
-	sendCommand(QString("TRIG:ARB:SOUR BUS"));
+	{
+		auto disabler = GetChanSuffixDisabler();
+		sendCommand(QString("TRIG:ARB:SOUR BUS"));
+	}
 	sendCommand(QString("OUTP ON"));
 	sendCommand(QString("INIT:TRAN"));
 	sendCommand(QString("*TRG"));
@@ -189,7 +193,7 @@ bool PSModule::selfTest(const QString& device)
 SorensenDevice::SorensenDevice(char* _addr) \
 	: PSModuleDevice(_addr)
 {
-	sendCommand(QString("*ADR %1\r\n").arg(PSModule::ps_num));
+	sendCommand(QString("*ADR %1").arg(PSModule::ps_num));
 }
 
 AgilentDevice::AgilentDevice(char* _addr) \
