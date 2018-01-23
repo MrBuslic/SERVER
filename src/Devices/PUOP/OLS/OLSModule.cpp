@@ -102,7 +102,7 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 		//SErrorLog::Instance().writeln("string end mutex unlocked from ols");
 	}
 		
-	if ((stateKR & 0xF) || (stateKF & 0xF))
+	if (stateKR & 0xF)
 	{
 		OLSModuleDevice::received++;
 		unsigned int device_slot;
