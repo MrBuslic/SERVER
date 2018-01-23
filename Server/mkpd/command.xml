@@ -24,7 +24,6 @@
     <param name="ВклС1" PSHM="ПШМ0" MSHM="МШМ0"/>
     <param name="ВклС2" PSHM="ПШМ0" MSHM="МШМ1"/>
     <param name="ВыклС" PSHM="ПШМ0" MSHM="МШМ2"/>
-    <param name="Ньюмнем" PSHM="ПШМ10" MSHM="МШМ4"/>
     <param name="Х-03" PSHM="ПШМ1" MSHM="МШМ2"/>
     <param name="Х-09" PSHM="ПШМ1" MSHM="МШМ7"/>
     <param name="Х1-07" PSHM="ПШМ11" MSHM="МШМ3"/>
