@@ -183,7 +183,7 @@ bool PSH3620ModuleDevice::SelfTest()
 PSH3620Module::PSH3620Module()
 {
 	AddDevice<PSH3620ModuleDevice>("PSH-3620",
-		SettingsManager("Cometa", "МКПД").GetString("psh_port", "COM3").toLocal8Bit());
+		SettingsManager("Cometa", "СПО РМ АТА МКПД").GetString("psh_port", "COM3").toLocal8Bit());
 }
 
 bool PSH3620Module::selfTest(const QString& device)
