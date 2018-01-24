@@ -7,12 +7,13 @@
 //#include <QString>
 #include <QStringList>
 
-struct description_
+struct description
 {
 	quint16 report_kop_;
 	uint max_wait_time_;
 	quint16 check_data_;
 };
+
 struct IbkupiCommand
 {
 public:
@@ -22,8 +23,8 @@ public:
 	quint16 report_;
 	quint32 check_field1_;
 	quint32 check_field2_;
+	QList<description> report_descripsion_;
 	
-	//QList<description_> report_descripsion_;
 	IbkupiCommand();
 	IbkupiCommand(quint8 kop, QString report, quint32 check_field1 = 0x80000000, quint32 check_field2 = 0x00000000);
 	IbkupiCommand(const IbkupiCommand & obj);
@@ -33,6 +34,8 @@ public:
 	
  	const quint16 get_command_number() const { return command_number_; }
 	void set_command_number(quint16 new_command_number) { command_number_ = new_command_number; }
+	void set_report_descripsion(QList<description> new_description) { report_descripsion_.append(new_description); }
+
 private:
 	quint16 command_number_;
 	

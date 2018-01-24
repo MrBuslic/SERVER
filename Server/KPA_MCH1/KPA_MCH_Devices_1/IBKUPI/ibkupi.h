@@ -38,7 +38,7 @@ public:
 	// 55
 	quint16 sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
 	
-	int getReport(const QString &name, quint16 comm_number, int waiting_time_max = 30000, quint16 expected_data = 0);
+	int getReport(const QString &name, quint16 comm_number, int waiting_time_max = 30000, quint16 expected_data = 0, int command_waiting_time = 3000);
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
 	QList<quint16> makeCodeSev();
@@ -92,7 +92,7 @@ private:
 	QQueue<IbkupiCommand> command_queue_;
 	void checkCanSendCommand();
 	void waitForCanSend();
-	void waitForCommand(quint16 commnum);
+	int waitForCommand(quint16 commnum, int waiting_time);
 
 	QMap<QString, quint16> message_to_baloi_list_;
 	QMap<QString, quint16> message_from_baloi_list_;

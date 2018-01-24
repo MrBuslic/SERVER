@@ -13,6 +13,7 @@ IbkupiCommand::IbkupiCommand() :
 	report_(0),
 	check_field1_(0),
 	check_field2_(0),
+	report_descripsion_(),
 	command_number_(0)
 {
 	message_stream_.setByteOrder(QDataStream::LittleEndian);
@@ -26,6 +27,7 @@ IbkupiCommand::IbkupiCommand(quint8 kop, QString report, quint32 check_field1, q
 	report_(report_list_.value(report)),
 	check_field1_(check_field1),
 	check_field2_(check_field2),
+	report_descripsion_(),
 	command_number_(0)
 {
 	message_stream_.setByteOrder(QDataStream::LittleEndian);

@@ -5,6 +5,7 @@
 
 #include <QDataStream>
 #include <QTimer>
+#include <QFile>
 #include "ksusrack.h"
 #include "pkmtcommand.h"
 

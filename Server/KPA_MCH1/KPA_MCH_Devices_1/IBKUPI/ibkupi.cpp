@@ -63,11 +63,23 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 
 void Ibkupi::createCommandList()
 {
-	command_list_.insert("Привести в исходное состояние", IbkupiCommand(0x01, "Состояние ИБКУПИ", 0x00000001));
-	command_list_.insert("Сообщить текущее состояние", IbkupiCommand(0x02, "Состояние ИБКУПИ"));
+	IbkupiCommand temp;
+	QList<description> tmp_description_list_1;
+	tmp_description_list_1[0].report_kop_ << 0xA1;
+	tmp_description_list_1[0].max_wait_time_ << 30000;
 
+	command_list_.insert("Привести в исходное состояние", IbkupiCommand(0x01, "Состояние ИБКУПИ", 0x00000001));
+	temp = command_list_.value("Привести в исходное состояние");
+	temp.set_report_descripsion(tmp_description_list_1);
+	command_list_.insert("Сообщить текущее состояние", IbkupiCommand(0x02, "Состояние ИБКУПИ"));
+	temp = command_list_.value("Сообщить текущее состояние");
+	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Подключить канал МКО", IbkupiCommand(0x10, "Состояние ИБКУПИ", 0x00000120));
+	temp = command_list_.value("Подключить канал МКО");
+	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Отключить канал МКО", IbkupiCommand(0x11, "Состояние ИБКУПИ", 0x00000020, 0x00000100));
+	temp = command_list_.value("Отключить канал МКО");
+	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Передать сообщение по МКО", IbkupiCommand(0x12, "Выдано сообщение МКО", 0x80000020));
 	command_list_.insert("Передать сообщение по МКО из заданного файла", IbkupiCommand(0x13, "Выдано сообщение МКО", 0x00000220));
 	command_list_.insert("Передать пакет сообщений по МКО", IbkupiCommand(0x14, "Выдан пакет сообщений МКО", 0x00000210));
@@ -514,8 +526,10 @@ int Ibkupi::send()
 	return 0;
 }
 
-void Ibkupi::waitForCommand(quint16 commnum)
+int Ibkupi::waitForCommand(quint16 commnum, int waiting_time)
 {
+	QTime comm_time;
+	comm_time.start();
 	int res;
 	while (res != 0)
 	{
@@ -523,19 +537,29 @@ void Ibkupi::waitForCommand(quint16 commnum)
 		{
 			if (command_queue_.head().get_command_number() == commnum)
 			{
-				res = 0;
+				res = SUCCESS;
 				ResetEvent(command_sent_);
 			}
 		}
-		
+		if (comm_time.elapsed() >= waiting_time)
+		{
+			res = DRIVER_ERROR;
+			break;
+		}
 	}
-	
+	return res;
 }
 
 
-int Ibkupi::getReport(const QString &name, quint16 command_number, int waiting_time_max, quint16 expected_data)
+int Ibkupi::getReport(const QString &name, quint16 command_number, int waiting_time_max, quint16 expected_data, int command_waiting_time)
 {
-	waitForCommand(command_number);
+	int res;
+	res = waitForCommand(command_number, command_waiting_time);
+	if (res)
+	{
+		throw std::exception("Превышено время ожидания отправки команды");
+		return DRIVER_ERROR;
+	}
 	
 	if(!report_list_.contains(name))
 		throw std::exception("Недопустимое название донесения ИБКУПИ");
@@ -549,7 +573,7 @@ int Ibkupi::getReport(const QString &name, quint16 command_number, int waiting_t
 
 	if(!report_queue_.size())
 	{
-		int res = waitForEvent(&ready_read_event_, waiting_time_max);
+		res = waitForEvent(&ready_read_event_, waiting_time_max);
 		if(res)
 			return res;
 	}
