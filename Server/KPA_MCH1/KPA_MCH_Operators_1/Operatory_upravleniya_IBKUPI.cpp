@@ -22,10 +22,10 @@ int MApplication::PRIVESTI_IBKUPI_V_ISX()
 		return LOGIC_ERROR;
 
 	int res;
-	quint16 commNum;
-	commNum = ibkupi_.sendCommand("Привести в исходное состояние");
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Привести в исходное состояние");
 	Sleep(5000);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
+	res = ibkupi_.getReportForComm(sent_command);
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -37,7 +37,7 @@ int MApplication::PODKLYUCHIT_MKO_IBKUPI()
 
 	int res;
 	quint16 commNum;
-	commNum = ibkupi_.sendCommand("Подключить канал МКО");
+	//commNum = ibkupi_.sendCommand("Подключить канал МКО");
 	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
 	showKsusRackMessages(ibkupi_);
 	return res;
@@ -50,7 +50,7 @@ int MApplication::OTKLYUCHIT_MKO_IBKUPI()
 
 	int res;
 	quint16 commNum;
-	commNum = ibkupi_.sendCommand("Отключить канал МКО");
+	//commNum = ibkupi_.sendCommand("Отключить канал МКО");
 	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
 	showKsusRackMessages(ibkupi_);
 	return res;
@@ -96,7 +96,7 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 	QList<quint16> data_words;
 	foreach(QVariant buf, SD1)
 		data_words.append(buf.toUInt());
-	commNum = ibkupi_.sendCommand("Передать сообщение по МКО", false, A, P_A, data_words.size(), data_words);
+	//commNum = ibkupi_.sendCommand("Передать сообщение по МКО", false, A, P_A, data_words.size(), data_words);
 	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
 	if(!res)
 	{
@@ -133,7 +133,7 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	quint16 commNum;
 	quint16 command_word = ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD);
 	ibkupi_.sendCommand("Передать сообщение по МКО", true, A, P_A, CHSD);
-	res = ibkupi_.getReport("Состояние ИБКУПИ");
+	//res = ibkupi_.getReport("Состояние ИБКУПИ");
 	if(!res)
 		res = ibkupi_.getReport("Выдано сообщение МКО", 10000, command_word);
 	if(!res)
@@ -167,7 +167,7 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 	int res;
 	quint16 command_word = ibkupi_.makeMkoCommandWord(true, A, 0, ibkupi_.get_f4commands_list().value(IMYA));
 	ibkupi_.sendCommand("Передать сообщение по МКО", true, A, 0, ibkupi_.get_f4commands_list().value(IMYA));
-	res = ibkupi_.getReport("Состояние ИБКУПИ");
+	//res = ibkupi_.getReport("Состояние ИБКУПИ");
 	if(!res)
 		res = ibkupi_.getReport("Выдано сообщение МКО", 10000, command_word);
 
@@ -355,7 +355,7 @@ int MApplication::VKLYUCHIT_CIKL_OPROS()
 
 	int res;
 	ibkupi_.sendCommand("Циклический опрос МКО", 3);
-	res = ibkupi_.getReport("Состояние ИБКУПИ");
+	//res = ibkupi_.getReport("Состояние ИБКУПИ");
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -399,7 +399,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 		}
 		ibkupi_.sendCommand("Загрузить данные ПИ8", pos, temp.size(), temp);
 		Sleep(2000);
-		res = ibkupi_.getReport("Состояние ИБКУПИ");
+		//res = ibkupi_.getReport("Состояние ИБКУПИ");
 		if (res)
 			break;
 	}
@@ -474,7 +474,7 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 	for (DWORD i = 0; i <= VREMYA_OZHIDANIYA; i++)
 	{
 		Sleep(1000);
-		res = ibkupi_.getReport("Состояние передачи ПИ8");
+		//res = ibkupi_.getReport("Состояние передачи ПИ8");
 		if (res)
 			break;
 	}

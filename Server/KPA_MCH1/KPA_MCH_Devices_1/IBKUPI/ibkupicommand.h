@@ -35,7 +35,7 @@ public:
  	const quint16 get_command_number() const { return command_number_; }
 	void set_command_number(quint16 new_command_number) { command_number_ = new_command_number; }
 	void set_report_descripsion(QList<description> new_description) { report_descripsion_.append(new_description); }
-
+	void set_descripsion_check_data(quint16 new_check_data, int description_pos = 1) { report_descripsion_[description_pos].check_data_ = new_check_data; }
 private:
 	quint16 command_number_;
 	

@@ -28,17 +28,18 @@ public:
 	QString get_mko_bufer_str();
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
 	// 01, 02, 10, 11, 20, 30, 31, 32, 33, 41, 42, 50, 51, 52, 53_3, 54
-	quint16 sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
+	IbkupiCommand sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
 	// 13, 15, 53_1, 53_2, 56
-	quint16 sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2 = 0, quint32 additional_block_3 = 0);
+	IbkupiCommand sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2 = 0, quint32 additional_block_3 = 0);
 	// 12
-	quint16 sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words = QList<quint16>());
+	IbkupiCommand sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words = QList<quint16>());
 	// 14, 40
-	quint16 sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
+	IbkupiCommand sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
 	// 55
-	quint16 sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
+	IbkupiCommand sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
 	
 	int getReport(const QString &name, quint16 comm_number, int waiting_time_max = 30000, quint16 expected_data = 0, int command_waiting_time = 3000);
+	int getReportForComm(const IbkupiCommand &sent_comm, int report_waiting_time = 30000, int command_waiting_time = 30000);
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
 	QList<quint16> makeCodeSev();
@@ -61,6 +62,7 @@ public:
 private:
 	void createCommandList();
 	void createReportList();
+	void createReportListReverse();
 	void createBaloiMaps();
 	void createRelayCommandList();
 	void createIbkupiParametersList();
@@ -87,6 +89,7 @@ private:
 	quint16 os_;
 	QMap<QString, IbkupiCommand> command_list_;
 	QMap<QString, quint16> report_list_;
+	QMap<quint16, QString> report_list_reverse_;
 	QQueue<IbkupiReport> report_queue_;
 	//для очереди комманд
 	QQueue<IbkupiCommand> command_queue_;
