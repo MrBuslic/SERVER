@@ -364,7 +364,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 {
 	if (checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-	
+
 	int res = LOGIC_ERROR;
 	QByteArray pi8_data;
 	QString full_file_name = QCoreApplication::applicationDirPath() + QString("/ПИ8/%1.bin").arg(NAZVANIE_FAJLA);
@@ -379,7 +379,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 	pi8_data_stream.setByteOrder(QDataStream::LittleEndian);
 	pi8_data_stream.setVersion(QDataStream::Qt_4_3);
 	pi8_data_stream >> pi8_data;*/
-	for (int i = 1; i < 40; i++)
+	for (int i = 0; i < 40; i++)
 	{
 		byte byte_ = 0x0;
 		pi8_data.append(byte_);
@@ -393,13 +393,19 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 	for (int pos = 0; pos < pi8_data_max; pos += 495)
 	{
 		QByteArray temp = pi8_data.mid(pos, 495);
-		for (int i = 0; i < temp.size(); i++)
+		for(int i = 0; i < temp.size(); i++)
 		{
-			temp[i] = (byte)((temp[i] * 0x0202020202 & 0x010884422010) % 1023);
+			quint8 buf = 0;
+			for(int k = 1, l = 0x80; k <= 0x80; k <<= 1, l >>= 1)
+			{
+				if(temp[i] & k)
+					buf |= l;
+			}
+			temp[i] = buf;
 		}
 		ibkupi_.sendCommand("Загрузить данные ПИ8", pos, temp.size(), temp);
 		Sleep(2000);
-		//res = ibkupi_.getReport("Состояние ИБКУПИ");
+		res = ibkupi_.getReport("Состояние ИБКУПИ");
 		if (res)
 			break;
 	}
