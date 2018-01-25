@@ -8,7 +8,6 @@ void RPC_comapp1_SLOT_Object::connect_to_server()
 	if (_sock->waitForConnected(3000))
 	{
 		connected = true;
-		connect(_sock.get(), SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
 		SRPCSignalClass::Instance().toLog("comapp1 slot connected");
 	}
 	else
@@ -33,17 +32,6 @@ void RPC_comapp1_SIGNAL_Object::connect_to_server()
 	{
 		connected = false;
 		SRPCSignalClass::Instance().toLog(QString("comapp1 signal connection failed %1 %2").arg(_sock->error()).arg(_sock->errorString()));
-	}
-}
-
-void RPC_comapp1_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
-{
-	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
-	{
-		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
-		connected = false;
-		reconnect_count = 0;
-		reconnect_timer.start(500);
 	}
 }
 

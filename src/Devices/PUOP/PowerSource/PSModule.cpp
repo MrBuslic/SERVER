@@ -49,6 +49,7 @@ void PSModuleDevice::PS_ON()
 
 void PSModuleDevice::PS_OFF()
 {
+	sendCommand(QString("ABOR:TRAN"));
 	sendCommand(QString("OUTP OFF"));
 }
 
@@ -114,6 +115,10 @@ void PSModuleDevice::PS_SET_POMEH(double _volt, double topstar, int freq)
 	sendCommand(QString("*TRG"));
 }
 
+void PSModuleDevice::PS_OFF_POMEH()
+{
+	sendCommand(QString("ABOR:TRAN"));
+}
 
 
 PSModule::PSModule()

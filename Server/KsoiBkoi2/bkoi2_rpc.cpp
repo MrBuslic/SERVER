@@ -534,6 +534,15 @@ int RPC_bkoi2_SLOT_Object::VKL_PIT_POMEXA_BKOI()
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VKL_PIT_POMEXA_BKOI");
 	return res.toInt();
 }
+int RPC_bkoi2_SLOT_Object::VYKL_PIT_POMEXA_BKOI()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VYKL_PIT_POMEXA_BKOI");
+	dynamic_call("VYKL_PIT_POMEXA_BKOI()", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VYKL_PIT_POMEXA_BKOI");
+	return res.toInt();
+}
 int RPC_bkoi2_SLOT_Object::VYKL_PIT_BKOI()
 {
 	if(!connected) return 1;
