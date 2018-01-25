@@ -112,6 +112,7 @@ void KsusRack::connectionError(KsusRackError error)
 
 int KsusRack::waitForEvent(HANDLE *expected_event, int waiting_time_max, bool reset_event)
 {
+	qDebug("entered waitForEvent, event: %d, time: %d", expected_event, QTime::currentTime().toString());
 	QTime waiting_time;
 	waiting_time.start();
 
@@ -135,6 +136,7 @@ int KsusRack::waitForEvent(HANDLE *expected_event, int waiting_time_max, bool re
 	default: message_list_.append(QString("Ошибка при получения сообщения %1").arg(objectName()));
 		return OTHER_ERROR;
 	}
+	qDebug("exited waitForEvent, event: %d, time: %d", expected_event, QTime::currentTime().toString());
 }
 
 void KsusRack::smartSleep(quint16 wait_time)

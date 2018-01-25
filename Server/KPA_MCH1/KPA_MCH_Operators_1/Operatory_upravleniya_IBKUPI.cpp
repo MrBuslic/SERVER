@@ -11,7 +11,6 @@ int MApplication::OTKLYUCHIT_IBKUPI()
 {
 	int res = ibkupi_.disconnectFromRack();
 	ibkupi_.set_command_counter(0);
-	//ibkupi_.stop_timer();
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -24,7 +23,7 @@ int MApplication::PRIVESTI_IBKUPI_V_ISX()
 	int res;
 	IbkupiCommand sent_command;
 	sent_command = ibkupi_.sendCommand("Привести в исходное состояние");
-	Sleep(5000);
+	ibkupi_.smartSleep(5000);
 	res = ibkupi_.getReportForComm(sent_command);
 	showKsusRackMessages(ibkupi_);
 	return res;
@@ -36,9 +35,9 @@ int MApplication::PODKLYUCHIT_MKO_IBKUPI()
 		return LOGIC_ERROR;
 
 	int res;
-	quint16 commNum;
-	//commNum = ibkupi_.sendCommand("Подключить канал МКО");
-	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Подключить канал МКО");
+	res = ibkupi_.getReportForComm(sent_command);
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -49,9 +48,9 @@ int MApplication::OTKLYUCHIT_MKO_IBKUPI()
 		return LOGIC_ERROR;
 
 	int res;
-	quint16 commNum;
-	//commNum = ibkupi_.sendCommand("Отключить канал МКО");
-	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Отключить канал МКО");
+	res = ibkupi_.getReportForComm(sent_command);
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -92,18 +91,19 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 		return ARGUMENT_ERROR;
 
 	int res;
-	quint16 commNum;
+	IbkupiCommand sent_command;
 	QList<quint16> data_words;
 	foreach(QVariant buf, SD1)
 		data_words.append(buf.toUInt());
-	//commNum = ibkupi_.sendCommand("Передать сообщение по МКО", false, A, P_A, data_words.size(), data_words);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", commNum);
+	sent_command = ibkupi_.sendCommand("Передать сообщение по МКО", false, A, P_A, data_words.size(), data_words);
+	res = ibkupi_.getReportForComm(sent_command);
+	/*
 	if(!res)
 	{
 		res = ibkupi_.getReport("Выдано сообщение МКО", commNum, 10000, ibkupi_.makeMkoCommandWord(false, A, P_A, data_words.size()));
 		//if(!res)
 			//toProtocol(QString("Линия МКО:%1 КС:%2 СД:%3").arg(ibkupi_.get_mko_line_str(), ibkupi_.makeMkoCommandWord(false, A, P_A, data_words.size())));
-	}
+	}*/
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -130,10 +130,11 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 		return ARGUMENT_ERROR;
 
 	int res;
-	quint16 commNum;
+	IbkupiCommand sent_command;
 	quint16 command_word = ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD);
-	ibkupi_.sendCommand("Передать сообщение по МКО", true, A, P_A, CHSD);
-	//res = ibkupi_.getReport("Состояние ИБКУПИ");
+	sent_command = ibkupi_.sendCommand("Передать сообщение по МКО", true, A, P_A, CHSD);
+	res = ibkupi_.getReportForComm(sent_command);
+	/*
 	if(!res)
 		res = ibkupi_.getReport("Выдано сообщение МКО", 10000, command_word);
 	if(!res)
@@ -142,7 +143,7 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 		res = ibkupi_.getReport("Значение параметра", 5000);
 		if(!res)
 			toProtocol(QString("СД:%1").arg(ibkupi_.get_mko_bufer_str()));
-	}
+	}*/
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -165,12 +166,14 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 		return ARGUMENT_ERROR;
 
 	int res;
+	IbkupiCommand sent_command;
 	quint16 command_word = ibkupi_.makeMkoCommandWord(true, A, 0, ibkupi_.get_f4commands_list().value(IMYA));
-	ibkupi_.sendCommand("Передать сообщение по МКО", true, A, 0, ibkupi_.get_f4commands_list().value(IMYA));
-	//res = ibkupi_.getReport("Состояние ИБКУПИ");
+	sent_command = ibkupi_.sendCommand("Передать сообщение по МКО", true, A, 0, ibkupi_.get_f4commands_list().value(IMYA));
+	res = ibkupi_.getReportForComm(sent_command);
+	/*
 	if(!res)
 		res = ibkupi_.getReport("Выдано сообщение МКО", 10000, command_word);
-
+	*/
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -193,10 +196,13 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 		return ARGUMENT_ERROR;
 
 	int res;
-	ibkupi_.sendCommand("Выполнить релейную команду", ibkupi_.get_relay_channel_list().value(VYX), ibkupi_.get_relay_command_list().value(IMYA));
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 10000);
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Выполнить релейную команду", ibkupi_.get_relay_channel_list().value(VYX), ibkupi_.get_relay_command_list().value(IMYA));
+	res = ibkupi_.getReportForComm(sent_command);
+	/*
 	if(!res)
 		res = ibkupi_.getReport("Выдана релейная команда", 10000);
+	*/
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -238,6 +244,7 @@ int MApplication::NACHAT_PRIEM_ZAPROS_13(QString KANAL)
 		return LOGIC_ERROR;
 
 	int res;
+	IbkupiCommand sent_command;
 	quint8 channel = 0x0;
 	if (KANAL == "Основной")
 		channel = 0x1;
@@ -250,16 +257,16 @@ int MApplication::NACHAT_PRIEM_ZAPROS_13(QString KANAL)
 			toProtocol("Неверно задан тип канала");
 		}
 	
-	ibkupi_.sendCommand("Начать приём Запрос 13", channel);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 10000);
+	sent_command = ibkupi_.sendCommand("Начать приём Запрос 13", channel);
+	res = ibkupi_.getReportForComm(sent_command, 13000);
 	if (res)
 	{
 		return LOGIC_ERROR;
 		toProtocol("Ошибка включения приёма Запроса 13");
 	}
-	//Sleep(3000);
-	ibkupi_.sendCommand("Обслуживание сигнала Запрос 13", 2, nullptr, 0);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 13000);
+	//ibkupi_.smartSleep(3000);
+	sent_command = ibkupi_.sendCommand("Обслуживание сигнала Запрос 13", 2, nullptr, 0);
+	res = ibkupi_.getReportForComm(sent_command, 13000);
 	
 	showKsusRackMessages(ibkupi_);
 	return res;
@@ -271,9 +278,10 @@ int MApplication::OSTANOVIT_PRIEM_ZAPROS_13()
 		return LOGIC_ERROR;
 
 	int res;
-	ibkupi_.sendCommand("Остановить приём Запрос 13");
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 13000);
-	Sleep(15000);
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Остановить приём Запрос 13");
+	res = ibkupi_.getReportForComm(sent_command, 13000);
+	ibkupi_.smartSleep(15000);
 	/*if(!res) {
 		ibkupi_.sendCommand("Привести в исходное состояние");
 		res = ibkupi_.getReport("Состояние ИБКУПИ");
@@ -302,17 +310,19 @@ int MApplication::PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1)
 		return ARGUMENT_ERROR;
 		
 	int res;
-
+	IbkupiCommand sent_command;
 	QList<quint16> baloi_message;
 	ibkupi_.makeBaloiMessage(baloi_message, KOD_SOOBSHHENIYA, SD1);
-	ibkupi_.sendCommand("Установить значение хранимого параметра", 1, baloi_message.size()*2, baloi_message.size()*2, baloi_message);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 10000);
+	sent_command = ibkupi_.sendCommand("Установить значение хранимого параметра", 1, baloi_message.size() * 2, baloi_message.size() * 2, baloi_message);
+	res = ibkupi_.getReportForComm(sent_command, 10000);
 	if(!res) {
-		//Sleep(100);
-		ibkupi_.sendCommand("Передать сообщение в БАЛОИ", 1, nullptr, 0);
-		res = ibkupi_.getReport("Состояние ИБКУПИ", 10000);
+		//ibkupi_.smartSleep(100);
+		sent_command = ibkupi_.sendCommand("Передать сообщение в БАЛОИ", 1, nullptr, 0);
+		res = ibkupi_.getReportForComm(sent_command, 10000);
+		/*
 		if(!res)
 			res = ibkupi_.getReport("Квитанция БАЛОИ", 10000);
+		*/
 	}
 
 	showKsusRackMessages(ibkupi_);
@@ -354,8 +364,9 @@ int MApplication::VKLYUCHIT_CIKL_OPROS()
 		return LOGIC_ERROR;
 
 	int res;
-	ibkupi_.sendCommand("Циклический опрос МКО", 3);
-	//res = ibkupi_.getReport("Состояние ИБКУПИ");
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Циклический опрос МКО", 3);
+	res = ibkupi_.getReportForComm(sent_command);
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -366,6 +377,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 		return LOGIC_ERROR;
 
 	int res = LOGIC_ERROR;
+	IbkupiCommand sent_command;
 	QByteArray pi8_data;
 	QString full_file_name = QCoreApplication::applicationDirPath() + QString("/ПИ8/%1.bin").arg(NAZVANIE_FAJLA);
 	QFile file_pi8(full_file_name);
@@ -403,9 +415,9 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 			}
 			temp[i] = buf;
 		}
-		ibkupi_.sendCommand("Загрузить данные ПИ8", pos, temp.size(), temp);
-		Sleep(2000);
-		res = ibkupi_.getReport("Состояние ИБКУПИ");
+		sent_command = ibkupi_.sendCommand("Загрузить данные ПИ8", pos, temp.size(), temp);
+		ibkupi_.smartSleep(2000);
+		res = ibkupi_.getReportForComm(sent_command);
 		if (res)
 			break;
 	}
@@ -428,7 +440,7 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 	transfer_mode_map["Однократная"] = 0x01;
 	transfer_mode_map["Непрерывная"] = 0x00;
 	int res;
-
+	IbkupiCommand sent_command;
 	quint8 transfer_mode = transfer_mode_map.value(REZHIM_VYDACHI);
 	quint8 channel_mode = 0x0;
 	QVariantList arg_list = NOMER_KANALA1_KODY_UPRAVLENIYA1;
@@ -443,8 +455,8 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 		channel_mode = channel_mode | buf;
 	}
 
-	ibkupi_.sendCommand("Начать передачу ПИ8", transfer_mode, channel_mode);
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 5000);
+	sent_command = ibkupi_.sendCommand("Начать передачу ПИ8", transfer_mode, channel_mode);
+	res = ibkupi_.getReportForComm(sent_command);
 	showKsusRackMessages(ibkupi_);
 	return res;
 }
@@ -455,8 +467,9 @@ int MApplication::OSTANOVIT_PEREDACHU_PI8()
 		return LOGIC_ERROR;
 	
 	int res;
-	ibkupi_.sendCommand("Остановить передачу ПИ8");
-	res = ibkupi_.getReport("Состояние ИБКУПИ", 5000);
+	IbkupiCommand sent_command;
+	sent_command = ibkupi_.sendCommand("Остановить передачу ПИ8");
+	res = ibkupi_.getReportForComm(sent_command);
 	/*if (!res)
 	{
 		ibkupi_.sendCommand("Привести в исходное состояние");
@@ -472,14 +485,14 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 		return LOGIC_ERROR;
 	int res;
 	//было
-	//DWORD sleep_time = VREMYA_OZHIDANIYA * 1000;
-	//for (DWORD i = 0; i <= sleep_time; i + 5000)
+	//DWORD ibkupi_.smartSleep_time = VREMYA_OZHIDANIYA * 1000;
+	//for (DWORD i = 0; i <= ibkupi_.smartSleep_time; i + 5000)
 	//{
-	//	Sleep(i);
+	//	ibkupi_.smartSleep(i);
 	//предлагаю так
 	for (DWORD i = 0; i <= VREMYA_OZHIDANIYA; i++)
 	{
-		Sleep(1000);
+		ibkupi_.smartSleep(1000);
 		//res = ibkupi_.getReport("Состояние передачи ПИ8");
 		if (res)
 			break;

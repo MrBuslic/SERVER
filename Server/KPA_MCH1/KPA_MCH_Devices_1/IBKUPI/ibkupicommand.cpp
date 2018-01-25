@@ -49,6 +49,8 @@ IbkupiCommand::IbkupiCommand(const IbkupiCommand & obj) :
 	report_ = obj.report_;
 	check_field1_ = obj.check_field1_;
 	check_field2_ = obj.check_field2_;
+	command_number_ = obj.command_number_;
+	report_descripsion_ = obj.report_descripsion_;
 }
 
 IbkupiCommand & IbkupiCommand::operator=(const IbkupiCommand & obj)
@@ -65,5 +67,8 @@ IbkupiCommand & IbkupiCommand::operator=(const IbkupiCommand & obj)
 	report_ = obj.report_;
 	check_field1_ = obj.check_field1_;
 	check_field2_ = obj.check_field2_;
+	command_number_ = obj.command_number_;
+	report_descripsion_ = obj.report_descripsion_;
+	
 	return *this;
 }

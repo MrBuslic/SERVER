@@ -38,7 +38,7 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	can_send_command_ = CreateEvent(NULL, TRUE, TRUE, NULL);
 	command_sent_ = CreateEvent(NULL, TRUE, FALSE, NULL);
 
-	msg_timer_.setInterval(2000);
+	msg_timer_.setInterval(10000);
 	connect(this, SIGNAL(startTimer()), &msg_timer_, SLOT(start()));
 	connect(this, SIGNAL(stopTimer()), &msg_timer_, SLOT(stop()));
 	connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
@@ -65,10 +65,13 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 void Ibkupi::createCommandList()
 {
 	IbkupiCommand temp;
+	description first_report_discr;
+	first_report_discr.report_kop_ = 0xA1;
+	first_report_discr.max_wait_time_ = 30000;
+	first_report_discr.check_data_ = 0;
 	QList<description> tmp_description_list_1;
-	tmp_description_list_1[0].report_kop_ = 0xA1;
-	tmp_description_list_1[0].max_wait_time_ = 30000;
-
+	tmp_description_list_1.append(first_report_discr);
+	
 	temp = IbkupiCommand(0x01, "Состояние ИБКУПИ", 0x00000001);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Привести в исходное состояние", temp);
@@ -86,8 +89,10 @@ void Ibkupi::createCommandList()
 	command_list_.insert("Отключить канал МКО", temp);
 	
 	temp = IbkupiCommand(0x12, "Выдано сообщение МКО", 0x80000020);
-	tmp_description_list_1[1].report_kop_ = 0xB0;
-	tmp_description_list_1[1].max_wait_time_ = 30000;
+	description second_report_diskr;
+	second_report_diskr.report_kop_ = 0xB0;
+	second_report_diskr.max_wait_time_ = 30000;
+	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Передать сообщение по МКО", temp);
 	tmp_description_list_1.removeAt(1);
@@ -99,8 +104,8 @@ void Ibkupi::createCommandList()
 	*/
 
 	temp = IbkupiCommand(0x20, "Выдана релейная команда", 0x00000410);
-	tmp_description_list_1[1].report_kop_ = 0xA2;
-	tmp_description_list_1[1].max_wait_time_ = 30000;
+	second_report_diskr.report_kop_ = 0xA2;
+	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Выполнить релейную команду", temp);
 	tmp_description_list_1.removeAt(1);
@@ -138,8 +143,8 @@ void Ibkupi::createCommandList()
 	command_list_.insert("Состояние передачи ПИ8", temp); //sucsess когда ПИ8 откл
 
 	temp = IbkupiCommand(0x53, "Квитанция БАЛОИ", 0x00011000);
-	tmp_description_list_1[1].report_kop_ = 0xB2;
-	tmp_description_list_1[1].max_wait_time_ = 30000;
+	second_report_diskr.report_kop_ = 0xB2;
+	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert("Передать сообщение в БАЛОИ", temp);
 	tmp_description_list_1.removeAt(1);
@@ -571,7 +576,10 @@ void Ibkupi::checkCanSendCommand()
 {
 	qDebug("added command to queue, queue size: %d", command_queue_.size());
 	if (command_queue_.size() == 1)
+	{
+		qDebug() << "comm sent";
 		send();
+	}
 }
 
 void Ibkupi::waitForCanSend()
@@ -643,7 +651,7 @@ int Ibkupi::getReportForComm(const IbkupiCommand &sent_comm, int report_waiting_
 				return res;
 		}
 
-		processReport(report_list_reverse_.value(sent_comm.report_descripsion_[i].report_kop_));
+		processReport(report_list_reverse_.value(sent_comm.report_descripsion_[i].report_kop_), sent_comm.get_check_data(i));
 		res = report_check_;
 		
 		if (report_kop_ != sent_comm.report_descripsion_[i].report_kop_)
@@ -1080,10 +1088,12 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 void Ibkupi::msg_ping()
 {
 	quint16 command_word = makeMkoCommandWord(true, 13, 1, 31);
-	sendCommand("Передать сообщение по МКО", true, 13, 1, 31);
-	qDebug() << "timer hit, queue size: " << command_queue_.size();
-	getReport("Состояние ИБКУПИ", 5000);
-	getReport("Выдано сообщение МКО", 5000, command_word);
+	IbkupiCommand sent_command;
+	qDebug() << "timer hit";
+	sent_command = sendCommand("Передать сообщение по МКО", true, 13, 1, 31);
+	getReportForComm(sent_command);
+	//getReport("Состояние ИБКУПИ", 5000);
+	//getReport("Выдано сообщение МКО", 5000, command_word);
 }
 
 quint16 Ibkupi::makeNewCommandNumber()
