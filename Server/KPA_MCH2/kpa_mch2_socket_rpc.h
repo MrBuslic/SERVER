@@ -130,6 +130,7 @@ public:
 	QVariant VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList& _values);
 	QVariant POLUCHIT_DANNYE_PI8(QVariantList& _values);
 	QVariant OSTANOVIT_PRIYOM_DANNYX_PI8(QVariantList& _values);
+	QVariant USTANOVIT_CHASTOTU_BPR(QVariantList& _values);
 	QVariant PODKLYUCHIT_IKNS(QVariantList& _values);
 	QVariant OTKLYUCHIT_IKNS(QVariantList& _values);
 	QVariant NACHAT_RABOTU_IKNS(QVariantList& _values);

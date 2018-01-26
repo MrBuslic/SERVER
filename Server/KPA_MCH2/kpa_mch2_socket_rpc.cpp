@@ -89,6 +89,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_OPORNYJ_SIGNAL_BPR;
 		operators_map["POLUCHIT_DANNYE_PI8(QString, QString, int)"] = &Socket_RPC_SLOT_Object::POLUCHIT_DANNYE_PI8;
 		operators_map["OSTANOVIT_PRIYOM_DANNYX_PI8()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PRIYOM_DANNYX_PI8;
+		operators_map["USTANOVIT_CHASTOTU_BPR(QVariantList)"] = &Socket_RPC_SLOT_Object::USTANOVIT_CHASTOTU_BPR;
 		operators_map["PODKLYUCHIT_IKNS()"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_IKNS;
 		operators_map["OTKLYUCHIT_IKNS()"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_IKNS;
 		operators_map["NACHAT_RABOTU_IKNS()"] = &Socket_RPC_SLOT_Object::NACHAT_RABOTU_IKNS;
@@ -870,6 +871,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OSTANOVIT_PRIYOM_DANNYX_PI8();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::USTANOVIT_CHASTOTU_BPR(QVariantList& _values)
+	{
+		try
+		{
+			QVariantList NOMER_IMSS1_CHASTOTA_BPR1 = _values.at(0).value<QVariantList>();
+			int res = app->USTANOVIT_CHASTOTU_BPR(NOMER_IMSS1_CHASTOTA_BPR1);
 			return res;
 		}
 		catch(std::exception &err)

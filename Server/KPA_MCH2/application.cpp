@@ -127,7 +127,7 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = server_settings_.getSetting("IP_mon", "192.168.1.11").toString();
+		ip_str = server_settings_.getSetting("IP_mon", "127.0.0.1").toString();
 		slot_port = server_settings_.getSetting("Slot_mon", 20007).toInt();
 		signal_port = server_settings_.getSetting("Signal_mon", 20008).toInt();
 		int ask_code = CON_SUCCESS;
@@ -288,7 +288,7 @@ int MApplication::checkFreqArg(int nomer_imss, int nomer_lin)
 QMap<QString, QVariant> MApplication::makeSettingsList()
 {
 	QMap<QString, QVariant> map;
-	map["monitor/ip"] = "192.168.1.11";
+	map["monitor/ip"] = "127.0.0.1";
 	map["pk-mt/ip"] = "192.168.0.200";
 	map["pk-mt/port"] = 7300;
 	map["ikns/ip"] = "192.168.0.40";
