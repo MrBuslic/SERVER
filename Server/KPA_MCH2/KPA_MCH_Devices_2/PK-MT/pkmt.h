@@ -135,6 +135,7 @@ private:
 	void makeTestLengthBlock(QDataStream &stream, const QVariantList &parameters);
 	void makeComplexTestBlock(QDataStream &stream, const QVariantList &parameters);
 	void makeStopComplexTestBlock(QDataStream &stream, const QVariantList &parameters);
+	void makeBPRfrequencyBlock(QDataStream &stream, const QVariantList &parameters);
 
 	void addFrequencyCheck(QDataStream &stream, const QVariantList &parameters);
 	QMap<double, quint8> gs_speed_pr_;

@@ -86,6 +86,7 @@ void Pkmt::createCommandList()
 	command_list_.insert("Установить затухание на выходе БПР 0917-70", PkmtCommand(0x0A));
 	command_list_.insert("Управление опорным сигналом БПЧ ПРД", PkmtCommand(0x0B));
 	command_list_.insert("Управление опорным сигналом БПР 0917-70", PkmtCommand(0x0C));
+	command_list_.insert("Управление частотой БПР 0917-70", PkmtCommand(0x0E));
 	command_list_.insert("Выключить ПЭВМ МЧ ПК-МТ", PkmtCommand(0x0D));
 }
 
@@ -325,6 +326,8 @@ QByteArray Pkmt::makeDataBlock(QString name, const QVariantList &parameters)
 	case 0x0B:
 	case 0x0C: makeRefSignalBlock(stream, parameters);
 		break;
+	case 0x0E: makeBPRfrequencyBlock(stream, parameters);
+		break;
 	case 0x05:
 	case 0x0D:
 	case 0x06: break;
@@ -337,7 +340,7 @@ QByteArray Pkmt::makeDataBlock(QString name, const QVariantList &parameters)
 
 void Pkmt::addImssConf(QDataStream &stream, const QVariantList &parameters)
 {
-	quint8 mode = parameters[0].toUInt();
+	quint8 mode = parameters[1].toUInt();
 	stream << quint8(parameters[1].toUInt()) << quint8(parameters[0].toUInt());
 
 	switch (mode)
@@ -412,7 +415,7 @@ void Pkmt::makeComplexTestBlock(QDataStream &stream, const QVariantList &paramet
 {
 	stream << quint8(parameters[0].toUInt()) << quint8(parameters[1].toUInt()) << quint8(parameters[2].toUInt());
 	stream << quint8(parameters[3].toUInt());
-	QVariantList channels_list = parameters[4].toList(); // проверить что вообще приходит из аргументов, должен быть list с каналами
+	QVariantList channels_list = parameters[4].toList();
 	if (channels_list[0].toUInt() == 0)
 	{
 		quint8 byte = 0x00;
@@ -456,6 +459,11 @@ void Pkmt::makeAttenuationBPRblock(QDataStream &stream, const QVariantList &para
 void Pkmt::makeRefSignalBlock(QDataStream &stream, const QVariantList &parameters)
 {
 	stream << quint8(parameters[0].toUInt()) << quint8(ref_signal_state_.value(parameters[1].toString()));
+}
+
+void Pkmt::makeBPRfrequencyBlock(QDataStream &stream, const QVariantList &parameters)
+{
+	stream << quint8(parameters[0].toUInt()) << quint32(parameters[1].toUInt());
 }
 
 void Pkmt::addFrequencyCheck(QDataStream &stream, const QVariantList &parameters)
