@@ -75,9 +75,14 @@ MainWidget::MainWidget(QWidget *parent)
 	List_extradition2 = new QListWidget();
 	List_extradition3 = new QListWidget();
 	List_extradition4 = new QListWidget();
+	List_P = new QListWidget();
+	List_M = new QListWidget();
 	List_PSHM->addItems(LIST_ITEMS1);
 	List_MSHM->addItems(LIST_ITEMS2);
-
+	List_extradition3->addItems(QStringList() <<"Пусто");
+	List_extradition4->addItems(QStringList() <<"Пусто");
+	List_P->addItems(QStringList() << "Пусто");
+	List_M->addItems(QStringList() << "Пусто");
 	connect(List_PSHM, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(add1(QModelIndex)));
 	connect(List_MSHM, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(add2(QModelIndex)));
 	connect(List_extradition1, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(del(QModelIndex)));
@@ -146,8 +151,9 @@ MainWidget::MainWidget(QWidget *parent)
 ///Зажатие шин
 void MainWidget::begin1()
 {
-	if (swi)
+	if (swi == true)
 	{
+		List_extradition3->clear();
 		subrem_button->setText("Снять");
 		swi = false;
 		int i = 0;
@@ -158,6 +164,7 @@ void MainWidget::begin1()
 				List_extradition3->addItem(item);
 			}			
 		}
+		List_extradition4->clear();
 		while (i<List_extradition2->count())
 		{
 			if (QListWidgetItem* item = List_extradition2->takeItem(i))
@@ -243,25 +250,109 @@ void MainWidget::del2(const QModelIndex& index)
 ///Сброс списков шин
 void MainWidget::reset_lists()
 {
-	List_MSHM->clear();
-	List_PSHM->clear();
-	List_extradition1->clear();
-	List_extradition2->clear();
-	List_PSHM->addItems(LIST_ITEMS1);
-	List_MSHM->addItems(LIST_ITEMS2);
+	if (swi == true)
+	{
+		List_MSHM->clear();
+		List_PSHM->clear();
+		List_extradition1->clear();
+		List_extradition2->clear();
+		List_PSHM->addItems(LIST_ITEMS1);
+		List_MSHM->addItems(LIST_ITEMS2);
+	}
+	else if (swi == false)
+	{
+		int i = 0;
+		List_P->clear();
+		List_M->clear();
+		int x = 0;
+	///ПШМ
+		while (x < List_extradition1->count())
+		{
+			if (QListWidgetItem* item = List_extradition1->takeItem(x))
+			{
+				List_PSHM->addItem(item);
+				List_PSHM->sortItems();
+			}
+		}
+		while (i < List_PSHM->count())
+		{
+			for (int j = 0; j < List_extradition3->count(); j++)
+			{
+				if (List_PSHM->item(i)->text() != List_extradition3->item(j)->text())
+				{
+					if (QListWidgetItem* item = List_PSHM->takeItem(i))
+					{
+						List_P->addItem(item);
+						List_P->sortItems();
+					}
+				}
+			}
+		}
+		while (x < List_P->count())
+		{
+			if (QListWidgetItem* item = List_P->takeItem(x))
+			{
+				List_PSHM->addItem(item);
+				List_PSHM->sortItems();
+			}
+		}
+	///МШМ
+		while (x < List_extradition2->count())
+		{
+			if (QListWidgetItem* item = List_extradition2->takeItem(x))
+			{
+				List_MSHM->addItem(item);
+				List_MSHM->sortItems();
+			}
+		}
+		while (i < List_MSHM->count())
+		{
+			for (int j = 0; j < List_extradition4->count(); j++)
+			{
+				if (List_MSHM->item(i)->text() != List_extradition4->item(j)->text())
+				{
+					if (QListWidgetItem* item = List_MSHM->takeItem(i))
+					{
+						List_M->addItem(item);
+						List_M->sortItems();
+					}
+				}
+			}
+		}
+		while (x < List_M->count())
+		{
+			if (QListWidgetItem* item = List_M->takeItem(x))
+			{
+				List_MSHM->addItem(item);
+				List_MSHM->sortItems();
+			}
+		}
+	}
 }
+
 ///Выбор из списка ПШМ
 void MainWidget::move_pshm(QString _name)
 {
-	for (int i = 0; i < List_PSHM->count(); i++)
+	for (int i = 0; i < List_extradition3->count(); i++)
 	{
-		if (List_PSHM->item(i)->text() == _name)
+		if (List_extradition3->item(i)->text() == _name)
 		{
-			if (QListWidgetItem* item = List_PSHM->takeItem(i))
+			QMessageBox::critical(NULL, QObject::tr("Ошибка"), tr("Данная ПШМ используется"));
+			mnemonica_edit->clearText();
+			p = false;
+		}
+	}
+	if (p == true)
+	{
+		for (int i = 0; i < List_PSHM->count(); i++)
+		{
+			if (List_PSHM->item(i)->text() == _name)
 			{
-				List_extradition1->addItem(item);
-				List_extradition1->sortItems();
-				
+				if (QListWidgetItem* item = List_PSHM->takeItem(i))
+				{
+					List_extradition1->addItem(item);
+					List_extradition1->sortItems();
+				}
 			}
 		}
 	}
@@ -269,22 +360,39 @@ void MainWidget::move_pshm(QString _name)
 ///Выбор из списка МШМ
 void MainWidget::move_mshm(QString _name)
 {
-	for (int i = 0; i < List_MSHM->count(); i++)
+	for (int i = 0; i < List_extradition4->count(); i++)
 	{
-		if (List_MSHM->item(i)->text() == _name)
+		if (List_extradition4->item(i)->text() == _name)
 		{
-			if (QListWidgetItem* item = List_MSHM->takeItem(i))
+			QMessageBox::critical(NULL, QObject::tr("Ошибка"), tr("Данная МШМ используется"));
+			mnemonica_edit->clearText();
+			reset_lists();
+			m = false;
+		}
+	}
+	if ((m == true) && (p == true))
+	{
+		for (int i = 0; i < List_MSHM->count(); i++)
+		{
+			if (List_MSHM->item(i)->text() == _name)
 			{
-				List_extradition2->addItem(item);
-				List_extradition2->sortItems();
+				if (QListWidgetItem* item = List_MSHM->takeItem(i))
+				{
+					List_extradition2->addItem(item);
+					List_extradition2->sortItems();
+				}
 			}
 		}
 	}
 }
+
 ///Выбор мнемоники
 void MainWidget::mnemonic_activated(QString _name)
 {
 	reset_lists();
+	p = true;
+	m = true;
+	
 	QStringList& pshm_list = mnemonics[_name].PSHM;
 	for (QStringList::iterator itr = pshm_list.begin(); itr != pshm_list.end(); itr++)
 		move_pshm(*itr);
@@ -297,21 +405,21 @@ void MainWidget::mnemonic_activated(QString _name)
 void MainWidget::extradition(int index)
 {
 	switch (index) {
-	case 1: //osnov
+	case 1: 
 	{
 			  regime = "Основная";
-			
-	}
+				}
 		break;
-	case 2: //rezerv
+	case 2: 
 	{
 			  regime = "Резервная";
 	}
 		break;
-	case 3: //osnov+rezerv
+	case 3: 
 	{
 			  regime = "Основная+Резервная";
 	}
+		break;
 	}
 	
 }
@@ -475,6 +583,7 @@ void MainWidget::parseXml()
 ///Добавление новой мнемоники к уже существующим
 void MainWidget::WRIXML()
 {
+	///ПШМ
 	tmp_name = mnemonica_edit->currentText();
 	QString PSHM_add = "";
 	QString PSHM_add1 = "";
