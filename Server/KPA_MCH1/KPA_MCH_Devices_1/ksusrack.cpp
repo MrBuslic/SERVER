@@ -112,11 +112,12 @@ void KsusRack::connectionError(KsusRackError error)
 
 int KsusRack::waitForEvent(HANDLE *expected_event, int waiting_time_max, bool reset_event)
 {
-	qDebug("entered waitForEvent, event: %d, time: %d", expected_event, QTime::currentTime().toString());
+	qDebug("entered waitForEvent, event: %d, time: %d", expected_event, QTime::currentTime());
 	QTime waiting_time;
 	waiting_time.start();
 
-	DWORD result = MsgWaitForMultipleObjects(1, expected_event, FALSE, waiting_time_max, QS_ALLEVENTS);
+	//DWORD result = MsgWaitForMultipleObjects(1, expected_event, FALSE, waiting_time_max, QS_ALLEVENTS);
+	DWORD result = 1;
 	while (result == 1)
 	{
 		QCoreApplication::processEvents();

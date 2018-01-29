@@ -341,7 +341,7 @@ QByteArray Pkmt::makeDataBlock(QString name, const QVariantList &parameters)
 void Pkmt::addImssConf(QDataStream &stream, const QVariantList &parameters)
 {
 	quint8 mode = parameters[1].toUInt();
-	stream << quint8(parameters[1].toUInt()) << quint8(parameters[0].toUInt());
+	stream << quint8(parameters[0].toUInt()) << quint8(parameters[1].toUInt());
 
 	switch (mode)
 	{
