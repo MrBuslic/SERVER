@@ -36,6 +36,15 @@ int MApplication::VKL_PIT_POMEXA_BKOI()
 
 
 }
+int MApplication::VYKL_PIT_POMEXA_BKOI()
+{
+	PSModule& ps_handler = getModuleReference<PSModule>();
+	ps_handler.switchDevice("ИП Agilent N6705 БКОИ");
+	(*ps_handler)->PS_OFF_POMEH();
+
+	return SUCCESS;
+}
+
 int MApplication::VYKL_PIT_BKOI()
 {
 

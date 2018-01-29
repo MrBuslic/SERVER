@@ -102,7 +102,7 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 		//SErrorLog::Instance().writeln("string end mutex unlocked from ols");
 	}
 		
-	if ((stateKR & 0xF) || (stateKF & 0xF))
+	if (stateKR & 0xF)
 	{
 		OLSModuleDevice::received++;
 		unsigned int device_slot;
@@ -312,15 +312,13 @@ void OLSModuleDevice::wait_received(int count)
 	while (1)
 	{
 		QApplication::processEvents();
-		if (received)
-			return;
-		/*
+		//if (received)
+		//	return;
 		ViUInt16 flag;
-		int stat = unols_status_Q(handler, GENERATOR, &flag, NULL, NULL);
+		int stat = unols_status_Q(handler, REGISTER, &flag, NULL, NULL);
 		throw_error(stat);
 		if (flag == UNOLS_STOP)
 			return;
-		*/
 		n++;
 		if (n>((float)count*1.1))
 			throw std::exception("Данные не были получены");
@@ -1025,9 +1023,9 @@ void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 	stat = unols_trigger(handler, REGISTER); //подготовка
 	throw_error(stat);
 		
+	received = 0;
 	stat = unols_trigger_imm(handler, REGISTER); //запуск
 	throw_error(stat);
-	received = false;
 
 	wait_received(count);
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);

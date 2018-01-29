@@ -40,6 +40,7 @@ GSCHModuleDevice::GSCHModuleDevice(ViRsrc _addr): HWDevice(),
 							periods(250)
 {
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
+	arr = boost::shared_array<BYTE>(new BYTE[TICK_COUNT/2]);
 }
 
 void GSCHModuleDevice::init()
@@ -71,7 +72,7 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	ols()->set_gen_state(form_mask, 0);
 	ols()->set_channels(upi_group);
 	// TODO: Oleg: закешировать tick_count / 8
-	boost::shared_array<BYTE> arr(new BYTE[tick_count/8]);
+//	arr.reset(new BYTE[tick_count/8]);
 	int symbols = 0;
 	// FIXME: Oleg: std::fill
 	for (int i = 0; i < (tick_count/8); i++)
@@ -133,9 +134,9 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 		res  = ((kprd_rezh ? StatCtrl_new(arr.get()) : StatCtrl(arr.get())) == 5);
 
 		// FIXME: Oleg: std::ofstream
-		FILE* fi = fopen("c:/gsch.txt", "wb+");
-		fwrite(arr.get(), tick_count/8, 1, fi);
-		fclose(fi);
+		//FILE* fi = fopen("c:/gsch.txt", "wb+");
+		//fwrite(arr.get(), tick_count/8, 1, fi);
+		//fclose(fi);
 
 
 /*
@@ -162,14 +163,19 @@ bool GSCHModuleDevice::check_gsch(int chan, unsigned int tick_count, bool full_c
 	else
 	{
 		//std::for_each(arr.get()+1, arr.get() + (tick_count/8), [](BYTE val){SSignalClass::Instance().toLog(QString::number(val, 16));});
-		res = (std::find_if(arr.get()+1, arr.get() + (tick_count/8), 
+		BYTE* itr = std::find_if(arr.get() + 1, arr.get() + (tick_count / 8),
 			[](BYTE val)
-			{
-				return (val != 0xFF);
-			}
-		) != (arr.get() + (tick_count/8)));
+		{
+			return (val != 0xFF);
+		});
+		res = (itr != (arr.get() + (tick_count / 8)));
+		//res = (std::find_if(arr.get()+1, arr.get() + (tick_count/8), 
+		//	[](BYTE val)
+		//	{
+		//		return (val != 0xFF);
+		//	}
+		//) != (arr.get() + (tick_count/8)));
 	}
-
 	ols()->set_gen_state(form_mask, 1);
 	upi_group.set_channels(CHAN_LIST());//обнуление всей группы
 	ols()->set_channels(upi_group);

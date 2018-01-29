@@ -699,7 +699,7 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 
 				work_time = rec_frame_time.elapsed();
 				if(work_time > 3000)
-					return emit toProtocol("Отладочная информация: Превышен интервал ожидания в 3 секунды");
+					return emit toProtocol(QString("Отладочная информация: Превышен интервал ожидания в 3 секунды. Принято %1 байт").arg(tmp_ba.count()));
 
 			}while(receive_inf.count() < bytes_in_frame);
 		}

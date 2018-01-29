@@ -51,16 +51,19 @@ void MBK04ModuleDevice::start_gen()
 
 void MBK04ModuleDevice::wait_received(int _periods, int _devices)
 {
-	int n = 0;
-	while (true)
-	{
-		if (OLSModuleDevice::received >= _devices)
-			break;
-		n++;
-		if (n > ((float)_periods*1.1))
-			throw std::exception("Данные не были получены");
-		Sleep(100);
-	}
+	for (int i = 0; i < _devices; i++)
+		olses[i]->wait_received(_periods);
+
+	//int n = 0;
+	//while (true)
+	//{
+	//	if (OLSModuleDevice::received >= _devices)
+	//		break;
+	//	n++;
+	//	if (n > ((float)_periods*1.1))
+	//		throw std::exception("Данные не были получены");
+	//	Sleep(100);
+	//}
 }
 
 QList<QByteArray> MBK04ModuleDevice::read_data(int _periods, int _devices)
