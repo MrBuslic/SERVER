@@ -91,7 +91,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(SEPdata(QString)), this, SLOT(newSEPdata(QString)), Qt::DirectConnection);
+	connect(&pksep_, SIGNAL(SEPdata(QString)), this, SLOT(newSEPdata(QString)));
 
 	QString ip_str;
 	int slot_port;
