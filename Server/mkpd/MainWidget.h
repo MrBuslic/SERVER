@@ -96,13 +96,13 @@ private:
 	QLabel *limit_cur_label; 
 	///Бортсеть значение
 	QLabel *bortnet_label2;
-	///B
+	///Bольт
 	QLabel *vol_lab; 
-	///B
+	///Bольт
 	QLabel *vol_lab2; 
-	///А
+	///Ампер
 	QLabel *am_lab; 
-	///А
+	///Ампер
 	QLabel *am_lab2; 
 	///мс
 	QLabel *mc_lab; 
@@ -139,6 +139,10 @@ private:
 	QListWidget *List_extradition3;
 	///Буфер для зажатых МШМ
 	QListWidget *List_extradition4;
+	///Буфер перезаписи ПШМ
+	QListWidget *List_P;
+	///Буфер перезаписи МШМ
+	QListWidget *List_M;
 	///Путь к файлу ini (настройки параметров)
 	QString list_setting; 
 	///Выбор режима линии выдачи МК
@@ -155,6 +159,10 @@ private:
 	QTableWidget *table; 
 	///Переключатель 
 	bool swi; 
+	///Переключатель у ПШМ
+	bool p;
+	///Переключатель у МШМ
+	bool m;
 	///Выдача напряжения
 	MApplication app;
 	///Список мнемоник
