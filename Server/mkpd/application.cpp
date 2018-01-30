@@ -74,7 +74,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), 
-	m_config("Cometa", "МКПД")
+	m_config("Cometa", "СПО РМ АТА МКПД")
 {
  	this->QObject::setObjectName("ИП PSH-3620");
 
@@ -311,8 +311,16 @@ void MApplication::SetDepModules(QVariantList modules)
 
 void MApplication::TestAllModules()
 {
+	test_complete = false;
 	foreach(MODULE_LIST::value_type module, lst_modules)//Приличный оверхэд, потом переделать
 		FireTestEvent(module.second);
+	if (all_tested){
+		emit SelfTestComplete("Все модули успешно протестировны!");
+	}
+	else{
+		emit SelfTestComplete("В ходе тестирования возникли ошибки!");
+	}
+	test_complete = true;
 }
 
 void MApplication::FireTestEvent(HWModule* module)
@@ -329,7 +337,7 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 	{
 		if(module->lst_device.find(device)!=module->lst_device.end())
 		{
-			emit SelfTestStart(QString("%1Начало тестирования устройства %2 модуля %3").arg(time_stamp()).arg(device).arg(mod_str));
+			emit SelfTestStart(QString("Начало тестирования устройства %1 модуля %2").arg(device).arg(mod_str));
 			if(module->selfTest(device))
 				module->switch_tested(device);
 			else
@@ -464,6 +472,11 @@ int MApplication::KOM_MFSK24E(QVariantList MASKA, int line, int T)
 
 
 	return SUCCESS;
+}
+
+void TestThread::run()
+{
+	app->TestAllModules();
 }
 
 // TODO: remove?

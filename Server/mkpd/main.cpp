@@ -1,7 +1,8 @@
-//#include "PSH3620.h"
 #include "MainWidget.h"
 #include <QTextCodec>
 #include <QApplication>
+#include "startimage.h"
+#include "application.h"
 
 #ifdef WIN32
 #include "windows.h"
@@ -18,9 +19,20 @@ int main(int argc, char **argv)
 	QApplication app(argc, argv);	
 
 	//QMessageBox::critical(0, "crab", "crab");
-	//MainWidget *main_widget=new MainWidget();
+	MApplication mApp;
+	TestThread* thread = new TestThread(&mApp);
+	MyLoadImage img;
+	QObject::connect(&mApp, SIGNAL(SelfTestStart(QString)), &img, SLOT(setLabelText(QString)));
+	QObject::connect(&mApp, SIGNAL(SelfTestComplete(QString)), &img, SLOT(setLabelText(QString)));
+	thread->start();	
+	img.start();
+	while (!mApp.test_complete)
+	{
+		QApplication::processEvents();
+		Sleep(100);
+	}
+	img.stop();
 	MainWidget main_widget;
-//	main_widget.setMinimumSize(500, 500);
 	main_widget.setWindowTitle("Панель управления");
 	main_widget.showMaximized();
 

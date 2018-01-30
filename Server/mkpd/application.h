@@ -15,6 +15,7 @@
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
+#pragma once
 
 
 //#if (_MSC_VER == 1600) // Studio 2010
@@ -65,11 +66,10 @@ void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map)
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
 void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
-
 	/**
- *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
+ *	\brief Основной объект, предоставляющий интерфейсы для взаимодействия с аппаратурой РМ АТА МКПД
  *
- *	Объект предоставляет доступ к функциям тестирования аппаратуры МКПА, операторам автоматического режима, директивам диалогового режима и другим ключевым функциям МКПА.
+ *	Объект предоставляет доступ к функциям тестирования аппаратуры РМ АТА МКПД, управления источником питания PSH3620, МФСК24 и другим ключевым функциям РМ АТА МКПД.
  *	Объект предоставляет интерфейс асинхронного взаимодействия через события (Events) средствами технологии DCOM
  */
 class MApplication : public QObject
@@ -93,6 +93,8 @@ public:
 	{
 	}
 // wstring -> QString
+	///флаг завершения самотестирования
+	bool test_complete;
 	QString ws2qs(const std::wstring& str)
 	{
 		return (QString((const QChar*)str.c_str(), str.length()));
@@ -369,6 +371,25 @@ private:
 
 	boost::shared_ptr<MFSKModuleDevice> first_mfsk;
 	boost::shared_ptr<MFSKModuleDevice> second_mfsk;
+};
+
+/**
+*	\class TestThread
+*	\brief Класс потока проведения самотестирования устройств 
+*/
+class TestThread : public QThread
+{
+public:
+	/**
+	*	\brief Конструктор класса TestThread
+	*	\param _app - application, из которого будут вызываться функции устройств
+	*/
+	TestThread(MApplication* _app) : app(_app){}
+	///запуск потока
+	void run();
+private:
+	///application, из которого будут вызываться функции устройств
+	MApplication* app;
 };
 
 // Вывод сообщения в лог + возврат кода
