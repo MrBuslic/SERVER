@@ -574,10 +574,10 @@ IbkupiCommand Ibkupi::sendCommand(QString name, quint32 additional_block_1, quin
 
 void Ibkupi::checkCanSendCommand()
 {
-	qDebug("added command to queue, queue size: %d", command_queue_.size());
-	if (command_queue_.size() == 1)
+	qDebug("added kop %d to queue, queue size: %d", last_command_.kop_, command_queue_.size());
+	if (command_queue_.size() == 1) //было == 1
 	{
-		qDebug() << "comm sent";
+		qDebug() << "send call from - checkCanSendCommand";
 		send();
 	}
 }
@@ -670,8 +670,10 @@ int Ibkupi::getReportForComm(const IbkupiCommand &sent_comm, int report_waiting_
 	command_queue_.dequeue();
 	qDebug("can send command, queue size: %d", command_queue_.size());
 	if (command_queue_.size())
+	{
+		qDebug() << "send call from - getReportForComm";
 		send();
-	
+	}
 	return res;
 }
 

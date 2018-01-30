@@ -110,8 +110,8 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 
 int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 {
-	if(checkKsusRackConnection(ibkupi_))
-		return LOGIC_ERROR;
+	//if(checkKsusRackConnection(ibkupi_))
+	//	return LOGIC_ERROR;
 	
 	bool argument_error = false;
 	if(A < 0 || A > 31) {
@@ -180,8 +180,8 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 
 int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)	
 {
-	if(checkKsusRackConnection(ibkupi_))
-		return LOGIC_ERROR;
+	//if(checkKsusRackConnection(ibkupi_))
+	//	return LOGIC_ERROR;
 
 	bool argument_error = false;
 	if(!ibkupi_.get_relay_command_list().contains(IMYA)) {
