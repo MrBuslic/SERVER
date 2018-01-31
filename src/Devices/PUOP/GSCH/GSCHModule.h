@@ -97,6 +97,7 @@ private:
 	int periods;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
+	boost::shared_array<BYTE> arr;
 };
 /**
 *	\class GSCHModule

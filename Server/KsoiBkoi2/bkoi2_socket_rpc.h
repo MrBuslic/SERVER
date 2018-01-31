@@ -129,6 +129,7 @@ public:
 	QVariant SBROS_VYDACHA_BKOI(QVariantList& _values);
 	QVariant VKL_PIT_BKOI(QVariantList& _values);
 	QVariant VKL_PIT_POMEXA_BKOI(QVariantList& _values);
+	QVariant VYKL_PIT_POMEXA_BKOI(QVariantList& _values);
 	QVariant VYKL_PIT_BKOI(QVariantList& _values);
 	QVariant VKL_PIT_SERVIS(QVariantList& _values);
 	QVariant VYKL_PIT_SERVIS(QVariantList& _values);

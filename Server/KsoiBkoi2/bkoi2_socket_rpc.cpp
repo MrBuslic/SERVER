@@ -87,6 +87,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["SBROS_VYDACHA_BKOI()"] = &Socket_RPC_SLOT_Object::SBROS_VYDACHA_BKOI;
 		operators_map["VKL_PIT_BKOI(QString)"] = &Socket_RPC_SLOT_Object::VKL_PIT_BKOI;
 		operators_map["VKL_PIT_POMEXA_BKOI()"] = &Socket_RPC_SLOT_Object::VKL_PIT_POMEXA_BKOI;
+		operators_map["VYKL_PIT_POMEXA_BKOI()"] = &Socket_RPC_SLOT_Object::VYKL_PIT_POMEXA_BKOI;
 		operators_map["VYKL_PIT_BKOI()"] = &Socket_RPC_SLOT_Object::VYKL_PIT_BKOI;
 		operators_map["VKL_PIT_SERVIS()"] = &Socket_RPC_SLOT_Object::VKL_PIT_SERVIS;
 		operators_map["VYKL_PIT_SERVIS()"] = &Socket_RPC_SLOT_Object::VYKL_PIT_SERVIS;
@@ -861,6 +862,24 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->VKL_PIT_POMEXA_BKOI();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VYKL_PIT_POMEXA_BKOI(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->VYKL_PIT_POMEXA_BKOI();
 			return res;
 		}
 		catch(std::exception &err)

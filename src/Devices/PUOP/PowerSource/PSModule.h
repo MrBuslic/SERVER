@@ -45,6 +45,7 @@ public:
 	virtual void PS_SLEW(double _slew);
 	virtual void PS_SENSE(bool _sense);
 	virtual void PS_SET_POMEH(double _volt, double topstar, int freq);
+	virtual void PS_OFF_POMEH();
 	///Инициализация устройства
 	void init();
 	///Деинициализация устройства

@@ -11,6 +11,7 @@
 #include <boost/format.hpp>
 
 #include <boost/bimap.hpp>
+#include <boost/bimap/multiset_of.hpp>
 
 struct OK_CONSTANT
 {
@@ -38,7 +39,7 @@ typedef std::map<int/*номер*/, OKDesc> OKS;
 typedef std::map<int/*номер*/, int/*устройство*/> OK_DEVS;
 typedef std::map<QString, int> DEV_NAMES;
 typedef QVector<const OKDesc *> OKS_TABLE;
-typedef boost::bimap<int, QString> OK_NAME_MAPPING;
+typedef boost::bimap<int, boost::bimaps::multiset_of<QString> > OK_NAME_MAPPING;
 typedef std::map<int /*А + ПА*/, int /*макс номер слова*/> ADDR_WORDS_MAPPING;
 typedef std::map<int /*сообщение + номер СД*/, 
 	int /*хэш назначения - чтение/а/па/сд*/> M4_WORD_MAPPING;
