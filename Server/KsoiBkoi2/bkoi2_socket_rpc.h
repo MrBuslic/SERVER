@@ -44,6 +44,7 @@ public slots:
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();
@@ -122,13 +123,8 @@ public:
 	QVariant SetDepModules(QVariantList& _values);
 	QVariant ReconfigModules(QVariantList& _values);
 	QVariant TestAllModules(QVariantList& _values);
-	QVariant KONTROL_SI_BAO(QVariantList& _values);
-	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
-	QVariant KONTROL_BAO_DEFEKT(QVariantList& _values);
-	QVariant PREOBRAZ_KADR_V_KU10_BKOI(QVariantList& _values);
-	QVariant POBIT_SRAVN_KADR_BKOI(QVariantList& _values);
-	QVariant SRAVN_SI_BKOI(QVariantList& _values);
 	QVariant ZAGRUZKA_VYDACHA_BKOI(QVariantList& _values);
+	QVariant ZAGRUZKA_VYDACHA_BKOI_PARAL(QVariantList& _values);
 	QVariant ZAPUSK_VYDACHA_BKOI(QVariantList& _values);
 	QVariant SBROS_VYDACHA_BKOI(QVariantList& _values);
 	QVariant VKL_PIT_BKOI(QVariantList& _values);
@@ -138,11 +134,18 @@ public:
 	QVariant VYKL_PIT_SERVIS(QVariantList& _values);
 	QVariant TOK_BKOI(QVariantList& _values);
 	QVariant TOK_SERVIS(QVariantList& _values);
-	QVariant ZAPUSK_PRIYOM_BKOI(QVariantList& _values);
-	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);
+	QVariant ZAPIS_KADR_USU(QVariantList& _values);
+	QVariant VYGRUZKA_PRIYOM_USU(QVariantList& _values);
+	QVariant ZAPUSK_PRIYOM_USU(QVariantList& _values);
+	QVariant PREOBRAZ_KADR_V_KU10_USU(QVariantList& _values);
+	QVariant POBIT_SRAVN_KADR_USU(QVariantList& _values);
 	QVariant setDefaultPath(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
+	QVariant BKOI_U(QVariantList& _values);
+	QVariant BKOI_I(QVariantList& _values);
+	QVariant SERVICE_U(QVariantList& _values);
+	QVariant SERVICE_I(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

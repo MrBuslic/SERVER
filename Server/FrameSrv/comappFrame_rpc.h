@@ -1,6 +1,6 @@
 #ifndef COMAPPFRAME_RPC_H
 #define COMAPPFRAME_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_comappFrame_SLOT_Object : public RPC_SLOT_Object

@@ -1,6 +1,6 @@
 /**
 *\file BkoiOlsModule.h
-* Модуль взаимодействия БКОИ и ОЛСов
+* РњРѕРґСѓР»СЊ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ Р‘РљРћР Рё РћР›РЎРѕРІ
 */
 
 #pragma once
@@ -11,7 +11,10 @@
 #include <QVector>
 
 typedef QList<int> CHAN_LIST;
-
+/**
+* Р”Р» РІС‹Р±РѕСЂР° СЂРµР¶РёРјР°.
+*
+*/
 enum BKOI_FRAME_IMIT_REZH
 {
 	SHPK_REZH = 0,
@@ -21,85 +24,101 @@ enum BKOI_FRAME_IMIT_REZH
 
 /**
 * \class BKOIOLSModuleDevice
-* Класс взимодействия БКОИ и ОЛСов (устройств).
+* РљР»Р°СЃСЃ РІР·РёРјРѕРґРµР№СЃС‚РІРёСЏ Р‘РљРћР Рё РћР›РЎРѕРІ (СѓСЃС‚СЂРѕР№СЃС‚РІ).
 *
 */
 class BKOIOLSModuleDevice : public HWDevice
 {
 public:
 	BKOIOLSModuleDevice(ViRsrc _addr) {}
-	///Инициализация устройства
+	///РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 	void init(){}
 
-	///Деинициализация устройства
+	///Р”РµРёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 	void deinit(){}
+};
+
+class BKOIOLSLoadThread : public QThread
+{
+public:
+	BKOIOLSLoadThread(QStringList _filelist, boost::shared_ptr<OLSModuleDevice> _load_dev) : filelist(_filelist), load_dev(_load_dev) {}
+protected:
+	void run();
+private:
+	BKOIOLSLoadThread(){}
+	boost::shared_ptr<OLSModuleDevice> load_dev;
+	QStringList filelist;
+
 };
 
 /**
 * \class BKOIOLSModule
-* Класс взимодействия программного БКОИ и ОЛСов.
+* РљР»Р°СЃСЃ РІР·РёРјРѕРґРµР№СЃС‚РІРёСЏ РїСЂРѕРіСЂР°РјРјРЅРѕРіРѕ Р‘РљРћР Рё РћР›РЎРѕРІ.
 *
 */
 class BKOIOLSModule : public QObject, public Dereferencer<BKOIOLSModuleDevice>
 {
 	Q_OBJECT
 protected:
-	BKOIOLSModule() : shpk_frames_count(0), upk_frames_count(0) { AddDevice<BKOIOLSModuleDevice>("БКОИ-ОЛС", "0"); bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
+	BKOIOLSModule() : cycle(false), shpk_frames_count(0), upk_frames_count(0) { AddDevice<BKOIOLSModuleDevice>("Р‘РљРћР-РћР›РЎ", "0"); bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
 private:
 	/**
 	* \var DEV_MAP
-	* список зависимых устройств
+	* СЃРїРёСЃРѕРє Р·Р°РІРёСЃРёРјС‹С… СѓСЃС‚СЂРѕР№СЃС‚РІ
 	*/
 	typedef QMap<int, boost::shared_ptr<OLSModuleDevice> > DEV_MAP;
 	/**
 	* \var read_dev
-	* указатель на устройство
+	* СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
 	*/
 	boost::shared_ptr<OLSModuleDevice> read_dev;
 	/**
 	* \var dev_map_shpk
-	* устройства шпк
+	* СѓСЃС‚СЂРѕР№СЃС‚РІР° С€РїРє
 	*/
 	DEV_MAP dev_map_shpk;
 	/**
 	* \var dev_map_upk
-	* устройства упк
+	* СѓСЃС‚СЂРѕР№СЃС‚РІР° СѓРїРє
 	*/
 	DEV_MAP dev_map_upk;
 	/**
 	* \var Loki
-	* структура для библиотек LOKI
+	* СЃС‚СЂСѓРєС‚СѓСЂР° РґР»СЏ Р±РёР±Р»РёРѕС‚РµРє LOKI
 	*/
 	friend struct Loki::CreateUsingNew<BKOIOLSModule>;
 	/**
 	* \var shpk_frames_count
-	* для количество кадров шпк
+	* РґР»СЏ РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ С€РїРє
 	*/
 	int shpk_frames_count;
 	/**
 	* \var upk_frames_count
-	* количество кадров упк
+	* РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ СѓРїРє
 	*/
 	int upk_frames_count;
 	/**
 	* \var cycle
-	* флаг циклического приёма кадров
+	* С„Р»Р°Рі С†РёРєР»РёС‡РµСЃРєРѕРіРѕ РїСЂРёС‘РјР° РєР°РґСЂРѕРІ
 	*/
 	bool cycle;
 	/**
 	* \var mode
-	* режим
+	* СЂРµР¶РёРј
 	*/
 	QString mode;
 	/**
 	* \var FRAMES_BY_OLS
-	* стандартное количество кадров
+	* СЃС‚Р°РЅРґР°СЂС‚РЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ
 	*/
 	static const int FRAMES_BY_OLS = 50;
 
+	boost::shared_ptr<BKOIOLSLoadThread> shpk_thread;
+	boost::shared_ptr<BKOIOLSLoadThread> upk_thread;
+
 	/**
 	* \class BKOI_Frame_Thread
-	* Поток для БКОИ.
+	* РџРѕС‚РѕРє РґР»СЏ Р‘РљРћР.
 	*
 	*/
 	class BKOI_Frame_Thread : public QThread
@@ -107,42 +126,42 @@ private:
 	public:
 		/**
 		* \var BKOI_Frame_Thread
-		* конструктор потока
+		* РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РїРѕС‚РѕРєР°
 		*/
 		BKOI_Frame_Thread() : QThread() { setObjectName("bkoi_thr"); }
 		/**
 		* \var dev_map_shpk
-		* устройства шпк
+		* СѓСЃС‚СЂРѕР№СЃС‚РІР° С€РїРє
 		*/
 		DEV_MAP dev_map_shpk;
 		/**
 		* \var dev_map_upk
-		* устройства упк
+		* СѓСЃС‚СЂРѕР№СЃС‚РІР° СѓРїРє
 		*/
 		DEV_MAP dev_map_upk;
 		/**
 		* \var shpk_frames_count
-		* количество кадров шпк
+		* РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ С€РїРє
 		*/
 		int shpk_frames_count;
 		/**
 		* \var upk_frames_count
-		* количество кадров упк
+		* РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ СѓРїРє
 		*/
 		int upk_frames_count;
 		/**
 		* \var cycle
-		* флаг циклического приёма кадров
+		* С„Р»Р°Рі С†РёРєР»РёС‡РµСЃРєРѕРіРѕ РїСЂРёС‘РјР° РєР°РґСЂРѕРІ
 		*/
 		bool cycle;
 		/**
 		* \var work
-		* флаг состояния работы
+		* С„Р»Р°Рі СЃРѕСЃС‚РѕСЏРЅРёСЏ СЂР°Р±РѕС‚С‹
 		*/
 		bool work;
 		/**
 		* \var framecount
-		* количество кадров
+		* РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ
 		*/
 		int framecount;
 	protected:
@@ -150,46 +169,144 @@ private:
 	};
 	boost::shared_ptr<BKOI_Frame_Thread> bkoi_thr;
 public:
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° С„Р»Р°РіР° С†РёРєР»РёС‡РЅРѕСЃС‚Рё
+	*
+	* \param _cycle - С„Р»Р°Рі С†РёРєР»РёС‡РЅРѕСЃС‚Рё
+	*/
 	void set_cycle(bool _cycle);
-	///Установка связи между именем устройства и его номером
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° СѓСЃС‚СЂРѕР№СЃС‚РІР° РІ С€РїРє
+	* \param i - РЅРѕРјРµСЂ СѓСЃС‚СЂРѕР№СЃС‚РІР°
+	* \param _dev - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
+	*/
 	void set_dev_num_shpk(int i, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° СѓСЃС‚СЂРѕР№СЃС‚РІР° СѓРїРє
+	*	\param i - РЅРѕРјРµСЂ СѓСЃС‚СЂР№РѕСЃС‚РІР°
+	*	\param _dev - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
+	*/
 	void set_dev_num_upk(int i, boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° СѓСЃС‚СЂРѕР№СЃС‚РІР° РЅР° С‡С‚РµРЅРёРµ
+	*	\param _dev - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
+	*	
+	*/
 	void set_read_dev(boost::shared_ptr<HWDevice> _dev);
+	/**
+	*  \brief Р—Р°РіСЂСѓР·РєР° РєР°РґСЂР° РЁРџРљ
+	*	\param filename - РёРјСЏ С„Р°Р№Р»Р°	
+	*	\param _r - С„Р»Р°Рі РїРµСЂРµР·Р°РїРёСЃРё
+	*/
 	bool load_frame_shpk(QString filename, bool _r);
+	/**
+	*  \brief Р—Р°РіСЂСѓР·РєР° РєР°РґСЂР° РЈРџРљ
+	*	\param filename - РёРјСЏ С„Р°Р№Р»Р°
+	*	\param _r - С„Р»Р°Рі РїРµСЂРµР·Р°РїРёСЃРё
+	*/
 	bool load_frame_upk(QString filename, bool _r);
-	void setUout(double Uout);
+	/**
+	*  \brief Р—Р°РіСЂСѓР·РєР° РјР°СЃСЃРёРІР° РєР°РґСЂРѕРІ РЁРџРљ
+	*
+	*
+	*/
+	void load_frames_shpk(QStringList filelist);
+	/**
+	*  \brief Р—Р°РіСЂСѓР·РєР° РјР°СЃСЃРёРІР° РєР°РґСЂРѕРІ РЈРџРљ
+	*
+	*
+	*/
+	void load_frames_upk(QStringList filelist);
+
+	void wait_threads();
+	void wait_frames_read();
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° РІС‹С…РѕРґРЅРѕРіРѕ РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\param Uout - РЅР°РїСЂСЏР¶РµРЅРёРµ
+	*
+	*/
+	void setUout(double Uout, QString _rezh);
+	/**
+	*  \brief Р—Р°РїСѓСЃРє РёРјРёС‚Р°С†РёРё
+	*
+	*
+	*/
 	void start_imit();
+	/**
+	*  \brief РѕСЃС‚Р°РЅРѕРІРєР° РёРјРёС‚Р°С†РёРё
+	*
+	*
+	*/
 	void stop_imit();
+	/**
+	*  \brief РџРµСЂРµР·Р°РіСЂСѓР·РєР° РёРјРёС‚Р°С†РёРё
+	*	\param shpk - СЂРµР¶РёРј РєР°РґСЂРѕРІ
+	*
+	*/
 	void reset_imitator(bool shpk);
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° РєРѕР»РёС‡РµСЃС‚РІР° РєР°РґСЂРѕРІ
+	* \param _count - РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ
+	* \param shpk - СЂРµР¶РёРј РєР°РґСЂРѕРІ
+	*/
 	bool set_frames_count(int _count, bool shpk);
+	/**
+	*  \brief РЈСЃС‚Р°РЅРѕРІРєР° РїР°СЂР°РјРµС‚СЂРѕРІ С‡С‚РµРЅРёСЏ
+	* \param _count - РєРѕР»РёС‡РµСЃС‚РІРѕ РїР°СЂР°РјРµС‚СЂРѕРІ
+	* \param pi15 - С„Р»Р°Рі СЂРµР¶РёРјР°
+	*/
 	void set_read_params(int _count, bool pi15);
+	/**
+	*  \brief РЎРѕС…СЂР°РЅРµРЅРёРµ РґР°РЅРЅС‹С… Р‘РљРћР СЃ РѕР»СЃР°.
+	*	\param pathname - РїСѓС‚СЊ
+	*
+	*/
 	void save_bkoi_from_ols(QString pathname);
+	/**
+	*  \brief РћРїСЂРѕСЃ СЃРѕСЃС‚РѕСЏРЅРёСЏ
+	*
+	*
+	*/
 	int opr_sost();
+	/**
+	*  \brief РџРѕР»СѓС‡РµРЅРёРµ РєР°РґСЂР°
+	*
+	*
+	*/
 	int getFrame();
 	static QString frametmpl;
+	/**
+	*  \brief РЎР°РјРѕС‚РµСЃС‚
+	* \param device - СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
+	*
+	*/
 	bool selfTest(const QString& device)
 	{
 		return true;
 	}
-	///Обновление списка устройств
+	/**
+	*  \brief РћР±РЅРѕРІР»РµРЅРёРµ СЃРїРёСЃРєР° СѓСЃС‚СЂРѕР№СЃС‚РІ
+	*
+	*
+	*/
 	void RenewDevices(){}
 	/**
-	*	\brief Возвращает текстовое имя модуля для его идентификации
-	*	\return Имя модуля
+	*	\brief Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚РµРєСЃС‚РѕРІРѕРµ РёРјСЏ РјРѕРґСѓР»СЏ РґР»СЏ РµРіРѕ РёРґРµРЅС‚РёС„РёРєР°С†РёРё
+	*	\return РРјСЏ РјРѕРґСѓР»СЏ
 	*/
 	static QString getNamePrefix()
 	{
-		return "БКОИ-ОЛС";
+		return "Р‘РљРћР-РћР›РЎ";
 	}
 	//ProcessFrameInf& getCBKInfDescriptor();
 	/**
-	*	\brief Устанавливает режим работы
-	*	\param _mode - режим работы
+	*	\brief РЈСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ СЂРµР¶РёРј СЂР°Р±РѕС‚С‹
+	*	\param _mode - СЂРµР¶РёРј СЂР°Р±РѕС‚С‹
 	*/
 	//bool set_mode(QString _mode);
 	/**
-	*	\brief Возвращает текущий режим работы
-	*	\return Режим работы
+	*	\brief Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚РµРєСѓС‰РёР№ СЂРµР¶РёРј СЂР°Р±РѕС‚С‹
+	*	\return Р РµР¶РёРј СЂР°Р±РѕС‚С‹
 	*/
 	/*static QString get_mode()
 	{
@@ -198,23 +315,23 @@ public:
 };
 
 SINGLETON_DEF(BKOIOLSModule);
-///попробуем разделить
-//далее всё будет для БКОИ
-//тупоскопировано с мкпрм
-
-//вопрос к олегу: совмещать ли бкои_фрейм и ресивер или создать бкоимодуль и с него делать????
 
 
-
-
+/**
+* \class BKOI_Err
+* РљР»Р°СЃСЃ РѕС€РёР±РѕРє Р‘РљРћР
+*
+*/
 class BKOI_Err : public std::exception
 {
 public:
 	/**
-	*	\brief Конструктор классаBKOI_Err
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° BKOI_Err
+	*  \param msg - СЃРѕРѕР±С‰РµРЅРёРµ Рѕ РѕС€РёР±РєРµ
+	*  \param err_code 
 	*/
 	BKOI_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
-	///Код исключения
+	///РљРѕРґ РёСЃРєР»СЋС‡РµРЅРёСЏ
 	int code;
 };
 

@@ -27,7 +27,10 @@ enum MODES
 	FRAME,
 	MPSHR,
 	BKOI,
-	MBK04
+	MBK04,
+	BKOI_READ,
+	USU,
+	USU_WRITE
 };
 
 /**
@@ -228,6 +231,8 @@ public:
 	void mpshr_init();
 	void bkoi_init(int rezh);
 	void bkoi_init_read();
+	void usu_init();
+	void usu_write_init();
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
@@ -274,6 +279,8 @@ public:
 	static bool string_end;
 	static bool m_sent;
 	static bool m_read;
+	static int m_frames_read;
+	static int frame_count;
 	static QMutex string_end_mutex;
 
 	void set_frame_mode(QString _mode);
@@ -325,7 +332,7 @@ private:
 	friend class OLSModule;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-	static int frame_count;
+
 #ifdef TEST_ENV
 public:
 	static ViReal64 pulse_period;

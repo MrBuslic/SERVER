@@ -1,0 +1,6 @@
+IDR_OKDATA			OKDATA				"okdata.xml"
+IDR_M_ARRAYS		M_ARRAYS			"../../../appdata/xml/mca_desc.xml"
+IDR_MCHI			MCHI				"../../../appdata/xml/mchi_desc.xml"
+IDR_BU_ARRAYS		BU_ARRAYS			"../../../COMMonitor/generated/bu_arrays.xml"
+IDR_BKOI_IK8		BKOI_IK8			"../../../appdata/xml/ikadr8.xml"
+IDR_BKOI_IK15		BKOI_IK15			"../../../appdata/xml/ikadr15.xml"

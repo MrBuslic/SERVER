@@ -1,6 +1,6 @@
 #ifndef COMAPP1_RPC_H
 #define COMAPP1_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_comapp1_SLOT_Object : public RPC_SLOT_Object
@@ -11,6 +11,7 @@ public:
 	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
+	void sock_error(QAbstractSocket::SocketError _err);
 	void set_imit_inf_schbk(QVariantList _schbk);
 	void set_imit_inf_cbk(QVariantList _inf);
 	void get_imit_kvit_word(QVariantList _kvit);

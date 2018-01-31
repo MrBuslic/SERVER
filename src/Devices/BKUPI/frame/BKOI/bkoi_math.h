@@ -30,11 +30,18 @@ public:
 	{
 		word_in_str = b_str;
 	}
+	/**
+	*	\brief установка размера кадра
+	*
+	*/
 	void setFrameSize(quint32 size)
 	{
 		frame_size = size;
 	}
-
+	/**
+	*	\brief подсчет маски
+	*
+	*/
 	static void calcMask(const QByteArray& ba, QByteArray& Mask);
 
 	//Для новой методики
@@ -46,7 +53,10 @@ public:
 	//Для новой методики
 	int calcDefectNew(const QVector<BKOI_D_val>& D, const QString& path, 
 		const QString& type, QStringList& msg_list, const QByteArray& g_ba);
-
+	/**
+	*	\brief получение размера ку10
+	*
+	*/
 	static int getQ10HeaderSize() 
 	{
 		return 48;
@@ -58,7 +68,10 @@ public:
 		 this->delta_m = delta_m;
 		 this->delta_A = delta_A;
 	}
-
+	/**
+	*	\brief подсчет главной маски
+	*
+	*/
 	static bool calcGeneralMask(const QString& path, const QString& type, 
 				QByteArray& mask, QStringList& err_list, int max_count = -1);
 
@@ -66,10 +79,16 @@ public:
 									double& M_d, double& sigma_d, 
 									int& count_work,
 									QVector<double>& D) const;
-	
+	/**
+	*	\brief перевод из ку10 в вектор ворд
+	*
+	*/
 	static bool fileQ10ToWordVect(const QString& fname, QByteArray& header_data, 
 									QVector<quint16>& vect);
-
+	/**
+	*	\brief подсчет даных
+	*
+	*/
 	bool extinguishCalcNew(const QString& path, const QString& out_path, 
 							const QStringList& еt_files, QStringList& msg_list) const;
 private:

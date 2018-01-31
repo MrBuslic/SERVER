@@ -4,6 +4,8 @@
 #include <QDir>
 #pragma warning (pop)
 
+QString BKOIReceiver::ols_frames_path = "OLS_FRAMES";
+
 BKOIReceiver::BKOIReceiver(QObject* parent)
 	: QThread(parent), frame_num(0), frame_name_templ("frame%1.bin"),
 	default_frames_path(QCoreApplication::applicationDirPath() + "/Frames"), 
@@ -31,12 +33,18 @@ bool BKOIReceiver::setMode(const QString& mode)
 {
 	cur_mode = mode;
 
+	QList<int> mode_params = fpm.value(mode, QList<int>());
+
 	QString err_str = pfi.setModeParams(mode, fpm.value(mode, QList<int>()));
 	if (!err_str.isEmpty())
 	{
 		toProtocol(err_str);
 		return false;
 	}
+	bytes_in_str = mode_params[1];
+	str_count = mode_params[0];
+	psp_size = mode_params[26];
+
 	return true;
 }
 
@@ -75,68 +83,138 @@ void BKOIReceiver::run()
 	mtx.unlock();
 	while (working && (cur_frame <= max_frames))
 	{
-		if (cur_frame == SBKOIOLSModule::Instance().getFrame())
+		if (cur_frame <= SBKOIOLSModule::Instance().getFrame())
 		{
-			processFrame(BKOIOLSModule::frametmpl.arg(cur_frame)
-								.arg(cur_mode == "œ»15" ? 15 : 8));
+			processFrame(cur_frame);
 			++cur_frame;
 		}
 		msleep(250);
 	}
+	toFramesLog("–û–±—Ä–∞–±–æ—Ç–∫–∞ –∫–∞–¥—Ä–æ–≤ –∑–∞–∫–æ–Ω—á–µ–Ω–∞");
 }
 
-void BKOIReceiver::processFrame(QString frame_name)
+bool BKOIReceiver::setFramesPath(const QString& new_path)
 {
-	QFile file(frame_name);
-	if (!file.open(QIODevice::WriteOnly))
+	frames_path = new_path;
+
+	frames_path = frames_path.trimmed();
+	if (frames_path.isEmpty())
+		frames_path = default_frames_path;
+	else
 	{
-		toProtocol(QString("Œ¯Ë·Í‡: ÌÂ‚ÓÁÏÓÊÌÓ ÓÚÍ˚Ú¸ Ù‡ÈÎ Á‡ÔËÒ‡ÌÌ˚È ŒÀ— %1").arg(frame_name));
+		if (!frames_path.contains(QRegExp("^\\w\\:.*")))
+			frames_path = QCoreApplication::applicationDirPath() + ((frames_path.at(0) != '/') ? "/" : "") + frames_path;
+	}
+	if (!checkPath(getFramesPathWithPSP()) || !checkPath(QString("%1\\%2").arg(frames_path).arg(ols_frames_path)))
+		return false;
+
+	return true;
+}
+
+QString BKOIReceiver::getFramesPathWithPSP() const
+{
+	QString tmp_path = QString("%1/PSP").arg(frames_path);
+	tmp_path = tmp_path.replace("//", "/");
+	return tmp_path;
+}
+
+QString BKOIReceiver::pspFramesCommonName()
+{
+	return "with_psp_frame";
+}
+
+void BKOIReceiver::processFrame(int cur_frame)
+{
+	QString inf_str = QString("\n–û–±—Ä–∞–±–æ—Ç–∫–∞ –∏–Ω—Ñ–æ—Ä–º–∞—Ü–∏–∏ –ø—Ä–∏–Ω—è—Ç–æ–≥–æ –∫–∞–¥—Ä–∞ %3 ‚Ññ%1 %2")
+		.arg(cur_frame)
+		.arg(QDateTime::currentDateTime().toString("HH.mm.ss_dd.MM.yyyy"))
+		.arg(cur_mode);
+	emit toFramesLog(inf_str);
+	QString ols_filename = QString("%1/%2/%3")
+		.arg(frames_path)
+		.arg(ols_frames_path)
+		.arg(BKOIOLSModule::frametmpl.arg(cur_frame-1, 4, 10, QChar('0'))
+		.arg(cur_mode == "–ü–ò15" ? 15 : 8));
+	QFile ols_file(ols_filename);
+	emit toFramesLog(QString("–§–∞–π–ª –∏–∑ –û–õ–°: %1").arg(ols_filename));
+	if (!ols_file.open(QIODevice::ReadOnly))
+	{
+		emit toFramesLog(QString("–û—à–∏–±–∫–∞: –Ω–µ–≤–æ–∑–º–æ–∂–Ω–æ –æ—Ç–∫—Ä—ã—Ç—å —Ñ–∞–π–ª –∑–∞–ø–∏—Å–∞–Ω–Ω—ã–π –û–õ–° %1").arg(ols_filename));
 		return;
 	}
-	QByteArray receive_inf = file.readAll();
-	file.close();
+	QByteArray receive_inf = ols_file.readAll();
+	ols_file.close();
 
-	//–≈ÿ»“‹  ¿ Œ… —Œ’–¿Õﬂ“‹ Õ¿ ƒ»— ,  Œ√ƒ¿ —“¿Õ≈“ œŒÕﬂ“  ¿ Œ… »ƒ®“ — ŒÀ—
-
-	//“ÛÚ ‚˚‰‡Ú¸ ËÁ ¡ Œ» Ï‡ÒÒË‚‡ ·‡ÈÚ Í‡‰‡
-	QString with_psp_file_name = "";
-	QFile frame_file_with_psp(with_psp_file_name);
-	if (!frame_file_with_psp.open(QIODevice::WriteOnly))
-		toProtocol(QString("Œ¯Ë·Í‡: ÌÂ‚ÓÁÏÓÊÌÓ ÒÓÁ‰‡Ú¸ Ù‡ÈÎ %1").arg(with_psp_file_name));
+	QString with_psp_f_name = QString("%1/%2%3.bin").arg(getFramesPathWithPSP())
+		.arg(pspFramesCommonName())
+		.arg(cur_frame, 5, 10, QChar('0'));
+	emit toFramesLog(QString("–§–∞–π–ª —Å –ü–°–ü: %1").arg(with_psp_f_name));
+	QFile frame_file3(with_psp_f_name);
+	if (!frame_file3.open(QIODevice::WriteOnly))
+	{
+		emit toFramesLog(QString("–û—à–∏–±–∫–∞: –Ω–µ–≤–æ–∑–º–æ–∂–Ω–æ —Å–æ–∑–¥–∞—Ç—å —Ñ–∞–π–ª %1").arg(with_psp_f_name));
+		//return false;
+	}
 	else
 	{
-		frame_file_with_psp.write(receive_inf, receive_inf.count());
-		frame_file_with_psp.close();
+		frame_file3.write(receive_inf, receive_inf.count());
+		frame_file3.close();
 	}
-	QList<int> par_rez = fpm[cur_mode];
-	//”‰‡ÎˇÂÏ œ—œ
-	const int spec_inf = 8;
-	int cur_err_count = 0;
-	int psp_size = par_rez[26];
-	int bytes_in_str = par_rez[1];
-	
-	for (int cur_ind = 0, str_num = 0, count = receive_inf.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+
+	//–£–¥–∞–ª—è–µ–º –ü–°–ü
+	removePSP(receive_inf);
+
+	QString f_name = QString("%1/%2").arg(frames_path)
+		.arg(frame_name_templ.arg(cur_frame, 5, 10, QChar('0')));
+	emit toFramesLog(QString("–§–∞–π–ª –±–µ–∑ –ü–°–ü: %1").arg(f_name));
+	if (receive_inf.count() != (bytes_in_str * str_count))
 	{
-		receive_inf.remove(cur_ind, psp_size);
-		int end = cur_ind + bytes_in_str;
-		if ((cur_ind + bytes_in_str) >= count)
-			end = count;
+		emit toFramesLog(QString("–†–∞–∑–º–µ—Ä –∫–∞–¥—Ä–∞ %1 %2 –Ω–µ —Å–æ–æ—Ç–≤–µ—Å—Ç–≤—É–µ—Ç —Ç—Ä–µ–±—É–µ–º–æ–º—É –∫–∞–¥—Ä %3")
+			.arg(f_name)
+			.arg(receive_inf.count())
+			.arg(bytes_in_str * str_count));
+		return;
 	}
 
-
+	QString fetch_inf_str = pfi.fetchInf(receive_inf, false, false, with_psp_f_name);
 	
-	toFramesLog(pfi.fetchInf(receive_inf, false, false, with_psp_file_name));
+	emit toFramesLog(fetch_inf_str);
 
-	QString with_psp_f_name = "";
-	QFile frame_file(with_psp_f_name);
-	if (!frame_file.open(QIODevice::WriteOnly))
-		toProtocol(QString("Œ¯Ë·Í‡: ÌÂ‚ÓÁÏÓÊÌÓ ÒÓÁ‰‡Ú¸ Ù‡ÈÎ %1").arg(with_psp_f_name));
-	else
+
+	QFile frame_file2(f_name);
+	if (!frame_file2.open(QIODevice::WriteOnly))
 	{
-		frame_file.write(receive_inf, receive_inf.count());
-		frame_file.close();
+		emit toFramesLog(QString("–û—à–∏–±–∫–∞: –Ω–µ–≤–æ–∑–º–æ–∂–Ω–æ —Å–æ–∑–¥–∞—Ç—å —Ñ–∞–π–ª %1").arg(f_name));
+		return;
 	}
+	frame_file2.write(receive_inf, receive_inf.count());
+	frame_file2.close();
+
+	emit toFramesLog(QString("–û–±—Ä–∞–±–æ—Ç–∞–Ω –∫–∞–¥—Ä %2 ‚Ññ%1").arg(frame_num).arg(cur_mode));
+	
 }
 
 
-
+void BKOIReceiver::removePSP(QByteArray& frame_data)
+{
+	try
+	{
+		const int spec_inf = 8;
+		int cur_err_count = 0;
+		for (int cur_ind = 0, str_num = 0, count = frame_data.count(); cur_ind < count; cur_ind += bytes_in_str, ++str_num)
+		{
+			frame_data.remove(cur_ind, psp_size);
+			int end = cur_ind + bytes_in_str;
+			if ((cur_ind + bytes_in_str) >= count)
+				end = count;
+		}
+	}
+	catch (std::exception& e)
+	{
+		emit toProtocol("–û—Ç–ª–∞–¥–æ—á–Ω–∞—è –∏–Ω—Ñ–æ—Ä–º–∞—Ü–∏—è: –∏—Å–∫–ª—é—á–µ–Ω–∏–µ –≤ FrameTcpReceiver::removePSP " + QString(e.what()));
+	}
+	catch (...)
+	{
+		emit toProtocol("–û—Ç–ª–∞–¥–æ—á–Ω–∞—è –∏–Ω—Ñ–æ—Ä–º–∞—Ü–∏—è: –Ω–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ –≤ FrameTcpReceiver::removePSP");
+	}
+}

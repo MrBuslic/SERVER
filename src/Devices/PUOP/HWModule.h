@@ -33,7 +33,7 @@ class HWDevice : public boost::noncopyable
 {
 public:
 	///Конструктор класса HWDevice по умолчанию
-	HWDevice() : tested(false), addr("") {}
+	HWDevice();
 	/**
 	*	\brief Конструктор HWDevice с передачей адреса
 	*	\param _addr - логический адрес устройства на шине VXI
@@ -88,6 +88,42 @@ private:
 	std::string addr;
 };
 
+///Класс для SCPI устройств
+class SCPIDevice : public QThread, public HWDevice
+{
+	Q_OBJECT
+public:
+	SCPIDevice(const char* _addr) : HWDevice(ViRsrc(_addr))
+	{
+		QString tmp_addr(_addr);
+		QStringList tmp_addr_list = tmp_addr.split(":");
+		scpi_addr = tmp_addr_list.at(0);
+		scpi_port = tmp_addr_list.at(1).toInt();
+		add_str = QString(", (@%1)").arg(tmp_addr_list.at(2));
+	}
+	///Сокет для соединения
+	QTcpSocket scpi_socket;
+	///Отправка команды с ответом
+	QString queryCommand(QString command);
+	///Отправка команды
+	void sendCommand(QString command);
+	///Адрес соединения
+	QString scpi_addr;
+	///Порт соединения
+	int scpi_port;
+	///Добавочная строка при выдаче команд (модульный Agilent требует передачи номера канала)
+	QString add_str;
+	QMutex ps_mutex;
+public slots:
+	void sendCommandSlot(QString command);
+	void queryCommandSlot(QString command, QString* result);
+signals:
+	void sendCommandSignal(QString command);
+	void queryCommandSignal(QString command, QString* result);
+
+protected:
+	void run();
+};
 
 /**
 *	\class HWMezonine
@@ -260,7 +296,7 @@ public:
 		if (monitor_slot_thr.isRunning() && monitor_slot_thr.get_obj()->is_connected())
 			get_Monitor()->timeStamp(tmp);
 		else
-			tmp = QTime::currentTime().toString("hh:mm:ss.zzz");
+			tmp = QTime::currentTime().toString("hh:mm:ss.zzz ");
 		return tmp;
 	}
 private:
@@ -397,6 +433,12 @@ public:
 		cur_device = lst_device[device_name];
 		return res;
 	}
+	/**
+	*	\brief удалить устройство из списка
+	*
+	*	Требование к параметру функции - класс параметра должен быть отнаследован от #HWDevice
+	*	\param device_name - идентификатор добавляемого устройства
+	*/
 	void DeleteDevice(const QString& device_name)
 	{
 		DEVICE_LIST::iterator itr = lst_device.find(device_name);
@@ -429,12 +471,19 @@ public:
 			if(SRMinit::Instance().Empty(model_num))
 				throw std::exception(QString("Не найдены устройства модуля %1").arg(name_prefix).toLocal8Bit());
 			const RMinit::DEVS& devices = SRMinit::Instance().GetDeviceDesc(model_num);
-#ifdef SECOND_SERVER
+
+#ifdef FIRST_SERVER
+			QString crate_str = " крейт 1";
+#elif SECOND_SERVER
 			QString crate_str = " крейт 2";
 #elif THIRD_SERVER
 			QString crate_str = " крейт 3";
+#elif BKOI1_SERVER
+			QString crate_str = " БЭ104";
+#elif BKOI2_SERVER
+			QString crate_str = " БЭ105";
 #else
-			QString crate_str = " крейт 1";
+			QString crate_str = "";
 #endif //SECOND_SERVER
 			for(RMinit::DEVS::const_iterator itr = devices.begin(); itr != devices.end(); ++itr)
 			{

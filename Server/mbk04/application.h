@@ -339,6 +339,7 @@ private:
 
 	// МБК04
 	void updateOLSConfig();
+	QString loadedTestFn;
 	std::unique_ptr<OutputBatch_t> pConfig;
 	std::unique_ptr<Verificator_t> pVerificator;
 	BatchResult_t result;

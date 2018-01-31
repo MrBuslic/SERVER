@@ -114,47 +114,47 @@ void RPC_bkoi3_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::SelfTestStart)) {
 		SRPCSignalClass::Instance().toLog("SelfTestStart disconnected");
-		emit connect_signal("SelfTestStart(QString)", false);
+		//emit connect_signal("SelfTestStart(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::SelfTestComplete)) {
 		SRPCSignalClass::Instance().toLog("SelfTestComplete disconnected");
-		emit connect_signal("SelfTestComplete(QString)", false);
+		//emit connect_signal("SelfTestComplete(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::QueryOption)) {
 		SRPCSignalClass::Instance().toLog("QueryOption disconnected");
-		emit connect_signal("QueryOption(QString, int&)", false);
+		//emit connect_signal("QueryOption(QString, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toProtocols)) {
 		SRPCSignalClass::Instance().toLog("toProtocols disconnected");
-		emit connect_signal("toProtocols(QString)", false);
+		//emit connect_signal("toProtocols(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toLogs)) {
 		SRPCSignalClass::Instance().toLog("toLogs disconnected");
-		emit connect_signal("toLogs(QString, int)", false);
+		//emit connect_signal("toLogs(QString, int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::toLogsList)) {
 		SRPCSignalClass::Instance().toLog("toLogsList disconnected");
-		emit connect_signal("toLogsList(QVariantList)", false);
+		//emit connect_signal("toLogsList(QVariantList)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::changeStatus)) {
 		SRPCSignalClass::Instance().toLog("changeStatus disconnected");
-		emit connect_signal("changeStatus(QString, QString, QString)", false);
+		//emit connect_signal("changeStatus(QString, QString, QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::emitAskReconnect)) {
 		SRPCSignalClass::Instance().toLog("emitAskReconnect disconnected");
-		emit connect_signal("emitAskReconnect(QString, int&)", false);
+		//emit connect_signal("emitAskReconnect(QString, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_bkoi3_SIGNAL_Object::emitRemoteCall)) {
 		SRPCSignalClass::Instance().toLog("emitRemoteCall disconnected");
-		emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", false);
+		//emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", false);
 	}
 }
 
@@ -447,6 +447,18 @@ void RPC_bkoi3_SLOT_Object::TestAllModules()
 	dynamic_call("TestAllModules()", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished TestAllModules");
 }
+int RPC_bkoi3_SLOT_Object::PLIS_Action(QString _action, int NOMER_PLIS, QString PUT)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(_action);
+	tmp_list << QVariant(NOMER_PLIS);
+	tmp_list << QVariant(PUT);
+	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call PLIS_Action");
+	dynamic_call("PLIS_Action(QString, int, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished PLIS_Action");
+	return res.toInt();
+}
 int RPC_bkoi3_SLOT_Object::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
 {
 	if(!connected) return 1;
@@ -458,6 +470,19 @@ int RPC_bkoi3_SLOT_Object::SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NO
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call SVERKA_PLIS");
 	dynamic_call("SVERKA_PLIS(int, QString, int, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished SVERKA_PLIS");
+	return res.toInt();
+}
+int RPC_bkoi3_SLOT_Object::INF_O_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(NOMER_PROGR);
+	tmp_list << QVariant(TIP_PLIS);
+	tmp_list << QVariant(NOMER_PLIS);
+	tmp_list << QVariant(PUT);
+	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call INF_O_PLIS");
+	dynamic_call("INF_O_PLIS(int, QString, int, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi3 dynamic_call finished INF_O_PLIS");
 	return res.toInt();
 }
 int RPC_bkoi3_SLOT_Object::PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT)

@@ -32,7 +32,7 @@ HWModule& USUModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 
 QString USUModule::getNamePrefix()
 {
-	return "УСУ";
+	return "УСУ_прием";
 }
 
 void USUModule::RenewDevices()
@@ -42,5 +42,5 @@ void USUModule::RenewDevices()
 
 USUModule::USUModule()
 {
-	AddDevice<USUModuleDevice>("УСУ", "0");
+	AddDevice<USUModuleDevice>("УСУ_прием", "0");
 }

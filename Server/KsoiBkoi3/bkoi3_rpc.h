@@ -1,6 +1,6 @@
 #ifndef BKOI3_RPC_H
 #define BKOI3_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_bkoi3_SLOT_Object : public RPC_SLOT_Object
@@ -22,7 +22,9 @@ public slots:
 	void SetDepModules(QVariantList modules);
 	void ReconfigModules(QVariantList modules);
 	void TestAllModules();
+	int PLIS_Action(QString _action, int NOMER_PLIS, QString PUT);
 	int SVERKA_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
+	int INF_O_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
 	int PROGR_PLIS(int NOMER_PROGR, QString TIP_PLIS, int NOMER_PLIS, QString PUT);
 	void getStatus();
 	////////////////////////////////////

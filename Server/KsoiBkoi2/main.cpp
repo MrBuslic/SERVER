@@ -21,8 +21,10 @@ int main(int argc, char **argv)
 #endif
 	try
 	{
+
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 		QApplication app(argc, argv);
+		//QMessageBox::critical(0, "crab", "<_^____^_>");
 		LogWidget log_widget;
 		log_widget.show();
 		MApplication appobject;

@@ -76,7 +76,7 @@ QString MApplication::settings_fname = "settings.txt";
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), 
-	m_config("Cometa", "СПО МКПА МЦА")
+	m_config("Cometa", "СПО МКПА МЦА"), modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер КСО БКОИ 2");
 
@@ -160,8 +160,8 @@ MApplication::MApplication(QObject *parent)
 	signalObj = &SSignalClass::Instance();
 	
 	QString ip_str = m_config.GetString("bkoi2_server_ip", "");
-	int slot_port = m_config.GetInt("bkoi2_server_slot_port", 0x20017);
-	int signal_port = m_config.GetInt("bkoi2_server_signal_port", 0x20018);
+	int slot_port = m_config.GetInt("bkoi2_server_slot_port", 20017);
+	int signal_port = m_config.GetInt("bkoi2_server_signal_port", 20018);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -181,10 +181,17 @@ MApplication::MApplication(QObject *parent)
 	{
 		SRMinit::Instance();
 		addModule<OLSModule>();
+		QStringList tmp_list = getModuleReference<OLSModule>().lst_device.keys();
+		SRPCSignalClass::Instance().toLog(tmp_list.join(","));
+
 		addModule<PSModule>();
+		addModule<USUModule>(false);
+		addModule<USUWRITEModule>(false);
 		addModule<BKOIOLSModule>(false);
 		addModule<STUFFModule>(false);
-		
+		connect(&ps_thread, &PSThread::changeSPStatus, this, &MApplication::changeSPStatus);
+		ps_thread.start();
+		modules_ready = true;
 	}
 	catch (std::exception& err)
 	{
@@ -359,21 +366,23 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
-
+	while (!modules_ready)
+		Sleep(100);
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());
 		//if(itr->second->queryFullList().isEmpty())
 		//	continue;
+		SRPCSignalClass::Instance().toLog(itr->first.c_str());
+		QStringList ttt = itr->second->lst_device.keys();
+		SRPCSignalClass::Instance().toLog(ttt.join(","));
 		tmp_lst.push_back(QVariant(itr->second->queryFullList()));
 		tmp_lst.push_back(QVariant(itr->second->dep_list));
 		v_list.push_back(tmp_lst);

@@ -4,19 +4,24 @@
 
 void MApplication::updateOLSConfig()
 {
-	pVerificator = std::make_unique<Verificator_t>(*pConfig);
+	pVerificator = std::make_unique<Verificator_t>(pConfig.get(), loadedTestFn);
 	(*SMBK04Module::Instance())->set_output_freq(static_cast<float>(1.0 / pConfig->getFrequency()));
 	// TODO: установить параметры ОЛСов - частоту, тактирование и загрузить данные
 }
 
 int MApplication::MBK04_TEST_ZAGRUZIT(QString IMYA_FAJLA)
 {
+	pConfig.reset();
+	pVerificator.reset();
 	pConfig = std::make_unique<OutputBatch_t>();
-	pConfig->loadFromFile(IMYA_FAJLA);
+	//pConfig->loadFromFile(IMYA_FAJLA);
+	pConfig->loadFromFileAndCache(IMYA_FAJLA);
+	loadedTestFn = IMYA_FAJLA;
 	updateOLSConfig();
 
 	toProtocol(QString("Частота выдачи: %1").arg(pConfig->getFrequency()));
 	toProtocol(QString("Стимулов для выдачи: %1").arg(pConfig->getStimuls().count()));
+
 
 	return SUCCESS;
 }

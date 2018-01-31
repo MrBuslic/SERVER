@@ -12,6 +12,7 @@
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::m_sent = false;
 bool OLSModuleDevice::m_read = false;
+int OLSModuleDevice::m_frames_read = 0;
 int OLSModuleDevice::received = 0;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
@@ -126,11 +127,14 @@ void _VI_FUNCH myOLSCallback_m_read(ViSession  vi,
 	ViUInt16 _event)
 {
 	if (_event & 0x2)
-		SSignalClass::Instance().toProtocol("Принят очередной кадр");
-	if (_event & 0x4)
 	{
-		SSignalClass::Instance().toProtocol("Все кадры приняты");
-		OLSModuleDevice::m_read = true;
+		SSignalClass::Instance().toProtocol("Принят очередной кадр");
+		OLSModuleDevice::m_frames_read++;
+		if (OLSModuleDevice::m_frames_read == OLSModuleDevice::frame_count)
+		{
+			SSignalClass::Instance().toProtocol("Все кадры приняты");
+			OLSModuleDevice::m_read = true;
+		}
 	}
 }
 
@@ -211,6 +215,22 @@ bool OLSModule::selfTest(const QString& device)
 			(**this)->bkoi_init((**this)->_rezh);
 			break;
 		}
+	case BKOI_READ:
+		{
+			(**this)->bkoi_init_read();
+			break;
+		}
+	case USU:
+		{
+			(**this)->usu_init();
+			break;
+		}
+	case USU_WRITE:
+		{
+			(**this)->usu_write_init();
+			break;
+		}
+
 	case MBK04:
 		{
 			(**this)->mbk04_init();
@@ -721,7 +741,7 @@ void OLSModuleDevice::oscilator_init(float _freq)
 void OLSModuleDevice::bkoi_init(int rezh)
 {
 	int stat;
-
+	mode = BKOI;
 	ViUInt32 tmp_buf;
 	stat = unols_mModuleType_Q(handler, &tmp_buf);
 	throw_error(stat, "Type_Q");
@@ -745,7 +765,7 @@ void OLSModuleDevice::bkoi_init(int rezh)
 void OLSModuleDevice::bkoi_init_read()
 {
 	int stat;
-
+	mode = BKOI_READ;
 	ViUInt32 tmp_buf;
 	stat = unols_mModuleType_Q(handler, &tmp_buf);
 	throw_error(stat, "Type_Q");
@@ -757,6 +777,96 @@ void OLSModuleDevice::bkoi_init_read()
 
 	stat = unols_mConfig_handlerKR(handler, &myOLSCallback_m_read, 0xF);
 	throw_error(stat, "Config_handler");
+}
+
+void OLSModuleDevice::usu_init()
+{
+	mode = USU;
+	int stat;
+	//stat = unols_config_inpExt(handler, 3, 1);
+	//throw_error(stat);
+
+	//регистрация внешний фронт авто ...
+	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_SREZ, 0, 0);
+	throw_error(stat);
+
+
+	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
+	throw_error(stat);
+
+	// оба программный
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
+	throw_error(stat);
+
+	//оба не код
+	stat = unols_synhro_stop(handler, REGISTER | GENERATOR, 0);
+	throw_error(stat);
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0);
+
+	//формирование однократный 
+	stat = unols_set_mode(handler, REGISTER | GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
+
+
+	ViUInt32 reg_mask[2] = { 0x000000FF, 0x000000FF };
+	ViUInt32 form_mask[2] = { 0x00000300, 0x00000300 };
+	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask, 0);
+	throw_error(stat);
+
+	//формирование ... после форм-я - z сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 1);
+	throw_error(stat);
+
+	ViReal64 u[4] = { 3.3, 3.3, 3.3, 3.3 };
+	stat = unols_config_Uout(handler, u);
+	throw_error(stat);
+
+}
+
+void OLSModuleDevice::usu_write_init()
+{
+	mode = USU_WRITE;
+	int stat;
+	//stat = unols_config_inpExt(handler, 3, 1);
+	//throw_error(stat);
+
+	//регистрация внешний фронт авто ...
+	stat = unols_synhro_gener(handler, GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0);
+	throw_error(stat);
+
+
+	// оба программный
+	stat = unols_synhro_trigger(handler, GENERATOR, 0);
+	throw_error(stat);
+
+	//оба не код
+	stat = unols_synhro_stop(handler, GENERATOR, 0);
+	throw_error(stat);
+	//регистрация однократный +бесконечный
+	//stat = unols_set_mode(handler, 1, 1, 1, 0);
+
+	//формирование однократный 
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	stat = unols_config_handler(handler, &myOLSCallback, 0x1F, 0xF, 3);
+	throw_error(stat);
+
+	ViUInt32 both_mask[2] = { 0x0000FFFF, 0x0000FFFF };
+	//регистрация ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 0);
+	throw_error(stat);
+
+	ViReal64 u[4] = { 3.3, 3.3, 3.3, 3.3 };
+	stat = unols_config_Uout(handler, u);
+	throw_error(stat);
+
 }
 
 void OLSModuleDevice::frame_init()
@@ -1024,10 +1134,12 @@ OLSModuleDevice::~OLSModuleDevice()
 OLSModule::OLSModule()
 {
 	RenewDevices();
+#ifdef FIRST_SERVER
 	add_dep("КПРД");
 	add_dep("КПРМ");
 	add_dep("ГСЧ");
 	add_dep("МПШ МПР");
+#elif SECOND_SERVER
 	add_dep("кадр1");
 	add_dep("кадр2");
 	add_dep("ШПК1");
@@ -1038,14 +1150,19 @@ OLSModule::OLSModule()
 	add_dep("УПК2");
 	add_dep("УПК3");
 	add_dep("УПК4");
-	add_dep("УСУ");
-	add_dep("прием");
-
+#elif BKOI1_SERVER
+	add_dep("БКОИ прием");
+#elif BKOI2_SERVER
+	add_dep("УСУ_прием");
+	add_dep("УСУ_запись");
+	add_dep("ШПК");
+	add_dep("УПК");
+#elif MBK04_SERVER
 	add_dep("ОЛС 1");
 	add_dep("ОЛС 2");
 	add_dep("ОЛС 3");
 	add_dep("ОЛС 4");
-
+#endif 
 }
 
 
@@ -1185,6 +1302,8 @@ void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
 	int stat = unols_mSet_freqKR(handler, freq);
 	throw_error(stat);
 	stat = unols_mConfig_modeKR(handler, count);
+	m_read = false;
+	m_frames_read = 0;
 	frame_count = int(count);
 	throw_error(stat);
 	stat = unols_mStart(handler, 1);
@@ -1193,14 +1312,12 @@ void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
 
 void OLSModuleDevice::save_from_ols(QString path)
 {
-	QByteArray ar = path.toLatin1();
-	char* chpath = ar.data();
 	if (m_read)
 	{
-		framenum = 1;
+		framenum = 0;
 		for (int i = 1; i <= frame_count; i++)
 		{
-			int stat = unols_mRead_dataKR(handler, i, chpath);
+			int stat = unols_mRead_dataKR(handler, i, path.toLocal8Bit().data());
 			++framenum;
 			throw_error(stat);
 		}

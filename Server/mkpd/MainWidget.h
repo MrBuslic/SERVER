@@ -40,6 +40,17 @@ struct Mnemonic
 	QStringList MSHM;
 };
 
+class QueryThread : public QThread
+{
+	Q_OBJECT
+public:
+	QueryThread(MApplication* _app) : app(_app){}
+	void run();
+private:
+	MApplication* app;
+signals:
+	void bs_update(double v, double a);
+};
 class MainWidget :public QMainWindow
 {
 	Q_OBJECT
@@ -178,6 +189,7 @@ private:
 	*	\param _name - имя выбранной шины
 	*/
 	void move_mshm(QString _name);
+	QTimer queryTimer;
 public slots:
 	/**
 	*	\brief Реализация кнопки Подать/Снять
@@ -240,6 +252,10 @@ public slots:
 	*	\brief Отображение журнала настроек (событий)
 	*/
 	void openTABL();
+	void outCmd();
+	void setBS();
+	void clearBS();
+	void querySlot();
 	/**
 	*	\brief Запись и сохрание журнала
 	*/
@@ -252,5 +268,6 @@ public slots:
 	*	\brief Запись новых мнемоник
 	*/
 	void XMLF();
+	void bs_update(double v, double a);
 };
 #endif //MAINWIDGET_H

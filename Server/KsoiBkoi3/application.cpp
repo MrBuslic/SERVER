@@ -77,6 +77,7 @@ MApplication::MApplication(QObject *parent)
 	: QObject(parent), 
 	m_config("Cometa", "СПО МКПА МЦА")
 {
+	QDir().mkdir("c:/ksoi_bkoi_scripts");
  	this->QObject::setObjectName("Сервер КСО БКОИ 2");
 
 				////////////////////////////////////////////////////////////////////////////////
@@ -159,8 +160,8 @@ MApplication::MApplication(QObject *parent)
 	signalObj = &SSignalClass::Instance();
 	
 	QString ip_str = m_config.GetString("bkoi3_server_ip", "");
-	int slot_port = m_config.GetInt("bkoi3_server_slot_port", 0x20019);
-	int signal_port = m_config.GetInt("bkoi3_server_signal_port", 0x20020);
+	int slot_port = m_config.GetInt("bkoi3_server_slot_port", 20019);
+	int signal_port = m_config.GetInt("bkoi3_server_signal_port", 20020);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -188,13 +189,6 @@ MApplication::MApplication(QObject *parent)
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
-
-	//////////////////
-	while (true)
-	{
-		SRPCSignalClass::Instance().toLog("bla bla bla bla bla bla bla bla bla bla bla bla");
-		QApplication::processEvents();
-	}
 }
 
 

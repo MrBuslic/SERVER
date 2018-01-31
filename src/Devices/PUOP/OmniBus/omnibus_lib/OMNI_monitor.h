@@ -18,7 +18,7 @@
 
 class OMNIBUS_INTERFACE;
 
-#define SEQREAD_DMA // чтение из драйвера через ДМА
+//#define SEQREAD_DMA // чтение из драйвера через ДМА
 //#define SEQREAD_COMM // чтение из драйвера через BTICard_SeqCommRd
 // если ничего не указано - используется BTICard_SeqBlkRd
 

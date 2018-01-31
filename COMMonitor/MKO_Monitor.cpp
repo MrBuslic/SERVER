@@ -520,14 +520,11 @@ void Mko_Monitor::InitOmniInterface()
 	try
 	{
 		omnibus2 = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_2, CORE_2));
+		omnibus2->addMonitor();
 	}
 	catch (std::exception)
 	{
-		int bbb = 7;
 	}
-	omnibus2->addMonitor();
-
-
 }
 
 void Mko_Monitor::DeinitOmniInterface()

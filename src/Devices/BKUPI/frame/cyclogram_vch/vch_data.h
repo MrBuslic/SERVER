@@ -16,9 +16,17 @@
 #include "../../../../../COMMonitor/UKP/ukp_data.h"
 #include "../../../../../COMMonitor/UKP/ukp_receiver.h"
 
+/**
+*	\class побитовая информация
+*
+*/
 class BitsInf
 {
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	BitsInf(BYTE startBit=0, BYTE endBit=0, QString _desc="", double _dim = 0, QString _abbr ="")  
 		: start_bit(startBit), end_bit(endBit), desc(_desc), dim(_dim), abbr(_abbr)
 	{
@@ -48,9 +56,26 @@ public:
 
 		return QString("0x%1").arg(value, sizeof(T), 16, QChar('0'));
 	}
+	/**
+	*	\brief добавить значение
+	*\ param val - значение
+	*\ param description - обозначение
+	*/
 	void addDefVal(WORD val, QString description);
+	/**
+	*	\brief получение конца информаци
+	*
+	*/
 	BYTE getEndBit() const;
+	/**
+	*	\brief получение начала информации
+	*
+	*/
 	BYTE getStartBit() const;
+	/**
+	*	\brief установка флага времени
+	*\ param flag - флаг
+	*/
 	void setTimeFlag(bool flag);
 private:
 	bool is_time;
@@ -62,7 +87,10 @@ private:
 	QMap<DWORD, QString> def_vals;
 };
 
-
+/**
+*	\class информация данных
+*
+*/
 class WordInf
 {
 public:
@@ -182,19 +210,54 @@ private:
 	QMap<BYTE, BitsInf> bits_map;
 	TYPES type;
 };
-
+/**
+*	\class массив данных
+*
+*/
 class MArray
 {
 public:
 	enum ERR_TYPE {SUC = 0, ABSENT_ARRAY, ABSENT_MSG, NOT_EQUAL};
+	/**
+	*	\brief конструктор
+	*
+	*/
 	MArray(QString _name = "", QString _desc="") : name(_name), desc(_desc)
 	{
 	}
+	/**
+	*	\brief добавление данных
+	*\ param num - число данных
+	*\ param word_inf - данные
+	*/
 	void addWordInf(WORD num, WordInf word_inf);
+	/**
+	*	\brief получить имя
+	*
+	*/
 	QString getName() const;
+	/**
+	*	\brief получить дескриптор
+	*
+	*/
 	QString getDesc() const;
+	/**
+	*	\brief получить тип данных
+	*\ param num - номер
+	*/
 	WordInf::TYPES getWordType(int num) const;
+	/**
+	*	\brief получить флаги
+	*
+	*/
 	int getWordFlags(int num) const;
+	/**
+	*	\brief сравнить данные
+	*\ param m_map - данные
+	*\ param et_map - эталоны
+	*\ param err_type - код ошибки
+	*\ param only_words - флаг слов
+	*/
 	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
 					ERR_TYPE& err_type, bool only_words = false) const;
 private:
@@ -211,16 +274,56 @@ public:
 	enum WORD_ORDER {DIRECT = 0, REVERSE};
 	static int first_col_size;
 	static int data_col_size;
+	/**
+	*	\brief добавить строку
+	*\ param str - строка
+	*\ param h_sep - горизонтальный разделитель
+	*\ param v_sep - вертикальный разделитель
+	*/
 	static void addSepTableStr(QString& str, QChar h_sep = '_', QChar v_sep = '|');
+	/**
+	*	\brief добавить данные
+	*\ param str - данные
+	*\ param num_str - номер строки
+	*\ param val - значение
+	*\ param et - эталон
+	*\ param desc - описание
+	*/
 	static void addTableStrData(QString& str, QString& num_str, QString& val, 
 								QString& et, const QString& desc);
+	/**
+	*	\brief создание заголовка
+	*\ param
+	*/
 	static void createTableHeader(QString& str);
 	static QRegExp include_val_rx;
+	/**
+	*	\brief проверка UTC
+	*\ param m_map - данные
+	*\ param et_val - эталонные значения
+	*\ param key - ключ
+	*\ param word_inf - информация
+	*/
 	static QString checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et_val, int key, 
 							const WordInf& word_inf);
+	/**
+	*	\brief проверка БВ
+	*\ param m_map - данные
+	*\ param et_val - эталонные значения
+	*\ param key - ключ
+	*\ param word_inf - информация
+	*/
 	static QString checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et, int key, 
 							const WordInf& word_inf);
 	template <typename T>
+	/**
+	*	\brief конвертирвоание данных
+	*\ param val - значение
+	*\ param words_val
+	*\ param mask
+	*\ param base
+	*\ param including
+	*/
 	static bool convertStrToWordsVal(const QString& val, T& words_val, T& mask, int& base, 
 										bool* including = 0)
 	{
@@ -256,6 +359,13 @@ public:
 		return ok & mask_ok; 
 	};
 	template <typename T>
+	/**
+	*	\brief перевод в вещественные
+	*\ param val
+	*\ param ret_val 
+	*\ param type
+	*\ param including
+	*/
 	static bool convertStrToRealVal(const QString& val, T& ret_val, const WordInf::TYPES& type, 
 							bool* including = 0)
 	{
@@ -274,6 +384,14 @@ public:
 		return ok; 
 	};
 	template <typename T>
+	/**
+	*	\brief проверка данных
+	*\ param m_map - данные
+	*\ param et - эталонные значения
+	*\ param key - ключ
+	*\ param word_inf - информация
+	*\ param order - описание
+	*/
 	static QString checkWord(const QMap<WORD, WORD>& m_map, const QVariant& et, 
 								int key, const WordInf& word_inf, WORD_ORDER order = DIRECT)
 	{
@@ -420,6 +538,14 @@ public:
 		}
 	};
 	template <typename T>
+	/**
+	*	\brief проверка вещественных
+	*\ param m_map - данные
+	*\ param et - эталонные значения
+	*\ param type - тип
+	*\ param key - ключ
+	*\ param word_inf - информация
+	*/
 	static QString checkRealVal(const QMap<WORD, WORD>& m_map, const QVariant& et, 
 		WordInf::TYPES type, const int& key, const WordInf& word_inf)
 	{
@@ -520,7 +646,10 @@ public:
 		}
 	};
 };
-
+/**
+*	\brief структура параметров кадра
+*
+*/
 struct UkpFrameParamStruct
 {
 public:
@@ -537,18 +666,41 @@ public:
 	const int bit_len;
 	const QString desc;
 };
-
+/**
+*	\class параметры кадров
+*
+*/
 class UkpFrameParamData
 {
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	UkpFrameParamData(const UkpFrameParamStruct& inf_data = UkpFrameParamStruct()) : ups(inf_data)
 	{}
+	/**
+	*	\brief получить список слов
+	*\ param 
+	*\ param 
+	*\ param 
+	*\ param 
+	*/
 	static QMap<WORD, WORD> getWordMap(const UkpFrameParamStruct& data, 
 			const ukp_data::UKP_WORDS& words, const int start_key, bool& ok);
-
+	/**
+	*	\brief получить значение
+	*\ param 
+	*\ param 
+	*\ param 
+	*\ param 
+	*/
 	static QVariant getVal(const UkpFrameParamStruct& data, 
 				const ukp_data::UKP_WORDS& words, bool& ok);
-
+	/**
+	*	\brief получить данные
+	*
+	*/
 	const UkpFrameParamStruct& getData() const 
 	{
 		return ups;
@@ -566,23 +718,42 @@ public:
 private:
 	UkpFrameParamStruct ups;
 };
-
+/**
+*	\class данные кадра УКП
+*
+*/
 class UkpFrameData
 {
 public:
 	typedef QList<UkpFrameParamData> ParamList;
+	/**
+	*	\brief конструктор
+	*
+	*/
 	UkpFrameData(const ParamList& _vals_list = ParamList(), const QString& _desc = QString())
 		: vals_list(_vals_list), desc(_desc)
 	{}
 	enum TYPE {INF = 0, ADR = 1};
+	/**
+	*	\brief получить список параметров
+	*
+	*/
 	const QList<UkpFrameParamData>& getFrameParamList() const
 	{
 		return vals_list;
 	}
+	/**
+	*	\brief установить дескриптор
+	*\ param 
+	*/
 	void setDesc(const QString& desc)
 	{
 		this->desc = desc;
 	}
+	/**
+	*	\brief получить дескриптор
+	*
+	*/
 	QString getDesc() const
 	{
 		return desc;
@@ -594,24 +765,51 @@ private:
 
 //номер фрейма, номер параметра, значение
 typedef std::tuple<int, int, QVariant> EtalonData;
-
+/**
+*	\class проверки данных УКП
+*
+*/
 class UkpDataChecker;
+/**
+*	\class для приёма УКП
+*
+*/
 class UKP_VCH_Receiver : public ukp_data::TMCI_Array_Receiver
 {
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	UKP_VCH_Receiver(QObject* _parent = 0) : parent(_parent)
 	{
 	}
+	/**
+	*	\brief процесс
+	*\ param arr 
+	*/
 	void Process(const ukp_data::TMCI_Array* arr) override 
 	{ }
+	/**
+	*	\brief процесс для кадров
+	*\ param arr 
+	*/
 	void ProcessFrame(const ukp_data::TMCI_Frame_base* frame) override
 	{	
 		f_map.insert(frame->GetDescr().NM, frame->GetData());
 	}
+	/**
+	*	\brief очистка кадров
+	*
+	*/
 	void clearFrames()
 	{
 		f_map.clear();
 	}
+	/**
+	*	\brief получить данные
+	*
+	*/
 	const QMap<int, ukp_data::UKP_WORDS>& getFramesData() const
 	{
 		return f_map;
@@ -620,33 +818,69 @@ private:
 	QMap<int, ukp_data::UKP_WORDS> f_map;
 	QObject* parent;
 };
-
+/**
+*	\class парсер укп xml
+*
+*/
 class UkpXmlParser
 {
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	UkpXmlParser();
+	/**
+	*	\brief чтение данных
+	*\ param 
+	*\ param 
+	*/
 	void readData(const QString& data_str, QMap<int, UkpFrameData>& ukp_data);
 private:
 	boost::property_tree::wptree pt;
 	QMap<QString, int> ukp_param_types;
 };
-
+/**
+*	\class проверки УКП
+*
+*/
 class UkpDataChecker : public QObject
 {
 	Q_OBJECT
 
 public:
+	/**
+	*	\brief  конструктор
+	*
+	*/
 	UkpDataChecker();
+	/**
+	*	\brief установка данных кадра
+	*\ param 
+	*/
 	void setFrameInfData(const QMap<int, UkpFrameData>& ukp_frames_num)
 	{
 		this->ukp_frames_num = ukp_frames_num;
 	}
+	/**
+	*	\brief массив процессов
+	*\ param 
+	*\ param
+	*/
 	void ProcessArray(const QVariantList& msgData, bool with_clear = true);
 	static QChar getSeparator()
 	{
 		return QChar('|');
 	}
+	/**
+	*	\brief сравнить данные
+	*\ param 
+	*/
 	QString compareData(const QList<EtalonData>& et_list);
+	/**
+	*	\brief конвертировать эталон
+	*
+	*/
 	static void convertStrEtalons(QMap<int, QVariant>& et_map);
 	static const int block_size = 0x280;//640 слов, 5 сообщений по 128
 private:
@@ -654,6 +888,10 @@ private:
 	ukp_data::Ukp_Dispatcher disp;
 	QMap<int, UkpFrameData> ukp_frames_num;
 signals:
+	/**
+	*	\brief занести в протокол
+	* \param msg - сообщение 
+	*/
 	void toProtocol(QString msg);
 };
 

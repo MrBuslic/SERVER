@@ -103,7 +103,7 @@ void RPC_PARSER::form_client_cpp()
 		QString signal_params = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
 		out << QString("	if (signal == QMetaMethod::fromSignal(&RPC_%1_SIGNAL_Object::%2)) {\n").arg(server_name).arg(signal_list.at(i).slot_name);
 		out << QString("		SRPCSignalClass::Instance().toLog(\"%1 disconnected\");\n").arg(signal_list.at(i).slot_name);
-		out << QString("		emit connect_signal(\"%1\", false);\n").arg(signal_params);
+		out << QString("		//emit connect_signal(\"%1\", false);\n").arg(signal_params);
 		out << "	}\n";
 
 	}

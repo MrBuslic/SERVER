@@ -53,13 +53,20 @@ MainWidget::MainWidget(QWidget *parent)
 	mnemonica_edit->setListData(mnemonics.keys());
 	connect(mnemonica_edit, &SearchBox::finishSearch, this, &MainWidget::mnemonic_activated);
 
+	QueryThread* query_thread = new QueryThread(&app);
+	connect(query_thread, &QueryThread::bs_update, this, &MainWidget::bs_update, Qt::BlockingQueuedConnection);
+	query_thread->start();
+	//queryTimer.start(500);
+	connect(&queryTimer, &QTimer::timeout, this, &MainWidget::querySlot);
 	connect(subrem_button, &QPushButton::clicked,this,&MainWidget::begin1); 
-	connect(submit_BS_button, &QPushButton::clicked, &app, &MApplication::StartOutput);
-	connect(remove_BS_button, &QPushButton::clicked, &app, &MApplication::FinishOutput);
+	connect(submit_BS_button, &QPushButton::clicked, this, &MainWidget::setBS);
+	connect(remove_BS_button, &QPushButton::clicked, this, &MainWidget::clearBS);
 	connect(del_button, &QPushButton::clicked, this, &MainWidget::clear);
 
 	connect(save_button, &QPushButton::clicked, this, &MainWidget::saveAS);
 	connect(download_button, &QPushButton::clicked, this, &MainWidget::loadAS);
+	connect(show_MK_button, &QPushButton::clicked,this, &MainWidget::outCmd);
+
 	connect(show_MK_button, &QPushButton::clicked,this, &MainWidget::TABL);
 
 	connect(add_MK_button, &QPushButton::clicked, this, &MainWidget::WRIXML); //Запись новой мнемоники
@@ -554,6 +561,52 @@ MainWidget::~MainWidget()
 {
 }
 
+
+void MainWidget::setBS()
+{
+	try
+	{
+		app.SetVoltage(bortnet_edit->text().toDouble());
+		app.SetCurrent(cons_cur_edit->text().toDouble());
+		app.StartOutput();
+	}
+	catch (std::exception e)
+	{
+		QMessageBox::critical(0, "Ошибка связи", "Не удалось установить БС. Повторите операцию.");
+	}
+}
+
+void MainWidget::clearBS()
+{
+	try
+	{
+		app.FinishOutput();
+	}
+	catch (std::exception e)
+	{
+		QMessageBox::critical(0, "Ошибка связи", "Не удалось снять БС. Повторите операцию.");
+	}
+
+}
+
+void MainWidget::querySlot()
+{
+	bortnet_label2->setText(QString::number(app.MeasureVoltage()));
+	limit_cur_label->setText(QString::number(app.MeasureCurrent()));
+}
+
+
+void MainWidget::outCmd()
+{
+	QVariantList out_list;
+	for (int i = 0; i < List_extradition1->count(); ++i)
+		out_list << List_extradition1->item(i)->text().remove(0, 3).toInt();
+	for (int i = 0; i < List_extradition2->count(); ++i)
+		out_list << List_extradition2->item(i)->text().remove(0, 3).toInt()+12;
+	
+	app.KOM_MFSK24E(out_list, line_MK->currentIndex(), duration_MK_edit->text().toInt());
+}
+
 ///Загрузка мнемоник
 void MainWidget::parseXml()
 {
@@ -639,4 +692,25 @@ void MainWidget::XMLF()
 		XmlWr.writeEndElement();
 		XmlWr.writeEndDocument();
 	}
+}
+
+void QueryThread::run()
+{
+	while (1)
+	{
+		try
+		{
+			emit bs_update(app->MeasureVoltage(), app->MeasureCurrent());
+			Sleep(500);
+		}
+		catch (std::exception& e)
+		{
+
+		}
+	}
+}
+void MainWidget::bs_update(double v, double a)
+{
+	bortnet_label2->setText(QString::number(v));
+	limit_cur_label->setText(QString::number(a));
 }

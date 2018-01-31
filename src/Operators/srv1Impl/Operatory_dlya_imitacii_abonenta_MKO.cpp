@@ -9,6 +9,7 @@ int MApplication::PODKLYUCHIT_IMIT_AB(int MKO, int ADR)
 		return SUCCESS;
 	}
 	ab_imitator->turn_on();
+	ab_imitator->reset_all_data();
 	if (!ab_imitator->isRunning())
 		ab_imitator->start();
 	emit AbImitatorsListUpdate(getAbImitatorsList());
@@ -23,6 +24,7 @@ int MApplication::OTKLYUCHIT_IMIT_AB(int MKO, int ADR)
 		toProtocol("Имитатор уже выключен");
 		return SUCCESS;
 	}
+	ab_imitator->reset_all_data();
 	ab_imitator->turn_off();
 	ab_imitators[MKO].remove(ADR);
 	emit AbImitatorsListUpdate(getAbImitatorsList());

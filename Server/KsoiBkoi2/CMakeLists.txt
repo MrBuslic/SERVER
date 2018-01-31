@@ -16,15 +16,15 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi2_socket_rpc.h
 
 )
 
-SET(BKOI2_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
-SET(BKOI2_SERV_HEADERS application.h STUFFModule.h)
+SET(BKOI2_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp PSThread.cpp)
+SET(BKOI2_SERV_HEADERS application.h STUFFModule.h PSThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS Settings PowerSource Tools BKOI frame ResMgr cyclogram_vch)
+ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSource Tools BKOI frame ResMgr cyclogram_vch)
 
 
 #TODO - Возможно нужно потом убрать:
@@ -82,6 +82,7 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 add_executable(bkoisrv2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} 
 		${BKOI2_SERV_SOURCES} ${BKOI2_SERV_HEADERS} ${GEN_INTERFACES} 
 		${UKP_HEADERS} ${UKP_SOURCES} bkoi2.rc)
+
 target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
 												socket_rpc unols_32.lib VISA32.lib
 											 #LKALib.lib 

@@ -38,6 +38,7 @@ public:
 	void start_program();
 	///Рабочий цикл потока
 	void run();
+	void reset_all_data();
 	void set_omnibus_handler(OMNIBUSModuleDevice* _omni_handler)
 	{
 		omni_handler = _omni_handler;

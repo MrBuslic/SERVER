@@ -1,6 +1,6 @@
 #ifndef BKOI2_RPC_H
 #define BKOI2_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_bkoi2_SLOT_Object : public RPC_SLOT_Object
@@ -22,14 +22,9 @@ public slots:
 	void SetDepModules(QVariantList modules);
 	void ReconfigModules(QVariantList modules);
 	void TestAllModules();
-	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
-	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
-	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
-	int PREOBRAZ_KADR_V_KU10_BKOI(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
-	int POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
-	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
-	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM);
-	int ZAPUSK_VYDACHA_BKOI(QString VYX_NAPR);
+	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VYX_NAPR);
+	int ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK);
+	int ZAPUSK_VYDACHA_BKOI();
 	int SBROS_VYDACHA_BKOI();
 	int VKL_PIT_BKOI(QString NAPR);
 	int VKL_PIT_POMEXA_BKOI();
@@ -38,12 +33,19 @@ public slots:
 	int VYKL_PIT_SERVIS();
 	int TOK_BKOI();
 	int TOK_SERVIS();
-	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
-	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
+	int ZAPIS_KADR_USU(QString RAZR, QString IMYA);
+	int VYGRUZKA_PRIYOM_USU(QString IMYA);
+	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
+	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
+	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 	void setDefaultPath(const QString& path);
 	void getStatus();
 	////////////////////////////////////
 	QVariantList Modules();
+	double BKOI_U();
+	double BKOI_I();
+	double SERVICE_U();
+	double SERVICE_I();
 };
 
 class RPC_bkoi2_SLOT_Thread : public RPC_SLOT_Thread
@@ -86,6 +88,7 @@ signals:
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 };
 
 class RPC_bkoi2_SIGNAL_Thread : public RPC_SIGNAL_Thread

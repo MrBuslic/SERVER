@@ -12,11 +12,20 @@
 
 //#include <boost/thread/future.hpp>
 
+//максимальное количество кадров
 static int MAX_FRAMES_IN_MEMORY = 250;
 
+/**
+*	\class таймер
+*
+*/
 class MyTimer
 {
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	MyTimer() : CounterStart(0)
 	{
 		StartCounter();
@@ -25,7 +34,10 @@ public:
 		QueryPerformanceCounter(&li);  
 		Freq_In_mSec = li.QuadPart-CounterStart;
 	}
-
+	/**
+	*	\brief запуск счетчика
+	*
+	*/
 	bool StartCounter()
 	{
 		LARGE_INTEGER li;
@@ -36,18 +48,30 @@ public:
 		CounterStart = li.QuadPart;
 		return true;
 	}
+	/**
+	*	\brief остановка счетчика
+	*
+	*/
 	void StopCounter()
 	{
 		LARGE_INTEGER li;
 		QueryPerformanceCounter(&li);
 		CounterStop = li.QuadPart;
 	}
+	/**
+	*	\brief получить секунды
+	*
+	*/
 	long GetSec()
 	{
 		return static_cast<long>(
 			std::ceil(double(CounterStop-CounterStart) / (Freq_In_mSec * 1000.0))
 			);
 	}
+	/**
+	*	\brief получить секунды
+	*
+	*/
 	long GetUSec()
 	{
 		return static_cast<long>((CounterStop-CounterStart) * 1000 / Freq_In_mSec) ;
@@ -58,10 +82,20 @@ private:
 	__int64 Freq_In_mSec;
 };
 
+/**
+*	\class для добавления в БА
+*
+*/
 class BA_Inserter
 {
 public:
 	template <typename T>
+	/**
+	*	\brief целое в БА
+	* \param ba - массив БА
+	* \param data - данные
+	* \param start_ind - начальный индекс
+	*/
 	static void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
 	{
 		int count = sizeof(T);
@@ -76,6 +110,12 @@ public:
 	}	
 	}
 	template <typename T>
+	/**
+	*	\brief номер из БА
+	* \param ba - массив БА
+	* \param start_ind - начальный индекс
+	* \param bytes_count - количество байт
+	*/
 	static T numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
 	{
 		QDataStream tmp(ba);
@@ -96,6 +136,10 @@ public:
 	}
 };
 
+/**
+*	\class базовый кадр
+*
+*/
 class FrameTcpBasic : public BA_Inserter
 {
 public:
@@ -120,6 +164,13 @@ public:
 		ERR_SYS_ADR_RCV,	ERR_SYS_ADR_SEND,   ERR_MSG_TYPE,	  ERR_PRIOR_MSG,	ERR_REG_NUM, 
 		ERR_TIME_SEND_MSG,  ERR_TIME_WORK_MSG,  ERR_CONNECT_CODE, ERR_SEN_DATA_SIZE
 	};
+	/**
+	*	\brief создать заголовок команды
+	* \param command - команда
+	* \param dataSize - размер данных
+	* \param id - идентификатор
+	*/
+
 	QByteArray createCommandHeader(const int& command, const int& dataSize, int id = 0);
 	
 	unsigned long sp_getCRC32(unsigned char *buf,unsigned long len);
@@ -127,6 +178,10 @@ public:
 	{
 		return err_map.value(err, "");
 	}
+	/**
+	*	\brief получить таймер
+	*
+	*/
 	MyTimer& getTimer()
 	{
 		return my_timer;
@@ -152,25 +207,79 @@ private:
 	QMap<int, QString> err_map;
 };
 
+/**
+*	\class отправщик кадра
+*
+*/
 class FrameTcpSender : public QObject, public FrameTcpBasic
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	FrameTcpSender(QObject* parent = 0);
+	/**
+	*	\brief деструктор
+	*
+	*/
 	~FrameTcpSender();
 	enum RR_MODES{RR = 1, PBR = 2, BR = 3};
 	enum RU_MODES{MU = 1, TSU = 2};
 	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3};
+	/**
+	*	\brief установка МКУ_РУ
+	* \param mode - режим
+	*/
 	bool setMKU_RU(RU_MODES mode);
+	/**
+	*	\brief установка МТ_УА
+	* \param ip_list - список адресов
+	*/
 	bool setMT_UA(const QList<int>& ip_list);
+	/**
+	*	\brief установка МКУ_РР
+	* \param mode - режим
+	*/
 	bool setMKU_RR(RR_MODES mode);
+	/**
+	*	\brief установка МЗ_МВИ
+	* \param  addr_ip_list - адрес
+	* \param I_TYPE - тип
+	*/
 	bool setMZ_MVI(const QList<int>& addr_ip_list, const int& I_TYPE);
+	/**
+	*	\brief установка МКУ_РПИК
+	* \param mode - режим
+	*/
 	bool setMKU_RPIK(RPIK_MODES mode);
+	/**
+	*	\brief соединение с МКИ
+	*
+	*/
 	bool connectToMKI();
+	/**
+	*	\brief отсоедиение от МКИ
+	*
+	*/
 	void disconnectFromMKI();
+	/**
+	*	\brief проверка соединения с МКИ
+	*
+	*/
 	bool isConnectedToMKI();
+	/**
+	*	\brief ожидание КРО
+	* \param with_show_err - флаг ошибки
+	*/
 	bool waitKRO(bool with_show_err = true);
 private:
+	/**
+	*	\brief упроверка КРП
+	* \param ba - массив ба 
+	* \param send_command - команда
+	*/
 	bool checkKRP(const QByteArray& ba, const int& send_command);
 	HANDLE KROReceiveEvent;
 	QTcpSocket* sendSocket;
@@ -180,8 +289,16 @@ private:
 private:
 	bool execEasyByteCommand(int command, QByteArray body, bool with_show_err = true);
 signals :
+	/**
+	*	\brief занести в протокол
+	*
+	*/
 	void toProtocol(QString str);
 public slots:
+/**
+*	\brief принять КРО
+* \param res - результат
+*/
 	void KROReceived(bool res)
 	{
 		last_kro_res = res;
@@ -189,18 +306,43 @@ public slots:
 	}
 };
 
+/**
+*	\class приёмщик кадров
+*
+*/
 class FrameTcpReceiver : public QThread, public FrameTcpBasic
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief конструктор
+	*
+	*/
 	FrameTcpReceiver(QObject* parent = 0);
+	/**
+	*	\brief деструктор
+	*
+	*/
 	~FrameTcpReceiver();
 	/*enum RR_MODES{RR = 1, PBR = 2, BR = 3};
 	enum RU_MODES{MU = 1, TSU = 2};
 	enum RPIK_MODES{VYKL = 0, VTF = 1, IK8 = 2, IK15 = 3, VTF_I = 4, IK8_I = 5, IK15_I = 6};*/
-
+	
+	/**
+	*	\brief начать приём
+	*
+	*/
 	bool startListen();
+	/**
+	*	\brief остановить прием
+	*
+	*/
 	void stopListen();
+	/**
+	*	\brief установка параметров режима
+	* \param mode - режим
+	* \param mode_params - парметры режима
+	*/
 	bool setModeParams(QString mode, QList<int> mode_params)
 	{
 		bool res = true;
@@ -217,14 +359,26 @@ public:
 		
 		return res;
 	}
+	/**
+	*	\brief получение дескриптора цбк
+	*
+	*/
 	ProcessFrameInf& getCBKInfDescriptor()
 	{
 		return pfi;
 	}
+	/**
+	*	\brief получене пути для кадров
+	*
+	*/
 	QString getFramesPath()
 	{
 		return frames_path;
 	}
+	/**
+	*	\brief установка флага приёма
+	* \param receiveFlag - флаг приёма
+	*/
 	void setReceiveFramesFlag(bool receiveFlag)
 	{
 		bool tmp = need_receive_frames;
@@ -238,24 +392,68 @@ public:
 				toProtocol("Завершен прием кадровой информации.");
 		}
 	}
+	/**
+	*	\brief установка максимума приёма
+	* \param N - максимум
+	*/
 	void setMaxReceiveFrames(const int& N)
 	{
 		max_frames_need_receive = (N == 0) ? INFINITE : N;
 	}
+	/**
+	*	\brief установка сохранить имитацию цбк
+	* \param flag - флаг сохранения
+	*/
 	void setSaveImitInfCBK(bool flag)
 	{
 		imit_inf = flag;
 	}
+	/**
+	*	\brief отправка кпи
+	*
+	*/
 	void kpiSend();
+	/**
+	*	\brief остановка отправки кадров
+	*
+	*/
 	void stopSendFrameInf();
+	/**
+	*	\brief установка пути для кадров
+	* \param new_path - путь
+	*/
 	bool setFramesPath(const QString& new_path);
+	/**
+	*	\brief получение строки кадров
+	* \param frameNum - номер кадра
+	* \param startStrNum начало строки
+	* \param endStrNum - конец строки
+	* \param res - результат
+	*/
 	QList<QByteArray> getFrameStrs(int frameNum, int startStrNum, int endStrNum, QString& res);
+	/**
+	*	\brief чтение строк кадров
+	* \param f_name - имя файла
+	* \param startStrNum начало строки
+	* \param endStrNum - конец строки
+	* \param bytes_in_str - байт в строке
+	* \param ret_list - итоговый список строк
+	*/
 	static QString readFrameStrs(QString f_name, int startStrNum, int endStrNum, int bytes_in_str, QList<QByteArray>& ret_list);
 	void setFrameHatSize(int frame_hat_size)
 	{
 		 hat_size = frame_hat_size;
 	}
+	/**
+	*	\brief получение имени кадров псп
+	* \param i - номер кадра
+	* \param fname - имя файла
+	*/
 	QByteArray getFrameWithPSPFullName(int i, QString& fname) const;
+	/**
+	*	\brief установка стандартного пути
+	* \param path - путь
+	*/
 	bool setDefaultPath(const QString& path)
 	{
 		if(!checkPath(path))
@@ -264,6 +462,10 @@ public:
 		default_frames_path = path;
 		return true;
 	}
+	/**
+	*	\brief получить количество кадров
+	*
+	*/
 	int receiveFramesCount()
 	{
 		int val = pfi.receiveFramesCount();
@@ -271,6 +473,10 @@ public:
 	}
 	static QString pspFramesCommonName();
 protected:
+	/**
+	*	\brief запуск
+	*
+	*/
 	void run();
 private:
 	int hat_size;
@@ -296,22 +502,83 @@ private:
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
 private:
+	/**
+	*	\brief получпение кадра с псп
+	*
+	*/
 	QString getFramesPathWithPSP() const;
+	/**
+	*	\brief проверка КРО
+	* \param ba - массив 
+	*/
 	bool checkKRO(const QByteArray& ba);
+	/**
+	*	\brief сохранить кадр
+	* \param receive_inf - данные
+	*/
 	bool saveFrame(QByteArray& receive_inf);
+	/**
+	*	\brief сообщение
+	* \param receive_inf - данные
+	* \param socket - сокет
+	*/
 	bool processingMSG(QByteArray& receive_inf, QTcpSocket* socket);
+	/**
+	*	\brief редактирование кадра
+	* \param receive_inf - данные
+	*/
 	bool checkHatAndRemove(QByteArray& receive_inf);
+	/**
+	*	\brief проверка ошибок
+	* \param code - код ошибки
+	*/
 	bool checkErrCode(int code);
+	/**
+	*	\brief удаление спец информации
+	* \param frame_data - данные кадров
+	*/
 	void checkFrameAndRemoveSpecInf(QByteArray& frame_data);
+	/**
+	*	\brief удаление спец информации и псп
+	* \param frame_data - данные кадров
+	*/
 	void checkFrameAndRemoveSpecInfAndPSP(QByteArray& frame_data);
+	/**
+	*	\brief удаление псп
+	* \param frame_data - данные кадров
+	*/
 	void removePSP(QByteArray& frame_data);
+	/**
+	*	\brief чтение данных
+	* \param tcp_socket - сокет
+	*/
 	void readData(QTcpSocket* tcp_socket);
+	/**
+	*	\brief проверка пути
+	* \param path - путь
+	*/
 	bool checkPath(QString path);
 public slots:
+/**
+*	\brief пролучение данных
+*
+*/
 	void receiveSlot();
 signals:
+	/**
+	*	\brief получение КРО
+	* \param res - результат
+	*/
 	void KROReceived(bool res);
+	/**
+	*	\brief занесение в протокол
+	* \param str - строка
+	*/
 	void toProtocol(QString str);
+	/**
+	*	\brief кадр в файл
+	* \param str - строка
+	*/
 	void frameInfToFile(QString str);
 };
 

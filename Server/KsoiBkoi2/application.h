@@ -63,8 +63,10 @@ enum ERROR_CODES
 #include <fstream>
 
 #include "HWModule.h"
+#include "USUModule.h"
+#include "USUWRITEModule.h"
 #include "BKOIReceiver.h"
-
+#include "PSThread.h"
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 /*void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -87,7 +89,10 @@ class MApplication : public QObject
 
 	///Свойство Modules содержит список подключенных модулей
 	Q_PROPERTY(QVariantList Modules READ QueryTestList)
-
+	Q_PROPERTY(double BKOI_U READ getBKOI_U)
+	Q_PROPERTY(double BKOI_I READ getBKOI_I)
+	Q_PROPERTY(double SERVICE_U READ getSERVICE_U)
+	Q_PROPERTY(double SERVICE_I READ getSERVICE_I)
 public:
 	MApplication(QObject *parent = 0);
 	~MApplication()
@@ -157,6 +162,12 @@ public:
 		return *static_cast<T*>(itr->second);
 	}
 	static int maxFrames(const QString& mode);
+	double getBKOI_U() { return ps_thread.getBKOI_U(); }
+	double getBKOI_I() { return ps_thread.getBKOI_I(); }
+	double getSERVICE_U() { return ps_thread.getSERVICE_U(); }
+	double getSERVICE_I() { return ps_thread.getSERVICE_I(); }
+
+
 private:
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
@@ -257,15 +268,10 @@ public slots:
 	void TestAllModules();
 
 public slots:
-	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
-	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
-	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
-	int PREOBRAZ_KADR_V_KU10_BKOI(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
-	int POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
-	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
 
-	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM);
-	int ZAPUSK_VYDACHA_BKOI(QString VYX_NAPR);
+	int ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VYX_NAPR);
+	int ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK);
+	int ZAPUSK_VYDACHA_BKOI();
 	int SBROS_VYDACHA_BKOI();
 
 	int VKL_PIT_BKOI(QString NAPR);
@@ -276,8 +282,14 @@ public slots:
 	int TOK_BKOI();
 	int TOK_SERVIS();
 
-	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
-	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
+	int ZAPIS_KADR_USU(QString RAZR, QString IMYA);
+	int VYGRUZKA_PRIYOM_USU(QString IMYA);
+	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
+	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
+	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
+
+
+
 	/////////////////////////////////////////////////////////
 public slots:
 	void setDefaultPath(const QString& path);
@@ -327,6 +339,7 @@ signals:
 	void emitAskReconnect(QString service_name, int& return_code);
 
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
+	void changeSPStatus(QString state);
 private:
 	///////////////////////////ДЛЯ АНАЛИЗА КАДРОВ !!!!!!!! Может перенести в отдельный модуль?
 	QString getPathForQ10Files(const QString& path);
@@ -354,6 +367,8 @@ private:
 	QFile frame_log_file;
 	static QString settings_fname;
 	int frmcount;
+	PSThread ps_thread;
+	bool modules_ready;
 };
 
 // Вывод сообщения в лог + возврат кода

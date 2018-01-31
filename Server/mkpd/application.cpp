@@ -74,7 +74,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), 
-	m_config("Cometa", "МКПД")
+	m_config("Cometa", "СПО РМ АТА МКПД")
 {
  	this->QObject::setObjectName("ИП PSH-3620");
 
@@ -170,7 +170,8 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBASEModule>();
 		addModule<MFSKModule>();
 		addModule<PSH3620Module>();
-
+		first_mfsk = boost::static_pointer_cast <MFSKModuleDevice, HWDevice>( getModuleReference<MFSKModule>().lst_device.begin().value());
+		second_mfsk = boost::static_pointer_cast <MFSKModuleDevice, HWDevice>((getModuleReference<MFSKModule>().lst_device.begin()+1).value());
 		addModule<STUFFModule>(false);		
 	}
 	catch (std::exception& err)
@@ -310,8 +311,16 @@ void MApplication::SetDepModules(QVariantList modules)
 
 void MApplication::TestAllModules()
 {
+	test_complete = false;
 	foreach(MODULE_LIST::value_type module, lst_modules)//Приличный оверхэд, потом переделать
 		FireTestEvent(module.second);
+	if (all_tested){
+		emit SelfTestComplete("Все модули успешно протестировны!");
+	}
+	else{
+		emit SelfTestComplete("В ходе тестирования возникли ошибки!");
+	}
+	test_complete = true;
 }
 
 void MApplication::FireTestEvent(HWModule* module)
@@ -328,7 +337,7 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 	{
 		if(module->lst_device.find(device)!=module->lst_device.end())
 		{
-			emit SelfTestStart(QString("%1Начало тестирования устройства %2 модуля %3").arg(time_stamp()).arg(device).arg(mod_str));
+			emit SelfTestStart(QString("Начало тестирования устройства %1 модуля %2").arg(device).arg(mod_str));
 			if(module->selfTest(device))
 				module->switch_tested(device);
 			else
@@ -426,34 +435,48 @@ static int QVariantListToMask(const QVariantList& src)
 {
 	int channelMask = 0;
 
-	for (int nChan = 0; nChan < MFSKModuleDevice::CHANNELS; ++nChan)
+	for (int i = 0; i < src.count(); ++i)
 	{
-		bool ok;
-		int val = src[nChan].toInt(&ok);
-		if (!ok || (val < 0) || (val > 1))
+		int val = src.at(i).toInt();
+		if (val > MFSKModuleDevice::CHANNELS)
 			throw std::exception("Недопустимое значение элемента массива");
-
-		if (val)
-			channelMask |= 1 << (nChan + 1);
+		channelMask |= 1 << (val + 1);
 	}
+
+	//for (int nChan = 0; nChan < MFSKModuleDevice::CHANNELS; ++nChan)
+	//{
+	//	bool ok;
+	//	int val = src[nChan].toInt(&ok);
+	//	if (!ok || (val < 0) || (val > 1))
+	//		throw std::exception("Недопустимое значение элемента массива");
+
+	//	if (val)
+	//		channelMask |= 1 << (nChan + 1);
+	//}
 
 	return channelMask;
 
 }
 
-int MApplication::KOM_MFSK24E(QVariantList MASKA, int T)
+int MApplication::KOM_MFSK24E(QVariantList MASKA, int line, int T)
 {
-	if (MASKA.length() != MFSKModuleDevice::CHANNELS)
-		LOG_AND_RETURN("Ожидается 24 значения в аргументе МАСКА", ARGUMENT_ERROR);
-
 	if (T <= 0)
 		LOG_AND_RETURN("Неверное значение времени", ARGUMENT_ERROR);
 
 	int channelMask = QVariantListToMask(MASKA);
+	
+	if (line & 1)
+		first_mfsk->PulseChannelsAsync(channelMask, T);
+	if (line & 2)
+		second_mfsk->PulseChannelsAsync(channelMask, T);
 
-	(*SMFSKModule::Instance())->PulseChannels(channelMask, T);
 
 	return SUCCESS;
+}
+
+void TestThread::run()
+{
+	app->TestAllModules();
 }
 
 // TODO: remove?

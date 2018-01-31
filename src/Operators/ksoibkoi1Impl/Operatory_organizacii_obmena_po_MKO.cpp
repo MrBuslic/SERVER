@@ -68,9 +68,16 @@ int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 
 	tmp_handler.Apply_command("ЧТАБ", A, P_A, QVariantList() << CHSD);
 	emit dataReady();
-	QString tmp_str = "Прочитаны данные:";
-	for (int i = 0; i< CHSD; i++)
+	QString tmp_str = "Прочитаны данные:\n";
+	for (int i = 0; i < CHSD; i++)
+	{
 		tmp_str += QString(" 0x%1").arg((*tmp_handler)->val[i].toInt(), 4, 16, QChar('0'));
+		if ((i % 4) == 3)
+			tmp_str += "  ";
+		if ((i % 8) == 7)
+			tmp_str += "\n";
+
+	}
 	toProtocol(tmp_str);
 	return SUCCESS;
 }

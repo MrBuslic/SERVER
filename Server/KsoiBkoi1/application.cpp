@@ -21,7 +21,6 @@ using namespace google_breakpad;
 
 HMODULE MApplication::MCA_LIB = NULL;
 
-
 QString MApplication::time_stamp()
 {
 	if (SSignalClass::Instance().get_Monitor() != std::shared_ptr<RPC_monitor_SLOT_Object>())
@@ -176,8 +175,8 @@ MApplication::MApplication(QObject *parent)
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 
 	QString ip_str = m_config.GetString("bkoi1_server_ip", "");
-	int slot_port = m_config.GetInt("bkoi1_server_slot_port", 0x20015);
-	int signal_port = m_config.GetInt("bkoi1_server_signal_port", 0x20016);
+	int slot_port = m_config.GetInt("bkoi1_server_slot_port", 20015);
+	int signal_port = m_config.GetInt("bkoi1_server_signal_port", 20016);
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -189,18 +188,26 @@ MApplication::MApplication(QObject *parent)
 	
 	try
 	{
-		SRMinit::Instance();
-		//addModule<SCHWARZModule>();
-		//addModule<FOIModule>();
-		addModule<OLSModule>();
-		addModule<MBASEModule>();
-		addModule<MFSKModule>();
-		addModule<USUModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		//getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
 
+		//mon_thread = new Monitor_Thread(**tmp_omni);
+		//connect(mon_thread, &Monitor_Thread::toLogsList, this, &MApplication::toLogsList, Qt::BlockingQueuedConnection);
+		//mon_thread->start();
+
+		SRMinit::Instance();
+		//addModule<SCHWARZModule>();
+		//addModule<FOIModule>();
+		addModule<OLSModule>();
+		QStringList tmp_list = getModuleReference<OLSModule>().lst_device.keys();
+		SRPCSignalClass::Instance().toLog(tmp_list.join(","));
+		addModule<MBASEModule>();
+		addModule<MFSKModule>();
+		addModule<BKOIOLSModule>(false);
+
 		addModule<STUFFModule>(false);
+		connect(&bkoi_receiver, &BKOIReceiver::toFramesLog, this, &MApplication::toLog);
 	}
 	catch (std::exception& err)
 	{
@@ -436,17 +443,14 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
 	QStringList names_list;
 	QVariantList v_list;
 
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
-	SMBASEModule::Instance().RenewDevices();
 	for(; itr != lst_modules.end(); itr++)
 	{
 		if (!itr->second->getTestShow())
 			continue;
-		itr->second->RenewDevices();
 		QVariantList tmp_lst;
 		tmp_lst.push_back(itr->first.c_str());
 		names_list.push_back(itr->first.c_str());

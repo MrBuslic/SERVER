@@ -57,7 +57,9 @@ enum ERROR_CODES
 #include "OMNIBUSModule.h"
 #include "OMNIBUSModuleBU.h"
 #include "STUFFModule.h"
-#include "USUModule.h"
+#include "BKOIReceiver.h"
+
+#include "MonitorThread.h"
 
 #include "Settings.h"
 
@@ -171,6 +173,11 @@ public:
 
 		return NULL;
 	}
+	/**
+	*  \brief Очистка списка модулей
+	*
+	*
+	*/
 	void ClearModules()
 	{
 		lst_modules.clear();
@@ -258,16 +265,35 @@ private:
 	void FireTestEvent(HWModule* module);
 
 public slots:
+	/**
+	*  \brief Установка пути
+	*
+	*
+	*/
 	void setDefaultPath(const QString& path);
-
+	/**
+	*  \brief Остановка работы
+	*
+	*
+	*/
 	void stopWorking()
 	{
 		is_working = false;
 	}
+	/**
+	*  \brief Проверка работы
+	*
+	*
+	*/
 	bool is_alive()
 	{
 		return true;
 	}
+	/**
+	*  \brief Поддержание работы клиента
+	*
+	*
+	*/
 	void keepClientAlive(int& _code);
 	/**
 	 *	\brief Получение временной метки
@@ -323,6 +349,11 @@ public slots:
 	 *	\remark Формат modules - QVariantList<QVariantList<QString>(исходный_модуль зависимый_модуль) >
 	 */
 	void SetDepModules(QVariantList modules);
+	/**
+	*  \brief Переконфигурация модулей
+	*
+	*
+	*/
 	void ReconfigModules(QVariantList modules);
 
 	/**
@@ -345,13 +376,18 @@ public slots:
 	int VYDAT_OU_NEP(QString IMYA, int A);
 	int ZADAT_NAPRYAZHENIE(int NAPR, int KANAL);
 	int PEREZAGRUZIT_MONITOR();
-	int VYGRUZKA_PRIYOM_USU(QString IMYA);
-	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
 	int UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH);
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);
-	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
-	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 
+	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
+	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
+	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
+	int PREOBRAZ_KADR_V_KU10_BKOI(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
+	int POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
+	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
+
+	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
+	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
 
 private:
 //#include "Operatory_analiza_prinyatoj_iz_USU_kadrovoj_informacii_impl.hpp"
@@ -447,6 +483,7 @@ private:
 	QString ustr_kpi;
 	QVariantList frames_data_for_mode;
 	bool checkFrameData(int type);
+	Monitor_Thread* mon_thread;
 };
 
 // Вывод сообщения в лог + возврат кода

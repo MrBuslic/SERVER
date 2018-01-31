@@ -27,8 +27,9 @@ public:
 *	\class PSModuleDevice
 *	\brief Класс устройств источников питания
 */
-class PSModuleDevice : public HWDevice
+class PSModuleDevice : public SCPIDevice
 {
+	Q_OBJECT
 public:
 	/**
 	*	\brief Конструктор класса OLSModuleDevice
@@ -36,7 +37,7 @@ public:
 	*	\param _addr - IP адрес устройства
 	*	\param _port - порт команд на устройстве
 	*/
-	PSModuleDevice(char * _add_str, QString _addr, int _port);
+	PSModuleDevice(char * _adr_str);
 	///Включение
 	virtual void PS_ON();
 	///Выключение
@@ -86,26 +87,16 @@ public:
 	
 
 
-	QTcpSocket* getSocket()
-	{
-		return &ps_socket;
-	}
+	//QTcpSocket* getSocket()
+	//{
+	//	return &scpi_socket;
+	//}
 #ifdef TEST_ENV
 	static bool ps_is_on_res;
 	static double ps_get_volt_res;
 	static double ps_get_curr_res;
 	static bool selftest_res;
 #endif
-private:
-	///Сокет связи с устройством
-	QTcpSocket ps_socket;
-	///Добавочная строка при выдаче команд (Agilent требует передачи номера канала)
-	QString add_str;
-	///IP адрес устройства
-	QString addr;
-	///Порт команд на устройстве
-	int port;
-
 };
 
 /**

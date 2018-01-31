@@ -132,7 +132,21 @@ bool OMNIBUSModule::selfTest(const QString& device)
 		bool _flag1 = (getDefaultAbonent(CHANNEL_1) != NULL);
 		bool _flag2 = (getDefaultAbonent(CHANNEL_2) != NULL);
 
+		bool _flag3 = ((**this)->getController(CHANNEL_1) != NULL);
+		bool _flag4 = ((**this)->getController(CHANNEL_2) != NULL);
+
 		res = (**this)->self_test();//todo Бывает ли false и что делать?
+
+		if (_flag3)
+		{
+			(**this)->addController(CHANNEL_1);
+			status["МКО/МКО-0"] = "КШ";
+		}
+		if (_flag4)
+		{
+			(**this)->addController(CHANNEL_2);
+			status["МКО/МКО-1"] = "КШ";
+		}
 
 		if (_flag1)
 		{
@@ -144,6 +158,9 @@ bool OMNIBUSModule::selfTest(const QString& device)
 			addDefaultAbonent(CHANNEL_2);
 			status["МКО/МКО-1"] = "ОУ";
 		}
+
+
+
 		//addDefaultAbonent(CHANNEL_2);
 
 		status.clear();

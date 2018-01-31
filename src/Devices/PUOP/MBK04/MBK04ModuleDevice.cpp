@@ -54,7 +54,7 @@ void MBK04ModuleDevice::wait_received(int _periods, int _devices)
 	int n = 0;
 	while (true)
 	{
-		if (OLSModuleDevice::received == _devices)
+		if (OLSModuleDevice::received >= _devices)
 			break;
 		n++;
 		if (n > ((float)_periods*1.1))

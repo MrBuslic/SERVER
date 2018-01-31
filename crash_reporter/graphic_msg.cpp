@@ -9,6 +9,7 @@
 #include <QProcess>
 #include <QDateTime>
 #include <QApplication>
+#include <QThread>
 
 using namespace google_breakpad;
 
@@ -64,7 +65,6 @@ void _cdecl MsgCatcher::ShowClientCrashed(void* context, const ClientInfo* clien
 	TCHAR* line = new TCHAR[kMaximumLineLength];
 	line[0] = _T('\0');
 	int result = swprintf_s(line, kMaximumLineLength, TEXT("Client requested dump:\t%d\r\n"), client_info->pid());
-
 	DWORD client_thread_id = 0;
 	client_info->GetClientThreadId(&client_thread_id);
 	
@@ -105,7 +105,6 @@ void _cdecl MsgCatcher::ShowClientCrashed(void* context, const ClientInfo* clien
 	}
 	OutputDebugString(line);
 
-
 	int nn = dump_path->find_last_of(L"\\");
 	std::wstring dump_name = dump_path->substr(nn + 1);
 	nn = dump_name.find_last_of(L".");
@@ -127,12 +126,18 @@ void _cdecl MsgCatcher::ShowClientCrashed(void* context, const ClientInfo* clien
 	ZipAdd(hz, (dump_name + L".dmp").c_str(), dump_path->c_str());
 	QString pdb_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".pdb";
 	QString log_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".log";
+
 	ZipAdd(hz, L"pdb_file.pdb", pdb_file_path.toStdWString().c_str());
 	ZipAdd(hz, L"log_file.log", log_file_path.toStdWString().c_str());
 	ZipAdd(hz, L"walk.txt", L"c:\\Dumps\\walk.txt");
 	CloseZip(hz);
 
-	//signal_emitter->emitShowMsg(params, *dump_path, "Crash detected", QString::fromWCharArray(line));
+	QProcess::execute("taskkill /F /IM " + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()));
+	QThread::currentThread()->wait(2000);
+	QProcess::startDetached("\""+QString(WideToUTF8(params[std::wstring(L"full_name")]).c_str())+"\"");
+
+
+	//signal_emitter->emitShowMsg(params, *dump_path, "Crash detected", QString(WideToUTF8(params[std::wstring(L"full_name")]).c_str()));
 
 }
 

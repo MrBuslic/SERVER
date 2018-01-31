@@ -160,7 +160,11 @@ union BUDate
 		minute = srcTime.minute();
 		second = srcTime.second();
 	}
-
+	/**
+	*	\brief перевод даты и времени
+	*
+	*	
+	*/
 	QDateTime toQDateTime()
 	{
 		return QDateTime(QDate(2000 + year, month, day), QTime(hour, minute, second));

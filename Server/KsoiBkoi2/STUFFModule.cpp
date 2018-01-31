@@ -6,9 +6,9 @@
 
 STUFFModule::STUFFModule()
 {
-	AddDevice<OLSModuleDevice>("БКОИ ШПК 1", "1");
-	AddDevice<OLSModuleDevice>("БКОИ УПК 1", "1");
-	AddDevice<OLSModuleDevice>("БКОИ прием", "1");
+	AddDevice<OLSSTUFFModuleDevice>("ШПК", "1");
+	AddDevice<OLSSTUFFModuleDevice>("УПК", "1");
+
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)
@@ -17,20 +17,14 @@ HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shar
 	{
 		if (dep_name.contains("ШПК"))
 		{
-			SBKOIOLSModule::Instance().set_dev_num_shpk(dep_name.right(1).toInt() - 1, _dev);
+			SBKOIOLSModule::Instance().set_dev_num_shpk(0, _dev);
 			SSignalClass::Instance().toLog(QString("Установлена зависимость для имитации ШПК %1 %2").arg(dep_name).arg(dev_name));
 		}
 		else
 		if (dep_name.contains("УПК"))
 		{
-			SBKOIOLSModule::Instance().set_dev_num_upk(dep_name.right(1).toInt() - 1, _dev);
+			SBKOIOLSModule::Instance().set_dev_num_upk(0, _dev);
 			SSignalClass::Instance().toLog(QString("Установлена зависимость для имитации УПК %1 %2").arg(dep_name).arg(dev_name));
-		}
-		else
-		if (dep_name.contains("прием"))
-		{
-			SBKOIOLSModule::Instance().set_read_dev(_dev);
-			SSignalClass::Instance().toLog(QString("Установлена зависимость для приема %1 %2").arg(dep_name).arg(dev_name));
 		}
 		else
 		{
