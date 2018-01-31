@@ -60,8 +60,6 @@ public:
 private:
 	QWidget* widg;
 	QVBoxLayout* v_layout;
-	QVBoxLayout *v2_layout;
-	QVBoxLayout *v3_layout;
 
 	QGridLayout* bortnetGridLayout;
 	QGridLayout *controlGridLayout;
