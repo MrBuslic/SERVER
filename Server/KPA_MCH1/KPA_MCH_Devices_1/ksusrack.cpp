@@ -149,13 +149,12 @@ void KsusRack::smartSleep(quint16 wait_time)
 	}
 }
 
-int KsusRack::waitForEventNew(bool expected_event, int waiting_time_max = 30000, bool reset_event = true)
+int KsusRack::waitForEventNew(HANDLE *expected_event, int waiting_time_max = 30000, bool reset_event = true)
 {
 	qDebug("entered waitForEvent, event: %d, time: %d", expected_event, QTime::currentTime());
 	QTime waiting_time;
 	waiting_time.start();
 	QEventLoop event_wait_loop;
 
-
-
+	return 0;
 }

@@ -1,13 +1,13 @@
 #include "application.h"
 
-int MApplication::PODKLYUCHIT_PK_MT() // Done
+int MApplication::PODKLYUCHIT_PK_MT()
 {
 	int res = pkmt_.connectToRack();
 	showKsusRackMessages(pkmt_);
 	return res;
 }
 
-int MApplication::OTKLYUCHIT_PK_MT() // Done
+int MApplication::OTKLYUCHIT_PK_MT()
 {
 	int res = pkmt_.disconnectFromRack();
 	showKsusRackMessages(pkmt_);
@@ -42,8 +42,8 @@ return res;
 // Done
 int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1)
 {
-	//if (checkKsusRackConnection(pkmt_))
-	//	return LOGIC_ERROR;
+	if (checkKsusRackConnection(pkmt_))
+		return LOGIC_ERROR;
 
 	QVariantList arg = NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1;
 
@@ -155,8 +155,9 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 	for (int i = 0; i<arg.size(); i++)
 	{
 		// Добавление необходимых параметров для формирования команды
-		QVariantList list = arg[i].toList();
-		list.insert(1, 0x00);
+		QVariantList list;
+		list.insert(0, 0x00);
+		list.append(arg[i].toList());
 		// Преобразование смещений частот в абсолютные значения. Почему раньше смещение было UInt?
 		list[2] = list[2].toInt() + freq_table_.value("f2");
 		list[4] = list[4].toInt() + freq_table_.value("f1");
