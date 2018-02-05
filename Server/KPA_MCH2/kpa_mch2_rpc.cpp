@@ -547,13 +547,13 @@ int RPC_kpa_mch2_SLOT_Object::OSTANOVIT_PRIYOM_DANNYX_PI8()
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished OSTANOVIT_PRIYOM_DANNYX_PI8");
 	return res.toInt();
 }
-int RPC_kpa_mch2_SLOT_Object::USTANOVIT_CHASTOTU_BPR(QVariantList NOMER_IMSS1_CHASTOTA_BPR1)
+int RPC_kpa_mch2_SLOT_Object::USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << QVariant(NOMER_IMSS1_CHASTOTA_BPR1);
+	tmp_list << QVariant(CHASTOTA_BPR);
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call USTANOVIT_CHASTOTU_BPR");
-	dynamic_call("USTANOVIT_CHASTOTU_BPR(QVariantList)", tmp_list);
+	dynamic_call("USTANOVIT_CHASTOTU_BPR(int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished USTANOVIT_CHASTOTU_BPR");
 	return res.toInt();
 }

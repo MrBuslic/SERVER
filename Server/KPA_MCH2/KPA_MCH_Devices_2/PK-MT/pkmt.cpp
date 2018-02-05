@@ -463,7 +463,8 @@ void Pkmt::makeRefSignalBlock(QDataStream &stream, const QVariantList &parameter
 
 void Pkmt::makeBPRfrequencyBlock(QDataStream &stream, const QVariantList &parameters)
 {
-	stream << quint8(parameters[0].toUInt()) << quint32(parameters[1].toUInt());
+	stream.setByteOrder(QDataStream::LittleEndian);
+	stream << quint32(parameters[0].toUInt());
 }
 
 void Pkmt::addFrequencyCheck(QDataStream &stream, const QVariantList &parameters)

@@ -155,14 +155,14 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 	for (int i = 0; i<arg.size(); i++)
 	{
 		// Добавление необходимых параметров для формирования команды
-		QVariantList list;
-		list.insert(0, 0x00);
-		list.append(arg[i].toList());
+		QVariantList tmp_arg_list;
+		tmp_arg_list.insert(0, 0x00);
+		tmp_arg_list.append(arg[i].toList());
 		// Преобразование смещений частот в абсолютные значения. Почему раньше смещение было UInt?
-		list[2] = list[2].toInt() + freq_table_.value("f2");
-		list[4] = list[4].toInt() + freq_table_.value("f1");
-		arg[i] = list;
-		pkmt_.sendCommand("Загрузить режимы ИМСС", arg[i].toList());
+		tmp_arg_list[2] = tmp_arg_list[2].toInt() + freq_table_.value("f2");
+		tmp_arg_list[4] = tmp_arg_list[4].toInt() + freq_table_.value("f1");
+		
+		pkmt_.sendCommand("Загрузить режимы ИМСС", tmp_arg_list);
 		res = pkmt_.getReport();
 		if (res)
 			toProtocol(QString("%1 настраиваемый ИМСС: ошибка команды загрузки режима ИМСС").arg(i + 1));
@@ -204,7 +204,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1
 		QVariantList imss = arg[i].toList();
 		if (imss.size() != 7)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 6").arg(i + 1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i + 1));
 			return ARGUMENT_ERROR;
 		}
 		if (imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
@@ -255,7 +255,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1
 		res = pkmt_.getReport();
 		if (res)
 			break;
-		Sleep(500);
+		//Sleep(500);
 	}
 
 	showKsusRackMessages(pkmt_);
@@ -900,8 +900,8 @@ int MApplication::USTANOVIT_TIP_IDCK(QVariantList NOMER_IDCK1_TIP_POSLEDOVATELNO
 int MApplication::USTANOVIT_ZATUXANIE_VYX_IMSS(QVariantList NOMER_IMSS1_VELICHINA_ZATUXANIYA1) // Done
 {
 	// крэш клиента при вводе параметра затухания, вещественное число
-	//if (checkKsusRackConnection(pkmt_))
-	//	return LOGIC_ERROR;
+	if (checkKsusRackConnection(pkmt_))
+		return LOGIC_ERROR;
 	int res;
 
 	QVariantList arg = NOMER_IMSS1_VELICHINA_ZATUXANIYA1;
@@ -943,8 +943,8 @@ int MApplication::USTANOVIT_ZATUXANIE_VYX_IMSS(QVariantList NOMER_IMSS1_VELICHIN
 
 int MApplication::USTANOVIT_ZATUXANIE_VYX_BPR(QVariantList NOMER_IMSS1_VELICHINA_ZATUXANIYA1) // Done
 {
-	//if (checkKsusRackConnection(pkmt_))
-	//	return LOGIC_ERROR;
+	if (checkKsusRackConnection(pkmt_))
+		return LOGIC_ERROR;
 	int res;
 
 	QVariantList arg = NOMER_IMSS1_VELICHINA_ZATUXANIYA1;
@@ -1131,44 +1131,20 @@ int MApplication::OTKLYUCHIT_PEVM_PK_MT()
 	return res;
 }
 
-int MApplication::USTANOVIT_CHASTOTU_BPR(QVariantList NOMER_IMSS1_CHASTOTA_BPR1)
+int MApplication::USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR)
 {
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 	int res = 0;
-	QVariantList arg = NOMER_IMSS1_CHASTOTA_BPR1;
-	if (arg.size() > 3)
+	if (CHASTOTA_BPR < 900000 || CHASTOTA_BPR > 1700000)
 	{
-		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
+		toProtocol("Недопустимое значение частоты БПР");
 		return ARGUMENT_ERROR;
 	}
-	for (int i = 0; i < arg.size(); i++)
-	{
-		QVariantList imss = arg[i].toList();
-		if (imss.size() != 2)
-		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 2").arg(i + 1));
-			return ARGUMENT_ERROR;
-		}
-		if (imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
-		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i + 1));
-			return ARGUMENT_ERROR;
-		}
-		if (imss[1].toUInt() < 950000 || imss[1].toUInt() > 1700000)
-		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота БПР").arg(i + 1));
-			return ARGUMENT_ERROR;
-		}
-	}
-
-	for (int i = 0; i < arg.size(); i++)
-	{
-		pkmt_.sendCommand("Управление частотой БПР 0917-70", arg[i].toList());
-		res = pkmt_.getReport();
-		if (res)
-			break;
-	}
+	QVariantList arg;
+	arg.append(CHASTOTA_BPR);
+	pkmt_.sendCommand("Управление частотой БПР 0917-70", arg);
+	res = pkmt_.getReport();
 	showKsusRackMessages(pkmt_);
 	return res;
 }
