@@ -95,6 +95,8 @@ public:
 // wstring -> QString
 	///флаг завершения самотестирования
 	bool test_complete;
+	///переменная для хранения общего результата тестирования
+	bool all_tested;
 	QString ws2qs(const std::wstring& str)
 	{
 		return (QString((const QChar*)str.c_str(), str.length()));
@@ -358,9 +360,6 @@ signals:
 
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
 private:
-	///переменная для хранения общего результата тестирования
-	bool all_tested;
-
 	///Список модулей
 	MODULE_LIST lst_modules;
 	///Объект для передачи сигналов всем подключенным клиентам
