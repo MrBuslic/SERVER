@@ -29,7 +29,7 @@ Pksep::~Pksep()
 void Pksep::connectionEstablished()
 {
 	current_state_ = QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts);
-	ping_timer_.start(1300);
+	ping_timer_.start(1500);
 	//SetEvent(can_send_);
 	KsusRack::connectionEstablished();
 }
