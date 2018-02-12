@@ -50,6 +50,7 @@ enum ERROR_CODES
 #include <windows.h>
 #include "pksep.h"
 #include "ibkupi.h"
+#include "icbk.h"
 
 #include "SignalClass.h"
 #include "kpa_mch_settings.h"
@@ -139,6 +140,7 @@ private:
 	// Стойки КПА-МЧ
 	Pksep pksep_;
 	Ibkupi ibkupi_;
+	Icbk icbk_;
 
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
@@ -245,6 +247,7 @@ public slots:
 	int PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA);
 	int VKLYUCHIT_CIKL_OPROS();
 	int VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA);
+	int ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA);
 	
 	// Новые операторы ИБКУПИ для ПИ-8
 	int ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA);
@@ -321,7 +324,7 @@ signals:
 
 	void keepAlive();
 	void changeSPStatus(QString state);
-
+	void NPKError(int code, QString msg); //Сигнал для вывода сообщения в клиент о внутренней ошибке сервера
 };
 
 // Вывод сообщения в лог + возврат кода

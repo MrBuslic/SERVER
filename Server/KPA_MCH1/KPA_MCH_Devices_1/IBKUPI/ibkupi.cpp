@@ -597,7 +597,7 @@ void Ibkupi::waitForCanSend()
 
 int Ibkupi::send()
 {
-	IbkupiCommand temp_command;
+  	IbkupiCommand temp_command;
 	temp_command = command_queue_.head();
 	temp_command.message_stream_.device()->seek(0);
 	temp_command.message_stream_ << quint16(temp_command.message_block_.size() - sizeof(quint16));
