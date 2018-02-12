@@ -160,10 +160,12 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		tmp_arg_list.insert(0, 0x00);
 		tmp_arg_list.append(arg[i].toList());
 		// Преобразование смещений частот в абсолютные значения. Почему раньше смещение было UInt?
-		tmp_arg_list[2] = tmp_arg_list[2].toInt() + freq_table_.value("f2");
-		prd_etalon_list.append(tmp_arg_list[2].toInt() + freq_table_.value("f2"));
-		tmp_arg_list[4] = tmp_arg_list[4].toInt() + freq_table_.value("f1");
-		prm_etalon_list.append(tmp_arg_list[4].toInt() + freq_table_.value("f1"));
+		int tmp_prd_frq = tmp_arg_list[2].toInt() + freq_table_.value("f2");
+		tmp_arg_list[2] = tmp_prd_frq;
+		prd_etalon_list.append(tmp_prd_frq);
+		int tmp_prm_frq = tmp_arg_list[4].toInt() + freq_table_.value("f1");
+		tmp_arg_list[4] = tmp_prm_frq;
+		prm_etalon_list.append(tmp_prm_frq);
 		
 		pkmt_.sendCommand("Загрузить режимы ИМСС", tmp_arg_list);
 		res = pkmt_.getReport();
