@@ -151,7 +151,8 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 	return ARGUMENT_ERROR;
 	*/
 	int res;
-
+	QList<int> prd_etalon_list;
+	QList<int> prm_etalon_list;
 	for (int i = 0; i<arg.size(); i++)
 	{
 		// Добавление необходимых параметров для формирования команды
@@ -160,14 +161,44 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		tmp_arg_list.append(arg[i].toList());
 		// Преобразование смещений частот в абсолютные значения. Почему раньше смещение было UInt?
 		tmp_arg_list[2] = tmp_arg_list[2].toInt() + freq_table_.value("f2");
+		prd_etalon_list.append(tmp_arg_list[2].toInt() + freq_table_.value("f2"));
 		tmp_arg_list[4] = tmp_arg_list[4].toInt() + freq_table_.value("f1");
+		prm_etalon_list.append(tmp_arg_list[4].toInt() + freq_table_.value("f1"));
 		
 		pkmt_.sendCommand("Загрузить режимы ИМСС", tmp_arg_list);
 		res = pkmt_.getReport();
 		if (res)
 			toProtocol(QString("%1 настраиваемый ИМСС: ошибка команды загрузки режима ИМСС").arg(i + 1));
 	}
-
+	//Проверка установленных частот ПРМ и ПРД
+	pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
+	res = pkmt_.getReport();
+	if (res)
+	{
+		toProtocol("Ошибка при получении состояния МЧ ПК-МТ для проверки частот ПР");
+		showKsusRackMessages(pkmt_);
+		return res;
+	}
+	QByteArray tmp_state_array = pkmt_.get_PK_MT_state();
+	int prd_pos = 20;
+	int prm_pos = 24;
+	for (int i = 0; i < 3; i++)
+	{
+		prd_pos = prd_pos + i * 10;
+		prm_pos = prm_pos + i * 10;
+		if (tmp_state_array.mid(prd_pos, 3).toInt() != prd_etalon_list[i])
+		{
+			res = DRIVER_ERROR;
+			toProtocol(QString("Ошибка установки частоты ПРД на ИМСС %1").arg(i + 1));
+			break;
+		}
+		else if (tmp_state_array.mid(prm_pos, 3).toInt() != prm_etalon_list[i])
+		{
+			res = DRIVER_ERROR;
+			toProtocol(QString("Ошибка установки частоты ПРМ на ИМСС %1").arg(i + 1));
+			break;
+		}
+	}
 	/*Sleep(1000);
 	pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
 	int check_res = pkmt_.getReport();
