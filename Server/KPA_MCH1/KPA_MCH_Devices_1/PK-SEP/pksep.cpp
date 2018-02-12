@@ -188,8 +188,9 @@ void Pksep::ping()
 {
 	sendCommand("stat");
 	getReport();
+	int watt_temp = new_state_[12].toFloat() * new_state_[11].toFloat();
 	//Для вывода данных в клиент
-	emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]));
+	emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>\nМощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
 }
 
 int Pksep::sendRequest()
