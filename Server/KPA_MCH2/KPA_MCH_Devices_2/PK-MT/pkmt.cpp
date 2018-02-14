@@ -346,14 +346,14 @@ void Pkmt::addImssConf(QDataStream &stream, const QVariantList &parameters)
 	switch (mode)
 	{
 	case 0: quint8 chastota_prd_ar[3];
-		makeFrequencyValueArray(parameters[2].toDouble(), chastota_prd_ar);
+		makeFrequencyValueArray(parameters[2].toFloat(), chastota_prd_ar);
 		stream << quint8(chastota_prd_ar[0]) << quint8(chastota_prd_ar[1]) << quint8(chastota_prd_ar[2]);
-		stream << quint8(speed_gs_prd_.value(parameters[3].toDouble()));
+		stream << quint8(speed_gs_prd_.value(parameters[3].toFloat()));
 
 		quint8 chastota_prm_ar[3];
-		makeFrequencyValueArray(parameters[4].toDouble(), chastota_prm_ar);
+		makeFrequencyValueArray(parameters[4].toFloat(), chastota_prm_ar);
 		stream << quint8(chastota_prm_ar[0]) << quint8(chastota_prm_ar[1]) << quint8(chastota_prm_ar[2]);
-		stream << quint8(speed_gs_prm_.value(parameters[5].toDouble()));
+		stream << quint8(speed_gs_prm_.value(parameters[5].toFloat()));
 		break;
 
 	case 1: stream << quint8(parameters[2].toUInt()) << quint8(recive_gs_speed_.value(parameters[3].toUInt()));

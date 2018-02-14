@@ -70,7 +70,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Смещение частоты ПРД, допустимый диапазон от -18 до +18").arg(i + 1));
 			return ARGUMENT_ERROR;
 		}
-		if (!pkmt_.get_speed_gs_prd().contains(imss[2].toDouble()))
+		if (!pkmt_.get_speed_gs_prd().contains(imss[2].toFloat()))
 		{
 			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС ПРД").arg(i + 1));
 			return ARGUMENT_ERROR;
@@ -80,7 +80,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Смещение частоты ПРМ, допустимый диапазон от -18 до +18").arg(i + 1));
 			return ARGUMENT_ERROR;
 		}
-		if (!pkmt_.get_speed_gs_prm().contains(imss[4].toDouble()))
+		if (!pkmt_.get_speed_gs_prm().contains(imss[4].toFloat()))
 		{
 			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС ПРМ").arg(i + 1));
 			return ARGUMENT_ERROR;
@@ -151,8 +151,8 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 	return ARGUMENT_ERROR;
 	*/
 	int res;
-	QList<int> prd_etalon_list;
-	QList<int> prm_etalon_list;
+	QList<float> prd_etalon_list;
+	QList<float> prm_etalon_list;
 	for (int i = 0; i<arg.size(); i++)
 	{
 		// Добавление необходимых параметров для формирования команды
@@ -160,10 +160,10 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		tmp_arg_list.insert(0, 0x00);
 		tmp_arg_list.append(arg[i].toList());
 		// Преобразование смещений частот в абсолютные значения. Почему раньше смещение было UInt?
-		int tmp_prd_frq = tmp_arg_list[2].toInt() + freq_table_.value("f2");
+		float tmp_prd_frq = tmp_arg_list[2].toFloat() + freq_table_.value("f2");
 		tmp_arg_list[2] = tmp_prd_frq;
 		prd_etalon_list.append(tmp_prd_frq);
-		int tmp_prm_frq = tmp_arg_list[4].toInt() + freq_table_.value("f1");
+		float tmp_prm_frq = tmp_arg_list[4].toFloat() + freq_table_.value("f1");
 		tmp_arg_list[4] = tmp_prm_frq;
 		prm_etalon_list.append(tmp_prm_frq);
 		
@@ -182,23 +182,55 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		return res;
 	}
 	QByteArray tmp_state_array = pkmt_.get_PK_MT_state();
-	int prd_pos = 20;
-	int prm_pos = 24;
-	for (int i = 0; i < 3; i++)
+	for (int i = 0; i < arg.size(); i++)
 	{
-		prd_pos = prd_pos + i * 10;
-		prm_pos = prm_pos + i * 10;
-		if (tmp_state_array.mid(prd_pos, 3).toInt() != prd_etalon_list[i])
+		int prd_pos = 20 + i * 10;
+		int prm_pos = 24 + i * 10;
+		QByteArray tmp_frq_ar = tmp_state_array.mid(prd_pos, 3);
+		QString tmp_frq_str;
+		quint8 d1 = tmp_frq_ar[2] >> 4;
+		quint8 d2 = tmp_frq_ar[2] & 0x0F;
+		quint8 d3 = tmp_frq_ar[1] >> 4;
+		quint8 d4 = tmp_frq_ar[1] & 0x0F;
+		quint8 d5 = tmp_frq_ar[0] >> 4;
+		quint8 d6 = tmp_frq_ar[0] & 0x0F;
+		tmp_frq_str.append(QString::number(d1));
+		tmp_frq_str.append(QString::number(d2));
+		tmp_frq_str.append(QString::number(d3));
+		tmp_frq_str.append(QString::number(d4));
+		tmp_frq_str.append(".");
+		tmp_frq_str.append(QString::number(d5));
+		tmp_frq_str.append(QString::number(d6));
+		float tmp_frq = tmp_frq_str.toFloat();
+		if (tmp_frq != prd_etalon_list[i])
 		{
 			res = DRIVER_ERROR;
 			toProtocol(QString("Ошибка установки частоты ПРД на ИМСС %1").arg(i + 1));
 			break;
 		}
-		else if (tmp_state_array.mid(prm_pos, 3).toInt() != prm_etalon_list[i])
+		else
 		{
-			res = DRIVER_ERROR;
-			toProtocol(QString("Ошибка установки частоты ПРМ на ИМСС %1").arg(i + 1));
-			break;
+			tmp_frq_ar = tmp_state_array.mid(prm_pos, 3);
+			d1 = tmp_frq_ar[2] >> 4;
+			d2 = tmp_frq_ar[2] & 0x0F;
+			d3 = tmp_frq_ar[1] >> 4;
+			d4 = tmp_frq_ar[1] & 0x0F;
+			d5 = tmp_frq_ar[0] >> 4;
+			d6 = tmp_frq_ar[0] & 0x0F;
+			tmp_frq_str.append(QString::number(d1));
+			tmp_frq_str.append(QString::number(d2));
+			tmp_frq_str.append(QString::number(d3));
+			tmp_frq_str.append(QString::number(d4));
+			tmp_frq_str.append(".");
+			tmp_frq_str.append(QString::number(d5));
+			tmp_frq_str.append(QString::number(d6));
+			tmp_frq = tmp_frq_str.toFloat();
+			if (tmp_frq != prm_etalon_list[i])
+			{
+				res = DRIVER_ERROR;
+				toProtocol(QString("Ошибка установки частоты ПРМ на ИМСС %1").arg(i + 1));
+				break;
+			}
 		}
 	}
 	/*Sleep(1000);
