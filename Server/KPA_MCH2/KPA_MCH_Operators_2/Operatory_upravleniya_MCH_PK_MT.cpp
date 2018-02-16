@@ -188,10 +188,19 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		int prm_pos = 24 + i * 10;
 		QByteArray tmp_frq_ar = tmp_state_array.mid(prd_pos, 3);
 		QString tmp_frq_str;
-		tmp_frq_str.append(tmp_frq_ar.at(2));
-		tmp_frq_str.append(tmp_frq_ar.at(1));
+		quint8 d1 = tmp_frq_ar[2] >> 4;
+		quint8 d2 = tmp_frq_ar[2] & 0x0F;
+		quint8 d3 = tmp_frq_ar[1] >> 4;
+		quint8 d4 = tmp_frq_ar[1] & 0x0F;
+		quint8 d5 = tmp_frq_ar[0] >> 4;
+		quint8 d6 = tmp_frq_ar[0] & 0x0F;
+		tmp_frq_str.append(QString::number(d1));
+		tmp_frq_str.append(QString::number(d2));
+		tmp_frq_str.append(QString::number(d3));
+		tmp_frq_str.append(QString::number(d4));
 		tmp_frq_str.append(".");
-		tmp_frq_str.append(tmp_frq_ar.at(0));
+		tmp_frq_str.append(QString::number(d5));
+		tmp_frq_str.append(QString::number(d6));
 		float tmp_frq = tmp_frq_str.toFloat();
 		if (tmp_frq != prd_etalon_list[i])
 		{
@@ -202,10 +211,19 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		else
 		{
 			tmp_frq_ar = tmp_state_array.mid(prm_pos, 3);
-			tmp_frq_str.append(tmp_frq_ar.at(2));
-			tmp_frq_str.append(tmp_frq_ar.at(1));
+			d1 = tmp_frq_ar[2] >> 4;
+			d2 = tmp_frq_ar[2] & 0x0F;
+			d3 = tmp_frq_ar[1] >> 4;
+			d4 = tmp_frq_ar[1] & 0x0F;
+			d5 = tmp_frq_ar[0] >> 4;
+			d6 = tmp_frq_ar[0] & 0x0F;
+			tmp_frq_str.append(QString::number(d1));
+			tmp_frq_str.append(QString::number(d2));
+			tmp_frq_str.append(QString::number(d3));
+			tmp_frq_str.append(QString::number(d4));
 			tmp_frq_str.append(".");
-			tmp_frq_str.append(tmp_frq_ar.at(0));
+			tmp_frq_str.append(QString::number(d5));
+			tmp_frq_str.append(QString::number(d6));
 			tmp_frq = tmp_frq_str.toFloat();
 			if (tmp_frq != prm_etalon_list[i])
 			{
