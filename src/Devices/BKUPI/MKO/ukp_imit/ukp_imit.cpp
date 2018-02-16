@@ -36,14 +36,16 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_
 	mci_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, MCI_SUBADR, MCI_SIZE, false);
 	upr_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, UPR_SUBADR, UPR_SIZE, false);
 
-	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
-	bku_timer.setInterval(200);
-	connect(this, SIGNAL(bku_timer_start()), &bku_timer, SLOT(start()));
-	connect(this, SIGNAL(bku_timer_stop()), &bku_timer, SLOT(stop()));
+	bku_timer = new QTimer;
+	connect(bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
+	bku_timer->setInterval(200);
+	connect(this, SIGNAL(bku_timer_start()), bku_timer, SLOT(start()));
+	connect(this, SIGNAL(bku_timer_stop()), bku_timer, SLOT(stop()));
 
-	time_array_timer.setInterval(1000);
-	connect(this, SIGNAL(time_timer_start()), &time_array_timer, SLOT(start()));
-	connect(this, SIGNAL(time_timer_stop()), &time_array_timer, SLOT(stop()));
+	time_array_timer = new QTimer;
+	time_array_timer->setInterval(1000);
+	connect(this, SIGNAL(time_timer_start()), time_array_timer, SLOT(start()));
+	connect(this, SIGNAL(time_timer_stop()), time_array_timer, SLOT(stop()));
 
 }
 
@@ -62,7 +64,7 @@ void UKP_Imitator::turn_off(int _bv)
 {
 	stop_BV = _bv;
 	if (cur_BV > stop_BV)
-		bku_timer.stop();
+		emit bku_timer_stop();
 }
 
 void UKP_Imitator::bku_timer_slot()
@@ -205,13 +207,13 @@ void UKP_Imitator::bku_timer_slot()
 	{
 		//SErrorLog::Instance().writeln(e.what());
 		SSignalClass::Instance().toProtocol(QString("Исключение в имитаторе УКП: %1").arg(e.what()));
-		bku_timer.stop();
+		bku_timer->stop();
 	}
 	catch(...)
 	{
 		//SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
 		SSignalClass::Instance().toProtocol("Неизвестное исключение в имитаторе УКП");
-		bku_timer.stop();
+		bku_timer->stop();
 	}
 }
 
@@ -409,7 +411,7 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 void UKP_Imitator::time_array_timer_slot()
 {
 	time_KK = tmp_time_KK;
-	time_array_timer.stop();
+	time_array_timer->stop();
 }
 
 bool UKP_Imitator::isEmpty()

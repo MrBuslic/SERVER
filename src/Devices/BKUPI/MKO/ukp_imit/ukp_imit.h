@@ -100,8 +100,8 @@ private:
 	std::shared_ptr<RPC_SLOT_Object> monitor_slot;
 	UKP_DATA imit_data;
 	bool ab_on;
-	QTimer bku_timer;
-	QTimer time_array_timer;
+	QTimer* bku_timer;
+	QTimer* time_array_timer;
 	int cur_BV;
 	int start_BV;
 	int stop_BV;
