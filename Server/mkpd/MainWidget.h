@@ -192,7 +192,7 @@ private:
 	QTimer queryTimer;
 public slots:
 	/**
-	*	\brief Реализация кнопки Подать/Снять
+	*	\brief Реализация зажатия шин
 	*/
 	void begin1();
 	/**
@@ -245,7 +245,7 @@ public slots:
 	*/
 	void clear();
 	/**
-	*	\brief Сохрание журнала в файл
+	*	\brief Сохранение журнала в файл
 	*/
 	void saveTABL();
 	/**
@@ -257,7 +257,7 @@ public slots:
 	void clearBS();
 	void querySlot();
 	/**
-	*	\brief Запись и сохрание журнала
+	*	\brief Запись и сохранение журнала
 	*/
 	void TABL();
 	/**
