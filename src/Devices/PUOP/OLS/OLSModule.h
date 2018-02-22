@@ -192,7 +192,7 @@ public:
 	*	\param count - число периодов
 	*	\param tmp_arr - массив данных для приема
 	*/
-	void read_channels(int count, VERY_LONG* tmp_arr);
+	void read_channels(int count, VERY_LONG* tmp_arr, bool _extern = false);
 	/**
 	*	\brief Чтение данных без запуска
 	*	\param count - число периодов

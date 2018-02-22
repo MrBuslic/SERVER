@@ -6,8 +6,8 @@ typedef QList<int> CHAN_LIST;
 
 enum USU_WRITE_CHANS
 {
-	USU_WRITE_1 = 1,
-	USU_WRITE_16 = 16
+	USU_WRITE_1 = 0,
+	USU_WRITE_16 = 15
 };
 
 

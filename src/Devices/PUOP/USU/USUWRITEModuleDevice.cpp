@@ -32,7 +32,7 @@ void USUWRITEModuleDevice::set_data(bool RAZR, QString _filename)
 	QDataStream in_stream(&in_file);
 	in_file.open(QIODevice::ReadOnly);
 	int ols_length = in_file.size();
-	ols()->set_ols_freq_ext(1.0 / 10000000);
+
 	if (RAZR)
 		ols_length = ols_length / 2;
 
@@ -45,15 +45,16 @@ void USUWRITEModuleDevice::set_data(bool RAZR, QString _filename)
 		if (RAZR)
 		{
 			in_stream >> tmp_short;
-			write_group.set_channels_mask(tmp_short << 1, cnt);
+			write_group.set_channels_mask(tmp_short, cnt);
 		}
 		else
 		{
 			in_stream >> tmp_char;
-			write_group.set_channels_mask(tmp_char << 1, cnt);
+			write_group.set_channels_mask(tmp_char, cnt);
 		}
 		cnt++;
 	}
-	ols()->set_channels(write_group);
+	ols()->set_channels(write_group, false, -1, true);
+
 }
 
