@@ -788,12 +788,14 @@ void OLSModuleDevice::usu_init()
 	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_SREZ, 0, 0);
 	throw_error(stat);
 
+	////REMOVE
+	set_ols_freq_ext(1.0 / 10000000);
 
 	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
 	throw_error(stat);
 
 	// оба программный
-	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 2);
 	throw_error(stat);
 
 	//оба не код
@@ -810,8 +812,8 @@ void OLSModuleDevice::usu_init()
 	throw_error(stat);
 
 
-	ViUInt32 reg_mask[2] = { 0x000000FF, 0x000000FF };
-	ViUInt32 form_mask[2] = { 0x00000300, 0x00000300 };
+	ViUInt32 reg_mask[2] = { 0x0000FFFF, 0x0000FFFF };
+	ViUInt32 form_mask[2] = { 0x00030000, 0x00030000 };
 	ViUInt32 both_mask[2] = { 0xFFFFFFFF, 0xFFFFFFFF };
 	//регистрация ... после форм-я - тек сост
 	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask, 0);
@@ -840,7 +842,7 @@ void OLSModuleDevice::usu_write_init()
 
 
 	// оба программный
-	stat = unols_synhro_trigger(handler, GENERATOR, 0);
+	stat = unols_synhro_trigger(handler, GENERATOR, 2);
 	throw_error(stat);
 
 	//оба не код
@@ -861,7 +863,7 @@ void OLSModuleDevice::usu_write_init()
 	stat = unols_config_channel(handler, GENERATOR, both_mask, both_mask, 0);
 	throw_error(stat);
 
-	ViReal64 u[4] = { 3.3, 3.3, 3.3, 3.3 };
+	ViReal64 u[4] = { 5.0, 5.0, 5.0, 5.0 };
 	stat = unols_config_Uout(handler, u);
 	throw_error(stat);
 
@@ -1012,7 +1014,7 @@ float OLSModuleDevice::get_ols_freq()
 	return static_cast<float>(T);
 }
 
-void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
+void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr, bool _extern)
 {
 	ViUInt32 periods_form[1];
 	periods_form[0] = count;
@@ -1024,9 +1026,16 @@ void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 	throw_error(stat);
 		
 	received = 0;
-	stat = unols_trigger_imm(handler, REGISTER); //запуск
-	throw_error(stat);
-
+	if (!_extern)
+	{
+		stat = unols_trigger_imm(handler, REGISTER); //запуск
+		throw_error(stat);
+	}
+	else
+	{
+		////REMOVE
+		start_gen();
+	}
 	wait_received(count);
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);
