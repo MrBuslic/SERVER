@@ -76,7 +76,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 MApplication::MApplication(QObject *parent) : QObject(parent),
 	pksep_("192.168.0.120", 10000, parent),
 	ibkupi_("192.168.0.210", 10001, parent),
-	icbk_(parent),
+	//icbk_(parent),
 	server_settings_("kpa_mch1")
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ1");

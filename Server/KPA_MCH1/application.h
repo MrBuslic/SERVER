@@ -140,7 +140,7 @@ private:
 	// Стойки КПА-МЧ
 	Pksep pksep_;
 	Ibkupi ibkupi_;
-	Icbk icbk_;
+	//Icbk icbk_;
 
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;

@@ -14,7 +14,7 @@
 
 // Добавлено для совместимости с классом OKFormer из МКПА
 namespace bl = boost::lambda;
-
+/*
 class Icbk : public KsusRack
 {
 	Q_OBJECT
@@ -45,5 +45,5 @@ signals:
 	
 };
 
-
+*/
 #endif

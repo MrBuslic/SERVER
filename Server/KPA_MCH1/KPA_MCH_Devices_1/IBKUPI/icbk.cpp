@@ -5,7 +5,7 @@
 #include <QMessageBox>
 #include <QtCore>
 
-
+/*
 Icbk::Icbk() :
 
 
@@ -20,3 +20,4 @@ void Icbk::createVariablesList()
 {
 	
 }
+*/

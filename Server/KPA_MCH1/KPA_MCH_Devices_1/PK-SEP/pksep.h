@@ -115,7 +115,7 @@ public slots:
 	int getReport(int waiting_time_max = 5000);
 	// Проверяет выполнение команды изменения настроек источника питания
 	int checkConfigurationCommand(QStringList config);
-
+	void start_timer() { ping_timer_.start(1500); };
 private slots:
 	// Отправляет команду ПК-СЭП
 	virtual int send();

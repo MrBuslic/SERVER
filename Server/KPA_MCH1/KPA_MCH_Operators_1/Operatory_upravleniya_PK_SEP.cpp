@@ -2,7 +2,7 @@
 
 int MApplication::PODKLYUCHIT_PK_SEP()
 {
-	int res;
+	int res = 0;
 	if(pksep_.connectToRack())
 		res = DRIVER_ERROR;
 	else {
