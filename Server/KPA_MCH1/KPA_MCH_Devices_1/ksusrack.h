@@ -9,11 +9,52 @@
 #include <QByteArray>
 #include <QDataStream>
 #include <QStringList>
+#include <QQueue>
 #include <QTcpSocket>
+#include <QTime>
+#include <QTimer>
+#include <QStateMachine>
+#include <QMutex>
+#include <QWaitCondition>
+#include <QSignalTransition>
 #include <windows.h>
 #include <boost/assign/list_of.hpp>
+#include "ksusrackcommand.h"
 
-//#include <application.h>
+class CommandSignalTransition : public QSignalTransition
+{
+	Q_OBJECT
+
+public:
+	CommandSignalTransition(const QObject* sender, const char* signal, QState* target_state, QString command_name, quint16 result = 0xFFFF) :
+		QSignalTransition(sender, signal),
+		command_name_(command_name),
+		result_(result)
+	{
+		this->setTargetState(target_state);
+	}
+	void setCommandName(QString command_name) { command_name_ = command_name; }
+	QString getCommandName() const { return command_name_; }
+	void setResult(quint16 result) { result_ = result; }
+	quint16 getResult() const { return result_; }
+
+protected:
+	virtual bool eventTest(QEvent* e)
+	{
+		if(!QSignalTransition::eventTest(e))
+			return false;
+		QStateMachine::SignalEvent* signal_event = static_cast<QStateMachine::SignalEvent*>(e);
+		QString name = signal_event->arguments().at(0).value<KsusRackCommand *>()->getName();
+		quint16 result = signal_event->arguments().at(0).value<KsusRackCommand *>()->getStatus();
+		if((name != "connect") && (name != "disconnect"))
+			name = "ksusrack";
+		return ((name == command_name_) && ((result_ == 0xFFFF) ? true : (result == result_)));
+	}
+
+private:
+	QString command_name_;
+	quint16 result_;
+};
 
 class KsusRack : public QTcpSocket
 {
@@ -21,52 +62,65 @@ class KsusRack : public QTcpSocket
 
 public:
 	KsusRack(const QString &name, const QString &ip, quint16 port, QObject *parent = 0);
-	// Если стойка подключена, отключает ее.
 	virtual ~KsusRack();
-	const QStringList &get_message_list() const { return message_list_; }
-	void clearMessageList() { message_list_.clear(); }
 	void setIp(const QString&ip) { ip_ = ip; }
 	void setPort(quint16 port) { port_ = port; }
 	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мсек
-	
+	QString timeStamp() { return QTime::currentTime().toString("hh:mm:ss.zzz"); }
+	quint16 makeNewCommandNumber();
+	KsusRackCommand * addCommand(QString name, QVariantList arg);
+	int sendCommand(QString name, bool mutex_mode = false, QVariantList arg = QList<QVariant>(), int waiting_time = 30000);
+	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
+	void setConnectionTimeout(quint16 connection_timeout) { connection_timeout_ = connection_timeout; }
+	void setReportTimeout(quint16 report_timeout) { report_timeout_ = report_timeout; }
+	const QQueue<KsusRackCommand *> & getCommandQueue() { return command_queue_; }
+	const QStringList & getConnectionCommandList() { return connection_commands_list_; }
+
 private:
 	QString ip_;
 	quint16 port_;
+	QTimer timer_;
+	QMutex report_wait_mutex_;
+	QMutex command_queue_mutex_;
+	QWaitCondition report_received_;
+	QQueue<KsusRackCommand *> command_queue_;
+	quint16 command_counter_;
+	//QList<quint16> awaited_commands_;
+	quint32 awaited_command_;
+	quint16 connection_timeout_;
+	quint16 report_timeout_;
+	QStringList connection_commands_list_;
+	void clearCommandQueue();
 
 protected:
-	enum ERROR_CODES
-	{
-	SUCCESS = 0,
-	OTHER_ERROR,
-	NOT_IMPLEMENTED,
-	LOGIC_ERROR,
-	ARGUMENT_ERROR,
-	DRIVER_ERROR
-	};
-	int waitForEvent(HANDLE *expected_event, int waiting_time_max = 30000, bool reset_event = true);
-	int waitForEventNew(HANDLE *expected_event, int waiting_time_max = 30000, bool reset_event = true);
-	void toProtocol(QString message) { emit toProtocols(message); }
-	// Первый элемент - флаг успешного подключения, второй элемент - флаг ошибки подключения
-	HANDLE connection_events_[2];
-	HANDLE disconnection_event_;
-	HANDLE ready_read_event_;
-	QStringList message_list_;
-	typedef QAbstractSocket::SocketError KsusRackError;
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg) { return nullptr; }
+	virtual int processReport(KsusRackCommand * command) { return ksus_rack_codes::success; }
+	QByteArray report_; // Блок байт донесения, заполняется в функци readingDataOnEntry
+	QDataStream report_stream_;
+	QStateMachine machine_;
 
 public slots:
-	virtual int connectToRack();
-	virtual int disconnectFromRack();
+	void toProtocol(QString message) { emit toProtocols(message); }	
+	void disconnectedOnEntry();
+	void connectingOnEntry();
+	void connectedOnEntry();
+	void waitingReportOnEntry();
+	void processingReportOnEntry();
+	void disconnectingOnEntry();
+	void readyReadWaitingOnEntry();
+	void timeoutOnEntry();
+	void test(QByteArray message) { qDebug() << "message: " << message.size() << timeStamp(); }
 
 protected slots:
-	virtual int send() { return 0; }
-	virtual void receive() { SetEvent(ready_read_event_); }
-	virtual void connectionEstablished();
-	virtual void connectionTerminated();
-	virtual void connectionError(KsusRackError error);
-	//virtual void connectionError(QAbstractSocket::SocketError error);
+	virtual QString receive() { return ""; }
+	virtual void ksusrackError(QString error_string = "", bool emit_signal = true);
 
 signals:
 	void toProtocols(QString message);
+	void commands(QObject * command);
+	void reports();
+	void messages(QByteArray message);
+	void ksusRackErrors();
 };
 
 #endif

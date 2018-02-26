@@ -1,0 +1,61 @@
+// ibkupicommand.cpp - реализация функций структуры IbkupiCommand
+
+#include <QtCore>
+#include "ksusrackcommand.h"
+
+KsusRackCommand::KsusRackCommand(QObject * parent, quint16 number, QString name, QVariantList arg) :
+	QObject(parent),
+	number_(number),
+	name_(name),
+	arg_(arg),
+	status_(0xFF),
+	data_(),
+	stream_(&data_, QIODevice::ReadWrite)
+{
+}
+
+KsusRackCommand::KsusRackCommand() :
+	QObject(nullptr),
+	number_(0),
+	name_(""),
+	arg_(QList<QVariant>()),
+	status_(ksus_rack_codes::new_command),
+	data_(),
+	stream_(&data_, QIODevice::ReadWrite)
+{
+}
+
+KsusRackCommand::KsusRackCommand(const KsusRackCommand & obj) :
+	QObject(obj.parent()),
+	stream_(&data_, QIODevice::ReadWrite)
+{
+	number_ = obj.number_;
+	name_ = obj.name_;
+	arg_ = obj.arg_;
+	status_ = obj.status_;
+	if (obj.data_.size() == 0)
+		data_.resize(0);
+	else
+		data_ = obj.data_;
+	if (stream_.device() != nullptr)
+		stream_.device()->seek(0);
+}
+
+KsusRackCommand & KsusRackCommand::operator=(const KsusRackCommand & obj)
+{
+	if (this == &obj)
+		return *this;
+	
+	number_ = obj.number_;
+	name_ = obj.name_;
+	arg_ = obj.arg_;
+	status_ = obj.status_;
+	if (obj.data_.size() == 0)
+		data_.resize(0);
+	else
+		data_ = obj.data_;
+	if (stream_.device() != nullptr)
+		stream_.device()->seek(0);
+
+	return *this;
+}

@@ -27,22 +27,8 @@ public:
 	const quint16 get_os() const { return os_; }
 	QString get_mko_bufer_str();
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
-	// 01, 02, 10, 11, 20, 30, 31, 32, 33, 41, 42, 50, 51, 52, 53_3, 54
-	IbkupiCommand sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
-	// 13, 15, 53_1, 53_2, 56
-	IbkupiCommand sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2 = 0, quint32 additional_block_3 = 0);
-	// 12
-	IbkupiCommand sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words = QList<quint16>());
-	// 14, 40
-	IbkupiCommand sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
-	// 55
-	IbkupiCommand sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
-	
-	int getReport(const QString &name, quint16 comm_number, int waiting_time_max = 30000, quint16 expected_data = 0, int command_waiting_time = 3000);
-	int getReportForComm(const IbkupiCommand &sent_comm, int report_waiting_time = 30000, int command_waiting_time = 30000);
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
-	QList<quint16> makeCodeSev();
 	const QMap<QString, quint16> &get_relay_command_list() const { return relay_command_list_; }
 	const QMap<QString, quint16> &get_message_to_baloi_list() const { return message_to_baloi_list_; }
 	const QMap<QString, quint16> &get_message_from_baloi_list() const { return message_from_baloi_list_; }
@@ -57,7 +43,6 @@ public:
 	QList<int> get_message_from_baloi();
 	const QList<int> message_to_baloi_;
 	const QList<int> message_from_baloi_;
-	void set_command_counter(quint16 new_command_counter) { command_counter_ = new_command_counter; }
 	
 private:
 	void createCommandList();
@@ -69,7 +54,7 @@ private:
 	void createParametersLists();
 	bool writeReportToQueue(QDataStream &socket_stream);
 	bool checkIgnoredBaloiMessage(const IbkupiReport &new_report);
-	void processReport(const QString &name, quint16 expected_data = 0);
+	int processReport(KsusRackCommand * command);
 	void processIbkupiState(QDataStream &message_stream);
 	bool check_field(quint32 mask, quint32 state, bool mode); //для проверки состояния ИБКУПИ
 	void processRelayCommandSent(QDataStream &message_stream);
@@ -88,18 +73,11 @@ private:
 	QVariantList mko_bufer_;
 	quint16 os_;
 	QMap<QString, IbkupiCommand> command_list_;
+	QStringList command_types_[5];
 	QMap<QString, quint16> report_list_;
 	QMap<quint16, QString> report_list_reverse_;
-	QQueue<IbkupiReport> report_queue_;
-	//для очереди комманд
-	QQueue<IbkupiCommand> command_queue_;
-	void checkCanSendCommand();
-	void waitForCanSend();
-	int waitForCommand(quint16 commnum, int waiting_time);
-
 	QMap<QString, quint16> message_to_baloi_list_;
 	QMap<QString, quint16> message_from_baloi_list_;
-	quint16 ignored_baloi_messages_[5];
 	QStringList baloi_requests_;
 	QMap<QString, quint16> relay_command_list_;
 	QMap<quint16, QList<quint16>> ibkupi_parameters_list_;
@@ -108,9 +86,9 @@ private:
 	// Название датчика - Байт СД(1, 2)
 	QMap<QString, quint16> temp_sens_byte_list_;
 	quint32 ibkupi_state_;
-	quint8 report_kop_;
-	ERROR_CODES report_check_;
-	IbkupiCommand last_command_;
+	//quint8 report_kop_;
+	ksus_rack_codes report_check_;
+	IbkupiCommand * last_command_;
 	quint16 incoming_report_size_;
 	quint16 sent_baloi_message_;
 	quint16 expected_baloi_message_;
@@ -118,14 +96,14 @@ private:
 	//массив для последнего сообщения БАЛОИ пересланного ИБКУПИ
 	QByteArray last_baloi_msg_;
 	quint16 baloi_msg_block_size_;
-
-	HANDLE can_send_command_;
-	HANDLE command_sent_;
-
 	QTimer msg_timer_;
 
-	quint16 command_counter_;
-	quint16 makeNewCommandNumber();
+	KsusRackCommand * msg_command_;
+	
+
+protected:
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual QString receive();
 
 public slots:
 void start_timer() { emit startTimer(); }
@@ -133,16 +111,14 @@ void stop_timer() { emit stopTimer(); }
 
 
 private slots:
-	virtual int send();
-	virtual void receive();
-	virtual void connectionTerminated();
-
+	//virtual int send();
 	void msg_ping();
+	void msgError();
+	void msgCheck(QObject * ptr);
 
 signals:
 	void startTimer();
 	void stopTimer();
 };
-
 
 #endif
