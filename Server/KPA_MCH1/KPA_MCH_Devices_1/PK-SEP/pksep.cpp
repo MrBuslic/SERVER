@@ -29,9 +29,9 @@ Pksep::~Pksep()
 void Pksep::connectionEstablished()
 {
 	current_state_ = QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts);
-	ping_timer_.start(1300);
+	ping_timer_.start(1500);
 	//SetEvent(can_send_);
-	KsusRack::connectionEstablished();
+	//KsusRack::connectionEstablished();
 }
 
 void Pksep::connectionTerminated()
@@ -39,7 +39,7 @@ void Pksep::connectionTerminated()
 	command_sent_ = false;
 	ping_timer_.stop();
 	//ResetEvent(can_send_);
-	KsusRack::connectionTerminated();
+	//KsusRack::connectionTerminated();
 }
 
 int Pksep::sendCommand(const QString &send_string, int waiting_time_max)
@@ -47,7 +47,7 @@ int Pksep::sendCommand(const QString &send_string, int waiting_time_max)
 	send_string_ = send_string;
 	QTime t;
 	t.start();
-	waitForEvent(&can_send_, waiting_time_max, false);
+	//waitForEvent(&can_send_, waiting_time_max, false);
 
 	if(t.elapsed())
 		qDebug("Time elapsed: %d ms", t.elapsed());
@@ -65,7 +65,7 @@ int Pksep::send()
 	return 0;
 }
 
-void Pksep::receive()
+QString Pksep::receive()
 {
 	if (Pksep::canReadLine())
 		report_ = readLine();
@@ -74,6 +74,7 @@ void Pksep::receive()
 	processReport();
 	KsusRack::receive();
 	SetEvent(can_send_);
+	return "";
 }
 
 int Pksep::checkConnectedDevices()
@@ -83,24 +84,24 @@ int Pksep::checkConnectedDevices()
 		return DRIVER_ERROR;
 	bool device_error = false;
 	if(new_state_[0] == "False") {
-		message_list_.append("Источник питания не подключен");
+		toProtocol("Источник питания не подключен");
 		device_error = true;
 	}
 	if(new_state_[1] == "False") {
-		message_list_.append("Амперметр не подключен");
+		toProtocol("Амперметр не подключен");
 		device_error = true;
 	}
 	if(new_state_[2] == "False") {
-		message_list_.append("Вольтметр не подключен");
+		toProtocol("Вольтметр не подключен");
 		device_error = true;
 	}
 	if(new_state_[3] == "False") {
-		message_list_.append("Блок термодатчиков не подключен");
+		toProtocol("Блок термодатчиков не подключен");
 		device_error = true;
 	}
 
 	if(device_error) {
-		message_list_.prepend("Соединение с ПК-СЭП установлено");
+		toProtocol("Соединение с ПК-СЭП установлено");
 		return DRIVER_ERROR;
 	}
 	else
@@ -124,47 +125,51 @@ int Pksep::checkPowerCommand(bool status)
 		return DRIVER_ERROR;
 	}
 }
-
+/*
 int Pksep::sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage)
 {
-	configuration_.append(QString::number(voltage, 'f', 1));
-	configuration_.append(QString::number(current));
-	configuration_[1].append(".0");
-	configuration_.append(current_protection == "ВКЛ" ? "1" : "0");
-	configuration_.append(QString::number(overvoltage));
-	configuration_[3].append(".0");
+	configuration.append(QString::number(voltage, 'f', 1));
+	configuration.append(QString::number(current));
+	configuration[1].append(".0");
+	configuration.append(current_protection == "ВКЛ" ? "1" : "0");
+	configuration.append(QString::number(overvoltage));
+	configuration[3].append(".0");
 	int res = 0;
-	sendCommand(QString(":chan1:volt ").append(configuration_[0]));
+	sendCommand(QString(":chan1:volt ").append(configuration[0]));
 	res = getReport();
-	sendCommand(QString(":chan1:curr ").append(configuration_[1]));
+	sendCommand(QString(":chan1:curr ").append(configuration[1]));
 	res = getReport();
-	sendCommand(QString(":chan1:prot:curr ").append(configuration_[2]));
+	sendCommand(QString(":chan1:prot:curr ").append(configuration[2]));
 	res = getReport();
-	sendCommand(QString(":chan1:prot:volt ").append(configuration_[3]));
+	sendCommand(QString(":chan1:prot:volt ").append(configuration[3]));
 	res = getReport();
-
+	if (res)
+	{
+		message_list_.append("Ошибка при изменении конфигурации ПК-СЭП");
+		throw std::exception("Ошибка при изменении конфигурации ПК-СЭП");
+	}
 	return checkConfigurationCommand();
 }
-
-int Pksep::checkConfigurationCommand()
+*/
+int Pksep::checkConfigurationCommand(QStringList config)
 {
-	bool configuration_error = false;
-	if(configuration_[0] != new_state_[7]) {
-		message_list_.append("Заданное выходное напряжение не установлено");
+	bool configurationerror = false;
+	if (config[0] != new_state_[7]) {
+		toProtocol("Заданное выходное напряжение не установлено");
 	}
-	if(configuration_[1] != new_state_[8])
-		message_list_.append("Заданный максимальный ток не установлен");
-	if(configuration_[3] != new_state_[9])
-		message_list_.append("Заданное значение перенапряжения не установлено");
-	if(configuration_[2] != new_state_[10]) {
-		if(configuration_[2].toUInt())
-			message_list_.append("Защита по току не включена");
+	if (config[1] != new_state_[8])
+		toProtocol("Заданный максимальный ток не установлен");
+	if (config[3] != new_state_[9])
+		toProtocol("Заданное значение перенапряжения не установлено");
+	if (config[2] != new_state_[10]) {
+		if (config[2].toUInt())
+			toProtocol("Защита по току не включена");
 		else
-			message_list_.append("Защита по току не выключена");
+			toProtocol("Защита по току не выключена");
 	}
 
-	configuration_.clear();
-	if(configuration_error)
+	//configuration.clear();
+	if(configurationerror)
 		return DRIVER_ERROR;
 	else
 		return SUCCESS;
@@ -185,8 +190,7 @@ void Pksep::ping()
 	sendCommand("stat");
 	getReport();
 	//Для вывода данных в клиент
-	//emit changeSPStatus(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(27.2).arg(4.6));
-	//return SUCCESS;
+	emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]));
 }
 
 int Pksep::sendRequest()
@@ -199,11 +203,12 @@ int Pksep::sendRequest()
 
 int Pksep::getReport(int waiting_time_max)
 {
-	if (waitForEvent(&ready_read_event_, waiting_time_max))
-	{
-		//SetEvent(can_send_);
-		return DRIVER_ERROR;
-	}
-	else
-		return report_check_;
+	//if (waitForEvent(&ready_read_event_, waiting_time_max))
+	//{
+	//	//SetEvent(can_send_);
+	//	return DRIVER_ERROR;
+	//}
+	//else
+	//	return report_check_;
+	return 0;
 }

@@ -36,7 +36,7 @@
 	#pragma comment(lib, "libboost_thread-vc90-mt.lib")
 	#endif
 #endif*/
-
+/*
 enum ERROR_CODES
 {
 	SUCCESS = 0,
@@ -46,7 +46,7 @@ enum ERROR_CODES
 	ARGUMENT_ERROR,
 	DRIVER_ERROR,
 };
-
+*/
 #include <windows.h>
 #include "pksep.h"
 #include "ibkupi.h"
@@ -140,6 +140,8 @@ private:
 	Pksep pksep_;
 	Ibkupi ibkupi_;
 
+	QThread ksusrack_thread_;
+
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
 
@@ -149,10 +151,7 @@ private:
 	// Загрузка настроек из файла
 	void loadSettings();
 
-	// Вывод сообщений стойки КПА-МЧ
-	void showKsusRackMessages(KsusRack &rack);
-
-	// Проверка подключеня стойки КПА-МЧ
+	// Проверка подключения стойки КПА-МЧ
 	int checkKsusRackConnection(const KsusRack &rack);
 
 	// Функция обработки показаний температурных датчиков ША1140
@@ -160,6 +159,8 @@ private:
 
 	//Функция проверки аргументов оператора Начать_Передачу_ПИ8
 	int checkPI8Arg(quint8 arg1, QVariantList arg2);
+
+	int sendIbkupiCommand(QString name, QVariantList arg);
 
 public slots:
 	void stopWorking()
@@ -244,6 +245,7 @@ public slots:
 	int PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1);
 	int PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA);
 	int VKLYUCHIT_CIKL_OPROS();
+	int VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA);
 	
 	// Новые операторы ИБКУПИ для ПИ-8
 	int ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA);
@@ -269,7 +271,10 @@ public slots:
 	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1);
 	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER);
 
-
+	// Для отправки данных СЭП
+	void newSEPdata(QString sep_string) { emit changeSPStatus(sep_string); }
+	//Для вывода данных в клиент
+	//emit changeSPStatus(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(27.2).arg(4.6));
 
 private:
 	//#include "Operatory_upravleniya_PK_SEP_impl.hpp"

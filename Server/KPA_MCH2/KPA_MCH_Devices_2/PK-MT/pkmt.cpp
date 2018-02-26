@@ -33,6 +33,24 @@ last_text_message_("")
 	connect(this, SIGNAL(startPI8Timer()), &pi8_timer_, SLOT(start()));
 	connect(this, SIGNAL(stopPI8Timer()), &pi8_timer_, SLOT(stop()));
 	connect(&pi8_timer_, SIGNAL(timeout()), this, SLOT(getPI8Data()));
+
+	if (QDir().exists(QCoreApplication::applicationDirPath() + "/ПИ8"))
+	{
+		qDebug() << "Директория файлов ПИ8 найдена";
+	}
+	else
+	{
+		qDebug() << "Директория ПИ8 не найдена";
+		if (QDir().mkdir(QCoreApplication::applicationDirPath() + "/ПИ8"))
+		{
+			qDebug() << "Директория ПИ8 создана";
+		}
+		else
+		{
+			qDebug() << "Директория ПИ8 - ошибка создания";
+		}
+	}
+
 }
 
 void Pkmt::createCommandList()
@@ -692,7 +710,7 @@ void Pkmt::processPKMTstate(QDataStream &socket_stream)
 		throw std::exception("Ошибка при получении состояния ПК-МТ - размер сообщения 0 байт");
 	last_PKMT_state_.clear();
 	last_PKMT_state_ = this->readAll();
-
+	/*
 	ARM_state_ = last_PKMT_state_.mid(0, 9);
 	Ref_Signal_state_ = last_PKMT_state_.mid(8, 4);
 	IMSS_1_mode_ = last_PKMT_state_.mid(12, 10);
@@ -702,7 +720,7 @@ void Pkmt::processPKMTstate(QDataStream &socket_stream)
 	IMSS_2_state_ = last_PKMT_state_.mid(64, 22);
 	IMSS_3_state_ = last_PKMT_state_.mid(86, 22);
 	Channels_state_ = last_PKMT_state_.mid(108);
-
+	*/
 	report_check_ = SUCCESS;
 }
 
@@ -740,7 +758,7 @@ int Pkmt::checkImssConfiguration(const QVariantList &parameters, quint8 mode, in
 		return res;
 	}
 
-	if (mode == 0x03) // режим "не сипользуется"
+	if (mode == 0x03) // режим "не ипользуется"
 	{
 		Sleep(time);
 		sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
@@ -881,25 +899,13 @@ void Pkmt::clearImssConf()
 void Pkmt::getPI8Data()
 {
 	sendCommand("Получить данные ПИ8");
-	getReport(500);
-
+	getReport();
 	QFile file_pi8(PI8_full_file_name_);
-	if (PI8_write_mode_)
-	{
-		if (!file_pi8.open(QIODevice::Append))
+	if (!file_pi8.open(QIODevice::Append))
 		{
 			message_list_.append("Ошибка открытия файла для данных ПИ8");
 			throw std::exception("Ошибка открытия файла для данных ПИ8");
 		}
-	}
-	else
-	{
-		if (!file_pi8.open(QIODevice::WriteOnly))
-		{
-			message_list_.append("Ошибка открытия файла для данных ПИ8");
-			throw std::exception("Ошибка открытия файла для данных ПИ8");
-		}
-	}
 	file_pi8.write(last_PI8_data_);
 	file_pi8.close();
 	
