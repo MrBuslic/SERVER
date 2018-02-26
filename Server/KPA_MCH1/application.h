@@ -36,7 +36,7 @@
 	#pragma comment(lib, "libboost_thread-vc90-mt.lib")
 	#endif
 #endif*/
-
+/*
 enum ERROR_CODES
 {
 	SUCCESS = 0,
@@ -46,7 +46,7 @@ enum ERROR_CODES
 	ARGUMENT_ERROR,
 	DRIVER_ERROR,
 };
-
+*/
 #include <windows.h>
 #include "pksep.h"
 #include "ibkupi.h"
@@ -142,6 +142,8 @@ private:
 	Ibkupi ibkupi_;
 	//Icbk icbk_;
 
+	QThread ksusrack_thread_;
+
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
 
@@ -151,10 +153,7 @@ private:
 	// Загрузка настроек из файла
 	void loadSettings();
 
-	// Вывод сообщений стойки КПА-МЧ
-	void showKsusRackMessages(KsusRack &rack);
-
-	// Проверка подключеня стойки КПА-МЧ
+	// Проверка подключения стойки КПА-МЧ
 	int checkKsusRackConnection(const KsusRack &rack);
 
 	// Функция обработки показаний температурных датчиков ША1140
@@ -162,6 +161,8 @@ private:
 
 	//Функция проверки аргументов оператора Начать_Передачу_ПИ8
 	int checkPI8Arg(quint8 arg1, QVariantList arg2);
+
+	int sendIbkupiCommand(QString name, QVariantList arg);
 
 public slots:
 	void stopWorking()

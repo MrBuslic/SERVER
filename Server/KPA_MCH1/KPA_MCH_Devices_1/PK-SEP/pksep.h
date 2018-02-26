@@ -120,7 +120,7 @@ private slots:
 	// Отправляет команду ПК-СЭП
 	virtual int send();
 	// Принимает донесение ПК-СЭП
-	virtual void receive();
+	virtual QString receive();
 	void ping();
 	virtual void connectionEstablished();
 	virtual void connectionTerminated();

@@ -681,19 +681,6 @@ int RPC_kpa_mch1_SLOT_Object::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int 
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VYDAT_DIR");
 	return res.toInt();
 }
-int RPC_kpa_mch1_SLOT_Object::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	tmp_list << QVariant(KOD_SOOBSHHENIYA);
-	tmp_list << QVariant(INFO);
-	tmp_list << QVariant(PODADRES);
-	tmp_list << QVariant(VREMYA_OZHIDANIYA);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call ZHDAT_SOOBSHH_CBK");
-	dynamic_call("ZHDAT_SOOBSHH_CBK(int, QString, int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished ZHDAT_SOOBSHH_CBK");
-	return res.toInt();
-}
 int RPC_kpa_mch1_SLOT_Object::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 {
 	if(!connected) return 1;
