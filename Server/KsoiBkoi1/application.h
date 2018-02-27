@@ -484,6 +484,7 @@ private:
 	QVariantList frames_data_for_mode;
 	bool checkFrameData(int type);
 	Monitor_Thread* mon_thread;
+	bool modules_ready;
 };
 
 // Вывод сообщения в лог + возврат кода

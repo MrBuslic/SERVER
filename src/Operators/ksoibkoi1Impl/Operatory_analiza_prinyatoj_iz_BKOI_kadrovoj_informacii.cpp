@@ -158,11 +158,9 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 		QString bkoi_str;
 		if (!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
 		{
-
-			toProtocol(file.fileName() + "\n" + bkoi_str);
 			res = LOGIC_ERROR;
 		}
-
+		toProtocol(file.fileName() + "\n" + bkoi_str);
 	}
 
 	return res;
@@ -258,7 +256,7 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 	QString tmp_str = "";
 	if (!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
 	{
-		toProtocol(QString("Ошибка преобразования файла %1").arg(IMYA_KADRA));
+		toProtocol(QString("Ошибка преобразования файла %1\n %2").arg(IMYA_KADRA).arg(tmp_str));
 		return OTHER_FAILURE;
 	}
 

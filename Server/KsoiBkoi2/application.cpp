@@ -191,7 +191,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<STUFFModule>(false);
 		connect(&ps_thread, &PSThread::changeSPStatus, this, &MApplication::changeSPStatus);
 		ps_thread.start();
-		modules_ready = true;
+		
 	}
 	catch (std::exception& err)
 	{
@@ -204,6 +204,7 @@ MApplication::MApplication(QObject *parent)
 		SErrorLog::Instance().writeln("Критическая ошибка в application");
 		SRPCSignalClass::Instance().toLog("Критическая ошибка в application");
 	}
+	modules_ready = true;
 	SErrorLog::Instance().flush();
 
 }

@@ -239,8 +239,6 @@ MApplication::MApplication(QObject *parent)
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();
-		addModule<SHRModule>();
-
 
 		init_pp();
 

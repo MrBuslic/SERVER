@@ -84,7 +84,7 @@ QString MApplication::settings_fname = "settings.txt";
 
 MApplication::MApplication(QObject *parent) 
 	: QObject(parent), 
-	m_config("Cometa", "СПО КСОИ БКОИ") 
+	m_config("Cometa", "СПО КСОИ БКОИ"), modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер КСОИ БКОИ 1");
 
@@ -220,6 +220,7 @@ MApplication::MApplication(QObject *parent)
 		SErrorLog::Instance().writeln("Критическая ошибка в application");
 		SRPCSignalClass::Instance().toLog("Критическая ошибка в application");
 	}
+	modules_ready = true;
 	SErrorLog::Instance().flush();
 
 }
@@ -445,7 +446,8 @@ QVariantList MApplication::QueryTestList()
 {
 	QStringList names_list;
 	QVariantList v_list;
-
+	while (!modules_ready)
+		Sleep(100);
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
 	for(; itr != lst_modules.end(); itr++)
 	{
