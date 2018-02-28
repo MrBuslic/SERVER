@@ -189,6 +189,7 @@ void KsusRack::processingReportOnEntry()
 			if(this->state() == QAbstractSocket::UnconnectedState)
 			{
 				toProtocol(QString("Выполнение команды невозможно, так как соединение с %1 не установлено").arg(this->objectName()));
+				toProtocol(QString("Команда: %1, номер: %2").arg(command->getName(), command->getNumber()));
 				command->setStatus(ksus_rack_codes::connection_error);
 			}
 			else if(command->getStatus() < ksus_rack_codes::first_report || command->getStatus() > ksus_rack_codes::connection_error)
@@ -223,6 +224,7 @@ void KsusRack::timeoutOnEntry()
 	else
 	{
 		toProtocol(QString("Таймаут ожидания донесения от %1").arg(this->objectName()));
+		toProtocol(QString("Команда: %1, номер: %2").arg(command->getName(), command->getNumber()));
 		command->setStatus(ksus_rack_codes::timeout);
 	}
 	emit commands(command_queue_.dequeue()); // удаляем команду из очереди
@@ -267,7 +269,10 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, int w
 		report_wait_mutex_.lock();
 		setAwaitedCommand(new_command->getNumber());
 		if (!report_received_.wait(&report_wait_mutex_, waiting_time))
+		{
 			toProtocol(QString("Обработка команды в %1 не выполнена").arg(this->objectName()));
+			toProtocol(QString("Команда: %1, номер: %2").arg(new_command->getName(), new_command->getNumber()));
+		}
 		else
 			res = new_command->getStatus();
 		new_command->deleteLater();

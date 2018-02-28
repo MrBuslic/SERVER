@@ -95,11 +95,11 @@ private:
 protected:
 	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg) { return nullptr; }
 	virtual int processReport(KsusRackCommand * command) { return ksus_rack_codes::success; }
-	QByteArray report_; // Блок байт донесения, заполняется в функци readingDataOnEntry
+	QByteArray report_; // Блок байт донесения, заполняется в функции receive
 	QDataStream report_stream_;
 	QStateMachine machine_;
 
-public slots:
+protected slots:
 	void toProtocol(QString message) { emit toProtocols(message); }	
 	void disconnectedOnEntry();
 	void connectingOnEntry();
@@ -110,8 +110,6 @@ public slots:
 	void readyReadWaitingOnEntry();
 	void timeoutOnEntry();
 	void test(QByteArray message) { qDebug() << "message: " << message.size() << timeStamp(); }
-
-protected slots:
 	virtual QString receive() { return ""; }
 	virtual void ksusrackError(QString error_string = "", bool emit_signal = true);
 

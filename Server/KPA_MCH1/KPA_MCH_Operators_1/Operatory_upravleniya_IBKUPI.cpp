@@ -462,3 +462,8 @@ int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHID
 	ibkupi_.start_timer();
 	return 0;
 }
+
+int MApplication::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
+{
+	return 1;
+}
