@@ -60,28 +60,16 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 	}
 	if(argument_error)
 		return ARGUMENT_ERROR;
-	/*
-	int res;
-	IbkupiCommand sent_command;
-	QList<quint16> data_words;
-	foreach(QVariant buf, SD1)
-		data_words.append(buf.toUInt());
-		*/
+
 	QVariantList arg;
 	arg.append(false);
 	arg.append(A);
 	arg.append(P_A);
 	arg.append(SD1.size());
 	arg.append(QVariant(SD1));
+	arg.append(0); // индекс буфера ОС в ИБКУПИ
 
 	return ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
-	/*
-	if(!res)
-	{
-		res = ibkupi_.getReport("Выдано сообщение МКО", commNum, 10000, ibkupi_.makeMkoCommandWord(false, A, P_A, data_words.size()));
-		//if(!res)
-			//toProtocol(QString("Линия МКО:%1 КС:%2 СД:%3").arg(ibkupi_.get_mko_line_str(), ibkupi_.makeMkoCommandWord(false, A, P_A, data_words.size())));
-	}*/
 }
 
 int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
@@ -110,8 +98,18 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	arg.append(A);
 	arg.append(P_A);
 	arg.append(CHSD);
-	
-	return ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
+	arg.append(0); // индекс буфера ОС в ИБКУПИ
+
+	int res = ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
+	if(!res)
+	{
+		arg.clear();
+		arg.append(0);
+		arg.append(ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD));
+		arg.append(0); // индекс буфера МКО в ИБКУПИ
+		res = ibkupi_.sendCommand("Сообщить значение хранимого параметра", true, arg);
+	}
+	return res;
 }
 
 int MApplication::VYDAT_OU_TPO(QString IMYA, int A)

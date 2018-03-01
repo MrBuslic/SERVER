@@ -9,7 +9,6 @@
 Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	KsusRack("ИБКУПИ", ip, port, parent),
 	mko_line_(0),
-	os_(0),
 	ibkupi_state_(0),
 	report_check_(ksus_rack_codes::error),
 	incoming_report_size_(0),
@@ -19,7 +18,9 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	msg_timer_(this)
 {
 	report_stream_.setByteOrder(QDataStream::LittleEndian);
-	
+	os_[0] = 0;
+	os_[1] = 0;
+
 	createReportList();
 	createReportListReverse();
 	IbkupiCommand::report_list_ = report_list_;
@@ -464,8 +465,6 @@ QString Ibkupi::receive()
 	report_.clear();
 	report_stream_.device()->seek(0);
 
-	//qDebug() << "receive, bytesAvailable: " << bytesAvailable() << timeStamp();
-
 	if(incoming_report_size_ == 0)
 	{
 		if(bytesAvailable() < sizeof(quint16))
@@ -488,7 +487,6 @@ int Ibkupi::processReport(KsusRackCommand * command)
 {
 	quint8 report_kop;
 	report_stream_ >> report_kop;
-	//qDebug() << "processing report, kop:" << hex << report_kop << " " << timeStamp();
 
 	last_command_ = static_cast<IbkupiCommand *>(command);
 
@@ -509,7 +507,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	case 0xA2: processRelayCommandSent(report_stream_);
 		break;
-	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_);
+	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_, last_command_->getArg()[4].toUInt());
 		break;
 	case 0xB1: processMkoMessagePaketSent(report_stream_);
 		break;
@@ -517,7 +515,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	//case 0xB3: processBaloiMessage(report_stream_);
 	//	break;
-	case 0xB4: processParameterValue(report_stream_);
+	case 0xB4: processParameterValue(report_stream_, last_command_->getArg()[2].toUInt());
 		break;
 	}
 	
@@ -552,12 +550,12 @@ void Ibkupi::processRelayCommandSent(QDataStream &message_stream)
 	report_check_ = (check ? ksus_rack_codes::error : success);
 }
 
-void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word)
+void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index)
 {
 	quint16 command_word_sent;
 	quint16 answer_word;
 	message_stream >> command_word_sent >> answer_word;
-	os_ = answer_word;
+	os_[index] = answer_word;
 
 	if(command_word_sent != expected_command_word)
 	{
@@ -665,11 +663,12 @@ void Ibkupi::processBaloiMessage(QDataStream &message_stream)
 	expected_baloi_message_ = 0x0000;
 }
 */
-void Ibkupi::processParameterValue(QDataStream &message_stream)
+void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 {
 	quint8 modifier;
 	message_stream >> modifier;
-	if(modifier) {
+	if(modifier)
+	{
 		qDebug() << "parameter value";
 		quint16 shift;
 		message_stream >> shift;
@@ -679,7 +678,8 @@ void Ibkupi::processParameterValue(QDataStream &message_stream)
 		for(int i=0; i<block_length; i++)
 			message_stream >> (ibkupi_parameters_list_[(quint16) modifier][i]);
 	}
-	else {
+	else
+	{
 		qDebug() << "answer word";
 		quint16 command_word;
 		message_stream >> command_word;
@@ -687,10 +687,10 @@ void Ibkupi::processParameterValue(QDataStream &message_stream)
 		qDebug() << "data words number:" << data_words_number;
 		quint16 buf;
 		message_stream >> buf; // Считываем ответное слово
-		mko_bufer_.clear();
+		mko_bufer_[index].clear();
 		for(int i=0; i<data_words_number; i++) {
 			message_stream >> buf;
-			mko_bufer_.append(buf);
+			mko_bufer_[index].append(buf);
 		}
 	}
 	report_check_ = success;
@@ -715,16 +715,16 @@ quint16 Ibkupi::makeMkoCommandWord(bool read_mode, quint8 address, quint8 subadd
 	return command_word;
 }
 
-QString Ibkupi::get_mko_bufer_str()
+QString Ibkupi::get_mko_bufer_str(quint8 index)
 {
 	QString str = "";
 	QChar fill_ch = '0';
 
-	for(int i=0; i<mko_bufer_.length(); i++)
+	for (int i = 0; i<mko_bufer_[index].length(); i++)
 	{
 		if(i && !(i % 4))
 			str.append(" ");
-		str.append(QString(" %1").arg(mko_bufer_[i].toInt(), 4, 16, fill_ch));
+		str.append(QString(" %1").arg(mko_bufer_[index][i].toInt(), 4, 16, fill_ch));
 	}
 	return str.toUpper();
 }
@@ -792,6 +792,7 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	
 	IbkupiCommand * new_command = new IbkupiCommand(command_list_.value(name));
 	new_command->setNumber(number);
+	new_command->setArg(arg);
 	quint8 kop = new_command->getKop();
 
 	new_command->stream_ << quint16(0) << kop;
@@ -803,7 +804,7 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 		new_command->stream_ << quint8(arg[1].toUInt());
 	if (kop == 0x54)
 		new_command->stream_ << quint16(arg[1].toUInt());
-
+	
 	// 13, 15, 53_1, 53_2, 56
 	if (kop == 0x13 || kop == 0x15)
 		new_command->stream_ << quint16(arg[0].toUInt());

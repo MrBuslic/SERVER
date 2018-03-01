@@ -23,9 +23,9 @@ public:
 	Ibkupi(const QString &ip, quint16 port, QObject *parent = 0);
 	void set_mko_line(quint8 mko_line) { mko_line_ = mko_line; }
 	QString get_mko_line_str() { return (mko_line_ ? "Р" : "О"); }
-	const QVariantList &get_mko_bufer() const { return mko_bufer_; }
-	const quint16 get_os() const { return os_; }
-	QString get_mko_bufer_str();
+	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
+	const quint16 get_os(quint8 index) const { return os_[index]; }
+	QString get_mko_bufer_str(quint8 index);
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
@@ -58,11 +58,11 @@ private:
 	void processIbkupiState(QDataStream &message_stream);
 	bool check_field(quint32 mask, quint32 state, bool mode); //для проверки состояния ИБКУПИ
 	void processRelayCommandSent(QDataStream &message_stream);
-	void processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word);
+	void processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index);
 	void processMkoMessagePaketSent(QDataStream &message_stream);
 	void processBaloiTicket(QDataStream &message_stream);;
 	void processBaloiMessage(QDataStream &message_stream);
-	void processParameterValue(QDataStream &message_stream);
+	void processParameterValue(QDataStream &message_stream, quint8 index);
 	quint8 mko_line_; // 0 - основная, 1 - резервная
 	QMap<QString, quint8> mko_line_list_;
 	QMap<QString, quint8> relay_channel_list_;
@@ -70,8 +70,8 @@ private:
 	QMap<QString, quint8> request13_channel_list_;
 	QMap<quint16, QString> answer_word_flags_;
 	QMap<QString, quint16> f4commands_;
-	QVariantList mko_bufer_;
-	quint16 os_;
+	QVariantList mko_bufer_[2]; // Два буфера МКО. Первый - для команд, выдаваемых через операторы. Второй - для имитатора ЦБК.
+	quint16 os_[2]; // Два ОС. Первое - для команд, выдаваемых через операторы. Второе - для имитатора ЦБК.
 	QMap<QString, IbkupiCommand> command_list_;
 	QStringList command_types_[5];
 	QMap<QString, quint16> report_list_;

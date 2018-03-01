@@ -91,6 +91,7 @@ private:
 	quint16 report_timeout_;
 	QStringList connection_commands_list_;
 	void clearCommandQueue();
+	//void removeCommand(KsusRackCommand * command);
 
 protected:
 	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg) { return nullptr; }

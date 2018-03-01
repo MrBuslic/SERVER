@@ -104,8 +104,6 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	//pksep_.moveToThread(rpc_slot_srv);
-	//ibkupi_.moveToThread(rpc_slot_srv);
 	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
@@ -113,13 +111,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 
 	server_settings_.checkFile(makeSettingsList());
 	loadSettings();
-	//
 	server_settings_.getSetting("monitor/ip").toString();
 	server_settings_.getSetting("monitor/ip").toString();
 	server_settings_.getSetting("monitor/ip").toString();
 	
-
-	//QThread kpa_mch_thread;
 	pksep_.moveToThread(&ksusrack_thread_);
 	ibkupi_.moveToThread(&ksusrack_thread_);
 	ksusrack_thread_.start();
@@ -190,12 +185,12 @@ bool MApplication::ask_user(QString message)
 
 QVariantList MApplication::QueryMKOBuf()
 {
-	return ibkupi_.get_mko_bufer();
+	return ibkupi_.get_mko_bufer(0);
 }
 
 int MApplication::get_OS()
 {
-	return ibkupi_.get_os();
+	return ibkupi_.get_os(0);
 }
 
 int MApplication::checkKsusRackConnection(const KsusRack &rack)

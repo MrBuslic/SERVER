@@ -325,3 +325,4 @@ void KsusRack::ksusrackError(QString error_string, bool emit_signal)
 	if(emit_signal)
 		emit ksusRackErrors();
 }
+
