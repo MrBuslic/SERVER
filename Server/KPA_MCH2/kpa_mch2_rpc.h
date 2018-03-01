@@ -11,6 +11,13 @@ public:
 	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
+	void stopWorking();
+	bool is_alive();
+	QString time_stamp();
+	void toProtocol(const QString& message);
+	void toLog(const QString& message);
+	void changeStatusFunc(QString key, QString status);
+	bool connect_to_monitor();
 	int PODKLYUCHIT_PK_MT();
 	int OTKLYUCHIT_PK_MT();
 	int USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1);

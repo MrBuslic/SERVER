@@ -6,18 +6,20 @@
 #include <QDataStream>
 //#include <QString>
 #include <QStringList>
+#include "ksusrack.h"
 
 
-struct PkmtCommand
+class PkmtCommand : public KsusRackCommand
 {
 public:
 	quint8 kop_;
-	QByteArray message_block_;
-	QDataStream message_stream_;
+	//QByteArray message_block_;
+	//QDataStream message_stream_;
 	PkmtCommand();
-	PkmtCommand(quint8 kop);
+	PkmtCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg);
 	PkmtCommand(const PkmtCommand & obj);
 	PkmtCommand & PkmtCommand::operator=(const PkmtCommand & obj);
+	const quint8 getKop() { return kop_; }
 };
 
 #endif

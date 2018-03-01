@@ -2,16 +2,18 @@
 
 int MApplication::PODKLYUCHIT_IKNS()
 {
-	int res = ikns_.connectToRack();
-	showKsusRackMessages(ikns_);
-	return res;
+	return ikns_.sendCommand("connect", true);
+	/*int res = ikns_.connectToRack();
+	//showKsusRackMessages(ikns_);
+	return res;*/
 }
 
 int MApplication::OTKLYUCHIT_IKNS()
 {
-	int res = ikns_.disconnectFromRack();
-	showKsusRackMessages(ikns_);
-	return res;
+	return ikns_.sendCommand("disconnect", true);
+	/*int res = ikns_.disconnectFromRack();
+	//showKsusRackMessages(ikns_);
+	return res;*/
 }
 
 int MApplication::NACHAT_RABOTU_IKNS()
@@ -22,7 +24,7 @@ int MApplication::NACHAT_RABOTU_IKNS()
 	int res;
 	ikns_.sendCommand("Начало работы");
 	res = ikns_.getReport();
-	showKsusRackMessages(ikns_);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -34,7 +36,7 @@ int MApplication::ZAVERSHIT_RABOTU_IKNS()
 	int res;
 	ikns_.sendCommand("Завершение работы");
 	res = ikns_.getReport();
-	showKsusRackMessages(ikns_);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -51,7 +53,7 @@ int MApplication::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 	int res;
 	ikns_.sendCommand("Загрузить сценарий", NOMER_SCENARIYA);
 	res = ikns_.getReport(90000);
-	showKsusRackMessages(ikns_);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -65,7 +67,7 @@ int MApplication::NACHAT_SEANS_IKNS()
 	res = ikns_.getReport();
 	if(!res)
 		ikns_.set_show_ikns_reports(true);
-	showKsusRackMessages(ikns_);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -78,7 +80,7 @@ int MApplication::ZAVERSHIT_SEANS_IKNS()
 	ikns_.sendCommand("Завершить сеанс");
 	res = ikns_.getReport(3000);
 	ikns_.set_show_ikns_reports(false);
-	showKsusRackMessages(ikns_);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -103,7 +105,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 			if(time == VREMYA_OZHIDANIYA)
 				toProtocol("Идет выполнение проверки...");
 			Sleep(5000);
-			showKsusRackMessages(ikns_);
+			//showKsusRackMessages(ikns_);
 			time -= 5;
 			ikns_.sendCommand("Проверить связь");
 			res = ikns_.getReport();
@@ -117,7 +119,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 			return DRIVER_ERROR;
 		}
 
-		showKsusRackMessages(ikns_);
+		//showKsusRackMessages(ikns_);
 		switch(ikns_.get_ikns_state())
 		{
 		case 02: toProtocol("Сценарий проверки завершен успешно");

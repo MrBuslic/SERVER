@@ -52,56 +52,56 @@ int MApplication::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHA
 	// Блокировка клавиш управления анализатором спектра
 	if(e4440a->sendCommand("syst:klock 1", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка единиц измерения
 	if(e4440a->sendCommand(QString("unit:pow %1").arg(unit_list_.value(EDINICA_IZM)), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Включение анализатора спектра в режим измерения мощности
 	if(e4440a->sendCommand("conf:chp", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка количества измерений для усреднения
 	if(e4440a->sendCommand(QString("chp:aver:count %1").arg(KOL_VO_IZMERENIJ), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Включение режима непрерывных измерений
 	if(e4440a->sendCommand("init:cont on", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка центральной частоты измерения
 	if(e4440a->sendCommand(QString("freq:cent %1 mhz").arg(freq_table_.value(CHASTOTA) + SMESHHENIE), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 	
 	// Установка полосы измерений
 	if(e4440a->sendCommand(QString("chp:band:int %1 mhz").arg(POLOSA), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка входного аттенюатора АС на указанное значение
 	if(e4440a->sendCommand(QString("pow:att %1").arg(ATTENYUACIYA), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
@@ -109,7 +109,7 @@ int MApplication::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHA
 	// Снятие измеряемой величины
 	if(e4440a->sendCommand("fetch:chp:chp?", true, 500000))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
@@ -133,31 +133,31 @@ int MApplication::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHA
 	// Отключение режима измерения мощности
 	if(e4440a->sendCommand("conf:san", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка ширины полосы - 400 МГц
 	if(e4440a->sendCommand("freq:span 400 mhz", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	if(e4440a->sendCommand("sens:det:func aver", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Отключение блокировки клавиш управления анализатором спектра
 	if(e4440a->sendCommand("syst:klock 0", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
-	showKsusRackMessages(*e4440a);
+	//showKsusRackMessages(*e4440a);
 	IMYA_PEREM = result_str.toDouble();
 
 	return SUCCESS;
@@ -209,42 +209,42 @@ int MApplication::IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTO
 	// Блокировка клавиш управления анализатором спектра
 	if(e4440a->sendCommand("syst:klock 1", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка единиц измерения
 	if(e4440a->sendCommand(QString("unit:pow %1").arg(unit_list_.value(EDINICA_IZM)), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Включение 1ого маркера
 	if(e4440a->sendCommand("calc:mark1:mode pos", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Включение режима непрерывных измерений
 	if(e4440a->sendCommand("init:cont on", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка центральной частоты измерения
 	if(e4440a->sendCommand(QString("calc:mark1:x %1 mhz").arg(freq_table_.value(CHASTOTA) + SMESHHENIE), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка входного аттенюатора АС на указанное значение
 	if(e4440a->sendCommand(QString("pow:att %1").arg(ATTENYUACIYA), false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
@@ -255,7 +255,7 @@ int MApplication::IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTO
 		// Снятие измеряемой величины
 		if(e4440a->sendCommand("calc:mark1:y?", true, 500000))
 		{
-			showKsusRackMessages(*e4440a);
+			//showKsusRackMessages(*e4440a);
 			return DRIVER_ERROR;
 		}
 		result += e4440a->get_message().toDouble();
@@ -281,32 +281,32 @@ int MApplication::IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTO
 	// Отключение маркера
 	if(e4440a->sendCommand("calc:mark:aoff", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Установка ширины полосы - 400 МГц
 	if(e4440a->sendCommand("freq:span 400 mhz", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Включение усреднения отображаемых значений
 	if(e4440a->sendCommand("sens:det:func aver", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
 	// Отключение блокировки клавиш управления анализатором спектра
 	if(e4440a->sendCommand("syst:klock 0", false))
 	{
-		showKsusRackMessages(*e4440a);
+		//showKsusRackMessages(*e4440a);
 		return DRIVER_ERROR;
 	}
 
-	showKsusRackMessages(*e4440a);
+	//showKsusRackMessages(*e4440a);
 	IMYA_PEREM = result_str.toDouble();
 
 	return SUCCESS;

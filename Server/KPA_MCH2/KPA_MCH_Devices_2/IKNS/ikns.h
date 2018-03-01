@@ -51,7 +51,7 @@ private:
 
 private slots:
 	virtual int send();
-	virtual void receive();
+	//virtual void receive();
 	virtual void connectionEstablished();
 };
 
