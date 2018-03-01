@@ -177,7 +177,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		}
 	}
 	//Проверка установленных частот ПРМ и ПРД
-	res = pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
+	res = pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ", true);
 	if (res)
 	{
 		toProtocol("Ошибка при получении состояния МЧ ПК-МТ для проверки частот ПР");

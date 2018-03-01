@@ -22,7 +22,8 @@ IMSS_3_state_(0),
 Channels_state_(0),
 error_number_(0),
 report_check_(ksus_rack_codes::error),
-last_text_message_("")
+last_text_message_(""),
+pi8_timer_(this)
 {
 	createCommandList();
 	createParameterLists();
@@ -55,20 +56,20 @@ last_text_message_("")
 
 void Pkmt::createCommandList()
 {
-	command_list_.insert("Загрузить режимы ИМСС", PkmtCommand(0x01));
-	command_list_.insert("Загрузить данные каналов", PkmtCommand(0x02));
-	command_list_.insert("Начать комплексную проверку", PkmtCommand(0x03));
-	command_list_.insert("Остановить комплексную проверку", PkmtCommand(0x04));
-	command_list_.insert("Получить данные ПИ8", PkmtCommand(0x05));
-	command_list_.insert("Передать информацию о состоянии МЧ ПК-МТ", PkmtCommand(0x06));
-	command_list_.insert("Установить длину теста", PkmtCommand(0x07));
-	command_list_.insert("Установить параметры ИДЦК", PkmtCommand(0x08));
-	command_list_.insert("Установить затухание на выходе ИМСС", PkmtCommand(0x09));
-	command_list_.insert("Установить затухание на выходе БПР 0917-70", PkmtCommand(0x0A));
-	command_list_.insert("Управление опорным сигналом БПЧ ПРД", PkmtCommand(0x0B));
-	command_list_.insert("Управление опорным сигналом БПР 0917-70", PkmtCommand(0x0C));
-	command_list_.insert("Управление частотой БПР 0917-70", PkmtCommand(0x0E));
-	command_list_.insert("Выключить ПЭВМ МЧ ПК-МТ", PkmtCommand(0x0D));
+	command_list_.insert("Загрузить режимы ИМСС", PkmtCommand(this, 0, "Загрузить режимы ИМСС", 0x01, QVariantList()));
+	command_list_.insert("Загрузить данные каналов", PkmtCommand(this, 0, "Загрузить данные каналов", 0x02, QVariantList()));
+	command_list_.insert("Начать комплексную проверку", PkmtCommand(this, 0, "Начать комплексную проверку", 0x03, QVariantList()));
+	command_list_.insert("Остановить комплексную проверку", PkmtCommand(this, 0, "Остановить комплексную проверку", 0x04, QVariantList()));
+	command_list_.insert("Получить данные ПИ8", PkmtCommand(this, 0, "Получить данные ПИ8", 0x05, QVariantList()));
+	command_list_.insert("Передать информацию о состоянии МЧ ПК-МТ", PkmtCommand(this, 0, "Передать информацию о состоянии МЧ ПК-МТ", 0x06, QVariantList()));
+	command_list_.insert("Установить длину теста", PkmtCommand(this, 0, "Установить длину теста", 0x07, QVariantList()));
+	command_list_.insert("Установить параметры ИДЦК", PkmtCommand(this, 0, "Установить параметры ИДЦК", 0x08, QVariantList()));
+	command_list_.insert("Установить затухание на выходе ИМСС", PkmtCommand(this, 0, "Установить затухание на выходе ИМСС", 0x09, QVariantList()));
+	command_list_.insert("Установить затухание на выходе БПР 0917-70", PkmtCommand(this, 0, "Установить затухание на выходе БПР 0917-70", 0x0A, QVariantList()));
+	command_list_.insert("Управление опорным сигналом БПЧ ПРД", PkmtCommand(this, 0, "Управление опорным сигналом БПЧ ПРД", 0x0B, QVariantList()));
+	command_list_.insert("Управление опорным сигналом БПР 0917-70", PkmtCommand(this, 0, "Управление опорным сигналом БПР 0917-70", 0x0C, QVariantList()));
+	command_list_.insert("Управление частотой БПР 0917-70", PkmtCommand(this, 0, "Управление частотой БПР 0917-70", 0x0E, QVariantList()));
+	command_list_.insert("Выключить ПЭВМ МЧ ПК-МТ", PkmtCommand(this, 0, "Выключить ПЭВМ МЧ ПК-МТ", 0x0D, QVariantList()));
 }
 
 void Pkmt::createParameterLists()
@@ -242,9 +243,13 @@ KsusRackCommand * Pkmt::makeCommand(quint16 number, QString name, QVariantList a
 	
 	QByteArray MessageDataBlock;
 	MessageDataBlock = makeDataBlock(name, arg);
-	new_command->message_stream_ << quint32(MessageDataBlock.size()); //Добавляем длину сообщения
-	new_command->message_block_.append(MessageDataBlock);
-
+	new_command->stream_ << quint32(MessageDataBlock.size()); //Добавляем длину сообщения
+	for (int i = 0; i < MessageDataBlock.size(); i++)//Добавляем само сообщение
+	{
+		quint8 buf = MessageDataBlock[i];
+		new_command->stream_ << buf;
+	}
+	new_command->setArg(arg);
 	return new_command;
 }
 
@@ -531,7 +536,7 @@ QString Pkmt::receive()
 
 	if (report_message_length_ == 0)
 	{
-		if (bytesAvailable() < sizeof(quint16))
+		if (bytesAvailable() < sizeof(quint32))
 			return "no data";
 		socket_stream >> report_message_length_;
 	}
@@ -566,9 +571,8 @@ int Pkmt::processReport(KsusRackCommand * command)
 		}
 		report_check_ = ksus_rack_codes::error;
 	}
-	PkmtCommand temp_com = command_list_.value(command->getName());
-	quint8 report_command_kop = temp_com.kop_;
-	switch (report_command_kop)
+	
+	switch (command_list_.value(command->getName()).kop_)
 	{
 	/*
 	case 0x04: 
@@ -626,7 +630,7 @@ void Pkmt::processPI8data(QDataStream &socket_stream)
 	quint16 pi8_length;
 	last_PI8_data_.clear();
 	socket_stream >> pi8_length;		
-	last_PI8_data_.append(this->readAll());
+	last_PI8_data_.append(report_.mid(3, -1));
 	report_check_ = ksus_rack_codes::success;
 }
 
@@ -724,10 +728,8 @@ void Pkmt::processPI8data(QDataStream &socket_stream)
 
 void Pkmt::processPKMTstate(QDataStream &socket_stream)
 {
-	if (!(report_message_length_ - 1))
-		throw std::exception("Ошибка при получении состояния ПК-МТ - размер сообщения 0 байт");
 	last_PKMT_state_.clear();
-	last_PKMT_state_ = this->readAll();
+	last_PKMT_state_.append(report_.mid(1, -1));
 	/*
 	ARM_state_ = last_PKMT_state_.mid(0, 9);
 	Ref_Signal_state_ = last_PKMT_state_.mid(8, 4);

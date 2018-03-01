@@ -153,7 +153,7 @@ void KsusRack::waitingReportOnEntry()
 	if (command_queue_.head()->getStatus() == ksus_rack_codes::new_command)
 	{
 		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
-		this->write(command_queue_.head()->getData()); // отправляем команду
+		qDebug() << "записано в сокет" << this->write(command_queue_.head()->getData()); // отправляем команду
 	}
 }
 
