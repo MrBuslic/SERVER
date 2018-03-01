@@ -82,6 +82,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(6));
+
+	connect(&pkmt_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
 	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -99,8 +101,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	pkmt_.moveToThread(rpc_slot_srv);
-	ikns_.moveToThread(rpc_slot_srv);
+	
 	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
@@ -118,6 +119,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 
 	server_settings_.checkFile(makeSettingsList());
 	loadSettings();
+	pkmt_.moveToThread(&ksusrack_thread_);
+	ikns_.moveToThread(&ksusrack_thread_);
+	ksusrack_thread_.start();
 }
 
 bool MApplication::connect_to_monitor()
@@ -179,7 +183,7 @@ bool MApplication::ask_user(QString message)
 	bool proceed = ask_user(QString("Ошибка %1. Продолжить?").arg(err.what())); \
 	if(proceed == false) \
 	return false;
-
+/*
 void MApplication::showKsusRackMessages(KsusRack &rack)
 {
 	if(rack.get_message_list().isEmpty())
@@ -189,7 +193,7 @@ void MApplication::showKsusRackMessages(KsusRack &rack)
 		toProtocol(str);
 	rack.clearMessageList();
 }
-
+*/
 int MApplication::checkKsusRackConnection(const KsusRack &rack)
 {
 	if(rack.state() == QAbstractSocket::UnconnectedState)

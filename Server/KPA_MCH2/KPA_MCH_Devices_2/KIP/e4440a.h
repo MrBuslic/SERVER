@@ -30,7 +30,7 @@ private:
 	QMap<QString, quint16> sa_map_;
 
 private slots:
-	virtual void receive();
+//	virtual void receive();
 };
 
 #endif
