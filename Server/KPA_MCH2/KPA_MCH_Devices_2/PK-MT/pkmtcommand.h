@@ -6,9 +6,10 @@
 #include <QDataStream>
 //#include <QString>
 #include <QStringList>
+#include "ksusrack.h"
 
 
-struct PkmtCommand
+class PkmtCommand : public KsusRackCommand
 {
 public:
 	quint8 kop_;

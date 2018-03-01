@@ -34,15 +34,15 @@
 //	#endif
 //#endif
 
-enum ERROR_CODES
-{
-	SUCCESS = 0,
-	OTHER_ERROR,
-	NOT_IMPLEMENTED,
-	LOGIC_ERROR,
-	ARGUMENT_ERROR,
-	DRIVER_ERROR,
-};
+//enum ERROR_CODES
+//{
+//	SUCCESS = 0,
+//	OTHER_ERROR,
+//	NOT_IMPLEMENTED,
+//	LOGIC_ERROR,
+//	ARGUMENT_ERROR,
+//	DRIVER_ERROR,
+//};
 
 #include <windows.h>
 #include "ikns.h"
@@ -102,6 +102,9 @@ private:
 	Pkmt pkmt_;
 	Ikns ikns_;
 
+	// Поток ksusrack
+	QThread ksusrack_thread_;
+
 	// Анализаторы спектра для МТ и АТ
 	E4440A e4440a_m_;
 	E4440A e4440a_a_;
@@ -132,7 +135,7 @@ private:
 	// Проверка аргументов для операторов проверки частотной линейки ПК-МТ
 	int checkFreqArg(int nomer_imss, int nomer_lin);
 
-	public slots:
+public slots:
 	void stopWorking()
 	{
 		is_working = false;

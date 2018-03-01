@@ -20,8 +20,8 @@ E4440A::~E4440A()
 
 int E4440A::sendCommand(const QString &command, bool wait_for_reply, int max_waiting_time)
 {
-	if(connectToRack())
-		return DRIVER_ERROR;
+	/*if(connectToRack())
+		return DRIVER_ERROR;*/
 
 	received_message_.clear();
 
@@ -29,24 +29,24 @@ int E4440A::sendCommand(const QString &command, bool wait_for_reply, int max_wai
 	
 	if(wait_for_reply)
 	{
-		if(waitForEvent(&message_ready_, max_waiting_time))
-			return DRIVER_ERROR;
+		/*if(waitForEvent(&message_ready_, max_waiting_time))
+			return DRIVER_ERROR;*/
 	}
 	else
 		Sleep(300);
 
-	disconnectFromRack();
+	/*disconnectFromRack();*/
 	return SUCCESS;
 }
 
-void E4440A::receive()
-{
-	received_message_.append(readAll());
-	if(received_message_.endsWith('\n')) {
-		received_message_.chop(1);
-		SetEvent(message_ready_);
-	}
-}
+//void E4440A::receive()
+//{
+//	received_message_.append(readAll());
+//	if(received_message_.endsWith('\n')) {
+//		received_message_.chop(1);
+//		SetEvent(message_ready_);
+//	}
+//}
 
 QByteArray E4440A::makeQuery(const QString &command)
 {

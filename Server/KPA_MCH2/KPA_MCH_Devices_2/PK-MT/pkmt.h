@@ -31,7 +31,7 @@ class Pkmt : public KsusRack
 
 public:
 	Pkmt(const QString &ip, quint16 port, QObject *parent = 0);
-	int sendCommand(QString name, QVariantList parameters = QVariantList());
+	//int sendCommand(QString name, QVariantList parameters = QVariantList());
 
 	void processChannelsData(QDataStream &socket_stream); // перенёc из private, пока костыль
 
@@ -84,14 +84,14 @@ public slots:
 	void getPI8Data();
 	void startTimer()
 	{ 
-		sendCommand("Получить данные ПИ8");
+		/*sendCommand("Получить данные ПИ8");
 		getReport();
 		QFile file_pi8(PI8_full_file_name_);
 		if (PI8_write_mode_)
 		{
 			if (!file_pi8.open(QIODevice::Append))
 			{
-				message_list_.append("Ошибка открытия файла для данных ПИ8");
+				toProtocol("Ошибка открытия файла для данных ПИ8");
 				throw std::exception("Ошибка открытия файла для данных ПИ8");
 			}
 		}
@@ -99,12 +99,12 @@ public slots:
 		{
 			if (!file_pi8.open(QIODevice::WriteOnly))
 			{
-				message_list_.append("Ошибка открытия файла для данных ПИ8");
+				toProtocol("Ошибка открытия файла для данных ПИ8");
 				throw std::exception("Ошибка открытия файла для данных ПИ8");
 			}
 		}
 		file_pi8.write(last_PI8_data_);
-		file_pi8.close();
+		file_pi8.close();*/
 		emit startPI8Timer();
 	}
 	void stopPTimer() { emit stopPI8Timer(); }
@@ -112,7 +112,7 @@ public slots:
 private:
 	void createCommandList();
 	void createParameterLists();
-	void processReport(QDataStream &socket_stream);
+	int processReport(KsusRackCommand * command);
 	void processConnectionCheck();
 	void processImssConfiguration(QDataStream &socket_stream);
 
@@ -159,7 +159,7 @@ private:
 	quint16 error_number_;
 	QString last_text_message_;
 	QVariantList frequency_check_result_;
-	ERROR_CODES report_check_;
+	ksus_rack_codes report_check_;
 	PkmtCommand last_command_;
 	quint16 incoming_message_size_;
 	QByteArray last_PKMT_state_;
@@ -198,13 +198,16 @@ private:
 	bool PI8_write_mode_; //false - перезапись, true - дозапись
 	uint PI8_timer_interval_;
 
+protected:
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual QString receive();
 
-	private slots:
-	virtual int send();
-	virtual void receive();
-	virtual void connectionEstablished();
+private slots:
+	//virtual int send();
+	//virtual void receive();
+	//virtual void connectionEstablished();
 
-	signals:
+signals:
 	void startPI8Timer();
 	void stopPI8Timer();
 	void newPI8data(QByteArray);

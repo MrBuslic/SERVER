@@ -358,6 +358,62 @@ void RPC_kpa_mch2_SIGNAL_Object::read_data()
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
+void RPC_kpa_mch2_SLOT_Object::stopWorking()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call stopWorking");
+	dynamic_call("stopWorking()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished stopWorking");
+}
+bool RPC_kpa_mch2_SLOT_Object::is_alive()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call is_alive");
+	dynamic_call("is_alive()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished is_alive");
+	return res.toBool();
+}
+QString RPC_kpa_mch2_SLOT_Object::time_stamp()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call time_stamp");
+	dynamic_call("time_stamp()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished time_stamp");
+	return res.toString();
+}
+void RPC_kpa_mch2_SLOT_Object::toProtocol(const QString& message)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(message);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call toProtocol");
+	dynamic_call("toProtocol(QString&)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished toProtocol");
+}
+void RPC_kpa_mch2_SLOT_Object::toLog(const QString& message)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(message);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call toLog");
+	dynamic_call("toLog(QString&)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished toLog");
+}
+void RPC_kpa_mch2_SLOT_Object::changeStatusFunc(QString key, QString status)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(key);
+	tmp_list << QVariant(status);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call changeStatusFunc");
+	dynamic_call("changeStatusFunc(QString, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished changeStatusFunc");
+}
+bool RPC_kpa_mch2_SLOT_Object::connect_to_monitor()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call connect_to_monitor");
+	dynamic_call("connect_to_monitor()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished connect_to_monitor");
+	return res.toBool();
+}
 int RPC_kpa_mch2_SLOT_Object::PODKLYUCHIT_PK_MT()
 {
 	if(!connected) return 1;

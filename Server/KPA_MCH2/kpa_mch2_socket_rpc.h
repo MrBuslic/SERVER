@@ -111,6 +111,13 @@ public:
 	typedef QMap<QString, OPERATOR_EXECUTOR> OPERATORS_MAP;
 public:
 	QVariant QuerySlots(QVariantList& _values);
+	QVariant stopWorking(QVariantList& _values);
+	QVariant is_alive(QVariantList& _values);
+	QVariant time_stamp(QVariantList& _values);
+	QVariant toProtocol(QVariantList& _values);
+	QVariant toLog(QVariantList& _values);
+	QVariant changeStatusFunc(QVariantList& _values);
+	QVariant connect_to_monitor(QVariantList& _values);
 	QVariant PODKLYUCHIT_PK_MT(QVariantList& _values);
 	QVariant OTKLYUCHIT_PK_MT(QVariantList& _values);
 	QVariant USTANOVIT_REZHIMY_IMSS_PR(QVariantList& _values);
