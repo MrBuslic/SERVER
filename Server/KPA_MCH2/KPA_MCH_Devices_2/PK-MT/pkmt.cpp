@@ -588,9 +588,12 @@ int Pkmt::processReport(KsusRackCommand * command)
 		}
 	*/
 	case 0x05: 
-		if (report_kop_ == 0x02)
+		if (report_kop_ == 0x03)
 		{
-			toProtocol("Ошибка получения ПИ8");
+			report_check_ = ksus_rack_codes::error;
+			toProtocol("Ошибка получения данных ПИ8 из ПК-МТ");
+			throw std::exception("Ошибка получения данных ПИ8 из ПК-МТ");
+			stopPTimer();
 			break;
 		}
 		else
@@ -919,16 +922,25 @@ QList <QByteArray> recieved;
 
 void Pkmt::getPI8Data()
 {
-	sendCommand("Получить данные ПИ8", false); //при вызове из потока стойки false
-
-	QFile file_pi8(PI8_full_file_name_);
-	if (!file_pi8.open(QIODevice::Append))
+	int res;
+	res = sendCommand("Получить данные ПИ8", false); //при вызове из потока стойки false
+	if (res)
+	{
+		toProtocol("Ошибка получения данных ПИ8 из ПК-МТ");
+		stopPTimer();
+		//throw std::exception("Ошибка получения данных ПИ8 из ПК-МТ");
+	}
+	else
+	{
+		QFile file_pi8(PI8_full_file_name_);
+		if (!file_pi8.open(QIODevice::Append))
 		{
 			toProtocol("Ошибка открытия файла для данных ПИ8");
 			throw std::exception("Ошибка открытия файла для данных ПИ8");
 		}
-	file_pi8.write(last_PI8_data_);
-	file_pi8.close();
-	
-	emit newPI8data(last_PI8_data_);
+		file_pi8.write(last_PI8_data_);
+		file_pi8.close();
+
+		emit newPI8data(last_PI8_data_);
+	}
 }
