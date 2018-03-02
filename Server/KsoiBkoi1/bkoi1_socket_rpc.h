@@ -138,11 +138,9 @@ public:
 	QVariant UST_VYX_MFSK24E(QVariantList& _values);
 	QVariant IMP_KOM_MFSK24E(QVariantList& _values);
 	QVariant KONTROL_SI_BAO(QVariantList& _values);
-	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
 	QVariant KONTROL_BAO_DEFEKT(QVariantList& _values);
 	QVariant PREOBRAZ_KADR_V_KU10_BKOI(QVariantList& _values);
 	QVariant POBIT_SRAVN_KADR_BKOI(QVariantList& _values);
-	QVariant SRAVN_SI_BKOI(QVariantList& _values);
 	QVariant ZAPUSK_PRIYOM_BKOI(QVariantList& _values);
 	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);

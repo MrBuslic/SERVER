@@ -1,11 +1,16 @@
 #include "application.h"
 #include "BKOIReceiver.h"
 
-int MApplication::VYGRUZKA_PRIYOM_USU(QString IMYA)
+int MApplication::VYGRUZKA_PRIYOM_USU(QString REZHIM, QString IMYA)
 {
 	USUModuleDevice* usu_dev = (*getModuleReference<USUModule>());
-	usu_dev->savetofile_data(IMYA);
-	bkoi_receiver.startReadFrames(frmcount);
+	QFileInfo info(IMYA);
+	QString filename = info.fileName();
+	QString dir = info.absolutePath();
+	bkoi_receiver.setMode(REZHIM);
+	bkoi_receiver.setFramesPath(dir);
+	bkoi_receiver.startReadFrames(1);
+	usu_dev->savetofile_data(dir+"/OLS_FRAMES/"+filename);
 	return SUCCESS;
 }
 int MApplication::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)

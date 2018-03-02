@@ -142,7 +142,7 @@ qt5_use_modules(COMMon Core Widgets Gui Network)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 
 set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} qtservice.lib)
+target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES})
 
 
 

@@ -35,11 +35,9 @@ public slots:
 	int UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH);
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);
 	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
-	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
 	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
 	int PREOBRAZ_KADR_V_KU10_BKOI(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
-	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
 	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
 	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
 	void getStatus();
