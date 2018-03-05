@@ -7,10 +7,15 @@ int MApplication::VYGRUZKA_PRIYOM_USU(QString REZHIM, QString IMYA)
 	QFileInfo info(IMYA);
 	QString filename = info.fileName();
 	QString dir = info.absolutePath();
-	bkoi_receiver.setMode(REZHIM);
-	bkoi_receiver.setFramesPath(dir);
-	bkoi_receiver.startReadFrames(1);
-	usu_dev->savetofile_data(dir+"/OLS_FRAMES/"+filename);
+	if (REZHIM != "ТЕСТ_ИНФ")
+	{
+		bkoi_receiver.setMode(REZHIM);
+		bkoi_receiver.setFramesPath(dir);
+		bkoi_receiver.startReadFrames(1);
+		usu_dev->savetofile_data(dir + "/OLS_FRAMES/" + filename);
+	}
+	else
+		usu_dev->savetofile_data(IMYA);
 	return SUCCESS;
 }
 int MApplication::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)
