@@ -49,6 +49,10 @@ private:
 	quint8 scenario_received_;
 	quint16 incoming_message_size_;
 
+protected:
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual QString receive();
+
 private slots:
 	virtual int send();
 	//virtual void receive();

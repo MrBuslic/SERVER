@@ -83,7 +83,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(6));
 
-	connect(&pkmt_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
+	connect(&pkmt_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);

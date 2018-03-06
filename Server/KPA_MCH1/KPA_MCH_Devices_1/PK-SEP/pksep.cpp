@@ -195,7 +195,7 @@ void Pksep::ping()
 	QString spacer3 = "______";
 	//Для вывода данных в клиент
 	//emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font><font color=\"white\">**********</font>Сила тока: <font color=\"green\">%2</font><font color=\"white\">**********</font>Мощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
-	emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
+	emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2.2f</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5.2f</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8.2f</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
 }
 
 int Pksep::sendRequest()

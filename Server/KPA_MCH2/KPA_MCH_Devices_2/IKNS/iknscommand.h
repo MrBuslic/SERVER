@@ -6,16 +6,17 @@
 #include <QDataStream>
 //#include <QString>
 #include <QStringList>
+#include "ksusrack.h"
 
 
-struct IknsCommand
+struct IknsCommand : public KsusRackCommand
 {
 public:
 	quint8 kop_;
-	QByteArray message_block_;
-	QDataStream message_stream_;
+	//QByteArray message_block_;
+	//QDataStream message_stream_;
 	IknsCommand();
-	IknsCommand(quint8 kop);
+	IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg);
 	IknsCommand(const IknsCommand & obj);
 	IknsCommand & IknsCommand::operator=(const IknsCommand & obj);
 };
