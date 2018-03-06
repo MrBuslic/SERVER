@@ -29,6 +29,7 @@ public:
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
+	QList<quint16> makeCodeSev();
 	const QMap<QString, quint16> &get_relay_command_list() const { return relay_command_list_; }
 	const QMap<QString, quint16> &get_message_to_baloi_list() const { return message_to_baloi_list_; }
 	const QMap<QString, quint16> &get_message_from_baloi_list() const { return message_from_baloi_list_; }
@@ -104,6 +105,7 @@ private:
 protected:
 	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
 	virtual QString receive();
+	virtual void disconnectedOnEntry();
 
 public slots:
 void start_timer() { emit startTimer(); }

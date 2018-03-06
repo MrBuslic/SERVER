@@ -72,10 +72,10 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 }
 
 MApplication::MApplication(QObject *parent) : QObject(parent),
-	pkmt_("192.168.0.200", 7300, parent),
-	ikns_("192.168.0.40", 7400, parent),
-	e4440a_m_("192.168.0.250", 5025, parent),
-	e4440a_a_("192.168.0.249", 5025, parent),
+	pkmt_("192.168.0.200", 7300),
+	ikns_("192.168.0.40", 7400),
+	e4440a_m_("192.168.0.250", 5025),
+	e4440a_a_("192.168.0.249", 5025),
 	server_settings_("kpa_mch2")
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ2");
@@ -121,6 +121,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	loadSettings();
 	pkmt_.moveToThread(&ksusrack_thread_);
 	ikns_.moveToThread(&ksusrack_thread_);
+	ksusrack_thread_.setObjectName("ksusRackThread");
 	ksusrack_thread_.start();
 }
 

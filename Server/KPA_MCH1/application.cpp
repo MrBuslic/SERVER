@@ -74,8 +74,8 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 }
 
 MApplication::MApplication(QObject *parent) : QObject(parent),
-	pksep_("192.168.0.120", 10000, parent),
-	ibkupi_("192.168.0.210", 10001, parent),
+	pksep_("192.168.0.120", 10000),
+	ibkupi_("192.168.0.210", 10001),
 	//icbk_(parent),
 	server_settings_("kpa_mch1")
 {
@@ -85,7 +85,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	SErrorLog::Instance().writeln(QString::number(6));
 
 
-	connect(&ibkupi_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
+	connect(&ibkupi_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -117,6 +117,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	
 	pksep_.moveToThread(&ksusrack_thread_);
 	ibkupi_.moveToThread(&ksusrack_thread_);
+	ksusrack_thread_.setObjectName("ksusRackThread");
 	ksusrack_thread_.start();
 }
 

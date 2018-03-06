@@ -56,20 +56,20 @@ pi8_timer_(this)
 
 void Pkmt::createCommandList()
 {
-	command_list_.insert("Загрузить режимы ИМСС", PkmtCommand(this, 0, "Загрузить режимы ИМСС", 0x01, QVariantList()));
-	command_list_.insert("Загрузить данные каналов", PkmtCommand(this, 0, "Загрузить данные каналов", 0x02, QVariantList()));
-	command_list_.insert("Начать комплексную проверку", PkmtCommand(this, 0, "Начать комплексную проверку", 0x03, QVariantList()));
-	command_list_.insert("Остановить комплексную проверку", PkmtCommand(this, 0, "Остановить комплексную проверку", 0x04, QVariantList()));
-	command_list_.insert("Получить данные ПИ8", PkmtCommand(this, 0, "Получить данные ПИ8", 0x05, QVariantList()));
-	command_list_.insert("Передать информацию о состоянии МЧ ПК-МТ", PkmtCommand(this, 0, "Передать информацию о состоянии МЧ ПК-МТ", 0x06, QVariantList()));
-	command_list_.insert("Установить длину теста", PkmtCommand(this, 0, "Установить длину теста", 0x07, QVariantList()));
-	command_list_.insert("Установить параметры ИДЦК", PkmtCommand(this, 0, "Установить параметры ИДЦК", 0x08, QVariantList()));
-	command_list_.insert("Установить затухание на выходе ИМСС", PkmtCommand(this, 0, "Установить затухание на выходе ИМСС", 0x09, QVariantList()));
-	command_list_.insert("Установить затухание на выходе БПР 0917-70", PkmtCommand(this, 0, "Установить затухание на выходе БПР 0917-70", 0x0A, QVariantList()));
-	command_list_.insert("Управление опорным сигналом БПЧ ПРД", PkmtCommand(this, 0, "Управление опорным сигналом БПЧ ПРД", 0x0B, QVariantList()));
-	command_list_.insert("Управление опорным сигналом БПР 0917-70", PkmtCommand(this, 0, "Управление опорным сигналом БПР 0917-70", 0x0C, QVariantList()));
-	command_list_.insert("Управление частотой БПР 0917-70", PkmtCommand(this, 0, "Управление частотой БПР 0917-70", 0x0E, QVariantList()));
-	command_list_.insert("Выключить ПЭВМ МЧ ПК-МТ", PkmtCommand(this, 0, "Выключить ПЭВМ МЧ ПК-МТ", 0x0D, QVariantList()));
+	command_list_.insert("Загрузить режимы ИМСС", PkmtCommand(0, "Загрузить режимы ИМСС", 0x01, QVariantList()));
+	command_list_.insert("Загрузить данные каналов", PkmtCommand(0, "Загрузить данные каналов", 0x02, QVariantList()));
+	command_list_.insert("Начать комплексную проверку", PkmtCommand(0, "Начать комплексную проверку", 0x03, QVariantList()));
+	command_list_.insert("Остановить комплексную проверку", PkmtCommand(0, "Остановить комплексную проверку", 0x04, QVariantList()));
+	command_list_.insert("Получить данные ПИ8", PkmtCommand(0, "Получить данные ПИ8", 0x05, QVariantList()));
+	command_list_.insert("Передать информацию о состоянии МЧ ПК-МТ", PkmtCommand(0, "Передать информацию о состоянии МЧ ПК-МТ", 0x06, QVariantList()));
+	command_list_.insert("Установить длину теста", PkmtCommand(0, "Установить длину теста", 0x07, QVariantList()));
+	command_list_.insert("Установить параметры ИДЦК", PkmtCommand(0, "Установить параметры ИДЦК", 0x08, QVariantList()));
+	command_list_.insert("Установить затухание на выходе ИМСС", PkmtCommand(0, "Установить затухание на выходе ИМСС", 0x09, QVariantList()));
+	command_list_.insert("Установить затухание на выходе БПР 0917-70", PkmtCommand(0, "Установить затухание на выходе БПР 0917-70", 0x0A, QVariantList()));
+	command_list_.insert("Управление опорным сигналом БПЧ ПРД", PkmtCommand(0, "Управление опорным сигналом БПЧ ПРД", 0x0B, QVariantList()));
+	command_list_.insert("Управление опорным сигналом БПР 0917-70", PkmtCommand(0, "Управление опорным сигналом БПР 0917-70", 0x0C, QVariantList()));
+	command_list_.insert("Управление частотой БПР 0917-70", PkmtCommand(0, "Управление частотой БПР 0917-70", 0x0E, QVariantList()));
+	command_list_.insert("Выключить ПЭВМ МЧ ПК-МТ", PkmtCommand(0, "Выключить ПЭВМ МЧ ПК-МТ", 0x0D, QVariantList()));
 }
 
 void Pkmt::createParameterLists()
@@ -238,6 +238,7 @@ KsusRackCommand * Pkmt::makeCommand(quint16 number, QString name, QVariantList a
 {
 	if (!command_list_.contains(name))
 		throw std::exception("Несуществующая команда ПК-МТ");
+	
 	PkmtCommand * new_command = new PkmtCommand(command_list_.value(name));
 	new_command->setNumber(number);
 	

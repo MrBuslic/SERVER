@@ -10,7 +10,6 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	ip_(ip),
 	port_(port),
 	command_counter_(0),
-	//awaited_commands_(),
 	awaited_command_(0xFFFF0000),
 	connection_timeout_(3000),
 	report_timeout_(20000),
@@ -33,6 +32,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	QState* connecting = new QState(connection_states);
 	QState* connected = new QState(ready_read_waiting); // Очередь пуста
 	QState* waiting_report = new QState(ready_read_waiting); // В очереди есть команды
+	QState* sending = new QState(ready_read_waiting);
 	ready_read_waiting->setInitialState(connected);
 	QState* processing_report = new QState(working_states);
 	QState* disconnecting = new QState(connection_states);
@@ -42,6 +42,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	connect(disconnected, SIGNAL(entered()), this, SLOT(disconnectedOnEntry()));
 	connect(connecting, SIGNAL(entered()), this, SLOT(connectingOnEntry()));
 	connect(connected, SIGNAL(entered()), this, SLOT(connectedOnEntry()));
+	connect(sending, SIGNAL(entered()), this, SLOT(sendingOnEntry()));
 	connect(waiting_report, SIGNAL(entered()), this, SLOT(waitingReportOnEntry()));
 	connect(processing_report, SIGNAL(entered()), this, SLOT(processingReportOnEntry()));
 	connect(disconnecting, SIGNAL(entered()), this, SLOT(disconnectingOnEntry()));
@@ -53,11 +54,11 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	working_states->addTransition(this, SIGNAL(ksusRackErrors()), disconnected);
 
 	// disconnected
-	CommandSignalTransition* disconnected_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connecting, "connect");
+	CommandSignalTransition* disconnected_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connecting, "connect", ksus_rack_codes::new_command);
 	disconnected->addTransition(disconnected_1);
-	CommandSignalTransition* disconnected_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "disconnect");
+	CommandSignalTransition* disconnected_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "disconnect", ksus_rack_codes::new_command);
 	disconnected->addTransition(disconnected_2);
-	CommandSignalTransition* disconnected_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "ksusrack");
+	CommandSignalTransition* disconnected_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "ksusrack", ksus_rack_codes::new_command);
 	disconnected->addTransition(disconnected_3);
 
 	// connection_states
@@ -71,11 +72,16 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	connected->addTransition(connected_1);
 	CommandSignalTransition* connected_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnecting, "disconnect");
 	connected->addTransition(connected_2);
-	CommandSignalTransition* connected_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), waiting_report, "ksusrack");
+	CommandSignalTransition* connected_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), sending, "ksusrack");
 	connected->addTransition(connected_3);
 
 	// disconnecting
 	disconnecting->addTransition(this, SIGNAL(disconnected()), processing_report);
+
+	// sending
+	CommandSignalTransition* sending_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), waiting_report, "ksusrack");
+	sending->addTransition(sending_1);
+	sending->addTransition(this, SIGNAL(report()), connected);
 
 	// waiting_report
 	waiting_report->addTransition(&timer_, SIGNAL(timeout()), timeout);
@@ -143,18 +149,30 @@ void KsusRack::disconnectingOnEntry()
 	disconnectFromHost();
 }
 
+void KsusRack::sendingOnEntry()
+{
+	qDebug() << "sending state" << timeStamp();
+	QMutexLocker locker(&command_queue_mutex_);
+	KsusRackCommand * command = command_queue_.head();
+	if(command->getStatus() == ksus_rack_codes::new_command)
+		this->write(command->getData()); // отправляем команду
+	if(command->getNeedReport())
+	{
+		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
+		emit commands(command);
+	}
+	else
+	{
+		command->setStatus(ksus_rack_codes::success);
+		emit reports();
+	}
+}
+
 void KsusRack::waitingReportOnEntry()
 {
 	qDebug() << "waiting_report state" << timeStamp();
 	if(!timer_.isActive())
-		timer_.start(report_timeout_);
-
-	QMutexLocker locker(&command_queue_mutex_);
-	if(command_queue_.head()->getStatus() == ksus_rack_codes::new_command)
-	{
-		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
-		this->write(command_queue_.head()->getData()); // отправляем команду
-	}		
+		timer_.start(report_timeout_);	
 }
 
 void KsusRack::processingReportOnEntry()
@@ -189,12 +207,13 @@ void KsusRack::processingReportOnEntry()
 			if(this->state() == QAbstractSocket::UnconnectedState)
 			{
 				toProtocol(QString("Выполнение команды невозможно, так как соединение с %1 не установлено").arg(this->objectName()));
-				toProtocol(QString("Команда: %1, номер: %2").arg(command->getName(), command->getNumber()));
+				toProtocol(QString("Команда: %1; Номер: %2").arg(command->getName()).arg(command->getNumber()));
 				command->setStatus(ksus_rack_codes::connection_error);
 			}
 			else if(command->getStatus() < ksus_rack_codes::first_report || command->getStatus() > ksus_rack_codes::connection_error)
 			{
 				ksusrackError(QString("Принято донесение от %1 при отсутствии отправленной команды").arg(this->objectName()), false);
+				emit reports();
 				return;
 			}			
 			else
@@ -204,13 +223,7 @@ void KsusRack::processingReportOnEntry()
 		if (command->getStatus() > ksus_rack_codes::first_report && command->getStatus() < ksus_rack_codes::connection_error) // если ждём N-го донесения
 			emit reports();
 		else
-		{
-			emit commands(command_queue_.dequeue()); // удаляем команду из очереди
-			if (command->getNumber() == awaited_command_)
-				report_received_.wakeAll(); // освобождаем поток оператора
-			else
-				command->deleteLater(); // после проброса сигнала команда удалится из памяти
-		}
+			removeCommandFromQueue();
 	}
 }
 
@@ -224,19 +237,15 @@ void KsusRack::timeoutOnEntry()
 	else
 	{
 		toProtocol(QString("Таймаут ожидания донесения от %1").arg(this->objectName()));
-		toProtocol(QString("Команда: %1, номер: %2").arg(command->getName(), command->getNumber()));
+		toProtocol(QString("Команда: %1, номер: %2").arg(command->getName()).arg(command->getNumber()));
 		command->setStatus(ksus_rack_codes::timeout);
 	}
-	emit commands(command_queue_.dequeue()); // удаляем команду из очереди
-	if(command->getNumber() == awaited_command_)
-		report_received_.wakeAll(); // освобождаем поток оператора
-	else
-		command->deleteLater(); // после проброса сигнала команда удалится из памяти
+	removeCommandFromQueue();
 }
 
 void KsusRack::readyReadWaitingOnEntry()
 {
-	//qDebug() << "ready_read_waiting state" << timeStamp();
+	qDebug() << "ready_read_waiting state" << timeStamp();
 	if(bytesAvailable())
 		emit readyRead();
 }
@@ -288,7 +297,7 @@ KsusRackCommand * KsusRack::addCommand(QString name, QVariantList arg)
 	{
 		QMutexLocker locker(&command_queue_mutex_);
 		if (connection_commands_list_.contains(name))
-			new_command = new KsusRackCommand(nullptr, makeNewCommandNumber(), name, QVariantList());
+			new_command = new KsusRackCommand(makeNewCommandNumber(), name, QVariantList());
 		else
 			new_command = makeCommand(makeNewCommandNumber(), name, arg);
 		command_queue_.enqueue(new_command);
@@ -305,17 +314,12 @@ void KsusRack::clearCommandQueue()
 	int size = command_queue_.size();
 	if(size)
 	{
-		command = command_queue_.head();
-		if(command->getStatus() > ksus_rack_codes::success && command->getStatus() < ksus_rack_codes::connection_error) // если ждём N-го донесения
+		for (int i = 0; i < size; i++)
 		{
-			command->setStatus(ksus_rack_codes::connection_error);
-			report_received_.wakeAll(); // освобождаем поток оператора
+			command_queue_.head()->setStatus(ksus_rack_codes::connection_error); // проставляем ошибку
+			removeCommandFromQueue();
 		}
 	}
-	for(int i = 0; i < size; i++)
-		command_queue_[i]->deleteLater();
-	command_queue_.clear();
-	//awaited_commands_.clear();
 }
 
 void KsusRack::ksusrackError(QString error_string, bool emit_signal)
@@ -326,3 +330,12 @@ void KsusRack::ksusrackError(QString error_string, bool emit_signal)
 		emit ksusRackErrors();
 }
 
+void KsusRack::removeCommandFromQueue()
+{
+	KsusRackCommand * command = command_queue_.dequeue();
+	emit commands(command); // удаляем команду из очереди
+	if(command->getNumber() == awaited_command_)
+		report_received_.wakeAll(); // освобождаем поток оператора
+	else
+		command->deleteLater(); // после проброса сигнала команда удалится из памяти
+}

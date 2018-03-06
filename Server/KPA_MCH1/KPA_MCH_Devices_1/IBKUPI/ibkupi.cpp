@@ -32,7 +32,7 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	get_message_to_baloi();
 	get_message_from_baloi();
 
-	msg_timer_.setInterval(1000);
+	msg_timer_.setInterval(500);
 	connect(this, SIGNAL(commands(QObject *)), this, SLOT(msgCheck(QObject *)));
 
 	connect(this, SIGNAL(startTimer()), &msg_timer_, SLOT(start()));
@@ -70,31 +70,31 @@ void Ibkupi::createCommandList()
 	tmp_description_list_1.append(first_report_discr);
 	
 	name = "Привести в исходное состояние";
-	temp = IbkupiCommand(this, 0, name, 0x01, QVariantList(), 0x00000001);
+	temp = IbkupiCommand(0, name, 0x01, QVariantList(), 0x00000001);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 	
 	name = "Сообщить текущее состояние";
-	temp = IbkupiCommand(this, 0, name, 0x02, QVariantList());
+	temp = IbkupiCommand(0, name, 0x02, QVariantList());
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Подключить канал МКО";
-	temp = IbkupiCommand(this, 0, name, 0x10, QVariantList(), 0x00000120);
+	temp = IbkupiCommand(0, name, 0x10, QVariantList(), 0x00000120);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Отключить канал МКО";
-	temp = IbkupiCommand(this, 0, name, 0x11, QVariantList(), 0x00000020, 0x00000100);
+	temp = IbkupiCommand(0, name, 0x11, QVariantList(), 0x00000020, 0x00000100);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Передать сообщение по МКО";
-	temp = IbkupiCommand(this, 0, name, 0x12, QVariantList(), 0x80000020);
+	temp = IbkupiCommand(0, name, 0x12, QVariantList(), 0x80000020);
 	description second_report_diskr;
 	second_report_diskr.report_kop_ = 0xB0;
 	second_report_diskr.max_wait_time_ = 30000;
@@ -109,7 +109,7 @@ void Ibkupi::createCommandList()
 	command_list_.insert("Передать пакет сообщений по МКО из заданного файл", IbkupiCommand(0x15, "Выдан пакет сообщений МКО", 0x00000210));
 	*/
 	name = "Выполнить релейную команду";
-	temp = IbkupiCommand(this, 0, name, 0x20, QVariantList(), 0x00000410);
+	temp = IbkupiCommand(0, name, 0x20, QVariantList(), 0x00000410);
 	second_report_diskr.report_kop_ = 0xA2;
 	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
@@ -118,55 +118,55 @@ void Ibkupi::createCommandList()
 	command_types_[0].append(name);
 
 	name = "Начать выдачу секундных меток";
-	temp = IbkupiCommand(this, 0, name, 0x30, QVariantList(), 0x00000820);
+	temp = IbkupiCommand(0, name, 0x30, QVariantList(), 0x00000820);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Остановить выдачу секундных меток";
-	temp = IbkupiCommand(this, 0, name, 0x31, QVariantList(), 0x00000020, 0x00000800);
+	temp = IbkupiCommand(0, name, 0x31, QVariantList(), 0x00000020, 0x00000800);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Начать приём Запрос 13";
-	temp = IbkupiCommand(this, 0, name, 0x32, QVariantList(), 0x00000020);
+	temp = IbkupiCommand(0, name, 0x32, QVariantList(), 0x00000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Остановить приём Запрос 13";
-	temp = IbkupiCommand(this, 0, name, 0x33, QVariantList(), 0x00000020, 0x00021000);
+	temp = IbkupiCommand(0, name, 0x33, QVariantList(), 0x00000020, 0x00021000);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 	
 	name = "Загрузить данные ПИ8";
-	temp = IbkupiCommand(this, 0, name, 0x40, QVariantList(), 0x80000020);
+	temp = IbkupiCommand(0, name, 0x40, QVariantList(), 0x80000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[3].append(name);
 	
 	name = "Начать передачу ПИ8";
-	temp = IbkupiCommand(this, 0, name, 0x41, QVariantList(), 0x00000020);
+	temp = IbkupiCommand(0, name, 0x41, QVariantList(), 0x00000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Остановить передачу ПИ8";
-	temp = IbkupiCommand(this, 0, name, 0x42, QVariantList(), 0x00000020);
+	temp = IbkupiCommand(0, name, 0x42, QVariantList(), 0x00000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Состояние передачи ПИ8";
-	temp = IbkupiCommand(this, 0, name, 0x02, QVariantList(), 0x00000020, 0x00002000);
+	temp = IbkupiCommand(0, name, 0x02, QVariantList(), 0x00000020, 0x00002000);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp); //sucsess когда ПИ8 откл
 	command_types_[0].append(name);
 
 	name = "Передать сообщение в БАЛОИ";
-	temp = IbkupiCommand(this, 0, name, 0x53, QVariantList(), 0x00011000);
+	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00011000);
 	second_report_diskr.report_kop_ = 0xB2;
 	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
@@ -175,26 +175,26 @@ void Ibkupi::createCommandList()
 	command_types_[1].append(name);
 
 	name = "Обслуживание сигнала Запрос 13";
-	temp = IbkupiCommand(this, 0, name, 0x53, QVariantList(), 0x00001020);
+	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00001020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[1].append(name);
 
 	name = "Циклический опрос МКО";
-	temp = IbkupiCommand(this, 0, name, 0x53, QVariantList(), 0x00080100);
+	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00080100);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 
 	name = "Сообщить значение хранимого параметра";
-	temp = IbkupiCommand(this, 0, name, 0x54, QVariantList());
+	temp = IbkupiCommand(0, name, 0x54, QVariantList());
 	tmp_description_list_1[0].report_kop_ = 0xB4;
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	command_types_[0].append(name);
 	
 	name = "Установить значение хранимого параметра";
-	temp = IbkupiCommand(this, 0, name, 0x55, QVariantList(), 0x00000020);
+	temp = IbkupiCommand(0, name, 0x55, QVariantList(), 0x00000020);
 	tmp_description_list_1[0].report_kop_ = 0xA1;
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
@@ -507,7 +507,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	case 0xA2: processRelayCommandSent(report_stream_);
 		break;
-	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_, last_command_->getArg()[4].toUInt());
+	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_, current_report.check_data_);
 		break;
 	case 0xB1: processMkoMessagePaketSent(report_stream_);
 		break;
@@ -754,10 +754,10 @@ void Ibkupi::msg_ping()
 	arg.append(31);
 	msg_command_ = addCommand("Передать сообщение по МКО", arg);
 	//sendCommand("Передать сообщение по МКО", false, arg);
-	disconnect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
-	connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msgError()));
-	msg_timer_.setSingleShot(true);
-	msg_timer_.start(10000);
+	//disconnect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
+	//connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msgError()));
+	//msg_timer_.setSingleShot(true);
+	//msg_timer_.start(10000);
 }
 
 void Ibkupi::msgError()
@@ -768,16 +768,17 @@ void Ibkupi::msgError()
 void Ibkupi::msgCheck(QObject * ptr)
 {
 	KsusRackCommand * command = static_cast<KsusRackCommand *>(ptr);
+	//qDebug() << "command:" << command->getName() << "status:" << command->getStatus();
 	if(command == msg_command_)
 	{
 		if(command->getStatus() == ksus_rack_codes::success)
 		{
 			qDebug() << "msgCheck success" << timeStamp();
-			msg_timer_.stop();
-			disconnect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msgError()));
-			connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
-			msg_timer_.setSingleShot(false);
-			msg_timer_.start(500);
+			//msg_timer_.stop();
+			//disconnect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msgError()));
+			//connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
+			//msg_timer_.setSingleShot(false);
+			//msg_timer_.start(500);
 			msg_command_ = nullptr;
 		}
 		else if(command->getStatus() >= ksus_rack_codes::connection_error && command->getStatus() < ksus_rack_codes::new_command)
@@ -847,16 +848,60 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	{
 		new_command->stream_ << quint8(arg[0].toUInt()) << quint16(arg[1].toUInt()) << quint16(0x0000) << quint16(arg[2].toUInt());
 
-		foreach(QVariant buf, arg[4].toList())
+		foreach(QVariant buf, arg[3].toList())
 			new_command->stream_ << (quint16)buf.toUInt();
 
 		// Установка параметра 1 для дальнейшей отправки сообщения БАЛОИ
 		if (arg[0].toUInt() == 1)
-			sent_baloi_message_ = (quint16) (arg[4].toList()[0].toUInt());
+			sent_baloi_message_ = (quint16) (arg[3].toList()[0].toUInt());
 	}
 
 	new_command->stream_.device()->seek(0);
 	new_command->stream_ << quint16(new_command->stream_.device()->size() - sizeof(quint16)); // пишем длину команды
 
 	return new_command;
+}
+
+void Ibkupi::makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words)
+{
+	baloi_message.append(message_code); // Код сообщения
+	baloi_message.append(data_words.size() * 2); // Длина текстовой части сообщения
+	baloi_message.append(++baloi_rns_); // РНС
+
+	if (baloi_message[0] == 0x17C6) { // Если отправляем код СЕВ
+		baloi_message.append(makeCodeSev()); // вычисляем его
+		baloi_message[1] = 6; // переписываем длину текстовой части
+	}
+
+	foreach(QVariant buf, data_words) // Добавляем текстовую часть сообщения, если есть
+		baloi_message.append(buf.toUInt());
+}
+
+QList<quint16> Ibkupi::makeCodeSev()
+{
+	QList<quint16> code_sev;
+	QDate date = QDate::currentDate();
+	QTime time = QTime::currentTime();
+
+	code_sev.append(0);
+	code_sev[0] |= ((date.year() - 2000) << 10);
+	code_sev[0] |= (date.month() << 6);
+	code_sev[0] |= (date.day() << 1);
+	code_sev[0] |= (time.hour() >> 4);
+
+	code_sev.append(0);
+	code_sev[1] |= (time.hour() << 12);
+	code_sev[1] |= (time.minute() << 6);
+	code_sev[1] |= time.second();
+
+	code_sev.append(0);
+	code_sev[2] |= time.msec();
+
+	return code_sev;
+}
+
+void Ibkupi::disconnectedOnEntry()
+{
+	KsusRack::disconnectedOnEntry();
+	msg_timer_.stop();
 }

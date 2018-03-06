@@ -35,7 +35,7 @@ class KsusRackCommand : public QObject
 	Q_OBJECT
 
 public:
-	KsusRackCommand(QObject * parent, quint16 number, QString name, QVariantList arg);
+	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool need_report = true, QObject * parent = 0);
 	KsusRackCommand();
 	KsusRackCommand(const KsusRackCommand & obj);
 	virtual ~KsusRackCommand() {}
@@ -48,6 +48,7 @@ public:
 	void setArg(const QVariantList & arg) { arg_ = arg; }
 	const QVariantList getArg() { return arg_; }
 	const QByteArray getData() { return data_; }
+	const bool getNeedReport() { return need_report_; }
 	QDataStream stream_;
 
 protected:
@@ -56,6 +57,7 @@ protected:
 	quint8 status_;
 	QVariantList arg_;
 	QByteArray data_;
+	bool need_report_;
 	
 };
 

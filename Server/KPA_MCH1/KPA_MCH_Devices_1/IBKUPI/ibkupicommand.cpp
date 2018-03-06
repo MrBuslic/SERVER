@@ -6,8 +6,8 @@
 
 QMap<QString, quint16> IbkupiCommand::report_list_ = QMap<QString, quint16>();
 
-IbkupiCommand::IbkupiCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1, quint32 check_field2) :
-	KsusRackCommand(parent, number, name, arg),
+IbkupiCommand::IbkupiCommand(quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1, quint32 check_field2, QObject *parent) :
+KsusRackCommand(number, name, arg, true, parent),
 	kop_(kop),
 	check_field1_(check_field1),
 	check_field2_(check_field2),
@@ -41,16 +41,7 @@ IbkupiCommand & IbkupiCommand::operator=(const IbkupiCommand & obj)
 	if(this == &obj)
 		return *this;
 	
-	number_ = obj.number_;
-	name_ = obj.name_;
-	arg_ = obj.arg_;
-	status_ = obj.status_;
-	if (obj.data_.size() == 0)
-		data_.resize(0);
-	else
-		data_ = obj.data_;
-	if (stream_.device() != nullptr)
-		stream_.device()->seek(0);
+	KsusRackCommand::operator=(obj);
 
 	kop_ = obj.kop_;
 	check_field1_ = obj.check_field1_;

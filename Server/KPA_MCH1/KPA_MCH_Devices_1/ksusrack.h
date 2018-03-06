@@ -69,7 +69,7 @@ public:
 	QString timeStamp() { return QTime::currentTime().toString("hh:mm:ss.zzz"); }
 	quint16 makeNewCommandNumber();
 	KsusRackCommand * addCommand(QString name, QVariantList arg);
-	int sendCommand(QString name, bool mutex_mode = false, QVariantList arg = QList<QVariant>(), int waiting_time = 30000);
+	int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), int waiting_time = 30000);
 	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
 	void setConnectionTimeout(quint16 connection_timeout) { connection_timeout_ = connection_timeout; }
 	void setReportTimeout(quint16 report_timeout) { report_timeout_ = report_timeout; }
@@ -85,13 +85,11 @@ private:
 	QWaitCondition report_received_;
 	QQueue<KsusRackCommand *> command_queue_;
 	quint16 command_counter_;
-	//QList<quint16> awaited_commands_;
 	quint32 awaited_command_;
 	quint16 connection_timeout_;
 	quint16 report_timeout_;
 	QStringList connection_commands_list_;
 	void clearCommandQueue();
-	//void removeCommand(KsusRackCommand * command);
 
 protected:
 	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg) { return nullptr; }
@@ -102,17 +100,19 @@ protected:
 
 protected slots:
 	void toProtocol(QString message) { emit toProtocols(message); }	
-	void disconnectedOnEntry();
-	void connectingOnEntry();
-	void connectedOnEntry();
-	void waitingReportOnEntry();
-	void processingReportOnEntry();
-	void disconnectingOnEntry();
-	void readyReadWaitingOnEntry();
-	void timeoutOnEntry();
+	virtual void disconnectedOnEntry();
+	virtual void connectingOnEntry();
+	virtual void connectedOnEntry();
+	virtual void sendingOnEntry();
+	virtual void waitingReportOnEntry();
+	virtual void processingReportOnEntry();
+	virtual void disconnectingOnEntry();
+	virtual void readyReadWaitingOnEntry();
+	virtual void timeoutOnEntry();
 	void test(QByteArray message) { qDebug() << "message: " << message.size() << timeStamp(); }
 	virtual QString receive() { return ""; }
 	virtual void ksusrackError(QString error_string = "", bool emit_signal = true);
+	void removeCommandFromQueue();
 
 signals:
 	void toProtocols(QString message);

@@ -16,8 +16,8 @@ kop_(0)
 	message_stream_.setVersion(QDataStream::Qt_4_3);*/
 }
 
-PkmtCommand::PkmtCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg) :
-KsusRackCommand(parent, number, name, arg),
+PkmtCommand::PkmtCommand(quint16 number, QString name, quint8 kop, QVariantList arg, QObject *parent) :
+KsusRackCommand(number, name, arg, true, parent),
 kop_(kop)
 //message_block_(nullptr),
 //message_stream_(&message_block_, QIODevice::WriteOnly)
@@ -48,16 +48,7 @@ PkmtCommand & PkmtCommand::operator=(const PkmtCommand & obj)
 	if (this == &obj)
 		return *this;
 
-	number_ = obj.number_;
-	name_ = obj.name_;
-	arg_ = obj.arg_;
-	status_ = obj.status_;
-	if (obj.data_.size() == 0)
-		data_.resize(0);
-	else
-		data_ = obj.data_;
-	if (stream_.device() != nullptr)
-		stream_.device()->seek(0);
+	KsusRackCommand::operator=(obj);
 
 	kop_ = obj.kop_;
 	/*if (this == &obj)
