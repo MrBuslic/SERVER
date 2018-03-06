@@ -33,7 +33,7 @@ public:
 	Pkmt(const QString &ip, quint16 port, QObject *parent = 0);
 	//int sendCommand(QString name, QVariantList parameters = QVariantList());
 
-	void processChannelsData(QDataStream &socket_stream); // перенёc из private, пока костыль
+	void processChannelsData(QDataStream &socket_stream);
 
 	int getReport(int waiting_time_max = 5000);
 	int checkImssConfiguration(QVariantList const &parameters, quint8 mode, int waiting_time); // mode - режим ПР, ОСБ, контроль и не используется - 0х00, 0х01 0х02, 0х03 соответственно

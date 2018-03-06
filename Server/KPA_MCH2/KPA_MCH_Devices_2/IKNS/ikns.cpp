@@ -26,20 +26,20 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 
 void Ikns::createCommandList()
 {
-	command_list_.insert("Начало работы", 0x01);
-	command_list_.insert("Завершение работы", 0x02);
-	command_list_.insert("Проверить связь", 0x03);
-	command_list_.insert("Передать информацию о сценариях", 0x04);
-	command_list_.insert("Загрузить сценарий", 0x05);
-	command_list_.insert("Начать сеанс", 0x06);
-	command_list_.insert("Завершить сеанс", 0x08);
-	command_list_.insert("Массив МДИ", 0x09);
-	command_list_.insert("Массив МКИ", 0x0A);
-	command_list_.insert("ИОК БАЛОИ", 0x0B);
-	command_list_.insert("Контроль БАЛОИ завершен", 0x0C);
-	command_list_.insert("Массив КПИ", 0x0D);
-	command_list_.insert("Донесение МЧ КСУС положительное", 0xA0);
-	command_list_.insert("Донесение МЧ КСУС отрицательное", 0xA1);
+	command_list_.insert("Начало работы", IknsCommand(this, 0, "Загрузить режимы ИМСС", 0x01, QVariantList()));
+	command_list_.insert("Завершение работы", IknsCommand(this, 0, "Завершение работы", 0x02, QVariantList()));
+	command_list_.insert("Проверить связь", IknsCommand(this, 0, "Проверить связь", 0x03, QVariantList()));
+	command_list_.insert("Передать информацию о сценариях", IknsCommand(this, 0, "Передать информацию о сценариях", 0x04, QVariantList()));
+	command_list_.insert("Загрузить сценарий", IknsCommand(this, 0, "Загрузить сценарий", 0x05, QVariantList()));
+	command_list_.insert("Начать сеанс", IknsCommand(this, 0, "Начать сеанс", 0x06, QVariantList()));
+	command_list_.insert("Завершить сеанс", IknsCommand(this, 0, "Завершить сеанс", 0x08, QVariantList()));
+	command_list_.insert("Массив МДИ", IknsCommand(this, 0, "Массив МДИ", 0x09, QVariantList()));
+	command_list_.insert("Массив МКИ", IknsCommand(this, 0, "Массив МКИ", 0x0A, QVariantList()));
+	command_list_.insert("ИОК БАЛОИ", IknsCommand(this, 0, "ИОК БАЛОИ", 0x0B, QVariantList()));
+	command_list_.insert("Контроль БАЛОИ завершен", IknsCommand(this, 0, "Контроль БАЛОИ завершен", 0x0C, QVariantList()));
+	command_list_.insert("Массив КПИ", IknsCommand(this, 0, "Массив КПИ", 0x0D, QVariantList()));
+	command_list_.insert("Донесение МЧ КСУС положительное", IknsCommand(this, 0, "Донесение МЧ КСУС положительное", 0xA0, QVariantList()));
+	command_list_.insert("Донесение МЧ КСУС отрицательное", IknsCommand(this, 0, "Донесение МЧ КСУС отрицательное", 0xA1, QVariantList()));
 }
 
 void Ikns::createReportList()
@@ -126,17 +126,40 @@ int Ikns::sendCommand(QString name, const QByteArray &data)
 	return SUCCESS;
 }
 
-void Ikns::connectionEstablished()
-{
-	//KsusRack::connectionEstablished();
-}
+//void Ikns::connectionEstablished()
+//{
+//	KsusRack::connectionEstablished();
+//}
 
-int Ikns::send()
+//int Ikns::send()
+//{
+//	last_command_.message_stream_.device()->seek(0);
+//	last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
+//	this->write(last_command_.message_block_);
+//	return 0;
+//}
+
+QString Ikns::receive()
 {
-	last_command_.message_stream_.device()->seek(0);
-	last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
-	this->write(last_command_.message_block_);
-	return 0;
+	QDataStream socket_stream(this);
+	socket_stream.setVersion(QDataStream::Qt_4_3);
+	socket_stream.setByteOrder(QDataStream::LittleEndian);
+	report_.clear();
+	report_stream_.device()->seek(0);
+
+	if (incoming_message_size_ == 0)
+	{
+		if (bytesAvailable() < sizeof(quint32))
+			return "no data";
+		socket_stream >> incoming_message_size_;
+	}
+	if (bytesAvailable() < incoming_message_size_)
+	{
+		return "no data";
+	}
+	report_ = this->read(incoming_message_size_);
+	incoming_message_size_ = 0;
+	return "report";
 }
 
 //void Ikns::receive()
