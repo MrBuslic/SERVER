@@ -15,9 +15,9 @@ class Ikns : public KsusRack
 public:
 	Ikns(const QString &ip, quint16 port, QObject *parent = 0);
 	// 01 - 08, 0C
-	int sendCommand(QString name, quint8 additional_block_1 = 0);
+	//int sendCommand(QString name, quint8 additional_block_1 = 0);
 	// 09, 0A, 0B, 0D
-	int sendCommand(QString name, const QByteArray &data);
+	//int sendCommand(QString name, const QByteArray &data);
 	int getReport(int waiting_time_max = 5000);
 	int checkScenarioEnding();
 	const QMap<QString, quint8> get_scenario_list() const { return scenario_list_; }
@@ -29,6 +29,7 @@ private:
 	void createCommandList();
 	void createReportList();
 	void createParameterLists();
+	int processReport(KsusRackCommand * command);
 	void processReport(QDataStream &socket_stream);
 	void processReply(QDataStream &socket_stream);
 	void processIknsReport(QDataStream &socket_stream);

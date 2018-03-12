@@ -76,55 +76,98 @@ void Ikns::createParameterLists()
 	scenario_list_.insert("Сброс селекторов", 0x12);
 	scenario_list_.insert("Тест", 0xFF);
 }
-
-// 01 - 08, 0C
-int Ikns::sendCommand(QString name, quint8 additional_block_1)
+KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList arg)
 {
-	if(!command_list_.contains(name))
+	if (!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИКНС");
-	last_command_ = command_list_.value(name);
-	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
 
-	if(last_command_.kop_ == 0x05)
+	IknsCommand * new_command = new IknsCommand(command_list_.value(name));
+	new_command->setNumber(number);
+	quint8 command_kop = command_list_.value(name).kop_;
+	QByteArray data_block;
+	QDataStream data_block_stream(&data_block, QIODevice::WriteOnly);
+	data_block_stream << quint16(0x0) << quint8(command_kop);
+	if (command_kop && command_kop <= 0x08 || command_kop == 0x0C) // 01 - 08, 0C
 	{
-		last_command_.message_stream_ << quint8(additional_block_1);
-		scenario_sent_ = additional_block_1;
+		switch (command_kop)
+		{
+		case 0x05:
+		case 0x0C: data_block_stream << quint8(arg[0].toInt());
+				break;
+		case 0x06: // При запуске сценария сброс счетчиков сообщений АТ (проверить для чего)
+			rd_count_ = 0;
+			at_message_count_ = 0;
+			at_message_received_ = 0;
+			break;
+		default: throw std::exception("Неверный код команды ИКНС");
+			break;
+		}
 	}
-
-	if(last_command_.kop_ == 0x0C)
-		last_command_.message_stream_ << quint8(additional_block_1);
-	
-	// При запуске сценария сброс счетчиков сообщений АТ
-	if(last_command_.kop_ == 0x06)
+	else // 09, 0A, 0B, 0D, 0xA0, 0xA1
 	{
-		rd_count_ = 0;
-		at_message_count_ = 0;
-		at_message_received_ = 0;
-	}
-
-	send();
-
-	return SUCCESS;
-}
-
-// 09, 0A, 0B, 0D, 0xA0, 0xA1
-int Ikns::sendCommand(QString name, const QByteArray &data)
-{
-	if(!command_list_.contains(name))
-		throw std::exception("Недопустимое значение команды ИКНС");
-	last_command_ = command_list_.value(name);
-	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
-
-	if(last_command_.kop_ == 0xA0 || last_command_.kop_ == 0xA1)
-		last_command_.message_stream_ << report_kop_;
-
-	if(data.size())
-		last_command_.message_stream_ << data;
+		if (command_kop == 0xA0 || command_kop == 0xA1)
+			data_block_stream << report_kop_; // Убедиться что коп донесения сохраняется
 		
-	send();
-
-	return SUCCESS;
+		if (arg.size())
+		{
+			QByteArray tmp;
+			QDataStream tmps(&tmp, QIODevice::WriteOnly);
+			tmps << arg;
+			data_block_stream << tmp;
+		}
+	}
+	new_command->stream_ << quint16(data_block.size());
+	new_command->stream_ << data_block;
+	return new_command;
 }
+//// 01 - 08, 0C
+//int Ikns::sendCommand(QString name, quint8 additional_block_1)
+//{
+//	if(!command_list_.contains(name))
+//		throw std::exception("Недопустимое значение команды ИКНС");
+//	last_command_ = command_list_.value(name);
+//	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
+//
+//	if(last_command_.kop_ == 0x05)
+//	{
+//		last_command_.message_stream_ << quint8(additional_block_1);
+//		scenario_sent_ = additional_block_1;
+//	}
+//
+//	if(last_command_.kop_ == 0x0C)
+//		last_command_.message_stream_ << quint8(additional_block_1);
+//	
+//	// При запуске сценария сброс счетчиков сообщений АТ
+//	if(last_command_.kop_ == 0x06)
+//	{
+//		rd_count_ = 0;
+//		at_message_count_ = 0;
+//		at_message_received_ = 0;
+//	}
+//
+//	send();
+//
+//	return SUCCESS;
+//}
+//
+//// 09, 0A, 0B, 0D, 0xA0, 0xA1
+//int Ikns::sendCommand(QString name, const QByteArray &data)
+//{
+//	if(!command_list_.contains(name))
+//		throw std::exception("Недопустимое значение команды ИКНС");
+//	last_command_ = command_list_.value(name);
+//	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
+//
+//	if(last_command_.kop_ == 0xA0 || last_command_.kop_ == 0xA1)
+//		last_command_.message_stream_ << report_kop_;
+//
+//	if(data.size())
+//		last_command_.message_stream_ << data;
+//		
+//	send();
+//
+//	return SUCCESS;
+//}
 
 //void Ikns::connectionEstablished()
 //{
@@ -186,7 +229,10 @@ QString Ikns::receive()
 //		incoming_message_size_ = 0;
 //	}
 //}
+int Ikns::processReport(KsusRackCommand * command)
+{
 
+}
 void Ikns::processReport(QDataStream &socket_stream)
 {
 	socket_stream >> report_kop_;
@@ -236,7 +282,7 @@ void Ikns::processIknsReport(QDataStream &socket_stream)
 	{
 	case 0x20:	{
 					QByteArray ikns_report = read(incoming_message_size_-1);
-					/*if(!message_list_.isEmpty() && message_list_.last().startsWith("С МЧ-ИКНС на РТР отправлена команда передачи CУ"))
+					if(!message_list_.isEmpty() && message_list_.last().startsWith("С МЧ-ИКНС на РТР отправлена команда передачи CУ"))
 						message_list_.removeLast();
 					else
 						rd_count_ = 0;
@@ -248,7 +294,7 @@ void Ikns::processIknsReport(QDataStream &socket_stream)
 												"КРО - %2\n"
 												"КРД - %3\n"
 												"Общее количество сообщений, передаваемых по АТ в текущем сценарии - %4").arg((quint8) ikns_report[0]).arg((quint8) ikns_report[1]).arg(rd_count_).arg(at_message_count_));
-					*/break;
+					break;
 				}
 	case 0x25:	if(at_message_count_)
 				{
