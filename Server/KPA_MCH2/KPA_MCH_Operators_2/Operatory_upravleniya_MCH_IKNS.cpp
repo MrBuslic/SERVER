@@ -22,8 +22,7 @@ int MApplication::NACHAT_RABOTU_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Начало работы");
-	res = ikns_.getReport();
+	res = ikns_.sendCommand("Начало работы", true);
 	//showKsusRackMessages(ikns_);
 	return res;
 }
@@ -34,8 +33,7 @@ int MApplication::ZAVERSHIT_RABOTU_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Завершение работы");
-	res = ikns_.getReport();
+	res = ikns_.sendCommand("Завершение работы", true);
 	//showKsusRackMessages(ikns_);
 	return res;
 }
@@ -51,8 +49,9 @@ int MApplication::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 	}
 
 	int res;
-	ikns_.sendCommand("Загрузить сценарий", NOMER_SCENARIYA);
-	res = ikns_.getReport(90000);
+	QVariantList arg;
+	arg.append(NOMER_SCENARIYA);
+	res = ikns_.sendCommand("Загрузить сценарий", true, arg);
 	//showKsusRackMessages(ikns_);
 	return res;
 }
@@ -63,10 +62,10 @@ int MApplication::NACHAT_SEANS_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Начать сеанс");
-	res = ikns_.getReport();
+	res = ikns_.sendCommand("Начать сеанс", true);
+	
 	if(!res)
-		ikns_.set_show_ikns_reports(true);
+		ikns_.set_show_ikns_reports(true); // внимание
 	//showKsusRackMessages(ikns_);
 	return res;
 }
