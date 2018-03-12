@@ -35,7 +35,7 @@ void Icbk::createVariables()
 {
 	QList<quint16> size;
 
-	variables_.insert("РЕЖИМ_БРТК", IcbkVariable(24, 1, 3));
+	/*variables_.insert("РЕЖИМ_БРТК", IcbkVariable(24, 1, 3));
 	variables_.insert("КОМПЛЕКТ_АОС", IcbkVariable());
 	variables_.insert("КОМПЛЕКТ_АПД_МТ", IcbkVariable());
 	variables_.insert("САА_УСТАНОВЛЕНА", IcbkVariable(0, 0, 3));
@@ -98,53 +98,53 @@ void Icbk::createVariables()
 
 	size.clear();
 	size << 32 << 32;
-	variables_.insert("СД_СООБЩЕНИЯ", IcbkVariable(38, 0, 65535, size));
+	variables_.insert("СД_СООБЩЕНИЯ", IcbkVariable(38, 0, 65535, size));*/
 }
 
 void Icbk::resetVariables()
 {
-	variables_["РЕЖИМ_БРТК"].getData() = 1;
-	variables_["КОМПЛЕКТ_АОС"].getData() = 0;
-	variables_["КОМПЛЕКТ_АПД_МТ"].getData() = 0;
-	variables_["САА_УСТАНОВЛЕНА"].getData() = 0;
-	variables_["ДН_ВВЕДЕНА"].getData() = 0;
-	variables_["ЛПЧ_ВКЛЮЧЕНА"].getData() = 0;
-	variables_["ИНДЕКС_АФАР"].getData() = 0;
-	//variables_["СОСТ_БАЛОИ"].getData() = 1;
-	variables_["КОНТРОЛЬ_ИСПРАВНОСТИ"].getData() = 0;
-	//variables_["КОД_СЕВ"].getData() = 1;
-	variables_["КОД_ДБ"].getData() = 0;
-	variables_["КОМПЛЕКТ_АЛПС"].getData() = 1;
-	variables_["КОМПЛЕКТ_МФС"].getData() = 1;
-	variables_["БУФАР"].getData() = 1;
-	//variables_["КПИ_ЭТАЛОН"].getData() = 1;
-	variables_["КПИ_ДЛИНА"].getData() = 1;
-	//variables_["КПИ_КВИТАНЦИЯ"].getData() = 1;
-	variables_["НОМЕР_ЧЕТВЕРТИ"].getData() = 1;
-	variables_["КОНТРОЛЬ_БУМ"].getData() = 1;
-	variables_["ОТКЛ_БПА_АТ"].getData() = 1;
-	variables_["ПАУЗА_АОС"].getData(0) = 10000;
-	variables_["ПАУЗА_АОС"].getData(1) = 60000;
-	variables_["ПАУЗА_МФС"].getData() = 3000;
-	variables_["ПАУЗА_БУМ"].getData(0) = 400;
-	variables_["ПАУЗА_БУМ"].getData(1) = 2500;
-	variables_["ПАУЗА_БУМ"].getData(2) = 300;
-	variables_["ПАУЗА_ПРД"].getData() = 3000;
-	variables_["ПАУЗА_АФАР"].getData() = 100;
-	variables_["ПАУЗА_ЛПЧ"].getData() = 100;
-	//variables_["ВКЛ_АФАР_БУМ"].getData() = 1;
-	//variables_["ТМ_АФАР_БУМ"].getData() = 1;
-	//variables_["ВКЛ_АФАР_ПРД"].getData() = 1;
-	//variables_["ТМ_АФАР_ПРД"].getData() = 1;
-	variables_["ОТКЛ_АФАР"].getData(0) = 0x000E;
-	variables_["ОТКЛ_АФАР"].getData(1) = 0xFFFE;
-	variables_["ОТКЛ_АФАР"].getData(2) = 0x0000;
-	variables_["ОТКЛ_АФАР"].getData(3) = 0x1FFE;
-	variables_["ОТКЛ_АФАР"].getData(4) = 0x0000;
-	variables_["ОТКЛ_АФАР"].getData(5) = 0x001E;
-	variables_["ОТКЛ_АФАР"].getData(6) = 0x0000;
-	variables_["ОТКЛ_АФАР"].getData(7) = 0x0000;
-	//variables_["СД_СООБЩЕНИЯ"].getData() = 1;
+	//variables_["РЕЖИМ_БРТК"].getData() = 1;
+	//variables_["КОМПЛЕКТ_АОС"].getData() = 0;
+	//variables_["КОМПЛЕКТ_АПД_МТ"].getData() = 0;
+	//variables_["САА_УСТАНОВЛЕНА"].getData() = 0;
+	//variables_["ДН_ВВЕДЕНА"].getData() = 0;
+	//variables_["ЛПЧ_ВКЛЮЧЕНА"].getData() = 0;
+	//variables_["ИНДЕКС_АФАР"].getData() = 0;
+	////variables_["СОСТ_БАЛОИ"].getData() = 1;
+	//variables_["КОНТРОЛЬ_ИСПРАВНОСТИ"].getData() = 0;
+	////variables_["КОД_СЕВ"].getData() = 1;
+	//variables_["КОД_ДБ"].getData() = 0;
+	//variables_["КОМПЛЕКТ_АЛПС"].getData() = 1;
+	//variables_["КОМПЛЕКТ_МФС"].getData() = 1;
+	//variables_["БУФАР"].getData() = 1;
+	////variables_["КПИ_ЭТАЛОН"].getData() = 1;
+	//variables_["КПИ_ДЛИНА"].getData() = 1;
+	////variables_["КПИ_КВИТАНЦИЯ"].getData() = 1;
+	//variables_["НОМЕР_ЧЕТВЕРТИ"].getData() = 1;
+	//variables_["КОНТРОЛЬ_БУМ"].getData() = 1;
+	//variables_["ОТКЛ_БПА_АТ"].getData() = 1;
+	//variables_["ПАУЗА_АОС"].getData(0) = 10000;
+	//variables_["ПАУЗА_АОС"].getData(1) = 60000;
+	//variables_["ПАУЗА_МФС"].getData() = 3000;
+	//variables_["ПАУЗА_БУМ"].getData(0) = 400;
+	//variables_["ПАУЗА_БУМ"].getData(1) = 2500;
+	//variables_["ПАУЗА_БУМ"].getData(2) = 300;
+	//variables_["ПАУЗА_ПРД"].getData() = 3000;
+	//variables_["ПАУЗА_АФАР"].getData() = 100;
+	//variables_["ПАУЗА_ЛПЧ"].getData() = 100;
+	////variables_["ВКЛ_АФАР_БУМ"].getData() = 1;
+	////variables_["ТМ_АФАР_БУМ"].getData() = 1;
+	////variables_["ВКЛ_АФАР_ПРД"].getData() = 1;
+	////variables_["ТМ_АФАР_ПРД"].getData() = 1;
+	//variables_["ОТКЛ_АФАР"].getData(0) = 0x000E;
+	//variables_["ОТКЛ_АФАР"].getData(1) = 0xFFFE;
+	//variables_["ОТКЛ_АФАР"].getData(2) = 0x0000;
+	//variables_["ОТКЛ_АФАР"].getData(3) = 0x1FFE;
+	//variables_["ОТКЛ_АФАР"].getData(4) = 0x0000;
+	//variables_["ОТКЛ_АФАР"].getData(5) = 0x001E;
+	//variables_["ОТКЛ_АФАР"].getData(6) = 0x0000;
+	//variables_["ОТКЛ_АФАР"].getData(7) = 0x0000;
+	////variables_["СД_СООБЩЕНИЯ"].getData() = 1;
 }
 
 void Icbk::makeMessageLists()
@@ -249,10 +249,10 @@ int Icbk::processDirective(quint8 command_code, quint8 operation_code, QList<qui
 		{
 			case 0x01:
 			case 0x02: return SUCCESS;
-			case 0x03: variables_["КОД_СЕВ"].getData(0) = KS[1];
+			/*case 0x03: variables_["КОД_СЕВ"].getData(0) = KS[1];
 				       variables_["КОД_СЕВ"].getData(1) = KS[2];
 					   variables_["КОД_СЕВ"].getData(2) = KS[3];
-					   return SUCCESS;
+					   return SUCCESS;*/
 			case 0x04: buf.append(last_code_);
 					   emit setMkoBufers(0, buf);
 					   buf.clear();

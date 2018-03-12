@@ -76,8 +76,8 @@ int MApplication::ZAVERSHIT_SEANS_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Завершить сеанс");
-	res = ikns_.getReport(3000);
+	res = ikns_.sendCommand("Завершить сеанс", true);
+	//res = ikns_.getReport(3000);
 	ikns_.set_show_ikns_reports(false);
 	//showKsusRackMessages(ikns_);
 	return res;
@@ -95,8 +95,8 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 	}
 	
 	int time = VREMYA_OZHIDANIYA;
-	ikns_.sendCommand("Проверить связь");
-	int res = ikns_.getReport();
+	int res = ikns_.sendCommand("Проверить связь", true);
+	//int res = ikns_.getReport();
 	if(!res)
 	{
 		while(ikns_.get_ikns_state() == 01 && (time > 0)) // Выполнение проверки
@@ -106,8 +106,8 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 			Sleep(5000);
 			//showKsusRackMessages(ikns_);
 			time -= 5;
-			ikns_.sendCommand("Проверить связь");
-			res = ikns_.getReport();
+			res = ikns_.sendCommand("Проверить связь", true);
+			//res = ikns_.getReport();
 			if(res)
 				return res;
 		}
