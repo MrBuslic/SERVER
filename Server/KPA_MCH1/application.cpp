@@ -73,10 +73,16 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
+void QVariantListToQUIntList(const QVariantList& v_list, QList<quint16>* uint_list)
+{
+	foreach(QVariant buf, v_list)
+		uint_list->append((quint16)buf.toUInt());
+}
+
 MApplication::MApplication(QObject *parent) : QObject(parent),
 	pksep_("192.168.0.120", 10000),
 	ibkupi_("192.168.0.210", 10001),
-	//icbk_(parent),
+	icbk_(&ibkupi_, parent),
 	server_settings_("kpa_mch1")
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ1");
@@ -86,6 +92,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 
 
 	connect(&ibkupi_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
+	connect(&icbk_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -93,6 +100,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 	connect(&pksep_, SIGNAL(SEPdata(QString)), this, SLOT(newSEPdata(QString)));
+
+	//connect(&icbk_, SIGNAL(setMkoBufers(quint8, QVariantList)), &ibkupi_, SLOT(setMkoBufer(quint8, QVariantList)));
+
 
 	QString ip_str;
 	int slot_port;
@@ -117,6 +127,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	
 	pksep_.moveToThread(&ksusrack_thread_);
 	ibkupi_.moveToThread(&ksusrack_thread_);
+	icbk_.moveToThread(&ksusrack_thread_);
 	ksusrack_thread_.setObjectName("ksusRackThread");
 	ksusrack_thread_.start();
 }

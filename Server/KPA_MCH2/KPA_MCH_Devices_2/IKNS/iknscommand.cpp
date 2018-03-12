@@ -17,7 +17,7 @@ IknsCommand::IknsCommand() :
 }
 
 IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg) :
-	KsusRackCommand(parent, number, name, arg),
+	KsusRackCommand(number, name, arg),
 	kop_(kop)
 	//message_block_(nullptr),
 	//message_stream_(&message_block_, QIODevice::WriteOnly)

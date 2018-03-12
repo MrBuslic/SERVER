@@ -50,13 +50,13 @@ private:
 	quint16 incoming_message_size_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	//virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
 	virtual QString receive();
 
 private slots:
 	virtual int send();
 	//virtual void receive();
-	virtual void connectionEstablished();
+	//virtual void connectionEstablished();
 };
 
 

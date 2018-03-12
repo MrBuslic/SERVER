@@ -83,16 +83,16 @@ int Ikns::sendCommand(QString name, quint8 additional_block_1)
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИКНС");
 	last_command_ = command_list_.value(name);
-	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
+	//last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
 
 	if(last_command_.kop_ == 0x05)
 	{
-		last_command_.message_stream_ << quint8(additional_block_1);
+		//last_command_.message_stream_ << quint8(additional_block_1);
 		scenario_sent_ = additional_block_1;
 	}
 
 	if(last_command_.kop_ == 0x0C)
-		last_command_.message_stream_ << quint8(additional_block_1);
+	//	last_command_.message_stream_ << quint8(additional_block_1);
 	
 	// При запуске сценария сброс счетчиков сообщений АТ
 	if(last_command_.kop_ == 0x06)
@@ -113,13 +113,13 @@ int Ikns::sendCommand(QString name, const QByteArray &data)
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИКНС");
 	last_command_ = command_list_.value(name);
-	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
+	//last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
 
-	if(last_command_.kop_ == 0xA0 || last_command_.kop_ == 0xA1)
-		last_command_.message_stream_ << report_kop_;
+	//if(last_command_.kop_ == 0xA0 || last_command_.kop_ == 0xA1)
+	//	last_command_.message_stream_ << report_kop_;
 
-	if(data.size())
-		last_command_.message_stream_ << data;
+	//if(data.size())
+	//	last_command_.message_stream_ << data;
 		
 	send();
 
@@ -131,13 +131,13 @@ int Ikns::sendCommand(QString name, const QByteArray &data)
 //	KsusRack::connectionEstablished();
 //}
 
-//int Ikns::send()
-//{
-//	last_command_.message_stream_.device()->seek(0);
-//	last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
-//	this->write(last_command_.message_block_);
-//	return 0;
-//}
+int Ikns::send()
+{
+	//last_command_.message_stream_.device()->seek(0);
+	//last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
+	//this->write(last_command_.message_block_);
+	return 0;
+}
 
 QString Ikns::receive()
 {

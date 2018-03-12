@@ -29,8 +29,6 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	createRelayCommandList();
 	createIbkupiParametersList();
 	createParametersLists();
-	get_message_to_baloi();
-	get_message_from_baloi();
 
 	msg_timer_.setInterval(500);
 	connect(this, SIGNAL(commands(QObject *)), this, SLOT(msgCheck(QObject *)));
@@ -73,25 +71,25 @@ void Ibkupi::createCommandList()
 	temp = IbkupiCommand(0, name, 0x01, QVariantList(), 0x00000001);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 	
 	name = "Сообщить текущее состояние";
 	temp = IbkupiCommand(0, name, 0x02, QVariantList());
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Подключить канал МКО";
 	temp = IbkupiCommand(0, name, 0x10, QVariantList(), 0x00000120);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Отключить канал МКО";
 	temp = IbkupiCommand(0, name, 0x11, QVariantList(), 0x00000020, 0x00000100);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Передать сообщение по МКО";
 	temp = IbkupiCommand(0, name, 0x12, QVariantList(), 0x80000020);
@@ -102,7 +100,7 @@ void Ibkupi::createCommandList()
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	tmp_description_list_1.removeAt(1);
-	command_types_[2].append(name);
+	//command_types_[2].append(name);
 	/*
 	command_list_.insert("Передать сообщение по МКО из заданного файла", IbkupiCommand(0x13, "Выдано сообщение МКО", 0x00000220));
 	command_list_.insert("Передать пакет сообщений по МКО", IbkupiCommand(0x14, "Выдан пакет сообщений МКО", 0x00000210));
@@ -115,55 +113,55 @@ void Ibkupi::createCommandList()
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	tmp_description_list_1.removeAt(1);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Начать выдачу секундных меток";
 	temp = IbkupiCommand(0, name, 0x30, QVariantList(), 0x00000820);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Остановить выдачу секундных меток";
 	temp = IbkupiCommand(0, name, 0x31, QVariantList(), 0x00000020, 0x00000800);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Начать приём Запрос 13";
 	temp = IbkupiCommand(0, name, 0x32, QVariantList(), 0x00000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Остановить приём Запрос 13";
 	temp = IbkupiCommand(0, name, 0x33, QVariantList(), 0x00000020, 0x00021000);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 	
 	name = "Загрузить данные ПИ8";
 	temp = IbkupiCommand(0, name, 0x40, QVariantList(), 0x80000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[3].append(name);
+	//command_types_[3].append(name);
 	
 	name = "Начать передачу ПИ8";
 	temp = IbkupiCommand(0, name, 0x41, QVariantList(), 0x00000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Остановить передачу ПИ8";
 	temp = IbkupiCommand(0, name, 0x42, QVariantList(), 0x00000020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Состояние передачи ПИ8";
 	temp = IbkupiCommand(0, name, 0x02, QVariantList(), 0x00000020, 0x00002000);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp); //sucsess когда ПИ8 откл
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Передать сообщение в БАЛОИ";
 	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00011000);
@@ -172,33 +170,39 @@ void Ibkupi::createCommandList()
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	tmp_description_list_1.removeAt(1);
-	command_types_[1].append(name);
+	//command_types_[1].append(name);
 
 	name = "Обслуживание сигнала Запрос 13";
 	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00001020);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[1].append(name);
+	//command_types_[1].append(name);
 
 	name = "Циклический опрос МКО";
 	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00080100);
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 
 	name = "Сообщить значение хранимого параметра";
 	temp = IbkupiCommand(0, name, 0x54, QVariantList());
 	tmp_description_list_1[0].report_kop_ = 0xB4;
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[0].append(name);
+	//command_types_[0].append(name);
 	
 	name = "Установить значение хранимого параметра";
 	temp = IbkupiCommand(0, name, 0x55, QVariantList(), 0x00000020);
 	tmp_description_list_1[0].report_kop_ = 0xA1;
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
-	command_types_[4].append(name);
+	//command_types_[4].append(name);
+
+	name = "Директива ИЦБК";
+	temp = IbkupiCommand(0, name, 0x60, QVariantList());
+	command_list_.insert(name, temp);
+	//command_types_[4].append(name);
+
 
 	//command_list_.insert("Установить значение хранимого параметра из файла", IbkupiCommand(0x56, "Состояние ИБКУПИ", 0x00000020));
 }
@@ -227,159 +231,82 @@ void Ibkupi::createReportListReverse()
 
 void Ibkupi::createBaloiMaps()
 {
-	message_to_baloi_list_.insert("Код СЕВ", 0x17C6);
-	message_to_baloi_list_.insert("Предыдущее состояние изделя 15Э1827", 0x11C0);
-	message_to_baloi_list_.insert("АОС исправна", 0x4796);
-	message_to_baloi_list_.insert("Синхронизация с АОС установлена", 0x71B1);
-	message_to_baloi_list_.insert("Синхронизация с АОС не установлена", 0x72B2);
-	message_to_baloi_list_.insert("Квитанция на КПИ", 0x3CDD);
-	message_to_baloi_list_.insert("Установить конфигурацию изделия 15Э1827", 0x12C3);
-	message_to_baloi_list_.insert("Контроль изделия 15Э1827", 0x18C9);
-	message_to_baloi_list_.insert("Канал 9,6 МТ к изделию 15Э1827 подключен", 0x77B7);
-	message_to_baloi_list_.insert("Канал 9,6 МТ от изделия 15Э1827 отключен", 0x78B8);
-	message_to_baloi_list_.insert("ИБЦ1", 0x1ECF);
-	message_to_baloi_list_.insert("ИБЦ2", 0x22A3);
-	message_to_baloi_list_.insert("Завершение работы", 0x3FDE);
-	message_to_baloi_list_.insert("НСВ БПА АТ", 0x4293);
-	message_to_baloi_list_.insert("САА установлена (2)", 0x27A6);
-	message_to_baloi_list_.insert("САА установлена (3)", 0x28A9);
-	message_to_baloi_list_.insert("САА не установлена", 0x2BAA);
-	message_to_baloi_list_.insert("КОД ДБ", 0x2EAF);
-	message_to_baloi_list_.insert("ДН установлена", 0x2DAC);
-	message_to_baloi_list_.insert("Отказ БУФАР", 0x35D4);
-	message_to_baloi_list_.insert("Готов к работе с БПА АТ", 0x36D7);
-	message_to_baloi_list_.insert("Норма раскачки УТ", 0x30D1);
-	message_to_baloi_list_.insert("Отказ раскачки УТ", 0x33D2);
-	message_to_baloi_list_.insert("БПА АТ выключена", 0x4B9A);
-	message_to_baloi_list_.insert("Продолжительность ожидания ресурса СЭС", 0x14C5);
-	message_to_baloi_list_.insert("Отключить контроль интервалов", 0x6FEE);
-	message_to_baloi_list_.insert("Включить контроль интервалов", 0x6CED);
+	/*message_to_baloi_list_list_.insert("Код СЕВ", 0x17C6);
+	message_to_baloi_list_list_.insert("Предыдущее состояние изделя 15Э1827", 0x11C0);
+	message_to_baloi_list_list_.insert("АОС исправна", 0x4796);
+	message_to_baloi_list_list_.insert("Синхронизация с АОС установлена", 0x71B1);
+	message_to_baloi_list_list_.insert("Синхронизация с АОС не установлена", 0x72B2);
+	message_to_baloi_list_list_.insert("Квитанция на КПИ", 0x3CDD);
+	message_to_baloi_list_list_.insert("Установить конфигурацию изделия 15Э1827", 0x12C3);
+	message_to_baloi_list_list_.insert("Контроль изделия 15Э1827", 0x18C9);
+	message_to_baloi_list_list_.insert("Канал 9,6 МТ к изделию 15Э1827 подключен", 0x77B7);
+	message_to_baloi_list_list_.insert("Канал 9,6 МТ от изделия 15Э1827 отключен", 0x78B8);
+	message_to_baloi_list_list_.insert("ИБЦ1", 0x1ECF);
+	message_to_baloi_list_list_.insert("ИБЦ2", 0x22A3);
+	message_to_baloi_list_list_.insert("Завершение работы", 0x3FDE);
+	message_to_baloi_list_list_.insert("НСВ БПА АТ", 0x4293);
+	message_to_baloi_list_list_.insert("САА установлена (2)", 0x27A6);
+	message_to_baloi_list_list_.insert("САА установлена (3)", 0x28A9);
+	message_to_baloi_list_list_.insert("САА не установлена", 0x2BAA);
+	message_to_baloi_list_list_.insert("КОД ДБ", 0x2EAF);
+	message_to_baloi_list_list_.insert("ДН установлена", 0x2DAC);
+	message_to_baloi_list_list_.insert("Отказ БУФАР", 0x35D4);
+	message_to_baloi_list_list_.insert("Готов к работе с БПА АТ", 0x36D7);
+	message_to_baloi_list_list_.insert("Норма раскачки УТ", 0x30D1);
+	message_to_baloi_list_list_.insert("Отказ раскачки УТ", 0x33D2);
+	message_to_baloi_list_list_.insert("БПА АТ выключена", 0x4B9A);
+	message_to_baloi_list_list_.insert("Продолжительность ожидания ресурса СЭС", 0x14C5);
+	message_to_baloi_list_list_.insert("Отключить контроль интервалов", 0x6FEE);
+	message_to_baloi_list_list_.insert("Включить контроль интервалов", 0x6CED);
 
-	message_from_baloi_list_.insert("БВМ включена", 0xC011);
-	message_from_baloi_list_.insert("Выдать код СЕВ", 0xC312);
-	message_from_baloi_list_.insert("Состояние изделия 14З735", 0xA524);
-	message_from_baloi_list_.insert("Запрос предыдущего состояния изделия 15Э1827", 0xC514);
-	message_from_baloi_list_.insert("Запрос состояния АОС", 0xA021);
-	message_from_baloi_list_.insert("Нет синхронизации с АОС", 0xCC1D);
-	message_from_baloi_list_.insert("Запрос установки синхронизации с АОС", 0xB474);
-	message_from_baloi_list_.insert("Текущее состояние изделия 15Э1827", 0xC918);
-	message_from_baloi_list_.insert("Неисправна АПД МТ", 0xA627);
-	message_from_baloi_list_.insert("Неисправна АПД Ат", 0xA928);
-	message_from_baloi_list_.insert("Массив диагностической информации БВМ", 0x8D5C);
-	message_from_baloi_list_.insert("Массив контрольной информации БВМ", 0xCF1E);
-	message_from_baloi_list_.insert("КПИ", 0x8756);
-	message_from_baloi_list_.insert("Новая конфигурация изделия 15Э1827 установлена", 0xC617);
-	message_from_baloi_list_.insert("Новая конфигурация изделия 15Э1827 отвергнута", 0xCA1B);
-	message_from_baloi_list_.insert("Контроль изделия 15Э1827 запрещен", 0xE160);
-	message_from_baloi_list_.insert("Подключить канал 9,6 МТ к изделию 15Э1827", 0xB171);
-	message_from_baloi_list_.insert("Отключить канал 9,6 МТ от изделия 15Э1827", 0xB272);
-	message_from_baloi_list_.insert("Завершение работы проведено", 0x8B5A);
-	message_from_baloi_list_.insert("НСВ подтверждено", 0xAA2B);
-	message_from_baloi_list_.insert("НСВ не подтверждено", 0xAC2D);
-	message_from_baloi_list_.insert("Нет обслуживания ИОК", 0xAF2E);
-	message_from_baloi_list_.insert("Вкл. БПА АТ (2)", 0xD233);
-	message_from_baloi_list_.insert("Вкл. БПА АТ (3)", 0xD435);
-	message_from_baloi_list_.insert("НРО", 0xD736);
-	message_from_baloi_list_.insert("Код Fск", 0xD839);
-	message_from_baloi_list_.insert("Запрос кода ДБ", 0x9041);
-	message_from_baloi_list_.insert("Ввести ДН", 0xDB3A);
-	message_from_baloi_list_.insert("Включить ЛПЧ", 0xDE3F);
-	message_from_baloi_list_.insert("Передача закончена", 0x9647);
-	message_from_baloi_list_.insert("Выключить БПА АТ", 0xDD3C);
-	message_from_baloi_list_.insert("Нет обмена информацией", 0x8455);
-	message_from_baloi_list_.insert("Отказ БФС", 0x9948);
-	message_from_baloi_list_.insert("Сменить конф. БФС", 0x9342);
-	message_from_baloi_list_.insert("Сбой", 0x9A4B);
-	message_from_baloi_list_.insert("Аппаратура АТ авария", 0x9C4D);
-	message_from_baloi_list_.insert("Нет ответа на запрос", 0xD130);
-	message_from_baloi_list_.insert("Выдать продолжительность ожидания ресурса ресурса СЭС", 0xA322);
-	message_from_baloi_list_.insert("Контроль интервалов отключен", 0xE766);
-	message_from_baloi_list_.insert("Контроль интервалов включен", 0xE465);
+	message_from_baloi_list_list_.insert("БВМ включена", 0xC011);
+	message_from_baloi_list_list_.insert("Выдать код СЕВ", 0xC312);
+	message_from_baloi_list_list_.insert("Состояние изделия 14З735", 0xA524);
+	message_from_baloi_list_list_.insert("Запрос предыдущего состояния изделия 15Э1827", 0xC514);
+	message_from_baloi_list_list_.insert("Запрос состояния АОС", 0xA021);
+	message_from_baloi_list_list_.insert("Нет синхронизации с АОС", 0xCC1D);
+	message_from_baloi_list_list_.insert("Запрос установки синхронизации с АОС", 0xB474);
+	message_from_baloi_list_list_.insert("Текущее состояние изделия 15Э1827", 0xC918);
+	message_from_baloi_list_list_.insert("Неисправна АПД МТ", 0xA627);
+	message_from_baloi_list_list_.insert("Неисправна АПД Ат", 0xA928);
+	message_from_baloi_list_list_.insert("Массив диагностической информации БВМ", 0x8D5C);
+	message_from_baloi_list_list_.insert("Массив контрольной информации БВМ", 0xCF1E);
+	message_from_baloi_list_list_.insert("КПИ", 0x8756);
+	message_from_baloi_list_list_.insert("Новая конфигурация изделия 15Э1827 установлена", 0xC617);
+	message_from_baloi_list_list_.insert("Новая конфигурация изделия 15Э1827 отвергнута", 0xCA1B);
+	message_from_baloi_list_list_.insert("Контроль изделия 15Э1827 запрещен", 0xE160);
+	message_from_baloi_list_list_.insert("Подключить канал 9,6 МТ к изделию 15Э1827", 0xB171);
+	message_from_baloi_list_list_.insert("Отключить канал 9,6 МТ от изделия 15Э1827", 0xB272);
+	message_from_baloi_list_list_.insert("Завершение работы проведено", 0x8B5A);
+	message_from_baloi_list_list_.insert("НСВ подтверждено", 0xAA2B);
+	message_from_baloi_list_list_.insert("НСВ не подтверждено", 0xAC2D);
+	message_from_baloi_list_list_.insert("Нет обслуживания ИОК", 0xAF2E);
+	message_from_baloi_list_list_.insert("Вкл. БПА АТ (2)", 0xD233);
+	message_from_baloi_list_list_.insert("Вкл. БПА АТ (3)", 0xD435);
+	message_from_baloi_list_list_.insert("НРО", 0xD736);
+	message_from_baloi_list_list_.insert("Код Fск", 0xD839);
+	message_from_baloi_list_list_.insert("Запрос кода ДБ", 0x9041);
+	message_from_baloi_list_list_.insert("Ввести ДН", 0xDB3A);
+	message_from_baloi_list_list_.insert("Включить ЛПЧ", 0xDE3F);
+	message_from_baloi_list_list_.insert("Передача закончена", 0x9647);
+	message_from_baloi_list_list_.insert("Выключить БПА АТ", 0xDD3C);
+	message_from_baloi_list_list_.insert("Нет обмена информацией", 0x8455);
+	message_from_baloi_list_list_.insert("Отказ БФС", 0x9948);
+	message_from_baloi_list_list_.insert("Сменить конф. БФС", 0x9342);
+	message_from_baloi_list_list_.insert("Сбой", 0x9A4B);
+	message_from_baloi_list_list_.insert("Аппаратура АТ авария", 0x9C4D);
+	message_from_baloi_list_list_.insert("Нет ответа на запрос", 0xD130);
+	message_from_baloi_list_list_.insert("Выдать продолжительность ожидания ресурса ресурса СЭС", 0xA322);
+	message_from_baloi_list_list_.insert("Контроль интервалов отключен", 0xE766);
+	message_from_baloi_list_list_.insert("Контроль интервалов включен", 0xE465);
 
 	baloi_requests_.append("Выдать код СЕВ");
 	baloi_requests_.append("Запрос предыдущего состояния изделия 15Э1827");
 	baloi_requests_.append("Запрос состояния АОС");
-	baloi_requests_.append("Запрос кода ДБ");
+	baloi_requests_.append("Запрос кода ДБ");*/
 }
 
-QList<int> Ibkupi::get_message_to_baloi()
-{
-	QList<int> message_to_baloi_;
-	message_to_baloi_.append(0x17C6);
-	message_to_baloi_.append(0x11C0);
-	message_to_baloi_.append(0x4796);
-	message_to_baloi_.append(0x71B1);
-	message_to_baloi_.append(0x72B2);
-	message_to_baloi_.append(0x3CDD);
-	message_to_baloi_.append(0x12C3);
-	message_to_baloi_.append(0x18C9);
-	message_to_baloi_.append(0x77B7);
-	message_to_baloi_.append(0x78B8);
-	message_to_baloi_.append(0x1ECF);
-	message_to_baloi_.append(0x22A3);
-	message_to_baloi_.append(0x3FDE);
-	message_to_baloi_.append(0x4293);
-	message_to_baloi_.append(0x27A6);
-	message_to_baloi_.append(0x28A9);
-	message_to_baloi_.append(0x2BAA);
-	message_to_baloi_.append(0x2EAF);
-	message_to_baloi_.append(0x2DAC);
-	message_to_baloi_.append(0x35D4);
-	message_to_baloi_.append(0x36D7);
-	message_to_baloi_.append(0x30D1);
-	message_to_baloi_.append(0x33D2);
-	message_to_baloi_.append(0x4B9A);
-	message_to_baloi_.append(0x14C5);
-	message_to_baloi_.append(0x6FEE);
-	message_to_baloi_.append(0x6CED);
-	return message_to_baloi_;
-}
 
-QList<int> Ibkupi::get_message_from_baloi()
-{
-	QList<int> message_from_baloi_;
-	message_from_baloi_.append(0xC011);
-	message_from_baloi_.append(0xC312);
-	message_from_baloi_.append(0xA524);
-	message_from_baloi_.append(0xC514);
-	message_from_baloi_.append(0xA021);
-	message_from_baloi_.append(0xCC1D);
-	message_from_baloi_.append(0xB474);
-	message_from_baloi_.append(0xC918);
-	message_from_baloi_.append(0xA627);
-	message_from_baloi_.append(0xA928);
-	message_from_baloi_.append(0x8D5C);
-	message_from_baloi_.append(0xCF1E);
-	message_from_baloi_.append(0x8756);
-	message_from_baloi_.append(0xC617);
-	message_from_baloi_.append(0xCA1B);
-	message_from_baloi_.append(0xE160);
-	message_from_baloi_.append(0xB171);
-	message_from_baloi_.append(0xB272);
-	message_from_baloi_.append(0x8B5A);
-	message_from_baloi_.append(0xAA2B);
-	message_from_baloi_.append(0xAC2D);
-	message_from_baloi_.append(0xAF2E);
-	message_from_baloi_.append(0xD233);
-	message_from_baloi_.append(0xD435);
-	message_from_baloi_.append(0xD736);
-	message_from_baloi_.append(0xD839);
-	message_from_baloi_.append(0x9041);
-	message_from_baloi_.append(0xDB3A);
-	message_from_baloi_.append(0xDE3F);
-	message_from_baloi_.append(0x9647);
-	message_from_baloi_.append(0xDD3C);
-	message_from_baloi_.append(0x8455);
-	message_from_baloi_.append(0x9948);
-	message_from_baloi_.append(0x9342);
-	message_from_baloi_.append(0x9A4B);
-	message_from_baloi_.append(0x9C4D);
-	message_from_baloi_.append(0xD130);
-	message_from_baloi_.append(0xA322);
-	message_from_baloi_.append(0xE766);
-	message_from_baloi_.append(0xE465);
-	return message_from_baloi_;
-}
 
 void Ibkupi::createRelayCommandList()
 {
@@ -643,7 +570,7 @@ void Ibkupi::processBaloiMessage(QDataStream &message_stream)
 		if(message_code == expected_baloi_message_)
 		{
 			// Игнорируем повторные запросы БАЛОИ
-			if(baloi_requests_.contains(message_from_baloi_list_.key(message_code)))
+			if(baloi_requests_.contains(message_from_baloi_list_list_.key(message_code)))
 				ignored_baloi_messages_[4] = expected_baloi_message_;  
 			report_check_ = SUCCESS;
 		}
@@ -904,4 +831,9 @@ void Ibkupi::disconnectedOnEntry()
 {
 	KsusRack::disconnectedOnEntry();
 	msg_timer_.stop();
+}
+
+void Ibkupi::setMkoBufer(quint8 index, QVariantList sd)
+{
+	mko_bufer_[index] = sd;
 }

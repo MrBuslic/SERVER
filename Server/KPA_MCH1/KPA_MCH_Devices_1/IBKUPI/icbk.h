@@ -3,47 +3,48 @@
 #ifndef ICBK_H_
 #define ICBK_H_
 
-#include <boost/lambda/lambda.hpp>
-#include <QDataStream>
-#include <QVariantList>
-#include <QQueue>
-#include <QTimer>
-//#include "ibkupicommand.h"
-//#include "ibkupireport.h"
-#include "ksusrack.h"
+//#include "ksusrack.h"
+#include "ibkupi.h"
+#include "icbkvariable.h"
 
-// Добавлено для совместимости с классом OKFormer из МКПА
-namespace bl = boost::lambda;
-/*
-class Icbk : public KsusRack
+
+class Icbk : public QObject
 {
 	Q_OBJECT
 
 public:
-	Icbk();
+	Icbk(Ibkupi * ibkupi, QObject* parent = 0);
+	~Icbk();
 	int sendDirective(QList<quint16> KS, QList<quint16> SD);
-	int messageForWait(int message_code, QString message_description, int podadres, int waiting_time);
+	const QList<quint16> &get_message_to_baloi_list_list() const { return message_to_baloi_list_; }
+	const QList<quint16> &get_message_from_baloi_list_list() const { return message_from_baloi_list_; }
+	//int messageForWait(int message_code, QString message_description, int podadres, int waiting_time);
 	
 private:
-	
-	struct ICBK_variables
-	{
-		QString variable_name;
-		quint16 variable_value;
-		int load_number;
-		QList<QByteArray> data_block;
-	};
-	void createVariablesList();
-	
+	Ibkupi * ibkupi_;
+	QList<quint8> command_code_list_;
+	QMap<quint8, QList<quint8>> operation_code_list_;
+	QMap<QString, IcbkVariable>variables_;
+	QList<quint16> message_to_baloi_list_;
+	QList<quint16> message_from_baloi_list_;
+	void createVariables();
+	void resetVariables();
+	void createCodeLists();
+	void makeMessageLists();
+	int processDirective(quint8 command_code, quint8 operation_code, QList<quint16> KS, QList<quint16> SD);
+	quint16 last_rns_;
+	quint16 last_code_;
 	
 
 public slots:
 
 private slots:
-	
+	void toProtocol(QString message) { emit toProtocols(message); }
+
 signals:
-	
+	void toProtocols(QString message);
+	void setMkoBufers(quint8 index, QVariantList sd);
 };
 
-*/
+
 #endif

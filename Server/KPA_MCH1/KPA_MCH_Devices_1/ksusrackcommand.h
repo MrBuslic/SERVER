@@ -4,7 +4,7 @@
 #define KSUSRACKCOMMAND_H_
 
 #include <QDataStream>
-//#include <QString>
+#include <QString>
 #include <QStringList>
 
 enum ksus_rack_codes

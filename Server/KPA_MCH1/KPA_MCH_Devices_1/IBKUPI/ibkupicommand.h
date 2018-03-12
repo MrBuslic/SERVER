@@ -5,7 +5,7 @@
 
 #include <QDataStream>
 #include <QStringList>
-#include "ksusrack.h"
+#include "ksusrackcommand.h"
 
 struct description
 {

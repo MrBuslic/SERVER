@@ -79,9 +79,9 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	disconnecting->addTransition(this, SIGNAL(disconnected()), processing_report);
 
 	// sending
-	CommandSignalTransition* sending_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), waiting_report, "ksusrack");
+	CommandSignalTransition* sending_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connected, "ksusrack");
 	sending->addTransition(sending_1);
-	sending->addTransition(this, SIGNAL(report()), connected);
+	sending->addTransition(this, SIGNAL(reports()), waiting_report);
 
 	// waiting_report
 	waiting_report->addTransition(&timer_, SIGNAL(timeout()), timeout);
@@ -159,12 +159,12 @@ void KsusRack::sendingOnEntry()
 	if(command->getNeedReport())
 	{
 		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
-		emit commands(command);
+		emit reports();
 	}
 	else
 	{
 		command->setStatus(ksus_rack_codes::success);
-		emit reports();
+		emit commands(command);
 	}
 }
 

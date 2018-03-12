@@ -60,6 +60,7 @@ void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map)
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
 void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
+void QVariantListToQUIntList(const QVariantList& v_list, QList<quint16>* uint_list);
 
 /**
  *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
@@ -140,7 +141,7 @@ private:
 	// Стойки КПА-МЧ
 	Pksep pksep_;
 	Ibkupi ibkupi_;
-	//Icbk icbk_;
+	Icbk icbk_;
 
 	QThread ksusrack_thread_;
 

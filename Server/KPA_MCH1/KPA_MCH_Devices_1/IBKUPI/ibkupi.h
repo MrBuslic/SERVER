@@ -9,7 +9,6 @@
 #include <QQueue>
 #include <QTimer>
 #include "ibkupicommand.h"
-#include "ibkupireport.h"
 #include "ksusrack.h"
 
 // Добавлено для совместимости с классом OKFormer из МКПА
@@ -31,8 +30,6 @@ public:
 	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
 	QList<quint16> makeCodeSev();
 	const QMap<QString, quint16> &get_relay_command_list() const { return relay_command_list_; }
-	const QMap<QString, quint16> &get_message_to_baloi_list() const { return message_to_baloi_list_; }
-	const QMap<QString, quint16> &get_message_from_baloi_list() const { return message_from_baloi_list_; }
 	const QMap<QString, quint8> &get_mko_line_list() const { return mko_line_list_; }
 	const QMap<QString, quint8> &get_relay_channel_list() const { return relay_channel_list_; }
 	const QMap<QString, quint8> &get_sec_marks_channel_list() const { return sec_marks_channel_list_; }
@@ -40,10 +37,6 @@ public:
 	const QMap<QString, quint16> &get_f4commands_list() const { return f4commands_; }
 	const QMap<QString, quint16> &get_temp_sens_sd_list() const { return temp_sens_sd_list_; }
 	const QMap<QString, quint16> &get_temp_sens_byte_list() const { return temp_sens_byte_list_; }
-	QList<int> get_message_to_baloi();
-	QList<int> get_message_from_baloi();
-	const QList<int> message_to_baloi_;
-	const QList<int> message_from_baloi_;
 	
 private:
 	void createCommandList();
@@ -54,7 +47,7 @@ private:
 	void createIbkupiParametersList();
 	void createParametersLists();
 	bool writeReportToQueue(QDataStream &socket_stream);
-	bool checkIgnoredBaloiMessage(const IbkupiReport &new_report);
+//	bool checkIgnoredBaloiMessage(const IbkupiReport &new_report);
 	int processReport(KsusRackCommand * command);
 	void processIbkupiState(QDataStream &message_stream);
 	bool check_field(quint32 mask, quint32 state, bool mode); //для проверки состояния ИБКУПИ
@@ -74,11 +67,9 @@ private:
 	QVariantList mko_bufer_[2]; // Два буфера МКО. Первый - для команд, выдаваемых через операторы. Второй - для имитатора ЦБК.
 	quint16 os_[2]; // Два ОС. Первое - для команд, выдаваемых через операторы. Второе - для имитатора ЦБК.
 	QMap<QString, IbkupiCommand> command_list_;
-	QStringList command_types_[5];
+	//QStringList command_types_[5];
 	QMap<QString, quint16> report_list_;
 	QMap<quint16, QString> report_list_reverse_;
-	QMap<QString, quint16> message_to_baloi_list_;
-	QMap<QString, quint16> message_from_baloi_list_;
 	QStringList baloi_requests_;
 	QMap<QString, quint16> relay_command_list_;
 	QMap<quint16, QList<quint16>> ibkupi_parameters_list_;
@@ -97,6 +88,7 @@ private:
 	//массив для последнего сообщения БАЛОИ пересланного ИБКУПИ
 	QByteArray last_baloi_msg_;
 	quint16 baloi_msg_block_size_;
+	
 	QTimer msg_timer_;
 
 	KsusRackCommand * msg_command_;
@@ -108,8 +100,9 @@ protected:
 	virtual void disconnectedOnEntry();
 
 public slots:
-void start_timer() { emit startTimer(); }
-void stop_timer() { emit stopTimer(); }
+	void start_timer() { emit startTimer(); }
+	void stop_timer() { emit stopTimer(); }
+	void setMkoBufer(quint8 index, QVariantList sd);
 
 
 private slots:

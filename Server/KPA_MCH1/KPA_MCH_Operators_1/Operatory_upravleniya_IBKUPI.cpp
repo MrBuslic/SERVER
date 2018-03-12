@@ -218,18 +218,18 @@ int MApplication::OSTANOVIT_PRIEM_ZAPROS_13()
 int MApplication::PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1)
 {
 	bool argument_error = false;	
-	if(!ibkupi_.get_message_to_baloi().contains(KOD_SOOBSHHENIYA))
-	{
-		toProtocol("Недопустимое значение аргумента КОД СООБЩЕНИЯ");
-		argument_error = true;
-	}
-	if(SD1.size() > 47)
-	{
-		toProtocol("Превышено максимальное количество слов данных");
-		argument_error = true;
-	}
-	if(argument_error)
-		return ARGUMENT_ERROR;
+	//if(!ibkupi_.get_message_to_baloi().contains(KOD_SOOBSHHENIYA))
+	//{
+	//	toProtocol("Недопустимое значение аргумента КОД СООБЩЕНИЯ");
+	//	argument_error = true;
+	//}
+	//if(SD1.size() > 47)
+	//{
+	//	toProtocol("Превышено максимальное количество слов данных");
+	//	argument_error = true;
+	//}
+	//if(argument_error)
+	//	return ARGUMENT_ERROR;
 		
 	int res;
 	QList<quint16> baloi_message;
@@ -257,12 +257,12 @@ int MApplication::PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1)
 int MApplication::PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA)
 {
 	bool argument_error = false;
-	if (!ibkupi_.get_message_from_baloi().contains(KOD_SOOBSHHENIYA))
-	{
-		toProtocol("Недопустимое значение аргумента КОД СООБЩЕНИЯ");
-		argument_error = true;
-	}
-	/*if(!ibkupi_.get_message_from_baloi_list().contains(SOOBSHHENIE)) {
+	//if (!ibkupi_.get_message_from_baloi().contains(KOD_SOOBSHHENIYA))
+	//{
+	//	toProtocol("Недопустимое значение аргумента КОД СООБЩЕНИЯ");
+	//	argument_error = true;
+	//}
+	/*if(!ibkupi_.get_message_from_baloi_list_list().contains(SOOBSHHENIE)) {
 		toProtocol("Недопустимое значение аргумента СООБЩЕНИЕ");	
 		argument_error = true;
 	}*/
@@ -416,8 +416,16 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 
 int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
 {
-	ibkupi_.start_timer();
-	return 0;
+	/*QList<quint16> KS;
+	QList<quint16> SD;
+	QVariantListToQUIntList(KS1, &KS);
+	QVariantListToQUIntList(SD1, &SD);
+	*/
+	
+	QVariantList arg;
+	arg.append(QVariant(KS1));
+	arg.append(QVariant(SD1));
+	return ibkupi_.sendCommand("Директива ИЦБК", true, arg);
 }
 
 int MApplication::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
