@@ -5,7 +5,7 @@
 
 //#include "ksusrack.h"
 #include "ibkupi.h"
-#include "icbkvariable.h"
+//#include "icbkvariable.h"
 
 
 class Icbk : public QObject
@@ -24,7 +24,7 @@ private:
 	Ibkupi * ibkupi_;
 	QList<quint8> command_code_list_;
 	QMap<quint8, QList<quint8>> operation_code_list_;
-	QMap<QString, IcbkVariable>variables_;
+	//QMap<QString, IcbkVariable>variables_;
 	QList<quint16> message_to_baloi_list_;
 	QList<quint16> message_from_baloi_list_;
 	void createVariables();

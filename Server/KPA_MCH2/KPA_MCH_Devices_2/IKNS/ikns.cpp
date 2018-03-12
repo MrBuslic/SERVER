@@ -27,7 +27,7 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 
 void Ikns::createCommandList()
 {
-	command_list_.insert("Начало работы", IknsCommand(this, 0, "Загрузить режимы ИМСС", 0x01, QVariantList()));
+	command_list_.insert("Начало работы", IknsCommand(this, 0, "Начало работы", 0x01, QVariantList()));
 	command_list_.insert("Завершение работы", IknsCommand(this, 0, "Завершение работы", 0x02, QVariantList()));
 	command_list_.insert("Проверить связь", IknsCommand(this, 0, "Проверить связь", 0x03, QVariantList()));
 	command_list_.insert("Передать информацию о сценариях", IknsCommand(this, 0, "Передать информацию о сценариях", 0x04, QVariantList()));
@@ -87,7 +87,7 @@ KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList a
 	quint8 command_kop = command_list_.value(name).kop_;
 	QByteArray data_block;
 	QDataStream data_block_stream(&data_block, QIODevice::WriteOnly);
-	data_block_stream << quint16(0x0) << quint8(command_kop);
+	data_block_stream << quint8(command_kop);
 	if (command_kop && command_kop <= 0x08 || command_kop == 0x0C) // 01 - 08, 0C
 	{
 		switch (command_kop)
@@ -104,8 +104,8 @@ KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList a
 			at_message_count_ = 0;
 			at_message_received_ = 0;
 			break;
-		default: throw std::exception("Неверный код команды ИКНС");
-			break;
+		/*default: throw std::exception("Неверный код команды ИКНС");
+			break;*/
 		}
 	}
 	else // 09, 0A, 0B, 0D, 0xA0, 0xA1
@@ -121,8 +121,13 @@ KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList a
 			data_block_stream << tmp;
 		}
 	}
-	new_command->stream_ << quint16(data_block.size());
-	new_command->stream_ << data_block;
+	new_command->stream_ << quint16(data_block.size() - sizeof(quint16));
+	for (int i = 0; i < data_block.size(); i++)
+	{
+		quint8 buf = data_block[i];
+		new_command->stream_ << buf;
+	}
+	//new_command->stream_ << data_block;
 	return new_command;
 }
 //// 01 - 08, 0C

@@ -31,8 +31,8 @@ IknsCommand::IknsCommand(const IknsCommand & obj) :
 	KsusRackCommand(obj)
 	//message_stream_(&message_block_, QIODevice::WriteOnly)
 {
-	stream_.setByteOrder(QDataStream::LittleEndian);
 	kop_ = obj.kop_;
+	stream_.setByteOrder(QDataStream::LittleEndian);
 	/*if(obj.message_block_.size() == 0)
 		message_block_.resize(0);
 	else

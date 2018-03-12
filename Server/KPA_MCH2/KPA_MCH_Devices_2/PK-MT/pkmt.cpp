@@ -924,7 +924,7 @@ QList <QByteArray> recieved;
 void Pkmt::getPI8Data()
 {
 	int res;
-	res = sendCommand("Получить данные ПИ8", false); //при вызове из потока стойки false
+	res = sendCommand("Получить данные ПИ8", true); //при вызове из потока стойки false
 	if (res)
 	{
 		toProtocol("Ошибка получения данных ПИ8 из ПК-МТ");

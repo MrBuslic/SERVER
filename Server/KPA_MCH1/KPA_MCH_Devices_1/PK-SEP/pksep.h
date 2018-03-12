@@ -98,6 +98,10 @@ private:
 	HANDLE can_send_;
 	ERROR_CODES report_check_;
 
+protected:
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual QString receive();
+
 public slots:
 	// Проверяет подключение приборов ПК-СЭП
 	int checkConnectedDevices();
