@@ -27,20 +27,20 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 
 void Ikns::createCommandList()
 {
-	command_list_.insert("Начало работы", IknsCommand(this, 0, "Начало работы", 0x01, QVariantList()));
-	command_list_.insert("Завершение работы", IknsCommand(this, 0, "Завершение работы", 0x02, QVariantList()));
-	command_list_.insert("Проверить связь", IknsCommand(this, 0, "Проверить связь", 0x03, QVariantList()));
-	command_list_.insert("Передать информацию о сценариях", IknsCommand(this, 0, "Передать информацию о сценариях", 0x04, QVariantList()));
-	command_list_.insert("Загрузить сценарий", IknsCommand(this, 0, "Загрузить сценарий", 0x05, QVariantList()));
-	command_list_.insert("Начать сеанс", IknsCommand(this, 0, "Начать сеанс", 0x06, QVariantList()));
-	command_list_.insert("Завершить сеанс", IknsCommand(this, 0, "Завершить сеанс", 0x08, QVariantList()));
-	command_list_.insert("Массив МДИ", IknsCommand(this, 0, "Массив МДИ", 0x09, QVariantList()));
-	command_list_.insert("Массив МКИ", IknsCommand(this, 0, "Массив МКИ", 0x0A, QVariantList()));
-	command_list_.insert("ИОК БАЛОИ", IknsCommand(this, 0, "ИОК БАЛОИ", 0x0B, QVariantList()));
-	command_list_.insert("Контроль БАЛОИ завершен", IknsCommand(this, 0, "Контроль БАЛОИ завершен", 0x0C, QVariantList()));
-	command_list_.insert("Массив КПИ", IknsCommand(this, 0, "Массив КПИ", 0x0D, QVariantList()));
-	command_list_.insert("Донесение МЧ КСУС положительное", IknsCommand(this, 0, "Донесение МЧ КСУС положительное", 0xA0, QVariantList()));
-	command_list_.insert("Донесение МЧ КСУС отрицательное", IknsCommand(this, 0, "Донесение МЧ КСУС отрицательное", 0xA1, QVariantList()));
+	command_list_.insert("Начало работы", IknsCommand(this, 0, "Начало работы", 0x01, QVariantList(), true));
+	command_list_.insert("Завершение работы", IknsCommand(this, 0, "Завершение работы", 0x02, QVariantList(), true));
+	command_list_.insert("Проверить связь", IknsCommand(this, 0, "Проверить связь", 0x03, QVariantList(), true));
+	command_list_.insert("Передать информацию о сценариях", IknsCommand(this, 0, "Передать информацию о сценариях", 0x04, QVariantList(), true));
+	command_list_.insert("Загрузить сценарий", IknsCommand(this, 0, "Загрузить сценарий", 0x05, QVariantList(), true));
+	command_list_.insert("Начать сеанс", IknsCommand(this, 0, "Начать сеанс", 0x06, QVariantList(), true));
+	command_list_.insert("Завершить сеанс", IknsCommand(this, 0, "Завершить сеанс", 0x08, QVariantList(), true));
+	command_list_.insert("Массив МДИ", IknsCommand(this, 0, "Массив МДИ", 0x09, QVariantList(), true));
+	command_list_.insert("Массив МКИ", IknsCommand(this, 0, "Массив МКИ", 0x0A, QVariantList(), true));
+	command_list_.insert("ИОК БАЛОИ", IknsCommand(this, 0, "ИОК БАЛОИ", 0x0B, QVariantList(), true));
+	command_list_.insert("Контроль БАЛОИ завершен", IknsCommand(this, 0, "Контроль БАЛОИ завершен", 0x0C, QVariantList(), true));
+	command_list_.insert("Массив КПИ", IknsCommand(this, 0, "Массив КПИ", 0x0D, QVariantList(), true));
+	command_list_.insert("Донесение МЧ КСУС положительное", IknsCommand(this, 0, "Донесение МЧ КСУС положительное", 0xA0, QVariantList(), false));
+	command_list_.insert("Донесение МЧ КСУС отрицательное", IknsCommand(this, 0, "Донесение МЧ КСУС отрицательное", 0xA1, QVariantList(), false));
 }
 
 void Ikns::createReportList()
@@ -85,49 +85,46 @@ KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList a
 	IknsCommand * new_command = new IknsCommand(command_list_.value(name));
 	new_command->setNumber(number);
 	quint8 command_kop = command_list_.value(name).kop_;
-	QByteArray data_block;
-	QDataStream data_block_stream(&data_block, QIODevice::WriteOnly);
-	data_block_stream << quint8(command_kop);
+	new_command->stream_ << quint16(0x0) << quint8(command_kop);
 	if (command_kop && command_kop <= 0x08 || command_kop == 0x0C) // 01 - 08, 0C
 	{
 		switch (command_kop)
 		{
 		case 0x05:
-			data_block_stream << quint8(arg[0].toInt());
+			new_command->stream_ << quint8(arg[0].toInt());
 			scenario_sent_ = quint8(arg[0].toInt());
 			break;
 		case 0x0C:
-			data_block_stream << quint8(arg[0].toInt());
+			new_command->stream_ << quint8(arg[0].toInt());
 			break;
 		case 0x06: // При запуске сценария сброс счетчиков сообщений АТ (проверить для чего)
 			rd_count_ = 0;
 			at_message_count_ = 0;
 			at_message_received_ = 0;
 			break;
-		/*default: throw std::exception("Неверный код команды ИКНС");
-			break;*/
 		}
 	}
 	else // 09, 0A, 0B, 0D, 0xA0, 0xA1
 	{
 		if (command_kop == 0xA0 || command_kop == 0xA1)
-			data_block_stream << report_kop_; // Убедиться что коп донесения сохраняется
+			new_command->stream_ << report_kop_; // Убедиться что коп донесения сохраняется
 		
 		if (arg.size())
 		{
 			QByteArray tmp;
 			QDataStream tmps(&tmp, QIODevice::WriteOnly);
 			tmps << arg;
-			data_block_stream << tmp;
+			new_command->stream_ << tmp;
 		}
 	}
-	new_command->stream_ << quint16(data_block.size() - sizeof(quint16));
-	for (int i = 0; i < data_block.size(); i++)
+	new_command->stream_.device()->seek(0);
+	new_command->stream_ << quint16(new_command->getData().size() - sizeof(quint16));
+	/*for (int i = 0; i < data_block.size(); i++)
 	{
 		quint8 buf = data_block[i];
 		new_command->stream_ << buf;
-	}
-	//new_command->stream_ << data_block;
+		
+	}*/
 	return new_command;
 }
 //// 01 - 08, 0C
@@ -321,8 +318,13 @@ void Ikns::processIknsReport(QByteArray new_report)
 	QDataStream report_stream(&new_report, QIODevice::ReadOnly);
 	report_stream >> report_kop_;
 	QByteArray tmp_arr;
-	report_stream >> tmp_arr;
-	toProtocol(QString("Принято сообщение ИКНС/nКОП сообщениея: %1/nДанные сообщения: %2").arg(report_kop_).arg(tmp_arr.constData()));
+	while (report_stream.atEnd() == false)
+	{
+		quint8 buf;
+		report_stream >> buf;
+		tmp_arr.append(buf);
+	}
+	toProtocol(QString("Принято сообщение ИКНС, КОП сообщения: %1\nДанные сообщения: %2").arg(report_kop_).arg(tmp_arr.data(), 0));
 	sendCommand("Донесение МЧ КСУС положительное", false);
 }
 
