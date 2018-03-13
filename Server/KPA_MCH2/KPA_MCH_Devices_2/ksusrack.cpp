@@ -164,7 +164,7 @@ void KsusRack::sendingOnEntry()
 	else
 	{
 		command->setStatus(ksus_rack_codes::success);
-		emit commands(command);
+		removeCommandFromQueue();
 	}
 }
 

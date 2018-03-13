@@ -16,8 +16,8 @@ IknsCommand::IknsCommand() :
 	//message_stream_.setVersion(QDataStream::Qt_4_3);
 }
 
-IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg) :
-	KsusRackCommand(number, name, arg),
+IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, bool need_report) :
+	KsusRackCommand(number, name, arg, need_report),
 	kop_(kop)
 	//message_block_(nullptr),
 	//message_stream_(&message_block_, QIODevice::WriteOnly)
