@@ -16,8 +16,8 @@ IknsCommand::IknsCommand() :
 	//message_stream_.setVersion(QDataStream::Qt_4_3);
 }
 
-IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg) :
-	KsusRackCommand(number, name, arg),
+IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, bool need_report) :
+	KsusRackCommand(number, name, arg, need_report),
 	kop_(kop)
 	//message_block_(nullptr),
 	//message_stream_(&message_block_, QIODevice::WriteOnly)
@@ -31,8 +31,8 @@ IknsCommand::IknsCommand(const IknsCommand & obj) :
 	KsusRackCommand(obj)
 	//message_stream_(&message_block_, QIODevice::WriteOnly)
 {
-	stream_.setByteOrder(QDataStream::LittleEndian);
 	kop_ = obj.kop_;
+	stream_.setByteOrder(QDataStream::LittleEndian);
 	/*if(obj.message_block_.size() == 0)
 		message_block_.resize(0);
 	else

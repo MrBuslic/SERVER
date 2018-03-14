@@ -79,24 +79,30 @@ public:
 
 private:
 	// Обрабатывает полученное донесение ПК-СЭП
-	void processReport();
+	int processReport(KsusRackCommand * command);
 	// Проверяет выполнение команды на включение/выключение питания
 	int checkPowerCommand(bool status);
 	
 	QString send_string_;
 	// Строка донесения ПК-СЭП
-	QString report_;
+	//QString report_;
 	// Список строк с текущей конфигурацией ПК-СЭП
 	QStringList current_state_;
 	// Список строк с полученной конфигурацией ПК-СЭП
 	QStringList new_state_;
 	// Список строк с настройками ПК-СЭП для команды изменения настроек
 	QStringList configuration;
-	QTextStream socket_textstream_;
+	QTextStream report_textstream_;
 	QTimer ping_timer_;
 	bool command_sent_;
 	HANDLE can_send_;
-	ERROR_CODES report_check_;
+	ksus_rack_codes report_check_;
+	//ERROR_CODES report_check_;
+	quint32 report_message_length_;
+
+protected:
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual QString receive();
 
 public slots:
 	// Проверяет подключение приборов ПК-СЭП
@@ -107,20 +113,21 @@ public slots:
 	//int sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage);
 	// Посылает "stat" для получения информации о состоянии ПК-СЭП
 	int sendRequest();
+	// Запускает таймер опроса состояния
+	void Start_Ping_timer() { ping_timer_.start(1500); }
 	// Останавливает таймер опроса состояния
 	void Stop_Ping_timer() { ping_timer_.stop(); }
 	// Отправляет команду ПК-СЭП
-	int sendCommand(const QString &send_string, int waiting_time_max = 5000);
+	//int sendCommand(const QString &send_string, int waiting_time_max = 5000);
 	// Получает донесение ПК-СЭП
 	int getReport(int waiting_time_max = 5000);
 	// Проверяет выполнение команды изменения настроек источника питания
 	int checkConfigurationCommand(QStringList config);
-	void start_timer() { ping_timer_.start(1500); };
 private slots:
 	// Отправляет команду ПК-СЭП
-	virtual int send();
+	//virtual int send();
 	// Принимает донесение ПК-СЭП
-	virtual QString receive();
+	//virtual QString receive();
 	void ping();
 	virtual void connectionEstablished();
 	virtual void connectionTerminated();
