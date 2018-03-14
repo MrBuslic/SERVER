@@ -90,7 +90,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(6));
 
-
+	connect(&pksep_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	connect(&ibkupi_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	connect(&icbk_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 

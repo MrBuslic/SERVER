@@ -2,6 +2,16 @@
 
 int MApplication::PODKLYUCHIT_PK_SEP()
 {
+	int res = pksep_.sendCommand("connect", true);
+	res = pksep_.checkConnectedDevices();
+	if(res)
+	{
+		OTKLYUCHIT_PK_SEP();
+		toProtocol("Соединение с ПК-СЭП разорвано");
+	}
+	pksep_.Start_Ping_timer();
+	return res;
+
 	//int res;
 	//if(pksep_.connectToRack())
 	//	res = DRIVER_ERROR;
@@ -15,62 +25,60 @@ int MApplication::PODKLYUCHIT_PK_SEP()
 	//}
 	//showKsusRackMessages(pksep_);
 	//return res;
-	return 0;
+	//return 0;
 }
 
 int MApplication::OTKLYUCHIT_PK_SEP()
 {
+	int res = pksep_.sendCommand("disconnect", true);
 	pksep_.Stop_Ping_timer();
+	return res;
 	/*int res = pksep_.disconnectFromRack();
 	showKsusRackMessages(pksep_);
 	return res;*/
-	return 0;
+	//return 0;
 }
 
 int MApplication::PODAT_PIT_SHA1140()
 {
 	if(checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
-	/*pksep_.sendCommand("outp:stat 1");
-	int res = pksep_.getReport();
+	QVariantList arg;
+	arg.append("outp:stat 1");
+	int res = pksep_.sendCommand("outp:stat 1", true, arg);
 	if (res)
 	{
-		toProtocol("Ошибка при получении состояния ПК-СЭП при подаче питания ША1140");
-		showKsusRackMessages(pksep_);
+		toProtocol("ошибка при получении состояния пк-сэп при подаче питания ША1140");
 		return res;
 	}
 	QStringList sep_new_state = pksep_.get_new_state();
 	if (sep_new_state[4].toInt() == 0)
 	{
-		toProtocol("Ошибка ПК-СЭП при подаче питания ША1140");
+		toProtocol("ошибка пк-сэп при подаче питания ша1140");
 		res = DRIVER_ERROR;
 	}
-	
-	showKsusRackMessages(pksep_);
-	return res;*/
+	return res;
 }
 
 int MApplication::SNYAT_PIT_SHA1140()
 {
 	if (checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
-	//pksep_.sendCommand("outp:stat 0");
-	//int res = pksep_.getReport();
-	//if (res)
-	//{
-	//	toProtocol("Ошибка при получении состояния ПК-СЭП при подаче питания ША1140");
-	//	showKsusRackMessages(pksep_);
-	//	return res;
-	//}
-	//QStringList sep_new_state = pksep_.get_new_state();
-	//if (sep_new_state[4].toInt() == 1)
-	//{
-	//	toProtocol("Ошибка ПК-СЭП при подаче питания ША1140");
-	//	res = DRIVER_ERROR;
-	//}
-
-	//showKsusRackMessages(pksep_);
-	//return res;
+	QVariantList arg;
+	arg.append("outp:stat 0");
+	int res = pksep_.sendCommand("outp:stat 0", true, arg);
+	if (res)
+	{
+		toProtocol("Ошибка при получении состояния ПК-СЭП при подаче питания ША1140");
+		return res;
+	}
+	QStringList sep_new_state = pksep_.get_new_state();
+	if (sep_new_state[4].toInt() == 1)
+	{
+		toProtocol("Ошибка ПК-СЭП при подаче питания ША1140");
+		res = DRIVER_ERROR;
+	}
+	return res;
 }
 
 int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZASHHITA_PO_TOKU, int PERENAPRYAZHENIE)
@@ -78,7 +86,7 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 	if(checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
 
-	/*int res = 0;
+	int res = 0;
 	bool argument_error = false;
 	if(NAPRYAZHENIE < 24.0 || NAPRYAZHENIE > 30.0) {
 		toProtocol("Недопустимое значение аргумента НАПРЯЖЕНИЕ");
@@ -107,33 +115,33 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 	configuration.append(QString::number(PERENAPRYAZHENIE));
 	configuration[3].append(".0");
 	
-	pksep_.sendCommand(QString(":chan1:volt ").append(configuration[0]));
-	if (pksep_.getReport()) 
+	QVariantList arg;
+	arg.insert(0, QString(":chan1:volt ").append(configuration[0]));
+	if (pksep_.sendCommand(QString(":chan1:volt ").append(configuration[0]), true, arg))
 	{
 		toProtocol("Ошибка при изменении напряжения в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
-	pksep_.sendCommand(QString(":chan1:curr ").append(configuration[1]));
-	if (pksep_.getReport())
+	arg.insert(0, QString(":chan1:curr ").append(configuration[1]));
+	if (pksep_.sendCommand(QString(":chan1:curr ").append(configuration[1]), true, arg))
 	{
 		toProtocol("Ошибка при изменении тока в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
-	pksep_.sendCommand(QString(":chan1:prot:curr ").append(configuration[2]));
-	if (pksep_.getReport())
+	arg.insert(0, QString(":chan1:prot:curr ").append(configuration[2]));
+	if (pksep_.sendCommand(QString(":chan1:prot:curr ").append(configuration[2]), true, arg))
 	{
 		toProtocol("Ошибка при изменении параметра защиты по току в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
-	pksep_.sendCommand(QString(":chan1:prot:volt ").append(configuration[3]));
-	if (pksep_.getReport())
+	arg.insert(0, QString(":chan1:prot:volt ").append(configuration[3]));
+	if (pksep_.sendCommand(QString(":chan1:prot:volt ").append(configuration[3]), true, arg))
 	{
 		toProtocol("Ошибка при изменении параметра перенапряжения в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
 	res = pksep_.checkConfigurationCommand(configuration);
-	showKsusRackMessages(pksep_);
-	return res;*/
+	return res;
 }
 
 int MApplication::CHTENIE_PARAMETROV_PK_SEP(QVariantList& IMYA_MASSIVA)
@@ -142,15 +150,14 @@ int MApplication::CHTENIE_PARAMETROV_PK_SEP(QVariantList& IMYA_MASSIVA)
 	
 	if(checkKsusRackConnection(pksep_))
 		return LOGIC_ERROR;
-	int res;
-	/*pksep_.sendCommand("stat");
-	res = pksep_.getReport();
-		
+	QVariantList arg;
+	arg.append("stat");
+	int res = pksep_.sendCommand("stat", true, arg);
+	
 	QStringList sep_state = pksep_.get_new_state();
 	sep_state.removeAll("True");
 	for(int i=0; i<sep_state.size(); i++)
 		IMYA_MASSIVA.append(sep_state[i]);
-	
-	showKsusRackMessages(pksep_);*/
+
 	return res;
 }

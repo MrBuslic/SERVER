@@ -111,10 +111,10 @@ KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList a
 		
 		if (arg.size())
 		{
-			QByteArray tmp;
-			QDataStream tmps(&tmp, QIODevice::WriteOnly);
-			tmps << arg;
-			new_command->stream_ << tmp;
+			for (int i = 0; i < arg.size(); i++)
+			{
+				new_command->stream_ << quint16(arg[i].toInt());
+			}
 		}
 	}
 	new_command->stream_.device()->seek(0);
@@ -324,7 +324,17 @@ void Ikns::processIknsReport(QByteArray new_report)
 		report_stream >> buf;
 		tmp_arr.append(buf);
 	}
-	toProtocol(QString("Принято сообщение ИКНС, КОП сообщения: %1\nДанные сообщения: %2").arg(report_kop_).arg(tmp_arr.data(), 0));
+	QString str = "";
+	QChar fill_ch = '0';
+	for (int i = 0; i < tmp_arr.size(); i++)
+	{
+		if (i && !(i % 4))
+			str.append(" ");
+		int buf_int = tmp_arr[i];
+		str.append(QString(" %1").arg(buf_int, 4, 16, fill_ch));
+	}
+	str.toUpper();
+	toProtocol(QString("Принято сообщение ИКНС, КОП сообщения: %1\nДанные сообщения: %2").arg(QString::number(report_kop_, 16)).arg(str));
 	sendCommand("Донесение МЧ КСУС положительное", false);
 }
 

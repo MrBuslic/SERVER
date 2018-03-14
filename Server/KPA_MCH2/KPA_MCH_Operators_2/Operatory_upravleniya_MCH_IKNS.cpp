@@ -186,17 +186,53 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS(int NOMER_SCENARIYA, int VREMYA_OZHIDAN
 
 int MApplication::PEREDAT_MASSIV_MDI(QVariantList SD1)
 {
-	return SUCCESS;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 128)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 128");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("Массив МДИ", true, SD1);
+
+	return res;
 }
 
-int MApplication::PEREDAT_MASSIV_MKI(QVariantList SD1_)
+int MApplication::PEREDAT_MASSIV_MKI(QVariantList SD1)
 {
-	return SUCCESS;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 20)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 20");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("Массив МКИ", true, SD1);
+
+	return res;
 }
 
 int MApplication::PEREDAT_IOK_BALOI(QVariantList SD1)
 {
-	return SUCCESS;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 13)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 13");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("ИОК БАЛОИ", true, SD1);
+
+	return res;
 }
 
 int MApplication::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
@@ -206,5 +242,17 @@ int MApplication::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
 
 int MApplication::PEREDAT_MASSIV_KPI(QVariantList SD1)
 {
-	return NOT_IMPLEMENTED;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 803)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 803");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("Массив КПИ", true, SD1);
+	
+	return res;
 }

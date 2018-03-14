@@ -8,7 +8,8 @@
 Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 	KsusRack("ПК-СЭП", ip, port, parent),
 	send_string_("stat"),
-	socket_textstream_(this),
+	current_state_(QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts)),
+	//socket_textstream_(this),
 	ping_timer_(this),
 	command_sent_(false)
 {
@@ -28,8 +29,8 @@ Pksep::~Pksep()
 
 void Pksep::connectionEstablished()
 {
-	current_state_ = QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts);
-	ping_timer_.start(1500);
+	//current_state_ = QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts);
+	//ping_timer_.start(1500);
 	//SetEvent(can_send_);
 	//KsusRack::connectionEstablished();
 }
@@ -42,45 +43,74 @@ void Pksep::connectionTerminated()
 	//KsusRack::connectionTerminated();
 }
 
-int Pksep::sendCommand(const QString &send_string, int waiting_time_max)
+//int Pksep::sendCommand(const QString &send_string, int waiting_time_max)
+//{
+//	send_string_ = send_string;
+//	QTime t;
+//	t.start();
+//	//waitForEvent(&can_send_, waiting_time_max, false);
+//
+//	if(t.elapsed())
+//		qDebug("Time elapsed: %d ms", t.elapsed());
+//
+//	ResetEvent(can_send_);
+//	int result = send();
+//	return result;
+//}
+
+//int Pksep::send()
+//{
+//	qDebug() << "command was sent: " << send_string_;
+//	socket_textstream_ << send_string_;
+//	socket_textstream_.flush();
+//	return 0;
+//}
+
+KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg)
 {
-	send_string_ = send_string;
-	QTime t;
-	t.start();
-	//waitForEvent(&can_send_, waiting_time_max, false);
+	KsusRackCommand * new_command = new KsusRackCommand();
+	new_command->setNumber(number);
 
-	if(t.elapsed())
-		qDebug("Time elapsed: %d ms", t.elapsed());
-
-	ResetEvent(can_send_);
-	int result = send();
-	return result;
-}
-
-int Pksep::send()
-{
-	qDebug() << "command was sent: " << send_string_;
-	socket_textstream_ << send_string_;
-	socket_textstream_.flush();
-	return 0;
+	QString tmp_str = arg[0].toString();
+	new_command->stream_ << tmp_str;
+	new_command->setArg(arg);
+	return new_command;
 }
 
 QString Pksep::receive()
 {
-	if (Pksep::canReadLine())
-		report_ = readLine();
+	QDataStream socket_stream(this);
+	socket_stream.setVersion(QDataStream::Qt_4_3);
+	socket_stream.setByteOrder(QDataStream::LittleEndian);
+	report_.clear();
+	report_stream_.device()->seek(0);
+
+	if (bytesAvailable())
+	{
+		report_ = this->readAll();
+		return "report";
+	}
 	else
-		throw std::exception("Ошибка при обработке донесения ПК-СЭП");
-	processReport();
-	KsusRack::receive();
-	SetEvent(can_send_);
-	return "";
+		return "no data";
 }
+
+//QString Pksep::receive()
+//{
+//	if (Pksep::canReadLine())
+//		report_ = readLine();
+//	else
+//		throw std::exception("Ошибка при обработке донесения ПК-СЭП");
+//	processReport();
+//	KsusRack::receive();
+//	SetEvent(can_send_);
+//	return "";
+//}
 
 int Pksep::checkConnectedDevices()
 {
-	sendCommand("stat");
-	if(getReport())
+	QVariantList arg;
+	arg.append("stat");
+	if (sendCommand("stat", false, arg))
 		return DRIVER_ERROR;
 	bool device_error = false;
 	if(new_state_[0] == "False") {
@@ -110,7 +140,7 @@ int Pksep::checkConnectedDevices()
 
 int Pksep::sendPowerCommand(bool status)
 {
-	sendCommand(QString("outp:stat %1").arg(status ? "1" : "0"));
+	//sendCommand(QString("outp:stat %1").arg(status ? "1" : "0"));
 	getReport();
 	return checkPowerCommand(status);
 }
@@ -156,11 +186,13 @@ int Pksep::checkConfigurationCommand(QStringList config)
 	bool configurationerror = false;
 	if (config[0] != new_state_[7]) {
 		toProtocol("Заданное выходное напряжение не установлено");
-	}
-	if (config[1] != new_state_[8])
+		configurationerror = true;}
+	if (config[1] != new_state_[8]) {
 		toProtocol("Заданный максимальный ток не установлен");
-	if (config[3] != new_state_[9])
+		configurationerror = true;}
+	if (config[3] != new_state_[9]) {
 		toProtocol("Заданное значение перенапряжения не установлено");
+		configurationerror = true;}
 	if (config[2] != new_state_[10]) {
 		if (config[2].toUInt())
 			toProtocol("Защита по току не включена");
@@ -168,27 +200,32 @@ int Pksep::checkConfigurationCommand(QStringList config)
 			toProtocol("Защита по току не выключена");
 	}
 
-	//configuration.clear();
+	configuration.clear();
 	if(configurationerror)
 		return DRIVER_ERROR;
 	else
 		return SUCCESS;
 }
 
-void Pksep::processReport()
+int Pksep::processReport(KsusRackCommand * command)
 {
-	report_.chop(2);
-	report_.replace(",", ".");
-	new_state_ = report_.split(';', QString::SkipEmptyParts);
+	QTextStream report_stream(report_);
+	QString tmp_rep_str = readLine();
+	tmp_rep_str.chop(2);
+	tmp_rep_str.replace(",", ".");
+	new_state_ = tmp_rep_str.split(';', QString::SkipEmptyParts);
 	qDebug() << "report";
 	current_state_ = new_state_;
-	report_check_ = SUCCESS;
+	report_check_ = ksus_rack_codes::success;
+	return  report_check_;
 }
 
 void Pksep::ping()
 {
-	sendCommand("stat");
-	getReport();
+	QVariantList arg;
+	arg.append("stat");
+	sendCommand("stat", false, arg);
+	//getReport();
 	float watt_temp = new_state_[12].toFloat() * new_state_[11].toFloat();
 	QString spacer1 = "______";
 	QString spacer2 = "________";
@@ -201,7 +238,7 @@ void Pksep::ping()
 int Pksep::sendRequest()
 {
 	int res = 0;
-	sendCommand("stat");
+	//sendCommand("stat");
 	res = getReport();
 	return res;
 }
