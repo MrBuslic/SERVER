@@ -30,6 +30,8 @@ enum ERROR_CODES
 	DRIVER_ERROR
 };
 
+#define NULL_COMMAND 0xFFFF0000
+
 class KsusRackCommand : public QObject
 {
 	Q_OBJECT

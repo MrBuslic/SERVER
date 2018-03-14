@@ -23,6 +23,7 @@ public:
 	void set_mko_line(quint8 mko_line) { mko_line_ = mko_line; }
 	QString get_mko_line_str() { return (mko_line_ ? "Р" : "О"); }
 	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
+	void setMkoBufer(quint8 index, QVariantList sd);
 	const quint16 get_os(quint8 index) const { return os_[index]; }
 	QString get_mko_bufer_str(quint8 index);
 	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
@@ -102,7 +103,6 @@ protected:
 public slots:
 	void start_timer() { emit startTimer(); }
 	void stop_timer() { emit stopTimer(); }
-	void setMkoBufer(quint8 index, QVariantList sd);
 
 
 private slots:

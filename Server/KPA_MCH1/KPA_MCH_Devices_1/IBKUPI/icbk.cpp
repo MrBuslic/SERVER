@@ -6,13 +6,17 @@ Icbk::Icbk(Ibkupi * ibkupi, QObject* parent) :
 	QObject(parent),
 	ibkupi_(ibkupi),
 	last_rns_(0),
-	last_code_(0)
+	last_code_(0),
+	result_(0),
+	awaited_message_(0)
 {
 	setObjectName("Имитатор ЦБК");
 	createCodeLists();
 	createVariables();
 	resetVariables();
 	makeMessageLists();
+
+	connect(this, SIGNAL(directive()), this, SLOT(processDirective()));
 }
 
 Icbk::~Icbk()
@@ -147,6 +151,14 @@ void Icbk::resetVariables()
 	//variables_["СД_СООБЩЕНИЯ"].getData() = 1;
 }
 
+QString Icbk::getVariableName(quint8 number)
+{
+	QMap<QString, IcbkVariable>::iterator i;
+	for(i = variables_.begin(); i != variables_.end(); i++)
+		if(i.value().getNumber() == number)
+			return i.key();
+}
+
 void Icbk::makeMessageLists()
 {
 	message_to_baloi_list_.append(0x17C6);
@@ -220,46 +232,138 @@ void Icbk::makeMessageLists()
 	message_from_baloi_list_.append(0xE465);
 }
 
-int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD)
+int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
 {
-	quint8 command_code = KS[0] & 0x00FF;
-	quint8 operation_code = (KS[0] & 0xFF00) >> 8;
+	KS_ = KS;
+	SD_ = SD;
 
-	if(!command_code_list_.contains(command_code))
+	command_code_ = KS[0] & 0x00FF;
+	operation_code_ = (KS[0] & 0xFF00) >> 8;
+	
+	if(!command_code_list_.contains(command_code_))
 	{
 		toProtocol(QString("%1: Неверный код команды").arg(this->objectName()));
 		return ARGUMENT_ERROR;
 	}
-	if(!operation_code_list_[command_code].contains(operation_code))
+	if(!operation_code_list_[command_code_].contains(operation_code_))
 	{
 		toProtocol(QString("%1: Неверный код операции").arg(this->objectName()));
 		return ARGUMENT_ERROR;
 	}
-
-	return processDirective(command_code, operation_code, KS, SD);
+	
+	emit directive();
+	report_wait_mutex_.lock();
+	if(!report_received_.wait(&report_wait_mutex_, waiting_time))
+		toProtocol(QString("Обработка директивы в %1 не выполнена").arg(this->objectName()));
+	report_wait_mutex_.unlock();
+	return result_;
 }
 
-int Icbk::processDirective(quint8 command_code, quint8 operation_code, QList<quint16> KS, QList<quint16> SD)
+int Icbk::processDirective()
 {
 	QVariantList buf;
-	switch(command_code)
+	int res = 0xFF;
+	switch(command_code_)
 	{
-		case 0x37: return SUCCESS;
-		case 0x62: switch (operation_code)
-		{
-			case 0x01:
-			case 0x02: return SUCCESS;
-			case 0x03: variables_["КОД_СЕВ"].getData(0) = KS[1];
-				       variables_["КОД_СЕВ"].getData(1) = KS[2];
-					   variables_["КОД_СЕВ"].getData(2) = KS[3];
-					   return SUCCESS;
-			case 0x04: buf.append(last_code_);
-					   emit setMkoBufers(0, buf);
-					   buf.clear();
-					   return SUCCESS;
-			case 0x05: ;
-			default: return ARGUMENT_ERROR;
-		}
-		default: return ARGUMENT_ERROR;
+		case 0x37:	res = SUCCESS;
+					break;
+		case 0x62:	switch (operation_code_)
+					{
+						case 0x01:
+						case 0x02:	res = SUCCESS;
+									break;
+						case 0x03:	variables_["КОД_СЕВ"].getData(0) = KS_[1];
+									variables_["КОД_СЕВ"].getData(1) = KS_[2];
+									variables_["КОД_СЕВ"].getData(2) = KS_[3];
+									res = SUCCESS;
+									break;
+						case 0x04:	buf.append(last_code_);
+									ibkupi_->setMkoBufer(0, buf);
+									buf.clear();
+									res = SUCCESS;
+									break;
+						case 0x05:	if(!message_to_baloi_list_.contains(KS_[1]))
+										res = ARGUMENT_ERROR;
+									else
+										res = 0; //////////////////////////// здесь будет запускаться автомат для отправки сообщений в БАЛОИ;
+									break;
+						case 0x06:	if(KS_[2])
+										ignored_messages_.removeOne(KS_[1]);
+									else if(!ignored_messages_.contains(KS_[1]))
+										ignored_messages_.append(KS_[1]);
+									res = SUCCESS;
+									break;
+						case 0x07:	variables_[getVariableName(KS_[1])].setDataBlock(KS_[2], SD_);
+									res = SUCCESS;
+									break;
+						case 0x08:	awaited_message_ = KS_[1];
+									res = SUCCESS;
+									break;
+						case 0x09:	res = 0; //////////////////////////// здесь будет запускаться автомат для отправки сообщений в БАЛОИ;
+									res = SUCCESS;
+									break;
+						case 0x0C:	res = SUCCESS;
+									break;
+						case 0x0F:	res = SUCCESS; //////////////////////////// здесь будет запускаться автомат для отправки сообщений в БАЛОИ;
+									break;
+						case 0x10:	res = SUCCESS; //////////////////////////// здесь будет запускаться автомат для отправки сообщений в БАЛОИ;
+									break;
+						case 0x11:	res = SUCCESS; //////////////////////////// здесь будет запускаться автомат для отправки сообщений в БАЛОИ;
+									break;
+						case 0x13:	buf.append(last_rns_);
+									ibkupi_->setMkoBufer(0, buf);
+									buf.clear();
+									res = SUCCESS;
+									break;
+						case 0x14:
+						case 0x15:
+						case 0x16:
+						case 0x17:
+						case 0x18:	res = SUCCESS;
+									break;
+						case 0x19:	if(KS_[2])
+										if(!messages_with_iok_reading_.contains(KS_[1]))
+											ignored_messages_.append(KS_[1]);
+									else
+										ignored_messages_.removeOne(KS_[1]);
+									res = SUCCESS;
+									break;
+						case 0x1A:	res = SUCCESS;
+									break;
+						case 0x1B:	resetVariables();
+									res = SUCCESS;
+									break;
+						default: return ARGUMENT_ERROR;
+					}
+					break;
+		default:	return ARGUMENT_ERROR;
 	}
+
+	if(res != 0xFF)
+	{
+		result_ == res;
+		report_received_.wakeAll();
+	}	
+}
+
+void Icbk::sendIbkupiCommand(QString machine, QString command_name, QVariantList arg)
+{
+	machines_.value(machine)->setCommandNumber(ibkupi_->sendCommand(command_name, false, arg));
+}
+
+void Icbk::processBaloiMessage(QByteArray message)
+{
+	QDataStream stream(&message, QIODevice::ReadOnly);
+	QList<quint16> sd;
+	int sd_number = message.size() / 2;
+	quint16 buf;
+	for(int i = 0; i < sd_number; i++)
+	{
+		stream >> buf;
+		sd.append(buf);
+	}
+
+	quint16 message_code = sd[0];
+
+	if(ignored_messages_.contains(message_code))
 }

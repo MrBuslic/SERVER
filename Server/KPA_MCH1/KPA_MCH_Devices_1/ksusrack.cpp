@@ -10,7 +10,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	ip_(ip),
 	port_(port),
 	command_counter_(0),
-	awaited_command_(0xFFFF0000),
+	awaited_command_(NULL_COMMAND),
 	connection_timeout_(3000),
 	report_timeout_(20000),
 	report_(),
@@ -164,7 +164,7 @@ void KsusRack::sendingOnEntry()
 	else
 	{
 		command->setStatus(ksus_rack_codes::success);
-		emit commands(command);
+		removeCommandFromQueue();
 	}
 }
 
@@ -285,7 +285,7 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, int w
 		else
 			res = new_command->getStatus();
 		new_command->deleteLater();
-		setAwaitedCommand(0xFFFF0000);
+		setAwaitedCommand(NULL_COMMAND);
 		report_wait_mutex_.unlock();
 	}
 	return res;

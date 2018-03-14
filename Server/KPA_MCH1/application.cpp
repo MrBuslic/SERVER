@@ -92,7 +92,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 
 
 	connect(&ibkupi_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
+	connect(&ibkupi_, SIGNAL(messages(QByteArray)), &icbk_, SLOT(processBaloiMessage(QByteArray)));
 	connect(&icbk_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
+	connect(&icbk_, SIGNAL(toLogs(QString)), this, SLOT(toLog(QString)));
 
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);

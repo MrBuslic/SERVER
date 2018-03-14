@@ -416,16 +416,11 @@ int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
 
 int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
 {
-	/*QList<quint16> KS;
+	QList<quint16> KS;
 	QList<quint16> SD;
 	QVariantListToQUIntList(KS1, &KS);
 	QVariantListToQUIntList(SD1, &SD);
-	*/
-	
-	QVariantList arg;
-	arg.append(QVariant(KS1));
-	arg.append(QVariant(SD1));
-	return ibkupi_.sendCommand("Директива ИЦБК", true, arg);
+	return icbk_.sendDirective(KS, SD, VREMYA_OZHIDANIYA);
 }
 
 int MApplication::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
