@@ -31,8 +31,11 @@ OMNI_Abonent* OMNIBUSModuleBU::getDefaultAbonent(CHANNELS chan) const
 void OMNIBUSModuleBU::send_SK(unsigned int KS, QList<unsigned int> IS, int receive_words, int wait_time)
 {
 	send_word(KS, SK_KS, receive_words, wait_time);
-	for (int i=0; i< IS.count(); i++)
+	for (int i = 0; i < IS.count(); i++)
+	{
+		QCoreApplication::processEvents();
 		send_word(IS.at(i), SK_IS);
+	}
 }
 
 void OMNIBUSModuleBU::KSFound(int KS, int chan, QVariantList data, int os)

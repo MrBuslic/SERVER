@@ -5,7 +5,7 @@
 
 int decode_utc(QDateTime _utc);
 
-UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX), time_ignore(false)
+UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX), time_ignore(false), old_BV(0)
 {
 	state_KK = 0;
 	inf_KK = 0;
@@ -36,17 +36,24 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_
 	mci_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, MCI_SUBADR, MCI_SIZE, false);
 	upr_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, UPR_SUBADR, UPR_SIZE, false);
 
+
+
+}
+
+void UKP_Imitator::run()
+{
 	bku_timer = new QTimer;
-	connect(bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
+	connect(bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()), Qt::DirectConnection);
 	bku_timer->setInterval(200);
 	connect(this, SIGNAL(bku_timer_start()), bku_timer, SLOT(start()));
 	connect(this, SIGNAL(bku_timer_stop()), bku_timer, SLOT(stop()));
 
 	time_array_timer = new QTimer;
 	time_array_timer->setInterval(1000);
+	connect(time_array_timer, SIGNAL(timeout()), this, SLOT(time_array_timer_slot()), Qt::DirectConnection);
 	connect(this, SIGNAL(time_timer_start()), time_array_timer, SLOT(start()));
 	connect(this, SIGNAL(time_timer_stop()), time_array_timer, SLOT(stop()));
-
+	exec();
 }
 
 void UKP_Imitator::turn_on(int _bv)
@@ -317,6 +324,12 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 {
 	SRPCSignalClass::Instance().toLog(QString("ukp_imitator bv_slot bv: %1, start_BV: %2, stop_BV: %3").arg(bv).arg(start_BV).arg(stop_BV));
 	cur_BV = bv*4-1;
+	if (cur_BV == old_BV)
+	{
+		SRPCSignalClass::Instance().toLog("ukp_imitator BV ERROR");
+		return;
+	}
+	old_BV = cur_BV;
 	cur_UTC = UTC;
 	if (cur_BV < start_BV)
 		return;

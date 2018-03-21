@@ -98,6 +98,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
+
+	pkmt_.moveToThread(rpc_slot_srv);
+	ikns_.moveToThread(rpc_slot_srv);
+
 	rpc_slot_srv->start();
 	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);

@@ -76,6 +76,7 @@ public:
 	{
 		monitor_slot = _monitor;
 	}
+	void run();
 	typedef boost::shared_array<unsigned short> SHORT_ARRAY;
 	class UKP_FRAME
 	{
@@ -103,6 +104,7 @@ private:
 	QTimer* bku_timer;
 	QTimer* time_array_timer;
 	int cur_BV;
+	int old_BV;
 	int start_BV;
 	int stop_BV;
 	QDateTime cur_UTC;
