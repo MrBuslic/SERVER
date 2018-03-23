@@ -15,6 +15,7 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 {
 	connect(&ping_timer_, SIGNAL(timeout()), this, SLOT(ping()));
 	can_send_ = CreateEvent(NULL, TRUE, TRUE, NULL);
+	//ping_timer_.setInterval(1500);
 }
 
 Pksep::~Pksep()
@@ -72,8 +73,14 @@ KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList 
 	new_command->setNumber(number);
 
 	QString tmp_str = arg[0].toString();
+	/*tmp_str = tmp_str.toUtf8();
+	new_command->stream_.setByteOrder(QDataStream::LittleEndian);
+	new_command->stream_.device()->seek(0);
 	new_command->stream_ << tmp_str;
 	new_command->setArg(arg);
+	QByteArray t = new_command->getData();
+	QString tmp = t;*/
+	new_command->setData(tmp_str);
 	return new_command;
 }
 
@@ -108,30 +115,26 @@ QString Pksep::receive()
 
 int Pksep::checkConnectedDevices()
 {
-	QVariantList arg;
-	arg.append("stat");
-	if (sendCommand("stat", false, arg))
-		return DRIVER_ERROR;
 	bool device_error = false;
-	if(new_state_[0] == "False") {
+	if (new_state_[0] == "False") {
 		toProtocol("Источник питания не подключен");
 		device_error = true;
 	}
-	if(new_state_[1] == "False") {
+	if (new_state_[1] == "False") {
 		toProtocol("Амперметр не подключен");
 		device_error = true;
 	}
-	if(new_state_[2] == "False") {
+	if (new_state_[2] == "False") {
 		toProtocol("Вольтметр не подключен");
 		device_error = true;
 	}
-	if(new_state_[3] == "False") {
+	if (new_state_[3] == "False") {
 		toProtocol("Блок термодатчиков не подключен");
 		device_error = true;
 	}
 
 	if(device_error) {
-		toProtocol("Соединение с ПК-СЭП установлено");
+		toProtocol("Соединение с ПК-СЭП не установлено");
 		return DRIVER_ERROR;
 	}
 	else
@@ -209,8 +212,8 @@ int Pksep::checkConfigurationCommand(QStringList config)
 
 int Pksep::processReport(KsusRackCommand * command)
 {
-	QTextStream report_stream(report_);
-	QString tmp_rep_str = readLine();
+	//QTextStream report_stream(report_);
+	QString tmp_rep_str = report_;
 	tmp_rep_str.chop(2);
 	tmp_rep_str.replace(",", ".");
 	new_state_ = tmp_rep_str.split(';', QString::SkipEmptyParts);
@@ -226,13 +229,16 @@ void Pksep::ping()
 	arg.append("stat");
 	sendCommand("stat", false, arg);
 	//getReport();
-	float watt_temp = new_state_[12].toFloat() * new_state_[11].toFloat();
-	QString spacer1 = "______";
-	QString spacer2 = "________";
-	QString spacer3 = "______";
-	//Для вывода данных в клиент
-	//emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font><font color=\"white\">**********</font>Сила тока: <font color=\"green\">%2</font><font color=\"white\">**********</font>Мощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
-	emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2.2f</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5.2f</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8.2f</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
+	if (new_state_.size())
+	{
+		float watt_temp = new_state_[12].toFloat() * new_state_[11].toFloat();
+		QString spacer1 = "______";
+		QString spacer2 = "________";
+		QString spacer3 = "______";
+		//Для вывода данных в клиент
+		//emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font><font color=\"white\">**********</font>Сила тока: <font color=\"green\">%2</font><font color=\"white\">**********</font>Мощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
+		emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
+	}
 }
 
 int Pksep::sendRequest()
@@ -253,4 +259,19 @@ int Pksep::getReport(int waiting_time_max)
 	//else
 	//	return report_check_;
 	return 0;
+}
+
+void Pksep::connectedOnEntry()
+{
+	KsusRack::connectedOnEntry();
+	if (!ping_timer_.isActive())
+	{
+		ping_timer_.start(2000);
+	}
+}
+
+void Pksep::disconnectedOnEntry()
+{
+	KsusRack::disconnectedOnEntry();
+	ping_timer_.stop();
 }

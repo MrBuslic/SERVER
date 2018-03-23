@@ -77,6 +77,11 @@ public:
 	
 	QStringList get_new_state() const { return new_state_; }
 
+	// Запускает таймер опроса состояния
+	void Start_Ping_timer() { ping_timer_.start(); }
+	// Останавливает таймер опроса состояния
+	void Stop_Ping_timer() { ping_timer_.stop(); }
+
 private:
 	// Обрабатывает полученное донесение ПК-СЭП
 	int processReport(KsusRackCommand * command);
@@ -113,10 +118,7 @@ public slots:
 	//int sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage);
 	// Посылает "stat" для получения информации о состоянии ПК-СЭП
 	int sendRequest();
-	// Запускает таймер опроса состояния
-	void Start_Ping_timer() { ping_timer_.start(1500); }
-	// Останавливает таймер опроса состояния
-	void Stop_Ping_timer() { ping_timer_.stop(); }
+	
 	// Отправляет команду ПК-СЭП
 	//int sendCommand(const QString &send_string, int waiting_time_max = 5000);
 	// Получает донесение ПК-СЭП
@@ -131,7 +133,9 @@ private slots:
 	void ping();
 	virtual void connectionEstablished();
 	virtual void connectionTerminated();
-
+protected slots:
+	virtual void connectedOnEntry();
+	virtual void disconnectedOnEntry();
 signals:
 	void SEPdata(QString new_data);
 };

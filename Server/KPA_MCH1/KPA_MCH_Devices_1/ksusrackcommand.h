@@ -50,6 +50,7 @@ public:
 	void setArg(const QVariantList & arg) { arg_ = arg; }
 	const QVariantList getArg() { return arg_; }
 	const QByteArray getData() { return data_; }
+	void setData(const QString str) { data_.append(str); }
 	const bool getNeedReport() { return need_report_; }
 	QDataStream stream_;
 
