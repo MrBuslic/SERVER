@@ -72,7 +72,7 @@ class Pksep : public KsusRack
 
 public:
 	Pksep(const QString &ip, quint16 port, QObject *parent = 0);
-	~Pksep();
+	virtual ~Pksep() {}
 		
 	QStringList get_new_state() const { return new_state_; }
 

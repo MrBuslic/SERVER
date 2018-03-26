@@ -136,29 +136,29 @@ void Pksep::ping()
 		//Для вывода данных в клиент
 		//emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font><font color=\"white\">**********</font>Сила тока: <font color=\"green\">%2</font><font color=\"white\">**********</font>Мощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
 		emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
-	}
-	
-	QFile sep_log(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1.txt").arg(QDate::currentDate().toString()));
-	if (sep_log.open(QIODevice::WriteOnly | QIODevice::Text))
-		qDebug() << "Ошибка открытия файла лога ПК-СЭП";
-	else
-	{
-		QTextStream out_log(&sep_log);
-		out_log << QTime::currentTime().toString() << " ";
-		for (int i = 0; i < 4; i++)
+		
+		QFile sep_log(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1.txt").arg(QDate::currentDate().toString()));
+		if (!sep_log.open(QIODevice::Append | QIODevice::Text))
+			qDebug() << "Ошибка открытия файла лога ПК-СЭП";
+		else
 		{
-			if (new_state_[i] == "true")
-				out_log << "1 ";
-			else
-				out_log << "0 ";
+			QTextStream out_log(&sep_log);
+			out_log << QTime::currentTime().toString() << " ";
+			for (int i = 0; i < 4; i++)
+			{
+				if (new_state_[i] == "true")
+					out_log << "1 ";
+				else
+					out_log << "0 ";
+			}
+			for (int j = 4; j < 16; j++)
+			{
+				out_log << QString("%1 ").arg(new_state_[j]);
+			}
+			out_log << endl;
+			sep_log.close();
+			qDebug() << "Лог ПК-СЭП записан";
 		}
-		for (int j = 4; j < 16; j++)
-		{
-			out_log << QString("%1 ").arg(new_state_[j]);
-		}
-		out_log << endl;
-		sep_log.close();
-		qDebug() << "Лог ПК-СЭП записан";
 	}
 }
 
