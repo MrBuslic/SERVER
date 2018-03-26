@@ -243,19 +243,14 @@ public slots:
 	int VYDAT_KU_S(QString IMYA, QString VYX);
 	int NACHAT_VYDACHU_SEK_METOK(QString KANAL);
 	int OSTANOVIT_VYDACHU_SEK_METOK();
-	int NACHAT_PRIEM_ZAPROS_13(QString KANAL);
-	int OSTANOVIT_PRIEM_ZAPROS_13();
-	int PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1);
-	int PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA);
-	int VKLYUCHIT_CIKL_OPROS();
 	int VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA);
-	int ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA);
+	int ZHDAT_SOOBSHHENIE_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA);
+	int RAZRESHIT_PRERYV(QVariantList N1);
 	
 	// Новые операторы ИБКУПИ для ПИ-8
 	int ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA);
 	int NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
 	int OSTANOVIT_PEREDACHU_PI8();
-	int OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA);
 
 	// Операторы контроля телеметрической информации
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
@@ -328,6 +323,41 @@ signals:
 	void changeSPStatus(QString state);
 	void NPKError(int code, QString msg); //Сигнал для вывода сообщения в клиент о внутренней ошибке сервера
 };
+
+// Интерфейс к функциям ИБКУПИ и ИБЦК для работы конечных автоматов
+class IcbkInterface : public StateMachineInterface
+{
+	Q_OBJECT
+public:
+	IcbkInterface(Ibkupi* ibkupi_ptr, Icbk* icbk_ptr);
+	virtual ~IcbkInterface() {};
+	// Отправляет команду в ИБКУПИ
+	virtual quint16 sendCommand(QString command_name, QVariantList arg, bool chain = false) override;
+	// Возвращает СД, полученные в последнем обмене по МКО
+	const virtual QList<quint16> getMkoData() override;
+	// Возвращает СД, полученные с последним сообщением БАЛОИ
+	const virtual QList<quint16> getMessageData() override;
+	// Возвращает значение переменной ИЦБК
+	virtual quint16 getVariable(QString name, quint16 first_index = 0xFFFF, quint16 second_index = 0xFFFF, quint16 third_index = 0xFFFF) override;
+	// Устанавливает значение переменной ИЦБК
+	virtual void setVariable(QString name, quint16 value, quint16 first_index = 0xFFFF, quint16 second_index = 0xFFFF, quint16 third_index = 0xFFFF) override;
+	// Формирует командное слово МКО
+	virtual quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number) override;
+	// Формирует сообщение БАЛОИ
+	virtual QVariantList makeBaloiMessage(quint16 message_code, quint16 length) override;
+	// Пишет в протокол
+	virtual void toProtocol(QString message) override;
+	// Пишет в журнал
+	virtual void toLog(QString message) override;
+	// Сброс признаков
+	virtual void sbrosPriznakov() override;
+	// Формирование СД К-БРТК-А
+	virtual quint16 k_brtk_a(bool LPCH) override;
+private:
+	Ibkupi* ibkupi_;
+	Icbk* icbk_;
+};
+
 
 // Вывод сообщения в лог + возврат кода
 #define LOG_AND_RETURN(msg, code) { toProtocol(msg); return code; }

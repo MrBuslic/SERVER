@@ -91,16 +91,13 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	arg.append(CHSD);
 	arg.append(0); // индекс буфера ОС в ИБКУПИ
 
-	int res = ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
-	if(!res)
-	{
-		arg.clear();
-		arg.append(0);
-		arg.append(ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD));
-		arg.append(0); // индекс буфера МКО в ИБКУПИ
-		res = ibkupi_.sendCommand("Сообщить значение хранимого параметра", true, arg);
-	}
-	return res;
+	ibkupi_.sendCommand("Передать сообщение по МКО", false, arg, true);
+
+	arg.clear();
+	arg.append(0);
+	arg.append(ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD));
+	arg.append(0); // индекс буфера МКО в ИБКУПИ
+	return ibkupi_.sendCommand("Сообщить значение хранимого параметра", true, arg);
 }
 
 int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
@@ -176,116 +173,6 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 	res = ibkupi_.getReport("Состояние ИБКУПИ");
 	showKsusRackMessages(ibkupi_);*/
 	return res;
-}
-
-int MApplication::NACHAT_PRIEM_ZAPROS_13(QString KANAL)
-{
-	int res;
-	quint8 channel = 0x0;
-	if(KANAL == "Основной")
-		channel = 0x1;
-	else if(KANAL == "Резервный")
-			channel = 0x2;
-	else
-	{
-		toProtocol("Неверно задан тип канала");
-		return ARGUMENT_ERROR;	
-	}
-	QVariantList arg;
-	arg.append(channel);
-	res = ibkupi_.sendCommand("Начать приём запрос 13", true, arg);
-	if(!res)
-	{
-		arg.clear();
-		arg.append(2);
-		arg.append(0);
-		res = ibkupi_.sendCommand("Обслуживание сигнала запрос 13", true, arg);
-	}
-	return res;
-}
-
-int MApplication::OSTANOVIT_PRIEM_ZAPROS_13()
-{
-	int res = ibkupi_.sendCommand("Остановить приём Запрос 13", true);
-	ibkupi_.smartSleep(15000); ///// надо ли?
-	if(!res)
-	{
-		res = ibkupi_.sendCommand("Привести в исходное состояние", true);
-	}
-	return res;
-}
-
-int MApplication::PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1)
-{
-	bool argument_error = false;	
-	//if(!ibkupi_.get_message_to_baloi().contains(KOD_SOOBSHHENIYA))
-	//{
-	//	toProtocol("Недопустимое значение аргумента КОД СООБЩЕНИЯ");
-	//	argument_error = true;
-	//}
-	//if(SD1.size() > 47)
-	//{
-	//	toProtocol("Превышено максимальное количество слов данных");
-	//	argument_error = true;
-	//}
-	//if(argument_error)
-	//	return ARGUMENT_ERROR;
-		
-	int res;
-	QList<quint16> baloi_message;
-	ibkupi_.makeBaloiMessage(baloi_message, KOD_SOOBSHHENIYA, SD1);
-	QVariantList message;
-	foreach(quint16 buf, baloi_message)
-		message.append(buf);
-
-	QVariantList arg;
-	arg.append(1);
-	arg.append(baloi_message.size() * 2);
-	arg.append(baloi_message.size() * 2);
-	arg.append(QVariant(message));
-	res = ibkupi_.sendCommand("Установить значение хранимого параметра", true, arg);
-	if(!res)
-	{
-		QVariantList arg;
-		arg.append(1);
-		arg.append(0);
-		res = ibkupi_.sendCommand("Передать сообщение в БАЛОИ", true, arg);
-	}
-	return res;
-}
-
-int MApplication::PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA)
-{
-	bool argument_error = false;
-	//if (!ibkupi_.get_message_from_baloi().contains(KOD_SOOBSHHENIYA))
-	//{
-	//	toProtocol("Недопустимое значение аргумента КОД СООБЩЕНИЯ");
-	//	argument_error = true;
-	//}
-	/*if(!ibkupi_.get_message_from_baloi_list_list().contains(SOOBSHHENIE)) {
-		toProtocol("Недопустимое значение аргумента СООБЩЕНИЕ");	
-		argument_error = true;
-	}*/
-	//if(argument_error)
-	//	return ARGUMENT_ERROR;
-
-	int res;
-	//res = ibkupi_.getReport("Сообщение БАЛОИ", VREMYA_OZHIDANIYA*1000, KOD_SOOBSHHENIYA);
-	////if(!res && (SOOBSHHENIE == "Состояние изделия 14З735" || SOOBSHHENIE == "Текущее состояние изделия 15Э1827")) {
-	////	ibkupi_.sendCommand("Сообщить значение хранимого параметра", SOOBSHHENIE == "Состояние изделия 14З735" ? 104 : 105,(quint32) 0);
-	////	res = ibkupi_.getReport("Значение параметра", 10000);
-	////}
-	////ibkupi_.set_expected_baloi_message(0x0000);
-	//showKsusRackMessages(ibkupi_);
-	
-	return res;
-}
-
-int MApplication::VKLYUCHIT_CIKL_OPROS()
-{
-	QVariantList arg;
-	arg.append(3);
-	return ibkupi_.sendCommand("Циклический опрос МКО", true, arg);
 }
 
 int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
@@ -393,27 +280,6 @@ int MApplication::OSTANOVIT_PEREDACHU_PI8()
 	return res;
 }
 
-int MApplication::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
-{
-	if (checkKsusRackConnection(ibkupi_))  // надо ли?
-		return LOGIC_ERROR;
-	int res;
-	//было
-	//DWORD ibkupi_.smartSleep_time = VREMYA_OZHIDANIYA * 1000;
-	//for (DWORD i = 0; i <= ibkupi_.smartSleep_time; i + 5000)
-	//{
-	//	ibkupi_.smartSleep(i);
-	//предлагаю так
-	for (DWORD i = 0; i <= VREMYA_OZHIDANIYA; i++)
-	{
-		ibkupi_.smartSleep(1000);
-		//res = ibkupi_.getReport("Состояние передачи ПИ8");
-		if (res)
-			break;
-	}
-	return res;
-}
-
 int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
 {
 	QList<quint16> KS;
@@ -423,7 +289,15 @@ int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHID
 	return icbk_.sendDirective(KS, SD, VREMYA_OZHIDANIYA);
 }
 
-int MApplication::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
+int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
 {
-	return 1;
+	QList<quint16> KS;
+	KS.append(0x0001);
+	QList<quint16> SD;
+	return icbk_.sendDirective(KS, SD, VREMYA_OZHIDANIYA);
+}
+
+int MApplication::RAZRESHIT_PRERYV(QVariantList N1)
+{
+	return SUCCESS;
 }

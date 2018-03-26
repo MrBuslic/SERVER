@@ -37,7 +37,7 @@ class KsusRackCommand : public QObject
 	Q_OBJECT
 
 public:
-	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool need_report = true, QObject * parent = 0);
+	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, QObject * parent = 0);
 	KsusRackCommand();
 	KsusRackCommand(const KsusRackCommand & obj);
 	virtual ~KsusRackCommand() {}
@@ -51,6 +51,8 @@ public:
 	const QVariantList getArg() { return arg_; }
 	const QByteArray getData() { return data_; }
 	const bool getNeedReport() { return need_report_; }
+	void setChain(bool chain) { chain_ = chain; }
+	const bool getChain() { return chain_; }
 	QDataStream stream_;
 
 protected:
@@ -60,6 +62,8 @@ protected:
 	QVariantList arg_;
 	QByteArray data_;
 	bool need_report_;
+    // Флаг, определяющий, связана ли команда со следующей в очереди.
+	bool chain_;
 	
 };
 

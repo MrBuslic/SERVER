@@ -619,56 +619,6 @@ int RPC_kpa_mch1_SLOT_Object::OSTANOVIT_VYDACHU_SEK_METOK()
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished OSTANOVIT_VYDACHU_SEK_METOK");
 	return res.toInt();
 }
-int RPC_kpa_mch1_SLOT_Object::NACHAT_PRIEM_ZAPROS_13(QString KANAL)
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	tmp_list << QVariant(KANAL);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call NACHAT_PRIEM_ZAPROS_13");
-	dynamic_call("NACHAT_PRIEM_ZAPROS_13(QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished NACHAT_PRIEM_ZAPROS_13");
-	return res.toInt();
-}
-int RPC_kpa_mch1_SLOT_Object::OSTANOVIT_PRIEM_ZAPROS_13()
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call OSTANOVIT_PRIEM_ZAPROS_13");
-	dynamic_call("OSTANOVIT_PRIEM_ZAPROS_13()", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished OSTANOVIT_PRIEM_ZAPROS_13");
-	return res.toInt();
-}
-int RPC_kpa_mch1_SLOT_Object::PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1)
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	tmp_list << QVariant(KOD_SOOBSHHENIYA);
-	tmp_list << QVariant(SD1);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call PEREDAT_SOOBSHH_BALOI");
-	dynamic_call("PEREDAT_SOOBSHH_BALOI(int, QVariantList)", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished PEREDAT_SOOBSHH_BALOI");
-	return res.toInt();
-}
-int RPC_kpa_mch1_SLOT_Object::PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA)
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	tmp_list << QVariant(KOD_SOOBSHHENIYA);
-	tmp_list << QVariant(VREMYA_OZHIDANIYA);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call PRINYAT_SOOBSHH_BALOI");
-	dynamic_call("PRINYAT_SOOBSHH_BALOI(int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished PRINYAT_SOOBSHH_BALOI");
-	return res.toInt();
-}
-int RPC_kpa_mch1_SLOT_Object::VKLYUCHIT_CIKL_OPROS()
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call VKLYUCHIT_CIKL_OPROS");
-	dynamic_call("VKLYUCHIT_CIKL_OPROS()", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VKLYUCHIT_CIKL_OPROS");
-	return res.toInt();
-}
 int RPC_kpa_mch1_SLOT_Object::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)
 {
 	if(!connected) return 1;
@@ -681,7 +631,7 @@ int RPC_kpa_mch1_SLOT_Object::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int 
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished VYDAT_DIR");
 	return res.toInt();
 }
-int RPC_kpa_mch1_SLOT_Object::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
+int RPC_kpa_mch1_SLOT_Object::ZHDAT_SOOBSHHENIE_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
@@ -689,9 +639,19 @@ int RPC_kpa_mch1_SLOT_Object::ZHDAT_SOOBSHH_CBK(int KOD_SOOBSHHENIYA, QString IN
 	tmp_list << QVariant(INFO);
 	tmp_list << QVariant(PODADRES);
 	tmp_list << QVariant(VREMYA_OZHIDANIYA);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call ZHDAT_SOOBSHH_CBK");
-	dynamic_call("ZHDAT_SOOBSHH_CBK(int, QString, int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished ZHDAT_SOOBSHH_CBK");
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call ZHDAT_SOOBSHHENIE_CBK");
+	dynamic_call("ZHDAT_SOOBSHHENIE_CBK(int, QString, int, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished ZHDAT_SOOBSHHENIE_CBK");
+	return res.toInt();
+}
+int RPC_kpa_mch1_SLOT_Object::RAZRESHIT_PRERYV(QVariantList N1)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(N1);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call RAZRESHIT_PRERYV");
+	dynamic_call("RAZRESHIT_PRERYV(QVariantList)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished RAZRESHIT_PRERYV");
 	return res.toInt();
 }
 int RPC_kpa_mch1_SLOT_Object::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
@@ -722,16 +682,6 @@ int RPC_kpa_mch1_SLOT_Object::OSTANOVIT_PEREDACHU_PI8()
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call OSTANOVIT_PEREDACHU_PI8");
 	dynamic_call("OSTANOVIT_PEREDACHU_PI8()", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished OSTANOVIT_PEREDACHU_PI8");
-	return res.toInt();
-}
-int RPC_kpa_mch1_SLOT_Object::OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA)
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
-	tmp_list << QVariant(VREMYA_OZHIDANIYA);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call OZHIDANIE_OKONCHANIYA_PI8");
-	dynamic_call("OZHIDANIE_OKONCHANIYA_PI8(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished OZHIDANIE_OKONCHANIYA_PI8");
 	return res.toInt();
 }
 int RPC_kpa_mch1_SLOT_Object::KONTROL_OK(QVariantList NOM1_ZNACH1)

@@ -95,17 +95,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VYDAT_KU_S(QString, QString)"] = &Socket_RPC_SLOT_Object::VYDAT_KU_S;
 		operators_map["NACHAT_VYDACHU_SEK_METOK(QString)"] = &Socket_RPC_SLOT_Object::NACHAT_VYDACHU_SEK_METOK;
 		operators_map["OSTANOVIT_VYDACHU_SEK_METOK()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_VYDACHU_SEK_METOK;
-		operators_map["NACHAT_PRIEM_ZAPROS_13(QString)"] = &Socket_RPC_SLOT_Object::NACHAT_PRIEM_ZAPROS_13;
-		operators_map["OSTANOVIT_PRIEM_ZAPROS_13()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PRIEM_ZAPROS_13;
-		operators_map["PEREDAT_SOOBSHH_BALOI(int, QVariantList)"] = &Socket_RPC_SLOT_Object::PEREDAT_SOOBSHH_BALOI;
-		operators_map["PRINYAT_SOOBSHH_BALOI(int, int)"] = &Socket_RPC_SLOT_Object::PRINYAT_SOOBSHH_BALOI;
-		operators_map["VKLYUCHIT_CIKL_OPROS()"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_CIKL_OPROS;
 		operators_map["VYDAT_DIR(QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::VYDAT_DIR;
-		operators_map["ZHDAT_SOOBSHH_CBK(int, QString, int, int)"] = &Socket_RPC_SLOT_Object::ZHDAT_SOOBSHH_CBK;
+		operators_map["ZHDAT_SOOBSHHENIE_CBK(int, QString, int, int)"] = &Socket_RPC_SLOT_Object::ZHDAT_SOOBSHHENIE_CBK;
+		operators_map["RAZRESHIT_PRERYV(QVariantList)"] = &Socket_RPC_SLOT_Object::RAZRESHIT_PRERYV;
 		operators_map["ZAGRUZIT_DANNYE_PI8(QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_DANNYE_PI8;
 		operators_map["NACHAT_PEREDACHU_PI8(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::NACHAT_PEREDACHU_PI8;
 		operators_map["OSTANOVIT_PEREDACHU_PI8()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PEREDACHU_PI8;
-		operators_map["OZHIDANIE_OKONCHANIYA_PI8(int)"] = &Socket_RPC_SLOT_Object::OZHIDANIE_OKONCHANIYA_PI8;
 		operators_map["KONTROL_OK(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_OK;
 		operators_map["KONTROL_OKK(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_OKK;
 		operators_map["CHTENIE_OK(QVariantList&, QVariantList)"] = &Socket_RPC_SLOT_Object::CHTENIE_OK;
@@ -986,91 +981,6 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::NACHAT_PRIEM_ZAPROS_13(QVariantList& _values)
-	{
-		try
-		{
-			QString KANAL = _values.at(0).value<QString>();
-			int res = app->NACHAT_PRIEM_ZAPROS_13(KANAL);
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::OSTANOVIT_PRIEM_ZAPROS_13(QVariantList& _values)
-	{
-		try
-		{
-			int res = app->OSTANOVIT_PRIEM_ZAPROS_13();
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::PEREDAT_SOOBSHH_BALOI(QVariantList& _values)
-	{
-		try
-		{
-			int KOD_SOOBSHHENIYA = _values.at(0).value<int>();
-			QVariantList SD1 = _values.at(1).value<QVariantList>();
-			int res = app->PEREDAT_SOOBSHH_BALOI(KOD_SOOBSHHENIYA, SD1);
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::PRINYAT_SOOBSHH_BALOI(QVariantList& _values)
-	{
-		try
-		{
-			int KOD_SOOBSHHENIYA = _values.at(0).value<int>();
-			int VREMYA_OZHIDANIYA = _values.at(1).value<int>();
-			int res = app->PRINYAT_SOOBSHH_BALOI(KOD_SOOBSHHENIYA, VREMYA_OZHIDANIYA);
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::VKLYUCHIT_CIKL_OPROS(QVariantList& _values)
-	{
-		try
-		{
-			int res = app->VKLYUCHIT_CIKL_OPROS();
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
 	QVariant Socket_RPC_SLOT_Object::VYDAT_DIR(QVariantList& _values)
 	{
 		try
@@ -1090,7 +1000,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::ZHDAT_SOOBSHH_CBK(QVariantList& _values)
+	QVariant Socket_RPC_SLOT_Object::ZHDAT_SOOBSHHENIE_CBK(QVariantList& _values)
 	{
 		try
 		{
@@ -1098,7 +1008,24 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString INFO = _values.at(1).value<QString>();
 			int PODADRES = _values.at(2).value<int>();
 			int VREMYA_OZHIDANIYA = _values.at(3).value<int>();
-			int res = app->ZHDAT_SOOBSHH_CBK(KOD_SOOBSHHENIYA, INFO, PODADRES, VREMYA_OZHIDANIYA);
+			int res = app->ZHDAT_SOOBSHHENIE_CBK(KOD_SOOBSHHENIYA, INFO, PODADRES, VREMYA_OZHIDANIYA);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::RAZRESHIT_PRERYV(QVariantList& _values)
+	{
+		try
+		{
+			QVariantList N1 = _values.at(0).value<QVariantList>();
+			int res = app->RAZRESHIT_PRERYV(N1);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1150,23 +1077,6 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OSTANOVIT_PEREDACHU_PI8();
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::OZHIDANIE_OKONCHANIYA_PI8(QVariantList& _values)
-	{
-		try
-		{
-			int VREMYA_OZHIDANIYA = _values.at(0).value<int>();
-			int res = app->OZHIDANIE_OKONCHANIYA_PI8(VREMYA_OZHIDANIYA);
 			return res;
 		}
 		catch(std::exception &err)

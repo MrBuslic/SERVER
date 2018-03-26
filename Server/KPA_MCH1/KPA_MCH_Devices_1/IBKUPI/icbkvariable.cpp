@@ -60,13 +60,13 @@ IcbkVariable::~IcbkVariable()
 
 int IcbkVariable::setDataBlock(quint16 index, QList<quint16> data)
 {
-	if (data.size() != block_size_)
+	if(data.size() != block_size_)
 		return ARGUMENT_ERROR;
 
-	if ((index < index_range_[0]) || (index > index_range_[1]))
+	if((index < index_range_[0]) || (index > index_range_[1]))
 		return ARGUMENT_ERROR;
 
-	for (int i = 0; i < block_size_; i++)
+	for(int i = 0; i < block_size_; i++)
 	{
 		if ((data[i] < value_range_[0]) || (data[i] > value_range_[1]))
 			return ARGUMENT_ERROR;
@@ -81,7 +81,7 @@ quint16 & IcbkVariable::getData(quint16 first_index, quint16 second_index, quint
 	if((first_index == 0xFFFF) && (second_index == 0xFFFF) && (third_index == 0xFFFF))
 		return data_[0];
 
-	if ((second_index == 0xFFFF) && (third_index == 0xFFFF))
+	if((second_index == 0xFFFF) && (third_index == 0xFFFF))
 		return data_[first_index];
 
 	if(third_index == 0xFFFF)
