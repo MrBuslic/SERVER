@@ -3,40 +3,24 @@
 int MApplication::PODKLYUCHIT_PK_SEP()
 {
 	int res = pksep_.sendCommand("connect", true);
+	
+	QVariantList arg;
+	arg.append("stat");
+	if (pksep_.sendCommand("stat", true, arg))
+		toProtocol("Ошибка запроса состояния ПК-СЭП");
 	res = pksep_.checkConnectedDevices();
 	if(res)
 	{
 		OTKLYUCHIT_PK_SEP();
 		toProtocol("Соединение с ПК-СЭП разорвано");
 	}
-	pksep_.Start_Ping_timer();
+	
 	return res;
-
-	//int res;
-	//if(pksep_.connectToRack())
-	//	res = DRIVER_ERROR;
-	//else {
-	//	res = pksep_.checkConnectedDevices();
-	//	if(res) {
-	//		showKsusRackMessages(pksep_);
-	//		OTKLYUCHIT_PK_SEP();
-	//		toProtocol("Соединение с ПК-СЭП разорвано");
-	//	}
-	//}
-	//showKsusRackMessages(pksep_);
-	//return res;
-	//return 0;
 }
 
 int MApplication::OTKLYUCHIT_PK_SEP()
 {
-	int res = pksep_.sendCommand("disconnect", true);
-	pksep_.Stop_Ping_timer();
-	return res;
-	/*int res = pksep_.disconnectFromRack();
-	showKsusRackMessages(pksep_);
-	return res;*/
-	//return 0;
+	return pksep_.sendCommand("disconnect", true);;
 }
 
 int MApplication::PODAT_PIT_SHA1140()
@@ -46,11 +30,11 @@ int MApplication::PODAT_PIT_SHA1140()
 	QVariantList arg;
 	arg.append("outp:stat 1");
 	int res = pksep_.sendCommand("outp:stat 1", true, arg);
-	if (res)
-	{
-		toProtocol("ошибка при получении состояния пк-сэп при подаче питания ША1140");
-		return res;
-	}
+	arg.clear();
+	arg.append("stat");
+	if (pksep_.sendCommand("stat", true, arg))
+		toProtocol("Ошибка запроса состояния ПК-СЭП");
+	
 	QStringList sep_new_state = pksep_.get_new_state();
 	if (sep_new_state[4].toInt() == 0)
 	{
