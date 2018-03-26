@@ -73,8 +73,7 @@ class Pksep : public KsusRack
 public:
 	Pksep(const QString &ip, quint16 port, QObject *parent = 0);
 	~Pksep();
-	//virtual int connectToRack();
-	
+		
 	QStringList get_new_state() const { return new_state_; }
 
 	// Запускает таймер опроса состояния
@@ -88,19 +87,15 @@ private:
 	// Проверяет выполнение команды на включение/выключение питания
 	int checkPowerCommand(bool status);
 	
-	QString send_string_;
-	// Строка донесения ПК-СЭП
-	//QString report_;
 	// Список строк с текущей конфигурацией ПК-СЭП
 	QStringList current_state_;
 	// Список строк с полученной конфигурацией ПК-СЭП
 	QStringList new_state_;
 	// Список строк с настройками ПК-СЭП для команды изменения настроек
 	QStringList configuration;
-	QTextStream report_textstream_;
+	// таймер опроса состояния
 	QTimer ping_timer_;
-	bool command_sent_;
-	HANDLE can_send_;
+	
 	ksus_rack_codes report_check_;
 	//ERROR_CODES report_check_;
 	quint32 report_message_length_;
@@ -112,31 +107,18 @@ protected:
 public slots:
 	// Проверяет подключение приборов ПК-СЭП
 	int checkConnectedDevices();
-	// Посылает команду на включение/выключение питания
-	int sendPowerCommand(bool status);
-	// Посылает команду на изменение конфигурации источника питания
-	//int sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage);
-	// Посылает "stat" для получения информации о состоянии ПК-СЭП
-	int sendRequest();
-	
-	// Отправляет команду ПК-СЭП
-	//int sendCommand(const QString &send_string, int waiting_time_max = 5000);
-	// Получает донесение ПК-СЭП
-	int getReport(int waiting_time_max = 5000);
 	// Проверяет выполнение команды изменения настроек источника питания
 	int checkConfigurationCommand(QStringList config);
 private slots:
-	// Отправляет команду ПК-СЭП
-	//virtual int send();
-	// Принимает донесение ПК-СЭП
-	//virtual QString receive();
+	// Слот опроса состояния для вывода данных в клиент
 	void ping();
-	virtual void connectionEstablished();
-	virtual void connectionTerminated();
+	
 protected slots:
+	// Переопределение функций ksusrack для управления таймером
 	virtual void connectedOnEntry();
 	virtual void disconnectedOnEntry();
 signals:
+	// Сигнал с данными для клиента
 	void SEPdata(QString new_data);
 };
 

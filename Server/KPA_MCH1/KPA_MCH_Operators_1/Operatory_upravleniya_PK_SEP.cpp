@@ -3,8 +3,7 @@
 int MApplication::PODKLYUCHIT_PK_SEP()
 {
 	int res = pksep_.sendCommand("connect", true);
-	//pksep_.Start_Ping_timer();
-
+	
 	QVariantList arg;
 	arg.append("stat");
 	if (pksep_.sendCommand("stat", true, arg))
@@ -17,32 +16,11 @@ int MApplication::PODKLYUCHIT_PK_SEP()
 	}
 	
 	return res;
-
-	//int res;
-	//if(pksep_.connectToRack())
-	//	res = DRIVER_ERROR;
-	//else {
-	//	res = pksep_.checkConnectedDevices();
-	//	if(res) {
-	//		showKsusRackMessages(pksep_);
-	//		OTKLYUCHIT_PK_SEP();
-	//		toProtocol("Соединение с ПК-СЭП разорвано");
-	//	}
-	//}
-	//showKsusRackMessages(pksep_);
-	//return res;
-	//return 0;
 }
 
 int MApplication::OTKLYUCHIT_PK_SEP()
 {
-	int res = pksep_.sendCommand("disconnect", true);
-	//pksep_.Stop_Ping_timer();
-	return res;
-	/*int res = pksep_.disconnectFromRack();
-	showKsusRackMessages(pksep_);
-	return res;*/
-	//return 0;
+	return pksep_.sendCommand("disconnect", true);;
 }
 
 int MApplication::PODAT_PIT_SHA1140()
