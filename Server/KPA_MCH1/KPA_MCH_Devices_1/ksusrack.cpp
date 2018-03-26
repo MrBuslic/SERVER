@@ -337,8 +337,8 @@ void KsusRack::removeCommandFromQueue(bool emit_signal)
 		emit commands(command); // удаляем команду из очереди
 	if(command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
-	else
-		command->deleteLater(); // после проброса сигнала команда удалится из памяти
+	//else
+	//	command->deleteLater(); // после проброса сигнала команда удалится из памяти
 
 	// Если команда выполнилась с ошибкой, и следующая команда связана с ней, удаляем следующую
 	if(command->getStatus() != ksus_rack_codes::success && command->getChain())
