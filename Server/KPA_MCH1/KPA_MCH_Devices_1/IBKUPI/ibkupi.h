@@ -104,7 +104,6 @@ private slots:
 signals:
 	void startTimer();
 	void stopTimer();
-	void mkoBuferData(QVariant sd);
 };
 
 #endif

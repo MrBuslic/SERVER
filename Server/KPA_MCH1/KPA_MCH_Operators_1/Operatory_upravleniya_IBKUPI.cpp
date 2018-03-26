@@ -119,7 +119,7 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 	arg.append(A);
 	arg.append(0);
 	arg.append(ibkupi_.get_f4commands_list().value(IMYA));
-
+	arg.append(0); // индекс буфера ОС в ИБКУПИ
 	return ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
 }
 

@@ -4,7 +4,7 @@
 #define KSUSRACKCOMMAND_H_
 
 #include <QDataStream>
-//#include <QString>
+#include <QString>
 #include <QStringList>
 
 enum ksus_rack_codes
@@ -30,12 +30,14 @@ enum ERROR_CODES
 	DRIVER_ERROR
 };
 
+#define NULL_COMMAND 0xFFFF0000
+
 class KsusRackCommand : public QObject
 {
 	Q_OBJECT
 
 public:
-	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool need_report = true, QObject * parent = 0);
+	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, QObject * parent = 0);
 	KsusRackCommand();
 	KsusRackCommand(const KsusRackCommand & obj);
 	virtual ~KsusRackCommand() {}
@@ -48,7 +50,10 @@ public:
 	void setArg(const QVariantList & arg) { arg_ = arg; }
 	const QVariantList getArg() { return arg_; }
 	const QByteArray getData() { return data_; }
+	void setData(const QString str) { data_.append(str); }
 	const bool getNeedReport() { return need_report_; }
+	void setChain(bool chain) { chain_ = chain; }
+	const bool getChain() { return chain_; }
 	QDataStream stream_;
 
 protected:
@@ -58,6 +63,8 @@ protected:
 	QVariantList arg_;
 	QByteArray data_;
 	bool need_report_;
+    // Флаг, определяющий, связана ли команда со следующей в очереди.
+	bool chain_;
 	
 };
 

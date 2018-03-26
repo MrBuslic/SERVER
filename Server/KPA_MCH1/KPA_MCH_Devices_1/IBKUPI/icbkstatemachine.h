@@ -63,7 +63,7 @@ public:
 
 public slots:
 	virtual void start();
-	void checkCommand(KsusRackCommand* command);
+	void checkCommand(QObject* ptr);
 	
 protected:
 	StateMachineInterface* methods_interface_;
@@ -84,7 +84,7 @@ private slots:
 
 signals:
 	void nexts();
-	void commands(KsusRackCommand* command);
+	void commands(QObject* command);
 };
 
 // Конечный автомат ИЦБК верхнего уровня, базовый класс

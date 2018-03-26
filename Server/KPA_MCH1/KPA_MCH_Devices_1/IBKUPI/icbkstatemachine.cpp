@@ -64,7 +64,7 @@ void IcbkStateMachine::addIcbkMachine(IcbkStateMachine* machine)
 	// связываем сигнал об остановке дочернего автомата с родительским
 	connect(machine, SIGNAL(stopped()), this, SLOT(stop()));
 	// передаём сигнал о команде ИБКУПИ в дочерний автомат
-	connect(this, SIGNAL(commands(KsusRackCommand*)), machine, SLOT(checkCommand(KsusRackCommand*)));
+	connect(this, SIGNAL(commands(QObject*)), machine, SLOT(checkCommand(QObject*)));
 }
 
 void IcbkStateMachine::makeTransitions()
@@ -93,8 +93,9 @@ void IcbkStateMachine::setInterface(StateMachineInterface * ptr)
 		buf->setInterface(ptr);
 }
 
-void IcbkStateMachine::checkCommand(KsusRackCommand* command)
+void IcbkStateMachine::checkCommand(QObject* ptr)
 {
+	KsusRackCommand* command = static_cast<KsusRackCommand*>(ptr);
 	// Сигнал с командой ИБКУПИ не передаётся дочерним автоматам, если главный не запущен
 	if(this->isRunning())
 		emit commands(command);

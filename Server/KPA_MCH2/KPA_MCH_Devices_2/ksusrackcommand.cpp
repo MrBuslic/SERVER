@@ -3,13 +3,14 @@
 #include <QtCore>
 #include "ksusrackcommand.h"
 
-KsusRackCommand::KsusRackCommand(quint16 number, QString name, QVariantList arg, bool need_report, QObject * parent) :
+KsusRackCommand::KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, QObject * parent) :
 	QObject(parent),
 	number_(number),
 	name_(name),
 	arg_(arg),
 	status_(ksus_rack_codes::new_command),
 	data_(),
+	chain_(chain),
 	need_report_(need_report),
 	stream_(&data_, QIODevice::ReadWrite)
 {
@@ -22,6 +23,7 @@ KsusRackCommand::KsusRackCommand() :
 	arg_(QList<QVariant>()),
 	status_(ksus_rack_codes::new_command),
 	data_(),
+	chain_(false),
 	need_report_(true),
 	stream_(&data_, QIODevice::ReadWrite)
 {
@@ -35,6 +37,7 @@ KsusRackCommand::KsusRackCommand(const KsusRackCommand & obj) :
 	name_ = obj.name_;
 	arg_ = obj.arg_;
 	status_ = obj.status_;
+	chain_ = obj.chain_;
 	need_report_ = obj.need_report_;
 	if (obj.data_.size() == 0)
 		data_.resize(0);
@@ -54,6 +57,7 @@ KsusRackCommand & KsusRackCommand::operator=(const KsusRackCommand & obj)
 	name_ = obj.name_;
 	arg_ = obj.arg_;
 	status_ = obj.status_;
+	chain_ = obj.chain_;
 	need_report_ = obj.need_report_;
 	if (obj.data_.size() == 0)
 		data_.resize(0);

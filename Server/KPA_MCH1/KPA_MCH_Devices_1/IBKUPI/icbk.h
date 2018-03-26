@@ -74,7 +74,7 @@ signals:
 	void toLogs(QString message);
 	void mkoBuferData(QVariantList sd);
 	void directive();
-	void ibkupiCommands(KsusRackCommand* command);
+	void ibkupiCommands(QObject* command);
 };
 
 

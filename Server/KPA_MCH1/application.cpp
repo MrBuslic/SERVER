@@ -98,14 +98,14 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	connect(&icbk_, SIGNAL(toLogs(QString)), this, SLOT(toLog(QString)));
 	//connect(&ibkupi_, SIGNAL(mkoBuferData(QVariantList)), &icbk_, SLOT(setMkoBufer(QVariantList)));
 	connect(&icbk_, SIGNAL(mkoBuferData(QVariantList)), &ibkupi_, SLOT(setMkoBufer(QVariantList)));
-	connect(&ibkupi_, SIGNAL(commands(KsusRackCommand *)), &icbk_, SIGNAL(ibkupiCommands(KsusRackCommand *)));
+	//connect(&ibkupi_, SIGNAL(commands(QObject*)), &icbk_, SIGNAL(ibkupiCommands(QObject*))); !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);
-	connect(signalObj, SIGNAL(client_list_updated(QStringList)),		this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
+	connect(signalObj, SIGNAL(client_list_updated(QStringList)), this, SIGNAL(client_list_updated(QStringList)), Qt::DirectConnection);
 	connect(&pksep_, SIGNAL(SEPdata(QString)), this, SLOT(newSEPdata(QString)));
 
 

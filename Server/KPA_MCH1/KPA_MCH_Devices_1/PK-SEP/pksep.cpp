@@ -34,7 +34,9 @@ KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList 
 	new_command->setNumber(number);
 
 	QString tmp_str = arg[0].toString();
-	new_command->setData(tmp_str);
+	QByteArray buf;
+	buf.append(tmp_str);
+	new_command->addData(buf);
 	return new_command;
 }
 

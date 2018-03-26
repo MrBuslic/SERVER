@@ -245,7 +245,7 @@ void KsusRack::timeoutOnEntry()
 
 void KsusRack::readyReadWaitingOnEntry()
 {
-	qDebug() << objectName() << ":" << "ready_read_waiting state" << timeStamp();
+	//qDebug() << objectName() << ":" << "ready_read_waiting state" << timeStamp();
 	if(bytesAvailable())
 		emit readyRead();
 }

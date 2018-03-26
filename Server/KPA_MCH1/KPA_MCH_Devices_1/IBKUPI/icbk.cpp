@@ -34,22 +34,6 @@ void Icbk::createCodeLists()
 	operation_code_list_[command_code_list_[2]] << 0x10 << 0x11 << 0x13 << 0x14 << 0x15 << 0x16 << 0x17 << 0x18 << 0x19 << 0x1A << 0x1B;
 }
 
-//QString Icbk::makeSdString(QList<quint16> sd)
-//{
-//	QString str = "";
-//	QChar fill_ch = '0';
-//
-//	for (int i = 0; i<sd.length(); i++)
-//	{
-//		if (i && !(i % 4))
-//			str.append(" ");
-//		str.append(QString(" %1").arg(sd[i], 4, 16, fill_ch));
-//		if (i == 15)
-//			str.append('\n');
-//	}
-//	return str.toUpper();
-//}
-
 void Icbk::createVariables()
 {
 	QList<quint16> size;
@@ -260,8 +244,8 @@ void Icbk::makeMachinesMap()
 
 	foreach(QStateMachine* buf, operator_machines_)
 	{
-		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand*)), buf, SLOT(checkCommand(KsusRackCommand*)));
-		connect(buf, SIGNAL(machineEndeds(int result)), this, SLOT(operatorMachineEnded(int result)));
+		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
 	}
 
 	message_machines_.insert(0xC011, new MessageMachine(0xC011, this));

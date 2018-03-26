@@ -17,7 +17,7 @@ kop_(0)
 }
 
 PkmtCommand::PkmtCommand(quint16 number, QString name, quint8 kop, QVariantList arg, QObject *parent) :
-KsusRackCommand(number, name, arg, true, parent),
+KsusRackCommand(number, name, arg, false, true, parent),
 kop_(kop)
 //message_block_(nullptr),
 //message_stream_(&message_block_, QIODevice::WriteOnly)
