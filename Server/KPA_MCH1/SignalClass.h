@@ -135,7 +135,7 @@ public slots:
 	 */
 	void toLog(const QString& message)
 	{
-		emit toLogs(time_stamp() + message);
+		emit toLogs(time_stamp() + message, 2/*ClientMessage::msgDebugLogging*/);
 	}
 	
 	/**
@@ -173,7 +173,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
 	 *	\param key - имя устройства

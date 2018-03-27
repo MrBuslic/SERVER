@@ -302,7 +302,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства

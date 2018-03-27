@@ -644,10 +644,12 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	if (kop == 0x13 || kop == 0x15)
 		new_command->stream_ << quint16(arg[0].toUInt());
 	// Передать сообщение БАЛОИ
+	/*
 	if (kop == 0x53 && arg[0].toUInt() == 1)
 		new_command->stream_ << quint8(arg[0].toUInt()) << quint8(arg[1].toUInt());
 	if (kop == 0x53 && arg[0].toUInt() == 2)
 		new_command->stream_ << quint8(arg[0].toUInt()) << quint8(arg[1].toUInt());
+	*/
 	if (kop == 0x56)
 		new_command->stream_ << quint8(arg[0].toUInt()) << quint16(arg[1].toUInt());
 	//if (filename != nullptr)

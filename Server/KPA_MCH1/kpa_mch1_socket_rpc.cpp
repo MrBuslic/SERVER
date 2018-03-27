@@ -167,7 +167,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(timeStamp(QString&)), this, SLOT(timeStamp(QString&)));
 		disconnect(app, SIGNAL(QueryOption(QString, int&)), this, SLOT(QueryOption(QString, int&)));
 		disconnect(app, SIGNAL(toProtocols(QString)), this, SLOT(toProtocols(QString)));
-		disconnect(app, SIGNAL(toLogs(QString)), this, SLOT(toLogs(QString)));
+		disconnect(app, SIGNAL(toLogs(QString, int)), this, SLOT(toLogs(QString, int)));
 		disconnect(app, SIGNAL(toLogsList(QVariantList)), this, SLOT(toLogsList(QVariantList)));
 		disconnect(app, SIGNAL(changeStatus(QString, QString, QString)), this, SLOT(changeStatus(QString, QString, QString)));
 		disconnect(app, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(emitAskReconnect(QString, int&)));
@@ -184,8 +184,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("QueryOption(QString, int&)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(toProtocols(QString)), this, SLOT(toProtocols(QString)), Qt::DirectConnection);
 		data_map.insert("toProtocols(QString)", std::shared_ptr<SignalData>(new SignalData()));
-		connect(app, SIGNAL(toLogs(QString)), this, SLOT(toLogs(QString)), Qt::DirectConnection);
-		data_map.insert("toLogs(QString)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(toLogs(QString, int)), this, SLOT(toLogs(QString, int)), Qt::DirectConnection);
+		data_map.insert("toLogs(QString, int)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(toLogsList(QVariantList)), this, SLOT(toLogsList(QVariantList)), Qt::DirectConnection);
 		data_map.insert("toLogsList(QVariantList)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(changeStatus(QString, QString, QString)), this, SLOT(changeStatus(QString, QString, QString)), Qt::DirectConnection);
@@ -393,15 +393,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocols finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::toLogs(QString message)
+	void Socket_RPC_SIGNAL_Object::toLogs(QString message, int msgType)
 	{
-		auto& descriptor = *data_map["toLogs(QString)"].get();
+		auto& descriptor = *data_map["toLogs(QString, int)"].get();
 		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
-		tmp_stream << QString("toLogs(QString)");
+		tmp_stream << QString("toLogs(QString, int)");
 		tmp_stream << message;
+		tmp_stream << msgType;
 		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLogs").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);

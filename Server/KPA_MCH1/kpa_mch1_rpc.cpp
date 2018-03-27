@@ -81,7 +81,7 @@ void RPC_kpa_mch1_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toLogs)) {
 		SRPCSignalClass::Instance().toLog("toLogs connected");
-		emit connect_signal("toLogs(QString)", true);
+		emit connect_signal("toLogs(QString, int)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toLogsList)) {
@@ -134,7 +134,7 @@ void RPC_kpa_mch1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toLogs)) {
 		SRPCSignalClass::Instance().toLog("toLogs disconnected");
-		//emit connect_signal("toLogs(QString)", false);
+		//emit connect_signal("toLogs(QString, int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch1_SIGNAL_Object::toLogsList)) {
@@ -253,11 +253,13 @@ void RPC_kpa_mch1_SIGNAL_Object::read_data()
 				_sock->waitForBytesWritten(3000);
 				SRPCSignalClass::Instance().toLog("kpa_mch1 signal finished " + op_name);
 			}
-			if (op_name == "toLogs(QString)")
+			if (op_name == "toLogs(QString, int)")
 			{
 				QString message;
 				tmp_stream >> message;
-				emit toLogs(message);
+				int msgType;
+				tmp_stream >> msgType;
+				emit toLogs(message, msgType);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;

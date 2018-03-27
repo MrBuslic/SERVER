@@ -38,6 +38,7 @@ void IcbkStateMachine::addIcbkState(SMFunc function)
 
 void IcbkStateMachine::start()
 {
+	command_numbers_.clear();
 	result_ = 1;
 	QStateMachine::start();
 }
@@ -77,7 +78,7 @@ void IcbkStateMachine::makeTransitions()
 	}
 		
 	// переход в финальное состояние родительского автомата
-	states_.last()->addTransition(this, SIGNAL(finished()), final);
+	states_.last()->addTransition(states_.last(), SIGNAL(finished()), final);
 	// При переходе в финальное состояние проставляем результат работы автомата
 	connect(final, SIGNAL(entered()), this, SLOT(setSuccess()));
 
@@ -111,7 +112,7 @@ void IcbkStateMachine::checkCommand(QObject* ptr)
 											break;
 			case ksus_rack_codes::connection_error:
 			case ksus_rack_codes::timeout:
-			case ksus_rack_codes::error:	command_numbers_.dequeue();
+			case ksus_rack_codes::error:	//command_numbers_.clear(); Странная штука с постановкой номера в commands_number
 											stop();
 											break;
 			default: break;
@@ -162,6 +163,8 @@ void MessageMachine::end()
 
 	if(result_)
 		methods_interface_->toProtocol(QString("Ошибка при обработке сообщения БАЛОИ %1").arg(this->objectName()));
+
+	TopLevelMachine::end();
 }
 
 // Включение приёма СП13
@@ -176,14 +179,15 @@ Vkl13Machine::Vkl13Machine(quint8 channel, QObject* parent) :
 
 void Vkl13Machine::state_1()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	QVariantList arg;
 	arg.append(channel_);
-	command_numbers_.enqueue(methods_interface_->sendCommand("Начать приём запрос 13", arg, true));
+	command_numbers_.enqueue(methods_interface_->sendCommand("Начать приём Запрос 13", arg, true));
 
 	arg.clear();
 	arg.append(2);
 	arg.append(0);
-	command_numbers_.enqueue(methods_interface_->sendCommand("Обслуживание сигнала запрос 13", arg));
+	command_numbers_.enqueue(methods_interface_->sendCommand("Обслуживание сигнала Запрос 13", arg));
 }
 
 // Отключение приёма СП13

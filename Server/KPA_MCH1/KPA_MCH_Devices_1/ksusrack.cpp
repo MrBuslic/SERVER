@@ -303,9 +303,9 @@ KsusRackCommand * KsusRack::addCommand(QString name, QVariantList arg, bool chai
 			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain);
 		command_queue_.enqueue(new_command);
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
-		if(!chain)
-			emit commands((QObject *)command_queue_.head());
 	}
+	if (!chain)
+		emit commands((QObject *) new_command);
 	return new_command;
 }
 

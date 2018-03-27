@@ -29,7 +29,9 @@ public:
 
 private:
 	QList<quint8> command_code_list_;
-	QMap<quint8, QList<quint8>> operation_code_list_;
+	// Для каждого кода команды хранится список из допустимых кодов операции и количества дополнительных слов данных (кроме первого) выполнения операции
+	QMap<quint8, QMap<quint8, quint8>> operation_code_list_;
+	void insertOperation(quint8 command, quint8 operation, quint8 arguments_number);
 	// переменные, используемые имитатором ЦБК
 	QMap<QString, IcbkVariable>variables_;
 	QList<quint16> message_to_baloi_list_;

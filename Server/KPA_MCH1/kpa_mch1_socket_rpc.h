@@ -38,7 +38,7 @@ public slots:
 	void timeStamp(QString& tim_str);
 	void QueryOption(QString message, int& accepted);
 	void toProtocols(QString message);
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	void toLogsList(QVariantList message_list);
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);

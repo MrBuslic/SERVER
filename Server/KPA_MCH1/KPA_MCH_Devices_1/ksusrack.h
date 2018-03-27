@@ -46,7 +46,7 @@ protected:
 		QStateMachine::SignalEvent* signal_event = static_cast<QStateMachine::SignalEvent*>(e);
 		QString name = signal_event->arguments().at(0).value<KsusRackCommand *>()->getName();
 		quint16 result = signal_event->arguments().at(0).value<KsusRackCommand *>()->getStatus();
-		qDebug() << "eventTest" << command_name_ << name << result;
+		//qDebug() << "eventTest" << command_name_ << name << result;
 		if((name != "connect") && (name != "disconnect"))
 			name = "ksusrack";
 		return ((name == command_name_) && ((result_ == 0xFFFF) ? true : (result == result_)));
