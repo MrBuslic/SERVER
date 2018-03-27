@@ -44,7 +44,6 @@ protected:
 		if(!QSignalTransition::eventTest(e))
 			return false;
 		QStateMachine::SignalEvent* signal_event = static_cast<QStateMachine::SignalEvent*>(e);
-		//qDebug() << "commandSignalTransition started";
 		QString name = signal_event->arguments().at(0).value<KsusRackCommand *>()->getName();
 		quint16 result = signal_event->arguments().at(0).value<KsusRackCommand *>()->getStatus();
 		qDebug() << "eventTest" << command_name_ << name << result;

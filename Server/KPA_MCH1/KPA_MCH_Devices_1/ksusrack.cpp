@@ -67,12 +67,13 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	// connecting
 	connecting->addTransition(this, SIGNAL(connected()), processing_report);
 
+	// Сначала следует добавлять наиболее частые для конкретного состояния переходы
 	// connected
-	CommandSignalTransition* connected_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "connect");
+	CommandSignalTransition* connected_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), sending, "ksusrack");
 	connected->addTransition(connected_1);
-	CommandSignalTransition* connected_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnecting, "disconnect");
+	CommandSignalTransition* connected_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "connect");
 	connected->addTransition(connected_2);
-	CommandSignalTransition* connected_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), sending, "ksusrack");
+	CommandSignalTransition* connected_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnecting, "disconnect");
 	connected->addTransition(connected_3);
 
 	// disconnecting
@@ -90,13 +91,13 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	ready_read_waiting->addTransition(this, SIGNAL(readyRead()), processing_report);
 
 	// processing report
-	CommandSignalTransition* processing_report_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connected, "connect", ksus_rack_codes::success);
+	CommandSignalTransition* processing_report_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnected, "ksusrack", ksus_rack_codes::connection_error);
 	processing_report->addTransition(processing_report_1);
-	CommandSignalTransition* processing_report_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnected, "disconnect", ksus_rack_codes::success);
+	CommandSignalTransition* processing_report_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connected, "ksusrack");
 	processing_report->addTransition(processing_report_2);
-	CommandSignalTransition* processing_report_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnected, "ksusrack", ksus_rack_codes::connection_error);
+	CommandSignalTransition* processing_report_3 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connected, "connect", ksus_rack_codes::success);
 	processing_report->addTransition(processing_report_3);
-	CommandSignalTransition* processing_report_4 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connected, "ksusrack");
+	CommandSignalTransition* processing_report_4 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), disconnected, "disconnect", ksus_rack_codes::success);
 	processing_report->addTransition(processing_report_4);
 	processing_report->addTransition(this, SIGNAL(reports()), ready_read_waiting_h);
 
@@ -302,8 +303,9 @@ KsusRackCommand * KsusRack::addCommand(QString name, QVariantList arg, bool chai
 			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain);
 		command_queue_.enqueue(new_command);
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
+		if(!chain)
+			emit commands((QObject *)command_queue_.head());
 	}
-	emit commands((QObject *)new_command);
 	return new_command;
 }
 
@@ -337,8 +339,8 @@ void KsusRack::removeCommandFromQueue(bool emit_signal)
 		emit commands(command); // удаляем команду из очереди
 	if(command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
-	//else
-	//	command->deleteLater(); // после проброса сигнала команда удалится из памяти
+	else
+		command->deleteLater(); // после проброса сигнала команда удалится из памяти
 
 	// Если команда выполнилась с ошибкой, и следующая команда связана с ней, удаляем следующую
 	if(command->getStatus() != ksus_rack_codes::success && command->getChain())
