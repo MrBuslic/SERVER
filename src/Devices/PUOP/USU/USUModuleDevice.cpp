@@ -17,7 +17,7 @@ code_group(USU_1, USU_2, 1, true)
 
 void USUModuleDevice::init()
 {
-	ols()->gsch_init();
+	ols()->usu_init();
 	ols()->set_mask(code_group.get_mask()[0]);
 }
 
@@ -57,7 +57,7 @@ void USUModuleDevice::read_data(int count, bool raz)
 {
 	VERY_LONG* tmp_arr = new VERY_LONG[count];
 
-	ols()->read_channels(count, tmp_arr);
+	ols()->read_channels(count, tmp_arr, true);
 	
 	if (raz)
 	{
