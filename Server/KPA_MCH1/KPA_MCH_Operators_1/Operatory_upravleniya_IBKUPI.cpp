@@ -271,13 +271,7 @@ int MApplication::OSTANOVIT_PEREDACHU_PI8()
 	if (checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
 	
-	int res = ibkupi_.sendCommand("Остановить передачу ПИ8", true);
-	/*if (!res)
-	{
-		ibkupi_.sendCommand("Привести в исходное состояние");
-		res = ibkupi_.getReport("Состояние ИБКУПИ");
-	}*/
-	return res;
+	return ibkupi_.sendCommand("Остановить передачу ПИ8", true);
 }
 
 int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)

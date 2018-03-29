@@ -275,6 +275,11 @@ void Icbk::makeMachinesMap()
 	}
 
 	message_machines_.insert(0xC011, new MessageMachine(0xC011, this));
+	message_machines_.insert(0x8B5A, new MessageMachine(0x8B5A, this));
+	message_machines_.insert(0x8D5C, new MessageMachine(0x8D5C, this));
+	message_machines_.insert(0xCF1E, new MessageMachine(0xCF1E, this));
+	message_machines_.insert(0x1728, new MessageMachine(0x1728, this));
+
 	message_machines_.insert(0xC312, new C312Machine(this));
 	message_machines_.insert(0xA524, new A524Machine(this));
 	message_machines_.insert(0xC514, new C514Machine(this));
@@ -283,7 +288,7 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xC918, new C918Machine(this));
 	message_machines_.insert(0xD233, new D233Machine(this));
 	message_machines_.insert(0xD435, new D435Machine(this));
-	message_machines_.insert(0x8B5A, new MessageMachine(0x8B5A, this));
+
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
