@@ -26,6 +26,7 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 			qDebug() << "Директория журнала ПК-СЭП - ошибка создания";
 		}
 	}
+	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1 %2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh:mm:ss")));
 }
 
 KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg)
@@ -34,9 +35,9 @@ KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList 
 	new_command->setNumber(number);
 
 	QString tmp_str = arg[0].toString();
-	QByteArray buf;
-	buf.append(tmp_str);
-	new_command->addData(buf);
+	QByteArray tmp_arr;
+	tmp_arr.append(tmp_str);
+	new_command->setData(tmp_arr);
 	return new_command;
 }
 
@@ -131,7 +132,7 @@ void Pksep::ping()
 
 	if (new_state_.size())
 	{
-		float watt_temp = new_state_[12].toFloat() * new_state_[11].toFloat();
+		float watt_temp = round((new_state_[12].toFloat() * new_state_[11].toFloat()) * 100) / 100;
 		QString spacer1 = "______";
 		QString spacer2 = "________";
 		QString spacer3 = "______";
@@ -139,13 +140,13 @@ void Pksep::ping()
 		//emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font><font color=\"white\">**********</font>Сила тока: <font color=\"green\">%2</font><font color=\"white\">**********</font>Мощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
 		emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
 		
-		QFile sep_log(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1.txt").arg(QDate::currentDate().toString()));
+		QFile sep_log(sep_log_filename_);
 		if (!sep_log.open(QIODevice::Append | QIODevice::Text))
 			qDebug() << "Ошибка открытия файла лога ПК-СЭП";
 		else
 		{
 			QTextStream out_log(&sep_log);
-			out_log << QTime::currentTime().toString() << " ";
+			out_log << QTime::currentTime().toString() << " " << qSetFieldWidth(5) << left;
 			for (int i = 0; i < 4; i++)
 			{
 				if (new_state_[i] == "true")
@@ -153,7 +154,7 @@ void Pksep::ping()
 				else
 					out_log << "0 ";
 			}
-			for (int j = 4; j < 16; j++)
+			for (int j = 4; j < new_state_.size(); j++)
 			{
 				out_log << QString("%1 ").arg(new_state_[j]);
 			}

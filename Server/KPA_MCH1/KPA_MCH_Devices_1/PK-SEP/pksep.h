@@ -95,7 +95,8 @@ private:
 	QStringList configuration;
 	// таймер опроса состояния
 	QTimer ping_timer_;
-	
+	// имя файла для записи лога ПК-СЭП, формируется при каждом запуске сервера, дата+время
+	QString sep_log_filename_;
 	ksus_rack_codes report_check_;
 	//ERROR_CODES report_check_;
 	quint32 report_message_length_;

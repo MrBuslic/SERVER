@@ -21,7 +21,7 @@ public:
 	const QString& get_message() const { return received_message_; };
 	const int get_freq_output(int freq_input) const;
 	const QMap<QString, quint16> get_sa_map() { return sa_map_; }
-
+	
 private:
 	QString received_message_;
 	HANDLE message_ready_;
