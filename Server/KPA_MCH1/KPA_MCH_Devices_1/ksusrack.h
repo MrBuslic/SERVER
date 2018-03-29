@@ -113,7 +113,6 @@ protected slots:
 	virtual void disconnectingOnEntry();
 	virtual void readyReadWaitingOnEntry();
 	virtual void timeoutOnEntry();
-	void test(QByteArray message) { qDebug() << "message: " << message.size() << timeStamp(); }
 	virtual QString receive() { return ""; }
 	virtual void ksusrackError(QString error_string = "", bool emit_signal = true);
 	void removeCommandFromQueue(bool emit_signal = true);

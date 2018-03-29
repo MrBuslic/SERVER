@@ -59,7 +59,6 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 	arg.append(false);
 	arg.append(A);
 	arg.append(P_A);
-	arg.append(SD1.size());
 	arg.append(QVariant(SD1));
 	arg.append(0); // индекс буфера ОС в ИБКУПИ
 
@@ -148,7 +147,7 @@ int MApplication::NACHAT_VYDACHU_SEK_METOK(QString KANAL)
 {
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-	ibkupi_.start_timer();
+	//ibkupi_.start_timer();
 	/*
 	if(!ibkupi_.get_sec_marks_channel_list().contains(KANAL)) {
 		toProtocol("Недопустимое значение аргумента КАНАЛ");
@@ -167,7 +166,7 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 {
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-	ibkupi_.stop_timer();
+	//ibkupi_.stop_timer();
 	int res = 0;
 	/*ibkupi_.sendCommand("Остановить выдачу секундных меток");
 	res = ibkupi_.getReport("Состояние ИБКУПИ");

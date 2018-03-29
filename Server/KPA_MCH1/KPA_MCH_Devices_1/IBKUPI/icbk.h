@@ -63,7 +63,7 @@ private:
 	//QString makeSdString(QList<quint16> sd);
 
 public slots:
-	void processBaloiMessage(QByteArray message);
+	void processBaloiMessage(quint16 ticket, QList<quint16> sd);
 
 private slots:
 	void toProtocol(QString message) { emit toProtocols(message); }

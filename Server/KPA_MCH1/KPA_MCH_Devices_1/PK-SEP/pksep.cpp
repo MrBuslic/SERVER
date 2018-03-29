@@ -26,10 +26,10 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 			qDebug() << "Директория журнала ПК-СЭП - ошибка создания";
 		}
 	}
-	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1 %2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh:mm:ss")));
+	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1_%2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh.mm.ss")));
 }
 
-KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg)
+KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
 {
 	KsusRackCommand * new_command = new KsusRackCommand();
 	new_command->setNumber(number);
@@ -118,7 +118,7 @@ int Pksep::processReport(KsusRackCommand * command)
 	tmp_rep_str.chop(2);
 	tmp_rep_str.replace(",", ".");
 	new_state_ = tmp_rep_str.split(';', QString::SkipEmptyParts);
-	qDebug() << "report";
+	//qDebug() << "report";
 	current_state_ = new_state_;
 	report_check_ = ksus_rack_codes::success;
 	return  report_check_;
@@ -146,7 +146,7 @@ void Pksep::ping()
 		else
 		{
 			QTextStream out_log(&sep_log);
-			out_log << QTime::currentTime().toString() << " " << qSetFieldWidth(5) << left;
+			out_log << QTime::currentTime().toString() << " " ;
 			for (int i = 0; i < 4; i++)
 			{
 				if (new_state_[i] == "true")
@@ -154,13 +154,14 @@ void Pksep::ping()
 				else
 					out_log << "0 ";
 			}
-			for (int j = 4; j < new_state_.size(); j++)
+			out_log << QString(new_state_[4]) << " " << qSetFieldWidth(6) << left;
+			for (int j = 5; j < new_state_.size(); j++)
 			{
-				out_log << QString("%1 ").arg(new_state_[j]);
+				out_log << QString("%1").arg(new_state_[j]);
 			}
-			out_log << endl;
+			out_log << qSetFieldWidth(0) << endl;
 			sep_log.close();
-			qDebug() << "Лог ПК-СЭП записан";
+			//qDebug() << "Лог ПК-СЭП записан";
 		}
 	}
 }

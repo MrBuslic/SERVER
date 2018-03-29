@@ -102,7 +102,7 @@ private:
 	quint32 report_message_length_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
 	virtual QString receive();
 
 public slots:

@@ -4,7 +4,7 @@
 
 #include <QtCore>
 
-QMap<QString, quint16> IbkupiCommand::report_list_ = QMap<QString, quint16>();
+QMap<QString, quint8> IbkupiCommand::report_list_ = QMap<QString, quint8>();
 
 IbkupiCommand::IbkupiCommand(quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1, quint32 check_field2, QObject *parent) :
 KsusRackCommand(number, name, arg, false, true, parent),

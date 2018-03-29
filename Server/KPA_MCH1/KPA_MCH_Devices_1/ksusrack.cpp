@@ -19,6 +19,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	machine_(this)
 {
 	this->QObject::setObjectName(name);
+	setReadBufferSize(0);
 	timer_.setSingleShot(true);
 
 	connection_commands_list_.append("connect");
@@ -110,8 +111,6 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	timeout->addTransition(timeout_3);
 
 	machine_.start();
-
-	connect(this, SIGNAL(messages(QByteArray)), this, SLOT(test(QByteArray)));
 }
 
 KsusRack::~KsusRack()
@@ -184,6 +183,7 @@ void KsusRack::processingReportOnEntry()
 	QString command_name = "";
 	report_status = this->receive();
 
+	qDebug() << this->objectName() << "receive:" << report_status << timeStamp();
 	if(report_status == "message")
 	{
 		emit messages(report_);

@@ -15,7 +15,7 @@ IcbkStateMachine::IcbkStateMachine(QString name, QObject* parent) :
 	connect(this, SIGNAL(stopped()), &timer_, SLOT(stop()));
 
 	// Вставка пустого состояния для удобства индексирования состояний
-	states_.append(new QState(this)); 
+	addIcbkState();
 	connect(states_[0], SIGNAL(entered()), this, SIGNAL(nexts()));
 }
 
@@ -74,7 +74,7 @@ void IcbkStateMachine::makeTransitions()
 	for (int i = 0; i < states_.size(); i++)
 	{
 		if(i != (states_.size() - 1))
-			states_[i]->addTransition(this, SIGNAL(finished()), states_[i + 1]);
+			states_[i]->addTransition(states_[i], SIGNAL(finished()), states_[i + 1]);
 	}
 		
 	// переход в финальное состояние родительского автомата
@@ -149,11 +149,13 @@ void TopLevelMachine::end()
 
 
 // Конечный автомат ИЦБК для обработки сообщений БАЛОИ
-MessageMachine::MessageMachine(quint16 message_code, QObject* parent) :
+MessageMachine::MessageMachine(quint16 message_code, bool make_transtitons, QObject* parent) :
 	TopLevelMachine(QString("%1").arg(message_code, 4, 16, QChar('0')), parent),
 	iok_reading_(false),
 	iok_reading_machine_(13, 1, 31, this)
 {
+	if(make_transtitons)
+		makeTransitions();
 }
 
 void MessageMachine::end()
@@ -254,7 +256,6 @@ void MkoWriteMachine::state_1()
 	arg.append(false);
 	arg.append(address_);
 	arg.append(subaddress_);
-	arg.append(sd_.size());
 	arg.append(QVariant(sd_));
 	arg.append(1); // индекс буфера ОС в ИБКУПИ
 	command_numbers_.enqueue(methods_interface_->sendCommand("Передать сообщение по МКО", arg));
@@ -765,7 +766,8 @@ KontrolBauMachine::KontrolBauMachine(QObject* parent) :
 {
 	QVariantList sd;
 	sd.append(0xABBA);
-	addIcbkMachine(new MkoWriteMachine(12, 13, sd));
+	//addIcbkMachine(new MkoWriteMachine(12, 13, sd));
+	addIcbkMachine(new MkoReadMachine(12, 17, 5));
 	addTimerState(12000);
 
 	addIcbkState(&KontrolBauMachine::state_3);
@@ -783,7 +785,7 @@ void KontrolBauMachine::state_3()
 
 
 C312Machine::C312Machine(QObject* parent) :
-	MessageMachine(0xC312, parent)
+	MessageMachine(0xC312, false, parent)
 {
 	addIcbkState(&C312Machine::state_1);
 	addIcbkMachine(new MessageSendMachine(0x17C6, 3));
@@ -800,7 +802,7 @@ void C312Machine::state_1()
 }
 
 A524Machine::A524Machine(QObject* parent) :
-MessageMachine(0xA524, parent)
+	MessageMachine(0xA524, false, parent)
 {
 	addIcbkState(&A524Machine::state_1);
 
@@ -816,10 +818,10 @@ void A524Machine::state_1()
 }
 
 C514Machine::C514Machine(QObject* parent) :
-	MessageMachine(0xC514, parent)
+	MessageMachine(0xC514, false, parent)
 {
 	addIcbkState(&C514Machine::state_1);
-	addIcbkMachine(new MessageSendMachine(0x11C0, 3));
+	addIcbkMachine(new MessageSendMachine(0x11C0, 30));
 
 	makeTransitions();
 }
@@ -833,7 +835,7 @@ void C514Machine::state_1()
 }
 
 A021Machine::A021Machine(QObject* parent) :
-	MessageMachine(0xA021, parent)
+	MessageMachine(0xA021, false, parent)
 {
 	addIcbkMachine(new MkoReadMachine(12, 17, 5));
 	addIcbkState(&A021Machine::state_2);
@@ -873,7 +875,7 @@ void A021Machine::state_2()
 }
 
 B474Machine::B474Machine(QObject* parent) :
-    MessageMachine(0xB474, parent)
+	MessageMachine(0xB474, false, parent)
 {
 	addIcbkState(&B474Machine::state_1);
 	addIcbkMachine(new MkoReadMachine(21, 14, 7));
@@ -912,7 +914,7 @@ void B474Machine::state_3()
 }
 
 C918Machine::C918Machine(QObject* parent) :
-MessageMachine(0xC918, parent)
+	MessageMachine(0xC918, false, parent)
 {
 	addIcbkState(&C918Machine::state_1);
 
@@ -934,7 +936,7 @@ void C918Machine::state_1()
 }
 
 D233Machine::D233Machine(QObject* parent) :
-MessageMachine(0xD233, parent)
+	MessageMachine(0xD233, false, parent)
 {
 	addIcbkState(&D233Machine::state_1);
 
@@ -949,7 +951,7 @@ void D233Machine::state_1()
 }
 
 D435Machine::D435Machine(QObject* parent) :
-MessageMachine(0xD435, parent)
+	MessageMachine(0xD435, false, parent)
 {
 	addIcbkState(&D435Machine::state_1);
 

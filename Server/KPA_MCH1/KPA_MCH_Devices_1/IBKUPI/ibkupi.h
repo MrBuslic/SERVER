@@ -25,7 +25,7 @@ public:
 	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
 	const quint16 get_os(quint8 index) const { return os_[index]; }
 	QString makeSdString(QList<quint16> sd);
-	QString makeBaloiString(quint16 crc, quint16 ticket, QList<quint16> sd) { return QString("КС: %1; Квитанция: %2\n%3").arg(crc, 4, 16, QChar('0')).arg(ticket, 4, 16, QChar('0')).arg(makeSdString(sd)); }
+	QString makeBaloiString(quint16 crc, quint16 ticket, QList<quint16> sd) { return QString("КС 0x%1; Квитанция 0x%2\n%3").arg(sdToString(crc), sdToString(ticket), makeSdString(sd)); }
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
 	QList<quint16> makeCodeSev();
 	const QMap<QString, quint16> &get_relay_command_list() const { return relay_command_list_; }
@@ -53,6 +53,7 @@ private:
 	void processBaloiTicket(QDataStream &message_stream);
 	void processBaloiMessage(QDataStream &message_stream);
 	void processParameterValue(QDataStream &message_stream, quint8 index);
+	QString sdToString(quint16 sd) { return QString("%1").arg(sd, 4, 16, QChar('0')).toUpper(); }
 	QString makeLogString(const quint16 command_word, const quint16 answer_word, QList<quint16> sd = QList<quint16>());
 	quint8 mko_line_; // 0 - основная, 1 - резервная
 	QMap<QString, quint8> mko_line_list_;
@@ -65,7 +66,7 @@ private:
 	quint16 os_[2]; // Два ОС. Первое - для команд, выдаваемых через операторы. Второе - для имитатора ЦБК.
 	QMap<QString, IbkupiCommand> command_list_;
 	//QStringList command_types_[5];
-	QMap<QString, quint16> report_list_;
+	QMap<QString, quint8> report_list_;
 	QMap<quint16, QString> report_list_reverse_;
 	QMap<QString, quint16> relay_command_list_;
 	QMap<quint16, QList<quint16>> ibkupi_parameters_list_;
@@ -92,18 +93,16 @@ protected:
 
 public slots:
 	void setMkoBufer(QVariantList sd) { mko_bufer_[0] = sd; }
-	void start_timer() { emit startTimer(); }
-	void stop_timer() { emit stopTimer(); }
 
 
-private slots:
+private slots :
+	void processMessage(QByteArray data);
 	void msg_ping();
 	void msgError();
 	void msgCheck(QObject * ptr);
 
 signals:
-	void startTimer();
-	void stopTimer();
+	void baloiMessages(quint16 ticket, QList<quint16> sd);
 };
 
 #endif

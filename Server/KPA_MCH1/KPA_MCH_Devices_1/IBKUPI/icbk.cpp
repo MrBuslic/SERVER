@@ -274,11 +274,12 @@ void Icbk::makeMachinesMap()
 		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
 	}
 
-	message_machines_.insert(0xC011, new MessageMachine(0xC011, this));
-	message_machines_.insert(0x8B5A, new MessageMachine(0x8B5A, this));
-	message_machines_.insert(0x8D5C, new MessageMachine(0x8D5C, this));
-	message_machines_.insert(0xCF1E, new MessageMachine(0xCF1E, this));
-	message_machines_.insert(0x1728, new MessageMachine(0x1728, this));
+	message_machines_.insert(0xC011, new MessageMachine(0xC011, true, this));
+	message_machines_.insert(0x8B5A, new MessageMachine(0x8B5A, true, this));
+	message_machines_.insert(0x8D5C, new MessageMachine(0x8D5C, true, this));
+	message_machines_.insert(0xCF1E, new MessageMachine(0xCF1E, true, this));
+	message_machines_.insert(0x1728, new MessageMachine(0x1728, true, this));
+	message_machines_.insert(0xAF2E, new MessageMachine(0xAF2E, true, this));
 
 	message_machines_.insert(0xC312, new C312Machine(this));
 	message_machines_.insert(0xA524, new A524Machine(this));
@@ -397,7 +398,7 @@ void Icbk::processDirective()
 											res = ARGUMENT_ERROR;
 										else
 										{
-											KS_[1] ? operator_machines_["Контроль исправности"]->start() : operator_machines_["Контроль исправности"]->start();
+											KS_[1] ? operator_machines_["Контроль исправности"]->start() : operator_machines_["Контроль исправности"]->stop();
 											res = SUCCESS;
 										}
 										break;
@@ -405,7 +406,7 @@ void Icbk::processDirective()
 											res = ARGUMENT_ERROR;
 										else
 										{
-											KS_[1] ? operator_machines_["Контроль БАУ"]->start() : operator_machines_["Контроль БАУ"]->start();
+											KS_[1] ? operator_machines_["Контроль БАУ"]->start() : operator_machines_["Контроль БАУ"]->stop();
 											res = SUCCESS;
 										}
 										break;
@@ -461,26 +462,12 @@ QVariantList Icbk::makeBaloiMessage(quint16 message_code, quint16 length)
 	return buf;
 }
 
-void Icbk::processBaloiMessage(QByteArray message)
+void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 {
-	QDataStream stream(&message, QIODevice::ReadOnly);
-	quint16 crc;
-	quint16 ticket;
-	quint16 message_code;
-	quint16 buf;
-	QList<quint16> sd;
-	stream >> crc;
-	stream >> ticket;
-	message_.clear();
-	for (int i = 0; i < (message.size() / 2 - 2); i++)
-	{
-		stream >> buf;
-		message_.append(buf);
-	}
+	message_ = sd;
 
-	message_code = sd[0];
 	// Для оператора ЖДАТЬ_СООБЩЕНИЕ_ЦБК
-	if(message_code == awaited_message_)
+	if (message_[0] == awaited_message_)
 	{
 		result_ = 0;
 		report_received_.wakeAll();
@@ -490,14 +477,14 @@ void Icbk::processBaloiMessage(QByteArray message)
 	if(ticket != 0x0011)
 		return;	
 
-	if(!message_machines_.contains(message_code))
+	if(!message_machines_.contains(message_[0]))
 	{
-		toProtocol(QString("Ошибка при работе %1: нет обработчика сообщения с кодом %2").arg(this->objectName()).arg(message_code, 4, 16, QChar('0')));
+		toProtocol(QString("Ошибка при работе %1: нет обработчика сообщения с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0')));
 		return;
 	}
 
-	if(!ignored_messages_.contains(message_code))
-		message_machines_[message_code]->start();
+	if(!ignored_messages_.contains(message_[0]))
+		message_machines_[message_[0]]->start();
 }
 
 void Icbk::setMachinesInterface(StateMachineInterface* machines_interface)

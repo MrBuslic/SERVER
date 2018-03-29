@@ -38,7 +38,7 @@ int MApplication::PODAT_PIT_SHA1140()
 	QStringList sep_new_state = pksep_.get_new_state();
 	if (sep_new_state[4].toInt() == 0)
 	{
-		toProtocol("ошибка пк-сэп при подаче питания ша1140");
+		toProtocol("Ошибка ПК-СЭП при подаче питания ша1140");
 		res = DRIVER_ERROR;
 	}
 	return res;

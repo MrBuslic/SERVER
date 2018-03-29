@@ -44,6 +44,7 @@ public slots:
 		void emitAskReconnect(QString service_name, int& return_code);
 		void emitRemoteCall(QString name, QVariantList& args, int& res);
 		void keepAlive();
+		void newPI8datas(QByteArray new_data);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();
@@ -118,6 +119,7 @@ public:
 	QVariant toLog(QVariantList& _values);
 	QVariant changeStatusFunc(QVariantList& _values);
 	QVariant connect_to_monitor(QVariantList& _values);
+	QVariant proceedPI8data(QVariantList& _values);
 	QVariant PODKLYUCHIT_PK_MT(QVariantList& _values);
 	QVariant OTKLYUCHIT_PK_MT(QVariantList& _values);
 	QVariant USTANOVIT_REZHIMY_IMSS_PR(QVariantList& _values);

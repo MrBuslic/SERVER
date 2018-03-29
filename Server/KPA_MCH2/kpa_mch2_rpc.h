@@ -18,6 +18,7 @@ public slots:
 	void toLog(const QString& message);
 	void changeStatusFunc(QString key, QString status);
 	bool connect_to_monitor();
+	void proceedPI8data(QByteArray data);
 	int PODKLYUCHIT_PK_MT();
 	int OTKLYUCHIT_PK_MT();
 	int USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1);
@@ -97,6 +98,7 @@ signals:
 		void emitAskReconnect(QString service_name, int& return_code);
 		void emitRemoteCall(QString name, QVariantList& args, int& res);
 		void keepAlive();
+		void newPI8datas(QByteArray new_data);
 };
 
 class RPC_kpa_mch2_SIGNAL_Thread : public RPC_SIGNAL_Thread

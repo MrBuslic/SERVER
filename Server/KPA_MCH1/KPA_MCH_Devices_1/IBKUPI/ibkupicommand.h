@@ -24,7 +24,7 @@ public:
 	quint32 getCheckField1() { return check_field1_; }
 	quint32 getCheckField2() { return check_field2_; }
 	quint8 getKop() { return kop_; }
-	static QMap<QString, quint16> report_list_;
+	static QMap<QString, quint8> report_list_;
 	void set_report_descripsion(QList<description> new_description) { report_descripsion_.append(new_description); }
 	void set_descripsion_check_data(quint16 new_check_data, int description_pos = 1) { report_descripsion_[description_pos].check_data_ = new_check_data; }
 	const QList<description> getReportsDescription() const { return report_descripsion_; }

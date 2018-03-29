@@ -77,6 +77,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["toLog(QString&)"] = &Socket_RPC_SLOT_Object::toLog;
 		operators_map["changeStatusFunc(QString, QString)"] = &Socket_RPC_SLOT_Object::changeStatusFunc;
 		operators_map["connect_to_monitor()"] = &Socket_RPC_SLOT_Object::connect_to_monitor;
+		operators_map["proceedPI8data(QByteArray)"] = &Socket_RPC_SLOT_Object::proceedPI8data;
 		operators_map["PODKLYUCHIT_PK_MT()"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_PK_MT;
 		operators_map["OTKLYUCHIT_PK_MT()"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_PK_MT;
 		operators_map["USTANOVIT_REZHIMY_IMSS_PR(QVariantList)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIMY_IMSS_PR;
@@ -168,6 +169,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(emitAskReconnect(QString, int&)));
 		disconnect(app, SIGNAL(emitRemoteCall(QString, QVariantList&, int&)), this, SLOT(emitRemoteCall(QString, QVariantList&, int&)));
 		disconnect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()));
+		disconnect(app, SIGNAL(newPI8datas(QByteArray)), this, SLOT(newPI8datas(QByteArray)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
@@ -190,6 +192,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("emitRemoteCall(QString, QVariantList&, int&)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()), Qt::DirectConnection);
 		data_map.insert("keepAlive()", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(newPI8datas(QByteArray)), this, SLOT(newPI8datas(QByteArray)), Qt::DirectConnection);
+		data_map.insert("newPI8datas(QByteArray)", std::shared_ptr<SignalData>(new SignalData()));
 
 	}
 
@@ -518,6 +522,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal keepAlive finished").arg(objectName()));
 	}
+	void Socket_RPC_SIGNAL_Object::newPI8datas(QByteArray new_data)
+	{
+		auto& descriptor = *data_map["newPI8datas(QByteArray)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("newPI8datas(QByteArray)");
+		tmp_stream << new_data;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal newPI8datas").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal newPI8datas sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal newPI8datas finished").arg(objectName()));
+	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	QVariant Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
@@ -662,6 +687,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			app->toProtocols_send("Неизвестное исключение");
 			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::proceedPI8data(QVariantList& _values)
+	{
+		try
+		{
+			QByteArray data = _values.at(0).value<QByteArray>();
+			app->proceedPI8data(data);
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 0;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 0;
 		}
 	}
 	QVariant Socket_RPC_SLOT_Object::PODKLYUCHIT_PK_MT(QVariantList& _values)

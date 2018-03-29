@@ -182,7 +182,7 @@ class MessageMachine : public TopLevelMachine
 	Q_OBJECT
 
 public:
-	MessageMachine(quint16 message_code, QObject* parent = 0);
+	MessageMachine(quint16 message_code, bool make_transtitons = false, QObject* parent = 0);
 	virtual ~MessageMachine() {};
 	void setIokReading(bool on_off) { iok_reading_ = on_off; }
 
@@ -190,7 +190,7 @@ protected:
 	bool iok_reading_;
 	MkoReadMachine iok_reading_machine_;
 
-	private slots:
+private slots:
 	virtual void end();
 };
 

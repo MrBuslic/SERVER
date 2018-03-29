@@ -108,6 +108,11 @@ void RPC_kpa_mch2_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		SRPCSignalClass::Instance().toLog("keepAlive connected");
 		emit connect_signal("keepAlive()", true);
 	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::newPI8datas)) {
+		SRPCSignalClass::Instance().toLog("newPI8datas connected");
+		emit connect_signal("newPI8datas(QByteArray)", true);
+	}
 }
 
 void RPC_kpa_mch2_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
@@ -155,6 +160,11 @@ void RPC_kpa_mch2_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::keepAlive)) {
 		SRPCSignalClass::Instance().toLog("keepAlive disconnected");
 		//emit connect_signal("keepAlive()", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::newPI8datas)) {
+		SRPCSignalClass::Instance().toLog("newPI8datas disconnected");
+		//emit connect_signal("newPI8datas(QByteArray)", false);
 	}
 }
 
@@ -350,6 +360,21 @@ void RPC_kpa_mch2_SIGNAL_Object::read_data()
 				_sock->waitForBytesWritten(3000);
 				SRPCSignalClass::Instance().toLog("kpa_mch2 signal finished " + op_name);
 			}
+			if (op_name == "newPI8datas(QByteArray)")
+			{
+				QByteArray new_data;
+				tmp_stream >> new_data;
+				emit newPI8datas(new_data);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("kpa_mch2 signal finished " + op_name);
+			}
 		}
 	}
 }
@@ -413,6 +438,14 @@ bool RPC_kpa_mch2_SLOT_Object::connect_to_monitor()
 	dynamic_call("connect_to_monitor()", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished connect_to_monitor");
 	return res.toBool();
+}
+void RPC_kpa_mch2_SLOT_Object::proceedPI8data(QByteArray data)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(data);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call proceedPI8data");
+	dynamic_call("proceedPI8data(QByteArray)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished proceedPI8data");
 }
 int RPC_kpa_mch2_SLOT_Object::PODKLYUCHIT_PK_MT()
 {

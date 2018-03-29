@@ -26,6 +26,8 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	createIbkupiParametersList();
 	createParametersLists();
 
+	connect(this, SIGNAL(messages(QByteArray)), this, SLOT(processMessage(QByteArray)));
+
 	msg_timer_.setInterval(500);
 	connect(this, SIGNAL(commands(QObject *)), this, SLOT(msgCheck(QObject *)));
 
@@ -312,18 +314,8 @@ QString Ibkupi::receive()
 		return "no data";
 	report_ = this->read(incoming_report_size_);
 	incoming_report_size_ = 0;
-	if(report_.at(0) == (report_list_.value("Сообщение БАЛОИ")))
+	if(report_.at(0) == ((char) report_list_.value("Сообщение БАЛОИ")))
 	{
-		report_.remove(0, 1);
-		QDataStream stream(&report_, QIODevice::ReadOnly);
-		quint16 buf;
-		QList<quint16> sd;
-		for(int i = 0; i < report_.size() / 2; i++)
-		{
-			stream >> buf;
-			sd.append(buf);
-		}
-		toLog(QString("Прием сообщения БАЛОИ: %1").arg(makeBaloiString(sd[0], sd[1], sd.mid(0, 2))));
 		return "message";
 	}
 	else
@@ -354,7 +346,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	case 0xA2: processRelayCommandSent(report_stream_);
 		break;
-	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_, last_command_->getArg()[2].toUInt());
+	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_, last_command_->getArg()[4].toUInt());
 		break;
 	case 0xB1: processMkoMessagePaketSent(report_stream_);
 		break;
@@ -440,7 +432,7 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 	{
 		quint16 subaddress = (command_word_sent & 0x03E0) >> 5;
 		// Если была запись по МКО, вывод в журнал
-		if(!(command_word_sent & 0x0200))
+		if(!(command_word_sent & 0x0400))
 			toLog(makeLogString(command_word_sent, answer_word, last_sd_sent_));
 		// Вывод в журнал для команд Ф4
 		else if(subaddress == 0 || subaddress == 31)
@@ -502,7 +494,7 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 	}
 	else
 	{
-		qDebug() << "MKO data";
+		//qDebug() << "MKO data";
 		quint16 command_word;
 		quint16 andwer_word;
 		QList<quint16> sd;
@@ -553,10 +545,10 @@ QString Ibkupi::makeSdString(QList<quint16> sd)
 
 	for(int i = 0; i<sd.length(); i++)
 	{
-		if(i && !(i % 4))
+		if(i && (!(i % 4) && (i % 16)))
 			str.append(" ");
-		str.append(QString(" %1").arg(sd[i], 4, 16, fill_ch));
-		if(i == 15)
+		str.append(QString(" %1").arg(sdToString(sd[i])));
+		if(!((i+1) % 16))
 			str.append('\n');
 	}
 	return str.toUpper();
@@ -658,13 +650,13 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	// 12
 	if (kop == 0x12)
 	{
-		quint16 command_word = makeMkoCommandWord((bool)arg[0].toUInt(), (quint8)arg[1].toUInt(), (quint8)arg[2].toUInt(), (bool)arg[0].toUInt() ? (quint8)arg[3].toUInt() : arg[4].toList().size());
+		quint16 command_word = makeMkoCommandWord((bool)arg[0].toUInt(), (quint8)arg[1].toUInt(), (quint8)arg[2].toUInt(), (bool)arg[0].toUInt() ? arg[3].toUInt() : arg[3].toList().size());
 		new_command->stream_ << quint8(mko_line_) << quint16(command_word);
 		if(!(bool)arg[0].toUInt())
 		{
-			foreach(QVariant buf, arg[4].toList())
+			last_sd_sent_.clear();
+			foreach(QVariant buf, arg[3].toList())
 			{
-				last_sd_sent_.clear();
 				new_command->stream_ << (quint16)buf.toUInt();
 				last_sd_sent_.append(buf.toUInt());
 			}
@@ -727,11 +719,12 @@ QList<quint16> Ibkupi::makeCodeSev()
 
 QString Ibkupi::makeLogString(const quint16 command_word, const quint16 answer_word, QList<quint16> sd)
 {
-	bool receive = command_word & 0x0200;
+	//QChar fill_char = QChar('0');
+	bool receive = command_word & 0x0400;
 	quint16 address = (command_word & 0xF800) >> 11;
 	quint16 subaddress = (command_word & 0x03E0) >> 5;
 	quint16 sd_number = command_word & 0x001F;
-	QString str = QString("МКО 1.%1 КС 0x%2 ").arg(get_mko_line_str()).arg(command_word, 4, 16, QChar('0'));
+	QString str = QString("МКО 1.%1 КС 0x%2 ").arg(get_mko_line_str()).arg(sdToString(command_word));
 	if(subaddress == 0 || subaddress == 31)
 		str.append(QString("адрес %1/%2 команда Ф4 = %3 ").arg(address).arg(subaddress).arg(sd_number));
 	else
@@ -741,7 +734,7 @@ QString Ibkupi::makeLogString(const quint16 command_word, const quint16 answer_w
 		str = str % QString("нет ответа");
 	else
 	{
-		str.append(QString("ОС 0x%1 (%2 адр.").arg(answer_word).arg((command_word & 0xF800) >> 11));
+		str.append(QString("ОС 0x%1 (%2 адр.").arg(sdToString(answer_word)).arg((command_word & 0xF800) >> 11));
 		if(answer_word & 0x07FF)
 		{
 			foreach(quint16 buf, answer_word_flags_.keys())
@@ -760,4 +753,22 @@ void Ibkupi::disconnectedOnEntry()
 {
 	KsusRack::disconnectedOnEntry();
 	msg_timer_.stop();
+}
+
+void Ibkupi::processMessage(QByteArray data)
+{
+	data.remove(0, 1);
+	QDataStream stream(&data, QIODevice::ReadOnly);
+	stream.setByteOrder(QDataStream::LittleEndian);
+	quint16 buf;
+	QList<quint16> sd;
+	for (int i = 0; i < data.size() / 2; i++)
+	{
+		stream >> buf;
+		sd.append(buf);
+	}
+	quint16 crc = sd.takeFirst();
+	quint16 ticket = sd.takeFirst();
+	toLog(QString("Прием сообщения БАЛОИ: %1").arg(makeBaloiString(crc, ticket, sd)));
+	emit baloiMessages(ticket, sd);
 }
