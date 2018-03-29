@@ -83,6 +83,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(6));
 
+	connect(&pkmt_, SIGNAL(newPI8data(QByteArray)), this, SLOT(proceedPI8data(QByteArray)));
 	connect(&pkmt_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	connect(&ikns_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);

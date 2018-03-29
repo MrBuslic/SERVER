@@ -191,6 +191,11 @@ public slots:
 	//Соединение с монитором
 	bool connect_to_monitor();
 
+	void proceedPI8data(QByteArray data)
+	{
+		emit newPI8datas(data);
+	}
+
 public slots:
 	//новые_операторы_ПК-МТ
 	int PODKLYUCHIT_PK_MT();
@@ -285,6 +290,8 @@ signals:
 		void emitRemoteCall(QString name, QVariantList& args, int& res);
 
 		void keepAlive();
+
+		void newPI8datas(QByteArray new_data);
 };
 
 // Вывод сообщения в лог + возврат кода

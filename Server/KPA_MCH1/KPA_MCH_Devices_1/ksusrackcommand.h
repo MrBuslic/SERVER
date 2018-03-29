@@ -50,7 +50,7 @@ public:
 	void setArg(const QVariantList & arg) { arg_ = arg; }
 	const QVariantList getArg() { return arg_; }
 	const QByteArray getData() { return data_; }
-	void setData(const QString str) { data_.append(str); }
+	void setData(const QByteArray data) { data_.append(data); }
 	const bool getNeedReport() { return need_report_; }
 	void setChain(bool chain) { chain_ = chain; }
 	const bool getChain() { return chain_; }
