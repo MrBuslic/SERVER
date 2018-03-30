@@ -15,8 +15,7 @@ IcbkStateMachine::IcbkStateMachine(QString name, QObject* parent) :
 	connect(this, SIGNAL(stopped()), &timer_, SLOT(stop()));
 
 	// Вставка пустого состояния для удобства индексирования состояний
-	addIcbkState();
-	connect(states_[0], SIGNAL(entered()), this, SIGNAL(nexts()));
+	addIcbkState(&IcbkStateMachine::next);
 }
 
 // Аргумент - указатель на слот автомата, который будет выполняться при входе в состояние
@@ -150,7 +149,7 @@ void TopLevelMachine::end()
 
 // Конечный автомат ИЦБК для обработки сообщений БАЛОИ
 MessageMachine::MessageMachine(quint16 message_code, bool make_transtitons, QObject* parent) :
-	TopLevelMachine(QString("%1").arg(message_code, 4, 16, QChar('0')), parent),
+	TopLevelMachine(QString("%1").arg(message_code, 4, 16, QChar('0')).toUpper(), parent),
 	iok_reading_(false),
 	iok_reading_machine_(13, 1, 31, this)
 {

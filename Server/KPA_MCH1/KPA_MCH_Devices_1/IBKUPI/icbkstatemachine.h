@@ -77,6 +77,7 @@ protected:
 	// Результат работы автомата
 	int result_;
 	virtual void makeTransitions();
+	virtual void next() { emit nexts(); }
 
 private slots:
 	void pause();

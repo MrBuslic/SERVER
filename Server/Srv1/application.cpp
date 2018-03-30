@@ -853,8 +853,9 @@ void MApplication::dataFromFrameSlot(QVariantList frame_data)
 {
 	sync_frames.receiveNewInf(frame_data);
 }
-
+/*
 int MApplication::sendIbkupiCommand(QString name, QVariantList arg)
 {
 
 }
+*/

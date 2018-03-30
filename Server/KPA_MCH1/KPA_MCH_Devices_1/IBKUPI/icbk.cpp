@@ -290,6 +290,12 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xD233, new D233Machine(this));
 	message_machines_.insert(0xD435, new D435Machine(this));
 
+	foreach(QStateMachine* buf, message_machines_)
+	{
+		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
+	}
+
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
@@ -474,12 +480,15 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 	}
 
 	// В случае отрицательной квитанции не обрабатываем сообщение
-	if(ticket != 0x0011)
-		return;	
-
+	if (ticket != 0x0011)
+	{
+		toProtocol(QString("Ошибка при работе %1: выдана отрицательная квитанция на сообщение с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0').toUpper()));
+		return;
+	}
+		
 	if(!message_machines_.contains(message_[0]))
 	{
-		toProtocol(QString("Ошибка при работе %1: нет обработчика сообщения с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0')));
+		toProtocol(QString("Ошибка при работе %1: нет обработчика сообщения с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0').toUpper()));
 		return;
 	}
 

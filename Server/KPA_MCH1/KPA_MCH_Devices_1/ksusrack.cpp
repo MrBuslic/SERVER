@@ -12,7 +12,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	command_counter_(0),
 	awaited_command_(NULL_COMMAND),
 	connection_timeout_(3000),
-	report_timeout_(20000),
+	report_timeout_(5000),
 	report_(),
 	report_stream_(&report_, QIODevice::ReadOnly),
 	timer_(this),
