@@ -135,6 +135,8 @@ private:
 	// Проверка аргументов для операторов проверки частотной линейки ПК-МТ
 	int checkFreqArg(int nomer_imss, int nomer_lin);
 
+	//QMap<QString, >
+
 public slots:
 	void stopWorking()
 	{
