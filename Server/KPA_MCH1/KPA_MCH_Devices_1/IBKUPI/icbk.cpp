@@ -290,6 +290,22 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xBE71, new BE71Machine(this));
 	message_machines_.insert(0xD233, new D233Machine(this));
 	message_machines_.insert(0xD435, new D435Machine(this));
+	message_machines_.insert(0xD839, new D839Machine(this));
+	message_machines_.insert(0x9041, new _9041Machine(this));
+	message_machines_.insert(0xDB3A, new DB3AMachine(this));
+	message_machines_.insert(0xDE3F, new DE3FMachine(this));
+	message_machines_.insert(0xDD3C, new DD3CMachine(this));
+	message_machines_.insert(0x8455, new _8455Machine(this));
+	message_machines_.insert(0x8756, new _8756Machine(this));
+	message_machines_.insert(0xB171, new B171Machine(this));
+	message_machines_.insert(0xB272, new B272Machine(this));
+
+	message_machines_.insert(0x9A4B, new AtErrorMachine(this));
+	message_machines_.insert(0x9C4D, new AtErrorMachine(this));
+	message_machines_.insert(0x9948, new AtErrorMachine(this));
+	message_machines_.insert(0x9342, new AtErrorMachine(this));
+
+
 
 	foreach(QStateMachine* buf, message_machines_)
 		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));

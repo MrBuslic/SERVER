@@ -81,25 +81,16 @@ private:
 	IbkupiCommand * last_command_;
 	quint16 incoming_report_size_;
 	QList<quint16> sent_baloi_message_;
-	QTimer msg_timer_;
-
-	KsusRackCommand * msg_command_;
 	
-
 protected:
 	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
 	virtual QString receive();
-	virtual void disconnectedOnEntry();
 
 public slots:
 	void setMkoBufer(QVariantList sd) { mko_bufer_[0] = sd; }
 
-
 private slots :
 	void processMessage(QByteArray data);
-	void msg_ping();
-	void msgError();
-	void msgCheck(QObject * ptr);
 
 signals:
 	void baloiMessages(quint16 ticket, QList<quint16> sd);

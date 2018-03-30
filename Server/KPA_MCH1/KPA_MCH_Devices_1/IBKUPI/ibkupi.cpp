@@ -11,8 +11,7 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	mko_line_(0),
 	ibkupi_state_(0),
 	report_check_(ksus_rack_codes::error),
-	incoming_report_size_(0),
-	msg_timer_(this)
+	incoming_report_size_(0)
 {
 	report_stream_.setByteOrder(QDataStream::LittleEndian);
 	os_[0] = 0;
@@ -27,13 +26,6 @@ Ibkupi::Ibkupi(const QString &ip, quint16 port, QObject *parent) :
 	createParametersLists();
 
 	connect(this, SIGNAL(messages(QByteArray)), this, SLOT(processMessage(QByteArray)));
-
-	msg_timer_.setInterval(500);
-	connect(this, SIGNAL(commands(QObject *)), this, SLOT(msgCheck(QObject *)));
-
-	connect(this, SIGNAL(startTimer()), &msg_timer_, SLOT(start()));
-	connect(this, SIGNAL(stopTimer()), &msg_timer_, SLOT(stop()));
-	connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
 
 	if (QDir().exists(QCoreApplication::applicationDirPath() + "/ПИ8"))
 	{
@@ -570,47 +562,6 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 	return true;
 }
 
-void Ibkupi::msg_ping()
-{
-	QVariantList arg;
-	arg.append(true);
-	arg.append(13);
-	arg.append(1);
-	arg.append(31);
-	msg_command_ = addCommand("Передать сообщение по МКО", arg);
-	//sendCommand("Передать сообщение по МКО", false, arg);
-	//disconnect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
-	//connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msgError()));
-	//msg_timer_.setSingleShot(true);
-	//msg_timer_.start(10000);
-}
-
-void Ibkupi::msgError()
-{
-	toProtocol("Ошибка при циклическом опросе");
-}
-
-void Ibkupi::msgCheck(QObject * ptr)
-{
-	KsusRackCommand * command = static_cast<KsusRackCommand *>(ptr);
-	//qDebug() << "command:" << command->getName() << "status:" << command->getStatus();
-	if(command == msg_command_)
-	{
-		if(command->getStatus() == ksus_rack_codes::success)
-		{
-			qDebug() << "msgCheck success" << timeStamp();
-			//msg_timer_.stop();
-			//disconnect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msgError()));
-			//connect(&msg_timer_, SIGNAL(timeout()), this, SLOT(msg_ping()));
-			//msg_timer_.setSingleShot(false);
-			//msg_timer_.start(500);
-			msg_command_ = nullptr;
-		}
-		else if(command->getStatus() >= ksus_rack_codes::connection_error && command->getStatus() < ksus_rack_codes::new_command)
-			msgError();
-	}
-}
-
 KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
 {
 	if(!command_list_.contains(name))
@@ -747,12 +698,6 @@ QString Ibkupi::makeLogString(const quint16 command_word, const quint16 answer_w
 			str.append('\n').append(makeSdString(sd));
 	}
 	return str;
-}
-
-void Ibkupi::disconnectedOnEntry()
-{
-	KsusRack::disconnectedOnEntry();
-	msg_timer_.stop();
 }
 
 void Ibkupi::processMessage(QByteArray data)

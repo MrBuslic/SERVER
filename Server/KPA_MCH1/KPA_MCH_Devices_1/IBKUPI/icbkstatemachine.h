@@ -59,7 +59,7 @@ public:
 	virtual void addIcbkState(SMFunc function = nullptr);
 	void addTimerState(int pause);
 	void addStopState();
-	void addIcbkMachine(IcbkStateMachine* machine);
+	void addIcbkMachine(IcbkStateMachine* machine, bool connect_stop_signal = true);
 
 public slots:
 	virtual void start();
@@ -241,6 +241,7 @@ class KontrolZtmMachine : public IcbkStateMachine
 
 public:
 	KontrolZtmMachine(bool LPCH, QObject* parent = 0);
+	void setLpch(bool LPCH) { LPCH_ = LPCH; }
 
 private:
 	bool LPCH_;
@@ -486,8 +487,8 @@ public:
 private:
 	virtual void addIcbkState(void(BE71Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
 
-	private slots :
-		void state_1();
+private slots :
+	void state_1();
 };
 
 class D233Machine : public MessageMachine
@@ -516,6 +517,150 @@ private:
 
 private slots :
 	void state_1();
+};
+
+class D839Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	D839Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(D839Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+	void state_4();
+	void state_5();
+	void state_7();
+	void state_10();
+
+signals:
+	void moves();
+};
+
+class _9041Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	_9041Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(_9041Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+};
+
+class DB3AMachine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	DB3AMachine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(DB3AMachine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+	void state_2();
+	void state_4();
+
+signals:
+	void moves();
+};
+
+class DE3FMachine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	DE3FMachine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(DE3FMachine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+	void state_4();
+	void state_5();
+
+signals:
+	void moves();
+};
+
+// Сообщения 9A4B, 9C4D, 9948, 9342
+class AtErrorMachine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	AtErrorMachine(QObject* parent = 0);
+};
+
+class DD3CMachine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	DD3CMachine(QObject* parent = 0);
+};
+
+class _8455Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	_8455Machine(QObject* parent = 0);
+};
+
+class _8756Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	_8756Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(_8756Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+};
+
+class B171Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	B171Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(B171Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+	void state_4();
+	void state_5();
+};
+
+class B272Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	B272Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(B272Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+	private slots :
+		void state_1();
+	void state_4();
+	void state_5();
 };
 
 #endif

@@ -56,13 +56,14 @@ void IcbkStateMachine::addStopState()
 	connect(states_.last(), SIGNAL(entered()), this, SLOT(stop()));
 }
 
-void IcbkStateMachine::addIcbkMachine(IcbkStateMachine* machine)
+void IcbkStateMachine::addIcbkMachine(IcbkStateMachine* machine, bool connect_stop_signal)
 {
 	machine->setParent(this);
 	states_.append(static_cast<QState*>(machine));
 	child_machines_.append(machine);
 	// связываем сигнал об остановке дочернего автомата с родительским
-	connect(machine, SIGNAL(stopped()), this, SLOT(stop()));
+	if(connect_stop_signal)
+		connect(machine, SIGNAL(stopped()), this, SLOT(stop()));
 	// передаём сигнал о команде ИБКУПИ в дочерний автомат
 	connect(this, SIGNAL(commands(QObject*)), machine, SLOT(checkCommand(QObject*)));
 }
@@ -153,6 +154,8 @@ MessageMachine::MessageMachine(quint16 message_code, bool make_transtitons, QObj
 	iok_reading_(false),
 	iok_reading_machine_(13, 1, 31, this)
 {
+	connect(this, SIGNAL(commands(QObject*)), &iok_reading_machine_, SLOT(checkCommand(QObject*)));
+
 	if(make_transtitons)
 		makeTransitions();
 }
@@ -981,4 +984,334 @@ void D435Machine::state_1()
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	methods_interface_->setVariable("РЕЖИМ_БРТК", 3);
 	emit nexts();
+}
+
+D839Machine::D839Machine(QObject* parent) :
+	MessageMachine(0xD839, false, parent)
+{
+	addIcbkState(&D839Machine::state_1);
+	addIcbkMachine(new VklBpaAtMachine(0, 0), false);
+
+	addIcbkMachine(new KontrolZtmMachine(0), false);
+	states_[1]->addTransition(this, SIGNAL(moves()), states_[3]);
+
+	addIcbkState(&D839Machine::state_4);
+
+	addIcbkState(&D839Machine::state_5);
+	states_[3]->addTransition(states_[3], SIGNAL(stopped()), states_[5]);
+
+	addIcbkMachine(new MkoWriteMachine(12, 17));
+
+	addIcbkState(&D839Machine::state_7);
+	states_[5]->addTransition(this, SIGNAL(moves()), states_[7]);
+
+	addIcbkMachine(new MessageSendMachine(0x2BAA, 0));
+	states_[2]->addTransition(states_[2], SIGNAL(stopped()), states_[8]);
+
+	addStopState();
+
+	addIcbkState(&D839Machine::state_10);
+	states_[4]->addTransition(this, SIGNAL(moves()), states_[10]);
+
+	addIcbkMachine(new MessageSendMachine(0xFFFF, 0));
+
+	makeTransitions();
+}
+
+void D839Machine::state_1()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+
+	static_cast<VklBpaAtMachine*>(states_[2])->setPause(methods_interface_->getVariable("ПАУЗА_МФС"));
+	static_cast<KontrolZtmMachine*>(states_[3])->setLpch(methods_interface_->getVariable("ЛПЧ_ВКЛЮЧЕНА"));
+
+	if(methods_interface_->getVariable("САА_УСТАНОВЛЕНА"))
+		emit nexts();
+	else
+		emit moves();
+}
+
+void D839Machine::state_4()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	emit moves();
+}
+
+
+void D839Machine::state_5()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	if(methods_interface_->getVariable("ОТКЛ_БПА_АТ"))
+	{
+		QVariantList sd;
+		quint16 bufar = methods_interface_->getVariable("ОТКЛ_БПА_АТ");
+		sd.append(bufar ? (0x80 >> bufar) : 0);
+		static_cast<MkoWriteMachine*>(states_[6])->setSd(sd);
+		emit nexts();
+	}		
+	else
+		emit moves();
+}
+
+void D839Machine::state_7()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	methods_interface_->toProtocol("Ошибка ЗТМ при включении БПА АТ");
+	methods_interface_->sbrosPriznakov();
+	emit nexts();
+}
+
+void D839Machine::state_10()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	methods_interface_->setVariable("САА_УСТАНОВЛЕНА", methods_interface_->getVariable("РЕЖИМ_БРТК"));
+	static_cast<MessageSendMachine*>(states_[11])->setMessageCode(methods_interface_->getVariable("РЕЖИМ_БРТК") == 2 ? 0x27A6 : 0x28A9);
+
+	emit nexts();
+}
+
+_9041Machine::_9041Machine(QObject* parent) :
+	MessageMachine(0x9041, false, parent)
+{
+	addIcbkState(&_9041Machine::state_1);
+	addIcbkMachine(new MessageSendMachine(0x2EAF, 1));
+
+	makeTransitions();
+}
+
+void _9041Machine::state_1()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	methods_interface_->setVariable("СД_СООБЩЕНИЯ", methods_interface_->getVariable("КОД_ДБ"), 0);
+	emit nexts();
+}
+
+DB3AMachine::DB3AMachine(QObject* parent) :
+	MessageMachine(0xDB3A, false, parent)
+{
+	addIcbkState(&DB3AMachine::state_1);
+	addIcbkState(&DB3AMachine::state_2);
+	addIcbkMachine(new VklAfarMachine());
+	
+	addIcbkState(&DB3AMachine::state_4);
+	states_[2]->addTransition(this, SIGNAL(moves()), states_[4]);
+
+	addIcbkMachine(new KontrolAfarMachine());
+
+	addIcbkMachine(new MessageSendMachine(0x2DAC, 0));
+	states_[1]->addTransition(this, SIGNAL(moves()), states_[6]);
+	states_[4]->addTransition(this, SIGNAL(moves()), states_[6]);
+
+	makeTransitions();
+}
+
+void DB3AMachine::state_1()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	if(methods_interface_->getVariable("БУФАР"))
+		emit moves();
+	else
+		emit nexts();
+}
+
+void DB3AMachine::state_2()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	if(methods_interface_->getVariable("ДН_ВВЕДЕНА") == methods_interface_->getVariable("РЕЖИМ_БРТК"))
+		emit moves();
+	else
+		emit nexts();
+}
+
+void DB3AMachine::state_4()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	if(methods_interface_->getVariable("ЛПЧ_ВКЛЮЧЕНА"))
+		emit nexts();
+	else
+		emit moves();
+}
+
+DE3FMachine::DE3FMachine(QObject* parent) :
+	MessageMachine(0xDE3F, false, parent)
+{
+	addIcbkState(&DE3FMachine::state_1);
+	addIcbkMachine(new VklBpaAtMachine(1, 0));
+
+	addIcbkMachine(new KontrolZtmMachine(1), false);
+	states_[1]->addTransition(this, SIGNAL(moves()), states_[3]);
+
+	addIcbkState(&DE3FMachine::state_4);
+
+	addIcbkState(&DE3FMachine::state_5);
+	states_[3]->addTransition(states_[3], SIGNAL(stopped()), states_[5]);
+
+	addIcbkMachine(new MessageSendMachine(0x33D2, 0));
+	addStopState();
+
+	addIcbkMachine(new MessageSendMachine(0x30D1, 0));
+	states_[4]->addTransition(this, SIGNAL(moves()), states_[8]);
+
+	makeTransitions();
+}
+
+void DE3FMachine::state_1()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	static_cast<VklBpaAtMachine*>(states_[2])->setPause(methods_interface_->getVariable("ПАУЗА_ЛПЧ"));
+
+	if(methods_interface_->getVariable("ЛПЧ_ВКЛЮЧЕНА"))
+		emit moves();
+	else
+		emit nexts();
+}
+
+void DE3FMachine::state_4()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	methods_interface_->setVariable("ЛПЧ_ВКЛЮЧЕНА", 1);
+	emit moves();
+}
+
+void DE3FMachine::state_5()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	methods_interface_->toProtocol("Ошибка ЗТМ при включении ЛПЧ");
+	methods_interface_->setVariable("ЛПЧ_ВКЛЮЧЕНА", 0);
+	emit nexts();
+}
+
+AtErrorMachine::AtErrorMachine(QObject* parent) :
+	MessageMachine(0x0000, false, parent)
+{
+	addIcbkMachine(new MkoReadMachine(12, 17, 25));
+	addIcbkMachine(new MkoReadMachine(13, 1, 31));
+	addIcbkMachine(new OtklAtMachine());
+
+	makeTransitions();
+}
+
+DD3CMachine::DD3CMachine(QObject* parent) :
+	MessageMachine(0xDD3C, false, parent)
+{
+	addIcbkMachine(new OtklAtMachine());
+	addIcbkMachine(new MessageSendMachine(0x4B9A, 0));
+
+	makeTransitions();
+}
+
+_8455Machine::_8455Machine(QObject* parent) :
+	MessageMachine(0x8455, false, parent)
+{
+	addIcbkMachine(new MessageSendMachine(0x36D7, 0));
+
+	makeTransitions();
+}
+
+_8756Machine::_8756Machine(QObject* parent) :
+	MessageMachine(0x8756, false, parent)
+{
+	addIcbkState(&_8756Machine::state_1);
+	addIcbkMachine(new MessageSendMachine(0x3CDD, 1));
+
+	makeTransitions();
+}
+
+void _8756Machine::state_1()
+{
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
+	quint8 result = 0;
+	QList<quint16> sd = methods_interface_->getMessageData();
+
+	if(methods_interface_->getVariable("КПИ_ДЛИНА") != (sd[1] / 2))
+	{
+		methods_interface_->toProtocol("Ошибка при проверке КПИ, неверный размер КПИ");
+		result = 1;
+	}
+	else
+	{
+		for(int i = 0; i < (methods_interface_->getVariable("КПИ_ДЛИНА")); i++)
+		{
+			if(methods_interface_->getVariable("КПИ_ЭТАЛОН", i) != sd[i + 3])
+			{
+				methods_interface_->toProtocol(QString("Ошибка при проверке КПИ, СД %1").arg(i+1));
+				result = 1;
+				break;
+			}
+		}
+	}
+
+	methods_interface_->setVariable("СД_СООБЩЕНИЯ", methods_interface_->getVariable("КПИ_КВИТАНЦИЯ", result_), 0);
+}
+
+B171Machine::B171Machine(QObject* parent) :
+	MessageMachine(0xB171, false, parent)
+{
+	QVariantList sd;
+	sd.append(0x8100);
+	addIcbkMachine(new MkoWriteMachine(21, 3, sd));
+	addIcbkState(&B171Machine::state_1);
+	addIcbkMachine(new MkoReadMachine(21, 14, 7));
+	addIcbkState(&B171Machine::state_4);
+	addIcbkState(&B171Machine::state_5);
+	addIcbkMachine(new MessageSendMachine(0x77B7, 0));
+
+	makeTransitions();
+}
+
+void B171Machine::state_1()
+{
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
+}
+
+void B171Machine::state_4()
+{
+	if((methods_interface_->getMessageData()[3] & 0x3800) == 0x2800)
+		emit nexts();
+	else
+	{
+		methods_interface_->toProtocol("Ошибка при подключении канала 9,6 к изделию 15Э1827");
+		stop();
+	}	
+}
+
+void B171Machine::state_5()
+{
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 1));
+}
+
+B272Machine::B272Machine(QObject* parent) :
+MessageMachine(0xB272, false, parent)
+{
+	QVariantList sd;
+	sd.append(0x8000);
+	addIcbkMachine(new MkoWriteMachine(21, 3, sd));
+	addIcbkState(&B272Machine::state_1);
+	addIcbkMachine(new MkoReadMachine(21, 14, 7));
+	addIcbkState(&B272Machine::state_4);
+	addIcbkState(&B272Machine::state_5);
+	addIcbkMachine(new MessageSendMachine(0x78B8, 0));
+
+	makeTransitions();
+}
+
+void B272Machine::state_1()
+{
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
+}
+
+void B272Machine::state_4()
+{
+	if((methods_interface_->getMessageData()[3] & 0x2000) == 0x2000)		
+	{
+		methods_interface_->toProtocol("Ошибка при отключении канала 9,6 от изделия 15Э1827");
+		stop();
+	}
+	else
+		emit nexts();
+}
+
+void B272Machine::state_5()
+{
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 1));
 }
