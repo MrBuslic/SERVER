@@ -146,20 +146,28 @@ void Pksep::ping()
 		else
 		{
 			QTextStream out_log(&sep_log);
-			out_log << QTime::currentTime().toString() << " " ;
+			out_log << QTime::currentTime().toString() + " " ;
 			for (int i = 0; i < 4; i++)
 			{
 				if (new_state_[i] == "true")
-					out_log << "1 ";
+					out_log << "1|";
 				else
-					out_log << "0 ";
+					out_log << "0|";
 			}
-			out_log << QString(new_state_[4]) << " " << qSetFieldWidth(6) << left;
+			out_log << QString(new_state_[4]) << "|";
 			for (int j = 5; j < new_state_.size(); j++)
 			{
-				out_log << QString("%1").arg(new_state_[j]);
+				if (j != 10)
+				{
+					QString buf_str = QString("%1").arg(new_state_[j].toDouble(), 0, 'f', 2);
+					if (buf_str.size() < 5)
+						buf_str.prepend("0");
+					out_log << buf_str << "|";
+				}
+				else
+					out_log << new_state_[j] << "|";
 			}
-			out_log << qSetFieldWidth(0) << endl;
+			out_log << endl;
 			sep_log.close();
 			//qDebug() << "Лог ПК-СЭП записан";
 		}
