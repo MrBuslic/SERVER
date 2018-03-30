@@ -410,8 +410,18 @@ void Icbk::processDirective()
 										break;
 							case 0x0C:	res = SUCCESS;
 										break;
-							case 0x0F:	res = SUCCESS; //////////////////////////// здесь будет запускаться автомат для отправки сообщений в БАЛОИ;
+							case 0x0F:	quint16 on_off = KS_[1];
+										KS_.clear();
+										KS_.append(0x1C62);
+										KS_.append(13);
+										KS_.append(1);
+										KS_.append(31);
+										KS_.append(4000);
+										KS_.append(on_off);
+										processDirective();
+										res = SUCCESS;
 										break;
+										
 							case 0x10:	if(KS_[1] != 0 && KS_[1] != 1)
 											res = ARGUMENT_ERROR;
 										else
@@ -447,6 +457,28 @@ void Icbk::processDirective()
 							case 0x1B:	resetVariables();
 										res = SUCCESS;
 										break;
+							case 0x1C:	if(KS_[1])
+										{
+											quint32 id = makeCycleReadingId(KS_[1], KS_[2], KS_[3], KS_[4]);
+											if(KS_[5] && !cycle_reading_machines_.contains(id))
+											{
+												cycle_reading_machines_.insert(id, new CycleReadMachine(KS_[1], KS_[2], KS_[3], KS_[4], this));
+												cycle_reading_machines_.value(id)->start();
+											}
+											else if(!KS_[5] && cycle_reading_machines_.contains(id))
+											{
+												cycle_reading_machines_.value(id)->stop();
+												cycle_reading_machines_.remove(id);
+											}		
+										}
+										else
+										{
+											foreach(QStateMachine* buf, cycle_reading_machines_)
+												buf->stop();
+											cycle_reading_machines_.clear();
+										}
+										res = SUCCESS;
+										break;
 							default: res = ARGUMENT_ERROR;
 						}
 						break;
@@ -472,6 +504,16 @@ QVariantList Icbk::makeBaloiMessage(quint16 message_code, quint16 length)
 		buf.append(variables_["СД_СООБЩЕНИЯ"].getData(i));
 
 	return buf;
+}
+
+quint32 Icbk::makeCycleReadingId(quint16 address, quint16 subaddress, quint16 sd_number, quint16 time)
+{
+	quint32 id = 0;
+	id |= ((address & 0x001F) << (11 + 16));
+	id |= ((subaddress & 0x001F) << (5 + 16));
+	id |= ((sd_number & 0x001F) << 16);
+	id |= time;
+	return id;
 }
 
 void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)

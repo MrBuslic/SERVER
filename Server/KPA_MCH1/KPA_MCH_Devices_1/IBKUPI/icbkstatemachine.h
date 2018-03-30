@@ -215,6 +215,26 @@ private slots:
 	void state_1();
 };
 
+// Автомат для циклического чтения абонента
+class CycleReadMachine : public IcbkStateMachine
+{
+	Q_OBJECT
+
+public:
+	CycleReadMachine(int address, int subaddress, int sd_number, quint16 period, QObject* parent = 0);
+
+private:
+	quint16 message_code_;
+	int length_;
+	virtual void addIcbkState(void(CycleReadMachine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots:
+	void state_3();
+
+signals:
+	void moves();
+};
+
 // Включение_БПА_АТ
 class VklBpaAtMachine : public IcbkStateMachine
 {

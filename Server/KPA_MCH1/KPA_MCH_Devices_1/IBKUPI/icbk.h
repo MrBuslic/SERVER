@@ -50,6 +50,7 @@ private:
 	// контейнеры с конечными автоматами для выполнения различных действий
 	QMap<QString, TopLevelMachine*> operator_machines_;
 	QMap<quint16, MessageMachine*> message_machines_;
+	QMap<quint32, IcbkStateMachine*> cycle_reading_machines_;
 	StateMachineInterface* machines_interface_;
 	QString getVariableName(quint8 number);
 	void createVariables();
@@ -57,6 +58,7 @@ private:
 	void createCodeLists();
 	void makeMessageLists();
 	void makeMachinesMap();
+	quint32 makeCycleReadingId(quint16 address, quint16 subaddress, quint16 sd_number, quint16 time);
 	//QString makeSdString(QList<quint16> sd);
 
 public slots:
