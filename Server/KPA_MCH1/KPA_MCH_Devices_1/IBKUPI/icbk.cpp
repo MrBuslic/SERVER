@@ -292,11 +292,7 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xD435, new D435Machine(this));
 
 	foreach(QStateMachine* buf, message_machines_)
-	{
 		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
-		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
-	}
-
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)

@@ -45,7 +45,7 @@ SET(HEADERS application.h application_props.hpp SignalClass.h kpa_mch_settings.h
 
 link_directories(${Boost_LIBRARY_DIRS} $ENV{VISA_HOME}/LIB/MSC ${SPO_BUILD_PATH}/lib)
 
-ADD_KPA_COMPONENTS(KPA_MCH_Devices_1 KPA_MCH_Operators_1 IBKUPI PK-SEP OKs ResMgr KPA_MCH_settings Counters)
+ADD_KPA_COMPONENTS(KPA_MCH_Devices_1 KPA_MCH_Operators_1 IBKUPI PK-SEP OKs ResMgr KPA_MCH_settings Counters KsusRack)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})
