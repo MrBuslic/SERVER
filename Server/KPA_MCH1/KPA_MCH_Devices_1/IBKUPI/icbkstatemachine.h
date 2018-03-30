@@ -54,7 +54,7 @@ public:
 	IcbkStateMachine(QString name, QObject* parent = 0);
 	virtual ~IcbkStateMachine() {};
 	QString timeStamp() { return QTime::currentTime().toString("hh:mm:ss.zzz"); }
-	void setInterface(StateMachineInterface * ptr);
+	virtual void setInterface(StateMachineInterface * ptr);
 	void startTimer(int time) { timer_.start(time); }
 	virtual void addIcbkState(SMFunc function = nullptr);
 	void addTimerState(int pause);
@@ -186,6 +186,7 @@ public:
 	MessageMachine(quint16 message_code, bool make_transtitons = false, QObject* parent = 0);
 	virtual ~MessageMachine() {};
 	void setIokReading(bool on_off) { iok_reading_ = on_off; }
+	virtual void setInterface(StateMachineInterface * ptr);
 
 protected:
 	bool iok_reading_;
@@ -473,6 +474,20 @@ private:
 
 private slots :
 	void state_1();
+};
+
+class BE71Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	BE71Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(BE71Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+	private slots :
+		void state_1();
 };
 
 class D233Machine : public MessageMachine

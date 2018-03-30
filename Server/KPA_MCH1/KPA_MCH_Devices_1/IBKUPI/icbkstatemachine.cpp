@@ -168,6 +168,12 @@ void MessageMachine::end()
 	TopLevelMachine::end();
 }
 
+void MessageMachine::setInterface(StateMachineInterface * ptr)
+{
+	iok_reading_machine_.setInterface(ptr);
+	IcbkStateMachine::setInterface(ptr);
+}
+
 // Включение приёма СП13
 Vkl13Machine::Vkl13Machine(quint8 channel, QObject* parent) :
 	TopLevelMachine("Включение_приёма_СП13", parent),
@@ -765,8 +771,8 @@ KontrolBauMachine::KontrolBauMachine(QObject* parent) :
 {
 	QVariantList sd;
 	sd.append(0xABBA);
-	//addIcbkMachine(new MkoWriteMachine(12, 13, sd));
-	addIcbkMachine(new MkoReadMachine(12, 17, 5));
+	addIcbkMachine(new MkoWriteMachine(12, 13, sd));
+	//addIcbkMachine(new MkoReadMachine(12, 17, 5));
 	addTimerState(12000);
 
 	addIcbkState(&KontrolBauMachine::state_3);
@@ -882,7 +888,7 @@ B474Machine::B474Machine(QObject* parent) :
 	addIcbkMachine(new MessageSendMachine(0x72B2, 2));
 	addStopState();
 
-	addIcbkMachine(new MessageSendMachine(0x71B1, 0));
+	addIcbkMachine(new MessageSendMachine(0x71B1, 2));
 	states_[3]->addTransition(this, SIGNAL(moves()), states_[6]);
 
 	makeTransitions();
@@ -931,6 +937,19 @@ void C918Machine::state_1()
 	for(int i = 0; i < 30; i++)
 		methods_interface_->setVariable("СОСТ_БАЛОИ", sd[i], i);
 
+	emit nexts();
+}
+
+BE71Machine::BE71Machine(QObject* parent) :
+	MessageMachine(0xBE71, false, parent)
+{
+	addIcbkState(&BE71Machine::state_1);
+	makeTransitions();
+}
+
+void BE71Machine::state_1()
+{
+	methods_interface_->setVariable("КОНТРОЛЬ_ИСПРАВНОСТИ", 0);
 	emit nexts();
 }
 

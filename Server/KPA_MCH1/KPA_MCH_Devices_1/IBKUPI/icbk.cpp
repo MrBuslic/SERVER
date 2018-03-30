@@ -4,8 +4,6 @@
 
 Icbk::Icbk(QObject* parent) :
 	QObject(parent),
-	last_rns_(0),
-	last_code_(0),
 	result_(0),
 	awaited_message_(0)
 {
@@ -215,6 +213,7 @@ void Icbk::makeMessageLists()
 	message_to_baloi_list_.append(0x14C5);
 	message_to_baloi_list_.append(0x6FEE);
 	message_to_baloi_list_.append(0x6CED);
+	message_to_baloi_list_.append(0x71BE);
 
 
 	message_from_baloi_list_.append(0xC011);
@@ -280,6 +279,7 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xCF1E, new MessageMachine(0xCF1E, true, this));
 	message_machines_.insert(0x1728, new MessageMachine(0x1728, true, this));
 	message_machines_.insert(0xAF2E, new MessageMachine(0xAF2E, true, this));
+	message_machines_.insert(0xDD3C, new MessageMachine(0xDD3C, true, this));
 
 	message_machines_.insert(0xC312, new C312Machine(this));
 	message_machines_.insert(0xA524, new A524Machine(this));
@@ -287,6 +287,7 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xA021, new A021Machine(this));
 	message_machines_.insert(0xB474, new B474Machine(this));
 	message_machines_.insert(0xC918, new C918Machine(this));
+	message_machines_.insert(0xBE71, new BE71Machine(this));
 	message_machines_.insert(0xD233, new D233Machine(this));
 	message_machines_.insert(0xD435, new D435Machine(this));
 
@@ -344,8 +345,7 @@ void Icbk::processDirective()
 		switch(command_code_)
 		{
 			// Псевдодиректива для зоператора ЖДАТЬ_СООБЩЕНИЕ_ЦБК
-			case 0x01:	result_ = LOGIC_ERROR;
-						break;
+			case 0x01:	break;
 
 			case 0x37:	res = SUCCESS;
 						break;
@@ -368,7 +368,7 @@ void Icbk::processDirective()
 										variables_["КОД_СЕВ"].getData(2) = KS_[3];
 										res = SUCCESS;
 										break;
-							case 0x04:	buf.append(last_code_);
+							case 0x04:	buf.append(message_.size() ? message_[0] : 0);
 										emit mkoBuferData(buf);
 										buf.clear();
 										res = SUCCESS;
@@ -416,7 +416,7 @@ void Icbk::processDirective()
 											res = SUCCESS;
 										}
 										break;
-							case 0x13:	buf.append(last_rns_);
+							case 0x13:	buf.append(message_.size() ? message_[2] : 0);
 										emit mkoBuferData(buf);
 										buf.clear();
 										res = SUCCESS;
@@ -427,13 +427,7 @@ void Icbk::processDirective()
 							case 0x17:
 							case 0x18:	res = SUCCESS;
 										break;
-							case 0x19:	if(KS_[2])
-										{
-											if(!messages_with_iok_reading_.contains(KS_[1]))
-												messages_with_iok_reading_.append(KS_[1]);
-										}
-										else
-											messages_with_iok_reading_.removeOne(KS_[1]);
+							case 0x19:	message_machines_[KS_[1]]->setIokReading(KS_[2]);
 										res = SUCCESS;
 										break;
 							case 0x1A:	res = SUCCESS;

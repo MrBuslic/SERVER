@@ -40,13 +40,10 @@ private:
 	QList<quint16> SD_;
 	quint8 command_code_;
 	quint8 operation_code_;
-	quint16 last_rns_;
-	quint16 last_code_;
 	// мьютекс для оператора ВЫДАТЬ_ДИР
 	QMutex report_wait_mutex_;
 	QWaitCondition report_received_;
 	QList <quint16> ignored_messages_;
-	QList <quint16> messages_with_iok_reading_;
 	int result_;
 	QList<quint16> message_;
 	quint16 awaited_message_;
