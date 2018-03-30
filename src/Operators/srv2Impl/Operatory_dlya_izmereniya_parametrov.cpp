@@ -1457,7 +1457,8 @@ int MApplication::VKL_KONTROL_SOPR_UTECHKI()
 {
 	if(!resist_th.isRunning())
 		resist_th.start();
-
+	if (!mn8_thread->isRunning())
+		mn8_thread->start();
 	return SUCCESS;
 }
 
@@ -1465,7 +1466,8 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI()
 {
 	if(resist_th.isRunning())
 		resist_th.stop_thread();
-
+	if (mn8_thread->isRunning())
+		mn8_thread->stop();
 	return SUCCESS;
 }
 

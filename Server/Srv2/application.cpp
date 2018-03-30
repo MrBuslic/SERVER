@@ -125,6 +125,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<TEST1003Module>();
 		addModule<STUFFModule>(false);
 		
+		mn8_thread = new MN8Thread((*getModuleReference<MN8Module>()));
+
 		kp100_thread.set_kp50_handler((*getModuleReference<KP50Module>()));
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
