@@ -41,15 +41,27 @@
 
 		/*Далее идут процедуры восстановления необработанной информации из исходного кадра*/
 
+#include <socket_rpc.h>
+
+
 int Bit_to_Str(int size, unsigned char *StrBit, unsigned char *Str)
 {
 	int i, j;
-
+	QString tmp_str;
 	//memset(Str, 0, size / 8);
 	std::fill(Str, Str + size / 8, 0);
 	for (i = 0; i < size / 8; i++)
+	{
+		tmp_str = "";
 		for (j = 0; j < 8; j++)
+		{
 			Str[i] = Str[i] | ((StrBit[j + i * 8] & 0x01) << (8 - j - 1));
+			if (i < 20)
+				tmp_str += QString(" %1").arg(StrBit[8*i+j], 2, 16, QChar('0'));
+		}
+		if (i < 20)
+			tmp_str = QString("    %1  ").arg(Str[i], 2, 16, QChar('0')) + tmp_str;
+	}
 	return i;
 }
 
@@ -292,6 +304,7 @@ void Vosst_str_kadr(sizeB_t *sizeB, short *Buf_s, unsigned char *Str_up,
 	*sBuf = k * 2;
 }
 
+#include <socket_rpc.h>
 
 		//Процедура восстановления кадра (напрямую не вызывать)
 void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t *Par_IK15,*/
@@ -389,6 +402,8 @@ void Vosst_Kadr(/*int*/ short X0_, par_BSI_t *Par_szhat, int Zots, /*par_IK15_t 
 					s_up -= 40;
 					KS = CRC32(/*0x4C11DB7*/CRC_polynome, Str_up8, s_up / 8);
 					Read_KS(s_up, Str_up, &KS_in);
+					if (i_str < 20)
+						SRPCSignalClass::Instance().toLog(QString("КС %1 %2 %3").arg(i_str).arg(KS).arg(KS_in));
 					//         KS = KS_in;
 
 					if (KS == KS_in)

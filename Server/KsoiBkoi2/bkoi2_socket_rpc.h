@@ -140,9 +140,7 @@ public:
 	QVariant ZAPUSK_PRIYOM_USU(QVariantList& _values);
 	QVariant PREOBRAZ_KADR_V_KU10_USU(QVariantList& _values);
 	QVariant POBIT_SRAVN_KADR_USU(QVariantList& _values);
-	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
-	QVariant SRAVN_SI_BKOI(QVariantList& _values);
-	QVariant POBIT_SRAVN_FAJLY(QVariantList& _values);
+	QVariant POBIT_SRAVN_FAJLY_USU(QVariantList& _values);
 	QVariant setDefaultPath(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);

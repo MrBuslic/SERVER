@@ -1,6 +1,6 @@
 [submodule "Stubs"]
 	path = Stubs
-	url = git@ubuntson:mkpa/devicestubs.git
+	url = ../devicestubs.git
 [submodule "CBK"]
 	path = CBK
-	url = git@ubuntson:mkpa/cbk_stuff.git
+	url = ../cbk_stuff.git

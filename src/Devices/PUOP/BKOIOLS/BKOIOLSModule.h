@@ -217,8 +217,11 @@ public:
 	*
 	*/
 	void load_frames_upk(QStringList filelist);
-
+	///Выбор режима УПК: УПК или ФКПЧ
+	void set_upk_mode(int _rezh);
+	///Ожидание окончания потоков
 	void wait_threads();
+	///Ожидание чтения кадров
 	void wait_frames_read();
 	/**
 	*  \brief Установка выходного напряжения

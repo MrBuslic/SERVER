@@ -78,6 +78,14 @@ void BKOIOLSModule::load_frames_upk(QStringList filelist)
 	upk_thread->start();
 }
 
+void BKOIOLSModule::set_upk_mode(int _rezh)
+{
+	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
+	{
+		(*itr)->bkoi_init(_rezh);
+	}
+}
+
 void BKOIOLSModule::wait_threads()
 {
 	shpk_thread->wait();

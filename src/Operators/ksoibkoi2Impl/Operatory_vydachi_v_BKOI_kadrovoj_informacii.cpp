@@ -39,11 +39,23 @@ int MApplication::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, QString VY
 	}
 	if (REZHIM.contains("УПК"))
 	{
+		SBKOIOLSModule::Instance().set_upk_mode(UPK_REZH);
 		SBKOIOLSModule::Instance().reset_imitator(false);
 		SBKOIOLSModule::Instance().set_frames_count(tmp_list.count(), false);
 		for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
 		{
 			toProtocol("Запись кадра УПК " + *itr);
+			SBKOIOLSModule::Instance().load_frame_upk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
+		}
+	}
+	if (REZHIM.contains("ФКПЧ"))
+	{
+		SBKOIOLSModule::Instance().set_upk_mode(FKPCH_REZH);
+		SBKOIOLSModule::Instance().reset_imitator(false);
+		SBKOIOLSModule::Instance().set_frames_count(tmp_list.count(), false);
+		for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
+		{
+			toProtocol("Запись кадра ФКПЧ " + *itr);
 			SBKOIOLSModule::Instance().load_frame_upk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
 		}
 	}

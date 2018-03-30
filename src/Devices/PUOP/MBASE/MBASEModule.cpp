@@ -29,6 +29,9 @@ void MBASEModule::RenewDevices()
 	SearchDevices<MBASEModuleDevice>("НМ", UNMBASE_MODEL_CODE);
 	SearchDevices<MBASEModuleDevice>("НМ-АРМ", UNMBASE_MODEL_ARMVXI);
 	SearchDevices<MBASEModuleDevice>("НМУ", UNMBASEU_MODEL_CODE);
+//#ifdef YOTA
+//	AddDevice<MBASEModuleDevice>("YOTA", "USB0::0x19BB::0x1004::12001::0::INSTR");
+//#endif
 }
 
 MBASEModuleDevice::MBASEModuleDevice(ViRsrc _addr) : HWDevice(_addr)

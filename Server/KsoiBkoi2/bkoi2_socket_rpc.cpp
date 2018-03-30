@@ -98,9 +98,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["ZAPUSK_PRIYOM_USU(int, QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_USU;
 		operators_map["PREOBRAZ_KADR_V_KU10_USU(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_USU;
 		operators_map["POBIT_SRAVN_KADR_USU(QString, QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_USU;
-		operators_map["KONTROL_SI_SPO_BO(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO;
-		operators_map["SRAVN_SI_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::SRAVN_SI_BKOI;
-		operators_map["POBIT_SRAVN_FAJLY(QString, QString)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY;
+		operators_map["POBIT_SRAVN_FAJLY_USU(QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_USU;
 		operators_map["setDefaultPath(QString&)"] = &Socket_RPC_SLOT_Object::setDefaultPath;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		///////////////////////////////////////////////////////////////////////
@@ -1089,54 +1087,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO(QVariantList& _values)
-	{
-		try
-		{
-			QString REZHIM = _values.at(0).value<QString>();
-			QString IMYA_DIR = _values.at(1).value<QString>();
-			QVariantList ETALON1 = _values.at(2).value<QVariantList>();
-			int res = app->KONTROL_SI_SPO_BO(REZHIM, IMYA_DIR, ETALON1);
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			app->toProtocols_send(err.what());
-			return 1;
-		}
-		catch(...)
-		{
-			app->toProtocols_send("Неизвестное исключение");
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::SRAVN_SI_BKOI(QVariantList& _values)
-	{
-		try
-		{
-			QString FAJL_ETALON = _values.at(0).value<QString>();
-			QString PUT_K_KADRAM = _values.at(1).value<QString>();
-			int res = app->SRAVN_SI_BKOI(FAJL_ETALON, PUT_K_KADRAM);
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			app->toProtocols_send(err.what());
-			return 1;
-		}
-		catch(...)
-		{
-			app->toProtocols_send("Неизвестное исключение");
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY(QVariantList& _values)
+	QVariant Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_USU(QVariantList& _values)
 	{
 		try
 		{
 			QString IMYA_FAJLA1 = _values.at(0).value<QString>();
 			QString IMYA_FAJLA2 = _values.at(1).value<QString>();
-			int res = app->POBIT_SRAVN_FAJLY(IMYA_FAJLA1, IMYA_FAJLA2);
+			int NOMER = _values.at(2).value<int>();
+			int res = app->POBIT_SRAVN_FAJLY_USU(IMYA_FAJLA1, IMYA_FAJLA2, NOMER);
 			return res;
 		}
 		catch(std::exception &err)

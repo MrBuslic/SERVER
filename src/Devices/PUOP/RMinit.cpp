@@ -47,6 +47,7 @@ void RMinit::fill_map()
 		int intf_type;
 		int device_slot;
 		int device_model;
+		qDebug() << dev_name;
 		SErrorLog::Instance().writeln(QString("%1").arg(dev_name));
 		ViSession dev_handler;
 		stat = viOpen(man_handler, dev_name, 0, 0, &dev_handler);
@@ -86,12 +87,14 @@ void RMinit::fill_map()
 		if ((intf_type&0xFF) == VI_INTF_USB)
 		{
 			const int NRPZ_MODEL_CODE = 0x0016;
-			stat = viGetAttribute(dev_handler, VI_ATTR_MODEL_CODE, &device_model); //0x3FFF00DF
-			if(stat)//Утечка dev_handler???
-				throw VISA_Err("Ошибка VISA: ошибка при получении номера модели", stat);
 
-			device_model = NRPZ_MODEL_CODE;
-			device_slot = NOT_VXI_SLOT;
+#ifdef YOTA
+				device_model = UNMBASE_MODEL_CODE;
+				device_slot = NOT_VXI_SLOT;
+#else
+				device_model = NRPZ_MODEL_CODE;
+				device_slot = NOT_VXI_SLOT;
+#endif
 		}
 
 

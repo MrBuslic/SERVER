@@ -33,7 +33,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	return true;
 }
 
-int MApplication::POBIT_SRAVN_FAJLY(QString IMYA_FAJLA1, QString IMYA_FAJLA2)
+int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
@@ -60,6 +60,9 @@ int MApplication::POBIT_SRAVN_FAJLY(QString IMYA_FAJLA1, QString IMYA_FAJLA2)
 	}
 	QByteArray ba2 = file2.readAll();
 	file2.close();
+
+	ba1 = ba1.right(ba1.size() - NOMER);
+	ba2 = ba2.right(ba2.size() - NOMER);
 
 	res = (ba1 == ba2) ? COMPARE_SUCCSES : COMPARE_FAILURE;
 
@@ -160,160 +163,5 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 int MApplication::PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
 	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
-}
-
-
-int MApplication::KONTROL_SI_SPO_BO(QString REZHIM, QString IMYA_DIR, QVariantList ETALON1)
-{
-	int res = SUCCESS;
-	bkoi_receiver.setMode(REZHIM);
-	QString cur_mode = bkoi_receiver.getMode();
-
-	if (cur_mode.isEmpty() || (cur_mode == "ВТФ"))
-		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
-
-	if (!FrameConverter::checkDirPath(IMYA_DIR))
-		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
-
-	QDir dir(IMYA_DIR);
-	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
-		QDir::NoDotAndDotDot | QDir::Files)
-		)
-	{
-		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
-		if (!file.open(QIODevice::ReadOnly))
-		{
-			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
-			continue;
-		}
-
-		QByteArray ba = file.readAll();
-		file.close();
-
-		if (ba.isEmpty())
-			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
-
-		ProcessFrameInf& pfi = bkoi_receiver.getCBKInfDescriptor();
-
-		BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
-
-		QString bkoi_str;
-		if (!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
-		{
-			res = LOGIC_ERROR;
-		}
-		toProtocol(file.fileName() + "\n" + bkoi_str);
-	}
-
-	return res;
-}
-
-int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
-{
-	int res = SUCCESS;
-
-	if (FAJL_ETALON.trimmed().isEmpty())
-		throw std::logic_error("Пустое имя файла эталона");
-
-	if (!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
-		FAJL_ETALON = QCoreApplication::applicationDirPath() +
-		((FAJL_ETALON.at(0) != '/') ? "/" : "") + FAJL_ETALON;
-
-	QFile file(FAJL_ETALON);
-
-	if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-		throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
-
-	MsgDataCompareClass mdcc;
-
-	std::vector<std::map<int, MsgParam> > et;
-	mdcc.etalonFromXml(file.readAll(), et);
-	file.close();
-
-	if (et.empty())
-		throw std::logic_error("Массив целей эталона пуст");
-
-	if (!PUT_K_KADRAM.contains(QRegExp("^\\w\\:.*")))
-		PUT_K_KADRAM = QCoreApplication::applicationDirPath() +
-		((PUT_K_KADRAM.at(0) != '/') ? "/" : "") + PUT_K_KADRAM;
-
-	QDir dir(PUT_K_KADRAM);
-	if (!dir.exists())
-		throw std::logic_error(QString("Отсутствует директория %1")
-		.arg(PUT_K_KADRAM).toLocal8Bit());
-
-
-	typedef MessagesData MD;
-	QList<int> compare_params = QList<int>() << MD::SHST << MD::DLST
-		<< MD::AZST << MD::DAZST
-		<< MD::T_OBN;
-
-	QVector<std::map<int, MsgParam> > tmp_et;
-	tmp_et = tmp_et.fromStdVector(et);
-	QStringList files = dir.entryList(QStringList() << "*.bin", QDir::NoDotAndDotDot | QDir::Files);
-	int unknown_aims_count = 0, find_aims_count = 0;
-
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	foreach(const QString& fname, files)
-	{
-		MessagesData msgs_data;
-		toProtocol(QString("Обработка файла %1").arg(fname));
-		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
-		Sleep(1);
-		std::string str_std = codec->fromUnicode(dir.absolutePath() + "/" + fname);
-		if (catchMessagesFromOneFrame(str_std, &msgs_data))
-		{
-			toProtocol(QString("Ошибка обработки файла %1").arg(fname));
-			res = OTHER_ERROR;
-		}
-
-		for (auto itr(msgs_data.data.begin()), end(msgs_data.data.end()); itr != end; ++itr)
-		{
-			bool find = false;
-			int ind_for_remove = -1;
-			for (auto et_itr(tmp_et.begin()), et_end(tmp_et.end()); et_itr != et_end; ++et_itr)
-			{
-				QString cmp_str = mdcc.compareData(compare_params, *et_itr, *itr);
-				if (find = cmp_str.isEmpty())
-				{
-					ind_for_remove = std::distance(tmp_et.begin(), et_itr);
-					break;
-				}
-			}
-			if (!find)
-			{
-				++unknown_aims_count;
-				toProtocol(QString("Обнаружена цель №%1 отсутствующая в эталоне.\nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
-					.arg(mdcc.msgToString(*itr, compare_params)));
-				res = OTHER_ERROR;
-			}
-			else
-			{
-				++find_aims_count;
-				toProtocol(QString("Обнаружена цель №%1 \nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
-					.arg(mdcc.msgToString(*itr, compare_params)));
-				tmp_et.remove(ind_for_remove);
-			}
-		}
-	}
-
-	if (!tmp_et.isEmpty())
-	{
-		res = OTHER_ERROR;
-		toProtocol("------------------------------------------------------------------------------------");
-		toProtocol("Список целей, которые не были обнаружены:");
-		for (auto itr(tmp_et.begin()), end(tmp_et.end()); itr != end; ++itr)
-		{
-			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg((*itr)[MD::N_CEL].i_val)
-				.arg(mdcc.msgToString(*itr, compare_params)));
-		}
-	}
-
-	toProtocol(QString("Отчет по целям: всего - %1; обнаружено - %2; не обнаружено - %3;"\
-		" неожидаемых - %4").arg(find_aims_count + unknown_aims_count)
-		.arg(find_aims_count)
-		.arg(tmp_et.count())
-		.arg(unknown_aims_count));
-	return res;
 }
 
