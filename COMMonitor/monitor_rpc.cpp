@@ -306,6 +306,7 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream >> tickId;
 				QDateTime utcStamp;
 				tmp_stream >> utcStamp;
+				SRPCSignalClass::Instance().toLog(QString("tickID: %1 utcStamp: %2").arg(tickId).arg(utcStamp.toString("dd.MM.yyyy hh:mm:ss")));
 				emit OnboardTimeTick(tickId, utcStamp);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);

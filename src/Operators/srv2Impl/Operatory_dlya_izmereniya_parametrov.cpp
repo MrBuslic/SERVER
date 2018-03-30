@@ -832,6 +832,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 	for (int i =0; i<tmp_list.count(); i+=2)
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		Sleep(1000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SIZ_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
@@ -861,6 +862,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list_med.at(i));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list_med.at(i+1));
+		Sleep(1000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		//SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
@@ -885,6 +887,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		Sleep(1000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));

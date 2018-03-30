@@ -5,7 +5,7 @@
 
 int decode_utc(QDateTime _utc);
 
-UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX), time_ignore(false)
+UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_BV(INT_MAX), time_ignore(false), old_BV(0)
 {
 	state_KK = 0;
 	inf_KK = 0;
@@ -36,15 +36,24 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_
 	mci_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, MCI_SUBADR, MCI_SIZE, false);
 	upr_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, UPR_SUBADR, UPR_SIZE, false);
 
-	connect(&bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()));
-	bku_timer.setInterval(200);
-	connect(this, SIGNAL(bku_timer_start()), &bku_timer, SLOT(start()));
-	connect(this, SIGNAL(bku_timer_stop()), &bku_timer, SLOT(stop()));
 
-	time_array_timer.setInterval(1000);
-	connect(this, SIGNAL(time_timer_start()), &time_array_timer, SLOT(start()));
-	connect(this, SIGNAL(time_timer_stop()), &time_array_timer, SLOT(stop()));
 
+}
+
+void UKP_Imitator::run()
+{
+	bku_timer = new QTimer;
+	connect(bku_timer, SIGNAL(timeout()), this, SLOT(bku_timer_slot()), Qt::DirectConnection);
+	bku_timer->setInterval(200);
+	connect(this, SIGNAL(bku_timer_start()), bku_timer, SLOT(start()));
+	connect(this, SIGNAL(bku_timer_stop()), bku_timer, SLOT(stop()));
+
+	time_array_timer = new QTimer;
+	time_array_timer->setInterval(1000);
+	connect(time_array_timer, SIGNAL(timeout()), this, SLOT(time_array_timer_slot()), Qt::DirectConnection);
+	connect(this, SIGNAL(time_timer_start()), time_array_timer, SLOT(start()));
+	connect(this, SIGNAL(time_timer_stop()), time_array_timer, SLOT(stop()));
+	exec();
 }
 
 void UKP_Imitator::turn_on(int _bv)
@@ -62,7 +71,7 @@ void UKP_Imitator::turn_off(int _bv)
 {
 	stop_BV = _bv;
 	if (cur_BV > stop_BV)
-		bku_timer.stop();
+		emit bku_timer_stop();
 }
 
 void UKP_Imitator::bku_timer_slot()
@@ -85,7 +94,7 @@ void UKP_Imitator::bku_timer_slot()
 			ARRAY_DATA tmp_data;
 			cur_UTC = cur_UTC.addSecs(1);
 			cur_BV++;
-			//SSignalClass::Instance().toLog(QString("new second %1 pre").arg(cur_BV),ClientMessage::msgDebugLogging);
+			SRPCSignalClass::Instance().toLog(QString("bku_timer_slot new second %1 pre").arg(cur_BV));
 			//utc_arr = (unsigned short*)decode_utc(cur_UTC); // FIXME: BUGBUG: что это за хрень вообще?
 			if ((cur_UTC.date().year() > 2000) && (cur_UTC.date().year() < 2063))
 			{
@@ -103,47 +112,47 @@ void UKP_Imitator::bku_timer_slot()
 				ARRAY_DATA::iterator inf_itr = tmp_data.find(INF_SUBADR);
 				if (inf_itr->new_array)
 				{
-					//SSignalClass::Instance().toLog("new inf arr pre",
+					SRPCSignalClass::Instance().toLog("new inf arr pre");
 					//	ClientMessage::msgDebugLogging);
 					last_inf = inf_itr->array_data;
-					//SSignalClass::Instance().toLog("new inf arr post",
+					SRPCSignalClass::Instance().toLog("new inf arr post");
 					//	ClientMessage::msgDebugLogging);
 				}
 				
 				ARRAY_DATA::iterator tm_itr = tmp_data.find(TM_SUBADR);
 				if (tm_itr->new_array)
 				{
-					//SSignalClass::Instance().toLog("new tm arr pre",
+					SRPCSignalClass::Instance().toLog("new tm arr pre");
 					//	ClientMessage::msgDebugLogging);
 					last_tm = tm_itr->array_data;
-					//SSignalClass::Instance().toLog("new tm arr post",
+					SRPCSignalClass::Instance().toLog("new tm arr post");
 					//	ClientMessage::msgDebugLogging);
 				}
 			
 				ARRAY_DATA::iterator sm_itr = tmp_data.find(STATE_SUBADR);
 				if (sm_itr->new_array)
 				{
-					//SSignalClass::Instance().toLog("new sm arr pre",
+					SRPCSignalClass::Instance().toLog("new sm arr pre");
 					//	ClientMessage::msgDebugLogging);
 					last_state = sm_itr->array_data;
-					//SSignalClass::Instance().toLog("new sm arr post",
+					SRPCSignalClass::Instance().toLog("new sm arr post");
 					//	ClientMessage::msgDebugLogging);
 				}
 
 				ARRAY_DATA::iterator tmci_itr = tmp_data.find(TMCI_SUBADR);
 				if (tmci_itr->new_array)
 				{
-					//SSignalClass::Instance().toLog("new tmci arr pre",
+					SRPCSignalClass::Instance().toLog("new tmci arr pre");
 					//	ClientMessage::msgDebugLogging);
 					last_tmci = tmci_itr->array_data;
-					//SSignalClass::Instance().toLog("new tmci arr post",
+					SRPCSignalClass::Instance().toLog("new tmci arr post");
 					//	ClientMessage::msgDebugLogging);
 				}
 
 				ARRAY_DATA::iterator mirpk_itr = tmp_data.find(MIRPK_SUBADR);
 				if (mirpk_itr->new_array)
 				{
-					//SSignalClass::Instance().toLog("new mirpk arr pre",
+					SRPCSignalClass::Instance().toLog("new mirpk arr pre");
 					//	ClientMessage::msgDebugLogging);
 					last_mirpk = mirpk_itr->array_data;
 					mirpk_KK++;
@@ -151,28 +160,28 @@ void UKP_Imitator::bku_timer_slot()
 					last_mirpk[MIRPK_SIZE-1] = UKP_FRAME::eval_crc(last_mirpk, MIRPK_SIZE-1);
 
 					ab->send_data_async(MIRPK_SUBADR, MIRPK_SIZE, last_mirpk.get());
-					//SSignalClass::Instance().toLog("new mirpk arr post",
+					SRPCSignalClass::Instance().toLog("new mirpk arr post");
 					//	ClientMessage::msgDebugLogging);
 				}
 			}
-			//SSignalClass::Instance().toLog(QString("inf arr %1 pre").arg(inf_KK),
+			SRPCSignalClass::Instance().toLog(QString("inf arr %1 pre").arg(inf_KK));
 			//	ClientMessage::msgDebugLogging);
 			last_inf[0] = inf_KK;
 			last_inf[1] = utc_arr[0];
 			last_inf[2] = utc_arr[1];
 			last_inf[INF_SIZE-1] = UKP_FRAME::eval_crc(last_inf, INF_SIZE-1);
 			ab->send_data_packet_async(INF_SUBADR, INF_SIZE, last_inf.get());
-			//SSignalClass::Instance().toLog(QString("inf arr %1 post").arg(inf_KK),
+			SRPCSignalClass::Instance().toLog(QString("inf arr %1 post").arg(inf_KK));
 			//	ClientMessage::msgDebugLogging);
 
-			//SSignalClass::Instance().toLog(QString("tmci arr %1 pre").arg(inf_KK),
+			SRPCSignalClass::Instance().toLog(QString("tmci arr %1 pre").arg(inf_KK));
 			//	ClientMessage::msgDebugLogging);
 			last_tmci[0] = tmci_KK;
 			last_tmci[127] = UKP_FRAME::eval_crc(last_tmci, 127);//только 1-й такт
 			ab->send_data_packet_async(TMCI_SUBADR, TMCI_SIZE, last_tmci.get());
-			//SSignalClass::Instance().toLog(QString("tmci arr %1 post").arg(inf_KK),
+			SRPCSignalClass::Instance().toLog(QString("tmci arr %1 post").arg(inf_KK));
 			//	ClientMessage::msgDebugLogging);
-			//SSignalClass::Instance().toLog(QString("new second %1 post").arg(cur_BV),
+			SRPCSignalClass::Instance().toLog(QString("new second %1 post").arg(cur_BV));
 			//	ClientMessage::msgDebugLogging);
 		}
 	
@@ -196,20 +205,22 @@ void UKP_Imitator::bku_timer_slot()
 		last_state[17] = orient_KK;
 		last_state[18] = korrMCA_KK;
 		ab->send_data_async(STATE_SUBADR, STATE_SIZE, last_state.get());
+		SRPCSignalClass::Instance().toLog(QString("bku slot %1 post").arg(state_KK));
 		//SSignalClass::Instance().toLog(QString("bku slot %1 post").arg(state_KK),
 		//	ClientMessage::msgDebugLogging);
+
 	}
 	catch (std::exception &e)
 	{
 		//SErrorLog::Instance().writeln(e.what());
 		SSignalClass::Instance().toProtocol(QString("Исключение в имитаторе УКП: %1").arg(e.what()));
-		bku_timer.stop();
+		bku_timer->stop();
 	}
 	catch(...)
 	{
 		//SErrorLog::Instance().writeln("Неизвестное исключение в имитаторе УКП");
 		SSignalClass::Instance().toProtocol("Неизвестное исключение в имитаторе УКП");
-		bku_timer.stop();
+		bku_timer->stop();
 	}
 }
 
@@ -311,7 +322,14 @@ UKP_Imitator::ARRAY_DATA UKP_Imitator::form_arrays()
 
 void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 {
+	SRPCSignalClass::Instance().toLog(QString("ukp_imitator bv_slot bv: %1, start_BV: %2, stop_BV: %3").arg(bv).arg(start_BV).arg(stop_BV));
 	cur_BV = bv*4-1;
+	if (cur_BV == old_BV)
+	{
+		SRPCSignalClass::Instance().toLog("ukp_imitator BV ERROR");
+		return;
+	}
+	old_BV = cur_BV;
 	cur_UTC = UTC;
 	if (cur_BV < start_BV)
 		return;
@@ -319,9 +337,13 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 	{
 		if (ab_on)
 		{
+			SRPCSignalClass::Instance().toLog("ukp_imitator TRY TURN OFF");
 			ab = omni_handler->getAbonent(CHANNEL_1, 27);
 			if (ab != NULL)
+			{
+				SRPCSignalClass::Instance().toLog("ukp_imitator ab kill");
 				omni_handler->removeAbonent(CHANNEL_1, 27, true);
+			}
 			ab_on = false;
 			
 			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
@@ -340,9 +362,13 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 	{
 		if (!ab_on)
 		{
+			SRPCSignalClass::Instance().toLog("ukp_imitator TRY TURN ON");
 			ab = omni_handler->getAbonent(CHANNEL_1, 27);
 			if (ab == NULL)
+			{
+				SRPCSignalClass::Instance().toLog("ukp_imitator ab create");
 				ab = omni_handler->addAbonent(CHANNEL_1, 27, true);
+			}
 			ab_on = true;
 	
 			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
@@ -398,7 +424,7 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 void UKP_Imitator::time_array_timer_slot()
 {
 	time_KK = tmp_time_KK;
-	time_array_timer.stop();
+	time_array_timer->stop();
 }
 
 bool UKP_Imitator::isEmpty()
