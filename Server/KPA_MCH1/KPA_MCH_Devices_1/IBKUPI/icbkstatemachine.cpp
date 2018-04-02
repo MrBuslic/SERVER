@@ -333,9 +333,11 @@ VklBpaAtMachine::VklBpaAtMachine(bool LPCH, int pause, QObject* parent) :
 
 void VklBpaAtMachine::state_1()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	QVariantList sd;
 	sd.append(methods_interface_->k_brtk_a(LPCH_));
 	static_cast<MkoWriteMachine*>(states_[2])->setSd(sd);
+	emit nexts();
 }
 
 void VklBpaAtMachine::state_5()
@@ -369,7 +371,9 @@ void KontrolZtmMachine::state_2()
 	quint16 ztm_1 = ((LPCH_ ? 0x10020 : 0x10000) >> methods_interface_->getVariable("КОМПЛЕКТ_АЛПС")) | (0x2000 >> methods_interface_->getVariable("КОМПЛЕКТ_МФС")) | 0x3E1;
 	quint16 ztm_2 = (0x200 >> methods_interface_->getVariable("БУФАР")) | 0xFE00;
 
-	if((sd[0] == ztm_1) && ((sd[1] & 0xFFC0) == ztm_2))
+	quint16 mask = LPCH_ ? 0xFFFD : 0xFFE1;
+
+	if (((sd[0] & mask) == ztm_1) && ((sd[1] & 0xFFC0) == ztm_2))
 		emit nexts();
 	else
 		stop();
@@ -597,7 +601,7 @@ OtklAtMachine::OtklAtMachine(QObject* parent) :
 
 	buf.removeLast();
 	addIcbkMachine(new MkoWriteMachine(12, 17, buf));
-	states_[2]->addTransition(this, SIGNAL(moves()), states_[10]);
+	states_[1]->addTransition(this, SIGNAL(moves()), states_[10]);
 	states_[5]->addTransition(this, SIGNAL(moves()), states_[10]);
 
 	addTimerState(40);
@@ -619,9 +623,9 @@ void OtklAtMachine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	if (methods_interface_->getVariable("БУФАР"))
-		emit moves();
-	else
 		emit nexts();
+	else
+		emit moves();
 }
 
 void OtklAtMachine::state_2()
@@ -694,7 +698,7 @@ void OtklAtMachine::state_13()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	QList<quint16> sd = methods_interface_->getMkoData();
-	if (sd[0])
+	if(sd[0])
 	{
 		methods_interface_->toProtocol("Ошибка ЗОБ при отключении БПА АТ");
 		emit moves();
@@ -1044,9 +1048,9 @@ void D839Machine::state_1()
 	static_cast<KontrolZtmMachine*>(states_[3])->setLpch(methods_interface_->getVariable("ЛПЧ_ВКЛЮЧЕНА"));
 
 	if(methods_interface_->getVariable("САА_УСТАНОВЛЕНА"))
-		emit nexts();
-	else
 		emit moves();
+	else
+		emit nexts();
 }
 
 void D839Machine::state_4()
@@ -1127,9 +1131,9 @@ void DB3AMachine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	if(methods_interface_->getVariable("БУФАР"))
-		emit moves();
+		emit nexts();		
 	else
-		emit nexts();
+		emit moves();
 }
 
 void DB3AMachine::state_2()
