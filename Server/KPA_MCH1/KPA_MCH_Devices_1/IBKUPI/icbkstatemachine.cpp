@@ -1279,11 +1279,13 @@ B171Machine::B171Machine(QObject* parent) :
 
 void B171Machine::state_1()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
 }
 
 void B171Machine::state_4()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	if((methods_interface_->getMessageData()[3] & 0x3800) == 0x2800)
 		emit nexts();
 	else
@@ -1295,6 +1297,7 @@ void B171Machine::state_4()
 
 void B171Machine::state_5()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 1));
 }
 
@@ -1315,11 +1318,13 @@ MessageMachine(0xB272, false, parent)
 
 void B272Machine::state_1()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
 }
 
 void B272Machine::state_4()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	if((methods_interface_->getMessageData()[3] & 0x2000) == 0x2000)		
 	{
 		methods_interface_->toProtocol("Ошибка при отключении канала 9,6 от изделия 15Э1827");
@@ -1331,5 +1336,6 @@ void B272Machine::state_4()
 
 void B272Machine::state_5()
 {
+	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 1));
 }

@@ -56,6 +56,7 @@ void Icbk::createCodeLists()
 	insertOperation(command_code_list_[2], 0x19, 2);
 	insertOperation(command_code_list_[2], 0x1A, 0);
 	insertOperation(command_code_list_[2], 0x1B, 0);
+	insertOperation(command_code_list_[2], 0x1C, 5);
 }
 
 void Icbk::createVariables()
@@ -419,7 +420,6 @@ void Icbk::processDirective()
 										KS_.append(4000);
 										KS_.append(on_off);
 										processDirective();
-										res = SUCCESS;
 										break;
 										
 							case 0x10:	if(KS_[1] != 0 && KS_[1] != 1)
@@ -457,7 +457,12 @@ void Icbk::processDirective()
 							case 0x1B:	resetVariables();
 										res = SUCCESS;
 										break;
-							case 0x1C:	if(KS_[1])
+							case 0x1C:	if((KS_[4] < 500) || (KS_[4] > 60000))
+										{
+											toProtocol(QString("Обработка директивы 0x1C62 в %1 не выполнена: недопустимое значение периода для чтения абонента. Диапазон значений: от 500 до 60000.").arg(this->objectName()));
+											res = ARGUMENT_ERROR;
+										}
+										else if(KS_[1])
 										{
 											quint32 id = makeCycleReadingId(KS_[1], KS_[2], KS_[3], KS_[4]);
 											if(KS_[5] && !cycle_reading_machines_.contains(id))
