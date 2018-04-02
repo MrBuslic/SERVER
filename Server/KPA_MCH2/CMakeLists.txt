@@ -37,8 +37,8 @@ set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t-")
 
 
-SET(SOURCES main.cpp application.cpp kpa_mch_settings.cpp)
-SET(HEADERS application.h SignalClass.h kpa_mch_settings.h)
+SET(SOURCES main.cpp application.cpp)
+SET(HEADERS application.h)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/kpa_mch2_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/kpa_mch2_socket_rpc.cpp
