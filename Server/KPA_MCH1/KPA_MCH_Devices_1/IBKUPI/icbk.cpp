@@ -5,7 +5,8 @@
 Icbk::Icbk(QObject* parent) :
 	QObject(parent),
 	result_(0),
-	awaited_message_(0)
+	awaited_message_(0),
+	rns_(0)
 {
 	setObjectName("Имитатор ЦБК");
 	createCodeLists();
@@ -503,7 +504,7 @@ QVariantList Icbk::makeBaloiMessage(quint16 message_code, quint16 length)
 	QVariantList buf;
 	buf.append(message_code);
 	buf.append(length * 2);
-	buf.append(0); // РНС автоматически проставляет ИБКУПИ
+	buf.append(++rns_);
 	
 	for(int i = 0; i < length; i++)
 		buf.append(variables_["СД_СООБЩЕНИЯ"].getData(i));
@@ -526,11 +527,15 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 	message_ = sd;
 
 	// Для оператора ЖДАТЬ_СООБЩЕНИЕ_ЦБК
-	if (message_[0] == awaited_message_)
+	if(message_[0] == awaited_message_)
 	{
 		result_ = 0;
 		report_received_.wakeAll();
 	}
+
+	// Сброс РНС при включении БАЛОИ
+	if(message_[0] == 0xC011)
+		rns_ = 0;
 
 	// В случае отрицательной квитанции не обрабатываем сообщение
 	if (ticket != 0x0011)
