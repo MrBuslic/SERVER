@@ -135,7 +135,12 @@ private:
 	// Проверка аргументов для операторов проверки частотной линейки ПК-МТ
 	int checkFreqArg(int nomer_imss, int nomer_lin);
 
-	//QMap<QString, >
+	//карта для подключенных приборов (анализаторы спектра и т.п.)
+	QMap<QString, E4440A *> instruments_map_;
+	//добавление нового инструмента в карту и подключение
+	int addInstrument(QString name, QString ip, int port);
+	//отключение и удаление инструмента из карты
+	int removeInstrument(QString name);
 
 public slots:
 	void stopWorking()
@@ -243,6 +248,9 @@ public slots:
 	int PEREDAT_MASSIV_KPI(QVariantList SD1);
 
 	//Операторы_управления_КИП
+	int PODKLYUCHIT_PRIBOR(QString IMYA, QString SETEVOJ_ADRES, int PORT);
+	int OTKLYUCHIT_PRIBOR(QString IMYA);
+	int ZAGRUZIT_KOMANDU(QString IMYA, QString KOMANDA, QString& OTVET);
 	int IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
 	int IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
 

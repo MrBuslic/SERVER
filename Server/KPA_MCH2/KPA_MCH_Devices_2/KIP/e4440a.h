@@ -29,6 +29,10 @@ private:
 	bool checkAnswer(const QString &answer);
 	QMap<QString, quint16> sa_map_;
 
+protected:
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
+	virtual QString receive();
+
 private slots:
 //	virtual void receive();
 };
