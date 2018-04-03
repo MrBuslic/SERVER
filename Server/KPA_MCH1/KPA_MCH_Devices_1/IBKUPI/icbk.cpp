@@ -183,7 +183,7 @@ QString Icbk::getVariableName(quint8 number)
 		if(i.value().getNumber() == number)
 			return i.key();
 
-	throw std::exception("Не найдена переменная ИЦБК с заданным номером");
+	return "";
 }
 
 void Icbk::makeMessageLists()
@@ -281,7 +281,11 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xCF1E, new MessageMachine(0xCF1E, true, this));
 	message_machines_.insert(0x1728, new MessageMachine(0x1728, true, this));
 	message_machines_.insert(0xAF2E, new MessageMachine(0xAF2E, true, this));
-	message_machines_.insert(0xDD3C, new MessageMachine(0xDD3C, true, this));
+	message_machines_.insert(0xD736, new MessageMachine(0xD736, true, this));
+	message_machines_.insert(0x9342, new MessageMachine(0x9342, true, this));
+	message_machines_.insert(0x9647, new MessageMachine(0x9647, true, this));
+	message_machines_.insert(0xCA1B, new MessageMachine(0xCA1B, true, this));
+	message_machines_.insert(0xC617, new MessageMachine(0xC617, true, this));
 
 	message_machines_.insert(0xC312, new C312Machine(this));
 	message_machines_.insert(0xA524, new A524Machine(this));
@@ -403,7 +407,13 @@ void Icbk::processDirective()
 											ignored_messages_.append(KS_[1]);
 										res = SUCCESS;
 										break;
-							case 0x07:	res = variables_[getVariableName(KS_[1])].setDataBlock(KS_[2], SD_);
+							case 0x07:	if(getVariableName(KS_[1]) != "")
+											res = variables_[getVariableName(KS_[1])].setDataBlock(KS_[2], SD_);
+										else
+										{
+											toProtocol(QString("%1: Неверный номер переменной").arg(this->objectName()));
+											res = ARGUMENT_ERROR;
+										}
 										break;
 							case 0x08:	awaited_message_ = KS_[1];
 										res = SUCCESS;
@@ -412,14 +422,15 @@ void Icbk::processDirective()
 										break;
 							case 0x0C:	res = SUCCESS;
 										break;
-							case 0x0F:	quint16 on_off = KS_[1];
+							case 0x0F:	buf.clear();
+										buf.append(KS_[1]);
 										KS_.clear();
 										KS_.append(0x1C62);
 										KS_.append(13);
 										KS_.append(1);
 										KS_.append(31);
 										KS_.append(4000);
-										KS_.append(on_off);
+										KS_.append(buf[0].toUInt());
 										processDirective();
 										break;
 										
@@ -551,7 +562,11 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 	}
 
 	if(!ignored_messages_.contains(message_[0]))
-		message_machines_[message_[0]]->start();
+	{
+		if(!message_machines_[message_[0]]->isRunning())
+			message_machines_[message_[0]]->start();
+	}
+		
 }
 
 void Icbk::setMachinesInterface(StateMachineInterface* machines_interface)
