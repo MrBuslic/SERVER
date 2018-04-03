@@ -11,7 +11,7 @@ struct description
 {
 	quint16 report_kop_;
 	uint max_wait_time_;
-	quint16 check_data_;
+	QList<quint16> check_data_;
 };
 
 class IbkupiCommand : public KsusRackCommand
@@ -26,8 +26,9 @@ public:
 	quint8 getKop() { return kop_; }
 	static QMap<QString, quint8> report_list_;
 	void set_report_descripsion(QList<description> new_description) { report_descripsion_.append(new_description); }
-	void set_descripsion_check_data(quint16 new_check_data, int description_pos = 1) { report_descripsion_[description_pos].check_data_ = new_check_data; }
+	void add_descripsion_check_data(quint16 new_check_data, int description_pos = 1) { report_descripsion_[description_pos].check_data_.append(new_check_data); }
 	const QList<description> getReportsDescription() const { return report_descripsion_; }
+	void removeLastReportDescription() { report_descripsion_.removeLast(); }
 private:
 	quint8 kop_;
 	quint32 check_field1_;

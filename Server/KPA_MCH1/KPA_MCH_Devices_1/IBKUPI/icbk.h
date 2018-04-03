@@ -24,8 +24,6 @@ public:
 	QMap<QString, IcbkVariable> &getVariables() { return variables_; }
 	void setMachinesInterface(StateMachineInterface* machines_interface);
 	QVariantList makeBaloiMessage(quint16 message_code, quint16 length);
-	//QString makeSdString(QList<quint16> sd);
-	//QString makeBaloiString(quint16 crc, quint16 ticket, QList<quint16> sd) { return QString("КС: %1; Квитанция: %2\n%3").arg(crc, 4, 16, QChar('0')).arg(ticket, 4, 16, QChar('0')).arg(makeSdString(sd)); }
 
 private:
 	QList<quint8> command_code_list_;
@@ -47,6 +45,7 @@ private:
 	int result_;
 	QList<quint16> message_;
 	quint16 awaited_message_;
+	quint16 rns_;
 	// контейнеры с конечными автоматами для выполнения различных действий
 	QMap<QString, TopLevelMachine*> operator_machines_;
 	QMap<quint16, MessageMachine*> message_machines_;

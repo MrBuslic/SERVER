@@ -5,7 +5,8 @@
 Icbk::Icbk(QObject* parent) :
 	QObject(parent),
 	result_(0),
-	awaited_message_(0)
+	awaited_message_(0),
+	rns_(0)
 {
 	setObjectName("Имитатор ЦБК");
 	createCodeLists();
@@ -285,6 +286,10 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0x9647, new MessageMachine(0x9647, true, this));
 	message_machines_.insert(0xCA1B, new MessageMachine(0xCA1B, true, this));
 	message_machines_.insert(0xC617, new MessageMachine(0xC617, true, this));
+	message_machines_.insert(0xAC2D, new MessageMachine(0xAC2D, true, this));
+	message_machines_.insert(0xAA2B, new MessageMachine(0xAA2B, true, this));
+
+
 
 	message_machines_.insert(0xC312, new C312Machine(this));
 	message_machines_.insert(0xA524, new A524Machine(this));
@@ -304,6 +309,9 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0x8756, new _8756Machine(this));
 	message_machines_.insert(0xB171, new B171Machine(this));
 	message_machines_.insert(0xB272, new B272Machine(this));
+	message_machines_.insert(0xA627, new A627Machine(this));
+	message_machines_.insert(0xA928, new A928Machine(this));
+	message_machines_.insert(0xCC1D, new CC1DMachine(this));
 
 	message_machines_.insert(0x9A4B, new AtErrorMachine(this));
 	message_machines_.insert(0x9C4D, new AtErrorMachine(this));
@@ -514,7 +522,7 @@ QVariantList Icbk::makeBaloiMessage(quint16 message_code, quint16 length)
 	QVariantList buf;
 	buf.append(message_code);
 	buf.append(length * 2);
-	buf.append(0); // РНС автоматически проставляет ИБКУПИ
+	buf.append(++rns_);
 	
 	for(int i = 0; i < length; i++)
 		buf.append(variables_["СД_СООБЩЕНИЯ"].getData(i));
@@ -537,11 +545,15 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 	message_ = sd;
 
 	// Для оператора ЖДАТЬ_СООБЩЕНИЕ_ЦБК
-	if (message_[0] == awaited_message_)
+	if(message_[0] == awaited_message_)
 	{
 		result_ = 0;
 		report_received_.wakeAll();
 	}
+
+	// Сброс РНС при включении БАЛОИ
+	if(message_[0] == 0xC011)
+		rns_ = 0;
 
 	// В случае отрицательной квитанции не обрабатываем сообщение
 	if (ticket != 0x0011)

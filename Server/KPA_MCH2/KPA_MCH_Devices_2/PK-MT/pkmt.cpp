@@ -550,6 +550,31 @@ QString Pkmt::receive()
 	return "report";
 }
 
+QString Pkmt::receive()
+{
+	QDataStream socket_stream(this);
+	socket_stream.setVersion(QDataStream::Qt_4_3);
+	socket_stream.setByteOrder(QDataStream::LittleEndian);
+
+	if(report_message_length_ == 0)
+	{
+		report_.clear();
+		if(bytesAvailable() < sizeof(quint32))
+			return "no data";
+		socket_stream >> report_message_length_;
+	}
+
+	report_.append(this->readAll());
+
+	if(report_.size() == report_message_length_)
+	{
+		report_message_length_ == 0
+		return "report";
+	}
+	else
+		return "chunk";
+}
+
 int Pkmt::processReport(KsusRackCommand * command)
 {
 	report_stream_ >> report_kop_;
