@@ -527,28 +527,28 @@ void Pkmt::connectionEstablished()
 //		
 //}
 
-QString Pkmt::receive()
-{
-	QDataStream socket_stream(this);
-	socket_stream.setVersion(QDataStream::Qt_4_3);
-	socket_stream.setByteOrder(QDataStream::LittleEndian);
-	report_.clear();
-	report_stream_.device()->seek(0);
-
-	if (report_message_length_ == 0)
-	{
-		if (bytesAvailable() < sizeof(quint32))
-			return "no data";
-		socket_stream >> report_message_length_;
-	}
-	if (bytesAvailable() < report_message_length_)
-	{
-		return "no data";
-	}
-	report_ = this->read(report_message_length_);
-	report_message_length_ = 0;
-	return "report";
-}
+//QString Pkmt::receive()
+//{
+//	QDataStream socket_stream(this);
+//	socket_stream.setVersion(QDataStream::Qt_4_3);
+//	socket_stream.setByteOrder(QDataStream::LittleEndian);
+//	report_.clear();
+//	report_stream_.device()->seek(0);
+//
+//	if (report_message_length_ == 0)
+//	{
+//		if (bytesAvailable() < sizeof(quint32))
+//			return "no data";
+//		socket_stream >> report_message_length_;
+//	}
+//	if (bytesAvailable() < report_message_length_)
+//	{
+//		return "no data";
+//	}
+//	report_ = this->read(report_message_length_);
+//	report_message_length_ = 0;
+//	return "report";
+//}
 
 QString Pkmt::receive()
 {
@@ -568,7 +568,7 @@ QString Pkmt::receive()
 
 	if(report_.size() == report_message_length_)
 	{
-		report_message_length_ == 0
+		report_message_length_ = 0;
 		return "report";
 	}
 	else
@@ -661,6 +661,17 @@ void Pkmt::processPI8data(QDataStream &socket_stream)
 	socket_stream >> pi8_length;		
 	last_PI8_data_.append(report_.mid(3, -1));
 	report_check_ = ksus_rack_codes::success;
+
+	QFile file_pi8(PI8_full_file_name_);
+	if (!file_pi8.open(QIODevice::Append))
+	{
+		toProtocol("Ошибка открытия файла для данных ПИ8");
+		throw std::exception("Ошибка открытия файла для данных ПИ8");
+	}
+	file_pi8.write(last_PI8_data_);
+	file_pi8.close();
+
+	emit newPI8data(last_PI8_data_);
 }
 
 //void Pkmt::processConnectionCheck()
@@ -948,8 +959,8 @@ QList <QByteArray> recieved;
 
 void Pkmt::getPI8Data()
 {
-	int res;
-	res = sendCommand("Получить данные ПИ8", false); //при вызове из потока стойки false
+	//int res;
+	sendCommand("Получить данные ПИ8", false); //при вызове из потока стойки false
 	//if (res)
 	//{
 	//	toProtocol("Ошибка получения данных ПИ8 из ПК-МТ");
@@ -958,15 +969,15 @@ void Pkmt::getPI8Data()
 	//}
 	//else
 	//{
-	//	QFile file_pi8(PI8_full_file_name_);
-	//	if (!file_pi8.open(QIODevice::Append))
-	//	{
-	//		toProtocol("Ошибка открытия файла для данных ПИ8");
-	//		throw std::exception("Ошибка открытия файла для данных ПИ8");
-	//	}
-	//	file_pi8.write(last_PI8_data_);
-	//	file_pi8.close();
+		/*QFile file_pi8(PI8_full_file_name_);
+		if (!file_pi8.open(QIODevice::Append))
+		{
+			toProtocol("Ошибка открытия файла для данных ПИ8");
+			throw std::exception("Ошибка открытия файла для данных ПИ8");
+		}
+		file_pi8.write(last_PI8_data_);
+		file_pi8.close();
 
-	//	emit newPI8data(last_PI8_data_);
-	//}
+		emit newPI8data(last_PI8_data_);*/
+	/*}*/
 }
