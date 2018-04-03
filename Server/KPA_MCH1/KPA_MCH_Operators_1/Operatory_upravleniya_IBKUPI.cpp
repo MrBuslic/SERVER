@@ -172,8 +172,8 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 
 	buf.append(true);
 	buf.append(12);
-	buf.append(14);
 	buf.append(17);
+	buf.append(14);
 	buf.append(0); // индекс буфера ОС в ИБКУПИ
 	arg.append(QVariant(buf));
 	buf.clear();
@@ -188,8 +188,8 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 
 	buf.append(true);
 	buf.append(13);
-	buf.append(31);
 	buf.append(1);
+	buf.append(31);
 	buf.append(0); // индекс буфера ОС в ИБКУПИ
 	arg.append(QVariant(buf));
 	buf.clear();
@@ -199,7 +199,7 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 	buf.append(false);
 	buf.append(12);
 	buf.append(13);
-	buf.append(sd);
+	buf.append(QVariant(sd));
 	buf.append(0); // индекс буфера ОС в ИБКУПИ
 	arg.append(QVariant(buf));
 	buf.clear();

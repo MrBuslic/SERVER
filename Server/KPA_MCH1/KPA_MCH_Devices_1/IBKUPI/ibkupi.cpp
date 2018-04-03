@@ -426,7 +426,7 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 
 void Ibkupi::processMkoMessagePacketSent(QDataStream &message_stream, quint8 index)
 {
-	int res;
+	int res = 0;
 	quint8 number;
 	message_stream >> number;
 	for(int i=0; i<number; i++)
@@ -566,13 +566,16 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 
 	for(int i = 0; i < arg.size(); i++)
 	{
+		bool last_command_in_packet = (i == (arg.size() - 1));
 		QVariantList message = arg[i].toList();
 		int current_message_block_size = message[0].toBool() ? 3 : (3 + message[3].toList().size() * 2);
 		current_command_block_size += current_message_block_size;
-		if(current_command_block_size > 497 || (i == (arg.size() - 1)))
+		if(current_command_block_size > 497 || last_command_in_packet)
 		{
+			if(last_command_in_packet)
+				current_command_arg.append(QVariant(arg[i]));
 			// Флаг, показывающий, последняя это команда для пакета, или нет
-			current_command_arg.prepend(i == (arg.size() - 1));
+			current_command_arg.prepend(last_command_in_packet);
 			// Общее число сообщений в пакете
 			current_command_arg.prepend(arg.size());
 			res = KsusRack::sendCommand("Передать пакет сообщений по МКО", mutex_mode, current_command_arg, chain, waiting_time);
@@ -622,7 +625,7 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	// 14
 	if (kop == 0x14)
 	{
-		new_command->stream_ << quint8(arg[0].toUInt()) << quint8(arg.size() - 1);
+		new_command->stream_ << quint8(arg[0].toUInt()) << quint8(arg.size() - 2);
 		for (int i = 2; i < arg.size(); i++)
 			mko_packet_command_words_.append(addMkoMessageDataBlock(new_command->stream_, arg[i].toList()));
 

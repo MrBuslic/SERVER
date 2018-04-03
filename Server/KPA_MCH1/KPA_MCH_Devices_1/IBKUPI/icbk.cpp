@@ -288,7 +288,8 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0xC617, new MessageMachine(0xC617, true, this));
 	message_machines_.insert(0xAC2D, new MessageMachine(0xAC2D, true, this));
 	message_machines_.insert(0xAA2B, new MessageMachine(0xAA2B, true, this));
-
+	message_machines_.insert(0xE766, new MessageMachine(0xE766, true, this));
+	message_machines_.insert(0xE465, new MessageMachine(0xE465, true, this));
 
 
 	message_machines_.insert(0xC312, new C312Machine(this));

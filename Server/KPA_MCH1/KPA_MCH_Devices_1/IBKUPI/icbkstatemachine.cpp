@@ -1290,7 +1290,7 @@ void B171Machine::state_1()
 void B171Machine::state_4()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
-	if((methods_interface_->getMessageData()[3] & 0x3800) == 0x2800)
+	if((methods_interface_->getMkoData()[3] & 0x3800) == 0x2800)
 		emit nexts();
 	else
 	{
@@ -1329,7 +1329,7 @@ void B272Machine::state_1()
 void B272Machine::state_4()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
-	if((methods_interface_->getMessageData()[3] & 0x2000) == 0x2000)		
+	if((methods_interface_->getMkoData()[3] & 0x2000) == 0x2000)
 	{
 		methods_interface_->toProtocol("Ошибка при отключении канала 9,6 от изделия 15Э1827");
 		stop();
