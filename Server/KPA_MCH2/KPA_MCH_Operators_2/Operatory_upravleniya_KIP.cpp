@@ -1,6 +1,24 @@
 #include "application.h"
 #include "QtCore/qmath.h"
 
+int MApplication::PODKLYUCHIT_PRIBOR(QString IMYA, QString SETEVOJ_ADRES, int PORT)
+{
+	return addInstrument(IMYA, SETEVOJ_ADRES, PORT);
+}
+
+int MApplication::OTKLYUCHIT_PRIBOR(QString IMYA)
+{
+	return removeInstrument(IMYA);
+}
+
+int MApplication::ZAGRUZIT_KOMANDU(QString IMYA, QString KOMANDA, QString& OTVET)
+{
+	QVariantList arg;
+	arg.append(KOMANDA);
+
+	return 0;
+}
+
 int MApplication::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 {
 	bool argument_error = false;

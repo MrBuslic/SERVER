@@ -154,6 +154,9 @@ public:
 	QVariant PEREDAT_IOK_BALOI(QVariantList& _values);
 	QVariant KONTROL_BALOI_ZAVERSHEN(QVariantList& _values);
 	QVariant PEREDAT_MASSIV_KPI(QVariantList& _values);
+	QVariant PODKLYUCHIT_PRIBOR(QVariantList& _values);
+	QVariant OTKLYUCHIT_PRIBOR(QVariantList& _values);
+	QVariant ZAGRUZIT_KOMANDU(QVariantList& _values);
 	QVariant IZMERIT_MOSHHNOST(QVariantList& _values);
 	QVariant IZMERIT_UROVEN(QVariantList& _values);
 public slots:

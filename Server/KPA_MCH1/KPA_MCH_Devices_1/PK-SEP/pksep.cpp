@@ -187,4 +187,5 @@ void Pksep::disconnectedOnEntry()
 {
 	KsusRack::disconnectedOnEntry();
 	ping_timer_.stop();
+	emit SEPdata(QString("<font color=\"red\">Нет соединения с ПК-СЭП</font>"));
 }
