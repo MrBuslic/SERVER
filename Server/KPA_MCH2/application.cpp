@@ -321,3 +321,27 @@ void MApplication::loadSettings()
 	e4440a_a_.setIp(server_settings_.getSetting("e4440a_a/ip").toString());
 	e4440a_a_.setPort(server_settings_.getSetting("e4440a_a/port").toUInt());
 }
+
+int MApplication::addInstrument(QString name, QString ip, int port)
+{
+	E4440A * device_pointer = new E4440A(ip, port);
+	device_pointer->moveToThread(&ksusrack_thread_);
+	instruments_map_.insert(name, device_pointer);
+	int res = instruments_map_.value(name)->sendCommand("connect", true);
+	if (res)
+		toProtocol(QString("Ошибка подключения инструмента %1").arg(name));
+	return res;
+}
+
+int MApplication::removeInstrument(QString name)
+{
+	int res = instruments_map_.value(name)->sendCommand("disconnect", true);
+	if (res)
+		toProtocol(QString("Ошибка отключения инструмента %1").arg(name));
+	else
+	{
+		instruments_map_.value(name)->~E4440A();
+		instruments_map_.remove(name);
+	}
+	return res;
+}

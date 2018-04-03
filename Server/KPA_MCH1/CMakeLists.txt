@@ -40,8 +40,8 @@ set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t-")
 
-SET(SOURCES main.cpp application.cpp kpa_mch_settings.cpp)
-SET(HEADERS application.h application_props.hpp SignalClass.h kpa_mch_settings.h)
+SET(SOURCES main.cpp application.cpp)
+SET(HEADERS application.h application_props.hpp)
 
 link_directories(${Boost_LIBRARY_DIRS} $ENV{VISA_HOME}/LIB/MSC ${SPO_BUILD_PATH}/lib)
 
