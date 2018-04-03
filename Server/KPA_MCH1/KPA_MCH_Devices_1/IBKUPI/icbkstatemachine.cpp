@@ -1343,3 +1343,42 @@ void B272Machine::state_5()
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 1));
 }
+
+A627Machine::A627Machine(QObject* parent) :
+MessageMachine(0xA627, false, parent)
+{
+	addIcbkState(&A627Machine::state_1);
+
+	makeTransitions();
+}
+
+void A627Machine::state_1()
+{
+	methods_interface_->toProtocol("АПД МТ неисправна");
+}
+
+A928Machine::A928Machine(QObject* parent) :
+MessageMachine(0xA928, false, parent)
+{
+	addIcbkState(&A928Machine::state_1);
+
+	makeTransitions();
+}
+
+void A928Machine::state_1()
+{
+	methods_interface_->toProtocol("АПД АТ неисправна");
+}
+
+CC1DMachine::CC1DMachine(QObject* parent) :
+MessageMachine(0xCC1D, false, parent)
+{
+	addIcbkState(&CC1DMachine::state_1);
+
+	makeTransitions();
+}
+
+void CC1DMachine::state_1()
+{
+	methods_interface_->toProtocol("Нет синхронизации с АОС");
+}

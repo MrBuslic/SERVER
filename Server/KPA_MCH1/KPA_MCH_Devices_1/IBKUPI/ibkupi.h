@@ -20,6 +20,7 @@ class Ibkupi : public KsusRack
 
 public:
 	Ibkupi(const QString &ip, quint16 port, QObject *parent = 0);
+	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, int waiting_time = 30000);
 	void set_mko_line(quint8 mko_line) { mko_line_ = mko_line; }
 	QString get_mko_line_str() { return (mko_line_ ? "Р" : "О"); }
 	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
@@ -27,7 +28,6 @@ public:
 	QString makeSdString(QList<quint16> sd);
 	QString makeBaloiString(quint16 crc, quint16 ticket, QList<quint16> sd) { return QString("КС 0x%1; Квитанция 0x%2\n%3").arg(sdToString(crc), sdToString(ticket), makeSdString(sd)); }
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
-	QList<quint16> makeCodeSev();
 	const QMap<QString, quint16> &get_relay_command_list() const { return relay_command_list_; }
 	const QMap<QString, quint8> &get_mko_line_list() const { return mko_line_list_; }
 	const QMap<QString, quint8> &get_relay_channel_list() const { return relay_channel_list_; }
@@ -53,7 +53,9 @@ private:
 	void processBaloiTicket(QDataStream &message_stream);
 	void processBaloiMessage(QDataStream &message_stream);
 	void processParameterValue(QDataStream &message_stream, quint8 index);
+	int sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time);
 	QString sdToString(quint16 sd) { return QString("%1").arg(sd, 4, 16, QChar('0')).toUpper(); }
+	quint16 addMkoMessageDataBlock(QDataStream &message_stream, QVariantList arg);
 	QString makeLogString(const quint16 command_word, const quint16 answer_word, QList<quint16> sd = QList<quint16>());
 	quint8 mko_line_; // 0 - основная, 1 - резервная
 	QMap<QString, quint8> mko_line_list_;
@@ -70,7 +72,8 @@ private:
 	QMap<quint16, QString> report_list_reverse_;
 	QMap<QString, quint16> relay_command_list_;
 	QMap<quint16, QList<quint16>> ibkupi_parameters_list_;
-	QList<quint16> last_sd_sent_;
+	QMap<quint16, QList<quint16>> last_sd_sent_;
+	QList<quint16> mko_packet_command_words_;
 	// Название датчика - Подадрес
 	QMap<QString, quint16> temp_sens_sd_list_;
 	// Название датчика - Байт СД(1, 2)

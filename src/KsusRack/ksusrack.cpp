@@ -229,7 +229,7 @@ void KsusRack::processingReportOnEntry()
 				command->setStatus(this->processReport(command));
 		}
 
-		if(command->getStatus() > ksus_rack_codes::first_report && command->getStatus() < ksus_rack_codes::connection_error) // если ждём N-го донесения
+		if(command->getStatus() > ksus_rack_codes::success && command->getStatus() < ksus_rack_codes::connection_error) // если ждём N-го донесения
 			emit reports();
 		else
 			removeCommandFromQueue();

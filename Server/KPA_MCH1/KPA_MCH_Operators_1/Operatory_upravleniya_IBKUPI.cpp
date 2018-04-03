@@ -147,7 +147,6 @@ int MApplication::NACHAT_VYDACHU_SEK_METOK(QString KANAL)
 {
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-	//ibkupi_.start_timer();
 	/*
 	if(!ibkupi_.get_sec_marks_channel_list().contains(KANAL)) {
 		toProtocol("Недопустимое значение аргумента КАНАЛ");
@@ -166,8 +165,53 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 {
 	if(checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
-	//ibkupi_.stop_timer();
 	int res = 0;
+
+	QVariantList arg;
+	QVariantList buf;
+
+	buf.append(true);
+	buf.append(12);
+	buf.append(14);
+	buf.append(17);
+	buf.append(0); // индекс буфера ОС в ИБКУПИ
+	arg.append(QVariant(buf));
+	buf.clear();
+
+	buf.append(true);
+	buf.append(21);
+	buf.append(14);
+	buf.append(7);
+	buf.append(0); // индекс буфера ОС в ИБКУПИ
+	arg.append(QVariant(buf));
+	buf.clear();
+
+	buf.append(true);
+	buf.append(13);
+	buf.append(31);
+	buf.append(1);
+	buf.append(0); // индекс буфера ОС в ИБКУПИ
+	arg.append(QVariant(buf));
+	buf.clear();
+
+	QVariantList sd;
+	sd.append(0xABBA);
+	buf.append(false);
+	buf.append(12);
+	buf.append(13);
+	buf.append(sd);
+	buf.append(0); // индекс буфера ОС в ИБКУПИ
+	arg.append(QVariant(buf));
+	buf.clear();
+
+	res = ibkupi_.sendCommand("Передать пакет сообщений по МКО", true, arg);
+	
+	//arg.clear();
+	//arg.append(0);
+	//arg.append(ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD));
+	//arg.append(0); // индекс буфера МКО в ИБКУПИ
+	//return ibkupi_.sendCommand("Сообщить значение хранимого параметра", true, arg);
+
 	/*ibkupi_.sendCommand("Остановить выдачу секундных меток");
 	res = ibkupi_.getReport("Состояние ИБКУПИ");
 	showKsusRackMessages(ibkupi_);*/

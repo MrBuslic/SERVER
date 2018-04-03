@@ -286,6 +286,10 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0x9647, new MessageMachine(0x9647, true, this));
 	message_machines_.insert(0xCA1B, new MessageMachine(0xCA1B, true, this));
 	message_machines_.insert(0xC617, new MessageMachine(0xC617, true, this));
+	message_machines_.insert(0xAC2D, new MessageMachine(0xAC2D, true, this));
+	message_machines_.insert(0xAA2B, new MessageMachine(0xAA2B, true, this));
+
+
 
 	message_machines_.insert(0xC312, new C312Machine(this));
 	message_machines_.insert(0xA524, new A524Machine(this));
@@ -305,6 +309,9 @@ void Icbk::makeMachinesMap()
 	message_machines_.insert(0x8756, new _8756Machine(this));
 	message_machines_.insert(0xB171, new B171Machine(this));
 	message_machines_.insert(0xB272, new B272Machine(this));
+	message_machines_.insert(0xA627, new A627Machine(this));
+	message_machines_.insert(0xA928, new A928Machine(this));
+	message_machines_.insert(0xCC1D, new CC1DMachine(this));
 
 	message_machines_.insert(0x9A4B, new AtErrorMachine(this));
 	message_machines_.insert(0x9C4D, new AtErrorMachine(this));

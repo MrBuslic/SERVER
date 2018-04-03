@@ -683,4 +683,46 @@ private:
 	void state_5();
 };
 
+class A627Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	A627Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(A627Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+};
+
+class A928Machine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	A928Machine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(A928Machine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+};
+
+class CC1DMachine : public MessageMachine
+{
+	Q_OBJECT
+
+public:
+	CC1DMachine(QObject* parent = 0);
+
+private:
+	virtual void addIcbkState(void(CC1DMachine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots :
+	void state_1();
+};
+
 #endif
