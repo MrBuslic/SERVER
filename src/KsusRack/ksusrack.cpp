@@ -197,6 +197,8 @@ void KsusRack::processingReportOnEntry()
 		emit messages(report_);
 		emit reports();
 	}		
+	else if(report_status == "chunk")
+		emit reports();
 	else
 	{
 		timer_.stop();

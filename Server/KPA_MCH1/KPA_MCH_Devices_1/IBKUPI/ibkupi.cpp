@@ -332,12 +332,10 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_[0], last_command_->getArg()[4].toUInt());
 		break;
-	case 0xB1: processMkoMessagePaketSent(report_stream_);
+	case 0xB1: processMkoMessagePacketSent(report_stream_, last_command_->getArg()[0].toList()[4].toUInt());
 		break;
 	case 0xB2: processBaloiTicket(report_stream_);
 		break;
-	//case 0xB3: processBaloiMessage(report_stream_);
-	//	break;
 	case 0xB4: processParameterValue(report_stream_, last_command_->getArg()[2].toUInt());
 		break;
 	}
@@ -426,15 +424,17 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 		
 }
 
-void Ibkupi::processMkoMessagePaketSent(QDataStream &message_stream)
+void Ibkupi::processMkoMessagePacketSent(QDataStream &message_stream, quint8 index)
 {
+	int res;
 	quint8 number;
 	message_stream >> number;
-	quint32 check;
-	for(int i=0; i<number; i++) {
-		message_stream >> check;
-		report_check_ = (check ? success : ksus_rack_codes::error);
+	for(int i=0; i<number; i++)
+	{
+		processMkoMessageSent(message_stream, mko_packet_command_words_[i], index);
+		res += report_check_;
 	}
+	report_check_ = res ? ksus_rack_codes::error : ksus_rack_codes::success
 }
 
 void Ibkupi::processBaloiTicket(QDataStream &message_stream)
@@ -468,7 +468,6 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 	message_stream >> modifier;
 	if(modifier)
 	{
-		qDebug() << "parameter value";
 		quint16 shift;
 		message_stream >> shift;
 		quint16 parameter_length;
@@ -479,7 +478,6 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 	}
 	else
 	{
-		//qDebug() << "MKO data";
 		quint16 command_word;
 		quint16 andwer_word;
 		QList<quint16> sd;
@@ -497,9 +495,6 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 		}
 		// Чтение по МКО, вывод в журнал 
 		toLog(makeLogString(command_word, andwer_word, sd));
-		// Передача СД в ИЦБК
-		//if(index)
-		//	emit mkoBuferData(mko_bufer_[1]);
 	}
 	report_check_ = success;
 }
@@ -593,7 +588,7 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
 {
 	if(!command_list_.contains(name))
-		throw std::exception("Недопустимое название команды ИБКУПИ");
+		throw std::exception(QString("Недопустимое название команды ИБКУПИ"));
 	
 	IbkupiCommand * new_command = new IbkupiCommand(command_list_.value(name));
 	new_command->setNumber(number);
@@ -629,19 +624,16 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	{
 		new_command->stream_ << quint8(arg[0].toUInt()) << quint8(arg.size() - 1);
 		for (int i = 2; i < arg.size(); i++)
+			mko_packet_command_words_.append(addMkoMessageDataBlock(new_command->stream_, arg[i].toList()));
+
+		if(arg[1].toBool())
 		{
-			quint16 command_word = addMkoMessageDataBlock(new_command->stream_, arg[i].toList());
-			if(arg[1].toBool())
-			{
-				new_command->add_descripsion_check_data(command_word);
-				new_command->add_descripsion_check_data(command_word);
-			}
-			else
-			{
-				mko_packet_command_words_.append(command_word);
-				new_command->removeLastReportDescription();
-			}			
+			foreach(quint16 buf, mko_packet_command_words_)
+				new_command->add_descripsion_check_data(buf);
+			mko_packet_command_words_.clear();	
 		}
+		else
+			new_command->removeLastReportDescription();
 			
 	}
 

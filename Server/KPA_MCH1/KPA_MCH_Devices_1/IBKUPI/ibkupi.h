@@ -49,7 +49,7 @@ private:
 	bool check_field(quint32 mask, quint32 state, bool mode); //для проверки состояния ИБКУПИ
 	void processRelayCommandSent(QDataStream &message_stream);
 	void processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index);
-	void processMkoMessagePaketSent(QDataStream &message_stream);
+	void processMkoMessagePacketSent(QDataStream &message_stream, quint8 index);
 	void processBaloiTicket(QDataStream &message_stream);
 	void processBaloiMessage(QDataStream &message_stream);
 	void processParameterValue(QDataStream &message_stream, quint8 index);
