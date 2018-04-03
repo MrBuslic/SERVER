@@ -1096,10 +1096,7 @@ int MApplication::OSTANOVIT_PRIYOM_DANNYX_PI8()
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 	int res = 0;
-
 	pkmt_.stopPTimer();
-
-	
 	return res;
 }
 

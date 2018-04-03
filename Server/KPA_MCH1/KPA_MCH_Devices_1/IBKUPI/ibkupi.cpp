@@ -434,7 +434,7 @@ void Ibkupi::processMkoMessagePacketSent(QDataStream &message_stream, quint8 ind
 		processMkoMessageSent(message_stream, mko_packet_command_words_[i], index);
 		res += report_check_;
 	}
-	report_check_ = res ? ksus_rack_codes::error : ksus_rack_codes::success
+	report_check_ = res ? ksus_rack_codes::error : ksus_rack_codes::success;
 }
 
 void Ibkupi::processBaloiTicket(QDataStream &message_stream)
@@ -588,7 +588,7 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
 {
 	if(!command_list_.contains(name))
-		throw std::exception(QString("Недопустимое название команды ИБКУПИ"));
+		throw std::exception("Недопустимое название команды ИБКУПИ");
 	
 	IbkupiCommand * new_command = new IbkupiCommand(command_list_.value(name));
 	new_command->setNumber(number);
@@ -641,7 +641,9 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	if (kop == 0x40)
 	{
 		new_command->stream_ << quint16(arg[0].toUInt()) << quint16(arg[1].toUInt());
-		new_command->setData(arg[2].toByteArray());
+		QByteArray tmp;
+		tmp.append(arg[2].toByteArray());
+		new_command->setData(tmp);
 	}
 
 	// 55
