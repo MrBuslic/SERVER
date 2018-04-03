@@ -27,20 +27,20 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 
 void Ikns::createCommandList()
 {
-	command_list_.insert("Начало работы", IknsCommand(this, 0, "Начало работы", 0x01, QVariantList(), true));
-	command_list_.insert("Завершение работы", IknsCommand(this, 0, "Завершение работы", 0x02, QVariantList(), true));
-	command_list_.insert("Проверить связь", IknsCommand(this, 0, "Проверить связь", 0x03, QVariantList(), true));
-	command_list_.insert("Передать информацию о сценариях", IknsCommand(this, 0, "Передать информацию о сценариях", 0x04, QVariantList(), true));
-	command_list_.insert("Загрузить сценарий", IknsCommand(this, 0, "Загрузить сценарий", 0x05, QVariantList(), true));
-	command_list_.insert("Начать сеанс", IknsCommand(this, 0, "Начать сеанс", 0x06, QVariantList(), true));
-	command_list_.insert("Завершить сеанс", IknsCommand(this, 0, "Завершить сеанс", 0x08, QVariantList(), true));
-	command_list_.insert("Массив МДИ", IknsCommand(this, 0, "Массив МДИ", 0x09, QVariantList(), true));
-	command_list_.insert("Массив МКИ", IknsCommand(this, 0, "Массив МКИ", 0x0A, QVariantList(), true));
-	command_list_.insert("ИОК БАЛОИ", IknsCommand(this, 0, "ИОК БАЛОИ", 0x0B, QVariantList(), true));
-	command_list_.insert("Контроль БАЛОИ завершен", IknsCommand(this, 0, "Контроль БАЛОИ завершен", 0x0C, QVariantList(), true));
-	command_list_.insert("Массив КПИ", IknsCommand(this, 0, "Массив КПИ", 0x0D, QVariantList(), true));
-	command_list_.insert("Донесение МЧ КСУС положительное", IknsCommand(this, 0, "Донесение МЧ КСУС положительное", 0xA0, QVariantList(), false));
-	command_list_.insert("Донесение МЧ КСУС отрицательное", IknsCommand(this, 0, "Донесение МЧ КСУС отрицательное", 0xA1, QVariantList(), false));
+	command_list_.insert("Начало работы", IknsCommand(this, 0, "Начало работы", 0x01, QVariantList(), false, true));
+	command_list_.insert("Завершение работы", IknsCommand(this, 0, "Завершение работы", 0x02, QVariantList(), false, true));
+	command_list_.insert("Проверить связь", IknsCommand(this, 0, "Проверить связь", 0x03, QVariantList(), false, true));
+	command_list_.insert("Передать информацию о сценариях", IknsCommand(this, 0, "Передать информацию о сценариях", 0x04, QVariantList(), false, true));
+	command_list_.insert("Загрузить сценарий", IknsCommand(this, 0, "Загрузить сценарий", 0x05, QVariantList(), false, true));
+	command_list_.insert("Начать сеанс", IknsCommand(this, 0, "Начать сеанс", 0x06, QVariantList(), false, true));
+	command_list_.insert("Завершить сеанс", IknsCommand(this, 0, "Завершить сеанс", 0x08, QVariantList(), false, true));
+	command_list_.insert("Массив МДИ", IknsCommand(this, 0, "Массив МДИ", 0x09, QVariantList(), false, true));
+	command_list_.insert("Массив МКИ", IknsCommand(this, 0, "Массив МКИ", 0x0A, QVariantList(), false, true));
+	command_list_.insert("ИОК БАЛОИ", IknsCommand(this, 0, "ИОК БАЛОИ", 0x0B, QVariantList(), false, true));
+	command_list_.insert("Контроль БАЛОИ завершен", IknsCommand(this, 0, "Контроль БАЛОИ завершен", 0x0C, QVariantList(), false, true));
+	command_list_.insert("Массив КПИ", IknsCommand(this, 0, "Массив КПИ", 0x0D, QVariantList(), false, true));
+	command_list_.insert("Донесение МЧ КСУС положительное", IknsCommand(this, 0, "Донесение МЧ КСУС положительное", 0xA0, QVariantList(), false, false));
+	command_list_.insert("Донесение МЧ КСУС отрицательное", IknsCommand(this, 0, "Донесение МЧ КСУС отрицательное", 0xA1, QVariantList(), false, false));
 }
 
 void Ikns::createReportList()
@@ -77,7 +77,7 @@ void Ikns::createParameterLists()
 	scenario_list_.insert("Сброс селекторов", 0x12);
 	scenario_list_.insert("Тест", 0xFF);
 }
-KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList arg)
+KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
 {
 	if (!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИКНС");
@@ -199,7 +199,7 @@ QString Ikns::receive()
 
 	if (incoming_message_size_ == 0)
 	{
-		if (bytesAvailable() < sizeof(quint32))
+		if (bytesAvailable() < sizeof(quint16))
 			return "no data";
 		socket_stream >> incoming_message_size_;
 	}

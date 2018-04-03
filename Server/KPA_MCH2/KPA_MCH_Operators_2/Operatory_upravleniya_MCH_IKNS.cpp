@@ -103,7 +103,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 		{
 			if(time == VREMYA_OZHIDANIYA)
 				toProtocol("Идет выполнение проверки...");
-			Sleep(5000);
+			ikns_.smartSleep(5000);
 			//showKsusRackMessages(ikns_);
 			time -= 5;
 			res = ikns_.sendCommand("Проверить связь", true);

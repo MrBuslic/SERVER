@@ -53,7 +53,7 @@ private:
 	quint16 incoming_message_size_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg);
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
 	virtual QString receive();
 
 private slots:
