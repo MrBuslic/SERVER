@@ -121,6 +121,7 @@ signals:
 	void toLogs(QString message);
 	void commands(QObject* command);
 	void reports();
+	void waits();
 	void messages(QByteArray message);
 	void ksusRackErrors();
 };

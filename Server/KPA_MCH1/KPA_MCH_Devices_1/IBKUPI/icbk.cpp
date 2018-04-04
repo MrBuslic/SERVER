@@ -33,7 +33,7 @@ void Icbk::createCodeLists()
 
 	insertOperation(command_code_list_[0], 0, 0);
 
-	insertOperation(command_code_list_[1], 0, 0);
+	insertOperation(command_code_list_[1], 0, 1);
 
 	insertOperation(command_code_list_[2], 0x01, 0);
 	insertOperation(command_code_list_[2], 0x02, 1);
@@ -266,14 +266,20 @@ void Icbk::makeMachinesMap()
 	operator_machines_.insert("Включение приёма СП13", new Vkl13Machine(1, this));
 	operator_machines_.insert("Отключение приёма СП13", new Otkl13Machine(this));
 	operator_machines_.insert("Имитация приема сообщения ВВЕСТИ ДН", new Operation0962Machine(this));
-	operator_machines_.insert("Контроль исправности", new KontrolIsprMachine(this));
-	operator_machines_.insert("Контроль БАУ", new KontrolBauMachine(this));
 
 	foreach(QStateMachine* buf, operator_machines_)
 	{
 		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
 		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
 	}
+
+
+	cycle_machines_.insert("Контроль исправности", new KontrolIsprMachine(this));
+	cycle_machines_.insert("Контроль БАУ", new KontrolBauMachine(this));
+
+	foreach(QStateMachine* buf, cycle_machines_)
+		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+
 
 	message_machines_.insert(0xC011, new MessageMachine(0xC011, true, this));
 	message_machines_.insert(0x8B5A, new MessageMachine(0x8B5A, true, this));
@@ -370,7 +376,7 @@ void Icbk::processDirective()
 	{
 		switch(command_code_)
 		{
-			// Псевдодиректива для зоператора ЖДАТЬ_СООБЩЕНИЕ_ЦБК
+			// Псевдодиректива для оператора ЖДАТЬ_СООБЩЕНИЕ_ЦБК
 			case 0x01:	break;
 
 			case 0x37:	res = SUCCESS;
@@ -447,7 +453,7 @@ void Icbk::processDirective()
 											res = ARGUMENT_ERROR;
 										else
 										{
-											KS_[1] ? operator_machines_["Контроль исправности"]->start() : operator_machines_["Контроль исправности"]->stop();
+											KS_[1] ? cycle_machines_["Контроль исправности"]->start() : cycle_machines_["Контроль исправности"]->stop();
 											res = SUCCESS;
 										}
 										break;
@@ -455,7 +461,7 @@ void Icbk::processDirective()
 											res = ARGUMENT_ERROR;
 										else
 										{
-											KS_[1] ? operator_machines_["Контроль БАУ"]->start() : operator_machines_["Контроль БАУ"]->stop();
+											KS_[1] ? cycle_machines_["Контроль БАУ"]->start() : cycle_machines_["Контроль БАУ"]->stop();
 											res = SUCCESS;
 										}
 										break;
@@ -581,6 +587,9 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 void Icbk::setMachinesInterface(StateMachineInterface* machines_interface)
 {
 	foreach(IcbkStateMachine* buf, operator_machines_)
+		buf->setInterface(machines_interface);
+
+	foreach(IcbkStateMachine* buf, cycle_machines_)
 		buf->setInterface(machines_interface);
 
 	foreach(IcbkStateMachine* buf, message_machines_)

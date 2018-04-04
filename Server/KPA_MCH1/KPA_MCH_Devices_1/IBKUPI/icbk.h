@@ -48,6 +48,7 @@ private:
 	quint16 rns_;
 	// контейнеры с конечными автоматами для выполнения различных действий
 	QMap<QString, TopLevelMachine*> operator_machines_;
+	QMap<QString, TopLevelMachine*> cycle_machines_;
 	QMap<quint16, MessageMachine*> message_machines_;
 	QMap<quint32, IcbkStateMachine*> cycle_reading_machines_;
 	StateMachineInterface* machines_interface_;

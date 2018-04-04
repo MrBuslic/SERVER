@@ -1264,7 +1264,8 @@ void _8756Machine::state_1()
 		}
 	}
 
-	methods_interface_->setVariable("СД_СООБЩЕНИЯ", methods_interface_->getVariable("КПИ_КВИТАНЦИЯ", result_), 0);
+	methods_interface_->setVariable("СД_СООБЩЕНИЯ", methods_interface_->getVariable("КПИ_КВИТАНЦИЯ", result), 0);
+	emit nexts();
 }
 
 B171Machine::B171Machine(QObject* parent) :

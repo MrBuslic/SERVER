@@ -70,7 +70,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 
 	// Сначала следует добавлять наиболее частые для конкретного состояния переходы
 	// connected
-	CommandSignalTransition* connected_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), sending, "ksusrack");
+	CommandSignalTransition* connected_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), sending, "ksusrack", ksus_rack_codes::new_command);
 	connected->addTransition(connected_1);
 	CommandSignalTransition* connected_2 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), processing_report, "connect");
 	connected->addTransition(connected_2);
@@ -81,7 +81,7 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	disconnecting->addTransition(this, SIGNAL(disconnected()), processing_report);
 
 	// sending
-	sending->addTransition(this, SIGNAL(reports()), waiting_report);
+	sending->addTransition(this, SIGNAL(waits()), waiting_report);
 	CommandSignalTransition* sending_1 = new CommandSignalTransition(this, SIGNAL(commands(QObject *)), connected, "ksusrack");
 	sending->addTransition(sending_1);
 
@@ -159,7 +159,8 @@ void KsusRack::sendingOnEntry()
 	if(command->getNeedReport())
 	{
 		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
-		emit reports();
+		emit waits();
+		//emit reports();
 	}
 	else
 	{
@@ -196,6 +197,7 @@ void KsusRack::processingReportOnEntry()
 	{
 		emit reports();
 		emit messages(report_);
+	
 	}		
 	else if(report_status == "chunk")
 		emit reports();
