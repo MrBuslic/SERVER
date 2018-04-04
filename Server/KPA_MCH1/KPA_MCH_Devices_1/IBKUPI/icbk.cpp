@@ -442,7 +442,8 @@ void Icbk::processDirective()
 										processDirective();
 										break;
 										
-							case 0x10:	if(KS_[1] != 0 && KS_[1] != 1)
+							case 0x10:	variables_["КОНТРОЛЬ_ИСПРАВНОСТИ"].getData(0) = 0;
+										if(KS_[1] != 0 && KS_[1] != 1)
 											res = ARGUMENT_ERROR;
 										else
 										{

@@ -334,7 +334,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	case 0xB1: processMkoMessagePacketSent(report_stream_, last_command_->getArg()[0].toList()[4].toUInt());
 		break;
-	case 0xB2: processBaloiTicket(report_stream_);
+	case 0xB2: processBaloiTicket(report_stream_, last_command_->getArg()[2].toUInt());
 		break;
 	case 0xB4: processParameterValue(report_stream_, last_command_->getArg()[2].toUInt());
 		break;
@@ -437,16 +437,16 @@ void Ibkupi::processMkoMessagePacketSent(QDataStream &message_stream, quint8 ind
 	report_check_ = res ? ksus_rack_codes::error : ksus_rack_codes::success;
 }
 
-void Ibkupi::processBaloiTicket(QDataStream &message_stream)
+void Ibkupi::processBaloiTicket(QDataStream &message_stream, quint16 expected_message_code)
 {
 	quint16 message_code;
 	quint16 crc;
 	quint16 ticket;
 	message_stream >> message_code >> crc >> ticket;
-	toLog(QString("Передача сообщения БАЛОИ: %1").arg(makeBaloiString(crc, ticket, sent_baloi_message_)));
+	toLog(QString("Передача сообщения БАЛОИ: %1").arg(makeBaloiString(crc, ticket, sent_baloi_message_[message_code])));
 	if(ticket == 0x0011)
 	{
-		if(message_code == sent_baloi_message_[0])
+		if(message_code == expected_message_code)
 			report_check_ = success;
 		else
 		{
@@ -650,16 +650,24 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	// 55
 	if (kop == 0x55)
 	{
-		new_command->stream_ << quint8(arg[0].toUInt()) << quint16(arg[1].toUInt()) << quint16(0x0000) << quint16(arg[2].toUInt());
+		quint8 parameter_number = arg[0].toUInt();
+		new_command->stream_ << parameter_number << quint16(arg[1].toUInt()) << quint16(0x0000) << quint16(arg[2].toUInt());
 
-		if(arg[0].toUInt() == 1)
-			sent_baloi_message_.clear();
+		quint16 message_code = arg[3].toList().first().toUInt();	
+		if(parameter_number == 1)
+		{
+			if(sent_baloi_message_.contains(message_code))
+				sent_baloi_message_[message_code].clear();
+			else
+				sent_baloi_message_.insert(message_code, QList<quint16>());
+		}
+
 		foreach(QVariant buf, arg[3].toList())
 		{
 			new_command->stream_ << (quint16)buf.toUInt();
 			// Установка параметра 1 для дальнейшей отправки сообщения БАЛОИ
-			if (arg[0].toUInt() == 1)
-				sent_baloi_message_.append(buf.toUInt());
+			if(parameter_number == 1)
+				sent_baloi_message_[message_code].append(buf.toUInt());
 		}
 	}
 

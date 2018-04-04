@@ -295,6 +295,7 @@ void MessageSendMachine::state_1()
 	arg.clear();
 	arg.append(1);
 	arg.append(0);
+	arg.append(message_code_);
 	command_numbers_.enqueue(methods_interface_->sendCommand("Передать сообщение в БАЛОИ", arg));
 }
 
