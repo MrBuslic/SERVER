@@ -84,7 +84,7 @@ public slots:
 	void getPI8Data();
 	void startTimer()
 	{ 
-		sendCommand("Получить данные ПИ8", false);
+		/*sendCommand("Получить данные ПИ8", false);
 		QFile file_pi8(PI8_full_file_name_);
 		if (PI8_write_mode_)
 		{
@@ -103,7 +103,7 @@ public slots:
 			}
 		}
 		file_pi8.write(last_PI8_data_);
-		file_pi8.close();
+		file_pi8.close();*/
 		emit startPI8Timer();
 	}
 	void stopPTimer() { emit stopPI8Timer(); }
