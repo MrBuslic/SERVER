@@ -641,7 +641,9 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	if (kop == 0x40)
 	{
 		new_command->stream_ << quint16(arg[0].toUInt()) << quint16(arg[1].toUInt());
-		new_command->setData(arg[2].toByteArray());
+		QByteArray tmp;
+		tmp.append(arg[2].toByteArray());
+		new_command->setData(tmp);
 	}
 
 	// 55
