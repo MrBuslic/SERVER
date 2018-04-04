@@ -50,7 +50,7 @@ private:
 	void processRelayCommandSent(QDataStream &message_stream);
 	void processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index);
 	void processMkoMessagePacketSent(QDataStream &message_stream, quint8 index);
-	void processBaloiTicket(QDataStream &message_stream);
+	void processBaloiTicket(QDataStream &message_stream, quint16 expected_message_code);
 	void processBaloiMessage(QDataStream &message_stream);
 	void processParameterValue(QDataStream &message_stream, quint8 index);
 	int sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time);
@@ -72,7 +72,10 @@ private:
 	QMap<quint16, QString> report_list_reverse_;
 	QMap<QString, quint16> relay_command_list_;
 	QMap<quint16, QList<quint16>> ibkupi_parameters_list_;
+	// КС МКО сообщения, СД последнего отправленного МКО сообщения с таким КС
 	QMap<quint16, QList<quint16>> last_sd_sent_;
+	// Код сообщения БАЛОИ, все СД последнего отправленного сообщения БАЛОИ с таким кодом
+	QMap<quint16, QList<quint16>> sent_baloi_message_;
 	QList<quint16> mko_packet_command_words_;
 	// Название датчика - Подадрес
 	QMap<QString, quint16> temp_sens_sd_list_;
@@ -83,7 +86,7 @@ private:
 	ksus_rack_codes report_check_;
 	IbkupiCommand * last_command_;
 	quint16 incoming_report_size_;
-	QList<quint16> sent_baloi_message_;
+	
 	
 protected:
 	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
