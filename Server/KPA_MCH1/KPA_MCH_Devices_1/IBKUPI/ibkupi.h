@@ -36,6 +36,7 @@ public:
 	const QMap<QString, quint16> &get_f4commands_list() const { return f4commands_; }
 	const QMap<QString, quint16> &get_temp_sens_sd_list() const { return temp_sens_sd_list_; }
 	const QMap<QString, quint16> &get_temp_sens_byte_list() const { return temp_sens_byte_list_; }
+	QByteArray pi8_data_to_ibkupi;
 	
 private:
 	void createCommandList();
@@ -94,6 +95,9 @@ protected:
 
 public slots:
 	void setMkoBufer(QVariantList sd) { mko_bufer_[0] = sd; }
+	void setPI8dataToIbkupi(QByteArray data_array) { 
+		pi8_data_to_ibkupi.clear();
+		pi8_data_to_ibkupi.append(data_array); }
 
 private slots :
 	void processMessage(QByteArray data);
