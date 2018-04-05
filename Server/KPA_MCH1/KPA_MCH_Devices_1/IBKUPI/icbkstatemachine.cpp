@@ -1357,6 +1357,7 @@ MessageMachine(0xA627, false, parent)
 void A627Machine::state_1()
 {
 	methods_interface_->toProtocol("АПД МТ неисправна");
+	emit nexts();
 }
 
 A928Machine::A928Machine(QObject* parent) :
@@ -1370,6 +1371,7 @@ MessageMachine(0xA928, false, parent)
 void A928Machine::state_1()
 {
 	methods_interface_->toProtocol("АПД АТ неисправна");
+	emit nexts();
 }
 
 CC1DMachine::CC1DMachine(QObject* parent) :
@@ -1383,4 +1385,5 @@ MessageMachine(0xCC1D, false, parent)
 void CC1DMachine::state_1()
 {
 	methods_interface_->toProtocol("Нет синхронизации с АОС");
+	emit nexts();
 }
