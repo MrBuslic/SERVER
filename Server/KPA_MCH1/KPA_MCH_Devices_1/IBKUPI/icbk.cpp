@@ -364,6 +364,7 @@ int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
 
 void Icbk::processDirective()
 {
+	qDebug() << "directive" << QTime::currentTime().toString("hh:mm:ss.zzz");
 	QVariantList buf;
 	int res = 0xFF;
 
@@ -520,8 +521,10 @@ void Icbk::processDirective()
 
 	if(res != 0xFF)
 	{
+		report_wait_mutex_.lock();
 		result_ = res;
 		report_received_.wakeAll();
+		report_wait_mutex_.unlock();
 	}	
 }
 

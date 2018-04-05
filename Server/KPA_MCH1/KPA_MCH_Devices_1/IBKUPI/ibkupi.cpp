@@ -332,7 +332,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 		break;
 	case 0xB0: processMkoMessageSent(report_stream_, current_report.check_data_[0], last_command_->getArg()[4].toUInt());
 		break;
-	case 0xB1: processMkoMessagePacketSent(report_stream_, last_command_->getArg()[0].toList()[4].toUInt());
+	case 0xB1: processMkoMessagePacketSent(report_stream_, current_report.check_data_, last_command_->getArg()[2].toList()[4].toUInt());
 		break;
 	case 0xB2: processBaloiTicket(report_stream_, last_command_->getArg()[2].toUInt());
 		break;
@@ -424,14 +424,14 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 		
 }
 
-void Ibkupi::processMkoMessagePacketSent(QDataStream &message_stream, quint8 index)
+void Ibkupi::processMkoMessagePacketSent(QDataStream &message_stream, QList<quint16> command_words, quint8 index)
 {
 	int res = 0;
 	quint8 number;
 	message_stream >> number;
 	for(int i=0; i<number; i++)
 	{
-		processMkoMessageSent(message_stream, mko_packet_command_words_[i], index);
+		processMkoMessageSent(message_stream, command_words[i], index);
 		res += report_check_;
 	}
 	report_check_ = res ? ksus_rack_codes::error : ksus_rack_codes::success;
