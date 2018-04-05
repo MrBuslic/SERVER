@@ -1061,8 +1061,8 @@ int MApplication::POLUCHIT_DANNYE_PI8(QString IMYA_FAJLA, QString REZHIM_ZAPISI,
 		return LOGIC_ERROR;
 	int res = 0;
 	QMap <QString, bool> PI8_write_mode_map;
-	PI8_write_mode_map.insert("перезапись", false);
-	PI8_write_mode_map.insert("дозапись", true);
+	PI8_write_mode_map.insert("перезапись", true);
+	PI8_write_mode_map.insert("дозапись", false);
 	pkmt_.Set_PI8_write_mode(PI8_write_mode_map.value(REZHIM_ZAPISI));
 	pkmt_.Set_PI8_timer_interval(PERIODICHNOST_OPROSA * 1000);
 		
