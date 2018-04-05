@@ -74,6 +74,7 @@ public:
 		PI8_full_file_name_ = file_name;
 	}
 	void Set_PI8_write_mode(bool write_mode) { PI8_write_mode_ = write_mode; }
+	void Set_PI8_write_counter(bool counter_mode) { PI8_write_counter_ = counter_mode; }
 	void Set_PI8_timer_interval(uint timer_interval)
 	{ 
 		PI8_timer_interval_ = timer_interval;
@@ -84,7 +85,7 @@ public slots:
 	void getPI8Data();
 	void startTimer()
 	{ 
-		sendCommand("Получить данные ПИ8", false);
+		/*sendCommand("Получить данные ПИ8", false);
 		QFile file_pi8(PI8_full_file_name_);
 		if (PI8_write_mode_)
 		{
@@ -103,7 +104,7 @@ public slots:
 			}
 		}
 		file_pi8.write(last_PI8_data_);
-		file_pi8.close();
+		file_pi8.close();*/
 		emit startPI8Timer();
 	}
 	void stopPTimer() { emit stopPI8Timer(); }
@@ -195,6 +196,7 @@ private:
 	HANDLE can_send_command_;
 	QString PI8_full_file_name_;
 	bool PI8_write_mode_; //false - перезапись, true - дозапись
+	bool PI8_write_counter_;
 	uint PI8_timer_interval_;
 
 protected:
