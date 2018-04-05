@@ -663,14 +663,26 @@ void Pkmt::processPI8data(QDataStream &socket_stream)
 	report_check_ = ksus_rack_codes::success;
 
 	QFile file_pi8(PI8_full_file_name_);
-	if (!file_pi8.open(QIODevice::Append))
+	if (PI8_write_mode_ && PI8_write_counter_)
 	{
-		toProtocol("Ошибка открытия файла для данных ПИ8");
-		throw std::exception("Ошибка открытия файла для данных ПИ8");
+		if (!file_pi8.open(QIODevice::WriteOnly))
+		{
+			toProtocol("Ошибка открытия файла для данных ПИ8");
+			throw std::exception("Ошибка открытия файла для данных ПИ8");
+		}
 	}
+	else
+	{
+		if (!file_pi8.open(QIODevice::Append))
+		{
+			toProtocol("Ошибка открытия файла для данных ПИ8");
+			throw std::exception("Ошибка открытия файла для данных ПИ8");
+		}
+	}
+	
 	file_pi8.write(last_PI8_data_);
 	file_pi8.close();
-
+	PI8_write_counter_ = false;
 	emit newPI8data(last_PI8_data_);
 }
 
