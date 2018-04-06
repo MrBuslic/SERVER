@@ -85,6 +85,7 @@ private slots:
 
 signals:
 	void nexts();
+	void moves();
 	void commands(QObject* command);
 };
 
@@ -136,7 +137,6 @@ private:
 
 private slots :
 	void state_1();
-
 };
 
 // Автомат для выполнения чтения по МКО
@@ -177,6 +177,29 @@ private slots:
 	void state_1();
 };
 
+// Автомат для выполнения циклической выдачи пакета сообщений МКО
+class MkoPacketMachine : public IcbkStateMachine
+{
+	Q_OBJECT
+
+public:
+	MkoPacketMachine(/*quint16 number, */QObject* parent = 0);
+	void addMessage(bool read_write, int address, int subaddress, QVariant sd);
+	void setPeriod(quint16 period) { period_ = period; }
+
+private:
+	//quint16 number_;
+	quint16 period_;
+	QVariantList messages_;
+	QVariantList get_parameter_blocks_;
+	virtual void addIcbkState(void(MkoPacketMachine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
+
+private slots:
+	void state_1();
+	void state_2();
+	void state_3();
+};
+
 // Конечный автомат ИЦБК для обработки сообщений БАЛОИ, базовый класс
 class MessageMachine : public TopLevelMachine
 {
@@ -213,26 +236,6 @@ private:
 
 private slots:
 	void state_1();
-};
-
-// Автомат для циклического чтения абонента
-class CycleReadMachine : public IcbkStateMachine
-{
-	Q_OBJECT
-
-public:
-	CycleReadMachine(int address, int subaddress, int sd_number, quint16 period, QObject* parent = 0);
-
-private:
-	quint16 message_code_;
-	int length_;
-	virtual void addIcbkState(void(CycleReadMachine::*function) ()) { IcbkStateMachine::addIcbkState(static_cast<SMFunc>(function)); }
-
-private slots:
-	void state_3();
-
-signals:
-	void moves();
 };
 
 // Включение_БПА_АТ
@@ -302,9 +305,6 @@ private slots:
 	void state_11();
 	void state_13();
 	void state_14();
-
-signals:
-	void moves();
 };
 
 // Контроль_АФАР
@@ -320,9 +320,6 @@ private:
 
 private slots:
 	void state_2();
-
-signals:
-	void moves();
 };
 
 // Отключение_АТ
@@ -349,9 +346,6 @@ private slots:
 	void state_13();
 	void state_15();
 	void state_17();
-
-signals:
-	void moves();
 };
 
 // Операция_0x0962
@@ -383,9 +377,6 @@ private:
 private slots:
 	void state_1();
 	void state_4();
-
-signals:
-	void moves();
 };
 
 // Контроль_БАУ
@@ -401,9 +392,6 @@ private:
 
 private slots :
 	void state_3();
-
-signals:
-	void moves();
 };
 
 class C312Machine : public MessageMachine
@@ -460,9 +448,6 @@ private:
 
 private slots :
 	void state_2();
-
-signals:
-	void moves();
 };
 
 class B474Machine : public MessageMachine
@@ -478,9 +463,6 @@ private:
 private slots :
 	void state_1();
 	void state_3();
-
-signals:
-	void moves();
 };
 
 class C918Machine : public MessageMachine
@@ -555,9 +537,6 @@ private slots :
 	void state_5();
 	void state_7();
 	void state_10();
-
-signals:
-	void moves();
 };
 
 class _9041Machine : public MessageMachine
@@ -588,9 +567,6 @@ private slots :
 	void state_1();
 	void state_2();
 	void state_4();
-
-signals:
-	void moves();
 };
 
 class DE3FMachine : public MessageMachine
@@ -607,9 +583,6 @@ private slots :
 	void state_1();
 	void state_4();
 	void state_5();
-
-signals:
-	void moves();
 };
 
 // Сообщения 9A4B, 9C4D, 9948, 9342

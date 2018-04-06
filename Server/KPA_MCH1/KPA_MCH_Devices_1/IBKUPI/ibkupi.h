@@ -68,7 +68,6 @@ private:
 	QVariantList mko_bufer_[2]; // Два буфера МКО. Первый - для команд, выдаваемых через операторы. Второй - для имитатора ЦБК.
 	quint16 os_[2]; // Два ОС. Первое - для команд, выдаваемых через операторы. Второе - для имитатора ЦБК.
 	QMap<QString, IbkupiCommand> command_list_;
-	//QStringList command_types_[5];
 	QMap<QString, quint8> report_list_;
 	QMap<quint16, QString> report_list_reverse_;
 	QMap<QString, quint16> relay_command_list_;

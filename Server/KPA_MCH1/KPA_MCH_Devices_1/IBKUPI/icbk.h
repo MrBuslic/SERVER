@@ -29,7 +29,6 @@ private:
 	QList<quint8> command_code_list_;
 	// Для каждого кода команды хранится список из допустимых кодов операции и количества дополнительных слов данных (кроме первого) выполнения операции
 	QMap<quint8, QMap<quint8, quint8>> operation_code_list_;
-	void insertOperation(quint8 command, quint8 operation, quint8 arguments_number);
 	// переменные, используемые имитатором ЦБК
 	QMap<QString, IcbkVariable>variables_;
 	QList<quint16> message_to_baloi_list_;
@@ -46,20 +45,24 @@ private:
 	QList<quint16> message_;
 	quint16 awaited_message_;
 	quint16 rns_;
+	quint16 mko_packet_number_;
 	// контейнеры с конечными автоматами для выполнения различных действий
 	QMap<QString, TopLevelMachine*> operator_machines_;
 	QMap<QString, TopLevelMachine*> cycle_machines_;
 	QMap<quint16, MessageMachine*> message_machines_;
-	QMap<quint32, IcbkStateMachine*> cycle_reading_machines_;
+	QMap<quint32, MkoPacketMachine*> mko_packet_machines_;
 	StateMachineInterface* machines_interface_;
 	QString getVariableName(quint8 number);
+	void insertOperation(quint8 command, quint8 operation, quint8 arguments_number);
+	quint8 checkPacketMessageParameters();
+	quint8 checkPacketStartParameters();
 	void createVariables();
 	void resetVariables();
 	void createCodeLists();
 	void makeMessageLists();
 	void makeMachinesMap();
-	quint32 makeCycleReadingId(quint16 address, quint16 subaddress, quint16 sd_number, quint16 time);
-	//QString makeSdString(QList<quint16> sd);
+	//quint32 makeCycleReadingId(quint16 address, quint16 subaddress, quint16 sd_number, quint16 time);
+
 
 public slots:
 	void processBaloiMessage(quint16 ticket, QList<quint16> sd);
