@@ -29,7 +29,7 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1_%2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh.mm.ss")));
 }
 
-KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
+KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	KsusRackCommand * new_command = new KsusRackCommand();
 	new_command->setNumber(number);

@@ -20,7 +20,7 @@ class Ibkupi : public KsusRack
 
 public:
 	Ibkupi(const QString &ip, quint16 port, QObject *parent = 0);
-	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, int waiting_time = 30000);
+	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void set_mko_line(quint8 mko_line) { mko_line_ = mko_line; }
 	QString get_mko_line_str() { return (mko_line_ ? "Р" : "О"); }
 	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
@@ -89,7 +89,7 @@ private:
 	
 	
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
 	virtual QString receive();
 
 public slots:

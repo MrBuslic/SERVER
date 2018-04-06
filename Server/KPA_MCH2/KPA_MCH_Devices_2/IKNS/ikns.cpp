@@ -77,7 +77,7 @@ void Ikns::createParameterLists()
 	scenario_list_.insert("Сброс селекторов", 0x12);
 	scenario_list_.insert("Тест", 0xFF);
 }
-KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
+KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if (!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИКНС");

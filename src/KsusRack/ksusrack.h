@@ -67,7 +67,7 @@ public:
 	void setPort(quint16 port) { port_ = port; }
 	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мсек
 	QString timeStamp() { return QTime::currentTime().toString("hh:mm:ss.zzz"); }
-	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, int waiting_time = 30000);
+	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
 	void setConnectionTimeout(quint16 connection_timeout) { connection_timeout_ = connection_timeout; }
 	void setReportTimeout(quint16 report_timeout) { report_timeout_ = report_timeout; }
@@ -75,7 +75,7 @@ public:
 	const QStringList & getConnectionCommandList() { return connection_commands_list_; }
 
 public slots:
-	KsusRackCommand * addCommand(QString name, QVariantList arg, bool chain = false);
+	KsusRackCommand * addCommand(QString name, QVariantList arg, bool chain = false, bool need_report = true);
 	void toProtocol(QString message) { emit toProtocols(message); }
 	void toLog(QString message) { emit toLogs(message); }
 
@@ -96,8 +96,8 @@ private:
 	quint16 makeNewCommandNumber();
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false) { return nullptr; }
-	virtual int processReport(KsusRackCommand * command) { return ksus_rack_codes::success; }
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true) = 0;
+	virtual int processReport(KsusRackCommand * command) = 0;
 	QByteArray report_; // Блок байт донесения, заполняется в функции receive
 	QDataStream report_stream_;
 	QStateMachine machine_;

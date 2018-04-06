@@ -485,14 +485,14 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 	else
 	{
 		quint16 command_word;
-		quint16 andwer_word;
+		quint16 answer_word;
 		QList<quint16> sd;
 		quint16 buf;
 		message_stream >> command_word;
 		quint16 data_words_number = command_word & 0x001F;
 		if(!data_words_number)
 			data_words_number = 32;
-		message_stream >> andwer_word; // Считываем ответное слово
+		message_stream >> answer_word; // Считываем ответное слово
 		mko_bufer_[index].clear();
 		for(int i=0; i<data_words_number; i++) {
 			message_stream >> buf;
@@ -500,7 +500,7 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 			mko_bufer_[index].append(buf);
 		}
 		// Чтение по МКО, вывод в журнал 
-		toLog(makeLogString(command_word, andwer_word, sd));
+		toLog(makeLogString(command_word, answer_word, sd));
 	}
 	report_check_ = success;
 }
@@ -556,12 +556,12 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 	return true;
 }
 
-int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, int waiting_time)
+int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
 {
 	if(name == "Передать пакет сообщений по МКО")
 		return sendMkoPacket(mutex_mode, arg, chain, waiting_time);
 	else
-		return KsusRack::sendCommand(name, mutex_mode, arg, chain, waiting_time);
+		return KsusRack::sendCommand(name, mutex_mode, arg, chain, need_report, waiting_time);
 }
 
 int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time)
@@ -594,7 +594,7 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 	return res;
 }
 
-KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
+KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");

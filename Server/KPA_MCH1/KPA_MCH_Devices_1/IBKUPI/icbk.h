@@ -56,13 +56,12 @@ private:
 	void insertOperation(quint8 command, quint8 operation, quint8 arguments_number);
 	quint8 checkPacketMessageParameters();
 	quint8 checkPacketStartParameters();
+	quint16 addPacketMachine();
 	void createVariables();
 	void resetVariables();
 	void createCodeLists();
 	void makeMessageLists();
 	void makeMachinesMap();
-	//quint32 makeCycleReadingId(quint16 address, quint16 subaddress, quint16 sd_number, quint16 time);
-
 
 public slots:
 	void processBaloiMessage(quint16 ticket, QList<quint16> sd);

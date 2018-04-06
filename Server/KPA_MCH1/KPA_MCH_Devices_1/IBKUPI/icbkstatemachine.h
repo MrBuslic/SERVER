@@ -183,12 +183,11 @@ class MkoPacketMachine : public IcbkStateMachine
 	Q_OBJECT
 
 public:
-	MkoPacketMachine(/*quint16 number, */QObject* parent = 0);
+	MkoPacketMachine(QObject* parent = 0);
 	void addMessage(bool read_write, int address, int subaddress, QVariant sd);
 	void setPeriod(quint16 period) { period_ = period; }
 
 private:
-	//quint16 number_;
 	quint16 period_;
 	QVariantList messages_;
 	QVariantList get_parameter_blocks_;

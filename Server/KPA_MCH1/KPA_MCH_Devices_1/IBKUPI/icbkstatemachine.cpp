@@ -269,7 +269,7 @@ void MkoWriteMachine::state_1()
 	command_numbers_.enqueue(methods_interface_->sendCommand("Передать сообщение по МКО", arg));
 }
 
-MkoPacketMachine::MkoPacketMachine(/*quint16 number, */QObject* parent) :
+MkoPacketMachine::MkoPacketMachine(QObject* parent) :
 	IcbkStateMachine("Циклическая выдача пакета сообщений МКО", parent)
 {
 	addIcbkState(&MkoPacketMachine::state_1);
