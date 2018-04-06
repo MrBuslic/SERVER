@@ -234,7 +234,7 @@ void Pkmt::createParameterLists()
 	errors_list_.insert('7', "Нет приёма ГС в АВУР");
 }
 
-KsusRackCommand * Pkmt::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
+KsusRackCommand * Pkmt::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if (!command_list_.contains(name))
 		throw std::exception("Несуществующая команда ПК-МТ");

@@ -77,7 +77,6 @@ void Ibkupi::createCommandList()
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 
-
 	name = "Передать сообщение по МКО";
 	temp = IbkupiCommand(0, name, 0x12, QVariantList(), 0x80000020);
 	description second_report_diskr;
@@ -101,7 +100,6 @@ void Ibkupi::createCommandList()
 	temp.set_report_descripsion(tmp_description_list_1);
 	command_list_.insert(name, temp);
 	tmp_description_list_1.removeAt(1);
-
 
 	name = "Выполнить релейную команду";
 	temp = IbkupiCommand(0, name, 0x20, QVariantList(), 0x00000410);
@@ -350,7 +348,6 @@ void Ibkupi::processIbkupiState(QDataStream &message_stream)
 {
 	message_stream >> ibkupi_state_;
 
-	//IbkupiCommand * last_command_ = static_cast<IbkupiCommand *>(this->getCommandQueue().head());
 	if (last_command_->getCheckField1() && check_field(last_command_->getCheckField1(), ibkupi_state_, true))
 		if (last_command_->getCheckField2())
 				if (check_field(last_command_->getCheckField2(), ibkupi_state_, false))
@@ -376,7 +373,12 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 	quint16 command_word_sent;
 	quint16 answer_word;
 	message_stream >> command_word_sent >> answer_word;
-	os_[index] = answer_word;
+
+	// Если индекс равен 0xFF, наличие ответного слова не контролируется
+	bool answer_word_check = (index != 0xFF);
+
+	if (answer_word_check)
+		os_[index] = answer_word;
 
 	if(command_word_sent != expected_command_word)
 	{
@@ -387,28 +389,32 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 	}
 	else if(answer_word == 0xFFFF || answer_word == 0x0000)
 	{
-		toProtocol("Нет ОС");
+		if(answer_word_check)
+			toProtocol("Нет ОС");
 		// Вывод в журнал
 		toLog(makeLogString(command_word_sent, answer_word));
-		report_check_ = ksus_rack_codes::error;
+		report_check_ = answer_word_check ? ksus_rack_codes::error : report_check_ = ksus_rack_codes::success;
 	}
 	else if(answer_word >> 11 != expected_command_word >> 11)
 	{
 		toProtocol("Поле адреса ОС не совпадает с полем адреса КС:");
 		toProtocol(QString("Поле адреса КС: 0x%1").arg((expected_command_word >> 11), 4, 16, QChar('0')));
 		toProtocol(QString("Поле адреса ОС: 0x%1").arg((answer_word >> 11), 4, 16, QChar('0')));
-		report_check_ = ksus_rack_codes::error;
+		report_check_ = answer_word_check ? ksus_rack_codes::error : report_check_ = ksus_rack_codes::success;
 	}
-	else if((quint16) (answer_word << 5))
+	else if(((quint16)(answer_word << 5)))
 	{
-		toProtocol(QString("Получено ОС: 0x%1").arg(answer_word, 4, 16, QChar('0')));
-		toProtocol("В ОС установлены признаки:");
-		foreach(quint16 buf, answer_word_flags_.keys())
-			if(buf & answer_word)
+		if (answer_word_check)
+		{
+			toProtocol(QString("Получено ОС: 0x%1").arg(answer_word, 4, 16, QChar('0')));
+			toProtocol("В ОС установлены признаки:");
+			foreach(quint16 buf, answer_word_flags_.keys())
+			if (buf & answer_word)
 				toProtocol(answer_word_flags_.value(buf));
+		}
 		// Вывод в журнал
 		toLog(makeLogString(command_word_sent, answer_word));
-		report_check_ = ksus_rack_codes::error;
+		report_check_ = answer_word_check ? ksus_rack_codes::error : report_check_ = ksus_rack_codes::success;
 	}
 	else
 	{
@@ -479,14 +485,14 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 	else
 	{
 		quint16 command_word;
-		quint16 andwer_word;
+		quint16 answer_word;
 		QList<quint16> sd;
 		quint16 buf;
 		message_stream >> command_word;
 		quint16 data_words_number = command_word & 0x001F;
 		if(!data_words_number)
 			data_words_number = 32;
-		message_stream >> andwer_word; // Считываем ответное слово
+		message_stream >> answer_word; // Считываем ответное слово
 		mko_bufer_[index].clear();
 		for(int i=0; i<data_words_number; i++) {
 			message_stream >> buf;
@@ -494,7 +500,7 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 			mko_bufer_[index].append(buf);
 		}
 		// Чтение по МКО, вывод в журнал 
-		toLog(makeLogString(command_word, andwer_word, sd));
+		toLog(makeLogString(command_word, answer_word, sd));
 	}
 	report_check_ = success;
 }
@@ -528,7 +534,7 @@ QString Ibkupi::makeSdString(QList<quint16> sd)
 		if(i && (!(i % 4) && (i % 16)))
 			str.append(" ");
 		str.append(QString(" %1").arg(sdToString(sd[i])));
-		if(!((i+1) % 16))
+		if(!((i + 1) % 16) && ((i+1) != sd.length()))
 			str.append('\n');
 	}
 	return str.toUpper();
@@ -550,12 +556,12 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 	return true;
 }
 
-int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, int waiting_time)
+int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
 {
 	if(name == "Передать пакет сообщений по МКО")
 		return sendMkoPacket(mutex_mode, arg, chain, waiting_time);
 	else
-		return KsusRack::sendCommand(name, mutex_mode, arg, chain, waiting_time);
+		return KsusRack::sendCommand(name, mutex_mode, arg, chain, need_report, waiting_time);
 }
 
 int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time)
@@ -588,7 +594,7 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 	return res;
 }
 
-KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
+KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");

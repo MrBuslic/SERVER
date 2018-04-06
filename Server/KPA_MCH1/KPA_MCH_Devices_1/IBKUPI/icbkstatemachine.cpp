@@ -269,6 +269,58 @@ void MkoWriteMachine::state_1()
 	command_numbers_.enqueue(methods_interface_->sendCommand("Передать сообщение по МКО", arg));
 }
 
+MkoPacketMachine::MkoPacketMachine(QObject* parent) :
+	IcbkStateMachine("Циклическая выдача пакета сообщений МКО", parent)
+{
+	addIcbkState(&MkoPacketMachine::state_1);
+	addIcbkState(&MkoPacketMachine::state_2);
+
+	addIcbkState(&MkoPacketMachine::state_3);
+	states_[3]->addTransition(this, SIGNAL(moves()), states_[1]);
+
+	makeTransitions();
+}
+
+void MkoPacketMachine::addMessage(bool read_write, int address, int subaddress, QVariant sd)
+{
+	QVariantList message;
+	message.append(read_write);
+	message.append(address);
+	message.append(subaddress);
+	message.append(read_write ? sd.toInt() : QVariant(sd.toList()));
+	message.append(0xFF); // индекс буфера в ИБКУПИ
+
+	if(read_write)
+	{
+		QVariantList arg;
+		arg.append(0);
+		arg.append(methods_interface_->makeMkoCommandWord(read_write, address, subaddress, read_write ? sd.toInt() : sd.toList().size()));
+		arg.append(1); // индекс буфера в ИБКУПИ
+
+		get_parameter_blocks_.append(QVariant(arg));
+	}
+
+	messages_.append(message);
+}
+
+void MkoPacketMachine::state_1()
+{
+	command_numbers_.enqueue(methods_interface_->sendCommand("Передать пакет сообщений по МКО", messages_, get_parameter_blocks_.size()));
+
+	for(int i = 0; i < get_parameter_blocks_.size(); i++)
+		command_numbers_.enqueue(methods_interface_->sendCommand("Сообщить значение хранимого параметра", get_parameter_blocks_[i].toList(), (i + 1) != get_parameter_blocks_.size()));
+}
+
+void MkoPacketMachine::state_2()
+{
+	timer_.start(period_);
+}
+
+void MkoPacketMachine::state_3()
+{
+	emit moves();
+}
+
 // Автомат для отправки сообщений в БАЛОИ
 MessageSendMachine::MessageSendMachine(quint16 message_code, int length, QObject* parent) :
 	TopLevelMachine("Передача сообщения в БАЛОИ", parent),
@@ -297,24 +349,6 @@ void MessageSendMachine::state_1()
 	arg.append(0);
 	arg.append(message_code_);
 	command_numbers_.enqueue(methods_interface_->sendCommand("Передать сообщение в БАЛОИ", arg));
-}
-
-// Автомат для циклического чтения абонента
-CycleReadMachine::CycleReadMachine(int address, int subaddress, int sd_number, quint16 period, QObject* parent) :
-	IcbkStateMachine("Циклическое чтение абонента", parent)
-{
-	addIcbkMachine(new MkoReadMachine(address, subaddress, sd_number), false);
-	states_[1]->addTransition(states_[1], SIGNAL(stopped()), states_[2]);
-	
-	addTimerState(period);	
-
-	addIcbkState(&CycleReadMachine::state_3);
-	states_[3]->addTransition(this, SIGNAL(moves()), states_[1]);
-}
-
-void CycleReadMachine::state_3()
-{
-	emit moves();
 }
 
 // Включение_БПА_АТ

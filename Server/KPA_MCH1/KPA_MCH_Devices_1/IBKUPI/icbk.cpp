@@ -6,7 +6,8 @@ Icbk::Icbk(QObject* parent) :
 	QObject(parent),
 	result_(0),
 	awaited_message_(0),
-	rns_(0)
+	rns_(0),
+	mko_packet_number_(0)
 {
 	setObjectName("Имитатор ЦБК");
 	createCodeLists();
@@ -57,7 +58,9 @@ void Icbk::createCodeLists()
 	insertOperation(command_code_list_[2], 0x19, 2);
 	insertOperation(command_code_list_[2], 0x1A, 0);
 	insertOperation(command_code_list_[2], 0x1B, 0);
-	insertOperation(command_code_list_[2], 0x1C, 5);
+	insertOperation(command_code_list_[2], 0x1C, 0);
+	insertOperation(command_code_list_[2], 0x1D, 5);
+	insertOperation(command_code_list_[2], 0x1E, 2);
 }
 
 void Icbk::createVariables()
@@ -329,6 +332,11 @@ void Icbk::makeMachinesMap()
 
 	foreach(QStateMachine* buf, message_machines_)
 		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+
+	// ИОК БАЛОИ
+	addPacketMachine();
+	mko_packet_machines_[1]->addMessage(true, 13, 1, 31);
+	mko_packet_machines_[1]->setPeriod(4000);
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
@@ -364,7 +372,6 @@ int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
 
 void Icbk::processDirective()
 {
-	qDebug() << "directive" << QTime::currentTime().toString("hh:mm:ss.zzz");
 	QVariantList buf;
 	int res = 0xFF;
 
@@ -437,16 +444,13 @@ void Icbk::processDirective()
 										break;
 							case 0x0C:	res = SUCCESS;
 										break;
-							case 0x0F:	buf.clear();
-										buf.append(KS_[1]);
-										KS_.clear();
-										KS_.append(0x1C62);
-										KS_.append(13);
-										KS_.append(1);
-										KS_.append(31);
-										KS_.append(4000);
-										KS_.append(buf[0].toUInt());
-										processDirective();
+							case 0x0F:	if(KS_[1] != 0 && KS_[1] != 1)
+											res = ARGUMENT_ERROR;
+										else
+										{
+											KS_[1] ? mko_packet_machines_[1]->start() : mko_packet_machines_[1]->stop();
+											res = SUCCESS;
+										}										
 										break;
 										
 							case 0x10:	variables_["КОНТРОЛЬ_ИСПРАВНОСТИ"].getData(0) = 0;
@@ -485,32 +489,43 @@ void Icbk::processDirective()
 							case 0x1B:	resetVariables();
 										res = SUCCESS;
 										break;
-							case 0x1C:	if((KS_[4] < 500) || (KS_[4] > 60000))
-										{
-											toProtocol(QString("Обработка директивы 0x1C62 в %1 не выполнена: недопустимое значение периода для чтения абонента. Диапазон значений: от 500 до 60000.").arg(this->objectName()));
+							case 0x1C:	buf.append(addPacketMachine());
+										emit mkoBuferData(buf);
+										buf.clear();
+										res = SUCCESS;
+										break;
+							case 0x1D:	if (checkPacketMessageParameters())
 											res = ARGUMENT_ERROR;
-										}
-										else if(KS_[1])
+										else if(mko_packet_machines_[KS_[1]]->isRunning())
 										{
-											quint32 id = makeCycleReadingId(KS_[1], KS_[2], KS_[3], KS_[4]);
-											if(KS_[5] && !cycle_reading_machines_.contains(id))
-											{
-												cycle_reading_machines_.insert(id, new CycleReadMachine(KS_[1], KS_[2], KS_[3], KS_[4], this));
-												cycle_reading_machines_.value(id)->start();
-											}
-											else if(!KS_[5] && cycle_reading_machines_.contains(id))
-											{
-												cycle_reading_machines_.value(id)->stop();
-												cycle_reading_machines_.remove(id);
-											}		
+											toProtocol("Выдача пакета с заданным номером включена, добавление новых сообщений в пакет запрещено");
+											res = ARGUMENT_ERROR;
 										}
 										else
 										{
-											foreach(QStateMachine* buf, cycle_reading_machines_)
-												buf->stop();
-											cycle_reading_machines_.clear();
+											mko_packet_machines_[KS_[1]]->addMessage(KS_[2], KS_[3], KS_[4], KS_[5]);
+											res = SUCCESS;
 										}
-										res = SUCCESS;
+										break;
+							case 0x1E:	if (checkPacketStartParameters())
+											res = ARGUMENT_ERROR;
+										else if(!KS_[1] && !KS_[2])
+										{
+											foreach(MkoPacketMachine* buf, mko_packet_machines_)
+												buf->stop();
+											res = SUCCESS;
+										}
+										else
+										{
+											if(KS_[2])
+											{
+												mko_packet_machines_[KS_[1]]->setPeriod(KS_[2]);
+												mko_packet_machines_[KS_[1]]->start();
+											}
+											else
+												mko_packet_machines_[KS_[1]]->stop();
+											res = SUCCESS;
+										}
 										break;
 							default: res = ARGUMENT_ERROR;
 						}
@@ -541,14 +556,61 @@ QVariantList Icbk::makeBaloiMessage(quint16 message_code, quint16 length)
 	return buf;
 }
 
-quint32 Icbk::makeCycleReadingId(quint16 address, quint16 subaddress, quint16 sd_number, quint16 time)
+quint8 Icbk::checkPacketMessageParameters()
 {
-	quint32 id = 0;
-	id |= ((address & 0x001F) << (11 + 16));
-	id |= ((subaddress & 0x001F) << (5 + 16));
-	id |= ((sd_number & 0x001F) << 16);
-	id |= time;
-	return id;
+	if(!mko_packet_machines_.contains(KS_[1]))
+	{
+		toProtocol("Пакет сообщений МКО с заданным номером не создан");
+		return 1;
+	}
+	if(KS_[3] > 30)
+	{
+		toProtocol("Адрес абонента для пакета сообщений МКО задан неправильно");
+		return 1;
+	}
+	if(KS_[4] < 1 || KS_[4] > 30)
+	{
+		toProtocol("Подадрес абонента для пакет сообщений МКО задан неправильно");
+		return 1;
+	}
+	if(KS_[5] < 1 || KS_[5] > 32)
+	{
+		toProtocol("Число СД для пакета сообщений МКО задано неправильно");
+		return 1;
+	}
+	if(!KS_[2] && (KS_[5] != SD_.size()))
+	{
+		toProtocol("Заданное число СД для пакета сообщений МКО не совпадает с переданным");
+		return 1;
+	}
+	return 0;
+}
+
+quint8 Icbk::checkPacketStartParameters()
+{
+	if(KS_[1] && !mko_packet_machines_.contains(KS_[1]))
+	{
+		toProtocol("Пакет сообщений МКО с заданным номером не создан");
+		return 1;
+	}
+	if(KS_[2])
+	{
+		if (KS_[2] < 500 || KS_[2] > 60000)
+		{
+			toProtocol("Неверное значение периода выдачи пакета сообщений МКО");
+			return 1;
+		}
+	}
+	return 0;
+}
+
+quint16 Icbk::addPacketMachine()
+{
+	mko_packet_number_++;
+	mko_packet_machines_.insert(mko_packet_number_, new MkoPacketMachine(this));
+	mko_packet_machines_[mko_packet_number_]->setInterface(machines_interface_);
+	connect(this, SIGNAL(ibkupiCommands(QObject*)), mko_packet_machines_[mko_packet_number_], SLOT(checkCommand(QObject*)));
+	return mko_packet_number_;
 }
 
 void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
@@ -589,6 +651,8 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 
 void Icbk::setMachinesInterface(StateMachineInterface* machines_interface)
 {
+	machines_interface_ = machines_interface;
+
 	foreach(IcbkStateMachine* buf, operator_machines_)
 		buf->setInterface(machines_interface);
 
@@ -596,6 +660,9 @@ void Icbk::setMachinesInterface(StateMachineInterface* machines_interface)
 		buf->setInterface(machines_interface);
 
 	foreach(IcbkStateMachine* buf, message_machines_)
+		buf->setInterface(machines_interface);
+
+	foreach(IcbkStateMachine* buf, mko_packet_machines_)
 		buf->setInterface(machines_interface);
 }
 
