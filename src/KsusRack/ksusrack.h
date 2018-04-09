@@ -71,7 +71,7 @@ public:
 	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
 	void setConnectionTimeout(quint16 connection_timeout) { connection_timeout_ = connection_timeout; }
 	void setReportTimeout(quint16 report_timeout) { report_timeout_ = report_timeout; }
-	const QQueue<KsusRackCommand *> & getCommandQueue() { return command_queue_; }
+	const QQueue<KsusRackCommand::Ptr> & getCommandQueue() { return command_queue_; }
 	const QStringList & getConnectionCommandList() { return connection_commands_list_; }
 
 public slots:
@@ -86,7 +86,7 @@ private:
 	QMutex report_wait_mutex_;
 	QMutex command_queue_mutex_;
 	QWaitCondition report_received_;
-	QQueue<KsusRackCommand *> command_queue_;
+	QQueue<KsusRackCommand::Ptr> command_queue_;
 	quint16 command_counter_;
 	quint32 awaited_command_;
 	quint16 connection_timeout_;

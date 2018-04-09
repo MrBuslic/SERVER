@@ -7,6 +7,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <memory>
+
 enum ksus_rack_codes
 {
 	success = 0,
@@ -37,6 +39,7 @@ class KsusRackCommand : public QObject
 	Q_OBJECT
 
 public:
+	typedef std::shared_ptr<KsusRackCommand> Ptr;
 	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, QObject * parent = 0);
 	KsusRackCommand();
 	KsusRackCommand(const KsusRackCommand & obj);
@@ -69,6 +72,7 @@ protected:
 };
 
 Q_DECLARE_METATYPE(KsusRackCommand);
+
 
 
 #endif

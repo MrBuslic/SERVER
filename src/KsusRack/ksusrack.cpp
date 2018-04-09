@@ -139,7 +139,7 @@ void KsusRack::connectedOnEntry()
 	qDebug() << objectName() << ":" << "connected state" << timeStamp();
 	QMutexLocker locker(&command_queue_mutex_);
 	if (command_queue_.size())
-		emit commands(command_queue_.head());
+		emit commands(command_queue_.head().get());
 }
 
 void KsusRack::disconnectingOnEntry()
@@ -153,12 +153,12 @@ void KsusRack::sendingOnEntry()
 {
 	qDebug() << objectName() << ":" << "sending state" << timeStamp();
 	QMutexLocker locker(&command_queue_mutex_);
-	KsusRackCommand * command = command_queue_.head();
+	KsusRackCommand * command = command_queue_.head().get();
 	if(command->getStatus() == ksus_rack_codes::new_command)
 		this->write(command->getData()); // отправляем команду
 	if(command->getNeedReport())
 	{
-		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
+		command_queue_.head().get()->setStatus(ksus_rack_codes::first_report);
 		emit waits();
 		//emit reports();
 	}
@@ -211,7 +211,7 @@ void KsusRack::processingReportOnEntry()
 			emit reports();
 			return;
 		}
-		command = command_queue_.head(); // указатель на последнюю отправленную команду
+		command = command_queue_.head().get(); // указатель на последнюю отправленную команду
 		command_name = command->getName();
 		if(getConnectionCommandList().contains(command->getName()))
 			command->setStatus(ksus_rack_codes::success);
@@ -244,7 +244,7 @@ void KsusRack::timeoutOnEntry()
 {
 	qDebug() << objectName() << ":" << "timeout state" << timeStamp();
 	QMutexLocker locker(&command_queue_mutex_);
-	KsusRackCommand * command = command_queue_.head(); // указатель на последнюю отправленную команду
+	KsusRackCommand * command = command_queue_.head().get(); // указатель на последнюю отправленную команду
 	if(getConnectionCommandList().contains(command->getName()))
 		command->setStatus(ksus_rack_codes::connection_error);
 	else
@@ -286,22 +286,25 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool 
 {
 	int res = ksus_rack_codes::error;
 	KsusRackCommand * new_command = addCommand(name, arg, chain, need_report);
-	if(mutex_mode)
+	if (mutex_mode)
 	{
 		report_wait_mutex_.lock();
 		setAwaitedCommand(new_command->getNumber());
-		if(!report_received_.wait(&report_wait_mutex_, waiting_time))
+		if (!report_received_.wait(&report_wait_mutex_, waiting_time))
 		{
 			toProtocol(QString("Обработка команды в %1 не выполнена").arg(this->objectName()));
 			toProtocol(QString("Команда: %1, номер: %2").arg(new_command->getName(), new_command->getNumber()));
 		}
 		else
 			res = new_command->getStatus();
-		new_command->deleteLater();
+		//new_command->deleteLater();
 		setAwaitedCommand(NULL_COMMAND);
 		report_wait_mutex_.unlock();
 	}
-	return res;
+	if (mutex_mode)
+		return res;
+	else
+		return new_command->getNumber();	
 }
 
 KsusRackCommand * KsusRack::addCommand(QString name, QVariantList arg, bool chain, bool need_report)
@@ -313,7 +316,7 @@ KsusRackCommand * KsusRack::addCommand(QString name, QVariantList arg, bool chai
 			new_command = new KsusRackCommand(makeNewCommandNumber(), name, QVariantList());
 		else
 			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain, need_report);
-		command_queue_.enqueue(new_command);
+		command_queue_.enqueue(KsusRackCommand::Ptr(new_command));
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
 	}
 	if (!chain)
@@ -346,13 +349,13 @@ void KsusRack::ksusrackError(QString error_string, bool emit_signal)
 
 void KsusRack::removeCommandFromQueue(bool emit_signal)
 {
-	KsusRackCommand * command = command_queue_.dequeue();
+	KsusRackCommand * command = command_queue_.dequeue().get();
 	if(emit_signal)
 		emit commands(command); // удаляем команду из очереди
 	if(command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
-	else
-		command->deleteLater(); // после проброса сигнала команда удалится из памяти
+	//else
+	//	command->deleteLater(); // после проброса сигнала команда удалится из памяти
 
 	// Если команда выполнилась с ошибкой, и следующая команда связана с ней, удаляем следующую
 	if(command->getStatus() != ksus_rack_codes::success && command->getChain())
