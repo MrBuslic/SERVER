@@ -376,6 +376,8 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 
 	// Если индекс равен 0xFF, наличие ответного слова не контролируется
 	bool answer_word_check = (index != 0xFF);
+	// Если ОС не контролируется и было чтение, то все вывод в журнал будет при обработке донесения "Значение параметра"
+	bool log_output = answer_word_check && (command_word_sent & 0x0400);
 
 	if (answer_word_check)
 		os_[index] = answer_word;
@@ -392,7 +394,8 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 		if(answer_word_check)
 			toProtocol("Нет ОС");
 		// Вывод в журнал
-		toLog(makeLogString(command_word_sent, answer_word));
+		if(log_output)
+			toLog(makeLogString(command_word_sent, answer_word));
 		report_check_ = answer_word_check ? ksus_rack_codes::error : report_check_ = ksus_rack_codes::success;
 	}
 	else if(answer_word >> 11 != expected_command_word >> 11)
@@ -404,7 +407,7 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 	}
 	else if(((quint16)(answer_word << 5)))
 	{
-		if (answer_word_check)
+		if(answer_word_check)
 		{
 			toProtocol(QString("Получено ОС: 0x%1").arg(answer_word, 4, 16, QChar('0')));
 			toProtocol("В ОС установлены признаки:");
@@ -413,7 +416,8 @@ void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected
 				toProtocol(answer_word_flags_.value(buf));
 		}
 		// Вывод в журнал
-		toLog(makeLogString(command_word_sent, answer_word));
+		if(log_output)
+			toLog(makeLogString(command_word_sent, answer_word));
 		report_check_ = answer_word_check ? ksus_rack_codes::error : report_check_ = ksus_rack_codes::success;
 	}
 	else
@@ -499,7 +503,7 @@ void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 			sd.append(buf);
 			mko_bufer_[index].append(buf);
 		}
-		// Чтение по МКО, вывод в журнал 
+		// Чтение по МКО, вывод в журнал
 		toLog(makeLogString(command_word, answer_word, sd));
 	}
 	report_check_ = success;

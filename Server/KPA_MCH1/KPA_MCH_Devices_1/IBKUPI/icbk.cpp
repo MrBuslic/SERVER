@@ -332,11 +332,6 @@ void Icbk::makeMachinesMap()
 
 	foreach(QStateMachine* buf, message_machines_)
 		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
-
-	// ИОК БАЛОИ
-	addPacketMachine();
-	mko_packet_machines_[1]->addMessage(true, 13, 1, 31);
-	mko_packet_machines_[1]->setPeriod(4000);
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
@@ -462,7 +457,7 @@ void Icbk::processDirective()
 											res = SUCCESS;
 										}
 										break;
-							case 0x11:	if (KS_[1] != 0 && KS_[1] != 1)
+							case 0x11:	if(KS_[1] != 0 && KS_[1] != 1)
 											res = ARGUMENT_ERROR;
 										else
 										{
@@ -494,7 +489,7 @@ void Icbk::processDirective()
 										buf.clear();
 										res = SUCCESS;
 										break;
-							case 0x1D:	if (checkPacketMessageParameters())
+							case 0x1D:	if(checkPacketMessageParameters())
 											res = ARGUMENT_ERROR;
 										else if(mko_packet_machines_[KS_[1]]->isRunning())
 										{
@@ -507,7 +502,7 @@ void Icbk::processDirective()
 											res = SUCCESS;
 										}
 										break;
-							case 0x1E:	if (checkPacketStartParameters())
+							case 0x1E:	if(checkPacketStartParameters())
 											res = ARGUMENT_ERROR;
 										else if(!KS_[1] && !KS_[2])
 										{
@@ -662,8 +657,10 @@ void Icbk::setMachinesInterface(StateMachineInterface* machines_interface)
 	foreach(IcbkStateMachine* buf, message_machines_)
 		buf->setInterface(machines_interface);
 
-	foreach(IcbkStateMachine* buf, mko_packet_machines_)
-		buf->setInterface(machines_interface);
+	// ИОК БАЛОИ
+	addPacketMachine();
+	mko_packet_machines_[1]->addMessage(true, 13, 1, 31);
+	mko_packet_machines_[1]->setPeriod(4000);
 }
 
 void Icbk::operatorMachineEnded(int result)
