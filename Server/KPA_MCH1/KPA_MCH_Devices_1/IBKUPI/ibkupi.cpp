@@ -150,7 +150,8 @@ void Ibkupi::createCommandList()
 	command_list_.insert(name, temp); //sucsess когда ПИ8 откл	
 
 	name = "Передать сообщение в БАЛОИ";
-	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00011000);
+	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00010000);
+	//temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00011000);
 	second_report_diskr.report_kop_ = 0xB2;
 	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
