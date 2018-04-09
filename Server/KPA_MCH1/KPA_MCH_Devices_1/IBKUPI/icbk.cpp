@@ -606,6 +606,8 @@ quint8 Icbk::checkPacketStartParameters()
 quint16 Icbk::addPacketMachine()
 {
 	mko_packet_number_++;
+	if (mko_packet_number_ == 0xFFFF)
+		mko_packet_number_ = 0;
 	mko_packet_machines_.insert(mko_packet_number_, new MkoPacketMachine(this));
 	mko_packet_machines_[mko_packet_number_]->setInterface(machines_interface_);
 	connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), mko_packet_machines_[mko_packet_number_], SLOT(checkCommand(KsusRackCommand::Ptr)));
