@@ -114,7 +114,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["PEREDAT_MASSIV_KPI(QVariantList)"] = &Socket_RPC_SLOT_Object::PEREDAT_MASSIV_KPI;
 		operators_map["PODKLYUCHIT_PRIBOR(QString, QString, int)"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_PRIBOR;
 		operators_map["OTKLYUCHIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_PRIBOR;
-		operators_map["ZAGRUZIT_KOMANDU(QString, QString, QString&)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
+		operators_map["ZAGRUZIT_KOMANDU(QString, QString, bool, QString&)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
 		operators_map["IZMERIT_MOSHHNOST(QString, double, QString, int, int, int, int, QString, double&)"] = &Socket_RPC_SLOT_Object::IZMERIT_MOSHHNOST;
 		operators_map["IZMERIT_UROVEN(QString, double, QString, int, int, int, QString, double&)"] = &Socket_RPC_SLOT_Object::IZMERIT_UROVEN;
 		///////////////////////////////////////////////////////////////////////
@@ -1398,9 +1398,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			QString IMYA = _values.at(0).value<QString>();
 			QString KOMANDA = _values.at(1).value<QString>();
-			QString OTVET = _values.at(2).value<QString>();
-			int res = app->ZAGRUZIT_KOMANDU(IMYA, KOMANDA, OTVET);
-			_values[2] = OTVET;
+			bool OTVET = _values.at(2).value<bool>();
+			QString IMYA_STROKI = _values.at(3).value<QString>();
+			int res = app->ZAGRUZIT_KOMANDU(IMYA, KOMANDA, OTVET, IMYA_STROKI);
+			_values[3] = IMYA_STROKI;
 			with_return = true;
 			return res;
 		}
