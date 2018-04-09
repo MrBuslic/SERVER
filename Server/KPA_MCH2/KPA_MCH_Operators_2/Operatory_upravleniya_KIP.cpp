@@ -14,10 +14,15 @@ int MApplication::OTKLYUCHIT_PRIBOR(QString IMYA)
 int MApplication::ZAGRUZIT_KOMANDU(QString IMYA, QString KOMANDA, bool OTVET, QString& IMYA_STROKI)
 {
 	IMYA_STROKI.clear();
+	bool need_report_;
+	if (KOMANDA.contains("?"))
+		need_report_ = true;
+	else
+		need_report_ = false;
 	QVariantList arg;
 	arg.append(KOMANDA);
-	int res = instruments_map_.value(IMYA)->sendCommand(KOMANDA, true, arg);
-	if (OTVET)
+	int res = instruments_map_.value(IMYA)->sendCommand(KOMANDA, true, arg, false, need_report_);
+	if (need_report_)
 		IMYA_STROKI = instruments_map_.value(IMYA)->get_message();
 	return res;
 }

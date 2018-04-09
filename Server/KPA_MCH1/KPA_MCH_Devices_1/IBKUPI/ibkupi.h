@@ -94,9 +94,6 @@ protected:
 
 public slots:
 	void setMkoBufer(QVariantList sd) { mko_bufer_[0] = sd; }
-	void setPI8dataToIbkupi(QByteArray data_array) { 
-		pi8_data_to_ibkupi.clear();
-		pi8_data_to_ibkupi.append(data_array); }
 
 private slots :
 	void processMessage(QByteArray data);

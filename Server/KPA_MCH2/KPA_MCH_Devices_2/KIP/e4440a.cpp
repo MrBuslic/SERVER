@@ -40,11 +40,10 @@ E4440A::~E4440A()
 //	return SUCCESS;
 //}
 
-KsusRackCommand * E4440A::makeCommand(quint16 number, QString name, QVariantList arg, bool chain)
+KsusRackCommand * E4440A::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
-	KsusRackCommand * new_command = new KsusRackCommand();
-	new_command->setNumber(number);
-
+	KsusRackCommand * new_command = new KsusRackCommand(number, name, arg, chain, need_report);
+	
 	QString tmp_str = arg[0].toString();
 	QByteArray tmp_arr;
 	tmp_arr.append(tmp_str);

@@ -32,7 +32,7 @@ private:
 	ksus_rack_codes report_check_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false);
+	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = false);
 	virtual QString receive();
 
 private slots:

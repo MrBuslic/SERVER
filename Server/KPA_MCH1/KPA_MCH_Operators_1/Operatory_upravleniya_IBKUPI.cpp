@@ -267,7 +267,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 		arg.append(quint16(pos));
 		arg.append(quint16(temp.size()));
 		arg.append(temp);
-		ibkupi_.setPI8dataToIbkupi(temp);
+		
 		res = ibkupi_.sendCommand("Загрузить данные ПИ8", true, arg);
 		ibkupi_.smartSleep(2000); // надо ли?
 		if(res)
