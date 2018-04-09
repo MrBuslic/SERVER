@@ -281,26 +281,26 @@ MkoPacketMachine::MkoPacketMachine(QObject* parent) :
 	makeTransitions();
 }
 
-void MkoPacketMachine::addMessage(bool read_write, int address, int subaddress, QVariant sd)
+void MkoPacketMachine::addMessage(bool read_write, int address, int subaddress, int sd_number, QVariantList sd)
 {
 	QVariantList message;
 	message.append(read_write);
 	message.append(address);
 	message.append(subaddress);
-	message.append(read_write ? sd.toInt() : QVariant(sd.toList()));
+	message.append(read_write ? sd_number : QVariant(sd));
 	message.append(0xFF); // индекс буфера в ИБКУПИ
 
 	if(read_write)
 	{
 		QVariantList arg;
 		arg.append(0);
-		arg.append(methods_interface_->makeMkoCommandWord(read_write, address, subaddress, read_write ? sd.toInt() : sd.toList().size()));
+		arg.append(methods_interface_->makeMkoCommandWord(read_write, address, subaddress, sd_number));
 		arg.append(1); // индекс буфера в ИБКУПИ
 
 		get_parameter_blocks_.append(QVariant(arg));
 	}
 
-	messages_.append(message);
+	messages_.append(QVariant(message));
 }
 
 void MkoPacketMachine::state_1()

@@ -475,6 +475,7 @@ void Ibkupi::processBaloiTicket(QDataStream &message_stream, quint16 expected_me
 
 void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 {
+	qDebug() << "parameter value";
 	quint8 modifier;
 	message_stream >> modifier;
 	if(modifier)

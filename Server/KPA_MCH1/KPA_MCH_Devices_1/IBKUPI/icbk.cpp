@@ -498,7 +498,11 @@ void Icbk::processDirective()
 										}
 										else
 										{
-											mko_packet_machines_[KS_[1]]->addMessage(KS_[2], KS_[3], KS_[4], KS_[5]);
+											QVariantList buf;
+											foreach(quint16 sd, SD_)
+												buf.append(sd);
+											
+											mko_packet_machines_[KS_[1]]->addMessage(KS_[2], KS_[3], KS_[4], KS_[5], buf);
 											res = SUCCESS;
 										}
 										break;
