@@ -305,12 +305,13 @@ QString Ibkupi::receive()
 		return "report";
 }
 
-int Ibkupi::processReport(KsusRackCommand * command)
+int Ibkupi::processReport(KsusRackCommand::Ptr command)
 {
 	quint8 report_kop;
 	report_stream_ >> report_kop;
 
-	last_command_ = static_cast<IbkupiCommand *>(command);
+	//last_command_ = static_cast<IbkupiCommand *>(command);
+	last_command_ = std::static_pointer_cast<IbkupiCommand>(command);
 
 	QList<description> reports = last_command_->getReportsDescription();
 	description current_report = reports[last_command_->getStatus() - 1];
@@ -600,12 +601,12 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 	return res;
 }
 
-KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");
 	
-	IbkupiCommand * new_command = new IbkupiCommand(command_list_.value(name));
+	IbkupiCommand::Ptr new_command = std::make_shared<IbkupiCommand>(command_list_.value(name));
 	new_command->setNumber(number);
 	new_command->setArg(arg);
 	new_command->setChain(chain);
@@ -686,7 +687,8 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	new_command->stream_.device()->seek(0);
 	new_command->stream_ << quint16(new_command->stream_.device()->size() - sizeof(quint16)); // пишем длину команды
 
-	return new_command;
+	//last_command_ = std::dynamic_pointer_cast<IbkupiCommand::Ptr>(command);
+	return std::static_pointer_cast<KsusRackCommand>(new_command);
 }
 
 quint16 Ibkupi::addMkoMessageDataBlock(QDataStream &message_stream, QVariantList arg)

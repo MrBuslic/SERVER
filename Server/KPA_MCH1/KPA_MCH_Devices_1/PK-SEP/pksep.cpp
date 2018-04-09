@@ -29,9 +29,9 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1_%2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh.mm.ss")));
 }
 
-KsusRackCommand * Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
-	KsusRackCommand * new_command = new KsusRackCommand();
+	KsusRackCommand::Ptr new_command = std::make_shared<KsusRackCommand>();
 	new_command->setNumber(number);
 
 	QString tmp_str = arg[0].toString();
@@ -112,7 +112,7 @@ int Pksep::checkConfigurationCommand(QStringList config)
 		return SUCCESS;
 }
 
-int Pksep::processReport(KsusRackCommand * command)
+int Pksep::processReport(KsusRackCommand::Ptr command)
 {
 	QString tmp_rep_str = report_;
 	tmp_rep_str.chop(2);

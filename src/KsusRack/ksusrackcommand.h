@@ -39,6 +39,7 @@ class KsusRackCommand : public QObject
 	Q_OBJECT
 
 public:
+	typedef std::shared_ptr<QObject> QObjPtr;
 	typedef std::shared_ptr<KsusRackCommand> Ptr;
 	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, QObject * parent = 0);
 	KsusRackCommand();
@@ -71,8 +72,8 @@ protected:
 	
 };
 
-Q_DECLARE_METATYPE(KsusRackCommand);
-
-
+Q_DECLARE_METATYPE(KsusRackCommand::Ptr);
+int id = qRegisterMetaType<KsusRackCommand::Ptr>();
+//qRegisterMetaType<KsusRackCommand::Ptr>("MyClass");
 
 #endif

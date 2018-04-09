@@ -75,7 +75,7 @@ public:
 	const QStringList & getConnectionCommandList() { return connection_commands_list_; }
 
 public slots:
-	KsusRackCommand * addCommand(QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	KsusRackCommand::Ptr addCommand(QString name, QVariantList arg, bool chain = false, bool need_report = true);
 	void toProtocol(QString message) { emit toProtocols(message); }
 	void toLog(QString message) { emit toLogs(message); }
 
@@ -96,8 +96,8 @@ private:
 	quint16 makeNewCommandNumber();
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true) = 0;
-	virtual int processReport(KsusRackCommand * command) = 0;
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true) = 0;
+	virtual int processReport(KsusRackCommand::Ptr command) = 0;
 	QByteArray report_; // Блок байт донесения, заполняется в функции receive
 	QDataStream report_stream_;
 	QStateMachine machine_;
@@ -119,7 +119,7 @@ protected slots:
 signals:
 	void toProtocols(QString message);
 	void toLogs(QString message);
-	void commands(QObject* command);
+	void commands(QObject * command);
 	void reports();
 	void waits();
 	void messages(QByteArray message);

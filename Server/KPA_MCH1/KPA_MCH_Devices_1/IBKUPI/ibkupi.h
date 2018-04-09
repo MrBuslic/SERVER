@@ -45,7 +45,7 @@ private:
 	void createRelayCommandList();
 	void createIbkupiParametersList();
 	void createParametersLists();
-	int processReport(KsusRackCommand * command);
+	int processReport(KsusRackCommand::Ptr command);
 	void processIbkupiState(QDataStream &message_stream);
 	bool check_field(quint32 mask, quint32 state, bool mode); //для проверки состояния ИБКУПИ
 	void processRelayCommandSent(QDataStream &message_stream);
@@ -84,12 +84,12 @@ private:
 	quint32 ibkupi_state_;
 	//quint8 report_kop_;
 	ksus_rack_codes report_check_;
-	IbkupiCommand * last_command_;
+	IbkupiCommand::Ptr last_command_;
 	quint16 incoming_report_size_;
 	
 	
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
 	virtual QString receive();
 
 public slots:
