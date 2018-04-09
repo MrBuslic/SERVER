@@ -65,7 +65,7 @@ void IcbkStateMachine::addIcbkMachine(IcbkStateMachine* machine, bool connect_st
 	if(connect_stop_signal)
 		connect(machine, SIGNAL(stopped()), this, SLOT(stop()));
 	// передаём сигнал о команде ИБКУПИ в дочерний автомат
-	connect(this, SIGNAL(commands(QObject*)), machine, SLOT(checkCommand(QObject*)));
+	connect(this, SIGNAL(commands(KsusRackCommand::Ptr)), machine, SLOT(checkCommand(KsusRackCommand::Ptr)));
 }
 
 void IcbkStateMachine::makeTransitions()
@@ -94,16 +94,16 @@ void IcbkStateMachine::setInterface(StateMachineInterface * ptr)
 		buf->setInterface(ptr);
 }
 
-void IcbkStateMachine::checkCommand(QObject* ptr)
+void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 {
-	KsusRackCommand* command = static_cast<KsusRackCommand*>(ptr);
+	//KsusRackCommand* command = static_cast<KsusRackCommand*>(ptr);
 	// Сигнал с командой ИБКУПИ не передаётся дочерним автоматам, если главный не запущен
 	if(this->isRunning())
-		emit commands(command);
+		emit commands(ptr);
 
-	if(this->isRunning() && (!command_numbers_.isEmpty() && (command->getNumber() == command_numbers_.head())))
+	if (this->isRunning() && (!command_numbers_.isEmpty() && (ptr->getNumber() == command_numbers_.head())))
 	{
-		switch(command->getStatus())
+		switch (ptr->getStatus())
 		{
 			case ksus_rack_codes::success:	command_numbers_.dequeue();
 											// Автомат переходит в следующее состояние, только если все отправленные команды выполнились
@@ -154,7 +154,7 @@ MessageMachine::MessageMachine(quint16 message_code, bool make_transtitons, QObj
 	iok_reading_(false),
 	iok_reading_machine_(13, 1, 31, this)
 {
-	connect(this, SIGNAL(commands(QObject*)), &iok_reading_machine_, SLOT(checkCommand(QObject*)));
+	connect(this, SIGNAL(commands(KsusRackCommand::Ptr)), &iok_reading_machine_, SLOT(checkCommand(KsusRackCommand::Ptr)));
 
 	if(make_transtitons)
 		makeTransitions();

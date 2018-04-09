@@ -44,8 +44,8 @@ protected:
 		if(!QSignalTransition::eventTest(e))
 			return false;
 		QStateMachine::SignalEvent* signal_event = static_cast<QStateMachine::SignalEvent*>(e);
-		QString name = signal_event->arguments().at(0).value<KsusRackCommand *>()->getName();
-		quint16 result = signal_event->arguments().at(0).value<KsusRackCommand *>()->getStatus();
+		QString name = signal_event->arguments().at(0).value<KsusRackCommand::Ptr>()->getName();
+		quint16 result = signal_event->arguments().at(0).value<KsusRackCommand::Ptr>()->getStatus();
 		if((name != "connect") && (name != "disconnect"))
 			name = "ksusrack";
 		return ((name == command_name_) && ((result_ == 0xFFFF) ? true : (result == result_)));
@@ -119,7 +119,7 @@ protected slots:
 signals:
 	void toProtocols(QString message);
 	void toLogs(QString message);
-	void commands(QObject * command);
+	void commands(KsusRackCommand::Ptr command);
 	void reports();
 	void waits();
 	void messages(QByteArray message);

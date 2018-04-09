@@ -85,7 +85,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	icbk_(),
 	server_settings_("kpa_mch1")
 {
- 	this->QObject::setObjectName("Сервер КПА-МЧ1");
+	this->QObject::setObjectName("Сервер КПА-МЧ1");
 
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(6));
@@ -98,7 +98,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	connect(&icbk_, SIGNAL(toLogs(QString)), this, SLOT(toLog(QString)));
 	//connect(&ibkupi_, SIGNAL(mkoBuferData(QVariantList)), &icbk_, SLOT(setMkoBufer(QVariantList)));
 	connect(&icbk_, SIGNAL(mkoBuferData(QVariantList)), &ibkupi_, SLOT(setMkoBufer(QVariantList)));
-	connect(&ibkupi_, SIGNAL(commands(QObject*)), &icbk_, SIGNAL(ibkupiCommands(QObject*))); //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	connect(&ibkupi_, SIGNAL(commands(KsusRackCommand::Ptr)), &icbk_, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)));
 
 
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);

@@ -40,9 +40,9 @@ E4440A::~E4440A()
 //	return SUCCESS;
 //}
 
-KsusRackCommand * E4440A::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr E4440A::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
-	KsusRackCommand * new_command = new KsusRackCommand(number, name, arg, chain, need_report);
+	KsusRackCommand::Ptr new_command = std::make_shared<KsusRackCommand>(number, name, arg, chain, need_report);
 	
 	QString tmp_str = arg[0].toString();
 	QByteArray tmp_arr;
@@ -68,7 +68,7 @@ QString E4440A::receive()
 		return "no data";
 }
 
-int E4440A::processReport(KsusRackCommand * command)
+int E4440A::processReport(KsusRackCommand::Ptr command)
 {
 	received_message_ = report_;
 	if (received_message_.size())

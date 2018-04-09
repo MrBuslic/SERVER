@@ -73,7 +73,5 @@ protected:
 };
 
 Q_DECLARE_METATYPE(KsusRackCommand::Ptr);
-int id = qRegisterMetaType<KsusRackCommand::Ptr>();
-//qRegisterMetaType<KsusRackCommand::Ptr>("MyClass");
 
 #endif

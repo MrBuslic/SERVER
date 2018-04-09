@@ -272,7 +272,7 @@ void Icbk::makeMachinesMap()
 
 	foreach(QStateMachine* buf, operator_machines_)
 	{
-		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), buf, SLOT(checkCommand(KsusRackCommand::Ptr)));
 		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
 	}
 
@@ -281,7 +281,7 @@ void Icbk::makeMachinesMap()
 	cycle_machines_.insert("Контроль БАУ", new KontrolBauMachine(this));
 
 	foreach(QStateMachine* buf, cycle_machines_)
-		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), buf, SLOT(checkCommand(KsusRackCommand::Ptr)));
 
 
 	message_machines_.insert(0xC011, new MessageMachine(0xC011, true, this));
@@ -331,7 +331,7 @@ void Icbk::makeMachinesMap()
 
 
 	foreach(QStateMachine* buf, message_machines_)
-		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), buf, SLOT(checkCommand(KsusRackCommand::Ptr)));
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
@@ -608,7 +608,7 @@ quint16 Icbk::addPacketMachine()
 	mko_packet_number_++;
 	mko_packet_machines_.insert(mko_packet_number_, new MkoPacketMachine(this));
 	mko_packet_machines_[mko_packet_number_]->setInterface(machines_interface_);
-	connect(this, SIGNAL(ibkupiCommands(QObject*)), mko_packet_machines_[mko_packet_number_], SLOT(checkCommand(QObject*)));
+	connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), mko_packet_machines_[mko_packet_number_], SLOT(checkCommand(KsusRackCommand::Ptr)));
 	return mko_packet_number_;
 }
 

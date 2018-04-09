@@ -23,7 +23,7 @@ public:
 	const QMap<QString, quint16> get_sa_map() { return sa_map_; }
 	
 private:
-	int processReport(KsusRackCommand * command);
+	int processReport(KsusRackCommand::Ptr command);
 	QString received_message_;
 	HANDLE message_ready_;
 	QByteArray makeQuery(const QString &command);
@@ -32,7 +32,7 @@ private:
 	ksus_rack_codes report_check_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = false);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = false);
 	virtual QString receive();
 
 private slots:

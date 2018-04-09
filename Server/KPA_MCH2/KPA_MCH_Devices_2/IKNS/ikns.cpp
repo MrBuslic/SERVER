@@ -77,12 +77,12 @@ void Ikns::createParameterLists()
 	scenario_list_.insert("Сброс селекторов", 0x12);
 	scenario_list_.insert("Тест", 0xFF);
 }
-KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Ikns::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if (!command_list_.contains(name))
 		throw std::exception("Недопустимое значение команды ИКНС");
 
-	IknsCommand * new_command = new IknsCommand(command_list_.value(name));
+	IknsCommand::Ptr new_command = std::make_shared<IknsCommand>(command_list_.value(name));
 	new_command->setNumber(number);
 	quint8 command_kop = command_list_.value(name).kop_;
 	new_command->stream_ << quint16(0x0) << quint8(command_kop);
@@ -125,7 +125,7 @@ KsusRackCommand * Ikns::makeCommand(quint16 number, QString name, QVariantList a
 		new_command->stream_ << buf;
 		
 	}*/
-	return new_command;
+	return std::static_pointer_cast<KsusRackCommand>(new_command);
 }
 //// 01 - 08, 0C
 //int Ikns::sendCommand(QString name, quint8 additional_block_1)
@@ -239,7 +239,7 @@ QString Ikns::receive()
 //		incoming_message_size_ = 0;
 //	}
 //}
-int Ikns::processReport(KsusRackCommand * command)
+int Ikns::processReport(KsusRackCommand::Ptr command)
 {
 	report_stream_ >> report_kop_;
 	if (report_kop_ == 0x0)
