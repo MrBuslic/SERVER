@@ -151,7 +151,6 @@ void Ibkupi::createCommandList()
 
 	name = "Передать сообщение в БАЛОИ";
 	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00010000);
-	//temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00011000);
 	second_report_diskr.report_kop_ = 0xB2;
 	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
@@ -310,7 +309,6 @@ int Ibkupi::processReport(KsusRackCommand::Ptr command)
 	quint8 report_kop;
 	report_stream_ >> report_kop;
 
-	//last_command_ = static_cast<IbkupiCommand *>(command);
 	last_command_ = std::static_pointer_cast<IbkupiCommand>(command);
 
 	QList<description> reports = last_command_->getReportsDescription();
@@ -343,6 +341,7 @@ int Ibkupi::processReport(KsusRackCommand::Ptr command)
 	if(report_check_ == ksus_rack_codes::success) // если текущее донесение успешно обработано и ждём ещё донесений, меняем статус
 		if(last_command_->getReportsDescription().size() > last_command_->getStatus())
 			return (last_command_->getStatus() + 1);
+
 	return report_check_;
 }
 
@@ -360,6 +359,12 @@ void Ibkupi::processIbkupiState(QDataStream &message_stream)
 			report_check_ = ksus_rack_codes::success;
 	else
 		report_check_ = ksus_rack_codes::error;
+
+	if(report_check_)
+	{
+		toProtocol("Ошибка при обработке донесения Состояние ИБКУПИ");
+		toProtocol(QString("Команда: %1; Номер: %2").arg(last_command_->getName()).arg(last_command_->getNumber()));
+	}
 }
 
 
@@ -368,6 +373,12 @@ void Ibkupi::processRelayCommandSent(QDataStream &message_stream)
 	quint8 check;
 	message_stream >> check;
 	report_check_ = (check ? ksus_rack_codes::error : success);
+
+	if(report_check_)
+	{
+		toProtocol("Ошибка при обработке донесения Выдана релейная команда");
+		toProtocol(QString("Команда: %1; Номер: %2").arg(last_command_->getName()).arg(last_command_->getNumber()));
+	}
 }
 
 void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index)
@@ -687,7 +698,6 @@ KsusRackCommand::Ptr Ibkupi::makeCommand(quint16 number, QString name, QVariantL
 	new_command->stream_.device()->seek(0);
 	new_command->stream_ << quint16(new_command->stream_.device()->size() - sizeof(quint16)); // пишем длину команды
 
-	//last_command_ = std::dynamic_pointer_cast<IbkupiCommand::Ptr>(command);
 	return std::static_pointer_cast<KsusRackCommand>(new_command);
 }
 

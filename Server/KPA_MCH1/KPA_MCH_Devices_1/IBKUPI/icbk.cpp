@@ -447,7 +447,6 @@ void Icbk::processDirective()
 											res = SUCCESS;
 										}										
 										break;
-										
 							case 0x10:	variables_["КОНТРОЛЬ_ИСПРАВНОСТИ"].getData(0) = 0;
 										if(KS_[1] != 0 && KS_[1] != 1)
 											res = ARGUMENT_ERROR;
@@ -511,7 +510,11 @@ void Icbk::processDirective()
 										else if(!KS_[1] && !KS_[2])
 										{
 											foreach(MkoPacketMachine* buf, mko_packet_machines_)
-												buf->stop();
+											{
+												if(buf != mko_packet_machines_[1]);
+													buf->stop();
+											}
+												
 											res = SUCCESS;
 										}
 										else

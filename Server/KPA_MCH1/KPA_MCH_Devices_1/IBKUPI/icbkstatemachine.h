@@ -70,7 +70,8 @@ protected:
 	QList<QState*> states_;
 	QTimer timer_;
 	// Очередь номеров команд, позволяет передать в ksusrack сразу несколько команд, чтобы гарантировать, что они будут выполнены последовательно
-	QQueue<quint32> command_numbers_;
+	//QQueue<quint32> command_numbers_;
+	QList<quint32> command_numbers_;
 	QList<IcbkStateMachine*> child_machines_;
 	// Список состояний, во время машина ждёт в течение заданного кол-ва миллисекунд
 	QMap<QState*, int> pauses_;

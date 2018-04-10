@@ -65,7 +65,7 @@ public:
 	virtual ~KsusRack();
 	void setIp(const QString&ip) { ip_ = ip; }
 	void setPort(quint16 port) { port_ = port; }
-	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мсек
+	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мс
 	QString timeStamp() { return QTime::currentTime().toString("hh:mm:ss.zzz"); }
 	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
