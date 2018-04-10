@@ -476,80 +476,6 @@ void Pkmt::addFrequencyCheck(QDataStream &stream, const QVariantList &parameters
 	//channels_data_sent_.append(last_command_.message_block_.left(8)); 
 }
 
-//int Pkmt::send()
-//{
-//	//last_command_.message_stream_.device()->seek(1);
-//	//last_command_.message_stream_ << quint8(last_command_.message_block_.size()-3);			//видимо не нужно, разобраться
-//
-//	this->write(last_command_.message_block_);
-//	QString buf;
-//	for (int i = 0; i<last_command_.message_block_.size(); i++)
-//		buf.append(QString::number(last_command_.message_block_[i], 16).toUpper());
-//	return 0;
-//}
-/*
-void Pkmt::connectionEstablished()
-{
-	KsusRack::connectionEstablished();
-}
-*/
-//void Pkmt::receive()
-//{
-//	QDataStream socket_stream(this);
-//	socket_stream.setVersion(QDataStream::Qt_4_3);
-//	socket_stream.setByteOrder(QDataStream::LittleEndian);
-//	//bool set_ready_read = false;
-//	forever
-//	{
-//		if (report_message_length_ == 0)
-//		{
-//			if (bytesAvailable() < sizeof(quint32))
-//				break;
-//			socket_stream >> report_message_length_ >> report_kop_;
-//		}
-//		if (bytesAvailable() < (report_message_length_ - 1))
-//		{
-//			break;
-//		}
-//		
-//		processReport(socket_stream);
-//		report_message_length_ = 0;
-//		KsusRack::receive();
-//		SetEvent(can_send_command_);
-//		/*
-//		if (bytesAvailable() < 4) // нет более фиксированной длины донесения, подумать нужна ли подобная проверка. (без неё есть проблемы с приёмом, странно)
-//			break;
-//		socket_stream >> report_message_length_ >> report_kop_;
-//		processReport(socket_stream);
-//		*/
-//	}
-//	//if(report_check_ != NOT_READY)
-//		
-//}
-
-//QString Pkmt::receive()
-//{
-//	QDataStream socket_stream(this);
-//	socket_stream.setVersion(QDataStream::Qt_4_3);
-//	socket_stream.setByteOrder(QDataStream::LittleEndian);
-//	report_.clear();
-//	report_stream_.device()->seek(0);
-//
-//	if (report_message_length_ == 0)
-//	{
-//		if (bytesAvailable() < sizeof(quint32))
-//			return "no data";
-//		socket_stream >> report_message_length_;
-//	}
-//	if (bytesAvailable() < report_message_length_)
-//	{
-//		return "no data";
-//	}
-//	report_ = this->read(report_message_length_);
-//	report_message_length_ = 0;
-//	return "report";
-//}
-
 QString Pkmt::receive()
 {
 	QDataStream socket_stream(this);
@@ -559,6 +485,8 @@ QString Pkmt::receive()
 	if(report_message_length_ == 0)
 	{
 		report_.clear();
+		qDebug() << "стрим ресива    " << report_stream_.device()->isSequential();
+		report_stream_.device()->seek(0);
 		if(bytesAvailable() < sizeof(quint32))
 			return "no data";
 		socket_stream >> report_message_length_;
