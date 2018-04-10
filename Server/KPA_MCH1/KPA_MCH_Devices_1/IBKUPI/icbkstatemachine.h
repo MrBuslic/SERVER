@@ -63,14 +63,15 @@ public:
 
 public slots:
 	virtual void start();
-	void checkCommand(QObject* ptr);
+	void checkCommand(KsusRackCommand::Ptr ptr);
 	
 protected:
 	StateMachineInterface* methods_interface_;
 	QList<QState*> states_;
 	QTimer timer_;
 	// Очередь номеров команд, позволяет передать в ksusrack сразу несколько команд, чтобы гарантировать, что они будут выполнены последовательно
-	QQueue<quint32> command_numbers_;
+	//QQueue<quint32> command_numbers_;
+	QList<quint32> command_numbers_;
 	QList<IcbkStateMachine*> child_machines_;
 	// Список состояний, во время машина ждёт в течение заданного кол-ва миллисекунд
 	QMap<QState*, int> pauses_;
@@ -86,7 +87,7 @@ private slots:
 signals:
 	void nexts();
 	void moves();
-	void commands(QObject* command);
+	void commands(KsusRackCommand::Ptr command);
 };
 
 // Конечный автомат ИЦБК верхнего уровня, базовый класс
@@ -184,7 +185,7 @@ class MkoPacketMachine : public IcbkStateMachine
 
 public:
 	MkoPacketMachine(QObject* parent = 0);
-	void addMessage(bool read_write, int address, int subaddress, QVariant sd);
+	void addMessage(bool read_write, int address, int subaddress, int sd_number, QVariantList sd = QVariantList());
 	void setPeriod(quint16 period) { period_ = period; }
 
 private:

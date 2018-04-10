@@ -4,7 +4,6 @@
 #define IKNSCOMMAND_H_
 
 #include <QDataStream>
-//#include <QString>
 #include <QStringList>
 #include "ksusrack.h"
 
@@ -12,6 +11,7 @@
 struct IknsCommand : public KsusRackCommand
 {
 public:
+	typedef std::shared_ptr<IknsCommand> Ptr;
 	quint8 kop_;
 	//QByteArray message_block_;
 	//QDataStream message_stream_;

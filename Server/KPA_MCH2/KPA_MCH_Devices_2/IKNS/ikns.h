@@ -30,7 +30,7 @@ private:
 	void createCommandList();
 	void createReportList();
 	void createParameterLists();
-	int processReport(KsusRackCommand * command);
+	int processReport(KsusRackCommand::Ptr command);
 	//void processReport(QDataStream &socket_stream);
 	//void processReply(QDataStream &socket_stream);
 	//void processIknsReport(QDataStream &socket_stream);
@@ -53,7 +53,7 @@ private:
 	quint16 incoming_message_size_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
 	virtual QString receive();
 
 private slots:

@@ -272,7 +272,7 @@ void Icbk::makeMachinesMap()
 
 	foreach(QStateMachine* buf, operator_machines_)
 	{
-		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), buf, SLOT(checkCommand(KsusRackCommand::Ptr)));
 		connect(buf, SIGNAL(machineEndeds(int)), this, SLOT(operatorMachineEnded(int)));
 	}
 
@@ -281,7 +281,7 @@ void Icbk::makeMachinesMap()
 	cycle_machines_.insert("Контроль БАУ", new KontrolBauMachine(this));
 
 	foreach(QStateMachine* buf, cycle_machines_)
-		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), buf, SLOT(checkCommand(KsusRackCommand::Ptr)));
 
 
 	message_machines_.insert(0xC011, new MessageMachine(0xC011, true, this));
@@ -331,7 +331,7 @@ void Icbk::makeMachinesMap()
 
 
 	foreach(QStateMachine* buf, message_machines_)
-		connect(this, SIGNAL(ibkupiCommands(QObject*)), buf, SLOT(checkCommand(QObject*)));
+		connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), buf, SLOT(checkCommand(KsusRackCommand::Ptr)));
 }
 
 int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
@@ -447,7 +447,6 @@ void Icbk::processDirective()
 											res = SUCCESS;
 										}										
 										break;
-										
 							case 0x10:	variables_["КОНТРОЛЬ_ИСПРАВНОСТИ"].getData(0) = 0;
 										if(KS_[1] != 0 && KS_[1] != 1)
 											res = ARGUMENT_ERROR;
@@ -498,7 +497,11 @@ void Icbk::processDirective()
 										}
 										else
 										{
-											mko_packet_machines_[KS_[1]]->addMessage(KS_[2], KS_[3], KS_[4], KS_[5]);
+											QVariantList buf;
+											foreach(quint16 sd, SD_)
+												buf.append(sd);
+											
+											mko_packet_machines_[KS_[1]]->addMessage(KS_[2], KS_[3], KS_[4], KS_[5], buf);
 											res = SUCCESS;
 										}
 										break;
@@ -507,7 +510,11 @@ void Icbk::processDirective()
 										else if(!KS_[1] && !KS_[2])
 										{
 											foreach(MkoPacketMachine* buf, mko_packet_machines_)
-												buf->stop();
+											{
+												if(buf != mko_packet_machines_[1]);
+													buf->stop();
+											}
+												
 											res = SUCCESS;
 										}
 										else
@@ -602,9 +609,11 @@ quint8 Icbk::checkPacketStartParameters()
 quint16 Icbk::addPacketMachine()
 {
 	mko_packet_number_++;
+	if (mko_packet_number_ == 0xFFFF)
+		mko_packet_number_ = 0;
 	mko_packet_machines_.insert(mko_packet_number_, new MkoPacketMachine(this));
 	mko_packet_machines_[mko_packet_number_]->setInterface(machines_interface_);
-	connect(this, SIGNAL(ibkupiCommands(QObject*)), mko_packet_machines_[mko_packet_number_], SLOT(checkCommand(QObject*)));
+	connect(this, SIGNAL(ibkupiCommands(KsusRackCommand::Ptr)), mko_packet_machines_[mko_packet_number_], SLOT(checkCommand(KsusRackCommand::Ptr)));
 	return mko_packet_number_;
 }
 

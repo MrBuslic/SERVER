@@ -150,7 +150,7 @@ void Ibkupi::createCommandList()
 	command_list_.insert(name, temp); //sucsess когда ПИ8 откл	
 
 	name = "Передать сообщение в БАЛОИ";
-	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00011000);
+	temp = IbkupiCommand(0, name, 0x53, QVariantList(), 0x00010000);
 	second_report_diskr.report_kop_ = 0xB2;
 	tmp_description_list_1.append(second_report_diskr);
 	temp.set_report_descripsion(tmp_description_list_1);
@@ -304,12 +304,12 @@ QString Ibkupi::receive()
 		return "report";
 }
 
-int Ibkupi::processReport(KsusRackCommand * command)
+int Ibkupi::processReport(KsusRackCommand::Ptr command)
 {
 	quint8 report_kop;
 	report_stream_ >> report_kop;
 
-	last_command_ = static_cast<IbkupiCommand *>(command);
+	last_command_ = std::static_pointer_cast<IbkupiCommand>(command);
 
 	QList<description> reports = last_command_->getReportsDescription();
 	description current_report = reports[last_command_->getStatus() - 1];
@@ -341,6 +341,7 @@ int Ibkupi::processReport(KsusRackCommand * command)
 	if(report_check_ == ksus_rack_codes::success) // если текущее донесение успешно обработано и ждём ещё донесений, меняем статус
 		if(last_command_->getReportsDescription().size() > last_command_->getStatus())
 			return (last_command_->getStatus() + 1);
+
 	return report_check_;
 }
 
@@ -358,6 +359,12 @@ void Ibkupi::processIbkupiState(QDataStream &message_stream)
 			report_check_ = ksus_rack_codes::success;
 	else
 		report_check_ = ksus_rack_codes::error;
+
+	if(report_check_)
+	{
+		toProtocol("Ошибка при обработке донесения Состояние ИБКУПИ");
+		toProtocol(QString("Команда: %1; Номер: %2").arg(last_command_->getName()).arg(last_command_->getNumber()));
+	}
 }
 
 
@@ -366,6 +373,12 @@ void Ibkupi::processRelayCommandSent(QDataStream &message_stream)
 	quint8 check;
 	message_stream >> check;
 	report_check_ = (check ? ksus_rack_codes::error : success);
+
+	if(report_check_)
+	{
+		toProtocol("Ошибка при обработке донесения Выдана релейная команда");
+		toProtocol(QString("Команда: %1; Номер: %2").arg(last_command_->getName()).arg(last_command_->getNumber()));
+	}
 }
 
 void Ibkupi::processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index)
@@ -474,6 +487,7 @@ void Ibkupi::processBaloiTicket(QDataStream &message_stream, quint16 expected_me
 
 void Ibkupi::processParameterValue(QDataStream &message_stream, quint8 index)
 {
+	qDebug() << "parameter value";
 	quint8 modifier;
 	message_stream >> modifier;
 	if(modifier)
@@ -598,12 +612,12 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 	return res;
 }
 
-KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");
 	
-	IbkupiCommand * new_command = new IbkupiCommand(command_list_.value(name));
+	IbkupiCommand::Ptr new_command = std::make_shared<IbkupiCommand>(command_list_.value(name));
 	new_command->setNumber(number);
 	new_command->setArg(arg);
 	new_command->setChain(chain);
@@ -684,7 +698,7 @@ KsusRackCommand * Ibkupi::makeCommand(quint16 number, QString name, QVariantList
 	new_command->stream_.device()->seek(0);
 	new_command->stream_ << quint16(new_command->stream_.device()->size() - sizeof(quint16)); // пишем длину команды
 
-	return new_command;
+	return std::static_pointer_cast<KsusRackCommand>(new_command);
 }
 
 quint16 Ibkupi::addMkoMessageDataBlock(QDataStream &message_stream, QVariantList arg)

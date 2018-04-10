@@ -87,7 +87,7 @@ public:
 
 private:
 	// Обрабатывает полученное донесение ПК-СЭП
-	int processReport(KsusRackCommand * command);
+	int processReport(KsusRackCommand::Ptr command);
 	// Проверяет выполнение команды на включение/выключение питания
 	int checkPowerCommand(bool status);
 	
@@ -106,7 +106,7 @@ private:
 	quint32 report_message_length_;
 
 protected:
-	virtual KsusRackCommand * makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
 	virtual QString receive();
 
 public slots:

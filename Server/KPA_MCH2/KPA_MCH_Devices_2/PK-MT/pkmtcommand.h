@@ -12,6 +12,7 @@
 class PkmtCommand : public KsusRackCommand
 {
 public:
+	typedef std::shared_ptr<PkmtCommand> Ptr;
 	quint8 kop_;
 	//QByteArray message_block_;
 	//QDataStream message_stream_;

@@ -234,12 +234,12 @@ void Pkmt::createParameterLists()
 	errors_list_.insert('7', "Нет приёма ГС в АВУР");
 }
 
-KsusRackCommand * Pkmt::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Pkmt::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
 {
 	if (!command_list_.contains(name))
 		throw std::exception("Несуществующая команда ПК-МТ");
 	
-	PkmtCommand * new_command = new PkmtCommand(command_list_.value(name));
+	PkmtCommand::Ptr new_command = std::make_shared<PkmtCommand>(command_list_.value(name));
 	new_command->setNumber(number);
 	
 	QByteArray MessageDataBlock;
@@ -251,7 +251,7 @@ KsusRackCommand * Pkmt::makeCommand(quint16 number, QString name, QVariantList a
 		new_command->stream_ << buf;
 	}
 	new_command->setArg(arg);
-	return new_command;
+	return std::static_pointer_cast<PkmtCommand>(new_command);
 }
 
 //int Pkmt::sendCommand(QString name, QVariantList parameters)
@@ -575,7 +575,7 @@ QString Pkmt::receive()
 		return "chunk";
 }
 
-int Pkmt::processReport(KsusRackCommand * command)
+int Pkmt::processReport(KsusRackCommand::Ptr command)
 {
 	report_stream_ >> report_kop_;
 	if (report_kop_ == 0x0)
