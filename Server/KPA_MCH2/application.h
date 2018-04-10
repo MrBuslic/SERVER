@@ -106,8 +106,8 @@ private:
 	QThread ksusrack_thread_;
 
 	// Анализаторы спектра для МТ и АТ
-	E4440A e4440a_m_;
-	E4440A e4440a_a_;
+	/*E4440A e4440a_m_;
+	E4440A e4440a_a_;*/
 
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;

@@ -160,6 +160,10 @@ public:
 	QVariant newSEPdata(QVariantList& _values);
 	QVariant MKO_buf(QVariantList& _values);
 	QVariant prop_OS(QVariantList& _values);
+	QVariant IBEP_P(QVariantList& _values);
+	QVariant SEP_P(QVariantList& _values);
+	QVariant SEP_I(QVariantList& _values);
+	QVariant SEP_U(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

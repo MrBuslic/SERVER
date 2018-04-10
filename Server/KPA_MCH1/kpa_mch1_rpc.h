@@ -60,6 +60,10 @@ public slots:
 	////////////////////////////////////
 	QVariantList MKO_buf();
 	int prop_OS();
+	int IBEP_P();
+	int SEP_P();
+	int SEP_I();
+	int SEP_U();
 };
 
 class RPC_kpa_mch1_SLOT_Thread : public RPC_SLOT_Thread

@@ -120,6 +120,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		///////////////////////////////////////////////////////////////////////
 		operators_map["MKO_buf()"] = &Socket_RPC_SLOT_Object::MKO_buf;
 		operators_map["prop_OS()"] = &Socket_RPC_SLOT_Object::prop_OS;
+		operators_map["IBEP_P()"] = &Socket_RPC_SLOT_Object::IBEP_P;
+		operators_map["SEP_P()"] = &Socket_RPC_SLOT_Object::SEP_P;
+		operators_map["SEP_I()"] = &Socket_RPC_SLOT_Object::SEP_I;
+		operators_map["SEP_U()"] = &Socket_RPC_SLOT_Object::SEP_U;
 	}
 
 	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
@@ -1369,5 +1373,21 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	QVariant Socket_RPC_SLOT_Object::prop_OS(QVariantList& _values)
 	{
 		return app->get_OS();
+	}
+	QVariant Socket_RPC_SLOT_Object::IBEP_P(QVariantList& _values)
+	{
+		return app->get_OS();
+	}
+	QVariant Socket_RPC_SLOT_Object::SEP_P(QVariantList& _values)
+	{
+		return app->get_SEP_P();
+	}
+	QVariant Socket_RPC_SLOT_Object::SEP_I(QVariantList& _values)
+	{
+		return app->get_SEP_I();
+	}
+	QVariant Socket_RPC_SLOT_Object::SEP_U(QVariantList& _values)
+	{
+		return app->get_SEP_U();
 	}
 
