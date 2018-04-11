@@ -155,8 +155,8 @@ void Icbk::resetVariables()
 	variables_["НОМЕР_ЧЕТВЕРТИ"].getData() = 1;
 	variables_["КОНТРОЛЬ_БУМ"].getData() = 1;
 	variables_["ОТКЛ_БПА_АТ"].getData() = 1;
-	variables_["ПАУЗА_АОС"].getData(0) = 10000;
-	variables_["ПАУЗА_АОС"].getData(1) = 60000;
+	variables_["ПАУЗА_АОС"].getData(0) = 10;
+	variables_["ПАУЗА_АОС"].getData(1) = 60;
 	variables_["ПАУЗА_МФС"].getData() = 3000;
 	variables_["ПАУЗА_БУМ"].getData(0) = 400;
 	variables_["ПАУЗА_БУМ"].getData(1) = 2500;
