@@ -101,7 +101,7 @@ void Icbk::createVariables()
 
 	size.clear();
 	size << 2;
-	variables_.insert("ПАУЗА_АОС", IcbkVariable(31, 0, 100000, size, 2));
+	variables_.insert("ПАУЗА_АОС", IcbkVariable(31, 0, 300, size, 2));
 	variables_.insert("ПАУЗА_МФС", IcbkVariable(8, 0, 10000));
 
 	size.clear();
