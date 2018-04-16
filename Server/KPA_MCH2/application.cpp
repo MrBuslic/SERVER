@@ -324,22 +324,25 @@ void MApplication::loadSettings()
 
 int MApplication::addInstrument(QString name, QString ip, int port)
 {
-	E4440A * device_pointer = new E4440A(ip, port);
-	device_pointer->moveToThread(&ksusrack_thread_);
-	
-	instruments_map_.insert(name, device_pointer);
-	device_pointer->smartSleep(100);
-	int res = instruments_map_.value(name)->sendCommand("connect", true);
-	if (res)
-		toProtocol(QString("Ошибка подключения инструмента %1").arg(name));
-	return res;
+	if (instruments_map_.contains(name))
+	{
+		toProtocol(QString("Ошибка добавления инструмента %1: такой иструмент уже есть в списке").arg(name));
+		return ksus_rack_codes::error;
+	}
+	else
+	{
+		MTOOLS * device_pointer = new MTOOLS(ip, port);
+		device_pointer->moveToThread(&ksusrack_thread_);
+		instruments_map_.insert(name, device_pointer);
+		return ksus_rack_codes::success;
+	}
 }
 
 int MApplication::removeInstrument(QString name)
 {
 	int res = instruments_map_.value(name)->sendCommand("disconnect", true);
 	if (res)
-		toProtocol(QString("Ошибка отключения инструмента %1").arg(name));
+		toProtocol(QString("Ошибка удаления инструмента %1: инструмент не отключен").arg(name));
 	else
 	{
 		instruments_map_.value(name)->deleteLater();

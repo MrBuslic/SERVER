@@ -8,6 +8,7 @@
 Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 	KsusRack("ПК-СЭП", ip, port, parent),
 	current_state_(QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts)),
+	new_state_(QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts)),
 	ping_timer_(this)
 {
 	connect(&ping_timer_, SIGNAL(timeout()), this, SLOT(ping()));
