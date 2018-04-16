@@ -127,67 +127,6 @@ KsusRackCommand::Ptr Ikns::makeCommand(quint16 number, QString name, QVariantLis
 	}*/
 	return std::static_pointer_cast<KsusRackCommand>(new_command);
 }
-//// 01 - 08, 0C
-//int Ikns::sendCommand(QString name, quint8 additional_block_1)
-//{
-//	if(!command_list_.contains(name))
-//		throw std::exception("Недопустимое значение команды ИКНС");
-//	last_command_ = command_list_.value(name);
-//	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
-//
-//	if(last_command_.kop_ == 0x05)
-//	{
-//		last_command_.message_stream_ << quint8(additional_block_1);
-//		scenario_sent_ = additional_block_1;
-//	}
-//
-//	if(last_command_.kop_ == 0x0C)
-//		last_command_.message_stream_ << quint8(additional_block_1);
-//	
-//	// При запуске сценария сброс счетчиков сообщений АТ
-//	if(last_command_.kop_ == 0x06)
-//	{
-//		rd_count_ = 0;
-//		at_message_count_ = 0;
-//		at_message_received_ = 0;
-//	}
-//
-//	send();
-//
-//	return SUCCESS;
-//}
-//
-//// 09, 0A, 0B, 0D, 0xA0, 0xA1
-//int Ikns::sendCommand(QString name, const QByteArray &data)
-//{
-//	if(!command_list_.contains(name))
-//		throw std::exception("Недопустимое значение команды ИКНС");
-//	last_command_ = command_list_.value(name);
-//	last_command_.message_stream_ << quint16(0x0) << last_command_.kop_;
-//
-//	if(last_command_.kop_ == 0xA0 || last_command_.kop_ == 0xA1)
-//		last_command_.message_stream_ << report_kop_;
-//
-//	if(data.size())
-//		last_command_.message_stream_ << data;
-//		
-//	send();
-//
-//	return SUCCESS;
-//}
-
-//void Ikns::connectionEstablished()
-//{
-//	KsusRack::connectionEstablished();
-//}
-
-//int Ikns::send()
-//{
-//	last_command_.message_stream_.device()->seek(0);
-//	last_command_.message_stream_ << quint16(last_command_.message_block_.size()-sizeof(quint16));
-//	this->write(last_command_.message_block_);
-//	return 0;
-//}
 
 QString Ikns::receive()
 {
@@ -215,30 +154,6 @@ QString Ikns::receive()
 		return "message";
 }
 
-//void Ikns::receive()
-//{
-//	QDataStream socket_stream(this);
-//	socket_stream.setByteOrder(QDataStream::LittleEndian);
-//	socket_stream.setVersion(QDataStream::Qt_4_3);
-//
-//	forever
-//	{
-//		if(incoming_message_size_ == 0)
-//		{
-//			if(bytesAvailable() < sizeof(quint16))
-//				break;
-//			socket_stream >> incoming_message_size_;
-//		}
-//		
-//		if(bytesAvailable() < incoming_message_size_)
-//		{
-//			break;
-//		}
-//
-//		processReport(socket_stream);
-//		incoming_message_size_ = 0;
-//	}
-//}
 int Ikns::processReport(KsusRackCommand::Ptr command)
 {
 	report_stream_ >> report_kop_;
@@ -270,48 +185,6 @@ int Ikns::processReport(KsusRackCommand::Ptr command)
 	}
 	return report_check_;
 }
-//void Ikns::processReport(QDataStream &socket_stream)
-//{
-//	socket_stream >> report_kop_;
-//	
-//	if((report_kop_ >= 0x00) && (report_kop_ <= 0x02))
-//	{
-//		processReply(socket_stream); // Обработка донесения ИКНС
-//		KsusRack::receive();
-//	}
-//	else
-//		processIknsReport(socket_stream); // Обработка доклада ИКНС
-//}
-//
-//void Ikns::processReply(QDataStream &socket_stream)
-//{
-//	if(report_kop_ == 0x0)
-//		report_check_ = SUCCESS;
-//	else if(report_kop_ == 0x01)
-//	{
-//		toProtocol("Неверный формат команды");
-//		report_check_ = DRIVER_ERROR;
-//	}
-//	else if(report_kop_ == 0x02)
-//	{
-//		toProtocol("Команда не может быть выполнена");
-//		report_check_ = DRIVER_ERROR;
-//	}
-//
-//	quint8 command_from_report;
-//	socket_stream >> command_from_report;
-//
-//	switch(command_from_report)
-//	{
-//	case 0x03: processConnectionCheck(socket_stream);
-//			   break;
-//	case 0x04: processScenarioReport(socket_stream);
-//			   break;
-//	case 0x05: processScenarioReport(socket_stream);
-//			   break;
-//	default: break;
-//	}
-//}
 
 void Ikns::processIknsReport(QByteArray new_report)
 {
@@ -338,39 +211,6 @@ void Ikns::processIknsReport(QByteArray new_report)
 	sendCommand("Донесение МЧ КСУС положительное", false);
 }
 
-//void Ikns::processIknsReport(QDataStream &socket_stream)
-//{
-//	switch(report_kop_)
-//	{
-//	case 0x20:	{
-//					QByteArray ikns_report = read(incoming_message_size_-1);
-//					if(!message_list_.isEmpty() && message_list_.last().startsWith("С МЧ-ИКНС на РТР отправлена команда передачи CУ"))
-//						message_list_.removeLast();
-//					else
-//						rd_count_ = 0;
-//					at_message_count_ += (((quint8) ikns_report[0]) * ((quint8) ikns_report[1]) * ((quint8) ikns_report[33]));
-//					rd_count_ += ikns_report[33];
-//					message_list_.append(QString("С МЧ-ИКНС на РТР отправлена команда передачи CУ\n"
-//												"Параметры выдачи:\n"
-//												"КЦО - %1\n"
-//												"КРО - %2\n"
-//												"КРД - %3\n"
-//												"Общее количество сообщений, передаваемых по АТ в текущем сценарии - %4").arg((quint8) ikns_report[0]).arg((quint8) ikns_report[1]).arg(rd_count_).arg(at_message_count_));
-//					break;
-//				}
-//	case 0x25:	if(at_message_count_)
-//				{
-//					at_message_received_++;
-//					if((at_message_count_ > 1) && show_ikns_reports_)
-//						toProtocol(QString("Получено %1 из %2 ожидаемых сообщений АТ").arg(at_message_received_).arg(at_message_count_));
-//				}
-//				break;
-//	default:	this->read(incoming_message_size_-1); // Выкидываем все пришедшие байты
-//				break;
-//	}
-//	sendCommand("Донесение МЧ КСУС положительное", false);
-//}
-
 void Ikns::processConnectionCheck(QDataStream &socket_stream)
 {
 	socket_stream >> ikns_state_;
@@ -387,13 +227,3 @@ void Ikns::processScenarioReport(QDataStream &socket_stream)
 			report_check_ = ksus_rack_codes::error;
 	}
 }
-
-//int Ikns::getReport(int waiting_time_max)
-//{
-//	/*int res = waitForEvent(&ready_read_event_, waiting_time_max);
-//	if(res)
-//		return res;
-//	else
-//		return report_check_;*/
-//	return 0;
-//}
