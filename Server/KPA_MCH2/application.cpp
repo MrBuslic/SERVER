@@ -74,8 +74,6 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 MApplication::MApplication(QObject *parent) : QObject(parent),
 	pkmt_("192.168.0.200", 7300),
 	ikns_("192.168.0.40", 7400),
-	/*e4440a_m_("192.168.0.250", 5025),
-	e4440a_a_("192.168.0.249", 5025),*/
 	server_settings_("kpa_mch2")
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ2");
@@ -185,17 +183,7 @@ bool MApplication::ask_user(QString message)
 	bool proceed = ask_user(QString("Ошибка %1. Продолжить?").arg(err.what())); \
 	if(proceed == false) \
 	return false;
-/*
-void MApplication::showKsusRackMessages(KsusRack &rack)
-{
-	if(rack.get_message_list().isEmpty())
-		return;
-	QString str;
-	foreach(str, rack.get_message_list())
-		toProtocol(str);
-	rack.clearMessageList();
-}
-*/
+
 int MApplication::checkKsusRackConnection(const KsusRack &rack)
 {
 	if(rack.state() == QAbstractSocket::UnconnectedState)
@@ -299,11 +287,6 @@ QMap<QString, QVariant> MApplication::makeSettingsList()
 	map["pk-mt/port"] = 7300;
 	map["ikns/ip"] = "192.168.0.40";
 	map["ikns/port"] = 7400;
-	/*map["e4440a_m/ip"] = "192.168.0.250";
-	map["e4440a_m/port"] = 5025;
-	map["e4440a_a/ip"] = "192.168.0.249";
-	map["e4440a_a/port"] = 5025;
-	*/
 	return map;
 }
 
@@ -314,14 +297,9 @@ void MApplication::loadSettings()
 
 	ikns_.setIp(server_settings_.getSetting("ikns/ip").toString());
 	ikns_.setPort(server_settings_.getSetting("ikns/port").toUInt());
-
-	//e4440a_m_.setIp(server_settings_.getSetting("e4440a_m/ip").toString());
-	//e4440a_m_.setPort(server_settings_.getSetting("e4440a_m/port").toUInt());
-
-	//e4440a_a_.setIp(server_settings_.getSetting("e4440a_a/ip").toString());
-	//e4440a_a_.setPort(server_settings_.getSetting("e4440a_a/port").toUInt());
 }
 
+// функции для работы с картой инструментов для класса MTOOLS
 int MApplication::addInstrument(QString name, QString ip, int port)
 {
 	if (instruments_map_.contains(name))
