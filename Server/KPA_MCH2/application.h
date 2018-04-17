@@ -47,7 +47,7 @@
 #include <windows.h>
 #include "ikns.h"
 #include "pkmt.h"
-#include "e4440a.h"
+#include "mtools.h"
 #include "SignalClass.h"
 #include "kpa_mch_settings.h"
 
@@ -105,10 +105,6 @@ private:
 	// Поток ksusrack
 	QThread ksusrack_thread_;
 
-	// Анализаторы спектра для МТ и АТ
-	E4440A e4440a_m_;
-	E4440A e4440a_a_;
-
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
 	// Создание настроек 
@@ -136,8 +132,8 @@ private:
 	int checkFreqArg(int nomer_imss, int nomer_lin);
 
 	//карта для подключенных приборов (анализаторы спектра и т.п.)
-	QMap<QString, E4440A *> instruments_map_;
-	//добавление нового инструмента в карту и подключение
+	QMap<QString, MTOOLS *> instruments_map_;
+	//добавление нового инструмента в карту
 	int addInstrument(QString name, QString ip, int port);
 	//отключение и удаление инструмента из карты
 	int removeInstrument(QString name);
@@ -248,11 +244,14 @@ public slots:
 	int PEREDAT_MASSIV_KPI(QVariantList SD1);
 
 	//Операторы_управления_КИП
-	int PODKLYUCHIT_PRIBOR(QString IMYA, QString SETEVOJ_ADRES, int PORT);
-	int OTKLYUCHIT_PRIBOR(QString IMYA);
-	int ZAGRUZIT_KOMANDU(QString IMYA, QString KOMANDA, bool OTVET, QString& IMYA_STROKI);
-	int IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
-	int IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
+	int PODKLYUCHIT_PRIBOR(QString IMYA_PRIBORA);
+	int OTKLYUCHIT_PRIBOR(QString IMYA_PRIBORA);
+	int DOBAVIT_PRIBOR(QString IMYA_PRIBORA, QString SETEVOJ_ADRES, int PORT);
+	int UDALIT_PRIBOR(QString IMYA_PRIBORA);
+	int ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA);
+	int POLUCHIT_SOOBSHHENIE(QString IMYA_PRIBORA, QVariantList& IMYA_STROKI);
+	//int IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
+	//int IZMERIT_UROVEN(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM);
 
 private:
 	//#include "Operatory_upravleniya_MCH_PK_MT_impl.hpp"

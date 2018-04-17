@@ -99,7 +99,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 	//int res = ikns_.getReport();
 	if(!res)
 	{
-		while(ikns_.get_ikns_state() == 01 && (time > 0)) // Выполнение проверки
+		while ((ikns_.get_ikns_state() == 01 && (time > 0)) || (ikns_.get_ikns_state() == 04 && (time > 0))) // Выполнение проверки
 		{
 			if(time == VREMYA_OZHIDANIYA)
 				toProtocol("Идет выполнение проверки...");
@@ -125,8 +125,8 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 				 return SUCCESS;
 		case 03: toProtocol("Ошибка завершения сценария проверки");		
 				 return DRIVER_ERROR;
-		case 04: toProtocol("Получено донесение \"Готов к работе\"");		
-				 return DRIVER_ERROR;
+		/*case 04: toProtocol("Получено донесение \"Готов к работе\"");		
+				 return DRIVER_ERROR;*/
 		case 05: toProtocol("Получено донесение \"Не готов к работе\"");		
 				 return DRIVER_ERROR;
 		default: return DRIVER_ERROR;

@@ -141,7 +141,7 @@ void KsusRack::connectedOnEntry()
 	qDebug() << objectName() << ":" << "connected state" << timeStamp();
 	QMutexLocker locker(&command_queue_mutex_);
 	if (command_queue_.size())
-		emit commands(/*(QObject *)*/command_queue_.head()/*.get()*/);
+		emit commands(command_queue_.head());
 }
 
 void KsusRack::disconnectingOnEntry()
@@ -155,7 +155,6 @@ void KsusRack::sendingOnEntry()
 {
 	qDebug() << objectName() << ":" << "sending state" << timeStamp();
 	QMutexLocker locker(&command_queue_mutex_);
-	//KsusRackCommand::Ptr command = std::make_shared<KsusRackCommand>(command_queue_.head().get());
 	KsusRackCommand::Ptr command = command_queue_.head();
 	if(command->getStatus() == ksus_rack_codes::new_command)
 		this->write(command->getData()); // отправляем команду
@@ -163,7 +162,6 @@ void KsusRack::sendingOnEntry()
 	{
 		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
 		emit waits();
-		//emit reports();
 	}
 	else
 	{
@@ -296,15 +294,14 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool 
 		if (!report_received_.wait(&report_wait_mutex_, waiting_time))
 		{
 			toProtocol(QString("Обработка команды в %1 не выполнена").arg(this->objectName()));
-			toProtocol(QString("Команда: %1, номер: %2").arg(new_command->getName(), new_command->getNumber()));
+			toProtocol(QString("Команда: %1, номер: %2").arg(new_command->getName()).arg(new_command->getNumber()));
 		}
 		else
 			res = new_command->getStatus();
-		//new_command->deleteLater();
 		setAwaitedCommand(NULL_COMMAND);
 		report_wait_mutex_.unlock();
 	}
-	if (mutex_mode)
+	if(mutex_mode)
 		return res;
 	else
 		return new_command->getNumber();	
@@ -323,7 +320,7 @@ KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool c
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
 	}
 	if (!chain)
-		emit commands(/*(QObject *)*/new_command/*.get()*/);
+		emit commands(new_command);
 	return new_command;
 }
 
@@ -354,11 +351,9 @@ void KsusRack::removeCommandFromQueue(bool emit_signal)
 {
 	KsusRackCommand::Ptr command = command_queue_.dequeue();
 	if(emit_signal)
-		emit commands(/*(QObject *)*/command/*.get()*/); // удаляем команду из очереди
+		emit commands(command); // удаляем команду из очереди
 	if(command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
-	//else
-	//	command->deleteLater(); // после проброса сигнала команда удалится из памяти
 
 	// Если команда выполнилась с ошибкой, и следующая команда связана с ней, удаляем следующую
 	if(command->getStatus() != ksus_rack_codes::success && command->getChain())

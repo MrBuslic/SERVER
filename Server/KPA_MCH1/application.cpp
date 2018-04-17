@@ -215,6 +215,21 @@ int MApplication::get_OS()
 	return ibkupi_.get_os(0);
 }
 
+float MApplication::get_SEP_P()
+{
+	return pksep_.get_sep_p();
+}
+
+float MApplication::get_SEP_U()
+{
+	return pksep_.get_sep_u();
+}
+
+float MApplication::get_SEP_I()
+{
+	return pksep_.get_sep_i();
+}
+
 int MApplication::checkKsusRackConnection(const KsusRack &rack)
 {
 	if(rack.state() == QAbstractSocket::UnconnectedState) {

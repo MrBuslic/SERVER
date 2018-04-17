@@ -78,6 +78,11 @@ class MApplication : public QObject
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
 	Q_PROPERTY(int prop_OS READ get_OS)
+	//Q_PROPERTY(int IBEP_P READ get_OS)
+	
+	Q_PROPERTY(int SEP_P READ get_SEP_P)
+	Q_PROPERTY(int SEP_I READ get_SEP_I)
+	Q_PROPERTY(int SEP_U READ get_SEP_U)
 
 public:
 	MApplication(QObject *parent = 0);
@@ -104,7 +109,10 @@ public:
 	{
 		return CHTENIE_AB_TPO(A, P_A, CHSD);
 	}
-
+	// Для возвращения данных ПК-СЭП в переменные скрипта
+	float get_SEP_P();
+	float get_SEP_U();
+	float get_SEP_I();
 	
 private:
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
