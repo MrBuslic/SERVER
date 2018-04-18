@@ -70,12 +70,11 @@ public:
 	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
 	void setConnectionTimeout(quint16 connection_timeout) { connection_timeout_ = connection_timeout; }
-	void setReportTimeout(quint16 report_timeout) { report_timeout_ = report_timeout; }
 	const QQueue<KsusRackCommand::Ptr> & getCommandQueue() { return command_queue_; }
 	const QStringList & getConnectionCommandList() { return connection_commands_list_; }
 
 public slots:
-	KsusRackCommand::Ptr addCommand(QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	KsusRackCommand::Ptr addCommand(QString name, QVariantList arg, bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void toProtocol(QString message) { emit toProtocols(message); }
 	void toLog(QString message) { emit toLogs(message); }
 
@@ -90,13 +89,12 @@ private:
 	quint16 command_counter_;
 	quint32 awaited_command_;
 	quint16 connection_timeout_;
-	quint16 report_timeout_;
 	QStringList connection_commands_list_;
 	void clearCommandQueue();
 	quint16 makeNewCommandNumber();
 
 protected:
-	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true) = 0;
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int waiting_report = 30000) = 0;
 	virtual int processReport(KsusRackCommand::Ptr command) = 0;
 	QByteArray report_; // Блок байт донесения, заполняется в функции receive
 	QDataStream report_stream_;

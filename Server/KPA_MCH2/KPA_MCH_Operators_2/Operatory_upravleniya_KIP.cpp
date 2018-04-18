@@ -21,7 +21,7 @@ int MApplication::UDALIT_PRIBOR(QString IMYA_PRIBORA)
 	return removeInstrument(IMYA_PRIBORA);
 }
 
-int MApplication::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA)
+int MApplication::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA, int VREMYA_OZHIDANIYA)
 {
 	if (instruments_map_.contains(IMYA_PRIBORA))
 	{
@@ -32,7 +32,7 @@ int MApplication::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA)
 			need_report_ = false;
 		QVariantList arg;
 		arg.insert(0, KOMANDA);
-		int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(KOMANDA, true, arg, false, need_report_);
+		int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(KOMANDA, true, arg, false, need_report_, VREMYA_OZHIDANIYA * 1000);
 		return res;
 	}
 	else

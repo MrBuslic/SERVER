@@ -6,8 +6,8 @@
 
 QMap<QString, quint8> IbkupiCommand::report_list_ = QMap<QString, quint8>();
 
-IbkupiCommand::IbkupiCommand(quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1, quint32 check_field2, QObject *parent) :
-KsusRackCommand(number, name, arg, false, true, parent),
+IbkupiCommand::IbkupiCommand(quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1, quint32 check_field2, int report_timeout, QObject *parent) :
+KsusRackCommand(number, name, arg, false, true, report_timeout, parent),
 	kop_(kop),
 	check_field1_(check_field1),
 	check_field2_(check_field2),

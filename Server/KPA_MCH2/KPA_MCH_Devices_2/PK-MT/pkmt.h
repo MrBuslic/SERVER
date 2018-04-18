@@ -156,7 +156,7 @@ private:
 	uint PI8_timer_interval_;
 
 protected:
-	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int report_timeout = 30000);
 	virtual QString receive();
 
 private slots:

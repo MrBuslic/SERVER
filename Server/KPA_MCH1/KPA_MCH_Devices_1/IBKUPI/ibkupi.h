@@ -89,7 +89,7 @@ private:
 	
 	
 protected:
-	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int waiting_report = 30000);
 	virtual QString receive();
 
 public slots:

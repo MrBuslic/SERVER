@@ -116,7 +116,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["OTKLYUCHIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_PRIBOR;
 		operators_map["DOBAVIT_PRIBOR(QString, QString, int)"] = &Socket_RPC_SLOT_Object::DOBAVIT_PRIBOR;
 		operators_map["UDALIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::UDALIT_PRIBOR;
-		operators_map["ZAGRUZIT_KOMANDU(QString, QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
+		operators_map["ZAGRUZIT_KOMANDU(QString, QString, int)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
 		operators_map["POLUCHIT_SOOBSHHENIE(QString, QVariantList&)"] = &Socket_RPC_SLOT_Object::POLUCHIT_SOOBSHHENIE;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -1437,7 +1437,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			QString KOMANDA = _values.at(1).value<QString>();
-			int res = app->ZAGRUZIT_KOMANDU(IMYA_PRIBORA, KOMANDA);
+			int VREMYA_OZHIDANIYA = _values.at(2).value<int>();
+			int res = app->ZAGRUZIT_KOMANDU(IMYA_PRIBORA, KOMANDA, VREMYA_OZHIDANIYA);
 			return res;
 		}
 		catch(std::exception &err)

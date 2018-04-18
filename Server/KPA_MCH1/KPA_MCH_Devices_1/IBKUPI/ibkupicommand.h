@@ -19,7 +19,7 @@ class IbkupiCommand : public KsusRackCommand
 public:
 	typedef std::shared_ptr<IbkupiCommand> Ptr;
 	IbkupiCommand();
-	IbkupiCommand(quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1 = 0x80000000, quint32 check_field2 = 0x00000000, QObject *parent = 0);
+	IbkupiCommand(quint16 number, QString name, quint8 kop, QVariantList arg, quint32 check_field1 = 0x80000000, quint32 check_field2 = 0x00000000, int report_timeout = 30000, QObject *parent = 0);
 	IbkupiCommand(const IbkupiCommand & obj);
 	IbkupiCommand & IbkupiCommand::operator=(const IbkupiCommand & obj);
 	quint32 getCheckField1() { return check_field1_; }

@@ -10,9 +10,9 @@ MTOOLS::MTOOLS(const QString &ip, quint16 port, QObject *parent) :
 	received_message_("")
 {}
 
-KsusRackCommand::Ptr MTOOLS::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr MTOOLS::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
 {
-	KsusRackCommand::Ptr new_command = std::make_shared<KsusRackCommand>(number, name, arg, chain, need_report);
+	KsusRackCommand::Ptr new_command = std::make_shared<KsusRackCommand>(number, name, arg, chain, need_report, report_timeout);
 	
 	QString tmp_str = arg[0].toString();
 	tmp_str.append("\n");

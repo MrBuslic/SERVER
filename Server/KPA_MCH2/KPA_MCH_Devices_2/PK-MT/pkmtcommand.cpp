@@ -12,8 +12,8 @@ kop_(0)
 	stream_.setByteOrder(QDataStream::LittleEndian);
 }
 
-PkmtCommand::PkmtCommand(quint16 number, QString name, quint8 kop, QVariantList arg, QObject *parent) :
-KsusRackCommand(number, name, arg, false, true, parent),
+PkmtCommand::PkmtCommand(quint16 number, QString name, quint8 kop, QVariantList arg, int report_timeout, QObject *parent) :
+KsusRackCommand(number, name, arg, false, true, report_timeout, parent),
 kop_(kop)
 {
 	stream_.setByteOrder(QDataStream::LittleEndian);

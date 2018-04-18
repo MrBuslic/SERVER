@@ -12,8 +12,8 @@ IknsCommand::IknsCommand() :
 	stream_.setByteOrder(QDataStream::LittleEndian);
 }
 
-IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, bool chain, bool need_report) :
-	KsusRackCommand(number, name, arg, chain, need_report),
+IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, bool chain, bool need_report, int report_timeout) :
+KsusRackCommand(number, name, arg, chain, need_report, report_timeout),
 	kop_(kop)
 {
 	stream_.setByteOrder(QDataStream::LittleEndian);

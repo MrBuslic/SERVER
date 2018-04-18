@@ -823,14 +823,15 @@ int RPC_kpa_mch2_SLOT_Object::UDALIT_PRIBOR(QString IMYA_PRIBORA)
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished UDALIT_PRIBOR");
 	return res.toInt();
 }
-int RPC_kpa_mch2_SLOT_Object::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA)
+int RPC_kpa_mch2_SLOT_Object::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA, int VREMYA_OZHIDANIYA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(IMYA_PRIBORA);
 	tmp_list << QVariant(KOMANDA);
+	tmp_list << QVariant(VREMYA_OZHIDANIYA);
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call ZAGRUZIT_KOMANDU");
-	dynamic_call("ZAGRUZIT_KOMANDU(QString, QString)", tmp_list);
+	dynamic_call("ZAGRUZIT_KOMANDU(QString, QString, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished ZAGRUZIT_KOMANDU");
 	return res.toInt();
 }
