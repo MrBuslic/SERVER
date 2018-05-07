@@ -36,6 +36,7 @@ public:
 	int code;
 };
 
+
 /**
 *	\class MN8ModuleDevice
 *	\brief Класс устройств МН8И
@@ -152,6 +153,10 @@ public:
 	{
 		return last_t;
 	}
+	QMutex mn8_mutex;
+	boost::shared_array<ViReal64> get_new_data();
+	///Число периодов для исследования
+	int sample_count;
 public slots:
 	///Обработчик срабатывания таймера таймаута
 	void timer_timeout();
@@ -174,8 +179,7 @@ private:
 	boost::shared_array<ViReal64> received_data;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-	///Число периодов для исследования
-	int sample_count;
+
 	///Нижний уровень лог. 1
 	int voltage_level;
 	///Минимальный интервал импульса
@@ -196,6 +200,24 @@ private:
 	double average_u_minus;
 	double average_u_plus;
 	double last_t;
+
+};
+
+
+class MN8Thread : public QThread
+{
+	Q_OBJECT
+public:
+	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(2.5)
+	{
+
+	}
+	void run();
+	void stop() { work = false; }
+private:
+	MN8ModuleDevice* mn8_dev;
+	bool work;
+	double leak_voltage;
 };
 
 /**

@@ -631,6 +631,7 @@ private:
 	KP100_thread kp100_thread;
 	ResistUIKsoi_thread resist_th;
 	bool modules_ready;
+	MN8Thread* mn8_thread;
 };
 
 // Вывод сообщения в лог + возврат кода

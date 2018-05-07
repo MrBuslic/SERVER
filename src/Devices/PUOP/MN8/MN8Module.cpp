@@ -7,12 +7,46 @@
 #include <QTime>
 
 #include <unmn8i.h>
-#if defined(__cplusplus) || defined(__cplusplus__)  //информтест
-}													//не закрыл
-#endif												//extern С
+
 #pragma warning (pop)
 
 #include <boost/format.hpp>
+
+void MN8Thread::run()
+{
+	try
+	{
+		work = true;
+		mn8_dev->reset(0);
+		while (work)
+		{
+			QMutexLocker lock(&mn8_dev->mn8_mutex);
+			{
+				boost::shared_array<ViReal64> new_data = mn8_dev->get_new_data();
+				for (int i = 0; i < mn8_dev->sample_count; i++)
+				{
+					double tmp_volt = new_data[i * 8 + 7];
+					SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
+					if (tmp_volt > leak_voltage)
+					{
+						SSignalClass::Instance().toLog(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
+					}
+				}
+			}
+			Sleep(1000);
+		}
+		mn8_dev->stop_measuring();
+	}
+	catch (std::exception &err)
+	{
+		SSignalClass::Instance().toProtocol(err.what());
+	}
+	catch (...)
+	{
+		SSignalClass::Instance().toProtocol("Обнаружена неизвестная ошибка в потоке измерения симметричности утечки");
+	}
+
+}
 
 MN8Module::MN8Module()
 {
@@ -88,18 +122,21 @@ void MN8ModuleDevice::reset(int seconds)
 	int stat = unmn8i_reset(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка сброса 0x%X (%s)", stat);
-	stat = unmn8i_sample_period(handler, 0.005);
+	stat = unmn8i_sample_period(handler, (seconds == 0) ? 0.1 : 0.005);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка задания периода 0x%X (%s)", stat);
 
 	sample_count = ((double)seconds)/0.005;
-	stat = unmn8i_mode_cycle(handler, (seconds == 0) ? 1 : sample_count);//дискретизация - 5мс,  получится 10 секунд
+	stat = unmn8i_mode_cycle(handler, (seconds == 0) ? 0 : sample_count);//дискретизация - 5мс,  получится 10 секунд
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
 
-	stat = unmn8i_installHandler(handler, &MyHandler, NULL);
-	if(stat)
-		format_message("Мезонин МН8И: Ошибка установки обработчика прерываний 0x%X (%s)", stat);
+	if (seconds != 0)
+	{
+		stat = unmn8i_installHandler(handler, &MyHandler, NULL);
+		if (stat)
+			format_message("Мезонин МН8И: Ошибка установки обработчика прерываний 0x%X (%s)", stat);
+	}
 
 	stat = unmn8i_mask_interrupt(handler, true, false, false, true);
 	if(stat)
@@ -115,7 +152,19 @@ void MN8ModuleDevice::reset(int seconds)
 		format_message("Мезонин МН8И: Ошибка получения размера выделенной памяти 0x%X (%s)", stat);
 
 	//SSignalClass::Instance().toProtocol(QString("Мезонину МН8И выделено %1 кадров памяти").arg(tmp_mem_size));
-
+	if (seconds == 0)
+	{
+		stat = unmn8i_input_trigger(handler, true);
+		if (stat)
+			format_message("Мезонин МН8И: Ошибка подключения входных реле 0x%X (%s)", stat);
+		Sleep(100);
+		stat = unmn8i_stop(handler);
+		if (stat)
+			format_message("Мезонин МН8И: Ошибка остановки измерений перед запуском 0x%X (%s)", stat);
+		stat = unmn8i_start(handler);
+		if (stat)
+			format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
+	}
 }
 
 void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -132,6 +181,7 @@ void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
 }
 void MN8ModuleDevice::start_measuring(int seconds)
 {
+	mn8_mutex.lock();
 	reset(seconds);
 	received_flag = false;
 	time_ended = false;
@@ -176,6 +226,25 @@ public:
 	int begin_ind;
 	int end_ind;
 };
+
+boost::shared_array<ViReal64> MN8ModuleDevice::get_new_data()
+{
+	ViUInt32 ready_frames;
+	int stat = unmn8i_num_ready_data(handler, &ready_frames);
+	if (stat)
+		format_message("Мезонин МН8И: Ошибка запроса количества готовых данных 0x%X (%s)", stat);
+
+	boost::shared_array<ViReal64> tmp_data = boost::shared_array<ViReal64>(new ViReal64[ready_frames*frame_width]);
+	ViUInt32 frames_read;
+	stat = unmn8i_read_packet(handler, 0, ready_frames, tmp_data.get(), &frames_read);
+	if (stat)
+		format_message("Мезонин МН8И: Ошибка запроса готовых данных 0x%X (%s)", stat);
+	sample_count = frames_read;
+	if (sample_count < ready_frames)
+		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.", 1);
+
+	return tmp_data;
+}
 
 bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 {
@@ -325,7 +394,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 		}
 	}
 
-
+	mn8_mutex.unlock();
 	return success_flag;
 }
 
