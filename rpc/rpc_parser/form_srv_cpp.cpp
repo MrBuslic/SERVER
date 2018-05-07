@@ -46,38 +46,43 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		rpc_objects << tmp_obj;\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	Socket_RPC_SLOT_Thread::Socket_RPC_SLOT_Thread() : QThread()\n";
+	out << "	Socket_RPC_SLOT_Server_Thread::Socket_RPC_SLOT_Server_Thread() : QThread()\n";
 	out << "	{\n";
-	out << "		setObjectName(\"Socket_RPC_SLOT_Thread\");\n";
+	out << "		setObjectName(\"Socket_RPC_SLOT_Server_Thread\");\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	Socket_RPC_SLOT_Server::Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port) : QObject()\n";
+	out << QString("	Socket_RPC_SLOT_Server::Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, %1* _app) : QTcpServer(), app(_app)\n").arg(class_name);
 	out << "	{\n";
-	out << "		rpc_server = new QTcpServer;\n";
-	out << "		connect(rpc_server, SIGNAL(newConnection()), this, SLOT(tcp_slot()));\n";
-	out << "		rpc_server->listen(((_conn_ip == \"\") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);\n";
+	out << "		listen(((_conn_ip == \"\") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"slot server started listen ip %1 port %2\").arg(_conn_ip).arg(_conn_port));\n";
 	out << "	}\n";
 	out << "\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Thread::run()\n";
+	out << "	void Socket_RPC_SLOT_Server_Thread::run()\n";
 	out << "	{\n";
-	out << "		rpc_srv = new Socket_RPC_SLOT_Server(conn_ip, conn_port);\n";
-	out << "		rpc_srv->set_app(app);\n";
+	out << "		rpc_srv = new Socket_RPC_SLOT_Server(conn_ip, conn_port, app);\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 slot thread started\");\n").arg(server_name);
 	out << "		exec();\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Server::tcp_slot()\n";
+	out << "	void Socket_RPC_SLOT_Thread::run()\n";
+	out << "	{\n";
+	out << "		rpc_obj = std::shared_ptr<Socket_RPC_SLOT_Object>(new Socket_RPC_SLOT_Object(app, socketDescriptor));\n";
+	out << "		exec();\n";
+	out << "	}\n";
+	out << "\n";
+	out << QString("	Socket_RPC_SLOT_Thread::Socket_RPC_SLOT_Thread(%1* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)\n").arg(class_name);
+	out << "	{}\n";
+	out << "\n";
+	out << "	void Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)\n";
 	out << "	{\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 slot client connected\");\n").arg(server_name);
-	out << "		std::shared_ptr<Socket_RPC_SLOT_Object> tmp_obj(new Socket_RPC_SLOT_Object);\n";
-	out << "		tmp_obj->set_app(app);\n";
-	out << "		tmp_obj->set_socket(rpc_server->nextPendingConnection());\n";
+	out << "		std::shared_ptr<Socket_RPC_SLOT_Thread> tmp_obj(new Socket_RPC_SLOT_Thread(app, socketDescriptor));\n";
+	out << "		tmp_obj->start();\n";
 	out << "		rpc_objects << tmp_obj;\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	Socket_RPC_SLOT_Object::Socket_RPC_SLOT_Object() : QObject(), with_return(false)\n";
+	out << QString("	Socket_RPC_SLOT_Object::Socket_RPC_SLOT_Object(%1* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)\n").arg(class_name);
 	out << "	{\n";
 	out << QString("	setObjectName(QString(\"%1_SLOT_Object_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
 	out << "		operators_map[\"QuerySlots()\"] = &Socket_RPC_SLOT_Object::QuerySlots;\n";
@@ -95,37 +100,30 @@ void RPC_PARSER::form_srv_cpp()
 	{
 		out << QString("		operators_map[\"%1()\"] = &Socket_RPC_SLOT_Object::%2;\n").arg(prop_list.at(i).prop_name).arg(prop_list.at(i).prop_name);
 	}
+
+	out << "		rpc_socket = new QTcpSocket();\n";
+	out << "		rpc_socket->setSocketDescriptor(socketDescriptor);\n";
+	out << "		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));\n";
+	out << "		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));\n";
+
 	out << "	}\n";
 	out << "\n";
 	out << "	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()\n";
 	out << "	{\n";
-	out << QString("	setObjectName(QString(\"%1_SIGNAL_Object_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
-	out << "	connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);\n";
+	out << QString("		setObjectName(QString(\"%1_SIGNAL_Object_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
+	out << "		connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);\n";
 
 	out << "	}\n";
 	out << "\n";
 	out << "	void Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)\n";
 	out << "	{\n";
-	out << "	QMutexLocker locker(&signal_mutex);\n";
-	out << "	emit send_signal(_arr);\n";
-	out << "	}\n";
-	out << "\n";
-	out << "	void Socket_RPC_SLOT_Object::set_socket(QTcpSocket* _rpc_socket)\n";
-	out << "	{\n";
-	out << "		rpc_socket = _rpc_socket;\n";
-	out << "		bool tmp = connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));\n";
-	out << "		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));\n";
-	out << "		bool at = tmp;\n";
+	out << "		QMutexLocker locker(&signal_mutex);\n";
+	out << "		emit send_signal(_arr);\n";
 	out << "	}\n";
 	out << "\n";
 	out << "	void Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)\n";
 	out << "	{\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"%1 SLOT SOCK ERROR!!! %2\").arg(this->objectName()).arg(_err));\n";
-	out << "	}\n";
-	out << "\n";
-	out << QString("	void Socket_RPC_SLOT_Object::set_app(%1* _app)\n").arg(class_name);
-	out << "	{\n";
-	out << "		app = _app;\n";
 	out << "	}\n";
 	out << "\n";
 	out << "	void Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)\n";
@@ -435,7 +433,7 @@ void RPC_PARSER::form_srv_cpp()
 		out << QString("		return app->%1();\n").arg(prop_list.at(i).slot_name);
 		out << "	}\n";
 	}
-
+	
 	//out << "	QVariant Socket_RPC_SLOT_Object::connect_to_monitor(QVariantList& _values)\n";
 	//out << "	{\n";
 	//out << "		return app->connect_to_monitor();\n";

@@ -77,7 +77,6 @@ void RPC_PARSER::form_client_h()
 	out << "	void connect_signal(QString signal_name, bool _connect);\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
-		
 		QStringList param_str_list;
 		for (int j = 0; j < signal_list.at(i)._params.length(); ++j)
 		{

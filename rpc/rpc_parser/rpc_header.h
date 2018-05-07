@@ -32,6 +32,7 @@ public:
 	RPC_PARSER(QString _source_file, QString _target_path, QString _server_name) : source_file(_source_file), target_path(_target_path), server_name(_server_name)
 	{
 		type_convert_map.insert("int", ".toInt()");
+		type_convert_map.insert("uint", ".toUInt()");
 		type_convert_map.insert("QDateTime", ".toDateTime()");
 		type_convert_map.insert("QString", ".toString()");
 		type_convert_map.insert("QStringList", ".toStringList()");
@@ -42,6 +43,7 @@ public:
 
 		type_default_map.insert("void", "0");
 		type_default_map.insert("int", "1");
+		type_default_map.insert("uint", "0");
 		type_default_map.insert("QDateTime", "QDateTime()");
 		type_default_map.insert("QString", "QString()");
 		type_default_map.insert("QVariantList", "QVariantList()");
