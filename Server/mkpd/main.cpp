@@ -32,9 +32,9 @@ int main(int argc, char **argv)
 		Sleep(100);
 	}
 	img.stop();
-	MainWidget main_widget;
-	main_widget.setWindowTitle("Панель управления");
-	main_widget.showMaximized();
+	MainWidget* main_widget = new MainWidget(&mApp);
+	main_widget->setWindowTitle("Панель управления");
+	main_widget->showMaximized();
 
 	return app.exec();
 }

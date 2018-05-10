@@ -6,9 +6,10 @@ const QStringList MainWidget::LIST_ITEMS1 = QStringList() << "ПШМ0" << "ПШ�
 const QStringList MainWidget::LIST_ITEMS2 = QStringList() << "МШМ0" << "МШМ1" << "МШМ2" << "МШМ3" << "МШМ4" << "МШМ5"
 << "МШМ6" << "МШМ7" << "МШМ8" << "МШМ9" << "МШМ10" << "МШМ11";
 
-MainWidget::MainWidget(QWidget *parent)
+MainWidget::MainWidget(MApplication* _app, QWidget *parent)
 :QMainWindow(parent)
 {
+	app = _app;
 	widg = new QWidget(this);
 	duration_MK_label = new QLabel("Длительность МК", widg);
 	duration_MK_edit = new QLineEdit(widg);
@@ -53,7 +54,7 @@ MainWidget::MainWidget(QWidget *parent)
 	mnemonica_edit->setListData(mnemonics.keys());
 	connect(mnemonica_edit, &SearchBox::finishSearch, this, &MainWidget::mnemonic_activated);
 
-	QueryThread* query_thread = new QueryThread(&app);
+	QueryThread* query_thread = new QueryThread(app);
 	connect(query_thread, &QueryThread::bs_update, this, &MainWidget::bs_update, Qt::BlockingQueuedConnection);
 	query_thread->start();
 	//queryTimer.start(500);
@@ -565,9 +566,9 @@ void MainWidget::setBS()
 {
 	try
 	{
-		app.SetVoltage(bortnet_edit->text().toDouble());
-		app.SetCurrent(cons_cur_edit->text().toDouble());
-		app.StartOutput();
+		app->SetVoltage(bortnet_edit->text().toDouble());
+		app->SetCurrent(cons_cur_edit->text().toDouble());
+		app->StartOutput();
 	}
 	catch (std::exception e)
 	{
@@ -579,7 +580,7 @@ void MainWidget::clearBS()
 {
 	try
 	{
-		app.FinishOutput();
+		app->FinishOutput();
 	}
 	catch (std::exception e)
 	{
@@ -590,8 +591,8 @@ void MainWidget::clearBS()
 
 void MainWidget::querySlot()
 {
-	bortnet_label2->setText(QString::number(app.MeasureVoltage()));
-	limit_cur_label->setText(QString::number(app.MeasureCurrent()));
+	bortnet_label2->setText(QString::number(app->MeasureVoltage()));
+	limit_cur_label->setText(QString::number(app->MeasureCurrent()));
 }
 
 
@@ -603,7 +604,7 @@ void MainWidget::outCmd()
 	for (int i = 0; i < List_extradition2->count(); ++i)
 		out_list << List_extradition2->item(i)->text().remove(0, 3).toInt()+12;
 	
-	app.KOM_MFSK24E(out_list, line_MK->currentIndex(), duration_MK_edit->text().toInt());
+	app->KOM_MFSK24E(out_list, line_MK->currentIndex(), duration_MK_edit->text().toInt());
 }
 
 ///Загрузка мнемоник

@@ -5,8 +5,10 @@
 PSH3620ModuleDevice::PSH3620ModuleDevice(char* addr)
 {
 	sPort = new QSerialPort(0);
-	sPort->setPortName(addr);
-	init();
+	//sPort->setPortName(addr);
+	port_name = addr;
+	search_com_port();
+	//init();
 }
 
 void PSH3620ModuleDevice::init()
@@ -23,6 +25,41 @@ void PSH3620ModuleDevice::init()
 		throw PSH_Err("Ошибка инициализации порта", 1);
 	if (!sPort->open(QIODevice::ReadWrite))
 		throw PSH_Err("Ошибка открытия порта", 1);
+}
+
+void PSH3620ModuleDevice::search_com_port()
+{
+	bool success = false;
+	int port_number = 1;
+	while (!success){
+		sPort->setPortName(port_name);
+		sPort->setBaudRate(QSerialPort::Baud9600);
+		sPort->setParity(QSerialPort::NoParity);
+		sPort->setDataBits(QSerialPort::DataBits::Data8);
+		sPort->setStopBits(QSerialPort::StopBits::OneStop);
+		sPort->setFlowControl(QSerialPort::FlowControl::NoFlowControl);
+		if (sPort->open(QIODevice::ReadWrite)){
+			sPort->waitForReadyRead(1000);
+			EnsureConnection();
+			QString command = QString("*IDN?\r\n");
+			err = sPort->write(command.toLatin1());
+			sPort->waitForBytesWritten(1000);
+			sPort->waitForReadyRead(1500);
+			QByteArray data = sPort->readAll();
+			QString str_data = data;
+			if (str_data == ""){//сюда вписать идн источника.
+				success = true;
+				SettingsManager("Cometa", "СПО РМ АТА МКПД").SetString("psh_port", port_name);
+			}
+		}
+		else{
+			if (port_number > 10){
+				throw PSH_Err("Ошибка открытия порта. Не удалось найти источник питания.", 1);
+			}
+			port_name = "COM" + QString::number(port_number);
+			port_number++;
+		}
+	}
 }
 
 void PSH3620ModuleDevice::deinit()
