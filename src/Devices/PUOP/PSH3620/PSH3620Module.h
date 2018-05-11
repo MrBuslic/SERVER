@@ -25,7 +25,7 @@ public:
 *	\class PSH3620ModuleDevice
 *	\brief Класс устройств источников питания
 */
-class  PSH3620ModuleDevice : public HWDevice
+class  PSH3620ModuleDevice : public COMDevice
 {
 public:
 	/**
@@ -82,24 +82,6 @@ public:
 	*	\return true, если тест прошел успешно
 	*/
 	virtual bool SelfTest();
-
-private:
-	QMutex sp_mut;
-	///COM-порт
-	QSerialPort* sPort;
-	///Ошибки, возникающие в ходе работы
-	int err;
-	///Проверка соединения
-	void EnsureConnection();
-	/**
-	*	\brief Чтение данных с устройства
-	*	\return Данные, считанные из буфера устройства
-	*/
-	double ReadData();
-	///Имя COM-порта
-	QString port_name;
-	///Поиск COM-порта, к которму подключен источник питания
-	void search_com_port();
 };
 
 class PSH3620Module : public Dereferencer<PSH3620ModuleDevice>
@@ -107,6 +89,13 @@ class PSH3620Module : public Dereferencer<PSH3620ModuleDevice>
 private:
 	PSH3620Module();
 	friend struct Loki::CreateUsingNew<PSH3620Module>;
+	QString port_name;
+	int baud_rate;
+	int parity;
+	int data_bits;
+	int stop_bits;
+	int flow_control;
+	QString device_name;
 public:
 	/**
 	*	\brief Установка силы тока
