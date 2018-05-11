@@ -1,5 +1,6 @@
 #include "PSH3620Module.h"
 #include "Settings.h"
+#include <QTime>
 
 
 PSH3620ModuleDevice::PSH3620ModuleDevice(char* addr)
@@ -47,7 +48,7 @@ void PSH3620ModuleDevice::search_com_port()
 			sPort->waitForReadyRead(1500);
 			QByteArray data = sPort->readAll();
 			QString str_data = data;
-			if (str_data == ""){//сюда вписать идн источника.
+			if (str_data.contains("PSH-3620A")){//сюда вписать идн источника.
 				success = true;
 				SettingsManager("Cometa", "СПО РМ АТА МКПД").SetString("psh_port", port_name);
 			}
