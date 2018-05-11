@@ -7,7 +7,11 @@
 
 void RMinit::fill_map()
 {
+#ifdef MKPD_SERVER
+	SettingsManager m_config("Cometa", "СПО РМ АТА МКПД");
+#else
 	SettingsManager m_config("Cometa", "СПО МКПА для БКУПИ");
+#endif
 	QString ps_addr = m_config.GetString("ps_addr", "192.168.0.205");
 	QString ag_addr = m_config.GetString("ag_addr", "192.168.0.105");
 	QString gen_addr = m_config.GetString("IP_gen", "192.168.1.224");

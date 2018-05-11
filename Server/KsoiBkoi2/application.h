@@ -276,6 +276,7 @@ public slots:
 
 	int VKL_PIT_BKOI(QString NAPR);
 	int VKL_PIT_POMEXA_BKOI();
+	int VYKL_PIT_POMEXA_BKOI();
 	int VYKL_PIT_BKOI();
 	int VKL_PIT_SERVIS();
 	int VYKL_PIT_SERVIS();

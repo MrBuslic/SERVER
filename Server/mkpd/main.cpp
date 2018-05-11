@@ -24,12 +24,25 @@ int main(int argc, char **argv)
 	MyLoadImage img;
 	QObject::connect(&mApp, SIGNAL(SelfTestStart(QString)), &img, SLOT(setLabelText(QString)));
 	QObject::connect(&mApp, SIGNAL(SelfTestComplete(QString)), &img, SLOT(setLabelText(QString)));
+	QObject::connect(&mApp, SIGNAL(showResult(bool)), &img, SLOT(getResult(bool)));
 	thread->start();	
 	img.start();
 	while (!mApp.test_complete)
 	{
 		QApplication::processEvents();
 		Sleep(100);
+	}
+	QMessageBox* message_box = new QMessageBox(0);
+	message_box->setWindowTitle("Самотестирование");
+	message_box->setStandardButtons(QMessageBox::Ok);
+	if (mApp.all_tested){
+		message_box->setText("Самотестирование успешно пройдено!");
+		message_box->exec();
+	}
+	else{
+		message_box->setText("Самотестирование пройдено с ошибками! Работа программы будет остановлена");
+		message_box->exec();
+		return -1;
 	}
 	img.stop();
 	MainWidget* main_widget = new MainWidget(&mApp);

@@ -256,6 +256,7 @@ MApplication::MApplication(QObject *parent)
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
 		ukp_imitator = boost::shared_ptr<UKP_Imitator>(new UKP_Imitator);
 		ukp_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+		ukp_imitator->start();
 
 		tmp_omni_bu->setInterrupter(&getModuleReference<FOIModule>());
 		tmp_omni_bu->setDevice(*getModuleReference<OMNIBUSModule>());

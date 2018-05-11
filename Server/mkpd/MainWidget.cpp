@@ -135,6 +135,7 @@ MainWidget::MainWidget(MApplication* _app, QWidget *parent)
 	bortnetGridLayout->addWidget(table, 6, 0, 1, 7);
 	bortnetGridLayout->setSpacing(10);
 
+
 	listGridLayout = new QGridLayout();
 	listGridLayout->addWidget(PSHM_lab, 1, 0);
 	listGridLayout->addWidget(List_PSHM, 2, 0);
