@@ -847,6 +847,19 @@ int RPC_kpa_mch2_SLOT_Object::POLUCHIT_SOOBSHHENIE(QString IMYA_PRIBORA, QVarian
 	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished POLUCHIT_SOOBSHHENIE");
 	return res.toInt();
 }
+int RPC_kpa_mch2_SLOT_Object::USTANOVIT_MARKER(QString IMYA_PRIBORA, int NOMER_MARKERA, double SMESHHENIE_CHASTOTY, int CENTRALNAYA_CHASTOTA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_PRIBORA);
+	tmp_list << QVariant(NOMER_MARKERA);
+	tmp_list << QVariant(SMESHHENIE_CHASTOTY);
+	tmp_list << QVariant(CENTRALNAYA_CHASTOTA);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call USTANOVIT_MARKER");
+	dynamic_call("USTANOVIT_MARKER(QString, int, double, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch2 dynamic_call finished USTANOVIT_MARKER");
+	return res.toInt();
+}
 
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////

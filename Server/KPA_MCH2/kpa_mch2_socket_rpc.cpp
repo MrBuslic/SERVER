@@ -118,6 +118,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["UDALIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::UDALIT_PRIBOR;
 		operators_map["ZAGRUZIT_KOMANDU(QString, QString, int)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
 		operators_map["POLUCHIT_SOOBSHHENIE(QString, QVariantList&)"] = &Socket_RPC_SLOT_Object::POLUCHIT_SOOBSHHENIE;
+		operators_map["USTANOVIT_MARKER(QString, int, double, int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_MARKER;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 	}
@@ -1461,6 +1462,28 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->POLUCHIT_SOOBSHHENIE(IMYA_PRIBORA, IMYA_STROKI);
 			_values[1] = IMYA_STROKI;
 			with_return = true;
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::USTANOVIT_MARKER(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			int NOMER_MARKERA = _values.at(1).value<int>();
+			double SMESHHENIE_CHASTOTY = _values.at(2).value<double>();
+			int CENTRALNAYA_CHASTOTA = _values.at(3).value<int>();
+			int res = app->USTANOVIT_MARKER(IMYA_PRIBORA, NOMER_MARKERA, SMESHHENIE_CHASTOTY, CENTRALNAYA_CHASTOTA);
 			return res;
 		}
 		catch(std::exception &err)

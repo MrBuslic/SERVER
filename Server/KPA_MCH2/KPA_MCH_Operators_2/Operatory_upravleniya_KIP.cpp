@@ -54,6 +54,36 @@ int MApplication::POLUCHIT_SOOBSHHENIE(QString IMYA_PRIBORA, QVariantList& IMYA_
 	return ksus_rack_codes::success;
 }
 
+int MApplication::USTANOVIT_MARKER(QString IMYA_PRIBORA, int NOMER_MARKERA, double SMESHHENIE_CHASTOTY, int CENTRALNAYA_CHASTOTA)
+{
+	if (!instruments_map_.contains(IMYA_PRIBORA))
+	{
+		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		return ksus_rack_codes::error;
+	}
+
+	QString marker_command = QString(":CALC:MARK%1:MODE POS").arg(QString::number(NOMER_MARKERA));
+	QVariantList arg;
+	arg.insert(0, marker_command);
+	int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, true, arg, false, false, 30000);
+	if (res)
+		return res;
+	instruments_map_.value(IMYA_PRIBORA)->smartSleep(500);
+	marker_command.clear();
+	marker_command = QString(":CALC:MARK%1:STAT ON").arg(QString::number(NOMER_MARKERA));
+	arg.insert(0, marker_command);
+	res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, true, arg, false, false, 30000);
+	if (res)
+		return res;
+	instruments_map_.value(IMYA_PRIBORA)->smartSleep(500);
+	double marker_freq = instruments_map_.value(IMYA_PRIBORA)->get_freq(CENTRALNAYA_CHASTOTA) + SMESHHENIE_CHASTOTY;
+	marker_command.clear();
+	marker_command = QString(":CALC:MARK%1:X %2MHz").arg(QString::number(NOMER_MARKERA)).arg(QString::number(marker_freq));
+	arg.insert(0, marker_command);
+	res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, true, arg, false, false, 30000);
+	return res;
+}
+
 //int MApplication::IZMERIT_MOSHHNOST(QString TRAKT, double ZATUXANIE, QString CHASTOTA, int SMESHHENIE, int POLOSA, int ATTENYUACIYA, int KOL_VO_IZMERENIJ, QString EDINICA_IZM, double& IMYA_PEREM)
 //{
 //	bool argument_error = false;

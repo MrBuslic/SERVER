@@ -8,7 +8,12 @@
 MTOOLS::MTOOLS(const QString &ip, quint16 port, QObject *parent) :
 	KsusRack("MTOOLS", ip, port, parent),
 	received_message_("")
-{}
+{
+	freq_table_.insert(1, 7515.0);
+	freq_table_.insert(2, 7955.0);
+	freq_table_.insert(3, 8200.0);
+	freq_table_.insert(4, 1498.0);
+}
 
 KsusRackCommand::Ptr MTOOLS::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
 {
