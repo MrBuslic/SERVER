@@ -3,11 +3,21 @@
 
 int MApplication::PODKLYUCHIT_PRIBOR(QString IMYA_PRIBORA)
 {
+	if (!instruments_map_.contains(IMYA_PRIBORA))
+	{
+		toProtocol("Ошибка подключения прибора, прибора с таким именем нет в списке");
+		return ksus_rack_codes::error;
+	}
 	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("connect", true);
 }
 
 int MApplication::OTKLYUCHIT_PRIBOR(QString IMYA_PRIBORA)
 {
+	if (!instruments_map_.contains(IMYA_PRIBORA))
+	{
+		toProtocol("Ошибка отключения прибора, прибора с таким именем нет в списке");
+		return ksus_rack_codes::error;
+	}
 	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("disconnect", true);
 }
 
