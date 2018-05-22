@@ -38,7 +38,7 @@ public slots:
 	void timeStamp(QString& tim_str);
 	void QueryOption(QString message, int& accepted);
 	void toProtocols(QString message);
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	void toLogsList(QVariantList message_list);
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);
@@ -137,15 +137,12 @@ public:
 	QVariant VYDAT_KU_S(QVariantList& _values);
 	QVariant NACHAT_VYDACHU_SEK_METOK(QVariantList& _values);
 	QVariant OSTANOVIT_VYDACHU_SEK_METOK(QVariantList& _values);
-	QVariant NACHAT_PRIEM_ZAPROS_13(QVariantList& _values);
-	QVariant OSTANOVIT_PRIEM_ZAPROS_13(QVariantList& _values);
-	QVariant PEREDAT_SOOBSHH_BALOI(QVariantList& _values);
-	QVariant PRINYAT_SOOBSHH_BALOI(QVariantList& _values);
-	QVariant VKLYUCHIT_CIKL_OPROS(QVariantList& _values);
+	QVariant VYDAT_DIR(QVariantList& _values);
+	QVariant ZHDAT_SOOBSHHENIE_CBK(QVariantList& _values);
+	QVariant RAZRESHIT_PRERYV(QVariantList& _values);
 	QVariant ZAGRUZIT_DANNYE_PI8(QVariantList& _values);
 	QVariant NACHAT_PEREDACHU_PI8(QVariantList& _values);
 	QVariant OSTANOVIT_PEREDACHU_PI8(QVariantList& _values);
-	QVariant OZHIDANIE_OKONCHANIYA_PI8(QVariantList& _values);
 	QVariant KONTROL_OK(QVariantList& _values);
 	QVariant KONTROL_OKK(QVariantList& _values);
 	QVariant CHTENIE_OK(QVariantList& _values);
@@ -160,8 +157,13 @@ public:
 	QVariant OZHIDANIE(QVariantList& _values);
 	QVariant OBNULENIE_SCHETCHIKA(QVariantList& _values);
 	QVariant CHTENIE_SCHETCHIKA(QVariantList& _values);
+	QVariant newSEPdata(QVariantList& _values);
 	QVariant MKO_buf(QVariantList& _values);
 	QVariant prop_OS(QVariantList& _values);
+	QVariant IBEP_P(QVariantList& _values);
+	QVariant SEP_P(QVariantList& _values);
+	QVariant SEP_I(QVariantList& _values);
+	QVariant SEP_U(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

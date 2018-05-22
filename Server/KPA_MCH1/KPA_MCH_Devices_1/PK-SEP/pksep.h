@@ -64,7 +64,7 @@
 #include <ksusrack.h>
 #include <QTextStream>
 #include <QTimer>
-
+//#include <application.h>
 
 class Pksep : public KsusRack
 {
@@ -72,53 +72,59 @@ class Pksep : public KsusRack
 
 public:
 	Pksep(const QString &ip, quint16 port, QObject *parent = 0);
-	~Pksep();
-	//virtual int connectToRack();
-	void set_pinging(bool pinging) { pinging_ = pinging; }
+	virtual ~Pksep() {}
+		
 	QStringList get_new_state() const { return new_state_; }
+
+	// Запускает таймер опроса состояния
+	void Start_Ping_timer() { ping_timer_.start(); }
+	// Останавливает таймер опроса состояния
+	void Stop_Ping_timer() { ping_timer_.stop(); }
+
+	const float get_sep_u() { return new_state_[12].toFloat(); }
+	const float get_sep_i() { return new_state_[11].toFloat(); }
+	const float get_sep_p() { return new_state_[12].toFloat()*new_state_[11].toFloat(); }
 
 private:
 	// Обрабатывает полученное донесение ПК-СЭП
-	void processReport();
+	int processReport(KsusRackCommand::Ptr command);
 	// Проверяет выполнение команды на включение/выключение питания
 	int checkPowerCommand(bool status);
-	// Проверяет выполнение команды изменения настроек источника питания
-	int checkConfigurationCommand();
-	int waitForCanSend(int waiting_time_max);
-	QString send_string_;
-	// Строка донесения ПК-СЭП
-	QString report_;
+	
 	// Список строк с текущей конфигурацией ПК-СЭП
 	QStringList current_state_;
 	// Список строк с полученной конфигурацией ПК-СЭП
 	QStringList new_state_;
 	// Список строк с настройками ПК-СЭП для команды изменения настроек
-	QStringList configuration_;
-	QTextStream socket_textstream_;
-	bool pinging_;
+	QStringList configuration;
+	// таймер опроса состояния
 	QTimer ping_timer_;
-	bool command_sent_;
-	HANDLE(can_send_);
+	// имя файла для записи лога ПК-СЭП, формируется при каждом запуске сервера, дата+время
+	QString sep_log_filename_;
+	ksus_rack_codes report_check_;
+	//ERROR_CODES report_check_;
+	quint32 report_message_length_;
+
+protected:
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int report_timeout = 30000);
+	virtual QString receive();
 
 public slots:
 	// Проверяет подключение приборов ПК-СЭП
 	int checkConnectedDevices();
-	// Посылает команду на включение/выключение питания
-	int sendPowerCommand(bool status);
-	// Посылает команду на изменение конфигурации источника питания
-	int sendConfigurationCommand(double voltage, int current, QString current_protection, int overvoltage);
-	// Посылает "stat" для получения информации о состоянии ПК-СЭП
-	int sendRequest();
-
+	// Проверяет выполнение команды изменения настроек источника питания
+	int checkConfigurationCommand(QStringList config);
 private slots:
-	// Отправляет команду ПК-СЭП
-	virtual int send();
-	int sendCommand(const QString &send_string, int waiting_time_max = 5000);
-	// Принимает донесение ПК-СЭП
-	virtual void receive();
+	// Слот опроса состояния для вывода данных в клиент
 	void ping();
-	virtual void connectionEstablished();
-	virtual void connectionTerminated();
+	
+protected slots:
+	// Переопределение функций ksusrack для управления таймером
+	virtual void connectedOnEntry();
+	virtual void disconnectedOnEntry();
+signals:
+	// Сигнал с данными для клиента
+	void SEPdata(QString new_data);
 };
 
 #endif

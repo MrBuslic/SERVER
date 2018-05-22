@@ -36,7 +36,7 @@
 	#pragma comment(lib, "libboost_thread-vc90-mt.lib")
 	#endif
 #endif*/
-
+/*
 enum ERROR_CODES
 {
 	SUCCESS = 0,
@@ -46,10 +46,11 @@ enum ERROR_CODES
 	ARGUMENT_ERROR,
 	DRIVER_ERROR,
 };
-
+*/
 #include <windows.h>
 #include "pksep.h"
 #include "ibkupi.h"
+#include "icbk.h"
 
 #include "SignalClass.h"
 #include "kpa_mch_settings.h"
@@ -59,6 +60,7 @@ void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map)
 void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
 void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_map);
 void QVariantListToQMapStringToInt(const QVariantList& m_list, QMap<QString, int>* m_map);
+void QVariantListToQUIntList(const QVariantList& v_list, QList<quint16>* uint_list);
 
 /**
  *	\brief Основной объект сервера, предоставляющий клиентам интерфейсы для взаимодействия с аппаратурой МКПА и БКУПИ
@@ -76,6 +78,11 @@ class MApplication : public QObject
 	Q_PROPERTY(QVariantList MKO_buf READ QueryMKOBuf)
 	///Свойство OS содержит ответное слово последнего обмена по МКО
 	Q_PROPERTY(int prop_OS READ get_OS)
+	//Q_PROPERTY(int IBEP_P READ get_OS)
+	
+	Q_PROPERTY(int SEP_P READ get_SEP_P)
+	Q_PROPERTY(int SEP_I READ get_SEP_I)
+	Q_PROPERTY(int SEP_U READ get_SEP_U)
 
 public:
 	MApplication(QObject *parent = 0);
@@ -102,7 +109,10 @@ public:
 	{
 		return CHTENIE_AB_TPO(A, P_A, CHSD);
 	}
-
+	// Для возвращения данных ПК-СЭП в переменные скрипта
+	float get_SEP_P();
+	float get_SEP_U();
+	float get_SEP_I();
 	
 private:
 	QVariantList MApplication::getOKKData(const QVariantList& NOMER1);
@@ -139,6 +149,9 @@ private:
 	// Стойки КПА-МЧ
 	Pksep pksep_;
 	Ibkupi ibkupi_;
+	Icbk icbk_;
+
+	QThread ksusrack_thread_;
 
 	// Монитор
 	std::shared_ptr<RPC_monitor_SLOT_Object> mon;
@@ -149,10 +162,7 @@ private:
 	// Загрузка настроек из файла
 	void loadSettings();
 
-	// Вывод сообщений стойки КПА-МЧ
-	void showKsusRackMessages(KsusRack &rack);
-
-	// Проверка подключеня стойки КПА-МЧ
+	// Проверка подключения стойки КПА-МЧ
 	int checkKsusRackConnection(const KsusRack &rack);
 
 	// Функция обработки показаний температурных датчиков ША1140
@@ -160,6 +170,8 @@ private:
 
 	//Функция проверки аргументов оператора Начать_Передачу_ПИ8
 	int checkPI8Arg(quint8 arg1, QVariantList arg2);
+
+	int sendIbkupiCommand(QString name, QVariantList arg);
 
 public slots:
 	void stopWorking()
@@ -239,17 +251,14 @@ public slots:
 	int VYDAT_KU_S(QString IMYA, QString VYX);
 	int NACHAT_VYDACHU_SEK_METOK(QString KANAL);
 	int OSTANOVIT_VYDACHU_SEK_METOK();
-	int NACHAT_PRIEM_ZAPROS_13(QString KANAL);
-	int OSTANOVIT_PRIEM_ZAPROS_13();
-	int PEREDAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, QVariantList SD1);
-	int PRINYAT_SOOBSHH_BALOI(int KOD_SOOBSHHENIYA, int VREMYA_OZHIDANIYA);
-	int VKLYUCHIT_CIKL_OPROS();
+	int VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA);
+	int ZHDAT_SOOBSHHENIE_CBK(int KOD_SOOBSHHENIYA, QString INFO, int PODADRES, int VREMYA_OZHIDANIYA);
+	int RAZRESHIT_PRERYV(QVariantList N1);
 	
 	// Новые операторы ИБКУПИ для ПИ-8
 	int ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA);
-	int NACHAT_PEREDACHU_PI8(int REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
+	int NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1);
 	int OSTANOVIT_PEREDACHU_PI8();
-	int OZHIDANIE_OKONCHANIYA_PI8(int VREMYA_OZHIDANIYA);
 
 	// Операторы контроля телеметрической информации
 	int KONTROL_OK(QVariantList NOM1_ZNACH1);
@@ -269,7 +278,10 @@ public slots:
 	int OBNULENIE_SCHETCHIKA(QVariantList IMYA1);
 	int CHTENIE_SCHETCHIKA(QString IMYA_SCH, int& IMYA_PER);
 
-
+	// Для отправки данных СЭП
+	void newSEPdata(QString sep_string) { emit changeSPStatus(sep_string); }
+	//Для вывода данных в клиент
+	//emit changeSPStatus(QString("Напряжение: <font color=\"green\">%1</font>\nСила тока: <font color=\"green\">%2</font>").arg(27.2).arg(4.6));
 
 private:
 	//#include "Operatory_upravleniya_PK_SEP_impl.hpp"
@@ -298,7 +310,7 @@ signals:
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	 *	\param message - текст сообщения
 	 */
-	void toLogs(QString message);
+	void toLogs(QString message, int msgType);
 	void toLogsList(QVariantList message_list);
 	/**
 	 *	\brief Асинхронный сигнал, передающий клиенту сообщение об изменении статуса устройства
@@ -317,9 +329,43 @@ signals:
 
 	void keepAlive();
 	void changeSPStatus(QString state);
-
-
+	void NPKError(int code, QString msg); //Сигнал для вывода сообщения в клиент о внутренней ошибке сервера
 };
+
+// Интерфейс к функциям ИБКУПИ и ИБЦК для работы конечных автоматов
+class IcbkInterface : public StateMachineInterface
+{
+	Q_OBJECT
+public:
+	IcbkInterface(Ibkupi* ibkupi_ptr, Icbk* icbk_ptr);
+	virtual ~IcbkInterface() {};
+	// Отправляет команду в ИБКУПИ
+	virtual quint16 sendCommand(QString command_name, QVariantList arg, bool chain = false) override;
+	// Возвращает СД, полученные в последнем обмене по МКО
+	const virtual QList<quint16> getMkoData() override;
+	// Возвращает СД, полученные с последним сообщением БАЛОИ
+	const virtual QList<quint16> getMessageData() override;
+	// Возвращает значение переменной ИЦБК
+	virtual quint16 getVariable(QString name, quint16 first_index = 0xFFFF, quint16 second_index = 0xFFFF, quint16 third_index = 0xFFFF) override;
+	// Устанавливает значение переменной ИЦБК
+	virtual void setVariable(QString name, quint16 value, quint16 first_index = 0xFFFF, quint16 second_index = 0xFFFF, quint16 third_index = 0xFFFF) override;
+	// Формирует командное слово МКО
+	virtual quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number) override;
+	// Формирует сообщение БАЛОИ
+	virtual QVariantList makeBaloiMessage(quint16 message_code, quint16 length) override;
+	// Пишет в протокол
+	virtual void toProtocol(QString message) override;
+	// Пишет в журнал
+	virtual void toLog(QString message) override;
+	// Сброс признаков
+	virtual void sbrosPriznakov() override;
+	// Формирование СД К-БРТК-А
+	virtual quint16 k_brtk_a(bool LPCH) override;
+private:
+	Ibkupi* ibkupi_;
+	Icbk* icbk_;
+};
+
 
 // Вывод сообщения в лог + возврат кода
 #define LOG_AND_RETURN(msg, code) { toProtocol(msg); return code; }

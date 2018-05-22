@@ -72,17 +72,18 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 }
 
 MApplication::MApplication(QObject *parent) : QObject(parent),
-	pkmt_("192.168.0.200", 7300, parent),
-	ikns_("192.168.0.40", 7400, parent),
-	e4440a_m_("192.168.0.250", 5025, parent),
-	e4440a_a_("192.168.0.249", 5025, parent),
+	pkmt_("192.168.0.200", 7300),
+	ikns_("192.168.0.40", 7400),
 	server_settings_("kpa_mch2")
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ2");
 
 	signalObj = &SSignalClass::Instance();
 	SErrorLog::Instance().writeln(QString::number(6));
-	
+
+	connect(&pkmt_, SIGNAL(newPI8data(QByteArray)), this, SLOT(proceedPI8data(QByteArray)));
+	connect(&pkmt_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
+	connect(&ikns_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
 	connect(signalObj, SIGNAL(toProtocols(QString)), this, SIGNAL(toProtocols(QString)), Qt::DirectConnection);
@@ -103,6 +104,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	ikns_.moveToThread(rpc_slot_srv);
 
 	rpc_slot_srv->start();
+	
 	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
@@ -120,6 +122,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 
 	server_settings_.checkFile(makeSettingsList());
 	loadSettings();
+	pkmt_.moveToThread(&ksusrack_thread_);
+	ikns_.moveToThread(&ksusrack_thread_);
+	ksusrack_thread_.setObjectName("ksusRackThread");
+	ksusrack_thread_.start();
 }
 
 bool MApplication::connect_to_monitor()
@@ -129,7 +135,7 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = server_settings_.getSetting("IP_mon", "192.168.1.11").toString();
+		ip_str = server_settings_.getSetting("IP_mon", "127.0.0.1").toString();
 		slot_port = server_settings_.getSetting("Slot_mon", 20007).toInt();
 		signal_port = server_settings_.getSetting("Signal_mon", 20008).toInt();
 		int ask_code = CON_SUCCESS;
@@ -182,16 +188,6 @@ bool MApplication::ask_user(QString message)
 	if(proceed == false) \
 	return false;
 
-void MApplication::showKsusRackMessages(KsusRack &rack)
-{
-	if(rack.get_message_list().isEmpty())
-		return;
-	QString str;
-	foreach(str, rack.get_message_list())
-		toProtocol(str);
-	rack.clearMessageList();
-}
-
 int MApplication::checkKsusRackConnection(const KsusRack &rack)
 {
 	if(rack.state() == QAbstractSocket::UnconnectedState)
@@ -207,66 +203,66 @@ int MApplication::checkOsbArg(QVariantList arg)
 {
 	bool argument_error = false;
 	QList<quint8> imss_numbers;
-	if(arg.size() > 3)
+	if (arg.size() > 3)
 	{
 		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
 		return ARGUMENT_ERROR;
 	}
-	for(int i=0; i<arg.size(); i++)
+	for (int i = 0; i<arg.size(); i++)
 	{
 		QVariantList imss = arg[i].toList();
 
-		if(imss.size() != 7)
+		if (imss.size() != 7)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 7").arg(i + 1));
 			argument_error = true;
 			continue;
 		}
-		if(imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
+		if (imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i + 1));
 			argument_error = true;
 		}
 		else
 		{
-			if(i && imss_numbers.contains(imss[0].toUInt()))
+			if (i && imss_numbers.contains(imss[0].toUInt()))
 			{
-				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i+1));
-				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i+1));
+				toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i + 1));
+				toProtocol(QString("%1 настраиваемый ИМСС: номер ИМСС совпадает с уже заданным ранее").arg(i + 1));
 				argument_error = true;
 				break;
 			}
 			else
 				imss_numbers << imss[0].toUInt();
 		}
-		if(imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
+		if (imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_gs_speed_osb().contains(imss[2].toUInt()))
+		if (!pkmt_.get_gs_speed_osb().contains(imss[2].toUInt()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Скорость ГС").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_receive_mode_osb().contains(imss[3].toString()))
+		if (!pkmt_.get_receive_mode_osb().contains(imss[3].toString()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Режим приема").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Режим приема").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_clock_speed_shps().contains(imss[4].toReal()))
+		if (!pkmt_.get_clock_speed_shps().contains(imss[4].toString()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота ШПС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Частота ШПС").arg(i + 1));
 			argument_error = true;
 		}
-		if(imss[5].toUInt() < 1 || imss[5].toUInt() > 16)
+		if (imss[5].toUInt() < 1 || imss[5].toUInt() > 16)
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ ШПС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ ШПС").arg(i + 1));
 			argument_error = true;
 		}
-		if(!pkmt_.get_shps_struct().contains(imss[6].toString()))
+		if (!pkmt_.get_shps_struct().contains(imss[6].toString()))
 		{
-			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Структура ШПС").arg(i+1));
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Структура ШПС").arg(i + 1));
 			argument_error = true;
 		}
 	}
@@ -276,11 +272,11 @@ int MApplication::checkOsbArg(QVariantList arg)
 int MApplication::checkFreqArg(int nomer_imss, int nomer_lin)
 {
 	bool argument_error = false;
-	if(nomer_imss < 1 || nomer_imss > 3) {
+	if (nomer_imss < 1 || nomer_imss > 3) {
 		toProtocol("Недопустимое значение аргумента Номер ИМСС");
 		argument_error = true;
 	}
-	if(nomer_lin < 1 || nomer_lin > 46) {
+	if (nomer_lin < 1 || nomer_lin > 46) {
 		toProtocol("Недопустимое значение аргумента Номер линейки");
 		argument_error = true;
 	}
@@ -290,16 +286,11 @@ int MApplication::checkFreqArg(int nomer_imss, int nomer_lin)
 QMap<QString, QVariant> MApplication::makeSettingsList()
 {
 	QMap<QString, QVariant> map;
-	map["monitor/ip"] = "192.168.1.11";
+	map["monitor/ip"] = "127.0.0.1";
 	map["pk-mt/ip"] = "192.168.0.200";
 	map["pk-mt/port"] = 7300;
 	map["ikns/ip"] = "192.168.0.40";
 	map["ikns/port"] = 7400;
-	map["e4440a_m/ip"] = "192.168.0.250";
-	map["e4440a_m/port"] = 5025;
-	map["e4440a_a/ip"] = "192.168.0.249";
-	map["e4440a_a/port"] = 5025;
-	
 	return map;
 }
 
@@ -310,10 +301,34 @@ void MApplication::loadSettings()
 
 	ikns_.setIp(server_settings_.getSetting("ikns/ip").toString());
 	ikns_.setPort(server_settings_.getSetting("ikns/port").toUInt());
+}
 
-	e4440a_m_.setIp(server_settings_.getSetting("e4440a_m/ip").toString());
-	e4440a_m_.setPort(server_settings_.getSetting("e4440a_m/port").toUInt());
+// функции для работы с картой инструментов для класса MTOOLS
+int MApplication::addInstrument(QString name, QString ip, int port)
+{
+	if (instruments_map_.contains(name))
+	{
+		toProtocol(QString("Ошибка добавления инструмента %1: такой иструмент уже есть в списке").arg(name));
+		return ksus_rack_codes::error;
+	}
+	else
+	{
+		MTOOLS * device_pointer = new MTOOLS(ip, port);
+		device_pointer->moveToThread(&ksusrack_thread_);
+		instruments_map_.insert(name, device_pointer);
+		return ksus_rack_codes::success;
+	}
+}
 
-	e4440a_a_.setIp(server_settings_.getSetting("e4440a_a/ip").toString());
-	e4440a_a_.setPort(server_settings_.getSetting("e4440a_a/port").toUInt());
+int MApplication::removeInstrument(QString name)
+{
+	int res = instruments_map_.value(name)->sendCommand("disconnect", true);
+	if (res)
+		toProtocol(QString("Ошибка удаления инструмента %1: инструмент не отключен").arg(name));
+	else
+	{
+		instruments_map_.value(name)->deleteLater();
+		instruments_map_.remove(name);
+	}
+	return res;
 }

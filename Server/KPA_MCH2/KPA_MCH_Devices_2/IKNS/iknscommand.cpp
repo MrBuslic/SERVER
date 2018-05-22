@@ -6,47 +6,42 @@
 
 
 IknsCommand::IknsCommand() :
-	kop_(0),
-	message_block_(nullptr),
-	message_stream_(&message_block_, QIODevice::WriteOnly)
+	KsusRackCommand(),
+	kop_(0)
 {
-	message_stream_.setByteOrder(QDataStream::LittleEndian);
-	message_stream_.setVersion(QDataStream::Qt_4_3);
+	stream_.setByteOrder(QDataStream::LittleEndian);
 }
 
-IknsCommand::IknsCommand(quint8 kop)  :
-	kop_(kop),
-	message_block_(nullptr),
-	message_stream_(&message_block_, QIODevice::WriteOnly)
+IknsCommand::IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, bool chain, bool need_report, int report_timeout) :
+KsusRackCommand(number, name, arg, chain, need_report, report_timeout),
+	kop_(kop)
 {
-	message_stream_.setByteOrder(QDataStream::LittleEndian);
-	message_stream_.setVersion(QDataStream::Qt_4_3);
+	stream_.setByteOrder(QDataStream::LittleEndian);
 }
 
 IknsCommand::IknsCommand(const IknsCommand & obj) :
-	message_stream_(&message_block_, QIODevice::WriteOnly)
+	KsusRackCommand(obj)
 {
 	kop_ = obj.kop_;
-	if(obj.message_block_.size() == 0)
-		message_block_.resize(0);
-	else
-		message_block_ = obj.message_block_;
-	message_stream_.setByteOrder(QDataStream::LittleEndian);
-	message_stream_.setVersion(QDataStream::Qt_4_3);
-	if(message_stream_.device() != nullptr)
-		message_stream_.device()->seek(0);
+	stream_.setByteOrder(QDataStream::LittleEndian);
 }
 
 IknsCommand & IknsCommand::operator=(const IknsCommand & obj)
 {
-	if(this == &obj)
+	if (this == &obj)
 		return *this;
-	kop_ = obj.kop_;
-	if(obj.message_block_.size() == 0)
-		message_block_.resize(0);
+
+	number_ = obj.number_;
+	name_ = obj.name_;
+	arg_ = obj.arg_;
+	status_ = obj.status_;
+	if (obj.data_.size() == 0)
+		data_.resize(0);
 	else
-		message_block_ = obj.message_block_;
-	if(message_stream_.device() != nullptr)
-		message_stream_.device()->seek(0);
+		data_ = obj.data_;
+	if (stream_.device() != nullptr)
+		stream_.device()->seek(0);
+
+	kop_ = obj.kop_;
 	return *this;
 }

@@ -40,12 +40,12 @@ set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t-")
 
-SET(SOURCES main.cpp application.cpp kpa_mch_settings.cpp)
-SET(HEADERS application.h application_props.hpp SignalClass.h kpa_mch_settings.h)
+SET(SOURCES main.cpp application.cpp)
+SET(HEADERS application.h application_props.hpp)
 
 link_directories(${Boost_LIBRARY_DIRS} $ENV{VISA_HOME}/LIB/MSC ${SPO_BUILD_PATH}/lib)
 
-ADD_KPA_COMPONENTS(KPA_MCH_Devices_1 KPA_MCH_Operators_1 IBKUPI PK-SEP OKs ResMgr KPA_MCH_settings Counters)
+ADD_KPA_COMPONENTS(KPA_MCH_Devices_1 KPA_MCH_Operators_1 IBKUPI PK-SEP OKs ResMgr KPA_MCH_settings Counters KsusRack)
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${HEADERS})

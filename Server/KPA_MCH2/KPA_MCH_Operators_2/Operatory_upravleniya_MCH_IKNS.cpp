@@ -2,16 +2,18 @@
 
 int MApplication::PODKLYUCHIT_IKNS()
 {
-	int res = ikns_.connectToRack();
-	showKsusRackMessages(ikns_);
-	return res;
+	return ikns_.sendCommand("connect", true);
+	/*int res = ikns_.connectToRack();
+	//showKsusRackMessages(ikns_);
+	return res;*/
 }
 
 int MApplication::OTKLYUCHIT_IKNS()
 {
-	int res = ikns_.disconnectFromRack();
-	showKsusRackMessages(ikns_);
-	return res;
+	return ikns_.sendCommand("disconnect", true);
+	/*int res = ikns_.disconnectFromRack();
+	//showKsusRackMessages(ikns_);
+	return res;*/
 }
 
 int MApplication::NACHAT_RABOTU_IKNS()
@@ -20,9 +22,8 @@ int MApplication::NACHAT_RABOTU_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Начало работы");
-	res = ikns_.getReport();
-	showKsusRackMessages(ikns_);
+	res = ikns_.sendCommand("Начало работы", true);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -32,9 +33,8 @@ int MApplication::ZAVERSHIT_RABOTU_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Завершение работы");
-	res = ikns_.getReport();
-	showKsusRackMessages(ikns_);
+	res = ikns_.sendCommand("Завершение работы", true);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -49,9 +49,10 @@ int MApplication::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 	}
 
 	int res;
-	ikns_.sendCommand("Загрузить сценарий", NOMER_SCENARIYA);
-	res = ikns_.getReport(90000);
-	showKsusRackMessages(ikns_);
+	QVariantList arg;
+	arg.append(NOMER_SCENARIYA);
+	res = ikns_.sendCommand("Загрузить сценарий", true, arg);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -61,11 +62,11 @@ int MApplication::NACHAT_SEANS_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Начать сеанс");
-	res = ikns_.getReport();
+	res = ikns_.sendCommand("Начать сеанс", true);
+	
 	if(!res)
-		ikns_.set_show_ikns_reports(true);
-	showKsusRackMessages(ikns_);
+		ikns_.set_show_ikns_reports(true); // внимание
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -75,10 +76,10 @@ int MApplication::ZAVERSHIT_SEANS_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	ikns_.sendCommand("Завершить сеанс");
-	res = ikns_.getReport();
+	res = ikns_.sendCommand("Завершить сеанс", true);
+	//res = ikns_.getReport(3000);
 	ikns_.set_show_ikns_reports(false);
-	showKsusRackMessages(ikns_);
+	//showKsusRackMessages(ikns_);
 	return res;
 }
 
@@ -94,19 +95,19 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 	}
 	
 	int time = VREMYA_OZHIDANIYA;
-	ikns_.sendCommand("Проверить связь");
-	int res = ikns_.getReport();
+	int res = ikns_.sendCommand("Проверить связь", true);
+	//int res = ikns_.getReport();
 	if(!res)
 	{
-		while(ikns_.get_ikns_state() == 01 && (time > 0)) // Выполнение проверки
+		while ((ikns_.get_ikns_state() == 01 && (time > 0)) || (ikns_.get_ikns_state() == 04 && (time > 0))) // Выполнение проверки
 		{
 			if(time == VREMYA_OZHIDANIYA)
 				toProtocol("Идет выполнение проверки...");
-			Sleep(5000);
-			showKsusRackMessages(ikns_);
+			ikns_.smartSleep(5000);
+			//showKsusRackMessages(ikns_);
 			time -= 5;
-			ikns_.sendCommand("Проверить связь");
-			res = ikns_.getReport();
+			res = ikns_.sendCommand("Проверить связь", true);
+			//res = ikns_.getReport();
 			if(res)
 				return res;
 		}
@@ -117,15 +118,15 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 			return DRIVER_ERROR;
 		}
 
-		showKsusRackMessages(ikns_);
+		//showKsusRackMessages(ikns_);
 		switch(ikns_.get_ikns_state())
 		{
 		case 02: toProtocol("Сценарий проверки завершен успешно");
 				 return SUCCESS;
 		case 03: toProtocol("Ошибка завершения сценария проверки");		
 				 return DRIVER_ERROR;
-		case 04: toProtocol("Получено донесение \"Готов к работе\"");		
-				 return DRIVER_ERROR;
+		/*case 04: toProtocol("Получено донесение \"Готов к работе\"");		
+				 return DRIVER_ERROR;*/
 		case 05: toProtocol("Получено донесение \"Не готов к работе\"");		
 				 return DRIVER_ERROR;
 		default: return DRIVER_ERROR;
@@ -185,17 +186,53 @@ int MApplication::VYPOLNIT_SCENARIJ_IKNS(int NOMER_SCENARIYA, int VREMYA_OZHIDAN
 
 int MApplication::PEREDAT_MASSIV_MDI(QVariantList SD1)
 {
-	return SUCCESS;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 128)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 128");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("Массив МДИ", true, SD1);
+
+	return res;
 }
 
-int MApplication::PEREDAT_MASSIV_MKI(QVariantList SD1_)
+int MApplication::PEREDAT_MASSIV_MKI(QVariantList SD1)
 {
-	return SUCCESS;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 20)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 20");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("Массив МКИ", true, SD1);
+
+	return res;
 }
 
 int MApplication::PEREDAT_IOK_BALOI(QVariantList SD1)
 {
-	return SUCCESS;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 13)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 13");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("ИОК БАЛОИ", true, SD1);
+
+	return res;
 }
 
 int MApplication::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
@@ -205,5 +242,17 @@ int MApplication::KONTROL_BALOI_ZAVERSHEN(QString REZULTAT)
 
 int MApplication::PEREDAT_MASSIV_KPI(QVariantList SD1)
 {
-	return NOT_IMPLEMENTED;
+	if (checkKsusRackConnection(ikns_))
+		return LOGIC_ERROR;
+
+	if (SD1.size() > 803)
+	{
+		toProtocol("Недопустимое количество слов данных, максимум 803");
+		return ARGUMENT_ERROR;
+	}
+
+	int res;
+	res = ikns_.sendCommand("Массив КПИ", true, SD1);
+	
+	return res;
 }

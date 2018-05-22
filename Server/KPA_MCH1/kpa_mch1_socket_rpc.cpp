@@ -95,15 +95,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VYDAT_KU_S(QString, QString)"] = &Socket_RPC_SLOT_Object::VYDAT_KU_S;
 		operators_map["NACHAT_VYDACHU_SEK_METOK(QString)"] = &Socket_RPC_SLOT_Object::NACHAT_VYDACHU_SEK_METOK;
 		operators_map["OSTANOVIT_VYDACHU_SEK_METOK()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_VYDACHU_SEK_METOK;
-		operators_map["NACHAT_PRIEM_ZAPROS_13(QString)"] = &Socket_RPC_SLOT_Object::NACHAT_PRIEM_ZAPROS_13;
-		operators_map["OSTANOVIT_PRIEM_ZAPROS_13()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PRIEM_ZAPROS_13;
-		operators_map["PEREDAT_SOOBSHH_BALOI(int, QVariantList)"] = &Socket_RPC_SLOT_Object::PEREDAT_SOOBSHH_BALOI;
-		operators_map["PRINYAT_SOOBSHH_BALOI(int, int)"] = &Socket_RPC_SLOT_Object::PRINYAT_SOOBSHH_BALOI;
-		operators_map["VKLYUCHIT_CIKL_OPROS()"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_CIKL_OPROS;
+		operators_map["VYDAT_DIR(QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::VYDAT_DIR;
+		operators_map["ZHDAT_SOOBSHHENIE_CBK(int, QString, int, int)"] = &Socket_RPC_SLOT_Object::ZHDAT_SOOBSHHENIE_CBK;
+		operators_map["RAZRESHIT_PRERYV(QVariantList)"] = &Socket_RPC_SLOT_Object::RAZRESHIT_PRERYV;
 		operators_map["ZAGRUZIT_DANNYE_PI8(QString)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_DANNYE_PI8;
-		operators_map["NACHAT_PEREDACHU_PI8(int, QVariantList)"] = &Socket_RPC_SLOT_Object::NACHAT_PEREDACHU_PI8;
+		operators_map["NACHAT_PEREDACHU_PI8(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::NACHAT_PEREDACHU_PI8;
 		operators_map["OSTANOVIT_PEREDACHU_PI8()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PEREDACHU_PI8;
-		operators_map["OZHIDANIE_OKONCHANIYA_PI8(int)"] = &Socket_RPC_SLOT_Object::OZHIDANIE_OKONCHANIYA_PI8;
 		operators_map["KONTROL_OK(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_OK;
 		operators_map["KONTROL_OKK(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_OKK;
 		operators_map["CHTENIE_OK(QVariantList&, QVariantList)"] = &Socket_RPC_SLOT_Object::CHTENIE_OK;
@@ -118,10 +115,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["OZHIDANIE(double, QString)"] = &Socket_RPC_SLOT_Object::OZHIDANIE;
 		operators_map["OBNULENIE_SCHETCHIKA(QVariantList)"] = &Socket_RPC_SLOT_Object::OBNULENIE_SCHETCHIKA;
 		operators_map["CHTENIE_SCHETCHIKA(QString, int&)"] = &Socket_RPC_SLOT_Object::CHTENIE_SCHETCHIKA;
+		operators_map["newSEPdata(QString)"] = &Socket_RPC_SLOT_Object::newSEPdata;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		operators_map["MKO_buf()"] = &Socket_RPC_SLOT_Object::MKO_buf;
 		operators_map["prop_OS()"] = &Socket_RPC_SLOT_Object::prop_OS;
+		operators_map["IBEP_P()"] = &Socket_RPC_SLOT_Object::IBEP_P;
+		operators_map["SEP_P()"] = &Socket_RPC_SLOT_Object::SEP_P;
+		operators_map["SEP_I()"] = &Socket_RPC_SLOT_Object::SEP_I;
+		operators_map["SEP_U()"] = &Socket_RPC_SLOT_Object::SEP_U;
 	}
 
 	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
@@ -169,7 +171,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(timeStamp(QString&)), this, SLOT(timeStamp(QString&)));
 		disconnect(app, SIGNAL(QueryOption(QString, int&)), this, SLOT(QueryOption(QString, int&)));
 		disconnect(app, SIGNAL(toProtocols(QString)), this, SLOT(toProtocols(QString)));
-		disconnect(app, SIGNAL(toLogs(QString)), this, SLOT(toLogs(QString)));
+		disconnect(app, SIGNAL(toLogs(QString, int)), this, SLOT(toLogs(QString, int)));
 		disconnect(app, SIGNAL(toLogsList(QVariantList)), this, SLOT(toLogsList(QVariantList)));
 		disconnect(app, SIGNAL(changeStatus(QString, QString, QString)), this, SLOT(changeStatus(QString, QString, QString)));
 		disconnect(app, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(emitAskReconnect(QString, int&)));
@@ -186,8 +188,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("QueryOption(QString, int&)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(toProtocols(QString)), this, SLOT(toProtocols(QString)), Qt::DirectConnection);
 		data_map.insert("toProtocols(QString)", std::shared_ptr<SignalData>(new SignalData()));
-		connect(app, SIGNAL(toLogs(QString)), this, SLOT(toLogs(QString)), Qt::DirectConnection);
-		data_map.insert("toLogs(QString)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(toLogs(QString, int)), this, SLOT(toLogs(QString, int)), Qt::DirectConnection);
+		data_map.insert("toLogs(QString, int)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(toLogsList(QVariantList)), this, SLOT(toLogsList(QVariantList)), Qt::DirectConnection);
 		data_map.insert("toLogsList(QVariantList)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(changeStatus(QString, QString, QString)), this, SLOT(changeStatus(QString, QString, QString)), Qt::DirectConnection);
@@ -395,15 +397,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocols finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::toLogs(QString message)
+	void Socket_RPC_SIGNAL_Object::toLogs(QString message, int msgType)
 	{
-		auto& descriptor = *data_map["toLogs(QString)"].get();
+		auto& descriptor = *data_map["toLogs(QString, int)"].get();
 		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
-		tmp_stream << QString("toLogs(QString)");
+		tmp_stream << QString("toLogs(QString, int)");
 		tmp_stream << message;
+		tmp_stream << msgType;
 		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLogs").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -983,46 +986,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::NACHAT_PRIEM_ZAPROS_13(QVariantList& _values)
+	QVariant Socket_RPC_SLOT_Object::VYDAT_DIR(QVariantList& _values)
 	{
 		try
 		{
-			QString KANAL = _values.at(0).value<QString>();
-			int res = app->NACHAT_PRIEM_ZAPROS_13(KANAL);
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::OSTANOVIT_PRIEM_ZAPROS_13(QVariantList& _values)
-	{
-		try
-		{
-			int res = app->OSTANOVIT_PRIEM_ZAPROS_13();
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::PEREDAT_SOOBSHH_BALOI(QVariantList& _values)
-	{
-		try
-		{
-			int KOD_SOOBSHHENIYA = _values.at(0).value<int>();
+			QVariantList KS1 = _values.at(0).value<QVariantList>();
 			QVariantList SD1 = _values.at(1).value<QVariantList>();
-			int res = app->PEREDAT_SOOBSHH_BALOI(KOD_SOOBSHHENIYA, SD1);
+			int VREMYA_OZHIDANIYA = _values.at(2).value<int>();
+			int res = app->VYDAT_DIR(KS1, SD1, VREMYA_OZHIDANIYA);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1034,13 +1005,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::PRINYAT_SOOBSHH_BALOI(QVariantList& _values)
+	QVariant Socket_RPC_SLOT_Object::ZHDAT_SOOBSHHENIE_CBK(QVariantList& _values)
 	{
 		try
 		{
 			int KOD_SOOBSHHENIYA = _values.at(0).value<int>();
-			int VREMYA_OZHIDANIYA = _values.at(1).value<int>();
-			int res = app->PRINYAT_SOOBSHH_BALOI(KOD_SOOBSHHENIYA, VREMYA_OZHIDANIYA);
+			QString INFO = _values.at(1).value<QString>();
+			int PODADRES = _values.at(2).value<int>();
+			int VREMYA_OZHIDANIYA = _values.at(3).value<int>();
+			int res = app->ZHDAT_SOOBSHHENIE_CBK(KOD_SOOBSHHENIYA, INFO, PODADRES, VREMYA_OZHIDANIYA);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1052,11 +1025,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::VKLYUCHIT_CIKL_OPROS(QVariantList& _values)
+	QVariant Socket_RPC_SLOT_Object::RAZRESHIT_PRERYV(QVariantList& _values)
 	{
 		try
 		{
-			int res = app->VKLYUCHIT_CIKL_OPROS();
+			QVariantList N1 = _values.at(0).value<QVariantList>();
+			int res = app->RAZRESHIT_PRERYV(N1);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1089,7 +1063,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			int REZHIM_VYDACHI = _values.at(0).value<int>();
+			QString REZHIM_VYDACHI = _values.at(0).value<QString>();
 			QVariantList NOMER_KANALA1_KODY_UPRAVLENIYA1 = _values.at(1).value<QVariantList>();
 			int res = app->NACHAT_PEREDACHU_PI8(REZHIM_VYDACHI, NOMER_KANALA1_KODY_UPRAVLENIYA1);
 			return res;
@@ -1108,23 +1082,6 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OSTANOVIT_PEREDACHU_PI8();
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			return 1;
-		}
-		catch(...)
-		{
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::OZHIDANIE_OKONCHANIYA_PI8(QVariantList& _values)
-	{
-		try
-		{
-			int VREMYA_OZHIDANIYA = _values.at(0).value<int>();
-			int res = app->OZHIDANIE_OKONCHANIYA_PI8(VREMYA_OZHIDANIYA);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1390,6 +1347,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
+	QVariant Socket_RPC_SLOT_Object::newSEPdata(QVariantList& _values)
+	{
+		try
+		{
+			QString sep_string = _values.at(0).value<QString>();
+			app->newSEPdata(sep_string);
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			return 0;
+		}
+		catch(...)
+		{
+			return 0;
+		}
+	}
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 	QVariant Socket_RPC_SLOT_Object::MKO_buf(QVariantList& _values)
@@ -1399,5 +1373,21 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	QVariant Socket_RPC_SLOT_Object::prop_OS(QVariantList& _values)
 	{
 		return app->get_OS();
+	}
+	QVariant Socket_RPC_SLOT_Object::IBEP_P(QVariantList& _values)
+	{
+		return app->get_OS();
+	}
+	QVariant Socket_RPC_SLOT_Object::SEP_P(QVariantList& _values)
+	{
+		return app->get_SEP_P();
+	}
+	QVariant Socket_RPC_SLOT_Object::SEP_I(QVariantList& _values)
+	{
+		return app->get_SEP_I();
+	}
+	QVariant Socket_RPC_SLOT_Object::SEP_U(QVariantList& _values)
+	{
+		return app->get_SEP_U();
 	}
 

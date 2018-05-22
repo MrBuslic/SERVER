@@ -4,18 +4,17 @@
 #define IKNSCOMMAND_H_
 
 #include <QDataStream>
-//#include <QString>
 #include <QStringList>
+#include "ksusrack.h"
 
 
-struct IknsCommand
+struct IknsCommand : public KsusRackCommand
 {
 public:
+	typedef std::shared_ptr<IknsCommand> Ptr;
 	quint8 kop_;
-	QByteArray message_block_;
-	QDataStream message_stream_;
 	IknsCommand();
-	IknsCommand(quint8 kop);
+	IknsCommand(QObject *parent, quint16 number, QString name, quint8 kop, QVariantList arg, bool chain, bool need_report, int report_timeout);
 	IknsCommand(const IknsCommand & obj);
 	IknsCommand & IknsCommand::operator=(const IknsCommand & obj);
 };

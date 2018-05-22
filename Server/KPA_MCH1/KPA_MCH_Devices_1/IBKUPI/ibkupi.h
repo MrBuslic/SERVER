@@ -7,8 +7,8 @@
 #include <QDataStream>
 #include <QVariantList>
 #include <QQueue>
+#include <QTimer>
 #include "ibkupicommand.h"
-#include "ibkupireport.h"
 #include "ksusrack.h"
 
 // Добавлено для совместимости с классом OKFormer из МКПА
@@ -20,99 +20,86 @@ class Ibkupi : public KsusRack
 
 public:
 	Ibkupi(const QString &ip, quint16 port, QObject *parent = 0);
+	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void set_mko_line(quint8 mko_line) { mko_line_ = mko_line; }
 	QString get_mko_line_str() { return (mko_line_ ? "Р" : "О"); }
-	const QVariantList &get_mko_bufer() const { return mko_bufer_; }
-	const quint16 get_os() const { return os_; }
-	QString get_mko_bufer_str();
-	void set_expected_baloi_message(quint16 message_code) { expected_baloi_message_ = message_code; }
-	//const quint32 increase_baloi_rns() { return ++baloi_rns_; }
-	// 01, 02, 10, 11, 20, 30, 31, 32, 33, 41, 42, 50, 51, 52, 53_3, 54
-	int sendCommand(QString name, quint32 additional_block_1 = 0, quint32 additional_block_2 = 0);
-	// 13, 15, 53_1, 53_2, 56
-	int sendCommand(QString name, quint32 additional_block_1, char *filename, quint32 additional_block_2 = 0, quint32 additional_block_3 = 0);
-	// 12
-	int sendCommand(QString name, bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number, QList<quint16> &data_words = QList<quint16>());
-	// 14, 40
-	int sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, QByteArray &data_array);
-	// 55
-	int sendCommand(QString name, quint32 additional_block_1, quint32 additional_block_2, quint32 additional_block_3, QList<quint16> &data_words = QList<quint16>());
-	int getReport(const QString &name, int waiting_time_max = 30000, quint16 expected_data = 0);
+	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
+	const quint16 get_os(quint8 index) const { return os_[index]; }
+	QString makeSdString(QList<quint16> sd);
+	QString makeBaloiString(quint16 crc, quint16 ticket, QList<quint16> sd) { return QString("КС 0x%1; Квитанция 0x%2\n%3").arg(sdToString(crc), sdToString(ticket), makeSdString(sd)); }
 	quint16 makeMkoCommandWord(bool read_mode, quint8 address, quint8 subaddress, quint8 sd_number);
-	void makeBaloiMessage(QList<quint16> &baloi_message, const quint16 message_code, const QVariantList &data_words);
-	QList<quint16> makeCodeSev();
 	const QMap<QString, quint16> &get_relay_command_list() const { return relay_command_list_; }
-	const QMap<QString, quint16> &get_message_to_baloi_list() const { return message_to_baloi_list_; }
-	const QMap<QString, quint16> &get_message_from_baloi_list() const { return message_from_baloi_list_; }
 	const QMap<QString, quint8> &get_mko_line_list() const { return mko_line_list_; }
 	const QMap<QString, quint8> &get_relay_channel_list() const { return relay_channel_list_; }
 	const QMap<QString, quint8> &get_sec_marks_channel_list() const { return sec_marks_channel_list_; }
-	const QMap<QString, quint8> &get_request13_channel_list() const { return request13_channel_list_; }
+	//const QMap<QString, quint8> &get_request13_channel_list() const { return request13_channel_list_; }
 	const QMap<QString, quint16> &get_f4commands_list() const { return f4commands_; }
 	const QMap<QString, quint16> &get_temp_sens_sd_list() const { return temp_sens_sd_list_; }
 	const QMap<QString, quint16> &get_temp_sens_byte_list() const { return temp_sens_byte_list_; }
-	QList<int> get_message_to_baloi();
-	QList<int> get_message_from_baloi();
-	const QList<int> message_to_baloi_;
-	const QList<int> message_from_baloi_;
+	QByteArray pi8_data_to_ibkupi;
 	
 private:
 	void createCommandList();
 	void createReportList();
-	void createBaloiMaps();
+	void createReportListReverse();
 	void createRelayCommandList();
 	void createIbkupiParametersList();
 	void createParametersLists();
-	bool writeReportToQueue(QDataStream &socket_stream);
-	bool checkIgnoredBaloiMessage(const IbkupiReport &new_report);
-	void processReport(const QString &name, quint16 expected_data = 0);
+	int processReport(KsusRackCommand::Ptr command);
 	void processIbkupiState(QDataStream &message_stream);
 	bool check_field(quint32 mask, quint32 state, bool mode); //для проверки состояния ИБКУПИ
 	void processRelayCommandSent(QDataStream &message_stream);
-	void processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word);
-	void processMkoMessagePaketSent(QDataStream &message_stream);
-	void processBaloiTicket(QDataStream &message_stream);;
+	void processMkoMessageSent(QDataStream &message_stream, quint16 expected_command_word, quint8 index);
+	void processMkoMessagePacketSent(QDataStream &message_stream, QList<quint16> command_words, quint8 index);
+	void processBaloiTicket(QDataStream &message_stream, quint16 expected_message_code);
 	void processBaloiMessage(QDataStream &message_stream);
-	void processParameterValue(QDataStream &message_stream);
+	void processParameterValue(QDataStream &message_stream, quint8 index);
+	int sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time);
+	QString sdToString(quint16 sd) { return QString("%1").arg(sd, 4, 16, QChar('0')).toUpper(); }
+	quint16 addMkoMessageDataBlock(QDataStream &message_stream, QVariantList arg);
+	QString makeLogString(const quint16 command_word, const quint16 answer_word, QList<quint16> sd = QList<quint16>());
 	quint8 mko_line_; // 0 - основная, 1 - резервная
 	QMap<QString, quint8> mko_line_list_;
 	QMap<QString, quint8> relay_channel_list_;
 	QMap<QString, quint8> sec_marks_channel_list_;
-	QMap<QString, quint8> request13_channel_list_;
+	//QMap<QString, quint8> request13_channel_list_;
 	QMap<quint16, QString> answer_word_flags_;
 	QMap<QString, quint16> f4commands_;
-	QVariantList mko_bufer_;
-	quint16 os_;
+	QVariantList mko_bufer_[2]; // Два буфера МКО. Первый - для команд, выдаваемых через операторы. Второй - для имитатора ЦБК.
+	quint16 os_[2]; // Два ОС. Первое - для команд, выдаваемых через операторы. Второе - для имитатора ЦБК.
 	QMap<QString, IbkupiCommand> command_list_;
-	QMap<QString, quint16> report_list_;
-	QQueue<IbkupiReport> report_queue_;
-	QMap<QString, quint16> message_to_baloi_list_;
-	QMap<QString, quint16> message_from_baloi_list_;
-	quint16 ignored_baloi_messages_[5];
-	QStringList baloi_requests_;
+	QMap<QString, quint8> report_list_;
+	QMap<quint16, QString> report_list_reverse_;
 	QMap<QString, quint16> relay_command_list_;
 	QMap<quint16, QList<quint16>> ibkupi_parameters_list_;
+	// КС МКО сообщения, СД последнего отправленного МКО сообщения с таким КС
+	QMap<quint16, QList<quint16>> last_sd_sent_;
+	// Код сообщения БАЛОИ, все СД последнего отправленного сообщения БАЛОИ с таким кодом
+	QMap<quint16, QList<quint16>> sent_baloi_message_;
+	QList<quint16> mko_packet_command_words_;
 	// Название датчика - Подадрес
 	QMap<QString, quint16> temp_sens_sd_list_;
 	// Название датчика - Байт СД(1, 2)
 	QMap<QString, quint16> temp_sens_byte_list_;
 	quint32 ibkupi_state_;
-	quint8 report_kop_;
-	ERROR_CODES report_check_;
-	IbkupiCommand last_command_;
+	//quint8 report_kop_;
+	ksus_rack_codes report_check_;
+	IbkupiCommand::Ptr last_command_;
 	quint16 incoming_report_size_;
-	quint16 sent_baloi_message_;
-	quint16 expected_baloi_message_;
-	quint16 baloi_rns_;
-	//массив для последнего сообщения БАЛОИ пересланного ИБКУПИ
-	QByteArray last_baloi_msg_;
-	quint16 baloi_msg_block_size_;
+	
+	
+protected:
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int waiting_report = 30000);
+	virtual QString receive();
 
-private slots:
-	virtual int send();
-	virtual void receive();
-	virtual void connectionTerminated();
+public slots:
+	void setMkoBufer(QVariantList sd) { mko_bufer_[0] = sd; }
+
+private slots :
+	void processMessage(QByteArray data);
+
+signals:
+	void baloiMessages(quint16 ticket, QList<quint16> sd);
 };
-
 
 #endif
