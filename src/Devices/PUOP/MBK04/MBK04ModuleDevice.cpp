@@ -40,7 +40,10 @@ bool MBK04ModuleDevice::set_output_freq(float _freq)
 
 void MBK04ModuleDevice::set_ols_data(int num, int _periods, const QByteArray& _mask, const QByteArray& _values)
 {
-	olses[num]->set_data(_periods, _mask, _values);
+	if (olses[num] != boost::shared_ptr<OLSModuleDevice>())
+		olses[num]->set_data(_periods, _mask, _values);
+	else
+		throw std::exception("Обращение к неназначенному ОЛС");
 }
 
 void MBK04ModuleDevice::start_gen()
