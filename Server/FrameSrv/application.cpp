@@ -7,6 +7,7 @@
 #pragma warning (pop)
 #include "comappFrame_socket_rpc.h"
 
+
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
 {
 	for (int i = 0; i < m_list.count(); ++i)
@@ -67,7 +68,7 @@ MApplication::MApplication(QObject *parent)
 	QString ip_str = m_config.GetString("comappFrame_server_ip", "");
 	int slot_port = m_config.GetInt("comappFrame_server_slot_port", 20005);
 	int signal_port = m_config.GetInt("comappFrame_server_signal_port", 20006);
-	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
@@ -76,6 +77,14 @@ MApplication::MApplication(QObject *parent)
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
 
+	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
+	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
+
+	slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_comapp1_SLOT_Thread());
+	signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_comapp1_SIGNAL_Thread());
+
+	srv1_connection = new SrvData(slot_thr, signal_thr);
+	
 	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 
 	disconnect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)));
@@ -199,8 +208,43 @@ bool MApplication::connect_to_monitor()
 			/*QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));
 			QObject::connect(signalObj,				SIGNAL(timeStamp(QString&)),		mon, SLOT(timeStamp(QString&)));*/
 		}
-		return true;
 
+		ask_code = CON_SUCCESS;
+
+		QString srv1_ip_str = m_config.GetString("comapp1_server_ip", "192.168.1.101");
+		int srv1_slot_port = m_config.GetInt("comapp1_server_slot_port", 20001);
+		int srv1_signal_port = m_config.GetInt("comapp1_server_signal_port", 20002);
+
+		while (!srv1_connection->connect_to_srv(srv1_ip_str, srv1_slot_port, srv1_signal_port))
+		{
+			ask_code = CON_NEXT;
+			emit emitAskReconnect("первым сервером со стороны кадрового сервера", ask_code);
+
+			if (ask_code == CON_CANCEL)//кнопка "отмена"
+				return false;
+
+			if (ask_code == CON_NEXT)//кнопка "продолжить"
+			{
+				toLog("Ошибка при соединении с первым сервером со стороны кадрового сервера");
+				break;
+			}
+		}
+		if (ask_code == CON_SUCCESS)
+		{
+
+			toLog("Сервер обработки кадровой информации: Соединение с первым сервером успешно установленно");
+
+			connect(this, SIGNAL(dataFromFrame(QVariantList)), srv1_connection->getSLOTObj().get(),
+				SLOT(dataFromFrameSlot(QVariantList)));
+			connect(srv1_connection->getSIGNALObj().get(), SIGNAL(kpiSend()), this, SLOT(kpiSended()));
+			connect(srv1_connection->getSIGNALObj().get(), SIGNAL(stopSendFrameInf()), this, SLOT(stopSendFrameInf()));
+
+			connect(srv1_connection->getSIGNALObj().get(), SIGNAL(imitInfUpdated(QVariantList, int)),
+				this, SLOT(imitInfUpdate(QVariantList, int)));
+		}
+
+
+		return true;
 	}
 	catch(std::exception& err)
 	{

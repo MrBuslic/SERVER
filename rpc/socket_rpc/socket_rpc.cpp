@@ -220,6 +220,27 @@ bool SrvData::connect_to_srv()
 	return true;
 }
 
+bool SrvData::connect_to_srv(const QString& ip, int slot_port, int signal_port)
+{
+	if (!slot_thr->isRunning())
+	{
+		slot_thr->set_connection_params(ip, slot_port);
+		slot_thr->start();
+	}
+	if (!slot_thr->wait_connected(3))
+		return false;
+
+	if (!signal_thr->isRunning())
+	{
+		signal_thr->set_connection_params(ip, signal_port);
+		signal_thr->start();
+	}
+
+	if (!signal_thr->wait_connected(3))
+		return false;
+
+	return true;
+}
 ServerInterface::ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr,
 	std::shared_ptr<RPC_SIGNAL_Thread> _signal_thr)
 	: slot_thr(_slot_thr), signal_thr(_signal_thr)

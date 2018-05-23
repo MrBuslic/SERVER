@@ -301,7 +301,7 @@ signals:
 
 		void keepAlive();
 
-		void newPI8datas(QByteArray new_data);
+		void newPI8datas(QVariant new_data);
 };
 
 // Вывод сообщения в лог + возврат кода

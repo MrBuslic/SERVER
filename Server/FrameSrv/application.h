@@ -16,7 +16,7 @@
 #pragma warning (pop)
 
 #include "Counters.hpp"
-
+#include "../Srv1/comapp1_rpc.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -395,6 +395,7 @@ signals:
 
 	void keepAlive();
 private:
+	SrvData* srv1_connection;
 	int setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, int& N);
 	void checkFramesCount(const QString& cur_mode, int& receive, int& N);
 	void clearVchList();

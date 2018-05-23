@@ -39,6 +39,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comappFrame_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/comappFrame_socket_rpc.cpp
 					${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
                     ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.cpp
+					${PROJECT_SOURCE_DIR}/../Srv1/comapp1_rpc.h
+					${PROJECT_SOURCE_DIR}/../Srv1/comapp1_rpc.cpp
 )
 
 fullyremove_impl(KPRM KPRMModule.cpp)

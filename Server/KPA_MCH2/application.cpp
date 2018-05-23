@@ -96,7 +96,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	ip_str = server_settings_.getSetting("kpa_mch2_server_ip", "").toString();
 	slot_port = server_settings_.getSetting("kpa_mch2_server_slot_port", 20011).toInt();
 	signal_port = server_settings_.getSetting("kpa_mch2_server_signal_port", 20012).toInt();
-	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 

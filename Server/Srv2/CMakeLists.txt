@@ -48,6 +48,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.h
                     ${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.cpp
                     ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
                     ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.cpp
+					${PROJECT_SOURCE_DIR}/../KPA_MCH2/kpa_mch2_rpc.h
+					${PROJECT_SOURCE_DIR}/../KPA_MCH2/kpa_mch2_rpc.cpp
 )
 
 SET(OPERATORS)

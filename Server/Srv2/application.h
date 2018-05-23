@@ -18,6 +18,9 @@
 #include "Counters.hpp"
 
 #include "threads.hpp"
+
+#include "../KPA_MCH2/kpa_mch2_rpc.h"
+
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
 //	#pragma comment(lib, "libboost_system-vc100-mt-gd-1_47.lib")
@@ -77,7 +80,7 @@ enum ERROR_CODES
 
 #include <windows.h>
 
-
+#include "../KPA_MCH2/kpa_mch2_rpc.h"
 
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
@@ -509,6 +512,8 @@ public slots:
 	void getStatus();	
 	///Соединение с монитором
 	bool connect_to_monitor();
+
+	void newPI8datas(QVariant new_data);
 signals:
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
@@ -575,6 +580,7 @@ signals:
 	void NPKError(int code, QString msg);
 	void kp100_u(double u);
 private:
+	SrvData* kpa_mch_connection;
 	QList<int> oks_on_npk;
 	QMap<int, int> kontrol_ads_chans;
 	QString KU_Mode;

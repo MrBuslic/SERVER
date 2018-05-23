@@ -147,6 +147,7 @@ public:
 		return signal_thr;
 	}
 	bool connect_to_srv();
+	bool connect_to_srv(const QString& ip, int slot_port, int signal_port);
 private:
 	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
 	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
