@@ -42,12 +42,12 @@ bool DummyRomInterface::CommitWriteOps()
 }
 
 
-/////// Р РµР°Р»РёР·Р°С†РёСЏ RomInteractionInterface РґР»СЏ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ РїРѕ РњРљРћ
+/////// Реализация RomInteractionInterface для взаимодействия по МКО
 
 int MkoRomInterface::GetCommandTimeout(MkoRomInterface::Command_Timeout cmd)
 {
 	QString cmdKey;
-	static SettingsManager config("Cometa", "РЎРџРћ РњРљРџРђ РґР»СЏ Р‘РљРЈРџР");
+	static SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
 
 	switch(cmd)
 	{
@@ -94,9 +94,14 @@ bool MkoRomInterface::BlockRead(ULONG *block, ULONG startAddr, ULONG sizeW)
 
 bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 {
+	if (sizeW == 0)
+	{
+		MessageOut("Пропуск пустого блока 0x%X(+0x%X)", startAddr, sizeW * 4);
+		return true;
+	}
 	startAddr = startAddr & ROM_ADDRESS_MASK; // fuck you submicron
 
-	MessageOut("Р—Р°РїРёСЃСЊ Р±Р»РѕРєР° РїРѕ Р°РґСЂРµСЃСѓ 0x%X(+0x%X)", startAddr, sizeW * 4);
+	MessageOut("Запись блока по адресу 0x%X(+0x%X)", startAddr, sizeW * 4);
 
 	ULONG endAddr=startAddr + sizeW * 4;
 	if ((startAddr < ROM_ADDRESS_MIN) || (startAddr > ROM_ADDRESS_MAX))
@@ -107,7 +112,7 @@ bool MkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG sizeW)
 	std::copy(block, block + sizeW, std::back_inserter(dataCopy->data));
 
 	rawDataBlocks.append(dataCopy);
-	MessageOut("Р”Р°РЅРЅС‹Рµ РґРѕР±Р°РІР»РµРЅС‹ РІ Р±СѓС„РµСЂ");
+	MessageOut("Данные добавлены в буфер");
 
 	return true;
 };
@@ -117,7 +122,7 @@ void MkoRomInterface::ProcessDataBlocks()
 	for (auto it=rawDataBlocks.begin(); it!=rawDataBlocks.end(); ++it)
 	{
 		RawDataBuf* pBuf = it->get();
-		MessageOut("РђРЅР°Р»РёР· Р±Р»РѕРєР° @0x%X (+0x%X)", pBuf->address, pBuf->data.size() * 4);
+		MessageOut("Анализ блока @0x%X (+0x%X)", pBuf->address, pBuf->data.size() * 4);
 
 		int startAddr = pBuf->address;
 		int endAddr = pBuf->endAddress();
@@ -128,7 +133,7 @@ void MkoRomInterface::ProcessDataBlocks()
 			bool looping = true;
 			while (looping)
 			{
-				MessageOut("Р Р°Р·РґРµР»РµРЅРёРµ Р±Р»РѕРєР°");
+				MessageOut("Разделение блока");
 				int splitBound = (startAddr / ROM_SECTOR_SIZE + 1) * ROM_SECTOR_SIZE;
 				if (splitBound > endAddr)
 				{
@@ -150,7 +155,7 @@ void MkoRomInterface::ProcessDataBlocks()
 		}
 		else
 		{
-			MessageOut("РЎРѕС…СЂР°РЅРµРЅРёРµ Р±Р»РѕРєР°");
+			MessageOut("Сохранение блока");
 			getSector(startSector)->push_back(MkoBuf::Ptr(new MkoBuf(*pBuf)));
 		}
 	}
@@ -160,7 +165,7 @@ void MkoRomInterface::ProcessDataBlocks()
 		//[&](const tDataBatch::Iterator& it)
 	{
 		//tSectorDataPtr pSectData = it.value();
-		MessageOut("РЎРѕСЂС‚РёСЂРѕРІРєР° СЃРµРіРјРµРЅС‚РѕРІ РІ СЃРµРєС‚РѕСЂР°С…");
+		MessageOut("Сортировка сегментов в секторах");
 		std::sort(pSectData->begin(), pSectData->end(), 
 			[](const MkoRomInterface::MkoBuf::Ptr& a, const MkoRomInterface::MkoBuf::Ptr& b)
 			{
@@ -173,18 +178,18 @@ bool MkoRomInterface::CommitWriteOps()
 {
 	try
 	{
-		MessageOut("РћР±СЂР°Р±РѕС‚РєР° Р·Р°РїРёСЃС‹РІР°РµРјС‹С… РґР°РЅРЅС‹С…");
+		MessageOut("Обработка записываемых данных");
 		ProcessDataBlocks();
 
-		MessageOut("Р—Р°РїРёСЃСЊ РґР°РЅРЅС‹С…");
+		MessageOut("Запись данных");
 		std::for_each(processedDataBlocks.begin(), processedDataBlocks.end(), 
 			[&](const tSectorDataPtr& pSectData)
 			//[&](const tDataBatch::Iterator& it)
 		{
 			//tSectorDataPtr pSectData = it.value();
-			// РЎР±СЂРѕСЃ
-			// Р’Р«Р”РђРўР¬_Р”РР ([CMD_Reset], [])
-			MessageOut("РЎР±СЂРѕСЃ Р±СѓС„РµСЂР°");
+			// Сброс
+			// ВЫДАТЬ_ДИР([CMD_Reset], [])
+			MessageOut("Сброс буфера");
 			pOmniModule->SendDir(
 				QVariantList() 
 				<< CMD_Reset,
@@ -194,9 +199,9 @@ bool MkoRomInterface::CommitWriteOps()
 			std::for_each(pSectData->begin(), pSectData->end(), 
 				[&](const MkoRomInterface::MkoBuf::Ptr& pBuf)
 			{
-				// РќР°СЃС‚СЂРѕР№РєР° Р±СѓС„РµСЂР°
-				// Р’Р«Р”РђРўР¬_Р”РР ([CMD_SetupSegment, addr & 0xFFFF, (addr >> 16) & 0xFFFF], [])
-				MessageOut("РљРѕРЅС„РёРіСѓСЂР°С†РёСЏ Р±Р»РѕРєР°: 0x%X", pBuf->address);
+				// Настройка буфера
+				// ВЫДАТЬ_ДИР([CMD_SetupSegment, addr & 0xFFFF, (addr >> 16) & 0xFFFF], [])
+				MessageOut("Конфигурация блока: 0x%X", pBuf->address);
 				pOmniModule->SendDir(
 					QVariantList() 
 					<< CMD_SetupSegment 
@@ -205,22 +210,22 @@ bool MkoRomInterface::CommitWriteOps()
 					QVariantList(), 
 					GetCommandTimeout(Timeout_Command));
 
-				// Р’С‹РґР°С‡Р° РґР°РЅРЅС‹С…
-				// Р’Р«Р”РђРўР¬_Р”РР ([CMD_AppendSegmentData, size], [])
+				// Выдача данных
+				// ВЫДАТЬ_ДИР([CMD_AppendSegmentData, size], [])
 				DWORD end, start = timeGetTime();
-				MessageOut("Р—Р°РїРёСЃСЊ РґР°РЅРЅС‹С…, С‚Р°Р№РјСѓС‚ %d ms", GetCommandTimeout(Timeout_RomOp));
-				MessageOut("РћС‚РїСЂР°РІРєР° РґР°РЅРЅС‹С…: %d Р±Р°Р№С‚", pBuf->data.size() * 2);
+				MessageOut("Запись данных, таймут %d ms", GetCommandTimeout(Timeout_RomOp));
+				MessageOut("Отправка данных: %d байт", pBuf->data.size() * 2);
 				pOmniModule->SendBigData(
 					CMD_AppendSegmentData,
 					pBuf->data,
 					GetCommandTimeout(Timeout_Command) * pBuf->data.size() / OMNIBUSModule::BIGDATA_BLOCK_SIZE);
 				end = timeGetTime();
 
-				MessageOut("Р”Р°РЅРЅС‹Рµ РїРµСЂРµРґР°РЅС‹, СЃРєРѕСЂРѕСЃС‚СЊ %d Р±Р°Р№С‚/СЃ", pBuf->data.size() * 2 * 1000 / (end - start));
+				MessageOut("Данные переданы, скорость %d байт/с", pBuf->data.size() * 2 * 1000 / (end - start));
 			});
 
-			// РљРѕРјР°РЅРґР° РЅР° Р·Р°РїРёСЃСЊ
-			// Р’Р«Р”РђРўР¬_Р”РР ([CMD_WriteSector], [])
+			// Команда на запись
+			// ВЫДАТЬ_ДИР([CMD_WriteSector], [])
 			pOmniModule->SendDir(
 				QVariantList() 
 				<< CMD_WriteSector,
@@ -230,7 +235,7 @@ bool MkoRomInterface::CommitWriteOps()
 	}
 	catch (const std::exception& ex)
 	{
-		MessageOut("РСЃРєР»СЋС‡РµРЅРёРµ: %s", QTextCodec::codecForName("CP1251")->fromUnicode(ex.what()));
+		MessageOut("Исключение: %s", QTextCodec::codecForName("CP1251")->fromUnicode(ex.what()));
 		return false;
 	}
 
@@ -252,7 +257,7 @@ bool RestrictedMkoRomInterface::CleanSector(ULONG index)
 {
 	if (index == 7)
 	{
-		MessageOut("MKO: РџСЂРѕРїСѓСЃРє СЃРµРєС‚РѕСЂР° %d", index);
+		MessageOut("MKO: Пропуск сектора %d", index);
 		return true;
 	}
 	return MkoRomInterface::CleanSector(index);
@@ -267,7 +272,7 @@ bool RestrictedMkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG 
 
 	if (fixedStartAddr >= s7Min)
 	{
-		MessageOut("MKO: РџСЂРѕРїСѓСЃРє Р±Р»РѕРєР° @ 0x%X", startAddr);
+		MessageOut("MKO: Пропуск блока @ 0x%X", startAddr);
 		return true;
 	}
 
@@ -278,7 +283,7 @@ bool RestrictedPkoRomInterface::CleanSector(ULONG index)
 {
 	if (index != 7)
 	{
-		MessageOut("РџРљРћ: РџСЂРѕРїСѓСЃРє СЃРµРєС‚РѕСЂР° %d", index);
+		MessageOut("ПКО: Пропуск сектора %d", index);
 		return true;
 	}
 
@@ -294,7 +299,7 @@ bool RestrictedPkoRomInterface::BlockWrite(ULONG *block, ULONG startAddr, ULONG 
 
 	if (fixedStartAddr < s7Min)
 	{
-		MessageOut("РџРљРћ: РџСЂРѕРїСѓСЃРє Р±Р»РѕРєР° @ 0x%X", startAddr);
+		MessageOut("ПКО: Пропуск блока @ 0x%X", startAddr);
 		return true;
 	}
 
