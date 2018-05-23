@@ -117,6 +117,7 @@ public slots:
 	int STOP_IMIT_BKOI();
 	void getStatus();
 	bool connect_to_monitor();
+	void newPI8datas(QVariant new_data);
 	////////////////////////////////////
 	QVariantList Modules();
 	double AI_U_MINUS();

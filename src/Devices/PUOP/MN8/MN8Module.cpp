@@ -8,11 +8,6 @@
 
 #include <unmn8i.h>
 
-//  незакрытый дефайн в хедере
-#if defined(__cplusplus) || defined(__cplusplus__)
-}
-#endif
-
 
 #pragma warning (pop)
 

@@ -170,7 +170,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(emitAskReconnect(QString, int&)));
 		disconnect(app, SIGNAL(emitRemoteCall(QString, QVariantList&, int&)), this, SLOT(emitRemoteCall(QString, QVariantList&, int&)));
 		disconnect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()));
-		disconnect(app, SIGNAL(newPI8datas(QByteArray)), this, SLOT(newPI8datas(QByteArray)));
+		disconnect(app, SIGNAL(newPI8datas(QVariant)), this, SLOT(newPI8datas(QVariant)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
@@ -193,8 +193,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("emitRemoteCall(QString, QVariantList&, int&)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()), Qt::DirectConnection);
 		data_map.insert("keepAlive()", std::shared_ptr<SignalData>(new SignalData()));
-		connect(app, SIGNAL(newPI8datas(QByteArray)), this, SLOT(newPI8datas(QByteArray)), Qt::DirectConnection);
-		data_map.insert("newPI8datas(QByteArray)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(newPI8datas(QVariant)), this, SLOT(newPI8datas(QVariant)), Qt::DirectConnection);
+		data_map.insert("newPI8datas(QVariant)", std::shared_ptr<SignalData>(new SignalData()));
 
 	}
 
@@ -523,14 +523,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal keepAlive finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::newPI8datas(QByteArray new_data)
+	void Socket_RPC_SIGNAL_Object::newPI8datas(QVariant new_data)
 	{
-		auto& descriptor = *data_map["newPI8datas(QByteArray)"].get();
+		auto& descriptor = *data_map["newPI8datas(QVariant)"].get();
 		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
-		tmp_stream << QString("newPI8datas(QByteArray)");
+		tmp_stream << QString("newPI8datas(QVariant)");
 		tmp_stream << new_data;
 		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal newPI8datas").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;

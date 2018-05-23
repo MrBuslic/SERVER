@@ -44,7 +44,7 @@ public slots:
 		void emitAskReconnect(QString service_name, int& return_code);
 		void emitRemoteCall(QString name, QVariantList& args, int& res);
 		void keepAlive();
-		void newPI8datas(QByteArray new_data);
+		void newPI8datas(QVariant new_data);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();

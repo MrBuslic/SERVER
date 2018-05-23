@@ -1656,6 +1656,14 @@ bool RPC_comapp2_SLOT_Object::connect_to_monitor()
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished connect_to_monitor");
 	return res.toBool();
 }
+void RPC_comapp2_SLOT_Object::newPI8datas(QVariant new_data)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(new_data);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call newPI8datas");
+	dynamic_call("newPI8datas(QVariant)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished newPI8datas");
+}
 
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////

@@ -111,7 +111,7 @@ void RPC_kpa_mch2_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::newPI8datas)) {
 		SRPCSignalClass::Instance().toLog("newPI8datas connected");
-		emit connect_signal("newPI8datas(QByteArray)", true);
+		emit connect_signal("newPI8datas(QVariant)", true);
 	}
 }
 
@@ -164,7 +164,7 @@ void RPC_kpa_mch2_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::newPI8datas)) {
 		SRPCSignalClass::Instance().toLog("newPI8datas disconnected");
-		//emit connect_signal("newPI8datas(QByteArray)", false);
+		//emit connect_signal("newPI8datas(QVariant)", false);
 	}
 }
 
@@ -360,9 +360,9 @@ void RPC_kpa_mch2_SIGNAL_Object::read_data()
 				_sock->waitForBytesWritten(3000);
 				SRPCSignalClass::Instance().toLog("kpa_mch2 signal finished " + op_name);
 			}
-			if (op_name == "newPI8datas(QByteArray)")
+			if (op_name == "newPI8datas(QVariant)")
 			{
-				QByteArray new_data;
+				QVariant new_data;
 				tmp_stream >> new_data;
 				emit newPI8datas(new_data);
 				QByteArray tmp_arr2;

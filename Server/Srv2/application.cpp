@@ -98,6 +98,15 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
+
+	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
+	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
+
+	slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_kpa_mch2_SLOT_Thread());
+	signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_kpa_mch2_SIGNAL_Thread());
+
+	kpa_mch_connection = new SrvData(slot_thr, signal_thr);
+
 	QCoreApplication::processEvents();
 	try
 	{
@@ -312,7 +321,7 @@ bool MApplication::connect_to_monitor()
 			toLog("Сервер 2: Соединение с сервером КПА-МЧ2 успешно установленно");
 
 			connect(kpa_mch_connection->getSIGNALObj().get(), SIGNAL(newPI8datas(QVariant)),
-				this, SLOT(imitInfUpdate(QVariantList, int)));
+				this, SLOT(newPI8datas(QVariant)));
 
 		}
 
@@ -332,6 +341,11 @@ void MApplication::keepClientAlive(int& _code)
 	_code++;
 }
 
+
+void MApplication::newPI8datas(QVariant new_data)
+{
+
+}
 
 void MApplication::TestModules(QVariantList modules)
 {

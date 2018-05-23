@@ -181,6 +181,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["STOP_IMIT_BKOI()"] = &Socket_RPC_SLOT_Object::STOP_IMIT_BKOI;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		operators_map["connect_to_monitor()"] = &Socket_RPC_SLOT_Object::connect_to_monitor;
+		operators_map["newPI8datas(QVariant)"] = &Socket_RPC_SLOT_Object::newPI8datas;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		operators_map["Modules()"] = &Socket_RPC_SLOT_Object::Modules;
@@ -2872,6 +2873,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			app->toProtocols_send("Неизвестное исключение");
 			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::newPI8datas(QVariantList& _values)
+	{
+		try
+		{
+			QVariant new_data = _values.at(0).value<QVariant>();
+			app->newPI8datas(new_data);
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 0;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 0;
 		}
 	}
 		///////////////////////////////////////////////////////////////////////

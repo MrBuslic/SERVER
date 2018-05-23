@@ -135,7 +135,7 @@ bool MApplication::connect_to_monitor()
 		QString ip_str;
 		int slot_port;
 		int signal_port;
-		ip_str = server_settings_.getSetting("IP_mon", "127.0.0.1").toString();
+		ip_str = server_settings_.getSetting("monitor/ip", "127.0.0.1").toString();
 		slot_port = server_settings_.getSetting("Slot_mon", 20007).toInt();
 		signal_port = server_settings_.getSetting("Signal_mon", 20008).toInt();
 		int ask_code = CON_SUCCESS;

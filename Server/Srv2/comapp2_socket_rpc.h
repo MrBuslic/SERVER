@@ -224,6 +224,7 @@ public:
 	QVariant STOP_IMIT_BKOI(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant connect_to_monitor(QVariantList& _values);
+	QVariant newPI8datas(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
 	QVariant AI_U_MINUS(QVariantList& _values);
 	QVariant AI_U_PLUS(QVariantList& _values);

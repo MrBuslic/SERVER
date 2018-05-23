@@ -103,7 +103,7 @@ signals:
 		void emitAskReconnect(QString service_name, int& return_code);
 		void emitRemoteCall(QString name, QVariantList& args, int& res);
 		void keepAlive();
-		void newPI8datas(QByteArray new_data);
+		void newPI8datas(QVariant new_data);
 };
 
 class RPC_kpa_mch2_SIGNAL_Thread : public RPC_SIGNAL_Thread
