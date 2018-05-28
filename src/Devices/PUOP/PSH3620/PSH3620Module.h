@@ -6,96 +6,82 @@
 
 /**
 *	\class PSH_Err
-*	\brief Класс, описывающий ошибки источники питания
+*	\brief РљР»Р°СЃСЃ, РѕРїРёСЃС‹РІР°СЋС‰РёР№ РѕС€РёР±РєРё РёСЃС‚РѕС‡РЅРёРєРё РїРёС‚Р°РЅРёСЏ
 */
 class PSH_Err : public std::exception
 {
 public:
 	/**
-	*	\brief Конструктор класса PSH_Err
-	*	\param msg - текст сообщения
-	*	\param err_code - код ошибки
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° PSH_Err
+	*	\param msg - С‚РµРєСЃС‚ СЃРѕРѕР±С‰РµРЅРёСЏ
+	*	\param err_code - РєРѕРґ РѕС€РёР±РєРё
 	*/
 	PSH_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
-	///Код ошибки
+	///РљРѕРґ РѕС€РёР±РєРё
 	int code;
 };
 
 /**
 *	\class PSH3620ModuleDevice
-*	\brief Класс устройств источников питания
+*	\brief РљР»Р°СЃСЃ СѓСЃС‚СЂРѕР№СЃС‚РІ РёСЃС‚РѕС‡РЅРёРєРѕРІ РїРёС‚Р°РЅРёСЏ
 */
-class  PSH3620ModuleDevice : public HWDevice
+class  PSH3620ModuleDevice : public COMDevice
 {
 public:
 	/**
-	*	\brief Конструктор класса PSH3620ModuleDevice
-	*	\param addr - имя COM-порта
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° PSH3620ModuleDevice
+	*	\param addr - РёРјСЏ COM-РїРѕСЂС‚Р°
 	*/
 	PSH3620ModuleDevice(char* addr);
-	///Иницилизация устройства
+	///РРЅРёС†РёР»РёР·Р°С†РёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 	void init();
-	///Деинициализация устройства
+	///Р”РµРёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 	void deinit();
 	/**
-	*	\brief Установка силы тока
-	*	\param current - требуемая сила тока
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° СЃРёР»С‹ С‚РѕРєР°
+	*	\param current - С‚СЂРµР±СѓРµРјР°СЏ СЃРёР»Р° С‚РѕРєР°
 	*/
 	virtual void SetCurrent(double current);
 	/**
-	*	\brief Получение текущей установленной силы тока
-	*	\return Текущая установленная сила тока
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСѓС‰РµР№ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕР№ СЃРёР»С‹ С‚РѕРєР°
+	*	\return РўРµРєСѓС‰Р°СЏ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅР°СЏ СЃРёР»Р° С‚РѕРєР°
 	*/
 	virtual double GetCurrent();
 	/**
-	*	\brief Установка напряжения
-	*	\param volt - требуемое напряжение
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\param volt - С‚СЂРµР±СѓРµРјРѕРµ РЅР°РїСЂСЏР¶РµРЅРёРµ
 	*/
 	virtual void SetVoltage(double volt);
 	/**
-	*	\brief Получение текущего установленного напряжения
-	*	\return Текущее установленное напряжение
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСѓС‰РµРіРѕ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕРіРѕ РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\return РўРµРєСѓС‰РµРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕРµ РЅР°РїСЂСЏР¶РµРЅРёРµ
 	*/
 	virtual double GetVoltage();
 	/**
-	*	\brief Включение/выключение подачи напряжения
-	*	\param state - true - включить, false - выключить
+	*	\brief Р’РєР»СЋС‡РµРЅРёРµ/РІС‹РєР»СЋС‡РµРЅРёРµ РїРѕРґР°С‡Рё РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\param state - true - РІРєР»СЋС‡РёС‚СЊ, false - РІС‹РєР»СЋС‡РёС‚СЊ
 	*/
 	virtual void SetOutput(bool state);
 	/**
-	*	\brief Запрос текушего сотояния источника 
-	*	\return 1, если включен
+	*	\brief Р—Р°РїСЂРѕСЃ С‚РµРєСѓС€РµРіРѕ СЃРѕС‚РѕСЏРЅРёСЏ РёСЃС‚РѕС‡РЅРёРєР° 
+	*	\return 1, РµСЃР»Рё РІРєР»СЋС‡РµРЅ
 	*/
 	virtual double IsOutput();
 	/**
-	*	\brief Измерение силы тока
-	*	\return Измеренная сила тока
+	*	\brief РР·РјРµСЂРµРЅРёРµ СЃРёР»С‹ С‚РѕРєР°
+	*	\return РР·РјРµСЂРµРЅРЅР°СЏ СЃРёР»Р° С‚РѕРєР°
 	*/
 	virtual double MeasureCurrent();
 	/**
-	*	\brief Измерение напряжения
-	*	\return Измереннное напряжение
+	*	\brief РР·РјРµСЂРµРЅРёРµ РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\return РР·РјРµСЂРµРЅРЅРЅРѕРµ РЅР°РїСЂСЏР¶РµРЅРёРµ
 	*/
 	virtual double MeasureVoltage();
 	/**
-	*	\brief Самотестирование
-	*	\return true, если тест прошел успешно
+	*	\brief РЎР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёРµ
+	*	\return true, РµСЃР»Рё С‚РµСЃС‚ РїСЂРѕС€РµР» СѓСЃРїРµС€РЅРѕ
 	*/
 	virtual bool SelfTest();
-
-private:
-	QMutex sp_mut;
-	///COM-порт
-	QSerialPort* sPort;
-	///Ошибки, возникающие в ходе работы
-	int err;
-	///Проверка соединения
-	void EnsureConnection();
-	/**
-	*	\brief Чтение данных с устройства
-	*	\return Данные, считанные из буфера устройства
-	*/
-	double ReadData();
 };
 
 class PSH3620Module : public Dereferencer<PSH3620ModuleDevice>
@@ -103,90 +89,97 @@ class PSH3620Module : public Dereferencer<PSH3620ModuleDevice>
 private:
 	PSH3620Module();
 	friend struct Loki::CreateUsingNew<PSH3620Module>;
+	QString port_name;
+	int baud_rate;
+	int parity;
+	int data_bits;
+	int stop_bits;
+	int flow_control;
+	QString device_name;
 public:
 	/**
-	*	\brief Установка силы тока
-	*	\param current - требуемая сила тока
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° СЃРёР»С‹ С‚РѕРєР°
+	*	\param current - С‚СЂРµР±СѓРµРјР°СЏ СЃРёР»Р° С‚РѕРєР°
 	*/
 	void SetCurrent(double current)
 	{
 		return (**this)->SetCurrent(current);
 	}
 	/**
-	*	\brief Получение текущей установленной силы тока
-	*	\return Текущая установленная сила тока
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСѓС‰РµР№ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕР№ СЃРёР»С‹ С‚РѕРєР°
+	*	\return РўРµРєСѓС‰Р°СЏ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅР°СЏ СЃРёР»Р° С‚РѕРєР°
 	*/
 	double GetCurrent()
 	{
 		return (**this)->GetCurrent();
 	}
 	/**
-	*	\brief Установка напряжения
-	*	\param volt - требуемое напряжение
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\param volt - С‚СЂРµР±СѓРµРјРѕРµ РЅР°РїСЂСЏР¶РµРЅРёРµ
 	*/
 	void SetVoltage(double volt)
 	{
 		return (**this)->SetVoltage(volt);
 	}
 	/**
-	*	\brief Получение текущего установленного напряжения
-	*	\return Текущее установленное напряжение
+	*	\brief РџРѕР»СѓС‡РµРЅРёРµ С‚РµРєСѓС‰РµРіРѕ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕРіРѕ РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\return РўРµРєСѓС‰РµРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕРµ РЅР°РїСЂСЏР¶РµРЅРёРµ
 	*/
 	double GetVoltage()
 	{
 		return (**this)->GetVoltage();
 	}
 	/**
-	*	\brief Включение/выключение подачи напряжения
-	*	\param state - true - включить, false - выключить
+	*	\brief Р’РєР»СЋС‡РµРЅРёРµ/РІС‹РєР»СЋС‡РµРЅРёРµ РїРѕРґР°С‡Рё РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\param state - true - РІРєР»СЋС‡РёС‚СЊ, false - РІС‹РєР»СЋС‡РёС‚СЊ
 	*/
 	void SetOutput(bool state)
 	{
 		return (**this)->SetOutput(state);
 	}
 	/**
-	*	\brief Запрос текушего сотояния источника
-	*	\return 1, если включен
+	*	\brief Р—Р°РїСЂРѕСЃ С‚РµРєСѓС€РµРіРѕ СЃРѕС‚РѕСЏРЅРёСЏ РёСЃС‚РѕС‡РЅРёРєР°
+	*	\return 1, РµСЃР»Рё РІРєР»СЋС‡РµРЅ
 	*/
 	double IsOutput()
 	{
 		return (**this)->IsOutput();
 	}
 	/**
-	*	\brief Измерение силы тока
-	*	\return Измеренная сила тока
+	*	\brief РР·РјРµСЂРµРЅРёРµ СЃРёР»С‹ С‚РѕРєР°
+	*	\return РР·РјРµСЂРµРЅРЅР°СЏ СЃРёР»Р° С‚РѕРєР°
 	*/
 	double MeasureCurrent()
 	{
 		return (**this)->MeasureCurrent();
 	}
 	/**
-	*	\brief Измерение напряжения
-	*	\return Измереннное напряжение
+	*	\brief РР·РјРµСЂРµРЅРёРµ РЅР°РїСЂСЏР¶РµРЅРёСЏ
+	*	\return РР·РјРµСЂРµРЅРЅРЅРѕРµ РЅР°РїСЂСЏР¶РµРЅРёРµ
 	*/
 	double MeasureVoltage()
 	{
 		return (**this)->MeasureVoltage();
 	}
 	/**
-	*	\brief Самотестирование
-	*	\return true, если тест прошел успешно
+	*	\brief РЎР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёРµ
+	*	\return true, РµСЃР»Рё С‚РµСЃС‚ РїСЂРѕС€РµР» СѓСЃРїРµС€РЅРѕ
 	*/
-	///Обновление списка устройств
+	///РћР±РЅРѕРІР»РµРЅРёРµ СЃРїРёСЃРєР° СѓСЃС‚СЂРѕР№СЃС‚РІ
 	void RenewDevices(){}
 	/**
-	*	\brief Самотестирование
-	*	\param device - имя устройства
-	*	\return  true, если тест прошел успешно
+	*	\brief РЎР°РјРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРёРµ
+	*	\param device - РёРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
+	*	\return  true, РµСЃР»Рё С‚РµСЃС‚ РїСЂРѕС€РµР» СѓСЃРїРµС€РЅРѕ
 	*/
 	bool selfTest(const QString& device);
 	/**
-	*	\brief Возвращает текстовое имя модуля для его идентификации
-	*	\return Имя модуля
+	*	\brief Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚РµРєСЃС‚РѕРІРѕРµ РёРјСЏ РјРѕРґСѓР»СЏ РґР»СЏ РµРіРѕ РёРґРµРЅС‚РёС„РёРєР°С†РёРё
+	*	\return РРјСЏ РјРѕРґСѓР»СЏ
 	*/
 	static QString getNamePrefix()
 	{
-		return "ИП PSH-3620";
+		return "РРџ PSH-3620";
 	}
 };
 

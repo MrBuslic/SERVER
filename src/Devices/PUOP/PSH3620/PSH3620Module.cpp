@@ -1,180 +1,70 @@
 #include "PSH3620Module.h"
 #include "Settings.h"
+#include <QTime>
 
 
-PSH3620ModuleDevice::PSH3620ModuleDevice(char* addr)
+PSH3620ModuleDevice::PSH3620ModuleDevice(char* addr) : COMDevice(addr)
 {
-	sPort = new QSerialPort(0);
-	sPort->setPortName(addr);
 	init();
 }
 
 void PSH3620ModuleDevice::init()
 {
-	if (!sPort->setBaudRate(QSerialPort::Baud9600))
-		throw PSH_Err("Ошибка инициализации порта", 1);
-	if (!sPort->setParity(QSerialPort::NoParity))
-		throw PSH_Err("Ошибка инициализации порта", 1);
-	if (!sPort->setDataBits(QSerialPort::DataBits::Data8))
-		throw PSH_Err("Ошибка инициализации порта", 1);
-	if (!sPort->setStopBits(QSerialPort::StopBits::OneStop))
-		throw PSH_Err("Ошибка инициализации порта", 1);
-	if (!sPort->setFlowControl(QSerialPort::FlowControl::NoFlowControl))
-		throw PSH_Err("Ошибка инициализации порта", 1);
-	if (!sPort->open(QIODevice::ReadWrite))
-		throw PSH_Err("Ошибка открытия порта", 1);
+	start();
+	while (!com_port || !com_port->search_finished)
+		Sleep(100);
+	SettingsManager("Cometa", "СПО РМ АТА МКПД").SetString("psh_port", com_port->port_name);
 }
 
 void PSH3620ModuleDevice::deinit()
 {
-	if (sPort->isOpen())
-		sPort->close();
-}
-
-void PSH3620ModuleDevice::EnsureConnection()
-{
-	sPort->clear();
-	if (!sPort->isOpen())
-		init();
-}
-
-double PSH3620ModuleDevice::ReadData()
-{
-	sPort->waitForReadyRead(1500);
-	if (!sPort->bytesAvailable() > 0)
-		throw PSH_Err("Нет доступных данных для чтения", 1);
-	QByteArray data = sPort->readAll();
-	QString str_data = data;
-	double result = str_data.toDouble();
-	return result;
+	//if (sPort->isOpen())
+	//	sPort->close();
 }
 
 void PSH3620ModuleDevice::SetCurrent(double current)
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString(":CHANnel1:CURRent %1\r\n").arg(current);
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка установки силы тока", 1);
+	sendCommand(QString(":CHANnel1:CURRent %1\r\n").arg(current));
 }
 
 double PSH3620ModuleDevice::GetCurrent()
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString(":CHANnel1:CURRent?\r\n");
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка определения силы тока", 1);
-	double result = ReadData();
-	return result;
+	return queryCommand(QString(":CHANnel1:CURRent?\r\n")).toDouble();
 }
 
 void PSH3620ModuleDevice::SetVoltage(double volt)
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString(":CHANnel1:VOLTage %1\r\n").arg(volt);
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка установки напряжения", 1);
+	sendCommand(QString(":CHANnel1:VOLTage %1\r\n").arg(volt));
 }
 
 double PSH3620ModuleDevice::GetVoltage()
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString(":CHANnel1:VOLTage?\r\n");
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка определения напряжения", 1);
-	double result = ReadData();
-	return result;
+	return queryCommand(QString(":CHANnel1:VOLTage?\r\n")).toDouble();
 }
 
 void PSH3620ModuleDevice::SetOutput(bool state)
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString("OUTPut:STATe %1\r\n").arg(state ? 1 : 0);
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка включения источника", 1);
+	sendCommand(QString("OUTPut:STATe %1\r\n").arg(state ? 1 : 0));
 }
 
 double PSH3620ModuleDevice::IsOutput()
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString("OUTPut:STATe?\r\n");
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка определения доступности источника", 1);
-	double result = ReadData();
-	return result;
+	return queryCommand(QString("OUTPut:STATe?\r\n")).toDouble();
 }
 
 double PSH3620ModuleDevice::MeasureCurrent()
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString(":CHANnel1:MEASure:CURRent?\r\n");
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка измерения силы тока", 1);
-	double result = ReadData();
-	return result;
+	return queryCommand(QString(":CHANnel1:MEASure:CURRent?\r\n")).toDouble();
 }
 
 double PSH3620ModuleDevice::MeasureVoltage()
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString(":CHANnel1:MEASure:VOLTage?\r\n");
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка измерения напряжения", 1);
-	double result = ReadData();
-	return result;
+	return queryCommand(QString(":CHANnel1:MEASure:VOLTage?\r\n")).toDouble();
 }
 
 bool PSH3620ModuleDevice::SelfTest()
 {
-	QMutexLocker lock(&sp_mut);
-	if (sPort->waitForReadyRead(1000))
-		throw PSH_Err("Ошибка превышения времени ожидания источника", 1);
-	EnsureConnection();
-	QString command = QString("*TST?\r\n");
-	err = sPort->write(command.toLatin1());
-	sPort->waitForBytesWritten(1000);
-	if (err == -1)
-		throw PSH_Err("Ошибка отправки команды самотестирования", 1);
-	double result = ReadData();
+	double result = queryCommand(QString("*TST?\r\n")).toDouble();
 	if (result != 0)
 		throw PSH_Err("Самотестирование пройдено с ошибкой", 1);
 	return true;
@@ -182,8 +72,15 @@ bool PSH3620ModuleDevice::SelfTest()
 
 PSH3620Module::PSH3620Module()
 {
+	QString tmp_port_name = SettingsManager("Cometa", "СПО РМ АТА МКПД").GetString("psh_port", "COM3");
+	int baud_rate = QSerialPort::Baud9600;
+	int parity = QSerialPort::NoParity;
+	int data_bits = QSerialPort::DataBits::Data8;
+	int stop_bits = QSerialPort::StopBits::OneStop;
+	int flow_control = QSerialPort::FlowControl::NoFlowControl;
+	QString device_name = "PSH-3620A";
 	AddDevice<PSH3620ModuleDevice>("PSH-3620",
-		SettingsManager("Cometa", "СПО РМ АТА МКПД").GetString("psh_port", "COM3").toLocal8Bit());
+		QString("%1:%2:%3:%4:%5:%6:%7").arg(tmp_port_name).arg(baud_rate).arg(parity).arg(data_bits).arg(stop_bits).arg(flow_control).arg(device_name).toLocal8Bit());
 }
 
 bool PSH3620Module::selfTest(const QString& device)

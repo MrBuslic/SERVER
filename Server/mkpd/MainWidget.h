@@ -55,7 +55,7 @@ class MainWidget :public QMainWindow
 {
 	Q_OBJECT
 public:
-	MainWidget(QWidget *parent = 0);
+	MainWidget(MApplication* _app, QWidget *parent = 0);
 	~MainWidget();
 private:
 	QWidget* widg;
@@ -162,7 +162,7 @@ private:
 	///Переключатель у МШМ
 	bool m;
 	///Выдача напряжения
-	MApplication app;
+	MApplication* app;
 	///Список мнемоник
 	QMap<QString, Mnemonic> mnemonics;
 	/**
