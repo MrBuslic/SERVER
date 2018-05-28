@@ -29,7 +29,7 @@ MBK07Appl::MBK07Appl(QObject *parent)
 	QString ip_str = sett.value("mbk07_server_ip", "").toString();
 	int slot_port = sett.value("mbk07_server_slot_port", 20009).toInt();
 	int signal_port = sett.value("mbk07_server_signal_port", 20010).toInt();
-	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();

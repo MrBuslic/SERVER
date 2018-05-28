@@ -128,7 +128,14 @@ void MN8ModuleDevice::reset(int seconds)
 		format_message("Мезонин МН8И: Ошибка задания периода 0x%X (%s)", stat);
 
 	sample_count = ((double)seconds)/0.005;
-	stat = unmn8i_mode_cycle(handler, (seconds == 0) ? 0 : sample_count);//дискретизация - 5мс,  получится 10 секунд
+	if (seconds == 0)
+		stat = unmn8i_mode_cycle(handler, 0);//дискретизация - 5мс,  получится 10 секунд
+	else
+		if (seconds == -1)
+			stat = unmn8i_mode_cycle(handler, 1);//дискретизация - 5мс,  получится 10 секунд
+		else
+			stat = unmn8i_mode_cycle(handler, sample_count);//дискретизация - 5мс,  получится 10 секунд
+
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка установки непрерывного режима 0x%X (%s)", stat);
 

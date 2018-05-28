@@ -1191,7 +1191,7 @@ int MApplication::KONTROL_Rvx_RM_MBK07(double& IMYA_PEREM)
 int MApplication::KONTROL_Rvyx_KPRD(double& IMYA_PEREM)
 {
 	auto& dev = getModuleReference<MN8Module>();
-	(*dev)->start_measuring(0);
+	(*dev)->start_measuring(-1);
 	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
 	{
 		Sleep(100);

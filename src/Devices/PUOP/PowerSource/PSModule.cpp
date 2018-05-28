@@ -19,6 +19,8 @@ PSModuleDevice::PSModuleDevice(char * _adr_str) : SCPIDevice(_adr_str)
 void PSModuleDevice::init()
 {
 	start();
+	if (!wait_connected())
+		throw PS_Err(QString("Источник питания %1: ошибка соединения").arg(get_rsrc_addr()).toUtf8(), 1);
 	//SErrorLog::Instance().writeln(QString("%1:%2").arg(addr).arg(port));
 	//ps_socket.connectToHost(addr,port);
 	//if (!ps_socket.waitForConnected(5000))
@@ -27,7 +29,6 @@ void PSModuleDevice::init()
 }
 void PSModuleDevice::deinit()
 {
-	scpi_socket.close();
 }
 
 

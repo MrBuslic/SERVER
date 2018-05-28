@@ -1,5 +1,21 @@
 #include "HWModule.h"
 
+SCPIObject::SCPIObject(QString params) : append_channel(true), connected(0)
+{
+	QStringList tmp_addr_list = params.split(":");
+	scpi_addr = tmp_addr_list.at(0);
+	scpi_port = tmp_addr_list.at(1).toInt();
+	add_str = QString(", (@%1)").arg(tmp_addr_list.at(2));
+
+	scpi_socket.connectToHost(scpi_addr, scpi_port);
+	if (!scpi_socket.waitForConnected(5000))
+		//SRPCSignalClass::Instance().toLog(QString("источник питания: ошибка соединения %1").arg(scpi_socket.error()).toUtf8());
+		connected = -1;
+	else
+		connected = 1;
+
+}
+
 ///Конструктор класса HWDevice по умолчанию
 HWDevice::HWDevice() : tested(false), addr("") {}
 
@@ -20,7 +36,7 @@ void SCPIDevice::sendCommand(QString command)
 }
 
 ///Отправка команды с ответом
-void SCPIDevice::queryCommandSlot(QString command, QString* result)
+void SCPIObject::queryCommandSlot(QString command, QString* result)
 {
 	if (scpi_socket.bytesAvailable() != 0)
 		scpi_socket.readAll();
@@ -48,7 +64,7 @@ void SCPIDevice::queryCommandSlot(QString command, QString* result)
 
 }
 ///Отправка команды
-void SCPIDevice::sendCommandSlot(QString command)
+void SCPIObject::sendCommandSlot(QString command)
 {
 	QString tmp_str;
 	if (append_channel && !command.startsWith("*"))
@@ -66,12 +82,20 @@ void SCPIDevice::sendCommandSlot(QString command)
 
 void SCPIDevice::run()
 {
-	scpi_socket.connectToHost(scpi_addr, scpi_port);
-	connect(this, &SCPIDevice::sendCommandSignal, this, &SCPIDevice::sendCommandSlot, Qt::BlockingQueuedConnection);
-	connect(this, &SCPIDevice::queryCommandSignal, this, &SCPIDevice::queryCommandSlot, Qt::BlockingQueuedConnection);
-	if (!scpi_socket.waitForConnected(5000))
-		SRPCSignalClass::Instance().toLog(QString("источник питания: ошибка соединения %1").arg(scpi_socket.error()).toUtf8());
+	obj = new SCPIObject(get_rsrc_addr());
+	connect(this, &SCPIDevice::sendCommandSignal, obj, &SCPIObject::sendCommandSlot, Qt::BlockingQueuedConnection);
+	connect(this, &SCPIDevice::queryCommandSignal, obj, &SCPIObject::queryCommandSlot, Qt::BlockingQueuedConnection);
+	exec();
+}
 
+bool SCPIDevice::wait_connected()
+{
+	while (!obj || (obj->connected == 0))
+		Sleep(100);
+	if (obj->connected == 1)
+		return true;
+	else
+		return false;
 }
 
 ///Отправка команды с ответом

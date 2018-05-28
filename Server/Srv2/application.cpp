@@ -295,35 +295,35 @@ bool MApplication::connect_to_monitor()
 			//QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
 		}
 
-		ask_code = CON_SUCCESS;
+		//ask_code = CON_SUCCESS;
 
-		QString kpa_mch_ip_str = m_config.GetString("kpa_mch2_server_ip", "192.168.1.13");
-		int kpa_mch_slot_port = m_config.GetInt("kpa_mch2_server_slot_port", 20011);
-		int kpa_mch_signal_port = m_config.GetInt("kpa_mch2_server_signal_port", 20012);
+		//QString kpa_mch_ip_str = m_config.GetString("kpa_mch2_server_ip", "192.168.1.13");
+		//int kpa_mch_slot_port = m_config.GetInt("kpa_mch2_server_slot_port", 20011);
+		//int kpa_mch_signal_port = m_config.GetInt("kpa_mch2_server_signal_port", 20012);
 
-		while (!kpa_mch_connection->connect_to_srv(kpa_mch_ip_str, kpa_mch_slot_port, kpa_mch_signal_port))
-		{
-			ask_code = CON_NEXT;
-			emit emitAskReconnect("сервером КПА-МЧ2 со стороны второго сервера", ask_code);
+		//while (!kpa_mch_connection->connect_to_srv(kpa_mch_ip_str, kpa_mch_slot_port, kpa_mch_signal_port))
+		//{
+		//	ask_code = CON_NEXT;
+		//	emit emitAskReconnect("сервером КПА-МЧ2 со стороны второго сервера", ask_code);
 
-			if (ask_code == CON_CANCEL)//кнопка "отмена"
-				return false;
+		//	if (ask_code == CON_CANCEL)//кнопка "отмена"
+		//		return false;
 
-			if (ask_code == CON_NEXT)//кнопка "продолжить"
-			{
-				toLog("Ошибка при соединении с сервером КПА-МЧ2 со стороны второго сервера");
-				break;
-			}
-		}
-		if (ask_code == CON_SUCCESS)
-		{
+		//	if (ask_code == CON_NEXT)//кнопка "продолжить"
+		//	{
+		//		toLog("Ошибка при соединении с сервером КПА-МЧ2 со стороны второго сервера");
+		//		break;
+		//	}
+		//}
+		//if (ask_code == CON_SUCCESS)
+		//{
 
-			toLog("Сервер 2: Соединение с сервером КПА-МЧ2 успешно установленно");
+		//	toLog("Сервер 2: Соединение с сервером КПА-МЧ2 успешно установленно");
 
-			connect(kpa_mch_connection->getSIGNALObj().get(), SIGNAL(newPI8datas(QVariant)),
-				this, SLOT(newPI8datas(QVariant)));
+		//	connect(kpa_mch_connection->getSIGNALObj().get(), SIGNAL(newPI8datas(QVariant)),
+		//		this, SLOT(newPI8datas(QVariant)));
 
-		}
+		//}
 
 		return true;
 

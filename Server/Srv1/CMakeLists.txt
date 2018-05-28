@@ -153,4 +153,4 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
 	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} comapp1
 )
 
-qt5_use_modules(comapp1 Core Widgets Gui Network Sql)
+qt5_use_modules(comapp1 Core Widgets Gui Network Sql SerialPort)

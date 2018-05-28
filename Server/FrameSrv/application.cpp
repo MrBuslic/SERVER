@@ -235,7 +235,7 @@ bool MApplication::connect_to_monitor()
 			toLog("Сервер обработки кадровой информации: Соединение с первым сервером успешно установленно");
 
 			connect(this, SIGNAL(dataFromFrame(QVariantList)), srv1_connection->getSLOTObj().get(),
-				SLOT(dataFromFrameSlot(QVariantList)));
+				SLOT(dataFromFrameSlot(QVariantList)), Qt::DirectConnection);
 			connect(srv1_connection->getSIGNALObj().get(), SIGNAL(kpiSend()), this, SLOT(kpiSended()));
 			connect(srv1_connection->getSIGNALObj().get(), SIGNAL(stopSendFrameInf()), this, SLOT(stopSendFrameInf()));
 

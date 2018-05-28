@@ -105,7 +105,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp2
     COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} comapp2
 )
 
-QT5_USE_MODULES(comapp2 Widgets Core Gui Network)
+QT5_USE_MODULES(comapp2 Widgets Core Gui Network SerialPort)
 IF(DEFINED SPO_TEST)	
     add_subdirectory(tests_srv2)
     add_dependencies(test_srv2 comapp2)

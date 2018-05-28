@@ -89,38 +89,49 @@ private:
 	std::string addr;
 };
 
-///Класс для SCPI устройств
-class SCPIDevice : public QThread, public HWDevice
+
+class SCPIObject : public QObject
 {
 	Q_OBJECT
 public:
-	SCPIDevice(const char* _addr) : HWDevice(ViRsrc(_addr)), append_channel(true)
-	{
-		QString tmp_addr(_addr);
-		QStringList tmp_addr_list = tmp_addr.split(":");
-		scpi_addr = tmp_addr_list.at(0);
-		scpi_port = tmp_addr_list.at(1).toInt();
-		add_str = QString(", (@%1)").arg(tmp_addr_list.at(2));
-	}
+	SCPIObject(QString params);
 	///Сокет для соединения
 	QTcpSocket scpi_socket;
-	///Отправка команды с ответом
-	QString queryCommand(QString command);
-	///Отправка команды
-	void sendCommand(QString command);
 	///Адрес соединения
 	QString scpi_addr;
 	///Порт соединения
 	int scpi_port;
 	///Добавочная строка при выдаче команд (модульный Agilent требует передачи номера канала)
 	QString add_str;
+	bool append_channel;
+	int connected;
+public slots:
+	void sendCommandSlot(QString command);
+	void queryCommandSlot(QString command, QString* result);
+};
+
+///Класс для SCPI устройств
+class SCPIDevice : public QThread, public HWDevice
+{
+	Q_OBJECT
+public:
+	SCPIDevice(const char* _addr) : HWDevice(ViRsrc(_addr)), obj(NULL)
+	{
+
+	}
+	///Отправка команды с ответом
+	QString queryCommand(QString command);
+	///Отправка команды
+	void sendCommand(QString command);
 	QMutex ps_mutex;
+	SCPIObject* obj;
+	bool wait_connected();
 protected:
 	class ChannelSuffixDisabler
 	{
-		SCPIDevice* owner;
+		SCPIObject* owner;
 	public:
-		ChannelSuffixDisabler(SCPIDevice* parent) : owner(parent)
+		ChannelSuffixDisabler(SCPIObject* parent) : owner(parent)
 		{
 			owner->append_channel = false;
 		}
@@ -131,16 +142,13 @@ protected:
 		}
 	};
 
-	bool append_channel;
+
 public:
 	ChannelSuffixDisabler GetChanSuffixDisabler()
 	{
-		return ChannelSuffixDisabler(this);
+		return ChannelSuffixDisabler(this->obj);
 	}
 
-	public slots:
-	void sendCommandSlot(QString command);
-	void queryCommandSlot(QString command, QString* result);
 signals:
 	void sendCommandSignal(QString command);
 	void queryCommandSignal(QString command, QString* result);
