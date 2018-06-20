@@ -5,7 +5,9 @@ SCPIObject::SCPIObject(QString params) : append_channel(true), connected(0)
 	QStringList tmp_addr_list = params.split(":");
 	scpi_addr = tmp_addr_list.at(0);
 	scpi_port = tmp_addr_list.at(1).toInt();
-	add_str = QString(", (@%1)").arg(tmp_addr_list.at(2));
+	add_str = "";
+	if (tmp_addr_list.at(2)!="")
+		add_str = QString(", (@%1)").arg(tmp_addr_list.at(2));
 
 	scpi_socket.connectToHost(scpi_addr, scpi_port);
 	if (!scpi_socket.waitForConnected(5000))

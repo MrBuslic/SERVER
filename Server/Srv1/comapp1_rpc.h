@@ -81,7 +81,11 @@ public slots:
 	int PODKL_KPA_ASN();
 	int VYPOLNIT_KPA_ASN(QString kom);
 	int OTKLYUCHIT_KPA_ASN(QString TEKST);
+	int VKLYUCHIT_MBK02(int KONF);
+	int VYKLYUCHIT_MBK02();
+	int VKLYUCHIT_14R732(int KONF, int Tmu, int Tvchm);
 	int VYKLYUCHIT_FM_14R732();
+	int USTANOVIT_MBK02_LITERA(int NOMER_LITERY);
 	int VKLYUCHIT_ASN(int KONF);
 	int VYKLYUCHIT_ASN();
 	int VKLYUCHIT_MBK04(int KONF);
@@ -195,6 +199,7 @@ public slots:
 	int CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE);
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
+	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int STERET_CBK(QString VM, int NOMER);
 	int VKLYUCHIT_VM_CBK(QString IMYA);
 	int VYKLYUCHIT_VM_CBK(QString IMYA);

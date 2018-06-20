@@ -833,6 +833,17 @@ int RPC_comapp2_SLOT_Object::KONTROL_AI_LINIYA(QString LINIYA, QVariantList NOME
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished KONTROL_AI_LINIYA");
 	return res.toInt();
 }
+int RPC_comapp2_SLOT_Object::kontrol_ai_local(QVariantList NOMER1, int line)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(NOMER1);
+	tmp_list << QVariant(line);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call kontrol_ai_local");
+	dynamic_call("kontrol_ai_local(QVariantList, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished kontrol_ai_local");
+	return res.toInt();
+}
 int RPC_comapp2_SLOT_Object::PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY)
 {
 	if(!connected) return 1;

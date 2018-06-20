@@ -29,7 +29,10 @@ int MApplication::IMP_KOM_MFSK24E(QVariantList MASKA, double T)
 
 	int channelMask = QVariantListToMask(MASKA);
 
-	(*SMFSKModule::Instance())->PulseChannelsAsync(channelMask, static_cast<int>(T * 1000));
+	auto& stuff = getModuleReference<STUFFModule>();
+	stuff.switchDevice("РК");
+	auto mfsk = (*stuff)->wanted_device<MFSKModuleDevice>("МФСК24");
+	mfsk->PulseChannelsAsync(channelMask, static_cast<int>(T * 1000));
 
 	return SUCCESS;
 }
@@ -68,8 +71,11 @@ int MApplication::UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH)
 		}
 	}
 
-	(*SMFSKModule::Instance())->SetChannels(maskOnes);
-	(*SMFSKModule::Instance())->UnsetChannels(maskZero);
+	auto& stuff = getModuleReference<STUFFModule>();
+	stuff.switchDevice("РК");
+	auto mfsk = (*stuff)->wanted_device<MFSKModuleDevice>("МФСК24");
+	mfsk->SetChannels(maskOnes);
+	mfsk->UnsetChannels(maskZero);
 
 	return SUCCESS;
 }

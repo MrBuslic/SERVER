@@ -15,6 +15,7 @@ find_package(Qt5Core)
 find_package(Qt5Widgets)
 find_package (Qt5Network)
 find_package (Qt5Test)
+find_package (Qt5SerialPort)
 
 include (../../recurse_source_find.txt)
 include(../../ComponentModify.txt)
@@ -102,4 +103,4 @@ ADD_CUSTOM_COMMAND(TARGET comappFrame
 )
 
 
-QT5_USE_MODULES(comappFrame Widgets Core Gui Network test)
+QT5_USE_MODULES(comappFrame Widgets Core Gui Network test SerialPort)

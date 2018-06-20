@@ -110,4 +110,4 @@ ADD_CUSTOM_COMMAND(TARGET bkoisrv1
 )
 
 								 
-qt5_use_modules(bkoisrv1 Core Widgets Gui Network Sql)
+qt5_use_modules(bkoisrv1 Core Widgets Gui Network Sql SerialPort)

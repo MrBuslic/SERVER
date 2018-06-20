@@ -145,6 +145,7 @@ public:
 	QVariant NACHAT_KONTROL_AI_ADS(QVariantList& _values);
 	QVariant KONTROL_AI_ADS(QVariantList& _values);
 	QVariant KONTROL_AI_LINIYA(QVariantList& _values);
+	QVariant kontrol_ai_local(QVariantList& _values);
 	QVariant PRIZNAK_KOM_BKUPI(QVariantList& _values);
 	QVariant KONTROL_STYKOVKI_MCA(QVariantList& _values);
 	QVariant KONTROL_STYKOVKI_BKUPI(QVariantList& _values);

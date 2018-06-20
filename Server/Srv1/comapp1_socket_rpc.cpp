@@ -145,7 +145,11 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["PODKL_KPA_ASN()"] = &Socket_RPC_SLOT_Object::PODKL_KPA_ASN;
 		operators_map["VYPOLNIT_KPA_ASN(QString)"] = &Socket_RPC_SLOT_Object::VYPOLNIT_KPA_ASN;
 		operators_map["OTKLYUCHIT_KPA_ASN(QString)"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_KPA_ASN;
+		operators_map["VKLYUCHIT_MBK02(int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_MBK02;
+		operators_map["VYKLYUCHIT_MBK02()"] = &Socket_RPC_SLOT_Object::VYKLYUCHIT_MBK02;
+		operators_map["VKLYUCHIT_14R732(int, int, int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_14R732;
 		operators_map["VYKLYUCHIT_FM_14R732()"] = &Socket_RPC_SLOT_Object::VYKLYUCHIT_FM_14R732;
+		operators_map["USTANOVIT_MBK02_LITERA(int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_MBK02_LITERA;
 		operators_map["VKLYUCHIT_ASN(int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_ASN;
 		operators_map["VYKLYUCHIT_ASN()"] = &Socket_RPC_SLOT_Object::VYKLYUCHIT_ASN;
 		operators_map["VKLYUCHIT_MBK04(int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_MBK04;
@@ -259,6 +263,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["CHT_CBK(QString, int, int, int, QVariantList&)"] = &Socket_RPC_SLOT_Object::CHT_CBK;
 		operators_map["VVOD_CBK(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::VVOD_CBK;
 		operators_map["VVOD_CBK_MKO_VM(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::VVOD_CBK_MKO_VM;
+		operators_map["SRAVNIT_CBK(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::SRAVNIT_CBK;
 		operators_map["STERET_CBK(QString, int)"] = &Socket_RPC_SLOT_Object::STERET_CBK;
 		operators_map["VKLYUCHIT_VM_CBK(QString)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_VM_CBK;
 		operators_map["VYKLYUCHIT_VM_CBK(QString)"] = &Socket_RPC_SLOT_Object::VYKLYUCHIT_VM_CBK;
@@ -2508,11 +2513,88 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
+	QVariant Socket_RPC_SLOT_Object::VKLYUCHIT_MBK02(QVariantList& _values)
+	{
+		try
+		{
+			int KONF = _values.at(0).value<int>();
+			int res = app->VKLYUCHIT_MBK02(KONF);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VYKLYUCHIT_MBK02(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->VYKLYUCHIT_MBK02();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VKLYUCHIT_14R732(QVariantList& _values)
+	{
+		try
+		{
+			int KONF = _values.at(0).value<int>();
+			int Tmu = _values.at(1).value<int>();
+			int Tvchm = _values.at(2).value<int>();
+			int res = app->VKLYUCHIT_14R732(KONF, Tmu, Tvchm);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::VYKLYUCHIT_FM_14R732(QVariantList& _values)
 	{
 		try
 		{
 			int res = app->VYKLYUCHIT_FM_14R732();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::USTANOVIT_MBK02_LITERA(QVariantList& _values)
+	{
+		try
+		{
+			int NOMER_LITERY = _values.at(0).value<int>();
+			int res = app->USTANOVIT_MBK02_LITERA(NOMER_LITERY);
 			return res;
 		}
 		catch(std::exception &err)
@@ -4771,6 +4853,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString IMYA = _values.at(0).value<QString>();
 			QVariantList VM1 = _values.at(1).value<QVariantList>();
 			int res = app->VVOD_CBK_MKO_VM(IMYA, VM1);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SRAVNIT_CBK(QVariantList& _values)
+	{
+		try
+		{
+			QString TIP = _values.at(0).value<QString>();
+			QString IMYA = _values.at(1).value<QString>();
+			QVariantList VM1 = _values.at(2).value<QVariantList>();
+			int res = app->SRAVNIT_CBK(TIP, IMYA, VM1);
 			return res;
 		}
 		catch(std::exception &err)

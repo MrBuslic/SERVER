@@ -188,7 +188,11 @@ public:
 	QVariant PODKL_KPA_ASN(QVariantList& _values);
 	QVariant VYPOLNIT_KPA_ASN(QVariantList& _values);
 	QVariant OTKLYUCHIT_KPA_ASN(QVariantList& _values);
+	QVariant VKLYUCHIT_MBK02(QVariantList& _values);
+	QVariant VYKLYUCHIT_MBK02(QVariantList& _values);
+	QVariant VKLYUCHIT_14R732(QVariantList& _values);
 	QVariant VYKLYUCHIT_FM_14R732(QVariantList& _values);
+	QVariant USTANOVIT_MBK02_LITERA(QVariantList& _values);
 	QVariant VKLYUCHIT_ASN(QVariantList& _values);
 	QVariant VYKLYUCHIT_ASN(QVariantList& _values);
 	QVariant VKLYUCHIT_MBK04(QVariantList& _values);
@@ -302,6 +306,7 @@ public:
 	QVariant CHT_CBK(QVariantList& _values);
 	QVariant VVOD_CBK(QVariantList& _values);
 	QVariant VVOD_CBK_MKO_VM(QVariantList& _values);
+	QVariant SRAVNIT_CBK(QVariantList& _values);
 	QVariant STERET_CBK(QVariantList& _values);
 	QVariant VKLYUCHIT_VM_CBK(QVariantList& _values);
 	QVariant VYKLYUCHIT_VM_CBK(QVariantList& _values);

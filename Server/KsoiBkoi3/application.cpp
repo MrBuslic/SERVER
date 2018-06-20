@@ -77,6 +77,9 @@ MApplication::MApplication(QObject *parent)
 	: QObject(parent), 
 	m_config("Cometa", "СПО МКПА МЦА")
 {
+	lst_modules.clear();
+	//qDebug() << "len == " << lst_modules.size();
+	qDebug() << lst_modules.size();
 	QDir().mkdir("c:/ksoi_bkoi_scripts");
  	this->QObject::setObjectName("Сервер КСО БКОИ 2");
 
@@ -162,7 +165,7 @@ MApplication::MApplication(QObject *parent)
 	QString ip_str = m_config.GetString("bkoi3_server_ip", "");
 	int slot_port = m_config.GetInt("bkoi3_server_slot_port", 20019);
 	int signal_port = m_config.GetInt("bkoi3_server_signal_port", 20020);
-	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
@@ -353,20 +356,22 @@ QVariantList MApplication::QueryTestList()
 	QStringList names_list;
 	QVariantList v_list;
 
-	MODULE_LIST::const_iterator itr = lst_modules.begin();
-	for(; itr != lst_modules.end(); itr++)
-	{
-		if (!itr->second->getTestShow())
-			continue;
-		itr->second->RenewDevices();
-		QVariantList tmp_lst;
-		tmp_lst.push_back(itr->first.c_str());
-		names_list.push_back(itr->first.c_str());
-		//if(itr->second->queryFullList().isEmpty())
-		//	continue;
-		tmp_lst.push_back(QVariant(itr->second->queryFullList()));
-		tmp_lst.push_back(QVariant(itr->second->dep_list));
-		v_list.push_back(tmp_lst);
+	if (!lst_modules.empty()) {
+		MODULE_LIST::const_iterator itr = lst_modules.begin();
+		for (; itr != lst_modules.end(); itr++)
+		{
+			if (!itr->second->getTestShow())
+				continue;
+			itr->second->RenewDevices();
+			QVariantList tmp_lst;
+			tmp_lst.push_back(itr->first.c_str());
+			names_list.push_back(itr->first.c_str());
+			//if(itr->second->queryFullList().isEmpty())
+			//	continue;
+			tmp_lst.push_back(QVariant(itr->second->queryFullList()));
+			tmp_lst.push_back(QVariant(itr->second->dep_list));
+			v_list.push_back(tmp_lst);
+		}
 	}
 
 	return v_list;

@@ -1284,7 +1284,9 @@ int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double 
 	bool res = true;
 
 	(*getModuleReference<MN8Module>())->set_voltage_level(L1P);
-	res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
+	//res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
+	res = SADSModule::Instance().set_levels(L0P, L1P, L0M, L1M);
+	
 	
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }
@@ -1457,8 +1459,8 @@ int MApplication::VKL_KONTROL_SOPR_UTECHKI()
 {
 	if(!resist_th.isRunning())
 		resist_th.start();
-	if (!mn8_thread->isRunning())
-		mn8_thread->start();
+	//if (!mn8_thread->isRunning())
+	//	mn8_thread->start();
 	return SUCCESS;
 }
 

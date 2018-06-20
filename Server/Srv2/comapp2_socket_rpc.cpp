@@ -102,6 +102,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["NACHAT_KONTROL_AI_ADS(int)"] = &Socket_RPC_SLOT_Object::NACHAT_KONTROL_AI_ADS;
 		operators_map["KONTROL_AI_ADS(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_AI_ADS;
 		operators_map["KONTROL_AI_LINIYA(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_AI_LINIYA;
+		operators_map["kontrol_ai_local(QVariantList, int)"] = &Socket_RPC_SLOT_Object::kontrol_ai_local;
 		operators_map["PRIZNAK_KOM_BKUPI(int)"] = &Socket_RPC_SLOT_Object::PRIZNAK_KOM_BKUPI;
 		operators_map["KONTROL_STYKOVKI_MCA()"] = &Socket_RPC_SLOT_Object::KONTROL_STYKOVKI_MCA;
 		operators_map["KONTROL_STYKOVKI_BKUPI(int, int)"] = &Socket_RPC_SLOT_Object::KONTROL_STYKOVKI_BKUPI;
@@ -1314,6 +1315,26 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString LINIYA = _values.at(0).value<QString>();
 			QVariantList NOMER1 = _values.at(1).value<QVariantList>();
 			int res = app->KONTROL_AI_LINIYA(LINIYA, NOMER1);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::kontrol_ai_local(QVariantList& _values)
+	{
+		try
+		{
+			QVariantList NOMER1 = _values.at(0).value<QVariantList>();
+			int line = _values.at(1).value<int>();
+			int res = app->kontrol_ai_local(NOMER1, line);
 			return res;
 		}
 		catch(std::exception &err)

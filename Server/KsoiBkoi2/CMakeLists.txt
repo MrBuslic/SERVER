@@ -104,5 +104,5 @@ ADD_CUSTOM_COMMAND(TARGET bkoisrv2
 	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} bkoi2
 )
 
-qt5_use_modules(bkoisrv2 Core Widgets Gui Network Sql)
+qt5_use_modules(bkoisrv2 Core Widgets Gui Network Sql SerialPort)
 

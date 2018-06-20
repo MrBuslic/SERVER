@@ -38,6 +38,7 @@ public slots:
 	int NACHAT_KONTROL_AI_ADS(int DLIT);
 	int KONTROL_AI_ADS(QVariantList NOMER1);
 	int KONTROL_AI_LINIYA(QString LINIYA, QVariantList NOMER1);
+	int kontrol_ai_local(QVariantList NOMER1, int line);
 	int PRIZNAK_KOM_BKUPI(int NOMER_KOMANDY);
 	int KONTROL_STYKOVKI_MCA();
 	int KONTROL_STYKOVKI_BKUPI(int ETALON1, int ETALON2);

@@ -95,5 +95,5 @@ ADD_CUSTOM_COMMAND(TARGET mbk04
 	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} mbk04
 )
 
-qt5_use_modules(mbk04 Core Widgets Gui Network Sql)
+qt5_use_modules(mbk04 Core Widgets Gui Network Sql SerialPort)
 

@@ -65,7 +65,7 @@ add_executable(test1003srv WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMP
 set_target_properties(test1003srv PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
 target_link_libraries (test1003srv ${QT_LIBRARIES} ${Boost_LIBRARIES} VISA32.lib test1003.lib socket_rpc)
 
-qt5_use_modules(test1003srv Core Widgets Gui Network)
+qt5_use_modules(test1003srv Core Widgets Gui Network SerialPort)
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
