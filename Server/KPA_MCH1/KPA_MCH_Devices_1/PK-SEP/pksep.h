@@ -81,6 +81,10 @@ public:
 	// Останавливает таймер опроса состояния
 	void Stop_Ping_timer() { ping_timer_.stop(); }
 
+	const float get_sep_u() { return new_state_[12].toFloat(); }
+	const float get_sep_i() { return new_state_[11].toFloat(); }
+	const float get_sep_p() { return new_state_[12].toFloat()*new_state_[11].toFloat(); }
+
 private:
 	// Обрабатывает полученное донесение ПК-СЭП
 	int processReport(KsusRackCommand::Ptr command);
@@ -102,7 +106,7 @@ private:
 	quint32 report_message_length_;
 
 protected:
-	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int report_timeout = 30000);
 	virtual QString receive();
 
 public slots:

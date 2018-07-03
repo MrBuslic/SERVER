@@ -31,19 +31,15 @@ class Pkmt : public KsusRack
 
 public:
 	Pkmt(const QString &ip, quint16 port, QObject *parent = 0);
-	//int sendCommand(QString name, QVariantList parameters = QVariantList());
-
+	
 	void processChannelsData(QDataStream &socket_stream);
 
 	int getReport(int waiting_time_max = 5000);
-	int checkImssConfiguration(QVariantList const &parameters, quint8 mode, int waiting_time); // mode - режим ПР, ОСБ, контроль и не используется - 0х00, 0х01 0х02, 0х03 соответственно
-	int checkChannelsConfiguration(QVariantList const &parameters, int waiting_time);
-	int checkFrequencyBar(int waiting_time_max = 900);
+
 	const QMap<double, quint8> get_gs_speed_pr() const { return gs_speed_pr_; }
 	const QMap<int, quint8> get_gs_speed_osb() const { return gs_speed_osb_; }
 	const QMap<QString, quint8> get_decoder() const { return decoder_; }
-
-
+	
 	const QMap<QString, quint8> get_shps_struct() const { return shps_struct_; }
 	const QMap<QString, quint8> get_channel_type() const { return channel_type_; }
 	const QMap<double, quint8> get_signal_speed() const { return signal_speed_; }
@@ -83,51 +79,22 @@ public:
 	
 public slots:
 	void getPI8Data();
-	void startTimer()
-	{ 
-		/*sendCommand("Получить данные ПИ8", false);
-		QFile file_pi8(PI8_full_file_name_);
-		if (PI8_write_mode_)
-		{
-			if (!file_pi8.open(QIODevice::Append))
-			{
-				toProtocol("Ошибка открытия файла для данных ПИ8");
-				throw std::exception("Ошибка открытия файла для данных ПИ8");
-			}
-		}
-		else
-		{
-			if (!file_pi8.open(QIODevice::WriteOnly))
-			{
-				toProtocol("Ошибка открытия файла для данных ПИ8");
-				throw std::exception("Ошибка открытия файла для данных ПИ8");
-			}
-		}
-		file_pi8.write(last_PI8_data_);
-		file_pi8.close();*/
-		emit startPI8Timer();
-	}
+	void startTimer() { emit startPI8Timer(); }
 	void stopPTimer() { emit stopPI8Timer(); }
 
 private:
 	void createCommandList();
 	void createParameterLists();
 	int processReport(KsusRackCommand::Ptr command);
-	void processConnectionCheck();
-	void processImssConfiguration(QDataStream &socket_stream);
-
+	
 	void processPKMTstate(QDataStream &socket_stream);
 	void processPI8data(QDataStream &socket_stream);
 
-	//void processChannelsData(QDataStream &socket_stream);
-	void processCommunicationQuality(QDataStream &socket_stream);
-	void processTextMessage(QDataStream &socket_stream);
 	QByteArray makeDataBlock(QString name, const QVariantList &parameters);
 	void makeFrequencyValueArray(double frequency, quint8 *ar);
 	void addImssConf(QDataStream &stream, const QVariantList &parameters);
 	void addChannelsConf(QDataStream &stream, const QVariantList &parameters);
 	void addShosNumber(QDataStream &stream, const QVariantList &parameters);
-
 	void makeRefSignalBlock(QDataStream &stream, const QVariantList &parameters);
 	void makeAttenuationBPRblock(QDataStream &stream, const QVariantList &parameters);
 	void makeAttenuationIMSSblock(QDataStream &stream, const QVariantList &parameters);
@@ -136,16 +103,13 @@ private:
 	void makeComplexTestBlock(QDataStream &stream, const QVariantList &parameters);
 	void makeStopComplexTestBlock(QDataStream &stream, const QVariantList &parameters);
 	void makeBPRfrequencyBlock(QDataStream &stream, const QVariantList &parameters);
-
 	void addFrequencyCheck(QDataStream &stream, const QVariantList &parameters);
+	
 	QMap<double, quint8> gs_speed_pr_;
 	QMap<int, quint8> gs_speed_osb_;
 	QMap<QString, quint8> decoder_;
-
 	QMap<QString, int> freq_table_;
-
 	QMap<QString, quint8> shps_struct_;
-
 	QMap<quint8, quint8> channel_direction_;
 	QMap<double, quint8> signal_speed_;
 	QMap<QString, quint8> signal_type_;
@@ -164,16 +128,8 @@ private:
 	quint16 incoming_message_size_;
 	QByteArray last_PKMT_state_;
 	QByteArray last_PI8_data_;
-	QByteArray ARM_state_;
 	QByteArray Ref_Signal_state_;
-	QByteArray IMSS_1_mode_; // Загруженные на ИМСС режимы
-	QByteArray IMSS_2_mode_;
-	QByteArray IMSS_3_mode_;
-	QByteArray IMSS_1_state_; // Состояние ИМСС
-	QByteArray IMSS_2_state_;
-	QByteArray IMSS_3_state_;
-	QByteArray Channels_state_;
-
+	
 	//Для новых параметров
 	QMap<double, quint8> speed_gs_prd_;
 	QMap<double, quint8> speed_gs_prm_;
@@ -200,7 +156,7 @@ private:
 	uint PI8_timer_interval_;
 
 protected:
-	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true);
+	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int report_timeout = 30000);
 	virtual QString receive();
 
 private slots:

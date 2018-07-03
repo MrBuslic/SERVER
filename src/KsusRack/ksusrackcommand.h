@@ -41,7 +41,7 @@ class KsusRackCommand : public QObject
 public:
 	typedef std::shared_ptr<QObject> QObjPtr;
 	typedef std::shared_ptr<KsusRackCommand> Ptr;
-	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, QObject * parent = 0);
+	KsusRackCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int report_timeout = 30000, QObject * parent = 0);
 	KsusRackCommand();
 	KsusRackCommand(const KsusRackCommand & obj);
 	virtual ~KsusRackCommand() {}
@@ -58,6 +58,8 @@ public:
 	const bool getNeedReport() { return need_report_; }
 	void setChain(bool chain) { chain_ = chain; }
 	const bool getChain() { return chain_; }
+	void setReportTimeout(int waiting_time) { report_timeout_ = waiting_time; }
+	const int getReportTimeout() { return report_timeout_; }
 	QDataStream stream_;
 
 protected:
@@ -67,6 +69,7 @@ protected:
 	QVariantList arg_;
 	QByteArray data_;
 	bool need_report_;
+	int report_timeout_;
     // Флаг, определяющий, связана ли команда со следующей в очереди.
 	bool chain_;
 	

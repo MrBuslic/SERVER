@@ -12,7 +12,6 @@ KsusRack::KsusRack(const QString &name, const QString &ip, quint16 port, QObject
 	command_counter_(0),
 	awaited_command_(NULL_COMMAND),
 	connection_timeout_(3000),
-	report_timeout_(20000),
 	report_(),
 	report_stream_(&report_, QIODevice::ReadOnly),
 	timer_(this),
@@ -174,7 +173,7 @@ void KsusRack::waitingReportOnEntry()
 {
 	qDebug() << objectName() << ":" << "waiting_report state" << timeStamp();
 	if(!timer_.isActive())
-		timer_.start(report_timeout_);
+		timer_.start(command_queue_.head()->getReportTimeout());
 
 
 	if (bytesAvailable())
@@ -286,7 +285,7 @@ quint16 KsusRack::makeNewCommandNumber()
 int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
 {
 	int res = ksus_rack_codes::error;
-	KsusRackCommand::Ptr new_command = addCommand(name, arg, chain, need_report);
+	KsusRackCommand::Ptr new_command = addCommand(name, arg, chain, need_report, waiting_time);
 	if (mutex_mode)
 	{
 		report_wait_mutex_.lock();
@@ -307,7 +306,7 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool 
 		return new_command->getNumber();	
 }
 
-KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
 {
 	KsusRackCommand::Ptr new_command = nullptr;
 	{
@@ -315,7 +314,7 @@ KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool c
 		if (connection_commands_list_.contains(name))
 			new_command = std::make_shared<KsusRackCommand>(makeNewCommandNumber(), name, QVariantList());
 		else
-			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain, need_report);
+			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain, need_report, report_timeout);
 		command_queue_.enqueue(new_command);
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
 	}

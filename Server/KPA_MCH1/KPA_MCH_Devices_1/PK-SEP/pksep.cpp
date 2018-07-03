@@ -8,6 +8,7 @@
 Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 	KsusRack("ПК-СЭП", ip, port, parent),
 	current_state_(QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts)),
+	new_state_(QString("False;False;False;False;0;0;0;0;0;0;0;0;0;0;0;0").split(';', QString::SkipEmptyParts)),
 	ping_timer_(this)
 {
 	connect(&ping_timer_, SIGNAL(timeout()), this, SLOT(ping()));
@@ -29,10 +30,11 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1_%2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh.mm.ss")));
 }
 
-KsusRackCommand::Ptr Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
 {
 	KsusRackCommand::Ptr new_command = std::make_shared<KsusRackCommand>();
 	new_command->setNumber(number);
+	new_command->setReportTimeout(report_timeout);
 
 	QString tmp_str = arg[0].toString();
 	QByteArray tmp_arr;
@@ -118,7 +120,6 @@ int Pksep::processReport(KsusRackCommand::Ptr command)
 	tmp_rep_str.chop(2);
 	tmp_rep_str.replace(",", ".");
 	new_state_ = tmp_rep_str.split(';', QString::SkipEmptyParts);
-	//qDebug() << "report";
 	current_state_ = new_state_;
 	report_check_ = ksus_rack_codes::success;
 	return  report_check_;
@@ -137,7 +138,6 @@ void Pksep::ping()
 		QString spacer2 = "________";
 		QString spacer3 = "______";
 		//Для вывода данных в клиент
-		//emit SEPdata(QString("Напряжение: <font color=\"green\">%1</font><font color=\"white\">**********</font>Сила тока: <font color=\"green\">%2</font><font color=\"white\">**********</font>Мощность: <font color=\"green\">%2</font>").arg(new_state_[12]).arg(new_state_[11]).arg(QString::number(watt_temp)));
 		emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
 		
 		QFile sep_log(sep_log_filename_);
@@ -169,7 +169,6 @@ void Pksep::ping()
 			}
 			out_log << endl;
 			sep_log.close();
-			//qDebug() << "Лог ПК-СЭП записан";
 		}
 	}
 }

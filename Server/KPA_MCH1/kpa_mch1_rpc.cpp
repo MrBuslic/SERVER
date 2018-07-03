@@ -867,3 +867,35 @@ int RPC_kpa_mch1_SLOT_Object::prop_OS()
 	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished prop_OS");
 	return res.toInt();
 }
+int RPC_kpa_mch1_SLOT_Object::IBEP_P()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call IBEP_P");
+	dynamic_call("IBEP_P()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished IBEP_P");
+	return res.toInt();
+}
+int RPC_kpa_mch1_SLOT_Object::SEP_P()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call SEP_P");
+	dynamic_call("SEP_P()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished SEP_P");
+	return res.toInt();
+}
+int RPC_kpa_mch1_SLOT_Object::SEP_I()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call SEP_I");
+	dynamic_call("SEP_I()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished SEP_I");
+	return res.toInt();
+}
+int RPC_kpa_mch1_SLOT_Object::SEP_U()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call SEP_U");
+	dynamic_call("SEP_U()", tmp_list);
+	SRPCSignalClass::Instance().toLog("kpa_mch1 dynamic_call finished SEP_U");
+	return res.toInt();
+}

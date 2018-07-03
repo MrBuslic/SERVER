@@ -156,9 +156,11 @@ public:
 	QVariant PEREDAT_MASSIV_KPI(QVariantList& _values);
 	QVariant PODKLYUCHIT_PRIBOR(QVariantList& _values);
 	QVariant OTKLYUCHIT_PRIBOR(QVariantList& _values);
+	QVariant DOBAVIT_PRIBOR(QVariantList& _values);
+	QVariant UDALIT_PRIBOR(QVariantList& _values);
 	QVariant ZAGRUZIT_KOMANDU(QVariantList& _values);
-	QVariant IZMERIT_MOSHHNOST(QVariantList& _values);
-	QVariant IZMERIT_UROVEN(QVariantList& _values);
+	QVariant POLUCHIT_SOOBSHHENIE(QVariantList& _values);
+	QVariant USTANOVIT_MARKER(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

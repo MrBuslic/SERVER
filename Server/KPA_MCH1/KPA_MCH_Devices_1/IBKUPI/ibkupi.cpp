@@ -612,7 +612,7 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 	return res;
 }
 
-KsusRackCommand::Ptr Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report)
+KsusRackCommand::Ptr Ibkupi::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
 {
 	if(!command_list_.contains(name))
 		throw std::exception("Недопустимое название команды ИБКУПИ");
@@ -621,6 +621,7 @@ KsusRackCommand::Ptr Ibkupi::makeCommand(quint16 number, QString name, QVariantL
 	new_command->setNumber(number);
 	new_command->setArg(arg);
 	new_command->setChain(chain);
+	new_command->setReportTimeout(report_timeout);
 	quint8 kop = new_command->getKop();
 
 	new_command->stream_ << quint16(0) << kop;

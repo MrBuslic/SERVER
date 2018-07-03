@@ -112,11 +112,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["PEREDAT_IOK_BALOI(QVariantList)"] = &Socket_RPC_SLOT_Object::PEREDAT_IOK_BALOI;
 		operators_map["KONTROL_BALOI_ZAVERSHEN(QString)"] = &Socket_RPC_SLOT_Object::KONTROL_BALOI_ZAVERSHEN;
 		operators_map["PEREDAT_MASSIV_KPI(QVariantList)"] = &Socket_RPC_SLOT_Object::PEREDAT_MASSIV_KPI;
-		operators_map["PODKLYUCHIT_PRIBOR(QString, QString, int)"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_PRIBOR;
+		operators_map["PODKLYUCHIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_PRIBOR;
 		operators_map["OTKLYUCHIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_PRIBOR;
-		operators_map["ZAGRUZIT_KOMANDU(QString, QString, bool, QString&)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
-		operators_map["IZMERIT_MOSHHNOST(QString, double, QString, int, int, int, int, QString, double&)"] = &Socket_RPC_SLOT_Object::IZMERIT_MOSHHNOST;
-		operators_map["IZMERIT_UROVEN(QString, double, QString, int, int, int, QString, double&)"] = &Socket_RPC_SLOT_Object::IZMERIT_UROVEN;
+		operators_map["DOBAVIT_PRIBOR(QString, QString, int)"] = &Socket_RPC_SLOT_Object::DOBAVIT_PRIBOR;
+		operators_map["UDALIT_PRIBOR(QString)"] = &Socket_RPC_SLOT_Object::UDALIT_PRIBOR;
+		operators_map["ZAGRUZIT_KOMANDU(QString, QString, int)"] = &Socket_RPC_SLOT_Object::ZAGRUZIT_KOMANDU;
+		operators_map["POLUCHIT_SOOBSHHENIE(QString, QVariantList&)"] = &Socket_RPC_SLOT_Object::POLUCHIT_SOOBSHHENIE;
+		operators_map["USTANOVIT_MARKER(QString, int, double, int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_MARKER;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 	}
@@ -1356,10 +1358,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QString IMYA = _values.at(0).value<QString>();
-			QString SETEVOJ_ADRES = _values.at(1).value<QString>();
-			int PORT = _values.at(2).value<int>();
-			int res = app->PODKLYUCHIT_PRIBOR(IMYA, SETEVOJ_ADRES, PORT);
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			int res = app->PODKLYUCHIT_PRIBOR(IMYA_PRIBORA);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1377,8 +1377,48 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QString IMYA = _values.at(0).value<QString>();
-			int res = app->OTKLYUCHIT_PRIBOR(IMYA);
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			int res = app->OTKLYUCHIT_PRIBOR(IMYA_PRIBORA);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::DOBAVIT_PRIBOR(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			QString SETEVOJ_ADRES = _values.at(1).value<QString>();
+			int PORT = _values.at(2).value<int>();
+			int res = app->DOBAVIT_PRIBOR(IMYA_PRIBORA, SETEVOJ_ADRES, PORT);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::UDALIT_PRIBOR(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			int res = app->UDALIT_PRIBOR(IMYA_PRIBORA);
 			return res;
 		}
 		catch(std::exception &err)
@@ -1396,12 +1436,31 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QString IMYA = _values.at(0).value<QString>();
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			QString KOMANDA = _values.at(1).value<QString>();
-			bool OTVET = _values.at(2).value<bool>();
-			QString IMYA_STROKI = _values.at(3).value<QString>();
-			int res = app->ZAGRUZIT_KOMANDU(IMYA, KOMANDA, OTVET, IMYA_STROKI);
-			_values[3] = IMYA_STROKI;
+			int VREMYA_OZHIDANIYA = _values.at(2).value<int>();
+			int res = app->ZAGRUZIT_KOMANDU(IMYA_PRIBORA, KOMANDA, VREMYA_OZHIDANIYA);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::POLUCHIT_SOOBSHHENIE(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			QVariantList IMYA_STROKI = _values.at(1).value<QVariantList>();
+			int res = app->POLUCHIT_SOOBSHHENIE(IMYA_PRIBORA, IMYA_STROKI);
+			_values[1] = IMYA_STROKI;
 			with_return = true;
 			return res;
 		}
@@ -1416,50 +1475,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::IZMERIT_MOSHHNOST(QVariantList& _values)
+	QVariant Socket_RPC_SLOT_Object::USTANOVIT_MARKER(QVariantList& _values)
 	{
 		try
 		{
-			QString TRAKT = _values.at(0).value<QString>();
-			double ZATUXANIE = _values.at(1).value<double>();
-			QString CHASTOTA = _values.at(2).value<QString>();
-			int SMESHHENIE = _values.at(3).value<int>();
-			int POLOSA = _values.at(4).value<int>();
-			int ATTENYUACIYA = _values.at(5).value<int>();
-			int KOL_VO_IZMERENIJ = _values.at(6).value<int>();
-			QString EDINICA_IZM = _values.at(7).value<QString>();
-			double IMYA_PEREM = _values.at(8).value<double>();
-			int res = app->IZMERIT_MOSHHNOST(TRAKT, ZATUXANIE, CHASTOTA, SMESHHENIE, POLOSA, ATTENYUACIYA, KOL_VO_IZMERENIJ, EDINICA_IZM, IMYA_PEREM);
-			_values[8] = IMYA_PEREM;
-			with_return = true;
-			return res;
-		}
-		catch(std::exception &err)
-		{
-			app->toProtocols_send(err.what());
-			return 1;
-		}
-		catch(...)
-		{
-			app->toProtocols_send("Неизвестное исключение");
-			return 1;
-		}
-	}
-	QVariant Socket_RPC_SLOT_Object::IZMERIT_UROVEN(QVariantList& _values)
-	{
-		try
-		{
-			QString TRAKT = _values.at(0).value<QString>();
-			double ZATUXANIE = _values.at(1).value<double>();
-			QString CHASTOTA = _values.at(2).value<QString>();
-			int SMESHHENIE = _values.at(3).value<int>();
-			int ATTENYUACIYA = _values.at(4).value<int>();
-			int KOL_VO_IZMERENIJ = _values.at(5).value<int>();
-			QString EDINICA_IZM = _values.at(6).value<QString>();
-			double IMYA_PEREM = _values.at(7).value<double>();
-			int res = app->IZMERIT_UROVEN(TRAKT, ZATUXANIE, CHASTOTA, SMESHHENIE, ATTENYUACIYA, KOL_VO_IZMERENIJ, EDINICA_IZM, IMYA_PEREM);
-			_values[7] = IMYA_PEREM;
-			with_return = true;
+			QString IMYA_PRIBORA = _values.at(0).value<QString>();
+			int NOMER_MARKERA = _values.at(1).value<int>();
+			double SMESHHENIE_CHASTOTY = _values.at(2).value<double>();
+			int CENTRALNAYA_CHASTOTA = _values.at(3).value<int>();
+			int res = app->USTANOVIT_MARKER(IMYA_PRIBORA, NOMER_MARKERA, SMESHHENIE_CHASTOTY, CENTRALNAYA_CHASTOTA);
 			return res;
 		}
 		catch(std::exception &err)
