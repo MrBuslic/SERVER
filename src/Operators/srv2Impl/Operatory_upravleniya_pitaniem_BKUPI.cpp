@@ -24,6 +24,7 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_K
 	if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 	ps.PS_SET_VOLT(NAPRYAZHENIE);
+	ps.PS_SET_CURR(12);
 	ps.PS_ON();
 	changeStatusFunc("ИБП", "ВКЛЮЧЕН");
 	ps.status["ИБП"] = "ВКЛЮЧЕН";
