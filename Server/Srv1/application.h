@@ -266,15 +266,18 @@ public:
 	{
 		try
 		{
-			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
+			QCoreApplication::processEvents();
+			SRPCSignalClass::Instance().toLog("addModule " + T::getNamePrefix());
+			QCoreApplication::processEvents();
+			typedef Loki::SingletonHolder<T, Loki::CreateUsingNew, Loki::NoDestroy> Obj;
 			T* ptr = &Obj::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);
 			return ptr;
 		}
-		catch(const std::exception& e)
+		catch (std::exception& err)
 		{
-			startupErrors.push_back(QString(e.what()));
+			SRPCSignalClass::Instance().toLog(err.what());
 		}
 
 		return NULL;
