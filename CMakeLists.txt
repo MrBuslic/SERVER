@@ -115,6 +115,7 @@ add_custom_target ( clean_hash_files
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KPA_MCH2\\kpa_mch2.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\TEST1003srv\\test1003srv.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\mbk04\\mbk04.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\pk_sep\\pk_sep.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\UKP\\UKP.hash"
 
 										COMMENT "Cleaning RPC hash done")
@@ -147,6 +148,7 @@ add_subdirectory(Server/KPA_MCH1)
 add_subdirectory(Server/KPA_MCH2)
 add_subdirectory(Server/TEST1003srv)
 add_subdirectory(Server/mkpd)
+add_subdirectory(Server/PK_SEP)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
 
@@ -188,6 +190,7 @@ SET_PROPERTY(TARGET bkoisrv2 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET bkoisrv3 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET test1003srv PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET UKP PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET pk_sep PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET BTI1553  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET BTICARD  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET hpe1472_32  PROPERTY FOLDER  "Stubs")
