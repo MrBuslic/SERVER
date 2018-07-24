@@ -103,8 +103,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	int slot_port;
 	int signal_port;
 	ip_str = server_settings_.getSetting("pk_sep_server_ip", "").toString();
-	slot_port = server_settings_.getSetting("pk_sep_server_slot_port", 20021).toInt();
-	signal_port = server_settings_.getSetting("pk_sep_server_signal_port", 20022).toInt();
+	slot_port = server_settings_.getSetting("pk_sep_server_slot_port", 20025).toInt();
+	signal_port = server_settings_.getSetting("pk_sep_server_signal_port", 20026).toInt();
 	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
