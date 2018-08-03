@@ -354,8 +354,9 @@ int Icbk::sendDirective(QList<quint16> KS, QList<quint16> SD, int waiting_time)
 		return ARGUMENT_ERROR;
 	}
 	
-	emit directive();
 	report_wait_mutex_.lock();
+	emit directive();
+	
 	if (!report_received_.wait(&report_wait_mutex_, waiting_time))
 	{
 		toProtocol(QString("Обработка директивы в %1 не выполнена").arg(this->objectName()));
