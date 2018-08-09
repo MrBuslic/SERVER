@@ -574,15 +574,15 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 	return true;
 }
 
-int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
+int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, int sender_id, bool chain, bool need_report, int waiting_time)
 {
 	if(name == "Передать пакет сообщений по МКО")
-		return sendMkoPacket(mutex_mode, arg, chain, waiting_time);
+		return sendMkoPacket(mutex_mode, arg, sender_id, chain, waiting_time);
 	else
-		return KsusRack::sendCommand(name, mutex_mode, arg, chain, need_report, waiting_time);
+		return KsusRack::sendCommand(name, mutex_mode, arg, sender_id, chain, need_report, waiting_time);
 }
 
-int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time)
+int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, int sender_id, bool chain, int waiting_time)
 {
 	int res = LOGIC_ERROR;
 	QVariantList current_command_arg;

@@ -58,6 +58,8 @@ public:
 	const bool getNeedReport() { return need_report_; }
 	void setChain(bool chain) { chain_ = chain; }
 	const bool getChain() { return chain_; }
+	void setSenderId(int sender_id) { sender_id_ = sender_id; }
+	const int getSenderId() { return sender_id_; }
 	void setReportTimeout(int waiting_time) { report_timeout_ = waiting_time; }
 	const int getReportTimeout() { return report_timeout_; }
 	QDataStream stream_;
@@ -72,7 +74,8 @@ protected:
 	int report_timeout_;
     // Флаг, определяющий, связана ли команда со следующей в очереди.
 	bool chain_;
-	
+	// Идентификатор отправителя команды (для конечных автоматов)
+	int sender_id_;
 };
 
 Q_DECLARE_METATYPE(KsusRackCommand::Ptr);

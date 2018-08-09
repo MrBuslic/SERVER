@@ -340,7 +340,7 @@ public:
 	IcbkInterface(Ibkupi* ibkupi_ptr, Icbk* icbk_ptr);
 	virtual ~IcbkInterface() {};
 	// Отправляет команду в ИБКУПИ
-	virtual quint16 sendCommand(QString command_name, QVariantList arg, bool chain = false) override;
+	virtual quint16 sendCommand(QString command_name, QVariantList arg, int sender_id, bool chain = false) override;
 	// Возвращает СД, полученные в последнем обмене по МКО
 	const virtual QList<quint16> getMkoData() override;
 	// Возвращает СД, полученные с последним сообщением БАЛОИ

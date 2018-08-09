@@ -282,10 +282,10 @@ quint16 KsusRack::makeNewCommandNumber()
 	return command_counter_;
 }
 
-int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
+int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, int sender_id, bool chain, bool need_report, int waiting_time)
 {
 	int res = ksus_rack_codes::error;
-	KsusRackCommand::Ptr new_command = addCommand(name, arg, chain, need_report, waiting_time);
+	KsusRackCommand::Ptr new_command = addCommand(name, arg, sender_id, chain, need_report, waiting_time);
 	if (mutex_mode)
 	{
 		report_wait_mutex_.lock();
@@ -306,7 +306,7 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool 
 		return new_command->getNumber();	
 }
 
-KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
+KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, int sender_id, bool chain, bool need_report, int report_timeout)
 {
 	KsusRackCommand::Ptr new_command = nullptr;
 	{
@@ -315,6 +315,7 @@ KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool c
 			new_command = std::make_shared<KsusRackCommand>(makeNewCommandNumber(), name, QVariantList());
 		else
 			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain, need_report, report_timeout);
+		new_command->setSenderId(sender_id);
 		command_queue_.enqueue(new_command);
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
 	}

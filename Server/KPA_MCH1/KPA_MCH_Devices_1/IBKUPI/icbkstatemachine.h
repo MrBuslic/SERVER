@@ -20,7 +20,7 @@ class StateMachineInterface : public QObject
 public:
 	virtual ~StateMachineInterface() {};
 	// Отправляет команду в ИБКУПИ
-	virtual quint16 sendCommand(QString command_name, QVariantList arg, bool chain = false) = 0;
+	virtual quint16 sendCommand(QString command_name, QVariantList arg, int sender_id, bool chain = false) = 0;
 	// Возвращает СД, полученные в последнем обмене по МКО
 	const virtual QList<quint16> getMkoData() = 0;
 	// Возвращает СД, полученные с последним сообщением БАЛОИ

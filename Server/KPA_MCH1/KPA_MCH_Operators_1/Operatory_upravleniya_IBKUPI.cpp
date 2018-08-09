@@ -90,7 +90,7 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	arg.append(CHSD);
 	arg.append(0); // индекс буфера ОС в ИБКУПИ
 
-	ibkupi_.sendCommand("Передать сообщение по МКО", false, arg, true);
+	ibkupi_.sendCommand("Передать сообщение по МКО", false, arg, -1, true);
 
 	arg.clear();
 	arg.append(0);
