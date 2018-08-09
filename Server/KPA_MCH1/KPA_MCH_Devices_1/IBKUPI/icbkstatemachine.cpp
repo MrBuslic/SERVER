@@ -2,13 +2,15 @@
 
 #include "icbkstatemachine.h"
 
+int IcbkStateMachine::global_id_ = 0;
+
 IcbkStateMachine::IcbkStateMachine(QString name, QObject* parent) :
 	QStateMachine(parent),
 	timer_(this),
 	result_(1)
 {
 	this->setObjectName(name);
-
+	id_ = global_id_++;
 	timer_.setSingleShot(true);
 	connect(&timer_, SIGNAL(timeout()), this, SIGNAL(nexts()));
 	connect(this, SIGNAL(finished()), &timer_, SLOT(stop()));
@@ -110,7 +112,7 @@ void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 	{
 		switch (ptr->getStatus())
 		{
-		case ksus_rack_codes::success:	command_numbers_.removeOne(ptr->getNumber());
+			case ksus_rack_codes::success:	command_numbers_.removeOne(ptr->getNumber());
 											// Автомат переходит в следующее состояние, только если все отправленные команды выполнились
 											if(command_numbers_.isEmpty())
 												emit nexts();

@@ -60,6 +60,7 @@ public:
 	void addTimerState(int pause);
 	void addStopState();
 	void addIcbkMachine(IcbkStateMachine* machine, bool connect_stop_signal = true);
+	int get_id() { return id_; }
 
 public slots:
 	virtual void start();
@@ -77,6 +78,10 @@ protected:
 	QMap<QState*, int> pauses_;
 	// Результат работы автомата
 	int result_;
+	// Статический счётчик для формирования идентификатора автомата
+	static int global_id_;
+	// Идентификатор автомата
+	int id_;
 	virtual void makeTransitions();
 	virtual void next() { emit nexts(); }
 
