@@ -1325,7 +1325,7 @@ B171Machine::B171Machine(QObject* parent) :
 void B171Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
-	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0) * 1000);
 }
 
 void B171Machine::state_4()
@@ -1364,7 +1364,7 @@ MessageMachine(0xB272, false, parent)
 void B272Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
-	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0) * 1000);
 }
 
 void B272Machine::state_4()
