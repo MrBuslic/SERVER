@@ -102,12 +102,6 @@ void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 	if(this->isRunning())
 		emit commands(ptr);
 
-	//if (this->objectName() == "ЗАПАБ")
-	//{
-	//	qDebug() << command_numbers_.size();
-	//}
-
-	//if (this->isRunning() && (!command_numbers_.isEmpty() && (ptr->getNumber() == command_numbers_.head())))
 	if (this->isRunning() && (this->id_ == ptr->getSenderId()))
 	{
 		switch (ptr->getStatus())
@@ -122,8 +116,7 @@ void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 											break;
 			case ksus_rack_codes::connection_error:
 			case ksus_rack_codes::timeout:
-			case ksus_rack_codes::error:	//command_numbers_.clear(); //Странная штука с постановкой номера в commands_number
-											methods_interface_->toProtocol(QString("Ошибка при работе автомата %1. Автомат остановлен.").arg(this->objectName()));
+			case ksus_rack_codes::error:	methods_interface_->toProtocol(QString("Ошибка при работе автомата %1. Автомат остановлен.").arg(this->objectName()));
 											stop();
 											break;
 			default: break;
