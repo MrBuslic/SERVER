@@ -72,7 +72,7 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 
 	int res = 0;
 	bool argument_error = false;
-	if(NAPRYAZHENIE < 24.0 || NAPRYAZHENIE > 30.0) {
+	if(NAPRYAZHENIE < 24.0 || NAPRYAZHENIE > 36.0) {
 		toProtocol("Недопустимое значение аргумента НАПРЯЖЕНИЕ");
 		argument_error = true;
 	}
@@ -84,7 +84,7 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 		toProtocol("Недопустимое значение аргумента ЗАЩИТА_ПО_ТОКУ");
 		argument_error = true;
 	}
-	if(PERENAPRYAZHENIE < 24.0 || PERENAPRYAZHENIE > 30.0) {
+	if(PERENAPRYAZHENIE < 24.0 || PERENAPRYAZHENIE > 36.0) {
 		toProtocol("Недопустимое значение аргумента ПЕРЕНАПРЯЖЕНИЕ");
 		argument_error = true;
 	}
