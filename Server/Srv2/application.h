@@ -425,7 +425,7 @@ public slots:
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
 	int SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
-	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
+	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 

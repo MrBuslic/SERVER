@@ -50,14 +50,14 @@ int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 
 	auto pOmni = &getModuleReference<OMNIBUSModule>();
 	OMNI_Abonent* abonent = pOmni->getDefaultAbonent((**pOmni)->getSourceChannel());
-	if(!abonent)
+	if (!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
 	SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
 
 	static const QVariantList AllVMs = QVariantList() << "ВМ1" << "ВМ2" << "ВМ3" << "ВМ4";
 
-	for (auto it=VM1.begin(); it != VM1.end(); ++it)
+	for (auto it = VM1.begin(); it != VM1.end(); ++it)
 	{
 		if (AllVMs.indexOf(it->toString()) == -1)
 			LOG_AND_RETURN(QString("Неверное имя ВМ: %1").arg(it->toString()), ARGUMENT_ERROR);
@@ -71,86 +71,189 @@ int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 		if (ZAZHAT_CBK(0xF) != SUCCESS)
 			LOG_AND_RETURN("Не удалось заблокировать все ВМ", LOGIC_ERROR)
 
-		toProtocol("Заблокированы все ВМ, включение текущего ВМ...");
+			toProtocol("Заблокированы все ВМ, включение текущего ВМ...");
 
 		if (VKLYUCHIT_S_CBK(QVariantList() << *it) != SUCCESS)
 			LOG_AND_RETURN("Не удалось включить ВМ для записи загрузчика", LOGIC_ERROR)
 
-		toProtocol("ВМ включён, начало записи загрузчика...");
+			toProtocol("ВМ включён, начало записи загрузчика...");
 
-		if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO, 
-				&CBKModuleDevice::WriteTPPNoHold,
-				"СПО", 
-				config.GetString("mkoflash_image",
-				"mko_flashstrap.rom"), 
-				QVariantList() << *it
-				) != SUCCESS)
+		if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO,
+			&CBKModuleDevice::WriteTPPNoHold,
+			"СПО",
+			config.GetString("mkoflash_image",
+			"mko_flashstrap.rom"),
+			QVariantList() << *it
+			) != SUCCESS)
 			LOG_AND_RETURN("Не удалось записать загрузчик", LOGIC_ERROR)
 
-		toProtocol("Загрузчик записан, перезапуск ВМ...");
+			toProtocol("Загрузчик записан, перезапуск ВМ...");
 
 		if (OTKLYUCHIT_S_CBK(QVariantList() << *it) != SUCCESS)
 			LOG_AND_RETURN("Не удалось отключить ВМ после записи загрузчика", LOGIC_ERROR)
 
-		toProtocol("ВМ выключен, включение...");
+			toProtocol("ВМ выключен, включение...");
 
 		if (VKLYUCHIT_S_CBK(QVariantList() << *it) != SUCCESS)
 			LOG_AND_RETURN("Не удалось включить ВМ после записи загрузчика", LOGIC_ERROR)
 
-		toProtocol("ВМ включён, разблокирование...");
+			toProtocol("ВМ включён, разблокирование...");
 
 		if (ZAZHAT_CBK(hold_mask) != SUCCESS)
 			LOG_AND_RETURN("Не удалось разблокировать текущий ВМ", LOGIC_ERROR)
 
-		toProtocol("ВМ разблокирован, ожидание ответа загрузчика...");
+			toProtocol("ВМ разблокирован, ожидание ответа загрузчика...");
 
 		if (ZHDAT_SOOBSHHENIE_CBK(
-				0x3, 
-				"", 
-				0x4, 
-				config.GetInt("mkoflash_timeout_responce", 130000)
-				) != SUCCESS)
+			0x3,
+			"",
+			0x4,
+			config.GetInt("mkoflash_timeout_responce", 130000)
+			) != SUCCESS)
 			LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR)
 
-		toProtocol("Получен ответ от загрузчика по МКО, начало записи...");
+			toProtocol("Получен ответ от загрузчика по МКО, начало записи...");
 
 		if (OPERATE_SPO_CBK(
-				CBKModuleDevice::romInterface_MKO_Restricted, 
-				&CBKModuleDevice::WriteTPPNoHold, 
-				"СПО",
-				IMYA, 
-				QVariantList() << *it
-				) != SUCCESS)
+			CBKModuleDevice::romInterface_MKO_Restricted,
+			&CBKModuleDevice::WriteTPPNoHold,
+			"СПО",
+			IMYA,
+			QVariantList() << *it
+			) != SUCCESS)
 			LOG_AND_RETURN("Не удалось осуществить запись СПО по МКО", LOGIC_ERROR)
 
-		toProtocol("СПО по МКО записано, дозапись 7 сектора по ПКО...");
+			toProtocol("СПО по МКО записано, дозапись 7 сектора по ПКО...");
 
 		if (OPERATE_SPO_CBK(
-				CBKModuleDevice::romInterface_PKO_Restricted, 
-				&CBKModuleDevice::WriteTPPNoHold, 
-				"СПО", 
-				IMYA, 
-				QVariantList() << *it
-				) != SUCCESS)
+			CBKModuleDevice::romInterface_PKO_Restricted,
+			&CBKModuleDevice::WriteTPPNoHold,
+			"СПО",
+			IMYA,
+			QVariantList() << *it
+			) != SUCCESS)
 			LOG_AND_RETURN("Не удалось осуществить запись 7 сектора СПО по ПКО", LOGIC_ERROR)
 
-		toProtocol("СПО по МКО записано");
+			toProtocol("СПО по МКО записано");
 	}
 
 	if (ZAZHAT_CBK(0) != SUCCESS)
 		LOG_AND_RETURN("Не удалось разблокировать все ВМ", LOGIC_ERROR)
 
-	toProtocol("ВМ разблокированы, отключение питания ЦБК...");
+		toProtocol("ВМ разблокированы, отключение питания ЦБК...");
 
 	if (OTKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR)
 
-	toProtocol("Отключение ЦБК успешно, включение ЦБК");
+		toProtocol("Отключение ЦБК успешно, включение ЦБК");
 
 	if (VKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
 		LOG_AND_RETURN("Не удалось включить ЦБК после ввода СПО", LOGIC_ERROR)
 
-	toProtocol("Включение ЦБК успешно");
+		toProtocol("Включение ЦБК успешно");
+
+	return SUCCESS;
+}
+
+int MApplication::VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1)
+{
+	if (VM1.empty())
+		LOG_AND_RETURN("Список ВМ пуст!", ARGUMENT_ERROR);
+
+	(*getModuleReference<CBKModule>())->ValidateImateTypeWithString(GetAbsPath(IMYA), "СПО");
+
+	auto pOmni = &getModuleReference<OMNIBUSModule>();
+	OMNI_Abonent* abonent = pOmni->getDefaultAbonent((**pOmni)->getSourceChannel());
+	if (!abonent)
+		throw std::exception("Не настроен режим ОУ МКПА");
+
+	SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
+
+	static const QVariantList AllVMs = QVariantList() << "ВМ1" << "ВМ2" << "ВМ3" << "ВМ4";
+
+	int active_vms = 0, hold_mask = 0xF, master_vm = 99;
+	QString master_vm_name;
+
+	for (auto it = VM1.begin(); it != VM1.end(); ++it)
+	{
+		if (AllVMs.indexOf(it->toString()) == -1)
+			LOG_AND_RETURN(QString("Неверное имя ВМ: %1").arg(it->toString()), ARGUMENT_ERROR);
+
+		int vmIdx = it->toString().right(1).toInt() - 1; // should be in range [0..3]
+		int vmBit = 1 << vmIdx;
+
+		hold_mask ^= vmBit; // выбрасываем указанный ВМ из маски блокируемых
+		active_vms |= vmBit; // добавляем ВМ в маску используемых
+
+		if (master_vm > vmIdx) // выбираем новый ведущий ВМ -- с минимальным номером
+		{
+			master_vm = vmIdx;
+			master_vm_name = it->toString();
+		}
+	}
+
+	if (OTKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК перед вводом СПО", LOGIC_ERROR);
+
+	Sleep(4000); // FIXME
+
+	toProtocol(QString("Начало работы с %0, маска блокируемых ВМ: 0x%1")\
+		.arg(master_vm_name).arg(hold_mask, 0, 16));
+	if (ZAZHAT_CBK(hold_mask) != SUCCESS)
+		LOG_AND_RETURN("Не удалось заблокировать ВМ, не входящие в конфигурацию", LOGIC_ERROR);
+
+	toProtocol("ВМ заблокированы, включение ведущего ВМ...");
+	if (VKLYUCHIT_S_CBK(QVariantList() << master_vm_name) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ВМ для записи загрузчика", LOGIC_ERROR);
+
+	toProtocol("ВМ включён, начало записи загрузчика...");
+	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO,
+		&CBKModuleDevice::WriteTPPNoHold,
+		"СПО",
+		config.GetString("mkoflash_image",
+		"mko_flashstrap.rom"),
+		QVariantList() << master_vm_name
+		) != SUCCESS)
+		LOG_AND_RETURN("Не удалось записать загрузчик", LOGIC_ERROR);
+
+	toProtocol("Загрузчик записан, перезапуск ВМ...");
+	if (OTKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ВМ после записи загрузчика", LOGIC_ERROR)
+
+		Sleep(4000); // FIXME
+
+	toProtocol("ВМ выключен, включение...");
+	if (VKLYUCHIT_S_CBK(QVariantList() << master_vm_name) != SUCCESS)
+		LOG_AND_RETURN("Не удалось включить ВМ после записи загрузчика", LOGIC_ERROR)
+
+		toProtocol("Ожидание ответа загрузчика...");
+	if (ZHDAT_SOOBSHHENIE_CBK(
+		0x3,
+		"",
+		0x4,
+		config.GetInt("mkoflash_timeout_responce", 130000)
+		) != SUCCESS)
+		LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR);
+
+	toProtocol("Получен ответ от загрузчика по МКО, начало записи...");
+	if (OPERATE_SPO_CBK(
+		CBKModuleDevice::romInterface_MKO,
+		&CBKModuleDevice::WriteTPPNoHold,
+		"СПО",
+		IMYA,
+		QVariantList() << master_vm_name
+		) != SUCCESS)
+		LOG_AND_RETURN("Не удалось осуществить запись СПО по МКО", LOGIC_ERROR);
+
+	toProtocol("Отключение питания ЦБК...");
+	if (OTKLYUCHIT_S_CBK(AllVMs) != SUCCESS)
+		LOG_AND_RETURN("Не удалось отключить ЦБК после ввода СПО", LOGIC_ERROR)
+
+		toProtocol("Питание отключено, разблокировка всех ВМ ЦБК...");
+	if (ZAZHAT_CBK(0) != SUCCESS)
+		LOG_AND_RETURN("Не удалось разблокировать все ВМ", LOGIC_ERROR)
+
+		toProtocol("Запись СПО завершена.");
 
 	return SUCCESS;
 }

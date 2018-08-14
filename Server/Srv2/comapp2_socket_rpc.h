@@ -159,6 +159,7 @@ public:
 	QVariant KONTROL_TM_AFS(QVariantList& _values);
 	QVariant KONTROL_TM_BAU(QVariantList& _values);
 	QVariant SAMOKONTROL_MKPA_PIRO(QVariantList& _values);
+	QVariant KONTROL_CHASTOTY(QVariantList& _values);
 	QVariant VKLYUCHIT_IBP(QVariantList& _values);
 	QVariant IZMERENIE_NAPRYAZHENIYA_IBP(QVariantList& _values);
 	QVariant OTKL_IBP(QVariantList& _values);

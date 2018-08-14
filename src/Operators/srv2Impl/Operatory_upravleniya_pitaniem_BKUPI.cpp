@@ -28,14 +28,18 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_K
 	ps.PS_ON();
 	changeStatusFunc("ИБП", "ВКЛЮЧЕН");
 	ps.status["ИБП"] = "ВКЛЮЧЕН";
+	bool res = false;
 	for (int i = 0; i< 10; i++)
 	{
-		Sleep(500);
+		Sleep(1000);
 		tmp_u = ps.PS_GET_VOLT();
-		if (tmp_u > 1.0)
+		if ((tmp_u>(NAPRYAZHENIE - 0.2)) && (tmp_u<(NAPRYAZHENIE + 0.2)))
+		{
+			res = true;
 			break;
+		}
 	}
-	if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
+	if (!res)
 		throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
 
 	return SUCCESS;

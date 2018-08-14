@@ -116,6 +116,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_TM_AFS(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_TM_AFS;
 		operators_map["KONTROL_TM_BAU(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_TM_BAU;
 		operators_map["SAMOKONTROL_MKPA_PIRO(double, double, int, int, QVariantList&, QVariantList&)"] = &Socket_RPC_SLOT_Object::SAMOKONTROL_MKPA_PIRO;
+		operators_map["KONTROL_CHASTOTY(int, int, int, int, double&, double&)"] = &Socket_RPC_SLOT_Object::KONTROL_CHASTOTY;
 		operators_map["VKLYUCHIT_IBP(double, int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_IBP;
 		operators_map["IZMERENIE_NAPRYAZHENIYA_IBP(double&)"] = &Socket_RPC_SLOT_Object::IZMERENIE_NAPRYAZHENIYA_IBP;
 		operators_map["OTKL_IBP()"] = &Socket_RPC_SLOT_Object::OTKL_IBP;
@@ -1613,6 +1614,33 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->SAMOKONTROL_MKPA_PIRO(SPP_NIZH, SPP_VERX, SIZ, SPPRAZ, SPP_VYX, SIZ_VYX);
 			_values[4] = SPP_VYX;
 			_values[5] = SIZ_VYX;
+			with_return = true;
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_CHASTOTY(QVariantList& _values)
+	{
+		try
+		{
+			int N = _values.at(0).value<int>();
+			int T = _values.at(1).value<int>();
+			int DOP1 = _values.at(2).value<int>();
+			int DOP2 = _values.at(3).value<int>();
+			double IMYA1 = _values.at(4).value<double>();
+			double IMYA2 = _values.at(5).value<double>();
+			int res = app->KONTROL_CHASTOTY(N, T, DOP1, DOP2, IMYA1, IMYA2);
+			_values[4] = IMYA1;
+			_values[5] = IMYA2;
 			with_return = true;
 			return res;
 		}
