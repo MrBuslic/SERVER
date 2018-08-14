@@ -636,7 +636,7 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 	// В случае отрицательной квитанции не обрабатываем сообщение
 	if (ticket != 0x0011)
 	{
-		toProtocol(QString("Ошибка при работе %1: выдана отрицательная квитанция на сообщение с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0').toUpper()));
+		//toProtocol(QString("Ошибка при работе %1: выдана отрицательная квитанция на сообщение с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0').toUpper()));
 		return;
 	}
 		
