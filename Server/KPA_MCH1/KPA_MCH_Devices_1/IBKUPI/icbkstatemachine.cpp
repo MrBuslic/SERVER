@@ -116,7 +116,8 @@ void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 											break;
 			case ksus_rack_codes::connection_error:
 			case ksus_rack_codes::timeout:
-			case ksus_rack_codes::error:	methods_interface_->toProtocol(QString("Ошибка при работе автомата %1. Автомат остановлен.").arg(this->objectName()));
+			case ksus_rack_codes::error:	command_numbers_.clear();
+											methods_interface_->toProtocol(QString("Ошибка при работе автомата %1. Автомат остановлен.").arg(this->objectName()));
 											stop();
 											break;
 			default: break;
