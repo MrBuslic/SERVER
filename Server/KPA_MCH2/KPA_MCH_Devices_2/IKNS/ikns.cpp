@@ -17,7 +17,8 @@ Ikns::Ikns(const QString &ip, quint16 port, QObject *parent) :
 	rd_count_(0),
 	at_message_count_(0),
 	at_message_received_(0),
-	show_ikns_reports_(false)
+	show_ikns_reports_(false),
+	previous_ikns_message_(0)
 {
 	createCommandList();
 	createReportList();
@@ -191,14 +192,54 @@ void Ikns::processIknsReport(QByteArray new_report)
 {
 	QDataStream report_stream(&new_report, QIODevice::ReadOnly);
 	report_stream >> report_kop_;
+	//qDebug() << hex << report_kop_;
 	QByteArray tmp_arr;
 	while (report_stream.atEnd() == false)
 	{
 		quint8 buf;
 		report_stream >> buf;
+		//qDebug() << hex << buf;
 		tmp_arr.append(buf);
 	}
-	QString str = "";
+	switch (report_kop_)
+	{
+	case 0x20:
+		{
+			if (tmp_arr == previous_ikns_message_)
+			{
+				at_message_count_ += (((quint8)tmp_arr[0]) * ((quint8)tmp_arr[1]) * ((quint8)tmp_arr[33]));
+				break;
+			}
+			else
+			{
+				rd_count_ = 0;
+				at_message_count_ += (((quint8)tmp_arr[0]) * ((quint8)tmp_arr[1]) * ((quint8)tmp_arr[33]));
+				rd_count_ += tmp_arr[33];
+				/*toProtocol(QString("С МЧ-ИКНС на РТР отправлена команда передачи CУ\n"
+					"Параметры выдачи:\n"
+					"КЦО - %1\n"
+					"КРО - %2\n"
+					"КРД - %3\n"
+					"Общее количество сообщений, передаваемых по АТ в текущем сценарии - %4").arg((quint8)tmp_arr[0]).arg((quint8)tmp_arr[1]).arg(rd_count_).arg(at_message_count_));*/
+				previous_ikns_message_ = tmp_arr;
+			}
+			break;
+		}
+	case 0x25:
+		{
+			if (at_message_count_)
+			{
+				at_message_received_++;
+				if (at_message_count_ && show_ikns_reports_)
+					toProtocol(QString("Получено %1 из %2 ожидаемых сообщений АТ").arg(at_message_received_).arg(at_message_count_));
+			}
+			break;
+		}
+	default:
+		break;
+	}
+
+	/*QString str = "";
 	QChar fill_ch = '0';
 	for (int i = 0; i < tmp_arr.size(); i++)
 	{
@@ -208,7 +249,7 @@ void Ikns::processIknsReport(QByteArray new_report)
 		str.append(QString(" %1").arg(buf_int, 4, 16, fill_ch));
 	}
 	str.toUpper();
-	toProtocol(QString("Принято сообщение ИКНС, КОП сообщения: %1\nДанные сообщения: %2").arg(QString::number(report_kop_, 16)).arg(str));
+	toProtocol(QString("Принято сообщение ИКНС, КОП сообщения: %1\nДанные сообщения: %2").arg(QString::number(report_kop_, 16)).arg(str));*/
 	sendCommand("Донесение МЧ КСУС положительное", false);
 }
 
