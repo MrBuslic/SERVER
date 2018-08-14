@@ -279,10 +279,10 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 }
 
 
-int MApplication::KONTROL_SI_SPO_BO(QString REZHIM, QString IMYA_DIR, QVariantList ETALON1)
+int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 {
 	int res = SUCCESS;
-	bkoi_receiver.setMode(REZHIM);
+
 	QString cur_mode = bkoi_receiver.getMode();
 
 	if (cur_mode.isEmpty() || (cur_mode == "ВТФ"))

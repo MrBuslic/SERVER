@@ -8,6 +8,12 @@ int MApplication::ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV)
 	
 	return SUCCESS;
 }
+
+int MApplication::REZHIM_PRIYOM_BKOI(QString REZHIM)
+{
+	bkoi_receiver.setMode(REZHIM);
+	return SUCCESS;
+}
 int MApplication::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 {
 	IMYA.replace(QString("/"), QString("\\"));
@@ -21,3 +27,4 @@ int MApplication::VYGRUZKA_PRIYOM_BKOI(QString IMYA)
 
 	return SUCCESS;
 }
+
