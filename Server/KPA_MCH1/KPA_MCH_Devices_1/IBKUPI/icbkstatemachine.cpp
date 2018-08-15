@@ -641,7 +641,7 @@ OtklAtMachine::OtklAtMachine(QObject* parent) :
 	states_[9]->addTransition(this, SIGNAL(moves()), states_[6]);
 
 	buf.removeLast();
-	addIcbkMachine(new MkoWriteMachine(12, 17, buf));
+	addIcbkMachine(new MkoWriteMachine(12, 17, buf));  // state_10
 	states_[1]->addTransition(this, SIGNAL(moves()), states_[10]);
 	states_[5]->addTransition(this, SIGNAL(moves()), states_[10]);
 
@@ -1107,7 +1107,7 @@ void D839Machine::state_5()
 	if(methods_interface_->getVariable("ОТКЛ_БПА_АТ"))
 	{
 		QVariantList sd;
-		quint16 bufar = methods_interface_->getVariable("ОТКЛ_БПА_АТ");
+		quint16 bufar = methods_interface_->getVariable("БУФАР");
 		sd.append(bufar ? (0x80 >> bufar) : 0);
 		static_cast<MkoWriteMachine*>(states_[6])->setSd(sd);
 		emit nexts();
