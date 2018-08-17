@@ -63,6 +63,8 @@ void IcbkStateMachine::addIcbkMachine(IcbkStateMachine* machine, bool connect_st
 	machine->setParent(this);
 	states_.append(static_cast<QState*>(machine));
 	child_machines_.append(machine);
+	// связываем сигнал об остановке родительского автомата с дочерним
+	connect(this, SIGNAL(stopped()), machine, SLOT(stop()));
 	// связываем сигнал об остановке дочернего автомата с родительским
 	if(connect_stop_signal)
 		connect(machine, SIGNAL(stopped()), this, SLOT(stop()));
