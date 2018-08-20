@@ -312,7 +312,7 @@ IcbkInterface::IcbkInterface(Ibkupi* ibkupi_ptr, Icbk* icbk_ptr)
 
 quint16 IcbkInterface::sendCommand(QString command_name, QVariantList arg, int sender_id, bool chain)
 {
-	return ibkupi_->sendCommand(command_name, false, arg, sender_id, chain);
+	return ibkupi_->sendCommand(command_name, arg, sender_id, chain);
 }
 
 const QList<quint16> IcbkInterface::getMkoData()

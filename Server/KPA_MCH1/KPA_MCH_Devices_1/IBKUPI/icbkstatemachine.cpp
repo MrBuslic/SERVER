@@ -2,7 +2,7 @@
 
 #include "icbkstatemachine.h"
 
-int IcbkStateMachine::global_id_ = 0;
+int IcbkStateMachine::global_id_ = 10;
 
 IcbkStateMachine::IcbkStateMachine(QString name, QObject* parent) :
 	QStateMachine(parent),

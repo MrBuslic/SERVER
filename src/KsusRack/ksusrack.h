@@ -67,7 +67,7 @@ public:
 	void setPort(quint16 port) { port_ = port; }
 	void smartSleep(quint16 wait_time); //шаг времени ожидания 100 мс
 	QString timeStamp() { return QTime::currentTime().toString("hh:mm:ss.zzz"); }
-	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), int sender_id = -1, bool chain = false, bool need_report = true, int waiting_time = 30000);
+	virtual int sendCommand(QString name, QVariantList arg = QList<QVariant>(), int sender_id = 0, bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void setAwaitedCommand(quint32 number) { awaited_command_ = number; }
 	void setConnectionTimeout(quint16 connection_timeout) { connection_timeout_ = connection_timeout; }
 	const QQueue<KsusRackCommand::Ptr> & getCommandQueue() { return command_queue_; }

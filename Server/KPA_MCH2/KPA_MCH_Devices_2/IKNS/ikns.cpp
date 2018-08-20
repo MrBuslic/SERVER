@@ -250,7 +250,7 @@ void Ikns::processIknsReport(QByteArray new_report)
 	}
 	str.toUpper();
 	toProtocol(QString("Принято сообщение ИКНС, КОП сообщения: %1\nДанные сообщения: %2").arg(QString::number(report_kop_, 16)).arg(str));*/
-	sendCommand("Донесение МЧ КСУС положительное", false);
+	sendCommand("Донесение МЧ КСУС положительное", QList<QVariant>(), -1);
 }
 
 void Ikns::processConnectionCheck(QDataStream &socket_stream)

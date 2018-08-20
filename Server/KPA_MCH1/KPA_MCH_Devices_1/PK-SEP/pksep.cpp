@@ -129,7 +129,7 @@ void Pksep::ping()
 {
 	QVariantList arg;
 	arg.append("stat");
-	sendCommand("stat", false, arg);
+	sendCommand("stat", arg, -1);
 
 	if (new_state_.size())
 	{

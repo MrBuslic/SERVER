@@ -319,7 +319,7 @@ int MApplication::addInstrument(QString name, QString ip, int port)
 
 int MApplication::removeInstrument(QString name)
 {
-	int res = instruments_map_.value(name)->sendCommand("disconnect", true);
+	int res = instruments_map_.value(name)->sendCommand("disconnect");
 	if (res)
 		toProtocol(QString("Ошибка удаления инструмента %1: инструмент не отключен").arg(name));
 	else
