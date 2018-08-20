@@ -291,6 +291,7 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, int s
 	{
 		report_wait_mutex_.lock();
 		setAwaitedCommand(new_command->getNumber());
+		qDebug() << "setting awaited_command " << timeStamp();
 		if (!report_received_.wait(&report_wait_mutex_, waiting_time))
 		{
 			toProtocol(QString("Обработка команды в %1 не выполнена").arg(this->objectName()));
@@ -353,8 +354,13 @@ void KsusRack::removeCommandFromQueue(bool emit_signal)
 	KsusRackCommand::Ptr command = command_queue_.dequeue();
 	if(emit_signal)
 		emit commands(command); // удаляем команду из очереди
-	if(command->getNumber() == awaited_command_)
+
+	qDebug() << "command number: " << command->getNumber();
+	qDebug() << "awaited_command_: " << awaited_command_;
+
+	if (command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
+		
 
 	// Если команда выполнилась с ошибкой, и следующая команда связана с ней, удаляем следующую
 	if(command->getStatus() != ksus_rack_codes::success && command->getChain())
