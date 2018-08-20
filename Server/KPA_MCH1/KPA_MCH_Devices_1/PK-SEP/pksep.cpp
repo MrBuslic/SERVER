@@ -27,7 +27,7 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 			qDebug() << "Директория журнала ПК-СЭП - ошибка создания";
 		}
 	}
-	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1_%2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh.mm.ss")));
+	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/Журнал СЭП %1 %2.txt").arg(QDateTime::currentDateTime().toString("dd.MM.yyyy")).arg(QTime::currentTime().toString("hh.mm.ss")));
 }
 
 KsusRackCommand::Ptr Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
@@ -142,7 +142,10 @@ void Pksep::ping()
 		
 		QFile sep_log(sep_log_filename_);
 		if (!sep_log.open(QIODevice::Append | QIODevice::Text))
+		{
 			qDebug() << "Ошибка открытия файла лога ПК-СЭП";
+			qDebug() << sep_log_filename_;
+		}
 		else
 		{
 			QTextStream out_log(&sep_log);
