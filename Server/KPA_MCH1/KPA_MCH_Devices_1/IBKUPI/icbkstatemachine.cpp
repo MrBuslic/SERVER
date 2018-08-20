@@ -745,7 +745,7 @@ void OtklAtMachine::state_13()
 		emit moves();
 	}
 	else
-		timer_.start(methods_interface_->getVariable("ПАУЗА_МФС"));
+		timer_.start(methods_interface_->getVariable("ПАУЗА_МФС", 1));
 }
 
 void OtklAtMachine::state_15()
@@ -787,7 +787,7 @@ void Operation0962Machine::state_1()
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	// Состояние для простановки пауз в автоматах
 	VklBpaAtMachine* ptr = static_cast<VklBpaAtMachine*>(states_[2]);
-	ptr->setPause(methods_interface_->getVariable("ПАУЗА_МФС"));
+	ptr->setPause(methods_interface_->getVariable("ПАУЗА_МФС", 0));
 
 	ptr = static_cast<VklBpaAtMachine*>(states_[3]);
 	ptr->setPause(methods_interface_->getVariable("ПАУЗА_ЛПЧ"));
@@ -1085,7 +1085,7 @@ void D839Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 
-	static_cast<VklBpaAtMachine*>(states_[2])->setPause(methods_interface_->getVariable("ПАУЗА_МФС"));
+	static_cast<VklBpaAtMachine*>(states_[2])->setPause(methods_interface_->getVariable("ПАУЗА_МФС", 0));
 	static_cast<KontrolZtmMachine*>(states_[3])->setLpch(methods_interface_->getVariable("ЛПЧ_ВКЛЮЧЕНА"));
 
 	if(methods_interface_->getVariable("САА_УСТАНОВЛЕНА"))
