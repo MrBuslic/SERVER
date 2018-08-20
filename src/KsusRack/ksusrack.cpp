@@ -122,6 +122,7 @@ KsusRack::~KsusRack()
 void KsusRack::disconnectedOnEntry()
 {
 	qDebug() << objectName() << ":" << "disconnected state" << timeStamp();
+	abort();
 	timer_.stop();
 	report_.clear();
 	clearCommandQueue();
