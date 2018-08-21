@@ -134,9 +134,11 @@ void KsusRack::connectingOnEntry()
 	timer_.start(connection_timeout_);
 	command_queue_.head()->setStatus(ksus_rack_codes::first_report);
 
-	report_wait_mutex_.lock(); // перед подключением ждём, пока мютекс освободится в функции sendCommand
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.lock(); // перед подключением ждём, пока мютекс освободится в функции sendCommand
 	connectToHost(ip_, port_);
-	report_wait_mutex_.unlock();
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.unlock();
 }
 
 void KsusRack::connectedOnEntry()
@@ -153,9 +155,11 @@ void KsusRack::disconnectingOnEntry()
 	timer_.start(connection_timeout_);
 	command_queue_.head()->setStatus(ksus_rack_codes::first_report);
 
-	report_wait_mutex_.lock(); // перед отключением ждём, пока мютекс освободится в функции sendCommand
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.lock(); // перед отключением ждём, пока мютекс освободится в функции sendCommand
 	disconnectFromHost();
-	report_wait_mutex_.unlock();
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.unlock();
 }
 
 void KsusRack::sendingOnEntry()
@@ -164,10 +168,12 @@ void KsusRack::sendingOnEntry()
 	QMutexLocker locker(&command_queue_mutex_);
 	KsusRackCommand::Ptr command = command_queue_.head();
 
-	report_wait_mutex_.lock(); // перед отправкой команды ждём, пока мютекс освободится в функции sendCommand
+	if(command->getSenderId() == 0)
+		report_wait_mutex_.lock(); // перед отправкой команды ждём, пока мютекс освободится в функции sendCommand
 	if(command->getStatus() == ksus_rack_codes::new_command)
 		this->write(command->getData()); // отправляем команду
-	report_wait_mutex_.unlock();
+	if(command->getSenderId() == 0)
+		report_wait_mutex_.unlock();
 
 	if(command->getNeedReport())
 	{
