@@ -28,6 +28,11 @@ int MApplication::DOBAVIT_PRIBOR(QString IMYA_PRIBORA, QString SETEVOJ_ADRES, in
 
 int MApplication::UDALIT_PRIBOR(QString IMYA_PRIBORA)
 {
+	if (!instruments_map_.contains(IMYA_PRIBORA))
+	{
+		toProtocol("Ошибка удаления прибора, прибора с таким именем нет в списке");
+		return ksus_rack_codes::error;
+	}
 	return removeInstrument(IMYA_PRIBORA);
 }
 
