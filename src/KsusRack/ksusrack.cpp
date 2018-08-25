@@ -376,8 +376,8 @@ void KsusRack::removeCommandFromQueue(bool emit_signal)
 	if(emit_signal)
 		emit commands(command); // удаляем команду из очереди
 
-	qDebug() << "command number: " << command->getNumber();
-	qDebug() << "awaited_command_: " << awaited_command_;
+	//qDebug() << "command number: " << command->getNumber();
+	//qDebug() << "awaited_command_: " << awaited_command_;
 
 	if (command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
