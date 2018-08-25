@@ -136,12 +136,15 @@ void Pksep::ping()
 		//float watt_temp = round((new_state_[12].toFloat() * new_state_[11].toFloat()) * 100) / 100;
 		float watt_temp = new_state_[12].toFloat() * new_state_[11].toFloat();
 		QString watt_temp_str = QString::number(watt_temp);
-		QStringList watt_temp_list = watt_temp_str.split(',', QString::SkipEmptyParts);
-		if (watt_temp_list[1].size() > 2)
-			watt_temp_list[1].resize(2);
-		else if (watt_temp_list[1].size() < 2)
-			watt_temp_list[1] = watt_temp_list[1].leftJustified(2, '0');
-		watt_temp_str = watt_temp_list[0] + "." + watt_temp_list[1];
+		if (watt_temp_str.length() > 2)
+		{
+			QStringList watt_temp_list = watt_temp_str.split('.', QString::SkipEmptyParts);
+			if (watt_temp_list[1].size() > 2)
+				watt_temp_list[1].resize(2);
+			else if (watt_temp_list[1].size() < 2)
+				watt_temp_list[1] = watt_temp_list[1].leftJustified(2, '0');
+			watt_temp_str = watt_temp_list[0] + "." + watt_temp_list[1];
+		}
 		QString spacer1 = "______";
 		QString spacer2 = "________";
 		//Для вывода данных в клиент
