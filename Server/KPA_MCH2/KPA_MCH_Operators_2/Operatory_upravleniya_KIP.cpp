@@ -5,7 +5,7 @@ int MApplication::PODKLYUCHIT_PRIBOR(QString IMYA_PRIBORA)
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка подключения прибора, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка подключения прибора \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("connect");
@@ -15,7 +15,7 @@ int MApplication::OTKLYUCHIT_PRIBOR(QString IMYA_PRIBORA)
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка отключения прибора, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отключения прибора \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("disconnect");
@@ -30,7 +30,7 @@ int MApplication::UDALIT_PRIBOR(QString IMYA_PRIBORA)
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка удаления прибора, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка удаления прибора \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 	return removeInstrument(IMYA_PRIBORA);
@@ -52,7 +52,7 @@ int MApplication::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA, int VR
 	}
 	else
 	{
-		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отправки команды \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 }
@@ -61,7 +61,7 @@ int MApplication::POLUCHIT_SOOBSHHENIE(QString IMYA_PRIBORA, QVariantList& IMYA_
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отправки команды \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 	IMYA_STROKI.clear();
@@ -73,7 +73,7 @@ int MApplication::USTANOVIT_MARKER(QString IMYA_PRIBORA, int NOMER_MARKERA, doub
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отправки команды \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 
