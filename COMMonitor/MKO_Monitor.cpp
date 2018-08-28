@@ -197,7 +197,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pMessageDumper = std::unique_ptr<MessageDumper>(
 		new MessageDumper(pListenerHelper.get())
 		);
-
+	
+	mko_db_Listener = std::unique_ptr<MKO_DB_Listener>(new MKO_DB_Listener());
 	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
 	//QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
 	//QTextCodec* codec = QTextCodec::codecForName("CP1251");
@@ -218,6 +219,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	listeners.push_back(pBU_OKCollector_Listener.get());
 	listeners.push_back(pMCANPKListener.get());
 	listeners.push_back(pTMS_Listener.get());
+	listeners.push_back(mko_db_Listener.get());
 
 	pTpoWatcher->SetActive(true);
 	pNPKDataReciever->SetActive(true);
@@ -227,9 +229,13 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 #ifdef MULITHREADED_LISTENERS
 	pCommitter->start();
 #endif
+	MKO_Db_Writer* mko_db_writer = new MKO_Db_Writer();
+	connect(this, &Mko_Monitor::hasMkoDbData, mko_db_writer, &MKO_Db_Writer::add_message_db);
+	mko_db_writer->start();
 
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+	connect(&log_timer, &QTimer::timeout, this, &Mko_Monitor::mko_db_timer_timeout);
 	log_timer.start(KEEP_ALIVE_DELAY);
 
 	connect(pTMS_Listener.get(), SIGNAL(tmChanged(QVariantList)), this, SIGNAL(tmChanged(QVariantList)), Qt::DirectConnection);
@@ -564,4 +570,11 @@ QVariantList Mko_Monitor::getCBKConfig() const
 void Mko_Monitor::getPanelNames(QStringList& panel_list)
 {
 	pTMS_Listener.get()->getPanelNames(panel_list);
+}
+
+void Mko_Monitor::mko_db_timer_timeout()
+{
+	std::vector<MsgFromMonitorDB> tmp_msg = mko_db_Listener->get_mko_msg_list();
+	if (tmp_msg.size() > 0)
+		emit hasMkoDbData(tmp_msg);
 }

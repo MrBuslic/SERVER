@@ -130,6 +130,8 @@ set_target_properties ( clean_hash_files PROPERTIES
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
 add_subdirectory(src/qtservice)
+add_subdirectory(src/lib/db_ctrl)
+add_subdirectory(src/lib/mongo_ctrl)
 add_subdirectory(fast_connect)
 add_subdirectory(ukp_converter)
 add_subdirectory(Stubs)
@@ -170,6 +172,7 @@ add_dependencies(kpa_mch2 qtservice fast_connect COMMon)
 add_dependencies(bkoisrv1  COMMon rpc_parser fm_o1_dll)
 add_dependencies(bkoisrv2  rpc_parser fm_o1_dll)
 add_dependencies(bkoisrv3  rpc_parser)
+add_dependencies(db_ctrl mongo_controller)
 
 
 #add_dependencies(mbk02   COMMon)
@@ -232,6 +235,8 @@ SET_PROPERTY(TARGET qtservice  PROPERTY FOLDER	"Lib")
 SET_PROPERTY(TARGET cbk_pkodll  PROPERTY FOLDER "Lib/CBK")
 SET_PROPERTY(TARGET CBKFlash  PROPERTY FOLDER   "Lib/CBK")
 SET_PROPERTY(TARGET Common_lib  PROPERTY FOLDER "Lib/CBK")
+SET_PROPERTY(TARGET mongo_controller PROPERTY FOLDER "Lib")
+SET_PROPERTY(TARGET db_ctrl PROPERTY FOLDER "Lib")
 
 IF(DEFINED SPO_TEST)	
 	SET_PROPERTY(TARGET gmock  PROPERTY FOLDER		"Tests/Tools")
@@ -241,3 +246,4 @@ IF(DEFINED SPO_TEST)
 	SET_PROPERTY(TARGET test_srv1 PROPERTY FOLDER	"Tests")
 	SET_PROPERTY(TARGET test_srv2 PROPERTY FOLDER	"Tests")
 ENDIF()
+
