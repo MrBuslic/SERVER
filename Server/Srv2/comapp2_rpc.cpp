@@ -1052,6 +1052,23 @@ int RPC_comapp2_SLOT_Object::SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_V
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished SAMOKONTROL_MKPA_PIRO");
 	return res.toInt();
 }
+int RPC_comapp2_SLOT_Object::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(N);
+	tmp_list << QVariant(T);
+	tmp_list << QVariant(DOP1);
+	tmp_list << QVariant(DOP2);
+	tmp_list << QVariant(IMYA1);
+	tmp_list << QVariant(IMYA2);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call KONTROL_CHASTOTY");
+	dynamic_call("KONTROL_CHASTOTY(int, int, int, int, double&, double&)", tmp_list);
+	IMYA1 = tmp_list.at(4).toDouble();
+	IMYA2 = tmp_list.at(5).toDouble();
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished KONTROL_CHASTOTY");
+	return res.toInt();
+}
 int RPC_comapp2_SLOT_Object::VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30)
 {
 	if(!connected) return 1;
