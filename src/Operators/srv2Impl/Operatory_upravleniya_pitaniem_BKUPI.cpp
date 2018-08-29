@@ -203,7 +203,11 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 	if (need_I_ctrl)
 	{
 		VKL_KONTROL_SOPR_UTECHKI();
+	}
 
+	if (need_U_ctrl)
+	{
+		VKL_KONTROL_NAPR_UTECHKI();
 	}
 
 	return SUCCESS;
@@ -236,6 +240,7 @@ int MApplication::SNYAT_BS_BKUPI(QVariantList SH1)
 	}
 
 	OTKL_KONTROL_SOPR_UTECHKI();
+	OTKL_KONTROL_NAPR_UTECHKI();
 
 	return res;
 }

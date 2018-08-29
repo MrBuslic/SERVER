@@ -64,6 +64,16 @@ void RPC_comapp2_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
 
 void RPC_comapp2_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 {
+	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::u_utechki_fail)) {
+		SRPCSignalClass::Instance().toLog("u_utechki_fail connected");
+		emit connect_signal("u_utechki_fail(double)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::u_utechki_current)) {
+		SRPCSignalClass::Instance().toLog("u_utechki_current connected");
+		emit connect_signal("u_utechki_current(double)", true);
+	}
+	else
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::resistMeasureErr)) {
 		SRPCSignalClass::Instance().toLog("resistMeasureErr connected");
 		emit connect_signal("resistMeasureErr()", true);
@@ -157,6 +167,16 @@ void RPC_comapp2_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 
 void RPC_comapp2_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
+	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::u_utechki_fail)) {
+		SRPCSignalClass::Instance().toLog("u_utechki_fail disconnected");
+		//emit connect_signal("u_utechki_fail(double)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::u_utechki_current)) {
+		SRPCSignalClass::Instance().toLog("u_utechki_current disconnected");
+		//emit connect_signal("u_utechki_current(double)", false);
+	}
+	else
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::resistMeasureErr)) {
 		SRPCSignalClass::Instance().toLog("resistMeasureErr disconnected");
 		//emit connect_signal("resistMeasureErr()", false);
@@ -279,6 +299,36 @@ void RPC_comapp2_SIGNAL_Object::read_data()
 
 			SRPCSignalClass::Instance().toLog("comapp2 new signal " + op_name);
 
+			if (op_name == "u_utechki_fail(double)")
+			{
+				double v;
+				tmp_stream >> v;
+				emit u_utechki_fail(v);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comapp2 signal finished " + op_name);
+			}
+			if (op_name == "u_utechki_current(double)")
+			{
+				double v;
+				tmp_stream >> v;
+				emit u_utechki_current(v);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comapp2 signal finished " + op_name);
+			}
 			if (op_name == "resistMeasureErr()")
 			{
 				emit resistMeasureErr();
@@ -1298,6 +1348,34 @@ int RPC_comapp2_SLOT_Object::RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH)
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished RAZRESH_KONTROL_SOPR_UTECHKI");
 	return res.toInt();
 }
+int RPC_comapp2_SLOT_Object::VKL_KONTROL_NAPR_UTECHKI()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call VKL_KONTROL_NAPR_UTECHKI");
+	dynamic_call("VKL_KONTROL_NAPR_UTECHKI()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished VKL_KONTROL_NAPR_UTECHKI");
+	return res.toInt();
+}
+int RPC_comapp2_SLOT_Object::OTKL_KONTROL_NAPR_UTECHKI()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call OTKL_KONTROL_NAPR_UTECHKI");
+	dynamic_call("OTKL_KONTROL_NAPR_UTECHKI()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished OTKL_KONTROL_NAPR_UTECHKI");
+	return res.toInt();
+}
+int RPC_comapp2_SLOT_Object::RAZRESH_KONTROL_NAPR_UTECHKI(bool RAZRESH)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(RAZRESH);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call RAZRESH_KONTROL_NAPR_UTECHKI");
+	dynamic_call("RAZRESH_KONTROL_NAPR_UTECHKI(bool)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished RAZRESH_KONTROL_NAPR_UTECHKI");
+	return res.toInt();
+}
 int RPC_comapp2_SLOT_Object::SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS)
 {
 	if(!connected) return 1;
@@ -1665,6 +1743,14 @@ bool RPC_comapp2_SLOT_Object::connect_to_monitor()
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call connect_to_monitor");
 	dynamic_call("connect_to_monitor()", tmp_list);
 	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished connect_to_monitor");
+	return res.toBool();
+}
+bool RPC_comapp2_SLOT_Object::connect_kpa_mch()
+{
+	QVariantList tmp_list;
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call connect_kpa_mch");
+	dynamic_call("connect_kpa_mch()", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp2 dynamic_call finished connect_kpa_mch");
 	return res.toBool();
 }
 void RPC_comapp2_SLOT_Object::newPI8datas(QVariant new_data)

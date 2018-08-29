@@ -218,6 +218,9 @@ private:
 	MN8ModuleDevice* mn8_dev;
 	bool work;
 	double leak_voltage;
+signals:
+	void u_utechki_fail(double v);
+	void u_utechki_current(double v);
 };
 
 /**
