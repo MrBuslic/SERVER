@@ -1323,7 +1323,7 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 		DWORD msecDelta = std::get<0>(measure2) - std::get<0>(measure1);
 		int   codeDelta = std::get<1>(measure2) - std::get<1>(measure1);
 
-		if (msecDelta <= 6000)
+		if (msecDelta <= 12000)
 		{
 			if ( abs(codeDelta - 208640 * signMod) > DOP ) //FIXME	- "вычесть из разности 208640*СМ"
 			{
@@ -1334,7 +1334,7 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 				errFlag = true;
 			}
 		}
-		else if ((msecDelta > 6000) && (msecDelta < 10000))
+		else if ((msecDelta > 12000) && (msecDelta < 20000))
 		{
 			if ( abs(codeDelta - 2 * 208640 * signMod) > 2 * DOP ) //FIXME	- "вычесть из разности 208640*СМ"
 			{
@@ -1346,7 +1346,7 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 				errFlag = true;
 			}
 		}
-		else if (msecDelta >= 10000)
+		else if (msecDelta >= 20000)
 		{
 			{
 				toProtocol(QString("Пропущено более одного измерения кода расхождения.") +	\
