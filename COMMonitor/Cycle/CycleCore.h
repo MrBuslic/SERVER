@@ -10,7 +10,10 @@
 #include <QTextStream>
 #include <loki/Singleton.h>
 
+#ifndef SINGLETON_DEF
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
+#endif 
+
 
 //#define MON_AUTO_CYCLOGRAM_CONNECTIONS
 

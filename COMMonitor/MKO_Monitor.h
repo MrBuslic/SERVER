@@ -12,7 +12,9 @@
 //#include "../../vendor/crashlib/Trace.h"
 
 #include <omnibus.h>
+#ifndef SINGLETON_DEF
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
+#endif 
 
 #include "Counters.hpp"
 
