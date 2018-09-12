@@ -78,8 +78,9 @@ int MApplication::VKLYUCHIT_NI_BKOI(double NAPR, int REG)
 		ps_handler.PS_ON();
 		changeStatusFunc("НИ БКОИ", "ВКЛЮЧЕН");
 		ps_handler.status["НИ БКОИ"] = "ВКЛЮЧЕН";
-		Sleep(1000);
+	
 	}
+	Sleep(4000);
 	double tmp_u = ps_handler.PS_GET_VOLT();
 	if ((tmp_u<(NAPR-0.2))||(tmp_u>(NAPR+0.2)))
 	{

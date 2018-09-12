@@ -306,6 +306,7 @@ public:
 	QVariant CHT_CBK(QVariantList& _values);
 	QVariant VVOD_CBK(QVariantList& _values);
 	QVariant VVOD_CBK_MKO_VM(QVariantList& _values);
+	QVariant VVOD_CBK_MKO_VM_MMO(QVariantList& _values);
 	QVariant SRAVNIT_CBK(QVariantList& _values);
 	QVariant STERET_CBK(QVariantList& _values);
 	QVariant VKLYUCHIT_VM_CBK(QVariantList& _values);

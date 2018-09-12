@@ -208,7 +208,7 @@ class MN8Thread : public QThread
 {
 	Q_OBJECT
 public:
-	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(2.5)
+	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8)
 	{
 
 	}
@@ -218,6 +218,9 @@ private:
 	MN8ModuleDevice* mn8_dev;
 	bool work;
 	double leak_voltage;
+signals:
+	void u_utechki_fail(double v);
+	void u_utechki_current(double v);
 };
 
 /**

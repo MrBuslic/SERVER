@@ -73,7 +73,7 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), need_I_ctrl(false), modules_ready(false)
+MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa", "СПО МКПА МЦА"), NPK(0), NPK_power(0), need_I_ctrl(false), need_U_ctrl(false), modules_ready(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 	KU_Mode = "МКО";
@@ -135,6 +135,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<STUFFModule>(false);
 		
 		mn8_thread = new MN8Thread((*getModuleReference<MN8Module>()));
+		connect(mn8_thread, &MN8Thread::u_utechki_fail, this, &MApplication::u_utechki_fail);
+		connect(mn8_thread, &MN8Thread::u_utechki_current, this, &MApplication::u_utechki_current);
 
 		kp100_thread.set_kp50_handler((*getModuleReference<KP50Module>()));
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
@@ -295,40 +297,55 @@ bool MApplication::connect_to_monitor()
 			//QObject::connect(signalObj, SIGNAL(timeStamp(QString&)), signalObj->get_Monitor().get(), SLOT(timeStamp(QString&)));
 		}
 
-		//ask_code = CON_SUCCESS;
-
-		//QString kpa_mch_ip_str = m_config.GetString("kpa_mch2_server_ip", "192.168.1.13");
-		//int kpa_mch_slot_port = m_config.GetInt("kpa_mch2_server_slot_port", 20011);
-		//int kpa_mch_signal_port = m_config.GetInt("kpa_mch2_server_signal_port", 20012);
-
-		//while (!kpa_mch_connection->connect_to_srv(kpa_mch_ip_str, kpa_mch_slot_port, kpa_mch_signal_port))
-		//{
-		//	ask_code = CON_NEXT;
-		//	emit emitAskReconnect("сервером КПА-МЧ2 со стороны второго сервера", ask_code);
-
-		//	if (ask_code == CON_CANCEL)//кнопка "отмена"
-		//		return false;
-
-		//	if (ask_code == CON_NEXT)//кнопка "продолжить"
-		//	{
-		//		toLog("Ошибка при соединении с сервером КПА-МЧ2 со стороны второго сервера");
-		//		break;
-		//	}
-		//}
-		//if (ask_code == CON_SUCCESS)
-		//{
-
-		//	toLog("Сервер 2: Соединение с сервером КПА-МЧ2 успешно установленно");
-
-		//	connect(kpa_mch_connection->getSIGNALObj().get(), SIGNAL(newPI8datas(QVariant)),
-		//		this, SLOT(newPI8datas(QVariant)));
-
-		//}
 
 		return true;
 
 	}
 	catch(std::exception& err)
+	{
+		toLog(QString("Критическая ошибка при соединении с монитором МКО: %1").arg(err.what()).toLocal8Bit());
+		return true;
+	}
+}
+
+
+bool MApplication::connect_kpa_mch()
+{
+	try
+	{
+		int ask_code = CON_SUCCESS;
+
+		QString kpa_mch_ip_str = m_config.GetString("kpa_mch2_server_ip", "192.168.1.13");
+		int kpa_mch_slot_port = m_config.GetInt("kpa_mch2_server_slot_port", 20011);
+		int kpa_mch_signal_port = m_config.GetInt("kpa_mch2_server_signal_port", 20012);
+
+		while (!kpa_mch_connection->connect_to_srv(kpa_mch_ip_str, kpa_mch_slot_port, kpa_mch_signal_port))
+		{
+			ask_code = CON_NEXT;
+			emit emitAskReconnect("сервером КПА-МЧ2 со стороны второго сервера", ask_code);
+
+			if (ask_code == CON_CANCEL)//кнопка "отмена"
+				return false;
+
+			if (ask_code == CON_NEXT)//кнопка "продолжить"
+			{
+				toLog("Ошибка при соединении с сервером КПА-МЧ2 со стороны второго сервера");
+				break;
+			}
+		}
+		if (ask_code == CON_SUCCESS)
+		{
+
+			toLog("Сервер 2: Соединение с сервером КПА-МЧ2 успешно установленно");
+
+			connect(kpa_mch_connection->getSIGNALObj().get(), SIGNAL(newPI8datas(QVariant)),
+				this, SLOT(newPI8datas(QVariant)));
+
+		}
+		return true;
+
+	}
+	catch (std::exception& err)
 	{
 		toLog(QString("Критическая ошибка при соединении с монитором МКО: %1").arg(err.what()).toLocal8Bit());
 		return true;

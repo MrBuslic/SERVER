@@ -52,6 +52,7 @@ public slots:
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
 	int SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
+	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2);
 	int VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_KP100_30);
 	int IZMERENIE_NAPRYAZHENIYA_IBP(double& NAPRYAZHENIE);
 	int OTKL_IBP();
@@ -81,6 +82,9 @@ public slots:
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
 	int RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH);
+	int VKL_KONTROL_NAPR_UTECHKI();
+	int OTKL_KONTROL_NAPR_UTECHKI();
+	int RAZRESH_KONTROL_NAPR_UTECHKI(bool RAZRESH);
 	int SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS);
 	int PARAMETRY_SOPR_UTECHKI(int ETALON, int VREMYA, double SOPR_IZM);
 	int OSCIL_AVTOUSTANOVKA();
@@ -118,6 +122,7 @@ public slots:
 	int STOP_IMIT_BKOI();
 	void getStatus();
 	bool connect_to_monitor();
+	bool connect_kpa_mch();
 	void newPI8datas(QVariant new_data);
 	////////////////////////////////////
 	QVariantList Modules();
@@ -160,6 +165,8 @@ protected:
 	void disconnectNotify(const QMetaMethod & signal);
 signals:
 	void connect_signal(QString signal_name, bool _connect);
+	void u_utechki_fail(double v);
+	void u_utechki_current(double v);
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);

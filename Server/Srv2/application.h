@@ -198,7 +198,7 @@ public:
 			QCoreApplication::processEvents();
 			SRPCSignalClass::Instance().toLog("addModule "+T::getNamePrefix());
 			QCoreApplication::processEvents();
-			typedef Loki::SingletonHolder<T, Loki::CreateUsingNew, Loki::NoDestroy> Obj;
+			typedef Loki::SingletonHolder<T, Loki::CreateUsingNew, Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
 			T* ptr = &Obj::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);
@@ -278,6 +278,7 @@ private:
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
 	int test_var;
 	bool need_I_ctrl;
+	bool need_U_ctrl;
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
 	 *
@@ -425,7 +426,7 @@ public slots:
 	int KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1);
 	int KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1);
 	int SAMOKONTROL_MKPA_PIRO(double SPP_NIZH, double SPP_VERX, int SIZ, int SPPRAZ, QVariantList& SPP_VYX, QVariantList& SIZ_VYX);
-	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); //FIXME
+	int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2);
 
 	/////////////////операторы управления питанием бкупи//////////////////
 
@@ -461,6 +462,9 @@ public slots:
 	int VKL_KONTROL_SOPR_UTECHKI();
 	int OTKL_KONTROL_SOPR_UTECHKI();
 	int RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH);
+	int VKL_KONTROL_NAPR_UTECHKI();
+	int OTKL_KONTROL_NAPR_UTECHKI();
+	int RAZRESH_KONTROL_NAPR_UTECHKI(bool RAZRESH);
 	int SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS);
 	int PARAMETRY_SOPR_UTECHKI(int ETALON, int VREMYA, double SOPR_IZM);
 
@@ -515,9 +519,13 @@ public slots:
 	void getStatus();	
 	///Соединение с монитором
 	bool connect_to_monitor();
-
+	///Соединение с КПА-МЧ
+	bool connect_kpa_mch();
 	void newPI8datas(QVariant new_data);
 signals:
+	void u_utechki_fail(double v);
+	void u_utechki_current(double v);
+
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);

@@ -35,6 +35,8 @@ public:
 signals:
 	void send_signal(QByteArray* _arr);
 public slots:
+	void u_utechki_fail(double v);
+	void u_utechki_current(double v);
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
@@ -159,6 +161,7 @@ public:
 	QVariant KONTROL_TM_AFS(QVariantList& _values);
 	QVariant KONTROL_TM_BAU(QVariantList& _values);
 	QVariant SAMOKONTROL_MKPA_PIRO(QVariantList& _values);
+	QVariant KONTROL_CHASTOTY(QVariantList& _values);
 	QVariant VKLYUCHIT_IBP(QVariantList& _values);
 	QVariant IZMERENIE_NAPRYAZHENIYA_IBP(QVariantList& _values);
 	QVariant OTKL_IBP(QVariantList& _values);
@@ -188,6 +191,9 @@ public:
 	QVariant VKL_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant OTKL_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant RAZRESH_KONTROL_SOPR_UTECHKI(QVariantList& _values);
+	QVariant VKL_KONTROL_NAPR_UTECHKI(QVariantList& _values);
+	QVariant OTKL_KONTROL_NAPR_UTECHKI(QVariantList& _values);
+	QVariant RAZRESH_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant SOXR_SOPR_UTECHKI_PUOP(QVariantList& _values);
 	QVariant PARAMETRY_SOPR_UTECHKI(QVariantList& _values);
 	QVariant OSCIL_AVTOUSTANOVKA(QVariantList& _values);
@@ -225,6 +231,7 @@ public:
 	QVariant STOP_IMIT_BKOI(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant connect_to_monitor(QVariantList& _values);
+	QVariant connect_kpa_mch(QVariantList& _values);
 	QVariant newPI8datas(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
 	QVariant AI_U_MINUS(QVariantList& _values);

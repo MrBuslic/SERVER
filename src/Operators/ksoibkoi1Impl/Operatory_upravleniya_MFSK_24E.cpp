@@ -63,11 +63,11 @@ int MApplication::UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH)
 
 		if (valBit)
 		{
-			maskOnes |= 1 << (nChan + 1);
+			maskOnes |= 1 << nChan;
 		}
 		else
 		{
-			maskZero |= 1 << (nChan + 1);
+			maskZero |= 1 << nChan;
 		}
 	}
 

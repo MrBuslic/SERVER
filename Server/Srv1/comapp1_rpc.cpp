@@ -2561,6 +2561,17 @@ int RPC_comapp1_SLOT_Object::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished VVOD_CBK_MKO_VM");
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA);
+	tmp_list << QVariant(VM1);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call VVOD_CBK_MKO_VM_MMO");
+	dynamic_call("VVOD_CBK_MKO_VM_MMO(QString, QVariantList)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished VVOD_CBK_MKO_VM_MMO");
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1)
 {
 	if(!connected) return 1;

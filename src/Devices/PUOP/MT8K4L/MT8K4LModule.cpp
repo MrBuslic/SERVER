@@ -58,6 +58,7 @@ ViReal64* MT8K4LModuleDevice::GetData()
 	int err = unmt8k4l_input_trigger(handler, true);
 	if(err)
 		format_message("Ошибка переключения входных реле МТ8-4Л 0x%X (%s)", err);
+	Sleep(300);//задержка для подключения реле
 	ViUInt16 frame_width;
 	ViUInt16 width_in_bytes;
 	err = unmt8k4l_sample_width_q(handler, &frame_width, &width_in_bytes);
@@ -69,7 +70,7 @@ ViReal64* MT8K4LModuleDevice::GetData()
 	if(err)
 		format_message("Ошибка чтения каналов МТ8-4Л 0x%X (%s)", err);
 	err = unmt8k4l_start(handler);
-	Sleep(100);//задержка для получения данных
+	Sleep(300);//задержка для получения данных
 
 	err = unmt8k4l_read_sample (handler, buff, &begin_time, &duration);
 	if(err)

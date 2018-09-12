@@ -480,8 +480,8 @@ void Ibkupi::processBaloiTicket(QDataStream &message_stream, quint16 expected_me
 	else
 	{
 		toProtocol("Получена отрицательная квитанция БАЛОИ");
-		// Опять ждём донесения, так как в случае отрицательной квитанции ИБКУПИ повторяет передачу сообщения
-		report_check_ = ksus_rack_codes::first_report;
+		// Опять ждём квитанции БАЛОИ, так как в случае отрицательной квитанции ИБКУПИ повторяет передачу сообщения
+		report_check_ = ksus_rack_codes::second_report;
 	}
 }
 
