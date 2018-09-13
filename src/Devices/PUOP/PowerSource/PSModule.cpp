@@ -177,7 +177,7 @@ bool PSModule::selfTest(const QString& device)
 				PS_ON();
 				if (device == "ИП Sorensen XTR 40-21")
 				{
-					PS_SET_CURR(12);
+					PS_SET_CURR(16);
 					status["ИБП"] = "ВКЛЮЧЕН";
 				}
 				else

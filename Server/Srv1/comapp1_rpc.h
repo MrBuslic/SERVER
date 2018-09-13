@@ -199,6 +199,7 @@ public slots:
 	int CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE);
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
+	int VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int STERET_CBK(QString VM, int NOMER);
 	int VKLYUCHIT_VM_CBK(QString IMYA);

@@ -354,7 +354,7 @@ void FrameDataIncluder::includeSP(BYTE* frame_data, BYTE* SP, int len) const
 
 
 
-FrameThread::FrameThread() : QThread(), new_frame(false), on(true), mode("ПИ8"),
+FrameThread::FrameThread() : QThread(), new_frame(false), on(true), mt_flag(false), mode("ПИ8"),
 			trig_group		 (FRAME_TRIG_1,	    FRAME_D_4,		3,											true)
 {
 
@@ -497,14 +497,22 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 		frame_mutex.lock();
 		chan_group.clear_channels();
 		int bytes_in_str = params[1] + params[26];
-		for (int i = (str_num*bytes_in_str); i < ((str_num+params[27])*bytes_in_str); i++)
+		if (mt_flag)
 		{
-			for (int j = 0; j < 8; j++)
+
+		}
+		else
+		{
+			for (int i = (str_num*bytes_in_str); i < ((str_num + params[27])*bytes_in_str); i++)
 			{
-				if (frame[i] & (1 << j))
-					chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i*8 - (str_num*bytes_in_str)*8 + j));
+				for (int j = 0; j < 8; j++)
+				{
+					if (frame[i] & (1 << j))
+						chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i * 8 - (str_num*bytes_in_str) * 8 + j));
+				}
 			}
 		}
+
 		SErrorLog::Instance().writeln("modify_string before add_channels");
 		chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, bytes_in_str*8-2);
 		frame_mutex.unlock();
@@ -533,7 +541,8 @@ BYTE_ARRAY FRAMEModule::read_frame(QString filename)
 	int tmp_size = frame_file.size();
 	bool with_psp = false;
 	int tmp_string_size = params[1] + params[26];
-	if ( tmp_size == (tmp_string_size*params[0]))
+	int full_size = tmp_string_size*params[0];
+	if (tmp_size == full_size)
 		with_psp = true;
 	else
 		if (tmp_size == (params[1]*params[0]))
@@ -550,7 +559,11 @@ BYTE_ARRAY FRAMEModule::read_frame(QString filename)
 		tmp_frame.append(frame_file.read(tmp_string_size));
 	}
 	frame_file.close();
-	frame = BYTE_ARRAY(reinterpret_cast<BYTE*>(tmp_frame.data()));
+
+	
+	frame = BYTE_ARRAY(new BYTE[full_size]);
+
+	std::copy(tmp_frame.data(), tmp_frame.data() + full_size, frame.get());
 	add_psp();
 	return out_frame;
 }

@@ -24,18 +24,22 @@ int MApplication::VKLYUCHIT_IBP(double NAPRYAZHENIE, int PRIZNAK_VYKLYUCHENIYA_K
 	if (PRIZNAK_VYKLYUCHENIYA_KP100_30)
 		SNYAT_BS_BKUPI(QVariantList() << "ВСЕ");
 	ps.PS_SET_VOLT(NAPRYAZHENIE);
-	ps.PS_SET_CURR(12);
+	ps.PS_SET_CURR(16);
 	ps.PS_ON();
 	changeStatusFunc("ИБП", "ВКЛЮЧЕН");
 	ps.status["ИБП"] = "ВКЛЮЧЕН";
+	bool res = false;
 	for (int i = 0; i< 10; i++)
 	{
-		Sleep(500);
+		Sleep(1000);
 		tmp_u = ps.PS_GET_VOLT();
-		if (tmp_u > 1.0)
+		if ((tmp_u>(NAPRYAZHENIE - 0.2)) && (tmp_u<(NAPRYAZHENIE + 0.2)))
+		{
+			res = true;
 			break;
+		}
 	}
-	if ((tmp_u<(NAPRYAZHENIE-0.2))||(tmp_u>(NAPRYAZHENIE+0.2)))
+	if (!res)
 		throw std::exception(QString("Напряжение на выходе ИБП не соответствует требованиям (%1)").arg(tmp_u).toLocal8Bit());
 
 	return SUCCESS;
@@ -203,7 +207,11 @@ int MApplication::PODAT_BS_BKUPI(QVariantList SH1)
 	if (need_I_ctrl)
 	{
 		VKL_KONTROL_SOPR_UTECHKI();
+	}
 
+	if (need_U_ctrl)
+	{
+		VKL_KONTROL_NAPR_UTECHKI();
 	}
 
 	return SUCCESS;
@@ -236,6 +244,7 @@ int MApplication::SNYAT_BS_BKUPI(QVariantList SH1)
 	}
 
 	OTKL_KONTROL_SOPR_UTECHKI();
+	OTKL_KONTROL_NAPR_UTECHKI();
 
 	return res;
 }

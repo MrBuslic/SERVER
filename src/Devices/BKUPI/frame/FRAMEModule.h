@@ -116,6 +116,21 @@ public:
 		loop_frames = _loop_frames;
 		frame_mutex.unlock();
 	}
+	void set_mt_flag(bool flag)
+	{
+		mt_flag = flag;
+	}
+public slots:
+	void new_my_data(QByteArray new_data)
+	{
+		QMutexLocker lock(&mt_mutex);
+		mt_data.append(new_data);
+		if (!this->isRunning() && (mt_data.size() > 2000))
+		{
+			start();
+			turn_on();
+		}
+	}
 public:
 	//Кадровый мьютекс
 	QMutex frame_mutex;
@@ -140,6 +155,9 @@ private:
 	BYTE_ARRAY frame;
 	//Кадры в петле
 	QList<BYTE_ARRAY> loop_frames;
+	bool mt_flag;
+	QMutex mt_mutex;
+	QByteArray mt_data;
 };
 
 
@@ -273,6 +291,10 @@ public:
 	void set_psp_add(bool _on)
 	{
 		add_psp_flag = _on;
+	}
+	void set_mt_flag(bool flag)
+	{
+		frame_thread->set_mt_flag(flag);
 	}
 	///Режим
 	QString rezh;

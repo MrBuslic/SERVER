@@ -1459,8 +1459,6 @@ int MApplication::VKL_KONTROL_SOPR_UTECHKI()
 {
 	if(!resist_th.isRunning())
 		resist_th.start();
-	//if (!mn8_thread->isRunning())
-	//	mn8_thread->start();
 	return SUCCESS;
 }
 
@@ -1468,8 +1466,6 @@ int MApplication::OTKL_KONTROL_SOPR_UTECHKI()
 {
 	if(resist_th.isRunning())
 		resist_th.stop_thread();
-	if (mn8_thread->isRunning())
-		mn8_thread->stop();
 	return SUCCESS;
 }
 
@@ -1477,6 +1473,25 @@ int MApplication::RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH)
 {
 	need_I_ctrl = RAZRESH;
 	return SUCCESS;
+}
+
+int MApplication::VKL_KONTROL_NAPR_UTECHKI()
+{
+	if (!mn8_thread->isRunning())
+		mn8_thread->start();
+	return SUCCESS;
+}
+int MApplication::OTKL_KONTROL_NAPR_UTECHKI()
+{
+	if (mn8_thread->isRunning())
+		mn8_thread->stop();
+	return SUCCESS;
+}
+int MApplication::RAZRESH_KONTROL_NAPR_UTECHKI(bool RAZRESH)
+{
+	need_U_ctrl = RAZRESH;
+	return SUCCESS;
+
 }
 
 int MApplication::SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS)

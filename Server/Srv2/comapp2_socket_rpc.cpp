@@ -116,6 +116,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_TM_AFS(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_TM_AFS;
 		operators_map["KONTROL_TM_BAU(QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_TM_BAU;
 		operators_map["SAMOKONTROL_MKPA_PIRO(double, double, int, int, QVariantList&, QVariantList&)"] = &Socket_RPC_SLOT_Object::SAMOKONTROL_MKPA_PIRO;
+		operators_map["KONTROL_CHASTOTY(int, int, int, int, double&, double&)"] = &Socket_RPC_SLOT_Object::KONTROL_CHASTOTY;
 		operators_map["VKLYUCHIT_IBP(double, int)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_IBP;
 		operators_map["IZMERENIE_NAPRYAZHENIYA_IBP(double&)"] = &Socket_RPC_SLOT_Object::IZMERENIE_NAPRYAZHENIYA_IBP;
 		operators_map["OTKL_IBP()"] = &Socket_RPC_SLOT_Object::OTKL_IBP;
@@ -145,6 +146,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VKL_KONTROL_SOPR_UTECHKI()"] = &Socket_RPC_SLOT_Object::VKL_KONTROL_SOPR_UTECHKI;
 		operators_map["OTKL_KONTROL_SOPR_UTECHKI()"] = &Socket_RPC_SLOT_Object::OTKL_KONTROL_SOPR_UTECHKI;
 		operators_map["RAZRESH_KONTROL_SOPR_UTECHKI(bool)"] = &Socket_RPC_SLOT_Object::RAZRESH_KONTROL_SOPR_UTECHKI;
+		operators_map["VKL_KONTROL_NAPR_UTECHKI()"] = &Socket_RPC_SLOT_Object::VKL_KONTROL_NAPR_UTECHKI;
+		operators_map["OTKL_KONTROL_NAPR_UTECHKI()"] = &Socket_RPC_SLOT_Object::OTKL_KONTROL_NAPR_UTECHKI;
+		operators_map["RAZRESH_KONTROL_NAPR_UTECHKI(bool)"] = &Socket_RPC_SLOT_Object::RAZRESH_KONTROL_NAPR_UTECHKI;
 		operators_map["SOXR_SOPR_UTECHKI_PUOP(int, int)"] = &Socket_RPC_SLOT_Object::SOXR_SOPR_UTECHKI_PUOP;
 		operators_map["PARAMETRY_SOPR_UTECHKI(int, int, double)"] = &Socket_RPC_SLOT_Object::PARAMETRY_SOPR_UTECHKI;
 		operators_map["OSCIL_AVTOUSTANOVKA()"] = &Socket_RPC_SLOT_Object::OSCIL_AVTOUSTANOVKA;
@@ -182,6 +186,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["STOP_IMIT_BKOI()"] = &Socket_RPC_SLOT_Object::STOP_IMIT_BKOI;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		operators_map["connect_to_monitor()"] = &Socket_RPC_SLOT_Object::connect_to_monitor;
+		operators_map["connect_kpa_mch()"] = &Socket_RPC_SLOT_Object::connect_kpa_mch;
 		operators_map["newPI8datas(QVariant)"] = &Socket_RPC_SLOT_Object::newPI8datas;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -227,6 +232,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
 			return;
+		disconnect(app, SIGNAL(u_utechki_fail(double)), this, SLOT(u_utechki_fail(double)));
+		disconnect(app, SIGNAL(u_utechki_current(double)), this, SLOT(u_utechki_current(double)));
 		disconnect(app, SIGNAL(resistMeasureErr()), this, SLOT(resistMeasureErr()));
 		disconnect(app, SIGNAL(resistChanged(double, double, double, double)), this, SLOT(resistChanged(double, double, double, double)));
 		disconnect(app, SIGNAL(imitInfUpdated(QVariantList, int)), this, SLOT(imitInfUpdated(QVariantList, int)));
@@ -249,6 +256,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
 		app = _app;
+		connect(app, SIGNAL(u_utechki_fail(double)), this, SLOT(u_utechki_fail(double)), Qt::DirectConnection);
+		data_map.insert("u_utechki_fail(double)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(u_utechki_current(double)), this, SLOT(u_utechki_current(double)), Qt::DirectConnection);
+		data_map.insert("u_utechki_current(double)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(resistMeasureErr()), this, SLOT(resistMeasureErr()), Qt::DirectConnection);
 		data_map.insert("resistMeasureErr()", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(resistChanged(double, double, double, double)), this, SLOT(resistChanged(double, double, double, double)), Qt::DirectConnection);
@@ -414,6 +425,48 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	void Socket_RPC_SIGNAL_Object::u_utechki_fail(double v)
+	{
+		auto& descriptor = *data_map["u_utechki_fail(double)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("u_utechki_fail(double)");
+		tmp_stream << v;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal u_utechki_fail").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal u_utechki_fail sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal u_utechki_fail finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::u_utechki_current(double v)
+	{
+		auto& descriptor = *data_map["u_utechki_current(double)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("u_utechki_current(double)");
+		tmp_stream << v;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal u_utechki_current").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal u_utechki_current sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal u_utechki_current finished").arg(objectName()));
+	}
 	void Socket_RPC_SIGNAL_Object::resistMeasureErr()
 	{
 		auto& descriptor = *data_map["resistMeasureErr()"].get();
@@ -1627,6 +1680,33 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_CHASTOTY(QVariantList& _values)
+	{
+		try
+		{
+			int N = _values.at(0).value<int>();
+			int T = _values.at(1).value<int>();
+			int DOP1 = _values.at(2).value<int>();
+			int DOP2 = _values.at(3).value<int>();
+			double IMYA1 = _values.at(4).value<double>();
+			double IMYA2 = _values.at(5).value<double>();
+			int res = app->KONTROL_CHASTOTY(N, T, DOP1, DOP2, IMYA1, IMYA2);
+			_values[4] = IMYA1;
+			_values[5] = IMYA2;
+			with_return = true;
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::VKLYUCHIT_IBP(QVariantList& _values)
 	{
 		try
@@ -2175,6 +2255,61 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			bool RAZRESH = _values.at(0).value<bool>();
 			int res = app->RAZRESH_KONTROL_SOPR_UTECHKI(RAZRESH);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VKL_KONTROL_NAPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->VKL_KONTROL_NAPR_UTECHKI();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::OTKL_KONTROL_NAPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->OTKL_KONTROL_NAPR_UTECHKI();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::RAZRESH_KONTROL_NAPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			bool RAZRESH = _values.at(0).value<bool>();
+			int res = app->RAZRESH_KONTROL_NAPR_UTECHKI(RAZRESH);
 			return res;
 		}
 		catch(std::exception &err)
@@ -2883,6 +3018,24 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			bool res = app->connect_to_monitor();
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::connect_kpa_mch(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->connect_kpa_mch();
 			return res;
 		}
 		catch(std::exception &err)

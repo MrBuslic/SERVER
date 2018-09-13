@@ -17,8 +17,9 @@
 #include "../../COMMonitor/monitor_rpc.h"
 #pragma warning (pop)
 
+#ifndef SINGLETON_DEF
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;
-
+#endif
 //#define s(y) S##y::Instance()
 
 /**
