@@ -85,6 +85,7 @@ enum ERROR_CODES
 #include "BU_ArrayIDs.h"
 
 #include "Settings.h"
+#include "BAOTempControl.h"
 
 #include "table.h"
 #include "kiak_table.h"
@@ -294,6 +295,9 @@ public:
 	 */
 	bool ask_user(QString message, int _default = -1);
 
+	void read_ab(int A, int P_A, int CHSD, int mode, QVariantList& res, bool &ready);
+	void write_ab(int A, int P_A, QVariantList data, int mode);
+
 	/*!
 	*	\brief Чтение абонента
 	*	В зависимости от флага обмены по МКО происходят непосредственно или через ТПО ЦБК
@@ -431,6 +435,7 @@ private:
 	int BUP_E_9;
 	int BUP_E_19;
 	int BUP_E_20;
+	BAOTempControlThread* bao_temp_ctrl;
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
 	{
