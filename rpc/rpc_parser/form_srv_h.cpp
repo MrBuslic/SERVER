@@ -24,7 +24,7 @@ void RPC_PARSER::form_srv_h()
 	out << "#include \"rpc_loger.h\"\n";
 	//out << "#include <loki/Singleton.h>\n";
 	//out << "\n";
-	//out << "#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> S##x;\n";
+	//out << "#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;\n";
 	//out << "\n";
 	//out << "\n";
 	//out << "class RPCSignalClass : public QObject, public boost::noncopyable\n";
