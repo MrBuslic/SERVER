@@ -275,6 +275,13 @@ MApplication::MApplication(QObject *parent)
 		SErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
+
+	bao_temp_ctrl = new BAOTempControlThread();
+	connect(bao_temp_ctrl, &BAOTempControlThread::toProtocol, this, &MApplication::toProtocol);
+	connect(bao_temp_ctrl, &BAOTempControlThread::read_ab_signal, this, &MApplication::read_ab);
+	connect(bao_temp_ctrl, &BAOTempControlThread::write_ab, this, &MApplication::write_ab);
+	bao_temp_ctrl->start();
+
 	SErrorLog::Instance().flush();
 	modules_ready = true;
 }
@@ -833,3 +840,43 @@ int MApplication::sendIbkupiCommand(QString name, QVariantList arg)
 
 }
 */
+
+void MApplication::read_ab(int A, int P_A, int CHSD, int mode, QVariantList& res, bool &ready)
+{
+	int tmp_res;
+	switch (mode)
+	{
+		case 0:
+			tmp_res = CHTENIE_AB_NEP(A, P_A, CHSD);
+			break;
+		case 1:
+			tmp_res = CHTENIE_AB_TPO(A, P_A, CHSD);
+			break;
+		case 2:
+			tmp_res = CHT_AB(A, P_A, CHSD);
+			break;
+	}
+	if (tmp_res != SUCCESS)
+	{
+		ready = true;
+		return;
+	}
+	res = QueryMKOBuf();
+	ready = true;
+}
+
+void MApplication::write_ab(int A, int P_A, QVariantList data, int mode)
+{
+	switch (mode)
+	{
+		case 0:
+			ZAPIS_AB_NEP(A, P_A, data);
+			break;
+		case 1:
+			ZAPIS_AB_TPO(A, P_A, data);
+			break;
+		case 2:
+			//ZAPIS_AB(A, P_A, data); //Я хз, какой оператор
+			break;
+	}
+}
