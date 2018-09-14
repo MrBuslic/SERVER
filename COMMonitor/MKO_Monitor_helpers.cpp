@@ -52,6 +52,11 @@ void MonListenerService::SetNewPUPS(int pups)
 	pParent->onNewPUPS(pups);
 }
 
+void MonListenerService::SetBVData(long long msk, int tickId, QDateTime utc)
+{
+	pParent->onBvDbData(msk, tickId, utc);
+}
+
 void MonListenerService::SetCBKConfig(const QVariantList& words)
 {
 	pParent->updateCBKConfig(words);

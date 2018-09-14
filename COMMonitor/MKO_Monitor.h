@@ -271,6 +271,8 @@ signals:
 	void newPUPS(int pups);
 	void tmChanged(QVariantList tm_list);
 
+	void bvDbData(long long msk, int tickId, QDateTime utcTime);
+
 	void InitCyclogramSteps();
 	void ForceCyclogramStop();
 
@@ -278,6 +280,7 @@ signals:
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
+	void onBvDbData(long long msk, int tickId, QDateTime utcTime);
 	void onExchangeCompleted(BaseXChgListener* listener);
 	void onNewPUPS(int pups);
 	///Обработка срабатывания пакетного таймера
@@ -330,6 +333,7 @@ public:
 	MonListenerService(Mko_Monitor* parent);
 	virtual void SetTimeStamp(int tickId, QDateTime utc) override;
 	virtual void SetNewPUPS(int pups) override;
+	virtual void SetBVData(long long msk, int tickId, QDateTime utc) override;
 	virtual double GetTime() override;
 	virtual void AppendToLog(const QVariantList& what, 
 		ClientMessage::MsgTypes msgtype) override;

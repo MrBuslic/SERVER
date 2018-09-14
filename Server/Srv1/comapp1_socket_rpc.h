@@ -272,6 +272,7 @@ public:
 	QVariant KONTROL_TD_BSDK(QVariantList& _values);
 	QVariant KONTROL_TD_UKP(QVariantList& _values);
 	QVariant KONTROL_NAGREVATELEJ(QVariantList& _values);
+	QVariant KONTROL_TD_BAO(QVariantList& _values);
 	QVariant USTANOVIT_REZHIM_KPI(QVariantList& _values);
 	QVariant USTANOVIT_SKOROST_KPI(QVariantList& _values);
 	QVariant USTANOVIT_DLINA_KPI(QVariantList& _values);

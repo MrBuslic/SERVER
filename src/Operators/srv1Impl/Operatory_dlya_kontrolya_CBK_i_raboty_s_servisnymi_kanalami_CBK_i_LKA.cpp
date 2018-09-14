@@ -44,7 +44,7 @@ int MApplication::CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantL
 	return SUCCESS;
 }
 
-int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
+int MApplication::VVOD_CBK_MKO_VM(QString TIP, QString IMYA, QVariantList VM1)
 {
 	(*getModuleReference<CBKModule>())->ValidateImateTypeWithString(GetAbsPath(IMYA), "СПО");
 
@@ -53,7 +53,7 @@ int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 	if (!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
-	SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
+	CBK_SPO_TYPE_t spo_type = GetSPOTypeForName(TIP);
 
 	static const QVariantList AllVMs = QVariantList() << "ВМ1" << "ВМ2" << "ВМ3" << "ВМ4";
 
@@ -78,10 +78,12 @@ int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 
 			toProtocol("ВМ включён, начало записи загрузчика...");
 
+		saveSpoType(vmIdx, CBK_SPO_TYPE_t::FLASH);
+
 		if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO,
 			&CBKModuleDevice::WriteTPPNoHold,
 			"СПО",
-			config.GetString("mkoflash_image",
+			m_config.GetString("mkoflash_image",
 			"mko_flashstrap.rom"),
 			QVariantList() << *it
 			) != SUCCESS)
@@ -108,7 +110,7 @@ int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 			0x3,
 			"",
 			0x4,
-			config.GetInt("mkoflash_timeout_responce", 130000)
+			m_config.GetInt("mkoflash_timeout_responce", 130000)
 			) != SUCCESS)
 			LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR)
 
@@ -134,6 +136,7 @@ int MApplication::VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1)
 			) != SUCCESS)
 			LOG_AND_RETURN("Не удалось осуществить запись 7 сектора СПО по ПКО", LOGIC_ERROR)
 
+			saveSpoType(vmIdx, spo_type);
 			toProtocol("СПО по МКО записано");
 	}
 
@@ -166,8 +169,6 @@ int MApplication::VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1)
 	OMNI_Abonent* abonent = pOmni->getDefaultAbonent((**pOmni)->getSourceChannel());
 	if (!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
-
-	SettingsManager config("Cometa", "СПО МКПА для БКУПИ");
 
 	static const QVariantList AllVMs = QVariantList() << "ВМ1" << "ВМ2" << "ВМ3" << "ВМ4";
 
@@ -210,7 +211,7 @@ int MApplication::VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1)
 	if (OPERATE_SPO_CBK(CBKModuleDevice::romInterface_PKO,
 		&CBKModuleDevice::WriteTPPNoHold,
 		"СПО",
-		config.GetString("mkoflash_image",
+		m_config.GetString("mkoflash_image",
 		"mko_flashstrap.rom"),
 		QVariantList() << master_vm_name
 		) != SUCCESS)
@@ -231,7 +232,7 @@ int MApplication::VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1)
 		0x3,
 		"",
 		0x4,
-		config.GetInt("mkoflash_timeout_responce", 130000)
+		m_config.GetInt("mkoflash_timeout_responce", 130000)
 		) != SUCCESS)
 		LOG_AND_RETURN("Не удалось дождаться ответа загрузчика после включения ЦБК", LOGIC_ERROR);
 

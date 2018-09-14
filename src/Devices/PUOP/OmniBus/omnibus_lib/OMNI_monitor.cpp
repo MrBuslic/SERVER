@@ -306,7 +306,12 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	int microsec = BTICard_IRIGFieldGetMicrosec	(pRecMore->timestamph, pRec1553->timestamp);
 	this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
 
-	this->raw_time_stamp = 0;
+	QDate tmp_date = cur_year.addDays(days);
+	//QString tmp_string2 = tmp_date.toString("dd.MM.yyyy");
+	QTime tmp_time(hours, minutes, seconds, millisec);
+	QDateTime tmp_date_time(tmp_date, tmp_time);
+
+	this->raw_time_stamp = tmp_date_time.toMSecsSinceEpoch() * 1000 + microsec;
 		//static_cast<uint64_t>(days) * 24 * 60 * 60 * 1e6 + 
 		//static_cast<uint64_t>(hours) * 60 * 60 * 1e6 +
 		//static_cast<uint64_t>(minutes) * 60 * 1e6 +

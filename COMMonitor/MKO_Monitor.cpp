@@ -227,6 +227,10 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 #ifdef MULITHREADED_LISTENERS
 	pCommitter->start();
 #endif
+	MKO_Db_Writer* mko_db_writer = new MKO_Db_Writer();
+	connect(this, &Mko_Monitor::hasMkoDbData, mko_db_writer, &MKO_Db_Writer::add_message_db);
+	connect(this, &Mko_Monitor::bvDbData, mko_db_writer, &MKO_Db_Writer::add_message_bv);
+	mko_db_writer->start();
 
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
@@ -549,6 +553,11 @@ void Mko_Monitor::onNewPUPS(int pups)
 {
 	CallProfiler pf_timer(&file_prof, "emit newPUPS", 2000);
 	emit newPUPS(pups);
+}
+
+void Mko_Monitor::onBvDbData(long long msk, int tickId, QDateTime utcTime)
+{
+	emit bvDbData(msk, tickId, utcTime);
 }
 
 void Mko_Monitor::updateCBKConfig(const QVariantList& words)

@@ -11,7 +11,8 @@ void BU_TimeStamp_Listener::Commit(const OMNI_msg& mko_msg)
 	{
 		pService->SetTimeStamp(mko_msg.words[0].toInt(),
 			BU_Data::BUDate(mko_msg.words[2].toInt(), mko_msg.words[1].toInt()).toQDateTime());
-
+		pService->SetBVData(mko_msg.raw_time_stamp, mko_msg.words[0].toInt(),
+			BU_Data::BUDate(mko_msg.words[2].toInt(), mko_msg.words[1].toInt()).toQDateTime());
 		QVariantList cbk_conf;
 		cbk_conf.reserve(BU_TIMESTAMP_WORD_COUNT);
 		std::copy(mko_msg.words.begin() + 3, mko_msg.words.end(), std::back_inserter(cbk_conf));

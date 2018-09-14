@@ -2253,6 +2253,17 @@ int MApplication::KONTROL_TD_UKP(double STD_NIZH, double STD_VERX, QVariantList&
 	return res ? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::KONTROL_TD_BAO(int FLAG)
+{
+	if (FLAG == 1)
+		bao_temp_ctrl->start();
+	else
+	{
+		static_cast<BAOTempControlThread*>(bao_temp_ctrl)->stop();
+	}
+	return SUCCESS;
+}
+
 int MApplication::KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX)
 {
 	bool res = true;
