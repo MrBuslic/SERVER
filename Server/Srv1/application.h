@@ -295,8 +295,9 @@ public:
 	 */
 	bool ask_user(QString message, int _default = -1);
 
-	void read_ab(int A, int P_A, int CHSD, int mode, QVariantList& res, bool &ready);
-	void write_ab(int A, int P_A, QVariantList data, int mode);
+	int read_ab(int A, int P_A, int CHSD, QVariantList& res);
+	int write_ab(int A, int P_A, QVariantList data);
+	bool get_mode();
 
 	/*!
 	*	\brief Чтение абонента
@@ -328,6 +329,25 @@ public:
 	}
 	enum FrameSource {MKI = 0, MKPRM = 1, MKPRM_TH = 2};
 	static HMODULE MCA_LIB;
+
+	enum MODE{ MODE_KSH = 0, MODE_TPO, MODE_SPO, MODE_ERR };
+
+
+	//enum class CBK_SPO_TYPE : int
+	enum CBK_SPO_TYPE_t
+	{
+		SPO_UNKNOWN = 0,
+		SPO,
+		TPO,
+		FLASH,
+		OTHER
+	};
+
+	static CBK_SPO_TYPE_t GetSPOTypeForName(const QString& name);
+	typedef QMap<int, int> VM_SPO_MAP_t;
+	void saveSpoType(int vm_idx, CBK_SPO_TYPE_t spo_type); // vm_idx [0,3]
+	CBK_SPO_TYPE_t getSpoType(int vm_idx); // vm_idx [0,3]
+
 private:
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	struct styk_str
@@ -435,7 +455,8 @@ private:
 	int BUP_E_9;
 	int BUP_E_19;
 	int BUP_E_20;
-	BAOTempControlThread* bao_temp_ctrl;
+	QThread* bao_temp_ctrl;
+
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
 	{
@@ -705,7 +726,8 @@ public slots:
 	int KONTROL_TD_BSDK(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_TD_UKP(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
-	
+	int KONTROL_TD_BAO(int FLAG);
+
 
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
@@ -742,7 +764,7 @@ public slots:
 	int KONTROL_CBK();
 	int CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE);
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
-	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
+	int VVOD_CBK_MKO_VM(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int STERET_CBK(QString VM, int NOMER);
@@ -1111,7 +1133,12 @@ signals:
 	void keepAlive();
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
+
 private:
+	VM_SPO_MAP_t vm_spo_map;
+	void storeSpoTypeMap();
+	void loadSpoTypeMap();
+	MODE mode;
 	RPC_mbk07_SLOT_Thread mbk07_slot_thr;
 	RPC_mbk07_SIGNAL_Thread mbk07_signal_thr;
 	std::shared_ptr<RPC_mbk07_SLOT_Object> mbk07_obj;

@@ -229,6 +229,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_TD_BSDK(double, double, QVariantList&)"] = &Socket_RPC_SLOT_Object::KONTROL_TD_BSDK;
 		operators_map["KONTROL_TD_UKP(double, double, QVariantList&)"] = &Socket_RPC_SLOT_Object::KONTROL_TD_UKP;
 		operators_map["KONTROL_NAGREVATELEJ(int, int, QVariantList&)"] = &Socket_RPC_SLOT_Object::KONTROL_NAGREVATELEJ;
+		operators_map["KONTROL_TD_BAO(int)"] = &Socket_RPC_SLOT_Object::KONTROL_TD_BAO;
 		operators_map["USTANOVIT_REZHIM_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_KPI;
 		operators_map["USTANOVIT_SKOROST_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_SKOROST_KPI;
 		operators_map["USTANOVIT_DLINA_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_DLINA_KPI;
@@ -262,7 +263,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_CBK()"] = &Socket_RPC_SLOT_Object::KONTROL_CBK;
 		operators_map["CHT_CBK(QString, int, int, int, QVariantList&)"] = &Socket_RPC_SLOT_Object::CHT_CBK;
 		operators_map["VVOD_CBK(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::VVOD_CBK;
-		operators_map["VVOD_CBK_MKO_VM(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::VVOD_CBK_MKO_VM;
+		operators_map["VVOD_CBK_MKO_VM(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::VVOD_CBK_MKO_VM;
 		operators_map["VVOD_CBK_MKO_VM_MMO(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::VVOD_CBK_MKO_VM_MMO;
 		operators_map["SRAVNIT_CBK(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::SRAVNIT_CBK;
 		operators_map["STERET_CBK(QString, int)"] = &Socket_RPC_SLOT_Object::STERET_CBK;
@@ -4189,6 +4190,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_TD_BAO(QVariantList& _values)
+	{
+		try
+		{
+			int FLAG = _values.at(0).value<int>();
+			int res = app->KONTROL_TD_BAO(FLAG);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_KPI(QVariantList& _values)
 	{
 		try
@@ -4851,9 +4871,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QString IMYA = _values.at(0).value<QString>();
-			QVariantList VM1 = _values.at(1).value<QVariantList>();
-			int res = app->VVOD_CBK_MKO_VM(IMYA, VM1);
+			QString TIP = _values.at(0).value<QString>();
+			QString IMYA = _values.at(1).value<QString>();
+			QVariantList VM1 = _values.at(2).value<QVariantList>();
+			int res = app->VVOD_CBK_MKO_VM(TIP, IMYA, VM1);
 			return res;
 		}
 		catch(std::exception &err)

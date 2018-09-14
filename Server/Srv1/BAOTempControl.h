@@ -3,20 +3,22 @@
 
 #include <QThread>
 #include <QApplication>
+#include "application.h"
 
 class BAOTempControlThread : public QThread
 {
 	Q_OBJECT
-	enum MODE{ KSH = 0, TPO, SPO };
-	enum TYPE{BAO400 = 0, BAOPRI};
+
 public:
-	BAOTempControlThread() : SKU(0), BLK(0){};
+	enum TYPE{ BAO400 = 0, BAOPRI };
+	BAOTempControlThread(MApplication* _parent) : parent(_parent), SKU(0), BLK(0), on(false){};
 	void run();
+	void stop();
 
 private:
+	MApplication* parent;
 	int SKU;
 	int BLK;
-	MODE mode;
 	TYPE type;
 	QVariantList res;
 	double dt1;
@@ -24,22 +26,20 @@ private:
 	double dt7;
 	double dt8;
 
-	void read_ab(int A, int P_A, int CHSD);
-	void check_blk();
+	bool on;
+
+	bool check_blk();
 	bool vkl_blk();
-	void check_sku();
-	void vkl_sku();
-	void getTermRez();
-	void getTermOsn();
+	bool check_sku();
+	bool vkl_sku();
+	bool getTermRez();
+	bool getTermOsn();
 	void checkTerm();
 
 public slots:
-	void setMode(int _mode);
 	void setType(int _type);
 
 signals:
-	void read_ab_signal(int A, int P_A, int CHSD, int mode, QVariantList& res, bool &ready);
-	void write_ab(int A, int P_A, QVariantList data, int mode);
 	void toProtocol(QString message);
 };
 

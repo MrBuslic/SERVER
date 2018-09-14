@@ -131,7 +131,8 @@ MApplication::MApplication(QObject *parent)
 	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this),
 	isCVK_IBEP(false),
 	isCVK(false),
-	modules_ready(false)
+	modules_ready(false),
+	mode(MODE::MODE_KSH)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
@@ -269,19 +270,28 @@ MApplication::MApplication(QObject *parent)
 		BUP_E_9 = 0;
 		BUP_E_19 = 0;
 		BUP_E_20 = 0;
+
+
+
 	}
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
+	BAOTempControlThread* tmp_bao_temp_ctrl = new BAOTempControlThread(this);
+	bao_temp_ctrl = tmp_bao_temp_ctrl;
+	connect(tmp_bao_temp_ctrl, &BAOTempControlThread::toProtocol, this, &MApplication::toProtocol);
 
-	bao_temp_ctrl = new BAOTempControlThread();
-	connect(bao_temp_ctrl, &BAOTempControlThread::toProtocol, this, &MApplication::toProtocol);
-	connect(bao_temp_ctrl, &BAOTempControlThread::read_ab_signal, this, &MApplication::read_ab);
-	connect(bao_temp_ctrl, &BAOTempControlThread::write_ab, this, &MApplication::write_ab);
-	bao_temp_ctrl->start();
-
+	//saveSpoType(0, CBK_SPO_TYPE_t::TPO);
+	//saveSpoType(1, CBK_SPO_TYPE_t::TPO);
+	//saveSpoType(2, CBK_SPO_TYPE_t::TPO);
+	//saveSpoType(3, CBK_SPO_TYPE_t::TPO);
+	loadSpoTypeMap();
+	SRPCSignalClass::Instance().toLog("ВМ1 " + getSpoType(0));
+	SRPCSignalClass::Instance().toLog("ВМ2 " + getSpoType(1));
+	SRPCSignalClass::Instance().toLog("ВМ3 " + getSpoType(2));
+	SRPCSignalClass::Instance().toLog("ВМ4 " + getSpoType(3));
 	SErrorLog::Instance().flush();
 	modules_ready = true;
 }
@@ -841,42 +851,134 @@ int MApplication::sendIbkupiCommand(QString name, QVariantList arg)
 }
 */
 
-void MApplication::read_ab(int A, int P_A, int CHSD, int mode, QVariantList& res, bool &ready)
+int MApplication::read_ab(int A, int P_A, int CHSD, QVariantList& res)
 {
-	int tmp_res;
-	switch (mode)
+	int tmp_res = LOGIC_ERROR;
+	res.clear();
+	try
 	{
-		case 0:
+
+		switch (mode)
+		{
+		case MODE::MODE_KSH:
 			tmp_res = CHTENIE_AB_NEP(A, P_A, CHSD);
 			break;
-		case 1:
+		case MODE::MODE_TPO:
 			tmp_res = CHTENIE_AB_TPO(A, P_A, CHSD);
 			break;
-		case 2:
+		case MODE::MODE_SPO:
 			tmp_res = CHT_AB(A, P_A, CHSD);
 			break;
+		default:
+			return LOGIC_ERROR;
+		}
+		if (tmp_res == SUCCESS)
+		{
+			res = QueryMKOBuf();
+		}
 	}
-	if (tmp_res != SUCCESS)
+	catch (std::exception err)
 	{
-		ready = true;
-		return;
+		toProtocol(err.what());
 	}
-	res = QueryMKOBuf();
-	ready = true;
+	return tmp_res;
+
+
 }
 
-void MApplication::write_ab(int A, int P_A, QVariantList data, int mode)
+int MApplication::write_ab(int A, int P_A, QVariantList data)
 {
-	switch (mode)
+	int tmp_res = LOGIC_ERROR;
+	try
 	{
-		case 0:
-			ZAPIS_AB_NEP(A, P_A, data);
-			break;
-		case 1:
-			ZAPIS_AB_TPO(A, P_A, data);
-			break;
-		case 2:
-			//ZAPIS_AB(A, P_A, data); //Я хз, какой оператор
-			break;
+
+		switch (mode)
+		{
+			case MODE::MODE_KSH:
+				tmp_res = ZAPIS_AB_NEP(A, P_A, data);
+				break;
+			case MODE::MODE_TPO:
+				tmp_res = ZAPIS_AB_TPO(A, P_A, data);
+				break;
+			case MODE::MODE_SPO:
+				tmp_res = ZAP_AB(A, P_A, data);
+				break;
+			default:
+				return LOGIC_ERROR;
+		}
 	}
+	catch (std::exception err)
+	{
+		toProtocol(err.what());
+	}
+	return tmp_res;
+}
+
+bool MApplication::get_mode()
+{
+	mode = MODE::MODE_ERR;
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	if (!tmp_handler.hasTPOConnected(CHANNELS::CHANNEL_2))
+	{
+		mode = MODE::MODE_KSH;
+		return true;
+	}
+	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
+	for (int i = 0; i < CBK_VM_COUNT; i++)
+	{
+		if (!tele.test(i + 1))
+		{
+			if (getSpoType(i) == CBK_SPO_TYPE_t::SPO)
+			{
+				mode = MODE::MODE_SPO;
+				return true;
+			}
+			if (getSpoType(i) == CBK_SPO_TYPE_t::TPO)
+			{
+				mode = MODE::MODE_TPO;
+				return true;
+			}
+			return false;
+		}
+	}
+	return false;
+}
+
+void MApplication::saveSpoType(int vm_idx, CBK_SPO_TYPE_t spo_type)
+{
+	vm_spo_map[vm_idx] = spo_type;
+	storeSpoTypeMap();
+}
+
+MApplication::CBK_SPO_TYPE_t MApplication::getSpoType(int vm_idx)
+{
+	auto it = vm_spo_map.find(vm_idx);
+	if (it == vm_spo_map.end())
+		return CBK_SPO_TYPE_t::SPO_UNKNOWN;
+
+	return static_cast<CBK_SPO_TYPE_t>(*it);
+}
+
+
+void MApplication::storeSpoTypeMap()
+{
+	m_config.SetValue("spo_map_data", vm_spo_map);
+}
+
+void MApplication::loadSpoTypeMap()
+{
+	vm_spo_map = m_config.GetValue<VM_SPO_MAP_t>("spo_map_data");
+}
+
+MApplication::CBK_SPO_TYPE_t MApplication::GetSPOTypeForName(const QString& name)
+{
+	if (!name.toUpper().compare("СПО"))
+		return CBK_SPO_TYPE_t::SPO;
+	else if (!name.toUpper().compare("ТПО"))
+		return CBK_SPO_TYPE_t::TPO;
+	else if (!name.toUpper().compare("ПРОШИВКА"))
+		return CBK_SPO_TYPE_t::FLASH;
+	else
+		return CBK_SPO_TYPE_t::OTHER;
 }

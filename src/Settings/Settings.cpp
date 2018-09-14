@@ -44,3 +44,16 @@ void    SettingsManager::SetBool  (const QString& name, bool value)
 {
 	m_storage.setValue(name, value);
 };
+
+QByteArray SettingsManager::GetBytes(const QString& name)
+{
+	QString b64_data = GetString(name);
+	if (b64_data.isEmpty())
+		return QByteArray();
+	return QByteArray::fromBase64(b64_data.toLocal8Bit());
+};
+
+void    SettingsManager::SetBytes(const QString& name, const QByteArray& value)
+{
+	SetString(name, QString(value.toBase64().data()));
+};
