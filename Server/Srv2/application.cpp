@@ -648,7 +648,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
 		// все-таки ждем ))
-		Sleep(izm_delay);
+		Sleep(static_cast<unsigned long>(izm_delay));
 		double U1 = is4->get_value();
 	
 		if ( U1 < 9.9)
@@ -664,7 +664,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->switch_chan_off(SUM,110);
 		vvk->switch_chan_on(SUM,102);
 		vvk->switch_chan_on(EI,110);
-		Sleep(izm_delay);
+		Sleep(static_cast<unsigned long>(izm_delay));
 		double U2 = is4->get_value();
 	
 		if( U2 < 9.9 )
