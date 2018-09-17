@@ -105,6 +105,7 @@ public:
 
 	int card_num;
 private:
+	static QDate cur_year;
 	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 	void BuildDescription();
 };

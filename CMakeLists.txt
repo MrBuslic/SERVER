@@ -130,6 +130,7 @@ set_target_properties ( clean_hash_files PROPERTIES
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
 add_subdirectory(src/qtservice)
+
 add_subdirectory(fast_connect)
 add_subdirectory(ukp_converter)
 add_subdirectory(Stubs)
@@ -241,3 +242,4 @@ IF(DEFINED SPO_TEST)
 	SET_PROPERTY(TARGET test_srv1 PROPERTY FOLDER	"Tests")
 	SET_PROPERTY(TARGET test_srv2 PROPERTY FOLDER	"Tests")
 ENDIF()
+

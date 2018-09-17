@@ -28,12 +28,14 @@
 #include "Listeners/BU_MkoData.h"
 #include "Listeners/PUPS_732.h"
 #include "Listeners/TMSensor.h"
+#include "Listeners/MKO_db.h"
 
 #include "Cycle/CycleXMLReader.h"
 #include "Cycle/CycleCore.h"
 
 #include "log_message.hpp"
 #include "profiler.h"
+#include "MkoDbWriter.h"
 
 class MonCyclogramService;
 class MonListenerService;
@@ -211,6 +213,7 @@ private:
 	std::unique_ptr<PUPS_732_Listener> pPUPS_732_Listener;
 	std::unique_ptr<TMS_Listener> pTMS_Listener;
 	std::unique_ptr<MessageDumper> pMessageDumper;
+	std::unique_ptr<MKO_DB_Listener> mko_db_Listener;
 
 	std::unique_ptr<BU_MkoData_ArrayReceiver> pTMCI_CurrentParser;
 
@@ -270,6 +273,9 @@ signals:
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
 	void newPUPS(int pups);
 	void tmChanged(QVariantList tm_list);
+	void hasMkoDbData(std::vector<MsgFromMonitorDB> msg);
+
+	void bvDbData(long long msk, int tickId, QDateTime utcTime);
 
 	void bvDbData(long long msk, int tickId, QDateTime utcTime);
 
@@ -285,6 +291,7 @@ public slots:
 	void onNewPUPS(int pups);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
+	void mko_db_timer_timeout();
 	void getOnboardTimeStamp(double* time);
 	void addDebugMessages(QVariantList msgs);	
 };

@@ -9,6 +9,7 @@
 #pragma warning (pop)
 
 using std::string;
+QDate OMNI_msg::cur_year = QDate(QDate::currentDate().year(), 1, 1);
 
 OMNI_Monitor::OMNI_Monitor(OMNIBUS_INTERFACE* omni_interface)
 {
