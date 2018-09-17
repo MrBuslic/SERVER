@@ -48,6 +48,9 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 		connect(mko_monitor, SIGNAL(newPUPS(int)),
 			this, SIGNAL(newPUPS(int)), Qt::DirectConnection);
 
+		connect(mko_monitor, SIGNAL(newBAOData(QString, int)),
+			this, SIGNAL(newBAOData(QString, int)), Qt::DirectConnection);
+
 		QSettings sett("Cometa", "СПО МКПА МЦА");
 		QString ip_str = sett.value("IP_mon", "").toString();
 		int slot_port = sett.value("Slot_mon", 20007).toInt();
@@ -414,4 +417,10 @@ void MonAppl::getPanelNames(QStringList& panel_list)
 bool MonAppl::getCyclogramDeviceState(const QString& device)
 {
 	return mko_monitor->getCyclogramDeviceState(device);
+}
+
+
+void MonAppl::setBAOFlags(bool flag, bool warm)
+{
+	mko_monitor->setBAOFlags(flag, warm);
 }

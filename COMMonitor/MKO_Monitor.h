@@ -25,6 +25,7 @@
 #include "Listeners/BU_MBK04Data.h"
 #include "Listeners/BU_MkoData.h"
 #include "Listeners/PUPS_732.h"
+#include "Listeners/Control_BAO.h"
 #include "Listeners/TMSensor.h"
 
 #include "Cycle/CycleXMLReader.h"
@@ -147,6 +148,7 @@ public:
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
 	void reset_monitor();
+	void setBAOFlags(bool flag, bool warm);
 private:
 	WriteLockedLogFile file_prof;
 	Counter counter;
@@ -207,6 +209,7 @@ private:
 	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
 	std::unique_ptr<PUPS_732_Listener> pPUPS_732_Listener;
+	std::unique_ptr<BAO_Listener> pBAO_Listener;
 	std::unique_ptr<TMS_Listener> pTMS_Listener;
 	std::unique_ptr<MessageDumper> pMessageDumper;
 
@@ -248,12 +251,13 @@ private:
 
 	OK_WATCHLIST buOkNPKList;
 
+	bool warm_BAO;
+
 protected:
 	///Переопределение основной функции потока
 	void run() override;
 	void timerEvent(QTimerEvent *event) override;
 	void ReadMKOMessages();
-
 signals:
 	/**
 	*	\brief Сигнал для выдачи пакета сообщений клиенту
@@ -267,6 +271,7 @@ signals:
 	void KSFound(int KS, int chan, QVariantList data, int os);
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
 	void newPUPS(int pups);
+	void newBAOData(QString name, int com_code);
 	void tmChanged(QVariantList tm_list);
 
 	void InitCyclogramSteps();
@@ -278,6 +283,7 @@ public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);
 	void onExchangeCompleted(BaseXChgListener* listener);
 	void onNewPUPS(int pups);
+	void onNewBAOData(QString name, int com_code);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void getOnboardTimeStamp(double* time);
@@ -328,6 +334,7 @@ public:
 	MonListenerService(Mko_Monitor* parent);
 	virtual void SetTimeStamp(int tickId, QDateTime utc) override;
 	virtual void SetNewPUPS(int pups) override;
+	virtual void SetBAOData(QString name, int com_code) override;
 	virtual double GetTime() override;
 	virtual void AppendToLog(const QVariantList& what, 
 		ClientMessage::MsgTypes msgtype) override;

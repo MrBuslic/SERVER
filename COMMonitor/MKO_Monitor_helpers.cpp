@@ -52,6 +52,11 @@ void MonListenerService::SetNewPUPS(int pups)
 	pParent->onNewPUPS(pups);
 }
 
+void MonListenerService::SetBAOData(QString name, int com_code)
+{
+	pParent->onNewBAOData(name, com_code);
+}
+
 void MonListenerService::SetCBKConfig(const QVariantList& words)
 {
 	pParent->updateCBKConfig(words);
