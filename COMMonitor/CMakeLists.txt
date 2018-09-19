@@ -16,6 +16,7 @@ set(LISTENERS
 						Listeners/PUPS_732.cpp
 						Listeners/TMSensor.cpp
 						Listeners/MKO_db.cpp
+						Listeners/Control_BAO.cpp
 	)
 
 set(LISTENERS_HEADERS
@@ -31,6 +32,7 @@ set(LISTENERS_HEADERS
 						Listeners/PUPS_732.h
 						Listeners/TMSensor.h
 						Listeners/MKO_db.h
+						Listeners/Control_BAO.h
 	)
 
 set(MON_CORE
