@@ -27,6 +27,7 @@
 #include "Listeners/BU_MBK04Data.h"
 #include "Listeners/BU_MkoData.h"
 #include "Listeners/PUPS_732.h"
+#include "Listeners/Control_BAO.h"
 #include "Listeners/TMSensor.h"
 #include "Listeners/MKO_db.h"
 
@@ -151,6 +152,7 @@ public:
 	QMutex awaited_map_mutex;
 	QMutex log_mutex;
 	void reset_monitor();
+	void setBAOFlags(bool flag, bool warm);
 private:
 	WriteLockedLogFile file_prof;
 	Counter counter;
@@ -211,6 +213,7 @@ private:
 	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
 	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
 	std::unique_ptr<PUPS_732_Listener> pPUPS_732_Listener;
+	std::unique_ptr<BAO_Listener> pBAO_Listener;
 	std::unique_ptr<TMS_Listener> pTMS_Listener;
 	std::unique_ptr<MessageDumper> pMessageDumper;
 	std::unique_ptr<MKO_DB_Listener> mko_db_Listener;
@@ -253,12 +256,13 @@ private:
 
 	OK_WATCHLIST buOkNPKList;
 
+	bool warm_BAO;
+
 protected:
 	///Переопределение основной функции потока
 	void run() override;
 	void timerEvent(QTimerEvent *event) override;
 	void ReadMKOMessages();
-
 signals:
 	/**
 	*	\brief Сигнал для выдачи пакета сообщений клиенту
@@ -272,6 +276,7 @@ signals:
 	void KSFound(int KS, int chan, QVariantList data, int os);
 	void OnboardTimeTick(int tickId, QDateTime utcTime);
 	void newPUPS(int pups);
+	void newBAOData(QString name, int com_code);
 	void tmChanged(QVariantList tm_list);
 	void hasMkoDbData(std::vector<MsgFromMonitorDB> msg);
 
@@ -287,6 +292,7 @@ public slots:
 	void onBvDbData(long long msk, int tickId, QDateTime utcTime);
 	void onExchangeCompleted(BaseXChgListener* listener);
 	void onNewPUPS(int pups);
+	void onNewBAOData(QString name, int com_code);
 	///Обработка срабатывания пакетного таймера
 	void timer_timeout();
 	void mko_db_timer_timeout();
@@ -339,6 +345,7 @@ public:
 	virtual void SetTimeStamp(int tickId, QDateTime utc) override;
 	virtual void SetNewPUPS(int pups) override;
 	virtual void SetBVData(long long msk, int tickId, QDateTime utc) override;
+	virtual void SetBAOData(QString name, int com_code) override;
 	virtual double GetTime() override;
 	virtual void AppendToLog(const QVariantList& what, 
 		ClientMessage::MsgTypes msgtype) override;

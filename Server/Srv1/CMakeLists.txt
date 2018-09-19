@@ -28,7 +28,6 @@ ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators srv1Impl PowerSource FOI KPRD KPRM GS
 						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
 
-
  fullyremove_impl(frame cbkinf_descriptor.h)
  fullyremove_impl(frame cbkinf_descriptor.cpp)
  fullyremove_impl(frame frame_inf_xmlparser.hpp)

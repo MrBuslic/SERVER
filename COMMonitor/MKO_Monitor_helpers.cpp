@@ -57,6 +57,11 @@ void MonListenerService::SetBVData(long long msk, int tickId, QDateTime utc)
 	pParent->onBvDbData(msk, tickId, utc);
 }
 
+void MonListenerService::SetBAOData(QString name, int com_code)
+{
+	pParent->onNewBAOData(name, com_code);
+}
+
 void MonListenerService::SetCBKConfig(const QVariantList& words)
 {
 	pParent->updateCBKConfig(words);

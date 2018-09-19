@@ -440,11 +440,19 @@ bool MApplication::connect_to_monitor()
 			toLog("Сервер 1: Соединение с монитором МКО успешно установленно");
 			toProtocol("Установлен режим мониторинга шина МКО0 и МКО1.");
 
-			auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
 			mon = signalObj->get_Monitor();
 			std::shared_ptr<RPC_SIGNAL_Object> mon_signal = signalObj->get_Signal_obj();
 			omni.setMonitor(mon);
-			spo_bu.setMonitor(mon);
+			try
+			{
+				auto& spo_bu = getModuleReference<OMNIBUSModuleBU>();
+				spo_bu.setMonitor(mon);
+				QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &spo_bu, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			}
+			catch (std::exception& e)
+			{
+				toProtocol("Ошибка подключения сигналов к модулю OMNIBUSModuleBU!");
+			}
 
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
 			QObject::connect(signalObj,			SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
@@ -454,17 +462,19 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(mon_signal.get(), SIGNAL(TpoDataError(QString)), this, SLOT(WaitTPOError(QString)));
 			QObject::connect(mon_signal.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
 				
-			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &spo_bu, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
 			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &omni, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
 			
-			ukp_imitator->setMonitorSignal(mon_signal);
-			ukp_imitator->setMonitorSlot(signalObj->get_Slot_obj());
-			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			if (ukp_imitator)
+			{
+				ukp_imitator->setMonitorSignal(mon_signal);
+				ukp_imitator->setMonitorSlot(signalObj->get_Slot_obj());
+				QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+				QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			}
 
 			// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
 			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
 			
-			QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
 			QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(BV_OnboardTimeSlot(int, QDateTime)), Qt::DirectConnection);
 		}
 		return true;
