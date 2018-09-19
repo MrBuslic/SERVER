@@ -13,7 +13,11 @@ void PSH3620ModuleDevice::init()
 	start();
 	while (!com_port || !com_port->search_finished)
 		Sleep(100);
-	SettingsManager("Cometa", "СПО РМ АТА МКПД").SetString("psh_port", com_port->port_name);
+	connect(com_port, &COMObject::show_error, this, &PSH3620ModuleDevice::show_error_slot, Qt::ConnectionType::BlockingQueuedConnection);
+	if (com_port->port_name != "")
+		SettingsManager("Cometa", "СПО РМ АТА МКПД").SetString("psh_port", com_port->port_name);
+	else
+		throw PSH_Err("Не удалось подключиться к источнику питания PSH-3620", 1);
 }
 
 void PSH3620ModuleDevice::deinit()
@@ -68,6 +72,11 @@ bool PSH3620ModuleDevice::SelfTest()
 	if (result != 0)
 		throw PSH_Err("Самотестирование пройдено с ошибкой", 1);
 	return true;
+}
+
+void PSH3620ModuleDevice::show_error_slot(QString error_message)
+{
+	throw PSH_Err(error_message.toLocal8Bit(), 1);
 }
 
 PSH3620Module::PSH3620Module()

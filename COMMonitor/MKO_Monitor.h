@@ -277,8 +277,6 @@ signals:
 
 	void bvDbData(long long msk, int tickId, QDateTime utcTime);
 
-	void bvDbData(long long msk, int tickId, QDateTime utcTime);
-
 	void InitCyclogramSteps();
 	void ForceCyclogramStop();
 
