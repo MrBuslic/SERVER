@@ -1,6 +1,6 @@
 #include <application.h>
 #include <tuple>
-#include "BKOI\msg_data.h"
+#include "msg_data.h"
 
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {

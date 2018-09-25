@@ -111,6 +111,33 @@ bool OMNIBUSModuleDevice::WriteToAbonent(CHANNELS chan, int adr, int sub_adr, co
 	return true;
 }
 
+bool OMNIBUSModuleDevice::WriteToAbonentBigData(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout)
+{
+	OMNI_Controller* ctrl = getController(chan);
+	if (ctrl == NULL)
+		throw std::exception("Выполнение невозможно. МКПА - не КШ");
+
+	if (adr > OMNIBUSModule::SUBADDR_MAX)
+		throw std::exception("Недопустимый адрес команды");
+	int cnt = 250;
+	boost::scoped_array<unsigned short> words(new unsigned short[cnt*32]);
+	for (int i = 0; i < cnt; i++)
+		for (int j = 0; j < 32; j++)
+			words[i*32+j] = (i<<8)+j;
+	ctrl->set_bus(reserve_chan);
+	try
+	{
+		ctrl->send_big_data(adr, sub_adr, cnt, words.get(), mcsecs_timeout);
+	}
+	catch (std::exception &e)
+	{
+
+		throw e;
+	}
+
+	return true;
+}
+
 bool OMNIBUSModuleDevice::WriteToAbonentCycle(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout)
 {
 	OMNI_Controller* ctrl = getController(chan);
