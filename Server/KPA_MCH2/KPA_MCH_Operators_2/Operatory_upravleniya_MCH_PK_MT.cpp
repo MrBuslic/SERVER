@@ -2,12 +2,12 @@
 
 int MApplication::PODKLYUCHIT_PK_MT()
 {
-	return pkmt_.sendCommand("connect", true);
+	return pkmt_.sendCommand("connect");
 }
 
 int MApplication::OTKLYUCHIT_PK_MT()
 {
-	return pkmt_.sendCommand("disconnect", true);
+	return pkmt_.sendCommand("disconnect");
 }
 
 int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1)
@@ -74,7 +74,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		tmp_arg_list[4] = tmp_prm_frq;
 		prm_etalon_list.append(tmp_prm_frq);
 		
-		res = pkmt_.sendCommand("Загрузить режимы ИМСС", true, tmp_arg_list);
+		res = pkmt_.sendCommand("Загрузить режимы ИМСС", tmp_arg_list);
 		if (res)
 		{
 			toProtocol(QString("%1 настраиваемый ИМСС: ошибка команды загрузки режима ИМСС").arg(i + 1));
@@ -82,7 +82,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_
 		}
 	}
 	//Проверка установленных частот ПРМ и ПРД
-	res = pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ", true);
+	res = pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
 	if (res)
 	{
 		toProtocol("Ошибка при получении состояния МЧ ПК-МТ для проверки частот ПР");
@@ -209,7 +209,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1
 		list.insert(0, 0x01);
 		list.append(arg[i].toList());
 		//arg[i] = list;
-		res = pkmt_.sendCommand("Загрузить режимы ИМСС", true, list);
+		res = pkmt_.sendCommand("Загрузить режимы ИМСС", list);
 		if (res)
 			break;
 	}
@@ -262,7 +262,7 @@ int MApplication::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 		QVariantList parameters;
 		parameters << 0x03 << imss_number;
 		arg[i] = QVariant(parameters);
-		res = pkmt_.sendCommand("Загрузить режимы ИМСС", true, parameters);
+		res = pkmt_.sendCommand("Загрузить режимы ИМСС", parameters);
 		if (res)
 			break;
 	}
@@ -305,7 +305,7 @@ int MApplication::ZAGRUZIT_DANNYE_KANALOV(QVariantList TIP_KANALA1_NOMER_IMSS1_A
 	if (argument_error)
 		return ARGUMENT_ERROR;
 
-	return pkmt_.sendCommand("Загрузить данные каналов", true, arg);
+	return pkmt_.sendCommand("Загрузить данные каналов", arg);
 }
 
 int MApplication::USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList NOMER_IMSS1)
@@ -354,7 +354,7 @@ int MApplication::USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList NOMER_IMSS1)
 		QVariantList parameters;
 		parameters << 0x02 << imss_number;
 		arg[i] = QVariant(parameters);
-		res = pkmt_.sendCommand("Загрузить режимы ИМСС", true, parameters);
+		res = pkmt_.sendCommand("Загрузить режимы ИМСС", parameters);
 		if (res)
 			break;
 	}
@@ -396,7 +396,7 @@ int MApplication::ZAPUSTIT_KOMPLEKSNUYU_PROVERKU(QVariantList NOMER_IMSS1_ADRES_
 	int res = 0;
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Начать комплексную проверку", true, arg[i].toList());
+		res = pkmt_.sendCommand("Начать комплексную проверку", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -448,7 +448,7 @@ int MApplication::OSTANOVIT_KOMPLEKSNUYU_PROVERKU(QVariantList NOMER_IMSS1)
 		quint8 imss_number = arg[i].toUInt();
 		QVariantList param; 
 		param << imss_number;
-		res = pkmt_.sendCommand("Остановить комплексную проверку", true, param);
+		res = pkmt_.sendCommand("Остановить комплексную проверку", param);
 		//if (res)
 		//	break;
 	}
@@ -461,7 +461,7 @@ int MApplication::POLUCHIT_SOST_PK_MT(QVariantList& IMYA_MASSIVA)
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 	int res = 0;
-	res = pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ", true);
+	res = pkmt_.sendCommand("Передать информацию о состоянии МЧ ПК-МТ");
 	if (res)
 	{
 		toProtocol("Ошибка при получении состояния МЧ ПК-МТ");
@@ -513,7 +513,7 @@ int MApplication::USTANOVIT_DLINU_TESTA(QVariantList NOMER_IMSS1_DLINA_TESTA1)
 
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Установить длину теста", true, arg[i].toList());
+		res = pkmt_.sendCommand("Установить длину теста", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -554,7 +554,7 @@ int MApplication::USTANOVIT_TIP_IDCK(QVariantList NOMER_IDCK1_TIP_POSLEDOVATELNO
 
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Установить параметры ИДЦК", true, arg[i].toList());
+		res = pkmt_.sendCommand("Установить параметры ИДЦК", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -595,7 +595,7 @@ int MApplication::USTANOVIT_ZATUXANIE_VYX_IMSS(QVariantList NOMER_IMSS1_VELICHIN
 
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Установить затухание на выходе ИМСС", true, arg[i].toList());
+		res = pkmt_.sendCommand("Установить затухание на выходе ИМСС", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -636,7 +636,7 @@ int MApplication::USTANOVIT_ZATUXANIE_VYX_BPR(QVariantList NOMER_IMSS1_VELICHINA
 
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Установить затухание на выходе БПР 0917-70", true, arg[i].toList());
+		res = pkmt_.sendCommand("Установить затухание на выходе БПР 0917-70", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -677,7 +677,7 @@ int MApplication::VKLYUCHIT_OPORNYJ_SIGNAL_BPCH_PRD(QVariantList NOMER_IMSS1_SOS
 
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Управление опорным сигналом БПЧ ПРД", true, arg[i].toList());
+		res = pkmt_.sendCommand("Управление опорным сигналом БПЧ ПРД", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -718,7 +718,7 @@ int MApplication::VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList NOMER_IMSS1_SOSTOYAN
 
 	for (int i = 0; i < arg.size(); i++)
 	{
-		res = pkmt_.sendCommand("Управление опорным сигналом БПР 0917-70", true, arg[i].toList());
+		res = pkmt_.sendCommand("Управление опорным сигналом БПР 0917-70", arg[i].toList());
 		if (res)
 			break;
 	}
@@ -755,7 +755,7 @@ int MApplication::OTKLYUCHIT_PEVM_PK_MT()
 {
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
-	return pkmt_.sendCommand("Выключить ПЭВМ МЧ ПК-МТ", true);
+	return pkmt_.sendCommand("Выключить ПЭВМ МЧ ПК-МТ");
 }
 
 int MApplication::USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR)
@@ -770,5 +770,5 @@ int MApplication::USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR)
 	}
 	QVariantList arg;
 	arg.append(CHASTOTA_BPR);
-	return pkmt_.sendCommand("Управление частотой БПР 0917-70", true, arg);
+	return pkmt_.sendCommand("Управление частотой БПР 0917-70", arg);
 }

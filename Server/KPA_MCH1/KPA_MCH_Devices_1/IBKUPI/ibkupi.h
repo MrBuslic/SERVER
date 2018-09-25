@@ -20,7 +20,7 @@ class Ibkupi : public KsusRack
 
 public:
 	Ibkupi(const QString &ip, quint16 port, QObject *parent = 0);
-	virtual int sendCommand(QString name, bool mutex_mode, QVariantList arg = QList<QVariant>(), bool chain = false, bool need_report = true, int waiting_time = 30000);
+	virtual int sendCommand(QString name, QVariantList arg = QList<QVariant>(), int sender_id = 0, bool chain = false, bool need_report = true, int waiting_time = 30000);
 	void set_mko_line(quint8 mko_line) { mko_line_ = mko_line; }
 	QString get_mko_line_str() { return (mko_line_ ? "Р" : "О"); }
 	const QVariantList &get_mko_bufer(quint8 index) const { return mko_bufer_[index]; }
@@ -54,7 +54,7 @@ private:
 	void processBaloiTicket(QDataStream &message_stream, quint16 expected_message_code);
 	void processBaloiMessage(QDataStream &message_stream);
 	void processParameterValue(QDataStream &message_stream, quint8 index);
-	int sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time);
+	int sendMkoPacket(QVariantList arg, int sender_id, bool chain, int waiting_time);
 	QString sdToString(quint16 sd) { return QString("%1").arg(sd, 4, 16, QChar('0')).toUpper(); }
 	quint16 addMkoMessageDataBlock(QDataStream &message_stream, QVariantList arg);
 	QString makeLogString(const quint16 command_word, const quint16 answer_word, QList<quint16> sd = QList<quint16>());

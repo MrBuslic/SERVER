@@ -2,7 +2,7 @@
 
 int MApplication::PODKLYUCHIT_IKNS()
 {
-	return ikns_.sendCommand("connect", true);
+	return ikns_.sendCommand("connect");
 	/*int res = ikns_.connectToRack();
 	//showKsusRackMessages(ikns_);
 	return res;*/
@@ -10,7 +10,7 @@ int MApplication::PODKLYUCHIT_IKNS()
 
 int MApplication::OTKLYUCHIT_IKNS()
 {
-	return ikns_.sendCommand("disconnect", true);
+	return ikns_.sendCommand("disconnect");
 	/*int res = ikns_.disconnectFromRack();
 	//showKsusRackMessages(ikns_);
 	return res;*/
@@ -22,7 +22,7 @@ int MApplication::NACHAT_RABOTU_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	res = ikns_.sendCommand("Начало работы", true);
+	res = ikns_.sendCommand("Начало работы");
 	//showKsusRackMessages(ikns_);
 	return res;
 }
@@ -33,7 +33,7 @@ int MApplication::ZAVERSHIT_RABOTU_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	res = ikns_.sendCommand("Завершение работы", true);
+	res = ikns_.sendCommand("Завершение работы");
 	//showKsusRackMessages(ikns_);
 	return res;
 }
@@ -51,7 +51,7 @@ int MApplication::ZAGRUZIT_SCENARIJ_IKNS(int NOMER_SCENARIYA)
 	int res;
 	QVariantList arg;
 	arg.append(NOMER_SCENARIYA);
-	res = ikns_.sendCommand("Загрузить сценарий", true, arg);
+	res = ikns_.sendCommand("Загрузить сценарий", arg);
 	//showKsusRackMessages(ikns_);
 	return res;
 }
@@ -62,7 +62,7 @@ int MApplication::NACHAT_SEANS_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	res = ikns_.sendCommand("Начать сеанс", true);
+	res = ikns_.sendCommand("Начать сеанс");
 	
 	if(!res)
 		ikns_.set_show_ikns_reports(true); // внимание
@@ -76,7 +76,7 @@ int MApplication::ZAVERSHIT_SEANS_IKNS()
 		return LOGIC_ERROR;
 
 	int res;
-	res = ikns_.sendCommand("Завершить сеанс", true);
+	res = ikns_.sendCommand("Завершить сеанс");
 	//res = ikns_.getReport(3000);
 	ikns_.set_show_ikns_reports(false);
 	//showKsusRackMessages(ikns_);
@@ -95,7 +95,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 	}
 	
 	int time = VREMYA_OZHIDANIYA;
-	int res = ikns_.sendCommand("Проверить связь", true);
+	int res = ikns_.sendCommand("Проверить связь");
 	//int res = ikns_.getReport();
 	if(!res)
 	{
@@ -106,7 +106,7 @@ int MApplication::KONTROL_VYP_SCENARIYA_IKNS(int VREMYA_OZHIDANIYA)
 			ikns_.smartSleep(5000);
 			//showKsusRackMessages(ikns_);
 			time -= 5;
-			res = ikns_.sendCommand("Проверить связь", true);
+			res = ikns_.sendCommand("Проверить связь");
 			//res = ikns_.getReport();
 			if(res)
 				return res;
@@ -196,7 +196,7 @@ int MApplication::PEREDAT_MASSIV_MDI(QVariantList SD1)
 	}
 
 	int res;
-	res = ikns_.sendCommand("Массив МДИ", true, SD1);
+	res = ikns_.sendCommand("Массив МДИ", SD1);
 
 	return res;
 }
@@ -213,7 +213,7 @@ int MApplication::PEREDAT_MASSIV_MKI(QVariantList SD1)
 	}
 
 	int res;
-	res = ikns_.sendCommand("Массив МКИ", true, SD1);
+	res = ikns_.sendCommand("Массив МКИ", SD1);
 
 	return res;
 }
@@ -230,7 +230,7 @@ int MApplication::PEREDAT_IOK_BALOI(QVariantList SD1)
 	}
 
 	int res;
-	res = ikns_.sendCommand("ИОК БАЛОИ", true, SD1);
+	res = ikns_.sendCommand("ИОК БАЛОИ", SD1);
 
 	return res;
 }
@@ -252,7 +252,7 @@ int MApplication::PEREDAT_MASSIV_KPI(QVariantList SD1)
 	}
 
 	int res;
-	res = ikns_.sendCommand("Массив КПИ", true, SD1);
+	res = ikns_.sendCommand("Массив КПИ", SD1);
 	
 	return res;
 }

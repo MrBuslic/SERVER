@@ -2,27 +2,27 @@
 
 int MApplication::PODKLYUCHIT_IBKUPI()
 {
-	return ibkupi_.sendCommand("connect", true);
+	return ibkupi_.sendCommand("connect");
 }
 
 int MApplication::OTKLYUCHIT_IBKUPI()
 {
-	return ibkupi_.sendCommand("disconnect", true);
+	return ibkupi_.sendCommand("disconnect");
 }
 
 int MApplication::PRIVESTI_IBKUPI_V_ISX()
 {
-	return ibkupi_.sendCommand("Привести в исходное состояние", true);
+	return ibkupi_.sendCommand("Привести в исходное состояние");
 }
 
 int MApplication::PODKLYUCHIT_MKO_IBKUPI()
 {
-	return ibkupi_.sendCommand("Подключить канал МКО", true);
+	return ibkupi_.sendCommand("Подключить канал МКО");
 }
 
 int MApplication::OTKLYUCHIT_MKO_IBKUPI()
 {
-	return ibkupi_.sendCommand("Отключить канал МКО", true);
+	return ibkupi_.sendCommand("Отключить канал МКО");
 }
 
 int MApplication::USTANOVIT_LINIYA_MKO(QString LINIYA)
@@ -62,7 +62,7 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 	arg.append(QVariant(SD1));
 	arg.append(0); // индекс буфера ОС в ИБКУПИ
 
-	return ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
+	return ibkupi_.sendCommand("Передать сообщение по МКО", arg);
 }
 
 int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
@@ -90,13 +90,13 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 	arg.append(CHSD);
 	arg.append(0); // индекс буфера ОС в ИБКУПИ
 
-	ibkupi_.sendCommand("Передать сообщение по МКО", false, arg, true);
+	ibkupi_.sendCommand("Передать сообщение по МКО", arg, -1, true);
 
 	arg.clear();
 	arg.append(0);
 	arg.append(ibkupi_.makeMkoCommandWord(true, A, P_A, CHSD));
 	arg.append(0); // индекс буфера МКО в ИБКУПИ
-	return ibkupi_.sendCommand("Сообщить значение хранимого параметра", true, arg);
+	return ibkupi_.sendCommand("Сообщить значение хранимого параметра", arg);
 }
 
 int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
@@ -119,7 +119,7 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 	arg.append(0);
 	arg.append(ibkupi_.get_f4commands_list().value(IMYA));
 	arg.append(0); // индекс буфера ОС в ИБКУПИ
-	return ibkupi_.sendCommand("Передать сообщение по МКО", true, arg);
+	return ibkupi_.sendCommand("Передать сообщение по МКО", arg);
 }
 
 int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)	
@@ -140,7 +140,7 @@ int MApplication::VYDAT_KU_S(QString IMYA, QString VYX)
 	arg.append(ibkupi_.get_relay_channel_list().value(VYX));
 	arg.append(ibkupi_.get_relay_command_list().value(IMYA));
 
-	return ibkupi_.sendCommand("Выполнить релейную команду", true, arg);
+	return ibkupi_.sendCommand("Выполнить релейную команду", arg);
 }
 
 int MApplication::NACHAT_VYDACHU_SEK_METOK(QString KANAL)
@@ -204,7 +204,7 @@ int MApplication::OSTANOVIT_VYDACHU_SEK_METOK()
 	arg.append(QVariant(buf));
 	buf.clear();
 
-	res = ibkupi_.sendCommand("Передать пакет сообщений по МКО", true, arg);
+	res = ibkupi_.sendCommand("Передать пакет сообщений по МКО", arg);
 	
 	//arg.clear();
 	//arg.append(0);
@@ -268,7 +268,7 @@ int MApplication::ZAGRUZIT_DANNYE_PI8(QString NAZVANIE_FAJLA)
 		arg.append(quint16(temp.size()));
 		arg.append(temp);
 		
-		res = ibkupi_.sendCommand("Загрузить данные ПИ8", true, arg);
+		res = ibkupi_.sendCommand("Загрузить данные ПИ8", arg);
 		ibkupi_.smartSleep(2000); // надо ли?
 		if(res)
 			break;
@@ -307,7 +307,7 @@ int MApplication::NACHAT_PEREDACHU_PI8(QString REZHIM_VYDACHI, QVariantList NOME
 	QVariantList arg;
 	arg.append(transfer_mode);
 	arg.append(channel_mode);
-	return ibkupi_.sendCommand("Начать передачу ПИ8", true, arg); 
+	return ibkupi_.sendCommand("Начать передачу ПИ8", arg); 
 }
 
 int MApplication::OSTANOVIT_PEREDACHU_PI8()
@@ -315,7 +315,7 @@ int MApplication::OSTANOVIT_PEREDACHU_PI8()
 	if (checkKsusRackConnection(ibkupi_))
 		return LOGIC_ERROR;
 	
-	return ibkupi_.sendCommand("Остановить передачу ПИ8", true);
+	return ibkupi_.sendCommand("Остановить передачу ПИ8");
 }
 
 int MApplication::VYDAT_DIR(QVariantList KS1, QVariantList SD1, int VREMYA_OZHIDANIYA)

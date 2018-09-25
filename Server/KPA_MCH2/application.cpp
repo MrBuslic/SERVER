@@ -315,7 +315,8 @@ int MApplication::addInstrument(QString name, QString ip, int port)
 	{
 		MTOOLS * device_pointer = new MTOOLS(ip, port);
 		device_pointer->moveToThread(&ksusrack_thread_);
-                connect(device_pointer, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
+        connect(device_pointer, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
+		device_pointer->setObjectName(name);
 		instruments_map_.insert(name, device_pointer);
 		return ksus_rack_codes::success;
 	}
@@ -323,7 +324,7 @@ int MApplication::addInstrument(QString name, QString ip, int port)
 
 int MApplication::removeInstrument(QString name)
 {
-	int res = instruments_map_.value(name)->sendCommand("disconnect", true);
+	int res = instruments_map_.value(name)->sendCommand("disconnect");
 	if (res)
 		toProtocol(QString("Ошибка удаления инструмента %1: инструмент не отключен").arg(name));
 	else

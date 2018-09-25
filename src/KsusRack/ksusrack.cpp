@@ -122,6 +122,7 @@ KsusRack::~KsusRack()
 void KsusRack::disconnectedOnEntry()
 {
 	qDebug() << objectName() << ":" << "disconnected state" << timeStamp();
+	abort();
 	timer_.stop();
 	report_.clear();
 	clearCommandQueue();
@@ -132,7 +133,12 @@ void KsusRack::connectingOnEntry()
 	qDebug() << objectName() << ":" << "connecting state" << timeStamp();
 	timer_.start(connection_timeout_);
 	command_queue_.head()->setStatus(ksus_rack_codes::first_report);
+
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.lock(); // перед подключением ждём, пока мютекс освободится в функции sendCommand
 	connectToHost(ip_, port_);
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.unlock();
 }
 
 void KsusRack::connectedOnEntry()
@@ -147,7 +153,13 @@ void KsusRack::disconnectingOnEntry()
 {
 	qDebug() << objectName() << ":" << "disconnecting state" << timeStamp();
 	timer_.start(connection_timeout_);
+	command_queue_.head()->setStatus(ksus_rack_codes::first_report);
+
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.lock(); // перед отключением ждём, пока мютекс освободится в функции sendCommand
 	disconnectFromHost();
+	if(command_queue_.head()->getSenderId() == 0)
+		report_wait_mutex_.unlock();
 }
 
 void KsusRack::sendingOnEntry()
@@ -155,8 +167,14 @@ void KsusRack::sendingOnEntry()
 	qDebug() << objectName() << ":" << "sending state" << timeStamp();
 	QMutexLocker locker(&command_queue_mutex_);
 	KsusRackCommand::Ptr command = command_queue_.head();
+
+	if(command->getSenderId() == 0)
+		report_wait_mutex_.lock(); // перед отправкой команды ждём, пока мютекс освободится в функции sendCommand
 	if(command->getStatus() == ksus_rack_codes::new_command)
 		this->write(command->getData()); // отправляем команду
+	if(command->getSenderId() == 0)
+		report_wait_mutex_.unlock();
+
 	if(command->getNeedReport())
 	{
 		command_queue_.head()->setStatus(ksus_rack_codes::first_report);
@@ -282,15 +300,17 @@ quint16 KsusRack::makeNewCommandNumber()
 	return command_counter_;
 }
 
-int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
+int KsusRack::sendCommand(QString name, QVariantList arg, int sender_id, bool chain, bool need_report, int waiting_time)
 {
 	int res = ksus_rack_codes::error;
-	KsusRackCommand::Ptr new_command = addCommand(name, arg, chain, need_report, waiting_time);
-	if (mutex_mode)
+	KsusRackCommand::Ptr new_command = addCommand(name, arg, sender_id, chain, need_report, waiting_time);
+	if(sender_id == 0) // если sender_id равен 0, функция выполняется в потоке оператора
 	{
 		report_wait_mutex_.lock();
 		setAwaitedCommand(new_command->getNumber());
-		if (!report_received_.wait(&report_wait_mutex_, waiting_time))
+		if(!chain)
+			emit commands(new_command);
+		if(!report_received_.wait(&report_wait_mutex_, waiting_time))
 		{
 			toProtocol(QString("Обработка команды в %1 не выполнена").arg(this->objectName()));
 			toProtocol(QString("Команда: %1, номер: %2").arg(new_command->getName()).arg(new_command->getNumber()));
@@ -300,13 +320,16 @@ int KsusRack::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool 
 		setAwaitedCommand(NULL_COMMAND);
 		report_wait_mutex_.unlock();
 	}
-	if(mutex_mode)
+	else if(!chain)
+		emit commands(new_command);
+
+	if (sender_id == 0)
 		return res;
 	else
-		return new_command->getNumber();	
+		return ksus_rack_codes::success;
 }
 
-KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
+KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, int sender_id, bool chain, bool need_report, int report_timeout)
 {
 	KsusRackCommand::Ptr new_command = nullptr;
 	{
@@ -315,11 +338,12 @@ KsusRackCommand::Ptr KsusRack::addCommand(QString name, QVariantList arg, bool c
 			new_command = std::make_shared<KsusRackCommand>(makeNewCommandNumber(), name, QVariantList());
 		else
 			new_command = makeCommand(makeNewCommandNumber(), name, arg, chain, need_report, report_timeout);
+		new_command->setSenderId(sender_id);
 		command_queue_.enqueue(new_command);
 		qDebug() << objectName() << ":" << "command " << name << " added to queue " << timeStamp() << "queue size: " << command_queue_.size();
 	}
-	if (!chain)
-		emit commands(new_command);
+	//if(!chain)
+	//	emit commands(new_command);
 	return new_command;
 }
 
@@ -351,8 +375,13 @@ void KsusRack::removeCommandFromQueue(bool emit_signal)
 	KsusRackCommand::Ptr command = command_queue_.dequeue();
 	if(emit_signal)
 		emit commands(command); // удаляем команду из очереди
-	if(command->getNumber() == awaited_command_)
+
+	//qDebug() << "command number: " << command->getNumber();
+	//qDebug() << "awaited_command_: " << awaited_command_;
+
+	if (command->getNumber() == awaited_command_)
 		report_received_.wakeAll(); // освобождаем поток оператора
+		
 
 	// Если команда выполнилась с ошибкой, и следующая команда связана с ней, удаляем следующую
 	if(command->getStatus() != ksus_rack_codes::success && command->getChain())
