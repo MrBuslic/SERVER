@@ -72,8 +72,8 @@ class ResistUIKsoi_thread : public QThread
 {
 	Q_OBJECT
 public:
-	ResistUIKsoi_thread() : QThread(), running(false), is4(0), vvk(0),
-		etalon_resist(100000), izm_delay(3000), izm_resist(14000), puop_minus(10e9), puop_plus(10e9)
+	ResistUIKsoi_thread() : QThread(), running(false), is4(nullptr), vvk(nullptr),
+		etalon_resist(10000.0), izm_delay(3000.0), izm_resist(14000.0), puop_minus(10e9), puop_plus(10e9)
 	{}
 
 	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
@@ -91,9 +91,9 @@ public:
 	void setEtalonResist(const double& etalon_resist);
 	void set_params(int etalon, int delay, double izm)
 	{
-		etalon_resist = etalon * 1000;
-		izm_delay = delay * 1000;
-		izm_resist = izm * 1000;
+		etalon_resist = static_cast<double>(etalon) * 1000;
+		izm_delay = static_cast<double>(delay) * 1000;
+		izm_resist = static_cast<double>(izm) * 1000;
 	}
 private:
 	double etalon_resist;
