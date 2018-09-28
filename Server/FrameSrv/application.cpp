@@ -911,3 +911,72 @@ void MApplication::setDefaultPath(const QString& path)
 		toProtocol(QString("Ошибка смены директории приема кадров по умолчанию: невозможно создать путь %1")
 					.arg(path)); 
 }
+
+
+void ReadFramesThread::run()
+{
+	while (working)
+	{
+		try
+		{
+			Sleep(wait_time);
+			QMutexLocker lock(&mtx);
+			QString fname = files.takeFirst();
+			static QRegExp rx("(\\d+).bin");
+			QString fname_with_psp = "";
+			if (rx.indexIn(fname) != -1)
+			{
+				QDir psp_dir(QString("%1/PSP").arg(dir_path));
+				if (psp_dir.exists())
+				{
+					QString tmpl_psp = FrameTcpReceiver::pspFramesCommonName();
+					fname_with_psp = QString("%1/%2%3.bin").arg(psp_dir.absolutePath())
+						.arg(tmpl_psp)
+						.arg(rx.cap(1));
+					if (!QFile::exists(fname_with_psp))
+						fname_with_psp.clear();
+				}
+
+			}
+			working = !files.isEmpty();
+			QFile file(QString("%1/%2").arg(dir_path).arg(fname));
+			if (!file.open(QIODevice::ReadOnly))
+			{
+				emit toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+				continue;
+			}
+			if (file.size() > 0xA00000)
+				toProtocol("Размер файла превышает допустимые 10 МБайт");
+
+			if (((file.size() == 0x2500) && (mode != "ВТФ"))
+				|| ((file.size() == 0x72A700) && (mode != "ПИ15"))
+				|| ((file.size() == 0x0EE8) && (mode != "ПИ8")))
+			{
+				emit toProtocol(QString("Размер файла %1 не соответствует режиму").arg(file.fileName()));
+			}
+			QByteArray ba = file.readAll();
+			file.close();
+
+			if (ba.isEmpty())
+				emit toProtocol(QString("Ошибка: открытия файла %1").arg(file.fileName()));
+
+			if (pfi)
+			{
+				emit infToFile(pfi->fetchInf(ba, false, false, fname_with_psp));
+				emit infToFile(QString("Прочитан файл %1").arg(file.fileName()));
+			}
+			else
+				toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
+				"Обработка кадра %1 невозможна.").arg(file.fileName()));
+		}
+		catch (const std::exception& e)
+		{
+			emit toProtocol("Отладочная информация: исключение в ReadFramesThread::run" + QString(e.what()));
+		}
+		catch (...)
+		{
+			emit toProtocol("Отладочная информация: неизвестное исключение в ReadFramesThread::run");
+		}
+	}
+}
+

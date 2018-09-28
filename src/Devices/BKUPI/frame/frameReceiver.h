@@ -8,7 +8,7 @@
 #include <QThread>
 #include <QCoreApplication>
 #pragma warning (pop)
-#include "cbkinf_descriptor.h"
+#include "cbk_inf_descriptor.h"
 
 //#include <boost/thread/future.hpp>
 

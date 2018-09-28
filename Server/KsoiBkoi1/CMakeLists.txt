@@ -19,7 +19,7 @@ include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
 ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS OLS FOI KPI PUPS733 MFSK24
-                   MBASE CRC Settings Generated_tables ResMgr xch_mon Tools BKOI frame ResMgr cyclogram_vch BKOIOLS)
+                   MBASE CRC Settings Generated_tables ResMgr xch_mon Tools frame ResMgr BKOIOLS)
 
 
 #TODO - Возможно нужно потом убрать:
@@ -33,7 +33,7 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS 
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_upravleniya_MFSK_24E_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.h
@@ -90,7 +90,7 @@ target_link_libraries (bkoisrv1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											 unols_32.lib unmbase_32.lib 
 											 unmfsk24_32.lib 
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib 
-											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib)
+											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib frame_converter)
 
 
 set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )

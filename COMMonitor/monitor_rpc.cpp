@@ -104,6 +104,11 @@ void RPC_monitor_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		emit connect_signal("newPUPS(int)", true);
 	}
 	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::newBAOData)) {
+		SRPCSignalClass::Instance().toLog("newBAOData connected");
+		emit connect_signal("newBAOData(QString, int)", true);
+	}
+	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::BvStateChanged)) {
 		SRPCSignalClass::Instance().toLog("BvStateChanged connected");
 		emit connect_signal("BvStateChanged(int)", true);
@@ -155,6 +160,11 @@ void RPC_monitor_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::newPUPS)) {
 		SRPCSignalClass::Instance().toLog("newPUPS disconnected");
 		//emit connect_signal("newPUPS(int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::newBAOData)) {
+		SRPCSignalClass::Instance().toLog("newBAOData disconnected");
+		//emit connect_signal("newBAOData(QString, int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_monitor_SIGNAL_Object::BvStateChanged)) {
@@ -322,6 +332,23 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				int pups;
 				tmp_stream >> pups;
 				emit newPUPS(pups);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+			}
+			if (op_name == "newBAOData(QString, int)")
+			{
+				QString name;
+				tmp_stream >> name;
+				int com_code;
+				tmp_stream >> com_code;
+				emit newBAOData(name, com_code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;
@@ -672,6 +699,15 @@ void RPC_monitor_SLOT_Object::reset_monitor()
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call reset_monitor");
 	dynamic_call("reset_monitor()", tmp_list);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished reset_monitor");
+}
+void RPC_monitor_SLOT_Object::setBAOFlags(bool flag, bool warm)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(flag);
+	tmp_list << QVariant(warm);
+	SRPCSignalClass::Instance().toLog("monitor dynamic_call setBAOFlags");
+	dynamic_call("setBAOFlags(bool, bool)", tmp_list);
+	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished setBAOFlags");
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

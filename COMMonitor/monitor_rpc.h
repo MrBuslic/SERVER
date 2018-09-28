@@ -43,6 +43,7 @@ public slots:
 	bool getCyclogramStepsState(const QVariantList& steps);
 	bool getCyclogramDeviceState(const QString& device);
 	void reset_monitor();
+	void setBAOFlags(bool flag, bool warm);
 	////////////////////////////////////
 	double TBV();
 	QDateTime UTC();
@@ -88,6 +89,7 @@ signals:
 	void KSFound(int KS, int chan, QVariantList data, int os);
 	void OnboardTimeTick(int tickId, QDateTime utcStamp);
 	void newPUPS(int pups);
+	void newBAOData(QString name, int com_code);
 	void BvStateChanged(int state);
 	void tmChanged(QVariantList tm_list);
 };

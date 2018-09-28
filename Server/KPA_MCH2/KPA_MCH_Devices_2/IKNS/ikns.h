@@ -43,7 +43,7 @@ private:
 	quint8 scenario_sent_;
 	quint8 scenario_received_;
 	quint16 incoming_message_size_;
-
+	QByteArray previous_ikns_message_;
 protected:
 	virtual KsusRackCommand::Ptr makeCommand(quint16 number, QString name, QVariantList arg, bool chain = false, bool need_report = true, int report_timeout = 30000);
 	virtual QString receive();

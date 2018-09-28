@@ -107,6 +107,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["getCyclogramStepsState(QVariantList&)"] = &Socket_RPC_SLOT_Object::getCyclogramStepsState;
 		operators_map["getCyclogramDeviceState(QString&)"] = &Socket_RPC_SLOT_Object::getCyclogramDeviceState;
 		operators_map["reset_monitor()"] = &Socket_RPC_SLOT_Object::reset_monitor;
+		operators_map["setBAOFlags(bool, bool)"] = &Socket_RPC_SLOT_Object::setBAOFlags;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		operators_map["TBV()"] = &Socket_RPC_SLOT_Object::TBV;
@@ -155,6 +156,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(KSFound(int, int, QVariantList, int)));
 		disconnect(app, SIGNAL(OnboardTimeTick(int, QDateTime)), this, SLOT(OnboardTimeTick(int, QDateTime)));
 		disconnect(app, SIGNAL(newPUPS(int)), this, SLOT(newPUPS(int)));
+		disconnect(app, SIGNAL(newBAOData(QString, int)), this, SLOT(newBAOData(QString, int)));
 		disconnect(app, SIGNAL(BvStateChanged(int)), this, SLOT(BvStateChanged(int)));
 		disconnect(app, SIGNAL(tmChanged(QVariantList)), this, SLOT(tmChanged(QVariantList)));
 	}
@@ -177,6 +179,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("OnboardTimeTick(int, QDateTime)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(newPUPS(int)), this, SLOT(newPUPS(int)), Qt::DirectConnection);
 		data_map.insert("newPUPS(int)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(newBAOData(QString, int)), this, SLOT(newBAOData(QString, int)), Qt::DirectConnection);
+		data_map.insert("newBAOData(QString, int)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(BvStateChanged(int)), this, SLOT(BvStateChanged(int)), Qt::DirectConnection);
 		data_map.insert("BvStateChanged(int)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(tmChanged(QVariantList)), this, SLOT(tmChanged(QVariantList)), Qt::DirectConnection);
@@ -483,6 +487,28 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.lock();
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal newPUPS finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::newBAOData(QString name, int com_code)
+	{
+		auto& descriptor = *data_map["newBAOData(QString, int)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("newBAOData(QString, int)");
+		tmp_stream << name;
+		tmp_stream << com_code;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal newBAOData").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal newBAOData sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal newBAOData finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::BvStateChanged(int state)
 	{
@@ -1141,6 +1167,24 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			app->reset_monitor();
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			return 0;
+		}
+		catch(...)
+		{
+			return 0;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::setBAOFlags(QVariantList& _values)
+	{
+		try
+		{
+			bool flag = _values.at(0).value<bool>();
+			bool warm = _values.at(1).value<bool>();
+			app->setBAOFlags(flag, warm);
 			return 0;
 		}
 		catch(std::exception &err)

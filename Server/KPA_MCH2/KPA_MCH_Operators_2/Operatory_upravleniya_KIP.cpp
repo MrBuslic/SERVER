@@ -5,20 +5,20 @@ int MApplication::PODKLYUCHIT_PRIBOR(QString IMYA_PRIBORA)
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка подключения прибора, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка подключения прибора \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
-	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("connect", true);
+	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("connect");
 }
 
 int MApplication::OTKLYUCHIT_PRIBOR(QString IMYA_PRIBORA)
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка отключения прибора, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отключения прибора \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
-	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("disconnect", true);
+	return instruments_map_.value(IMYA_PRIBORA)->sendCommand("disconnect");
 }
 
 int MApplication::DOBAVIT_PRIBOR(QString IMYA_PRIBORA, QString SETEVOJ_ADRES, int PORT)
@@ -28,6 +28,11 @@ int MApplication::DOBAVIT_PRIBOR(QString IMYA_PRIBORA, QString SETEVOJ_ADRES, in
 
 int MApplication::UDALIT_PRIBOR(QString IMYA_PRIBORA)
 {
+	if (!instruments_map_.contains(IMYA_PRIBORA))
+	{
+		toProtocol(QString("Ошибка удаления прибора \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
+		return ksus_rack_codes::error;
+	}
 	return removeInstrument(IMYA_PRIBORA);
 }
 
@@ -42,12 +47,12 @@ int MApplication::ZAGRUZIT_KOMANDU(QString IMYA_PRIBORA, QString KOMANDA, int VR
 			need_report_ = false;
 		QVariantList arg;
 		arg.insert(0, KOMANDA);
-		int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(KOMANDA, true, arg, false, need_report_, VREMYA_OZHIDANIYA * 1000);
+		int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(KOMANDA, arg, 0, false, need_report_, VREMYA_OZHIDANIYA * 1000);
 		return res;
 	}
 	else
 	{
-		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отправки команды \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 }
@@ -56,7 +61,7 @@ int MApplication::POLUCHIT_SOOBSHHENIE(QString IMYA_PRIBORA, QVariantList& IMYA_
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отправки команды \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 	IMYA_STROKI.clear();
@@ -68,21 +73,21 @@ int MApplication::USTANOVIT_MARKER(QString IMYA_PRIBORA, int NOMER_MARKERA, doub
 {
 	if (!instruments_map_.contains(IMYA_PRIBORA))
 	{
-		toProtocol("Ошибка отправки команды, прибора с таким именем нет в списке");
+		toProtocol(QString("Ошибка отправки команды \"1%\", прибора с таким именем нет в списке").arg(IMYA_PRIBORA));
 		return ksus_rack_codes::error;
 	}
 
 	QString marker_command = QString(":CALC:MARK%1:MODE POS").arg(QString::number(NOMER_MARKERA));
 	QVariantList arg;
 	arg.insert(0, marker_command);
-	int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, true, arg, false, false, 30000);
+	int res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, arg, 0, false, false, 30000);
 	if (res)
 		return res;
 	instruments_map_.value(IMYA_PRIBORA)->smartSleep(500);
 	marker_command.clear();
 	marker_command = QString(":CALC:MARK%1:STAT ON").arg(QString::number(NOMER_MARKERA));
 	arg.insert(0, marker_command);
-	res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, true, arg, false, false, 30000);
+	res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, arg, 0, false, false, 30000);
 	if (res)
 		return res;
 	instruments_map_.value(IMYA_PRIBORA)->smartSleep(500);
@@ -90,7 +95,7 @@ int MApplication::USTANOVIT_MARKER(QString IMYA_PRIBORA, int NOMER_MARKERA, doub
 	marker_command.clear();
 	marker_command = QString(":CALC:MARK%1:X %2MHz").arg(QString::number(NOMER_MARKERA)).arg(QString::number(marker_freq));
 	arg.insert(0, marker_command);
-	res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, true, arg, false, false, 30000);
+	res = instruments_map_.value(IMYA_PRIBORA)->sendCommand(marker_command, arg, 0, false, false, 30000);
 	return res;
 }
 

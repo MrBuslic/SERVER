@@ -27,7 +27,7 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 			qDebug() << "Директория журнала ПК-СЭП - ошибка создания";
 		}
 	}
-	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/%1_%2.txt").arg(QDate::currentDate().toString()).arg(QTime::currentTime().toString("hh.mm.ss")));
+	sep_log_filename_ = QString(QCoreApplication::applicationDirPath() + QString("/ПК-СЭП_журнал/Журнал СЭП %1_%2.txt").arg(QDateTime::currentDateTime().toString("yyyy.MM.dd")).arg(QTime::currentTime().toString("hh.mm.ss")));
 }
 
 KsusRackCommand::Ptr Pksep::makeCommand(quint16 number, QString name, QVariantList arg, bool chain, bool need_report, int report_timeout)
@@ -129,20 +129,37 @@ void Pksep::ping()
 {
 	QVariantList arg;
 	arg.append("stat");
-	sendCommand("stat", false, arg);
+	sendCommand("stat", arg, -1);
 
 	if (new_state_.size())
 	{
-		float watt_temp = round((new_state_[12].toFloat() * new_state_[11].toFloat()) * 100) / 100;
+		//float watt_temp = round((new_state_[12].toFloat() * new_state_[11].toFloat()) * 100) / 100;
+		float watt_temp = new_state_[12].toDouble() * new_state_[11].toDouble();
+		QString watt_temp_str = QString::number(watt_temp);
+		QStringList watt_temp_list = watt_temp_str.split('.', QString::SkipEmptyParts);
+		if(watt_temp_list.size() > 1)
+		{
+			if (watt_temp_list[1].size() > 2)
+			watt_temp_list[1].resize(2);
+				else if (watt_temp_list[1].size() < 2)
+					watt_temp_list[1] = watt_temp_list[1].leftJustified(2, '0');
+			watt_temp_str = watt_temp_list[0] + "." + watt_temp_list[1];
+		}
+		else
+		{
+			watt_temp_str = watt_temp_list[0] + ".00";
+		}
 		QString spacer1 = "______";
 		QString spacer2 = "________";
-		QString spacer3 = "______";
 		//Для вывода данных в клиент
-		emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer3).arg(QString::number(watt_temp)).arg(spacer3));
+		emit SEPdata(QString("<font color=\"white\">%1</font> Напряжение: <font color=\"green\">%2</font> В <font color=\"white\">%3</font> <font color=\"white\">%4</font> Сила тока: <font color=\"green\">%5</font> А <font color=\"white\">%6</font> <font color=\"white\">%7</font> Мощность: <font color=\"green\">%8</font> Вт <font color=\"white\">%9</font>").arg(spacer1).arg(new_state_[12]).arg(spacer1).arg(spacer2).arg(new_state_[11]).arg(spacer2).arg(spacer1).arg(watt_temp_str/*QString::number(watt_temp)*/).arg(spacer1));
 		
 		QFile sep_log(sep_log_filename_);
 		if (!sep_log.open(QIODevice::Append | QIODevice::Text))
+		{
 			qDebug() << "Ошибка открытия файла лога ПК-СЭП";
+			qDebug() << sep_log_filename_;
+		}
 		else
 		{
 			QTextStream out_log(&sep_log);

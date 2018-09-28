@@ -59,6 +59,8 @@ public:
 	 * \remark В случае ошибок формируются соответствующие исключительные ситуации.
 	 */ 
 	bool WriteToAbonent(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN);
+
+	bool WriteToAbonentBigData(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout);
 	bool WriteToAbonentCycle(CHANNELS chan, int adr, int sub_adr, const QList<QVariant>& SDN, int mcsecs_timeout);
 	
 	/**
