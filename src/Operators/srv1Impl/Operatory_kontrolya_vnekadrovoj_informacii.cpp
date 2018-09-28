@@ -2257,10 +2257,39 @@ int MApplication::KONTROL_TD_BAO(int FLAG)
 {
 	if (FLAG == 1)
 		bao_temp_ctrl->start();
-	else
+	else if (bao_temp_ctrl->isRunning())
 	{
 		static_cast<BAOTempControlThread*>(bao_temp_ctrl)->stop();
 	}
+	else
+	{
+		emit toProtocol("Поток контроля температуры БАО не запущен");
+		return LOGIC_ERROR;
+	}
+	return SUCCESS;
+}
+
+int MApplication::ZADAT_TIP_BAO(QString TIP)
+{
+	int type;
+	if (TIP == "БАО_ПрИ")
+		static_cast<BAOTempControlThread*>(bao_temp_ctrl)->setType(0);
+	else if (TIP == "БАО_400")
+		static_cast<BAOTempControlThread*>(bao_temp_ctrl)->setType(1);
+	else
+		return LOGIC_ERROR;
+	return SUCCESS;
+}
+
+int MApplication::KONTROL_ANALOGOVYX_TD(int FLAG)
+{
+	if (FLAG == 1)
+		temp_ctrl_res->start();
+	else if (temp_ctrl_res->isRunning())
+	{
+		static_cast<TempControlResThread*>(temp_ctrl_res)->stop();
+	}
+
 	return SUCCESS;
 }
 

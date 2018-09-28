@@ -283,6 +283,12 @@ MApplication::MApplication(QObject *parent)
 	bao_temp_ctrl = tmp_bao_temp_ctrl;
 	connect(tmp_bao_temp_ctrl, &BAOTempControlThread::toProtocol, this, &MApplication::toProtocol);
 
+	temp_ctrl_res = new TempControlResThread();
+	connect(temp_ctrl_res, &TempControlResThread::needBSDKData, this, &MApplication::KONTROL_TD_BSDK, Qt::DirectConnection);
+	connect(temp_ctrl_res, &TempControlResThread::needUKPData, this, &MApplication::KONTROL_TD_UKP, Qt::DirectConnection);
+	connect(temp_ctrl_res, &TempControlResThread::hasNewTdData, this, &MApplication::hasNewTdData);
+	connect(temp_ctrl_res, &TempControlResThread::toProtocol, this, &MApplication::toProtocol);
+
 	//saveSpoType(0, CBK_SPO_TYPE_t::TPO);
 	//saveSpoType(1, CBK_SPO_TYPE_t::TPO);
 	//saveSpoType(2, CBK_SPO_TYPE_t::TPO);
