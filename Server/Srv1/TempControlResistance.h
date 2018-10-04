@@ -20,8 +20,8 @@ private:
 	QSemaphore* sem;
 	QStringList provod_res;
 
-	void writeBsdkData(QVariantList& _data);
-	void writeUkpData(QVariantList& _data);
+	bool writeBsdkData(QVariantList& _data);
+	bool writeUkpData(QVariantList& _data);
 
 
 signals:
