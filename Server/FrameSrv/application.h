@@ -303,6 +303,7 @@ public slots:
 	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
 	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
+	int OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX);
 	int VYVESTI_VCH(QString SOOBSHHENIE);
 	int KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, QVariantList TIP_INF1, QVariantList ETALON1, int CHBN);
 	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
@@ -411,6 +412,8 @@ private:
 	bool compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData);
 	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
 									const ProcessFrameInf& pfi, int arrID);
+	void GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect);
+
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/
 	

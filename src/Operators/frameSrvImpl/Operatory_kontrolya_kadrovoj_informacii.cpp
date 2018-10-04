@@ -2,6 +2,8 @@
 #include <tuple>
 #include "BKOI\msg_data.h"
 
+
+
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {
 	if(receive < N)
@@ -2402,6 +2404,200 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 	
 	return res;
 }
+
+
+int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX)
+{
+	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
+	int string_count, col_count;
+	int iNstr = 2020;
+	int iAmpG = 1;
+	double fThreshold;
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+
+	if (REZIM == "ШПК")
+	{
+		REZIM = "SPK";
+		string_count = 2038;
+		col_count = 4608;
+	}
+	else
+	{
+		REZIM = "UPK";
+		string_count = 1528;
+		col_count = 4608;
+	}
+	
+	QVector<double> TMP_SRED, TMP_SKO;
+	QVector<unsigned short> TMP_DEAD;
+	TMP_SRED.resize(string_count*col_count);
+	TMP_SKO.resize(string_count*col_count);
+	TMP_DEAD.resize(string_count*col_count);
+
+	
+	//проверяем существует ли путь к папке
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR));
+		return LOGIC_ERROR;
+	}
+
+	int max = -1;
+	QDir vx_dir(IMYA_DIR);
+	QString in_path = vx_dir.absolutePath();
+	//создаем список файлов и вычисляем их количество
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.q10"), QDir::NoDotAndDotDot | QDir::Files);
+	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	fThreshold = double(1) / (double(2) * double(end));
+	
+	
+	QByteArray g_ba;
+	QString err_str = "";
+	readGMatrix(GAS, g_ba, err_str);
+
+	QStringList err_list;
+	QByteArray mask = g_ba;
+	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, REZIM, mask, err_list);
+
+	
+	toProtocol("Вычисляем МО и СКО");
+	
+	//цикл по все файлики, end - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
+	for (int i = 0; i < end; ++i)
+	{
+
+
+		const QString& fname = files.at(i);
+		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		QByteArray h_ba;
+		QVector<quint16> w_vect;
+		BKOIMath::fileQ10ToWordVect(tmp_fname, h_ba, w_vect);
+
+
+		for (int l = 0; l < (string_count*col_count); ++l)
+		{
+			TMP_SRED[l] = TMP_SRED[l] + w_vect[l];
+			TMP_SKO[l] = TMP_SKO[l] + (w_vect[l] * w_vect[l]);
+		}
+
+	}
+	
+	for (int i = 0; i < (string_count*col_count); i++)
+	{
+		TMP_SRED[i] = TMP_SRED[i] / double(end);
+		TMP_SKO[i] = sqrt(double(1) / double((end - 1)) * double((TMP_SKO[i] - end * TMP_SRED[i] * TMP_SRED[i])));
+	}
+	
+	toProtocol("Вычисляем мёртвые пиксели");
+	int dead_count = 0;
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		if ((mask.at(i) == 0) && ( (i / col_count)<= iNstr ))
+			if ((AMIN < TMP_SRED[i]) && (TMP_SRED[i] < AMAX))
+				if (TMP_SKO[i] <= fThreshold)
+				{
+				TMP_DEAD[i] = 1;
+				++dead_count;
+				}
+	}
+	byte tmpb = 0;
+
+	toProtocol("Сохраняем результат");
+	QFile MOfile(QString("%1/MO.map").arg(IMYA_DIR));
+	MOfile.open(QIODevice::WriteOnly);
+	QDataStream outMO(&MOfile);
+	outMO.setByteOrder(QDataStream::LittleEndian);
+	outMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	outMO << col_count;
+	outMO << string_count;
+	
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		outMO << float(TMP_SRED[i]);
+	}
+
+
+	QFile SKOfile(QString("%1/SKO.map").arg(IMYA_DIR));
+	SKOfile.open(QIODevice::WriteOnly);
+	QDataStream outSKO(&SKOfile);
+	outSKO.setByteOrder(QDataStream::LittleEndian);
+	outSKO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	outSKO << col_count;
+	outSKO << string_count;
+	
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		outSKO << float(TMP_SKO[i]);
+	}
+	
+
+	QFile DEADfile(QString("%1/DeadPixel.q10").arg(IMYA_DIR));
+	DEADfile.open(QIODevice::WriteOnly);
+	QDataStream outDEAD(&DEADfile);
+	outDEAD.setByteOrder(QDataStream::LittleEndian);
+	outDEAD.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	outDEAD << tmpb;
+	outDEAD << col_count;
+	outDEAD << string_count;
+	for (int i = 0; i < 39; ++i)
+		outDEAD << tmpb;
+	
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		if (TMP_DEAD[i] == 1)
+			outDEAD << unsigned short(1000 * TMP_DEAD[i]);
+		else
+			outDEAD << unsigned short(TMP_DEAD[i]);
+		
+	}
+
+
+	toProtocol(QString("Обнаружено %1 мёртвых пикселей").arg(dead_count));
+	
+	//toProtocol("Сохраняем результат");
+	//QFile out_file(QString("c:/tmp/%1_mid.bin").arg(REZIM));
+	//QDataStream out_stream(&out_file);
+	//out_file.open(QIODevice::WriteOnly);
+
+
+	return 0;
+}
+
+void MApplication::GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect)
+{
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+
+	QFile file(fname);
+	if (!file.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка чтения файла %1").arg(fname));
+		return;
+	}
+	QByteArray ba = file.readAll();
+	file.close();// считали весь файлик в ba
+
+	//QLinkedList<VideoCadrInfo*> tmp_vect; //создали темповский вектор
+	QString tmp_str = "";
+	if (!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, vect)) //загоняем в темповский вектор инфу из файлика ba
+	{
+		toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
+		return;
+	}//тут кончается конвертация
+
+
+
+}
+
 
 int MApplication::VYVESTI_VCH(QString SOOBSHHENIE)
 {
