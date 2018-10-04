@@ -32,7 +32,7 @@ ADD_KPA_COMPONENTS(PUOP Operators mbk04Impl OLS MFSK24 MBK04 MBASE Settings Tool
 
 #SET(GEN_INTERFACES ${INTERFACES_DIR}/Operatory_upravleniya_RM_MBK04_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include ${INTERFACES_DIR})
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${MBK04_SERV_HEADERS})

@@ -2,13 +2,15 @@
 
 #include "icbkstatemachine.h"
 
+int IcbkStateMachine::global_id_ = 10;
+
 IcbkStateMachine::IcbkStateMachine(QString name, QObject* parent) :
 	QStateMachine(parent),
 	timer_(this),
 	result_(1)
 {
 	this->setObjectName(name);
-
+	id_ = global_id_++;
 	timer_.setSingleShot(true);
 	connect(&timer_, SIGNAL(timeout()), this, SIGNAL(nexts()));
 	connect(this, SIGNAL(finished()), &timer_, SLOT(stop()));
@@ -61,6 +63,8 @@ void IcbkStateMachine::addIcbkMachine(IcbkStateMachine* machine, bool connect_st
 	machine->setParent(this);
 	states_.append(static_cast<QState*>(machine));
 	child_machines_.append(machine);
+	// связываем сигнал об остановке родительского автомата с дочерним
+	connect(this, SIGNAL(stopped()), machine, SLOT(stop()));
 	// связываем сигнал об остановке дочернего автомата с родительским
 	if(connect_stop_signal)
 		connect(machine, SIGNAL(stopped()), this, SLOT(stop()));
@@ -100,29 +104,26 @@ void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 	if(this->isRunning())
 		emit commands(ptr);
 
-	//if (this->objectName() == "ЗАПАБ")
-	//{
-	//	qDebug() << command_numbers_.size();
-	//}
-
-	//if (this->isRunning() && (!command_numbers_.isEmpty() && (ptr->getNumber() == command_numbers_.head())))
-	if (this->isRunning() && (command_numbers_.contains(ptr->getNumber())))
+	if (this->isRunning() && (this->id_ == ptr->getSenderId()))
 	{
 		switch (ptr->getStatus())
 		{
-		case ksus_rack_codes::success:	command_numbers_.removeOne(ptr->getNumber());
-											// Автомат переходит в следующее состояние, только если все отправленные команды выполнились
+			case ksus_rack_codes::new_command:	if(!command_numbers_.contains(ptr->getNumber()))
+													command_numbers_.append(ptr->getNumber());
+											break;
+			case ksus_rack_codes::success:	command_numbers_.removeOne(ptr->getNumber());
+											// Автомат переходит в следующее состояние, только если все команды из списка выполнились
 											if(command_numbers_.isEmpty())
 												emit nexts();
 											break;
 			case ksus_rack_codes::connection_error:
 			case ksus_rack_codes::timeout:
-			case ksus_rack_codes::error:	command_numbers_.clear(); //Странная штука с постановкой номера в commands_number
+			case ksus_rack_codes::error:	command_numbers_.clear();
 											methods_interface_->toProtocol(QString("Ошибка при работе автомата %1. Автомат остановлен.").arg(this->objectName()));
 											stop();
 											break;
 			default: break;
-		}
+		}\
 	}
 }
 
@@ -199,12 +200,12 @@ void Vkl13Machine::state_1()
 	QVariantList arg;
 	arg.append(channel_);
 
-	command_numbers_.append(methods_interface_->sendCommand("Начать приём Запрос 13", arg, true));
+	methods_interface_->sendCommand("Начать приём Запрос 13", arg, this->id_, true);
 
 	arg.clear();
 	arg.append(2);
 	arg.append(0);
-	command_numbers_.append(methods_interface_->sendCommand("Обслуживание сигнала Запрос 13", arg));
+	methods_interface_->sendCommand("Обслуживание сигнала Запрос 13", arg, this->id_);
 }
 
 // Отключение приёма СП13
@@ -220,8 +221,8 @@ void Otkl13Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	QVariantList arg;
-	command_numbers_.append(methods_interface_->sendCommand("Остановить приём Запрос 13", arg));
-	command_numbers_.append(methods_interface_->sendCommand("Привести в исходное состояние", arg));
+	methods_interface_->sendCommand("Остановить приём Запрос 13", arg, this->id_, true);
+	methods_interface_->sendCommand("Привести в исходное состояние", arg, this->id_);
 }
 
 // Автомат для выполнения чтения по МКО
@@ -244,13 +245,13 @@ void MkoReadMachine::state_1()
 	arg.append(subaddress_);
 	arg.append(sd_number_);
 	arg.append(1); // индекс буфера ОС в ИБКУПИ
-	command_numbers_.append(methods_interface_->sendCommand("Передать сообщение по МКО", arg, true));
+	methods_interface_->sendCommand("Передать сообщение по МКО", arg, this->id_, true);
 
 	arg.clear();
 	arg.append(0);
 	arg.append(methods_interface_->makeMkoCommandWord(true, address_, subaddress_, sd_number_));
 	arg.append(1); // индекс буфера МКО в ИБКУПИ
-	command_numbers_.append(methods_interface_->sendCommand("Сообщить значение хранимого параметра", arg));
+	methods_interface_->sendCommand("Сообщить значение хранимого параметра", arg, this->id_);
 }
 
 // Автомат для выполнения записи по МКО
@@ -273,8 +274,7 @@ void MkoWriteMachine::state_1()
 	arg.append(subaddress_);
 	arg.append(QVariant(sd_));
 	arg.append(1); // индекс буфера ОС в ИБКУПИ
-	command_numbers_.append(methods_interface_->sendCommand("Передать сообщение по МКО", arg));
-	//qDebug() << command_numbers_.size();
+	methods_interface_->sendCommand("Передать сообщение по МКО", arg, this->id_);
 }
 
 MkoPacketMachine::MkoPacketMachine(QObject* parent) :
@@ -313,10 +313,10 @@ void MkoPacketMachine::addMessage(bool read_write, int address, int subaddress, 
 
 void MkoPacketMachine::state_1()
 {
-	command_numbers_.append(methods_interface_->sendCommand("Передать пакет сообщений по МКО", messages_, get_parameter_blocks_.size()));
+	methods_interface_->sendCommand("Передать пакет сообщений по МКО", messages_, this->id_, get_parameter_blocks_.size());
 
 	for(int i = 0; i < get_parameter_blocks_.size(); i++)
-		command_numbers_.append(methods_interface_->sendCommand("Сообщить значение хранимого параметра", get_parameter_blocks_[i].toList(), (i + 1) != get_parameter_blocks_.size()));
+		methods_interface_->sendCommand("Сообщить значение хранимого параметра", get_parameter_blocks_[i].toList(), this->id_, (i + 1) != get_parameter_blocks_.size());
 }
 
 void MkoPacketMachine::state_2()
@@ -350,13 +350,13 @@ void MessageSendMachine::state_1()
 	arg.append(message.size() * 2);
 	arg.append(message.size() * 2);
 	arg.append(QVariant(message));
-	command_numbers_.append(methods_interface_->sendCommand("Установить значение хранимого параметра", arg, true));
+	methods_interface_->sendCommand("Установить значение хранимого параметра", arg, this->id_, true);
 
 	arg.clear();
 	arg.append(1);
 	arg.append(0);
 	arg.append(message_code_);
-	command_numbers_.append(methods_interface_->sendCommand("Передать сообщение в БАЛОИ", arg));
+	methods_interface_->sendCommand("Передать сообщение в БАЛОИ", arg, this->id_);
 }
 
 // Включение_БПА_АТ
@@ -643,7 +643,7 @@ OtklAtMachine::OtklAtMachine(QObject* parent) :
 	states_[9]->addTransition(this, SIGNAL(moves()), states_[6]);
 
 	buf.removeLast();
-	addIcbkMachine(new MkoWriteMachine(12, 17, buf));
+	addIcbkMachine(new MkoWriteMachine(12, 17, buf));  // state_10
 	states_[1]->addTransition(this, SIGNAL(moves()), states_[10]);
 	states_[5]->addTransition(this, SIGNAL(moves()), states_[10]);
 
@@ -747,7 +747,7 @@ void OtklAtMachine::state_13()
 		emit moves();
 	}
 	else
-		timer_.start(methods_interface_->getVariable("ПАУЗА_МФС"));
+		timer_.start(methods_interface_->getVariable("ПАУЗА_МФС", 1));
 }
 
 void OtklAtMachine::state_15()
@@ -789,7 +789,7 @@ void Operation0962Machine::state_1()
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 	// Состояние для простановки пауз в автоматах
 	VklBpaAtMachine* ptr = static_cast<VklBpaAtMachine*>(states_[2]);
-	ptr->setPause(methods_interface_->getVariable("ПАУЗА_МФС"));
+	ptr->setPause(methods_interface_->getVariable("ПАУЗА_МФС", 0));
 
 	ptr = static_cast<VklBpaAtMachine*>(states_[3]);
 	ptr->setPause(methods_interface_->getVariable("ПАУЗА_ЛПЧ"));
@@ -1087,7 +1087,7 @@ void D839Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
 
-	static_cast<VklBpaAtMachine*>(states_[2])->setPause(methods_interface_->getVariable("ПАУЗА_МФС"));
+	static_cast<VklBpaAtMachine*>(states_[2])->setPause(methods_interface_->getVariable("ПАУЗА_МФС", 0));
 	static_cast<KontrolZtmMachine*>(states_[3])->setLpch(methods_interface_->getVariable("ЛПЧ_ВКЛЮЧЕНА"));
 
 	if(methods_interface_->getVariable("САА_УСТАНОВЛЕНА"))
@@ -1109,7 +1109,7 @@ void D839Machine::state_5()
 	if(methods_interface_->getVariable("ОТКЛ_БПА_АТ"))
 	{
 		QVariantList sd;
-		quint16 bufar = methods_interface_->getVariable("ОТКЛ_БПА_АТ");
+		quint16 bufar = methods_interface_->getVariable("БУФАР");
 		sd.append(bufar ? (0x80 >> bufar) : 0);
 		static_cast<MkoWriteMachine*>(states_[6])->setSd(sd);
 		emit nexts();
@@ -1328,7 +1328,7 @@ B171Machine::B171Machine(QObject* parent) :
 void B171Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
-	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0) * 1000);
 }
 
 void B171Machine::state_4()
@@ -1367,7 +1367,7 @@ MessageMachine(0xB272, false, parent)
 void B272Machine::state_1()
 {
 	qDebug() << objectName() << ":" << __FUNCTION__ << timeStamp();
-	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0));
+	timer_.start(methods_interface_->getVariable("ПАУЗА_АОС", 0) * 1000);
 }
 
 void B272Machine::state_4()

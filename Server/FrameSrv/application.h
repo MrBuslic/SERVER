@@ -16,6 +16,7 @@
 #pragma warning (pop)
 
 #include "Counters.hpp"
+#include "FrameReadThread.h"
 #include "../Srv1/comapp1_rpc.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010

@@ -1,6 +1,6 @@
 #include <application.h>
 #include <tuple>
-#include "BKOI\msg_data.h"
+#include "msg_data.h"
 
 
 
@@ -1090,15 +1090,15 @@ int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
 						{
 							if(!cur_buf_mbk04)
 							{
-								cur_buf_mbk04 = (tmp_list[par_rez[8] - 1] << 8) | 
-												tmp_list[par_rez[8]];
-								mbk04_msg_count = (tmp_list[par_rez[8] + 1] << 8) | 
-												   tmp_list[par_rez[8] + 2];
+								cur_buf_mbk04 = WORD((tmp_list[par_rez[8] - 1] << 8) | 
+												BYTE(tmp_list[par_rez[8]]));
+								mbk04_msg_count = WORD((tmp_list[par_rez[8] + 1] << 8) | 
+									static_cast<unsigned char>(tmp_list[par_rez[8] + 2]));
 							}
 							else
 							{
-								WORD tmp_buf_num =  (tmp_list[par_rez[8] - 1] << 8) | 
-													 tmp_list[par_rez[8]];
+								WORD tmp_buf_num =  WORD((tmp_list[par_rez[8] - 1] << 8) | 
+													 BYTE(tmp_list[par_rez[8]]));
 								if((tmp_buf_num != 1) && (tmp_buf_num != 2))
 									throw std::logic_error(QString("Неизвестный буфер МБК04 %1")
 															.arg(tmp_buf_num).toLocal8Bit());

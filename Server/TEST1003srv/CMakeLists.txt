@@ -26,7 +26,7 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories(${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include)
+include_directories(${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include)
 
 include (../../recurse_source_find.txt)
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" ${GLOBAL_INCLUDE})

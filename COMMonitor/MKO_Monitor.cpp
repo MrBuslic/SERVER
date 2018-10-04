@@ -173,6 +173,11 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		// nothing to do; MBK04 will throw exceptions later
 	}
 
+	MKO_Db_Writer* mko_db_writer = new MKO_Db_Writer();
+	connect(this, &Mko_Monitor::hasMkoDbData, mko_db_writer, &MKO_Db_Writer::add_message_db);
+	connect(this, &Mko_Monitor::bvDbData, mko_db_writer, &MKO_Db_Writer::add_message_bv);
+	mko_db_writer->start();
+
 	okStates = new BU_Data::MkoOKsStorage();
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
@@ -231,10 +236,6 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 #ifdef MULITHREADED_LISTENERS
 	pCommitter->start();
 #endif
-	MKO_Db_Writer* mko_db_writer = new MKO_Db_Writer();
-	connect(this, &Mko_Monitor::hasMkoDbData, mko_db_writer, &MKO_Db_Writer::add_message_db);
-	connect(this, &Mko_Monitor::bvDbData, mko_db_writer, &MKO_Db_Writer::add_message_bv);
-	mko_db_writer->start();
 
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));

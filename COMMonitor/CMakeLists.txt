@@ -129,7 +129,7 @@ set (CMAKE_AUTOMOC ON)
 
 #source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../rpc/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/db_ctrl)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/db_ctrl)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
