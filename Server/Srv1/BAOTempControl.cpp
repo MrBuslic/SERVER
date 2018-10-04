@@ -38,7 +38,7 @@ void BAOTempControlThread::init()
 
 bool BAOTempControlThread::check_blk()
 {
-	if (parent->read_ab(17, 1, 31, res))
+	if (SUCCESS != parent->read_ab(17, 1, 31, res))
 	{
 
 		if (vkl_blk())
@@ -59,17 +59,17 @@ bool BAOTempControlThread::vkl_blk()
 		return false;
 	}
 
-	if (parent->write_ab(4, 28, QVariantList() << 0x3010))
+	if (SUCCESS != parent->write_ab(4, 28, QVariantList() << 0x3010))
 		return false;
 	BLK++;
 	sleep(36);
-	if (parent->write_ab(14, 2, QVariantList() << 0xE020))
+	if (SUCCESS != parent->write_ab(14, 2, QVariantList() << 0xE020))
 		return false;
-	if (parent->write_ab(15, 2, QVariantList() << 0xE020))
+	if (SUCCESS != parent->write_ab(15, 2, QVariantList() << 0xE020))
 		return false;
-	if (parent->write_ab(16, 2, QVariantList() << 0xE020))
+	if (SUCCESS != parent->write_ab(16, 2, QVariantList() << 0xE020))
 		return false;
-	if (parent->write_ab(17, 2, QVariantList() << 0xE020))
+	if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0xE020))
 		return false;
 	return true;
 }
@@ -122,20 +122,20 @@ bool BAOTempControlThread::vkl_sku()
 	switch (SKU)
 	{
 	case 0:
-		if (parent->write_ab(17, 2, QVariantList() << 0x8800))
+		if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0x8800))
 			return false;
 		SKU = 1;
 		sleep(25);
-		if (parent->read_ab(17, 1, 31, res))
+		if (SUCCESS != parent->read_ab(17, 1, 31, res))
 			return false;
 		return check_sku();
 	case 1:
 
-		if (parent->write_ab(17, 2, QVariantList() << 0x8A00))
+		if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0x8A00))
 			return false;
 		SKU = 2;
 		sleep(25);
-		if (parent->read_ab(17, 1, 31, res))
+		if (SUCCESS != parent->read_ab(17, 1, 31, res))
 			return false;
 		return check_sku();
 	case 2:
@@ -148,7 +148,7 @@ bool BAOTempControlThread::vkl_sku()
 
 bool BAOTempControlThread::getTermRezPri()
 {
-	if (parent->read_ab(17, 10, 10, res))
+	if (SUCCESS != parent->read_ab(17, 10, 10, res))
 		return false;
 	if (res.length() < 10)
 	{
@@ -165,7 +165,7 @@ bool BAOTempControlThread::getTermRezPri()
 
 bool BAOTempControlThread::getTermOsnPri()
 {
-	if (parent->read_ab(17, 1, 10, res))
+	if (SUCCESS != parent->read_ab(17, 1, 10, res))
 		return false;
 	if (res.length() < 10)
 	{
