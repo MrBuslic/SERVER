@@ -24,7 +24,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSource Tools BKOI frame ResMgr cyclogram_vch)
+ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSource Tools frame ResMgr)
 
 
 #TODO - Возможно нужно потом убрать:
@@ -38,7 +38,7 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSo
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include ${INTERFACES_DIR})
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${BKOI2_SERV_HEADERS})
@@ -88,7 +88,7 @@ target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES}
 											 #LKALib.lib 
 											 common.lib crash_generation_client.lib 
 											 exception_handler.lib
-											 fm_o1_dll.lib)
+											 fm_o1_dll.lib frame_converter)
 
 set_target_properties(bkoisrv2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 

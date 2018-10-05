@@ -26,15 +26,15 @@ include_directories(${Qt5Widgets_INCLUDES})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)
-SET(SERV_HEADERS application.h)
+SET(SERV_HEADERS application.h FrameReadThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 SET(SOURCES ../../COMMonitor/UKP/ukp_data.cpp ../../COMMonitor/UKP/ukp_receiver.cpp)
 SET(HEADERS ../../COMMonitor/UKP/ukp_data.h ../../COMMonitor/UKP/ukp_receiver.h)
 
-ADD_KPA_COMPONENTS(PUOP Operators frameSrvImpl KPRM Generated_tables CRC BKOI 
-cyclogram_vch MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
+ADD_KPA_COMPONENTS(PUOP Operators frameSrvImpl KPRM Generated_tables CRC  
+ MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comappFrame_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/comappFrame_socket_rpc.cpp
@@ -53,7 +53,7 @@ fullyremove_impl(frame FRAMEModule.h)
 fullyremove_impl(Generated_tables kiak_table.h)
 fullyremove_impl(frame syncframes.h)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include)
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
 
 SET(OPERATORS)
@@ -89,7 +89,7 @@ source_group(MOC FILES ${MOC_SOURCES})
 include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)	
 add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comappFrame.rc)
 target_link_libraries (comappFrame ${Boost_LIBRARIES} socket_rpc unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
-											  VISA32.lib unmkprm_32.lib fm_o1_dll.lib)
+											  VISA32.lib unmkprm_32.lib frame_converter fm_o1_dll.lib)
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
@@ -101,6 +101,5 @@ ADD_CUSTOM_COMMAND(TARGET comappFrame
 	PRE_BUILD
 	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} comappFrame
 )
-
 
 QT5_USE_MODULES(comappFrame Widgets Core Gui Network test SerialPort)

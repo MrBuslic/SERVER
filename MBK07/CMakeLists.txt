@@ -13,7 +13,7 @@ set(HEADERS mbk07_application.h
 						)
 
 
-include_directories(${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../rpc/socket_rpc/include)
+include_directories(${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include)
 find_package (Qt5 COMPONENTS REQUIRED Core Gui Network)
 
 link_directories(${SPO_BUILD_PATH}/lib)

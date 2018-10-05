@@ -38,7 +38,7 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi3Impl Settings)
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include ${INTERFACES_DIR})
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${BKOI3_SERV_HEADERS})

@@ -20,7 +20,7 @@
 #pragma warning (pop)
 #include "BKOIReceiver.h"
 #include "Counters.hpp"
-#include "cyclogram_vch\cyclogram_vch.h"
+#include "cyclogram_vch.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -160,7 +160,7 @@ public:
 	{
 		try
 		{
-			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
+			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::NoDestroy> Obj;
 			T* ptr = &Obj::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);

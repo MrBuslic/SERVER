@@ -95,6 +95,7 @@ public:
 // wstring -> QString
 	///флаг завершения самотестирования
 	bool test_complete;
+	QStringList startupErrors;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 	QString ws2qs(const std::wstring& str)
@@ -130,7 +131,7 @@ public:
 	{
 		try
 		{
-			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
+			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::NoDestroy> Obj;
 			T* ptr = &Obj::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);
@@ -366,7 +367,6 @@ private:
 	SignalClass *signalObj;
 	SettingsManager m_config;
 	bool is_working;
-	QStringList startupErrors;
 
 	boost::shared_ptr<MFSKModuleDevice> first_mfsk;
 	boost::shared_ptr<MFSKModuleDevice> second_mfsk;

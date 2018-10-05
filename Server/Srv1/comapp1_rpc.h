@@ -165,6 +165,7 @@ public slots:
 	int KONTROL_TD_BSDK(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_TD_UKP(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
+	int KONTROL_TD_BAO(int FLAG);
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);
@@ -198,7 +199,7 @@ public slots:
 	int KONTROL_CBK();
 	int CHT_CBK(QString VM, int PROGR, int ADRES, int DLINA, QVariantList& DANNYE);
 	int VVOD_CBK(QString TIP, QString IMYA, QVariantList VM1);
-	int VVOD_CBK_MKO_VM(QString IMYA, QVariantList VM1);
+	int VVOD_CBK_MKO_VM(QString TIP, QString IMYA, QVariantList VM1);
 	int VVOD_CBK_MKO_VM_MMO(QString IMYA, QVariantList VM1);
 	int SRAVNIT_CBK(QString TIP, QString IMYA, QVariantList VM1);
 	int STERET_CBK(QString VM, int NOMER);

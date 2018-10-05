@@ -130,6 +130,7 @@ set_target_properties ( clean_hash_files PROPERTIES
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
 add_subdirectory(src/qtservice)
+
 add_subdirectory(fast_connect)
 add_subdirectory(ukp_converter)
 add_subdirectory(Stubs)
@@ -152,10 +153,7 @@ add_subdirectory(Server/mkpd)
 add_subdirectory(CBK/CBK)
 
 add_subdirectory(crash_reporter)
-add_subdirectory(src/Devices/BKUPI/frame/BKOI/fm_o1_dll)
 #add_subdirectory(tests)
-add_subdirectory(rpc/socket_rpc)
-add_subdirectory(rpc/rpc_parser)
 
 add_dependencies(rpc_parser  socket_rpc)
 #add_dependencies(ASN_Serv qtservice COMMon )#crash_service)
@@ -165,10 +163,10 @@ add_dependencies(mbk04    qtservice fast_connect)
 add_dependencies(comapp1  COMMon MBK07 CBKTPO-VK)
 add_dependencies(comapp2  COMMon)
 add_dependencies(comappFrame COMMon)
-add_dependencies(comappFrame fm_o1_dll)
+add_dependencies(comappFrame frame_converter)
 add_dependencies(kpa_mch2 qtservice fast_connect COMMon)
-add_dependencies(bkoisrv1  COMMon rpc_parser fm_o1_dll)
-add_dependencies(bkoisrv2  rpc_parser fm_o1_dll)
+add_dependencies(bkoisrv1  COMMon rpc_parser frame_converter)
+add_dependencies(bkoisrv2  rpc_parser frame_converter)
 add_dependencies(bkoisrv3  rpc_parser)
 
 
@@ -241,3 +239,4 @@ IF(DEFINED SPO_TEST)
 	SET_PROPERTY(TARGET test_srv1 PROPERTY FOLDER	"Tests")
 	SET_PROPERTY(TARGET test_srv2 PROPERTY FOLDER	"Tests")
 ENDIF()
+

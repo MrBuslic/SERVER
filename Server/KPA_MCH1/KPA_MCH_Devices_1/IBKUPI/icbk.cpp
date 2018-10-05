@@ -102,7 +102,7 @@ void Icbk::createVariables()
 	size.clear();
 	size << 2;
 	variables_.insert("ПАУЗА_АОС", IcbkVariable(31, 0, 300, size, 2));
-	variables_.insert("ПАУЗА_МФС", IcbkVariable(8, 0, 10000));
+	variables_.insert("ПАУЗА_МФС", IcbkVariable(8, 0, 10000, size, 2));
 
 	size.clear();
 	size << 3;
@@ -157,7 +157,8 @@ void Icbk::resetVariables()
 	variables_["ОТКЛ_БПА_АТ"].getData() = 1;
 	variables_["ПАУЗА_АОС"].getData(0) = 10;
 	variables_["ПАУЗА_АОС"].getData(1) = 60;
-	variables_["ПАУЗА_МФС"].getData() = 3000;
+	variables_["ПАУЗА_МФС"].getData(0) = 3000;
+	variables_["ПАУЗА_МФС"].getData(1) = 1500;
 	variables_["ПАУЗА_БУМ"].getData(0) = 400;
 	variables_["ПАУЗА_БУМ"].getData(1) = 2500;
 	variables_["ПАУЗА_БУМ"].getData(2) = 300;
@@ -636,7 +637,7 @@ void Icbk::processBaloiMessage(quint16 ticket, QList<quint16> sd)
 	// В случае отрицательной квитанции не обрабатываем сообщение
 	if (ticket != 0x0011)
 	{
-		toProtocol(QString("Ошибка при работе %1: выдана отрицательная квитанция на сообщение с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0').toUpper()));
+		//toProtocol(QString("Ошибка при работе %1: выдана отрицательная квитанция на сообщение с кодом %2").arg(this->objectName()).arg(message_[0], 4, 16, QChar('0').toUpper()));
 		return;
 	}
 		

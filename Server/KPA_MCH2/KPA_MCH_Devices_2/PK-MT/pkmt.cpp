@@ -485,7 +485,7 @@ void Pkmt::processPKMTstate(QDataStream &socket_stream)
 
 void Pkmt::getPI8Data()
 {
-	sendCommand("Получить данные ПИ8", false); //при вызове из потока стойки false
+	sendCommand("Получить данные ПИ8", QVariantList(), -1); //при вызове из потока стойки false
 	//if (res)
 	//{
 	//	toProtocol("Ошибка получения данных ПИ8 из ПК-МТ");

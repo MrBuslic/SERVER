@@ -383,4 +383,5 @@ public:
 
   boost::shared_ptr<FrameThread> frame_thread;
 };
+
 SINGLETON_DEF(FRAMEModule);

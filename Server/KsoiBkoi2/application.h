@@ -16,7 +16,7 @@
 #include <QTime>
 #pragma warning (pop)
 #include "Counters.hpp"
-#include "cyclogram_vch\cyclogram_vch.h"
+#include "cyclogram_vch.h"
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
 //	#pragma comment(lib, "libboost_system-vc100-mt-gd-1_47.lib")
@@ -120,7 +120,7 @@ public:
 	{
 		try
 		{
-			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::DefaultLifetime, Loki::ClassLevelLockable> Obj;
+			typedef Loki::SingletonHolder<T,Loki::CreateUsingNew,Loki::NoDestroy> Obj;
 			T* ptr = &Obj::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);

@@ -11,6 +11,7 @@ KsusRackCommand::KsusRackCommand(quint16 number, QString name, QVariantList arg,
 	status_(ksus_rack_codes::new_command),
 	data_(),
 	chain_(chain),
+	sender_id_(-1),
 	need_report_(need_report),
 	report_timeout_(report_timeout),
 	stream_(&data_, QIODevice::ReadWrite)
@@ -25,6 +26,7 @@ KsusRackCommand::KsusRackCommand() :
 	status_(ksus_rack_codes::new_command),
 	data_(),
 	chain_(false),
+	sender_id_(-1),
 	need_report_(true),
 	report_timeout_(0),
 	stream_(&data_, QIODevice::ReadWrite)
@@ -40,6 +42,7 @@ KsusRackCommand::KsusRackCommand(const KsusRackCommand & obj) :
 	arg_ = obj.arg_;
 	status_ = obj.status_;
 	chain_ = obj.chain_;
+	sender_id_ = obj.sender_id_;
 	need_report_ = obj.need_report_;
 	report_timeout_ = obj.report_timeout_;
 	if (obj.data_.size() == 0)
@@ -61,6 +64,7 @@ KsusRackCommand & KsusRackCommand::operator=(const KsusRackCommand & obj)
 	arg_ = obj.arg_;
 	status_ = obj.status_;
 	chain_ = obj.chain_;
+	sender_id_ = obj.sender_id_;
 	need_report_ = obj.need_report_;
 	report_timeout_ = obj.report_timeout_;
 	if (obj.data_.size() == 0)

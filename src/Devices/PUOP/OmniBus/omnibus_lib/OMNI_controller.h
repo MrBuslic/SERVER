@@ -81,6 +81,15 @@ public:
 	 */
 	bool send_data_cycle(int address, int subaddress, int word_count, unsigned short* WORDS, int mcsecs_timeout);
 	/*!
+	* \brief Чиклическая отправка сообщений в формате Ф1.
+	* \param address - адрес(номер) терминала
+	* \param subaddress - подадрес
+	* \param word_count - количество слов данных
+	* \param WORDS - слова данных
+	* \param msecs_timeout - задержка между сообщениями в мкс
+	*/
+	bool send_big_data(int address, int subaddress, int msg_count, unsigned short* WORDS, int mcsecs_timeout);
+	/*!
 	 * \brief Установка задержки ожидания ответного слова
 	 * \param value - задержка в сотнях наносекунд
 	 */

@@ -2,11 +2,11 @@
 
 int MApplication::PODKLYUCHIT_PK_SEP()
 {
-	int res = pksep_.sendCommand("connect", true);
+	int res = pksep_.sendCommand("connect");
 	
 	QVariantList arg;
 	arg.append("stat");
-	if (pksep_.sendCommand("stat", true, arg))
+	if (pksep_.sendCommand("stat", arg))
 		toProtocol("Ошибка запроса состояния ПК-СЭП");
 	res = pksep_.checkConnectedDevices();
 	if(res)
@@ -20,7 +20,7 @@ int MApplication::PODKLYUCHIT_PK_SEP()
 
 int MApplication::OTKLYUCHIT_PK_SEP()
 {
-	return pksep_.sendCommand("disconnect", true);;
+	return pksep_.sendCommand("disconnect");
 }
 
 int MApplication::PODAT_PIT_SHA1140()
@@ -29,10 +29,10 @@ int MApplication::PODAT_PIT_SHA1140()
 		return LOGIC_ERROR;
 	QVariantList arg;
 	arg.append("outp:stat 1");
-	int res = pksep_.sendCommand("outp:stat 1", true, arg);
+	int res = pksep_.sendCommand("outp:stat 1", arg);
 	arg.clear();
 	arg.append("stat");
-	if (pksep_.sendCommand("stat", true, arg))
+	if (pksep_.sendCommand("stat", arg))
 		toProtocol("Ошибка запроса состояния ПК-СЭП");
 	
 	QStringList sep_new_state = pksep_.get_new_state();
@@ -50,7 +50,7 @@ int MApplication::SNYAT_PIT_SHA1140()
 		return LOGIC_ERROR;
 	QVariantList arg;
 	arg.append("outp:stat 0");
-	int res = pksep_.sendCommand("outp:stat 0", true, arg);
+	int res = pksep_.sendCommand("outp:stat 0", arg);
 	if (res)
 	{
 		toProtocol("Ошибка при получении состояния ПК-СЭП при подаче питания ША1140");
@@ -72,7 +72,7 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 
 	int res = 0;
 	bool argument_error = false;
-	if(NAPRYAZHENIE < 24.0 || NAPRYAZHENIE > 30.0) {
+	if(NAPRYAZHENIE < 24.0 || NAPRYAZHENIE > 36.0) {
 		toProtocol("Недопустимое значение аргумента НАПРЯЖЕНИЕ");
 		argument_error = true;
 	}
@@ -84,7 +84,7 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 		toProtocol("Недопустимое значение аргумента ЗАЩИТА_ПО_ТОКУ");
 		argument_error = true;
 	}
-	if(PERENAPRYAZHENIE < 24.0 || PERENAPRYAZHENIE > 30.0) {
+	if(PERENAPRYAZHENIE < 24.0 || PERENAPRYAZHENIE > 36.0) {
 		toProtocol("Недопустимое значение аргумента ПЕРЕНАПРЯЖЕНИЕ");
 		argument_error = true;
 	}
@@ -101,25 +101,25 @@ int MApplication::IZMENIT_PARAMETRY_IP(double NAPRYAZHENIE, int TOK, QString ZAS
 	
 	QVariantList arg;
 	arg.insert(0, QString(":chan1:volt ").append(configuration[0]));
-	if (pksep_.sendCommand(QString(":chan1:volt ").append(configuration[0]), true, arg))
+	if (pksep_.sendCommand(QString(":chan1:volt ").append(configuration[0]), arg))
 	{
 		toProtocol("Ошибка при изменении напряжения в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
 	arg.insert(0, QString(":chan1:curr ").append(configuration[1]));
-	if (pksep_.sendCommand(QString(":chan1:curr ").append(configuration[1]), true, arg))
+	if (pksep_.sendCommand(QString(":chan1:curr ").append(configuration[1]), arg))
 	{
 		toProtocol("Ошибка при изменении тока в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
 	arg.insert(0, QString(":chan1:prot:curr ").append(configuration[2]));
-	if (pksep_.sendCommand(QString(":chan1:prot:curr ").append(configuration[2]), true, arg))
+	if (pksep_.sendCommand(QString(":chan1:prot:curr ").append(configuration[2]), arg))
 	{
 		toProtocol("Ошибка при изменении параметра защиты по току в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
 	}
 	arg.insert(0, QString(":chan1:prot:volt ").append(configuration[3]));
-	if (pksep_.sendCommand(QString(":chan1:prot:volt ").append(configuration[3]), true, arg))
+	if (pksep_.sendCommand(QString(":chan1:prot:volt ").append(configuration[3]), arg))
 	{
 		toProtocol("Ошибка при изменении параметра перенапряжения в конфигурации ПК-СЭП");
 		return DRIVER_ERROR;
@@ -138,7 +138,7 @@ int MApplication::CHTENIE_PARAMETROV_PK_SEP(QVariantList& IMYA_MASSIVA)
 		return LOGIC_ERROR;
 	QVariantList arg;
 	arg.append("stat");
-	int res = pksep_.sendCommand("stat", true, arg);
+	int res = pksep_.sendCommand("stat", arg);
 	
 	QStringList sep_state = pksep_.get_new_state();
 	sep_state.removeAll("True");

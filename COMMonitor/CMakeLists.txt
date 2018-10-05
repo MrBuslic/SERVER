@@ -15,6 +15,8 @@ set(LISTENERS
 						Listeners/BU_MkoData.cpp
 						Listeners/PUPS_732.cpp
 						Listeners/TMSensor.cpp
+						Listeners/MKO_db.cpp
+						Listeners/Control_BAO.cpp
 	)
 
 set(LISTENERS_HEADERS
@@ -29,6 +31,8 @@ set(LISTENERS_HEADERS
 						Listeners/BU_MkoData.h
 						Listeners/PUPS_732.h
 						Listeners/TMSensor.h
+						Listeners/MKO_db.h
+						Listeners/Control_BAO.h
 	)
 
 set(MON_CORE
@@ -72,6 +76,7 @@ set(SOURCES main.cpp
 						ListenersCommitter.cpp
 						BU_DataStructs.cpp
 						MArrayReader.cpp
+						MkoDbWriter.cpp
 
 						${CYCLOGRAM}
 						${UKP}
@@ -84,12 +89,15 @@ set(HEADERS mon_application.h
 						BU_DataStructs.h
 						MArrayReader.h
 						ListenersCommitter.h
+						MkoDbWriter.h
 
 
   						${CYCLOGRAM_HEADERS}
   						${UKP_HEADERS}
   						${LISTENERS_HEADERS}
 						)
+
+add_definitions(-DSTATIC_LIBMONGOCLIENT)
 
 source_group(Cyclogram FILES ${CYCLOGRAM_HEADERS} ${CYCLOGRAM})
 source_group(Listeners FILES ${LISTENERS_HEADERS} ${LISTENERS})
@@ -121,9 +129,9 @@ set (CMAKE_AUTOMOC ON)
 
 #source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../rpc/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/db_ctrl)
 
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 SET(RPC_SOURCES ${PROJECT_SOURCE_DIR}/monitor_socket_rpc.h ${PROJECT_SOURCE_DIR}/monitor_socket_rpc.cpp)
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)
@@ -135,7 +143,7 @@ add_executable(COMMon WIN32 ${SOURCES} ${RPC_SOURCES}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
 target_link_libraries (${PROJECT} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
-							 common.lib crash_generation_client.lib exception_handler.lib)
+							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller db_ctrl)
 
 qt5_use_modules(COMMon Core Widgets Gui Network)
 

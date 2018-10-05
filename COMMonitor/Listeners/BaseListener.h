@@ -19,8 +19,10 @@ public:
 	virtual ~MonitorServicesInterface() {};
 	// Задаёт новое значение БВ
 	virtual void SetTimeStamp(int tickId, QDateTime utc) = 0;
+	virtual void SetBVData(long long msk, int tickId, QDateTime utc) = 0;
 	// Задает значение ПУПС
 	virtual void SetNewPUPS(int pups) = 0;
+	virtual void SetBAOData(QString name, int com_code) = 0;
 	// Сохраняет текущую конфигурацию ЦБК
 	virtual void SetCBKConfig(const QVariantList& words) = 0;
 	// Запрашивает текущее значение БВ, в секундах

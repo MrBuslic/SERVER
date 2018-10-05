@@ -20,7 +20,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP MFSK24 PSH3620 MBASE Settings Tools)
+ADD_KPA_COMPONENTS(PUOP MFSK24 PSH3620 MBASE COMModule Settings Tools)
 
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)
@@ -30,7 +30,7 @@ ADD_KPA_COMPONENTS(PUOP MFSK24 PSH3620 MBASE Settings Tools)
 
 #SET(GEN_INTERFACES ${INTERFACES_DIR}/Operatory_upravleniya_RM_MBK04_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${INTERFACES_DIR} ${PROJECT_SOURCE_DIR}/../../rpc/socket_rpc/include)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${INTERFACES_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include)
 
 SET(DEVICES)
 SET(DEVICES_MISC)

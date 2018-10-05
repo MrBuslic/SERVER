@@ -1,6 +1,6 @@
 #include <application.h>
 #include <tuple>
-#include "BKOI\msg_data.h"
+#include "msg_data.h"
 
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {
@@ -1088,15 +1088,15 @@ int MApplication::KONTROL_INF_CBK(int N, int M, int CHBN)
 						{
 							if(!cur_buf_mbk04)
 							{
-								cur_buf_mbk04 = (tmp_list[par_rez[8] - 1] << 8) | 
-												tmp_list[par_rez[8]];
-								mbk04_msg_count = (tmp_list[par_rez[8] + 1] << 8) | 
-												   tmp_list[par_rez[8] + 2];
+								cur_buf_mbk04 = WORD((tmp_list[par_rez[8] - 1] << 8) | 
+												BYTE(tmp_list[par_rez[8]]));
+								mbk04_msg_count = WORD((tmp_list[par_rez[8] + 1] << 8) | 
+									static_cast<unsigned char>(tmp_list[par_rez[8] + 2]));
 							}
 							else
 							{
-								WORD tmp_buf_num =  (tmp_list[par_rez[8] - 1] << 8) | 
-													 tmp_list[par_rez[8]];
+								WORD tmp_buf_num =  WORD((tmp_list[par_rez[8] - 1] << 8) | 
+													 BYTE(tmp_list[par_rez[8]]));
 								if((tmp_buf_num != 1) && (tmp_buf_num != 2))
 									throw std::logic_error(QString("Неизвестный буфер МБК04 %1")
 															.arg(tmp_buf_num).toLocal8Bit());
@@ -2348,8 +2348,8 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 		bool is_shpk = vci->type.contains("SPK");
 
 		QByteArray header;
-		QVector<quint16> et_vect;
-		if(!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
+		VideoCadrInfo et_inf;
+		if (!BKOIMath::fileQ10ToVideoInf(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_inf))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
 			res = OTHER_FAILURE;
@@ -2362,8 +2362,8 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 		if(vci->compression)
 		{
 			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
-			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);
-			std::replace(et_vect.begin(), et_vect.end(), 1023, 1022);
+			int count_1023 = std::count(et_inf.array_video.begin(), et_inf.array_video.end(), 1023);
+			std::replace(et_inf.array_video.begin(), et_inf.array_video.end(), 1023, 1022);
 			if(count_1023)
 				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
 		}
@@ -2384,7 +2384,7 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 		{
 			if(!vci->mask[i])
 			{
-				quint16 et = et_vect[i];
+				quint16 et = et_inf.array_video[i];
 				quint16 val = vci->array_video[i];
 				err_count += (et != val);
 			}

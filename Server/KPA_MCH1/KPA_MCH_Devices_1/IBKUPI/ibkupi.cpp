@@ -479,7 +479,7 @@ void Ibkupi::processBaloiTicket(QDataStream &message_stream, quint16 expected_me
 	}
 	else
 	{
-		toProtocol("Получена отрицательная квитанция БАЛОИ");
+		//toProtocol("Получена отрицательная квитанция БАЛОИ");
 		// Опять ждём квитанции БАЛОИ, так как в случае отрицательной квитанции ИБКУПИ повторяет передачу сообщения
 		report_check_ = ksus_rack_codes::second_report;
 	}
@@ -574,15 +574,15 @@ bool Ibkupi::check_field(quint32 mask, quint32 state, bool mode)
 	return true;
 }
 
-int Ibkupi::sendCommand(QString name, bool mutex_mode, QVariantList arg, bool chain, bool need_report, int waiting_time)
+int Ibkupi::sendCommand(QString name, QVariantList arg, int sender_id, bool chain, bool need_report, int waiting_time)
 {
 	if(name == "Передать пакет сообщений по МКО")
-		return sendMkoPacket(mutex_mode, arg, chain, waiting_time);
+		return sendMkoPacket(arg, sender_id, chain, waiting_time);
 	else
-		return KsusRack::sendCommand(name, mutex_mode, arg, chain, need_report, waiting_time);
+		return KsusRack::sendCommand(name, arg, sender_id, chain, need_report, waiting_time);
 }
 
-int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int waiting_time)
+int Ibkupi::sendMkoPacket(QVariantList arg, int sender_id, bool chain, int waiting_time)
 {
 	int res = LOGIC_ERROR;
 	QVariantList current_command_arg;
@@ -602,7 +602,7 @@ int Ibkupi::sendMkoPacket(bool mutex_mode, QVariantList arg, bool chain, int wai
 			current_command_arg.prepend(last_command_in_packet);
 			// Общее число сообщений в пакете
 			current_command_arg.prepend(arg.size());
-			res = KsusRack::sendCommand("Передать пакет сообщений по МКО", mutex_mode, current_command_arg, chain, waiting_time);
+			res = KsusRack::sendCommand("Передать пакет сообщений по МКО", current_command_arg, chain, waiting_time);
 			current_command_arg.clear();
 		}
 		else

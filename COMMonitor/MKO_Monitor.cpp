@@ -173,11 +173,17 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		// nothing to do; MBK04 will throw exceptions later
 	}
 
+	MKO_Db_Writer* mko_db_writer = new MKO_Db_Writer();
+	connect(this, &Mko_Monitor::hasMkoDbData, mko_db_writer, &MKO_Db_Writer::add_message_db);
+	connect(this, &Mko_Monitor::bvDbData, mko_db_writer, &MKO_Db_Writer::add_message_bv);
+	mko_db_writer->start();
+
 	okStates = new BU_Data::MkoOKsStorage();
 
 	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
 	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener(pListenerHelper.get()));
 	pPUPS_732_Listener = std::unique_ptr<PUPS_732_Listener>(new PUPS_732_Listener(pListenerHelper.get()));
+	pBAO_Listener = std::unique_ptr<BAO_Listener>(new BAO_Listener(pListenerHelper.get()));
 	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
 
 	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
@@ -197,7 +203,8 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	pMessageDumper = std::unique_ptr<MessageDumper>(
 		new MessageDumper(pListenerHelper.get())
 		);
-
+	
+	mko_db_Listener = std::unique_ptr<MKO_DB_Listener>(new MKO_DB_Listener());
 	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
 	//QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
 	//QTextCodec* codec = QTextCodec::codecForName("CP1251");
@@ -213,11 +220,13 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	listeners.push_back(pMessageDumper.get());
 	listeners.push_back(pBU_TimeStamp_Listener.get());
 	listeners.push_back(pPUPS_732_Listener.get());
+	listeners.push_back(pBAO_Listener.get());
 	listeners.push_back(pBU_MBK04Data_Listener.get());
 	listeners.push_back(pBU_MkoData_Listener.get());
 	listeners.push_back(pBU_OKCollector_Listener.get());
 	listeners.push_back(pMCANPKListener.get());
 	listeners.push_back(pTMS_Listener.get());
+	listeners.push_back(mko_db_Listener.get());
 
 	pTpoWatcher->SetActive(true);
 	pNPKDataReciever->SetActive(true);
@@ -230,6 +239,7 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 
 //	startTimer(MSG_POLL_DELAY);
 	connect(&log_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
+	connect(&log_timer, &QTimer::timeout, this, &Mko_Monitor::mko_db_timer_timeout);
 	log_timer.start(KEEP_ALIVE_DELAY);
 
 	connect(pTMS_Listener.get(), SIGNAL(tmChanged(QVariantList)), this, SIGNAL(tmChanged(QVariantList)), Qt::DirectConnection);
@@ -551,6 +561,36 @@ void Mko_Monitor::onNewPUPS(int pups)
 	emit newPUPS(pups);
 }
 
+void Mko_Monitor::onBvDbData(long long msk, int tickId, QDateTime utcTime)
+{
+	emit bvDbData(msk, tickId, utcTime);
+}
+
+
+void Mko_Monitor::onNewBAOData(QString name, int com_code)
+{
+	CallProfiler pf_timer(&file_prof, "emit onNewBAOData", 2000);
+	
+	QString work_bao = QCoreApplication::applicationDirPath() + "/work_BAO.ini";
+	QSettings list_work_bao(work_bao, QSettings::IniFormat);
+
+//	list_work_bao.remove("");
+	if (warm_BAO)
+		list_work_bao.beginGroup("warm");
+	else
+		list_work_bao.beginGroup("cold");
+	list_work_bao.setValue(name, com_code);
+	list_work_bao.endGroup();
+
+	emit newBAOData(name, com_code);
+}
+
+void Mko_Monitor::setBAOFlags(bool flag, bool warm)
+{
+	warm_BAO = warm;
+	pBAO_Listener.get()->setBAOFlags_control(flag, warm);
+}
+
 void Mko_Monitor::updateCBKConfig(const QVariantList& words)
 {
 	cbk_config = words;
@@ -564,4 +604,11 @@ QVariantList Mko_Monitor::getCBKConfig() const
 void Mko_Monitor::getPanelNames(QStringList& panel_list)
 {
 	pTMS_Listener.get()->getPanelNames(panel_list);
+}
+
+void Mko_Monitor::mko_db_timer_timeout()
+{
+	std::vector<MsgFromMonitorDB> tmp_msg = mko_db_Listener->get_mko_msg_list();
+	if (tmp_msg.size() > 0)
+		emit hasMkoDbData(tmp_msg);
 }

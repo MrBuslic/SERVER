@@ -1,0 +1,52 @@
+#ifndef BAOTEMPCONTROL_H
+#define BAOTEMPCONTROL_H
+
+#include <QThread>
+#include <QApplication>
+#include "application.h"
+
+class BAOTempControlThread : public QThread
+{
+	Q_OBJECT
+
+public:
+	enum TYPE{ BAOPRI = 0, BAO400 };
+	BAOTempControlThread(MApplication* _parent) : parent(_parent), SKU(0), BLK(0), on(false), new_type(BAOPRI){};
+	void run();
+	void stop();
+
+private:
+	MApplication* parent;
+	int SKU;
+	int BLK;
+	TYPE type;
+	TYPE new_type;
+	QVariantList res;
+	double dt1;
+	double dt2;
+	double dt7;
+	double dt8;
+
+	bool on;
+	QSemaphore* sem;
+
+	void init();
+	bool check_blk();
+	bool vkl_blk();
+	bool check_sku();
+	bool vkl_sku();
+	bool getTermRezPri();
+	bool getTermOsnPri();
+	bool getTermRez400();
+	bool getTermOsn400();
+	void checkTerm();
+	void calculateTemp(double cmr);
+
+public slots:
+	void setType(int _type);
+
+signals:
+	void toProtocol(QString message);
+};
+
+#endif
