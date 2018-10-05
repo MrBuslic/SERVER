@@ -3,6 +3,7 @@
 #include <QString>
 #include <QSerialPort>
 #include "HWModule.h"
+#include "COMModule.h"
 
 /**
 *	\class PSH_Err
@@ -82,6 +83,8 @@ public:
 	*	\return true, если тест прошел успешно
 	*/
 	virtual bool SelfTest();
+public slots:
+	void show_error_slot(QString error_message);
 };
 
 class PSH3620Module : public Dereferencer<PSH3620ModuleDevice>
