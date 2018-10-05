@@ -2079,6 +2079,75 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 	return res;
 }
 
+int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
+{
+	int res = SUCCESS;
+
+	if (REZHIM == "УПК")
+		REZHIM = "UPK";
+	if (REZHIM == "ШПК")
+		REZHIM = "SHPK";
+	if (REZHIM == "ФКПЧ")
+		REZHIM = "FKPCH";
+		
+	
+
+
+	QString cur_mode = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->get_mode()
+		: (*getModuleReference<MKPRMModule>())->get_mode();
+
+	//if (cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		//throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
+
+	QDir dir(IMYA_DIR);
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
+		QDir::NoDotAndDotDot | QDir::Files)
+		)
+	{
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
+		if (!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if (ba.isEmpty())
+			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
+
+		ProcessFrameInf& pfi = (frame_source == MKI) ?
+			(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+		BKOIInfDescriptor bkoi_desc = pfi.getBKOIDesc();
+
+		QString bkoi_str;
+		if (!bkoi_desc.checkR1(ba, bkoi_str, TextInfo::R1_INF, REZHIM))
+		{
+
+			toProtocol(file.fileName() + "\n" + bkoi_str);
+			res = LOGIC_ERROR;
+		}
+
+		/*QString bkoi_str;
+		if (!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
+		{
+
+			toProtocol(file.fileName() + "\n" + bkoi_str);
+			res = LOGIC_ERROR;
+		}*/
+
+	}
+
+	return res;
+}
+
 bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 {
 	err.clear();

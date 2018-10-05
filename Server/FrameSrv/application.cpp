@@ -132,36 +132,40 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBKUPIModule>();
 
 		MKIModule* mki_module = addModule<MKIModule>(false);
-		auto& mki_receiver = (**mki_module)->getFrameReceiver();
+		if (mki_module)
+		{
+			auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
-		disconnect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			disconnect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		disconnect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
+			disconnect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
 
-		connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
-
+			connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
+		}
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
-		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+		if (mkprm_module)
+		{
+			auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
 
-		disconnect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			disconnect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		disconnect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
+			disconnect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
 
-		connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
-
+			connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
+		}
 		
 	}
 	catch (std::exception& err)

@@ -167,6 +167,7 @@ public:
 	QVariant KONTROL_STR_GAS(QVariantList& _values);
 	QVariant KONTROL_SI_BAO(QVariantList& _values);
 	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
+	QVariant KONTROL_R1(QVariantList& _values);
 	QVariant KONTROL_BAO_DEFEKT(QVariantList& _values);
 	QVariant PREOBRAZ_KADR_V_KU10(QVariantList& _values);
 	QVariant POBIT_SRAVN_KADR(QVariantList& _values);

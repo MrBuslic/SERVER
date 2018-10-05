@@ -1008,6 +1008,18 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantLis
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished KONTROL_SI_SPO_BO");
 	return res.toInt();
 }
+int RPC_comappFrame_SLOT_Object::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(POROG_KANALA);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call KONTROL_R1");
+	dynamic_call("KONTROL_R1(QString, QString, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished KONTROL_R1");
+	return res.toInt();
+}
 int RPC_comappFrame_SLOT_Object::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
 	if(!connected) return 1;
