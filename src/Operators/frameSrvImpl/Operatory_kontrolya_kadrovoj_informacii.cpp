@@ -1,7 +1,7 @@
 #include <application.h>
 #include <tuple>
 #include "msg_data.h"
-
+#include "fftw_wrapper.hpp"
 
 
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)

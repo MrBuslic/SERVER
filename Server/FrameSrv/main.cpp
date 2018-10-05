@@ -4,7 +4,8 @@
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
 #include <socket_rpc.h>
-
+#include "fftw_wrapper.hpp"
+#include <thread>
 
 #ifdef WIN32
 
@@ -18,6 +19,10 @@ int main(int argc, char **argv)
 #endif
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);
+
+	fftw::Threading::init();
+	fftw::Threading::use_nthreads(std::thread::hardware_concurrency());
+
 	//QMessageBox::critical(0, "crab", "<_^____^_>");
 	LogWidget log_widget;
 	log_widget.show();
