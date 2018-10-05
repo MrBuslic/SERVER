@@ -2451,7 +2451,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QDir vx_dir(IMYA_DIR);
 	QString in_path = vx_dir.absolutePath();
 	//создаем список файлов и вычисляем их количество
-	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.q10"), QDir::NoDotAndDotDot | QDir::Files);
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZIM), QDir::NoDotAndDotDot | QDir::Files);
 	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
 	fThreshold = double(1) / (double(2) * double(end));
 	
@@ -2567,6 +2567,150 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 	return 0;
 }
+int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, double SKO, int MERTV)
+{
+
+	int col_countET = 0;
+	int str_countET = 0;
+	int col_count = 0;
+	int str_count = 0;
+	byte tmpb;
+
+	toProtocol("Сравниваем МО");
+	QString tmpET_fname = QString("%1/%2").arg(IMYA_DIR1).arg("MO.map");
+	QFile fileMOET(tmpET_fname);
+	fileMOET.open(QIODevice::ReadOnly);
+	QDataStream inMOET(&fileMOET);
+	inMOET.setByteOrder(QDataStream::LittleEndian);
+	inMOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+
+	inMOET >> col_countET;
+	inMOET >> str_countET;
+
+	int MOerr = 0, SKOerr = 0, DEADerr = 0;
+	QString tmp_fname = QString("%1/%2").arg(IMYA_DIR2).arg("MO.map");
+	QFile fileMO(tmp_fname);
+	fileMO.open(QIODevice::ReadOnly);
+	QDataStream inMO(&fileMO);
+	inMO.setByteOrder(QDataStream::LittleEndian);
+	inMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	inMO >> col_count;
+	inMO >> str_count;
+
+		if ((col_countET != col_count) || (str_countET != str_count))
+		{
+			toProtocol("Размеры файлов МО не совпадают");
+			return 1;
+		}
+		float valET, val;
+	while (!inMO.atEnd())
+	{
+		inMO >> val;
+		inMOET >> valET;
+		if (qFabs(val - valET) > MO)
+			MOerr++;
+	}
+		toProtocol(QString("Количество ошибок сравнения МО равно %1").arg(MOerr));
+
+	fileMO.close();
+	fileMOET.close();
+
+
+	toProtocol("Сравниваем СКО");
+	QString skoET_fname = QString("%1/%2").arg(IMYA_DIR1).arg("SKO.map");
+	QFile fileSKOET(skoET_fname);
+	fileSKOET.open(QIODevice::ReadOnly);
+	QDataStream inSKOET(&fileSKOET);
+	inSKOET.setByteOrder(QDataStream::LittleEndian);
+	inSKOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+
+	inSKOET >> col_countET;
+	inSKOET >> str_countET;
+
+	QString sko_fname = QString("%1/%2").arg(IMYA_DIR2).arg("SKO.map");
+	QFile fileSKO(sko_fname);
+	fileSKO.open(QIODevice::ReadOnly);
+	QDataStream inSKO(&fileSKO);
+	inSKO.setByteOrder(QDataStream::LittleEndian);
+	inSKO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	inSKO >> col_count;
+	inSKO >> str_count;
+
+	if ((col_countET != col_count) || (str_countET != str_count))
+	{
+		toProtocol("Размеры файлов СКО не совпадают");
+		return 1;
+	}
+	float SKOvalET, SKOval;
+	while (!inSKO.atEnd())
+	{
+		inSKO >> SKOval;
+		inSKOET >> SKOvalET;
+		if (((SKOval / SKOvalET) > SKO) || ((SKOvalET / SKOval) > SKO))
+			SKOerr++;
+	}
+
+		toProtocol(QString("Количество ошибок сравнения СКО равно %1").arg(SKOerr));
+
+		fileSKO.close();
+		fileSKOET.close();
+
+
+		toProtocol("Сравниваем массивы мёртвых пикселей");
+		QString deadET_fname = QString("%1/%2").arg(IMYA_DIR1).arg("DeadPixel.q10");
+		QFile filedeadET(deadET_fname);
+		filedeadET.open(QIODevice::ReadOnly);
+		QDataStream indeadET(&filedeadET);
+		indeadET.setByteOrder(QDataStream::LittleEndian);
+		indeadET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+		indeadET >> tmpb;
+		indeadET >> col_countET;
+		indeadET >> str_countET;
+		for (int i = 0; i < 39; ++i)
+		{
+			indeadET >> tmpb;
+		}
+
+
+		QString dead_fname = QString("%1/%2").arg(IMYA_DIR2).arg("DeadPixel.q10");
+		QFile filedead(dead_fname);
+		filedead.open(QIODevice::ReadOnly);
+		QDataStream indead(&filedead);
+		indead.setByteOrder(QDataStream::LittleEndian);
+		indead.setFloatingPointPrecision(QDataStream::SinglePrecision);
+		indead >> tmpb;
+		indead >> col_count;
+		indead >> str_count;
+		for (int i = 0; i < 39; ++i)
+		{
+			indead >> tmpb;
+		}
+
+
+		if ((col_countET != col_count) || (str_countET != str_count))
+		{
+			toProtocol("Размеры файлов мёртвых пикселей не совпадают");
+			return 1;
+		}
+		float deadvalET, deadval;
+		while (!indead.atEnd())
+		{
+			indead >> deadval;
+			indeadET >> deadvalET;
+			if (deadvalET != deadval)
+				DEADerr++;
+		}
+
+		toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1").arg(DEADerr));
+
+		filedead.close();
+		filedeadET.close();
+
+
+	return 0;
+
+}
+
 
 void MApplication::GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect)
 {

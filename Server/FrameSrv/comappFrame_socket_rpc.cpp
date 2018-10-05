@@ -135,6 +135,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_BAO_DEFEKT(QString, QVariantList, QVariantList, int, int, int, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT;
 		operators_map["PREOBRAZ_KADR_V_KU10(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10;
 		operators_map["POBIT_SRAVN_KADR(QString, QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR;
+		operators_map["OBRABOTKA_SI_BAO(QString, QString, QString, int, int)"] = &Socket_RPC_SLOT_Object::OBRABOTKA_SI_BAO;
+		operators_map["SRAVNIT_SI_BAO(QString, QString, int, double, int)"] = &Socket_RPC_SLOT_Object::SRAVNIT_SI_BAO;
 		operators_map["VYVESTI_VCH(QString)"] = &Socket_RPC_SLOT_Object::VYVESTI_VCH;
 		operators_map["KONTROL_INF_KADRA(int, int, QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::KONTROL_INF_KADRA;
 		operators_map["SRAVN_SI_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::SRAVN_SI_BKOI;
@@ -1822,6 +1824,52 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString ETALON_UPK = _values.at(2).value<QString>();
 			int N = _values.at(3).value<int>();
 			int res = app->POBIT_SRAVN_KADR(IMYA_KADRA, ETALON_SHPK, ETALON_UPK, N);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::OBRABOTKA_SI_BAO(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR = _values.at(0).value<QString>();
+			QString GAS = _values.at(1).value<QString>();
+			QString REZIM = _values.at(2).value<QString>();
+			int AMIN = _values.at(3).value<int>();
+			int AMAX = _values.at(4).value<int>();
+			int res = app->OBRABOTKA_SI_BAO(IMYA_DIR, GAS, REZIM, AMIN, AMAX);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SRAVNIT_SI_BAO(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR1 = _values.at(0).value<QString>();
+			QString IMYA_DIR2 = _values.at(1).value<QString>();
+			int MO = _values.at(2).value<int>();
+			double SKO = _values.at(3).value<double>();
+			int MERTV = _values.at(4).value<int>();
+			int res = app->SRAVNIT_SI_BAO(IMYA_DIR1, IMYA_DIR2, MO, SKO, MERTV);
 			return res;
 		}
 		catch(std::exception &err)
