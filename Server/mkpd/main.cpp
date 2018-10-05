@@ -20,11 +20,23 @@ int main(int argc, char **argv)
 
 	//QMessageBox::critical(0, "crab", "crab");
 	MApplication mApp;
+	if (mApp.startupErrors.size() != 0)
+	{
+		QString err_msg;
+		for each (QString error in mApp.startupErrors)
+		{
+			err_msg += "-- " + error + "\n";
+		}
+		QMessageBox msg(QMessageBox::Critical, "Запуск", "При запуске программы возникли ошибки:\n" + err_msg);
+		msg.addButton(new QPushButton("Продолжить"), QMessageBox::AcceptRole);
+		msg.addButton(new QPushButton("Выход"), QMessageBox::RejectRole);
+		if (msg.exec())
+			return -1;
+	}
 	TestThread* thread = new TestThread(&mApp);
 	MyLoadImage img;
 	QObject::connect(&mApp, SIGNAL(SelfTestStart(QString)), &img, SLOT(setLabelText(QString)));
 	QObject::connect(&mApp, SIGNAL(SelfTestComplete(QString)), &img, SLOT(setLabelText(QString)));
-	QObject::connect(&mApp, SIGNAL(showResult(bool)), &img, SLOT(getResult(bool)));
 	thread->start();	
 	img.start();
 	while (!mApp.test_complete)
@@ -32,17 +44,16 @@ int main(int argc, char **argv)
 		QApplication::processEvents();
 		Sleep(100);
 	}
-	QMessageBox* message_box = new QMessageBox(0);
-	message_box->setWindowTitle("Самотестирование");
-	message_box->setStandardButtons(QMessageBox::Ok);
 	if (mApp.all_tested){
-		message_box->setText("Самотестирование успешно пройдено!");
-		message_box->exec();
+		QMessageBox msg(QMessageBox::Information, "Самотестирование", "Самотестирование успешно пройдено!", QMessageBox::Ok);
+		msg.exec();
 	}
 	else{
-		message_box->setText("Самотестирование пройдено с ошибками! Работа программы будет остановлена");
-		message_box->exec();
-		return -1;
+		QMessageBox msg(QMessageBox::Critical, "Самотестирование", "Самотестирование пройдено с ошибками! Рекомендуется завершить работу программы");
+		msg.addButton(new QPushButton("Продолжить работу"), QMessageBox::AcceptRole);
+		msg.addButton(new QPushButton("Выход"), QMessageBox::RejectRole);
+		if (msg.exec())
+			return -1;
 	}
 	img.stop();
 	MainWidget* main_widget = new MainWidget(&mApp);

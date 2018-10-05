@@ -12,8 +12,8 @@ file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
 
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp BAOTempControl.cpp)
-SET(SERV_HEADERS application.h STUFFModule.h BAOTempControl.h)
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp BAOTempControl.cpp TempControlResistance.cpp)
+SET(SERV_HEADERS application.h STUFFModule.h BAOTempControl.h TempControlResistance.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
