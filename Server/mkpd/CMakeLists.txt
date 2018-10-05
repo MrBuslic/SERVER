@@ -20,7 +20,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP MFSK24 PSH3620 MBASE Settings Tools)
+ADD_KPA_COMPONENTS(PUOP MFSK24 PSH3620 MBASE COMModule Settings Tools)
 
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)
