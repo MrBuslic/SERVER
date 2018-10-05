@@ -2082,7 +2082,7 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 {
 	int res = SUCCESS;
-
+	//REZHIM = "ШПК";
 	if (REZHIM == "УПК")
 		REZHIM = "UPK";
 	if (REZHIM == "ШПК")
@@ -2128,11 +2128,30 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 		BKOIInfDescriptor bkoi_desc = pfi.getBKOIDesc();
 
 		QString bkoi_str;
-		if (!bkoi_desc.checkR1(ba, bkoi_str, TextInfo::R1_INF, REZHIM))
+		QVector<BitStruct> R1PointVector;
+		QVector<QPair<int, int>> XYPairVector;
+		bool r = bkoi_desc.checkR1(ba, bkoi_str, TextInfo::R1_INF, REZHIM, R1PointVector, XYPairVector);
+		if (!r)
 		{
-
 			toProtocol(file.fileName() + "\n" + bkoi_str);
 			res = LOGIC_ERROR;
+		}
+
+		int count = 0;
+		bool previshenie = false;
+		if (r)
+			foreach(BitStruct point, R1PointVector)
+			{
+				if (point.kn > POROG_KANALA)
+				{
+					res = OTHER_ERROR;
+					previshenie = true;
+					++count;
+				}
+			}
+		if (previshenie)
+		{
+			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество привышений %1").arg(count));
 		}
 
 		/*QString bkoi_str;
