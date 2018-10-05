@@ -5,7 +5,7 @@ void TempControlResThread::run()
 	bool on = false;
 	sem = new QSemaphore(0);
 	QSettings settings("Cometa", "СПО МКПА МЦА");
-	provod_res = settings.value("provod_res").toString().split(":");
+	provod_res = settings.value("provod_res", "0:0:0").toString().split(":");
 	while (!on)
 	{
 		try
@@ -36,12 +36,12 @@ void TempControlResThread::stop()
 
 bool TempControlResThread::writeBsdkData(QVariantList& _data)
 {
-	if (_data.size() != 4)
+	if (_data.size() != 3)
 		return false;
 	double tmp_td_res;
 	for (int i = 0; i < _data.size(); i++)
 	{
-		tmp_td_res = _data[i].toDouble() - 60 - provod_res[i].toDouble() * 4;
+		tmp_td_res = (_data[i].toDouble() - 60 - provod_res[i].toDouble()) * 4;
 		td_data.push_back(tmp_td_res);
 	}
 	_data.clear();
@@ -50,7 +50,7 @@ bool TempControlResThread::writeBsdkData(QVariantList& _data)
 
 bool TempControlResThread::writeUkpData(QVariantList& _data)
 {
-	if (_data.size() != 8)
+	if (_data.size() != 9)
 		return false;
 	double tmp_td_res;
 	for (int i = 0; i < _data.size(); i++)

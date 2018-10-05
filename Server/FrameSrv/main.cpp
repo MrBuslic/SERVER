@@ -1,4 +1,4 @@
-﻿
+
 #include "application.h"
 
 #include <QTextCodec>
@@ -27,5 +27,7 @@ int main(int argc, char **argv)
 	LogWidget log_widget;
 	log_widget.show();
 	MApplication appobject;
+
+	appobject.POSTR_SPEKTR_SI_BAO("D:\\films\\IK\\ШВ\\БТО1\\А1\\q10", "ШПК", "D:\\films\\IK\\ШВ\\БТО1\\А1\\q10\\g_data\\G.q10", 500, 500000);
 	return app.exec();
 }

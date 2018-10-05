@@ -4,6 +4,7 @@
 #include <fftw3.h>
 
 #include <memory>
+#include <algorithm>
 #include <cstdint>
 
 namespace fftw
@@ -44,6 +45,15 @@ namespace fftw
 		{
 			return reinterpret_cast<stdcomplex*>(_ptr);
 		}
+
+		void normalize()
+		{
+			std::for_each(_ptr, _ptr + _size, [&](complex& _val){
+				stdcomplex* val = reinterpret_cast<stdcomplex*>(&_val);
+				*val /= _size;
+			});
+		}
+
 	private:
 		complex* _ptr;
 		int32_t _size;

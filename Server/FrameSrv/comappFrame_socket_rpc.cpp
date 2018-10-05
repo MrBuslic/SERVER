@@ -141,6 +141,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["VYVESTI_VCH(QString)"] = &Socket_RPC_SLOT_Object::VYVESTI_VCH;
 		operators_map["KONTROL_INF_KADRA(int, int, QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::KONTROL_INF_KADRA;
 		operators_map["SRAVN_SI_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::SRAVN_SI_BKOI;
+		operators_map["POSTR_SPEKTR_SI_BAO(QString, QString, QString, int, int)"] = &Socket_RPC_SLOT_Object::POSTR_SPEKTR_SI_BAO;
+		operators_map["SRAVN_SPEKTR_SI_BAO(QString, QString, double, double, double)"] = &Socket_RPC_SLOT_Object::SRAVN_SPEKTR_SI_BAO;
 		operators_map["KONTROL_MCHI(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_MCHI;
 		operators_map["KONTROL_MASSIVA_VCH(QString, QString, QVariantList, int&)"] = &Socket_RPC_SLOT_Object::KONTROL_MASSIVA_VCH;
 		operators_map["KONTROL_MASSIVA_UFK_VCH(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_MASSIVA_UFK_VCH;
@@ -1954,6 +1956,52 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString FAJL_ETALON = _values.at(0).value<QString>();
 			QString PUT_K_KADRAM = _values.at(1).value<QString>();
 			int res = app->SRAVN_SI_BKOI(FAJL_ETALON, PUT_K_KADRAM);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::POSTR_SPEKTR_SI_BAO(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR = _values.at(0).value<QString>();
+			QString REZHIM = _values.at(1).value<QString>();
+			QString IMYA_FAJLA_GAS = _values.at(2).value<QString>();
+			int N_STR = _values.at(3).value<int>();
+			int N_OTS = _values.at(4).value<int>();
+			int res = app->POSTR_SPEKTR_SI_BAO(IMYA_DIR, REZHIM, IMYA_FAJLA_GAS, N_STR, N_OTS);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SRAVN_SPEKTR_SI_BAO(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR1 = _values.at(0).value<QString>();
+			QString IMYA_DIR2 = _values.at(1).value<QString>();
+			double MIN_CHAST = _values.at(2).value<double>();
+			double MAX_CHAST = _values.at(3).value<double>();
+			double OTL = _values.at(4).value<double>();
+			int res = app->SRAVN_SPEKTR_SI_BAO(IMYA_DIR1, IMYA_DIR2, MIN_CHAST, MAX_CHAST, OTL);
 			return res;
 		}
 		catch(std::exception &err)

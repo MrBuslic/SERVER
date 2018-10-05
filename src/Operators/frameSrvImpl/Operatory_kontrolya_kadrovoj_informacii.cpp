@@ -3206,3 +3206,199 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 													.arg(unknown_aims_count));
 	return res;
 }
+
+void fill_data(const std::vector<double>& src, fftw::Value_array& dest)
+{
+	if (src.size() != dest.size())
+		throw std::exception("Array size mismatch!");
+
+	std::transform(src.cbegin(), src.cend(), dest.as_std(), [](const double val){
+		return fftw::stdcomplex{ val, 0 };
+	});
+
+	//std::transform(src.cbegin(), src.cend(), &dest[0], [](const uint16_t val){
+	//	return fftw::complex{ static_cast<double>(val), 0 };
+	//});
+}
+
+std::vector<double> get_magnitudes(fftw::Value_array& src, uint32_t num_freq = 0)
+{
+	std::vector<double> ret;
+	if (num_freq == 0)
+		num_freq = src.size();
+
+	ret.reserve(num_freq);
+
+	std::transform(&(src.as_std()[0]), &(src.as_std()[0]) + num_freq, std::back_inserter(ret), [](const fftw::stdcomplex& val){
+		return std::abs(val);
+	});
+
+	return std::move(ret);
+}
+
+int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
+{
+	int string_count, col_count;
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+	if (REZHIM == "ШПК")
+	{
+		REZHIM = "SPK";
+		string_count = 2038;
+		col_count = 4608;
+	}
+	else if (REZHIM == "УПК")
+	{
+		REZHIM = "UPK";
+		string_count = 1528;
+		col_count = 4608;
+	}
+	else
+	{
+		REZHIM = "FKPCH";
+		string_count = 489;
+		col_count = 1328;
+	}
+
+
+	QVector<double> TMP_SRED;
+	QVector<unsigned short> TMP_DEAD;
+	TMP_SRED.resize(string_count*col_count);
+	TMP_DEAD.resize(string_count*col_count);
+
+
+	//проверяем существует ли путь к папке
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR));
+		return LOGIC_ERROR;
+	}
+
+	int max = -1;
+	QDir vx_dir(IMYA_DIR);
+	QString in_path = vx_dir.absolutePath();
+	//создаем список файлов и вычисляем их количество
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZHIM), QDir::NoDotAndDotDot | QDir::Files);
+	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+
+
+	QByteArray g_ba;
+	QString err_str = "";
+	readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str);
+
+	QStringList err_list;
+	QByteArray mask = g_ba;
+	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, REZHIM, mask, err_list);
+
+	int count_mark = std::count(mask.begin()+N_STR*col_count, mask.end(), 0);
+
+	if (count_mark < N_OTS)
+	{
+		LOG_AND_RETURN("Недостаточно эффективных пикселей. Измените номер строки или число отсчетов.", LOGIC_ERROR);
+	}
+
+	toProtocol("Вычисляем МО и СКО");
+
+	//цикл по все файлики, end - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
+	for (int i = 0; i < end; ++i)
+	{
+
+
+		const QString& fname = files.at(i);
+		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		QByteArray h_ba;
+		VideoCadrInfo w_inf;
+		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+
+
+		for (int j = 0; j < w_inf.kadr_number; j++)
+		{
+			for (int l = N_STR*col_count; l < (string_count*col_count); ++l)
+			{
+				TMP_SRED[l] = TMP_SRED[l] + w_inf.sub_frames[j][l];
+			}
+		}
+	}
+	int full_count = end;
+	if (REZHIM == "FKPCH")
+		full_count *= 8;
+	for (int i = N_STR*col_count; i < (string_count*col_count); i++)
+	{
+		TMP_SRED[i] = TMP_SRED[i] / double(full_count);
+	}
+
+	std::vector<double> synth_str;
+	std::vector<double> res_str;
+	synth_str.resize(N_OTS);
+	int out_N = N_OTS / 2;
+	res_str.resize(out_N);
+
+	fftw::Value_array in{ N_OTS }, out{ N_OTS };
+	static const char WISDOM_CACHE[] = "fftwisdom.bin";
+
+	if (fftw::Wisdom::load_from_filename(WISDOM_CACHE))
+		toProtocol("loading wisdom OK!");
+	else
+		toProtocol("loading wisdom FAILED!");
+
+	fftw::Plan_1d plan{ N_OTS, in, out, FFTW_FORWARD, FFTW_MEASURE };
+	fftw::Wisdom::save_to_filename(WISDOM_CACHE);
+
+
+	static const double fT_cadr = 4.104;
+	double fFs = 2 * string_count*col_count / fT_cadr;
+	double fTpix = 1 / fFs;
+
+
+
+	for (int i = 0; i < end; ++i)
+	{
+		const QString& fname = files.at(i);
+		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		QByteArray h_ba;
+		VideoCadrInfo w_inf;
+		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+
+
+		for (int j = 0; j < w_inf.kadr_number; j++)
+		{
+			int synth_ind = 0;
+			for (int l = N_STR*col_count; l < (string_count*col_count); l++)
+			{
+				if (synth_ind == N_OTS)
+					break;
+				if (!mask[l])
+				{
+					synth_str[synth_ind++] = static_cast<double>(TMP_SRED[l]) - static_cast<double>(w_inf.sub_frames[j][l]);
+				}
+			}
+			/////////////////////////////
+			fill_data(synth_str, in);
+			plan.execute();
+			out.normalize();
+			auto res = get_magnitudes(out, out_N);
+
+			assert(res.size() == res_str.size());
+			std::transform(res_str.begin(), res_str.end(), res.begin(), res_str.begin(), [](const double& accum, const double& add){
+				return (accum + add);
+			});
+		}
+	}
+
+	std::for_each(res_str.begin(), res_str.end(), [&](double& _val){
+		_val /= full_count;
+	});
+
+	if (res_str.size() > 4)
+		toProtocol(QString("Частоты: %1, %2, %3, %4, %5").arg(res_str[0]).arg(res_str[1]).arg(res_str[2]).arg(res_str[3]).arg(res_str[4]));
+
+	return SUCCESS;
+}
+
+int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, double MIN_CHAST, double MAX_CHAST, double OTL)
+{
+	return NOT_IMPLEMENTED;
+}

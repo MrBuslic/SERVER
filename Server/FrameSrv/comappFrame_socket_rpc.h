@@ -176,6 +176,8 @@ public:
 	QVariant VYVESTI_VCH(QVariantList& _values);
 	QVariant KONTROL_INF_KADRA(QVariantList& _values);
 	QVariant SRAVN_SI_BKOI(QVariantList& _values);
+	QVariant POSTR_SPEKTR_SI_BAO(QVariantList& _values);
+	QVariant SRAVN_SPEKTR_SI_BAO(QVariantList& _values);
 	QVariant KONTROL_MCHI(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_VCH(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_UFK_VCH(QVariantList& _values);

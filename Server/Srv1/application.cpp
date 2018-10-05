@@ -246,6 +246,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<CBKModule>(false);
 		addModule<LKAModule>(false);
 		addModule<SHRModule>(false);
+		addModule<STUFFModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
 		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
@@ -263,7 +264,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
-		addModule<STUFFModule>(false);
+		
 		
 		connectToIbep();
 
