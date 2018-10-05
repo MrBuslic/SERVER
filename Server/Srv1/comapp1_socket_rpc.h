@@ -53,6 +53,7 @@ public slots:
 	void keepAlive();
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
+	void hasNewTdData(QVariantList data);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();
@@ -273,6 +274,8 @@ public:
 	QVariant KONTROL_TD_UKP(QVariantList& _values);
 	QVariant KONTROL_NAGREVATELEJ(QVariantList& _values);
 	QVariant KONTROL_TD_BAO(QVariantList& _values);
+	QVariant ZADAT_TIP_BAO(QVariantList& _values);
+	QVariant KONTROL_ANALOGOVYX_TD(QVariantList& _values);
 	QVariant USTANOVIT_REZHIM_KPI(QVariantList& _values);
 	QVariant USTANOVIT_SKOROST_KPI(QVariantList& _values);
 	QVariant USTANOVIT_DLINA_KPI(QVariantList& _values);

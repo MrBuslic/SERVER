@@ -2088,7 +2088,7 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 	if (REZHIM == "УПК")
 		REZHIM = "UPK";
 	if (REZHIM == "ШПК")
-		REZHIM = "SHPK";
+		REZHIM = "SPK";
 	if (REZHIM == "ФКПЧ")
 		REZHIM = "FKPCH";
 		
@@ -2131,7 +2131,7 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 
 		QString bkoi_str;
 		QVector<BitStruct> R1PointVector;
-		QVector<QPair<int, int>> XYPairVector;
+		QVector<QPair<quint16, quint16>> XYPairVector;
 		bool r = bkoi_desc.checkR1(ba, bkoi_str, TextInfo::R1_INF, REZHIM, R1PointVector, XYPairVector);
 		if (!r)
 		{
