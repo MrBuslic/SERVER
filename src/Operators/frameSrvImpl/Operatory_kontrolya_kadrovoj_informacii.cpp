@@ -2419,18 +2419,23 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
 
 	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
-
 	if (REZIM == "ШПК")
 	{
 		REZIM = "SPK";
 		string_count = 2038;
 		col_count = 4608;
 	}
-	else
+	else if (REZIM == "УПК")
 	{
 		REZIM = "UPK";
 		string_count = 1528;
 		col_count = 4608;
+	}
+	else
+	{
+		REZIM = "FKPCH";
+		string_count = 489;
+		col_count = 1328;
 	}
 	
 	QVector<double> TMP_SRED, TMP_SKO;
@@ -2475,18 +2480,21 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		const QString& fname = files.at(i);
 		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
 		QByteArray h_ba;
-		QVector<quint16> w_vect;
-		BKOIMath::fileQ10ToWordVect(tmp_fname, h_ba, w_vect);
+		VideoCadrInfo w_inf;
+		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
 
 
-		for (int l = 0; l < (string_count*col_count); ++l)
+		for (int j = 0; j < w_inf.kadr_number; j++)
 		{
-			TMP_SRED[l] = TMP_SRED[l] + w_vect[l];
-			TMP_SKO[l] = TMP_SKO[l] + (w_vect[l] * w_vect[l]);
+			for (int l = 0; l < (string_count*col_count); ++l)
+			{
+				TMP_SRED[l] = TMP_SRED[l] + w_inf.sub_frames[j][l];
+				TMP_SKO[l] = TMP_SKO[l] + (w_inf.sub_frames[j][l] * w_inf.sub_frames[j][l]);
+			}
 		}
-
 	}
-	
+	if (REZIM == "FKPCH")
+		end *= 8;
 	for (int i = 0; i < (string_count*col_count); i++)
 	{
 		TMP_SRED[i] = TMP_SRED[i] / double(end);
