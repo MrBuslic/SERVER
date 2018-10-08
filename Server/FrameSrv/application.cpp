@@ -4,6 +4,7 @@
 #pragma warning (push, 0)
 #include <QDialog>
 #include <QDir>
+#include <QMessageAuthenticationCode>
 #pragma warning (pop)
 #include "comappFrame_socket_rpc.h"
 
@@ -984,3 +985,56 @@ void ReadFramesThread::run()
 	}
 }
 
+QByteArray MApplication::getFileListDTSHash(const QStringList& fnames)
+{
+	//quint64 ret = 0LL;
+	QByteArray key = "frame";
+
+	QMessageAuthenticationCode hasher(QCryptographicHash::Sha1, key);
+	QFileInfo srcInfo;
+	foreach(const QString& fname, fnames)
+	{
+		srcInfo.setFile(fname);
+		if (!srcInfo.exists())
+			throw std::exception("Файл не существует!");
+
+		qint64 modStamp = srcInfo.lastModified().toMSecsSinceEpoch();
+		qint64 fileSize = srcInfo.size();
+		
+		hasher.addData(reinterpret_cast<char*>(&modStamp), sizeof(modStamp));
+		hasher.addData(reinterpret_cast<char*>(&fileSize), sizeof(fileSize));
+	}
+
+	return hasher.result();
+}
+
+QByteArray MApplication::getFileContents(const QString& fname)
+{
+	QFile in_file(fname);
+
+	if (!in_file.open(QIODevice::ReadOnly))
+		throw std::exception("Ошибка открытия файла!");
+
+	QByteArray ret = in_file.readAll();
+	in_file.close();
+
+	return ret;
+}
+
+void MApplication::setFileContents(const QString& fname, const QByteArray& data)
+{
+	QFile out_file(fname);
+
+	if (!out_file.open(QIODevice::WriteOnly))
+		throw std::exception("Ошибка открытия файла!");
+
+	out_file.write(data);
+	out_file.close();
+}
+
+void MApplication::prependDirToFileNames(QStringList& in_files, const QString& dirname)
+{
+	std::for_each(in_files.begin(), in_files.end(), [&](QString& fn){
+		fn.prepend(QString("%1/").arg(dirname));
+	});
+}
