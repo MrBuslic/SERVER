@@ -2174,7 +2174,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	err.clear();
 	if(fname.isEmpty())
 	{
-		err = "КОнтроль без учета \"гасящего\" кадра: имя файла не задано";
+		err = "Контроль без учета \"гасящего\" кадра: имя файла не задано";
 		return false;
 	}
 	if(!FrameConverter::checkDirPath(fname))
@@ -2519,12 +2519,14 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		string_count = 1528;
 		col_count = 4608;
 	}
-	else
+	else if (REZIM == "ФКПЧ")
 	{
 		REZIM = "FKPCH";
 		string_count = 489;
 		col_count = 1328;
 	}
+	else
+		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
 	
 	QVector<double> TMP_SRED, TMP_SKO;
 	QVector<unsigned short> TMP_DEAD;
@@ -2604,7 +2606,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	byte tmpb = 0;
 
 	toProtocol("Сохраняем результат");
-	QFile MOfile(QString("%1/MO.map").arg(IMYA_DIR));
+	QFile MOfile(QString("%1/MO_%2.map").arg(IMYA_DIR).arg(REZIM));
 	MOfile.open(QIODevice::WriteOnly);
 	QDataStream outMO(&MOfile);
 	outMO.setByteOrder(QDataStream::LittleEndian);
@@ -2618,7 +2620,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	}
 
 
-	QFile SKOfile(QString("%1/SKO.map").arg(IMYA_DIR));
+	QFile SKOfile(QString("%1/SKO_%2.map").arg(IMYA_DIR).arg(REZIM));
 	SKOfile.open(QIODevice::WriteOnly);
 	QDataStream outSKO(&SKOfile);
 	outSKO.setByteOrder(QDataStream::LittleEndian);
@@ -2632,7 +2634,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	}
 	
 
-	QFile DEADfile(QString("%1/DeadPixel.q10").arg(IMYA_DIR));
+	QFile DEADfile(QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR).arg(REZIM));
 	DEADfile.open(QIODevice::WriteOnly);
 	QDataStream outDEAD(&DEADfile);
 	outDEAD.setByteOrder(QDataStream::LittleEndian);
@@ -2663,8 +2665,29 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 	return 0;
 }
-int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, double SKO, int MERTV)
+int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, int MO, double SKO, int MERTV)
 {
+	int string_count, column_count;
+	if (REZIM == "ШПК")
+	{
+		REZIM = "SPK";
+		string_count = 2038;
+		column_count = 4608;
+	}
+	else if (REZIM == "УПК")
+	{
+		REZIM = "UPK";
+		string_count = 1528;
+		column_count = 4608;
+	}
+	else if (REZIM == "ФКПЧ")
+	{
+		REZIM = "FKPCH";
+		string_count = 489;
+		column_count = 1328;
+	}
+	else
+		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
 
 	int col_countET = 0;
 	int str_countET = 0;
@@ -2673,7 +2696,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, d
 	byte tmpb;
 
 	toProtocol("Сравниваем МО");
-	QString tmpET_fname = QString("%1/%2").arg(IMYA_DIR1).arg("MO.map");
+	QString tmpET_fname = QString("%1/MO_%2.map").arg(IMYA_DIR1).arg(REZIM);
 	QFile fileMOET(tmpET_fname);
 	fileMOET.open(QIODevice::ReadOnly);
 	QDataStream inMOET(&fileMOET);
@@ -2684,7 +2707,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, d
 	inMOET >> str_countET;
 
 	int MOerr = 0, SKOerr = 0, DEADerr = 0;
-	QString tmp_fname = QString("%1/%2").arg(IMYA_DIR2).arg("MO.map");
+	QString tmp_fname = QString("%1/MO_%2.map").arg(IMYA_DIR2).arg(REZIM);
 	QFile fileMO(tmp_fname);
 	fileMO.open(QIODevice::ReadOnly);
 	QDataStream inMO(&fileMO);
@@ -2713,7 +2736,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, d
 
 
 	toProtocol("Сравниваем СКО");
-	QString skoET_fname = QString("%1/%2").arg(IMYA_DIR1).arg("SKO.map");
+	QString skoET_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR1).arg(REZIM);
 	QFile fileSKOET(skoET_fname);
 	fileSKOET.open(QIODevice::ReadOnly);
 	QDataStream inSKOET(&fileSKOET);
@@ -2723,7 +2746,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, d
 	inSKOET >> col_countET;
 	inSKOET >> str_countET;
 
-	QString sko_fname = QString("%1/%2").arg(IMYA_DIR2).arg("SKO.map");
+	QString sko_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR2).arg(REZIM);
 	QFile fileSKO(sko_fname);
 	fileSKO.open(QIODevice::ReadOnly);
 	QDataStream inSKO(&fileSKO);
@@ -2753,7 +2776,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, d
 
 
 		toProtocol("Сравниваем массивы мёртвых пикселей");
-		QString deadET_fname = QString("%1/%2").arg(IMYA_DIR1).arg("DeadPixel.q10");
+		QString deadET_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR1).arg(REZIM);
 		QFile filedeadET(deadET_fname);
 		filedeadET.open(QIODevice::ReadOnly);
 		QDataStream indeadET(&filedeadET);
@@ -2768,7 +2791,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, int MO, d
 		}
 
 
-		QString dead_fname = QString("%1/%2").arg(IMYA_DIR2).arg("DeadPixel.q10");
+		QString dead_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR2).arg(REZIM);
 		QFile filedead(dead_fname);
 		filedead.open(QIODevice::ReadOnly);
 		QDataStream indead(&filedead);
@@ -3256,12 +3279,14 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		string_count = 1528;
 		col_count = 4608;
 	}
-	else
+	else if (REZHIM == "ФКПЧ")
 	{
 		REZHIM = "FKPCH";
 		string_count = 489;
 		col_count = 1328;
 	}
+	else
+		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
 
 	QVector<double> TMP_SRED;
@@ -3340,9 +3365,9 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	static const char WISDOM_CACHE[] = "fftwisdom.bin";
 
 	if (fftw::Wisdom::load_from_filename(WISDOM_CACHE))
-		toProtocol("loading wisdom OK!");
+		toProtocol("Загрузка кэша прошла успешно");
 	else
-		toProtocol("loading wisdom FAILED!");
+		toProtocol("Кэш не найден");
 
 	fftw::Plan_1d plan{ N_OTS, in, out, FFTW_FORWARD, FFTW_MEASURE };
 	fftw::Wisdom::save_to_filename(WISDOM_CACHE);
@@ -3394,11 +3419,71 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 	if (res_str.size() > 4)
 		toProtocol(QString("Частоты: %1, %2, %3, %4, %5").arg(res_str[0]).arg(res_str[1]).arg(res_str[2]).arg(res_str[3]).arg(res_str[4]));
+	
+	QFile out_file(QString("%1/fft_%2.bin").arg(IMYA_DIR).arg(REZHIM));
+	out_file.open(QIODevice::WriteOnly);
+	QDataStream out_stream(&out_file);
+
+	for (std::vector<double>::iterator itr = res_str.begin(); itr != res_str.end(); ++itr)
+		out_stream << *itr;
+	out_file.close();
+
+	QFile out_file_csv(QString("%1/fft_%2.csv").arg(IMYA_DIR).arg(REZHIM));
+	out_file_csv.open(QIODevice::WriteOnly | QIODevice::Text);
+	QTextStream out_stream_csv(&out_file_csv);
+	out_stream_csv.setRealNumberNotation(QTextStream::ScientificNotation);
+	out_stream_csv.setRealNumberPrecision(20);
+
+	int freq_count = 0;
+	for (std::vector<double>::iterator itr = res_str.begin(); itr != res_str.end(); ++itr, ++freq_count)
+	{
+		out_stream_csv << freq_count * fTpix << ";" << *itr << "\r\n";
+	}
+	out_file_csv.close();
 
 	return SUCCESS;
 }
 
-int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, double MIN_CHAST, double MAX_CHAST, double OTL)
+int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL)
 {
-	return NOT_IMPLEMENTED;
+	QFile in_file1(QString("%1/fft_%2.bin").arg(IMYA_DIR1).arg(REZHIM));
+	QDataStream in_stream1(&in_file1);
+	if (!in_file1.open(QIODevice::ReadOnly))
+	{
+		LOG_AND_RETURN("Для первой серии спектр не обнаружен", ARGUMENT_ERROR);
+	}
+
+	QFile in_file2(QString("%1/fft_%2.bin").arg(IMYA_DIR2).arg(REZHIM));
+	QDataStream in_stream2(&in_file2);
+	if (!in_file2.open(QIODevice::ReadOnly))
+	{
+		LOG_AND_RETURN("Для второй серии спектр не обнаружен", ARGUMENT_ERROR);
+	}
+
+	if (in_file1.size() != in_file2.size())
+		LOG_AND_RETURN("Размер вычисленного спектра не совпадает", ARGUMENT_ERROR);
+
+	double tmp_double1;
+	double tmp_double2;
+	int n = 0;
+	bool no_error = true;
+	while (!in_file1.atEnd())
+	{
+		if (n >= MAX_CHAST)
+			break;
+		in_stream1 >> tmp_double1;
+		in_stream2 >> tmp_double2;
+		if (n >= MIN_CHAST)
+		{
+			if (std::abs(tmp_double1 - tmp_double2) > OTL)
+			{
+				no_error = false;
+				break;
+			}
+		}
+		n++;
+	}
+	in_file1.close();
+	in_file2.close();
+	return no_error ? SUCCESS : LOGIC_ERROR;
 }

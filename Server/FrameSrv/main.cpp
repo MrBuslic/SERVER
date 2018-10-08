@@ -28,6 +28,8 @@ int main(int argc, char **argv)
 	log_widget.show();
 	MApplication appobject;
 
-	appobject.POSTR_SPEKTR_SI_BAO("D:\\films\\IK\\ШВ\\БТО1\\А1\\q10", "ШПК", "D:\\films\\IK\\ШВ\\БТО1\\А1\\q10\\g_data\\G.q10", 500, 500000);
+	appobject.POSTR_SPEKTR_SI_BAO("d:/test/SHPK_2", "ШПК", "d:/test/shpk/g_data/G.q10", 500, 500000);
+	//appobject.PREOBRAZ_KADR_V_KU10("D:/fkpch", "D:/fkpch/q10");
+	//appobject.POBIT_SRAVN_KADR("d:/fkpch/frame00005.bin", "", "d:/et/rf0007.q10", 0);
 	return app.exec();
 }

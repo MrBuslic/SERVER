@@ -6,7 +6,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	err.clear();
 	if (fname.isEmpty())
 	{
-		err = "КОнтроль без учета \"гасящего\" кадра: имя файла не задано";
+		err = "Контроль без учета \"гасящего\" кадра: имя файла не задано";
 		return false;
 	}
 	if (!FrameConverter::checkDirPath(fname))
