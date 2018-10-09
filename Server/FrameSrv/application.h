@@ -155,6 +155,11 @@ public:
 	static int decode_bv_to_tick(const QString& bv);
 private:
 	QMutex vch_mtx;
+	void prependDirToFileNames(QStringList& in_files, const QString& dirname);
+	QByteArray getFileListDTSHash(const QStringList& fnames);
+	QByteArray getFileContents(const QString& fname);
+	void setFileContents(const QString& fname, const QByteArray& data);
+
 	QVariantList getOKKData(const QVariantList& NOMER1);
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста

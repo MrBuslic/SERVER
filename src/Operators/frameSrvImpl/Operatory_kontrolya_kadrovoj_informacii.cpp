@@ -3289,13 +3289,6 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	else
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
-
-	QVector<double> TMP_SRED;
-	QVector<unsigned short> TMP_DEAD;
-	TMP_SRED.resize(string_count*col_count);
-	TMP_DEAD.resize(string_count*col_count);
-
-
 	//проверяем существует ли путь к папке
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 	{
@@ -3303,13 +3296,22 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		return LOGIC_ERROR;
 	}
 
+	QVector<double> TMP_SRED;
+	TMP_SRED.resize(string_count*col_count);
+
 	int max = -1;
 	QDir vx_dir(IMYA_DIR);
 	QString in_path = vx_dir.absolutePath();
 	//создаем список файлов и вычисляем их количество
 	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZHIM), QDir::NoDotAndDotDot | QDir::Files);
-	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	int n_files = ((max == -1) || (files.count() < max)) ? files.count() : max;
 
+	int total_frame_count = n_files;
+	if (REZHIM == "FKPCH")
+		total_frame_count *= 8;
+
+	prependDirToFileNames(files, IMYA_DIR);
+	QByteArray frames_sig = getFileListDTSHash(files);
 
 	QByteArray g_ba;
 	QString err_str = "";
@@ -3327,33 +3329,61 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	}
 
 	toProtocol("Вычисляем МО и СКО");
-
-	//цикл по все файлики, end - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
-	for (int i = 0; i < end; ++i)
+	QString avg_file_sig_name = QString("%1/_frame_avg_%2.sig").arg(in_path).arg(REZHIM);
+	QString avg_file_name = QString("%1/frame_avg_%2.bin").arg(in_path).arg(REZHIM);
+	try
 	{
+		QByteArray avg_file_sig = getFileContents(avg_file_sig_name);
+		if (avg_file_sig != frames_sig)
+			throw std::exception("Invalid cache file");
 
+		QFile in_file(avg_file_name);
+		in_file.open(QIODevice::ReadOnly);
+		QDataStream in_stream(&in_file);
 
-		const QString& fname = files.at(i);
-		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
-		QByteArray h_ba;
-		VideoCadrInfo w_inf;
-		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+		for (int i = 0, max_sz = TMP_SRED.size(); i < max_sz; ++i)
+			in_stream >> TMP_SRED[i];
 
+		in_file.close();
+	}
+	catch (std::exception& e)
+	{
+		// Необходимо вычислить средний кадр заново
 
-		for (int j = 0; j < w_inf.kadr_number; j++)
+		//цикл по все файлики, n_files - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
+		for (int i = 0; i < n_files; ++i)
 		{
-			for (int l = N_STR*col_count; l < (string_count*col_count); ++l)
+			const QString& tmp_fname = files.at(i);
+			QByteArray h_ba;
+			VideoCadrInfo w_inf;
+			BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+
+
+			for (int j = 0; j < w_inf.kadr_number; j++)
 			{
-				TMP_SRED[l] = TMP_SRED[l] + w_inf.sub_frames[j][l];
+				for (int l = N_STR*col_count; l < (string_count*col_count); ++l)
+				{
+					TMP_SRED[l] += w_inf.sub_frames[j][l];
+				}
 			}
 		}
-	}
-	int full_count = end;
-	if (REZHIM == "FKPCH")
-		full_count *= 8;
-	for (int i = N_STR*col_count; i < (string_count*col_count); i++)
-	{
-		TMP_SRED[i] = TMP_SRED[i] / double(full_count);
+
+		for (int i = N_STR*col_count; i < (string_count*col_count); i++)
+		{
+			TMP_SRED[i] = TMP_SRED[i] / double(total_frame_count);
+		}
+
+		// Сохраняем средний кадр
+		QFile out_file(avg_file_name);
+		out_file.open(QIODevice::WriteOnly);
+		QDataStream out_stream(&out_file);
+
+		for (auto itr = TMP_SRED.cbegin(), end_itr = TMP_SRED.cend(); itr != end_itr; ++itr)
+			out_stream << *itr;
+		out_file.close();
+
+		// Сохраняем подпись файла
+		setFileContents(avg_file_sig_name, frames_sig);
 	}
 
 	std::vector<double> synth_str;
@@ -3380,10 +3410,9 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 
 
-	for (int i = 0; i < end; ++i)
+	for (int i = 0; i < n_files; ++i)
 	{
-		const QString& fname = files.at(i);
-		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		const QString& tmp_fname = files.at(i);
 		QByteArray h_ba;
 		VideoCadrInfo w_inf;
 		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
@@ -3414,8 +3443,9 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		}
 	}
 
+	const double total_frame_div = static_cast<double>(total_frame_count);
 	std::for_each(res_str.begin(), res_str.end(), [&](double& _val){
-		_val /= full_count;
+		_val /= total_frame_div;
 	});
 
 	if (res_str.size() > 4)
@@ -3448,18 +3478,14 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL)
 {
 	QFile in_file1(QString("%1/fft_%2.bin").arg(IMYA_DIR1).arg(REZHIM));
-	QDataStream in_stream1(&in_file1);
 	if (!in_file1.open(QIODevice::ReadOnly))
-	{
 		LOG_AND_RETURN("Для первой серии спектр не обнаружен", ARGUMENT_ERROR);
-	}
+	QDataStream in_stream1(&in_file1);
 
 	QFile in_file2(QString("%1/fft_%2.bin").arg(IMYA_DIR2).arg(REZHIM));
-	QDataStream in_stream2(&in_file2);
 	if (!in_file2.open(QIODevice::ReadOnly))
-	{
 		LOG_AND_RETURN("Для второй серии спектр не обнаружен", ARGUMENT_ERROR);
-	}
+	QDataStream in_stream2(&in_file2);
 
 	if (in_file1.size() != in_file2.size())
 		LOG_AND_RETURN("Размер вычисленного спектра не совпадает", ARGUMENT_ERROR);
