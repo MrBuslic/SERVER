@@ -2640,8 +2640,9 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	outDEAD.setByteOrder(QDataStream::LittleEndian);
 	outDEAD.setFloatingPointPrecision(QDataStream::SinglePrecision);
 	outDEAD << tmpb;
-	outDEAD << col_count;
 	outDEAD << string_count;
+	outDEAD << col_count;
+
 	for (int i = 0; i < 39; ++i)
 		outDEAD << tmpb;
 	
