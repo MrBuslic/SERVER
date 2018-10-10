@@ -2671,7 +2671,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	//out_file.open(QIODevice::WriteOnly);
 
 
-	return 0;
+	return (dead_count == 0) ? SUCCESS : LOGIC_ERROR;
 }
 int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, int MO, double SKO, int MERTV)
 {
@@ -2834,7 +2834,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 		filedeadET.close();
 
 
-	return 0;
+	return ((MOerr == 0)&&(SKOerr == 0)&&(DEADerr == 0)) ? SUCCESS : LOGIC_ERROR;
 
 }
 
