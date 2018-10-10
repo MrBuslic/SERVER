@@ -2621,7 +2621,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	{
 		outMO << float(TMP_SRED[i]);
 	}
-
+	MOfile.close();
 
 	QFile SKOfile(QString("%1/SKO_%2.map").arg(IMYA_DIR).arg(REZIM));
 	SKOfile.open(QIODevice::WriteOnly);
@@ -2635,7 +2635,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	{
 		outSKO << float(TMP_SKO[i]);
 	}
-	
+	SKOfile.close();
 
 	QFile DEADfile(QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR).arg(REZIM));
 	DEADfile.open(QIODevice::WriteOnly);
@@ -2657,7 +2657,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 			outDEAD << unsigned short(TMP_DEAD[i]);
 		
 	}
-
+	DEADfile.close();
 
 	toProtocol(QString("Обнаружено %1 мёртвых пикселей").arg(dead_count));
 	
