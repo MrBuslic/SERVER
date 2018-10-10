@@ -2446,6 +2446,13 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 			continue;
 		}
 
+		if (vci->array_video.size() != et_inf.array_video.size())
+		{
+			toProtocol("Размер информации в кадре и в эталоне не совпадает.");
+			res = OTHER_FAILURE;
+			continue;
+		}
+
 		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
 
 		QString ret_str = "";
